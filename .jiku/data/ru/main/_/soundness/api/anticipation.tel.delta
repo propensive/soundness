@@ -8,37 +8,43 @@ jiku 2 language
 +     `time`, `url` и `uuid`. Всё экспортируется в зонтичный модуль `soundness`, а
 +     пакеты выбора сливаются с одноимёнными блоками самого зонтичного модуля.
 
-@ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   изменяемый накопитель, который строит текстовое значение из добавляемых частей
-
-! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 @ 0 1 0 17321b60900abdae0839dbe88ac2b160
++ entry .Draft   текстовое значение, которое ещё пишется, из добавляемых частей
+
+@ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
++       `Draft[textual]` — абстрактный класс, стоящий за `TextBuilder`, а также за
++       `Ascii.Builder`, `Writing.Builder` из Gossamer и построителями других текстовых типов,
++       каждый из которых получается из своего `Textual#builder`. Куски добавляются через
++       `#append` (значение этого типа или одиночный `Char`), а результат читается через
++       `#apply`. `build` из Gossamer выполняет блок, в котором `append` и `appendln` уровня
++       пакета пишут в черновик как в контекстное значение.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
-+       builder.append(t"Hello").append(',').append(t" world")
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-!       val builder = TextBuilder()
-!       builder.append(t"Hello").append(',').append(t" world")
-!       builder.length   // 12
-!       builder()        // t"Hello, world"
 @ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
-@ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       Построитель — это изменяемое состояние, и делить его между потоками небезопасно; для текста
-+       лучше `Text.build`, который ограничивает построитель блоком.
-
-!       A builder is mutable state and is not safe to share between threads; for text, prefer
-!       `Text.build`, which scopes one to a block.
 @ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
++       Черновик — это исключительная возможность: тот, кто им владеет, может в него писать, и его
++       нельзя разделять или хранить за пределами блока, в котором он создан, если об этом не говорит
++       его тип. Там, где он параметр или поле, он записывается как `TextBuilder^`, а методы, которые
++       в него пишут, — это методы `update`. Для текста лучше `Text.build`, который ограничивает его
++       блоком.
 
-@ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   `Builder` для `Text` поверх `StringBuilder`
+@ 0 5 0 1ad1da2ad6ba7b470a186ad927d6ed3a
++   entry #append   добавляет значение текстового типа или одиночный `Char`
++   entry #apply   накопленное значение
++   entry #clear   отбрасывает всё, что было добавлено до сих пор
++   entry #nil   не было ли ничего добавлено
++   entry #length   число элементов, добавленных до сих пор
 
-! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 @ 0 1 0 15fbd613b91e60750f98a309cb44ba86
++ entry .TextBuilder   `Draft` для `Text` поверх `StringBuilder`
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel` экспортируется в зонтичный модуль `soundness`, а семейства каналов `Red`,

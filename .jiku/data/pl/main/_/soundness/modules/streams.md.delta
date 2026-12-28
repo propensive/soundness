@@ -1,3 +1,10 @@
 jiku 2 language
 
-% 0 1 0 17e37ee56be6c90a1f60c2c5cdedcedc
+@ 0 5 0 16cc87641e56fd92090c245b5d9224d8
++ `Confluence` scala kilka strumieni w jeden, w kolejności nadejścia, z jedną pompą działającą dla
++ każdego wejścia. Powolny konsument wywiera przeciwciśnienie na każde wejście, a scalony strumień
++ kończy się, gdy skończą się wszystkie. Każde wejście podaje się jako `Stream.Source`, z którego
++ jego pompa otwiera strumień, który czyta. Korzysta ze [współbieżności](concurrency.md), więc działa
++ wewnątrz nadzorowanego zasięgu:
+
+% 0 3 0 1dd3df2ff6b9ac9f08b50bf322fb59b7

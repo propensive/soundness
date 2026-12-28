@@ -12,12 +12,32 @@ jiku 2 language
 +     `zephyrine.Region`, `zephyrine.Utf8` e assim por diante. Um segundo componente,
 +     `zephyrine.layout`, contém `Structural`, `ByteOrder` e o pacote de escolhas `byteOrders`.
 
-@ 0 5 0 1562f4fd0c4428e70058864562a2f781
-+       Precisa de um `Cursor.Held`, que só `#hold` e `.lookahead` fornecem. A marca é carimbada com
-+       esse token, como uma `Cursor.Mark in held.type`, e `#cue`, `#grab`, `#slice`, `#clone` e
-+       `#offset` aceitam apenas uma marca do hold que recebem: uma marca guardada de um hold é um
-+       erro de tipo noutro. Quando o lineation está ativo, a linha e a coluna são registadas ao
-+       lado da marca, em arrays paralelos sem boxing, para que `#cue` possa restaurá-las.
+@ 0 8 0 12de5b546381d059015f2a7d3b4a81db
++       não pode descartar a região marcada. Uma única instância serve a todos os holds, e não é
++       pública. Cada cursor tem um tipo próprio para ele, `cursor.Held`, de modo que o token de um
++       hold de um cursor não é um token de outro.
++   entry .unsafeHeld   o token de um cursor sem um hold, para um parser que mantém o seu próprio hold aberto
++       Recebe `using Unsafe`, e o tipo de token do cursor a que se destina:
++       `Cursor.unsafeHeld[cursor.Held]`. Um parser que abre um único hold e, a partir dos seus próprios
++       métodos, faz marcas, volta a elas e extrai o que elas delimitam não pode passar o token a cada um
++       como parâmetro; quem chama isto atesta que há um hold aberto nesse cursor.
+
+@ 0 4 0 009efcae6abf86c2179e2d127d170b48
++       `Cursor.Held` num tipo que só este cursor tem, de modo que `first.Held` e
++       `second.Held` são dois tipos: `#hold` e `#lookahead` dão-no, e `#mark`, `#cue`,
++       `#grab`, `#slice`, `#clone` e `#offset` recebem-no. Uma marca de um cursor é, portanto, um
++       erro de tipo noutro, mesmo dentro de um hold de cada um.
+
+@ 0 6 0 0b8bb1d836fc62760c3ea28449bb23e8
++       Precisa do token do cursor, um `cursor.Held`, que só `#hold` e `#lookahead` fornecem.
++       A marca é carimbada com esse token, como uma `Cursor.Mark in held.type`, e `#cue`,
++       `#grab`, `#slice`, `#clone` e `#offset` aceitam apenas uma marca do hold que recebem:
++       uma marca guardada de um hold é um erro de tipo noutro, e também o é uma marca de outro
++       cursor. Quando o lineation está ativo, a linha e a coluna são registadas ao lado da marca, em
++       arrays paralelos sem boxing, para que `#cue` possa restaurá-las.
 
 @ 0 1 0 171a3b2f6530646e1c7710a698c11473
 +   entry #offset   a linha e a coluna registadas quando uma marca foi feita, lidas dentro de um hold
+
+@ 0 1 0 051d6202b40499d40a4e0b6036bd834f
++       Torna cada elemento presente antes de o consumir e nunca reabastece depois do último, de

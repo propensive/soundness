@@ -27,6 +27,7 @@ jiku 2 language
 +       conventions de SVG et de PDF divergent ; c'est donc une opération nommée plutôt que `*`.
 
 @ 0 3 0 11cb85c3ce0bc3b91cc5d2cc33176612
-+       Inline, requiert les instances `Multiplicable` et `Addable` de l'élément à
-+       son propre type ; un `Affine[Double]` transforme un point en quatre `dmul` et
-+       quatre `dadd`. À importer par son nom : `import mosquito.Affine.transform`.
++     detail
++         Inline, requiert les instances `Multiplicable` et `Addable` de l'élément à
++         son propre type ; un `Affine[Double]` transforme un point en quatre `dmul` et
++         quatre `dadd`. À importer par son nom : `import mosquito.Affine.transform`.

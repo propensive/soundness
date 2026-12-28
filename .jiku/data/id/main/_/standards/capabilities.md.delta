@@ -1,0 +1,251 @@
+jiku 2 language
+
+@ 0 1 0 1610ccea1960fd4b097c9442dc17163a
++ # Escape dari Pemeriksa
+
+@ 0 5 0 149e746372a917de1519dad9283d8d33
++ Pemeriksaan capture dan pemeriksaan separasi hanya sebaik tempat-tempat keduanya dikesampingkan.
++ Setiap tempat semacam itu adalah sebuah *escape*: pintu darurat `caps.unsafe`, pembungkus array,
++ atau cast yang memberi sebuah nilai set capture selain yang dimilikinya saat dibuat. Dokumen ini
++ menyatakan bagaimana sebuah escape dicatat, apa arti setiap alasan yang dicatat, dan apa yang harus
++ dilakukan terhadapnya. Keadaan akhir pada roadmap adalah tidak ada sama sekali
++ ([safety](../roadmap/safety.md), `safety-4`).
+
+@ 0 4 0 018671a2486fd67911e247cefb72857c
++ `etc/check-escape-count.py`, yang dijalankan oleh `make build`, menjaga batasnya: tidak ada berkas
++ yang boleh memperoleh escape melebihi yang dicatat `etc/escape-baseline.tsv`. `--totals` mencetak
++ ukurannya, `--tags` mencetak pintu darurat `caps.unsafe` menurut alasan, dan `--categories`
++ mencetak setiap escape menurut apa yang harus dilakukan terhadapnya.
+
+@ 0 1 0 1214ab9a7f7a1aec14c7e374c48582b0
++ ## Mencatat alasan
+
+@ 0 3 0 17a3928816be5b9809366e597087bd3b
++ Sebuah escape membawa *tag alasan*: nama dalam kurung siku dari kosakata tertutup di bawah, dalam
++ komentar pada baris escape itu sendiri atau pada salah satu dari tiga baris di atasnya, diikuti
++ oleh apa yang membuat escape ini aman.
+
+% 2 1 0 1fb3db08824de67b07eec2e9c82c0915
+
+% 0 1 0 042140d8f901a4de077fe41c976df3a2
+
+% 1 1 0 0863e236e41988bc19ac3016e6ea2c38
+
+@ 0 2 0 116232416f0bb0de01adbd0a0263ca80
++ Sebuah tag termasuk dalam sebuah *kategori*, yang merupakan bawaannya. Bila sebuah lokasi berbeda
++ dari bawaan tag-nya, hal itu dinyatakan setelah titik dua:
+
+% 2 1 0 031a16afa3a5ec110295e2dd6384f1a6
+
+% 0 1 0 06701ff73a2e2d48157bb88405eeb9c0
+
+% 1 1 0 072e65fa182519fe0f554a5cd1b86344
+
+@ 0 17 0 0188ee700a5cd5000a291a805a23c8e9
++ Pintu darurat `caps.unsafe` tanpa tag menggagalkan build. Cast dan pembungkus array memakai tag
++ yang sama; yang belum memilikinya dihitung sebagai `untaggedCast` dan `untaggedWrapper`, yang hanya
++ boleh turun, dan termasuk kategori 0. Dalam sumber sebuah tes atau benchmark, cast atau pembungkus
++ tidak memerlukan tag: ia adalah perancah karena tempatnya, dan termasuk kategori 9. Empat bentuk
++ juga tidak memerlukannya. Cast `AnyRef` yang merupakan operand `Universal.eq` adalah `identity`.
++ Sebuah `Array.unsafeFrozen` yang argumennya berakhir dengan `.nn` adalah `java-boundary`: di bawah
++ explicit nulls, itu adalah hasil sebuah metode Java, array baru yang dikembalikannya, seperti dalam
++ `Array.unsafeFrozen(digest.digest().nn)`. Dan `!!` adalah `erased-evidence`: ia mewakili nilai yang
++ tidak pernah dibuat, dan kompiler menolak setiap tempat yang akan membacanya, dengan "declared as
++ `erased`, but is in fact used". Inline match pada sebuah tipe sama sekali tidak memerlukan pintu
++ darurat: scrutinee-nya adalah `scala.compiletime.erasedValue`. Dan sebuah `Array.unsafeJvm` atau
++ cast array yang merupakan argumen pemanggilan ke dalam JDK adalah `java-boundary`, seperti dalam
++ `String(Array.unsafeJvm(bytes), StandardCharsets.UTF_8)`: yang dipanggil adalah `String`,
++ `System.arraycopy`, atau nama yang diawali dengan nama tempat berkas itu mengimpor sebuah paket
++ Java (`java`, `ji`, `jnf`). Bentuk itu menyatakan ke mana array pergi, bukan apa yang dilakukan
++ terhadapnya di sana: metode yang menulis ke argumennya, seperti `java.util.Arrays.fill`, tetap
++ harus diberi array yang memang hak pemanggil untuk ditulis.
+
+@ 0 1 0 0537fb6c90f5a16b1cf63b6ac2cd5fe8
++ ## Kategori
+
+@ 0 1 0 00ac279c058bb8c40d9b0db2ba916aaf
++ Kategori adalah pertanyaan yang harus diselesaikan lebih dulu, karena ia menentukan penanganannya.
+
+% 2 1 0 0ef6ad81b1e6773b16c55877c1f97cdd
+
+@ 0 14 0 0d5c4e9a927961941ff303d1225b4370
++ column  Kategori
++ column  Apa itu
++ column  Apa yang dilakukan
++ row  0  belum terklasifikasi: tidak ada alasan yang dicatat  lakukan triase; kategori ini harus mencapai nol
++ row  1  kekurangan kompiler: kompiler memiliki apa yang dibutuhkannya dan tidak memakainya, atau memakainya secara keliru  sebuah reproduksi dalam `rep/` dengan putusan dalam `rep/STATUS.md`; escape itu menunggu Proscala
++ row  2  ketidakamanan tingkat rendah, yang sudah dinalar, di balik API yang aman  pertahankan, dan lipat bentuk yang berulang ke dalam satu gerbang
++ row  3  tidak sound: escape itu menyembunyikan sesuatu yang dapat disalahgunakan pemanggil  sebuah bug: sebuah issue, tes yang gagal, dan perbaikan sebelum hal lain
++ row  4  cacat dalam desain sebuah API  ubah API-nya, dengan entri migrasi
++ row  5  sambungan dengan kode tidak aman yang bukan milik kita: JDK, pustaka standar  pertahankan, di balik satu gerbang untuk setiap sambungan
++ row  6  celah dalam bahasa: pemeriksa benar menurut aturannya, dan tidak ada tipe yang dapat menyatakan apa yang benar  sebuah reproduksi, dan deskripsi fitur yang akan menutupnya
++ row  7  usang: kode terkompilasi tanpanya  hapus
++ row  8  bukan tidak aman: ia dihitung, dan tidak ada yang dikesampingkan  satu gerbang yang diaudit, yang kemudian dihitung sensus satu kali
++ row  9  perancah tes: sebuah tes sengaja membangun keadaan tidak aman, atau mengakali harness-nya  sebuah helper tes bersama, atau pertahankan beserta alasannya
++ row  10  kemurnian yang salah label: sebuah deklarasi di tempat lain menyatakan murni padahal ia menangkap, atau menangkap padahal ia murni  perbaiki deklarasinya; escape-escape di hilirnya kemudian hilang
+
+% 1 1 0 1e3e0d4044eaeceb1c0df4031241ae9a
+
+@ 0 4 0 0daf1afe4e19276d12a5d8a26a840b91
++ Kategori 1 dan 6 berbeda dalam penanganannya: yang pertama adalah cacat yang harus diperbaiki, yang
++ kedua adalah fitur yang harus dirancang. Keduanya tetap menjadi escape sampai kompiler berubah, dan
++ keduanya dihitung terhadap reproduksi yang mewakilinya, sehingga antrean pekerjaan pada Proscala
++ diurutkan menurut berapa banyak escape yang akan dihapus oleh setiap entri.
+
+@ 0 4 0 0f72b6dfebb622dd149ee091362d691e
++ Kategori 10 adalah cacat dalam sebuah API, dan dipisahkan dari kategori 4 karena escape-escape-nya
++ tidak berada di tempat penyebabnya. Satu deklarasi yang salah dibayar pada setiap pemakaian,
++ sehingga lokasi-lokasinya dihitung terhadap deklarasi itu, dan deklarasi itulah yang diperbaiki.
++ "Kemurnian yang salah label", di bawah, memuat bentuk-bentuknya dan cara menemukannya.
+
+@ 0 4 0 173f08e5e782b9f31fb503d1b83a2d51
++ Sebuah *gerbang* adalah satu definisi tunggal yang memuat escape dan aman dipanggil: ia menerima
++ `(using Unsafe)` dan dinamai `unsafe…` ([penamaan](naming.md)), atau signature-nya hanya
++ mengizinkan pemakaian yang aman dan sebuah komentar memberikan buktinya. Melipat lima puluh lokasi
++ ke dalam satu gerbang adalah kemajuan hanya jika gerbang itu salah satu dari keduanya.
+
+@ 0 1 0 0d656033ca525623000e5616046e36b1
++ ## Tag
+
+% 2 1 0 1cb791f36add28560178dca56a69cfeb
+
+% 0 1 0 149748a466abfd5a142dc31eb38f88c8
+
+@ 0 35 0 1869c1f7a2c24e8e0037087b3c654177
++ column  Kategori
++ column  Arti
++ row  `abstract-storage`  6  tipe `Storage` abstrak tidak dapat membawa `^`
++ row  `aliased-graph`  2  node mutabel yang terjangkau dari beberapa referensi: graf bertaut atau bersama
++ row  `aliased-read`  4  array yang dibaca sementara receiver eksklusif lain memegang pemiliknya
++ row  `ambient-strategy`  8  strategi galat ambien, murni secara desain
++ row  `anon-fresh-field`  1  field bertipe fresh dalam template anonim menyembunyikan kapabilitasnya
++ row  `borrowing-stateful`  1  instans stateful yang dicetak oleh `new` tidak dapat meminjam `this` yang melingkupinya
++ row  `by-name-capture`  6  parameter by-name tidak dapat disebut dalam set capture (`safety-10`)
++ row  `by-name-receiver`  1  argumen by-name menangkap receiver dari pemanggilan tempat ia diteruskan
++ row  `chain-bridge`  4  sebuah `Chain` malas yang dibuat dari stream, iterator, atau kursor, yang tipenya adalah chain murni
++ row  `chain-cell`  2  memo sebuah sel `Chain` malas
++ row  `closure-capture`  1  sebuah eksklusif yang ditangkap closure atau `def` lokal terbaca kembali sebagai hanya-baca
++ row  `construction-fresh`  1  kapabilitas fresh yang dibentuk sebuah instans, dicuci di factory-nya
++ row  `cursor-snapshot`  2  snapshot sebuah parser atas buffer kursornya
++ row  `erased-evidence`  8  bukti waktu kompilasi tanpa isi runtime, dibangun dengan nilai erased
++ row  `field-fresh-param`  1  field yang tipenya menyebut kapabilitas parameter fresh
++ row  `fresh-in-lambda`  1  hasil fresh yang dicetak di dalam lambda atau `try`
++ row  `hidden-state`  10  state mutabel dalam kelas yang tidak dideklarasikan `Mutable` atau `Stateful`: tipenya menyatakan ia tidak memilikinya (`safety-1`)
++ row  `identity`  8  referensi yang dibandingkan berdasarkan identitas: cast itu hanya memberi `Universal.eq` operand-nya
++ row  `iterator-inner`  6  iterator dalam dari `Iterator.flatMap`: tidak ada field yang boleh memegang kapabilitas fresh
++ row  `java-boundary`  5  array yang menyeberang ke atau dari API Java yang menerima atau mengembalikan array mentah
++ row  `live-view`  4  view bertipe murni atas state hidup yang menangkap
++ row  `memo`  2  nilai yang dihitung sekali dan disimpan: penulisannya tidak mengubah apa pun yang dapat diamati pemanggil
++ row  `pump-overlap`  4  sebuah pompa mengonsumsi sasarannya, yang dibaca lagi sesudahnya
++ row  `quote-wall`  6  capture yang melintasi quote atau splice
++ row  `registry-lifetime`  4  handle yang dipegang dalam registry yang hidup selama aplikasi hidup
++ row  `sealed-capture`  10  nilai yang menangkap sebuah kapabilitas, diberi tipe murni agar pemegang bertipe murni boleh menyimpannya
++ row  `specialized-interface`  6  trait terspesialisasi tidak dapat menjadi `Mutable`
++ row  `stdio-readonly`  4  penulis yang dipegang melalui referensi hanya-baca ke stream standar
++ row  `stdlib-boundary`  5  iterator pustaka standar, dibuat untuk API pustaka standar atau JDK
++ row  `synchronized`  2  state yang dibagi antar-thread di bawah lock, atomic, atau volatile
++ row  `test-harness`  9  perancah dalam sebuah tes, dan bukan perilaku sebuah pustaka
++ row  `transfer`  4  sumber daya yang dipindahkan ke dalam sebuah tugas, yang pemilik sebelumnya telah mengonsumsinya
++ row  `type-identity`  8  cast antara tipe-tipe yang oleh sebuah tes telah ditunjukkan sebagai satu: tidak ada set capture yang berubah
+
+% 1 1 0 1c421e4ec9c2607f0159595b5262c180
+
+@ 0 4 0 0103e0b25c8ddcef0fe77eea31a8ebbb
++ Kategori di sini adalah tempat triase bermula dan bukan tempat ia berakhir: lokasi `sealed-capture`
++ yang pemegangnya dapat memakai nilai itu setelah apa yang ditangkapnya hilang adalah kategori 3,
++ dan menyatakannya di lokasi itu. Field `hidden-state` dalam kelas yang meng-extend salah satu kelas
++ JDK, dan karena itu tidak dapat dideklarasikan stateful, adalah kategori 5.
+
+@ 0 1 0 08d41c14526b405b10c1cfd82f033fa0
++ ## Kemurnian yang salah label
+
+@ 0 4 0 087bdcd4d4861dfd15e8ff8a2f256a8e
++ Sebuah deklarasi menyatakan apa yang boleh ditangkap sebuah nilai, dan setiap pemakaian diperiksa
++ terhadap pernyataan itu. Bila pernyataan itu salah, pemakaian-pemakaiannya tetap diperiksa,
++ terhadap hal yang salah, dan setiap pemakaian yang sebenarnya benar harus mengesampingkan
++ pemeriksa. Deklarasi itu sendiri tidak memuat escape, sehingga sensus escape tidak menemukannya.
+
+% 2 1 0 1c44c2c62775279c0cfad6b94dafaf65
+
+@ 0 11 0 05c142e57d41ebd619f0ea675685f44b
++ column  Deklarasi menyatakan
++ column  Kebenarannya
++ column  Biayanya di hilir
++ row  parameter atau field bertipe fungsi murni, `A -> B`  pemanggil meneruskan closure yang menangkap  sebuah `unsafeAssumePure` pada setiap pemanggilan
++ row  parameter bertipe murni, `T`  body-nya tidak peduli apa yang ditangkapnya  hal yang sama, atau sebuah cast, pada setiap pemanggilan
++ row  trait atau kelas meng-extend `caps.Pure`, atau dipakai pada tipe murni  sebuah instans memegang kapabilitas atau field mutabel  sebuah segel pada setiap konstruksi, dan pemakaian setelah kapabilitas itu hilang tidak tertangkap: kategori 3
++ row  hasil bertipe murni  nilai itu membaca sesuatu yang hidup  sebuah cast di tempat ia dibuat (`live-view`)
++ row  parameter bertipe menangkap, `T^`  setiap argumen murni, dan body-nya kemudian membutuhkan nilai murni  sebuah `unsafeAssumePure` dalam body (`anticipation.Paths.Resolver`, #2893)
++ row  kelas kapabilitas (`caps.Mutable`, `SharedCapability`)  instans-instansnya adalah nilai imutabel  eksklusivitas dan `consume` pada pemakaian yang membagikannya tanpa bahaya; `unsafeAssumeSeparate`
++ row  parameter atau metode `consume`  argumennya hanya dibaca  sebuah salinan, atau escape separasi, pada setiap pemanggilan
++ row  metode hanya-baca  ia menulis  tidak ada galat di mana pun, dan sebuah data race: kategori 3
+
+% 1 1 0 18cbd93103a506dc06c9b4403a9618e9
+
+@ 0 4 0 081678100e28990e09da1f463329b4ef
++ Deklarasi yang terlalu murni dan deklarasi yang terlalu menangkap gagal dengan cara berbeda.
++ Terlalu murni itu nyaring di tempat nilai dibuat dan senyap di tempat yang penting: escape pada
++ konstruksi adalah satu-satunya tanda, dan ketidak-sound-annya adalah apa pun yang kemudian
++ diizinkan tipe murni itu. Terlalu menangkap itu sound, dan dibayar dengan escape oleh kode yang
++ tidak berbuat salah.
+
+@ 0 1 0 046c112d84139a840c25e021b00f5bda
++ Tiga cara menemukannya, yang tidak satu pun menunggu sebuah lokasi dibaca dengan tangan:
+
+@ 0 8 0 1fa2c2ba05368c180e9abc1a63c1b71d
++ - **Kelompokkan escape menurut apa yang diumpaninya.** Beberapa argumen `unsafeAssumePure` ke
++   parameter yang sama, atau disimpan dalam field yang sama, menunjuk ke deklarasi itu dan bukan ke
++   para pemanggil.
++ - **Cobalah label yang lain.** Ubah deklarasi dalam salinan sementara dan hitung escape yang
++   kemudian tidak lagi dibutuhkan dependen untuk terkompilasi (`etc/sweep-escapes.py` mengukur tepat
++   hal itu); label yang koreksinya membebaskan banyak escape adalah label yang salah.
++ - **Audit klaim kemurnian secara langsung.** Setiap `extends caps.Pure`, setiap panah murni dalam
++   signature publik, dan setiap kelas kapabilitas adalah sebuah klaim; periksalah terhadap
++   field-field dan body-body-nya, entah ada escape di dekatnya atau tidak.
+
+@ 0 1 0 164de098a49b48971b93b1c1878a44e9
++ ## Penanganan yang tidak memerlukan escape
+
+@ 0 1 0 0f49dd6267548d5a172014c2401ab93f
++ Bentuk-bentuk yang telah menggantikan sebuah escape, masing-masing dengan tempat ia pertama kali
++ dipakai:
+
+% 2 1 0 0d50706240a7801e17951539d7cab814
+
+@ 0 12 0 1e11676ef03bc64302cb5e7e87a5b56e
++ column  Bentuk yang ditolak
++ column  Apa yang terkompilasi
++ column  Contoh
++ row  argumen yang diturunkan dari receiver eksklusif pemanggilan  sebut receiver itu dalam set capture parameter: `page: Pdf.Page^{pdf}`  `facsimile_editing.scala`
++ row  mutasi yang membaca dari objek yang ditulisnya  baca dulu, ke dalam nilai-nilai, lalu tulis  `facsimile_editing.scala`
++ row  map mutabel dalam field publik  sebuah `proscenium.Registry` privat, ditulis melalui metode `update`, dibaca dengan `snapshot()`  `exegesis.Lsp.Proxy`
++ row  sumber daya yang diserahkan kepada sebuah tugas  pinjamkan sebagai kapabilitas yang diterima blok tugas itu  `parasite.Task.Owned`
++ row  penulis yang disimpan melampaui array yang diisinya  pinjamkan penulis itu sebagai kapabilitas untuk sebuah blok: `Array.collect`  `rudiments.Scribe`
++ row  objek yang state-nya habis oleh satu pemanggilan  jadikan pemanggilan itu `consume`  `locomotion.ProtobufPrinter#data`
++ row  nilai yang membaca sebuah koneksi, bertipe murni  jadikan ia kapabilitas yang menangkap koneksi itu  `telekinesis.Http.Response`
++ row  beberapa sumber daya terbuka yang dipegang bersama  sebuah `Manager`, yang meminjamkan masing-masing untuk sebuah cakupan  `aperture.Manager`
++ row  field mutabel tersembunyi  kelas itu meng-extend `caps.Mutable` (atau `caps.Stateful`, bila ia menangkap sesuatu yang bercakupan), mutatornya adalah metode `update`, pemegangnya memilikinya secara eksklusif  `profanity.Board`
+
+% 1 1 0 17ea78d0087b14de04e8e1b2ee7eb816
+
+@ 0 4 0 1d22d7d05d7820f114c38fbd394b6026
++ Tiga batasan patut diketahui sebelum meraih salah satu dari ini. Blok by-name, dan dengan demikian
++ `protect`, `safely`, `capture`, dan `lay`, tidak dapat mengembalikan kapabilitas fresh. Tipe fungsi
++ tidak dapat mendeklarasikan parameter `consume`. Kelas `caps.Mutable` dengan field array eksklusif
++ tidak dapat dipegang pada tipe murni, bahkan dalam keadaan beku: `caps.freeze` murni hanya untuk
++ array.
+
+@ 0 1 0 11e13b664f7e61881c0cb29a7db4d8d9
++ ## Menuntaskan sebuah escape
+
+@ 0 7 0 1f943fa161bb79f718ecbe2fa3608702
++ 1. Temukan kategorinya. Bacalah lokasinya: tag adalah klaim tentang lokasi itu, dan bisa saja
++    salah.
++ 2. Kategori 3 diperbaiki lebih dulu, dengan sebuah issue dan tes yang gagal tanpa perbaikan itu.
++ 3. Kategori 1 dan 6 mendapat sebuah kasus dalam `rep/`, dikompilasi sekali jalan dengan kompiler
++    yang di-pin (`rep/README.md`: build inkremental memberi hasil keliru di bawah pemeriksaan
++    capture).
++ 4. Selain itu, ubah kodenya satu kali untuk seluruh bentuk itu, di mana pun ia muncul.
++ 5. Tambahkan tes bahwa pemakaian yang tidak aman ditolak, dan satu tes bahwa pemakaian yang aman
++    terkompilasi.
++ 6. Turunkan baseline: `python3 etc/check-escape-count.py --update`.

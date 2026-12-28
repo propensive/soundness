@@ -24,6 +24,29 @@ jiku 2 language
 +       大きさは要求であり、ランタイムは丸めることも無視することもある。
 +       名前は `stack` である。`threads.stackThreads` が作る。
 
+@ 0 21 0 15329bdf8d8ca80a1a123fc54046cd30
++   entry #Virtual   各タスクを仮想スレッド（JVM）またはプラットフォームスレッド（Native）で実行する
++       JVM では、`fork` は `Thread.ofVirtual().start(…)` である。これは大量に生成できるほど安価な
++       Loom の仮想スレッドで、Java 21 が必要である。Loom のないところではプラットフォームスレッドを
++       フォークする。すなわち、Loom を持たない仮想マシン（古い JVM や、一度だけ問い合わせる Android のもの）と、
++       このオブジェクトが同じ名前で存在する Scala Native である。そのため、
++       `threads.virtualThreads` 向けに書かれたコードはそのすべてで動く。
++       求められているのは安価な並行性であり、利用できる最も安価なもので応えられる。名前は `virtual` である。
++   entry #Adaptive   JVM が持てば仮想スレッド、そうでなければプラットフォームスレッド
++       `Supervisor.Virtual` と同じようにフォークする。`Supervisor.Virtual` は何もしない仮想スレッドで一度だけ探査し、
++       それが `UnsupportedOperationException` を投げた場合、または仮想マシンにそのようなメソッドがない場合には
++       プラットフォームスレッドをフォークする。キャッシュされるのはそれらの決定的な結果だけなので、
++       一時的な失敗がプロセスをプラットフォームスレッドに固定することはない。JVM を指定できないアプリケーションが、
++       `threads.adaptiveThreads` を通して使うべきものである。Scala Native では、Loom 以前の JVM
++       とまったく同じようにプラットフォームスレッドをフォークする。名前は `adaptive` である。
++   entry #Pooled   再利用可能なキャリアスレッドのプールでタスクを実行する
++       `threads.pooledThreads` で選ばれる `Supervisor.Pooling` のインスタンスである。
++       JVM ではキャリアは仮想スレッドなので、
++       キャリアをブロックするタスクのコストはパークした仮想スレッド一つ分にすぎない。Scala Native と、Loom のない仮想マシン
++       ではキャリアはプラットフォームスレッドであり、タスクがスレッドの開始より安くなるにはタスク間でスレッドを再利用するしかないので、
++       節約はさらに大きく、
++       ブロックするタスクは続行するまでプラットフォームスレッドを一つ占有する。名前は `pooled` である。
+
 @ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
 +       監督（`Worker#cancel`）と目覚め（`Promise`）が必要とする最小限の面である。
 +       JVM と Scala Native では、ストランドは `Thread` を包む（`.Threaded`）。

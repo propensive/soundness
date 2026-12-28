@@ -1,9 +1,5 @@
 jiku 2 language
 
-@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  13개 파일이 정렬된 stdlib 컬렉션을 사용함 (2026-12-21, 기준이 컴파일러 자체의 TreeMap을 더는 세지 않게 되었을 때. 이 TreeMap은 여덟 개 파일이 언급하는 트리 변환기로, 우리의 어떤 컬렉션도 대체할 수 없음; 이를 포함하면 2026-12-21에 21개, 2026-12-15에 19개, 기준이 TrieMap을 core-9로 넘겼을 때; TrieMap을 포함하면 2026-12-15에 22개, 2026-12-06에 32개, 2026-10-21에 31개, 2026-09-25에 32개, 2026-08-01에 16개). 13개 가운데 다섯 개는 가장 가까운 키나 키의 범위가, 하나는 가장 오래된 항목이 필요하고, 나머지는 순서대로 된 키만 필요함
-+   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
-
 @ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
 +   baseline  lib 코어에 while 루프 1921개, readUnchecked 1014개, charAt 524개 (2026-12-23; 2026-12-06에 1727, 993, 524; 2026-10-21에 1669, 993, 514, #2274가 동결된 Array를 유일한 불변 배열로 만든 뒤; 2026-09-25에 1606, 476, 507)
 +   criterion  어떤 컬렉션도 부분적인 인덱스 apply를 노출하지 않음 (issue #1666); 남은 모든 while은 doc/standards/loops.md가 허가하는 형태이며, 그 불변식을 밝히는 주석이 달려 있음
@@ -31,9 +27,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  untrackedCaptures 사용처 351개 (2026-12-23; 351 on 2026-12-06; 2026-10-21에 385개; 2026-10-08에 484개; 2026-10-07에 507개; 2026-09-25에 468개; 2026-08-01에 288개)
 
-!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
 @ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
-+   baseline  caps.unsafe 사용처 총 802개: unsafeAssumeSeparate 97개, unsafeAssumePure 318개, unsafeErasedValue 36개, untrackedCaptures 351개; 태그 없는 것 0개 (2026-12-23; 864 on 2026-12-06; 2026-10-21에 928개; 2026-10-07에 1485개; 2026-09-25에 1436개; 2026-08-01에 929개)
++   baseline  caps.unsafe 사용처 총 527개: unsafeAssumeSeparate 45개, unsafeAssumePure 213개, unsafeErasedValue 36개, untrackedCaptures 233개; 태그 없는 것 0개; etc/check-escape-count.py --categories 기준 전체 탈출 2695개 중 사유 태그가 없는 캐스트와 배열 래퍼 2053개 (2026-12-25; 2026-12-23에 802개; 2026-12-06에 864개; 2026-10-21에 928개; 2026-10-07에 1485개; 2026-09-25에 1436개; 2026-08-01에 929개)
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5
 +   baseline  31개 모듈이 #2202 이후 모든 모듈의 기본값인 settings.sep보다 약한 설정을 택함: 테스트 스위트 19개와 벤치마크 모듈 12개이며, 30개는 일반 옵션, 1개는 settings.cc, 각각 사유 주석이 있음 (2026-12-23; 2026-10-21에 447개 중 12개, 11개는 일반 옵션, 1개는 settings.cc; 2026-10-07에 464개 중 81개; 2026-09-25에 424개 중 87개)

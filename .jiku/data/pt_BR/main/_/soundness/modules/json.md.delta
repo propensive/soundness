@@ -1,3 +1,64 @@
 jiku 2 language
 
-% 0 1 0 0726c8518459dc581371d5e77a730f03
+@ 0 1 0 196ead2947b21ee91b6fe48c66b1f88f
++ ### Lendo um documento longo em partes
+
+@ 0 4 0 1d8662753ee6b9aa1b293b3f9abd807e
++ Um documento longo pode ser lido por várias threads ao mesmo tempo. Onde isso é pedido a
++ `read[Json]`, ele corta o documento em vírgulas em tantas partes quantos processadores houver,
++ uma tarefa lê cada parte, e as partes são unidas na árvore que um único parser teria feito. O
++ pedido é feito por um import, e suas tarefas pertencem ao bloco [`supervise`](concurrency.md) em que o documento é lido:
+
+% 2 1 0 0e4fd7bb07ac3303189b0b9c9ed1803f
+
+% 3 1 0 030be29aefa180d91dfd8bf5ae3b158b
+
+% 4 1 0 1b3465ba564456c819907b2b1ed83399
+
+% 5 1 0 0dc9b483546455cc0f48ff7d40086bee
+
+% 6 1 0 09a4e72f905e510d0b6988055b421519
+
+% 0 1 0 1ba6251ad716055c01c485227b9cbe8f
+
+% 0 1 0 19f532f441868b7108f6697527aed148
+
+% 1 1 0 1181b46bb686268d0b7e272acaa15fa7
+
+@ 0 5 0 1198aa1333e990c6148809481596245c
++ Sem o import, ou fora de um bloco `supervise`, um único parser lê o documento inteiro. O
++ resultado é o mesmo nos dois casos. Também o é o erro para um documento que não é JSON válido,
++ embora seja preciso uma segunda leitura para encontrá-lo. Um documento com menos de 64 kB é sempre
++ lido inteiro, já que iniciar as tarefas custaria mais do que elas economizam. Com quatro
++ processadores rápidos, um megabyte de registros é lido em cerca de um terço do tempo que um único parser leva.
+
+@ 0 1 0 1b9fd3e92f9aa063178e608afe581f38
++ `Json.Parallelism` dá um número diferente de partes, ou um comprimento mínimo diferente de uma parte:
+
+% 2 1 0 1f258e33c286abef1d98489cc33d56b4
+
+% 3 1 0 11698b4fda77824f189ffcc7dbaa4013
+
+% 4 1 0 1e46152036633c1a109ea656d19733eb
+
+% 0 1 0 0fb9ea87f35ebbcf0b1ce76d4eb0224d
+
+% 0 1 0 122be381deb3ea3e071349aa600f4a8c
+
+% 0 1 0 047abf8ada75c7630414afe379fa94d6
+
+% 0 1 0 1782bee766a5b7211571edcfa25bc61c
+
+% 1 1 0 11d64ad302ac0de511289402f2b27ea2
+
+@ 0 3 0 0a1e040168e113450bcf1a6153a55acd
++ Um documento é lido em partes a partir de todos os seus bytes. Um `Data` já está todo ali; uma
++ origem que é transmitida em stream, como um arquivo, é reunida primeiro em um único `Data`, onde
++ o import pede partes, e caso contrário é lida à medida que chega.
+
+@ 0 5 0 079ba62007b4d8610d5d24a2de7623e8
++ Apenas `read[Json]` e `read[Json.Ast]` leem em partes. `read[Play in Json]` lê com um único
++ parser, de modo que um documento longo é lido em partes e depois decodificado como
++ `source.read[Json].as[Play]`. Um documento cujas [posições são registradas](#source-positions)
++ também é lido por um único parser, assim como um array de números em uma única linha: sem aspas
++ nem quebra de linha perto de um corte, nada mostra se o corte cai dentro de uma string.

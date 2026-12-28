@@ -39,6 +39,13 @@ jiku 2 language
 +         TLS 失败与网络失败相区分，其自身的 `Connect.Error.Reason.Ssl.Reason` 说明它在哪个阶段失败；过期的证书、主机不符的证书、已吊销的证书或有缺陷的密码套件都会在握手时被拒绝，而不是在警告后被接受。
 +         如果必须连接到证书无法验证的主机，可以在作用域中放置一个放宽的 `TlsAcceptance` 来明确允许。
 
+% 0 2 0 02eaaa2323ca2b930e8fdd54038c3827
+
+@ 0 5 0 12f666e8ce0278a11a2e5173d007f3a8
++       正文只读取一次：流是连接上的单一所有者端点，因此对同一响应的第二次 `receive[Text]` 会发现它已被耗尽。
++       出于同样的原因，取回的响应是一种能力，即 `Http.Response^`，不能作为纯值保留；而 `receive` 从中读出的内容则可以。
++       `#map` 从已有的读取器派生出另一个类型的读取器。
+
 @ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
 + entry .udsHttpClient   `Http.Client onto Uds`：在套接字上进行一次请求、一次响应
 +     位于 `telekinesis.jvm`。

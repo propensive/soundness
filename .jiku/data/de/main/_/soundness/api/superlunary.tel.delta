@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 1 0 163ac58ecc85f792148ea629f1b3910e
++     Die Bibliothek hat fünf Source-Sets:
+
+@ 0 8 0 1150145b5243d5bd0410214ee0d3a1c2
++     - `superlunary.transport` — `Stage`, `Stageable`, `References` und das Paket
++       `embeddings`: was ein gestagtes Programm und sein Rig beide kennen, für jede Plattform gebaut.
++     - `superlunary.core` — `Rig`, `LinkedRig` und `Counterparts`: die Maschinerie, aus der
++       jedes Rig gebaut wird.
++     - `superlunary.sjsir` — die Rigs `Node` und `Wasmtime`, deren Block für Scala.js kompiliert wird.
++     - `superlunary.nir` — das Rig `ScalaNative`, dessen Block für Scala Native kompiliert wird.
++     - `superlunary.jvm` — die beiden mitgelieferten Rigs `Jvm` und `Isolation` sowie
++       `Executor`, der Einstiegspunkt, den ein `Jvm`-Unterprozess ausführt.
+
 @ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
 +     Alles außer `deleteOnShutdown` wird in den `soundness`-Umbrella exportiert, und das Auswahlpaket `embeddings`
 +     verschmilzt mit dem des Umbrella. `apoplexy.Executor` wird bewusst nicht exportiert, da es

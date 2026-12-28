@@ -1,7 +1,59 @@
 jiku 2 language
 
+@ 0 43 0 1ae143e289f6b52318e52cc30a8020f6
++         Yeni bir terminalin durumunda imleç `Prim`'dedir, biçem varsayılan `Style`'dır, odak açıktır ve
++         her kip kapalıdır; `Pty.apply`, `scrollBottom`'u son satıra ayarlar.
++     entry #cursor               imlecin konumu, satır satır okunan ekrana bir hücre indeksi olarak
++     entry #savedCursor          `CSI s` ya da `ESC 7` ile kaydedilen, `CSI u` ya da `ESC 8` ile geri yüklenen konum
++     entry #savedStyle           `ESC 7` (`DECSC`) ile imleçle birlikte kaydedilen, `ESC 8` ile geri yüklenen biçem
++     entry #savedLink            `ESC 7` (`DECSC`) ile imleçle birlikte kaydedilen, `ESC 8` ile geri yüklenen köprü
++     entry #style                yazılacak bir sonraki karakterin alacağı biçem; `SGR` dizilerinin bıraktığı biçimde
++     entry #focusDetectionMode   programın `CSI ? 1004 h` ile odak değişikliklerinden haberdar edilmeyi isteyip istemediği
++     entry #focus                terminalin odakta olup olmadığı; en son `CSI I` ve `CSI O` ile ayarlandığı biçimde
++     entry #bracketedPasteMode   köşeli yapıştırmanın `CSI ? 2004 h` ile açık olup olmadığı
++     entry #hideCursor           programın imleci `CSI ? 25 l` (`DECTCEM`) ile gizleyip gizlemediği
++     entry #title                pencere başlığı; en son `OSC 0` ya da `OSC 2` ile ayarlandığı biçimde
++     entry #link                 yazılacak bir sonraki karakterin taşıyacağı köprü; `OSC 8` ile ayarlandığı biçimde
++         Açık bir bağlantı yokken boştur: `OSC 8 ; ; url` bir tane açar, URL'siz bir `OSC 8` onu
++         kapatır. Açıkken yazılan her hücre URL'yi taşır; `Screen#link` ile okunur.
++     entry #scrollTop            kaydırma bölgesinin ilk satırı; `CSI r` (`DECSTBM`) ile ayarlandığı biçimde
++     entry #scrollBottom         kaydırma bölgesinin son satırı; `CSI r` (`DECSTBM`) ile ayarlandığı biçimde
++     entry #pendingWrap          imlecin bir sonraki karakterde sarmak için son sütunda bekleyip beklemediği
++     entry #mainScreen           alternatif ekran gösterilirken kenara ayrılan ana ekran ya da `Unset`
++         Alternatif ekrana girmek (`CSI ? 1049 h`, `? 1047 h` ya da `? 47 h`) ana
++         ekranı burada saklar ve görüntüyü boşaltır; ondan çıkmak ana ekranı olduğu gibi geri getirir. 1049
++         kipi ayrıca imleci `#mainCursor` içinde kaydeder ve geri yükler.
++     entry #mainCursor           ana ekranın imleci; 1049 kipiyle alternatif ekrana girilirken kaydedilir
++     entry #pending              son girdinin sonundaki tamamlanmamış bir kaçış dizisi; bir sonraki sefer sürdürülür
++         Bir terminalden okunan çıktı, bir kaçış dizisinin ortasında bitebilen öbekler hâlinde
++         gelir; `Pty#consume` bitmemiş kısmı burada tutar ve bir sonraki girdinin önüne
++         ekler; böylece çıktı nasıl bölünürse bölünsün ekran aynıdır.
++   entry #buffer   ekran: hücre hücre grafemler, biçemler ve köprülerden oluşan bir `Screen[Pty.Style]`
++       Bir hücre, her biri `Ordinal` olarak önce sütunu sonra satırı alan `char`, `grapheme`, `style` ve
++       `link` ile, ekranın tamamı ise `render` ile okunur. Arabellek, `Screen[Pty.Style]^{}` türünde
++       dondurulmuş bir ekrandır: okunabilir ama yazılamaz; bu yüzden daha önceki bir `consume`'dan
++       saklanan bir `Pty` hiçbir zaman değişmez. `buffer.copy()` yazılabilen bir ekran
++       verir.
++   entry #state    terminalin ekran dışındaki ayarları: bir `Pty.State`
++   entry #output   terminalin aygıt sorgularına verdiği yanıtları koyduğu aktarıcı
++       Bir imleç konumu raporu (`CSI 6 n`) `ESC [ row ; column R`'yi, birincil aygıt
++       öznitelikleri sorgusu (`CSI c`) `ESC [ ? 1 ; 2 c`'yi, ikincil sorgu (`CSI > c`) ise
++       `ESC [ > 0 ; 0 ; 0 c`'yi koyar. Aktarıcı, tek bir `Pty.apply`'dan türeyen her durumca paylaşılır, bu yüzden
++       o ana kadar verilen tüm yanıtları tutar. Tamamı bir kerede isteniyorsa `stop()` ile
++       durdurulduktan sonra `#stream` olarak okunur.
++   entry #stream   terminalin aygıt sorgularına verdiği yanıtlar, tembel bir metin akışı olarak
++       `#output`'un, zorlandıkça yanıtları çeken bir `Chain[Text]` olarak görünümü. O ana kadarki
++       her yanıtı okumak için önce aktarıcı durdurulmalıdır, yoksa zincir daha fazlasını bekler:
+
 @ 0 1 0 01d79cccd630b14a13313828f51b1606
 +           label Yeni bir hücre: iki renk de varsayılandır
+
+@ 0 5 0 04767ed54073151e1d152440930c2e54
++       Bir `Pty`'den farklı olarak bir `Screen` değişebilirdir ve hücrelerinin sahibidir: `set` ve `scroll`
++       onu yerinde değiştirir ve `update` metotlarıdır; bu yüzden `Screen(width, height)` ile `copy`'nin
++       döndürdüğü dışlayıcı `Screen[styling]^` başvurusunu gerektirirler. Bir `Pty`'nin kendisininkini
++       sakladığı gibi bir değer olarak saklanan bir ekran, `caps.freeze` ile `Screen[styling]^{}` olarak
++       dondurulur ve bundan sonra yalnızca okunabilir.
 
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       Önek olarak doğrudan kullanım için değildir: `Screen` buradan `yossarian` paketine, `Style` ise
@@ -17,3 +69,65 @@ jiku 2 language
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   varsayılan biçem: siyah üzerine beyaz, iki renk de varsayılan olarak işaretli
 +     entry .Bits   bir biçemin 24 bitlik tek bir renk alanını okur ve yazar
+
+@ 0 26 0 084ff70514b86e1a07fbb40a28a9abc6
++         Her hücrenin tuttuğu biçemde genel olan `Screen[styling]` sınıfı. `yossarian` paketi altındaki
++         sayfasında ayrıntılı açıklama vardır; üyeleri buradadır.
++     entry .apply   bir genişlik ve yükseklikte, verilen boş biçemle ya da varsayılan `Style` ile boş bir ekran
++         `Screen(width, height, blank)`, her hücreyi `blank` biçeminde bir boşlukla doldurur; bu
++         aynı zamanda kaydırmayla boşalan bir hücrenin aldığı biçemdir; biçem türü için bir `ClassTag`
++         gerektirir. `Screen(width, height)`, varsayılan `Style` ile boşaltılmış bir `Screen[Pty.Style]` olan
++         terminal öykünücüsünün ekranıdır.
++     entry #width     sütun sayısı
++     entry #capacity  hücre sayısı, genişlik çarpı yükseklik
++     entry #height    satır sayısı
++     entry #offset    satır satır okunan ekranda, sütun ve satıra göre bir hücrenin indeksi
++     entry #style     bir sütun ve satırdaki hücrenin biçemi
++     entry #link      bir sütun ve satırdaki hücrenin köprüsü ya da yoksa boş metin
++     entry #grapheme  bir sütun ve satırdaki hücredeki grafem; geniş bir grafemin arka yarısı için boş
++     entry #char      bir sütun ve satırdaki hücrenin ilk karakteri ya da geniş bir grafemin arka yarısı için bir boşluk
++         Dar metin üzerinde doğrulama için bir kolaylık: birleştirici bir dizi ya da bir emoji tutan
++         hücre yalnızca ilk `Char`'ını verir; bunlar için `#grapheme` kullanılmalıdır.
++     entry #isWideTrailing   hücrenin, solundaki hücrede tutulan geniş bir grafemin arka yarısı olup olmadığı
++     entry #line      tek bir satır olarak tüm ekran, kendine ait bir ekranda
++     entry #render    ekranın metni; satırlar yeni satırlarla birleştirilmiş, geniş grafemler bir kez görünür
++         Her satır, sondaki boşluklar dahil tam olarak işlenir; bu yüzden `hi` tutan on sütunluk bir satır
++         `hi` ve ardından sekiz boşluk olarak işlenir.
++     entry #find      bir metnin ekranda ilk göründüğü hücreler, tek satırlık bir ekran olarak, ya da `Unset`
++         Tek bir satır olarak okunan ekranda arar, bu yüzden bir eşleşme bir satırın sonundan bir sonrakine
++         taşabilir. Sonuç, eşleşen hücrelerin biçemlerinin ve köprülerinin kopyalarını tutan
++         dondurulmuş bir ekrandır; böylece bir test bir sözcüğü bulup nasıl çizildiğini denetleyebilir:
+
+@ 0 32 0 1c63f0e611b59b02000c17bf5557fd85
++     entry #styles    her hücrenin biçeminin dondurulmuş bir kopyası, satır satır okunmuş
++     entry #scroll    ekranın ya da bir bölgenin satırlarını belirli sayıda satır yukarı, negatifse aşağı taşır
++         `scroll(n)` tüm ekranı, `scroll(n, top, bottom)` ise `top`'tan `bottom`'a kadar
++         (dahil) satırları kaydırır; açığa çıkan satırlar boş hücrelerle doldurulur. Ekranı
++         yerinde değiştirir ve bir `update` metodudur. Dışarı kayan satırlar atılır: geri kaydırma
++         yoktur.
++     entry #set       bir hücreye yerinde bir grafem, biçem ve köprü yazar
++         Sütun ve satırla ya da bir hücre indeksiyle adreslenir; ekran yerinde değiştirilir. Bir
++         `update` metodudur.
++     entry #copy      ekranın bağımsız bir kopyası; sonradan herhangi birine yapılan yazmalar diğerini etkilemez
++         Kopya, oluşturulduğu ekran ne olursa olsun dışlayıcıdır, bir `Screen[styling]^`:
++         dondurulmuş bir ekrana bu yolla yazılır.
++   entry .bold                bir biçemin kalın olup olmadığı; `SGR 1` ile ayarlanır, `SGR 21` ya da `22` ile temizlenir
++   entry .italic              bir biçemin italik olup olmadığı; `SGR 3` ile ayarlanır, `SGR 23` ile temizlenir
++   entry .blink               bir biçemin yanıp sönüp sönmediği; `SGR 5` ile ayarlanır, `SGR 25` ile temizlenir
++   entry .faint               bir biçemin soluk olup olmadığı; `SGR 2` ile ayarlanır, `SGR 22` ile temizlenir
++   entry .conceal             bir biçemin gizli olup olmadığı; `SGR 8` ile ayarlanır, `SGR 28` ile temizlenir
++   entry .strike              bir biçemin üstü çizili olup olmadığı; `SGR 9` ile ayarlanır, `SGR 29` ile temizlenir
++   entry .underline           bir biçemin altı çizili olup olmadığı; `SGR 4` ile ayarlanır, `SGR 24` ile temizlenir
++   entry .reverse             bir biçemin renklerini yer değiştirip değiştirmediği; `SGR 7` ile ayarlanır, `SGR 27` ile temizlenir
++   entry .foreground          bir biçemin ön plan rengi, bir `Chroma` olarak
++       `defaultForeground` true olduğunda bu yalnızca bu öykünücünün terminalin
++       varsayılanı için gösterdiği renktir (beyaz) ve bir işleyici kendininkini kullanabilir.
++   entry .background          bir biçemin arka plan rengi, bir `Chroma` olarak
++       `defaultBackground` true olduğunda bu yalnızca bu öykünücünün terminalin
++       varsayılanı için gösterdiği renktir (siyah) ve bir işleyici kendininkini kullanabilir.
++   entry .defaultForeground   bir biçemin ön planının, çıktının ayarladığı bir renk değil terminalin varsayılanı olup olmadığı
++       Yeni bir hücre için ve `SGR 0` ya da `SGR 39`'dan sonra true; herhangi bir ön plan rengi
++       ayarlandıktan sonra, varsayılanın renk değerine eşit olsa bile, false.
++   entry .defaultBackground   bir biçemin arka planının, çıktının ayarladığı bir renk değil terminalin varsayılanı olup olmadığı
++       Yeni bir hücre için ve `SGR 0` ya da `SGR 49`'dan sonra true; herhangi bir arka plan rengi
++       ayarlandıktan sonra, varsayılanın renk değerine eşit olsa bile, false.

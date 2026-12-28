@@ -8,37 +8,43 @@ jiku 2 language
 +     in das Umbrella `soundness` exportiert, und die Auswahlpakete
 +     verschmelzen mit den gleichnamigen Blöcken des Umbrella.
 
-@ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   ein veränderlicher Akkumulator, der aus angehängten Teilen einen textuellen Wert aufbaut
-
-! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 @ 0 1 0 17321b60900abdae0839dbe88ac2b160
++ entry .Draft   ein textueller Wert, der noch geschrieben wird, aus angehängten Teilen
+
+@ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
++       `Draft[textual]` ist die abstrakte Klasse hinter `TextBuilder` und hinter Gossamers
++       `Ascii.Builder`, `Writing.Builder` und den Buildern anderer textueller Typen, die jeweils
++       über ihr `Textual#builder` bezogen werden. Stücke werden mit `#append` hinzugefügt (ein
++       Wert des Typs oder ein einzelnes `Char`), und das Ergebnis wird mit `#apply` gelesen.
++       Gossamers `build` führt einen Block aus, in dem die `append` und `appendln` auf
++       Paketebene als kontextueller Wert in den Entwurf schreiben.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
-+       builder.append(t"Hello").append(',').append(t" world")
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-!       val builder = TextBuilder()
-!       builder.append(t"Hello").append(',').append(t" world")
-!       builder.length   // 12
-!       builder()        // t"Hello, world"
 @ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
-@ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       Ein Builder ist veränderlicher Zustand und kann nicht sicher zwischen Threads geteilt werden;
-+       für Text ist `Text.build` vorzuziehen, das einen auf einen Block beschränkt.
-
-!       A builder is mutable state and is not safe to share between threads; for text, prefer
-!       `Text.build`, which scopes one to a block.
 @ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
++       Ein Entwurf ist eine exklusive Capability: Wer einen hält, darf in ihn schreiben, und er kann
++       nicht geteilt oder über den Block hinaus behalten werden, in dem er erzeugt wurde, ohne dass
++       sein Typ dies sagt. Als Parameter oder Feld wird er `TextBuilder^` geschrieben, und die
++       Methoden, die in ihn schreiben, sind `update`-Methoden. Für Text ist `Text.build`
++       vorzuziehen, das einen auf einen Block beschränkt.
 
-@ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   der `Builder` für `Text`, über einem `StringBuilder`
+@ 0 5 0 1ad1da2ad6ba7b470a186ad927d6ed3a
++   entry #append   fügt einen Wert des textuellen Typs oder ein einzelnes `Char` hinzu
++   entry #apply   der akkumulierte Wert
++   entry #clear   verwirft alles bisher Angehängte
++   entry #nil   ob nichts angehängt wurde
++   entry #length   die Anzahl der bisher angehängten Elemente
 
-! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 @ 0 1 0 15fbd613b91e60750f98a309cb44ba86
++ entry .TextBuilder   der `Draft` für `Text`, über einem `StringBuilder`
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel` wird in das `soundness`-Umbrella exportiert, und die Kanalfamilien `Red`,

@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 18f079bbcda5b24c007648c5721ccb90
+
+@ 0 6 0 17d7052eb0c6f88d197ee2dad0c68188
++ Proxy przechowuje hook tak długo, jak trwa sesja, i uruchamia go po powrocie bloku rejestracji,
++ więc hook może przechwytywać tylko to, co trwałe: monitor, pod którym czeka na odpowiedź, oraz
++ dowolną wartość, która nie jest zdolnością, taką jak powyższa obietnica. Hook, który
++ przechwytuje taktykę kodu, który go zarejestrował, albo zdolność na wyłączność, nie kompiluje
++ się. Dlatego powyższe żądanie jest wysyłane pod `safely`: błąd z serwera jest obsługiwany
++ wewnątrz hooka, tam gdzie występuje.

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 4 0 14b9eb20b7f75cc216a3c332983656bb
++ Fusionar varios flujos ejecuta una bomba para cada uno de ellos, en un hilo propio. Cada entrada es
++ un `Stream.Source`, a partir del cual su bomba abre el flujo que lee. Una bomba es
++ una tarea, y una tarea debe pertenecer a un ámbito, así que no se puede crear una `Confluence`
++ donde nada la supervisa.
+
+% 0 6 0 04a13fde77890d3318208ea81ef53877
+
+% 1 5 0 0e5f0f8295d3716d1abef83413a48885

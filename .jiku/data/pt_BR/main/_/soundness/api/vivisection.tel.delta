@@ -1,5 +1,35 @@
 jiku 2 language
 
+@ 0 27 0 09c9c77de5b7ec320675f892ab27a8ae
++         `step(thread, depth, size, excluding)` é a requisição bruta: ela define uma requisição
++         de passo único com um `Jdwp.StepSize` (`Line` por padrão) e modificadores
++         `ClassExclude` para cada padrão em `excluding`, retornando o id da requisição. A VM
++         relata o pouso como um `Jdwp.Event.SingleStep` em `Debug#events`, onde quer que ele
++         esteja — dentro do JDK, de um encaminhador ou de um corpo inline — e quem chama retoma.
++   entry #pause   suspende uma thread por iniciativa de quem chama e devolve um `Halt` sobre seu quadro do topo
++       Nenhum evento marca a parada, mas o halt oferece a mesma visão da thread — quadros,
++       variáveis, atribuição — que um breakpoint ofereceria, que é como uma pausa conduzida pelo
++       cliente é servida. Quem chama é dono da suspensão: descartar o halt não retoma a thread;
++       `Debug#resume` retoma.
++   entry #halt   um `Halt` sobre uma thread que um handler deixou suspensa, a partir do que o halt dele era
++       O halt de um handler é emprestado apenas ao handler. Um cliente que lê a thread parada
++       depois que o handler retornou — como um frontend faz a cada uma de suas requisições — guarda
++       o `thread`, o `location` e o `cause` desse halt, e faz `halt(thread, location, cause)`
++       cunhar um quando lê, cujos erros vão para a tática dessa própria chamada.
++   entry #clear   cancela uma requisição de evento por sua categoria e seu id de requisição
++       `clear(Jdwp.EventKind.Breakpoint, request)` remove a requisição que um
++       `Debug#breakpoint` bruto, `Debug#classPrepare` ou `Debug#step` bruto retornou. Uma
++       requisição com handler é revogada por meio de seu handle `Breakpoint` ou
++       `SourceBreakpoint`, que também desregistra o handler.
++   entry #exceptions   para quando uma exceção é lançada — não capturada, capturada, ou ambas — dentro de classes correspondentes
++       `exceptions(uncaught = true, caught = false, within = Unset)(handler)` define uma
++       requisição de exceção e executa `handler` a cada lançamento com um `Halt` cujo `cause` é
++       `Halt.Cause.Thrown`, de modo que `exceptionInfo()` descreve a exceção em andamento.
++       `within` restringe a requisição a exceções lançadas a partir de classes que correspondem
++       a um padrão de classe: uma requisição de exceções capturadas sem ele para dentro do
++       próprio fluxo de controle por exceções da plataforma, que começa muito antes de qualquer
++       classe da aplicação ser executada. Retorna um `Breakpoint` que revoga a requisição.
+
 @ 0 14 0 0cb968ec497c33750376b08aedb15104
 + entry .ObjectId   um identificador de objeto JDWP: `Jdwp.Ref[Jdwp.Ref.Object]`
 +     Todo identificador que a VM fornece é um `Jdwp.Ref` marcado por uma categoria fantasma, então os

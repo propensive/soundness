@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1a2cae83f48a0a8506073ed1ba59cb2d
++ - An object the block reaches is initialised on the other platform, so its fields are too. A
+
+@ 0 1 0 1ab631c23e8a514c1e1e8a36cd605f1e
++ link, and longer still when it is optimised. Each later dispatch pays only for starting `node`,

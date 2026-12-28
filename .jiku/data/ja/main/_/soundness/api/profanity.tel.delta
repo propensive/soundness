@@ -1,90 +1,74 @@
 jiku 2 language
 
-@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
-+     イベントのストリームの上には二つのウィジェットがあり、それぞれ純粋な状態機械（イベントを受け取り、新しい状態を返す）で、それを描画する `Interaction` によって駆動される。
-+     一行あるいは複数行のテキストのための `LineEditor` と、選択肢の中から選ぶための `SelectMenu` である。
-+     どちらも `Board` を通して描画するので、同じウィジェットがカーソル位置にインラインで（`Board.Inline`）、端末全体に（`Board.Terminal`）、あるいはより大きなレイアウトのパネルの中に描画される。
+@ 0 53 0 09afd5ca1c42832c08d8eb33e8f45ae2
++   entry .Event   端末セッションが生み出すすべてのイベント：キー押下、報告、またはシグナル
++       ユニオン `Keypress | Terminal.Info | Interrupt | WindowsSignal` である。
++       `Keypress` は clavichord のものであり、ブラウザのドライバーが端末ライブラリに依存せずにキー押下を名指せるようになっている。
++       シールされたトレイトではなくユニオンであるのは、別のモジュールの型がここにあるシールされたトレイトを継承できないからである。
++       それに対するマッチは、それでも網羅性が検査される。
++   entry #in   セッションの標準入力ストリーム
++   entry #out   セッションの標準出力ストリーム
++   entry #err   セッションの標準エラーストリーム
++   entry #keyboard   入力をイベントに変換する `Keyboard.Standard` デコーダー
++       その `Keyboard.Lookahead` は実際の入力を参照する。
++       単独のエスケープ文字の直後にさらに入力が続けばシーケンスの始まりであり、10 ミリ秒の間入力が途絶えれば `Escape` キーである。
++   entry #mode   端末の背景が明るいか暗いか（分かっていれば）
++       `Optional[Brightness]` であり、セッションの開始時に環境変数 `TERMINAL_BG` から（16 進数の成分 `rrrr/gggg/bbbb` として）読み取られ、`terminalFeatures.backgroundColorFeature` が送る問い合わせに端末が応答したときに更新される。
++       代入することもできる。
++   entry #rows   端末の高さ（行数、分かっていれば）
++       サイズの報告とサイズ変更のシグナルのたびに更新され、セッションの中で代入できる：`terminal.rows = 10`。
++   entry #columns   端末の幅（桁数、分かっていれば）
++       サイズの報告とサイズ変更のシグナルのたびに更新され、セッションの中で代入できる：`terminal.columns = 40`。
++   entry #knownColumns   端末の幅。不明な間は 80
++       控えめなフォールバックは意図的なものである。
++       実際より狭い端末向けに描画しても害はないが、より広いと仮定すると、絶対位置指定の出力が散らばってしまう。
++   entry #knownRows   端末の高さ。不明な間は 24
++   entry #metrics   いま現在の端末のサイズと明るさ。独立した値として得られる
++       `Terminal.Metrics` であり、その `rows`、`columns`、`mode`、`knownRows`、`knownColumns` は端末自身のもので、尋ねた瞬間に読み取られる。
++       リサイズのハンドラーと入力のポンプがそれぞれのスレッドからこれらを更新するので、これらはアトミックなセルに保持され、`Terminal.Metrics` は通常の値である。
++       `Board` や termcap はこれを保持して、`Terminal` を保持することなく端末のサイズを追う。`Terminal` は、そのイベントを読む者の手元に残る。
++   entry #cap   セッションの termcap：ANSI、トゥルーカラー、端末の現在の幅
++   entry #stdio   セッションの標準ストリーム。`#cap` を termcap として持つ
++       端末に書き込むための `Stdio` で、`Console` のストリームと、幅が端末の幅に追従する termcap を持つ。
++       `terminalStdio` は、`Terminal` がある場所ではどこでもこれをスコープ内の `Stdio` にする。
++   entry #events   入力ポンプとシグナルハンドラがイベントを置く中継
++       `Relay[Terminal.Event]` である。
++       アプリケーションは独自のイベント（イベントループを起こすための `Terminal.Info.Redraw` など）をそこに置くことができる。`interactive` はセッションの終了時にそれを止め、それによってその上のすべてのイテレーターが終わる。
++   entry #eventIterator   セッションのイベントを到着順にたどるイテレーター
++       呼び出しのたびに共有のイベントキューを新たに読み出すので、二つのイテレーターはそれぞれがすべてのイベントを見るのではなく、イベントを分け合う。
++       イテレーターは、セッションの入力が終わると尽きる。
++   entry #pumpInput   標準入力を読んでイベントにデコードするデーモンのタスク
++       セッションと共に開始され、`Console` の入力から文字を読み、`#keyboard` でデコードし、サイズや背景色の報告を記録し、各イベントを `#events` に置く。
++       どのように終わっても（セッションが標準入力を閉じた、入力が終わった、あるいはデコードに失敗した）、イベントのストリームを止めるので、イベントをたどるループはいつまでもブロックすることなく終わりを見る。
++       `interactive` は破棄の際にその終了を待つ。
 
-@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
-+   entry .apply   与えられた標準ストリームの上のコンソールで、シグナルを受け取らない
-+   entry #stdio   コンソールの標準ストリーム
-+   entry #trap   コンソールが受け取るシグナルのハンドラを登録する
-+       `PartialFunction[Signal, Signal.Response]` である。
-+       `Terminal` はサイズ変更を追跡するために `WINCH` と `CONT` のハンドラを登録し、その他のシグナルはすべてイベントに変換する。
-+       `Console(stdio)` で作られたコンソールはハンドラを破棄する。
-
-@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
-+       すべてのレンダラーは `Board` を通して描画し、位置決めは `#move` だけで行い、エスケープコードを出力して行うことはない。
-+       そのため同じウィジェットのコードが、カーソル位置にインラインで（`Board.Inline`）、端末全体に（`Board.Terminal`）、あるいはより大きなレイアウトの切り抜かれた領域の中に描画される。
-+       座標は面に対してローカルで、0 始まりの `Ordinal` であり、列が行より先に来る。
-
-@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
-+       `Terminal` が文脈にあるとき、コンパニオンにある `.inlineBoard` はその上の `Board.Inline` を提供する。
-+       パネルはより近いスコープで独自のボードを提供し、そちらが優先される。パネルの中で求められた `LineEditor` がパネルの中に描画されるのはこのためである。
-
-% 0 2 0 1fd5b96090916d12150998aa0323f9b9
-
-@ 0 14 0 000906e46bb331631cedb80750f5bd93
-+   entry .inlineBoard   `Terminal` が文脈にあるとき、そのカーソル位置の `Board.Inline`
-+       暗黙のスコープにあるので、`interactive` ブロックの中で求められたウィジェットは、何もインポートしなくてもプロンプトの位置にその場で描画される。
-+   entry #width   面の幅（セル数）
-+   entry #height   面の高さ（セル数）
-+   entry #move   カーソルをセルへ、列、次に行の順で指定して移動させる
-+   entry #put   テキスト、またはスタイル付きの `Teletype` テキストをカーソル位置に書き込み、カーソルを進める
-+   entry #clear   面全体を消去する
-+   entry #clearLine   現在の行をカーソル位置から後ろへ消去する
-+   entry #cursor   ハードウェアカーソルを表示または非表示にする
-+   entry #showCaret   フレームが描画された後、表示されるカーソルをあるセルに残す
-+       バッファリングされる面はフレームを書き出す際にカーソルを動かすことがあるので、キャレットを表示するウィジェットは `#flush` の後にキャレットを置く。
-+   entry #flush   フレームを確定させる。バッファリングされない面では何もしない
-
-@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
-+   entry .Inline   端末のカーソル位置にある `Board`。相対移動で描画されるのでプロンプトの位置に留まる
-+     detail
-+         `Board.Inline` はウィジェットを、描画を始めたときにカーソルがあった場所にその場で描画する。
-+         行 0 はその行で、列 0 はその左端であり、各 `#move` は相対的な垂直移動と絶対的な列指定になる。
-+         そのためウィジェットは画面の最上部ではなく自分自身の上に再描画され、その上のスクロールバックはそのまま残る。
-+         自身のカーソルを追跡し、改行や `#width` での折り返しを次の行への移動として数える。
-+         `Teletype` の `put` は、そのプレーンテキストを書き込む。
-
-@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
-+         `Terminal` が文脈にあるとき、`Board.inlineBoard` はその上にこれを一つ提供する。そのため `interactive` ブロックの中で `LineEditor` と `SelectMenu` が使うのはこのボードである。
-+     refer profanity.Board
-+     entry .apply   端末の上の、その既知の幅と高さのインラインのボード
-+     entry #width   テキストが折り返される幅
-+     entry #height   ボードが作られたときの高さ
-
-@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
-+   entry .Terminal   端末全体の上の `Board`。絶対位置指定と現在のサイズを持つ
-+     detail
-+         各 `#move` は絶対的なカーソル位置なので、ボードは画面全体であり、これは代替画面上の全画面インターフェースが望むものである。
-+         自身のカーソルは持たず、テキストが書き込まれるにつれて端末にカーソルを進めさせ、サイズは尋ねられたときに読み取るので、サイズ変更に追従する。
-
-% 0 4 0 196581284c3bedb81465f6d8b031b50b
-
-% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
-
-!         The board captures its terminal only to read its size, so its capture set is
-!         `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
-!     refer profanity.Board
-!     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
-!         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
-!         time it is asked its size, and writes through the terminal's `Stdio`.
-!         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
-!         context.
 @ 0 9 0 1656b034cc528a6e0b9b16eb70a0270b
-+         ボードが端末を捕捉するのはそのサイズを読み取るためだけなので、そのキャプチャ集合は `{terminal.rd, caps.any}` である。コンストラクターに与えるサイズのサンクは読み取りしかできない。
++         ボードはそのサイズを端末の `Terminal#metrics` から読み取る。これは独立した値であり、ボードは端末のものを何も保持しない。イベントループは、ボードに描画している間も `Terminal#eventIterator` で端末のイベントを取ることができる。
 +     refer profanity.Board
 +     entry .apply   端末の上の、現在のサイズを持つボード、またはスコープ内の `Stdio` の上の固定サイズのボード
 +         `Board.Terminal(terminal)` はサイズを尋ねられるたびに `Terminal#knownColumns` と `Terminal#knownRows` を読み取り、端末の `Stdio` を通して書き込む。
 +         `Board.Terminal(width, height)` は固定サイズで、文脈にある `Stdio` を通して書き込む。
 
-% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+@ 0 17 0 1efdf1ed4b7027e1096ef7bf200a7fd1
++   entry .selectMenu   スコープ内の `Board` に `SelectMenu` を描画する。一行に一つの選択肢、現在のものに `>`
++       メニューが表示されている間はカーソルを隠し、変更のたびにメニュー全体を再描画し（ボードより幅の広い選択肢は折り返される行数として数える）、メニューが答えられるとそれを消去してカーソルを元に戻す。
++       選択肢には `Showable` が必要である。
++   entry .lineEditor   スコープ内の `Board` に `LineEditor` をキャレットと共に描画し、幅の広いテキストを折り返す
++       フレームごとにエディターのテキストを再描画し、埋め込まれた改行、折り返し、全角文字を考慮して、`LineEditor.cursorPosition` が示す位置にキャレットを置く。
++       エディターの `LineEditor.Mode` が決めるとおりに確定させ、答えられるとテキストの下の新しい行へ移動する。
++   entry #before   最初の状態を描画する前に一度呼ばれる。デフォルトでは何もしない
++   entry #render   状態を、その前に描画された状態（あれば）と共に受け取って描画する
++   entry #after   ウィジェットが答えられたか取り消されたときに、終了時の状態とともに一度呼ばれる。デフォルトでは何もしない
++   entry #result   最後の状態が与える答え
++   entry #submits   イベントが現在の状態のウィジェットを確定させるかどうか。デフォルトでは `Enter`
++   entry #react   ウィジェットがイベントを見る前に、そのイベントに応じて状態を変える。デフォルトでは何もしない
++       確定も取り消しもしないすべてのイベントについて呼ばれる。
++       `Tab` で単語を補完するインタラクションはこれをオーバーライドする：
 
-% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
-
-@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
-+   entry .Response   シグナルハンドラの答え方：`Accept`、`Reject`、または `Defer`
-+       `Accept` はハンドラがシグナルを処理したことを示す。
-+       `Reject` は処理していないことを示し、シグナルのデフォルトの動作が適用される（どのハンドラにも振り分けなかったランチャーは `Reject` と答える）。
-+       `Defer` は後で処理されることを示す。
+@ 0 7 0 0cc18581a08146fc0e531b59a0d5d7ab
++   entry #recur   イベントループ：描画し、イベントを読み、確定、取り消し、または続行する
++       通常は直接呼ばない。`#apply` が `#before` の後にこれを呼ぶ。
++       ループが終了したときの状態を、その状態が確定されたかどうかとともに返し、`#apply` がそれを `#after` に渡す。
++   entry #apply   イベントのイテレーターの上で、初期状態からウィジェットを実行し、答えまたは `Unset` を得る
++       `interaction(events, state)(step)` であり、`step` は状態とイベントから次の状態を作る。`Question` では `_(_)` であり、その `apply` がそのステップである。
++       `#before` を呼び、ループを実行し、それから `#after` を呼ぶ。

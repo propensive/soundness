@@ -21,6 +21,51 @@ jiku 2 language
 
 % 0 1 0 1ff97d4ab061e63f1b1ed742f560eac7
 
+@ 0 8 0 1a8b2c9fd9b9d0ac0da34aa65adb2251
++         Sasaran kombinator-kombinator `rewrite`, sebagaimana `Lsp.Registry` bagi kombinator server.
++         Dua lapis intersepsi berada di sini: rewriter bertipe (`rewrite.hover`,
++         `rewrite.capabilities`, `rewrite.diagnostics`, …) dikunci menurut metode dan bekerja pada
++         payload yang sudah didekode, dan hook mentah (`rewrite.outbound`, `rewrite.inbound`)
++         bekerja pada pesan utuh, termasuk metode yang tidak dimodelkan pustaka ini. Apa yang tidak
++         dicakup keduanya diteruskan byte demi byte. Sebuah kapabilitas eksklusif, terkurung pada
++         blok pendaftaran; kombinator-kombinator mendaftar melalui metode-metode `update`-nya, dan
++         `Proxy.run` membaca apa yang didaftarkan sekali, saat pendaftaran selesai.
+
+@ 0 34 0 09ee10f0058c113216784cefc4bb0e54
++           Yang dibangun oleh `rewrite.hover` dan kombinator bertipe lainnya: `rewrite(json)`
++           menerima `Tactic[Json.Error]` pada setiap pemanggilan, dari loop yang menerapkannya,
++           sehingga instans yang disimpan proksi tidak memegang taktik sendiri, dan payload yang
++           tidak dapat didekodenya diteruskan tanpa perubahan — hover `null`, misalnya, diteruskan
++           sebagai `null` sebagaimana adanya.
++       entry #rewrite   payload yang sudah diubah, atau `Json.Error` yang dimunculkan melalui taktik yang diberikan
++     entry .OutboundHook   tipe sebuah hook `rewrite.outbound`: `(Text, Json)` ke sebuah `Transit`
++         Sebuah tipe fungsi yang himpunan capture-nya adalah `caps.any.only[Durable]`: sebuah hook
++         disimpan sepanjang umur sesi dan berjalan pada listener, sehingga ia boleh menangkap
++         monitor, yang durable, dan tidak boleh menangkap tactic milik kode yang mendaftarkannya
++         maupun kapabilitas eksklusif. Hook yang akan memunculkan galat menangani sendiri galat itu,
++         dengan `safely` atau semacamnya.
++     entry .InboundHook   tipe sebuah hook `rewrite.inbound`: `(Optional[Text], Json)` ke sebuah `Transit`
++         Dibatasi sebagaimana `OutboundHook`.
++     entry .ConnectedHook   tipe blok yang didaftarkan `rewrite.connected`
++         Dibatasi sebagaimana `OutboundHook`; blok itu berjalan pada tugasnya sendiri.
++     entry .run   menjalankan proksi dengan observer eksplisit: yang dipanggil oleh `Lsp.proxy`
++         `Proxy.run(upstream, observer)(register)`, dengan persyaratan kontekstual yang sama
++         seperti `Lsp.proxy`. Blok itu dijalankan sekali; lalu aturan-aturannya dibaca dari proksi,
++         sesi dengan `upstream` dibuka, blok `rewrite.connected` dimulai pada tugasnya sendiri, dan
++         loop membaca editor dari input standar sampai habis. Pesan-pesan editor diklasifikasikan
++         menurut metode dan diteruskan dengan id-nya sendiri; pesan-pesan server dicegat oleh
++         listener yang memberi tipe ulang setiap respons menurut metode permintaan yang dijawabnya,
++         menerapkan rewriter yang cocok, dan menulis hasilnya ke output standar. Respons terhadap
++         permintaan yang dibuat proksi sendiri (yang id-nya berupa string yang dicetak obligatory)
++         diarahkan kepada pemanggil yang menunggunya, sehingga tidak pernah sampai ke editor.
++     entry #results   rewriter-rewriter untuk respons, menurut metode permintaan yang dijawabnya
++     entry #notices   rewriter-rewriter untuk notifikasi dan permintaan dari server ke klien, menurut metode
++     entry #outbound   mendaftarkan hook `rewrite.outbound`
++         Menerima sebuah `Lsp.Proxy.OutboundHook`: fungsi yang hanya boleh menangkap kapabilitas
++         durable, karena proksi menyimpannya sepanjang umur sesi.
++     entry #inbound   mendaftarkan hook `rewrite.inbound`, sebuah `Lsp.Proxy.InboundHook`
++     entry #connected   mendaftarkan blok `rewrite.connected`, sebuah `Lsp.Proxy.ConnectedHook`
+
 @ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
 +   entry .Sessional   instans `Sessional` yang membuka sesi dengan sebuah `Lsp.Server`
 
@@ -80,3 +125,27 @@ jiku 2 language
 +     entry #Self   subjeknya: `Lsp.Server`
 +     entry #Result   apa yang dipinjamkan sesi: `Lsp.Connection^`
 +     entry #session   membuka kanal ke sebuah server, meminjamkan koneksi kepada blok, dan menutupnya sesudahnya
+
+@ 0 6 0 0db9943c56be1d5408d27d60a1e514d0
++       `.result` dan `.notification` adalah pintu darurat untuk metode tanpa kombinator, dan
++       `.outbound`, `.inbound` dan `.connected` adalah hook pesan utuh. Sebuah hook berjalan pada
++       thread yang mengantarkan pesan yang diubahnya, dan itu menentukan bagaimana ia boleh memakai
++       `upstream`: lihat `exegesis.upstream`. Sebuah hook hidup lebih lama daripada blok
++       pendaftaran, sehingga ia hanya boleh menangkap kapabilitas durable — monitor, dan bukan
++       tactic atau kapabilitas eksklusif milik kode yang mendaftarkannya.
+
+% 0 1 0 12830276509796da1208059fe10589bc
+
+@ 0 9 0 124eb884184be2c617fd391e665875d8
++ entry .upstream   sesi proksi dengan server upstream, untuk pertanyaannya sendiri
++     `upstream` (membutuhkan `Lsp.Proxy^` dalam cakupan) adalah `Lsp.Connection` yang dipegang
++     proksi pada server yang menjadi tujuan penerusannya: cara sebuah hook menanyakan kepada server
++     sesuatu yang tidak pernah ditanyakan editor, biasanya keadaan proyek yang hanya diketahui
++     server. Jawaban kembali kepada pemanggil yang bertanya dan tidak pernah sampai ke editor. Ia
++     adalah metode, bukan nilai, karena pendaftaran berjalan sebelum proksi memiliki server untuk
++     diajak bicara: memanggilnya di dalam blok pendaftaran tetapi di luar hook, sebelum sesi ada,
++     menyebabkan panic. Memanggilnya tidak membuat sebuah hook menangkap proksi: ia membaca sel sesi
++     milik proksi, yang merupakan nilai tersendiri. Apa yang dimunculkannya ditangani sendiri oleh
++     hook.
+
+% 0 1 0 08f7b8c9dcd2d65604466b4582d8faa1

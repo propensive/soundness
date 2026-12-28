@@ -19,9 +19,10 @@ jiku 2 language
 +   entry .children   visite les sous-arbres immédiats d'un arbre
 
 @ 0 3 0 1779cd3fbe1ce5ac0279f2466a52989b
-+       `javaSignature(typeParams, params, result, spelling)` : la signature d'une méthode
-+       générique commence par son nombre de paramètres de type, comme celle d'une méthode Scala,
-+       et chaque classe est écrite comme `spelling` écrit son nom binaire.
++     detail
++         `javaSignature(typeParams, params, result, spelling)` : la signature d'une méthode
++         générique commence par son nombre de paramètres de type, comme celle d'une méthode Scala,
++         et chaque classe est écrite comme `spelling` écrit son nom binaire.
 
 @ 0 4 0 0a7572106843702a01a17a9b5a4053e2
 +   entry #resultSigName   le nom effacé d'un type en tant que résultat : comme pour un paramètre, sauf qu'une référence à `Unit` reste `scala.Unit`

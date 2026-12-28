@@ -8,37 +8,43 @@ jiku 2 language
 +     diekspor ke payung `soundness`, dan paket-paket pilihan bergabung dengan blok-blok
 +     payung yang bernama sama.
 
-@ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   akumulator mutable yang membangun nilai tekstual dari potongan-potongan yang ditambahkan
-
-! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 @ 0 1 0 17321b60900abdae0839dbe88ac2b160
++ entry .Draft   nilai tekstual yang masih sedang ditulis, dari potongan-potongan yang ditambahkan
+
+@ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
++       `Draft[textual]` adalah kelas abstrak di balik `TextBuilder`, dan di balik
++       `Ascii.Builder`, `Writing.Builder` milik Gossamer serta builder tipe-tipe tekstual lainnya,
++       yang masing-masing diperoleh dari `Textual#builder`-nya. Potongan ditambahkan dengan
++       `#append` (sebuah nilai bertipe itu, atau satu `Char`), dan hasilnya dibaca dengan
++       `#apply`. `build` milik Gossamer menjalankan sebuah blok tempat `append` dan `appendln`
++       tingkat paket menulis ke draft sebagai nilai kontekstual.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
-+       builder.append(t"Hello").append(',').append(t" world")
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-!       val builder = TextBuilder()
-!       builder.append(t"Hello").append(',').append(t" world")
-!       builder.length   // 12
-!       builder()        // t"Hello, world"
 @ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
-@ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       Builder adalah state yang mutable dan tidak aman dibagikan antar-thread; untuk teks, sebaiknya
-+       gunakan `Text.build`, yang membatasi satu builder pada sebuah blok.
-
-!       A builder is mutable state and is not safe to share between threads; for text, prefer
-!       `Text.build`, which scopes one to a block.
 @ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
++       Sebuah draft adalah kapabilitas eksklusif: siapa pun yang memegangnya boleh menulis ke
++       dalamnya, dan ia tidak dapat dibagikan atau disimpan melampaui blok tempat ia dibuat tanpa
++       tipenya menyatakan demikian. Bila berupa parameter atau field, ia ditulis `TextBuilder^`, dan
++       metode-metode yang menulis ke dalamnya adalah metode `update`. Untuk teks, sebaiknya gunakan
++       `Text.build`, yang membatasi satu draft pada sebuah blok.
 
-@ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   `Builder` untuk `Text`, di atas `StringBuilder`
+@ 0 5 0 1ad1da2ad6ba7b470a186ad927d6ed3a
++   entry #append   menambahkan sebuah nilai bertipe tekstual itu, atau satu `Char`
++   entry #apply   nilai yang terakumulasi
++   entry #clear   membuang semua yang telah ditambahkan sejauh ini
++   entry #nil   apakah belum ada yang ditambahkan
++   entry #length   jumlah elemen yang telah ditambahkan sejauh ini
 
-! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 @ 0 1 0 15fbd613b91e60750f98a309cb44ba86
++ entry .TextBuilder   `Draft` untuk `Text`, di atas `StringBuilder`
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel` diekspor ke payung `soundness`, dan keluarga channel `Red`, `Green`,

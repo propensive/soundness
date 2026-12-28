@@ -18,8 +18,9 @@ jiku 2 language
 +     packages `construables` et `detectables` fusionnent avec ceux du package parapluie.
 
 @ 0 2 0 0db892f6eb396c0f00033c11dc73d80b
-+       Écrit explicitement plutôt que dérivé, puisque la forme des données de tracé
-+       (`A 3.0 4.0 0.0 1 0 …`) abandonne les noms de cas qu'un lecteur compare au code source.
++     detail
++         Écrit explicitement plutôt que dérivé, puisque la forme des données de tracé
++         (`A 3.0 4.0 0.0 1 0 …`) abandonne les noms de cas qu'un lecteur compare au code source.
 
 @ 0 4 0 0d17b8f87047b3261df81263bfe107cb
 +   detail

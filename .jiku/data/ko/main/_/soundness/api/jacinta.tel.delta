@@ -34,6 +34,38 @@ jiku 2 language
 +       컴파일 타임 검사와 함께 필드를 탐색합니다. 더 깊은 갱신은 `optics` 패키지의
 +       `json.lens(_.a.b = …)`로 작성합니다.
 
+@ 0 31 0 1439d65df68eae5e0f9e2c895555941f
++     entry .apply   주어진 들여쓰기 단위와 끝 줄 바꿈 선택으로 만든 포매팅
++     entry #indent   중첩 수준마다의 공백 단위, 또는 한 줄 출력을 위한 `Unset`
++     entry #trailingNewline   닫는 문자 뒤에 줄 바꿈이 오는지 여부
++   entry .JsonString   JSON 문자열의 트리 표현: `String`
++   entry .JsonNumber   JSON 숫자의 트리 표현들: `Long`, `Double`, `Bcd`, 또는 패킹된 `Int`
++       대략 열다섯 자리까지의 숫자는 `Long`이나 `Double`로 파싱되며, 더 긴 숫자는 기본
++       `Json.NumberMode` 아래에서 `Bcd`(모든 자릿수 유지)가 됩니다. `Int` 형태는 정수가 아니라 최대
++       일곱 니블의 *패킹된* 작은 이진화 십진수이며, 그래서 `Json(int)`는 `Int`를 원시 그대로
++       저장하지 않고 `Long`으로 넓힙니다.
++   entry .JsonBoolean   JSON 불리언의 트리 표현: `Boolean`
++   entry .JsonNull   트리에서 JSON `null`을 나타내는 센티넬과 그 타입
++       JVM의 `null`이 아닌 별개의 객체이므로, 문서의 명시적인 `null`은 없는 키가 내주는 *부재*
++       값(`Unset`)과 구별됩니다. `Json.Ast.isNull`이 이를 검사합니다.
++   entry .JsonObject   객체의 트리 표현: 키와 값이 번갈아 오는 동결된 `Array[Any]`
++   entry .JsonArray   배열의 트리 표현들: 동결된 `Array[Any]`, `Array[Long]`, `Array[Int]`
++       이질적인 배열은 `Array[Any]`이며, 항상 짝수 길이인 객체와 구별되도록 홀수 길이로
++       패딩됩니다. 숫자만으로 된 배열은 패킹된 BCD `Long`이나 `Int`로 박싱 없이 저장됩니다.
++   entry .aggregable   `Data` 스트림에서 `Json`을 읽음: `source.read[Json]` 뒤의 given
++       스트리밍되는 모든 소스(`Text`, `Data`, 파일, 응답 본문)를 `Json`으로 파싱하는
++       `Aggregable by Data` 인스턴스입니다. 잘못된 형식의 입력에 대해 결함의 줄과 열과 함께
++       발생시키는 `Tactic[Parse.Error]`와, `PositionTracking`이 필요합니다.
++       `parsing.trackPositions`가 스코프에 있으면 `locate`를 위해 모든 값의 위치가 기록되며,
++       기본값은 아무것도 기록하지 않고 아무 비용도 치르지 않습니다. 스트림은 도착하는 대로
++       파싱됩니다. 다만 스코프의 `Json.Parallelism`이 문서를 나누고 위치를 기록하지 않을 때는
++       먼저 하나의 `Data`로 모아 `.readable`이 읽는 대로 읽습니다.
++   entry .readable   전체 `Data`에서 `Json`을 읽음: `data.read[Json]` 뒤의 given
++       문서는 모두 메모리에 있으며, 스트림으로 만들지 않고 있는 자리에서 읽습니다.
++       `parsing.trackPositions`가 스코프에 있지 않은 한, 먼저 스코프의 `Json.Parallelism`에
++       묻는데 이것이 문서를 부분으로 나누어 읽을 수도 있습니다. `.aggregable`이 필요로 하는 것이
++       필요합니다.
+
 @ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
 +   entry .interpolator   `j"…"` 뒤의 매크로: 컴파일될 때 검사되며 타입이 있는 구멍을 가진 JSON 리터럴
 +       `Json`에 대한 `Interpolable` 인스턴스입니다. 리터럴은 컴파일 타임에 파싱되며, 구문 오류는
@@ -110,37 +142,33 @@ jiku 2 language
 +         채우며, 객체를 모두 소비한 뒤 빠진 필수 필드를 모두 그 포커스에서 누적합니다.
 +   entry .Parsing   `Json.Parsable`과 `Json.Field`가 공유하는 것: 형태를 가진 토큰 파서
 
-@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
-+         곱 타입 파생이 필드마다 해석하는 타입클래스입니다. `Json.Field(parsing)`은 임의의
-+         `Json.Parsing`을 맞춥니다(`.apply`). 인스턴스는 요소별 경우를 위한 `.fieldOptional`,
-+         `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence`,
-+         `.fieldMap`과, 범용 대체 동작인 `.field`이며, 그래서 바깥 타입만 옵트인한 곳에서도 중첩된
-+         곱 타입이 직접 파싱됩니다. 의도적으로 `Json.Parsable`의 하위 타입이 아니며, 필드 파서를
-+         작성하는 것 외의 용도로 쓰지 않습니다.
-+     entry .apply   `Json.Parsing`을 필드 파서로 맞춤
-+   entry .booleanParsable   JSON 불리언을 직접 읽음
-+   entry .doubleParsable   JSON 숫자를 `Double`로 직접 읽음
-+   entry .floatParsable   JSON 숫자를 `Float`로 직접 읽음
-+   entry .longParsable   JSON 숫자를 `Long`으로 직접 읽음
-+   entry .intParsable   JSON 숫자를 `Int`로 직접 읽음
-+   entry .textParsable   JSON 문자열을 `Text`로 직접 읽음
-+   entry .stringParsable   JSON 문자열을 `String`으로 직접 읽음
-+   entry .jsonParsable   값 하나 전체를 `Json`으로 읽음, 그 값만 구체화
-+   entry .optionParsable   `T`가 옵트인했으면 `Option[T]`가 직접 파싱됨
-+   entry .arrayParsable   요소가 옵트인했으면 임의의 `Iterable` 컬렉션이 직접 파싱됨
-+   entry .listParsable   `T`가 옵트인했으면 `List[T]`가 직접 파싱됨
-+   entry .setParsable   `T`가 옵트인했으면 `Set[T]`가 직접 파싱됨
-+   entry .seriesParsable   `T`가 옵트인했으면 `Sequence[T]`가 직접 파싱됨
-+   entry .mapParsable   `V`가 옵트인했으면 `Map[K, V]`가 직접 파싱됨
-+   entry .aggregableDerived   `import codecs.derived`: 직접 파서가 있어도 트리를 거쳐 읽음
-+   entry .readableDerived   `import codecs.derived`: 트리를 거치는 `Data` 전체 읽기
-+   entry .encodableOverDerived   `import codecs.derived`: 프린터가 있어도 트리를 거쳐 씀
-+   entry .aggregableStrict   `import codecs.strict`: 직접 읽거나, 컴파일에 실패함
-+       `.aggregableStrictFailure`와 짝을 이룹니다. `Json.Parsable`이 있는 타입은 직접 읽히고,
-+       없는 타입은 `codecs.direct`라면 트리로 돌아갔을 곳에서 그 타입을 밝히는 컴파일 오류가
-+       됩니다.
-+   entry .encodableOverStrict   `import codecs.strict`: 직접 쓰거나, 컴파일에 실패함
-+   entry .Printable   트리 없이 값의 간결한 JSON 텍스트를 작성기에 곧바로 쓰는 타입클래스
+@ 0 26 0 057252424a54d51d0ce7e7bba63b4406
++     entry .name   형식의 이름, `JSON`
++     entry .apply   이미 트리의 표현으로 된 원시 값을 `Ast`로 감쌈
++     entry .obj   키와 값의 병렬 배열로 만든 객체 노드, 또는 객체 노드의 키와 값
++         두 가지 오버로드가 있습니다. `Json.Ast.obj(keys, values)`는 병렬 배열로 객체 노드를
++         만들고, 확장 `node.obj`는 객체의 키와 값을 두 병렬 배열로 반환하며 다른 종류에 대해서는
++         `Json.Error`를 발생시킵니다. 이 확장은 새 배열 두 개를 구체화하므로, 항목 몇 개에는
++         `.objectKey`와 `.objectValue`를 쓰는 편이 낫습니다.
++     entry .arr   요소들로 만든 배열 노드
++     entry .bcdArr   패킹된 `Long` BCD 형태의 숫자 배열
++     entry .smallBcdArr   패킹된 `Int` BCD 형태의 숫자 배열
++     entry .arrayPad   짝수 길이 배열을 객체와 구별할 수 있도록 패딩하는 센티넬
++         배열의 보이는 내용에는 결코 포함되지 않으며, `.arrayLength`는 이를 제외합니다.
++     entry .parserAggregable   `Data` 스트림에서 순수한 `Json.Ast`를 읽음, `Parse.Error`를 발생시킴
++         스트리밍되는 소스의 `read[Json.Ast]` 뒤의 given입니다. 문서를 나누는
++         `Json.Parallelism` 아래에서는 스트림을 먼저 하나의 `Data`로 모아 `.readable`이 읽는
++         대로 읽고, 그렇지 않으면 도착하는 대로 읽습니다.
++     entry .readable   전체 `Data`에서 순수한 `Json.Ast`를 읽음, `Parse.Error`를 발생시킴
++         `data.read[Json.Ast]` 뒤의 given입니다. 문서는 모두 메모리에 있으며 있는 자리에서
++         읽습니다. 먼저 스코프의 `Json.Parallelism`에 묻는데, 이것이 문서를 부분으로 나누어
++         읽을 수도 있습니다.
++     entry .showable   스코프 안의 `Json.Formatting`에 따라 노드를 JSON 텍스트로 렌더링함
++         유일한 직렬화기입니다. `Json.showable`과 `Json.emit` 모두 이것을 거칩니다. 숫자는 BCD
++         니블에서 직접 쓰이므로, 파서가 본 모든 자릿수가 보존됩니다.
++     entry .inspectable   노드의 디버그 표현: `ᵃˢᵗ` 표시가 붙은 간결한 텍스트
++         순수한 노드를 그것을 감싸는 `Json` 문서와 구별합니다.
++     entry .Out   `Json.Printable`이나 직렬화기가 쓰는 작성기: 텍스트 또는 UTF-8 바이트
 
 @ 0 1 0 1577b821f246487b1d3c37777ca4fd11
 +   entry .Tuning   파서가 긴 문자열의 나머지를 벡터로 검색하는지 여부: `Scalar` 또는 `Simd`
@@ -155,72 +183,73 @@ jiku 2 language
 +         선택합니다.
 +     entry .default   아무것도 임포트하지 않았을 때 스코프에 있는 튜닝: `Scalar`
 
-! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
-@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
-+ entry .Json1   `Json`의 컴패니언에서 직접 경로 given들을 담는 믹스인
+@ 0 1 0 1d7f38a928c8189206a5383efaa27d23
++   entry .Parallelism   `read[Json]`이 긴 문서를 여러 작업으로 동시에 읽는지 여부
 
-@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
-+       직접 사용하기 위한 것이 아닙니다. `object Json`의 given 우선순위 사슬에서 `Json3` 위에
-+       있는 계층입니다. 아래에 설명된 `decodable`, `encodable`, `optional`,
-+       `optionalEncodable`, `bytes`, `field…` 인스턴스들, `optionalParsable`,
-+       `encodableOver`, `encodableOverData`, `aggregableDirect`, 그리고 세 파생 객체를
-+       담으며, `object Json`이 이것들을 상속합니다.
-+   entry #optionalEncodable   `Optional[T]`를 인코딩함: `Unset`은 부재로 인코딩되므로 객체는 그 필드를 생략함
-+   entry #optional   `Optional[T]` 필드를 디코딩함: 스코프에 있는 정책에 따라 부재나 `null`은 `Unset`으로 읽힘
-+       없는 키는 `Unset`으로 읽히고, 명시적인 `null`도 `Unset`으로 읽히며, 내부 디코더가
-+       거부하는 값은 오류를 발생시킵니다. 각각은 해석 시점에 given에서 읽어 오는 정책으로,
-+       `Decodable.Absence in Json`, `Decodable.Nullity in Json`, `Decodable.Fault in Json`이며
-+       기본값은 위의 세 가지입니다. 대안은 `optionalityOptions` 패키지의
-+       `strictJsonAbsence`(부재 시 `Absent`를 발생시킴), `strictJsonNulls`(`null`을 내부
-+       디코더에 넘김), `lenientJsonFaults`(거부된 값을 주변 전술의 `tolerate` 아래에서
-+       `Unset`으로 읽으므로 아무것도 누적되지 않음)입니다.
-+   entry #memory   JSON 숫자를 바이트 수인 `Memory`로 디코딩함
-+   entry #fieldOptional   스코프에 있는 `optionalityOptions` 정책에 따라 `Optional[T]` 필드를 직접 읽음
-+   entry #fieldOption   `Option[T]` 필드를 직접 읽음
-+   entry #fieldArray   스코프에 `Factory`가 있을 때 임의의 `Iterable` 컬렉션 필드를 직접 읽음
-+   entry #fieldList   `List[T]` 필드를 직접 읽음
-+   entry #fieldSet   `Set[T]` 필드를 직접 읽음
-+   entry #fieldSequence   `Sequence[T]` 필드를 직접 읽음
-+   entry #fieldMap   각 키를 텍스트에서 디코딩하여 `Map[K, V]` 필드를 직접 읽음
-+   entry #optionalParsable   `T`가 옵트인했을 때 `Optional[T]`는 직접 파싱됨
-+   entry #encodableOver   `value.in[Text over Json]`: 트리를 거친 값의 JSON 텍스트
-+       `read[T in Json]`의 쓰기 쪽 짝입니다. `Json`으로 인코딩한 다음, `show`가 하듯이
-+       스코프에 있는 `Json.Formatting`으로 렌더링합니다. `Json.Printable`이 있고 형식이 압축
-+       형식인 곳에서는 `.encodableOverPrinted`가 이보다 우선합니다.
-+   entry #encodableOverData   `value.in[Data over Json]`: 같은 텍스트를 스코프에 있는 `Codepage`의 바이트로
-+   entry #aggregableDirect   트리를 거치는 `read[T in Json]`: 입력 전체를 파싱한 다음 디코딩함
-+       `Json.Decodable`은 있지만 `Json.Parsable`은 없는 타입의 읽기 경로입니다. 입력은
-+       `Json`으로 파싱된 다음 `as[T]`로 디코딩됩니다. `Tactic[Parse.Error]`,
-+       `Tactic[Json.Error]`, `PositionTracking`이 필요합니다. 타입에 `Json.Parsable`이
-+       있으면 언제나 `.aggregableParsed`가 우선합니다.
-+   entry #decodable   범용 `Json.Decodable`: `Json` 자체, 텍스트 코덱, 또는 타입의 형태로부터의 파생
-+       `[value] => value is Json.Decodable`입니다. 값은 `Json` 자체이거나, `Decodable in
-+       Text`를 가져서 JSON 문자열이 그것을 통해 디코딩되거나, `.DecodableDerivation`으로
-+       파생되는 case 클래스, 열거형 또는 봉인된 계층입니다. 타입의 컴패니언에 직접 작성한
-+       `Json.Decodable`이 이보다 우선합니다.
-+   entry #encodable   범용 `Json.Encodable`: 텍스트 코덱, 또는 타입의 형태로부터의 파생
-+       `[value] => value is Json.Encodable`입니다. `Encodable in Text`가 있는 타입은 JSON
-+       문자열로 인코딩됩니다. case 클래스는 필드들의 객체로 인코딩됩니다(`@name`이나
-+       `@name[Json]`으로 이름이 바뀌고, `Optional`/`Option` 필드는 부재일 때 생략됨).
-+       열거형이나 봉인된 계층은 스코프에 있는 `Discriminable in Json`으로 태그가 붙은 변형으로
-+       인코딩됩니다. 타입의 컴패니언에 직접 작성한 인스턴스가 이보다 우선합니다.
-+   entry #DecodableDerivation   wisteria를 통해 case 클래스나 합 타입의 `Json.Decodable`을 파생함
+% 1 1 0 0152664821c49ac215cb9dbe5a6207b6
 
-! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 10 0 148a5929ece4c4190fd20699e41a8639
++         `read[Json]`과 `read[Json.Ast]`는 읽기 전에 스코프의 `Json.Parallelism`에 묻습니다.
++         기본값인 `Sequential`은 모든 문서를 거절하며, 그러면 파서 하나가 스트림이 도착하는
++         대로 문서를 읽습니다. `Json.Parallelism(parts, grain)`으로 만들거나
++         `performanceTuning.parallelJsonParsing`으로 임포트한 것은 문서의 바이트 전체가
++         필요하므로, `Data`가 아닌 소스는 먼저 모읍니다. 그레인 두 개 이상인 문서를 확실히
++         문자열 밖에 있는 쉼표에서 부분으로 자르고, 각 부분을 스코프의 `Monitor`의 작업으로
++         읽은 다음, 읽은 것들을 파서 하나가 만들었을 트리와 노드 하나하나까지 같게 이어
++         붙입니다. 유효한 JSON이 아닌 문서는 통째로 다시 읽으므로, 발생하는 `Parse.Error`는
++         순차 파서의 것입니다. 잘라야 할 곳 근처에 그런 쉼표가 없는 문서도 마찬가지인데, 한
++         줄에 놓인 긴 숫자 배열에는 그런 쉼표가 없습니다.
+
+% 2 1 0 08cbbc0f29d982ae10c42fc9106922f1
+
+% 3 1 0 1ef6139d74a0d4d507e12d6aa3931e3c
+
+% 4 1 0 07f755e70b26b74f0103978642facaaf
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 05a3e63ded981ef001d8142f081ea7e0
+
+% 0 1 0 137706b562d8dc7d0562e55fce0da524
+
+% 1 1 0 1a6fbeed1d0c35271a0d10a97909debb
+
+@ 0 3 0 15c77fd8ae6bdbe61e317d1633ea3560
++         `read[T in Json]`으로 읽는 값은 `Json.Parsable`이 있든 없든 파서 하나가 읽으며,
++         `parsing.trackPositions` 아래에서 읽는 문서도 그렇습니다. `source.read[Json].as[T]`는
++         트리를 부분으로 나누어 읽은 다음 디코딩합니다.
+
+% 0 1 0 01a267e51553c4ca183c3c9d0965b4e0
+
+@ 0 8 0 1294edfa1272c180171dd10f1df49961
++     entry .default   아무것도 임포트하지 않았을 때 스코프에 있는 것: `Sequential`
++     entry .Sequential   모든 문서를 파서 하나가 통째로 읽음
++     entry .grain   따로 주지 않았을 때 부분의 최소 길이: 32 kB
++         그레인 두 개보다 짧은 문서는 통째로 읽습니다.
++     entry .apply   많아야 `parts`개 부분으로 나누고 어느 부분도 `grain`보다 짧지 않으며, 작업은 스코프의 `Monitor`의 것인 `Parallelism`
++         `parts`는 주지 않으면 프로세서 수이고, `grain`은 `Json.Parallelism.grain`입니다.
++         문서의 그레인 수가 `parts`보다 적으면 문서는 그레인 수만큼의 부분으로 읽습니다.
+
 @ 0 1 0 023a213db77d579e1bdb577fc117baf1
-+ entry .performanceTuning   두 `Json.Tuning`으로, 각각 이름으로 임포트하는 given임
++ entry .performanceTuning   `Json.Tuning`들과 `Json.Parallelism`들로, 각각 이름으로 임포트하는 given임
 
 % 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-!       Whether the parser searches what is left of a long string with vectors: see
-!       `Json.Tuning`. Without an import the default is `Scalar`.
-!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
-!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
 @ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
 +       파서가 긴 문자열의 남은 부분을 벡터로 검색하는지 여부입니다. `Json.Tuning`을
 +       참고하십시오. 임포트가 없으면 기본값은 `Scalar`입니다.
++       그리고 `read[Json]`이 긴 문서를 여러 작업으로 동시에 읽는지 여부입니다.
++       `Json.Parallelism`을 참고하십시오. 임포트가 없으면 그렇게 읽지 않습니다.
 +   entry .simdJsonParsing   `Json.Tuning.Simd`: 긴 문자열의 나머지를 벡터로 검색함
 +   entry .scalarJsonParsing   기본값인 `Json.Tuning.Scalar`: `simdJsonParsing`이 임포트된 곳에서 기본값을 되돌림
+
+@ 0 4 0 1d901e61b402d65807cbe28bc00d8b65
++   entry .parallelJsonParsing   스코프의 `Monitor`를 위한, 프로세서 수만큼의 부분으로 나누는 `Json.Parallelism`
++       `Monitor`가 있는 곳에서만, 따라서 `supervise`나 작업 안에서만 given입니다. 다른 곳에서는
++       기본값이 유지되어 문서를 통째로 읽습니다.
++   entry .sequentialJsonParsing   기본값인 `Json.Parallelism.Sequential`: `parallelJsonParsing`이 임포트된 곳에서 기본값을 되돌림
 
 @ 0 1 0 051faaa658b949e9015affafcc566003
 + entry .equalities   두 `Json` 값을 비교하는 또 다른 방식, 이름으로 임포트하는 given
@@ -266,3 +295,17 @@ jiku 2 language
 +     발생시키므로(종류가 잘못된 값에는 `Reason.NotType`, 문서에 없는 필수 필드에는
 +     `Reason.Absent`) `Tactic[Json.Error]`가 필요하며, 스키마를 따르지 않는 문서에 대해
 +     `safely(json.verify[T])`는 `Unset`입니다.
+
+@ 0 7 0 0d0195d313046c961eb2dac6f9517353
++       `Parser`는 모든 `read[Json]`, `read[Json.Ast]`, `j"…"` 리터럴, 직접
++       `read[T in Json]`이 거치는 단일 패스 JSON 파서입니다. `Data`의 `zephyrine.Cursor` 위의
++       상태를 가진 배타적 케이퍼빌리티(`caps.ExclusiveCapability, caps.Stateful`)이므로, 입력을
++       따라 이동하는 모든 메서드는 `update def`이며 배타적 `Parser^` 참조를 통해서만 호출할 수
++       있습니다. 인스턴스 하나가 스레드별 풀에 있고 파싱할 때마다 재설정되므로, 파싱은 파서를
++       할당하지 않으며 임시 버퍼와 키 캐시를 문서에서 문서로 따뜻하게 유지합니다.
+
+@ 0 4 0 1d373342296788511099109276864e82
++       일반 코드는 이것을 이름으로 부르지 않습니다. 사용자가 쓰는 진입점은 `read[Json]`(그리고
++       입력을 먼저 합치지 않고 블록 단위로 파싱하는, `Stream[Data]`나 `Iterator[Data]`에 대한
++       `read[Json]`), `read[Json.Ast]`, 그리고 `Json.Reader`를 통해 토큰 스트림에서 곧바로 값을
++       읽는 `Json.Parsable` 인스턴스들입니다.

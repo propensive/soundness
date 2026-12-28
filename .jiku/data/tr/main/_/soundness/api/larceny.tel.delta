@@ -1,22 +1,64 @@
 jiku 2 language
 
-!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
-!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
-@ 0 6 0 06bd9b47a53376441801b5ea6491d595
-+     Kütüphane, Scala derleyicisine ve Soundness'tan yalnızca `proscenium` prelude'una bağımlı olan,
-+     yalnızca JVM'e özgü tek kaynak kümesi `larceny.plugin`'den oluşur. `Subcompiler`, `demilitarize`,
-+     `procrastinate` ve iki eklenti sınıfı `soundness` çatı modülüne dışa aktarılır.
+@ 0 8 0 1e96c4b6054798bb1252e62e8a4cd15f
++     Kütüphane bir derleyici eklentisidir ve `demilitarize` onsuz hiçbir şey yapmaz: eklenti,
++     kaynakları onu kullanan her derlemede etkinleştirilmelidir; bunun için jar dosyası derleyiciye
++     `-Xplugin:<path to the larceny plugin jar>` olarak verilir (jar'ın `plugin.properties` dosyası
++     `larceny.LarcenyPlugin` adını taşır). Eklenti, bir Soundness paketi içinde değil, bağımsız bir
++     yapıt olarak yayımlanır, çünkü bir `-Xplugin` jar'ı tam olarak bir eklenti bildirmelidir.
++     `demilitarize` ve `Subcompiler.Diagnostic`, `larceny.core` içindeki sıradan sembollerdir; bu bileşen
++     derleme sınıf yolunda ve testler çalışırken testlerin sınıf yolunda bulunmalıdır.
++     Soundness'ın kendi test modülleri ikisini de ekler.
 
-! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
-!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
-!     block's source text and the classpath, so that the code is compiled when the program runs
-!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 11 0 0d49e8217818ea7b1f88df082f0814de
++     Eklenti ayrıştırmadan sonra ve tür denetiminden önce çalışır. Bir `demilitarize` bloğu
++     içeren her derleme birimi için aynı kaynağı bir alt derlemede yeniden derler; aynı sınıf
++     yolu ve aynı dil ayarları, başlangıç içe aktarımları (`-Yimports`, `-Yno-predef`),
++     `-Ycc-new`, `-Z` özellikleri (yalnızca bir tanılamanın nasıl sunulduğunu değiştiren `-Zbolt-codes`
++     ve `-Zsemantic-diagnostics` dışında), `-preview`, uyarı bayrakları (`-deprecation`, `-feature`,
++     `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`) ve diğer eklentilerle, ama kendisi olmadan. Noktası
++     her bloğun içine düşen tanılamalar yakalanır ve ana derlemede, karşılık gelen `Subcompiler.Diagnostic`
++     değerlerini oluşturan kodla değiştirilir; tür denetimi bundan sonra yalnızca bu oluşturmaları
++     görür, dolayısıyla bir `demilitarize` bloğunun dışında hiçbir şey hatalı olmadığı sürece
++     derleme başarılı olur. `-Werror` bilerek aktarılmaz; böylece uyarılar
++     uyarı olarak yakalanır.
+
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
++     Kütüphane iki kaynak kümesinden oluşur. `larceny.core` bir testin okuduklarını barındırır: `demilitarize`,
++     `procrastinate` ve `Diagnostic`'iyle birlikte `Subcompiler`; Soundness'tan yalnızca
++     `proscenium` prelude'una bağımlıdır ve her platform için derlenir; böylece JVM'de derlenen bir
++     takım, kütüphanesinin çalıştığı her yerde çalışır. `larceny.plugin` eklentiyi barındırır; eklenti
++     Scala derleyicisine bağımlıdır ve bu yüzden yalnızca JVM içindir: iki eklenti sınıfı ve `Subcompilation`.
++     Bunların hepsi `soundness` çatı modülüne dışa aktarılır.
+
 @ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
-+ entry .procrastinate   bir kaynak bloğunun derlenmesini `Subcompiler` aracılığıyla çalışma zamanına erteler
++ entry .procrastinate   bir kaynak bloğunun derlenmesini `Subcompilation` aracılığıyla çalışma zamanına erteler
 +     Eklenti `procrastinate(code)` ifadesini, bloğun kaynak metnini ve sınıf yolunu taşıyan bir
-+     `Subcompiler` çağrısına yeniden yazar; böylece kod, program derlenirken değil çalışırken
++     `Subcompilation` çağrısına yeniden yazar; böylece kod, program derlenirken değil çalışırken
 +     derlenir. Eklenti olmadan argümanını döndürür.
+
+@ 0 8 0 141aed06194ad9b10a5192028edda1d5
++       Doğrudan kullanım için değildir. `parser`'dan sonra ve `typer`'dan önce çalışan, `errorcap`
++       adlı bir aşama; bir birimdeki her `demilitarize` bloğunun bölgelerini toplar, birimin
++       kaynağı üzerinde `Subcompilation`'ı çalıştırır ve her bloğu, yakalanan `Subcompiler.Diagnostic`'lerinin
++       oluşturulmasına yeniden yazar.
++   entry .isLarceny   bir `-Xplugin` yolunun (jar ya da dizin) larceny eklentisinin kendisi olup olmadığı
++       Yolun `plugin.properties` dosyasından okunur; eklenti kendini, aksi halde özyinelemeye
++       girecek olan kendi alt derlemelerinin dışında bu şekilde tutar.
++   entry #phaseName   aşamanın adı, `errorcap`
+
+@ 0 1 0 14bce18f421a9f101f55c51327000eb7
++ entry .Subcompiler   bir alt derlemenin bildirdikleri; bir testin okuduğu değerler olarak
+
+% 1 1 0 0c1d26571bb66712083c070c8a784ee2
+
+@ 0 4 0 1f1b46b4fa0ca61e1492286995db2da2
++       `demilitarize`'ın yakalanan her tanılama için döndürdüğü değer olan `Diagnostic`'i tutar.
++       Değerleri, bir takımın derlendiği yerde eklenti oluşturur ve bunlar takımın çalıştığı her
++       yerde okunur; onları oluşturan derleme `Subcompilation`'dır.
++   entry .Diagnostic   `demilitarize`'ın yakaladığı tek bir tanılama: nedeni, iletisi, konumu ve önem derecesi
+
+% 1 1 0 18745f34c8dff5350d26f25445be599c
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -24,14 +66,33 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-!           nothing of Soundness's above the `proscenium` prelude.
-!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
-!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
 @ 0 5 0 151870cf080935a60c93b805fa401768
 +           Durumları Scala derleyicisinin tanılama düzeylerini yansıtan ve
-+           `anthology.Compiler.Importance`'ınkiler gibi adlandırılan bir enum. Eklenti Soundness'ın
++           `anthology.Compiler.Importance`'ınkiler gibi adlandırılan bir enum. larceny, Soundness'ın
 +           `proscenium` prelude'unun üstündeki hiçbir şeyine bağımlı olmadığı için burada yeniden tanımlanır.
 +       entry .apply   bir derleyici tanılama düzeyine karşılık gelen önem; bilinmeyen bir düzeyi `Error` sayar
 +     entry .Reason   bir tanılamanın türü için derleyicinin tanımlayıcısı; örneğin `TypeMismatch`
+
+@ 0 22 0 196357369701e33b044f65a2febbeeec
++     entry .Id   bir `Diagnostic`'i `Diagnostic.Reason`'ına göre eşleyen bir çıkarıcı
++         `case Subcompiler.Diagnostic.Id(reason) =>` hatanın nedenini bağlar; her zaman
++         eşleşir. Önceden `CompileError.Id`, ondan önce de ayrı bir tür olan
++         `CompileErrorId` idi.
++     entry #reason   tanılamanın türü için derleyicinin tanımlayıcısı, bir `Diagnostic.Reason` olarak
++     entry #message   tanılamanın, derleyicinin yazdığı biçimiyle tam metni
++     entry #focus   tanılamanın konumunun kapsadığı kaynak metin
++     entry #start   kaynak dosyada tanılamanın kapsamının başladığı konum
++     entry #offset   tanılamanın noktasının kapsamının başlangıcına uzaklığı
++     entry #importance   tanılamanın bir hata mı, bir uyarı mı, yoksa bilgi mi olduğu
++     entry #point   kaynak dosyada tanılamanın noktasının konumu: `#start` artı `#offset`
++     entry #warning   tanılamanın bir uyarı olup olmadığı
++     entry #error   tanılamanın bir hata olup olmadığı
++
++ entry .Subcompilation   bir kaynağı derleyen ve tanılamalarını toplayan alt derleme
++   hidden
++   detail
++       Doğrudan kullanım için değildir. `.compile`, bir kaynağı yeni bir derleyiciyle derler ve her
++       tanılamayı bir `Subcompiler.Diagnostic` olarak toplar; bölgeler verildiğinde, hata içeren her
++       birini boşaltır ve yeni hata çıkmayana dek yeniden derler; böylece bir bloğun hatası
++       bir başkasının tanılamalarını gizleyemez.
++   entry .compile   bir kaynağı derler ve tanılamalarını `Diagnostic` değerleri olarak döndürür

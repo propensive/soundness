@@ -6,4 +6,5 @@ jiku 2 language
 +       `#store` est protégée par un mutex, de sorte que des stockages concurrents internent de façon cohérente, et `#assign`
 +       et `#unassign` tiennent le même mutex, de sorte que les relations peuvent être modifiées depuis plusieurs threads.
 
-% 0 1 0 15aa7c8c112eec850b7911cfc21b28d2
+@ 0 1 0 15aa7c8c112eec850b7911cfc21b28d2
++       import anamnesis.Ref

@@ -49,6 +49,15 @@ jiku 2 language
 +         받아들여지지 않고 핸드셰이크에서 거부됩니다. 인증서를 검증할 수 없는 호스트에 연결해야
 +         한다면, 스코프 안의 완화된 `TlsAcceptance`가 이를 명시적으로 허용합니다.
 
+% 0 2 0 02eaaa2323ca2b930e8fdd54038c3827
+
+@ 0 5 0 12f666e8ce0278a11a2e5173d007f3a8
++       본문은 한 번만 읽힙니다. 스트림은 연결 위의 단일 소유자 엔드포인트이므로, 같은 응답에
++       대한 두 번째 `receive[Text]`는 이미 비워진 스트림을 만납니다. 같은 이유로 가져온 응답은
++       케이퍼빌리티인 `Http.Response^`이며 순수한 값으로 보관할 수 없습니다. `receive`가 거기서
++       읽은 것은 보관할 수 있습니다. `#map`은 이미 가진 읽기 함수에서 다른 타입의 읽기 함수를
++       파생합니다.
+
 @ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
 + entry .udsHttpClient   `Http.Client onto Uds`: 소켓 위에서 요청 하나, 응답 하나
 +     `telekinesis.jvm`에 있습니다. `requestTransmissible`로 요청을 직렬화하고,

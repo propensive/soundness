@@ -390,5 +390,6 @@ jiku 2 language
 +       valeur de script typée plutôt que du texte, à moins que `textAttributive` ne soit importé.
 
 @ 0 2 0 01e1803506a3b7671a15b7e6bf43b1ec
-+       Sans `textAttributive`, `onclick = t"…"` ne compile pas : un gestionnaire est une valeur de script
-+       typée pour laquelle une bibliothèque de script fournit l'`Attributive to Whatwg.Scripting`.
++     detail
++         Sans `textAttributive`, `onclick = t"…"` ne compile pas : un gestionnaire est une valeur de script
++         typée pour laquelle une bibliothèque de script fournit l'`Attributive to Whatwg.Scripting`.

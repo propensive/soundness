@@ -18,14 +18,14 @@ jiku 2 language
 +     package parapluie `soundness`.
 
 @ 0 4 0 0a1fc5d2bdbb434112121f3fcfba1811
-+     La liste est typée par ses éléments : des littéraux d'un même genre donnent une `List` du type
-+     primitif de ce genre, ici `List[Boolean]` et `List[Double]`, et des éléments de genres différents
-+     donnent une `List[Any]`. Un `TypeSet` se réifie selon le type d'élément de son union, et c'est par
-+     lui que passe `Reifiable.listUnion`.
++       La liste est typée par ses éléments : des littéraux d'un même genre donnent une `List` du type
++       primitif de ce genre, ici `List[Boolean]` et `List[Double]`, et des éléments de genres différents
++       donnent une `List[Any]`. Un `TypeSet` se réifie selon le type d'élément de son union, et c'est par
++       lui que passe `Reifiable.listUnion`.
 
 @ 0 2 0 0e8aaf09df04764205adbf44808130a8
-+     Une `TypeList` dont les éléments sont de genres différents se réifie en `List[Any]` ; `reifyAs`
-+     avec un type de liste plus étroit échoue donc pour elle.
++       Une `TypeList` dont les éléments sont de genres différents se réifie en `List[Any]` ; `reifyAs`
++       avec un type de liste plus étroit échoue donc pour elle.
 
 @ 0 1 0 00c94a828879c8e20c54743dd42294b8
 + entry .Reifiable

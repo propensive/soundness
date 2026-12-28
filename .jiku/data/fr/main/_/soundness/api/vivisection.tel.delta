@@ -1,5 +1,17 @@
 jiku 2 language
 
+@ 0 5 0 1378fb8738d1a60a16188e8ff75444e0
++   entry #halt
++     info
++         un `Halt` sur un thread qu'un gestionnaire a laissé suspendu, à partir de ce qu'était son
++         halt
++     detail
++         Le halt d'un gestionnaire n'est prêté qu'au gestionnaire. Un client qui lit le thread
++         arrêté après le retour du gestionnaire — comme le fait un frontend à chacune de ses
++         requêtes — conserve le `thread`, la `location` et la `cause` de ce halt, et fait créer
++         un halt par `halt(thread, location, cause)` au moment où il lit, dont les erreurs vont à
++         la tactique propre à cet appel.
+
 @ 0 5 0 118a477a037b3b0e1adc896c6f50ae39
 +   detail
 +       Chaque identifiant que distribue la VM est un `Jdwp.Ref` tagué par une nature fantôme, si

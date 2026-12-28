@@ -1,91 +1,41 @@
 jiku 2 language
 
-@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
-+     Olay akışının üzerinde, her biri saf bir durum makinesi olan (bir olay girer, yeni bir durum
-+     çıkar) ve onu çizen bir `Interaction` tarafından sürülen iki bileşen bulunur: bir ya da birkaç satır
-+     metin için `LineEditor` ve seçenekler arasından seçim için `SelectMenu`. İkisi de bir `Board` üzerinden çizer; böylece aynı
-+     bileşen imlecin bulunduğu yerde satır içi (`Board.Inline`), tüm terminal boyunca
-+     (`Board.Terminal`) ya da daha büyük bir yerleşimin bir paneli içinde çizilir.
+@ 0 30 0 0b544012c2477efc191a11c2db305e49
++   entry #knownColumns   terminalin genişliği ya da bilinmediği sürece 80
++       Temkinli geri dönüş bilinçlidir: gerçek terminalden daha dar bir terminal için çizmek
++       zararsızdır, oysa daha geniş bir terminal varsaymak mutlak adreslenmiş çıktıyı dağıtır.
++   entry #knownRows   terminalin yüksekliği ya da bilinmediği sürece 24
++   entry #metrics   terminalin şu anki boyutu ve parlaklığı; kendi başına bir değer olarak
++       Bir `Terminal.Metrics`; `rows`, `columns`, `mode`, `knownRows` ve `knownColumns` üyeleri
++       terminalin kendisininkilerdir ve sorulduğu anda okunur. Yeniden boyutlandırma işleyicisi ve girdi
++       pompası bunları kendi iş parçacıklarından günceller; bu yüzden atomik hücrelerde tutulurlar ve
++       `Terminal.Metrics` sıradan bir değerdir: bir `Board` ya da bir termcap, `Terminal`'i tutmadan
++       terminalin boyutunu izlemek için onu saklar; terminalin kendisi ise olaylarını okuyanda
++       kalır.
++   entry #cap   oturumun termcap'i: ANSI, gerçek renk ve terminalin canlı genişliği
++   entry #stdio   oturumun standart akışları, termcap olarak `#cap`'i taşır
++       Terminale yazmak için kullanılan `Stdio`; `Console`'un akışlarını ve genişliği terminalinkini
++       izleyen bir termcap'i içerir. `terminalStdio`, `Terminal`'in bulunduğu her yerde onu kapsamdaki
++       `Stdio` yapar.
++   entry #events   girdi pompasının ve sinyal işleyicisinin olayları koyduğu aktarıcı
++       Bir `Relay[Terminal.Event]`. Bir uygulama ona kendi olaylarını koyabilir — örneğin bir olay
++       döngüsünü uyandırmak için `Terminal.Info.Redraw` — ve `interactive` oturum bittiğinde
++       onu durdurur; bu da üzerindeki her yineleyiciyi sonlandırır.
++   entry #eventIterator   oturumun olayları üzerinde, geliş sırasına göre bir yineleyici
++       Her çağrı paylaşılan olay kuyruğunu yeniden boşaltır; bu yüzden iki yineleyici olayları,
++       her biri hepsini görmek yerine aralarında paylaşır. Yineleyici, oturumun girdisi
++       bittiğinde tükenir.
++   entry #pumpInput   standart girdiyi okuyup olaylara çözen daemon görevi
++       Oturumla birlikte başlatılır; `Console`'un girdisinden karakterleri okur, onları
++       `#keyboard` ile çözer, her boyut ya da arka plan rengi raporunu kaydeder ve her olayı
++       `#events`'e koyar. Nasıl biterse bitsin — oturumun standart girdiyi kapatması, girdinin sonu ya da bir
++       çözme hatası — olay akışını durdurur; böylece olaylar üzerindeki bir döngü sonsuza dek
++       beklemek yerine sonu görür. `interactive` söküm sırasında onu bekler.
 
-@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
-+   entry .apply   verilen standart akışlar üzerinde, hiçbir sinyal almayan bir konsol
-+   entry #stdio   konsolun standart akışları
-+   entry #trap   konsolun aldığı sinyaller için bir işleyici kaydeder
-+       Bir `PartialFunction[Signal, Signal.Response]`. Bir `Terminal`, yeniden boyutlandırmaları izlemek için
-+       `WINCH` ve `CONT` için bir işleyici kaydeder ve diğer her sinyali bir olaya dönüştürür.
-+       `Console(stdio)` ile oluşturulan konsol işleyiciyi atar.
-
-@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
-+       Her çizici bir `Board` üzerinden çizer; konumlandırmayı yalnızca `#move` ile yapar, asla
-+       kaçış kodları yazdırarak yapmaz; böylece aynı bileşen kodu imlecin bulunduğu yerde satır içi
-+       (`Board.Inline`), tüm terminal boyunca (`Board.Terminal`) ya da daha büyük bir yerleşimin kırpılmış bir
-+       bölgesine çizer. Koordinatlar yüzeye yereldir, sıfırdan başlayan `Ordinal`'lardır; sütun
-+       satırdan önce gelir.
-
-@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
-+       Bağlamda bir `Terminal` bulunduğunda, companion nesnesindeki `.inlineBoard` onun üzerinde bir
-+       `Board.Inline` sağlar; bir panel daha yakın bir kapsamda kendi panosunu sağlar ve bu
-+       öncelik kazanır; bir panel içinde istenen bir `LineEditor` bu sayede onun içinde çizer.
-
-% 0 2 0 1fd5b96090916d12150998aa0323f9b9
-
-@ 0 14 0 000906e46bb331631cedb80750f5bd93
-+   entry .inlineBoard   bağlamda bir `Terminal` bulunduğunda, imlecinin bulunduğu yerde bir `Board.Inline`
-+       Örtük kapsamdadır; böylece bir `interactive` bloğunda istenen bir bileşen, hiçbir şey içe aktarılmadan
-+       istemde yerinde çizer.
-+   entry #width   yüzeyin hücre cinsinden genişliği
-+   entry #height   yüzeyin hücre cinsinden yüksekliği
-+   entry #move   imleci önce sütun, sonra satır olarak bir hücreye taşır
-+   entry #put   imlecin bulunduğu yere metin ya da biçemli `Teletype` metni yazar ve imleci ilerletir
-+   entry #clear   tüm yüzeyi siler
-+   entry #clearLine   geçerli satırı imleçten itibaren siler
-+   entry #cursor   donanım imlecini gösterir ya da gizler
-+   entry #showCaret   bir çerçeve çizildikten sonra görünür imleci bir hücrede bırakır
-+       Arabellekli bir yüzey bir çerçeveyi yazarken imleci taşıyabilir; bu yüzden bir düzeltme imi gösteren
-+       bir bileşen onu `#flush`'tan sonra yerleştirir.
-+   entry #flush   bir çerçeveyi işler; arabellekli olmayan bir yüzeyde hiçbir şey yapmaz
-
-@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
-+   entry .Inline   terminalin imleci konumunda, istemde kalması için göreli hareketle çizilen bir `Board`
-+     detail
-+         Bir `Board.Inline` bir bileşeni yerinde, başladığında imlecin bulunduğu yerde çizer: 0. satır
-+         o satırdır, 0. sütun onun sol kenarıdır ve her `#move` göreli dikey harekete ve mutlak bir
-+         sütuna dönüşür; böylece bileşen ekranın tepesinde değil kendi üzerine yeniden çizer ve
-+         üstündeki geri kaydırma arabelleğine dokunulmaz. Kendi imlecini izler; bir yeni satırı
-+         ya da `#width`'te bir kaydırmayı bir sonraki satıra geçiş sayar. Bir `Teletype`'ın `put`'u
-+         onun düz metnini yazar.
-
-@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
-+         Bağlamda bir `Terminal` bulunduğunda `Board.inlineBoard` onun üzerinde bir tane sağlar; dolayısıyla bu,
-+         bir `interactive` bloğunda `LineEditor` ve `SelectMenu`'nün kullandığı panodur.
-+     refer profanity.Board
-+     entry .apply   bir terminal üzerinde, onun bilinen genişlik ve yüksekliğinde satır içi bir pano
-+     entry #width   metnin kaydırıldığı genişlik
-+     entry #height   panonun oluşturulduğu yükseklik
-
-@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
-+   entry .Terminal   mutlak konumlandırma ve canlı boyutla tüm terminal üzerinde bir `Board`
-+     detail
-+         Her `#move` mutlak bir imleç konumudur; bu yüzden pano, alternatif ekrandaki tam ekran bir arayüzün
-+         istediği gibi tüm ekrandır. Kendine ait bir imleç tutmaz; metin yazıldıkça
-+         imleci terminalin ilerletmesine izin verir ve boyutunu sorulduğunda okur; böylece
-+         yeniden boyutlandırmayı izler.
-
-% 0 4 0 196581284c3bedb81465f6d8b031b50b
-
-% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
-
-!         The board captures its terminal only to read its size, so its capture set is
-!         `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
-!     refer profanity.Board
-!     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
-!         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
-!         time it is asked its size, and writes through the terminal's `Stdio`.
-!         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
-!         context.
 @ 0 9 0 1656b034cc528a6e0b9b16eb70a0270b
-+         Pano terminalini yalnızca boyutunu okumak için yakalar; bu yüzden yakalama kümesi
-+         `{terminal.rd, caps.any}`'dir: yapıcıya verilen boyut thunk'ları yalnızca okuyabilir.
++         Pano boyutunu terminalin `Terminal#metrics`'inden okur; bunlar kendi başına bir
++         değerdir ve pano terminale ait hiçbir şeyi tutmaz: pano üzerine çizilirken bir olay döngüsü
++         terminalin olaylarını `Terminal#eventIterator` ile alabilir.
 +     refer profanity.Board
 +     entry .apply   bir terminal üzerinde canlı boyutlu bir pano ya da kapsamdaki `Stdio` üzerinde sabit boyutlu bir pano
 +         `Board.Terminal(terminal)`, boyutu her sorulduğunda `Terminal#knownColumns` ve `Terminal#knownRows`'u
@@ -93,12 +43,30 @@ jiku 2 language
 +         `Board.Terminal(width, height)` sabit bir boyuta sahiptir ve bağlamdaki `Stdio` üzerinden
 +         yazar.
 
-% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+@ 0 17 0 1efdf1ed4b7027e1096ef7bf200a7fd1
++   entry .selectMenu   kapsamdaki `Board` üzerine bir `SelectMenu` çizer: satır başına bir seçenek, geçerli olanda `>`
++       Menü gösterilirken imleci gizler, her değişiklikte menünün tamamını yeniden çizer —
++       panodan geniş bir seçeneği kaydırıldığı satırlar kadar sayarak — ve menü yanıtlandığında onu temizleyip
++       imleci geri getirir. Seçenekler için bir `Showable` gerektirir.
++   entry .lineEditor   kapsamdaki `Board` üzerine düzeltme imiyle birlikte bir `LineEditor` çizer, geniş metni kaydırır
++       Düzenleyicinin metnini her çerçevede yeniden çizer ve düzeltme imini, gömülü yeni satırları,
++       kaydırmayı ve geniş karakterleri sayarak `LineEditor.cursorPosition`'ın söylediği yere yerleştirir;
++       düzenleyicinin `LineEditor.Mode`'unun karar verdiği gibi gönderir ve yanıtlandığında metnin altında
++       yeni bir satıra geçer.
++   entry #before   ilk durum çizilmeden önce bir kez çağrılır; varsayılan olarak hiçbir şey yapmaz
++   entry #render   bir durumu, varsa ondan önce çizilen durum verilerek çizer
++   entry #after   bileşen yanıtlandığında ya da ondan vazgeçildiğinde, bittiği durumla birlikte bir kez çağrılır; varsayılan olarak hiçbir şey yapmaz
++   entry #result   son bir durumun verdiği yanıt
++   entry #submits   bir olayın bileşeni mevcut durumunda gönderip göndermediği; varsayılan olarak `Enter`
++   entry #react   bileşen görmeden önce bir olaya yanıt olarak durumu değiştirir; varsayılan olarak hiçbir şey yapmaz
++       Ne gönderen ne de vazgeçen her olay için çağrılır. `Tab` üzerine bir sözcüğü tamamlayan
++       bir etkileşim onu geçersiz kılar:
 
-% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
-
-@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
-+   entry .Response   bir sinyal işleyicisinin nasıl yanıt verdiği: `Accept`, `Reject` ya da `Defer`
-+       `Accept`, işleyicinin sinyalle ilgilendiğini söyler; `Reject` ilgilenmediğini, dolayısıyla
-+       sinyalin varsayılan eyleminin uygulanacağını (hiçbir işleyiciye yönlendirmeyen bir başlatıcı `Reject` yanıtını verir);
-+       `Defer` ise sinyalle daha sonra ilgilenileceğini söyler.
+@ 0 7 0 0cc18581a08146fc0e531b59a0d5d7ab
++   entry #recur   olay döngüsü: çizer, bir olay okur ve gönderir, vazgeçer ya da sürdürür
++       Genellikle doğrudan çağrılmaz: `#apply` onu `#before`'dan sonra çağırır. Döngünün bittiği durumu,
++       bu durumun gönderilip gönderilmediği bilgisiyle birlikte döndürür; `#apply` bunu `#after`'a iletir.
++   entry #apply   bileşeni bir ilk durumdan başlayarak bir olay yineleyicisi üzerinde bir yanıta ya da `Unset`'e kadar çalıştırır
++       `interaction(events, state)(step)`; burada `step` bir durum ve bir olaydan sonraki durumu
++       oluşturur — `apply`'ı tam da bu adım olan bir `Question` için `_(_)`. `#before`'u çağırır, döngüyü
++       çalıştırır, ardından `#after`'ı çağırır.

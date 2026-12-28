@@ -6,36 +6,38 @@ jiku 2 language
 +     `color`、`gfx`、`focus`、`http`、`log`、`net`、`path`、`print`、`time`、`url` 和 `uuid`。
 +     所有内容都导出到 `soundness` 总括包，选择包与总括包自身同名的块合并。
 
-@ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   一个可变的累加器，由追加的片段构建出文本值
-
-! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 @ 0 1 0 17321b60900abdae0839dbe88ac2b160
++ entry .Draft   一个仍在书写中的文本值，由追加的片段构成
+
+@ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
++       `Draft[textual]` 是 `TextBuilder` 背后的抽象类，也是 Gossamer 的 `Ascii.Builder`、`Writing.Builder` 以及其他文本类型的构建器背后的抽象类，每个构建器都从其 `Textual#builder` 获得。
++       片段用 `#append` 添加（该类型的一个值，或单个 `Char`），结果用 `#apply` 读取。
++       Gossamer 的 `build` 运行一个代码块，其中包级别的 `append` 和 `appendln` 写入作为上下文值的草稿。
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
-+       builder.append(t"Hello").append(',').append(t" world")
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-!       val builder = TextBuilder()
-!       builder.append(t"Hello").append(',').append(t" world")
-!       builder.length   // 12
-!       builder()        // t"Hello, world"
 @ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
-@ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       构建器是可变状态，在线程之间共享并不安全；对于文本，应优先使用 `Text.build`，它将一个构建器限定在代码块的作用域内。
-
-!       A builder is mutable state and is not safe to share between threads; for text, prefer
-!       `Text.build`, which scopes one to a block.
 @ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
++       草稿是一种独占的能力：谁持有它，谁就可以向它写入；除非它的类型如此声明，否则它不能被共享，也不能保留到创建它的代码块之外。
++       在作为参数或字段时，它写作 `TextBuilder^`，而向它写入的方法是 `update` 方法。
++       对于文本，应优先使用 `Text.build`，它将一个草稿限定在代码块的作用域内。
 
-@ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   用于 `Text` 的 `Builder`，基于 `StringBuilder`
+@ 0 5 0 1ad1da2ad6ba7b470a186ad927d6ed3a
++   entry #append   添加一个该文本类型的值或单个 `Char`
++   entry #apply   累积得到的值
++   entry #clear   丢弃到目前为止追加的所有内容
++   entry #nil   是否尚未追加任何内容
++   entry #length   到目前为止追加的元素个数
 
-! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 @ 0 1 0 15fbd613b91e60750f98a309cb44ba86
++ entry .TextBuilder   用于 `Text` 的 `Draft`，基于 `StringBuilder`
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel` 已导出到 `soundness` 总括包，通道族 `Red`、`Green`、`Blue` 及其余通道族都是它的成员，如 `Channel.Red[5]`。

@@ -1,6 +1,71 @@
 jiku 2 language
 
+@ 0 3 0 196a9edad738597606a98e5ae56fd0a4
++ Una fila de cabecera puede dar el mismo nombre a dos columnas, o dejar varias sin nombre. Un
++ `Sheet` conserva todos los encabezados en sus `columns`, en el orden en que se escribieron, y un
++ nombre que se repite lee la última columna que encabeza.
+
 @ 0 2 0 0eccf9933b8fe7f1124d7af4fe3be188
 + Los modos son alternativas, así que se importa uno cada vez. Leer una `List[Person] in Dsv` es
 + directo en todos los modos, ya que el decodificador de filas no tiene equivalente para una hoja
 + completa.
+
+@ 0 1 0 00f07fa13363cce708816ce3b8ce0d3b
++ ### Leer una hoja larga por partes
+
+@ 0 4 0 1bc2536918d9654f0bbb7a7f47165eb0
++ Varios hilos pueden leer una hoja larga a la vez. Cuando se le pide a `read[Sheet]`, este corta
++ el texto en tantas partes como procesadores haya, cada una donde empieza una fila, una tarea lee
++ cada parte, y las filas se reúnen en su orden. Se le pide con una importación, y sus tareas
++ pertenecen al bloque [`supervise`](concurrency.md) en el que se lee la hoja:
+
+% 2 1 0 105ef47a8327e7e3132e2707b32212a8
+
+% 3 1 0 0ba9e7d3d338c6ec0bef24887b037de1
+
+% 4 1 0 0a8dcf6d171544860574087788c1e9d6
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 161e68b1f117a22a0b4b7f185305da70
+
+% 0 1 0 036cd1599084e18b1259c8e8bda46685
+
+% 0 1 0 1c909c0c5f9471761e7ad2e83d77a325
+
+% 1 1 0 045a6c52c7eb2567146206077f87b256
+
+@ 0 7 0 158ddea19845d1fc1d9d8490e855651c
++ Sin la importación, o fuera de un bloque `supervise`, un solo analizador lee todo el texto, y
++ la hoja es la misma en ambos casos. Desde la mitad de un texto no hay forma de saber si un salto
++ de línea termina una fila o está dentro de una celda entrecomillada, así que cada corte es una
++ conjetura. Una conjetura errónea cuesta tiempo, y nunca una fila: la tarea anterior sigue
++ leyendo a través de la parte que se cortó mal. Una hoja de menos de 65 536 caracteres siempre se
++ lee entera, ya que arrancar las tareas costaría más de lo que ahorran. Con cuatro procesadores
++ rápidos, un megabyte de filas se lee en menos de la mitad del tiempo que tarda un solo analizador.
+
+@ 0 2 0 057a67c8e89c4a1d086c8d7f6577862c
++ `Dsv.Parallelism` da un número distinto de partes, o una longitud mínima distinta de una parte,
++ en caracteres:
+
+% 2 1 0 0fb60394dce6633e1d23db1cc5515fbe
+
+% 3 1 0 1e6d72c794d1e4cc1d71da3c39eb78dd
+
+% 4 1 0 128af272e86d19f41c6aa05455683635
+
+% 0 1 0 0fe3c2ab7fc5401e1f5691a6d9c27b13
+
+% 0 1 0 122be381deb3ea3e071349aa600f4a8c
+
+% 0 1 0 1ccad7c8a243c91f05aea57c9f6bc102
+
+% 0 1 0 113b67fe30644ed10857d8d0d318752a
+
+% 1 1 0 0c97c90eaa71732114c87e0b9d046bae
+
+@ 0 4 0 1415aa494d6002d3048ea587da5dc8d1
++ Una hoja se lee por partes a partir de todo su texto. Un `Text` ya está entero ahí; una fuente
++ que se transmite, como un fichero, se reúne primero en un único `Text`, cuando la importación
++ pide partes, y en caso contrario se lee según va llegando. Solo `read[Sheet]` lee por partes:
++ `rows` y `rowsOf` dan cada fila a medida que se lee, con un solo analizador.

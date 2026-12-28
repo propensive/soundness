@@ -51,7 +51,14 @@ jiku 2 language
 +       désigne le test de façon stable dans les sélections et les graphiques, quelle que soit la
 +       reformulation de sa description.
 
-% 4 1 0 19d8e6e02fb8768105d958f41a893ae9
+@ 0 3 0 18df5b04af6efda40024364bff472c09
++     detail
++         L'état propre à chaque exécution, conservé dans une `Atomic.Ref`. Il n'est public que pour
++         que `#runner` puisse être un `inline given` qui le lit ; le corps d'une suite atteint
++         l'exécuteur par `#runner`, et un hôte par `#invoke`.
+
+@ 4 1 0 19d8e6e02fb8768105d958f41a893ae9
++         import probably.TestEvent
 
 @ 0 1 0 008426aaf33e70fc06af85ad25b3623e
 + entry .Impromptu
@@ -74,3 +81,11 @@ jiku 2 language
 % 0 1 0 0c56f46e58362f351f2bc21149db91ee
 
 % 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32
+
+@ 0 5 0 1a622f77f2d177a20e39b1ca61ae78cb
++         `stream(suite, arguments, write)` prend la `Suite` elle-même et une fonction qui reçoit
++         le préfixe de longueur de chaque trame puis sa charge utile, une trame à la fois. Elle ne
++         nomme rien de ce qui appartient à la JVM, si bien que c'est ce qu'utilise un programme là
++         où une suite ne peut pas être trouvée par son nom (Scala.js, Scala Native, un composant
++         WebAssembly) : le programme écrit chaque trame sur sa sortie standard, et un hôte lit
++         l'exécution comme il en lit une depuis `Standalone`.

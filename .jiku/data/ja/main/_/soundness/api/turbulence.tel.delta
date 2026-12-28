@@ -43,6 +43,11 @@ jiku 2 language
 +       区切りが LF の環境では `linefeedLineSeparation`、CR の環境では `carriageReturnLineSeparation`、
 +       それ以外では適応的なポリシーである。
 
+% 0 5 0 0c9be377bd4acb9e130c6608c06c6172
+
+@ 0 1 0 033a0ac388cb6c6611188985712364d3
++   entry .apply   任意の数の `Stream.Source[medium]` ソースをまとめたストリーム
+
 @ 0 4 0 0acbfee5d214709e11619e3eb85e4897
 +   entry .wasiCliApi   クラスパスのリソース `/turbulence/cli.wit` から読み込まれる `WasiCliApi` インターフェース
 +       `Interface[Wit](cp"/turbulence/cli.wit")`：リソースはコンパイル時に検査され、それが保持する WIT が、`stdout`、`stderr`、`stdin` のインポートを、その `output-stream` と `input-stream` のリソースとともに定義する。

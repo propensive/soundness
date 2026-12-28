@@ -1,9 +1,9 @@
 jiku 2 language
 
 @ 0 3 0 14acbd2ae32c8077152c3f25c281c114
-+     Chaque édition que fait l'algorithme contient son élément, si bien que le résultat est un `Diff[element] & Retained` :
-+     il peut être rendu sous forme de `Redraft`, et `kept` lit directement les valeurs de ses éditions.
-+     Les éléments doivent être `Discernible`, ou de n'importe quel type lorsque la comparaison est donnée.
++       Chaque édition que fait l'algorithme contient son élément, si bien que le résultat est un `Diff[element] & Retained` :
++       il peut être rendu sous forme de `Redraft`, et `kept` lit directement les valeurs de ses éditions.
++       Les éléments doivent être `Discernible`, ou de n'importe quel type lorsque la comparaison est donnée.
 
 @ 0 5 0 13bb8a6dc4e1e4250b5b09e179953c05
 +   detail
@@ -14,9 +14,10 @@ jiku 2 language
 +       rien à l'exécution : une `Diff.Edit[Text] & Retained` est une `Diff.Edit` comme une autre.
 
 @ 0 6 0 0dae6daadab884fb10f8061888e6f2bc
-+     `evolve(versions)` calcule le diff de chaque version par rapport à la suivante et fusionne les
-+     résultats en une seule `Evolution` : une séquence unique d'atomes, chacun étant un élément accompagné
-+     de l'ensemble des versions dans lesquelles il est présent. Un élément qui disparaît puis revient est
-+     reconnu comme le même atome là où les diffs le permettent. La comparaison optionnelle `similar` fait de
-+     chaque étape un diff aligné (`Diff#rdiff`), si bien qu'un élément modifié prolonge son atome plutôt que
-+     d'en commencer un nouveau. Le type des éléments nécessite un `ClassTag` et une instance `Discernible`.
++   detail
++       `evolve(versions)` calcule le diff de chaque version par rapport à la suivante et fusionne les
++       résultats en une seule `Evolution` : une séquence unique d'atomes, chacun étant un élément accompagné
++       de l'ensemble des versions dans lesquelles il est présent. Un élément qui disparaît puis revient est
++       reconnu comme le même atome là où les diffs le permettent. La comparaison optionnelle `similar` fait de
++       chaque étape un diff aligné (`Diff#rdiff`), si bien qu'un élément modifié prolonge son atome plutôt que
++       d'en commencer un nouveau. Le type des éléments nécessite un `ClassTag` et une instance `Discernible`.

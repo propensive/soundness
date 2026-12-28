@@ -24,6 +24,29 @@ jiku 2 language
 +       크기는 요청이며, 런타임이 반올림하거나 무시할 수 있습니다. 이름은 `stack`이며,
 +       `threads.stackThreads`가 만듭니다.
 
+@ 0 21 0 15329bdf8d8ca80a1a123fc54046cd30
++   entry #Virtual   각 작업을 가상 스레드(JVM)나 플랫폼 스레드(Native)에서 실행함
++       JVM에서 `fork`는 `Thread.ofVirtual().start(…)`입니다. 대량으로 생성할 만큼 값싼 Loom 가상
++       스레드로, Java 21이 필요합니다. Loom이 없는 곳에서는 플랫폼 스레드를 포크합니다. Loom이
++       없는 가상 머신(더 오래된 JVM, 또는 한 번 물어보는 Android의 가상 머신)에서, 그리고 같은
++       이름의 객체가 존재하는 Scala Native에서 그렇습니다. 그래서 `threads.virtualThreads`용으로
++       작성된 코드는 이 모두에서 실행됩니다. 요청은 값싼 동시성에 대한 것이며, 쓸 수 있는 가장
++       값싼 것으로 들어줍니다. 이름은 `virtual`입니다.
++   entry #Adaptive   JVM에 가상 스레드가 있으면 가상 스레드를, 없으면 플랫폼 스레드를 씀
++       `Supervisor.Virtual`이 하듯이 포크합니다. 곧, 아무것도 하지 않는 가상 스레드로 한 번
++       탐지하고, 그것이 `UnsupportedOperationException`을 던졌거나 가상 머신에 그런 메서드가
++       없으면 플랫폼 스레드를 포크합니다. 그 결정적인 결과들만 캐시되므로, 일시적인 실패가
++       프로세스를 플랫폼 스레드에 고정시킬 수 없습니다. 자신의 JVM을 지정할 수 없는
++       애플리케이션이 `threads.adaptiveThreads`를 통해 써야 하는 것입니다. Scala Native에서는
++       Loom 이전의 JVM과 똑같이 플랫폼 스레드를 포크합니다. 이름은 `adaptive`입니다.
++   entry #Pooled   재사용 가능한 캐리어 스레드의 풀에서 작업을 실행함
++       `threads.pooledThreads`로 선택되는 `Supervisor.Pooling`
++       인스턴스입니다. JVM에서 캐리어는 가상 스레드이므로, 캐리어를 블로킹하는
++       작업의 비용은 파킹된 가상 스레드 하나뿐입니다. Scala Native와 Loom이 없는 가상 머신에서
++       캐리어는 플랫폼 스레드이며, 거기서는 작업들 사이에 스레드를 재사용하는 것이 작업의
++       비용을 스레드 시작보다 적게 만드는 유일한 방법이므로 절약이 더욱 크고, 블로킹하는
++       작업은 계속될 때까지 플랫폼 스레드를 붙잡습니다. 이름은 `pooled`입니다.
+
 @ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
 +       감독(`Worker#cancel`)과 깨우기(`Promise`)에 필요한 최소한의 표면입니다. JVM과 Scala
 +       Native에서 스트랜드는 `Thread`를 감싸고(`.Threaded`), 즉시 실행 수퍼바이저는 단일한

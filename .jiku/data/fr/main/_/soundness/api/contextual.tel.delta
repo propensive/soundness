@@ -1,10 +1,11 @@
 jiku 2 language
 
 @ 0 4 0 11b6a09487e9f45c0452f3e42f23cad9
-+       `Interpolation.literalOrigins(context, count)` lit dans son arbre la position
-+       de chaque partie du littéral. Si le nombre trouvé diffère du nombre attendu,
-+       chaque partie vaut `(0, 0)`, afin que les erreurs portent sur l'expression
-+       entière plutôt que sur un mauvais caractère.
++     detail
++         `Interpolation.literalOrigins(context, count)` lit dans son arbre la position
++         de chaque partie du littéral. Si le nombre trouvé diffère du nombre attendu,
++         chaque partie vaut `(0, 0)`, afin que les erreurs portent sur l'expression
++         entière plutôt que sur un mauvais caractère.
 
 @ 0 2 0 1c3fb2153faa0c680b934c335e0244cd
 +       Un interpolateur de production place l'analyse dans une macro, afin que le même analyseur

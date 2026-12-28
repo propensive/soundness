@@ -15,3 +15,27 @@ jiku 2 language
 + nie zostają przechwycone. Wtyczka uruchamia kompilację ponownie tyle razy, ile trzeba, za
 + każdym razem usuwając więcej błędnego kodu, aż do osiągnięcia późniejszych faz. Dlatego plik
 + z kilkoma blokami `demilitarize` kompiluje się wolniej, niż sugerowałby jego rozmiar.
+
+@ 0 9 0 09745cb24aaa1f241915e6416eabf0f1
++ Platforma jest osią jak każda inna. `Platform` ma wartość dla każdego miejsca, w którym można
++ uruchomić ciało benchmarku – `Jvm`, `Node`, `NodeWasm` (silnik WebAssembly w Node), `Wasmtime` i
++ `Native` (zoptymalizowany plik wykonywalny Scala Native) – a benchmark rozpięty
++ `over(Axis(Platform))` albo na `Axis(Platform)` i drugiej osi mierzy każdą komórkę tam, gdzie
++ wskazuje jej platforma: na JVM urządzenia albo jako program
++ [etapowany dla tej platformy](staging.md) i uruchamiany na tej maszynie. Ciało jest funkcją
++ częściową swoich współrzędnych, więc przypadek, który istnieje tylko na jednej platformie, taki
++ jak konkurencyjna biblioteka budowana wyłącznie dla JVM, zapisuje się jako przypadek dla tej
++ platformy, a jego pozostałe komórki są pomijane. Tak samo komórki platformy, której środowisko
++ uruchomieniowe nie jest zainstalowane.
+
+@ 0 5 0 1f012a92d4fa2e7e0713da60708fa4d5
++ Trzy rzeczy są inne tam, gdzie nie ma JVM. Tylko JVM mówi, ile ciało zaalokowało, więc
++ pozostałe komórki mają szybkość, a nie mają alokacji. Obiekt, który ciało nazywa, jest
++ inicjalizowany tam, gdzie ciało działa, więc to, co ciało współdzieli ze swoim zestawem testów,
++ powinno być w obiekcie, który nie nazywa niczego, czego tej platformie brakuje. A build modułu
++ musi mówić, jakie są jego zależności na tamtej platformie, jak opisuje [etapowanie](staging.md).
+
+@ 0 2 0 1f7ae5c6958709d310b46e28dc05c6c4
++ Taką osią może być dowolny typ: `Platform` nią jest, ponieważ ma instancję `Venue`, która mówi
++ dla każdej wartości, które środowisko uruchamia jej komórki i czy to środowisko może działać
++ tutaj.

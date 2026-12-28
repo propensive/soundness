@@ -1,10 +1,11 @@
 jiku 2 language
 
 @ 0 4 0 1bf7de2598a98e901edefe5cfdf7ad06
-+     `v"1.4.2"` est un `Semver`. Le littéral est analysé selon la même grammaire que
-+     `Semver.decodable` pendant la compilation du code, et un littéral mal formé est une erreur de
-+     compilation, _the version is not valid_, avec la raison. L'interpolateur n'accepte aucune
-+     substitution `$` ; pour une version calculée à l'exécution, décodez un texte avec `as[Semver]`.
++   detail
++       `v"1.4.2"` est un `Semver`. Le littéral est analysé selon la même grammaire que
++       `Semver.decodable` pendant la compilation du code, et un littéral mal formé est une erreur de
++       compilation, _the version is not valid_, avec la raison. L'interpolateur n'accepte aucune
++       substitution `$` ; pour une version calculée à l'exécution, décodez un texte avec `as[Semver]`.
 
 @ 0 4 0 1d40c15aa7264277019fea453f8b10a2
 +   detail

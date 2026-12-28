@@ -17,3 +17,27 @@ jiku 2 language
 + veces como haga falta, eliminando cada vez más código problemático, hasta llegar a las fases
 + posteriores. Por eso un fichero con varios bloques `demilitarize` compila más despacio de lo
 + que sugiere su tamaño.
+
+@ 0 9 0 09745cb24aaa1f241915e6416eabf0f1
++ Una plataforma es un eje como cualquier otro. `Platform` tiene un valor por cada lugar en el
++ que puede ejecutarse el cuerpo de un benchmark —`Jvm`, `Node`, `NodeWasm` (el motor de
++ WebAssembly de Node), `Wasmtime` y `Native` (un ejecutable optimizado de Scala Native)—, y un
++ benchmark desplegado con `over(Axis(Platform))`, o sobre `Axis(Platform)` y un segundo eje, mide
++ cada celda donde dice su plataforma: en la JVM del dispositivo, o como un programa
++ [preparado para esa plataforma](staging.md) y ejecutado en esta máquina. El cuerpo es una
++ función parcial de sus coordenadas, así que un caso que solo existe en una plataforma, como una
++ biblioteca rival que solo se construye para la JVM, se escribe como un caso para esa
++ plataforma, y sus demás celdas se omiten. También se omiten las de una plataforma cuyo entorno
++ de ejecución no está instalado.
+
+@ 0 5 0 1f012a92d4fa2e7e0713da60708fa4d5
++ Tres cosas cambian donde no hay JVM. Solo una JVM dice qué memoria reservó un cuerpo, así que
++ las demás celdas tienen una velocidad y ninguna reserva. Un objeto que nombra el cuerpo se
++ inicializa donde se ejecuta el cuerpo, así que lo que un cuerpo comparte con su suite debe estar
++ en un objeto que no nombre nada de lo que carece esa plataforma. Y el build del módulo debe
++ decir cuáles son sus dependencias en la otra plataforma, como se describe en
++ [Preparación](staging.md).
+
+@ 0 2 0 1f7ae5c6958709d310b46e28dc05c6c4
++ Cualquier tipo puede ser un eje así: `Platform` lo es porque tiene una instancia de `Venue`, que
++ dice, para cada valor, qué montaje ejecuta sus celdas y si ese montaje puede ejecutarse aquí.

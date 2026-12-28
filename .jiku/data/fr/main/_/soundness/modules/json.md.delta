@@ -1,3 +1,67 @@
 jiku 2 language
 
-% 0 1 0 0726c8518459dc581371d5e77a730f03
+@ 0 1 0 196ead2947b21ee91b6fe48c66b1f88f
++ ### Lire un long document par parties
+
+@ 0 4 0 1d8662753ee6b9aa1b293b3f9abd807e
++ Un long document peut être lu par plusieurs threads à la fois. Lorsqu'on le demande à `read[Json]`,
++ il découpe le document à des virgules en autant de parties qu'il y a de processeurs, une tâche lit
++ chaque partie, et les parties sont réunies en l'arbre qu'un seul analyseur aurait produit. On le
++ demande par un import, et ses tâches appartiennent au bloc [`supervise`](concurrency.md) dans
++ lequel le document est lu :
+
+% 2 1 0 0e4fd7bb07ac3303189b0b9c9ed1803f
+
+% 3 1 0 030be29aefa180d91dfd8bf5ae3b158b
+
+% 4 1 0 1b3465ba564456c819907b2b1ed83399
+
+% 5 1 0 0dc9b483546455cc0f48ff7d40086bee
+
+% 6 1 0 09a4e72f905e510d0b6988055b421519
+
+% 0 1 0 1ba6251ad716055c01c485227b9cbe8f
+
+% 0 1 0 19f532f441868b7108f6697527aed148
+
+% 1 1 0 1181b46bb686268d0b7e272acaa15fa7
+
+@ 0 5 0 1198aa1333e990c6148809481596245c
++ Sans l'import, ou hors d'un bloc `supervise`, un seul analyseur lit tout le document. Le résultat
++ est le même dans les deux cas. L'erreur l'est aussi pour un document qui n'est pas du JSON valide,
++ bien qu'il faille une seconde lecture pour la trouver. Un document de moins de 64 ko est toujours
++ lu en entier, car démarrer les tâches coûterait plus qu'elles ne font gagner. Avec quatre
++ processeurs rapides, un mégaoctet d'enregistrements est lu en un tiers environ du temps que met un
++ seul analyseur.
+
+@ 0 1 0 1b9fd3e92f9aa063178e608afe581f38
++ `Json.Parallelism` donne un autre nombre de parties, ou une autre longueur minimale d'une partie :
+
+% 2 1 0 1f258e33c286abef1d98489cc33d56b4
+
+% 3 1 0 11698b4fda77824f189ffcc7dbaa4013
+
+% 4 1 0 1e46152036633c1a109ea656d19733eb
+
+% 0 1 0 0fb9ea87f35ebbcf0b1ce76d4eb0224d
+
+% 0 1 0 122be381deb3ea3e071349aa600f4a8c
+
+% 0 1 0 047abf8ada75c7630414afe379fa94d6
+
+% 0 1 0 1782bee766a5b7211571edcfa25bc61c
+
+% 1 1 0 11d64ad302ac0de511289402f2b27ea2
+
+@ 0 3 0 0a1e040168e113450bcf1a6153a55acd
++ Un document est lu par parties à partir de tous ses octets. Un `Data` est déjà là en entier ; une
++ source lue en flux, comme un fichier, est d'abord rassemblée en un seul `Data`, là où l'import
++ demande des parties, et est sinon lue à mesure qu'elle arrive.
+
+@ 0 5 0 079ba62007b4d8610d5d24a2de7623e8
++ Seuls `read[Json]` et `read[Json.Ast]` lisent par parties. `read[Play in Json]` lit avec un seul
++ analyseur, si bien qu'un long document se lit par parties puis se décode par
++ `source.read[Json].as[Play]`. Un document dont les [positions sont enregistrées](#source-positions)
++ est lui aussi lu par un seul analyseur, de même qu'un tableau de nombres sur une seule ligne : sans
++ guillemet ni saut de ligne près d'une coupe, rien n'indique si la coupe tombe à l'intérieur d'une
++ chaîne.

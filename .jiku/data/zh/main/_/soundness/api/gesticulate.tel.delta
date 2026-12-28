@@ -18,8 +18,7 @@ jiku 2 language
 +     entry .Reason   multipart 正文无法读取的原因
 
 @ 0 14 0 191f0e4092b2f56d14c1737c8b517221
-+     entry .streamable   `Part is Streamable by Data over Credit`：部分的正文，
-+     供 `read[Data]` 及其他流动词使用
++     entry .streamable   `Part is Streamable by Data over Credit`：部分的正文，供 `read[Data]` 及其他流动词使用
 +         位于隐式作用域中。
 +         它需要一个 `Tactic[Truncation.Error]`，实例会保留它，用于输入在结束边界之前就结束的正文。
 +     entry #disposition   `Inline`、`Attachment` 或 `FormData`；解析得到的部分若没有 `Content-Disposition`，则为 `FormData`

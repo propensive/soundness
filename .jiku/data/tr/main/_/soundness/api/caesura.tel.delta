@@ -6,45 +6,20 @@ jiku 2 language
 +     `gesticulate`'e bağımlıdır. `DsvReader` dışında her şey `soundness` şemsiye modülüne aktarılır ve
 +     seçim paketleri şemsiyenin aynı adlı kendi paketleriyle birleşir.
 
-!   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
-!       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
-!       names comes from parsing under a header-bearing format, or from the case-class
-!       constructor, `Dsv(data, columns)`.
-!   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
-!       A row with no cells — a short positional row, or a header column the row lacks — decodes
-!       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
-!       `Decodable in Dsv`. Both answers are policies chosen in `optionalityOptions`: a strict
-!       `Decodable.Absence in Dsv` raises `Dsv.Error.Reason.Absent` for a missing cell, and a
-!       lenient `Decodable.Fault in Dsv` reads a cell the inner decoder rejects as `Unset`.
-!       The defaults are lenient absence and strict faults. Needs a `Dsv.Format` and a
-!       `Tactic[Dsv.Error]`.
-!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
-!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
-!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
-!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
-!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
-!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
-!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
-!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
-!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
-!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
-!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
-!       decoding continues with `false`.
-!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
-!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
-!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
-!       Each field takes as many cells as its span (`Spannable`): one for a field which is
-!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
-!       a header-bearing format, each field is instead found by the column of its own name,
-!       exactly as the field is spelled, and a field whose column is absent receives an empty
-!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
-!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
-!       decoded cleanly.
+@ 0 7 0 0e49356373070fb70f379df96dde1473
++       Bir `Dsv` tek bir satırdır: `#data`'sı satırın hücreleridir, sırasıyla `Text` olarak; ve
++       `#columns`'ı, satır başlık içeren bir biçim altında ayrıştırıldıysa her sütun adını dizinine
++       eşler (aksi hâlde `Unset`'tir); `#headings`'i ise bu adların sütunlarının sırasıyla
++       dizilmiş hâlidir. Bir `Sheet`'in satırlarını oluşturan değer, `rows`'un bir akıştan
++       verdiği şey ve her satır kodeğinin `Form`'udur: bir tür, bir satırdan okunabiliyorsa
++       `Decodable in Dsv`, bir satır olarak yazılabiliyorsa `Encodable in Dsv`
++       olur.
+
 @ 0 34 0 14c3d92d9bf3546a01324eea3bcea2b1
 +   entry .apply   hücrelerinden, argüman olarak ya da bir `Iterable[Text]` olarak verilen bir satır oluşturur
 +       `Dsv(t"a", t"b")` ve `Dsv(cells)` sütun adı olmayan bir satır oluşturur. Sütun adları olan
 +       bir satır, başlık içeren bir biçim altında ayrıştırmadan ya da case class
-+       kurucusu `Dsv(data, columns)`'dan gelir.
++       kurucusu `Dsv(data, columns)` ya da `Dsv(data, columns, headings)`'ten gelir.
 +   entry .optionalDecodable   bir `Optional` alanı çözer: eksik bir hücre `Unset`'tir, mevcut olanı iç tür çözer
 +       Hiç hücresi olmayan bir satır — kısa bir konumsal satır ya da satırda bulunmayan bir başlık sütunu —
 +       `Unset`'e çözülür; mevcut bir hücre, boş olsa bile, iç türün
@@ -94,53 +69,99 @@ jiku 2 language
 +         okur.
 +   entry .Format   ayrılmış bir biçimin kuralları: başlık satırı, ayırıcı, tırnak ve kaçış karakterleri
 
-!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-!       scope, and so the one which may read a sheet in parts.
-!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
-!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
-!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
-!       first row is taken as the column names: it is not one of the `#rows`, each row's
-!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
-!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
-!       raised as `Dsv.Error.Reason.MisplacedQuote`.
-!   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
-!       Rows are joined with a line feed, with no trailing one; each row is rendered as
-!       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
-!       written: the sheet's `#columns` are not rendered.
-!   entry .streamable   renders a sheet as a stream of text, one row and a line feed per chunk
-!       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
-!       stream of `Text`.
-!   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
-!       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
-!       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
-!       the `show` rendering.
-!   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
-!       The columns are the sheet's `#columns` where it has them, and otherwise the numbers
-!       `1`, `2`, … up to the width of the first row; each column is collapsible, and a cell
-!       the row lacks is empty.
-!   entry .abstractable   sends a sheet as an HTTP body, as `text/csv`, or `text/tab-separated-values` for a tab delimiter
-!       Needs a `Codepage` to encode the text and a `Dsv.Format`; the media type is chosen from
-!       the delimiter of the sheet's own `#format`.
-!   entry #rows   the rows, in order, each a `Dsv`; the header row is not among them
-!   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
-!   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
-!   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
-!       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
-!       accruing strategy supplies one.
+@ 0 47 0 0eb18fc82394d2b809620b014dd0310d
++     entry #header   ilk satırın sütunları adlandırıp adlandırmadığı
++     entry #delimiter   hücreler arasındaki karakter: standart biçimler için `,`, bir sekme ya da bir boşluk
++     entry #quote   ayırıcıyı, bir tırnağı ya da bir satır sonunu içeren bir hücreyi çevreleyen karakter
++     entry #escape   tırnaklı bir hücredeki tırnağı kaçışlayan karakter; her standart biçim için `#quote` ile aynı
++     entry #Delimiter   örüntülerde kullanılmak üzere, kararlı bir tanımlayıcı olarak ayırıcı
++     entry #Quote   örüntülerde kullanılmak üzere, kararlı bir tanımlayıcı olarak tırnak karakteri
++     entry #Escape   örüntülerde kullanılmak üzere, kararlı bir tanımlayıcı olarak kaçış karakteri
++     entry #doublingEscapes   bir tırnağın ikilenerek kaçışlanıp kaçışlanmadığı: `#escape`'in `#quote` olup olmadığı
++   entry .Parallelism   `read[Sheet]`'in uzun bir tabloyu aynı anda birkaç görevle okuyup okumadığı
++     detail
++         `read[Sheet]`, okumadan önce kapsamdaki `Dsv.Parallelism`'e sorar. Varsayılan olan
++         `Sequential` her tabloyu geri çevirir; tabloyu o zaman tek bir ayrıştırıcı, bir akıştan
++         geldikçe okur. `Dsv.Parallelism(parts, grain)` ile oluşturulan ya da
++         `performanceTuning.parallelDsvParsing` olarak içe aktarılan bir tanesi ise bir tablonun metninin
++         tamamına ihtiyaç duyar; bu yüzden `Text` olmayan bir kaynak önce toplanır. İki tanecik ya da daha
++         uzun bir metni, satırların başlıyor göründüğü yerlerden parçalara böler ve her parçayı kapsamdaki
++         `Monitor`'ün bir göreviyle okur. Bir metnin ortasından bakıldığında, bir satır sonunun bir satırı mı
++         bitirdiği yoksa tırnaklı bir hücrenin içinde mi olduğu bilinemez; bu yüzden her kesim bir tahmindir:
++         her parça, kendi satırlarından biri sonraki bir parçanın başladığı yerde bitene kadar okumayı
++         sürdürür; tırnaklı bir hücrenin içinde başlamış bir parça ise kendinden önceki parça tarafından
++         baştan sona okunur ve kullanılmaz. Satırlar, kesimler nereye düşerse düşsün, tek bir ayrıştırıcının
++         okuduklarıdır ve aynı sıradadır. Yanlış yerde tırnağı olan bir tablo, bütün olarak yeniden
++         okunur; böylece bildirilen `Dsv.Error`'lar tek bir ayrıştırıcınınkilerdir.
++
++         ```scala
++         import soundness.*
++         import dsvFormats.csvFormat
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.cancelProbate
++         import performanceTuning.parallelDsvParsing
++
++         def census(text: Text): Sheet = supervise(text.read[Sheet])
++         ```
++
++         Yalnızca `read[Sheet]` parçalar hâlinde okur: `rows`, `rowsOf` ve `read[value in Dsv]`
++         satırlarını, tek bir ayrıştırıcıyla okundukça verir.
++     refer caesura.performanceTuning
++     refer caesura.Sheet
++     entry .default   hiçbiri içe aktarılmadığında kapsamda olan: `Sequential`
++     entry .Sequential   her tablo bütün olarak, tek bir ayrıştırıcıyla okunur
++     entry .grain   başka bir değer verilmedikçe, bir parçanın karakter cinsinden en küçük uzunluğu: 32.768
++         İki tanecikten kısa bir tablo bütün olarak okunur.
++     entry .apply   en çok `parts` parçalı, hiçbiri `grain`'den kısa olmayan, görevleri kapsamdaki `Monitor`'ün olan bir `Parallelism`
++         `parts`, verilmedikçe işlemci sayısıdır; `grain` ise
++         `Dsv.Parallelism.grain`'dir. Bir tablo, `parts`'tan azsa, içerdiği tanecik sayısı kadar
++         parçada okunur.
++   entry .Redesignation   bir satırın hücrelerine dinamik erişim için, camel-case bir üye adının bir başlık adına nasıl eşlendiği
+
+@ 0 12 0 0429238165adaa2a0e0d1db505eb1b42
++     entry #transform   bir üye adını eşleşmesi gereken başlık metnine eşler
++   entry #data   satırın hücreleri, sırasıyla
++   entry #columns   veri bir başlık içeriyorsa her sütunun adına göre dizini; aksi hâlde `Unset`
++       Birden çok sütunun başlığı olan bir ad burada bir kez, başlık olduğu son sütunun
++       diziniyle yer alır; `#headings`'te ise yazıldığı kadar çok kez bulunur.
++   entry #headings   satır bir başlık altında okunduysa sütunlarının sırasıyla sütun adları; aksi hâlde `Unset`
++       Başlık satırı yazıldığı gibidir; bu yüzden yinelenen bir başlık ya da ikisi de boş olan
++       iki başlık, her biri burada yer alır. `Dsv(data, columns)` olarak oluşturulan bir satırda hiç yoktur ve
++       `#header`'ı `#columns`'ından çıkarılır.
++   entry #as   satırı, herhangi bir case class gibi `Decodable in Dsv` olan bir tür olarak çözer
++       Bir `Tactic[Dsv.Error]` gerektirir ve kapsamdaki `Foci[Sheet.Cell]` aracılığıyla biriktirir; bu,
++       `Validate[…, Sheet.Cell]` gibi biriktiren bir strateji bir tane sağlamadıkça varsayılandır.
+
+@ 0 11 0 0868da84e0898774059bc075f19c9de4
++   entry #header   satırda varsa sırasıyla sütun adları; aksi hâlde `Unset`
++       Varsa satırın `#headings`'i. Aksi hâlde `#columns`'daki her ad kendi dizininde,
++       adı olmayan bir sütun için boş bir adla.
++   entry #apply   adlandırılmış bir sütunun hücresini, `Decodable in Text` olan herhangi bir türe çözülmüş olarak okur
++       `row[Int](t"age")`, satırın sütun adları ya da böyle bir sütunu yoksa `Unset`'tir;
++       aksi hâlde türün `Decodable in Text`'i tarafından çözülen hücredir ve bu çözücü kendi
++       taktiği aracılığıyla hata bildirebilir.
++   entry #selectDynamic   dinamik erişim etkinken bir sütunun hücresini üye olarak okur: `row.age[Int]`
++       `Dsv is Dynamical` gerektirir — `import dynamicAccess.dynamicDsv` ya da bir `dynamically[Dsv]:`
++       bloğu — ve üye adını sütun adına eşleyen bir `Dsv.Redesignation`. Sonuç
++       `Optional`'dır; satırda böyle bir sütun yoksa `Unset`'tir.
+
 @ 0 39 0 1adfc833a5f5ac991adf1a949ef633cd
-+   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-+       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-+       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-+       scope, and so the one which may read a sheet in parts.
-+   entry .aggregable   metni kapsamdaki `Dsv.Format` ile bir `Sheet` olarak okur
-+       `read[Sheet]`'in arkasındaki given. Tırnaklı hücreler ayırıcıyı, satır sonlarını ve
-+       ikilenmiş tırnakları içerebilir ve bir akışın öbeklerine yayılabilir. Başlık içeren bir biçim altında
-+       ilk satır sütun adları olarak alınır: `#rows` arasında değildir, her satırın
-+       `Dsv#columns`'ı adları dizinlere eşler ve tablonun `#columns`'ı onları listeler. Bir
++   entry .aggregable   bir metin akışını kapsamdaki `Dsv.Format` ile bir `Sheet` olarak okur
++       Bir dosya gibi akış olarak okunan bir kaynağın `read[Sheet]`'inin arkasındaki given. Tırnaklı
++       hücreler ayırıcıyı, satır sonlarını ve ikilenmiş tırnakları içerebilir ve bir akışın öbeklerine
++       yayılabilir. Başlık içeren bir biçim altında ilk satır sütun adları olarak alınır:
++       `#rows` arasında değildir, her satırın `Dsv#columns`'ı adları dizinlere eşler ve
++       tablonun `#columns`'ı onları, yinelenen bir adı yazıldığı kadar çok kez olmak üzere, listeler. Bir
 +       `Tactic[Dsv.Error]` gerektirir; tırnaksız bir hücrenin başlangıcından sonra bulunan bir tırnak bu taktik aracılığıyla
-+       `Dsv.Error.Reason.MisplacedQuote` olarak bildirilir.
++       `Dsv.Error.Reason.MisplacedQuote` olarak bildirilir. Tabloları bölen bir `Dsv.Parallelism`
++       altında akış önce tek bir `Text`'te toplanır ve `.readable`'ın okuduğu gibi okunur;
++       aksi hâlde geldikçe okunur.
++   entry .readable   bir `Text`'i kapsamdaki `Dsv.Format` ile bir `Sheet` olarak okur
++       Bir `Text`'in `read[Sheet]`'inin arkasındaki given; metnin tamamı bellektedir ve bulunduğu
++       yerde okunur, `.aggregable`'ın onun bir akışından vereceği tabloyu verir. Önce kapsamdaki
++       `Dsv.Parallelism`'e sorar; o da tabloyu parçalar hâlinde okuyabilir. Bir
++       `Tactic[Dsv.Error]` gerektirir.
 +   entry .showable   bir tabloyu kapsamdaki `Dsv.Format` ile, her satır için bir satır olmak üzere ayrılmış metin olarak işler
 +       Satırlar satır beslemeyle birleştirilir, sonda satır besleme olmaz; her satır
 +       `Dsv.showable`'ın işlediği gibi işlenir ve yalnızca gereken hücreler tırnaklanır. Başlık
@@ -165,6 +186,19 @@ jiku 2 language
 +   entry #as   her satırı `Decodable in Dsv` olan bir tür olarak bir `List`'e çözer
 +       Bir `Tactic[Dsv.Error]` ve bir `Foci[Sheet.Cell]` gerektirir; ikincisi, biriktiren bir strateji
 +       bir tane sağlamadıkça varsayılandır.
+
+@ 0 1 0 1467235746ded77d0b506fdde01d87da
++ entry .performanceTuning   `Dsv.Parallelism`'ler; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 1f39caac2312617506d1e75011d70319
+
+@ 0 6 0 1f31691bc358c29007299fcc48c229cc
++       `read[Sheet]`'in uzun bir tabloyu aynı anda birkaç görevle okuyup okumadığı: bkz.
++       `Dsv.Parallelism`. İçe aktarma olmadan okumaz.
++   entry .parallelDsvParsing   kapsamdaki `Monitor` için, işlemci sayısı kadar parçalı bir `Dsv.Parallelism`
++       Yalnızca bir `Monitor`'ün bulunduğu yerde, yani yalnızca `supervise` ya da bir görev içinde bir given'dır;
++       başka yerde varsayılan geçerli kalır ve bir tablo bütün olarak okunur.
++   entry .sequentialDsvParsing   varsayılan olan `Dsv.Parallelism.Sequential`: `parallelDsvParsing`'in içe aktarıldığı yerde onu geri getirir
 
 @ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
 +   entry .unchangedRedesignation   üye adı olduğu gibi: `targetPerson`, `targetPerson` başlığıyla eşleşir

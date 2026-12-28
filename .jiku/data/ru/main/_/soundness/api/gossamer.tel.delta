@@ -1,5 +1,17 @@
 jiku 2 language
 
+@ 0 10 0 1bb7c55c05a07a9607b6642c7aa2f988
++     - `gossamer.core` — операции `Text`, `t"…"`, `txt"…"` и `a"…"`, `Textual`,
++       `Draft` и `Text.build`, `Cuttable` и `Joinable`, `Writing` и `Grapheme`, `Ascii`,
++       `Decimalizer`, `Numerous`, `CaseSensitivity`, `Collation`, `Proximity` и пакеты выбора
++       `caseSensitivity`, `collations`, `proximities` и `decimalConverters`.
++     - `gossamer.codec` — половина, обращённая к `distillate`: `textDecodable`, который
++       декодирует байты в `Text` через `Charset`, и пакет `enumIdentification`, который
++       именует кейсы enum в kebab-, snake-, camel- или Pascal-регистре. Выделен отдельно, чтобы
++       модуль, которому нужен только текст, не зависел от `distillate`.
++     - `gossamer.lexicon` — `Lexicon`, BK-дерево для поиска по сходству в словаре, и
++       `Dictionary`, плотное префиксное дерево для точного поиска и поиска по префиксу.
+
 @ 0 5 0 1eae377eabd596c00ee5438188bdb302
 + entry .a   интерполятор `a"…"`: байтовая строка `Ascii`, проверяемая на ASCII во время компиляции кода
 +     `a"hello"` — это `Ascii`, замороженный массив байтов, содержащий символы литерала, по одному
@@ -7,20 +19,86 @@ jiku 2 language
 +     character_), сообщаемая в собственной позиции этого символа в исходном коде, а не в начале
 +     литерала. Подстановки сами являются значениями `Ascii` и вставляются конкатенацией.
 
-! entry .append   appends a value to the contextual `Builder`, inside a `build` block
-!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
-!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
-!     is (converted to the builder's type), a `Char` as one element, and anything else through
-!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
-!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 0a8486958777989e0c105c2f4ec71f77
++       `textual is Textual` говорит, что `textual` — последовательность символов известной
++       длины, которую можно нарезать, отображать, искать в ней и конкатенировать, собирать в
++       `Draft` и отображать как простой `Text`. Каждая обобщённая операция в gossamer —
++       `cut`, `join`, `words`, `lower`, `trim`, `pad`, `capitalize`, `uncamel`, `pinpoint`,
++       `chomp`, … — это расширение над получателем с экземпляром `Textual`, так что новый
++       текстовый тип получает весь словарь, предоставив один экземпляр в своём компаньоне.
+
+% 0 1 0 19c11cdd3e13031718cae9f38e3104cf
+
+@ 0 39 0 0a7a2bebca521c3414e04732624dc3c7
++   entry .apply   `Textual[textual](text)`: преобразует `Text` в любой текстовый тип
++       Явная форма `#apply`: `Textual[Teletype](t"plain")` оборачивает простой текст в
++       значение со стилями без стилей, а `Textual[Text](text)` — тождественное преобразование.
++   entry .text   экземпляр `Textual` для самого `Text`, с элементами `Char` и `Showable` в качестве `Show`
++       Длина, доступ, `indexOf`, `segment` и `map` обращаются прямо к нижележащему `String`;
++       построитель — `TextBuilder`.
++   entry .concatenable   `left + right` для любого текстового типа, через `Textual#concat`
++       Given `Concatenable`, который даёт каждому текстовому типу `+`. Это given в компаньоне
++       `Textual`, поэтому он находится для любого `textual: Textual`.
++   entry #Result   тип элемента: `Char` для `Text`, `Byte` для `Ascii`, `Grapheme` для `Writing`
++   entry #Show   класс типов, который нужен значению, чтобы его можно было добавить в построитель этого типа
++       `Show[value]` — это `value is Showable` для `Text`, `Ascii` и `Writing`; тип со стилями
++       может выбрать более богатый. `append` в блоке `Text.build` требует его от всего, что
++       не является ни `Text`, ни `Char`.
++   entry #Segment   тип среза этого текста: собственный тип текста
++   entry #Operand   тип индекса: `Ordinal`
++   entry #show   отображает значение как этот текстовый тип, через `#Show`
++   entry #apply   преобразует простой `Text` в этот текстовый тип
++   entry #single   текст из одного элемента, из одного `#Result`
++   entry #fromChar   элемент `#Result`, соответствующий `Char`
++   entry #classTag   `ClassTag` текстового типа, для выделения его массивов
++   entry #length   число элементов: символов, байтов или графем
++   entry #text   простой `Text` значения, без каких-либо стилей
++   entry #map   новый текст, в котором функция применена к каждому элементу
++   entry #empty   пустое значение этого типа
++   entry #concat   два значения, соединённые в одно
++   entry #access   элемент на порядковой позиции; проверки, что она в пределах диапазона, нет
++   entry #contains   является ли порядковый номер допустимой позицией в тексте
++   entry #indexOf   позиция первого вхождения подстроки начиная с `start` или `Unset`
++       Примитив, на котором основаны `offsetOf`, `contains` и `tally`. Подстрока — всегда
++       простой `Text`, каким бы ни был текстовый тип.
++   entry #lastIndexOf   позиция последнего вхождения подстроки или `Unset`
++       По умолчанию — просмотр повторными вызовами `#indexOf`; экземпляр для `Text`
++       переопределяет это примитивом `String`. Для пустой подстроки — `Unset`.
++   entry #builder   новый `Draft` для этого типа, при желании с заданным размером
++   entry #segment   срез текста по `Interval` порядковых номеров, ограниченный границами текста
++       Интервал, выходящий за конец, обрезается, а начинающийся за концом — пуст; ни то, ни
++       другое не приводит к ошибке.
++   entry #zero   пустое значение, как его называет класс типов `Zeroic`
+
 @ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
-+ entry .append   добавляет значение в контекстный `Builder` внутри блока `build`
++ entry .append   добавляет значение в контекстный `Draft` внутри блока `build`
 +     Встраиваемый метод уровня пакета для использования внутри `Text.build` или
-+     `Builder#build`, где `Builder[textual]` находится в области видимости как контекстное
-+     значение `builder`. `Text` добавляется как есть (преобразованным в тип построителя),
++     `Draft#build`, где `Draft[textual]` является контекстным значением блока. `Text`
++     добавляется как есть (преобразованным в тип черновика),
 +     `Char` — как один элемент, а всё остальное — через класс типов `Textual#Show`
-+     построителя (`Showable` для `Text`), так что значение без отображения даёт ошибку
++     черновика (`Showable` для `Text`), так что значение без отображения даёт ошибку
 +     компиляции, а не `toString`.
+
+@ 0 2 0 1b2ab775e6dd29bd1328259233ea164b
++ entry .appendln   добавляет значение, а затем перевод строки в контекстный `Draft`
++     Как `append`, а затем `'\n'`.
+
+@ 0 6 0 0de5abb271280d4319f9f7380484ef0f
++ entry .build   `Text.build` ограничивает `TextBuilder` блоком; `Array.build` заполняет новый массив
++     Это имя носят три расширения. `Text.build { … }` выполняет блок с новым `TextBuilder` в
++     качестве контекстного черновика — `append` и `appendln` внутри него пишут в этот
++     черновик — и возвращает построенный текст, как это делает `draft.build { … }` с имеющимся
++     `Draft`. Метод, вызываемый из блока, принимает черновик как `(using draft: TextBuilder^)`.
++     Так что текст, собранный из многих кусков, пишется без видимого изменяемого значения:
+
+@ 0 7 0 1afad5005f6cb7520ab35424e2797956
++   entry .textual   любой тип `Textual` является `Joinable` через свой `Draft`
++   entry .message   `Message` соединяются конкатенацией
++   entry .list   значения `List[element]` соединяются в один `List` конкатенацией
++   entry .chain   значения `Chain[element]` соединяются в один `Chain`
++   entry .sequence   значения `Sequence[element]` соединяются в одну `Sequence`
++   entry .set   значения `Set[element]` соединяются в один `Set` объединением
++   entry .Source   сторона получателя у `join`: коллекция, обходимая до её элементов
 
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   делит текстовое значение по порядковому номеру, отбрасывая элемент в этой позиции
@@ -43,6 +121,11 @@ jiku 2 language
 % 3 1 0 15290546c104983a1fc37e560251f6cf
 
 % 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 3 0 11aad7f3bc590346013f2cf04e59a8b6
++     Уточнение нужно взять в скобки, как показано, иначе фигурные скобки разбираются как
++     тело given. Обращение строит результат поэлементно через `Draft` типа, так что
++     стилизованный текст остаётся стилизованным.
 
 @ 0 4 0 01e40db908ab868d16ad876504ca89e3
 +       Лексикон может сопоставлять каждому термину значение

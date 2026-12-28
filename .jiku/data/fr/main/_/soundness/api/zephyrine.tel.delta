@@ -12,6 +12,24 @@ jiku 2 language
 +     les atteint sous les noms `zephyrine.Region`, `zephyrine.Utf8`, etc. Un second composant,
 +     `zephyrine.layout`, contient `Structural`, `ByteOrder` et le package de choix `byteOrders`.
 
+@ 0 10 0 16f6713fb2e98dfd047f2935456ddcdc
++     detail
++         Un jeton sans état : `Cursor#mark` prend un jeton en `using`, que seuls `Cursor#hold` et
++         `Cursor#lookahead` fournissent, si bien qu'une marque ne peut être prise que là où le
++         compactage ne peut pas abandonner la région marquée. Une seule instance sert à
++         tous les holds, et elle n'est pas publique. Chaque curseur a pour lui un type qui lui est
++         propre, `cursor.Held`, si bien que le jeton d'un hold d'un curseur n'est pas un jeton
++         d'un autre.
++   entry .unsafeHeld
++     info
++         le jeton d'un curseur sans hold, pour un analyseur qui garde son propre hold ouvert
++     detail
++         Prend `using Unsafe`, et le type de jeton du curseur auquel il est destiné :
++         `Cursor.unsafeHeld[cursor.Held]`. Un analyseur qui ouvre un seul hold et qui marque,
++         revient aux marques et extrait depuis ses propres méthodes ne peut pas passer le jeton à
++         chacune en paramètre ; quiconque appelle cette méthode garantit qu'un hold est ouvert sur
++         ce curseur.
+
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip
 +     info
@@ -24,25 +42,61 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-!       Needs a `Cursor.Held`, which only `#hold` and `.lookahead` provide. The mark is branded
-!       with that token, as a `Cursor.Mark in held.type`, and `#cue`, `#grab`, `#slice`,
-!       `#clone` and `#offset` take only a mark of the hold they are given: a mark kept from
-!       one hold is a type error in another. When lineation is active the line and column are
-!       recorded beside the mark, in unboxed parallel arrays, so `#cue` can restore them.
+@ 0 6 0 1c45e3853d10590716a5bac8ff03daac
++   entry #Identity
++     info
++         un type propre à ce seul curseur, par lequel son jeton se distingue de celui d'un autre
++   entry #Held
++     info
++         le type du jeton d'un hold de ce curseur
++     detail
++         `Cursor.Held` à un type que seul ce curseur possède, si bien que `first.Held` et
++         `second.Held` sont deux types : `#hold` et `#lookahead` le donnent, et `#mark`, `#cue`,
++         `#grab`, `#slice`, `#clone` et `#offset` le prennent. Une marque d'un curseur est donc une
++         erreur de type sur un autre, même à l'intérieur d'un hold de chacun.
+
 @ 0 6 0 09739a9cd793d6b2017ef5a86279dd0e
 +     detail
-+         Exige un `Cursor.Held`, que seuls `#hold` et `.lookahead` fournissent. La marque est
-+         estampillée de ce jeton, sous la forme `Cursor.Mark in held.type`, et `#cue`, `#grab`,
-+         `#slice`, `#clone` et `#offset` n'acceptent qu'une marque du hold qu'ils reçoivent : une
-+         marque conservée d'un hold est une erreur de type dans un autre. Quand la lineation est
-+         active, la ligne et la colonne sont enregistrées à côté de la marque, dans des tableaux
-+         parallèles non boxés, afin que `#cue` puisse les restaurer.
++         Exige le jeton du curseur, un `cursor.Held`, que seuls `#hold` et `#lookahead` fournissent.
++         La marque est estampillée de ce jeton, sous la forme `Cursor.Mark in held.type`, et `#cue`,
++         `#grab`, `#slice`, `#clone` et `#offset` n'acceptent qu'une marque du hold qu'ils
++         reçoivent : une marque conservée d'un hold est une erreur de type dans un autre, de même
++         qu'une marque d'un autre curseur. Quand la lineation est active, la ligne et la colonne
++         sont enregistrées à côté de la marque, dans des tableaux parallèles non boxés, afin que
++         `#cue` puisse les restaurer.
 
 @ 0 1 0 01e0cf87b919c3f21ed72d6056263015
 +   entry #offset
 +     info
 +         la ligne et la colonne enregistrées au moment où une marque a été prise, lues à l'intérieur
 +         d'un hold
+
+@ 0 4 0 09e8ff1b01efe2a104a03669c2e46cb7
++     detail
++         La marque doit être une marque du hold courant, ce que dit son type, puisque seule une
++         région retenue est garantie d'être encore en tampon. Une méthode à laquelle on passe une
++         marque prend le jeton du curseur avant elle :
++         `def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`.
+
+@ 0 5 0 1c3ec395888f650d099864db004b9d10
++   entry #lookahead
++     info
++         exécute une action à l'intérieur d'un hold et ramène le curseur là où il était à l'entrée
++     detail
++         Une anticipation qui ne consomme rien. Des marques peuvent être prises dans l'action, qui
++         reçoit le jeton du curseur comme le donne `#hold`, et le curseur est ramené à sa position
++         à la sortie quel que soit le résultat, si bien que l'analyse qui suit voit les mêmes
++         éléments. À l'intérieur d'un hold englobant, les marques extérieures sont préservées.
+
+@ 2 2 0 1dc2a452ccbd928607523c14f8c47af9
++         ```scala
++         import soundness.*
+
+@ 0 4 0 1fcfee72a81d2acf177d70617f412c90
++         val cursor = Cursor(t"abcd")
++         cursor.lookahead(cursor.next() && cursor.peek == 'b')   // true
++         cursor.peek == 'a'                                      // still true
++         ```
 
 @ 0 2 0 19bf7b2e82732d7f0802d3614185f3a2
 +     detail

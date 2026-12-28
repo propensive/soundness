@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 061ab18604bc97b11f61510ab3923005
++ de se aninhar, e nenhuma pode ser mantida entre dois eventos de um laço. Um `Manager` guarda várias
+
+@ 0 3 0 00fed1f632a2fa22096670decb1272a5
++ manager, e nenhuma sessão sobrevive a esse âmbito; dentro dele, `open` inicia uma sessão e devolve
++ um ticket para ela, `request` executa um bloco sobre a sessão do ticket e devolve o seu resultado,
++ e `close` encerra a sessão. Cada sessão é executada numa tarefa própria, então o âmbito precisa de um supervisor:
+
+@ 0 4 0 0ff7a9246e985bbe062f763c6ddbe4c2
++ só o resultado do bloco volta. Esse bloco é executado na tarefa da sessão, então só pode capturar
++ o que uma tarefa pode, e um erro que ele lança é lançado de novo onde `request` foi chamado. Um
++ pedido a uma sessão que foi fechada lança um `Manager.Error`. As sessões ainda abertas quando
++ o âmbito termina são fechadas com ele.

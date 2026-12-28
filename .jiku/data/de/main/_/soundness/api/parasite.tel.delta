@@ -25,6 +25,32 @@ jiku 2 language
 
 % 0 1 0 0c4c80cd3087ee290103182070e6ae30
 
+@ 0 21 0 15329bdf8d8ca80a1a123fc54046cd30
++   entry #Virtual   führt jede Aufgabe auf einem virtuellen Thread (JVM) oder einem Plattform-Thread (Native) aus
++       Auf der JVM ist `fork` `Thread.ofVirtual().start(…)`: ein virtueller Thread von Loom,
++       billig genug, um in großer Zahl gestartet zu werden, der Java 21 braucht. Wo es kein Loom
++       gibt, forkt er einen Plattform-Thread: auf einer virtuellen Maschine, die keines hat (eine
++       ältere JVM oder die von Android, die einmal gefragt wird), und unter Scala Native, wo das
++       Objekt unter demselben Namen existiert. Für `threads.virtualThreads` geschriebener Code
++       läuft also auf allen davon: Die Anforderung lautet
++       auf billige Nebenläufigkeit und wird mit der billigsten verfügbaren erfüllt. Heißt `virtual`.
++   entry #Adaptive   virtuelle Threads, wo die JVM sie hat, sonst Plattform-Threads
++       Forkt so, wie `Supervisor.Virtual` es tut, das einmal mit einem virtuellen Thread prüft, der
++       nichts tut, und Plattform-Threads forkt, wenn das `UnsupportedOperationException` warf oder
++       wenn die virtuelle Maschine keine solche Methode hat; nur diese deterministischen Ergebnisse
++       werden zwischengespeichert,
++       sodass ein vorübergehendes Scheitern den Prozess nicht auf Plattform-Threads festlegen kann. Das, was
++       eine Anwendung, die ihre JVM nicht vorgeben kann, über `threads.adaptiveThreads` verwenden sollte.
++       Unter Scala Native forkt er Plattform-Threads, genau wie es eine JVM vor Loom täte. Heißt `adaptive`.
++   entry #Pooled   führt Aufgaben auf einem Pool wiederverwendbarer Trägerthreads aus
++       Die `Supervisor.Pooling`-Instanz, gewählt durch `threads.pooledThreads`. Auf der JVM sind
++       seine Träger virtuelle Threads, sodass eine Aufgabe, die ihren Träger blockiert, nicht mehr
++       kostet als ein geparkter virtueller Thread; unter Scala Native und auf einer virtuellen
++       Maschine ohne Loom sind es Plattform-Threads,
++       wo die Wiederverwendung eines Threads über Aufgaben hinweg der einzige Weg ist, wie eine
++       Aufgabe weniger kosten kann als ein Threadstart, sodass die Ersparnis noch größer ist, und
++       eine Aufgabe, die blockiert, hält einen Plattform-Thread, bis sie fortfährt. Heißt `pooled`.
+
 @ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
 +       Die minimale Oberfläche, die Überwachung (`Worker#cancel`) und Aufwecken (`Promise`)
 +       brauchen. Auf der JVM und unter Scala Native umhüllt ein Strang einen `Thread` (`.Threaded`);

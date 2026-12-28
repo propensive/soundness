@@ -9,3 +9,17 @@ jiku 2 language
 @ 0 2 0 0b962ece0763a424002861592995dbde
 + Um erro numa fase inicial do compilador pode impedir que as
 + fases posteriores sejam executadas, então erros que teriam vindo dessas fases ficam sem captura na primeira
+
+@ 0 1 0 119b430261b10a7709a16851ff8d3c13
++ cada célula onde a sua plataforma diz: na JVM do dispositivo, ou como um programa
+
+@ 0 2 0 000729c607e786ae0a86a581676c15ce
++ parcial das suas coordenadas, de modo que um caso que existe numa só plataforma, como uma biblioteca
++ rival que é construída apenas para a JVM, é escrito como um caso para essa plataforma, e as suas outras
+
+@ 0 2 0 07e5e695d37289dc08440d821c783b6f
++ corpo é executado, então o que um corpo partilha com a sua suíte deve ficar num objeto que não nomeie
++ nada que falte a essa plataforma. E o build do módulo precisa de dizer quais são as suas dependências na
+
+@ 0 1 0 1fd1272e1048c4af094aab68d6a32c67
++ para cada valor, qual rig executa as suas células e se esse rig pode ser executado aqui.

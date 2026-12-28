@@ -51,8 +51,9 @@ jiku 2 language
 +       analyse à l'exécution, en levant `Timespan.Error`.
 
 @ 0 2 0 043e2c8f382c679d0d4a71331a170ff1
-+       Tel qu'il est déclaré, il n'affiche pas non plus les secondes : son
-+       `seconds` vaut `false`, comme celui de `twelveHourClock`.
++     detail
++         Tel qu'il est déclaré, il n'affiche pas non plus les secondes : son
++         `seconds` vaut `false`, comme celui de `twelveHourClock`.
 
 @ 0 5 0 176a785936241c1f06be89aba6d34c28
 +     detail
@@ -80,8 +81,9 @@ jiku 2 language
 +         le `-` inline qui transforme `monthstamp - day` en `Date`, vérifiée à la compilation
 
 @ 0 2 0 0e71ad6587bdf72c051bf11d959e0bc7
-+       Exige le `Comparable` et le `Discernible` du point. Des périodes qui se chevauchent fusionnent en
-+       `Period(min(starts), max(finishes))` ; des périodes disjointes sont renvoyées sous forme d'ensemble de deux.
++     detail
++         Exige le `Comparable` et le `Discernible` du point. Des périodes qui se chevauchent fusionnent en
++         `Period(min(starts), max(finishes))` ; des périodes disjointes sont renvoyées sous forme d'ensemble de deux.
 
 @ 0 7 0 049a6c899d336d2e1530c80d00b0601b
 +       Elle est `Recurrent` (`.recurrent`) ; `occurrences`, `until`, `within` et `following` s'y
@@ -98,8 +100,8 @@ jiku 2 language
 +         sous-tend l'interpolateur `dur"…"` à la compilation.
 
 @ 0 3 0 1543832fafd224120d5b3e6ca9a32248
-+       Un jour qui tombe dans le trou est poussé vers l'avant par défaut, retenu avec
-+       le décalage d'après la transition sous `gapPolicies.pushBackwardGapPolicy`,
-+       ou rejeté sous `gapPolicies.rejectGapPolicy` :
++         Un jour qui tombe dans le trou est poussé vers l'avant par défaut, retenu avec
++         le décalage d'après la transition sous `gapPolicies.pushBackwardGapPolicy`,
++         ou rejeté sous `gapPolicies.rejectGapPolicy` :
 
 % 0 2 0 12445627fd303cec0a7269dee6655e44

@@ -112,10 +112,11 @@ jiku 2 language
 +   entry .stdlib   la map sous forme de `scala.collection.immutable.Map`, une vue qui ne copie rien
 
 @ 0 4 0 13a5a3261604ba790360a3e1c92a6ef7
-+       Les opérations primitives du compagnon sont de simples méthodes destinées aux instances
-+       de classes de types de niveau supérieur ; le code des sites d'appel utilise le
-+       vocabulaire d'extensions. `.read` donne `null` pour une clé absente ; le `at` qui renvoie
-+       un `Optional` est construit au-dessus, dans les bibliothèques qui connaissent `vacuous`.
++     detail
++         Les opérations primitives du compagnon sont de simples méthodes destinées aux instances
++         de classes de types de niveau supérieur ; le code des sites d'appel utilise le
++         vocabulaire d'extensions. `.read` donne `null` pour une clé absente ; le `at` qui renvoie
++         un `Optional` est construit au-dessus, dans les bibliothèques qui connaissent `vacuous`.
 
 @ 2 1 0 15f7bb762d83e57f1043d4d3fab33ac7
 +   entry .read   la valeur associée à une clé, ou `null` si elle est absente : une primitive

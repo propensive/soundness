@@ -5,37 +5,42 @@ jiku 2 language
 +     modulo ombrello `soundness`, e i package di scelta si fondono con i blocchi omonimi
 +     dell'ombrello stesso.
 
-@ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   un accumulatore mutabile che costruisce un valore testuale a partire dai pezzi aggiunti
-
-! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 @ 0 1 0 17321b60900abdae0839dbe88ac2b160
++ entry .Draft   un valore testuale ancora in corso di scrittura, a partire dai pezzi aggiunti
+
+@ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
++       `Draft[textual]` è la classe astratta dietro `TextBuilder`, e dietro `Ascii.Builder`,
++       `Writing.Builder` di Gossamer e i builder di altri tipi testuali, ciascuno ottenuto dal
++       suo `Textual#builder`. I pezzi si aggiungono con `#append` (un valore del tipo, o un
++       singolo `Char`), e il risultato si legge con `#apply`. `build` di Gossamer esegue un
++       blocco in cui `append` e `appendln` a livello di package scrivono nella bozza come
++       valore contestuale.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
-+       builder.append(t"Hello").append(',').append(t" world")
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-!       val builder = TextBuilder()
-!       builder.append(t"Hello").append(',').append(t" world")
-!       builder.length   // 12
-!       builder()        // t"Hello, world"
 @ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
-@ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       Un builder è stato mutabile e non è sicuro condividerlo tra thread; per il testo è preferibile
-+       `Text.build`, che ne limita uno a un blocco.
-
-!       A builder is mutable state and is not safe to share between threads; for text, prefer
-!       `Text.build`, which scopes one to a block.
 @ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
++       Una bozza è una capability esclusiva: chi ne detiene una può scriverci, e non può essere
++       condivisa né conservata oltre il blocco in cui è stata creata senza che il suo tipo lo dica.
++       Dove è un parametro o un campo si scrive `TextBuilder^`, e i metodi che vi scrivono
++       sono metodi `update`. Per il testo è preferibile `Text.build`, che ne limita una a un blocco.
 
-@ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   il `Builder` per `Text`, su uno `StringBuilder`
+@ 0 5 0 1ad1da2ad6ba7b470a186ad927d6ed3a
++   entry #append   aggiunge un valore del tipo testuale, o un singolo `Char`
++   entry #apply   il valore accumulato
++   entry #clear   scarta tutto ciò che è stato aggiunto finora
++   entry #nil   se non è stato aggiunto nulla
++   entry #length   il numero di elementi aggiunti finora
 
-! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 @ 0 1 0 15fbd613b91e60750f98a309cb44ba86
++ entry .TextBuilder   il `Draft` per `Text`, su uno `StringBuilder`
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel` è esportato nel modulo ombrello `soundness`, e le famiglie di canali `Red`, `Green`,

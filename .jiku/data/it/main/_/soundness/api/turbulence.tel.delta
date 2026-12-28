@@ -42,6 +42,11 @@ jiku 2 language
 +       `carriageReturnLinefeedLineSeparation` su Windows, `linefeedLineSeparation` dove il separatore
 +       è LF, `carriageReturnLineSeparation` per CR, e altrimenti la politica adattiva.
 
+% 0 5 0 0c9be377bd4acb9e130c6608c06c6172
+
+@ 0 1 0 033a0ac388cb6c6611188985712364d3
++   entry .apply   lo stream fuso di un numero qualsiasi di sorgenti `Stream.Source[medium]`
+
 @ 0 4 0 0acbfee5d214709e11619e3eb85e4897
 +   entry .wasiCliApi   l'interfaccia `WasiCliApi`, caricata dalla risorsa del classpath `/turbulence/cli.wit`
 +       `Interface[Wit](cp"/turbulence/cli.wit")`: la risorsa viene verificata in fase di

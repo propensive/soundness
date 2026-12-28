@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 1 0 163ac58ecc85f792148ea629f1b3910e
++     라이브러리에는 소스 세트가 다섯 있습니다.
+
+@ 0 8 0 1150145b5243d5bd0410214ee0d3a1c2
++     - `superlunary.transport`: `Stage`, `Stageable`, `References`와 `embeddings`
++       패키지. 스테이징된 프로그램과 그 리그가 함께 아는 것으로, 모든 플랫폼용으로 빌드됩니다.
++     - `superlunary.core`: `Rig`, `LinkedRig`, `Counterparts`. 모든 리그를 만드는
++       장치입니다.
++     - `superlunary.sjsir`: 블록이 Scala.js용으로 컴파일되는 리그 `Node`와 `Wasmtime`.
++     - `superlunary.nir`: 블록이 Scala Native용으로 컴파일되는 리그 `ScalaNative`.
++     - `superlunary.jvm`: 제공되는 두 리그 `Jvm`과 `Isolation`, 그리고 `Jvm` 하위 프로세스가
++       실행하는 진입점인 `Executor`.
+
 @ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
 +     `deleteOnShutdown`을 제외한 모든 것이 `soundness` 우산 패키지로 내보내지며, `embeddings` 선택 패키지는 우산 패키지 자체의
 +     것과 병합됩니다. `apoplexy.Executor`는 거기서 `superlunary.Executor`와 충돌할 것이므로

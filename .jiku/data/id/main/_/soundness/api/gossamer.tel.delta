@@ -1,5 +1,17 @@
 jiku 2 language
 
+@ 0 10 0 1bb7c55c05a07a9607b6642c7aa2f988
++     - `gossamer.core` — operasi-operasi `Text`, `t"…"`, `txt"…"`, dan `a"…"`, `Textual`,
++       `Draft` dan `Text.build`, `Cuttable` dan `Joinable`, `Writing` dan `Grapheme`, `Ascii`,
++       `Decimalizer`, `Numerous`, `CaseSensitivity`, `Collation`, `Proximity`, serta paket
++       pilihan `caseSensitivity`, `collations`, `proximities`, dan `decimalConverters`.
++     - `gossamer.codec` — separuh yang menghadap `distillate`: `textDecodable`, yang mendekode
++       byte menjadi `Text` melalui sebuah `Charset`, dan paket `enumIdentification`, yang
++       menamai case enum dalam kebab, snake, camel, atau Pascal case. Dipisahkan agar modul yang
++       hanya membutuhkan teks tidak bergantung pada `distillate`.
++     - `gossamer.lexicon` — `Lexicon`, sebuah BK-tree untuk pencarian kemiripan atas sebuah
++       kosakata, dan `Dictionary`, sebuah trie padat untuk pencarian eksak dan prefiks.
+
 @ 0 5 0 1eae377eabd596c00ee5438188bdb302
 + entry .a   interpolator `a"…"`: string byte `Ascii`, diperiksa sebagai ASCII sewaktu kode dikompilasi
 +     `a"hello"` adalah sebuah `Ascii`, array byte beku yang memegang karakter-karakter literal
@@ -8,20 +20,87 @@ jiku 2 language
 +     sumber, bukan pada awal literal. Substitusinya sendiri berupa nilai `Ascii`, yang
 +     disambungkan ke dalamnya.
 
-! entry .append   appends a value to the contextual `Builder`, inside a `build` block
-!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
-!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
-!     is (converted to the builder's type), a `Char` as one element, and anything else through
-!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
-!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 0a8486958777989e0c105c2f4ec71f77
++       `textual is Textual` menyatakan bahwa `textual` adalah urutan karakter dengan panjang
++       yang diketahui, yang dapat dipotong, dipetakan, dicari, dan disambungkan, dibangun dalam
++       sebuah `Draft`, dan ditampilkan sebagai `Text` biasa. Setiap operasi generik dalam
++       gossamer — `cut`, `join`, `words`, `lower`, `trim`, `pad`, `capitalize`, `uncamel`,
++       `pinpoint`, `chomp`, … — adalah ekstensi pada receiver yang memiliki instans `Textual`,
++       sehingga tipe tekstual baru memperoleh seluruh kosakata dengan menyediakan satu instans
++       dalam objek pendampingnya.
+
+% 0 1 0 19c11cdd3e13031718cae9f38e3104cf
+
+@ 0 39 0 0a7a2bebca521c3414e04732624dc3c7
++   entry .apply   `Textual[textual](text)`: mengonversi sebuah `Text` menjadi tipe tekstual apa pun
++       Bentuk eksplisit dari `#apply`: `Textual[Teletype](t"plain")` membungkus teks biasa
++       sebagai nilai bergaya tanpa gaya, dan `Textual[Text](text)` adalah identitas.
++   entry .text   instans `Textual` untuk `Text` itu sendiri, dengan elemen `Char` dan `Showable` untuk `Show`
++       Panjang, akses, `indexOf`, `segment`, dan `map` langsung diteruskan ke `String` yang
++       mendasarinya; builder-nya adalah sebuah `TextBuilder`.
++   entry .concatenable   `left + right` pada tipe tekstual apa pun, melalui `Textual#concat`
++       Given `Concatenable` yang memberi setiap tipe tekstual operator `+`. Ia adalah given
++       pendamping dari `Textual`, sehingga ditemukan untuk setiap `textual: Textual`.
++   entry #Result   tipe elemen: `Char` untuk `Text`, `Byte` untuk `Ascii`, `Grapheme` untuk `Writing`
++   entry #Show   typeclass yang dibutuhkan sebuah nilai agar dapat ditambahkan ke builder tipe ini
++       `Show[value]` adalah `value is Showable` untuk `Text`, `Ascii`, dan `Writing`; tipe bergaya
++       dapat memilih yang lebih kaya. `append` dalam blok `Text.build` mensyaratkannya untuk apa
++       pun yang bukan `Text` maupun `Char`.
++   entry #Segment   tipe potongan teks ini: tipe teks itu sendiri
++   entry #Operand   tipe indeks: `Ordinal`
++   entry #show   menampilkan sebuah nilai sebagai tipe tekstual ini, melalui `#Show`
++   entry #apply   mengonversi `Text` biasa menjadi tipe tekstual ini
++   entry #single   teks satu elemen dari satu `#Result`
++   entry #fromChar   elemen `#Result` yang bersesuaian dengan sebuah `Char`
++   entry #classTag   `ClassTag` dari tipe tekstual itu, untuk mengalokasikan array darinya
++   entry #length   jumlah elemen: karakter, byte, atau grafem
++   entry #text   `Text` biasa dari sebuah nilai, dengan gaya apa pun dibuang
++   entry #map   teks baru dengan sebuah fungsi diterapkan pada setiap elemen
++   entry #empty   nilai kosong dari tipe ini
++   entry #concat   dua nilai digabungkan menjadi satu
++   entry #access   elemen pada sebuah posisi ordinal; tidak ada pemeriksaan apakah ia berada dalam jangkauan
++   entry #contains   apakah sebuah ordinal adalah posisi yang sah dalam teks
++   entry #indexOf   posisi kemunculan pertama sebuah substring pada atau setelah `start`, atau `Unset`
++       Primitif di balik `offsetOf`, `contains`, dan `tally`. Substring-nya selalu berupa `Text`
++       biasa, apa pun tipe tekstualnya.
++   entry #lastIndexOf   posisi kemunculan terakhir sebuah substring, atau `Unset`
++       Secara bawaan berupa pemindaian dengan panggilan `#indexOf` berulang; instans milik
++       `Text` menimpanya dengan primitif `String`. Substring kosong menghasilkan `Unset`.
++   entry #builder   sebuah `Draft` baru untuk tipe ini, opsional dengan ukuran
++   entry #segment   potongan teks atas sebuah `Interval` ordinal, dibatasi pada batas-batas teks
++       Interval yang menjangkau melewati akhir dipotong, dan interval yang dimulai setelah akhir
++       menghasilkan potongan kosong, alih-alih gagal.
++   entry #zero   nilai kosong, sebagaimana dinamai oleh typeclass `Zeroic`
+
 @ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
-+ entry .append   menambahkan sebuah nilai ke `Builder` kontekstual, di dalam blok `build`
-+     Metode inline tingkat paket untuk digunakan di dalam `Text.build` atau `Builder#build`,
-+     tempat sebuah `Builder[textual]` berada dalam cakupan sebagai nilai kontekstual `builder`.
-+     Sebuah `Text` ditambahkan apa adanya (dikonversi ke tipe builder), sebuah `Char` sebagai
-+     satu elemen, dan apa pun yang lain melalui typeclass `Textual#Show` milik builder —
-+     `Showable`, untuk `Text` — sehingga nilai tanpa tampilan adalah galat kompilasi alih-alih
-+     sebuah `toString`.
++ entry .append   menambahkan sebuah nilai ke `Draft` kontekstual, di dalam blok `build`
++     Metode inline tingkat paket untuk digunakan di dalam `Text.build` atau `Draft#build`, tempat
++     sebuah `Draft[textual]` menjadi nilai kontekstual blok itu. Sebuah `Text` ditambahkan apa
++     adanya (dikonversi ke tipe draft), sebuah `Char` sebagai satu elemen, dan apa pun yang lain
++     melalui typeclass `Textual#Show` milik draft — `Showable`, untuk `Text` — sehingga nilai tanpa
++     tampilan adalah galat kompilasi alih-alih sebuah `toString`.
+
+@ 0 2 0 1b2ab775e6dd29bd1328259233ea164b
++ entry .appendln   menambahkan sebuah nilai lalu baris baru ke `Draft` kontekstual
++     Seperti `append`, diikuti `'\n'`.
+
+@ 0 6 0 0de5abb271280d4319f9f7380484ef0f
++ entry .build   `Text.build` membatasi cakupan sebuah `TextBuilder` pada satu blok; `Array.build` mengisi array baru
++     Tiga ekstensi berbagi nama ini. `Text.build { … }` menjalankan blok dengan sebuah `TextBuilder`
++     baru sebagai draft kontekstualnya — `append` dan `appendln` di dalamnya menulis ke draft itu —
++     dan mengembalikan teks yang dibangun, sebagaimana `draft.build { … }` melakukannya dengan
++     sebuah `Draft` yang sudah di tangan. Metode yang dipanggil dari blok itu menerima draft sebagai
++     `(using draft: TextBuilder^)`. Dengan demikian teks yang disusun dari banyak potongan ditulis
++     tanpa nilai mutabel yang terlihat:
+
+@ 0 7 0 1afad5005f6cb7520ab35424e2797956
++   entry .textual   setiap tipe `Textual` adalah `Joinable`, melalui `Draft`-nya
++   entry .message   `Message` tersambung melalui penyambungan
++   entry .list   `List[element]` tersambung menjadi satu `List`, melalui penyambungan
++   entry .chain   `Chain[element]` tersambung menjadi satu `Chain`
++   entry .sequence   `Sequence[element]` tersambung menjadi satu `Sequence`
++   entry .set   `Set[element]` tersambung menjadi satu `Set`, melalui gabungan
++   entry .Source   sisi receiver dari `join`: koleksi yang ditelusuri hingga elemen-elemennya
 
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   memecah nilai tekstual pada sebuah ordinal, dengan membuang elemen di sana
@@ -45,6 +124,11 @@ jiku 2 language
 % 3 1 0 15290546c104983a1fc37e560251f6cf
 
 % 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 3 0 11aad7f3bc590346013f2cf04e59a8b6
++     Refinement itu harus diberi tanda kurung seperti ditunjukkan, atau kurung kurawalnya akan
++     diurai sebagai body given. Pembalikan membangun hasilnya elemen demi elemen melalui
++     `Draft` milik tipe itu, sehingga teks bergaya tetap bergaya.
 
 @ 0 4 0 01e40db908ab868d16ad876504ca89e3
 +       Sebuah leksikon dapat memetakan setiap istilah ke sebuah nilai

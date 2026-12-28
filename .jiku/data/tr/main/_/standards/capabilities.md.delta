@@ -1,0 +1,242 @@
+jiku 2 language
+
+@ 0 1 0 1610ccea1960fd4b097c9442dc17163a
++ # Denetleyiciden Kaçışlar
+
+@ 0 5 0 149e746372a917de1519dad9283d8d33
++ Yakalama denetimi ve ayrım denetimi, ancak geçersiz kılındıkları yerler kadar iyidir.
++ Böyle her yer bir *kaçıştır*: bir `caps.unsafe` kapağı, bir dizi sarmalayıcısı ya da bir değere,
++ oluşturulduğu yakalama kümesinden başka bir yakalama kümesi veren bir dönüştürme. Bu belge bir
++ kaçışın nasıl kaydedildiğini, kaydedilen her gerekçenin ne anlama geldiğini ve onun hakkında ne yapılacağını
++ söyler. Yol haritasının son durumu hiç kaçış olmamasıdır ([güvenlik](../roadmap/safety.md), `safety-4`).
+
+@ 0 4 0 018671a2486fd67911e247cefb72857c
++ `make build` tarafından çalıştırılan `etc/check-escape-count.py` çizgiyi korur: hiçbir dosya,
++ `etc/escape-baseline.tsv`'nin kaydettiğinin ötesinde bir kaçış kazanamaz. `--totals` göstergeyi,
++ `--tags` `caps.unsafe` kapaklarını gerekçelerine göre, `--categories` ise her kaçışı, hakkında ne
++ yapılacağına göre yazdırır.
+
+@ 0 1 0 1214ab9a7f7a1aec14c7e374c48582b0
++ ## Bir gerekçe kaydetmek
+
+@ 0 3 0 17a3928816be5b9809366e597087bd3b
++ Bir kaçış bir *gerekçe etiketi* taşır: aşağıdaki kapalı sözcük dağarcığından, köşeli parantez içinde
++ bir ad; kaçışın kendi satırındaki ya da üstündeki üç satırdan birindeki bir yorumda yer alır ve ardından
++ bu kaçışı neyin güvenli kıldığı gelir.
+
+% 2 1 0 1fb3db08824de67b07eec2e9c82c0915
+
+% 0 1 0 042140d8f901a4de077fe41c976df3a2
+
+% 1 1 0 0863e236e41988bc19ac3016e6ea2c38
+
+@ 0 2 0 116232416f0bb0de01adbd0a0263ca80
++ Bir etiket bir *kategoriye* aittir; bu onun varsayılanıdır. Bir yer etiketinin varsayılanından
++ ayrıldığında bunu iki noktadan sonra söyler:
+
+% 2 1 0 031a16afa3a5ec110295e2dd6384f1a6
+
+% 0 1 0 06701ff73a2e2d48157bb88405eeb9c0
+
+% 1 1 0 072e65fa182519fe0f554a5cd1b86344
+
+@ 0 17 0 0188ee700a5cd5000a291a805a23c8e9
++ Etiketi olmayan bir `caps.unsafe` kapağı derlemeyi başarısız kılar. Dönüştürmeler ve dizi sarmalayıcıları
++ aynı etiketleri alır; henüz etiketi olmayanlar `untaggedCast` ve `untaggedWrapper` olarak sayılır;
++ bunlar yalnızca azalabilir ve kategori 0'dır. Bir testin ya da bir kıyaslamanın kaynaklarında bir dönüştürme
++ ya da bir sarmalayıcı etiket gerektirmez: bulunduğu yer gereği iskeledir ve kategori 9'dur.
++ Dört biçim de etiket gerektirmez. `Universal.eq`'nun bir işleneni olan bir `AnyRef` dönüştürmesi
++ `identity`'dir. Argümanı `.nn` ile biten bir `Array.unsafeFrozen`, `java-boundary`'dir: açık
++ null'lar altında bu, bir Java metodunun sonucudur, yani döndürdüğü taze dizidir;
++ `Array.unsafeFrozen(digest.digest().nn)` örneğinde olduğu gibi. `!!` ise `erased-evidence`'tır: hiçbir zaman
++ oluşturulmayan bir değerin yerini tutar ve derleyici, böyle bir değeri okuyacak her yeri "declared
++ as `erased`, but is in fact used" iletisiyle reddeder. Bir tür üzerindeki inline eşleme hiç kapak gerektirmez:
++ incelenen değeri `scala.compiletime.erasedValue`'dur. JDK'ya yapılan bir çağrının argümanı olan bir
++ `Array.unsafeJvm` ya da bir dizi dönüştürmesi de `java-boundary`'dir;
++ `String(Array.unsafeJvm(bytes), StandardCharsets.UTF_8)` örneğinde olduğu gibi: çağrılan, `String`,
++ `System.arraycopy` ya da dosyanın bir Java paketini altında içe aktardığı adlardan biriyle (`java`,
++ `ji`, `jnf`) başlayan bir addır. Biçim, dizinin nereye gittiğini söyler, orada onunla ne yapıldığını değil:
++ `java.util.Arrays.fill` gibi argümanına yazan bir metoda yine de, yazması çağırana ait olan
++ bir dizi verilmelidir.
+
+@ 0 1 0 0537fb6c90f5a16b1cf63b6ac2cd5fe8
++ ## Kategoriler
+
+@ 0 1 0 00ac279c058bb8c40d9b0db2ba916aaf
++ Kategori, ilk önce yanıtlanması gereken sorudur, çünkü çareyi o belirler.
+
+% 2 1 0 0ef6ad81b1e6773b16c55877c1f97cdd
+
+@ 0 14 0 0d5c4e9a927961941ff303d1225b4370
++ column  Kategori
++ column  Ne olduğu
++ column  Ne yapılır
++ row  0  sınıflandırılmamış: hiçbir gerekçe kaydedilmemiş  ön değerlendirmeden geçirin; bu kategori sıfıra inmelidir
++ row  1  bir derleyici eksikliği: derleyici gerekene sahiptir ama onu kullanmaz ya da yanlış kullanır  `rep/` içinde, `rep/STATUS.md`'de bir kararı olan bir yeniden üretim; kaçış Proscala'yı bekler
++ row  2  güvenli bir API'nin ardındaki, üzerine akıl yürütülmüş düşük düzeyli güvensizlik  koruyun ve yinelenen bir biçimi tek bir geçitte toplayın
++ row  3  sağlam değil: kaçış, bir çağıranın yanlış yapabileceği bir şeyi gizler  bir hata: her şeyden önce bir issue, başarısız olan bir test ve bir düzeltme
++ row  4  bir API'nin tasarımındaki bir kusur  API'yi bir geçiş girdisiyle birlikte değiştirin
++ row  5  bize ait olmayan güvensiz kodla bir dikiş yeri: JDK, standart kütüphane  koruyun, her dikiş yeri için tek bir geçidin ardında
++ row  6  dilde bir boşluk: denetleyici kendi kurallarına göre haklıdır ve hiçbir tür doğru olanı söyleyemez  bir yeniden üretim ve onu kapatacak özelliğin bir tanımı
++ row  7  bayat: kod onsuz derlenir  silin
++ row  8  güvensiz değil: sayılır ama hiçbir şey geçersiz kılınmaz  denetlenmiş tek bir geçit; sayım onu bundan sonra bir kez sayar
++ row  9  test iskelesi: bir test bilerek güvensiz bir durum kurar ya da kendi düzeneğinin etrafından dolaşır  paylaşılan bir test yardımcısı, ya da gerekçesiyle birlikte koruyun
++ row  10  yanlış etiketlenmiş saflık: başka bir yerdeki bir bildirim, yakaladığı yerde saf ya da saf olduğu yerde yakalayan der  bildirimi düzeltin; ondan sonra gelen kaçışlar o zaman kalkar
+
+% 1 1 0 1e3e0d4044eaeceb1c0df4031241ae9a
+
+@ 0 4 0 0daf1afe4e19276d12a5d8a26a840b91
++ Kategori 1 ve 6 çarede ayrılır: ilki düzeltilecek bir kusur, ikincisi tasarlanacak bir
++ özelliktir. İkisi de derleyici değişene dek kaçış olarak kalır ve ikisi de onları temsil eden
++ yeniden üretime karşı sayılır; böylece Proscala üzerindeki işin kuyruğu, her girdinin kaç kaçışı
++ kaldıracağına göre sıralanır.
+
+@ 0 4 0 0f72b6dfebb622dd149ee091362d691e
++ Kategori 10 bir API'deki bir kusurdur ve kategori 4'ten ayrı tutulur, çünkü kaçışları nedeninin
++ bulunduğu yerde değildir. Tek bir yanlış bildirimin bedeli her kullanımda ödenir; bu yüzden yerler
++ bildirime karşı sayılır ve düzeltilen de bildirimdir. Aşağıdaki "Yanlış etiketlenmiş saflık" bölümünde
++ biçimler ve nasıl bulundukları yer alır.
+
+@ 0 4 0 173f08e5e782b9f31fb503d1b83a2d51
++ Bir *geçit*, kaçışı içeren ve çağrılması güvenli olan tek bir tanımdır: ya
++ `(using Unsafe)` alır ve `unsafe…` olarak adlandırılır ([adlandırma](naming.md)), ya da imzası yalnızca
++ güvenli kullanımlara izin verir ve bir yorum kanıtını verir. Elli yeri tek bir geçitte toplamak,
++ ancak geçit bunlardan biriyse ilerlemedir.
+
+@ 0 1 0 0d656033ca525623000e5616046e36b1
++ ## Etiketler
+
+% 2 1 0 1cb791f36add28560178dca56a69cfeb
+
+@ 0 36 0 0046496a43c68959173f02b24cafe322
++ column  Etiket
++ column  Kategori
++ column  Anlamı
++ row  `abstract-storage`  6  soyut bir `Storage` türü `^` taşıyamaz
++ row  `aliased-graph`  2  birkaç başvurudan erişilebilen değişebilir düğümler: bağlı ya da paylaşılan bir çizge
++ row  `aliased-read`  4  sahibini başka bir dışlayıcı alıcı tutarken okunan bir dizi
++ row  `ambient-strategy`  8  tasarım gereği saf olan, ortamdaki bir hata stratejisi
++ row  `anon-fresh-field`  1  anonim bir şablondaki taze türlü bir alan yeteneğini gizler
++ row  `borrowing-stateful`  1  `new` ile üretilen durumlu bir örnek, çevreleyen bir `this`'i ödünç alamaz
++ row  `by-name-capture`  6  adla geçirilen bir parametre bir yakalama kümesinde adlandırılamaz (`safety-10`)
++ row  `by-name-receiver`  1  adla geçirilen bir argüman, geçirildiği çağrının alıcısını yakalar
++ row  `chain-bridge`  4  bir akıştan, bir yineleyiciden ya da bir imleçten yapılan, türü saf bir zincir olan tembel bir `Chain`
++ row  `chain-cell`  2  tembel bir `Chain` hücresinin memosu
++ row  `closure-capture`  1  bir kapanışın ya da yerel bir `def`'in yakaladığı dışlayıcı bir yetenek salt okunur olarak geri okunur
++ row  `construction-fresh`  1  bir örneğin oluşturduğu taze yetenek, fabrikasında aklanır
++ row  `cursor-snapshot`  2  bir ayrıştırıcının, imlecinin arabelleğinden aldığı anlık görüntü
++ row  `erased-evidence`  8  çalışma zamanı içeriği olmayan, silinmiş bir değerle kurulan derleme zamanı kanıtı
++ row  `field-fresh-param`  1  türü taze bir parametre yeteneğinden söz eden bir alan
++ row  `fresh-in-lambda`  1  bir lambdanın ya da bir `try`'ın içinde üretilen taze bir sonuç
++ row  `hidden-state`  10  `Mutable` ya da `Stateful` olarak bildirilmemiş bir sınıftaki değişebilir durum: türü hiç durumu olmadığını söyler (`safety-1`)
++ row  `identity`  8  kimliğe göre karşılaştırılan bir başvuru: dönüştürme yalnızca `Universal.eq`'ya işlenenini verir
++ row  `iterator-inner`  6  `Iterator.flatMap`'in iç yineleyicisi: hiçbir alan taze bir yetenek tutamaz
++ row  `java-boundary`  5  ham diziler alan ya da döndüren bir Java API'sine giden ya da ondan gelen bir dizi
++ row  `live-view`  4  canlı, yakalayan bir durum üzerinde saf türlü bir görünüm
++ row  `memo`  2  bir kez hesaplanıp saklanan bir değer: yazma, bir çağıranın gözlemleyebileceği hiçbir şeyi değiştirmez
++ row  `pump-overlap`  4  bir pompa hedefini tüketir; hedef sonradan yeniden okunur
++ row  `quote-wall`  6  bir alıntıyı ya da bir splice'ı aşan bir yakalama
++ row  `registry-lifetime`  4  uygulama kadar uzun yaşayan bir kayıt defterinde tutulan bir tanıtıcı
++ row  `sealed-capture`  10  bir yeteneği yakalayan, saf türlü bir sahibi onu saklayabilsin diye saf bir tür verilen bir değer
++ row  `specialized-interface`  6  özelleştirilmiş bir trait `Mutable` olamaz
++ row  `stdio-readonly`  4  standart akışlara salt okunur bir başvuru üzerinden tutulan bir yazıcı
++ row  `stdlib-boundary`  5  standart kütüphanenin yineleyicisi; bir standart kütüphane ya da JDK API'si için yapılmış
++ row  `synchronized`  2  bir kilit, bir atomik ya da bir volatile altında iş parçacıkları arasında paylaşılan durum
++ row  `test-harness`  9  bir kütüphanenin davranışı değil, bir testteki iskele
++ row  `transfer`  4  bir göreve taşınan, önceki sahibinin tükettiği bir kaynak
++ row  `type-identity`  8  bir testin aynı olduğunu gösterdiği türler arasında bir dönüştürme: hiçbir yakalama kümesi değişmez
+
+% 1 1 0 1c421e4ec9c2607f0159595b5262c180
+
+@ 0 4 0 0103e0b25c8ddcef0fe77eea31a8ebbb
++ Buradaki kategoriler ön değerlendirmenin bittiği değil başladığı yerdir: sahibi, değeri yakaladığı şey
++ gittikten sonra kullanabilen bir `sealed-capture` yeri kategori 3'tür ve bunu yerinde söyler.
++ JDK'nın sınıflarından birini genişleten ve bu yüzden durumlu olarak bildirilemeyen bir sınıftaki
++ `hidden-state` alanı kategori 5'tir.
+
+@ 0 1 0 08d41c14526b405b10c1cfd82f033fa0
++ ## Yanlış etiketlenmiş saflık
+
+@ 0 4 0 087bdcd4d4861dfd15e8ff8a2f256a8e
++ Bir bildirim, bir değerin neyi yakalayabileceğini belirtir ve her kullanım bu beyana karşı
++ denetlenir. Beyanın yanlış olduğu yerde kullanımlar yine denetlenir, ama yanlış şeye karşı;
++ ve gerçekte doğru olan her biri denetleyiciyi geçersiz kılmak zorunda kalır. Bildirimin kendisinde
++ hiçbir kaçış yoktur; bu yüzden bir kaçış sayımı onu bulmaz.
+
+% 2 1 0 1c44c2c62775279c0cfad6b94dafaf65
+
+@ 0 11 0 05c142e57d41ebd619f0ea675685f44b
++ column  Bildirim ne diyor
++ column  Gerçek
++ column  Sonrasında neye mal olur
++ row  saf bir fonksiyon türünde bir parametre ya da alan, `A -> B`  çağıranlar yakalayan kapanışlar geçirir  her çağrıda bir `unsafeAssumePure`
++ row  saf bir türde bir parametre, `T`  gövde onun neyi yakaladığına kayıtsızdır  her çağrıda aynısı ya da bir dönüştürme
++ row  bir trait ya da sınıf `caps.Pure`'u genişletir ya da saf bir türde kullanılır  bir örnek bir yetenek ya da değişebilir bir alan tutar  her oluşturmada bir mühür; yetenek gittikten sonraki bir kullanım da yakalanmaz: kategori 3
++ row  saf bir türde bir sonuç  değer canlı bir şeyi okur  oluşturulduğu yerde bir dönüştürme (`live-view`)
++ row  yakalayan bir türde bir parametre, `T^`  her argüman saftır ve gövde sonra saf bir değere ihtiyaç duyar  gövdede bir `unsafeAssumePure` (`anticipation.Paths.Resolver`, #2893)
++ row  bir yetenek sınıfı (`caps.Mutable`, `SharedCapability`)  örnekleri değişmez değerlerdir  onu zararsızca paylaşan kullanımlarda dışlayıcılık ve `consume`; `unsafeAssumeSeparate`
++ row  bir `consume` parametresi ya da metodu  argüman yalnızca okunur  her çağrıda bir kopya ya da bir ayrım kaçışı
++ row  salt okunur bir metot  yazar  hiçbir yerde hata yok, ve bir veri yarışı: kategori 3
+
+% 1 1 0 18cbd93103a506dc06c9b4403a9618e9
+
+@ 0 4 0 081678100e28990e09da1f463329b4ef
++ Fazla saf bir bildirim ile fazla yakalayan bir bildirim farklı biçimde başarısız olur. Fazla saf olan,
++ değerin oluşturulduğu yerde gürültülü, önem taşıdığı yerde sessizdir: oluşturmadaki kaçış
++ tek işarettir ve sağlamlık kusuru, saf türün bundan sonra izin verdiği her şeydir. Fazla yakalayan ise
++ sağlamdır ve bedeli, yanlış hiçbir şey yapmamış kod tarafından kaçışlarla ödenir.
+
+@ 0 1 0 046c112d84139a840c25e021b00f5bda
++ Onları bulmanın üç yolu vardır; hiçbiri bir yerin elle okunmasını beklemez:
+
+@ 0 8 0 1fa2c2ba05368c180e9abc1a63c1b71d
++ - **Kaçışları besledikleri şeye göre gruplayın.** Aynı parametreye verilen ya da aynı alanda
++   saklanan birkaç `unsafeAssumePure` argümanı çağıranlara değil o bildirime işaret eder.
++ - **Öteki etiketi deneyin.** Bildirimi geçici bir kopyada değiştirin ve bağımlıların o zaman
++   onlarsız derlendiği kaçışları sayın (`etc/sweep-escapes.py` tam olarak bunu ölçer); düzeltilmesi
++   birçok kaçışı serbest bırakan bir etiket yanlış etiketlenmiştir.
++ - **Saflık iddialarını doğrudan denetleyin.** Her `extends caps.Pure`, public bir imzadaki her
++   saf ok ve her yetenek sınıfı bir iddiadır; yakınında bir kaçış olsun ya da olmasın onu alanlara
++   ve gövdelere karşı denetleyin.
+
+@ 0 1 0 164de098a49b48971b93b1c1878a44e9
++ ## Kaçış gerektirmeyen çareler
+
+@ 0 1 0 0f49dd6267548d5a172014c2401ab93f
++ Bir kaçışın yerini almış biçimler; her biri ilk kullanıldığı yerle birlikte:
+
+% 2 1 0 0d50706240a7801e17951539d7cab814
+
+@ 0 12 0 1e11676ef03bc64302cb5e7e87a5b56e
++ column  Reddedilen biçim
++ column  Derlenen
++ column  Örnek
++ row  çağrının dışlayıcı alıcısından türetilen bir argüman  alıcıyı parametrenin yakalama kümesinde adlandırın: `page: Pdf.Page^{pdf}`  `facsimile_editing.scala`
++ row  yazdığı nesneden okuyan bir değişiklik  önce değerlere okuyun, sonra yazın  `facsimile_editing.scala`
++ row  public bir alandaki değişebilir bir eşlem  `update` metotlarıyla yazılan, `snapshot()` ile okunan private bir `proscenium.Registry`  `exegesis.Lsp.Proxy`
++ row  bir göreve verilen bir kaynak  onu görevin bloğunun aldığı bir yetenek olarak ödünç verin  `parasite.Task.Owned`
++ row  doldurduğu diziden daha uzun tutulan bir yazıcı  yazıcıyı bir blok için yetenek olarak ödünç verin: `Array.collect`  `rudiments.Scribe`
++ row  durumu tek bir çağrıyla harcanan bir nesne  çağrıyı `consume` yapın  `locomotion.ProtobufPrinter#data`
++ row  bir bağlantıyı okuyan, saf olarak türlenmiş bir değer  onu bağlantıyı yakalayan bir yetenek yapın  `telekinesis.Http.Response`
++ row  birlikte tutulan birkaç açık kaynak  her birini bir kapsam için ödünç veren bir `Manager`  `aperture.Manager`
++ row  gizli bir değişebilir alan  sınıf `caps.Mutable`'ı (ya da kapsamlı bir şeyi yakaladığı yerde `caps.Stateful`'u) genişletir, değiştiricileri `update` metotlarıdır, sahipleri ona dışlayıcı olarak sahiptir  `profanity.Board`
+
+% 1 1 0 17ea78d0087b14de04e8e1b2ee7eb816
+
+@ 0 4 0 1d22d7d05d7820f114c38fbd394b6026
++ Bunlardan birine uzanmadan önce üç sınırı bilmekte yarar var. Adla geçirilen bir blok, dolayısıyla
++ `protect`, `safely`, `capture` ve `lay`, taze bir yetenek döndüremez. Bir fonksiyon türü
++ bir `consume` parametresi bildiremez. Dışlayıcı dizi alanları olan bir `caps.Mutable` sınıfı,
++ dondurulmuş olsa bile saf bir türde tutulamaz: `caps.freeze` yalnızca diziler için saftır.
+
+@ 0 1 0 11e13b664f7e61881c0cb29a7db4d8d9
++ ## Bir kaçışı gidermek
+
+@ 0 7 0 1f943fa161bb79f718ecbe2fa3608702
++ 1. Kategorisini bulun. Yeri okuyun: bir etiket yer hakkında bir iddiadır ve yanlış olabilir.
++ 2. Kategori 3 ilk önce düzeltilir; bir issue ve düzeltme olmadan başarısız olan bir testle.
++ 3. Kategori 1 ve 6 için `rep/` içinde, sabitlenmiş derleyiciyle tek seferde derlenen bir vaka açılır
++    (`rep/README.md`: artımlı bir derleme, yakalama denetimi altında yanlış sonuçlar verir).
++ 4. Aksi hâlde kodu, biçimin geçtiği her yerde, biçimin tamamı için bir kez değiştirin.
++ 5. Güvensiz kullanımın reddedildiğine ve güvenli kullanımın derlendiğine dair birer test ekleyin.
++ 6. Taban değeri düşürün: `python3 etc/check-escape-count.py --update`.

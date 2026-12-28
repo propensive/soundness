@@ -8,37 +8,53 @@ jiku 2 language
 +     exporté vers le package parapluie `soundness`, et les packages de choix fusionnent avec
 +     les blocs du même nom du package parapluie.
 
-@ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   un accumulateur mutable qui construit une valeur textuelle à partir de fragments ajoutés
-
-! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 @ 0 1 0 17321b60900abdae0839dbe88ac2b160
++ entry .Draft   une valeur textuelle encore en cours d'écriture, à partir de fragments ajoutés
+
+@ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
++       `Draft[textual]` est la classe abstraite derrière `TextBuilder`, et derrière les
++       `Ascii.Builder`, `Writing.Builder` de Gossamer et les builders d'autres types textuels,
++       chacun obtenu par son `Textual#builder`. Les morceaux s'ajoutent avec `#append` (une
++       valeur du type, ou un seul `Char`), et le résultat se lit avec `#apply`. Le `build` de
++       Gossamer exécute un bloc dans lequel les `append` et `appendln` du package écrivent dans
++       le brouillon en tant que valeur contextuelle.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
-+       builder.append(t"Hello").append(',').append(t" world")
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-!       val builder = TextBuilder()
-!       builder.append(t"Hello").append(',').append(t" world")
-!       builder.length   // 12
-!       builder()        // t"Hello, world"
 @ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
-@ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       Un builder est un état mutable qu'il n'est pas sûr de partager entre threads ; pour du texte,
-+       préférez `Text.build`, qui en limite un à un bloc.
-
-!       A builder is mutable state and is not safe to share between threads; for text, prefer
-!       `Text.build`, which scopes one to a block.
 @ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
++       Un brouillon est une capacité exclusive : quiconque en détient un peut y écrire, et il ne
++       peut être ni partagé ni conservé au-delà du bloc où il a été créé sans que son type le dise.
++       Là où il est un paramètre ou un champ, il s'écrit `TextBuilder^`, et les méthodes qui y
++       écrivent sont des méthodes `update`. Pour du texte, préférez `Text.build`, qui en limite un
++       à un bloc.
 
-@ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   le `Builder` de `Text`, sur un `StringBuilder`
+@ 0 5 0 1ad1da2ad6ba7b470a186ad927d6ed3a
++   entry #append
++     info
++         ajoute une valeur du type textuel, ou un seul `Char`
++   entry #apply
++     info
++         la valeur accumulée
++   entry #clear
++     info
++         écarte tout ce qui a été ajouté jusque-là
++   entry #nil
++     info
++         si rien n'a été ajouté
++   entry #length
++     info
++         le nombre d'éléments ajoutés jusque-là
 
-! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 @ 0 1 0 15fbd613b91e60750f98a309cb44ba86
++ entry .TextBuilder   le `Draft` de `Text`, sur un `StringBuilder`
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel` est exporté vers le package parapluie `soundness`, et les familles de canaux

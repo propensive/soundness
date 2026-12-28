@@ -1,105 +1,72 @@
 jiku 2 language
 
-!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
-!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
-@ 0 6 0 06bd9b47a53376441801b5ea6491d595
-+     La bibliothèque est l'unique ensemble de sources `larceny.plugin`, limité à la JVM, qui dépend du
-+     compilateur Scala et, de Soundness, uniquement du prélude `proscenium`. `Subcompiler`, `demilitarize`,
-+     `procrastinate` et les deux classes du plugin sont exportés vers le package parapluie `soundness`.
+@ 0 8 0 1e96c4b6054798bb1252e62e8a4cd15f
++     La bibliothèque est un plugin de compilateur, et `demilitarize` ne fait rien sans lui : le
++     plugin doit être activé pour chaque compilation dont les sources l'utilisent, en passant son
++     jar au compilateur sous la forme `-Xplugin:<path to the larceny plugin jar>` (le
++     `plugin.properties` du jar nomme `larceny.LarcenyPlugin`). Le plugin est publié sous forme
++     d'artefact autonome plutôt que dans un bundle Soundness, car un jar `-Xplugin` doit déclarer
++     exactement un plugin. `demilitarize` et `Subcompiler.Diagnostic` sont des symboles
++     ordinaires, dans `larceny.core`, qui doit figurer dans le classpath de compilation, ainsi que
++     dans le classpath des tests lorsqu'ils s'exécutent. Les modules de tests propres à
++     Soundness ajoutent les deux.
 
-! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
-!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
-!     block's source text and the classpath, so that the code is compiled when the program runs
-!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 11 0 0d49e8217818ea7b1f88df082f0814de
++     Le plugin s'exécute après l'analyse syntaxique et avant le typage. Pour chaque unité de
++     compilation contenant un bloc `demilitarize`, il compile à nouveau le même code source dans
++     une sous-compilation, sur le même classpath et avec les mêmes réglages de langage, le même
++     prélude (`-Yimports`, `-Yno-predef`), `-Ycc-new`, les fonctionnalités `-Z` (hormis
++     `-Zbolt-codes` et `-Zsemantic-diagnostics`, qui ne changent que la façon dont un diagnostic
++     est présenté), `-preview`, les
++     options d'avertissement (`-deprecation`, `-feature`, `-unchecked`, `-Wall`, `-Wunused`,
++     `-Wconf`) et les autres plugins, mais sans lui-même. Les diagnostics dont le point tombe dans
++     chaque bloc sont capturés et remplacés, dans la compilation principale, par du code
++     construisant les valeurs `Subcompiler.Diagnostic` correspondantes ; le typage ne voit alors que ces
++     constructions : le build réussit donc tant que rien n'est faux en dehors d'un bloc
++     `demilitarize`. `-Werror` n'est délibérément pas propagé : les avertissements sont donc
++     capturés en tant qu'avertissements.
+
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
++     La bibliothèque comporte deux ensembles de sources. `larceny.core` contient ce que lit un
++     test, `demilitarize`, `procrastinate` et `Subcompiler` avec son `Diagnostic` : il ne dépend,
++     de Soundness, que du prélude `proscenium`, et il est construit pour chaque plateforme, afin
++     qu'une suite compilée sur la JVM s'exécute partout où sa bibliothèque le fait.
++     `larceny.plugin` contient le plugin, qui dépend du compilateur Scala et est donc réservé à
++     la JVM : les deux classes du plugin et `Subcompilation`. Tous sont exportés vers le package
++     parapluie `soundness`.
+
 @ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
 + entry .procrastinate
 +   info
-+       reporte la compilation d'un bloc de code source à l'exécution, au moyen du `Subcompiler`
++       reporte la compilation d'un bloc de code source à l'exécution, au moyen de la
++       `Subcompilation`
 +   detail
-+       Le plugin réécrit `procrastinate(code)` en un appel sur `Subcompiler` portant le texte
++       Le plugin réécrit `procrastinate(code)` en un appel sur `Subcompilation` portant le texte
 +       source du bloc et le classpath, pour que le code soit compilé à l'exécution du programme
 +       plutôt qu'à son build. Sans le plugin, il renvoie son argument.
 
-!     detail
-!         A case class describing a single compiler error, warning or informational message from
-!         within a `demilitarize` block. `#reason` is the compiler's own message identifier, as a
-!         `Diagnostic.Reason`, which is the most robust thing to assert on; `#message` is its
-!         full text; `#focus` is the source text the diagnostic spans; and `#importance` says
-!         whether it is an error, a warning or information.
-!
-!         ```scala fuel
-!         typecheck
-!         ##
-!         import soundness.*
-!
-!         @deprecated("superseded by `current`", "0.1.0")
-!         def obsolete(): Int = 42
-!
-!         test(m"a deprecation warning names the deprecated method"):
-!           demilitarize:
-!             obsolete()
-!           . map(_.message)
-!         . assert(_.exists(_.contains("obsolete")))
-!         ```
-!
-!         Positions are taken from the user's source even for a diagnostic raised inside an
-!         inline or macro expansion: the plugin takes the narrowest position in the compilation
-!         unit which lies within the call site, so `#focus` is, for example, the bad splice in an
-!         interpolator rather than the whole literal.
-!     refer larceny.demilitarize
-!     refer larceny.Subcompiler.Diagnostic.Reason
-!     entry .apply   a `Diagnostic` from a reason ordinal, message, focus, start, offset and severity level
-!         The form the plugin generates. An ordinal newer than `Subcompiler.Diagnostic.Reason` knows becomes
-!         `NoExplanation`, and a level outside the known range an `Error`, so that a diagnostic
-!         from a newer compiler is still captured rather than silently dropped.
-!     entry .Importance   the severity of a captured diagnostic: `Info`, `Warning` or `Error`
-!       detail
-!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-!           nothing of Soundness's above the `proscenium` prelude.
-!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
-!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
-!       detail
-!           An enum with one case for each of the Scala 3 compiler's `ErrorMessageID`s, in the
-!           same order, so that a captured diagnostic can be matched by kind rather than by the
-!           wording of its message: `TypeMismatch`, `NotAMember`, `MissingImplicitArgument`,
-!           `AmbiguousOverload`, `PatternMatchExhaustivity`, `MatchCaseUnreachable`, and so on.
-!           `NoExplanation` is the reason of a diagnostic with no specific identifier, which
-!           includes every error a macro raises with `halt` and every `compiletime.error`. The
-!           cases marked _old_ in the source are retired identifiers kept for their position.
-!
-!           ```scala fuel
-!           typecheck
-!           ##
-!           import soundness.*
-!
-!           test(m"a missing member is reported by its reason"):
-!             demilitarize:
-!               t"text".noSuchMember
-!             . map(_.reason)
-!           . assert(_ == List(Subcompiler.Diagnostic.Reason.NotAMember))
-!           ```
-!     entry .Id   an extractor matching a `Diagnostic` by its `Diagnostic.Reason`
-!         `case Subcompiler.Diagnostic.Id(reason) =>` binds the error's reason; it always
-!         matches. It was formerly `CompileError.Id`, and before that the separate type
-!         `CompileErrorId`.
-!     entry #reason   the compiler's identifier for the kind of diagnostic, as a `Diagnostic.Reason`
-!     entry #message   the full text of the diagnostic, as the compiler wrote it
-!     entry #focus   the source text spanned by the diagnostic's position
-!     entry #start   the offset in the source file at which the diagnostic's span starts
-!     entry #offset   the distance of the diagnostic's point from the start of its span
-!     entry #importance   whether the diagnostic is an error, a warning or information
-!     entry #point   the offset in the source file of the diagnostic's point: `#start` plus `#offset`
-!     entry #warning   whether the diagnostic is a warning
-!     entry #error   whether the diagnostic is an error
-!   entry .compile   compiles a source and returns its diagnostics as `Diagnostic`s
-!     hidden
-!   entry .CustomReporter   the compiler reporter which records diagnostics as `Diagnostic`s
-!     hidden
-!     detail
-!         Places each diagnostic at the narrowest position in the compilation unit's own source
-!         which lies within the user's call site.
+@ 0 5 0 0c53ce3c3a9e700c167ed82521abb399
++   detail
++       Pas destinée à un usage direct. Une phase nommée `errorcap`, exécutée après `parser` et
++       avant `typer`, qui collecte les régions de chaque bloc `demilitarize` d'une unité, exécute
++       la `Subcompilation` sur le code source de l'unité, et réécrit chaque bloc en la construction
++       de ses `Subcompiler.Diagnostic`s capturés.
+
+@ 0 1 0 14bce18f421a9f101f55c51327000eb7
++ entry .Subcompiler
++   info
++       ce qu'a signalé une sous-compilation, sous forme des valeurs que lit un test
+
+@ 0 5 0 02d946b1fefa78c91245a6d3b9243a27
++   detail
++       Contient `Diagnostic`, la valeur que renvoie `demilitarize` pour chaque diagnostic
++       capturé. Ces valeurs sont créées par le plugin, là où une suite est compilée, et lues
++       partout où la suite s'exécute ; la compilation qui les crée est `Subcompilation`.
++   entry .Diagnostic
++     info
++         un diagnostic capturé par `demilitarize` : sa raison, son message, sa position et sa
++         gravité
+
 @ 0 87 0 08c58fa7a89359c412aa8b84f1fab74c
 +     detail
 +         Une case class qui décrit une seule erreur, un seul avertissement ou un seul message informatif du
@@ -137,7 +104,7 @@ jiku 2 language
 +       detail
 +           Une énumération dont les cas reflètent les niveaux de diagnostic du compilateur Scala et
 +           portent les mêmes noms que ceux de `anthology.Compiler.Importance`. Elle est redéfinie
-+           ici parce que le plugin ne dépend de rien de Soundness au-dessus du prélude `proscenium`.
++           ici parce que larceny ne dépend de rien de Soundness au-dessus du prélude `proscenium`.
 +       entry .apply   l'importance correspondant à un niveau de diagnostic du compilateur, un niveau inconnu étant traité comme `Error`
 +     entry .Reason   l'identifiant du compilateur pour la nature d'un diagnostic, comme `TypeMismatch`
 +       detail
@@ -173,6 +140,17 @@ jiku 2 language
 +     entry #point   le décalage dans le fichier source du point du diagnostic : `#start` plus `#offset`
 +     entry #warning   si le diagnostic est un avertissement
 +     entry #error   si le diagnostic est une erreur
++
++ entry .Subcompilation
++   info
++       la sous-compilation qui compile un code source et collecte ses diagnostics
++   hidden
++   detail
++       Pas destinée à un usage direct. `.compile` compile un code source avec un nouveau
++       compilateur, en collectant chaque diagnostic sous forme de `Subcompiler.Diagnostic` ; étant
++       donné des régions, il vide chacune de celles qui contiennent une erreur et recompile
++       jusqu'à ce qu'aucune nouvelle erreur n'apparaisse, pour que l'erreur d'un bloc ne puisse
++       pas masquer les diagnostics d'un autre.
 +   entry .compile   compile un code source et renvoie ses diagnostics sous forme de `Diagnostic`
 +     hidden
 +   entry .CustomReporter   le reporter du compilateur qui enregistre les diagnostics sous forme de `Diagnostic`

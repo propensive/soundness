@@ -35,6 +35,42 @@ jiku 2 language
 +       necesita esa importación. Las actualizaciones más profundas se escriben con
 +       `json.lens(_.a.b = …)` del paquete `optics`.
 
+@ 0 31 0 1439d65df68eae5e0f9e2c895555941f
++     entry .apply   un formato con la unidad de sangrado y la opción de salto de línea final dadas
++     entry #indent   la unidad de espacio en blanco por nivel de anidamiento, o `Unset` para una salida en una sola línea
++     entry #trailingNewline   si sigue un salto de línea al carácter de cierre
++   entry .JsonString   la representación en el árbol de una cadena JSON: un `String`
++   entry .JsonNumber   las representaciones en el árbol de un número JSON: `Long`, `Double`, `Bcd` o un `Int` empaquetado
++       Un número de hasta unos quince dígitos se analiza como `Long` o `Double`; uno más largo se
++       convierte en un `Bcd` (conservando todos los dígitos) con el `Json.NumberMode` predeterminado. La
++       forma `Int` es un decimal codificado en binario pequeño y *empaquetado* de hasta siete
++       nibbles, no un entero, y por eso `Json(int)` amplía un `Int` a `Long` en lugar de guardarlo en
++       bruto.
++   entry .JsonBoolean   la representación en el árbol de un booleano JSON: un `Boolean`
++   entry .JsonNull   el centinela que representa un `null` de JSON en el árbol, y su tipo
++       Un objeto propio en lugar del `null` de la JVM, para que un `null` explícito en un documento
++       se mantenga separado de un valor *ausente* (`Unset`), que es lo que produce una clave
++       inexistente; `Json.Ast.isNull` lo comprueba.
++   entry .JsonObject   la representación en el árbol de un objeto: un `Array[Any]` congelado de claves y valores alternos
++   entry .JsonArray   las representaciones en el árbol de un array: un `Array[Any]`, `Array[Long]` o `Array[Int]` congelado
++       Un array heterogéneo es un `Array[Any]`, rellenado hasta una longitud impar para que se
++       distinga de un objeto (siempre par); un array formado solo por números se guarda sin boxing
++       como `Long`s o `Int`s BCD empaquetados.
++   entry .aggregable   lee un `Json` de un flujo de `Data`: el given que hay detrás de `source.read[Json]`
++       La instancia `Aggregable by Data` que analiza cualquier fuente en flujo —`Text`, `Data`, un
++       fichero, un cuerpo de respuesta— como un `Json`. Necesita una `Tactic[Parse.Error]`, que se
++       lanza ante una entrada mal formada con la línea y la columna del fallo, y un
++       `PositionTracking`: con `parsing.trackPositions` en ámbito se registran las posiciones de
++       cada valor para `locate`; el predeterminado no registra nada y no cuesta nada. Un flujo se
++       analiza a medida que llega, salvo que un `Json.Parallelism` del ámbito divida los documentos
++       y no se registren posiciones: entonces se reúne primero en un único `Data`, y se lee como
++       lo lee `.readable`.
++   entry .readable   lee un `Json` de un `Data` completo: el given que hay detrás de `data.read[Json]`
++       El documento está entero en memoria, y se lee donde está, sin crear ningún flujo a partir
++       de él. Consulta primero el `Json.Parallelism` del ámbito, que puede leer el documento por
++       partes, salvo que `parsing.trackPositions` esté en ámbito. Necesita lo que necesita
++       `.aggregable`.
+
 @ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
 +   entry .interpolator   la macro que hay detrás de `j"…"`: un literal JSON comprobado al compilar, con huecos tipados
 +       La instancia `Interpolable` para `Json`. El literal se analiza en tiempo de compilación, y un
@@ -117,38 +153,34 @@ jiku 2 language
 +         consumido el objeto por completo.
 +   entry .Parsing   lo que comparten `Json.Parsable` y `Json.Field`: un analizador de tokens con una forma
 
-@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
-+         La clase de tipos que la derivación de productos resuelve para cada campo:
-+         `Json.Field(parsing)` adapta cualquier `Json.Parsing` (`.apply`). Sus instancias son
-+         `.fieldOptional`, `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` y
-+         `.fieldMap` para los casos elemento a elemento, y `.field`, la alternativa universal, de
-+         modo que los productos anidados se analizan directamente aunque solo el tipo exterior se
-+         haya acogido. Deliberadamente no es subtipo de `Json.Parsable`, y no sirve para nada más
-+         que escribir un analizador de campos.
-+     entry .apply   adapta un `Json.Parsing` como analizador de campos
-+   entry .booleanParsable   lee directamente un booleano JSON
-+   entry .doubleParsable   lee directamente un número JSON como `Double`
-+   entry .floatParsable   lee directamente un número JSON como `Float`
-+   entry .longParsable   lee directamente un número JSON como `Long`
-+   entry .intParsable   lee directamente un número JSON como `Int`
-+   entry .textParsable   lee directamente una cadena JSON como `Text`
-+   entry .stringParsable   lee directamente una cadena JSON como `String`
-+   entry .jsonParsable   lee un valor entero como `Json`, materializando solo ese valor
-+   entry .optionParsable   un `Option[T]` se analiza directamente cuando `T` se ha acogido
-+   entry .arrayParsable   cualquier colección `Iterable` se analiza directamente cuando su elemento se ha acogido
-+   entry .listParsable   una `List[T]` se analiza directamente cuando `T` se ha acogido
-+   entry .setParsable   un `Set[T]` se analiza directamente cuando `T` se ha acogido
-+   entry .seriesParsable   una `Sequence[T]` se analiza directamente cuando `T` se ha acogido
-+   entry .mapParsable   un `Map[K, V]` se analiza directamente cuando `V` se ha acogido
-+   entry .aggregableDerived   `import codecs.derived`: leer a través del árbol aunque exista un analizador directo
-+   entry .readableDerived   `import codecs.derived`: la lectura de `Data` completo a través del árbol
-+   entry .encodableOverDerived   `import codecs.derived`: escribir a través del árbol aunque exista un impresor
-+   entry .aggregableStrict   `import codecs.strict`: leer directamente, o no compilar
-+       Junto con `.aggregableStrictFailure`, forma una pareja: un tipo con un `Json.Parsable` se lee
-+       directamente, y un tipo sin él es un error de compilación que nombra el tipo, donde
-+       `codecs.direct` recurriría al árbol.
-+   entry .encodableOverStrict   `import codecs.strict`: escribir directamente, o no compilar
-+   entry .Printable   la clase de tipos que escribe el texto JSON compacto de un valor directamente en un escritor, sin árbol
+@ 0 26 0 057252424a54d51d0ce7e7bba63b4406
++     entry .name   el nombre del formato, `JSON`
++     entry .apply   envuelve como `Ast` un valor en bruto que ya está en la representación del árbol
++     entry .obj   un nodo objeto a partir de arrays paralelos de claves y valores, o las claves y valores de un nodo objeto
++         Dos sobrecargas. `Json.Ast.obj(keys, values)` construye un nodo objeto a partir de arrays
++         paralelos; la extensión `node.obj` devuelve las claves y los valores de un objeto como dos
++         arrays paralelos, lanzando `Json.Error` para cualquier otra clase. La extensión materializa
++         dos arrays nuevos; para unas pocas entradas son preferibles `.objectKey` y `.objectValue`.
++     entry .arr   un nodo array a partir de sus elementos
++     entry .bcdArr   un array de números en la forma BCD de `Long` empaquetado
++     entry .smallBcdArr   un array de números en la forma BCD de `Int` empaquetado
++     entry .arrayPad   el centinela que rellena un array de longitud par para que se distinga de un objeto
++         Nunca forma parte del contenido visible de un array; `.arrayLength` lo excluye.
++     entry .parserAggregable   lee un `Json.Ast` desnudo de un flujo de `Data`, lanzando `Parse.Error`
++         El given que hay detrás de `read[Json.Ast]` de una fuente que se transmite. Con un
++         `Json.Parallelism` que divide los documentos, el flujo se reúne primero en un único
++         `Data`, y se lee como lo lee `.readable`; en caso contrario se lee a medida que llega.
++     entry .readable   lee un `Json.Ast` desnudo de un `Data` completo, lanzando `Parse.Error`
++         El given que hay detrás de `data.read[Json.Ast]`: el documento está entero en memoria, y
++         se lee donde está. Consulta primero el `Json.Parallelism` del ámbito, que puede leer el
++         documento por partes.
++     entry .showable   representa un nodo como texto JSON en el `Json.Formatting` en ámbito
++         El único serializador: tanto `Json.showable` como `Json.emit` pasan por él. Los números se
++         escriben directamente a partir de sus nibbles BCD, de modo que se conserva cada dígito que
++         vio el analizador.
++     entry .inspectable   una representación de depuración de un nodo: su texto compacto, marcado con `ᵃˢᵗ`
++         Distingue un nodo desnudo del documento `Json` que lo envuelve.
++     entry .Out   el escritor en el que escribe un `Json.Printable` o el serializador: texto, o bytes UTF-8
 
 @ 0 1 0 1577b821f246487b1d3c37777ca4fd11
 +   entry .Tuning   si el analizador busca en el resto de una cadena larga con vectores: `Scalar` o `Simd`
@@ -166,76 +198,76 @@ jiku 2 language
 @ 0 1 0 157f1c70d8e819591f464c70c042146e
 +     entry .default   el ajuste del ámbito cuando no se importa ninguno: `Scalar`
 
-! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
-@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
-+ entry .Json1   el mixin que contiene los givens del camino directo del objeto compañero de `Json`
+@ 0 1 0 1d7f38a928c8189206a5383efaa27d23
++   entry .Parallelism   si `read[Json]` lee un documento largo con varias tareas a la vez
 
-@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
-+       No es para uso directo: una capa de la cadena de prioridad de givens de `object Json`,
-+       por encima de `Json3`. Contiene `decodable`, `encodable`, `optional`,
-+       `optionalEncodable`, `bytes`, las instancias `field…`, `optionalParsable`,
-+       `encodableOver`, `encodableOverData`, `aggregableDirect` y los tres objetos de
-+       derivación, documentados más abajo; `object Json` los hereda.
-+   entry #optionalEncodable   codifica un `Optional[T]`: `Unset` se codifica como ausente, así que un objeto omite el campo
-+   entry #optional   decodifica un campo `Optional[T]`: ausente o `null` se lee como `Unset`, según las políticas del ámbito
-+       Una clave ausente se lee como `Unset`, un `null` explícito se lee como `Unset`, y un
-+       valor que el decodificador interno rechaza lanza un error. Cada cosa es una política,
-+       leída de un given en la resolución: `Decodable.Absence in Json`,
-+       `Decodable.Nullity in Json` y `Decodable.Fault in Json`, cuyos valores por defecto son
-+       esos tres, y cuyas alternativas son, del paquete `optionalityOptions`,
-+       `strictJsonAbsence` (lo ausente lanza `Absent`), `strictJsonNulls` (un `null` se entrega
-+       al decodificador interno) y `lenientJsonFaults` (un valor rechazado se lee como `Unset`,
-+       bajo el `tolerate` de la táctica del entorno, así que no se acumula nada).
-+   entry #memory   decodifica un número JSON como `Memory`, una cuenta de bytes
-+   entry #fieldOptional   lee directamente un campo `Optional[T]`, según las políticas de `optionalityOptions` del ámbito
-+   entry #fieldOption   lee directamente un campo `Option[T]`
-+   entry #fieldArray   lee directamente un campo de cualquier colección `Iterable`, con una `Factory` en el ámbito
-+   entry #fieldList   lee directamente un campo `List[T]`
-+   entry #fieldSet   lee directamente un campo `Set[T]`
-+   entry #fieldSequence   lee directamente un campo `Sequence[T]`
-+   entry #fieldMap   lee directamente un campo `Map[K, V]`, decodificando cada clave desde texto
-+   entry #optionalParsable   un `Optional[T]` se analiza directamente cuando `T` lo ha activado
-+   entry #encodableOver   `value.in[Text over Json]`: el texto JSON de un valor, a través del árbol
-+       El reflejo, en el lado de escritura, de `read[T in Json]`: codifica a un `Json` y lo
-+       representa con el `Json.Formatting` del ámbito, como haría `show`.
-+       `.encodableOverPrinted` tiene precedencia sobre él allí donde existe un `Json.Printable`
-+       y el formato es compacto.
-+   entry #encodableOverData   `value.in[Data over Json]`: el mismo texto como bytes, en el `Codepage` del ámbito
-+   entry #aggregableDirect   `read[T in Json]` a través del árbol: se analiza la entrada entera y después se decodifica
-+       El camino de lectura para un tipo con un `Json.Decodable` pero sin `Json.Parsable`: la
-+       entrada se analiza como un `Json` y se decodifica con `as[T]`. Necesita una
-+       `Tactic[Parse.Error]`, una `Tactic[Json.Error]` y un `PositionTracking`.
-+       `.aggregableParsed` gana siempre que el tipo tenga un `Json.Parsable`.
-+   entry #decodable   el `Json.Decodable` universal: el propio `Json`, un códec de texto o la derivación a partir de la forma del tipo
-+       `[value] => value is Json.Decodable`: un valor es el propio `Json`; o tiene un
-+       `Decodable in Text`, en cuyo caso una cadena JSON se decodifica mediante él; o es una case
-+       class, una enumeración o una jerarquía sellada, derivada por `.DecodableDerivation`. Un
-+       `Json.Decodable` escrito a mano en el objeto compañero del tipo tiene precedencia sobre
-+       él.
-+   entry #encodable   el `Json.Encodable` universal: un códec de texto o la derivación a partir de la forma del tipo
-+       `[value] => value is Json.Encodable`. Un tipo con un `Encodable in Text` se codifica como
-+       cadena JSON; una case class se codifica como objeto con sus campos (renombrados por
-+       `@name` o `@name[Json]`, y los campos `Optional`/`Option` omitidos cuando están
-+       ausentes); una enumeración o una jerarquía sellada se codifica como su variante,
-+       etiquetada por el `Discriminable in Json` del ámbito. Una instancia escrita a mano en el
-+       objeto compañero del tipo tiene precedencia sobre él.
-+   entry #DecodableDerivation   deriva un `Json.Decodable` para una case class o una suma, mediante wisteria
+% 1 1 0 0152664821c49ac215cb9dbe5a6207b6
 
-! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 10 0 148a5929ece4c4190fd20699e41a8639
++         `read[Json]` y `read[Json.Ast]` consultan el `Json.Parallelism` del ámbito antes de
++         leer. El predeterminado, `Sequential`, rechaza todos los documentos, que entonces lee
++         un solo analizador, a partir de un flujo a medida que llega. Uno creado con
++         `Json.Parallelism(parts, grain)`, o importado como
++         `performanceTuning.parallelJsonParsing`, necesita todos los bytes de un documento, así
++         que una fuente que no sea `Data` se reúne primero; corta un documento de dos granos o
++         más en partes por comas que están con certeza fuera de una cadena, lee cada parte con
++         una tarea del `Monitor` del ámbito, y une lo que leen en el árbol que habría construido
++         un solo analizador, nodo por nodo. Un documento que no es JSON válido se lee de nuevo,
++         entero, de modo que el `Parse.Error` lanzado es el del analizador secuencial; también lo
++         es un documento sin ninguna coma así cerca de donde debería ir un corte, pues un array
++         largo de números en una sola línea no tiene ninguna.
+
+% 2 1 0 08cbbc0f29d982ae10c42fc9106922f1
+
+% 3 1 0 1ef6139d74a0d4d507e12d6aa3931e3c
+
+% 4 1 0 07f755e70b26b74f0103978642facaaf
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 05a3e63ded981ef001d8142f081ea7e0
+
+% 0 1 0 137706b562d8dc7d0562e55fce0da524
+
+% 1 1 0 1a6fbeed1d0c35271a0d10a97909debb
+
+@ 0 3 0 15c77fd8ae6bdbe61e317d1633ea3560
++         Un valor leído como `read[T in Json]` lo lee un solo analizador, con o sin un
++         `Json.Parsable`, y lo mismo ocurre con un documento leído con `parsing.trackPositions`:
++         `source.read[Json].as[T]` lee el árbol por partes, y después lo decodifica.
+
+% 0 1 0 01a267e51553c4ca183c3c9d0965b4e0
+
+@ 0 8 0 1294edfa1272c180171dd10f1df49961
++     entry .default   el del ámbito cuando no se importa ninguno: `Sequential`
++     entry .Sequential   cada documento se lee entero, con un solo analizador
++     entry .grain   la longitud mínima de una parte, salvo que se dé otra: 32 kB
++         Un documento más corto que dos granos se lee entero.
++     entry .apply   un `Parallelism` de `parts` partes como máximo, ninguna más corta que `grain`, cuyas tareas son las del `Monitor` del ámbito
++         `parts` es el número de procesadores salvo que se indique, y `grain` es
++         `Json.Parallelism.grain`. Un documento se lee en tantas partes como granos tenga, si
++         son menos que `parts`.
+
 @ 0 1 0 023a213db77d579e1bdb577fc117baf1
-+ entry .performanceTuning   los dos `Json.Tuning`, cada uno un given que se importa por nombre
++ entry .performanceTuning   los `Json.Tuning` y los `Json.Parallelism`, cada uno un given que se importa por nombre
 
 % 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-!       Whether the parser searches what is left of a long string with vectors: see
-!       `Json.Tuning`. Without an import the default is `Scalar`.
-!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
-!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
 @ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
 +       Si el analizador busca en lo que queda de una cadena larga con vectores: véase `Json.Tuning`.
-+       Sin una importación, el valor por defecto es `Scalar`.
++       Sin una importación, el valor por defecto es `Scalar`. Y si `read[Json]` lee un documento
++       largo con varias tareas a la vez: véase `Json.Parallelism`. Sin una importación, no lo
++       hace.
 +   entry .simdJsonParsing   `Json.Tuning.Simd`: en el resto de una cadena larga se busca con vectores
 +   entry .scalarJsonParsing   `Json.Tuning.Scalar`, el valor por defecto: lo restaura donde se importa `simdJsonParsing`
+
+@ 0 4 0 1d901e61b402d65807cbe28bc00d8b65
++   entry .parallelJsonParsing   un `Json.Parallelism` de tantas partes como procesadores haya, para el `Monitor` del ámbito
++       Es un given solo donde hay un `Monitor`, es decir, solo dentro de `supervise` o de una
++       tarea; en cualquier otro lugar se mantiene el predeterminado, y un documento se lee entero.
++   entry .sequentialJsonParsing   `Json.Parallelism.Sequential`, el valor por defecto: lo restaura donde se importa `parallelJsonParsing`
 
 @ 0 1 0 051faaa658b949e9015affafcc566003
 + entry .equalities   otra manera de comparar dos valores `Json`, un given que se importa por nombre
@@ -282,3 +314,20 @@ jiku 2 language
 +     para un valor de la clase equivocada, `Reason.Absent` para un campo obligatorio del que
 +     carece el documento—, así que necesita una `Tactic[Json.Error]`, y
 +     `safely(json.verify[T])` es `Unset` para un documento no conforme.
+
+@ 0 7 0 0d0195d313046c961eb2dac6f9517353
++       `Parser` es el analizador de JSON de una sola pasada por el que pasan cada `read[Json]`,
++       `read[Json.Ast]`, literal `j"…"` y `read[T in Json]` directo. Es una capacidad
++       exclusiva con estado (`caps.ExclusiveCapability, caps.Stateful`) sobre un
++       `zephyrine.Cursor` de `Data`, así que cada método que avanza por la entrada es un
++       `update def`, invocable solo mediante una referencia exclusiva `Parser^`; una instancia
++       vive en un pool por hilo y se reinicia para cada análisis, de modo que analizar no reserva
++       ningún analizador y mantiene calientes sus búferes temporales y su caché de claves de un
++       documento al siguiente.
+
+@ 0 4 0 1d373342296788511099109276864e82
++       El código corriente nunca lo nombra. Los puntos de entrada de cara al usuario son
++       `read[Json]` (y `read[Json]` sobre un `Stream[Data]` o un `Iterator[Data]`, que analiza
++       bloque a bloque sin unir antes la entrada), `read[Json.Ast]`, y las instancias de
++       `Json.Parsable` que leen un valor directamente del flujo de tokens mediante un
++       `Json.Reader`:

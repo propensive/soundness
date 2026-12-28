@@ -51,6 +51,11 @@ jiku 2 language
 +       `linefeedLineSeparation`, CR이면 `carriageReturnLineSeparation`, 그 밖에는 적응형
 +       정책입니다.
 
+% 0 5 0 0c9be377bd4acb9e130c6608c06c6172
+
+@ 0 1 0 033a0ac388cb6c6611188985712364d3
++   entry .apply   임의 개수의 `Stream.Source[medium]` 소스를 병합한 스트림
+
 @ 0 4 0 0acbfee5d214709e11619e3eb85e4897
 +   entry .wasiCliApi   `/turbulence/cli.wit` 클래스패스 리소스에서 불러온 `WasiCliApi` 인터페이스
 +       `Interface[Wit](cp"/turbulence/cli.wit")`: 리소스는 컴파일 타임에 검사되며, 그 안의 WIT는

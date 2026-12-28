@@ -3,6 +3,87 @@ jiku 2 language
 @ 0 1 0 16d3a11c401b65ad040983e04d519d35
 + Die Syntax ist die von Scala selbst. In einem Makro:
 
+@ 0 9 0 19d76cad1e4e56cf1292fd055b4a3092
++ column  Führt den Block aus
++ column  Ein Dispatch liefert
++ row  `Jvm`  in einem frischen JVM-Unterprozess  die Ausgabe
++ row  `Isolation`  im selben Prozess, unter einem isolierten Classloader  die Ausgabe
++ row  `Node`  für Scala.js kompiliert und von Node ausgeführt, als Skript oder als WebAssembly-Modul  die Ausgabe
++ row  `Wasmtime`  für Scala.js kompiliert, als WASI-Komponente gelinkt und von wasmtime ausgeführt  die Ausgabe
++ row  `ScalaNative`  für Scala Native kompiliert, als ausführbare Datei gelinkt und von dieser Maschine ausgeführt  die Ausgabe
++ row  `Enclave`  als eigenständige ausführbare Datei paketiert, für Tests  einen `Enclave.Launcher`
++ row  `Bench`, `Stress`, `Profile`  in einer kontrollierten JVM, als [Benchmark](../../standards/benchmarking.md) gemessen  die Ausgabe
+
+@ 0 1 0 1f17ef73fbf053ce0931d229a2c5c6c5
++ ### Für eine andere Plattform stagen
+
+@ 0 8 0 037343ce4b570a200b40b08ecbfae4fe
++ Ein Block muss nicht auf einer JVM laufen. `Node()` ist ein Rig, das seinen Block für Scala.js
++ kompiliert, ihn zu einem Skript linkt und dieses Skript bei jedem Dispatch unter `node` ausführt;
++ `Node(Node.Engine.WebAssembly)` linkt denselben Code zu einem WebAssembly-Modul, das die
++ WebAssembly-Engine von Node ausführt, und beiden können `flags` für `node` selbst mitgegeben
++ werden. `Wasmtime()` linkt ihn zu einer WASI-Komponente, die `wasi:cli/run` exportiert, und führt
++ sie unter `wasmtime` aus; ihm kann die `Wasi.World` mitgegeben werden, gegen die gelinkt wird, und
++ es hat eine eigene, die jede Schnittstelle importiert, für die Soundness ein WASI-Backend hat. Ein
++ Block wird an jedes von ihnen so verteilt wie an `Jvm`, und seine eingespleißten Werte und sein
++ Ergebnis gehen als JSON hinüber. Alle drei sind ein `SjsirRig`.
+
+@ 0 5 0 02a2a5d88d6e7ce015f388204a6c4e49
++ `ScalaNative()` kompiliert seinen Block stattdessen für Scala Native, linkt ihn zu einer
++ ausführbaren Datei für die Maschine, auf der das Programm läuft, und führt diese aus; es braucht
++ `clang`, und ihm können die Einstellungen des Linkers mitgegeben werden, etwa
++ `nativeOptions.mode.releaseFast` für Code, der gemessen werden soll. Es und ein `SjsirRig` sind
++ jeweils ein `LinkedRig`, das alles tut, außer eine Plattform zu wählen und das Programm auszuführen.
+
+@ 0 10 0 04c3890fff03a3db120b1e4616ae0be6
++ Der Block wird ein zweites Mal kompiliert, für eine Plattform, auf der das Programm, in dem er
++ geschrieben ist, nicht läuft, und wird mit dem gelinkt, was er *dort* benennt. Für die
++ Abhängigkeiten des Programms sind das deren Scala.js-Builds oder deren Scala-Native-Builds und
++ nicht die Klassen, die die JVM geladen hat. Nichts in einem laufenden Programm weiß, wo diese
++ liegen. Sein Build weiß es und sagt es in einem Manifest, das er dem Compiler nennt und das ein
++ `Counterparts`-Wert liest: Einer wird dort, wo ein Rig erzeugt wird, von einem Makro gefunden, das
++ den Namen des Manifests aus den Einstellungen des Compilers nimmt. Ein Build muss daher nach den
++ Abhängigkeiten im anderen Universum ebenso gefragt werden wie in diesem. In einem Fury-Build ist
++ das eine `cross sjsir`-Zeile unter jedem `include`, das der Block braucht, oder eine
++ `cross nir`-Zeile für Scala Native. Scala Native wird von einem Plugin des Compilers geschrieben,
++ daher hat sein Manifest außerdem eine `plugin`-Zeile, die sagt, wo dieses liegt.
+
+@ 0 6 0 17c84b607a09f51016f0d74cad3e25b8
++ Ein Block darf auch benennen, was der Build *nicht* für die andere Plattform erzeugt hat: vor allem
++ die Definitionen des Moduls, in dem er geschrieben ist, sodass ein Block und der Code um ihn herum
++ teilen, was sie auch sonst überall teilen. Der Compiler der JVM hinterlässt neben jeder Klasse das
++ TASTy, aus dem sie erzeugt wurde, und das ist alles, was der Compiler über die Definition wusste,
++ bevor er eine Plattform wählte, für die er sie schreibt. Wenn der Linker feststellt, dass das
++ Programm eine Klasse braucht, die ihm nicht gegeben wurde, kompiliert das Rig diese Klasse aus
++ ihrem TASTy für diese Plattform und linkt erneut, bis nichts mehr fehlt. Daraus folgen vier Dinge:
+
+@ 0 12 0 123011401bd3e8861e5c13ac8b8a8656
++ - Nur was der Block erreicht, wird kompiliert, und zwar jeweils die Klasse oberster Ebene einer
++   ganzen Quelldatei. Ein Block, der eine Methode eines großen Objekts aufruft, bezahlt für dieses
++   Objekt einmal, solange das Rig besteht.
++ - Ein Objekt, das der Block erreicht, wird auf der anderen Plattform initialisiert, also auch seine
++   Felder. Ein Feld, dessen Wert die JVM braucht — eine Datei, ein Thread, das Rig selbst —, hält
++   das Linken an, mit dem Bericht des Linkers darüber, was fehlte; halten Sie, was ein Block teilt,
++   in einem eigenen Objekt.
++ - Ein Makro, das in einer solchen Klasse aufgerufen wird, wird erneut expandiert, da TASTy
++   geschrieben wird, bevor Makros expandiert werden, und erfährt, was der Build ihm beim ersten Mal
++   mitgeteilt hat.
++ - Ein Block, der eine Definition aufruft, die er von außerhalb seines eigenen Objekts nicht
++   aufrufen könnte — etwa eine, die für ein Paket privat ist —, ruft sie über einen Accessor auf,
++   den der Compiler dem Objekt hinzufügt, in dem der Block geschrieben ist, und erreicht so dieses
++   Objekt. Rufen Sie eine solche Definition stattdessen aus dem geteilten Objekt auf.
+
+@ 0 3 0 003abe6c1a37cb180f893b2e77a2aa9b
++ Wo eine Definition für jede Plattform anders geschrieben ist, erhält der Block die der anderen
++ Plattform: Ein Block ist ein Weg zu fragen, was ein Stück Code anderswo tut oder wie lange es
++ dort braucht.
+
+@ 0 4 0 0fd4efde4742920c1b0e9e42a3147a16
++ Der erste Dispatch eines Blocks bezahlt für seine Kompilierung und sein Linken, das sind einige
++ Sekunden, und etwa eine Sekunde mehr für jede Runde von Klassen, die aus TASTy kompiliert werden;
++ eine ausführbare Datei braucht länger zum Linken und noch länger, wenn sie optimiert wird. Jeder
++ spätere Dispatch bezahlt nur für das Starten von `node`, `wasmtime` oder der ausführbaren Datei.
+
 @ 0 1 0 0c1bef4f4f4292c81be890385821b717
 + Ohne seine Importe und Givens ist das `Jvm`-Rig das Ganze:
 

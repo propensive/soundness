@@ -1,0 +1,249 @@
+jiku 2 language
+
+@ 0 1 0 1610ccea1960fd4b097c9442dc17163a
++ # Ucieczki przed mechanizmem sprawdzającym
+
+@ 0 5 0 149e746372a917de1519dad9283d8d33
++ Sprawdzanie przechwyceń i sprawdzanie separacji są tylko tak dobre jak miejsca, w których się
++ je uchyla. Każde takie miejsce to *ucieczka*: furtka `caps.unsafe`, opakowanie tablicy albo
++ rzutowanie, które nadaje wartości zbiór przechwyceń inny niż ten, z którym powstała. Ten
++ dokument mówi, jak zapisuje się ucieczkę, co oznacza każda zapisana przyczyna i co należy z nią
++ zrobić. Stanem docelowym planu rozwoju jest ich brak ([bezpieczeństwo](../roadmap/safety.md),
++ `safety-4`).
+
+@ 0 4 0 018671a2486fd67911e247cefb72857c
++ `etc/check-escape-count.py`, uruchamiany przez `make build`, pilnuje granicy: żaden plik nie
++ może zyskać ucieczki ponad to, co zapisuje `etc/escape-baseline.tsv`. `--totals` wypisuje
++ wskaźnik, `--tags` furtki `caps.unsafe` według przyczyny, a `--categories` każdą ucieczkę według
++ tego, co należy z nią zrobić.
+
+@ 0 1 0 1214ab9a7f7a1aec14c7e374c48582b0
++ ## Zapisywanie przyczyny
+
+@ 0 3 0 17a3928816be5b9809366e597087bd3b
++ Ucieczka niesie *tag przyczyny*: nazwę w nawiasach kwadratowych z zamkniętego słownika poniżej,
++ w komentarzu w wierszu samej ucieczki albo w jednym z trzech wierszy nad nim, a po niej to, co
++ czyni tę ucieczkę bezpieczną.
+
+% 2 1 0 1fb3db08824de67b07eec2e9c82c0915
+
+% 0 1 0 042140d8f901a4de077fe41c976df3a2
+
+% 1 1 0 0863e236e41988bc19ac3016e6ea2c38
+
+@ 0 2 0 116232416f0bb0de01adbd0a0263ca80
++ Tag należy do *kategorii*, która jest jego kategorią domyślną. Tam, gdzie jedno miejsce różni
++ się od wartości domyślnej swojego tagu, mówi o tym po dwukropku:
+
+% 2 1 0 031a16afa3a5ec110295e2dd6384f1a6
+
+% 0 1 0 06701ff73a2e2d48157bb88405eeb9c0
+
+% 1 1 0 072e65fa182519fe0f554a5cd1b86344
+
+@ 0 17 0 0188ee700a5cd5000a291a805a23c8e9
++ Furtka `caps.unsafe` bez tagu powoduje niepowodzenie builda. Rzutowania i opakowania tablic
++ przyjmują te same tagi; te, które jeszcze żadnego nie mają, są liczone jako `untaggedCast` i
++ `untaggedWrapper`, które mogą tylko maleć, i należą do kategorii 0. W źródłach testu albo
++ benchmarku rzutowanie ani opakowanie nie potrzebuje tagu: jest rusztowaniem z racji miejsca, w
++ którym się znajduje, i należy do kategorii 9.
++ Cztery kształty również żadnego nie potrzebują. Rzutowanie na `AnyRef`, które jest operandem
++ `Universal.eq`, to `identity`. `Array.unsafeFrozen`, którego argument kończy się na `.nn`, to
++ `java-boundary`: przy jawnych nullach jest to wynik metody Javy, świeża tablica, którą zwróciła,
++ jak w `Array.unsafeFrozen(digest.digest().nn)`. A `!!` to `erased-evidence`: oznacza wartość,
++ która nigdy nie powstaje, a kompilator odrzuca każde miejsce, które by ją odczytało, z
++ komunikatem „declared as `erased`, but is in fact used”. Dopasowanie inline po typie nie
++ potrzebuje w ogóle żadnej furtki: jego wyrażeniem dopasowywanym jest
++ `scala.compiletime.erasedValue`. Z kolei `Array.unsafeJvm` albo rzutowanie tablicy, które jest
++ argumentem wywołania do JDK, to `java-boundary`, jak w
++ `String(Array.unsafeJvm(bytes), StandardCharsets.UTF_8)`: wywoływanym jest `String`,
++ `System.arraycopy` albo nazwa zaczynająca się od takiej, pod którą plik importuje pakiet Javy
++ (`java`, `ji`, `jnf`). Kształt mówi, dokąd trafia tablica, a nie co się tam z nią robi: metodzie,
++ która pisze do swojego argumentu, takiej jak `java.util.Arrays.fill`, nadal trzeba podać
++ tablicę, do której wywołujący ma prawo pisać.
+
+@ 0 1 0 0537fb6c90f5a16b1cf63b6ac2cd5fe8
++ ## Kategorie
+
+@ 0 1 0 00ac279c058bb8c40d9b0db2ba916aaf
++ Kategoria to pytanie, które trzeba rozstrzygnąć najpierw, ponieważ to ona decyduje o środku zaradczym.
+
+% 2 1 0 0ef6ad81b1e6773b16c55877c1f97cdd
+
+@ 0 14 0 0d5c4e9a927961941ff303d1225b4370
++ column  Kategoria
++ column  Czym jest
++ column  Co się robi
++ row  0  niesklasyfikowana: nie zapisano żadnej przyczyny  przeprowadzić triaż; ta kategoria musi dojść do zera
++ row  1  niedoskonałość kompilatora: kompilator ma to, czego potrzebuje, i tego nie używa albo używa błędnie  reprodukcja w `rep/` z werdyktem w `rep/STATUS.md`; ucieczka czeka na Proscalę
++ row  2  niskopoziomowa niebezpieczność, uzasadniona rozumowaniem, za API, które jest bezpieczne  zachować ją i zwinąć powtarzający się kształt w jedną bramę
++ row  3  niepoprawna: ucieczka ukrywa coś, w czym wywołujący może się pomylić  błąd: zgłoszenie, test kończący się niepowodzeniem i poprawka przed czymkolwiek innym
++ row  4  wada w projekcie API  zmienić API, z wpisem migracyjnym
++ row  5  szew z niebezpiecznym kodem, który nie jest nasz: JDK, biblioteka standardowa  zachować ją, za jedną bramą dla każdego szwu
++ row  6  luka w języku: mechanizm sprawdzający ma rację według swoich reguł, a żaden typ nie potrafi wyrazić tego, co jest prawdą  reprodukcja i opis funkcji, która by ją zamknęła
++ row  7  nieaktualna: kod kompiluje się bez niej  usunąć ją
++ row  8  nie jest niebezpieczna: jest liczona, a niczego się nie uchyla  jedna zaudytowana brama, którą spis liczy potem raz
++ row  9  rusztowanie testowe: test celowo buduje niebezpieczny stan albo obchodzi swoją uprząż  współdzielony helper testowy albo zachować ją wraz z przyczyną
++ row  10  błędnie oznaczona czystość: deklaracja gdzie indziej mówi „czyste” tam, gdzie przechwytuje, albo „przechwytujące” tam, gdzie jest czyste  poprawić deklarację; ucieczki, które z niej wynikają, wtedy znikają
+
+% 1 1 0 1e3e0d4044eaeceb1c0df4031241ae9a
+
+@ 0 4 0 0daf1afe4e19276d12a5d8a26a840b91
++ Kategorie 1 i 6 różnią się środkiem zaradczym: pierwsza to usterka do naprawienia, druga to
++ funkcja do zaprojektowania. Obie pozostają ucieczkami, dopóki kompilator się nie zmieni, i obie
++ są liczone na konto reprodukcji, która je reprezentuje, tak aby kolejka prac nad Proscalą była
++ uporządkowana według tego, ile ucieczek usunąłby każdy wpis.
+
+@ 0 4 0 0f72b6dfebb622dd149ee091362d691e
++ Kategoria 10 jest wadą w API i jest trzymana osobno od kategorii 4, ponieważ jej ucieczki nie są
++ tam, gdzie jej przyczyna. Za jedną błędną deklarację płaci się przy każdym użyciu, więc miejsca
++ są liczone na konto deklaracji i to deklarację się naprawia. „Błędnie oznaczona czystość”,
++ poniżej, podaje kształty i sposoby ich znajdowania.
+
+@ 0 4 0 173f08e5e782b9f31fb503d1b83a2d51
++ *Brama* to pojedyncza definicja, która zawiera ucieczkę i którą można bezpiecznie wywoływać:
++ albo przyjmuje `(using Unsafe)` i nazywa się `unsafe…` ([nazewnictwo](naming.md)), albo jej
++ sygnatura dopuszcza tylko bezpieczne użycia, a komentarz podaje dowód. Zwinięcie pięćdziesięciu
++ miejsc w jedną bramę jest postępem tylko wtedy, gdy brama jest jedną z nich.
+
+@ 0 1 0 0d656033ca525623000e5616046e36b1
++ ## Tagi
+
+% 2 1 0 1cb791f36add28560178dca56a69cfeb
+
+% 0 1 0 149748a466abfd5a142dc31eb38f88c8
+
+@ 0 35 0 1869c1f7a2c24e8e0037087b3c654177
++ column  Kategoria
++ column  Znaczenie
++ row  `abstract-storage`  6  abstrakcyjny typ `Storage` nie może nieść `^`
++ row  `aliased-graph`  2  mutowalne węzły osiągalne z kilku referencji: graf połączony albo współdzielony
++ row  `aliased-read`  4  tablica czytana, gdy inny odbiorca na wyłączność trzyma jej właściciela
++ row  `ambient-strategy`  8  otaczająca strategia błędów, czysta z założenia
++ row  `anon-fresh-field`  1  pole o świeżym typie w anonimowym szablonie ukrywa swoją zdolność
++ row  `borrowing-stateful`  1  stanowa instancja utworzona przez `new` nie może pożyczyć otaczającego `this`
++ row  `by-name-capture`  6  parametru przekazywanego przez nazwę nie da się nazwać w zbiorze przechwyceń (`safety-10`)
++ row  `by-name-receiver`  1  argument przekazywany przez nazwę przechwytuje odbiorcę wywołania, do którego jest przekazywany
++ row  `chain-bridge`  4  leniwy `Chain` utworzony ze strumienia, iteratora albo kursora, którego typ jest czystym łańcuchem
++ row  `chain-cell`  2  memo komórki leniwego `Chain`
++ row  `closure-capture`  1  zdolność na wyłączność przechwycona przez domknięcie albo lokalny `def` jest odczytywana z powrotem jako tylko do odczytu
++ row  `construction-fresh`  1  świeża zdolność, którą stanowi instancja, wyprana w jej fabryce
++ row  `cursor-snapshot`  2  migawka bufora kursora wykonana przez parser
++ row  `erased-evidence`  8  dowód czasu kompilacji bez zawartości w czasie wykonania, zbudowany z wymazanej wartości
++ row  `field-fresh-param`  1  pole, którego typ wymienia świeżą zdolność parametru
++ row  `fresh-in-lambda`  1  świeży wynik utworzony wewnątrz lambdy albo `try`
++ row  `hidden-state`  10  mutowalny stan w klasie, która nie jest zadeklarowana jako `Mutable` ani `Stateful`: jej typ mówi, że go nie ma (`safety-1`)
++ row  `identity`  8  referencja porównywana przez tożsamość: rzutowanie jedynie daje `Universal.eq` jego operand
++ row  `iterator-inner`  6  wewnętrzny iterator `Iterator.flatMap`: żadne pole nie może trzymać świeżej zdolności
++ row  `java-boundary`  5  tablica przechodząca do API Javy, które przyjmuje albo zwraca surowe tablice, lub z niego
++ row  `live-view`  4  widok o czystym typie na żywy, przechwytujący stan
++ row  `memo`  2  wartość obliczona raz i zachowana: zapis nie zmienia niczego, co wywołujący może zaobserwować
++ row  `pump-overlap`  4  pompa konsumuje swój cel, który jest potem czytany ponownie
++ row  `quote-wall`  6  przechwycenie przekraczające cytat albo wstawkę
++ row  `registry-lifetime`  4  uchwyt trzymany w rejestrze, który żyje tak długo jak aplikacja
++ row  `sealed-capture`  10  wartość, która przechwytuje zdolność, z nadanym czystym typem, aby posiadacz o czystym typie mógł ją zachować
++ row  `specialized-interface`  6  wyspecjalizowany trait nie może być `Mutable`
++ row  `stdio-readonly`  4  piszący trzymany przez referencję tylko do odczytu do standardowych strumieni
++ row  `stdlib-boundary`  5  iterator biblioteki standardowej, utworzony dla API biblioteki standardowej albo JDK
++ row  `synchronized`  2  stan współdzielony między wątkami pod blokadą, wartością atomową albo ulotną
++ row  `test-harness`  9  rusztowanie w teście, a nie zachowanie biblioteki
++ row  `transfer`  4  zasób przeniesiony do zadania, którego poprzedni właściciel go skonsumował
++ row  `type-identity`  8  rzutowanie między typami, o których test wykazał, że są jednym: żaden zbiór przechwyceń się nie zmienia
+
+% 1 1 0 1c421e4ec9c2607f0159595b5262c180
+
+@ 0 4 0 0103e0b25c8ddcef0fe77eea31a8ebbb
++ Kategorie podane tutaj są miejscem, w którym triaż się zaczyna, a nie tym, w którym się kończy:
++ miejsce `sealed-capture`, którego posiadacz może użyć wartości po tym, jak zniknęło to, co
++ przechwyciła, należy do kategorii 3 i mówi o tym w tym miejscu. Pole `hidden-state` w klasie,
++ która rozszerza jedną z klas JDK, a więc nie może być zadeklarowana jako stanowa, należy do
++ kategorii 5.
+
+@ 0 1 0 08d41c14526b405b10c1cfd82f033fa0
++ ## Błędnie oznaczona czystość
+
+@ 0 4 0 087bdcd4d4861dfd15e8ff8a2f256a8e
++ Deklaracja stwierdza, co wartość może przechwytywać, a każde użycie jest sprawdzane względem
++ tego stwierdzenia. Tam, gdzie stwierdzenie jest błędne, użycia są nadal sprawdzane, względem
++ błędnej rzeczy, a każde, które w rzeczywistości jest poprawne, musi uchylić werdykt mechanizmu
++ sprawdzającego. Sama deklaracja nie ma na sobie żadnej ucieczki, więc spis ucieczek jej nie
++ znajduje.
+
+% 2 1 0 1c44c2c62775279c0cfad6b94dafaf65
+
+@ 0 11 0 05c142e57d41ebd619f0ea675685f44b
++ column  Deklaracja mówi
++ column  Prawda
++ column  Ile to kosztuje dalej
++ row  parametr albo pole o czystym typie funkcyjnym, `A -> B`  wywołujący przekazują domknięcia, które przechwytują  `unsafeAssumePure` przy każdym wywołaniu
++ row  parametr o czystym typie, `T`  ciału jest obojętne, co on przechwytuje  to samo albo rzutowanie przy każdym wywołaniu
++ row  trait albo klasa rozszerza `caps.Pure` albo jest używana przy czystym typie  instancja trzyma zdolność albo mutowalne pole  pieczęć przy każdej konstrukcji, a użycie po zniknięciu zdolności nie jest wychwytywane: kategoria 3
++ row  wynik o czystym typie  wartość czyta coś żywego  rzutowanie tam, gdzie powstaje (`live-view`)
++ row  parametr o typie przechwytującym, `T^`  każdy argument jest czysty, a ciało potrzebuje potem czystej wartości  `unsafeAssumePure` w ciele (`anticipation.Paths.Resolver`, #2893)
++ row  klasa zdolności (`caps.Mutable`, `SharedCapability`)  jej instancje są niemutowalnymi wartościami  wyłączność i `consume` przy użyciach, które współdzielą ją nieszkodliwie; `unsafeAssumeSeparate`
++ row  parametr albo metoda `consume`  argument jest tylko czytany  kopia albo ucieczka separacji przy każdym wywołaniu
++ row  metoda tylko do odczytu  pisze  nigdzie żadnego błędu i wyścig danych: kategoria 3
+
+% 1 1 0 18cbd93103a506dc06c9b4403a9618e9
+
+@ 0 4 0 081678100e28990e09da1f463329b4ef
++ Deklaracja zbyt czysta i deklaracja zbyt przechwytująca zawodzą inaczej. Zbyt czysta jest głośna
++ tam, gdzie wartość powstaje, i cicha tam, gdzie ma to znaczenie: ucieczka przy konstrukcji jest
++ jedynym znakiem, a niepoprawnością jest wszystko, na co potem pozwala czysty typ. Zbyt
++ przechwytująca jest poprawna, a płaci za nią ucieczkami kod, który nie zrobił nic złego.
+
+@ 0 1 0 046c112d84139a840c25e021b00f5bda
++ Trzy sposoby ich znajdowania, z których żaden nie czeka, aż ktoś ręcznie przeczyta dane miejsce:
+
+@ 0 8 0 1fa2c2ba05368c180e9abc1a63c1b71d
++ - **Pogrupuj ucieczki według tego, co zasilają.** Kilka argumentów `unsafeAssumePure` do tego
++   samego parametru albo zapisanych w tym samym polu wskazuje na tę deklarację, a nie na wywołujących.
++ - **Wypróbuj drugą etykietę.** Zmień deklarację w kopii roboczej i policz ucieczki, bez których
++   kompilują się wtedy kody zależne (`etc/sweep-escapes.py` mierzy dokładnie to); etykieta,
++   której poprawienie uwalnia wiele z nich, jest błędnie oznaczona.
++ - **Zaudytuj twierdzenia o czystości bezpośrednio.** Każde `extends caps.Pure`, każda czysta
++   strzałka w publicznej sygnaturze i każda klasa zdolności to twierdzenie; sprawdź je względem
++   pól i ciał, niezależnie od tego, czy w pobliżu jest ucieczka.
+
+@ 0 1 0 164de098a49b48971b93b1c1878a44e9
++ ## Środki zaradcze, które nie wymagają ucieczki
+
+@ 0 1 0 0f49dd6267548d5a172014c2401ab93f
++ Kształty, które zastąpiły ucieczkę, każdy z miejscem, w którym użyto go po raz pierwszy:
+
+% 2 1 0 0d50706240a7801e17951539d7cab814
+
+@ 0 12 0 1e11676ef03bc64302cb5e7e87a5b56e
++ column  Odrzucony kształt
++ column  Co się kompiluje
++ column  Przykład
++ row  argument wyprowadzony z odbiorcy na wyłączność danego wywołania  nazwać odbiorcę w zbiorze przechwyceń parametru: `page: Pdf.Page^{pdf}`  `facsimile_editing.scala`
++ row  mutacja, która czyta z obiektu, do którego pisze  najpierw odczytać, do wartości, potem zapisać  `facsimile_editing.scala`
++ row  mutowalna mapa w publicznym polu  prywatny `proscenium.Registry`, zapisywany przez metody `update`, odczytywany przez `snapshot()`  `exegesis.Lsp.Proxy`
++ row  zasób przekazany zadaniu  pożyczyć go jako zdolność, którą otrzymuje blok zadania  `parasite.Task.Owned`
++ row  piszący zachowany dłużej niż tablica, którą wypełnia  pożyczyć piszącego jako zdolność dla bloku: `Array.collect`  `rudiments.Scribe`
++ row  obiekt, którego stan zużywa jedno wywołanie  uczynić to wywołanie `consume`  `locomotion.ProtobufPrinter#data`
++ row  wartość, która czyta połączenie, typowana jako czysta  uczynić ją zdolnością przechwytującą połączenie  `telekinesis.Http.Response`
++ row  kilka otwartych zasobów trzymanych razem  `Manager`, który pożycza każdy na czas zasięgu  `aperture.Manager`
++ row  ukryte mutowalne pole  klasa rozszerza `caps.Mutable` (albo `caps.Stateful`, gdy przechwytuje coś o ograniczonym zasięgu), jej mutatory są metodami `update`, a jej posiadacze mają ją na wyłączność  `profanity.Board`
+
+% 1 1 0 17ea78d0087b14de04e8e1b2ee7eb816
+
+@ 0 4 0 1d22d7d05d7820f114c38fbd394b6026
++ Zanim sięgnie się po któryś z nich, warto znać trzy ograniczenia. Blok przekazywany przez
++ nazwę, a więc `protect`, `safely`, `capture` i `lay`, nie może zwrócić świeżej zdolności. Typ
++ funkcyjny nie może zadeklarować parametru `consume`. Klasy `caps.Mutable` z polami tablicowymi
++ na wyłączność nie można trzymać przy czystym typie, nawet zamrożonej: `caps.freeze` jest czyste
++ tylko dla tablic.
+
+@ 0 1 0 11e13b664f7e61881c0cb29a7db4d8d9
++ ## Likwidowanie ucieczki
+
+@ 0 7 0 1f943fa161bb79f718ecbe2fa3608702
++ 1. Znajdź jej kategorię. Przeczytaj miejsce: tag jest twierdzeniem o miejscu i może być błędny.
++ 2. Kategorię 3 naprawia się najpierw, ze zgłoszeniem i testem, który bez poprawki kończy się niepowodzeniem.
++ 3. Kategorie 1 i 6 dostają przypadek w `rep/`, kompilowany jednorazowo przypiętym kompilatorem
++    (`rep/README.md`: build przyrostowy daje przy sprawdzaniu przechwyceń fałszywe wyniki).
++ 4. W pozostałych przypadkach zmień kod raz dla całego kształtu, gdziekolwiek występuje.
++ 5. Dodaj test, że niebezpieczne użycie jest odrzucane, i drugi, że bezpieczne się kompiluje.
++ 6. Obniż poziom bazowy: `python3 etc/check-escape-count.py --update`.

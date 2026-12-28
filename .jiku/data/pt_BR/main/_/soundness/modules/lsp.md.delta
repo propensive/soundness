@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 18f079bbcda5b24c007648c5721ccb90
+
+@ 0 6 0 17d7052eb0c6f88d197ee2dad0c68188
++ Um gancho é mantido pelo proxy enquanto a sessão durar, e executa depois que o bloco de
++ registro retornou, então só pode capturar o que é durável: o monitor sob o qual aguarda uma
++ resposta, e qualquer valor que não seja uma capability, como a promise acima. Um gancho que
++ captura uma tática do código que o registrou, ou uma capability exclusiva, não compila.
++ É por isso que a requisição acima é feita sob `safely`: um erro vindo do servidor é tratado
++ dentro do gancho, onde ele acontece.

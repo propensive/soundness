@@ -55,17 +55,6 @@ jiku 2 language
 +         sous elle ; c'est ce que `Tel.Acceptance` et `fulfil` offrent et servent comme
 +         composants.
 
-@ 0 8 0 0c9ae6292671d0571981193e53ca1f00
-+     detail
-+         La face opérationnelle de l'analyse directe. `Tel.Field` est un `Tel.Parsing` doté de
-+         sa propre chaîne de résolution, dont `Tel.Parsable` est tenu à l'écart afin que le
-+         `Parsable` nominal d'un type n'entre jamais en concurrence avec le repli de champ :
-+         `Tel.fieldCollection`, `Tel.fieldList`, `Tel.fieldSet`, `Tel.fieldSequence` et
-+         `Tel.fieldOptional` résolvent d'abord les enveloppes élément par élément, et `Tel.field`
-+         est le repli universel — un `Parsable` si le type en a un, puis un `Decodable in Text`,
-+         puis une dérivation structurelle, puis la passerelle sur un `Tel.Decodable`. Un
-+         utilisateur écrit un `Tel.Parsable`, pas un `Tel.Field`.
-
 @ 0 10 0 18bc4f41af73d5c20d07d74b61776725
 +     detail
 +         Un schéma peut déclarer que le texte d'un scalaire porte un *encodage* nommé, si bien que BinTEL
@@ -193,11 +182,6 @@ jiku 2 language
 +           Il n'y a pas d'entrée sur laquelle pointer ; l'erreur ne porte donc aucune étendue, comme
 +           le fait un pointeur impossible à résoudre sur le chemin par l'arbre.
 
-@ 0 1 0 1ad1d5a1381fa8b71c952d0ca32cc868
-+   entry #fieldSequence
-+     info
-+         l'analyseur de champ pour une `Sequence`
-
 @ 0 9 0 06bf00d1eeb2d234101ec8254de3119d
 +     detail
 +         Un document arrivant en BinTEL nomme son schéma par signature ou par référence, et le lecteur
@@ -218,7 +202,8 @@ jiku 2 language
 +         `text.as[Telp]`, passe par `.decodable`, et le littéral `telp"…"` à la compilation par
 +         `.interpolable`.
 
-% 5 1 0 178665d97a5935cf036c874f887234d2
+@ 5 1 0 178665d97a5935cf036c874f887234d2
++         import stratiform.BintelInlinable
 
 @ 0 2 0 07a6dac9a6483d2918e988a17228da0a
 +     detail

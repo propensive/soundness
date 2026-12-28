@@ -34,6 +34,38 @@ jiku 2 language
 +       derleme zamanı denetimiyle gezer ve böyle bir içe aktarmaya ihtiyaç duymaz. Daha derin güncellemeler
 +       `optics` paketinden `json.lens(_.a.b = …)` ile yazılır.
 
+@ 0 31 0 1439d65df68eae5e0f9e2c895555941f
++     entry .apply   verilen girinti birimi ve sondaki satır sonu tercihiyle bir biçimlendirme
++     entry #indent   her iç içe geçme düzeyi için boşluk birimi ya da tek satırlık çıktı için `Unset`
++     entry #trailingNewline   kapanış karakterinden sonra bir satır sonu gelip gelmediği
++   entry .JsonString   bir JSON dizesinin ağaçtaki temsili: bir `String`
++   entry .JsonNumber   bir JSON sayısının ağaçtaki temsilleri: `Long`, `Double`, `Bcd` ya da paketlenmiş bir `Int`
++       Yaklaşık on beş basamağa kadar bir sayı `Long` ya da `Double` olarak ayrıştırılır; daha uzunu ise
++       varsayılan `Json.NumberMode` altında bir `Bcd` (her basamak korunur) olur. `Int` biçimi bir tam sayı değil,
++       en çok yedi yarım bayttan oluşan *paketlenmiş* küçük bir ikili kodlu ondalıktır; bu yüzden
++       `Json(int)` bir `Int`'i ham olarak saklamak yerine `Long`'a genişletir.
++   entry .JsonBoolean   bir JSON boolean'ının ağaçtaki temsili: bir `Boolean`
++   entry .JsonNull   ağaçta bir JSON `null`'ını temsil eden gözcü nesne ve türü
++       JVM `null`'ı yerine ayrı bir nesnedir; böylece bir belgedeki açık bir `null`, eksik bir anahtarın
++       verdiği *yok* değerden (`Unset`) ayrık kalır;
++       `Json.Ast.isNull` bunu sınar.
++   entry .JsonObject   bir nesnenin ağaçtaki temsili: anahtar ve değerleri sırayla dizilmiş dondurulmuş bir `Array[Any]`
++   entry .JsonArray   bir dizinin ağaçtaki temsilleri: dondurulmuş bir `Array[Any]`, `Array[Long]` ya da `Array[Int]`
++       Heterojen bir dizi, bir nesneden (her zaman çift uzunlukta) ayırt edilebilsin diye tek uzunluğa
++       dolgulanmış bir `Array[Any]`'dir; yalnızca sayılardan oluşan bir dizi kutulanmadan,
++       paketlenmiş BCD `Long`'ları ya da `Int`'leri olarak saklanır.
++   entry .aggregable   bir `Data` akışından bir `Json` okur: `source.read[Json]` ifadesinin ardındaki given
++       Akıtılan her kaynağı — `Text`, `Data`, bir dosya, bir yanıt gövdesi — bir `Json`'a ayrıştıran
++       `Aggregable by Data` örneği. Bozuk girdide hatanın satır ve sütunuyla bildirilen bir `Tactic[Parse.Error]`
++       ve bir `PositionTracking` gerektirir: `parsing.trackPositions` kapsamdayken
++       her değerin konumu `locate` için kaydedilir; varsayılan hiçbir şey kaydetmez ve hiçbir bedel ödemez.
++       Bir akış geldikçe ayrıştırılır; ancak kapsamdaki bir `Json.Parallelism` belgeleri bölüyorsa ve
++       konumlar kaydedilmiyorsa, önce tek bir `Data`'da toplanır ve `.readable`'ın okuduğu gibi okunur.
++   entry .readable   bütün bir `Data`'dan bir `Json` okur: `data.read[Json]` ifadesinin ardındaki given
++       Belgenin tamamı bellektedir ve ondan bir akış oluşturulmadan bulunduğu yerde okunur.
++       `parsing.trackPositions` kapsamda olmadıkça, önce kapsamdaki `Json.Parallelism`'e sorar; o da
++       belgeyi parçalar hâlinde okuyabilir. `.aggregable`'ın gerektirdiklerini gerektirir.
+
 @ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
 +   entry .interpolator   `j"…"` ifadesinin ardındaki makro: derlenirken denetlenen, türlü boşluklara sahip bir JSON sabiti
 +       `Json` için `Interpolable` örneği. Sabit derleme zamanında ayrıştırılır ve bir
@@ -111,37 +143,33 @@ jiku 2 language
 +         eksik her zorunlu alanı kendi odağında biriktirir.
 +   entry .Parsing   `Json.Parsable` ile `Json.Field`'ın paylaştığı şey: bir yapısı olan bir belirteç ayrıştırıcısı
 
-@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
-+         Çarpım türetmesinin alan başına çözümlediği tür sınıfı: `Json.Field(parsing)` herhangi bir
-+         `Json.Parsing`'i uyarlar (`.apply`). Örnekleri, öğe bazlı durumlar için `.fieldOptional`, `.fieldOption`,
-+         `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` ve `.fieldMap`, ayrıca evrensel
-+         yedek olan `.field`'dır; böylece yalnızca dıştaki tür katılmış olsa bile iç içe çarpım türler
-+         doğrudan ayrıştırılır. Bilinçli olarak `Json.Parsable`'ın alt türü değildir ve bir alan
-+         ayrıştırıcısı yazmanın ötesinde kullanım için değildir.
-+     entry .apply   bir `Json.Parsing`'i alan ayrıştırıcısı olarak uyarlar
-+   entry .booleanParsable   bir JSON boolean'ını doğrudan okur
-+   entry .doubleParsable   bir JSON sayısını doğrudan `Double` olarak okur
-+   entry .floatParsable   bir JSON sayısını doğrudan `Float` olarak okur
-+   entry .longParsable   bir JSON sayısını doğrudan `Long` olarak okur
-+   entry .intParsable   bir JSON sayısını doğrudan `Int` olarak okur
-+   entry .textParsable   bir JSON dizesini doğrudan `Text` olarak okur
-+   entry .stringParsable   bir JSON dizesini doğrudan `String` olarak okur
-+   entry .jsonParsable   tek bir değerin tamamını, yalnızca o değeri somutlaştırarak `Json` olarak okur
-+   entry .optionParsable   `T` katıldığında bir `Option[T]` doğrudan ayrıştırılır
-+   entry .arrayParsable   öğesi katıldığında herhangi bir `Iterable` koleksiyon doğrudan ayrıştırılır
-+   entry .listParsable   `T` katıldığında bir `List[T]` doğrudan ayrıştırılır
-+   entry .setParsable   `T` katıldığında bir `Set[T]` doğrudan ayrıştırılır
-+   entry .seriesParsable   `T` katıldığında bir `Sequence[T]` doğrudan ayrıştırılır
-+   entry .mapParsable   `V` katıldığında bir `Map[K, V]` doğrudan ayrıştırılır
-+   entry .aggregableDerived   `import codecs.derived`: doğrudan bir ayrıştırıcı olsa bile ağaç üzerinden okur
-+   entry .readableDerived   `import codecs.derived`: `Data`'nın tamamının ağaç üzerinden okunması
-+   entry .encodableOverDerived   `import codecs.derived`: bir yazıcı olsa bile ağaç üzerinden yazar
-+   entry .aggregableStrict   `import codecs.strict`: doğrudan okur ya da derlenemez
-+       `.aggregableStrictFailure` ile birlikte bir çift oluşturur: `Json.Parsable`'ı olan bir tür doğrudan okunur,
-+       olmayan bir tür ise, `codecs.direct`'in ağaca geri döneceği yerde, türü adlandıran bir
-+       derleme hatasıdır.
-+   entry .encodableOverStrict   `import codecs.strict`: doğrudan yazar ya da derlenemez
-+   entry .Printable   bir değerin sıkışık JSON metnini hiçbir ağaç olmadan doğrudan bir yazıcıya yazan tür sınıfı
+@ 0 26 0 057252424a54d51d0ce7e7bba63b4406
++     entry .name   biçimin adı, `JSON`
++     entry .apply   zaten ağacın temsilinde olan ham bir değeri `Ast` olarak sarar
++     entry .obj   paralel anahtar ve değer dizilerinden bir nesne düğümü ya da bir nesne düğümünün anahtarları ve değerleri
++         İki aşırı yükleme vardır. `Json.Ast.obj(keys, values)` paralel dizilerden bir nesne düğümü oluşturur;
++         `node.obj` genişletmesi bir nesnenin anahtarlarını ve değerlerini iki paralel dizi olarak döndürür,
++         başka her tür için `Json.Error` bildirir. Genişletme iki yeni dizi somutlaştırır;
++         birkaç girdi için `.objectKey` ve `.objectValue` tercih edilmelidir.
++     entry .arr   öğelerinden bir dizi düğümü
++     entry .bcdArr   paketlenmiş `Long` BCD biçiminde bir sayı dizisi
++     entry .smallBcdArr   paketlenmiş `Int` BCD biçiminde bir sayı dizisi
++     entry .arrayPad   çift uzunluklu bir diziyi bir nesneden ayırt edilebilsin diye dolgulayan gözcü
++         Hiçbir zaman dizinin görünür içeriğinin parçası değildir; `.arrayLength` onu dışarıda bırakır.
++     entry .parserAggregable   bir `Data` akışından çıplak bir `Json.Ast` okur, `Parse.Error` bildirir
++         Akış olarak okunan bir kaynağın `read[Json.Ast]`'inin ardındaki given. Belgeleri bölen bir
++         `Json.Parallelism` altında akış önce tek bir `Data`'da toplanır ve `.readable`'ın
++         okuduğu gibi okunur; aksi hâlde geldikçe okunur.
++     entry .readable   bütün bir `Data`'dan çıplak bir `Json.Ast` okur, `Parse.Error` bildirir
++         `data.read[Json.Ast]` ifadesinin ardındaki given: belgenin tamamı bellektedir ve bulunduğu
++         yerde okunur. Önce kapsamdaki `Json.Parallelism`'e sorar; o da belgeyi
++         parçalar hâlinde okuyabilir.
++     entry .showable   bir düğümü kapsamdaki `Json.Formatting` ile JSON metni olarak üretir
++         Tek serileştirici: `Json.showable` ve `Json.emit` ikisi de bunun üzerinden geçer. Sayılar
++         doğrudan BCD yarım baytlarından yazılır; böylece ayrıştırıcının gördüğü her basamak korunur.
++     entry .inspectable   bir düğümün hata ayıklama gösterimi: `ᵃˢᵗ` ile işaretlenmiş sıkışık metni
++         Çıplak bir düğümü onu sarmalayan `Json` belgesinden ayırt eder.
++     entry .Out   bir `Json.Printable`'ın ya da serileştiricinin yazdığı yazıcı: metin ya da UTF-8 baytları
 
 @ 0 1 0 1577b821f246487b1d3c37777ca4fd11
 +   entry .Tuning   ayrıştırıcının uzun bir dizenin geri kalanını vektörlerle arayıp aramadığı: `Scalar` ya da `Simd`
@@ -156,72 +184,74 @@ jiku 2 language
 +         `Simd`'i seçer.
 +     entry .default   hiçbiri içe aktarılmadığında kapsamdaki ayar: `Scalar`
 
-! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
-@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
-+ entry .Json1   `Json`'un companion nesnesinin doğrudan yol given'larını barındıran mixin
+@ 0 1 0 1d7f38a928c8189206a5383efaa27d23
++   entry .Parallelism   `read[Json]`'un uzun bir belgeyi aynı anda birkaç görevle okuyup okumadığı
 
-@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
-+       Doğrudan kullanım için değildir: `object Json`'un given öncelik zincirinin `Json3`'ün üstündeki bir katmanı.
-+       Aşağıda belgelenen `decodable`, `encodable`, `optional`, `optionalEncodable`, `bytes`,
-+       `field…` örnekleri, `optionalParsable`, `encodableOver`, `encodableOverData`,
-+       `aggregableDirect` ve üç türetme nesnesini barındırır;
-+       `object Json` onları miras alır.
-+   entry #optionalEncodable   bir `Optional[T]`'yi kodlar: `Unset` yok olarak kodlanır, böylece nesne alanı atlar
-+   entry #optional   bir `Optional[T]` alanını çözer: yok ya da `null`, kapsamdaki politikalara göre `Unset` olarak okunur
-+       Yok bir anahtar `Unset` olarak, açık bir `null` `Unset` olarak okunur, iç çözücünün
-+       reddettiği bir değer ise hata bildirir. Her biri çözümleme sırasında bir given'dan okunan bir politikadır:
-+       `Decodable.Absence in Json`, `Decodable.Nullity in Json` ve `Decodable.Fault in Json`;
-+       varsayılanları bu üçüdür, alternatifleri ise `optionalityOptions`
-+       paketinin `strictJsonAbsence` (yok değer `Absent` bildirir), `strictJsonNulls` (bir `null`
-+       iç çözücüye verilir) ve `lenientJsonFaults` (reddedilen bir değer, ortamdaki taktiğin `tolerate`'i
-+       altında `Unset` olarak okunur; böylece hiçbir şey birikmez) given'larıdır.
-+   entry #memory   bir JSON sayısını bayt sayısı olan `Memory`'ye çözer
-+   entry #fieldOptional   bir `Optional[T]` alanını, kapsamdaki `optionalityOptions` politikalarına göre doğrudan okur
-+   entry #fieldOption   bir `Option[T]` alanını doğrudan okur
-+   entry #fieldArray   kapsamda bir `Factory` varken herhangi bir `Iterable` koleksiyon alanını doğrudan okur
-+   entry #fieldList   bir `List[T]` alanını doğrudan okur
-+   entry #fieldSet   bir `Set[T]` alanını doğrudan okur
-+   entry #fieldSequence   bir `Sequence[T]` alanını doğrudan okur
-+   entry #fieldMap   bir `Map[K, V]` alanını, her anahtarı metinden çözerek doğrudan okur
-+   entry #optionalParsable   `T` katıldığında bir `Optional[T]` doğrudan ayrıştırılır
-+   entry #encodableOver   `value.in[Text over Json]`: ağaç üzerinden bir değerin JSON metni
-+       `read[T in Json]`'un yazma tarafındaki aynası: bir `Json`'a kodlar ve onu, `show`'un yapacağı gibi,
-+       kapsamdaki `Json.Formatting` ile üretir. Bir `Json.Printable` bulunduğu ve biçimlendirme sıkışık olduğu
-+       her yerde `.encodableOverPrinted` ondan önceliklidir.
-+   entry #encodableOverData   `value.in[Data over Json]`: kapsamdaki `Codepage` ile bayt olarak aynı metin
-+   entry #aggregableDirect   ağaç üzerinden `read[T in Json]`: girdinin tamamını ayrıştırır, ardından çözer
-+       `Json.Decodable`'ı olan ama `Json.Parsable`'ı olmayan bir tür için okuma yolu: girdi
-+       bir `Json`'a ayrıştırılır ve `as[T]` ile çözülür. Bir `Tactic[Parse.Error]`, bir
-+       `Tactic[Json.Error]` ve bir `PositionTracking` gerektirir. Türün bir `Json.Parsable`'ı olduğunda
-+       her zaman `.aggregableParsed` kazanır.
-+   entry #decodable   evrensel `Json.Decodable`: `Json`'un kendisi, bir metin kodeki ya da türün yapısından türetme
-+       `[value] => value is Json.Decodable`: bir değer ya `Json`'un kendisidir; ya bir `Decodable in
-+       Text`'i vardır ve bu durumda bir JSON dizesi onun üzerinden çözülür; ya da `.DecodableDerivation` ile türetilen
-+       bir case class, numaralandırma ya da sealed hiyerarşidir. Türün companion nesnesindeki elle yazılmış bir `Json.Decodable`
-+       ondan önceliklidir.
-+   entry #encodable   evrensel `Json.Encodable`: bir metin kodeki ya da türün yapısından türetme
-+       `[value] => value is Json.Encodable`. `Encodable in Text`'i olan bir tür bir JSON
-+       dizesi olarak kodlanır; bir case class alanlarından oluşan bir nesne olarak kodlanır (`@name` ya da
-+       `@name[Json]` ile yeniden adlandırılır, yok olan `Optional`/`Option` alanları atlanır); bir numaralandırma ya da sealed
-+       hiyerarşi, kapsamdaki `Discriminable in Json` ile etiketlenmiş varyantı olarak kodlanır. Türün
-+       companion nesnesindeki elle yazılmış bir örnek ondan önceliklidir.
-+   entry #DecodableDerivation   wisteria aracılığıyla bir case class ya da toplam tür için bir `Json.Decodable` türetir
+% 1 1 0 0152664821c49ac215cb9dbe5a6207b6
 
-! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 10 0 148a5929ece4c4190fd20699e41a8639
++         `read[Json]` ve `read[Json.Ast]`, okumadan önce kapsamdaki `Json.Parallelism`'e sorar.
++         Varsayılan olan `Sequential` her belgeyi geri çevirir; belgeyi o zaman tek bir ayrıştırıcı,
++         bir akıştan geldikçe okur. `Json.Parallelism(parts, grain)` ile oluşturulan ya da
++         `performanceTuning.parallelJsonParsing` olarak içe aktarılan bir tanesi ise bir belgenin baytlarının
++         tamamına ihtiyaç duyar; bu yüzden `Data` olmayan bir kaynak önce toplanır. İki tanecik ya da daha
++         uzun bir belgeyi, kesinlikle bir dizenin dışında olan virgüllerden parçalara böler, her parçayı
++         kapsamdaki `Monitor`'ün bir göreviyle okur ve okuduklarını, tek bir ayrıştırıcının oluşturacağı
++         ağaçta düğümü düğümüne birleştirir. Geçerli JSON olmayan bir belge bütün olarak yeniden okunur; böylece
++         bildirilen `Parse.Error` sıralı ayrıştırıcınınkidir. Bir kesimin olması gereken yerin yakınında böyle bir
++         virgülü olmayan bir belge de öyle okunur; tek bir satırdaki uzun bir sayı dizisinde böyle bir virgül yoktur.
+
+% 2 1 0 08cbbc0f29d982ae10c42fc9106922f1
+
+% 3 1 0 1ef6139d74a0d4d507e12d6aa3931e3c
+
+% 4 1 0 07f755e70b26b74f0103978642facaaf
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 05a3e63ded981ef001d8142f081ea7e0
+
+% 0 1 0 137706b562d8dc7d0562e55fce0da524
+
+% 1 1 0 1a6fbeed1d0c35271a0d10a97909debb
+
+@ 0 3 0 15c77fd8ae6bdbe61e317d1633ea3560
++         `read[T in Json]` olarak okunan bir değer, bir `Json.Parsable` olsun ya da olmasın, tek bir
++         ayrıştırıcıyla okunur; `parsing.trackPositions` altında okunan bir belge de öyle:
++         `source.read[Json].as[T]` ağacı parçalar hâlinde okur, sonra da onu çözer.
+
+% 0 1 0 01a267e51553c4ca183c3c9d0965b4e0
+
+@ 0 8 0 1294edfa1272c180171dd10f1df49961
++     entry .default   hiçbiri içe aktarılmadığında kapsamda olan: `Sequential`
++     entry .Sequential   her belge bütün olarak, tek bir ayrıştırıcıyla okunur
++     entry .grain   başka bir değer verilmedikçe, bir parçanın en küçük uzunluğu: 32 kB
++         İki tanecikten kısa bir belge bütün olarak okunur.
++     entry .apply   en çok `parts` parçalı, hiçbiri `grain`'den kısa olmayan, görevleri kapsamdaki `Monitor`'ün olan bir `Parallelism`
++         `parts`, verilmedikçe işlemci sayısıdır; `grain` ise
++         `Json.Parallelism.grain`'dir. Bir belge, `parts`'tan azsa, içerdiği tanecik sayısı kadar
++         parçada okunur.
+
 @ 0 1 0 023a213db77d579e1bdb577fc117baf1
-+ entry .performanceTuning   iki `Json.Tuning`; her biri adıyla içe aktarılacak bir given
++ entry .performanceTuning   `Json.Tuning`'ler ve `Json.Parallelism`'ler; her biri adıyla içe aktarılacak bir given
 
 % 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-!       Whether the parser searches what is left of a long string with vectors: see
-!       `Json.Tuning`. Without an import the default is `Scalar`.
-!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
-!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
 @ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
 +       Ayrıştırıcının uzun bir dizeden geriye kalanı vektörlerle arayıp aramadığı: bkz.
-+       `Json.Tuning`. İçe aktarma olmadan varsayılan `Scalar`'dır.
++       `Json.Tuning`. İçe aktarma olmadan varsayılan `Scalar`'dır. Ayrıca `read[Json]`'un
++       uzun bir belgeyi aynı anda birkaç görevle okuyup okumadığı: bkz. `Json.Parallelism`. İçe
++       aktarma olmadan okumaz.
 +   entry .simdJsonParsing   `Json.Tuning.Simd`: uzun bir dizenin geri kalanı vektörlerle aranır
 +   entry .scalarJsonParsing   `Json.Tuning.Scalar`, varsayılan: `simdJsonParsing` içe aktarıldığı yerde onu geri getirir
+
+@ 0 4 0 1d901e61b402d65807cbe28bc00d8b65
++   entry .parallelJsonParsing   kapsamdaki `Monitor` için, işlemci sayısı kadar parçalı bir `Json.Parallelism`
++       Yalnızca bir `Monitor`'ün bulunduğu yerde, yani yalnızca `supervise` ya da bir görev içinde bir given'dır;
++       başka yerde varsayılan geçerli kalır ve bir belge bütün olarak okunur.
++   entry .sequentialJsonParsing   `Json.Parallelism.Sequential`, varsayılan: `parallelJsonParsing` içe aktarıldığı yerde onu geri getirir
 
 @ 0 1 0 051faaa658b949e9015affafcc566003
 + entry .equalities   iki `Json` değerini karşılaştırmanın başka bir yolu; adıyla içe aktarılacak bir given
@@ -268,3 +298,18 @@ jiku 2 language
 +     belgede bulunmayan zorunlu bir alan için `Reason.Absent` — bu yüzden bir
 +     `Tactic[Json.Error]` gerektirir; uyumsuz bir belge için `safely(json.verify[T])`
 +     `Unset` olur.
+
+@ 0 7 0 0d0195d313046c961eb2dac6f9517353
++       `Parser`, her `read[Json]`, `read[Json.Ast]`,
++       `j"…"` değişmezi ve doğrudan `read[T in Json]` çağrısının geçtiği tek geçişli JSON ayrıştırıcısıdır. Bir
++       `zephyrine.Cursor` üzerinde, `Data` için durumlu, özel bir yetenektir
++       (`caps.ExclusiveCapability, caps.Stateful`); bu yüzden girdide ilerleyen her metot bir `update def` olup yalnızca
++       özel bir `Parser^` başvurusu üzerinden çağrılabilir; iş parçacığı başına bir havuzda tek bir örnek yaşar ve
++       her ayrıştırmada sıfırlanır; böylece ayrıştırma hiçbir ayrıştırıcı ayırmaz ve geçici arabelleklerini ve
++       anahtar önbelleğini bir belgeden ötekine sıcak tutar.
+
+@ 0 4 0 1d373342296788511099109276864e82
++       Sıradan kod onu hiçbir zaman adlandırmaz. Kullanıcıya yönelik giriş noktaları `read[Json]` (ve
++       girdiyi önce birleştirmeden blok blok ayrıştıran, bir `Stream[Data]` ya da `Iterator[Data]` üzerindeki
++       `read[Json]`), `read[Json.Ast]` ve bir değeri bir `Json.Reader` aracılığıyla doğrudan belirteç
++       akışından okuyan `Json.Parsable` örnekleridir:

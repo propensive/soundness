@@ -30,6 +30,15 @@ jiku 2 language
 +         stabilire una connessione con un host il cui certificato non può essere convalidato, una
 +         `TlsAcceptance` meno rigida nell'ambito lo consente, esplicitamente.
 
+% 0 2 0 02eaaa2323ca2b930e8fdd54038c3827
+
+@ 0 5 0 12f666e8ce0278a11a2e5173d007f3a8
++       Un corpo si legge una volta sola: lo stream è un endpoint a proprietario unico sulla
++       connessione, per cui un secondo `receive[Text]` sulla stessa risposta lo trova esaurito.
++       Per la stessa ragione una risposta ottenuta con fetch è una capability, una
++       `Http.Response^`, che non può essere conservata come valore puro: ciò che `receive` ne
++       legge sì. `#map` ricava un lettore per un altro tipo da uno già disponibile.
+
 @ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
 + entry .udsHttpClient   l'`Http.Client onto Uds`: una richiesta, una risposta, sul socket
 +     In `telekinesis.jvm`. Serializza la richiesta con `requestTransmissible`, analizza la

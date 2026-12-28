@@ -1,9 +1,5 @@
 jiku 2 language
 
-@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  13 dosya sıralı stdlib koleksiyonları kullanır (2026-12-21, ölçüt derleyicinin kendi TreeMap'ini saymayı bıraktığında; bu, sekiz dosyanın adlandırdığı ve bizim hiçbir koleksiyonumuzun yerini alamayacağı bir ağaç dönüştürücüsüdür; onlarla birlikte 2026-12-21'de 21, ölçüt TrieMap'i core-9'a bıraktığında 2026-12-15'te 19; onunla birlikte 2026-12-15'te 22, 2026-12-06'da 32, 2026-10-21'de 31, 2026-09-25'te 32, 2026-08-01'de 16). 13'ün beşi en yakın anahtara ya da bir anahtar aralığına, biri en eski girdiye, geri kalanı ise yalnızca sıralı anahtarlarına ihtiyaç duyar
-+   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
-
 @ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
 +   baseline  lib çekirdeğinde 1921 while döngüsü, 1014 readUnchecked, 524 charAt (2026-12-23; 2026-12-06'da 1727, 993, 524; 2026-10-21'de, #2274 dondurulmuş Array'i tek değişmez dizi yaptıktan sonra 1669, 993, 514; 2026-09-25'te 1606, 476, 507)
 +   criterion  hiçbir koleksiyon kısmi bir dizinli apply sunmaz (issue #1666); kalan her while, doc/standards/loops.md'nin onayladığı bir biçimdir ve değişmezini adlandıran bir yorum taşır
@@ -31,9 +27,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  351 untrackedCaptures kullanımı (2026-12-23; 337 on 2026-12-06; 2026-10-21'de 385; 2026-10-08'de 484; 2026-10-07'de 507; 2026-09-25'te 468; 2026-08-01'de 288)
 
-!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
 @ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
-+   baseline  toplam 802 caps.unsafe kullanımı: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 etiketsiz (2026-12-23; 864 on 2026-12-06; 2026-10-21'de 928; 2026-10-07'de 1485; 2026-09-25'te 1436; 2026-08-01'de 929)
++   baseline  toplam 527 caps.unsafe kullanımı: 45 unsafeAssumeSeparate, 213 unsafeAssumePure, 36 unsafeErasedValue, 233 untrackedCaptures; 0 etiketsiz; etc/check-escape-count.py --categories'e göre toplam 2695 kaçışın 2053'ü gerekçe etiketi olmayan dönüştürmeler ve dizi sarmalayıcıları (2026-12-25; 2026-12-23'te 802; 2026-12-06'da 864; 2026-10-21'de 928; 2026-10-07'de 1485; 2026-09-25'te 1436; 2026-08-01'de 929)
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5
 +   baseline  31 modül, #2202'den beri her modülün varsayılanı olan settings.sep'ten daha zayıf bir seçeneğe iner: 19 test takımı ve 12 kıyaslama modülü, 30'u düz seçeneklere ve 1'i settings.cc'ye, her biri bir gerekçe yorumuyla (2026-12-23; 2026-10-21'de 447'de 12, 11'i düz seçeneklere ve 1'i settings.cc'ye; 2026-10-07'de 464'te 81; 2026-09-25'te 424'te 87)

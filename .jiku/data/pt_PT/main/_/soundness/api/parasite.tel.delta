@@ -14,6 +14,16 @@ jiku 2 language
 +       `Supervisor.Platform`, `Supervisor.Stack`, `Supervisor.Virtual`, `Supervisor.Adaptive`,
 +       `Supervisor.Pooled` e `Supervisor.Javascript`, cada uma o valor que um given `threads` entrega.
 
+@ 0 1 0 174687b7c5fa6c9b1488848dac30bf23
++       Assim, código escrito para `threads.virtualThreads` é executado em todas elas: o pedido é por
+
+@ 0 1 0 05b77962d9c73fab1acf6b8410a44522
++       que uma aplicação que não pode ditar a sua JVM deve usar, através de `threads.adaptiveThreads`.
+
+@ 0 2 0 08bd434fe296007317d2efe5fa693765
++       A instância de `Supervisor.Pooling`, selecionada por `threads.pooledThreads`. Na JVM, as suas
++       portadoras são threads virtuais, então uma tarefa que bloqueia a sua portadora não custa mais
+
 @ 0 7 0 1c12b411ebb42cea1e865838d40a251c
 +       A superfície mínima que a supervisão (`Worker#cancel`) e o despertar (`Promise`) exigem.
 +       Na JVM e no Scala Native, um fio envolve uma `Thread` (`.Threaded`); um supervisor

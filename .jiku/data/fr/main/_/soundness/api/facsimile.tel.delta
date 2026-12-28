@@ -50,3 +50,6 @@ jiku 2 language
 +       `useFont` nomme ensuite la police sur une page, en incorporant son programme si la
 +       fourniture est incorporée et en la déclarant par son nom si elle est standard, de sorte
 +       qu'un document ne nomme jamais une police que son lecteur ne peut pas afficher.
+
+@ 0 1 0 1591e6c7a11285b41c469cfce5d696f2
++           doc.setBookmarks(List(Pdf.Bookmark(t"Start", Pdf.Destination.Fit(Prim), Nil)))

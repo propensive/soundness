@@ -38,6 +38,53 @@ jiku 2 language
 +     entry #response   il messaggio inviato nella risposta di errore: i dettagli, o la descrizione del motivo
 +   entry .Registry   dove sono registrati gli handler di un server, prestato al blocco dato a `listen`
 
+@ 0 8 0 1a8b2c9fd9b9d0ac0da34aa65adb2251
++         Il bersaglio dei combinatori `rewrite`, come `Lsp.Registry` lo è di quelli del server.
++         Qui vivono due livelli di intercettazione: i riscrittori tipati (`rewrite.hover`,
++         `rewrite.capabilities`, `rewrite.diagnostics`, …) sono indicizzati per metodo e
++         agiscono su un payload decodificato, e gli hook grezzi (`rewrite.outbound`,
++         `rewrite.inbound`) agiscono su messaggi interi, compresi i metodi che questa libreria
++         non modella. Ciò che nessuno dei due copre viene inoltrato byte per byte. Una
++         capability esclusiva, confinata al blocco di registrazione; i combinatori registrano
++         attraverso i suoi metodi `update`, e `Proxy.run` legge ciò che è stato registrato una
++         volta, quando la registrazione è finita.
+
+@ 0 34 0 09ee10f0058c113216784cefc4bb0e54
++           Ciò che costruiscono `rewrite.hover` e gli altri combinatori tipati: `rewrite(json)`
++           prende una `Tactic[Json.Error]` a ogni chiamata, dal ciclo che lo applica, quindi
++           l'istanza che il proxy conserva non detiene alcuna tattica propria, e un payload che
++           non riesce a decodificare passa invariato — un hover `null`, per esempio, viene
++           inoltrato come il `null` che è.
++       entry #rewrite   il payload modificato, o un `Json.Error` sollevato attraverso la tattica data
++     entry .OutboundHook   il tipo di un hook `rewrite.outbound`: da `(Text, Json)` a un `Transit`
++         Un tipo funzione il cui insieme di cattura è `caps.any.only[Durable]`: un hook è conservato
++         per tutta la vita della sessione e gira sul listener, quindi può catturare il monitor, che
++         è durevole, ma né una tattica del codice che lo ha registrato né una capability
++         esclusiva. Un hook che solleverebbe un errore lo gestisce da sé, con `safely` o
++         simili.
++     entry .InboundHook   il tipo di un hook `rewrite.inbound`: da `(Optional[Text], Json)` a un `Transit`
++         Limitato come lo è `OutboundHook`.
++     entry .ConnectedHook   il tipo del blocco che `rewrite.connected` registra
++         Limitato come lo è `OutboundHook`; il blocco gira su un task proprio.
++     entry .run   esegue un proxy con un observer esplicito: ciò che chiama `Lsp.proxy`
++         `Proxy.run(upstream, observer)(register)`, con gli stessi requisiti contestuali di
++         `Lsp.proxy`. Il blocco viene eseguito una volta; poi le regole vengono lette dal
++         proxy, la sessione con `upstream` si apre, il blocco di `rewrite.connected` parte su un
++         task proprio, e il ciclo legge l'editor dallo standard input finché non è esaurito. I
++         messaggi dell'editor sono classificati per metodo e inoltrati con i loro id; quelli
++         del server sono intercettati da un listener che ritipizza ogni risposta secondo il
++         metodo della richiesta a cui risponde, applica il riscrittore corrispondente, e scrive
++         il risultato sullo standard output. Una risposta a una richiesta fatta dal proxy stesso
++         (il cui id è una stringa creata da obligatory) viene invece instradata al chiamante
++         che la attende, così non raggiunge mai l'editor.
++     entry #results   i riscrittori per le risposte, per metodo della richiesta a cui rispondono
++     entry #notices   i riscrittori per le notifiche e le richieste da server a client, per metodo
++     entry #outbound   registra l'hook `rewrite.outbound`
++         Prende un `Lsp.Proxy.OutboundHook`: una funzione che può catturare solo capability
++         durevoli, poiché il proxy la conserva per tutta la vita della sessione.
++     entry #inbound   registra l'hook `rewrite.inbound`, un `Lsp.Proxy.InboundHook`
++     entry #connected   registra il blocco `rewrite.connected`, un `Lsp.Proxy.ConnectedHook`
+
 @ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
 +   entry .Sessional   l'istanza di `Sessional` che apre una sessione con un `Lsp.Server`
 
@@ -99,3 +146,27 @@ jiku 2 language
 +     entry #Self   il soggetto: `Lsp.Server`
 +     entry #Result   ciò che la sessione presta: `Lsp.Connection^`
 +     entry #session   apre il canale verso un server, presta una connessione al blocco, e lo chiude dopo
+
+@ 0 6 0 0db9943c56be1d5408d27d60a1e514d0
++       `.result` e `.notification` sono le vie di fuga per un metodo senza combinatore, e
++       `.outbound`, `.inbound` e `.connected` sono gli hook sui messaggi interi. Un hook gira
++       sul thread che ha consegnato il messaggio che modifica, e questo decide come può usare
++       `upstream`: vedi `exegesis.upstream`. Un hook sopravvive al blocco di registrazione, quindi
++       può catturare solo capability durevoli — il monitor, e nessuna tattica né capability
++       esclusiva del codice che lo ha registrato.
+
+% 0 1 0 12830276509796da1208059fe10589bc
+
+@ 0 9 0 124eb884184be2c617fd391e665875d8
++ entry .upstream   la sessione del proxy con il server a monte, per domande proprie
++     `upstream` (che richiede un `Lsp.Proxy^` nell'ambito) è la `Lsp.Connection` che un proxy
++     mantiene sul server a cui inoltra: il modo in cui un hook chiede al server qualcosa che
++     l'editor non ha mai chiesto, tipicamente lo stato del progetto che solo il server conosce.
++     Le risposte tornano al chiamante che ha chiesto e non raggiungono mai l'editor. È un
++     metodo, non un valore, perché la registrazione avviene prima che il proxy abbia un server
++     con cui parlare: chiamarlo dentro il blocco di registrazione ma fuori da un hook, prima
++     che la sessione esista, è un panic. Chiamarlo non fa sì che un hook catturi il proxy:
++     legge la cella di sessione del proxy, che è un valore a sé. Ciò che solleva, un hook lo
++     gestisce da sé.
+
+% 0 1 0 08f7b8c9dcd2d65604466b4582d8faa1

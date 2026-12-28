@@ -1,106 +1,98 @@
 jiku 2 language
 
-@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
-+     Na strumieniu zdarzeń opierają się dwa widżety, każdy będący czystą maszyną stanów
-+     (zdarzenie na wejściu, nowy stan na wyjściu) sterowaną przez renderującą go
-+     `Interaction`: `LineEditor` dla jednego lub kilku wierszy tekstu oraz `SelectMenu` dla
-+     wyboru spośród opcji. Oba rysują przez `Board`, więc ten sam widżet renderuje się
-+     w wierszu przy kursorze (`Board.Inline`), na całym terminalu (`Board.Terminal`) lub wewnątrz
-+     panelu większego układu.
+@ 0 53 0 09afd5ca1c42832c08d8eb33e8f45ae2
++   entry .Event   każde zdarzenie, które dostarcza sesja terminala: naciśnięcie klawisza, raport lub sygnał
++       Unia `Keypress | Terminal.Info | Interrupt | WindowsSignal`. `Keypress` pochodzi
++       z clavichord, aby sterownik przeglądarki mógł nazwać naciśnięcie klawisza bez
++       zależności od biblioteki terminalowej; jest to unia, a nie zapieczętowany trait,
++       ponieważ typ w innym module nie może rozszerzać zapieczętowanego traitu z tego modułu.
++       Dopasowanie do niej jest nadal sprawdzane pod kątem wyczerpującości.
++   entry #in   standardowy strumień wejściowy sesji
++   entry #out   standardowy strumień wyjściowy sesji
++   entry #err   standardowy strumień błędów sesji
++   entry #keyboard   dekoder `Keyboard.Standard`, który zamienia wejście na zdarzenia
++       Jego `Keyboard.Lookahead` sprawdza bieżące wejście: samotny znak escape, po którym
++       natychmiast następuje dalsze wejście, rozpoczyna sekwencję, a taki, po którym przez
++       dziesięć milisekund linia milczy, jest klawiszem `Escape`.
++   entry #mode   czy tło terminala jest jasne, czy ciemne, jeśli wiadomo
++       `Optional[Brightness]`, odczytywany na początku sesji ze zmiennej środowiskowej
++       `TERMINAL_BG` (jako szesnastkowe składowe `rrrr/gggg/bbbb`) i uaktualniany, gdy
++       terminal odpowie na zapytanie wysyłane przez `terminalFeatures.backgroundColorFeature`.
++       Można go też przypisać.
++   entry #rows   wysokość terminala w wierszach, jeśli wiadomo
++       Uaktualniana przez każdy raport rozmiaru i sygnał zmiany rozmiaru, a w obrębie sesji
++       można ją przypisać: `terminal.rows = 10`.
++   entry #columns   szerokość terminala w kolumnach, jeśli wiadomo
++       Uaktualniana przez każdy raport rozmiaru i sygnał zmiany rozmiaru, a w obrębie sesji
++       można ją przypisać: `terminal.columns = 40`.
++   entry #knownColumns   szerokość terminala lub 80, dopóki jest nieznana
++       Zachowawcza wartość rezerwowa jest zamierzona: rysowanie dla terminala węższego niż
++       rzeczywisty jest nieszkodliwe, a założenie szerszego rozrzuca wyjście adresowane
++       bezwzględnie.
++   entry #knownRows   wysokość terminala lub 24, dopóki jest nieznana
++   entry #metrics   rozmiar i jasność terminala takie, jakie są teraz, jako osobna wartość
++       `Terminal.Metrics`, którego `rows`, `columns`, `mode`, `knownRows` i `knownColumns` są
++       własnymi wartościami terminala, odczytywanymi w chwili zapytania. Handler zmiany rozmiaru
++       i pompa wejścia uaktualniają je ze swoich wątków, więc są trzymane w komórkach
++       atomowych, a `Terminal.Metrics` jest zwykłą wartością: `Board` albo termcap zachowuje
++       ją, aby podążać za rozmiarem terminala bez zachowywania `Terminal`, który zostaje u
++       tego, kto czyta jego zdarzenia.
++   entry #cap   termcap sesji: ANSI, pełny kolor i bieżąca szerokość terminala
++   entry #stdio   standardowe strumienie sesji, niosące `#cap` jako swój termcap
++       `Stdio`, przez który pisze się do terminala, ze strumieniami `Console` i termcapem,
++       którego szerokość podąża za szerokością terminala. `terminalStdio` czyni go
++       instancją `Stdio` w zasięgu wszędzie tam, gdzie jest `Terminal`.
++   entry #events   przekaźnik, na który pompa wejścia i handler sygnałów umieszczają zdarzenia
++       `Relay[Terminal.Event]`. Aplikacja może umieszczać na nim własne zdarzenia – takie jak
++       `Terminal.Info.Redraw`, aby obudzić pętlę zdarzeń – a `interactive` zatrzymuje go, gdy
++       sesja się kończy, co kończy każdy iterator po nim.
++   entry #eventIterator   iterator po zdarzeniach sesji, w kolejności ich nadejścia
++       Każde wywołanie od nowa opróżnia wspólną kolejkę zdarzeń, więc dwa iteratory dzielą
++       zdarzenia między siebie, zamiast każdy widzieć je wszystkie. Iterator wyczerpuje się,
++       gdy kończy się wejście sesji.
++   entry #pumpInput   zadanie demona, które czyta standardowe wejście i dekoduje je na zdarzenia
++       Uruchamiane wraz z sesją, czyta znaki z wejścia `Console`, dekoduje je za pomocą
++       `#keyboard`, zapisuje każdy raport rozmiaru lub koloru tła i umieszcza każde zdarzenie
++       na `#events`. Jakkolwiek się zakończy – przez zamknięcie standardowego wejścia przez
++       sesję, koniec wejścia lub błąd dekodowania – zatrzymuje strumień zdarzeń, więc pętla po
++       zdarzeniach widzi koniec, zamiast blokować się na zawsze. `interactive` czeka na nie
++       przy likwidacji sesji.
 
-@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
-+   entry .apply   konsola nad podanymi standardowymi strumieniami, która nie otrzymuje sygnałów
-+   entry #stdio   standardowe strumienie konsoli
-+   entry #trap   rejestruje handler dla sygnałów, które otrzymuje konsola
-+       `PartialFunction[Signal, Signal.Response]`. `Terminal` rejestruje taki handler dla
-+       `WINCH` i `CONT`, aby śledzić zmiany rozmiaru, a każdy inny sygnał zamienia na
-+       zdarzenie. Konsola utworzona przez `Console(stdio)` odrzuca handler.
-
-@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
-+       Każdy renderer rysuje przez `Board`, pozycjonując wyłącznie przez `#move` i nigdy przez
-+       wypisywanie kodów sterujących, więc ten sam kod widżetu rysuje w wierszu przy kursorze
-+       (`Board.Inline`), na całym terminalu (`Board.Terminal`) lub w przyciętym obszarze
-+       większego układu. Współrzędne są lokalne dla powierzchni, są to liczone od zera
-+       `Ordinal`, kolumna przed wierszem.
-
-@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
-+       Gdy w kontekście jest `Terminal`, `.inlineBoard` w obiekcie towarzyszącym dostarcza nad
-+       nim `Board.Inline`; panel dostarcza własną planszę w bliższym zasięgu, który ma
-+       pierwszeństwo, i w ten sposób `LineEditor` wywołany wewnątrz panelu rysuje w jego
-+       obrębie.
-
-% 0 2 0 1fd5b96090916d12150998aa0323f9b9
-
-@ 0 14 0 000906e46bb331631cedb80750f5bd93
-+   entry .inlineBoard   przy `Terminal` w kontekście – `Board.Inline` przy jego kursorze
-+       W zasięgu niejawnym, więc widżet wywołany w bloku `interactive` rysuje w miejscu,
-+       przy znaku zachęty, bez żadnego importu.
-+   entry #width   szerokość powierzchni w komórkach
-+   entry #height   wysokość powierzchni w komórkach
-+   entry #move   przesuwa kursor do komórki, według kolumny, a potem wiersza
-+   entry #put   zapisuje tekst lub sformatowany tekst `Teletype` przy kursorze, przesuwając go
-+   entry #clear   czyści całą powierzchnię
-+   entry #clearLine   czyści bieżący wiersz od kursora dalej
-+   entry #cursor   pokazuje lub ukrywa kursor sprzętowy
-+   entry #showCaret   pozostawia widoczny kursor w komórce, gdy ramka zostanie narysowana
-+       Buforowana powierzchnia może przesuwać kursor podczas wypisywania ramki, więc widżet,
-+       który pokazuje karetkę, umieszcza ją po `#flush`.
-+   entry #flush   zatwierdza ramkę; nic nie robi na powierzchni, która nie jest buforowana
-
-@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
-+   entry .Inline   `Board` przy kursorze terminala, rysowana ruchem względnym, aby pozostawała przy znaku zachęty
-+     detail
-+         `Board.Inline` rysuje widżet w miejscu, w którym był kursor, gdy zaczynała: wiersz 0 to
-+         ta linia, a kolumna 0 jej lewa krawędź, a każdy `#move` staje się względnym ruchem
-+         pionowym i bezwzględną kolumną, więc widżet przerysowuje się sam na sobie, a nie na górze
-+         ekranu, a historia przewijania nad nim pozostaje nietknięta. Śledzi własny kursor,
-+         licząc znak nowego wiersza lub zawinięcie przy `#width` jako przejście do następnego
-+         wiersza. `put` dla `Teletype` zapisuje jego zwykły tekst.
-
-@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
-+         Gdy w kontekście jest `Terminal`, `Board.inlineBoard` dostarcza nad nim taką planszę,
-+         więc to jej używają `LineEditor` i `SelectMenu` w bloku `interactive`.
-+     refer profanity.Board
-+     entry .apply   plansza w wierszu nad terminalem, o jego znanej szerokości i wysokości
-+     entry #width   szerokość, przy której tekst się zawija
-+     entry #height   wysokość, z jaką utworzono planszę
-
-@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
-+   entry .Terminal   `Board` nad całym terminalem, z pozycjonowaniem bezwzględnym i bieżącym rozmiarem
-+     detail
-+         Każdy `#move` jest bezwzględnym położeniem kursora, więc plansza jest całym ekranem,
-+         czego potrzebuje interfejs pełnoekranowy na ekranie alternatywnym. Nie śledzi własnego
-+         kursora, pozwalając terminalowi przesuwać go podczas zapisywania tekstu, i odczytuje swój
-+         rozmiar, gdy ktoś o niego pyta, więc podąża za zmianą rozmiaru.
-
-% 0 4 0 196581284c3bedb81465f6d8b031b50b
-
-% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
-
-!         The board captures its terminal only to read its size, so its capture set is
-!         `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
-!     refer profanity.Board
-!     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
-!         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
-!         time it is asked its size, and writes through the terminal's `Stdio`.
-!         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
-!         context.
 @ 0 9 0 1656b034cc528a6e0b9b16eb70a0270b
-+         Plansza przechwytuje swój terminal tylko po to, by odczytywać jego rozmiar, więc jej
-+         zbiór przechwyceń to `{terminal.rd, caps.any}`: funkcje rozmiaru przekazane do
-+         konstruktora mogą tylko odczytywać.
++         Plansza odczytuje swój rozmiar z `Terminal#metrics` terminala, które są osobną
++         wartością, i nie trzyma niczego z terminala: pętla zdarzeń może pobierać zdarzenia
++         terminala przez `Terminal#eventIterator`, podczas gdy na planszy się rysuje.
 +     refer profanity.Board
 +     entry .apply   plansza nad terminalem, o bieżącym rozmiarze, lub plansza o stałym rozmiarze nad `Stdio` w zasięgu
 +         `Board.Terminal(terminal)` odczytuje `Terminal#knownColumns` i `Terminal#knownRows`
 +         za każdym razem, gdy pyta się ją o rozmiar, i pisze przez `Stdio` terminala.
 +         `Board.Terminal(width, height)` ma stały rozmiar i pisze przez `Stdio` w kontekście.
 
-% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+@ 0 17 0 1efdf1ed4b7027e1096ef7bf200a7fd1
++   entry .selectMenu   rysuje `SelectMenu` na `Board` w zasięgu, jedną opcję na wiersz, z `>` przy bieżącej
++       Ukrywa kursor, gdy menu jest wyświetlane, przerysowuje całe menu przy każdej zmianie –
++       licząc opcję szerszą niż plansza jako tyle wierszy, na ile się zawija – a gdy menu
++       otrzyma odpowiedź, czyści je i przywraca kursor. Potrzebuje `Showable` dla opcji.
++   entry .lineEditor   rysuje `LineEditor` na `Board` w zasięgu, z karetką, zawijając szeroki tekst
++       Przerysowuje tekst edytora w każdej ramce i umieszcza karetkę tam, gdzie wskazuje
++       `LineEditor.cursorPosition`, licząc osadzone znaki nowego wiersza, zawijanie i znaki
++       szerokie; zatwierdza zgodnie z decyzją `LineEditor.Mode` edytora, a po otrzymaniu
++       odpowiedzi przechodzi do nowego wiersza pod tekstem.
++   entry #before   wywoływana raz przed narysowaniem pierwszego stanu; domyślnie nic nie robi
++   entry #render   rysuje stan, mając dany stan narysowany przed nim, jeśli taki był
++   entry #after   wywoływana raz, gdy widżet otrzyma odpowiedź lub zostanie odrzucony, ze stanem, w którym się zakończył; domyślnie nic nie robi
++   entry #result   odpowiedź, jaką daje stan końcowy
++   entry #submits   czy zdarzenie zatwierdza widżet w jego bieżącym stanie; domyślnie `Enter`
++   entry #react   zmienia stan w odpowiedzi na zdarzenie, zanim zobaczy je widżet; domyślnie nic
++       Wywoływana dla każdego zdarzenia, które ani nie zatwierdza, ani nie odrzuca. Interakcja,
++       która uzupełnia słowo przy `Tab`, ją przesłania:
 
-% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
-
-@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
-+   entry .Response   jak odpowiada handler sygnału: `Accept`, `Reject` lub `Defer`
-+       `Accept` mówi, że handler obsłużył sygnał; `Reject` – że nie, więc stosuje się domyślną
-+       akcję sygnału (launcher, który nie przekazuje sygnału do żadnego handlera, odpowiada
-+       `Reject`); `Defer` – że sygnał zostanie obsłużony później.
+@ 0 7 0 0cc18581a08146fc0e531b59a0d5d7ab
++   entry #recur   pętla zdarzeń: renderuje, odczytuje zdarzenie i zatwierdza, odrzuca lub kontynuuje
++       Zwykle nie wywołuje się jej bezpośrednio: `#apply` wywołuje ją po `#before`. Zwraca stan,
++       w którym pętla się zakończyła, wraz z tym, czy ten stan został zatwierdzony, co `#apply`
++       przekazuje do `#after`.
++   entry #apply   uruchamia widżet nad iteratorem zdarzeń, od stanu początkowego do odpowiedzi lub `Unset`
++       `interaction(events, state)(step)`, gdzie `step` tworzy następny stan ze stanu
++       i zdarzenia – `_(_)` dla `Question`, którego `apply` jest właśnie tym krokiem. Wywołuje
++       `#before`, uruchamia pętlę, a następnie `#after`.

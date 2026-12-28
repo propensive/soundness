@@ -3,13 +3,8 @@ jiku 2 language
 @ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
 +         label Sebuah rentang berwarna, bersarang di dalamnya
 
-!         An `anticipation.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
-!         what `Text.build`-style construction uses for teletypes: inside `Teletype.Builder().build`,
-!         `append` adds a `Teletype`, a `Text` (unstyled) or a `Char`, and the result is
-!         compressed to runs where that helps. Hyperlinks and insertions are shifted to their
-!         new positions as pieces are appended.
 @ 0 5 0 08c666663f7b16ff107886c341aba3e1
-+         Sebuah `anticipation.Builder[Teletype]`, yaitu yang dikembalikan `Teletype.textual.builder` dan
++         Sebuah `anticipation.Draft[Teletype]`, yaitu yang dikembalikan `Teletype.textual.builder` dan
 +         yang dipakai konstruksi bergaya `Text.build` untuk teletype: di dalam
 +         `Teletype.Builder().build`, `append` menambahkan sebuah `Teletype`, sebuah `Text` (tanpa
 +         gaya), atau sebuah `Char`, dan hasilnya dimampatkan menjadi deret bila hal itu membantu.
@@ -26,42 +21,8 @@ jiku 2 language
 +     Sebuah object yang instans `Stylize[Bold.type]`-nya (`Ansi.bold`) menyetel `bold` pada
 +     `TextStyle` yang sedang berlaku. Pada `Termcap` polos ia tidak dirender menjadi apa pun.
 
-!   entry .Transform   a `TextStyle -> TextStyle` function: what a `Stylize` instance produces
-!   entry .strip   the text with every ANSI escape sequence removed
-!       Matches `\e[` followed by parameters and a final byte in `@`–`~`, and deletes each
-!       match, leaving the characters that would have been printed. The `unstyled` extension
-!       is usually preferable: it matches only complete CSI sequences (`csi.pattern`).
-!   entry .escape   the `Stylize` instance for `Escape`: the raw pair is inserted around the span
-!   entry .chromatic   the `Stylize` instance for any `Chromatic` color: the span's foreground
-!       `e"${WebColors.Red}(text)"` colors the text red with no `Fg` wrapper; an `rgb"…"` literal
-!       or a `Chroma` works the same way.
-!   entry .bg   the `Stylize` instance for `Bg`: the span's background
-!   entry .fg   the `Stylize` instance for `Fg`: the span's foreground
-!   entry .bold   the `Stylize` instance for `Bold`
-!   entry .italic   the `Stylize` instance for `Italic`
-!   entry .underline   the `Stylize` instance for `Underline`
-!   entry .strike   the `Stylize` instance for `Strike`
-!   entry .conceal   the `Stylize` instance for `Conceal`
-!   entry .reverse   the `Stylize` instance for `Reverse`
-!   entry .faint   the `Stylize` instance for `Faint`
-!   entry .doubleUnderline   the `Stylize` instance for `DoubleUnderline`
-!   entry .blinkSlow   the `Stylize` instance for `BlinkSlow`
-!   entry .blinkFast   the `Stylize` instance for `BlinkFast`
-!   entry .overline   the `Stylize` instance for `Overline`
-!   entry .hyperlink   the substitution for `Hyperlink`: the span becomes an OSC 8 link
-!       Labeled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a
-!       link frame rather than a style frame.
-!   entry .Input   what a substitution into `e"…"` becomes: text, markup, a raw escape pair or a hyperlink
-!       An enum of four cases. `TextInput(text: Teletype)` is a value shown as text, appended
-!       with its styling combined under the prevailing style; `Markup(transform: Transform)` is
-!       a `Stylize` value, pending until the next character decides whether it opens a span;
-!       `Escape(on: Text, off: Text)` — the type the package alias `Escape` names — is a raw
-!       pair; `Hyperlink(url: Text)` opens a link. `Runtime.insert` feeds one to a `State`.
-!   entry .Pending   a markup, link or escape substitution waiting to see whether a bracket follows it
-!       The parser's one-token lookahead, as an enum: `Style(transform)`, `Link(url)` or
-!       `Escape(on, off)`. The next character resolves it — an opening bracket pushes a frame,
-!       a backslash cancels it, and anything else applies it to the rest of the enclosing span.
-!   entry .Frame   an open span on the parser's stack, with the bracket which will close it
+% 0 4 0 13310f1b4c9dd3b90511633bf8c10e48
+
 @ 0 36 0 02c216c9ffb61d9e0183e08b373a3a44
 +   entry .Transform   fungsi `TextStyle -> TextStyle`: hasil dari sebuah instans `Stylize`
 +   entry .strip   teks dengan setiap escape sequence ANSI dihapus
@@ -95,13 +56,44 @@ jiku 2 language
 +       `Markup(transform: Transform)` adalah nilai `Stylize`, yang tertunda hingga karakter
 +       berikutnya menentukan apakah ia membuka rentang; `Escape(on: Text, off: Text)` — tipe
 +       yang dinamai oleh alias paket `Escape` — adalah pasangan mentah; `Hyperlink(url: Text)`
-+       membuka tautan. `Runtime.insert` memberikan salah satunya kepada sebuah `State`.
++       membuka tautan. `Runtime.admit` memberikan salah satunya kepada sebuah `State`.
 +   entry .Pending   substitusi markup, tautan, atau escape yang menunggu apakah ada kurung yang mengikutinya
 +       Lookahead satu token milik parser, sebagai enum: `Style(transform)`, `Link(url)` atau
 +       `Escape(on, off)`. Karakter berikutnya menentukannya — kurung pembuka mendorong sebuah
 +       frame, garis miring terbalik membatalkannya, dan karakter lain apa pun menerapkannya pada
 +       sisa rentang yang melingkupinya.
 +   entry .Frame   rentang terbuka di tumpukan parser, dengan kurung yang akan menutupnya
+
+@ 0 28 0 01edcd983c570ac71c5ac5d0c78d76df
++         Satu `State` dibuat per interpolasi oleh `Runtime.initial`, diisi oleh `Runtime.parse` dan
++         `Runtime.insert`, yang masing-masing mengonsumsi state itu dan mengembalikannya,
++         sebagaimana ekspansi sebuah interpolasi merangkaikannya (`Runtime.advance` dan
++         `Runtime.admit` melangkahkan state yang disimpan), dan diubah menjadi `Teletype` oleh
++         `Runtime.complete`. Objek ini adalah kapabilitas eksklusif, dan sekali pakai: program yang
++         membangun teletype secara manual sebaiknya memakai `Teletype.Builder`, yaitu akumulator
++         yang sama tanpa penguraian kurung.
++     entry #plain   karakter-karakter sejauh ini
++     entry #styles   kata gaya setiap karakter sejauh ini
++     entry #hyperlinks   hyperlink yang dibuka sejauh ini, menurut posisi
++     entry #insertions   escape sequence mentah sejauh ini, menurut posisi
++     entry #last   substitusi yang menunggu kurungnya, jika ada
++     entry #stack   rentang-rentang terbuka, yang terdalam lebih dulu
++     entry #styleStack   gaya yang berlaku di luar setiap rentang gaya yang terbuka, yang terdalam lebih dulu
++     entry #currentStyle   gaya yang akan dipakai karakter berikutnya
++     entry #linkArmed   apakah karakter berikutnya membuka atau menutup hyperlink
++     entry #appendChar   menambahkan satu karakter dengan gaya saat ini
++     entry #appendChars   menambahkan teks, setiap karakternya dengan gaya saat ini
++     entry #appendTeletype   menambahkan teletype, gaya setiap karakternya digabungkan di bawah gaya saat ini
++         Gaya dalam menang bila ia menetapkan warna, dan flag atribut dari keduanya
++         dipertahankan, sebagaimana didefinisikan oleh `StyleWord.combine`; hyperlink dan
++         sisipan milik teletype itu digeser ke posisi barunya.
++     entry #addInsertion   mencatat escape sequence mentah yang dikeluarkan sebelum karakter pada suatu posisi
++     entry #pushStyleFrame   membuka rentang bergaya: menyimpan gaya saat ini dan menerapkan sebuah transformasi
++     entry #pushLinkFrame   membuka rentang hyperlink pada posisi saat ini
++     entry #pushEscapeFrame   membuka rentang escape mentah, dengan menyisipkan sequence `on`-nya
++     entry #popFrame   menutup rentang terdalam, memulihkan gaya atau menyisipkan sequence `off`
++     entry #applyOnce   menerapkan transformasi pada gaya saat ini tanpa rentang yang menutupnya
++   entry .Runtime   parser: memberikan bagian literal dan substitusi kepada sebuah `State`, lalu menyelesaikannya
 
 @ 0 3 0 1934e57a30138063146af9984b82884a
 +         Fungsi-fungsi yang pemanggilannya dikeluarkan oleh makro `e"…"`, dan yang juga

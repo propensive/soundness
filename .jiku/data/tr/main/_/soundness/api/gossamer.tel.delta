@@ -1,5 +1,17 @@
 jiku 2 language
 
+@ 0 10 0 1bb7c55c05a07a9607b6642c7aa2f988
++     - `gossamer.core` — `Text`'in işlemleri, `t"…"`, `txt"…"` ve `a"…"`, `Textual`,
++       `Draft` ve `Text.build`, `Cuttable` ve `Joinable`, `Writing` ve `Grapheme`, `Ascii`,
++       `Decimalizer`, `Numerous`, `CaseSensitivity`, `Collation`, `Proximity` ile `caseSensitivity`,
++       `collations`, `proximities` ve `decimalConverters` seçim paketleri.
++     - `gossamer.codec` — `distillate`'e bakan yarı: baytları bir `Charset` üzerinden `Text`'e
++       çözen `textDecodable` ve enum durumlarını kebab, snake, camel ya da Pascal biçiminde
++       adlandıran `enumIdentification` paketi. Yalnızca metne ihtiyaç duyan bir modül
++       `distillate`'e bağımlı olmasın diye ayrılmıştır.
++     - `gossamer.lexicon` — bir sözcük dağarcığı üzerinde benzerlik araması için bir BK ağacı olan
++       `Lexicon` ve tam ve önek araması için yoğun bir trie olan `Dictionary`.
+
 @ 0 5 0 1eae377eabd596c00ee5438188bdb302
 + entry .a   `a"…"` interpolatörü: kod derlenirken ASCII olduğu denetlenen bir `Ascii` bayt dizesi
 +     `a"hello"` bir `Ascii`'dir: değişmezin karakterlerini her biri bir bayt olarak tutan
@@ -7,19 +19,85 @@ jiku 2 language
 +     character_) ve değişmezin başında değil, o karakterin kaynaktaki kendi konumunda
 +     bildirilir. Yerine koymaların kendileri de `Ascii` değerleridir ve araya eklenir.
 
-! entry .append   appends a value to the contextual `Builder`, inside a `build` block
-!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
-!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
-!     is (converted to the builder's type), a `Char` as one element, and anything else through
-!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
-!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 0a8486958777989e0c105c2f4ec71f77
++       `textual is Textual`, `textual` türünün uzunluğu bilinen bir karakter dizisi olduğunu
++       söyler; bu dizi dilimlenebilir, eşlenebilir, aranabilir, birleştirilebilir, bir `Draft` içinde
++       oluşturulabilir ve düz `Text` olarak metne dönüştürülebilir. Gossamer'daki her genel işlem — `cut`, `join`, `words`,
++       `lower`, `trim`, `pad`, `capitalize`, `uncamel`, `pinpoint`, `chomp`, … — `Textual` örneği
++       olan bir alıcı üzerinde bir genişletmedir; böylece yeni bir metinsel tür, companion nesnesinde
++       tek bir örnek sağlayarak sözcük dağarcığının tamamını edinir.
+
+% 0 1 0 19c11cdd3e13031718cae9f38e3104cf
+
+@ 0 39 0 0a7a2bebca521c3414e04732624dc3c7
++   entry .apply   `Textual[textual](text)`: bir `Text`'i herhangi bir metinsel türe dönüştürür
++       `#apply`'ın açık biçimi: `Textual[Teletype](t"plain")` düz metni biçemsiz, biçemli bir
++       değer olarak sarar; `Textual[Text](text)` ise birim dönüşümdür.
++   entry .text   `Text`'in kendisi için `Textual` örneği; öğeleri `Char`, `Show` için `Showable`
++       Uzunluk, erişim, `indexOf`, `segment` ve `map` doğrudan alttaki `String`'e gider;
++       oluşturucu bir `TextBuilder`'dır.
++   entry .concatenable   her metinsel türde `Textual#concat` aracılığıyla `left + right`
++       Her metinsel türe `+` işlecini veren `Concatenable` given'ı. `Textual`'ın bir companion
++       given'ıdır, bu yüzden her `textual: Textual` için bulunur.
++   entry #Result   öğe türü: `Text` için `Char`, `Ascii` için `Byte`, `Writing` için `Grapheme`
++   entry #Show   bir değerin bu türden bir oluşturucuya eklenebilmesi için gereken tür sınıfı
++       `Text`, `Ascii` ve `Writing` için `Show[value]`, `value is Showable` biçimindedir; biçemli bir
++       tür daha zengin bir tane seçebilir. Bir `Text.build` bloğundaki `append`, ne `Text` ne de
++       `Char` olan her şey için bunu gerektirir.
++   entry #Segment   bu metnin bir diliminin türü: metnin kendi türü
++   entry #Operand   dizin türü: `Ordinal`
++   entry #show   bir değeri `#Show` aracılığıyla bu metinsel tür olarak metne dönüştürür
++   entry #apply   düz bir `Text`'i bu metinsel türe dönüştürür
++   entry #single   tek bir `#Result`'tan tek öğeli bir metin
++   entry #fromChar   bir `Char`'a karşılık gelen `#Result` öğesi
++   entry #classTag   metinsel türün `ClassTag`'i; bu türden diziler ayırmak için
++   entry #length   öğe sayısı: karakterler, baytlar ya da grafemler
++   entry #text   bir değerin düz `Text`'i; biçemleri atılmış olarak
++   entry #map   her öğeye bir fonksiyon uygulanmış yeni bir metin
++   entry #empty   bu türün boş değeri
++   entry #concat   tek bir değerde birleştirilmiş iki değer
++   entry #access   bir sıra konumundaki öğe; aralıkta olup olmadığı denetlenmez
++   entry #contains   bir sıra değerinin metinde geçerli bir konum olup olmadığı
++   entry #indexOf   bir alt dizenin `start` konumunda ya da sonrasında ilk geçtiği konum, ya da `Unset`
++       `offsetOf`, `contains` ve `tally` işlemlerinin altındaki temel işlem. Metinsel tür ne olursa
++       olsun alt dize her zaman düz `Text`'tir.
++   entry #lastIndexOf   bir alt dizenin son geçtiği konum, ya da `Unset`
++       Varsayılan olarak tekrarlanan `#indexOf` çağrılarıyla bir taramadır; `Text`'in örneği bunu
++       `String` temel işlemiyle geçersiz kılar. Boş bir alt dize `Unset`'tir.
++   entry #builder   bu tür için yeni bir `Draft`; isteğe bağlı olarak boyutlandırılmış
++   entry #segment   bir metnin sıra değerlerinden oluşan bir `Interval` üzerindeki dilimi; metnin sınırlarına kırpılmış
++       Sonun ötesine uzanan bir aralık kısaltılır, sonun ötesinde başlayan bir aralık ise
++       boştur; ikisi de başarısız olmaz.
++   entry #zero   `Zeroic` tür sınıfının adlandırdığı biçimiyle boş değer
+
 @ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
-+ entry .append   bir `build` bloğu içinde, bağlamsal `Builder`'a bir değer ekler
-+     `Text.build` ya da `Builder#build` içinde, bir `Builder[textual]` değerinin `builder`
-+     bağlamsal değeri olarak kapsamda olduğu yerlerde kullanılan paket düzeyinde bir inline metot. Bir `Text`
-+     olduğu gibi (oluşturucunun türüne dönüştürülerek), bir `Char` tek bir öğe olarak, geri kalan
-+     her şey ise oluşturucunun `Textual#Show` tür sınıfı — `Text` için `Showable` — aracılığıyla
++ entry .append   bir `build` bloğu içinde, bağlamsal `Draft`'a bir değer ekler
++     `Text.build` ya da `Draft#build` içinde, bir `Draft[textual]` değerinin bloğun
++     bağlamsal değeri olduğu yerlerde kullanılan paket düzeyinde bir inline metot. Bir `Text`
++     olduğu gibi (taslağın türüne dönüştürülerek), bir `Char` tek bir öğe olarak, geri kalan
++     her şey ise taslağın `Textual#Show` tür sınıfı — `Text` için `Showable` — aracılığıyla
 +     eklenir; böylece metne dönüştürülemeyen bir değer bir `toString` yerine bir derleme hatasıdır.
+
+@ 0 2 0 1b2ab775e6dd29bd1328259233ea164b
++ entry .appendln   bağlamsal `Draft`'a bir değer ve ardından bir satır sonu ekler
++     `append` gibidir, ardından `'\n'` gelir.
+
+@ 0 6 0 0de5abb271280d4319f9f7380484ef0f
++ entry .build   `Text.build` bir `TextBuilder`'ı bir blokla sınırlar; `Array.build` yeni bir diziyi doldurur
++     Üç genişletme aynı adı paylaşır. `Text.build { … }` bloğu bağlamsal taslağı olarak yeni
++     bir `TextBuilder` ile çalıştırır — içindeki `append` ve `appendln` o taslağa yazar — ve
++     oluşturulan metni döndürür; eldeki bir `Draft` ile `draft.build { … }` de aynısını yapar. Bloktan
++     çağrılan bir metot taslağı `(using draft: TextBuilder^)` olarak alır. Böylece birçok parçadan
++     bir araya getirilen bir metin, görünür bir değişebilir değer olmadan yazılır:
+
+@ 0 7 0 1afad5005f6cb7520ab35424e2797956
++   entry .textual   her `Textual` tür, `Draft`'ı aracılığıyla `Joinable`'dır
++   entry .message   `Message`'lar birleştirmeyle birleşir
++   entry .list   `List[element]`'ler birleştirmeyle tek bir `List`'te birleşir
++   entry .chain   `Chain[element]`'ler tek bir `Chain`'de birleşir
++   entry .sequence   `Sequence[element]`'ler tek bir `Sequence`'te birleşir
++   entry .set   `Set[element]`'ler birleşimle tek bir `Set`'te birleşir
++   entry .Source   `join`'in alıcı tarafı: öğelerine kadar dolaşılan bir koleksiyon
 
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   metinsel bir değeri bir sıra konumunda böler ve oradaki öğeyi atar
@@ -42,6 +120,11 @@ jiku 2 language
 % 3 1 0 15290546c104983a1fc37e560251f6cf
 
 % 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 3 0 11aad7f3bc590346013f2cf04e59a8b6
++     İnceltme gösterildiği gibi parantez içine alınmalıdır, yoksa süslü parantezler given'ın gövdesi olarak ayrıştırılır.
++     Ters çevirme, sonucu türün `Draft`'ı aracılığıyla öğe öğe oluşturur; böylece biçemli bir
++     metin biçemli kalır.
 
 @ 0 4 0 01e40db908ab868d16ad876504ca89e3
 +       Bir sözlükçe her terimi bir değere eşleyebilir (`Lexicon(Map(t"colour" -> Color.Blue))`);

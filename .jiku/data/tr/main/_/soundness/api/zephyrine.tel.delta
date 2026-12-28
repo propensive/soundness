@@ -12,6 +12,30 @@ jiku 2 language
 +     bileşen olan `zephyrine.layout`, `Structural`, `ByteOrder` ve `byteOrders` seçim
 +     paketini tutar.
 
+@ 0 22 0 09ea259e02fc7a57129b70f4164c5dc2
++         `Offset(line, column)` iki sıra sayısını bir `Long` içine paketler; `Cursor#offset(mark)` bir işaret
++         alındığında kaydedilen ofseti arar; böylece `cue`, konumla birlikte satırı ve
++         sütunu da geri yükler. Ofsetler paketlenmiş değerlerine göre karşılaştırılır. `Offset`
++         ayrıca paket düzeyinde `zephyrine.Offset` olarak dışa aktarılır.
++     entry .apply   her ikisi de sıra sayısı olan bir satır ve bir sütundan oluşan ofset
++     entry .comparable   ofsetler paketlenmiş değerlerine göre karşılaştırılır
++   entry .absolute   bir `Mark`'ın mutlak akış ofseti, `Long` olarak
++   entry .line   bir `Offset`'in satırı, sıra sayısı olarak
++   entry .column   bir `Offset`'in sütunu, sıra sayısı olarak
++   entry .Held   bir tutmanın açık olduğunun tanığı; `mark` için gereklidir
++       Durumsuz bir belirteç: `Cursor#mark` bir `using` belirteci alır ve bunu yalnızca `Cursor#hold` ile
++       `Cursor#lookahead` sağlar; böylece bir işaret yalnızca kompaktlamanın işaretlenmiş bölgeyi atamayacağı
++       yerde alınabilir. Tek bir örnek her tutmaya hizmet eder ve bu örnek herkese açık değildir. Her imlecin
++       bunun için kendine ait bir türü vardır, `cursor.Held`; bu yüzden bir imlecin bir tutmasının belirteci
++       başka bir imlecin belirteci değildir.
++   entry .unsafeHeld   tutma olmadan bir imlecin belirteci; kendi tutmasını açık tutan bir ayrıştırıcı için
++       `using Unsafe` ve belirtecin ait olduğu imlecin belirteç türünü alır:
++       `Cursor.unsafeHeld[cursor.Held]`. Tek bir tutma açan ve kendi yöntemlerinden işaret alan, işarete dönen ve
++       aradaki öğeleri alan bir ayrıştırıcı, belirteci bunların her birine parametre olarak geçiremez;
++       bunu çağıran, o imleçte bir tutmanın açık olduğuna kefil olur.
++   entry .Loader   yükleyici thunk türü: `() => Optional[data]`, her çağrıda bir öbek ve sonda `Unset`
++   entry .Filler   öbek protokolünü atlayarak doğrudan imlecin arabelleğine yazan bir yeniden doldurma stratejisi
+
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   `lend`'in az önce gösterdiği öğelerden belirli bir sayıda tüketir, satır ve sütunu doğru tutar
 +       Hiçbir zaman `lend`'in gösterdiğinden fazlasını tüketmez ve hiçbir zaman yeniden doldurmaz; bu yüzden
@@ -19,6 +43,57 @@ jiku 2 language
 +       işlediğini almanın güvenli yoludur.
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 30 0 1a4ba386f6db014e1d8de1b83b27a353
++   entry #consume   bir dize sabitini öğe öğe eşleştirir; ilk uyuşmazlıkta `otherwise` çalıştırır
++       Bir makro: `cursor.consume(fail())("--")`, sabit olması gereken dizgedeki her karakter için
++       tek bir `next()` ve karşılaştırmaya açılır. Her karakter bir `next()` *sonrasında*
++       karşılaştırılır; bu yüzden çağrıldığında imleç sabitten önceki öğenin üzerinde durmalıdır
++       ve sonrasında sabitin son karakterinin üzerinde durur. Her adım `next()` kullandığından
++       canlı bir akışta bir iletinin son baytları için güvenli değildir.
++   entry #Identity   yalnızca bu imlece ait olan, belirtecinin bir başkasınınkinden ayırt edilmesini sağlayan bir tür
++   entry #Held   bu imlecin bir tutmasının belirtecinin türü
++       Yalnızca bu imlecin sahip olduğu bir türdeki `Cursor.Held`; böylece `first.Held` ve
++       `second.Held` iki ayrı türdür: `#hold` ve `#lookahead` onu verir; `#mark`, `#cue`,
++       `#grab`, `#slice`, `#clone` ve `#offset` ise onu alır. Bu yüzden bir imlecin işareti, her birinin
++       bir tutması içinde bile, başka bir imleçte tür hatasıdır.
++   entry #mark   bir tutma içinde alınan, `Cursor.Mark` olarak geçerli konum
++       İmlecin belirtecini, yani yalnızca `#hold` ve `#lookahead`'in sağladığı bir `cursor.Held`'i gerektirir.
++       İşaret bu belirteçle damgalanır, türü `Cursor.Mark in held.type` olur; `#cue`,
++       `#grab`, `#slice`, `#clone` ve `#offset` yalnızca kendilerine verilen tutmanın işaretini kabul eder:
++       bir tutmadan saklanan işaret, başka bir tutmada tür hatasıdır; başka bir imlecin işareti de
++       öyledir. Satırlama etkinken satır ve sütun, kutulanmamış paralel dizilerde işaretin yanına
++       kaydedilir; böylece `#cue` onları geri yükleyebilir.
++   entry #offset   bir işaret alındığında kaydedilen, bir tutma içinde okunan satır ve sütun
++   entry #cue   imleci bir işarete döndürür, satırını ve sütununu geri yükler
++       İşaret geçerli tutmanın işareti olmalıdır, türü de bunu söyler, çünkü yalnızca tutulan bir
++       bölgenin hâlâ arabellekte olması güvence altındadır. Kendisine işaret verilen bir yöntem,
++       imlecin belirtecini ondan önce alır:
++       `def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`.
++   entry #hold   arabelleği geçerli konumdan itibaren sabitleyerek bir eylem çalıştırır; böylece işaret alınabilir
++       En dıştaki tutmanın başlangıcından bitişine dek kompaktlama tutmanın başlangıcından sonraki hiçbir şeyi
++       atamaz; böylece içeride alınan her işaret hâlâ arabellektedir; iç içe tutmalar
++       dıştaki sabitlemeyi paylaşır. En dıştaki döndüğünde tutmalar kapatılır ve işaretler serbest bırakılır.
++       Çok uzun bir bölgeyi kapsayan bir tutma, bölgenin tamamını bellekte tutar.
+
+@ 0 5 0 1c3ec395888f650d099864db004b9d10
++   entry #lookahead   bir eylemi bir tutma içinde çalıştırır ve imleci girişte bulunduğu yere geri döndürür
++       Tüketmeyen bir ileri bakış. Eylemin içinde işaret alınabilir; eyleme imlecin belirteci
++       `#hold`'un verdiği gibi verilir ve sonuç ne olursa olsun çıkışta imleç geri döndürülür;
++       böylece sonraki ayrıştırma aynı öğeleri görür. Dıştaki bir tutmanın içinde, dıştaki
++       işaretler korunur.
+
+% 2 1 0 14e0bbd9b1022ef40602c80aa8e04808
+
+% 3 1 0 1dc2a452ccbd928607523c14f8c47af9
+
+% 0 1 0 1a54513798c566c9110629848a01d1f7
+
+% 0 1 0 190a741a68588d331d851fe7534b522e
+
+% 0 1 0 099963c6acb35bdf0dcb79b8115f38bb
+
+% 1 1 0 0ee33f8e4e20a410133a179ddb921a25
 
 @ 0 41 0 09893bd6f81713c4042baf623247d108
 +   entry .bytes   `Data is Addressable`: bir `scala.Array[Byte]` içindeki baytlar, bir `ByteArrayOutputStream` ile oluşturulur

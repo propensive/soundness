@@ -17,8 +17,7 @@ jiku 2 language
 
 @ 0 4 0 0d73d3ed7a18b26e0d55a3e97634f06b
 + entry .detectables   根据内容的开头把它识别为 `text/html`，是按名称导入的 given
-+   entry .htmlDetectable   `"text/html" is Detectable`：以 `<!doctype html` 或 `<html`
-+   开头（不区分大小写）的内容
++   entry .htmlDetectable   `"text/html" is Detectable`：以 `<!doctype html` 或 `<html`开头（不区分大小写）的内容
 +       开头的空白会被跳过。
 +       HTML 并不要求有这两种开头中的任何一种，因此匹配只是可能成立，而非确定无疑。
 
@@ -30,8 +29,7 @@ jiku 2 language
 @ 0 3 0 0dbc030323dedbcd058a6e9c87a24d65
 +       不导入时，两个元素无论其属性以何种顺序书写都相等，
 +       由一个节点组成的片段等于该节点。
-+   entry .representationalHtmlEquality   按表示方式的 `Html is Discernible`：属性按顺序比较，
-+   由一个节点组成的片段不同于该节点
++   entry .representationalHtmlEquality   按表示方式的 `Html is Discernible`：属性按顺序比较，由一个节点组成的片段不同于该节点
 
 @ 0 327 0 1f86f5ac2320ac8f0343bcb8f5473460
 +   entry .globalAttribute   为在所有元素上都有效的属性生成 given
@@ -41,8 +39,7 @@ jiku 2 language
 +       `accesskey` 等）都用它定义。
 +   entry .AccessKeys   `accesskey` 的值标记：有序的按键标注集合
 +   entry .Affirmation   `translate` 的值标记：`yes` 或 `no`
-+   entry .Autocapitalization   `autocapitalize` 的值标记：`off`、`none`、`on`、`sentences`、
-+   `words` 或 `characters`
++   entry .Autocapitalization   `autocapitalize` 的值标记：`off`、`none`、`on`、`sentences`、`words` 或 `characters`
 +   entry .ButtonType   `<button>` 的 `type` 的值标记：`submit`、`reset` 或 `button`
 +   entry .Closedby   `<dialog>` 的 `closedby` 的值标记：`any`、`closerequest` 或 `none`
 +   entry .Color   CSS 颜色的值标记，如 `<link color>` 所接受的
@@ -60,16 +57,14 @@ jiku 2 language
 +       接受 `Name[CssClass]`、`List[Name[CssClass]]` 或 `ClassList`（`Attributive.cssClass`、
 +       `.cssClassList` 和 `.classList`）；空列表会完全省略该属性。
 +   entry .Datetime   `<del>` 或 `<ins>` 的 `datetime` 的值标记：日期，或日期和时间
-+   entry .Decimal   浮点属性的值标记：`step`、`<meter>` 的 `min`、`max` 和 `value`、`high`、`low`、
-+   `optimum`
++   entry .Decimal   浮点属性的值标记：`step`、`<meter>` 的 `min`、`max` 和 `value`、`high`、`low`、`optimum`
 +       `Attributive.double` 为它接受 `Double`。
 +   entry .Decoding   `<img>` 的 `decoding` 的值标记：`sync`、`async` 或 `auto`
 +   entry .Dir   `dir` 的值标记：`ltr`、`rtl` 或 `auto`
 +       `HDir` 是其值的枚举，带有自己的 `Attributive`，因此 `Body(dir = HDir.Rtl)`
 +       无需额外导入即可编译。
 +   entry .Enctype   `enctype` 和 `formenctype` 的值标记：表单编码的 MIME 类型
-+   entry .EnterKeyHint   `enterkeyhint` 的值标记：`enter`、`done`、`go`、`next`、`previous`、
-+   `search` 或 `send`
++   entry .EnterKeyHint   `enterkeyhint` 的值标记：`enter`、`done`、`go`、`next`、`previous`、`search` 或 `send`
 +   entry .FetchPriority   `fetchpriority` 的值标记：`high`、`low` 或 `auto`
 +   entry .HashName   `usemap` 的值标记：以 `#` 为前缀、对 `<map>` 名称的引用
 +   entry .Hidden   `hidden` 的值标记：存在，或 `until-found`
@@ -82,8 +77,7 @@ jiku 2 language
 +       `Attributive.domIds` 接受 `List[Name[DomId]]`，列表为空时省略该属性。
 +   entry .ImageSizes   `<link>` 的 `imagesizes` 的值标记：预加载图像的源尺寸列表
 +   entry .ImageSrcSet   `<link>` 的 `imagesrcset` 的值标记：预加载图像的 srcset
-+   entry .InputMode   `inputmode` 的值标记：`none`、`text`、`tel`、`url`、`email`、`numeric`、
-+   `decimal` 或 `search`
++   entry .InputMode   `inputmode` 的值标记：`none`、`text`、`tel`、`url`、`email`、`numeric`、`decimal` 或 `search`
 +   entry .InputType   `<input>` 的 `type` 的值标记
 +       `#Input` 对象将每种类型作为预设标签提供（`Input.Email`、`Input.Checkbox`、…），
 +       因此很少直接写这个属性。
@@ -91,8 +85,7 @@ jiku 2 language
 +   entry .Integral   有符号整数属性的值标记：`tabindex`、`start`、`<li>` 的 `value`
 +       `Attributive.int` 为它接受 `Int`。
 +   entry .ItemProp   `itemprop` 的值标记：微数据属性名
-+   entry .Kind   `<track>` 的 `kind` 的值标记：`subtitles`、`captions`、`descriptions`、
-+   `chapters` 或 `metadata`
++   entry .Kind   `<track>` 的 `kind` 的值标记：`subtitles`、`captions`、`descriptions`、`chapters` 或 `metadata`
 +       `#Track` 对象将每种类型作为预设标签提供；它的 `Kind` 枚举有这些值。
 +   entry .Language   `lang`、`hreflang` 和 `srclang` 的值标记：BCP 47 语言标签
 +   entry .Laziness   `loading` 的值标记：`lazy` 或 `eager`
@@ -101,16 +94,14 @@ jiku 2 language
 +       `Form.Method` 枚举有这三个值，以 `.show` 传入。
 +   entry .Minmax   `<input>` 的 `min` 和 `max` 的值标记，其形式取决于输入的类型
 +   entry .MimeList   `accept` 的值标记：逗号分隔的 MIME 类型和扩展名列表
-+   entry .Mime   单个 MIME 类型的值标记：`<a>`、`<link>`、`<embed>`、
-+   `<object>` 和 `<source>` 上的 `type`
++   entry .Mime   单个 MIME 类型的值标记：`<a>`、`<link>`、`<embed>`、`<object>` 和 `<source>` 上的 `type`
 +   entry .Name   `name` 的值标记：表单控件、表单、图像映射、meta 或 slot 的名称
 +   entry .OlType   `<ol>` 的 `type` 的值标记：`1`、`a`、`A`、`i` 或 `I`
 +   entry .Openness   `<template>` 的 `shadowrootmode` 的值标记：`open` 或 `closed`
 +   entry .PermissionsPolicy   `<iframe>` 的 `allow` 的值标记：权限策略
 +   entry .Popover   `popover` 的值标记：`auto`、`manual` 或 `hint`
 +   entry .PopoverAction   `popovertargetaction` 的值标记：`toggle`、`show` 或 `hide`
-+   entry .PositiveInt   非负整数属性的值标记：`width`、`height`、`rows`、`cols`、`colspan`、`span`、
-+   `size`、…
++   entry .PositiveInt   非负整数属性的值标记：`width`、`height`、`rows`、`cols`、`colspan`、`span`、`size`、…
 +       `Attributive.posInt` 为它接受 `Int`；不检查值的符号。
 +   entry .Presence   布尔属性的值标记：存在或不存在，没有值
 +       `disabled`、`checked`、`hidden` 的普通形式、`required`、`autofocus`、`controls`、`open`，
@@ -148,8 +139,7 @@ jiku 2 language
 +   entry .ThScope   `<th>` 的 `scope` 的值标记：`row`、`col`、`rowgroup` 或 `colgroup`
 +   entry .Tokens   空格分隔的令牌列表的值标记：`rel`、`blocking`
 +       `honeycomb.Rel` 枚举有各种链接类型，以 `.show` 传入。
-+   entry .Truth   写作 `true` 或 `false` 的属性的值标记：`draggable`、`spellcheck`、
-+   `writingsuggestions`
++   entry .Truth   写作 `true` 或 `false` 的属性的值标记：`draggable`、`spellcheck`、`writingsuggestions`
 +       `Attributive.truth` 接受 `Boolean`，写作单词 `true` 或 `false`，
 +       不同于写出或省略的 `Presence` 属性。
 +   entry .Upto8   `headingoffset` 的值标记：0 到 8 的整数
@@ -194,8 +184,7 @@ jiku 2 language
 +   entry .contenteditable   所有元素上的 `contenteditable`，作为 `ContentEditable`
 +   entry .controls   `<audio>` 和 `<video>` 上的 `controls`：`Presence`
 +   entry .coords   `<area>` 上的 `coords`，作为 `Coords`
-+   entry .crossorigin   `<audio>`、`<img>`、`<link>`、`<script>` 和 `<video>` 上的 `crossorigin`，
-+   作为 `Crossorigin`
++   entry .crossorigin   `<audio>`、`<img>`、`<link>`、`<script>` 和 `<video>` 上的 `crossorigin`，作为 `Crossorigin`
 +   entry .data   `<object>` 上的 `data`：资源 URL，作为 `Url`
 +   entry .datetime   `<del>` 和 `<ins>` 上的 `datetime`：更改的时间，作为 `Datetime`
 +   entry .datetime2   `<time>` 上的 `datetime`：机器可读形式，作为 `Temporal`
@@ -205,8 +194,7 @@ jiku 2 language
 +   entry .dir   所有元素上的 `dir`：文本方向，作为 `Dir`
 +       `Body(dir = HDir.Rtl)` 通过 `HDir.attributive` 无需导入即可编译。
 +   entry .dirname   `<input>` 和 `<textarea>` 上的 `dirname`：表示方向的字段名，作为 `Textual`
-+   entry .disabled   `<button>`、`<input>`、`<optgroup>`、`<option>`、
-+   `<select>` 和 `<textarea>` 上的 `disabled`：`Presence`
++   entry .disabled   `<button>`、`<input>`、`<optgroup>`、`<option>`、`<select>` 和 `<textarea>` 上的 `disabled`：`Presence`
 +   entry .disabled2   `<fieldset>` 上的 `disabled`：`Presence`
 +   entry .disabled3   `<link>` 上的 `disabled`：`Presence`
 +   entry .download4   `<a>` 和 `<area>` 上的 `download`：建议的文件名，作为 `Textual`
@@ -228,8 +216,7 @@ jiku 2 language
 +   entry .headers   `<td>` 和 `<th>` 上的 `headers`：单元格的表头单元格的 id，作为 `Ids`
 +   entry .headingoffset   所有元素上的 `headingoffset`：0 到 8，作为 `Upto8`
 +   entry .headingreset   所有元素上的 `headingreset`，作为 `Presence`
-+   entry .height   `<canvas>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<object>`、
-+   `<video>` 和 `<svg>` 上的 `height`，作为 `PositiveInt`
++   entry .height   `<canvas>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<object>`、`<video>` 和 `<svg>` 上的 `height`，作为 `PositiveInt`
 +   entry .hidden   所有元素上的 `hidden`：存在，或 `until-found`，作为 `Hidden`
 +       其标记是 `Hidden` 而不是 `Presence`，因此 `hidden = true` 需要一个从 `Boolean` 到 `Hidden` 的
 +       given，而库并不提供；作用域中有 `attributives.textAttributive` 时，`hidden = t""` 写出裸属性。
@@ -267,16 +254,14 @@ jiku 2 language
 +   entry .max   `<input>` 上的 `max`，作为 `Minmax`
 +   entry .max2   `<meter>` 和 `<progress>` 上的 `max`，作为 `Decimal`
 +   entry .maxlength   `<input>` 和 `<textarea>` 上的 `maxlength`，作为 `PositiveInt`
-+   entry .media   `<a>`、`<area>`、`<link>`、`<source>` 和 `<style>` 上的 `media`，
-+   作为 `MediaQueryList`
++   entry .media   `<a>`、`<area>`、`<link>`、`<source>` 和 `<style>` 上的 `media`，作为 `MediaQueryList`
 +   entry .method   `<form>` 上的 `method`：`get`、`post` 或 `dialog`，作为 `Method`
 +   entry .min   `<input>` 上的 `min`，作为 `Minmax`
 +   entry .min2   `<meter>` 上的 `min`，作为 `Decimal`
 +   entry .minlength   `<input>` 和 `<textarea>` 上的 `minlength`，作为 `PositiveInt`
 +   entry .multiple   `<input>` 和 `<select>` 上的 `multiple`：`Presence`
 +   entry .muted   `<audio>` 和 `<video>` 上的 `muted`：`Presence`
-+   entry .name   `<button>`、`<fieldset>`、`<input>`、`<output>`、
-+   `<select>` 和 `<textarea>` 上的 `name`，作为 `Name`
++   entry .name   `<button>`、`<fieldset>`、`<input>`、`<output>`、`<select>` 和 `<textarea>` 上的 `name`，作为 `Name`
 +   entry .name2   `<details>` 上的 `name`：互斥手风琴分组，作为 `Name`
 +   entry .name3   `<form>` 上的 `name`，作为 `Name`
 +   entry .name4   `<iframe>` 和 `<object>` 上的 `name`：浏览上下文名称，作为 `Target`
@@ -299,8 +284,7 @@ jiku 2 language
 +   entry .poster   `<video>` 上的 `poster`：占位图像，作为 `Url`
 +   entry .preload   `<audio>` 和 `<video>` 上的 `preload`，作为 `Preload`
 +   entry .readonly   `<input>` 和 `<textarea>` 上的 `readonly`：`Presence`
-+   entry .referrerpolicy   `<a>`、`<area>`、`<iframe>`、`<img>`、
-+   `<link>` 和 `<script>` 上的 `referrerpolicy`，作为 `ReferrerPolicy`
++   entry .referrerpolicy   `<a>`、`<area>`、`<iframe>`、`<img>`、`<link>` 和 `<script>` 上的 `referrerpolicy`，作为 `ReferrerPolicy`
 +   entry .rel   `<a>` 和 `<area>` 上的 `rel`：链接类型，作为 `Tokens`
 +   entry .rel2   `<link>` 上的 `rel`：链接类型，作为 `Tokens`
 +       `#Link` 对象将每种链接类型作为预设标签提供（`Link.Stylesheet`、`Link.Icon`、…）。
@@ -323,8 +307,7 @@ jiku 2 language
 +   entry .slot   所有元素上的 `slot`：影子树插槽名，作为 `Textual`
 +   entry .span   `<col>` 和 `<colgroup>` 上的 `span`，作为 `PositiveInt`
 +   entry .spellcheck   所有元素上的 `spellcheck`：`true` 或 `false`，作为 `Truth`
-+   entry .src   `<audio>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<script>`、`<source>`、
-+   `<track>` 和 `<video>` 上的 `src`，作为 `Url`
++   entry .src   `<audio>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<script>`、`<source>`、`<track>` 和 `<video>` 上的 `src`，作为 `Url`
 +   entry .srcdoc   `<iframe>` 上的 `srcdoc`：内联文档，作为 `Srcdoc`
 +   entry .srclang   `<track>` 上的 `srclang`，作为 `Language`
 +   entry .srcset   `<img>` 和 `<source>` 上的 `srcset`，作为 `SrcSet`
@@ -351,8 +334,7 @@ jiku 2 language
 +   entry .value3   `<input>` 上的 `value`，作为 `InputValue`
 +   entry .value4   `<li>` 上的 `value`：该项的序号，作为 `Integral`
 +   entry .value5   `<meter>` 和 `<progress>` 上的 `value`，作为 `Decimal`
-+   entry .width   `<canvas>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<object>`、
-+   `<video>` 和 `<svg>` 上的 `width`，作为 `PositiveInt`
++   entry .width   `<canvas>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<object>`、`<video>` 和 `<svg>` 上的 `width`，作为 `PositiveInt`
 +   entry .wrap   `<textarea>` 上的 `wrap`：`soft` 或 `hard`，作为 `Softness`
 +   entry .writingsuggestions   所有元素上的 `writingsuggestions`：`true` 或 `false`，作为 `Truth`
 +   entry #doctype   此方言的 `Document[Html]` 所带的 `<!doctype html>` 文档类型声明
@@ -419,10 +401,8 @@ jiku 2 language
 +   entry .onkeyup   所有元素 上的 `onkeyup`，作为 `Script`
 +   entry .onload   `<body>` 和 `<frameset>` 上的 `onload`，作为 `Script`
 +   entry .onunload   `<body>` 和 `<frameset>` 上的 `onunload`，作为 `Script`
-+   entry .onfocus   `<a>`、`<area>`、`<label>`、`<input>`、`<select>`、
-+   `<textarea>` 和 `<button>` 上的 `onfocus`，作为 `Script`
-+   entry .onblur   `<a>`、`<area>`、`<label>`、`<input>`、`<select>`、
-+   `<textarea>` 和 `<button>` 上的 `onblur`，作为 `Script`
++   entry .onfocus   `<a>`、`<area>`、`<label>`、`<input>`、`<select>`、`<textarea>` 和 `<button>` 上的 `onfocus`，作为 `Script`
++   entry .onblur   `<a>`、`<area>`、`<label>`、`<input>`、`<select>`、`<textarea>` 和 `<button>` 上的 `onblur`，作为 `Script`
 +   entry .onsubmit   `<form>` 上的 `onsubmit`，作为 `Script`
 +   entry .onreset   `<form>` 上的 `onreset`，作为 `Script`
 +   entry .onchange   `<input>`、`<select>` 和 `<textarea>` 上的 `onchange`，作为 `Script`
@@ -430,12 +410,10 @@ jiku 2 language
 +   entry .href   `<a>`、`<area>`、`<base>` 和 `<link>` 上的 `href`，作为 `Url`
 +   entry .src   `<img>`、`<input>`、`<script>` 和 `<iframe>` 上的 `src`，作为 `Url`
 +   entry .alt   `<applet>`、`<area>`、`<img>` 和 `<input>` 上的 `alt`，作为 `Textual`
-+   entry .type   `<a>`、`<link>`、`<object>`、`<param>`、`<script>`、`<style>`、
-+   `<input>` 和 `<button>` 上的 `type`，作为 `Mime`
++   entry .type   `<a>`、`<link>`、`<object>`、`<param>`、`<script>`、`<style>`、`<input>` 和 `<button>` 上的 `type`，作为 `Mime`
 +       写作 `` `type` = … ``，因为 `type` 是关键字；`<input>` 的类型通常改用 `#Input` 的预设来选择。
 +   entry .typeOl   `<ol>`、`<ul>` 和 `<li>` 上的 `type`：列表标记的样式，作为 `OlType`
-+   entry .name   `<a>`、`<applet>`、`<button>`、`<form>`、`<iframe>`、`<img>`、`<input>`、`<map>`、
-+   `<meta>`、`<object>`、`<param>`、`<select>` 和 `<textarea>` 上的 `name`
++   entry .name   `<a>`、`<applet>`、`<button>`、`<form>`、`<iframe>`、`<img>`、`<input>`、`<map>`、`<meta>`、`<object>`、`<param>`、`<select>` 和 `<textarea>` 上的 `name`
 +       类型为 `Name`。
 +       `<a name=…>` 是 HTML 4 的锚点，Living Standard 用 `id` 取代了它。
 +   entry .value   `<input>`、`<option>`、`<param>` 和 `<button>` 上的 `value`，作为 `Textual`
@@ -451,15 +429,13 @@ jiku 2 language
 +   entry .acceptCharset   `<form>` 上的 `accept-charset`，作为 `Charset`
 +       写作 `acceptCharset = …`；该属性序列化为 `accept-charset`。
 +   entry .checked   `<input>` 上的 `checked`：`Presence`
-+   entry .disabled   `<button>`、`<input>`、`<optgroup>`、`<option>`、
-+   `<select>` 和 `<textarea>` 上的 `disabled`：`Presence`
++   entry .disabled   `<button>`、`<input>`、`<optgroup>`、`<option>`、`<select>` 和 `<textarea>` 上的 `disabled`：`Presence`
 +   entry .readonly   `<input>` 和 `<textarea>` 上的 `readonly`：`Presence`
 +   entry .multiple   `<select>` 上的 `multiple`：`Presence`
 +   entry .selected   `<option>` 上的 `selected`：`Presence`
 +   entry .maxlength   `<input>` 上的 `maxlength`，作为 `PositiveInt`
 +   entry .size   `<input>` 和 `<select>` 上的 `size`，作为 `PositiveInt`
-+   entry .sizeFont   `<basefont>`、`<font>` 和 `<hr>` 上的 `size`：字号（`1` 到 `7`，或 `+1`）
-+   或水平线的高度，作为 `Size`
++   entry .sizeFont   `<basefont>`、`<font>` 和 `<hr>` 上的 `size`：字号（`1` 到 `7`，或 `+1`）或水平线的高度，作为 `Size`
 +   entry .rows   `<textarea>` 上的 `rows`，作为 `PositiveInt`
 +   entry .cols   `<textarea>` 上的 `cols`，作为 `PositiveInt`
 +   entry .wrap   `<textarea>` 上的 `wrap`，作为 `Wrap`
@@ -482,10 +458,8 @@ jiku 2 language
 +   entry .scheme   `<meta>` 上的 `scheme`：解释 `content` 的方案，作为 `Textual`
 +   entry .cite   `<blockquote>`、`<del>`、`<ins>` 和 `<q>` 上的 `cite`，作为 `Url`
 +   entry .datetime   `<del>` 和 `<ins>` 上的 `datetime`，作为 `Datetime`
-+   entry .accesskey   `<a>`、`<area>`、`<button>`、`<input>`、`<label>`、
-+   `<legend>` 和 `<textarea>` 上的 `accesskey`，作为 `Textual`
-+   entry .tabindex   `<a>`、`<area>`、`<button>`、`<input>`、`<object>`、
-+   `<select>` 和 `<textarea>` 上的 `tabindex`，作为 `Integral`
++   entry .accesskey   `<a>`、`<area>`、`<button>`、`<input>`、`<label>`、`<legend>` 和 `<textarea>` 上的 `accesskey`，作为 `Textual`
++   entry .tabindex   `<a>`、`<area>`、`<button>`、`<input>`、`<object>`、`<select>` 和 `<textarea>` 上的 `tabindex`，作为 `Integral`
 +   entry .profile   `<head>` 上的 `profile`：元数据配置文件的 URL，作为 `Url`
 +   entry .version   `<html>` 上的 `version`：DTD 版本，作为 `Textual`
 +   entry .prompt   `<isindex>` 上的 `prompt`：提示文本，作为 `Textual`
@@ -493,8 +467,7 @@ jiku 2 language
 +   entry .label   `<optgroup>` 和 `<option>` 上的 `label`，作为 `Textual`
 +   entry .standby   `<object>` 上的 `standby`：加载时显示的文本，作为 `Textual`
 +   entry .classid   `<object>` 上的 `classid`：实现的 URL，作为 `Url`
-+   entry .codebase   `<applet>` 和 `<object>` 上的 `codebase`：`classid`、
-+   `data` 和 `archive` 的基础 URL，作为 `Url`
++   entry .codebase   `<applet>` 和 `<object>` 上的 `codebase`：`classid`、`data` 和 `archive` 的基础 URL，作为 `Url`
 +   entry .codetype   `<object>` 上的 `codetype`：实现的 MIME 类型，作为 `Mime`
 +   entry .archive   `<applet>` 和 `<object>` 上的 `archive`：归档的 URL，作为 `Url`
 +   entry .declare   `<object>` 上的 `declare`：`Presence`
@@ -520,16 +493,13 @@ jiku 2 language
 +   entry .abbr   `<td>` 和 `<th>` 上的 `abbr`，作为 `Textual`
 +   entry .axis   `<td>` 和 `<th>` 上的 `axis`：单元格的类别，作为 `Textual`
 +   entry .scope   `<td>` 和 `<th>` 上的 `scope`，作为 `Scope`
-+   entry .valign   `<col>`、`<colgroup>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、
-+   `<thead>` 和 `<tr>` 上的 `valign`，作为 `Valign`
-+   entry .char   `<col>`、`<colgroup>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、
-+   `<thead>` 和 `<tr>` 上的 `char`：对齐字符，作为 `Textual`
++   entry .valign   `<col>`、`<colgroup>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、`<thead>` 和 `<tr>` 上的 `valign`，作为 `Valign`
++   entry .char   `<col>`、`<colgroup>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、`<thead>` 和 `<tr>` 上的 `char`：对齐字符，作为 `Textual`
 +   entry .charoff   与 `char` 相同的元素上的 `charoff`：到对齐字符的偏移量，作为 `Textual`
 +   entry .span   `<col>` 和 `<colgroup>` 上的 `span`，作为 `PositiveInt`
 +   entry .start   `<ol>` 上的 `start`，作为 `PositiveInt`
 +   entry .compact   `<dir>`、`<dl>`、`<menu>`、`<ol>` 和 `<ul>` 上的 `compact`：`Presence`
-+   entry .align   表格标题、列、各级标题、`<div>`、`<p>`、`<hr>`、`<img>`、
-+   `<table>` 及其各部分等元素上的 `align`，作为 `Align`
++   entry .align   表格标题、列、各级标题、`<div>`、`<p>`、`<hr>`、`<img>`、`<table>` 及其各部分等元素上的 `align`，作为 `Align`
 +       适用于 `<applet>`、`<caption>`、`<col>`、`<colgroup>`、`<div>`、`<h1>` 到 `<h6>`、`<hr>`、
 +       `<iframe>`、`<img>`、`<input>`、`<legend>`、`<object>`、`<p>`、`<table>`、`<tbody>`、`<td>`、
 +       `<tfoot>`、`<th>`、`<thead>` 和 `<tr>`。
@@ -543,10 +513,8 @@ jiku 2 language
 +   entry .face   `<basefont>` 和 `<font>` 上的 `face`：字体族列表，作为 `Textual`
 +   entry .noshade   `<hr>` 上的 `noshade`：`Presence`
 +   entry .clear   `<br>` 上的 `clear`：要越过哪些浮动元素，作为 `Clear`
-+   entry .width   `<applet>`、`<col>`、`<colgroup>`、`<hr>`、`<iframe>`、`<img>`、`<object>`、
-+   `<pre>`、`<table>`、`<td>` 和 `<th>` 上的 `width`，作为 `PositiveInt`
-+   entry .height   `<applet>`、`<iframe>`、`<img>`、`<object>`、`<td>` 和 `<th>` 上的 `height`，
-+   作为 `PositiveInt`
++   entry .width   `<applet>`、`<col>`、`<colgroup>`、`<hr>`、`<iframe>`、`<img>`、`<object>`、`<pre>`、`<table>`、`<td>` 和 `<th>` 上的 `width`，作为 `PositiveInt`
++   entry .height   `<applet>`、`<iframe>`、`<img>`、`<object>`、`<td>` 和 `<th>` 上的 `height`，作为 `PositiveInt`
 +   entry .hspace   `<applet>`、`<img>` 和 `<object>` 上的 `hspace`：水平边距，作为 `PositiveInt`
 +   entry .vspace   `<applet>`、`<img>` 和 `<object>` 上的 `vspace`：垂直边距，作为 `PositiveInt`
 +   entry .nowrap   `<td>` 和 `<th>` 上的 `nowrap`：`Presence`

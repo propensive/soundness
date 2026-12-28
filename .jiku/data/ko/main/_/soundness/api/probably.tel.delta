@@ -44,6 +44,34 @@ jiku 2 language
 +       number")`. 컴파일 타임에 검사되는 Java 식별자로, 설명이 어떻게 바뀌든 선택 조건과
 +       차트에서 테스트를 안정적으로 가리킵니다.
 
+@ 0 26 0 1587ec33460c9fee0403d2e56c40ade4
++   entry #runner0   현재 호출의 러너, `invoke`마다 교체됨
++       실행별 상태로, `Atomic.Ref`에 보관됩니다. `#runner`가 그것을 읽는 `inline given`이 될 수
++       있도록 공개되어 있을 뿐입니다. 스위트의 본문은 `#runner`를 통해, 호스트는 `#invoke`를
++       통해 러너에 닿습니다.
++   entry #runner   스위트의 본문이 단언할 때 거치는 given `Runner[Report]`
++       인라인이므로 모든 소환이 *현재* 러너를 읽습니다. 메모이즈된 별칭은 스위트가 처음 본
++       러너를 계속 유지할 것이며, 이는 한 클래스로더 안에서 두 번 이상 호출되는 스위트, 즉
++       하나의 로더로 여러 스위트를 실행하는 호스트나 그 스위트를 중첩 스위트로 호출하는 다른
++       스위트에 의해 호출되는 경우에 잘못입니다.
++   entry #testable   스위트의 본문이 테스트를 선언하는 대상인 given `Testable of Topic`
++       스위트 자신이 아니라 스위트의 순수한 `Testable` 뷰입니다. 스위트 자신은 러너를
++       캡처하므로 케이퍼빌리티입니다. `Testable`의 동등성은 구조적이므로(이름과 부모), 테스트가
++       묶이거나 보고되는 곳 어디서나 이 뷰는 스위트와 바꿔 쓸 수 있습니다.
++   entry #run   스위트의 본문: 테스트가 선언되는 곳
++       추상입니다. 그 안의 모든 문장은 `--list` 호출을 포함해 모든 호출에서 실행되므로,
++       테스트 본문 안에서만 소비되는 값은 `lazy`로 선언하는 것이 좋습니다.
++   entry #apply   스위트의 본문을 스코프 안 러너의 중첩 스위트로 실행함
++       다른 스위트의 본문 안에서 `Tests()`는 이 스위트를 그 스위트의 그룹으로서 호출자의
++       러너 위에서 들어가며, 그동안 그 러너가 이 스위트의 `#runner`가 됩니다.
++   entry #invoke   이벤트 싱크와 함께 스위트를 실행하고 종료 상태를 반환함
++       `invoke(arguments, sink)`는 인자를 `Selection`으로 파싱하고(하나의 `Text` 안에서 줄
++       바꿈으로 구분된 항목, 빈 텍스트는 아무것도 없음을 뜻함), 모든 데이터를 `sink`를 통해
++       `TestEvent`로 내보내는 보고서를 가진 새 러너를 설치하고, `#run`을 실행하고, 대기열에
++       남은 단언을 비운 뒤, 0(통과), 1(실패), 2(`RunTerminated` 이벤트 뒤 스위트가 예외를
++       던짐)를 반환합니다. 스트림은 `RunCompleted`로 끝나며, 아무것도 허용하지 않는 선택
++       조건은 먼저 `NothingMatched`를 내보냅니다.
+
 % 4 1 0 19d8e6e02fb8768105d958f41a893ae9
 
 @ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
@@ -65,6 +93,33 @@ jiku 2 language
 
 % 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
 
+@ 0 18 0 1046cf6d8182c28318c2922a570e3049
++   entry .verdict   `Inclusion[Report, Verdict]`: 판정을 지속 시간과 함께 `Run`으로 기록하고 `TestCompleted`를 내보냄
++       `Throws`나 `CheckThrows` 판정은 스택 트레이스도 세부 사항으로 기록하고
++       `DetailThrows`를 내보냅니다.
++   entry .anchor   `Inclusion[Report, Anchor]`: 테스트의 비교 앵커를 설정하고 `AnchorRecorded`를 내보냄
++   entry .detail   `Inclusion[Report, Verdict.Detail]`: 세부 사항을 기록하고 그에 맞는 `Detail…` 이벤트를 내보냄
++   entry #passed   실행의 통과 여부: 종료되지 않았고, 무언가 집계되었고, 실패한 항목이 없음
++       `#complete`가 결정하며, 그 전에는 `false`입니다.
++   entry #resolve   루트에서부터 찾은 `Testable`의 `ReportLine.Suite` 노드
++   entry #declare   스위트나 그룹을 기록하고 `SuiteStarted`를 내보냄. 같은 id를 두 번 선언하면 병합함
++       서로 다른 두 스위트가 같은 `Test.Id`를 가질 수 있으므로(정체성은 이름과 부모이며,
++       이름이 같은 최상위 스위트는 모두 같은 id를 가집니다), 선언은 기존 노드의 하위
++       트리를 교체하지 않고 그 노드에 병합합니다.
++   entry #fail   종료를 기록함: 오류와 그때 활성 상태였던 테스트들. `RunTerminated`를 내보냄
++   entry #record   한 테스트의 한 좌표에 `Run` 하나를 기록함. 처음 보는 테스트면 항목을 만듦
++       같은 좌표에서 반복된 실행은 셀에 누적됩니다. `headline`이 주어지면 그것이 항목의
++       대표 지표가 됩니다.
++   entry #anchor   테스트 항목의 비교 앵커를 설정함. 테스트가 기록한 셀이 없으면 아무 일도 하지 않음
++   entry #complete   실행을 마무리함: `#passed`를 결정하고 `RunCompleted`를 내보냄
+
 % 0 1 0 0c56f46e58362f351f2bc21149db91ee
 
 % 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32
+
+@ 0 5 0 1a622f77f2d177a20e39b1ca61ae78cb
++       `stream(suite, arguments, write)`는 `Suite` 자체와, 각 프레임의 길이 접두부를 받고 이어서
++       그 페이로드를 받는 함수를 받으며, 한 번에 프레임 하나씩 넘깁니다. JVM의 것을 아무것도
++       이름으로 가리키지 않으므로, 스위트를 이름으로 찾을 수 없는 곳(Scala.js, Scala Native,
++       WebAssembly 컴포넌트)에서 프로그램이 쓰는 것입니다. 프로그램은 각 프레임을 표준 출력에
++       쓰고, 호스트는 `Standalone`에서 읽듯이 그 실행을 읽습니다.

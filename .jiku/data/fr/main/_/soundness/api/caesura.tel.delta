@@ -6,47 +6,168 @@ jiku 2 language
 +     et dépend de `gesticulate`. Tout, sauf `DsvReader`, est exporté vers le package parapluie
 +     `soundness`, et les packages de choix fusionnent avec les packages homonymes du parapluie.
 
+@ 0 8 0 12c986c0963da41f1fb6724105cd885c
++   detail
++       Un `Dsv` est une seule ligne : son `#data` contient les cellules de la ligne sous forme de
++       `Text`, dans l'ordre, et son `#columns` associe à chaque nom de colonne son indice quand la
++       ligne a été analysée selon un format à en-tête (et vaut `Unset` sinon), de même que ses
++       `#headings` sont ces noms dans l'ordre de leurs colonnes. C'est la valeur dont
++       sont faites les lignes d'une `Sheet`, ce que `rows` produit à partir d'un flux, et la `Form`
++       de tout codec de ligne : un type est `Decodable in Dsv` s'il peut être lu dans une ligne, et
++       `Encodable in Dsv` s'il peut être écrit sous forme de ligne.
+
+@ 0 3 0 0dde7b68e173bf5e17b469a21aa79ed0
++     detail
++         `Dsv(t"a", t"b")` et `Dsv(cells)` créent une ligne sans noms de colonnes. Une ligne avec
++         noms de colonnes provient de l'analyse selon un format à en-tête, ou du constructeur de la
++         case class, `Dsv(data, columns)` ou `Dsv(data, columns, headings)`.
+
 @ 0 7 0 0af38d622b2f361209adb73c53c4f779
-+       Chaque champ prend autant de cellules que son étendue (`Spannable`) : une pour un champ
-+       `Decodable in Text`, et la somme des étendues de ses propres champs pour une case class
-+       imbriquée. Selon un format à en-tête, chaque champ est plutôt trouvé par la colonne qui porte
-+       son nom, orthographié exactement comme le champ, et un champ dont la colonne est absente reçoit
-+       une ligne vide, de sorte qu'un champ `Optional` vaut `Unset`. Sous une stratégie cumulative,
-+       chaque champ est décodé à l'intérieur d'un `focus(Sheet.Cell(…))`, et l'enregistrement n'est
-+       construit que si chaque champ s'est décodé sans erreur.
++     detail
++         Chaque champ prend autant de cellules que son étendue (`Spannable`) : une pour un champ
++         `Decodable in Text`, et la somme des étendues de ses propres champs pour une case class
++         imbriquée. Selon un format à en-tête, chaque champ est plutôt trouvé par la colonne qui porte
++         son nom, orthographié exactement comme le champ, et un champ dont la colonne est absente reçoit
++         une ligne vide, de sorte qu'un champ `Optional` vaut `Unset`. Sous une stratégie cumulative,
++         chaque champ est décodé à l'intérieur d'un `focus(Sheet.Cell(…))`, et l'enregistrement n'est
++         construit que si chaque champ s'est décodé sans erreur.
 
 @ 0 1 0 1cfc5b6ac1aa9d9f0deb7c518d55d602
 +       entry #number
 +         info
 +             le sous-code de la raison, qui suit le numéro d'erreur `83.1`
 
-!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-!       scope, and so the one which may read a sheet in parts.
-!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
-!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
-!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
-!       first row is taken as the column names: it is not one of the `#rows`, each row's
-!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
-!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
-!       raised as `Dsv.Error.Reason.MisplacedQuote`.
+@ 0 1 0 1f2d8a590d13b4720bdc510c70469ae5
++   entry .Parallelism
++     info
++         si `read[Sheet]` lit une longue feuille avec plusieurs tâches à la fois
+
+% 1 1 0 1ba050c0988519551e7e4231d7a005cc
+
+@ 0 12 0 056e1e1b10177e5b088c113148493259
++         `read[Sheet]` interroge le `Dsv.Parallelism` présent dans la portée avant de lire. Celui
++         par défaut, `Sequential`, refuse toute feuille, qu'un seul analyseur lit alors, depuis un
++         flux à mesure qu'il arrive. Un `Parallelism` créé par `Dsv.Parallelism(parts, grain)`, ou
++         importé sous le nom `performanceTuning.parallelDsvParsing`, a besoin de tout le texte d'une
++         feuille, si bien qu'une source qui n'est pas un `Text` est d'abord rassemblée ; il découpe
++         un texte de deux grains ou plus en parties, là où des lignes semblent commencer, et lit
++         chaque partie avec une tâche du `Monitor` présent dans la portée. Depuis le milieu d'un
++         texte, rien ne permet de dire si un saut de ligne termine une ligne ou se trouve à
++         l'intérieur d'une cellule entre guillemets, si bien que chaque coupe est une supposition :
++         chaque partie poursuit sa lecture jusqu'à ce qu'une de ses lignes se termine là où commence
++         une partie ultérieure, et une partie qui a commencé à l'intérieur d'une cellule entre
++         guillemets est lue d'un bout à l'autre par la partie qui la précède, et n'est pas utilisée.
++         Les lignes sont celles que lit un seul analyseur, dans le même ordre, où que tombent les
++         coupes. Une feuille comportant un guillemet mal placé est relue, en entier, si bien que les
++         `Dsv.Error` levées sont celles d'un seul analyseur.
+
+% 2 1 0 1868ab17960a66cb1ecf8e95c5eec23f
+
+% 3 1 0 1329af52a046b8460a2ffb75ff0c7be4
+
+% 4 1 0 186a5730e0965cf01023cf76eabebd20
+
+% 5 1 0 0cb976e485b2b5f504892c3f68c58901
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 0ff0a922bdd27fbe0e9a511e93f04fe6
+
+% 0 1 0 0764386f690071910bff577aca1171e6
+
+% 1 1 0 053f431cec970f121d39a5b7c5be5188
+
+@ 0 2 0 142da3ac49f7601a0f6fe69aabe05a1d
++         Seul `read[Sheet]` lit par parties : `rows`, `rowsOf` et `read[value in Dsv]` donnent
++         leurs lignes à mesure qu'elles sont lues, par un seul analyseur.
+
+% 0 1 0 1b843beb9f62ea4a002777dd370ccc78
+
+% 0 1 0 193897fed2c7f59701cbd4dfbe328e06
+
+@ 0 8 0 120184b141edff56131e9c6715575f28
++     entry .default   celui qui est dans la portée quand aucun n'est importé : `Sequential`
++     entry .Sequential   chaque feuille lue en entier, par un seul analyseur
++     entry .grain
++       info
++           la plus petite longueur d'une partie, en caractères, sauf si une autre est donnée : 32 768
++       detail
++           Une feuille plus courte que deux grains est lue en entier.
++     entry .apply
++       info
++           un `Parallelism` d'au plus `parts` parties, aucune plus courte que `grain`, dont les
++           tâches sont celles du `Monitor` présent dans la portée
++       detail
++           `parts` vaut le nombre de processeurs sauf s'il est donné, et `grain` vaut
++           `Dsv.Parallelism.grain`. Une feuille est lue en autant de parties qu'elle a de grains,
++           si ce nombre est inférieur à `parts`.
+
+@ 0 6 0 00c84f5a5afaf7a01a68f7abd76c7ffa
++     detail
++         Un nom qui coiffe plus d'une colonne figure ici une seule fois, avec l'indice de la dernière
++         colonne qu'il coiffe ; `#headings` le contient autant de fois qu'il a été écrit.
++   entry #headings
++     info
++         les noms de colonnes dans l'ordre de leurs colonnes, quand la ligne a été lue sous un
++         en-tête ; `Unset` sinon
++     detail
++         La ligne d'en-tête telle qu'elle a été écrite, si bien qu'un intitulé répété, ou deux
++         intitulés tous deux vides, y figurent chacun. Une ligne créée par `Dsv(data, columns)` n'en
++         a pas, et son `#header` est déduit de ses `#columns`.
+
+@ 0 2 0 1a636797289e5d0d1d42712d438fca4e
++     detail
++         Les `#headings` de la ligne, si elle en a. Sinon chaque nom de `#columns` à son indice,
++         avec un nom vide pour une colonne qui n'en a pas.
+
 @ 0 15 0 1a7442eec65834f805219e54d21efbc0
-+   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-+       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-+       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-+       scope, and so the one which may read a sheet in parts.
 +   entry .aggregable
 +     info
-+         lit un texte en `Sheet`, dans le `Dsv.Format` dans la portée
++         lit un flux de texte en `Sheet`, dans le `Dsv.Format` dans la portée
 +     detail
-+         Le given derrière `read[Sheet]`. Les cellules entre guillemets peuvent contenir le
-+         délimiteur, des sauts de ligne et des guillemets doublés, et peuvent s'étendre sur
-+         plusieurs morceaux d'un flux. Selon un format à en-tête, la première ligne est prise comme
-+         noms de colonnes : elle ne fait pas partie des `#rows`, le `Dsv#columns` de chaque ligne
-+         associe les noms aux indices, et les `#columns` de la feuille les énumèrent. Requiert une
++         Le given derrière `read[Sheet]` d'une source lue en flux, comme un fichier. Les cellules
++         entre guillemets peuvent contenir le délimiteur, des sauts de ligne et des guillemets
++         doublés, et peuvent s'étendre sur plusieurs morceaux d'un flux. Selon un format à en-tête,
++         la première ligne est prise comme noms de colonnes : elle ne fait pas partie des `#rows`, le
++         `Dsv#columns` de chaque ligne associe les noms aux indices, et les `#columns` de la feuille
++         les énumèrent, un nom répété autant de fois qu'il a été écrit. Requiert une
 +         `Tactic[Dsv.Error]`, par laquelle un guillemet trouvé après le début d'une cellule sans
-+         guillemets est levé sous la forme `Dsv.Error.Reason.MisplacedQuote`.
++         guillemets est levé sous la forme `Dsv.Error.Reason.MisplacedQuote`. Sous un
++         `Dsv.Parallelism` qui divise les feuilles, le flux est d'abord rassemblé en un seul `Text`,
++         et lu comme le lit `.readable` ; sinon il est lu à mesure qu'il arrive.
++   entry .readable
++     info
++         lit un `Text` en `Sheet`, dans le `Dsv.Format` dans la portée
++     detail
++         Le given derrière `read[Sheet]` d'un `Text`, qui est entièrement en mémoire et est lu là où
++         il se trouve, en donnant la feuille que `.aggregable` donne d'un flux de ce texte. Il
++         interroge d'abord le `Dsv.Parallelism` dans la portée, qui peut lire la feuille par
++         parties. Requiert une `Tactic[Dsv.Error]`.
+
+@ 0 1 0 1467235746ded77d0b506fdde01d87da
++ entry .performanceTuning
++   info
++       les `Dsv.Parallelism`, chacun étant un given à importer par son nom
+
+% 1 1 0 1f39caac2312617506d1e75011d70319
+
+@ 0 6 0 1f31691bc358c29007299fcc48c229cc
++       Si `read[Sheet]` lit une longue feuille avec plusieurs tâches à la fois : voir
++       `Dsv.Parallelism`. Sans import, il ne le fait pas.
++   entry .parallelDsvParsing
++     info
++         un `Dsv.Parallelism` d'autant de parties qu'il y a de processeurs, pour le `Monitor` dans
++         la portée
++     detail
++         Ce n'est un given que là où il y a un `Monitor`, donc seulement à l'intérieur de
++         `supervise` ou d'une tâche ; ailleurs le choix par défaut demeure, et une feuille est lue
++         en entier.
++   entry .sequentialDsvParsing
++     info
++         `Dsv.Parallelism.Sequential`, le choix par défaut : le rétablit là où `parallelDsvParsing`
++         est importé
 
 @ 0 2 0 1b9599315348be0f095af488cafe109e
 +   entry .lowerDottedRedesignation   des mots en minuscules séparés par des points : `targetPerson` correspond à `target.person`

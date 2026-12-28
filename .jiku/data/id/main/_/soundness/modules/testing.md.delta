@@ -17,3 +17,27 @@ jiku 2 language
 + menghapus lebih banyak kode yang bermasalah setiap kali, hingga fase-fase berikutnya tercapai.
 + Itulah sebabnya berkas dengan beberapa blok `demilitarize` dikompilasi lebih lambat daripada yang
 + diisyaratkan ukurannya.
+
+@ 0 9 0 09745cb24aaa1f241915e6416eabf0f1
++ Platform adalah sumbu seperti yang lain. `Platform` memiliki satu nilai untuk setiap tempat badan
++ sebuah benchmark dapat dijalankan — `Jvm`, `Node`, `NodeWasm` (mesin WebAssembly milik Node),
++ `Wasmtime`, dan `Native` (executable Scala Native yang dioptimalkan) — dan sebuah benchmark yang
++ tersebar `over(Axis(Platform))`, atau pada `Axis(Platform)` dan sumbu kedua, mengukur setiap sel di
++ tempat yang dinyatakan platformnya: pada JVM milik perangkat, atau sebagai program yang [di-staging
++ untuk platform itu](staging.md) dan dijalankan di mesin ini. Badannya adalah fungsi parsial atas
++ koordinatnya, sehingga sebuah case yang hanya ada di satu platform, seperti pustaka pesaing yang
++ hanya dibangun untuk JVM, ditulis sebagai case untuk platform itu, dan sel-sel lainnya
++ ditinggalkan. Demikian pula sel-sel platform yang runtime-nya tidak terpasang.
+
+@ 0 5 0 1f012a92d4fa2e7e0713da60708fa4d5
++ Tiga hal berbeda di tempat yang tidak memiliki JVM. Hanya JVM yang menyatakan apa yang dialokasikan
++ sebuah badan, sehingga sel-sel lain memiliki kecepatan dan tidak memiliki alokasi. Objek yang
++ disebut badan diinisialisasi di tempat badan itu berjalan, sehingga apa yang dibagi sebuah badan
++ dengan suite-nya semestinya berada dalam objek yang tidak menyebut apa pun yang tidak dimiliki
++ platform itu. Dan build modul harus menyatakan apa dependensinya di platform lain itu, sebagaimana
++ dijelaskan [staging](staging.md).
+
+@ 0 2 0 1f7ae5c6958709d310b46e28dc05c6c4
++ Tipe apa pun dapat menjadi sumbu semacam itu: `Platform` adalah salah satunya karena memiliki
++ instans `Venue`, yang menyatakan, untuk setiap nilai, rig mana yang menjalankan sel-selnya dan
++ apakah rig itu dapat berjalan di sini.

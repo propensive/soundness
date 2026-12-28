@@ -52,8 +52,7 @@ jiku 2 language
 +   entry .base32ZBase32Unpadded        z-base-32，不带填充
 +   entry .base32Geohash                Geohash 字母表，不带填充
 +   entry .base32WordSafe               词安全字母表，避免拼出单词，不带填充
-+   entry .base32Crockford              Crockford 的 Base32，不带填充，把 `O` 读作 `0`，
-+   把 `I` 和 `L` 读作 `1`，读取两种大小写
++   entry .base32Crockford              Crockford 的 Base32，不带填充，把 `O` 读作 `0`，把 `I` 和 `L` 读作 `1`，读取两种大小写
 +   entry .base64Standard               RFC 4648 Base64，使用 `+` 和 `/`，以 `=` 填充
 +   entry .base64Unpadded               RFC 4648 Base64，使用 `+` 和 `/`，不带填充
 +   entry .base64Url                    URL 和文件名安全的 Base64，使用 `-` 和 `_`，不带填充

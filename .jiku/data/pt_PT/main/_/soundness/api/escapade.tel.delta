@@ -4,3 +4,13 @@ jiku 2 language
 +         `Teletype.Builder().build`, `append` acrescenta um `Teletype`, um `Text` (sem estilo) ou um
 +         `Char`, e o resultado é comprimido em sequências onde isso ajuda. Hyperlinks e inserções
 +         são deslocados para as suas novas posições à medida que os pedaços são acrescentados.
+
+@ 0 1 0 1472b019d17c85721313992423a36588
++   entry .Pending   uma substituição de marcação, link ou escape à espera de ver se um delimitador a segue
+
+@ 0 5 0 0026f5ee72eacf0e167f0d578dcca247
++         `Runtime.parse` e `Runtime.insert`, cada um dos quais consome o estado e o devolve, como
++         a expansão de uma interpolação os encadeia (`Runtime.advance` e `Runtime.admit` avançam um
++         estado que é mantido), e transformado num `Teletype` por `Runtime.complete`. É uma
++         capability exclusiva, e de uso único: um programa que constrói teletypes à mão deve preferir
++         `Teletype.Builder`, que é o mesmo acumulador sem a análise de delimitadores.

@@ -49,6 +49,35 @@ jiku 2 language
 +       number")`: un identificador Java comprobado en tiempo de compilación que designa la prueba
 +       en selecciones y gráficos de forma estable, por mucho que se reformule su descripción.
 
+@ 0 26 0 1587ec33460c9fee0403d2e56c40ade4
++   entry #runner0   el ejecutor de la invocación actual, sustituido por cada `invoke`
++       El estado de cada ejecución, guardado en un `Atomic.Ref`. Es público solo para que `#runner`
++       pueda ser un `inline given` que lo lee; el cuerpo de una suite llega al ejecutor a través de
++       `#runner`, y un anfitrión a través de `#invoke`.
++   entry #runner   el given `Runner[Report]` mediante el que el cuerpo de una suite hace sus aserciones
++       Es inline, así que cada convocatoria lee el ejecutor *actual*: un alias memoizado se
++       quedaría con el primer ejecutor que una suite hubiera visto, lo cual es incorrecto para una
++       suite invocada más de una vez en un mismo cargador de clases, por un anfitrión que ejecuta
++       varias suites mediante un mismo cargador, o por otra suite que la invoca como suite anidada.
++   entry #testable   el given `Testable of Topic` para el que el cuerpo de la suite declara pruebas
++       Una vista `Testable` pura de la suite en lugar de la suite misma, que captura su ejecutor y
++       por tanto es una capacidad. La igualdad de `Testable` es estructural (nombre y padre), así
++       que la vista es intercambiable con la suite allí donde se agrupan o se informa de pruebas.
++   entry #run   el cuerpo de la suite: donde se declaran sus pruebas
++       Abstracto; cada sentencia que contiene se ejecuta en cada invocación, incluida una con
++       `--list`, así que conviene declarar `lazy` un valor que solo se consume dentro de cuerpos
++       de prueba.
++   entry #apply   ejecuta el cuerpo de la suite como suite anidada del ejecutor en el ámbito
++       `Tests()` dentro del cuerpo de otra suite entra en esta suite como un grupo de aquella, en
++       el ejecutor del llamante, que pasa a ser el `#runner` de esta suite mientras dura.
++   entry #invoke   ejecuta la suite con un sumidero de eventos y devuelve su estado de salida
++       `invoke(arguments, sink)` analiza los argumentos como una `Selection` (términos separados
++       por saltos de línea en un único `Text`, donde el texto vacío significa ninguno), instala un
++       ejecutor nuevo cuyo informe emite cada dato como un `TestEvent` a través de `sink`, ejecuta
++       `#run`, vacía las aserciones en cola y devuelve 0 (todo pasó), 1 (hubo fallos) o 2 (la suite
++       lanzó una excepción, tras un evento `RunTerminated`). El flujo termina con `RunCompleted`;
++       una selección que no admite nada emite antes `NothingMatched`.
+
 % 4 1 0 19d8e6e02fb8768105d958f41a893ae9
 
 @ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
@@ -70,6 +99,35 @@ jiku 2 language
 
 % 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
 
+@ 0 18 0 1046cf6d8182c28318c2922a570e3049
++   entry .verdict   la `Inclusion[Report, Verdict]`: registra un veredicto como un `Run` con su duración y emite `TestCompleted`
++       Un veredicto `Throws` o `CheckThrows` registra además su traza de pila como detalle y
++       emite `DetailThrows`.
++   entry .anchor   la `Inclusion[Report, Anchor]`: fija el ancla de comparación de una prueba y emite `AnchorRecorded`
++   entry .detail   la `Inclusion[Report, Verdict.Detail]`: registra un detalle y emite el evento `Detail…` correspondiente
++   entry #passed   si la ejecución ha pasado: sin terminación, con algo contado y sin ninguna entrada fallida
++       Lo decide `#complete`; antes es `false`.
++   entry #resolve   el nodo `ReportLine.Suite` de un `Testable`, desde la raíz
++   entry #declare   registra una suite o un grupo, emitiendo `SuiteStarted`; una segunda declaración del mismo identificador se fusiona
++       Dos suites distintas pueden compartir un `Test.Id` (la identidad es el nombre y el
++       padre, y todas las suites de nivel superior con el mismo nombre tienen el mismo
++       identificador), así que declarar se fusiona con el nodo existente en lugar de sustituir
++       su subárbol.
++   entry #fail   registra una terminación: el error y las pruebas activas cuando ocurrió; emite `RunTerminated`
++   entry #record   registra un `Run` en una coordenada de una prueba, creando la entrada la primera vez que la ve
++       Las ejecuciones repetidas de las mismas coordenadas se acumulan en la celda; `headline`,
++       cuando se da, designa la métrica principal de la entrada.
++   entry #anchor   fija el ancla de comparación de la entrada de una prueba; no hace nada si la prueba no registró celdas
++   entry #complete   concluye la ejecución: decide `#passed` y emite `RunCompleted`
+
 % 0 1 0 0c56f46e58362f351f2bc21149db91ee
 
 % 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32
+
+@ 0 5 0 1a622f77f2d177a20e39b1ca61ae78cb
++       `stream(suite, arguments, write)` toma la propia `Suite` y una función a la que se da el
++       prefijo de longitud de cada trama y después su carga útil, una trama cada vez. No nombra
++       nada de la JVM, así que es lo que usa un programa allí donde una suite no puede encontrarse
++       por su nombre (Scala.js, Scala Native, un componente de WebAssembly): el programa escribe
++       cada trama en su salida estándar, y un anfitrión lee la ejecución como lee una de
++       `Standalone`.

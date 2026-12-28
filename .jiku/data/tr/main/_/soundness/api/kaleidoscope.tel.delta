@@ -49,8 +49,7 @@ jiku 2 language
 +       bir makronun zaten doğruladığı parçalar içindir: `r"…"` çıkarıcıları onu her eşlemede çağırır.
 +       Silinmiş `Unsafe` belirteci, parçaların geçerli olduğunu tür sisteminin değil çağıranın öne sürdüğünü
 +       işaretler; ayrıştırılamayan bir parça istisna fırlatır.
-+   entry .makePattern   bir grup ağacını, gruplarını adlandırarak ya da düz parantezle sararak
-+   yeniden örüntü metnine dönüştürür
++   entry .makePattern   bir grup ağacını, gruplarını adlandırarak ya da düz parantezle sararak yeniden örüntü metnine dönüştürür
 +       `#capturePattern` ardındaki işleme metodu: `todo` (`pattern` örüntüsünün `last` konumundan
 +       `end` konumuna kadarki
 +       grupları) üzerinde dolaşır, her birini parantez içine alır — `named` doğruyken `index` artarak

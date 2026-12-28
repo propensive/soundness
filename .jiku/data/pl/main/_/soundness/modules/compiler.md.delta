@@ -2,6 +2,15 @@ jiku 2 language
 
 % 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
+@ 0 6 0 0f4784ff4dc696330f3c83f40550eaf2
++ Kompilator wchodzi w rekurencję tak głęboko, jak zagnieżdżony jest kompilowany przez niego kod,
++ a kod, który nie jest niczym niezwykłym, może wyczerpać stos zwykłego wątku. Jest to `Crash`
++ jak każdy inny, którego ślad stosu jest śladem `StackOverflowError`. Narzędzie, które kompiluje
++ kod, którego samo nie napisało, powinno uruchamiać swoje kompilacje na wątkach o głębokich
++ stosach: `threads.stackThreads`, opisany w rozdziale [Współbieżność](concurrency.md), to model
++ wątków, który daje taki stos każdemu zadaniu, a dla kompilatora zwykle jest to szesnaście
++ megabajtów lub więcej.
+
 @ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
 + Dwie rzeczy są poza jego zasięgiem. Kod kompilowany w czasie działania programu przez
 + kompilator etapowania potrzebuje TASTy wszystkiego, do czego się odwołuje, czego zamknięty

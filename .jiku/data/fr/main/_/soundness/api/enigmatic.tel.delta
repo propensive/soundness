@@ -21,7 +21,7 @@ jiku 2 language
 +       point d'utilisation, et non un échec à l'exécution.
 
 @ 0 1 0 1eea9ccce8d47f091e23ff17856be8f0
-+         row  `BadWrap`  7  _the wrapped key did not pass its integrity check_  provenant de `unwrap` sur une `SymmetricKey` d'un chiffrement `Wrapping`
++           row  `BadWrap`  7  _the wrapped key did not pass its integrity check_  provenant de `unwrap` sur une `SymmetricKey` d'un chiffrement `Wrapping`
 
 @ 0 6 0 1724db9b41522ed717f8c20bc55c753d
 +   detail

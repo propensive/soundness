@@ -16,3 +16,12 @@ jiku 2 language
 +     `±`, `Checkable` e `Tolerance` — é reexportado aqui para que `import probably.*`
 +     continue a fornecê-lo. Os pacotes de escolhas `harnesses` e `decimalizers` contêm
 +     givens que são importados pelo nome, já que `import probably.*` não importa givens.
+
+@ 0 1 0 1d438e6eb7779b801337f39060b361ec
++       O estado por execução, mantido num `Atomic.Ref`. É público só para que `#runner` possa ser um
+
+@ 0 1 0 0a848f0a7588847a1faeae12cfceb5a2
++       o prefixo de comprimento de cada frame e depois o seu payload, um frame de cada vez. Não nomeia nada
+
+@ 0 1 0 1a679f39c85db61001cc92ff0f214b3c
++       (Scala.js, Scala Native, um componente WebAssembly): o programa escreve cada frame na sua

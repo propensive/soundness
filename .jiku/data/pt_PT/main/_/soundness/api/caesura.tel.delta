@@ -4,9 +4,83 @@ jiku 2 language
 +     e depende da `gesticulate`. Tudo, exceto `DsvReader`, é exportado para o guarda-chuva `soundness`, e os
 +     pacotes de escolhas fundem-se com os pacotes de mesmo nome do próprio guarda-chuva.
 
+@ 0 2 0 0d415a7a906a0f361616f36566cd6a3b
++       formato com cabeçalho (e é `Unset` caso contrário), assim como os seus `#headings` são esses nomes
++       na ordem das suas colunas. É o valor de que são feitas as linhas
+
 @ 0 5 0 0a53e87df13f3e47118de720778db3c3
 +   entry .int   descodifica a primeira célula de uma linha como um `Int`, lançando `Dsv.Error` e continuando se não conseguir
 +       Como qualquer descodificador de célula primitivo: uma célula ausente lança `Dsv.Error.Reason.Absent`
 +       e uma que não pode ser analisada `Dsv.Error.Reason.Unparseable(cell, t"Int")`, cada uma por
 +       meio de `raise`, de modo que uma estratégia acumulativa recolhe o erro e a descodificação
 +       prossegue com `0`. Exige um `Dsv.Format` e uma `Tactic[Dsv.Error]`.
+
+@ 0 1 0 1225a765c487880008ec12b638cf0a66
++   entry .Parallelism   se `read[Sheet]` lê uma folha de cálculo longa com várias tarefas ao mesmo tempo
+
+@ 0 2 0 1d67c89329674035095d03a7b925a852
++         `read[Sheet]` consulta o `Dsv.Parallelism` no âmbito antes de ler. O predefinido,
++         `Sequential`, recusa cada folha de cálculo, que um único parser então lê, de um stream à medida que
+
+@ 0 1 0 18cca3144ef7ce760a686000c44e0834
++         `performanceTuning.parallelDsvParsing`, precisa de todo o texto de uma folha de cálculo, de modo que
+
+@ 0 1 0 15bedf8881615794110c266fd52e5a94
++         partes onde as linhas parecem começar, e lê cada parte com uma tarefa do `Monitor` no âmbito.
+
+@ 0 1 0 0a48c2bea2ff6b790e05f40dd863663b
++         dentro de uma célula entre aspas, então cada corte é um palpite: cada parte continua a ler até
+
+@ 0 1 0 0505db4b0cde6fc31356991772606fa4
++         são as que um único parser lê, na mesma ordem, onde quer que os cortes caiam. Uma folha de cálculo com
+
+@ 0 1 0 19fa8dacc66cbc5504bb680e2e4ecd7d
++         as suas linhas à medida que são lidas, por um único parser.
+
+@ 0 2 0 08e106d2d812e46a19a4a1768b59f6a0
++     entry .default   o que está no âmbito quando nenhum é importado: `Sequential`
++     entry .Sequential   cada folha de cálculo lida inteira, por um único parser
+
+@ 0 2 0 1bab33537d906c4811a99b9d23bec1f7
++         Uma folha de cálculo mais curta que dois grãos é lida inteira.
++     entry .apply   um `Parallelism` de no máximo `parts` partes, nenhuma mais curta que `grain`, cujas tarefas são as do `Monitor` no âmbito
+
+@ 0 1 0 198d97cd79c362b701761c11efd06ff9
++         `Dsv.Parallelism.grain`. Uma folha de cálculo é lida em tantas partes quantos grãos ela tem, se isso
+
+@ 0 2 0 150fba2a21327d171207874a08456446
++       coluna que encabeça; `#headings` tem-no tantas vezes quantas foi escrito.
++   entry #headings   os nomes das colunas na ordem das suas colunas, quando a linha foi lida sob um cabeçalho; `Unset` caso contrário
+
+@ 0 1 0 00c6cbb202a4d89f1c0f3458acb9ae51
++       o seu `#header` é deduzido a partir do seu `#columns`.
+
+@ 0 1 0 177fde0ab03b2c061136057288750df8
++       Os `#headings` da linha, se ela os tiver. Caso contrário, cada nome em `#columns` no seu índice,
+
+@ 0 15 0 12018a83cd3744c516c6d3094123a559
++   entry .aggregable   lê um stream de texto como um `Sheet`, no `Dsv.Format` no âmbito
++       O given por trás de `read[Sheet]` de uma fonte que é transmitida em stream, como um ficheiro.
++       As células entre aspas podem conter o delimitador, quebras de linha e aspas duplicadas, e podem
++       estender-se por vários chunks de um stream. Sob um formato com cabeçalho, a primeira linha é
++       tomada como os nomes das colunas: ela não é uma das `#rows`, o `Dsv#columns` de cada linha
++       mapeia os nomes em índices, e as `#columns` da folha de cálculo listam-nos, um nome repetido tantas vezes
++       quantas foi escrito. Exige uma `Tactic[Dsv.Error]`, pela qual uma aspa encontrada depois do
++       início de uma célula sem aspas é lançada como `Dsv.Error.Reason.MisplacedQuote`. Sob um
++       `Dsv.Parallelism` que divide folhas de cálculo, o stream é reunido primeiro num único `Text`, e lido
++       como `.readable` o lê; caso contrário, é lido à medida que chega.
++   entry .readable   lê um `Text` como um `Sheet`, no `Dsv.Format` no âmbito
++       O given por trás de `read[Sheet]` de um `Text`, que está todo na memória e é lido onde
++       está, dando a folha de cálculo que `.aggregable` dá de um stream dele. Ele consulta primeiro o
++       `Dsv.Parallelism` no âmbito, que pode ler a folha de cálculo em partes. Exige uma
++       `Tactic[Dsv.Error]`.
+
+@ 0 1 0 0c0e4b8c45a579c40a5b43922ace2c92
++       Se `read[Sheet]` lê uma folha de cálculo longa com várias tarefas ao mesmo tempo: veja
+
+@ 0 1 0 1ec63c21ed8b8413039c14d1bb3610c0
++   entry .parallelDsvParsing   um `Dsv.Parallelism` de tantas partes quantos processadores houver, para o `Monitor` no âmbito
+
+@ 0 2 0 1f97fa856444b7f202d166ff1cd95c9a
++       noutros lugares vale o predefinido, e uma folha de cálculo é lida inteira.
++   entry .sequentialDsvParsing   `Dsv.Parallelism.Sequential`, o predefinido: restaura-o onde `parallelDsvParsing` é importado

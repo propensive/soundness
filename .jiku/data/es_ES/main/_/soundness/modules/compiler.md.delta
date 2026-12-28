@@ -2,6 +2,14 @@ jiku 2 language
 
 % 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
+@ 0 6 0 0f4784ff4dc696330f3c83f40550eaf2
++ Un compilador recurre tan profundamente como anidado esté el código que compila, y un código
++ que no tiene nada de inusual puede agotar la pila de un hilo corriente. Eso es un `Crash` como
++ cualquier otro, cuya traza de pila es la de un `StackOverflowError`. Una herramienta que compila
++ código que no ha escrito debería ejecutar sus compilaciones en hilos con pilas profundas:
++ `threads.stackThreads`, descrito en [Concurrencia](concurrency.md), es el modelo de hilos que da
++ una a cada tarea, y lo habitual para un compilador son dieciséis megabytes o más.
+
 @ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
 + Dos cosas quedan fuera de su alcance. El código que se compila en tiempo de ejecución, por un
 + compilador de ejecución por etapas, necesita el TASTy de todo aquello a lo que hace referencia, que

@@ -1,5 +1,34 @@
 jiku 2 language
 
+@ 0 27 0 09c9c77de5b7ec320675f892ab27a8ae
++         `step(thread, depth, size, excluding)` ham istektir: bir `Jdwp.StepSize` (varsayılan olarak `Line`)
++         ve `excluding` içindeki her kalıp için `ClassExclude` değiştiricileriyle tek adımlık bir istek
++         kurar ve istek kimliğini döndürür. VM, inişi nerede olursa olsun — JDK içinde, bir yönlendiricide ya da
++         inline edilmiş bir gövdede — `Debug#events` üzerinde bir `Jdwp.Event.SingleStep` olarak bildirir
++         ve sürdürmeyi çağıran yapar.
++   entry #pause   bir iş parçacığını çağıranın inisiyatifiyle askıya alır ve en üst çerçevesi üzerinde bir `Halt` döndürür
++       Duruşu hiçbir olay işaretlemez; ancak halt, iş parçacığına bir kesme noktasının sunacağı görünümün
++       aynısını — çerçeveler, değişkenler, atama — sunar; istemci tarafından yönlendirilen bir duraklatma
++       bu şekilde karşılanır. Askıya almanın sorumluluğu çağırana aittir: halt'ı bırakmak iş parçacığını sürdürmez;
++       `Debug#resume` sürdürür.
++   entry #halt   bir işleyicinin askıda bıraktığı bir iş parçacığı üzerinde, halt'ının bilgilerinden oluşturulan bir `Halt`
++       Bir işleyicinin halt'ı yalnızca işleyiciye ödünç verilir. Durdurulmuş iş parçacığını işleyici
++       döndükten sonra okuyan bir istemci — bir ön yüzün her isteğinde yaptığı gibi — o halt'ın
++       `thread`, `location` ve `cause` değerlerini saklar ve okurken `halt(thread, location, cause)`
++       ile bir tane ürettirir; bunun hataları o çağrının kendi taktiğine gider.
++   entry #clear   bir olay isteğini türü ve istek kimliğiyle iptal eder
++       `clear(Jdwp.EventKind.Breakpoint, request)`, ham bir `Debug#breakpoint`,
++       `Debug#classPrepare` ya da ham bir `Debug#step`'in döndürdüğü isteği kaldırır. İşleyici taşıyan bir istek ise
++       `Breakpoint` ya da `SourceBreakpoint` tanıtıcısı aracılığıyla iptal edilir; bu, işleyicinin kaydını da siler.
++   entry #exceptions   eşleşen sınıflar içinde bir istisna fırlatıldığında — yakalanmamış, yakalanmış ya da her ikisi — durur
++       `exceptions(uncaught = true, caught = false, within = Unset)(handler)` bir istisna
++       isteği kurar ve her fırlatmada `handler`'ı, `cause`'u `Halt.Cause.Thrown` olan
++       bir `Halt` ile çalıştırır; böylece `exceptionInfo()` uçuştaki istisnayı tanımlar. `within`
++       isteği, bir sınıf kalıbıyla eşleşen sınıflardan fırlatılan istisnalarla sınırlar: böyle bir sınır olmadan
++       yakalanmış istisna isteği, platformun kendi istisnaya dayalı denetim akışı içinde durur;
++       bu akış herhangi bir uygulama sınıfı çalışmadan çok önce başlar. İsteği iptal eden bir
++       `Breakpoint` döndürür.
+
 @ 0 14 0 0cb968ec497c33750376b08aedb15104
 + entry .ObjectId   bir JDWP nesne tanımlayıcısı: `Jdwp.Ref[Jdwp.Ref.Object]`
 +     VM'nin verdiği her tanımlayıcı, hayalet bir türle etiketlenmiş bir `Jdwp.Ref`'tir; bu yüzden dokuz

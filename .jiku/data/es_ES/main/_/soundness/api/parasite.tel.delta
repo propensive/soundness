@@ -24,6 +24,31 @@ jiku 2 language
 +       profundidad. El tamaño es una petición, que el entorno de ejecución puede redondear o ignorar.
 +       Se llama `stack`; lo crea `threads.stackThreads`.
 
+@ 0 21 0 15329bdf8d8ca80a1a123fc54046cd30
++   entry #Virtual   ejecuta cada tarea en un hilo virtual (JVM) o en un hilo de plataforma (Native)
++       En la JVM, `fork` es `Thread.ofVirtual().start(…)`: un hilo virtual de Loom, lo bastante
++       barato como para generarlo en grandes cantidades, que necesita Java 21. Donde no hay Loom
++       bifurca un hilo de plataforma: en una máquina virtual que no los tiene (una JVM más antigua,
++       o la de Android, a la que se pregunta una sola vez), y en Scala Native, donde el objeto
++       existe con el mismo nombre. Así, el código escrito para `threads.virtualThreads` se ejecuta
++       en todas ellas: lo que se pide es concurrencia barata, y se atiende con la más barata
++       disponible. Se llama `virtual`.
++   entry #Adaptive   hilos virtuales donde la JVM los tiene, hilos de plataforma en caso contrario
++       Bifurca como lo hace `Supervisor.Virtual`, que sondea una vez con un hilo virtual que no hace
++       nada y bifurca hilos de plataforma si eso lanzó `UnsupportedOperationException`, o si la
++       máquina virtual no tiene ese método; solo se guardan en caché esos resultados deterministas,
++       así que un fallo transitorio no puede fijar el proceso a los hilos de plataforma. Es lo que
++       debería usar una aplicación que no puede imponer su JVM, a través de
++       `threads.adaptiveThreads`. En Scala Native bifurca hilos de plataforma, exactamente como lo
++       haría una JVM anterior a Loom. Se llama `adaptive`.
++   entry #Pooled   ejecuta tareas en un pool de hilos portadores reutilizables
++       La instancia de `Supervisor.Pooling`, seleccionada por `threads.pooledThreads`. En la JVM sus
++       portadores son hilos virtuales, así que una tarea que bloquea su portador no cuesta más que
++       un hilo virtual aparcado; en Scala Native, y en una máquina virtual sin Loom, son hilos de
++       plataforma, donde reutilizar un hilo entre tareas es la única forma de que una tarea cueste
++       menos que el inicio de un hilo, así que el ahorro es aún mayor, y una tarea que se bloquea
++       retiene un hilo de plataforma hasta que continúa. Se llama `pooled`.
+
 @ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
 +       La superficie mínima que requieren la supervisión (`Worker#cancel`) y el despertar
 +       (`Promise`). En la JVM y en Scala Native, una hebra envuelve un `Thread` (`.Threaded`); un

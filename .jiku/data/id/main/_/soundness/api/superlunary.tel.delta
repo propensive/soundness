@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 1 0 163ac58ecc85f792148ea629f1b3910e
++     Pustaka ini memiliki lima source set:
+
+@ 0 8 0 1150145b5243d5bd0410214ee0d3a1c2
++     - `superlunary.transport` — `Stage`, `Stageable`, `References` dan paket `embeddings`: apa yang
++       diketahui baik oleh program yang di-stage maupun rig-nya, dibangun untuk setiap platform.
++     - `superlunary.core` — `Rig`, `LinkedRig` dan `Counterparts`: perangkat yang menjadi bahan
++       pembangun setiap rig.
++     - `superlunary.sjsir` — rig `Node` dan `Wasmtime`, yang bloknya dikompilasi untuk Scala.js.
++     - `superlunary.nir` — rig `ScalaNative`, yang bloknya dikompilasi untuk Scala Native.
++     - `superlunary.jvm` — dua rig yang disediakan, `Jvm` dan `Isolation`, serta `Executor`, titik
++       masuk yang dijalankan oleh subproses `Jvm`.
+
 @ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
 +     Semuanya kecuali `deleteOnShutdown` diekspor ke payung `soundness`, dan paket pilihan `embeddings` bergabung dengan
 +     paket milik payung itu sendiri. `apoplexy.Executor` sengaja tidak diekspor, karena akan

@@ -1,0 +1,215 @@
+jiku 2 language
+
+@ 0 1 0 1610ccea1960fd4b097c9442dc17163a
++ # 绕过检查器的逃逸
+
+@ 0 5 0 149e746372a917de1519dad9283d8d33
++ 捕获检查和分离检查的可靠程度，取决于它们在哪些地方被推翻。
++ 每一处这样的地方都是一个*逃逸*：一个 `caps.unsafe` 舱口、一个数组包装器，或一个强制转换，它赋予某个值的捕获集不同于该值生成时所带的那个。
++ 本文档说明逃逸如何记录、每种记录下来的原因意味着什么，以及应当对它做什么。
++ 路线图的最终状态是一个也没有（[安全](../roadmap/safety.md)，`safety-4`）。
+
+@ 0 4 0 018671a2486fd67911e247cefb72857c
++ 由 `make build` 运行的 `etc/check-escape-count.py` 守住这条线：任何文件的逃逸都不得超出 `etc/escape-baseline.tsv` 所记录的数量。
++ `--totals` 打印量表，`--tags` 按原因列出 `caps.unsafe` 舱口，`--categories` 则按应当对其采取的措施列出每个逃逸。
+
+@ 0 1 0 1214ab9a7f7a1aec14c7e374c48582b0
++ ## 记录原因
+
+@ 0 3 0 17a3928816be5b9809366e597087bd3b
++ 逃逸带有一个*原因标签*：取自下面这份封闭词汇表的一个带方括号的名称，写在逃逸所在行或其上三行之一的注释中，后面跟着使这一处安全的理由。
+
+% 2 1 0 1fb3db08824de67b07eec2e9c82c0915
+
+% 0 1 0 042140d8f901a4de077fe41c976df3a2
+
+% 1 1 0 0863e236e41988bc19ac3016e6ea2c38
+
+@ 0 2 0 116232416f0bb0de01adbd0a0263ca80
++ 标签属于一个*类别*，即它的默认类别。
++ 当某个位置与其标签的默认类别不同时，就在冒号之后注明：
+
+% 2 1 0 031a16afa3a5ec110295e2dd6384f1a6
+
+% 0 1 0 06701ff73a2e2d48157bb88405eeb9c0
+
+% 1 1 0 072e65fa182519fe0f554a5cd1b86344
+
+@ 0 17 0 0188ee700a5cd5000a291a805a23c8e9
++ 没有标签的 `caps.unsafe` 舱口会使构建失败。
++ 强制转换和数组包装器使用同样的标签；尚无标签的计为 `untaggedCast` 和 `untaggedWrapper`，它们只能下降，属于类别 0。
++ 在测试或基准测试的源码中，强制转换或包装器不需要标签：就其所在位置而言它就是脚手架，属于类别 9。
++ 另有四种形状也不需要标签。
++ 作为 `Universal.eq` 操作数的 `AnyRef` 强制转换是 `identity`。
++ 参数以 `.nn` 结尾的 `Array.unsafeFrozen` 是 `java-boundary`：在显式 null 之下，那是某个 Java 方法的结果，即它返回的全新数组，如 `Array.unsafeFrozen(digest.digest().nn)`。
++ 而 `!!` 是 `erased-evidence`：它代表一个从不会被创建的值，编译器会拒绝每一处要读取它的地方，并报出“declared as `erased`, but is in fact used”。
++ 对类型的内联匹配则根本不需要舱口：它的被匹配项是 `scala.compiletime.erasedValue`。
++ 此外，作为对 JDK 调用的实参的 `Array.unsafeJvm` 或数组强制转换是 `java-boundary`，如 `String(Array.unsafeJvm(bytes), StandardCharsets.UTF_8)`：被调用者是 `String`、`System.arraycopy`，或者以该文件导入某个 Java 包时所用名称（`java`、`ji`、`jnf`）开头的名称。
++ 这种形状说明的是数组去往何处，而不是在那里对它做了什么：向其实参写入的方法，例如 `java.util.Arrays.fill`，仍然必须得到一个调用者有权写入的数组。
+
+@ 0 1 0 0537fb6c90f5a16b1cf63b6ac2cd5fe8
++ ## 类别
+
+@ 0 1 0 00ac279c058bb8c40d9b0db2ba916aaf
++ 类别是首先要确定的问题，因为它决定了补救方式。
+
+% 2 1 0 0ef6ad81b1e6773b16c55877c1f97cdd
+
+@ 0 14 0 0d5c4e9a927961941ff303d1225b4370
++ column  类别
++ column  它是什么
++ column  怎么处理
++ row  0  未分类：没有记录原因  对它进行分诊；这一类别必须降到零
++ row  1  编译器的缺陷：编译器拥有所需的信息却没有使用，或使用有误  在 `rep/` 中放一个复现，并在 `rep/STATUS.md` 中给出结论；该逃逸等待 Proscala
++ row  2  底层的不安全，经过了论证，位于一个安全的 API 之后  保留它，并把重复出现的形状归并到一个网关中
++ row  3  不健全：该逃逸隐藏了调用者可能弄错的东西  一个缺陷：先于其他一切，提一个 issue、写一个失败的测试并修复
++ row  4  API 设计上的缺陷  更改 API，并附一条迁移条目
++ row  5  与非我方的不安全代码之间的接缝：JDK、标准库  保留它，每条接缝位于一个网关之后
++ row  6  语言的空白：检查器按其规则是对的，而没有类型能表达事实  一个复现，以及对能弥补它的特性的描述
++ row  7  过时：没有它代码也能编译  删除它
++ row  8  并非不安全：它被计数，但没有任何东西被推翻  一个经过审计的网关，此后普查只把它计一次
++ row  9  测试脚手架：测试有意构造不安全的状态，或绕开其测试框架的限制  一个共享的测试辅助工具，或连同其原因保留
++ row  10  纯度标注错误：别处的某个声明把有捕获的说成纯的，或把纯的说成有捕获的  纠正该声明；其下游的逃逸随之消失
+
+% 1 1 0 1e3e0d4044eaeceb1c0df4031241ae9a
+
+@ 0 4 0 0daf1afe4e19276d12a5d8a26a840b91
++ 类别 1 和类别 6 的区别在于补救方式：前者是有待修复的缺陷，后者是有待设计的特性。
++ 在编译器改变之前，二者都作为逃逸保留，并且都计在代表它们的复现名下，这样针对 Proscala 的工作队列就按每个条目能消除多少逃逸来排序。
+
+@ 0 4 0 0f72b6dfebb622dd149ee091362d691e
++ 类别 10 是 API 中的缺陷，之所以与类别 4 分开，是因为它的逃逸并不在其成因所在之处。
++ 一个错误的声明在每次使用时都要付出代价，因此这些位置计在该声明名下，被修复的也是该声明。
++ 下文的“纯度标注错误”列出了这些形状以及找到它们的方法。
+
+@ 0 4 0 173f08e5e782b9f31fb503d1b83a2d51
++ *网关*是包含该逃逸并且可以安全调用的单个定义：它要么接受 `(using Unsafe)` 并命名为 `unsafe…`（[命名](naming.md)），要么其签名只容许安全的用法，并由注释给出证明。
++ 把五十个位置归并到一个网关中，只有当该网关属于这两种之一时才算进展。
+
+@ 0 1 0 0d656033ca525623000e5616046e36b1
++ ## 标签
+
+% 2 1 0 1cb791f36add28560178dca56a69cfeb
+
+@ 0 36 0 0046496a43c68959173f02b24cafe322
++ column  标签
++ column  类别
++ column  含义
++ row  `abstract-storage`  6  抽象的 `Storage` 类型无法带有 `^`
++ row  `aliased-graph`  2  可从多个引用到达的可变节点：链式或共享的图
++ row  `aliased-read`  4  在另一个独占接收者持有其所有者时读取的数组
++ row  `ambient-strategy`  8  环境中的错误策略，按设计是纯的
++ row  `anon-fresh-field`  1  匿名模板中 fresh 类型的字段隐藏了它的能力
++ row  `borrowing-stateful`  1  由 `new` 创建的有状态实例无法借用外围的 `this`
++ row  `by-name-capture`  6  传名参数无法在捕获集中被指名（`safety-10`）
++ row  `by-name-receiver`  1  传名实参捕获了它所传入的那次调用的接收者
++ row  `chain-bridge`  4  由流、迭代器或游标生成的惰性 `Chain`，其类型是纯的链
++ row  `chain-cell`  2  惰性 `Chain` 单元的备忘
++ row  `closure-capture`  1  被闭包或局部 `def` 捕获的独占能力读回来时成了只读的
++ row  `construction-fresh`  1  实例所构成的 fresh 能力，在其工厂处被洗去
++ row  `cursor-snapshot`  2  解析器对其游标缓冲区的快照
++ row  `erased-evidence`  8  没有运行时内容的编译期证据，用一个擦除值构造
++ row  `field-fresh-param`  1  类型中提到 fresh 参数能力的字段
++ row  `fresh-in-lambda`  1  在 lambda 或 `try` 内部创建的 fresh 结果
++ row  `hidden-state`  10  未声明为 `Mutable` 或 `Stateful` 的类中的可变状态：它的类型说它没有状态（`safety-1`）
++ row  `identity`  8  按同一性比较的引用：强制转换只是把操作数交给 `Universal.eq`
++ row  `iterator-inner`  6  `Iterator.flatMap` 的内层迭代器：任何字段都不能持有 fresh 能力
++ row  `java-boundary`  5  进出某个接受或返回原始数组的 Java API 的数组
++ row  `live-view`  4  在活动的、有捕获的状态之上的纯类型视图
++ row  `memo`  2  计算一次并保留的值：这次写入不改变调用者能观察到的任何东西
++ row  `pump-overlap`  4  泵消耗了它的目标，而目标之后又被读取
++ row  `quote-wall`  6  跨越引用或拼接的捕获
++ row  `registry-lifetime`  4  保存在与应用程序同寿命的注册表中的句柄
++ row  `sealed-capture`  10  捕获了某个能力的值，被赋予纯类型，以便纯类型的持有者可以保留它
++ row  `specialized-interface`  6  特化的特质不能是 `Mutable`
++ row  `stdio-readonly`  4  通过对标准流的只读引用持有的写入器
++ row  `stdlib-boundary`  5  标准库的迭代器，为标准库或 JDK 的 API 而创建
++ row  `synchronized`  2  在锁、原子量或 volatile 之下跨线程共享的状态
++ row  `test-harness`  9  测试中的脚手架，而非库的行为
++ row  `transfer`  4  移入某个任务的资源，其先前的所有者已将它消耗
++ row  `type-identity`  8  在测试已表明为同一类型的两个类型之间的强制转换：没有捕获集发生变化
+
+% 1 1 0 1c421e4ec9c2607f0159595b5262c180
+
+@ 0 4 0 0103e0b25c8ddcef0fe77eea31a8ebbb
++ 这里的类别是分诊的起点而不是终点：如果 `sealed-capture` 位置的持有者能在该值所捕获的东西消失之后使用它，这个位置就属于类别 3，并在该位置注明。
++ 位于扩展了某个 JDK 类、因而无法声明为有状态的类中的 `hidden-state` 字段，属于类别 5。
+
+@ 0 1 0 08d41c14526b405b10c1cfd82f033fa0
++ ## 纯度标注错误
+
+@ 0 4 0 087bdcd4d4861dfd15e8ff8a2f256a8e
++ 声明陈述了一个值可以捕获什么，每一处使用都对照这一陈述进行检查。
++ 在陈述有误的地方，使用仍然被检查，只是对照的是错误的东西，而每一处事实上正确的使用都不得不推翻检查器。
++ 声明本身之上没有逃逸，因此对逃逸的普查找不到它。
+
+% 2 1 0 1c44c2c62775279c0cfad6b94dafaf65
+
+@ 0 11 0 05c142e57d41ebd619f0ea675685f44b
++ column  声明所说
++ column  事实
++ column  下游的代价
++ row  纯函数类型 `A -> B` 的参数或字段  调用者传入有捕获的闭包  每次调用处一个 `unsafeAssumePure`
++ row  纯类型 `T` 的参数  函数体并不在意它捕获了什么  每次调用处同样如此，或一个强制转换
++ row  特质或类扩展了 `caps.Pure`，或被用于纯类型  实例持有某个能力或可变字段  每次构造处一次封存，而在能力消失之后的使用不会被发现：类别 3
++ row  纯类型的结果  该值读取某个活动的东西  在生成它的地方一个强制转换（`live-view`）
++ row  有捕获的类型 `T^` 的参数  每个实参都是纯的，而函数体随后需要一个纯值  函数体中一个 `unsafeAssumePure`（`anticipation.Paths.Resolver`，#2893）
++ row  能力类（`caps.Mutable`、`SharedCapability`）  它的实例是不可变的值  在无害地共享它的使用处要求独占性和 `consume`；`unsafeAssumeSeparate`
++ row  `consume` 参数或方法  实参只被读取  每次调用处一次复制，或一个分离逃逸
++ row  只读方法  它会写入  任何地方都没有错误，却有数据竞争：类别 3
+
+% 1 1 0 18cbd93103a506dc06c9b4403a9618e9
+
+@ 0 4 0 081678100e28990e09da1f463329b4ef
++ 过于纯的声明和过于有捕获的声明，失败的方式不同。
++ 过于纯的声明在值生成之处喧闹，而在要紧之处沉默：构造处的逃逸是唯一的迹象，而不健全之处就是纯类型此后所允许的一切。
++ 过于有捕获的声明是健全的，其代价由没有做错任何事的代码以逃逸来偿付。
+
+@ 0 1 0 046c112d84139a840c25e021b00f5bda
++ 有三种找到它们的方法，没有一种需要等人手工阅读某个位置：
+
+@ 0 8 0 1fa2c2ba05368c180e9abc1a63c1b71d
++ - **按逃逸所供给的对象分组。** 传给同一个参数、或存入同一个字段的多个 `unsafeAssumePure` 实参，指向的是那个声明，而不是调用者。
++ - **试试另一种标注。** 在一份临时副本中更改声明，并统计依赖它的代码此后无需哪些逃逸也能编译（`etc/sweep-escapes.py` 测量的正是这个）；纠正之后能释放许多逃逸的标注就是标错了的。
++ - **直接审计关于纯度的声称。** 每个 `extends caps.Pure`、公共签名中的每个纯箭头以及每个能力类都是一项声称；无论附近有没有逃逸，都要对照字段和函数体检查它。
+
+@ 0 1 0 164de098a49b48971b93b1c1878a44e9
++ ## 无需逃逸的补救方式
+
+@ 0 1 0 0f49dd6267548d5a172014c2401ab93f
++ 已经取代了某个逃逸的形状，各附其首次使用之处：
+
+% 2 1 0 0d50706240a7801e17951539d7cab814
+
+@ 0 12 0 1e11676ef03bc64302cb5e7e87a5b56e
++ column  被拒绝的形状
++ column  能通过编译的写法
++ column  示例
++ row  由调用的独占接收者派生的实参  在参数的捕获集中指名接收者：`page: Pdf.Page^{pdf}`  `facsimile_editing.scala`
++ row  从它所写入的对象中读取的变更  先读取到值中，然后再写入  `facsimile_editing.scala`
++ row  公共字段中的可变映射  一个私有的 `proscenium.Registry`，通过 `update` 方法写入，用 `snapshot()` 读取  `exegesis.Lsp.Proxy`
++ row  交给任务的资源  把它作为任务的代码块所接收的能力借出  `parasite.Task.Owned`
++ row  保留时间超过它所填充的数组的写入器  把写入器作为能力借给一个代码块：`Array.collect`  `rudiments.Scribe`
++ row  状态被一次调用耗尽的对象  让该调用成为 `consume`  `locomotion.ProtobufPrinter#data`
++ row  读取连接的值，类型却是纯的  让它成为捕获该连接的能力  `telekinesis.Http.Response`
++ row  一起持有的多个打开的资源  一个 `Manager`，它在一个作用域内借出每个资源  `aperture.Manager`
++ row  隐藏的可变字段  类扩展 `caps.Mutable`（或在它捕获了有作用域的东西时扩展 `caps.Stateful`），其变更方法是 `update` 方法，其持有者独占地持有它  `profanity.Board`
+
+% 1 1 0 17ea78d0087b14de04e8e1b2ee7eb816
+
+@ 0 4 0 1d22d7d05d7820f114c38fbd394b6026
++ 在使用其中任何一种之前，有三条限制值得了解。
++ 传名代码块，因而 `protect`、`safely`、`capture` 和 `lay`，不能返回 fresh 能力。
++ 函数类型不能声明 `consume` 参数。
++ 带有独占数组字段的 `caps.Mutable` 类不能以纯类型持有，即使被冻结也不行：`caps.freeze` 只对数组是纯的。
+
+@ 0 1 0 11e13b664f7e61881c0cb29a7db4d8d9
++ ## 逐步消除一个逃逸
+
+@ 0 7 0 1f943fa161bb79f718ecbe2fa3608702
++ 1. 找出它的类别。阅读该位置：标签是关于该位置的一项声称，可能是错的。
++ 2. 类别 3 最先修复，附一个 issue 和一个没有该修复就会失败的测试。
++ 3. 类别 1 和类别 6 在 `rep/` 中各得到一个用例，用固定版本的编译器一次性编译（`rep/README.md`：在捕获检查之下，增量构建会给出错误的结果）。
++ 4. 否则，针对整个形状把代码一次改好，无论它出现在哪里。
++ 5. 添加一个测试，验证不安全的用法被拒绝，再添加一个，验证安全的用法能通过编译。
++ 6. 降低基线：`python3 etc/check-escape-count.py --update`。

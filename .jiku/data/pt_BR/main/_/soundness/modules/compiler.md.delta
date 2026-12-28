@@ -2,6 +2,14 @@ jiku 2 language
 
 % 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
+@ 0 6 0 0f4784ff4dc696330f3c83f40550eaf2
++ Um compilador recorre tão profundamente quanto o código que ele compila é aninhado, e um código
++ que nada tem de incomum pode esgotar a pilha de uma thread comum. Isso é um `Crash` como qualquer
++ outro, cujo stack trace é o de um `StackOverflowError`. Uma ferramenta que compila código que não
++ escreveu deve executar suas compilações em threads com pilhas profundas: `threads.stackThreads`,
++ descrito em [Concorrência](concurrency.md), é o modelo de threads que dá uma a cada tarefa, e
++ dezesseis megabytes ou mais é o usual para um compilador.
+
 @ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
 + Duas coisas estão além do seu alcance. O código que é compilado em tempo de execução, por um
 + compilador de execução em estágios, precisa do TASTy de tudo a que se refere, que um mundo

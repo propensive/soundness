@@ -49,6 +49,38 @@ jiku 2 language
 +       number")`: sprawdzany w czasie kompilacji identyfikator Javy, który w stały sposób
 +       wskazuje test w selekcjach i wykresach, jakkolwiek zostanie przeredagowany jego opis.
 
+@ 0 26 0 1587ec33460c9fee0403d2e56c40ade4
++   entry #runner0   runner bieżącego wywołania, zastępowany przez każde `invoke`
++       Stan danego przebiegu, trzymany w `Atomic.Ref`. Jest publiczny tylko po to, by `#runner`
++       mógł być
++       odczytującym go `inline given`; ciało zestawu sięga po runner przez `#runner`, a host
++       przez `#invoke`.
++   entry #runner   given `Runner[Report]`, przez który asercje wykonuje ciało zestawu
++       Inline, więc każde przywołanie odczytuje *bieżący* runner: zapamiętany alias
++       zachowałby pierwszy runner, jaki zestaw kiedykolwiek zobaczył, co jest błędne dla
++       zestawu wywoływanego więcej niż raz w jednym classloaderze – przez hosta uruchamiającego
++       kilka zestawów przez jeden loader albo przez inny zestaw, który wywołuje go jako zestaw
++       zagnieżdżony.
++   entry #testable   given `Testable of Topic`, dla którego ciało zestawu deklaruje testy
++       Czysty widok `Testable` zestawu, a nie sam zestaw, który przechwytuje swój runner, a
++       więc jest zdolnością. Równość `Testable` jest strukturalna (nazwa i rodzic), więc widok
++       jest wymienny z zestawem wszędzie tam, gdzie testy są grupowane lub raportowane.
++   entry #run   ciało zestawu: miejsce deklarowania jego testów
++       Abstrakcyjne; każda instrukcja w nim jest wykonywana przy każdym wywołaniu, również
++       przy `--list`, więc wartość używaną tylko wewnątrz ciał testów najlepiej zadeklarować
++       jako `lazy`.
++   entry #apply   uruchamia ciało zestawu jako zestaw zagnieżdżony w runnerze w zasięgu
++       `Tests()` w ciele innego zestawu wchodzi do tego zestawu jako do grupy tamtego, na
++       runnerze wywołującego, który na ten czas staje się `#runner` tego zestawu.
++   entry #invoke   uruchamia zestaw z ujściem zdarzeń i zwraca jego status zakończenia
++       `invoke(arguments, sink)` parsuje argumenty jako `Selection` (terminy rozdzielone
++       znakami nowego wiersza w jednym `Text`; pusty tekst oznacza brak terminów), instaluje
++       nowy runner, którego raport emituje każdą daną jako `TestEvent` przez `sink`, uruchamia
++       `#run`, opróżnia zakolejkowane asercje i zwraca 0 (wszystko przeszło), 1 (porażki) lub
++       2 (zestaw rzucił wyjątek, po zdarzeniu `RunTerminated`). Strumień kończy się
++       `RunCompleted`; selekcja, która niczego nie dopuszcza, najpierw emituje
++       `NothingMatched`.
+
 % 4 1 0 19d8e6e02fb8768105d958f41a893ae9
 
 @ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
@@ -70,6 +102,33 @@ jiku 2 language
 
 % 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
 
+@ 0 18 0 1046cf6d8182c28318c2922a570e3049
++   entry .verdict   `Inclusion[Report, Verdict]`: zapisuje werdykt jako `Run` z czasem trwania i emituje `TestCompleted`
++       Werdykt `Throws` lub `CheckThrows` zapisuje też swój ślad stosu jako szczegół i
++       emituje `DetailThrows`.
++   entry .anchor   `Inclusion[Report, Anchor]`: ustawia punkt odniesienia porównania testu i emituje `AnchorRecorded`
++   entry .detail   `Inclusion[Report, Verdict.Detail]`: zapisuje szczegół i emituje odpowiadające mu zdarzenie `Detail…`
++   entry #passed   czy przebieg się powiódł: bez przerwania, coś zliczono i żaden wpis nie zawiódł
++       Rozstrzygane przez `#complete`; wcześniej `false`.
++   entry #resolve   węzeł `ReportLine.Suite` danego `Testable`, licząc od korzenia
++   entry #declare   zapisuje zestaw testów lub grupę, emitując `SuiteStarted`; druga deklaracja tego samego identyfikatora jest scalana
++       Dwa różne zestawy testów mogą mieć wspólny `Test.Id` (tożsamość to nazwa i rodzic, a
++       każdy zestaw najwyższego poziomu o tej samej nazwie ma ten sam identyfikator), więc
++       deklaracja scala się z istniejącym węzłem zamiast zastępować jego poddrzewo.
++   entry #fail   zapisuje przerwanie: błąd i testy aktywne w chwili, gdy nastąpiło; emituje `RunTerminated`
++   entry #record   zapisuje jeden `Run` pod jedną współrzędną jednego testu, tworząc wpis przy pierwszym napotkaniu
++       Powtórzone przebiegi o tych samych współrzędnych gromadzą się w komórce; `headline`,
++       jeśli podano, wyznacza główną metrykę wpisu.
++   entry #anchor   ustawia punkt odniesienia porównania we wpisie testu; nie robi nic, jeśli test nie zapisał komórek
++   entry #complete   rozstrzyga przebieg: decyduje o `#passed` i emituje `RunCompleted`
+
 % 0 1 0 0c56f46e58362f351f2bc21149db91ee
 
 % 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32
+
+@ 0 5 0 1a622f77f2d177a20e39b1ca61ae78cb
++       `stream(suite, arguments, write)` przyjmuje sam `Suite` oraz funkcję, która dostaje
++       prefiks długości każdej ramki, a potem jej ładunek, po jednej ramce naraz. Nie nazywa
++       niczego z JVM, więc tego używa program tam, gdzie zestawu testów nie da się znaleźć po
++       nazwie (Scala.js, Scala Native, komponent WebAssembly): program zapisuje każdą ramkę na
++       swoje standardowe wyjście, a host czyta przebieg tak, jak czyta przebieg ze `Standalone`.

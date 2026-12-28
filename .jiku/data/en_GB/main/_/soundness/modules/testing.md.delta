@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 047b78a207c3a6be16253f59e29a43b7
++ `Native` (an optimised executable of Scala Native's) — and a
+
+@ 0 1 0 075213d067b6a2b21cbcd09b89978fc6
++ cells have a speed and no allocation. An object which the body names is initialised where the

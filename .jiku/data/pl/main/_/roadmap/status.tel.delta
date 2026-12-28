@@ -1,9 +1,5 @@
 jiku 2 language
 
-@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  13 plików używa posortowanych kolekcji stdlib (2026-12-21, gdy kryterium przestało liczyć własny TreeMap kompilatora, transformator drzew, który wymienia osiem plików i którego żadna nasza kolekcja nie mogłaby zastąpić; 21 razem z nimi dnia 2026-12-21, 19 dnia 2026-12-15, gdy kryterium przekazało TrieMap do core-9; razem z nim 22 dnia 2026-12-15, 32 dnia 2026-12-06, 31 dnia 2026-10-21, 32 dnia 2026-09-25, 16 dnia 2026-08-01). Z tych 13 pięć potrzebuje najbliższego klucza lub zakresu kluczy, jeden najstarszego wpisu, a reszta tylko swoich kluczy w kolejności
-+   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
-
 @ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
 +   baseline  1921 pętli while, 1014 readUnchecked, 524 charAt w rdzeniu lib (2026-12-23; 1727, 993, 524 dnia 2026-12-06; 1669, 993, 514 dnia 2026-10-21, po tym, jak #2274 uczynił zamrożoną Array jedyną niemutowalną tablicą; 1606, 476, 507 dnia 2026-09-25)
 +   criterion  żadna kolekcja nie udostępnia częściowego indeksowanego apply (issue #1666); każdy pozostały while ma kształt dopuszczony przez doc/standards/loops.md, z komentarzem nazywającym jego niezmiennik
@@ -31,9 +27,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  351 wystąpień untrackedCaptures (2026-12-23; 337 on 2026-12-06; 385 dnia 2026-10-21; 484 dnia 2026-10-08; 507 dnia 2026-10-07; 468 dnia 2026-09-25; 288 dnia 2026-08-01)
 
-!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
 @ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
-+   baseline  łącznie 802 wystąpienia caps.unsafe: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 bez tagu (2026-12-23; 802 on 2026-12-06; 928 dnia 2026-10-21; 1485 dnia 2026-10-07; 1436 dnia 2026-09-25; 929 dnia 2026-08-01)
++   baseline  łącznie 527 wystąpień caps.unsafe: 45 unsafeAssumeSeparate, 213 unsafeAssumePure, 36 unsafeErasedValue, 233 untrackedCaptures; 0 bez tagu; 2053 rzutowania i opakowania tablic bez tagu przyczyny, spośród 2695 wszystkich ucieczek według etc/check-escape-count.py --categories (2026-12-25; 802 dnia 2026-12-23; 864 dnia 2026-12-06; 928 dnia 2026-10-21; 1485 dnia 2026-10-07; 1436 dnia 2026-09-25; 929 dnia 2026-08-01)
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5
 +   baseline  31 modułów schodzi poniżej settings.sep, domyślnego dla każdego modułu od #2202: 19 zestawów testów i 12 modułów benchmarków, 30 do zwykłych opcji i 1 do settings.cc, każdy z komentarzem podającym przyczynę (2026-12-23; 12 z 447, 11 do zwykłych opcji i 1 do settings.cc, dnia 2026-10-21; 81 z 464 dnia 2026-10-07; 87 z 424 dnia 2026-09-25)

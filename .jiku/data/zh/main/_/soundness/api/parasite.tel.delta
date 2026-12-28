@@ -24,6 +24,29 @@ jiku 2 language
 +       该大小是一个请求，运行时可以对它取整或忽略它。
 +       名为 `stack`；由 `threads.stackThreads` 创建。
 
+@ 0 21 0 15329bdf8d8ca80a1a123fc54046cd30
++   entry #Virtual   在虚拟线程（JVM）或平台线程（Native）上运行每个任务
++       在 JVM 上，`fork` 就是 `Thread.ofVirtual().start(…)`：
++       一个 Loom 虚拟线程，代价低到可以大量派生，它需要 Java 21。
++       在没有 Loom 的地方，它派生平台线程：在没有 Loom 的虚拟机上（较旧的 JVM，或 Android 的虚拟机，后者只被询问一次），
++       以及在 Scala Native 上——该对象在那里以相同的名称存在。
++       因此为 `threads.virtualThreads` 编写的代码在所有这些环境中都能运行：
++       请求的是廉价的并发，于是以可用的最廉价方式予以满足。名为 `virtual`。
++   entry #Adaptive   JVM 支持时使用虚拟线程，否则使用平台线程
++       它像 `Supervisor.Virtual` 那样派生：后者用一个空操作的虚拟线程探测一次，
++       若探测抛出 `UnsupportedOperationException`，或者虚拟机没有这样的方法，
++       则派生平台线程；只有这些确定性的结果会被缓存，
++       因此暂时性的失败无法把进程固定在平台线程上。无法决定自己运行于哪个 JVM
++       的应用程序应通过 `threads.adaptiveThreads` 使用它。在 Scala Native 上，
++       它派生平台线程，与 Loom 之前的 JVM 完全一样。名为 `adaptive`。
++   entry #Pooled   在可复用的载体线程池上运行任务
++       `Supervisor.Pooling` 的实例，由 `threads.pooledThreads`
++       选择。在 JVM 上，它的载体是虚拟线程，
++       因此阻塞其载体的任务的代价不过是一个停驻的虚拟线程；
++       在 Scala Native 上，以及在没有 Loom 的虚拟机上，载体是平台线程，
++       在那里跨任务复用线程是任务代价能够低于一次线程启动的唯一途径，
++       因此节省得更多，而阻塞的任务会占住一个平台线程直到它继续运行。名为 `pooled`。
+
 @ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
 +       监管（`Worker#cancel`）和唤醒（`Promise`）所需要的最小接口。
 +       在 JVM 和 Scala Native 上，线股包装一个 `Thread`（`.Threaded`）；

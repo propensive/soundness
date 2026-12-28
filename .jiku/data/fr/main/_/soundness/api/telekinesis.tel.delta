@@ -33,6 +33,15 @@ jiku 2 language
 +         dont le certificat ne peut pas être validé, une `TlsAcceptance` assouplie dans la portée
 +         le permet, explicitement.
 
+% 0 2 0 02eaaa2323ca2b930e8fdd54038c3827
+
+@ 0 5 0 12f666e8ce0278a11a2e5173d007f3a8
++       Un corps n'est lu qu'une fois : le flux est un point d'extraction à propriétaire unique
++       sur la connexion, si bien qu'un second `receive[Text]` sur la même réponse le trouve vidé.
++       Pour la même raison, une réponse obtenue par fetch est une capacité, une `Http.Response^`,
++       qui ne peut pas être conservée comme valeur pure : ce que `receive` y lit le peut.
++       `#map` dérive un lecteur pour un autre type à partir d'un lecteur déjà disponible.
+
 @ 0 5 0 0a8d05c4866ed63515fcbda747c74d3e
 +   detail
 +       Dans `telekinesis.jvm`. Sérialise la requête avec `requestTransmissible`, analyse la réponse

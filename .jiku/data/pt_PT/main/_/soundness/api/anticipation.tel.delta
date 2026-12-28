@@ -4,6 +4,15 @@ jiku 2 language
 +     exportado para o guarda-chuva `soundness`, e os pacotes de escolhas fundem-se com
 +     os blocos do mesmo nome do próprio guarda-chuva.
 
+@ 0 1 0 0ba2ca92ed72254f07a9dd9c20eceec1
++ entry .Draft   um valor textual que ainda está a ser escrito, a partir dos pedaços acrescentados
+
+@ 0 1 0 0a222a759ad0af7d15cfa4b563889e46
++       partilhado nem mantido além do bloco em que foi criado sem que o seu tipo o diga. Onde é
+
+@ 0 1 0 1ba2df971fe8573c12939741604083f1
++       são métodos `update`. Para texto, prefira `Text.build`, que delimita um ao âmbito de um bloco.
+
 @ 0 2 0 0b91f3fb40346ad009660d011857833e
 +       `Channel` é exportado para o módulo guarda-chuva `soundness`, e as famílias de canais
 +       `Red`, `Green`, `Blue` e as demais são os seus membros, como `Channel.Red[5]`.

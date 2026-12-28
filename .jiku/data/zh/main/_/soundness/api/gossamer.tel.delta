@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 10 0 1bb7c55c05a07a9607b6642c7aa2f988
++     - `gossamer.core`——`Text` 的操作、`t"…"`、`txt"…"` 和 `a"…"`、`Textual`、`Draft` 和 `Text.build`、`Cuttable` 和 `Joinable`、`Writing` 和 `Grapheme`、`Ascii`、`Decimalizer`、`Numerous`、`CaseSensitivity`、`Collation`、`Proximity`，以及选择包 `caseSensitivity`、`collations`、`proximities` 和 `decimalConverters`。
++     - `gossamer.codec`——面向 `distillate` 的一半：`textDecodable`，它通过 `Charset` 将字节解码为 `Text`；以及 `enumIdentification` 包，它以 kebab、snake、camel 或 Pascal 命名法为枚举分支命名。之所以拆分出来，是为了让只需要文本的模块不依赖 `distillate`。
++     - `gossamer.lexicon`——`Lexicon`，一种用于在词汇表上进行相似性搜索的 BK 树；以及 `Dictionary`，一种用于精确查找和前缀查找的稠密字典树。
+
 @ 0 5 0 1eae377eabd596c00ee5438188bdb302
 + entry .a   `a"…"` 插值器：`Ascii` 字节串，在代码编译时检查是否为 ASCII
 +     `a"hello"` 是一个 `Ascii`，即保存字面量字符的冻结字节数组，每个字符一个字节。
@@ -7,16 +12,73 @@ jiku 2 language
 +     在该字符自身在源码中的位置报告，而非在字面量的开头。
 +     代入值本身是 `Ascii` 值，被拼接进去。
 
-! entry .append   appends a value to the contextual `Builder`, inside a `build` block
-!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
-!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
-!     is (converted to the builder's type), a `Char` as one element, and anything else through
-!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
-!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 0a8486958777989e0c105c2f4ec71f77
++       `textual is Textual` 表示 `textual` 是长度已知的字符序列，可以被切片、映射、搜索和连接，可以在 `Draft` 中逐步构建，也可以渲染为普通的 `Text`。
++       gossamer 中的每个通用操作——`cut`、`join`、`words`、`lower`、`trim`、`pad`、`capitalize`、`uncamel`、`pinpoint`、`chomp`，……——都是接收者具有 `Textual` 实例的扩展方法，因此新的文本类型只需在其伴生对象中提供一个实例，就能获得全部词汇。
+
+% 0 1 0 19c11cdd3e13031718cae9f38e3104cf
+
+@ 0 39 0 0a7a2bebca521c3414e04732624dc3c7
++   entry .apply   `Textual[textual](text)`：将 `Text` 转换为任何文本类型
++       `#apply` 的显式形式：`Textual[Teletype](t"plain")` 将普通文本包装为不带样式的样式化值，`Textual[Text](text)` 是恒等转换。
++   entry .text   `Text` 自身的 `Textual` 实例，元素为 `Char`，`Show` 为 `Showable`
++       长度、访问、`indexOf`、`segment` 和 `map` 直接作用于底层的 `String`；构建器是 `TextBuilder`。
++   entry .concatenable   任何文本类型上的 `left + right`，通过 `Textual#concat` 实现
++       为每个文本类型提供 `+` 的 `Concatenable` given。
++       它是 `Textual` 的伴生 given，因此对任何 `textual: Textual` 都能找到。
++   entry #Result   元素类型：`Text` 为 `Char`，`Ascii` 为 `Byte`，`Writing` 为 `Grapheme`
++   entry #Show   值被追加到此类型的构建器时所需的类型类
++       对于 `Text`、`Ascii` 和 `Writing`，`Show[value]` 是 `value is Showable`；带样式的类型可以选择更丰富的类型类。
++       `Text.build` 块中的 `append` 要求既非 `Text` 也非 `Char` 的任何值满足它。
++   entry #Segment   此文本的切片所具有的类型：文本自身的类型
++   entry #Operand   索引类型：`Ordinal`
++   entry #show   通过 `#Show` 将值渲染为此文本类型
++   entry #apply   将普通 `Text` 转换为此文本类型
++   entry #single   由一个 `#Result` 构成的单元素文本
++   entry #fromChar   与某个 `Char` 对应的 `#Result` 元素
++   entry #classTag   该文本类型的 `ClassTag`，用于分配其数组
++   entry #length   元素的数量：字符、字节或字素
++   entry #text   值的普通 `Text`，丢弃任何样式
++   entry #map   对每个元素应用函数后得到的新文本
++   entry #empty   此类型的空值
++   entry #concat   两个值连接为一个
++   entry #access   序数位置上的元素；不检查它是否在范围内
++   entry #contains   某个序数是否是文本中的有效位置
++   entry #indexOf   子串在 `start` 处或之后首次出现的位置，或 `Unset`
++       `offsetOf`、`contains` 和 `tally` 背后的原语。
++       无论文本类型是什么，子串始终是普通 `Text`。
++   entry #lastIndexOf   子串最后一次出现的位置，或 `Unset`
++       默认通过反复调用 `#indexOf` 进行扫描；`Text` 的实例用 `String` 的原语覆盖了它。
++       空子串的结果是 `Unset`。
++   entry #builder   此类型的一个全新 `Draft`，可选指定大小
++   entry #segment   文本在序数 `Interval` 上的切片，限制在文本的边界之内
++       超出末尾的区间会被截短，起点超出末尾的区间则为空，两者都不会失败。
++   entry #zero   空值，即 `Zeroic` 类型类所称的零值
+
 @ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
-+ entry .append   在 `build` 块内，将值追加到上下文 `Builder`
-+     包级内联方法，用于 `Text.build` 或 `Builder#build` 内部，那里有一个 `Builder[textual]` 作为上下文值 `builder` 处于作用域中。
-+     `Text` 按原样追加（转换为构建器的类型），`Char` 作为一个元素追加，其他任何值都通过构建器的 `Textual#Show` 类型类追加——对于 `Text` 是 `Showable`——因此没有渲染方式的值是编译错误，而不会调用 `toString`。
++ entry .append   在 `build` 块内，将值追加到上下文 `Draft`
++     包级内联方法，用于 `Text.build` 或 `Draft#build` 内部，那里有一个 `Draft[textual]` 作为代码块的上下文值。
++     `Text` 按原样追加（转换为草稿的类型），`Char` 作为一个元素追加，其他任何值都通过草稿的 `Textual#Show` 类型类追加——对于 `Text` 是 `Showable`——因此没有渲染方式的值是编译错误，而不会调用 `toString`。
+
+@ 0 2 0 1b2ab775e6dd29bd1328259233ea164b
++ entry .appendln   将值及其后的换行符追加到上下文 `Draft`
++     与 `append` 相同，随后追加 `'\n'`。
+
+@ 0 6 0 0de5abb271280d4319f9f7380484ef0f
++ entry .build   `Text.build` 将 `TextBuilder` 限定在代码块内；`Array.build` 填充一个新数组
++     三个扩展方法同名。
++     `Text.build { … }` 以一个新的 `TextBuilder` 作为上下文草稿运行代码块——其中的 `append` 和 `appendln` 都向该草稿写入——并返回构建出的文本，正如 `draft.build { … }` 对手头的 `Draft` 所做的那样。
++     从代码块中调用的方法以 `(using draft: TextBuilder^)` 接受该草稿。
++     因此由许多片段拼成的文本无需可见的可变值即可写出：
+
+@ 0 7 0 1afad5005f6cb7520ab35424e2797956
++   entry .textual   任何 `Textual` 类型都通过其 `Draft` 成为 `Joinable`
++   entry .message   `Message` 通过连接拼合
++   entry .list   多个 `List[element]` 通过连接拼合为一个 `List`
++   entry .chain   多个 `Chain[element]` 拼合为一个 `Chain`
++   entry .sequence   多个 `Sequence[element]` 拼合为一个 `Sequence`
++   entry .set   多个 `Set[element]` 通过并集拼合为一个 `Set`
++   entry .Source   `join` 的接收者一侧：被遍历出其元素的集合
 
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   在某个序数处拆分文本值，丢弃该处的元素
@@ -37,6 +99,10 @@ jiku 2 language
 % 3 1 0 15290546c104983a1fc37e560251f6cf
 
 % 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 3 0 11aad7f3bc590346013f2cf04e59a8b6
++     细化必须如图所示加上括号，否则花括号会被解析为 given 的主体。
++     反转通过该类型的 `Draft` 逐元素构建结果，因此带样式的文本仍保持样式。
 
 @ 0 4 0 01e40db908ab868d16ad876504ca89e3
 +       词典可以将每个词条映射到一个值（`Lexicon(Map(t"colour" -> Color.Blue))`），此时搜索返回这些值。

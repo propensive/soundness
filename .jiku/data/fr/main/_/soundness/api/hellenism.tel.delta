@@ -12,14 +12,16 @@ jiku 2 language
 +       dans la portée (`.streamable`), et lève `Classpath.Error` si ce chargeur ne le possède pas.
 
 @ 0 3 0 00c95d7e900a17371688530c417235ef
-+       Un segment ne doit pas contenir de `/`, et ne doit être ni le texte vide, ni `.`, ni `..` :
-+       tout autre texte entre séparateurs est le nom d'une ressource, comme le sont `META-INF` et
-+       `3rd-party.txt`. Un chemin qui enfreint une règle échoue au décodage avec une `Path.Error`.
++     detail
++         Un segment ne doit pas contenir de `/`, et ne doit être ni le texte vide, ni `.`, ni `..` :
++         tout autre texte entre séparateurs est le nom d'une ressource, comme le sont `META-INF` et
++         `3rd-party.txt`. Un chemin qui enfreint une règle échoue au décodage avec une `Path.Error`.
 
 @ 0 3 0 0b697115b55812b70594d36e33f9c5a0
-+       Le given qui permet de lire un chemin du classpath avec `read[Data]` (ou `read[Text]`, ou comme tout type
-+       décodable depuis un flux). Il nécessite un given `Classloader` et une `Tactic[Classpath.Error]`, levée
-+       lorsque le chargeur de classes ne possède pas la ressource, ainsi qu'une `Tactic[Truncation.Error]`.
++     detail
++         Le given qui permet de lire un chemin du classpath avec `read[Data]` (ou `read[Text]`, ou comme tout type
++         décodable depuis un flux). Il nécessite un given `Classloader` et une `Tactic[Classpath.Error]`, levée
++         lorsque le chargeur de classes ne possède pas la ressource, ainsi qu'une `Tactic[Truncation.Error]`.
 
 @ 0 6 0 100d55475d89ec2f1919387a8bc69811
 +     detail
@@ -35,10 +37,11 @@ jiku 2 language
 +       une ressource sur le classpath, nommée par `cp"…"` et vérifiée à la compilation
 
 @ 0 4 0 0216cb89c6a6c14407ff92d4b5774bd9
-+       Le given qui permet de lire une ressource avec `read[Data]`, `read[Text]`, ou comme tout type
-+       décodable depuis un flux. Il nécessite un given `Classloader` et une
-+       `Tactic[Truncation.Error | Classpath.Error]` : une ressource `cp"…"` a été vérifiée à la compilation,
-+       mais le chargeur de classes du programme en cours d'exécution peut encore ne pas la posséder.
++     detail
++         Le given qui permet de lire une ressource avec `read[Data]`, `read[Text]`, ou comme tout type
++         décodable depuis un flux. Il nécessite un given `Classloader` et une
++         `Tactic[Truncation.Error | Classpath.Error]` : une ressource `cp"…"` a été vérifiée à la compilation,
++         mais le chargeur de classes du programme en cours d'exécution peut encore ne pas la posséder.
 
 @ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
 +       Le chemin devrait commencer par `/`, puisqu'un chemin de classpath est toujours absolu ; la
@@ -47,8 +50,9 @@ jiku 2 language
 +       puisqu'il est vérifié à la compilation.
 
 @ 0 5 0 170422ae4f0b2b47181e80b493dbe083
-+       Le given `Addable` qui étend un classpath avec tout type de chemin. Le chemin est lu comme un
-+       `Path on Local` et classé selon ce qui se trouve sur le disque : un répertoire, ou un chemin qui
-+       n'existe pas, est un `Directory`, une archive ZIP est un `Jar`, et tout autre fichier est une
-+       `Io.Error`. Une entrée déjà présente laisse le classpath tel quel. Il nécessite une
-+       `Tactic[Path.Error]`, une `Tactic[Io.Error]` et une politique `DereferenceSymlinks` dans la portée.
++     detail
++         Le given `Addable` qui étend un classpath avec tout type de chemin. Le chemin est lu comme un
++         `Path on Local` et classé selon ce qui se trouve sur le disque : un répertoire, ou un chemin qui
++         n'existe pas, est un `Directory`, une archive ZIP est un `Jar`, et tout autre fichier est une
++         `Io.Error`. Une entrée déjà présente laisse le classpath tel quel. Il nécessite une
++         `Tactic[Path.Error]`, une `Tactic[Io.Error]` et une politique `DereferenceSymlinks` dans la portée.

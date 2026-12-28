@@ -1,5 +1,31 @@
 jiku 2 language
 
+@ 0 1 0 16775ba6e19fa13d19e622d61fa48892
++ `Sheet` guarda todos os títulos nas suas `columns`, na ordem em que foram escritos, e um nome que
+
 @ 0 2 0 0c57216ded7dd12706e209df8ed3ddf2
 + Os modos são alternativos, então importe um de cada vez. Ler uma `List[Person] in Dsv` é direto em
 + todos os modos, já que o descodificador de linhas não tem contraparte para uma sheet inteira.
+
+@ 0 1 0 0179f2b02c9420661dcd1b35a5481862
++ ### Ler uma folha de cálculo longa em partes
+
+@ 0 1 0 123751dd749d38151faba455a3b9bd09
++ Uma folha de cálculo longa pode ser lida por várias threads ao mesmo tempo. Onde isso é pedido a
+
+@ 0 2 0 183de1dcee53b42e1653cc277bc1b0ad
++ linha começa, uma tarefa lê cada parte, e as linhas são reunidas na sua ordem. O pedido é feito por
++ um import, e as suas tarefas pertencem ao bloco [`supervise`](concurrency.md) em que a folha de cálculo é lida:
+
+@ 0 1 0 049597cdef3d25d10297195f9aa966a5
++ folha de cálculo é a mesma nos dois casos. Do meio de um texto não há como saber se uma quebra de
+
+@ 0 4 0 1275a28653724aaf1971c56a67c8819b
++ Um palpite errado custa tempo, e nunca uma linha: a tarefa anterior continua a ler através da
++ parte que foi mal cortada. Uma folha de cálculo com menos de 65.536 caracteres é sempre lida inteira,
++ já que iniciar as tarefas custaria mais do que elas poupam. Com quatro processadores rápidos,
++ um megabyte de linhas é lido em menos de metade do tempo que um único parser leva.
+
+@ 0 2 0 0fa65f705e69df5c1c1ed07b34c03aa2
++ Uma folha de cálculo é lida em partes a partir de todo o seu texto. Um `Text` já está todo ali; uma
++ fonte que é transmitida em stream, como um ficheiro, é reunida primeiro num único `Text`, onde

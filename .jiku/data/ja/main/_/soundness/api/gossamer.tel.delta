@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 10 0 1bb7c55c05a07a9607b6642c7aa2f988
++     - `gossamer.core`：`Text` の操作、`t"…"`、`txt"…"`、`a"…"`、`Textual`、`Draft` と `Text.build`、`Cuttable` と `Joinable`、`Writing` と `Grapheme`、`Ascii`、`Decimalizer`、`Numerous`、`CaseSensitivity`、`Collation`、`Proximity`、そして選択パッケージ `caseSensitivity`、`collations`、`proximities`、`decimalConverters`。
++     - `gossamer.codec`：`distillate` に面した半分。`Charset` を通じてバイトを `Text` にデコードする `textDecodable` と、列挙型のケースをケバブケース、スネークケース、キャメルケース、パスカルケースで名付ける `enumIdentification` パッケージ。テキストだけを必要とするモジュールが `distillate` に依存しないように分けてある。
++     - `gossamer.lexicon`：語彙に対する類似検索のための BK 木である `Lexicon` と、完全一致と接頭辞による検索のための密なトライである `Dictionary`。
+
 @ 0 5 0 1eae377eabd596c00ee5438188bdb302
 + entry .a   `a"…"` 補間子：コンパイル時に ASCII であることを検査される `Ascii` のバイト文字列
 +     `a"hello"` は `Ascii` であり、リテラルの文字を一文字一バイトで保持する凍結済みのバイト配列である。
@@ -7,16 +12,73 @@ jiku 2 language
 +     _`é` is not a valid ASCII character_）になり、リテラルの先頭ではなく、
 +     ソースの中のその文字自身の位置で報告される。埋め込みはそれ自体が `Ascii` の値であり、連結される。
 
-! entry .append   appends a value to the contextual `Builder`, inside a `build` block
-!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
-!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
-!     is (converted to the builder's type), a `Char` as one element, and anything else through
-!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
-!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 0a8486958777989e0c105c2f4ec71f77
++       `textual is Textual` は、`textual` が長さの分かる文字の並びであり、切り出し、写像、検索、連結ができ、`Draft` で組み立てられ、素の `Text` として描画できることを述べる。
++       gossamer のすべての汎用の操作（`cut`、`join`、`words`、`lower`、`trim`、`pad`、`capitalize`、`uncamel`、`pinpoint`、`chomp` など）は `Textual` のインスタンスを持つレシーバに対する拡張なので、新しいテキスト型はコンパニオンにインスタンスを一つ用意するだけで語彙全体を得る。
+
+% 0 1 0 19c11cdd3e13031718cae9f38e3104cf
+
+@ 0 39 0 0a7a2bebca521c3414e04732624dc3c7
++   entry .apply   `Textual[textual](text)`：`Text` を任意のテキスト型に変換する
++       `#apply` の明示的な形である。`Textual[Teletype](t"plain")` は素のテキストをスタイルのないスタイル付きの値として包み、`Textual[Text](text)` は恒等写像である。
++   entry .text   `Text` 自身に対する `Textual` のインスタンス。要素は `Char`、`Show` は `Showable`
++       長さ、アクセス、`indexOf`、`segment`、`map` は下にある `String` に直接委ねられる。ビルダーは `TextBuilder` である。
++   entry .concatenable   `Textual#concat` を通じた、任意のテキスト型に対する `left + right`
++       すべてのテキスト型に `+` を与える `Concatenable` の given である。
++       `Textual` のコンパニオンの given なので、任意の `textual: Textual` に対して見つかる。
++   entry #Result   要素型：`Text` なら `Char`、`Ascii` なら `Byte`、`Writing` なら `Grapheme`
++   entry #Show   値がこの型のビルダーに追加されるために必要な型クラス
++       `Text`、`Ascii`、`Writing` では `Show[value]` は `value is Showable` である。スタイル付きの型はより豊かなものを選んでもよい。
++       `Text.build` のブロックの中の `append` は、`Text` でも `Char` でもないものに対してこれを要求する。
++   entry #Segment   このテキストの切り出しが持つ型：テキスト自身の型
++   entry #Operand   インデックスの型：`Ordinal`
++   entry #show   `#Show` を通じて、値をこのテキスト型として描画する
++   entry #apply   素の `Text` をこのテキスト型に変換する
++   entry #single   一つの `#Result` からなる一要素のテキスト
++   entry #fromChar   `Char` に対応する `#Result` の要素
++   entry #classTag   テキスト型の `ClassTag`。その配列を割り当てるためのもの
++   entry #length   要素の数：文字、バイト、または書記素
++   entry #text   値の素の `Text`。スタイルは落とされる
++   entry #map   すべての要素に関数を適用した新しいテキスト
++   entry #empty   この型の空の値
++   entry #concat   二つの値を一つにつなげたもの
++   entry #access   序数の位置にある要素。範囲内にあるかどうかは検査しない
++   entry #contains   序数がテキストの中の有効な位置であるかどうか
++   entry #indexOf   `start` 以降で部分文字列が最初に現れる位置、または `Unset`
++       `offsetOf`、`contains`、`tally` の背後にある基本操作である。
++       テキスト型が何であれ、部分文字列は常に素の `Text` である。
++   entry #lastIndexOf   部分文字列が最後に現れる位置、または `Unset`
++       デフォルトでは `#indexOf` を繰り返し呼ぶ走査である。`Text` のインスタンスは `String` の基本操作でこれを上書きする。
++       空の部分文字列は `Unset` である。
++   entry #builder   この型のための新しい `Draft`。大きさを指定することもできる
++   entry #segment   序数の `Interval` にわたるテキストの切り出し。テキストの範囲に収められる
++       末尾を越える区間は切り詰められ、末尾より後から始まる区間は空になる。どちらも失敗はしない。
++   entry #zero   `Zeroic` 型クラスが名付ける空の値
+
 @ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
-+ entry .append   `build` ブロックの中で、コンテキストの `Builder` に値を追加する
-+     `Text.build` や `Builder#build` の中で使うためのパッケージ水準の inline メソッドであり、そこでは `Builder[textual]` がコンテキスト値 `builder` としてスコープにある。
-+     `Text` はそのまま（ビルダーの型に変換して）追加され、`Char` は一つの要素として、それ以外のものはビルダーの `Textual#Show` 型クラス（`Text` では `Showable`）を通じて追加される。そのため、描画の方法を持たない値は `toString` されるのではなくコンパイルエラーになる。
++ entry .append   `build` ブロックの中で、コンテキストの `Draft` に値を追加する
++     `Text.build` や `Draft#build` の中で使うためのパッケージ水準の inline メソッドであり、そこでは `Draft[textual]` がブロックのコンテキスト値である。
++     `Text` はそのまま（下書きの型に変換して）追加され、`Char` は一つの要素として、それ以外のものは下書きの `Textual#Show` 型クラス（`Text` では `Showable`）を通じて追加される。そのため、描画の方法を持たない値は `toString` されるのではなくコンパイルエラーになる。
+
+@ 0 2 0 1b2ab775e6dd29bd1328259233ea164b
++ entry .appendln   コンテキストの `Draft` に値を追加し、続けて改行を追加する
++     `append` と同じで、その後に `'\n'` が続く。
+
+@ 0 6 0 0de5abb271280d4319f9f7380484ef0f
++ entry .build   `Text.build` は `TextBuilder` をブロックに閉じ込める。`Array.build` は新しい配列を満たす
++     三つの拡張が名前を共有している。
++     `Text.build { … }` は新しい `TextBuilder` をコンテキストの下書きとしてブロックを実行し（その中の `append` と `appendln` はその下書きに書き込む）、組み立てたテキストを返す。手元にある `Draft` に対して `draft.build { … }` がするのと同じである。
++     ブロックから呼び出されるメソッドは、下書きを `(using draft: TextBuilder^)` として取る。
++     そのため、多くの断片から組み立てるテキストを、目に見える可変の値なしに書ける。
+
+@ 0 7 0 1afad5005f6cb7520ab35424e2797956
++   entry .textual   任意の `Textual` 型は、その `Draft` を通じて `Joinable` である
++   entry .message   `Message` は連結によってつながる
++   entry .list   `List[element]` は連結によって一つの `List` につながる
++   entry .chain   `Chain[element]` は一つの `Chain` につながる
++   entry .sequence   `Sequence[element]` は一つの `Sequence` につながる
++   entry .set   `Set[element]` は和集合によって一つの `Set` につながる
++   entry .Source   `join` のレシーバの側：要素まで走査されるコレクション
 
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   テキストの値を序数の位置で分割し、そこにある要素を落とす
@@ -38,6 +100,10 @@ jiku 2 language
 % 3 1 0 15290546c104983a1fc37e560251f6cf
 
 % 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 3 0 11aad7f3bc590346013f2cf04e59a8b6
++     細分化は示したとおりに括弧で囲まなければならない。そうしないと、波括弧が given の本体としてパースされる。
++     反転は型の `Draft` を通じて結果を要素ごとに組み立てるので、スタイル付きのテキストはスタイルを保つ。
 
 @ 0 4 0 01e40db908ab868d16ad876504ca89e3
 +       Lexicon は各語を値に対応させてもよく（`Lexicon(Map(t"colour" -> Color.Blue))`）、その場合、探索は値を返す。

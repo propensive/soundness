@@ -8,10 +8,11 @@ jiku 2 language
 +     package `detectables`, dont les givens `zipDetectable` et `zipIndexDetectable` reconnaissent une archive à ses octets.
 
 @ 0 40 0 1967274d3b8664200e040f25d2759e4e
-+       Un segment ne doit pas contenir `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` ni `|`, et ne doit pas
-+       être `.` ni `..`. Les règles s'appliquent à chaque nom d'entrée avec lequel une archive est lue,
-+       si bien qu'un nom qui traverse l'arborescence (Zip Slip) lève une `Zip.Error` de raison
-+       `InvalidName` plutôt que de produire un chemin qui s'échappe de l'archive.
++     detail
++         Un segment ne doit pas contenir `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` ni `|`, et ne doit pas
++         être `.` ni `..`. Les règles s'appliquent à chaque nom d'entrée avec lequel une archive est lue,
++         si bien qu'un nom qui traverse l'arborescence (Zip Slip) lève une `Zip.Error` de raison
++         `InvalidName` plutôt que de produire un chemin qui s'échappe de l'archive.
 +   entry .compliant   atteste qu'un segment de chemin Linux est un segment d'entrée ZIP valide
 +       Le given `Linux is Compliant on Zip`, qui permet de réinterpréter un chemin d'un système
 +       de fichiers Linux comme un chemin à l'intérieur d'une archive.

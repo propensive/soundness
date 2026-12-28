@@ -3,13 +3,8 @@ jiku 2 language
 @ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
 +         label その中に入れ子にした色付きのスパン
 
-!         An `anticipation.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
-!         what `Text.build`-style construction uses for teletypes: inside `Teletype.Builder().build`,
-!         `append` adds a `Teletype`, a `Text` (unstyled) or a `Char`, and the result is
-!         compressed to runs where that helps. Hyperlinks and insertions are shifted to their
-!         new positions as pieces are appended.
 @ 0 5 0 08c666663f7b16ff107886c341aba3e1
-+         `anticipation.Builder[Teletype]` である。
++         `anticipation.Draft[Teletype]` である。
 +         これは `Teletype.textual.builder` が返すものであり、テレタイプに対する `Text.build` 風の構築が使うものである。
 +         `Teletype.Builder().build` の中では、`append` は `Teletype`、`Text`（スタイルなし）、`Char` を加え、結果は役に立つところで連なりに圧縮される。
 +         断片が追加されるにつれて、ハイパーリンクと挿入は新しい位置へずらされる。
@@ -23,42 +18,8 @@ jiku 2 language
 +     オブジェクトで、その `Stylize[Bold.type]` のインスタンス（`Ansi.bold`）は、その時点で有効な `TextStyle` に `bold` を設定する。
 +     素の `Termcap` では何も描画しない。
 
-!   entry .Transform   a `TextStyle -> TextStyle` function: what a `Stylize` instance produces
-!   entry .strip   the text with every ANSI escape sequence removed
-!       Matches `\e[` followed by parameters and a final byte in `@`–`~`, and deletes each
-!       match, leaving the characters that would have been printed. The `unstyled` extension
-!       is usually preferable: it matches only complete CSI sequences (`csi.pattern`).
-!   entry .escape   the `Stylize` instance for `Escape`: the raw pair is inserted around the span
-!   entry .chromatic   the `Stylize` instance for any `Chromatic` color: the span's foreground
-!       `e"${WebColors.Red}(text)"` colors the text red with no `Fg` wrapper; an `rgb"…"` literal
-!       or a `Chroma` works the same way.
-!   entry .bg   the `Stylize` instance for `Bg`: the span's background
-!   entry .fg   the `Stylize` instance for `Fg`: the span's foreground
-!   entry .bold   the `Stylize` instance for `Bold`
-!   entry .italic   the `Stylize` instance for `Italic`
-!   entry .underline   the `Stylize` instance for `Underline`
-!   entry .strike   the `Stylize` instance for `Strike`
-!   entry .conceal   the `Stylize` instance for `Conceal`
-!   entry .reverse   the `Stylize` instance for `Reverse`
-!   entry .faint   the `Stylize` instance for `Faint`
-!   entry .doubleUnderline   the `Stylize` instance for `DoubleUnderline`
-!   entry .blinkSlow   the `Stylize` instance for `BlinkSlow`
-!   entry .blinkFast   the `Stylize` instance for `BlinkFast`
-!   entry .overline   the `Stylize` instance for `Overline`
-!   entry .hyperlink   the substitution for `Hyperlink`: the span becomes an OSC 8 link
-!       Labeled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a
-!       link frame rather than a style frame.
-!   entry .Input   what a substitution into `e"…"` becomes: text, markup, a raw escape pair or a hyperlink
-!       An enum of four cases. `TextInput(text: Teletype)` is a value shown as text, appended
-!       with its styling combined under the prevailing style; `Markup(transform: Transform)` is
-!       a `Stylize` value, pending until the next character decides whether it opens a span;
-!       `Escape(on: Text, off: Text)` — the type the package alias `Escape` names — is a raw
-!       pair; `Hyperlink(url: Text)` opens a link. `Runtime.insert` feeds one to a `State`.
-!   entry .Pending   a markup, link or escape substitution waiting to see whether a bracket follows it
-!       The parser's one-token lookahead, as an enum: `Style(transform)`, `Link(url)` or
-!       `Escape(on, off)`. The next character resolves it — an opening bracket pushes a frame,
-!       a backslash cancels it, and anything else applies it to the rest of the enclosing span.
-!   entry .Frame   an open span on the parser's stack, with the bracket which will close it
+% 0 4 0 13310f1b4c9dd3b90511633bf8c10e48
+
 @ 0 36 0 02c216c9ffb61d9e0183e08b373a3a44
 +   entry .Transform   `TextStyle -> TextStyle` の関数：`Stylize` のインスタンスが生むもの
 +   entry .strip   すべての ANSI エスケープシーケンスを取り除いたテキスト
@@ -90,12 +51,40 @@ jiku 2 language
 +       `Markup(transform: Transform)` は `Stylize` の値で、次の文字がスパンを開くかどうかを決めるまで保留される。
 +       `Escape(on: Text, off: Text)`（パッケージのエイリアス `Escape` が名指しする型）は生の対である。
 +       `Hyperlink(url: Text)` はリンクを開く。
-+       `Runtime.insert` はこれを一つ `State` に渡す。
++       `Runtime.admit` はこれを一つ `State` に渡す。
 +   entry .Pending   後に括弧が続くかどうかを待っている、マークアップ、リンク、エスケープの置換
 +       パーサーの一トークンの先読みであり、列挙型 `Style(transform)`、`Link(url)`、`Escape(on, off)` である。
 +       次の文字がそれを決める。
 +       開き括弧はフレームを積み、バックスラッシュはそれを取り消し、その他のものは囲むスパンの残りにそれを適用する。
 +   entry .Frame   パーサーのスタック上の開いたスパンと、それを閉じる括弧
+
+@ 0 28 0 01edcd983c570ac71c5ac5d0c78d76df
++         `State` は補間ごとに `Runtime.initial` で一つ作られ、`Runtime.parse` と `Runtime.insert` で供給され、`Runtime.complete` で `Teletype` に変えられる。
++         `Runtime.parse` と `Runtime.insert` はどちらも状態を消費してそれを返し、補間の展開はそれらを連鎖させる（`Runtime.advance` と `Runtime.admit` は、保持されたままの状態を進める）。
++         これは排他的なケイパビリティであり、一度しか使えない。
++         手でテレタイプを作るプログラムは `Teletype.Builder` を選ぶべきである。
++         それは括弧のパースを伴わない同じ蓄積器である。
++     entry #plain   これまでの文字
++     entry #styles   これまでの各文字のスタイル語
++     entry #hyperlinks   これまでに開かれたハイパーリンク。位置をキーとする
++     entry #insertions   これまでの生のエスケープシーケンス。位置をキーとする
++     entry #last   括弧を待っている置換。あれば
++     entry #stack   開いたスパン。最も内側のものが先
++     entry #styleStack   開いた各スタイルのスパンの外側で有効なスタイル。最も内側のものが先
++     entry #currentStyle   次の文字が取るスタイル
++     entry #linkArmed   次の文字がハイパーリンクを開くか閉じるかどうか
++     entry #appendChar   現在のスタイルで一文字を加える
++     entry #appendChars   テキストを加える。すべての文字は現在のスタイルになる
++     entry #appendTeletype   テレタイプを加える。各文字自身のスタイルを現在のスタイルの下で組み合わせる
++         `StyleWord.combine` が定めるとおり、内側のスタイルは色を設定する場所で優先され、両方の属性フラグが保たれる。
++         テレタイプのハイパーリンクと挿入は新しい位置へずらされる。
++     entry #addInsertion   ある位置の文字の前に出力する生のエスケープシーケンスを記録する
++     entry #pushStyleFrame   スタイル付きのスパンを開く：現在のスタイルを保存し、変換を適用する
++     entry #pushLinkFrame   現在の位置でハイパーリンクのスパンを開く
++     entry #pushEscapeFrame   生のエスケープのスパンを開き、その `on` のシーケンスを挿入する
++     entry #popFrame   最も内側のスパンを閉じ、スタイルを戻すか `off` のシーケンスを挿入する
++     entry #applyOnce   閉じるスパンなしに、現在のスタイルに変換を適用する
++   entry .Runtime   パーサー：リテラルの部分と置換を `State` に供給し、それを完成させる
 
 @ 0 3 0 1934e57a30138063146af9984b82884a
 +         `e"…"` マクロが呼び出しを出力する関数であり、括弧のエラーを見つけるために、コンパイル時にリテラルの部分に対してマクロ自身も走らせる関数である。

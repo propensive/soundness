@@ -12,6 +12,32 @@ jiku 2 language
 +     se accede a ellos como `zephyrine.Region`, `zephyrine.Utf8`, etc. Un segundo componente,
 +     `zephyrine.layout`, contiene `Structural`, `ByteOrder` y el paquete de elección `byteOrders`.
 
+@ 0 22 0 09ea259e02fc7a57129b70f4164c5dc2
++         `Offset(line, column)` empaqueta dos ordinales en un `Long`; `Cursor#offset(mark)`
++         busca el desplazamiento registrado cuando se tomó un marcador, de modo que `cue`
++         restaura la línea y la columna junto con la posición. Los desplazamientos se comparan
++         por su valor empaquetado. `Offset` también se exporta al nivel del paquete, como
++         `zephyrine.Offset`.
++     entry .apply   un desplazamiento a partir de una línea y una columna, ambas ordinales
++     entry .comparable   los desplazamientos se comparan por su valor empaquetado
++   entry .absolute   el desplazamiento absoluto en el flujo de un `Mark`, como `Long`
++   entry .line   la línea de un `Offset`, como ordinal
++   entry .column   la columna de un `Offset`, como ordinal
++   entry .Held   el testigo de que hay una retención abierta, que requiere `mark`
++       Un token sin estado: `Cursor#mark` recibe un token `using`, que solo proporcionan
++       `Cursor#hold` y `Cursor#lookahead`, de modo que un marcador solo puede tomarse donde la
++       compactación no puede desechar la región marcada. Una única instancia sirve a todas las
++       retenciones, y no es pública. Cada cursor tiene para él un tipo propio, `cursor.Held`, de
++       modo que el token de una retención de un cursor no es un token de otro.
++   entry .unsafeHeld   el token de un cursor sin una retención, para un analizador que mantiene abierta su propia retención
++       Recibe `using Unsafe`, y el tipo del token del cursor al que corresponde:
++       `Cursor.unsafeHeld[cursor.Held]`. Un analizador que abre una retención y, desde sus propios
++       métodos, toma marcadores, vuelve a ellos y extrae lo que delimitan no puede pasar el token
++       a cada uno como parámetro; quien llama a esto responde de que hay una retención abierta en
++       ese cursor.
++   entry .Loader   el tipo del thunk cargador: `() => Optional[data]`, un fragmento por llamada y `Unset` al final
++   entry .Filler   una estrategia de recarga que escribe directamente en el búfer del cursor, sin pasar por el protocolo de fragmentos
+
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   consume un número de los elementos que `lend` acaba de mostrar, manteniendo correctas la línea y la columna
 +       Nunca más de los que mostró `lend`, y nunca con una recarga, así que puede consumir el
@@ -19,6 +45,59 @@ jiku 2 language
 +       procesado un recorrido sobre la región prestada.
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 30 0 1a4ba386f6db014e1d8de1b83b27a353
++   entry #consume   compara una cadena literal elemento a elemento, ejecutando `otherwise` en la primera discrepancia
++       Una macro: `cursor.consume(fail())("--")` se expande a un `next()` y una comparación por
++       cada carácter del literal, que debe ser una constante. Cada carácter se compara *después*
++       de un `next()`, así que al llamarla el cursor debe estar sobre el elemento anterior al
++       literal, y después queda sobre el último carácter del literal. Cada paso usa `next()`,
++       así que no es segura para los últimos bytes de un mensaje en un flujo vivo.
++   entry #Identity   un tipo que es solo de este cursor, por el que su token se distingue del de otro
++   entry #Held   el tipo del token de una retención de este cursor
++       `Cursor.Held` en un tipo que solo tiene este cursor, de modo que `first.Held` y
++       `second.Held` son dos tipos: `#hold` y `#lookahead` lo dan, y `#mark`, `#cue`, `#grab`,
++       `#slice`, `#clone` y `#offset` lo reciben. Un marcador de un cursor es, por tanto, un
++       error de tipo en otro, incluso dentro de una retención de cada uno.
++   entry #mark   la posición actual como `Cursor.Mark`, tomada dentro de una retención
++       Necesita el token del cursor, un `cursor.Held`, que solo proporcionan `#hold` y
++       `#lookahead`. El marcador queda marcado con ese token, como un `Cursor.Mark in held.type`,
++       y `#cue`, `#grab`, `#slice`, `#clone` y `#offset` solo aceptan un marcador de la retención
++       que reciben: un marcador guardado de una retención es un error de tipo en otra, y también
++       lo es un marcador de otro cursor. Cuando el registro de líneas está activo, la línea y la
++       columna se registran junto al marcador, en arrays paralelos sin boxing, de modo que `#cue`
++       puede restaurarlas.
++   entry #offset   la línea y la columna registradas cuando se tomó un marcador, leídas dentro de una retención
++   entry #cue   devuelve el cursor a un marcador, restaurando su línea y su columna
++       El marcador debe ser uno de la retención actual, cosa que dice su tipo, ya que solo se
++       garantiza que siga en el búfer una región retenida. Un método al que se pasa un marcador
++       recibe antes que él el token del cursor:
++       `def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`.
++   entry #hold   ejecuta una acción con el búfer fijado desde la posición actual, de modo que pueden tomarse marcadores
++       Desde el comienzo de la retención más exterior hasta que termina, la compactación no
++       puede descartar nada posterior al comienzo de la retención, así que todo marcador tomado
++       dentro sigue en el búfer; las retenciones anidadas comparten la fijación exterior. Las
++       retenciones se cierran, y los marcadores se liberan, cuando vuelve la más exterior. Una
++       retención que abarca una región muy larga la mantiene entera en memoria.
+
+@ 0 5 0 1c3ec395888f650d099864db004b9d10
++   entry #lookahead   ejecuta una acción dentro de una retención y devuelve el cursor a donde estaba al entrar
++       Una anticipación que no consume. Dentro de la acción pueden tomarse marcadores, y a ella
++       se le da el token del cursor como lo da `#hold`; al salir, el cursor vuelve a su posición
++       sea cual sea el resultado, de modo que el análisis posterior ve los mismos elementos.
++       Dentro de una retención exterior, los marcadores exteriores se conservan.
+
+% 2 1 0 14e0bbd9b1022ef40602c80aa8e04808
+
+% 3 1 0 1dc2a452ccbd928607523c14f8c47af9
+
+% 0 1 0 1a54513798c566c9110629848a01d1f7
+
+% 0 1 0 190a741a68588d331d851fe7534b522e
+
+% 0 1 0 099963c6acb35bdf0dcb79b8115f38bb
+
+% 1 1 0 0ee33f8e4e20a410133a179ddb921a25
 
 @ 0 41 0 09893bd6f81713c4042baf623247d108
 +   entry .bytes   `Data is Addressable`: bytes en un `scala.Array[Byte]`, construidos por un `ByteArrayOutputStream`

@@ -1,7 +1,63 @@
 jiku 2 language
 
+@ 0 43 0 1ae143e289f6b52318e52cc30a8020f6
++         Keadaan terminal yang baru memiliki kursor di `Prim`, `Pty.Style` bawaan, fokus aktif, dan
++         setiap mode nonaktif; `Pty.apply` mengatur `scrollBottom` ke baris terakhir.
++     entry #cursor               posisi kursor, sebagai indeks sel ke dalam layar yang dibaca baris demi baris
++     entry #savedCursor          posisi yang disimpan oleh `CSI s` atau `ESC 7`, dipulihkan oleh `CSI u` atau `ESC 8`
++     entry #savedStyle           gaya yang disimpan bersama kursor oleh `ESC 7` (`DECSC`), dipulihkan oleh `ESC 8`
++     entry #savedLink            hyperlink yang disimpan bersama kursor oleh `ESC 7` (`DECSC`), dipulihkan oleh `ESC 8`
++     entry #style                gaya yang akan dipakai karakter berikutnya yang ditulis, sebagaimana ditinggalkan sequence `SGR`
++     entry #focusDetectionMode   apakah program meminta diberi tahu tentang perubahan fokus, dengan `CSI ? 1004 h`
++     entry #focus                apakah terminal memiliki fokus, sebagaimana terakhir diatur oleh `CSI I` dan `CSI O`
++     entry #bracketedPasteMode   apakah bracketed paste aktif, dengan `CSI ? 2004 h`
++     entry #hideCursor           apakah program menyembunyikan kursor, dengan `CSI ? 25 l` (`DECTCEM`)
++     entry #title                judul jendela, sebagaimana terakhir diatur oleh `OSC 0` atau `OSC 2`
++     entry #link                 hyperlink yang akan dibawa karakter berikutnya yang ditulis, sebagaimana diatur oleh `OSC 8`
++         Kosong bila tidak ada tautan yang terbuka: `OSC 8 ; ; url` membukanya, dan `OSC 8` tanpa
++         URL menutupnya. Setiap sel yang ditulis selama tautan terbuka membawa URL itu, yang
++         dibaca dengan `Screen#link`.
++     entry #scrollTop            baris pertama region gulir, sebagaimana diatur oleh `CSI r` (`DECSTBM`)
++     entry #scrollBottom         baris terakhir region gulir, sebagaimana diatur oleh `CSI r` (`DECSTBM`)
++     entry #pendingWrap          apakah kursor menunggu di kolom terakhir, untuk dibungkus pada karakter berikutnya
++     entry #mainScreen           layar utama, disimpan di samping selama layar alternatif ditampilkan, atau `Unset`
++         Masuk ke layar alternatif (`CSI ? 1049 h`, `? 1047 h` atau `? 47 h`) menyimpan layar
++         utama di sini dan mengosongkan tampilan; keluar darinya memulihkan layar utama seperti
++         semula. Mode 1049 juga menyimpan dan memulihkan kursor, di `#mainCursor`.
++     entry #mainCursor           kursor layar utama, disimpan saat masuk ke layar alternatif oleh mode 1049
++     entry #pending              escape sequence yang belum lengkap di akhir input terakhir, dilanjutkan pada kali berikutnya
++         Output yang dibaca dari terminal datang dalam chunk yang dapat berakhir di tengah-tengah
++         sebuah escape sequence; `Pty#consume` menyimpan bagian yang belum selesai di sini dan
++         menjadikannya prefiks input berikutnya, sehingga layarnya sama bagaimanapun output itu
++         dibagi.
++   entry #buffer   layar: `Screen[Pty.Style]` berisi grafem, gaya, dan hyperlink, sel demi sel
++       Baca sebuah sel dengan `char`, `grapheme`, `style` dan `link`, masing-masing menerima kolom
++       lalu baris sebagai `Ordinal`, atau seluruh layar dengan `render`. Buffer itu adalah layar
++       yang dibekukan, bertipe `Screen[Pty.Style]^{}`: ia dapat dibaca dan tidak dapat ditulis,
++       sehingga `Pty` yang disimpan dari `consume` sebelumnya tidak pernah berubah. `buffer.copy()`
++       memberikan layar yang boleh ditulis.
++   entry #state    pengaturan terminal di luar layar: sebuah `Pty.State`
++   entry #output   relay tempat terminal meletakkan balasannya atas kueri perangkat
++       Laporan posisi kursor (`CSI 6 n`) meletakkan `ESC [ row ; column R`, kueri atribut
++       perangkat primer (`CSI c`) meletakkan `ESC [ ? 1 ; 2 c`, dan yang sekunder (`CSI > c`)
++       meletakkan `ESC [ > 0 ; 0 ; 0 c`. Relay itu dibagi oleh setiap keadaan yang diturunkan
++       dari satu `Pty.apply`, sehingga memuat semua balasan yang dibuat sejauh ini. Bacalah
++       sebagai `#stream`, setelah memanggil `stop()` padanya bila seluruh isinya diinginkan
++       sekaligus.
++   entry #stream   balasan terminal atas kueri perangkat, sebagai stream teks yang malas
++       Tampilan `#output` sebagai `Chain[Text]`, yang menarik balasan saat evaluasinya dipaksa.
++       Untuk membaca setiap balasan sejauh ini, hentikan relay terlebih dahulu, atau chain itu
++       menunggu lebih banyak:
+
 @ 0 1 0 01d79cccd630b14a13313828f51b1606
 +           label Sel yang baru: kedua warna adalah bawaan
+
+@ 0 5 0 04767ed54073151e1d152440930c2e54
++       Berbeda dengan `Pty`, `Screen` bersifat mutabel, dan memiliki sel-selnya sendiri: `set` dan
++       `scroll` mengubahnya di tempat, dan merupakan metode `update`, sehingga keduanya membutuhkan
++       referensi eksklusif `Screen[styling]^` yang dikembalikan `Screen(width, height)` dan `copy`.
++       Layar yang disimpan sebagai nilai, sebagaimana `Pty` menyimpan miliknya, dibekukan dengan
++       `caps.freeze`, menjadi `Screen[styling]^{}`, dan sesudahnya hanya boleh dibaca.
 
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       Bukan untuk digunakan langsung sebagai prefiks: `Screen` diekspor dari sini ke paket `yossarian`
@@ -17,3 +73,66 @@ jiku 2 language
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   gaya bawaan: putih di atas hitam, dengan kedua warna ditandai sebagai bawaan
 +     entry .Bits   membaca dan menulis satu field warna 24-bit dari sebuah gaya
+
+@ 0 26 0 084ff70514b86e1a07fbb40a28a9abc6
++         Kelas `Screen[styling]`, generik atas gaya yang dimuat setiap sel. Halamannya di bawah
++         paket `yossarian` memuat penjelasan lengkapnya; anggota-anggotanya ada di sini.
++     entry .apply   layar kosong dengan lebar dan tinggi tertentu, dengan gaya kosong yang diberikan, atau `Pty.Style` bawaan
++         `Screen(width, height, blank)` mengisi setiap sel dengan spasi dalam gaya `blank`, yang
++         juga menjadi gaya sel yang dikosongkan oleh pengguliran; memerlukan `ClassTag` untuk
++         tipe gaya. `Screen(width, height)` adalah layar emulator terminal, sebuah
++         `Screen[Pty.Style]` yang dikosongkan ke `Pty.Style` bawaan.
++     entry #width     jumlah kolom
++     entry #capacity  jumlah sel, lebar dikali tinggi
++     entry #height    jumlah baris
++     entry #offset    indeks sebuah sel, berdasarkan kolom dan baris, ke dalam layar yang dibaca baris demi baris
++     entry #style     gaya sel pada sebuah kolom dan baris
++     entry #link      hyperlink sel pada sebuah kolom dan baris, atau teks kosong bila tidak ada
++     entry #grapheme  grafem dalam sel pada sebuah kolom dan baris, kosong untuk separuh belakang grafem lebar
++     entry #char      karakter pertama sel pada sebuah kolom dan baris, atau spasi untuk separuh belakang grafem lebar
++         Kemudahan untuk membuat asersi atas teks sempit: sel yang memuat sequence kombinasi atau
++         emoji hanya memberikan `Char` pertamanya, jadi gunakan `#grapheme` untuk keduanya.
++     entry #isWideTrailing   apakah sel itu separuh belakang grafem lebar yang dimuat sel di sebelah kirinya
++     entry #line      seluruh layar sebagai satu baris, dalam layar tersendiri
++     entry #render    teks layar, baris-barisnya digabung dengan baris baru, dengan grafem lebar muncul sekali
++         Setiap baris ditampilkan secara penuh, termasuk spasi di akhir, sehingga baris sepuluh
++         kolom yang memuat `hi` ditampilkan sebagai `hi` diikuti delapan spasi.
++     entry #find      sel-sel tempat sebuah teks pertama kali muncul di layar, sebagai layar satu baris, atau `Unset`
++         Mencari di layar yang dibaca sebagai satu baris, sehingga kecocokan dapat berlanjut dari
++         akhir satu baris ke baris berikutnya. Hasilnya adalah layar yang dibekukan yang memuat
++         salinan gaya dan tautan sel-sel yang cocok, sehingga tes dapat menemukan sebuah kata dan
++         memeriksa bagaimana kata itu digambar:
+
+@ 0 32 0 1c63f0e611b59b02000c17bf5557fd85
++     entry #styles    salinan beku dari gaya setiap sel, dibaca baris demi baris
++     entry #scroll    menggeser baris-baris layar, atau baris sebuah region, ke atas sejumlah baris, atau ke bawah bila negatif
++         `scroll(n)` menggulir seluruh layar dan `scroll(n, top, bottom)` menggulir baris dari `top`
++         hingga `bottom` secara inklusif; baris yang terbuka diisi dengan sel kosong. Operasi ini
++         mengubah layar di tempat, dan merupakan metode `update`. Baris yang tergulir keluar
++         dibuang: tidak ada scrollback.
++     entry #set       menulis grafem, gaya, dan hyperlink ke sebuah sel, di tempat
++         Dialamatkan dengan kolom dan baris, atau dengan indeks sel; layar diubah di tempat. Sebuah
++         metode `update`.
++     entry #copy      salinan layar yang independen, yang tidak terpengaruh oleh penulisan berikutnya pada salah satunya
++         Salinan itu eksklusif, sebuah `Screen[styling]^`, apa pun layar asal pembuatannya: inilah
++         cara layar yang dibekukan ditulis.
++   entry .bold                apakah sebuah gaya tebal, diatur oleh `SGR 1` dan dihapus oleh `SGR 21` atau `22`
++   entry .italic              apakah sebuah gaya miring, diatur oleh `SGR 3` dan dihapus oleh `SGR 23`
++   entry .blink               apakah sebuah gaya berkedip, diatur oleh `SGR 5` dan dihapus oleh `SGR 25`
++   entry .faint               apakah sebuah gaya redup, diatur oleh `SGR 2` dan dihapus oleh `SGR 22`
++   entry .conceal             apakah sebuah gaya tersembunyi, diatur oleh `SGR 8` dan dihapus oleh `SGR 28`
++   entry .strike              apakah sebuah gaya dicoret, diatur oleh `SGR 9` dan dihapus oleh `SGR 29`
++   entry .underline           apakah sebuah gaya bergaris bawah, diatur oleh `SGR 4` dan dihapus oleh `SGR 24`
++   entry .reverse             apakah sebuah gaya menukar warnanya, diatur oleh `SGR 7` dan dihapus oleh `SGR 27`
++   entry .foreground          warna latar depan sebuah gaya, sebagai `Chroma`
++       Bila `defaultForeground` bernilai true, ini hanyalah warna yang ditampilkan emulator ini
++       untuk bawaan terminal (putih), dan perender boleh menggantinya dengan warnanya sendiri.
++   entry .background          warna latar belakang sebuah gaya, sebagai `Chroma`
++       Bila `defaultBackground` bernilai true, ini hanyalah warna yang ditampilkan emulator ini
++       untuk bawaan terminal (hitam), dan perender boleh menggantinya dengan warnanya sendiri.
++   entry .defaultForeground   apakah latar depan sebuah gaya adalah bawaan terminal alih-alih warna yang diatur output
++       True untuk sel baru dan setelah `SGR 0` atau `SGR 39`; false setelah warna latar depan apa
++       pun diatur, bahkan yang sama dengan chroma bawaan.
++   entry .defaultBackground   apakah latar belakang sebuah gaya adalah bawaan terminal alih-alih warna yang diatur output
++       True untuk sel baru dan setelah `SGR 0` atau `SGR 49`; false setelah warna latar belakang
++       apa pun diatur, bahkan yang sama dengan chroma bawaan.

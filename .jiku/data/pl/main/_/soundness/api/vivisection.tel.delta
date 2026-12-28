@@ -1,5 +1,35 @@
 jiku 2 language
 
+@ 0 27 0 09c9c77de5b7ec320675f892ab27a8ae
++         `step(thread, depth, size, excluding)` to surowe żądanie: ustawia żądanie
++         pojedynczego kroku z `Jdwp.StepSize` (domyślnie `Line`) i modyfikatorami
++         `ClassExclude` dla każdego wzorca w `excluding`, zwracając identyfikator żądania. VM
++         zgłasza lądowanie jako `Jdwp.Event.SingleStep` w `Debug#events`, gdziekolwiek ono jest
++         – wewnątrz JDK, metody przekazującej lub treści inline – a wznawia wywołujący.
++   entry #pause   wstrzymuje wątek z inicjatywy wywołującego i zwraca `Halt` nad jego najwyższą ramką
++       Żadne zdarzenie nie oznacza zatrzymania, ale zatrzymanie daje ten sam widok wątku –
++       ramki, zmienne, przypisanie – co punkt przerwania; tak obsługiwana jest pauza
++       zainicjowana przez klienta. Za wstrzymanie odpowiada wywołujący: porzucenie zatrzymania
++       nie wznawia wątku; robi to `Debug#resume`.
++   entry #halt   `Halt` nad wątkiem, który handler pozostawił wstrzymany, z tego, czym było jego zatrzymanie
++       Zatrzymanie handlera jest pożyczane wyłącznie handlerowi. Klient, który czyta zatrzymany
++       wątek po powrocie handlera – jak robi to frontend przy każdym swoim żądaniu – zachowuje
++       `thread`, `location` i `cause` tego zatrzymania i każe `halt(thread, location, cause)`
++       utworzyć nowe, gdy czyta, a jego błędy trafiają do własnej taktyki tego wywołania.
++   entry #clear   anuluje żądanie zdarzenia według jego rodzaju i identyfikatora żądania
++       `clear(Jdwp.EventKind.Breakpoint, request)` usuwa żądanie, które zwróciły surowe
++       `Debug#breakpoint`, `Debug#classPrepare` lub surowe `Debug#step`. Żądanie z handlerem
++       odwołuje się natomiast przez jego uchwyt `Breakpoint` lub `SourceBreakpoint`, co
++       wyrejestrowuje też handler.
++   entry #exceptions   zatrzymuje, gdy zostanie rzucony wyjątek – nieprzechwycony, przechwycony lub oba – w pasujących klasach
++       `exceptions(uncaught = true, caught = false, within = Unset)(handler)` ustawia żądanie
++       wyjątku i uruchamia `handler` przy każdym rzuceniu z `Halt`, którego `cause` to
++       `Halt.Cause.Thrown`, więc `exceptionInfo()` opisuje lecący wyjątek. `within` ogranicza
++       żądanie do wyjątków rzucanych z klas pasujących do wzorca klas: żądanie przechwyconych
++       wyjątków bez niego zatrzymuje się wewnątrz własnego przepływu sterowania platformy
++       opartego na wyjątkach, który zaczyna się na długo przed uruchomieniem jakiejkolwiek
++       klasy aplikacji. Zwraca `Breakpoint`, który odwołuje żądanie.
+
 @ 0 14 0 0cb968ec497c33750376b08aedb15104
 + entry .ObjectId   identyfikator obiektu JDWP: `Jdwp.Ref[Jdwp.Ref.Object]`
 +     Każdy identyfikator, który wydaje maszyna wirtualna, jest `Jdwp.Ref` oznaczonym rodzajem

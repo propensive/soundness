@@ -10,7 +10,8 @@ jiku 2 language
 +         `Hamlet's Printer\. Upstairs._fury._tcp.local`.
 
 @ 0 4 0 07802fce5ac9f364176eb80d3dc625c5
-+         Publie le PTR depuis le type de service (ainsi que depuis le méta-type d'énumération, et depuis
-+         chaque sous-type), les enregistrements SRV et TXT, et les enregistrements d'adresse de l'hôte ; les
-+         trois derniers sont propres à l'instance, ils portent donc le bit de vidage de cache. Les enregistrements PTR
-+         et TXT vivent 75 minutes, les autres deux minutes. Un nom que ce répondeur détient déjà est renommé sans sondage.
++       detail
++           Publie le PTR depuis le type de service (ainsi que depuis le méta-type d'énumération, et depuis
++           chaque sous-type), les enregistrements SRV et TXT, et les enregistrements d'adresse de l'hôte ; les
++           trois derniers sont propres à l'instance, ils portent donc le bit de vidage de cache. Les enregistrements PTR
++           et TXT vivent 75 minutes, les autres deux minutes. Un nom que ce répondeur détient déjà est renommé sans sondage.

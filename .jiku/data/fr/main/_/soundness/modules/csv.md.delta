@@ -1,6 +1,73 @@
 jiku 2 language
 
+@ 0 3 0 196a9edad738597606a98e5ae56fd0a4
++ Une ligne d'en-tête peut donner le même nom à deux colonnes, ou en laisser plusieurs sans nom. Une
++ `Sheet` conserve chaque intitulé dans ses `columns`, dans l'ordre où ils ont été écrits, et un nom
++ répété lit la dernière colonne qu'il coiffe.
+
 @ 0 2 0 0eccf9933b8fe7f1124d7af4fe3be188
 + Les modes sont des alternatives ; importez-en un à la fois. Lire une `List[Person] in Dsv` est
 + direct dans tous les modes, puisque le décodeur de lignes n'a pas d'équivalent pour une feuille
 + entière.
+
+@ 0 1 0 00f07fa13363cce708816ce3b8ce0d3b
++ ### Lire une longue feuille par parties
+
+@ 0 4 0 1bc2536918d9654f0bbb7a7f47165eb0
++ Une longue feuille peut être lue par plusieurs threads à la fois. Lorsqu'on le demande à
++ `read[Sheet]`, il découpe le texte en autant de parties qu'il y a de processeurs, chacune là où
++ commence une ligne, une tâche lit chaque partie, et les lignes sont rassemblées dans leur ordre.
++ On le demande par un import, et ses tâches appartiennent au bloc [`supervise`](concurrency.md)
++ dans lequel la feuille est lue :
+
+% 2 1 0 105ef47a8327e7e3132e2707b32212a8
+
+% 3 1 0 0ba9e7d3d338c6ec0bef24887b037de1
+
+% 4 1 0 0a8dcf6d171544860574087788c1e9d6
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 161e68b1f117a22a0b4b7f185305da70
+
+% 0 1 0 036cd1599084e18b1259c8e8bda46685
+
+% 0 1 0 1c909c0c5f9471761e7ad2e83d77a325
+
+% 1 1 0 045a6c52c7eb2567146206077f87b256
+
+@ 0 7 0 158ddea19845d1fc1d9d8490e855651c
++ Sans l'import, ou hors d'un bloc `supervise`, un seul analyseur lit tout le texte, et la feuille
++ est la même dans les deux cas. Depuis le milieu d'un texte, rien ne permet de dire si un saut de
++ ligne termine une ligne ou se trouve à l'intérieur d'une cellule entre guillemets, si bien que
++ chaque coupe est une supposition. Une mauvaise supposition coûte du temps, et jamais une ligne :
++ la tâche qui la précède poursuit sa lecture à travers la partie mal découpée. Une feuille de moins
++ de 65 536 caractères est toujours lue en entier, car démarrer les tâches coûterait plus qu'elles
++ ne font gagner. Avec quatre processeurs rapides, un mégaoctet de lignes est lu en moins de la
++ moitié du temps que met un seul analyseur.
+
+@ 0 2 0 057a67c8e89c4a1d086c8d7f6577862c
++ `Dsv.Parallelism` donne un autre nombre de parties, ou une autre longueur minimale d'une partie, en
++ caractères :
+
+% 2 1 0 0fb60394dce6633e1d23db1cc5515fbe
+
+% 3 1 0 1e6d72c794d1e4cc1d71da3c39eb78dd
+
+% 4 1 0 128af272e86d19f41c6aa05455683635
+
+% 0 1 0 0fe3c2ab7fc5401e1f5691a6d9c27b13
+
+% 0 1 0 122be381deb3ea3e071349aa600f4a8c
+
+% 0 1 0 1ccad7c8a243c91f05aea57c9f6bc102
+
+% 0 1 0 113b67fe30644ed10857d8d0d318752a
+
+% 1 1 0 0c97c90eaa71732114c87e0b9d046bae
+
+@ 0 4 0 1415aa494d6002d3048ea587da5dc8d1
++ Une feuille est lue par parties à partir de tout son texte. Un `Text` est déjà là en entier ; une
++ source lue en flux, comme un fichier, est d'abord rassemblée en un seul `Text`, là où l'import
++ demande des parties, et est sinon lue à mesure qu'elle arrive. Seul `read[Sheet]` lit par parties :
++ `rows` et `rowsOf` donnent chaque ligne à mesure qu'elle est lue, par un seul analyseur.

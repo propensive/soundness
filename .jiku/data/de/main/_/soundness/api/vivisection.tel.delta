@@ -1,5 +1,38 @@
 jiku 2 language
 
+@ 0 27 0 09c9c77de5b7ec320675f892ab27a8ae
++         `step(thread, depth, size, excluding)` ist die rohe Anforderung: Sie setzt eine
++         Einzelschritt-Anforderung mit einer `Jdwp.StepSize` (standardmäßig `Line`) und
++         `ClassExclude`-Modifikatoren für jedes Pattern in `excluding` und gibt die Request-ID
++         zurück. Die VM meldet die Landung als `Jdwp.Event.SingleStep` auf `Debug#events`, wo
++         immer sie ist — im JDK, in einem Weiterleiter oder in einem geinlineten Rumpf —, und der
++         Aufrufer setzt fort.
++   entry #pause   hält einen Thread auf Initiative des Aufrufers an und gibt einen `Halt` über seinen obersten Frame zurück
++       Kein Ereignis markiert den Halt, doch der Halt bietet dieselbe Sicht auf den Thread —
++       Frames, Variablen, Zuweisung — wie ein Breakpoint; so wird eine vom Client ausgelöste
++       Pause bedient. Der Aufrufer ist für die Anhaltung zuständig: Das Verwerfen des Halts setzt
++       den Thread nicht fort; `Debug#resume` tut es.
++   entry #halt   ein `Halt` über einen Thread, den ein Handler angehalten zurückgelassen hat, aus dem, was sein Halt war
++       Der Halt eines Handlers ist allein dem Handler geliehen. Ein Client, der den angehaltenen
++       Thread liest, nachdem der Handler zurückgekehrt ist — wie es ein Frontend bei jeder seiner
++       Anfragen tut —, behält `thread`, `location` und `cause` dieses Halts und lässt
++       `halt(thread, location, cause)` einen erzeugen, wenn er liest, dessen Fehler an die eigene
++       Taktik dieses Aufrufs gehen.
++   entry #clear   bricht eine Ereignisanforderung nach ihrer Art und Request-ID ab
++       `clear(Jdwp.EventKind.Breakpoint, request)` entfernt die Anforderung, die ein roher
++       `Debug#breakpoint`, `Debug#classPrepare` oder roher `Debug#step` zurückgegeben hat. Eine
++       Anforderung mit Handler wird stattdessen über ihr Handle `Breakpoint` oder
++       `SourceBreakpoint` widerrufen, das auch den Handler abmeldet.
++   entry #exceptions   hält an, wenn eine Ausnahme geworfen wird — ungefangen, gefangen oder beides — innerhalb passender Klassen
++       `exceptions(uncaught = true, caught = false, within = Unset)(handler)` setzt eine
++       Ausnahmeanforderung und führt `handler` bei jedem Wurf mit einem `Halt` aus, dessen
++       `cause` `Halt.Cause.Thrown` ist, sodass `exceptionInfo()` die gerade fliegende Ausnahme
++       beschreibt. `within` beschränkt die Anforderung auf Ausnahmen, die aus Klassen geworfen
++       werden, die zu einem Klassen-Pattern passen: Eine Anforderung für gefangene Ausnahmen ohne
++       ein solches hält innerhalb des eigenen ausnahmegesteuerten Kontrollflusses der Plattform
++       an, der lange vor der Ausführung jeder Anwendungsklasse beginnt. Gibt einen `Breakpoint`
++       zurück, der die Anforderung widerruft.
+
 @ 0 14 0 0cb968ec497c33750376b08aedb15104
 + entry .ObjectId   ein JDWP-Objektbezeichner: `Jdwp.Ref[Jdwp.Ref.Object]`
 +     Jeder Bezeichner, den die VM ausgibt, ist ein `Jdwp.Ref`, markiert durch eine Phantomart,

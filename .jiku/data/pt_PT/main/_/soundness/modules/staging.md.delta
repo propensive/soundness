@@ -3,5 +3,65 @@ jiku 2 language
 @ 0 1 0 1fd520248e4b8e5900e4591a5a68b1d1
 + A sintaxe é a do próprio Scala. Numa macro:
 
+@ 0 1 0 072116c940d4f29b10806286a89bc99c
++ ### Preparar em estágios para outra plataforma
+
+@ 0 3 0 197dc85288308ae30b51bcb40cea14be
++ Um bloco não precisa de ser executado numa JVM. `Node()` é um rig que compila o seu bloco para Scala.js, liga-o
++ num script, e executa esse script sob `node` a cada dispatch; `Node(Node.Engine.WebAssembly)`
++ liga o mesmo código num módulo WebAssembly, que o motor WebAssembly do Node executa, e a
+
+@ 0 2 0 1759a4f6ff295618040e33d276ff5957
++ liga-o num componente WASI que exporta `wasi:cli/run`, e executa-o sob `wasmtime`; a ele pode
++ ser dado o `Wasi.World` contra o qual ligar, e ele tem um próprio que importa cada interface
+
+@ 0 1 0 1e62a7de9f053deb12fb2166206c8973
++ e os seus valores inseridos por splice e o seu resultado atravessam como JSON. Os três são um `SjsirRig`.
+
+@ 0 2 0 16661d3826699b590c2359a7f84b3bb1
++ `ScalaNative()`, em vez disso, compila o seu bloco para Scala Native, liga-o num executável para a
++ máquina em que o programa está a ser executado, e executa-o; precisa do `clang`, e a ele podem ser dadas
+
+@ 0 3 0 0fc19c1e6438cd400c82e5b64d80e0ff
++ não está a ser executado, e é ligado com o que ele nomeia *lá*. Para as dependências do programa, isso são
++ os seus builds para Scala.js, ou os para Scala Native, e não as classes que a JVM carregou. Nada num programa em execução sabe onde
++ eles estão. O build dele sabe, e di-lo num manifesto cujo nome informa ao compilador, e que um
+
+@ 0 1 0 1f0e3b9ed4e75ced1739af31c369a7f4
++ dependências no outro universo além deste. Num build do Fury, isso é uma linha `cross sjsir`
+
+@ 0 1 0 1b01eadb6a26d181094635f2ac55f7b3
++ Native é escrito por um plugin do compilador, então o seu manifesto também tem uma linha `plugin` que
+
+@ 0 2 0 0e22810cd9a9406e145c868ad5188dd2
++ em que está escrito, acima de tudo, de modo que um bloco e o código ao seu redor partilhem o que
++ partilham em qualquer outro lugar. O compilador da JVM deixa ao lado de cada classe o TASTy do qual ela foi feita, que é
+
+@ 0 1 0 0d0a4af1b391c6d40e6b208bfc09d9da
++ essa plataforma a partir do seu TASTy, e liga de novo, até que nada falte. Quatro coisas decorrem disso:
+
+@ 0 1 0 1832de92d90f72281fe4da4846e56af6
++ - Só o que o bloco alcança é compilado, e a classe de nível superior de um ficheiro-fonte inteiro de cada vez. Um
+
+@ 0 3 0 013879f52f19cc0b1c762677facc963e
++ - Um objeto que o bloco alcança é inicializado na outra plataforma, então os seus campos também são. Um
++   campo cujo valor precisa da JVM — um ficheiro, uma thread, o próprio rig — interrompe a ligação, com o
++   relato do linker sobre o que faltava; mantenha o que um bloco partilha num objeto próprio.
+
+@ 0 2 0 15f4dd2094cdcd4f098f5bf2789912ea
++ - Um bloco que chama uma definição que não poderia chamar de fora do seu próprio objeto — uma que
++   é privada a um pacote, digamos — chama-a por meio de um accessor que o compilador acrescenta ao objeto
+
+@ 0 1 0 17b5867de86c4e941fbb7a043f46bd72
++   do objeto partilhado.
+
+@ 0 1 0 13b5f8657e33be68181272050f26566c
++ leva, noutro lugar.
+
+@ 0 3 0 081b8df32ef4479d0add6bc56884baab
++ O primeiro dispatch de um bloco paga pela sua compilação e a sua ligação, o que são alguns segundos, e
++ mais um segundo ou algo assim para cada ronda de classes compiladas a partir do TASTy; um executável
++ demora mais a ligar, e mais ainda quando é otimizado. Cada dispatch posterior paga apenas por iniciar
+
 @ 0 1 0 0b3570934bef7b22131345cef02ab0b7
 + Sem os seus imports e givens, o rig `Jvm` é só isto:

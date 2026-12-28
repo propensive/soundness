@@ -49,6 +49,38 @@ jiku 2 language
 +       number")`: identifier Java yang diperiksa pada waktu kompilasi, yang merujuk tes itu
 +       secara stabil dalam seleksi dan grafik, bagaimanapun deskripsinya diubah kata-katanya.
 
+@ 0 26 0 1587ec33460c9fee0403d2e56c40ade4
++   entry #runner0   runner dari invokasi saat ini, diganti oleh setiap `invoke`
++       State per eksekusi, disimpan dalam sebuah `Atomic.Ref`. Ia publik hanya agar `#runner` dapat
++       berupa `inline given` yang membacanya; badan suite menjangkau runner melalui `#runner`, dan
++       host melalui `#invoke`.
++   entry #runner   given `Runner[Report]` yang dipakai badan suite untuk melakukan asersi
++       Inline, sehingga setiap summon membaca runner yang *sekarang*: alias yang dimemoisasi akan
++       mempertahankan runner pertama yang pernah dilihat sebuah suite, yang salah untuk suite
++       yang diinvokasi lebih dari sekali dalam satu classloader, oleh host yang menjalankan
++       beberapa suite melalui satu loader, atau oleh suite lain yang menginvokasinya sebagai
++       suite bersarang.
++   entry #testable   given `Testable of Topic` yang menjadi sasaran deklarasi tes di badan suite
++       Pandangan `Testable` yang murni atas suite itu alih-alih suite itu sendiri, yang
++       menangkap runner-nya dan karena itu merupakan kapabilitas. Kesamaan `Testable` bersifat
++       struktural (nama dan induk), sehingga pandangan itu dapat dipertukarkan dengan suite di
++       mana pun tes dikelompokkan atau dilaporkan.
++   entry #run   badan suite: tempat tes-tesnya dideklarasikan
++       Abstrak; setiap pernyataan di dalamnya dijalankan pada setiap invokasi, termasuk invokasi
++       `--list`, sehingga nilai yang hanya dikonsumsi di dalam badan tes sebaiknya
++       dideklarasikan `lazy`.
++   entry #apply   menjalankan badan suite sebagai suite bersarang dari runner dalam cakupan
++       `Tests()` di dalam badan suite lain memasuki suite ini sebagai grup dari suite itu, pada
++       runner milik pemanggil, yang menjadi `#runner` suite ini selama berlangsung.
++   entry #invoke   menjalankan suite dengan sebuah sink peristiwa dan mengembalikan status keluarnya
++       `invoke(arguments, sink)` mengurai argumen-argumen sebagai `Selection` (term yang
++       dipisahkan baris baru dalam satu `Text`, teks kosong berarti tidak ada), memasang runner
++       baru yang laporannya mengeluarkan setiap datum sebagai `TestEvent` melalui `sink`,
++       menjalankan `#run`, menguras asersi yang diantrekan, dan mengembalikan 0 (lulus), 1 (ada
++       kegagalan), atau 2 (suite melempar, setelah peristiwa `RunTerminated`). Stream berakhir
++       dengan `RunCompleted`; seleksi yang tidak menerima apa pun mengeluarkan `NothingMatched`
++       lebih dulu.
+
 % 4 1 0 19d8e6e02fb8768105d958f41a893ae9
 
 @ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
@@ -70,6 +102,34 @@ jiku 2 language
 
 % 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
 
+@ 0 18 0 1046cf6d8182c28318c2922a570e3049
++   entry .verdict   `Inclusion[Report, Verdict]`: mencatat putusan sebagai `Run` dengan durasinya, dan memancarkan `TestCompleted`
++       Putusan `Throws` atau `CheckThrows` juga mencatat stack trace-nya sebagai detail dan
++       memancarkan `DetailThrows`.
++   entry .anchor   `Inclusion[Report, Anchor]`: menetapkan jangkar perbandingan sebuah tes dan memancarkan `AnchorRecorded`
++   entry .detail   `Inclusion[Report, Verdict.Detail]`: mencatat sebuah detail dan memancarkan peristiwa `Detail…` yang sesuai
++   entry #passed   apakah eksekusi lulus: tanpa penghentian, ada yang terhitung, dan tidak ada entri yang gagal
++       Diputuskan oleh `#complete`; `false` sebelumnya.
++   entry #resolve   node `ReportLine.Suite` dari sebuah `Testable`, dari akar
++   entry #declare   mencatat suite atau grup, memancarkan `SuiteStarted`; deklarasi kedua dengan id yang sama digabungkan
++       Dua suite yang berbeda dapat berbagi `Test.Id` (identitas adalah nama dan induk, dan setiap
++       suite tingkat atas dengan nama yang sama memiliki id yang sama), sehingga deklarasi
++       digabungkan ke node yang sudah ada alih-alih mengganti subpohonnya.
++   entry #fail   mencatat penghentian: galatnya, dan tes-tes yang aktif ketika itu terjadi; memancarkan `RunTerminated`
++   entry #record   mencatat satu `Run` pada satu koordinat dari satu tes, membuat entrinya saat pertama kali terlihat
++       Eksekusi berulang pada koordinat yang sama terakumulasi di dalam sel; `headline`, jika
++       diberikan, menetapkan metrik utama entri itu.
++   entry #anchor   menetapkan jangkar perbandingan entri sebuah tes; tidak melakukan apa-apa jika tes itu tidak mencatat sel
++   entry #complete   menuntaskan eksekusi: memutuskan `#passed` dan memancarkan `RunCompleted`
+
 % 0 1 0 0c56f46e58362f351f2bc21149db91ee
 
 % 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32
+
+@ 0 5 0 1a622f77f2d177a20e39b1ca61ae78cb
++       `stream(suite, arguments, write)` menerima `Suite` itu sendiri dan sebuah fungsi yang diberi
++       prefiks panjang setiap frame lalu payload-nya, satu frame setiap kali. Ia tidak menyebut apa
++       pun milik JVM, sehingga inilah yang dipakai sebuah program di tempat suite tidak dapat
++       ditemukan berdasarkan namanya (Scala.js, Scala Native, komponen WebAssembly): program itu
++       menulis setiap frame ke keluaran standarnya, dan host membaca eksekusi itu sebagaimana
++       membacanya dari `Standalone`.

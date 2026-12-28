@@ -17,6 +17,8 @@ jiku 2 language
 +         `modify(entity, name)(lambda)` : `fields.modify(letters, t"gamma")(_*10)`. `Unset` dans
 +         les mêmes cas que `#lens`.
 
-% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+@ 0 1 0 0d5ebdac028c558e1badb181235b31fc
++       import adversaria.annotatedFields
 
-% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c
+@ 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c
++       import adversaria.typeAnnotation
