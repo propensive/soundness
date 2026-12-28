@@ -604,8 +604,8 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   def utf8(text: String): Data = Portable.utf8(text)
 
   // Where Merino's vectorized scanner can be chosen: wherever Phalanx has vectors, which is
-  // the JVM alone today. A platform Phalanx comes to be built for is added here, and its
-  // cells appear.
+  // the JVM alone today. A platform Phalanx comes to be built for, as Scala Native is to be,
+  // is added here, and its cells appear.
   def vectorized(platform: Platform): Boolean = platform match
     case Platform.Jvm => true
     case _            => false
@@ -700,7 +700,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     . over(Axis(Platform), Axis(Document)):
         case (platform, document) =>
           val text: String = jacinta.Benchmarks.textFor(document)
-          '{ Json.Ast.parse(jacinta.Portable.utf8($text)) }
+          '{ jacinta.Portable.utf8($text).read[Json.Ast] }
 
     // Every parser on every platform it can run on, reading one document. A rival is measured
     // where its library is built and this module's build has it, which for each of them is
@@ -714,7 +714,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     . over(Axis(Platform), Axis(JsonParser)):
         case (platform, JsonParser.Merino) =>
           val text: String = jacinta.Benchmarks.jsonText4
-          '{ Json.Ast.parse(jacinta.Portable.utf8($text)) }
+          '{ jacinta.Portable.utf8($text).read[Json.Ast] }
 
         case (platform, JsonParser.MerinoTracking) =>
           val text: String = jacinta.Benchmarks.jsonText4
@@ -725,7 +725,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
           ' {
               import performanceTuning.simdJsonParsing
-              Json.Ast.parse(jacinta.Portable.utf8($text))
+              jacinta.Portable.utf8($text).read[Json.Ast]
             }
 
         case (Platform.Jvm, JsonParser.Jawn) =>

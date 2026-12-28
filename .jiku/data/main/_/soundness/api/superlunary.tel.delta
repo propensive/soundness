@@ -1,13 +1,15 @@
 jiku 2 release
 
 @ 0 1 0 077df09bc24708d50aa8247034b55636
-+     The library has four source sets:
++     The library has five source sets:
 
 @ 0 2 0 0cb92a4163e470c90883921a99878657
 +     - `superlunary.transport` — `Stage`, `Stageable`, `References` and the `embeddings`
 +       package: what a staged program and its rig both know, built for every platform.
-+     - `superlunary.core` — `Rig` and `Counterparts`: the machinery any rig is built from.
++     - `superlunary.core` — `Rig`, `LinkedRig` and `Counterparts`: the machinery any rig is
++       built from.
 +     - `superlunary.sjsir` — the rigs `Node` and `Wasmtime`, whose block is compiled for Scala.js.
++     - `superlunary.nir` — the rig `ScalaNative`, whose block is compiled for Scala Native.
 
 @ 0 1 0 098bbc467893c04b15c565f4c1c17c6f
 +     All but `deleteOnShutdown` is exported to the `soundness` umbrella, and the `embeddings` choice package

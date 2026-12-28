@@ -32,7 +32,9 @@
                                                                                                   */
 package sedentary
 
+import anthology.*
 import anticipation.*
+import gossamer.*
 import hellenism.*
 import jacinta.*
 import prepositional.*
@@ -82,19 +84,30 @@ object Platform:
 
       private lazy val hasWasmtime: Boolean = superlunary.Wasmtime.available
 
+      // An executable is linked as one which is to be measured is: optimized, as the JVM's
+      // compiler and an engine's would have it. It can be only where the build has said
+      // which plugin of the compiler's writes for Scala Native, and there is a C compiler.
+      private lazy val native: superlunary.ScalaNative =
+        superlunary.ScalaNative(List(nativeOptions.mode.releaseFast))
+
+      private lazy val hasNative: Boolean =
+        superlunary.ScalaNative.available && counterparts.plugin(t"nir").present
+
       def rig(platform: Platform): Optional[Venue.Measurer] = platform match
         case Platform.Jvm      => Unset
         case Platform.Node     => node
         case Platform.NodeWasm => nodeWasm
         case Platform.Wasmtime => wasmtime
+        case Platform.Native   => native
 
       def available(platform: Platform): Boolean = platform match
         case Platform.Jvm      => true
         case Platform.Node     => hasNode
         case Platform.NodeWasm => hasNodeWasm
         case Platform.Wasmtime => hasWasmtime
+        case Platform.Native   => hasNative
 
 enum Platform:
-  // The JVM; Node's JavaScript engine; Node's WebAssembly engine; and wasmtime, which runs a
-  // WASI component.
-  case Jvm, Node, NodeWasm, Wasmtime
+  // The JVM; Node's JavaScript engine; Node's WebAssembly engine; wasmtime, which runs a WASI
+  // component; and this machine itself, which runs an executable of Scala Native's.
+  case Jvm, Node, NodeWasm, Wasmtime, Native

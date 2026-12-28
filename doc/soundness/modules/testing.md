@@ -369,7 +369,8 @@ as coordinates on an axis of a single test, not as a family of tests with differ
 [Charts](charts.md) draws the results.
 
 A platform is an axis like any other. `Platform` has a value for each place a benchmark's
-body can be run — `Jvm`, `Node`, `NodeWasm` (Node's WebAssembly engine) and `Wasmtime` — and a
+body can be run — `Jvm`, `Node`, `NodeWasm` (Node's WebAssembly engine), `Wasmtime` and
+`Native` (an optimized executable of Scala Native's) — and a
 benchmark spread `over(Axis(Platform))`, or over `Axis(Platform)` and a second axis, measures
 each cell where its platform says: on the device's JVM, or as a program
 [staged for that platform](staging.md) and run on this machine. The body is a partial function

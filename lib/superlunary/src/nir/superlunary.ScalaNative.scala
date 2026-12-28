@@ -102,7 +102,8 @@ object ScalaNative:
         |""".s.stripMargin.tt
 
   // A phase which does nothing, with the name of one a compiler reading TASTy does not have:
-  // the plugin's own phases are placed by the phases they follow, and it names this one.
+  // the plugin's own phases are placed by the phases they follow, and it names this one. It
+  // goes when the compiler has a place for them itself (propensive/proscala#165).
   private class Typed extends dotc.core.Phases.Phase:
     def phaseName: String = "posttyper"
     def run(using dotc.core.Contexts.Context): Unit = ()

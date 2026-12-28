@@ -2779,11 +2779,14 @@ project jacinta
     include external/jackson-databind
     include external/simdjson-java
 
-    # Had for Scala.js as well: the parser is measured on each platform it is built for
+    # Had for Scala.js and Scala Native as well: the parser is measured on each platform it
+    # is built for
     include core
       cross sjsir
+      cross nir
     include superlunary/transport
       cross sjsir
+      cross nir
 
 project kaleidoscope
   description  Regular expressions and globs as pattern extractors, checked and typed as the code compiles
@@ -3929,6 +3932,7 @@ project sedentary
     source lib/sedentary/src/core/*.scala
     include superlunary/jvm
     include superlunary/sjsir
+    include superlunary/nir
     include anthology/linker
     include urticose/core
 
@@ -3939,10 +3943,11 @@ project sedentary
     include probably/events
     include core
 
-    # Had for Scala.js as well: a benchmark measured under Node is compiled against what it
-    # is there
+    # Had for Scala.js and Scala Native as well: a benchmark measured under Node, or as an
+    # executable, is compiled against what it is there
     include superlunary/transport
       cross sjsir
+      cross nir
 
 project serpentine
   description  Paths as typed values: absolute and relative, bound to a platform, composed with `/` and checked as the code compiles

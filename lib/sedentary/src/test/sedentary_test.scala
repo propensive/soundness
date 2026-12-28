@@ -160,6 +160,27 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
         cells.get.nn
       . check(_ == List((t"Jvm", true, false), (t"Node", true, true)))
 
+    if !superlunary.ScalaNative.available then
+      java.lang.System.out.nn.println("sedentary: `clang` is not on the path; its test is skipped")
+    else
+      test(m"a benchmark is measured as a native executable"):
+        given runner: Runner[Unit] = running()
+        given anchors: Inclusion[Unit, Anchor] = (_, _, _, _) => ()
+        val cells: java.util.concurrent.atomic.AtomicReference[List[(Text, Boolean, Boolean)]] =
+          java.util.concurrent.atomic.AtomicReference(Nil)
+
+        given benchmarks: Inclusion[Unit, Benchmark] = (_, _, coordinates, benchmark) =>
+          val platform: Text = coordinates.map(_(1).text).join(t",")
+          val cell = (platform, benchmark.iterations > 0L, benchmark.allocation.absent)
+          cells.set(cells.get.nn + List(cell))
+
+        impromptu:
+          bench(m"native")(target = 50*Milli(Second)).over(Axis(Platform)):
+            case Platform.Native => '{java.lang.Math.floorMod(977*31, 101)}
+
+        cells.get.nn
+      . check(_ == List((t"Native", true, true)))
+
     // An anchor is found among an axis's values by the `Discernible` instance of their type,
     // and only among values of its own type: a `Text` is not looked for among `Int`s.
     test(m"a baseline is found among the values of its own type"):
