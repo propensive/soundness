@@ -101,10 +101,10 @@ command android
 # common, and are used beside them: a checked component is `use library prelude checked`. A
 # module which differs from its toolchains says how, in a `tool` block of its own.
 toolchain base
-  # Proscala, the Propensive fork of Scala 3, at its release 1.8.0 of the 3.11 stream
-  # (`3.11.0-e03f5153e37b9268-pro-1.8.0`). The `proscala` repository below provides every
+  # Proscala, the Propensive fork of Scala 3, at its release 1.12.0 of the 3.11 stream
+  # (`3.11.0-73957e0a02a6938a-pro-1.12.0`). The `proscala` repository below provides every
   # `scala-lang.org` coordinate at the same release.
-  tool scalac propensive.dev/proscala 1.8
+  tool scalac propensive.dev/proscala 1.12
     version 3.11
 
     # The fork's opt-in behaviours
