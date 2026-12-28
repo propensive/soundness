@@ -171,3 +171,32 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
               Tests.quatrains(18) + 1
             }
       . assert(_ == 4)
+
+    if !ScalaNative.available then
+      jl.System.out.nn.println("superlunary: `clang` is not on the path; the native tests are skipped")
+    else suite(m"Dispatching to a native executable"):
+      given Classloader = Classloader[Tests.type]
+      val native = ScalaNative()
+
+      def lines(sonnet: Int, verse: Text): Text = native.dispatch:
+        ' {
+            val number: Int = ${sonnet}
+            val line: Text = ${verse}
+            t"${Sonnet(number).title}: ${Verse.couplet(line)} (${Tests.quatrains(number)})"
+          }
+
+      test(m"a quote dispatched to an executable returns the value its body constructs"):
+        lines(18, t"so long lives this")
+      . assert(_ == t"Sonnet 18: so long lives this, so long lives this (3)")
+
+      test(m"a second dispatch to an executable splices its own values"):
+        lines(126, t"o thou, my lovely boy")
+      . assert(_ == t"Sonnet 126: o thou, my lovely boy, o thou, my lovely boy (0)")
+
+      test(m"what a quote prints as an executable is not taken for its result"):
+        native.dispatch:
+          ' {
+              jl.System.out.nn.println("the staged code printed this")
+              Tests.quatrains(18) + 1
+            }
+      . assert(_ == 4)

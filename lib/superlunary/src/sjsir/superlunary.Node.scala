@@ -122,43 +122,10 @@ extends SjsirRig:
       if wasm then
         jnf.Files.writeString(linked.resolveSibling("package.json"), """{"type": "module"}""")
 
-      val sent = jnf.Files.createTempFile("superlunary", ".in").nn
-      val returned = jnf.Files.createTempFile("superlunary", ".out").nn
+      // The proposals a module of Scala.js's uses, which Node has behind flags.
+      val proposals: List[Text] =
+        if wasm then List(t"--experimental-wasm-exnref", t"--experimental-wasm-imported-strings")
+        else Nil
 
-      try
-        jnf.Files.writeString(sent, input.s)
-
-        // The proposals a module of Scala.js's uses, which Node has behind flags.
-        val proposals: List[Text] =
-          if wasm then List(t"--experimental-wasm-exnref", t"--experimental-wasm-imported-strings")
-          else Nil
-
-        val command: java.util.ArrayList[String] = java.util.ArrayList()
-        command.add("node")
-        (proposals + flags).each { flag => command.add(flag.s) }
-        command.add(script)
-        command.add(Universal.toString(sent))
-        command.add(Universal.toString(returned))
-
-        val builder =
-          ProcessBuilder(command)
-          . redirectOutput(ProcessBuilder.Redirect.INHERIT).nn
-          . redirectErrorStream(false).nn
-
-        val process =
-          try builder.start().nn catch case error: java.io.IOException =>
-            abort(Rig.Error(Rig.Error.Reason.Invocation, m"node could not be started"))
-
-        val failure = String(process.getErrorStream.nn.readAllBytes().nn, "UTF-8").nn.tt
-        val status: Int = process.waitFor()
-        val code: Text = java.lang.Integer.toString(status).nn.tt
-
-        if status == 0 then jnf.Files.readString(returned).nn.tt else
-          abort:
-            Rig.Error
-              ( Rig.Error.Reason.Invocation,
-                m"node exited with status $code: $failure" )
-
-      finally
-        jnf.Files.deleteIfExists(sent)
-        jnf.Files.deleteIfExists(returned)
+      exchange(input, t"node"): (sent, returned) =>
+        List(t"node") + proposals + flags + List(script.tt, sent, returned)

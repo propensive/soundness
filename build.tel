@@ -4162,7 +4162,7 @@ project stratiform
     include binary-staged
 
 project superlunary
-  description  Quoted Scala compiled at runtime and run elsewhere: in a fresh JVM, an isolated classloader, Node or wasmtime
+  description  Quoted Scala compiled at runtime and run elsewhere: in a fresh JVM, an isolated classloader, Node, wasmtime or a native executable
   use library prelude
   host openjdk.org/jdk 17
 
@@ -4179,6 +4179,7 @@ project superlunary
     source lib/superlunary/src/core/*.scala
     include transport
     include anthology/scala
+    include eucalyptus/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
 
@@ -4204,6 +4205,14 @@ project superlunary
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
 
+  module nir
+    # JVM only: stages a quote for Scala Native, links it and runs the executable
+    source lib/superlunary/src/nir/*.scala
+    include core
+    include anthology/nir
+    include scala-lang.org/scala3-compiler 3.11
+    include scala-lang.org/scala3-staging 3.11
+
   module test
     use test
     source lib/superlunary/src/test/*.scala
@@ -4211,10 +4220,13 @@ project superlunary
     include probably/events
     include jvm
     include sjsir
+    include nir
 
-    # Had for Scala.js as well: a quote staged for Node is compiled against what it is there
+    # Had for Scala.js and Scala Native as well: a quote staged for Node, or as an executable,
+    # is compiled against what it is there
     include transport
       cross sjsir
+      cross nir
 
 project surveillance
   description  Watching directories and files for changes, as a scoped stream of typed events

@@ -52,8 +52,9 @@ import vacuous.*
 //
 // The manifest is a file of lines, each a key, a tab and a value: `classpath`, whose value is a
 // universe, a tab and one entry of the classpath there (or the entry alone, which is then for
-// Scala.js); `option`, an option the module is compiled with; and `cache`, a directory where
-// what is made may be kept between runs.
+// Scala.js); `plugin`, whose value is a universe, a tab and the compiler plugin which writes
+// for it, where the compiler does not itself; `option`, an option the module is compiled with;
+// and `cache`, a directory where what is made may be kept between runs.
 object Counterparts:
   // The manifest of the module this is expanded in: the one whose code dispatches a quote.
   inline given built: Counterparts = ${located}
@@ -104,6 +105,13 @@ case class Counterparts(manifest: Text):
         else if value.s.substring(0, tab).nn.tt == universe
         then List(value.s.substring(tab + 1).nn.tt)
         else Nil
+
+  // The compiler plugin which writes for `universe`, if the build names one.
+  def plugin(universe: Text): Optional[Text] =
+    val prefix: String = universe.s+"\t"
+
+    lines.find { (key, value) => key == t"plugin" && value.s.startsWith(prefix) }.let: line =>
+      line(1).s.substring(prefix.length).nn.tt
 
   // The options which decide how a definition expands, which a quote is compiled with again:
   // those of the compiler's own, the language's, and what the build tells the module's macros,

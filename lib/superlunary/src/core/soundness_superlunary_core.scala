@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export superlunary.{Counterparts, Executor2, Rig}
+export superlunary.{Counterparts, Executor2, LinkedRig, Rig}
