@@ -4514,7 +4514,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // The bytes from `start` to the cursor, without the spaces they end with, appended to
     // the source atom.
-    private update def appendSourceLine(using held: Cursor.Held)
+    private update def appendSourceLine(using held: Held)
       ( start: Cursor.Mark in held.type )
     :   Unit =
 
@@ -4987,7 +4987,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // body the hold's token, which the mark helpers below take: a mark is
     // branded with the token it was made under (`Cursor.Mark in held.type`),
     // so it can be read only where that same hold is in scope (#2679).
-    private update inline def inHold[T](inline body: Cursor.Held ?->{caps.any, this} T): T =
+    private update inline def inHold[T](inline body: Held ?->{caps.any, this} T): T =
       syncTo()
 
       cursor.hold:
@@ -4996,7 +4996,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           body
         finally syncTo()
 
-    private update def beginMark()(using held: Cursor.Held): Cursor.Mark in held.type =
+    private update def beginMark()(using held: Held): Cursor.Mark in held.type =
       syncTo()
       cursor.mark
 
@@ -5004,7 +5004,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // a UTF-8 `String`. The only allocation point in the keyword / atom path.
     // Non-inline: the cursor.slice lambda's path-dependent `addressable.Storage`
     // resolves once here against `this.cursor`.
-    private update def sliceText(using held: Cursor.Held)(start: Cursor.Mark in held.type)
+    private update def sliceText(using held: Held)(start: Cursor.Mark in held.type)
     :   String =
 
       syncTo()
@@ -5016,7 +5016,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // Rewind to a held mark — the bail of a speculative fast scan (the
     // `directEntrySubstance` idiom).
-    private update def rewindTo(using held: Cursor.Held)(mark: Cursor.Mark in held.type): Unit =
+    private update def rewindTo(using held: Held)(mark: Cursor.Mark in held.type): Unit =
       syncTo()
       cursor.cue(mark)
       syncFrom()
@@ -6302,7 +6302,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // Rewind to the first of a run of blank lines which has been scanned past: the cursor to
     // `mark`, and the head to the `snapshot` of that first blank line (its leading spaces,
     // indent levels, blankness, end-of-input and start line).
-    private update def rewindToBlank(using held: Cursor.Held)
+    private update def rewindToBlank(using held: Held)
       ( mark:     Cursor.Mark in held.type,
         snapshot: (Int, Int, Boolean, Boolean, Int),
         boundary: Boolean,
@@ -7195,7 +7195,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // runs has `holdStart > 0`, so a refill inside the loop can compact the
     // buffer and shift live content toward index 0 — the absolute-position
     // mark survives that, a buffer-offset would not.
-    private update def readKeyword()(using Tactic[Tel.Error], Cursor.Held): Text =
+    private update def readKeyword()(using Tactic[Tel.Error], Held): Text =
       val startMark = beginMark()
       var low:  Long = 0L
       var high: Long = 0L

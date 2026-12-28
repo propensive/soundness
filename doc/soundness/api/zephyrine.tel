@@ -263,13 +263,16 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
   entry .line   the line of an `Offset`, as an ordinal
   entry .column   the column of an `Offset`, as an ordinal
   entry .Held   the witness that a hold is open, required by `mark`
-      A stateless token: `Cursor#mark` takes a `using Cursor.Held`, which only `Cursor#hold`
-      (and `.lookahead`) provide, so a mark can only be taken where compaction cannot drop
-      the marked region. One instance serves every hold, and it is not public.
-  entry .unsafeHeld   the `Cursor.Held` token without a hold, for a parser which keeps its own hold open
-      Takes `using Unsafe`. A parser which opens one hold and marks, cues and grabs from its
-      own methods cannot pass the token to each as a parameter; whoever calls this vouches
-      that a hold is open on the cursor the token is used with.
+      A stateless token: `Cursor#mark` takes a `using` token, which only `Cursor#hold` and
+      `Cursor#lookahead` provide, so a mark can only be taken where compaction cannot drop
+      the marked region. One instance serves every hold, and it is not public. Each cursor
+      has a type of its own for it, `cursor.Held`, so the token of a hold of one cursor is
+      not a token of another.
+  entry .unsafeHeld   the token of a cursor without a hold, for a parser which keeps its own hold open
+      Takes `using Unsafe`, and the token type of the cursor it is for:
+      `Cursor.unsafeHeld[cursor.Held]`. A parser which opens one hold and marks, cues and
+      grabs from its own methods cannot pass the token to each as a parameter; whoever
+      calls this vouches that a hold is open on that cursor.
   entry .Loader   the loader thunk type: `() => Optional[data]`, a chunk per call and `Unset` at the end
   entry .Filler   a refill strategy writing straight into the cursor's buffer, bypassing the chunk protocol
     detail
@@ -406,19 +409,6 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       cursor.expect('T')(Mismatch())
       cursor.peek == 'T'   // true
       ```
-  entry .lookahead   runs an action inside a hold and restores the cursor to where it was on entry
-      An extension on any cursor: a non-consuming lookahead. Marks taken inside the action
-      are available through the implicit `Cursor.Held`, and the cursor is cued back on exit
-      whatever the result, so subsequent parsing sees the same elements. Inside an outer
-      hold, the outer marks are preserved.
-
-      ```scala
-      import soundness.*
-
-      val cursor = Cursor(t"abcd")
-      cursor.lookahead(cursor.next() && cursor.peek == 'b')   // true
-      cursor.peek == 'a'                                      // still true
-      ```
   entry .unsafeDataBuffer   the current backing storage of a `Cursor[Data]`, as a `scala.Array[Byte]`
       The typed form of `#unsafeBuffer`, behind an `Unsafe` token: the reference is valid
       only until the next cursor operation which may compact or grow the buffer, and the
@@ -536,17 +526,25 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       a `next()`, so the cursor must stand on the element before the literal when it is
       called, and stands on the literal's last character afterwards. Each step uses `next()`,
       so it is not safe for the final bytes of a message on a live stream.
+  entry #Identity   a type which is this cursor's alone, by which its token is told from another's
+  entry #Held   the type of the token of a hold of this cursor
+      `Cursor.Held` at a type which only this cursor has, so that `first.Held` and
+      `second.Held` are two types: `#hold` and `#lookahead` give it, and `#mark`, `#cue`,
+      `#grab`, `#slice`, `#clone` and `#offset` take it. A mark of one cursor is therefore a
+      type error on another, even inside a hold of each.
   entry #mark   the current position as a `Cursor.Mark`, taken inside a hold
-      Needs a `Cursor.Held`, which only `#hold` and `.lookahead` provide. The mark is branded
-      with that token, as a `Cursor.Mark in held.type`, and `#cue`, `#grab`, `#slice`,
-      `#clone` and `#offset` take only a mark of the hold they are given: a mark kept from
-      one hold is a type error in another. When lineation is active the line and column are
-      recorded beside the mark, in unboxed parallel arrays, so `#cue` can restore them.
+      Needs the cursor's token, a `cursor.Held`, which only `#hold` and `#lookahead` provide.
+      The mark is branded with that token, as a `Cursor.Mark in held.type`, and `#cue`,
+      `#grab`, `#slice`, `#clone` and `#offset` take only a mark of the hold they are given:
+      a mark kept from one hold is a type error in another, and so is a mark of another
+      cursor. When lineation is active the line and column are recorded beside the mark, in
+      unboxed parallel arrays, so `#cue` can restore them.
   entry #offset   the line and column recorded when a mark was taken, read inside a hold
   entry #cue   returns the cursor to a mark, restoring its line and column
       The mark must be one of the current hold, which its type says, since only a held
       region is guaranteed to still be buffered. A method which is passed a mark takes the
-      token before it: `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
+      token of the cursor before it:
+      `def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`.
   entry #hold   runs an action with the buffer pinned from the current position, so marks may be taken
       From the start of the outermost hold until it ends, compaction may not discard anything
       after the hold's start, so every mark taken inside is still buffered; nested holds
@@ -562,6 +560,19 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
         val start = cursor.mark
         for i <- 1 to 7 do cursor.next()
         cursor.grab(start, cursor.mark)   // t"onetwot"
+      ```
+  entry #lookahead   runs an action inside a hold and restores the cursor to where it was on entry
+      A non-consuming lookahead. Marks may be taken inside the action, which is given the
+      cursor's token as `#hold` gives it, and the cursor is cued back on exit whatever the
+      result, so subsequent parsing sees the same elements. Inside an outer hold, the outer
+      marks are preserved.
+
+      ```scala
+      import soundness.*
+
+      val cursor = Cursor(t"abcd")
+      cursor.lookahead(cursor.next() && cursor.peek == 'b')   // true
+      cursor.peek == 'a'                                      // still true
       ```
   entry #grab   the elements between two marks, materialized as one value of the medium
       An empty value when the marks coincide or are reversed. Both marks must lie in the

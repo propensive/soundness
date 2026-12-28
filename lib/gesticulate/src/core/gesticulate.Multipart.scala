@@ -121,7 +121,7 @@ object Multipart:
 
     // The token as one `String` straight off the buffer, as telekinesis reads a request head:
     // not a `Data` copied out of it and then a `String` copied out of that.
-    def ascii(using held: Cursor.Held)
+    def ascii(using held: cursor.Held)
       ( start: Cursor.Mark in held.type, end: Cursor.Mark in held.type )
     :   Text =
 

@@ -62,13 +62,21 @@ object Cursor:
   // fresh one each time; parsers using narrow per-leaf holds open one
   // `cursor.hold` per line and would otherwise pay one tiny `Held`
   // allocation per line.
-  final class Held private[zephyrine] ()
+  //
+  // It is one value, but not one type: each cursor has a token type of its own, `cursor.Held`,
+  // which is what its `hold` gives and what its `mark`, `cue`, `grab`, `slice`, `clone` and
+  // `offset` take. So the token of one cursor's hold opens nothing on another cursor (#2887).
+  // `Topic` is the cursor's `Identity`, a type which is never defined and so is its alone.
+  final class Held private[zephyrine] ():
+    type Topic
   private[zephyrine] val shared: Held = new Held()
 
   // The token without a `hold`: for a parser which keeps one hold open across its own methods,
-  // and so cannot take the token as a parameter of each. Whoever calls this vouches that a
-  // hold is open on the cursor it marks, cues or grabs (#2679).
-  inline def unsafeHeld(using erased unsafe: Unsafe): Held = shared
+  // and so cannot take the token as a parameter of each. It is the token of whichever cursor
+  // its type says (`Cursor.unsafeHeld[cursor.Held]`), and whoever calls this vouches that a
+  // hold is open on that cursor (#2679).
+  inline def unsafeHeld[held <: Held](using erased unsafe: Unsafe): held =
+    Universal.cast[held](shared)
 
   type Loader[data] = () => Optional[data]
 
@@ -188,7 +196,15 @@ object Cursor:
     @caps.unsafe.untrackedCaptures
     protected var cursor0: AnyRef = Universal.cast[AnyRef](null)
 
-    protected inline def cursor: Cursor[medium, {}]^ = Universal.cast[Cursor[medium, {}]^](cursor0)
+    // The token type of this parser's cursor. The cursor is another object at each parse, and
+    // is read through a cast, so it has no path of its own for a token to be the token of;
+    // every view of it has this one type as its `Held`, whichever cursor it is. That is as
+    // sound as the bracket above: one parser holds one cursor at a time.
+    type Identity
+    type Held = Cursor.Held of Identity
+
+    protected inline def cursor: (Cursor[medium, {}] { type Identity = Snapshot.this.Identity })^ =
+      Universal.cast[(Cursor[medium, {}] { type Identity = Snapshot.this.Identity })^](cursor0)
 
     // Takes up a cursor, whatever it captures, as the one this parser reads. The snapshot is
     // not taken here: the parser calls `syncFrom()` when its own state is ready for it.
@@ -656,22 +672,6 @@ object Cursor:
 
       if cursor.peek == target then cursor.advance() else raise(failure)
 
-  // Run `action` inside a hold and always restore the cursor position to
-  // where it was on entry, regardless of the result — i.e. a non-consuming
-  // lookahead. Marks taken inside the action are available via the implicit
-  // `Cursor.Held`; the outer cursor is `cue`d back on exit so subsequent
-  // processing sees the same bytes. Replaces the explicit
-  // `hold { val mk = mark; … cue(mk); result }` idiom that parsers like
-  // Multipart's boundary detector and Zeppelin's ZIP signature scanner
-  // were writing.
-  extension [data, cap^](cursor: Cursor[data, cap]^)
-    inline def lookahead[result](inline action: Cursor.Held ?->{caps.any, cursor} result): result =
-      cursor.hold:
-        val saved = cursor.mark
-        val outcome: result = action
-        cursor.cue(saved)
-        outcome
-
   // Typed, allocation-free view of the cursor's current backing storage.
   // Returns the same array as `unsafeBuffer` but with its concrete element
   // type, so parsers that snapshot the buffer for a hot-loop scan don't have
@@ -743,6 +743,12 @@ final class Cursor[data, cap^]
                 filler:      Optional[Cursor.Filler[addressable.Storage]],
                 preset:      Optional[AnyRef] = Unset )
 extends caps.Mutable:
+
+  // The type of the token of a hold of this cursor: the one value every hold shares, at a type
+  // which only this cursor has. `Identity` is never given a definition, so that `first.Held`
+  // and `second.Held` are two types, and a hold of one cursor is not a hold of another (#2887).
+  type Identity
+  type Held = Cursor.Held of Identity
 
   // ─── state ────────────────────────────────────────────────────────────────
   // A single contiguous buffer holds all currently-live data. `pos` is the
@@ -1290,12 +1296,12 @@ extends caps.Mutable:
 
   // ─── hold / mark / cue / grab / clone ─────────────────────────────────────
 
-  // `mark` requires `using Cursor.Held` so callers can only mark inside a
-  // hold block, where compaction cannot drop the marked region.
+  // `mark` requires `using Held`, the token of this cursor, so callers can only mark inside a
+  // hold of it, where compaction cannot drop the marked region.
   // The mark is branded with the hold it was made in (`Cursor.Mark in held.type`), and the
   // operations which read between marks take only a mark of the hold they are given, so a mark
   // kept from one hold is a type error in another (#2679).
-  inline update def mark(using held: Cursor.Held): Cursor.Mark in held.type =
+  inline update def mark(using held: Held): Cursor.Mark in held.type =
     val absolute: Long = basePos + pos
     if lineationActive then recordMark(absolute, Cursor.Offset(lineNo, columnNo).toLong)
     Cursor.Mark.branded[held.type](absolute)
@@ -1326,11 +1332,11 @@ extends caps.Mutable:
     while i >= 0 && marks(i) != mark do i -= 1
     offsets(i)
 
-  inline def offset(using held: Cursor.Held)(mark: Cursor.Mark in held.type): Cursor.Offset =
+  inline def offset(using held: Held)(mark: Cursor.Mark in held.type): Cursor.Offset =
     val plain: Cursor.Mark = mark
     Cursor.offsetFromLong(offsetForMark(plain.absolute))
 
-  inline update def cue(using held: Cursor.Held)(mark: Cursor.Mark in held.type): Unit =
+  inline update def cue(using held: Held)(mark: Cursor.Mark in held.type): Unit =
     val plain: Cursor.Mark = mark
     pos = (plain.absolute - basePos).toInt
 
@@ -1341,16 +1347,31 @@ extends caps.Mutable:
 
   // The action is run by the cursor, while it is held, and may use it: `this` is among what
   // it captures.
-  inline update def hold[result](inline action: Cursor.Held ?->{caps.any, this} result): result =
+  inline update def hold[result](inline action: Held ?->{caps.any, this} result): result =
     val wasHeld = holdStart >= 0
     if !wasHeld then holdStart = pos
 
-    action(using Cursor.shared).also:
+    action(using Universal.cast[Held](Cursor.shared)).also:
       if !wasHeld then
         holdStart = -1
         marksSize = 0
 
-  inline def grab(using held: Cursor.Held)
+  // Run `action` inside a hold and always restore the cursor position to
+  // where it was on entry, regardless of the result — i.e. a non-consuming
+  // lookahead. Marks taken inside the action are available via the implicit
+  // `Held`; the outer cursor is `cue`d back on exit so subsequent
+  // processing sees the same bytes. Replaces the explicit
+  // `hold { val mk = mark; … cue(mk); result }` idiom that parsers like
+  // Multipart's boundary detector and Zeppelin's ZIP signature scanner
+  // were writing.
+  inline update def lookahead[result](inline action: Held ?->{caps.any, this} result): result =
+    hold:
+      val saved = mark
+      val outcome: result = action
+      cue(saved)
+      outcome
+
+  inline def grab(using held: Held)
     ( start: Cursor.Mark in held.type, end: Cursor.Mark in held.type )
   :   data =
 
@@ -1364,7 +1385,7 @@ extends caps.Mutable:
   // Zero-copy access to the live region between two marks. The lambda
   // receives the buffer, offset, and length; it must not retain the storage
   // reference, since compaction may invalidate it after the call returns.
-  inline def slice[result](using held: Cursor.Held)
+  inline def slice[result](using held: Held)
     ( start: Cursor.Mark in held.type, end: Cursor.Mark in held.type )
     ( inline lambda: (addressable.Storage, Int, Int) => result )
   :   result =
@@ -1375,7 +1396,7 @@ extends caps.Mutable:
     val len = (to.absolute - from.absolute).toInt
     lambda(buffer, off, len)
 
-  inline def clone(using held: Cursor.Held)
+  inline def clone(using held: Held)
     ( start: Cursor.Mark in held.type, end: Cursor.Mark in held.type )
     ( target: addressable.Target )
   :   Unit =

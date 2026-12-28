@@ -3416,7 +3416,7 @@ object Xml extends Tag.Container
     // passed to each. It is a stable value, so that a mark can be branded with it
     // (`Cursor.Mark in held.type`): a mark of this parser is read only by this parser.
     // Whoever calls a method which marks vouches that one of those two holds is open.
-    protected given held: Cursor.Held = Cursor.unsafeHeld(using Unsafe)
+    protected given held: Held = Cursor.unsafeHeld[Held](using Unsafe)
 
     // The namespace bindings: the document's root scope is the given one, always with the
     // reserved `xml` prefix; `scope` is the scope of the element being read, set on opening

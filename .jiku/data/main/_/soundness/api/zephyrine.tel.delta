@@ -8,6 +8,55 @@ jiku 2 release
 +     component, `zephyrine.layout`, holds `Structural`, `ByteOrder` and the `byteOrders` choice
 +     package.
 
+@ 0 7 0 13da1128e8098148199943e85bae163e
++       A stateless token: `Cursor#mark` takes a `using` token, which only `Cursor#hold` and
++       `Cursor#lookahead` provide, so a mark can only be taken where compaction cannot drop
++       the marked region. One instance serves every hold, and it is not public. Each cursor
++       has a type of its own for it, `cursor.Held`, so the token of a hold of one cursor is
++       not a token of another.
++   entry .unsafeHeld   the token of a cursor without a hold, for a parser which keeps its own hold open
++       Takes `using Unsafe`, and the token type of the cursor it is for:
++       `Cursor.unsafeHeld[cursor.Held]`. A parser which opens one hold and marks, cues and
++       grabs from its own methods cannot pass the token to each as a parameter; whoever
++       calls this vouches that a hold is open on that cursor.
+
+@ 0 13 0 14a19d38ec7688321fb97f45131a03c7
+
+@ 1 0 0 11e254ed4f27a0ce17ad2712a186103f
++   entry #Identity   a type which is this cursor's alone, by which its token is told from another's
++   entry #Held   the type of the token of a hold of this cursor
++       `Cursor.Held` at a type which only this cursor has, so that `first.Held` and
++       `second.Held` are two types: `#hold` and `#lookahead` give it, and `#mark`, `#cue`,
++       `#grab`, `#slice`, `#clone` and `#offset` take it. A mark of one cursor is therefore a
++       type error on another, even inside a hold of each.
+
+@ 0 5 0 1a4906b552ba62bd12edf5706d1d88f5
++       Needs the cursor's token, a `cursor.Held`, which only `#hold` and `#lookahead` provide.
++       The mark is branded with that token, as a `Cursor.Mark in held.type`, and `#cue`,
++       `#grab`, `#slice`, `#clone` and `#offset` take only a mark of the hold they are given:
++       a mark kept from one hold is a type error in another, and so is a mark of another
++       cursor. When lineation is active the line and column are recorded beside the mark, in
++       unboxed parallel arrays, so `#cue` can restore them.
+
+@ 0 1 0 0efb6d30c75a2e5c130b7e682e4f2bb3
++       token of the cursor before it:
++       `def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`.
+
+@ 2 0 0 0fafaad054550f6d0d8d78de629f5656
++   entry #lookahead   runs an action inside a hold and restores the cursor to where it was on entry
++       A non-consuming lookahead. Marks may be taken inside the action, which is given the
++       cursor's token as `#hold` gives it, and the cursor is cued back on exit whatever the
++       result, so subsequent parsing sees the same elements. Inside an outer hold, the outer
++       marks are preserved.
++
++       ```scala
++       import soundness.*
++
++       val cursor = Cursor(t"abcd")
++       cursor.lookahead(cursor.next() && cursor.peek == 'b')   // true
++       cursor.peek == 'a'                                      // still true
++       ```
+
 @ 1 0 0 093b00637ac46fa31b7bcb240c5584d3
 +       Needs a `Cursor.Held`, as `#grab` does.
 
