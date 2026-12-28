@@ -36,6 +36,53 @@ jiku 2 language
 +     entry #response   el mensaje enviado en la respuesta de error: el detalle, o la descripción del motivo
 +   entry .Registry   donde se registran los manejadores de un servidor, prestado al bloque que se da a `listen`
 
+@ 0 8 0 1a8b2c9fd9b9d0ac0da34aa65adb2251
++         El destino de los combinadores `rewrite`, como `Lsp.Registry` lo es de los del servidor.
++         Aquí conviven dos capas de interceptación: los reescritores tipados (`rewrite.hover`,
++         `rewrite.capabilities`, `rewrite.diagnostics`, …) se indexan por método y actúan sobre
++         una carga útil decodificada, y los ganchos en bruto (`rewrite.outbound`,
++         `rewrite.inbound`) actúan sobre mensajes completos, incluidos los métodos que esta
++         biblioteca no modela. Lo que ninguno de los dos cubre se reenvía byte a byte. Es una
++         capacidad exclusiva, confinada al bloque de registro; los combinadores registran mediante
++         sus métodos `update`, y `Proxy.run` lee lo registrado una sola vez, cuando termina el
++         registro.
+
+@ 0 34 0 09ee10f0058c113216784cefc4bb0e54
++           Lo que construyen `rewrite.hover` y los demás combinadores tipados: `rewrite(json)`
++           toma un `Tactic[Json.Error]` en cada llamada, del bucle que lo aplica, así que la
++           instancia que conserva el proxy no contiene ninguna táctica propia, y una carga útil
++           que no puede decodificar pasa sin cambios —un hover `null`, por ejemplo, se reenvía
++           como el `null` que es—.
++       entry #rewrite   la carga útil corregida, o un `Json.Error` lanzado a través de la táctica dada
++     entry .OutboundHook   el tipo de un gancho `rewrite.outbound`: de `(Text, Json)` a un `Transit`
++         Un tipo de función cuyo conjunto de capturas es `caps.any.only[Durable]`: un gancho se
++         conserva durante toda la sesión y se ejecuta en el oyente, así que puede capturar el
++         monitor, que es duradero, pero no una táctica del código que lo registró ni una capacidad
++         exclusiva. Un gancho que fuera a lanzar un error lo gestiona él mismo, con `safely` o
++         algo similar.
++     entry .InboundHook   el tipo de un gancho `rewrite.inbound`: de `(Optional[Text], Json)` a un `Transit`
++         Acotado como lo está `OutboundHook`.
++     entry .ConnectedHook   el tipo del bloque que registra `rewrite.connected`
++         Acotado como lo está `OutboundHook`; el bloque se ejecuta en una tarea propia.
++     entry .run   ejecuta un proxy con un observador explícito: lo que llama `Lsp.proxy`
++         `Proxy.run(upstream, observer)(register)`, con los mismos requisitos contextuales que
++         `Lsp.proxy`. El bloque se ejecuta una vez; después se leen las reglas del proxy, se abre
++         la sesión con `upstream`, el bloque de `rewrite.connected` arranca en una tarea propia, y
++         el bucle lee el editor de la entrada estándar hasta agotarla. Los mensajes del editor se
++         clasifican por método y se reenvían con sus propios identificadores; los del servidor
++         los intercepta un oyente que vuelve a tipar cada respuesta según el método de la
++         petición a la que responde, aplica el reescritor correspondiente y escribe el resultado
++         en la salida estándar. Una respuesta a una petición que hizo el propio proxy (cuyo
++         identificador es una cadena acuñada por obligatory) se encamina en cambio al llamante que
++         la espera, de modo que nunca llega al editor.
++     entry #results   los reescritores de respuestas, por el método de la petición a la que responden
++     entry #notices   los reescritores de notificaciones y de peticiones del servidor al cliente, por método
++     entry #outbound   registra el gancho `rewrite.outbound`
++         Toma un `Lsp.Proxy.OutboundHook`: una función que solo puede capturar capacidades
++         duraderas, ya que el proxy la conserva durante toda la sesión.
++     entry #inbound   registra el gancho `rewrite.inbound`, un `Lsp.Proxy.InboundHook`
++     entry #connected   registra el bloque de `rewrite.connected`, un `Lsp.Proxy.ConnectedHook`
+
 @ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
 +   entry .Sessional   la instancia de `Sessional` que abre una sesión con un `Lsp.Server`
 
@@ -96,3 +143,28 @@ jiku 2 language
 +     entry #Self   el sujeto: `Lsp.Server`
 +     entry #Result   lo que presta la sesión: `Lsp.Connection^`
 +     entry #session   abre el canal hacia un servidor, presta una conexión al bloque y la cierra después
+
+@ 0 6 0 0db9943c56be1d5408d27d60a1e514d0
++       `.result` y `.notification` son las vías de escape para un método sin combinador, y
++       `.outbound`, `.inbound` y `.connected` son los ganchos de mensaje completo. Un gancho se
++       ejecuta en el hilo que entregó el mensaje que corrige, lo que decide cómo puede usar
++       `upstream`: véase `exegesis.upstream`. Un gancho sobrevive al bloque de registro, así que
++       solo puede capturar capacidades duraderas: el monitor, y ninguna táctica ni capacidad
++       exclusiva del código que lo registró.
+
+% 0 1 0 12830276509796da1208059fe10589bc
+
+@ 0 9 0 124eb884184be2c617fd391e665875d8
++ entry .upstream   la sesión del proxy con el servidor de origen, para preguntas propias
++     `upstream` (que necesita un `Lsp.Proxy^` en el ámbito) es el `Lsp.Connection` que un proxy
++     mantiene sobre el servidor al que reenvía: la manera en que un gancho pregunta al servidor
++     algo que el editor nunca preguntó, normalmente sobre el estado del proyecto que solo conoce
++     el servidor. Las respuestas vuelven al llamante que preguntó y nunca llegan al editor. Es un
++     método, no un valor, porque el registro se ejecuta antes de que el proxy tenga un servidor
++     con el que hablar: llamarlo dentro del bloque de registro pero fuera de un gancho, antes de
++     con el que hablar: llamarlo dentro del bloque de registro pero fuera de un gancho, antes de
++     que exista la sesión, provoca un pánico. Llamarlo no hace que un gancho capture el proxy:
++     lee la celda de sesión del proxy, que es un valor propio. Lo que lance, lo gestiona el
++     propio gancho.
+
+% 0 1 0 08f7b8c9dcd2d65604466b4582d8faa1

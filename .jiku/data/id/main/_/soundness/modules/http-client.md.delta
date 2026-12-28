@@ -1,44 +1,15 @@
 jiku 2 language
 
-@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
-+ Kegagalan juga bertipe. Status di luar rentang sukses, koneksi yang tidak dapat dibuat, dan body
-+ respons yang berakhir sebelum waktunya adalah galat-galat yang berbeda. Metode yang membuat
-+ permintaan mendeklarasikan galat yang dapat dimunculkannya. Permintaan
-+ juga memerlukan [kapabilitas][capability] `Online` dalam cakupan, sehingga metode yang
-+ menjangkau jaringan menyatakannya dalam signature-nya, dan metode yang tidak semestinya
-+ menjangkaunya tidak dapat melakukannya.
-
-@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
-+ column  Bagian permintaan
-+ column  Cara pemeriksaannya
-+ row  URL  [interpolator][interpolator] `url"…"` memvalidasinya di tempat ia ditulis
-+ row  header  argumen bernama, yang nilainya bertipe sesuai yang diterima header itu
-+ row  body permintaan  nilai bertipe yang menyediakan `Content-Type`-nya sendiri
-+ row  body respons  dibaca dengan `receive`, sebagai tipe yang disebutkan
-+ row  status gagal  `Http.Error`, dideklarasikan oleh metode yang dapat memunculkannya
-+ row  koneksi gagal  `Connect.Error`, dideklarasikan dengan cara yang sama
-+ row  body respons yang terpotong  `Truncation.Error`, dimunculkan jika koneksi gagal saat body dibaca
-+ row  akses ke jaringan  kapabilitas `Online`, wajib ada dalam cakupan
+@ 0 4 0 00b2861f3c21c7dd00413073dbe13411
++ Sebuah respons membaca body-nya dari koneksi tempat ia tiba, sehingga ia adalah kapabilitas, sebuah
++ `Http.Response^`, dan kompiler tidak mengizinkannya disimpan sebagai nilai biasa atau dikembalikan
++ keluar dari blok seperti `safely`. Bacalah apa yang diinginkan di tempat respons itu diambil:
++ sebuah `Text`, `Data`, atau nilai terdekode dari `receive` adalah nilai biasa, dan dapat pergi ke
++ mana saja.
 
 @ 0 3 0 17023f9f839704840e30af38bcc76bca
 + Pembacaan body respons dapat gagal di tengah jalan, sebelum semua datanya terkirim. Dalam hal itu,
 + `receive` memunculkan `Truncation.Error`, atau `Connect.Error` pada sebagian [backend](#errors).
 + Hal ini dapat terjadi apa pun tipe pembacaan body itu, tidak hanya ketika ia dibaca sebagai stream.
 
-@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
-+ Permintaan gagal dengan salah satu dari tiga cara, dan masing-masing adalah galat dengan tipenya
-+ sendiri:
-
-@ 1 1 0 19509ec832c924f30a4e33af402aba4b
-+ row  `Truncation.Error`  koneksi gagal saat body sedang dibaca  jumlah yang terbaca sebelum kegagalan, sebagai `Memory`
-
-@ 0 2 0 11a99bf5175eddab0df486235785ccbe
-+ Backend `java.net.http` melaporkan body respons yang terpotong sebagai `Truncation.Error`.
-+ Backend socket, HTTP/2, dan WASI melaporkannya sebagai `Connect.Error`.
-+
-+ Di bawah [strategi][strategy] `throwUnsafely` yang diimpor di atas, mana pun di antaranya dilempar
-+ sebagai eksepsi. Metode yang tidak semestinya melempar sebagai gantinya mendeklarasikan galat-galat
-+ itu, dengan [`raises`][raises], dan pemanggilnya memilih apa yang dilakukan terhadapnya;
-+ [Galat](errors.md) membahas pilihan-pilihannya.
-
-@ 2 4 0 1e94d930112757f005b1a56d514c38fe
+% 0 1 0 0f67f3a8b730e8f7017290855d8d2eff

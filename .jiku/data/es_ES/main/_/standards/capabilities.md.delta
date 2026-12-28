@@ -1,0 +1,247 @@
+jiku 2 language
+
+@ 0 1 0 1610ccea1960fd4b097c9442dc17163a
++ # Escapes del comprobador
+
+@ 0 5 0 149e746372a917de1519dad9283d8d33
++ La comprobación de capturas y la comprobación de separación solo valen lo que valen los lugares
++ en los que se las desautoriza. Cada uno de esos lugares es un *escape*: una escotilla de
++ `caps.unsafe`, un envoltorio de array o un cast que da a un valor un conjunto de capturas
++ distinto de aquel con el que se creó. Este documento dice cómo se registra un escape, qué
++ significa cada motivo registrado y qué hay que hacer al respecto. El estado final de la hoja
++ de ruta es ninguno ([seguridad](../roadmap/safety.md), `safety-4`).
+
+@ 0 4 0 018671a2486fd67911e247cefb72857c
++ `etc/check-escape-count.py`, que ejecuta `make build`, mantiene la línea: ningún fichero puede
++ ganar un escape más allá de lo que registra `etc/escape-baseline.tsv`. `--totals` imprime el
++ indicador, `--tags` las escotillas de `caps.unsafe` por motivo, y `--categories` cada escape
++ según lo que hay que hacer con él.
+
+@ 0 1 0 1214ab9a7f7a1aec14c7e374c48582b0
++ ## Registrar un motivo
+
+@ 0 3 0 17a3928816be5b9809366e597087bd3b
++ Un escape lleva una *etiqueta de motivo*: un nombre entre corchetes del vocabulario cerrado de
++ más abajo, en un comentario en la propia línea del escape o en una de las tres líneas
++ anteriores, seguido de lo que hace que este sea seguro.
+
+% 2 1 0 1fb3db08824de67b07eec2e9c82c0915
+
+% 0 1 0 042140d8f901a4de077fe41c976df3a2
+
+% 1 1 0 0863e236e41988bc19ac3016e6ea2c38
+
+@ 0 2 0 116232416f0bb0de01adbd0a0263ca80
++ Una etiqueta pertenece a una *categoría*, que es su valor por defecto. Cuando un sitio difiere
++ del valor por defecto de su etiqueta, lo dice tras dos puntos:
+
+% 2 1 0 031a16afa3a5ec110295e2dd6384f1a6
+
+% 0 1 0 06701ff73a2e2d48157bb88405eeb9c0
+
+% 1 1 0 072e65fa182519fe0f554a5cd1b86344
+
+@ 0 17 0 0188ee700a5cd5000a291a805a23c8e9
++ Una escotilla de `caps.unsafe` sin etiqueta hace fallar el build. Los casts y los envoltorios de
++ arrays llevan las mismas etiquetas; los que aún no tienen ninguna se cuentan como
++ `untaggedCast` y `untaggedWrapper`, que solo pueden bajar, y son de categoría 0. En los fuentes
++ de una prueba o de un benchmark, un cast o un envoltorio no necesita etiqueta: es andamiaje por
++ el lugar en el que está, y es de categoría 9.
++ Cuatro formas tampoco necesitan ninguna. Un cast a `AnyRef` que es un operando de
++ `Universal.eq` es `identity`. Un `Array.unsafeFrozen` cuyo argumento termina en `.nn` es
++ `java-boundary`: con nulos explícitos, eso es el resultado de un método de Java, el array nuevo
++ que devolvió, como en `Array.unsafeFrozen(digest.digest().nn)`. Y `!!` es `erased-evidence`:
++ representa un valor que nunca se crea, y el compilador rechaza todo lugar que fuera a leer uno,
++ con «declared as `erased`, but is in fact used». Una coincidencia inline sobre un tipo no
++ necesita ninguna escotilla: su escrutado es `scala.compiletime.erasedValue`. Y un
++ `Array.unsafeJvm` o un cast de array que es argumento de una llamada al JDK es `java-boundary`,
++ como en `String(Array.unsafeJvm(bytes), StandardCharsets.UTF_8)`: el destinatario es `String`,
++ `System.arraycopy`, o un nombre que empieza por uno con el que el fichero importa un paquete de
++ Java (`java`, `ji`, `jnf`). La forma dice adónde va el array, no qué se hace allí con él: a un
++ método que escribe en su argumento, como `java.util.Arrays.fill`, hay que seguir dándole un
++ array en el que quien llama pueda escribir.
+
+@ 0 1 0 0537fb6c90f5a16b1cf63b6ac2cd5fe8
++ ## Categorías
+
+@ 0 1 0 00ac279c058bb8c40d9b0db2ba916aaf
++ La categoría es la cuestión que hay que resolver primero, ya que decide el remedio.
+
+% 2 1 0 0ef6ad81b1e6773b16c55877c1f97cdd
+
+@ 0 14 0 0d5c4e9a927961941ff303d1225b4370
++ column  Categoría
++ column  Qué es
++ column  Qué se hace
++ row  0  sin clasificar: no hay ningún motivo registrado  hacer el triaje; esta categoría debe llegar a cero
++ row  1  una deficiencia del compilador: el compilador tiene lo que necesita y no lo usa, o lo usa mal  una reproducción en `rep/` con un veredicto en `rep/STATUS.md`; el escape espera a Proscala
++ row  2  inseguridad de bajo nivel, razonada, detrás de una API que es segura  conservarlo, y reunir una forma repetida en una sola pasarela
++ row  3  incorrecto: el escape oculta algo en lo que quien llama puede equivocarse  un bug: una incidencia, una prueba que falla y una corrección antes que cualquier otra cosa
++ row  4  un defecto en el diseño de una API  cambiar la API, con una entrada de migración
++ row  5  una costura con código inseguro que no es nuestro: el JDK, la biblioteca estándar  conservarlo, detrás de una pasarela por cada costura
++ row  6  una laguna en el lenguaje: el comprobador tiene razón según sus reglas, y ningún tipo puede decir lo que es cierto  una reproducción, y una descripción de la característica que la cerraría
++ row  7  obsoleto: el código compila sin él  eliminarlo
++ row  8  no es inseguro: se cuenta, y no se desautoriza nada  una pasarela auditada, que el censo cuenta entonces una vez
++ row  9  andamiaje de pruebas: una prueba construye a propósito un estado inseguro, o sortea su arnés  un ayudante de pruebas compartido, o conservarlo con su motivo
++ row  10  pureza mal etiquetada: una declaración en otro lugar dice puro donde captura, o que captura donde es puro  corregir la declaración; los escapes que dependen de ella desaparecen entonces
+
+% 1 1 0 1e3e0d4044eaeceb1c0df4031241ae9a
+
+@ 0 4 0 0daf1afe4e19276d12a5d8a26a840b91
++ Las categorías 1 y 6 difieren en el remedio: la primera es un defecto que hay que corregir, la
++ segunda una característica que hay que diseñar. Ambas siguen siendo escapes hasta que cambie el
++ compilador, y ambas se cuentan contra la reproducción que las representa, de modo que la cola
++ de trabajo sobre Proscala se ordena por cuántos escapes eliminaría cada entrada.
+
+@ 0 4 0 0f72b6dfebb622dd149ee091362d691e
++ La categoría 10 es un defecto de una API, y se mantiene aparte de la categoría 4 porque sus
++ escapes no están donde está su causa. Una declaración errónea se paga en cada uso, así que los
++ sitios se cuentan contra la declaración, y es la declaración lo que se corrige. «Pureza mal
++ etiquetada», más abajo, tiene las formas y cómo se encuentran.
+
+@ 0 4 0 173f08e5e782b9f31fb503d1b83a2d51
++ Una *pasarela* es una única definición que contiene el escape y a la que es seguro llamar: o
++ bien toma `(using Unsafe)` y se llama `unsafe…` ([nomenclatura](naming.md)), o bien su signatura
++ solo admite usos seguros y un comentario da la prueba. Reunir cincuenta sitios en una pasarela
++ solo es un avance si la pasarela es una de estas.
+
+@ 0 1 0 0d656033ca525623000e5616046e36b1
++ ## Etiquetas
+
+% 2 1 0 1cb791f36add28560178dca56a69cfeb
+
+@ 0 36 0 0046496a43c68959173f02b24cafe322
++ column  Etiqueta
++ column  Categoría
++ column  Significado
++ row  `abstract-storage`  6  un tipo `Storage` abstracto no puede llevar `^`
++ row  `aliased-graph`  2  nodos mutables alcanzables desde varias referencias: un grafo enlazado o compartido
++ row  `aliased-read`  4  un array leído mientras otro receptor exclusivo retiene a su propietario
++ row  `ambient-strategy`  8  una estrategia de errores ambiental, pura por diseño
++ row  `anon-fresh-field`  1  un campo de tipo fresco en una plantilla anónima oculta su capacidad
++ row  `borrowing-stateful`  1  una instancia con estado creada con `new` no puede tomar prestado un `this` envolvente
++ row  `by-name-capture`  6  un parámetro por nombre no puede nombrarse en un conjunto de capturas (`safety-10`)
++ row  `by-name-receiver`  1  un argumento por nombre captura el receptor de la llamada a la que se pasa
++ row  `chain-bridge`  4  una `Chain` perezosa hecha a partir de un flujo, un iterador o un cursor, cuyo tipo es una cadena pura
++ row  `chain-cell`  2  el memo de una celda de `Chain` perezosa
++ row  `closure-capture`  1  un exclusivo capturado por una clausura o un `def` local se lee de vuelta como de solo lectura
++ row  `construction-fresh`  1  la capacidad fresca que constituye una instancia, blanqueada en su fábrica
++ row  `cursor-snapshot`  2  la instantánea que un analizador toma del búfer de su cursor
++ row  `erased-evidence`  8  evidencia en tiempo de compilación sin contenido en tiempo de ejecución, construida con un valor borrado
++ row  `field-fresh-param`  1  un campo cuyo tipo menciona una capacidad de parámetro fresca
++ row  `fresh-in-lambda`  1  un resultado fresco creado dentro de una lambda o de un `try`
++ row  `hidden-state`  10  estado mutable en una clase que no está declarada `Mutable` ni `Stateful`: su tipo dice que no tiene ninguno (`safety-1`)
++ row  `identity`  8  una referencia comparada por identidad: el cast solo da a `Universal.eq` su operando
++ row  `iterator-inner`  6  el iterador interior de `Iterator.flatMap`: ningún campo puede contener una capacidad fresca
++ row  `java-boundary`  5  un array que cruza hacia o desde una API de Java que toma o devuelve arrays en bruto
++ row  `live-view`  4  una vista de tipo puro sobre un estado vivo que captura
++ row  `memo`  2  un valor calculado una vez y conservado: la escritura no cambia nada que quien llama pueda observar
++ row  `pump-overlap`  4  una bomba consume su destino, que se lee de nuevo después
++ row  `quote-wall`  6  una captura que cruza una cita o un splice
++ row  `registry-lifetime`  4  un descriptor retenido en un registro que vive tanto como la aplicación
++ row  `sealed-capture`  10  un valor que captura una capacidad, al que se da un tipo puro para que pueda conservarlo un poseedor de tipo puro
++ row  `specialized-interface`  6  un trait especializado no puede ser `Mutable`
++ row  `stdio-readonly`  4  un escritor retenido mediante una referencia de solo lectura a los flujos estándar
++ row  `stdlib-boundary`  5  el iterador de la biblioteca estándar, hecho para una API de la biblioteca estándar o del JDK
++ row  `synchronized`  2  estado compartido entre hilos bajo un cerrojo, un atómico o un volátil
++ row  `test-harness`  9  andamiaje en una prueba, y no el comportamiento de una biblioteca
++ row  `transfer`  4  un recurso trasladado a una tarea, cuyo propietario anterior lo consumió
++ row  `type-identity`  8  un cast entre tipos que una prueba ha demostrado que son uno solo: no cambia ningún conjunto de capturas
+
+% 1 1 0 1c421e4ec9c2607f0159595b5262c180
+
+@ 0 4 0 0103e0b25c8ddcef0fe77eea31a8ebbb
++ Las categorías de aquí son donde empieza el triaje y no donde termina: un sitio `sealed-capture`
++ cuyo poseedor puede usar el valor después de que haya desaparecido lo que capturó es de
++ categoría 3, y lo dice en el sitio. Un campo `hidden-state` en una clase que extiende una del
++ JDK, y que por tanto no puede declararse con estado, es de categoría 5.
+
+@ 0 1 0 08d41c14526b405b10c1cfd82f033fa0
++ ## Pureza mal etiquetada
+
+@ 0 4 0 087bdcd4d4861dfd15e8ff8a2f256a8e
++ Una declaración afirma lo que un valor puede capturar, y cada uso se comprueba contra esa
++ afirmación. Cuando la afirmación es errónea los usos se siguen comprobando, contra lo que no
++ es, y cada uno que de hecho es correcto tiene que desautorizar al comprobador. La declaración
++ misma no lleva ningún escape, así que un censo de escapes no la encuentra.
+
+% 2 1 0 1c44c2c62775279c0cfad6b94dafaf65
+
+@ 0 11 0 05c142e57d41ebd619f0ea675685f44b
++ column  La declaración dice
++ column  La verdad
++ column  Lo que cuesta en lo que depende de ella
++ row  un parámetro o un campo de un tipo de función pura, `A -> B`  quienes llaman pasan clausuras que capturan  un `unsafeAssumePure` en cada llamada
++ row  un parámetro de un tipo puro, `T`  al cuerpo le es indiferente lo que captura  lo mismo, o un cast, en cada llamada
++ row  un trait o una clase extiende `caps.Pure`, o se usa en un tipo puro  una instancia contiene una capacidad o un campo mutable  un sellado en cada construcción, y un uso después de que la capacidad haya desaparecido no se detecta: categoría 3
++ row  un resultado de un tipo puro  el valor lee algo vivo  un cast donde se crea (`live-view`)
++ row  un parámetro de un tipo que captura, `T^`  todos los argumentos son puros, y el cuerpo necesita entonces un valor puro  un `unsafeAssumePure` en el cuerpo (`anticipation.Paths.Resolver`, #2893)
++ row  una clase de capacidad (`caps.Mutable`, `SharedCapability`)  sus instancias son valores inmutables  exclusividad y `consume` en usos que la comparten sin daño; `unsafeAssumeSeparate`
++ row  un parámetro o un método `consume`  el argumento solo se lee  una copia, o un escape de separación, en cada llamada
++ row  un método de solo lectura  escribe  ningún error en ninguna parte, y una carrera de datos: categoría 3
+
+% 1 1 0 18cbd93103a506dc06c9b4403a9618e9
+
+@ 0 4 0 081678100e28990e09da1f463329b4ef
++ Una declaración demasiado pura y una que captura demasiado fallan de forma distinta. La
++ demasiado pura es ruidosa donde se crea el valor y silenciosa donde importa: el escape en la
++ construcción es la única señal, y la incorrección es lo que el tipo puro permita después. La
++ que captura demasiado es correcta, y la paga en escapes un código que no ha hecho nada malo.
+
+@ 0 1 0 046c112d84139a840c25e021b00f5bda
++ Tres maneras de encontrarlas, ninguna de las cuales espera a que un sitio se lea a mano:
+
+@ 0 8 0 1fa2c2ba05368c180e9abc1a63c1b71d
++ - **Agrupar los escapes por aquello que alimentan.** Varios argumentos `unsafeAssumePure` para
++   el mismo parámetro, o guardados en el mismo campo, señalan a esa declaración y no a quienes
++   llaman.
++ - **Probar la otra etiqueta.** Cámbiese la declaración en una copia de trabajo y cuéntense los
++   escapes sin los que compilan entonces los dependientes (`etc/sweep-escapes.py` mide
++   exactamente eso); una etiqueta cuya corrección libera muchos está mal puesta.
++ - **Auditar directamente las afirmaciones de pureza.** Cada `extends caps.Pure`, cada flecha
++   pura en una signatura pública y cada clase de capacidad es una afirmación; compruébese contra
++   los campos y los cuerpos, haya o no un escape cerca.
+
+@ 0 1 0 164de098a49b48971b93b1c1878a44e9
++ ## Remedios que no necesitan ningún escape
+
+@ 0 1 0 0f49dd6267548d5a172014c2401ab93f
++ Formas que han sustituido a un escape, cada una con el lugar donde se usó por primera vez:
+
+% 2 1 0 0d50706240a7801e17951539d7cab814
+
+@ 0 12 0 1e11676ef03bc64302cb5e7e87a5b56e
++ column  Forma rechazada
++ column  Lo que compila
++ column  Ejemplo
++ row  un argumento derivado del receptor exclusivo de la llamada  nombrar el receptor en el conjunto de capturas del parámetro: `page: Pdf.Page^{pdf}`  `facsimile_editing.scala`
++ row  una mutación que lee del objeto en el que escribe  leer primero, en valores, y después escribir  `facsimile_editing.scala`
++ row  un mapa mutable en un campo público  un `proscenium.Registry` privado, escrito mediante métodos `update` y leído con `snapshot()`  `exegesis.Lsp.Proxy`
++ row  un recurso entregado a una tarea  prestarlo como una capacidad que recibe el bloque de la tarea  `parasite.Task.Owned`
++ row  un escritor conservado más allá del array que llena  prestar el escritor como capacidad para un bloque: `Array.collect`  `rudiments.Scribe`
++ row  un objeto cuyo estado se agota con una llamada  hacer que la llamada sea `consume`  `locomotion.ProtobufPrinter#data`
++ row  un valor que lee una conexión, tipado como puro  convertirlo en una capacidad que captura la conexión  `telekinesis.Http.Response`
++ row  varios recursos abiertos mantenidos juntos  un `Manager`, que presta cada uno durante un ámbito  `aperture.Manager`
++ row  un campo mutable oculto  la clase extiende `caps.Mutable` (o `caps.Stateful`, cuando captura algo con ámbito), sus mutadores son métodos `update`, y sus poseedores la tienen en exclusiva  `profanity.Board`
+
+% 1 1 0 17ea78d0087b14de04e8e1b2ee7eb816
+
+@ 0 4 0 1d22d7d05d7820f114c38fbd394b6026
++ Conviene conocer tres límites antes de recurrir a uno de estos. Un bloque por nombre, y por
++ tanto `protect`, `safely`, `capture` y `lay`, no puede devolver una capacidad fresca. Un tipo
++ de función no puede declarar un parámetro `consume`. Una clase `caps.Mutable` con campos de
++ array exclusivos no puede tenerse en un tipo puro, ni siquiera congelada: `caps.freeze` solo es
++ puro para arrays.
+
+@ 0 1 0 11e13b664f7e61881c0cb29a7db4d8d9
++ ## Reducir un escape
+
+@ 0 7 0 1f943fa161bb79f718ecbe2fa3608702
++ 1. Encontrar su categoría. Léase el sitio: una etiqueta es una afirmación sobre el sitio, y puede ser errónea.
++ 2. La categoría 3 se corrige primero, con una incidencia y una prueba que falla sin la corrección.
++ 3. Las categorías 1 y 6 reciben un caso en `rep/`, compilado de una sola vez con el compilador
++    fijado (`rep/README.md`: un build incremental da resultados falsos con la comprobación de
++    capturas).
++ 4. En caso contrario, cambiar el código una sola vez para toda la forma, allí donde aparezca.
++ 5. Añadir una prueba de que el uso inseguro se rechaza, y otra de que el uso seguro compila.
++ 6. Bajar la línea base: `python3 etc/check-escape-count.py --update`.

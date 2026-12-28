@@ -37,6 +37,42 @@ jiku 2 language
 +       tidak memerlukan impor semacam itu. Pembaruan yang lebih dalam ditulis dengan
 +       `json.lens(_.a.b = …)` dari paket `optics`.
 
+@ 0 31 0 1439d65df68eae5e0f9e2c895555941f
++     entry .apply   pemformatan dengan unit indentasi dan pilihan baris baru akhir yang diberikan
++     entry #indent   unit spasi putih per tingkat penyarangan, atau `Unset` untuk output satu baris
++     entry #trailingNewline   apakah baris baru mengikuti karakter penutup
++   entry .JsonString   representasi pohon untuk string JSON: sebuah `String`
++   entry .JsonNumber   representasi pohon untuk angka JSON: `Long`, `Double`, `Bcd` atau `Int` yang dikemas
++       Angka hingga sekitar lima belas digit diurai menjadi `Long` atau `Double`; angka yang lebih
++       panjang menjadi `Bcd` (setiap digit dipertahankan) di bawah `Json.NumberMode` bawaan. Bentuk
++       `Int` adalah desimal berkode biner kecil yang *dikemas* hingga tujuh nibble, bukan
++       bilangan bulat, dan itulah sebabnya `Json(int)` memperlebar `Int` menjadi `Long` alih-alih
++       menyimpannya mentah.
++   entry .JsonBoolean   representasi pohon untuk boolean JSON: sebuah `Boolean`
++   entry .JsonNull   sentinel yang merepresentasikan `null` JSON di dalam pohon, beserta tipenya
++       Objek tersendiri, bukan `null` JVM, sehingga `null` eksplisit dalam dokumen tetap terpisah
++       dari nilai yang *tidak ada* (`Unset`), yaitu hasil dari kunci yang hilang;
++       `Json.Ast.isNull` mengujinya.
++   entry .JsonObject   representasi pohon untuk objek: `Array[Any]` beku berisi kunci dan nilai yang berselang-seling
++   entry .JsonArray   representasi pohon untuk array: `Array[Any]`, `Array[Long]` atau `Array[Int]` yang beku
++       Array heterogen adalah `Array[Any]`, diberi padding hingga panjangnya ganjil agar dapat
++       dibedakan dari objek (yang selalu genap); array yang hanya berisi angka disimpan tanpa
++       boxing sebagai `Long` atau `Int` BCD yang dikemas.
++   entry .aggregable   membaca `Json` dari stream `Data`: given di balik `source.read[Json]`
++       Instans `Aggregable by Data` yang mengurai sumber apa pun yang dialirkan — `Text`, `Data`,
++       sebuah berkas, body respons — menjadi `Json`. Instans ini memerlukan `Tactic[Parse.Error]`,
++       yang dimunculkan untuk input yang cacat dengan baris dan kolom kesalahannya, dan
++       `PositionTracking`: dengan `parsing.trackPositions` dalam cakupan, posisi setiap nilai
++       dicatat untuk `locate`; bawaannya tidak mencatat apa pun dan tidak membayar apa pun. Sebuah
++       stream diurai selagi tiba, kecuali bila sebuah `Json.Parallelism` dalam cakupan membagi
++       dokumen dan posisi tidak dicatat: maka ia dikumpulkan menjadi satu `Data` terlebih dahulu,
++       dan dibaca sebagaimana `.readable` membacanya.
++   entry .readable   membaca sebuah `Json` dari `Data` yang utuh: given di balik `data.read[Json]`
++       Dokumen itu seluruhnya ada dalam memori, dan dibaca di tempat, tanpa stream yang dibuat
++       darinya. Ia terlebih dahulu menanyai `Json.Parallelism` dalam cakupan, yang boleh membaca
++       dokumen itu per bagian, kecuali bila `parsing.trackPositions` ada dalam cakupan. Memerlukan
++       apa yang diperlukan `.aggregable`.
+
 @ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
 +   entry .interpolator   makro di balik `j"…"`: literal JSON yang diperiksa saat dikompilasi, dengan lubang bertipe
 +       Instans `Interpolable` untuk `Json`. Literal diurai pada waktu kompilasi, dan galat
@@ -116,38 +152,35 @@ jiku 2 language
 +         setiap field wajib yang hilang pada fokusnya begitu objek selesai dikonsumsi.
 +   entry .Parsing   apa yang dimiliki bersama oleh `Json.Parsable` dan `Json.Field`: parser token dengan sebuah bentuk
 
-@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
-+         Typeclass yang di-resolve derivasi product per field: `Json.Field(parsing)` mengadaptasi
-+         `Json.Parsing` apa pun (`.apply`). Instans-instansnya adalah `.fieldOptional`,
-+         `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` dan `.fieldMap`
-+         untuk kasus per elemen, dan `.field`, cadangan universal, sehingga product bersarang
-+         diurai secara langsung bahkan ketika hanya tipe terluar yang memilih opt-in. Sengaja
-+         tidak dibuat sebagai subtipe `Json.Parsable`, dan tidak untuk dipakai di luar penulisan
-+         parser field.
-+     entry .apply   mengadaptasi `Json.Parsing` sebagai parser field
-+   entry .booleanParsable   membaca boolean JSON secara langsung
-+   entry .doubleParsable   membaca angka JSON secara langsung sebagai `Double`
-+   entry .floatParsable   membaca angka JSON secara langsung sebagai `Float`
-+   entry .longParsable   membaca angka JSON secara langsung sebagai `Long`
-+   entry .intParsable   membaca angka JSON secara langsung sebagai `Int`
-+   entry .textParsable   membaca string JSON secara langsung sebagai `Text`
-+   entry .stringParsable   membaca string JSON secara langsung sebagai `String`
-+   entry .jsonParsable   membaca satu nilai utuh sebagai `Json`, hanya mematerialisasi nilai itu
-+   entry .optionParsable   `Option[T]` diurai secara langsung ketika `T` telah memilih opt-in
-+   entry .arrayParsable   koleksi `Iterable` apa pun diurai secara langsung ketika elemennya telah memilih opt-in
-+   entry .listParsable   `List[T]` diurai secara langsung ketika `T` telah memilih opt-in
-+   entry .setParsable   `Set[T]` diurai secara langsung ketika `T` telah memilih opt-in
-+   entry .seriesParsable   `Sequence[T]` diurai secara langsung ketika `T` telah memilih opt-in
-+   entry .mapParsable   `Map[K, V]` diurai secara langsung ketika `V` telah memilih opt-in
-+   entry .aggregableDerived   `import codecs.derived`: membaca melalui pohon bahkan ketika parser langsung tersedia
-+   entry .readableDerived   `import codecs.derived`: pembacaan seluruh `Data` melalui pohon
-+   entry .encodableOverDerived   `import codecs.derived`: menulis melalui pohon bahkan ketika pencetak tersedia
-+   entry .aggregableStrict   `import codecs.strict`: membaca secara langsung, atau gagal dikompilasi
-+       Bersama `.aggregableStrictFailure`, sepasang: tipe yang memiliki `Json.Parsable` dibaca
-+       secara langsung, dan tipe yang tidak memilikinya merupakan galat kompilasi yang menyebutkan
-+       tipe itu, sedangkan `codecs.direct` akan kembali ke pohon.
-+   entry .encodableOverStrict   `import codecs.strict`: menulis secara langsung, atau gagal dikompilasi
-+   entry .Printable   typeclass yang menulis teks JSON ringkas sebuah nilai langsung ke penulis, tanpa pohon
+@ 0 26 0 057252424a54d51d0ce7e7bba63b4406
++     entry .name   nama format itu, `JSON`
++     entry .apply   membungkus nilai mentah yang sudah berada dalam representasi pohon sebagai `Ast`
++     entry .obj   node objek dari array kunci dan nilai yang paralel, atau kunci dan nilai sebuah node objek
++         Dua overload. `Json.Ast.obj(keys, values)` membangun node objek dari array-array yang
++         paralel; ekstensi `node.obj` mengembalikan kunci dan nilai sebuah objek sebagai dua array
++         paralel, dengan memunculkan `Json.Error` untuk jenis lain apa pun. Ekstensi itu
++         mematerialisasi dua array baru; pilihlah `.objectKey` dan `.objectValue` untuk beberapa
++         entri saja.
++     entry .arr   node array dari elemen-elemennya
++     entry .bcdArr   array angka dalam bentuk BCD `Long` yang dikemas
++     entry .smallBcdArr   array angka dalam bentuk BCD `Int` yang dikemas
++     entry .arrayPad   sentinel yang memberi padding pada array berpanjang genap agar dapat dibedakan dari objek
++         Tidak pernah menjadi bagian dari isi array yang terlihat; `.arrayLength` mengecualikannya.
++     entry .parserAggregable   membaca `Json.Ast` polos dari stream `Data`, memunculkan `Parse.Error`
++         Given di balik `read[Json.Ast]` atas sumber yang dialirkan. Di bawah `Json.Parallelism`
++         yang membagi dokumen, stream itu dikumpulkan menjadi satu `Data` terlebih dahulu, dan
++         dibaca sebagaimana `.readable` membacanya; jika tidak, ia diurai selagi tiba.
++     entry .readable   membaca `Json.Ast` polos dari `Data` yang utuh, memunculkan `Parse.Error`
++         Given di balik `data.read[Json.Ast]`: dokumen itu seluruhnya ada dalam memori, dan dibaca
++         di tempat. Ia terlebih dahulu menanyai `Json.Parallelism` dalam cakupan, yang boleh membaca
++         dokumen itu per bagian.
++     entry .showable   menampilkan node sebagai teks JSON dalam `Json.Formatting` dalam cakupan
++         Serializer tunggal: `Json.showable` dan `Json.emit` keduanya melaluinya. Angka ditulis
++         langsung dari nibble-nibble BCD-nya, sehingga setiap digit yang dilihat parser
++         dipertahankan.
++     entry .inspectable   tampilan debug sebuah node: teks ringkasnya, ditandai `ᵃˢᵗ`
++         Membedakan node polos dari dokumen `Json` yang membungkusnya.
++     entry .Out   penulis tempat `Json.Printable` atau serializer menulis: teks, atau byte UTF-8
 
 @ 0 1 0 1577b821f246487b1d3c37777ca4fd11
 +   entry .Tuning   apakah parser menelusuri sisa string panjang dengan vektor: `Scalar` atau `Simd`
@@ -162,74 +195,76 @@ jiku 2 language
 +         `performanceTuning.simdJsonParsing` memilih `Simd`.
 +     entry .default   tuning dalam cakupan bila tidak ada yang diimpor: `Scalar`
 
-! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
-@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
-+ entry .Json1   mixin yang memuat given jalur langsung dari objek pendamping `Json`
+@ 0 1 0 1d7f38a928c8189206a5383efaa27d23
++   entry .Parallelism   apakah `read[Json]` membaca dokumen yang panjang dengan beberapa tugas sekaligus
 
-@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
-+       Tidak untuk digunakan secara langsung: satu lapisan dari rantai prioritas given milik
-+       `object Json`, di atas `Json3`. Memuat `decodable`, `encodable`, `optional`,
-+       `optionalEncodable`, `bytes`, instans-instans `field…`, `optionalParsable`,
-+       `encodableOver`, `encodableOverData`, `aggregableDirect`, dan ketiga objek derivasi, yang
-+       didokumentasikan di bawah; `object Json` mewarisinya.
-+   entry #optionalEncodable   mengodekan `Optional[T]`: `Unset` dikodekan sebagai tidak ada, sehingga objek menghilangkan field itu
-+   entry #optional   mendekode field `Optional[T]`: tidak ada atau `null` terbaca sebagai `Unset`, menurut kebijakan dalam cakupan
-+       Kunci yang tidak ada terbaca sebagai `Unset`, `null` eksplisit terbaca sebagai `Unset`, dan
-+       nilai yang ditolak dekoder di dalamnya memunculkan galat. Masing-masing adalah kebijakan,
-+       dibaca dari sebuah given saat resolusi: `Decodable.Absence in Json`,
-+       `Decodable.Nullity in Json`, dan `Decodable.Fault in Json`, yang bawaannya adalah ketiga
-+       perilaku itu, dan yang alternatifnya adalah `strictJsonAbsence` (ketiadaan memunculkan
-+       `Absent`), `strictJsonNulls` (`null` diserahkan kepada dekoder di dalamnya), dan
-+       `lenientJsonFaults` (nilai yang ditolak terbaca sebagai `Unset`, di bawah `tolerate` milik
-+       taktik ambien, sehingga tidak ada yang terakumulasi) dari paket `optionalityOptions`.
-+   entry #memory   mendekode angka JSON menjadi `Memory`, sebuah jumlah byte
-+   entry #fieldOptional   membaca field `Optional[T]` secara langsung, menurut kebijakan `optionalityOptions` dalam cakupan
-+   entry #fieldOption   membaca field `Option[T]` secara langsung
-+   entry #fieldArray   membaca field koleksi `Iterable` apa pun secara langsung, dengan `Factory` dalam cakupan
-+   entry #fieldList   membaca field `List[T]` secara langsung
-+   entry #fieldSet   membaca field `Set[T]` secara langsung
-+   entry #fieldSequence   membaca field `Sequence[T]` secara langsung
-+   entry #fieldMap   membaca field `Map[K, V]` secara langsung, mendekode setiap kunci dari teks
-+   entry #optionalParsable   `Optional[T]` diurai secara langsung jika `T` telah memilih ikut serta
-+   entry #encodableOver   `value.in[Text over Json]`: teks JSON dari sebuah nilai, melalui pohon
-+       Cerminan sisi tulis dari `read[T in Json]`: mengodekan ke `Json` dan menampilkannya dalam
-+       `Json.Formatting` dalam cakupan, seperti yang dilakukan `show`. Dikalahkan oleh
-+       `.encodableOverPrinted` di mana pun `Json.Printable` ada dan formatnya ringkas.
-+   entry #encodableOverData   `value.in[Data over Json]`: teks yang sama sebagai byte, dalam `Codepage` dalam cakupan
-+   entry #aggregableDirect   `read[T in Json]` melalui pohon: urai seluruh input, lalu dekode
-+       Jalur baca untuk tipe yang memiliki `Json.Decodable` tetapi tidak memiliki
-+       `Json.Parsable`: input diurai menjadi `Json` dan didekode dengan `as[T]`. Memerlukan
-+       `Tactic[Parse.Error]`, `Tactic[Json.Error]`, dan `PositionTracking`.
-+       `.aggregableParsed` menang kapan pun tipe itu memiliki `Json.Parsable`.
-+   entry #decodable   `Json.Decodable` universal: `Json` itu sendiri, codec teks, atau derivasi dari bentuk tipe
-+       `[value] => value is Json.Decodable`: sebuah nilai adalah `Json` itu sendiri; atau memiliki
-+       `Decodable in Text`, dalam hal itu string JSON didekode melaluinya; atau merupakan case
-+       class, enumerasi, atau hierarki sealed, yang diderivasi oleh `.DecodableDerivation`.
-+       `Json.Decodable` yang ditulis tangan di objek pendamping tipe itu mengalahkannya.
-+   entry #encodable   `Json.Encodable` universal: codec teks, atau derivasi dari bentuk tipe
-+       `[value] => value is Json.Encodable`. Tipe yang memiliki `Encodable in Text` dikodekan
-+       sebagai string JSON; case class dikodekan sebagai objek berisi field-field-nya (diganti
-+       namanya oleh `@name` atau `@name[Json]`, field `Optional`/`Option` dihilangkan jika tidak
-+       ada); enumerasi atau hierarki sealed dikodekan sebagai variannya, diberi tag oleh
-+       `Discriminable in Json` dalam cakupan. Instans yang ditulis tangan di objek pendamping
-+       tipe itu mengalahkannya.
-+   entry #DecodableDerivation   menderivasi `Json.Decodable` untuk case class atau tipe sum, melalui wisteria
+% 1 1 0 0152664821c49ac215cb9dbe5a6207b6
 
-! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 10 0 148a5929ece4c4190fd20699e41a8639
++         `read[Json]` dan `read[Json.Ast]` menanyai `Json.Parallelism` dalam cakupan sebelum
++         membaca. Bawaannya, `Sequential`, menolak setiap dokumen, yang kemudian dibaca oleh satu
++         parser, dari sebuah stream selagi tiba. Yang dibuat dengan
++         `Json.Parallelism(parts, grain)`, atau diimpor sebagai
++         `performanceTuning.parallelJsonParsing`, memerlukan seluruh byte sebuah dokumen, sehingga
++         sumber yang bukan `Data` dikumpulkan terlebih dahulu; ia memotong dokumen sepanjang dua
++         grain atau lebih menjadi bagian-bagian pada koma yang pasti berada di luar string, membaca
++         setiap bagian dengan sebuah tugas milik `Monitor` dalam cakupan, dan menggabungkan apa yang
++         dibaca menjadi pohon yang akan dibuat oleh satu parser, simpul demi simpul. Dokumen yang
++         bukan JSON yang valid dibaca lagi, secara utuh, sehingga `Parse.Error` yang dimunculkan
++         adalah milik parser sekuensial; demikian pula dokumen tanpa koma semacam itu di dekat
++         tempat potongan seharusnya, sebagaimana array panjang berisi angka pada satu baris tidak
++         memilikinya.
+
+% 2 1 0 08cbbc0f29d982ae10c42fc9106922f1
+
+% 3 1 0 1ef6139d74a0d4d507e12d6aa3931e3c
+
+% 4 1 0 07f755e70b26b74f0103978642facaaf
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 05a3e63ded981ef001d8142f081ea7e0
+
+% 0 1 0 137706b562d8dc7d0562e55fce0da524
+
+% 1 1 0 1a6fbeed1d0c35271a0d10a97909debb
+
+@ 0 3 0 15c77fd8ae6bdbe61e317d1633ea3560
++         Nilai yang dibaca sebagai `read[T in Json]` dibaca oleh satu parser, dengan atau tanpa
++         `Json.Parsable`, demikian pula dokumen yang dibaca di bawah `parsing.trackPositions`:
++         `source.read[Json].as[T]` membaca pohon itu per bagian, lalu mendekodenya.
+
+% 0 1 0 01a267e51553c4ca183c3c9d0965b4e0
+
+@ 0 8 0 1294edfa1272c180171dd10f1df49961
++     entry .default   yang ada dalam cakupan bila tidak ada yang diimpor: `Sequential`
++     entry .Sequential   setiap dokumen dibaca utuh, oleh satu parser
++     entry .grain   panjang terkecil sebuah bagian, kecuali bila yang lain diberikan: 32 kB
++         Dokumen yang lebih pendek dari dua grain dibaca utuh.
++     entry .apply   sebuah `Parallelism` dengan paling banyak `parts` bagian, tidak ada yang lebih pendek dari `grain`, yang tugas-tugasnya milik `Monitor` dalam cakupan
++         `parts` adalah jumlah prosesor kecuali bila diberikan, dan `grain` adalah
++         `Json.Parallelism.grain`. Sebuah dokumen dibaca dalam bagian sebanyak grain yang
++         dimilikinya, jika jumlah itu lebih sedikit dari `parts`.
+
 @ 0 1 0 023a213db77d579e1bdb577fc117baf1
-+ entry .performanceTuning   kedua `Json.Tuning`, masing-masing given yang diimpor berdasarkan nama
++ entry .performanceTuning   para `Json.Tuning` dan `Json.Parallelism`, masing-masing given yang diimpor berdasarkan nama
 
 % 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-!       Whether the parser searches what is left of a long string with vectors: see
-!       `Json.Tuning`. Without an import the default is `Scalar`.
-!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
-!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
 @ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
-+       Apakah parser menelusuri sisa string panjang dengan vektor: lihat `Json.Tuning`. Tanpa
-+       impor, bawaannya adalah `Scalar`.
++       Apakah parser menelusuri sisa string panjang dengan vektor: lihat `Json.Tuning`. Tanpa impor,
++       bawaannya adalah `Scalar`. Dan apakah `read[Json]` membaca dokumen yang panjang dengan
++       beberapa tugas sekaligus: lihat `Json.Parallelism`. Tanpa impor, tidak.
 +   entry .simdJsonParsing   `Json.Tuning.Simd`: sisa string panjang ditelusuri dengan vektor
 +   entry .scalarJsonParsing   `Json.Tuning.Scalar`, bawaannya: memulihkannya di tempat `simdJsonParsing` diimpor
+
+@ 0 4 0 1d901e61b402d65807cbe28bc00d8b65
++   entry .parallelJsonParsing   sebuah `Json.Parallelism` dengan bagian sebanyak jumlah prosesor, untuk `Monitor` dalam cakupan
++       Ia merupakan given hanya di tempat yang memiliki `Monitor`, jadi hanya di dalam `supervise`
++       atau sebuah tugas; di tempat lain bawaannya berlaku, dan dokumen dibaca utuh.
++   entry .sequentialJsonParsing   `Json.Parallelism.Sequential`, bawaannya: memulihkannya di tempat `parallelJsonParsing` diimpor
 
 @ 0 1 0 051faaa658b949e9015affafcc566003
 + entry .equalities   cara lain membandingkan dua nilai `Json`, sebuah given yang diimpor berdasarkan nama
@@ -277,3 +312,20 @@ jiku 2 language
 +     `Reason.NotType` untuk nilai berjenis salah, `Reason.Absent` untuk field wajib yang tidak
 +     dimiliki dokumen — sehingga ia memerlukan `Tactic[Json.Error]`, dan
 +     `safely(json.verify[T])` adalah `Unset` untuk dokumen yang tidak sesuai.
+
+@ 0 7 0 0d0195d313046c961eb2dac6f9517353
++       `Parser` adalah parser JSON satu lintasan yang dilalui setiap `read[Json]`,
++       `read[Json.Ast]`, literal `j"…"`, dan `read[T in Json]` langsung. Ia adalah kapabilitas
++       eksklusif yang memiliki state (`caps.ExclusiveCapability, caps.Stateful`) atas sebuah
++       `zephyrine.Cursor` dari `Data`, sehingga setiap metode yang bergerak melalui input adalah
++       `update def`, yang hanya dapat dipanggil melalui referensi eksklusif `Parser^`; satu
++       instans tinggal di pool per thread dan di-reset untuk setiap penguraian, sehingga
++       penguraian tidak mengalokasikan parser dan menjaga buffer sementara serta cache kuncinya
++       tetap hangat dari satu dokumen ke dokumen berikutnya.
+
+@ 0 4 0 1d373342296788511099109276864e82
++       Kode biasa tidak pernah menamainya. Titik masuk yang menghadap pengguna adalah
++       `read[Json]` (dan `read[Json]` atas `Stream[Data]` atau `Iterator[Data]`, yang mengurai
++       blok demi blok tanpa terlebih dahulu menggabungkan input), `read[Json.Ast]`, dan
++       instans-instans `Json.Parsable` yang membaca nilai langsung dari stream token melalui
++       `Json.Reader`:

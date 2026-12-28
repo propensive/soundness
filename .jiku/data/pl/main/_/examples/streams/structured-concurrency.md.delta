@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 4 0 14b9eb20b7f75cc216a3c332983656bb
++ Łączenie kilku strumieni uruchamia pompę dla każdego z nich, na osobnym wątku. Każde wejście to
++ `Stream.Source`, z którego jego pompa otwiera strumień, który czyta. Pompa jest
++ zadaniem, a zadanie musi należeć do zasięgu, więc `Confluence` nie da się utworzyć tam, gdzie
++ nic go nie nadzoruje.
+
+% 0 6 0 04a13fde77890d3318208ea81ef53877
+
+% 1 5 0 0e5f0f8295d3716d1abef83413a48885

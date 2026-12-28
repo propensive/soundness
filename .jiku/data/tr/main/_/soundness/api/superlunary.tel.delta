@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 1 0 163ac58ecc85f792148ea629f1b3910e
++     Kütüphanenin beş kaynak kümesi vardır:
+
+@ 0 8 0 1150145b5243d5bd0410214ee0d3a1c2
++     - `superlunary.transport` — `Stage`, `Stageable`, `References` ve `embeddings`
++       paketi: aşamalanan bir programın ve düzeneğinin ikisinin de bildiği, her platform için derlenen şeyler.
++     - `superlunary.core` — `Rig`, `LinkedRig` ve `Counterparts`: her düzeneğin üzerine
++       kurulduğu mekanizma.
++     - `superlunary.sjsir` — bloğu Scala.js için derlenen `Node` ve `Wasmtime` düzenekleri.
++     - `superlunary.nir` — bloğu Scala Native için derlenen `ScalaNative` düzeneği.
++     - `superlunary.jvm` — sağlanan iki düzenek, `Jvm` ve `Isolation`, ile bir `Jvm` alt sürecinin
++       çalıştırdığı giriş noktası olan `Executor`.
+
 @ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
 +     `deleteOnShutdown` dışındaki her şey `soundness` şemsiye modülüne dışa aktarılır ve `embeddings` seçim paketi
 +     şemsiye modülün kendi paketiyle birleşir. `apoplexy.Executor` bilerek dışa aktarılmaz, çünkü orada

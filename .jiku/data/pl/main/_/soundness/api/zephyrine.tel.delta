@@ -13,6 +13,31 @@ jiku 2 language
 +     komponent, `zephyrine.layout`, zawiera `Structural`, `ByteOrder` i pakiet wyboru
 +     `byteOrders`.
 
+@ 0 22 0 09ea259e02fc7a57129b70f4164c5dc2
++         `Offset(line, column)` pakuje dwie liczby porządkowe w `Long`; `Cursor#offset(mark)`
++         odczytuje przesunięcie zapisane przy braniu znacznika, aby `cue` przywracało wiersz i
++         kolumnę razem z pozycją. Przesunięcia porównuje się według upakowanej wartości.
++         `Offset` jest też eksportowany na poziomie pakietu, jako `zephyrine.Offset`.
++     entry .apply   przesunięcie z wiersza i kolumny, obu będących liczbami porządkowymi
++     entry .comparable   przesunięcia porównuje się według upakowanej wartości
++   entry .absolute   bezwzględne przesunięcie `Mark` w strumieniu, jako `Long`
++   entry .line   wiersz `Offset`, jako liczba porządkowa
++   entry .column   kolumna `Offset`, jako liczba porządkowa
++   entry .Held   świadek otwartego przytrzymania, wymagany przez `mark`
++       Bezstanowy token: `Cursor#mark` przyjmuje token `using`, którego dostarczają tylko
++       `Cursor#hold` i `Cursor#lookahead`, więc znacznik można wziąć tylko tam, gdzie zagęszczanie
++       nie może porzucić oznaczonego obszaru. Jedna instancja obsługuje każde przytrzymanie i nie
++       jest ona publiczna. Każdy kursor ma dla niego własny typ, `cursor.Held`, więc token
++       przytrzymania jednego kursora nie jest tokenem innego.
++   entry .unsafeHeld   token kursora bez przytrzymania, dla parsera, który sam utrzymuje otwarte przytrzymanie
++       Przyjmuje `using Unsafe` oraz typ tokenu kursora, dla którego jest przeznaczony:
++       `Cursor.unsafeHeld[cursor.Held]`. Parser, który otwiera jedno przytrzymanie, a znaczniki
++       bierze, wraca do nich i pobiera dane spomiędzy nich we własnych metodach, nie może
++       przekazać tokenu każdej z nich jako parametru; kto to wywołuje, ręczy, że na tym
++       kursorze otwarte jest przytrzymanie.
++   entry .Loader   typ funkcji ładującej: `() => Optional[data]`, porcja na wywołanie i `Unset` na końcu
++   entry .Filler   strategia napełniania pisząca wprost do bufora kursora, z pominięciem protokołu porcji
+
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   konsumuje pewną liczbę elementów, które `lend` właśnie pokazało, utrzymując poprawny wiersz i kolumnę
 +       Nigdy więcej, niż pokazało `lend`, i nigdy z napełnieniem, więc może skonsumować ostatni
@@ -20,6 +45,59 @@ jiku 2 language
 +       obsłużyło przeszukiwanie pożyczonego regionu.
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 30 0 1a4ba386f6db014e1d8de1b83b27a353
++   entry #consume   dopasowuje literał napisowy element po elemencie, wykonując `otherwise` przy pierwszej niezgodności
++       Makro: `cursor.consume(fail())("--")` rozwija się do jednego `next()` i porównania na
++       każdy znak literału, który musi być stałą. Każdy znak jest porównywany *po* `next()`,
++       więc w chwili wywołania kursor musi stać na elemencie przed literałem, a potem stoi na
++       ostatnim znaku literału. Każdy krok używa `next()`, więc nie jest to bezpieczne dla
++       końcowych bajtów komunikatu na żywym strumieniu.
++   entry #Identity   typ należący wyłącznie do tego kursora, po którym odróżnia się jego token od tokenu innego
++   entry #Held   typ tokenu przytrzymania tego kursora
++       `Cursor.Held` przy typie, który ma tylko ten kursor, tak że `first.Held` i `second.Held`
++       to dwa typy: dają go `#hold` i `#lookahead`, a przyjmują `#mark`, `#cue`, `#grab`,
++       `#slice`, `#clone` i `#offset`. Znacznik jednego kursora jest więc błędem typu na innym,
++       nawet wewnątrz przytrzymania każdego z nich.
++   entry #mark   bieżąca pozycja jako `Cursor.Mark`, brana wewnątrz przytrzymania
++       Wymaga tokenu kursora, `cursor.Held`, którego dostarczają tylko `#hold` i `#lookahead`.
++       Znacznik jest oznaczony tym tokenem, jako `Cursor.Mark in held.type`, a `#cue`, `#grab`,
++       `#slice`, `#clone` i `#offset` przyjmują tylko znacznik tego przytrzymania, które
++       otrzymują: znacznik zachowany z jednego przytrzymania jest w innym błędem typu, tak samo
++       jak znacznik innego kursora. Gdy aktywne jest śledzenie wierszy, wiersz i kolumna są
++       zapisywane obok znacznika, w nieopakowanych tablicach równoległych, aby `#cue` mogło je
++       przywrócić.
++   entry #offset   wiersz i kolumna zapisane przy braniu znacznika, odczytywane wewnątrz przytrzymania
++   entry #cue   wraca kursorem do znacznika, przywracając jego wiersz i kolumnę
++       Znacznik musi należeć do bieżącego przytrzymania, o czym mówi jego typ, ponieważ tylko
++       przytrzymany obszar na pewno jest nadal w buforze. Metoda, której przekazuje się znacznik,
++       przyjmuje token kursora przed nim:
++       `def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`.
++   entry #hold   wykonuje akcję z buforem przypiętym od bieżącej pozycji, aby można było brać znaczniki
++       Od początku najbardziej zewnętrznego przytrzymania aż do jego końca zagęszczanie nie może
++       odrzucić niczego po początku przytrzymania, więc każdy znacznik wzięty wewnątrz jest
++       nadal w buforze; zagnieżdżone przytrzymania dzielą zewnętrzne przypięcie. Przytrzymania
++       są zamykane, a znaczniki zwalniane, gdy wraca najbardziej zewnętrzne. Przytrzymanie
++       obejmujące bardzo długi obszar trzyma go w całości w pamięci.
+
+@ 0 5 0 1c3ec395888f650d099864db004b9d10
++   entry #lookahead   wykonuje akcję wewnątrz przytrzymania i przywraca kursor tam, gdzie był przy wejściu
++       Wyprzedzenie bez konsumpcji. Wewnątrz akcji, która dostaje token kursora tak, jak daje
++       go `#hold`, można brać znaczniki, a przy wyjściu kursor wraca na miejsce niezależnie od
++       wyniku, więc dalsze parsowanie widzi te same elementy. Wewnątrz zewnętrznego
++       przytrzymania zewnętrzne znaczniki są zachowywane.
+
+% 2 1 0 14e0bbd9b1022ef40602c80aa8e04808
+
+% 3 1 0 1dc2a452ccbd928607523c14f8c47af9
+
+% 0 1 0 1a54513798c566c9110629848a01d1f7
+
+% 0 1 0 190a741a68588d331d851fe7534b522e
+
+% 0 1 0 099963c6acb35bdf0dcb79b8115f38bb
+
+% 1 1 0 0ee33f8e4e20a410133a179ddb921a25
 
 @ 0 41 0 09893bd6f81713c4042baf623247d108
 +   entry .bytes   `Data is Addressable`: bajty w `scala.Array[Byte]`, budowane przez `ByteArrayOutputStream`

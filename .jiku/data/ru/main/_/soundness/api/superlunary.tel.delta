@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 1 0 163ac58ecc85f792148ea629f1b3910e
++     У библиотеки пять наборов исходников:
+
+@ 0 8 0 1150145b5243d5bd0410214ee0d3a1c2
++     - `superlunary.transport` — `Stage`, `Stageable`, `References` и пакет `embeddings`:
++       то, что знают и стадированная программа, и её риг; собирается для каждой платформы.
++     - `superlunary.core` — `Rig`, `LinkedRig` и `Counterparts`: механизм, из которого строится
++       любой риг.
++     - `superlunary.sjsir` — риги `Node` и `Wasmtime`, блок которых компилируется для Scala.js.
++     - `superlunary.nir` — риг `ScalaNative`, блок которого компилируется для Scala Native.
++     - `superlunary.jvm` — два предоставляемых рига, `Jvm` и `Isolation`, и `Executor`, точка
++       входа, которую выполняет подпроцесс `Jvm`.
+
 @ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
 +     Всё, кроме `deleteOnShutdown`, экспортируется в зонтичный модуль `soundness`, а пакет выбора `embeddings`
 +     сливается с одноимённым пакетом зонтичного модуля. `apoplexy.Executor` намеренно не экспортируется,

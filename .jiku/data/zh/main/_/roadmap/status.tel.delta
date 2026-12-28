@@ -1,9 +1,5 @@
 jiku 2 language
 
-@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  13 个文件使用排序的标准库集合（2026-12-21，此时判定标准不再统计编译器自己的 TreeMap，它是一个树变换器，有八个文件提到它，而我们的任何集合都无法取代它；算上这些文件，2026-12-21 为 21 个；2026-12-15 为 19 个，此时判定标准把 TrieMap 交给了 core-9；算上它，2026-12-15 为 22 个，2026-12-06 为 32 个，2026-10-21 为 31 个，2026-09-25 为 32 个，2026-08-01 为 16 个）。这 13 个文件中，五个需要最近的键或一个范围内的键，一个需要最旧的条目，其余的只需要按顺序排列的键
-+   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
-
 @ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
 +   baseline  lib 核心中有 1921 个 while 循环、1014 个 readUnchecked、524 个 charAt（2026-12-23；2026-12-06 为 1727、993、524；2026-10-21 为 1669、993、514，即 #2274 使冻结的 Array 成为唯一的不可变数组之后；2026-09-25 为 1606、476、507）
 +   criterion  没有集合公开部分的索引 apply（issue #1666）；剩下的每个 while 都是 doc/standards/loops.md 认可的形状，并带有一条注明其不变式的注释
@@ -31,9 +27,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  351 处 untrackedCaptures（2026-12-23；2026-12-06 为 337；2026-10-21 为 385；2026-10-08 为 484；2026-10-07 为 507；2026-09-25 为 468；2026-08-01 为 288）
 
-!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
 @ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
-+   baseline  共 802 处 caps.unsafe：97 个 unsafeAssumeSeparate、318 个 unsafeAssumePure、36 个 unsafeErasedValue、351 个 untrackedCaptures；0 个未标注（2026-12-23；2026-12-06 为 864；2026-10-21 为 928；2026-10-07 为 1485；2026-09-25 为 1436；2026-08-01 为 929）
++   baseline  共 527 处 caps.unsafe：45 个 unsafeAssumeSeparate、213 个 unsafeAssumePure、36 个 unsafeErasedValue、233 个 untrackedCaptures；0 个未标注；据 etc/check-escape-count.py --categories，全部 2695 处逃逸中有 2053 处没有原因标签的强制转换和数组包装器（2026-12-25；2026-12-23 为 802；2026-12-06 为 864；2026-10-21 为 928；2026-10-07 为 1485；2026-09-25 为 1436；2026-08-01 为 929）
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5
 +   baseline  31 个模块从 settings.sep 降级（自 #2202 起它是每个模块的默认值）：19 个测试套件和 12 个基准测试模块，30 个降为普通选项，1 个降为 settings.cc，每个都带有说明原因的注释（2026-12-23；2026-10-21 为 447 个中的 12 个，11 个降为普通选项，1 个降为 settings.cc；2026-10-07 为 464 个中的 81 个；2026-09-25 为 424 个中的 87 个）

@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 18f079bbcda5b24c007648c5721ccb90
+
+@ 0 6 0 17d7052eb0c6f88d197ee2dad0c68188
++ El proxy conserva un gancho mientras dura la sesión, y este se ejecuta después de que el bloque
++ de registro haya retornado, así que solo puede capturar lo que es duradero: el monitor bajo el
++ que espera una respuesta, y cualquier valor que no sea una capacidad, como la promesa de arriba.
++ Un gancho que captura una táctica del código que lo registró, o una capacidad exclusiva, no
++ compila. Por eso la petición de arriba se hace dentro de `safely`: un error del servidor se
++ gestiona dentro del gancho, donde ocurre.

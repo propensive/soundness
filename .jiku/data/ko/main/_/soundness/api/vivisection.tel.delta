@@ -1,5 +1,34 @@
 jiku 2 language
 
+@ 0 27 0 09c9c77de5b7ec320675f892ab27a8ae
++         `step(thread, depth, size, excluding)`는 원시 요청입니다. `Jdwp.StepSize`(기본값
++         `Line`)와 `excluding`의 각 패턴에 대한 `ClassExclude` 수정자로 단일 스텝 요청을
++         설정하고, 요청 id를 반환합니다. VM은 도착 위치가 JDK 내부이든, 포워더이든, 인라인된
++         본문이든 어디든 그 위치를 `Debug#events`에 `Jdwp.Event.SingleStep`으로 보고하며,
++         재개는 호출자가 합니다.
++   entry #pause   호출자의 주도로 스레드를 일시 중단하고, 그 최상위 프레임에 대한 `Halt`를 돌려줌
++       정지를 알리는 이벤트는 없지만, 이 halt는 중단점과 똑같이 프레임, 변수, 대입 같은
++       스레드에 대한 뷰를 제공하며, 클라이언트가 주도하는 일시 정지는 이렇게 처리됩니다. 일시
++       중단은 호출자가 책임집니다. halt를 버려도 스레드는 재개되지 않으며, `Debug#resume`이
++       재개합니다.
++   entry #halt   핸들러가 일시 중단된 채로 둔 스레드에 대한 `Halt`, 그 halt였던 것으로부터 만듦
++       핸들러의 halt는 핸들러에게만 대여됩니다. 핸들러가 반환한 뒤에 정지된 스레드를 읽는
++       클라이언트는(프런트엔드가 요청마다 그렇게 하듯이) 그 halt의 `thread`, `location`,
++       `cause`를 보관해 두었다가 읽을 때 `halt(thread, location, cause)`로 halt를 하나 발행하게
++       하며, 그 오류는 그 호출 자신의 전술로 갑니다.
++   entry #clear   종류와 요청 id로 이벤트 요청을 취소함
++       `clear(Jdwp.EventKind.Breakpoint, request)`는 원시 `Debug#breakpoint`,
++       `Debug#classPrepare`, 원시 `Debug#step`이 반환한 요청을 제거합니다. 핸들러가 있는
++       요청은 대신 그 `Breakpoint`나 `SourceBreakpoint` 핸들을 통해 철회하며, 그러면 핸들러의
++       등록도 함께 해제됩니다.
++   entry #exceptions   일치하는 클래스 안에서 예외가 던져질 때 정지함: 잡히지 않은 예외, 잡힌 예외, 또는 둘 다
++       `exceptions(uncaught = true, caught = false, within = Unset)(handler)`는 예외 요청을
++       설정하고, 예외가 던져질 때마다 `cause`가 `Halt.Cause.Thrown`인 `Halt`와 함께
++       `handler`를 실행하므로, `exceptionInfo()`가 진행 중인 예외를 설명합니다. `within`은
++       요청을 클래스 패턴과 일치하는 클래스에서 던져진 예외로 제한합니다. 이것이 없는 잡힌 예외
++       요청은 플랫폼 자체의 예외 기반 제어 흐름 안에서 정지하는데, 이 흐름은 애플리케이션
++       클래스가 실행되기 훨씬 전부터 시작됩니다. 요청을 철회하는 `Breakpoint`를 반환합니다.
+
 @ 0 14 0 0cb968ec497c33750376b08aedb15104
 + entry .ObjectId   JDWP 객체 식별자: `Jdwp.Ref[Jdwp.Ref.Object]`
 +     VM이 내주는 모든 식별자는 팬텀 종류로 태그된 `Jdwp.Ref`이므로, 아홉 개의 별칭은 컴파일

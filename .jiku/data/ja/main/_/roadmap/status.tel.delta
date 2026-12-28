@@ -1,9 +1,5 @@
 jiku 2 language
 
-@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  13 個のファイルがソート済みの標準ライブラリのコレクションを使っている（2026-12-21。この時点で基準は、コンパイラ自身の TreeMap を数えるのをやめた。これは八つのファイルが名指す木の変換器であり、私たちのどのコレクションも置き換えられない。それらを含めると 2026-12-21 には 21。2026-12-15 には 19 で、この時点で基準は TrieMap を core-9 に移した。それを含めると、2026-12-15 には 22、2026-12-06 には 32、2026-10-21 には 31、2026-09-25 には 32、2026-08-01 には 16）。13 個のうち、五つは最も近いキーまたはキーの範囲を必要とし、一つは最も古い項目を必要とし、残りは順序どおりのキーだけを必要とする
-+   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
-
 @ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
 +   baseline  lib のコアに while ループが 1921、readUnchecked が 1014、charAt が 524（2026-12-23。2026-12-06 には 1727、993、524。2026-10-21 には 1669、993、514 で、#2274 で凍結済みの Array が唯一の不変配列になった後。2026-09-25 には 1606、476、507）
 +   criterion  部分的なインデックス付きの apply を公開するコレクションがない（issue #1666）。残るすべての while は doc/standards/loops.md が認める形であり、その不変条件を名指すコメントを持つ
@@ -31,9 +27,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  untrackedCaptures の出現が 351（2026-12-23。2026-12-06 には 337、2026-10-21 には 385、2026-10-08 には 484、2026-10-07 には 507、2026-09-25 には 468、2026-08-01 には 288）
 
-!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
 @ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
-+   baseline  caps.unsafe の出現が合計 802：unsafeAssumeSeparate が 97、unsafeAssumePure が 318、unsafeErasedValue が 36、untrackedCaptures が 351。タグなしは 0（2026-12-23。2026-12-06 には 864、2026-10-21 には 928、2026-10-07 には 1485、2026-09-25 には 1436、2026-08-01 には 929）
++   baseline  caps.unsafe の出現が合計 527：unsafeAssumeSeparate が 45、unsafeAssumePure が 213、unsafeErasedValue が 36、untrackedCaptures が 233。タグなしは 0。etc/check-escape-count.py --categories による全 2695 のエスケープのうち、理由タグのないキャストと配列ラッパーが 2053（2026-12-25。2026-12-23 には 802、2026-12-06 には 864、2026-10-21 には 928、2026-10-07 には 1485、2026-09-25 には 1436、2026-08-01 には 929）
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5
 +   baseline  31 個のモジュールが、#2202 以来すべてのモジュールの既定である settings.sep から下げている。19 個のテストスイートと 12 個のベンチマークモジュールで、30 個は素のオプションへ、1 個は settings.cc へで、それぞれに理由のコメントがある（2026-12-23。2026-10-21 には 447 個中 12 個で、11 個は素のオプションへ、1 個は settings.cc へ。2026-10-07 には 464 個中 81 個、2026-09-25 には 424 個中 87 個）

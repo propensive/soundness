@@ -20,6 +20,51 @@ jiku 2 language
 
 % 0 1 0 1ff97d4ab061e63f1b1ed742f560eac7
 
+@ 0 8 0 1a8b2c9fd9b9d0ac0da34aa65adb2251
++         O alvo dos combinadores `rewrite`, como `Lsp.Registry` é o dos combinadores do
++         servidor. Duas camadas de interceptação vivem aqui: os reescritores tipados
++         (`rewrite.hover`, `rewrite.capabilities`, `rewrite.diagnostics`, …) são indexados por
++         método e agem sobre um payload decodificado, e os ganchos brutos (`rewrite.outbound`,
++         `rewrite.inbound`) agem sobre mensagens inteiras, incluindo métodos que esta biblioteca
++         não modela. O que nenhum dos dois cobre é encaminhado byte a byte. É uma capability
++         exclusiva, confinada ao bloco de registro; os combinadores registram por meio de seus métodos
++         `update`, e `Proxy.run` lê o que foi registrado uma única vez, quando o registro termina.
+
+@ 0 34 0 09ee10f0058c113216784cefc4bb0e54
++           O que `rewrite.hover` e os outros combinadores tipados constroem: `rewrite(json)`
++           recebe um `Tactic[Json.Error]` a cada chamada, do laço que o aplica, então a
++           instância que o proxy guarda não tem tática própria, e um payload que ele não
++           consegue decodificar passa sem alteração — um hover `null`, por exemplo, é
++           encaminhado como o `null` que é.
++       entry #rewrite   o payload alterado, ou um `Json.Error` lançado pela tática dada
++     entry .OutboundHook   o tipo de um gancho `rewrite.outbound`: de `(Text, Json)` para um `Transit`
++         Um tipo de função cujo conjunto de capturas é `caps.any.only[Durable]`: um gancho é mantido
++         durante toda a vida da sessão e executa no listener, então pode capturar o monitor, que é
++         durável, mas não uma tática do código que o registrou nem uma capability
++         exclusiva. Um gancho que lançaria um erro trata ele mesmo o erro, com `safely` ou algo
++         semelhante.
++     entry .InboundHook   o tipo de um gancho `rewrite.inbound`: de `(Optional[Text], Json)` para um `Transit`
++         Limitado como `OutboundHook`.
++     entry .ConnectedHook   o tipo do bloco que `rewrite.connected` registra
++         Limitado como `OutboundHook`; o bloco executa em uma tarefa própria.
++     entry .run   executa um proxy com um observer explícito: o que `Lsp.proxy` chama
++         `Proxy.run(upstream, observer)(register)`, com os mesmos requisitos contextuais de
++         `Lsp.proxy`. O bloco executa uma vez; depois as regras são lidas do proxy, a sessão
++         com `upstream` abre, o bloco de `rewrite.connected` começa numa tarefa própria, e o
++         laço lê o editor da entrada padrão até esgotá-la. As mensagens do editor são
++         classificadas por método e encaminhadas com seus próprios ids; as do servidor são
++         interceptadas por um listener que retipa cada resposta pelo método da requisição a
++         que ela responde, aplica o reescritor correspondente e escreve o resultado na saída
++         padrão. Uma resposta a uma requisição que o próprio proxy fez (cujo id é uma string
++         criada por obligatory) é encaminhada a quem a aguarda, então nunca chega ao editor.
++     entry #results   os reescritores de respostas, pelo método da requisição a que respondem
++     entry #notices   os reescritores de notificações e de requisições do servidor ao cliente, por método
++     entry #outbound   registra o gancho `rewrite.outbound`
++         Recebe um `Lsp.Proxy.OutboundHook`: uma função que só pode capturar capabilities
++         duráveis, já que o proxy a mantém durante toda a vida da sessão.
++     entry #inbound   registra o gancho `rewrite.inbound`, um `Lsp.Proxy.InboundHook`
++     entry #connected   registra o bloco `rewrite.connected`, um `Lsp.Proxy.ConnectedHook`
+
 @ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
 +   entry .Sessional   a instância de `Sessional` que abre uma sessão com um `Lsp.Server`
 
@@ -79,3 +124,26 @@ jiku 2 language
 +     entry #Self   o sujeito: `Lsp.Server`
 +     entry #Result   o que a sessão empresta: `Lsp.Connection^`
 +     entry #session   abre o canal para um servidor, empresta uma conexão ao bloco e o fecha depois
+
+@ 0 6 0 0db9943c56be1d5408d27d60a1e514d0
++       `.result` e `.notification` são as válvulas de escape para um método sem combinador, e
++       `.outbound`, `.inbound` e `.connected` são os ganchos de mensagem inteira. Um gancho
++       executa na thread que entregou a mensagem que ele altera, o que decide como ele pode usar
++       `upstream`: veja `exegesis.upstream`. Um gancho sobrevive ao bloco de registro, então só pode
++       capturar capabilities duráveis — o monitor, e nenhuma tática nem capability exclusiva
++       do código que o registrou.
+
+% 0 1 0 12830276509796da1208059fe10589bc
+
+@ 0 9 0 124eb884184be2c617fd391e665875d8
++ entry .upstream   a sessão do proxy com o servidor upstream, para perguntas próprias
++     `upstream` (que precisa de um `Lsp.Proxy^` no escopo) é a `Lsp.Connection` que um proxy
++     mantém com o servidor ao qual encaminha: o meio pelo qual um gancho pergunta ao servidor
++     algo que o editor nunca perguntou, tipicamente sobre um estado do projeto que só o
++     servidor conhece. As respostas voltam para quem perguntou e nunca chegam ao editor. É um
++     método, não um valor, porque o registro executa antes que o proxy tenha um servidor com
++     quem falar: chamá-lo dentro do bloco de registro, mas fora de um gancho, antes que a
++     sessão exista, faz o programa entrar em pânico. Chamá-lo não faz um gancho capturar o proxy:
++     ele lê a célula de sessão do proxy, que é um valor próprio. O que ele lança, o gancho trata por conta própria.
+
+% 0 1 0 08f7b8c9dcd2d65604466b4582d8faa1

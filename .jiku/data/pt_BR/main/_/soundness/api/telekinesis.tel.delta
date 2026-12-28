@@ -29,6 +29,15 @@ jiku 2 language
 +         host cujo certificado não pode ser validado, uma `TlsAcceptance` relaxada no escopo o
 +         permite, explicitamente.
 
+% 0 2 0 02eaaa2323ca2b930e8fdd54038c3827
+
+@ 0 5 0 12f666e8ce0278a11a2e5173d007f3a8
++       Um corpo é lido uma única vez: o stream é um endpoint de dono único sobre a conexão, então
++       um segundo `receive[Text]` na mesma resposta o encontra esgotado. Pela mesma razão, uma
++       resposta obtida é uma capability, um `Http.Response^`, que não pode ser mantida como um valor
++       puro: o que `receive` lê dela pode. `#map` deriva um leitor
++       para outro tipo a partir de um que já se tem em mãos.
+
 @ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
 + entry .udsHttpClient   o `Http.Client onto Uds`: uma requisição, uma resposta, sobre o socket
 +     Em `telekinesis.jvm`. Serializa a requisição com `requestTransmissible`, analisa a resposta

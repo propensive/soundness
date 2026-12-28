@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 18f079bbcda5b24c007648c5721ccb90
+
+@ 0 6 0 17d7052eb0c6f88d197ee2dad0c68188
++ Un hook è conservato dal proxy per tutta la durata della sessione, e gira dopo che il blocco di
++ registrazione è ritornato, quindi può catturare solo ciò che è durevole: il monitor sotto cui
++ attende una risposta, e qualsiasi valore che non sia una capability, come la promise qui sopra. Un
++ hook che cattura una tattica del codice che lo ha registrato, o una capability esclusiva, non
++ compila. È per questo che la richiesta qui sopra è fatta sotto `safely`: un errore del server viene
++ gestito dentro l'hook, dove avviene.

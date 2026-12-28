@@ -1,5 +1,22 @@
 jiku 2 language
 
+@ 0 27 0 09c9c77de5b7ec320675f892ab27a8ae
++         `step(thread, depth, size, excluding)` 是原始请求：它以一个 `Jdwp.StepSize`（默认为 `Line`）设置单步请求，并为 `excluding` 中的每个模式添加 `ClassExclude` 修饰符，返回请求 ID。
++         虚拟机把落点作为 `Jdwp.Event.SingleStep` 报告到 `Debug#events` 上，无论它落在哪里——JDK 内部、转发器或内联主体中——并由调用者恢复。
++   entry #pause   主动挂起一个线程，并返回覆盖其顶层帧的 `Halt`
++       没有事件标记这次停止，但这个 halt 提供与断点相同的线程视图——帧、变量、赋值——客户端驱动的暂停正是这样提供的。
++       挂起由调用者负责：丢弃 halt 不会恢复线程；`Debug#resume` 才会。
++   entry #halt   覆盖某个被处理函数留在挂起状态的线程的 `Halt`，由它原先那个 halt 的内容构造
++       处理函数的 halt 只借给处理函数本身。
++       在处理函数返回之后读取已停止线程的客户端——前端在它的每个请求中都是如此——保留那个 halt 的 `thread`、`location` 和 `cause`，并在读取时让 `halt(thread, location, cause)` 新造一个，其错误交给该次调用自己的战术。
++   entry #clear   按种类和请求 ID 取消一个事件请求
++       `clear(Jdwp.EventKind.Breakpoint, request)` 删除原始的 `Debug#breakpoint`、`Debug#classPrepare` 或原始的 `Debug#step` 返回的请求。
++       带处理函数的请求则通过其 `Breakpoint` 或 `SourceBreakpoint` 句柄撤销，这样也会注销处理函数。
++   entry #exceptions   在匹配的类中抛出异常时停止——未捕获的、已捕获的，或二者
++       `exceptions(uncaught = true, caught = false, within = Unset)(handler)` 设置一个异常请求，并在每次抛出时以一个 `cause` 为 `Halt.Cause.Thrown` 的 `Halt` 运行 `handler`，因此 `exceptionInfo()` 描述正在抛出的异常。
++       `within` 把请求限制在从匹配某个类模式的类中抛出的异常：没有它的已捕获异常请求会停在平台自身由异常驱动的控制流中，而这种控制流早在任何应用程序类运行之前就开始了。
++       返回一个用于撤销请求的 `Breakpoint`。
+
 @ 0 14 0 0cb968ec497c33750376b08aedb15104
 + entry .ObjectId   JDWP 对象标识符：`Jdwp.Ref[Jdwp.Ref.Object]`
 +     虚拟机发出的每个标识符都是一个以幻影种类作标记的 `Jdwp.Ref`，因此这九个别名在编译时互不相同，在运行时则没有开销。

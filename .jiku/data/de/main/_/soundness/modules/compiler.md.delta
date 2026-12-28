@@ -2,6 +2,15 @@ jiku 2 language
 
 % 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
+@ 0 6 0 0f4784ff4dc696330f3c83f40550eaf2
++ Ein Compiler steigt so tief in die Rekursion ab, wie der Code, den er kompiliert, verschachtelt
++ ist, und Code, der nicht ungewöhnlich ist, kann den Stack eines gewöhnlichen Threads erschöpfen.
++ Das ist ein `Crash` wie jeder andere, dessen Stacktrace der eines `StackOverflowError` ist. Ein
++ Werkzeug, das Code kompiliert, den es nicht geschrieben hat, sollte seine Kompilierungen auf
++ Threads mit tiefen Stacks ausführen: `threads.stackThreads`, beschrieben unter
++ [Nebenläufigkeit](concurrency.md), ist das Thread-Modell, das jeder Aufgabe einen solchen gibt,
++ und sechzehn Megabyte oder mehr sind für einen Compiler üblich.
+
 @ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
 + Zwei Dinge liegen jenseits davon. Code, der zur Laufzeit von einem Staging-Compiler kompiliert
 + wird, braucht das TASTy von allem, worauf er verweist, was eine geschlossene Welt nicht enthält,

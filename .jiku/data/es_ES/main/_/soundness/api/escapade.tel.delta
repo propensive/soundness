@@ -3,13 +3,8 @@ jiku 2 language
 @ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
 +         label Un tramo coloreado, anidado dentro de él
 
-!         An `anticipation.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
-!         what `Text.build`-style construction uses for teletypes: inside `Teletype.Builder().build`,
-!         `append` adds a `Teletype`, a `Text` (unstyled) or a `Char`, and the result is
-!         compressed to runs where that helps. Hyperlinks and insertions are shifted to their
-!         new positions as pieces are appended.
 @ 0 5 0 08c666663f7b16ff107886c341aba3e1
-+         Un `anticipation.Builder[Teletype]`, que es lo que devuelve `Teletype.textual.builder` y lo
++         Un `anticipation.Draft[Teletype]`, que es lo que devuelve `Teletype.textual.builder` y lo
 +         que usa para los teletypes la construcción al estilo de `Text.build`: dentro de
 +         `Teletype.Builder().build`, `append` añade un `Teletype`, un `Text` (sin estilo) o un
 +         `Char`, y el resultado se comprime en rachas donde eso ayuda. Los hiperenlaces y las
@@ -26,42 +21,8 @@ jiku 2 language
 +     Un objeto cuya instancia `Stylize[Bold.type]` (`Ansi.bold`) activa `bold` en el
 +     `TextStyle` vigente. En un `Termcap` plano no se representa como nada.
 
-!   entry .Transform   a `TextStyle -> TextStyle` function: what a `Stylize` instance produces
-!   entry .strip   the text with every ANSI escape sequence removed
-!       Matches `\e[` followed by parameters and a final byte in `@`–`~`, and deletes each
-!       match, leaving the characters that would have been printed. The `unstyled` extension
-!       is usually preferable: it matches only complete CSI sequences (`csi.pattern`).
-!   entry .escape   the `Stylize` instance for `Escape`: the raw pair is inserted around the span
-!   entry .chromatic   the `Stylize` instance for any `Chromatic` color: the span's foreground
-!       `e"${WebColors.Red}(text)"` colors the text red with no `Fg` wrapper; an `rgb"…"` literal
-!       or a `Chroma` works the same way.
-!   entry .bg   the `Stylize` instance for `Bg`: the span's background
-!   entry .fg   the `Stylize` instance for `Fg`: the span's foreground
-!   entry .bold   the `Stylize` instance for `Bold`
-!   entry .italic   the `Stylize` instance for `Italic`
-!   entry .underline   the `Stylize` instance for `Underline`
-!   entry .strike   the `Stylize` instance for `Strike`
-!   entry .conceal   the `Stylize` instance for `Conceal`
-!   entry .reverse   the `Stylize` instance for `Reverse`
-!   entry .faint   the `Stylize` instance for `Faint`
-!   entry .doubleUnderline   the `Stylize` instance for `DoubleUnderline`
-!   entry .blinkSlow   the `Stylize` instance for `BlinkSlow`
-!   entry .blinkFast   the `Stylize` instance for `BlinkFast`
-!   entry .overline   the `Stylize` instance for `Overline`
-!   entry .hyperlink   the substitution for `Hyperlink`: the span becomes an OSC 8 link
-!       Labeled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a
-!       link frame rather than a style frame.
-!   entry .Input   what a substitution into `e"…"` becomes: text, markup, a raw escape pair or a hyperlink
-!       An enum of four cases. `TextInput(text: Teletype)` is a value shown as text, appended
-!       with its styling combined under the prevailing style; `Markup(transform: Transform)` is
-!       a `Stylize` value, pending until the next character decides whether it opens a span;
-!       `Escape(on: Text, off: Text)` — the type the package alias `Escape` names — is a raw
-!       pair; `Hyperlink(url: Text)` opens a link. `Runtime.insert` feeds one to a `State`.
-!   entry .Pending   a markup, link or escape substitution waiting to see whether a bracket follows it
-!       The parser's one-token lookahead, as an enum: `Style(transform)`, `Link(url)` or
-!       `Escape(on, off)`. The next character resolves it — an opening bracket pushes a frame,
-!       a backslash cancels it, and anything else applies it to the rest of the enclosing span.
-!   entry .Frame   an open span on the parser's stack, with the bracket which will close it
+% 0 4 0 13310f1b4c9dd3b90511633bf8c10e48
+
 @ 0 36 0 02c216c9ffb61d9e0183e08b373a3a44
 +   entry .Transform   una función `TextStyle -> TextStyle`: lo que produce una instancia de `Stylize`
 +   entry .strip   el texto con toda secuencia de escape ANSI eliminada
@@ -93,13 +54,44 @@ jiku 2 language
 +       añadido con su estilo combinado bajo el estilo vigente; `Markup(transform: Transform)` es
 +       un valor `Stylize`, pendiente hasta que el siguiente carácter decida si abre un tramo;
 +       `Escape(on: Text, off: Text)` — el tipo que nombra el alias de paquete `Escape` — es un par
-+       en bruto; `Hyperlink(url: Text)` abre un enlace. `Runtime.insert` entrega uno a un `State`.
++       en bruto; `Hyperlink(url: Text)` abre un enlace. `Runtime.admit` entrega uno a un `State`.
 +   entry .Pending   una sustitución de marcado, enlace o escape que espera a ver si la sigue un delimitador
 +       La anticipación de un token del analizador, como enum: `Style(transform)`, `Link(url)` o
 +       `Escape(on, off)`. El siguiente carácter la resuelve: un delimitador de apertura apila un
 +       marco, una barra invertida la anula, y cualquier otra cosa la aplica al resto del tramo que
 +       la rodea.
 +   entry .Frame   un tramo abierto en la pila del analizador, con el delimitador que lo cerrará
+
+@ 0 28 0 01edcd983c570ac71c5ac5d0c78d76df
++         `Runtime.initial` crea un `State` por interpolación, `Runtime.parse` y `Runtime.insert`
++         lo alimentan, cada uno de los cuales consume el estado y lo devuelve, tal como los
++         encadena la expansión de una interpolación (`Runtime.advance` y `Runtime.admit` hacen
++         avanzar un estado que se conserva), y `Runtime.complete` lo convierte en un `Teletype`.
++         Es una capacidad exclusiva, y de un solo uso: un programa que construye teletypes a mano
++         debería preferir `Teletype.Builder`, que es el mismo acumulador sin el análisis de
++         delimitadores.
++     entry #plain   los caracteres hasta ahora
++     entry #styles   la palabra de estilo de cada carácter hasta ahora
++     entry #hyperlinks   los hiperenlaces abiertos hasta ahora, por posición
++     entry #insertions   las secuencias de escape en bruto hasta ahora, por posición
++     entry #last   la sustitución que espera su delimitador, si la hay
++     entry #stack   los tramos abiertos, empezando por el más interior
++     entry #styleStack   los estilos vigentes fuera de cada tramo de estilo abierto, empezando por el más interior
++     entry #currentStyle   el estilo que tomará el siguiente carácter
++     entry #linkArmed   si el siguiente carácter abre o cierra un hiperenlace
++     entry #appendChar   añade un carácter con el estilo actual
++     entry #appendChars   añade texto, cada carácter con el estilo actual
++     entry #appendTeletype   añade un teletype, con el estilo propio de cada carácter combinado bajo el actual
++         Un estilo interior gana donde fija un color, y se conservan los indicadores de atributo
++         de ambos, tal como define `StyleWord.combine`; los hiperenlaces y las inserciones del
++         teletype se desplazan a sus nuevas posiciones.
++     entry #addInsertion   registra una secuencia de escape en bruto que emitir antes del carácter de una posición
++     entry #pushStyleFrame   abre un tramo con estilo: guarda el estilo actual y aplica una transformación
++     entry #pushLinkFrame   abre un tramo de hiperenlace en la posición actual
++     entry #pushEscapeFrame   abre un tramo de escape en bruto, insertando su secuencia `on`
++     entry #popFrame   cierra el tramo más interior, restaurando el estilo o insertando la secuencia `off`
++     entry #applyOnce   aplica una transformación al estilo actual sin ningún tramo que la cierre
++   entry .Runtime   el analizador: entrega partes literales y sustituciones a un `State`, y lo completa
 
 @ 0 3 0 1934e57a30138063146af9984b82884a
 +         Las funciones a las que emite llamadas la macro `e"…"`, y que también ejecuta en tiempo

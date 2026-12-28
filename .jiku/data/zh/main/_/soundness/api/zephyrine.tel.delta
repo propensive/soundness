@@ -9,12 +9,71 @@ jiku 2 language
 +     它们以 `zephyrine.Region`、`zephyrine.Utf8` 等形式访问。
 +     第二个组件 `zephyrine.layout` 持有 `Structural`、`ByteOrder` 和 `byteOrders` 选择包。
 
+@ 0 22 0 09ea259e02fc7a57129b70f4164c5dc2
++         `Offset(line, column)` 把两个序数打包进一个 `Long`；`Cursor#offset(mark)` 查找获取某个标记时所记录的偏移量，从而使 `cue` 在恢复位置的同时恢复行和列。
++         偏移量按其打包值比较。
++         `Offset` 也在包层级导出，即 `zephyrine.Offset`。
++     entry .apply   由行和列（均为序数）构成的偏移量
++     entry .comparable   偏移量按其打包值比较
++   entry .absolute   `Mark` 的绝对流偏移量，表示为 `Long`
++   entry .line   `Offset` 的行，表示为序数
++   entry .column   `Offset` 的列，表示为序数
++   entry .Held   表明 hold 已打开的见证，`mark` 需要它
++       一个无状态的令牌：`Cursor#mark` 接受一个 `using` 令牌，只有 `Cursor#hold` 和 `Cursor#lookahead` 提供它，因此只能在压缩无法丢弃已标记区域的地方获取标记。
++       一个实例服务于每个 hold，并且它不是公开的。
++       每个游标都有它自己的令牌类型 `cursor.Held`，因此一个游标的 hold 的令牌不是另一个游标的令牌。
++   entry .unsafeHeld   没有 hold 时某个游标的令牌，供自行保持 hold 打开的解析器使用
++       接受 `using Unsafe`，以及它所针对的游标的令牌类型：`Cursor.unsafeHeld[cursor.Held]`。
++       只打开一个 hold 并在自己的各个方法中获取标记、返回标记和抓取内容的解析器，无法把令牌作为参数传给每个方法；调用它的一方担保，在该游标上有一个 hold 处于打开状态。
++   entry .Loader   加载器 thunk 类型：`() => Optional[data]`，每次调用一个数据块，末尾为 `Unset`
++   entry .Filler   直接写入游标缓冲区、绕过数据块协议的重新填充策略
+
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   消耗 `lend` 刚刚展示的若干元素，并保持行和列正确
 +       绝不多于 `lend` 所展示的，也绝不重新填充，因此它可以消耗活动流上一条消息的最后一个元素。
 +       它是取走对借出区域的扫描已处理部分的安全方式。
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 30 0 1a4ba386f6db014e1d8de1b83b27a353
++   entry #consume   逐个元素匹配一个字面量字符串，在第一次不匹配时运行 `otherwise`
++       一个宏：`cursor.consume(fail())("--")` 展开为字面量每个字符各一次 `next()` 和比较，该字面量必须是常量。
++       每个字符都在一次 `next()` *之后*比较，因此调用时游标必须停在字面量之前的那个元素上，调用之后停在字面量的最后一个字符上。
++       每一步都使用 `next()`，因此对于活动流上消息的最后几个字节，它是不安全的。
++   entry #Identity   仅属于此游标的类型，借此把它的令牌与其他游标的令牌区分开
++   entry #Held   此游标的 hold 的令牌的类型
++       位于一个只有此游标才有的类型上的 `Cursor.Held`，因此 `first.Held` 和 `second.Held` 是两个类型：`#hold` 和 `#lookahead` 提供它，`#mark`、`#cue`、`#grab`、`#slice`、`#clone` 和 `#offset` 接受它。
++       因此一个游标的标记在另一个游标上是类型错误，即使各自都在自己的 hold 之内。
++   entry #mark   当前位置，表示为 `Cursor.Mark`，在 hold 内部获取
++       需要该游标的令牌，即一个 `cursor.Held`，只有 `#hold` 和 `#lookahead` 提供它。
++       标记带有该令牌的烙印，类型为 `Cursor.Mark in held.type`；`#cue`、`#grab`、`#slice`、`#clone` 和 `#offset` 只接受所给 hold 的标记，因此从一个 hold 中保留下来的标记在另一个 hold 中是类型错误，另一个游标的标记也是如此。
++       lineation 处于活动状态时，行和列记录在标记旁边的未装箱并行数组中，以便 `#cue` 恢复它们。
++   entry #offset   获取标记时所记录的行和列，在 hold 内部读取
++   entry #cue   把游标返回到一个标记，并恢复其行和列
++       标记必须属于当前 hold，这一点由它的类型说明，因为只有被 hold 的区域才保证仍在缓冲区中。
++       接收标记的方法要在标记之前接收游标的令牌：`def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`。
++   entry #hold   在缓冲区从当前位置起被固定的情况下运行一个动作，从而可以获取标记
++       从最外层 hold 开始直到它结束，压缩都不得丢弃 hold 起点之后的任何内容，因此在其内部获取的每个标记都仍在缓冲区中；嵌套的 hold 共享外层的固定。
++       当最外层 hold 返回时，各 hold 被关闭，标记被释放。
++       跨越很长区域的 hold 会把整个区域保留在内存中。
+
+@ 0 5 0 1c3ec395888f650d099864db004b9d10
++   entry #lookahead   在 hold 内运行一个动作，并把游标恢复到进入时所在的位置
++       一种不消耗输入的前瞻。
++       可以在动作内部获取标记，动作会像 `#hold` 给出的那样得到游标的令牌；无论结果如何，退出时游标都会返回原处，因此后续的解析看到的是相同的元素。
++       在外层 hold 之内，外层的标记会被保留。
+
+% 2 1 0 14e0bbd9b1022ef40602c80aa8e04808
+
+% 3 1 0 1dc2a452ccbd928607523c14f8c47af9
+
+% 0 1 0 1a54513798c566c9110629848a01d1f7
+
+% 0 1 0 190a741a68588d331d851fe7534b522e
+
+% 0 1 0 099963c6acb35bdf0dcb79b8115f38bb
+
+% 1 1 0 0ee33f8e4e20a410133a179ddb921a25
 
 @ 0 41 0 09893bd6f81713c4042baf623247d108
 +   entry .bytes   `Data is Addressable`：位于 `scala.Array[Byte]` 中的字节，由 `ByteArrayOutputStream` 构建

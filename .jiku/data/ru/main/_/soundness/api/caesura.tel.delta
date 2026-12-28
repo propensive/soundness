@@ -6,6 +6,29 @@ jiku 2 language
 +     `gesticulate`. Всё, кроме `DsvReader`, экспортируется в зонтичный модуль `soundness`, а пакеты выбора
 +     сливаются с одноимёнными пакетами зонтичного модуля.
 
+@ 0 7 0 0e49356373070fb70f379df96dde1473
++       `Dsv` — это одна строка: её `#data` — ячейки строки в виде `Text` по порядку, а её
++       `#columns` сопоставляет каждому имени столбца его индекс, если строка разобрана в формате
++       с заголовком (и равна `Unset` в противном случае), так же как её `#headings` — это те же имена
++       в порядке их столбцов. Это значение, из которого состоят
++       строки `Sheet`, то, что `rows` выдаёт из потока данных, и `Form` каждого кодека строк:
++       тип является `Decodable in Dsv`, если его можно прочитать из строки, и `Encodable in Dsv`,
++       если его можно записать как строку.
+
+@ 0 11 0 0890ea78137d02a91c33214695fee1d6
++   entry .apply   создаёт строку из её ячеек, переданных как аргументы или как `Iterable[Text]`
++       `Dsv(t"a", t"b")` и `Dsv(cells)` создают строку без имён столбцов. Строка с именами
++       столбцов получается при разборе в формате с заголовком или через конструктор
++       case-класса, `Dsv(data, columns)` или `Dsv(data, columns, headings)`.
++   entry .optionalDecodable   декодирует поле `Optional`: отсутствующая ячейка — `Unset`, присутствующая декодируется внутренним типом
++       Строка без ячеек — короткая позиционная строка или столбец заголовка, которого в строке
++       нет, — декодируется в `Unset`; присутствующая ячейка, даже пустая, декодируется через
++       `Decodable in Dsv` внутреннего типа. Оба ответа — политики, выбираемые в
++       `optionalityOptions`: строгий `Decodable.Absence in Dsv` порождает
++       `Dsv.Error.Reason.Absent` для отсутствующей ячейки, а нестрогий
++       `Decodable.Fault in Dsv` читает ячейку, отвергнутую внутренним декодером, как `Unset`.
++       По умолчанию отсутствие нестрогое, а ошибки строгие. Требует `Dsv.Format` и
+
 @ 0 22 0 12136398f2229e6607d62f0c2a494f3b
 +   entry .encoder   записывает любой тип, являющийся `Encodable in Text`, как строку из одной ячейки
 +   entry .int   декодирует первую ячейку строки как `Int`, порождая `Dsv.Error` и продолжая, если это невозможно
@@ -47,53 +70,100 @@ jiku 2 language
 +         Смещение в байтах недоступно: парсер читает текст, уже декодированный из байтов.
 +   entry .Format   соглашения формата с разделителями: строка заголовка, символы разделителя, кавычки и экранирования
 
-!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-!       scope, and so the one which may read a sheet in parts.
-!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
-!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
-!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
-!       first row is taken as the column names: it is not one of the `#rows`, each row's
-!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
-!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
-!       raised as `Dsv.Error.Reason.MisplacedQuote`.
-!   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
-!       Rows are joined with a line feed, with no trailing one; each row is rendered as
-!       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
-!       written: the sheet's `#columns` are not rendered.
-!   entry .streamable   renders a sheet as a stream of text, one row and a line feed per chunk
-!       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
-!       stream of `Text`.
-!   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
-!       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
-!       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
-!       the `show` rendering.
-!   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
-!       The columns are the sheet's `#columns` where it has them, and otherwise the numbers
-!       `1`, `2`, … up to the width of the first row; each column is collapsible, and a cell
-!       the row lacks is empty.
-!   entry .abstractable   sends a sheet as an HTTP body, as `text/csv`, or `text/tab-separated-values` for a tab delimiter
-!       Needs a `Codepage` to encode the text and a `Dsv.Format`; the media type is chosen from
-!       the delimiter of the sheet's own `#format`.
-!   entry #rows   the rows, in order, each a `Dsv`; the header row is not among them
-!   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
-!   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
-!   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
-!       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
-!       accruing strategy supplies one.
+@ 0 47 0 0eb18fc82394d2b809620b014dd0310d
++     entry #header   именует ли первая строка столбцы
++     entry #delimiter   символ между ячейками: `,`, табуляция или пробел для стандартных форматов
++     entry #quote   символ, в который заключается ячейка, содержащая разделитель, кавычку или перевод строки
++     entry #escape   символ, экранирующий кавычку внутри ячейки в кавычках; для всех стандартных форматов совпадает с `#quote`
++     entry #Delimiter   разделитель как стабильный идентификатор для использования в образцах
++     entry #Quote   символ кавычки как стабильный идентификатор для использования в образцах
++     entry #Escape   символ экранирования как стабильный идентификатор для использования в образцах
++     entry #doublingEscapes   экранируется ли кавычка удвоением: совпадает ли `#escape` с `#quote`
++   entry .Parallelism   читает ли `read[Sheet]` длинный лист несколькими задачами одновременно
++     detail
++         `read[Sheet]` перед чтением спрашивает `Dsv.Parallelism` из области видимости. Значение по
++         умолчанию, `Sequential`, отклоняет каждый лист, и тогда его читает один парсер, из потока
++         данных по мере его поступления. Тому, что создан через `Dsv.Parallelism(parts, grain)` или
++         импортирован как `performanceTuning.parallelDsvParsing`, нужен весь текст листа, поэтому
++         источник, не являющийся `Text`, сначала собирается целиком; он разрезает текст длиной в два
++         зерна или больше на части там, где, по-видимому, начинаются строки, и читает каждую часть
++         задачей `Monitor` из области видимости. Из середины текста нельзя определить, завершает ли
++         перевод строки строку или лежит внутри ячейки в кавычках, поэтому каждый разрез — это
++         догадка: каждая часть читает дальше, пока её собственная строка не закончится там, где
++         начинается более поздняя часть, а часть, начавшаяся внутри ячейки в кавычках, прочитывается
++         насквозь предыдущей частью и не используется. Строки — те же, что читает один парсер, в том
++         же порядке, где бы ни прошли разрезы. Лист с неуместной кавычкой читается заново, целиком,
++         так что порождаемые `Dsv.Error` — те же, что у одного парсера.
++
++         ```scala
++         import soundness.*
++         import dsvFormats.csvFormat
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.cancelProbate
++         import performanceTuning.parallelDsvParsing
++
++         def census(text: Text): Sheet = supervise(text.read[Sheet])
++         ```
++
++         Частями читает только `read[Sheet]`: `rows`, `rowsOf` и `read[value in Dsv]` выдают
++         свои строки по мере чтения, одним парсером.
++     refer caesura.performanceTuning
++     refer caesura.Sheet
++     entry .default   то, что находится в области видимости, когда ничего не импортировано: `Sequential`
++     entry .Sequential   каждый лист читается целиком, одним парсером
++     entry .grain   наименьшая длина части в символах, если не задана другая: 32 768
++         Лист короче двух зёрен читается целиком.
++     entry .apply   `Parallelism` не более чем из `parts` частей, ни одна из которых не короче `grain`, с задачами `Monitor` из области видимости
++         `parts` равно числу процессоров, если не задано, а `grain` равно
++         `Dsv.Parallelism.grain`. Лист читается в стольких частях, сколько в нём зёрен, если это
++         меньше, чем `parts`.
++   entry .Redesignation   как имя члена в camel case отображается в имя заголовка для динамического доступа к ячейкам строки
+
+@ 0 12 0 0429238165adaa2a0e0d1db505eb1b42
++     entry #transform   отображает имя члена в текст заголовка, с которым оно должно совпасть
++   entry #data   ячейки строки по порядку
++   entry #columns   индекс каждого столбца по его имени, если у данных был заголовок; иначе `Unset`
++       Имя, которое озаглавливает более одного столбца, присутствует здесь один раз, с индексом
++       последнего такого столбца; в `#headings` оно встречается столько раз, сколько было написано.
++   entry #headings   имена столбцов в порядке их столбцов, если строка прочитана с заголовком; иначе `Unset`
++       Строка заголовка в том виде, в каком она была написана, так что повторяющийся заголовок или
++       два пустых заголовка присутствуют здесь каждый. У строки, созданной как `Dsv(data, columns)`,
++       их нет, и её `#header` выводится из её `#columns`.
++   entry #as   декодирует строку как тип, являющийся `Decodable in Dsv`, например любой case-класс
++       Требует `Tactic[Dsv.Error]` и накапливает через `Foci[Sheet.Cell]` из области видимости;
++       это поведение по умолчанию, если накапливающая стратегия, например
++       `Validate[…, Sheet.Cell]`, не предоставляет свой.
+
+@ 0 11 0 0868da84e0898774059bc075f19c9de4
++   entry #header   имена столбцов по порядку, если они есть у строки; иначе `Unset`
++       `#headings` строки, если они у неё есть. Иначе — каждое имя из `#columns` по своему индексу,
++       с пустым именем для столбца, у которого имени нет.
++   entry #apply   читает ячейку именованного столбца, декодированную в любой тип `Decodable in Text`
++       `row[Int](t"age")` равно `Unset`, если у строки нет имён столбцов или такого столбца, а
++       иначе это ячейка, декодированная через `Decodable in Text` типа, который может породить
++       ошибку через собственную тактику.
++   entry #selectDynamic   читает ячейку столбца как член, `row.age[Int]`, при включённом динамическом доступе
++       Требует `Dsv is Dynamical` — `import dynamicAccess.dynamicDsv` или блок
++       `dynamically[Dsv]:` — и `Dsv.Redesignation`, который отображает имя члена в имя столбца.
++       Результат `Optional`: `Unset`, если в строке нет такого столбца.
+
 @ 0 39 0 1adfc833a5f5ac991adf1a949ef633cd
-+   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-+       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-+       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-+       scope, and so the one which may read a sheet in parts.
-+   entry .aggregable   читает текст как `Sheet` в `Dsv.Format` из области видимости
-+       Given, стоящий за `read[Sheet]`. Ячейки в кавычках могут содержать разделитель, переводы
-+       строк и удвоенные кавычки и могут охватывать несколько чанков потока данных. В формате с
-+       заголовком первая строка берётся как имена столбцов: она не входит в `#rows`, `Dsv#columns`
-+       каждой строки сопоставляет имена индексам, а `#columns` листа перечисляет их. Требует
-+       `Tactic[Dsv.Error]`, через который кавычка, найденная после начала ячейки без кавычек,
-+       порождается как `Dsv.Error.Reason.MisplacedQuote`.
++   entry .aggregable   читает поток текста как `Sheet` в `Dsv.Format` из области видимости
++       Given, стоящий за `read[Sheet]` для источника, читаемого потоком, например файла. Ячейки в
++       кавычках могут содержать разделитель, переводы строк и удвоенные кавычки и могут охватывать
++       несколько чанков потока данных. В формате с заголовком первая строка берётся как имена
++       столбцов: она не входит в `#rows`, `Dsv#columns` каждой строки сопоставляет имена индексам, а
++       `#columns` листа перечисляет их, повторяющееся имя — столько раз, сколько оно было написано.
++       Требует `Tactic[Dsv.Error]`, через который кавычка, найденная после начала ячейки без кавычек,
++       порождается как `Dsv.Error.Reason.MisplacedQuote`. При `Dsv.Parallelism`, который делит листы,
++       поток данных сначала собирается в один `Text` и читается так, как его читает `.readable`;
++       иначе он читается по мере поступления.
++   entry .readable   читает `Text` как `Sheet` в `Dsv.Format` из области видимости
++       Given, стоящий за `read[Sheet]` для `Text`, который весь находится в памяти и читается там,
++       где он есть, давая тот же лист, что `.aggregable` даёт для его потока. Сначала он спрашивает
++       `Dsv.Parallelism` из области видимости, который может прочитать лист частями. Требует
++       `Tactic[Dsv.Error]`.
 +   entry .showable   отображает лист как текст с разделителями в `Dsv.Format` из области видимости, по строке текста на строку
 +       Строки соединяются переводом строки, без завершающего; каждая строка отображается так, как
 +       её отображает `Dsv.showable`, с кавычками только у тех ячеек, которым они нужны. Заголовок
@@ -117,6 +187,19 @@ jiku 2 language
 +   entry #as   декодирует каждую строку как тип, являющийся `Decodable in Dsv`, в `List`
 +       Требует `Tactic[Dsv.Error]` и `Foci[Sheet.Cell]`; последний предоставляется по умолчанию,
 +       если его не предоставляет накапливающая стратегия.
+
+@ 0 1 0 1467235746ded77d0b506fdde01d87da
++ entry .performanceTuning   значения `Dsv.Parallelism`, каждое из которых — given, импортируемый по имени
+
+% 1 1 0 1f39caac2312617506d1e75011d70319
+
+@ 0 6 0 1f31691bc358c29007299fcc48c229cc
++       Читает ли `read[Sheet]` длинный лист несколькими задачами одновременно: см.
++       `Dsv.Parallelism`. Без импорта — нет.
++   entry .parallelDsvParsing   `Dsv.Parallelism` из стольких частей, сколько есть процессоров, для `Monitor` из области видимости
++       Это given только там, где есть `Monitor`, то есть только внутри `supervise` или задачи;
++       в остальных местах действует значение по умолчанию, и лист читается целиком.
++   entry .sequentialDsvParsing   `Dsv.Parallelism.Sequential`, значение по умолчанию: восстанавливает его там, где импортирован `parallelDsvParsing`
 
 @ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
 +   entry .unchangedRedesignation   имя члена как есть: `targetPerson` совпадает с заголовком `targetPerson`

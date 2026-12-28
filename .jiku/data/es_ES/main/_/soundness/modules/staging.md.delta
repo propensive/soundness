@@ -3,6 +3,86 @@ jiku 2 language
 @ 0 1 0 16d3a11c401b65ad040983e04d519d35
 + La sintaxis es la del propio Scala. En una macro:
 
+@ 0 9 0 19d76cad1e4e56cf1292fd055b4a3092
++ column  Ejecuta el bloque
++ column  Un dispatch devuelve
++ row  `Jvm`  en un subproceso de JVM nuevo  la salida
++ row  `Isolation`  en el mismo proceso, con un cargador de clases aislado  la salida
++ row  `Node`  compilado para Scala.js y ejecutado por Node, como script o como módulo de WebAssembly  la salida
++ row  `Wasmtime`  compilado para Scala.js, enlazado como componente WASI y ejecutado por wasmtime  la salida
++ row  `ScalaNative`  compilado para Scala Native, enlazado como ejecutable y ejecutado por esta máquina  la salida
++ row  `Enclave`  empaquetado como ejecutable independiente, para pruebas  un `Enclave.Launcher`
++ row  `Bench`, `Stress`, `Profile`  en una JVM controlada, medido como [benchmark](../../standards/benchmarking.md)  la salida
+
+@ 0 1 0 1f17ef73fbf053ce0931d229a2c5c6c5
++ ### Preparar para otra plataforma
+
+@ 0 8 0 037343ce4b570a200b40b08ecbfae4fe
++ Un bloque no tiene por qué ejecutarse en una JVM. `Node()` es un montaje que compila su bloque
++ para Scala.js, lo enlaza en un script y ejecuta ese script con `node` en cada despacho;
++ `Node(Node.Engine.WebAssembly)` enlaza el mismo código en un módulo de WebAssembly, que ejecuta
++ el motor de WebAssembly de Node, y a cualquiera de los dos se le pueden dar `flags` para el
++ propio `node`. `Wasmtime()` lo enlaza en un componente WASI que exporta `wasi:cli/run`, y lo
++ ejecuta con `wasmtime`; se le puede dar el `Wasi.World` contra el que enlazar, y tiene uno
++ propio que importa todas las interfaces para las que Soundness tiene un backend WASI. Un bloque
++ se despacha a cualquiera de ellos igual que a `Jvm`, y sus valores insertados y su resultado
++ cruzan como JSON. Los tres son un `SjsirRig`.
+
+@ 0 5 0 02a2a5d88d6e7ce015f388204a6c4e49
++ `ScalaNative()` compila en cambio su bloque para Scala Native, lo enlaza en un ejecutable para
++ la máquina en la que se ejecuta el programa, y lo ejecuta; necesita `clang`, y se le pueden dar
++ los ajustes del enlazador, como `nativeOptions.mode.releaseFast` para código que se va a medir.
++ Tanto él como un `SjsirRig` son un `LinkedRig`, que lo hace todo salvo elegir una plataforma y
++ ejecutar el programa.
+
+@ 0 10 0 04c3890fff03a3db120b1e4616ae0be6
++ El bloque se compila una segunda vez, para una plataforma en la que no se está ejecutando el
++ programa en el que está escrito, y se enlaza con lo que nombra *allí*. Para las dependencias del
++ programa, eso son sus compilaciones para Scala.js, o las de Scala Native, y no las clases que ha
++ cargado la JVM. Nada en un programa en ejecución sabe dónde están. Su build sí, y lo dice en un
++ manifiesto que nombra al compilador, y que lee un valor `Counterparts`: uno se encuentra, donde
++ se crea un montaje, mediante una macro que toma el nombre del manifiesto de los ajustes del
++ compilador. Por tanto, hay que pedir a un build las dependencias del otro universo además de
++ las de este. En un build de Fury eso es una línea `cross sjsir` bajo cada `include` que necesita
++ el bloque, o una línea `cross nir` para Scala Native. Scala Native lo escribe un plugin del
++ compilador, así que su manifiesto tiene además una línea `plugin` que dice dónde está.
+
+@ 0 6 0 17c84b607a09f51016f0d74cad3e25b8
++ Un bloque también puede nombrar lo que el build *no* ha hecho para la otra plataforma: sobre
++ todo, las definiciones del módulo en el que está escrito, de modo que un bloque y el código que
++ lo rodea comparten lo que comparten en cualquier otro sitio. El compilador de la JVM deja junto
++ a cada clase el TASTy a partir del cual se hizo, que es todo lo que el compilador sabía de la
++ definición antes de elegir una plataforma para la que escribirla. Cuando el enlazador descubre
++ que el programa necesita una clase que no se le dio, el montaje compila esa clase para esa
++ plataforma a partir de su TASTy, y enlaza de nuevo, hasta que no falta nada. De ello se siguen
++ cuatro cosas:
+
+@ 0 12 0 123011401bd3e8861e5c13ac8b8a8656
++ - Solo se compila lo que alcanza el bloque, y la clase de nivel superior de un fichero fuente
++   entero cada vez. Un bloque que llama a un método de un objeto grande paga por ese objeto una
++   vez, mientras dure el montaje.
++ - Un objeto que alcanza el bloque se inicializa en la otra plataforma, así que sus campos
++   también. Un campo cuyo valor necesita la JVM —un fichero, un hilo, el propio montaje— detiene
++   el enlace, con la explicación del enlazador de lo que faltaba; lo que comparte un bloque debe
++   guardarse en un objeto propio.
++ - Una macro llamada en una clase así se expande de nuevo, ya que el TASTy se escribe antes de
++   que se expandan las macros, y se le dice lo que el build le dijo la primera vez.
++ - Un bloque que llama a una definición a la que no podría llamar desde fuera de su propio
++   objeto —una que es privada de un paquete, por ejemplo— la llama a través de un accesor que el
++   compilador añade al objeto en el que está escrito el bloque, y así alcanza ese objeto. Llámese
++   a una definición así desde el objeto compartido.
+
+@ 0 3 0 003abe6c1a37cb180f893b2e77a2aa9b
++ Cuando una definición está escrita de forma distinta para cada plataforma, la que obtiene el
++ bloque es la de la otra plataforma: un bloque es una manera de preguntar qué hace un fragmento
++ de código, o cuánto tarda, en otro lugar.
+
+@ 0 4 0 0fd4efde4742920c1b0e9e42a3147a16
++ El primer despacho de un bloque paga su compilación y su enlace, que son unos segundos, y
++ alrededor de un segundo más por cada ronda de clases compiladas a partir de TASTy; un ejecutable
++ tarda más en enlazarse, y más aún cuando se optimiza. Cada despacho posterior solo paga el
++ arranque de `node`, de `wasmtime` o del ejecutable.
+
 @ 0 1 0 0c1bef4f4f4292c81be890385821b717
 + Sin sus importaciones y sus givens, el montaje `Jvm` es todo esto:
 

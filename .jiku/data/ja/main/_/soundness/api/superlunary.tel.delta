@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 1 0 163ac58ecc85f792148ea629f1b3910e
++     このライブラリには五つのソースセットがある。
+
+@ 0 8 0 1150145b5243d5bd0410214ee0d3a1c2
++     - `superlunary.transport`：`Stage`、`Stageable`、`References`、そして `embeddings` パッケージ。ステージングされたプログラムとそのリグの両方が知っているものであり、すべてのプラットフォーム向けにビルドされる。
++     - `superlunary.core`：`Rig`、`LinkedRig`、`Counterparts`。あらゆるリグを組み立てるための仕組みである。
++     - `superlunary.sjsir`：リグ `Node` と `Wasmtime`。そのブロックは Scala.js 向けにコンパイルされる。
++     - `superlunary.nir`：リグ `ScalaNative`。そのブロックは Scala Native 向けにコンパイルされる。
++     - `superlunary.jvm`：提供される二つのリグ `Jvm` と `Isolation`、そして `Jvm` のサブプロセスが実行するエントリーポイントである `Executor`。
+
 @ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
 +     `deleteOnShutdown` 以外のすべては `soundness` アンブレラにエクスポートされ、`embeddings` 選択パッケージは
 +     アンブレラ自身のものと統合される。`apoplexy.Executor` は意図的にエクスポートされない。

@@ -6,44 +6,18 @@ jiku 2 language
 +     `gesticulate`에 의존합니다. `DsvReader`를 뺀 모든 것이 `soundness` 엄브렐라로 내보내지며, 선택 패키지들은
 +     엄브렐라에 있는 같은 이름의 패키지와 병합됩니다.
 
-!   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
-!       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
-!       names comes from parsing under a header-bearing format, or from the case-class
-!       constructor, `Dsv(data, columns)`.
-!   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
-!       A row with no cells — a short positional row, or a header column the row lacks — decodes
-!       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
-!       `Decodable in Dsv`. Both answers are policies chosen in `optionalityOptions`: a strict
-!       `Decodable.Absence in Dsv` raises `Dsv.Error.Reason.Absent` for a missing cell, and a
-!       lenient `Decodable.Fault in Dsv` reads a cell the inner decoder rejects as `Unset`.
-!       The defaults are lenient absence and strict faults. Needs a `Dsv.Format` and a
-!       `Tactic[Dsv.Error]`.
-!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
-!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
-!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
-!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
-!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
-!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
-!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
-!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
-!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
-!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
-!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
-!       decoding continues with `false`.
-!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
-!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
-!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
-!       Each field takes as many cells as its span (`Spannable`): one for a field which is
-!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
-!       a header-bearing format, each field is instead found by the column of its own name,
-!       exactly as the field is spelled, and a field whose column is absent receives an empty
-!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
-!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
-!       decoded cleanly.
+@ 0 7 0 0e49356373070fb70f379df96dde1473
++       `Dsv`는 하나의 행입니다. `#data`는 행의 셀들을 순서대로 `Text`로 담고, `#columns`는
++       헤더가 있는 형식으로 행을 파싱했을 때 각 열 이름을 그 인덱스에 대응시키며(그렇지
++       않으면 `Unset`), `#headings`는 그 이름들을 열 순서대로 담습니다. `Sheet`의 행을 이루는
++       값이고, `rows`가 스트림에서 내놓는 것이며, 모든 행 코덱의 `Form`입니다. 행에서 읽을 수
++       있는 타입은 `Decodable in Dsv`이고, 행으로 쓸 수 있는 타입은 `Encodable in Dsv`입니다.
+
 @ 0 34 0 14c3d92d9bf3546a01324eea3bcea2b1
 +   entry .apply   인자로 주거나 `Iterable[Text]`로 준 셀들로 행을 만듦
 +       `Dsv(t"a", t"b")`와 `Dsv(cells)`는 열 이름이 없는 행을 만듭니다. 열 이름이 있는 행은
-+       헤더가 있는 형식으로 파싱하거나 case 클래스 생성자 `Dsv(data, columns)`로 얻습니다.
++       헤더가 있는 형식으로 파싱하거나 case 클래스 생성자 `Dsv(data, columns)` 또는
++       `Dsv(data, columns, headings)`로 얻습니다.
 +   entry .optionalDecodable   `Optional` 필드를 디코딩함: 빠진 셀은 `Unset`, 있는 셀은 내부 타입으로 디코딩
 +       셀이 없는 행(위치 기반의 짧은 행, 또는 행에 없는 헤더 열)은 `Unset`으로 디코딩됩니다.
 +       있는 셀은 비어 있더라도 내부 타입의 `Decodable in Dsv`로 디코딩됩니다. 두 답 모두
@@ -90,53 +64,96 @@ jiku 2 language
 +         때문입니다.
 +   entry .Format   구분자 형식의 관례: 헤더 행, 구분자, 인용 문자, 이스케이프 문자
 
-!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-!       scope, and so the one which may read a sheet in parts.
-!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
-!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
-!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
-!       first row is taken as the column names: it is not one of the `#rows`, each row's
-!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
-!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
-!       raised as `Dsv.Error.Reason.MisplacedQuote`.
-!   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
-!       Rows are joined with a line feed, with no trailing one; each row is rendered as
-!       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
-!       written: the sheet's `#columns` are not rendered.
-!   entry .streamable   renders a sheet as a stream of text, one row and a line feed per chunk
-!       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
-!       stream of `Text`.
-!   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
-!       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
-!       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
-!       the `show` rendering.
-!   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
-!       The columns are the sheet's `#columns` where it has them, and otherwise the numbers
-!       `1`, `2`, … up to the width of the first row; each column is collapsible, and a cell
-!       the row lacks is empty.
-!   entry .abstractable   sends a sheet as an HTTP body, as `text/csv`, or `text/tab-separated-values` for a tab delimiter
-!       Needs a `Codepage` to encode the text and a `Dsv.Format`; the media type is chosen from
-!       the delimiter of the sheet's own `#format`.
-!   entry #rows   the rows, in order, each a `Dsv`; the header row is not among them
-!   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
-!   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
-!   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
-!       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
-!       accruing strategy supplies one.
+@ 0 47 0 0eb18fc82394d2b809620b014dd0310d
++     entry #header   첫 행이 열 이름을 지정하는지 여부
++     entry #delimiter   셀 사이의 문자: 표준 형식에서는 `,`, 탭, 또는 공백
++     entry #quote   구분자, 인용 문자, 줄 바꿈을 포함하는 셀을 감싸는 문자
++     entry #escape   인용된 셀 안의 인용 문자를 이스케이프하는 문자, 모든 표준 형식에서 `#quote`와 같음
++     entry #Delimiter   패턴에 쓰기 위한 안정 식별자로서의 구분자
++     entry #Quote   패턴에 쓰기 위한 안정 식별자로서의 인용 문자
++     entry #Escape   패턴에 쓰기 위한 안정 식별자로서의 이스케이프 문자
++     entry #doublingEscapes   인용 문자를 두 번 써서 이스케이프하는지 여부: `#escape`가 `#quote`인지 여부
++   entry .Parallelism   `read[Sheet]`가 긴 시트를 여러 작업으로 동시에 읽는지 여부
++     detail
++         `read[Sheet]`는 읽기 전에 스코프의 `Dsv.Parallelism`에 묻습니다. 기본값인
++         `Sequential`은 모든 시트를 거절하며, 그러면 파서 하나가 스트림이 도착하는 대로 시트를
++         읽습니다. `Dsv.Parallelism(parts, grain)`으로 만들거나
++         `performanceTuning.parallelDsvParsing`으로 임포트한 것은 시트의 텍스트 전체가 필요하므로,
++         `Text`가 아닌 소스는 먼저 모읍니다. 그레인 두 개 이상인 텍스트를 행이 시작되는 듯한
++         곳에서 부분으로 자르고, 각 부분을 스코프의 `Monitor`의 작업으로 읽습니다.
++         텍스트 중간에서는 줄 바꿈이 행을 끝내는지 인용된 셀 안에 있는지 알 수 없으므로,
++         자르는 곳은 저마다 추측입니다. 모든 부분은 자기 행 하나가 뒤 부분이 시작되는 곳에서
++         끝날 때까지 계속 읽고, 인용된 셀 안에서 시작한 부분은 그 앞 부분이 끝까지 읽으며
++         쓰이지 않습니다. 자른 곳이 어디든 행은 파서 하나가 읽는 것과 같고 순서도 같습니다.
++         인용 문자가 잘못 놓인 시트는 통째로 다시 읽으므로, 일어나는 `Dsv.Error`는 파서 하나의
++         것입니다.
++
++         ```scala
++         import soundness.*
++         import dsvFormats.csvFormat
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.cancelProbate
++         import performanceTuning.parallelDsvParsing
++
++         def census(text: Text): Sheet = supervise(text.read[Sheet])
++         ```
++
++         부분으로 나누어 읽는 것은 `read[Sheet]`뿐입니다. `rows`, `rowsOf`, `read[value in Dsv]`는
++         파서 하나로, 읽는 대로 행을 내놓습니다.
++     refer caesura.performanceTuning
++     refer caesura.Sheet
++     entry .default   아무것도 임포트하지 않았을 때 스코프에 있는 것: `Sequential`
++     entry .Sequential   모든 시트를 파서 하나가 통째로 읽음
++     entry .grain   따로 주지 않았을 때 부분의 최소 길이(문자 수): 32,768
++         그레인 두 개보다 짧은 시트는 통째로 읽습니다.
++     entry .apply   많아야 `parts`개 부분으로 나누고 어느 부분도 `grain`보다 짧지 않으며, 작업은 스코프의 `Monitor`의 것인 `Parallelism`
++         `parts`는 주지 않으면 프로세서 수이고, `grain`은 `Dsv.Parallelism.grain`입니다.
++         시트의 그레인 수가 `parts`보다 적으면 시트는 그레인 수만큼의 부분으로 읽습니다.
++   entry .Redesignation   행의 셀에 동적으로 접근하기 위해 카멜 케이스 멤버 이름을 헤더 이름에 대응시키는 방식
+
+@ 0 12 0 0429238165adaa2a0e0d1db505eb1b42
++     entry #transform   멤버 이름을 그것이 맞춰야 할 헤더 텍스트에 대응시킴
++   entry #data   행의 셀, 순서대로
++   entry #columns   데이터에 헤더가 있었을 때 이름별 각 열의 인덱스, 그렇지 않으면 `Unset`
++       둘 이상의 열의 머리에 있는 이름은 여기에 한 번만 있으며, 그 이름이 붙은 마지막 열의
++       인덱스를 가집니다. `#headings`에는 쓰인 횟수만큼 있습니다.
++   entry #headings   행을 헤더 아래에서 읽었을 때 열 순서대로의 열 이름, 그렇지 않으면 `Unset`
++       쓰인 그대로의 헤더 행이므로, 반복된 머리글이나 둘 다 비어 있는 두 머리글도 각각 여기에
++       있습니다. `Dsv(data, columns)`로 만든 행에는 없으며, 그 `#header`는 `#columns`에서
++       계산됩니다.
++   entry #as   행을 case 클래스 같은 `Decodable in Dsv`인 타입으로 디코딩함
++       `Tactic[Dsv.Error]`가 필요하며, 스코프의 `Foci[Sheet.Cell]`를 통해 누적합니다. 이는
++       `Validate[…, Sheet.Cell]` 같은 누적형 전략이 제공하지 않는 한 기본값입니다.
+
+@ 0 11 0 0868da84e0898774059bc075f19c9de4
++   entry #header   행이 열 이름을 가질 때 그 이름들을 순서대로, 그렇지 않으면 `Unset`
++       행에 `#headings`가 있으면 그것입니다. 없으면 `#columns`의 각 이름을 그 인덱스에 두고,
++       이름이 없는 열에는 빈 이름을 둡니다.
++   entry #apply   이름 붙은 열의 셀을 읽어 `Decodable in Text`인 어떤 타입으로든 디코딩함
++       `row[Int](t"age")`는 행에 열 이름이 없거나 그런 열이 없으면 `Unset`이고, 그렇지 않으면
++       타입의 `Decodable in Text`로 디코딩한 셀이며, 이 디코딩은 자체 전술을 통해 오류를
++       일으킬 수 있습니다.
++   entry #selectDynamic   동적 접근이 활성화되었을 때 열의 셀을 멤버로 읽음, `row.age[Int]`
++       `Dsv is Dynamical`(`import dynamicAccess.dynamicDsv` 또는 `dynamically[Dsv]:` 블록)과,
++       멤버 이름을 열 이름에 대응시키는 `Dsv.Redesignation`이 필요합니다. 결과는
++       `Optional`이며, 행에 그런 열이 없으면 `Unset`입니다.
+
 @ 0 39 0 1adfc833a5f5ac991adf1a949ef633cd
-+   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-+       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-+       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-+       scope, and so the one which may read a sheet in parts.
-+   entry .aggregable   스코프의 `Dsv.Format`으로 텍스트를 `Sheet`로 읽음
-+       `read[Sheet]` 뒤에 있는 given입니다. 인용된 셀은 구분자, 줄 바꿈, 두 번 쓴 인용 문자를
-+       담을 수 있으며 스트림의 청크에 걸칠 수 있습니다. 헤더가 있는 형식에서는 첫 행을 열
-+       이름으로 받습니다. 그 행은 `#rows`에 들지 않고, 각 행의 `Dsv#columns`는 이름을 인덱스에
-+       대응시키며, 시트의 `#columns`는 이름들을 나열합니다. `Tactic[Dsv.Error]`가 필요하며,
-+       인용되지 않은 셀이 시작된 뒤에 발견된 인용 문자는 이를 통해
-+       `Dsv.Error.Reason.MisplacedQuote`로 일어납니다.
++   entry .aggregable   스코프의 `Dsv.Format`으로 텍스트 스트림을 `Sheet`로 읽음
++       파일처럼 스트림되는 소스의 `read[Sheet]` 뒤에 있는 given입니다. 인용된 셀은 구분자, 줄
++       바꿈, 두 번 쓴 인용 문자를 담을 수 있으며 스트림의 청크에 걸칠 수 있습니다. 헤더가 있는
++       형식에서는 첫 행을 열 이름으로 받습니다. 그 행은 `#rows`에 들지 않고, 각 행의
++       `Dsv#columns`는 이름을 인덱스에 대응시키며, 시트의 `#columns`는 이름들을 나열하되 반복된
++       이름은 쓰인 횟수만큼 나열합니다. `Tactic[Dsv.Error]`가 필요하며, 인용되지 않은 셀이
++       시작된 뒤에 발견된 인용 문자는 이를 통해 `Dsv.Error.Reason.MisplacedQuote`로 일어납니다.
++       시트를 나누는 `Dsv.Parallelism` 아래에서는 스트림을 먼저 하나의 `Text`로 모아
++       `.readable`이 읽는 대로 읽고, 그렇지 않으면 도착하는 대로 읽습니다.
++   entry .readable   스코프의 `Dsv.Format`으로 `Text`를 `Sheet`로 읽음
++       `Text`의 `read[Sheet]` 뒤에 있는 given입니다. `Text`는 모두 메모리에 있어 있는 자리에서
++       읽으며, 그 텍스트의 스트림에 대해 `.aggregable`이 내놓는 것과 같은 시트를 내놓습니다.
++       먼저 스코프의 `Dsv.Parallelism`에 묻는데, 이것이 시트를 부분으로 나누어 읽을 수도
++       있습니다. `Tactic[Dsv.Error]`가 필요합니다.
 +   entry .showable   스코프의 `Dsv.Format`으로 시트를 구분자 텍스트로 렌더링함, 행마다 한 줄
 +       행은 줄 바꿈 문자로 이어지며 끝에는 줄 바꿈이 없습니다. 각 행은 `Dsv.showable`이
 +       렌더링하는 대로, 필요한 셀만 인용하여 렌더링됩니다. 헤더는 쓰이지 않습니다. 시트의
@@ -159,6 +176,19 @@ jiku 2 language
 +   entry #as   모든 행을 `Decodable in Dsv`인 타입으로 디코딩하여 `List`로
 +       `Tactic[Dsv.Error]`와 `Foci[Sheet.Cell]`가 필요하며, 후자는 누적형 전략이 제공하지 않는 한
 +       기본값입니다.
+
+@ 0 1 0 1467235746ded77d0b506fdde01d87da
++ entry .performanceTuning   `Dsv.Parallelism`들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1f39caac2312617506d1e75011d70319
+
+@ 0 6 0 1f31691bc358c29007299fcc48c229cc
++       `read[Sheet]`가 긴 시트를 여러 작업으로 동시에 읽는지 여부입니다. `Dsv.Parallelism`을
++       참고하세요. 임포트하지 않으면 그렇게 읽지 않습니다.
++   entry .parallelDsvParsing   스코프의 `Monitor`를 위한, 프로세서 수만큼의 부분으로 나누는 `Dsv.Parallelism`
++       `Monitor`가 있는 곳에서만, 따라서 `supervise`나 작업 안에서만 given입니다. 다른 곳에서는
++       기본값이 유지되어 시트를 통째로 읽습니다.
++   entry .sequentialDsvParsing   기본값인 `Dsv.Parallelism.Sequential`: `parallelDsvParsing`을 임포트한 곳에서 기본값을 되돌림
 
 @ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
 +   entry .unchangedRedesignation   멤버 이름 그대로: `targetPerson`은 헤더 `targetPerson`에 맞음

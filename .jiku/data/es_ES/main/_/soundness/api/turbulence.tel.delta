@@ -44,6 +44,11 @@ jiku 2 language
 +       separador es LF, `carriageReturnLineSeparation` para CR, y en cualquier otro caso la
 +       política adaptativa.
 
+% 0 5 0 0c9be377bd4acb9e130c6608c06c6172
+
+@ 0 1 0 033a0ac388cb6c6611188985712364d3
++   entry .apply   el flujo fusionado de cualquier número de fuentes `Stream.Source[medium]`
+
 @ 0 4 0 0acbfee5d214709e11619e3eb85e4897
 +   entry .wasiCliApi   la interfaz `WasiCliApi`, cargada desde el recurso del classpath `/turbulence/cli.wit`
 +       `Interface[Wit](cp"/turbulence/cli.wit")`: el recurso se comprueba en tiempo de

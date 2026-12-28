@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0c7ddf8eba7ab55416049b32068dc7eb
++ quando todas terminaram. Cada entrada é dada como um `Stream.Source`, a partir do qual a sua bomba abre
++ o stream que ela lê. Ele apoia-se na [concorrência](concurrency.md), de modo que é executado dentro
++ de um âmbito supervisionado:

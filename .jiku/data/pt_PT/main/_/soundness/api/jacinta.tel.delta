@@ -23,6 +23,16 @@ jiku 2 language
 +     funde-se com o pacote de mesmo nome do guarda-chuva. Os pacotes de escolhas contêm *givens*,
 +     e `import soundness.*` não importa givens; por isso, cada um é importado pelo nome:
 
+@ 0 8 0 1c32f518f45521640c04c5e685c3e972
++       com `parsing.trackPositions` no âmbito, as posições de cada valor são registadas para
++       `locate`; o predefinido não regista nada e não custa nada. Um stream é analisado à medida que chega,
++       a menos que um `Json.Parallelism` no âmbito divida documentos e as posições não sejam
++       registadas: então ele é reunido primeiro num único `Data`, e lido como `.readable` o lê.
++   entry .readable   lê um `Json` de um `Data` inteiro: o given por trás de `data.read[Json]`
++       O documento está todo na memória, e é lido onde está, sem que se faça dele um stream. Ele
++       consulta primeiro o `Json.Parallelism` no âmbito, que pode ler o documento em partes,
++       a menos que `parsing.trackPositions` esteja no âmbito. Precisa do que `.aggregable` precisa.
+
 @ 0 7 0 0053fc7a535db53d07d52b2ebbd3aa13
 +       A instância `Interpolable` para `Json`. O literal é analisado em tempo de compilação, e
 +       um erro de sintaxe é reportado no carácter culpado. Uma lacuna `$x` substitui qualquer
@@ -32,17 +42,55 @@ jiku 2 language
 +   entry .extrapolator   a macro por trás de `case j"…" =>`: um padrão JSON que vincula as suas lacunas
 +       A instância `Extrapolable` para `Json`. Num `match`, `case j"""{"a": $a}"""` casa com um
 
+@ 0 1 0 09b636e377af3cb300526b9c39658bf4
++         Nunca faz parte do conteúdo visível de um array; `.arrayLength` exclui-a.
+
+@ 0 1 0 1ce077b8d52bc9a403ac2481f08387c0
++         `Json.Parallelism` que divide documentos, o stream é reunido primeiro num único `Data`,
+
+@ 0 1 0 1ac1869b17799d6008e63e77966736e1
++         onde está. Ele consulta primeiro o `Json.Parallelism` no âmbito, que pode ler o
+
 @ 0 1 0 16ff5f27aeb3c9f70f42bed11dde12a8
 +         Os primeiros 64 bytes de uma string são sempre percorridos uma palavra de cada
 
 @ 0 1 0 185f4856dc5e13361febcf91403e22aa
 +     entry .default   o ajuste no âmbito quando nenhum é importado: `Scalar`
 
-@ 0 1 0 080e3158fe720a780fb55b3cb9f95099
-+       longa: veja `Json.Tuning`. Sem um import, a predefinição é `Scalar`.
+@ 0 2 0 1445af224a9dd27911066e19b80aeefa
++         `read[Json]` e `read[Json.Ast]` consultam o `Json.Parallelism` no âmbito antes de
++         ler. O predefinido, `Sequential`, recusa cada documento, que um único parser então
+
+@ 0 1 0 07618cabdc6d68b606bddb48f41a8b20
++         `Monitor` no âmbito, e junta o que elas leram na árvore que um único parser teria
+
+@ 0 1 0 0bfbda79fa05a8e80e0e06d39595c74b
++         perto de onde um corte deveria estar, como um longo array de números numa única linha, que não tem nenhuma.
+
+@ 0 1 0 1fc030b77ef9398110be3e8e029ec771
++         `source.read[Json].as[T]` lê a árvore em partes, e depois descodifica-a.
+
+@ 0 2 0 18dfc051c385d87219feb7323cbd00f2
++     entry .default   o que está no âmbito quando nenhum é importado: `Sequential`
++     entry .Sequential   cada documento lido inteiro, por um único parser
+
+@ 0 1 0 003e2239c62a315a09e155192ea965ac
++     entry .apply   um `Parallelism` de no máximo `parts` partes, nenhuma mais curta que `grain`, cujas tarefas são as do `Monitor` no âmbito
+
+@ 0 3 0 14ba1abfde04fec004a83d766e43100a
++       longa: veja `Json.Tuning`. Sem um import, o predefinido é `Scalar`. E se `read[Json]`
++       lê um documento longo com várias tarefas ao mesmo tempo: veja `Json.Parallelism`. Sem um
++       import, não lê.
 
 @ 0 1 0 0de7ed1f65869ede1322cff7b541a370
 +   entry .scalarJsonParsing   `Json.Tuning.Scalar`, a predefinição: restaura-a onde `simdJsonParsing` é importado
+
+@ 0 1 0 0ad0d2972155178209b5e11ad85690bf
++   entry .parallelJsonParsing   um `Json.Parallelism` de tantas partes quantos processadores houver, para o `Monitor` no âmbito
+
+@ 0 2 0 0a3ca67ae0f8441e0e9b3d2e709f0045
++       noutros lugares vale o predefinido, e um documento é lido inteiro.
++   entry .sequentialJsonParsing   `Json.Parallelism.Sequential`, o predefinido: restaura-o onde `parallelJsonParsing` é importado
 
 @ 0 1 0 0a51a1cf6371a22c0ba283f4a5446e37
 + entry .postables   envia um `Json` como corpo de pedido `application/json`
@@ -51,3 +99,9 @@ jiku 2 language
 + entry .construables   lê um corpo de API de tipo de média `application/json` como um `Json`
 
 % 0 3 0 1bd818e3222c500212eb34ae11cbc20d
+
+@ 0 1 0 1f8c0dff12a8bc491f2395bd377661d4
++       `Parser` é o parser JSON de passada única pelo qual passa cada `read[Json]`,
+
+@ 0 1 0 0ff211c7383b41b5197eea6a1fa9e878
++       parser e mantém os seus buffers temporários e a sua cache de chaves aquecidos de um

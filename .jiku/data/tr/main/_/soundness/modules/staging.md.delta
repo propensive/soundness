@@ -3,6 +3,82 @@ jiku 2 language
 @ 0 1 0 16d3a11c401b65ad040983e04d519d35
 + Sözdizimi Scala'nın kendisinindir. Bir makroda:
 
+@ 0 9 0 19d76cad1e4e56cf1292fd055b4a3092
++ column  Bloğu çalıştırdığı yer
++ column  Bir dispatch'in döndürdüğü
++ row  `Jvm`  yeni bir JVM alt sürecinde  çıktı
++ row  `Isolation`  aynı süreçte, yalıtılmış bir sınıf yükleyici altında  çıktı
++ row  `Node`  Scala.js için derlenmiş olarak, Node tarafından bir betik ya da bir WebAssembly modülü olarak  çıktı
++ row  `Wasmtime`  Scala.js için derlenmiş, bir WASI bileşeni olarak bağlanmış ve wasmtime tarafından çalıştırılarak  çıktı
++ row  `ScalaNative`  Scala Native için derlenmiş, yürütülebilir bir dosya olarak bağlanmış ve bu makine tarafından çalıştırılarak  çıktı
++ row  `Enclave`  testler için bağımsız bir yürütülebilir dosya olarak paketlenmiş  bir `Enclave.Launcher`
++ row  `Bench`, `Stress`, `Profile`  denetimli bir JVM'de, bir [kıyaslama](../../standards/benchmarking.md) olarak ölçülerek  çıktı
+
+@ 0 1 0 1f17ef73fbf053ce0931d229a2c5c6c5
++ ### Başka bir platform için aşamalamak
+
+@ 0 8 0 037343ce4b570a200b40b08ecbfae4fe
++ Bir bloğun bir JVM'de çalışması gerekmez. `Node()`, bloğunu Scala.js için derleyen, onu bir betiğe
++ bağlayan ve her dispatch için bu betiği `node` altında çalıştıran bir rig'dir; `Node(Node.Engine.WebAssembly)`
++ aynı kodu, Node'un WebAssembly motorunun çalıştırdığı bir WebAssembly modülüne bağlar ve her ikisine de
++ `node`'un kendisi için `flags` verilebilir. `Wasmtime()`
++ onu `wasi:cli/run` dışa aktaran bir WASI bileşenine bağlar ve `wasmtime` altında çalıştırır; ona
++ karşı bağlanacak `Wasi.World` verilebilir ve Soundness'ın WASI arka ucu bulunan her arayüzü içe aktaran
++ kendine ait bir dünyası vardır. Bir blok bunlardan herhangi birine `Jvm`'e olduğu gibi dispatch edilir;
++ splice edilen değerleri ve sonucu JSON olarak karşıya geçer. Üçü de birer `SjsirRig`'dir.
+
+@ 0 5 0 02a2a5d88d6e7ce015f388204a6c4e49
++ `ScalaNative()` ise bloğunu Scala Native için derler, onu programın üzerinde çalıştığı makine için
++ yürütülebilir bir dosyaya bağlar ve onu çalıştırır; `clang` gerektirir ve ona bağlayıcının
++ ayarları verilebilir; örneğin ölçülecek kod için `nativeOptions.mode.releaseFast`.
++ O ve bir `SjsirRig`, her biri bir `LinkedRig`'dir; bu da bir platform seçmek ve programı çalıştırmak
++ dışında her şeyi yapar.
+
+@ 0 10 0 04c3890fff03a3db120b1e4616ae0be6
++ Blok, yazıldığı programın üzerinde çalışmadığı bir platform için ikinci kez derlenir
++ ve adlandırdığı şeylerle *orada* bağlanır. Programın bağımlılıkları için bunlar, JVM'in yüklediği
++ sınıflar değil, onların Scala.js derlemeleri ya da Scala Native derlemeleridir. Çalışan bir programdaki hiçbir şey
++ bunların nerede olduğunu bilmez. Yapısı (build) bilir ve bunu derleyiciye adını verdiği bir manifestte söyler; onu bir
++ `Counterparts` değeri okur: bir rig'in oluşturulduğu yerde, manifestin adını derleyicinin
++ ayarlarından alan bir makro bir tane bulur. Bu yüzden bir yapıdan, bağımlılıklar
++ bu evrende olduğu kadar öteki evrende de istenmelidir. Bir Fury yapısında bu, bloğun gerektirdiği her
++ `include`'un altında bir `cross sjsir` satırıdır ya da Scala Native için bir `cross nir` satırı. Scala
++ Native, derleyicinin bir eklentisi tarafından yazılır; bu yüzden manifestinde bunun nerede olduğunu
++ söyleyen bir `plugin` satırı da bulunur.
+
+@ 0 6 0 17c84b607a09f51016f0d74cad3e25b8
++ Bir blok, yapının öteki platform için *oluşturmadığı* şeyleri de adlandırabilir: en başta, yazıldığı
++ modülün tanımlarını; böylece bir blok ve çevresindeki kod, başka her yerde paylaştıklarını
++ paylaşır. JVM'in derleyicisi her sınıfın yanına, sınıfın üretildiği TASTy'yi bırakır; bu,
++ derleyicinin tanım hakkında, onu hangi platform için yazacağını seçmeden önce bildiği her şeydir.
++ Bağlayıcı programın kendisine verilmemiş bir sınıfa ihtiyaç duyduğunu bulduğunda, rig o sınıfı
++ TASTy'sinden o platform için derler ve hiçbir şey eksik kalmayana dek yeniden bağlar. Bundan dört şey çıkar:
+
+@ 0 12 0 123011401bd3e8861e5c13ac8b8a8656
++ - Yalnızca bloğun ulaştığı şey derlenir; her seferinde bir kaynak dosyanın üst düzey sınıfının tamamı.
++   Büyük bir nesnenin bir metodunu çağıran bir blok, o nesnenin bedelini rig yaşadığı sürece
++   bir kez öder.
++ - Bloğun ulaştığı bir nesne öteki platformda ilklendirilir, dolayısıyla alanları da. Değeri
++   JVM'e ihtiyaç duyan bir alan — bir dosya, bir iş parçacığı, rig'in kendisi — bağlamayı, bağlayıcının
++   neyin eksik olduğuna dair açıklamasıyla durdurur; bir bloğun paylaştıklarını kendine ait bir nesnede tutun.
++ - Böyle bir sınıfta çağrılan bir makro yeniden genişletilir, çünkü TASTy makrolar genişletilmeden
++   önce yazılır; makroya da yapının ona ilk seferde söylediği söylenir.
++ - Kendi nesnesinin dışından çağıramayacağı bir tanımı — örneğin bir pakete özel olanı —
++   çağıran bir blok, onu derleyicinin bloğun yazıldığı nesneye eklediği bir erişimci üzerinden
++   çağırır ve böylece o nesneye ulaşır. Böyle bir tanımı bunun yerine paylaşılan
++   nesneden çağırın.
+
+@ 0 3 0 003abe6c1a37cb180f893b2e77a2aa9b
++ Bir tanımın her platform için farklı yazıldığı yerde, bloğun aldığı öteki platformunkidir:
++ bir blok, bir kod parçasının başka bir yerde ne yaptığını ya da ne kadar sürdüğünü sormanın
++ bir yoludur.
+
+@ 0 4 0 0fd4efde4742920c1b0e9e42a3147a16
++ Bir bloğun ilk dispatch'i derlemesinin ve bağlanmasının bedelini öder; bu birkaç saniyedir ve
++ TASTy'den derlenen her sınıf turu için bir saniye kadar daha fazladır; yürütülebilir bir dosyanın bağlanması
++ daha uzun sürer, optimize edildiğinde daha da uzun. Sonraki her dispatch yalnızca `node`'u,
++ `wasmtime`'ı ya da yürütülebilir dosyayı başlatmanın bedelini öder.
+
 @ 0 1 0 0c1bef4f4f4292c81be890385821b717
 + İçe aktarmaları ve given'ları olmadan, `Jvm` rig'inin tamamı şudur:
 

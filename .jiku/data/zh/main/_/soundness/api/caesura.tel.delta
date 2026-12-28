@@ -6,44 +6,14 @@ jiku 2 language
 +     `caesura.http` 添加了 `construables` 包，并依赖 `gesticulate`。
 +     除 `DsvReader` 外，所有内容都导出到 `soundness` 总括包，而这些选择包会与总括包中同名的包合并。
 
-!   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
-!       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
-!       names comes from parsing under a header-bearing format, or from the case-class
-!       constructor, `Dsv(data, columns)`.
-!   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
-!       A row with no cells — a short positional row, or a header column the row lacks — decodes
-!       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
-!       `Decodable in Dsv`. Both answers are policies chosen in `optionalityOptions`: a strict
-!       `Decodable.Absence in Dsv` raises `Dsv.Error.Reason.Absent` for a missing cell, and a
-!       lenient `Decodable.Fault in Dsv` reads a cell the inner decoder rejects as `Unset`.
-!       The defaults are lenient absence and strict faults. Needs a `Dsv.Format` and a
-!       `Tactic[Dsv.Error]`.
-!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
-!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
-!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
-!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
-!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
-!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
-!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
-!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
-!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
-!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
-!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
-!       decoding continues with `false`.
-!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
-!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
-!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
-!       Each field takes as many cells as its span (`Spannable`): one for a field which is
-!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
-!       a header-bearing format, each field is instead found by the column of its own name,
-!       exactly as the field is spelled, and a field whose column is absent receives an empty
-!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
-!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
-!       decoded cleanly.
+@ 0 7 0 0e49356373070fb70f379df96dde1473
++       `Dsv` 是单独的一行：它的 `#data` 是该行按顺序排列的 `Text` 单元格，而当该行是在带表头的格式下解析时，它的 `#columns` 将每个列名映射到其索引（否则为 `Unset`），它的 `#headings` 则是按列的顺序排列的这些列名。
++       它是 `Sheet` 的行所由组成的值，是 `rows` 从流中产出的值，也是每个行编解码器的 `Form`：能从行中读取的类型是 `Decodable in Dsv`，能写成行的类型是 `Encodable in Dsv`。
+
 @ 0 34 0 14c3d92d9bf3546a01324eea3bcea2b1
 +   entry .apply   由单元格构造一行，单元格以参数或 `Iterable[Text]` 的形式给出
 +       `Dsv(t"a", t"b")` 和 `Dsv(cells)` 构造没有列名的行。
-+       带列名的行来自在带表头的格式下的解析，或来自 case class 构造器 `Dsv(data, columns)`。
++       带列名的行来自在带表头的格式下的解析，或来自 case class 构造器 `Dsv(data, columns)` 或 `Dsv(data, columns, headings)`。
 +   entry .optionalDecodable   解码 `Optional` 字段：缺失的单元格为 `Unset`，存在的单元格由内部类型解码
 +       没有单元格的行——过短的按位置行，或缺少某个表头列的行——解码为 `Unset`；存在的单元格，即使为空，也由内部类型的 `Decodable in Dsv` 解码。
 +       这两种结果都是在 `optionalityOptions` 中选定的方针：严格的 `Decodable.Absence in Dsv` 对缺失的单元格抛出 `Dsv.Error.Reason.Absent`，宽松的 `Decodable.Fault in Dsv` 将内部解码器拒绝的单元格读取为 `Unset`。
@@ -80,51 +50,79 @@ jiku 2 language
 +         字节偏移不可用：解析器读取的是已从字节解码的文本。
 +   entry .Format   分隔格式的约定：表头行、分隔符、引号字符和转义字符
 
-!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-!       scope, and so the one which may read a sheet in parts.
-!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
-!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
-!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
-!       first row is taken as the column names: it is not one of the `#rows`, each row's
-!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
-!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
-!       raised as `Dsv.Error.Reason.MisplacedQuote`.
-!   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
-!       Rows are joined with a line feed, with no trailing one; each row is rendered as
-!       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
-!       written: the sheet's `#columns` are not rendered.
-!   entry .streamable   renders a sheet as a stream of text, one row and a line feed per chunk
-!       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
-!       stream of `Text`.
-!   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
-!       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
-!       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
-!       the `show` rendering.
-!   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
-!       The columns are the sheet's `#columns` where it has them, and otherwise the numbers
-!       `1`, `2`, … up to the width of the first row; each column is collapsible, and a cell
-!       the row lacks is empty.
-!   entry .abstractable   sends a sheet as an HTTP body, as `text/csv`, or `text/tab-separated-values` for a tab delimiter
-!       Needs a `Codepage` to encode the text and a `Dsv.Format`; the media type is chosen from
-!       the delimiter of the sheet's own `#format`.
-!   entry #rows   the rows, in order, each a `Dsv`; the header row is not among them
-!   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
-!   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
-!   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
-!       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
-!       accruing strategy supplies one.
+@ 0 47 0 0eb18fc82394d2b809620b014dd0310d
++     entry #header   第一行是否为列命名
++     entry #delimiter   单元格之间的字符：标准格式中为 `,`、制表符或空格
++     entry #quote   包围含有分隔符、引号或换行的单元格的字符
++     entry #escape   在加引号的单元格中转义引号的字符；每个标准格式中都与 `#quote` 相同
++     entry #Delimiter   作为稳定标识符的分隔符，供模式中使用
++     entry #Quote   作为稳定标识符的引号字符，供模式中使用
++     entry #Escape   作为稳定标识符的转义字符，供模式中使用
++     entry #doublingEscapes   引号是否通过双写来转义：即 `#escape` 是否就是 `#quote`
++   entry .Parallelism   `read[Sheet]` 是否同时用多个任务读取一张长表格
++     detail
++         `read[Sheet]` 在读取之前会询问作用域中的 `Dsv.Parallelism`。
++         默认的 `Sequential` 不拆分任何表格，于是由一个解析器在流到达时从中读取。
++         由 `Dsv.Parallelism(parts, grain)` 创建的，或以 `performanceTuning.parallelDsvParsing` 导入的实例，需要表格的全部文本，因此不是 `Text` 的来源会先被收集起来；它把长度达到两个粒度或以上的文本在看似是行开头的位置切成若干部分，并用作用域中 `Monitor` 的一个任务读取每个部分。
++         从文本的中间无法判断一个换行是结束了一行，还是位于加引号的单元格之内，因此每一处切分都是猜测：每个部分都会一直读到它自己的某一行恰好在后一部分开始之处结束为止，而从加引号的单元格内部开始的部分则由它前面的部分一并读过，不被采用。
++         无论切分落在何处，得到的行都与一个解析器读出的行相同，顺序也相同。
++         含有错位引号的表格会被整体重新读取，因此抛出的 `Dsv.Error` 就是一个解析器所抛出的那些。
++
++         ```scala
++         import soundness.*
++         import dsvFormats.csvFormat
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.cancelProbate
++         import performanceTuning.parallelDsvParsing
++
++         def census(text: Text): Sheet = supervise(text.read[Sheet])
++         ```
++
++         只有 `read[Sheet]` 分部分读取：`rows`、`rowsOf` 和 `read[value in Dsv]` 由一个解析器边读边给出各行。
++     refer caesura.performanceTuning
++     refer caesura.Sheet
++     entry .default   未导入任何实例时作用域中的那一个：`Sequential`
++     entry .Sequential   每张表格都由一个解析器整体读取
++     entry .grain   未另行指定时，一个部分的最小长度（以字符计）：32,768
++         短于两个粒度的表格会被整体读取。
++     entry .apply   一个 `Parallelism`，至多 `parts` 个部分，每个部分都不短于 `grain`，其任务属于作用域中的 `Monitor`
++         除非另行给出，`parts` 为处理器的数量，`grain` 为 `Dsv.Parallelism.grain`。
++         如果表格的粒度数少于 `parts`，就按粒度数分成同样多的部分读取。
++   entry .Redesignation   驼峰式成员名如何映射为表头名，用于动态访问行的单元格
+
+@ 0 12 0 0429238165adaa2a0e0d1db505eb1b42
++     entry #transform   将成员名映射为它应匹配的表头文本
++   entry #data   行的单元格，按顺序排列
++   entry #columns   数据带有表头时，按名称给出的每列索引；否则为 `Unset`
++       为不止一列命名的名称在这里只出现一次，带有它所命名的最后一列的索引；`#headings` 中它出现的次数则与写下的次数相同。
++   entry #headings   行在表头下读取时，按列的顺序排列的列名；否则为 `Unset`
++       即写下时的表头行，因此重复的表头，或两个同为空的表头，都各自在其中。
++       以 `Dsv(data, columns)` 构造的行没有它，其 `#header` 由它的 `#columns` 推算得出。
++   entry #as   将行解码为 `Decodable in Dsv` 的类型，例如任意 case class
++       需要一个 `Tactic[Dsv.Error]`，并通过作用域中的 `Foci[Sheet.Cell]` 进行累积；除非 `Validate[…, Sheet.Cell]` 这样的累积式策略提供了一个，否则使用默认值。
+
+@ 0 11 0 0868da84e0898774059bc075f19c9de4
++   entry #header   行中有列名时，按顺序排列的列名；否则为 `Unset`
++       如果行有 `#headings`，就是它们。
++       否则是 `#columns` 中的每个名称，各在其索引处，没有名称的列则为空名称。
++   entry #apply   读取具名列的单元格，解码为任何 `Decodable in Text` 的类型
++       若行没有列名或没有该列，`row[Int](t"age")` 为 `Unset`，否则为由该类型的 `Decodable in Text` 解码的单元格，后者可能通过其自身的战术抛出错误。
++   entry #selectDynamic   在启用动态访问时，将列的单元格作为成员读取，即 `row.age[Int]`
++       需要 `Dsv is Dynamical`——`import dynamicAccess.dynamicDsv`，或一个 `dynamically[Dsv]:` 块——以及一个将成员名映射为列名的 `Dsv.Redesignation`。
++       结果是 `Optional`，行中没有该列时为 `Unset`。
+
 @ 0 39 0 1adfc833a5f5ac991adf1a949ef633cd
-+   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-+       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-+       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-+       scope, and so the one which may read a sheet in parts.
-+   entry .aggregable   以作用域中的 `Dsv.Format` 将文本读取为 `Sheet`
-+       `read[Sheet]` 背后的 given。
++   entry .aggregable   以作用域中的 `Dsv.Format` 将文本流读取为 `Sheet`
++       对流式来源（例如文件）调用 `read[Sheet]` 时背后的 given。
 +       加引号的单元格可以包含分隔符、换行和双写的引号，并且可以跨越流的多个数据块。
-+       在带表头的格式下，第一行被作为列名：它不在 `#rows` 之中，每一行的 `Dsv#columns` 将名称映射到索引，表格的 `#columns` 列出这些名称。
++       在带表头的格式下，第一行被作为列名：它不在 `#rows` 之中，每一行的 `Dsv#columns` 将名称映射到索引，表格的 `#columns` 列出这些名称，重复的名称按写下的次数出现。
 +       需要一个 `Tactic[Dsv.Error]`，在未加引号的单元格开始之后发现的引号会通过它以 `Dsv.Error.Reason.MisplacedQuote` 抛出。
++       在会拆分表格的 `Dsv.Parallelism` 之下，流会先被收集为一个 `Text`，再像 `.readable` 那样读取；否则就在它到达时读取。
++   entry .readable   以作用域中的 `Dsv.Format` 将 `Text` 读取为 `Sheet`
++       对 `Text` 调用 `read[Sheet]` 时背后的 given；`Text` 全部在内存中，就地读取，得到的表格与 `.aggregable` 从它的流中得到的相同。
++       它会先询问作用域中的 `Dsv.Parallelism`，后者可能分部分读取表格。
++       需要一个 `Tactic[Dsv.Error]`。
 +   entry .showable   以作用域中的 `Dsv.Format` 将表格渲染为分隔文本，每行一行
 +       各行以换行符连接，末尾没有换行符；每一行都像 `Dsv.showable` 那样渲染，只为需要的单元格加引号。
 +       不写出表头：表格的 `#columns` 不会被渲染。
@@ -142,6 +140,18 @@ jiku 2 language
 +   entry #columns   来自表头行的列名，按顺序排列；数据没有表头时为 `Unset`
 +   entry #as   将每一行解码为 `Decodable in Dsv` 的类型，放入 `List`
 +       需要一个 `Tactic[Dsv.Error]` 和一个 `Foci[Sheet.Cell]`；除非累积式策略提供了一个，否则后者使用默认值。
+
+@ 0 1 0 1467235746ded77d0b506fdde01d87da
++ entry .performanceTuning   各个 `Dsv.Parallelism`，每个都是需按名称导入的 given
+
+% 1 1 0 1f39caac2312617506d1e75011d70319
+
+@ 0 6 0 1f31691bc358c29007299fcc48c229cc
++       `read[Sheet]` 是否同时用多个任务读取一张长表格：参见 `Dsv.Parallelism`。
++       不导入时不会这样做。
++   entry .parallelDsvParsing   一个 `Dsv.Parallelism`，部分数与处理器数相同，用于作用域中的 `Monitor`
++       只有在存在 `Monitor` 的地方它才是 given，也就是只在 `supervise` 或某个任务之内；在其他地方默认值仍然有效，表格会被整体读取。
++   entry .sequentialDsvParsing   默认的 `Dsv.Parallelism.Sequential`：在导入了 `parallelDsvParsing` 的地方恢复它
 
 @ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
 +   entry .unchangedRedesignation   成员名保持原样：`targetPerson` 匹配表头 `targetPerson`

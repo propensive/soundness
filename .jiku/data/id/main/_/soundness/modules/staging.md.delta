@@ -3,6 +3,86 @@ jiku 2 language
 @ 0 1 0 16d3a11c401b65ad040983e04d519d35
 + Sintaksisnya adalah sintaksis Scala sendiri. Dalam sebuah makro:
 
+@ 0 9 0 19d76cad1e4e56cf1292fd055b4a3092
++ column  Menjalankan blok
++ column  Hasil dispatch
++ row  `Jvm`  di subproses JVM baru  output
++ row  `Isolation`  di proses yang sama, di bawah classloader yang terisolasi  output
++ row  `Node`  dikompilasi untuk Scala.js dan dijalankan oleh Node, sebagai skrip atau sebagai modul WebAssembly  output
++ row  `Wasmtime`  dikompilasi untuk Scala.js, di-link sebagai komponen WASI dan dijalankan oleh wasmtime  output
++ row  `ScalaNative`  dikompilasi untuk Scala Native, di-link sebagai executable dan dijalankan oleh mesin ini  output
++ row  `Enclave`  dikemas sebagai executable mandiri, untuk tes  sebuah `Enclave.Launcher`
++ row  `Bench`, `Stress`, `Profile`  di JVM terkendali, diukur sebagai [benchmark](../../standards/benchmarking.md)  output
+
+@ 0 1 0 1f17ef73fbf053ce0931d229a2c5c6c5
++ ### Staging untuk platform lain
+
+@ 0 8 0 037343ce4b570a200b40b08ecbfae4fe
++ Sebuah blok tidak harus berjalan di JVM. `Node()` adalah rig yang mengompilasi bloknya untuk
++ Scala.js, me-link-nya menjadi sebuah skrip, dan menjalankan skrip itu di bawah `node` untuk setiap
++ dispatch; `Node(Node.Engine.WebAssembly)` me-link kode yang sama menjadi modul WebAssembly, yang
++ dijalankan oleh mesin WebAssembly milik Node, dan keduanya dapat diberi `flags` untuk `node` itu
++ sendiri. `Wasmtime()` me-link-nya menjadi komponen WASI yang mengekspor `wasi:cli/run`, dan
++ menjalankannya di bawah `wasmtime`; ia dapat diberi `Wasi.World` sebagai sasaran link, dan memiliki
++ satu miliknya sendiri yang mengimpor setiap antarmuka yang backend WASI-nya dimiliki Soundness.
++ Sebuah blok di-dispatch ke yang mana pun di antaranya sebagaimana ke `Jvm`, dan nilai-nilai yang
++ di-splice serta hasilnya menyeberang sebagai JSON. Ketiganya adalah `SjsirRig`.
+
+@ 0 5 0 02a2a5d88d6e7ce015f388204a6c4e49
++ `ScalaNative()` sebaliknya mengompilasi bloknya untuk Scala Native, me-link-nya menjadi executable
++ untuk mesin tempat program berjalan, dan menjalankannya; ia membutuhkan `clang`, dan dapat diberi
++ pengaturan linker, seperti `nativeOptions.mode.releaseFast` untuk kode yang hendak diukur. Ia dan
++ sebuah `SjsirRig` masing-masing adalah `LinkedRig`, yang melakukan segalanya kecuali memilih
++ platform dan menjalankan program.
+
+@ 0 10 0 04c3890fff03a3db120b1e4616ae0be6
++ Blok itu dikompilasi untuk kedua kalinya, untuk platform yang bukan tempat berjalannya program yang
++ memuatnya, dan di-link dengan apa yang disebutnya *di sana*. Untuk dependensi program, itu berarti
++ build Scala.js-nya, atau build Scala Native-nya, dan bukan kelas-kelas yang telah dimuat JVM. Tidak
++ ada apa pun dalam program yang sedang berjalan yang tahu di mana semua itu berada. Build-nya tahu,
++ dan menyatakannya dalam sebuah manifes yang namanya ia berikan kepada kompiler, yang dibaca oleh
++ sebuah nilai `Counterparts`: nilai itu ditemukan, di tempat sebuah rig dibuat, oleh sebuah makro
++ yang mengambil nama manifes dari pengaturan kompiler. Karena itu sebuah build harus dimintai
++ dependensi di universe yang lain selain di universe ini. Dalam build Fury, itu berupa baris
++ `cross sjsir` di bawah setiap `include` yang dibutuhkan blok, atau baris `cross nir` untuk Scala
++ Native. Scala Native ditulis oleh sebuah plugin kompiler, sehingga manifesnya juga memiliki baris
++ `plugin` yang menyatakan di mana plugin itu berada.
+
+@ 0 6 0 17c84b607a09f51016f0d74cad3e25b8
++ Sebuah blok juga boleh menyebut apa yang *belum* dibuat build untuk platform lain itu: terutama
++ definisi-definisi modul tempat blok itu ditulis, sehingga sebuah blok dan kode di sekitarnya
++ berbagi apa yang mereka bagi di tempat lain mana pun. Kompiler JVM meninggalkan di samping setiap
++ kelas TASTy asal pembuatannya, yaitu segala yang diketahui kompiler tentang definisi itu sebelum ia
++ memilih platform sasaran penulisannya. Ketika linker mendapati program membutuhkan kelas yang tidak
++ diberikan kepadanya, rig mengompilasi kelas itu untuk platform tersebut dari TASTy-nya, dan me-link
++ lagi, hingga tidak ada yang kurang. Empat hal mengikutinya:
+
+@ 0 12 0 123011401bd3e8861e5c13ac8b8a8656
++ - Hanya apa yang dijangkau blok yang dikompilasi, dan satu kelas tingkat atas sebuah berkas sumber
++   sekaligus. Blok yang memanggil metode sebuah objek besar membayar untuk objek itu satu kali,
++   selama rig itu ada.
++ - Objek yang dijangkau blok diinisialisasi di platform lain itu, demikian pula field-field-nya.
++   Field yang nilainya membutuhkan JVM — berkas, thread, rig itu sendiri — menghentikan link, dengan
++   keterangan linker tentang apa yang kurang; simpanlah apa yang dibagi sebuah blok dalam objek
++   tersendiri.
++ - Makro yang dipanggil dalam kelas semacam itu diekspansi lagi, karena TASTy ditulis sebelum makro
++   diekspansi, dan diberi tahu apa yang diberitahukan build kepadanya pada kali pertama.
++ - Blok yang memanggil definisi yang tidak dapat dipanggilnya dari luar objeknya sendiri — misalnya
++   yang privat bagi sebuah paket — memanggilnya melalui aksesor yang ditambahkan kompiler ke objek
++   tempat blok itu ditulis, dan dengan demikian menjangkau objek itu. Panggillah definisi semacam
++   itu dari objek bersama.
+
+@ 0 3 0 003abe6c1a37cb180f893b2e77a2aa9b
++ Bila sebuah definisi ditulis berbeda untuk setiap platform, yang diperoleh blok adalah milik
++ platform lain itu: sebuah blok adalah cara menanyakan apa yang dilakukan sepotong kode, atau berapa
++ lama waktu yang dibutuhkannya, di tempat lain.
+
+@ 0 4 0 0fd4efde4742920c1b0e9e42a3147a16
++ Dispatch pertama sebuah blok membayar kompilasi dan link-nya, yaitu beberapa detik, dan kira-kira
++ sedetik lagi untuk setiap putaran kelas yang dikompilasi dari TASTy; sebuah executable butuh waktu
++ lebih lama untuk di-link, dan lebih lama lagi bila dioptimalkan. Setiap dispatch berikutnya hanya
++ membayar untuk memulai `node`, `wasmtime`, atau executable itu.
+
 @ 0 1 0 0c1bef4f4f4292c81be890385821b717
 + Tanpa impor dan given-nya, rig `Jvm` selengkapnya adalah:
 

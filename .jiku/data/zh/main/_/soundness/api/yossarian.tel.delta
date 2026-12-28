@@ -1,7 +1,48 @@
 jiku 2 language
 
+@ 0 43 0 1ae143e289f6b52318e52cc30a8020f6
++         新终端的状态中，光标位于 `Prim`，样式为默认 `Pty.Style`，焦点开启，所有模式关闭；`Pty.apply` 把 `scrollBottom` 设为最后一行。
++     entry #cursor               光标的位置，即指向逐行读取的屏幕的单元格索引
++     entry #savedCursor          由 `CSI s` 或 `ESC 7` 保存、由 `CSI u` 或 `ESC 8` 恢复的位置
++     entry #savedStyle           由 `ESC 7`（`DECSC`）随光标保存、由 `ESC 8` 恢复的样式
++     entry #savedLink            由 `ESC 7`（`DECSC`）随光标保存、由 `ESC 8` 恢复的超链接
++     entry #style                下一个写入的字符将采用的样式，即 `SGR` 序列留下的样式
++     entry #focusDetectionMode   程序是否通过 `CSI ? 1004 h` 要求获知焦点变化
++     entry #focus                终端是否拥有焦点，以 `CSI I` 和 `CSI O` 最后的设置为准
++     entry #bracketedPasteMode   括号粘贴是否由 `CSI ? 2004 h` 开启
++     entry #hideCursor           程序是否通过 `CSI ? 25 l`（`DECTCEM`）隐藏了光标
++     entry #title                窗口标题，以 `OSC 0` 或 `OSC 2` 最后的设置为准
++     entry #link                 下一个写入的字符将携带的超链接，由 `OSC 8` 设置
++         没有打开的链接时为空：`OSC 8 ; ; url` 打开一个链接，不带 URL 的 `OSC 8` 关闭它。
++         链接打开期间写入的每个单元格都携带该 URL，用 `Screen#link` 读取。
++     entry #scrollTop            滚动区域的第一行，由 `CSI r`（`DECSTBM`）设置
++     entry #scrollBottom         滚动区域的最后一行，由 `CSI r`（`DECSTBM`）设置
++     entry #pendingWrap          光标是否停在最后一列，等待在下一个字符处换行
++     entry #mainScreen           主屏幕，在显示备用屏幕期间被搁置，否则为 `Unset`
++         进入备用屏幕（`CSI ? 1049 h`、`? 1047 h` 或 `? 47 h`）时把主屏幕存放在这里并清空显示；离开时把主屏幕恢复原样。
++         模式 1049 还会在 `#mainCursor` 中保存和恢复光标。
++     entry #mainCursor           主屏幕的光标，在通过模式 1049 进入备用屏幕时保存
++     entry #pending              上一次输入末尾的不完整转义序列，下次继续处理
++         从终端读取的输出以块的形式到达，块可能在转义序列中途结束；`Pty#consume` 把未完成的部分保留在这里，并把它加在下一次输入之前，因此无论输出如何划分，屏幕都相同。
++   entry #buffer   屏幕：由字素、样式和超链接组成的 `Screen[Pty.Style]`，逐单元格
++       用 `char`、`grapheme`、`style` 和 `link` 读取单元格，它们都依次以 `Ordinal` 接受列和行；或者用 `render` 读取整个屏幕。
++       该缓冲区是一个冻结的屏幕，类型为 `Screen[Pty.Style]^{}`：它可以读取而不能写入，因此从较早的 `consume` 保留下来的 `Pty` 永远不会改变。
++       `buffer.copy()` 给出一个可以写入的屏幕。
++   entry #state    终端在屏幕之外的设置：一个 `Pty.State`
++   entry #output   终端放置设备查询回复的中继
++       光标位置报告（`CSI 6 n`）放置 `ESC [ row ; column R`，主设备属性查询（`CSI c`）放置 `ESC [ ? 1 ; 2 c`，次设备属性查询（`CSI > c`）放置 `ESC [ > 0 ; 0 ; 0 c`。
++       从同一次 `Pty.apply` 派生的所有状态共享这个中继，因此它持有迄今为止的所有回复。
++       以 `#stream` 读取它；如果需要一次取得全部内容，先对它调用 `stop()`。
++   entry #stream   终端对设备查询的回复，作为惰性文本流
++       `#output` 作为 `Chain[Text]` 的视图，在被强制求值时拉取回复。
++       要读取迄今为止的每个回复，先停止中继，否则该链会等待更多内容：
+
 @ 0 1 0 01d79cccd630b14a13313828f51b1606
 +           label 新单元格：两种颜色都是默认值
+
+@ 0 5 0 04767ed54073151e1d152440930c2e54
++       与 `Pty` 不同，`Screen` 是可变的，并且拥有自己的单元格：`set` 和 `scroll` 原地改变它，它们是 `update` 方法，因此需要 `Screen(width, height)` 和 `copy` 所返回的独占引用 `Screen[styling]^`。
++       作为值保留的屏幕（如 `Pty` 保留它自己的屏幕那样）会用 `caps.freeze` 冻结为 `Screen[styling]^{}`，此后只能读取。
 
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       不供作为前缀直接使用：`Screen` 从这里导出到 `yossarian` 包，`Style` 导出到 `Pty` 的伴生对象，而样式扩展方法（`bold`、`foreground`、…）无需导入即可作用于任何 `Pty.Style`。
@@ -15,3 +56,54 @@ jiku 2 language
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   默认样式：黑底白字，两种颜色都标记为默认值
 +     entry .Bits   读写样式中一个 24 位颜色字段
+
+@ 0 26 0 084ff70514b86e1a07fbb40a28a9abc6
++         类 `Screen[styling]`，对每个单元格持有的样式泛型。
++         它在 `yossarian` 包下的页面有完整说明；其成员在这里。
++     entry .apply   给定宽度和高度的空白屏幕，使用给定的空白样式或默认 `Pty.Style`
++         `Screen(width, height, blank)` 以样式 `blank` 的空格填充每个单元格，因滚动而腾空的单元格也采用这一样式；它需要该样式类型的 `ClassTag`。
++         `Screen(width, height)` 是终端模拟器的屏幕，一个以默认 `Pty.Style` 清空的 `Screen[Pty.Style]`。
++     entry #width     列数
++     entry #capacity  单元格数，即宽度乘以高度
++     entry #height    行数
++     entry #offset    按列和行给出的单元格索引，指向逐行读取的屏幕
++     entry #style     某列某行单元格的样式
++     entry #link      某列某行单元格的超链接，没有时为空文本
++     entry #grapheme  某列某行单元格中的字素，宽字素的后半部分为空
++     entry #char      某列某行单元格的第一个字符，宽字素的后半部分为空格
++         便于对窄文本作断言：持有组合序列或表情符号的单元格只给出其第一个 `Char`，因此这些情况请使用 `#grapheme`。
++     entry #isWideTrailing   该单元格是否为宽字素的后半部分，该字素位于其左侧单元格
++     entry #line      整个屏幕作为一行，位于一个独立的屏幕中
++     entry #render    屏幕的文本，各行以换行符连接，宽字素只出现一次
++         每一行都完整渲染，包括末尾的空格，因此持有 `hi` 的十列行渲染为 `hi` 后跟八个空格。
++     entry #find      文本在屏幕上首次出现处的单元格，作为单行屏幕，或者为 `Unset`
++         把屏幕作为一行来搜索，因此匹配可以从一行末尾延续到下一行。
++         结果是一个冻结的屏幕，持有所匹配单元格样式和链接的副本，因此测试可以找到一个词并检查它是如何绘制的：
+
+@ 0 32 0 1c63f0e611b59b02000c17bf5557fd85
++     entry #styles    每个单元格样式的冻结副本，逐行读取
++     entry #scroll    把屏幕或某个区域的行上移若干行，为负数时下移
++         `scroll(n)` 滚动整个屏幕，`scroll(n, top, bottom)` 滚动从 `top` 到 `bottom`（含）的行；露出的行以空白单元格填充。
++         它原地改变屏幕，是一个 `update` 方法。
++         滚出的行被丢弃：没有回滚缓冲区。
++     entry #set       原地把字素、样式和超链接写入单元格
++         按列和行定位，或按单元格索引定位；屏幕被原地改变。
++         它是一个 `update` 方法。
++     entry #copy      屏幕的独立副本，之后对任一方的写入都不影响另一方
++         无论它由怎样的屏幕生成，该副本都是独占的，即 `Screen[styling]^`：冻结的屏幕正是通过它来写入的。
++   entry .bold                样式是否为粗体，由 `SGR 1` 设置，由 `SGR 21` 或 `22` 清除
++   entry .italic              样式是否为斜体，由 `SGR 3` 设置，由 `SGR 23` 清除
++   entry .blink               样式是否闪烁，由 `SGR 5` 设置，由 `SGR 25` 清除
++   entry .faint               样式是否为暗淡，由 `SGR 2` 设置，由 `SGR 22` 清除
++   entry .conceal             样式是否隐藏，由 `SGR 8` 设置，由 `SGR 28` 清除
++   entry .strike              样式是否带删除线，由 `SGR 9` 设置，由 `SGR 29` 清除
++   entry .underline           样式是否带下划线，由 `SGR 4` 设置，由 `SGR 24` 清除
++   entry .reverse             样式是否交换其颜色，由 `SGR 7` 设置，由 `SGR 27` 清除
++   entry .foreground          样式的前景色，作为 `Chroma`
++       当 `defaultForeground` 为 true 时，这只是本模拟器为终端默认值显示的颜色（白色），渲染器可以换成自己的颜色。
++   entry .background          样式的背景色，作为 `Chroma`
++       当 `defaultBackground` 为 true 时，这只是本模拟器为终端默认值显示的颜色（黑色），渲染器可以换成自己的颜色。
++   entry .defaultForeground   样式的前景色是否为终端的默认值，而不是输出设置的颜色
++       对新单元格以及在 `SGR 0` 或 `SGR 39` 之后为 true；设置任何前景色之后为 false，即使它与默认色度相同。
++   entry .defaultBackground   样式的背景色是否为终端的默认值，而不是输出设置的颜色
++       对新单元格以及在 `SGR 0` 或 `SGR 49` 之后为 true；设置任何背景色之后为 false，即使它与默认色度相同。

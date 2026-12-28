@@ -1,3 +1,10 @@
 jiku 2 language
 
-% 0 1 0 17e37ee56be6c90a1f60c2c5cdedcedc
+@ 0 5 0 16cc87641e56fd92090c245b5d9224d8
++ `Confluence`, her girdi için bir pompa çalıştırarak birkaç akışı varış sırasına göre tek bir akışta
++ birleştirir. Yavaş bir tüketici her girdiye geri basınç uygular ve birleşik akış, hepsi bittiğinde
++ biter. Her girdi bir `Stream.Source` olarak verilir; pompası okuduğu akışı ondan
++ açar. [Eşzamanlılıktan](concurrency.md) yararlandığı için denetlenen bir kapsamın
++ içinde çalışır:
+
+% 0 3 0 1dd3df2ff6b9ac9f08b50bf322fb59b7

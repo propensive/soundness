@@ -1,21 +1,46 @@
 jiku 2 language
 
-!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
-!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
-@ 0 6 0 06bd9b47a53376441801b5ea6491d595
-+     该库是单一的、仅限 JVM 的源集 `larceny.plugin`，它依赖 Scala 编译器，
-+     而在 Soundness 中只依赖 `proscenium` 前导部分。
-+     `Subcompiler`、`demilitarize`、`procrastinate` 和两个插件类被导出到 `soundness` 总括包。
+@ 0 8 0 1e96c4b6054798bb1252e62e8a4cd15f
++     该库是一个编译器插件，没有它，`demilitarize` 什么也不做：对于每个其源码使用了它的编译，都必须启用该插件，方法是把它的 jar 以 `-Xplugin:<path to the larceny plugin jar>` 传给编译器（该 jar 的 `plugin.properties` 指明 `larceny.LarcenyPlugin`）。
++     该插件作为独立的制品发布，而不在 Soundness 的捆绑包中，因为一个 `-Xplugin` jar 必须恰好声明一个插件。
++     `demilitarize` 和 `Subcompiler.Diagnostic` 都是普通的符号，位于 `larceny.core` 中，后者必须位于编译类路径上，并在测试运行时位于测试的类路径上。
++     Soundness 自己的测试模块两者都会添加。
 
-! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
-!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
-!     block's source text and the classpath, so that the code is compiled when the program runs
-!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 11 0 0d49e8217818ea7b1f88df082f0814de
++     该插件在解析之后、类型检查之前运行。
++     对于每个包含 `demilitarize` 块的编译单元，它会在一个子编译中再次编译同一份源码，使用相同的类路径和相同的语言设置、前导（`-Yimports`、`-Yno-predef`）、`-Ycc-new`、`-Z` 特性（但 `-Zbolt-codes` 和 `-Zsemantic-diagnostics` 除外，它们只改变诊断信息的呈现方式）、`-preview`、警告标志（`-deprecation`、`-feature`、`-unchecked`、`-Wall`、`-Wunused`、`-Wconf`）以及其他插件，但不包括它自己。
++     位置落在每个块内的诊断信息会被捕获，并在主编译中替换为构造相应 `Subcompiler.Diagnostic` 值的代码；类型检查随后只看到这些构造，因此只要 `demilitarize` 块之外没有错误，构建就会成功。
++     `-Werror` 被刻意地不传播，因此警告会作为警告被捕获。
+
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
++     该库有两个源集。
++     `larceny.core` 包含测试所读取的东西，即 `demilitarize`、`procrastinate` 以及带有 `Diagnostic` 的 `Subcompiler`：在 Soundness 中它只依赖 `proscenium` 前导部分，并且为每个平台构建，这样在 JVM 上编译的套件就能在其库能运行的任何地方运行。
++     `larceny.plugin` 包含插件，它依赖 Scala 编译器，因而仅用于 JVM：两个插件类和 `Subcompilation`。
++     它们全都被导出到 `soundness` 总括包。
+
 @ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
-+ entry .procrastinate   通过 `Subcompiler` 把一段源码的编译推迟到运行时
-+     插件把 `procrastinate(code)` 改写为对 `Subcompiler` 的调用，携带该块的源文本和类路径，从而使代码在程序运行时编译，而不是在构建时编译。
++ entry .procrastinate   通过 `Subcompilation` 把一段源码的编译推迟到运行时
++     插件把 `procrastinate(code)` 改写为对 `Subcompilation` 的调用，携带该块的源文本和类路径，从而使代码在程序运行时编译，而不是在构建时编译。
 +     没有插件时，它返回其参数。
+
+@ 0 8 0 141aed06194ad9b10a5192028edda1d5
++       不供直接使用。
++       一个名为 `errorcap` 的阶段，在 `parser` 之后、`typer` 之前运行，它收集一个单元中每个 `demilitarize` 块的区域，在该单元的源码上运行 `Subcompilation`，并把每个块改写为构造其所捕获的 `Subcompiler.Diagnostic` 的代码。
++   entry .isLarceny   一个 `-Xplugin` 路径（jar 或目录）是否就是 larceny 插件本身
++       从该路径的 `plugin.properties` 中读取；插件借此把自己排除在自己的子编译之外，否则会无限递归。
++   entry #phaseName   该阶段的名称，`errorcap`
+
+@ 0 1 0 14bce18f421a9f101f55c51327000eb7
++ entry .Subcompiler   子编译所报告的内容，以测试所读取的值的形式给出
+
+% 1 1 0 0c1d26571bb66712083c070c8a784ee2
+
+@ 0 4 0 1f1b46b4fa0ca61e1492286995db2da2
++       持有 `Diagnostic`，即 `demilitarize` 为每条捕获的诊断信息所返回的值。
++       这些值由插件在编译套件的地方生成，并在套件运行的任何地方被读取；生成它们的编译是 `Subcompilation`。
++   entry .Diagnostic   `demilitarize` 捕获的一条诊断信息：其原因、消息、位置和严重程度
+
+% 1 1 0 18745f34c8dff5350d26f25445be599c
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -23,14 +48,30 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-!           nothing of Soundness's above the `proscenium` prelude.
-!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
-!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
 @ 0 5 0 151870cf080935a60c93b805fa401768
 +           一个枚举，其情形与 Scala 编译器的诊断级别一一对应，
 +           命名与 `anthology.Compiler.Importance` 的情形相同。
-+           之所以在这里重新声明，是因为插件不依赖 Soundness 中 `proscenium` 前导部分之上的任何部分。
++           之所以在这里重新声明，是因为 larceny 不依赖 Soundness 中 `proscenium` 前导部分之上的任何部分。
 +       entry .apply   编译器诊断级别对应的重要程度，未知级别视为 `Error`
 +     entry .Reason   编译器对诊断信息种类的标识符，例如 `TypeMismatch`
+
+@ 0 22 0 196357369701e33b044f65a2febbeeec
++     entry .Id   按 `Diagnostic.Reason` 匹配 `Diagnostic` 的提取器
++         `case Subcompiler.Diagnostic.Id(reason) =>` 绑定错误的原因；它总是匹配。
++         它以前是 `CompileError.Id`，再早之前是单独的类型 `CompileErrorId`。
++     entry #reason   编译器对诊断信息种类的标识符，类型为 `Diagnostic.Reason`
++     entry #message   诊断信息的完整文本，与编译器所写的一致
++     entry #focus   诊断信息的位置所覆盖的源码文本
++     entry #start   诊断信息的范围在源文件中起始处的偏移量
++     entry #offset   诊断信息的点距其范围起始处的距离
++     entry #importance   诊断信息是错误、警告还是提示信息
++     entry #point   诊断信息的点在源文件中的偏移量：`#start` 加上 `#offset`
++     entry #warning   诊断信息是否为警告
++     entry #error   诊断信息是否为错误
++
++ entry .Subcompilation   编译一份源码并收集其诊断信息的子编译
++   hidden
++   detail
++       不供直接使用。
++       `.compile` 用一个全新的编译器编译一份源码，把每个诊断信息收集为 `Subcompiler.Diagnostic`；给定区域时，它会把每个含有错误的区域清空并重新编译，直到不再出现新的错误，从而使一个块的错误无法掩盖另一个块的诊断信息。
++   entry .compile   编译一份源码，并以 `Diagnostic` 的形式返回其诊断信息

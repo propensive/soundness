@@ -1,7 +1,62 @@
 jiku 2 language
 
+@ 0 43 0 1ae143e289f6b52318e52cc30a8020f6
++         Stan świeżego terminala ma kursor na `Prim`, domyślny `Pty.Style`, włączoną aktywność i
++         wszystkie tryby wyłączone; `Pty.apply` ustawia `scrollBottom` na ostatni wiersz.
++     entry #cursor               pozycja kursora jako indeks komórki w ekranie odczytywanym wiersz po wierszu
++     entry #savedCursor          pozycja zapisana przez `CSI s` lub `ESC 7`, przywracana przez `CSI u` lub `ESC 8`
++     entry #savedStyle           styl zapisany wraz z kursorem przez `ESC 7` (`DECSC`), przywracany przez `ESC 8`
++     entry #savedLink            hiperłącze zapisane wraz z kursorem przez `ESC 7` (`DECSC`), przywracane przez `ESC 8`
++     entry #style                styl, który przyjmie następny zapisany znak, taki, jaki pozostawiły sekwencje `SGR`
++     entry #focusDetectionMode   czy program poprosił o powiadamianie o zmianach aktywności, przez `CSI ? 1004 h`
++     entry #focus                czy terminal jest aktywny, jak ostatnio ustawiły `CSI I` i `CSI O`
++     entry #bracketedPasteMode   czy wklejanie w nawiasach jest włączone, przez `CSI ? 2004 h`
++     entry #hideCursor           czy program ukrył kursor, przez `CSI ? 25 l` (`DECTCEM`)
++     entry #title                tytuł okna, jak ostatnio ustawiły `OSC 0` lub `OSC 2`
++     entry #link                 hiperłącze, które poniesie następny zapisany znak, ustawione przez `OSC 8`
++         Puste, gdy żadne łącze nie jest otwarte: `OSC 8 ; ; url` otwiera je, a `OSC 8` bez
++         URL-a je zamyka. Każda komórka zapisana, gdy jest otwarte, niesie ten URL, odczytywany
++         przez `Screen#link`.
++     entry #scrollTop            pierwszy wiersz regionu przewijania, ustawiony przez `CSI r` (`DECSTBM`)
++     entry #scrollBottom         ostatni wiersz regionu przewijania, ustawiony przez `CSI r` (`DECSTBM`)
++     entry #pendingWrap          czy kursor czeka w ostatniej kolumnie, by zawinąć przy następnym znaku
++     entry #mainScreen           ekran główny, odłożony na bok, gdy pokazywany jest ekran alternatywny, lub `Unset`
++         Wejście na ekran alternatywny (`CSI ? 1049 h`, `? 1047 h` lub `? 47 h`) zapisuje tu
++         ekran główny i czyści wyświetlacz; wyjście z niego przywraca ekran główny w poprzednim
++         stanie. Tryb 1049 zapisuje i przywraca także kursor, w `#mainCursor`.
++     entry #mainCursor           kursor ekranu głównego, zapisywany przy wejściu na ekran alternatywny w trybie 1049
++     entry #pending              niekompletna sekwencja sterująca na końcu ostatniego wejścia, wznawiana następnym razem
++         Wyjście odczytywane z terminala przychodzi w porcjach, które mogą się kończyć w połowie
++         sekwencji sterującej; `Pty#consume` przechowuje tu niedokończoną część i dołącza ją na
++         początku następnego wejścia, więc ekran jest taki sam niezależnie od tego, jak
++         podzielono wyjście.
++   entry #buffer   ekran: `Screen[Pty.Style]` grafemów, stylów i hiperłączy, komórka po komórce
++       Komórkę odczytuje się przez `char`, `grapheme`, `style` i `link`, z których każde
++       przyjmuje kolumnę, a potem wiersz jako `Ordinal`, a cały ekran – przez `render`. Bufor
++       jest zamrożonym ekranem, typu `Screen[Pty.Style]^{}`: można go czytać, ale nie zapisywać,
++       więc `Pty` zachowany z wcześniejszego `consume` nigdy się nie zmienia. `buffer.copy()`
++       daje ekran, do którego można pisać.
++   entry #state    ustawienia terminala poza ekranem: `Pty.State`
++   entry #output   przekaźnik, na który terminal kładzie swoje odpowiedzi na zapytania o urządzenie
++       Raport pozycji kursora (`CSI 6 n`) kładzie `ESC [ row ; column R`, zapytanie o główne
++       atrybuty urządzenia (`CSI c`) kładzie `ESC [ ? 1 ; 2 c`, a o drugorzędne (`CSI > c`) –
++       `ESC [ > 0 ; 0 ; 0 c`. Przekaźnik jest współdzielony przez każdy stan wyprowadzony z
++       jednego `Pty.apply`, więc przechowuje wszystkie dotychczasowe odpowiedzi. Odczytuje się
++       go jako `#stream`, po wywołaniu na nim `stop()`, jeśli potrzebna jest od razu całość.
++   entry #stream   odpowiedzi terminala na zapytania o urządzenie, jako leniwy strumień tekstu
++       Widok `#output` jako `Chain[Text]`, który pobiera odpowiedzi w miarę wymuszania. Aby
++       odczytać wszystkie dotychczasowe odpowiedzi, należy najpierw zatrzymać przekaźnik,
++       inaczej łańcuch czeka na kolejne:
+
 @ 0 1 0 01d79cccd630b14a13313828f51b1606
 +           label Świeża komórka: oba kolory są domyślne
+
+@ 0 5 0 04767ed54073151e1d152440930c2e54
++       W odróżnieniu od `Pty`, `Screen` jest mutowalny i jest właścicielem swoich komórek: `set`
++       i `scroll` zmieniają go w miejscu i są metodami `update`, więc potrzebują referencji na
++       wyłączność `Screen[styling]^`, którą zwracają `Screen(width, height)` i `copy`. Ekran
++       przechowywany jako wartość, tak jak `Pty` przechowuje własny, jest zamrażany przez
++       `caps.freeze`, jako `Screen[styling]^{}`, i można go wtedy tylko czytać.
 
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       Nie do bezpośredniego użytku jako prefiks: `Screen` jest stąd eksportowany do pakietu
@@ -17,3 +72,66 @@ jiku 2 language
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   styl domyślny: biały na czarnym, z obydwoma kolorami oznaczonymi jako domyślne
 +     entry .Bits   odczytuje i zapisuje jedno 24-bitowe pole koloru stylu
+
+@ 0 26 0 084ff70514b86e1a07fbb40a28a9abc6
++         Klasa `Screen[styling]`, generyczna względem stylu, który przechowuje każda komórka.
++         Jej strona w pakiecie `yossarian` zawiera pełny opis; tu znajdują się jej składowe.
++     entry .apply   pusty ekran o zadanej szerokości i wysokości, z podanym pustym stylem lub domyślnym `Pty.Style`
++         `Screen(width, height, blank)` wypełnia każdą komórkę spacją w stylu `blank`, który jest
++         też stylem przyjmowanym przez komórkę zwolnioną przez przewijanie; wymaga `ClassTag`
++         dla typu stylu. `Screen(width, height)` to ekran emulatora terminala, `Screen[Pty.Style]`
++         wypełniony domyślnym `Pty.Style`.
++     entry #width     liczba kolumn
++     entry #capacity  liczba komórek, szerokość razy wysokość
++     entry #height    liczba wierszy
++     entry #offset    indeks komórki, według kolumny i wiersza, w ekranie odczytywanym wiersz po wierszu
++     entry #style     styl komórki w danej kolumnie i wierszu
++     entry #link      hiperłącze komórki w danej kolumnie i wierszu lub pusty tekst, jeśli go nie ma
++     entry #grapheme  grafem w komórce w danej kolumnie i wierszu, pusty dla tylnej połowy szerokiego grafemu
++     entry #char      pierwszy znak komórki w danej kolumnie i wierszu lub spacja dla tylnej połowy szerokiego grafemu
++         Udogodnienie do asercji na wąskim tekście: komórka zawierająca sekwencję łączącą lub
++         emoji daje tylko swój pierwszy `Char`, więc dla takich należy używać `#grapheme`.
++     entry #isWideTrailing   czy komórka jest tylną połową szerokiego grafemu przechowywanego w komórce po jej lewej stronie
++     entry #line      cały ekran jako jeden wiersz, w osobnym ekranie
++     entry #render    tekst ekranu, wiersze połączone znakami nowego wiersza, z szerokimi grafemami występującymi raz
++         Każdy wiersz jest przedstawiany w całości, łącznie z końcowymi spacjami, więc wiersz o
++         dziesięciu kolumnach zawierający `hi` przedstawia się jako `hi`, a po nim osiem spacji.
++     entry #find      komórki, w których tekst pojawia się po raz pierwszy na ekranie, jako jednowierszowy ekran, lub `Unset`
++         Przeszukuje ekran odczytywany jako jeden wiersz, więc dopasowanie może przechodzić z
++         końca jednego wiersza na następny. Wynik jest zamrożonym ekranem zawierającym kopie
++         stylów i łączy dopasowanych komórek, więc test może znaleźć słowo i sprawdzić, jak
++         zostało narysowane:
+
+@ 0 32 0 1c63f0e611b59b02000c17bf5557fd85
++     entry #styles    zamrożona kopia stylu każdej komórki, odczytywana wiersz po wierszu
++     entry #scroll    przesuwa wiersze ekranu lub regionu w górę o pewną liczbę wierszy lub w dół, jeśli jest ujemna
++         `scroll(n)` przewija cały ekran, a `scroll(n, top, bottom)` wiersze od `top` do `bottom`
++         włącznie; odsłonięte wiersze są wypełniane pustymi komórkami. Zmienia ekran w miejscu
++         i jest metodą `update`. Przewinięte wiersze są odrzucane: nie ma historii
++         przewijania.
++     entry #set       zapisuje grafem, styl i hiperłącze w komórce, w miejscu
++         Adresowana kolumną i wierszem lub indeksem komórki; ekran jest zmieniany w miejscu.
++         Metoda `update`.
++     entry #copy      niezależna kopia ekranu, na którą późniejsze zapisy do żadnego z nich nie wpływają
++         Kopia jest na wyłączność, `Screen[styling]^`, niezależnie od ekranu, z którego
++         powstała: w ten sposób pisze się do zamrożonego ekranu.
++   entry .bold                czy styl jest pogrubiony; ustawiane przez `SGR 1`, czyszczone przez `SGR 21` lub `22`
++   entry .italic              czy styl jest kursywą; ustawiane przez `SGR 3`, czyszczone przez `SGR 23`
++   entry .blink               czy styl miga; ustawiane przez `SGR 5`, czyszczone przez `SGR 25`
++   entry .faint               czy styl jest przyciemniony; ustawiane przez `SGR 2`, czyszczone przez `SGR 22`
++   entry .conceal             czy styl jest ukryty; ustawiane przez `SGR 8`, czyszczone przez `SGR 28`
++   entry .strike              czy styl jest przekreślony; ustawiane przez `SGR 9`, czyszczone przez `SGR 29`
++   entry .underline           czy styl jest podkreślony; ustawiane przez `SGR 4`, czyszczone przez `SGR 24`
++   entry .reverse             czy styl zamienia swoje kolory; ustawiane przez `SGR 7`, czyszczone przez `SGR 27`
++   entry .foreground          kolor pierwszego planu stylu, jako `Chroma`
++       Gdy `defaultForeground` jest prawdą, jest to jedynie kolor, który ten emulator pokazuje
++       dla koloru domyślnego terminala (biały), a renderer może go zastąpić własnym.
++   entry .background          kolor tła stylu, jako `Chroma`
++       Gdy `defaultBackground` jest prawdą, jest to jedynie kolor, który ten emulator pokazuje
++       dla koloru domyślnego terminala (czarny), a renderer może go zastąpić własnym.
++   entry .defaultForeground   czy pierwszy plan stylu jest kolorem domyślnym terminala, a nie kolorem ustawionym przez wyjście
++       Prawda dla świeżej komórki oraz po `SGR 0` lub `SGR 39`; fałsz po ustawieniu
++       jakiegokolwiek koloru pierwszego planu, nawet równego chromie koloru domyślnego.
++   entry .defaultBackground   czy tło stylu jest kolorem domyślnym terminala, a nie kolorem ustawionym przez wyjście
++       Prawda dla świeżej komórki oraz po `SGR 0` lub `SGR 49`; fałsz po ustawieniu
++       jakiegokolwiek koloru tła, nawet równego chromie koloru domyślnego.

@@ -37,6 +37,25 @@ jiku 2 language
 +       d'aucun import de ce genre. Les mises à jour plus profondes s'écrivent avec
 +       `json.lens(_.a.b = …)` du package `optics`.
 
+@ 0 11 0 076f5067975e929f00d7aadf37c90729
++     detail
++         L'instance `Aggregable by Data` qui analyse toute source lue en flux — `Text`, `Data`, un
++         fichier, un corps de réponse — en un `Json`. Elle nécessite une `Tactic[Parse.Error]`,
++         levée sur une entrée malformée avec la ligne et la colonne de la faute, et un
++         `PositionTracking` : avec `parsing.trackPositions` dans la portée, les positions de chaque
++         valeur sont enregistrées pour `locate` ; le défaut n'enregistre rien et ne coûte rien. Un
++         flux est analysé à mesure qu'il arrive, sauf si un `Json.Parallelism` dans la portée divise
++         les documents et que les positions ne sont pas enregistrées : il est alors d'abord
++         rassemblé en un seul `Data`, et lu comme le lit `.readable`.
++   entry .readable
++     info
++         lit un `Json` depuis un `Data` entier : le given derrière `data.read[Json]`
++     detail
++         Le document est entièrement en mémoire, et est lu là où il se trouve, sans qu'on en fasse
++         un flux. Il interroge d'abord le `Json.Parallelism` dans la portée, qui peut lire le
++         document par parties, sauf si `parsing.trackPositions` est dans la portée. Nécessite ce
++         que nécessite `.aggregable`.
+
 @ 0 5 0 0c7cbad11da316b213928e3e32d27d61
 +     detail
 +         L'instance `Interpolable` pour `Json`. Le littéral est analysé à la compilation, et une
@@ -54,15 +73,18 @@ jiku 2 language
 +           un analyseur monomorphe généré à la compilation, sans machinerie interprétative à
 +           l'exécution
 
-@ 0 7 0 1e8a1db1c716b6651779530ced365cb4
-+     detail
-+         La classe de types que la dérivation de produit résout pour chaque champ :
-+         `Json.Field(parsing)` adapte n'importe quel `Json.Parsing` (`.apply`). Ses instances sont
-+         `.fieldOptional`, `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence`
-+         et `.fieldMap` pour les cas élément par élément, et `.field`, le repli universel, de sorte
-+         que les produits imbriqués s'analysent directement même là où seul le type extérieur a
-+         fait ce choix. Délibérément pas un sous-type de `Json.Parsable`, et pas destiné à un autre
-+         usage que l'écriture d'un analyseur de champ.
+@ 0 7 0 0f2ec1f0db6eeff01e80cb9d507f9b9a
++       detail
++           Le given derrière `read[Json.Ast]` d'une source lue en flux. Sous un
++           `Json.Parallelism` qui divise les documents, le flux est d'abord rassemblé en un seul
++           `Data`, et lu comme le lit `.readable` ; sinon il est lu à mesure qu'il arrive.
++     entry .readable
++       info
++           lit un `Json.Ast` nu depuis un `Data` entier, en levant `Parse.Error`
++       detail
++           Le given derrière `data.read[Json.Ast]` : le document est entièrement en mémoire, et est
++           lu là où il se trouve. Il interroge d'abord le `Json.Parallelism` dans la portée, qui
++           peut lire le document par parties.
 
 @ 0 1 0 1577b821f246487b1d3c37777ca4fd11
 +   entry .Tuning   si l'analyseur parcourt le reste d'une longue chaîne avec des vecteurs : `Scalar` ou `Simd`
@@ -77,32 +99,78 @@ jiku 2 language
 +         cas. `.default` est `Scalar`, et `performanceTuning.simdJsonParsing` sélectionne `Simd`.
 +     entry .default   le réglage dans la portée quand aucun n'est importé : `Scalar`
 
-! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
-@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
-+ entry .Json1
-+   info
-+       le mixin contenant les givens du chemin direct du compagnon de `Json`
+@ 0 1 0 1d7f38a928c8189206a5383efaa27d23
++   entry .Parallelism   si `read[Json]` lit un long document avec plusieurs tâches à la fois
 
-@ 0 1 0 04e244cf5189a77a1230044869583360
-+   entry #fieldSequence
-+     info
-+         lit directement un champ `Sequence[T]`
+% 1 1 0 0152664821c49ac215cb9dbe5a6207b6
 
-! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 10 0 148a5929ece4c4190fd20699e41a8639
++         `read[Json]` et `read[Json.Ast]` interrogent le `Json.Parallelism` dans la portée avant
++         de lire. Celui par défaut, `Sequential`, refuse tout document, qu'un seul analyseur lit
++         alors, depuis un flux à mesure qu'il arrive. Un `Parallelism` créé par
++         `Json.Parallelism(parts, grain)`, ou importé sous le nom
++         `performanceTuning.parallelJsonParsing`, a besoin de tous les octets d'un document, si bien
++         qu'une source qui n'est pas un `Data` est d'abord rassemblée ; il découpe un document de
++         deux grains ou plus en parties, à des virgules qui sont assurément hors d'une chaîne, lit
++         chaque partie avec une tâche du `Monitor` dans la portée, et réunit ce qu'elles ont lu en
++         l'arbre qu'un seul analyseur aurait produit, nœud pour nœud. Un document qui n'est pas du
++         JSON valide est relu, en entier, si bien que la `Parse.Error` levée est celle de
++         l'analyseur séquentiel ; il en va de même d'un document sans virgule de ce genre près de
++         l'endroit où une coupe devrait se faire, comme un long tableau de nombres sur une seule
++         ligne, qui n'en a aucune.
+
+% 2 1 0 08cbbc0f29d982ae10c42fc9106922f1
+
+% 3 1 0 1ef6139d74a0d4d507e12d6aa3931e3c
+
+% 4 1 0 07f755e70b26b74f0103978642facaaf
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 05a3e63ded981ef001d8142f081ea7e0
+
+% 0 1 0 137706b562d8dc7d0562e55fce0da524
+
+% 1 1 0 1a6fbeed1d0c35271a0d10a97909debb
+
+@ 0 3 0 15c77fd8ae6bdbe61e317d1633ea3560
++         Une valeur lue par `read[T in Json]` est lue par un seul analyseur, avec ou sans
++         `Json.Parsable`, de même qu'un document lu sous `parsing.trackPositions` :
++         `source.read[Json].as[T]` lit l'arbre par parties, puis le décode.
+
+% 0 1 0 01a267e51553c4ca183c3c9d0965b4e0
+
+@ 0 8 0 1294edfa1272c180171dd10f1df49961
++     entry .default   celui qui est dans la portée quand aucun n'est importé : `Sequential`
++     entry .Sequential   chaque document lu en entier, par un seul analyseur
++     entry .grain   la plus petite longueur d'une partie, sauf si une autre est donnée : 32 ko
++         Un document plus court que deux grains est lu en entier.
++     entry .apply   un `Parallelism` d'au plus `parts` parties, aucune plus courte que `grain`, dont les tâches sont celles du `Monitor` dans la portée
++         `parts` vaut le nombre de processeurs sauf s'il est donné, et `grain` vaut
++         `Json.Parallelism.grain`. Un document est lu en autant de parties qu'il a de grains, si
++         ce nombre est inférieur à `parts`.
+
 @ 0 1 0 023a213db77d579e1bdb577fc117baf1
-+ entry .performanceTuning   les deux `Json.Tuning`, chacun un given à importer par son nom
++ entry .performanceTuning   les `Json.Tuning` et les `Json.Parallelism`, chacun un given à importer par son nom
 
 % 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-!       Whether the parser searches what is left of a long string with vectors: see
-!       `Json.Tuning`. Without an import the default is `Scalar`.
-!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
-!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
 @ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
 +       Si l'analyseur parcourt ce qui reste d'une longue chaîne avec des vecteurs :
-+       voir `Json.Tuning`. Sans import, la valeur par défaut est `Scalar`.
++       voir `Json.Tuning`. Sans import, la valeur par défaut est `Scalar`. Et si `read[Json]`
++       lit un long document avec plusieurs tâches à la fois : voir `Json.Parallelism`. Sans
++       import, il ne le fait pas.
 +   entry .simdJsonParsing   `Json.Tuning.Simd` : le reste d'une longue chaîne parcouru avec des vecteurs
 +   entry .scalarJsonParsing   `Json.Tuning.Scalar`, la valeur par défaut : la rétablit là où `simdJsonParsing` est importé
+
+@ 0 4 0 1d901e61b402d65807cbe28bc00d8b65
++   entry .parallelJsonParsing   un `Json.Parallelism` d'autant de parties qu'il y a de processeurs, pour le `Monitor` dans la portée
++       Ce n'est un given que là où il y a un `Monitor`, donc seulement à l'intérieur de
++       `supervise` ou d'une tâche ; ailleurs la valeur par défaut demeure, et un document est lu
++       en entier.
++   entry .sequentialJsonParsing   `Json.Parallelism.Sequential`, la valeur par défaut : la rétablit là où `parallelJsonParsing` est importé
 
 @ 0 1 0 051faaa658b949e9015affafcc566003
 + entry .equalities   une autre manière de comparer deux valeurs `Json`, un given à importer par son nom
@@ -150,3 +218,21 @@ jiku 2 language
 +   info
 +       vérifie un document par rapport au schéma d'un type et le retype, pour parcourir ses
 +       champs avec vérification à la compilation
+
+@ 0 8 0 1181e730363b00fe0f31af0e9140e73d
++   detail
++       `Parser` est l'analyseur JSON en une seule passe par lequel passent chaque `read[Json]`,
++       `read[Json.Ast]`, littéral `j"…"` et `read[T in Json]` direct. C'est une capacité à état
++       et exclusive (`caps.ExclusiveCapability, caps.Stateful`) sur un `zephyrine.Cursor` de
++       `Data` ; chaque méthode qui avance dans l'entrée est donc une `update def`, appelable
++       uniquement via une référence exclusive `Parser^` ; une instance vit dans un pool par
++       thread et est réinitialisée pour chaque analyse, de sorte que l'analyse n'alloue aucun
++       analyseur et garde ses tampons de travail et son cache de clés chauds d'un document à
++       l'autre.
+
+@ 0 4 0 1d373342296788511099109276864e82
++       Le code ordinaire ne le nomme jamais. Les points d'entrée destinés à l'utilisateur sont
++       `read[Json]` (et `read[Json]` sur un `Stream[Data]` ou un `Iterator[Data]`, qui analyse
++       bloc par bloc sans joindre d'abord l'entrée), `read[Json.Ast]`, et les instances
++       `Json.Parsable` qui lisent une valeur directement depuis le flux de jetons via un
++       `Json.Reader` :

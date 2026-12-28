@@ -1,7 +1,64 @@
 jiku 2 language
 
+@ 0 43 0 1ae143e289f6b52318e52cc30a8020f6
++         Der Zustand eines frischen Terminals hat den Cursor bei `Prim`, den Standard-`Style`,
++         Fokus an und jeden Modus aus; `Pty.apply` setzt `scrollBottom` auf die letzte Zeile.
++     entry #cursor               die Position des Cursors, als Zellindex in den zeilenweise gelesenen Bildschirm
++     entry #savedCursor          die von `CSI s` oder `ESC 7` gespeicherte Position, wiederhergestellt durch `CSI u` oder `ESC 8`
++     entry #savedStyle           der von `ESC 7` (`DECSC`) mit dem Cursor gespeicherte Stil, wiederhergestellt durch `ESC 8`
++     entry #savedLink            der von `ESC 7` (`DECSC`) mit dem Cursor gespeicherte Hyperlink, wiederhergestellt durch `ESC 8`
++     entry #style                der Stil, den das nächste geschriebene Zeichen annimmt, wie ihn `SGR`-Sequenzen hinterlassen haben
++     entry #focusDetectionMode   ob das Programm per `CSI ? 1004 h` verlangt hat, über Fokuswechsel informiert zu werden
++     entry #focus                ob das Terminal den Fokus hat, wie zuletzt durch `CSI I` und `CSI O` gesetzt
++     entry #bracketedPasteMode   ob Bracketed Paste eingeschaltet ist, per `CSI ? 2004 h`
++     entry #hideCursor           ob das Programm den Cursor verborgen hat, per `CSI ? 25 l` (`DECTCEM`)
++     entry #title                der Fenstertitel, wie zuletzt durch `OSC 0` oder `OSC 2` gesetzt
++     entry #link                 der Hyperlink, den das nächste geschriebene Zeichen trägt, wie durch `OSC 8` gesetzt
++         Leer, wenn kein Link offen ist: `OSC 8 ; ; url` öffnet einen, und ein `OSC 8` ohne URL
++         schließt ihn. Jede Zelle, die geschrieben wird, während er offen ist, trägt die URL,
++         lesbar mit `Screen#link`.
++     entry #scrollTop            die erste Zeile des Scrollbereichs, wie durch `CSI r` (`DECSTBM`) gesetzt
++     entry #scrollBottom         die letzte Zeile des Scrollbereichs, wie durch `CSI r` (`DECSTBM`) gesetzt
++     entry #pendingWrap          ob der Cursor in der letzten Spalte wartet, um beim nächsten Zeichen umzubrechen
++     entry #mainScreen           der Hauptbildschirm, beiseitegelegt, während der alternative Bildschirm gezeigt wird, oder `Unset`
++         Das Betreten des alternativen Bildschirms (`CSI ? 1049 h`, `? 1047 h` oder `? 47 h`)
++         legt den Hauptbildschirm hier ab und leert die Anzeige; das Verlassen stellt den
++         Hauptbildschirm wieder her, wie er war. Modus 1049 speichert und restauriert außerdem
++         den Cursor, in `#mainCursor`.
++     entry #mainCursor           der Cursor des Hauptbildschirms, gespeichert beim Betreten des alternativen Bildschirms durch Modus 1049
++     entry #pending              eine unvollständige Escape-Sequenz am Ende der letzten Eingabe, beim nächsten Mal fortgesetzt
++         Aus einem Terminal gelesene Ausgabe kommt in Chunks an, die mitten in einer
++         Escape-Sequenz enden können; `Pty#consume` hält den unfertigen Teil hier fest und stellt
++         ihn der nächsten Eingabe voran, sodass der Bildschirm derselbe ist, wie auch immer die
++         Ausgabe aufgeteilt ist.
++   entry #buffer   der Bildschirm: ein `Screen[Pty.Style]` aus Graphemen, Stilen und Hyperlinks, Zelle für Zelle
++       Eine Zelle liest man mit `char`, `grapheme`, `style` und `link`, die jeweils die Spalte
++       und dann die Zeile als `Ordinal`s nehmen, den ganzen Bildschirm mit `render`. Der Puffer
++       ist ein eingefrorener Bildschirm vom Typ `Screen[Pty.Style]^{}`: Er kann gelesen, aber
++       nicht geschrieben werden, sodass sich ein `Pty`, der von einem früheren `consume` behalten
++       wurde, nie ändert. `buffer.copy()` liefert einen Bildschirm, der geschrieben werden darf.
++   entry #state    die Einstellungen des Terminals über den Bildschirm hinaus: ein `Pty.State`
++   entry #output   das Relay, auf das das Terminal seine Antworten auf Geräteabfragen legt
++       Ein Bericht der Cursorposition (`CSI 6 n`) legt `ESC [ row ; column R` ab, die Abfrage
++       der primären Geräteattribute (`CSI c`) `ESC [ ? 1 ; 2 c` und die der sekundären
++       (`CSI > c`) `ESC [ > 0 ; 0 ; 0 c`. Das Relay wird von jedem Zustand geteilt, der von einem
++       `Pty.apply` abstammt, und hält daher alle bisher gegebenen Antworten. Lesen Sie es als
++       `#stream`, nachdem Sie es mit `stop()` angehalten haben, wenn es auf einmal vollständig
++       gebraucht wird.
++   entry #stream   die Antworten des Terminals auf Geräteabfragen, als lazy Textstream
++       Die Sicht auf `#output` als `Chain[Text]`, die Antworten zieht, während sie erzwungen
++       wird. Um jede bisherige Antwort zu lesen, halten Sie zuerst das Relay an, sonst wartet die
++       Chain auf weitere:
+
 @ 0 1 0 01d79cccd630b14a13313828f51b1606
 +           label Eine frische Zelle: Beide Farben sind die Standardfarben
+
+@ 0 5 0 04767ed54073151e1d152440930c2e54
++       Anders als ein `Pty` ist ein `Screen` veränderlich und besitzt seine Zellen: `set` und
++       `scroll` ändern ihn an Ort und Stelle und sind `update`-Methoden, brauchen also die
++       exklusive Referenz `Screen[styling]^`, die `Screen(width, height)` und `copy` zurückgeben.
++       Ein Bildschirm, der als Wert behalten wird, wie ein `Pty` seinen eigenen behält, wird mit
++       `caps.freeze` eingefroren, als `Screen[styling]^{}`, und darf dann nur noch gelesen werden.
 
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       Nicht zur direkten Verwendung als Präfix: `Screen` wird von hier in das Paket `yossarian`
@@ -17,3 +74,67 @@ jiku 2 language
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   der Standardstil: Weiß auf Schwarz, beide Farben als Standardfarben markiert
 +     entry .Bits   liest und schreibt ein 24-Bit-Farbfeld eines Stils
+
+@ 0 26 0 084ff70514b86e1a07fbb40a28a9abc6
++         Die Klasse `Screen[styling]`, generisch im Stil, den jede Zelle hält. Ihre Seite unter
++         dem Paket `yossarian` gibt die vollständige Darstellung; ihre Member stehen hier.
++     entry .apply   ein leerer Bildschirm einer Breite und Höhe, mit einem gegebenen Leerstil oder dem Standard-`Style`
++         `Screen(width, height, blank)` füllt jede Zelle mit einem Leerzeichen im Stil `blank`,
++         der auch der Stil ist, den eine durch Scrollen frei gewordene Zelle annimmt; es braucht
++         ein `ClassTag` für den Stiltyp. `Screen(width, height)` ist der Bildschirm des
++         Terminalemulators, ein `Screen[Pty.Style]`, auf den Standard-`Style` geleert.
++     entry #width     die Anzahl der Spalten
++     entry #capacity  die Anzahl der Zellen, Breite mal Höhe
++     entry #height    die Anzahl der Zeilen
++     entry #offset    der Index einer Zelle, nach Spalte und Zeile, in den zeilenweise gelesenen Bildschirm
++     entry #style     der Stil der Zelle in einer Spalte und Zeile
++     entry #link      der Hyperlink der Zelle in einer Spalte und Zeile, oder leerer Text, wenn sie keinen hat
++     entry #grapheme  das Graphem in der Zelle in einer Spalte und Zeile, leer für die hintere Hälfte eines breiten
++     entry #char      das erste Zeichen der Zelle in einer Spalte und Zeile, oder ein Leerzeichen für die hintere Hälfte eines breiten Graphems
++         Eine Bequemlichkeit für Zusicherungen über schmalen Text: Eine Zelle mit einer
++         kombinierenden Sequenz oder einem Emoji liefert nur ihren ersten `Char`, daher verwenden
++         Sie für diese `#grapheme`.
++     entry #isWideTrailing   ob die Zelle die hintere Hälfte eines breiten Graphems ist, das in der Zelle links von ihr steht
++     entry #line      der ganze Bildschirm als eine Zeile, in einem eigenen Bildschirm
++     entry #render    der Text des Bildschirms, Zeilen durch Zeilenumbrüche verbunden, breite Grapheme einmal erscheinend
++         Jede Zeile wird vollständig dargestellt, nachgestellte Leerzeichen eingeschlossen, sodass
++         eine zehnspaltige Zeile mit `hi` als `hi` gefolgt von acht Leerzeichen dargestellt wird.
++     entry #find      die Zellen, an denen ein Text zuerst auf dem Bildschirm erscheint, als einzeiliger Bildschirm, oder `Unset`
++         Durchsucht den als eine Zeile gelesenen Bildschirm, sodass ein Treffer vom Ende einer
++         Zeile in die nächste reichen kann. Das Ergebnis ist ein eingefrorener Bildschirm, der
++         Kopien der Stile und Links der getroffenen Zellen hält, sodass ein Test ein Wort finden
++         und prüfen kann, wie es gezeichnet wurde:
+
+@ 0 32 0 1c63f0e611b59b02000c17bf5557fd85
++     entry #styles    eine eingefrorene Kopie des Stils jeder Zelle, zeilenweise gelesen
++     entry #scroll    verschiebt die Zeilen des Bildschirms oder eines Bereichs um eine Anzahl Zeilen nach oben, oder nach unten, wenn negativ
++         `scroll(n)` scrollt den ganzen Bildschirm und `scroll(n, top, bottom)` die Zeilen von
++         `top` bis einschließlich `bottom`; die frei gewordenen Zeilen werden mit leeren Zellen
++         gefüllt. Es ändert den Bildschirm an Ort und Stelle und ist eine `update`-Methode.
++         Hinausgescrollte Zeilen werden verworfen: Es gibt keinen Scrollback.
++     entry #set       schreibt ein Graphem, einen Stil und einen Hyperlink an Ort und Stelle in eine Zelle
++         Adressiert nach Spalte und Zeile oder nach einem Zellindex; der Bildschirm wird an Ort
++         und Stelle geändert. Eine `update`-Methode.
++     entry #copy      eine unabhängige Kopie des Bildschirms, die spätere Schreibvorgänge in den einen oder anderen nicht berühren
++         Die Kopie ist exklusiv, ein `Screen[styling]^`, gleich aus welchem Bildschirm sie erzeugt
++         wurde: So wird ein eingefrorener Bildschirm geschrieben.
++   entry .bold                ob ein Stil fett ist, gesetzt durch `SGR 1` und gelöscht durch `SGR 21` oder `22`
++   entry .italic              ob ein Stil kursiv ist, gesetzt durch `SGR 3` und gelöscht durch `SGR 23`
++   entry .blink               ob ein Stil blinkt, gesetzt durch `SGR 5` und gelöscht durch `SGR 25`
++   entry .faint               ob ein Stil blass ist, gesetzt durch `SGR 2` und gelöscht durch `SGR 22`
++   entry .conceal             ob ein Stil verborgen ist, gesetzt durch `SGR 8` und gelöscht durch `SGR 28`
++   entry .strike              ob ein Stil durchgestrichen ist, gesetzt durch `SGR 9` und gelöscht durch `SGR 29`
++   entry .underline           ob ein Stil unterstrichen ist, gesetzt durch `SGR 4` und gelöscht durch `SGR 24`
++   entry .reverse             ob ein Stil seine Farben vertauscht, gesetzt durch `SGR 7` und gelöscht durch `SGR 27`
++   entry .foreground          die Vordergrundfarbe eines Stils, als `Chroma`
++       Wenn `defaultForeground` true ist, ist dies nur die Farbe, die dieser Emulator für die
++       Standardfarbe des Terminals zeigt (Weiß), und ein Renderer kann seine eigene einsetzen.
++   entry .background          die Hintergrundfarbe eines Stils, als `Chroma`
++       Wenn `defaultBackground` true ist, ist dies nur die Farbe, die dieser Emulator für die
++       Standardfarbe des Terminals zeigt (Schwarz), und ein Renderer kann seine eigene einsetzen.
++   entry .defaultForeground   ob der Vordergrund eines Stils die Standardfarbe des Terminals ist statt einer von der Ausgabe gesetzten Farbe
++       True für eine frische Zelle und nach `SGR 0` oder `SGR 39`; false, nachdem irgendeine
++       Vordergrundfarbe gesetzt wurde, selbst eine, die der Chroma der Standardfarbe gleicht.
++   entry .defaultBackground   ob der Hintergrund eines Stils die Standardfarbe des Terminals ist statt einer von der Ausgabe gesetzten Farbe
++       True für eine frische Zelle und nach `SGR 0` oder `SGR 49`; false, nachdem irgendeine
++       Hintergrundfarbe gesetzt wurde, selbst eine, die der Chroma der Standardfarbe gleicht.

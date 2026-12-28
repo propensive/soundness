@@ -2,6 +2,14 @@ jiku 2 language
 
 % 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
+@ 0 6 0 0f4784ff4dc696330f3c83f40550eaf2
++ Bir derleyici, derlediği kodun iç içeliği kadar derine özyineler ve hiç de sıra dışı olmayan bir kod
++ sıradan bir iş parçacığının yığınını tüketebilir. Bu, diğerleri gibi bir `Crash`'tir; yığın
++ izi bir `StackOverflowError`'ınkidir. Kendisinin yazmadığı kodu derleyen bir araç, derlemelerini
++ derin yığınlı iş parçacıklarında çalıştırmalıdır: [Eşzamanlılık](concurrency.md) altında
++ anlatılan `threads.stackThreads`, her göreve böyle bir iş parçacığı veren iş parçacığı modelidir ve bir
++ derleyici için on altı megabayt ya da daha fazlası olağandır.
+
 @ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
 + İki şey bunun ötesindedir. Çalışma zamanında bir aşamalama derleyicisiyle derlenen kod, başvurduğu her şeyin
 + TASTy'sine ihtiyaç duyar; kapalı bir dünya bunu tutmaz, bu yüzden kullandığı sınıflar

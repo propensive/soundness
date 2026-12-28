@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 4 0 14b9eb20b7f75cc216a3c332983656bb
++ Menggabungkan beberapa stream menjalankan sebuah pompa untuk masing-masing, pada thread-nya
++ sendiri. Setiap masukan adalah sebuah `Stream.Source`, yang darinya pompanya membuka stream yang
++ dibacanya. Pompa adalah sebuah tugas, dan sebuah tugas harus menjadi milik suatu cakupan, sehingga
++ `Confluence` tidak dapat dibuat di tempat yang tidak diawasi oleh apa pun.
+
+% 0 6 0 04a13fde77890d3318208ea81ef53877
+
+% 1 5 0 0e5f0f8295d3716d1abef83413a48885

@@ -1,5 +1,72 @@
 jiku 2 language
 
+@ 0 3 0 196a9edad738597606a98e5ae56fd0a4
++ Sebuah baris header boleh menamai dua kolom dengan nama yang sama, atau membiarkan beberapa di
++ antaranya tanpa nama. Sebuah `Sheet` menyimpan setiap judul dalam `columns`-nya, menurut urutan
++ penulisannya, dan nama yang berulang membaca kolom terakhir yang dikepalainya.
+
 @ 0 2 0 0eccf9933b8fe7f1124d7af4fe3be188
 + Mode-mode itu adalah alternatif, jadi impor satu per satu. Membaca `List[Person] in Dsv` bersifat
 + langsung di setiap mode, karena decoder baris tidak memiliki padanan untuk seluruh sheet.
+
+@ 0 1 0 00f07fa13363cce708816ce3b8ce0d3b
++ ### Membaca lembar yang panjang per bagian
+
+@ 0 4 0 1bc2536918d9654f0bbb7a7f47165eb0
++ Lembar yang panjang dapat dibaca oleh beberapa thread sekaligus. Bila `read[Sheet]` diminta
++ demikian, ia memotong teks menjadi bagian sebanyak jumlah prosesor, masing-masing di tempat sebuah
++ baris bermula, sebuah tugas membaca setiap bagian, dan baris-barisnya disatukan menurut urutannya.
++ Ia diminta melalui sebuah impor, dan tugas-tugasnya menjadi milik blok
++ [`supervise`](concurrency.md) tempat lembar itu dibaca:
+
+% 2 1 0 105ef47a8327e7e3132e2707b32212a8
+
+% 3 1 0 0ba9e7d3d338c6ec0bef24887b037de1
+
+% 4 1 0 0a8dcf6d171544860574087788c1e9d6
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 161e68b1f117a22a0b4b7f185305da70
+
+% 0 1 0 036cd1599084e18b1259c8e8bda46685
+
+% 0 1 0 1c909c0c5f9471761e7ad2e83d77a325
+
+% 1 1 0 045a6c52c7eb2567146206077f87b256
+
+@ 0 7 0 158ddea19845d1fc1d9d8490e855651c
++ Tanpa impor itu, atau di luar blok `supervise`, satu parser membaca seluruh teks, dan lembarnya
++ sama saja dengan cara mana pun. Dari tengah sebuah teks tidak dapat diketahui apakah sebuah pemisah
++ baris mengakhiri baris atau berada di dalam sel yang dikutip, sehingga setiap potongan adalah
++ tebakan. Tebakan yang salah memakan waktu, dan tidak pernah memakan baris: tugas sebelumnya terus
++ membaca melewati bagian yang salah dipotong. Lembar yang lebih pendek dari 65.536 karakter selalu
++ dibaca utuh, karena memulai tugas-tugas itu akan memakan biaya lebih besar daripada yang
++ dihematnya. Dengan empat prosesor cepat, satu megabyte baris dibaca dalam kurang dari separuh waktu
++ yang dibutuhkan satu parser.
+
+@ 0 2 0 057a67c8e89c4a1d086c8d7f6577862c
++ `Dsv.Parallelism` memberikan jumlah bagian yang berbeda, atau panjang terkecil sebuah bagian yang
++ berbeda, dalam karakter:
+
+% 2 1 0 0fb60394dce6633e1d23db1cc5515fbe
+
+% 3 1 0 1e6d72c794d1e4cc1d71da3c39eb78dd
+
+% 4 1 0 128af272e86d19f41c6aa05455683635
+
+% 0 1 0 0fe3c2ab7fc5401e1f5691a6d9c27b13
+
+% 0 1 0 122be381deb3ea3e071349aa600f4a8c
+
+% 0 1 0 1ccad7c8a243c91f05aea57c9f6bc102
+
+% 0 1 0 113b67fe30644ed10857d8d0d318752a
+
+% 1 1 0 0c97c90eaa71732114c87e0b9d046bae
+
+@ 0 4 0 1415aa494d6002d3048ea587da5dc8d1
++ Sebuah lembar dibaca per bagian dari seluruh teksnya. Sebuah `Text` sudah ada seluruhnya; sumber
++ yang di-stream, seperti berkas, dikumpulkan menjadi satu `Text` terlebih dahulu, bila impor itu
++ meminta pembacaan per bagian, dan jika tidak dibaca seiring kedatangannya. Hanya `read[Sheet]` yang
++ membaca per bagian: `rows` dan `rowsOf` memberikan setiap baris seiring dibaca, oleh satu parser.

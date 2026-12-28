@@ -2,6 +2,14 @@ jiku 2 language
 
 % 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
+@ 0 6 0 0f4784ff4dc696330f3c83f40550eaf2
++ Un compilateur descend en récursion aussi profondément que le code qu'il compile est imbriqué, et
++ un code qui n'a rien d'inhabituel peut épuiser la pile d'un thread ordinaire. C'est un `Crash`
++ comme un autre, dont la trace de pile est celle d'une `StackOverflowError`. Un outil qui compile
++ du code qu'il n'a pas écrit devrait exécuter ses compilations sur des threads à pile profonde :
++ `threads.stackThreads`, décrit dans [Concurrence](concurrency.md), est le modèle de threads qui
++ en donne un à chaque tâche, et seize mégaoctets ou plus sont habituels pour un compilateur.
+
 @ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
 + Deux choses lui échappent. Le code compilé à l'exécution, par un compilateur de mise en étapes, a
 + besoin du TASTy de tout ce à quoi il fait référence, ce que ne contient pas un monde clos : les

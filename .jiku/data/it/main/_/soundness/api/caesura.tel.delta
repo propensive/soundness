@@ -6,6 +6,29 @@ jiku 2 language
 +     `construables`, e dipende da `gesticulate`. Tutto tranne `DsvReader` è esportato nel modulo
 +     ombrello `soundness`, e i package di scelta si fondono con i package omonimi dell'ombrello.
 
+@ 0 7 0 0e49356373070fb70f379df96dde1473
++       Un `Dsv` è una singola riga: i suoi `#data` sono le celle della riga come `Text`, in
++       ordine, e le sue `#columns` associano ogni nome di colonna al suo indice quando la riga è
++       stata analizzata con un formato dotato di intestazione (e valgono `Unset` altrimenti), così
++       come i suoi `#headings` sono quei nomi nell'ordine delle loro colonne. È il
++       valore di cui sono fatte le righe di uno `Sheet`, ciò che `rows` produce da uno stream, e
++       la `Form` di ogni codec di riga: un tipo è `Decodable in Dsv` se può essere letto da una
++       riga, ed `Encodable in Dsv` se può essere scritto come tale.
+
+@ 0 11 0 0890ea78137d02a91c33214695fee1d6
++   entry .apply   costruisce una riga dalle sue celle, date come argomenti o come `Iterable[Text]`
++       `Dsv(t"a", t"b")` e `Dsv(cells)` costruiscono una riga senza nomi di colonna. Una riga con
++       nomi di colonna deriva dal parsing con un formato dotato di intestazione, o dal costruttore
++       della case class, `Dsv(data, columns)` o `Dsv(data, columns, headings)`.
++   entry .optionalDecodable   decodifica un campo `Optional`: una cella mancante è `Unset`, una presente è decodificata dal tipo interno
++       Una riga senza celle — una riga posizionale corta, o una colonna d'intestazione che manca
++       alla riga — si decodifica in `Unset`; una cella presente, anche vuota, è decodificata dal
++       `Decodable in Dsv` del tipo interno. Entrambe le risposte sono politiche scelte in
++       `optionalityOptions`: un `Decodable.Absence in Dsv` rigoroso solleva
++       `Dsv.Error.Reason.Absent` per una cella mancante, e un `Decodable.Fault in Dsv` permissivo
++       legge come `Unset` una cella che il decodificatore interno rifiuta. I valori predefiniti
++       sono l'assenza permissiva e gli errori rigorosi. Richiede un `Dsv.Format` e un
+
 @ 0 22 0 12136398f2229e6607d62f0c2a494f3b
 +   entry .encoder   scrive qualsiasi tipo che sia `Encodable in Text` come riga di una sola cella
 +   entry .int   decodifica la prima cella di una riga come `Int`, sollevando `Dsv.Error` e proseguendo se non ci riesce
@@ -49,54 +72,101 @@ jiku 2 language
 +         dai byte.
 +   entry .Format   le convenzioni di un formato delimitato: riga d'intestazione, delimitatore, caratteri di quotatura e di escape
 
-!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-!       scope, and so the one which may read a sheet in parts.
-!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
-!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
-!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
-!       first row is taken as the column names: it is not one of the `#rows`, each row's
-!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
-!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
-!       raised as `Dsv.Error.Reason.MisplacedQuote`.
-!   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
-!       Rows are joined with a line feed, with no trailing one; each row is rendered as
-!       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
-!       written: the sheet's `#columns` are not rendered.
-!   entry .streamable   renders a sheet as a stream of text, one row and a line feed per chunk
-!       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
-!       stream of `Text`.
-!   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
-!       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
-!       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
-!       the `show` rendering.
-!   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
-!       The columns are the sheet's `#columns` where it has them, and otherwise the numbers
-!       `1`, `2`, … up to the width of the first row; each column is collapsible, and a cell
-!       the row lacks is empty.
-!   entry .abstractable   sends a sheet as an HTTP body, as `text/csv`, or `text/tab-separated-values` for a tab delimiter
-!       Needs a `Codepage` to encode the text and a `Dsv.Format`; the media type is chosen from
-!       the delimiter of the sheet's own `#format`.
-!   entry #rows   the rows, in order, each a `Dsv`; the header row is not among them
-!   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
-!   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
-!   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
-!       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
-!       accruing strategy supplies one.
+@ 0 47 0 0eb18fc82394d2b809620b014dd0310d
++     entry #header   se la prima riga nomina le colonne
++     entry #delimiter   il carattere tra le celle: `,`, una tabulazione, o uno spazio per i formati standard
++     entry #quote   il carattere che racchiude una cella contenente il delimitatore, una virgoletta o un a capo
++     entry #escape   il carattere che fa l'escape di una virgoletta dentro una cella quotata; lo stesso di `#quote` per ogni formato standard
++     entry #Delimiter   il delimitatore come identificatore stabile, da usare nei pattern
++     entry #Quote   il carattere di quotatura come identificatore stabile, da usare nei pattern
++     entry #Escape   il carattere di escape come identificatore stabile, da usare nei pattern
++     entry #doublingEscapes   se una virgoletta si fa sfuggire raddoppiandola: se `#escape` è `#quote`
++   entry .Parallelism   se `read[Sheet]` legge un foglio lungo con più task alla volta
++     detail
++         `read[Sheet]` interpella la `Dsv.Parallelism` nell'ambito prima di leggere. Quella
++         predefinita, `Sequential`, rifiuta ogni foglio, che viene quindi letto da un solo parser, da
++         uno stream man mano che arriva. Una creata con `Dsv.Parallelism(parts, grain)`, o importata
++         come `performanceTuning.parallelDsvParsing`, ha bisogno di tutto il testo di un foglio,
++         quindi una sorgente che non è `Text` viene prima raccolta; taglia un testo di due grani o
++         più in parti là dove sembrano cominciare le righe, e legge ogni parte con un task del
++         `Monitor` nell'ambito. Dal mezzo di un testo non si può sapere se un a capo termina una riga
++         o si trova dentro una cella quotata, quindi ogni taglio è un'ipotesi: ogni parte continua a
++         leggere finché una sua riga non termina dove comincia una parte successiva, e una parte
++         cominciata dentro una cella quotata viene letta fino in fondo dalla parte che la precede, e
++         non viene usata. Le righe sono quelle che legge un solo parser, nello stesso ordine,
++         ovunque cadano i tagli. Un foglio con una virgoletta fuori posto viene letto di nuovo, per
++         intero, così i `Dsv.Error` sollevati sono quelli di un solo parser.
++
++         ```scala
++         import soundness.*
++         import dsvFormats.csvFormat
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.cancelProbate
++         import performanceTuning.parallelDsvParsing
++
++         def census(text: Text): Sheet = supervise(text.read[Sheet])
++         ```
++
++         Solo `read[Sheet]` legge per parti: `rows`, `rowsOf` e `read[value in Dsv]` danno le
++         loro righe man mano che vengono lette, da un solo parser.
++     refer caesura.performanceTuning
++     refer caesura.Sheet
++     entry .default   quella nell'ambito quando non ne è importata nessuna: `Sequential`
++     entry .Sequential   ogni foglio letto per intero, da un solo parser
++     entry .grain   la lunghezza minima di una parte, in caratteri, se non ne è data un'altra: 32.768
++         Un foglio più corto di due grani viene letto per intero.
++     entry .apply   una `Parallelism` di al più `parts` parti, nessuna più corta di `grain`, i cui task sono quelli del `Monitor` nell'ambito
++         `parts` è il numero di processori se non è dato, e `grain` è
++         `Dsv.Parallelism.grain`. Un foglio viene letto in tante parti quanti grani ha, se sono
++         meno di `parts`.
++   entry .Redesignation   come un nome di membro in camel case viene tradotto in un nome di intestazione, per l'accesso dinamico alle celle di una riga
+
+@ 0 12 0 0429238165adaa2a0e0d1db505eb1b42
++     entry #transform   traduce un nome di membro nel testo d'intestazione a cui dovrebbe corrispondere
++   entry #data   le celle della riga, in ordine
++   entry #columns   l'indice di ogni colonna per nome, dove i dati avevano un'intestazione; `Unset` altrimenti
++       Un nome che intesta più di una colonna compare qui una volta sola, con l'indice dell'ultima
++       colonna che intesta; `#headings` lo contiene tante volte quante è stato scritto.
++   entry #headings   i nomi delle colonne nell'ordine delle loro colonne, dove la riga è stata letta con un'intestazione; `Unset` altrimenti
++       La riga d'intestazione così come è stata scritta, quindi un'intestazione ripetuta, o due
++       entrambe vuote, sono qui ciascuna. Una riga creata come `Dsv(data, columns)` non ne ha, e
++       il suo `#header` è ricavato dalle sue `#columns`.
++   entry #as   decodifica la riga come un tipo che è `Decodable in Dsv`, come qualsiasi case class
++       Richiede un `Tactic[Dsv.Error]`, e accumula attraverso il `Foci[Sheet.Cell]` nell'ambito,
++       che è quello predefinito a meno che una strategia cumulativa come `Validate[…, Sheet.Cell]`
++       non ne fornisca uno.
+
+@ 0 11 0 0868da84e0898774059bc075f19c9de4
++   entry #header   i nomi delle colonne in ordine, dove la riga li ha; `Unset` altrimenti
++       Gli `#headings` della riga, se li ha. Altrimenti ogni nome in `#columns` al suo indice,
++       con un nome vuoto per una colonna che non ne ha.
++   entry #apply   legge la cella di una colonna con nome, decodificata in qualsiasi tipo `Decodable in Text`
++       `row[Int](t"age")` è `Unset` se la riga non ha nomi di colonna o non ha tale colonna, e
++       altrimenti è la cella decodificata dal `Decodable in Text` del tipo, che può sollevare un
++       errore attraverso la propria tattica.
++   entry #selectDynamic   legge la cella di una colonna come membro, `row.age[Int]`, con l'accesso dinamico abilitato
++       Richiede `Dsv is Dynamical` — `import dynamicAccess.dynamicDsv`, oppure un blocco
++       `dynamically[Dsv]:` — e una `Dsv.Redesignation`, che traduce il nome del membro nel nome
++       della colonna. Il risultato è `Optional`, `Unset` dove la riga non ha tale colonna.
+
 @ 0 39 0 1adfc833a5f5ac991adf1a949ef633cd
-+   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-+       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-+       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-+       scope, and so the one which may read a sheet in parts.
-+   entry .aggregable   legge il testo come `Sheet`, nel `Dsv.Format` nell'ambito
-+       Il given dietro `read[Sheet]`. Le celle quotate possono contenere il delimitatore, degli a
-+       capo e virgolette raddoppiate, e possono estendersi su più chunk di uno stream. Con un
-+       formato dotato di intestazione la prima riga viene presa come nomi delle colonne: non è
-+       una delle `#rows`, le `Dsv#columns` di ogni riga associano i nomi agli indici, e le
-+       `#columns` del foglio li elencano. Richiede un `Tactic[Dsv.Error]`, attraverso cui una
++   entry .aggregable   legge uno stream di testo come `Sheet`, nel `Dsv.Format` nell'ambito
++       Il given dietro `read[Sheet]` di una sorgente che arriva in stream, come un file. Le celle
++       quotate possono contenere il delimitatore, degli a capo e virgolette raddoppiate, e possono
++       estendersi su più chunk di uno stream. Con un formato dotato di intestazione la prima riga
++       viene presa come nomi delle colonne: non è una delle `#rows`, le `Dsv#columns` di ogni riga
++       associano i nomi agli indici, e le `#columns` del foglio li elencano, un nome ripetuto tante
++       volte quante è stato scritto. Richiede un `Tactic[Dsv.Error]`, attraverso cui una
 +       virgoletta trovata dopo l'inizio di una cella non quotata viene sollevata come
-+       `Dsv.Error.Reason.MisplacedQuote`.
++       `Dsv.Error.Reason.MisplacedQuote`. Con una `Dsv.Parallelism` che divide i fogli, lo stream
++       viene prima raccolto in un unico `Text`, e letto come lo legge `.readable`; altrimenti
++       viene letto man mano che arriva.
++   entry .readable   legge un `Text` come `Sheet`, nel `Dsv.Format` nell'ambito
++       Il given dietro `read[Sheet]` di un `Text`, che è tutto in memoria e viene letto lì dove
++       si trova, dando il foglio che `.aggregable` dà di un suo stream. Interpella prima la
++       `Dsv.Parallelism` nell'ambito, che può leggere il foglio per parti. Richiede un
++       `Tactic[Dsv.Error]`.
 +   entry .showable   rende un foglio come testo delimitato nel `Dsv.Format` nell'ambito, una riga per ogni riga del foglio
 +       Le righe sono unite con un line feed, senza uno finale; ogni riga è resa come la rende
 +       `Dsv.showable`, quotando solo le celle che ne hanno bisogno. Un'intestazione non viene
@@ -121,6 +191,19 @@ jiku 2 language
 +   entry #as   decodifica ogni riga come un tipo che è `Decodable in Dsv`, in una `List`
 +       Richiede un `Tactic[Dsv.Error]` e un `Foci[Sheet.Cell]`, che è quello predefinito a meno che
 +       una strategia cumulativa non ne fornisca uno.
+
+@ 0 1 0 1467235746ded77d0b506fdde01d87da
++ entry .performanceTuning   le `Dsv.Parallelism`, ciascuna un given da importare per nome
+
+% 1 1 0 1f39caac2312617506d1e75011d70319
+
+@ 0 6 0 1f31691bc358c29007299fcc48c229cc
++       Se `read[Sheet]` legge un foglio lungo con più task alla volta: vedi
++       `Dsv.Parallelism`. Senza un import non lo fa.
++   entry .parallelDsvParsing   una `Dsv.Parallelism` di tante parti quanti sono i processori, per il `Monitor` nell'ambito
++       È un given solo dove c'è un `Monitor`, quindi solo dentro `supervise` o un task;
++       altrove vale quella predefinita, e un foglio viene letto per intero.
++   entry .sequentialDsvParsing   `Dsv.Parallelism.Sequential`, quella predefinita: la ripristina dove è importato `parallelDsvParsing`
 
 @ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
 +   entry .unchangedRedesignation   il nome del membro così com'è: `targetPerson` corrisponde all'intestazione `targetPerson`

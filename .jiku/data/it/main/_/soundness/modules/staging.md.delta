@@ -3,6 +3,84 @@ jiku 2 language
 @ 0 1 0 16d3a11c401b65ad040983e04d519d35
 + La sintassi è quella di Scala stesso. In una macro:
 
+@ 0 9 0 19d76cad1e4e56cf1292fd055b4a3092
++ column  Esegue il blocco
++ column  Un dispatch restituisce
++ row  `Jvm`  in un nuovo sottoprocesso JVM  l'output
++ row  `Isolation`  nello stesso processo, sotto un classloader isolato  l'output
++ row  `Node`  compilato per Scala.js ed eseguito da Node, come script o come modulo WebAssembly  l'output
++ row  `Wasmtime`  compilato per Scala.js, collegato come componente WASI ed eseguito da wasmtime  l'output
++ row  `ScalaNative`  compilato per Scala Native, collegato come eseguibile ed eseguito da questa macchina  l'output
++ row  `Enclave`  impacchettato come eseguibile autonomo, per i test  un `Enclave.Launcher`
++ row  `Bench`, `Stress`, `Profile`  in una JVM controllata, misurato come [benchmark](../../standards/benchmarking.md)  l'output
+
+@ 0 1 0 1f17ef73fbf053ce0931d229a2c5c6c5
++ ### Staging per un'altra piattaforma
+
+@ 0 8 0 037343ce4b570a200b40b08ecbfae4fe
++ Un blocco non deve per forza girare su una JVM. `Node()` è un rig che compila il suo blocco per
++ Scala.js, lo collega in uno script, ed esegue quello script sotto `node` a ogni dispatch;
++ `Node(Node.Engine.WebAssembly)` collega lo stesso codice in un modulo WebAssembly, eseguito dal
++ motore WebAssembly di Node, e a entrambi si possono dare dei `flags` per `node` stesso. `Wasmtime()`
++ lo collega in un componente WASI che esporta `wasi:cli/run`, e lo esegue sotto `wasmtime`; gli si
++ può dare il `Wasi.World` rispetto a cui collegare, e ne ha uno proprio che importa ogni interfaccia
++ per cui Soundness ha un backend WASI. Un blocco viene inviato a ciascuno di essi come lo è a `Jvm`,
++ e i suoi valori inseriti e il suo risultato attraversano come JSON. Tutti e tre sono un `SjsirRig`.
+
+@ 0 5 0 02a2a5d88d6e7ce015f388204a6c4e49
++ `ScalaNative()` compila invece il suo blocco per Scala Native, lo collega in un eseguibile per la
++ macchina su cui il programma è in esecuzione, e lo esegue; ha bisogno di `clang`, e gli si possono
++ dare le impostazioni del linker, come `nativeOptions.mode.releaseFast` per codice che va misurato.
++ Esso e un `SjsirRig` sono ciascuno un `LinkedRig`, che fa tutto tranne scegliere una piattaforma ed
++ eseguire il programma.
+
+@ 0 10 0 04c3890fff03a3db120b1e4616ae0be6
++ Il blocco viene compilato una seconda volta, per una piattaforma su cui il programma in cui è
++ scritto non sta girando, e viene collegato con ciò che nomina *là*. Per le dipendenze del programma
++ si tratta delle loro build Scala.js, o di quelle Scala Native, e non delle classi che la JVM ha
++ caricato. Nulla in un programma in esecuzione sa dove si trovino. La sua build lo sa, e lo dice in
++ un manifesto che indica al compilatore, e che un valore `Counterparts` legge: uno viene trovato,
++ dove si crea un rig, da una macro che prende il nome del manifesto dalle impostazioni del
++ compilatore. A una build vanno quindi chieste le dipendenze nell'altro universo oltre che in
++ questo. In una build Fury è una riga `cross sjsir` sotto ogni `include` di cui il blocco ha
++ bisogno, o una riga `cross nir` per Scala Native. Scala Native è scritto da un plugin del
++ compilatore, quindi il suo manifesto ha anche una riga `plugin` che dice dove si trova.
+
+@ 0 6 0 17c84b607a09f51016f0d74cad3e25b8
++ Un blocco può anche nominare ciò che la build *non* ha prodotto per l'altra piattaforma: le
++ definizioni del modulo in cui è scritto, soprattutto, così che un blocco e il codice che lo circonda
++ condividano ciò che condividono in qualsiasi altro luogo. Il compilatore della JVM lascia accanto a
++ ogni classe il TASTy da cui è stata prodotta, che è tutto ciò che il compilatore sapeva della
++ definizione prima di scegliere una piattaforma per cui scriverla. Quando il linker scopre che al
++ programma serve una classe che non gli è stata data, il rig compila quella classe per quella
++ piattaforma dal suo TASTy, e collega di nuovo, finché non manca più nulla. Ne seguono quattro cose:
+
+@ 0 12 0 123011401bd3e8861e5c13ac8b8a8656
++ - Viene compilato solo ciò che il blocco raggiunge, e la classe di primo livello di un intero file
++   sorgente alla volta. Un blocco che chiama un metodo di un oggetto grande paga quell'oggetto una
++   volta, per tutto il tempo in cui il rig dura.
++ - Un oggetto che il blocco raggiunge viene inizializzato sull'altra piattaforma, quindi anche i suoi
++   campi. Un campo il cui valore ha bisogno della JVM — un file, un thread, il rig stesso — ferma il
++   collegamento, con il resoconto del linker su ciò che mancava; si tenga ciò che un blocco condivide
++   in un oggetto a sé.
++ - Una macro chiamata in una tale classe viene espansa di nuovo, poiché il TASTy è scritto prima che
++   le macro siano espanse, e le viene detto ciò che la build le ha detto la prima volta.
++ - Un blocco che chiama una definizione che non potrebbe chiamare dall'esterno del proprio oggetto —
++   una privata a un package, per esempio — la chiama attraverso un accessor che il compilatore
++   aggiunge all'oggetto in cui il blocco è scritto, e così raggiunge quell'oggetto. Si chiami invece
++   una tale definizione dall'oggetto condiviso.
+
+@ 0 3 0 003abe6c1a37cb180f893b2e77a2aa9b
++ Dove una definizione è scritta diversamente per ogni piattaforma, è quella dell'altra piattaforma
++ che il blocco ottiene: un blocco è un modo per chiedere che cosa fa un pezzo di codice, o quanto
++ tempo impiega, da qualche altra parte.
+
+@ 0 4 0 0fd4efde4742920c1b0e9e42a3147a16
++ Il primo dispatch di un blocco paga la sua compilazione e il suo collegamento, cioè qualche secondo,
++ e un secondo circa in più per ogni tornata di classi compilate dal TASTy; un eseguibile impiega più
++ tempo a essere collegato, e ancora di più quando è ottimizzato. Ogni dispatch successivo paga solo
++ l'avvio di `node`, di `wasmtime` o dell'eseguibile.
+
 @ 0 1 0 0c1bef4f4f4292c81be890385821b717
 + Senza i suoi import e i suoi given, il rig `Jvm` è tutto qui:
 

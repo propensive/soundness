@@ -5,6 +5,12 @@ jiku 2 language
 +         `Http.Backend` e cada `Http.Client`, de modo que um `fetch` ou um `submit` precisa de uma
 +         `Tactic[Connect.Error]` no âmbito. Os motivos, numerados de `↯/s.103.5.1` a `↯/s.103.5.5`, estão
 
+@ 0 4 0 0de16f2ba5afeee6021a585371a2c9cf
++       Um corpo é lido uma única vez: o stream é um endpoint de dono único sobre a ligação, então
++       um segundo `receive[Text]` na mesma resposta encontra-o esgotado. Pela mesma razão, uma
++       resposta obtida é uma capability, um `Http.Response^`, que não pode ser mantida como um valor
++       puro: o que `receive` lê dela pode. `#map` deriva um leitor
+
 @ 0 2 0 1b4cd536da7a0bda061f952f5ae70585
 +       O codec é uma capability com estado e exclusiva: `Hpack()` devolve `Hpack^`, e
 +       `#decode` é um método de atualização. Guarde-o numa variável local ou passe-o como

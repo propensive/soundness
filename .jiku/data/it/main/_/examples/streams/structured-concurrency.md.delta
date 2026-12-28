@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 4 0 14b9eb20b7f75cc216a3c332983656bb
++ Unire più stream esegue una pompa per ciascuno di essi, su un thread tutto suo. Ogni ingresso è
++ una `Stream.Source`, da cui la sua pompa apre lo stream che legge. Una pompa è un
++ task, e un task deve appartenere a un ambito, quindi una `Confluence` non può essere creata dove
++ nulla la supervisiona.
+
+% 0 6 0 04a13fde77890d3318208ea81ef53877
+
+% 1 5 0 0e5f0f8295d3716d1abef83413a48885

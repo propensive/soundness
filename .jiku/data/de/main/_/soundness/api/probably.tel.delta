@@ -51,6 +51,38 @@ jiku 2 language
 +       number")`: einem zur Kompilierzeit geprüften Java-Bezeichner, der den Test in Auswahlen
 +       und Diagrammen stabil adressiert, wie auch immer seine Beschreibung umformuliert wird.
 
+@ 0 26 0 1587ec33460c9fee0403d2e56c40ade4
++   entry #runner0   der Runner des aktuellen Aufrufs, von jedem `invoke` ersetzt
++       Der Zustand pro Lauf, in einem `Atomic.Ref` gehalten. Er ist nur deshalb öffentlich, damit
++       `#runner` ein `inline given` sein kann, das ihn liest; der Rumpf einer Suite erreicht den
++       Runner über `#runner` und ein Host über `#invoke`.
++   entry #runner   das Given `Runner[Report]`, über das der Rumpf einer Suite zusichert
++       Inline, sodass jedes Herbeirufen den *aktuellen* Runner liest: Ein memoisierter Alias
++       würde den ersten Runner behalten, den eine Suite je gesehen hat, was falsch ist für eine
++       Suite, die mehr als einmal in einem Classloader aufgerufen wird, von einem Host, der
++       mehrere Suiten über einen Loader ausführt, oder von einer anderen Suite, die sie als
++       verschachtelte Suite aufruft.
++   entry #testable   das Given `Testable of Topic`, für das der Rumpf der Suite Tests deklariert
++       Eine pure `Testable`-Sicht auf die Suite statt der Suite selbst, die ihren Runner erfasst
++       und daher eine Capability ist. Die Gleichheit von `Testable` ist strukturell (Name und
++       Elternteil), daher ist die Sicht überall dort mit der Suite austauschbar, wo Tests
++       gruppiert oder gemeldet werden.
++   entry #run   der Rumpf der Suite: wo ihre Tests deklariert werden
++       Abstrakt; jede Anweisung darin läuft bei jedem Aufruf, auch bei einem mit `--list`,
++       daher wird ein Wert, der nur innerhalb von Testrümpfen verwendet wird, am besten `lazy`
++       deklariert.
++   entry #apply   führt den Rumpf der Suite als verschachtelte Suite des Runners im Geltungsbereich aus
++       `Tests()` im Rumpf einer anderen Suite betritt diese Suite als Gruppe jener, auf dem
++       Runner des Aufrufers, der für die Dauer zum `#runner` dieser Suite wird.
++   entry #invoke   führt die Suite mit einer Ereignissenke aus und gibt ihren Exit-Status zurück
++       `invoke(arguments, sink)` parst die Argumente als `Selection` (Begriffe, durch
++       Zeilenumbrüche in einem `Text` getrennt; der leere Text bedeutet keine), setzt einen
++       frischen Runner ein, dessen Bericht jedes Datum als `TestEvent` über `sink` ausgibt,
++       führt `#run` aus, arbeitet alle eingereihten Zusicherungen ab und gibt 0 (bestanden),
++       1 (Fehlschläge) oder 2 (die Suite hat geworfen, nach einem `RunTerminated`-Ereignis)
++       zurück. Der Stream endet mit `RunCompleted`; eine Auswahl, die nichts zulässt, gibt
++       zuerst `NothingMatched` aus.
+
 % 4 1 0 19d8e6e02fb8768105d958f41a893ae9
 
 @ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
@@ -73,6 +105,35 @@ jiku 2 language
 
 % 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
 
+@ 0 18 0 1046cf6d8182c28318c2922a570e3049
++   entry .verdict   die `Inclusion[Report, Verdict]`: hält ein Urteil als `Run` mit seiner Dauer fest und gibt `TestCompleted` aus
++       Ein `Throws`- oder `CheckThrows`-Urteil hält auch seinen Stacktrace als Detail fest
++       und gibt `DetailThrows` aus.
++   entry .anchor   die `Inclusion[Report, Anchor]`: setzt den Vergleichsanker eines Tests und gibt `AnchorRecorded` aus
++   entry .detail   die `Inclusion[Report, Verdict.Detail]`: hält ein Detail fest und gibt das passende `Detail…`-Ereignis aus
++   entry #passed   ob der Lauf bestanden hat: kein Abbruch, etwas gezählt und kein fehlschlagender Eintrag
++       Von `#complete` entschieden; davor `false`.
++   entry #resolve   der `ReportLine.Suite`-Knoten eines `Testable`, von der Wurzel aus
++   entry #declare   hält eine Suite oder Gruppe fest und gibt `SuiteStarted` aus; eine zweite Deklaration derselben ID wird zusammengeführt
++       Zwei verschiedene Suites können sich eine `Test.Id` teilen (Identität ist Name und
++       Elternteil, und jede Suite oberster Ebene mit demselben Namen hat dieselbe ID), daher
++       führt das Deklarieren in den bestehenden Knoten zusammen, statt seinen Teilbaum zu
++       ersetzen.
++   entry #fail   hält einen Abbruch fest: den Fehler und die Tests, die dabei aktiv waren; gibt `RunTerminated` aus
++   entry #record   hält einen `Run` an einer Koordinate eines Tests fest und legt den Eintrag beim ersten Auftreten an
++       Wiederholte Läufe derselben Koordinaten sammeln sich in der Zelle; `headline` bestimmt,
++       falls angegeben, die Leitmetrik des Eintrags.
++   entry #anchor   setzt den Vergleichsanker des Eintrags eines Tests; wirkungslos, wenn der Test keine Zellen festgehalten hat
++   entry #complete   schließt den Lauf ab: entscheidet `#passed` und gibt `RunCompleted` aus
+
 % 0 1 0 0c56f46e58362f351f2bc21149db91ee
 
 % 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32
+
+@ 0 5 0 1a622f77f2d177a20e39b1ca61ae78cb
++       `stream(suite, arguments, write)` nimmt die `Suite` selbst und eine Funktion, der das
++       Längenpräfix jedes Frames und dann seine Nutzdaten übergeben werden, ein Frame nach dem
++       anderen. Es nennt nichts von der JVM und ist daher das, was ein Programm dort verwendet, wo
++       eine Suite nicht über ihren Namen gefunden werden kann (Scala.js, Scala Native, eine
++       WebAssembly-Komponente): Das Programm schreibt jeden Frame auf seine Standardausgabe, und
++       ein Host liest den Lauf so, wie er einen von `Standalone` liest.

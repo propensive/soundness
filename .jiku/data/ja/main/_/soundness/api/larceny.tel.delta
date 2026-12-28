@@ -1,21 +1,47 @@
 jiku 2 language
 
-!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
-!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
-@ 0 6 0 06bd9b47a53376441801b5ea6491d595
-+     このライブラリは、JVM 専用の単一のソースセット `larceny.plugin` であり、Scala コンパイラに依存し、
-+     Soundness では `proscenium` のプレリュードだけに依存する。`Subcompiler`、`demilitarize`、
-+     `procrastinate` と二つのプラグインのクラスは `soundness` アンブレラにエクスポートされる。
+@ 0 8 0 1e96c4b6054798bb1252e62e8a4cd15f
++     このライブラリはコンパイラプラグインであり、`demilitarize` はそれなしでは何もしない。プラグインは、ソースがそれを使うすべてのコンパイルで、その jar を `-Xplugin:<path to the larceny plugin jar>` としてコンパイラに渡すことで有効にしなければならない（jar の `plugin.properties` が `larceny.LarcenyPlugin` を名指しする）。
++     `-Xplugin` の jar はちょうど一つのプラグインを宣言しなければならないので、プラグインは Soundness のバンドルの中ではなく単独の成果物として公開される。`demilitarize` と `Subcompiler.Diagnostic` は `larceny.core` にある通常のシンボルであり、`larceny.core` はコンパイルのクラスパスにも、テストを実行するときのクラスパスにもなければならない。
++     Soundness 自身のテストモジュールは両方を加えている。
 
-! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
-!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
-!     block's source text and the classpath, so that the code is compiled when the program runs
-!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 11 0 0d49e8217818ea7b1f88df082f0814de
++     プラグインはパースの後、型付けの前に実行される。
++     `demilitarize` ブロックを含むコンパイル単位ごとに、プラグインは同じソースをサブコンパイルで再びコンパイルする。クラスパスは同じで、言語設定、プレリュード（`-Yimports`、`-Yno-predef`）、`-Ycc-new`、`-Z` の機能（ただし、診断の見せ方だけを変える `-Zbolt-codes` と `-Zsemantic-diagnostics` を除く）、`-preview`、警告のフラグ（`-deprecation`、`-feature`、`-unchecked`、`-Wall`、`-Wunused`、`-Wconf`）、他のプラグインも同じだが、プラグイン自身は含まない。
++     それぞれのブロックの内側に位置する診断は捕らえられ、メインのコンパイルでは、対応する `Subcompiler.Diagnostic` の値を構築するコードに置き換えられる。型付けはその構築だけを見るので、`demilitarize` ブロックの外側に誤りがない限りビルドは成功する。
++     `-Werror` は意図的に伝播されないので、警告は警告として捕らえられる。
+
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
++     このライブラリは二つのソースセットである。`larceny.core` にはテストが読むもの、すなわち `demilitarize`、
++     `procrastinate`、そして `Diagnostic` を伴う `Subcompiler` がある。Soundness では `proscenium` の
++     プレリュードだけに依存し、すべてのプラットフォーム向けにビルドされるので、JVM でコンパイルされたスイートは
++     そのライブラリが動くところならどこでも動く。`larceny.plugin` にはプラグインがあり、Scala コンパイラに
++     依存するので JVM 専用である。二つのプラグインのクラスと `Subcompilation` がここにある。
++     これらはすべて `soundness` アンブレラにエクスポートされる。
+
 @ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
-+ entry .procrastinate   ソースのブロックのコンパイルを、`Subcompiler` を通じて実行時まで遅らせる
-+     プラグインは `procrastinate(code)` を、ブロックのソーステキストとクラスパスを運ぶ `Subcompiler` の呼び出しに書き換え、コードがビルド時ではなくプログラムの実行時にコンパイルされるようにする。
++ entry .procrastinate   ソースのブロックのコンパイルを、`Subcompilation` を通じて実行時まで遅らせる
++     プラグインは `procrastinate(code)` を、ブロックのソーステキストとクラスパスを運ぶ `Subcompilation` の呼び出しに書き換え、コードがビルド時ではなくプログラムの実行時にコンパイルされるようにする。
 +     プラグインがなければ、引数を返す。
+
+@ 0 8 0 141aed06194ad9b10a5192028edda1d5
++       直接使うためのものではない。
++       `parser` の後、`typer` の前に実行される `errorcap` という名前のフェーズで、単位の中のすべての `demilitarize` ブロックの領域を集め、単位のソースに対して `Subcompilation` を実行し、各ブロックを、捕らえた `Subcompiler.Diagnostic` の構築に書き換える。
++   entry .isLarceny   `-Xplugin` のパス（jar またはディレクトリ）が larceny プラグイン自身であるかどうか
++       パスの `plugin.properties` から読まれる。これは、プラグインが自身のサブコンパイルに自分を含めないための仕組みであり、そうしなければ再帰してしまう。
++   entry #phaseName   フェーズの名前、`errorcap`
+
+@ 0 1 0 14bce18f421a9f101f55c51327000eb7
++ entry .Subcompiler   サブコンパイルが報告したもの。テストが読む値として表す
+
+% 1 1 0 0c1d26571bb66712083c070c8a784ee2
+
+@ 0 4 0 1f1b46b4fa0ca61e1492286995db2da2
++       `demilitarize` が捕らえた各診断に対して返す値である `Diagnostic` を保持する。
++       この値はスイートがコンパイルされる場所でプラグインが作り、スイートが実行される場所ならどこでも読まれる。それを作るコンパイルが `Subcompilation` である。
++   entry .Diagnostic   `demilitarize` が捕らえた一つの診断：その理由、メッセージ、位置、重大度
+
+% 1 1 0 18745f34c8dff5350d26f25445be599c
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -23,14 +49,30 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-!           nothing of Soundness's above the `proscenium` prelude.
-!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
-!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
 @ 0 5 0 151870cf080935a60c93b805fa401768
 +           Scala コンパイラの診断レベルを写したケースを持つ列挙型であり、
 +           ケースは `anthology.Compiler.Importance` のものと同じように名付けられている。
-+           プラグインは Soundness の `proscenium` のプレリュードより上の何にも依存しないので、ここで改めて定義されている。
++           larceny は Soundness の `proscenium` のプレリュードより上の何にも依存しないので、ここで改めて定義されている。
 +       entry .apply   コンパイラの診断レベルに対応する重大度。未知のレベルは `Error` として扱う
 +     entry .Reason   診断の種類を表すコンパイラの識別子。`TypeMismatch` など
+
+@ 0 22 0 196357369701e33b044f65a2febbeeec
++     entry .Id   `Diagnostic` をその `Diagnostic.Reason` によってマッチする抽出子
++         `case Subcompiler.Diagnostic.Id(reason) =>` はエラーの理由を束縛し、常にマッチする。
++         以前は `CompileError.Id` であり、その前は別個の型 `CompileErrorId` であった。
++     entry #reason   診断の種類を表すコンパイラの識別子。`Diagnostic.Reason` として
++     entry #message   コンパイラが書いたとおりの、診断の全文
++     entry #focus   診断の位置が及ぶソーステキスト
++     entry #start   診断の範囲が始まる、ソースファイル内のオフセット
++     entry #offset   診断の点の、その範囲の始まりからの距離
++     entry #importance   診断がエラー、警告、情報のいずれであるか
++     entry #point   診断の点の、ソースファイル内のオフセット：`#start` に `#offset` を足したもの
++     entry #warning   診断が警告であるかどうか
++     entry #error   診断がエラーであるかどうか
++
++ entry .Subcompilation   ソースをコンパイルし、その診断を集めるサブコンパイル
++   hidden
++   detail
++       直接使うためのものではない。
++       `.compile` は新しいコンパイラでソースをコンパイルし、すべての診断を `Subcompiler.Diagnostic` として集める。領域が与えられると、エラーを含む各領域を空にして、新しいエラーが現れなくなるまで再コンパイルし、一つのブロックのエラーが別のブロックの診断を隠せないようにする。
++   entry .compile   ソースをコンパイルし、その診断を `Diagnostic` として返す

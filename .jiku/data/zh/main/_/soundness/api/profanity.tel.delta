@@ -1,83 +1,69 @@
 jiku 2 language
 
-@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
-+     事件流之上有两个部件，每个都是一个纯状态机（输入一个事件，输出一个新状态），由渲染它的 `Interaction` 驱动：用于一行或多行文本的 `LineEditor`，以及用于在若干选项中选择的 `SelectMenu`。
-+     两者都通过 `Board` 绘制，因此同一个部件可以在光标处内联渲染（`Board.Inline`）、横跨整个终端渲染（`Board.Terminal`），或在更大布局的一个面板中渲染。
+@ 0 53 0 09afd5ca1c42832c08d8eb33e8f45ae2
++   entry .Event   终端会话产出的每种事件：按键、报告或信号
++       并集 `Keypress | Terminal.Info | Interrupt | WindowsSignal`。
++       `Keypress` 属于 clavichord，这样浏览器驱动就能指名一个按键而无需依赖终端库；采用并集而非密封特质，是因为另一个模块中的类型不能扩展这里的密封特质。
++       对它的匹配仍会检查穷尽性。
++   entry #in   会话的标准输入流
++   entry #out   会话的标准输出流
++   entry #err   会话的标准错误流
++   entry #keyboard   把输入转换为事件的 `Keyboard.Standard` 解码器
++       它的 `Keyboard.Lookahead` 查询实时输入：一个单独的转义字符如果紧接着还有更多输入，就开始一个序列；如果其后输入静默十毫秒，就是 `Escape` 键。
++   entry #mode   终端的背景是亮色还是暗色（如果已知）
++       一个 `Optional[Brightness]`，在会话开始时从环境变量 `TERMINAL_BG` 读取（以 `rrrr/gggg/bbbb` 十六进制分量的形式），并在终端应答 `terminalFeatures.backgroundColorFeature` 发出的查询时更新。
++       它也可以被赋值。
++   entry #rows   终端的高度（行数），如果已知
++       随每次尺寸报告和尺寸变化信号更新，并可在会话中赋值：`terminal.rows = 10`。
++   entry #columns   终端的宽度（列数），如果已知
++       随每次尺寸报告和尺寸变化信号更新，并可在会话中赋值：`terminal.columns = 40`。
++   entry #knownColumns   终端的宽度，未知时为 80
++       这种保守的回退是有意为之：按比实际更窄的终端绘制无害，而假定更宽的终端则会使绝对寻址的输出散乱。
++   entry #knownRows   终端的高度，未知时为 24
++   entry #metrics   终端此刻的尺寸和亮度，作为一个独立的值
++       一个 `Terminal.Metrics`，它的 `rows`、`columns`、`mode`、`knownRows` 和 `knownColumns` 就是终端自己的，在询问的那一刻读取。
++       尺寸变化处理函数和输入泵从各自的线程更新它们，因此它们保存在原子单元中，而 `Terminal.Metrics` 是一个普通的值：`Board` 或 termcap 保留它来跟随终端的尺寸，而无需保留 `Terminal`，后者留在读取其事件的一方手中。
++   entry #cap   会话的 termcap：ANSI、真彩色以及终端的实时宽度
++   entry #stdio   会话的标准流，以 `#cap` 作为其 termcap
++       用于向终端写入的 `Stdio`，带有 `Console` 的流和一个宽度跟随终端的 termcap。
++       `terminalStdio` 使它在有 `Terminal` 的任何地方成为作用域中的 `Stdio`。
++   entry #events   输入泵和信号处理函数放置事件的中继
++       一个 `Relay[Terminal.Event]`。
++       应用程序可以把自己的事件放到上面——例如 `Terminal.Info.Redraw`，用于唤醒事件循环——而 `interactive` 在会话结束时停止它，这会结束它上面的每个迭代器。
++   entry #eventIterator   会话事件的迭代器，按到达顺序排列
++       每次调用都重新排空共享的事件队列，因此两个迭代器分享这些事件，而不是各自看到全部事件。
++       会话的输入结束时，迭代器耗尽。
++   entry #pumpInput   读取标准输入并将其解码为事件的守护任务
++       它随会话启动，从 `Console` 的输入读取字符，用 `#keyboard` 解码，记录任何尺寸或背景色报告，并把每个事件放到 `#events` 上。
++       无论它如何结束——会话关闭标准输入、输入结束或解码失败——它都会停止事件流，因此遍历事件的循环会看到结束，而不是永远阻塞。
++       `interactive` 在拆除时等待它结束。
 
-@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
-+   entry .apply   基于给定标准流的控制台，不接收任何信号
-+   entry #stdio   控制台的标准流
-+   entry #trap   为控制台接收的信号注册一个处理函数
-+       一个 `PartialFunction[Signal, Signal.Response]`。
-+       `Terminal` 为 `WINCH` 和 `CONT` 注册一个处理函数以跟踪尺寸变化，并把其他每个信号都转换为事件。
-+       由 `Console(stdio)` 创建的控制台会丢弃该处理函数。
-
-@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
-+       每个渲染器都通过 `Board` 绘制，只用 `#move` 定位，从不打印转义码，因此同一份部件代码可以在光标处内联绘制（`Board.Inline`）、横跨整个终端绘制（`Board.Terminal`），或绘制到更大布局中的一个裁剪区域。
-+       坐标相对于表面本身，是从零开始的 `Ordinal`，列在行之前。
-
-@ 0 5 0 1980a68736ed22d3115eae9faead784d
-+       上下文中有 `Terminal` 时，伴生对象中的 `.inlineBoard` 在其上提供一个 `Board.Inline`；面板在更近的作用域中提供自己的 board，它具有优先权，这正是在面板内请求的 `LineEditor` 在面板之内绘制的原因。
-+   refer profanity.Board.Inline
-+   refer profanity.Board.Terminal
-
-@ 0 14 0 000906e46bb331631cedb80750f5bd93
-+   entry .inlineBoard   上下文中有 `Terminal` 时，位于其光标处的 `Board.Inline`
-+       位于隐式作用域中，因此在 `interactive` 代码块中请求的部件无需导入任何东西就能在提示符处原地绘制。
-+   entry #width   表面的宽度，以单元格计
-+   entry #height   表面的高度，以单元格计
-+   entry #move   把光标移到一个单元格，先列后行
-+   entry #put   在光标处写入文本或带样式的 `Teletype` 文本，并使光标前进
-+   entry #clear   擦除整个表面
-+   entry #clearLine   从光标处起擦除当前行
-+   entry #cursor   显示或隐藏硬件光标
-+   entry #showCaret   一帧绘制完成后，把可见光标留在某个单元格上
-+       带缓冲的表面在写出一帧时可能会移动光标，因此显示插入符的部件在 `#flush` 之后再放置它。
-+   entry #flush   提交一帧；对不带缓冲的表面不做任何事
-
-@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
-+   entry .Inline   位于终端光标处的 `Board`，以相对移动绘制，因而停留在提示符处
-+     detail
-+         `Board.Inline` 在开始时光标所在的位置原地绘制部件：第 0 行就是那一行，第 0 列是其左边缘，每次 `#move` 都变为相对的垂直移动加上绝对的列，因此部件在自身之上重绘，而不是在屏幕顶部重绘，其上方的回滚内容也不受影响。
-+         它自己跟踪光标，把换行或在 `#width` 处的自动换行算作移到下一行。
-+         对 `Teletype` 调用 `put` 会写出其纯文本。
-
-@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
-+         上下文中有 `Terminal` 时，`Board.inlineBoard` 在其上提供一个 `InlineBoard`，因此这就是 `LineEditor` 和 `SelectMenu` 在 `interactive` 代码块中使用的 board。
-+     refer profanity.Board
-+     entry .apply   终端之上的内联 board，采用其已知的宽度和高度
-+     entry #width   文本自动换行的宽度
-+     entry #height   创建 board 时的高度
-
-@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
-+   entry .Terminal   覆盖整个终端的 `Board`，采用绝对定位和实时尺寸
-+     detail
-+         每次 `#move` 都是一个绝对光标位置，因此这个 board 就是整个屏幕，正如备用屏幕上的全屏界面所需要的。
-+         它不保留自己的光标，而是让终端在写入文本时推进光标，并在被询问时读取尺寸，因此它会跟随尺寸变化。
-
-% 0 4 0 196581284c3bedb81465f6d8b031b50b
-
-% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
-
-!         The board captures its terminal only to read its size, so its capture set is
-!         `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
-!     refer profanity.Board
-!     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
-!         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
-!         time it is asked its size, and writes through the terminal's `Stdio`.
-!         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
-!         context.
 @ 0 9 0 1656b034cc528a6e0b9b16eb70a0270b
-+         这个 board 捕获其终端只是为了读取尺寸，因此它的捕获集是 `{terminal.rd, caps.any}`：传给构造器的尺寸 thunk 只能读取。
++         这个 board 从终端的 `Terminal#metrics` 读取尺寸——后者是一个独立的值——并且不持有终端的任何东西：在 board 被绘制的同时，事件循环可以用 `Terminal#eventIterator` 取得终端的事件。
 +     refer profanity.Board
 +     entry .apply   基于终端、尺寸实时变化的 board，或基于作用域中 `Stdio`、尺寸固定的 board
 +         `Board.Terminal(terminal)` 每次被询问尺寸时都读取 `Terminal#knownColumns` 和 `Terminal#knownRows`，并通过终端的 `Stdio` 写入。
 +         `Board.Terminal(width, height)` 的尺寸固定，并通过上下文中的 `Stdio` 写入。
 
-% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+@ 0 17 0 1efdf1ed4b7027e1096ef7bf200a7fd1
++   entry .selectMenu   在作用域中的 `Board` 上绘制 `SelectMenu`，每行一个选项，当前选项处有 `>`
++       菜单显示期间隐藏光标，每次变化时重绘整个菜单——把比 board 宽的选项按其折行所占的行数计算——并在菜单得到应答时清除它并恢复光标。
++       选项需要一个 `Showable`。
++   entry .lineEditor   在作用域中的 `Board` 上绘制 `LineEditor` 及其插入符，对宽文本自动换行
++       每帧重绘编辑器的文本，并把插入符放在 `LineEditor.cursorPosition` 所指的位置，计入嵌入的换行、自动换行和宽字符；按编辑器的 `LineEditor.Mode` 的决定提交，并在得到应答时移到文本下方的新行。
++   entry #before   在绘制第一个状态之前调用一次；默认不做任何事
++   entry #render   绘制一个状态，并给出在它之前绘制的状态（如果有）
++   entry #after   部件得到应答或被取消后调用一次，并传入它结束时所处的状态；默认不做任何事
++   entry #result   最终状态给出的答案
++   entry #submits   某个事件在部件的当前状态下是否提交它；默认为 `Enter`
++   entry #react   在部件看到某个事件之前，针对该事件改变状态；默认不做任何事
++       对每个既不提交也不取消的事件调用。
++       在 `Tab` 上补全单词的交互会重写它：
 
-% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
-
-@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
-+   entry .Response   信号处理函数如何应答：`Accept`、`Reject` 或 `Defer`
-+       `Accept` 表示处理函数已经处理了该信号；`Reject` 表示没有处理，因此适用该信号的默认动作（没有处理函数可分派的启动器应答 `Reject`）；`Defer` 表示稍后再处理。
+@ 0 7 0 0cc18581a08146fc0e531b59a0d5d7ab
++   entry #recur   事件循环：渲染，读取一个事件，然后提交、取消或继续
++       通常不直接调用：`#apply` 在 `#before` 之后调用它。
++       它返回循环结束时所处的状态，以及该状态是否已被提交，`#apply` 会把这些传给 `#after`。
++   entry #apply   从一个初始状态开始，在事件迭代器上运行部件，直到得到答案或 `Unset`
++       `interaction(events, state)(step)`，其中 `step` 根据一个状态和一个事件产生下一个状态——对 `Question` 来说是 `_(_)`，它的 `apply` 正是这一步。
++       先调用 `#before`，运行循环，再调用 `#after`。

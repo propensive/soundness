@@ -3,6 +3,85 @@ jiku 2 language
 @ 0 1 0 16d3a11c401b65ad040983e04d519d35
 + Składnia jest składnią samej Scali. W makrze:
 
+@ 0 9 0 19d76cad1e4e56cf1292fd055b4a3092
++ column  Wykonuje blok
++ column  Wysłanie zwraca
++ row  `Jvm`  w nowym podprocesie JVM  wyjście
++ row  `Isolation`  w tym samym procesie, pod odizolowanym classloaderem  wyjście
++ row  `Node`  skompilowany dla Scala.js i uruchamiany przez Node, jako skrypt albo jako moduł WebAssembly  wyjście
++ row  `Wasmtime`  skompilowany dla Scala.js, zlinkowany jako komponent WASI i uruchamiany przez wasmtime  wyjście
++ row  `ScalaNative`  skompilowany dla Scala Native, zlinkowany jako plik wykonywalny i uruchamiany przez tę maszynę  wyjście
++ row  `Enclave`  spakowany jako samodzielny plik wykonywalny, do testów  `Enclave.Launcher`
++ row  `Bench`, `Stress`, `Profile`  w kontrolowanej JVM, mierzony jako [benchmark](../../standards/benchmarking.md)  wyjście
+
+@ 0 1 0 1f17ef73fbf053ce0931d229a2c5c6c5
++ ### Etapowanie dla innej platformy
+
+@ 0 8 0 037343ce4b570a200b40b08ecbfae4fe
++ Blok nie musi działać na JVM. `Node()` to środowisko, które kompiluje swój blok dla Scala.js,
++ linkuje go w skrypt i uruchamia ten skrypt pod `node` przy każdym wysłaniu;
++ `Node(Node.Engine.WebAssembly)` linkuje ten sam kod w moduł WebAssembly, który uruchamia silnik
++ WebAssembly w Node, a jednemu i drugiemu można podać `flags` dla samego `node`. `Wasmtime()`
++ linkuje go w komponent WASI, który eksportuje `wasi:cli/run`, i uruchamia go pod `wasmtime`;
++ można mu podać `Wasi.World`, względem którego ma linkować, i ma własny, który importuje każdy
++ interfejs, dla którego Soundness ma backend WASI. Blok wysyła się do każdego z nich tak jak do
++ `Jvm`, a jego wstawione wartości i jego wynik przechodzą jako JSON. Wszystkie trzy są
++ `SjsirRig`.
+
+@ 0 5 0 02a2a5d88d6e7ce015f388204a6c4e49
++ `ScalaNative()` kompiluje natomiast swój blok dla Scala Native, linkuje go w plik wykonywalny
++ dla maszyny, na której działa program, i go uruchamia; wymaga `clang` i można mu podać
++ ustawienia linkera, takie jak `nativeOptions.mode.releaseFast` dla kodu, który ma być mierzony.
++ Ono i `SjsirRig` są każde `LinkedRig`, które robi wszystko poza wyborem platformy i
++ uruchomieniem programu.
+
+@ 0 10 0 04c3890fff03a3db120b1e4616ae0be6
++ Blok jest kompilowany po raz drugi, dla platformy, na której nie działa program, w którym go
++ napisano, i jest linkowany z tym, co nazywa *tam*. Dla zależności programu są to ich wersje
++ zbudowane dla Scala.js albo dla Scala Native, a nie klasy, które załadowała JVM. Nic w
++ działającym programie nie wie, gdzie one są. Wie to jego build i mówi o tym w manifeście,
++ którego nazwę podaje kompilatorowi, a który odczytuje wartość `Counterparts`: znajduje ją, tam
++ gdzie tworzy się środowisko, makro, które bierze nazwę manifestu z ustawień kompilatora. Build
++ trzeba więc poprosić o zależności w tamtym uniwersum tak samo jak w tym. W buildzie Fury jest
++ to linia `cross sjsir` pod każdym `include`, którego potrzebuje blok, albo linia `cross nir` dla
++ Scala Native. Scala Native jest zapisywana przez wtyczkę kompilatora, więc jej manifest ma też
++ linię `plugin`, która mówi, gdzie ta wtyczka jest.
+
+@ 0 6 0 17c84b607a09f51016f0d74cad3e25b8
++ Blok może też nazywać to, czego build *nie* utworzył dla tamtej platformy: przede wszystkim
++ definicje modułu, w którym jest napisany, tak aby blok i otaczający go kod współdzieliły to, co
++ współdzielą wszędzie indziej. Kompilator JVM zostawia obok każdej klasy TASTy, z którego ona
++ powstała, czyli wszystko, co kompilator wiedział o definicji, zanim wybrał platformę, dla której
++ ją zapisać. Gdy linker stwierdza, że program potrzebuje klasy, której mu nie podano, środowisko
++ kompiluje tę klasę dla tamtej platformy z jej TASTy i linkuje ponownie, aż niczego nie brakuje.
++ Wynikają z tego cztery rzeczy:
+
+@ 0 12 0 123011401bd3e8861e5c13ac8b8a8656
++ - Kompilowane jest tylko to, do czego blok sięga, i to po jednej klasie najwyższego poziomu
++   całego pliku źródłowego naraz. Blok, który wywołuje metodę dużego obiektu, płaci za ten obiekt
++   raz, na tak długo, jak trwa środowisko.
++ - Obiekt, do którego sięga blok, jest inicjalizowany na tamtej platformie, a więc także jego
++   pola. Pole, którego wartość potrzebuje JVM – plik, wątek, samo środowisko – zatrzymuje
++   linkowanie, z relacją linkera o tym, czego zabrakło; to, co blok współdzieli, należy trzymać w
++   osobnym obiekcie.
++ - Makro wywołane w takiej klasie jest rozwijane ponownie, ponieważ TASTy jest zapisywane przed
++   rozwinięciem makr, i dowiaduje się tego, co build powiedział mu za pierwszym razem.
++ - Blok, który wywołuje definicję, której nie mógłby wywołać spoza własnego obiektu – na przykład
++   prywatną dla pakietu – wywołuje ją przez akcesor, który kompilator dodaje do obiektu, w którym
++   blok jest napisany, a więc sięga do tego obiektu. Taką definicję należy zamiast tego wywołać
++   ze współdzielonego obiektu.
+
+@ 0 3 0 003abe6c1a37cb180f893b2e77a2aa9b
++ Tam, gdzie definicja jest napisana inaczej dla każdej platformy, blok dostaje tę z tamtej
++ platformy: blok jest sposobem, by zapytać, co robi kawałek kodu albo ile mu to zajmuje, gdzie
++ indziej.
+
+@ 0 4 0 0fd4efde4742920c1b0e9e42a3147a16
++ Pierwsze wysłanie bloku płaci za jego kompilację i linkowanie, co trwa kilka sekund, oraz mniej
++ więcej sekundę więcej za każdą rundę klas kompilowanych z TASTy; plik wykonywalny linkuje się
++ dłużej, a jeszcze dłużej, gdy jest optymalizowany. Każde późniejsze wysłanie płaci tylko za
++ uruchomienie `node`, `wasmtime` albo pliku wykonywalnego.
+
 @ 0 1 0 0c1bef4f4f4292c81be890385821b717
 + Bez swoich importów i givenów środowisko `Jvm` to całość:
 

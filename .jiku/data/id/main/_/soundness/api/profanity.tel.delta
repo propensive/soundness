@@ -1,94 +1,67 @@
 jiku 2 language
 
-@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
-+     Di atas stream peristiwa terdapat dua widget, masing-masing mesin keadaan murni (sebuah
-+     peristiwa masuk, keadaan baru keluar) yang digerakkan oleh sebuah `Interaction` yang
-+     menampilkannya: `LineEditor` untuk satu baris teks, atau beberapa, dan `SelectMenu` untuk
-+     pilihan di antara opsi-opsi. Keduanya menggambar melalui sebuah `Board`, sehingga widget yang
-+     sama ditampilkan inline di posisi kursor (`Board.Inline`), di seluruh terminal
-+     (`Board.Terminal`), atau di dalam sebuah panel dari tata letak yang lebih besar.
+@ 0 53 0 09afd5ca1c42832c08d8eb33e8f45ae2
++   entry .Event   setiap peristiwa yang dihasilkan sesi terminal: tekanan tombol, laporan, atau sinyal
++       Union `Keypress | Terminal.Info | Interrupt | WindowsSignal`. `Keypress` milik
++       clavichord, agar driver peramban dapat menamai tekanan tombol tanpa bergantung pada
++       pustaka terminal; berupa union alih-alih sealed trait, karena tipe di modul lain tidak
++       dapat meng-extend sealed trait di sini. Pencocokan atasnya tetap diperiksa
++       kelengkapannya.
++   entry #in   stream input standar sesi
++   entry #out   stream output standar sesi
++   entry #err   stream error standar sesi
++   entry #keyboard   decoder `Keyboard.Standard` yang mengubah input menjadi peristiwa
++       `Keyboard.Lookahead`-nya merujuk input langsung: karakter escape tunggal yang segera
++       diikuti input lain mengawali sebuah sequence, dan yang diikuti saluran yang sunyi selama
++       sepuluh milidetik adalah tombol `Escape`.
++   entry #mode   apakah latar belakang terminal terang atau gelap, jika diketahui
++       Sebuah `Optional[Brightness]`, dibaca saat sesi dimulai dari variabel lingkungan
++       `TERMINAL_BG` (sebagai komponen heksadesimal `rrrr/gggg/bbbb`), dan diperbarui ketika
++       terminal membalas kueri yang dikirim `terminalFeatures.backgroundColorFeature`. Nilainya
++       juga dapat ditetapkan.
++   entry #rows   tinggi terminal dalam baris, jika diketahui
++       Diperbarui oleh setiap laporan ukuran dan sinyal perubahan ukuran, dan dapat ditetapkan di
++       dalam sesi: `terminal.rows = 10`.
++   entry #columns   lebar terminal dalam kolom, jika diketahui
++       Diperbarui oleh setiap laporan ukuran dan sinyal perubahan ukuran, dan dapat ditetapkan di
++       dalam sesi: `terminal.columns = 40`.
++   entry #knownColumns   lebar terminal, atau 80 selama belum diketahui
++       Nilai cadangan yang konservatif ini disengaja: menggambar untuk terminal yang lebih sempit
++       daripada yang sebenarnya tidak berbahaya, sedangkan menganggapnya lebih lebar akan
++       menghamburkan output yang dialamatkan secara absolut.
++   entry #knownRows   tinggi terminal, atau 24 selama belum diketahui
++   entry #metrics   ukuran dan kecerahan terminal sebagaimana adanya sekarang, sebagai nilai tersendiri
++       Sebuah `Terminal.Metrics`, yang `rows`, `columns`, `mode`, `knownRows`, dan
++       `knownColumns`-nya adalah milik terminal itu sendiri, dibaca pada saat ditanyakan. Handler
++       perubahan ukuran dan pompa input memperbaruinya dari thread masing-masing, sehingga semuanya
++       disimpan dalam sel atomik, dan `Terminal.Metrics` adalah nilai biasa: sebuah `Board` atau
++       termcap menyimpannya untuk mengikuti ukuran terminal tanpa menyimpan `Terminal`, yang tetap
++       berada pada siapa pun yang membaca peristiwa-peristiwanya.
++   entry #cap   termcap sesi: ANSI, true color, dan lebar langsung terminal
++   entry #stdio   stream standar sesi, yang membawa `#cap` sebagai termcap-nya
++       `Stdio` yang digunakan untuk menulis ke terminal, dengan stream milik `Console` dan
++       termcap yang lebarnya mengikuti lebar terminal. `terminalStdio` menjadikannya `Stdio`
++       dalam cakupan di mana pun `Terminal` berada.
++   entry #events   relay tempat pemompa input dan handler sinyal menaruh peristiwa
++       Sebuah `Relay[Terminal.Event]`. Aplikasi dapat menaruh peristiwanya sendiri di sana —
++       seperti `Terminal.Info.Redraw`, untuk membangunkan loop peristiwa — dan `interactive`
++       menghentikannya ketika sesi berakhir, yang mengakhiri setiap iterator di atasnya.
++   entry #eventIterator   iterator atas peristiwa-peristiwa sesi, dalam urutan kedatangannya
++       Setiap panggilan menguras antrean peristiwa bersama dari awal, sehingga dua iterator
++       berbagi peristiwa di antara keduanya alih-alih masing-masing melihat semuanya. Iterator
++       habis ketika input sesi berakhir.
++   entry #pumpInput   tugas daemon yang membaca input standar dan mendekodenya menjadi peristiwa
++       Dimulai bersama sesi, tugas ini membaca karakter dari input `Console`, mendekodenya
++       dengan `#keyboard`, mencatat setiap laporan ukuran atau warna latar belakang, dan menaruh
++       setiap peristiwa di `#events`. Bagaimanapun tugas ini berakhir — sesi menutup input
++       standar, input habis, atau kegagalan dekode — ia menghentikan stream peristiwa, sehingga
++       loop atas peristiwa-peristiwa melihat akhirnya alih-alih memblokir selamanya.
++       `interactive` menunggunya saat pembongkaran.
 
-@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
-+   entry .apply   konsol di atas stream standar yang diberikan, yang tidak menerima sinyal
-+   entry #stdio   stream standar konsol
-+   entry #trap   mendaftarkan handler untuk sinyal-sinyal yang diterima konsol
-+       Sebuah `PartialFunction[Signal, Signal.Response]`. `Terminal` mendaftarkan satu untuk
-+       `WINCH` dan `CONT`, untuk melacak perubahan ukuran, dan mengubah setiap sinyal lainnya
-+       menjadi peristiwa. Konsol yang dibuat oleh `Console(stdio)` membuang handler tersebut.
-
-@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
-+       Setiap renderer menggambar melalui `Board`, dan mengatur posisi hanya dengan `#move`,
-+       tidak pernah dengan mencetak kode escape, sehingga kode widget yang sama menggambar
-+       inline di posisi kursor (`Board.Inline`), di seluruh terminal (`Board.Terminal`), atau ke
-+       dalam wilayah terpotong dari tata letak yang lebih besar. Koordinat bersifat lokal
-+       terhadap permukaan, berupa `Ordinal` berbasis nol, dengan kolom sebelum baris.
-
-@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
-+       Dengan `Terminal` dalam konteks, `.inlineBoard`, di objek pendamping, menyediakan
-+       `Board.Inline` di atasnya; sebuah panel menyediakan board-nya sendiri dalam cakupan yang
-+       lebih dekat, yang lebih diutamakan, dan begitulah `LineEditor` yang diminta di dalam
-+       panel menggambar di dalamnya.
-
-% 0 2 0 1fd5b96090916d12150998aa0323f9b9
-
-@ 0 14 0 000906e46bb331631cedb80750f5bd93
-+   entry .inlineBoard   dengan `Terminal` dalam konteks, `Board.Inline` di posisi kursornya
-+       Dalam cakupan implisit, sehingga widget yang diminta di dalam blok `interactive`
-+       menggambar di tempat pada prompt tanpa mengimpor apa pun.
-+   entry #width   lebar permukaan dalam sel
-+   entry #height   tinggi permukaan dalam sel
-+   entry #move   memindahkan kursor ke sebuah sel, menurut kolom lalu baris
-+   entry #put   menulis teks, atau teks `Teletype` bergaya, di posisi kursor, sambil memajukannya
-+   entry #clear   menghapus seluruh permukaan
-+   entry #clearLine   menghapus baris saat ini dari posisi kursor ke kanan
-+   entry #cursor   menampilkan atau menyembunyikan kursor perangkat keras
-+   entry #showCaret   meninggalkan kursor yang terlihat di sebuah sel, setelah frame digambar
-+       Permukaan yang ber-buffer dapat memindahkan kursor saat menuliskan sebuah frame, sehingga
-+       widget yang menampilkan caret menempatkannya setelah `#flush`.
-+   entry #flush   mengesahkan sebuah frame; tidak melakukan apa pun pada permukaan yang tidak ber-buffer
-
-@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
-+   entry .Inline   `Board` di posisi kursor terminal, digambar dengan gerakan relatif sehingga tetap berada di prompt
-+     detail
-+         `Board.Inline` menggambar widget di tempat, di posisi kursor saat ia mulai: baris 0 adalah
-+         baris itu dan kolom 0 adalah tepi kirinya, dan setiap `#move` menjadi gerakan vertikal
-+         relatif dan kolom absolut, sehingga widget menggambar ulang di atas dirinya sendiri, bukan
-+         di bagian atas layar, dan scrollback di atasnya dibiarkan. Ia melacak kursornya sendiri,
-+         dengan menghitung baris baru atau pembungkusan di `#width` sebagai perpindahan ke baris
-+         berikutnya. `put` untuk `Teletype` menulis teks polosnya.
-
-@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
-+         Dengan `Terminal` dalam konteks, `Board.inlineBoard` menyediakan satu di atasnya, sehingga
-+         inilah board yang digunakan `LineEditor` dan `SelectMenu` dalam blok `interactive`.
-+     refer profanity.Board
-+     entry .apply   board inline di atas sebuah terminal, dengan lebar dan tinggi yang diketahui
-+     entry #width   lebar tempat teks dibungkus
-+     entry #height   tinggi yang digunakan saat board dibuat
-
-@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
-+   entry .Terminal   `Board` di atas seluruh terminal, dengan pemosisian absolut dan ukuran langsung
-+     detail
-+         Setiap `#move` adalah posisi kursor absolut, sehingga board ini adalah seluruh layar,
-+         seperti yang diinginkan antarmuka layar penuh pada layar alternatif. Ia tidak menyimpan
-+         kursornya sendiri, dan membiarkan terminal memajukan kursor saat teks ditulis, serta
-+         membaca ukurannya ketika ditanya, sehingga mengikuti perubahan ukuran.
-
-% 0 4 0 196581284c3bedb81465f6d8b031b50b
-
-% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
-
-!         The board captures its terminal only to read its size, so its capture set is
-!         `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
-!     refer profanity.Board
-!     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
-!         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
-!         time it is asked its size, and writes through the terminal's `Stdio`.
-!         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
-!         context.
 @ 0 9 0 1656b034cc528a6e0b9b16eb70a0270b
-+         Board ini menangkap terminalnya hanya untuk membaca ukurannya, sehingga set capture-nya
-+         adalah `{terminal.rd, caps.any}`: thunk ukuran yang diberikan kepada konstruktor hanya
-+         boleh membaca.
++         Board ini membaca ukurannya dari `Terminal#metrics` milik terminal, yang merupakan nilai
++         tersendiri, dan tidak memegang apa pun dari terminal: sebuah event loop boleh mengambil
++         peristiwa terminal dengan `Terminal#eventIterator` sementara board digambari.
 +     refer profanity.Board
 +     entry .apply   board di atas sebuah terminal, dengan ukuran langsung, atau board berukuran tetap di atas `Stdio` dalam cakupan
 +         `Board.Terminal(terminal)` membaca `Terminal#knownColumns` dan `Terminal#knownRows` setiap
@@ -96,12 +69,32 @@ jiku 2 language
 +         `Board.Terminal(width, height)` memiliki ukuran tetap dan menulis melalui `Stdio` dalam
 +         konteks.
 
-% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+@ 0 17 0 1efdf1ed4b7027e1096ef7bf200a7fd1
++   entry .selectMenu   menggambar `SelectMenu` pada `Board` dalam cakupan, satu opsi per baris, dengan `>` pada opsi saat ini
++       Menyembunyikan kursor selama menu ditampilkan, menggambar ulang seluruh menu pada setiap
++       perubahan — dengan menghitung opsi yang lebih lebar daripada board sebagai baris-baris
++       tempat ia dibungkus — lalu menghapusnya dan memulihkan kursor ketika menu dijawab.
++       Memerlukan `Showable` untuk opsi-opsinya.
++   entry .lineEditor   menggambar `LineEditor` pada `Board` dalam cakupan, dengan caret-nya, sambil membungkus teks yang lebar
++       Menggambar ulang teks editor di setiap frame dan menempatkan caret di posisi yang
++       ditunjukkan `LineEditor.cursorPosition`, dengan memperhitungkan baris baru yang tertanam,
++       pembungkusan, dan karakter lebar; mengirimkan sebagaimana diputuskan `LineEditor.Mode`
++       milik editor, dan berpindah ke baris baru di bawah teks ketika dijawab.
++   entry #before   dipanggil sekali sebelum keadaan pertama digambar; secara bawaan tidak melakukan apa pun
++   entry #render   menggambar sebuah keadaan, dengan keadaan yang digambar sebelumnya, jika ada
++   entry #after   dipanggil sekali setelah widget dijawab atau dibatalkan, dengan state akhirnya; secara bawaan tidak melakukan apa pun
++   entry #result   jawaban yang diberikan keadaan akhir
++   entry #submits   apakah sebuah peristiwa mengirimkan widget dalam keadaannya saat ini; secara bawaan, `Enter`
++   entry #react   mengubah keadaan sebagai tanggapan atas sebuah peristiwa sebelum widget melihatnya; secara bawaan, tidak melakukan apa pun
++       Dipanggil untuk setiap peristiwa yang tidak mengirimkan maupun membatalkan. Interaksi yang
++       melengkapi sebuah kata pada `Tab` meng-override-nya:
 
-% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
-
-@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
-+   entry .Response   cara handler sinyal menjawab: `Accept`, `Reject`, atau `Defer`
-+       `Accept` menyatakan bahwa handler telah menangani sinyal; `Reject` bahwa handler belum
-+       menanganinya, sehingga aksi bawaan sinyal berlaku (peluncur yang tidak meneruskan ke
-+       handler mana pun menjawab `Reject`); `Defer` bahwa sinyal akan ditangani kemudian.
+@ 0 7 0 0cc18581a08146fc0e531b59a0d5d7ab
++   entry #recur   loop peristiwa: menampilkan, membaca sebuah peristiwa, lalu mengirimkan, membatalkan, atau melanjutkan
++       Biasanya tidak dipanggil langsung: `#apply` memanggilnya setelah `#before`. Ia mengembalikan
++       state tempat loop berakhir, beserta apakah state itu dikirimkan, yang diteruskan `#apply`
++       kepada `#after`.
++   entry #apply   menjalankan widget atas iterator peristiwa, dari keadaan awal, hingga sebuah jawaban atau `Unset`
++       `interaction(events, state)(step)`, dengan `step` membuat keadaan berikutnya dari sebuah
++       keadaan dan sebuah peristiwa — `_(_)` untuk `Question`, yang `apply`-nya adalah langkah
++       tersebut. Memanggil `#before`, menjalankan loop, lalu `#after`.

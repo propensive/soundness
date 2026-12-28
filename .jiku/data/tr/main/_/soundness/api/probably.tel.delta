@@ -45,6 +45,34 @@ jiku 2 language
 +       number")`: derleme zamanında denetlenen ve açıklaması nasıl yeniden yazılırsa yazılsın testi seçimlerde
 +       ve grafiklerde kararlı biçimde adresleyen bir Java tanımlayıcısı.
 
+@ 0 26 0 1587ec33460c9fee0403d2e56c40ade4
++   entry #runner0   geçerli çağrının çalıştırıcısı; her `invoke` ile değiştirilir
++       Çalıştırma başına durum; bir `Atomic.Ref` içinde tutulur. Yalnızca `#runner` onu okuyan bir `inline given`
++       olabilsin diye public'tir; takımın gövdesi çalıştırıcıya `#runner` üzerinden, ana makine ise
++       `#invoke` üzerinden ulaşır.
++   entry #runner   takımın gövdesinin doğrulamalarını yaptığı `Runner[Report]` given'ı
++       Inline'dır, böylece her celbetme *geçerli* çalıştırıcıyı okur: bellekte tutulan bir takma ad, takımın gördüğü
++       ilk çalıştırıcıyı saklardı; bu da tek bir sınıf yükleyicide birden çok kez çağrılan bir takım için yanlıştır:
++       birkaç takımı tek bir yükleyiciyle çalıştıran bir ana makine ya da onu iç içe bir takım olarak çağıran
++       başka bir takım tarafından.
++   entry #testable   takımın gövdesinin testlerini bildirdiği `Testable of Topic` given'ı
++       Takımın kendisi yerine onun saf bir `Testable` görünümüdür; takımın kendisi çalıştırıcısını
++       yakalar ve bu yüzden bir yetenektir. `Testable` eşitliği yapısaldır (ad ve üst), bu yüzden
++       görünüm, testlerin gruplandığı ya da raporlandığı her yerde takımla birbirinin yerine kullanılabilir.
++   entry #run   takımın gövdesi: testlerinin bildirildiği yer
++       Soyuttur; içindeki her deyim, bir `--list` çağrısı da dahil her çağrıda çalışır, bu yüzden
++       yalnızca test gövdelerinde kullanılan bir değerin `lazy` bildirilmesi en iyisidir.
++   entry #apply   takımın gövdesini kapsamdaki çalıştırıcının iç içe bir takımı olarak çalıştırır
++       Başka bir takımın gövdesindeki `Tests()`, bu takıma o takımın bir grubu olarak, çağıranın
++       çalıştırıcısı üzerinde girer; bu çalıştırıcı süre boyunca bu takımın `#runner`'ı olur.
++   entry #invoke   takımı bir olay hedefiyle çalıştırır ve çıkış durumunu döndürür
++       `invoke(arguments, sink)` argümanları bir `Selection` olarak ayrıştırır (tek bir `Text` içinde
++       satır sonlarıyla ayrılmış terimler; boş metin hiçbiri demektir), raporu her veriyi `sink` üzerinden bir `TestEvent`
++       olarak yayan taze bir çalıştırıcı kurar, `#run`'ı çalıştırır, kuyruktaki
++       doğrulamaları boşaltır ve 0 (geçti), 1 (başarısızlıklar) ya da 2 (takım istisna fırlattı; önce bir `RunTerminated` olayı
++       yayılır) döndürür. Akış `RunCompleted` ile biter; hiçbir şeyi kabul etmeyen bir seçim
++       önce `NothingMatched` yayar.
+
 % 4 1 0 19d8e6e02fb8768105d958f41a893ae9
 
 @ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
@@ -64,6 +92,33 @@ jiku 2 language
 
 % 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
 
+@ 0 18 0 1046cf6d8182c28318c2922a570e3049
++   entry .verdict   `Inclusion[Report, Verdict]`: bir kararı süresiyle bir `Run` olarak kaydeder ve `TestCompleted` yayar
++       Bir `Throws` ya da `CheckThrows` kararı ayrıca yığın izini bir ayrıntı olarak kaydeder ve
++       `DetailThrows` yayar.
++   entry .anchor   `Inclusion[Report, Anchor]`: bir testin karşılaştırma çapasını ayarlar ve `AnchorRecorded` yayar
++   entry .detail   `Inclusion[Report, Verdict.Detail]`: bir ayrıntıyı kaydeder ve eşleşen `Detail…` olayını yayar
++   entry #passed   çalıştırmanın geçip geçmediği: sonlandırma yok, bir şey sayıldı ve başarısız girdi yok
++       `#complete` tarafından belirlenir; ondan önce `false`'tur.
++   entry #resolve   bir `Testable`'ın kökten itibaren `ReportLine.Suite` düğümü
++   entry #declare   bir takımı ya da grubu kaydeder, `SuiteStarted` yayar; aynı kimliğin ikinci bildirimi birleşir
++       İki ayrı takım aynı `Test.Id`'yi paylaşabilir (kimlik ad ve üsttür ve aynı adlı her
++       üst düzey takımın kimliği aynıdır), bu yüzden bildirim, mevcut düğümün alt ağacını değiştirmek yerine
++       ona birleşir.
++   entry #fail   bir sonlandırmayı kaydeder: hatayı ve gerçekleştiğinde etkin olan testleri; `RunTerminated` yayar
++   entry #record   bir testin bir koordinatında bir `Run` kaydeder; girdiyi ilk görüşte oluşturur
++       Aynı koordinatların yinelenen çalıştırmaları hücrede birikir; verildiğinde `headline`
++       girdinin manşet metriğini belirler.
++   entry #anchor   bir testin girdisinin karşılaştırma çapasını ayarlar; test hiç hücre kaydetmediyse etkisizdir
++   entry #complete   çalıştırmayı sonuçlandırır: `#passed`'a karar verir ve `RunCompleted` yayar
+
 % 0 1 0 0c56f46e58362f351f2bc21149db91ee
 
 % 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32
+
+@ 0 5 0 1a622f77f2d177a20e39b1ca61ae78cb
++       `stream(suite, arguments, write)` ise `Suite`'in kendisini ve her çerçevenin önce uzunluk
++       önekinin, sonra yükünün, her seferinde bir çerçeve olmak üzere verildiği bir fonksiyon alır. JVM'e ait
++       hiçbir şeyi adlandırmaz; bu yüzden bir takımın adıyla bulunamadığı yerlerde (Scala.js, Scala Native,
++       bir WebAssembly bileşeni) bir programın kullandığı şeydir: program her çerçeveyi standart
++       çıktısına yazar ve bir ana makine çalıştırmayı, `Standalone`'dan okuduğu gibi okur.

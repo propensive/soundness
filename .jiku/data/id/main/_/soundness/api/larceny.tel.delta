@@ -1,22 +1,64 @@
 jiku 2 language
 
-!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
-!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
-@ 0 6 0 06bd9b47a53376441801b5ea6491d595
-+     Pustaka ini adalah satu set sumber khusus JVM, `larceny.plugin`, yang bergantung pada
-+     kompiler Scala dan, dari Soundness, hanya pada prelude `proscenium`. `Subcompiler`,
-+     `demilitarize`, `procrastinate`, dan kedua kelas plugin diekspor ke payung `soundness`.
+@ 0 8 0 1e96c4b6054798bb1252e62e8a4cd15f
++     Pustaka ini adalah plugin kompiler, dan `demilitarize` tidak melakukan apa pun tanpanya: plugin
++     harus diaktifkan untuk setiap kompilasi yang kode sumbernya memakainya, dengan memberikan
++     jar-nya ke kompiler sebagai `-Xplugin:<path to the larceny plugin jar>` (`plugin.properties`
++     milik jar itu menyebut `larceny.LarcenyPlugin`). Plugin ini dipublikasikan sebagai artefak
++     tersendiri, bukan dalam bundel Soundness, karena jar `-Xplugin` harus mendeklarasikan tepat
++     satu plugin. `demilitarize` dan `Subcompiler.Diagnostic` adalah simbol biasa, dalam
++     `larceny.core`, yang harus ada di classpath kompilasi, dan di classpath tes ketika tes
++     dijalankan. Modul-modul tes milik Soundness sendiri menambahkan keduanya.
 
-! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
-!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
-!     block's source text and the classpath, so that the code is compiled when the program runs
-!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 11 0 0d49e8217818ea7b1f88df082f0814de
++     Plugin berjalan setelah penguraian dan sebelum pemberian tipe. Untuk setiap unit kompilasi yang
++     memuat blok `demilitarize`, plugin mengompilasi kode sumber yang sama sekali lagi dalam
++     sub-kompilasi, pada classpath yang sama dan dengan pengaturan bahasa, prelude (`-Yimports`,
++     `-Yno-predef`), `-Ycc-new`, fitur `-Z` (kecuali `-Zbolt-codes` dan `-Zsemantic-diagnostics`,
++     yang hanya mengubah cara diagnostik disajikan), `-preview`, flag peringatan (`-deprecation`,
++     `-feature`, `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`), dan plugin lain yang sama, tetapi
++     tanpa dirinya sendiri. Diagnostik yang titiknya jatuh di dalam setiap blok ditangkap dan
++     diganti, dalam kompilasi utama, dengan kode yang mengonstruksi nilai `Subcompiler.Diagnostic`
++     yang bersesuaian; pemberian tipe kemudian hanya melihat konstruksi-konstruksi itu, sehingga
++     build berhasil selama tidak ada yang salah di luar blok `demilitarize`. `-Werror` sengaja tidak
++     diteruskan, sehingga peringatan ditangkap sebagai peringatan.
+
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
++     Pustaka ini terdiri atas dua set sumber. `larceny.core` memuat apa yang dibaca sebuah tes,
++     `demilitarize`, `procrastinate`, dan `Subcompiler` beserta `Diagnostic`-nya: dari Soundness, ia
++     hanya bergantung pada prelude `proscenium`, dan dibangun untuk setiap platform, sehingga suite
++     yang dikompilasi di JVM berjalan di mana pun pustakanya berjalan. `larceny.plugin` memuat
++     plugin, yang bergantung pada kompiler Scala dan karena itu khusus JVM: kedua kelas plugin dan
++     `Subcompilation`. Semuanya diekspor ke payung `soundness`.
+
 @ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
-+ entry .procrastinate   menunda kompilasi sebuah blok kode sumber hingga waktu eksekusi, melalui `Subcompiler`
-+     Plugin menulis ulang `procrastinate(code)` menjadi pemanggilan pada `Subcompiler` yang
++ entry .procrastinate   menunda kompilasi sebuah blok kode sumber hingga waktu eksekusi, melalui `Subcompilation`
++     Plugin menulis ulang `procrastinate(code)` menjadi pemanggilan pada `Subcompilation` yang
 +     membawa teks sumber blok dan classpath, sehingga kode dikompilasi ketika program berjalan,
 +     bukan ketika dibangun. Tanpa plugin, ia mengembalikan argumennya.
+
+@ 0 8 0 141aed06194ad9b10a5192028edda1d5
++       Bukan untuk dipakai langsung. Fase bernama `errorcap`, yang berjalan setelah `parser` dan
++       sebelum `typer`, yang mengumpulkan wilayah setiap blok `demilitarize` dalam sebuah unit,
++       menjalankan `Subcompilation` atas kode sumber unit itu, dan menulis ulang setiap blok menjadi
++       konstruksi `Subcompiler.Diagnostic` yang ditangkapnya.
++   entry .isLarceny   apakah sebuah path `-Xplugin` (jar atau direktori) adalah plugin larceny itu sendiri
++       Dibaca dari `plugin.properties` milik path itu; beginilah plugin menjauhkan dirinya dari
++       sub-kompilasinya sendiri, yang bila tidak akan berekursi.
++   entry #phaseName   nama fase, `errorcap`
+
+@ 0 1 0 14bce18f421a9f101f55c51327000eb7
++ entry .Subcompiler   apa yang dilaporkan sebuah sub-kompilasi, sebagai nilai-nilai yang dibaca sebuah tes
+
+% 1 1 0 0c1d26571bb66712083c070c8a784ee2
+
+@ 0 4 0 1f1b46b4fa0ca61e1492286995db2da2
++       Memuat `Diagnostic`, nilai yang dikembalikan `demilitarize` untuk setiap diagnostik yang
++       ditangkap. Nilai-nilai itu dibuat oleh plugin, di tempat sebuah suite dikompilasi, dan dibaca
++       di mana pun suite itu berjalan; kompilasi yang membuatnya adalah `Subcompilation`.
++   entry .Diagnostic   satu diagnostik yang ditangkap oleh `demilitarize`: alasan, pesan, posisi, dan tingkat keparahannya
+
+% 1 1 0 18745f34c8dff5350d26f25445be599c
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -24,15 +66,10 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-!           nothing of Soundness's above the `proscenium` prelude.
-!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
-!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
 @ 0 5 0 151870cf080935a60c93b805fa401768
-+           Sebuah enum yang case-case-nya mencerminkan tingkat diagnostik kompiler Scala dan
-+           dinamai seperti milik `anthology.Compiler.Importance`. Ia dinyatakan ulang di sini karena
-+           plugin tidak bergantung pada apa pun milik Soundness di atas prelude `proscenium`.
++           Sebuah enum yang case-case-nya mencerminkan tingkat diagnostik kompiler Scala dan dinamai
++           seperti milik `anthology.Compiler.Importance`. Ia dinyatakan ulang di sini karena larceny
++           tidak bergantung pada apa pun milik Soundness di atas prelude `proscenium`.
 +       entry .apply   tingkat kepentingan untuk sebuah tingkat diagnostik kompiler, dengan tingkat yang tidak dikenal diperlakukan sebagai `Error`
 +     entry .Reason   pengenal kompiler untuk jenis sebuah diagnostik, seperti `TypeMismatch`
 
@@ -50,20 +87,15 @@ jiku 2 language
 +     entry #point   offset titik diagnostik dalam berkas sumber: `#start` ditambah `#offset`
 +     entry #warning   apakah diagnostik berupa peringatan
 +     entry #error   apakah diagnostik berupa galat
++
++ entry .Subcompilation   sub-kompilasi yang mengompilasi kode sumber dan mengumpulkan diagnostiknya
++   hidden
++   detail
++       Bukan untuk dipakai langsung. `.compile` mengompilasi kode sumber dengan kompiler baru,
++       mengumpulkan setiap diagnostik sebagai `Subcompiler.Diagnostic`; bila diberi wilayah-wilayah,
++       ia mengosongkan setiap wilayah yang memuat galat dan mengompilasi ulang hingga tidak ada
++       galat baru yang muncul, sehingga galat satu blok tidak dapat menyembunyikan diagnostik blok
++       lain.
 +   entry .compile   mengompilasi kode sumber dan mengembalikan diagnostiknya sebagai `Diagnostic`
 
-!     entry .Id   an extractor matching a `Diagnostic` by its `Diagnostic.Reason`
-!         `case Subcompiler.Diagnostic.Id(reason) =>` binds the error's reason; it always
-!         matches. It was formerly `CompileError.Id`, and before that the separate type
-!         `CompileErrorId`.
-!     entry #reason   the compiler's identifier for the kind of diagnostic, as a `Diagnostic.Reason`
-!     entry #message   the full text of the diagnostic, as the compiler wrote it
-!     entry #focus   the source text spanned by the diagnostic's position
-!     entry #start   the offset in the source file at which the diagnostic's span starts
-!     entry #offset   the distance of the diagnostic's point from the start of its span
-!     entry #importance   whether the diagnostic is an error, a warning or information
-!     entry #point   the offset in the source file of the diagnostic's point: `#start` plus `#offset`
-!     entry #warning   whether the diagnostic is a warning
-!     entry #error   whether the diagnostic is an error
-!   entry .compile   compiles a source and returns its diagnostics as `Diagnostic`s
 @ 0 22 0 196357369701e33b044f65a2febbeeec

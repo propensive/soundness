@@ -25,6 +25,29 @@ jiku 2 language
 +       profondità. La dimensione è una richiesta, che il runtime può arrotondare o ignorare. Si
 +       chiama `stack`; è creato da `threads.stackThreads`.
 
+@ 0 21 0 15329bdf8d8ca80a1a123fc54046cd30
++   entry #Virtual   esegue ogni task su un virtual thread (JVM) o su un platform thread (Native)
++       Sulla JVM, `fork` è `Thread.ofVirtual().start(…)`: un virtual thread di Loom, abbastanza
++       economico da avviarne in gran numero, che richiede Java 21. Dove non c'è Loom crea un
++       platform thread: su una macchina virtuale che non ne ha (una JVM più vecchia, o quella di
++       Android, che viene interpellata una volta), e su Scala Native, dove l'oggetto esiste con lo
++       stesso nome. Quindi il codice scritto per `threads.virtualThreads` gira su tutte: la richiesta
++       è di concorrenza economica, soddisfatta con la più economica disponibile. Si chiama `virtual`.
++   entry #Adaptive   virtual thread dove la JVM li ha, platform thread altrimenti
++       Crea thread come fa `Supervisor.Virtual`, che prova una volta con un virtual thread che non fa
++       nulla e crea platform thread se la prova ha lanciato `UnsupportedOperationException`, o se la
++       macchina virtuale non ha un tale metodo; solo questi esiti deterministici vengono messi in cache, quindi un
++       fallimento transitorio non può vincolare il processo ai platform thread. È ciò che dovrebbe usare
++       un'applicazione che non può imporre la propria JVM, tramite `threads.adaptiveThreads`. Su Scala Native
++       crea platform thread, esattamente come farebbe una JVM precedente a Loom. Si chiama `adaptive`.
++   entry #Pooled   esegue i task su un pool di thread portatori riutilizzabili
++       L'istanza di `Supervisor.Pooling`, selezionata da `threads.pooledThreads`. Sulla JVM i suoi
++       portatori sono virtual thread, quindi un task che blocca il suo portatore non costa più di
++       un virtual thread parcheggiato; su Scala Native, e su una macchina virtuale senza Loom, sono
++       platform thread, dove riutilizzare un thread tra più task è l'unico modo perché un task
++       costi meno dell'avvio di un thread, quindi il risparmio è ancora maggiore, e un task che si
++       blocca trattiene un platform thread finché non prosegue. Si chiama `pooled`.
+
 @ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
 +       La superficie minima richiesta dalla supervisione (`Worker#cancel`) e dal risveglio
 +       (`Promise`). Sulla JVM e su Scala Native un trefolo avvolge un `Thread` (`.Threaded`); un

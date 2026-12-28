@@ -3,25 +3,20 @@ jiku 2 language
 @ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
 +         label Une étendue colorée, imbriquée dans la précédente
 
-!       Returns the `(styles, boundaries)` pair for the text: the arrays unchanged with empty
-!       boundaries if the runs would not save space (by `.SparseThreshold`), or the run styles
-!       with their start positions otherwise. For code which builds a teletype from its own
-!       style array and wants the representation the interpolator would have chosen.
-!   entry .Builder   accumulates teletypes, texts and characters into one `Teletype`
-!     detail
-!         An `anticipation.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
-!         what `Text.build`-style construction uses for teletypes: inside `Teletype.Builder().build`,
-!         `append` adds a `Teletype`, a `Text` (unstyled) or a `Char`, and the result is
-!         compressed to runs where that helps. Hyperlinks and insertions are shifted to their
-!         new positions as pieces are appended.
-@ 0 11 0 10a246b6698e4c61037463b6983844b7
-+       Renvoie la paire `(styles, boundaries)` du texte : les tableaux inchangés avec des frontières vides
-+       si les suites ne permettaient pas de gagner de la place (selon `.SparseThreshold`), ou sinon les
-+       styles des suites avec leurs positions de début. Pour le code qui construit un teletype à partir
-+       de son propre tableau de styles et veut la représentation qu'aurait choisie l'interpolateur.
+@ 0 3 0 123c791742f373ef19cb152c4a193599
++       Teletype.styled(t"all bold")(_.copy(bold = true)).render(xtermTrueColorTermcap)
++       ```
++   entry .compressIfBeneficial   convertit un tableau de styles dense en suites lorsque le texte est assez long pour le justifier
++       Renvoie la paire `(styles, boundaries)` du texte : les tableaux inchangés avec des
++       frontières vides si les suites ne permettaient pas de gagner de la place (selon
++       `.SparseThreshold`), ou sinon les styles des suites avec leurs positions de début. Pour le
++       code qui construit un teletype à partir de son propre tableau de styles et veut la
++       représentation qu'aurait choisie l'interpolateur.
 +   entry .Builder   accumule des teletypes, des textes et des caractères en un seul `Teletype`
+
+@ 0 11 0 10a246b6698e4c61037463b6983844b7
 +     detail
-+         Un `anticipation.Builder[Teletype]`, ce que renvoie `Teletype.textual.builder` et ce
++         Un `anticipation.Draft[Teletype]`, ce que renvoie `Teletype.textual.builder` et ce
 +         qu'utilise pour les teletypes la construction à la manière de `Text.build` : à l'intérieur
 +         de `Teletype.Builder().build`, `append` ajoute un `Teletype`, un `Text` (sans style) ou un
 +         `Char`, et le résultat est compressé en suites lorsque c'est utile. Les hyperliens et les
@@ -38,51 +33,65 @@ jiku 2 language
 +     Un objet dont l'instance de `Stylize[Bold.type]` (`Ansi.bold`) active `bold` dans le
 +     `TextStyle` en vigueur. Avec un `Termcap` brut, il ne produit aucun rendu.
 
-!       Matches `\e[` followed by parameters and a final byte in `@`–`~`, and deletes each
-!       match, leaving the characters that would have been printed. The `unstyled` extension
-!       is usually preferable: it matches only complete CSI sequences (`csi.pattern`).
-!   entry .escape   the `Stylize` instance for `Escape`: the raw pair is inserted around the span
-!   entry .chromatic   the `Stylize` instance for any `Chromatic` color: the span's foreground
-!       `e"${WebColors.Red}(text)"` colors the text red with no `Fg` wrapper; an `rgb"…"` literal
-!       or a `Chroma` works the same way.
-!   entry .bg   the `Stylize` instance for `Bg`: the span's background
-!   entry .fg   the `Stylize` instance for `Fg`: the span's foreground
-!   entry .bold   the `Stylize` instance for `Bold`
-!   entry .italic   the `Stylize` instance for `Italic`
-!   entry .underline   the `Stylize` instance for `Underline`
-!   entry .strike   the `Stylize` instance for `Strike`
-!   entry .conceal   the `Stylize` instance for `Conceal`
-!   entry .reverse   the `Stylize` instance for `Reverse`
-!   entry .faint   the `Stylize` instance for `Faint`
-!   entry .doubleUnderline   the `Stylize` instance for `DoubleUnderline`
-!   entry .blinkSlow   the `Stylize` instance for `BlinkSlow`
-!   entry .blinkFast   the `Stylize` instance for `BlinkFast`
-!   entry .overline   the `Stylize` instance for `Overline`
-!   entry .hyperlink   the substitution for `Hyperlink`: the span becomes an OSC 8 link
-!       Labeled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a
-!       link frame rather than a style frame.
-!   entry .Input   what a substitution into `e"…"` becomes: text, markup, a raw escape pair or a hyperlink
-!       An enum of four cases. `TextInput(text: Teletype)` is a value shown as text, appended
-!       with its styling combined under the prevailing style; `Markup(transform: Transform)` is
-!       a `Stylize` value, pending until the next character decides whether it opens a span;
-!       `Escape(on: Text, off: Text)` — the type the package alias `Escape` names — is a raw
-!       pair; `Hyperlink(url: Text)` opens a link. `Runtime.insert` feeds one to a `State`.
-!   entry .Pending   a markup, link or escape substitution waiting to see whether a bracket follows it
-!       The parser's one-token lookahead, as an enum: `Style(transform)`, `Link(url)` or
-!       `Escape(on, off)`. The next character resolves it — an opening bracket pushes a frame,
-!       a backslash cancels it, and anything else applies it to the rest of the enclosing span.
-!   entry .Frame   an open span on the parser's stack, with the bracket which will close it
-!     detail
-!         An enum: `Style(bracket)` for a styled span, `Link(bracket)` for a hyperlink and
-!         `Escape(bracket, off)` for a raw escape pair, which remembers the `off` sequence to
-!         insert when the span closes. Each knows the closing bracket it waits for, so a
-!         closing bracket of another kind is ordinary text.
+% 0 4 0 13310f1b4c9dd3b90511633bf8c10e48
+
+@ 0 2 0 1ef21fd6849802e4032dead0e75f0d46
++   entry .Transform   une fonction `TextStyle -> TextStyle` : ce que produit une instance de `Stylize`
++   entry .strip   le texte dont toutes les séquences d'échappement ANSI ont été retirées
++       Reconnaît `\e[` suivi de paramètres et d'un octet final dans `@`–`~`, et supprime
++       chaque correspondance, en laissant les caractères qui auraient été affichés. L'extension
++       `unstyled` est généralement préférable : elle ne reconnaît que les séquences CSI
++       complètes (`csi.pattern`).
++   entry .escape   l'instance de `Stylize` pour `Escape` : la paire brute est insérée autour de l'étendue
++   entry .chromatic   l'instance de `Stylize` pour toute couleur `Chromatic` : le premier plan de l'étendue
++       `e"${WebColors.Red}(text)"` colore le texte en rouge sans enveloppe `Fg` ; un littéral
++       `rgb"…"` ou un `Chroma` fonctionne de la même manière.
++   entry .bg   l'instance de `Stylize` pour `Bg` : l'arrière-plan de l'étendue
++   entry .fg   l'instance de `Stylize` pour `Fg` : le premier plan de l'étendue
++   entry .bold   l'instance de `Stylize` pour `Bold`
++   entry .italic   l'instance de `Stylize` pour `Italic`
++   entry .underline   l'instance de `Stylize` pour `Underline`
++   entry .strike   l'instance de `Stylize` pour `Strike`
++   entry .conceal   l'instance de `Stylize` pour `Conceal`
++   entry .reverse   l'instance de `Stylize` pour `Reverse`
++   entry .faint   l'instance de `Stylize` pour `Faint`
++   entry .doubleUnderline   l'instance de `Stylize` pour `DoubleUnderline`
++   entry .blinkSlow   l'instance de `Stylize` pour `BlinkSlow`
++   entry .blinkFast   l'instance de `Stylize` pour `BlinkFast`
++   entry .overline   l'instance de `Stylize` pour `Overline`
++   entry .hyperlink   la substitution pour `Hyperlink` : l'étendue devient un lien OSC 8
++       Étiquetée `esc` comme un `Stylize`, si bien qu'un crochet qui la suit ouvre une étendue,
++       mais l'étendue est un cadre de lien plutôt qu'un cadre de style.
++   entry .Input   ce que devient une substitution dans `e"…"` : du texte, du balisage, une paire d'échappement brute ou un hyperlien
++       Une énumération à quatre cas. `TextInput(text: Teletype)` est une valeur affichée comme
++       texte, ajoutée avec son style combiné sous le style en vigueur ;
++       `Markup(transform: Transform)` est une valeur `Stylize`, en attente jusqu'à ce que le
++       caractère suivant décide si elle ouvre une étendue ; `Escape(on: Text, off: Text)` — le
++       type que désigne l'alias de package `Escape` — est une paire brute ;
++       `Hyperlink(url: Text)` ouvre un lien. `Runtime.admit` en transmet un à un `State`.
++   entry .Pending   une substitution de balisage, de lien ou d'échappement qui attend de voir si un crochet la suit
++       L'anticipation d'un jeton de l'analyseur, sous forme d'énumération : `Style(transform)`,
++       `Link(url)` ou `Escape(on, off)`. Le caractère suivant la résout — un crochet ouvrant
++       empile un cadre, une barre oblique inverse l'annule, et tout autre caractère l'applique
++       au reste de l'étendue englobante.
++   entry .Frame   une étendue ouverte sur la pile de l'analyseur, avec le crochet qui la fermera
+
 @ 0 39 0 12b8c9cebc4b334516458b94df8a4c24
 +     detail
 +         Une énumération : `Style(bracket)` pour une étendue stylée, `Link(bracket)` pour un
 +         hyperlien et `Escape(bracket, off)` pour une paire d'échappement brute, qui mémorise la
 +         séquence `off` à insérer à la fermeture de l'étendue. Chacun connaît le crochet fermant
 +         qu'il attend ; un crochet fermant d'un autre type est donc du texte ordinaire.
+
+@ 0 7 0 1f5c3964aa717a660dec43d78c4cf418
++     detail
++         Un `State` est créé par interpolation par `Runtime.initial`, alimenté par
++         `Runtime.parse` et `Runtime.insert`, dont chacun consomme l'état et le renvoie, comme
++         les enchaîne l'expansion d'une interpolation (`Runtime.advance` et `Runtime.admit` font
++         avancer un état que l'on conserve), et transformé en `Teletype` par
++         `Runtime.complete`. C'est une capacité exclusive, à usage unique : un programme qui
++         construit des teletypes à la main devrait préférer `Teletype.Builder`, qui est le même
++         accumulateur sans l'analyse des crochets.
 
 @ 0 4 0 13c9059eb1928c9e0dc792cf2350de3f
 +     detail

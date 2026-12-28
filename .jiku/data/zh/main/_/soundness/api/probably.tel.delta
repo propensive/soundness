@@ -26,6 +26,23 @@ jiku 2 language
 @ 0 3 0 1dc9ec89e5a77bd11e988b8d5f0f26bb
 +       第二种形式先用一个**代号**为测试命名，`test(n"square", m"square a number")`：一个经编译时检查的 Java 标识符，无论描述如何改写，它都能在选择和图表中稳定地指向该测试。
 
+@ 0 26 0 1587ec33460c9fee0403d2e56c40ade4
++   entry #runner0   当前调用的运行器，每次 `invoke` 都会替换它
++       每次运行的状态，保存在一个 `Atomic.Ref` 中。
++       它之所以是公共的，只是为了让 `#runner` 可以成为读取它的 `inline given`；套件的主体通过 `#runner` 获取运行器，宿主则通过 `#invoke`。
++   entry #runner   套件主体用来断言的 given `Runner[Report]`
++       内联的，因此每次召唤都读取*当前的*运行器：memoize 的别名会保留套件见到的第一个运行器，这对于在同一个类加载器中被多次调用的套件来说是错误的——无论调用者是通过同一个加载器运行多个套件的宿主，还是把它作为嵌套套件调用的另一个套件。
++   entry #testable   套件主体为之声明测试的 given `Testable of Topic`
++       套件的纯 `Testable` 视图，而不是套件本身——后者捕获了其运行器，因而是一种能力。
++       `Testable` 的相等性是结构性的（名称和父级），因此在测试被分组或报告的任何地方，该视图都可以与套件互换。
++   entry #run   套件的主体：声明其测试的地方
++       抽象的；其中的每条语句在每次调用时都会运行，包括 `--list` 调用，因此只在测试主体中使用的值最好声明为 `lazy`。
++   entry #apply   把套件的主体作为作用域中运行器的嵌套套件运行
++       在另一个套件的主体中，`Tests()` 在调用方的运行器上把本套件作为那个套件的一个分组进入，在此期间该运行器成为本套件的 `#runner`。
++   entry #invoke   用一个事件数据汇运行套件，并返回其退出状态
++       `invoke(arguments, sink)` 把参数解析为一个 `Selection`（在一个 `Text` 中以换行分隔的各项，空文本表示无），安装一个新的运行器，其报告通过 `sink` 把每个数据项作为 `TestEvent` 发出，然后运行 `#run`，排空所有排队的断言，并返回 0（通过）、1（有失败）或 2（套件抛出异常，在一个 `RunTerminated` 事件之后）。
++       事件流以 `RunCompleted` 结束；什么都不接纳的选择会先发出 `NothingMatched`。
+
 % 4 1 0 19d8e6e02fb8768105d958f41a893ae9
 
 @ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
@@ -40,6 +57,26 @@ jiku 2 language
 
 % 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
 
+@ 0 18 0 1046cf6d8182c28318c2922a570e3049
++   entry .verdict   `Inclusion[Report, Verdict]`：将判定连同其时长记录为一个 `Run`，并发出 `TestCompleted`
++       `Throws` 或 `CheckThrows` 判定还会将其堆栈跟踪记录为详情，并发出 `DetailThrows`。
++   entry .anchor   `Inclusion[Report, Anchor]`：设置测试的比较锚点，并发出 `AnchorRecorded`
++   entry .detail   `Inclusion[Report, Verdict.Detail]`：记录一条详情，并发出相应的 `Detail…` 事件
++   entry #passed   运行是否通过：没有终止、有内容被计入，且没有失败的条目
++       由 `#complete` 判定；在此之前为 `false`。
++   entry #resolve   从根开始找到某个 `Testable` 的 `ReportLine.Suite` 节点
++   entry #declare   记录一个套件或分组，发出 `SuiteStarted`；对同一 id 的第二次声明会合并
++       两个不同的套件可以共享一个 `Test.Id`（身份由名称和父级决定，所有同名的顶层套件都有相同的 id），因此声明会合并到已有节点中，而不是替换其子树。
++   entry #fail   记录一次终止：错误，以及发生时处于活动状态的测试；发出 `RunTerminated`
++   entry #record   在某个测试的某个坐标处记录一个 `Run`，首次遇到时创建条目
++       对相同坐标的重复运行会在单元中累积；给出 `headline` 时，它指定该条目的主要指标。
++   entry #anchor   设置测试条目的比较锚点；若测试没有记录任何单元，则不执行任何操作
++   entry #complete   了结本次运行：判定 `#passed` 并发出 `RunCompleted`
+
 % 0 1 0 0c56f46e58362f351f2bc21149db91ee
 
 % 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32
+
+@ 0 5 0 1a622f77f2d177a20e39b1ca61ae78cb
++       `stream(suite, arguments, write)` 接受 `Suite` 本身，以及一个函数，该函数先收到每一帧的长度前缀，再收到其载荷，一次一帧。
++       它不指名任何属于 JVM 的东西，因此在无法按名称找到套件的地方（Scala.js、Scala Native、WebAssembly 组件），程序用的就是它：程序把每一帧写到自己的标准输出，宿主则像读取来自 `Standalone` 的运行那样读取这次运行。

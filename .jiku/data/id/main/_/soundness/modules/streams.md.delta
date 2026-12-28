@@ -1,3 +1,10 @@
 jiku 2 language
 
-% 0 1 0 17e37ee56be6c90a1f60c2c5cdedcedc
+@ 0 5 0 16cc87641e56fd92090c245b5d9224d8
++ `Confluence` menggabungkan beberapa stream menjadi satu, sesuai urutan kedatangan, dengan satu
++ pompa berjalan untuk setiap input. Konsumen yang lambat menerapkan backpressure pada setiap input,
++ dan stream gabungan berakhir ketika semua input telah berakhir. Setiap input diberikan sebagai
++ sebuah `Stream.Source`, yang darinya pompanya membuka stream yang dibacanya. Ia memanfaatkan
++ [konkurensi](concurrency.md), sehingga ia berjalan di dalam cakupan yang diawasi:
+
+% 0 3 0 1dd3df2ff6b9ac9f08b50bf322fb59b7

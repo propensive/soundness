@@ -15,3 +15,25 @@ jiku 2 language
 + Eklenti, her seferinde sorunlu kodun daha fazlasını kaldırarak, sonraki aşamalara ulaşılana kadar
 + derlemeyi gerektiği kadar yeniden çalıştırır. Birkaç `demilitarize` bloğu içeren bir dosyanın
 + boyutunun düşündürdüğünden daha yavaş derlenmesinin nedeni budur.
+
+@ 0 9 0 09745cb24aaa1f241915e6416eabf0f1
++ Bir platform, diğerleri gibi bir eksendir. `Platform`, bir kıyaslamanın gövdesinin
++ çalıştırılabileceği her yer için bir değere sahiptir — `Jvm`, `Node`, `NodeWasm` (Node'un WebAssembly motoru), `Wasmtime` ve
++ `Native` (Scala Native'in optimize edilmiş bir yürütülebilir dosyası) — ve
++ `over(Axis(Platform))` üzerine ya da `Axis(Platform)` ile ikinci bir eksen üzerine yayılan bir kıyaslama,
++ her hücreyi platformunun söylediği yerde ölçer: aygıtın JVM'inde ya da
++ [o platform için aşamalanmış](staging.md) ve bu makinede çalıştırılan bir program olarak. Gövde, koordinatlarının
++ kısmi bir fonksiyonudur; bu yüzden yalnızca tek bir platformda var olan bir durum, örneğin yalnızca
++ JVM için derlenen rakip bir kütüphane, o platform için bir durum olarak yazılır ve diğer hücreleri
++ dışarıda bırakılır. Çalışma zamanı kurulu olmayan bir platformun hücreleri de öyle.
+
+@ 0 5 0 1f012a92d4fa2e7e0713da60708fa4d5
++ JVM'in olmadığı yerde üç şey farklıdır. Bir gövdenin ne kadar bellek ayırdığını yalnızca bir JVM söyler; bu
++ yüzden diğer hücrelerin bir hızı vardır ama bellek ayırma ölçümü yoktur. Gövdenin adlandırdığı bir nesne
++ gövdenin çalıştığı yerde ilklendirilir; bu yüzden bir gövdenin takımıyla paylaştıkları, o platformda
++ bulunmayan hiçbir şeyi adlandırmayan bir nesnede yer almalıdır. Ve modülün yapısı, [aşamalama](staging.md)
++ bölümünün anlattığı gibi, bağımlılıklarının öteki platformda ne olduğunu söylemelidir.
+
+@ 0 2 0 1f7ae5c6958709d310b46e28dc05c6c4
++ Herhangi bir tür böyle bir eksen olabilir: `Platform` bir eksendir çünkü bir `Venue` örneği vardır; bu örnek
++ her değer için hücrelerini hangi rig'in çalıştırdığını ve o rig'in burada çalışıp çalışamayacağını söyler.

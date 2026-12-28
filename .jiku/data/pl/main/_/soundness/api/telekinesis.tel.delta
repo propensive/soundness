@@ -30,6 +30,15 @@ jiku 2 language
 +         trzeba połączyć się z hostem, którego certyfikatu nie da się zweryfikować, pozwala na to
 +         – jawnie – złagodzona `TlsAcceptance` w zasięgu.
 
+% 0 2 0 02eaaa2323ca2b930e8fdd54038c3827
+
+@ 0 5 0 12f666e8ce0278a11a2e5173d007f3a8
++       Treść odczytuje się raz: strumień jest endpointem o jednym właścicielu na połączeniu,
++       więc drugie `receive[Text]` na tej samej odpowiedzi zastaje go opróżnionym. Z tego samego
++       powodu pobrana odpowiedź jest zdolnością, `Http.Response^`, której nie można zachować
++       jako czystej wartości: to, co odczytuje z niej `receive`, już można. `#map`
++       derywuje czytnik dla innego typu z czytnika, który już się ma.
+
 @ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
 + entry .udsHttpClient   `Http.Client onto Uds`: jedno żądanie, jedna odpowiedź, przez gniazdo
 +     W `telekinesis.jvm`. Serializuje żądanie przez `requestTransmissible`, parsuje

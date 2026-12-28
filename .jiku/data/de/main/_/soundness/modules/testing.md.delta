@@ -16,3 +16,27 @@ jiku 2 language
 + unerfasst bleiben. Das Plugin führt die Kompilierung so oft wie nötig erneut aus und entfernt dabei
 + jedes Mal mehr vom fehlerhaften Code, bis die späteren Phasen erreicht sind. Deshalb kompiliert
 + eine Datei mit mehreren `demilitarize`-Blöcken langsamer, als ihre Größe vermuten lässt.
+
+@ 0 9 0 09745cb24aaa1f241915e6416eabf0f1
++ Eine Plattform ist eine Achse wie jede andere. `Platform` hat einen Wert für jeden Ort, an dem der
++ Rumpf eines Benchmarks ausgeführt werden kann — `Jvm`, `Node`, `NodeWasm` (die WebAssembly-Engine
++ von Node), `Wasmtime` und `Native` (eine optimierte ausführbare Datei von Scala Native) —, und ein
++ Benchmark, der `over(Axis(Platform))` oder über `Axis(Platform)` und eine zweite Achse verteilt
++ ist, misst jede Zelle dort, wo ihre Plattform es sagt: auf der JVM des Geräts oder als Programm,
++ das [für diese Plattform gestagt](staging.md) und auf dieser Maschine ausgeführt wird. Der Rumpf
++ ist eine partielle Funktion seiner Koordinaten, sodass ein Fall, den es nur auf einer Plattform
++ gibt, etwa eine konkurrierende Bibliothek, die nur für die JVM gebaut wird, als Fall für diese
++ Plattform geschrieben wird und seine übrigen Zellen ausgelassen werden. Ebenso die einer
++ Plattform, deren Laufzeitumgebung nicht installiert ist.
+
+@ 0 5 0 1f012a92d4fa2e7e0713da60708fa4d5
++ Drei Dinge sind anders, wo es keine JVM gibt. Nur eine JVM sagt, was ein Rumpf alloziert hat, daher
++ haben die anderen Zellen eine Geschwindigkeit und keine Allokation. Ein Objekt, das der Rumpf
++ benennt, wird dort initialisiert, wo der Rumpf läuft, daher gehört das, was ein Rumpf mit seiner
++ Suite teilt, in ein Objekt, das nichts benennt, was dieser Plattform fehlt. Und der Build des
++ Moduls muss sagen, was seine Abhängigkeiten auf der anderen Plattform sind, wie
++ [Staging](staging.md) es beschreibt.
+
+@ 0 2 0 1f7ae5c6958709d310b46e28dc05c6c4
++ Jeder Typ kann eine solche Achse sein: `Platform` ist eine, weil es eine `Venue`-Instanz hat, die
++ für jeden Wert sagt, welches Rig seine Zellen ausführt und ob dieses Rig hier laufen kann.

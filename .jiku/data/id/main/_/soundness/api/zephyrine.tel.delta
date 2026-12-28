@@ -12,6 +12,31 @@ jiku 2 language
 +     `zephyrine.Utf8` dan seterusnya. Komponen kedua, `zephyrine.layout`, memuat `Structural`,
 +     `ByteOrder`, dan paket pilihan `byteOrders`.
 
+@ 0 22 0 09ea259e02fc7a57129b70f4164c5dc2
++         `Offset(line, column)` mengemas dua ordinal ke dalam sebuah `Long`; `Cursor#offset(mark)`
++         mencari offset yang dicatat ketika sebuah mark diambil, sehingga `cue` memulihkan baris
++         dan kolom bersama posisinya. Offset dibandingkan menurut nilai kemasannya. `Offset` juga
++         diekspor di tingkat paket, sebagai `zephyrine.Offset`.
++     entry .apply   offset dari sebuah baris dan sebuah kolom, keduanya ordinal
++     entry .comparable   offset dibandingkan menurut nilai kemasannya
++   entry .absolute   offset stream absolut dari sebuah `Mark`, sebagai `Long`
++   entry .line   baris dari sebuah `Offset`, sebagai ordinal
++   entry .column   kolom dari sebuah `Offset`, sebagai ordinal
++   entry .Held   saksi bahwa sebuah hold sedang terbuka, yang dibutuhkan oleh `mark`
++       Token tanpa status: `Cursor#mark` menerima sebuah token `using`, yang hanya disediakan oleh
++       `Cursor#hold` dan `Cursor#lookahead`, sehingga mark hanya dapat diambil di tempat pemadatan
++       tidak dapat membuang wilayah yang ditandai. Satu instans melayani setiap hold, dan instans
++       itu tidak publik. Setiap kursor memiliki tipe tersendiri untuknya, `cursor.Held`, sehingga
++       token dari hold satu kursor bukanlah token kursor lain.
++   entry .unsafeHeld   token sebuah kursor tanpa hold, untuk parser yang menjaga hold-nya sendiri tetap terbuka
++       Menerima `using Unsafe`, dan tipe token kursor yang dimaksud:
++       `Cursor.unsafeHeld[cursor.Held]`. Parser yang membuka satu hold lalu mengambil mark, kembali
++       ke mark dan mengambil elemen dari metode-metodenya sendiri tidak dapat meneruskan token itu
++       ke tiap metode sebagai parameter; siapa pun yang memanggil ini menjamin bahwa sebuah hold
++       sedang terbuka pada kursor itu.
++   entry .Loader   tipe thunk pemuat: `() => Optional[data]`, satu chunk per panggilan dan `Unset` di akhir
++   entry .Filler   strategi pengisian ulang yang menulis langsung ke buffer kursor, melewati protokol chunk
+
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   mengonsumsi sejumlah elemen yang baru saja ditunjukkan `lend`, dengan menjaga baris dan kolom tetap benar
 +       Tidak pernah lebih dari yang ditunjukkan `lend`, dan tidak pernah melakukan pengisian
@@ -20,6 +45,59 @@ jiku 2 language
 +       dipinjamkan.
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 30 0 1a4ba386f6db014e1d8de1b83b27a353
++   entry #consume   mencocokkan string literal elemen demi elemen, menjalankan `otherwise` pada ketidakcocokan pertama
++       Sebuah makro: `cursor.consume(fail())("--")` berekspansi menjadi satu `next()` dan satu
++       perbandingan per karakter literal, yang harus berupa konstanta. Setiap karakter
++       dibandingkan *setelah* sebuah `next()`, sehingga kursor harus berdiri pada elemen sebelum
++       literal saat ia dipanggil, dan sesudahnya berdiri pada karakter terakhir literal. Setiap
++       langkah menggunakan `next()`, sehingga ia tidak aman untuk byte-byte terakhir sebuah
++       pesan pada stream live.
++   entry #Identity   tipe yang hanya milik kursor ini, yang membedakan tokennya dari token kursor lain
++   entry #Held   tipe token dari sebuah hold atas kursor ini
++       `Cursor.Held` pada tipe yang hanya dimiliki kursor ini, sehingga `first.Held` dan
++       `second.Held` adalah dua tipe: `#hold` dan `#lookahead` memberikannya, dan `#mark`, `#cue`,
++       `#grab`, `#slice`, `#clone`, serta `#offset` menerimanya. Karena itu mark dari satu kursor
++       adalah galat tipe pada kursor lain, bahkan di dalam hold masing-masing.
++   entry #mark   posisi saat ini sebagai `Cursor.Mark`, diambil di dalam sebuah hold
++       Membutuhkan token kursor, sebuah `cursor.Held`, yang hanya disediakan oleh `#hold` dan
++       `#lookahead`. Mark diberi cap dengan token itu, sebagai `Cursor.Mark in held.type`, dan
++       `#cue`, `#grab`, `#slice`, `#clone`, serta `#offset` hanya menerima mark dari hold yang
++       diberikan kepadanya: mark yang disimpan dari satu hold adalah galat tipe di hold lain,
++       demikian pula mark dari kursor lain. Ketika lineasi aktif, baris dan kolom dicatat di samping
++       mark, dalam array paralel tanpa boxing, sehingga `#cue` dapat memulihkannya.
++   entry #offset   baris dan kolom yang dicatat ketika sebuah mark diambil, dibaca di dalam sebuah hold
++   entry #cue   mengembalikan kursor ke sebuah mark, memulihkan baris dan kolomnya
++       Mark harus merupakan mark dari hold saat ini, sebagaimana dinyatakan tipenya, karena hanya
++       wilayah yang di-hold yang dijamin masih berada di buffer. Metode yang menerima mark mengambil
++       token kursor sebelum mark itu:
++       `def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`.
++   entry #hold   menjalankan sebuah aksi dengan buffer disematkan dari posisi saat ini, sehingga mark dapat diambil
++       Sejak awal hold terluar hingga hold itu berakhir, pemadatan tidak boleh membuang apa pun
++       setelah awal hold, sehingga setiap mark yang diambil di dalamnya masih berada di buffer;
++       hold bersarang berbagi sematan hold luar. Hold ditutup, dan mark dilepaskan, ketika hold
++       terluar kembali. Hold yang membentang atas wilayah yang sangat panjang menyimpan
++       seluruhnya di memori.
+
+@ 0 5 0 1c3ec395888f650d099864db004b9d10
++   entry #lookahead   menjalankan sebuah aksi di dalam hold dan memulihkan kursor ke posisinya saat masuk
++       Lookahead yang tidak mengonsumsi. Mark boleh diambil di dalam aksi, yang diberi token kursor
++       sebagaimana `#hold` memberikannya, dan kursor dikembalikan saat keluar apa pun hasilnya,
++       sehingga penguraian selanjutnya melihat elemen-elemen yang sama. Di dalam hold luar,
++       mark-mark luar dipertahankan.
+
+% 2 1 0 14e0bbd9b1022ef40602c80aa8e04808
+
+% 3 1 0 1dc2a452ccbd928607523c14f8c47af9
+
+% 0 1 0 1a54513798c566c9110629848a01d1f7
+
+% 0 1 0 190a741a68588d331d851fe7534b522e
+
+% 0 1 0 099963c6acb35bdf0dcb79b8115f38bb
+
+% 1 1 0 0ee33f8e4e20a410133a179ddb921a25
 
 @ 0 41 0 09893bd6f81713c4042baf623247d108
 +   entry .bytes   `Data is Addressable`: byte dalam sebuah `scala.Array[Byte]`, dibangun oleh sebuah `ByteArrayOutputStream`

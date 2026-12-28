@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 18f079bbcda5b24c007648c5721ccb90
+
+@ 0 6 0 17d7052eb0c6f88d197ee2dad0c68188
++ Ein Hook wird vom Proxy so lange aufbewahrt, wie die Sitzung dauert, und läuft, nachdem der
++ Registrierungsblock zurückgekehrt ist, daher darf er nur erfassen, was dauerhaft ist: den Monitor,
++ unter dem er auf eine Antwort wartet, und jeden Wert, der keine Capability ist, etwa das Promise
++ oben. Ein Hook, der eine Taktik des Codes erfasst, der ihn registriert hat, oder eine exklusive
++ Capability, kompiliert nicht. Deshalb wird die Anfrage oben unter `safely` gestellt: Ein Fehler
++ vom Server wird innerhalb des Hooks behandelt, wo er auftritt.

@@ -28,6 +28,13 @@ jiku 2 language
 @ 0 1 0 05954611652c532d05f4f785f0991c4b
 +       `a\rb` est l'unique ligne `a\rb`, et `a\r\nb` fait les deux lignes `a\r` et `b`.
 
+% 0 5 0 0c9be377bd4acb9e130c6608c06c6172
+
+@ 0 1 0 033a0ac388cb6c6611188985712364d3
++   entry .apply
++     info
++         le flux fusionné d'un nombre quelconque de sources `Stream.Source[medium]`
+
 @ 0 3 0 08bba26371046d410a1fc932c765488d
 +     detail
 +         `Interface[Wit](cp"/turbulence/cli.wit")` : la ressource est vérifiée à la compilation,

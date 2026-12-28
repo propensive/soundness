@@ -2,6 +2,15 @@ jiku 2 language
 
 % 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
+@ 0 6 0 0f4784ff4dc696330f3c83f40550eaf2
++ Sebuah kompiler berekursi sedalam penyarangan kode yang dikompilasinya, dan kode yang tidak luar
++ biasa pun dapat menghabiskan stack sebuah thread biasa. Itu adalah `Crash` seperti yang lain, yang
++ stack trace-nya milik sebuah `StackOverflowError`. Perkakas yang mengompilasi kode yang tidak
++ ditulisnya sendiri sebaiknya menjalankan kompilasinya pada thread dengan stack yang dalam:
++ `threads.stackThreads`, yang dijelaskan di bawah [Konkurensi](concurrency.md), adalah model thread
++ yang memberi setiap tugas stack semacam itu, dan enam belas megabyte atau lebih lazim untuk sebuah
++ kompiler.
+
 @ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
 + Ada dua hal di luar jangkauannya. Kode yang dikompilasi pada waktu eksekusi, oleh kompiler
 + staging, membutuhkan TASTy dari semua yang dirujuknya, yang tidak dimuat dunia tertutup, sehingga

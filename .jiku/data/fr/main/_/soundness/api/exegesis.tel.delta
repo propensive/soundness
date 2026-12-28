@@ -25,6 +25,54 @@ jiku 2 language
 +           Les onze raisons ci-dessus. `code` est le code de transmission, `number` le sous-numéro
 +           de l'erreur 114.1.
 
+@ 0 9 0 0b643ef5ae4c7cb90eff278fa9778ab3
++     detail
++         La cible des combinateurs `rewrite`, comme `Lsp.Registry` l'est de ceux du serveur. Deux
++         couches d'interception s'y trouvent : les réécrivains typés (`rewrite.hover`,
++         `rewrite.capabilities`, `rewrite.diagnostics`, …) sont indexés par méthode et agissent
++         sur une charge utile décodée, et les points d'accroche bruts (`rewrite.outbound`,
++         `rewrite.inbound`) agissent sur des messages entiers, y compris les méthodes que cette
++         bibliothèque ne modélise pas. Ce que ni l'un ni l'autre ne couvre est transmis octet pour
++         octet. Une capacité exclusive, confinée au bloc d'enregistrement ; les combinateurs
++         enregistrent au moyen de ses méthodes `update`, et `Proxy.run` lit ce qui a été
++         enregistré une seule fois, une fois l'enregistrement terminé.
+
+@ 0 10 0 16561ebff2de9c470020a7463abecba5
++     entry .OutboundHook
++       info
++           le type d'un point d'accroche `rewrite.outbound` : de `(Text, Json)` vers un `Transit`
++       detail
++           Un type de fonction dont l'ensemble de captures est `caps.any.only[Durable]` : un point
++           d'accroche est conservé pendant toute la vie de la session et s'exécute sur l'écouteur,
++           si bien qu'il peut capturer le moniteur, qui est durable, mais ni une tactique du code
++           qui l'a enregistré ni une capacité exclusive. Un point d'accroche qui lèverait une
++           erreur la traite lui-même, avec `safely` ou un équivalent.
++     entry .InboundHook
++       info
++           le type d'un point d'accroche `rewrite.inbound` : de `(Optional[Text], Json)` vers un
++           `Transit`
++       detail
++           Borné comme l'est `OutboundHook`.
++     entry .ConnectedHook
++       info
++           le type du bloc qu'enregistre `rewrite.connected`
++       detail
++           Borné comme l'est `OutboundHook` ; le bloc s'exécute sur une tâche à part.
+
+@ 0 5 0 002c58b0709cf7f5063eae8b5211bd6d
++     entry #outbound
++       info
++           enregistre le point d'accroche `rewrite.outbound`
++       detail
++           Prend un `Lsp.Proxy.OutboundHook` : une fonction qui ne peut capturer que des capacités
++           durables, puisque le proxy la conserve pendant toute la vie de la session.
++     entry #inbound
++       info
++           enregistre le point d'accroche `rewrite.inbound`, un `Lsp.Proxy.InboundHook`
++     entry #connected
++       info
++           enregistre le bloc `rewrite.connected`, un `Lsp.Proxy.ConnectedHook`
+
 @ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
 +   entry .Sessional
 +     info
@@ -94,3 +142,31 @@ jiku 2 language
 +     entry #session
 +       info
 +           ouvre le canal vers un serveur, prête une connexion au bloc, et la ferme ensuite
+
+@ 0 6 0 0db9943c56be1d5408d27d60a1e514d0
++       `.result` et `.notification` sont les échappatoires pour une méthode sans combinateur, et
++       `.outbound`, `.inbound` et `.connected` sont les points d'accroche sur les messages
++       entiers. Un point d'accroche s'exécute sur le thread qui a livré le message qu'il
++       modifie, ce qui décide de la façon dont il peut utiliser `upstream` : voir
++       `exegesis.upstream`. Un point d'accroche survit au bloc d'enregistrement, si bien qu'il ne
++       peut capturer que des capacités durables — le moniteur, et aucune tactique ni capacité
++       exclusive du code qui l'a enregistré.
+
+@ 0 1 0 12830276509796da1208059fe10589bc
++             classpath.offer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))
+
+@ 0 8 0 0413ab077b2bbd52006b6aec0b859ec4
++   detail
++       `upstream` (qui nécessite un `Lsp.Proxy^` dans la portée) est la `Lsp.Connection` que
++       tient un proxy sur le serveur vers lequel il transmet : le moyen pour un point d'accroche
++       de demander au serveur quelque chose que l'éditeur n'a jamais demandé, typiquement un
++       état du projet que seul le serveur connaît. Les réponses reviennent à l'appelant qui a
++       demandé et n'atteignent jamais l'éditeur. C'est une méthode, et non une valeur, parce que
++       l'enregistrement s'exécute avant que le proxy ait un serveur auquel parler : l'appeler
++       dans le bloc d'enregistrement mais hors d'un point d'accroche, avant que la session
++       n'existe, provoque une panique. L'appeler ne fait pas capturer le proxy par un point
++       d'accroche : il lit la cellule de session du proxy, qui est une valeur à part entière. Ce
++       qu'il lève, un point d'accroche le traite lui-même.
+
+@ 0 1 0 08f7b8c9dcd2d65604466b4582d8faa1
++           then Lsp.Transit.Answer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))

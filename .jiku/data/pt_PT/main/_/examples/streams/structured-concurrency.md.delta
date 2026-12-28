@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0de0452dfc549a661745bd90c49b50bf
++ Mesclar vários streams executa uma bomba para cada um deles, numa thread própria. Cada entrada é
++ um `Stream.Source`, a partir do qual a sua bomba abre o stream que ela lê. Uma bomba é
++ uma tarefa, e uma tarefa precisa de pertencer a um âmbito, então uma `Confluence` não pode ser criada

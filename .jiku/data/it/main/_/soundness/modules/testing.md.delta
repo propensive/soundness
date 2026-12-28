@@ -16,3 +16,25 @@ jiku 2 language
 + le volte necessarie, rimuovendo ogni volta una parte maggiore del codice incriminato, finché non
 + si raggiungono le fasi successive. Per questo un file con diversi blocchi `demilitarize` compila
 + più lentamente di quanto suggeriscano le sue dimensioni.
+
+@ 0 9 0 09745cb24aaa1f241915e6416eabf0f1
++ Una piattaforma è un asse come ogni altro. `Platform` ha un valore per ogni luogo in cui il corpo
++ di un benchmark può essere eseguito — `Jvm`, `Node`, `NodeWasm` (il motore WebAssembly di Node),
++ `Wasmtime` e `Native` (un eseguibile ottimizzato di Scala Native) — e un
++ benchmark distribuito `over(Axis(Platform))`, o su `Axis(Platform)` e un secondo asse, misura
++ ogni cella là dove dice la sua piattaforma: sulla JVM del dispositivo, o come programma
++ [portato in staging per quella piattaforma](staging.md) ed eseguito su questa macchina. Il corpo è
++ una funzione parziale delle sue coordinate, quindi un caso che esiste su una sola piattaforma, come
++ una libreria rivale compilata solo per la JVM, si scrive come caso per quella piattaforma, e le sue
++ altre celle vengono omesse. Così anche quelle di una piattaforma il cui runtime non è installato.
+
+@ 0 5 0 1f012a92d4fa2e7e0713da60708fa4d5
++ Tre cose cambiano dove non c'è una JVM. Solo una JVM dice che cosa ha allocato un corpo, quindi le
++ altre celle hanno una velocità e nessuna allocazione. Un oggetto che il corpo nomina viene
++ inizializzato dove il corpo gira, quindi ciò che un corpo condivide con la sua suite va in un
++ oggetto che non nomina nulla che manchi a quella piattaforma. E la build del modulo deve dire quali
++ sono le sue dipendenze sull'altra piattaforma, come descrive lo [staging](staging.md).
+
+@ 0 2 0 1f7ae5c6958709d310b46e28dc05c6c4
++ Qualsiasi tipo può essere un tale asse: `Platform` lo è perché ha un'istanza di `Venue`, che dice,
++ per ogni valore, quale rig esegue le sue celle e se quel rig può girare qui.

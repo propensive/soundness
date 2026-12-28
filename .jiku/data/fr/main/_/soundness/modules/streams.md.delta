@@ -1,3 +1,11 @@
 jiku 2 language
 
-% 0 1 0 17e37ee56be6c90a1f60c2c5cdedcedc
+@ 0 5 0 16cc87641e56fd92090c245b5d9224d8
++ `Confluence` fusionne plusieurs flux en un seul, dans l'ordre d'arrivée, avec une pompe en
++ cours d'exécution pour chaque entrée. Un consommateur lent exerce une contre-pression sur
++ chaque entrée, et le flux fusionné se termine lorsque toutes se sont terminées. Chaque entrée est
++ donnée sous forme de `Stream.Source`, à partir de laquelle sa pompe ouvre le flux qu'elle lit. Il
++ s'appuie sur la [concurrence](concurrency.md), si bien qu'il s'exécute à l'intérieur d'une portée
++ supervisée :
+
+% 0 3 0 1dd3df2ff6b9ac9f08b50bf322fb59b7

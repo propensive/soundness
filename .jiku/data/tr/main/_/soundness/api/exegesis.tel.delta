@@ -32,6 +32,52 @@ jiku 2 language
 +     entry #response   hata yanıtında gönderilen ileti: ayrıntılar ya da nedenin açıklaması
 +   entry .Registry   bir sunucunun işleyicilerinin kaydedildiği yer; `listen` metoduna verilen bloğa ödünç verilir
 
+@ 0 8 0 1a8b2c9fd9b9d0ac0da34aa65adb2251
++         `Lsp.Registry` sunucunun birleştiricilerinin hedefi olduğu gibi, bu da `rewrite` birleştiricilerinin hedefidir. İki
++         araya girme katmanı burada bulunur: türlü yeniden yazıcılar (`rewrite.hover`,
++         `rewrite.capabilities`, `rewrite.diagnostics`, …) metoda göre anahtarlanır ve çözülmüş bir
++         yük üzerinde çalışır; ham kancalar (`rewrite.outbound`, `rewrite.inbound`) ise bütün iletiler
++         üzerinde, bu kütüphanenin modellemediği metotlar da dahil, çalışır. İkisinin de kapsamadığı
++         her şey bayt bayt iletilir. Kayıt bloğuyla sınırlı, dışlayıcı bir yetenektir;
++         birleştiriciler onun `update` metotları aracılığıyla kayıt yapar ve `Proxy.run`
++         kaydedilenleri, kayıt bittiğinde bir kez okur.
+
+@ 0 34 0 09ee10f0058c113216784cefc4bb0e54
++           `rewrite.hover` ve diğer türlü birleştiricilerin oluşturduğu şey: `rewrite(json)`
++           her çağrıda bir `Tactic[Json.Error]` değerini onu uygulayan döngüden alır; bu yüzden
++           vekilin tuttuğu örnek kendine ait bir taktik barındırmaz ve çözemediği bir yük değişmeden
++           geçer — örneğin `null` bir hover, olduğu gibi
++           `null` olarak iletilir.
++       entry #rewrite   değiştirilmiş yük ya da verilen taktik üzerinden bildirilen bir `Json.Error`
++     entry .OutboundHook   bir `rewrite.outbound` kancasının türü: `(Text, Json)`'dan bir `Transit`'e
++         Yakalama kümesi `caps.any.only[Durable]` olan bir fonksiyon türü: bir kanca oturumun
++         ömrü boyunca tutulur ve dinleyici üzerinde çalışır; bu yüzden kalıcı olan monitörü
++         yakalayabilir, ama ne onu kaydeden kodun bir taktiğini ne de dışlayıcı bir
++         yeteneği yakalayabilir. Hata bildirecek bir kanca, hatayı `safely` ya da benzeriyle
++         kendisi ele alır.
++     entry .InboundHook   bir `rewrite.inbound` kancasının türü: `(Optional[Text], Json)`'dan bir `Transit`'e
++         `OutboundHook` gibi sınırlandırılmıştır.
++     entry .ConnectedHook   `rewrite.connected`'ın kaydettiği bloğun türü
++         `OutboundHook` gibi sınırlandırılmıştır; blok kendine ait bir görev üzerinde çalışır.
++     entry .run   bir vekili açık bir gözlemciyle çalıştırır: `Lsp.proxy` metodunun çağırdığı şey
++         `Proxy.run(upstream, observer)(register)`; bağlamsal gereksinimleri
++         `Lsp.proxy` ile aynıdır. Blok bir kez çalışır; ardından kurallar vekilden okunur, `upstream` ile
++         oturum açılır, `rewrite.connected` bloğu kendine ait bir görev üzerinde başlar ve
++         döngü, düzenleyiciyi tükenene dek standart girdiden okur. Düzenleyicinin
++         iletileri metoda göre sınıflandırılır ve kendi kimlikleriyle iletilir; sunucununkileri ise,
++         her yanıtı yanıtladığı isteğin metoduna göre yeniden türlendiren, eşleşen yeniden
++         yazıcıyı uygulayan ve sonucu standart çıktıya yazan bir dinleyici yakalar.
++         Vekilin kendi yaptığı bir isteğe verilen yanıt (kimliği obligatory'nin ürettiği bir
++         dizedir) bunun yerine onu bekleyen çağırana yönlendirilir; böylece
++         düzenleyiciye hiç ulaşmaz.
++     entry #results   yanıtlar için yeniden yazıcılar; yanıtladıkları isteğin metoduna göre
++     entry #notices   bildirimler ve sunucudan istemciye istekler için yeniden yazıcılar; metoda göre
++     entry #outbound   `rewrite.outbound` kancasını kaydeder
++         Bir `Lsp.Proxy.OutboundHook` alır: vekil onu oturumun ömrü boyunca tuttuğu için yalnızca
++         kalıcı yetenekleri yakalayabilen bir fonksiyon.
++     entry #inbound   `rewrite.inbound` kancasını, yani bir `Lsp.Proxy.InboundHook`'u kaydeder
++     entry #connected   `rewrite.connected` bloğunu, yani bir `Lsp.Proxy.ConnectedHook`'u kaydeder
+
 @ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
 +   entry .Sessional   `Sessional` örneği; bir `Lsp.Server` ile oturum açar
 
@@ -92,3 +138,27 @@ jiku 2 language
 +     entry #Self   konu: `Lsp.Server`
 +     entry #Result   oturumun ödünç verdiği: `Lsp.Connection^`
 +     entry #session   bir sunucuya kanal açar, bloğa bir bağlantı ödünç verir ve ardından kapatır
+
+@ 0 6 0 0db9943c56be1d5408d27d60a1e514d0
++       `.result` ve `.notification`, birleştiricisi olmayan bir metot için kaçış kapılarıdır;
++       `.outbound`, `.inbound` ve `.connected` ise iletinin tamamına yönelik kancalardır. Bir kanca, değiştirdiği
++       iletiyi teslim eden iş parçacığında çalışır ve bu, kancanın
++       `upstream`'i nasıl kullanabileceğini belirler: bkz. `exegesis.upstream`. Bir kanca kayıt
++       bloğundan uzun yaşar; bu yüzden yalnızca kalıcı yetenekleri yakalayabilir: monitörü yakalar,
++       onu kaydeden kodun hiçbir taktiğini ya da dışlayıcı yeteneğini yakalayamaz.
+
+% 0 1 0 12830276509796da1208059fe10589bc
+
+@ 0 9 0 124eb884184be2c617fd391e665875d8
++ entry .upstream   vekilin yukarı akıştaki sunucuyla, kendi soruları için oturumu
++     `upstream` (kapsamda bir `Lsp.Proxy^` gerektirir), bir vekilin ilettiği sunucu üzerinde tuttuğu `Lsp.Connection` değeridir:
++     bir kancanın sunucuya, düzenleyicinin hiç sormadığı bir şeyi sormasının yolu; tipik
++     olarak yalnızca sunucunun bildiği proje durumu için. Yanıtlar soran çağırana döner
++     ve düzenleyiciye hiç ulaşmaz. Bir değer değil bir metottur, çünkü
++     kayıt, vekilin konuşacağı bir sunucusu olmadan önce çalışır: onu kayıt bloğu içinde ama
++     kayıt, vekilin konuşacağı bir sunucusu olmadan önce çalışır: onu kayıt bloğu içinde ama
++     bir kancanın dışında, oturum var olmadan önce çağırmak paniğe yol açar. Onu çağırmak
++     bir kancanın vekili yakalamasına yol açmaz: vekilin oturum hücresini okur; bu hücre
++     kendi başına bir değerdir. Bildirdiği hatayı kanca kendisi ele alır.
+
+% 0 1 0 08f7b8c9dcd2d65604466b4582d8faa1

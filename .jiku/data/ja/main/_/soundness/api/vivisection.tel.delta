@@ -1,5 +1,22 @@
 jiku 2 language
 
+@ 0 27 0 09c9c77de5b7ec320675f892ab27a8ae
++         `step(thread, depth, size, excluding)` は生のリクエストである。`Jdwp.StepSize`（デフォルトは `Line`）と、`excluding` の各パターンに対する `ClassExclude` 修飾子を付けて単一ステップのリクエストを設定し、リクエスト ID を返す。
++         VM は着地を、それがどこであっても — JDK の中、フォワーダー、インライン化された本体 — `Debug#events` 上の `Jdwp.Event.SingleStep` として報告し、呼び出し側が再開する。
++   entry #pause   呼び出し側の主導でスレッドを中断し、その最上位フレーム上の `Halt` を返す
++       停止を示すイベントはないが、Halt はブレークポイントと同じスレッドの眺め — フレーム、変数、代入 — を提供する。クライアント主導の一時停止はこうして提供される。
++       中断の責任は呼び出し側にある。Halt を捨ててもスレッドは再開せず、再開させるのは `Debug#resume` である。
++   entry #halt   ハンドラーが中断したままにしたスレッドに対する `Halt`。その停止の内容から作る
++       ハンドラーの停止は、そのハンドラーだけに貸し出される。
++       ハンドラーが戻った後で停止中のスレッドを読むクライアントは（フロントエンドがリクエストのたびにそうするように）、その停止の `thread`、`location`、`cause` を保持しておき、読むときに `halt(thread, location, cause)` で新たに一つ作らせる。そのエラーは、その呼び出し自身のタクティックに渡る。
++   entry #clear   イベントリクエストを、その種類とリクエスト ID によって取り消す
++       `clear(Jdwp.EventKind.Breakpoint, request)` は、生の `Debug#breakpoint`、`Debug#classPrepare`、生の `Debug#step` が返したリクエストを取り除く。
++       ハンドラを持つリクエストは、代わりにその `Breakpoint` または `SourceBreakpoint` ハンドルを通じて取り消され、それはハンドラの登録も解除する。
++   entry #exceptions   一致するクラスの中で例外 — 捕捉されないもの、捕捉されるもの、またはその両方 — が投げられたときに停止する
++       `exceptions(uncaught = true, caught = false, within = Unset)(handler)` は例外リクエストを設定し、投げられるたびに、`cause` が `Halt.Cause.Thrown` である `Halt` を与えて `handler` を実行するので、`exceptionInfo()` は飛行中の例外を記述する。
++       `within` は、リクエストをクラスパターンに一致するクラスから投げられた例外に制限する。それのない捕捉例外のリクエストは、プラットフォーム自身の例外駆動の制御フローの中で停止してしまい、それはどのアプリケーションクラスが走るよりもずっと前に始まる。
++       リクエストを取り消す `Breakpoint` を返す。
+
 @ 0 14 0 0cb968ec497c33750376b08aedb15104
 + entry .ObjectId   JDWP のオブジェクト識別子。`Jdwp.Ref[Jdwp.Ref.Object]`
 +     VM が渡す識別子はどれも、幽霊型の種類でタグ付けされた `Jdwp.Ref` である。したがって九つのエイリアスはコンパイル時には区別され、実行時にはコストがかからない。

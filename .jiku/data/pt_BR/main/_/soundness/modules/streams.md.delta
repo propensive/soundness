@@ -1,3 +1,10 @@
 jiku 2 language
 
-% 0 1 0 17e37ee56be6c90a1f60c2c5cdedcedc
+@ 0 5 0 16cc87641e56fd92090c245b5d9224d8
++ `Confluence` funde vários streams em um só, por ordem de chegada, com uma bomba rodando para cada
++ entrada. Um consumidor lento aplica contrapressão a todas as entradas, e o stream fundido termina
++ quando todas terminaram. Cada entrada é dada como um `Stream.Source`, a partir do qual sua bomba abre
++ o stream que ela lê. Ele se apoia na [concorrência](concurrency.md), de modo que roda dentro
++ de um escopo supervisionado:
+
+% 0 3 0 1dd3df2ff6b9ac9f08b50bf322fb59b7

@@ -1,0 +1,142 @@
+jiku 2 language
+
+@ 0 1 0 173dff1dab2cdc8704aaab6cf437d5b5
++ um escape é registado, o que significa cada motivo registado, e o que deve ser feito a respeito. O
+
+@ 0 2 0 14c355e2060188fd034a1a3ee53d4ef7
++ `etc/check-escape-count.py`, executado por `make build`, mantém a linha: nenhum ficheiro pode ganhar um escape
++ além do que `etc/escape-baseline.tsv` regista. `--totals` imprime o medidor, `--tags` as
+
+@ 0 1 0 148b285614db84a007d96d9a2db10e58
++ ## Registar um motivo
+
+@ 0 2 0 13211193c52290af1d9f0887ddaefff3
++ Um escape carrega uma *tag de motivo*: um nome entre parênteses retos do vocabulário fechado abaixo, num
++ comentário na própria linha do escape ou numa das três linhas acima dela, seguido do que
+
+@ 0 2 0 0dfca0987248b372121249e0451107bd
++ Uma tag pertence a uma *categoria*, que é o seu predefinido. Onde um local difere do predefinido da sua
++ tag, ele di-lo depois de dois-pontos:
+
+@ 0 1 0 08557ab6207404b711a8f79955f2de97
++ nulos explícitos, esse é o resultado de um método Java, o array novo que ele devolveu, como em
+
+@ 0 2 0 124a63b40ff9b997187873cb2edadc22
++ que nunca é criado, e o compilador rejeita cada lugar que leria um, com "declared
++ as `erased`, but is in fact used". Um inline match sobre um tipo não precisa de escotilha alguma: o seu
+
+@ 0 1 0 02e50afb51a4007a12e97242f82dbf92
++ `System.arraycopy`, ou um nome que começa com um sob o qual o ficheiro importa um pacote Java (`java`,
+
+@ 0 1 0 032a52ba32ef766e0f0f9555fa19cab1
++ que escreve no seu argumento, como `java.util.Arrays.fill`, ainda é preciso dar um array
+
+@ 0 3 0 0478663ebc034cbf071f761bc726f2ca
++ row  0  não classificado: nenhum motivo está registado  faça a triagem; esta categoria precisa de chegar a zero
++ row  1  uma deficiência do compilador: o compilador tem o que precisa e não o usa, ou usa-o de forma errada  uma reprodução em `rep/` com um veredito em `rep/STATUS.md`; o escape espera pelo Proscala
++ row  2  insegurança de baixo nível, fundamentada, atrás de uma API que é segura  mantenha-o, e reúna uma forma repetida num único gateway
+
+@ 0 1 0 0eb4fc42ad09fbdd027d0c5e5c317511
++ row  6  uma lacuna na linguagem: o verificador está certo pelas suas regras, e nenhum tipo consegue dizer o que é verdade  uma reprodução, e uma descrição do recurso que a fecharia
+
+@ 0 2 0 0b48f02eabf3fde212d9dbde1f895f65
++ row  9  andaime de teste: um teste constrói um estado inseguro de propósito, ou contorna o seu harness  um helper de teste partilhado, ou mantenha-o com o seu motivo
++ row  10  pureza mal rotulada: uma declaração noutro lugar diz puro onde há captura, ou captura onde é puro  corrija a declaração; os escapes que decorrem dela então desaparecem
+
+@ 0 2 0 0cd60b826238a8c3094878b572234197
++ A categoria 10 é uma falha numa API, e é mantida à parte da categoria 4 porque os seus escapes não estão
++ onde está a sua causa. Uma declaração errada é paga a cada uso, então os locais são contados
+
+@ 0 2 0 045aacd4312a9a42047a8db1b7592488
++ recebe `(using Unsafe)` e chama-se `unsafe…` ([nomenclatura](naming.md)), ou a sua assinatura admite
++ apenas usos seguros e um comentário dá a prova. Reunir cinquenta locais num único gateway só é
+
+@ 0 2 0 1b3e182291b6ea951d4679d12d59b517
++ row  `aliased-graph`  2  nós mutáveis alcançáveis a partir de várias referências: um grafo encadeado ou partilhado
++ row  `aliased-read`  4  um array lido enquanto outro recetor exclusivo detém o seu dono
+
+@ 0 1 0 17c33792725a8e740540ad827c02e3e3
++ row  `anon-fresh-field`  1  um campo de tipo fresh num template anónimo esconde a sua capability
+
+@ 0 2 0 0506d8085b44f44918b447bde5e343de
++ row  `by-name-capture`  6  um parâmetro by-name não pode ser nomeado num conjunto de capturas (`safety-10`)
++ row  `by-name-receiver`  1  um argumento by-name captura o recetor da chamada à qual é passado
+
+@ 0 3 0 142873c0576bc237023cfa8fd92a2dab
++ row  `closure-capture`  1  um exclusivo capturado por uma closure ou um `def` local é lido de volta como só de leitura
++ row  `construction-fresh`  1  a capability fresh que uma instância constitui, lavada na sua fábrica
++ row  `cursor-snapshot`  2  o snapshot que um parser tira do buffer do seu cursor
+
+@ 0 2 0 16ee854fe2386cc81b53e4943a0ef279
++ row  `hidden-state`  10  estado mutável numa classe que não é declarada `Mutable` nem `Stateful`: o seu tipo diz que ela não tem nenhum (`safety-1`)
++ row  `identity`  8  uma referência comparada por identidade: o cast apenas dá a `Universal.eq` o seu operando
+
+@ 0 1 0 16d6c71375172e7e1a7c75d11112d983
++ row  `java-boundary`  5  um array que cruza para ou a partir de uma API Java que recebe ou devolve arrays crus
+
+@ 0 1 0 020ed7891b20e812196f7ab4769319cd
++ row  `pump-overlap`  4  uma bomba consome o seu alvo, que é lido de novo depois
+
+@ 0 1 0 02b74935805506be18ae72dc82909f7a
++ row  `registry-lifetime`  4  um handle guardado num registo que vive tanto quanto a aplicação
+
+@ 0 1 0 0d1eb7373f1aca9807470c0fbcd743ab
++ row  `stdio-readonly`  4  um escritor mantido por meio de uma referência só de leitura aos streams padrão
+
+@ 0 2 0 06a7cea1a019dc6d03003942a445fce3
++ row  `synchronized`  2  estado partilhado entre threads sob um lock, um atómico ou um volátil
++ row  `test-harness`  9  andaime num teste, e não o comportamento de uma biblioteca
+
+@ 0 2 0 1fc69c9caef7795c1119b462aea81930
++ detentor pode usar o valor depois de aquilo que ele capturou se ter ido é da categoria 3, e di-lo no local.
++ Um campo `hidden-state` numa classe que estende uma do JDK, e por isso não pode ser declarada
+
+@ 0 1 0 19727ae7c24d53340147364736f754d1
++ Uma declaração afirma o que um valor pode capturar, e cada uso é verificado contra essa
+
+@ 0 1 0 18fd7ca8d1fbe3de1d7f44b6007fb405
++ e cada um que de facto está certo tem de anular o verificador. A própria declaração não tem nenhum
+
+@ 0 1 0 0326e083b0b699af0c0fdec2fb0a16ef
++ row  um trait ou classe estende `caps.Pure`, ou é usado num tipo puro  uma instância guarda uma capability ou um campo mutável  um selo a cada construção, e um uso depois de a capability se ter ido não é detetado: categoria 3
+
+@ 0 2 0 0806b332688405660eeacf97385c64a9
++ row  um parâmetro de um tipo que captura, `T^`  cada argumento é puro, e o corpo então precisa de um valor puro  um `unsafeAssumePure` no corpo (`anticipation.Paths.Resolver`, #2893)
++ row  uma classe de capability (`caps.Mutable`, `SharedCapability`)  as suas instâncias são valores imutáveis  exclusividade e `consume` em usos que a partilham sem dano; `unsafeAssumeSeparate`
+
+@ 0 1 0 094e188756fee79f134df3b3124d3690
++ row  um método só de leitura  ele escreve  nenhum erro em lugar algum, e uma corrida de dados: categoria 3
+
+@ 0 1 0 01974931b09a95ea12051caa56e9659d
++ Três maneiras de as encontrar, nenhuma das quais espera que um local seja lido à mão:
+
+@ 0 1 0 05903c2abed492570b1a8546b767d283
++ - **Experimente o outro rótulo.** Mude a declaração numa cópia de rascunho e conte os escapes sem
+
+@ 0 3 0 16335810ccff1fc51f5bc1a260cdd6a7
++   cuja correção liberta muitos está mal rotulado.
++ - **Audite diretamente as alegações de pureza.** Cada `extends caps.Pure`, cada seta pura numa
++   assinatura pública e cada classe de capability é uma alegação; verifique-a contra os campos e os
+
+@ 0 1 0 16a017857568ded515e6369a48084ab3
++ row  um argumento derivado do recetor exclusivo da chamada  nomeie o recetor no conjunto de capturas do parâmetro: `page: Pdf.Page^{pdf}`  `facsimile_editing.scala`
+
+@ 0 1 0 0a8cebe4add5236f17057825df917490
++ row  um mapa mutável num campo público  um `proscenium.Registry` privado, escrito por meio de métodos `update`, lido com `snapshot()`  `exegesis.Lsp.Proxy`
+
+@ 0 3 0 16b3347812553a0909571daa5cbf5a83
++ row  um valor que lê uma ligação, tipado como puro  torne-o uma capability que captura a ligação  `telekinesis.Http.Response`
++ row  vários recursos abertos mantidos juntos  um `Manager`, que empresta cada um por um âmbito  `aperture.Manager`
++ row  um campo mutável escondido  a classe estende `caps.Mutable` (ou `caps.Stateful`, onde captura algo com âmbito), os seus mutadores são métodos `update`, os seus detentores têm-na com exclusividade  `profanity.Board`
+
+@ 0 1 0 1be14a51654a0d871b6a14dcbef4a19a
++ `protect`, `safely`, `capture` e `lay`, não pode devolver uma capability fresh. Um tipo de função
+
+@ 0 1 0 03b7fa313c15b17110fa5b29a8ed2741
++ ser mantida num tipo puro, nem mesmo congelada: `caps.freeze` é pura apenas para arrays.
+
+@ 0 1 0 141786e29432cdc9077cbb736cdab6c2
++ ## Reduzir um escape
+
+@ 0 1 0 13e20bac27c2ed7908f641fd6cc404ff
++ 1. Encontre a sua categoria. Leia o local: uma tag é uma alegação sobre o local, e pode estar errada.

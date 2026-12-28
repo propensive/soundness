@@ -1,11 +1,43 @@
 jiku 2 language
 
-% 0 1 0 0d74ac07dbc0571c03bda09317b6eb4a
+@ 0 5 0 05a9d8efc5aee11712329a3b60d23728
++     nomeia `larceny.LarcenyPlugin`). O plugin é publicado como um artefacto independente, e não
++     num pacote de distribuição do Soundness, porque um jar de `-Xplugin` precisa de declarar
++     exatamente um plugin. `demilitarize` e `Subcompiler.Diagnostic` são símbolos comuns, em
++     `larceny.core`, que precisa de estar no classpath de compilação, e no classpath dos testes quando
++     eles são executados. Os próprios módulos de teste do Soundness acrescentam os dois.
 
-@ 0 1 0 13506c849719d9bc0ef2ffbe7d8c3de7
-+   entry .Diagnostic   um diagnóstico capturado por `demilitarize`: o seu motivo, mensagem, posição e severidade
+@ 0 3 0 0eeea2a6c65f18b91df9aa62c2b65edb
++     `procrastinate` e `Subcompiler` com o seu `Diagnostic`: depende, do Soundness, apenas do
++     prelúdio `proscenium`, e é construído para cada plataforma, de modo que uma suíte compilada na
++     JVM é executada onde quer que a sua biblioteca seja executada. `larceny.plugin` tem o plugin, que depende do
 
-@ 0 3 0 12d31c196c7e069f04f2eb40447aa979
-+         compilação que está dentro do ponto de chamada do utilizador.
-+     entry #errors   os diagnósticos registados até agora
-+     entry #doReport   regista um diagnóstico como um `Diagnostic`
+@ 0 2 0 0f8e0e4e6a469a521e617af5217966a6
++ entry .procrastinate   adia a compilação de um bloco de código-fonte para o tempo de execução, por meio do `Subcompilation`
++     O plugin reescreve `procrastinate(code)` numa chamada sobre `Subcompilation` que carrega o
+
+@ 0 1 0 1dcd7ea4cd6c113e1e50ab8297ad8729
++       `Subcompilation` sobre o código-fonte da unidade e reescreve cada bloco na construção dos seus
+
+% 0 1 0 069582edecef681e11deadbd0e40cd3a
+
+@ 0 1 0 0ea4c1bbfbca0f180babb92ac37f9856
++       Contém `Diagnostic`, o valor que `demilitarize` devolve para cada diagnóstico capturado. Os
+
+@ 0 1 0 0ef4263d3eedae0211cad7dd59bfe516
++       seja executada; a compilação que os cria é `Subcompilation`.
+
+@ 0 1 0 1aa40bc394a7c7c8101406dfe0a2d77f
++     entry #start   o deslocamento no ficheiro-fonte em que começa o trecho do diagnóstico
+
+@ 0 1 0 1faa1045919f24b81a0ce4213d075a2b
++     entry #point   o deslocamento no ficheiro-fonte do ponto do diagnóstico: `#start` mais `#offset`
+
+@ 0 1 0 0386831f3d2d5cb509243db899cec79a
++ entry .Subcompilation   a subcompilação que compila um código-fonte e coleta os seus diagnósticos
+
+@ 0 4 0 0d06b16ddf256f35106ff95317300600
++   entry .compile   compila um código-fonte e devolve os seus diagnósticos como `Diagnostic`s
++     hidden
++   entry .CustomReporter   o reporter do compilador que regista diagnósticos como `Diagnostic`s
++     hidden

@@ -25,6 +25,32 @@ jiku 2 language
 +       rekurencji. Rozmiar jest prośbą, którą środowisko uruchomieniowe może zaokrąglić lub
 +       zignorować. Ma nazwę `stack`; tworzony przez `threads.stackThreads`.
 
+@ 0 21 0 15329bdf8d8ca80a1a123fc54046cd30
++   entry #Virtual   uruchamia każde zadanie na wątku wirtualnym (JVM) lub platformowym (Native)
++       Na JVM `fork` to `Thread.ofVirtual().start(…)`: wirtualny wątek Loom, na tyle tani, że
++       można go uruchamiać w wielkiej liczbie, który wymaga Javy 21. Tam, gdzie nie ma Loom,
++       rozwidla wątek platformowy: na maszynie wirtualnej, która go nie ma (starszej JVM albo
++       maszynie Androida, którą pyta się raz), oraz w Scala Native, gdzie obiekt istnieje pod
++       tą samą nazwą. Tak więc kod napisany dla `threads.virtualThreads` działa na nich
++       wszystkich: żądanie dotyczy taniej
++       współbieżności i jest spełniane najtańszą dostępną. Nazywa się `virtual`.
++   entry #Adaptive   wątki wirtualne tam, gdzie JVM je ma, w przeciwnym razie wątki platformowe
++       Rozwidla tak jak `Supervisor.Virtual`, który jednorazowo sprawdza możliwość, uruchamiając pusty
++       wątek wirtualny, i rozwidla wątki platformowe, jeśli rzuciło to `UnsupportedOperationException`
++       albo jeśli maszyna wirtualna nie ma takiej metody; zapamiętywane są tylko te deterministyczne
++       wyniki, więc
++       przejściowa porażka nie może przypiąć procesu do wątków platformowych. Tego powinna używać
++       aplikacja, która nie może narzucić swojej JVM, przez `threads.adaptiveThreads`. W Scala Native
++       rozwidla wątki platformowe, dokładnie tak jak JVM sprzed Loom. Nazywa się `adaptive`.
++   entry #Pooled   uruchamia zadania na puli wielokrotnie używanych wątków nośnych
++       Instancja `Supervisor.Pooling`, wybierana przez `threads.pooledThreads`. Na JVM jej nośniki
++       są wątkami wirtualnymi, więc zadanie blokujące swój nośnik kosztuje nie więcej niż
++       zaparkowany wątek wirtualny; w Scala Native i na maszynie wirtualnej bez Loom są to wątki
++       platformowe, a ponowne użycie
++       wątku przez kolejne zadania jest jedynym sposobem, by zadanie kosztowało mniej niż start
++       wątku, więc oszczędność jest jeszcze większa, a zadanie, które się blokuje, zajmuje wątek
++       platformowy, dopóki nie podejmie pracy. Nazywa się `pooled`.
+
 @ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
 +       Minimalna powierzchnia, której wymagają nadzór (`Worker#cancel`) i budzenie
 +       (`Promise`). Na JVM i w Scala Native pasmo opakowuje `Thread` (`.Threaded`); zachłanny

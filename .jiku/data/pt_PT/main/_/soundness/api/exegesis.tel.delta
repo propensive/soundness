@@ -3,3 +3,30 @@ jiku 2 language
 @ 0 2 0 124ad1e0abb60c9d008c40d146636fb4
 +         essa thread precisa de ler, e entraria em deadlock. Um servidor que precisa da resposta do
 +         editor a algo pergunta em `ready` e lê o resultado quando a notificação do editor chega.
+
+@ 0 1 0 1d8414d6314e0cb307c8d3145bb679db
++         servidor. Duas camadas de interceção vivem aqui: os reescritores tipados
+
+@ 0 2 0 10d04d711756e2b506b4aaba94e08340
++         exclusiva, confinada ao bloco de registo; os combinadores registam por meio dos seus métodos
++         `update`, e `Proxy.run` lê o que foi registado uma única vez, quando o registo termina.
+
+@ 0 1 0 15bcf1121c575d2e0d242ad435e3ca44
++         durável, mas não uma tática do código que o registou nem uma capability
+
+@ 0 2 0 055b55795926855e1e0d89a6785b7a1e
++     entry .ConnectedHook   o tipo do bloco que `rewrite.connected` regista
++         Limitado como `OutboundHook`; o bloco executa numa tarefa própria.
+
+@ 0 1 0 094fc8436a6b659f130d29d724958467
++     entry #outbound   regista o gancho `rewrite.outbound`
+
+@ 0 2 0 05bc3e399f83548813c2c5e574fa1305
++     entry #inbound   regista o gancho `rewrite.inbound`, um `Lsp.Proxy.InboundHook`
++     entry #connected   regista o bloco `rewrite.connected`, um `Lsp.Proxy.ConnectedHook`
+
+@ 0 1 0 1515831266fd98ad13b7315c4be0a071
++       `upstream`: veja `exegesis.upstream`. Um gancho sobrevive ao bloco de registo, então só pode
+
+@ 0 1 0 15e45d0c345dbd62138e64d4f1a56b4a
++       do código que o registou.

@@ -1,27 +1,38 @@
 jiku 2 language
 
-@ 0 5 0 0e331ff650b5f1ba15dc66803ea58098
-+     A biblioteca é um único source set independente de plataforma, `yossarian.core`. `Pty` e
-+     `Screen` são exportados para o módulo guarda-chuva `soundness`, e o estilo de uma célula é
-+     `Pty.Style`. `Screen` e o estilo são declarados em `yossarian.internal`, onde o estilo é um
-+     tipo opaco sobre um `Long`. O mesmo buffer `Screen`, com outro estilo de célula, sustenta as
-+     interfaces de utilizador em texto do ultimatum.
+@ 0 1 0 03701f984f1abb8d1f9a2e3ceb2f0c22
++         Vazio quando nenhum link está aberto: `OSC 8 ; ; url` abre um, e um `OSC 8` sem URL
 
-@ 0 1 0 01fd402561803d5e1bdfa5815df50bbc
-+         O estado de um terminal novo tem o cursor em `Prim`, o `Pty.Style` predefinido, o foco ativo e todos
+@ 0 1 0 0d2f6121b8fa29481b2d9996fb1785bb
++         escape; `Pty#consume` guarda aqui a parte inacabada e prefixa-a à próxima entrada, de modo
 
-@ 0 2 0 18bcaae284c510f70a89482ee4f69a4f
-+         que o ecrã é o mesmo, qualquer que seja a divisão da saída.
-+   entry #buffer   o ecrã: um `Screen[Pty.Style]` de grafemas, estilos e hyperlinks, célula por célula
+@ 0 4 0 087cd5264569e4230123fb1f7b142e8e
++       a linha como `Ordinal`s, ou o ecrã inteiro com `render`. O buffer é um ecrã
++       congelado, do tipo `Screen[Pty.Style]^{}`: pode ser lido e não escrito, de modo que um `Pty`
++       guardado de um `consume` anterior nunca muda. `buffer.copy()` dá um ecrã no qual se pode
++       escrever.
 
-@ 0 1 0 0909ccb225a3a81306196435408a4c12
-+     entry .apply   o estilo predefinido: branco sobre preto, com as duas cores marcadas como predefinições
+@ 0 5 0 11f281713d3e1a580e65d9517b44e31a
++       Ao contrário de um `Pty`, um `Screen` é mutável, e é dono das suas células: `set` e `scroll`
++       alteram-no no lugar, e são métodos `update`, de modo que precisam da referência exclusiva
++       `Screen[styling]^` que `Screen(width, height)` e `copy` devolvem. Um ecrã guardado como um
++       valor, como um `Pty` guarda o seu, é congelado com `caps.freeze`, como `Screen[styling]^{}`,
++       e então só pode ser lido.
 
-@ 0 7 0 049fb28abb30a0020b4bb113fe7c8e99
-+         A classe `Screen[styling]`, genérica no estilo que cada célula guarda. A sua página no pacote
-+         `yossarian` traz a descrição completa; os seus membros estão aqui.
-+     entry .apply   um ecrã em branco com uma largura e uma altura, num estilo de branco dado, ou no `Pty.Style` predefinido
-+         `Screen(width, height, blank)` preenche cada célula com um espaço no estilo `blank`, que
-+         também é o estilo que uma célula esvaziada pelo deslocamento assume; ele precisa de um
-+         `ClassTag` para o tipo do estilo. `Screen(width, height)` é o ecrã do emulador de
-+         terminal, um `Screen[Pty.Style]` preenchido com o `Pty.Style` predefinido.
+@ 0 3 0 02e17e3d395e583709e5e8674248bc54
++     entry #line      o ecrã inteiro como uma única linha, num ecrã próprio
++     entry #render    o texto do ecrã, com as linhas unidas por quebras de linha e os grafemas largos aparecendo uma vez
++         Cada linha é renderizada por inteiro, com os espaços finais, então uma linha de dez colunas
+
+@ 0 2 0 1f90c252ec8d4ace02044f90c7be03b8
++         linha para a seguinte. O resultado é um ecrã congelado que guarda cópias dos estilos e links
++         das células encontradas, de modo que um teste pode encontrar uma palavra e verificar como ela foi desenhada:
+
+@ 0 3 0 02ec4db1d2e4b7fe16a2a9481babe4fd
++         Endereçada por coluna e linha, ou por um índice de célula; o ecrã é alterado no lugar. Um
++         método `update`.
++     entry #copy      uma cópia independente do ecrã, que escritas posteriores em qualquer das duas não afetam
+
+@ 0 2 0 0e269d2820986c7f1711ba33aeeb51e4
++         A cópia é exclusiva, um `Screen[styling]^`, qualquer que seja o ecrã do qual foi feita: é
++         assim que se escreve num ecrã congelado.

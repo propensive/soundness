@@ -1,7 +1,64 @@
 jiku 2 language
 
+@ 0 43 0 1ae143e289f6b52318e52cc30a8020f6
++         El estado de un terminal recién creado tiene el cursor en `Prim`, el `Style` por defecto,
++         el foco activado y todos los modos desactivados; `Pty.apply` pone `scrollBottom` en la
++         última fila.
++     entry #cursor               la posición del cursor, como índice de celda en la pantalla leída fila a fila
++     entry #savedCursor          la posición guardada por `CSI s` o `ESC 7`, restaurada por `CSI u` o `ESC 8`
++     entry #savedStyle           el estilo guardado con el cursor por `ESC 7` (`DECSC`), restaurado por `ESC 8`
++     entry #savedLink            el hiperenlace guardado con el cursor por `ESC 7` (`DECSC`), restaurado por `ESC 8`
++     entry #style                el estilo que tomará el siguiente carácter escrito, tal como lo dejaron las secuencias `SGR`
++     entry #focusDetectionMode   si el programa pidió que se le avisara de los cambios de foco, con `CSI ? 1004 h`
++     entry #focus                si el terminal tiene el foco, según lo fijaron por última vez `CSI I` y `CSI O`
++     entry #bracketedPasteMode   si el pegado entre corchetes está activado, con `CSI ? 2004 h`
++     entry #hideCursor           si el programa ocultó el cursor, con `CSI ? 25 l` (`DECTCEM`)
++     entry #title                el título de la ventana, según lo fijó por última vez `OSC 0` u `OSC 2`
++     entry #link                 el hiperenlace que llevará el siguiente carácter escrito, según lo fijó `OSC 8`
++         Vacío cuando no hay ningún enlace abierto: `OSC 8 ; ; url` abre uno, y un `OSC 8` sin URL
++         lo cierra. Cada celda escrita mientras está abierto lleva la URL, que se lee con
++         `Screen#link`.
++     entry #scrollTop            la primera fila de la región de desplazamiento, según la fijó `CSI r` (`DECSTBM`)
++     entry #scrollBottom         la última fila de la región de desplazamiento, según la fijó `CSI r` (`DECSTBM`)
++     entry #pendingWrap          si el cursor espera en la última columna, para ajustar con el siguiente carácter
++     entry #mainScreen           la pantalla principal, apartada mientras se muestra la pantalla alternativa, o `Unset`
++         Entrar en la pantalla alternativa (`CSI ? 1049 h`, `? 1047 h` o `? 47 h`) guarda aquí la
++         pantalla principal y deja en blanco la visualización; al salir se restaura la pantalla
++         principal tal como estaba. El modo 1049 también guarda y restaura el cursor, en
++         `#mainCursor`.
++     entry #mainCursor           el cursor de la pantalla principal, guardado al entrar en la pantalla alternativa con el modo 1049
++     entry #pending              una secuencia de escape incompleta al final de la última entrada, que se reanuda la próxima vez
++         La salida leída de un terminal llega en fragmentos que pueden terminar a mitad de una
++         secuencia de escape; `Pty#consume` guarda aquí la parte sin terminar y la antepone a la
++         entrada siguiente, de modo que la pantalla es la misma se divida como se divida la salida.
++   entry #buffer   la pantalla: un `Screen[Pty.Style]` de grafemas, estilos e hiperenlaces, celda a celda
++       Una celda se lee con `char`, `grapheme`, `style` y `link`, que reciben la columna y después
++       la fila como `Ordinal`, o la pantalla entera con `render`. El búfer es una pantalla
++       congelada, de tipo `Screen[Pty.Style]^{}`: puede leerse pero no escribirse, así que un
++       `Pty` conservado de un `consume` anterior nunca cambia. `buffer.copy()` da una pantalla en
++       la que se puede escribir.
++   entry #state    la configuración del terminal aparte de la pantalla: un `Pty.State`
++   entry #output   el relé en el que el terminal pone sus respuestas a las consultas de dispositivo
++       Un informe de posición del cursor (`CSI 6 n`) pone `ESC [ row ; column R`, la consulta de
++       atributos de dispositivo primarios (`CSI c`) pone `ESC [ ? 1 ; 2 c`, y la de los
++       secundarios (`CSI > c`) pone `ESC [ > 0 ; 0 ; 0 c`. El relé lo comparten todos los
++       estados derivados de un mismo `Pty.apply`, así que contiene todas las respuestas dadas
++       hasta el momento. Se lee como `#stream`, después de detenerlo con `stop()` si se quiere
++       todo de una vez.
++   entry #stream   las respuestas del terminal a las consultas de dispositivo, como un flujo perezoso de texto
++       La vista de `#output` como `Chain[Text]`, que extrae las respuestas a medida que se
++       fuerza. Para leer todas las respuestas hasta el momento, hay que detener antes el relé, o
++       la cadena esperará más:
+
 @ 0 1 0 01d79cccd630b14a13313828f51b1606
 +           label Una celda recién creada: ambos colores son los valores por defecto
+
+@ 0 5 0 04767ed54073151e1d152440930c2e54
++       A diferencia de un `Pty`, un `Screen` es mutable, y es dueño de sus celdas: `set` y
++       `scroll` lo cambian in situ, y son métodos `update`, así que necesitan la referencia
++       exclusiva `Screen[styling]^` que devuelven `Screen(width, height)` y `copy`. Una pantalla
++       conservada como valor, como un `Pty` conserva la suya, se congela con `caps.freeze`, como
++       `Screen[styling]^{}`, y entonces solo puede leerse.
 
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       No es para uso directo como prefijo: `Screen` se exporta desde aquí al paquete `yossarian`
@@ -17,3 +74,69 @@ jiku 2 language
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   el estilo por defecto: blanco sobre negro, con ambos colores marcados como los valores por defecto
 +     entry .Bits   lee y escribe un campo de color de 24 bits de un estilo
+
+@ 0 26 0 084ff70514b86e1a07fbb40a28a9abc6
++         La clase `Screen[styling]`, genérica en el estilo que contiene cada celda. Su página en
++         el paquete `yossarian` tiene la descripción completa; sus miembros están aquí.
++     entry .apply   una pantalla en blanco de una anchura y una altura, con un estilo en blanco dado, o el `Style` por defecto
++         `Screen(width, height, blank)` llena cada celda con un espacio en el estilo `blank`, que
++         es también el estilo que toma una celda que el desplazamiento deja libre; necesita un
++         `ClassTag` para el tipo del estilo. `Screen(width, height)` es la pantalla del emulador de
++         terminal, un `Screen[Pty.Style]` en blanco con el `Style` por defecto.
++     entry #width     el número de columnas
++     entry #capacity  el número de celdas, la anchura por la altura
++     entry #height    el número de filas
++     entry #offset    el índice de una celda, por columna y fila, en la pantalla leída fila a fila
++     entry #style     el estilo de la celda en una columna y una fila
++     entry #link      el hiperenlace de la celda en una columna y una fila, o un texto vacío si no tiene
++     entry #grapheme  el grafema de la celda en una columna y una fila, vacío para la mitad final de uno ancho
++     entry #char      el primer carácter de la celda en una columna y una fila, o un espacio para la mitad final de un grafema ancho
++         Una comodidad para hacer aserciones sobre texto estrecho: una celda que contiene una
++         secuencia combinante o un emoji solo da su primer `Char`, así que para esos úsese
++         `#grapheme`.
++     entry #isWideTrailing   si la celda es la mitad final de un grafema ancho contenido en la celda de su izquierda
++     entry #line      la pantalla entera como una sola fila, en una pantalla propia
++     entry #render    el texto de la pantalla, con las filas unidas por saltos de línea y los grafemas anchos una sola vez
++         Cada fila se representa completa, incluidos los espacios finales, así que una fila de
++         diez columnas que contiene `hi` se representa como `hi` seguido de ocho espacios.
++     entry #find      las celdas donde aparece por primera vez un texto en la pantalla, como una pantalla de una fila, o `Unset`
++         Busca en la pantalla leída como una sola línea, así que una coincidencia puede ir del
++         final de una fila a la siguiente. El resultado es una pantalla congelada que contiene
++         copias de los estilos y los enlaces de las celdas coincidentes, de modo que una prueba
++         puede encontrar una palabra y comprobar cómo se dibujó:
+
+@ 0 32 0 1c63f0e611b59b02000c17bf5557fd85
++     entry #styles    una copia congelada del estilo de cada celda, leída fila a fila
++     entry #scroll    desplaza hacia arriba un número de filas las filas de la pantalla, o las de una región, o hacia abajo si es negativo
++         `scroll(n)` desplaza la pantalla entera y `scroll(n, top, bottom)` las filas de `top` a
++         `bottom`, ambas incluidas; las filas que quedan al descubierto se llenan con celdas en
++         blanco. Cambia la pantalla in situ, y es un método `update`. Las filas que salen se
++         descartan: no hay historial de desplazamiento.
++     entry #set       escribe un grafema, un estilo y un hiperenlace en una celda, in situ
++         Se direcciona por columna y fila, o por un índice de celda; la pantalla cambia in situ.
++         Es un método `update`.
++     entry #copy      una copia independiente de la pantalla, a la que no afectan las escrituras posteriores en ninguna de las dos
++         La copia es exclusiva, un `Screen[styling]^`, sea cual sea la pantalla de la que se
++         hizo: así es como se escribe en una pantalla congelada.
++   entry .bold                si un estilo está en negrita, activado por `SGR 1` y desactivado por `SGR 21` o `22`
++   entry .italic              si un estilo está en cursiva, activado por `SGR 3` y desactivado por `SGR 23`
++   entry .blink               si un estilo parpadea, activado por `SGR 5` y desactivado por `SGR 25`
++   entry .faint               si un estilo es tenue, activado por `SGR 2` y desactivado por `SGR 22`
++   entry .conceal             si un estilo está oculto, activado por `SGR 8` y desactivado por `SGR 28`
++   entry .strike              si un estilo está tachado, activado por `SGR 9` y desactivado por `SGR 29`
++   entry .underline           si un estilo está subrayado, activado por `SGR 4` y desactivado por `SGR 24`
++   entry .reverse             si un estilo intercambia sus colores, activado por `SGR 7` y desactivado por `SGR 27`
++   entry .foreground          el color de primer plano de un estilo, como `Chroma`
++       Cuando `defaultForeground` es verdadero, es solo el color que este emulador muestra para el
++       valor por defecto del terminal (blanco), y quien representa la pantalla puede sustituirlo
++       por el suyo.
++   entry .background          el color de fondo de un estilo, como `Chroma`
++       Cuando `defaultBackground` es verdadero, es solo el color que este emulador muestra para el
++       valor por defecto del terminal (negro), y quien representa la pantalla puede sustituirlo
++       por el suyo.
++   entry .defaultForeground   si el primer plano de un estilo es el valor por defecto del terminal y no un color que fijó la salida
++       Verdadero para una celda recién creada y después de `SGR 0` o `SGR 39`; falso después de
++       fijarse cualquier color de primer plano, incluso uno igual al croma por defecto.
++   entry .defaultBackground   si el fondo de un estilo es el valor por defecto del terminal y no un color que fijó la salida
++       Verdadero para una celda recién creada y después de `SGR 0` o `SGR 49`; falso después de
++       fijarse cualquier color de fondo, incluso uno igual al croma por defecto.

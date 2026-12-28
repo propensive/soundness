@@ -1,5 +1,17 @@
 jiku 2 language
 
+@ 0 10 0 1bb7c55c05a07a9607b6642c7aa2f988
++     - `gossamer.core` — les opérations de `Text`, `t"…"`, `txt"…"` et `a"…"`, `Textual`,
++       `Draft` et `Text.build`, `Cuttable` et `Joinable`, `Writing` et `Grapheme`, `Ascii`,
++       `Decimalizer`, `Numerous`, `CaseSensitivity`, `Collation`, `Proximity` et les packages
++       de choix `caseSensitivity`, `collations`, `proximities` et `decimalConverters`.
++     - `gossamer.codec` — la moitié tournée vers `distillate` : `textDecodable`, qui décode
++       des octets en `Text` au moyen d'un `Charset`, et le package `enumIdentification`, qui
++       nomme les cas d'une énumération en kebab, snake, camel ou Pascal case. Séparé pour
++       qu'un module qui n'a besoin que du texte ne dépende pas de `distillate`.
++     - `gossamer.lexicon` — `Lexicon`, un BK-tree pour la recherche par similarité dans un
++       vocabulaire, et `Dictionary`, un trie dense pour la recherche exacte et par préfixe.
+
 @ 0 5 0 1eae377eabd596c00ee5438188bdb302
 + entry .a   l'interpolateur `a"…"` : une chaîne d'octets `Ascii`, dont le caractère ASCII est vérifié à la compilation
 +     `a"hello"` est un `Ascii`, un tableau gelé d'octets contenant les caractères du littéral, à raison
@@ -7,20 +19,91 @@ jiku 2 language
 +     not a valid ASCII character_) signalée à la position même de ce caractère dans le code source, et
 +     non au début du littéral. Les substitutions sont elles-mêmes des valeurs `Ascii`, concaténées.
 
-! entry .append   appends a value to the contextual `Builder`, inside a `build` block
-!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
-!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
-!     is (converted to the builder's type), a `Char` as one element, and anything else through
-!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
-!     rendering is a compile error rather than a `toString`.
+@ 0 7 0 1a01f70958bd6bc01dbc056391c28616
++   detail
++       `textual is Textual` indique que `textual` est une suite de caractères de longueur connue,
++       qu'on peut découper, transformer, parcourir et concaténer, construire dans un `Draft`
++       et rendre comme simple `Text`. Chaque opération générique de gossamer — `cut`, `join`,
++       `words`, `lower`, `trim`, `pad`, `capitalize`, `uncamel`, `pinpoint`, `chomp`, … — est
++       une extension sur un receveur doté d'une instance de `Textual` ; un nouveau type textuel
++       obtient ainsi tout le vocabulaire en fournissant une seule instance dans son compagnon.
+
+% 0 1 0 19c11cdd3e13031718cae9f38e3104cf
+
+@ 0 39 0 0a7a2bebca521c3414e04732624dc3c7
++   entry .apply   `Textual[textual](text)` : convertit un `Text` en tout type textuel
++       La forme explicite de `#apply` : `Textual[Teletype](t"plain")` enveloppe un texte simple
++       comme valeur stylée sans aucun style, et `Textual[Text](text)` est l'identité.
++   entry .text   l'instance de `Textual` pour `Text` lui-même, avec des éléments `Char` et `Showable` pour `Show`
++       La longueur, l'accès, `indexOf`, `segment` et `map` passent directement par le `String`
++       sous-jacent ; le builder est un `TextBuilder`.
++   entry .concatenable   `left + right` sur tout type textuel, au moyen de `Textual#concat`
++       Le given `Concatenable` qui dote chaque type textuel de `+`. C'est un given du compagnon
++       de `Textual`, si bien qu'il est trouvé pour tout `textual: Textual`.
++   entry #Result   le type des éléments : `Char` pour `Text`, `Byte` pour `Ascii`, `Grapheme` pour `Writing`
++   entry #Show   la classe de types dont une valeur a besoin pour être ajoutée à un builder de ce type
++       `Show[value]` est `value is Showable` pour `Text`, `Ascii` et `Writing` ; un type stylé
++       peut en choisir une plus riche. `append` dans un bloc `Text.build` l'exige de tout ce qui
++       n'est ni un `Text` ni un `Char`.
++   entry #Segment   le type d'une tranche de ce texte : le type même du texte
++   entry #Operand   le type des indices : `Ordinal`
++   entry #show   rend une valeur dans ce type textuel, au moyen de `#Show`
++   entry #apply   convertit un simple `Text` en ce type textuel
++   entry #single   un texte d'un seul élément à partir d'un `#Result`
++   entry #fromChar   l'élément `#Result` correspondant à un `Char`
++   entry #classTag   le `ClassTag` du type textuel, pour allouer des tableaux de ce type
++   entry #length   le nombre d'éléments : caractères, octets ou graphèmes
++   entry #text   le simple `Text` d'une valeur, sans aucun style
++   entry #map   un nouveau texte où une fonction est appliquée à chaque élément
++   entry #empty   la valeur vide de ce type
++   entry #concat   deux valeurs réunies en une seule
++   entry #access   l'élément à une position ordinale ; rien ne vérifie qu'elle est dans les bornes
++   entry #contains   si un ordinal est une position valide dans le texte
++   entry #indexOf   la position de la première occurrence d'une sous-chaîne à partir de `start`, ou `Unset`
++       La primitive derrière `offsetOf`, `contains` et `tally`. La sous-chaîne est toujours un
++       simple `Text`, quel que soit le type textuel.
++   entry #lastIndexOf   la position de la dernière occurrence d'une sous-chaîne, ou `Unset`
++       Par défaut, un balayage par appels répétés de `#indexOf` ; l'instance de `Text` le
++       redéfinit avec la primitive de `String`. Une sous-chaîne vide donne `Unset`.
++   entry #builder   un nouveau `Draft` pour ce type, éventuellement dimensionné
++   entry #segment   la tranche d'un texte sur un `Interval` d'ordinaux, ramenée aux bornes du texte
++       Un intervalle qui dépasse la fin est raccourci, et un intervalle qui commence après la
++       fin est vide, plutôt que d'échouer.
++   entry #zero   la valeur vide, telle que la nomme la classe de types `Zeroic`
+
 @ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
-+ entry .append   ajoute une valeur au `Builder` contextuel, dans un bloc `build`
-+     Une méthode inline du package, à utiliser dans `Text.build` ou `Builder#build`, où un
-+     `Builder[textual]` est dans la portée comme valeur contextuelle `builder`. Un `Text` est
-+     ajouté tel quel (converti dans le type du builder), un `Char` comme un seul élément, et
-+     tout le reste au moyen de la classe de types `Textual#Show` du builder — `Showable`, pour
++ entry .append   ajoute une valeur au `Draft` contextuel, dans un bloc `build`
++     Une méthode inline du package, à utiliser dans `Text.build` ou `Draft#build`, où un
++     `Draft[textual]` est la valeur contextuelle du bloc. Un `Text` est
++     ajouté tel quel (converti dans le type du brouillon), un `Char` comme un seul élément, et
++     tout le reste au moyen de la classe de types `Textual#Show` du brouillon — `Showable`, pour
 +     `Text` — si bien qu'une valeur sans rendu est une erreur de compilation plutôt qu'un
 +     `toString`.
+
+@ 3 0 0 1d87bb27fb18c5f70fd4ec4acce7ddf2
++ entry .appendln   ajoute une valeur puis un saut de ligne au `Draft` contextuel
+
+@ 0 2 0 1b2ab775e6dd29bd1328259233ea164b
++ entry .appendln   ajoute une valeur puis un saut de ligne au `Builder` contextuel
++     Comme `append`, suivi de `'\n'`.
+
+@ 0 6 0 0de5abb271280d4319f9f7380484ef0f
++ entry .build   `Text.build` limite un `TextBuilder` à un bloc ; `Array.build` remplit un nouveau tableau
++     Trois extensions portent ce nom. `Text.build { … }` exécute le bloc avec un nouveau
++     `TextBuilder` comme brouillon contextuel — `append` et `appendln` y écrivent dans ce
++     brouillon — et renvoie le texte construit, comme le fait `draft.build { … }` avec un
++     `Draft` déjà en main. Une méthode appelée depuis le bloc prend le brouillon sous la forme
++     `(using draft: TextBuilder^)`. Ainsi un texte assemblé à partir de nombreux morceaux s'écrit
++     sans valeur mutable visible :
+
+@ 0 7 0 1afad5005f6cb7520ab35424e2797956
++   entry .textual   tout type `Textual` est `Joinable`, au moyen de son `Draft`
++   entry .message   les `Message` se joignent par concaténation
++   entry .list   des `List[element]` se joignent en une seule `List`, par concaténation
++   entry .chain   des `Chain[element]` se joignent en une seule `Chain`
++   entry .sequence   des `Sequence[element]` se joignent en une seule `Sequence`
++   entry .set   des `Set[element]` se joignent en un seul `Set`, par union
++   entry .Source   le côté receveur de `join` : une collection parcourue jusqu'à ses éléments
 
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   coupe une valeur textuelle à un ordinal, en supprimant l'élément qui s'y trouve
@@ -42,6 +125,11 @@ jiku 2 language
 % 3 1 0 15290546c104983a1fc37e560251f6cf
 
 % 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 3 0 11aad7f3bc590346013f2cf04e59a8b6
++       Le raffinement doit être mis entre parenthèses comme indiqué, sinon les accolades sont
++       analysées comme le corps du given. L'inversion construit le résultat élément par élément
++       au moyen du `Draft` du type ; ainsi un texte stylé reste stylé.
 
 @ 0 4 0 01e40db908ab868d16ad876504ca89e3
 +       Un lexique peut associer chaque terme à une valeur

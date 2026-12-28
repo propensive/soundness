@@ -5,6 +5,27 @@ jiku 2 language
 +     a valid ASCII character_) informado na posição do próprio carácter no código-fonte, e não
 +     no início do literal. As substituições são elas próprias valores `Ascii`, concatenados.
 
+@ 0 2 0 013a051383235dd404f45fd961fff745
++       conhecido, que pode ser fatiada, mapeada, pesquisada e concatenada, construída num
++       `Draft` e renderizada como `Text` simples. Cada operação genérica do gossamer — `cut`,
+
+% 0 5 0 02a45419ab83389404ef87c4d5d18cf7
+
+@ 0 4 0 0049412191f4405e04625d08d18f1f16
++     `TextBuilder` como o seu rascunho contextual — `append` e `appendln` dentro dele escrevem
++     nesse rascunho — e devolve o texto construído, como `draft.build { … }` faz com um `Draft` em
++     mãos. Um método chamado a partir do bloco recebe o rascunho como `(using draft: TextBuilder^)`.
++     Assim, um texto montado a partir de muitos pedaços é escrito sem um valor mutável visível:
+
+@ 0 7 0 0033013d65c2a858183b7991385b77f3
++   entry .textual   cada tipo `Textual` é `Joinable`, por meio do seu `Draft`
++   entry .message   `Message`s unem-se por concatenação
++   entry .list   `List[element]`s unem-se numa única `List`, por concatenação
++   entry .chain   `Chain[element]`s unem-se numa única `Chain`
++   entry .sequence   `Sequence[element]`s unem-se numa única `Sequence`
++   entry .set   `Set[element]`s unem-se num único `Set`, por união
++   entry .Source   o lado do recetor de `join`: uma coleção percorrida até aos seus elementos
+
 @ 0 3 0 15122b5451f1b18b09a28d0933bc1f12
 +     `text.fuzzy() { case t"hello" => … }` avalia o caso cujo literal está mais próximo do texto
 +     segundo a medida `Proximity by Double` no âmbito, que deve ser uma distância como

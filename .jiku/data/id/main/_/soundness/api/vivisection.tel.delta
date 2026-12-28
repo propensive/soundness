@@ -1,5 +1,37 @@
 jiku 2 language
 
+@ 0 27 0 09c9c77de5b7ec320675f892ab27a8ae
++         `step(thread, depth, size, excluding)` adalah permintaan mentah: ia memasang permintaan
++         single-step dengan sebuah `Jdwp.StepSize` (secara bawaan `Line`) dan modifier
++         `ClassExclude` untuk setiap pola dalam `excluding`, dan mengembalikan id permintaan. VM
++         melaporkan pendaratan sebagai `Jdwp.Event.SingleStep` di `Debug#events`, di mana pun
++         letaknya — di dalam JDK, sebuah penerus, atau body yang di-inline — dan pemanggil yang
++         melanjutkan.
++   entry #pause   menangguhkan sebuah thread atas inisiatif pemanggil dan mengembalikan sebuah `Halt` atas frame teratasnya
++       Tidak ada peristiwa yang menandai perhentian itu, tetapi halt menawarkan pandangan yang
++       sama atas thread — frame, variabel, penugasan — seperti yang diberikan breakpoint, dan
++       dengan cara itulah jeda yang digerakkan klien dilayani. Pemanggil bertanggung jawab atas
++       penangguhan: membuang halt tidak melanjutkan thread; `Debug#resume` yang melakukannya.
++   entry #halt   sebuah `Halt` atas thread yang ditinggalkan sebuah handler dalam keadaan tertangguh, dari isi halt-nya semula
++       Halt milik sebuah handler dipinjamkan kepada handler itu saja. Klien yang membaca thread yang
++       terhenti setelah handler kembali — seperti yang dilakukan frontend pada setiap permintaannya
++       — menyimpan `thread`, `location`, dan `cause` dari halt itu, dan meminta
++       `halt(thread, location, cause)` mencetak yang baru saat ia membaca, yang galat-galatnya
++       menuju tactic milik pemanggilan itu sendiri.
++   entry #clear   membatalkan sebuah permintaan peristiwa menurut jenis dan id permintaannya
++       `clear(Jdwp.EventKind.Breakpoint, request)` menghapus permintaan yang dikembalikan
++       `Debug#breakpoint` mentah, `Debug#classPrepare`, atau `Debug#step` mentah. Permintaan yang
++       membawa handler dicabut melalui handle `Breakpoint` atau `SourceBreakpoint`-nya, yang juga
++       membatalkan pendaftaran handler.
++   entry #exceptions   berhenti ketika sebuah eksepsi dilempar — tidak tertangkap, tertangkap, atau keduanya — di dalam kelas-kelas yang cocok
++       `exceptions(uncaught = true, caught = false, within = Unset)(handler)` memasang permintaan
++       eksepsi dan menjalankan `handler` pada setiap pelemparan dengan sebuah `Halt` yang `cause`-nya
++       adalah `Halt.Cause.Thrown`, sehingga `exceptionInfo()` menjelaskan eksepsi yang sedang
++       berjalan. `within` membatasi permintaan pada eksepsi yang dilempar dari kelas yang cocok
++       dengan sebuah pola kelas: permintaan eksepsi tertangkap tanpa pola itu berhenti di dalam
++       alur kendali berbasis eksepsi milik platform sendiri, yang dimulai jauh sebelum kelas
++       aplikasi mana pun berjalan. Mengembalikan sebuah `Breakpoint` yang mencabut permintaan itu.
+
 @ 0 14 0 0cb968ec497c33750376b08aedb15104
 + entry .ObjectId   identifier objek JDWP: `Jdwp.Ref[Jdwp.Ref.Object]`
 +     Setiap identifier yang diberikan VM adalah sebuah `Jdwp.Ref` yang diberi tag dengan jenis

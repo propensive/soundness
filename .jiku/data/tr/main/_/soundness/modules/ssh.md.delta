@@ -1,11 +1,53 @@
 jiku 2 language
 
-% 0 2 0 0d4b7e6ae01f01d00c71856f0a500beb
+@ 0 1 0 15e6e5e92c85e0a51813aef688b30af1
++ ### Aynı anda birkaç oturum
 
-% 3 1 0 128425b5cd5743f70c39958f6a4426bb
+@ 0 6 0 0d8e4ba1e78bdb6a0b253f46a0544f70
++ `endpoint.session` bir oturumu bir bloğa bağlar; bu yüzden bu yolla açılan iki oturum iç içe olmalıdır ve
++ hiçbiri bir döngünün iki olayı arasında saklanamaz. Bir `Manager`, herhangi bir sırayla açılıp
++ kapatılan birkaç oturumu tutar. `Manager[Ssh.Endpoint].scope` bir yönetici ödünç verir ve hiçbir
++ oturum o kapsamdan uzun yaşamaz; onun içinde `open` bir oturum başlatır ve onun için bir bilet döndürür,
++ `request` bir bloğu biletin oturumuna karşı çalıştırır ve sonucunu döndürür, `close` ise oturumu
++ sonlandırır. Her oturum kendine ait bir görev üzerinde çalışır; bu yüzden kapsam bir gözetmen gerektirir:
 
-% 0 1 0 100f79550f20aec51a2de2731c0f9d7f
+% 2 1 0 15728b0fc9e72f02004bab9cc0340e5d
 
-% 0 1 0 01ba55d499ad7d9119789025d9cf5c57
+% 3 1 0 14238a33c443e260024e667dd30e7a51
 
-% 3 1 0 11606ddb093e84560f94085b9fa7908a
+% 4 1 0 0648429742f062b30ee1ba7ecaa08bdf
+
+% 5 1 0 17d83da8bde9a5df181a4783fe0ec649
+
+% 0 1 0 038cb84762ae4dd00fecede61fbb9e67
+
+% 2 1 0 11c61b344712d3fc062061fbf9bd8204
+
+% 0 1 0 069b14c1ff55b61b0eca9fc738664be8
+
+% 0 1 0 0107e5a26fe0895c0b690cc9210a851a
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 02790ded2bbe88df099ce1d4f37feebb
+
+% 0 1 0 182c64414467eb31145f9f064e0a6666
+
+% 0 1 0 03183842aeea09c0131f864488a4445d
+
+% 0 1 0 00182cc55304d43007afd8a7c8f948df
+
+% 0 1 0 17d61efeec22a5791b616ac02f2c633d
+
+% 0 1 0 1b1013ce2057c69707d2d083ff12cb14
+
+% 0 1 0 09b80760f1f18a811925b24508febde5
+
+% 1 1 0 0dbedcca757730b11f6f8a164e2d6889
+
+@ 0 5 0 19b0e23227b8e0631ec50dc9333cab23
++ Oturumun tanıtıcısı `request`'e verilen bloktan asla çıkmaz; onu sınırlayan da budur:
++ yalnızca bloğun sonucu geri gelir. Bu blok oturumun görevi üzerinde çalışır; bu yüzden yalnızca
++ bir görevin yakalayabileceğini yakalayabilir ve bildirdiği bir hata `request`'in çağrıldığı yerde yeniden
++ bildirilir. Kapatılmış bir oturuma yapılan bir istek bir `Manager.Error` bildirir. Kapsam bittiğinde
++ hâlâ açık olan oturumlar onunla birlikte kapatılır.

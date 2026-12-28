@@ -1,5 +1,17 @@
 jiku 2 language
 
+@ 0 10 0 1bb7c55c05a07a9607b6642c7aa2f988
++     - `gossamer.core`: `Text`의 연산, `t"…"`, `txt"…"`, `a"…"`, `Textual`, `Draft`와
++       `Text.build`, `Cuttable`과 `Joinable`, `Writing`과 `Grapheme`, `Ascii`, `Decimalizer`,
++       `Numerous`, `CaseSensitivity`, `Collation`, `Proximity`, 그리고 선택 패키지
++       `caseSensitivity`, `collations`, `proximities`, `decimalConverters`.
++     - `gossamer.codec`: `distillate`를 향한 절반으로, `Charset`을 통해 바이트를 `Text`로
++       디코딩하는 `textDecodable`, 그리고 enum 케이스를 케밥, 스네이크, 카멜, 파스칼 케이스로
++       이름 붙이는 `enumIdentification` 패키지. 텍스트만 필요한 모듈이 `distillate`에
++       의존하지 않도록 분리되어 있습니다.
++     - `gossamer.lexicon`: 어휘에 대한 유사도 검색을 위한 BK 트리인 `Lexicon`, 그리고 정확한
++       조회와 접두사 조회를 위한 조밀한 트라이인 `Dictionary`.
+
 @ 0 5 0 1eae377eabd596c00ee5438188bdb302
 + entry .a   `a"…"` 보간자: 코드가 컴파일될 때 ASCII인지 검사되는 `Ascii` 바이트 문자열
 +     `a"hello"`는 리터럴의 문자를 한 문자당 한 바이트씩 담은 동결된 바이트 배열인 `Ascii`입니다.
@@ -7,19 +19,84 @@ jiku 2 language
 +     리터럴의 시작이 아니라 소스에서 그 문자 자신의 위치에 보고됩니다. 치환 자체도 `Ascii`
 +     값이며, 이어 붙여집니다.
 
-! entry .append   appends a value to the contextual `Builder`, inside a `build` block
-!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
-!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
-!     is (converted to the builder's type), a `Char` as one element, and anything else through
-!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
-!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 0a8486958777989e0c105c2f4ec71f77
++       `textual is Textual`은 `textual`이 길이를 아는 문자의 시퀀스로서 자르고, 매핑하고,
++       검색하고, 이어 붙이고, `Draft`로 쌓아 올리고, 평범한 `Text`로 렌더링할 수 있다는 것을
++       나타냅니다. gossamer의 모든 제네릭 연산(`cut`, `join`, `words`, `lower`, `trim`, `pad`,
++       `capitalize`, `uncamel`, `pinpoint`, `chomp`, …)은 `Textual` 인스턴스가 있는 수신자에
++       대한 확장이므로, 새 텍스트 타입은 컴패니언에 인스턴스 하나를 제공하여 어휘 전체를
++       얻습니다.
+
+% 0 1 0 19c11cdd3e13031718cae9f38e3104cf
+
+@ 0 39 0 0a7a2bebca521c3414e04732624dc3c7
++   entry .apply   `Textual[textual](text)`: `Text`를 임의의 텍스트 타입으로 변환함
++       `#apply`의 명시적 형태입니다. `Textual[Teletype](t"plain")`은 평문을 스타일 없는
++       스타일 값으로 감싸고, `Textual[Text](text)`는 항등 변환입니다.
++   entry .text   `Text` 자체에 대한 `Textual` 인스턴스, `Char` 요소와 `Show`로 `Showable`을 가짐
++       길이, 접근, `indexOf`, `segment`, `map`은 하위 `String`으로 곧바로 가며, 빌더는
++       `TextBuilder`입니다.
++   entry .concatenable   `Textual#concat`을 통한, 모든 텍스트 타입에 대한 `left + right`
++       모든 텍스트 타입에 `+`를 부여하는 `Concatenable` given입니다. `Textual`의 컴패니언
++       given이므로 어떤 `textual: Textual`에 대해서도 찾아집니다.
++   entry #Result   요소 타입: `Text`에는 `Char`, `Ascii`에는 `Byte`, `Writing`에는 `Grapheme`
++   entry #Show   값이 이 타입의 빌더에 추가되기 위해 필요한 타입클래스
++       `Text`, `Ascii`, `Writing`에서 `Show[value]`는 `value is Showable`이며, 스타일 있는
++       타입은 더 풍부한 것을 고를 수 있습니다. `Text.build` 블록 안의 `append`는 `Text`도
++       `Char`도 아닌 모든 것에 이를 요구합니다.
++   entry #Segment   이 텍스트의 조각이 가지는 타입: 텍스트 자신의 타입
++   entry #Operand   인덱스 타입: `Ordinal`
++   entry #show   `#Show`를 통해 값을 이 텍스트 타입으로 렌더링함
++   entry #apply   평범한 `Text`를 이 텍스트 타입으로 변환함
++   entry #single   `#Result` 하나로 만든 요소 하나짜리 텍스트
++   entry #fromChar   `Char`에 대응하는 `#Result` 요소
++   entry #classTag   배열 할당을 위한, 텍스트 타입의 `ClassTag`
++   entry #length   요소의 수: 문자, 바이트, 또는 자소
++   entry #text   스타일을 버린, 값의 평범한 `Text`
++   entry #map   모든 요소에 함수를 적용한 새 텍스트
++   entry #empty   이 타입의 빈 값
++   entry #concat   두 값을 하나로 이음
++   entry #access   서수 위치의 요소, 범위 안에 있는지 검사하지 않음
++   entry #contains   서수가 텍스트의 유효한 위치인지
++   entry #indexOf   `start` 이후에 부분 문자열이 처음 나타나는 위치, 또는 `Unset`
++       `offsetOf`, `contains`, `tally` 뒤의 기본 연산입니다. 부분 문자열은 텍스트 타입과
++       관계없이 항상 평범한 `Text`입니다.
++   entry #lastIndexOf   부분 문자열이 마지막으로 나타나는 위치, 또는 `Unset`
++       기본적으로 `#indexOf`를 반복 호출하여 탐색합니다. `Text`의 인스턴스는 이를 `String`의
++       기본 연산으로 재정의합니다. 빈 부분 문자열은 `Unset`입니다.
++   entry #builder   이 타입을 위한 새 `Draft`, 선택적으로 크기를 지정함
++   entry #segment   서수의 `Interval`에 걸친 텍스트 조각, 텍스트의 경계로 제한됨
++       끝을 넘어서는 구간은 짧게 잘리고, 끝을 넘어서 시작하는 구간은 비어 있으며, 어느 쪽도
++       실패하지 않습니다.
++   entry #zero   `Zeroic` 타입클래스가 부르는 이름의 빈 값
+
 @ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
-+ entry .append   `build` 블록 안에서, 컨텍스트 `Builder`에 값을 추가함
-+     `Builder[textual]`이 컨텍스트 값 `builder`로 스코프에 있는 `Text.build`나
-+     `Builder#build` 안에서 쓰는 패키지 수준 인라인 메서드입니다. `Text`는 (빌더의 타입으로
-+     변환되어) 그대로 추가되고, `Char`는 요소 하나로, 그 밖의 것은 빌더의 `Textual#Show`
-+     타입클래스(`Text`에는 `Showable`)를 통해 추가되므로, 렌더링 방법이 없는 값은 `toString`이
-+     아니라 컴파일 오류가 됩니다.
++ entry .append   `build` 블록 안에서, 컨텍스트 `Draft`에 값을 추가함
++     `Draft[textual]`이 블록의 컨텍스트 값인 `Text.build`나 `Draft#build` 안에서 쓰는 패키지
++     수준 인라인 메서드입니다. `Text`는 (초안의 타입으로 변환되어) 그대로 추가되고, `Char`는
++     요소 하나로, 그 밖의 것은 초안의 `Textual#Show` 타입클래스(`Text`에는 `Showable`)를 통해
++     추가되므로, 렌더링 방법이 없는 값은 `toString`이 아니라 컴파일 오류가 됩니다.
+
+@ 0 2 0 1b2ab775e6dd29bd1328259233ea164b
++ entry .appendln   컨텍스트 `Draft`에 값을 추가한 뒤 줄바꿈을 추가함
++     `append`와 같고, 뒤에 `'\n'`이 붙습니다.
+
+@ 0 6 0 0de5abb271280d4319f9f7380484ef0f
++ entry .build   `Text.build`는 `TextBuilder`를 블록에 한정하고, `Array.build`는 새 배열을 채움
++     세 확장이 이름을 공유합니다. `Text.build { … }`는 새 `TextBuilder`를 컨텍스트 초안으로 하여
++     블록을 실행하고(블록 안의 `append`와 `appendln`은 그 초안에 씁니다), 손에 든 `Draft`로
++     `draft.build { … }`가 하듯이 만든 텍스트를 돌려줍니다. 블록에서 호출되는 메서드는 초안을
++     `(using draft: TextBuilder^)`로 받습니다. 그래서 여러 조각으로 조립하는 텍스트를 눈에
++     보이는 가변 값 없이 쓸 수 있습니다.
+
+@ 0 7 0 1afad5005f6cb7520ab35424e2797956
++   entry .textual   모든 `Textual` 타입은 `Draft`를 통해 `Joinable`임
++   entry .message   `Message`는 이어 붙여서 합쳐짐
++   entry .list   `List[element]`들은 이어 붙여서 `List` 하나로 합쳐짐
++   entry .chain   `Chain[element]`들은 `Chain` 하나로 합쳐짐
++   entry .sequence   `Sequence[element]`들은 `Sequence` 하나로 합쳐짐
++   entry .set   `Set[element]`들은 합집합으로 `Set` 하나로 합쳐짐
++   entry .Source   `join`의 수신자 쪽: 요소로 순회되는 컬렉션
 
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   서수에서 텍스트 값을 나누고, 그 자리의 요소는 버림
@@ -43,6 +120,11 @@ jiku 2 language
 % 3 1 0 15290546c104983a1fc37e560251f6cf
 
 % 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 3 0 11aad7f3bc590346013f2cf04e59a8b6
++     세분화는 보이는 대로 괄호로 감싸야 하며, 그렇지 않으면 중괄호가 given의 본문으로
++     파싱됩니다. 뒤집기는 타입의 `Draft`를 통해 결과를 요소 하나씩 구축하므로, 스타일이
++     적용된 텍스트는 스타일을 유지합니다.
 
 @ 0 4 0 01e40db908ab868d16ad876504ca89e3
 +       렉시콘은 각 용어를 값에 대응시킬 수 있으며(`Lexicon(Map(t"colour" -> Color.Blue))`),

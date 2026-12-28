@@ -30,6 +30,29 @@ jiku 2 language
 +       导入 `dynamicAccess.dynamicJson` 后，字段可以作为成员读取，即 `json.name`，并用 `json.name = value` 设置，或用 `json.name = Unset` 删除（`#selectDynamic`、`#updateDynamic`）；经过 `verify` 针对某个类型检查的文档，其字段导航经过编译时检查，无需这样的导入。
 +       更深层的更新用 `optics` 包中的 `json.lens(_.a.b = …)` 书写。
 
+@ 0 31 0 1439d65df68eae5e0f9e2c895555941f
++     entry .apply   具有给定缩进单位和末尾换行选择的格式设置
++     entry #indent   每层嵌套的空白单位，或为 `Unset` 表示单行输出
++     entry #trailingNewline   结束字符之后是否跟一个换行
++   entry .JsonString   JSON 字符串在树中的表示：`String`
++   entry .JsonNumber   JSON 数字在树中的表示：`Long`、`Double`、`Bcd` 或打包的 `Int`
++       约十五位以内的数字解析为 `Long` 或 `Double`；在默认的 `Json.NumberMode` 下，更长的数字成为 `Bcd`（保留每一位数字）。
++       `Int` 形式是最多七个半字节的*打包*小型二进制编码十进制数，而不是整数，这就是 `Json(int)` 把 `Int` 拓宽为 `Long` 而不是原样存储的原因。
++   entry .JsonBoolean   JSON 布尔值在树中的表示：`Boolean`
++   entry .JsonNull   在树中表示 JSON `null` 的哨兵值，及其类型
++       它是一个独立的对象，而不是 JVM 的 `null`，从而使文档中显式的 `null` 与*缺失*值（`Unset`，即缺失的键所产生的值）互不相交；`Json.Ast.isNull` 用来检测它。
++   entry .JsonObject   对象在树中的表示：键和值交替排列的冻结 `Array[Any]`
++   entry .JsonArray   数组在树中的表示：冻结的 `Array[Any]`、`Array[Long]` 或 `Array[Int]`
++       异构数组是一个 `Array[Any]`，填充到奇数长度，以便与对象（总是偶数长度）区分；仅含数字的数组以打包 BCD 的 `Long` 或 `Int` 形式未装箱存储。
++   entry .aggregable   从 `Data` 流读取 `Json`：`source.read[Json]` 背后的 given
++       这个 `Aggregable by Data` 实例把任何流式来源（`Text`、`Data`、文件、响应主体）解析为 `Json`。
++       它需要一个 `Tactic[Parse.Error]`，在输入格式错误时抛出，并附带故障所在的行和列；还需要一个 `PositionTracking`：当 `parsing.trackPositions` 在作用域内时，会记录每个值的位置供 `locate` 使用；默认情况下什么都不记录，也没有任何开销。
++       流在到达时逐步解析，除非作用域内的 `Json.Parallelism` 会拆分文档，并且不记录位置：这时它会先被收集为一个 `Data`，再像 `.readable` 那样读取。
++   entry .readable   从完整的 `Data` 读取 `Json`：`data.read[Json]` 背后的 given
++       文档全部在内存中，就地读取，不会为它创建流。
++       它会先询问作用域内的 `Json.Parallelism`，后者可能分部分读取文档，除非 `parsing.trackPositions` 在作用域内。
++       它所需要的与 `.aggregable` 相同。
+
 @ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
 +   entry .interpolator   `j"…"` 背后的宏：在编译时检查的 JSON 字面量，带有有类型的空位
 +       这是 `Json` 的 `Interpolable` 实例。
@@ -94,32 +117,30 @@ jiku 2 language
 +         它接受一个由 `(wire key, parser, declared default)` 三元组组成的 thunk，以及一个作用于已填充缓冲区的构造函数，通过 `Json.KeyTable` 分派读取对象：跳过未知的键，用默认值填充缺失的键，并在对象被完全消费后，在各自的焦点处累积每个缺失的必需字段。
 +   entry .Parsing   `Json.Parsable` 和 `Json.Field` 的共同部分：带有形状的词法单元解析器
 
-@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
-+         乘积派生为每个字段解析的类型类：`Json.Field(parsing)` 适配任何 `Json.Parsing`（`.apply`）。
-+         它的实例有用于逐元素情形的 `.fieldOptional`、`.fieldOption`、`.fieldArray`、`.fieldList`、`.fieldSet`、`.fieldSequence` 和 `.fieldMap`，以及通用回退 `.field`，因此即使只有外层类型选择启用，嵌套的乘积类型也会直接解析。
-+         它刻意不是 `Json.Parsable` 的子类型，也不用于编写字段解析器以外的用途。
-+     entry .apply   把 `Json.Parsing` 适配为字段解析器
-+   entry .booleanParsable   直接读取 JSON 布尔值
-+   entry .doubleParsable   直接把 JSON 数字读取为 `Double`
-+   entry .floatParsable   直接把 JSON 数字读取为 `Float`
-+   entry .longParsable   直接把 JSON 数字读取为 `Long`
-+   entry .intParsable   直接把 JSON 数字读取为 `Int`
-+   entry .textParsable   直接把 JSON 字符串读取为 `Text`
-+   entry .stringParsable   直接把 JSON 字符串读取为 `String`
-+   entry .jsonParsable   把一个完整的值读取为 `Json`，只具体化这一个值
-+   entry .optionParsable   当 `T` 已选择启用时，`Option[T]` 直接解析
-+   entry .arrayParsable   当元素已选择启用时，任何 `Iterable` 集合直接解析
-+   entry .listParsable   当 `T` 已选择启用时，`List[T]` 直接解析
-+   entry .setParsable   当 `T` 已选择启用时，`Set[T]` 直接解析
-+   entry .seriesParsable   当 `T` 已选择启用时，`Sequence[T]` 直接解析
-+   entry .mapParsable   当 `V` 已选择启用时，`Map[K, V]` 直接解析
-+   entry .aggregableDerived   `import codecs.derived`：即使存在直接解析器，也经由树读取
-+   entry .readableDerived   `import codecs.derived`：经由树读取整个 `Data`
-+   entry .encodableOverDerived   `import codecs.derived`：即使存在打印器，也经由树写出
-+   entry .aggregableStrict   `import codecs.strict`：直接读取，否则编译失败
-+       与 `.aggregableStrictFailure` 构成一对：具有 `Json.Parsable` 的类型直接读取，没有的类型则产生一个指明该类型的编译错误，而 `codecs.direct` 在这种情况下会回退到树。
-+   entry .encodableOverStrict   `import codecs.strict`：直接写出，否则编译失败
-+   entry .Printable   把值的紧凑 JSON 文本直接写入写入器、不经过树的类型类
+@ 0 26 0 057252424a54d51d0ce7e7bba63b4406
++     entry .name   格式的名称，`JSON`
++     entry .apply   把已经是树的表示形式的原始值包装为 `Ast`
++     entry .obj   由并行的键数组和值数组构成的对象节点，或对象节点的键和值
++         有两个重载。
++         `Json.Ast.obj(keys, values)` 从并行数组构建对象节点；扩展方法 `node.obj` 以两个并行数组返回对象的键和值，对其他任何种类抛出 `Json.Error`。
++         该扩展方法会具体化两个新数组；只需少数几个条目时，应优先使用 `.objectKey` 和 `.objectValue`。
++     entry .arr   由其元素构成的数组节点
++     entry .bcdArr   打包 `Long` BCD 形式的数字数组
++     entry .smallBcdArr   打包 `Int` BCD 形式的数字数组
++     entry .arrayPad   填充偶数长度数组、使其能与对象区分的哨兵值
++         它从不属于数组的可见内容；`.arrayLength` 不计入它。
++     entry .parserAggregable   从 `Data` 流读取裸 `Json.Ast`，抛出 `Parse.Error`
++         对流式来源调用 `read[Json.Ast]` 时背后的 given。
++         在会拆分文档的 `Json.Parallelism` 之下，流会先被收集为一个 `Data`，再像 `.readable` 那样读取；否则就在它到达时读取。
++     entry .readable   从完整的 `Data` 读取裸 `Json.Ast`，抛出 `Parse.Error`
++         `data.read[Json.Ast]` 背后的 given：文档全部在内存中，就地读取。
++         它会先询问作用域内的 `Json.Parallelism`，后者可能分部分读取文档。
++     entry .showable   按作用域内的 `Json.Formatting` 把节点渲染为 JSON 文本
++         这是唯一的序列化器：`Json.showable` 和 `Json.emit` 都经由它。
++         数字直接从其 BCD 半字节写出，因此解析器所见的每一位数字都得以保留。
++     entry .inspectable   节点的调试渲染：其紧凑文本，标记为 `ᵃˢᵗ`
++         用于把裸节点与包装它的 `Json` 文档区分开。
++     entry .Out   `Json.Printable` 或序列化器写入的写入器：文本或 UTF-8 字节
 
 @ 0 1 0 1577b821f246487b1d3c37777ca4fd11
 +   entry .Tuning   解析器是否用向量搜索长字符串的其余部分：`Scalar` 或 `Simd`
@@ -134,58 +155,64 @@ jiku 2 language
 +         `.default` 是 `Scalar`，`performanceTuning.simdJsonParsing` 选择 `Simd`。
 +     entry .default   未导入任何调优时作用域内的调优：`Scalar`
 
-! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
-@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
-+ entry .Json1   持有 `Json` 伴生对象中直接路径 given 的混入
+@ 0 1 0 1d7f38a928c8189206a5383efaa27d23
++   entry .Parallelism   `read[Json]` 是否同时用多个任务读取一个长文档
 
-@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
-+       不供直接使用：`object Json` 的 given 优先级链中的一层，位于 `Json3` 之上。
-+       持有 `decodable`、`encodable`、`optional`、`optionalEncodable`、`bytes`、各个 `field…` 实例、`optionalParsable`、`encodableOver`、`encodableOverData`、`aggregableDirect` 以及三个派生对象，文档见下文；`object Json` 继承它们。
-+   entry #optionalEncodable   编码 `Optional[T]`：`Unset` 编码为缺失，因此对象会省略该字段
-+   entry #optional   解码 `Optional[T]` 字段：按作用域内的方针，缺失或 `null` 读作 `Unset`
-+       缺失的键读作 `Unset`，显式的 `null` 读作 `Unset`，内部解码器拒绝的值会抛出错误。
-+       每一项都是一个方针，在解析时从 given 读取：`Decodable.Absence in Json`、`Decodable.Nullity in Json` 和 `Decodable.Fault in Json`，默认值就是上述三种行为，备选则是 `optionalityOptions` 包中的 `strictJsonAbsence`（缺失时抛出 `Absent`）、`strictJsonNulls`（把 `null` 交给内部解码器）和 `lenientJsonFaults`（被拒绝的值在环境战术的 `tolerate` 下读作 `Unset`，因此不累积任何错误）。
-+   entry #memory   把 JSON 数字解码为 `Memory`，即字节数
-+   entry #fieldOptional   按作用域内的 `optionalityOptions` 方针直接读取 `Optional[T]` 字段
-+   entry #fieldOption   直接读取 `Option[T]` 字段
-+   entry #fieldArray   在作用域内有 `Factory` 时，直接读取任何 `Iterable` 集合字段
-+   entry #fieldList   直接读取 `List[T]` 字段
-+   entry #fieldSet   直接读取 `Set[T]` 字段
-+   entry #fieldSequence   直接读取 `Sequence[T]` 字段
-+   entry #fieldMap   直接读取 `Map[K, V]` 字段，每个键从文本解码
-+   entry #optionalParsable   `T` 选择启用时，`Optional[T]` 可直接解析
-+   entry #encodableOver   `value.in[Text over Json]`：通过树得到值的 JSON 文本
-+       `read[T in Json]` 在写入一侧的镜像：编码为 `Json`，并像 `show` 那样按作用域内的 `Json.Formatting` 渲染。
-+       只要存在 `Json.Printable` 且格式是紧凑的，`.encodableOverPrinted` 的优先级就高于它。
-+   entry #encodableOverData   `value.in[Data over Json]`：同样的文本，以作用域内 `Codepage` 编码的字节
-+   entry #aggregableDirect   通过树执行 `read[T in Json]`：解析整个输入，然后解码
-+       适用于有 `Json.Decodable` 但没有 `Json.Parsable` 的类型的读取路径：输入被解析为 `Json`，再用 `as[T]` 解码。
-+       需要一个 `Tactic[Parse.Error]`、一个 `Tactic[Json.Error]` 和一个 `PositionTracking`。
-+       只要类型有 `Json.Parsable`，`.aggregableParsed` 就会胜出。
-+   entry #decodable   通用的 `Json.Decodable`：`Json` 本身、文本编解码器，或根据类型形状的派生
-+       `[value] => value is Json.Decodable`：值是 `Json` 本身；或具有 `Decodable in Text`，此时 JSON 字符串通过它解码；或是 case class、枚举或密封层次结构，由 `.DecodableDerivation` 派生。
-+       类型伴生对象中手写的 `Json.Decodable` 优先级高于它。
-+   entry #encodable   通用的 `Json.Encodable`：文本编解码器，或根据类型形状的派生
-+       `[value] => value is Json.Encodable`。
-+       具有 `Encodable in Text` 的类型编码为 JSON 字符串；case class 编码为由其字段组成的对象（按 `@name` 或 `@name[Json]` 重命名，`Optional`/`Option` 字段缺失时省略）；枚举或密封层次结构编码为它的变体，并按作用域内的 `Discriminable in Json` 加上标签。
-+       类型伴生对象中手写的实例优先级高于它。
-+   entry #DecodableDerivation   通过 wisteria 为 case class 或和类型派生 `Json.Decodable`
+% 1 1 0 0152664821c49ac215cb9dbe5a6207b6
 
-! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 10 0 148a5929ece4c4190fd20699e41a8639
++         `read[Json]` 和 `read[Json.Ast]` 在读取之前会询问作用域内的 `Json.Parallelism`。
++         默认的 `Sequential` 不拆分任何文档，于是由一个解析器在流到达时从中读取。
++         由 `Json.Parallelism(parts, grain)` 创建的，或以 `performanceTuning.parallelJsonParsing` 导入的实例，需要文档的全部字节，因此不是 `Data` 的来源会先被收集起来；它把长度达到两个粒度或以上的文档在确定位于字符串之外的逗号处切成若干部分，用作用域内 `Monitor` 的一个任务读取每个部分，再把它们读到的内容逐个节点地拼接成一个解析器本会构建出的那棵树。
++         不是合法 JSON 的文档会被整体重新读取，因此抛出的 `Parse.Error` 就是顺序解析器的那个；在应当切分之处附近没有这种逗号的文档也是如此，例如单独一行上的长数字数组就没有这样的逗号。
+
+% 2 1 0 08cbbc0f29d982ae10c42fc9106922f1
+
+% 3 1 0 1ef6139d74a0d4d507e12d6aa3931e3c
+
+% 4 1 0 07f755e70b26b74f0103978642facaaf
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 05a3e63ded981ef001d8142f081ea7e0
+
+% 0 1 0 137706b562d8dc7d0562e55fce0da524
+
+% 1 1 0 1a6fbeed1d0c35271a0d10a97909debb
+
+@ 0 3 0 15c77fd8ae6bdbe61e317d1633ea3560
++         以 `read[T in Json]` 读取的值由一个解析器读取，无论有没有 `Json.Parsable`；在 `parsing.trackPositions` 之下读取的文档也是如此：`source.read[Json].as[T]` 则分部分读取树，然后对它解码。
+
+% 0 1 0 01a267e51553c4ca183c3c9d0965b4e0
+
+@ 0 8 0 1294edfa1272c180171dd10f1df49961
++     entry .default   未导入任何实例时作用域内的那一个：`Sequential`
++     entry .Sequential   每个文档都由一个解析器整体读取
++     entry .grain   未另行指定时，一个部分的最小长度：32 kB
++         短于两个粒度的文档会被整体读取。
++     entry .apply   一个 `Parallelism`，至多 `parts` 个部分，每个部分都不短于 `grain`，其任务属于作用域内的 `Monitor`
++         除非另行给出，`parts` 为处理器的数量，`grain` 为 `Json.Parallelism.grain`。
++         如果文档的粒度数少于 `parts`，就按粒度数分成同样多的部分读取。
+
 @ 0 1 0 023a213db77d579e1bdb577fc117baf1
-+ entry .performanceTuning   两种 `Json.Tuning`，每一种都是按名称导入的 given
++ entry .performanceTuning   各种 `Json.Tuning` 和 `Json.Parallelism`，每一种都是按名称导入的 given
 
 % 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-!       Whether the parser searches what is left of a long string with vectors: see
-!       `Json.Tuning`. Without an import the default is `Scalar`.
-!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
-!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
 @ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
 +       解析器是否用向量搜索长字符串剩下的部分：参见 `Json.Tuning`。
 +       不导入时默认是 `Scalar`。
++       另外，`read[Json]` 是否同时用多个任务读取一个长文档：参见 `Json.Parallelism`。
++       不导入时不会这样做。
 +   entry .simdJsonParsing   `Json.Tuning.Simd`：长字符串的其余部分用向量搜索
 +   entry .scalarJsonParsing   `Json.Tuning.Scalar`，即默认值：在导入了 `simdJsonParsing` 的地方恢复它
+
+@ 0 4 0 1d901e61b402d65807cbe28bc00d8b65
++   entry .parallelJsonParsing   一个 `Json.Parallelism`，部分数与处理器数相同，用于作用域内的 `Monitor`
++       只有在存在 `Monitor` 的地方它才是 given，也就是只在 `supervise` 或某个任务之内；在其他地方默认值仍然有效，文档会被整体读取。
++   entry .sequentialJsonParsing   `Json.Parallelism.Sequential`，即默认值：在导入了 `parallelJsonParsing` 的地方恢复它
 
 @ 0 1 0 051faaa658b949e9015affafcc566003
 + entry .equalities   比较两个 `Json` 值的另一种方式，是按名称导入的 given
@@ -230,3 +257,11 @@ jiku 2 language
 +     `Json` 上的扩展方法。
 +     `json.verify[T]` 具体化 `T` 的 `Json.Decodable` 所声明的 schema（通过对其 `shape()` 执行 `JsonSchema.reify`），用它遍历检查文档，成功时返回类型为 `Json of T from T` 的同一文档：一个 `Json`，其幻影类型 `Topic` 是在 schema 中的位置，`Origin` 是根。
 +     遇到第一处不匹配时，它抛出 `Json.Error`（类型错误的值为 `Reason.NotType`，文档缺少的必需字段为 `Reason.Absent`），因此需要一个 `Tactic[Json.Error]`；对于不符合的文档，`safely(json.verify[T])` 为 `Unset`。
+
+@ 0 7 0 0d0195d313046c961eb2dac6f9517353
++       `Parser` 是单遍 JSON 解析器，每个 `read[Json]`、`read[Json.Ast]`、`j"…"` 字面量和直接的 `read[T in Json]` 都经过它。
++       它是基于 `Data` 的 `zephyrine.Cursor` 的有状态独占能力（`caps.ExclusiveCapability, caps.Stateful`），因此每个在输入中移动的方法都是 `update def`，只能通过独占的 `Parser^` 引用调用；每个线程的池中存放一个实例，每次解析前重置，因此解析不分配解析器，其暂存缓冲区和键缓存也能从一个文档到下一个文档保持预热。
+
+@ 0 4 0 1d373342296788511099109276864e82
++       普通代码从不提到它。
++       面向用户的入口是 `read[Json]`（以及基于 `Stream[Data]` 或 `Iterator[Data]` 的 `read[Json]`，它逐块解析，无需先连接输入）、`read[Json.Ast]`，以及通过 `Json.Reader` 直接从词法单元流读取值的 `Json.Parsable` 实例：

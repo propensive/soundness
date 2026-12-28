@@ -8,37 +8,43 @@ jiku 2 language
 +     jest eksportowane do modułu zbiorczego `soundness`, a pakiety wyboru łączą się z
 +     blokami modułu zbiorczego o tych samych nazwach.
 
-@ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   modyfikowalny akumulator, który buduje wartość tekstową z dołączanych fragmentów
-
-! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 @ 0 1 0 17321b60900abdae0839dbe88ac2b160
++ entry .Draft   wartość tekstowa, która jest jeszcze pisana, z dołączanych fragmentów
+
+@ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
++       `Draft[textual]` to klasa abstrakcyjna stojąca za `TextBuilder` oraz za `Ascii.Builder`,
++       `Writing.Builder` z Gossamer i budowniczymi innych typów tekstowych, z których każdego
++       uzyskuje się przez jego `Textual#builder`. Kawałki dodaje się przez `#append` (wartość
++       tego typu albo pojedynczy `Char`), a wynik odczytuje się przez `#apply`. `build` z
++       Gossamer wykonuje blok, w którym `append` i `appendln` z poziomu pakietu piszą do
++       szkicu jako wartości kontekstowej.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
-+       builder.append(t"Hello").append(',').append(t" world")
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-!       val builder = TextBuilder()
-!       builder.append(t"Hello").append(',').append(t" world")
-!       builder.length   // 12
-!       builder()        // t"Hello, world"
 @ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
-@ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       Budowniczy jest stanem modyfikowalnym i współdzielenie go między wątkami nie jest bezpieczne;
-+       dla tekstu lepszy jest `Text.build`, który ogranicza go do bloku.
-
-!       A builder is mutable state and is not safe to share between threads; for text, prefer
-!       `Text.build`, which scopes one to a block.
 @ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
++       Szkic jest zdolnością na wyłączność: kto go trzyma, może do niego pisać, i nie można go
++       współdzielić ani zachować poza blokiem, w którym powstał, o ile nie mówi tego jego typ. Tam,
++       gdzie jest parametrem albo polem, zapisuje się go jako `TextBuilder^`, a metody, które do
++       niego piszą, są metodami `update`. Dla tekstu lepszy jest `Text.build`, który ogranicza go
++       do bloku.
 
-@ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   `Builder` dla `Text`, oparty na `StringBuilder`
+@ 0 5 0 1ad1da2ad6ba7b470a186ad927d6ed3a
++   entry #append   dodaje wartość typu tekstowego albo pojedynczy `Char`
++   entry #apply   zgromadzona wartość
++   entry #clear   odrzuca wszystko, co dotąd dopisano
++   entry #nil   czy nic nie zostało dopisane
++   entry #length   liczba elementów dopisanych dotąd
 
-! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 @ 0 1 0 15fbd613b91e60750f98a309cb44ba86
++ entry .TextBuilder   `Draft` dla `Text`, oparty na `StringBuilder`
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel` jest eksportowany do modułu zbiorczego `soundness`, a rodziny kanałów `Red`,

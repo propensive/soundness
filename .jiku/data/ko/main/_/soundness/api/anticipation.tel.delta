@@ -5,37 +5,41 @@ jiku 2 language
 +     `soundness` 우산 패키지로 내보내지며, 선택 패키지들은 우산 패키지의 같은 이름
 +     블록들과 병합됩니다.
 
-@ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   덧붙인 조각들로 텍스트 값을 만들어 내는 가변 누산기
-
-! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 @ 0 1 0 17321b60900abdae0839dbe88ac2b160
++ entry .Draft   덧붙인 조각들로 아직 쓰이고 있는 텍스트 값
+
+@ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
++   detail
++       `Draft[textual]`는 `TextBuilder`, 그리고 Gossamer의 `Ascii.Builder`, `Writing.Builder`와
++       다른 텍스트 타입의 빌더들 뒤에 있는 추상 클래스이며, 각 빌더는 그 타입의
++       `Textual#builder`에서 얻습니다. 조각은 `#append`(그 타입의 값, 또는 `Char` 하나)로
++       `appendln`이 컨텍스트 값인 초안에 쓰는 블록을 실행합니다.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
-+       builder.append(t"Hello").append(',').append(t" world")
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-!       val builder = TextBuilder()
-!       builder.append(t"Hello").append(',').append(t" world")
-!       builder.length   // 12
-!       builder()        // t"Hello, world"
 @ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
-@ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       빌더는 가변 상태이므로 스레드 사이에 공유하는 것은 안전하지 않습니다. 텍스트에는 빌더 하나를
-+       블록에 한정하는 `Text.build`를 쓰는 것이 좋습니다.
-
-!       A builder is mutable state and is not safe to share between threads; for text, prefer
-!       `Text.build`, which scopes one to a block.
 @ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
++       초안은 배타적 케이퍼빌리티입니다. 초안을 가진 쪽은 거기에 쓸 수 있고, 타입이 그렇다고
++       밝히지 않는 한 초안을 공유하거나 만들어진 블록 밖에 보관할 수 없습니다. 매개변수나
++       필드일 때는 `TextBuilder^`로 쓰며, 초안에 쓰는 메서드는 `update` 메서드입니다. 텍스트에는
++       초안 하나를 블록에 한정하는 `Text.build`를 쓰는 것이 좋습니다.
 
-@ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   `StringBuilder` 위에 구현된, `Text`를 위한 `Builder`
+@ 0 5 0 1ad1da2ad6ba7b470a186ad927d6ed3a
++   entry #append   텍스트 타입의 값이나 `Char` 하나를 추가함
++   entry #apply   누적된 값
++   entry #clear   지금까지 추가한 모든 것을 버림
++   entry #nil   아무것도 추가되지 않았는지 여부
++   entry #length   지금까지 추가한 요소의 수
 
-! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 @ 0 1 0 15fbd613b91e60750f98a309cb44ba86
++ entry .TextBuilder   `StringBuilder` 위에 구현된, `Text`를 위한 `Draft`
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel`은 `soundness` 우산 패키지로 내보내지며, 채널 계열 `Red`, `Green`, `Blue`와

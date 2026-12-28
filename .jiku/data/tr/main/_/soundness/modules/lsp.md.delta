@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 18f079bbcda5b24c007648c5721ccb90
+
+@ 0 6 0 17d7052eb0c6f88d197ee2dad0c68188
++ Bir kanca, oturum sürdüğü sürece vekil tarafından tutulur ve kayıt bloğu döndükten sonra
++ çalışır; bu yüzden yalnızca kalıcı olanı yakalayabilir: altında bir yanıt beklediği monitörü
++ ve yukarıdaki promise gibi yetenek olmayan herhangi bir değeri. Onu kaydeden kodun bir taktiğini
++ ya da dışlayıcı bir yeteneği yakalayan bir kanca derlenmez.
++ Yukarıdaki isteğin `safely` altında yapılmasının nedeni budur: sunucudan gelen bir hata,
++ kancanın içinde, gerçekleştiği yerde ele alınır.

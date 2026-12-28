@@ -37,6 +37,38 @@ jiku 2 language
 +       ある型に対して `verify` されたドキュメントは、そのようなインポートなしにコンパイル時の検査つきでフィールドをナビゲートできる。
 +       より深い更新は `optics` パッケージの `json.lens(_.a.b = …)` で書く。
 
+@ 0 31 0 1439d65df68eae5e0f9e2c895555941f
++     entry .apply   与えられたインデントの単位と末尾改行の選択による書式
++     entry #indent   入れ子の一段ごとの空白の単位。一行の出力なら `Unset`
++     entry #trailingNewline   閉じる文字の後に改行を続けるかどうか
++   entry .JsonString   ツリーにおける JSON 文字列の表現：`String`
++   entry .JsonNumber   ツリーにおける JSON 数値の表現：`Long`、`Double`、`Bcd`、またはパックされた `Int`
++       およそ十五桁までの数値は `Long` または `Double` にパースされる。
++       それより長いものは、デフォルトの `Json.NumberMode` のもとでは `Bcd`（すべての桁を保持する）になる。
++       `Int` の形式は整数ではなく、最大七ニブルの*パックされた*小さな二進化十進数である。
++       `Json(int)` が `Int` をそのまま格納せずに `Long` へ拡大するのはこのためである。
++   entry .JsonBoolean   ツリーにおける JSON 真偽値の表現：`Boolean`
++   entry .JsonNull   ツリーにおいて JSON の `null` を表す番兵と、その型
++       JVM の `null` ではなく別のオブジェクトである。
++       そのため、ドキュメント中の明示的な `null` は、存在しないキーが返す*存在しない*値（`Unset`）と区別される。
++       `Json.Ast.isNull` がこれを判定する。
++   entry .JsonObject   ツリーにおけるオブジェクトの表現：キーと値が交互に並ぶ凍結済みの `Array[Any]`
++   entry .JsonArray   ツリーにおける配列の表現：凍結済みの `Array[Any]`、`Array[Long]`、または `Array[Int]`
++       異種の要素を持つ配列は `Array[Any]` であり、オブジェクト（常に偶数長）と区別できるよう奇数長にパディングされる。
++       数値だけの配列は、パックされた BCD の `Long` または `Int` としてボックス化せずに格納される。
++   entry .aggregable   `Data` のストリームから `Json` を読み取る：`source.read[Json]` の背後にある given
++       ストリームされる任意のソース — `Text`、`Data`、ファイル、レスポンス本文 — を `Json` にパースする `Aggregable by Data` インスタンスである。
++       これは `Tactic[Parse.Error]` と `PositionTracking` を必要とする。
++       `Parse.Error` は不正な入力に対して、誤りのある行と列とともに発生する。
++       `parsing.trackPositions` がスコープにあれば、すべての値の位置が `locate` のために記録される。
++       デフォルトでは何も記録せず、何のコストもかからない。
++       ストリームは届くにつれてパースされる。
++       ただし、スコープにある `Json.Parallelism` が文書を分割し、かつ位置が記録されない場合は、まず一つの `Data` に集められ、`.readable` が読むのと同じように読まれる。
++   entry .readable   `Data` 全体から `Json` を読む：`data.read[Json]` の背後にある given
++       文書はすべてがメモリ上にあり、ストリームを作ることなく、その場で読まれる。
++       `parsing.trackPositions` がスコープにないかぎり、まずスコープにある `Json.Parallelism` に尋ね、それによって文書が部分に分けて読まれることがある。
++       `.aggregable` が必要とするものを必要とする。
+
 @ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
 +   entry .interpolator   `j"…"` の背後にあるマクロ：コンパイル時に検査され、型付きの穴を持つ JSON リテラル
 +       `Json` の `Interpolable` インスタンスである。
@@ -110,35 +142,32 @@ jiku 2 language
 +         そして `Json.KeyTable` によるディスパッチでオブジェクトを読み取り、未知のキーを読み飛ばし、存在しないキーをデフォルトで埋め、オブジェクトを完全に消費した後で、欠けているすべての必須フィールドをそのフォーカスで蓄積する。
 +   entry .Parsing   `Json.Parsable` と `Json.Field` が共有するもの：形を持つトークンパーサー
 
-@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
-+         直積型の導出がフィールドごとに解決する型クラスである。
-+         `Json.Field(parsing)` は任意の `Json.Parsing` を適合させる（`.apply`）。
-+         そのインスタンスは、要素ごとの場合のための `.fieldOptional`、`.fieldOption`、`.fieldArray`、`.fieldList`、`.fieldSet`、`.fieldSequence`、`.fieldMap` と、汎用のフォールバックである `.field` である。
-+         そのため、外側の型だけがオプトインしている場合でも、入れ子の直積型は直接パースされる。
-+         意図的に `Json.Parsable` のサブタイプにしておらず、フィールドのパーサーを書く以外の用途のためのものではない。
-+     entry .apply   `Json.Parsing` をフィールドのパーサーとして適合させる
-+   entry .booleanParsable   JSON の真偽値を直接読み取る
-+   entry .doubleParsable   JSON の数値を `Double` として直接読み取る
-+   entry .floatParsable   JSON の数値を `Float` として直接読み取る
-+   entry .longParsable   JSON の数値を `Long` として直接読み取る
-+   entry .intParsable   JSON の数値を `Int` として直接読み取る
-+   entry .textParsable   JSON の文字列を `Text` として直接読み取る
-+   entry .stringParsable   JSON の文字列を `String` として直接読み取る
-+   entry .jsonParsable   一つの値全体を `Json` として読み取り、その値だけを実体化する
-+   entry .optionParsable   `T` がオプトインしていれば、`Option[T]` は直接パースされる
-+   entry .arrayParsable   要素がオプトインしていれば、任意の `Iterable` コレクションは直接パースされる
-+   entry .listParsable   `T` がオプトインしていれば、`List[T]` は直接パースされる
-+   entry .setParsable   `T` がオプトインしていれば、`Set[T]` は直接パースされる
-+   entry .seriesParsable   `T` がオプトインしていれば、`Sequence[T]` は直接パースされる
-+   entry .mapParsable   `V` がオプトインしていれば、`Map[K, V]` は直接パースされる
-+   entry .aggregableDerived   `import codecs.derived`：直接パーサーがあってもツリーを経由して読み取る
-+   entry .readableDerived   `import codecs.derived`：`Data` 全体をツリーを経由して読み取る
-+   entry .encodableOverDerived   `import codecs.derived`：プリンターがあってもツリーを経由して書き出す
-+   entry .aggregableStrict   `import codecs.strict`：直接読み取るか、さもなければコンパイルに失敗する
-+       `.aggregableStrictFailure` と対になる。
-+       `Json.Parsable` を持つ型は直接読み取られ、持たない型は、`codecs.direct` ならツリーにフォールバックするところを、その型を示すコンパイルエラーになる。
-+   entry .encodableOverStrict   `import codecs.strict`：直接書き出すか、さもなければコンパイルに失敗する
-+   entry .Printable   ツリーを使わずに、値の簡潔な JSON テキストをライターへ直接書き出す型クラス
+@ 0 26 0 057252424a54d51d0ce7e7bba63b4406
++     entry .name   形式の名前、`JSON`
++     entry .apply   すでにツリーの表現になっている生の値を `Ast` としてラップする
++     entry .obj   キーと値の並行する配列から作るオブジェクトノード、またはオブジェクトノードのキーと値
++         オーバーロードは二つある。
++         `Json.Ast.obj(keys, values)` は並行する配列からオブジェクトノードを構築する。
++         拡張メソッドの `node.obj` はオブジェクトのキーと値を二つの並行する配列として返し、それ以外の種類に対しては `Json.Error` を発生させる。
++         この拡張メソッドは新しい配列を二つ実体化するので、少数の項目には `.objectKey` と `.objectValue` を使うほうがよい。
++     entry .arr   要素から作る配列ノード
++     entry .bcdArr   パックされた `Long` の BCD 形式による数値の配列
++     entry .smallBcdArr   パックされた `Int` の BCD 形式による数値の配列
++     entry .arrayPad   偶数長の配列をオブジェクトと区別できるようにパディングする番兵
++         配列の見える内容には決して含まれず、`.arrayLength` はこれを除外する。
++     entry .parserAggregable   `Data` のストリームから素の `Json.Ast` を読み取り、`Parse.Error` を発生させる
++         ストリームされるソースに対する `read[Json.Ast]` の背後にある given である。
++         文書を分割する `Json.Parallelism` のもとでは、ストリームはまず一つの `Data` に集められ、`.readable` が読むのと同じように読まれる。
++         そうでなければ、届くにつれて読まれる。
++     entry .readable   `Data` 全体から素の `Json.Ast` を読み、`Parse.Error` を発生させる
++         `data.read[Json.Ast]` の背後にある given である。文書はすべてがメモリ上にあり、その場で読まれる。
++         まずスコープにある `Json.Parallelism` に尋ね、それによって文書が部分に分けて読まれることがある。
++     entry .showable   スコープ内の `Json.Formatting` でノードを JSON テキストとして描画する
++         唯一のシリアライザーであり、`Json.showable` と `Json.emit` はどちらもこれを通る。
++         数値は BCD のニブルから直接書き出されるので、パーサーが読んだすべての桁が保たれる。
++     entry .inspectable   ノードのデバッグ用の描画：`ᵃˢᵗ` の印をつけた簡潔なテキスト
++         素のノードを、それをラップする `Json` ドキュメントと区別する。
++     entry .Out   `Json.Printable` やシリアライザーが書き込むライター：テキストまたは UTF-8 のバイト
 
 @ 0 1 0 1577b821f246487b1d3c37777ca4fd11
 +   entry .Tuning   パーサーが長い文字列の残りをベクトルで探索するかどうか：`Scalar` または `Simd`
@@ -153,65 +182,68 @@ jiku 2 language
 +         `performanceTuning.simdJsonParsing` が `Simd` を選ぶ。
 +     entry .default   何もインポートしないときにスコープにあるチューニング：`Scalar`
 
-! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
-@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
-+ entry .Json1   `Json` のコンパニオンの、直接経路の given を保持するミックスイン
+@ 0 1 0 1d7f38a928c8189206a5383efaa27d23
++   entry .Parallelism   `read[Json]` が長い文書を複数のタスクで同時に読むかどうか
 
-@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
-+       直接使うものではない。`object Json` の given の優先順位の連鎖のうち、`Json3` の上にある層である。
-+       以下で説明する `decodable`、`encodable`、`optional`、`optionalEncodable`、`bytes`、`field…` の各インスタンス、`optionalParsable`、`encodableOver`、`encodableOverData`、`aggregableDirect`、および三つの導出オブジェクトを保持し、`object Json` がこれらを継承する。
-+   entry #optionalEncodable   `Optional[T]` をエンコードする。`Unset` は存在しないものとしてエンコードされるので、オブジェクトはそのフィールドを省く
-+   entry #optional   `Optional[T]` のフィールドをデコードする。スコープ内のポリシーに従い、存在しない値や `null` は `Unset` として読まれる
-+       存在しないキーは `Unset` として読まれ、明示的な `null` も `Unset` として読まれ、内側のデコーダーが拒否した値はエラーを発生させる。
-+       それぞれがポリシーであり、解決時に given から読み取られる。
-+       `Decodable.Absence in Json`、`Decodable.Nullity in Json`、`Decodable.Fault in Json` がそれで、既定値は上の三つである。
-+       代わりのものは `optionalityOptions` パッケージの `strictJsonAbsence`（存在しない値は `Absent` を発生させる）、`strictJsonNulls`（`null` は内側のデコーダーに渡される）、`lenientJsonFaults`（拒否された値は、周囲の戦術の `tolerate` のもとで `Unset` として読まれるので、何も蓄積されない）である。
-+   entry #memory   JSON の数値を、バイト数である `Memory` にデコードする
-+   entry #fieldOptional   スコープ内の `optionalityOptions` のポリシーに従い、`Optional[T]` のフィールドを直接読み取る
-+   entry #fieldOption   `Option[T]` のフィールドを直接読み取る
-+   entry #fieldArray   スコープ内に `Factory` がある場合に、任意の `Iterable` コレクションのフィールドを直接読み取る
-+   entry #fieldList   `List[T]` のフィールドを直接読み取る
-+   entry #fieldSet   `Set[T]` のフィールドを直接読み取る
-+   entry #fieldSequence   `Sequence[T]` のフィールドを直接読み取る
-+   entry #fieldMap   各キーをテキストからデコードして、`Map[K, V]` のフィールドを直接読み取る
-+   entry #optionalParsable   `T` がオプトインしているとき、`Optional[T]` は直接パースされる
-+   entry #encodableOver   `value.in[Text over Json]`：ツリーを経由した、値の JSON テキスト
-+       `read[T in Json]` に対応する書き込み側である。
-+       `Json` にエンコードし、`show` と同じように、スコープ内の `Json.Formatting` で描画する。
-+       `Json.Printable` が存在し書式がコンパクトである場合には、`.encodableOverPrinted` が優先される。
-+   entry #encodableOverData   `value.in[Data over Json]`：同じテキストを、スコープ内の `Codepage` でバイトにしたもの
-+   entry #aggregableDirect   ツリーを経由した `read[T in Json]`：入力全体をパースしてからデコードする
-+       `Json.Decodable` を持ち `Json.Parsable` を持たない型のための読み取り経路である。
-+       入力は `Json` にパースされ、`as[T]` でデコードされる。
-+       `Tactic[Parse.Error]`、`Tactic[Json.Error]`、`PositionTracking` を必要とする。
-+       型が `Json.Parsable` を持つ場合には、常に `.aggregableParsed` が優先される。
-+   entry #decodable   汎用の `Json.Decodable`：`Json` そのもの、テキストのコーデック、または型の形からの導出
-+       `[value] => value is Json.Decodable` である。
-+       値は `Json` そのものであるか、`Decodable in Text` を持つか（この場合、JSON の文字列がそれを通じてデコードされる）、ケースクラス、列挙型、シールされた階層のいずれかであり、最後の場合は `.DecodableDerivation` によって導出される。
-+       型のコンパニオンにある手書きの `Json.Decodable` は、これより優先される。
-+   entry #encodable   汎用の `Json.Encodable`：テキストのコーデック、または型の形からの導出
-+       `[value] => value is Json.Encodable` である。
-+       `Encodable in Text` を持つ型は JSON の文字列としてエンコードされる。
-+       ケースクラスはそのフィールドのオブジェクトとしてエンコードされる（名前は `@name` または `@name[Json]` で変更され、`Optional`/`Option` のフィールドは存在しない場合に省かれる）。
-+       列挙型やシールされた階層は、そのバリアントとしてエンコードされ、スコープ内の `Discriminable in Json` によってタグ付けされる。
-+       型のコンパニオンにある手書きのインスタンスは、これより優先される。
-+   entry #DecodableDerivation   wisteria を通じて、ケースクラスまたは直和型の `Json.Decodable` を導出する
+% 1 1 0 0152664821c49ac215cb9dbe5a6207b6
 
-! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 10 0 148a5929ece4c4190fd20699e41a8639
++         `read[Json]` と `read[Json.Ast]` は読む前に、スコープにある `Json.Parallelism` に尋ねる。
++         デフォルトの `Sequential` はどの文書も断り、その場合は一つのパーサーが、ストリームから届くままに読む。
++         `Json.Parallelism(parts, grain)` で作ったもの、または `performanceTuning.parallelJsonParsing` としてインポートしたものは、文書のバイト全体を必要とするので、`Data` でないソースはまず集められる。
++         そして、二粒以上の長さの文書を、確実に文字列の外にあるカンマの位置で部分に切り分け、各部分をスコープにある `Monitor` のタスクで読み、読んだものを、一つのパーサーが作ったはずのツリーへと、ノード単位で同じになるようにつなぎ合わせる。
++         妥当な JSON でない文書は全体をもう一度読み直すので、発生する `Parse.Error` は逐次パーサーのものになる。
++         切れ目を置くべき位置の近くにそのようなカンマがない文書も同様である。一行に書かれた長い数値の配列にはそれがない。
+
+% 2 1 0 08cbbc0f29d982ae10c42fc9106922f1
+
+% 3 1 0 1ef6139d74a0d4d507e12d6aa3931e3c
+
+% 4 1 0 07f755e70b26b74f0103978642facaaf
+
+% 0 1 0 1483d7674d516abb1cf447f9b7b6208e
+
+% 0 1 0 1df60d93a8a4f5a7099b4ba309ce3cad
+
+% 0 1 0 05a3e63ded981ef001d8142f081ea7e0
+
+% 0 1 0 137706b562d8dc7d0562e55fce0da524
+
+% 1 1 0 1a6fbeed1d0c35271a0d10a97909debb
+
+@ 0 3 0 15c77fd8ae6bdbe61e317d1633ea3560
++         `read[T in Json]` として読む値は、`Json.Parsable` の有無にかかわらず一つのパーサーが読み、`parsing.trackPositions` のもとで読む文書も同様である。
++         `source.read[Json].as[T]` はツリーを部分に分けて読み、それからデコードする。
+
+% 0 1 0 01a267e51553c4ca183c3c9d0965b4e0
+
+@ 0 8 0 1294edfa1272c180171dd10f1df49961
++     entry .default   何もインポートしないときにスコープにあるもの：`Sequential`
++     entry .Sequential   どの文書も一つのパーサーが全体を読む
++     entry .grain   別の値が与えられないかぎりの、部分の最小の長さ：32 kB
++         二粒より短い文書は全体が読まれる。
++     entry .apply   多くとも `parts` 個の部分に分け、どの部分も `grain` より短くしない `Parallelism`。タスクはスコープにある `Monitor` のものである
++         `parts` は、与えられなければプロセッサーの数であり、`grain` は `Json.Parallelism.grain` である。
++         文書は、粒の数が `parts` より少なければ、その粒の数だけの部分に分けて読まれる。
+
 @ 0 1 0 023a213db77d579e1bdb577fc117baf1
-+ entry .performanceTuning   二つの `Json.Tuning`。それぞれ名前でインポートする given である
++ entry .performanceTuning   `Json.Tuning` と `Json.Parallelism` の一覧。それぞれ名前でインポートする given である
 
 % 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-!       Whether the parser searches what is left of a long string with vectors: see
-!       `Json.Tuning`. Without an import the default is `Scalar`.
-!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
-!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
 @ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
 +       パーサーが長い文字列の残りをベクトルで探索するかどうか：`Json.Tuning` を参照のこと。
 +       インポートがなければ、既定は `Scalar` である。
++       また、`read[Json]` が長い文書を複数のタスクで同時に読むかどうか：`Json.Parallelism` を参照のこと。
++       インポートがなければ、そうしない。
 +   entry .simdJsonParsing   `Json.Tuning.Simd`：長い文字列の残りをベクトルで探索する
 +   entry .scalarJsonParsing   既定の `Json.Tuning.Scalar`：`simdJsonParsing` がインポートされているところでそれを元に戻す
+
+@ 0 4 0 1d901e61b402d65807cbe28bc00d8b65
++   entry .parallelJsonParsing   スコープにある `Monitor` のための、プロセッサーの数だけの部分に分ける `Json.Parallelism`
++       `Monitor` があるところでのみ given であり、したがって `supervise` またはタスクの内側に限られる。
++       それ以外では既定のままであり、文書は全体が読まれる。
++   entry .sequentialJsonParsing   既定である `Json.Parallelism.Sequential`：`parallelJsonParsing` がインポートされている場所でそれを元に戻す
 
 @ 0 1 0 051faaa658b949e9015affafcc566003
 + entry .equalities   二つの `Json` の値を比較するもう一つの方法。名前でインポートする given
@@ -253,3 +285,11 @@ jiku 2 language
 +     `Json` に対する拡張である。
 +     `json.verify[T]` は、`T` の `Json.Decodable` が宣言するスキーマを（その `shape()` の `JsonSchema.reify` を通して）実体化し、文書をそれに照らしてたどり、成功すれば同じ文書を `Json of T from T` と型付けして返す。これは、幻の型 `Topic` がスキーマの中での位置であり、`Origin` がルートである `Json` である。
 +     最初の不一致で `Json.Error` を発生させる（誤った種類の値には `Reason.NotType`、文書にない必須のフィールドには `Reason.Absent`）ので、`Tactic[Json.Error]` が必要であり、適合しない文書に対する `safely(json.verify[T])` は `Unset` である。
+
+@ 0 7 0 0d0195d313046c961eb2dac6f9517353
++       `Parser` は、すべての `read[Json]`、`read[Json.Ast]`、`j"…"` リテラル、直接の `read[T in Json]` が通る、一回の走査で済む JSON パーサーである。
++       これは `Data` の `zephyrine.Cursor` の上にある、状態を持つ排他的なケイパビリティ（`caps.ExclusiveCapability, caps.Stateful`）なので、入力の中を進むすべてのメソッドは `update def` であり、排他的な `Parser^` 参照を通してのみ呼べる。インスタンスはスレッドごとのプールに一つあり、パースのたびにリセットされるので、パースはパーサーをアロケートせず、作業領域のバッファーとキーのキャッシュを文書から文書へと温かいまま保つ。
+
+@ 0 4 0 1d373342296788511099109276864e82
++       普通のコードがこれを名指すことはない。
++       ユーザー向けの入口は、`read[Json]`（と、入力を先に連結せずにブロックごとにパースする、`Stream[Data]` または `Iterator[Data]` の上の `read[Json]`）、`read[Json.Ast]`、そして `Json.Reader` を通してトークンストリームから値を直接読む `Json.Parsable` インスタンスである。

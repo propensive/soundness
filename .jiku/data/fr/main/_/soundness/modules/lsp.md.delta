@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 18f079bbcda5b24c007648c5721ccb90
+
+@ 0 6 0 17d7052eb0c6f88d197ee2dad0c68188
++ Un point d'accroche est conservé par le proxy aussi longtemps que dure la session, et s'exécute
++ après le retour du bloc d'enregistrement, si bien qu'il ne peut capturer que ce qui est durable :
++ le moniteur sous lequel il attend une réponse, et toute valeur qui n'est pas une capacité, comme
++ la promesse ci-dessus. Un point d'accroche qui capture une tactique du code qui l'a enregistré, ou
++ une capacité exclusive, ne compile pas. C'est pourquoi la requête ci-dessus est faite sous
++ `safely` : une erreur du serveur est traitée dans le point d'accroche, là où elle se produit.

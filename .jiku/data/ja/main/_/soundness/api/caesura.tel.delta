@@ -6,44 +6,16 @@ jiku 2 language
 +     `caesura.http` は `construables` パッケージを加え、`gesticulate` に依存する。
 +     `DsvReader` を除くすべてが `soundness` アンブレラにエクスポートされ、選択パッケージはアンブレラ自身の同名のパッケージに統合される。
 
-!   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
-!       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
-!       names comes from parsing under a header-bearing format, or from the case-class
-!       constructor, `Dsv(data, columns)`.
-!   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
-!       A row with no cells — a short positional row, or a header column the row lacks — decodes
-!       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
-!       `Decodable in Dsv`. Both answers are policies chosen in `optionalityOptions`: a strict
-!       `Decodable.Absence in Dsv` raises `Dsv.Error.Reason.Absent` for a missing cell, and a
-!       lenient `Decodable.Fault in Dsv` reads a cell the inner decoder rejects as `Unset`.
-!       The defaults are lenient absence and strict faults. Needs a `Dsv.Format` and a
-!       `Tactic[Dsv.Error]`.
-!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
-!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
-!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
-!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
-!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
-!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
-!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
-!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
-!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
-!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
-!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
-!       decoding continues with `false`.
-!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
-!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
-!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
-!       Each field takes as many cells as its span (`Spannable`): one for a field which is
-!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
-!       a header-bearing format, each field is instead found by the column of its own name,
-!       exactly as the field is spelled, and a field whose column is absent receives an empty
-!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
-!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
-!       decoded cleanly.
+@ 0 7 0 0e49356373070fb70f379df96dde1473
++       `Dsv` は一つの行である。
++       その `#data` は行のセルを順に並べた `Text` であり、`#columns` は、行がヘッダーを持つ形式でパースされた場合に各列名をそのインデックスに対応づける（そうでなければ `Unset` である）。同様に `#headings` は、それらの名前を列の順に並べたものである。
++       `Sheet` の行はこの値でできており、`rows` がストリームから得るのもこの値であり、すべての行コーデックの `Form` でもある。
++       型は、行から読めるなら `Decodable in Dsv` であり、行として書けるなら `Encodable in Dsv` である。
+
 @ 0 34 0 14c3d92d9bf3546a01324eea3bcea2b1
 +   entry .apply   セルから行を作る。セルは引数として、または `Iterable[Text]` として与える
 +       `Dsv(t"a", t"b")` と `Dsv(cells)` は列名のない行を作る。
-+       列名のある行は、ヘッダーを持つ形式でのパースか、ケースクラスのコンストラクター `Dsv(data, columns)` から得られる。
++       列名のある行は、ヘッダーを持つ形式でのパースか、ケースクラスのコンストラクター `Dsv(data, columns)` または `Dsv(data, columns, headings)` から得られる。
 +   entry .optionalDecodable   `Optional` フィールドをデコードする：欠けたセルは `Unset` であり、存在するセルは内側の型がデコードする
 +       セルのない行、つまり位置による短い行や、行に欠けているヘッダーの列は `Unset` にデコードされる。
 +       存在するセルは、たとえ空でも、内側の型の `Decodable in Dsv` がデコードする。
@@ -87,52 +59,88 @@ jiku 2 language
 +         パーサーは、すでにバイトからデコードされたテキストを読むからである。
 +   entry .Format   区切り文字形式の規約：ヘッダー行、区切り文字、引用文字、エスケープ文字
 
-!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-!       scope, and so the one which may read a sheet in parts.
-!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
-!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
-!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
-!       first row is taken as the column names: it is not one of the `#rows`, each row's
-!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
-!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
-!       raised as `Dsv.Error.Reason.MisplacedQuote`.
-!   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
-!       Rows are joined with a line feed, with no trailing one; each row is rendered as
-!       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
-!       written: the sheet's `#columns` are not rendered.
-!   entry .streamable   renders a sheet as a stream of text, one row and a line feed per chunk
-!       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
-!       stream of `Text`.
-!   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
-!       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
-!       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
-!       the `show` rendering.
-!   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
-!       The columns are the sheet's `#columns` where it has them, and otherwise the numbers
-!       `1`, `2`, … up to the width of the first row; each column is collapsible, and a cell
-!       the row lacks is empty.
-!   entry .abstractable   sends a sheet as an HTTP body, as `text/csv`, or `text/tab-separated-values` for a tab delimiter
-!       Needs a `Codepage` to encode the text and a `Dsv.Format`; the media type is chosen from
-!       the delimiter of the sheet's own `#format`.
-!   entry #rows   the rows, in order, each a `Dsv`; the header row is not among them
-!   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
-!   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
-!   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
-!       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
-!       accruing strategy supplies one.
+@ 0 47 0 0eb18fc82394d2b809620b014dd0310d
++     entry #header   最初の行が列に名前をつけるかどうか
++     entry #delimiter   セルの間の文字：標準の形式では `,`、タブ、または空白
++     entry #quote   区切り文字、引用符、改行を含むセルを囲む文字
++     entry #escape   引用されたセルの中の引用符をエスケープする文字。すべての標準の形式で `#quote` と同じ
++     entry #Delimiter   パターンで使うための、安定した識別子としての区切り文字
++     entry #Quote   パターンで使うための、安定した識別子としての引用文字
++     entry #Escape   パターンで使うための、安定した識別子としてのエスケープ文字
++     entry #doublingEscapes   引用符を二重にしてエスケープするかどうか：`#escape` が `#quote` であるかどうか
++   entry .Parallelism   `read[Sheet]` が長いシートを複数のタスクで同時に読むかどうか
++     detail
++         `read[Sheet]` は読む前に、スコープにある `Dsv.Parallelism` に尋ねる。
++         デフォルトの `Sequential` はどのシートも断り、その場合は一つのパーサーが、ストリームから届くままに読む。
++         `Dsv.Parallelism(parts, grain)` で作ったもの、または `performanceTuning.parallelDsvParsing` としてインポートしたものは、シートのテキスト全体を必要とするので、`Text` でないソースはまず集められる。
++         そして、二粒以上の長さのテキストを、行が始まると思われる位置で部分に切り分け、各部分をスコープにある `Monitor` のタスクで読む。
++         テキストの途中からは、改行が行を終えるのか、引用されたセルの内側にあるのかを知るすべがないので、それぞれの切れ目は推測である。
++         どの部分も、自身の行が後続の部分の始まりで終わるまで読み進め、引用されたセルの内側で始まった部分は、その前の部分が読み通し、使われない。
++         得られる行は、切れ目がどこに来ようと、一つのパーサーが読むものと同じであり、順序も同じである。
++         引用符の位置が誤っているシートは全体をもう一度読み直すので、発生する `Dsv.Error` は一つのパーサーのものになる。
++
++         ```scala
++         import soundness.*
++         import dsvFormats.csvFormat
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.cancelProbate
++         import performanceTuning.parallelDsvParsing
++
++         def census(text: Text): Sheet = supervise(text.read[Sheet])
++         ```
++
++         部分に分けて読むのは `read[Sheet]` だけである。
++         `rows`、`rowsOf`、`read[value in Dsv]` は、一つのパーサーが読むままに行を与える。
++     refer caesura.performanceTuning
++     refer caesura.Sheet
++     entry .default   何もインポートされていないときにスコープにあるもの：`Sequential`
++     entry .Sequential   どのシートも一つのパーサーが全体を読む
++     entry .grain   別の値が与えられないかぎりの、部分の最小の長さ（文字数）：32,768
++         二粒より短いシートは全体が読まれる。
++     entry .apply   多くとも `parts` 個の部分に分け、どの部分も `grain` より短くしない `Parallelism`。タスクはスコープにある `Monitor` のものである
++         `parts` は、与えられなければプロセッサーの数であり、`grain` は `Dsv.Parallelism.grain` である。
++         シートは、粒の数が `parts` より少なければ、その粒の数だけの部分に分けて読まれる。
++   entry .Redesignation   行のセルへの動的アクセスのために、キャメルケースのメンバー名をどのようにヘッダー名に対応づけるか
+
+@ 0 12 0 0429238165adaa2a0e0d1db505eb1b42
++     entry #transform   メンバー名を、それが一致すべきヘッダーのテキストに対応づける
++   entry #data   行のセル。順序どおり
++   entry #columns   データにヘッダーがあった場合の、名前による各列のインデックス。そうでなければ `Unset`
++       複数の列の見出しになっている名前は、ここには一度だけ現れ、それが見出しとなる最後の列のインデックスを持つ。
++       `#headings` には、書かれた回数だけ現れる。
++   entry #headings   行がヘッダーのもとで読まれた場合の、列の順に並べた列名。そうでなければ `Unset`
++       書かれたとおりのヘッダー行であり、繰り返された見出しも、どちらも空である二つの見出しも、それぞれここにある。
++       `Dsv(data, columns)` として作られた行にはこれがなく、その `#header` は `#columns` から求められる。
++   entry #as   行を、任意のケースクラスのような `Decodable in Dsv` である型としてデコードする
++       `Tactic[Dsv.Error]` が必要であり、スコープ内の `Foci[Sheet.Cell]` を通じて蓄積する。
++       `Validate[…, Sheet.Cell]` のような蓄積型の戦略が与えない限り、これはデフォルトのものである。
+
+@ 0 11 0 0868da84e0898774059bc075f19c9de4
++   entry #header   行が列名を持つ場合の、順に並んだ列名。そうでなければ `Unset`
++       行に `#headings` があれば、それである。
++       そうでなければ、`#columns` の各名前をそのインデックスに置き、名前のない列には空の名前を置いたものである。
++   entry #apply   名前のついた列のセルを、`Decodable in Text` である任意の型にデコードして読む
++       `row[Int](t"age")` は、行に列名がないかそのような列がなければ `Unset` である。
++       そうでなければ、その型の `Decodable in Text` がデコードしたセルであり、このデコードは自身の戦術を通じてエラーを発生させうる。
++   entry #selectDynamic   動的アクセスを有効にして、列のセルをメンバーとして `row.age[Int]` のように読む
++       `Dsv is Dynamical`（`import dynamicAccess.dynamicDsv`、または `dynamically[Dsv]:` ブロック）と、メンバー名を列名に対応づける `Dsv.Redesignation` が必要である。
++       結果は `Optional` であり、行にそのような列がなければ `Unset` である。
+
 @ 0 39 0 1adfc833a5f5ac991adf1a949ef633cd
-+   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-+       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-+       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-+       scope, and so the one which may read a sheet in parts.
-+   entry .aggregable   スコープ内の `Dsv.Format` で、テキストを `Sheet` として読む
-+       `read[Sheet]` の背後にある given である。
++   entry .aggregable   スコープ内の `Dsv.Format` で、テキストのストリームを `Sheet` として読む
++       ファイルのような、ストリームされるソースに対する `read[Sheet]` の背後にある given である。
 +       引用されたセルは区切り文字、改行、二重にした引用符を含むことができ、ストリームのチャンクをまたぐこともできる。
 +       ヘッダーを持つ形式では、最初の行は列名として取られる。
-+       それは `#rows` の一つではなく、各行の `Dsv#columns` が名前をインデックスに対応づけ、シートの `#columns` がそれらを列挙する。
++       それは `#rows` の一つではなく、各行の `Dsv#columns` が名前をインデックスに対応づけ、シートの `#columns` がそれらを列挙し、繰り返された名前は書かれた回数だけ現れる。
 +       `Tactic[Dsv.Error]` が必要であり、引用されていないセルの開始より後に見つかった引用符は、これを通じて `Dsv.Error.Reason.MisplacedQuote` として発生する。
++       シートを分割する `Dsv.Parallelism` のもとでは、ストリームはまず一つの `Text` に集められ、`.readable` が読むのと同じように読まれる。
++       そうでなければ、届くままに読まれる。
++   entry .readable   スコープ内の `Dsv.Format` で、`Text` を `Sheet` として読む
++       `Text` に対する `read[Sheet]` の背後にある given である。
++       `Text` はすべてがメモリー上にあり、その場で読まれて、そのストリームに対して `.aggregable` が与えるのと同じシートを与える。
++       まずスコープにある `Dsv.Parallelism` に尋ね、それによってシートが部分に分けて読まれることがある。
++       `Tactic[Dsv.Error]` が必要である。
 +   entry .showable   スコープ内の `Dsv.Format` で、シートを一行ずつ区切り文字形式のテキストとして描画する
 +       行は改行で結合され、末尾に改行はつかない。
 +       各行は `Dsv.showable` が描画するとおりに描画され、引用が必要なセルだけが引用される。
@@ -156,6 +164,19 @@ jiku 2 language
 +   entry #as   すべての行を `Decodable in Dsv` である型としてデコードし、`List` にする
 +       `Tactic[Dsv.Error]` と `Foci[Sheet.Cell]` が必要である。
 +       後者は、蓄積型の戦略が与えない限り、デフォルトのものである。
+
+@ 0 1 0 1467235746ded77d0b506fdde01d87da
++ entry .performanceTuning   `Dsv.Parallelism` の一覧。それぞれ名前でインポートする given である
+
+% 1 1 0 1f39caac2312617506d1e75011d70319
+
+@ 0 6 0 1f31691bc358c29007299fcc48c229cc
++       `read[Sheet]` が長いシートを複数のタスクで同時に読むかどうかを決める。`Dsv.Parallelism` を参照。
++       インポートがなければ、そうしない。
++   entry .parallelDsvParsing   スコープにある `Monitor` のための、プロセッサーの数だけの部分に分ける `Dsv.Parallelism`
++       `Monitor` があるところでのみ given であり、したがって `supervise` またはタスクの内側に限られる。
++       それ以外ではデフォルトのままであり、シートは全体が読まれる。
++   entry .sequentialDsvParsing   デフォルトである `Dsv.Parallelism.Sequential`：`parallelDsvParsing` がインポートされている場所でそれを元に戻す
 
 @ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
 +   entry .unchangedRedesignation   メンバー名をそのまま使う：`targetPerson` はヘッダー `targetPerson` に一致する

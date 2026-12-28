@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 0448505d8fd0dd57097fc274aa7ecbba
++ ### Ler um documento longo em partes
+
+@ 0 1 0 1d8ec89a7c9cb6c20e7d9e5b5a4f73d2
++ pedido é feito por um import, e as suas tarefas pertencem ao bloco [`supervise`](concurrency.md) em que o documento é lido:
+
+@ 0 3 0 06400c29086c5ee71066cecba2146ce3
++ embora seja preciso uma segunda leitura para o encontrar. Um documento com menos de 64 kB é sempre
++ lido inteiro, já que iniciar as tarefas custaria mais do que elas poupam. Com quatro
++ processadores rápidos, um megabyte de registos é lido em cerca de um terço do tempo que um único parser leva.
+
+@ 0 1 0 0dc60b03a59b6e6115b5397b2f42a785
++ origem que é transmitida em stream, como um ficheiro, é reunida primeiro num único `Data`, onde
+
+@ 0 3 0 107405163b14f0f20cf5361165022063
++ parser, de modo que um documento longo é lido em partes e depois descodificado como
++ `source.read[Json].as[Play]`. Um documento cujas [posições são registadas](#source-positions)
++ também é lido por um único parser, assim como um array de números numa única linha: sem aspas

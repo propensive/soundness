@@ -1,3 +1,49 @@
 jiku 2 language
 
+@ 0 5 0 066418321f370e491b7b1d021bb3779f
++     detail
++         On lit une cellule avec `char`, `grapheme`, `style` et `link`, chacun prenant la colonne
++         puis la ligne sous forme d'`Ordinal`, ou l'écran entier avec `render`. Le tampon est un
++         écran gelé, de type `Screen[Pty.Style]^{}` : il peut être lu mais non écrit, si bien
++         qu'un `Pty` conservé depuis un `consume` antérieur ne change jamais. `buffer.copy()` donne
++         un écran dans lequel on peut écrire.
+
 % 0 1 0 01d79cccd630b14a13313828f51b1606
+
+@ 0 5 0 04767ed54073151e1d152440930c2e54
++       Contrairement à un `Pty`, un `Screen` est mutable, et possède ses cellules : `set` et
++       `scroll` le modifient sur place, et sont des méthodes `update`, si bien qu'ils ont besoin
++       de la référence exclusive `Screen[styling]^` que renvoient `Screen(width, height)` et
++       `copy`. Un écran conservé comme valeur, comme un `Pty` conserve le sien, est gelé avec
++       `caps.freeze`, en tant que `Screen[styling]^{}`, et ne peut alors qu'être lu.
+
+@ 0 1 0 17297edcd739c7a91f2c96f9339a3d3b
++     entry #line
++       info
++           l'écran entier sous forme d'une seule ligne, dans un écran à part entière
+
+@ 0 3 0 1bcfcdf373e7d6ab091a2a3c79edd1c3
++       detail
++           Recherche dans l'écran lu comme une seule ligne ; une correspondance peut donc courir de
++           la fin d'une ligne jusqu'à la suivante. Le résultat est un écran gelé contenant des
++           copies des styles et des liens des cellules correspondantes ; un test peut donc trouver
++           un mot et vérifier comment il a été dessiné :
+
+@ 0 4 0 1750c85eb6a5aa450d364f2870b16b99
++       detail
++           `scroll(n)` fait défiler l'écran entier et `scroll(n, top, bottom)` les lignes de `top`
++           à `bottom` incluses ; les lignes découvertes sont remplies de cellules vierges. Il
++           modifie l'écran sur place, et c'est une méthode `update`. Les lignes sorties par
++           défilement sont perdues : il n'y a pas d'historique de défilement.
+
+@ 0 2 0 1fc6529460a9a0e311c4a55c5fdc3d43
++       detail
++           Adressée par colonne et ligne, ou par indice de cellule ; l'écran est modifié sur place.
+
+@ 1 0 0 0d78702f6c63ad7811aac7ffe23eb9bd
++           Une méthode `update`.
+
+@ 0 2 0 169cd1fe9b52ce2b055c1cd3ca1ce139
++       detail
++           La copie est exclusive, un `Screen[styling]^`, quel que soit l'écran dont elle a été
++           tirée : c'est ainsi qu'on écrit dans un écran gelé.

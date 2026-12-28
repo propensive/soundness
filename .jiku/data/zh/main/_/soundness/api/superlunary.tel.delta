@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 1 0 163ac58ecc85f792148ea629f1b3910e
++     这个库有五个源集：
+
+@ 0 8 0 1150145b5243d5bd0410214ee0d3a1c2
++     - `superlunary.transport`：`Stage`、`Stageable`、`References` 和 `embeddings` 包，即分阶段执行的程序及其 rig 双方都了解的东西，为每个平台构建。
++     - `superlunary.core`：`Rig`、`LinkedRig` 和 `Counterparts`，即构建任何 rig 所用的机制。
++     - `superlunary.sjsir`：`Node` 和 `Wasmtime` 这两个 rig，它们的代码块为 Scala.js 编译。
++     - `superlunary.nir`：`ScalaNative` 这个 rig，它的代码块为 Scala Native 编译。
++     - `superlunary.jvm`：两个提供的 rig，`Jvm` 和 `Isolation`，以及 `Executor`，即 `Jvm` 子进程运行的入口点。
+
 @ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
 +     除 `deleteOnShutdown` 之外的一切都导出到 `soundness` 总括包，`embeddings` 选择包与总括包自己的同名包合并。
 +     `apoplexy.Executor` 有意不导出，因为它会在那里与 `superlunary.Executor` 冲突；总括包中的 `Executor` 就是这一个。

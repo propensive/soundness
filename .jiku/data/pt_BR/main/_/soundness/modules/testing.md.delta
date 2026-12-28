@@ -15,3 +15,25 @@ jiku 2 language
 + passada. O plugin executa a compilação de novo quantas vezes forem necessárias, removendo mais do
 + código problemático a cada vez, até que as fases posteriores sejam alcançadas. É por isso que um
 + arquivo com vários blocos `demilitarize` compila mais devagar do que o seu tamanho sugere.
+
+@ 0 9 0 09745cb24aaa1f241915e6416eabf0f1
++ Uma plataforma é um eixo como qualquer outro. `Platform` tem um valor para cada lugar em que o corpo
++ de um benchmark pode ser executado — `Jvm`, `Node`, `NodeWasm` (o motor WebAssembly do Node), `Wasmtime` e
++ `Native` (um executável otimizado do Scala Native) — e um
++ benchmark distribuído `over(Axis(Platform))`, ou sobre `Axis(Platform)` e um segundo eixo, mede
++ cada célula onde sua plataforma diz: na JVM do dispositivo, ou como um programa
++ [preparado em estágios para essa plataforma](staging.md) e executado nesta máquina. O corpo é uma função
++ parcial de suas coordenadas, de modo que um caso que existe em uma só plataforma, como uma biblioteca
++ rival que é construída apenas para a JVM, é escrito como um caso para essa plataforma, e suas outras
++ células são deixadas de fora. Também o são as de uma plataforma cujo runtime não está instalado.
+
+@ 0 5 0 1f012a92d4fa2e7e0713da60708fa4d5
++ Três coisas diferem onde não há JVM. Só uma JVM diz o que um corpo alocou, então as outras
++ células têm uma velocidade e nenhuma alocação. Um objeto que o corpo nomeia é inicializado onde o
++ corpo roda, então o que um corpo compartilha com sua suíte deve ficar em um objeto que não nomeie
++ nada que falte a essa plataforma. E o build do módulo precisa dizer quais são suas dependências na
++ outra plataforma, como [a preparação em estágios](staging.md) descreve.
+
+@ 0 2 0 1f7ae5c6958709d310b46e28dc05c6c4
++ Qualquer tipo pode ser um eixo assim: `Platform` é um porque tem uma instância de `Venue`, que diz,
++ para cada valor, qual rig executa suas células e se esse rig pode rodar aqui.

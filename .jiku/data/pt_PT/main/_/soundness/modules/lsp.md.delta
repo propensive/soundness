@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 01701a14edd8fc851d80e4ecc37c376b
++ Um gancho é mantido pelo proxy enquanto a sessão durar, e executa depois de o bloco de
++ registo ter devolvido, então só pode capturar o que é durável: o monitor sob o qual aguarda uma
+
+@ 0 2 0 171914cd4e5636e40b250ffa2c7d94bb
++ captura uma tática do código que o registou, ou uma capability exclusiva, não compila.
++ É por isso que o pedido acima é feito sob `safely`: um erro vindo do servidor é tratado

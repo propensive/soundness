@@ -12,6 +12,33 @@ jiku 2 language
 +     `zephyrine.Region`, `zephyrine.Utf8` und so weiter erreicht. Eine zweite Komponente, `zephyrine.layout`,
 +     enthält `Structural`, `ByteOrder` und das Auswahlpaket `byteOrders`.
 
+@ 0 22 0 09ea259e02fc7a57129b70f4164c5dc2
++         `Offset(line, column)` packt zwei Ordinalzahlen in einen `Long`; `Cursor#offset(mark)`
++         schlägt den Offset nach, der beim Nehmen einer Markierung aufgezeichnet wurde, sodass
++         `cue` Zeile und Spalte zusammen mit der Position wiederherstellt. Offsets werden nach
++         ihrem gepackten Wert verglichen. `Offset` wird auch auf Paketebene exportiert, als
++         `zephyrine.Offset`.
++     entry .apply   ein Offset aus einer Zeile und einer Spalte, beide Ordinalzahlen
++     entry .comparable   Offsets werden nach ihrem gepackten Wert verglichen
++   entry .absolute   der absolute Stream-Offset einer `Mark`, als `Long`
++   entry .line   die Zeile eines `Offset`, als Ordinalzahl
++   entry .column   die Spalte eines `Offset`, als Ordinalzahl
++   entry .Held   der Nachweis, dass ein Hold offen ist, von `mark` verlangt
++       Ein zustandsloses Token: `Cursor#mark` nimmt ein `using`-Token, das nur `Cursor#hold` und
++       `Cursor#lookahead` bereitstellen, sodass eine Markierung nur dort genommen
++       werden kann, wo die Kompaktierung den markierten Bereich nicht verwerfen kann. Eine
++       einzige Instanz dient jedem Hold, und sie ist nicht öffentlich. Jeder Cursor hat dafür
++       einen eigenen Typ, `cursor.Held`, sodass das Token eines Holds eines Cursors kein Token
++       eines anderen ist.
++   entry .unsafeHeld   das Token eines Cursors ohne Hold, für einen Parser, der seinen eigenen Hold offen hält
++       Nimmt `using Unsafe` und den Token-Typ des Cursors, für den es bestimmt ist:
++       `Cursor.unsafeHeld[cursor.Held]`. Ein Parser, der einen einzigen Hold öffnet und aus
++       seinen eigenen Methoden heraus Markierungen nimmt, zu ihnen zurückkehrt und Elemente
++       entnimmt, kann das Token nicht jeder davon als Parameter übergeben; wer dies aufruft,
++       verbürgt, dass auf diesem Cursor ein Hold offen ist.
++   entry .Loader   der Typ des Lader-Thunks: `() => Optional[data]`, ein Chunk pro Aufruf und `Unset` am Ende
++   entry .Filler   eine Nachfüllstrategie, die direkt in den Puffer des Cursors schreibt und das Chunk-Protokoll umgeht
+
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   konsumiert eine Anzahl der Elemente, die `lend` gerade gezeigt hat, und hält Zeile und Spalte korrekt
 +       Nie mehr, als `lend` gezeigt hat, und nie mit Nachfüllen, sodass es das letzte Element
@@ -19,6 +46,61 @@ jiku 2 language
 +       übernehmen, was ein Durchlauf über die verliehene Region bearbeitet hat.
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 30 0 1a4ba386f6db014e1d8de1b83b27a353
++   entry #consume   gleicht ein String-Literal Element für Element ab und führt bei der ersten Abweichung `otherwise` aus
++       Ein Makro: `cursor.consume(fail())("--")` expandiert zu einem `next()` und einem Vergleich
++       pro Zeichen des Literals, das eine Konstante sein muss. Jedes Zeichen wird *nach* einem
++       `next()` verglichen, daher muss der Cursor beim Aufruf auf dem Element vor dem Literal
++       stehen und steht danach auf dem letzten Zeichen des Literals. Jeder Schritt verwendet
++       `next()`, daher ist es für die letzten Bytes einer Nachricht auf einem aktiven Stream nicht
++       sicher.
++   entry #Identity   ein Typ, der allein diesem Cursor gehört und an dem sein Token von dem eines anderen unterschieden wird
++   entry #Held   der Typ des Tokens eines Holds dieses Cursors
++       `Cursor.Held` an einem Typ, den nur dieser Cursor hat, sodass `first.Held` und
++       `second.Held` zwei Typen sind: `#hold` und `#lookahead` liefern es, und `#mark`, `#cue`,
++       `#grab`, `#slice`, `#clone` und `#offset` nehmen es entgegen. Eine Markierung eines Cursors
++       ist daher auf einem anderen ein Typfehler, selbst innerhalb eines Holds von jedem.
++   entry #mark   die aktuelle Position als `Cursor.Mark`, innerhalb eines Holds genommen
++       Braucht das Token des Cursors, ein `cursor.Held`, das nur `#hold` und `#lookahead`
++       bereitstellen. Die Markierung wird mit diesem Token gekennzeichnet, als
++       `Cursor.Mark in held.type`, und `#cue`, `#grab`, `#slice`, `#clone` und `#offset` nehmen
++       nur eine Markierung des Holds an, der ihnen übergeben wird: Eine Markierung, die aus einem
++       Hold aufbewahrt wurde, ist in einem anderen ein Typfehler, und ebenso eine Markierung eines
++       anderen Cursors. Wenn die Lineation aktiv ist, werden Zeile und Spalte neben der Markierung
++       in ungeboxten parallelen Arrays aufgezeichnet, sodass `#cue` sie wiederherstellen kann.
++   entry #offset   die Zeile und Spalte, die beim Nehmen einer Markierung aufgezeichnet wurden, innerhalb eines Holds gelesen
++   entry #cue   setzt den Cursor auf eine Markierung zurück und stellt seine Zeile und Spalte wieder her
++       Die Markierung muss eine des aktuellen Holds sein, was ihr Typ aussagt, da nur ein
++       gehaltener Bereich garantiert noch gepuffert ist. Eine Methode, der eine Markierung übergeben
++       wird, nimmt das Token des Cursors davor entgegen:
++       `def rewind(cursor: Cursor[Text, ?]^)(using held: cursor.Held)(mark: Cursor.Mark in held.type)`.
++   entry #hold   führt eine Aktion aus, während der Puffer ab der aktuellen Position festgehalten wird, sodass Markierungen genommen werden können
++       Vom Beginn des äußersten Holds bis zu seinem Ende darf die Kompaktierung nichts nach dem
++       Beginn des Holds verwerfen, sodass jede darin genommene Markierung noch gepuffert ist;
++       verschachtelte Holds teilen die äußere Festhaltung. Holds werden geschlossen und
++       Markierungen freigegeben, wenn der äußerste zurückkehrt. Ein Hold, der einen sehr langen
++       Bereich überspannt, hält diesen ganz im Speicher.
+
+@ 0 5 0 1c3ec395888f650d099864db004b9d10
++   entry #lookahead   führt eine Aktion innerhalb eines Holds aus und setzt den Cursor dorthin zurück, wo er beim Eintritt stand
++       Ein nicht konsumierendes Vorausschauen. Innerhalb der Aktion, der das Token des Cursors so
++       übergeben wird, wie `#hold` es übergibt, können Markierungen genommen werden, und der
++       Cursor wird beim Verlassen unabhängig vom Ergebnis zurückgesetzt, sodass das anschließende
++       Parsen dieselben Elemente sieht. Innerhalb eines äußeren Holds bleiben die äußeren
++       Markierungen erhalten.
+
+% 2 1 0 14e0bbd9b1022ef40602c80aa8e04808
+
+% 3 1 0 1dc2a452ccbd928607523c14f8c47af9
+
+% 0 1 0 1a54513798c566c9110629848a01d1f7
+
+% 0 1 0 190a741a68588d331d851fe7534b522e
+
+% 0 1 0 099963c6acb35bdf0dcb79b8115f38bb
+
+% 1 1 0 0ee33f8e4e20a410133a179ddb921a25
 
 @ 0 41 0 09893bd6f81713c4042baf623247d108
 +   entry .bytes   `Data is Addressable`: Bytes in einem `scala.Array[Byte]`, von einem `ByteArrayOutputStream` gebaut

@@ -29,6 +29,34 @@ jiku 2 language
 +     entry #response   错误响应中发送的消息：详情，或原因的描述
 +   entry .Registry   记录服务器处理函数之处，借给传入 `listen` 的代码块
 
+@ 0 8 0 1a8b2c9fd9b9d0ac0da34aa65adb2251
++         `rewrite` 组合子的目标，正如 `Lsp.Registry` 是服务器端组合子的目标。
++         这里有两层拦截：带类型的重写器（`rewrite.hover`、`rewrite.capabilities`、`rewrite.diagnostics`…）以方法为键，作用于解码后的载荷；原始钩子（`rewrite.outbound`、`rewrite.inbound`）作用于整条消息，包括本库未建模的方法。
++         二者都未覆盖的内容会逐字节转发。
++         它是一种独占能力，被限制在注册代码块之内；组合子通过它的 `update` 方法进行注册，而 `Proxy.run` 在注册结束时把已注册的内容读取一次。
+
+@ 0 34 0 09ee10f0058c113216784cefc4bb0e54
++           `rewrite.hover` 和其他带类型的组合子所构造的东西：`rewrite(json)` 在每次调用时从应用它的循环那里接收一个 `Tactic[Json.Error]`，因此代理所保留的实例本身不持有任何战术，而它无法解码的载荷会原样通过——例如，`null` 悬停信息就作为 `null` 原样转发。
++       entry #rewrite   修改后的载荷，或通过给定战术抛出的 `Json.Error`
++     entry .OutboundHook   `rewrite.outbound` 钩子的类型：从 `(Text, Json)` 到 `Transit`
++         一个捕获集为 `caps.any.only[Durable]` 的函数类型：钩子在会话的整个生命期内被保留，并在监听器上运行，因此它可以捕获监视器（它是持久的），但不能捕获注册它的代码的战术，也不能捕获独占能力。
++         会抛出错误的钩子要自行处理该错误，使用 `safely` 或类似的手段。
++     entry .InboundHook   `rewrite.inbound` 钩子的类型：从 `(Optional[Text], Json)` 到 `Transit`
++         与 `OutboundHook` 有同样的界定。
++     entry .ConnectedHook   `rewrite.connected` 所注册的代码块的类型
++         与 `OutboundHook` 有同样的界定；该代码块在它自己的任务上运行。
++     entry .run   以显式观察者运行代理：即 `Lsp.proxy` 所调用的东西
++         `Proxy.run(upstream, observer)(register)`，其上下文要求与 `Lsp.proxy` 相同。
++         代码块运行一次；然后从代理中读出规则，打开与 `upstream` 的会话，`rewrite.connected` 的代码块在它自己的任务上开始运行，循环从标准输入读取编辑器的消息，直到输入耗尽。
++         编辑器的消息按方法分类，并以它们自己的 id 转发；服务器的消息由一个监听器拦截，它根据每个响应所答复的请求的方法重新确定响应的类型，应用匹配的重写器，并把结果写到标准输出。
++         对代理自己发出的请求（其 id 是 obligatory 创建的字符串）的响应，改为路由给正在等待它的调用者，因此永远不会到达编辑器。
++     entry #results   响应的重写器，按其所答复请求的方法索引
++     entry #notices   通知以及服务器到客户端请求的重写器，按方法索引
++     entry #outbound   注册 `rewrite.outbound` 钩子
++         接受一个 `Lsp.Proxy.OutboundHook`：一个只能捕获持久能力的函数，因为代理会在会话的整个生命期内保留它。
++     entry #inbound   注册 `rewrite.inbound` 钩子，即一个 `Lsp.Proxy.InboundHook`
++     entry #connected   注册 `rewrite.connected` 代码块，即一个 `Lsp.Proxy.ConnectedHook`
+
 @ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
 +   entry .Sessional   打开与 `Lsp.Server` 的会话的 `Sessional` 实例
 
@@ -82,3 +110,24 @@ jiku 2 language
 +     entry #Self   主体：`Lsp.Server`
 +     entry #Result   会话所借出的东西：`Lsp.Connection^`
 +     entry #session   打开通往服务器的通道，把连接借给代码块，之后将其关闭
+
+@ 0 6 0 0db9943c56be1d5408d27d60a1e514d0
++       `.result` 和 `.notification` 是针对没有组合子的方法的逃生舱口，而 `.outbound`、`.inbound` 和 `.connected` 是作用于整条消息的钩子。
++       钩子运行在递送它所修改的消息的那个线程上，这决定了它可以如何使用 `upstream`：参见 `exegesis.upstream`。
+
+@ 1 0 0 00fa85059c91a66b16e6f0fe75791bbc
++       钩子的存活时间超过注册代码块，因此它只能捕获持久的能力——监视器，而不能捕获注册它的代码的任何战术或独占能力。
+
+% 0 1 0 12830276509796da1208059fe10589bc
+
+@ 0 9 0 124eb884184be2c617fd391e665875d8
++ entry .upstream   代理与上游服务器的会话，用于它自己的询问
++     `upstream`（需要作用域中有 `Lsp.Proxy^`）是代理对它所转发到的服务器持有的 `Lsp.Connection`：钩子借此向服务器询问编辑器从未询问过的东西，通常是只有服务器知道的项目状态。
++     答复返回给发出询问的调用者，永远不会到达编辑器。
++     它是一个方法而不是一个值，因为注册在代理有服务器可以通信之前运行：在注册代码块中、但在钩子之外调用它（此时会话还不存在）会导致 panic。
+
+@ 1 0 0 009675eea3dc93220fdd6e13178f9f09
++     调用它并不会使钩子捕获代理：它读取的是代理的会话单元，而后者是一个独立的值。
++     它所抛出的错误，由钩子自行处理。
+
+% 0 1 0 08f7b8c9dcd2d65604466b4582d8faa1

@@ -1,3 +1,65 @@
 jiku 2 language
 
-% 0 1 0 0726c8518459dc581371d5e77a730f03
+@ 0 1 0 196ead2947b21ee91b6fe48c66b1f88f
++ ### Czytanie długiego dokumentu w częściach
+
+@ 0 4 0 1d8662753ee6b9aa1b293b3f9abd807e
++ Długi dokument może być czytany przez kilka wątków naraz. Tam, gdzie się o to poprosi,
++ `read[Json]` tnie dokument na przecinkach na tyle części, ile jest procesorów, każdą część czyta
++ zadanie, a części są łączone w drzewo, jakie utworzyłby jeden parser. Prosi się o to importem, a
++ jego zadania należą do bloku [`supervise`](concurrency.md), w którym dokument jest czytany:
+
+% 2 1 0 0e4fd7bb07ac3303189b0b9c9ed1803f
+
+% 3 1 0 030be29aefa180d91dfd8bf5ae3b158b
+
+% 4 1 0 1b3465ba564456c819907b2b1ed83399
+
+% 5 1 0 0dc9b483546455cc0f48ff7d40086bee
+
+% 6 1 0 09a4e72f905e510d0b6988055b421519
+
+% 0 1 0 1ba6251ad716055c01c485227b9cbe8f
+
+% 0 1 0 19f532f441868b7108f6697527aed148
+
+% 1 1 0 1181b46bb686268d0b7e272acaa15fa7
+
+@ 0 5 0 1198aa1333e990c6148809481596245c
++ Bez importu albo poza blokiem `supervise` cały dokument czyta jeden parser. Wynik jest w obu
++ przypadkach taki sam. Taki sam jest też błąd dla dokumentu, który nie jest poprawnym JSON-em,
++ choć jego znalezienie wymaga drugiego czytania. Dokument krótszy niż 64 kB jest zawsze czytany
++ w całości, ponieważ uruchomienie zadań kosztowałoby więcej, niż one oszczędzają. Przy czterech
++ szybkich procesorach megabajt rekordów jest czytany w około jednej trzeciej czasu, którego
++ potrzebuje jeden parser.
+
+@ 0 1 0 1b9fd3e92f9aa063178e608afe581f38
++ `Json.Parallelism` podaje inną liczbę części albo inną najmniejszą długość części:
+
+% 2 1 0 1f258e33c286abef1d98489cc33d56b4
+
+% 3 1 0 11698b4fda77824f189ffcc7dbaa4013
+
+% 4 1 0 1e46152036633c1a109ea656d19733eb
+
+% 0 1 0 0fb9ea87f35ebbcf0b1ce76d4eb0224d
+
+% 0 1 0 122be381deb3ea3e071349aa600f4a8c
+
+% 0 1 0 047abf8ada75c7630414afe379fa94d6
+
+% 0 1 0 1782bee766a5b7211571edcfa25bc61c
+
+% 1 1 0 11d64ad302ac0de511289402f2b27ea2
+
+@ 0 3 0 0a1e040168e113450bcf1a6153a55acd
++ Dokument jest czytany w częściach ze wszystkich swoich bajtów. `Data` jest już całe na miejscu;
++ źródło, które jest strumieniowane, takie jak plik, jest najpierw gromadzone w jedno `Data`, jeśli
++ import prosi o części, a w przeciwnym razie jest czytane w miarę napływania.
+
+@ 0 5 0 079ba62007b4d8610d5d24a2de7623e8
++ Tylko `read[Json]` i `read[Json.Ast]` czytają w częściach. `read[Play in Json]` czyta jednym
++ parserem, więc długi dokument czyta się w częściach, a potem dekoduje, jako
++ `source.read[Json].as[Play]`. Dokument, którego [pozycje są zapisywane](#source-positions), też
++ czyta jeden parser, podobnie jak tablicę liczb w jednym wierszu: bez cudzysłowu i bez podziału
++ wiersza w pobliżu cięcia nic nie pokazuje, czy cięcie wypada wewnątrz napisu.
