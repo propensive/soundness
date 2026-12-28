@@ -152,7 +152,8 @@ case class Message(texts: List[Text], messages: List[Message] = Nil) derives Dis
       breaks(count - 1)
 
     // `blanks` counts the empty lines since the last one written: they are written only when
-    // another line follows, so that empty lines at the end are dropped.
+    // another line follows, so that empty lines at the end are dropped, and a message with no
+    // text at all is the empty text.
     def recur(start: Int, blanks: Int): Text =
       if start > string.length then buffer() else
         val index = string.indexOf('\n', start)
@@ -168,4 +169,4 @@ case class Message(texts: List[Text], messages: List[Message] = Nil) derives Dis
 
           recur(end + 1, 0)
 
-    if string.isEmpty then "\n".tt else recur(0, 0)
+    recur(0, 0)

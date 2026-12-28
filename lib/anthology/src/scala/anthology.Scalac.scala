@@ -39,7 +39,6 @@ import java.util.function as juf
 import scala.annotation.targetName
 import scala.caps
 import scala.language.adhocExtensions
-import scala.util.control as suc
 
 import dotty.tools.dotc as dtd
 import dotty.tools.dotc.core as dtdc
@@ -276,8 +275,7 @@ object Scalac:
           ( if channel.run(sources, ScalacChannel.listener(process)) then Compiler.Result.Failure
             else Compiler.Result.Success )
 
-      catch case suc.NonFatal(error) =>
-        process.put(Compiler.Result.Crash(error.stackTrace))
+      catch case error: Throwable => process.crash(error)
 
       process
 
@@ -351,7 +349,6 @@ case class Scalac[release <: Scalac.Versions, universe <: Universe] private
           scalacProcess.put
             ( if failed then Compiler.Result.Failure else Compiler.Result.Success )
 
-        catch case suc.NonFatal(error) =>
-          scalacProcess.put(Compiler.Result.Crash(error.stackTrace))
+        catch case error: Throwable => scalacProcess.crash(error)
 
     scalacProcess

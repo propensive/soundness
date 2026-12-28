@@ -34,8 +34,6 @@ package anthology.driver
 
 import java.util.function as juf
 
-import scala.util.control.NonFatal
-
 import dotty.tools.dotc as dtd
 import dotty.tools.dotc.core.Contexts.Context
 import dotty.tools.dotc.interfaces as dtdi
@@ -164,7 +162,9 @@ extends dtd.Driver, juf.BiFunction[Object, juf.Function[Object, Object], Object]
       if !reporter.hasErrors then finish(compiler, run)
       reporter.hasErrors
 
-    catch case NonFatal(error) =>
+    // Whatever ended the run, a fatal error included, may have left the compiler part-way
+    // through it: the next run has a new one.
+    catch case error: Throwable =>
       if warm then rebuild() else Driver.refresh()
       throw error
 
@@ -191,7 +191,10 @@ extends dtd.Driver, juf.BiFunction[Object, juf.Function[Object, Object], Object]
   extends Reporter, UniqueMessagePositions, HideNonSensicalMessages:
     def doReport(diagnostic: Diagnostic)(using Context): Unit =
       val position = diagnostic.position.orElse(null)
-      val file: String = if position == null then "unknown" else position.source.nn.name.nn
+
+      // The source's `path` is the name it was given, whole; its `name` is only the part after
+      // the last slash, which two sources of one compilation may share.
+      val file: String = if position == null then "unknown" else position.source.nn.path.nn
 
       val span: Array[Object] =
         if position == null then Driver.none else

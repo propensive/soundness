@@ -1906,6 +1906,91 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         cc.firstName.as[Text]
       . assert(_ == t"Nick")
 
+    // A block's blank lines are written after its compounds and their children, and where a
+    // document ends inside a compound's children its final line ending belongs to the innermost
+    // block there. A mutation adds no line of its own to the first, and keeps the second at
+    // the end of the document, whatever it puts after that compound or in its place.
+    suite(m"Mutation and the lines which end a subtree"):
+      def changed(source: Text, op: Tel.Mutation.Op): Text = Tel.Mutation(source.read[Tel], op).show
+
+      def compound(keyword: Text, value: Text): Tel.Compound =
+        Tel.Compound(keyword, Array(Tel.Atom.Inline(value, 1)), Unset, Array.empty)
+
+      val seat = compound(t"seat", t"Dover")
+      val earl = compound(t"earl", t"Kent")
+      val king = Tel.Pointer.of(t"king")
+      val duke = Tel.Pointer.of(t"duke")
+
+      test(m"Insert into a compound with no children adds no empty line"):
+        changed(t"king Lear\nduke Albany\n", Tel.Mutation.Op.Insert(king, seat))
+      . assert(_ == t"king Lear\n  seat Dover\nduke Albany\n")
+
+      test(m"Insert into the last compound of a document adds no empty line"):
+        changed(t"king Lear\nduke Albany\n", Tel.Mutation.Op.Insert(duke, seat))
+      . assert(_ == t"king Lear\nduke Albany\n  seat Dover\n")
+
+      test(m"Insert into a nested compound with no children adds no empty line"):
+        val pointer = Tel.Pointer.Empty / (t"court", 0) / (t"king", 0)
+        val source = t"court\n  king Lear\n  duke Albany\nheath\n"
+        changed(source, Tel.Mutation.Op.Insert(pointer, seat))
+      . assert(_ == t"court\n  king Lear\n    seat Dover\n  duke Albany\nheath\n")
+
+      test(m"Insert into a compound keeps the blank line which follows it"):
+        changed(t"king Lear\n\nduke Albany\n", Tel.Mutation.Op.Insert(king, seat))
+      . assert(_ == t"king Lear\n  seat Dover\n\nduke Albany\n")
+
+      test(m"Insert into a compound of a document with no final line ending adds none"):
+        changed(t"king Lear\nduke Albany", Tel.Mutation.Op.Insert(duke, seat))
+      . assert(_ == t"king Lear\nduke Albany\n  seat Dover")
+
+      test(m"Insert into an empty document ends it with a line ending"):
+        changed(t"", Tel.Mutation.Op.Insert(Tel.Pointer.Empty, seat))
+      . assert(_ == t"seat Dover\n")
+
+      val ended = t"king Lear\nduke Albany\n  seat Dover\n"
+
+      test(m"Insert after a compound whose child ends the document keeps the ending"):
+        changed(ended, Tel.Mutation.Op.Insert(Tel.Pointer.Empty, earl))
+      . assert(_ == t"king Lear\nduke Albany\n  seat Dover\nearl Kent\n")
+
+      test(m"Insert into the group of a compound whose child ends the document"):
+        changed(ended, Tel.Mutation.Op.Insert(Tel.Pointer.Empty, compound(t"duke", t"Cornwall")))
+      . assert(_ == t"king Lear\nduke Albany\n  seat Dover\nduke Cornwall\n")
+
+      test(m"Insert after a compound whose grandchild ends the document"):
+        val source = t"court\n  king Lear\n    seat Dover\n"
+        changed(source, Tel.Mutation.Op.Insert(Tel.Pointer.of(t"court"), earl))
+      . assert(_ == t"court\n  king Lear\n    seat Dover\n  earl Kent\n")
+
+      test(m"Insert keeps the blank lines at the end of a document at its end"):
+        val source = t"king Lear\nduke Albany\n  seat Dover\n\n"
+        changed(source, Tel.Mutation.Op.Insert(Tel.Pointer.Empty, earl))
+      . assert(_ == t"king Lear\nduke Albany\n  seat Dover\nearl Kent\n\n")
+
+      test(m"InsertAfter a compound whose child ends the document keeps the ending"):
+        changed(ended, Tel.Mutation.Op.InsertAfter(duke, earl))
+      . assert(_ == t"king Lear\nduke Albany\n  seat Dover\nearl Kent\n")
+
+      test(m"InsertIntoBlock after a compound whose child ends the document"):
+        changed(ended, Tel.Mutation.Op.InsertIntoBlock(Tel.Pointer.Empty, 0, earl))
+      . assert(_ == t"king Lear\nduke Albany\n  seat Dover\nearl Kent\n")
+
+      test(m"Delete of a compound whose child ends the document keeps the ending"):
+        changed(ended, Tel.Mutation.Op.Delete(duke))
+      . assert(_ == t"king Lear\n")
+
+      test(m"Delete of the only compound, whose child ends the document, leaves nothing"):
+        changed(t"duke Albany\n  seat Dover\n", Tel.Mutation.Op.Delete(duke))
+      . assert(_ == t"")
+
+      test(m"Replace of a compound whose child ends the document keeps the ending"):
+        changed(ended, Tel.Mutation.Op.Replace(duke, compound(t"duke", t"Cornwall")))
+      . assert(_ == t"king Lear\nduke Cornwall\n")
+
+      test(m"SetFlag as a child of the last compound keeps the document's ending"):
+        changed(ended, Tel.Mutation.Op.SetFlag(duke, t"absent"))
+      . assert(_ == t"king Lear\nduke Albany\n  seat Dover\n  absent\n")
+
     suite(m"Mutation primitives"):
       def doc(source: String): Tel = source.tt.read[Tel]
 

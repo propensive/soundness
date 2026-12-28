@@ -135,9 +135,15 @@ object Tests extends Suite("messages", m"Fulminate Tests"):
 
       def unwrapped(string: String): Boolean = m"".unwrap(string).s == reference(string)
 
-      test(m"An empty string"):
-        unwrapped("")
-      . assert(_ == true)
+      // The regular expressions gave a line break for the empty string, the one input whose
+      // empty line at the end they kept.
+      test(m"An empty string is empty"):
+        m"".unwrap("").s
+      . assert(_ == "")
+
+      test(m"A message with no text renders as the empty text"):
+        m"".text
+      . assert(_ == t"")
 
       test(m"Lines are joined by a space"):
         m"".unwrap("To be, or not to be,\n  that is the question").s

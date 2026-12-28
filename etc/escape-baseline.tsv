@@ -141,7 +141,7 @@ lib/denominative/src/core/denominative.Definable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/denominative/src/core/denominative.Terminable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	6	0	0	0	0	0
 lib/denominative/src/core/denominative.Vacuiscible.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0
 lib/denominative/src/test/denominative_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
-lib/digression/src/core/digression.StackTrace.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0
+lib/digression/src/core/digression.StackTrace.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 lib/dissonance/src/core/dissonance.Diff.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0
 lib/dissonance/src/core/dissonance.Redraft.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/dissonance/src/core/dissonance_core.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0
@@ -431,7 +431,7 @@ lib/probably/src/core-jvm/probably.Workforce.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Entry.scala	0	0	3	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Harness.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Probing.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/probably/src/core/probably.Report.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	2	0	0	0	0	0	0	0	0
+lib/probably/src/core/probably.Report.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	1	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Runner.scala	1	0	6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Tag.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/probably/src/events/probably.Streamer.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
