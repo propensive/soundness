@@ -77,6 +77,20 @@ object Node:
       case _: java.io.IOException   => Unset
       case _: NumberFormatException => Unset
 
+  // The proposals a module of Scala.js's uses which the `node` on the path still has behind a
+  // flag. A release in which a proposal has shipped forgets its flag, and refuses to start when
+  // it is given one it does not know, so `node` is asked which it has.
+  lazy val proposals: List[Text] =
+    try
+      val process = ProcessBuilder("node", "--v8-options").redirectErrorStream(true).nn.start().nn
+      val known = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").nn
+      process.waitFor()
+
+      List(t"--experimental-wasm-exnref", t"--experimental-wasm-imported-strings").filter: flag =>
+        known.contains(flag.s+" ")
+
+    catch case _: java.io.IOException => Nil
+
   // Nothing finds a class by its name in a linked script, so the script's entry point is
   // compiled with each quote: it reads the form the values cross in from the file it is given,
   // and writes the form the result crosses in to another, since what the staged code prints is
@@ -122,10 +136,7 @@ extends SjsirRig:
       if wasm then
         jnf.Files.writeString(linked.resolveSibling("package.json"), """{"type": "module"}""")
 
-      // The proposals a module of Scala.js's uses, which Node has behind flags.
-      val proposals: List[Text] =
-        if wasm then List(t"--experimental-wasm-exnref", t"--experimental-wasm-imported-strings")
-        else Nil
+      val proposals: List[Text] = if wasm then Node.proposals else Nil
 
       exchange(input, t"node"): (sent, returned) =>
         List(t"node") + proposals + flags + List(script.tt, sent, returned)
