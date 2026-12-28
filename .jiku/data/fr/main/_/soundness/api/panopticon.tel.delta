@@ -1,19 +1,19 @@
 jiku 2 language
 
 @ 0 7 0 0cc8ea4b2e58902b0c98b7ada93c5fdb
-+     Une étape de champ requiert une `Lens` pour ce nom et ce type : pour une case class,
-+     `Optic.deref` en génère une, et un format en fournit une qui lui est propre. Une étape entre
-+     parenthèses requiert un `Optical` pour le parcours et la collection : des `Ordinal` sur `List`
-+     et `Sequence`, une clé ou un `Filter` de clés sur une `Map`, `Each` et un `Filter` d'éléments
-+     sur une `List`, et tout ce que définit un format. Au sein d'une affectation, `prior` est la
-+     valeur remplacée. Le côté droit peut être de n'importe quel type `Coercible` vers la cible :
-+     son propre type ou un sous-type, ou un type doté d'une `Conversion` dans la portée.
++       Une étape de champ requiert une `Lens` pour ce nom et ce type : pour une case class,
++       `Optic.deref` en génère une, et un format en fournit une qui lui est propre. Une étape entre
++       parenthèses requiert un `Optical` pour le parcours et la collection : des `Ordinal` sur `List`
++       et `Sequence`, une clé ou un `Filter` de clés sur une `Map`, `Each` et un `Filter` d'éléments
++       sur une `List`, et tout ce que définit un format. Au sein d'une affectation, `prior` est la
++       valeur remplacée. Le côté droit peut être de n'importe quel type `Coercible` vers la cible :
++       son propre type ou un sous-type, ou un type doté d'une `Conversion` dans la portée.
 
 @ 0 4 0 027ac3f129234e9010564a0f149c9be2
-+     La macro regroupe les mises à jour qui partagent un préfixe de chemin, si bien que la structure le long de ce préfixe
-+     n'est reconstruite qu'une fois, quel que soit le nombre de champs qui changent en dessous ; là où une étape n'est ni
-+     un champ ni un parcours singleton (un `Filter`), elle applique à la place chaque mise à jour tour à tour. Un chemin
-+     qui nomme un champ que le type n'a pas est une erreur de compilation, _`Type` has no field `name`; its fields are …_.
++       La macro regroupe les mises à jour qui partagent un préfixe de chemin, si bien que la structure le long de ce préfixe
++       n'est reconstruite qu'une fois, quel que soit le nombre de champs qui changent en dessous ; là où une étape n'est ni
++       un champ ni un parcours singleton (un `Filter`), elle applique à la place chaque mise à jour tour à tour. Un chemin
++       qui nomme un champ que le type n'a pas est une erreur de compilation, _`Type` has no field `name`; its fields are …_.
 
 @ 0 5 0 0107224d152145b50aaeaab6746cfac7
 +       - `ordinalList` et `ordinalSequence` : un `Ordinal` choisit un élément d'une

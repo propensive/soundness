@@ -108,6 +108,16 @@ jiku 2 language
 +         `Decodable in Wasm`'ını kullanır. Bir `result` ya da void fonksiyon dışında herhangi bir şeyden `Unit` istemek
 +         _xenophile: `invoke[Unit]` requires a WIT `result<…>` or void function_ hatasıdır.
 
+@ 0 8 0 1530b374472d432101837a2b56714a99
++ entry .enumEntry   bir `enum class` girdisinin cephesi, adıyla: `enumEntry[T]("NAME")`
++     `enumEntry[kotlin.text.RegexOption]("IGNORE_CASE")`, girdi için bir `Facade over RegexOption`'dır;
++     enum türünün beklendiği her yerde kullanılabilir — örneğin bir kurucu ya da metot argümanı
++     olarak. Ad bir literal'dir ve metadatanın bildirdiği girdilere karşı denetlenir: bilinmeyen
++     bir ad, gerçek girdileri listeleyen bir derleme hatasıdır, _xenophile: kotlin.text.RegexOption has no
++     entry IGNORE_CAES; its entries are: IGNORE_CASE, MULTILINE, …_. Metodun adı `entry` değil
++     `enumEntry`'dir, çünkü `entry` başka bir kütüphane tarafından zaten `soundness`'e dışa
++     aktarılmaktadır ve aksi hâlde bir joker içe aktarma bu çakışmayı sınıf yolu sırasına göre çözerdi.
+
 @ 0 8 0 19bdcb47c2105b9219485720894e4737
 +       `Kotlin`, tanımları bir metin dosyası değil, Kotlin derleyicisinin her sınıf dosyasına yazdığı
 +       `@Metadata` ek açıklaması olan `Ecosystem`'dir. `#Grammar`'ı

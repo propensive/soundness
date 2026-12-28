@@ -57,7 +57,8 @@ jiku 2 language
 +         que `#runner` puisse être un `inline given` qui le lit ; le corps d'une suite atteint
 +         l'exécuteur par `#runner`, et un hôte par `#invoke`.
 
-% 4 1 0 19d8e6e02fb8768105d958f41a893ae9
+@ 4 1 0 19d8e6e02fb8768105d958f41a893ae9
++         import probably.TestEvent
 
 @ 0 1 0 008426aaf33e70fc06af85ad25b3623e
 + entry .Impromptu

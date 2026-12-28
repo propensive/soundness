@@ -222,8 +222,7 @@ jiku 2 language
 @ 0 3 0 08544941b1cd23880d1432048c2588c7
 +       不导入时，两个文档在它们的值相等时相等，
 +       无论键的顺序如何，也无论数字如何书写。
-+   entry .representationalJsonEquality   按表示方式的 `Json is Discernible`：数字按其保存的形式比较，
-+   对象的键按顺序比较
++   entry .representationalJsonEquality   按表示方式的 `Json is Discernible`：数字按其保存的形式比较，对象的键按顺序比较
 
 @ 0 1 0 1a44eb1b735f3f96025b09c76ca22f74
 + entry .postables   把 `Json` 作为 `application/json` 请求正文发送
@@ -240,8 +239,7 @@ jiku 2 language
 @ 0 3 0 016bec06be1bf3d61aa9d836a64f42df
 +       `jacinta.http`。
 +       JSON 不保留任何特征签名，因此匹配只是可能成立，而非确定无疑。
-+   entry .jsonDetectable   `"application/json" is Detectable`：
-+   空白之后的第一个字节是 `{` 或 `[` 的内容
++   entry .jsonDetectable   `"application/json" is Detectable`：空白之后的第一个字节是 `{` 或 `[` 的内容
 +       仅为一个字符串、数字或字面量的文档不会被识别。
 
 @ 0 1 0 1b1184b415bfd3831b6d71e749d9c5dd

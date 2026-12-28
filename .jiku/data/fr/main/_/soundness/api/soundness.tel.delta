@@ -42,21 +42,25 @@ jiku 2 language
 +     d'alias paramétré et de `val` stable pour les mêmes raisons que `List`.
 
 @ 0 5 0 0d92b143ff3cb69708f895d39adeee4b
-+     Au moyen de l'instance `Definable` du receveur : `xs.define(Sec, 9)` sur une
-+     `Sequence`, `map.define(key, value)` sur une `Map`. Des ordinaux hors limites laissent
-+     le conteneur inchangé, et une clé absente ajoute une entrée. Redéclarée dans le
-+     package parapluie car sa preuve est une clause `using` dépendante en tête. Une `Map`
-+     est copiée en entier ; y définir une clé exige donc `dysasymptotics.linearEdit`.
++   detail
++       Au moyen de l'instance `Definable` du receveur : `xs.define(Sec, 9)` sur une
++       `Sequence`, `map.define(key, value)` sur une `Map`. Des ordinaux hors limites laissent
++       le conteneur inchangé, et une clé absente ajoute une entrée. Redéclarée dans le
++       package parapluie car sa preuve est une clause `using` dépendante en tête. Une `Map`
++       est copiée en entier ; y définir une clé exige donc `dysasymptotics.linearEdit`.
 
-% 0 1 0 0cb165a6684c46b51740b134468f5287
+@ 0 1 0 0cb165a6684c46b51740b134468f5287
++       import dysasymptotics.linearEdit
 
 @ 0 3 0 15d74c5e2afb1b6a14f4b3cfd385dbed
-+     Au moyen de l'instance `Omissible` du receveur : `map.omit(key)` retire une entrée, et une
-+     clé absente laisse la map telle qu'elle était. Redéclarée dans le package parapluie car sa
-+     preuve est une clause `using` dépendante en tête. Exige `dysasymptotics.linearEdit`.
++   detail
++       Au moyen de l'instance `Omissible` du receveur : `map.omit(key)` retire une entrée, et une
++       clé absente laisse la map telle qu'elle était. Redéclarée dans le package parapluie car sa
++       preuve est une clause `using` dépendante en tête. Exige `dysasymptotics.linearEdit`.
 
 @ 0 4 0 1e8c6569ca0cb8120b711ff0f361c27d
-+     Un objet de redirecteurs vers `parasite.threads` : `platformThreads`, `virtualThreads`,
-+     `adaptiveThreads`, `pooledThreads`, `stackThreads` et `javascriptThreads`, documentés
-+     sur la page de parasite. C'est un objet, et non un package, comme celui de parasite :
-+     ses givens sont des capacités, qui doivent résider dans un objet.
++   detail
++       Un objet de redirecteurs vers `parasite.threads` : `platformThreads`, `virtualThreads`,
++       `adaptiveThreads`, `pooledThreads`, `stackThreads` et `javascriptThreads`, documentés
++       sur la page de parasite. C'est un objet, et non un package, comme celui de parasite :
++       ses givens sont des capacités, qui doivent résider dans un objet.

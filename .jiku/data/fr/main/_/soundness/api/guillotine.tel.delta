@@ -6,16 +6,16 @@ jiku 2 language
 +     exécutées, chaînées et lues comme des types
 
 @ 0 10 0 03e8ca897e03221d0014cc68f1052d76
-+     Une valeur substituée est échappée selon la position où elle se trouve. Hors guillemets, un `Text` est
-+     exactement un argument quel que soit son contenu, et une `List[Text]` donne un argument par élément (une
-+     liste vide n'en apporte aucun) ; entre guillemets, les éléments d'une liste sont joints par des espaces en
-+     l'unique argument que délimitent les guillemets. Une valeur adjacente à du texte littéral s'y joint (`${a}x`
-+     donne `ax`). Une `Command` se substitue sous forme de ses arguments, de sorte que `sh"sh -c '$inner'"` passe
-+     une commande interne à un shell en un seul argument. Tout autre type se substitue via une instance
-+     `Parameterizable` — `Pid` se rend comme `↯42`, et tout ce qui est `Encodable in Text` (un `Path`, une URL)
-+     comme son encodage — et un type qui n'en a pas est une erreur de compilation, _a `T` cannot be substituted
-+     into a command: its type needs an instance of `Parameterizable`_. La sélection d'un membre `val` d'une
-+     classe englobante (`$config.host`) ne peut pas être substituée ; liez-la d'abord à une valeur locale.
++       Une valeur substituée est échappée selon la position où elle se trouve. Hors guillemets, un `Text` est
++       exactement un argument quel que soit son contenu, et une `List[Text]` donne un argument par élément (une
++       liste vide n'en apporte aucun) ; entre guillemets, les éléments d'une liste sont joints par des espaces en
++       l'unique argument que délimitent les guillemets. Une valeur adjacente à du texte littéral s'y joint (`${a}x`
++       donne `ax`). Une `Command` se substitue sous forme de ses arguments, de sorte que `sh"sh -c '$inner'"` passe
++       une commande interne à un shell en un seul argument. Tout autre type se substitue via une instance
++       `Parameterizable` — `Pid` se rend comme `↯42`, et tout ce qui est `Encodable in Text` (un `Path`, une URL)
++       comme son encodage — et un type qui n'en a pas est une erreur de compilation, _a `T` cannot be substituted
++       into a command: its type needs an instance of `Parameterizable`_. La sélection d'un membre `val` d'une
++       classe englobante (`$config.host`) ne peut pas être substituée ; liez-la d'abord à une valeur locale.
 
 % 0 1 0 1624c266ab94934f07d198365c5248c8
 

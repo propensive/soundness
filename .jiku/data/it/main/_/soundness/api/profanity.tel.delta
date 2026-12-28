@@ -80,7 +80,7 @@ jiku 2 language
 +       riga nuova sotto il testo quando gli si risponde.
 +   entry #before   chiamato una volta prima che sia disegnato il primo stato; per impostazione predefinita non fa nulla
 +   entry #render   disegna uno stato, dato lo stato disegnato prima di esso, se c'è
-+   entry #after   chiamato una volta che al widget si è risposto o è stato annullato, con lo stato in cui è terminato; per impostazione predefinita non fa nulla
++   entry #after   chiamato quando al widget si è risposto o è stato annullato, con lo stato in cui è terminato; per impostazione predefinita non fa nulla
 +   entry #result   la risposta data da uno stato finale
 +   entry #submits   se un evento invia il widget nel suo stato corrente; per impostazione predefinita, `Enter`
 +   entry #react   cambia lo stato in risposta a un evento prima che il widget lo veda; per impostazione predefinita, nulla

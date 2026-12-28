@@ -14,8 +14,7 @@ jiku 2 language
 +         label sRGB 中的颜色
 
 @ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
-+   entry .chromatic   任何可转换为 `Srgb` 的颜色都是 `Chromatic` 的：
-+   一个供终端和图像使用的 24 位 `Chroma`
++   entry .chromatic   任何可转换为 `Srgb` 的颜色都是 `Chromatic` 的：一个供终端和图像使用的 24 位 `Chroma`
 +       转换为 `Srgb`，并把每个通道缩放到 `0`–`255`，截断取整（`0.5` 为 `127`）。
 +       正因如此，`e"${WebColors.Red}(text)"` 才能为终端文本着色，
 +       `Fg(WebColors.Red)` 才能直接接受颜色。

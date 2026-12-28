@@ -243,7 +243,7 @@ jiku 2 language
 +     entry .Sequential   setiap dokumen dibaca utuh, oleh satu parser
 +     entry .grain   panjang terkecil sebuah bagian, kecuali bila yang lain diberikan: 32 kB
 +         Dokumen yang lebih pendek dari dua grain dibaca utuh.
-+     entry .apply   sebuah `Parallelism` dengan paling banyak `parts` bagian, tidak ada yang lebih pendek dari `grain`, yang tugas-tugasnya milik `Monitor` dalam cakupan
++     entry .apply   sebuah `Parallelism` dengan paling banyak `parts` bagian, tak ada yang lebih pendek dari `grain`, yang tugas-tugasnya milik `Monitor` dalam cakupan
 +         `parts` adalah jumlah prosesor kecuali bila diberikan, dan `grain` adalah
 +         `Json.Parallelism.grain`. Sebuah dokumen dibaca dalam bagian sebanyak grain yang
 +         dimilikinya, jika jumlah itu lebih sedikit dari `parts`.

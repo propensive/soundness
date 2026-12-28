@@ -45,7 +45,8 @@ jiku 2 language
 +         un analyseur qui lève à l'exécution signale donc la même erreur à la compilation.
 
 @ 0 4 0 070f33891c2ca51808704325174609d7
-+     Pour les implémentations de macros, avec `Quotes` dans la portée. Les surcharges de `halt` qui ne
-+     prennent pas d'`Error` — `warn(message)`, `warn(message, position)`, `warn(module, number, message)`
-+     et `warn(module, number, reason, message)`, les deux dernières aussi avec une `position` — avec
-+     `report.warning` à la place de `report.errorAndAbort` ; l'expansion se poursuit donc.
++   detail
++       Pour les implémentations de macros, avec `Quotes` dans la portée. Les surcharges de `halt` qui ne
++       prennent pas d'`Error` — `warn(message)`, `warn(message, position)`, `warn(module, number, message)`
++       et `warn(module, number, reason, message)`, les deux dernières aussi avec une `position` — avec
++       `report.warning` à la place de `report.errorAndAbort` ; l'expansion se poursuit donc.

@@ -13,10 +13,11 @@ jiku 2 language
 % 0 1 0 02c3594ef2cdad5d0b822259a231de67
 
 @ 0 4 0 0b6c151d22b1671d159a24ed1de381f8
-+       Nécessite une instance `Form is Perceptual in Model`, que les objets compagnons fournissent pour les
-+       paires listées sous `Color`, et, pour `Xyz` ou `Cielab` en source ou en cible (sauf de `Xyz` vers
-+       `Srgb`), une `Colorimetry` dans la portée. Convertir une couleur vers son propre modèle est
-+       l'identité. Le résultat est le type concret de la cible, de sorte que `to[Hsl].rotate(…)` s'enchaîne.
++     detail
++         Nécessite une instance `Form is Perceptual in Model`, que les objets compagnons fournissent pour les
++         paires listées sous `Color`, et, pour `Xyz` ou `Cielab` en source ou en cible (sauf de `Xyz` vers
++         `Srgb`), une `Colorimetry` dans la portée. Convertir une couleur vers son propre modèle est
++         l'identité. Le résultat est le type concret de la cible, de sorte que `to[Hsl].rotate(…)` s'enchaîne.
 
 % 0 1 0 13e9d51f872cc51e0ab25a948659a833
 
@@ -33,8 +34,9 @@ jiku 2 language
 +       avec `base3` sur `base03` pour la variante sombre et l'inverse pour la claire.
 
 @ 0 2 0 160e2b6c94441abe179d96b17421c79a
-+       Nécessite un given `Brightness` — `luminosity.darkBrightness` ou `luminosity.lightBrightness` — et son
-+       type est `Theme`, de sorte que les seize couleurs nommées ne sont pas accessibles par son intermédiaire.
++     detail
++         Nécessite un given `Brightness` — `luminosity.darkBrightness` ou `luminosity.lightBrightness` — et son
++         type est `Theme`, de sorte que les seize couleurs nommées ne sont pas accessibles par son intermédiaire.
 
 % 0 1 0 0e105bf90a426fa60d8de8d3d8195357
 

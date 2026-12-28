@@ -33,23 +33,27 @@ jiku 2 language
 +         travers l'extension générique — le nœud étant rendu par son `toString`.
 
 @ 2 1 0 19a4d0daaafa3812077e48e90310955e
-+       Requiert `Dysasymptotic.LinearEdit`.
++     detail
++         Requiert `Dysasymptotic.LinearEdit`.
 
 @ 0 5 0 073991448be46934152928ab6689cf07
-+       `from` dépend de `to`. La seule façon pour une arête de fermer un cycle est que `to` atteigne déjà
-+       `from` (ou que `from == to`), ce que vérifie une recherche dans ce qu'atteint `to` — si bien que
-+       le coût est la taille de cet ensemble atteignable. Le graphe est ensuite copié, ce qui requiert
-+       `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). Une nouvelle cible devient un
-+       nœud. Le résultat est un `Dag` ; `+` est la forme non vérifiée, qui renvoie un `Digraph`.
++     detail
++         `from` dépend de `to`. La seule façon pour une arête de fermer un cycle est que `to` atteigne déjà
++         `from` (ou que `from == to`), ce que vérifie une recherche dans ce qu'atteint `to` — si bien que
++         le coût est la taille de cet ensemble atteignable. Le graphe est ensuite copié, ce qui requiert
++         `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). Une nouvelle cible devient un
++         nœud. Le résultat est un `Dag` ; `+` est la forme non vérifiée, qui renvoie un `Digraph`.
 
-% 5 1 0 155b5a866342eeaa05e1b6b66b516605
+@ 5 1 0 155b5a866342eeaa05e1b6b66b516605
++         import dysasymptotics.linearEdit
 
 @ 1 1 0 1eaff2359afa83d11de91056b84988cf
-+       Requiert `Dysasymptotic.LinearEdit`.
++         Requiert `Dysasymptotic.LinearEdit`.
 
 @ 0 2 0 0f090472b634427b068a7c9c303b6ed5
-+       Inchangé si l'arête n'y était pas. Retirer une arête ne peut pas créer de cycle, si
-+       bien que le résultat est un `Dag`. Requiert `Dysasymptotic.LinearEdit`.
++     detail
++         Inchangé si l'arête n'y était pas. Retirer une arête ne peut pas créer de cycle, si
++         bien que le résultat est un `Dag`. Requiert `Dysasymptotic.LinearEdit`.
 
 @ 0 3 0 041bdc840037d8ef1ce736a3cc1606c8
 +     detail
@@ -76,16 +80,20 @@ jiku 2 language
 +         `dendrology` rend le résultat.
 
 @ 2 1 0 17f05ae9e88c3cbb1dd682bdff13abbf
-+       Requiert `Dysasymptotic.LinearEdit`.
++     detail
++         Requiert `Dysasymptotic.LinearEdit`.
 
 @ 0 1 0 12a9e6acc3844629053b6e3d59380bb4
-+       Une nouvelle cible devient un nœud. `+` prend l'arête sous forme de paire. Requiert `Dysasymptotic.LinearEdit`.
++     detail
++         Une nouvelle cible devient un nœud. `+` prend l'arête sous forme de paire. Requiert `Dysasymptotic.LinearEdit`.
 
 @ 1 1 0 1d2d3fbf46591bd808f5c197751941a3
-+       Requiert `Dysasymptotic.LinearEdit`.
++     detail
++         Requiert `Dysasymptotic.LinearEdit`.
 
 @ 1 1 0 0496d3c94316e1b90eb8025935a237cd
-+       Requiert `Dysasymptotic.LinearEdit`.
++     detail
++         Requiert `Dysasymptotic.LinearEdit`.
 
 @ 0 7 0 1ca8bff7324816471ed9d21f7f0ab8e6
 +     detail

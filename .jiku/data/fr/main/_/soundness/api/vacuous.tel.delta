@@ -23,14 +23,16 @@ jiku 2 language
 +       name.let(_.upper)                 // Optional[Text]: t"HAMLET"
 +       name.let(_.keep(1)).let(initial)  // Optional[Char]: 'H', with no nesting
 
-% 0 1 0 0a218052f5cc870a0f9aebd566abe041
+@ 0 1 0 0a218052f5cc870a0f9aebd566abe041
++       name.lay(0)(_.length)   // 6
 
 @ 0 6 0 1b9eafd87b5374d60ddccbec1afa82b4
-+     `optimizable[optional](present)(value)` vaut `value` lorsque le `Boolean` `present` est vrai
-+     et `Unset` sinon, et les deux arguments sont inlinés. Lorsque le résultat est
-+     immédiatement consommé par `or(fallback)`, la macro `or` réécrit l'application de sorte que
-+     `fallback` se tienne là où était l'`Unset` et qu'aucun `Optional` intermédiaire ne soit
-+     construit : l'`apply` indexé de concordance l'utilise afin que `xs(index).or(fallback)` lise
-+     la case avec le repli en main. Du code de bibliothèque ; un programme n'en a guère l'usage.
++   detail
++       `optimizable[optional](present)(value)` vaut `value` lorsque le `Boolean` `present` est vrai
++       et `Unset` sinon, et les deux arguments sont inlinés. Lorsque le résultat est
++       immédiatement consommé par `or(fallback)`, la macro `or` réécrit l'application de sorte que
++       `fallback` se tienne là où était l'`Unset` et qu'aucun `Optional` intermédiaire ne soit
++       construit : l'`apply` indexé de concordance l'utilise afin que `xs(index).or(fallback)` lise
++       la case avec le repli en main. Du code de bibliothèque ; un programme n'en a guère l'usage.
 
 % 0 1 0 13b4a5606f4224510e46f4e3c7ef794a

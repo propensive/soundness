@@ -23,13 +23,14 @@ jiku 2 language
 +         case class, `Dsv(data, columns)` ou `Dsv(data, columns, headings)`.
 
 @ 0 7 0 0af38d622b2f361209adb73c53c4f779
-+       Chaque champ prend autant de cellules que son étendue (`Spannable`) : une pour un champ
-+       `Decodable in Text`, et la somme des étendues de ses propres champs pour une case class
-+       imbriquée. Selon un format à en-tête, chaque champ est plutôt trouvé par la colonne qui porte
-+       son nom, orthographié exactement comme le champ, et un champ dont la colonne est absente reçoit
-+       une ligne vide, de sorte qu'un champ `Optional` vaut `Unset`. Sous une stratégie cumulative,
-+       chaque champ est décodé à l'intérieur d'un `focus(Sheet.Cell(…))`, et l'enregistrement n'est
-+       construit que si chaque champ s'est décodé sans erreur.
++     detail
++         Chaque champ prend autant de cellules que son étendue (`Spannable`) : une pour un champ
++         `Decodable in Text`, et la somme des étendues de ses propres champs pour une case class
++         imbriquée. Selon un format à en-tête, chaque champ est plutôt trouvé par la colonne qui porte
++         son nom, orthographié exactement comme le champ, et un champ dont la colonne est absente reçoit
++         une ligne vide, de sorte qu'un champ `Optional` vaut `Unset`. Sous une stratégie cumulative,
++         chaque champ est décodé à l'intérieur d'un `focus(Sheet.Cell(…))`, et l'enregistrement n'est
++         construit que si chaque champ s'est décodé sans erreur.
 
 @ 0 1 0 1cfc5b6ac1aa9d9f0deb7c518d55d602
 +       entry #number

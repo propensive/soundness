@@ -9,7 +9,6 @@ jiku 2 language
 + entry .Draft   덧붙인 조각들로 아직 쓰이고 있는 텍스트 값
 
 @ 0 6 0 09ae7ebdd42b03460c96fbe68bf82bd6
-+   detail
 +       `Draft[textual]`는 `TextBuilder`, 그리고 Gossamer의 `Ascii.Builder`, `Writing.Builder`와
 +       다른 텍스트 타입의 빌더들 뒤에 있는 추상 클래스이며, 각 빌더는 그 타입의
 +       `Textual#builder`에서 얻습니다. 조각은 `#append`(그 타입의 값, 또는 `Char` 하나)로

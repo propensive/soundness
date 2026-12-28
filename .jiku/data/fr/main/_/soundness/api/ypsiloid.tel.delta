@@ -18,9 +18,10 @@ jiku 2 language
 +   entry .doubleEncodable   `Double is Encodable in Yaml` : un scalaire décimal, avec `.inf` et `.nan` écrits comme le fait YAML
 
 @ 0 3 0 0c242367ce1fea5b1d1da7f842c151d4
-+         Deux analyses du même texte sont des instances de tableau différentes ; cette méthode les compare
-+         par leur contenu, les entrées d'un mapping dans l'ordre, là où `==` sur un `Yaml` ignore leur ordre.
-+         Les nombres se comparent par sorte et par valeur, si bien que `Integer(1)` et `Decimal(1.0)` ne sont pas égaux.
++       detail
++           Deux analyses du même texte sont des instances de tableau différentes ; cette méthode les compare
++           par leur contenu, les entrées d'un mapping dans l'ordre, là où `==` sur un `Yaml` ignore leur ordre.
++           Les nombres se comparent par sorte et par valeur, si bien que `Integer(1)` et `Decimal(1.0)` ne sont pas égaux.
 
 @ 0 6 0 0d477d2780fff84f0b6228c5d27f70ba
 +       detail

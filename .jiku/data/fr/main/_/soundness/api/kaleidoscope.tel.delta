@@ -43,8 +43,8 @@ jiku 2 language
 +         compilation.
 
 @ 0 5 0 0eca94296e9bf7c50fe537b2b5237096
-+       L'analyseur rejette un groupe non fermé, une `)` isolée, une classe de caractères vide `[]`, une
-+       répétition `{n,m}` mal formée, un maximum inférieur au minimum ou égal à zéro, et un groupe
-+       capturé à l'intérieur d'un groupe répété (`Uncapturable`), qui ne peut pas lier un ensemble fixe
-+       de variables. La macro `r"…"` vérifie ensuite l'ensemble avec `java.util.regex.Pattern`, et
-+       signale tout autre rejet comme `InvalidPattern` ; `parse` lui-même ne fait pas cette vérification.
++         L'analyseur rejette un groupe non fermé, une `)` isolée, une classe de caractères vide `[]`, une
++         répétition `{n,m}` mal formée, un maximum inférieur au minimum ou égal à zéro, et un groupe
++         capturé à l'intérieur d'un groupe répété (`Uncapturable`), qui ne peut pas lier un ensemble fixe
++         de variables. La macro `r"…"` vérifie ensuite l'ensemble avec `java.util.regex.Pattern`, et
++         signale tout autre rejet comme `InvalidPattern` ; `parse` lui-même ne fait pas cette vérification.

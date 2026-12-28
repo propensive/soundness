@@ -81,8 +81,7 @@ jiku 2 language
 +   entry .packedSetDecodable   prelude `Set`'i için paketlenmiş çözücü
 +   entry .packedSequenceEncodable   `Packable` öğelerden oluşan prelude `Sequence`'i için paketlenmiş kodlayıcı
 +   entry .packedSequenceDecodable   prelude `Sequence`'i için paketlenmiş çözücü
-+   entry .intArrayEncodable   `List` biçimiyle aynı baytlara sahip, paketlenmiş bir alan olarak
-+   dondurulmuş bir `Array[Int]^{}`
++   entry .intArrayEncodable   `List` biçimiyle aynı baytlara sahip, paketlenmiş bir alan olarak dondurulmuş bir `Array[Int]^{}`
 +       Paketlenebilir skalerlerden oluşan dondurulmuş bir dizi, tekrarlı bir sayısal alanın
 +       kutulanmamış temsilidir: üretilen bir ayrıştırıcı onu kutulanmamış bir oluşturucuyla doldurur, üretilen bir
 +       yazıcı ise onu indeksle dolaşır; böylece iki yolda da hiçbir öğe kutulanmaz. Baytlar
@@ -94,14 +93,10 @@ jiku 2 language
 +   entry .doubleArrayEncodable   paketlenmiş bir alan olarak dondurulmuş bir `Array[Double]^{}`
 +   entry .floatArrayEncodable   paketlenmiş bir alan olarak dondurulmuş bir `Array[Float]^{}`
 +   entry .intArrayDecodable   dondurulmuş bir `Array[Int]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
-+   entry .longArrayDecodable   dondurulmuş bir `Array[Long]^{}` olarak paketlenmiş ya da
-+   paketlenmemiş tekrarlı bir alan
-+   entry .booleanArrayDecodable   dondurulmuş bir `Array[Boolean]^{}` olarak paketlenmiş ya da
-+   paketlenmemiş tekrarlı bir alan
-+   entry .doubleArrayDecodable   dondurulmuş bir `Array[Double]^{}` olarak paketlenmiş ya da
-+   paketlenmemiş tekrarlı bir alan
-+   entry .floatArrayDecodable   dondurulmuş bir `Array[Float]^{}` olarak paketlenmiş ya da
-+   paketlenmemiş tekrarlı bir alan
++   entry .longArrayDecodable   dondurulmuş bir `Array[Long]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
++   entry .booleanArrayDecodable   dondurulmuş bir `Array[Boolean]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
++   entry .doubleArrayDecodable   dondurulmuş bir `Array[Double]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
++   entry .floatArrayDecodable   dondurulmuş bir `Array[Float]^{}` olarak paketlenmiş ya da paketlenmemiş tekrarlı bir alan
 +   entry .mapEncodable   tekrarlı girdi mesajları olarak bir `Map[K, V]`, `{ key = 1; value = 2 }`
 +       proto3 map aktarım biçimi: her girdi, 1 numaralı alanı anahtar ve 2 numaralı alanı değer
 +       olan uzunluk sınırlı bir mesajdır; böylece bir `Map[Text, Int]` aktarımda tam olarak

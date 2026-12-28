@@ -26,8 +26,7 @@ jiku 2 language
 +       `Ems`），以及物理常数包 `constants`。
 
 @ 0 16 0 06a5bcf24a7684af04c58cf33f84a699
-+ entry .Dimension   单位所测量的东西：`Distance`、`Mass`、`Time`、`Heat`、`Current`、`Luminosity`、
-+ `AmountOfSubstance`、`Information`
++ entry .Dimension   单位所测量的东西：`Distance`、`Mass`、`Time`、`Heat`、`Current`、`Luminosity`、`AmountOfSubstance`、`Information`
 +     每个量纲都扩展的特质，每个量纲都是一个没有成员的密封特质：
 +     `Units[power, dimension]` 类型指明其中一个，量纲分析按量纲和幂而不是按单位来比较量。
 +     七个 SI 基本量纲在此声明，各有一个 `Principal` 单位，

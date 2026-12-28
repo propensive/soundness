@@ -84,7 +84,6 @@ jiku 2 language
 + entry .appendln   ajoute une valeur puis un saut de ligne au `Draft` contextuel
 
 @ 0 2 0 1b2ab775e6dd29bd1328259233ea164b
-+ entry .appendln   ajoute une valeur puis un saut de ligne au `Builder` contextuel
 +     Comme `append`, suivi de `'\n'`.
 
 @ 0 6 0 0de5abb271280d4319f9f7380484ef0f
@@ -112,13 +111,14 @@ jiku 2 language
 +     qui coupe entre les éléments et les conserve tous.
 
 @ 0 7 0 0b130ab3540e9f8510d51da954cc3845
-+     `text.fuzzy() { case t"hello" => … }` évalue le cas dont le littéral est le plus proche du
-+     texte selon la mesure `Proximity by Double` dans la portée, qui doit être une distance telle
-+     que `proximities.normalizedLevenshteinProximity`, les égalités revenant au cas le plus
-+     précoce. Un `threshold` borne la distance à laquelle un cas peut être choisi ; un texte plus
-+     éloigné que cela de tous les littéraux tombe dans le cas joker, qui doit être le dernier et
-+     peut lier le texte, et lève `MatchError` s'il n'y en a pas. Chaque cas autre que le joker
-+     doit être un littéral `"…"` ou `t"…"`, ce qui est vérifié pendant la compilation du code.
++   detail
++       `text.fuzzy() { case t"hello" => … }` évalue le cas dont le littéral est le plus proche du
++       texte selon la mesure `Proximity by Double` dans la portée, qui doit être une distance telle
++       que `proximities.normalizedLevenshteinProximity`, les égalités revenant au cas le plus
++       précoce. Un `threshold` borne la distance à laquelle un cas peut être choisi ; un texte plus
++       éloigné que cela de tous les littéraux tombe dans le cas joker, qui doit être le dernier et
++       peut lier le texte, et lève `MatchError` s'il n'y en a pas. Chaque cas autre que le joker
++       doit être un littéral `"…"` ou `t"…"`, ce qui est vérifié pendant la compilation du code.
 
 % 0 1 0 121c7e4b3169257c12e26a5d093590c1
 

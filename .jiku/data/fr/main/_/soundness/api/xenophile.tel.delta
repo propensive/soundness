@@ -47,9 +47,10 @@ jiku 2 language
 +         donne _xenophile: could not load the grammar for the foreign source language_.
 
 @ 0 3 0 05c3714cd22e98c019932ccc2c26482c
-+       `false` par défaut. Un dialecte dont les définitions résident dans des artefacts compilés sur le
-+       classpath — `Kotlin.Dialect`, qui lit les `@Metadata` des fichiers de classe — renvoie `true`, n'a
-+       besoin d'aucune `Interface` (il n'y a pas de `Locus`), et n'enregistre aucun `Locus` sur les types qu'il produit.
++     detail
++         `false` par défaut. Un dialecte dont les définitions résident dans des artefacts compilés sur le
++         classpath — `Kotlin.Dialect`, qui lit les `@Metadata` des fichiers de classe — renvoie `true`, n'a
++         besoin d'aucune `Interface` (il n'y a pas de `Locus`), et n'enregistre aucun `Locus` sur les types qu'il produit.
 
 @ 0 7 0 11975a48e666df7310e5a4f3d71c2fc2
 +   detail

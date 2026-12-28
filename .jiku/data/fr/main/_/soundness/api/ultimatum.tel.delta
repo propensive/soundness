@@ -34,12 +34,13 @@ jiku 2 language
 +     tester la disposition sans terminal.
 
 @ 0 6 0 132eacc0dcee66f316bdc99822fba020
-+     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` est un
-+     `Tui.Pane.Widget` hébergeant un `Tui.MenuField` sur un `SelectMenu` de profanity : `options` sont
-+     des valeurs `Showable` et `Discernible` quelconques et `current` celle qui est initialement sélectionnée.
-+     Haut et Bas déplacent la sélection ; l'option sélectionnée est marquée `>` tant que le menu a le focus et
-+     `·` lorsqu'il ne l'a pas, si bien que la sélection est toujours visible et que le menu qui a le focus se
-+     distingue. Le curseur matériel reste masqué dans un menu. Sa hauteur intrinsèque est le nombre d'options.
++   detail
++       `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` est un
++       `Tui.Pane.Widget` hébergeant un `Tui.MenuField` sur un `SelectMenu` de profanity : `options` sont
++       des valeurs `Showable` et `Discernible` quelconques et `current` celle qui est initialement sélectionnée.
++       Haut et Bas déplacent la sélection ; l'option sélectionnée est marquée `>` tant que le menu a le focus et
++       `·` lorsqu'il ne l'a pas, si bien que la sélection est toujours visible et que le menu qui a le focus se
++       distingue. Le curseur matériel reste masqué dans un menu. Sa hauteur intrinsèque est le nombre d'options.
 
 % 0 1 0 0e99f54016bbc82005b951b4cb1a1da6
 
