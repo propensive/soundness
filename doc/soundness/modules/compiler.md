@@ -79,6 +79,13 @@ such as `↯/p.1.7`. A tool can underline the offending code, and need not echo 
 arrives as a value too, with its [stack trace](stack-traces.md), and the process can be aborted
 before the compilation ends.
 
+A compiler recurses as deeply as the code it compiles is nested, and code which is not unusual
+can exhaust the stack of an ordinary thread. That is a `Crash` like any other, whose stack
+trace is a `StackOverflowError`'s. A tool which compiles code it did not write should run its
+compilations on threads with deep stacks: `threads.stackThreads`, described under
+[Concurrency](concurrency.md), is the thread model which gives every task one, and sixteen
+megabytes or more is usual for a compiler.
+
 ### Semantic diagnostics
 
 A compiler error message is usually a sentence with types spliced into it. By the time it

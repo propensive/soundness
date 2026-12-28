@@ -529,6 +529,33 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
                 files.all { file => file == core || file == jvm } )
           . check(_ == (true, true, true))
 
+          // A compiler recurses as deeply as its source is nested, and on a thread with too
+          // little stack it ends with a `StackOverflowError`: an error which is not `NonFatal`.
+          // The compilation must end with a result all the same, and not leave `complete()`
+          // waiting for a task which has died. A megabyte is too little for an expression
+          // nested five hundred deep, whichever phase meets it first.
+          val deep: Text =
+            val expression = "(1 + ".repeat(500).nn+"1"+")".repeat(500).nn
+            t"object Deep:\n  def value(): Int = $expression\n"
+
+          test(m"A compiler which exhausts its thread's stack completes with a crash"):
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val stem: soundness.Path on Local = handle.stem
+              given Threading = threads.stackThreads(1.mib)
+
+              supervise:
+                Scalac[3.8](Nil)(classpath)(Map(t"deep.scala" -> deep), stem).complete() match
+                  case Compiler.Result.Crash(trace) => trace.className
+                  case Compiler.Result.Success      => t"success"
+                  case Compiler.Result.Failure      => t"failure"
+          . check(_ == t"StackOverflowError")
+
+          test(m"A compiler which crashed leaves the next compilation a working one"):
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val stem: soundness.Path on Local = handle.stem
+              Scalac[3.8](Nil)(classpath)(Map(t"hello.scala" -> source), stem).complete()
+          . check(_ == Compiler.Result.Success)
+
           // Byte determinism (LIRA §17): the same sources under the same compiler yield the same
           // bytes, which a build tool relies on to check a rebuild by comparison. The TASTy UUID
           // is a hash of the file's own sections, and virtual sources carry the names they were

@@ -34,8 +34,6 @@ package anthology
 
 import java.nio.file as jnf
 
-import scala.util.control as suc
-
 import ambience.*
 import anticipation.*
 import aperture.*
@@ -92,9 +90,10 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
       import filesystemBackends.javaBaseFilesystem
       import temporaryDirectories.systemTemporaryDirectory
 
+      // Settled first, so that nothing which follows can leave `complete()` waiting.
       def crash(error: Throwable): Unit =
+        process.crash(error)
         Log.fail(Compiler.Event.CompilerCrash)
-        process.put(Compiler.Result.Crash(error.stackTrace))
 
       try
         recover:
@@ -105,7 +104,7 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
               val scratch: jnf.Path = jnf.Path.of(handle.stem.encode.s).nn
               compile(classpath, sources, out.generic, scratch, process)
 
-      catch case suc.NonFatal(error) => crash(error)
+      catch case error: Throwable => crash(error)
 
     process
 

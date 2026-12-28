@@ -36,8 +36,6 @@ import java.net as jn
 import java.util as ju
 import javax.tools as jt
 
-import scala.util.control as suc
-
 import ambience.*
 import anticipation.*
 import contingency.*
@@ -120,9 +118,10 @@ case class Javac(options: List[Javac.Option]):
 
         process.put(if success then Compiler.Result.Success else Compiler.Result.Failure)
 
-      catch case suc.NonFatal(error) =>
+      // Settled first, so that nothing which follows can leave `complete()` waiting.
+      catch case error: Throwable =>
+        process.crash(error)
         Javac.refresh()
         Log.fail(Compiler.Event.CompilerCrash)
-        process.put(Compiler.Result.Crash(error.stackTrace))
 
     process

@@ -124,6 +124,19 @@ object Compiler:
       relay.put(Process.Update.Progressed(progress))
 
     def put(result: Result): Unit = completion.offer(result)
+
+    // Settles the process when its compiler ends with `error`, whatever it is. A result is
+    // owed for a fatal error too (a `StackOverflowError`, which a compiler raises on deeply
+    // nested code when its thread has an ordinary stack, or a `LinkageError`), or `complete()`
+    // would wait for ever. An interruption is asserted again once the result is in, so that
+    // a task which was cancelled finds that it was.
+    private[anthology] def crash(error: Throwable): Unit =
+      completion.offer(Result.Crash(error.stackTrace))
+
+      error match
+        case error: InterruptedException => Thread.currentThread.nn.interrupt()
+        case _                           => ()
+
     def put(task: Task[Unit]): Unit = compilation() = task
     def errors: Int = errorCount()
     def warnings: Int = warningCount()

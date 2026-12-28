@@ -3,6 +3,15 @@ jiku 2 release
 @ 0 1 0 08e659a6ae11244a14b2e5a9e9bc63dc
 +   val result = process.complete()
 
+@ 2 0 0 1a03085c940f39901b8bb61b71b73fff
++ A compiler recurses as deeply as the code it compiles is nested, and code which is not unusual
++ can exhaust the stack of an ordinary thread. That is a `Crash` like any other, whose stack
++ trace is a `StackOverflowError`'s. A tool which compiles code it did not write should run its
++ compilations on threads with deep stacks: `threads.stackThreads`, described under
++ [Concurrency](concurrency.md), is the thread model which gives every task one, and sixteen
++ megabytes or more is usual for a compiler.
++
+
 @ 2 0 0 0bb11234393d38a2119714d8a7885b6e
 + ### The compiler's classloader
 +
