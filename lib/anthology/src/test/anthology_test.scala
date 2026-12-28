@@ -497,6 +497,38 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
             Javac(Nil).version
           . assert(_ == Universal.toString(Runtime.version().nn).tt)
 
+          // A diagnostic names its source as the caller did: one which names its sources by
+          // path can find the source again, and can tell apart two whose last segments agree.
+          val wrong: Text = t"class Wrong:\n  def measure: Int = \"for measure\"\n"
+
+          test(m"A notice names a source given by its path whole"):
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val stem: soundness.Path on Local = handle.stem
+              val sources = Map(t"lib/vienna/src/core/vienna.scala" -> wrong)
+              val failing = Scalac[3.8](Nil)(classpath)(sources, stem)
+              failing.complete()
+              failing.notices.map(_.file).to[List]
+          . check(_ == List(t"lib/vienna/src/core/vienna.scala"))
+
+          test(m"Notices tell apart two sources whose last segments agree"):
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val stem: soundness.Path on Local = handle.stem
+              val other: Text = t"class Other:\n  def measure: Int = \"for measure\"\n"
+
+              val sources =
+                Map(t"src/core/vienna.scala" -> wrong, t"src/core-jvm/vienna.scala" -> other)
+
+              val failing = Scalac[3.8](Nil)(classpath)(sources, stem)
+              failing.complete()
+              val files: List[Text] = failing.notices.map(_.file)
+              val core = t"src/core/vienna.scala"
+              val jvm = t"src/core-jvm/vienna.scala"
+
+              ( files.exists(_ == core),
+                files.exists(_ == jvm),
+                files.all { file => file == core || file == jvm } )
+          . check(_ == (true, true, true))
+
           // Byte determinism (LIRA §17): the same sources under the same compiler yield the same
           // bytes, which a build tool relies on to check a rebuild by comparison. The TASTy UUID
           // is a hash of the file's own sections, and virtual sources carry the names they were

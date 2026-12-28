@@ -191,7 +191,10 @@ extends dtd.Driver, juf.BiFunction[Object, juf.Function[Object, Object], Object]
   extends Reporter, UniqueMessagePositions, HideNonSensicalMessages:
     def doReport(diagnostic: Diagnostic)(using Context): Unit =
       val position = diagnostic.position.orElse(null)
-      val file: String = if position == null then "unknown" else position.source.nn.name.nn
+
+      // The source's `path` is the name it was given, whole; its `name` is only the part after
+      // the last slash, which two sources of one compilation may share.
+      val file: String = if position == null then "unknown" else position.source.nn.path.nn
 
       val span: Array[Object] =
         if position == null then Driver.none else
