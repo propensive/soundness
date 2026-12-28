@@ -37,7 +37,7 @@ import java.nio.file as jnf
 import scala.concurrent.*
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.duration.*
-import scala.scalanative.build.{Build, Config, GC, LTO, Mode, NativeConfig}
+import scala.scalanative.build.{Build, Config, GC, Logger, LTO, Mode, NativeConfig}
 import scala.scalanative.util.Scope
 import scala.util.control as suc
 
@@ -48,6 +48,7 @@ import denominative.nil
 import digression.*
 import distillate.*
 import eucalyptus.*
+import fulminate.*
 import galilei.*
 import gossamer.*
 import guillotine.*
@@ -146,8 +147,19 @@ object nativeEdges:
         jnf.Files.createDirectories(outPath)
         given Scope = Scope.forever
 
+        // What the linker says is passed on, as the Scala.js linker's is: a link which fails
+        // for want of a definition names it only here.
+        val logger: Logger =
+          Logger
+            ( error => Log.warn(Link.Event.Message(error.gist)),
+              message => Log.fine(Link.Event.Message(message.tt)),
+              message => Log.info(Link.Event.Message(message.tt)),
+              message => Log.warn(Link.Event.Message(message.tt)),
+              message => Log.warn(Link.Event.Message(message.tt)) )
+
         val config =
           Config.empty
+          . withLogger(logger)
           . withBaseDir(outPath.toAbsolutePath.nn)
           . withMainClass(Some(main.s))
           // stdlib bridge: Scala Native's `Config.withClassPath` takes a stdlib `Seq`.

@@ -82,11 +82,31 @@ object Bench:
     target*(iterations + warmups).toLong/iterations.max(1).toLong
 
   private[sedentary] def measured
-    ( iterations: Int, warmups: Int, target: Long )
+    ( iterations: Int, warmups: Int, target: Long, hosted: Boolean = true )
     ( body0: (References over Json) ?=> Quotes ?=> Expr[Any] )
   :   (References over Json) ?=> Quotes ?=> Expr[List[Long]] =
 
     val batch: Long = target/iterations
+
+    // What only a JVM can be asked: to collect its garbage now, and how much its threads have
+    // allocated. Where there is none, a batch is timed as the runtime leaves it, and the bytes
+    // allocated are reported as a negative number, which is to say not at all.
+    //
+    // Allocation is from `getTotalThreadAllocatedBytes` (JDK 21+, as `Stress` uses it): it
+    // accumulates over terminated threads too, and a virtual thread's allocation is
+    // attributed to its carrier, so a body which forks its own workers or fibers is still
+    // fully accounted. The harness's own contribution is the boxing of each body result into
+    // the sink (a primitive result costs one box per operation); it is deliberately not
+    // subtracted, so the figure is a measurement and not an estimate.
+    def collect(using Quotes): Expr[Unit] = if hosted then '{jl.System.gc()} else '{()}
+
+    def allocated(using Quotes): Expr[Long] =
+      if !hosted then '{-1L} else
+        ' {
+            Universal.cast[com.sun.management.ThreadMXBean]:
+              java.lang.management.ManagementFactory.getThreadMXBean.nn
+            . getTotalThreadAllocatedBytes
+          }
 
     ' {
         // Blackhole sink. Each body result is written here via lazySet so that
@@ -158,25 +178,15 @@ object Bench:
 
         result(0) = count
 
-        // Allocation over the timed batches, from `getTotalThreadAllocatedBytes` (JDK 21+, as
-        // `Stress` uses it): it accumulates over terminated threads too, and a virtual thread's
-        // allocation is attributed to its carrier, so a body which forks its own workers or
-        // fibers is still fully accounted. The harness's own contribution is the boxing of each
-        // body result into the sink (a primitive result costs one box per operation); it is
-        // deliberately not subtracted, so the figure is a measurement and not an estimate.
-        val threadMx =
-          Universal.cast[com.sun.management.ThreadMXBean]:
-            java.lang.management.ManagementFactory.getThreadMXBean.nn
-
-        jl.System.gc()
-        val allocated0 = threadMx.getTotalThreadAllocatedBytes
+        $collect
+        val allocated0: Long = $allocated
 
         var m = 1
         while m <= ${Expr(iterations)} do
           // Trigger a young-gen collection between runs so a GC pause is less
           // likely to land inside a measurement window. SerialGC honours this
           // hint promptly.
-          jl.System.gc()
+          $collect
           val t0 = jl.System.nanoTime
           var j = 0L
           while j < count do { sink.lazySet(operation()); j += 1L }
@@ -184,7 +194,7 @@ object Bench:
           result(m) = t1
           m += 1
 
-        result(${Expr(iterations)} + 1) = threadMx.getTotalThreadAllocatedBytes - allocated0
+        result(${Expr(iterations)} + 1) = if allocated0 < 0L then -1L else $allocated - allocated0
 
         if jl.System.nanoTime < 0L then jl.System.err.nn.println(sink.get)
 
@@ -205,8 +215,10 @@ object Bench:
     val allocated: Long = results0.last.or(0L)
     val total = results.sum
     val count = sample*runs
-    // Bytes per operation, rounded to the nearest byte; a body allocating nothing reports 0.
-    val allocation: Long = math.round(allocated.toDouble/count.toDouble)
+    // Bytes per operation, rounded to the nearest byte; a body allocating nothing reports 0,
+    // and one measured where nothing counts allocation reports nothing.
+    val allocation: Optional[Long] =
+      if allocated < 0L then Unset else math.round(allocated.toDouble/count.toDouble)
     val sampleMean0 = results.map(_.toDouble/sample).mean
     val sampleMean = sampleMean0.or(0.0)
     val sum = results.map(_.toDouble/sample - sampleMean).bi.map(_*_).sum
@@ -240,6 +252,18 @@ object Bench:
           anchor.let: anchor => values.seek(discernible.equal(_, conforms(anchor)))
 
         case _ => Unset
+
+    // How the values of an axis say where their cells are run, if they do.
+    inline def venue[value]: Optional[value is Venue] =
+      scala.compiletime.summonFrom:
+        case venue: (`value` is Venue) => venue
+        case _                         => Unset
+
+    // Whether the values of an axis say where their cells are run.
+    transparent inline def sited[value]: Boolean =
+      scala.compiletime.summonFrom:
+        case given (`value` is Venue) => true
+        case _                        => false
 
     // Whether a plan with this anchor may be spread over an axis of these values: it may if it
     // has no anchor, or if the anchor is one of them.
@@ -277,6 +301,8 @@ object Bench:
           given staging.Compiler = bench.compiler2
           staging.withQuotes(body(using References[Json]()))
 
+        val venue: Optional[value is Venue] = Plan.venue[value]
+
         // An iterator rather than `each`: a lambda cannot capture the inline `body`.
         val iterator = List.iterator(values)
 
@@ -286,12 +312,25 @@ object Bench:
           val coordinates = List(axis.coordinate(value))
 
           // An unselected cell is skipped BEFORE staging: it costs no compilation and no JVM.
-          if probe.isDefinedAt(value) &&
+          // Asked only of an axis which says where its cells run, so that a plan over any
+          // other has no more code than it had: some suites are near the size a class may be.
+          val open: Boolean =
+            inline if Plan.sited[value] then venue.lay(true)(_.available(value)) else true
+
+          if probe.isDefinedAt(value) && open &&
             !runner.skip(testId, Entry.Kind.Bench, coordinates,
                             Bench.expected(target2, iterations, warmups))
           then
+            // Decided as the plan is compiled: an axis which says nothing of where its cells
+            // run has the one dispatch it always had, and not a second copy of its body.
             val results0 =
-              bench.dispatch(Bench.measured(iterations, warmups, target2)(body(value)))
+              inline if !Plan.sited[value]
+              then bench.dispatch(Bench.measured(iterations, warmups, target2)(body(value)))
+              else
+                venue.let(_.rig(value)).lay
+                  ( bench.dispatch(Bench.measured(iterations, warmups, target2)(body(value))) ):
+                  rig =>
+                    rig.dispatch(Bench.measured(iterations, warmups, target2, false)(body(value)))
 
             inclusion.include
               ( runner.report,
@@ -333,6 +372,9 @@ object Bench:
           given staging.Compiler = bench.compiler2
           staging.withQuotes(body(using References[Json]()))
 
+        val leftVenue: Optional[left is Venue] = Plan.venue[left]
+        val rightVenue: Optional[right is Venue] = Plan.venue[right]
+
         // Iterators rather than `each`; see the uniaxial `over`.
         val leftIterator = List.iterator(lefts)
 
@@ -345,12 +387,34 @@ object Bench:
 
             val coordinates = List(first.coordinate(left), second.coordinate(right))
 
-            if probe.isDefinedAt((left, right)) &&
+            // Where the cell is run is said by its value on either axis, and by the first's
+            // if both say.
+            val open: Boolean =
+              inline if !Plan.sited[left] && !Plan.sited[right] then true else
+                leftVenue.lay(true)(_.available(left)) && rightVenue.lay(true)(_.available(right))
+
+            val rig: Optional[Venue.Measurer] =
+              inline if !Plan.sited[left] && !Plan.sited[right] then Unset
+              else leftVenue.let(_.rig(left)).or(rightVenue.let(_.rig(right)))
+
+            if probe.isDefinedAt((left, right)) && open &&
               !runner.skip(testId, Entry.Kind.Bench, coordinates,
                               Bench.expected(target2, iterations, warmups))
             then
+              // Decided as the plan is compiled; see the uniaxial `over`.
               val results0 =
-                bench.dispatch(Bench.measured(iterations, warmups, target2)(body((left, right))))
+                inline if !Plan.sited[left] && !Plan.sited[right]
+                then
+                  bench.dispatch
+                    ( Bench.measured(iterations, warmups, target2)(body((left, right))) )
+                else
+                  rig.lay
+                    ( bench.dispatch
+                        ( Bench.measured(iterations, warmups, target2)(body((left, right))) ) ):
+                    rig =>
+                      rig.dispatch
+                        ( Bench.measured(iterations, warmups, target2, false)
+                            ( body((left, right)) ) )
 
               inclusion.include
                 ( runner.report,

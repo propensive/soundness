@@ -67,10 +67,14 @@ detail
     staged code did not compile) and `Rig.Error` (it could not be marshaled, staged or
     invoked).
 
-    The library has two source sets:
+    The library has five source sets:
 
-    - `superlunary.core` — `Rig`, `Stage`, `Stageable`, `References` and the `embeddings`
-      package: the machinery any rig is built from.
+    - `superlunary.transport` — `Stage`, `Stageable`, `References` and the `embeddings`
+      package: what a staged program and its rig both know, built for every platform.
+    - `superlunary.core` — `Rig`, `LinkedRig` and `Counterparts`: the machinery any rig is
+      built from.
+    - `superlunary.sjsir` — the rigs `Node` and `Wasmtime`, whose block is compiled for Scala.js.
+    - `superlunary.nir` — the rig `ScalaNative`, whose block is compiled for Scala Native.
     - `superlunary.jvm` — the two provided rigs, `Jvm` and `Isolation`, and `Executor`, the
       entry point a `Jvm` subprocess runs.
 

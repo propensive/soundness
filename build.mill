@@ -725,6 +725,14 @@ trait Scripted extends BaseScalaModule:
     ( Task.traverse(scriptModules)(_.compile)().map(_.classes)
         ++ Task.traverse(scriptModules)(_.compileClasspath)().flatten ).distinct
 
+  // What the module's dependencies are for Scala Native, which a quote staged as an executable
+  // is compiled against and linked with.
+  def nativeModules: Seq[ScalaModule] = nativeDeps(moduleDeps)
+
+  def nativeClasspath: T[Seq[PathRef]] = Task:
+    ( Task.traverse(nativeModules)(_.compile)().map(_.classes)
+        ++ Task.traverse(nativeModules)(_.compileClasspath)().flatten ).distinct
+
   // Where linked scripts are kept, keyed by quote and manifest, between compilations.
   def scriptCache: T[String] = Task(persistent = true) { Task.dest.toString }
 
@@ -733,10 +741,13 @@ trait Scripted extends BaseScalaModule:
     option.startsWith("-Z") || option.startsWith("-language:")
 
   def scriptManifest: T[PathRef] = Task:
-    val entries = scriptClasspath()
+    val native = nativeClasspath()
+    val entries = scriptClasspath() ++ native
 
-    val lines = entries.map { entry => s"classpath\t${entry.path}" }
-      ++ scriptOptions.map { option => s"option\t$option" }
+    val lines = scriptClasspath().map { entry => s"classpath\t${entry.path}" }
+      ++ native.map { entry => s"classpath\tnir\t${entry.path}" }
+      :+ s"plugin\tnir\t${nativeToolchain.nscplugin().path}"
+      :++ scriptOptions.map { option => s"option\t$option" }
       :+ s"cache\t${scriptCache()}"
 
     val digest = (entries.map(_.sig) :+ lines.mkString("\n").hashCode).foldLeft(17)(_*31 + _)
@@ -796,7 +807,16 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
       ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
       :+ s"-Xplugin:${larceny.plugin.assembly().path}"
       :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
-trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule:
+// A benchmark may be measured where there is no JVM (`sedentary.Platform`), so its module is
+// told, as a `Scripted` one is, what its dependencies are for Scala.js: those which are built
+// for it, and what crosses values to the staged code there, which no benchmark names itself.
+trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule, Scripted:
+  override def scriptModules: Seq[ScalaJSModule] =
+    (jsDeps(moduleDeps) :+ superlunary.transport.js).distinct
+
+  override def nativeModules: Seq[ScalaModule] =
+    (nativeDeps(moduleDeps) :+ superlunary.transport.native).distinct
+
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
@@ -3355,12 +3375,18 @@ object sedentary extends Library:
   // than `java.lang.System.err`, so a host can divert it.
   object core
   extends Component
-    (superlunary.jvm, anthology.linker, diuretic.core, parasite.core, quantitative.units,
+    (superlunary.jvm, superlunary.sjsir, superlunary.nir, anthology.linker, diuretic.core, parasite.core, quantitative.units,
      aperture.core, turbulence.stdio, urticose.core, guillotine.core):
     override def scalaJs = false // benchmarking via JVM-only `superlunary`/`anthology`
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
-  object test extends Tests(core)
+  // A benchmark is measured under Node, so the suite is told what crosses values there.
+  object test extends Tests(core), Scripted:
+    override def scriptModules: Seq[ScalaJSModule] =
+      (jsDeps(moduleDeps) :+ superlunary.transport.js).distinct
+
+    override def nativeModules: Seq[ScalaModule] =
+      (nativeDeps(moduleDeps) :+ superlunary.transport.native).distinct
 
 object serpentine extends Library:
   object core extends Component(nomenclature.core, anticipation.path, anticipation.print):
@@ -3496,9 +3522,15 @@ object stratiform extends Library:
     override def checking: Seq[String] => Seq[String] = identity
 
 object superlunary extends Library:
+  // What a staged program and its rig both know: how values cross between them. A staged
+  // program is linked with it wherever it runs, so it is built for every platform.
+  object transport extends Component(jacinta.core, austronesian.core):
+    override def scalacOptions = Task:
+      super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
+
   object core
       extends Component
-              (jacinta.core, gastronomy.core, anthology.scala, austronesian.core, galilei.core):
+              (transport, gastronomy.core, anthology.scala, galilei.core, eucalyptus.core):
     override def scalaJs = false // runtime multi-stage compilation via `anthology.scala`
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
@@ -3516,7 +3548,30 @@ object superlunary extends Library:
       mvn"org.scala-lang:scala3-staging_3:${scalaVersion()}"
     )
 
-  object test extends Tests(jvm):
+  // Rigs whose staged code is compiled for Scala.js, and runs where a linked script does
+  object sjsir extends Component(core, anthology.link, eucalyptus.core):
+    override def scalaJs = false // drives the staging compiler and the Scala.js linker
+    override def scalacOptions = Task:
+      super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
+    def mvnDeps = Seq(
+      mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}",
+      mvn"org.scala-lang:scala3-staging_3:${scalaVersion()}"
+    )
+
+  // A rig whose staged code is compiled for Scala Native, and runs as an executable
+  object nir extends Component(core, anthology.nir):
+    override def scalaJs = false // drives the staging compiler and the Scala Native linker
+    override def scalacOptions = Task:
+      super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
+    def mvnDeps = Seq(
+      mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}",
+      mvn"org.scala-lang:scala3-staging_3:${scalaVersion()}"
+    )
+
+  // `transport` is named so that the manifest `Scripted` writes has it for Scala.js and Scala
+  // Native: a quote staged for Node, or as an executable, is compiled against what the test's
+  // direct dependencies are there.
+  object test extends Tests(jvm, sjsir, nir, transport), Scripted:
     // Not yet checked (#1752): 4 errors, first: a quoted block's splices capture the values they
     // lift (`labels.rd`, `count.rd`) where `Jvm.dispatch` wants a pure context function.
     override def checking: Seq[String] => Seq[String] = identity

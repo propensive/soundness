@@ -3,6 +3,70 @@ jiku 2 release
 @ 0 1 0 0d12a98f5ffe9a2a1a02f5c87ca92691
 + The syntax is Scala's own. In a macro:
 
+@ 1 0 0 0d7b444673f2d7a90bba705eec5117d0
++ row  `Node`  compiled for Scala.js and run by Node, as a script or as a WebAssembly module  the output
++ row  `Wasmtime`  compiled for Scala.js, linked as a WASI component and run by wasmtime  the output
++ row  `ScalaNative`  compiled for Scala Native, linked as an executable and run by this machine  the output
+
+@ 3 0 0 0987a9633aaa8390129eb8cfb49da82f
++ ### Staging for another platform
++
++ A block need not run on a JVM. `Node()` is a rig which compiles its block for Scala.js, links it
++ into a script, and runs that script under `node` for each dispatch; `Node(Node.Engine.WebAssembly)`
++ links the same code into a WebAssembly module, which Node's WebAssembly engine runs, and either
++ may be given `flags` for `node` itself. `Wasmtime()`
++ links it into a WASI component which exports `wasi:cli/run`, and runs it under `wasmtime`; it may
++ be given the `Wasi.World` to link against, and has one of its own which imports every interface
++ Soundness has a WASI backend for. A block is dispatched to any of them as it is to `Jvm`, and its
++ spliced values and its result cross as JSON. All three are a `SjsirRig`.
++
++ `ScalaNative()` compiles its block for Scala Native instead, links it into an executable for the
++ machine the program is running on, and runs that; it needs `clang`, and may be given the
++ linker's settings, such as `nativeOptions.mode.releaseFast` for code which is to be measured.
++ It and a `SjsirRig` are each a `LinkedRig`, which does everything but choose a platform and run
++ the program.
++
++ The block is compiled a second time, for a platform the program it is written in is not running
++ on, and is linked with what it names *there*. For the program's dependencies that is their
++ Scala.js builds, or their Scala Native ones, and not the classes the JVM has loaded. Nothing in a running program knows where
++ those are. Its build does, and says so in a manifest it names to the compiler, which a
++ `Counterparts` value reads: one is found, where a rig is made, by a macro which takes the
++ manifest's name from the compiler's settings. A build must therefore be asked for the
++ dependencies in the other universe as well as this one. In a Fury build that is a `cross sjsir`
++ line beneath each `include` the block needs, or a `cross nir` line for Scala Native. Scala
++ Native is written by a plugin of the compiler's, so its manifest also has a `plugin` line which
++ says where that is.
++
++ A block may also name what the build has *not* made for the other platform: the definitions of the module
++ it is written in, most of all, so that a block and the code around it share what they share
++ anywhere else. The JVM's compiler leaves beside each class the TASTy it was made from, which is
++ everything the compiler knew of the definition before it chose a platform to write it for. When
++ the linker finds the program to need a class it was not given, the rig compiles that class for
++ that platform from its TASTy, and links again, until nothing is missing. Four things follow:
++
++ - Only what the block reaches is compiled, and a whole source file's top-level class at a time. A
++   block which calls a method of a large object pays for that object once, for as long as the rig
++   lasts.
++ - An object the block reaches is initialized on the other platform, so its fields are too. A
++   field whose value needs the JVM — a file, a thread, the rig itself — stops the link, with the
++   linker's account of what was missing; keep what a block shares in an object of its own.
++ - A macro called in such a class is expanded again, since TASTy is written before macros are
++   expanded, and is told what the build told it the first time.
++ - A block which calls a definition it could not call from outside its own object — one which
++   is private to a package, say — calls it through an accessor the compiler adds to the object
++   the block is written in, and so reaches that object. Call such a definition from the shared
++   object instead.
++
++ Where a definition is written differently for each platform, it is the other platform's which the
++ block gets: a block is a way to ask what a piece of code does, or how long it takes, somewhere
++ else.
++
++ The first dispatch of a block pays for its compilation and its link, which is a few seconds, and
++ a second or so more for each round of classes compiled from TASTy; an executable takes longer to
++ link, and longer still when it is optimized. Each later dispatch pays only for starting `node`,
++ `wasmtime` or the executable.
++
+
 @ 0 1 0 1e54096a8f062286082541c755843a0b
 + Without its imports and givens, the `Jvm` rig is the whole of it:
 

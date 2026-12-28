@@ -87,6 +87,17 @@ object Rig:
         val bytes = try stream.readAllBytes().nn finally stream.close()
         defineClass(name, bytes, 0, bytes.length).nn
 
+  // A value which will not cross is a failure of the rig, to whoever dispatched to it. A
+  // method of its own, and not written in `dispatch`, which is inlined into every caller: a
+  // suite of many benchmarks is near the size a class may be, and has no room for a copy each.
+  def crossing(using tactic: Tactic[Rig.Error]): Tactic[Stageable.Error] =
+    tactic.contramap: error =>
+      val reason = error.reason match
+        case Stageable.Error.Reason.Form  => Rig.Error.Reason.Deserialization
+        case Stageable.Error.Reason.Value => Rig.Error.Reason.Unknown
+
+      Rig.Error(reason)(using error.diagnostics)
+
   // RemoteError → Rig.Error
   // The failure of the marshalling boundary, not of the staged code: a value could not be
   // written into the rig's `Transport`, or read back out of it.
@@ -126,7 +137,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
   // Keyed by call site AND the staged tree's printed form: one call site may legitimately
   // dispatch different trees (an axial benchmark stages one tree per implementation), and
   // trees which differ only in `References`-transported data share one compilation.
-  private val cache: Registry.Shared[(Codepoint, Text), (Target, juf.Function[Form, Form])] =
+  private val cache: Registry.Shared[(Codepoint, Text), (Target, (Form => Form))] =
     Registry.Shared()
 
   protected val classloader = classloader0
@@ -143,6 +154,12 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
     staging.Compiler.Settings.make(None, scalac.commandLineArguments.stdlib.map(_.s))
 
   lazy val compiler2: staging.Compiler = staging.Compiler.make(classloader.java)(using settings2)
+
+  // What the compiler of the staged code is given. A rig whose code runs where there is no JVM
+  // says here which universe it is compiled for, and against which classpath: an option named
+  // here is read after the classpath the staging compiler takes from the rig's classloader,
+  // and takes its place.
+  def arguments(using Tactic[Rig.Error]): List[Text] = scalac.commandLineArguments
 
   // Builds and deploys the staged code under `path`; a failure to do so is a `Rig.Error`.
   def stage(path: Path on Local)(using Tactic[Rig.Error]): Target
@@ -184,7 +201,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
     val key: (Codepoint, Text) = (codepoint, fingerprint)
 
-    val (target: Target, function: juf.Function[Form, Form]) =
+    val (target: Target, function: (Form => Form)) =
       if cache(_.defines(key)) then
         given staging.Compiler = compiler2
 
@@ -210,12 +227,15 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
         val settings: staging.Compiler.Settings =
           staging.Compiler.Settings.make
-            ( Some(Rig.staged(out)), scalac.commandLineArguments.stdlib.map(_.s) )
+            ( Some(Rig.staged(out)), arguments.stdlib.map(_.s) )
 
         given compiler: staging.Compiler =
           staging.Compiler.make(classloader.java)(using settings)
 
-        val function: juf.Function[Form, Form] = staging.run:
+        // A Scala function, and not a `java.util.function.Function`: that is a Java interface
+        // on the JVM, whose parameter may be null, and a Scala trait where there is no JVM,
+        // whose parameter may not, so a lambda typed against one does not implement the other.
+        val function: (Form => Form) = staging.run:
           ' {
               form =>
                 // Bound once: splices read transported values from this array, so it must
@@ -246,6 +266,8 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
         cache(_(key) = (target, function))
 
         (target, function)
+
+    given crossing: Tactic[Stageable.Error] = Rig.crossing
 
     invoke[output]
       ( Stage

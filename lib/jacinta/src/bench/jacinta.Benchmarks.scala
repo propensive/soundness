@@ -599,19 +599,16 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     case Document.Indented => indentedText
     case Document.Accented => accentedText
 
-  // Byte-array transport has no JSON codec, so Merino's cells receive the document as
-  // text and re-encode it in the measuring JVM — through a single-slot cache keyed by
-  // reference identity (the extracted document is memoized, so its identity is stable),
-  // costing one comparison per iteration rather than one copy.
-  private var utf8Key: String | Null = null
-  private var utf8Value: Data = Array[Byte]()
+  // The document as bytes, where a body is measured: see `Portable`, which a body staged for
+  // another platform calls directly, since this object could not be initialized there.
+  def utf8(text: String): Data = Portable.utf8(text)
 
-  def utf8(text: String): Data =
-    if !Universal.eq(utf8Key, text) then
-      utf8Key = text
-      utf8Value = Array.unsafeFrozen(text.getBytes("UTF-8").nn)
-
-    utf8Value
+  // Where Merino's vectorized scanner can be chosen: wherever Phalanx has vectors, which is
+  // the JVM alone today. A platform Phalanx comes to be built for, as Scala Native is to be,
+  // is added here, and its cells appear.
+  def vectorized(platform: Platform): Boolean = platform match
+    case Platform.Jvm => true
+    case _            => false
 
   def run(): Unit =
     // The spike must agree with the production decoder before being timed.
@@ -687,6 +684,73 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       . over(Axis(Document)): document =>
           val text: String = jacinta.Benchmarks.textFor(document)
           '{ jacinta.Benchmarks.simdjsonTape($text) }
+
+    // The same parser reading the same documents on each platform Soundness is built for,
+    // anchored to the JVM. A body here calls nothing of this object, which names the rivals
+    // and so can be initialized on a JVM alone: what it shares with the suite is in `Portable`.
+    bench(m"Parse JSON documents on each platform")
+      ( target = 1*Second, baseline = Platform.Jvm, comparison = Baseline(compare = Min) )
+
+    . sized: (_: Platform, document: Document) =>
+        val size: OperationSize =
+          jacinta.Benchmarks.textFor(document).getBytes("UTF-8").nn.length*Byte
+
+        size
+
+    . over(Axis(Platform), Axis(Document)):
+        case (platform, document) =>
+          val text: String = jacinta.Benchmarks.textFor(document)
+          '{ jacinta.Portable.utf8($text).read[Json.Ast] }
+
+    // Every parser on every platform it can run on, reading one document. A rival is measured
+    // where its library is built and this module's build has it, which for each of them is
+    // the JVM; a cell which is not defined is left out of the table.
+    bench(m"Parse the Users document by parser and platform")
+      ( target        = 1*Second,
+        operationSize = size4,
+        baseline      = Platform.Jvm,
+        comparison    = Baseline(compare = Min) )
+
+    . over(Axis(Platform), Axis(JsonParser)):
+        case (platform, JsonParser.Merino) =>
+          val text: String = jacinta.Benchmarks.jsonText4
+          '{ jacinta.Portable.utf8($text).read[Json.Ast] }
+
+        case (platform, JsonParser.MerinoTracking) =>
+          val text: String = jacinta.Benchmarks.jsonText4
+          '{ jacinta.Portable.tracked($text) }
+
+        case (platform, JsonParser.MerinoSimd) if jacinta.Benchmarks.vectorized(platform) =>
+          val text: String = jacinta.Benchmarks.jsonText4
+
+          ' {
+              import performanceTuning.simdJsonParsing
+              jacinta.Portable.utf8($text).read[Json.Ast]
+            }
+
+        case (Platform.Jvm, JsonParser.Jawn) =>
+          val text: String = jacinta.Benchmarks.jsonText4
+
+          ' {
+              import org.typelevel.jawn.ast.JParser
+              JParser.parseFromString($text)
+            }
+
+        case (Platform.Jvm, JsonParser.Circe) =>
+          val text: String = jacinta.Benchmarks.jsonText4
+          '{ io.circe.parser.parse($text) }
+
+        case (Platform.Jvm, JsonParser.Jsoniter) =>
+          val text: String = jacinta.Benchmarks.jsonText4
+
+          ' {
+              com.github.plokhotnyuk.jsoniter_scala.core.readFromString[io.circe.Json]($text)
+                ( using jacinta.Benchmarks.jsoniterCodec )
+            }
+
+        case (Platform.Jvm, JsonParser.Jackson) =>
+          val text: String = jacinta.Benchmarks.jsonText4
+          '{ jacinta.Benchmarks.jacksonMapper.readTree($text).nn }
 
     // Sixteen keys of an object, evenly spread through it, each found by name: what
     // `json.name` or `json(name)` costs by the size of the object it is asked of.
