@@ -47,6 +47,26 @@ object Tests extends Suite("stacktrace", m"Digression Tests"):
           _ == t"the class name verona.2Gentlemen is not valid because a segment of the name may "+
             t"not start with the character 2"
 
+      // Whether a name is refused because one of its segments is empty.
+      def empty(name: Text): Boolean =
+        capture[Fqcn.Error](Fqcn(name)).message.text.ends(t"a segment of the name cannot be empty")
+
+      test(m"A name which ends in a dot has an empty segment"):
+        empty(t"verona.Romeo.")
+      . assert(identity)
+
+      test(m"A name which is only a dot has an empty segment"):
+        empty(t".")
+      . assert(identity)
+
+      test(m"A name with an empty segment elsewhere is still rejected"):
+        (empty(t"verona..Romeo"), empty(t".verona"), empty(t""))
+      . assert(_ == (true, true, true))
+
+      test(m"A name with no empty segment keeps every part"):
+        safely(Fqcn(t"verona.Romeo")).let(_.text)
+      . assert(_ == t"verona.Romeo")
+
     suite(m"Demangling compiled names"):
       test(m"An operator name is decoded"):
         StackTrace.rewrite("$plus$plus", method = true)

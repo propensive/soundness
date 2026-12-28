@@ -58,37 +58,36 @@ object Fqcn:
   // that, so the re-parse of the canonical form cannot fail.
   def unsafeFrom(name: Text)(using erased unsafe: Unsafe): Fqcn = unsafely(Fqcn(name))
 
-  // The parts of a name between its dots, with any empty parts at the end left out, as
-  // `String.split` would leave them out; it is not used, since a single call to it links the
-  // whole of `java.util.regex` into a Scala.js or Scala Native program.
+  // The parts of a name between its dots, one more than it has dots: a part is empty where
+  // the name starts or ends with a dot, or has two together. `String.split` is not used, since
+  // it leaves out the empty parts at the end, and since a single call to it links the whole of
+  // `java.util.regex` into a Scala.js or Scala Native program.
   private[digression] def parts(name: Text): List[Text] =
     val string = name.s
 
     def recur(end: Int, parts: List[Text]): List[Text] =
       val index = string.lastIndexOf('.', end - 1)
-      val part = string.substring(index + 1, end).nn.tt
-      val parts2 = if part.s.isEmpty && parts.nil then parts else part :: parts
+      val parts2 = string.substring(index + 1, end).nn.tt :: parts
       if index < 0 then parts2 else recur(index, parts2)
 
-    if string.isEmpty then List(name) else recur(string.length, Nil)
+    recur(string.length, Nil)
 
   def apply(name: Text): Fqcn raises Fqcn.Error =
     val parts = Fqcn.parts(name)
 
     parts.each: part =>
-      if part.s.length == 0 then raise(Fqcn.Error(name, Fqcn.Error.Reason.EmptyName))
+      if part.s.length == 0 then raise(Fqcn.Error(name, Fqcn.Error.Reason.EmptyName)) else
+        if digression.internal.javaKeywords.has(part.s)
+        then raise(Fqcn.Error(name, Fqcn.Error.Reason.JavaKeyword(part)))
 
-      if digression.internal.javaKeywords.has(part.s)
-      then raise(Fqcn.Error(name, Fqcn.Error.Reason.JavaKeyword(part)))
+        part.s.foreach: char =>
+          if !valid(char) then raise(Fqcn.Error(name, Fqcn.Error.Reason.InvalidChar(char)))
 
-      part.s.foreach: char =>
-        if !valid(char) then raise(Fqcn.Error(name, Fqcn.Error.Reason.InvalidChar(char)))
+        if part.s.head >= '0' && part.s.head <= '9'
+        then raise(Fqcn.Error(name, Fqcn.Error.Reason.InvalidStart(part.s.head)))
 
-      if part.s.head >= '0' && part.s.head <= '9'
-      then raise(Fqcn.Error(name, Fqcn.Error.Reason.InvalidStart(part.s.head)))
-
-    // `split` yields at least one part, so this only guards the type; the `Populated` proof it
-    // records is what makes `className` and `packageName` total.
+    // A name has at least one part, if only an empty one, so this only guards the type; the
+    // `Populated` proof it records is what makes `className` and `packageName` total.
     new Fqcn(parts.occupied.or(abort(Fqcn.Error(name, Fqcn.Error.Reason.EmptyName))))
 
   private[digression] def join(parts: List[Text]): Text =

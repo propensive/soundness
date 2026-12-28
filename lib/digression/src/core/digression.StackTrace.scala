@@ -403,9 +403,10 @@ object StackTrace:
     val cause = Option(exception.getCause)
     val fullClassName: Text = rewrite(runtimeClass(exception).nn.getName.nn)
 
-    val fullClass: List[Text] = Fqcn.parts(fullClassName)
-
-    val className: Text = List.last(fullClass)
+    // The class name is the last part of the name which is not empty.
+    val className: Text =
+      Fqcn.parts(fullClassName).fold("".tt): (last, part) =>
+        if part.s.isEmpty then last else part
 
     val component: Text =
       val length = fullClassName.s.length - className.s.length - 1
