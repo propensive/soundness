@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-993525155de81015-pro-1.8.1"
+  val scalaVersion = "3.11.0-73957e0a02a6938a-pro-1.12.0"
 
   // Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are members of no type: a
   // comparison is the extension method `==` which Proscenium gives, and is made by the
@@ -94,7 +94,7 @@ object settings:
   // `tasty-core_native0.5_3`, all served from `toolchain.repo`). The rest — the runtime libraries
   // and the linker — is stock Scala Native at this version, which must be the one the release
   // built its plugin from: the NIR they exchange is versioned by Scala Native.
-  val scalaNativeVersion = "0.5.13"
+  val scalaNativeVersion = "0.5.14"
   val scalaOptions = Seq(
     // The fork's opt-in behaviours, enabled by name (`-Z<name>`; a bare `-Z` lists
     // them). Soundness relies on every capture-checking repair the fork carries, on
