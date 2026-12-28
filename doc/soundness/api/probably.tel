@@ -914,7 +914,6 @@ entry .Report   the accumulated results of a run: a tree of suites whose leaves 
   entry #record   records one `Run` at one coordinate of one test, creating the entry on first sight
       Repeated runs of the same coordinates accumulate in the cell; `headline`, when given,
       designates the entry's headline metric.
-  entry #addDetail   appends a `Verdict.Detail` to a test's details
   entry #anchor   sets the comparison anchor of a test's entry; a no-op if the test recorded no cells
   entry #complete   settles the run: decides `#passed` and emits `RunCompleted`
 

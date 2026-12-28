@@ -33,8 +33,6 @@
 package probably
 
 import scala.collection.immutable as sci
-import scala.collection.mutable as scm
-import scala.math.Ordering
 
 import anticipation.*
 import digression.*
@@ -75,7 +73,7 @@ object Report:
           report.emit:
             TestEvent.DetailThrows(TestEvent.Ref.of(testId), false, TestEvent.Trace.of(stack))
 
-          report2.addDetail(testId, Verdict.Detail.Throws(stack))
+          report2
 
         case Verdict.CheckThrows(error, _) =>
           val stack = StackTrace(error)
@@ -83,7 +81,7 @@ object Report:
           report.emit:
             TestEvent.DetailThrows(TestEvent.Ref.of(testId), true, TestEvent.Trace.of(stack))
 
-          report2.addDetail(testId, Verdict.Detail.CheckThrows(stack))
+          report2
 
   given anchor: Inclusion[Report, Anchor]:
     def include
@@ -139,7 +137,7 @@ object Report:
           case Verdict.Detail.Message(message) =>
             TestEvent.DetailMessage(ref, message)
 
-      report.addDetail(testId, detail)
+      report
 
 // The insertion-ordered map of report lines within one suite node, behind a lock.
 class TestsMap():
@@ -185,18 +183,6 @@ final class Report():
   private val pass: Atomic.Bool = Atomic(false)
 
   private[probably] val lines: ReportLine.Suite = ReportLine.Suite(Unset)
-
-  // A `TreeMap` orders its keys with a stdlib `Ordering`, so `Test.Id`'s `Comparable` is
-  // adapted here rather than being one.
-  private given ordering: Ordering[Test.Id] = Test.Id.comparable.ordering
-
-  // Written by whichever thread records a verdict — a queued runner's workers among them —
-  // so guarded, as the entries' cells are.
-  private val detailsMutex: Mutex = Mutex()
-
-  private[probably] val details: scm.SortedMap[Test.Id, scm.ArrayBuffer[Verdict.Detail]] =
-    scm.TreeMap[Test.Id, scm.ArrayBuffer[Verdict.Detail]]()
-    . withDefault(_ => scm.ArrayBuffer[Verdict.Detail]())
 
   private[probably] def failure: Optional[(Throwable, Set[Test.Id])] = failure0()
 
@@ -244,9 +230,6 @@ final class Report():
           entry.cell(coordinates).record(run)
 
           headline.let: metric => entry.headline = metric
-
-  def addDetail(testId: Test.Id, info: Verdict.Detail): Report =
-    this.also(detailsMutex { details(testId) = details(testId).append(info) })
 
   // Sets the comparison anchor of a test's entry: the axis value against which its other
   // cells are compared. A no-op if the test recorded no cells at all.

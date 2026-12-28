@@ -431,7 +431,7 @@ lib/probably/src/core-jvm/probably.Workforce.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Entry.scala	0	0	3	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Harness.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Probing.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/probably/src/core/probably.Report.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	2	0	0	0	0	0	0	0	0
+lib/probably/src/core/probably.Report.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	1	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Runner.scala	1	0	6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Tag.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/probably/src/events/probably.Streamer.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
