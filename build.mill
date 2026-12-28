@@ -1063,7 +1063,7 @@ object soundness extends Fork:
     tarantula.image,
     superlunary.core, yossarian.core, probably.coverage, probably.core, probably.cli,
     probably.events, probably.diagnosis, probably.instrument, superlunary.jvm, mandible.core,
-    larceny.core):
+    larceny.core, superlunary.transport, superlunary.sjsir, superlunary.nir):
     def summary = "Testing: suites, assertions, generators and browser automation"
 
   object tool extends Bundle(anthology.core, degustation.core, degustation.tasty,
