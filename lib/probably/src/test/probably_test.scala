@@ -114,14 +114,64 @@ object Tests extends Suite("testing", m"Probably Tests"):
           lines(zip.getInputStream(entry).nn.readAllBytes().nn)
       finally zip.close()
 
+  // A suite as it might be in an editor: a test at its root, and a group with a test which
+  // has a moniker and a tag.
+  val specimen: Text =
+    t"""|package specimen
+        |
+        |import soundness.*
+        |import soundness.taggingNominative
+        |
+        |object Specimen extends Suite(m"Specimen tests"):
+        |  def run(): Unit =
+        |    test(m"at the root"):
+        |      1 + 1
+        |    . assert(_ == 2)
+        |
+        |    suite(m"Numbers"):
+        |      test(m"in a group", n"grouped", n"slow"):
+        |        2 + 2
+        |      . assert(_ == 4)
+        |""".s.stripMargin.tt
+
+  // What the index finds in a text which a compiler of its own has typed and has not
+  // compiled, as a presentation compiler has the text of an editor: the errors of the typing,
+  // and the records. The classpath is wherever this class was loaded from.
+  def surveyed(code: Text): (List[Text], List[TestsIndex.Record]) =
+    val location =
+      java.io.File(runtimeClass(this).getProtectionDomain.nn.getCodeSource.nn.getLocation.nn.toURI)
+
+    val options: scala.List[String] =
+      scala.List
+        ( "-classpath",
+          location.getPath.nn,
+          "-color:never",
+          "-experimental",
+          "-Zexplanation-givens",
+          "-Zdiagnostic-givens" )
+
+    val driver =
+      dotty.tools.dotc.interactive.InteractiveDriver
+        ( options, dotty.tools.dotc.interactive.CachedLogicalPackage.none )
+
+    val uri = java.net.URI("file:///specimen/Specimen.scala")
+    val diagnostics = driver.run(uri, code.s)
+    given dotty.tools.dotc.core.Contexts.Context = driver.currentCtx
+
+    val errors: scala.List[Text] =
+      diagnostics.filter(_.level == dotty.tools.dotc.interfaces.Diagnostic.ERROR).map(_.message.tt)
+
+    (errors.to(List), TestsIndex.records(driver.compilationUnits(uri)).to(List))
+
   def run(): Unit =
     suite(m"The index of tests"):
       // `Probe`, in `probably.QueuedSuites.scala`, has tests at its root, in a group and in an
       // `aspirationally` block: its index lines, as the name paths and the ids they imply.
+      def hashOf(text: Text): Int = Universal.hashCode(text.s)
+
       def path(line: Text): List[(Text, Text)] = line.cut(t"\t") match
         case t"test" :: t"probe" :: t"" :: groups :: _ :: name :: _ =>
           val above: List[Text] = t"probe" :: groups.cut(t"/").filter(_ != t"")
-          def hashOf(text: Text): Int = Universal.hashCode(text.s)
           val hash: Int = above.fold(0) { (sum, name) => sum + hashOf(name) } ^ hashOf(name)
 
           List
@@ -157,6 +207,92 @@ object Tests extends Suite("testing", m"Probably Tests"):
           lines.exists(_.starts(t"open\ttesting\t")),
           lines.exists(_.contains(t"\tquick one\t")) )
       . assert(_ == (true, true, false))
+
+      test(m"the index is headed by its version, its source and the source's digest"):
+        indexed(t"probably_test.scala").filter(_.starts(t"#")).map: line =>
+          line.cut(t": ") match
+            case key :: _ => key
+            case _        => t""
+
+      . assert(_ == List(t"# probably tests 3", t"# source", t"# digest"))
+
+      test(m"the digest in the header is 64 lower-case hex digits"):
+        indexed(t"probably_test.scala").filter(_.starts(t"# digest: ")).map(_.skip(10))
+      . assert: digests =>
+          digests.size == 1 && digests.all: digest =>
+            digest.length == 64 && digest.s.forall { char => "0123456789abcdef".indexOf(char) >= 0 }
+
+      test(m"a source's digest is the BLAKE3 of its text, whatever its length"):
+        import providers.soundnessProvider
+        import alphabets.hexLowerCase
+
+        val lengths: List[Int] =
+          List(0, 1, 63, 64, 65, 1023, 1024, 1025, 2048, 2049, 3072, 3073, 5000, 8193, 100000)
+
+        lengths.filter: length =>
+          val text: String =
+            String(scala.Array.tabulate(length) { index => (32 + index%95).toChar })
+
+          SourceDigest(text).tt != text.tt.digest[Blake3].serialize[Hex]
+
+      . assert(_ == Nil)
+
+      test(m"a text which is typed and not compiled has the lines of its index"):
+        val (errors, records) = surveyed(specimen)
+        if errors.nil then records.map(_.line.tt) else errors
+      . assert: lines =>
+          lines == List
+                    ( t"suite\tspecimen.Specimen\tspecimen-tests\tSpecimen tests\t6",
+                      t"test\tspecimen-tests\t\t\tcheck\tat the root\t\t\t8\t",
+                      t"group\tspecimen-tests\t\t\tNumbers\t\t12",
+                      t"test\tspecimen-tests\t\tNumbers\tcheck\tin a group\t\tgrouped,slow\t13\t" )
+
+      test(m"a record has its names from the suite's title, and the id they imply"):
+        def hex(hash: Int): Text = String.format("%06x", Int.box(hash & 0xffffff)).nn.tt
+
+        def implied(names: List[Text], above: Int = 0): Text = names match
+          case name :: Nil  => hex(above ^ hashOf(name))
+          case name :: more => implied(more, above + hashOf(name))
+          case _            => t""
+
+        surveyed(specimen)(1).bind: record =>
+          val named: scala.Option[(scala.List[String], scala.Option[String])] = record match
+            case suite: TestsIndex.Record.Suite => scala.Some((scala.List(suite.title), suite.id))
+            case group: TestsIndex.Record.Group => group.names.map(_ -> group.id)
+            case test: TestsIndex.Record.Test   => test.names.map(_ -> test.id)
+            case _                              => scala.None
+
+          named.to(List).map: (names, id) =>
+            val path: List[Text] = names.to(List).map(_.tt)
+            (path.join(t"/"), id.map(_.tt).getOrElse(t"") == implied(path))
+
+      . assert: result =>
+          result == List
+                     ( (t"Specimen tests", true),
+                       (t"Specimen tests/at the root", true),
+                       (t"Specimen tests/Numbers", true),
+                       (t"Specimen tests/Numbers/in a group", true) )
+
+      test(m"a test's extent is its declaration, and a group's is its whole block"):
+        surveyed(specimen)(1).bind: record =>
+          val text: scala.Option[Text] = record.extent.map: extent =>
+            specimen.s.substring(extent.start, extent.end).nn.tt
+
+          record match
+            case _: TestsIndex.Record.Test  => text.to(List)
+            case _: TestsIndex.Record.Group =>
+              text.to(List).map: text =>
+                text.cut(t"\n") match
+                  case first :: _ => first
+                  case _          => t""
+
+            case _                          => Nil
+
+      . assert: result =>
+          result == List
+                     ( t"test(m\"at the root\")",
+                       t"suite(m\"Numbers\"):",
+                       t"test(m\"in a group\", n\"grouped\", n\"slow\")" )
 
       test(m"a test is refused where no Testable says which suite it is for"):
         Orphans.refused

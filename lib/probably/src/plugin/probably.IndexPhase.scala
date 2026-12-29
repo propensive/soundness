@@ -49,7 +49,9 @@ class IndexPhase() extends PluginPhase:
     if !suite.exists then units
     else
       val collectedSuites: mutable.Buffer[IndexWriter.Entry] = mutable.Buffer.empty
-      val collectedTests: mutable.LinkedHashMap[String, List[String]] = mutable.LinkedHashMap.empty
+      val collectedTests: mutable.LinkedHashMap[String, (String, List[String])] =
+        mutable.LinkedHashMap.empty
+
       val testable = Symbols.getClassIfDefined("probably.Testable")
 
       val sources: mutable.LinkedHashSet[String] = mutable.LinkedHashSet.empty
@@ -58,8 +60,12 @@ class IndexPhase() extends PluginPhase:
         sources += unit.source.path
         collect(unit, collectedSuites, suite)
 
-        if testable.exists
-        then collectedTests(unit.source.path) = TestsIndex.index(unit, testable, suite)
+        if testable.exists then
+          val lines = TestsIndex.index(unit, testable, suite)
+
+          // A source which declares nothing has no file, and so needs no digest.
+          val digest = if lines.isEmpty then "" else SourceDigest(unit.source.textContent)
+          collectedTests(unit.source.path) = (digest, lines)
 
       IndexWriter.mergeSuites(collectedSuites, sources.toSet)
       IndexWriter.writeTests(collectedTests)
