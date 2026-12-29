@@ -37,7 +37,6 @@ import java.nio.charset.StandardCharsets
 import scala.caps
 
 import anticipation.*
-import beneficence.*
 import denominative.*
 import hypotenuse.*
 import phalanx.*, simdBackends.adaptiveSimd
@@ -264,7 +263,7 @@ object Serializable:
 // `caps.Pure` directly (not `Typeclass.Pure`) because `Serializable` has no `Self`: it is
 // selected by its `Form` member alone. Instances hold only immutable tables derived from a
 // pure `Alphabet`, so purity is compiler-verified.
-trait Serializable extends Findable, caps.Pure:
+trait Serializable extends caps.Pure:
   type Form <: Serialization
 
   def encode(bytes: Data): Text

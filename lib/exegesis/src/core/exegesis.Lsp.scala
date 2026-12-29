@@ -40,7 +40,6 @@ import scala.collection.mutable as scm
 import ambience.*
 import anticipation.*
 import aperture.*
-import beneficence.*
 import contingency.*
 import denominative.*
 import distillate.*
@@ -1833,7 +1832,7 @@ object Lsp:
   // outgoing channel is a multi-producer rim by design, so publishing diagnostics from a task
   // spawned in a handler is legitimate), but scoping still confines it to the serving scope that
   // minted it — a client handle cannot be stashed for use after the session ends.
-  trait Client extends Findable, anticipation.Durable:
+  trait Client extends anticipation.Durable:
 
     @rpc
     def `textDocument/publishDiagnostics`

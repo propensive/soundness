@@ -33,7 +33,6 @@
 package ambience
 
 import anticipation.*
-import beneficence.*
 import fulminate.*
 import prepositional.*
 
@@ -53,5 +52,5 @@ object WorkingDirectory:
   case class Error()(using Diagnostics)
   extends fulminate.Error(62, 3, 0)(m"there is no working directory")
 
-trait WorkingDirectory extends Findable:
+trait WorkingDirectory:
   def directory(): Text

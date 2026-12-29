@@ -32,10 +32,9 @@
                                                                                                   */
 package aviation
 
-import beneficence.*
 import denominative.*
 
-trait Hebdomad extends Findable:
+trait Hebdomad:
   def start: Weekday
   def weekend(day: Weekday): Boolean
   def weekday(ordinal: Ordinal): Weekday = Weekday.fromOrdinal((start.ordinal + ordinal.n0)%7)

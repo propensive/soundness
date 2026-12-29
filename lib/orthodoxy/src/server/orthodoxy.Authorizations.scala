@@ -34,7 +34,6 @@ package orthodoxy
 
 import rudiments.at
 
-import beneficence.*
 import inimitable.*
 import prepositional.*
 import serpentine.*
@@ -54,7 +53,7 @@ object Authorizations:
 
 // The web application's store of each session's authorization, for the `oauth` and `require`
 // middleware
-class Authorizations() extends Findable:
+class Authorizations():
   private val data: Registry.Shared[Session, Authorizations.State] = Registry.Shared()
 
   def update(session: Session, state: Authorizations.State): Unit = data(_(session) = state)

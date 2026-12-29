@@ -33,7 +33,6 @@
 package escritoire
 
 import anticipation.*
-import beneficence.*
 import gossamer.*
 import vacuous.*
 
@@ -77,7 +76,6 @@ object Column:
     given text: Column.Alignment[Text] = Column.Alignment(TextAlignment.Left, VerticalAlignment.Top)
 
   case class Alignment[-column](text: TextAlignment, vertical: VerticalAlignment)
-  extends Findable
 
 case class Column[row, text: Textual]
   ( title:         text,

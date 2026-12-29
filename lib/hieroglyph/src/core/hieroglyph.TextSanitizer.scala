@@ -32,8 +32,7 @@
                                                                                                   */
 package hieroglyph
 
-import beneficence.*
 import vacuous.*
 
-trait TextSanitizer extends Findable:
+trait TextSanitizer:
   def sanitize(position: Int, encoding: Encoding): Optional[Char]

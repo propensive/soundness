@@ -33,7 +33,6 @@
 package profanity
 
 import murmuration.Iterator
-import beneficence.*
 
 object Interactivity:
   // Hands on an iterator that is already being read, so a continuation resumes where its caller
@@ -45,5 +44,5 @@ object Interactivity:
 
 // Handing on the iterator is an update: whoever has it takes events which nobody else will
 // then see, so it is asked for only by whoever holds the `Interactivity` exclusively.
-trait Interactivity[event] extends Findable, scala.caps.Stateful:
+trait Interactivity[event] extends scala.caps.Stateful:
   update def eventIterator(): Iterator[event]^{this}

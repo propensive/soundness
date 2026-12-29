@@ -35,7 +35,6 @@ package hellenism
 import java.io as ji
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import rudiments.*
 import vacuous.*
@@ -50,7 +49,7 @@ object Classloader:
   enum Delegation derives Discernible:
     case Deferential, Preferential
 
-class Classloader(val java: ClassLoader) extends Findable:
+class Classloader(val java: ClassLoader):
   type Plane = Classpath
 
   def parent: Optional[Classloader] = Optional(java.getParent).let(new Classloader(_))

@@ -33,7 +33,6 @@
 package dendrology
 
 import anticipation.*
-import beneficence.*
 import denominative.*
 import gossamer.*
 import hieroglyph.*
@@ -76,7 +75,7 @@ object TreeDiagram:
   enum Tile:
     case Space, Last, Branch, Extender
 
-  trait Style[line] extends Findable:
+  trait Style[line]:
     def serialize(tiles: List[Tile], node: line): line
 
     // A continuation row of a multi-line node: the same lanes, but with no branch glyph —

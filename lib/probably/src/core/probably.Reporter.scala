@@ -32,7 +32,6 @@
                                                                                                   */
 package probably
 
-import beneficence.*
 
 object Reporter:
   given report: Reporter[Report]:
@@ -44,7 +43,7 @@ object Reporter:
 
     def complete(report: Report): Unit = report.complete()
 
-trait Reporter[report] extends Findable:
+trait Reporter[report]:
   def report(): report
   def fail(report: report, error: Throwable, active: Set[Test.Id]): Unit
   def declare(report: report, suite: Testable): Unit

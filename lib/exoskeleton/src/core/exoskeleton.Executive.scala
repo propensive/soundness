@@ -34,12 +34,11 @@ package exoskeleton
 
 import ambience.*
 import anticipation.*
-import beneficence.*
 import rudiments.*
 import turbulence.*
 import vacuous.*
 
-trait Executive extends Findable:
+trait Executive:
   type Return
   type Interface <: Cli
 

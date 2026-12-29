@@ -35,7 +35,6 @@ package panopticon
 import scala.language.dynamics
 import scala.quoted.*
 
-import beneficence.Findable
 import denominative.*
 import prepositional.*
 
@@ -82,10 +81,10 @@ trait Optic2:
   transparent inline given absent: [name <: Label, origin] => name is Optic from origin =
     ${panopticon.internal.absent[name, origin]}
 
-// `Optic` extends `Findable` (not the pure `Typeclass`): an optic that wraps a fallible transform
-// captures that transform's capabilities, so it must be capture-tracked. A pure optic still
-// captures nothing, so existing pure usage is unaffected.
-trait Optic extends Findable, Dynamic:
+// `Optic` is not a `Typeclass`, which is pure: an optic that wraps a fallible transform captures
+// that transform's capabilities, so it must be capture-tracked. A pure optic still captures
+// nothing, so existing pure usage is unaffected.
+trait Optic extends Dynamic:
   type Self
   type Origin
   type Target

@@ -34,7 +34,6 @@ package vicarious
 
 import scala.language.dynamics
 
-import beneficence.Findable
 
 object Proxy:
   transparent inline given derived: [key, value] => Proxy[key, value, 0] =
@@ -44,7 +43,7 @@ object Proxy:
 // navigation and pattern-matching work for a proxy whose `ordinal` is statically abstract (`Nat`)
 // — e.g. the scrutinee of a `case root.hero.name() => …` pattern, whose `ordinal` cannot be
 // read via `ValueOf`.
-class Proxy[key, value, +ordinal <: Nat](index: Int) extends Selectable, Dynamic, Findable:
+class Proxy[key, value, +ordinal <: Nat](index: Int) extends Selectable, Dynamic:
   transparent inline def selectDynamic(key: String): value | Proxy[key, value, Nat] =
     ${internal.dereference[key, value, ordinal]('key)}
 

@@ -32,7 +32,6 @@
                                                                                                   */
 package escritoire
 
-import beneficence.*
 
-trait Attenuation extends Findable:
+trait Attenuation:
   def apply(minimumWidth: Int, availableWidth: Int): Unit

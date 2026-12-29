@@ -34,7 +34,6 @@ package mercator
 
 import scala.util.NotGiven
 
-import beneficence.Findable
 
 object Monad:
   // Evidence that the values of a type constructor are tracked capabilities, so that it is no
@@ -48,7 +47,7 @@ object Monad:
   inline given monad: [monad[_]] => NotGiven[Tracked[monad]] => Monad[monad] =
     ${internal.monad[monad]}
 
-trait Monad[monad[_]] extends Functor[monad], Findable:
+trait Monad[monad[_]] extends Functor[monad]:
   def bind[value, value2](value: monad[value])(lambda: value => monad[value2]): monad[value2]
 
   extension [value](value: monad[value])

@@ -35,7 +35,6 @@ package capricious
 import scala.language.experimental.genericNumberLiterals
 import scala.util as su
 
-import beneficence.*
 
-trait Randomization extends Findable:
+trait Randomization:
   def initialize(): su.Random

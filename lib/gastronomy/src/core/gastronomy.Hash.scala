@@ -35,7 +35,6 @@ package gastronomy
 import scala.reflect.Selectable.reflectiveSelectable
 
 import anticipation.*
-import beneficence.*
 import corpuscular.*
 import gossamer.*
 import prepositional.*
@@ -67,7 +66,7 @@ object Hash:
       val hmacName: Text = hmacName0
       def initialize(): Digestion^ = function.digestion()
 
-trait Hash extends Findable:
+trait Hash:
   type Form <: Algorithm
 
   def name: Text

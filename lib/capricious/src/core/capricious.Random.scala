@@ -36,7 +36,6 @@ import scala.caps
 import scala.language.experimental.genericNumberLiterals
 import scala.util as su
 
-import beneficence.*
 
 object Random:
   // The underlying JDK generator is a plain (untracked) value, so it may be stored statically;
@@ -72,7 +71,7 @@ object Random:
 // `Random.global` (and `randomization`-package givens) must be storable statically, which the
 // scoped classifiers forbid. (`Unscoped` is in the exclusive-classifier line, so it cannot be
 // combined with `SharedCapability`.)
-class Random(private val generator: su.Random) extends Findable, caps.Unscoped:
+class Random(private val generator: su.Random) extends caps.Unscoped:
   def long(): Long = generator.nextLong()
   def gaussian(): Double = generator.nextGaussian()
   def unitInterval(): Double = generator.nextDouble()

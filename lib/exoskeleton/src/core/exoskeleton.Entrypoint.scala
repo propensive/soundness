@@ -33,12 +33,11 @@
 package exoskeleton
 
 import anticipation.*
-import beneficence.*
 import galilei.*
 import prepositional.*
 import serpentine.*
 
-trait Entrypoint extends Findable:
+trait Entrypoint:
   def script: Text
   def executable: Path on Local
 

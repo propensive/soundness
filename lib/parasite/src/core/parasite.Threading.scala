@@ -34,8 +34,7 @@ package parasite
 
 import scala.language.experimental.pureFunctions
 
-import beneficence.*
 
 // A capability: it hands out a supervisor, which is one.
-trait Threading extends Findable, anticipation.Durable:
+trait Threading extends anticipation.Durable:
   def supervisor(): Supervisor

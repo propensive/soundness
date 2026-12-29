@@ -33,7 +33,6 @@
 package honeycomb
 
 import anticipation.*
-import beneficence.*
 import gossamer.*
 import prepositional.*
 
@@ -53,4 +52,4 @@ object Attribution:
   given empty: Attribution(t""):
     type Topic = "apply"
 
-case class Attribution(attribute: Text) extends Topical, Findable
+case class Attribution(attribute: Text) extends Topical

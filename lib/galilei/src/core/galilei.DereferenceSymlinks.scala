@@ -32,7 +32,6 @@
                                                                                                   */
 package galilei
 
-import beneficence.*
 
-trait DereferenceSymlinks extends Findable:
+trait DereferenceSymlinks:
   def dereference: Boolean

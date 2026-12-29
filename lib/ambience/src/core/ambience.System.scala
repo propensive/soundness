@@ -36,7 +36,6 @@ import scala.compiletime.ops.string.*
 import scala.language.dynamics
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import distillate.*
 import fulminate.*
@@ -194,7 +193,7 @@ object System:
 
     def selectDynamic(key: String): Property.Access[key.type] = Property.Access[key.type](key)
 
-trait System extends Findable:
+trait System:
   def apply(name: Text): Optional[Text]
 
   // What a system may say of its machine, beside its properties. Each has the answer of a

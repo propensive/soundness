@@ -39,7 +39,6 @@ import scala.language.dynamics
 import scala.util.NotGiven
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import denominative.*
 import distillate.*
@@ -1551,7 +1550,6 @@ object Http:
       request.target,
       request.textHeaders,
       request.body ),
-    Findable,
     caps.ExclusiveCapability
 
 sealed trait Http

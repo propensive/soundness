@@ -37,7 +37,6 @@ import java.nio as jn, jn.charset as jnc
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
-import beneficence.*
 import denominative.*
 import fulminate.*
 import rudiments.*
@@ -58,7 +57,7 @@ object Charset:
     ( m"The byte sequence at position $position could not be decoded with the encoding $encoding" )
     derives Discernible
 
-class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer) extends Findable:
+class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer):
   type Self = Text
   type Form = Data
 

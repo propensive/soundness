@@ -32,7 +32,6 @@
                                                                                                   */
 package urticose
 
-import beneficence.*
 import contingency.*
 import fulminate.*
 import vacuous.*
@@ -55,7 +54,7 @@ object Internet:
 
 // `Durable`, as the log sinks are: network access is used from every task at once, and the
 // capability carries no state of its own.
-class Internet(val online: Boolean) extends Findable, anticipation.Durable:
+class Internet(val online: Boolean) extends anticipation.Durable:
   def require[result](block: Online ?=> result)(using Tactic[Internet.Error]): result =
     if online then block(using Online()) else abort(Internet.Error())
 

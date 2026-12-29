@@ -35,7 +35,6 @@ package caduceus
 import scala.caps
 
 import anticipation.*
-import beneficence.*
 import denominative.*
 import fulminate.*
 import gesticulate.*
@@ -55,7 +54,7 @@ object Email:
   // A `Courier` is a capability: its instances are constructed from other capabilities (an HTTP
   // client, a `Tactic`, logging) which they retain — a given that takes capabilities as parameters
   // produces a capability (Jon, 2026-07-06; see rep/DECISIONS.md).
-  trait Courier extends Resultant, Findable, caps.ExclusiveCapability:
+  trait Courier extends Resultant, caps.ExclusiveCapability:
     def send(message: Document[Email]): Result
 
   object Envelope:

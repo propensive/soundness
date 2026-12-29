@@ -32,10 +32,9 @@
                                                                                                   */
 package exoskeleton
 
-import beneficence.*
 import vacuous.*
 
-trait Interpreter extends Findable:
+trait Interpreter:
   type Topic
 
   def interpret(arguments: List[Argument]): Topic

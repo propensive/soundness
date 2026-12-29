@@ -33,7 +33,6 @@
 package honeycomb
 
 import anticipation.*
-import beneficence.*
 import gossamer.*
 import nomenclature.*
 import prepositional.*
@@ -61,4 +60,4 @@ object ClassList:
 
 // A set of CSS class names, e.g. for an element's `class` attribute. Build one
 // from class-name literals with `ClassList["one" | "two"]()`.
-case class ClassList(classes: Set[Name[CssClass]]) extends Topical, Findable
+case class ClassList(classes: Set[Name[CssClass]]) extends Topical

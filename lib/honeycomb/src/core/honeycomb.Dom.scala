@@ -36,7 +36,6 @@ import scala.collection.mutable as scm
 import scala.language.dynamics
 
 import anticipation.*
-import beneficence.*
 import gossamer.*
 import vacuous.*
 
@@ -49,7 +48,7 @@ object Dom:
   private[honeycomb] val attributes: scm.HashMap[Dom, Dictionary[Attribute]] = scm.HashMap()
   private[honeycomb] val entities: scm.HashMap[Dom, Dictionary[Text]] = scm.HashMap()
 
-trait Dom extends Findable:
+trait Dom:
   val elements: Dictionary[Tag]
   val attributes: Dictionary[Attribute]
   val entities: Dictionary[Text]

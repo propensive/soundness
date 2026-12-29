@@ -36,7 +36,6 @@ import scala.collection.mutable as scm
 import scala.language.dynamics
 
 import anticipation.*
-import beneficence.*
 import gossamer.*
 import vacuous.*
 
@@ -66,7 +65,7 @@ object XmlSchema:
 
     def infer(parent: Tag, child: Tag) = Unset
 
-trait XmlSchema extends Findable:
+trait XmlSchema:
   def freeform: Boolean = false
 
   val elements: Dictionary[Tag]

@@ -34,7 +34,6 @@ package contingency
 
 import scala.collection.mutable as scm
 
-import beneficence.*
 import rudiments.*
 import vacuous.*
 
@@ -55,7 +54,7 @@ object Foci:
     def supplement(count: Int, transform: Optional[focus] => Optional[focus]): Unit = ()
     def truncate(length: Int): Unit = ()
 
-trait Foci[focus] extends Findable:
+trait Foci[focus]:
   // False only for the inert default instance, whose `register` and
   // `supplement` discard everything: a hot decode loop may then skip its
   // per-field `focus` wrapping (and the closure each wrap allocates)

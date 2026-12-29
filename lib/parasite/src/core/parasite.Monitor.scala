@@ -52,7 +52,6 @@ import vacuous.*
 import Async.Error.Reason
 import Async.nominative
 import Fulfillment.*
-import beneficence.*
 import unsafeExceptions.canThrowAny
 
 // A `Durable` capability: a monitor is used from many tasks at once by design — every task
@@ -70,7 +69,7 @@ object Monitor:
       ( "this starts a task, or waits for one, and every task has a supervisor: call it " +
         "inside a `supervise` block, or inside another task" )
 
-sealed trait Monitor extends Resultant, Findable, anticipation.Durable:
+sealed trait Monitor extends Resultant, anticipation.Durable:
   self: Monitor^ =>
   val promise: Promise[Result]
 
