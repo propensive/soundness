@@ -45,7 +45,9 @@ extension (halt: Halt)
   // Opens a warm compiler session over the debuggee's classpath and lends an `Evaluator` for the
   // block, so the compiler session lexically encloses every evaluation. The session and the
   // evaluator both die with the block: neither can outlive the stop that lent the halt.
-  def evaluator[result](classpath: LocalClasspath)
+  //
+  // `depth` chooses the frame: 0 for where the thread stopped, 1 for its caller, and so on.
+  def evaluator[result](classpath: LocalClasspath, depth: Int = 0)
     ( body: (evaluator: Evaluator^) ?=> result )
     ( using Monitor,
             System,
@@ -61,4 +63,4 @@ extension (halt: Halt)
     val purview = Purview(classpath)
 
     Scalac[3.9](options).on(classpath).session: session ?=>
-      body(using new Evaluator(halt, session, classpath, purview))
+      body(using new Evaluator(halt, session, classpath, purview, depth))

@@ -72,6 +72,42 @@ object Debug:
   enum Event:
     case Logpoint(message: Text) extends Event, Log.Runtime
 
+  // The package a source file's definitions are in, as its first `package` clauses say, or
+  // `Unset` for a file which begins with none. Two files may share a name, and a class says
+  // only the name of the file it was compiled from, so a file's package is what tells the
+  // classes of one from those of another.
+  def enclosure(source: Text): Optional[Text] =
+    def name(line: String): Text =
+      val rest = line.substring(8).nn.trim.nn
+      val end = rest.indexWhere { char => char == ':' || char == '{' || char == ';' || char == ' ' }
+      (if end < 0 then rest else rest.substring(0, end).nn).tt
+
+    def recur(lines: List[Text], comment: Boolean, found: List[Text]): List[Text] = lines match
+      case Nil =>
+        found
+
+      case head :: tail =>
+        val line = head.s.trim.nn
+
+        if comment then recur(tail, !line.contains("*/"), found)
+        else if line.isEmpty || line.startsWith("//") then recur(tail, false, found)
+        else if line.startsWith("/*") then recur(tail, !line.contains("*/"), found)
+        else if line.startsWith("package ") && !line.startsWith("package object ")
+        then recur(tail, false, name(line) :: found)
+        else found
+
+    recur(source.cut(t"\n"), false, Nil) match
+      case Nil   => Unset
+      case found => found.reverse.join(t".")
+
+  // Whether a class of this JNI signature (`Llear/Cordelia$;`) is in the package `enclosure`,
+  // or in a package within it: a file may open further packages after its first clauses.
+  def encloses(enclosure: Text, signature: Text): Boolean =
+    val body = signature.s.substring(1, signature.s.length - 1).nn
+    val slash = body.lastIndexOf('/')
+    val owner = if slash < 0 then "" else body.substring(0, slash).nn.replace('/', '.').nn
+    owner == enclosure.s || owner.startsWith(enclosure.s + ".")
+
   // A breakpoint handler: run on the dispatcher task when a hit is claimed, with a `Halt` lent for
   // the duration of the stop. The halt carries the tactic the dispatcher supplied, so the handler
   // needs no error capability of its own.
@@ -494,12 +530,25 @@ extends caps.ExclusiveCapability:
     ( using Tactic[Debugger.Error] )
   :   SourceBreakpoint^{this} =
 
-    breakpoint(source, line, (_: Jdwp.Location) => ())(handler)
+    breakpoint(source, line, Unset, (_: Jdwp.Location) => ())(handler)
+
+  def breakpoint(source: Text, line: Ordinal, bound: Jdwp.Location => Unit)
+    ( handler: Debug.Handler )
+    ( using Tactic[Debugger.Error] )
+  :   SourceBreakpoint^{this} =
+
+    breakpoint(source, line, Unset, bound)(handler)
 
   // `bound` is notified at each successful binding — after the initial sweep for a loaded
   // class, or from the dispatcher when a deferred binding lands — which is how a frontend
   // learns that an unverified breakpoint has become real.
-  def breakpoint(source: Text, line: Ordinal, bound: Jdwp.Location => Unit)
+  //
+  // `source` is a file's name, without a directory, which is all a class records of where it
+  // was compiled from. `within` is the package of the file which is meant (`Debug.enclosure`
+  // reads it from the file's text), for when there is more than one file of that name: a class
+  // of the same file's name in another package is then not bound.
+  def breakpoint
+    ( source: Text, line: Ordinal, within: Optional[Text], bound: Jdwp.Location => Unit )
     ( handler: Debug.Handler )
     ( using Tactic[Debugger.Error] )
   :   SourceBreakpoint^{this} =
@@ -542,13 +591,13 @@ extends caps.ExclusiveCapability:
       // [registry-lifetime] prepare handler captures session; registry can't name it
       caps.unsafe.unsafeAssumePure: event =>
         val outcome: Optional[Unit] = safely[Debugger.Error]:
-          locateIn(event.tag, event.cls, source, line).each(bind(_))
+          locateIn(event.tag, event.cls, source, line, within).each(bind(_))
 
         outcome.let(identity)
 
     connection.registerPrepare(prepare)(prepareHandler)
 
-    locate(source, line).each(bind(_))
+    locate(source, line, within).each(bind(_))
     handle
 
   // Resolves a source position to the executable locations currently loaded for it: every method
@@ -558,11 +607,17 @@ extends caps.ExclusiveCapability:
   // source-breakpoint form defers to their preparation — and each resolved class is also checked
   // for inlined copies of the position through its SMAP (see `locateIn`).
   def locate(source: Text, line: Ordinal)(using Tactic[Debugger.Error]): List[Jdwp.Location] =
+    locate(source, line, Unset)
+
+  // The same, among the classes of the package `within` and of the packages within it.
+  def locate(source: Text, line: Ordinal, within: Optional[Text])(using Tactic[Debugger.Error])
+  :   List[Jdwp.Location] =
+
     val base: Text = source.offsetOf(t".").lay(source)(source.before(_))
     val (likely, rest) = connection.allClasses().partition(_.signature.contains(base))
 
     def resolve(info: Jdwp.ClassInfo): List[Jdwp.Location] =
-      locateIn(info.tag, info.cls, source, line)
+      locateIn(info.tag, info.cls, source, line, within)
 
     // The backstop sweep costs a round trip per class, so it skips array types and the platform's
     // own classes — a fresh VM already has a couple of thousand loaded, none of which can be the
@@ -587,7 +642,18 @@ extends caps.ExclusiveCapability:
     ( using Tactic[Debugger.Error] )
   :   List[Jdwp.Location] =
 
-    val sourced = safely(connection.sourceFile(cls)).let(_ == source).or(false)
+    locateIn(tag, cls, source, line, Unset)
+
+  def locateIn
+    ( tag: Jdwp.TypeTag, cls: ReferenceTypeId, source: Text, line: Ordinal, within: Optional[Text] )
+    ( using Tactic[Debugger.Error] )
+  :   List[Jdwp.Location] =
+
+    // A class says which file it was compiled from by name alone, so its package decides
+    // between two files of one name.
+    val sourced =
+      safely(connection.sourceFile(cls)).let(_ == source).or(false)
+      && within.lay(true)(Debug.encloses(_, connection.signature(cls)))
 
     // Only the first line-table entry at the requested line binds, so the search is `seek` rather
     // than a filter which is then truncated.

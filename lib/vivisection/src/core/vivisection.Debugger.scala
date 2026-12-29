@@ -113,6 +113,7 @@ object Debugger:
         case 113   => Internal
         case 502   => AlreadyInvoking
         case -1    => Disconnected
+        case -2    => Uncompilable
         case code0 => Other(code0)
 
     given communicable: Reason is Communicable =
@@ -141,6 +142,7 @@ object Debugger:
       case Reason.Internal           => m"the virtual machine reported an internal error"
       case Reason.AlreadyInvoking    => m"a method was already being invoked on the thread"
       case Reason.Disconnected       => m"the connection to the debuggee was lost"
+      case Reason.Uncompilable       => m"the expression could not be compiled"
       case Reason.Other(code0)       => m"the VM reported error code $code0"
 
     enum Reason(val number: Int) extends Clarification derives Discernible:
@@ -169,6 +171,7 @@ object Debugger:
       case Internal extends Reason(113)
       case AlreadyInvoking extends Reason(502)
       case Disconnected extends Reason(-1)
+      case Uncompilable extends Reason(-2)
       case Other(code0: Int) extends Reason(code0)
 
   case class Error(reason: Error.Reason, detail: Text)(using Diagnostics)

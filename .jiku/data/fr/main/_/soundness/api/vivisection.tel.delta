@@ -1,0 +1,7 @@
+jiku 2 language
+
+!       entry #number   the JDWP error code, or −1 for `Disconnected`
+@ 0 1 0 17c6365cdbabffbb0f5ef95a7286eae0
++       entry #number
++         info
++             le code d'erreur JDWP, ou −1 pour `Disconnected`

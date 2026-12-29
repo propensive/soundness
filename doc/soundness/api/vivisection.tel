@@ -221,7 +221,7 @@ entry .Debugger   an attach target: a JVM already listening for a JDWP connectio
         a handler is swallowed by the dispatcher rather than propagated to the session's thread.
     entry #reason   why the action failed, as a `Debugger.Error.Reason`
     entry #detail   which command or step failed, as text
-    entry .Reason   the JDWP error codes, by their published names, plus `Disconnected` and `Other`
+    entry .Reason   the JDWP error codes, by their published names, plus `Disconnected`, `Uncompilable` and `Other`
       detail
           Each case carries its JDWP error code as its `number`:
 
@@ -255,9 +255,10 @@ entry .Debugger   an attach target: a JVM already listening for a JDWP connectio
           row  `Internal`  113  _the virtual machine reported an internal error_
           row  `AlreadyInvoking`  502  _a method was already being invoked on the thread_
           row  `Disconnected`  −1  _the connection to the debuggee was lost_  raised by this library, not the VM: a lost connection, or a launch which never came up
+          row  `Uncompilable`  −2  _the expression could not be compiled_  raised by an `Evaluator`, not the VM: the detail is what the compiler said of the expression
           row  `Other(code)`  `code`  _the VM reported error code `code`_  any number the VM sent which is not named here, so decoding never loses it
           ```
-      entry #number   the JDWP error code, or −1 for `Disconnected`
+      entry #number   the JDWP error code, −1 for `Disconnected` or −2 for `Uncompilable`
       entry .apply   `Reason(code)`: the reason for a JDWP error code, `Other(code)` for an unrecognized one
     entry .communicable   renders each reason as a message, _the thread was not suspended_ and the like
 
@@ -435,7 +436,9 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
           can reach the line, and inlined copies of the position are found through the class's
           SMAP, so a breakpoint on inlined code hits where the code was written. `bound` is
           called at each successful binding, which is how a frontend learns that an unverified
-          breakpoint has become real. Returns a `SourceBreakpoint`.
+          breakpoint has become real. Returns a `SourceBreakpoint`. `breakpoint(source, line,
+          within, bound)(handler)` binds only in classes of the package `within`, or of a
+          package within it, which tells two files of one name apart.
         - `breakpoint(className, method)(handler)` and the `bound` form set one at the entry of
           every method of that name on the named *runtime* class (an `object`'s methods live on
           its `$`-suffixed class), every overload included, binding now or on preparation as
@@ -563,6 +566,15 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
       paused beyond the handler itself. `message` is evaluated with the `Halt` in scope, so it
       can read the stopped frame's variables. Needs a `Debug.Event is Loggable` in scope as well
       as the tactic.
+  entry .enclosure   the package a source file's definitions are in, read from its text
+      The names of the file's first `package` clauses, joined: `package lear` followed by
+      `package heath:` is `lear.heath`. Comments before them are passed over, a `package object`
+      is not one, and a file which begins with no clause has `Unset`. A class records only the
+      name of the file it was compiled from, so this is what tells the classes of one
+      `Storm.scala` from those of another; `Debug#breakpoint` takes it as `within`.
+  entry .encloses   whether a class of a JNI signature is in a package, or in a package within it
+      `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` is `true`, as it is for a class of
+      `lear.heath.night`, since a file may open further packages after its first clauses.
   entry #locate   the executable locations a source line currently resolves to, across loaded classes
       Every method of every loaded class compiled from `source` whose line table covers `line`,
       inlined copies found through each class's SMAP included. Classes named after the file are
@@ -570,6 +582,8 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
       loaded classes — skipping array types and the platform's own — backstops it. Classes not
       yet loaded are not found: the source form of `Debug#breakpoint` defers to their preparation.
       Not safe while a thread is suspended at a `ClassPrepare` event: use `Debug#locateIn`.
+      With a third argument, `within`, only classes of that package, or of a package within
+      it, are of the source: `Debug.enclosure` gives it from the file's text.
   entry #locateIn   the executable locations a source line resolves to within one reference type
       As `Debug#locate`, for the one class `cls` (with its `Jdwp.TypeTag`): every method compiled
       from `source` whose line table covers `line`, plus any inlined copies of the position its
@@ -1233,6 +1247,10 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
 
 entry .evaluator   opens a compiler session over the debuggee's classpath and lends an `Evaluator` at a stop
     An extension on `Halt`, in `vivisection.eval`. `stop.evaluator(classpath) { eval ?=> … }`
+    evaluates in the frame the thread stopped in, and `stop.evaluator(classpath, depth)` in the
+    frame `depth` frames out from it: 1 is its caller. An expression which does not compile
+    raises a `Debugger.Error` whose reason is `Uncompilable` and whose detail is what the
+    compiler said. It
     starts a warm `Scalac[3.9]` session (with `-experimental`, since the debuggee's own types
     and `Inspectable` use experimental features) over the `LocalClasspath` the debuggee was
     launched with, builds a `Purview` over it, and lends an `Evaluator` for the block. The
@@ -1472,16 +1490,22 @@ entry .Dap   the Debug Adapter Protocol: a stdio server over a session, and the 
     entry #completionTriggerCharacters   the characters which trigger completion: `.`
     entry #exceptionBreakpointFilters   the filters offered: `Dap.exceptionFilters`
     entry .encodable   writes the capabilities to JSON
-  entry .LaunchArguments   a `launch` request's arguments: a main class and a classpath, mirroring `Debuggee`
+  entry .LaunchArguments   a `launch` request's arguments: a main class, a classpath, and what else a JVM is started with
     detail
-        Adapter-defined by the specification. The adapter launches `java -classpath
-        <classpath> <mainClass>` with the agent on a free port, suspended at startup.
+        Adapter-defined by the specification. The adapter launches `java <jvmOptions>
+        -classpath <classpath> <mainClass> <arguments>` with the agent on a free port,
+        suspended at startup, in `directory` and with `environment` added to its own.
     entry #mainClass   the class whose `main` to run
     entry #classpath   the classpath, as `java.class.path` text
+    entry #jvmOptions   options for the JVM, before the classpath
+    entry #arguments   the program's arguments, after the main class
+    entry #directory   the directory the program starts in; the adapter's own if unset
+    entry #environment   variables added to the adapter's environment for the program
     entry .decodable   reads the arguments from JSON
-  entry .AttachArguments   an `attach` request's arguments: a port, and optionally a host name
+  entry .AttachArguments   an `attach` request's arguments: a port, and optionally a host name and a classpath
     entry #port   the port the VM's agent listens on
     entry #hostName   the host, `localhost` by default
+    entry #classpath   the classpath of the program attached to, without which nothing can be evaluated or completed
     entry .decodable   reads the arguments from JSON
   entry .Source   a source reference: a name and a path, either optional
     entry #name   the file's basename

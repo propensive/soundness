@@ -108,8 +108,11 @@ object Evaluator:
 // live values, and invokes its `run` method in the debuggee. The result is returned as text (its
 // `String.valueOf` form), which keeps a single decode path across every result type; the typed,
 // structured rendering arrives with the rendering phase.
+//
+// The frame is the one `depth` frames out from where the thread stopped, found anew for each
+// evaluation: the VM's own identifier for it does not outlast the methods an evaluation invokes.
 class Evaluator private[vivisection]
-  ( halt: Halt, session: Scalac.Session^, classpath: LocalClasspath, purview: Purview )
+  ( halt: Halt, session: Scalac.Session^, classpath: LocalClasspath, purview: Purview, depth: Int )
   ( using Monitor, Tactic[Async.Error], Tactic[Debugger.Error], Tactic[Compiler.Error] )
 extends caps.ExclusiveCapability:
 
@@ -140,7 +143,8 @@ extends caps.ExclusiveCapability:
   def assign(binding: Text, expression: Text): Unit =
     variables().seek(_.name == binding).let: variable =>
       val kind: Text = variable.static.or(variable.erased)
-      halt.assign(variable, execute(t"($expression)", kind))
+      val value = execute(t"($expression)", kind)
+      halt.frame(depth).let: (frame, _) => halt.assign(frame, variable, value)
 
   // The synthetic source `execute` compiles, staged but not compiled: the frame's visible locals
   // at their recovered static types, wrapped around `body` as the `run()` body at `resultType`,
@@ -191,18 +195,33 @@ extends caps.ExclusiveCapability:
   // rebases the resulting replacement span by the same offset. Completion on a local therefore
   // resolves against its declared type, extension methods and givens included.
   def completion(fragment: Text): Optional[(Text, Int)] =
-    halt.topFrame.let: (frame, location) =>
+    halt.frame(depth).let: (frame, location) =>
       val (source, _, _, _) = stage(frame, location, fragment, t"scala.Any")
       (source, source.length - 1 - fragment.length)
 
   // Compiles a synthetic class whose `run(): resultType = body` closes over the frame's locals,
   // injects it, and invokes it, returning the invoke's raw result.
   private def execute(body: Text, resultType: Text): Jdwp.Value =
-    halt.topFrame.lay(Jdwp.Value.Void): (frame, location) =>
+    halt.frame(depth).lay(Jdwp.Value.Void): (frame, location) =>
       val (source, className, pkg, locals) = stage(frame, location, body, resultType)
 
       val process = session.compile(Map(t"$className.scala" -> source))
-      process.complete()
+
+      // A mistake in the expression is the compiler's to report, and is reported as what it
+      // is: without this, the classes of a failed compilation are absent, and what is said is
+      // only that a class could not be found.
+      process.complete() match
+        case Compiler.Result.Success =>
+          ()
+
+        case _ =>
+          val errors = process.notices.filter(_.importance == Compiler.Importance.Error)
+          val message = errors.map(_.message).join(t"\n")
+
+          abort:
+            Debugger.Error
+              ( Debugger.Error.Reason.Uncompilable,
+                if message == t"" then t"the compiler gave no reason" else message )
 
       val loader = classLoaderFor(location.cls)
       val injector = Evaluator.Injector(connection, thread, loader)
@@ -238,7 +257,7 @@ extends caps.ExclusiveCapability:
   // call, inferred type arguments and synthesized `using` arguments — read from the debuggee's
   // own TASTy, so they reflect what actually runs. A hover surface's raw material.
   def elaborations(): List[prophesy.Elaboration] =
-    halt.topFrame.lay(List()): (_, location) =>
+    halt.frame(depth).lay(List()): (_, location) =>
       val owner = Variable.demangle(connection.signature(location.cls))
       purview.elaborations(owner, methodName(location.cls, location.method))
 
@@ -247,9 +266,8 @@ extends caps.ExclusiveCapability:
   // binding whose static type could not be recovered (a non-parameter local, for now) keeps
   // `Unset` there and its erased runtime type in `Variable.erased`.
   def variables(): List[Variable] =
-    val bindings = halt.variables()
-
-    halt.topFrame.lay(bindings): (_, location) =>
+    halt.frame(depth).lay(List[Variable]()): (frame, location) =>
+      val bindings = halt.variables(frame, location)
       val owner = Variable.demangle(connection.signature(location.cls))
       val statics = purview.rendered(owner, methodName(location.cls, location.method))
 

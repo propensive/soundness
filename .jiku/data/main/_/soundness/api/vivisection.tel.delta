@@ -1,0 +1,56 @@
+jiku 2 release
+
+@ 0 1 0 0bf5ab3aec0153d001589111cd17b50d
++     entry .Reason   the JDWP error codes, by their published names, plus `Disconnected`, `Uncompilable` and `Other`
+
+@ 1 0 0 105cc839b6b3bc9f1e6e8f3673584856
++           row  `Uncompilable`  −2  _the expression could not be compiled_  raised by an `Evaluator`, not the VM: the detail is what the compiler said of the expression
+
+@ 0 1 0 19ff3b5de76fcd0b05d46d63456dd7ef
++       entry #number   the JDWP error code, −1 for `Disconnected` or −2 for `Uncompilable`
+
+@ 0 1 0 022f7c60b479d03d1ade07d3168eab09
++           breakpoint has become real. Returns a `SourceBreakpoint`. `breakpoint(source, line,
++           within, bound)(handler)` binds only in classes of the package `within`, or of a
++           package within it, which tells two files of one name apart.
+
+@ 1 0 0 003581c0d975a2581ef6f9dc03580c23
++   entry .enclosure   the package a source file's definitions are in, read from its text
++       The names of the file's first `package` clauses, joined: `package lear` followed by
++       `package heath:` is `lear.heath`. Comments before them are passed over, a `package object`
++       is not one, and a file which begins with no clause has `Unset`. A class records only the
++       name of the file it was compiled from, so this is what tells the classes of one
++       `Storm.scala` from those of another; `Debug#breakpoint` takes it as `within`.
++   entry .encloses   whether a class of a JNI signature is in a package, or in a package within it
++       `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` is `true`, as it is for a class of
++       `lear.heath.night`, since a file may open further packages after its first clauses.
+
+@ 1 0 0 125534c2413b670d09b37aff41442aa5
++       With a third argument, `within`, only classes of that package, or of a package within
++       it, are of the source: `Debug.enclosure` gives it from the file's text.
+
+@ 1 0 0 024231597d1df1f30698605b118dfa8d
++     evaluates in the frame the thread stopped in, and `stop.evaluator(classpath, depth)` in the
++     frame `depth` frames out from it: 1 is its caller. An expression which does not compile
++     raises a `Debugger.Error` whose reason is `Uncompilable` and whose detail is what the
++     compiler said. It
+
+@ 0 1 0 01d9161e76bb69e801354d8ca02d5067
++   entry .LaunchArguments   a `launch` request's arguments: a main class, a classpath, and what else a JVM is started with
+
+@ 0 2 0 1be8d71df0bc751606b97ccba6c55914
++         Adapter-defined by the specification. The adapter launches `java <jvmOptions>
++         -classpath <classpath> <mainClass> <arguments>` with the agent on a free port,
++         suspended at startup, in `directory` and with `environment` added to its own.
+
+@ 1 0 0 134fb7c592b8c54b0a75de9bdf43970c
++     entry #jvmOptions   options for the JVM, before the classpath
++     entry #arguments   the program's arguments, after the main class
++     entry #directory   the directory the program starts in; the adapter's own if unset
++     entry #environment   variables added to the adapter's environment for the program
+
+@ 0 1 0 1b99aa02e1d40e771d407b50d8bd5f84
++   entry .AttachArguments   an `attach` request's arguments: a port, and optionally a host name and a classpath
+
+@ 1 0 0 07d6d5c63c5c142919f843d74d92a7ec
++     entry #classpath   the classpath of the program attached to, without which nothing can be evaluated or completed

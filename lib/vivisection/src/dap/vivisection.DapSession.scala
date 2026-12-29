@@ -62,6 +62,7 @@ import parasite.*
 import proscenium.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import turbulence.*
 import urticose.*
 import vacuous.*
@@ -120,7 +121,10 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
   private val threadIds: Registry.Shared[Long, Int] = Registry.Shared()
   private val threads: Registry.Shared[Int, ThreadId] = Registry.Shared()
   private val stops: Registry.Shared[Int, DapSession.Stop] = Registry.Shared()
-  private val frames: Registry.Shared[Int, (Int, FrameId, Jdwp.Location)] = Registry.Shared()
+  // A frame's handle gives its thread, how many frames out it is from where the thread stopped,
+  // and the VM's identifier for it as it was when the stack was read.
+  private val frames: Registry.Shared[Int, (Int, Int, FrameId, Jdwp.Location)] =
+    Registry.Shared()
   private val nodes: Registry.Shared[Int, DapSession.Node] = Registry.Shared()
 
   private def nextSeq(): Int = outgoing.since(_ + 1)
@@ -209,6 +213,14 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
     frames(_.clear())
     nodes(_.clear())
 
+  // The package of the source at `path`, read from the file, where there is one to read: a
+  // client names a source by its path, and a class by its package and its file's name.
+  private def enclosure(path: Text): Optional[Text] =
+    import _root_.java.nio.file as jnf
+
+    try Debug.enclosure(jnf.Files.readString(jnf.Path.of(path.s)).nn.tt)
+    catch case _: Exception => Unset
+
   private def basename(path: Text): Text =
     val raw = path.s
     val slash = raw.lastIndexOf('/') max raw.lastIndexOf('\\')
@@ -239,10 +251,6 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
         respond(request, Dap.Capabilities().in[Json])
         send(t"initialized")
 
-      case t"initialize" =>
-        respond(request, Dap.Capabilities().in[Json])
-        send(t"initialized")
-
       case t"launch" =>
         val arguments = json.arguments.as[Dap.LaunchArguments]
         val classpath = arguments.classpath.as[LocalClasspath]
@@ -256,11 +264,32 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           // [closure-capture] session task body thunk over adapter capabilities
           caps.unsafe.unsafeAssumePure: () =>
             val outcome: Optional[Unit] = safely[Debugger.Error]:
-              val command: Command =
-                sh"java -classpath ${arguments.classpath} ${arguments.mainClass}"
+              val program: List[Text] =
+                List(t"-classpath", arguments.classpath, arguments.mainClass)
+
+              val words: List[Text] =
+                List
+                  ( List(t"java"),
+                    arguments.jvmOptions.or(Nil),
+                    program,
+                    arguments.arguments.or(Nil) )
+
+                . flatMap { part => part }
 
               // Port 0: the agent binds a free port of its own choosing and announces it.
-              val debuggee: Debuggee = Debuggee(command, 0)
+              val debuggee: Debuggee = Debuggee(Command(words*), 0)
+
+              given launchDirectory: WorkingDirectory =
+                arguments.directory.lay(working): directory => () => directory
+
+              given launchEnvironment: Environment =
+                arguments.environment.lay(environment): added =>
+                  new Environment:
+                    def variable(name: Text): Optional[Text] =
+                      added.at(name).or(environment.variable(name))
+
+                    override def entries: Optional[Map[Text, Text]] =
+                      environment.entries.let(_ + added)
 
               debuggee.session: debug ?=> serve(debug)
 
@@ -272,6 +301,11 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
       case t"attach" =>
         val arguments = json.arguments.as[Dap.AttachArguments]
+
+        arguments.classpath.let: text =>
+          val classpath = text.as[LocalClasspath]
+          classpath0() = classpath
+          namer0() = Namer(classpath)
 
         val endpoint: Endpoint[Tcp.Port] =
           Endpoint(arguments.hostName.or(t"localhost"), Port[Tcp](arguments.port))
@@ -328,12 +362,14 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
 
     classpath0() match
       case classpath: LocalClasspath => body(classpath)
-      case _                         => fail(request, t"no classpath was given at launch")
+      case _                         => fail(request, t"no classpath was given at launch or attach")
 
   // The adapter's side of one open session: the breakpoints and watches it has set are
   // capabilities of the session, so they are kept here, where it is in scope, and by one task.
   private final class Session(debug: Debug^) extends caps.ExclusiveCapability, caps.Stateful:
-    // A breakpoint with the handle the client knows it by, and where it was asked for.
+    // A breakpoint with the handle the client knows it by, and where it was asked for: the
+    // source as the client named it, by its path where it gave one, so that the breakpoints
+    // of two files of one name are kept apart.
     private class Placed
       ( val handle: SourceBreakpoint^{debug}, val id: Int, val source: Text, val line: Int )
 
@@ -388,8 +424,9 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           val arguments = json.arguments.as[Dap.SetBreakpointsArguments]
           val path = arguments.source.path.or(arguments.source.name.or(t""))
           val source = basename(path)
+          val within: Optional[Text] = enclosure(path)
 
-          val (replaced, kept) = sourceBreakpoints.partition(_.source == source)
+          val (replaced, kept) = sourceBreakpoints.partition(_.source == path)
           unplace(replaced)
 
           val created: List[Placed^{debug}] = arguments.breakpoints.map: spec =>
@@ -399,10 +436,10 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
               send(t"breakpoint", Dap.BreakpointEventBody(t"changed",
                   Dap.Breakpoint(true, id, spec.line)).in[Json])
 
-            val handle = debug.breakpoint(source, Ordinal.uniary(spec.line), verified):
+            val handle = debug.breakpoint(source, Ordinal.uniary(spec.line), within, verified):
               stop ?=> onStop(t"breakpoint", List(id), true)(using stop)
 
-            Placed(handle, id, source, spec.line)
+            Placed(handle, id, path, spec.line)
 
           val breakpoints = created.map: placed =>
             Dap.Breakpoint(placed.handle.bound, placed.id, placed.line)
@@ -528,13 +565,15 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
             // the compiler's `wildApprox` assertion.
             val namer: Optional[Namer] = namer0()
 
-            val trace: List[Dap.StackFrame] = halt.frames().flatMap: (frame, location) =>
+            val trace: List[Dap.StackFrame] = halt.frames().indexed.flatMap: (entry, depth) =>
+              val (frame, location) = entry
+
               halt.positions(location).map: position =>
                 val file: Optional[Text] = position.source
                 val path: Optional[Text] = position.path
                 val cls: Optional[Text] = position.cls
                 val id = counter.since(_ + 1)
-                frames(_(id) = (arguments.threadId, frame, location))
+                frames(_(id) = (arguments.threadId, depth.n0, frame, location))
                 val source = file.let(Dap.Source(_, path))
                 val hint: Optional[Text] = if position.inlined then t"subtle" else Unset
 
@@ -555,7 +594,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           val arguments = json.arguments.as[Dap.FrameArguments]
 
           frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
-            val (thread, frame, location) = entry
+            val (thread, _, frame, location) = entry
             val ref = counter.since(_ + 1)
             nodes(_(ref) = DapSession.Node.Locals(thread, frame, location))
             respond(request, Dap.ScopesBody(List(Dap.Scope(t"Locals", ref))).in[Json])
@@ -632,13 +671,13 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           // elaboration of a call named in the stopped method. Anything else returns no hover.
           // Every other context (`repl`, `watch`, absent) evaluates as before.
           if arguments.context == t"hover" then
-            withFrame(request, arguments.frameId): (thread, halt) =>
+            withFrame(request, arguments.frameId): (depth, halt) =>
               withClasspath(request): classpath =>
                 // The evaluator block returns only pure data — the local's rendering and the raw
                 // elaborations — so nothing capturing the session escapes it; the one-line
                 // rendering happens outside.
                 val (local, calls) =
-                  halt.evaluator(classpath): eval ?=>
+                  halt.evaluator(classpath, depth): eval ?=>
                     val rendered: Optional[Text] =
                       eval.variables().seek(_.name == arguments.expression).let: variable =>
                         val value = variable.value.lay(t"")(_.inspect)
@@ -662,9 +701,9 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
                   case text: Text => respond(request, Dap.EvaluateBody(text).in[Json])
                   case _          => fail(request, t"no hover information is available")
           else
-            withFrame(request, arguments.frameId): (thread, halt) =>
+            withFrame(request, arguments.frameId): (depth, halt) =>
               withClasspath(request): classpath =>
-                val result = halt.evaluator(classpath): eval ?=> eval(arguments.expression)
+                val result = halt.evaluator(classpath, depth): eval ?=> eval(arguments.expression)
 
                 val rendered = result match
                   case Variable.Snapshot.Str(_, text) => text
@@ -675,7 +714,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
         case t"completions" =>
           val arguments = json.arguments.as[Dap.CompletionsArguments]
 
-          withFrame(request, arguments.frameId): (thread, halt) =>
+          withFrame(request, arguments.frameId): (depth, halt) =>
             withClasspath(request): classpath =>
               val cursor = (arguments.column - 1).max(0).min(arguments.text.length)
 
@@ -683,7 +722,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
               // class `evaluate` would compile, so the frame's locals are in scope at their
               // recovered static types; the typecheck happens in this JVM, not the debuggee.
               val staged: Optional[(Text, Int)] =
-                halt.evaluator(classpath): eval ?=> eval.completion(arguments.text)
+                halt.evaluator(classpath, depth): eval ?=> eval.completion(arguments.text)
 
               staged.let: (source, offset) =>
                 val targets = complete(classpath, source, offset, cursor)
@@ -694,9 +733,9 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
         case t"setExpression" =>
           val arguments = json.arguments.as[Dap.SetExpressionArguments]
 
-          withFrame(request, arguments.frameId): (thread, halt) =>
+          withFrame(request, arguments.frameId): (depth, halt) =>
             withClasspath(request): classpath =>
-              halt.evaluator(classpath): eval ?=> eval.assign(arguments.expression, arguments.value)
+              halt.evaluator(classpath, depth): eval ?=> eval.assign(arguments.expression, arguments.value)
               respond(request, Dap.SetVariableBody(arguments.value).in[Json])
 
         case t"exceptionInfo" =>
@@ -715,7 +754,7 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
           val arguments = json.arguments.as[Dap.FrameArguments]
 
           frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
-            val (thread, frame, _) = entry
+            val (thread, _, frame, _) = entry
 
             withStop(request, thread): halt =>
               halt.pop(frame)
@@ -754,14 +793,19 @@ private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit
       stops(_.at(thread)).lay(fail(request, t"the thread is not stopped")): stop =>
         body(halt(stop))
 
+    // The body is given how far out the frame is, with its thread's halt: an evaluation is
+    // in the frame which was asked for, and not in the one the thread stopped in.
     private inline update def withFrame(request: Dap.Envelope, frameId: Optional[Int])
       ( inline body: (Int, Halt^) => Unit )
       ( using Tactic[Hazard] )
     :   Unit =
 
       frameId.let { frame => frames(_.at(frame)) } match
-        case (thread: Int, _, _) => withStop(request, thread): halt => body(thread, halt)
-        case _                   => fail(request, t"unknown frame")
+        case (thread: Int, depth: Int, _, _) =>
+          withStop(request, thread): halt => body(depth, halt)
+
+        case _ =>
+          fail(request, t"unknown frame")
 
   // Typechecks the staged source with an interactive compiler session over the debuggee's
   // classpath and rebases the resulting replacement span from source coordinates back to the
