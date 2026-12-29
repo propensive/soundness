@@ -242,29 +242,4 @@ snapshot-prune:
 xek-fetch:
 	./etc/ci/xek-fetch.sh
 
-scala/%:
-	TAG=$(word 1, $(subst :, ,$*)); \
-	JDK=$(word 2, $(subst :, ,$*)); \
-	docker build --build-arg JDK=$${JDK} --build-arg TAG=$${TAG} -t "scala:$${TAG}-$${JDK}" -f img/scala .
-
-image/%: scala/%
-	TAG=$(word 1, $(subst :, ,$*)); \
-	JDK=$(word 2, $(subst :, ,$*)); \
-	docker build --build-arg JDK=$${JDK} --build-arg TAG=$${TAG} -t "soundness:$${TAG}-$${JDK}" -f img/soundness .
-
-boot:
-	mkdir boot
-
-bootstrap/%: boot image/%
-	TAG=$(word 1, $(subst :, ,$*)); \
-	JDK=$(word 2, $(subst :, ,$*)); \
-	CID=$$(docker create soundness:$${TAG}-$${JDK}); \
-	docker cp "$${CID}:/opt/soundness/soundness.jar" boot/soundness-$${TAG}.jar; \
-	docker rm $${CID}}
-
-matrix:
-	@$(foreach jdk,23 24, \
-	    $(foreach scala,3.6.1 3.6.2 3.6.3 3.6.4 3.7.0 3.7.1 3.7.1 main, \
-			    $(MAKE) bootstrap/$(scala):$(jdk);))
-
-.PHONY: publishLocal docs translations plumbing build dev ci check-givens check-while check-escapes check-equality check-scratch unsafety wasm-e2e test-js test-wasi test-native test-android test-platforms sizes doccheck fuelcheck test bench matrix attest verify-attest push release tools snapshot snapshot-prune xek-fetch
+.PHONY: publishLocal docs translations plumbing build dev ci check-givens check-while check-escapes check-equality check-scratch unsafety wasm-e2e test-js test-wasi test-native test-android test-platforms sizes doccheck fuelcheck test bench attest verify-attest push release tools snapshot snapshot-prune xek-fetch

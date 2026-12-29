@@ -5667,7 +5667,7 @@ project jslink
   use harness prelude
 
   module app
-    source jslink/src/*.scala
+    source tests/jslink/src/*.scala
     include jacinta/core
     include ypsiloid/core
     include aviation/core
@@ -5742,10 +5742,10 @@ project nativelink
   use harness prelude
 
   module app
-    source nativelink/src/*.scala
+    source tests/nativelink/src/*.scala
 
     # The C header which a macro reads as the module is compiled
-    source nativelink/res/** resource
+    source tests/nativelink/res/** resource
     include guillotine/core
     include aviation/core
     include galilei/core
@@ -5760,7 +5760,7 @@ project nativelink
 
   # OpenSSL with nothing else which links libcrypto: it is loaded by path as the program runs
   module crypto
-    source nativelink/crypto/*.scala
+    source tests/nativelink/crypto/*.scala
     include enigmatic/openssl
     universe nir
     artifact linux-x86/crypto exe/linux/amd64

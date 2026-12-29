@@ -57,8 +57,8 @@ if [[ -z "$KEY" || ! -f "$KEY" ]]; then
   echo "fatal: no signing key found (tried \$SOUNDNESS_CI_KEY, ~/.ssh/id_ed25519, ~/.ssh/id_rsa)" >&2
   exit 1
 fi
-if ! grep -q "^$SIGNER " .ci/allowed_signers 2>/dev/null; then
-  echo "fatal: $SIGNER is not listed in .ci/allowed_signers" >&2
+if ! grep -q "^$SIGNER " etc/ci/allowed_signers 2>/dev/null; then
+  echo "fatal: $SIGNER is not listed in etc/ci/allowed_signers" >&2
   exit 1
 fi
 
