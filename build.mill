@@ -2297,7 +2297,8 @@ object frontier extends Library:
   object index extends BareComponent():
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
 
-  object core extends Component(delicious.core, dendrology.tree, escapade.core, index):
+  object core extends Component(anticipation.path, delicious.core, dendrology.tree,
+      escapade.core, index):
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))

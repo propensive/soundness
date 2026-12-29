@@ -61,14 +61,25 @@ import dotty.tools.dotc.*, core.*, Contexts.*, Flags.*, NameOps.*, Names.*, StdN
 // entry: a jar's size and time, or those of every `.tasty` file in a directory. So a release's
 // jars are indexed once on a machine, and a module's classes again only when they change. The
 // files are private to this object, and may change with it.
-private[frontier] object Givens:
-  // A given: the object or package it is a member of, each name of the path encoded so that
-  // none contains a `.`; its own name; the class of its `Self`, if it has one and it is a
-  // class, as a path of the same kind; and the classes it is an instance of.
+//
+// This is the engine, written against the compiler and the JDK alone: `Givens`, in the
+// component above, is what a tool is given.
+private[frontier] object Indexer:
+  // A given, by the two paths it is known by. To find it again in a compiler, the object or
+  // package it is a member of, each name of the path encoded so that none contains a `.`, and
+  // its own name, encoded too. To show it, the path it is imported from, which is that of its
+  // owner without the objects which stand for a source file's top level, and its name, both as
+  // they are written. Then the class of its `Self`, if it has one and it is a class, and the
+  // classes it is an instance of, each by the path it is written with.
   final class Entry
-    ( val owner: String, val name: String, val self: String, val keys: List[String] )
+    ( val owner: String,
+      val name:  String,
+      val scope: String,
+      val label: String,
+      val self:  String,
+      val keys:  List[String] )
 
-  final class Index(entries: List[Entry]):
+  final class Index(val entries: List[Entry]):
     private val byKey: Map[String, List[Entry]] =
       val collected: mutable.LinkedHashMap[String, mutable.ListBuffer[Entry]] =
         mutable.LinkedHashMap()
@@ -87,7 +98,7 @@ private[frontier] object Givens:
       byKey.getOrElse(key, Nil).filter: entry =>
         self.isEmpty || entry.self.isEmpty || entry.self == self
 
-  private val format: String = "frontier givens 1"
+  private val format: String = "frontier givens 2"
 
   // What has been read or made in this JVM, by the path of the classpath entry, with the
   // fingerprint it had.
@@ -129,6 +140,19 @@ private[frontier] object Givens:
 
     recur(symbol, Nil).mkString(".")
 
+  // The path a class, an object or a package is written with: its owners' names and its own,
+  // as they are in source, without the objects which stand for the top level of a source file,
+  // whose members are written as the package's.
+  def title(symbol: Symbol)(using Context): String =
+    def recur(symbol: Symbol, done: List[String]): List[String] =
+      if !symbol.exists || symbol == defn.RootClass || symbol.isEffectiveRoot then done
+      else if symbol.isPackageObject then recur(symbol.owner, done)
+      else
+        val name = scala.Universal.toString(symbol.name.stripModuleClassSuffix.decode)
+        recur(symbol.owner, name :: done)
+
+    recur(symbol, Nil).mkString(".")
+
   // The class a type is, through its aliases, if it is one: an opaque type is its own, and a
   // type parameter, an abstract type, a union and a singleton are none.
   def head(tpe: Type)(using Context): Symbol = tpe.dealias match
@@ -153,7 +177,7 @@ private[frontier] object Givens:
             || symbol == defn.AnyValClass || symbol == defn.MatchableClass
             || symbol == defn.NothingClass
         then ""
-        else locus(symbol)
+        else title(symbol)
 
       case _ =>
         ""
@@ -185,11 +209,13 @@ private[frontier] object Givens:
 
   // The givens which a compiler's classpath has for a type: the instances of its class which
   // are for its `Self`, if it has one, as the definitions they are in that compiler.
-  def lookup(tpe: Type)(using Context): List[Found] =
-    val typeclass = tpe.dealias.classSymbol
+  def lookup(tpe: Type)(using Context): List[Found] = matching(of, tpe).flatMap(resolve)
 
-    if !typeclass.exists then Nil
-    else of(locus(typeclass), self(tpe)).flatMap(resolve)
+  // The entries of an index which are for a type, as a compiler has it: the instances of its
+  // class which are for its `Self`, if it has one.
+  def matching(index: Index, tpe: Type)(using Context): List[Entry] =
+    val typeclass = tpe.dealias.classSymbol
+    if !typeclass.exists then Nil else index(title(typeclass), self(tpe))
 
   // The index of the classpath a compiler was given, which is made or read once for each of
   // its runs.
@@ -254,7 +280,7 @@ private[frontier] object Givens:
         val entries = mutable.ListBuffer[Entry]()
         val seen = mutable.HashSet[Symbol]()
 
-        def record(path: String, member: TermRef): Unit =
+        def record(path: String, scope: String, member: TermRef): Unit =
           val symbol = member.symbol
           val info = member.widen
 
@@ -262,18 +288,20 @@ private[frontier] object Givens:
             val result = info.finalResultType
 
             val keys: List[String] = result.baseClasses.collect:
-              case base if !trivial(base) && !base.is(ModuleClass) && !base.is(Given) => locus(base)
+              case base if !trivial(base) && !base.is(ModuleClass) && !base.is(Given) => title(base)
 
             val name = scala.Universal.toString(symbol.name.encode)
-            val entry = Entry(path, name, self(result), keys.distinct)
+            val label = scala.Universal.toString(symbol.name.decode)
+            val entry = Entry(path, name, scope, label, self(result), keys.distinct)
             if keys.nonEmpty && sound(entry) then entries += entry
 
         def walk(module: Symbol): Unit =
           if module.exists && module.is(Module) && visible(module) && seen.add(module) then
             val path = locus(module.moduleClass)
+            val scope = title(module.moduleClass)
 
             module.termRef.implicitMembers.foreach: member =>
-              try record(path, member)
+              try record(path, scope, member)
               catch case error: Throwable if survivable(error) => ()
 
             module.moduleClass.info.decls.toList.foreach: declaration =>
@@ -293,7 +321,9 @@ private[frontier] object Givens:
 
   // A text which would not be read back as it is written is not written.
   private def sound(entry: Entry): Boolean =
-    (entry.owner :: entry.name :: entry.self :: entry.keys).forall: text =>
+    val texts = entry.owner :: entry.name :: entry.scope :: entry.label :: entry.self :: entry.keys
+
+    texts.forall: text =>
       text.indexOf('\t') < 0 && text.indexOf('\n') < 0 && text.indexOf('\r') < 0
 
   // The top-level classes and objects of a jar or a directory, by the names of its `.tasty`
@@ -405,8 +435,9 @@ private[frontier] object Givens:
 
         if !line.isEmpty && !line.startsWith("#") then
           val fields = line.split("\t", -1).nn.toList.map(_.nn)
-          if fields.length >= 4
-          then entries += Entry(fields(0), fields(1), fields(2), fields.drop(3))
+          if fields.length >= 6 then
+            entries +=
+              Entry(fields(0), fields(1), fields(2), fields(3), fields(4), fields.drop(5))
 
         index += 1
 
@@ -425,6 +456,7 @@ private[frontier] object Givens:
 
         entries.foreach: entry =>
           builder.append(entry.owner).append('\t').append(entry.name).append('\t')
+          builder.append(entry.scope).append('\t').append(entry.label).append('\t')
           builder.append(entry.self)
           entry.keys.foreach { key => builder.append('\t').append(key) }
           builder.append('\n')

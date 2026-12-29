@@ -55,6 +55,17 @@ object Tests extends Suite("givens", m"Frontier Tests"):
     def explicit: Int = every[Plug].values.length
     def viaSummon: Int = summon[Every[Plug]].values.length
 
+  // Givens for the index of the classpath to find: three which can be imported, of which one
+  // is for any type, and one which cannot.
+  object Indexed:
+    trait Rank extends Typeclass:
+      def rank(value: Self): Int
+
+    given intRank: Int is Rank = value => value
+    given textRank: Text is Rank = text => text.length
+    given anyRank: [value] => value is Rank = value => 0
+    private[frontier] given longRank: Long is Rank = value => 1
+
   // A pair of givens told apart by a `NotGiven` guard, resolved at the test's
   // own compilation under the umbrella's catch-all (`import soundness.*` above).
   object Guarded:
@@ -841,3 +852,73 @@ object Tests extends Suite("givens", m"Frontier Tests"):
           staged
         . filter(_.error).map(_.message)
       . assert(_ == Nil)
+
+    // The classpath is the jar, or the directory, which this suite was loaded from: under a
+    // host it is the assembly of the module's tests, which has the standard library in it.
+    suite(m"The givens of a classpath"):
+      given (Text is Abstractable across Paths to Text) = identity(_)
+
+      val location: Text =
+        val source = runtimeClass(this).getProtectionDomain.nn.getCodeSource.nn
+        java.io.File(source.getLocation.nn.toURI).getPath.nn.tt
+
+      lazy val givens: Givens = Givens(List(location))
+      val rank: Text = t"frontier.Tests.Indexed.Rank"
+
+      test(m"a typeclass's importable instances are found by its path"):
+        givens(rank).map(_.name).to[Set]
+      . assert(_ == Set(t"intRank", t"textRank", t"anyRank"))
+
+      test(m"an instance for another type is left out when a type is named"):
+        givens(rank, t"scala.Int").map(_.name).to[Set]
+      . assert(_ == Set(t"intRank", t"anyRank"))
+
+      test(m"a type is named where it is defined, and not by an alias of it"):
+        givens(rank, t"anticipation.internal.Text").map(_.name).to[Set]
+      . assert(_ == Set(t"textRank", t"anyRank"))
+
+      test(m"an instance has the path it is imported by"):
+        givens(rank, t"scala.Int").map(_.path).to[Set]
+      . assert: paths =>
+          paths == Set(t"frontier.Tests.Indexed.intRank", t"frontier.Tests.Indexed.anyRank")
+
+      test(m"an instance says which type it is for, if it is for one"):
+        givens(rank).map { instance => instance.name -> instance.self }.to[Set]
+      . assert: selves =>
+          selves == Set
+                     ( t"intRank" -> t"scala.Int",
+                       t"textRank" -> t"anticipation.internal.Text",
+                       t"anyRank" -> Unset )
+
+      test(m"a given at the top level of a package is imported from the package"):
+        givens(t"murmuration.SortAlgorithm").map(_.path).to[Set]
+      . assert(_.has(t"murmuration.sortingAlgorithms.timsort"))
+
+      test(m"every instance is listed, each under the classes it is an instance of"):
+        givens.instances.filter(_.typeclasses.has(rank)).map(_.name).to[Set]
+      . assert(_ == Set(t"intRank", t"textRank", t"anyRank"))
+
+      // A compiler of its own, with the same classpath, as a tool which drives one has.
+      lazy val compiler: dotty.tools.dotc.core.Contexts.Context =
+        val base = dotty.tools.dotc.core.Contexts.ContextBase()
+        val context = base.initialCtx.fresh
+        context.setSetting(context.settings.classpath, location.s)
+        base.initialize()(using context)
+        context
+
+      test(m"a compiler's type finds the instances of its class"):
+        given dotty.tools.dotc.core.Contexts.Context = compiler
+        val target = dotty.tools.dotc.core.Symbols.requiredClass(rank.s).typeRef
+        Givens.of(compiler).lookup(target).map(_.name).to[Set]
+      . assert(_ == Set(t"intRank", t"textRank", t"anyRank"))
+
+      test(m"an instance is found again in a compiler, as a member of its object"):
+        given dotty.tools.dotc.core.Contexts.Context = compiler
+
+        givens(rank, t"scala.Int").bind(_.references).map: reference =>
+          reference.show.tt
+        . to[Set]
+      . assert: references =>
+          references == Set
+                         ( t"frontier.Tests.Indexed.intRank.type",
+                           t"frontier.Tests.Indexed.anyRank.type" )

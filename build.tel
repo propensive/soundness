@@ -2049,6 +2049,7 @@ project frontier
     source lib/frontier/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
     include index
+    include anticipation/path
     include delicious/core
     include dendrology/tree
     include escapade/core
