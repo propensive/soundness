@@ -699,6 +699,72 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
         Matrix[2, 3]((1.0, 0.0, 2.0), (0.0, 1.0, 3.0)).rank
       . assert(_ == 2)
 
+      test(m"Rank of a matrix one of whose rows is an inexact sum of others"):
+        Matrix[4, 4]
+          ( (4.1, 0.7, 1.3, 0.9), (0.6, 4.3, 1.1, 0.8), (4.7, 5.0, 2.4, 1.7), (1.2, 0.5, 0.9, 4.4) )
+        . rank
+      . assert(_ == 3)
+
+      test(m"Rank of a matrix of rationals is exact"):
+        Matrix[3, 3]
+          ( (Q64(1, 3), Q64(1, 7), Q64(2)), (Q64(1, 5), Q64(3), Q64(1, 2)),
+            (Q64(8, 15), Q64(22, 7), Q64(5, 2)) )
+        . rank
+      . assert(_ == 2)
+
+    suite(m"Elimination of larger matrices of doubles"):
+      val five: Matrix[Double, 5, 5] =
+        Matrix[5, 5]
+          ( (0.0, 2.0, 1.0, 3.0, 1.0), (4.0, 1.0, 0.0, 2.0, 5.0), (1.0, 3.0, 6.0, 0.0, 2.0),
+            (2.0, 0.0, 1.0, 7.0, 1.0), (3.0, 1.0, 2.0, 1.0, 0.0) )
+
+      test(m"Determinant of a 5x5 agrees with its expansion by minors"):
+        five.determinant
+      . assert(_ === five.expandedDeterminant +/- 0.000001)
+
+      test(m"Inverse of a 5x5 agrees with the inverse from its minors"):
+        five.inverse.lay(Double.MaxValue): inverse =>
+          five.expandedInverse.lay(Double.MinValue): expected =>
+            (inverse - expected).frobeniusNorm
+      . assert(_ < 0.000001)
+
+      test(m"A 5x5 times its inverse is the identity"):
+        five.inverse.lay(Double.MaxValue): inverse =>
+          (five*inverse - Matrix.identity[Double, 5]).frobeniusNorm
+      . assert(_ < 0.000001)
+
+      test(m"Solve 5 equations whose first pivot is zero"):
+        five.solve(Vector(1.0, 2.0, 3.0, 4.0, 5.0)).lay(Double.MaxValue): solution =>
+          (five*solution - Vector(1.0, 2.0, 3.0, 4.0, 5.0)).norm
+      . assert(_ < 0.000001)
+
+      test(m"Solve equations whose first pivot is very small"):
+        Matrix[2, 2]((1.0e-20, 1.0), (1.0, 1.0)).solve(Vector(1.0, 2.0))
+        . lay(Double.MaxValue)(_.element(0))
+      . assert(_ === 1.0 +/- 0.000001)
+
+      test(m"Determinant of a singular 4x4 is zero"):
+        Matrix[4, 4]
+          ( (1.0, 2.0, 3.0, 4.0), (2.0, 4.0, 6.0, 8.0), (0.0, 1.0, 0.0, 1.0), (5.0, 0.0, 1.0, 2.0) )
+        . determinant
+      . assert(_ === 0.0 +/- 0.000001)
+
+      test(m"A singular 4x4 has no inverse"):
+        Matrix[4, 4]
+          ( (1.0, 2.0, 3.0, 4.0), (2.0, 4.0, 6.0, 8.0), (0.0, 1.0, 0.0, 1.0), (5.0, 0.0, 1.0, 2.0) )
+        . inverse
+      . assert(_ == Unset)
+
+      test(m"Transpose of a matrix wider than a tile"):
+        val wide: Matrix[Int, 3, 70] = new Matrix(3, 70, Array.tabulate(210)(index => index))
+        val tall = wide.transpose
+        (tall(69, 2), tall(33, 1), tall(0, 2), tall.rows, tall.columns)
+      . assert(_ == (209, 103, 140, 70, 3))
+
+      test(m"Product of matrices of different shapes"):
+        Matrix[2, 3]((1, 2, 3), (4, 5, 6))*Matrix[3, 2]((7, 8), (9, 10), (11, 12))
+      . assert(_ == Matrix[2, 2]((58, 64), (139, 154)))
+
     suite(m"Eigenvalues and eigenvectors"):
       test(m"Eigenvalues of 2x2 diagonal matrix"):
         Matrix[2, 2]((2.0, 0.0), (0.0, 3.0)).eigenvalues.let(_.list.stdlib.sorted)
