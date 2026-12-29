@@ -418,6 +418,87 @@ object ConcurrencyFixture:
 
       (id, seen)
 
+// A server one of whose requests is cancelled while its handler waits, and another of whose
+// handlers reports on the tokens it was sent. Top-level, as `TestServer` is.
+object CancellationFixture:
+  import Lsp.*
+
+  val messages: List[Text] =
+    List
+      ( TrafficFixture.body(0, t"initialize"),
+        t"""{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///storm","languageId":"text","version":1,"text":"blow"}}}""",
+        ConcurrencyFixture.ask(1, t"textDocument/hover"),
+        t"""{"jsonrpc":"2.0","method":"$$/cancelRequest","params":{"id":1}}""",
+        t"""{"jsonrpc":"2.0","id":2,"method":"textDocument/completion","params":{"textDocument":{"uri":"file:///storm"},"position":{"line":0,"character":0},"workDoneToken":"work","partialResultToken":"part"}}""",
+        t"""{"jsonrpc":"2.0","method":"$$/cancelRequest","params":{"id":9}}""" )
+
+  // Whether the handler was told of its cancellation, and whether it then found itself
+  // cancelled.
+  val told: Atomic.Ref[Boolean] = Atomic.Ref(false)
+  val found: Atomic.Ref[Boolean] = Atomic.Ref(false)
+
+  // Everything the server sent, in order.
+  lazy val sent: List[Json] =
+    val log: scm.ArrayBuffer[Text] = scm.ArrayBuffer()
+    val mutex: Mutex = Mutex()
+    val stop: juc.CountDownLatch = juc.CountDownLatch(1)
+
+    val observer = new Observer:
+      def received(message: Text): Unit = ()
+      def sent(message: Text): Unit = mutex(log.append(message))
+
+    val framed: Text =
+      messages.map { message => t"Content-Length: ${message.in[Data].length}\r\n\r\n"+message }
+      . join
+
+    val in: ji.InputStream = ji.ByteArrayInputStream(framed.s.getBytes("UTF-8").nn)
+    val out: ji.ByteArrayOutputStream = ji.ByteArrayOutputStream()
+    given Stdio = Stdio(ji.PrintStream(out, true), null, in, termcapDefinitions.basicTermcap)
+
+    supervise:
+      Lsp.listen(t"Test", t"1.0", observer):
+        hover:
+          workspace.onCancel: () =>
+            told() = true
+            stop.countDown()
+
+          stop.await(10, juc.TimeUnit.SECONDS)
+          found() = workspace.cancelled
+          Hover(MarkupContent(value = document.text))
+
+        complete():
+          workspace.progress(WorkDoneProgressBegin(t"Searching", percentage = 0))
+          workspace.partial(CompletionList(items = List(CompletionItem(label = t"winds"))))
+          workspace.progress(WorkDoneProgressEnd(t"Found"))
+          CompletionList()
+
+    List.from(mutex(log.toList)).map(_.as[Json])
+
+  // The answers to a request, each as its error's code, or zero.
+  def answers(id: Int): List[Int] =
+    import dynamicAccess.dynamicJson
+
+    sent.filter { json => safely(json.id.as[Int]).or(-1) == id }.map: json =>
+      safely(json.error.code.as[Int]).or(0)
+
+  // What was reported on a token: each value's kind, or the labels of a partial result.
+  def reported(token: Text): List[Text] =
+    import dynamicAccess.dynamicJson
+
+    sent.filter { json => safely(json.params.token.as[Text]).or(t"") == token }.map: json =>
+      safely(json.params.value.as[WorkDoneProgress]).let:
+        case WorkDoneProgressBegin(title, _, _, percentage, _) => t"begin:$title:${percentage.or(-1)}"
+        case WorkDoneProgressReport(_, message, _, _)          => t"report:${message.or(t"")}"
+        case WorkDoneProgressEnd(message, _)                   => t"end:${message.or(t"")}"
+
+      . or(t"")
+
+  def partial: List[Text] =
+    import dynamicAccess.dynamicJson
+
+    sent.filter { json => safely(json.params.token.as[Text]).or(t"") == t"part" }.flatMap: json =>
+      json.params.value.as[CompletionList].items.map(_.label)
+
 // Runs a real `Lsp.listen` server on its own task, joined to a client by a pair of pipes: an
 // exchange that crosses the framing and the codecs in both directions, exactly as it would between
 // an editor and a language server it launched. Top-level for the same reason as `TestServer`: both
@@ -1137,6 +1218,32 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
       test(m"a handler which waits still sees the document it was asked about"):
         answers.seek(_(0) == 1).let(_(1))
       . assert(_ == t"1:blow")
+
+    suite(m"Cancellation and progress"):
+      test(m"a cancelled request is answered RequestCancelled, and once"):
+        CancellationFixture.answers(1)
+      . assert(_ == List(-32800))
+
+      test(m"the handler of a cancelled request is told, and finds itself cancelled"):
+        CancellationFixture.sent
+        (CancellationFixture.told(), CancellationFixture.found())
+      . assert(_ == (true, true))
+
+      test(m"cancelling a request which is not being served does nothing"):
+        CancellationFixture.answers(9)
+      . assert(_ == Nil)
+
+      test(m"a handler reports progress on the token it was given"):
+        CancellationFixture.reported(t"work")
+      . assert(_ == List(t"begin:Searching:0", t"end:Found"))
+
+      test(m"a handler sends a partial result on the token it was given"):
+        CancellationFixture.partial
+      . assert(_ == List(t"winds"))
+
+      test(m"a request which was not cancelled is answered with its result"):
+        CancellationFixture.answers(2)
+      . assert(_ == List(0))
 
     suite(m"Traffic observation"):
       val traffic: List[(Text, Text)] = TrafficFixture.observed

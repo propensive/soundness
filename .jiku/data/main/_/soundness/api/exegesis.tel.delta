@@ -84,6 +84,26 @@ jiku 2 release
 +   entry .WorkspaceServerCapabilities   what a server does for the workspace: its folders and its file operations
 +     entry #workspaceFolders   the folders
 +     entry #fileOperations   the file operations
++   entry .WorkDoneProgress   the progress of work which takes time: its beginning, a report, or its end
++     detail
++         What is reported on a work-done token, by `workspace.progress` in a handler. On the
++         wire each names its `kind`, which is how it is read.
++     entry .encodable   encodes each as itself
++     entry .decodable   decodes by `kind`
++   entry .WorkDoneProgressBegin   the beginning of work: its title, and how it may be shown
++     entry #title   what the work is, shown while it lasts
++     entry #cancellable   whether the editor may offer to cancel it
++     entry #message   more to say of it, which a report may replace
++     entry #percentage   how much is done, from 0 to 100, if that can be said
++     entry #kind   `begin`
++   entry .WorkDoneProgressReport   a report of work under way
++     entry #cancellable   whether the editor may still offer to cancel it
++     entry #message   more to say of it now
++     entry #percentage   how much is done, which does not fall
++     entry #kind   `report`
++   entry .WorkDoneProgressEnd   the end of work
++     entry #message   a last message, such as its outcome
++     entry #kind   `end`
 +   entry .ClientCapabilities   what the client said it can do, read by the protocol's names
 +     detail
 +         `ClientCapabilities(json)` reads the capabilities a client sent at `initialize`; a
@@ -341,6 +361,37 @@ jiku 2 release
 +         corners a server most often needs.
 +     entry #capabilities   the editor's capabilities, as an `Lsp.ClientCapabilities`
 
+@ 1 0 0 13cfb69e7d49320308e12ab3b71d89e0
++     entry #cancelled   whether the editor has cancelled the request this handler serves
++         The editor has then been answered `RequestCancelled` already, and what the handler
++         returns is not sent, so a handler which finds itself cancelled may return whatever
++         is cheapest. Always `false` in the handler of a notification.
++     entry #onCancel   has an action run when the request is cancelled, or now if it has been already
++         The place to tell whatever the handler waits on to stop. The action runs on the
++         thread which reads the editor, perhaps after the handler has returned, so it is
++         pure: it offers to a promise or sets a flag which the handler's wait is watching.
++
++         ```scala
++         import soundness.*
++
++         object Searching:
++           import Lsp.*
++
++           def register(using Lsp.Registry^): Unit =
++             workspaceSymbols:
++               val abandoned: Promise[Unit] = Promise()
++               workspace.onCancel(() => abandoned.offer(()))
++               Nil
++         ```
++     entry #workDoneToken   the token the editor sent for the request's progress, if any
++     entry #partialResultToken   the token the editor sent for the request's partial results, if any
++     entry #progress   reports progress on the request's token, and says whether there was one
++         A `WorkDoneProgressBegin`, then any number of `WorkDoneProgressReport`s, then a
++         `WorkDoneProgressEnd`.
++     entry #partial   sends part of the request's result on its token, and says whether there was one
++         What is sent this way is not sent again: a handler which has sent it all returns an
++         empty result.
+
 @ 1 0 0 049f5c1163e026cc06123ca53155288b
 +   entry .Ambient2   a workspace-scoped handler with two tagged payloads
 
@@ -408,7 +459,10 @@ jiku 2 release
 +         holds nothing behind it, and replies are written as they are ready, not in the order
 +         of their requests. The `document` a request's handler is lent is the document as it
 +         was when the request was read, its version and its text, whatever changes are read
-+         while it runs. A single writer task drains the outgoing channel —
++         while it runs. A `$/cancelRequest` finds the request it names, if that is still being
++         served: the editor is answered `RequestCancelled` at once, the handler is told
++         (`workspace.onCancel`, `workspace.cancelled`), and what it then returns is not sent.
++         A single writer task drains the outgoing channel —
 
 @ 2 0 0 070143c80967059e0e48246bf33e5cbc
 +         The loop keeps the protocol's life for the server. Until `initialize` has been

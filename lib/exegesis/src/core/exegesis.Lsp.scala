@@ -451,6 +451,48 @@ object Lsp:
       inlayHintOptions:                 Optional[InlayHintOptions]                = Unset,
       workspaceSymbolOptions:           Optional[WorkspaceSymbolOptions]          = Unset )
 
+  // The progress of work which takes time, as it is reported on a token: its beginning, any
+  // number of reports, and its end.
+  case class WorkDoneProgressBegin
+    ( title:       Text,
+      cancellable: Optional[Boolean] = Unset,
+      message:     Optional[Text]    = Unset,
+      percentage:  Optional[Int]     = Unset,
+      kind:        Text              = t"begin" )
+  extends WorkDoneProgress
+
+  case class WorkDoneProgressReport
+    ( cancellable: Optional[Boolean] = Unset,
+      message:     Optional[Text]    = Unset,
+      percentage:  Optional[Int]     = Unset,
+      kind:        Text              = t"report" )
+  extends WorkDoneProgress
+
+  case class WorkDoneProgressEnd(message: Optional[Text] = Unset, kind: Text = t"end")
+  extends WorkDoneProgress
+
+  object WorkDoneProgress:
+    private case class Probe(kind: Optional[Text] = Unset)
+
+    given encodable: WorkDoneProgress is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }):
+        case begin: WorkDoneProgressBegin   => begin.in[Json]
+        case report: WorkDoneProgressReport => report.in[Json]
+        case end: WorkDoneProgressEnd       => end.in[Json]
+
+    // Each names its `kind`.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (WorkDoneProgress is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val kind: Text = json.as[Probe].kind.or(t"")
+
+        if kind == t"begin" then json.as[WorkDoneProgressBegin]
+        else if kind == t"end" then json.as[WorkDoneProgressEnd]
+        else json.as[WorkDoneProgressReport]
+
+  sealed trait WorkDoneProgress
+
   // What the client said it can do, at `initialize`: read from the JSON it sent, which is kept
   // as `json`. Each reading is lenient, since a client says only what it chooses to: what is
   // absent, or is not of the form the protocol gives it, is the protocol's default.
@@ -1704,6 +1746,41 @@ object Lsp:
 
     // What the client said it can do, read by the protocol's names for it.
     def capabilities: ClientCapabilities = ClientCapabilities(session.initiation().capabilities)
+
+    // The request this handler serves, if it serves one on a task of its own: found once, when
+    // the handle is made, on the thread which serves it.
+    private val request: Optional[LspSession.Request] = session.current
+
+    // Whether the client has cancelled the request this handler serves. It has then been
+    // answered `RequestCancelled`, and what the handler returns is not sent, so a handler
+    // which finds it cancelled may return whatever is cheapest.
+    def cancelled: Boolean = request.lay(false)(_.cancelled)
+
+    // Has the action run when the request is cancelled, or now if it has been already: the
+    // place to tell whatever the handler waits on to stop. It runs on the thread which reads
+    // the client, after the handler may have returned, so it holds no capability: it offers
+    // to a promise, or sets a flag, which whatever the handler waits on is watching.
+    def onCancel(action: () -> Unit): Unit = request.let(_.abandon(action))
+
+    // The tokens the client sent with the request, on which it will take progress and partial
+    // results; `Unset` if it sent none.
+    def workDoneToken: Optional[Json] = request.let(_.workDoneToken)
+    def partialResultToken: Optional[Json] = request.let(_.partialResultToken)
+
+    // Reports the progress of the request on its token, and says whether there was one to
+    // report it on.
+    def progress(value: WorkDoneProgress): Boolean =
+      workDoneToken.lay(false): token =>
+        session.client0.progress(token, value.in[Json])
+        true
+
+    // Sends part of the request's result on its token, and says whether there was one. What
+    // is sent this way is not sent again in the result: a handler which has sent it all
+    // returns an empty one.
+    def partial[result: Encodable in Json](result: result): Boolean =
+      partialResultToken.lay(false): token =>
+        session.client0.progress(token, result.in[Json])
+        true
     def trace: Optional[Text] = session.trace0()
     def client: Lsp.Client^{this} = session.client0
 
@@ -2527,8 +2604,25 @@ object Lsp:
 
       served.conclude(json, response).let(served.put)
 
-    // The requests being served, each on a task of its own, by the text of its id.
-    val pending: proscenium.Registry.Shared[Text, Task[Unit]] = proscenium.Registry.Shared()
+    // The requests being served, each on a task of its own, by the text of its id: the task,
+    // which is waited for when the input ends, and what the request is served with, which is
+    // what a cancellation of it reaches.
+    val pending: proscenium.Registry.Shared[Text, (Task[Unit], LspSession.Request)] =
+      proscenium.Registry.Shared()
+
+    // The service of a request on its task. Its answer is put unless its cancellation has
+    // answered it already.
+    def serve(request: LspSession.Request, json: Json): Unit =
+      val response: Optional[Json] =
+        try dispatch(json) catch
+          case error: Json.Error =>
+            JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+
+          case error: Exception =>
+            JsonRpc.failure(-32603, t"Internal error", requestId(json))
+
+      val concluded: Optional[Json] = served.conclude(json, response)
+      if request.settle() then concluded.let(served.put)
 
     // The writer drains the channel and frames each message onto stdout. The observer sees the
     // encoded body, not the framing, so both directions read alike in a log.
@@ -2555,7 +2649,14 @@ object Lsp:
         safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, t"Parse error"))):
           json =>
             if session.admit(json) then
-              if !session.concurrent(json) then answer(json) else
+              // A cancellation is not dispatched: it finds the request it names, if that is
+              // still being served, and gives it up.
+              val cancelled: Optional[Json] = session.cancellation(json)
+
+              if cancelled.present then cancelled.let: id =>
+                pending(_.at(id.encode)).let { (_, request) => session.cancel(request, id) }
+
+              else if !session.concurrent(json) then answer(json) else
                 val key: Text = identifier(json).let(_.encode).or(t"")
                 val request: LspSession.Request = session.request(json)
 
@@ -2566,10 +2667,10 @@ object Lsp:
                 val task: Task[Unit] = async:
                   recorded.attend()
 
-                  try served.within(request)(answer(json))
+                  try served.within(request)(serve(request, json))
                   finally pending(_.remove(key))
 
-                pending(_(key) = task)
+                pending(_(key) = (task, request))
                 recorded.offer(())
 
         !session.ended
@@ -2577,7 +2678,7 @@ object Lsp:
     // The requests still being served are waited for, and then the channel is ended, not the
     // writer: it finishes once it has written what was already put, so a reply which was
     // queued when the input ended is not lost.
-    pending(_.snapshot()).values.each(_.attend())
+    pending(_.snapshot()).values.each { (task, _) => task.attend() }
     session.stop()
     writer.attend()
 

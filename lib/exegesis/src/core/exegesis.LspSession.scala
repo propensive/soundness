@@ -73,16 +73,55 @@ private[exegesis] object LspSession:
     private[exegesis] var fault: Optional[Lsp.Error] = Unset
 
   // The parameters of a request, read only for the document it concerns, if it names one.
-  private[exegesis] case class Concern(textDocument: Optional[Lsp.TextDocumentIdentifier] = Unset)
+  // and for the tokens it would have its progress and its partial results reported on.
+  private[exegesis] case class Concern
+    ( textDocument:       Optional[Lsp.TextDocumentIdentifier] = Unset,
+      workDoneToken:      Optional[Json]                       = Unset,
+      partialResultToken: Optional[Json]                       = Unset )
+
+  // The parameters of `$/cancelRequest`: the id of the request which is to be given up.
+  private[exegesis] case class Cancellation(id: Json)
+
+  // What is to be done when a request is cancelled. It is kept past the handler which gave it,
+  // and is run on the thread which reads, so it holds no capability: it offers to a promise,
+  // or sets a flag, which whatever the handler waits on is watching.
+  private[exegesis] class Abandonment(action: () -> Unit):
+    def apply(): Unit = action()
 
   // What one request is served with, on the task which serves it: a fault slot of its own, and
   // the document it names as it was when the request was read. The reader makes it, before it
   // reads on, so nothing which is read while the request is served changes what its handler
   // sees.
   private[exegesis] class Request
-    ( val uri: Optional[Text], val state: Optional[Lsp.Document.State] ):
+    ( val uri:                Optional[Text],
+      val state:              Optional[Lsp.Document.State],
+      val workDoneToken:      Optional[Json] = Unset,
+      val partialResultToken: Optional[Json] = Unset ):
 
     val cell: Cell = Cell()
+
+    // Whether the request has been answered: by its handler's result, or by its cancellation,
+    // whichever came first. The other is then not sent.
+    private val settled: java.util.concurrent.atomic.AtomicBoolean =
+      java.util.concurrent.atomic.AtomicBoolean(false)
+
+    // Whether it has been cancelled, with what is to be done if it has not been yet: `Unset`
+    // once it has.
+    private val abandonments: Atomic.Ref[Optional[List[Abandonment]]] = Atomic.Ref(List())
+
+    def settle(): Boolean = settled.compareAndSet(false, true)
+    def cancelled: Boolean = abandonments().absent
+
+    // Runs the action when the request is cancelled: now, if it has been already.
+    def abandon(action: () -> Unit): Unit =
+      val abandonment: Abandonment = Abandonment(action)
+      val kept: Boolean = abandonments.since(_.let(abandonment :: _)).present
+      if !kept then action()
+
+    // Marks the request cancelled and tells whoever asked to be told, once.
+    def cancel(): Unit =
+      abandonments.ere(_ => Unset).let: abandonments =>
+        abandonments.reverse.each(_())
 
   // Building the session consumes the registry and freezes it: nothing can register once
   // serving begins.
@@ -142,10 +181,36 @@ extends Lsp, caps.ExclusiveCapability:
   // Made on the reader, when a request is read: the document it names, if it names one, as
   // the store has it now.
   private[exegesis] def request(json: Json): LspSession.Request =
-    val uri: Optional[Text] =
-      safely(Lsp.params(json).as[LspSession.Concern]).let(_.textDocument).let(_.uri)
+    val concern: LspSession.Concern =
+      safely(Lsp.params(json).as[LspSession.Concern]).or(LspSession.Concern())
 
-    LspSession.Request(uri, uri.let { uri => states(_.at(uri)) })
+    val uri: Optional[Text] = concern.textDocument.let(_.uri)
+
+    LspSession.Request
+      ( uri,
+        uri.let { uri => states(_.at(uri)) },
+        concern.workDoneToken,
+        concern.partialResultToken )
+
+  // The request this thread is serving, for the workspace handle its handler is lent.
+  private[exegesis] def current: Optional[LspSession.Request] = Optional(serving.get)
+
+  // Gives a request up, when the client says it no longer wants the answer: the client is
+  // answered `RequestCancelled` now, unless the handler has answered already, and whatever the
+  // handler asked to be told is told. The handler's own result, when it comes, is not sent.
+  private[exegesis] def cancel(request: LspSession.Request, id: Json): Unit =
+    if request.settle() then
+      val reason = Lsp.Error.Reason.RequestCancelled
+      put(JsonRpc.failure(reason.code, reason.communicate.text, id))
+
+    request.cancel()
+
+  // The id a `$/cancelRequest` names, as the text requests are recorded by; `Unset` for any
+  // other message.
+  private[exegesis] def cancellation(json: Json): Optional[Json] =
+    Lsp.envelope(json).method.let: method =>
+      if method != t"$$/cancelRequest" then Unset
+      else safely(Lsp.params(json).as[LspSession.Cancellation]).let(_.id)
 
   // Runs the block as the service of a request, on the thread which serves it.
   private[exegesis] def within[result](request: LspSession.Request)(block: => result): result =
