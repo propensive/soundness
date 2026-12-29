@@ -4,7 +4,7 @@
 # (or another commit if passed as the first argument).
 #
 # This is the object attestation notes are attached to: the commit's tree with
-# every .dockerignore-excluded path removed, so it identifies only the relevant
+# every path removed which etc/ci/inputs excludes, so it identifies only the relevant
 # content and is unaffected by squashes, rebases and amends. See
 # etc/ci/_lib.py for details.
 

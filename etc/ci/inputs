@@ -2,7 +2,9 @@
 #
 # Everything *not* excluded here is part of the CI input digest that
 # `make attest` signs (see etc/ci/_lib.py). Keep this list as the single source
-# of truth for "what counts as a CI input".
+# of truth for "what counts as a CI input". It is written as a `.dockerignore`
+# is, which it was until the bootstrap images went, and its paths are from the
+# root of the repository.
 
 # Git metadata
 .git
@@ -10,7 +12,7 @@
 .gitattributes
 
 # CI / repo metadata that has no effect on test outcomes.
-# `.dockerignore` itself is *not* listed: it defines the input set, so changes
+# This file itself is *not* listed: it defines the input set, so changes
 # to it must invalidate prior attestations.
 .github
 .claude
@@ -21,7 +23,7 @@
 .metals
 .vscode
 
-# Build outputs (also in .gitignore, but exclude here for clean Docker context)
+# Build outputs (also in .gitignore)
 out
 bin
 **/target

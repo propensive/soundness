@@ -4,7 +4,7 @@
 # Used by `make verify-attest` locally AND by GitHub Actions.
 #
 # The note is looked up by the commit's *filtered tree* (its tree minus every
-# .dockerignore-excluded path — see etc/ci/compute-filtered-tree.sh), so an
+# path which etc/ci/inputs excludes — see etc/ci/compute-filtered-tree.sh), so an
 # attestation survives squash/rebase/amend as long as the input set is the
 # same. Notes attached directly to the commit (the pre-tree-keyed scheme) are
 # still accepted as a fallback.

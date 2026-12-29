@@ -2,7 +2,8 @@
 
 Two responsibilities:
 
-  1. Parse `.dockerignore` (reused as the canonical CI input-set definition)
+  1. Parse `etc/ci/inputs` (the canonical CI input-set definition, in the syntax
+     of a `.dockerignore`, which it used to be)
      and decide which tracked files are part of the CI input set, then compute
      a deterministic SHA-256 digest over them. The algorithm only uses git, so
      GitHub Actions can verify the digest without docker.
@@ -23,7 +24,12 @@ from pathlib import Path
 from typing import Iterable
 
 
-# ---- .dockerignore parsing ----------------------------------------------------
+# ---- parsing the input set's exclusions (`.dockerignore` syntax) ---------------
+
+# Where a commit keeps the list, in the order they are looked for: commits from before the list
+# moved have it as `.dockerignore`.
+EXCLUSIONS = ("etc/ci/inputs", ".dockerignore")
+
 
 def _parse_dockerignore(path: Path) -> list[tuple[bool, str]]:
     if not path.exists():
@@ -117,26 +123,29 @@ def is_excluded(path: str, patterns: list[tuple[bool, str]]) -> bool:
 
 # ---- git plumbing -------------------------------------------------------------
 
-def _load_dockerignore(root: Path, commit: str) -> list[tuple[bool, str]]:
-    """Read `.dockerignore` from `commit` (preferred) or fall back to the
-    working tree if the file is not yet tracked there. The latter is needed
-    only when bootstrapping — once `.dockerignore` is committed, every digest
-    computation is a pure function of the commit."""
-    try:
-        data = subprocess.check_output(
-            ["git", "show", f"{commit}:.dockerignore"],
-            stderr=subprocess.DEVNULL,
-        )
-        tmp = root / ".soundness-ci-dockerignore.tmp"
+def _load_exclusions(root: Path, commit: str) -> list[tuple[bool, str]]:
+    """Read the list of exclusions from `commit` (`etc/ci/inputs`, or `.dockerignore`
+    in a commit from before it moved), or fall back to the working tree if neither
+    is tracked there. The latter is needed only when bootstrapping — once the list
+    is committed, every digest computation is a pure function of the commit."""
+    for path in EXCLUSIONS:
+        try:
+            data = subprocess.check_output(
+                ["git", "show", f"{commit}:{path}"],
+                stderr=subprocess.DEVNULL,
+            )
+        except subprocess.CalledProcessError:
+            continue
+        tmp = root / ".soundness-ci-inputs.tmp"
         tmp.write_bytes(data)
         patterns = _parse_dockerignore(tmp)
         tmp.unlink()
         return patterns
-    except subprocess.CalledProcessError:
-        fallback = root / ".dockerignore"
+    for path in EXCLUSIONS:
+        fallback = root / path
         if fallback.exists():
             return _parse_dockerignore(fallback)
-        return []
+    return []
 
 
 def _repo_root() -> Path:
@@ -224,13 +233,13 @@ def compute_input_digest(commit: str = "HEAD") -> str:
 
     Algorithm:
       1. `git ls-tree -r <commit>` → tracked paths + blob SHAs.
-      2. Filter through `.dockerignore` (loaded from `<commit>` *not* working tree).
+      2. Filter through `etc/ci/inputs` (loaded from `<commit>` *not* working tree).
       3. Sort surviving paths lexicographically (LC_ALL=C / Python default).
       4. For each, emit "<sha256-of-blob-content>  <path>\\n" (two-space separator).
       5. SHA-256 the concatenation. Return hex.
     """
     root = _repo_root()
-    patterns = _load_dockerignore(root, commit)
+    patterns = _load_exclusions(root, commit)
 
     entries: list[tuple[str, str]] = []  # (path, blob_sha)
     for blob_sha, path in _ls_tree(commit):
@@ -248,7 +257,7 @@ def compute_input_digest(commit: str = "HEAD") -> str:
 
 def compute_filtered_tree(commit: str = "HEAD") -> str:
     """Return the SHA of a git *tree object* holding exactly the CI input set at
-    `commit`: the commit's tree with every `.dockerignore`-excluded path removed.
+    `commit`: the commit's tree with every path removed which `etc/ci/inputs` excludes.
 
     This is the key attestation notes are attached to. Unlike the commit SHA it
     depends only on the relevant content, so an attestation made on a branch
@@ -260,7 +269,7 @@ def compute_filtered_tree(commit: str = "HEAD") -> str:
     index is never touched):
       1. `git read-tree <commit>` into the temporary index.
       2. `git update-index --force-remove` every tracked path that
-         `.dockerignore` (read from `<commit>`) excludes.
+         `etc/ci/inputs` (read from `<commit>`) excludes.
       3. `git write-tree` → the filtered tree SHA. The object is written to the
          object database; that is intentional, since the note will point at it.
     """
@@ -268,7 +277,7 @@ def compute_filtered_tree(commit: str = "HEAD") -> str:
     import tempfile
 
     root = _repo_root()
-    patterns = _load_dockerignore(root, commit)
+    patterns = _load_exclusions(root, commit)
     excluded = [path for _, path in _ls_tree(commit) if is_excluded(path, patterns)]
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -314,10 +323,10 @@ def _cli() -> int:
         sys.stdout.buffer.write(canonical_json(obj))
         return 0
     if cmd == "list-inputs":
-        # Diagnostic: print the surviving input paths (for tuning .dockerignore).
+        # Diagnostic: print the surviving input paths (for tuning etc/ci/inputs).
         commit = sys.argv[2] if len(sys.argv) > 2 else "HEAD"
         root = _repo_root()
-        patterns = _load_dockerignore(root, commit)
+        patterns = _load_exclusions(root, commit)
         for _, path in _ls_tree(commit):
             if not is_excluded(path, patterns):
                 print(path)
