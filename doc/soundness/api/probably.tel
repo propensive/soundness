@@ -1570,19 +1570,94 @@ entry .IndexWriter   merges the plugin's collected entries into the index files 
       Skipped entirely when the compilation found no suites, leaving any earlier file as it was.
   entry .writeTests    writes each source's test index into `META-INF/probably/tests`
       One file per source, named from the source's file name and the first six bytes of the
-      SHA-256 of its path, so no two modules of an assembly write the same file. A source which
-      now declares no tests has its file deleted.
+      SHA-256 of its path, so no two modules of an assembly write the same file, and headed by
+      the digest of the source's text which it is given with the lines. A source which now
+      declares no tests has its file deleted.
 
-entry .TestsIndex   the static index of tests the plugin writes for each source file
-  hidden
+entry .TestsIndex   the static index of tests: the lines the plugin writes, and the records they are written from
   detail
-      Not for direct use; the format is read by test runners such as fume. Each file begins
-      `# probably tests <version>` and `# source: <path>`, followed by tab-separated lines of
-      six kinds — `suite`, `group`, `test`, `nest`, `call` and `open` — which place every test
-      declaration in its suite's hierarchy by the `Testable` the compiler chose for
-      it, rather than by where it sits in the source. A test declared inside an `impromptu`
-      block is left out, and an `open` line marks the place as having more tests than are
-      listed. Backslashes, tabs and newlines in a field are escaped with a backslash, and `\*`
-      stands for a part of a name only known at runtime.
+      The format is read by test runners such as fume. Each file begins with three lines,
+      `# probably tests <version>`, `# source: <path>` and `# digest: <hex>`, followed by
+      tab-separated lines of six kinds — `suite`, `group`, `test`, `nest`, `call` and `open` —
+      which place every test declaration in its suite's hierarchy by the `Testable` the
+      compiler chose for it, rather than by where it sits in the source. A test declared
+      inside an `impromptu` block is left out, and an `open` line marks the place as having
+      more tests than are listed. Backslashes, tabs and newlines in a field are escaped with
+      a backslash, and `\*` stands for a part of a name only known at runtime.
+
+      The digest is the BLAKE3 digest of the source's text as UTF-8, in 64 lower-case hex
+      digits (`SourceDigest`), so that a tool which shows a test at its line can tell whether
+      the text it has is the text the line is of. Version 3 added it to version 2; a reader
+      which skips the lines beginning `#` reads both.
+
+      A tool which has a typed tree of its own, a presentation compiler above all, does not
+      need the files: `records` applies the same rule to a compilation unit and gives each
+      suite, group and test as a value, with its extent in the source.
+  refer probably.SourceDigest
   entry .version   the version of the index format, written in each file's first line
+  entry .hole      the character which stands in a name for a part only known at runtime
+      A substitution in `m"…"`, or the whole of a name which is not a literal. It is written
+      `\*` in a line of the index.
   entry .index     the index lines for one compilation unit
+      What the plugin's phase calls. It reports as errors a suite id which could not be typed
+      on a command line and a `Testable` with no topic.
+  entry .records   what a typed compilation unit declares, in the order it is written
+      For a tool which is not the plugin: the unit need only have been typed, as the unit of
+      an interactive compiler is. Nothing is reported, and the result is empty where Probably
+      is not on the compiler's classpath. `Record#line` of each is the line `index` gives.
+  entry .Extent   where a declaration is in its source
+      A test's is that of the application which declares it, `test(m"…")`, without its body
+      or its assertion; a group's is the whole `suite(m"…")` block, and a suite's the whole
+      class.
+    entry #start   the offset of its first character in the source's text
+    entry #end     the offset of the character after its last
+    entry #line    the line of its first character, counted from 1
+  entry .Place   where a declaration belongs in the hierarchy of suites
+    entry #topic    the id of its suite, if that is known where it is written
+    entry #method   the method whose `Testable` parameter it hangs from, if it is not placed from a suite's root
+    entry #path     the names of the groups between that root, or that method, and the declaration
+  entry .Record   one thing a source declares
+    detail
+        A suite, a group and a test each have `names`, from the suite's title through the
+        groups' names to their own, and an `id`, the six hex digits `Test.Id#id` gives for
+        those names, where both follow from this source alone: where the declaration is
+        placed from the root of a suite which this source declares, and no name among them
+        has a hole. They are those of the suite run on its own; within another suite which
+        invokes it, both are headed by that suite's.
+    entry #extent   where it is in the source, unless its tree comes from elsewhere
+    entry #line     the line of the index which records it
+    entry .Suite   a suite object
+      entry #name     the full name of its class
+      entry #topic    its id, given or derived from its title
+      entry #title    its title
+      entry #id       the six hex digits it is known by
+    entry .Group   a `suite(…)` block
+      entry #place     where it belongs
+      entry #name      its name
+      entry #moniker   its moniker, if it has one
+      entry #names     its names from the root, where they are known
+      entry #id        the six hex digits it is known by, where they are known
+    entry .Test    a test, a benchmark, a stress test or a profile
+      entry #place     where it belongs
+      entry #kind      `check`, `bench`, `stress` or `profile`
+      entry #name      its name
+      entry #moniker   its moniker, if it has one
+      entry #tags      its tags
+      entry #spread    whether it is declared over axes, whose cells only a run enumerates
+      entry #names     its names from the root, where they are known
+      entry #id        the six hex digits it is known by, where they are known
+    entry .Nest    a suite invoked from within another
+      entry #place   where it is invoked
+      entry #suite   the full name of the class of the suite invoked
+    entry .Call    a call of a method which takes a `Testable`, and so may declare tests where it is called
+      entry #place    where it is called
+      entry #method   the full name of the method
+    entry .Open    an `impromptu` block: a place with more tests than a source says
+      entry #place   where it is
+
+entry .SourceDigest   the digest of a source's text which heads its index of tests
+  detail
+      BLAKE3, of the text as UTF-8. It is written out in the plugin, which is built before
+      every library it is compiled into, and agrees with `Blake3` in Gastronomy.
+  entry .apply    the digest of a text, as 64 lower-case hex digits
+  entry .digest   the 32 bytes of the digest of some bytes
