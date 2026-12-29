@@ -234,6 +234,24 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       . map(_.message)
     . assert(_.exists(_.contains("decimalConverters.javaDecimalConverter")))
 
+    // The classpath's givens are found in its TASTy, whatever their types: one need be of no
+    // marked type to be proposed, and one which cannot be imported is not proposed.
+
+    test(m"a given whose type is no typeclass is proposed from the classpath"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        summon[murmuration.SortAlgorithm]
+      . map(_.message)
+    . assert(_.exists(_.contains("sortingAlgorithms.timsort")))
+
+    test(m"a private given on the classpath is not proposed"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        summon[gossamer.Decimalizer]
+      . map(_.message)
+    . assert: messages =>
+        messages.exists(_.contains("fourDecimalPlaces")) && !messages.exists(_.contains("geodesy"))
+
     test(m"explainMissingContext shows type-parameter bindings for polymorphic givens"):
       demilitarize:
         import frontier.context.explainMissingContext
