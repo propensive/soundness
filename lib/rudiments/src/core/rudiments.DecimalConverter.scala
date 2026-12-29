@@ -33,7 +33,6 @@
 package rudiments
 
 import anticipation.*
-import beneficence.*
 
-trait DecimalConverter extends Findable:
+trait DecimalConverter:
   def decimalize(value: Double): Text

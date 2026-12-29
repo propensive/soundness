@@ -1,0 +1,48 @@
+jiku 2 release
+
+@ 0 1 0 01a13deee3ab393f0b4a3b3fb331e59c
++ info   a compiler plugin which indexes test suites and tests as they compile, for tools to find later
+
+@ 0 4 0 164616ab90af759711b6212bfea12955
++     _Beneficence_ is a Scala 3 compiler plugin. As each module compiles, the plugin walks the
++     typed trees and writes two indexes into the module's output directory, so that a tool can
++     later learn what tests a classpath has without loading or running any of it:
+
+@ 0 4 0 02b3b3ca1f36231e151fe5faa287d727
+
+@ 0 15 0 0988d8b73fd8446b14d2db65d57cb9a5
+
+@ 0 2 0 1771718ff8b1aa321fd84dd373d66fa5
++     nothing at all unless `probably.Suite` is on the compilation's classpath. It writes only
++     to a directory output; compiling straight to a JAR writes no index. Compilation is
+
+@ 0 2 0 15e13cfdf4ab7f921e2b89b325fa9753
++     into one JAR (an assembly, a fat jar) must concatenate the files under `META-INF/services/`
++     and `META-INF/probably/` rather than keep only one of them.
+
+@ 0 1 0 1f464efe1917bf091a914ec7f5969566
++     The library has one component, `beneficence.plugin`: `BeneficencePlugin` and its phase,
++     built against the compiler and published as a standalone artifact, since a `-Xplugin:` jar
++     declares exactly one plugin.
+
+@ 0 7 0 0f9ca15cbd8b5bbf164bb8cafb70bdeb
+
+@ 0 1 0 1b82343d5dc2225502afd3c304e54213
++ entry .BeneficencePlugin   the compiler plugin which writes the suites and tests indexes
+
+@ 0 49 0 0de82cb2f2144c8704555d4f3b516e1c
+
+@ 0 3 0 0b24244cb0ae1b2b0730b8f67c2778a1
++       `-Xplugin:<path to the jar>`, and takes no options. The plugin writes indexes only into
++       a directory output, and suites and tests are indexed only when `probably.Suite` (and
++       `probably.Testable`) are on the classpath.
+
+@ 0 1 0 1d7cd6ffb4748af8030a2ad5c0dcf901
++ entry .GivensPhase   the plugin phase which collects suites and tests and writes their indexes
+
+@ 0 1 0 10a4eb49ed42766002f173559167c3b8
+
+@ 0 1 0 0d959064ec81cd2603278cc0defe0695
++   entry #fqn          the fully qualified name of the suite
+
+@ 0 1 0 15c7cdd3b8a964cd114f5a320ace831c

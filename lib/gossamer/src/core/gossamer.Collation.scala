@@ -33,7 +33,6 @@
 package gossamer
 
 import anticipation.*
-import beneficence.*
 
 object Collation:
   def apply(table: hieroglyph.CollationTable): Collation = new Collation:
@@ -43,6 +42,6 @@ object Collation:
 // A collation: a total ordering of `Text` values. There is deliberately no ambient default
 // (issue #575): a sort order is a policy, chosen either by importing a given from the
 // `collations` package, or — with cosmopolite — derived from a contextual `Locale`.
-trait Collation extends Findable:
+trait Collation:
   def compare(left: Text, right: Text): Comparison
   def key(text: Text): Array[Int]^{}

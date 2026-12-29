@@ -34,7 +34,6 @@ package prepositional
 
 import scala.caps
 
-import beneficence.Findable
 
 object Typeclass:
   // The checked-pure subset: a typeclass whose instances hold only data and
@@ -56,5 +55,5 @@ object Typeclass:
 // set, forcing every companion holding given instances to become a capability itself. A plain
 // class tracks exactly what each instance captures: nothing for the (majority) pure
 // instances, and the constructing capabilities for the rest, which declare it explicitly.
-trait Typeclass extends Findable:
+trait Typeclass:
   type Self

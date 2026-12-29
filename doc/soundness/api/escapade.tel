@@ -640,7 +640,7 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
     entry #detail   what was wrong, as a `Message`
   entry .Escapes   how each style attribute is spelled as an escape sequence: the trait, and the `Standard` SGR spelling
     detail
-        A `Findable` trait with one method per attribute, returning the sequence which switches
+        A trait with one method per attribute, returning the sequence which switches
         it on or off, and one each for a 24-bit foreground and background. `Escapes.Standard`
         is the ordinary SGR spelling (`\e[1m` and `\e[22m` for bold, `\e[38;2;r;g;bm` for a
         foreground). `Teletype2#render` takes one as a contextual value; `Teletype#render`

@@ -33,7 +33,6 @@
 package dendrology
 
 import anticipation.*
-import beneficence.*
 import gossamer.*
 import gossamer.Textual.concatenable
 import hieroglyph.*
@@ -47,7 +46,7 @@ import DagDiagram.Tile.*
 // `LaneDagDiagram.TextualStyle`, in a file of their own.
 @unexported
 trait LaneDagStyles:
-  trait Style[line] extends Findable:
+  trait Style[line]:
     def serialize
       ( tiles:  List[DagDiagram.Tile],
         glyphs: Map[Int, line],

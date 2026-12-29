@@ -323,8 +323,8 @@ entry .Emit   the capability to report an error as a side-effect, without the po
       which supplies bare emitters: each case of its handler becomes an `Emit` whose `record`
       runs the case body in place, and the protected block carries on.
 
-      An emitter is a `caps.Control` capability, and is `Findable`, so a missing one is
-      reported with the choice packages which would supply it. It may retain only other
+      An emitter is a `caps.Control` capability, and a missing one is reported with the
+      choice packages which would supply it. It may retain only other
       `Control` capabilities: a handler lambda passed to `.apply` can raise into an outer
       tactic, but cannot capture a logger or a stream.
   refer contingency.Tactic

@@ -37,7 +37,6 @@ import scala.compiletime
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
-import beneficence.*
 import contextual.*
 import contingency.*
 import denominative.*
@@ -351,7 +350,7 @@ object Ansi extends Ansi2:
       def foreground(color: Chroma): Text = t"\e[38;2;${color.red};${color.green};${color.blue}m"
       def background(color: Chroma): Text = t"\e[48;2;${color.red};${color.green};${color.blue}m"
 
-  trait Escapes extends Findable:
+  trait Escapes:
     def bold(state: Boolean): Text
     def italic(state: Boolean): Text
     def underline(state: Boolean): Text

@@ -33,7 +33,6 @@
 package cosmopolite
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import distillate.*
 import fulminate.*
@@ -79,4 +78,4 @@ object Locale:
 
       supported.find(_.code == code).lay(unsupported)(Locale(_))
 
-case class Locale[-language](language: Language { type Code >: language }) extends Findable
+case class Locale[-language](language: Language { type Code >: language })

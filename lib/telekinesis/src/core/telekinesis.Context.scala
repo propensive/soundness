@@ -32,7 +32,6 @@
                                                                                                   */
 package telekinesis
 
-import beneficence.*
 import rudiments.at
 import vacuous.*
 
@@ -43,6 +42,6 @@ object Context:
     def apply()(using session: Session): Optional[value] = store(_.at(session))
     def update(value: value)(using session: Session): Unit = store(_(session) = value)
 
-trait Context[value] extends Findable:
+trait Context[value]:
   def apply()(using session: Session): Optional[value]
   def update(value: value)(using session: Session): Unit

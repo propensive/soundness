@@ -46,29 +46,14 @@ case class Entry(fqn: String, sourceFile: String)
 object GivensWriter:
   private val SourcePrefix = "# source: "
 
-  def merge
-    ( collected:         mutable.LinkedHashMap[String, mutable.Buffer[Entry]],
-      recompiledSources: Set[String] )
-    ( using Context )
-  :   Unit =
-
-    val outputRoot = outputRootOrNull
-    if outputRoot == null then return  // JAR output: skip; future work to support
-
-    val givensDir = new File(new File(outputRoot, "META-INF"), "givens")
-    if !givensDir.exists then givensDir.mkdirs(): @annotation.nowarn
-
-    collected.foreach: (typeclassFqn, entries) =>
-      mergeOne(new File(givensDir, typeclassFqn), entries, recompiledSources)
-
   def mergeSuites
     ( collected:         mutable.Buffer[Entry],
       recompiledSources: Set[String] )
     ( using Context )
   :   Unit =
 
-    // Mirrors the givens path: when a compilation registers no entries we
-    // skip rewriting altogether, leaving any prior file untouched.
+    // When a compilation registers no entries we skip rewriting altogether, leaving any prior
+    // file untouched.
     if collected.isEmpty then return
 
     val outputRoot = outputRootOrNull

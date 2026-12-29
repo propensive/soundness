@@ -1133,9 +1133,9 @@ entry .Defaulting2   the fallback `Defaulting` instance which resolves an uncons
 
 entry .DecimalConverter   renders a `Double` as text: the policy behind showing numbers
   detail
-      A `DecimalConverter` has one method, `decimalize(double): Text`, and is a `Findable`
-      contextual value, so the rendering of decimals is chosen by whichever converter is in
-      scope. Gossamer's `Decimalizer(significantFigures, decimalPlaces, …)` is the configurable
+      A `DecimalConverter` has one method, `decimalize(double): Text`, and is a contextual
+      value, so the rendering of decimals is chosen by whichever converter is in scope.
+      Gossamer's `Decimalizer(significantFigures, decimalPlaces, …)` is the configurable
       implementation, and the numeric `Showable` instances summon one.
   entry #decimalize   a `Double`, as text
 

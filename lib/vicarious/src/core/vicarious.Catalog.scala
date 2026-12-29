@@ -34,7 +34,6 @@ package vicarious
 
 import scala.language.dynamics
 
-import beneficence.*
 
 object Catalog:
   extension [key, value: ClassTag](catalog: Catalog[key, value])
@@ -49,7 +48,7 @@ object Catalog:
           ( Proxy[key, value, index.type](index), _ => catalog.values.readUnchecked(index) ))
 
 //case class Catalog[key, value](values: Map[Text, value]):
-case class Catalog[key, value: ClassTag](values: Array[value]^{}) extends Findable:
+case class Catalog[key, value: ClassTag](values: Array[value]^{}):
   def size: Int = values.length
 
   inline def apply(accessor: (`*`: Proxy[key, value, 0]) ?=> Proxy[key, value, ?]): value =

@@ -85,8 +85,6 @@ entry .Functor   a typeclass mapping a function over a container's contents, wit
       val functor = summon[Functor[Option]]
       functor.map(Some(1))(_ + 1)   // Some(2)
       ```
-
-      A `Functor` is `Findable`.
   refer mercator.Identity
   refer mercator.Monad
   entry .general   derives `Functor[F]` for any type with a single `map` method and an `Identity[F]`
@@ -118,7 +116,7 @@ entry .Monad   a typeclass sequencing computations in a container: `bind`, with 
 
       A type whose values are tracked capabilities is not a `Monad`, since nothing in a
       `Monad` could record what they capture. Such a type gives a `.Tracked` in its companion,
-      as `parasite`'s `Task` does, and no instance is derived for it. A `Monad` is `Findable`.
+      as `parasite`'s `Task` does, and no instance is derived for it.
       `sequence` and `traverse` are the operations every `Monad` makes available over a
       collection.
   refer mercator.Functor

@@ -37,7 +37,6 @@ import java.io as ji
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
-import beneficence.*
 import rudiments.*
 import vacuous.*
 
@@ -220,7 +219,7 @@ object Stdio:
 // `exoskeleton.Invocation`) as an interface, and a standard-streams value built from the JVM's
 // own, thread-safe streams captures nothing, so it is a plain value; one that retains something
 // (a terminal, a flow) says so with `Stdio^{…}`.
-trait Stdio extends Findable:
+trait Stdio:
   val termcap: Termcap
   val out: ji.PrintStream
   val err: ji.PrintStream

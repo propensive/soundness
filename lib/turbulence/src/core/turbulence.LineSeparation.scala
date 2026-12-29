@@ -36,7 +36,6 @@ import java.io as ji
 import java.nio.charset as jnc
 
 import anticipation.*
-import beneficence.*
 import denominative.*
 import prepositional.*
 import rudiments.reverse
@@ -592,8 +591,7 @@ case class LineSeparation
     cr:      LineSeparation.Action,
     lf:      LineSeparation.Action,
     crlf:    LineSeparation.Action,
-    lfcr:    LineSeparation.Action )
-extends Findable:
+    lfcr:    LineSeparation.Action ):
 
   def newlineData = newline match
     case LineSeparation.NewlineSeq.Cr   => Data(13)

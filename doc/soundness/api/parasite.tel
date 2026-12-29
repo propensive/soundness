@@ -602,8 +602,8 @@ entry .Monitor   a node of the supervision tree: the capability every suspension
       ```
 
       Its `#promise` is settled when the scope completes, `#attend` waits for that, and
-      `#cancel` cancels it. It is `Findable` and `Resultant`: its `Result` type is what the
-      scope yields (`Unit` for a root).
+      `#cancel` cancels it. It is `Resultant`: its `Result` type is what the scope yields
+      (`Unit` for a root).
   refer parasite.Worker
   refer parasite.Root
   refer parasite.Supervisor
@@ -856,7 +856,7 @@ entry .Threading   the choice of supervisor, as a capability given: `threads.vir
   detail
       A `Threading` hands out the `Supervisor` a `supervise` block roots its tree on, and is
       chosen by importing one of the `threads` givens by name. It is a `Durable` capability,
-      since it hands out one, and `Findable`, so it is summoned as `summon[Threading]`.
+      since it hands out one, and is summoned as `summon[Threading]`.
   entry #supervisor   the supervisor to root a scope on
 
 entry .Strand   the handle on a unit of execution a supervisor forked: interrupt, join, unpark

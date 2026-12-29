@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 1ab918a4082ff980082403900d2d9686
++       A `Charset` has `Self = Text` and `Form = Data`, which is how it serves as the decoding
++       duct in turbulence's stream stages.
+
+@ 0 2 0 0f7bd600355021cd0668d849b33dc7f5
++       A `Codepage` is `Encodable` with `Self = Text` and `Form = Data`, which is how it serves
++       as the encoding duct in turbulence's stream stages.

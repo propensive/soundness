@@ -38,7 +38,6 @@ import com.sun.net.httpserver as csnh
 
 import anticipation.*
 import anticipation.Log
-import beneficence.*
 import contingency.*
 import digression.*
 import fulminate.*
@@ -49,7 +48,7 @@ import turbulence.*
 import urticose.*
 
 object Httpd:
-  trait ErrorPage extends Findable:
+  trait ErrorPage:
     def handle(throwable: Throwable, request: Http.Request^): Http.Response
 
   // HttpServerEvent → Httpd.Event

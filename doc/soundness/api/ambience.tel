@@ -133,8 +133,8 @@ entry .Environment   the environment variables, as a contextual value read by ty
       invocation's environment is `environments.daemonClientEnvironment` (from `exoskeleton`),
       and the launching one `environments.daemonEnvironment` (from `ethereal`).
 
-      An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
-      filesystem library offers that.
+      An `Environment` is a contextual value, so a `Path` can be resolved relative to it where
+      a filesystem library offers that.
   refer ambience.Environment.Variable
   refer ambience.variables
   refer ambience.environments

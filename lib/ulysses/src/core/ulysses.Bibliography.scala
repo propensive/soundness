@@ -35,7 +35,6 @@ package ulysses
 import murmuration.Iterator
 import rudiments.iterator
 import anticipation.*
-import beneficence.*
 
 object Bibliography:
   def apply(data: List[Data]): Bibliography =
@@ -75,7 +74,7 @@ object Bibliography:
       then lowerBound(sorted, prefix, middle + 1, high)
       else lowerBound(sorted, prefix, low, middle)
 
-case class Bibliography(hashes: Array[Data]^{}) extends Findable:
+case class Bibliography(hashes: Array[Data]^{}):
   // The hashes in unsigned lexicographic byte order, so that every hash beginning with a given
   // prefix sits in one contiguous run, found by binary search. One ordering serves every prefix
   // length, so the `Cadence` (which sets the `k_i`- and `k_r`-byte prefix lengths the palimpsest

@@ -71,9 +71,8 @@ entry .Classloader   a Java `ClassLoader` as a value: resolves names, reads reso
         Classloader.threadContext == loader
       ```
 
-      A classloader is `Findable`, with the `Classpath` as its `#Plane`, so a `Path on
-      Classpath` can be tested for existence against it (`classpathSubstantiable`, in
-      `hellenism.jvm`).
+      A classloader has the `Classpath` as its `#Plane`, so a `Path on Classpath` can be
+      tested for existence against it (`classpathSubstantiable`, in `hellenism.jvm`).
   refer hellenism.classloaders
   refer hellenism.classloader
   entry .threadContext   the current thread's context classloader, as a value

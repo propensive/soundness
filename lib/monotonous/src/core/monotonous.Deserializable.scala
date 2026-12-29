@@ -35,7 +35,6 @@ package monotonous
 import scala.caps
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import denominative.*
 import gossamer.*
@@ -157,7 +156,7 @@ object Deserializable:
 // `caps.Pure` directly (not `Typeclass.Pure`) because `Deserializable` has no `Self`: it is
 // selected by its `Form` member alone. Error handling is per-call (`raises`/`Tactic` method
 // parameters), so instances themselves capture nothing.
-trait Deserializable extends Findable, caps.Pure:
+trait Deserializable extends caps.Pure:
   type Form <: Serialization
 
   protected val atomicity: Int = 1

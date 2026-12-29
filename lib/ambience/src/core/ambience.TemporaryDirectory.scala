@@ -33,9 +33,8 @@
 package ambience
 
 import anticipation.*
-import beneficence.*
 import prepositional.*
 
-trait TemporaryDirectory extends Findable:
+trait TemporaryDirectory:
   def directory(): Text
   def path[path: Instantiable across Paths from Text]: path = path(directory())

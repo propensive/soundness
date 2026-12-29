@@ -32,11 +32,10 @@
                                                                                                   */
 package galilei
 
-import beneficence.*
 import contingency.*
 import prepositional.*
 import serpentine.*
 
-trait OverwritePreexisting extends Planar, Findable:
+trait OverwritePreexisting extends Planar:
   def apply[ResultType](path: Path on Plane)(operation: => ResultType)
   :   (Tactic[Io.Error]^) ?->{operation} ResultType

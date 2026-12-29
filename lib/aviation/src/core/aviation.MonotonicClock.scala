@@ -32,7 +32,6 @@
                                                                                                   */
 package aviation
 
-import beneficence.*
 import prepositional.*
 
 // A `MonotonicClock` reads the monotonic system clock, which measures elapsed time from an
@@ -43,5 +42,5 @@ object MonotonicClock:
   given current: MonotonicClock:
     def apply(): Instant over Monotonic = Instant.of[Monotonic](System.nanoTime)
 
-abstract class MonotonicClock() extends Findable:
+abstract class MonotonicClock():
   def apply(): Instant over Monotonic

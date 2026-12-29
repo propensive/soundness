@@ -83,7 +83,7 @@ object DagDiagram:
     case Space, CornerNe, Vertical, TeeE, Horizontal, TeeN, Crossing, Junction
     case CornerNw, CornerSe, CornerSw, TeeW, TeeS, Node
 
-  trait Style[line] extends beneficence.Findable:
+  trait Style[line]:
     def serialize(tiles: List[Tile], node: line): line
 
   case class TextualStyle[line: Textual as textual]

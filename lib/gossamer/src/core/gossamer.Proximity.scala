@@ -33,9 +33,8 @@
 package gossamer
 
 import anticipation.*
-import beneficence.*
 
-trait Proximity extends Findable:
+trait Proximity:
   type Operand
   type Triangulable <: Boolean
 

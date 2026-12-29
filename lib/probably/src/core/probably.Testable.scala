@@ -33,7 +33,6 @@
 package probably
 
 import anticipation.*
-import beneficence.*
 import digression.*
 import fulminate.*
 import nomenclature.*
@@ -86,8 +85,7 @@ class Testable private[probably]
         parents: List[Testable],
     val moniker: Optional[Name[Probing]],
     val key:     Optional[Text] = Unset )
-  ( using codepoint: Codepoint )
-extends Findable:
+  ( using codepoint: Codepoint ):
 
   type Topic
 

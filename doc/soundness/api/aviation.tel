@@ -1343,7 +1343,7 @@ entry .Clock   a source of the current `Instant over Unix`
       `now()` and `today()` read the `Clock` given in scope. `Clock.current`, in the companion,
       reads `System.currentTimeMillis` and so is found with no import; `Clock.fixed` and
       `Clock.offset` make clocks for tests and for simulating another time, bound as a local
-      given, and `clocks.wasiClock` reads a Wasm component's wall clock. A clock is a `Findable`
+      given, and `clocks.wasiClock` reads a Wasm component's wall clock. A clock is a contextual
       value: it is an argument a program takes, not a global it reaches for.
 
       ```scala
@@ -2170,8 +2170,7 @@ entry .MonotonicClock   the source of `monotonic()` readings: elapsed time from 
       (t0 + 1*Second).long - t0.long  // 1000000000
       ```
 
-      It is `Findable`, so a `MonotonicClock` of its own is bound as a local given to make a
-      timing deterministic.
+      A `MonotonicClock` of its own is bound as a local given to make a timing deterministic.
   refer aviation.monotonic
   refer aviation.Clock
   refer aviation.Resolution

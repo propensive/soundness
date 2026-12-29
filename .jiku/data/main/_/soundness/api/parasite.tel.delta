@@ -1,5 +1,12 @@
 jiku 2 release
 
+@ 0 2 0 054f09f5ed9de56f13bb86ee6d238408
++       `#cancel` cancels it. It is `Resultant`: its `Result` type is what the scope yields
++       (`Unit` for a root).
+
+@ 0 1 0 1ec151f05150a05502d71894d6c69344
++       since it hands out one, and is summoned as `summon[Threading]`.
+
 @ 0 1 0 1f5890285a8ab6d913a266dd88c37ac5
 + entry .Heap   the JVM heap, as the bytes in use and the most it may grow to
 

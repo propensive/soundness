@@ -35,7 +35,6 @@ package contingency
 import scala.caps
 import scala.language.experimental.pureFunctions
 
-import beneficence.*
 import fulminate.*
 
 object Emit:
@@ -74,7 +73,7 @@ object Emit:
 // additionally close over a stack `boundary.Label` (`Emit[error]^{label}`). Combinators that
 // retain the receiver and a user lambda — `contramap`, `Emit.apply` — annotate their result with
 // that capture set, exactly as `LzyList.map` returns `^{xs, f}`.
-trait Emit[-error <: Hazard] extends Findable, caps.Control:
+trait Emit[-error <: Hazard] extends caps.Control:
   private inline def emitter: this.type = this
   def diagnostics: Diagnostics
   def record(error: Diagnostics ?=> error): Unit

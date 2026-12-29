@@ -118,8 +118,7 @@ entry .Codepoint   the source file and line of a call site, captured automatical
       ```
 
       A `Codepoint` is a case class, so two are equal when they name the same file and line,
-      which is how `idempotent` recognizes a site. It is `Findable`, so it may be summoned as
-      a contextual value.
+      which is how `idempotent` recognizes a site. It is summoned as a contextual value.
   entry .default   the position of the call site, as the macro finds it where the given is summoned
   entry #source   the full path of the source file, as the compiler saw it
   entry #line   the line number, counted from 1

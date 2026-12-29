@@ -171,7 +171,7 @@ toolchain bare
     unset gatherable-patterns
 
 # A library component: checked against Consequent Style by the flare plugin as it is
-# compiled, with its givens indexed by the beneficence plugin, which this build builds
+# compiled, with its suites and tests indexed by the beneficence plugin, which this build builds
 toolchain library
   extend base
   tool scalac
@@ -783,17 +783,9 @@ project baroque
     include mosquito/core
 
 project beneficence
-  description  A compiler plugin which indexes givens, test suites and tests as they compile, for tools to find later
+  description  A compiler plugin which indexes test suites and tests as they compile, for tools to find later
   use bare
   host openjdk.org/jdk 17
-
-  module core
-    source lib/beneficence/src/core/*.scala
-    universe jvm sjsir nir
-    tool scalac
-      set cc-new
-      set language experimental.captureChecking
-      set language experimental.separationChecking
 
   module plugin
     # JVM only: compiler plugin: uses the JVM-only dotty compiler API
@@ -2062,9 +2054,19 @@ project frontier
   use library prelude checked
   host openjdk.org/jdk 17
 
+  # The index of a classpath's givens, read from its TASTy by the compiler's own loader
+  module index
+    use bare
+    source lib/frontier/src/index/*.scala
+    require scala-lang.org/scala3-compiler 3.11
+    universe jvm sjsir nir
+    tool scalac
+      unset bare-equality
+
   module core
     source lib/frontier/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
+    include index
     include delicious/core
     include dendrology/tree
     include escapade/core
@@ -3567,7 +3569,6 @@ project proscenium
   module core
     source lib/proscenium/src/core/*.scala
     source lib/proscenium/src/core-portable/*.scala
-    include beneficence/core
     include universal
     universe jvm
       omit lib/proscenium/src/core-portable/*.scala
@@ -5108,6 +5109,7 @@ project soundness
     include pneumatic/lzw
     include typonym/core
     include frontier/core
+    include frontier/index
     include prophesy/core
     include anticipation/gfx
     include anticipation/net

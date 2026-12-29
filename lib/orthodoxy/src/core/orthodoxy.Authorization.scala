@@ -33,7 +33,6 @@
 package orthodoxy
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import denominative.*
 import fulminate.*
@@ -90,7 +89,7 @@ case class Authorization
     expiry:        Optional[Long],
     refresh:       Optional[Text],
     identityToken: Optional[Text] = Unset )
-extends Topical, Findable:
+extends Topical:
   private[orthodoxy] def of[scope <: OAuth.Scope]: Authorization of scope =
     Universal.cast[Authorization of scope](this)
 

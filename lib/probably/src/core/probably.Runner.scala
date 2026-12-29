@@ -32,7 +32,6 @@
                                                                                                   */
 package probably
 
-import beneficence.*
 import denominative.*
 import proscenium.dysasymptotics.linearSize
 import prepositional.*
@@ -350,7 +349,7 @@ object Runner:
 
     def complete(): Unit = reporter.complete(report)
 
-trait Runner[report] extends Findable:
+trait Runner[report]:
   // Whether verdicts are recorded as aspirations (`AspirePass`/`AspireFail`): set within an
   // `aspirationally` block, whose runner is a `Runner.Aspirational` view of this one.
   def aspirational: Boolean = false

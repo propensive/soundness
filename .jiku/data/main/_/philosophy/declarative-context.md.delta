@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 7 0 16d2431c302101281c2c94f26f524db5
++ One piece of tooling keeps the approach honest. When a required given is missing,
++ importing `explainMissingContext` turns the compiler's bare "no implicit found" into a
++ diagnosis: it searches the classpath for the instances that *would* satisfy the search and
++ names the imports that provide them, so the response to a missing context is a one-line

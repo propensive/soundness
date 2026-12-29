@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 2 0 06db69557f5a0f1410e3991f8bbedb96
++         three ready-made. A diagram's `Printable` instance finds a style in scope.
+
+@ 0 2 0 05bdb28490d17432070ef4f6c565ec2f
++         package has a box-drawing and an ASCII one. The diagram's `Printable` instance finds
++         it in scope.
+
+@ 0 2 0 0fa6093ec87d371502a7c3f1c3ba225f
++         text; the `laneDagStyles` package has a box-drawing and an ASCII one. The diagrams'
++         `Printable` instances find it in scope.

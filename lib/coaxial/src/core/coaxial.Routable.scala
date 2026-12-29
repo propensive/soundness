@@ -33,7 +33,6 @@
 package coaxial
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import gigantism.*
 import prepositional.*
@@ -70,7 +69,7 @@ object Routable:
     def transmit(connection: Connection, consume input: (Stream[Data] over Credit)^): Unit =
       backend.dispatch(connection, input)
 
-trait Routable extends Findable:
+trait Routable:
   type Self
   type Connection
 

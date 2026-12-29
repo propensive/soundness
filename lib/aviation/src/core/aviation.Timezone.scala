@@ -35,7 +35,6 @@ package aviation
 import java.time as jt
 
 import anticipation.*
-import beneficence.*
 import contextual.*
 import contingency.*
 import distillate.*
@@ -152,7 +151,7 @@ object Timezone:
 
 // A time zone: a name, and the specification of what its clocks have shown, and will, which
 // is worked out from when it is first asked. Two zones of one name are the same zone.
-final class Timezone private(val name: Text, specification: () => Tzdb.Zone) extends Findable:
+final class Timezone private(val name: Text, specification: () => Tzdb.Zone):
   lazy val zone: Tzdb.Zone = specification()
 
   // The platform's own zone of this name, where the platform is one which has `java.time`.

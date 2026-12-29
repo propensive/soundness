@@ -32,7 +32,6 @@
                                                                                                   */
 package chatelaine
 
-import beneficence.*
 import enigmatic.*
 import telekinesis.*
 import vacuous.*
@@ -40,7 +39,7 @@ import vacuous.*
 // A web application's store of the ceremonies in progress: the challenge each session was
 // sent, kept between making a ceremony's options and checking its answer. A challenge is
 // handed back once and then forgotten, so that an answer cannot be offered twice.
-class Ceremonies() extends Findable:
+class Ceremonies():
   private val pending: Registry.Shared[Session, WebAuthn.Challenge] = Registry.Shared()
 
   // Begins a ceremony for the session: a fresh challenge, which replaces any the session

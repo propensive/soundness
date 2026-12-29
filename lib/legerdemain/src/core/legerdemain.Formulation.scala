@@ -39,9 +39,8 @@ import prepositional.*
 import vacuous.*
 
 import htmlDoms.whatwg, whatwg.*
-import beneficence.*
 
-trait Formulation extends Findable:
+trait Formulation:
   def form(content: List[Html of Flow], submit: Optional[Text]): Html of Flow
 
   def element

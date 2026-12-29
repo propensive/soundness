@@ -36,7 +36,6 @@ import scala.caps
 import scala.language.dynamics
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import distillate.*
 import fulminate.*
@@ -224,7 +223,7 @@ object Environment extends Dynamic:
   case class Error(variable: Text)(using Diagnostics)
   extends fulminate.Error(62, 2, 0)(m"the environment variable ${variable} was not defined")
 
-trait Environment extends Findable:
+trait Environment:
   def variable(name: Text): Optional[Text]
 
   // Every variable, where the environment can enumerate them; `Unset` for one which can only

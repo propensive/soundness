@@ -46,7 +46,7 @@ case class Tmux
     width:            Int,
     height:           Int,
     shell:            Shell )
-extends Pane, Findable:
+extends Pane:
 
   def press(keys: Text)(using Tactic[Pane.Error]): Unit =
     given WorkingDirectory = workingDirectory

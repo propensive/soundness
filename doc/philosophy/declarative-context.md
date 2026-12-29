@@ -19,13 +19,10 @@ once and shares them with `export`, so `import myproject.conventions.*` equips a
 with the team's error strategy, encodings and formats — configuration as a library,
 versioned and reviewed like one.
 
-Two pieces of tooling keep the approach honest. Contextual values that represent
-capabilities or configuration extend the `Findable` marker, which the Soundness compiler
-plugin uses to distinguish *findable* context — things a user is expected to supply or
-import — from internal machinery. And when a required given is missing, importing
-`explainMissingContext` turns the compiler's bare "no implicit found" into a diagnosis:
-it searches the classpath for the instances that *would* satisfy the search and names
-the imports that provide them, so the response to a missing context is a one-line
+One piece of tooling keeps the approach honest. When a required given is missing,
+importing `explainMissingContext` turns the compiler's bare "no implicit found" into a
+diagnosis: it searches the classpath for the instances that *would* satisfy the search and
+names the imports that provide them, so the response to a missing context is a one-line
 import, not an archaeology session.
 
 ## What goes into scope

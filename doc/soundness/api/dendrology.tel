@@ -196,8 +196,7 @@ entry .TreeDiagram   a tree laid out as lines of tiles, rendered through a `Tree
         parameterized by the line type, so a diagram can render into `Text` or into styled
         terminal output alike. `TextualStyle` implements it for any `Textual` line type from
         four short pieces of text, which is all a new style needs; the `treeStyles` package has
-        three ready-made. A style is `Findable`, so a diagram's `Printable` instance finds it in
-        scope.
+        three ready-made. A diagram's `Printable` instance finds a style in scope.
     refer dendrology.TreeDiagram.TextualStyle
     refer dendrology.treeStyles
     entry #serialize   a line's tiles and its label as one rendered line
@@ -305,8 +304,8 @@ entry .DagDiagram   the dense drawing of a graph: one line per node, every edge 
         `Style[line]` turns a line's `List[Tile]` and a node's label into one rendered line
         of type `line`, and is what `DagDiagram#render` takes from scope. `TextualStyle`
         implements it for any `Textual` line type from eight pieces of text; the `dagStyles`
-        package has a box-drawing and an ASCII one. It is `Findable`, so the diagram's
-        `Printable` instance finds it.
+        package has a box-drawing and an ASCII one. The diagram's `Printable` instance finds
+        it in scope.
     refer dendrology.DagDiagram.TextualStyle
     refer dendrology.dagStyles
     entry #serialize   a line's tiles and its label as one rendered line
@@ -422,8 +421,8 @@ entry .LaneDagStyles   the trait holding `LaneDagDiagram.Style` and `LaneDagDiag
         columns, each column's width and an optional label into one rendered line of type
         `line`, and measures a glyph's display width so that columns can be sized to fit.
         `TextualStyle` implements it for any `Textual` line type from fourteen pieces of
-        text; the `laneDagStyles` package has a box-drawing and an ASCII one. It is `Findable`,
-        so the diagrams' `Printable` instances find it.
+        text; the `laneDagStyles` package has a box-drawing and an ASCII one. The diagrams'
+        `Printable` instances find it in scope.
     refer dendrology.LaneDagDiagram.TextualStyle
     refer dendrology.laneDagStyles
     entry #serialize   a row's tiles, its glyphs by column, the column widths and an optional label as one line

@@ -32,11 +32,10 @@
                                                                                                   */
 package galilei
 
-import beneficence.*
 import contingency.*
 import prepositional.*
 import serpentine.*
 
-trait DeleteRecursively extends Planar, Findable:
+trait DeleteRecursively extends Planar:
   def conditionally[ResultType](path: Path on Plane)(operation: => ResultType)
   :   (Tactic[Io.Error]^) ?->{operation} ResultType

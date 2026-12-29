@@ -33,12 +33,11 @@
 package aviation
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import gossamer.*
 import spectacular.*
 
-trait Calendar extends Findable:
+trait Calendar:
   // All calendars number years and days-of-month with integers; only the month type varies (the
   // Gregorian `Month` enum, `IslamicMonth`, `CopticMonth`, …). `MonthUnit` is that month's radix,
   // used to dispatch calendar arithmetic to the right calendar at compile time.

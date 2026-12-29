@@ -36,7 +36,6 @@ import scala.caps
 
 import ambience.*
 import anticipation.*
-import beneficence.*
 import contingency.*
 import denominative.*
 import gossamer.*
@@ -45,7 +44,7 @@ import rudiments.*
 import vacuous.*
 
 object BaseLayout:
-  case class Dir(home: Boolean, path: List[Text]) extends Findable:
+  case class Dir(home: Boolean, path: List[Text]):
     @targetName("child")
     infix def / (name: Text): Dir = Dir(home, name :: path)
 

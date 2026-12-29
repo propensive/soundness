@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1dbf6603895a4a320a65d8e12a5cc616
++       An emitter is a `caps.Control` capability, and a missing one is reported with the
++       choice packages which would supply it. It may retain only other

@@ -32,7 +32,6 @@
                                                                                                   */
 package anamnesis
 
-import beneficence.*
 import contingency.*
 import fulminate.*
 import prepositional.*
@@ -57,7 +56,7 @@ object Database:
   case class Error(reason: Error.Reason)(using Diagnostics)
   extends fulminate.Error(26, 1, reason.number)(m"the database operation failed because $reason")
 
-class Database(size: Int) extends Findable:
+class Database(size: Int):
   import Database.Relation
 
   // An atomic cell: `store` allocates under the database's lock, but a `Ref` made directly

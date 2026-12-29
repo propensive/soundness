@@ -33,7 +33,6 @@
 package vacuous
 
 import anticipation.*
-import beneficence.*
 
 object Default:
   transparent inline given solvable: [value] => (Default[value] is Solvable) =
@@ -54,5 +53,5 @@ object Default:
 
 // `scala.caps.Pure` directly (not `Typeclass.Pure`): `Default` is parameterized covariantly
 // rather than selected through a `Self` member, so the prepositional shape does not apply.
-trait Default[+value] extends Findable, scala.caps.Pure:
+trait Default[+value] extends scala.caps.Pure:
   def apply(): value

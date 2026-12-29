@@ -54,7 +54,6 @@ import environments.javaBaseEnvironment
 import logging.silentLogging
 import systems.javaBaseSystem
 import workingDirectories.javaBaseWorkingDirectory
-import beneficence.*
 
 object BenchmarkDevice:
   import Bench.Error.Reason
@@ -129,7 +128,7 @@ object BenchmarkDevice:
       t"-XX:+Use${collector}GC" ::
       processors
 
-trait BenchmarkDevice extends Findable:
+trait BenchmarkDevice:
   def deploy(path: Path on Local, uuid: Uuid): Unit raises Bench.Error
 
   // `heap` overrides the measurement JVM's fixed heap size (both `-Xms` and `-Xmx`), in

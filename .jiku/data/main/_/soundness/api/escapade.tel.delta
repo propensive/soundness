@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 077db731d90d6b8d1247e29ce1bbe6a0
++         A trait with one method per attribute, returning the sequence which switches

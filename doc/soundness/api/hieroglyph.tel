@@ -190,8 +190,8 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
       whole, and a sequence still incomplete when the input ends is a fault at the final
       position, so a truncated `café` under the strict sanitizer is `Charset.Error(4, …)`.
 
-      A `Charset` is `Findable` with `Self = Text` and `Form = Data`, which is how it serves as
-      the decoding duct in turbulence's stream stages.
+      A `Charset` has `Self = Text` and `Form = Data`, which is how it serves as the decoding
+      duct in turbulence's stream stages.
   refer hieroglyph.Encoding
   refer hieroglyph.TextSanitizer
   refer hieroglyph.charsets
@@ -314,8 +314,8 @@ entry .Codepage   encodes text as bytes in one encoding, whole or as a stream of
       and stages characters through a buffer, so a surrogate pair split across two chunks is
       encoded as one astral character, where encoding each chunk alone would corrupt it.
 
-      A `Codepage` is `Encodable` and `Findable` with `Self = Text` and `Form = Data`, which is
-      how it serves as the encoding duct in turbulence's stream stages.
+      A `Codepage` is `Encodable` with `Self = Text` and `Form = Data`, which is how it serves
+      as the encoding duct in turbulence's stream stages.
   refer hieroglyph.Encoding
   refer hieroglyph.Charset
   refer hieroglyph.codepages

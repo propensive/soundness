@@ -35,7 +35,6 @@ package hieroglyph
 import java.nio as jn, jn.charset as jnc
 
 import anticipation.*
-import beneficence.*
 import fulminate.*
 import rudiments.*
 import vacuous.*
@@ -50,7 +49,7 @@ object Encoding:
       override def substitutes: Boolean = true
       def unmappable(char: Char, encoding: Encoding): Unit = ()
 
-  trait Sanitizer extends Findable:
+  trait Sanitizer:
     // Whether unmappable characters are replaced without `unmappable` being told of them, which
     // lets a `Codepage` leave the replacement to the JDK's encoder.
     def substitutes: Boolean = false

@@ -42,16 +42,12 @@ class GivensPhase() extends PluginPhase:
   override val runsBefore: Set[String] = Set("pickler")
 
   override def runOn(units: List[CompilationUnit])(using Context): List[CompilationUnit] =
-    val findable = Symbols.requiredClassRef("beneficence.Findable").classSymbol
-    val suite    = Symbols.getClassIfDefined("probably.Suite")
+    val suite = Symbols.getClassIfDefined("probably.Suite")
 
-    // If `beneficence.Findable` isn't on this compilation's classpath there's
-    // nothing the plugin can usefully record — every given would be filtered.
-    if !findable.exists then units
+    // If `probably.Suite` isn't on this compilation's classpath there is no suite, and no
+    // test, for the plugin to record.
+    if !suite.exists then units
     else
-      val collectedGivens: mutable.LinkedHashMap[String, mutable.Buffer[Entry]] =
-        mutable.LinkedHashMap.empty
-
       val collectedSuites: mutable.Buffer[Entry] = mutable.Buffer.empty
       val collectedTests: mutable.LinkedHashMap[String, List[String]] = mutable.LinkedHashMap.empty
       val testable = Symbols.getClassIfDefined("probably.Testable")
@@ -60,21 +56,18 @@ class GivensPhase() extends PluginPhase:
 
       units.foreach: unit =>
         sources += unit.source.path
-        collect(unit, collectedGivens, collectedSuites, findable, suite)
+        collect(unit, collectedSuites, suite)
 
-        if suite.exists && testable.exists then
-          collectedTests(unit.source.path) = TestsIndex.index(unit, testable, suite)
+        if testable.exists
+        then collectedTests(unit.source.path) = TestsIndex.index(unit, testable, suite)
 
-      GivensWriter.merge(collectedGivens, sources.toSet)
-      if suite.exists then GivensWriter.mergeSuites(collectedSuites, sources.toSet)
+      GivensWriter.mergeSuites(collectedSuites, sources.toSet)
       GivensWriter.writeTests(collectedTests)
       units
 
   private def collect
     ( unit:            CompilationUnit,
-      collectedGivens: mutable.LinkedHashMap[String, mutable.Buffer[Entry]],
       collectedSuites: mutable.Buffer[Entry],
-      findable:        Symbols.Symbol,
       suite:           Symbols.Symbol )
     ( using Context )
   :   Unit =
@@ -84,34 +77,20 @@ class GivensPhase() extends PluginPhase:
     val traverser = new tpd.TreeTraverser:
       def traverse(tree: tpd.Tree)(using Context): Unit =
         tree match
-          case d: tpd.ValDef if eligibleGiven(d.symbol, d.tpt.tpe) =>
-            recordGiven(d.symbol, d.tpt.tpe)
-
-          case d: tpd.DefDef if eligibleGiven(d.symbol, d.tpt.tpe) =>
-            recordGiven(d.symbol, d.tpt.tpe)
-
-          case d: tpd.TypeDef if eligibleSuite(d.symbol) =>
-            recordSuite(d.symbol)
-
-          case _ =>
-            ()
+          case d: tpd.TypeDef if eligibleSuite(d.symbol) => recordSuite(d.symbol)
+          case _                                         => ()
 
         traverseChildren(tree)
 
-      private def eligibleGiven(symbol: Symbols.Symbol, tpe: Types.Type)(using Context): Boolean =
-        symbol.flags.is(Given) && isStablyAccessible(symbol) && tpe.baseClasses.contains(findable)
-
       private def eligibleSuite(symbol: Symbols.Symbol)(using Context): Boolean =
-        suite.exists &&
-          symbol.isClass &&
+        symbol.isClass &&
           symbol.is(Module) &&
           isStablyAccessible(symbol) &&
           symbol.asClass.baseClasses.contains(suite)
 
-      // A given is stably accessible if every enclosing scope on the path from
-      // the root is a package or a module (object). Givens nested inside a
-      // non-module class, a trait, a method body, or a refinement aren't usable
-      // via a plain `import` — listing them would just be noise.
+      // A suite is stably accessible if every enclosing scope on the path from the root is a
+      // package or a module (object). One nested inside a non-module class, a trait or a
+      // method body cannot be named by a host, which has only its path to find it by.
       private def isStablyAccessible(symbol: Symbols.Symbol)(using Context): Boolean =
         var owner = symbol.owner
         var stable = true
@@ -123,37 +102,8 @@ class GivensPhase() extends PluginPhase:
 
         stable
 
-      private def recordGiven(symbol: Symbols.Symbol, tpe: Types.Type)(using Context): Unit =
-        val typeclassSymbol = typeclassOf(tpe, symbol)
-
-        if typeclassSymbol.exists then
-          val typeclassFqn = sourcePath(typeclassSymbol)
-          val givenFqn     = sourcePath(symbol)
-          val buffer       = collectedGivens.getOrElseUpdate(typeclassFqn, mutable.Buffer())
-          buffer += Entry(givenFqn, sourceFile)
-
       private def recordSuite(symbol: Symbols.Symbol)(using Context): Unit =
         collectedSuites += Entry(sourcePath(symbol), sourceFile)
-
-      private def typeclassOf(tpe: Types.Type, valSymbol: Symbols.Symbol)(using Context)
-      :   Symbols.Symbol =
-
-        // For a "normal" given like `given puck: Show[Int] = ...` baseClasses leads with
-        // the typeclass class. For a modular `given X: T:` (with a refining body), the
-        // typer creates a synthesized class named after the val (a `module class X$`
-        // for value-style givens, or a plain `class X` for parameterised ones). In both
-        // shapes, stripping the trailing `$` from the class name and comparing with the
-        // val's name detects the synth class so we can skip past it to T.
-        val valName = scala.Universal.toString(valSymbol.name)
-
-        tpe.baseClasses.iterator.filter: cls =>
-          cls.exists &&
-            cls != Symbols.defn.ObjectClass &&
-            cls != Symbols.defn.AnyClass &&
-            cls != Symbols.defn.MatchableClass &&
-            stripDollar(scala.Universal.toString(cls.name)) != valName
-
-        .nextOption().getOrElse(tpe.dealias.classSymbol)
 
       private def stripDollar(name: String): String =
         if name.endsWith("$") then name.dropRight(1) else name

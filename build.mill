@@ -67,7 +67,8 @@ object settings:
   val universalEquality: Set[String] = Set
     ( // Built without Proscenium on the classpath (`BareComponent`), so with no `==` to take
       // the member's place, and comparing the compiler's own names and Java's nulls throughout.
-      "abscission.engine", "anthology.driver", "beneficence.plugin", "probably.coverage", "probably.instrument",
+      "abscission.engine", "anthology.driver", "beneficence.plugin", "frontier.index",
+      "probably.coverage", "probably.instrument",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
       "proscenium.universal" )
 
@@ -449,14 +450,13 @@ trait Fork extends CruxScalaModule:
       then mapped.withModule(mapped.module.withOrganization(coursier.core.Organization("io.github.scala-wasm")))
       else mapped
 
-// The beneficence plugin writes `META-INF/givens/<typeclass>` and `META-INF/services/probably.Suite`
-// into every module that contributes an entry to them, so both are per-module *fragments* of a
-// build-wide index: whenever modules are merged into a single jar — an assembly, or a published
-// bundle artifact — the fragments must be concatenated rather than resolved last-one-wins. Every
-// fragment ends with a newline, so the empty separator is correct.
+// The beneficence plugin writes `META-INF/services/probably.Suite` into every module that
+// contributes an entry to it, so each is a per-module *fragment* of a build-wide index: whenever
+// modules are merged into a single jar — an assembly, or a published bundle artifact — the
+// fragments must be concatenated rather than resolved last-one-wins. Every fragment ends with a
+// newline, so the empty separator is correct.
 val mergeRules: Seq[mill.javalib.Assembly.Rule] =
-  Seq(mill.javalib.Assembly.Rule.AppendPattern("META-INF/givens/.*"),
-      mill.javalib.Assembly.Rule.AppendPattern("META-INF/services/.*"))
+  Seq(mill.javalib.Assembly.Rule.AppendPattern("META-INF/services/.*"))
 
 trait BaseScalaModule extends Fork:
   override def scalaVersion = settings.scalaVersion
@@ -672,7 +672,7 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
   override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   def sources = Task.Sources(moduleDir)
-  override def moduleDeps = beneficence.core +: proscenium.core +: dependencies
+  override def moduleDeps = proscenium.core +: dependencies
   def jsModuleDeps = jsDeps(moduleDeps)
   def nativeModuleDeps = nativeDeps(moduleDeps)
 
@@ -771,7 +771,7 @@ trait Internal(dependencies: JavaModule*) extends BaseScalaModule:
   def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
   override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   def sources = Task.Sources(moduleDir)
-  override def moduleDeps: Seq[JavaModule] = beneficence.core +: proscenium.core +: dependencies
+  override def moduleDeps: Seq[JavaModule] = proscenium.core +: dependencies
 
   override def scalacOptions = Task:
     settings.scalaOptions
@@ -875,8 +875,8 @@ trait BundleArtifact extends JavaModule, PublishModule:
 
   // One jar out of many modules' `localClasspath` — their own classfiles and resources, not the
   // resolved third-party classpath, which stays in the POM. `Assembly.create` rather than
-  // `Jvm.createJar` for the sake of `mergeRules`: without them one module's `META-INF/givens`
-  // index fragment would silently displace every other module's.
+  // `Jvm.createJar` for the sake of `mergeRules`: without them one module's
+  // `META-INF/services` registration would silently displace every other module's.
   override def jar: T[PathRef] = Task:
     val inputs = Task.traverse(parts)(_.localClasspath)().flatten.map(_.path).filter(os.exists)
 
@@ -1000,10 +1000,9 @@ object soundness extends Fork:
   def moduleDeps = Seq()
 
   // `base` also holds the layers every other bundle's closure reaches but which are not libraries
-  // in their own right: the `anticipation.*` interface components, `proscenium` (the prelude) and
-  // `beneficence` (the givens-index plugin's runtime half). They used to be listed in
-  // `groupCheck.excluded` and be published under coordinates of their own; now that a bundle's
-  // contents are what gets packaged, they have to be in one.
+  // in their own right: the `anticipation.*` interface components and `proscenium` (the
+  // prelude). They used to be listed in `groupCheck.excluded` and be published under coordinates
+  // of their own; now that a bundle's contents are what gets packaged, they have to be in one.
   object base extends Bundle(ambience.core, aperture.core, aperture.manager, aviation.core, contextual.core,
     contingency.core, denominative.core, digression.core, diuretic.core, fulminate.core,
     hieroglyph.core, adversaria.core, turbulence.core, turbulence.stdio, turbulence.async, eucalyptus.core,
@@ -1017,9 +1016,10 @@ object soundness extends Fork:
     vicarious.core,
     serpentine.core,
     concordance.core, corpuscular.core,
-    typonym.core, zephyrine.core, frontier.core, gigantism.core, gigantism.derivation,
+    typonym.core, zephyrine.core, frontier.core, frontier.index, gigantism.core,
+    gigantism.derivation,
     stenography.core,
-    prophesy.core, murmuration.core, beneficence.core, proscenium.core, proscenium.universal,
+    prophesy.core, murmuration.core, proscenium.core, proscenium.universal,
     prescience.core, prescience.leaves,
     hypotenuse.check, anticipation.codec, anticipation.color, anticipation.generic,
     anticipation.focus,
@@ -1602,13 +1602,10 @@ object baroque extends Library:
   object test extends Tests(core, abacist.core, quantitative.units, mosquito.core)
 
 object beneficence extends Library:
-  object core extends BareComponent():
-    override def scalacOptions = Task:
-      settings.sep(super.scalacOptions())
   object plugin extends BareComponent():
     override def scalaJs = false // compiler plugin: uses the JVM-only dotty compiler API
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
-  object test extends Tests(core, plugin)
+  object test extends Tests(plugin)
 
 object bitumen extends Library:
   // The pure streaming TAR format (over `Data` streams), cross-platform: it needs only galilei's
@@ -2299,7 +2296,12 @@ object facsimile extends Library:
   object test extends Tests(core, file, media)
 
 object frontier extends Library:
-  object core extends Component(delicious.core, dendrology.tree, escapade.core, beneficence.core):
+  // The index of a classpath's givens, read from its TASTy by the compiler's own loader: written
+  // against the compiler and the JDK alone, as a macro's own machinery, beneath proscenium.
+  object index extends BareComponent():
+    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
+
+  object core extends Component(delicious.core, dendrology.tree, escapade.core, index):
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
@@ -3141,7 +3143,7 @@ object proscenium extends Library:
   // behind `Map`, `Set` and `Ledger`: compiled apart, without `-Zbare-equality`.
   object universal extends BareComponent()
   object core extends Component:
-    override def moduleDeps = Seq(beneficence.core, universal)
+    override def moduleDeps = Seq(universal)
     // The word reads and writes behind `readWordUnchecked` and `writeWord`: the JVM variant is a
     // byte-array view `VarHandle`, which neither Scala.js nor Scala Native provides, so the
     // crosses compile the portable shift-and-or variant instead.
@@ -3711,7 +3713,7 @@ object turbulence extends Library:
   // The standard streams. `Stdio`, `Io`, `In`, `Out` and `Err` never touch the streaming
   // algebra, so they sit *below* it: a module that only prints to stdout need not compile
   // turbulence's streams. `turbulence.wasi` substitutes exactly this component.
-  object stdio extends Component(anticipation.print, rudiments.core, beneficence.core):
+  object stdio extends Component(anticipation.print, rudiments.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The concurrent half of streaming: `Confluence`, `Divergence` and the detached pump `convey`,

@@ -32,7 +32,6 @@
                                                                                                   */
 package kaleidoscope
 
-import beneficence.*
 import vacuous.*
 
 object Scanner:
@@ -40,4 +39,4 @@ object Scanner:
 
 // Mutable: a match advances the scan position, so only an exclusive reference may drive it.
 class Scanner(var nextStart: Optional[Int] = Unset, var matchEnd: Optional[Int] = Unset)
-extends Findable, scala.caps.Mutable
+extends scala.caps.Mutable

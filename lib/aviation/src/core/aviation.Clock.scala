@@ -32,7 +32,6 @@
                                                                                                   */
 package aviation
 
-import beneficence.*
 import prepositional.*
 import symbolism.*
 
@@ -49,6 +48,6 @@ object Clock:
 
 // A `Clock` is a `Timekeeper`, so a clock in scope is also what tells the time to a library which
 // asks only for that, as an archive does to stamp an entry.
-abstract class Clock() extends Findable, anticipation.Timekeeper:
+abstract class Clock() extends anticipation.Timekeeper:
   def apply(): Instant over Unix
   def milliseconds(): Long = apply().long

@@ -310,8 +310,8 @@ entry .Serializable   renders bytes as text in one encoding: the typeclass behin
       summon[Serializable in Base64].encode(Data(0, 1, 2, 3))   // t"AAECAw=="
       ```
 
-      A `Serializable` is `Findable`, so a compile error for a missing one can propose the
-      alphabet imports which would supply it.
+      A compile error for a missing `Serializable` proposes the alphabet imports which would
+      supply it.
   refer monotonous.serialize
   refer monotonous.Deserializable
   entry .base         a `Serializable` for an encoding of the given bits per character, over the `Alphabet` in scope
@@ -342,8 +342,8 @@ entry .Deserializable   reads text back to bytes in one encoding: the typeclass 
       summon[Deserializable in Base64].deserialize(t"AAECAw==")
       ```
 
-      A `Deserializable` is `Findable`, so a compile error for a missing one can propose the
-      alphabet imports which would supply it.
+      A compile error for a missing `Deserializable` proposes the alphabet imports which
+      would supply it.
   refer monotonous.deserialize
   refer monotonous.Serializable
   entry .base         a `Deserializable` for an encoding of the given bits per character, over the `Alphabet` in scope

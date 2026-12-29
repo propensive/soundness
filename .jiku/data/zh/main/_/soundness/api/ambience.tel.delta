@@ -1,0 +1,6 @@
+jiku 2 language
+
+!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
+!       filesystem library offers that.
+@ 0 2 0 121a585c9af3697901b24745bf64254f
++       `Environment` 是 `Findable` 的，因此在文件系统库提供此功能时，可以相对于它解析 `Path`。

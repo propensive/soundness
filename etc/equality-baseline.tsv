@@ -14,8 +14,8 @@ lib/anthology/src/test/anthology_test.scala	2	0	0	0	0	0	0	2	1
 lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	0	0	0	1	0
 lib/apoplexy/src/core/apoplexy.OpenApi.scala	0	0	0	0	0	0	0	1	0
 lib/austronesian/src/core/austronesian.internal.scala	1	0	0	0	0	0	0	0	0
-lib/beneficence/src/plugin/beneficence.GivensPhase.scala	0	0	0	0	0	7	0	0	0
-lib/beneficence/src/plugin/beneficence.GivensWriter.scala	0	0	0	0	0	2	0	0	0
+lib/beneficence/src/plugin/beneficence.GivensPhase.scala	0	0	0	0	0	4	0	0	0
+lib/beneficence/src/plugin/beneficence.GivensWriter.scala	0	0	0	0	0	1	0	0	0
 lib/beneficence/src/plugin/beneficence.TestsIndex.scala	0	0	0	0	0	6	0	0	1
 lib/breviloquence/src/core/breviloquence.Cbor.scala	1	0	0	0	0	0	0	0	2
 lib/breviloquence/src/core/breviloquence.inlining.scala	0	0	0	0	0	4	0	0	0
@@ -40,6 +40,7 @@ lib/exegesis/src/core/exegesis.Lsp.scala	0	0	0	0	0	8	0	0	0
 lib/exoskeleton/src/test/exoskeleton.SettingTests.scala	0	0	0	0	0	2	0	0	0
 lib/frontier/src/core/frontier.Diagnostic.scala	0	0	0	0	0	2	0	0	0
 lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	5	0	0	0
+lib/frontier/src/index/frontier.Givens.scala	0	0	0	0	0	8	0	0	0
 lib/galilei/src/jvm/galilei_jvm.scala	0	0	0	0	0	6	0	0	0
 lib/galilei/src/native/galilei.PointerOffheap.scala	0	0	0	0	0	2	0	0	0
 lib/galilei/src/native/galilei_native.scala	0	0	0	0	0	4	0	0	0

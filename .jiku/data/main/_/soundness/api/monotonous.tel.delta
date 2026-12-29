@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 0a290453a96855540d70811009dab581
++       A compile error for a missing `Serializable` proposes the alphabet imports which would
++       supply it.
+
+@ 0 2 0 0cd2d46b2af42db30b13930f116f589c
++       A compile error for a missing `Deserializable` proposes the alphabet imports which
++       would supply it.

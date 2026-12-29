@@ -32,7 +32,6 @@
                                                                                                   */
 package profanity
 
-import beneficence.*
 import turbulence.*
 
 object Console:
@@ -42,7 +41,7 @@ object Console:
     new Console:
       val stdio: Stdio = stdio0
 
-trait Console extends Findable:
+trait Console:
   val stdio: Stdio
 
   def trap(handler: PartialFunction[Signal, Signal.Response]): Unit = ()

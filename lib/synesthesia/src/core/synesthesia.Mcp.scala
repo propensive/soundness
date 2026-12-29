@@ -35,7 +35,6 @@ package synesthesia
 import scala.annotation.*
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import distillate.*
 import fulminate.*
@@ -878,7 +877,7 @@ object Mcp:
       ???
 
   // McpClient → Mcp.Client
-  trait Client extends Findable:
+  trait Client:
 
     @rpc
     protected def ping(): Unit

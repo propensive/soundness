@@ -35,7 +35,6 @@ package enigmatic
 import scala.caps
 
 import anticipation.*
-import beneficence.*
 import contingency.*
 import denominative.*
 import gastronomy.{Concession, Permit}
@@ -106,7 +105,7 @@ object BlockCipher:
   // constructing a `NoPadding` cipher, and hence encrypting with one, demands a
   // `Tactic[Crypto.Error]` in scope while all other paddings remain total.
 
-  trait Padding extends Findable:
+  trait Padding:
     type Self
     def name: Text
     def verify(length: Int, blockSize: Int, blockAligned: Boolean): Unit = ()

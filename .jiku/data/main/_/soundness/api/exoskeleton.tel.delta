@@ -21,6 +21,9 @@ jiku 2 release
 +       it what each registered flag takes; a flag which was never registered takes nothing.
 +       On the trait, every argument given is an operand.
 
+@ 0 1 0 17d540f9a86d82bc00e147aa525d4c0c
++       passed as a tracked capability (`Entrypoint^`).
+
 @ 2 0 0 037fc932bd5542f603e64c59a1d9fe0b
 + entry .operands   the arguments among a list which are neither a flag nor the value of one
 +   detail
@@ -131,3 +134,6 @@ jiku 2 release
 +       before its flags.
 +   entry .posixGreedyClusteringInterpreter   as `posixClusteringInterpreter`, with a flag which takes a value taking every word up to the next flag
 +       The last letter of a cluster takes the words which follow it.
+
+@ 0 1 0 11dd11c1e6be3a6008223a218878e561
++       rendering against another emulator's.

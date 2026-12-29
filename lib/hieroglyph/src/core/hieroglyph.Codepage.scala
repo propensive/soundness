@@ -35,7 +35,6 @@ package hieroglyph
 import java.nio as jn, jn.charset as jnc
 
 import anticipation.*
-import beneficence.*
 import denominative.*
 import fulminate.*
 import rudiments.*
@@ -55,7 +54,7 @@ object Codepage:
 class Codepage
   ( val encoding:  Encoding { type CanEncode = true },
     val sanitizer: Encoding.Sanitizer = Encoding.Sanitizer.substitute )
-extends Encodable, Findable:
+extends Encodable:
   type Self = Text
   type Form = Data
 
