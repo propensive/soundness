@@ -20,10 +20,10 @@ cd "$(git rev-parse --show-toplevel)"
 COMMIT="${1:-HEAD}"
 COMMIT_SHA=$(git rev-parse "$COMMIT")
 NOTES_REF="refs/notes/ci-attestation"
-ALLOWED="$PWD/.ci/allowed_signers"
+ALLOWED="$PWD/etc/ci/allowed_signers"
 
 if [[ ! -f "$ALLOWED" ]]; then
-  echo "verify-attest: .ci/allowed_signers is missing" >&2
+  echo "verify-attest: etc/ci/allowed_signers is missing" >&2
   exit 1
 fi
 

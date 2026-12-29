@@ -2,8 +2,7 @@
 #
 # Everything *not* excluded here is part of the CI input digest that
 # `make attest` signs (see etc/ci/_lib.py). Keep this list as the single source
-# of truth for "what counts as a CI input". It doubles as the .dockerignore for
-# the bootstrap image builds (`img/scala`, `img/soundness`).
+# of truth for "what counts as a CI input".
 
 # Git metadata
 .git
@@ -24,16 +23,10 @@
 
 # Build outputs (also in .gitignore, but exclude here for clean Docker context)
 out
-boot
 bin
 **/target
 
-# Bootstrap docker image build path — not a test input.
-img
-etc/build1
-etc/build2
-etc/build3
-etc/build4
+# The licence header and two maintenance scripts — not test inputs.
 etc/header.txt
 etc/headers
 etc/oldbranches
@@ -46,7 +39,7 @@ etc/migration
 etc/migration.md
 etc/fixtures
 etc/compatibility.tel
-sample
+samp
 **/doc
 **/images
 **/*.md

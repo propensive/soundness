@@ -1312,14 +1312,6 @@ object groupCheck extends Module:
 
       Result.Success(())
 
-// ------------------------ WEBSITE ------------------------
-
-object website extends BaseScalaModule:
-  def moduleDeps = Seq(soundness.all)
-  def sources    = Task.Sources(moduleDir / ".." / "web" / "src" / "web")
-  def resources  = Task.Sources(moduleDir / ".." / "web" / "res")
-  override def finalMainClass: Task.Simple[String] = "dev.soundness.server"
-
 // ------------------------ SAMPLES ------------------------
 
 /*object sample extends ScalaModule:
@@ -4568,7 +4560,7 @@ object jslink extends ScalaJSModule, Fork:
   def scalacOptions =
     settings.scalaOptions
       ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium", "-Yskip:specializeTuples")
-  def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "jslink" / "src")
+  def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "tests" / "jslink" / "src")
   override def mainClass = Some("jslink.Main")
 
   // Mill resolves the linker under the hardcoded `org.scala-js` group, and through the *global*
@@ -4624,21 +4616,22 @@ trait SizeProgram extends ScalaJSModule, Fork, Cross.Module[String]:
     case "umbrella" => Seq(soundness.js)
 
 // The Scala Native counterpart of `jslink`: `nativelink.binary` links a representative slice of the
-// Native-capable modules (`nativelink/src`) into a real executable via the `tools` linker, so any
-// reachable reference to an unimplemented `java.*` API surfaces at link time. Mirrors `object wasm`:
-// an `app` cross-module compiled to NIR plus a `linker` driver (`nativelink/linker`) run in its own
-// JVM. Requires `clang` on the PATH.
+// Native-capable modules (`tests/nativelink/src`) into a real executable via the `tools` linker, so
+// any reachable reference to an unimplemented `java.*` API surfaces at link time. Mirrors
+// `object wasm`: an `app` cross-module compiled to NIR plus a `linker` driver
+// (`tests/nativelink/linker`) run in its own JVM. Requires `clang` on the PATH.
 object nativelink extends Module:
   object app extends ScalaModule, Fork:
     def scalaVersion = settings.scalaVersion
     def scalacOptions = Task:
       (settings.scalaOptions ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
         :+ s"-Xplugin:${nativeToolchain.nscplugin().path}"
-    def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "nativelink" / "src")
+    def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "tests" / "nativelink" / "src")
     // The C header the xenophile FFI call navigates is read by the macro at compile time, so it must
     // be on the compile classpath (as well as packaged for completeness).
-    def resources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "nativelink" / "res")
-    def compileResources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "nativelink" / "res")
+    def resources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "tests" / "nativelink" / "res")
+    def compileResources =
+      Task.Sources(mill.api.BuildCtx.workspaceRoot / "tests" / "nativelink" / "res")
     def compileMvnDeps = nativeToolchain.runtimeDeps
     override def mainClass = Some("nativelink.Main")
     override def moduleDeps = Seq(guillotine.core.native) ++ Seq(
@@ -4655,7 +4648,7 @@ object nativelink extends Module:
     def scalacOptions = Task:
       (settings.scalaOptions ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
         :+ s"-Xplugin:${nativeToolchain.nscplugin().path}"
-    def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "nativelink" / "crypto")
+    def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "tests" / "nativelink" / "crypto")
     def compileMvnDeps = nativeToolchain.runtimeDeps
     override def mainClass = Some("nativecrypto.Main")
     override def moduleDeps = Seq(
@@ -4740,7 +4733,7 @@ object nativelink extends Module:
 
   object linker extends ScalaModule, Fork:
     def scalaVersion = settings.scalaVersion
-    def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "nativelink" / "linker")
+    def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "tests" / "nativelink" / "linker")
     // The linker's own scala3-library comes from the fork (via `Fork`); exclude the stock
     // 3.1.x that `tools` declares so the driver runs against a single, fork-consistent stdlib.
     def mvnDeps = Seq(mvn"org.scala-native:tools_3:${settings.scalaNativeVersion}"

@@ -3,12 +3,10 @@
 .metals
 .vscode
 out
-boot
 .bsp
 bin
 dist
 tests/JSONTestSuite
-rep/_probe
 __pycache__/
 
 # flame keeps its prompt history here; the directory is tracked for its config.tel.
