@@ -888,45 +888,57 @@ object Lsp:
     // asked for. All offsets are in UTF-16 code units, which is both the protocol's default
     // position encoding and the unit of `Text`'s underlying characters, so no transcoding is
     // needed.
+    private[exegesis] object State:
+      private[exegesis] class Lines(val starts: Array[Int]^{}, val ends: Array[Int]^{})
+
     private[exegesis] class State
       ( val uri: Text, val language: Text, val version: Int, val text: Text ):
 
       // Offsets of the first character of each line. Lines are delimited by `\n`, `\r\n` or `\r`,
       // per the protocol.
-      lazy val lineStarts: Array[Int]^{} =
+      lazy val lineStarts: Array[Int]^{} = lines.starts
+
+      // Where each line begins, and where it ends: the offset of its terminator, or of the end
+      // of the text for the last line. Found together, in one pass.
+      private lazy val lines: State.Lines =
         // The first line starts at offset 0; each line ending adds the next line's start.
-        val buffer = Scroll[Int]()
-        buffer.append(0)
+        val starts = Scroll[Int]()
+        val ends = Scroll[Int]()
+        starts.append(0)
         val string: String = text.s
         var next: Int = 0
 
         while next < string.length do
           val char = string.charAt(next)
 
-          if char == '\n' then buffer.append(next + 1)
+          if char == '\n' then
+            ends.append(next)
+            starts.append(next + 1)
           else if char == '\r' then
+            ends.append(next)
             if next + 1 < string.length && string.charAt(next + 1) == '\n' then next += 1
-            buffer.append(next + 1)
+            starts.append(next + 1)
 
           next += 1
 
-        buffer.freeze
+        ends.append(string.length)
+        State.Lines(starts.freeze, ends.freeze)
 
       // The offset of a protocol position, clamped (as the protocol requires) to the document: a
       // line beyond the end resolves to the end of the text, and a character beyond the end of
-      // its line resolves to the end of that line.
+      // its line resolves to the end of that line, which is before its terminator and not after
+      // it: an editor does send a character past a line's end, and one taken into the next line
+      // would have a range which ends there remove the line break.
       def offset(position: Position): Int =
-        val starts = lineStarts
+        val starts = lines.starts
 
         if position.line < 0 then 0
         else if position.line >= starts.length then text.length
         else
+          // Each index read is below `starts.length`, by the tests before it; there is one end
+          // for each start.
           val start = starts.readUnchecked(position.line)
-
-          // Each index read is below `starts.length`, by the tests before it.
-          val limit =
-            if position.line + 1 >= starts.length then text.length
-            else starts.readUnchecked(position.line + 1)
+          val limit = lines.ends.readUnchecked(position.line)
 
           java.lang.Math.min(start + java.lang.Math.max(position.character, 0), limit)
 
@@ -1801,20 +1813,29 @@ object Lsp:
 
       relent()
 
-    LspTransport.pump(summon[Stdio].in.source[Data], observer.or(Observer.Silent)): message =>
-      safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, t"Parse error"))):
-        json =>
-          val response: Optional[Json] =
-            try dispatch(json) catch
-              case error: Json.Error =>
-                JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+    // The loop ends when the session has been told to exit, before another message is waited
+    // for.
+    LspTransport.pumpWhile(summon[Stdio].in.source[Data], observer.or(Observer.Silent)):
+      message =>
+        safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, t"Parse error"))):
+          json =>
+            if session.admit(json) then
+              val response: Optional[Json] =
+                try dispatch(json) catch
+                  case error: Json.Error =>
+                    JsonRpc.failure(-32602, t"Invalid params", requestId(json))
 
-              case error: Exception =>
-                JsonRpc.failure(-32603, t"Internal error", requestId(json))
+                  case error: Exception =>
+                    JsonRpc.failure(-32603, t"Internal error", requestId(json))
 
-          session.conclude(json, response).let(session.put)
+              session.conclude(json, response).let(session.put)
 
-    writer.cancel()
+        !session.ended
+
+    // The channel is ended, not the writer: it finishes once it has written what was already
+    // put, so a reply which was queued when the input ended is not lost.
+    session.stop()
+    writer.attend()
 
   // LspClient → Lsp.Client
   // The methods a Language Server may call back on its client. As with synesthesia's `Mcp.Client`,
@@ -2148,8 +2169,9 @@ object Lsp:
       json =>
         val method: Optional[Text] = safely(json.method.as[Text])
 
-        // A message with no method is a response, which any dispatcher handles; an unknown
-        // method is dropped.
+        // A message with no method is a response, which any dispatcher handles. A request for
+        // a method which is not modelled is answered `MethodNotFound`, since its sender is
+        // waiting; a notification of one may not be answered, and is dropped.
         method.lay(lifecycle(json)): method =>
           if lifecycleMethods.has(method) then lifecycle(json)
           else if languageMethods.has(method) then language(json)
@@ -2158,7 +2180,9 @@ object Lsp:
           else if advancedMethods.has(method) then advanced(json)
           else if workspaceMethods.has(method) then workspace(json)
           else if resolveMethods.has(method) then resolve(json)
-          else Unset
+          else Lsp.identifier(json).let: id =>
+            val reason = Lsp.Error.Reason.MethodNotFound
+            JsonRpc.failure(reason.code, t"the method $method is not known to this server", id)
 
   // LspError → Lsp.Error
   object Error:
@@ -2559,9 +2583,11 @@ object Lsp:
         // it.
         session.open(server)
 
-        // On its own task, because it may await what it asks, and the loop below must not wait for
-        // it: an editor's first request arrives before a server has finished starting up.
-        val startup = if connected0 == null then null else async(relent(connected0.nn()))
+        // Started once the editor's `initialized` has been passed on, since a server answers
+        // nothing but `initialize` before it has been initialized. On its own task, because it
+        // may await what it asks, and the loop below must not wait for it: an editor's next
+        // request arrives before a server has answered.
+        var startup: (Task[Unit] & Cancellable) | Null = null
 
         try LspTransport.pump(stdio.in.source[Data], observer.or(Lsp.Observer.Silent)): message =>
           safely(message.as[Json]).let: json =>
@@ -2571,6 +2597,9 @@ object Lsp:
               def forward(message: Json): Unit =
                 id.let: id => pending(id.encode) = method
                 server.send(message)
+
+                if connected0 != null && startup == null && method == t"initialized"
+                then startup = async(relent(connected0.nn()))
 
               if outbound0 == null then forward(json) else
                 outbound0.nn(method, json) match

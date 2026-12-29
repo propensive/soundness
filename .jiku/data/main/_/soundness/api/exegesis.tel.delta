@@ -1,0 +1,35 @@
+jiku 2 release
+
+@ 0 1 0 0042fc04d6ae6d4207057e83b21b7e87
++         the text or of its line is clamped, as the protocol requires: a character past the
++         end of a line is the end of that line, before its terminator. Lines are delimited by
+
+@ 0 2 0 1f6b3f52da1e226e15e21d5b2fe3260a
++       A `TerminatingHandler`. The request is answered whether or not anything is registered,
++       and every request after it is refused; the `exit` notification which follows ends the
++       `listen` loop.
+
+@ 2 0 0 070143c80967059e0e48246bf33e5cbc
++         The loop keeps the protocol's life for the server. Until `initialize` has been
++         answered, any other request is answered `ServerNotInitialized` and any notification
++         but `exit` is dropped; after `shutdown`, a request is answered `InvalidRequest`, as a
++         second `initialize` is; and `exit` ends the loop without another message being read.
++         A request for a method the protocol here does not model, or for one which nothing
++         was registered to handle, is answered `MethodNotFound`; a notification of either is
++         dropped. When the loop ends, the writer writes what is still queued before `listen`
++         returns.
++
+
+@ 0 2 0 16b8f8276895ac1f1ea51bca35f02039
++         session with `upstream` opens, and the loop reads the editor from standard input
++         until it is exhausted; `rewrite.connected`'s block starts on a task of its own when
++         the editor's `initialized` has been passed on. The
+
+@ 0 1 0 0ca67f61b9475f6a1b1ea90c7e764171
++   entry .connected   runs a block once, on a task of its own, as soon as the server upstream has been initialized
+
+@ 0 2 0 01988fef0a11f6e008d48877198ca5f4
++       only hook free to await an answer. It starts when the editor's `initialized`
++       notification has been passed on to the server, and not before: a server answers
++       nothing but `initialize` until then. The loop reading the editor does not wait for it,
++       since an editor's next request may arrive before the server has answered.

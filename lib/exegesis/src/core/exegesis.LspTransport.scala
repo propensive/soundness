@@ -63,7 +63,19 @@ private[exegesis] object LspTransport:
     ( using Tactic[Framing.Error] )
   :   Unit =
 
-    source.chunks.frames[ContentLength].each: frame =>
+    pumpWhile(source, observer): message =>
+      receive(message)
+      true
+
+  // As `pump`, until `receive` says, of a message, that there is to be no other: the next is
+  // then not waited for, so a server which has been told to exit does not read on from a
+  // channel which may never be closed.
+  def pumpWhile(consume source: (Stream[Data] over Credit)^, observer: Lsp.Observer^)
+    ( receive: Text => Boolean )
+    ( using Tactic[Framing.Error] )
+  :   Unit =
+
+    val exhausted: Boolean = source.chunks.frames[ContentLength].all: frame =>
       val message: Text = frame.utf8
       observer.received(message)
       receive(message)

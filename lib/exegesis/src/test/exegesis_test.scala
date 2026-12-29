@@ -118,28 +118,56 @@ object TrafficFixture:
     t"""{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"capabilities":{}}}"""
 
   // Every message the observer saw, as (direction, body) pairs in the order they were observed.
-  lazy val observed: List[(Text, Text)] =
+  // The input ends with the request, so its response is still to be written when the reader
+  // returns: `listen` writes what is queued before it does.
+  lazy val observed: List[(Text, Text)] = exchange(List(request))(0)
+
+  def body(id: Int, method: Text): Text =
+    t"""{"jsonrpc":"2.0","id":$id,"method":"$method","params":{"capabilities":{}}}"""
+
+  def notice(method: Text): Text = t"""{"jsonrpc":"2.0","method":"$method"}"""
+
+  // A whole life: a request too early, the initialization, a request the server answers, its
+  // shutdown, a request too late, and the exit; then a request which is never to be read.
+  lazy val life: (List[(Text, Text)], Boolean) =
+    exchange
+      ( List
+          ( body(1, t"workspace/symbol"),
+            notice(t"initialized"),
+            body(2, t"initialize"),
+            body(3, t"initialize"),
+            body(4, t"shutdown"),
+            body(5, t"shutdown"),
+            notice(t"exit"),
+            body(6, t"shutdown") ) )
+
+  // What the server sent, as the id and the error code (or zero) of each response.
+  def answers(traffic: List[(Text, Text)]): List[(Int, Int)] =
+    import dynamicAccess.dynamicJson
+
+    traffic.filter(_(0) == t"send").map: (_, message) =>
+      val json = message.as[Json]
+      (json.id.as[Int], safely(json.error.code.as[Int]).or(0))
+
+  // Serves the messages from an in-memory input, and gives what the observer saw with whether
+  // the input was read to its end.
+  def exchange(messages: List[Text]): (List[(Text, Text)], Boolean) =
     val log: scm.ArrayBuffer[(Text, Text)] = scm.ArrayBuffer()
     val mutex: Mutex = Mutex()
-
-    // Released once the response has been observed. The reader loop cancels the writer when
-    // standard input runs dry, so an input that ended with the request could interrupt the
-    // writer before it drained the response; instead the stream stays open until `sent` fires.
-    val answered: juc.CountDownLatch = juc.CountDownLatch(1)
+    val drained: juc.atomic.AtomicBoolean = juc.atomic.AtomicBoolean(false)
 
     val observer = new Observer:
       def received(message: Text): Unit = mutex(log.append((t"recv", message)))
+      def sent(message: Text): Unit = mutex(log.append((t"send", message)))
 
-      def sent(message: Text): Unit =
-        mutex(log.append((t"send", message)))
-        answered.countDown()
-
-    val framed: Text = t"Content-Length: ${request.in[Data].length}\r\n\r\n"+request
+    val framed: Text =
+      messages.map { message => t"Content-Length: ${message.in[Data].length}\r\n\r\n"+message }
+      . join
 
     val in: ji.InputStream = new ji.ByteArrayInputStream(framed.s.getBytes("UTF-8").nn):
       override def read(array: scala.Array[Byte] | Null, offset: Int, length: Int): Int =
         val count = super.read(array, offset, length)
-        if count == -1 then answered.await(10, juc.TimeUnit.SECONDS)
+        if count == -1 then drained.set(true)
         count
 
     val out: ji.ByteArrayOutputStream = ji.ByteArrayOutputStream()
@@ -149,7 +177,7 @@ object TrafficFixture:
       Lsp.listen(t"Test", t"1.0", observer):
         hover(Hover(MarkupContent(value = document.text)))
 
-    List.from(mutex(log.toList))
+    (List.from(mutex(log.toList)), drained.get)
 
 // Runs a real `Lsp.listen` server on its own task, joined to a client by a pair of pipes: an
 // exchange that crosses the framing and the codecs in both directions, exactly as it would between
@@ -269,7 +297,7 @@ object ProxyFixture:
 
           rewrite.diagnostics(_.map(_.copy(message = t"proxied")))
 
-          // Asked as soon as the proxy has a server to ask, and kept for whoever wants it.
+          // Asked as soon as the server has been initialized, and kept for whoever wants it.
           // A hook is kept by the proxy and outlives this block, so it may not raise to this
           // task's tactic: each handles what the server might raise with one of its own.
           rewrite.connected:
@@ -491,6 +519,71 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
         TestServer.session.outgoing.head.let(_.as[JsonRpc.Request].method)
       . assert(_ == t"window/logMessage")
 
+      test(m"a request for a method which is not modelled is answered MethodNotFound"):
+        val request: Json =
+          t"""{"jsonrpc":"2.0","id":14,"method":"textDocument/prospero","params":{}}""".as[Json]
+
+        TestServer.roundtrip(request).let: response =>
+          (response.error.code.as[Int], response.id.as[Int])
+      . assert(_ == (-32601, 14))
+
+      test(m"a notification of a method which is not modelled is dropped"):
+        val request: Json =
+          t"""{"jsonrpc":"2.0","method":"$$/prospero","params":{}}""".as[Json]
+
+        TestServer.roundtrip(request)
+      . assert(_ == Unset)
+
+      test(m"a request which has no handler is answered MethodNotFound"):
+        val request: Json =
+          t"""{"jsonrpc":"2.0","id":15,"method":"workspace/symbol","params":{"query":"lear"}}"""
+          . as[Json]
+
+        TestServer.roundtrip(request).let: response =>
+          (response.error.code.as[Int], response.id.as[Int])
+      . assert(_ == (-32601, 15))
+
+      test(m"a notification which has no handler is not answered"):
+        val request: Json =
+          t"""{"jsonrpc":"2.0","method":"workspace/didChangeConfiguration","params":{"settings":{}}}"""
+          . as[Json]
+
+        TestServer.roundtrip(request)
+      . assert(_ == Unset)
+
+      test(m"a shutdown is answered though nothing was registered for it"):
+        val request: Json = t"""{"jsonrpc":"2.0","id":16,"method":"shutdown"}""".as[Json]
+        TestServer.roundtrip(request).let(_.id.as[Int])
+      . assert(_ == 16)
+
+    suite(m"Positions past the end of a line"):
+      val state = Document.state(t"file:///lear", t"text", 1, t"blow\r\nwinds\ncrack\ryour")
+
+      test(m"a character past the end of a line is its end, before a line feed"):
+        state.offset(Position(1, 40))
+      . assert(_ == 11)
+
+      test(m"a character past the end of a line is its end, before a carriage return"):
+        state.offset(Position(2, 40))
+      . assert(_ == 17)
+
+      test(m"a character past the end of a line is its end, before both"):
+        state.offset(Position(0, 5))
+      . assert(_ == 4)
+
+      test(m"a character past the end of the last line is the end of the text"):
+        state.offset(Position(3, 40))
+      . assert(_ == 22)
+
+      test(m"a character within a line is unchanged"):
+        state.offset(Position(1, 2))
+      . assert(_ == 8)
+
+      test(m"a range which ends past the end of a line keeps its line break"):
+        val change = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 99)), t"rage")
+        state.edit(2, List(change)).text
+      . assert(_ == t"blow\r\nrage\ncrack\ryour")
+
     suite(m"Traffic observation"):
       val traffic: List[(Text, Text)] = TrafficFixture.observed
 
@@ -505,6 +598,34 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
       test(m"an outbound message is observed as the response to the request"):
         traffic.last.let(_(1).as[Json].as[JsonRpc.Response].id.let(_.as[Int]))
       . assert(_ == 0)
+
+    suite(m"The life of a server"):
+      val (traffic, drained) = TrafficFixture.life
+      val answers: List[(Int, Int)] = TrafficFixture.answers(traffic)
+
+      test(m"a request before initialization is answered ServerNotInitialized"):
+        answers.seek(_(0) == 1).let(_(1))
+      . assert(_ == -32002)
+
+      test(m"initialization is answered"):
+        answers.seek(_(0) == 2).let(_(1))
+      . assert(_ == 0)
+
+      test(m"a second initialization is answered InvalidRequest"):
+        answers.seek(_(0) == 3).let(_(1))
+      . assert(_ == -32600)
+
+      test(m"a shutdown is answered"):
+        answers.seek(_(0) == 4).let(_(1))
+      . assert(_ == 0)
+
+      test(m"a request after shutdown is answered InvalidRequest"):
+        answers.seek(_(0) == 5).let(_(1))
+      . assert(_ == -32600)
+
+      test(m"nothing is read after the exit"):
+        (traffic.filter(_(0) == t"recv").size, answers.seek(_(0) == 6), drained)
+      . assert(_ == (7, Unset, false))
 
     suite(m"Client sessions"):
       test(m"initialize reports the capabilities the server derived"):
@@ -609,7 +730,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
 
       . assert(_ == t"a.jar")
 
-      test(m"a proxy asks the server a question as soon as it connects"):
+      test(m"a proxy asks the server a question once it is initialized"):
         ProxyFixture.connect: server ?=>
           server.initialize()
           server.initialized()

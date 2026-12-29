@@ -823,7 +823,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
 
         Positions and offsets are in UTF-16 code units, which is both the protocol's default
         position encoding and the unit of `Text`'s characters. A position beyond the end of
-        the text or of its line is clamped, as the protocol requires. Lines are delimited by
+        the text or of its line is clamped, as the protocol requires: a character past the
+        end of a line is the end of that line, before its terminator. Lines are delimited by
         `\n`, `\r\n` or `\r`.
 
         A request naming a document the editor never opened reaches no handler: the session
@@ -1011,8 +1012,9 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
       replaces the first. `ready` is a `ReadyHandler`, run after the handshake, where a server
       starts indexing or asks the editor for configuration.
   entry .terminating   registers what runs when the editor sends `shutdown`
-      A `TerminatingHandler`; the `exit` notification which follows ends the process's input
-      and so the `listen` loop.
+      A `TerminatingHandler`. The request is answered whether or not anything is registered,
+      and every request after it is refused; the `exit` notification which follows ends the
+      `listen` loop.
   entry .opened   registers what runs when the editor opens a document
       An `OpenedHandler`: the document is in the store before it runs, so publishing
       diagnostics for it is the usual body.
@@ -1352,6 +1354,15 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         onto standard output, so writes never interleave. `name` and `version` are what the
         `initialize` result reports as `ServerInfo`; the observer, if given, sees every message
         in both directions.
+
+        The loop keeps the protocol's life for the server. Until `initialize` has been
+        answered, any other request is answered `ServerNotInitialized` and any notification
+        but `exit` is dropped; after `shutdown`, a request is answered `InvalidRequest`, as a
+        second `initialize` is; and `exit` ends the loop without another message being read.
+        A request for a method the protocol here does not model, or for one which nothing
+        was registered to handle, is answered `MethodNotFound`; a notification of either is
+        dropped. When the loop ends, the writer writes what is still queued before `listen`
+        returns.
 
         A server grows by registration, and its capabilities grow with it:
 
@@ -1789,8 +1800,9 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry .run   runs a proxy with an explicit observer: what `Lsp.proxy` calls
         `Proxy.run(upstream, observer)(register)`, with the same contextual requirements as
         `Lsp.proxy`. The block runs once; then the rules are read out of the proxy, the
-        session with `upstream` opens, `rewrite.connected`'s block starts on a task of its
-        own, and the loop reads the editor from standard input until it is exhausted. The
+        session with `upstream` opens, and the loop reads the editor from standard input
+        until it is exhausted; `rewrite.connected`'s block starts on a task of its own when
+        the editor's `initialized` has been passed on. The
         editor's messages are classified by method and forwarded under their own ids; the
         server's are intercepted by a listener which retypes each response by the method of
         the request it answers, applies the matching rewriter, and writes the result to
@@ -1969,10 +1981,12 @@ entry .rewrite   the proxy's registration combinators: amend what a server upstr
       here. Runs on the task reading the server, which is the task that would deliver the
       answer to any request made of `upstream`, so such a request must be made in an `async`
       block, never awaited inline.
-  entry .connected   runs a block once, on a task of its own, as soon as the session upstream is open
+  entry .connected   runs a block once, on a task of its own, as soon as the server upstream has been initialized
       The place for what a proxy must ask the server before it can amend anything, and the
-      only hook free to await an answer. The loop reading the editor does not wait for it,
-      since an editor's first request may arrive before a server has finished starting up.
+      only hook free to await an answer. It starts when the editor's `initialized`
+      notification has been passed on to the server, and not before: a server answers
+      nothing but `initialize` until then. The loop reading the editor does not wait for it,
+      since an editor's next request may arrive before the server has answered.
 
       ```scala fuel
       typecheck

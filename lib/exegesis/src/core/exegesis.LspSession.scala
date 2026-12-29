@@ -62,6 +62,11 @@ private[exegesis] object LspSession:
       capabilities: Json                     = Json.ast(Json.Ast(Unset)),
       folders:      List[Lsp.Folder]         = Nil )
 
+  // Where a session is in its life: a server answers nothing but `initialize` until it has
+  // been initialized, and nothing at all once it has been shut down.
+  private[exegesis] enum Phase:
+    case Fresh, Serving, Closing, Ended
+
   private[exegesis] class Cell:
     // [aliased-graph] fault var in pure-data Cell
     @scala.caps.unsafe.untrackedCaptures
@@ -104,6 +109,40 @@ extends Lsp, caps.ExclusiveCapability:
   // to handlers through the workspace handle.
   private[exegesis] val client0: Lsp.Client = this.client
 
+  private val phase: Atomic.Ref[LspSession.Phase] = Atomic.Ref(LspSession.Phase.Fresh)
+
+  // Whether `exit` has arrived, which ends the loop that serves this session.
+  private[exegesis] def ended: Boolean = phase() match
+    case LspSession.Phase.Ended => true
+    case _                      => false
+
+  // Whether a message is to be dispatched, by the session's phase. A request which is not is
+  // answered here: `ServerNotInitialized` before `initialize`, and `InvalidRequest` after
+  // `shutdown`, or for a second `initialize`. A notification which is not is dropped, as the
+  // protocol has it, but for `exit`, which is taken in any phase. A response has no method and
+  // is always let through.
+  private[exegesis] def admit(json: Json): Boolean =
+    val envelope = Lsp.envelope(json)
+
+    def refuse(reason: Lsp.Error.Reason, details: Text): Boolean =
+      envelope.id.let: id =>
+        put(JsonRpc.failure(reason.code, details, id))
+
+      false
+
+    envelope.method.lay(true): method =>
+      if method == t"exit" then true else phase() match
+        case LspSession.Phase.Fresh =>
+          method == t"initialize"
+          || refuse(Lsp.Error.Reason.ServerNotInitialized, t"the server has not been initialized")
+
+        case LspSession.Phase.Serving =>
+          method != t"initialize"
+          || refuse(Lsp.Error.Reason.InvalidRequest, t"the server has already been initialized")
+
+        case _ =>
+          refuse(Lsp.Error.Reason.InvalidRequest, t"the server has been shut down")
+
   private[exegesis] def fault(): Optional[Lsp.Error] =
     val result = fault0.fault
     fault0.fault = Unset
@@ -113,11 +152,15 @@ extends Lsp, caps.ExclusiveCapability:
 
   // The fault-aware conclusion of one dispatch: a fault recorded by the handler pre-empts its
   // result — for a request it becomes the error response, echoing the request's id; for a
-  // notification, which may not be answered, it is reported through `window/logMessage`.
+  // notification, which may not be answered, it is reported through `window/logMessage`. A
+  // notification which nothing was registered to hear is not a fault, and is not reported.
   private[exegesis] def conclude(json: Json, response: Optional[Json]): Optional[Json] =
     fault().lay(response): fault =>
       Lsp.requestId(json).lay:
-        client0.logMessage(fault.response)
+        fault.reason match
+          case Lsp.Error.Reason.MethodNotFound => ()
+          case _                               => client0.logMessage(fault.response)
+
         Unset
 
       .apply: id => JsonRpc.failure(fault.reason.code, fault.response, id)
@@ -137,15 +180,23 @@ extends Lsp, caps.ExclusiveCapability:
     fault0.fault = Lsp.Error(Lsp.Error.Reason.InvalidParams, t"the document $uri is not open")
     default
 
+  // Nothing was registered for the method: its capability was not advertised, so a client which
+  // asks all the same is told so, and not given an empty answer it could mistake for a result.
+  private def unhandled[result](default: result): result =
+    fault0.fault =
+      Lsp.Error(Lsp.Error.Reason.MethodNotFound, t"the server does not handle this method")
+
+    default
+
   // Invocation helpers: one per handler shape. Each looks up the handler (`null` means
-  // unregistered, so the wire default is returned, as before), mints the per-dispatch handles,
+  // unregistered, which is recorded as a `MethodNotFound` fault), mints the per-dispatch handles,
   // and applies the handler with its tagged payloads. A document-scoped request for a document
   // that is not open records an `InvalidParams` fault. The registry's slots are an erased rim,
   // so each helper restores the handler's type with a single, annotated cast; the annotation
   // also stops the context-function value being applied at the definition.
 
   private def focused0[result](uri: Text)(default: result)(handler: AnyRef | Null): result =
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Focused[result] =
         Universal.cast[Lsp.Registry.Slot[Focused[result]]](handler).value
 
@@ -156,7 +207,7 @@ extends Lsp, caps.ExclusiveCapability:
     ( payload: payload )
   :   result =
 
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Focused1[payload, result] =
         Universal.cast[Lsp.Registry.Slot[Focused1[payload, result]]](handler).value
 
@@ -168,7 +219,7 @@ extends Lsp, caps.ExclusiveCapability:
     ( payload1: payload1, payload2: payload2 )
   :   result =
 
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Focused2[payload1, payload2, result] =
         Universal.cast[Lsp.Registry.Slot[Focused2[payload1, payload2, result]]](handler).value
 
@@ -180,7 +231,7 @@ extends Lsp, caps.ExclusiveCapability:
     ( payload1: payload1, payload2: payload2, payload3: payload3 )
   :   result =
 
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Focused3[payload1, payload2, payload3, result] =
         Universal.cast[Lsp.Registry.Slot[Focused3[payload1, payload2, payload3, result]]](handler)
         . value
@@ -189,7 +240,7 @@ extends Lsp, caps.ExclusiveCapability:
         invoke(using payload1, payload2, payload3, Document(state), space(), emitter())
 
   private def ambient0[result](default: result)(handler: AnyRef | Null): result =
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Ambient[result] =
         Universal.cast[Lsp.Registry.Slot[Ambient[result]]](handler).value
 
@@ -199,7 +250,7 @@ extends Lsp, caps.ExclusiveCapability:
     ( payload: payload )
   :   result =
 
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Ambient1[payload, result] =
         Universal.cast[Lsp.Registry.Slot[Ambient1[payload, result]]](handler).value
 
@@ -220,15 +271,19 @@ extends Lsp, caps.ExclusiveCapability:
       LspSession.Initiation
         ( processId, clientInfo, locale, rootUri, capabilities, workspaceFolders.or(Nil) )
 
+    phase() = LspSession.Phase.Serving
     InitializeResult(handlers.capabilities, ServerInfo(name, version))
 
   def initialized(): Unit = ambient0(())(handlers.ready0)
 
+  // A server need not register anything to be told it is shutting down: the request is answered
+  // whether or not it has.
   def shutdown(): Json =
-    ambient0(())(handlers.terminating0)
+    if handlers.terminating0 != null then ambient0(())(handlers.terminating0)
+    phase() = LspSession.Phase.Closing
     ().in[Json]
 
-  def exit(): Unit = ()
+  def exit(): Unit = phase() = LspSession.Phase.Ended
 
   def `textDocument/didOpen`(textDocument: TextDocumentItem): Unit =
     val state =
