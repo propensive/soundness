@@ -60,10 +60,7 @@ object Rivals:
   def symmetric(size: Int, row: Int, column: Int, seed: Int): Double =
     entry(size, math.min(row, column), math.max(row, column), seed)
 
-  // A matrix whose third row is its first again, and so has a rank one below its size. The row
-  // is a copy, and not a sum of others, because Mosquito finds a rank by elimination which
-  // takes anything but an exact zero for a pivot: it counts a row which is a sum of two others
-  // as independent of them, for what rounding leaves of it.
+  // A matrix whose third row is its first again, and so has a rank one below its size.
   def deficient(size: Int, row: Int, column: Int, seed: Int): Double =
     entry(size, if row == 2 then 0 else row, column, seed)
 
