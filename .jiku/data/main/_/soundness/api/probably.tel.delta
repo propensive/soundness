@@ -1,0 +1,115 @@
+jiku 2 release
+
+@ 0 4 0 1d997d5a74f2a6e9064a5e1f93f3a551
++     A `Suite` is **not a main class** and the tests have no `main`: Probably's compiler
++     plugin (`IndexPlugin`, in the `probably.plugin` jar) lists every `Suite` object in
++     `META-INF/services/probably.Suite`, and every test in `META-INF/probably/tests`, as they
++     compile, and the `fume` runner discovers suites from those indexes on a built classpath, drives each through `Suite#invoke` with an event sink, and renders the
+
+@ 0 1 0 0a4cd24069c46b7818d22c5cd0b045b5
++     The library has seven components. `probably.core` (JVM, Scala.js and Scala Native) holds
+
+@ 0 1 0 1ac86db6f19e0b2b1911e512327b9954
++     diagnoses a failed assertion, and with it a dependency on the compiler;
+
+@ 0 1 0 107ce66fffcd1d311fd74800c97db592
++     a host counts what each test reaches; and `probably.plugin` (JVM only) is the compiler
++     plugin, `IndexPlugin`, built against the compiler and published as a standalone artifact,
++     since a `-Xplugin:` jar declares exactly one plugin. `Entry`, `ReportLine`, `Selection`, `Standalone`,
+
+@ 0 1 0 1c21ed1dc385815b053ef8f78344b661
++       otherwise), but their `Testable`'s topic is `Impromptu`, so the compiler plugin
+
+@ 0 1 0 07d86b688cb739f31420ab025f743e91
++       compiler plugin records every `Suite` object in the jar's
+
+@ 0 1 0 0b87bae4f1ae2169174c14f7f4603f4e
++       which belongs nowhere, and the compiler plugin, reading the topic from each
+
+@ 0 1 0 10835dfdfafe51f11a1a30400c477810
++         compiler plugin's index arrives at the same id without constructing the test. It
+
+@ 1 0 0 1ba21580b811ce591e27e5fc48ed164e
++
++ entry .IndexPlugin   the compiler plugin which writes the suites and tests indexes
++   detail
++       As each module compiles, the plugin walks the typed trees and writes two indexes into
++       the module's output directory, so that a tool can later learn what tests a classpath
++       has without loading or running any of it:
++
++       - `META-INF/services/probably.Suite` — every `Suite` object, in the standard
++         `ServiceLoader` layout. A suite has no main class: the fume test runner discovers
++         suites from this index alone, so a test module compiled without the plugin has no
++         runnable tests.
++       - `META-INF/probably/tests/<source>-<hash>` — one file per source, listing each test,
++         group and suite, its place in the hierarchy, kind, moniker, tags and line, so that a
++         runner can list and select tests without running a suite.
++
++       It is the `StandardPlugin` named `probably`, which installs one phase, `IndexPhase`. It
++       is enabled by passing the `probably.plugin` jar to the compiler as
++       `-Xplugin:<path to the jar>`, takes no options, and does nothing at all unless `Suite`
++       is on the compilation's classpath. It writes only to a directory output; compiling
++       straight to a JAR writes no index. Compilation is incremental-safe: the entries
++       contributed by the sources being recompiled are replaced, and those of every other
++       source are kept, and each file is written to a unique temporary file beside it and
++       moved into place atomically, so concurrent compilations into the same directory do not
++       corrupt one another.
++
++       Because each module writes its own fragment of the suites index, a build which merges
++       modules into one JAR (an assembly, a fat jar) must concatenate the files under
++       `META-INF/services/` rather than keep only one of them.
++   refer probably.IndexPhase
++   refer probably.Suite
++   entry #name   the plugin's name: `probably`
++
++ entry .IndexPhase   the plugin phase which collects suites and tests and writes their indexes
++   detail
++       Runs after `typer` and before `pickler`, over all the compilation units of a run at once.
++       It records:
++
++       - each top-level or object-nested `object` extending `Suite`, into
++         `META-INF/services/probably.Suite`;
++       - each source's tests, through `TestsIndex`, into `META-INF/probably/tests`.
++
++       Then it merges what it found into the output directory with `IndexWriter`. The phase
++       may also report two compile errors while indexing tests: _the suite id "…" must be a
++       letter or `_` followed by letters, digits, `_` or `-`, so that it can be typed on a
++       command line_, for a suite whose `Topic` is not such an identifier, and _this Testable
++       has no topic, so a test declared in this method would not be declared for it_, for a
++       method taking a `Testable` whose `Topic` is not fixed (write `Testable of "<suite>"`, or
++       `Testable of topic` for a type parameter `topic <: Label`).
++   refer probably.IndexWriter
++   refer probably.TestsIndex
++   entry #phaseName   the phase's name: `probablyIndex`
++
++ entry .IndexWriter   merges the plugin's collected entries into the index files of the output directory
++   hidden
++   detail
++       Not for direct use. The suites index is a sequence of blocks, one per source file, each
++       headed `# source: <path>` and followed by one fully qualified name per line. A merge
++       drops the blocks of the sources being recompiled, keeps the others in their order, and
++       appends the new ones, then writes a unique temporary file beside the target and moves it
++       into place atomically. With a JAR output, nothing is written.
++   entry .Entry   one recorded suite and the source file which declared it
++     entry #fqn          the fully qualified name of the suite
++     entry #sourceFile   the path of the source file which declared it
++   entry .mergeSuites   merges collected suites into `META-INF/services/probably.Suite`
++       Skipped entirely when the compilation found no suites, leaving any earlier file as it was.
++   entry .writeTests    writes each source's test index into `META-INF/probably/tests`
++       One file per source, named from the source's file name and the first six bytes of the
++       SHA-256 of its path, so no two modules of an assembly write the same file. A source which
++       now declares no tests has its file deleted.
++
++ entry .TestsIndex   the static index of tests the plugin writes for each source file
++   hidden
++   detail
++       Not for direct use; the format is read by test runners such as fume. Each file begins
++       `# probably tests <version>` and `# source: <path>`, followed by tab-separated lines of
++       six kinds — `suite`, `group`, `test`, `nest`, `call` and `open` — which place every test
++       declaration in its suite's hierarchy by the `Testable` the compiler chose for
++       it, rather than by where it sits in the source. A test declared inside an `impromptu`
++       block is left out, and an `open` line marks the place as having more tests than are
++       listed. Backslashes, tabs and newlines in a field are escaped with a backslash, and `\*`
++       stands for a part of a name only known at runtime.
++   entry .version   the version of the index format, written in each file's first line
++   entry .index     the index lines for one compilation unit
