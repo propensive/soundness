@@ -33,7 +33,6 @@
 package frontier
 
 import scala.collection.immutable.{List, Nil}
-import scala.io.{Codec, Source}
 import scala.quoted.{Quotes, quotes}
 
 import dotty.tools.dotc.{config, core}
@@ -73,37 +72,22 @@ object internal:
   // `inlining` phase.
   transparent inline def explanation[target]: target = ${explain[target]}
 
-  // The given definitions which the classpath records as instances of a typeclass: each
-  // `META-INF/givens/<typeclass>` resource (Beneficence's compiler plugin writes them) names
-  // one to a line, as the object or class which declares it and its own name.
-  private def givens(tpe: Type)(using Quotes): List[Symbol] =
-    tpe.dealias.classSymbol.lay(Nil): typeclass =>
-      val path = "META-INF/givens/"+typeclass.fullName.s
+  // A given which the classpath has, and the path by which it is a member of the object it is
+  // imported from, where the object inherits it and that is not its own.
+  private case class Indexed(symbol: Symbol, path: Optional[Type])
 
-      val resources =
-        Universal.getClass(this).getClassLoader.nn.getResources(path).nn.asScala.toList
+  // The givens which the classpath has for a type: those which are instances of its class,
+  // and are for its `Self`, if it has one. They are found in the index of the classpath
+  // (`Givens`), which is read from its TASTy.
+  private def givens(tpe: Type)(using Quotes): List[Indexed] =
+    val compiler: core.Contexts.Context = quotes.absolve match
+      case quotes: scala.quoted.runtime.impl.QuotesImpl => quotes.ctx
 
-      val entries: List[String] = resources.flatMap: url =>
-        val source = Source.fromURL(url)(using Codec.UTF8)
+    Givens.lookup(Universal.cast[core.Types.Type](tpe))(using compiler).map: found =>
+      val path: Optional[Type] =
+        if found.inherited then Universal.cast[Type](found.reference) else Unset
 
-        try source.getLines().toList.collect:
-          case line if !line.isBlank && !line.startsWith("#") => line.trim.nn
-        finally source.close()
-
-      entries.distinct.flatMap(lookup(_))
-
-  private def lookup(entry: String)(using Quotes): List[Symbol] =
-    val separator = entry.lastIndexOf('.')
-
-    if separator < 0 then Nil else
-      val owner: Text = entry.take(separator).tt
-      val name: Text = entry.drop(separator + 1).tt
-
-      val member: Optional[Symbol] = Symbol.Module.named(owner) match
-        case Symbol.Module(module) => module.member(name)
-        case _                     => Symbol.Class.named(owner).let(_.member(name))
-
-      member.lay[List[Symbol]](Nil)(List(_))
+      Indexed(Universal.cast[Symbol](found.symbol), path)
 
   def explain[target: Lucid]: Macro[target] =
     // The catch-all `given`s to exclude from the diagnostic re-search so it
@@ -237,6 +221,9 @@ object internal:
 
     val givensCache = scala.collection.mutable.Map.empty[Type, List[Symbol]]
 
+    // The path to import a given by, where it is not the path of its definition.
+    val paths = scala.collection.mutable.Map.empty[Symbol, Type]
+
     // The same requirement recurs throughout an explanation (several candidates sharing a
     // parameter type, say), so its proposals are computed once for each set of exclusions and
     // depth, and a repeat costs nothing from the budget.
@@ -244,7 +231,12 @@ object internal:
       scala.collection.mutable.Map.empty
         [ (Type, scala.collection.immutable.Set[Symbol], Int), List[Available] ]
 
-    def cachedGivens(tpe: Type): List[Symbol] = givensCache.getOrElseUpdate(tpe, givens(tpe))
+    def cachedGivens(tpe: Type): List[Symbol] =
+      givensCache.getOrElseUpdate
+        ( tpe,
+          givens(tpe).map: indexed =>
+            indexed.path.let(paths(indexed.symbol) = _)
+            indexed.symbol )
 
     val canonicalCache = scala.collection.mutable.Map.empty[Symbol, Symbol]
 
@@ -352,7 +344,8 @@ object internal:
     // TermRef, and the synthetic `<filename>$package` segments Scala 3 inserts
     // for top-level definitions.
     def renderSymbol(symbol: Symbol): Text =
-      val raw = symbol.singleton.lay(symbol.name.s): tpe => stenography.internal.name(tpe).s
+      val path: Optional[Type] = paths.get(symbol).getOrElse(symbol.singleton)
+      val raw = path.lay(symbol.name.s): tpe => stenography.internal.name(tpe).s
       raw.stripSuffix(".type").split('.').iterator
       . filterNot(_.stripSuffix("$").endsWith("$package"))
       . mkString(".").tt

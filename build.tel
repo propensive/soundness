@@ -2062,9 +2062,19 @@ project frontier
   use library prelude checked
   host openjdk.org/jdk 17
 
+  # The index of a classpath's givens, read from its TASTy by the compiler's own loader
+  module index
+    use bare
+    source lib/frontier/src/index/*.scala
+    require scala-lang.org/scala3-compiler 3.11
+    universe jvm sjsir nir
+    tool scalac
+      unset bare-equality
+
   module core
     source lib/frontier/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
+    include index
     include delicious/core
     include dendrology/tree
     include escapade/core
@@ -5108,6 +5118,7 @@ project soundness
     include pneumatic/lzw
     include typonym/core
     include frontier/core
+    include frontier/index
     include prophesy/core
     include anticipation/gfx
     include anticipation/net

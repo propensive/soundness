@@ -40,6 +40,7 @@ lib/exegesis/src/core/exegesis.Lsp.scala	0	0	0	0	0	8	0	0	0
 lib/exoskeleton/src/test/exoskeleton.SettingTests.scala	0	0	0	0	0	2	0	0	0
 lib/frontier/src/core/frontier.Diagnostic.scala	0	0	0	0	0	2	0	0	0
 lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	5	0	0	0
+lib/frontier/src/index/frontier.Givens.scala	0	0	0	0	0	8	0	0	0
 lib/galilei/src/jvm/galilei_jvm.scala	0	0	0	0	0	6	0	0	0
 lib/galilei/src/native/galilei.PointerOffheap.scala	0	0	0	0	0	2	0	0	0
 lib/galilei/src/native/galilei_native.scala	0	0	0	0	0	4	0	0	0

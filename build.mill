@@ -67,7 +67,8 @@ object settings:
   val universalEquality: Set[String] = Set
     ( // Built without Proscenium on the classpath (`BareComponent`), so with no `==` to take
       // the member's place, and comparing the compiler's own names and Java's nulls throughout.
-      "abscission.engine", "anthology.driver", "beneficence.plugin", "probably.coverage", "probably.instrument",
+      "abscission.engine", "anthology.driver", "beneficence.plugin", "frontier.index",
+      "probably.coverage", "probably.instrument",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
       "proscenium.universal" )
 
@@ -1017,7 +1018,7 @@ object soundness extends Fork:
     vicarious.core,
     serpentine.core,
     concordance.core, corpuscular.core,
-    typonym.core, zephyrine.core, frontier.core, gigantism.core, gigantism.derivation,
+    typonym.core, zephyrine.core, frontier.core, frontier.index, gigantism.core, gigantism.derivation,
     stenography.core,
     prophesy.core, murmuration.core, beneficence.core, proscenium.core, proscenium.universal,
     prescience.core, prescience.leaves,
@@ -2299,7 +2300,12 @@ object facsimile extends Library:
   object test extends Tests(core, file, media)
 
 object frontier extends Library:
-  object core extends Component(delicious.core, dendrology.tree, escapade.core, beneficence.core):
+  // The index of a classpath's givens, read from its TASTy by the compiler's own loader: written
+  // against the compiler and the JDK alone, as a macro's own machinery, beneath proscenium.
+  object index extends BareComponent():
+    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
+
+  object core extends Component(delicious.core, dendrology.tree, escapade.core, index):
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
