@@ -1,0 +1,115 @@
+jiku 2 language
+
+!   detail
+!       `Findable` is an empty marker trait. A `given` whose type has `Findable` among its base
+!       classes is recorded by the beneficence plugin under `META-INF/givens/<typeclass>`, where
+!       the typeclass is the given's first proper base class: for `given javaBaseSystem: System`
+!       the file is `META-INF/givens/ambience.System`, and the line is
+!       `ambience.systems.javaBaseSystem`. A given declared with a refining body (`given puck: T:
+!       …`), which the compiler implements as a class of its own, is recorded under `T`.
+!
+!       What the plugin records, as the declaration changes:
+!
+!       ```scala fuel
+!       frame
+!         label A plain trait: nothing is recorded
+!         code
+!             trait Dialect:
+!               def name: Text
+!
+!             object dialects:
+!               given ansiDialect: Dialect:
+!                 def name: Text = t"ANSI"
+!       frame
+!         label Extending Findable: `dialects.ansiDialect` is written to META-INF/givens/Dialect
+!         code
+!             trait Dialect extends Findable:
+!               def name: Text
+!
+!             object dialects:
+!               given ansiDialect: Dialect:
+!                 def name: Text = t"ANSI"
+!       frame
+!         label A given inside a class cannot be imported, so it is not recorded
+!         code
+!             trait Dialect extends Findable:
+!               def name: Text
+!
+!             class Dialects():
+!               given ansiDialect: Dialect:
+!                 def name: Text = t"ANSI"
+!       ##
+!       ```
+!
+!       Only givens a plain `import` could reach are recorded: every enclosing scope must be a
+!       package or an object. A given in a class, trait or method body is skipped, as is an
+!       anonymous given, which has no name to import. Many Soundness contexts are `Findable`
+!       (`System`, `Clock`, `Random`, `Timezone`, `Environment`, `Serializable`,
+!       `Deserializable`, …), which is what lets a compile error for a missing one suggest the
+!       import which would supply it.
+!
+! entry .BeneficencePlugin   the compiler plugin which writes the givens, suites and tests indexes
+!   detail
+!       The `StandardPlugin` named `beneficence`, which installs one phase, `GivensPhase`. It is
+!       enabled by passing the `beneficence.plugin` jar to the compiler as
+!       `-Xplugin:<path to the jar>`, and takes no options. The plugin writes indexes only into a directory output, and only
+!       records givens when `beneficence.Findable` is on the classpath; suites and tests are
+!       indexed only when `probably.Suite` (and `probably.Testable`) are.
+@ 0 6 0 0b1569aad31f84cc0c44f8b40d8b35f2
++   detail
++       `Findable` est un trait marqueur vide. Un `given` dont le type compte `Findable` parmi ses
++       classes de base est enregistré par le plugin beneficence sous `META-INF/givens/<typeclass>`,
++       où la classe de types est la première classe de base propre du given : pour
++       `given javaBaseSystem: System`, le fichier est `META-INF/givens/ambience.System`, et la
++       ligne est `ambience.systems.javaBaseSystem`. Un given déclaré avec un corps raffinant
++       (`given puck: T: …`), que le compilateur implémente comme une classe à part, est enregistré
++       sous `T`.
++
++       What the plugin records, as the declaration changes:
++
++       ```scala fuel
++       frame
++         label A plain trait: nothing is recorded
++         code
++             trait Dialect:
++               def name: Text
++
++             object dialects:
++               given ansiDialect: Dialect:
++                 def name: Text = t"ANSI"
++       frame
++         label Extending Findable: `dialects.ansiDialect` is written to META-INF/givens/Dialect
++         code
++             trait Dialect extends Findable:
++               def name: Text
++
++             object dialects:
++               given ansiDialect: Dialect:
++                 def name: Text = t"ANSI"
++       frame
++         label A given inside a class cannot be imported, so it is not recorded
++         code
++             trait Dialect extends Findable:
++               def name: Text
++
++             class Dialects():
++               given ansiDialect: Dialect:
++                 def name: Text = t"ANSI"
++       ##
++       ```
++
++       Only givens a plain `import` could reach are recorded: every enclosing scope must be a
++       package or an object. A given in a class, trait or method body is skipped, as is an
++       anonymous given, which has no name to import. Many Soundness contexts are `Findable`
++       (`System`, `Clock`, `Random`, `Timezone`, `Environment`, `Serializable`,
++       `Deserializable`, …), which is what lets a compile error for a missing one suggest the
++       import which would supply it.
++
++ entry .BeneficencePlugin   the compiler plugin which writes the givens, suites and tests indexes
++   detail
++       Le `StandardPlugin` nommé `beneficence`, qui installe une phase, `GivensPhase`. Il s'active
++       en passant le jar `beneficence.plugin` au compilateur sous la forme
++       `-Xplugin:<path to the jar>`, et ne prend aucune option. Le plugin n'écrit d'index que dans
++       une sortie de type répertoire, et n'enregistre les givens que lorsque `beneficence.Findable`
++       est dans le classpath ; les suites et les tests ne sont indexés que lorsque `probably.Suite`
++       (et `probably.Testable`) y sont.

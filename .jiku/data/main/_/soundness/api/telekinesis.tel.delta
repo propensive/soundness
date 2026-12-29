@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 0362d47d772ce5dc050fafc86eaca148
++       concurrent map, and summoned as a contextual value.
+
+@ 0 2 0 18aa3915ac8c113c17a158ae73b82f6d
++       inspects as `Session(t"a3f1")`, so the two are told apart. It is summoned as a
++       contextual value inside `Cookie.session`.

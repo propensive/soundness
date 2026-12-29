@@ -126,7 +126,7 @@ entry .Formulation   how a form, and each labeled row of it, is framed in HTML
           Div(Label(legend, widget))
       ```
 
-      A `Formulation` is capture-tracked (`Findable`), so one may close over a capability.
+      A `Formulation` is not pure, so one may close over a capability.
   refer legerdemain.formulations
   entry #form      wraps a form's rows and its submit button, labeled with the text or a default
   entry #element   frames one widget with its legend, its validation message, and whether it is required

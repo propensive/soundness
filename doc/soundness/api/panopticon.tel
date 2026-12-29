@@ -198,7 +198,7 @@ entry .Optic   a way to modify the part or parts of a value it focuses on: the g
       in an assignment, giving the function from `Origin` to `Origin` which performs it. The
       `lens` method begins each path from `Optic.identity`.
 
-      An `Optic` is capture-tracked (`Findable`): one built over a fallible transform, such as
+      An `Optic` is capture-tracked: one built over a fallible transform, such as
       a format's lens which needs a `Tactic`, captures it, and so does any optic composed
       from it.
   refer panopticon.Lens

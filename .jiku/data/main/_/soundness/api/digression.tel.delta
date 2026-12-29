@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 2 0 011d4cae5372ec801b5e863f8b47ae38
++       which is how `idempotent` recognizes a site. It is summoned as a contextual value.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
+!       filesystem library offers that.
+@ 0 2 0 121a585c9af3697901b24745bf64254f
++       `Environment` は `Findable` なので、ファイルシステムのライブラリがそれを提供する場合、`Path` をこれに対する相対パスとして解決できる。

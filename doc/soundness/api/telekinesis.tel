@@ -882,8 +882,7 @@ entry .Context   a per-session value store: one slot of a type for each `Session
       `Session` given: `context()` is the `Optional[value]` for the current session, and
       `context() = value` sets it. It is how server-side state (a login, a shopping basket)
       is kept across requests, keyed by the session cookie's `Session`. Backed by a
-      concurrent map; a `Context` is `Findable`, so it can be summoned as a contextual
-      value.
+      concurrent map, and summoned as a contextual value.
 
       ```scala
       import soundness.*
@@ -1305,8 +1304,8 @@ entry .Session   a session key: the identity a session cookie carries across req
   detail
       `Session(key)` is the value a `Cookie[Session]` stores in the browser and reads back,
       and the key a `Context` keeps per-session state under. It encodes as its bare key and
-      inspects as `Session(t"a3f1")`, so the two are told apart. `Findable`, so it can be
-      summoned as a contextual value inside `Cookie.session`.
+      inspects as `Session(t"a3f1")`, so the two are told apart. It is summoned as a
+      contextual value inside `Cookie.session`.
   refer telekinesis.Context
   refer telekinesis.Cookie
   entry .encodable   a session encodes as its key

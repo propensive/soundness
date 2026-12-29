@@ -107,8 +107,8 @@ entry .toss   a fair coin-toss: `true` or `false`, evenly
 entry .Random   a pseudorandom generator, as a capability whose state advances with each draw
   detail
       A `Random` wraps a `scala.util.Random`. It is a capability (`caps.Unscoped`), so code
-      which draws from it carries it in its capture set, and is a `Findable`, so it is reached
-      as a contextual value. It is made by `stochastic` or `Seed#stochastic` from the
+      which draws from it carries it in its capture set, and it is reached as a contextual
+      value. It is made by `stochastic` or `Seed#stochastic` from the
       `Randomization` in scope, or reached by name as `Random.global` or `Random.secure`.
 
       ```scala
@@ -221,7 +221,7 @@ entry .Randomization   a source of pseudorandom generators: seeded, unseeded or 
   detail
       A single-method trait: `#initialize` makes a new `scala.util.Random`. `stochastic` needs
       one in scope, and the `randomization` package's givens are the standard choices, each
-      imported by name. A `Findable`, so it is reached as a contextual value.
+      imported by name.
   refer capricious.randomization
   refer capricious.stochastic
   entry #initialize   makes a new generator

@@ -370,7 +370,7 @@ entry .Entrypoint   the executable behind an invocation: its path, its script na
       `application` builds one from `ProcessHandle.current`; a daemon supplies its own.
       `Completions.install` uses `#script` as the command name the completion scripts
       complete and `#executable` to check the command on the `PATH` is this program. It is
-      `Findable`, and is passed as a tracked capability (`Entrypoint^`).
+      passed as a tracked capability (`Entrypoint^`).
   entry #script   the name the command is invoked by, which the completion scripts complete
   entry #executable   the path of the running executable
   entry #retire   asks the process serving this invocation to end once its work is done
@@ -2061,7 +2061,7 @@ entry .Tmux   a pane in a tmux session, an independent terminal emulator
       What `shell.tmux()` hands its block. Keys are sent with `tmux send-keys`, which
       interprets tmux's own key names, and the screen is read with `tmux capture-pane`;
       each is a subprocess, so this backend is slow, and it exists to check yossarian's
-      rendering against another emulator's. Also `Findable`.
+      rendering against another emulator's.
   refer exoskeleton.tmux
   entry #id   the session's name, a UUID
   entry #workingDirectory   the directory tmux is run from

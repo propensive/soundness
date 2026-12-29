@@ -1,5 +1,9 @@
 jiku 2 release
 
+@ 0 2 0 149d0af039019efa15eb0716ecce9da4
++       An `Environment` is a contextual value, so a `Path` can be resolved relative to it where
++       a filesystem library offers that.
+
 @ 0 1 0 094804a0177fb1da0803d726eb986741
 + entry .System   the system properties, as a contextual value, and the platform and machine read from them
 

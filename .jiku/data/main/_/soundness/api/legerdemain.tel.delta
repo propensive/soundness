@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 122d221d1cd604c003120e241aa0dd7b
++       A `Formulation` is not pure, so one may close over a capability.

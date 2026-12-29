@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1224634eff1133e3143b76c400ee2ab4
++       given, and `clocks.wasiClock` reads a Wasm component's wall clock. A clock is a contextual
+
+@ 0 2 0 020fca127c8b6780064e165231ba20bf
++       A `MonotonicClock` of its own is bound as a local given to make a timing deterministic.

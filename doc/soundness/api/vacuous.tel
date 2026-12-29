@@ -401,8 +401,7 @@ entry .Default   the value a type falls back to, used by `presume` and `default`
       ```
 
       `Default` is covariant and pure (`scala.caps.Pure` directly, since it is
-      parameterized rather than selected through a `Self` member), and `Findable`,
-      beneficence's marker for a type whose values are supplied contextually.
+      parameterized rather than selected through a `Self` member).
   refer vacuous.presume
   refer vacuous.default
   entry .apply   makes a `Default` from a by-name value: `Default(Volume(0))`

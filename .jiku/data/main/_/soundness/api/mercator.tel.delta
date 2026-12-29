@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 2 0 0b5bca07339da68f1e707fabb6b50c76
+
+@ 0 1 0 1c62119869263cb109f26902b62ad195
++       as `parasite`'s `Task` does, and no instance is derived for it.

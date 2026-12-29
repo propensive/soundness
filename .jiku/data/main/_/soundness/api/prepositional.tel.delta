@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 2 0 0eb506db68b6eb0b1ae50fdeb562f747
++     the prelude and no platform-specific parts; it compiles for the JVM, Scala.js and Scala
++     Native. Everything is exported to the `soundness` umbrella, and
+
+@ 0 5 0 02214ae5d992bdee1d69a565ad5b3804
+
+@ 0 3 0 0e51a11c6c92c96f0def0e64a25939c0
++     `Planar`: `Path on Linux`, `Path on Classpath`. The bound is enforced, so `on` cannot be
++     attached to a type without a `Plane`.

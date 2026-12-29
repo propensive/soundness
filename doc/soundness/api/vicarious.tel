@@ -121,7 +121,7 @@ entry .Catalog   one value for every field path of a key type, read by a path ch
 
       This is how a table of per-field settings is assembled: catalogs of labels, widths and
       whatever else matters, built separately and braided together, each addressed by the same
-      paths. A `Catalog` is `Findable`.
+      paths.
   refer vicarious.catalog
   refer vicarious.Proxy
   entry .brush   a copy of a catalog with the entries at some paths replaced, by a partial function of paths
@@ -183,7 +183,7 @@ entry .Proxy   a stand-in for a value of a key type, whose field selections are 
       `Catalog#tie` provide it, and `specifically` provides one as `root`. A proxy is used three
       ways: as an address (`Catalog#apply`), to read an entry from a catalog in context
       (`#apply`), and as an extractor in a pattern (`#unapply`), which is how `specifically` and
-      `.brush` name paths in their `case`s. A `Proxy` is `Findable`.
+      `.brush` name paths in their `case`s.
   refer vicarious.Catalog
   refer vicarious.specifically
   entry .derived   the root proxy for a key type, refined with its fields' proxies so that selections type-check

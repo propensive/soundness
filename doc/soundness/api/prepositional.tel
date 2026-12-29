@@ -79,8 +79,8 @@ detail
     `anySerialiser`, it is the abstract `Result`.
 
     The library is a single source set, `prepositional.core`, with no dependencies beyond
-    `beneficence` (for `Findable`) and no platform-specific parts; it compiles for the JVM,
-    Scala.js and Scala Native. Everything is exported to the `soundness` umbrella, and
+    the prelude and no platform-specific parts; it compiles for the JVM, Scala.js and Scala
+    Native. Everything is exported to the `soundness` umbrella, and
     because every Soundness module compiles with `-Yimports:java.lang,proscenium`, the
     `is` that joins a subject to its typeclass is always in scope without an import.
 
@@ -119,11 +119,6 @@ entry .Typeclass   the base of every Soundness typeclass: an instance for a `Sel
       logic should extend `.Pure` instead, which the compiler verifies. Nor is it a
       capability class, so holding an instance in a companion or a `given` does not make
       the holder a capability.
-
-      `Typeclass` extends `Findable`, beneficence's marker trait for a type whose values
-      are supplied as contextual values (`System`, `Environment` and `Calendar` wear it
-      too), so a typeclass instance is recognized as something to be found rather than
-      constructed.
   refer prepositional.Typeclass.Pure
   entry .Pure   the typeclasses whose instances the compiler has verified hold no capability
       `Typeclass.Pure` extends `Typeclass` and `scala.caps.Pure`, so an instance whose body
@@ -266,9 +261,8 @@ entry .in   `refined in form`: refines the `Form` member
 
 entry .on   `refined on plane`: refines the `Plane` member
     `refined on plane` is `refined { type Plane = plane }`, for a type which extends
-    `Planar`: `Path on Linux`, `Path on Classpath`, `Classloader` as `Findable on
-    Classpath`. The bound is enforced, so `on` cannot be attached to a type without a
-    `Plane`.
+    `Planar`: `Path on Linux`, `Path on Classpath`. The bound is enforced, so `on` cannot be
+    attached to a type without a `Plane`.
 
     ```scala
     import soundness.*

@@ -1,0 +1,21 @@
+jiku 2 release
+
+@ 0 3 0 1995f22dc81cceef0ca99943218a7b68
++     The givens which are proposed are found in the classpath itself. Every `given`, and every
++     implicit value, which is public and can be reached through packages and objects alone is
++     a candidate, whichever library it is in and however that library was compiled: the
++     compiler reads the TASTy of each jar and each directory of classes on the classpath, as
++     far as the signatures of its members, and records each given under every class its type
++     is an instance of. A given which an object inherits from a trait is proposed as a member
++     of the object, which is how it is imported. Reading the whole of Soundness takes about two
++     seconds, and is done once: the index of each entry of the classpath is kept in a file in
++     `soundness/givens`, in the user's cache directory (`$XDG_CACHE_HOME`, or `~/.cache`), and
++     is made again only when the jar, or a class in the directory, has changed. The files are
++     not a format for other tools to read.
+
+@ 2 0 0 190e72c6c26e5f9b193cd3aec5497c67
++     The library has two source sets: `frontier.core`, and `frontier.index`, which reads the
++     classpath and has nothing public. `Diagnostic` is deliberately not exported to the
++     `soundness` umbrella, where it would clash with `harlequin.Diagnostic`: reach it as
++     `frontier.Diagnostic`.
++

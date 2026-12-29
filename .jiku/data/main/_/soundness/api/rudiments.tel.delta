@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 3 0 141c39c1ce1a075d1fad24c6c2ce0d71
++       A `DecimalConverter` has one method, `decimalize(double): Text`, and is a contextual
++       value, so the rendering of decimals is chosen by whichever converter is in scope.
++       Gossamer's `Decimalizer(significantFigures, decimalPlaces, …)` is the configurable

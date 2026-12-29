@@ -852,7 +852,7 @@ entry .DereferenceSymlinks   the policy for a final-component symbolic link: fol
   detail
       A contextual value with one fact, `#dereference`, which the operations reading or
       copying an entry pass to the backend. `filesystemOptions.dereferenceSymlinks` follows
-      links and `filesystemOptions.preserveSymlinks` keeps them. It is a `Findable`, not a
+      links and `filesystemOptions.preserveSymlinks` keeps them. It is a trait, not a
       function, so a custom instance is written as a `given DereferenceSymlinks: def
       dereference = …`. Needed by `entry()`, `copyTo`, `copyInto`, `moveTo`, `moveInto`,
       `symlinkInto`, `descendants`, `glob`, `hardLinks()` and `checksum`.
