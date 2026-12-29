@@ -30,16 +30,16 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package beneficence
+package probably
 
 import dotty.tools.dotc.*, core.*, Contexts.*, plugins.*
 
-class BeneficencePlugin() extends StandardPlugin:
-  val name: String = "beneficence"
+class IndexPlugin() extends StandardPlugin:
+  val name: String = "probably"
 
   override val description: String =
     "records Probably suites into META-INF/services/probably.Suite and their tests into " +
       "META-INF/probably/tests"
 
   override def initialize(options: List[String])(using Context): List[PluginPhase] =
-    List(GivensPhase())
+    List(IndexPhase())

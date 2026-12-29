@@ -55,7 +55,7 @@ Soundness is built with. A dependency is specified as follows:
 
  - The compiler plugins are used with `-Xplugin:` rather than on the classpath,
    and are in no bundle: `dev.propensive:larceny-plugin`,
-   `dev.propensive:umbrageous-plugin` and `dev.propensive:beneficence-plugin`.
+   `dev.propensive:umbrageous-plugin` and `dev.propensive:probably-plugin`.
 
 A bundle has no classes of its own: it depends on each of its components, so a
 build may name a bundle and a component together. For Scala.js and Scala Native,

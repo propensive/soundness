@@ -31,7 +31,7 @@ group      native    soundness.native.compile release.stageNative
 # Every released module must resolve to the tag before anything leaves the machine. Both compiler
 # plugins (which shipped a stale 0.63.0 inside the 0.64.0 release), plus a component and its
 # crosses; the environment makes all modules resolve identically, so a few suffice.
-probes     beneficence.plugin larceny.plugin rudiments.core rudiments.core.js rudiments.core.native
+probes     probably.plugin larceny.plugin rudiments.core rudiments.core.js rudiments.core.native
 
 # The migration notes accumulate in <version>.md, named after the next release from the first
 # change after the last; the release refuses to run while that file is missing, or while another

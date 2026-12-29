@@ -14,9 +14,6 @@ lib/anthology/src/test/anthology_test.scala	2	0	0	0	0	0	0	2	1
 lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	0	0	0	1	0
 lib/apoplexy/src/core/apoplexy.OpenApi.scala	0	0	0	0	0	0	0	1	0
 lib/austronesian/src/core/austronesian.internal.scala	1	0	0	0	0	0	0	0	0
-lib/beneficence/src/plugin/beneficence.GivensPhase.scala	0	0	0	0	0	4	0	0	0
-lib/beneficence/src/plugin/beneficence.GivensWriter.scala	0	0	0	0	0	1	0	0	0
-lib/beneficence/src/plugin/beneficence.TestsIndex.scala	0	0	0	0	0	6	0	0	1
 lib/breviloquence/src/core/breviloquence.Cbor.scala	1	0	0	0	0	0	0	0	2
 lib/breviloquence/src/core/breviloquence.inlining.scala	0	0	0	0	0	4	0	0	0
 lib/cacophony/src/core/cacophony.Audio.scala	0	0	0	0	0	0	0	1	0
@@ -86,6 +83,9 @@ lib/probably/src/core/probably.Test.scala	0	1	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Testable.scala	0	1	0	0	0	0	0	0	0
 lib/probably/src/coverage/probably.Coverage.scala	0	0	0	0	0	4	0	0	1
 lib/probably/src/diagnosis/probably.Dissector.scala	0	0	0	0	0	8	0	0	2
+lib/probably/src/plugin/probably.IndexPhase.scala	0	0	0	0	0	4	0	0	0
+lib/probably/src/plugin/probably.IndexWriter.scala	0	0	0	0	0	1	0	0	0
+lib/probably/src/plugin/probably.TestsIndex.scala	0	0	0	0	0	6	0	0	1
 lib/probably/src/test/probably_test.scala	0	2	0	0	0	0	0	0	0
 lib/proscenium/src/bench/proscenium.Benchmarks.scala	0	0	2	0	0	6	0	0	0
 lib/proscenium/src/bench/proscenium.IntData.scala	0	0	0	0	0	2	0	0	0

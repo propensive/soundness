@@ -30,14 +30,14 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package beneficence
+package probably
 
 import scala.collection.mutable
 
 import dotty.tools.dotc.*, ast.tpd, core.*, Contexts.*, Flags.*, plugins.*
 
-class GivensPhase() extends PluginPhase:
-  val phaseName: String                = "beneficenceGivens"
+class IndexPhase() extends PluginPhase:
+  val phaseName: String                = "probablyIndex"
   override val runsAfter: Set[String]  = Set("typer")
   override val runsBefore: Set[String] = Set("pickler")
 
@@ -48,7 +48,7 @@ class GivensPhase() extends PluginPhase:
     // test, for the plugin to record.
     if !suite.exists then units
     else
-      val collectedSuites: mutable.Buffer[Entry] = mutable.Buffer.empty
+      val collectedSuites: mutable.Buffer[IndexWriter.Entry] = mutable.Buffer.empty
       val collectedTests: mutable.LinkedHashMap[String, List[String]] = mutable.LinkedHashMap.empty
       val testable = Symbols.getClassIfDefined("probably.Testable")
 
@@ -61,13 +61,13 @@ class GivensPhase() extends PluginPhase:
         if testable.exists
         then collectedTests(unit.source.path) = TestsIndex.index(unit, testable, suite)
 
-      GivensWriter.mergeSuites(collectedSuites, sources.toSet)
-      GivensWriter.writeTests(collectedTests)
+      IndexWriter.mergeSuites(collectedSuites, sources.toSet)
+      IndexWriter.writeTests(collectedTests)
       units
 
   private def collect
     ( unit:            CompilationUnit,
-      collectedSuites: mutable.Buffer[Entry],
+      collectedSuites: mutable.Buffer[IndexWriter.Entry],
       suite:           Symbols.Symbol )
     ( using Context )
   :   Unit =
@@ -103,7 +103,7 @@ class GivensPhase() extends PluginPhase:
         stable
 
       private def recordSuite(symbol: Symbols.Symbol)(using Context): Unit =
-        collectedSuites += Entry(sourcePath(symbol), sourceFile)
+        collectedSuites += IndexWriter.Entry(sourcePath(symbol), sourceFile)
 
       private def stripDollar(name: String): String =
         if name.endsWith("$") then name.dropRight(1) else name

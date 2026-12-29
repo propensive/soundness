@@ -87,7 +87,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
   def index(labels: scala.List[Text], label: Text): Int = labels.indexOf(label)
   def verdicts(labels: scala.List[Text]): scala.collection.immutable.Set[Text] = labels.filter(_.starts(t"completed:")).toSet
 
-  // The lines the beneficence plugin recorded for one of this module's source files, in
+  // The lines the compiler plugin recorded for one of this module's source files, in
   // `META-INF/probably/tests/<source>-<hash>`: read from wherever this class was loaded from,
   // a directory of classes or a jar.
   def indexed(source: Text): List[Text] =

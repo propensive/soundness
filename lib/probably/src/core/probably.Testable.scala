@@ -78,7 +78,7 @@ object Testable:
 // for a suite whose id is derived from its title; or `Impromptu` for tests that are only known
 // by running them. A declaration (`test`, `suite`,
 // sedentary's `bench`) demands a `Testable` whose topic is one or the other, so the compiler
-// refuses a test that belongs nowhere — and the beneficence plugin, reading the topic from each
+// refuses a test that belongs nowhere — and the compiler plugin, reading the topic from each
 // declaration it compiles, can list every suite's tests without running anything.
 class Testable private[probably]
   ( val name:    Message,

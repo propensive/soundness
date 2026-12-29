@@ -6,7 +6,7 @@ module keeps its number for good, and a new module takes the next one.
 ```tabular
 column  Number
 column  Module
-row  1  Beneficence
+row  1  Beneficence (retired)
 row  2  Proscenium
 row  3  Gigantism
 row  4  Larceny

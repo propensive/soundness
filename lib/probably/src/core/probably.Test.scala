@@ -101,7 +101,7 @@ object Test:
 
     // The six hex digits a test is known by: a function of the TEXT of its name and of the
     // names of the suites it is within, and of nothing else, so that whatever knows those
-    // names — the index of tests the beneficence plugin writes, a host reading it — arrives at
+    // names — the index of tests the compiler plugin writes, a host reading it — arrives at
     // the same id without the test ever being constructed. With `h(suite)` the sum of the
     // `String#hashCode`s of the texts of the suite's name and its ancestors' names, the id is
     // the low 24 bits of `h(suite) ^ name.text.hashCode`, in hex.
