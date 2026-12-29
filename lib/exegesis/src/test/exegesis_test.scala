@@ -58,6 +58,10 @@ import environments.javaBaseEnvironment
 object TestServer:
   import Lsp.*
 
+  // What the `changed` handler last saw: the version, how many changes, and their edits.
+  private val unseen: (Int, Int, List[Lsp.Document.Edit]) = (0, 0, List())
+  val seen: Atomic.Ref[(Int, Int, List[Lsp.Document.Edit])] = Atomic.Ref(unseen)
+
   // Built once and stored behind an erased rim: a live session may not inhabit an object field,
   // and these tests drive the dispatcher synchronously, confining nothing.
   private val fixture: AnyRef =
@@ -74,6 +78,7 @@ object TestServer:
                   message  = t"oops" ) ) )
 
     hover(Hover(MarkupContent(value = document.text)))
+    changed(seen() = (document.version, changes.size, edits))
     saved(client.progress(t"token".in[Json], t"begin".in[Json]))
 
     documentHighlights:
@@ -556,33 +561,97 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
         TestServer.roundtrip(request).let(_.id.as[Int])
       . assert(_ == 16)
 
-    suite(m"Positions past the end of a line"):
-      val state = Document.state(t"file:///lear", t"text", 1, t"blow\r\nwinds\ncrack\ryour")
+    suite(m"The lines of a text"):
+      val text: Text = t"blow\r\nwinds\ncrack\ryour"
+      val lines = Lsp.Lines(text)
 
       test(m"a character past the end of a line is its end, before a line feed"):
-        state.offset(Position(1, 40))
+        lines.offset(Position(1, 40)).n0
       . assert(_ == 11)
 
       test(m"a character past the end of a line is its end, before a carriage return"):
-        state.offset(Position(2, 40))
+        lines.offset(Position(2, 40)).n0
       . assert(_ == 17)
 
       test(m"a character past the end of a line is its end, before both"):
-        state.offset(Position(0, 5))
+        lines.offset(Position(0, 5)).n0
       . assert(_ == 4)
 
       test(m"a character past the end of the last line is the end of the text"):
-        state.offset(Position(3, 40))
+        lines.offset(Position(3, 40)).n0
       . assert(_ == 22)
 
       test(m"a character within a line is unchanged"):
-        state.offset(Position(1, 2))
+        lines.offset(Position(1, 2)).n0
       . assert(_ == 8)
+
+      test(m"a text has a line more than it has terminators"):
+        lines.count
+      . assert(_ == 4)
+
+      test(m"a line is given without its terminator"):
+        List(lines.line(0), lines.line(1), lines.line(2), lines.line(3), lines.line(4))
+      . assert(_ == List(t"blow", t"winds", t"crack", t"your", Unset))
+
+      test(m"an offset is the position it was found from"):
+        lines.position(lines.offset(Position(2, 3)))
+      . assert(_ == Position(2, 3))
+
+      test(m"an offset past the end of the text is the position of its end"):
+        lines.position(99.z)
+      . assert(_ == Position(3, 4))
+
+      test(m"a range of a text is read as a range of a document is"):
+        lines(Range(Position(0, 2), Position(1, 3)))
+      . assert(_ == t"ow\r\nwin")
+
+      test(m"a text which is not a document is read by a document's rules"):
+        val state = Document.state(t"file:///lear", t"text", 1, text)
+        (state.lines.offset(Position(2, 40)), state.lines.count)
+      . assert(_ == (lines.offset(Position(2, 40)), lines.count))
+
+    suite(m"Changes as edits of offsets"):
+      val state = Document.state(t"file:///lear", t"text", 1, t"blow\r\nwinds\ncrack\ryour")
 
       test(m"a range which ends past the end of a line keeps its line break"):
         val change = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 99)), t"rage")
-        state.edit(2, List(change)).text
+        state.edit(2, List(change))(0).text
       . assert(_ == t"blow\r\nrage\ncrack\ryour")
+
+      test(m"a change is the edit it was, in offsets of the text before it"):
+        val change = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 99)), t"rage")
+        state.edit(2, List(change))(1)
+      . assert(_ == List(Document.Edit(6.z, 11.z, t"rage")))
+
+      test(m"each of several changes is in offsets of the text the one before it made"):
+        val first = TextDocumentContentChangeEvent(Range(Position(0, 0), Position(0, 4)), t"rage, blow")
+        val second = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 5)), t"")
+        state.edit(2, List(first, second))(1)
+      . assert(_ == List(Document.Edit(0.z, 4.z, t"rage, blow"), Document.Edit(12.z, 17.z, t"")))
+
+      test(m"a change of the whole text is an edit of all there was"):
+        val change = TextDocumentContentChangeEvent(text = t"spout")
+        state.edit(2, List(change))(1)
+      . assert(_ == List(Document.Edit(0.z, 22.z, t"spout")))
+
+      test(m"the edits make the version the notification names"):
+        val change = TextDocumentContentChangeEvent(text = t"spout")
+        state.edit(7, List(change))(0).version
+      . assert(_ == 7)
+
+      test(m"a handler reads the edits beside the changes"):
+        val open: Json =
+          t"""{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///storm","languageId":"text","version":1,"text":"blow\\nwinds"}}}"""
+          . as[Json]
+
+        val change: Json =
+          t"""{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///storm","version":2},"contentChanges":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":5}},"text":"rage"}]}}"""
+          . as[Json]
+
+        TestServer.dispatch(open)
+        TestServer.dispatch(change)
+        TestServer.seen()
+      . assert(_ == (2, 1, List(Document.Edit(5.z, 10.z, t"rage"))))
 
     suite(m"Traffic observation"):
       val traffic: List[(Text, Text)] = TrafficFixture.observed

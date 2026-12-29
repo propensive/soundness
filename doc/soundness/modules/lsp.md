@@ -119,7 +119,10 @@ same shape: the payload is ambient, and a typed result comes out.
 
 The server tracks each open document as the editor reports it, and applies incremental changes
 at the protocol's UTF-16 offsets. The lifecycle is observed by registering `opened`, `changed`,
-`saved` and `closed` handlers, each of which sees the current state of the document. From any
+`saved` and `closed` handlers, each of which sees the current state of the document. A
+`changed` handler has the editor's `changes`, and the same changes as `edits`: where each was
+made, in offsets of the text before it. A text which is not an open document is read by the
+same rules with `Lsp.Lines`. From any
 handler, `client` is the channel back to the editor. That is how a server pushes diagnostics,
 which are errors and warnings, rather than waiting to be asked, as the `opened` registration
 above does:

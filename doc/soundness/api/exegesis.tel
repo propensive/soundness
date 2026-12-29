@@ -798,6 +798,32 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         caller's `Tactic[Json.Error]`.
     entry .encodable   encodes the change as its protocol number, from 1
     entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
+  entry .Lines   the lines of a text: its line index, and positions and offsets each from the other
+    detail
+        `Lsp.Lines(text)` reads any text by the rules an open document is read by: lines
+        are delimited by `\n`, `\r\n` or `\r`, offsets are in UTF-16 code units, and a
+        position is clamped as the protocol requires. It is what `Document` itself reads its
+        positions by, so there is one account of them, and a text which is not an open
+        document (one as it was last saved, or as it was some versions ago) has the same
+        one. The index is built once, when the value is made, and the value is pure.
+
+        ```scala
+        import soundness.*
+
+        val storm: Lsp.Lines = Lsp.Lines(t"Blow, winds,\nand crack your cheeks!")
+        val offset: Ordinal = storm.offset(Lsp.Position(1, 4))
+        val position: Lsp.Position = storm.position(offset)
+        ```
+    entry .apply   builds the line index of a text
+    entry #text   the text whose lines these are
+    entry #count   the number of lines, counting a trailing unterminated line
+    entry #offset   the ordinal offset into the text of a position, clamped to the text
+        A line past the last is the end of the text; a character past the end of its line is
+        the end of that line, before its terminator.
+    entry #position   the position of an ordinal offset into the text
+        An offset past the end of the text is the position of its end.
+    entry #line   the text of a line by its zero-based number, without its terminator, or `Unset`
+    entry #apply   the text within a range, whose end is clamped to be no earlier than its start
   entry .Document   a live view of the open document a handler concerns, lent for one dispatch
     detail
         The handle a document-scoped handler reads as `document`: the text the editor has
@@ -836,6 +862,16 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #language   the editor's language identifier for the document
     entry #version   the version the editor last reported
     entry #text   the whole text, as the editor has reported it so far
+    entry .Edit   one change to a text, as the offsets it was made at
+        `text` stands where the characters from `start` up to, and not including, `end`
+        were, in UTF-16 code units of the text **before** the change. A `changed` handler
+        reads its changes in this form as `edits`: each is in offsets of the text the edit
+        before it made, which is the text its range was written against and which is gone
+        by the time the handler runs. A change of the whole text is an edit from the first
+        offset to the old text's length. Kept with the version they made
+        (`document.version`), they are what moves a position from one version of a document
+        to another.
+    entry #lines   the document's line index as it is now: a pure `Lsp.Lines`, which may leave the handler
     entry #lineCount   the number of lines, counting a trailing unterminated line
     entry #line   the text of a line by its zero-based number, without its terminator, or `Unset`
     entry #apply   the text within a range: `document(range)`
@@ -909,8 +945,11 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .TerminatingHandler   the handler for `shutdown`: `Ambient[Unit]`
   entry .OpenedHandler   the handler for `textDocument/didOpen`: `Focused[Unit]`
   entry .ChangedHandler   the handler for `textDocument/didChange`, with the `changes` applied
-      `Focused1[List[TextDocumentContentChangeEvent] aka "changes", Unit]`; by the time it
-      runs the session has already applied the changes, so `document.text` is current.
+      `Focused2` of `List[TextDocumentContentChangeEvent] aka "changes"` and
+      `List[Document.Edit] aka "edits"`, to `Unit`; by the time it runs the session has
+      already applied the changes, so `document.text` is current and `document.version` is
+      the version they made. `changes` are as the editor sent them, each a range of the text
+      before it; `edits` are the same changes as offsets of that text.
   entry .SavedHandler   the handler for `textDocument/didSave`, with the `savedText` if the editor sent it
   entry .ClosedHandler   the handler for `textDocument/didClose`: `Focused[Unit]`
       The document is still readable during the handler and removed afterwards.
@@ -1003,6 +1042,9 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
       `codeActions`, `InlineValueContext` in `inlineValues`; the type is inferred from the
       handler.
   entry .changes   the content changes of a `changed` handler, or the file events of `watchedFiles`
+  entry .edits   the changes of a `changed` handler, each as a `Document.Edit` of offsets
+      One for each of `changes`, in order, in offsets of the text as it was before that
+      change.
   entry .files   the files a file-operation handler concerns
   entry .ready   registers what runs once the editor sends `initialized`
       Every registration combinator takes a handler and needs an `Lsp.Registry^` in scope —

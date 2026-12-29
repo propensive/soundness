@@ -64,7 +64,7 @@ object Lsp:
     def from(span: Span): Optional[Position] = span.startLine.let: line =>
       Position(line.n0, span.startColumn.lay(0)(_.n0))
 
-  case class Position(line: Int, character: Int):
+  case class Position(line: Int, character: Int) derives Discernible:
     def span: Span = Span.line(line.z, character.z, 0)
 
   object Range:
@@ -879,6 +879,84 @@ object Lsp:
   enum FileChangeType:
     case Created, Changed, Deleted
 
+  // The lines of a text: the one account of where each begins and ends, and of how a protocol
+  // position and an offset into the text are each found from the other. It is what an open
+  // document reads its positions by, and is public so that a text which is not an open
+  // document — one as it was last saved, or as it was some versions ago — is read by the same
+  // rules. Offsets are in UTF-16 code units, which is both the protocol's default position
+  // encoding and the unit of `Text`'s underlying characters, so nothing is transcoded. Lines are
+  // delimited by `\n`, `\r\n` or `\r`, per the protocol.
+  object Lines:
+    def apply(text: Text): Lines =
+      // The first line starts at offset 0; each line ending is that line's end, and adds the
+      // next line's start. The last line ends where the text does.
+      val starts = Scroll[Int]()
+      val ends = Scroll[Int]()
+      starts.append(0)
+      val string: String = text.s
+      var next: Int = 0
+
+      while next < string.length do
+        val char = string.charAt(next)
+
+        if char == '\n' then
+          ends.append(next)
+          starts.append(next + 1)
+        else if char == '\r' then
+          ends.append(next)
+          if next + 1 < string.length && string.charAt(next + 1) == '\n' then next += 1
+          starts.append(next + 1)
+
+        next += 1
+
+      ends.append(string.length)
+      new Lines(text, starts.freeze, ends.freeze)
+
+  final class Lines private (val text: Text, starts: Array[Int]^{}, ends: Array[Int]^{}):
+    def count: Int = starts.length
+
+    // The offset of a protocol position, clamped (as the protocol requires) to the text: a
+    // line beyond the end resolves to the end of the text, and a character beyond the end of
+    // its line resolves to the end of that line, which is before its terminator and not after
+    // it: an editor does send a character past a line's end, and one taken into the next line
+    // would have a range which ends there remove the line break.
+    def offset(position: Position): Ordinal = offset0(position).z
+
+    // The position of an offset, which is clamped to the text. An offset within a line's
+    // terminator is a character past that line's end.
+    def position(offset: Ordinal): Position = position0(offset.n0)
+
+    // The content of a line, without its terminator.
+    def line(number: Int): Optional[Text] =
+      if number < 0 || number >= starts.length then Unset else
+        // The index is below `starts.length`, by the test before it; there is one end for
+        // each start.
+        text.segment(starts.readUnchecked(number).z till ends.readUnchecked(number).z)
+
+    // The text within a protocol range. The end is no earlier than the start.
+    def apply(range: Range): Text =
+      val start = offset0(range.start)
+      val end = java.lang.Math.max(offset0(range.end), start)
+      text.segment(start.z till end.z)
+
+    private[exegesis] def offset0(position: Position): Int =
+      if position.line < 0 then 0
+      else if position.line >= starts.length then text.length
+      else
+        // Each index read is below `starts.length`, by the tests before it; there is one end
+        // for each start.
+        val start = starts.readUnchecked(position.line)
+        val limit = ends.readUnchecked(position.line)
+
+        java.lang.Math.min(start + java.lang.Math.max(position.character, 0), limit)
+
+    private[exegesis] def position0(offset: Int): Position =
+      val point = java.lang.Math.min(java.lang.Math.max(offset, 0), text.length)
+      var line: Int = starts.length - 1
+      // `line` falls from the last index, and never below zero.
+      while line > 0 && starts.readUnchecked(line) > point do line -= 1
+      Position(line, point - starts.readUnchecked(line))
+
   object Document:
     private[exegesis] def state(uri: Text, language: Text, version: Int, text: Text): State =
       State(uri, language, version, text)
@@ -888,91 +966,45 @@ object Lsp:
     // asked for. All offsets are in UTF-16 code units, which is both the protocol's default
     // position encoding and the unit of `Text`'s underlying characters, so no transcoding is
     // needed.
-    private[exegesis] object State:
-      private[exegesis] class Lines(val starts: Array[Int]^{}, val ends: Array[Int]^{})
-
     private[exegesis] class State
       ( val uri: Text, val language: Text, val version: Int, val text: Text ):
 
-      // Offsets of the first character of each line. Lines are delimited by `\n`, `\r\n` or `\r`,
-      // per the protocol.
-      lazy val lineStarts: Array[Int]^{} = lines.starts
-
-      // Where each line begins, and where it ends: the offset of its terminator, or of the end
-      // of the text for the last line. Found together, in one pass.
-      private lazy val lines: State.Lines =
-        // The first line starts at offset 0; each line ending adds the next line's start.
-        val starts = Scroll[Int]()
-        val ends = Scroll[Int]()
-        starts.append(0)
-        val string: String = text.s
-        var next: Int = 0
-
-        while next < string.length do
-          val char = string.charAt(next)
-
-          if char == '\n' then
-            ends.append(next)
-            starts.append(next + 1)
-          else if char == '\r' then
-            ends.append(next)
-            if next + 1 < string.length && string.charAt(next + 1) == '\n' then next += 1
-            starts.append(next + 1)
-
-          next += 1
-
-        ends.append(string.length)
-        State.Lines(starts.freeze, ends.freeze)
-
-      // The offset of a protocol position, clamped (as the protocol requires) to the document: a
-      // line beyond the end resolves to the end of the text, and a character beyond the end of
-      // its line resolves to the end of that line, which is before its terminator and not after
-      // it: an editor does send a character past a line's end, and one taken into the next line
-      // would have a range which ends there remove the line break.
-      def offset(position: Position): Int =
-        val starts = lines.starts
-
-        if position.line < 0 then 0
-        else if position.line >= starts.length then text.length
-        else
-          // Each index read is below `starts.length`, by the tests before it; there is one end
-          // for each start.
-          val start = starts.readUnchecked(position.line)
-          val limit = lines.ends.readUnchecked(position.line)
-
-          java.lang.Math.min(start + java.lang.Math.max(position.character, 0), limit)
-
-      def position(offset: Int): Position =
-        val starts = lineStarts
-        var line: Int = starts.length - 1
-        // `line` falls from the last index, and never below zero.
-        while line > 0 && starts.readUnchecked(line) > offset do line -= 1
-        Position(line, offset - starts.readUnchecked(line))
+      // The line index is built once, when it is first asked for.
+      lazy val lines: Lines = Lines(text)
 
       // Applies a `didChange` batch in order: a ranged event splices at UTF-16 offsets; an
-      // unranged event replaces the whole text, so full-sync clients work unchanged.
-      // The chain runs on the stdlib view with an explicit match rather than umbrella `each` and
-      // `let`/`or`: extension resolution inside a lambda typed under the enclosing call's live
-      // type variables crashes the compiler (the `wildApprox` assertion; scala/scala3#24824).
-      def edit(version: Int, changes: List[TextDocumentContentChangeEvent]): State =
+      // unranged event replaces the whole text, so full-sync clients work unchanged. With the
+      // state it makes, each change is given as the edit it was, in offsets of the text before
+      // that change: the text a range was written against, which is gone once it is applied.
+      def edit(version: Int, changes: List[TextDocumentContentChangeEvent])
+      :   (State, List[Document.Edit]) =
+
         var state: State = this
+        var edits: List[Document.Edit] = Nil
 
         changes.each: change =>
           change.range match
             case range: Range =>
               val string = state.text.s
-              val start = state.offset(range.start)
-              val end = java.lang.Math.max(state.offset(range.end), start)
+              val start = state.lines.offset0(range.start)
+              val end = java.lang.Math.max(state.lines.offset0(range.end), start)
 
               val spliced =
                 (string.substring(0, start).nn + change.text.s + string.substring(end).nn).tt
 
+              edits = Document.Edit(start.z, end.z, change.text) :: edits
               state = State(uri, language, state.version, spliced)
 
             case _ =>
+              edits = Document.Edit(Prim, state.text.length.z, change.text) :: edits
               state = State(uri, language, state.version, change.text)
 
-        State(uri, language, version, state.text)
+        (State(uri, language, version, state.text), edits.reverse)
+
+    // One change to a text, as the offsets it was made at: `text` stands where the characters
+    // from `start` up to, and not including, `end` were, in UTF-16 code units of the text
+    // before the change.
+    case class Edit(start: Ordinal, end: Ordinal, text: Text) derives Discernible
 
   // A live view of one open document, lent to a handler for the duration of one dispatch. The
   // handle is a capability, so it cannot leave the handler's scope; the `Text` values it returns
@@ -983,37 +1015,24 @@ object Lsp:
     def language: Text = state.language
     def version: Int = state.version
     def text: Text = state.text
-    def lineCount: Int = state.lineStarts.length
+    def lineCount: Int = state.lines.count
+
+    // The line index of the document as it is: a pure value, which may leave the handler.
+    def lines: Lines = state.lines
 
     // The content of a line, without its terminator.
-    def line(number: Int): Optional[Text] =
-      val starts = state.lineStarts
-
-      if number < 0 || number >= starts.length then Unset else
-        def terminal(char: Char): Boolean = char == '\n' || char == '\r'
-        val string = state.text.s
-        val start = starts.readUnchecked(number)
-
-        val end =
-          if number + 1 >= starts.length then string.length else starts.readUnchecked(number + 1)
-
-        var limit = end
-        while limit > start && terminal(string.charAt(limit - 1)) do limit -= 1
-        string.substring(start, limit).nn.tt
+    def line(number: Int): Optional[Text] = state.lines.line(number)
 
     // The text within a protocol range.
-    def apply(range: Range): Text =
-      val start = state.offset(range.start)
-      val end = java.lang.Math.max(state.offset(range.end), start)
-      state.text.segment(start.z till end.z)
+    def apply(range: Range): Text = state.lines(range)
 
-    def offset(position: Position): Ordinal = state.offset(position).z
-    def position(offset: Ordinal): Position = state.position(offset.n0)
+    def offset(position: Position): Ordinal = state.lines.offset(position)
+    def position(offset: Ordinal): Position = state.lines.position(offset)
 
     // The word (a run of letters, digits and underscores) under the given position, if any.
     def word(position: Position): Optional[Text] =
       val string = state.text.s
-      val point = state.offset(position)
+      val point = state.lines.offset0(position)
       def wordChar(char: Char): Boolean = char.alphanumeric || char == '_'
       var start: Int = point
       while start > 0 && wordChar(string.charAt(start - 1)) do start -= 1
@@ -1021,7 +1040,7 @@ object Lsp:
       while end < string.length && wordChar(string.charAt(end)) do end += 1
       if start == end then Unset else string.substring(start, end).nn.tt
 
-    def fullRange: Range = Range(Position(0, 0), state.position(state.text.length))
+    def fullRange: Range = Range(Position(0, 0), state.lines.position0(state.text.length))
 
   // The workspace facade lent to every handler: read access to the open-document store and to
   // the details the client reported at initialization, plus the client handle for sending
@@ -1077,7 +1096,12 @@ object Lsp:
   type ReadyHandler = Ambient[Unit]
   type TerminatingHandler = Ambient[Unit]
   type OpenedHandler = Focused[Unit]
-  type ChangedHandler = Focused1[List[TextDocumentContentChangeEvent] aka "changes", Unit]
+  type ChangedHandler =
+    Focused2
+      [ List[TextDocumentContentChangeEvent] aka "changes",
+        List[Document.Edit] aka "edits",
+        Unit ]
+
   type SavedHandler = Focused1[Optional[Text] aka "savedText", Unit]
   type ClosedHandler = Focused[Unit]
   type SavingHandler = Focused1[TextDocumentSaveReason aka "reason", Unit]
@@ -1221,6 +1245,7 @@ object Lsp:
   inline def item[item](using item: item aka "item"): item = item()
   inline def context[context](using context: context aka "context"): context = context()
   inline def changes[changes](using changes: changes aka "changes"): changes = changes()
+  inline def edits[edits](using edits: edits aka "edits"): edits = edits()
   inline def files[files](using files: files aka "files"): files = files()
 
   // Registration combinators, callable only where a registry is in scope: within the block given

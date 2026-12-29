@@ -300,10 +300,18 @@ extends Lsp, caps.ExclusiveCapability:
   :   Unit =
 
     val changes0: List[TextDocumentContentChangeEvent] aka "changes" = contentChanges.aka["changes"]
-    states(_.at(textDocument.uri)).let: state =>
-      val edited = state.edit(textDocument.version, contentChanges)
-      states(_(textDocument.uri) = edited)
-    focused1(textDocument.uri)(())(handlers.changed0)(changes0)
+
+    // The edits are found while the changes are applied, which is the only time the text each
+    // was made against exists.
+    val edits: List[Document.Edit] =
+      states(_.at(textDocument.uri)).lay(Nil): state =>
+        val (edited, edits) = state.edit(textDocument.version, contentChanges)
+        states(_(textDocument.uri) = edited)
+        edits
+
+    val edits0: List[Document.Edit] aka "edits" = edits.aka["edits"]
+
+    focused2(textDocument.uri)(())(handlers.changed0)(changes0, edits0)
 
   def `textDocument/didSave`(textDocument: TextDocumentIdentifier, text: Optional[Text]): Unit =
     val savedText0: Optional[Text] aka "savedText" = text.aka["savedText"]

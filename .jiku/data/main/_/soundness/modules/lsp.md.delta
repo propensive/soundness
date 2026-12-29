@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 15219fcbcc5fa41d02fe77733bb2ba7a
++ `saved` and `closed` handlers, each of which sees the current state of the document. A
++ `changed` handler has the editor's `changes`, and the same changes as `edits`: where each was
++ made, in offsets of the text before it. A text which is not an open document is read by the
++ same rules with `Lsp.Lines`. From any

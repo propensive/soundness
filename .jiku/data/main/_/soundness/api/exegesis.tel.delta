@@ -1,8 +1,60 @@
 jiku 2 release
 
+@ 2 0 0 18b8a9d5bc6a613f0b9e78424f34612f
++   entry .Lines   the lines of a text: its line index, and positions and offsets each from the other
++     detail
++         `Lsp.Lines(text)` reads any text by the rules an open document is read by: lines
++         are delimited by `\n`, `\r\n` or `\r`, offsets are in UTF-16 code units, and a
++         position is clamped as the protocol requires. It is what `Document` itself reads its
++         positions by, so there is one account of them, and a text which is not an open
++         document (one as it was last saved, or as it was some versions ago) has the same
++         one. The index is built once, when the value is made, and the value is pure.
++
++         ```scala
++         import soundness.*
++
++         val storm: Lsp.Lines = Lsp.Lines(t"Blow, winds,\nand crack your cheeks!")
++         val offset: Ordinal = storm.offset(Lsp.Position(1, 4))
++         val position: Lsp.Position = storm.position(offset)
++         ```
++     entry .apply   builds the line index of a text
++     entry #text   the text whose lines these are
++     entry #count   the number of lines, counting a trailing unterminated line
++     entry #offset   the ordinal offset into the text of a position, clamped to the text
++         A line past the last is the end of the text; a character past the end of its line is
++         the end of that line, before its terminator.
++     entry #position   the position of an ordinal offset into the text
++         An offset past the end of the text is the position of its end.
++     entry #line   the text of a line by its zero-based number, without its terminator, or `Unset`
++     entry #apply   the text within a range, whose end is clamped to be no earlier than its start
+
 @ 0 1 0 0042fc04d6ae6d4207057e83b21b7e87
 +         the text or of its line is clamped, as the protocol requires: a character past the
 +         end of a line is the end of that line, before its terminator. Lines are delimited by
+
+@ 1 0 0 0d4dd8085dd4cbe61c4d83e57f8248d5
++     entry .Edit   one change to a text, as the offsets it was made at
++         `text` stands where the characters from `start` up to, and not including, `end`
++         were, in UTF-16 code units of the text **before** the change. A `changed` handler
++         reads its changes in this form as `edits`: each is in offsets of the text the edit
++         before it made, which is the text its range was written against and which is gone
++         by the time the handler runs. A change of the whole text is an edit from the first
++         offset to the old text's length. Kept with the version they made
++         (`document.version`), they are what moves a position from one version of a document
++         to another.
++     entry #lines   the document's line index as it is now: a pure `Lsp.Lines`, which may leave the handler
+
+@ 0 2 0 038c3fbff47ee1dd0f0c124b6fe599a6
++       `Focused2` of `List[TextDocumentContentChangeEvent] aka "changes"` and
++       `List[Document.Edit] aka "edits"`, to `Unit`; by the time it runs the session has
++       already applied the changes, so `document.text` is current and `document.version` is
++       the version they made. `changes` are as the editor sent them, each a range of the text
++       before it; `edits` are the same changes as offsets of that text.
+
+@ 1 0 0 0aeca0b1ca00cc131240e56438a17170
++   entry .edits   the changes of a `changed` handler, each as a `Document.Edit` of offsets
++       One for each of `changes`, in order, in offsets of the text as it was before that
++       change.
 
 @ 0 2 0 1f6b3f52da1e226e15e21d5b2fe3260a
 +       A `TerminatingHandler`. The request is answered whether or not anything is registered,
