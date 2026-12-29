@@ -979,6 +979,7 @@ project caesura
     include escritoire/core
     include panopticon/core
     include hellenism/core
+    include parasite/core
     universe jvm sjsir nir
 
   module http
