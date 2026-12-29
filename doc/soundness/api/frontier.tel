@@ -82,14 +82,16 @@ detail
     seconds, and is done once: the index of each entry of the classpath is kept in a file in
     `soundness/givens`, in the user's cache directory (`$XDG_CACHE_HOME`, or `~/.cache`), and
     is made again only when the jar, or a class in the directory, has changed. The files are
-    not a format for other tools to read.
+    not a format for other tools to read: a tool asks `Givens` for the givens of a classpath,
+    and is given the same index, from the same cache.
 
-    The library has two source sets: `frontier.core`, and `frontier.index`, which reads the
-    classpath and has nothing public. `Diagnostic` is deliberately not exported to the
-    `soundness` umbrella, where it would clash with `harlequin.Diagnostic`: reach it as
-    `frontier.Diagnostic`.
+    The library has two source sets: `frontier.core`, and `frontier.index`, the engine which
+    reads the classpath, and which has nothing public. `Diagnostic` is deliberately not
+    exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
+    reach it as `frontier.Diagnostic`.
 
 refer frontier.context.explainMissingContext
+refer frontier.Givens
 refer frontier.Diagnostic
 
 entry .context   the choice package holding the catch-all given `explainMissingContext`, imported by name
@@ -122,6 +124,60 @@ entry .context   the choice package holding the catch-all given `explainMissingC
       The message reports the missing `B`, the innermost cause. A proposal for a polymorphic
       given names its type-parameter bindings (`textual = Char`), and a `NotGiven[X]`
       requirement of a candidate is shown as _prohibits X_, with the given that violates it.
+
+entry .Givens   the givens of a classpath: every public given which can be imported, read from its TASTy
+  detail
+      The index which `explainMissingContext` takes its proposals from, for a tool to ask: a
+      build tool which knows a classpath, a REPL completing an `import`, a documentation
+      generator listing the instances of a typeclass. Every public `given`, and every implicit
+      value, which can be reached through packages and objects alone is in it, from any Scala
+      3 library, with the classes it is an instance of and the type it is for.
+
+      ```scala
+      import soundness.*
+
+      def decimalizers[path: Abstractable across Paths to Text](classpath: List[path])
+      :   List[Text] =
+
+        val givens = Givens(classpath)
+        givens(t"gossamer.Decimalizer").map(_.path)
+      ```
+
+      The classpath is read by the Scala compiler, which must be on the classpath of the
+      program which asks, and be the compiler the classes were compiled with, or a later one
+      which reads their TASTy. Reading an entry which is not in the cache takes seconds for a
+      large classpath, and is done by the thread which asks; afterwards it takes milliseconds,
+      in any program on the machine. So a tool which knows a classpath before it needs its
+      givens asks for them then, in a task of its own. Nothing is thrown: an entry which
+      cannot be read has no givens, and one which takes longer than twenty seconds is left
+      for the next time it is asked for.
+  refer frontier.context.explainMissingContext
+  entry .apply   the givens of a classpath, given as the paths of its jars and directories of classes
+      The whole classpath, as a compiler would be given it: the classes of the standard
+      library are needed to read the others. Each entry's index is read from the cache if the
+      entry is as it was, and is made, and kept, if it is not.
+  entry .of   the givens of the classpath a compiler was given, for a tool which drives the compiler itself
+      Takes the compiler's `Context`, and reads the index once for each of its runs.
+  entry #instances   every given of the classpath, in the order of its entries
+  entry #apply   the givens which are instances of a typeclass, and are for a type, if one is named
+      Both are named by path: `givens(t"spectacular.Showable", t"scala.Int")`. A class or an
+      opaque type is named where it is defined, and not by an alias or an export of it, so
+      `Text` is `anticipation.internal.Text`. A given whose `Self` is not a class, as a type
+      parameter is not, is for any type, and is among the instances whichever is named.
+  entry #lookup   the givens which are for a type as a compiler has it
+      The instances of the type's class which are for its `Self`, if it has one, with its
+      aliases followed by the compiler.
+  entry .Instance   one given of a classpath
+    entry #scope   the package or object the given is imported from, by the path it is written with
+        An object which inherits the given from a trait is its scope, and not the trait. A given
+        at the top level of a source file is imported from its package.
+    entry #name   the given's name, which for an anonymous given is the one the compiler made
+    entry #path   what an `import` of the given names: its scope and its name
+    entry #typeclasses   every class the given is an instance of, each by the path of its definition
+    entry #self   the class or opaque type the given's `Self` is, or `Unset` if it is for no one type
+    entry #references   the given as a compiler has it: a reference to it as a member of its scope
+        Takes the compiler's `Context`. There is none if that compiler's classpath does not
+        have the given, and more than one if its name is overloaded.
 
 entry .Diagnostic   a pre-rendered tree describing a failed implicit search, and its renderer
   detail
