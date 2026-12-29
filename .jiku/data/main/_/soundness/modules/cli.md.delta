@@ -1,0 +1,67 @@
+jiku 2 release
+
+@ 0 1 0 0781fa68ab7106091d5ceb8cb26cabe4
++ by import, and not fixed. The package `interpreters` has five:
+
+@ 1 0 0 1a505e2127ecc57d1b8297cc8d9e87d3
++ row  `posixGreedyInterpreter`  as `posixInterpreter`, with a flag taking every word up to the next flag as its values
++ row  `posixGreedyClusteringInterpreter`  as `posixClusteringInterpreter`, with a flag taking every word up to the next flag as its values
+
+@ 1 0 0 0fd3218c8530710d0ea88c4dae6b69e3
++ row  `variadic`  `false`  whether the flag takes every word which follows it, up to the next flag
+
+@ 4 0 0 1450e7b5c4b9a36806b40d41219326ca
++ A flag may be given several values in two ways, and it is declared as the one which it is. A
++ `repeatable` flag appears once for each value, and takes one word each time, as in `--tag a
++ --tag b`. A `variadic` flag takes every word which follows it, up to the next flag or a `--`,
++ as in `--files a b c`. A flag which is neither takes one word, however its type reads it.
++
+
+@ 3 0 0 0a85ca07cb09a41b0776289ff610d67e
++ ### Operands
++
++ An *operand* is an argument which is neither a flag nor the value of one: the files which
++ `cp` copies, or the names of the tests which a test runner should run. Which words those are
++ depends on what each flag takes. In `run --fail-fast Lear`, the word `Lear` is an operand,
++ because `--fail-fast` is a switch. In `run --limit 10 Lear`, the word `10` belongs to
++ `--limit`, and `Lear` does not.
++
++ `operands`, on a list of arguments, gives those of them which are no flag's:
++
++ ```scala
++ val Run = Subcommand(t"run", e"run the tests")
++ val FailFast = Switch(t"fail-fast", description = t"stop at the first failure")
++ val Limit = Flag[Optional[Int]](t"limit", description = t"how many tests to run")
++
++ def runner(args: List[Text]): Unit = application(args):
++   arguments match
++     case Run() :: rest =>
++       val failFast = FailFast()
++       val limit = Limit()
++       val plays: List[Text] = rest.operands.map(_())
++       Out.println(t"running ${plays.join(t", ")}")
++       Exit.Ok
++
++     case _ =>
++       Exit.Fail(1)
++ ```
++
++ Both `run --fail-fast Lear Hamlet` and `run Lear --limit 10 Hamlet` run `Lear` and `Hamlet`.
++ Operands may stand before, between or after the flags, and every word after a `--` is an
++ operand, whatever it begins with.
++
++ A flag is known to take a value only once it has been read, because a flag is declared where
++ it is read, and not in a schema. So a command reads its flags first, and asks for its operands
++ afterwards. A flag which has not been read takes nothing, and the words which follow it are
++ operands.
++
++ Each operand is an `Argument`, which remembers its position. A
++ [completion](#tab-completions) therefore offers suggestions for an operand as it does for
++ any other argument, and never for a word which is a flag's value.
++
++ The interpreter decides what a flag takes. `posixInterpreter` and
++ `posixClusteringInterpreter` read each flag as it was declared. The two greedy interpreters
++ give every flag which takes a value all the words up to the next flag, however it was
++ declared, which leaves as operands only the words before the first flag, those after a
++ switch, and those after a `--`.
++

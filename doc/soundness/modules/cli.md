@@ -108,13 +108,15 @@ Its parameters are "search recursively", "show four lines of trailing context" a
 for `pattern`".
 
 The interpreter in scope is what turns the first into the second, which is why it is chosen
-by import, and not fixed. The package `interpreters` has three:
+by import, and not fixed. The package `interpreters` has five:
 
 ```tabular
 column  Interpreter
 column  Reads
 row  `posixInterpreter`  `--long` and `-s` flags
 row  `posixClusteringInterpreter`  `--long` and `-s` flags, and `-rA4` as `-r -A 4`, with a cluster's last letter taking the value
+row  `posixGreedyInterpreter`  as `posixInterpreter`, with a flag taking every word up to the next flag as its values
+row  `posixGreedyClusteringInterpreter`  as `posixClusteringInterpreter`, with a flag taking every word up to the next flag as its values
 row  `simpleInterpreter`  every argument as an operand, and no flags
 ```
 
@@ -178,6 +180,7 @@ row  `name`  required  the long form, as `--name`, or a `Char` for a short one
 row  `aliases`  `Nil`  other forms, such as a short `-j`
 row  `description`  `Unset`  the text shown in help and beside completions
 row  `repeatable`  `false`  whether the flag may appear more than once
+row  `variadic`  `false`  whether the flag takes every word which follows it, up to the next flag
 row  `secret`  `false`  whether to leave the flag out of completions and help
 ```
 
@@ -199,11 +202,63 @@ def tool3(args: List[Text]): Unit = application(args):
   Exit.Ok
 ```
 
+A flag may be given several values in two ways, and it is declared as the one which it is. A
+`repeatable` flag appears once for each value, and takes one word each time, as in `--tag a
+--tag b`. A `variadic` flag takes every word which follows it, up to the next flag or a `--`,
+as in `--files a b c`. A flag which is neither takes one word, however its type reads it.
+
 A flag which takes no value, and is simply on or off, is a `Switch`:
 
 ```scala
 val verbose = Switch(t"verbose", aliases = List('v'), description = t"print detail")
 ```
+
+### Operands
+
+An *operand* is an argument which is neither a flag nor the value of one: the files which
+`cp` copies, or the names of the tests which a test runner should run. Which words those are
+depends on what each flag takes. In `run --fail-fast Lear`, the word `Lear` is an operand,
+because `--fail-fast` is a switch. In `run --limit 10 Lear`, the word `10` belongs to
+`--limit`, and `Lear` does not.
+
+`operands`, on a list of arguments, gives those of them which are no flag's:
+
+```scala
+val Run = Subcommand(t"run", e"run the tests")
+val FailFast = Switch(t"fail-fast", description = t"stop at the first failure")
+val Limit = Flag[Optional[Int]](t"limit", description = t"how many tests to run")
+
+def runner(args: List[Text]): Unit = application(args):
+  arguments match
+    case Run() :: rest =>
+      val failFast = FailFast()
+      val limit = Limit()
+      val plays: List[Text] = rest.operands.map(_())
+      Out.println(t"running ${plays.join(t", ")}")
+      Exit.Ok
+
+    case _ =>
+      Exit.Fail(1)
+```
+
+Both `run --fail-fast Lear Hamlet` and `run Lear --limit 10 Hamlet` run `Lear` and `Hamlet`.
+Operands may stand before, between or after the flags, and every word after a `--` is an
+operand, whatever it begins with.
+
+A flag is known to take a value only once it has been read, because a flag is declared where
+it is read, and not in a schema. So a command reads its flags first, and asks for its operands
+afterwards. A flag which has not been read takes nothing, and the words which follow it are
+operands.
+
+Each operand is an `Argument`, which remembers its position. A
+[completion](#tab-completions) therefore offers suggestions for an operand as it does for
+any other argument, and never for a word which is a flag's value.
+
+The interpreter decides what a flag takes. `posixInterpreter` and
+`posixClusteringInterpreter` read each flag as it was declared. The two greedy interpreters
+give every flag which takes a value all the words up to the next flag, however it was
+declared, which leaves as operands only the words before the first flag, those after a
+switch, and those after a `--`.
 
 ### Settings
 

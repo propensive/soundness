@@ -1,0 +1,133 @@
+jiku 2 release
+
+@ 0 2 0 0073686eef7c5d5616faf7dd94961a44
++       flags, `posixClusteringInterpreter` additionally reads `-abc` as `-a -b -c`, the two
++       greedy ones give a flag every word up to the next flag, and `simpleInterpreter` treats
++       every argument as an operand;
+
+@ 0 2 0 011b911e8f8bfa57128187d1da849a1e
++       a `Completion` offers. A flag declared `secret = true` is consulted but never offered.
++       Every `Cli` keeps the flag, and whether its type takes a value (it does where `operand`
++       names one), which is how `#operands` tells a flag's values from the operands after
++       them; an override calls `super.register`.
+
+@ 0 1 0 073c032050807c5d13db2f3d831ef776
++   entry #locate   the operand arguments a flag takes, or `Unset` if the flag was not given at all
+
+@ 0 1 0 195296c1ac3330261c19ef9bddc37750
++       delegate to the `Interpreter`, which gives the words the flag takes and no more.
++   entry #operands   the arguments among those given which are neither a flag nor a flag's value
++       What the `operands` extension asks. Both implementations ask the `Interpreter`, telling
++       it what each registered flag takes; a flag which was never registered takes nothing.
++       On the trait, every argument given is an operand.
+
+@ 2 0 0 037fc932bd5542f603e64c59a1d9fe0b
++ entry .operands   the arguments among a list which are neither a flag nor the value of one
++   detail
++       An extension on `List[Argument]`, usually the arguments after a subcommand. Which words
++       are a flag's values depends on what that flag takes, which is known only of a flag which
++       has been read or registered: a `Switch` takes none, a flag one word, and a `variadic`
++       flag every word up to the next flag. So a command reads its flags first, and then asks
++       for its operands. A flag which has not been read takes nothing, and the words after it
++       are operands; every word after a bare `--` is an operand.
++
++       ```scala
++       import soundness.*
++       import backstops.genericErrorMessageBackstop
++       import executives.directExecutive
++       import interpreters.posixInterpreter
++       import systems.javaBaseSystem
++
++       val Run = Subcommand(t"run")
++       val FailFast = Switch(t"fail-fast")
++       val Limit = Flag[Optional[Int]](t"limit")
++
++       def runner(args: List[Text]): Unit = application(args):
++         arguments match
++           case Run() :: rest =>
++             val failFast = FailFast()
++             val limit = Limit()
++             rest.operands.each: operand =>
++               Out.println(operand())
++             Exit.Ok
++
++           case _ =>
++             Exit.Fail(1)
++       ```
++
++       `run --fail-fast Lear` and `run --limit 10 Lear` both print `Lear`. The operands are
++       `Argument`s, each with its position, so a completion can `suggest` for one as an
++       invocation reads it. What a flag takes is the `Interpreter`'s to decide
++       (`Interpreter#uptake`): the greedy interpreters leave fewer operands.
++   refer exoskeleton.arguments
++   refer exoskeleton.Flag
++   refer exoskeleton.interpreters
++
+
+@ 0 1 0 0e01a2e24cc9e42e08c52e52d0536865
++   entry #at   every word which follows a flag, or `Nil` if it is absent or has none
+
+@ 0 3 0 13a174b3630e008c0b0d2f11ccf51f93
++       every occurrence in command-line order. Of each occurrence they are a value joined to
++       the flag (`--key=value`) and as many of the separate words after it as `uptake`
++       allows, which is all of them for `Unset`, the default. Unlike `#at`, an absent flag
++       (`Unset`) is distinguished from one present with no operands (`Nil`), which
++       `Flag#validate` needs to tell a missing flag from a malformed one.
++   entry #operands   the arguments which are no flag's, given how many words each flag takes
++       The words before the first flag, the words each flag leaves, and the words after a
++       bare `--`, in the order they were written. `uptake` answers, for the argument a flag
++       was written as, how many of the separate words after it are its values.
+
+@ 0 2 0 048bdabe921bddac09978c3ca3b68644
++       whether it is `#repeatable` or `#variadic`, a `#description`, and whether it is
++       `#secret` (read but never listed). The type parameter is the operand's type, which may be anything
+
+@ 0 1 0 00eaf243fa386d991cd7db42c4708fc0
++   entry .apply   declares a flag: `Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
+
+@ 0 1 0 02d23848e62ba32a006ad5cb5db8b85f
++       without ever listing or completing it; `variadic = true` has one occurrence take
++       every word up to the next flag.
+
+@ 1 0 0 150ebfd199270ca01beb82087ed9a32d
++   entry #variadic   whether one occurrence of the flag takes every word up to the next flag
++       A flag given several values is one of two things, or both. A `repeatable` flag appears
++       once for each, taking one word each time (`--tag a --tag b`); a `variadic` flag takes
++       every word which follows it, up to the next flag or `--` (`--files a b c`). A flag
++       which is neither takes one word, and the words after that are operands. This is what
++       the flag is: the `Interpreter` in scope decides what is made of it.
+
+@ 0 2 0 1bee33b25414cab3070344c417c5e811
++   entry #find   every word which follows a flag, or `Nil`
++   entry #uptake   how many of the separate words after a flag are its values, or `Unset` for all of them
++       The flag says what it is, and `valued` whether its type takes a value at all. The
++       default is the reading as declared: nothing for a switch, every word up to the next
++       flag for a `variadic` flag, and one word for any other. A value joined to its flag
++       (`--key=value`) is the flag's whatever this says, and counts towards it. An
++       interpreter which overrides it changes what every flag of an application takes, as
++       the greedy interpreters do.
++   entry #operands   the arguments which are neither a flag nor the value of one
++       `uptake` answers, for the argument a flag was written as, how many of the separate
++       words after it are its values. A `Cli` supplies it from the flags which have been
++       registered and this interpreter's `#uptake`.
++   entry #locate   the operand arguments a flag takes, or `Unset` if the flag was not given
+
+@ 0 1 0 14fc5a94435144f01161afca04e21187
++       a malformed one. `valued` is whether the flag's type takes a value.
+
+@ 0 4 0 0f2d239a5cfb01f21dc84953e2756bf9
++       The four POSIX interpreters read `--long`, `-s`, `--long=value` and `--long value`,
++       and treat everything after a bare `--` as postpositional. They differ in two ways: how
++       a short flag longer than one letter is read, and what a flag takes of the words which
++       follow it. The first two give each flag what it declares (none for a `Switch`, one
++       word, or every word for a `variadic` flag) and leave the rest as operands; the greedy
++       two give a flag which takes a value every word up to the next flag.
+
+@ 1 0 0 001f10516b4e85b917b3a1bdef40b184
++   entry .posixGreedyInterpreter   as `posixInterpreter`, with a flag which takes a value taking every word up to the next flag
++       However the flag was declared: `--limit 10 Lear` gives `--limit` both words, and
++       leaves no operand. A `Switch` still takes nothing. This is how every flag was read
++       before a flag could say what it takes, and suits a program whose operands all come
++       before its flags.
++   entry .posixGreedyClusteringInterpreter   as `posixClusteringInterpreter`, with a flag which takes a value taking every word up to the next flag
++       The last letter of a cluster takes the words which follow it.

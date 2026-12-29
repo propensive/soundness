@@ -51,8 +51,9 @@ detail
       `Exit`; `completionsExecutive` expects an `Execution` and also answers completion,
       help and `{admin}` requests;
     - an **interpreter** from `interpreters`: `posixInterpreter` reads `--long` and `-s`
-      flags, `posixClusteringInterpreter` additionally reads `-abc` as `-a -b -c`, and
-      `simpleInterpreter` treats every argument as an operand;
+      flags, `posixClusteringInterpreter` additionally reads `-abc` as `-a -b -c`, the two
+      greedy ones give a flag every word up to the next flag, and `simpleInterpreter` treats
+      every argument as an operand;
     - a **backstop** from `backstops`, which turns an exception escaping the body into an
       exit status: `genericErrorMessageBackstop`, `exceptionMessageBackstop`,
       `stackTraceBackstop` or `silentBackstop`.
@@ -230,8 +231,10 @@ entry .Cli   the context of one command-line invocation: its arguments, environm
   entry #login   the user who ran the command: a `Login` with the username and, if known, the `UserId`
   entry #register   records that the code consulted a flag, with its operand's `Discoverable` and placeholder
       Every read of a `Flag` or `Setting` calls this, so a flag the program checks is a flag
-      a `Completion` offers. A flag declared `secret = true` is consulted but never recorded.
-      No-op on an `Invocation`.
+      a `Completion` offers. A flag declared `secret = true` is consulted but never offered.
+      Every `Cli` keeps the flag, and whether its type takes a value (it does where `operand`
+      names one), which is how `#operands` tells a flag's values from the operands after
+      them; an override calls `super.register`.
   entry #record   records the exit statuses an `execute` block can return
       Called by `execute` with the `Status.Admissible` list reified from the block's result
       type, so a `Completion` and a `Help` probe learn the statuses without running the
@@ -246,10 +249,14 @@ entry .Cli   the context of one command-line invocation: its arguments, environm
   entry #fault   records that a flag was given but its operand could not be decoded, with the reason
       Like `#demand`, faults are accrued for `execute` to report together, and never
       preclude completions. `Flag#validate` is what calls it.
-  entry #locate   the raw operand arguments of a flag, or `Unset` if the flag was not given at all
+  entry #locate   the operand arguments a flag takes, or `Unset` if the flag was not given at all
       Distinguishes a flag present with a malformed operand from one that is missing, which
       `Flag#validate` needs; defaults to `Unset` on the trait, and both implementations
-      delegate to the `Interpreter`.
+      delegate to the `Interpreter`, which gives the words the flag takes and no more.
+  entry #operands   the arguments among those given which are neither a flag nor a flag's value
+      What the `operands` extension asks. Both implementations ask the `Interpreter`, telling
+      it what each registered flag takes; a flag which was never registered takes nothing.
+      On the trait, every argument given is an operand.
   entry #explain   attaches a paragraph of help to the current subcommand section
       The `update` function receives the prior explanation as a named context value
       (`prior`) and returns the new one; the top-level `explain` is the usual way to call it.
@@ -569,6 +576,47 @@ entry .Argument   one word of the command line, with its position, its cursor an
       option's suggestion, marked as an operand value so the help tree does not descend into
       them, and returns the option whose text equals this argument's, or `Unset`.
 
+entry .operands   the arguments among a list which are neither a flag nor the value of one
+  detail
+      An extension on `List[Argument]`, usually the arguments after a subcommand. Which words
+      are a flag's values depends on what that flag takes, which is known only of a flag which
+      has been read or registered: a `Switch` takes none, a flag one word, and a `variadic`
+      flag every word up to the next flag. So a command reads its flags first, and then asks
+      for its operands. A flag which has not been read takes nothing, and the words after it
+      are operands; every word after a bare `--` is an operand.
+
+      ```scala
+      import soundness.*
+      import backstops.genericErrorMessageBackstop
+      import executives.directExecutive
+      import interpreters.posixInterpreter
+      import systems.javaBaseSystem
+
+      val Run = Subcommand(t"run")
+      val FailFast = Switch(t"fail-fast")
+      val Limit = Flag[Optional[Int]](t"limit")
+
+      def runner(args: List[Text]): Unit = application(args):
+        arguments match
+          case Run() :: rest =>
+            val failFast = FailFast()
+            val limit = Limit()
+            rest.operands.each: operand =>
+              Out.println(operand())
+            Exit.Ok
+
+          case _ =>
+            Exit.Fail(1)
+      ```
+
+      `run --fail-fast Lear` and `run --limit 10 Lear` both print `Lear`. The operands are
+      `Argument`s, each with its position, so a completion can `suggest` for one as an
+      invocation reads it. What a flag takes is the `Interpreter`'s to decide
+      (`Interpreter#uptake`): the greedy interpreters leave fewer operands.
+  refer exoskeleton.arguments
+  refer exoskeleton.Flag
+  refer exoskeleton.interpreters
+
 entry .Commandline   the interpreted structure of the arguments: positionals, flags with their operands, and the focus
   detail
       The `Topic` of the two POSIX interpreters. `#positional` holds the words before the
@@ -593,12 +641,18 @@ entry .Commandline   the interpreted structure of the arguments: positionals, fl
   entry #parameters   each flag word, in its format, mapped to the operand words which followed it
   entry #postpositional   the words after a bare `--`, never read as flags
   entry #focus   the flag the cursor belongs to, if this is a completion request
-  entry #at   a flag's operand arguments, or `Nil` if it is absent or has none
+  entry #at   every word which follows a flag, or `Nil` if it is absent or has none
   entry #locate   a flag's operand arguments, or `Unset` if the flag was not given
       The operands of the flag's first occurrence, or, for a flag declared `repeatable`, of
-      every occurrence in command-line order. Unlike `#at`, an absent flag (`Unset`) is
-      distinguished from one present with no operands (`Nil`), which `Flag#validate` needs
-      to tell a missing flag from a malformed one.
+      every occurrence in command-line order. Of each occurrence they are a value joined to
+      the flag (`--key=value`) and as many of the separate words after it as `uptake`
+      allows, which is all of them for `Unset`, the default. Unlike `#at`, an absent flag
+      (`Unset`) is distinguished from one present with no operands (`Nil`), which
+      `Flag#validate` needs to tell a missing flag from a malformed one.
+  entry #operands   the arguments which are no flag's, given how many words each flag takes
+      The words before the first flag, the words each flag leaves, and the words after a
+      bare `--`, in the order they were written. `uptake` answers, for the argument a flag
+      was written as, how many of the separate words after it are its values.
   entry #read   reads a flag's operands as a type, registering the flag on the `Cli` as it does
       Needs an `Interpretable` for the operand type and a `Discoverable` for its completions;
       the interpretation runs under `safely`, so a malformed operand reads as `Unset`.
@@ -690,8 +744,8 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
       `Flag[Int](t"jobs", aliases = List('j'))` declares a flag; applying it reads the flag
       from the `Cli` in scope. The declaration carries everything help and completions need:
       the `#name` (a `Text` for `--long`, a `Char` for `-s`), `#aliases` in either form,
-      whether it is `#repeatable`, a `#description`, and whether it is `#secret` (read but
-      never listed). The type parameter is the operand's type, which may be anything
+      whether it is `#repeatable` or `#variadic`, a `#description`, and whether it is
+      `#secret` (read but never listed). The type parameter is the operand's type, which may be anything
       `Interpretable` — any type `Decodable in Text` is, through `Interpretable.decoder` —
       and defaults to `Text`.
 
@@ -763,12 +817,13 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
   refer exoskeleton.Prospective
   refer exoskeleton.Requisite
   refer exoskeleton.execute
-  entry .apply   declares a flag: `Flag[Int](t"jobs", repeatable, aliases, description, secret)`
+  entry .apply   declares a flag: `Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
       The type parameter is the operand type, `Text` by default (the `Defaulting` evidence
       is erased). `name` is a `Text` for a long flag or a `Char` for a short one; `aliases`
       may mix both; `repeatable = true` lets the flag appear more than once, and its
       operands then read together through a `List` topic; `secret = true` reads the flag
-      without ever listing or completing it.
+      without ever listing or completing it; `variadic = true` has one occurrence take
+      every word up to the next flag.
 
       ```scala
       import soundness.*
@@ -790,6 +845,12 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
   entry #aliases   the other names the flag answers to, long or short
   entry #description   the help text, shown by help, manpages and the shells which show descriptions
   entry #secret   whether the flag is read but never listed, completed or documented
+  entry #variadic   whether one occurrence of the flag takes every word up to the next flag
+      A flag given several values is one of two things, or both. A `repeatable` flag appears
+      once for each, taking one word each time (`--tag a --tag b`); a `variadic` flag takes
+      every word which follows it, up to the next flag or `--` (`--files a b c`). A flag
+      which is neither takes one word, and the words after that are operands. This is what
+      the flag is: the `Interpreter` in scope decides what is made of it.
   entry #apply   reads the flag: its `Optional` value with `Effectful` in scope, a `Prospective` handle without
       Registers the flag on the `Cli`, with the `Discoverable` in scope for its operand type
       (`Discoverable.noSuggestions` by default) and the operand name its `Interpretable`
@@ -1104,11 +1165,22 @@ entry .Interpreter   the policy which turns the flat argument list into flags, o
   entry #Topic   the interpreted form of the arguments
   entry #interpret   interprets the arguments into the topic
   entry #focus   the flag the cursor belongs to in a completion request, if any
-  entry #find   a flag's operand arguments, or `Nil`
-  entry #locate   a flag's operand arguments, or `Unset` if the flag was not given
+  entry #find   every word which follows a flag, or `Nil`
+  entry #uptake   how many of the separate words after a flag are its values, or `Unset` for all of them
+      The flag says what it is, and `valued` whether its type takes a value at all. The
+      default is the reading as declared: nothing for a switch, every word up to the next
+      flag for a `variadic` flag, and one word for any other. A value joined to its flag
+      (`--key=value`) is the flag's whatever this says, and counts towards it. An
+      interpreter which overrides it changes what every flag of an application takes, as
+      the greedy interpreters do.
+  entry #operands   the arguments which are neither a flag nor the value of one
+      `uptake` answers, for the argument a flag was written as, how many of the separate
+      words after it are its values. A `Cli` supplies it from the flags which have been
+      registered and this interpreter's `#uptake`.
+  entry #locate   the operand arguments a flag takes, or `Unset` if the flag was not given
       Defaulted to `Unset` for interpreters which cannot make the distinction; the POSIX
       interpreters override it, which is what lets `Flag#validate` tell a missing flag from
-      a malformed one.
+      a malformed one. `valued` is whether the flag's type takes a value.
   entry #read   reads a flag's operands as a type, registering the flag on the `Cli`
 
 entry .interpreters   the standard interpreters, each a given to import by name
@@ -1118,10 +1190,12 @@ entry .interpreters   the standard interpreters, each a given to import by name
       import interpreters.posixInterpreter
       ```
 
-      Both POSIX interpreters read `--long`, `-s`, `--long=value` and `--long value`,
-      treat everything after a bare `--` as postpositional, and take the operands of a
-      flag to be the words up to the next flag; they differ only in how a short flag longer
-      than one letter is read.
+      The four POSIX interpreters read `--long`, `-s`, `--long=value` and `--long value`,
+      and treat everything after a bare `--` as postpositional. They differ in two ways: how
+      a short flag longer than one letter is read, and what a flag takes of the words which
+      follow it. The first two give each flag what it declares (none for a `Switch`, one
+      word, or every word for a `variadic` flag) and leave the rest as operands; the greedy
+      two give a flag which takes a value every word up to the next flag.
 
       ```scala
       import soundness.*
@@ -1137,6 +1211,13 @@ entry .interpreters   the standard interpreters, each a given to import by name
   entry .posixClusteringInterpreter   as `posixInterpreter`, but `-abc` is `-a -b -c`, with the last letter taking the operand
       A two-character short flag is unchanged; a long flag is never treated as a cluster.
       Completing inside a cluster extends it, so choosing `-c` at `-ab` gives `-abc`.
+  entry .posixGreedyInterpreter   as `posixInterpreter`, with a flag which takes a value taking every word up to the next flag
+      However the flag was declared: `--limit 10 Lear` gives `--limit` both words, and
+      leaves no operand. A `Switch` still takes nothing. This is how every flag was read
+      before a flag could say what it takes, and suits a program whose operands all come
+      before its flags.
+  entry .posixGreedyClusteringInterpreter   as `posixClusteringInterpreter`, with a flag which takes a value taking every word up to the next flag
+      The last letter of a cluster takes the words which follow it.
   entry .simpleInterpreter   every argument is an operand: no flags are read, and every flag reads as `Unset`
       For a program which handles its words itself; `focus` and `locate` give nothing, so
       no flag completes.

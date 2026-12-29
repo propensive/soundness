@@ -1407,11 +1407,13 @@ entry .GarbageCollection   one run of the JVM's collector: `Vm.intercept[Garbage
   entry #after   the used bytes of every pool after the collection, summed
   entry #reduction   how many bytes the collection freed: `before - after`
 
-entry .Heap   the JVM heap, as the bytes in use
+entry .Heap   the JVM heap, as the bytes in use and the most it may grow to
   detail
       In `parasite.jvm`. `Heap.used` sums the used bytes of every heap memory pool reported by
-      the JVM's management beans.
+      the JVM's management beans. `Heap.limit` is the most the heap may grow to, which is
+      what `-Xmx` sets.
   entry .used   the bytes currently in use across the heap's memory pools
+  entry .limit   the most memory the heap may grow to, or `Unset` where the VM sets no limit
 
 entry .threads   the threading models, each a `Threading` given to import by name
   detail

@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 1f5890285a8ab6d913a266dd88c37ac5
++ entry .Heap   the JVM heap, as the bytes in use and the most it may grow to
+
+@ 0 1 0 1610aeb19238c7c508b3a53ce5c1a944
++       the JVM's management beans. `Heap.limit` is the most the heap may grow to, which is
++       what `-Xmx` sets.
+
+@ 1 0 0 0ee1a9bd2beaf0ec13000d4d82cb4d1d
++   entry .limit   the most memory the heap may grow to, or `Unset` where the VM sets no limit

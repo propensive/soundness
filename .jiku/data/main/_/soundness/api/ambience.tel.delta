@@ -1,0 +1,40 @@
+jiku 2 release
+
+@ 0 1 0 094804a0177fb1da0803d726eb986741
++ entry .System   the system properties, as a contextual value, and the platform and machine read from them
+
+@ 2 0 0 06740d7a390e4b0a1c40d6ea825560e8
++       A `System` also answers for its machine: `System.processors`, `System.hostname` and
++       `System.load`. `javaBaseSystem` asks the platform; a `System` which says nothing of
++       them has one processor, no hostname and no load average.
++
+
+@ 1 0 0 00253cc6b6612ab802e2bb0473c6e743
++   entry .processors   how many processors the program may use, as the `System` in scope has it
++   entry .load   the load average of the last minute, or `Unset` where the `System` knows none
++       The average, over the last minute, of how many processes were running or waiting to
++       run. `javaBaseSystem` has none on a platform which keeps none, such as Windows, nor on
++       Scala.js or WASI.
++   entry .hostname   the name the machine goes by, as a type which represents a hostname, or `Unset`
++       The type argument is any type `Instantiable across Hostnames from Text`, which is what
++       makes the name into it, and may refuse it. Urticose's `Hostname` is one, by an import:
++
++       ```scala
++       import soundness.*
++       import hostnameInterfaces.soundnessHostname
++       import strategies.throwUnsafely
++       import systems.javaBaseSystem
++
++       val host: Optional[Hostname] = System.hostname[Hostname]
++       val processors: Int = System.processors
++       val load: Optional[Double] = System.load
++       ```
++   entry #processors   how many processors the program may use: `1` unless the system says otherwise
++   entry #hostname   the name the machine goes by, as text: `Unset` unless the system says otherwise
++   entry #load   the load average of the last minute: `Unset` unless the system says otherwise
+
+@ 0 1 0 1f6600e58a1f88d91f3556eebbdd6e9e
++   entry .javaBaseSystem   the JVM's properties, from `java.lang.System.getProperty`, and the machine as the platform has it
++       The processor count is the runtime's (`1` on Scala.js). The hostname and the load
++       average are asked of the JVM (`InetAddress` and `java.lang.management`) or, on Scala
++       Native, of the C library; neither is known on Scala.js or WASI.
