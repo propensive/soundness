@@ -1,72 +1,11 @@
 jiku 2 release
 
-@ 0 1 0 1797216d97907d9c14db6dc866393c45
-+     Everything is exported to the `soundness` umbrella except `Root`, `Spawnable`, `ThreadSupervisor` and
+@ 0 1 0 1f5890285a8ab6d913a266dd88c37ac5
++ entry .Heap   the JVM heap, as the bytes in use and the most it may grow to
 
-@ 0 2 0 18906a1569b9502b079814b3974801f6
-+       are `Supervisor.Platform`, `Supervisor.Stack`, `Supervisor.Virtual`, `Supervisor.Adaptive`,
-+       `Supervisor.Pooled` and `Supervisor.Javascript`, each the value a `threads` given hands out.
+@ 0 1 0 1610aeb19238c7c508b3a53ce5c1a944
++       the JVM's management beans. `Heap.limit` is the most the heap may grow to, which is
++       what `-Xmx` sets.
 
-@ 2 0 0 0d2a4c967384d40a1a07aea5bd9ff72b
-+   entry .Stack   runs each task on a new platform thread with a stack of a given size
-+       `Supervisor.Stack(stack)` takes the size as a `Memory`, for work which recurses deeply.
-+       The size is a request, which the runtime may round or ignore. Named `stack`; made by
-+       `threads.stackThreads`.
-+
-
-@ 0 31 0 08756a74314cf68408841a44929d3f4e
-
-@ 2 0 0 00d6a6834446cc66078cf8d9370a4380
-+ entry .PlatformSupervisors   the supervisors which differ by platform, mixed into `Supervisor`'s companion
-+   hidden
-+   detail
-+       Not referred to by name: `object Supervisor` extends this trait, so its three objects are
-+       `Supervisor.Virtual`, `Supervisor.Adaptive` and `Supervisor.Pooled` on every platform.
-+       The JVM's declares them over Loom's virtual threads; Scala Native compiles a twin whose
-+       objects have the same names and fork platform threads, since there is no Loom there.
-+   refer parasite.Supervisor
-+   refer parasite.threads
-+   entry #Virtual   runs each task on a virtual thread (JVM) or a platform thread (Native)
-+       On the JVM, `fork` is `Thread.ofVirtual().start(…)`: a Loom virtual thread, cheap enough
-+       to spawn in great numbers, which needs Java 21. Where there is no Loom it forks a
-+       platform thread: on a virtual machine which has none (an older JVM, or Android's, which
-+       is asked once), and on Scala Native, where the object exists under the same name. So code
-+       written for `threads.virtualThreads` runs on all of them: the request is for cheap
-+       concurrency, honored with the cheapest available. Named `virtual`.
-+   entry #Adaptive   virtual threads where the JVM has them, platform threads otherwise
-+       Forks as `Supervisor.Virtual` does, which probes once with a no-op virtual thread and
-+       forks platform threads if that threw `UnsupportedOperationException`, or if the virtual
-+       machine has no such method; only those deterministic outcomes are cached, so a transient
-+       failure cannot pin the process to platform threads. What an application which cannot
-+       dictate its JVM should use, through `threads.adaptiveThreads`. On Scala Native it forks
-+       platform threads, exactly as a pre-Loom JVM would. Named `adaptive`.
-+   entry #Pooled   runs tasks on a pool of reusable carrier threads
-+       The `Supervisor.Pooling` instance, selected by `threads.pooledThreads`. On the JVM its
-+       carriers are virtual threads, so a task which blocks its carrier costs nothing more than a
-+       parked virtual thread; on Scala Native, and on a virtual machine with no Loom, they are
-+       platform threads, where reusing a thread across tasks is the only way a task can cost
-+       less than a thread start, so the saving is larger still, and a task which blocks holds a
-+       platform thread until it continues. Named `pooled`.
-+
-
-@ 0 2 0 1dfd3dd58aaca0d115e54a7fac38fd7e
-+       self-wakeable. `Promise` keeps its waiters by their `serial` numbers, and two handles on
-+       the same thread share one.
-
-@ 0 1 0 1df8e9533e6bc0790b2f9dacf5bf9fe1
-+         `LockSupport.unpark(thread)`. Two `Threaded` strands on one thread are one waiter,
-
-@ 0 2 0 15c6fe6b40a37e8d12b7b0b92c41df9d
-+       when its parent's body completes, by what it does with `Monitor#delegate`: the three of the
-+       `probates` package await it, cancel it or panic. `trap`
-
-@ 0 1 0 002e3e45e24f9dd11f1f3670a501b41f
-+       action must not reference the value, or it is never collected. Canceling the `Hook`
-
-@ 1 0 0 1b662a43481376320e40686d2a050c91
-+   entry .stackThreads   each task on a platform thread with a stack of a given size: `Supervisor.Stack`
-+       A method and not a given, since it takes the size: bind its result for a `supervise`
-+       block, as `given Threading = threads.stackThreads(256.mib)`.
-
-@ 0 1 0 107ac79c188cb83408f298e7dfbafcf7
-+ entry .probates   the three completion policies, each a `Probate` given to import by name
+@ 1 0 0 0ee1a9bd2beaf0ec13000d4d82cb4d1d
++   entry .limit   the most memory the heap may grow to, or `Unset` where the VM sets no limit

@@ -106,7 +106,13 @@ extends Cli:
       case Argument.Format.FlagSuffix        => focusPosition.let(_.z > Sec).or(true)
 
   override def register(flag: Flag, discoverable: Discoverable, operand: Optional[Text]): Unit =
+    // Recorded for every flag, a secret one too: it is left out of what is offered, but it
+    // takes its values all the same.
+    super.register(flag, discoverable, operand)
     val operands = interpreter.find(parameters, flag)
+
+    // How many of the words after the flag are its values, each of which is completed as one.
+    val reach: Optional[Int] = interpreter.uptake(flag, operand.present)
 
     interpreter.focus(parameters).let: argument =>
       // The partially-typed operand text is passed for the `Discoverable` to resolve. In the
@@ -117,7 +123,9 @@ extends Cli:
         val allSuggestions = discoverable.discover(argument(), tab)
         if !allSuggestions.nil then cursorSuggestions0() = allSuggestions
 
-      if flag.matches(argument) && currentArgument == argument.position + 1 then
+      val distance: Int = currentArgument - argument.position
+
+      if flag.matches(argument) && distance >= 1 && reach.lay(true)(distance <= _) then
         val operand = operands.seek(_.position == currentArgument).let(_()).or(t"")
         val allSuggestions = discoverable.discover(operand, tab)
         if !allSuggestions.nil then cursorSuggestions0() = allSuggestions
@@ -139,7 +147,13 @@ extends Cli:
     if !flag.secret then requiredFlags(_.add(flag))
 
   override def locate(flag: Flag): Optional[List[Argument]] =
-    interpreter.locate(parameters, flag)
+    interpreter.locate(parameters, flag, valued(flag))
+
+  override def operands(arguments: List[Argument]): List[Argument] =
+    val positions: List[Int] = arguments.map(_.position)
+
+    interpreter.operands(parameters, uptake(interpreter)).filter: argument =>
+      positions.has(argument.position)
 
   override def explain(update: (Optional[Text] aka "prior") ?=> Optional[Text]): Unit =
     explanation0() = update(using explanation.aka["prior"])

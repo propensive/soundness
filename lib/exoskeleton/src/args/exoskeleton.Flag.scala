@@ -44,6 +44,7 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import vacuous.*
 
 object Flag:
@@ -77,15 +78,16 @@ object Flag:
   // The `Showable` shows the flag's canonical form alone, which is what a usage message needs;
   // inspection keeps that form as the leading field — it is how the flag is written on a
   // command line — and adds the state which decides how the flag is parsed and listed: its
-  // aliases, in the same form, and whether it is repeatable or secret. The description is the
-  // help text, so it is shown as an inspected `Text`.
+  // aliases, in the same form, and whether it is repeatable, variadic or secret. The description
+  // is the help text, so it is shown as an inspected `Text`.
   given inspectable: [flag <: Flag] => flag is Inspectable = flag =>
     val names: List[Text] = flag.aliases.map(serialize(_))
     val aliases: Text = t"[${names.join(t", ")}]"
     val description = flag.description.lay(t"○")(_.inspect)
 
     val fields =
-      t"aliases:$aliases ╱ repeatable:${flag.repeatable.inspect} ╱ secret:${flag.secret.inspect}"
+      t"aliases:$aliases ╱ repeatable:${flag.repeatable.inspect} ╱ " +
+        t"variadic:${flag.variadic.inspect} ╱ secret:${flag.secret.inspect}"
 
     t"Flag(${serialize(flag.name)} ╱ $fields ╱ description:$description)"
 
@@ -95,20 +97,27 @@ object Flag:
       repeatable:  Boolean           = false,
       aliases:     List[Text | Char] = Nil,
       description: Optional[Text]    = Unset,
-      secret:      Boolean           = false )
+      secret:      Boolean           = false,
+      variadic:    Boolean           = false )
     ( using erased defaulting: topic is Defaulting to Text )
   :   Flag of topic =
 
-    new Flag(name, repeatable, aliases, description, secret):
+    new Flag(name, repeatable, aliases, description, secret, variadic):
       type Topic = topic
 
 
+// A flag which is given several values may be either of two things, or both. A `repeatable`
+// flag may appear more than once, and takes one word each time (`--tag a --tag b`); a `variadic`
+// one takes every word which follows an occurrence of it, up to the next flag or `--`
+// (`--files a b c`). That is what the flag is; how many words an application's flags take is
+// decided by its `Interpreter`, which is handed this declaration (`Interpreter#uptake`).
 case class Flag
   ( name:        Text | Char,
     repeatable:  Boolean,
     aliases:     List[Text | Char],
     description: Optional[Text],
-    secret:      Boolean )
+    secret:      Boolean,
+    variadic:    Boolean )
 extends Topical derives Discernible:
   def suggest(using interpretable: Topic is Interpretable, discoverable: Topic is Discoverable)
     ( using cli: Cli )

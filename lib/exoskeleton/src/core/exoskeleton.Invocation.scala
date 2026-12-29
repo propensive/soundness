@@ -72,7 +72,13 @@ extends Cli, Stdio:
   def faults: List[(Flag, Text)] = faultedFlags().reverse.distinct
 
   override def locate(flag: Flag): Optional[List[Argument]] =
-    interpreter.locate(parameters, flag)
+    interpreter.locate(parameters, flag, valued(flag))
+
+  override def operands(arguments: List[Argument]): List[Argument] =
+    val positions: List[Int] = arguments.map(_.position)
+
+    interpreter.operands(parameters, uptake(interpreter)).filter: argument =>
+      positions.has(argument.position)
 
   override def matched(argument: Argument): Unit =
     matchedArguments.since(argument :: _).unit

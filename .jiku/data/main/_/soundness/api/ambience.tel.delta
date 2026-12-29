@@ -1,53 +1,40 @@
 jiku 2 release
 
-@ 0 1 0 1421db935bab627c192b3644a87ea3f1
-+       should decode to, through an `Environment.Variable` instance for that name and type. `Environment.Variable`'s
+@ 0 1 0 094804a0177fb1da0803d726eb986741
++ entry .System   the system properties, as a contextual value, and the platform and machine read from them
 
-@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
-+         A property name which is a Scala keyword, such as `class` in `java.class.path`, is
-+         written in backticks.
-+     refer ambience.System
-+     entry .apply   makes a `System.Property` instance from a function on the property's text
-+         `System.Property[name, T](text => …)` is the instance which decodes a defined property with the
-+         function and panics if it is undefined; it is how the companion's fixed-type instances
-+         are written, and how a program declares the type of a property of its own.
-+     entry .generic   any property, as its raw text; raises `System.Property.Error` if undefined
-+     entry .decoder   any property, decoded to a type which is `Decodable in Text`; raises `System.Property.Error` if undefined
-+     entry .javaHome   `java.home`, as a path of any type
-+     entry .javaVersion   `java.version`, as text
-+     entry .javaVendor   `java.vendor`, as text
-+     entry .javaVendorUrl   `java.vendor.url`, as text
-+     entry .javaRuntimeVersion   `java.runtime.version`, as text (`21.0.2+13-LTS`); raises `System.Property.Error` if undefined
-+     entry .javaClassVersion   `java.class.version`, as the major class-file version (`65` for Java 21)
-+         The property is a decimal such as `65.0`; its integer part is what is wanted. Raises
-+         `System.Property.Error` if the property is undefined or does not parse.
-+     entry .fileSeparator   `file.separator`, as a `Char`
-+     entry .pathSeparator   `path.separator`, as a `Char`
-+     entry .lineSeparator   `line.separator`, as text
-+     entry .userName   `user.name`, as text
-+     entry .userHome   `user.home`, as a path of any type
-+     entry .userDir   `user.dir`, as a path of any type
-+     entry .osName   `os.name`, as text; `System.os` decodes it as an `Os`
-+     entry .osVersion   `os.version`, as text
-+     entry .osArch   `os.arch`, as an `Architecture`
-+     entry .Access   a partly-written dotted property name, extended by member access and read by application
-+       detail
-+           `System.properties.user` is a `System.Property.Access["user"]`; `.home` extends it to
-+           `System.Property.Access["user.home"]`, and `[Text]()` reads it. The name is carried in the
-+           type, so the `System.Property` instance is chosen by the full dotted name at compiletime.
-+       entry #selectDynamic   extends the name by one dotted segment
-+       entry #applyDynamic   extends the name by one segment and reads the property in a single step
-+       entry #property   the dotted property name written so far, as a string
-+       entry #apply   reads the named property from the `System` in scope, decoded to the type argument
-+     entry .Error   raised when a property which was read is not defined
-+       detail
-+           Error `↯/s.62.1`: _the system property `property` was not defined_. Raised by the `generic`
-+           and `decoder` instances, and by `javaRuntimeVersion` and `javaClassVersion`, through
-+           the `Tactic[System.Property.Error]` in scope; also by other libraries which read a property
-+           they need, such as `LocalClasspath` reading `path.separator`.
-+       entry #property   the dotted name of the property which was not defined
-+     entry #read   decodes a property's optional text, given its name, to the instance's type
-+     entry #Self   the property's name, as a literal string type
+@ 2 0 0 06740d7a390e4b0a1c40d6ea825560e8
++       A `System` also answers for its machine: `System.processors`, `System.hostname` and
++       `System.load`. `javaBaseSystem` asks the platform; a `System` which says nothing of
++       them has one processor, no hostname and no load average.
++
 
-@ 0 1 0 095fefbb7a7a6bd50a6b0cbfb046797c
-+       `java.io.tmpdir`, `systemTemporaryDirectory` the same property but requires a `System` in
+@ 1 0 0 00253cc6b6612ab802e2bb0473c6e743
++   entry .processors   how many processors the program may use, as the `System` in scope has it
++   entry .load   the load average of the last minute, or `Unset` where the `System` knows none
++       The average, over the last minute, of how many processes were running or waiting to
++       run. `javaBaseSystem` has none on a platform which keeps none, such as Windows, nor on
++       Scala.js or WASI.
++   entry .hostname   the name the machine goes by, as a type which represents a hostname, or `Unset`
++       The type argument is any type `Instantiable across Hostnames from Text`, which is what
++       makes the name into it, and may refuse it. Urticose's `Hostname` is one, by an import:
++
++       ```scala
++       import soundness.*
++       import hostnameInterfaces.soundnessHostname
++       import strategies.throwUnsafely
++       import systems.javaBaseSystem
++
++       val host: Optional[Hostname] = System.hostname[Hostname]
++       val processors: Int = System.processors
++       val load: Optional[Double] = System.load
++       ```
++   entry #processors   how many processors the program may use: `1` unless the system says otherwise
++   entry #hostname   the name the machine goes by, as text: `Unset` unless the system says otherwise
++   entry #load   the load average of the last minute: `Unset` unless the system says otherwise
+
+@ 0 1 0 1f6600e58a1f88d91f3556eebbdd6e9e
++   entry .javaBaseSystem   the JVM's properties, from `java.lang.System.getProperty`, and the machine as the platform has it
++       The processor count is the runtime's (`1` on Scala.js). The hostname and the load
++       average are asked of the JVM (`InetAddress` and `java.lang.management`) or, on Scala
++       Native, of the C library; neither is known on Scala.js or WASI.

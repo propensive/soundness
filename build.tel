@@ -405,8 +405,16 @@ project ambience
 
   module core
     source lib/ambience/src/core/*.scala
+    source lib/ambience/src/core-jvm/*.scala
     include serpentine/core
-    universe jvm sjsir nir
+    include anticipation/net
+    universe jvm
+    universe sjsir
+      omit lib/ambience/src/core-jvm/*.scala
+      source lib/ambience/src/core-js/*.scala
+    universe nir
+      omit lib/ambience/src/core-jvm/*.scala
+      source lib/ambience/src/core-native/*.scala
 
   module wasi
     use library prelude
@@ -971,6 +979,7 @@ project caesura
     include escritoire/core
     include panopticon/core
     include hellenism/core
+    include parasite/core
     universe jvm sjsir nir
 
   module http

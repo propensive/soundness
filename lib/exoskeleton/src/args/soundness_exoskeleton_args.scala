@@ -35,9 +35,11 @@ package soundness
 export
   exoskeleton
   . { Argument, arguments, Cli, CommandGroup, Commandline, Discoverable, Effectful, effectful,
-      Flag, Interpretable, Interpreter, Login, Prospective,
+      Flag, Interpretable, Interpreter, Login, operands, Prospective,
       Requisite, Setting, Shell, Speculative, Status, Subcommand, Suggestible, Suggestion, Switch,
       UserId }
 
 package interpreters:
-  export exoskeleton.interpreters.{posixInterpreter, posixClusteringInterpreter, simpleInterpreter}
+  export exoskeleton.interpreters
+  . { posixClusteringInterpreter, posixGreedyClusteringInterpreter, posixGreedyInterpreter,
+      posixInterpreter, simpleInterpreter }

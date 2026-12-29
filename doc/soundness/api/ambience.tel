@@ -273,11 +273,15 @@ entry .variables   runs a block with named variables laid over the environment i
       argument name is converted from camel case to upper snake case, and the block receives
       the extended `Environment` as a context parameter.
 
-entry .System   the system properties, as a contextual value, and the platform read from them
+entry .System   the system properties, as a contextual value, and the platform and machine read from them
   detail
       A `System` answers a property's name with its text, or `Unset`; the JVM's own is
       `systems.javaBaseSystem`, imported by name, and `systems.emptySystem` defines nothing.
       A lambda from name to `Optional[Text]` is a `System` for a test.
+
+      A `System` also answers for its machine: `System.processors`, `System.hostname` and
+      `System.load`. `javaBaseSystem` asks the platform; a `System` which says nothing of
+      them has one processor, no hostname and no load average.
 
       Properties are read through `.properties`, with the dotted name written as a path of
       members ending in an application whose type argument says what the value decodes to:
@@ -310,6 +314,28 @@ entry .System   the system properties, as a contextual value, and the platform r
   refer ambience.Os
   refer ambience.Architecture
   entry .os   the running operating system, decoded from the `os.name` property
+  entry .processors   how many processors the program may use, as the `System` in scope has it
+  entry .load   the load average of the last minute, or `Unset` where the `System` knows none
+      The average, over the last minute, of how many processes were running or waiting to
+      run. `javaBaseSystem` has none on a platform which keeps none, such as Windows, nor on
+      Scala.js or WASI.
+  entry .hostname   the name the machine goes by, as a type which represents a hostname, or `Unset`
+      The type argument is any type `Instantiable across Hostnames from Text`, which is what
+      makes the name into it, and may refuse it. Urticose's `Hostname` is one, by an import:
+
+      ```scala
+      import soundness.*
+      import hostnameInterfaces.soundnessHostname
+      import strategies.throwUnsafely
+      import systems.javaBaseSystem
+
+      val host: Optional[Hostname] = System.hostname[Hostname]
+      val processors: Int = System.processors
+      val load: Optional[Double] = System.load
+      ```
+  entry #processors   how many processors the program may use: `1` unless the system says otherwise
+  entry #hostname   the name the machine goes by, as text: `Unset` unless the system says otherwise
+  entry #load   the load average of the last minute: `Unset` unless the system says otherwise
       `System.os` reads `os.name` from the `System` in scope and decodes it as an `Os`, so a
       program matches on `Os.MacOs` rather than on the many spellings the property takes. It
       panics, rather than raising, if the property is not defined, as the typed property reads
@@ -798,7 +824,10 @@ entry .systems   the system-property sources to import by name: the JVM's, or an
       import soundness.*
       import systems.javaBaseSystem
       ```
-  entry .javaBaseSystem   the JVM's properties, from `java.lang.System.getProperty`
+  entry .javaBaseSystem   the JVM's properties, from `java.lang.System.getProperty`, and the machine as the platform has it
+      The processor count is the runtime's (`1` on Scala.js). The hostname and the load
+      average are asked of the JVM (`InetAddress` and `java.lang.management`) or, on Scala
+      Native, of the C library; neither is known on Scala.js or WASI.
   entry .emptySystem   a system which defines no properties
       For a test which must not depend on the JVM it runs under: every read is `Unset`, so
       every typed read raises `System.Property.Error` or, for the fixed-type standard properties,

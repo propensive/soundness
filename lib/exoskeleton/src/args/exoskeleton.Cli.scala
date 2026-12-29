@@ -47,6 +47,7 @@ import rudiments.*
 import symbolism.*
 import turbulence.Stdio
 import vacuous.*
+import murmuration.to
 
 object Cli:
   // The request which awaits the log and the request which writes it are different clients of
@@ -99,7 +100,30 @@ extends Console, caps.ExclusiveCapability, WorkingDirectory.Provider, Environmen
   def workingDirectory: WorkingDirectory
   def proceed: Boolean
   def login: Login
-  def register(flag: Flag, discoverable: Discoverable, operand: Optional[Text]): Unit = ()
+
+  // Every flag which has been read or registered, with whether its type takes a value (it
+  // does where it has an operand to name). An interpreter cannot tell a flag's values from
+  // the operands which follow them without it, and nothing else says it: a flag is declared
+  // where it is read, not in a schema.
+  private val registered: Registry.Shared[Flag, Boolean] = Registry.Shared()
+
+  def register(flag: Flag, discoverable: Discoverable, operand: Optional[Text]): Unit =
+    registered(_(flag) = operand.present)
+
+  // Whether the flag's type takes a value, as it was registered; a flag which was not is
+  // taken to, since it is being asked for its value.
+  protected def valued(flag: Flag): Boolean = registered(_.snapshot()).at(flag).or(true)
+
+  // How many of the separate words which follow `key`, the argument a flag was written as,
+  // are its values by the interpreter's reading: nothing, for a flag which was never
+  // registered.
+  protected def uptake(interpreter: Interpreter)(key: Argument): Optional[Int] =
+    registered(_.snapshot()).to[List].seek { (flag, _) => flag.matches(key) }.lay(0):
+      (flag, valued) => interpreter.uptake(flag, valued)
+
+  // The arguments among these which are no flag's (see `operands`, the extension which asks
+  // this): every one of them, for a `Cli` which interprets nothing.
+  def operands(arguments: List[Argument]): List[Argument] = arguments
   def record(statuses: List[Status]): Unit = ()
   def present(flag: Flag): Unit = ()
 

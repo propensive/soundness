@@ -232,6 +232,39 @@ val platform: Optional[Text] = (System.os, System.architecture) match
   case _                                     => Unset
 ```
 
+The `System` answers for the machine itself, too:
+
+```tabular
+column  Method
+column  Gives
+column  When unknown
+row  `System.processors`  how many processors the program may use  `1`
+row  `System.hostname`  the name which the machine goes by  `Unset`
+row  `System.load`  the average, over the last minute, of how many processes were running or waiting to run  `Unset`
+```
+
+A program which decides how much work to start at once reads the first and the last:
+
+```scala
+val processors: Int = System.processors
+val busy: Boolean = System.load.lay(false)(_ > processors.toDouble)
+```
+
+The hostname is made into whichever type represents a hostname, as a path property is made
+into a path. With an import, that is the `Hostname` of
+[network addresses](network-addresses.md), which refuses a name that is not a valid one:
+
+```scala
+import hostnameInterfaces.soundnessHostname
+
+val host: Optional[Hostname] = System.hostname[Hostname]
+```
+
+`javaBaseSystem` asks the platform for each. The load average is `Unset` on a platform which
+keeps none, such as Windows. Neither the hostname nor the load is known on Scala.js or WASI,
+where the processor count is `1`. A fixed `System` in a test says whatever the test needs,
+so the code which schedules work can be run as though on a machine of any size.
+
 The third facet of the platform is the virtual machine itself. `Vm` names it, and is where
 the events which the VM raises are intercepted: its shutdown, an uncaught exception, a garbage
 collection. [Concurrency](concurrency.md) describes `Vm.intercept`.
