@@ -101,7 +101,7 @@ def suite[topic <: Label, report](name: Name[Probing], description: Message)
 // Admits tests which no `Suite` declares statically: those a program makes up as it runs — one
 // per file of a conformance corpus, say — or those run on a `Runner` of the caller's own,
 // outside any suite. Within the block, `test`, `suite` and the rest are declared as usual, at
-// the position of the surrounding `Testable` if there is one, but the beneficence plugin
+// the position of the surrounding `Testable` if there is one, but the compiler plugin
 // leaves them out of the index of tests it writes, so a host learns of them only as they run.
 def impromptu[result](using parent: Testable = Testable.detached)
   ( block: (Testable of Impromptu) ?=> result )

@@ -63,7 +63,7 @@ check-iarray:
 # `deleteOnExit`, which waits for that exit too. Five files cannot use a loan, and delete what
 # they make in a `finally` instead: prescience's staging compiler and abscission's shrinking
 # engine, which galilei is above; sedentary's profiler, whose quoted body runs in a JVM of its
-# own, compiled where galilei's inline code does not resolve; beneficence's compiler plugin,
+# own, compiled where galilei's inline code does not resolve; probably's compiler plugin,
 # whose file beside its target is moved into place rather than thrown away; and querencia's
 # script compiler, a macro which runs in the compiler, below galilei.
 check-scratch:
@@ -71,7 +71,7 @@ check-scratch:
 	  | grep -v '^lib/prescience/src/core/prescience.internal.scala:' \
 	  | grep -v '^lib/abscission/src/scala-3.10/abscission.Shrinker.scala:' \
 	  | grep -v '^lib/sedentary/src/core/sedentary.Profile.scala:' \
-	  | grep -v '^lib/beneficence/src/plugin/beneficence.GivensWriter.scala:' \
+	  | grep -v '^lib/probably/src/plugin/probably.IndexWriter.scala:' \
 	  | grep -v '^lib/querencia/src/core/querencia.internal.scala:'
 
 # The unsafety census: the counts of every rule in .pyrocosm/flare/config.tel, over the sources,

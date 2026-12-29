@@ -30,7 +30,7 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package beneficence
+package probably
 
 import java.io.{BufferedReader, BufferedWriter, File, FileInputStream, FileOutputStream,
     InputStreamReader, OutputStreamWriter}
@@ -41,9 +41,9 @@ import scala.collection.mutable
 
 import dotty.tools.dotc.core.Contexts.*
 
-case class Entry(fqn: String, sourceFile: String)
+object IndexWriter:
+  case class Entry(fqn: String, sourceFile: String)
 
-object GivensWriter:
   private val SourcePrefix = "# source: "
 
   def mergeSuites
@@ -65,7 +65,7 @@ object GivensWriter:
     mergeOne(new File(servicesDir, "probably.Suite"), collected, recompiledSources)
 
   // The index of tests, one file per source file under `META-INF/probably/tests`, named from
-  // the source so that no two modules of an assembly write the same entry: unlike the indexes
+  // the source so that no two modules of an assembly write the same entry: unlike the index
   // above it needs no rule to merge it. A source which declares nothing has no file.
   def writeTests(collected: collection.Map[String, List[String]])(using Context): Unit =
     val outputRoot = outputRootOrNull
@@ -181,13 +181,13 @@ object GivensWriter:
     try
       var first = true
 
-      blocks.foreach: (source, givens) =>
-        if givens.nonEmpty then
+      blocks.foreach: (source, suites) =>
+        if suites.nonEmpty then
           if !first then writer.newLine()
           writer.write(SourcePrefix + source)
           writer.newLine()
 
-          givens.foreach: fqn =>
+          suites.foreach: fqn =>
             writer.write(fqn)
             writer.newLine()
 

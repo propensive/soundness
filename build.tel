@@ -171,7 +171,7 @@ toolchain bare
     unset gatherable-patterns
 
 # A library component: checked against Consequent Style by the flare plugin as it is
-# compiled, with its suites and tests indexed by the beneficence plugin, which this build builds
+# compiled, with its suites and tests indexed by Probably's plugin, which this build builds
 toolchain library
   extend base
   tool scalac
@@ -184,8 +184,8 @@ toolchain library
         set interpolators m;j;x;y;tel
         set gate Unsafe:unsafe
         set strict c.9.1.1
-      component beneficence
-        module beneficence/plugin
+      component probably
+        module probably/plugin
     edge sjsir
       component flare 0.17
         set header etc/header.txt
@@ -195,8 +195,8 @@ toolchain library
         set interpolators m;j;x;y;tel
         set gate Unsafe:unsafe
         set strict c.9.1.1
-      component beneficence
-        module beneficence/plugin
+      component probably
+        module probably/plugin
     edge nir
       component flare 0.17
         set header etc/header.txt
@@ -206,8 +206,8 @@ toolchain library
         set interpolators m;j;x;y;tel
         set gate Unsafe:unsafe
         set strict c.9.1.1
-      component beneficence
-        module beneficence/plugin
+      component probably
+        module probably/plugin
 
 # Proscenium in place of the standard prelude
 toolchain prelude
@@ -231,18 +231,18 @@ toolchain test
     edge jvm
       component larceny
         module larceny/plugin
-      component beneficence
-        module beneficence/plugin
+      component probably
+        module probably/plugin
     edge sjsir
       component larceny
         module larceny/plugin
-      component beneficence
-        module beneficence/plugin
+      component probably
+        module probably/plugin
     edge nir
       component larceny
         module larceny/plugin
-      component beneficence
-        module beneficence/plugin
+      component probably
+        module probably/plugin
 
 # A benchmark, whose rivals are written as their own users write them: comparing with `==`
 toolchain bench
@@ -250,8 +250,8 @@ toolchain bench
   tool scalac
     unset bare-equality
     edge jvm
-      component beneficence
-        module beneficence/plugin
+      component probably
+        module probably/plugin
 
 # A program which is linked to prove that a platform links
 toolchain harness
@@ -279,8 +279,8 @@ toolchain suite
     edge nir
       component larceny
         module larceny/plugin
-      component beneficence
-        module beneficence/plugin
+      component probably
+        module probably/plugin
 
 repository soundness
   origin  https://github.com/propensive/soundness.git
@@ -781,26 +781,6 @@ project baroque
     include core
     include abacist/core
     include mosquito/core
-
-project beneficence
-  description  A compiler plugin which indexes test suites and tests as they compile, for tools to find later
-  use bare
-  host openjdk.org/jdk 17
-
-  module plugin
-    # JVM only: compiler plugin: uses the JVM-only dotty compiler API
-    source lib/beneficence/src/plugin/*.scala
-    source lib/beneficence/res/plugin/** resource
-    require scala-lang.org/scala3-compiler 3.11
-    tool scalac
-      unset bare-equality
-
-  module test
-    use test checked
-    source lib/beneficence/src/test/*.scala
-    include larceny/core
-    include probably/events
-    include plugin
 
 project bitumen
   description  Tar and ar archives as streams of typed entries: read lazily, built as values, archived from a directory
@@ -3660,6 +3640,17 @@ project probably
     tool scalac
       unset bare-equality
 
+  # The compiler plugin which indexes suites and tests as they compile, for a host to list
+  module plugin
+    use bare
+
+    # JVM only: compiler plugin: uses the JVM-only dotty compiler API
+    source lib/probably/src/plugin/*.scala
+    source lib/probably/res/plugin/** resource
+    require scala-lang.org/scala3-compiler 3.11
+    tool scalac
+      unset bare-equality
+
   module test
     use test checked
     source lib/probably/src/test/*.scala
@@ -3667,6 +3658,7 @@ project probably
     include events
     include diagnosis
     include instrument
+    include plugin
     include galilei/jvm
 
 project profanity
@@ -5435,8 +5427,8 @@ project soundness
     universe jvm
       include staged
       include android
-      include beneficence/plugin
       include larceny/core
+      include probably/plugin
       include umbrageous/plugin
       host openjdk.org/jdk 24
     universe sjsir nir
@@ -5459,7 +5451,6 @@ project soundness
     include austronesian/test
     include aviation/test
     include baroque/test
-    include beneficence/test
     include bitumen/test
     include breviloquence/test
     include burdock/test

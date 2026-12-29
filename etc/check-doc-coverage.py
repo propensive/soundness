@@ -27,7 +27,7 @@ Focus Client Server Session Request Response Message Header Body Content Source 
 INTERNAL = {
     'rudiments',      # foundation utilities used by every tutorial; nothing to teach on their own
     'anticipation', 'prepositional', 'proscenium', 'murmuration', 'corpuscular', 'tessellate',
-    'beneficence', 'umbrageous', 'prescience', 'frontier', 'symbolism', 'denominative',
+    'umbrageous', 'prescience', 'frontier', 'symbolism', 'denominative',
     'concordance', 'delicious', 'prophesy', 'stenography', 'wisteria',
     'degustation',    # the TASTy reader; its only tutorial was the LIRA topic, retired by dist-10
 }

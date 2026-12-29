@@ -1344,7 +1344,6 @@ feature compiler-plugin
   title  The compiler plugin
   group compiler-tooling-and-agents
   module umbrageous
-  module beneficence
   summary  the plugin with which Soundness itself is compiled
   platform js no
     cause inherent

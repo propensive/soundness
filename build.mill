@@ -67,8 +67,8 @@ object settings:
   val universalEquality: Set[String] = Set
     ( // Built without Proscenium on the classpath (`BareComponent`), so with no `==` to take
       // the member's place, and comparing the compiler's own names and Java's nulls throughout.
-      "abscission.engine", "anthology.driver", "beneficence.plugin", "frontier.index",
-      "probably.coverage", "probably.instrument",
+      "abscission.engine", "anthology.driver", "frontier.index", "probably.coverage",
+      "probably.instrument", "probably.plugin",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
       "proscenium.universal" )
 
@@ -450,7 +450,7 @@ trait Fork extends CruxScalaModule:
       then mapped.withModule(mapped.module.withOrganization(coursier.core.Organization("io.github.scala-wasm")))
       else mapped
 
-// The beneficence plugin writes `META-INF/services/probably.Suite` into every module that
+// Probably's plugin writes `META-INF/services/probably.Suite` into every module that
 // contributes an entry to it, so each is a per-module *fragment* of a build-wide index: whenever
 // modules are merged into a single jar — an assembly, or a published bundle artifact — the
 // fragments must be concatenated rather than resolved last-one-wins. Every fragment ends with a
@@ -680,7 +680,7 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
     settings.scalaOptions
       ++ Seq(s"-Xplugin:${flareToolchain.plugin().path}")
       ++ flareToolchain.options
-      ++ Seq(s"-Xplugin:${beneficence.plugin.assembly().path}")
+      ++ Seq(s"-Xplugin:${probably.plugin.assembly().path}")
 // A component whose sources are chosen by compiler stream. Soundness is written once and
 // compiles on every stream the fork carries, with one exception: the few modules that reach into
 // *compiler-internal* APIs, which upstream is free to reshape between major versions — 3.10 gave
@@ -777,7 +777,7 @@ trait Internal(dependencies: JavaModule*) extends BaseScalaModule:
     settings.scalaOptions
       ++ Seq(s"-Xplugin:${flareToolchain.plugin().path}")
       ++ flareToolchain.options
-      ++ Seq(s"-Xplugin:${beneficence.plugin.assembly().path}")
+      ++ Seq(s"-Xplugin:${probably.plugin.assembly().path}")
 trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
   def enabled: Boolean = true
   def moduleId: String = moduleDir.last
@@ -806,7 +806,7 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
     checking(settings.scalaOptions)
       ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
       :+ s"-Xplugin:${larceny.plugin.assembly().path}"
-      :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
+      :+ s"-Xplugin:${probably.plugin.assembly().path}"
 // A benchmark may be measured where there is no JVM (`sedentary.Platform`), so its module is
 // told, as a `Scripted` one is, what its dependencies are for Scala.js: those which are built
 // for it, and what crosses values to the staged code there, which no benchmark names itself.
@@ -833,13 +833,13 @@ trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule, Scripted
   // Separation-checked like a library: a benchmark is Soundness code measuring Soundness code,
   // and an unchecked module is a place a capability can leak unnoticed (`safety-6`). A bench
   // whose sources are not yet clean opts down by overriding `checking` (to `identity` for no
-  // checking, or `settings.cc` for capture checking alone), each with its reason. The
-  // beneficence plugin writes the `META-INF/services/probably.Suite` index, which is the ONLY
+  // checking, or `settings.cc` for capture checking alone), each with its reason.
+  // Probably's plugin writes the `META-INF/services/probably.Suite` index, which is the ONLY
   // way fume discovers suites: without it a benchmark assembly is invisible to
   // `fume run`/`fume list`, and there is no main class to fall back on.
   def checking: Seq[String] => Seq[String] = settings.sep
   override def scalacOptions = Task:
-    checking(super.scalacOptions()) :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
+    checking(super.scalacOptions()) :+ s"-Xplugin:${probably.plugin.assembly().path}"
 
 // ------------------------ BUNDLES ------------------------
 
@@ -862,7 +862,7 @@ trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule, Scripted
 //      declared, so the published closure cannot drift away from what is packaged.
 //
 // The compiler plugins are the one exception to bundles-only: a `-Xplugin:` jar must declare
-// exactly one plugin, so `beneficence.plugin`, `larceny.plugin` and `umbrageous.plugin` remain
+// exactly one plugin, so `larceny.plugin`, `probably.plugin` and `umbrageous.plugin` remain
 // standalone artifacts and are excluded from every bundle's contents.
 type Bundled = BaseScalaModule & PlatformCross & PublishModule
 
@@ -1142,7 +1142,7 @@ object soundness extends Fork:
     def scalaVersion = settings.scalaVersion
     override def moduleDeps = nativeComponents
 
-  object all extends Aggregate(jvm, wasi, beneficence.plugin, larceny.plugin, umbrageous.plugin)
+  object all extends Aggregate(jvm, wasi, larceny.plugin, probably.plugin, umbrageous.plugin)
 
   // The universal artifact, `dev.propensive:soundness`: a POM-only aggregate of every bundle, for
   // users who want the lot. It carries no classfiles of its own — its jar would be a second copy of
@@ -1600,12 +1600,6 @@ object baroque extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, abacist.core, quantitative.units, mosquito.core)
-
-object beneficence extends Library:
-  object plugin extends BareComponent():
-    override def scalaJs = false // compiler plugin: uses the JVM-only dotty compiler API
-    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
-  object test extends Tests(plugin)
 
 object bitumen extends Library:
   // The pure streaming TAR format (over `Data` streams), cross-platform: it needs only galilei's
@@ -3224,7 +3218,15 @@ object probably extends Library:
     override def scalaJs = false // drives the compiler
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
 
-  object test extends Tests(cli, instrument, galilei.jvm)
+  // The compiler plugin every component and test module is compiled with, which records the
+  // suites a module declares in `META-INF/services/probably.Suite` and the tests of each source
+  // file in `META-INF/probably/tests`, for a host to list without running anything. It depends
+  // on the compiler alone, so it is built before the components it indexes, `core` among them.
+  object plugin extends BareComponent():
+    override def scalaJs = false // compiler plugin: uses the JVM-only dotty compiler API
+    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
+
+  object test extends Tests(cli, instrument, plugin, galilei.jvm)
 
 object profanity extends Library:
   object core extends Component(ambience.core, turbulence.core, iridescence.core,
@@ -4112,7 +4114,7 @@ object zeppelin extends Library:
 // directories.
 val allLibraries: Seq[Library] = Seq(
   abacist, abscission, acyclicity, adversaria, ambience, anamnesis, anthology, anticipation,
-  aperture, apoplexy, archimedes, austronesian, aviation, baroque, beneficence, bitumen,
+  aperture, apoplexy, archimedes, austronesian, aviation, baroque, bitumen,
   breviloquence,
   burdock,
   cacophony, caduceus, caesura, camouflage, capricious, cardinality, cartouche, cataclysm, chaparral, clavichord,
@@ -4167,7 +4169,7 @@ val leafBundles: Seq[Bundle] = Seq(soundness.base, soundness.cli, soundness.data
 
 // The compiler plugins: published standalone, because a `-Xplugin:` jar must declare exactly one
 // plugin and so cannot be merged into a fat bundle jar. They are the only published components.
-val standalonePlugins: Seq[Bundled] = Seq(beneficence.plugin, larceny.plugin, umbrageous.plugin)
+val standalonePlugins: Seq[Bundled] = Seq(larceny.plugin, probably.plugin, umbrageous.plugin)
 
 // Which bundle packages which component. This map is the whole of the bundles-only scheme: a
 // component's classfiles ship in `bundleOwner(component)`'s jar, and any bundle whose closure
@@ -4686,7 +4688,7 @@ object nativelink extends Module:
   object suite extends Cross[NativeSuite]("hypotenuse", "denominative", "monotonous", "imperial")
 
   // The JVM test module's sources compiled with the same `Tests`-trait flags (larceny and
-  // beneficence plugins, `settings.sep`) plus `nscplugin` for NIR, against the `.native` variants
+  // probably plugins, `settings.sep`) plus `nscplugin` for NIR, against the `.native` variants
   // of its dependency graph (`nativeDeps` maps them; JVM-only components like `larceny.plugin`
   // drop out).
   trait NativeSuite extends ScalaModule, Fork, Cross.Module[String]:
@@ -4700,7 +4702,7 @@ object nativelink extends Module:
     def scalacOptions = Task:
       settings.sep(settings.scalaOptions ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
         :+ s"-Xplugin:${larceny.plugin.assembly().path}"
-        :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
+        :+ s"-Xplugin:${probably.plugin.assembly().path}"
         :+ s"-Xplugin:${nativeToolchain.nscplugin().path}"
     def sources = Task.Sources(
       mill.api.BuildCtx.workspaceRoot / "lib" / crossValue / "src" / "test",

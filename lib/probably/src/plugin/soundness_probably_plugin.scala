@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export beneficence.{BeneficencePlugin, GivensPhase}
+export probably.{IndexPlugin, IndexPhase}

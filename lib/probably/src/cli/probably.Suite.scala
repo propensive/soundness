@@ -44,7 +44,7 @@ import rudiments.*
 import turbulence.*
 import vacuous.*
 
-// A suite is not a main class. The beneficence plugin lists every `Suite` object in the
+// A suite is not a main class. The compiler plugin lists every `Suite` object in the
 // `META-INF/services/probably.Suite` index of the jar it compiles, and a host — the fume test
 // runner — discovers suites from that index and drives each one through `invoke`, receiving
 // its results as a stream of `TestEvent`s (`probably.Streamer` in the `events` module carries
@@ -55,7 +55,7 @@ import vacuous.*
 // as a string literal, or derived from the title (`Suite(m"Honeycomb Tests")` has the id
 // `honeycomb-tests`: see `Suite.derive`). A given id is also the suite's `Topic`, so that a
 // method which declares tests for the suite can say so (`using Testable of "html"`); a suite
-// with a derived id has the topic `Derived`, and the beneficence plugin attributes the tests in
+// with a derived id has the topic `Derived`, and the compiler plugin attributes the tests in
 // its body to it by where they are written (see `Testable`). The plugin's index of tests,
 // `META-INF/probably/tests`, is built from that.
 object Suite:

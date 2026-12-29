@@ -12,7 +12,6 @@ archimedes: mathml equations mathematical-notation rendering
 austronesian: pojo java-interop serialization classloader-isolation
 aviation: time date calendar timezone iso8601 rfc1123 holidays leap-seconds tzdb
 baroque: complex-numbers math imaginary algebra
-beneficence: build-plugin publishing artifacts distribution
 bitumen: tar archive pax tarball unix-permissions
 breviloquence: cbor binary-json concise-binary serialization
 burdock: bootstrap installer self-installer

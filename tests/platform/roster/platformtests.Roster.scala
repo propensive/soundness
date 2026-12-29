@@ -6,7 +6,7 @@ import scala.quoted.*
 import probably.*
 
 // The suites which are linked into a program: those of the modules its own module includes.
-// Each of those modules has an index of its suites, which beneficence's plugin wrote as it was
+// Each of those modules has an index of its suites, which probably's plugin wrote as it was
 // compiled (`META-INF/services/probably.Suite`), and which fume reads to find the suites of a
 // JVM classpath. This reads the same indexes as the program is compiled, from the classpath it
 // is compiled against, so that no list of suites is kept by hand: the last one that was had
