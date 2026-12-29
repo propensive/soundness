@@ -50,7 +50,8 @@ detail
     - `degustation.tasty` — the data model (`Pickled`), the reader (`Unpickler`), the
       classfile reader (`Classfile`), the classpath universe (`Universe.Source`, `Scope`,
       `Universe.ClassInfo`, `Member`, `Kind`, `Resolution`, `Universe`), erasure (`Erasure`), the
-      atomizer (`Degustation`) and its output (`ScalaAtom`, `ScalaReference`). Compiles for
+      atomizer (`Degustation`) and its output (`ScalaAtom`, `ScalaReference`, `ScalaMethod`).
+      Compiles for
       the JVM, Scala.js and Scala Native; nothing in it touches a filesystem.
     - `degustation.core` — `Inspection`, the filesystem face: `.tasty` files and classpath
       directories read through galilei's filesystem backend, jars through zeppelin. JVM and
@@ -58,8 +59,8 @@ detail
       loader; on Native there is no JVM to read them from, so a jar of the JDK's class files
       must be on the classpath.
 
-    `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaReference`, `Universe`
-    and `Unpickler` are exported to the `soundness` umbrella. `Classfile` is mandible's name there,
+    `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaMethod`,
+    `ScalaReference`, `Universe` and `Unpickler` are exported to the `soundness` umbrella. `Classfile` is mandible's name there,
     and `Scope`, `Kind`, `Member` and `Resolution` are reached as `degustation.Scope` and so on,
     as `degustation.Classfile` is. The library has no choice packages and
     one given, `Inspection.Error.communicable`, which is in implicit scope.
@@ -448,6 +449,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
       Operator characters become their `NameTransformer` names (`*:` is `$times$colon`) and a
       dot — which a top-level-definition carrier's name may contain — becomes `$u002E`.
   entry .decode   the inverse of `.encode`, for a class name read from a file name
+  entry .modifiersOf   the modifiers of a definition, or none for a tree which is not one
   entry .qualify   a package member's full name: `pkg.name`, or `name` alone in the empty or root package
   entry .nth   the element of a list at an index, or `Unset` when the index is out of range
   entry .pin   types leaving the file they were read in, pinned to it as `Type.Foreign`
@@ -501,6 +503,14 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
       local; a local type keeps its qualified name too, since an inline body refers to it by
       it. `Universe#scope` does this for a file found on the classpath.
   entry .children   visits the immediate subtrees of a tree
+  entry #binaryName   a class's name as the JVM has it, with dots for its package
+      What `Class#getName` gives: `verona.Feud$Duel` for a class `Duel` in the class or the
+      object `Feud`, and `verona.Feud$` for the object's own class. A nested class is joined
+      to the class it is in by a dollar, and an object it is nested in gives up its own; an
+      operator is spelled as `Universe.encode` spells it; a class with a `@targetName` is
+      compiled under that; and a Java class has the name its file gave it. A class local to a
+      method is numbered by the compiler's back end, which nothing here can know, so its name
+      is that of a member of the class around it.
   entry #erasure   the `Erasure` over this universe, made once
   entry #scope   the scope of the `.tasty` file at a path, loaded and indexed once, or `Unset`
   entry #enter   a file supplied directly rather than found on the classpath, entered under a path
@@ -635,6 +645,8 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
     entry #scope   the scope of the file the class was read from; `Unset` for a Java or synthetic class
     entry #java   whether the class was read from a classfile rather than TASTy
     entry #address   the address of the class's definition in its scope; `-1` for a class without TASTy
+    entry #local   whether the class is local to a term, where no name finds it
+    entry #binary   the name a Java class's file gives it, such as `java.util.Map$Entry`; `Unset` for a Scala class
     entry #pkg   the package the class is in: the owner of its top-level class
     entry #isTrait   whether the `Trait` flag is set; a Java interface counts
     entry #isObject   whether the `Object` flag is set: a module class
@@ -704,6 +716,65 @@ entry .Erasure   Scala 3's type erasure over the `Pickled` model, as far as spel
       value, a parameterless method — has the signature the compiler gives a non-method, `()`.
       `signature(owner, member)` is a member's from lookup: a Java member's is read off its
       descriptor, a Scala member's from its declaration in its class's file.
+
+      The form is `(p1,p2,…)r`: the parameters in brackets, separated by commas with no
+      space, then the result with nothing before it. It is stated here so that the same text
+      can be written from another source, such as the compiler's own `Signature`, which holds
+      these names.
+
+      - A clause of type parameters is one entry, the count of them in decimal, where the
+        clause stands, and the clauses of term parameters are run together:
+        `def first[kin, heir](cousin: kin)(count: Int): heir` is
+        `(2,java.lang.Object,scala.Int)java.lang.Object`.
+      - A type is the fully qualified name of the class it erases to, with dots throughout: a
+        nested class by the class it is in, or by that class's module class, which ends in a
+        dollar, if it is in an object (`verona.Feud$.Truce`). A primitive is its Scala class
+        (`scala.Int`).
+      - A type parameter or an abstract type is what its upper bound erases to:
+        `java.lang.Object` if it has none.
+      - An array is its element and then `[]` (`scala.Int[]`, `java.lang.String[][]`); an
+        array whose element might be a primitive or a reference is `java.lang.Object`.
+      - A value class is what the value it wraps erases to. A repeated parameter is
+        `scala.collection.immutable.Seq`, and a by-name parameter `scala.Function0`.
+      - `Unit` is `scala.runtime.BoxedUnit` as a parameter and `scala.Unit` as a result.
+      - A function type is `scala.FunctionN`, whatever kind of function it is, so a method
+        whose result is a context function `Oath ?=> Int` ends `scala.Function1`: the
+        parameters its result takes are not among the method's.
+      - An erased parameter has no entry.
+      - A constructor is named `<init>`, and its result is its class, written as a type of
+        that class would be (so the value it wraps, for a value class).
+      - A method declared with no parameter clause is `()`, with no result, and so is a
+        value. A method with an empty clause is `()` and then its result.
+
+      A `@targetName` is no part of it, though overloads may differ by that alone:
+      `ScalaAtom#signature` and a key have the target before the signature, in square
+      brackets.
+  entry #descriptor   the JVM descriptor of a definition, from the same erasure as its signature
+      `descriptor(tree, scope)` is what the compiler's back end emits for the method a
+      `DefDef` is compiled to, or for the getter of a `ValDef`: the erasure its signature is
+      written from, in the JVM's letters (`(ILjava/lang/String;)Z`). The two differ in these
+      ways.
+
+      - A clause of type parameters has no place in a descriptor.
+      - A constructor returns `V`, where its signature names its class. The constructor of a
+        class nested in a class also takes the enclosing instance first, which is not written
+        here; `Degustation.methods` adds it.
+      - A method whose result is `Unit` returns `V`. A value of type `Unit` is read through a
+        getter which returns `Lscala/runtime/BoxedUnit;`.
+      - A method whose result is a context function, and whose body is that function — as it
+        is for every one with a body — takes the function's parameters after its own and
+        returns the function's result, for as many levels as the result has:
+        `def vow(word: String): Oath ?=> Int` is `(Ljava/lang/String;Lverona/Oath;)I`. A
+        method with no body returns the function.
+      - `Nothing` and `Null` are the classes `scala.runtime.Nothing$` and
+        `scala.runtime.Null$`.
+
+      The compiler may emit other methods beside this one, which no definition corresponds
+      to and which have descriptors of their own: a bridge, where the method overrides one
+      whose erasure differs; a static forwarder for an object's method, in the class the
+      object is the companion of; `name$` for a trait's method, taking the instance first;
+      and `name$extension` in a value class's companion, likewise.
+  entry #field   an erased type in the JVM's letters: `I`, `[J`, `Lscala/Option;`
   entry #signatureOf   the signature of a pickled methodic type — a refinement's method, say — spelled as a declaration's would be
   entry #javaSignature   a Java member's signature from its descriptor types, which are already erased
       `javaSignature(typeParams, params, result, spelling)`: a generic method's signature begins
@@ -862,6 +933,39 @@ entry .Degustation   the atomizer: a module's TASTy files cut into the `ScalaAto
       References collected from inline bodies are classified at the end: those matching an
       atom of the module are `ScalaReference.Own`, the rest `ScalaReference.Foreign`, to be
       resolved against dependencies at assembly time.
+  entry .methods   each method of a module's `.tasty` files as the JVM has it, against its key and its erased signature
+      The table from what a class file, a debugger or a coverage tool has — a class, a name
+      and a descriptor — to what a tool which reads TASTy or asks the compiler has. The
+      arguments are `atomize`'s.
+
+      Unlike `atomize`, nothing is passed over for being private, since a debugger stops in
+      a private method as in any other; a private method's key is the one its atom would
+      have. There is a row for every method declared in a class, trait or object of the
+      files, at any depth, for every constructor of a class, and for an inline method which
+      implements another, since that one is compiled. There is none for what is never
+      compiled to a method of its own (any other inline method, a macro, an erased method),
+      for a trait's constructor, a value's getter, a method local to another or the members
+      of a class local to one, nor for the methods the compiler emits which no definition
+      corresponds to, which `Erasure#descriptor` lists.
+
+      A private method which another class reaches — a companion, a nested class — is
+      renamed by the compiler to `Class$$name`; the name in its row is the one it was
+      declared with.
+
+      ```scala fuel
+      typecheck
+      ##
+      import soundness.*
+
+      def stopped(files: List[(Text, Data)], dependencies: Universe.Source)
+        ( owner: Text, name: Text, descriptor: Text )
+      :   Optional[Text] =
+
+        Degustation.methods(files, dependencies).seek: method =>
+          method.owner == owner && method.name == name && method.descriptor == descriptor
+
+        . let(_.key)
+      ```
   entry .Unencodable   thrown for a construct outside the encoder's vocabulary
     detail
         A `RuntimeException` carrying the `#construct` which could not be encoded. It means a
@@ -871,7 +975,7 @@ entry .Degustation   the atomizer: a module's TASTy files cut into the `ScalaAto
         construct is a key produced twice.
     entry #construct   the construct, in words
 
-entry .ScalaAtom   one atom of the Scala discipline, before hashing: key, class, canonical encoding and references
+entry .ScalaAtom   one atom of the Scala discipline, before hashing: key, class, canonical encoding, references and signature
   detail
       The unit of LIRA's compatibility check. `#key` is the stable key: the definition's
       fully-qualified name with, for a method, its erased signature — `fixture.Overloads.
@@ -884,6 +988,10 @@ entry .ScalaAtom   one atom of the Scala discipline, before hashing: key, class,
 
       A method whose `@targetName` differs from its name has that target in brackets before its
       signature: `fulminate.Message.+[append](fulminate.Message)fulminate.Message`.
+
+      `#signature` is that part of a method's key by itself — everything after its name, the
+      target included — so that tools which must say to each other which overload they mean
+      have one text to agree on. `Erasure#signature` states its form.
 
       ```scala
       import soundness.*
@@ -898,6 +1006,30 @@ entry .ScalaAtom   one atom of the Scala discipline, before hashing: key, class,
   entry #replaceable   whether the atom is an inline or macro body rather than a rigid declaration
   entry #encoding   the canonical encoding whose hash is the atom's value
   entry #references   the references a replaceable body makes; empty for a rigid atom
+  entry #signature   a method's erased signature, after its `@targetName` in brackets if it has one; `Unset` for any other atom
+
+entry .ScalaMethod   one method as the JVM has it, against its key and its erased signature
+  detail
+      A row of `Degustation.methods`. `#owner`, `#name` and `#descriptor` are what a class
+      file has, and so what a debugger or a coverage tool reports; `#key` and `#signature`
+      are what `ScalaAtom` has for the same method.
+
+      ```scala
+      import soundness.*
+
+      val method = ScalaMethod
+        ( t"verona.Feud$$Duel", t"strike", t"(I)Z", t"verona.Feud.Duel.strike(scala.Int)scala.Boolean",
+          t"(scala.Int)scala.Boolean" )
+
+      method.descriptor
+      ```
+  refer degustation.Degustation
+  refer degustation.Erasure
+  entry #owner   the binary name of the class the method is compiled into, as `Class#getName` gives it
+  entry #name   the method's name in that class: its `@targetName` if it has one, operators encoded, `<init>` for a constructor
+  entry #descriptor   its JVM descriptor
+  entry #key   the key its atom has, or would have if it were not private
+  entry #signature   its erased signature, as `ScalaAtom#signature` has it
 
 entry .ScalaReference   a symbolic reference from an inline body: to an atom of the same module, or of a dependency
     `Own(key)` names an atom of the same module by its key; `Foreign(key)` names one in a
@@ -958,6 +1090,8 @@ entry .Inspection   atomizes `.tasty` files on disk against a classpath of direc
       the JVM, `filesystemBackends.scalaNativeFilesystem` on Native) and a
       `Tactic[Inspection.Error]`. Jars are read lazily: a jar's central directory is parsed
       once, and each entry's bytes when a class in it is first asked for.
+  entry .methods   the methods of the named `.tasty` files as the JVM has them: `Degustation.methods` over files on disk
+      Takes what `atomize` takes and fails as it fails.
   entry .Error   raised when the Scala discipline cannot be applied to the files
     detail
         Error `↯/s.139.1`: _the Scala discipline failed because `reason`_, where the reason is one of

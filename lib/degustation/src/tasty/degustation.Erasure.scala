@@ -82,6 +82,23 @@ object Erasure:
   private def functionClass(arity: Int): Text =
     if arity > 22 then t"scala.runtime.FunctionXXL" else t"scala.Function$arity"
 
+  // The letters the JVM has for the primitive types.
+  private val primitiveCodes: Map[Text, Text] = Map(
+    t"scala.Boolean" -> t"Z",
+    t"scala.Byte"    -> t"B",
+    t"scala.Short"   -> t"S",
+    t"scala.Char"    -> t"C",
+    t"scala.Int"     -> t"I",
+    t"scala.Long"    -> t"J",
+    t"scala.Float"   -> t"F",
+    t"scala.Double"  -> t"D",
+    t"scala.Unit"    -> t"V")
+
+  // The classes which stand at run time for the two types that have no values of their own.
+  private val bottoms: Map[Text, Text] = Map(
+    t"scala.Nothing" -> t"scala.runtime.Nothing$$",
+    t"scala.Null"    -> t"scala.runtime.Null$$")
+
 // Scala 3's type erasure, as far as the spelling of an erased signature needs it: the rules of the
 // compiler's `TypeErasure` and `Signature` (for Scala 3 source, value classes semi-erased, in
 // signature-name mode) over the `Pickled` model, with the universe answering what every name is.
@@ -136,6 +153,145 @@ class Erasure(universe: Universe):
         t"(${parts.join(t",")})$result"
 
       case _ => t"()"
+
+  // The form of an erased signature, for whoever must write the same text from another source
+  // — the compiler's own `Signature`, say, which holds these same names.
+  //
+  // It is `(p1,p2,…)r`: the parameters between brackets, separated by commas with no space,
+  // then the result with nothing before it.
+  //
+  //  - A clause of type parameters is one entry, the count of them in decimal (`2`), where the
+  //    clause stands; the clauses of term parameters are run together, so that
+  //    `def f[a, b](x: a)(y: Int): b` is `(2,java.lang.Object,scala.Int)java.lang.Object`.
+  //  - A type is the fully qualified name of the class it erases to, with dots throughout: a
+  //    nested class by the class it is in (`scala.collection.immutable.Map.Map1`), or that
+  //    class's module class, which ends in a dollar, if it is in an object
+  //    (`verona.Feud$.Duel`). A primitive is its Scala class (`scala.Int`).
+  //  - A type parameter, or an abstract type, is what its upper bound erases to:
+  //    `java.lang.Object` if it has none.
+  //  - An array is its element and then `[]` (`scala.Int[]`, `java.lang.String[][]`), and an
+  //    array whose element may be a primitive or a reference is `java.lang.Object`.
+  //  - A value class is what the value it wraps erases to; a repeated parameter is
+  //    `scala.collection.immutable.Seq`, and a by-name parameter `scala.Function0`.
+  //  - `Unit` is `scala.runtime.BoxedUnit` as a parameter and `scala.Unit` as a result.
+  //  - A function type is `scala.FunctionN`, whatever kind of function it is, so a method whose
+  //    result is a context function `A ?=> B` ends `scala.Function1`: the parameters the result
+  //    takes are not among the method's.
+  //  - An erased parameter has no entry.
+  //  - A constructor is named `<init>`, and its result is its class, as a type of that class
+  //    would be written (so the value it wraps, for a value class).
+  //  - A method declared with no parameter clause at all is `()`, with no result; and so is a
+  //    value. A method with an empty clause is `()` and its result.
+  //
+  // A method's `@targetName` is no part of this, though overloads may differ by it alone:
+  // `ScalaAtom#signature` and a key have it before the signature, in square brackets.
+
+  // The JVM descriptor of a definition as the compiler's back end emits it: the same erasure
+  // as its signature, written in the JVM's letters, with these differences.
+  //
+  //  - A clause of type parameters has no place in it.
+  //  - A constructor returns `V`, where its signature names its class. The constructor of a
+  //    class nested in a class takes the enclosing instance first, which is not written here:
+  //    `Degustation.methods` adds it.
+  //  - A method whose result is `Unit` returns `V`; a value of type `Unit` is read through a
+  //    getter which returns `Lscala/runtime/BoxedUnit;`.
+  //  - A method whose result is a context function, and whose body is the function itself —
+  //    as it is for every one a programmer writes — takes the function's parameters after its
+  //    own and returns the function's result, for as many levels as the result has; a method
+  //    with no body returns the function.
+  //  - `Nothing` and `Null` are the classes `scala.runtime.Nothing$` and `scala.runtime.Null$`.
+  //
+  // This is the descriptor of the method the definition is compiled to. The compiler may emit
+  // others beside it which no definition corresponds to and which have descriptors of their
+  // own: a bridge, where the method overrides one whose erasure differs; a static forwarder
+  // for an object's method, in the class the object is the companion of; `name$` for a trait's
+  // method, taking the instance first; and `name$extension` in a value class's companion,
+  // likewise.
+  def descriptor(tree: Tree, scope: Optional[Scope]): Text = tree match
+    case Tree.DefDef(_, name, clauses, returns, rhs, _) =>
+      val own: List[Erased] = clauses.bind: clause =>
+        clause.sweep:
+          case Tree.Param(_, _, tpt, modifiers)
+            if !modifiers.has(Flag.Erased) && !erasedParam(Universe.typeOf(tpt), scope) =>
+            erase(Universe.typeOf(tpt), scope, vc = true)
+
+      if name.text == t"<init>" then t"(${own.map(field).join})V" else
+        val (context, result, resultScope) = flattened(Universe.typeOf(returns), scope, rhs)
+
+        val returned =
+          if refersToUnit(result, resultScope) then t"V"
+          else field(erase(result, resultScope, vc = true))
+
+        t"(${(own + context).map(field).join})$returned"
+
+    case Tree.ValDef(_, _, tpt, _, _) =>
+      t"()${field(erase(Universe.typeOf(tpt), scope, vc = true))}"
+
+    case _ => t"()V"
+
+  // An erased type in the JVM's letters.
+  def field(erased: Erased): Text = erased match
+    case Erased.Array(element) => t"[${field(element)}"
+
+    case Erased.Ref(name) =>
+      primitiveCodes.at(name).or:
+        val binary = bottoms.at(name).or(universe.classOf(name).let(universe.binaryName(_)).or(name))
+        t"L${binary.s.replace('.', '/').nn};"
+
+  // The parameters a method takes from the context functions its result is, and what is left
+  // of the result: the compiler's `contextResultCount`, which counts a level of the result for
+  // as long as the body is a closure, and its `integrateContextResults`.
+  private def flattened(tpe: Type, scope: Optional[Scope], rhs: Optional[Tree])
+  :   (List[Erased], Type, Optional[Scope]) =
+
+    rhs.let(closure(_)).lay((Nil, tpe, scope)): method =>
+      contextual(tpe, scope).lay((Nil, tpe, scope)): (params, result, resultScope) =>
+        val (more, last, lastScope) = flattened(result, resultScope, method.rhs)
+
+        val taken = params.filter(!erasedParam(_, resultScope)).map: param =>
+          erase(param, resultScope, vc = true)
+
+        (taken + more, last, lastScope)
+
+  // The method of the closure a tree is, as the compiler's `closureDef` finds it.
+  private def closure(tree: Tree): Optional[Tree.DefDef] = tree match
+    case Tree.Block((method: Tree.DefDef) :: Nil, Tree.Lambda(_, _)) => method
+    case Tree.Block(Nil, expression)                                 => closure(expression)
+    case Tree.Inlined(expression, _, Nil)                            => closure(expression)
+    case _                                                           => Unset
+
+  // The parameters and the result of a type which is a context function, seen through
+  // transparent aliases, and the scope they are read in.
+  private def contextual(tpe: Type, scope: Optional[Scope])
+  :   Optional[(List[Type], Type, Optional[Scope])] =
+
+    def named(name: Text): Boolean =
+      name.s.startsWith("scala.ContextFunction") || name.s.startsWith("scala.ImpureContextFunction")
+
+    tpe match
+      case Type.Annotated(underlying, _) => contextual(underlying, scope)
+      case Type.Foreign(path, inner)     => contextual(inner, universe.scope(path))
+
+      case Type.Applied(constructor, arguments) => universe.resolve(constructor, scope) match
+        case Resolution.Alias(arity, apply, aliasScope, _, false) if arity == arguments.size =>
+          contextual(apply(Universe.pin(arguments, scope)), aliasScope.or(scope))
+
+        case Resolution.Class(info, _, _) if named(info.fullName) =>
+          arguments.reverse match
+            case result :: params => (params.reverse, result, scope)
+            case Nil              => Unset
+
+        case _ => Unset
+
+      case Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_)
+        | Type.TypeRefDirect(_) | Type.TypeRefLocal(_, _) =>
+        universe.resolve(tpe, scope) match
+          case Resolution.Alias(0, apply, aliasScope, _, false) =>
+            contextual(apply(List()), aliasScope.or(scope))
+
+          case _ => Unset
+
+      case _ => Unset
 
   // The signature of a pickled methodic type — a refinement's method, say — spelled as a
   // declaration's would be.

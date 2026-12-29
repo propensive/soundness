@@ -65,6 +65,21 @@ object Inspection:
     ( using backend: FilesystemBackend on Local )
   :   List[ScalaAtom] raises Inspection.Error =
 
+    inspect(tastyFiles, classpath)(Degustation.atomize(_, _))
+
+  // The filesystem face of `Degustation.methods`: each method of the files as the JVM has it,
+  // against its key and its erased signature.
+  def methods(tastyFiles: List[Text], classpath: List[Text])
+    ( using backend: FilesystemBackend on Local )
+  :   List[ScalaMethod] raises Inspection.Error =
+
+    inspect(tastyFiles, classpath)(Degustation.methods(_, _))
+
+  private def inspect[result](tastyFiles: List[Text], classpath: List[Text])
+    ( read: (List[(Text, Data)], Universe.Source) => result )
+    ( using backend: FilesystemBackend on Local )
+  :   result raises Inspection.Error =
+
     import errorDiagnostics.emptyDiagnostics
 
     given silent: (Zip.Event is Loggable) = Loggable.silent[Zip.Event]
@@ -89,10 +104,10 @@ object Inspection:
         try
           val files = tastyFiles.map: file =>
             val path = file.as[Path on Local]
-            val data = read(path)
+            val data = Inspection.read(path)
             (relativePath(path, data, directories), data)
 
-          Degustation.atomize(files, Universe.Source(sources*))
+          read(files, Universe.Source(sources*))
 
         catch
           case error: Degustation.Unencodable =>

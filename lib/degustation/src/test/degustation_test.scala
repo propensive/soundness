@@ -1028,6 +1028,252 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       grown(t"fixture.Choice") != baseline.toMap.apply(t"fixture.Choice")
     . assert(identity)
 
+    // Every way a method's erased signature and its JVM descriptor are written, and every way
+    // the two differ.
+    val descriptorFixture: Text =
+      t"""|package verona
+          |
+          |import scala.annotation.targetName
+          |
+          |class Dagger(val edge: Int) extends AnyVal:
+          |  def keen(other: Dagger): Boolean = edge > other.edge
+          |
+          |trait Oath
+          |
+          |trait House:
+          |  def heir: String
+          |  def feud(rival: House): Int = 1
+          |  private def grudge: Int = 2
+          |
+          |class Feud[house <: House](val romeo: house, count: Int):
+          |  def this(romeo: house) = this(romeo, 0)
+          |  def first[kin](cousin: kin): kin = cousin
+          |  def bound(heir: house): house = heir
+          |  def ranks(swords: Array[Int]): Array[String] = Array()
+          |  def muster[kin](cousins: Array[kin]): Array[kin] = cousins
+          |  def draw(dagger: Dagger): Dagger = dagger
+          |  def swear(using Oath): Unit = ()
+          |  def sworn: Oath ?=> Int = 3
+          |  def twice(vows: Int): Oath ?=> House ?=> Int = 4
+          |  def vow(word: String): Feud.Sworn[Int] = 5
+          |  def banish(): Nothing = throw Exception()
+          |  def brawl(blows: Int*): Int = blows.sum
+          |  def tarry(night: => Int): Int = night
+          |  def silence(unit: Unit): Unit = unit
+          |  def +(other: Int): Int = other
+          |  @targetName("rallyArchers") def rally(archers: List[Int]): Int = 1
+          |  def rally(pikes: List[String]): Int = 2
+          |  private def secret(key: Long, odds: Double): Char = 'x'
+          |  inline def swift: Int = 1
+          |  val banner: Unit = ()
+          |
+          |  class Duel:
+          |    def strike(blow: Int): Boolean = true
+          |
+          |object Feud:
+          |  type Sworn[result] = Oath ?=> result
+          |  def apply(heir: String): Int = 1
+          |
+          |  class Truce(val days: Int):
+          |    def hold(truce: Truce): Truce = truce
+          |
+          |  object Tomb:
+          |    def rest: Unit = ()
+          |
+          |abstract class Prince:
+          |  def decree(city: String): Oath ?=> Int
+          |
+          |def exile(city: String): Feud.Truce = Feud.Truce(1)
+          |extension (blade: Int) def parry(guard: Int): Int = blade + guard
+          |
+          |enum Faction:
+          |  case Montague, Capulet
+          |  def allied(other: Faction): Boolean = this == other
+          |""".s.stripMargin.tt
+
+    // Every method of every class file under a directory: its class, its name, its descriptor.
+    def emittedIn(root: java.nio.file.Path): List[(Text, Text, Text)] =
+      val files = Files.walk(root).nn.iterator.nn.asScala.to(scala.List)
+        . map { path => Text(Universal.toString(path)) }
+        . filter(_.s.endsWith(".class"))
+
+      List.from(files).bind: file =>
+        val classfile = Classfile(file.as[soundness.Path on Local].read[Data])
+        classfile.methods.map { method => (classfile.name, method.name, method.descriptor) }
+
+    // The rows of a table which no class file has: a private method which another class
+    // reaches is renamed `Class$$name` by the compiler, and is taken to be there.
+    def missing(table: List[ScalaMethod], emitted: List[(Text, Text, Text)]): List[Text] =
+      table.filter: method =>
+        !emitted.exists: (owner, name, descriptor) =>
+          owner == method.owner && descriptor == method.descriptor
+          && (name == method.name || name.s.endsWith("$$" + method.name.s))
+      . map { method => t"${method.owner}.${method.name}${method.descriptor}" }
+
+    // The table of the fixture's methods, and what the compiler made of the fixture.
+    lazy val (table, compiled) =
+      compileWith(descriptorFixture, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
+        val root: Text = classpath0 match
+          case first :: _ => first
+          case _          => t""
+
+        (Inspection.methods(tastyFiles, classpath0), emittedIn(Paths.get(root.s).nn))
+
+    def row(owner: Text, name: Text): List[(Text, Text)] =
+      table.filter { method => method.owner == owner && method.name == name }
+      . map { method => (method.descriptor, method.signature) }
+
+    test(m"every method of the table is in its class file with that descriptor"):
+      missing(table, compiled)
+    . assert(_ == List())
+
+    test(m"the table has a row for a private method, and none for an inline one"):
+      (row(t"verona.Feud", t"secret").map(_(0)), row(t"verona.Feud", t"swift"))
+    . assert(_ == (List(t"(JD)C"), List()))
+
+    test(m"a method of the table has the key its atom has"):
+      val keys = atomize(descriptorFixture).map(_.key)
+      // The private methods, the programmer's and the compiler's, have keys and no atoms.
+      val hidden = List(t"secret", t"grudge", t"writeReplace", t"$$new")
+
+      table.filter { method => !hidden.has(method.name) && !keys.contains(method.key) }
+      . map(_.key)
+    . assert(_ == List())
+
+    test(m"a method's atom has its erased signature as a field"):
+      atomize(descriptorFixture)
+      . filter(_.key.s.startsWith("verona.Feud.rally"))
+      . map { atom => atom.signature.or(t"") }
+      . sortBy(_.s)
+    . assert(_ == scala.List(
+        t"(scala.collection.immutable.List)scala.Int",
+        t"[rallyArchers](scala.collection.immutable.List)scala.Int"))
+
+    test(m"an atom's signature is what follows the method's name in its key"):
+      atomize(descriptorFixture).filter(_.signature.present).filter: atom =>
+        !atom.key.s.stripSuffix("[inline]").endsWith(atom.signature.or(t"").s)
+      . map(_.key.s)
+    . assert(_ == scala.Nil)
+
+    test(m"a value's atom and a class's have no signature"):
+      atomize(descriptorFixture)
+      . filter { atom => atom.key.s == "verona.Feud" || atom.key.s == "verona.Feud.banner()" }
+      . map(_.signature.present)
+    . assert(_ == scala.List(false, false))
+
+    test(m"a type parameter is counted in a signature and absent from a descriptor"):
+      row(t"verona.Feud", t"first")
+    . assert(_ == List(
+        (t"(Ljava/lang/Object;)Ljava/lang/Object;", t"(1,java.lang.Object)java.lang.Object")))
+
+    test(m"a bounded type parameter erases to its bound"):
+      row(t"verona.Feud", t"bound")
+    . assert(_ == List((t"(Lverona/House;)Lverona/House;", t"(verona.House)verona.House")))
+
+    test(m"an array is written by its element"):
+      row(t"verona.Feud", t"ranks")
+    . assert(_ == List((t"([I)[Ljava/lang/String;", t"(scala.Int[])java.lang.String[]")))
+
+    test(m"an array of a type parameter is an object"):
+      row(t"verona.Feud", t"muster")
+    . assert(_ == List(
+        (t"(Ljava/lang/Object;)Ljava/lang/Object;", t"(1,java.lang.Object)java.lang.Object")))
+
+    test(m"a value class is the value it wraps"):
+      row(t"verona.Feud", t"draw")
+    . assert(_ == List((t"(I)I", t"(scala.Int)scala.Int")))
+
+    test(m"a context function's parameters join the method's in a descriptor alone"):
+      row(t"verona.Feud", t"twice")
+    . assert(_ == List((t"(ILverona/Oath;Lverona/House;)I", t"(scala.Int)scala.Function1")))
+
+    test(m"a context function is seen through an alias"):
+      row(t"verona.Feud", t"vow")
+    . assert(_ == List(
+        (t"(Ljava/lang/String;Lverona/Oath;)I", t"(java.lang.String)scala.Function1")))
+
+    test(m"a method with no clause takes its context function's parameters"):
+      row(t"verona.Feud", t"sworn")
+    . assert(_ == List((t"(Lverona/Oath;)I", t"()")))
+
+    test(m"an abstract method returns the context function"):
+      row(t"verona.Prince", t"decree")
+    . assert(_ == List(
+        (t"(Ljava/lang/String;)Lscala/Function1;", t"(java.lang.String)scala.Function1")))
+
+    test(m"a method is compiled under its target name"):
+      row(t"verona.Feud", t"rallyArchers")
+    . assert(_ == List(
+        ( t"(Lscala/collection/immutable/List;)I",
+          t"[rallyArchers](scala.collection.immutable.List)scala.Int" )))
+
+    test(m"a constructor returns nothing, and its signature names its class"):
+      val constructors = row(t"verona.Feud", t"<init>")
+
+      ( constructors.size,
+        constructors.has((t"(Lverona/House;)V", t"(1,verona.House)verona.Feud")),
+        constructors.has((t"(Lverona/House;I)V", t"(1,verona.House,scala.Int)verona.Feud")) )
+    . assert(_ == (2, true, true))
+
+    test(m"a unit is boxed as a parameter and void as a result"):
+      row(t"verona.Feud", t"silence")
+    . assert(_ == List((t"(Lscala/runtime/BoxedUnit;)V", t"(scala.runtime.BoxedUnit)scala.Unit")))
+
+    test(m"a method which returns nothing returns the class which stands for it"):
+      row(t"verona.Feud", t"banish")
+    . assert(_ == List((t"()Lscala/runtime/Nothing$$;", t"()scala.Nothing")))
+
+    test(m"a repeated parameter is a sequence, and a by-name one a function"):
+      (row(t"verona.Feud", t"brawl"), row(t"verona.Feud", t"tarry"))
+    . assert(_ == (
+        List((t"(Lscala/collection/immutable/Seq;)I", t"(scala.collection.immutable.Seq)scala.Int")),
+        List((t"(Lscala/Function0;)I", t"(scala.Function0)scala.Int"))))
+
+    test(m"an operator is compiled under its encoded name"):
+      row(t"verona.Feud", t"$$plus").map(_(0))
+    . assert(_ == List(t"(I)I"))
+
+    test(m"a nested class is named by the class or the object it is in"):
+      (row(t"verona.Feud$$Duel", t"strike"), row(t"verona.Feud$$Truce", t"hold"),
+          row(t"verona.Feud$$Tomb$$", t"rest"))
+    . assert(_ == (
+        List((t"(I)Z", t"(scala.Int)scala.Boolean")),
+        List((t"(Lverona/Feud$$Truce;)Lverona/Feud$$Truce;", t"(verona.Feud$$.Truce)verona.Feud$$.Truce")),
+        List((t"()V", t"()"))))
+
+    test(m"a top-level method is in the class which carries its file's"):
+      table.filter(_.name == t"exile").map { method => (method.owner, method.key) }
+    . assert(_ == List(
+        (t"verona.fixture$$package$$", t"verona.exile(java.lang.String)verona.Feud$$.Truce")))
+
+    test(m"the constructor of a class in a class takes the instance it is made in"):
+      (row(t"verona.Feud$$Duel", t"<init>").map(_(0)), row(t"verona.Feud$$Truce", t"<init>").map(_(0)))
+    . assert(_ == (List(t"(Lverona/Feud;)V"), List(t"(I)V")))
+
+    test(m"a value's getter returns a boxed unit"):
+      import classloaders.threadContextClassloader
+
+      // The library is read from this suite's own classpath, and the fixture entered beside it.
+      val library = new Universe.Source:
+        def read(path: Text): Optional[Data] = threadContextClassloader.resource(path)
+        def list(directory: Text): List[Text] = List()
+
+      val descriptors: List[Text] =
+        compileWith(descriptorFixture, classpath, libraryPaths, false): (tastyFiles, _) =>
+          val universe = Universe(library)
+
+          tastyFiles.filter(_.s.endsWith("/Feud.tasty")).bind: file =>
+            val data = file.as[soundness.Path on Local].read[Data]
+            val scope = universe.enter(t"verona/Feud.tasty", data)
+
+            scope.file.definitions.values.sweep:
+              case value @ Pickled.Tree.ValDef(_, name, _, _, _) if name.text == t"banner" =>
+                universe.erasure.descriptor(value, scope)
+
+      descriptors.map: descriptor =>
+        (descriptor, compiled.has((t"verona.Feud", t"banner", descriptor)))
+    . assert(_ == List((t"()Lscala/runtime/BoxedUnit;", true)))
+
     // A corpus soak: the build's own compiled output for a foundational module, atomized twice.
     // Skipped when the build output is not present (e.g. a partial checkout). Found in the
     // checkout the suite was built in, not the working directory: under fume the suite runs in a
@@ -1051,6 +1297,10 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       test(m"a real module's TASTy atomizes without vocabulary gaps"):
         Inspection.atomize(List.from(corpusTasty), corpusClasspath).size
       . assert(_ > 0)
+
+      test(m"a real module's methods are in its class files as the table has them"):
+        missing(Inspection.methods(List.from(corpusTasty), corpusClasspath), emittedIn(corpus))
+      . assert(_ == List())
 
       test(m"a real module's atomization is deterministic"):
         def once(): scala.List[(Text, Text)] =

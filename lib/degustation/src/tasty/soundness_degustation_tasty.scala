@@ -34,5 +34,5 @@ package soundness
 
 // `Classfile` is `@unexported`: its simple name belongs to mandible in the umbrella, so it is
 // reached as `degustation.Classfile`.
-export degustation.{Degustation, Erasure, Pickled, ScalaAtom, ScalaReference, Universe,
-    Unpickler}
+export degustation.{Degustation, Erasure, Pickled, ScalaAtom, ScalaMethod, ScalaReference,
+    Universe, Unpickler}
