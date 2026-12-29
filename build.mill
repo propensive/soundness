@@ -875,8 +875,8 @@ trait BundleArtifact extends JavaModule, PublishModule:
 
   // One jar out of many modules' `localClasspath` — their own classfiles and resources, not the
   // resolved third-party classpath, which stays in the POM. `Assembly.create` rather than
-  // `Jvm.createJar` for the sake of `mergeRules`: without them one module's `META-INF/givens`
-  // index fragment would silently displace every other module's.
+  // `Jvm.createJar` for the sake of `mergeRules`: without them one module's
+  // `META-INF/services` registration would silently displace every other module's.
   override def jar: T[PathRef] = Task:
     val inputs = Task.traverse(parts)(_.localClasspath)().flatten.map(_.path).filter(os.exists)
 
