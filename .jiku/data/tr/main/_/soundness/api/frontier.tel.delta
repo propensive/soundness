@@ -1,0 +1,9 @@
+jiku 2 language
+
+!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
+!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
+!     reach it as `frontier.Diagnostic`.
+@ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
++     Kütüphane tek kaynak kümesi olan `frontier.core`'dur. `Diagnostic` bilerek
++     `soundness` şemsiyesine dışa aktarılmaz; orada `harlequin.Diagnostic` ile çakışırdı:
++     ona `frontier.Diagnostic` olarak ulaşın.
