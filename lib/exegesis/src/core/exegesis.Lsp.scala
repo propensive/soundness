@@ -2505,11 +2505,30 @@ object Lsp:
 
     val session: LspSession^ = LspSession(registry, name, version)
 
-    // The session is confined by its own type and the dispatch closures are locals of this
-    // method, so sealing the reference the generated dispatchers hold is sound; the macro cannot
-    // take a capability-typed splice.
+    // The session is confined by its own type, and this reference to it and the dispatch
+    // closures are locals of this method, so sealing it is sound; the macro cannot take a
+    // capability-typed splice, and a task which serves a request may capture only what is
+    // durable. What the tasks touch of the session is made for more than one thread: the store
+    // of documents, the outgoing channel, and a fault slot for each request.
     // [quote-wall] dispatch macro cannot take capability-typed splice
-    val dispatch: Json => Optional[Json] = Lsp.Dispatch(caps.unsafe.unsafeAssumePure(session))
+    val served: LspSession^{} = caps.unsafe.unsafeAssumePure(session)
+    val dispatch: Lsp.Dispatch.Served = Lsp.Dispatch(served)
+
+    // The whole service of one message: its dispatch, and the conclusion which makes a fault
+    // of its handler's the response.
+    def answer(json: Json): Unit =
+      val response: Optional[Json] =
+        try dispatch(json) catch
+          case error: Json.Error =>
+            JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+
+          case error: Exception =>
+            JsonRpc.failure(-32603, t"Internal error", requestId(json))
+
+      served.conclude(json, response).let(served.put)
+
+    // The requests being served, each on a task of its own, by the text of its id.
+    val pending: proscenium.Registry.Shared[Text, Task[Unit]] = proscenium.Registry.Shared()
 
     // The writer drains the channel and frames each message onto stdout. The observer sees the
     // encoded body, not the framing, so both directions read alike in a log.
@@ -2526,27 +2545,39 @@ object Lsp:
 
       relent()
 
-    // The loop ends when the session has been told to exit, before another message is waited
-    // for.
+    // A notification is served here, on the reader, in the order it arrived, so that a
+    // document's text is always what the editor last said. A request is served on a task of
+    // its own, with the document it names as it is now, and the reader reads on: a handler
+    // which is slow holds nothing behind it, and its reply is written when it is ready. The
+    // loop ends when the session has been told to exit, before another message is waited for.
     LspTransport.pumpWhile(summon[Stdio].in.source[Data], observer.or(Observer.Silent)):
       message =>
         safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, t"Parse error"))):
           json =>
             if session.admit(json) then
-              val response: Optional[Json] =
-                try dispatch(json) catch
-                  case error: Json.Error =>
-                    JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+              if !session.concurrent(json) then answer(json) else
+                val key: Text = identifier(json).let(_.encode).or(t"")
+                val request: LspSession.Request = session.request(json)
 
-                  case error: Exception =>
-                    JsonRpc.failure(-32603, t"Internal error", requestId(json))
+                // The task waits to be recorded before it starts, so that it is not taken
+                // from the record before it is in it.
+                val recorded: Promise[Unit] = Promise()
 
-              session.conclude(json, response).let(session.put)
+                val task: Task[Unit] = async:
+                  recorded.attend()
+
+                  try served.within(request)(answer(json))
+                  finally pending(_.remove(key))
+
+                pending(_(key) = task)
+                recorded.offer(())
 
         !session.ended
 
-    // The channel is ended, not the writer: it finishes once it has written what was already
-    // put, so a reply which was queued when the input ended is not lost.
+    // The requests still being served are waited for, and then the channel is ended, not the
+    // writer: it finishes once it has written what was already put, so a reply which was
+    // queued when the input ended is not lost.
+    pending(_.snapshot()).values.each(_.attend())
     session.stop()
     writer.attend()
 
@@ -2849,8 +2880,12 @@ object Lsp:
   // method (a JSON-RPC response, which carries no method, is handled by any dispatcher, so the
   // first suffices).
   object Dispatch:
+    // A dispatcher holds nothing but what is durable, which is what lets a task which serves
+    // a request call it.
+    type Served = Json ->{caps.any.only[anticipation.Durable]} Optional[Json]
+
     private object lifecycleRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Lifecycle](server)
 
     // Materialized here because the `JsonRpc.serve` macro's `Expr.summon` cannot
@@ -2862,30 +2897,30 @@ object Lsp:
       scala.compiletime.summonInline[List[Lsp.SelectionRange] is Encodable in Json]
 
     private object languageRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Language](server)
 
     private object navigationRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Navigation](server)
 
     private object editingRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Editing](server)
 
     private object advancedRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Advanced](server)
 
     private object workspaceRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Workspace](server)
 
     private object resolveRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Resolve](server)
 
-    def apply(server: Lsp): Json => Optional[Json] =
+    def apply(server: Lsp): Served =
       import dynamicAccess.dynamicJson
 
       // Each expansion is bound to a bare local, and the routing is an if-chain over locals

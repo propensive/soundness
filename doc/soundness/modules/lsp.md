@@ -122,7 +122,9 @@ at the protocol's UTF-16 offsets. The lifecycle is observed by registering `open
 `saved` and `closed` handlers, each of which sees the current state of the document. A
 `changed` handler has the editor's `changes`, and the same changes as `edits`: where each was
 made, in offsets of the text before it. A text which is not an open document is read by the
-same rules with `Lsp.Lines`. From any
+same rules with `Lsp.Lines`. These notifications are handled one at a time, in the order they
+arrive; each request is handled on a task of its own, and sees the document as it was when the
+request was read, so a handler which takes its time holds up nothing behind it. From any
 handler, `client` is the channel back to the editor. That is how a server pushes diagnostics,
 which are errors and warnings, rather than waiting to be asked, as the `opened` registration
 above does:

@@ -352,6 +352,72 @@ object TrafficFixture:
 
     (List.from(mutex(log.toList)), drained.get)
 
+// A server whose first request waits, with two changes and a second request read behind it.
+// Top-level, as `TestServer` is.
+object ConcurrencyFixture:
+  import Lsp.*
+
+  def change(version: Int, text: Text): Text =
+    t"""{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///storm","version":$version},"contentChanges":[{"text":"$text"}]}}"""
+
+  def ask(id: Int, method: Text): Text =
+    t"""{"jsonrpc":"2.0","id":$id,"method":"$method","params":{"textDocument":{"uri":"file:///storm"},"position":{"line":0,"character":0}}}"""
+
+  val messages: List[Text] =
+    List
+      ( TrafficFixture.body(0, t"initialize"),
+        t"""{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///storm","languageId":"text","version":1,"text":"blow"}}}""",
+        ask(1, t"textDocument/hover"),
+        change(2, t"blow, winds"),
+        change(3, t"blow, winds, and crack"),
+        ask(2, t"textDocument/completion") )
+
+  // The responses in the order they were sent: each its id, and what its handler saw of the
+  // document.
+  lazy val answers: List[(Int, Text)] =
+    import dynamicAccess.dynamicJson
+
+    val log: scm.ArrayBuffer[Text] = scm.ArrayBuffer()
+    val mutex: Mutex = Mutex()
+
+    // Released when the second request's answer has been written, which is what the first
+    // request's handler waits for.
+    val second: juc.CountDownLatch = juc.CountDownLatch(1)
+
+    val observer = new Observer:
+      def received(message: Text): Unit = ()
+
+      def sent(message: Text): Unit =
+        mutex(log.append(message))
+        if safely(message.as[Json].id.as[Int]).or(0) == 2 then second.countDown()
+
+    val framed: Text =
+      messages.map { message => t"Content-Length: ${message.in[Data].length}\r\n\r\n"+message }
+      . join
+
+    val in: ji.InputStream = ji.ByteArrayInputStream(framed.s.getBytes("UTF-8").nn)
+    val out: ji.ByteArrayOutputStream = ji.ByteArrayOutputStream()
+    given Stdio = Stdio(ji.PrintStream(out, true), null, in, termcapDefinitions.basicTermcap)
+
+    supervise:
+      Lsp.listen(t"Test", t"1.0", observer):
+        hover:
+          second.await(10, juc.TimeUnit.SECONDS)
+          Hover(MarkupContent(value = t"${document.version}:${document.text}"))
+
+        complete():
+          CompletionList(items = List(CompletionItem(label = t"${document.version}:${document.text}")))
+
+    List.from(mutex(log.toList)).map(_.as[Json]).map: json =>
+      val id = json.id.as[Int]
+
+      val seen: Text =
+        if id == 1 then json.result.as[Hover].contents.value
+        else if id == 2 then json.result.as[CompletionList].items.map(_.label).join
+        else t""
+
+      (id, seen)
+
 // Runs a real `Lsp.listen` server on its own task, joined to a client by a pair of pipes: an
 // exchange that crosses the framing and the codecs in both directions, exactly as it would between
 // an editor and a language server it launched. Top-level for the same reason as `TestServer`: both
@@ -1056,6 +1122,21 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
           client.documentChanges,
           client.resourceOperations )
       . assert(_ == (true, false, true, false, false, true, List(t"create")))
+
+    suite(m"Requests on tasks of their own"):
+      val answers: List[(Int, Text)] = ConcurrencyFixture.answers
+
+      test(m"a request read behind one which waits is answered before it"):
+        answers.map(_(0))
+      . assert(_ == List(0, 2, 1))
+
+      test(m"the changes read behind a request which waits are applied"):
+        answers.seek(_(0) == 2).let(_(1))
+      . assert(_ == t"3:blow, winds, and crack")
+
+      test(m"a handler which waits still sees the document it was asked about"):
+        answers.seek(_(0) == 1).let(_(1))
+      . assert(_ == t"1:blow")
 
     suite(m"Traffic observation"):
       val traffic: List[(Text, Text)] = TrafficFixture.observed

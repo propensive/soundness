@@ -72,6 +72,18 @@ private[exegesis] object LspSession:
     @scala.caps.unsafe.untrackedCaptures
     private[exegesis] var fault: Optional[Lsp.Error] = Unset
 
+  // The parameters of a request, read only for the document it concerns, if it names one.
+  private[exegesis] case class Concern(textDocument: Optional[Lsp.TextDocumentIdentifier] = Unset)
+
+  // What one request is served with, on the task which serves it: a fault slot of its own, and
+  // the document it names as it was when the request was read. The reader makes it, before it
+  // reads on, so nothing which is read while the request is served changes what its handler
+  // sees.
+  private[exegesis] class Request
+    ( val uri: Optional[Text], val state: Optional[Lsp.Document.State] ):
+
+    val cell: Cell = Cell()
+
   // Building the session consumes the registry and freezes it: nothing can register once
   // serving begins.
   private[exegesis] def apply
@@ -85,7 +97,9 @@ private[exegesis] class LspSession private
 extends Lsp, caps.ExclusiveCapability:
   import Lsp.*
 
-  // The store: pure, mutable data, touched only by the single-threaded dispatch loop.
+  // The store: pure, mutable data, written by the reader alone, as each notification arrives,
+  // and read by it and by the tasks which serve requests. A document's state is an immutable
+  // value, so a task which has read one keeps the text it read.
   private val states: proscenium.Registry.Shared[Text, Document.State] =
     proscenium.Registry.Shared()
 
@@ -95,6 +109,48 @@ extends Lsp, caps.ExclusiveCapability:
   // captures only the cell: were it to capture the session, it would overlap with the workspace
   // handle lent alongside it, which separation checking rejects.
   private val fault0: LspSession.Cell = LspSession.Cell()
+
+  // The request this thread is serving, if it is a task which serves one. A request's handler
+  // runs on a thread of its own, from the dispatcher's call to the handler's return, so what is
+  // particular to the request is found by the thread: its fault slot, and its document. The
+  // reader, which serves the notifications, has none, and uses the session's own.
+  private val serving: ThreadLocal[LspSession.Request | Null] = ThreadLocal()
+
+  private def cell: LspSession.Cell =
+    val request = serving.get
+    if request == null then fault0 else request.cell
+
+  // The document a handler is lent: for a request, the one read with it, whatever has been
+  // read since; for a notification, the one in the store.
+  private def stateOf(uri: Text): Optional[Document.State] =
+    val request = serving.get
+
+    if request != null && request.uri.let(_ == uri).or(false) then request.state
+    else states(_.at(uri))
+
+  // Whether a message is a request to be served on a task of its own: one which has an id and
+  // a method, but for `initialize` and `shutdown`, which change what may be read next and so
+  // are served where they are read.
+  private[exegesis] def concurrent(json: Json): Boolean =
+    val envelope = Lsp.envelope(json)
+
+    envelope.id.present && envelope.method.let: method =>
+      method != t"initialize" && method != t"shutdown"
+
+    . or(false)
+
+  // Made on the reader, when a request is read: the document it names, if it names one, as
+  // the store has it now.
+  private[exegesis] def request(json: Json): LspSession.Request =
+    val uri: Optional[Text] =
+      safely(Lsp.params(json).as[LspSession.Concern]).let(_.textDocument).let(_.uri)
+
+    LspSession.Request(uri, uri.let { uri => states(_.at(uri)) })
+
+  // Runs the block as the service of a request, on the thread which serves it.
+  private[exegesis] def within[result](request: LspSession.Request)(block: => result): result =
+    serving.set(request)
+    try block finally serving.remove()
 
   // What the client reported at initialization, kept as one immutable value so that a handler
   // on another thread reads all of it or none of it.
@@ -144,8 +200,9 @@ extends Lsp, caps.ExclusiveCapability:
           refuse(Lsp.Error.Reason.InvalidRequest, t"the server has been shut down")
 
   private[exegesis] def fault(): Optional[Lsp.Error] =
-    val result = fault0.fault
-    fault0.fault = Unset
+    val slot = cell
+    val result = slot.fault
+    slot.fault = Unset
     result
 
   private[exegesis] def uris: List[Text] = states(_.keys).to[List]
@@ -172,18 +229,18 @@ extends Lsp, caps.ExclusiveCapability:
   private def space(): Workspace^{this, caps.any} = Workspace(this)
 
   private def emitter(): Emit[Lsp.Error]^{caps.any} =
-    val cell = fault0
+    val slot = cell
 
-    Emit[Lsp.Error]: fault => cell.fault = fault
+    Emit[Lsp.Error]: fault => slot.fault = fault
 
   private def missing[result](uri: Text, default: result): result =
-    fault0.fault = Lsp.Error(Lsp.Error.Reason.InvalidParams, t"the document $uri is not open")
+    cell.fault = Lsp.Error(Lsp.Error.Reason.InvalidParams, t"the document $uri is not open")
     default
 
   // Nothing was registered for the method: its capability was not advertised, so a client which
   // asks all the same is told so, and not given an empty answer it could mistake for a result.
   private def unhandled[result](default: result): result =
-    fault0.fault =
+    cell.fault =
       Lsp.Error(Lsp.Error.Reason.MethodNotFound, t"the server does not handle this method")
 
     default
@@ -200,7 +257,7 @@ extends Lsp, caps.ExclusiveCapability:
       val invoke: Focused[result] =
         Universal.cast[Lsp.Registry.Slot[Focused[result]]](handler).value
 
-      states(_.at(uri)).lay(missing(uri, default)): state =>
+      stateOf(uri).lay(missing(uri, default)): state =>
         invoke(using Document(state), space(), emitter())
 
   private def focused1[payload, result](uri: Text)(default: result)(handler: AnyRef | Null)
@@ -211,7 +268,7 @@ extends Lsp, caps.ExclusiveCapability:
       val invoke: Focused1[payload, result] =
         Universal.cast[Lsp.Registry.Slot[Focused1[payload, result]]](handler).value
 
-      states(_.at(uri)).lay(missing(uri, default)): state =>
+      stateOf(uri).lay(missing(uri, default)): state =>
         invoke(using payload, Document(state), space(), emitter())
 
   private def focused2[payload1, payload2, result](uri: Text)(default: result)
@@ -223,7 +280,7 @@ extends Lsp, caps.ExclusiveCapability:
       val invoke: Focused2[payload1, payload2, result] =
         Universal.cast[Lsp.Registry.Slot[Focused2[payload1, payload2, result]]](handler).value
 
-      states(_.at(uri)).lay(missing(uri, default)): state =>
+      stateOf(uri).lay(missing(uri, default)): state =>
         invoke(using payload1, payload2, Document(state), space(), emitter())
 
   private def focused3[payload1, payload2, payload3, result](uri: Text)(default: result)
@@ -236,7 +293,7 @@ extends Lsp, caps.ExclusiveCapability:
         Universal.cast[Lsp.Registry.Slot[Focused3[payload1, payload2, payload3, result]]](handler)
         . value
 
-      states(_.at(uri)).lay(missing(uri, default)): state =>
+      stateOf(uri).lay(missing(uri, default)): state =>
         invoke(using payload1, payload2, payload3, Document(state), space(), emitter())
 
   private def ambient0[result](default: result)(handler: AnyRef | Null): result =
@@ -648,7 +705,7 @@ extends Lsp, caps.ExclusiveCapability:
     val slot = seek(handlers.commands0, command)
 
     if slot != null then ambient1(Unset)(slot)(arguments0) else
-      fault0.fault =
+      cell.fault =
         Lsp.Error(Lsp.Error.Reason.InvalidParams, t"the command $command is not registered")
 
       Unset

@@ -400,6 +400,16 @@ jiku 2 release
 +   entry .Negotiator   the type of `negotiate`'s adjuster
 +       `(ClientCapabilities, ServerCapabilities) => ServerCapabilities`.
 
+@ 0 2 0 14df98e7d339e5bc0d2280954887476d
++         JSON-RPC from standard input until it is exhausted. A notification is dispatched to
++         its handler on the reading thread, in the order it arrived, so a document's text is
++         always what the editor last said. A request is dispatched on a task of its own, under
++         the `Monitor` `listen` is given, and the reader reads on: a handler which is slow
++         holds nothing behind it, and replies are written as they are ready, not in the order
++         of their requests. The `document` a request's handler is lent is the document as it
++         was when the request was read, its version and its text, whatever changes are read
++         while it runs. A single writer task drains the outgoing channel —
+
 @ 2 0 0 070143c80967059e0e48246bf33e5cbc
 +         The loop keeps the protocol's life for the server. Until `initialize` has been
 +         answered, any other request is answered `ServerNotInitialized` and any notification
@@ -417,6 +427,10 @@ jiku 2 release
 +     entry #typeDefinitionLinks   the type definition, as the locations or links the server gave
 +     entry #implementationLinks   the implementations, as the locations or links the server gave
 +     entry #workspaceDiagnostics   the workspace's pulled diagnostics, given the results already held
+
+@ 1 0 0 0ae7ffdaf4eb7a0d1422826379983032
++     entry .Served   the type of a dispatcher: a function of a message which holds nothing but what is durable
++         Which is what lets a task call it: `listen` serves each request on one.
 
 @ 0 2 0 1e2ca058527539ba0cf88d4d50fd30f7
 +         providers; `textDocumentSync` is always `Incremental`, and its options say which of

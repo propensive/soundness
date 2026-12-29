@@ -1649,8 +1649,14 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         `Lsp.listen(name, version, observer)(register)`: the block registers the server's
         handlers on a lent `Lsp.Registry`; once it returns the registry is consumed, the
         `ServerCapabilities` are derived from it, and the loop reads `Content-Length`-framed
-        JSON-RPC from standard input until it is exhausted, dispatching each message to its
-        handler on the reading thread. A single writer task drains the outgoing channel —
+        JSON-RPC from standard input until it is exhausted. A notification is dispatched to
+        its handler on the reading thread, in the order it arrived, so a document's text is
+        always what the editor last said. A request is dispatched on a task of its own, under
+        the `Monitor` `listen` is given, and the reader reads on: a handler which is slow
+        holds nothing behind it, and replies are written as they are ready, not in the order
+        of their requests. The `document` a request's handler is lent is the document as it
+        was when the request was read, its version and its text, whatever changes are read
+        while it runs. A single writer task drains the outgoing channel —
         responses and the notifications handlers send through `client` alike — and frames each
         onto standard output, so writes never interleave. `name` and `version` are what the
         `initialize` result reports as `ServerInfo`; the observer, if given, sees every message
@@ -1911,6 +1917,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         one class for all of LSP would exceed the JVM's constant-pool limit — which is also
         why the trait is split seven ways. `Lsp.dispatcher` is the same call.
     entry .apply   the dispatcher for a server, routing each message by the trait which declares its method
+    entry .Served   the type of a dispatcher: a function of a message which holds nothing but what is durable
+        Which is what lets a task call it: `listen` serves each request on one.
   entry .Error   the fault a handler raises, and the error response a server answers with
     detail
         Error `↯/s.114.1`: _the LSP operation failed because `reason`_, numbered by reason (114.1.1 for
