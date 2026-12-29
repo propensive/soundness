@@ -95,7 +95,56 @@ object Lsp:
       given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
-  case class Location(uri: Text, range: Range)
+  case class Location(uri: Text, range: Range) extends Target:
+    def location: Location = this
+
+  object LocationLink:
+    // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
+    // Encoder anchor: derived once here so use sites share it instead of re-deriving.
+    given encodable: LocationLink is Json.Encodable = Json.EncodableDerivation.derived
+
+    given decodable: LocationLink is Json.Decodable =
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
+      Json.DecodableDerivation.derived
+
+  // A place with the extent of what was asked about (`originSelectionRange`), the whole of the
+  // target (`targetRange`), and the name within it which an editor is to reveal
+  // (`targetSelectionRange`).
+  case class LocationLink
+    ( targetUri:            Text,
+      targetRange:          Range,
+      targetSelectionRange: Range,
+      originSelectionRange: Optional[Range] = Unset )
+  extends Target:
+    def location: Location = Location(targetUri, targetSelectionRange)
+
+  object Target:
+    private case class Probe(targetUri: Optional[Text] = Unset)
+
+    // The targets as locations, if each of them is one; `Unset` if any is a link.
+    def locations(targets: List[Target]): Optional[List[Location]] =
+      val located: Boolean = targets.all:
+        case _: Location => true
+        case _           => false
+
+      if located then targets.map(_.location) else Unset
+
+    given encodable: Target is Json.Encodable = Json.Encodable({ () => Morphology.Any }):
+      case location: Location => location.in[Json]
+      case link: LocationLink => link.in[Json]
+
+    // A link is told from a location by the member only it has.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (Target is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        if json.as[Probe].targetUri.present then json.as[LocationLink] else json.as[Location]
+
+  // What a navigation request is answered with a list of: a `Location`, or a `LocationLink`,
+  // which says more. A handler may give either, since a list of one is a list of these.
+  sealed trait Target:
+    // The place alone: for a link, its target's name.
+    def location: Location
 
   object Envelope:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -217,7 +266,47 @@ object Lsp:
       detail:        Optional[Text]               = Unset,
       documentation: Optional[MarkupContent]      = Unset,
       insertText:    Optional[Text]               = Unset,
-      data:          Optional[Json]               = Unset )
+      data:          Optional[Json]               = Unset,
+      textEdit:            Optional[TextEdit]                   = Unset,
+      additionalTextEdits: Optional[List[TextEdit]]             = Unset,
+      sortText:            Optional[Text]                       = Unset,
+      filterText:          Optional[Text]                       = Unset,
+      insertTextFormat:    Optional[InsertTextFormat]           = Unset,
+      labelDetails:        Optional[CompletionItemLabelDetails] = Unset,
+      tags:                Optional[List[CompletionItemTag]]    = Unset )
+
+  // What is shown beside a completion's label: `detail` directly after it, as a signature is,
+  // and `description` apart from it, as the name of a package is.
+  case class CompletionItemLabelDetails
+    ( detail: Optional[Text] = Unset, description: Optional[Text] = Unset )
+
+  object InsertTextFormat:
+    given encodable: InsertTextFormat is Json.Encodable =
+      Json.Encodable({ () => Morphology.Whole }): value => (value.ordinal + 1).in[Json]
+
+    // Captures the caller's tactic, which a malformed wire integer raises through.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (InsertTextFormat is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Whole): json => InsertTextFormat.fromOrdinal(json.as[Int] - 1)
+
+  // Whether a completion's text is inserted as it is, or is a snippet with tab stops.
+  enum InsertTextFormat derives Discernible:
+    case PlainText, Snippet
+
+  object CompletionItemTag:
+    given encodable: CompletionItemTag is Json.Encodable =
+      Json.Encodable({ () => Morphology.Whole }): value => (value.ordinal + 1).in[Json]
+
+    // Captures the caller's tactic, which a malformed wire integer raises through.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (CompletionItemTag is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Whole): json => CompletionItemTag.fromOrdinal(json.as[Int] - 1)
+
+  // What an editor is to show of a completion beyond its kind: only that it is deprecated.
+  enum CompletionItemTag derives Discernible:
+    case Deprecated
 
   object CompletionList:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -285,9 +374,104 @@ object Lsp:
       given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
-  case class WorkspaceEdit(changes: Optional[Map[Text, List[TextEdit]]] = Unset)
+  case class WorkspaceEdit
+    ( changes:         Optional[Map[Text, List[TextEdit]]] = Unset,
+      documentChanges: Optional[List[DocumentChange]]      = Unset )
 
-  case class CodeActionContext(diagnostics: List[Diagnostic] = Nil)
+  object OptionalVersionedTextDocumentIdentifier:
+    private case class Wire(uri: Text, version: Optional[Int] = Unset)
+
+    // Written with a `null` for a version which is not known: the protocol has the member
+    // present, and an editor refuses the edit of a document whose identifier lacks it.
+    given encodable: OptionalVersionedTextDocumentIdentifier is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): identifier =>
+        val version: Json =
+          identifier.version.lay(Json.ast(Json.Ast(Json.JsonNull)))(_.in[Json])
+
+        Map(t"uri" -> identifier.uri.in[Json], t"version" -> version).in[Json]
+
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (OptionalVersionedTextDocumentIdentifier is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+        OptionalVersionedTextDocumentIdentifier(wire.uri, wire.version)
+
+  // A document, and the version an edit of it was computed against: an editor whose copy has
+  // moved on refuses the edit and does not misapply it. `Unset` is a document which is not
+  // open, whose text on disk is what is edited.
+  case class OptionalVersionedTextDocumentIdentifier(uri: Text, version: Optional[Int] = Unset)
+
+  case class TextDocumentEdit
+    ( textDocument: OptionalVersionedTextDocumentIdentifier, edits: List[TextEdit] )
+  extends DocumentChange
+
+  case class CreateFileOptions
+    ( overwrite: Optional[Boolean] = Unset, ignoreIfExists: Optional[Boolean] = Unset )
+
+  case class CreateFile
+    ( uri: Text, options: Optional[CreateFileOptions] = Unset, kind: Text = t"create" )
+  extends DocumentChange
+
+  case class RenameFile
+    ( oldUri:  Text,
+      newUri:  Text,
+      options: Optional[CreateFileOptions] = Unset,
+      kind:    Text                        = t"rename" )
+  extends DocumentChange
+
+  case class DeleteFileOptions
+    ( recursive: Optional[Boolean] = Unset, ignoreIfNotExists: Optional[Boolean] = Unset )
+
+  case class DeleteFile
+    ( uri: Text, options: Optional[DeleteFileOptions] = Unset, kind: Text = t"delete" )
+  extends DocumentChange
+
+  object DocumentChange:
+    private case class Probe(kind: Optional[Text] = Unset)
+
+    given encodable: DocumentChange is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }):
+        case edit: TextDocumentEdit => edit.in[Json]
+        case create: CreateFile     => create.in[Json]
+        case rename: RenameFile     => rename.in[Json]
+        case delete: DeleteFile     => delete.in[Json]
+
+    // A file operation names its `kind`; an edit of a document has none.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (DocumentChange is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val kind: Text = json.as[Probe].kind.or(t"")
+
+        if kind == t"create" then json.as[CreateFile]
+        else if kind == t"rename" then json.as[RenameFile]
+        else if kind == t"delete" then json.as[DeleteFile]
+        else json.as[TextDocumentEdit]
+
+  // One step of a `WorkspaceEdit#documentChanges`: the edits of one document, with its
+  // version, or a file made, renamed or deleted. They are applied in the order given.
+  sealed trait DocumentChange
+
+  case class CodeActionContext
+    ( diagnostics: List[Diagnostic]                = Nil,
+      only:        Optional[List[Text]]            = Unset,
+      triggerKind: Optional[CodeActionTriggerKind] = Unset )
+
+  object CodeActionTriggerKind:
+    given encodable: CodeActionTriggerKind is Json.Encodable =
+      Json.Encodable({ () => Morphology.Whole }): value => (value.ordinal + 1).in[Json]
+
+    // Captures the caller's tactic, which a malformed wire integer raises through.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (CodeActionTriggerKind is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Whole): json => CodeActionTriggerKind.fromOrdinal(json.as[Int] - 1)
+
+  // Whether the user asked for code actions, or the editor did of its own accord.
+  enum CodeActionTriggerKind derives Discernible:
+    case Invoked, Automatic
+
 
   object CodeAction:
     // Encoder anchor: derived once here so use sites share it instead of re-deriving.
@@ -303,12 +487,50 @@ object Lsp:
       Json.DecodableDerivation.derived
 
   case class CodeAction
-    ( title: Text,
-      kind:  Optional[Text]          = Unset,
-      edit:  Optional[WorkspaceEdit] = Unset,
-      data:  Optional[Json]          = Unset )
+    ( title:       Text,
+      kind:        Optional[Text]             = Unset,
+      edit:        Optional[WorkspaceEdit]    = Unset,
+      data:        Optional[Json]             = Unset,
+      command:     Optional[Command]          = Unset,
+      diagnostics: Optional[List[Diagnostic]] = Unset,
+      isPreferred: Optional[Boolean]          = Unset )
 
-  case class ParameterInformation(label: Text)
+  object ParameterInformation:
+    private case class Wire(label: Json, documentation: Optional[MarkupContent] = Unset)
+    private given wireEncodable: Wire is Json.Encodable = Json.EncodableDerivation.derived
+
+    // On the wire a label is the parameter's text, or the pair of offsets which mark it within
+    // its signature's label.
+    given encodable: ParameterInformation is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): parameter =>
+        val label: Json = parameter.offsets.lay(parameter.label.in[Json]): (start, end) =>
+          val pair: List[Int] = List(start, end)
+          pair.in[Json]
+
+        Wire(label, parameter.documentation).in[Json]
+
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (ParameterInformation is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+
+        val offsets: Optional[(Int, Int)] =
+          try wire.label.as[List[Int]] match
+            case start :: end :: Nil => (start, end)
+            case _                   => Unset
+          catch case _: Exception => Unset
+
+        val label: Text = if offsets.present then t"" else wire.label.as[Text]
+        ParameterInformation(label, wire.documentation, offsets)
+
+  // One parameter of a signature. `offsets`, where given, are sent in place of the label: the
+  // start and end, in UTF-16 code units of the signature's label, of the parameter within it,
+  // which marks it without an editor having to find the text.
+  case class ParameterInformation
+    ( label:         Text,
+      documentation: Optional[MarkupContent] = Unset,
+      offsets:       Optional[(Int, Int)]    = Unset )
 
   case class SignatureInformation
     ( label:         Text,
@@ -325,7 +547,9 @@ object Lsp:
       Json.DecodableDerivation.derived
 
   case class SignatureHelp
-    ( signatures: List[SignatureInformation] = Nil, activeSignature: Optional[Int] = Unset )
+    ( signatures:      List[SignatureInformation] = Nil,
+      activeSignature: Optional[Int]              = Unset,
+      activeParameter: Optional[Int]              = Unset )
 
   // Highlights, folding and selection
 
@@ -535,27 +759,76 @@ object Lsp:
 
   // Inlay hints, inline values, linked editing and monikers
 
+  // One part of an inlay hint's label: text which may have a tooltip of its own, a place to go
+  // to (a type's definition, for a hint which shows a type), or a command to run.
+  case class InlayHintLabelPart
+    ( value:    Text,
+      tooltip:  Optional[Text]     = Unset,
+      location: Optional[Location] = Unset,
+      command:  Optional[Command]  = Unset )
+
   object InlayHint:
-    // Encoder anchor: derived once here so use sites share it instead of re-deriving.
-    given encodable: InlayHint is Json.Encodable = Json.EncodableDerivation.derived
+    // The hint as it is on the wire, where `label` is a string or an array of parts.
+    private case class Wire
+      ( position:     Position,
+        label:        Json,
+        kind:         Optional[InlayHintKind] = Unset,
+        tooltip:      Optional[Text]          = Unset,
+        paddingLeft:  Optional[Boolean]       = Unset,
+        paddingRight: Optional[Boolean]       = Unset,
+        data:         Optional[Json]          = Unset )
 
-    given decodable: InlayHint is Json.Decodable =
-      // A pure, throwing instance: the derivation runs under one local throwing tactic (a
-      // local `given`, not the polymorphic `strategies.throwUnsafely`, whose per-summon mint
-      // inside the derivation's field thunks cannot flow into their capture roots), and a
-      // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
-      // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = Tactic.Throw()
-      Json.DecodableDerivation.derived
+    private given wireEncodable: Wire is Json.Encodable = Json.EncodableDerivation.derived
 
+    given encodable: InlayHint is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): hint =>
+        val label: Json = hint.parts.lay(hint.label.in[Json])(_.in[Json])
+
+        Wire
+          ( hint.position,
+            label,
+            hint.kind,
+            hint.tooltip,
+            hint.paddingLeft,
+            hint.paddingRight,
+            hint.data )
+
+        . in[Json]
+
+    // A pure, throwing instance, as the derived anchors are. A label which came as parts is
+    // read as both: the parts, and the text they make together.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (InlayHint is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+
+        val parts: Optional[List[InlayHintLabelPart]] =
+          try wire.label.as[List[InlayHintLabelPart]] catch case _: Exception => Unset
+
+        val label: Text = parts.lay(wire.label.as[Text])(_.map(_.value).join)
+
+        InlayHint
+          ( wire.position,
+            label,
+            wire.kind,
+            wire.tooltip,
+            wire.paddingLeft,
+            wire.paddingRight,
+            wire.data,
+            parts )
+
+  // `parts`, where given, are sent as the label in place of `label`: a hint whose label is
+  // made of parts can link each to a place, as the type in a type hint to its definition.
   case class InlayHint
     ( position:     Position,
       label:        Text,
-      kind:         Optional[InlayHintKind] = Unset,
-      tooltip:      Optional[Text]          = Unset,
-      paddingLeft:  Optional[Boolean]       = Unset,
-      paddingRight: Optional[Boolean]       = Unset,
-      data:         Optional[Json]          = Unset )
+      kind:         Optional[InlayHintKind]            = Unset,
+      tooltip:      Optional[Text]                     = Unset,
+      paddingLeft:  Optional[Boolean]                  = Unset,
+      paddingRight: Optional[Boolean]                  = Unset,
+      data:         Optional[Json]                     = Unset,
+      parts:        Optional[List[InlayHintLabelPart]] = Unset )
 
   object InlineValueContext:
     // Encoder anchor: derived once here so use sites share it instead of re-deriving.
@@ -580,7 +853,42 @@ object Lsp:
       given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
-  case class InlineValueText(range: Range, text: Text)
+  case class InlineValueText(range: Range, text: Text) extends InlineValue
+
+  // A variable whose value a debugger is to look up and show at `range`: by the name given,
+  // or by the text of the range if none is.
+  case class InlineValueVariableLookup
+    ( range: Range, variableName: Optional[Text] = Unset, caseSensitiveLookup: Boolean = true )
+  extends InlineValue
+
+  // An expression a debugger is to evaluate and show at `range`: the one given, or the text
+  // of the range if none is.
+  case class InlineValueEvaluatableExpression(range: Range, expression: Optional[Text] = Unset)
+  extends InlineValue
+
+  object InlineValue:
+    private case class Probe
+      ( text: Optional[Text] = Unset, caseSensitiveLookup: Optional[Boolean] = Unset )
+
+    given encodable: InlineValue is Json.Encodable = Json.Encodable({ () => Morphology.Any }):
+      case text: InlineValueText                         => text.in[Json]
+      case lookup: InlineValueVariableLookup             => lookup.in[Json]
+      case expression: InlineValueEvaluatableExpression => expression.in[Json]
+
+    // Each is told by a member only it has; an expression is what has neither.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (InlineValue is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val probe = json.as[Probe]
+
+        if probe.text.present then json.as[InlineValueText]
+        else if probe.caseSensitiveLookup.present then json.as[InlineValueVariableLookup]
+        else json.as[InlineValueEvaluatableExpression]
+
+  // What an `inlineValues` handler gives a list of: a text to show as it is, a variable for a
+  // debugger to look up, or an expression for it to evaluate.
+  sealed trait InlineValue
 
   object LinkedEditingRanges:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -615,7 +923,34 @@ object Lsp:
       Json.DecodableDerivation.derived
 
   case class DocumentDiagnosticReport
-    ( kind: Text = t"full", resultId: Optional[Text] = Unset, items: List[Diagnostic] = Nil )
+    ( kind:             Text                                          = t"full",
+      resultId:         Optional[Text]                                = Unset,
+      items:            List[Diagnostic]                              = Nil,
+      relatedDocuments: Optional[Map[Text, DocumentDiagnosticReport]] = Unset )
+
+  // The result a client was last given for a document, which it sends back so that a server
+  // may answer that nothing has changed.
+  case class PreviousResultId(uri: Text, value: Text)
+
+  // One document's diagnostics in a `workspace/diagnostic` answer. `kind` is `full`, with
+  // `items`, or `unchanged`, with the `resultId` the client already has.
+  case class WorkspaceDocumentDiagnosticReport
+    ( uri:      Text,
+      version:  Optional[Int]    = Unset,
+      kind:     Text             = t"full",
+      resultId: Optional[Text]   = Unset,
+      items:    List[Diagnostic] = Nil )
+
+  object WorkspaceDiagnosticReport:
+    // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
+    // Encoder anchor: derived once here so use sites share it instead of re-deriving.
+    given encodable: WorkspaceDiagnosticReport is Json.Encodable = Json.EncodableDerivation.derived
+
+    given decodable: WorkspaceDiagnosticReport is Json.Decodable =
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
+      Json.DecodableDerivation.derived
+
+  case class WorkspaceDiagnosticReport(items: List[WorkspaceDocumentDiagnosticReport] = Nil)
 
   // Workspace
 
@@ -736,7 +1071,33 @@ object Lsp:
       severity: Optional[DiagnosticSeverity] = Unset,
       code:     Optional[Text]               = Unset,
       source:   Optional[Text]               = Unset,
-      message:  Text )
+      message:  Text,
+      relatedInformation: Optional[List[DiagnosticRelatedInformation]] = Unset,
+      tags:               Optional[List[DiagnosticTag]]                = Unset,
+      codeDescription:    Optional[CodeDescription]                    = Unset,
+      data:               Optional[Json]                               = Unset )
+
+  // Another place a diagnostic concerns, with what is to be said of it there.
+  case class DiagnosticRelatedInformation(location: Location, message: Text)
+
+  // Where a diagnostic's code is explained: the address of a rule's page.
+  case class CodeDescription(href: Text)
+
+  object DiagnosticTag:
+    given encodable: DiagnosticTag is Json.Encodable =
+      Json.Encodable({ () => Morphology.Whole }): value => (value.ordinal + 1).in[Json]
+
+    // Captures the caller's tactic, which a malformed wire integer raises through.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (DiagnosticTag is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Whole): json => DiagnosticTag.fromOrdinal(json.as[Int] - 1)
+
+  // How an editor is to render the code a diagnostic covers: faded, for what is unused, or
+  // struck through, for what is deprecated.
+  enum DiagnosticTag derives Discernible:
+    case Unnecessary, Deprecated
+
 
   case class MessageActionItem(title: Text)
 
@@ -1091,6 +1452,13 @@ object Lsp:
   type Ambient1[payload, result] =
     (payload: payload, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result
 
+  type Ambient2[payload1, payload2, result] =
+    ( payload1:  payload1,
+      payload2:  payload2,
+      workspace: Workspace^,
+      emit:      Emit[Lsp.Error]^ )
+    ?=> result
+
   // The handler signature of each feature, named for its registration combinator.
 
   type ReadyHandler = Ambient[Unit]
@@ -1111,7 +1479,7 @@ object Lsp:
   type CompleteHandler =
     Focused2[Position aka "position", Optional[CompletionContext] aka "context", CompletionList]
 
-  type DefinitionHandler = Focused1[Position aka "position", List[Location]]
+  type DefinitionHandler = Focused1[Position aka "position", List[Target]]
 
   type ReferencesHandler =
     Focused2[Position aka "position", Boolean aka "includeDeclaration", List[Location]]
@@ -1124,9 +1492,9 @@ object Lsp:
     Focused2[Range aka "range", CodeActionContext aka "context", List[CodeAction]]
 
   type SignatureHelpHandler = Focused1[Position aka "position", Optional[SignatureHelp]]
-  type DeclarationHandler = Focused1[Position aka "position", List[Location]]
-  type TypeDefinitionHandler = Focused1[Position aka "position", List[Location]]
-  type ImplementationHandler = Focused1[Position aka "position", List[Location]]
+  type DeclarationHandler = Focused1[Position aka "position", List[Target]]
+  type TypeDefinitionHandler = Focused1[Position aka "position", List[Target]]
+  type ImplementationHandler = Focused1[Position aka "position", List[Target]]
   type DocumentHighlightsHandler = Focused1[Position aka "position", List[DocumentHighlight]]
   type FoldingRangesHandler = Focused[List[FoldingRange]]
   type SelectionRangesHandler = Focused1[List[Position] aka "positions", List[SelectionRange]]
@@ -1165,7 +1533,7 @@ object Lsp:
   type InlayHintsHandler = Focused1[Range aka "range", List[InlayHint]]
 
   type InlineValuesHandler =
-    Focused2[Range aka "range", InlineValueContext aka "context", List[InlineValueText]]
+    Focused2[Range aka "range", InlineValueContext aka "context", List[InlineValue]]
 
   type LinkedEditingRangeHandler = Focused1[Position aka "position", Optional[LinkedEditingRanges]]
   type MonikersHandler = Focused1[Position aka "position", List[Moniker]]
@@ -1175,6 +1543,12 @@ object Lsp:
       [ Optional[Text] aka "identifier",
         Optional[Text] aka "previousResultId",
         DocumentDiagnosticReport ]
+
+  type WorkspaceDiagnosticsHandler =
+    Ambient2
+      [ Optional[Text] aka "identifier",
+        List[PreviousResultId] aka "previousResultIds",
+        WorkspaceDiagnosticReport ]
 
   type WorkspaceSymbolsHandler = Ambient1[Text aka "query", List[WorkspaceSymbol]]
   type CommandHandler = Ambient1[Optional[List[Json]] aka "arguments", Optional[Json]]
@@ -1246,6 +1620,12 @@ object Lsp:
   inline def context[context](using context: context aka "context"): context = context()
   inline def changes[changes](using changes: changes aka "changes"): changes = changes()
   inline def edits[edits](using edits: edits aka "edits"): edits = edits()
+
+  inline def previousResultIds
+    ( using previousResultIds: List[PreviousResultId] aka "previousResultIds" )
+  :   List[PreviousResultId] =
+
+    previousResultIds()
   inline def files[files](using files: files aka "files"): files = files()
 
   // Registration combinators, callable only where a registry is in scope: within the block given
@@ -1416,6 +1796,14 @@ object Lsp:
 
     registry.diagnostics0 = Lsp.Registry.Slot[DiagnosticsHandler](handler)
     registry.diagnosticOptions0 = options
+
+  // The diagnostics of the whole workspace, which a client pulls where `diagnostics` answers
+  // for one document. Registering it is what advertises `workspaceDiagnostics`, whether or not
+  // `diagnostics` is registered too.
+  def workspaceDiagnostics(handler: WorkspaceDiagnosticsHandler)(using registry: Lsp.Registry^)
+  :   Unit =
+
+    registry.workspaceDiagnostics0 = Lsp.Registry.Slot[WorkspaceDiagnosticsHandler](handler)
 
   def workspaceSymbols(handler: WorkspaceSymbolsHandler)(using registry: Lsp.Registry^): Unit =
     registry.workspaceSymbols0 = Lsp.Registry.Slot[WorkspaceSymbolsHandler](handler)
@@ -2034,7 +2422,14 @@ object Lsp:
 
       ask(language.`textDocument/completion`(Lsp.TextDocumentIdentifier(uri), position, context))
 
+    // Each navigation gives the places alone; `definitionLinks` and its like give what the
+    // server sent, which for a `LocationLink` says more.
     def definition(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error]): List[Lsp.Location] =
+      definitionLinks(uri, position).map(_.location)
+
+    def definitionLinks(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
+    :   List[Lsp.Target] =
+
       ask(language.`textDocument/definition`(Lsp.TextDocumentIdentifier(uri), position))
 
     def references(uri: Text, position: Lsp.Position, declaration: Boolean = true)
@@ -2074,15 +2469,30 @@ object Lsp:
     def declaration(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
     :   List[Lsp.Location] =
 
+      declarationLinks(uri, position).map(_.location)
+
+    def declarationLinks(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
+    :   List[Lsp.Target] =
+
       ask(navigation.`textDocument/declaration`(Lsp.TextDocumentIdentifier(uri), position))
 
     def typeDefinition(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
     :   List[Lsp.Location] =
 
+      typeDefinitionLinks(uri, position).map(_.location)
+
+    def typeDefinitionLinks(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
+    :   List[Lsp.Target] =
+
       ask(navigation.`textDocument/typeDefinition`(Lsp.TextDocumentIdentifier(uri), position))
 
     def implementation(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
     :   List[Lsp.Location] =
+
+      implementationLinks(uri, position).map(_.location)
+
+    def implementationLinks(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
+    :   List[Lsp.Target] =
 
       ask(navigation.`textDocument/implementation`(Lsp.TextDocumentIdentifier(uri), position))
 
@@ -2115,6 +2525,13 @@ object Lsp:
 
     def search(query: Text)(using Tactic[Lsp.Error]): List[Lsp.WorkspaceSymbol] =
       ask(workspace.`workspace/symbol`(query))
+
+    def workspaceDiagnostics
+      ( identifier: Optional[Text] = Unset, previous: List[Lsp.PreviousResultId] = Nil )
+      ( using Tactic[Lsp.Error] )
+    :   Lsp.WorkspaceDiagnosticReport =
+
+      ask(workspace.`workspace/diagnostic`(identifier, previous))
 
     def execute(command: Text, arguments: List[Json] = Nil)(using Tactic[Lsp.Error])
     :   Optional[Json] =
@@ -2375,6 +2792,7 @@ object Lsp:
     var monikers0: AnyRef | Null = null
 
     var diagnostics0: AnyRef | Null = null
+    var workspaceDiagnostics0: AnyRef | Null = null
 
     var diagnosticOptions0: Optional[DiagnosticOptions] = Unset
 
@@ -2434,6 +2852,14 @@ object Lsp:
     // when its handler was registered, so the declaration can never disagree with the
     // implementation. Options a capability needs beyond mere presence were given at registration.
     // The `adjust` escape hatch, if registered, is applied last.
+    // What is advertised of pulled diagnostics: the options `diagnostics` was registered with,
+    // and the workspace's if `workspaceDiagnostics` was registered, with or without it.
+    private def diagnosticOptions: Optional[DiagnosticOptions] =
+      val document: Optional[DiagnosticOptions] = flag(diagnostics0).let(_ => diagnosticOptions0)
+
+      if workspaceDiagnostics0 == null then document else
+        document.lay(DiagnosticOptions(Unset, false, true))(_.copy(workspaceDiagnostics = true))
+
     def capabilities: ServerCapabilities = adjusted:
       ServerCapabilities
         ( textDocumentSync                 = TextDocumentSyncKind.Incremental,
@@ -2477,7 +2903,7 @@ object Lsp:
           inlineValueProvider              = flag(inlineValues0),
           linkedEditingRangeProvider       = flag(linkedEditingRange0),
           monikerProvider                  = flag(monikers0),
-          diagnosticProvider               = flag(diagnostics0).let(_ => diagnosticOptions0),
+          diagnosticProvider               = diagnosticOptions,
           workspaceSymbolProvider          = flag(workspaceSymbols0),
           executeCommandProvider           = commandOptions )
 
@@ -2798,7 +3224,7 @@ object Lsp:
       @rpc
       def `textDocument/definition`
         ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-      :   List[Lsp.Location]
+      :   List[Lsp.Target]
 
       @rpc
       def `textDocument/references`
@@ -2838,17 +3264,17 @@ object Lsp:
       @rpc
       def `textDocument/declaration`
         ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-      :   List[Lsp.Location]
+      :   List[Lsp.Target]
 
       @rpc
       def `textDocument/typeDefinition`
         ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-      :   List[Lsp.Location]
+      :   List[Lsp.Target]
 
       @rpc
       def `textDocument/implementation`
         ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-      :   List[Lsp.Location]
+      :   List[Lsp.Target]
 
       @rpc
       def `textDocument/documentHighlight`
@@ -2961,7 +3387,7 @@ object Lsp:
         ( textDocument: Lsp.TextDocumentIdentifier,
           range:        Lsp.Range,
           context:      Lsp.InlineValueContext )
-      :   List[Lsp.InlineValueText]
+      :   List[Lsp.InlineValue]
 
       @rpc
       def `textDocument/linkedEditingRange`
@@ -2983,6 +3409,11 @@ object Lsp:
 
       @rpc
       def `workspace/symbol`(query: Text): List[Lsp.WorkspaceSymbol]
+
+      @rpc
+      def `workspace/diagnostic`
+        ( identifier: Optional[Text], previousResultIds: List[Lsp.PreviousResultId] )
+      :   Lsp.WorkspaceDiagnosticReport
 
       @rpc
       def `workspace/executeCommand`(command: Text, arguments: Optional[List[Json]]): Optional[Json]

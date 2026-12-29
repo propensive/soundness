@@ -205,12 +205,37 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #span   the range as a `Span` over its area
   entry .Location   a range within a document named by URI
     detail
-        What `definition`, `declaration`, `references`, `typeDefinition` and `implementation`
-        return a list of. The companion holds the derived JSON codec.
+        What `references` returns a list of, and what `definition`, `declaration`,
+        `typeDefinition` and `implementation` may: it is an `Lsp.Target`, as a `LocationLink`
+        is. The companion holds the derived JSON codec.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed location throws `Json.Error`
     entry #uri   the document's URI, as the editor spells it (`file:///…`)
     entry #range   the range within that document
+  entry .LocationLink   a place with the extent of what was asked about and of the target's name
+    detail
+        What a navigation handler gives where a `Location` says too little:
+        `originSelectionRange` is the extent of what was asked about, which an editor
+        underlines; `targetRange` is the whole of the target, its definition say; and
+        `targetSelectionRange` is the name within it, which is what is revealed. An editor
+        says whether it takes links in its capabilities; one which does not is to be given
+        locations.
+    entry .encodable   the derived JSON encoder
+    entry .decodable   the derived JSON decoder; a malformed link throws `Json.Error`
+    entry #targetUri   the target document's URI
+    entry #targetRange   the whole of the target, such as a definition with its body
+    entry #targetSelectionRange   the part of the target to reveal, such as its name
+    entry #originSelectionRange   the extent, in the document asked about, of what was asked about
+    entry #location   the place alone: the target's URI and its selection range
+  entry .Target   what a navigation request is answered with: a `Location` or a `LocationLink`
+    detail
+        The result of `definition`, `declaration`, `typeDefinition` and `implementation` is a
+        list of these, so a handler may give a list of either. On the wire each is written
+        as what it is, and a link is told from a location by its `targetUri`.
+    entry .encodable   encodes a location or a link as itself
+    entry .decodable   decodes a link if `targetUri` is present, and a location otherwise
+    entry .locations   the targets as locations if each is one, or `Unset` if any is a link
+    entry #location   the place alone: for a link, its target's name
   entry .Envelope   the two members of any JSON-RPC message which decide its handling
     detail
         A message read only for its `method`, which a response lacks, and its `id`, which a
@@ -365,6 +390,18 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         A `complete` handler reads it as `context`, which is `Unset` when the editor sent none.
     entry #triggerKind   the protocol's number for the kind of trigger
     entry #triggerCharacter   the character typed, when a trigger character asked for completion
+  entry .CompletionItemLabelDetails   what is shown beside a completion's label
+    entry #detail   shown directly after the label, as a signature is
+    entry #description   shown apart from the label, as the name of a package is
+  entry .InsertTextFormat   whether a completion's text is plain or a snippet: `PlainText` or `Snippet`
+    detail
+        An integer-valued protocol enum, numbered from 1. A snippet has tab stops and
+        placeholders (`$1`, `${2:name}`), which an editor steps through.
+    entry .encodable   encodes the format as its protocol number, from 1
+    entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
+  entry .CompletionItemTag   what an editor is to show of a completion: `Deprecated`
+    entry .encodable   encodes the tag as its protocol number, from 1
+    entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
   entry .CompletionItem   one completion: its label, kind, detail, documentation and insert text
     detail
         What a `CompletionList` holds, and what `resolveCompletion` fills in lazily: a server
@@ -384,6 +421,13 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #documentation   longer documentation, as markup
     entry #insertText   the text inserted, when it differs from the label
     entry #data   anything the server wants back at `completionItem/resolve`, as raw JSON
+    entry #textEdit   an edit to apply in place of inserting: it replaces a range, where `insertText` only inserts
+    entry #additionalTextEdits   edits elsewhere in the document which go with the completion, such as an import
+    entry #sortText   the text the completion is ranked by, where that is not its label
+    entry #filterText   the text the completion is matched against what was typed, where that is not its label
+    entry #insertTextFormat   whether the inserted text is a snippet
+    entry #labelDetails   a signature or a qualifier to show beside the label
+    entry #tags   tags such as `Deprecated`
   entry .CompletionList   the items a completion request returns, and whether there are more
     detail
         What a `complete` handler returns. `isIncomplete` tells the editor to ask again as the
@@ -431,16 +475,61 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     detail
         What `rename` returns, and what the `creatingFiles`, `renamingFiles` and
         `deletingFiles` handlers may return to amend a file operation before it happens.
-        Only the `changes` form of the protocol's edit is modeled, not document changes with
-        versions.
+        `changes` are edits by URI. `documentChanges` are the same with each document's
+        version, so that an editor whose copy has moved on refuses an edit and does not
+        misapply it, and with the files to make, rename and delete; an editor says in its
+        capabilities whether it takes them.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed edit throws `Json.Error`
     entry #changes   the edits to each document, by URI, if any
+    entry #documentChanges   the changes in order, each a `DocumentChange`
+  entry .DocumentChange   one step of a workspace edit: a document's edits, or a file operation
+    detail
+        A `TextDocumentEdit`, a `CreateFile`, a `RenameFile` or a `DeleteFile`. On the wire a
+        file operation names its `kind` and an edit of a document has none, which is how
+        each is read.
+    entry .encodable   encodes each change as itself
+    entry .decodable   decodes a change by its `kind`, or as a `TextDocumentEdit` if it has none
+  entry .OptionalVersionedTextDocumentIdentifier   a document, and the version an edit of it was computed against
+    detail
+        `version` is `Unset` for a document which is not open, and is written as `null`,
+        which the protocol requires to be present.
+    entry .encodable   encodes the identifier, with `null` for an unknown version
+    entry .decodable   decodes the identifier; a `null` version is `Unset`
+    entry #uri   the document's URI
+    entry #version   the version the edits were computed against, if the document is open
+  entry .TextDocumentEdit   the edits of one document, at a version
+    entry #textDocument   the document and its version
+    entry #edits   the edits, none overlapping another
+  entry .CreateFileOptions   what to do if a file to make, or to rename to, exists
+    entry #overwrite   replace the file which is there
+    entry #ignoreIfExists   leave the file which is there, and do nothing
+  entry .CreateFile   a file to make
+    entry #uri   the file's URI
+    entry #options   what to do if it exists
+    entry #kind   `create`
+  entry .RenameFile   a file to rename
+    entry #oldUri   the file's URI
+    entry #newUri   the URI it is to have
+    entry #options   what to do if a file with the new URI exists
+    entry #kind   `rename`
+  entry .DeleteFileOptions   how a file is deleted
+    entry #recursive   delete a folder with what is in it
+    entry #ignoreIfNotExists   do nothing if there is no such file
+  entry .DeleteFile   a file to delete
+    entry #uri   the file's URI
+    entry #options   how it is deleted
+    entry #kind   `delete`
   entry .CodeActionContext   the diagnostics at the range a code action was requested for
     detail
         A `codeActions` handler reads it as `context`; a quick fix is usually computed from
         these diagnostics.
     entry #diagnostics   the diagnostics the editor shows at the range
+    entry #only   the kinds of action wanted, such as `source.fixAll`, if the editor asks for only some
+    entry #triggerKind   whether the user asked, or the editor did of its own accord
+  entry .CodeActionTriggerKind   who asked for code actions: `Invoked` or `Automatic`
+    entry .encodable   encodes the kind as its protocol number, from 1
+    entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
   entry .CodeAction   a titled action the editor may offer: an edit, under a kind
     detail
         What a `codeActions` handler returns a list of. The `kind` is a dotted protocol string
@@ -452,8 +541,17 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #kind   the action's kind, such as `quickfix`
     entry #edit   the edit the action applies, if computed
     entry #data   anything the server wants back at `codeAction/resolve`, as raw JSON
-  entry .ParameterInformation   one parameter of a signature, by its label
-    entry #label   the parameter's label, as it appears in the signature
+    entry #command   a command to run, after the edit if there is one
+    entry #diagnostics   the diagnostics the action mends
+    entry #isPreferred   whether this is the action to take where one is taken without asking
+  entry .ParameterInformation   one parameter of a signature, by its label or its offsets
+    entry .encodable   encodes the parameter, with its offsets as the label if it has them
+    entry .decodable   decodes the parameter, whose label is text or a pair of offsets
+    entry #label   the parameter's label, as it appears in the signature; empty if it was read as offsets
+    entry #documentation   the parameter's documentation, as markup, if any
+    entry #offsets   the start and end of the parameter within the signature's label, in UTF-16 code units
+        Sent in place of the label where given, which marks the parameter without an editor
+        having to find its text.
   entry .SignatureInformation   one signature: its label, documentation and parameters
     entry #label   the signature, as text
     entry #documentation   documentation, as markup, if any
@@ -466,6 +564,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry .decodable   the derived JSON decoder; a malformed value throws `Json.Error`
     entry #signatures   the candidate signatures
     entry #activeSignature   the index of the signature to show first, if any
+    entry #activeParameter   the index of the parameter under the cursor, if any
   entry .DocumentHighlight   a range to highlight, as a read, a write or plain text
     detail
         What a `documentHighlights` handler returns a list of: every occurrence of the symbol
@@ -610,14 +709,20 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry .decodable   the derived JSON decoder; a malformed value throws `Json.Error`
     entry #resultId   an identifier for the result after the edits
     entry #edits   the splices to apply
+  entry .InlayHintLabelPart   one part of an inlay hint's label
+    entry #value   the part's text
+    entry #tooltip   text shown when hovering the part, if any
+    entry #location   where the part leads, such as the definition of a type it names
+    entry #command   a command the part runs, if any
   entry .InlayHint   a label shown inline at a position, such as an inferred type
     detail
         What an `inlayHints` handler returns a list of. `tooltip` may be left `Unset` and
         filled in by `resolveInlayHint`.
-    entry .encodable   the derived JSON encoder
-    entry .decodable   the derived JSON decoder; a malformed hint throws `Json.Error`
+    entry .encodable   encodes the hint, with its parts as the label if it has them
+    entry .decodable   decodes the hint, whose label is text or parts, raising `Json.Error` through the caller's tactic
     entry #position   where the hint is shown
-    entry #label   the hint's text
+    entry #label   the hint's text; for a hint read with parts, the text they make together
+    entry #parts   the label as parts, each of which may lead somewhere; sent in place of `label` where given
     entry #kind   whether the hint is a type or a parameter name
     entry #tooltip   text shown when hovering the hint, if any
     entry #paddingLeft   whether to pad before the hint
@@ -628,10 +733,24 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry .decodable   the derived JSON decoder; a malformed value throws `Json.Error`
     entry #frameId   the stack frame the debugger is stopped in
     entry #stoppedLocation   the range of the statement the debugger is stopped at
+  entry .InlineValue   what is shown inline while debugging: text, a variable or an expression
+    detail
+        An `InlineValueText`, an `InlineValueVariableLookup` or an
+        `InlineValueEvaluatableExpression`. The last two leave the value to the debugger,
+        which is what has it.
+    entry .encodable   encodes each kind as itself
+    entry .decodable   decodes a value by the member only its kind has
+  entry .InlineValueVariableLookup   a variable for the debugger to look up and show at a range
+    entry #range   where the value is shown
+    entry #variableName   the variable's name, if it is not the text of the range
+    entry #caseSensitiveLookup   whether the name is looked up with its case
+  entry .InlineValueEvaluatableExpression   an expression for the debugger to evaluate and show at a range
+    entry #range   where the value is shown
+    entry #expression   the expression, if it is not the text of the range
   entry .InlineValueText   a value shown inline at a range while debugging
     detail
-        What an `inlineValues` handler returns a list of. Only the literal-text form of the
-        protocol's inline value is modeled.
+        One of the three `InlineValue`s an `inlineValues` handler returns a list of: text
+        which is shown as it is.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed value throws `Json.Error`
     entry #range   where the value is shown
@@ -650,14 +769,29 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #kind   `import`, `export` or `local`, if given
   entry .DocumentDiagnosticReport   the pull-diagnostics answer for one document
     detail
-        What a `diagnostics` handler returns, and `Connection#diagnostics` asks for. Only the
-        `full` kind is modeled: `kind` defaults to it, and an unchanged report is expressed by
-        returning the same `resultId`.
+        What a `diagnostics` handler returns, and `Connection#diagnostics` asks for. `kind`
+        defaults to `full`, and an unchanged report is expressed by returning the same
+        `resultId`. `relatedDocuments` are the reports of other documents which this one's
+        diagnostics concern.
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed report throws `Json.Error`
     entry #kind   `full`, the default
     entry #resultId   an identifier for this result, which a later request names
     entry #items   the diagnostics
+    entry #relatedDocuments   reports for other documents, by URI, which were found with this one's
+  entry .PreviousResultId   the result a client was last given for a document
+    entry #uri   the document's URI
+    entry #value   the `resultId` it was given
+  entry .WorkspaceDocumentDiagnosticReport   one document's diagnostics in the workspace's report
+    entry #uri   the document's URI
+    entry #version   the document's version, if it is open
+    entry #kind   `full`, the default, or `unchanged`
+    entry #resultId   an identifier for this result, sent back with the next request
+    entry #items   the diagnostics, for a full report
+  entry .WorkspaceDiagnosticReport   the answer to `workspace/diagnostic`: a report for each document
+    entry .encodable   the derived JSON encoder
+    entry .decodable   the derived JSON decoder; a malformed report throws `Json.Error`
+    entry #items   the documents' reports
   entry .WorkspaceSymbol   a symbol anywhere in the workspace, with its location
     detail
         What a `workspaceSymbols` handler returns a list of, in answer to a `query`; the flat
@@ -725,6 +859,21 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #code   the problem's code, as text, if any
     entry #source   what reported it, such as a compiler's name, if given
     entry #message   the message shown to the user
+    entry #relatedInformation   other places the diagnostic concerns, each with a message
+    entry #tags   how the code it covers is rendered: faded, or struck through
+    entry #codeDescription   where its code is explained
+    entry #data   whatever the server needs to find the diagnostic again when a code action is asked for it
+  entry .DiagnosticRelatedInformation   another place a diagnostic concerns, with what is said of it there
+    entry #location   the place
+    entry #message   the message
+  entry .CodeDescription   where a diagnostic's code is explained
+    entry #href   the address of the page
+  entry .DiagnosticTag   how the code a diagnostic covers is rendered: `Unnecessary` or `Deprecated`
+    detail
+        An integer-valued protocol enum, numbered from 1: an editor fades what is
+        `Unnecessary` and strikes through what is `Deprecated`.
+    entry .encodable   encodes the tag as its protocol number, from 1
+    entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
   entry .MessageActionItem   one button of a `window/showMessageRequest`, by its title
     entry #title   the button's title
   entry .DiagnosticSeverity   how serious a diagnostic is: `Error`, `Warning`, `Information` or `Hint`
@@ -941,6 +1090,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .Ambient1   a workspace-scoped handler with one tagged payload
       As `Ambient`, with a tagged payload; `WorkspaceSymbolsHandler` reads a `query`,
       `CommandHandler` its `arguments`, `ResolveHandler` its `item`.
+  entry .Ambient2   a workspace-scoped handler with two tagged payloads
   entry .ReadyHandler   the handler for `initialized`: `Ambient[Unit]`
   entry .TerminatingHandler   the handler for `shutdown`: `Ambient[Unit]`
   entry .OpenedHandler   the handler for `textDocument/didOpen`: `Focused[Unit]`
@@ -957,7 +1107,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .SavingEditsHandler   the handler for `textDocument/willSaveWaitUntil`: edits to apply before saving
   entry .HoverHandler   the handler for `textDocument/hover`: a `position` to an optional `Hover`
   entry .CompleteHandler   the handler for `textDocument/completion`: `position` and `context` to a list
-  entry .DefinitionHandler   the handler for `textDocument/definition`: a `position` to locations
+  entry .DefinitionHandler   the handler for `textDocument/definition`: a `position` to locations or links
   entry .ReferencesHandler   the handler for `textDocument/references`, with `includeDeclaration`
   entry .DocumentSymbolsHandler   the handler for `textDocument/documentSymbol`
   entry .FormatHandler   the handler for `textDocument/formatting`, with the editor's `options`
@@ -991,6 +1141,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .LinkedEditingRangeHandler   the handler for `textDocument/linkedEditingRange`
   entry .MonikersHandler   the handler for `textDocument/moniker`
   entry .DiagnosticsHandler   the handler for `textDocument/diagnostic`: `identifier` and `previousResultId`
+  entry .WorkspaceDiagnosticsHandler   the handler for `workspace/diagnostic`: `identifier` and `previousResultIds`
   entry .WorkspaceSymbolsHandler   the handler for `workspace/symbol`: a `query` to symbols
   entry .CommandHandler   the handler for one `workspace/executeCommand` name: `arguments` to an optional result
   entry .ConfigurationHandler   the handler for `workspace/didChangeConfiguration`, with the `settings`
@@ -1119,7 +1270,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
             CompletionList(items = List(CompletionItem(label = t"length")))
       ```
   entry .definition   registers the go-to-definition handler
-      A `DefinitionHandler`: the `position` to a list of `Location`s, empty for none.
+      A `DefinitionHandler`: the `position` to a list of `Location`s, or of `LocationLink`s,
+      empty for none.
   entry .references   registers the find-references handler
       A `ReferencesHandler`, reading `position` and `includeDeclaration`.
   entry .documentSymbols   registers the document-symbols handler
@@ -1171,6 +1323,11 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .diagnostics   registers the pull-diagnostics handler, with its options
       `diagnostics(options)(handler)`: the `DiagnosticOptions` are required by the protocol
       and advertised as given.
+  entry .workspaceDiagnostics   registers the handler which answers for the whole workspace's diagnostics
+      A `WorkspaceDiagnosticsHandler`, reading `identifier` and `previousResultIds` and
+      returning a `WorkspaceDiagnosticReport`. Registering it advertises
+      `workspaceDiagnostics` in the `DiagnosticOptions`, with or without `diagnostics`.
+  entry .previousResultIds   the results a client already has, in a `workspaceDiagnostics` handler
   entry .workspaceSymbols   registers the workspace-symbol search handler
       A `WorkspaceSymbolsHandler`, reading `query`.
   entry .command   registers a command by name
@@ -1623,6 +1780,11 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #rename   the workspace edit which renames the symbol at a position
     entry #codeActions   the code actions at a range, given its context
     entry #signatureHelp   the signature help at a position, or `Unset`
+    entry #definitionLinks   the definition of the symbol at a position, as the locations or links the server gave
+    entry #declarationLinks   the declaration, as the locations or links the server gave
+    entry #typeDefinitionLinks   the type definition, as the locations or links the server gave
+    entry #implementationLinks   the implementations, as the locations or links the server gave
+    entry #workspaceDiagnostics   the workspace's pulled diagnostics, given the results already held
     entry #declaration   the declaration locations of the symbol at a position
     entry #typeDefinition   the type-definition locations of the symbol at a position
     entry #implementation   the implementation locations of the symbol at a position
@@ -1785,6 +1947,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #monikers0   the `monikers` handler, boxed, or `null`
     entry #diagnostics0   the `diagnostics` handler, boxed, or `null`
     entry #diagnosticOptions0   the options `diagnostics` was registered with
+    entry #workspaceDiagnostics0   the `workspaceDiagnostics` handler, boxed, or `null`
     entry #workspaceSymbols0   the `workspaceSymbols` handler, boxed, or `null`
     entry #commands0   the registered commands: each name with its boxed handler
     entry #commandNames0   the registered command names, kept apart for the capabilities
@@ -1996,6 +2159,7 @@ entry .rewrite   the proxy's registration combinators: amend what a server upstr
   entry .hover   amends each hover the server returns
   entry .completions   amends each completion list the server returns
   entry .definitions   amends each list of definition locations the server returns
+      An answer which has a `LocationLink` in it is passed on as it is.
   entry .symbols   amends each list of document symbols the server returns
   entry .codeActions   amends each list of code actions the server returns
   entry .codeLenses   amends each list of code lenses the server returns

@@ -42,6 +42,7 @@ import soundness.*
 import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 import codepages.utf8Codepage
+import affirmations.trueFalseAffirmation
 import errorDiagnostics.stackTracesDiagnostics
 import logging.silentLogging
 import probates.awaitProbate
@@ -101,6 +102,15 @@ object TestServer:
       Unset
 
     resolveCompletion(item[CompletionItem].copy(detail = t"resolved"))
+
+    definition:
+      List(LocationLink(document.uri, document.fullRange, Range(position, position)))
+
+    workspaceDiagnostics:
+      WorkspaceDiagnosticReport
+        ( previousResultIds.map: previous =>
+            WorkspaceDocumentDiagnosticReport(previous.uri, kind = t"unchanged", resultId = identifier) )
+
     Universal.cast[AnyRef](LspSession(registry, t"Test", t"1.0"))
 
   private val dispatch0: AnyRef = Universal.cast[AnyRef](Lsp.Dispatch(Universal.cast[Lsp](fixture)))
@@ -112,6 +122,116 @@ object TestServer:
 
   // Dispatch plus the session's fault-aware conclusion, as `Lsp.listen` performs it.
   def roundtrip(json: Json): Optional[Json] = session.conclude(json, dispatch(json))
+
+// The payloads whose fields were added after the first pass over the protocol, each sent through
+// its codec and back. Top-level, as `TestServer` is, to keep the codecs out of `Tests`.
+object PayloadFixture:
+  import Lsp.*
+
+  val range: Range = Range(Position(1, 2), Position(1, 7))
+  val place: Location = Location(t"file:///lear", range)
+  def wire[value: Encodable in Json](value: value): Text = value.in[Json].encode
+
+  def diagnostic: Diagnostic =
+    val sent =
+      Diagnostic
+        ( range              = range,
+          message            = t"never used",
+          relatedInformation = List(DiagnosticRelatedInformation(place, t"declared here")),
+          tags               = List(DiagnosticTag.Unnecessary, DiagnosticTag.Deprecated),
+          codeDescription    = CodeDescription(t"https://example.com/unused"),
+          data               = 7.in[Json] )
+
+    wire(sent).as[Json].as[Diagnostic]
+
+  def diagnosticTags: Text =
+    val tags: List[DiagnosticTag] = List(DiagnosticTag.Unnecessary, DiagnosticTag.Deprecated)
+    wire(tags)
+
+  def completion: CompletionItem =
+    val sent =
+      CompletionItem
+        ( label               = t"cordelia",
+          textEdit            = TextEdit(range, t"cordelia()"),
+          additionalTextEdits = List(TextEdit(Range(Position(0, 0), Position(0, 0)), t"import lear.*")),
+          sortText            = t"0001",
+          filterText          = t"cord",
+          insertTextFormat    = InsertTextFormat.Snippet,
+          labelDetails        = CompletionItemLabelDetails(t"(): Daughter", t"lear"),
+          tags                = List(CompletionItemTag.Deprecated) )
+
+    wire(sent).as[Json].as[CompletionItem]
+
+  def action: CodeAction =
+    val sent =
+      CodeAction
+        ( title       = t"Banish",
+          command     = Command(t"Banish", t"lear.banish"),
+          diagnostics = List(Diagnostic(range = range, message = t"unkind")),
+          isPreferred = true )
+
+    wire(sent).as[Json].as[CodeAction]
+
+  def context: CodeActionContext =
+    t"""{"diagnostics":[],"only":["source.fixAll"],"triggerKind":2}""".as[Json].as[CodeActionContext]
+
+  def changes: List[DocumentChange] =
+    val sent =
+      WorkspaceEdit
+        ( documentChanges =
+            List
+              ( TextDocumentEdit
+                  ( OptionalVersionedTextDocumentIdentifier(t"file:///lear", 4),
+                    List(TextEdit(range, t"storm")) ),
+                CreateFile(t"file:///fool", CreateFileOptions(overwrite = true)),
+                RenameFile(t"file:///kent", t"file:///caius"),
+                DeleteFile(t"file:///oswald", DeleteFileOptions(recursive = true)) ) )
+
+    wire(sent).as[Json].as[WorkspaceEdit].documentChanges.or(Nil)
+
+  def unversioned: Text = wire(OptionalVersionedTextDocumentIdentifier(t"file:///lear"))
+
+  def unversionedRead: OptionalVersionedTextDocumentIdentifier =
+    unversioned.as[Json].as[OptionalVersionedTextDocumentIdentifier]
+
+  def hint: InlayHint =
+    InlayHint
+      ( position = Position(0, 3),
+        label    = t": Daughter",
+        parts    = List(InlayHintLabelPart(t": "), InlayHintLabelPart(t"Daughter", location = place)) )
+
+  def hintParts: InlayHint = wire(hint).as[Json].as[InlayHint]
+  def hintText: InlayHint = t"""{"position":{"line":0,"character":3},"label":": King"}""".as[Json].as[InlayHint]
+  def hintLabel: Text = wire(hint.copy(parts = Unset))
+
+  def parameter: Text = wire(ParameterInformation(t"heir", offsets = (4, 8)))
+
+  def parameters: List[ParameterInformation] =
+    t"""[{"label":[4,8],"documentation":{"kind":"markdown","value":"the heir"}},{"label":"realm"}]"""
+    . as[Json]
+    . as[List[ParameterInformation]]
+
+  def help: SignatureHelp =
+    wire(SignatureHelp(List(SignatureInformation(t"divide(heir, realm)")), 0, 1)).as[Json].as[SignatureHelp]
+
+  def targets: List[Target] =
+    val sent: List[Target] = List(place, LocationLink(t"file:///fool", range, range, range))
+    wire(sent).as[Json].as[List[Target]]
+
+  def report: DocumentDiagnosticReport =
+    val related = DocumentDiagnosticReport(items = List(Diagnostic(range = range, message = t"unkind")))
+
+    wire(DocumentDiagnosticReport(relatedDocuments = Map(t"file:///fool" -> related))).as[Json]
+    . as[DocumentDiagnosticReport]
+
+  def inlineValues: List[InlineValue] =
+    val sent: List[InlineValue] =
+      List
+        ( InlineValueText(range, t"blow"),
+          InlineValueVariableLookup(range, t"winds"),
+          InlineValueEvaluatableExpression(range, t"crack(cheeks)") )
+
+    wire(sent).as[Json].as[List[InlineValue]]
 
 // Drives `Lsp.listen` end-to-end over an in-memory transport, capturing what an `Lsp.Observer`
 // sees. Top-level for the same reason as `TestServer`: `listen` inlines the LSP codecs, which
@@ -652,6 +772,148 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
         TestServer.dispatch(change)
         TestServer.seen()
       . assert(_ == (2, 1, List(Document.Edit(5.z, 10.z, t"rage"))))
+
+    suite(m"Payloads"):
+      import PayloadFixture.{range, place}
+
+      test(m"a diagnostic keeps its related places"):
+        PayloadFixture.diagnostic.relatedInformation.let(_.map { related => (related.location.uri, related.message) })
+      . assert(_ == List((t"file:///lear", t"declared here")))
+
+      test(m"a diagnostic keeps its tags, its code's description and its data"):
+        val diagnostic = PayloadFixture.diagnostic
+        (diagnostic.tags, diagnostic.codeDescription.let(_.href), diagnostic.data.let(_.as[Int]))
+      . assert(_ == (List(DiagnosticTag.Unnecessary, DiagnosticTag.Deprecated), t"https://example.com/unused", 7))
+
+      test(m"a diagnostic's tags are numbered from one"):
+        PayloadFixture.diagnosticTags
+      . assert(_ == t"[1,2]")
+
+      test(m"a completion keeps its edits"):
+        val item = PayloadFixture.completion
+        (item.textEdit.let(_.newText), item.additionalTextEdits.let(_.map(_.newText)))
+      . assert(_ == (t"cordelia()", List(t"import lear.*")))
+
+      test(m"a completion keeps its ranking, its format, its details and its tags"):
+        val item = PayloadFixture.completion
+
+        ( item.sortText,
+          item.filterText,
+          item.insertTextFormat,
+          item.labelDetails.let(_.detail),
+          item.tags )
+      . assert(_ == (t"0001", t"cord", InsertTextFormat.Snippet, t"(): Daughter", List(CompletionItemTag.Deprecated)))
+
+      test(m"a code action keeps its command, its diagnostics and its preference"):
+        val action = PayloadFixture.action
+        (action.command.let(_.command), action.diagnostics.let(_.map(_.message)), action.isPreferred)
+      . assert(_ == (t"lear.banish", List(t"unkind"), true))
+
+      test(m"a code action's context says what was asked for, and by whom"):
+        val context = PayloadFixture.context
+        (context.only, context.triggerKind)
+      . assert(_ == (List(t"source.fixAll"), CodeActionTriggerKind.Automatic))
+
+      test(m"the changes of a workspace edit are each read as what they are"):
+        PayloadFixture.changes.map:
+          case TextDocumentEdit(document, edits) => t"edit:${document.uri}:${document.version.or(0)}"
+          case CreateFile(uri, options, _)       => t"create:$uri:${options.let(_.overwrite).or(false)}"
+          case RenameFile(from, to, _, _)        => t"rename:$from:$to"
+          case DeleteFile(uri, options, _)       => t"delete:$uri:${options.let(_.recursive).or(false)}"
+      . assert: changes =>
+          changes == List
+            ( t"edit:file:///lear:4",
+              t"create:file:///fool:true",
+              t"rename:file:///kent:file:///caius",
+              t"delete:file:///oswald:true" )
+
+      test(m"a document whose version is not known is written with a null version"):
+        PayloadFixture.unversioned.s.contains("\"version\":null")
+      . assert(_ == true)
+
+      test(m"a null version is read as no version"):
+        val identifier = PayloadFixture.unversionedRead
+        (identifier.uri, identifier.version.absent)
+      . assert(_ == (t"file:///lear", true))
+
+      test(m"an inlay hint's parts are its label on the wire"):
+        val hint = PayloadFixture.hintParts
+        (hint.label, hint.parts.let(_.map(_.value)), hint.parts.let(_.last.let(_.location.let(_.uri))))
+      . assert(_ == (t": Daughter", List(t": ", t"Daughter"), t"file:///lear"))
+
+      test(m"an inlay hint whose label is text has no parts"):
+        val hint = PayloadFixture.hintText
+        (hint.label, hint.parts.absent)
+      . assert(_ == (t": King", true))
+
+      test(m"an inlay hint with no parts is written with its label as text"):
+        PayloadFixture.hintLabel.s.contains("\"label\":\": Daughter\"")
+      . assert(_ == true)
+
+      test(m"a parameter's offsets are its label on the wire"):
+        PayloadFixture.parameter
+      . assert(_ == t"""{"label":[4,8]}""")
+
+      test(m"a parameter is read with its offsets or its text, and its documentation"):
+        PayloadFixture.parameters.map: parameter =>
+          (parameter.label, parameter.offsets, parameter.documentation.let(_.value))
+      . assert(_ == List((t"", (4, 8), t"the heir"), (t"realm", Unset, Unset)))
+
+      test(m"signature help keeps its active parameter"):
+        PayloadFixture.help.activeParameter
+      . assert(_ == 1)
+
+      test(m"a location and a link are each read as what they are"):
+        PayloadFixture.targets.map:
+          case Location(uri, _)                 => t"location:$uri"
+          case LocationLink(uri, _, _, origin)  => t"link:$uri:${origin.present}"
+      . assert(_ == List(t"location:file:///lear", t"link:file:///fool:true"))
+
+      test(m"a link's location is its target's name"):
+        LocationLink(t"file:///fool", Range(Position(0, 0), Position(9, 0)), range).location.range.start
+      . assert(_ == Position(1, 2))
+
+      test(m"a diagnostic report keeps the documents it relates"):
+        PayloadFixture.report.relatedDocuments.let(_.at(t"file:///fool").let(_.items.map(_.message)))
+      . assert(_ == List(t"unkind"))
+
+      test(m"each kind of inline value is read as what it is"):
+        PayloadFixture.inlineValues.map:
+          case InlineValueText(_, text)                         => t"text:$text"
+          case InlineValueVariableLookup(_, name, sensitive)    => t"lookup:${name.or(t"")}:$sensitive"
+          case InlineValueEvaluatableExpression(_, expression) => t"expression:${expression.or(t"")}"
+      . assert(_ == List(t"text:blow", t"lookup:winds:true", t"expression:crack(cheeks)"))
+
+      test(m"a definition is answered with the link its handler gave"):
+        val request: Json =
+          t"""{"jsonrpc":"2.0","id":21,"method":"textDocument/definition","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":2}}}"""
+          . as[Json]
+
+        TestServer.dispatch(request).let: response =>
+          response.as[JsonRpc.Response].result.as[List[Target]].map:
+            case link: LocationLink => (link.targetUri, link.targetSelectionRange.start.character)
+            case location: Location => (location.uri, -1)
+      . assert(_ == List((t"file:///x", 2)))
+
+      test(m"the workspace's diagnostics are pulled"):
+        val request: Json =
+          t"""{"jsonrpc":"2.0","id":22,"method":"workspace/diagnostic","params":{"identifier":"storm","previousResultIds":[{"uri":"file:///lear","value":"a"}]}}"""
+          . as[Json]
+
+        TestServer.dispatch(request).let: response =>
+          response.as[JsonRpc.Response].result.as[WorkspaceDiagnosticReport].items.map: item =>
+            (item.uri, item.kind, item.resultId)
+      . assert(_ == List((t"file:///lear", t"unchanged", t"storm")))
+
+      test(m"registering the workspace's diagnostics advertises them"):
+        val request: Json =
+          t"""{"jsonrpc":"2.0","id":23,"method":"initialize","params":{"capabilities":{}}}"""
+          . as[Json]
+
+        TestServer.dispatch(request).let: response =>
+          response.as[JsonRpc.Response].result.as[InitializeResult].capabilities.diagnosticProvider
+          . let(_.workspaceDiagnostics)
+      . assert(_ == true)
 
     suite(m"Traffic observation"):
       val traffic: List[(Text, Text)] = TrafficFixture.observed

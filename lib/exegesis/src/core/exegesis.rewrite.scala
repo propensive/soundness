@@ -38,6 +38,7 @@ import anticipation.*
 import contingency.*
 import gossamer.*
 import jacinta.*
+import vacuous.*
 
 import Lsp.*
 
@@ -92,7 +93,9 @@ object rewrite:
     proxy.result(t"textDocument/definition"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-          lambda(json.as[List[Location]]).in[Json]
+          // Locations are rewritten; an answer which has a link in it says more than a
+          // rewriter of locations could give back, and is passed on as it is.
+          Target.locations(json.as[List[Target]]).lay(json)(lambda(_).in[Json])
 
   transparent inline def symbols(inline lambda: List[DocumentSymbol] -> List[DocumentSymbol])
     ( using proxy: Lsp.Proxy^ )

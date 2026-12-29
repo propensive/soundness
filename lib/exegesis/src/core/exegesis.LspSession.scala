@@ -256,6 +256,16 @@ extends Lsp, caps.ExclusiveCapability:
 
       invoke(using payload, space(), emitter())
 
+  private def ambient2[payload1, payload2, result](default: result)(handler: AnyRef | Null)
+    ( payload1: payload1, payload2: payload2 )
+  :   result =
+
+    if handler == null then unhandled(default) else
+      val invoke: Ambient2[payload1, payload2, result] =
+        Universal.cast[Lsp.Registry.Slot[Ambient2[payload1, payload2, result]]](handler).value
+
+      invoke(using payload1, payload2, space(), emitter())
+
   // The JSON-RPC wire methods, dispatched by `Lsp.Dispatch`.
 
   def initialize
@@ -343,7 +353,7 @@ extends Lsp, caps.ExclusiveCapability:
     focused1(textDocument.uri)(Unset)(handlers.hover0)(position0)
 
   def `textDocument/definition`(textDocument: TextDocumentIdentifier, position: Position)
-  :   List[Location] =
+  :   List[Target] =
 
     val position0: Position aka "position" = position.aka["position"]
 
@@ -399,21 +409,21 @@ extends Lsp, caps.ExclusiveCapability:
     focused1(textDocument.uri)(Unset)(handlers.signatureHelp0)(position0)
 
   def `textDocument/declaration`(textDocument: TextDocumentIdentifier, position: Position)
-  :   List[Location] =
+  :   List[Target] =
 
     val position0: Position aka "position" = position.aka["position"]
 
     focused1(textDocument.uri)(Nil)(handlers.declaration0)(position0)
 
   def `textDocument/typeDefinition`(textDocument: TextDocumentIdentifier, position: Position)
-  :   List[Location] =
+  :   List[Target] =
 
     val position0: Position aka "position" = position.aka["position"]
 
     focused1(textDocument.uri)(Nil)(handlers.typeDefinition0)(position0)
 
   def `textDocument/implementation`(textDocument: TextDocumentIdentifier, position: Position)
-  :   List[Location] =
+  :   List[Target] =
 
     val position0: Position aka "position" = position.aka["position"]
 
@@ -566,7 +576,7 @@ extends Lsp, caps.ExclusiveCapability:
 
   def `textDocument/inlineValue`
     ( textDocument: TextDocumentIdentifier, range: Range, context: InlineValueContext )
-  :   List[InlineValueText] =
+  :   List[InlineValue] =
 
     val range0: Range aka "range" = range.aka["range"]
     val context0: InlineValueContext aka "context" = context.aka["context"]
@@ -601,6 +611,18 @@ extends Lsp, caps.ExclusiveCapability:
 
     focused2(textDocument.uri)(DocumentDiagnosticReport())(handlers.diagnostics0)
       ( identifier0, previousResultId0 )
+
+  def `workspace/diagnostic`
+    ( identifier: Optional[Text], previousResultIds: List[PreviousResultId] )
+  :   WorkspaceDiagnosticReport =
+
+    val identifier0: Optional[Text] aka "identifier" = identifier.aka["identifier"]
+
+    val previousResultIds0: List[PreviousResultId] aka "previousResultIds" =
+      previousResultIds.aka["previousResultIds"]
+
+    ambient2(WorkspaceDiagnosticReport())(handlers.workspaceDiagnostics0)
+      ( identifier0, previousResultIds0 )
 
   def `workspace/symbol`(query: Text): List[WorkspaceSymbol] =
     val query0: Text aka "query" = query.aka["query"]
