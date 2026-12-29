@@ -59,6 +59,14 @@ private[anthology] object ScalacChannel:
 
   case class Classfile(path: Text, content: Data) derives Discernible
 
+  // Another place a diagnostic concerns; and one edit, with the number and the title of the
+  // fix it is part of. A fix is sent as its edits, and not as a record which holds them: a
+  // record within a list within a record is more than the derived decoder can yet read (#1752).
+  case class Place(file: Text, span: Optional[Extent], message: Text) derives Discernible
+
+  case class Patch(fix: Int, title: Text, file: Text, span: Extent, replacement: Text)
+  derives Discernible
+
   enum Request:
     case Version
     case Open(arguments: List[Text], warm: Boolean)
@@ -73,7 +81,9 @@ private[anthology] object ScalacChannel:
         message: Text,
         span:    Optional[Extent],
         markup:  Optional[Text],
-        code:    Optional[Text] )
+        code:    Optional[Text],
+        related: List[Place],
+        patches: List[Patch] )
 
     case Progressed(percentage: Int, stage: Text)
     case Polled
@@ -84,8 +94,28 @@ private[anthology] object ScalacChannel:
 
   // A diagnostic as the driver sent it. `level` is the ordinal of its importance.
   def notice(noticed: Signal.Noticed): Compiler.Notice =
-    val span: Optional[Span] = noticed.span.let: extent =>
+    def area(extent: Extent): Span =
       Span.area(extent.startLine.z, extent.startColumn.z, extent.endLine.z, extent.endColumn.z)
+
+    val span: Optional[Span] = noticed.span.let(area)
+
+    val related: List[Compiler.Notice.Related] = noticed.related.map: place =>
+      Compiler.Notice.Related(place.file, place.span.let(area), place.message)
+
+    // The patches of one fix are together, in the order the compiler gave them.
+    def gather(patches: List[Patch]): List[Compiler.Notice.Fix] = patches match
+      case Nil =>
+        Nil
+
+      case head :: _ =>
+        val (own, rest) = patches.partition(_.fix == head.fix)
+
+        val edits: List[Compiler.Notice.Edit] = own.map: patch =>
+          Compiler.Notice.Edit(patch.file, area(patch.span), patch.replacement)
+
+        Compiler.Notice.Fix(head.title, edits) :: gather(rest)
+
+    val fixes: List[Compiler.Notice.Fix] = gather(noticed.patches)
 
     // Under `-Zbolt-codes`, Proscala gives an error or a warning a bolt code, which it writes in
     // the heading of its own report rather than in the message.
@@ -99,7 +129,9 @@ private[anthology] object ScalacChannel:
         noticed.message,
         span,
         noticed.markup,
-        code )
+        code,
+        related,
+        fixes )
 
   // What a driver reports to while it runs: each diagnostic becomes a `Compiler.Notice` of the
   // process, each change in progress a `Compiler.Progress`, and the reply is whether the
@@ -135,11 +167,12 @@ private[anthology] object ScalacChannel:
   def signal(pojo: Object | Null): Signal = pojo match
     case scala.Array(label: String, scala.Array(level: Integer, file: String, message: String,
         span: scala.Array[Object] @unchecked, markup: scala.Array[Object] @unchecked,
-        code: scala.Array[Object] @unchecked)) if label.tt == t"Noticed" =>
+        code: scala.Array[Object] @unchecked, related: scala.Array[Object] @unchecked,
+        fixes: scala.Array[Object] @unchecked)) if label.tt == t"Noticed" =>
 
       Signal.Noticed
         ( level.intValue, file.tt, message.tt, optional(span)(extent), optional(markup)(text),
-          optional(code)(text) )
+          optional(code)(text), several(related)(place), several(fixes)(patch) )
 
     case scala.Array(label: String, scala.Array(percentage: Integer, stage: String))
     if label.tt == t"Progressed" =>
@@ -155,6 +188,27 @@ private[anthology] object ScalacChannel:
   :   Optional[value] =
 
     if pojo.length == 0 then Unset else decode(pojo(0))
+
+  private def several[value](pojo: scala.Array[Object])(decode: (Object | Null) => value)
+  :   List[value] =
+
+    List.build: list =>
+      pojo.foreach: element => list.add(decode(element))
+
+  private def place(pojo: Object | Null): Place = pojo match
+    case scala.Array(file: String, span: scala.Array[Object] @unchecked, message: String) =>
+      Place(file.tt, optional(span)(extent), message.tt)
+
+    case _ =>
+      fault
+
+  private def patch(pojo: Object | Null): Patch = pojo match
+    case scala.Array(fix: Integer, title: String, file: String,
+        span: scala.Array[Object] @unchecked, replacement: String) =>
+      Patch(fix.intValue, title.tt, file.tt, extent(span), replacement.tt)
+
+    case _ =>
+      fault
 
   private def extent(pojo: Object | Null): Extent = pojo match
     case scala.Array(startLine: Integer, startColumn: Integer, endLine: Integer,

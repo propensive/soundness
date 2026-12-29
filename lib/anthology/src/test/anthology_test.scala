@@ -749,12 +749,27 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
     // of the protocol: each is encoded here as derived, and read both ways.
     suite(m"The driver's protocol"):
-      import ScalacChannel.{Classfile, Extent, Signal}
+      import ScalacChannel.{Classfile, Extent, Patch, Place, Signal}
 
       val noticed: Signal =
-        Signal.Noticed(2, t"verona.scala", t"type mismatch", Extent(1, 2, 3, 4), t"<markup>", Unset)
+        Signal.Noticed
+          ( 2, t"verona.scala", t"type mismatch", Extent(1, 2, 3, 4), t"<markup>", Unset, Nil, Nil )
 
-      val bare: Signal = Signal.Noticed(1, t"unknown", t"a warning", Unset, Unset, t"p.1.7")
+      val bare: Signal =
+        Signal.Noticed(1, t"unknown", t"a warning", Unset, Unset, t"p.1.7", Nil, Nil)
+
+      val remedied: Signal.Noticed =
+        Signal.Noticed
+          ( 2, t"verona.scala", t"not found: Tybalt", Extent(1, 2, 3, 4), Unset, Unset,
+            List
+              ( Place(t"mantua.scala", Extent(5, 6, 7, 8), t"Tybalt is defined here"),
+                Place(t"unknown", Unset, t"and is not imported") ),
+            List
+              ( Patch(0, t"Import Tybalt", t"verona.scala", Extent(0, 0, 0, 0), t"import capulet.Tybalt\n"),
+                Patch(1, t"Name him in full", t"verona.scala", Extent(1, 2, 1, 8), t"capulet.Tybalt"),
+                Patch(1, t"Name him in full", t"verona.scala", Extent(4, 2, 4, 8), t"capulet.Tybalt") ) )
+
+      val mended: Signal = remedied
       val progressed: Signal = Signal.Progressed(40, t"typer")
       val polled: Signal = Signal.Polled
 
@@ -765,6 +780,20 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
       test(m"A notice with no span or markup is read as it is derived"):
         ScalacChannel.signal(bare.pojo)
       . assert(_ == bare)
+
+      test(m"A notice with related places and fixes is read as it is derived"):
+        ScalacChannel.signal(mended.pojo)
+      . assert(_ == mended)
+
+      test(m"A notice's related places and fixes become the notice's own"):
+        val notice = ScalacChannel.notice(remedied)
+
+        (notice.related.map(_.message), notice.fixes.map(_.title),
+            notice.fixes.map(_.edits.map(_.replacement)))
+      . assert: result =>
+          result == (List(t"Tybalt is defined here", t"and is not imported"),
+              List(t"Import Tybalt", t"Name him in full"),
+              List(List(t"import capulet.Tybalt\n"), List(t"capulet.Tybalt", t"capulet.Tybalt")))
 
       test(m"Progress is read as it is derived"):
         ScalacChannel.signal(progressed.pojo)
@@ -777,6 +806,10 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
       test(m"The derived decoder reads a notice as the hand-written one does"):
         noticed.pojo.as[Signal]
       . assert(_ == ScalacChannel.signal(noticed.pojo))
+
+      test(m"The derived decoder reads related places and fixes as the hand-written one does"):
+        mended.pojo.as[Signal]
+      . assert(_ == ScalacChannel.signal(mended.pojo))
 
       // A record which holds bytes has no derived encoder under capture checking (#1752), so
       // this one is put together from its leaves.
@@ -857,11 +890,15 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
           // compilation wrote to the console. The loading is made inside, so that a compiler
           // loaded for it first sees the console as it is captured.
           def mismatch(loading: () => Scalac.Loading): (List[Compiler.Notice], Text) =
+            noticed(Map(t"mismatch.scala" -> t"val juliet: Int = \"Capulet\"\n"), loading)
+
+          def noticed(source: Map[Text, Text], loading: () => Scalac.Loading)
+          :   (List[Compiler.Notice], Text) =
+
             val bytes = java.io.ByteArrayOutputStream()
             val stream = java.io.PrintStream(bytes, true)
             val out0 = java.lang.System.out
             val err0 = java.lang.System.err
-            val source = Map(t"mismatch.scala" -> t"val juliet: Int = \"Capulet\"\n")
             java.lang.System.setOut(stream)
             java.lang.System.setErr(stream)
 
@@ -906,6 +943,27 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
           test(m"A supplied compiler's notices are the shared compiler's"):
             suppliedNotices
           . check(_ == sharedNotices)
+
+          // A method which takes an empty list of arguments, named without one: the compiler
+          // says what would mend it, and where.
+          val unapplied =
+            Map(t"unapplied.scala" -> t"def fool(): Int = 1\nval lear: Int = fool\n")
+
+          val (sharedMended, _) = noticed(unapplied, () => Scalac.Loading.Shared)
+          val (ownMended, _) = noticed(unapplied, () => Scalac.Loading.Own)
+
+          test(m"A notice has the fix the compiler offers, and where it is to be made"):
+            sharedMended.bind(_.fixes).bind(_.edits).map: edit =>
+              (edit.file, edit.replacement)
+          . check(_ == List((t"unapplied.scala", t"()")))
+
+          test(m"A notice's fix has the compiler's title"):
+            sharedMended.bind(_.fixes).map(_.title).all(_ != t"")
+          . check(_ == true)
+
+          test(m"The compiler's fixes are the shared compiler's"):
+            ownMended
+          . check(_ == sharedMended)
 
           test(m"The compiler prints no semantic diagnostic to the console"):
             ownConsole

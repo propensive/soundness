@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 1 0 098846f338813e320125925b2770c292
++   entry .Notice   one diagnostic: its importance, file, message, span, semantic markup, bolt code, related places and fixes
+
+@ 1 0 0 09038619c53227fb197600510770a55e
++
++         `#related` and `#fixes` are what `Scalac` passes on of the other places the compiler
++         says a diagnostic concerns, and of the edits it says would mend it: for a method named
++         without its empty list of arguments, one fix whose one edit puts `()` after the name.
++         In a language server they are a diagnostic's related information and its quick fixes.
++         `Javac` and `Kotlinc` give neither.
++     entry .Related   another place a notice concerns: a `#file`, a `#span` (or `Unset`) and a `#message`
++     entry .Edit   one change to a source: the `#replacement` which is to stand where `#span` is, in `#file`
++     entry .Fix   edits which would mend what a notice reports: a `#title` and its `#edits`
+
+@ 1 0 0 19f81d9a56aafe8907b940c614df3aa6
++     entry #related   the other places the compiler says the diagnostic concerns, each with its own message
++     entry #fixes   the edits the compiler says would mend the diagnostic, each set under its title

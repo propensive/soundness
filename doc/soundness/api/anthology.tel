@@ -313,7 +313,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
     entry #complete   the fraction of the compilation done, from `0.0` to `1.0`
     entry #stage   the compiler's current phase, as it names it
 
-  entry .Notice   one diagnostic: its importance, file, message, span, semantic markup and bolt code
+  entry .Notice   one diagnostic: its importance, file, message, span, semantic markup, bolt code, related places and fixes
     detail
         What a compiler reports about the sources, as a value: `#importance` is `Info`,
         `Warning` or `Error`; `#file` the name the source was given in the compile's `Map`
@@ -339,12 +339,23 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         a warning: the bolt code Proscala gives the diagnostic, as a `fulminate.Bolt`, such as
         `↯/p.1.7` for a type mismatch (upstream's `E007`). Proscala writes the code in the heading
         of its own report, not in the message, so it is read here from the diagnostic itself.
+
+        `#related` and `#fixes` are what `Scalac` passes on of the other places the compiler
+        says a diagnostic concerns, and of the edits it says would mend it: for a method named
+        without its empty list of arguments, one fix whose one edit puts `()` after the name.
+        In a language server they are a diagnostic's related information and its quick fixes.
+        `Javac` and `Kotlinc` give neither.
+    entry .Related   another place a notice concerns: a `#file`, a `#span` (or `Unset`) and a `#message`
+    entry .Edit   one change to a source: the `#replacement` which is to stand where `#span` is, in `#file`
+    entry .Fix   edits which would mend what a notice reports: a `#title` and its `#edits`
     entry #importance   whether the notice is informational, a warning or an error
     entry #file   the name the source was given when it was compiled
     entry #message   the diagnostic's text, with any semantic markers stripped
     entry #span   the region of the source the notice concerns, or `Unset`
     entry #markup   the raw message with semantic markers, under `-Zsemantic-diagnostics`, else `Unset`
     entry #code   the diagnostic's bolt code, under `-Zbolt-codes`, else `Unset`
+    entry #related   the other places the compiler says the diagnostic concerns, each with its own message
+    entry #fixes   the edits the compiler says would mend the diagnostic, each set under its title
 
   entry .Importance   the level of a diagnostic: `Info`, `Warning` or `Error`
       Ordered as the Scala compiler's own levels (its ordinal is the compiler's), so a notice

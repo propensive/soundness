@@ -1481,8 +1481,10 @@ object anthology extends Library:
   object test
   extends Tests
     ( `scala`, `java`, kotlin, core, linker, link, nir, dex, apk, oci, spectacular.core ):
+    // The protocol's tests derive a codec for a driver's signal, whose notice holds lists of
+    // records of records.
     override def scalacOptions = Task:
-      settings.sep(super.scalacOptions())
+      settings.maxInlines(settings.sep(super.scalacOptions()), "48")
 
 object anticipation extends Library:
   object generic extends Component(prepositional.core):

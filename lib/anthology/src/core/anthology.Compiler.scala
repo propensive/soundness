@@ -175,16 +175,30 @@ object Compiler:
 
   case class Progress(complete: Double, stage: Text)
 
+  object Notice:
+    // Another place a notice concerns, and what it has to do with it: where the name which
+    // was not found had been defined, or which of two definitions the other one is.
+    case class Related(file: Text, span: Optional[Span], message: Text) derives Discernible
+
+    // One change to a source: the text which is to stand where `span` is.
+    case class Edit(file: Text, span: Span, replacement: Text) derives Discernible
+
+    // Edits which would mend what a notice reports, under the title the compiler gives them.
+    case class Fix(title: Text, edits: List[Edit]) derives Discernible
+
   // A diagnostic the compiler reported. `code` is its bolt code, `↯/p.1.7`, where the compiler
   // gives it one: Proscala does, for an error or a warning, under `-Zbolt-codes`
-  // (`scalacOptions.boltCodes`).
+  // (`scalacOptions.boltCodes`). `related` and `fixes` are what the Scala compiler says of the
+  // other places a diagnostic concerns and of how it may be mended; the others give none.
   case class Notice
     ( importance: Importance,
       file:       Text,
       message:    Text,
       span:       Optional[Span],
-      markup:     Optional[Text]          = Unset,
-      code:       Optional[fulminate.Bolt] = Unset )
+      markup:     Optional[Text]           = Unset,
+      code:       Optional[fulminate.Bolt] = Unset,
+      related:    List[Notice.Related]     = Nil,
+      fixes:      List[Notice.Fix]         = Nil )
   derives Discernible
 
 trait Compiler:
