@@ -42,10 +42,26 @@ trait Interpreter extends Findable:
   def focus(topic: Topic): Optional[Argument]
   def find(topic: Topic, flag: Flag): List[Argument]
 
-  // The flag's raw operand arguments, or `Unset` if the flag itself was not specified — so a
-  // present flag with a malformed operand can be distinguished from a missing one. Defaulted
-  // for interpreters which cannot make the distinction.
-  def locate(topic: Topic, flag: Flag): Optional[List[Argument]] = Unset
+  // How many of the separate words which follow an occurrence of `flag` are its values, or
+  // `Unset` for every one of them, up to the next flag. The flag says what it is, and
+  // `valued` whether its type takes a value at all (a switch's does not); what is made of
+  // that is the interpreter's choice, and so an application's, made once by the interpreter
+  // it imports. This is the reading as declared: nothing for a switch, every word for a
+  // `variadic` flag, and one word for any other. A value joined to its flag (`--key=value`)
+  // is that flag's whatever this says, and counts towards it.
+  def uptake(flag: Flag, valued: Boolean): Optional[Int] =
+    if !valued then 0 else if flag.variadic then Unset else 1
+
+  // The arguments which are no flag's: neither a flag nor a value of one. `uptake` answers,
+  // for the argument a flag was written as, how many of the separate words which follow it
+  // are its values (`Unset` for all of them).
+  def operands(topic: Topic, uptake: Argument => Optional[Int]): List[Argument]
+
+  // The flag's operand arguments, or `Unset` if the flag itself was not specified — so a
+  // present flag with a malformed operand can be distinguished from a missing one. They are
+  // the words which the flag takes, by `uptake`, and no more; `valued` is whether the flag's
+  // type takes a value. Defaulted for interpreters which cannot make the distinction.
+  def locate(topic: Topic, flag: Flag, valued: Boolean = true): Optional[List[Argument]] = Unset
 
   def read[operand: Interpretable](topic: Topic, flag: Flag)
     ( using cli: Cli, discoverable: (? <: operand) is Discoverable )

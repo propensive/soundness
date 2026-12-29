@@ -53,7 +53,9 @@ object Setting:
     ( using erased defaulting: topic is Defaulting to Text )
   :   Setting of topic =
 
-    new Setting(name, Flag(name.uncamel.kebab, false, aliases, description, secret), variable):
+    val flag = Flag(name.uncamel.kebab, false, aliases, description, secret, false)
+
+    new Setting(name, flag, variable):
       type Topic = topic
 
 // A configurable application setting, declared once by its canonical camelCase `name` and read

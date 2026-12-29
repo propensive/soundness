@@ -1125,8 +1125,8 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
           Flag[Text](t"count", repeatable = true, aliases = List('c')).inspect
         . assert:
             _ == Text
-                  ( "Flag(--count ╱ aliases:[-c] ╱ repeatable:true ╱ secret:false ╱ "
-                    +"description:○)" )
+                  ( "Flag(--count ╱ aliases:[-c] ╱ repeatable:true ╱ variadic:false ╱ "
+                    +"secret:false ╱ description:○)" )
 
       suite(m"Prospective and requisite flags"):
         import interpreters.posixInterpreter
@@ -1513,6 +1513,36 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
           completing(Shell.Bash, List(t"list", t"--suite", t"su", t"-c", t"x"), 2, Unset)(suites)
           . cursorSuggestions.map(_.core)
         . check(_ == List(t"[su]"))
+
+        // A command which reads a switch and a flag, and offers the names of what it runs for
+        // each of its operands: the words which are neither a flag nor a flag's value (#2955).
+        def running(using cli: Cli): Unit =
+          Switch(t"fail-fast")() yet Flag[Text](t"suite")() yet ()
+          cli.arguments.operands.each(_.suggest(List(Suggestion(t"Suite.test"))))
+
+        test(m"A word after a switch is completed as an operand"):
+          completing(Shell.Bash, List(t"--fail-fast", t"Sui"), 1, Unset)(running).serialize
+        . check(_ == List(t"Suite.test"))
+
+        test(m"A word after a flag's value is completed as an operand"):
+          completing(Shell.Bash, List(t"--suite", t"su", t"Sui"), 2, Unset)(running).serialize
+        . check(_ == List(t"Suite.test"))
+
+        test(m"A flag's value is not completed as an operand"):
+          completing(Shell.Zsh, List(t"--suite", t"Sui"), 1, 3)(running)
+          . cursorSuggestions.map(_.core)
+        . check(_ == List(t"[Sui]"))
+
+        // Every word a variadic flag takes is one of its values, and is completed as one.
+        given List[Text] is Discoverable = (operand, _) => List(Suggestion(t"<$operand>"))
+
+        def gathering(using cli: Cli): Unit =
+          Flag[List[Text]](t"files", variadic = true)() yet ()
+
+        test(m"A variadic flag completes a value which is not its first"):
+          completing(Shell.Zsh, List(t"--files", t"a", t"b"), 2, 1)(gathering)
+          . cursorSuggestions.map(_.core)
+        . check(_ == List(t"<b>"))
 
         // A subcommand which is accepted but not suggested, as an `upgrade` is until there is
         // something to upgrade to.

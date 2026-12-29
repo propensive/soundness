@@ -48,6 +48,10 @@ package interpreters:
     def focus(arguments: List[Argument]): Optional[Argument] = Unset
     def find(arguments: List[Argument], flag: Flag): List[Argument] = Nil
 
+    // There are no flags, so every argument is an operand.
+    def operands(arguments: List[Argument], uptake: Argument => Optional[Int]): List[Argument] =
+      arguments
+
 
     def read[operand: Interpretable](arguments: List[Argument], flag: Flag)
       ( using cli: Cli, discoverable: (? <: operand) is Discoverable )
@@ -55,39 +59,48 @@ package interpreters:
 
       Unset
 
-  given posixClusteringInterpreter: Interpreter:
+  // The four POSIX interpreters are one reading of the words as flags, which differ in two
+  // ways: whether a short flag of several letters is a cluster of flags (`-abc` as `-a -b -c`)
+  // or one flag with a value joined to it, and what a flag takes of the words which follow
+  // it. The first pair take what each flag declares (`Interpreter#uptake`); the greedy pair
+  // give a flag whose type takes a value every word up to the next flag, however it was
+  // declared, which is how every flag was read before a flag could say what it takes.
+  private class Posix(clustering: Boolean, greedy: Boolean) extends Interpreter:
     type Topic = Commandline
 
-    def interpret(arguments: List[Argument]): Commandline = interpreter(arguments, true)
+    def interpret(arguments: List[Argument]): Commandline = interpreter(arguments, clustering)
     def focus(commandline: Commandline): Optional[Argument] = commandline.focus
     def find(commandline: Commandline, flag: Flag): List[Argument] = commandline.at(flag)
 
-    override def locate(commandline: Commandline, flag: Flag): Optional[List[Argument]] =
-      commandline.locate(flag)
+    override def uptake(flag: Flag, valued: Boolean): Optional[Int] =
+      if !greedy then super.uptake(flag, valued) else if valued then Unset else 0
+
+    def operands(commandline: Commandline, uptake: Argument => Optional[Int]): List[Argument] =
+      commandline.operands(uptake)
+
+    override def locate(commandline: Commandline, flag: Flag, valued: Boolean)
+    :   Optional[List[Argument]] =
+
+      commandline.locate(flag, uptake(flag, valued))
 
 
     def read[operand: Interpretable](commandline: Commandline, flag: Flag)
       ( using cli: Cli, discoverable: (? <: operand) is Discoverable )
     :   Optional[operand] =
 
-      commandline.read(flag)
+      commandline.read(flag, uptake(flag, operand.operand))
 
-  given posixInterpreter: Interpreter:
-    type Topic = Commandline
+  given posixClusteringInterpreter: (Interpreter { type Topic = Commandline }) =
+    Posix(clustering = true, greedy = false)
 
-    def interpret(arguments: List[Argument]): Commandline = interpreter(arguments, false)
-    def focus(commandline: Commandline): Optional[Argument] = commandline.focus
-    def find(commandline: Commandline, flag: Flag): List[Argument] = commandline.at(flag)
+  given posixInterpreter: (Interpreter { type Topic = Commandline }) =
+    Posix(clustering = false, greedy = false)
 
-    override def locate(commandline: Commandline, flag: Flag): Optional[List[Argument]] =
-      commandline.locate(flag)
+  given posixGreedyClusteringInterpreter: (Interpreter { type Topic = Commandline }) =
+    Posix(clustering = true, greedy = true)
 
-
-    def read[operand: Interpretable](commandline: Commandline, flag: Flag)
-      ( using cli: Cli, discoverable: (? <: operand) is Discoverable )
-    :   Optional[operand] =
-
-      commandline.read(flag)
+  given posixGreedyInterpreter: (Interpreter { type Topic = Commandline }) =
+    Posix(clustering = false, greedy = true)
 
   private def interpreter(arguments: List[Argument], clustering: Boolean): Commandline =
     // The word the cursor is in, if any; only a completion has one. (Compared, not `present`:
@@ -176,6 +189,19 @@ package interpreters:
     recur(arguments, Nil, Unset, Commandline())
 
 def arguments(using cli: Cli): List[Argument] = cli.arguments
+
+// The arguments among these which are no flag's: neither a flag, nor a value of one. Which
+// words are a flag's values depends on what that flag takes, and that is known only of a flag
+// which has been read (or registered, as `Flag#suggest` does); a flag which has not takes
+// nothing, and the words after it are operands. So a command reads its flags first, and then
+// asks for the operands of the arguments after its subcommand:
+//     case Run() :: rest =>
+//       val limit = Limit()
+//       rest.operands
+// They are `Argument`s, each with its position, so a completion can offer suggestions for one
+// as readily as an invocation can read it.
+extension (arguments: List[Argument])
+  def operands(using cli: Cli): List[Argument] = cli.operands(arguments)
 
 // An escape hatch: conjures the erased `Effectful` capability outside an `execute` block. Code
 // which uses it forgoes the guarantees `execute` provides — in particular, a `Requisite`

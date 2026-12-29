@@ -50,9 +50,201 @@ object InterpreterTests extends Suite("cli-interpreter", m"Commandline interpret
     interpreter.locate(topic, flag).lay(t"absent"): operands =>
       t"[${operands.map(_()).join(t" ")}]"
 
+  // The operands of a command line on which `flags` have been read, each with whether its
+  // type takes a value: what a `Cli` tells the interpreter of the flags a command reads. A
+  // flag which is not among them takes nothing, as one which was never read does.
+  private def operands(interpreter: Interpreter, flags: List[(Flag, Boolean)], arguments: Text*)
+  :   Text =
+
+    val topic = interpreter.interpret(Cli.arguments(arguments))
+
+    def uptake(key: Argument): Optional[Int] =
+      flags.seek { (flag, _) => flag.matches(key) }.lay(0): (flag, valued) =>
+        interpreter.uptake(flag, valued)
+
+    interpreter.operands(topic, uptake).map(_()).join(t" ")
+
+  // A command as a `Cli` runs it, for the operands which are asked of the `Cli` itself.
+  private def invoking[result](arguments: Text*)(command: Cli ?=> result)(using Interpreter)
+  :   result =
+
+    import stdios.muteStdio
+
+    val invocation =
+      Invocation
+        ( Cli.arguments(arguments),
+          environments.emptyEnvironment,
+          workingDirectories.javaBaseWorkingDirectory,
+          summon[Stdio],
+          true,
+          Login(t"tester", Unset) )
+
+    command(using invocation)
+
   def run(): Unit =
     val clustering = interpreters.posixClusteringInterpreter
     val posix = interpreters.posixInterpreter
+    val greedy = interpreters.posixGreedyInterpreter
+    val greedyClustering = interpreters.posixGreedyClusteringInterpreter
+    val simple = interpreters.simpleInterpreter
+
+    val failFast: Flag = Switch(t"fail-fast", aliases = List('f'))
+    val limit: Flag = Flag[Int](t"limit", aliases = List('l'))
+    val tag: Flag = Flag[List[Text]](t"tag", repeatable = true)
+    val files: Flag = Flag[List[Text]](t"files", variadic = true)
+
+    suite(m"Operands"):
+      test(m"a word after a switch is an operand"):
+        operands(posix, List(failFast -> false), t"--fail-fast", t"Suite.test")
+      . assert(_ == t"Suite.test")
+
+      test(m"a valued flag takes the word after it, and no more"):
+        operands(posix, List(limit -> true), t"--limit", t"10", t"Suite.test")
+      . assert(_ == t"Suite.test")
+
+      test(m"a value joined with `=` leaves the next word an operand"):
+        operands(posix, List(limit -> true), t"--limit=10", t"Suite.test")
+      . assert(_ == t"Suite.test")
+
+      test(m"a value joined to a short flag leaves the next word an operand"):
+        operands(posix, List(limit -> true), t"-l10", t"Suite.test")
+      . assert(_ == t"Suite.test")
+
+      test(m"a value joined to a switch is not an operand"):
+        operands(posix, List(failFast -> false), t"--fail-fast=yes", t"Suite.test")
+      . assert(_ == t"Suite.test")
+
+      test(m"words before the first flag are operands"):
+        operands(posix, List(limit -> true), t"one", t"two", t"--limit", t"10", t"three")
+      . assert(_ == t"one two three")
+
+      test(m"every word after `--` is an operand, a flag among them too"):
+        operands(posix, List(limit -> true), t"--limit", t"10", t"--", t"--fail-fast", t"x")
+      . assert(_ == t"--fail-fast x")
+
+      test(m"a repeatable flag takes one word each time it is given"):
+        operands(posix, List(tag -> true), t"--tag", t"a", t"--tag", t"b", t"Suite.test")
+      . assert(_ == t"Suite.test")
+
+      test(m"a variadic flag takes every word up to the next flag"):
+        operands
+          ( posix, List(files -> true, failFast -> false), t"--files", t"a", t"b", t"c",
+            t"--fail-fast", t"x" )
+      . assert(_ == t"x")
+
+      test(m"a variadic flag leaves the words after `--`"):
+        operands(posix, List(files -> true), t"--files", t"a", t"b", t"--", t"x")
+      . assert(_ == t"x")
+
+      test(m"a flag which was never read takes nothing"):
+        operands(posix, Nil, t"--limit", t"10", t"x")
+      . assert(_ == t"10 x")
+
+      test(m"each occurrence of a flag which is not repeatable takes its word"):
+        operands(posix, List(limit -> true), t"--limit", t"1", t"--limit", t"2", t"x")
+      . assert(_ == t"x")
+
+      test(m"the word after a cluster of switches is an operand"):
+        val flags = List(Switch('a') -> false, Switch('b') -> false)
+        operands(clustering, flags, t"-ab", t"x")
+      . assert(_ == t"x")
+
+      test(m"the last flag of a cluster takes the word after it"):
+        val flags = List(Switch('a') -> false, Flag[Int]('b') -> true)
+        operands(clustering, flags, t"-ab", t"10", t"x")
+      . assert(_ == t"x")
+
+      test(m"the simple interpreter has every argument as an operand"):
+        operands(simple, List(limit -> true), t"--limit", t"10", t"x")
+      . assert(_ == t"--limit 10 x")
+
+    suite(m"Greedy interpreters"):
+      test(m"a greedy valued flag takes every word up to the next flag"):
+        operands(greedy, List(limit -> true, failFast -> false), t"--limit", t"10", t"x")
+      . assert(_ == t"")
+
+      test(m"a greedy switch still takes nothing"):
+        operands(greedy, List(failFast -> false), t"--fail-fast", t"x")
+      . assert(_ == t"x")
+
+      test(m"a greedy flag reads every word after it"):
+        reading(greedy, limit, t"--limit", t"10", t"x")
+      . assert(_ == t"[10 x]")
+
+      test(m"a greedy flag reads a following word with its joined value"):
+        reading(greedy, Flag('a'), t"-abc", t"x")
+      . assert(_ == t"[bc x]")
+
+      test(m"the greedy clustering interpreter expands a cluster"):
+        reading(greedyClustering, Flag('b'), t"-ab", t"x", t"y")
+      . assert(_ == t"[x y]")
+
+    suite(m"What a flag reads"):
+      test(m"a valued flag reads one word"):
+        reading(posix, limit, t"--limit", t"10", t"x")
+      . assert(_ == t"[10]")
+
+      test(m"a variadic flag reads every word up to the next flag"):
+        reading(posix, files, t"--files", t"a", t"b", t"--fail-fast", t"c")
+      . assert(_ == t"[a b]")
+
+      test(m"a repeatable flag reads one word of each occurrence"):
+        reading(posix, tag, t"--tag", t"a", t"x", t"--tag", t"b")
+      . assert(_ == t"[a b]")
+
+      test(m"a switch reads nothing of the words after it"):
+        val topic = posix.interpret(Cli.arguments(List(t"--fail-fast", t"x")))
+        posix.locate(topic, failFast, false).lay(t"absent"): words =>
+          t"[${words.map(_()).join(t" ")}]"
+      . assert(_ == t"[]")
+
+    suite(m"Operands of a command"):
+      import interpreters.posixInterpreter
+
+      val Run = Subcommand(t"run")
+      val FailFast = Switch(t"fail-fast")
+      val Limit = Flag[Optional[Int]](t"limit")
+
+      // The words of the arguments after `run` which are no flag's, once its flags are read.
+      def terms(using cli: Cli): List[Text] = cli.arguments match
+        case Run() :: rest =>
+          FailFast() yet Limit() yet rest.operands.map(_())
+
+        case _ =>
+          Nil
+
+      test(m"an operand after a switch is not the switch's value"):
+        invoking(t"run", t"--fail-fast", t"Suite.test")(terms)
+      . assert(_ == List(t"Suite.test"))
+
+      test(m"an operand after a flag's value is not the flag's"):
+        invoking(t"run", t"--limit", t"10", t"Suite.test")(terms)
+      . assert(_ == List(t"Suite.test"))
+
+      test(m"operands are found between flags, without the subcommand"):
+        invoking(t"run", t"Lear", t"--fail-fast", t"Hamlet", t"--limit", t"10", t"Puck")(terms)
+      . assert(_ == List(t"Lear", t"Hamlet", t"Puck"))
+
+      test(m"a flag which a command has not read takes nothing"):
+        invoking(t"run", t"--limit", t"10"):
+          arguments.operands.map(_())
+      . assert(_ == List(t"run", t"10"))
+
+      test(m"a flag reads its value where an operand follows it"):
+        invoking(t"--limit", t"10", t"Suite.test"):
+          Flag[Optional[Int]](t"limit")().value
+      . assert(_ == 10)
+
+      // A type which reads its value only where it is given exactly one word, as the type of
+      // `Flag#select` does: it read nothing while the operand was handed to it too.
+      test(m"a type which reads exactly one word reads it before an operand"):
+        given exact: Text is Interpretable =
+          case List(value) => value()
+          case _           => Unset
+
+        invoking(t"--role", t"Fool", t"Suite.test"):
+          Flag[Text](t"role")().value
+      . assert(_ == t"Fool")
 
     suite(m"Repeatable flags"):
       test(m"a repeatable flag gathers every occurrence's operands, in order"):
@@ -133,9 +325,9 @@ object InterpreterTests extends Suite("cli-interpreter", m"Commandline interpret
         reading(posix, Flag('b'), t"-abc")
       . assert(_ == t"absent")
 
-      test(m"a following argument joins the embedded operand"):
+      test(m"a following argument does not join the embedded operand"):
         reading(posix, Flag('a'), t"-abc", t"x")
-      . assert(_ == t"[bc x]")
+      . assert(_ == t"[bc]")
 
       test(m"a two-character flag takes its operand as under clustering"):
         reading(posix, Flag('a'), t"-a", t"x")
