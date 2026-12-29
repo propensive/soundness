@@ -40,6 +40,10 @@ case class FakePath(text: Text) derives Discernible
 
 given fakePath: FakePath is Instantiable across Paths from Text = FakePath(_)
 
+case class FakeHost(text: Text) derives Discernible
+
+given fakeHost: FakeHost is Instantiable across Hostnames from Text = FakeHost(_)
+
 def fixedEnvironment(entries: (Text, Text)*): Environment =
   val map = entries.to[Map]
   name => map.at(name)
@@ -141,6 +145,64 @@ object Tests extends Suite("environment", m"Ambience Tests"):
         given system: System = fixedSystem(t"os.name" -> t"Mac OS X", t"os.arch" -> t"aarch64")
         System.architecture
       . assert(_ == Architecture.Arm(64))
+
+    suite(m"Machine tests"):
+      // A machine which a test describes: a `System` with no properties, which says of its
+      // machine what it is given to say.
+      def machine(count: Int, name: Optional[Text], average: Optional[Double]): System =
+        new System:
+          def apply(property: Text): Optional[Text] = Unset
+          override def processors: Int = count
+          override def hostname: Optional[Text] = name
+          override def load: Optional[Double] = average
+
+      test(m"A system of properties alone has one processor"):
+        given system: System = fixedSystem()
+        System.processors
+      . assert(_ == 1)
+
+      test(m"A system of properties alone has no load average"):
+        given system: System = fixedSystem()
+        System.load.absent
+      . assert(_ == true)
+
+      test(m"A system of properties alone has no hostname"):
+        given system: System = fixedSystem()
+        System.hostname[FakeHost].absent
+      . assert(_ == true)
+
+      test(m"The processor count is the one the system gives"):
+        given system: System = machine(8, Unset, Unset)
+        System.processors
+      . assert(_ == 8)
+
+      test(m"The load average is the one the system gives"):
+        given system: System = machine(8, Unset, 2.5)
+        System.load.lay(false)(_.coincides(2.5))
+      . assert(_ == true)
+
+      test(m"The hostname is made into the type which represents it"):
+        given system: System = machine(8, t"elsinore", Unset)
+        System.hostname[FakeHost].let(_.text).or(t"")
+      . assert(_ == t"elsinore")
+
+      // What the running platform says is not the same from one machine to the next, nor from
+      // one platform to another (Scala.js knows neither a name nor a load), so these check only
+      // that an answer, where there is one, could be true.
+      test(m"The running system has at least one processor"):
+        import systems.javaBaseSystem
+        System.processors >= 1
+      . assert(_ == true)
+
+      test(m"The running system's load average is not negative"):
+        import systems.javaBaseSystem
+        System.load.lay(true)(_ >= 0.0)
+      . assert(_ == true)
+
+      test(m"The running system's hostname is not empty"):
+        import systems.javaBaseSystem
+        System.hostname[FakeHost].lay(true)(!_.text.nil)
+      . assert(_ == true)
 
     suite(m"Environment tests"):
       test(m"Read a defined environment variable"):

@@ -1386,8 +1386,14 @@ object adversaria extends Library:
   object test extends Tests(examples)
 
 object ambience extends Library:
-  object core extends Component(anticipation.path, anticipation.print, gossamer.core,
-      distillate.core, serpentine.core):
+  // What `javaBaseSystem` says of the machine (its name, its load average) is asked of each
+  // platform in its own way: `InetAddress` and `java.lang.management` on the JVM (`core-jvm`),
+  // the C library on Scala Native (`core-native`), and nothing on Scala.js (`core-js`).
+  object core extends Component(anticipation.path, anticipation.print, anticipation.net,
+      gossamer.core, distillate.core, serpentine.core):
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-js")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // WASI-backed environment: an `Environment` given whose variables come from a Wasm Component

@@ -35,8 +35,15 @@ package parasite
 import java.lang.management as jlm
 
 import rudiments.*
+import vacuous.*
 
 object Heap:
+  // The most memory the heap may grow to, which is what `-Xmx` sets; `Unset` where the VM
+  // puts no limit on it, which it says by answering the largest `Long` there is.
+  def limit: Optional[Memory] =
+    val maximum: Long = Runtime.getRuntime.nn.maxMemory
+    if maximum == Long.MaxValue then Unset else Memory(maximum)
+
   def used: Memory = Memory:
     jlm.ManagementFactory.getMemoryPoolMXBeans().nn.stream().nn
     . filter(_.nn.getType() == jlm.MemoryType.HEAP).nn

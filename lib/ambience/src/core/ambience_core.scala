@@ -48,8 +48,14 @@ package systems:
   given emptySystem: System:
     def apply(name: Text): Unset.type = Unset
 
+  // The properties are the runtime's own, and so is the count of processors (which Scala.js
+  // has as one). The machine's name and its load are asked of the platform, in the way each
+  // platform has (`Host`).
   given javaBaseSystem: System:
     def apply(name: Text): Optional[Text] = Optional(jl.System.getProperty(name.s)).let(_.tt)
+    override def processors: Int = jl.Runtime.getRuntime.nn.availableProcessors
+    override def hostname: Optional[Text] = Host.name
+    override def load: Optional[Double] = Host.load
 
 package workingDirectories:
   // Derives the working directory from the ambient `System` (reading `user.dir`).

@@ -1730,6 +1730,10 @@ object Tests extends Suite("threads", m"Parasite tests"):
         Heap.used.long > 0L
       . assert(_ == true)
 
+      test(m"Heap.limit is unset, or no less than what is used"):
+        Heap.limit.lay(true)(_.long >= Heap.used.long)
+      . assert(_ == true)
+
     suite(m"Hook"):
       test(m"Hook can be cancelled"):
         val cancelled = juca.AtomicBoolean(false)

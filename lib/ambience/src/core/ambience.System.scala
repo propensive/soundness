@@ -172,6 +172,18 @@ object System:
   def os(using System): Os = properties.os.name[Text]().as[Os]
   def architecture(using System): Architecture = properties.os.arch[Architecture]()
 
+  // The machine itself, as the `System` in scope answers for it: how many processors the
+  // program may use, the name the machine goes by, and how busy it has been. The name is made
+  // into whichever type represents a hostname, as a path property is made into a path, so
+  // one which is no valid hostname is that type's to refuse.
+  def processors(using system: System): Int = system.processors
+  def load(using system: System): Optional[Double] = system.load
+
+  def hostname[hostname: Instantiable across Hostnames from Text](using system: System)
+  :   Optional[hostname] =
+
+    system.hostname.let(hostname(_))
+
   object properties extends Dynamic:
     def apply[property](property: Text)
       ( using properties: System, reader: (String is Property of property)^ )
@@ -184,3 +196,13 @@ object System:
 
 trait System extends Findable:
   def apply(name: Text): Optional[Text]
+
+  // What a system may say of its machine, beside its properties. Each has the answer of a
+  // system which does not know, so that one which is only its properties (a fixed `System` in
+  // a test is a function from a name to a value) need say nothing: a single processor, since
+  // there cannot be fewer; no name; and no load average, which is also the answer of a
+  // platform which keeps none. `load` is the average, over the last minute, of how many
+  // processes were running or waiting to run.
+  def processors: Int = 1
+  def hostname: Optional[Text] = Unset
+  def load: Optional[Double] = Unset
