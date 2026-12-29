@@ -663,6 +663,23 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
 
             . check(_ == true)
 
+            // The limit is two seconds for this daemon alone. Its one invocation lasts longer
+            // than that, as an editor's language server outlasts the six hours.
+            test(m"a daemon with a client outlives its idle limit"):
+              sh"rm -f $stateDir/fail".exec[Unit]()
+              sh"env JAVA_TOOL_OPTIONS=-Dethereal.idle=2 $tool sleep 5".exec[Exit]()
+            . check(_ == Exit.Ok)
+
+            test(m"a daemon with no client ends once its idle limit has passed"):
+              supervise:
+                val pid = sh"$tool '{admin}' pid".exec[Text]().trim.as[Pid]
+                val deadline = jl.System.currentTimeMillis + 10000
+                while safely(Process(pid).alive).or(false) && jl.System.currentTimeMillis < deadline
+                do snooze(0.05*Second)
+                !safely(Process(pid).alive).or(false)
+
+            . check(_ == true)
+
             test(m"the next invocation after a shutdown starts a fresh daemon"):
               sh"rm -f $stateDir/fail".exec[Unit]()
               sh"$tool echo fresh".exec[Text]()
