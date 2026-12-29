@@ -20,7 +20,7 @@ PR to `main` automatically when the branch beneath it merges and is deleted.
 ### Why: attestations are keyed by content
 
 The `Build` check verifies a signed attestation that `make attest` attaches to the **filtered
-git tree** of the commit (the tree with `.dockerignore`-excluded paths removed). A commit is
+git tree** of the commit (the tree without the paths `etc/ci/inputs` excludes). A commit is
 attested if some attested build produced exactly that tree.
 
 - In a **stack**, attesting `B` builds `main + A + B`. When `A` is squash-merged from an
@@ -338,7 +338,7 @@ a later step fails, the release **and** the tag are deleted from origin, so the 
 
 What this repository needs beyond the common path — the two-step JVM-then-Scala.js compile, the
 `publishVersion` probes, the migration directory, the two gate commands — is declared in
-`etc/release`, which `.dockerignore` keeps out of the CI input set, as it does `etc/github-ref`:
+`etc/release`, which `etc/ci/inputs` keeps out of the CI input set, as it does `etc/github-ref`:
 it configures the release, not the build. The release notes are generated: the **Changes**
 section is built from the body of every pull request merged since the previous tag, which is
 what `pull_request_template.md` asks each PR for, and a **Migration** section links

@@ -2,8 +2,8 @@
 #
 # Run a full, from-scratch build and the test suite locally. On success, sign
 # an attestation over the CI input digest and attach it as a git note keyed by
-# the *filtered tree* of HEAD (the commit's tree minus every .dockerignore-
-# excluded path; see etc/ci/compute-filtered-tree.sh).
+# the *filtered tree* of HEAD (the commit's tree minus every path which
+# etc/ci/inputs excludes; see etc/ci/compute-filtered-tree.sh).
 #
 # Keying by the filtered tree rather than the commit means the attestation
 # depends only on the relevant content: a squash, rebase or amend that leaves

@@ -3,7 +3,7 @@
 # Emit the SHA-256 input digest for the soundness CI input set at HEAD
 # (or another commit if passed as the first argument).
 #
-# Algorithm: tracked files at <commit>, filtered through .dockerignore,
+# Algorithm: tracked files at <commit>, filtered through etc/ci/inputs,
 # hashed via a deterministic manifest. See etc/ci/_lib.py for details.
 
 set -euo pipefail
