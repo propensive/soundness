@@ -34,6 +34,8 @@ package soundness
 
 import frontier.*
 
+export frontier.Givens
+
 // An old-style `implicit`, not a `given`: wildcard imports exclude givens, and
 // this catch-all must be in scope for anyone who writes `import soundness.*`
 // without a separate `given` selector.

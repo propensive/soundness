@@ -78,12 +78,12 @@ object internal:
 
   // The givens which the classpath has for a type: those which are instances of its class,
   // and are for its `Self`, if it has one. They are found in the index of the classpath
-  // (`Givens`), which is read from its TASTy.
+  // (`Indexer`), which is read from its TASTy.
   private def givens(tpe: Type)(using Quotes): List[Indexed] =
     val compiler: core.Contexts.Context = quotes.absolve match
       case quotes: scala.quoted.runtime.impl.QuotesImpl => quotes.ctx
 
-    Givens.lookup(Universal.cast[core.Types.Type](tpe))(using compiler).map: found =>
+    Indexer.lookup(Universal.cast[core.Types.Type](tpe))(using compiler).map: found =>
       val path: Optional[Type] =
         if found.inherited then Universal.cast[Type](found.reference) else Unset
 
