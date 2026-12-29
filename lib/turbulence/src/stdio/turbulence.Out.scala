@@ -39,6 +39,10 @@ object Out extends Stdio.Channel:
   private val mutex: Mutex = Mutex()
 
   private[turbulence] def stream(stdio: Stdio): java.io.PrintStream = stdio.out
+  private[turbulence] def termcap(stdio: Stdio): Termcap = stdio.termcap
+
+  private[turbulence] def diverted(stdio: Stdio, target: Stdio.Channel): Stdio =
+    Stdio(target.stream(stdio), stdio.err, stdio.in, target.termcap(stdio), stdio.errTermcap)
 
   def write(bytes: Data)(using stdio: Stdio^): Unit = stdio.write(bytes)
 

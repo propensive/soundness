@@ -64,12 +64,12 @@ trait Venue extends Typeclass:
 
 // The platforms Soundness is built for, as where a benchmark may be run. The JVM is that of
 // the benchmark's own device; the others run on this machine.
-object Platform:
+object Backend:
   // The rigs are made where the plan is spread, in the benchmark's own module: what its
   // dependencies are on another platform is its build's to say, and is read as it is compiled.
-  given venue: (classloader: Classloader, counterparts: Counterparts) => Platform is Venue =
+  given venue: (classloader: Classloader, counterparts: Counterparts) => Backend is Venue =
     new Venue:
-      type Self = Platform
+      type Self = Backend
 
       private lazy val node: superlunary.Node = superlunary.Node()
       private lazy val nodeWasm: superlunary.Node =
@@ -93,21 +93,21 @@ object Platform:
       private lazy val hasNative: Boolean =
         superlunary.ScalaNative.available && counterparts.plugin(t"nir").present
 
-      def rig(platform: Platform): Optional[Venue.Measurer] = platform match
-        case Platform.Jvm      => Unset
-        case Platform.Node     => node
-        case Platform.NodeWasm => nodeWasm
-        case Platform.Wasmtime => wasmtime
-        case Platform.Native   => native
+      def rig(platform: Backend): Optional[Venue.Measurer] = platform match
+        case Backend.Jvm      => Unset
+        case Backend.Node     => node
+        case Backend.NodeWasm => nodeWasm
+        case Backend.Wasmtime => wasmtime
+        case Backend.Native   => native
 
-      def available(platform: Platform): Boolean = platform match
-        case Platform.Jvm      => true
-        case Platform.Node     => hasNode
-        case Platform.NodeWasm => hasNodeWasm
-        case Platform.Wasmtime => hasWasmtime
-        case Platform.Native   => hasNative
+      def available(platform: Backend): Boolean = platform match
+        case Backend.Jvm      => true
+        case Backend.Node     => hasNode
+        case Backend.NodeWasm => hasNodeWasm
+        case Backend.Wasmtime => hasWasmtime
+        case Backend.Native   => hasNative
 
-enum Platform:
+enum Backend:
   // The JVM; Node's JavaScript engine; Node's WebAssembly engine; wasmtime, which runs a WASI
   // component; and this machine itself, which runs an executable of Scala Native's.
   case Jvm, Node, NodeWasm, Wasmtime, Native

@@ -807,7 +807,7 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
       ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
       :+ s"-Xplugin:${larceny.plugin.assembly().path}"
       :+ s"-Xplugin:${probably.plugin.assembly().path}"
-// A benchmark may be measured where there is no JVM (`sedentary.Platform`), so its module is
+// A benchmark may be measured where there is no JVM (`sedentary.Backend`), so its module is
 // told, as a `Scripted` one is, what its dependencies are for Scala.js: those which are built
 // for it, and what crosses values to the staged code there, which no benchmark names itself.
 trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule, Scripted:

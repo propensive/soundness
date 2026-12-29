@@ -606,8 +606,8 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   // Where Merino's vectorized scanner can be chosen: wherever Phalanx has vectors, which is
   // the JVM alone today. A platform Phalanx comes to be built for, as Scala Native is to be,
   // is added here, and its cells appear.
-  def vectorized(platform: Platform): Boolean = platform match
-    case Platform.Jvm => true
+  def vectorized(platform: Backend): Boolean = platform match
+    case Backend.Jvm => true
     case _            => false
 
   def run(): Unit =
@@ -689,15 +689,15 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     // anchored to the JVM. A body here calls nothing of this object, which names the rivals
     // and so can be initialized on a JVM alone: what it shares with the suite is in `Portable`.
     bench(m"Parse JSON documents on each platform")
-      ( target = 1*Second, baseline = Platform.Jvm, comparison = Baseline(compare = Min) )
+      ( target = 1*Second, baseline = Backend.Jvm, comparison = Baseline(compare = Min) )
 
-    . sized: (_: Platform, document: Document) =>
+    . sized: (_: Backend, document: Document) =>
         val size: OperationSize =
           jacinta.Benchmarks.textFor(document).getBytes("UTF-8").nn.length*Byte
 
         size
 
-    . over(Axis(Platform), Axis(Document)):
+    . over(Axis(Backend), Axis(Document)):
         case (platform, document) =>
           val text: String = jacinta.Benchmarks.textFor(document)
           '{ jacinta.Portable.utf8($text).read[Json.Ast] }
@@ -708,10 +708,10 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     bench(m"Parse the Users document by parser and platform")
       ( target        = 1*Second,
         operationSize = size4,
-        baseline      = Platform.Jvm,
+        baseline      = Backend.Jvm,
         comparison    = Baseline(compare = Min) )
 
-    . over(Axis(Platform), Axis(JsonParser)):
+    . over(Axis(Backend), Axis(JsonParser)):
         case (platform, JsonParser.Merino) =>
           val text: String = jacinta.Benchmarks.jsonText4
           '{ jacinta.Portable.utf8($text).read[Json.Ast] }
@@ -728,7 +728,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
               jacinta.Portable.utf8($text).read[Json.Ast]
             }
 
-        case (Platform.Jvm, JsonParser.Jawn) =>
+        case (Backend.Jvm, JsonParser.Jawn) =>
           val text: String = jacinta.Benchmarks.jsonText4
 
           ' {
@@ -736,11 +736,11 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
               JParser.parseFromString($text)
             }
 
-        case (Platform.Jvm, JsonParser.Circe) =>
+        case (Backend.Jvm, JsonParser.Circe) =>
           val text: String = jacinta.Benchmarks.jsonText4
           '{ io.circe.parser.parse($text) }
 
-        case (Platform.Jvm, JsonParser.Jsoniter) =>
+        case (Backend.Jvm, JsonParser.Jsoniter) =>
           val text: String = jacinta.Benchmarks.jsonText4
 
           ' {
@@ -748,7 +748,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
                 ( using jacinta.Benchmarks.jsoniterCodec )
             }
 
-        case (Platform.Jvm, JsonParser.Jackson) =>
+        case (Backend.Jvm, JsonParser.Jackson) =>
           val text: String = jacinta.Benchmarks.jsonText4
           '{ jacinta.Benchmarks.jacksonMapper.readTree($text).nn }
 

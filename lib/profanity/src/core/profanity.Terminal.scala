@@ -234,6 +234,7 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
 
   given stdio: Stdio = new Stdio:
     val termcap = cap
+    override def errTermcap: Termcap = console.stdio.errTermcap
     val out = console.stdio.out
     val err = console.stdio.err
     val in = console.stdio.in

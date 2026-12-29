@@ -634,6 +634,16 @@ object Tests extends Suite("shell", m"Guillotine tests"):
         (alive, proc.await().trim)
       . assert(_ == (true, t"HI\nBYE"))
 
+      test(m"a merged command's errors are in its output, in order"):
+        sh"sh -c 'echo alarum; echo excursions 1>&2; echo retreat'".merged.exec[Text]().trim
+      . assert(_ == t"alarum\nexcursions\nretreat")
+
+      test(m"a merged command's own error stream is empty"):
+        val proc = sh"sh -c 'echo alarum 1>&2'".merged.fork[Text]()
+        val bytes = proc.stderr().memoize
+        (proc.await().trim, bytes.utf8.s)
+      . assert(_ == (t"alarum", ""))
+
       test(m"read stderr from a forked job"):
         val proc = sh"sh -c 'echo err 1>&2; sleep 0.05'".fork[Unit]()
         val bytes = proc.stderr().memoize

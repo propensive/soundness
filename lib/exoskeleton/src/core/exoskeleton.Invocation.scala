@@ -50,6 +50,7 @@ case class Invocation
 extends Cli, Stdio:
 
   export stdio.{termcap, out, err, in}
+  override def errTermcap: Termcap = stdio.errTermcap
 
   // An invocation is a value which anything holding it may record against, so what is
   // recorded is kept in atomic cells.

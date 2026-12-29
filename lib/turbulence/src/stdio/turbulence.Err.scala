@@ -39,11 +39,15 @@ object Err extends Stdio.Channel:
   private val mutex: Mutex = Mutex()
 
   private[turbulence] def stream(stdio: Stdio): java.io.PrintStream = stdio.err
+  private[turbulence] def termcap(stdio: Stdio): Termcap = stdio.errTermcap
+
+  private[turbulence] def diverted(stdio: Stdio, target: Stdio.Channel): Stdio =
+    Stdio(stdio.out, target.stream(stdio), stdio.in, stdio.termcap, target.termcap(stdio))
 
   def write(bytes: Data)(using stdio: Stdio^): Unit = stdio.writeErr(bytes)
 
   def print[textual: Printable as printable](text: Termcap ?=> textual)(using stdio: Stdio^): Unit =
-    stdio.printErr(printable.print(text(using stdio.termcap), stdio.termcap))
+    stdio.printErr(printable.print(text(using stdio.errTermcap), stdio.errTermcap))
 
   def println[textual: Printable as printable, C^](lines: (Termcap ?->{C} textual)*)
     ( using stdio: Stdio^ )
@@ -51,7 +55,7 @@ object Err extends Stdio.Channel:
 
     mutex:
       List.iterator(lines).foreach: line =>
-        stdio.printErr(printable.print(line(using stdio.termcap), stdio.termcap))
+        stdio.printErr(printable.print(line(using stdio.errTermcap), stdio.errTermcap))
         stdio.printErr("\n".tt)
 
   def println()(using Stdio^): Unit = print("\n".tt)

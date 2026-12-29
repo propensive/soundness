@@ -1007,7 +1007,9 @@ entry .Stdio   the standard streams as a value: `out`, `err`, `in` and the termi
       a pure value.
   entry .apply   builds a `Stdio` from JDK streams and a `Termcap`, muting any that is `null`
       `Stdio(out, err, in, termcap)`: a `null` output goes to `.MutePrintStream` and a
-      `null` input to `.MuteInputStream`, which reports end of input.
+      `null` input to `.MuteInputStream`, which reports end of input. A fifth argument,
+      `errTermcap`, says what standard error can render where that differs from standard
+      output: one of them a terminal, say, and the other a file.
   entry .MuteOutputStream   an `OutputStream` which discards every write
   entry .MutePrintStream   a `PrintStream` over `.MuteOutputStream`: what a `null` `out` or `err` becomes
   entry .MuteInputStream   an `InputStream` at end of input: `read()` is `-1` and nothing is available
@@ -1061,7 +1063,10 @@ entry .Stdio   the standard streams as a value: `out`, `err`, `in` and the termi
         7
       // Stdio.Capture(7, t"shown", t"")
       ```
-  entry #termcap   what the terminal at the other end can render
+  entry #termcap   what the terminal at the other end of standard output can render
+  entry #errTermcap   what standard error can render: standard output's `termcap`, unless the `Stdio` says otherwise
+      `Err.print` and `Err.println` render for it, as `Out.print` renders for `#termcap`, so
+      each stream is styled and wrapped for where it goes.
   entry #out   standard output, as a `PrintStream`
   entry #err   standard error, as a `PrintStream`
   entry #in   standard input, as an `InputStream`

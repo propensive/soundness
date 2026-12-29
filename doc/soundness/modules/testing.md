@@ -368,10 +368,10 @@ value of an axis, and the rest are shown relative to it. A stress *sweep* record
 as coordinates on an axis of a single test, not as a family of tests with different names.
 [Charts](charts.md) draws the results.
 
-A platform is an axis like any other. `Platform` has a value for each place a benchmark's
+A platform is an axis like any other. `Backend` has a value for each place a benchmark's
 body can be run — `Jvm`, `Node`, `NodeWasm` (Node's WebAssembly engine), `Wasmtime` and
 `Native` (an optimized executable of Scala Native's) — and a
-benchmark spread `over(Axis(Platform))`, or over `Axis(Platform)` and a second axis, measures
+benchmark spread `over(Axis(Backend))`, or over `Axis(Backend)` and a second axis, measures
 each cell where its platform says: on the device's JVM, or as a program
 [staged for that platform](staging.md) and run on this machine. The body is a partial function
 of its coordinates, so a case which exists on one platform alone, such as a rival library
@@ -384,7 +384,7 @@ body runs, so what a body shares with its suite belongs in an object which names
 platform lacks. And the module's build must say what its dependencies are on the other
 platform, as [staging](staging.md) describes.
 
-Any type may be such an axis: `Platform` is one because it has a `Venue` instance, which says,
+Any type may be such an axis: `Backend` is one because it has a `Venue` instance, which says,
 for each value, which rig runs its cells and whether that rig can run here.
 
 ### Running and selecting
