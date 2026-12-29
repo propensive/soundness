@@ -184,10 +184,46 @@ object Lsp:
   case class DocumentOnTypeFormattingOptions
     ( firstTriggerCharacter: Text, moreTriggerCharacter: Optional[List[Text]] = Unset )
 
+  object SemanticTokensOptions:
+    private case class Full(delta: Optional[Boolean] = Unset)
+
+    private case class Wire
+      ( legend: SemanticTokensLegend,
+        range:  Optional[Boolean] = Unset,
+        full:   Optional[Json]    = Unset )
+
+    private given wireEncodable: Wire is Json.Encodable = Json.EncodableDerivation.derived
+
+    // `full` is a flag on the wire, or an object which says whether deltas are served.
+    given encodable: SemanticTokensOptions is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): options =>
+        val full: Optional[Json] =
+          options.delta.lay(options.full.let(_.in[Json])): delta =>
+            Full(delta).in[Json]
+
+        Wire(options.legend, options.range, full).in[Json]
+
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (SemanticTokensOptions is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+
+        val delta: Optional[Boolean] = wire.full.let: full =>
+          try full.as[Full].delta catch case _: Exception => Unset
+
+        val full: Optional[Boolean] = wire.full.let: full =>
+          try full.as[Boolean] catch case _: Exception => true
+
+        SemanticTokensOptions(wire.legend, wire.range, full, delta)
+
+  // `delta` says that `textDocument/semanticTokens/full/delta` is served, which the flag
+  // `full` cannot: where it is given, `full` is sent as the object which says so.
   case class SemanticTokensOptions
     ( legend: SemanticTokensLegend,
       range:  Optional[Boolean] = Unset,
-      full:   Optional[Boolean] = Unset )
+      full:   Optional[Boolean] = Unset,
+      delta:  Optional[Boolean] = Unset )
 
   case class DiagnosticOptions
     ( identifier:            Optional[Text] = Unset,
@@ -196,6 +232,185 @@ object Lsp:
 
   case class ExecuteCommandOptions(commands: List[Text])
 
+  // What a server does of document synchronization, said in full: the number alone
+  // (`ServerCapabilities#textDocumentSync`) cannot say that saves are wanted.
+  case class TextDocumentSyncOptions
+    ( openClose:         Optional[Boolean]              = Unset,
+      change:            Optional[TextDocumentSyncKind] = Unset,
+      willSave:          Optional[Boolean]              = Unset,
+      willSaveWaitUntil: Optional[Boolean]              = Unset,
+      save:              Optional[SaveOptions]          = Unset )
+
+  case class SaveOptions(includeText: Optional[Boolean] = Unset)
+  case class RenameOptions(prepareProvider: Optional[Boolean] = Unset)
+
+  case class CodeActionOptions
+    ( codeActionKinds: Optional[List[Text]] = Unset, resolveProvider: Optional[Boolean] = Unset )
+
+  case class InlayHintOptions(resolveProvider: Optional[Boolean] = Unset)
+  case class WorkspaceSymbolOptions(resolveProvider: Optional[Boolean] = Unset)
+
+  // The files a file operation is told of: those whose URI has the scheme, if one is given,
+  // and matches the glob.
+  case class FileOperationPattern(glob: Text, matches: Optional[Text] = Unset)
+  case class FileOperationFilter(pattern: FileOperationPattern, scheme: Optional[Text] = Unset)
+  case class FileOperationRegistrationOptions(filters: List[FileOperationFilter])
+
+  case class FileOperationOptions
+    ( didCreate:  Optional[FileOperationRegistrationOptions] = Unset,
+      willCreate: Optional[FileOperationRegistrationOptions] = Unset,
+      didRename:  Optional[FileOperationRegistrationOptions] = Unset,
+      willRename: Optional[FileOperationRegistrationOptions] = Unset,
+      didDelete:  Optional[FileOperationRegistrationOptions] = Unset,
+      willDelete: Optional[FileOperationRegistrationOptions] = Unset )
+
+  case class WorkspaceFoldersServerCapabilities
+    ( supported: Optional[Boolean] = Unset, changeNotifications: Optional[Boolean] = Unset )
+
+  case class WorkspaceServerCapabilities
+    ( workspaceFolders: Optional[WorkspaceFoldersServerCapabilities] = Unset,
+      fileOperations:   Optional[FileOperationOptions]               = Unset )
+
+  object ServerCapabilities:
+    // The capabilities as they are on the wire, where each of five is a boolean (or, for
+    // synchronization, a number) or an object of options.
+    private case class Wire
+      ( textDocumentSync:                 Optional[Json]                            = Unset,
+        completionProvider:               Optional[CompletionOptions]               = Unset,
+        hoverProvider:                    Optional[Boolean]                         = Unset,
+        definitionProvider:               Optional[Boolean]                         = Unset,
+        referencesProvider:               Optional[Boolean]                         = Unset,
+        documentSymbolProvider:           Optional[Boolean]                         = Unset,
+        documentFormattingProvider:       Optional[Boolean]                         = Unset,
+        renameProvider:                   Optional[Json]                            = Unset,
+        codeActionProvider:               Optional[Json]                            = Unset,
+        signatureHelpProvider:            Optional[SignatureHelpOptions]            = Unset,
+        declarationProvider:              Optional[Boolean]                         = Unset,
+        typeDefinitionProvider:           Optional[Boolean]                         = Unset,
+        implementationProvider:           Optional[Boolean]                         = Unset,
+        documentHighlightProvider:        Optional[Boolean]                         = Unset,
+        foldingRangeProvider:             Optional[Boolean]                         = Unset,
+        selectionRangeProvider:           Optional[Boolean]                         = Unset,
+        colorProvider:                    Optional[Boolean]                         = Unset,
+        documentRangeFormattingProvider:  Optional[Boolean]                         = Unset,
+        documentLinkProvider:             Optional[DocumentLinkOptions]             = Unset,
+        codeLensProvider:                 Optional[CodeLensOptions]                 = Unset,
+        documentOnTypeFormattingProvider: Optional[DocumentOnTypeFormattingOptions] = Unset,
+        callHierarchyProvider:            Optional[Boolean]                         = Unset,
+        typeHierarchyProvider:            Optional[Boolean]                         = Unset,
+        semanticTokensProvider:           Optional[SemanticTokensOptions]           = Unset,
+        inlayHintProvider:                Optional[Json]                            = Unset,
+        inlineValueProvider:              Optional[Boolean]                         = Unset,
+        linkedEditingRangeProvider:       Optional[Boolean]                         = Unset,
+        monikerProvider:                  Optional[Boolean]                         = Unset,
+        diagnosticProvider:               Optional[DiagnosticOptions]               = Unset,
+        workspaceSymbolProvider:          Optional[Json]                            = Unset,
+        executeCommandProvider:           Optional[ExecuteCommandOptions]           = Unset,
+        positionEncoding:                 Optional[Text]                            = Unset,
+        workspace:                        Optional[WorkspaceServerCapabilities]     = Unset )
+
+    private given wireEncodable: Wire is Json.Encodable = Json.EncodableDerivation.derived
+
+    // Options, where they are given, are written in place of the flag they say more than.
+    given encodable: ServerCapabilities is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): capabilities =>
+        Wire
+          (
+            textDocumentSync = capabilities.textDocumentSyncOptions.lay(capabilities.textDocumentSync.let(_.in[Json]))(_.in[Json]),
+            completionProvider = capabilities.completionProvider,
+            hoverProvider = capabilities.hoverProvider,
+            definitionProvider = capabilities.definitionProvider,
+            referencesProvider = capabilities.referencesProvider,
+            documentSymbolProvider = capabilities.documentSymbolProvider,
+            documentFormattingProvider = capabilities.documentFormattingProvider,
+            renameProvider = capabilities.renameOptions.lay(capabilities.renameProvider.let(_.in[Json]))(_.in[Json]),
+            codeActionProvider = capabilities.codeActionOptions.lay(capabilities.codeActionProvider.let(_.in[Json]))(_.in[Json]),
+            signatureHelpProvider = capabilities.signatureHelpProvider,
+            declarationProvider = capabilities.declarationProvider,
+            typeDefinitionProvider = capabilities.typeDefinitionProvider,
+            implementationProvider = capabilities.implementationProvider,
+            documentHighlightProvider = capabilities.documentHighlightProvider,
+            foldingRangeProvider = capabilities.foldingRangeProvider,
+            selectionRangeProvider = capabilities.selectionRangeProvider,
+            colorProvider = capabilities.colorProvider,
+            documentRangeFormattingProvider = capabilities.documentRangeFormattingProvider,
+            documentLinkProvider = capabilities.documentLinkProvider,
+            codeLensProvider = capabilities.codeLensProvider,
+            documentOnTypeFormattingProvider = capabilities.documentOnTypeFormattingProvider,
+            callHierarchyProvider = capabilities.callHierarchyProvider,
+            typeHierarchyProvider = capabilities.typeHierarchyProvider,
+            semanticTokensProvider = capabilities.semanticTokensProvider,
+            inlayHintProvider = capabilities.inlayHintOptions.lay(capabilities.inlayHintProvider.let(_.in[Json]))(_.in[Json]),
+            inlineValueProvider = capabilities.inlineValueProvider,
+            linkedEditingRangeProvider = capabilities.linkedEditingRangeProvider,
+            monikerProvider = capabilities.monikerProvider,
+            diagnosticProvider = capabilities.diagnosticProvider,
+            workspaceSymbolProvider = capabilities.workspaceSymbolOptions.lay(capabilities.workspaceSymbolProvider.let(_.in[Json]))(_.in[Json]),
+            executeCommandProvider = capabilities.executeCommandProvider,
+            positionEncoding = capabilities.positionEncoding,
+            workspace = capabilities.workspace )
+
+        . in[Json]
+
+    // A capability which came as options is read as both: the options, and the flag they
+    // imply, so that what asks only whether a server can do a thing need not know which form
+    // it used.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (ServerCapabilities is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+
+        def options[options: Decodable in Json](json: Json): Optional[options] =
+          try json.as[options] catch case _: Exception => Unset
+
+        val syncOptions: Optional[TextDocumentSyncOptions] =
+          wire.textDocumentSync.let(options[TextDocumentSyncOptions](_))
+
+        ServerCapabilities
+          (
+            textDocumentSync = syncOptions.lay(wire.textDocumentSync.let(_.as[TextDocumentSyncKind]))(_.change),
+            completionProvider = wire.completionProvider,
+            hoverProvider = wire.hoverProvider,
+            definitionProvider = wire.definitionProvider,
+            referencesProvider = wire.referencesProvider,
+            documentSymbolProvider = wire.documentSymbolProvider,
+            documentFormattingProvider = wire.documentFormattingProvider,
+            renameProvider = wire.renameProvider.let { json => options[RenameOptions](json).present || json.as[Boolean] },
+            codeActionProvider = wire.codeActionProvider.let { json => options[CodeActionOptions](json).present || json.as[Boolean] },
+            signatureHelpProvider = wire.signatureHelpProvider,
+            declarationProvider = wire.declarationProvider,
+            typeDefinitionProvider = wire.typeDefinitionProvider,
+            implementationProvider = wire.implementationProvider,
+            documentHighlightProvider = wire.documentHighlightProvider,
+            foldingRangeProvider = wire.foldingRangeProvider,
+            selectionRangeProvider = wire.selectionRangeProvider,
+            colorProvider = wire.colorProvider,
+            documentRangeFormattingProvider = wire.documentRangeFormattingProvider,
+            documentLinkProvider = wire.documentLinkProvider,
+            codeLensProvider = wire.codeLensProvider,
+            documentOnTypeFormattingProvider = wire.documentOnTypeFormattingProvider,
+            callHierarchyProvider = wire.callHierarchyProvider,
+            typeHierarchyProvider = wire.typeHierarchyProvider,
+            semanticTokensProvider = wire.semanticTokensProvider,
+            inlayHintProvider = wire.inlayHintProvider.let { json => options[InlayHintOptions](json).present || json.as[Boolean] },
+            inlineValueProvider = wire.inlineValueProvider,
+            linkedEditingRangeProvider = wire.linkedEditingRangeProvider,
+            monikerProvider = wire.monikerProvider,
+            diagnosticProvider = wire.diagnosticProvider,
+            workspaceSymbolProvider = wire.workspaceSymbolProvider.let { json => options[WorkspaceSymbolOptions](json).present || json.as[Boolean] },
+            executeCommandProvider = wire.executeCommandProvider,
+            positionEncoding = wire.positionEncoding,
+            workspace = wire.workspace,
+            textDocumentSyncOptions = syncOptions,
+            renameOptions = wire.renameProvider.let(options[RenameOptions](_)),
+            codeActionOptions = wire.codeActionProvider.let(options[CodeActionOptions](_)),
+            inlayHintOptions = wire.inlayHintProvider.let(options[InlayHintOptions](_)),
+            workspaceSymbolOptions = wire.workspaceSymbolProvider.let(options[WorkspaceSymbolOptions](_)) )
+
+  // Five capabilities have two forms in the protocol: a flag, and options which say more. Each
+  // keeps its flag here (`renameProvider`), beside its options (`renameOptions`), which are
+  // sent in its place where they are given.
   case class ServerCapabilities
     ( textDocumentSync:                 Optional[TextDocumentSyncKind]            = Unset,
       completionProvider:               Optional[CompletionOptions]               = Unset,
@@ -227,7 +442,78 @@ object Lsp:
       monikerProvider:                  Optional[Boolean]                         = Unset,
       diagnosticProvider:               Optional[DiagnosticOptions]               = Unset,
       workspaceSymbolProvider:          Optional[Boolean]                         = Unset,
-      executeCommandProvider:           Optional[ExecuteCommandOptions]           = Unset )
+      executeCommandProvider:           Optional[ExecuteCommandOptions]           = Unset,
+      positionEncoding:                 Optional[Text]                            = Unset,
+      workspace:                        Optional[WorkspaceServerCapabilities]     = Unset,
+      textDocumentSyncOptions:          Optional[TextDocumentSyncOptions]         = Unset,
+      renameOptions:                    Optional[RenameOptions]                   = Unset,
+      codeActionOptions:                Optional[CodeActionOptions]               = Unset,
+      inlayHintOptions:                 Optional[InlayHintOptions]                = Unset,
+      workspaceSymbolOptions:           Optional[WorkspaceSymbolOptions]          = Unset )
+
+  // What the client said it can do, at `initialize`: read from the JSON it sent, which is kept
+  // as `json`. Each reading is lenient, since a client says only what it chooses to: what is
+  // absent, or is not of the form the protocol gives it, is the protocol's default.
+  class ClientCapabilities(val json: Json):
+    private def at(path: List[Text]): Optional[Json] =
+      var found: Optional[Json] = json
+
+      path.each: name =>
+        found = found.let { json => safely(json.as[Map[Text, Json]]).let(_.at(name)) }
+
+      found
+
+    private def flag(path: Text*): Boolean = flagAt(path)
+    private def flagAt(path: List[Text]): Boolean = at(path).let { json => safely(json.as[Boolean]) }.or(false)
+
+    private def texts(path: Text*): List[Text] =
+      at(path).let { json => safely(json.as[List[Text]]) }.or(Nil)
+
+    // The encodings of a position's `character` the client offers, in its order of preference:
+    // `utf-16` alone if it names none, which every client must support. Exegesis reads and
+    // writes positions as UTF-16.
+    def positionEncodings: List[Text] =
+      val offered = texts(t"general", t"positionEncodings")
+      if offered.nil then List(t"utf-16") else offered
+
+    // Whether the client takes a registration made after initialization for a capability, named
+    // as the protocol's path to it under the client's capabilities: `textDocument.rename`,
+    // `workspace.didChangeWatchedFiles`.
+    def dynamic(capability: Text): Boolean =
+      at(capability.cut(t".")).let: json =>
+        safely(json.as[Map[Text, Json]]).let(_.at(t"dynamicRegistration"))
+
+      . let { json => safely(json.as[Boolean]) }
+      . or(false)
+
+    // The formats of markup the client shows, in its order of preference, in a hover, a
+    // completion's documentation and a signature's.
+    def hoverFormats: List[Text] = texts(t"textDocument", t"hover", t"contentFormat")
+
+    def completionFormats: List[Text] =
+      texts(t"textDocument", t"completion", t"completionItem", t"documentationFormat")
+
+    def signatureFormats: List[Text] =
+      texts(t"textDocument", t"signatureHelp", t"signatureInformation", t"documentationFormat")
+
+    // Whether the client takes a `LocationLink` in answer to each navigation. One which does
+    // not is to be given `Location`s.
+    def definitionLinks: Boolean = flag(t"textDocument", t"definition", t"linkSupport")
+    def declarationLinks: Boolean = flag(t"textDocument", t"declaration", t"linkSupport")
+    def typeDefinitionLinks: Boolean = flag(t"textDocument", t"typeDefinition", t"linkSupport")
+    def implementationLinks: Boolean = flag(t"textDocument", t"implementation", t"linkSupport")
+
+    // Whether the client shows document symbols as a tree. One which does not shows a
+    // `DocumentSymbol`'s children nowhere.
+    def hierarchicalSymbols: Boolean =
+      flag(t"textDocument", t"documentSymbol", t"hierarchicalDocumentSymbolSupport")
+
+    // Whether the client takes `WorkspaceEdit#documentChanges`, and which file operations in
+    // them (`create`, `rename`, `delete`).
+    def documentChanges: Boolean = flag(t"workspace", t"workspaceEdit", t"documentChanges")
+
+    def resourceOperations: List[Text] =
+      texts(t"workspace", t"workspaceEdit", t"resourceOperations")
 
   object InitializeResult:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -1415,6 +1701,9 @@ object Lsp:
     def root: Optional[Text] = session.initiation().rootUri
     def folders: List[Folder] = session.initiation().folders
     def clientCapabilities: Json = session.initiation().capabilities
+
+    // What the client said it can do, read by the protocol's names for it.
+    def capabilities: ClientCapabilities = ClientCapabilities(session.initiation().capabilities)
     def trace: Optional[Text] = session.trace0()
     def client: Lsp.Client^{this} = session.client0
 
@@ -1451,6 +1740,8 @@ object Lsp:
 
   type Ambient1[payload, result] =
     (payload: payload, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result
+
+  type Negotiator = (ClientCapabilities, ServerCapabilities) => ServerCapabilities
 
   type Ambient2[payload1, payload2, result] =
     ( payload1:  payload1,
@@ -1879,6 +2170,15 @@ object Lsp:
   :   Unit =
 
     registry.adjust0 = adjust
+
+  // Decides the capabilities when `initialize` arrives, which is the first time a server knows
+  // what its client can do, and may be the first time it knows what it can do itself: one
+  // which answers from other processes can say only then which of them are running. The
+  // adjuster is given what the client sent and the capabilities derived from the
+  // registrations (after `capabilities`' adjuster, if there is one), and what it returns is
+  // what the server advertises. It may read whatever is in its scope.
+  def negotiate(adjust: Negotiator)(using registry: Lsp.Registry^): Unit =
+    registry.negotiate0 = Lsp.Registry.Slot[Negotiator](adjust)
 
   // The JSON-RPC dispatcher for an arbitrary implementation of the `Lsp` trait: the low-level
   // escape hatch, and the routing used by `listen`.
@@ -2835,6 +3135,7 @@ object Lsp:
     var resolveWorkspaceSymbol0: AnyRef | Null = null
 
     var adjust0: Optional[ServerCapabilities -> ServerCapabilities] = Unset
+    var negotiate0: AnyRef | Null = null
 
     private def flag(registered: AnyRef | Null): Optional[Boolean] =
       if registered == null then Unset else true
@@ -2860,6 +3161,36 @@ object Lsp:
       if workspaceDiagnostics0 == null then document else
         document.lay(DiagnosticOptions(Unset, false, true))(_.copy(workspaceDiagnostics = true))
 
+    // A file operation is advertised for every file, since a handler was registered for the
+    // operation and not for some files.
+    private def operation(registered: AnyRef | Null): Optional[FileOperationRegistrationOptions] =
+      flag(registered).let: _ =>
+        FileOperationRegistrationOptions(List(FileOperationFilter(FileOperationPattern(t"**/*"))))
+
+    private def workspaceCapabilities: Optional[WorkspaceServerCapabilities] =
+      val operations: Optional[FileOperationOptions] =
+        val options =
+          FileOperationOptions
+            ( didCreate  = operation(createdFiles0),
+              willCreate = operation(creatingFiles0),
+              didRename  = operation(renamedFiles0),
+              willRename = operation(renamingFiles0),
+              didDelete  = operation(deletedFiles0),
+              willDelete = operation(deletingFiles0) )
+
+        val any: Boolean =
+          options.didCreate.present || options.willCreate.present || options.didRename.present
+          || options.willRename.present || options.didDelete.present || options.willDelete.present
+
+        if any then options else Unset
+
+      val folders: Optional[WorkspaceFoldersServerCapabilities] =
+        flag(foldersChanged0).let: _ =>
+          WorkspaceFoldersServerCapabilities(supported = true, changeNotifications = true)
+
+      if operations.absent && folders.absent then Unset
+      else WorkspaceServerCapabilities(folders, operations)
+
     def capabilities: ServerCapabilities = adjusted:
       ServerCapabilities
         ( textDocumentSync                 = TextDocumentSyncKind.Incremental,
@@ -2873,7 +3204,13 @@ object Lsp:
           documentSymbolProvider           = flag(documentSymbols0),
           documentFormattingProvider       = flag(format0),
           renameProvider                   = flag(rename0),
+          renameOptions                    = flag(rename0).let: _ =>
+                                               flag(prepareRename0).let: prepare =>
+                                                 RenameOptions(prepareProvider = prepare),
           codeActionProvider               = flag(codeActions0),
+          codeActionOptions                = flag(codeActions0).let: _ =>
+                                               flag(resolveCodeAction0).let: resolve =>
+                                                 CodeActionOptions(resolveProvider = resolve),
           signatureHelpProvider            = flag(signatureHelp0).let: _ =>
                                                SignatureHelpOptions
                                                 ( triggers(signatureHelpTriggers0) ),
@@ -2898,14 +3235,30 @@ object Lsp:
                                                SemanticTokensOptions
                                                 ( legend,
                                                   range = flag(semanticTokensRange0),
-                                                  full  = flag(semanticTokens0) ),
+                                                  full  = flag(semanticTokens0),
+                                                  delta = flag(semanticTokensDelta0) ),
           inlayHintProvider                = flag(inlayHints0),
+          inlayHintOptions                 = flag(inlayHints0).let: _ =>
+                                               flag(resolveInlayHint0).let: resolve =>
+                                                 InlayHintOptions(resolveProvider = resolve),
           inlineValueProvider              = flag(inlineValues0),
           linkedEditingRangeProvider       = flag(linkedEditingRange0),
           monikerProvider                  = flag(monikers0),
           diagnosticProvider               = diagnosticOptions,
           workspaceSymbolProvider          = flag(workspaceSymbols0),
-          executeCommandProvider           = commandOptions )
+          workspaceSymbolOptions           = flag(workspaceSymbols0).let: _ =>
+                                               flag(resolveWorkspaceSymbol0).let: resolve =>
+                                                 WorkspaceSymbolOptions(resolveProvider = resolve),
+          executeCommandProvider           = commandOptions,
+          positionEncoding                 = t"utf-16",
+          workspace                        = workspaceCapabilities,
+          textDocumentSyncOptions          = TextDocumentSyncOptions
+                                               ( openClose         = true,
+                                                 change            = TextDocumentSyncKind.Incremental,
+                                                 willSave          = flag(saving0),
+                                                 willSaveWaitUntil = flag(savingEdits0),
+                                                 save              = flag(saved0).let: _ =>
+                                                                       SaveOptions() ) )
 
   // LspProxy → Lsp.Proxy
   object Proxy:

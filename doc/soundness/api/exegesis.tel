@@ -302,11 +302,16 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #moreTriggerCharacter   further trigger characters, if any
   entry .SemanticTokensOptions   the legend a server's semantic tokens use, and which requests it serves
     detail
-        Derived from `semanticTokens(legend)`, with `full` set when that handler exists and
-        `range` when `semanticTokensRange` was registered.
+        Derived from `semanticTokens(legend)`, with `full` set when that handler exists,
+        `range` when `semanticTokensRange` was registered and `delta` when
+        `semanticTokensDelta` was. On the wire `full` is a flag, or an object which says
+        whether deltas are served; `delta`, where given, is sent as that object.
+    entry .encodable   encodes the options, with `full` as an object where `delta` is given
+    entry .decodable   decodes the options, whose `full` is a flag or an object
     entry #legend   the token types and modifiers the server's token data indexes into
     entry #range   whether `textDocument/semanticTokens/range` is served
     entry #full   whether `textDocument/semanticTokens/full` is served
+    entry #delta   whether `textDocument/semanticTokens/full/delta` is served
   entry .DiagnosticOptions   how a server's pull diagnostics behave
     detail
         The options `diagnostics(options)` takes at registration: the protocol requires a
@@ -319,13 +324,80 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     detail
         Derived from every `command(name)` registration; absent when there are none.
     entry #commands   the registered command names
+  entry .TextDocumentSyncOptions   what a server wants of document synchronization, in full
+    detail
+        The form of `textDocumentSync` which says more than the number: without it an editor
+        does not tell a server that a document was saved, or is about to be.
+    entry #openClose   whether opening and closing a document is reported
+    entry #change   how changes are reported: in full, or as they were made
+    entry #willSave   whether `textDocument/willSave` is wanted
+    entry #willSaveWaitUntil   whether `textDocument/willSaveWaitUntil` is served
+    entry #save   whether `textDocument/didSave` is wanted, and with the text or without
+  entry .SaveOptions   whether a save is reported with the document's text
+    entry #includeText   whether the saved text is sent with `textDocument/didSave`
+  entry .RenameOptions   whether a rename is prepared
+    entry #prepareProvider   whether `textDocument/prepareRename` is served
+  entry .CodeActionOptions   the kinds of code action a server gives, and whether it resolves them
+    entry #codeActionKinds   the kinds the server may give, such as `quickfix` and `source.fixAll`
+    entry #resolveProvider   whether `codeAction/resolve` is served
+  entry .InlayHintOptions   whether inlay hints resolve lazily
+    entry #resolveProvider   whether `inlayHint/resolve` is served
+  entry .WorkspaceSymbolOptions   whether workspace symbols resolve lazily
+    entry #resolveProvider   whether `workspaceSymbol/resolve` is served
+  entry .FileOperationPattern   a glob which the files of an operation match
+    entry #glob   the pattern, such as `**/*.scala`
+    entry #matches   whether it matches a `file` or a `folder`; both, if not given
+  entry .FileOperationFilter   the files a server is told of: a pattern, under a scheme
+    entry #pattern   the glob
+    entry #scheme   the URI scheme, such as `file`; any, if not given
+  entry .FileOperationRegistrationOptions   the filters a file operation is told of files by
+    entry #filters   the filters: a file which matches any is reported
+  entry .FileOperationOptions   which file operations a server is told of, and of which files
+    entry #didCreate   files made
+    entry #willCreate   files about to be made
+    entry #didRename   files renamed
+    entry #willRename   files about to be renamed
+    entry #didDelete   files deleted
+    entry #willDelete   files about to be deleted
+  entry .WorkspaceFoldersServerCapabilities   what a server does of workspace folders
+    entry #supported   whether the server works with several folders
+    entry #changeNotifications   whether it wants to be told when the folders change
+  entry .WorkspaceServerCapabilities   what a server does for the workspace: its folders and its file operations
+    entry #workspaceFolders   the folders
+    entry #fileOperations   the file operations
+  entry .ClientCapabilities   what the client said it can do, read by the protocol's names
+    detail
+        `ClientCapabilities(json)` reads the capabilities a client sent at `initialize`; a
+        handler has them as `workspace.capabilities`, and `negotiate`'s adjuster is given
+        them. Each reading is lenient: what the client did not say, or said in a form the
+        protocol does not give it, is the protocol's default. `#json` is what was sent, for
+        the corners which are not read here.
+    entry #json   the capabilities as the client sent them
+    entry #positionEncodings   the encodings of a position's character the client offers, in its order; `utf-16` if it names none
+        Exegesis reads and writes positions as UTF-16, which every client must support.
+    entry #dynamic   whether the client takes a later registration for a capability, named by its path
+        The path is the protocol's, under the client's capabilities: `textDocument.rename`,
+        `workspace.didChangeWatchedFiles`.
+    entry #hoverFormats   the markup formats the client shows in a hover, in its order
+    entry #completionFormats   the markup formats it shows in a completion's documentation
+    entry #signatureFormats   the markup formats it shows in a signature's documentation
+    entry #definitionLinks   whether it takes a `LocationLink` for a definition
+    entry #declarationLinks   whether it takes a `LocationLink` for a declaration
+    entry #typeDefinitionLinks   whether it takes a `LocationLink` for a type definition
+    entry #implementationLinks   whether it takes a `LocationLink` for an implementation
+    entry #hierarchicalSymbols   whether it shows document symbols as a tree
+    entry #documentChanges   whether it takes `WorkspaceEdit#documentChanges`
+    entry #resourceOperations   the file operations it takes in them: `create`, `rename`, `delete`
   entry .ServerCapabilities   what a server tells its editor it can do
     detail
         The record sent in the `initialize` result. A server built with `Lsp.listen` never
         writes one: `Registry#capabilities` derives it from the registered handlers, each
         provider flag set exactly when its handler exists, with `textDocumentSync` always
-        `Incremental`, and the `capabilities(adjust)` registration amends the derived record
-        last. A proxy amends the upstream server's record with `rewrite.capabilities`, and a
+        `Incremental`, the `capabilities(adjust)` registration amends the derived record,
+        and `negotiate`'s adjuster decides it last, when `initialize` arrives. Five
+        capabilities have two forms in the protocol, a flag and options which say more; each
+        keeps its flag here (`renameProvider`) beside its options (`renameOptions`), which
+        are sent in its place where they are given, and a record which is read has both. A proxy amends the upstream server's record with `rewrite.capabilities`, and a
         client reads one from `Connection#initialize`.
 
         ```scala
@@ -369,6 +441,15 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #diagnosticProvider   pull diagnostics, with their options
     entry #workspaceSymbolProvider   workspace symbols
     entry #executeCommandProvider   commands, with their names
+    entry #positionEncoding   the encoding of a position's character the server uses: `utf-16` here
+    entry #workspace   what the server does for the workspace: its folders and its file operations
+    entry #textDocumentSyncOptions   synchronization in full, sent in place of `textDocumentSync`
+    entry #renameOptions   rename's options, sent in place of `renameProvider`
+    entry #codeActionOptions   code actions' options, sent in place of `codeActionProvider`
+    entry #inlayHintOptions   inlay hints' options, sent in place of `inlayHintProvider`
+    entry #workspaceSymbolOptions   workspace symbols' options, sent in place of `workspaceSymbolProvider`
+    entry .encodable   encodes the capabilities, each with its options in place of its flag where they are given
+    entry .decodable   decodes the capabilities; one sent as options is read as its options and its flag
   entry .InitializeResult   the server's answer to `initialize`: its capabilities and its identity
     detail
         Returned by `Connection#initialize`, and the payload `rewrite.capabilities` amends
@@ -1061,8 +1142,9 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #root   the workspace root URI the editor reported, if any
     entry #folders   the workspace folders the editor reported
     entry #clientCapabilities   the editor's capabilities, as the raw JSON it sent
-        Not modeled, since the client-capabilities record is large and a server reads only
-        the corners it cares about; a `dynamicAccess.dynamicJson` import reaches into it.
+        A `dynamicAccess.dynamicJson` import reaches into it; `#capabilities` reads the
+        corners a server most often needs.
+    entry #capabilities   the editor's capabilities, as an `Lsp.ClientCapabilities`
     entry #trace   the trace level the editor last set with `$/setTrace`, if any
     entry #client   the notifications the server may send its editor, as an `Lsp.Client`
         Confined with the workspace: it captures the handle it was read from.
@@ -1384,6 +1466,26 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
       `capabilities(adjust)`: an escape hatch for a corner the derivation does not cover. The
       function is pure (`ServerCapabilities -> ServerCapabilities`) and runs once, at
       `initialize`, on the record `Registry#capabilities` derived.
+  entry .negotiate   registers what decides the capabilities when `initialize` arrives
+      `negotiate(adjust)`: the adjuster is given the client's capabilities and the record
+      derived from the registrations, and what it returns is what the server advertises. It
+      runs when `initialize` arrives, which is the first time a server knows what its client
+      can do, and it may read whatever is in its scope: a server which answers from other
+      processes can say only then which of them are running. The registry stays whole from
+      the start; what changes is what is claimed of it.
+
+      ```scala
+      import soundness.*
+
+      object Negotiation:
+        import Lsp.*
+
+        def register(using Lsp.Registry^): Unit =
+          negotiate: (client, server) =>
+            server.copy(definitionProvider = client.definitionLinks)
+      ```
+  entry .Negotiator   the type of `negotiate`'s adjuster
+      `(ClientCapabilities, ServerCapabilities) => ServerCapabilities`.
   entry .dispatcher   the JSON-RPC dispatcher for any implementation of the `Lsp` trait
       `Lsp.Dispatch(server)`: a `Json => Optional[Json]` which routes each message to the
       wire method of `server` its method names and returns the response, or `Unset` for a
@@ -1895,8 +1997,11 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         Each provider flag is set exactly when its handler was registered; the options given
         at registration (completion and signature-help triggers, on-type trigger characters,
         the semantic-tokens legend, diagnostic options, command names) fill in the structured
-        providers; `textDocumentSync` is always `Incremental`; and `capabilities(adjust)`, if
-        registered, runs on the result.
+        providers; `textDocumentSync` is always `Incremental`, and its options say which of
+        the save notifications have a handler; the options of rename, code actions, inlay
+        hints and workspace symbols say which have a handler to prepare or resolve them;
+        `workspace` says which file operations and folder changes have one; and
+        `capabilities(adjust)`, if registered, runs on the result.
     entry #ready0   the `ready` handler, boxed, or `null`
     entry #terminating0   the `terminating` handler, boxed, or `null`
     entry #opened0   the `opened` handler, boxed, or `null`
@@ -1967,6 +2072,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #resolveInlayHint0   the `resolveInlayHint` handler, boxed, or `null`
     entry #resolveWorkspaceSymbol0   the `resolveWorkspaceSymbol` handler, boxed, or `null`
     entry #adjust0   the pure capabilities adjustment `capabilities(adjust)` registered, if any
+    entry #negotiate0   the adjuster `negotiate` registered, boxed, or `null`
   entry .Proxy   where a proxy's rewriters and hooks are recorded, lent to the block given to `Lsp.proxy`
     detail
         The target of the `rewrite` combinators, as `Lsp.Registry` is of the server's. Two

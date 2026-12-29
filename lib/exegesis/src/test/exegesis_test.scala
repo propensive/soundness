@@ -123,6 +123,54 @@ object TestServer:
   // Dispatch plus the session's fault-aware conclusion, as `Lsp.listen` performs it.
   def roundtrip(json: Json): Optional[Json] = session.conclude(json, dispatch(json))
 
+// A server whose capabilities need the forms which say more than a flag, and which decides some
+// of them when `initialize` arrives. Top-level, as `TestServer` is.
+object CapabilityFixture:
+  import Lsp.*
+
+  // What the server knows only at run time: read by the negotiator, set by a test.
+  val running: Atomic.Ref[Boolean] = Atomic.Ref(true)
+
+  val capabilities: Text =
+    t"""{"general":{"positionEncodings":["utf-8","utf-16"]},"textDocument":{"definition":{"linkSupport":true},"references":{"dynamicRegistration":true},"hover":{"contentFormat":["markdown","plaintext"]},"documentSymbol":{"hierarchicalDocumentSymbolSupport":"yes"}},"workspace":{"workspaceEdit":{"documentChanges":true,"resourceOperations":["create"]}}}"""
+
+  // The `capabilities` of the answer to `initialize`, as they are sent. The session is made
+  // for each call, and lives no longer than it.
+  def initialized(): Json =
+    val registry: Lsp.Registry^ = Lsp.Registry()
+    given registry0: (Lsp.Registry^{registry}) = registry
+
+    rename(WorkspaceEdit())
+    prepareRename(Range(position, position))
+    codeActions(Nil)
+    resolveCodeAction(item[CodeAction])
+    inlayHints(Nil)
+    resolveInlayHint(item[InlayHint])
+    workspaceSymbols(Nil)
+    resolveWorkspaceSymbol(item[WorkspaceSymbol])
+    semanticTokens(SemanticTokensLegend(List(t"keyword"), Nil))(SemanticTokens())
+    semanticTokensDelta(SemanticTokensDelta())
+    saved(())
+    saving(())
+    createdFiles(())
+    renamingFiles(Unset)
+    foldersChanged(())
+    hover(Hover(MarkupContent(value = document.text)))
+
+    negotiate: (client, server) =>
+      server.copy
+        ( hoverProvider           = if running() then true else Unset,
+          definitionProvider      = client.definitionLinks,
+          documentSymbolProvider  = client.hierarchicalSymbols,
+          referencesProvider      = client.dynamic(t"textDocument.references") )
+
+    val session: LspSession^ = LspSession(registry, t"Capable", t"1.0")
+    session.initialize(Unset, Unset, Unset, Unset, capabilities.as[Json], Unset).capabilities.in[Json]
+
+  def read(): ServerCapabilities = initialized().as[ServerCapabilities]
+
+  def client: ClientCapabilities = ClientCapabilities(capabilities.as[Json])
+
 // The payloads whose fields were added after the first pass over the protocol, each sent through
 // its codec and back. Top-level, as `TestServer` is, to keep the codecs out of `Tests`.
 object PayloadFixture:
@@ -914,6 +962,100 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
           response.as[JsonRpc.Response].result.as[InitializeResult].capabilities.diagnosticProvider
           . let(_.workspaceDiagnostics)
       . assert(_ == true)
+
+    suite(m"Capabilities"):
+      import dynamicAccess.dynamicJson
+
+      test(m"synchronization is advertised as options which say that saves are wanted"):
+        val sync = CapabilityFixture.initialized().textDocumentSync
+        (sync.openClose.as[Boolean], sync.change.as[Int], sync.willSave.as[Boolean])
+      . assert(_ == (true, 2, true))
+
+      test(m"a handler which prepares a rename is advertised"):
+        CapabilityFixture.initialized().renameProvider.prepareProvider.as[Boolean]
+      . assert(_ == true)
+
+      test(m"resolving a code action, an inlay hint and a workspace symbol is advertised"):
+        val capabilities = CapabilityFixture.initialized()
+
+        ( capabilities.codeActionProvider.resolveProvider.as[Boolean],
+          capabilities.inlayHintProvider.resolveProvider.as[Boolean],
+          capabilities.workspaceSymbolProvider.resolveProvider.as[Boolean] )
+      . assert(_ == (true, true, true))
+
+      test(m"a delta of semantic tokens is advertised"):
+        CapabilityFixture.initialized().semanticTokensProvider.full.delta.as[Boolean]
+      . assert(_ == true)
+
+      test(m"the position encoding is said"):
+        CapabilityFixture.initialized().positionEncoding.as[Text]
+      . assert(_ == t"utf-16")
+
+      test(m"file operations and folders are advertised for the workspace"):
+        val workspace = CapabilityFixture.read().workspace
+        val operations = workspace.let(_.fileOperations)
+
+        ( operations.let(_.didCreate).let(_.filters.map(_.pattern.glob)),
+          operations.let(_.willRename).present,
+          operations.let(_.didDelete).present,
+          workspace.let(_.workspaceFolders).let(_.changeNotifications) )
+      . assert(_ == (List(t"**/*"), true, false, true))
+
+      test(m"a capability sent as options is read as its options and its flag"):
+        val capabilities = CapabilityFixture.read()
+
+        ( capabilities.renameProvider,
+          capabilities.renameOptions.let(_.prepareProvider),
+          capabilities.textDocumentSync,
+          capabilities.textDocumentSyncOptions.let(_.save).present,
+          capabilities.semanticTokensProvider.let(_.full),
+          capabilities.semanticTokensProvider.let(_.delta) )
+      . assert(_ == (true, true, TextDocumentSyncKind.Incremental, true, true, true))
+
+      test(m"a capability sent as a flag is read as its flag alone"):
+        val capabilities = t"""{"renameProvider":true,"textDocumentSync":1}""".as[Json].as[ServerCapabilities]
+        (capabilities.renameProvider, capabilities.renameOptions.absent, capabilities.textDocumentSync)
+      . assert(_ == (true, true, TextDocumentSyncKind.Full))
+
+      test(m"a capability with no options is sent as its flag"):
+        val sent: Text = ServerCapabilities(renameProvider = true, hoverProvider = true).in[Json].encode
+        sent
+      . assert(_ == t"""{"hoverProvider":true,"renameProvider":true}""")
+
+      test(m"the capabilities are decided when the client's are known"):
+        val capabilities = CapabilityFixture.read()
+
+        ( capabilities.definitionProvider,
+          capabilities.documentSymbolProvider,
+          capabilities.referencesProvider )
+      . assert(_ == (true, false, true))
+
+      test(m"the capabilities are decided by what the server knows then"):
+        CapabilityFixture.running() = false
+        val stopped = CapabilityFixture.read().hoverProvider.absent
+        CapabilityFixture.running() = true
+        (stopped, CapabilityFixture.read().hoverProvider)
+      . assert(_ == (true, true))
+
+      test(m"the client's position encodings are read, and are UTF-16 if it names none"):
+        (CapabilityFixture.client.positionEncodings, ClientCapabilities(t"{}".as[Json]).positionEncodings)
+      . assert(_ == (List(t"utf-8", t"utf-16"), List(t"utf-16")))
+
+      test(m"the client's markup formats are read in its order"):
+        (CapabilityFixture.client.hoverFormats, CapabilityFixture.client.completionFormats.nil)
+      . assert(_ == (List(t"markdown", t"plaintext"), true))
+
+      test(m"what the client takes is read, and what it does not say is not taken"):
+        val client = CapabilityFixture.client
+
+        ( client.definitionLinks,
+          client.declarationLinks,
+          client.dynamic(t"textDocument.references"),
+          client.dynamic(t"textDocument.rename"),
+          client.hierarchicalSymbols,
+          client.documentChanges,
+          client.resourceOperations )
+      . assert(_ == (true, false, true, false, false, true, List(t"create")))
 
     suite(m"Traffic observation"):
       val traffic: List[(Text, Text)] = TrafficFixture.observed

@@ -282,7 +282,17 @@ extends Lsp, caps.ExclusiveCapability:
         ( processId, clientInfo, locale, rootUri, capabilities, workspaceFolders.or(Nil) )
 
     phase() = LspSession.Phase.Serving
-    InitializeResult(handlers.capabilities, ServerInfo(name, version))
+
+    // Decided now, when what the client can do is first known: the capabilities the
+    // registrations imply, as `negotiate`'s adjuster would have them.
+    val derived: ServerCapabilities = handlers.capabilities
+
+    val advertised: ServerCapabilities =
+      if handlers.negotiate0 == null then derived else
+        Universal.cast[Lsp.Registry.Slot[Negotiator]](handlers.negotiate0).value
+          ( ClientCapabilities(capabilities), derived )
+
+    InitializeResult(advertised, ServerInfo(name, version))
 
   def initialized(): Unit = ambient0(())(handlers.ready0)
 
