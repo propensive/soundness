@@ -385,6 +385,24 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   entry .WorkDoneProgressEnd   the end of work
     entry #message   a last message, such as its outcome
     entry #kind   `end`
+  entry .Registration   a capability registered with the client after `initialize`
+    detail
+        What `client.register` sends: the server offers a method it did not advertise at
+        `initialize`, or offers it with other options. A client accepts one only for a
+        capability whose `dynamicRegistration` it declared.
+    entry #id   the name the registration is later removed by
+    entry #method   the method registered, such as `textDocument/rename`
+    entry #registerOptions   the options it is registered with, as raw JSON
+  entry .Unregistration   the removal of a registration
+    entry #id   the `id` it was registered with
+    entry #method   the method it was registered for
+  entry .ConfigurationItem   one setting asked of the client
+    entry #scopeUri   the document or folder whose setting is wanted
+    entry #section   the section of the settings, such as `scala.inlayHints`
+  entry .ApplyWorkspaceEditResult   what the client did with an edit it was asked to apply
+    entry #applied   whether it was applied
+    entry #failureReason   why it was not, in the client's words
+    entry #failedChange   the index of the change which failed, if the client says
   entry .ClientCapabilities   what the client said it can do, read by the protocol's names
     detail
         `ClientCapabilities(json)` reads the capabilities a client sent at `initialize`; a
@@ -1568,7 +1586,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     detail
         The inbound half of a client's exchange: the notifications a server sends without
         being asked (diagnostics, window and log messages, traces, telemetry, progress,
-        cancellations), and the requests it makes of its client. Every method has a no-op
+        cancellations), and the requests it makes of its client. Every method has a
         default, so a listener implements only what it acts on, and `Listener.Quiet` is the
         default, supplied by the given `Listener.quiet`. A listener is bound as a local given
         and found by `Lsp.Server.sessional` when a session opens.
@@ -1593,12 +1611,26 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #telemetry   a `telemetry/event`, as raw JSON
     entry #progress   a `$/progress` notification: its token and value, as raw JSON
     entry #cancel   a `$/cancelRequest`, with the id the server wants canceled
-    entry #request   a request the server made of its client, answered raw
-        `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
-        `client/registerCapability` and whatever else a server asks: the set is open, so the
-        method and parameters are raw and the answer is raw JSON. `Unset`, the default,
-        answers with JSON `null`, which a server must tolerate for a capability its client
-        never claimed.
+    entry #createProgress   a `window/workDoneProgress/create`: the server will report on this token
+    entry #register   a `client/registerCapability`, with the registrations asked for
+    entry #unregister   a `client/unregisterCapability`, with the registrations withdrawn
+    entry #refresh   a `workspace/…/refresh`: what is shown of this kind is out of date
+        The parameter is the part of the method between `workspace/` and `/refresh`:
+        `semanticTokens`, `inlayHint`, `codeLens`, `diagnostic` or `inlineValue`. A client
+        which shows that kind asks for it again.
+    entry #applyEdit   a `workspace/applyEdit`: applies the edit and says whether it could
+        The default applies nothing and says so, which is the honest answer of a client that
+        does not override it.
+    entry #configuration   a `workspace/configuration`: one answer for each item asked
+        The default answers each with JSON `null`, which is how the protocol says a setting
+        has no value.
+    entry #request   any request the server made of its client, answered raw
+        Asked first, for every request, with the method and its parameters as raw JSON. An
+        answer is sent as it is; `Unset`, the default, leaves a request this trait models
+        (`#createProgress`, `#register`, `#unregister`, `#refresh`, `#applyEdit`,
+        `#configuration`) to its own method, and answers any other — `window/showMessageRequest`
+        and whatever else a server asks — with JSON `null`, which a server must tolerate for a
+        capability its client never claimed.
     entry #intercept   sees every message first; `true` means it is handled and routed no further
         What a proxy uses to relay messages, responses included, rather than act on them; a
         normal client leaves the default `false`.
@@ -1818,15 +1850,20 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
   refer exegesis.Lsp.Workspace
   refer exegesis.Lsp.Client
   refer exegesis.Lsp.Error
-  entry .Client   the notifications a server sends its editor
+  entry .Client   what a server sends its editor, and what it asks of it
     detail
         The server-to-client half of the protocol, as the server calls it: a handler reaches
-        one as `client` and sends `publishDiagnostics`, `showMessage`, `logMessage`,
-        `telemetry`, `logTrace`, `progress` or `cancelRequest`. Only notifications are
-        exposed, never requests: a handler runs on the thread which reads the editor's
-        messages, so a round-trip awaited from inside one would wait for a response that
-        thread must read, and deadlock. A server which needs the editor's answer to something
-        asks in `ready` and reads the result when the editor's notification arrives.
+        one as `client`. Its notifications are `publishDiagnostics`, `showMessage`,
+        `logMessage`, `telemetry`, `logTrace`, `progress` and `cancelRequest`, and each
+        returns at once. Its requests — `createProgress`, `register`, `unregister`, the five
+        `refresh…` methods, `applyEdit` and `configuration` — wait for the editor's answer,
+        and need a `Tactic[Lsp.Error]`, since the editor may refuse.
+
+        A request may be made from the handler of a request, which `Lsp.listen` serves on a
+        task of its own while the reader goes on reading. It may not be made from the handler
+        of a notification (`ready`, `opened`, `changed`, `saved`, …): that handler runs on the
+        reader, which is what would read the answer, so it would wait for itself. A server
+        which needs the editor's answer at startup asks from a task it starts in `ready`.
 
         The wire methods — `` `textDocument/publishDiagnostics` ``, `` `window/showMessage` ``,
         `` `window/logMessage` ``, `` `telemetry/event` ``, `` `$/logTrace` ``,
@@ -1862,7 +1899,23 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #progress   sends a `$/progress` notification: a token and a value, both raw JSON
         A progress token is a string or an integer and a value is protocol-specific, so both
         are raw.
+        The second form takes an `Lsp.WorkDoneProgress`, for a token made with
+        `#createProgress` rather than one the editor sent with a request.
     entry #cancelRequest   asks the editor to cancel a request it made, by id
+    entry #createProgress   asks the editor to make a progress token the server has chosen
+        For work no request began: the server chooses a token (a string or an integer, as
+        JSON), has the editor make it, and reports on it with `#progress`.
+    entry #register   registers capabilities the server did not advertise at `initialize`
+    entry #unregister   withdraws registrations, by their ids
+    entry #refreshSemanticTokens   tells the editor its semantic tokens are out of date
+    entry #refreshInlayHints   tells the editor its inlay hints are out of date
+    entry #refreshCodeLenses   tells the editor its code lenses are out of date
+    entry #refreshDiagnostics   tells the editor its pulled diagnostics are out of date
+    entry #refreshInlineValues   tells the editor its inline values are out of date
+    entry #applyEdit   has the editor apply an edit, and says whether it did
+        With a label, the editor names the change by it in its undo history.
+    entry #configuration   reads settings from the editor, one answer for each item
+        Each answer is raw JSON, and JSON `null` for a setting the editor has no value for.
   entry .Connection   the client's handle on a running server, lent for the duration of a session
     detail
         The mirror of a server's session: what `session` lends an editor, or a proxy, while
@@ -2199,8 +2252,9 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
 
         The reader dispatches what the server sends to the `Lsp.Listener` the instance was
         built with: a notification the `Lsp.Client` trait models reaches the listener's named
-        method; any other method is a request the server makes of its client, answered by
-        `Listener#request`; a response is matched to the request awaiting it. The observer sees
+        method; a request is offered to `Listener#request`, and one it leaves which the trait
+        models is answered by the listener's named method; a response is matched to the
+        request awaiting it. The observer sees
         every message in both directions.
 
         The ambient instance is the given `Lsp.Server.sessional`, built from the listener and

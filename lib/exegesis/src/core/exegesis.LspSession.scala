@@ -41,6 +41,7 @@ import fulminate.*
 import gossamer.*
 import jacinta.*
 import obligatory.*
+import parasite.*
 import rudiments.*
 import vacuous.*
 
@@ -127,12 +128,15 @@ private[exegesis] object LspSession:
   // serving begins.
   private[exegesis] def apply
     ( consume registry: Lsp.Registry^, name: Text, version: Optional[Text] )
+    ( using Monitor )
   :   LspSession^ =
 
     new LspSession(caps.freeze(registry), name, version)
 
+// The monitor is the one the session's requests of its client wait under.
 private[exegesis] class LspSession private
   ( handlers: Lsp.Registry^{}, name: Text, version: Optional[Text] )
+  ( using Monitor )
 extends Lsp, caps.ExclusiveCapability:
   import Lsp.*
 

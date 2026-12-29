@@ -65,7 +65,9 @@ object TestServer:
 
   // Built once and stored behind an erased rim: a live session may not inhabit an object field,
   // and these tests drive the dispatcher synchronously, confining nothing.
-  private val fixture: AnyRef =
+  // The session's monitor is this block's: these tests ask nothing of a client, which is all it
+  // would be waited under.
+  private val fixture: AnyRef = supervise:
     val registry: Lsp.Registry^ = Lsp.Registry()
     given registry0: (Lsp.Registry^{registry}) = registry
 
@@ -136,7 +138,7 @@ object CapabilityFixture:
 
   // The `capabilities` of the answer to `initialize`, as they are sent. The session is made
   // for each call, and lives no longer than it.
-  def initialized(): Json =
+  def initialized(): Json = supervise:
     val registry: Lsp.Registry^ = Lsp.Registry()
     given registry0: (Lsp.Registry^{registry}) = registry
 
@@ -519,6 +521,30 @@ object LoopbackFixture:
     override def message(kind: MessageType, text: Text): Unit =
       mutex(log.append(t"message:$text"))
 
+    override def createProgress(token: Json): Unit = mutex(log.append(t"token:${token.as[Text]}"))
+
+    override def register(registrations: List[Registration]): Unit =
+      mutex(log.append(t"register:${registrations.map(_.method).join(t",")}"))
+
+    override def refresh(shown: Text): Unit = mutex(log.append(t"refresh:$shown"))
+
+    override def configuration(items: List[ConfigurationItem]): List[Json] =
+      items.map { item => t"${item.section.or(t"")}'s".in[Json] }
+
+    override def progress(token: Json, value: Json): Unit =
+      val kind: Text = safely(value.as[WorkDoneProgress]).let:
+        case begin: WorkDoneProgressBegin => begin.title
+        case _                            => t"other"
+
+      . or(t"unread")
+
+      mutex(log.append(t"progress:$kind"))
+
+    // One request which is not modelled, answered raw.
+    override def request(method: Text, params: Json): Optional[Json] =
+      if method == t"workspace/applyEdit"
+      then ApplyWorkspaceEditResult(true, t"answered raw").in[Json] else Unset
+
   def connect[result](using listener: Lsp.Listener^)(lambda: (session: Lsp.Connection^) ?=> result)
   :   result =
 
@@ -550,6 +576,18 @@ object LoopbackFixture:
           command(t"test.fail"):
             raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, t"deliberate"))
             Unset
+
+          // Asks the client for each thing a server may ask, and answers with what it was told.
+          command(t"test.ask"):
+            val token: Json = t"build".in[Json]
+            client.createProgress(token)
+            client.progress(token, WorkDoneProgressBegin(t"Building"))
+            client.register(Registration(t"1", t"textDocument/rename"))
+            client.refreshDiagnostics()
+            val settings: List[Json] = client.configuration(ConfigurationItem(section = t"lear"))
+            val applied = client.applyEdit(WorkspaceEdit())
+
+            t"${settings.map(_.as[Text]).join(t",")}:${applied.failureReason.or(t"")}".in[Json]
 
       Lsp.Server.streams(clientIn, toServer).session: connection ?=>
         lambda
@@ -1350,6 +1388,31 @@ object Tests extends Suite("lsp", m"Exegesis Tests"):
           capture[Lsp.Error](server.execute(t"test.fail")).reason
 
       . assert(_ == Lsp.Error.Reason.RequestFailed)
+
+    suite(m"Requests of the client"):
+      test(m"a handler has the client's answer to each request it makes"):
+        val record = LoopbackFixture.Record()
+        given Lsp.Listener = record
+
+        LoopbackFixture.connect: server ?=>
+          server.initialize()
+          server.initialized()
+          server.execute(t"test.ask").let(_.as[Text])
+
+      . assert(_ == t"lear's:answered raw")
+
+      test(m"the client is asked for a token, told of progress on it, and asked to register"):
+        val record = LoopbackFixture.Record()
+        given Lsp.Listener = record
+
+        LoopbackFixture.connect: server ?=>
+          server.initialize()
+          server.initialized()
+          server.execute(t"test.ask")
+
+        record.notes
+
+      . assert(_ == List(t"token:build", t"progress:Building", t"register:textDocument/rename", t"refresh:diagnostic"))
 
     suite(m"Proxying"):
       test(m"the proxy amends the capabilities the upstream server advertised"):

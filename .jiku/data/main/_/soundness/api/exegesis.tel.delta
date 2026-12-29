@@ -104,6 +104,24 @@ jiku 2 release
 +   entry .WorkDoneProgressEnd   the end of work
 +     entry #message   a last message, such as its outcome
 +     entry #kind   `end`
++   entry .Registration   a capability registered with the client after `initialize`
++     detail
++         What `client.register` sends: the server offers a method it did not advertise at
++         `initialize`, or offers it with other options. A client accepts one only for a
++         capability whose `dynamicRegistration` it declared.
++     entry #id   the name the registration is later removed by
++     entry #method   the method registered, such as `textDocument/rename`
++     entry #registerOptions   the options it is registered with, as raw JSON
++   entry .Unregistration   the removal of a registration
++     entry #id   the `id` it was registered with
++     entry #method   the method it was registered for
++   entry .ConfigurationItem   one setting asked of the client
++     entry #scopeUri   the document or folder whose setting is wanted
++     entry #section   the section of the settings, such as `scala.inlayHints`
++   entry .ApplyWorkspaceEditResult   what the client did with an edit it was asked to apply
++     entry #applied   whether it was applied
++     entry #failureReason   why it was not, in the client's words
++     entry #failedChange   the index of the change which failed, if the client says
 +   entry .ClientCapabilities   what the client said it can do, read by the protocol's names
 +     detail
 +         `ClientCapabilities(json)` reads the capabilities a client sent at `initialize`; a
@@ -451,6 +469,31 @@ jiku 2 release
 +   entry .Negotiator   the type of `negotiate`'s adjuster
 +       `(ClientCapabilities, ServerCapabilities) => ServerCapabilities`.
 
+@ 0 1 0 1e1e9a700a28c1f705a3df93262082ce
++         cancellations), and the requests it makes of its client. Every method has a
+
+@ 0 6 0 0c10a0f6f15cbfab01eed68890ed236f
++     entry #createProgress   a `window/workDoneProgress/create`: the server will report on this token
++     entry #register   a `client/registerCapability`, with the registrations asked for
++     entry #unregister   a `client/unregisterCapability`, with the registrations withdrawn
++     entry #refresh   a `workspace/…/refresh`: what is shown of this kind is out of date
++         The parameter is the part of the method between `workspace/` and `/refresh`:
++         `semanticTokens`, `inlayHint`, `codeLens`, `diagnostic` or `inlineValue`. A client
++         which shows that kind asks for it again.
++     entry #applyEdit   a `workspace/applyEdit`: applies the edit and says whether it could
++         The default applies nothing and says so, which is the honest answer of a client that
++         does not override it.
++     entry #configuration   a `workspace/configuration`: one answer for each item asked
++         The default answers each with JSON `null`, which is how the protocol says a setting
++         has no value.
++     entry #request   any request the server made of its client, answered raw
++         Asked first, for every request, with the method and its parameters as raw JSON. An
++         answer is sent as it is; `Unset`, the default, leaves a request this trait models
++         (`#createProgress`, `#register`, `#unregister`, `#refresh`, `#applyEdit`,
++         `#configuration`) to its own method, and answers any other — `window/showMessageRequest`
++         and whatever else a server asks — with JSON `null`, which a server must tolerate for a
++         capability its client never claimed.
+
 @ 0 2 0 14df98e7d339e5bc0d2280954887476d
 +         JSON-RPC from standard input until it is exhausted. A notification is dispatched to
 +         its handler on the reading thread, in the order it arrived, so a document's text is
@@ -474,6 +517,44 @@ jiku 2 release
 +         dropped. When the loop ends, the writer writes what is still queued before `listen`
 +         returns.
 +
+
+@ 0 1 0 19fd781253d050a213a1e7a1975e43d1
++   entry .Client   what a server sends its editor, and what it asks of it
+
+@ 0 6 0 04fb79947f8ff5be0b23f22c162f280c
++         one as `client`. Its notifications are `publishDiagnostics`, `showMessage`,
++         `logMessage`, `telemetry`, `logTrace`, `progress` and `cancelRequest`, and each
++         returns at once. Its requests — `createProgress`, `register`, `unregister`, the five
++         `refresh…` methods, `applyEdit` and `configuration` — wait for the editor's answer,
++         and need a `Tactic[Lsp.Error]`, since the editor may refuse.
+
+@ 2 0 0 0d49cfff037fa41e01a98fa767468403
++         A request may be made from the handler of a request, which `Lsp.listen` serves on a
++         task of its own while the reader goes on reading. It may not be made from the handler
++         of a notification (`ready`, `opened`, `changed`, `saved`, …): that handler runs on the
++         reader, which is what would read the answer, so it would wait for itself. A server
++         which needs the editor's answer at startup asks from a task it starts in `ready`.
++
+
+@ 1 0 0 1f4bbe1540d328e0023e57329cf0e369
++         The second form takes an `Lsp.WorkDoneProgress`, for a token made with
++         `#createProgress` rather than one the editor sent with a request.
+
+@ 1 0 0 132874a4b50ab8771d3bde541273e652
++     entry #createProgress   asks the editor to make a progress token the server has chosen
++         For work no request began: the server chooses a token (a string or an integer, as
++         JSON), has the editor make it, and reports on it with `#progress`.
++     entry #register   registers capabilities the server did not advertise at `initialize`
++     entry #unregister   withdraws registrations, by their ids
++     entry #refreshSemanticTokens   tells the editor its semantic tokens are out of date
++     entry #refreshInlayHints   tells the editor its inlay hints are out of date
++     entry #refreshCodeLenses   tells the editor its code lenses are out of date
++     entry #refreshDiagnostics   tells the editor its pulled diagnostics are out of date
++     entry #refreshInlineValues   tells the editor its inline values are out of date
++     entry #applyEdit   has the editor apply an edit, and says whether it did
++         With a label, the editor names the change by it in its undo history.
++     entry #configuration   reads settings from the editor, one answer for each item
++         Each answer is raw JSON, and JSON `null` for a setting the editor has no value for.
 
 @ 1 0 0 0523eecf7cbe098206aab5b3e737c727
 +     entry #definitionLinks   the definition of the symbol at a position, as the locations or links the server gave
@@ -503,6 +584,11 @@ jiku 2 release
 +         session with `upstream` opens, and the loop reads the editor from standard input
 +         until it is exhausted; `rewrite.connected`'s block starts on a task of its own when
 +         the editor's `initialized` has been passed on. The
+
+@ 0 2 0 0cd58030c5daeee3131523f25ebe63cf
++         method; a request is offered to `Listener#request`, and one it leaves which the trait
++         models is answered by the listener's named method; a response is matched to the
++         request awaiting it. The observer sees
 
 @ 1 0 0 0af1f6bf796944e2011e902b00f98715
 +       An answer which has a `LocationLink` in it is passed on as it is.

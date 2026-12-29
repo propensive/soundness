@@ -1,0 +1,45 @@
+jiku 2 language
+
+!         The listener runs on the session's reader task, so a method must not await a request
+!         of the same connection: the answer would arrive on the thread it is blocking.
+!     entry .Quiet   the listener which ignores everything
+!     entry .quiet   the given which supplies `Quiet`; in implicit scope
+!     entry #diagnostics   diagnostics the server published for a document, with its version if given
+!     entry #message   a `window/showMessage`, to show the user, with its level
+!     entry #log   a `window/logMessage`, for the editor's log, with its level
+!     entry #trace   a `$/logTrace` message
+!     entry #telemetry   a `telemetry/event`, as raw JSON
+!     entry #progress   a `$/progress` notification: its token and value, as raw JSON
+!     entry #cancel   a `$/cancelRequest`, with the id the server wants canceled
+!     entry #request   a request the server made of its client, answered raw
+!         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
+!         `client/registerCapability` and whatever else a server asks: the set is open, so the
+!         method and parameters are raw and the answer is raw JSON. `Unset`, the default,
+!         answers with JSON `null`, which a server must tolerate for a capability its client
+!         never claimed.
+!     entry #intercept   sees every message first; `true` means it is handled and routed no further
+!         What a proxy uses to relay messages, responses included, rather than act on them; a
+!         normal client leaves the default `false`.
+!   entry .Transit   what a proxy does with a message a hook was shown
+@ 0 35 0 175d9a22452178b911391ed26f3531af
++         El oyente se ejecuta en la tarea lectora de la sesión, así que un método no debe esperar
++         una petición de la misma conexión: la respuesta llegaría al hilo que está bloqueando.
++     entry .Quiet   el oyente que lo ignora todo
++     entry .quiet   el given que suministra `Quiet`; en el ámbito implícito
++     entry #diagnostics   los diagnósticos que el servidor publicó para un documento, con su versión si se da
++     entry #message   un `window/showMessage`, para mostrarlo al usuario, con su nivel
++     entry #log   un `window/logMessage`, para el log del editor, con su nivel
++     entry #trace   un mensaje `$/logTrace`
++     entry #telemetry   un `telemetry/event`, como JSON en bruto
++     entry #progress   una notificación `$/progress`: su token y su valor, como JSON en bruto
++     entry #cancel   un `$/cancelRequest`, con el identificador que el servidor quiere cancelar
++     entry #request   una petición que el servidor hizo a su cliente, respondida en bruto
++         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
++         `client/registerCapability` y cualquier otra cosa que pida un servidor: el conjunto es
++         abierto, así que el método y los parámetros están en bruto y la respuesta es JSON en
++         bruto. `Unset`, el valor por defecto, responde con un `null` de JSON, que un servidor
++         debe tolerar para una prestación que su cliente nunca declaró.
++     entry #intercept   ve primero cada mensaje; `true` significa que está tratado y no se encamina más allá
++         Lo que usa un proxy para retransmitir mensajes, respuestas incluidas, en lugar de actuar
++         sobre ellos; un cliente normal deja el valor por defecto `false`.
++   entry .Transit   lo que hace un proxy con un mensaje que se mostró a un gancho

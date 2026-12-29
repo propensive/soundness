@@ -1,0 +1,45 @@
+jiku 2 language
+
+!         The listener runs on the session's reader task, so a method must not await a request
+!         of the same connection: the answer would arrive on the thread it is blocking.
+!     entry .Quiet   the listener which ignores everything
+!     entry .quiet   the given which supplies `Quiet`; in implicit scope
+!     entry #diagnostics   diagnostics the server published for a document, with its version if given
+!     entry #message   a `window/showMessage`, to show the user, with its level
+!     entry #log   a `window/logMessage`, for the editor's log, with its level
+!     entry #trace   a `$/logTrace` message
+!     entry #telemetry   a `telemetry/event`, as raw JSON
+!     entry #progress   a `$/progress` notification: its token and value, as raw JSON
+!     entry #cancel   a `$/cancelRequest`, with the id the server wants canceled
+!     entry #request   a request the server made of its client, answered raw
+!         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
+!         `client/registerCapability` and whatever else a server asks: the set is open, so the
+!         method and parameters are raw and the answer is raw JSON. `Unset`, the default,
+!         answers with JSON `null`, which a server must tolerate for a capability its client
+!         never claimed.
+!     entry #intercept   sees every message first; `true` means it is handled and routed no further
+!         What a proxy uses to relay messages, responses included, rather than act on them; a
+!         normal client leaves the default `false`.
+!   entry .Transit   what a proxy does with a message a hook was shown
+@ 0 35 0 175d9a22452178b911391ed26f3531af
++         Dinleyici oturumun okuyucu görevinde çalışır, bu yüzden bir metot aynı bağlantının bir isteğini
++         beklememelidir: yanıt, onun engellediği iş parçacığına ulaşacaktır.
++     entry .Quiet   her şeyi yok sayan dinleyici
++     entry .quiet   `Quiet` değerini sağlayan given; örtük kapsamdadır
++     entry #diagnostics   sunucunun bir belge için yayımladığı tanılamalar, verildiyse sürümüyle birlikte
++     entry #message   kullanıcıya gösterilecek, düzeyiyle birlikte bir `window/showMessage`
++     entry #log   editörün günlüğü için, düzeyiyle birlikte bir `window/logMessage`
++     entry #trace   bir `$/logTrace` iletisi
++     entry #telemetry   ham JSON olarak bir `telemetry/event`
++     entry #progress   bir `$/progress` bildirimi: belirteci ve değeri, ham JSON olarak
++     entry #cancel   sunucunun iptal edilmesini istediği id ile bir `$/cancelRequest`
++     entry #request   sunucunun istemcisinden yaptığı, ham olarak yanıtlanan bir istek
++         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
++         `client/registerCapability` ve bir sunucunun sorduğu diğer her şey: küme açıktır, bu yüzden
++         metot ve parametreler hamdır ve yanıt ham JSON'dur. Varsayılan olan `Unset`,
++         JSON `null` ile yanıt verir; bir sunucu, istemcisinin hiç talep etmediği bir yetenek için
++         buna katlanmak zorundadır.
++     entry #intercept   her iletiyi ilk o görür; `true` iletinin işlendiği ve daha fazla yönlendirilmeyeceği anlamına gelir
++         Bir vekilin iletileri, yanıtlar dahil, üzerlerine işlem yapmak yerine aktarmak için kullandığı şey;
++         normal bir istemci varsayılan `false` değerini bırakır.
++   entry .Transit   bir vekilin, bir kancaya gösterilen bir iletiyle ne yaptığı

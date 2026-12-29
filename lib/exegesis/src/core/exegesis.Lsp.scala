@@ -451,6 +451,23 @@ object Lsp:
       inlayHintOptions:                 Optional[InlayHintOptions]                = Unset,
       workspaceSymbolOptions:           Optional[WorkspaceSymbolOptions]          = Unset )
 
+  // A capability a server claims after initialization, where its client takes such a claim
+  // (`ClientCapabilities#dynamic`): an `id` of the server's choosing, by which it is later
+  // withdrawn, the `method` it is for, and that method's options as they would have been in
+  // `ServerCapabilities`.
+  case class Registration(id: Text, method: Text, registerOptions: Optional[Json] = Unset)
+  case class Unregistration(id: Text, method: Text)
+
+  // A setting a server asks its client for: a `section` of the settings, as the client names
+  // them, for the resource at `scopeUri`, or for no resource in particular.
+  case class ConfigurationItem(scopeUri: Optional[Text] = Unset, section: Optional[Text] = Unset)
+
+  // What a client says of an edit it was asked to apply.
+  case class ApplyWorkspaceEditResult
+    ( applied:       Boolean,
+      failureReason: Optional[Text] = Unset,
+      failedChange:  Optional[Int]  = Unset )
+
   // The progress of work which takes time, as it is reported on a token: its beginning, any
   // number of reports, and its end.
   case class WorkDoneProgressBegin
@@ -2261,6 +2278,16 @@ object Lsp:
   // escape hatch, and the routing used by `listen`.
   def dispatcher(server: Lsp): Json => Optional[Json] = Lsp.Dispatch(server)
 
+  // A request made of the peer, whose refusal is raised as an `Lsp.Error`: a fault it reports
+  // as an error response arrives as a `JsonRpc.Error` carrying the wire code, which is exactly
+  // the vocabulary of `Lsp.Error.Reason`; a code outside the standard set is reported as
+  // `Internal`, with the peer's own message as the detail.
+  private[exegesis] def asked[result](block: => result)(using Tactic[Lsp.Error]): result =
+    try block catch case error: JsonRpc.Error =>
+      abort:
+        Lsp.Error
+          ( error.code.let(Lsp.Error.reason(_)).or(Lsp.Error.Reason.Internal), error.detail )
+
   // The method a message names, or `Unset` if it names none — which marks it a response.
   private[exegesis] def method(json: Json): Optional[Text] = envelope(json).method
 
@@ -2327,11 +2354,26 @@ object Lsp:
     def progress(token: Json, value: Json): Unit = ()
     def cancel(id: Json): Unit = ()
 
-    // The requests a server makes of its client — `workspace/applyEdit`,
-    // `workspace/configuration`, `window/showMessageRequest`, `client/registerCapability`, and
-    // whatever else a particular server asks for. These are passed raw, rather than modelled: the
-    // set is open, and a client that does not advertise a capability is not asked. `Unset` answers
-    // with JSON `null`, which a server must tolerate for a capability its client never claimed.
+    // The requests a server makes of its client which are modelled, each answered when its
+    // method returns: a token made for progress, capabilities claimed and withdrawn, a refresh
+    // of what the client shows (`semanticTokens`, `inlayHint`, `codeLens`, `diagnostic` or
+    // `inlineValue`), an edit to apply, and settings asked for.
+    def createProgress(token: Json): Unit = ()
+    def register(registrations: List[Registration]): Unit = ()
+    def unregister(unregistrations: List[Unregistration]): Unit = ()
+    def refresh(shown: Text): Unit = ()
+
+    def applyEdit(label: Optional[Text], edit: WorkspaceEdit): ApplyWorkspaceEditResult =
+      ApplyWorkspaceEditResult(false, t"this client applies no edits")
+
+    def configuration(items: List[ConfigurationItem]): List[Json] =
+      items.map { item => Json.ast(Json.Ast(Json.JsonNull)) }
+
+    // Any request a server makes of its client, raw: asked first, for every request, and
+    // answering for those which are not modelled (`window/showMessageRequest`, and whatever
+    // else a particular server asks for). `Unset` leaves a modelled request to its method
+    // above, and answers any other with JSON `null`, which a server must tolerate for a
+    // capability its client never claimed.
     def request(method: Text, params: Json): Optional[Json] = Unset
 
     // Every message the server sends, before the session routes it to the handlers above.
@@ -2401,7 +2443,7 @@ object Lsp:
       val dispatch: Json ->{caps.any.only[anticipation.Durable]} Optional[Json] =
         JsonRpc.serve[Lsp.Client](inbound)
 
-      val notifications: List[Text] = JsonRpc.methods[Lsp.Client]
+      val modelled: List[Text] = JsonRpc.methods[Lsp.Client]
 
       // A single writer, so writes never interleave. The observer sees the encoded body, not the
       // framing, matching `listen`.
@@ -2432,13 +2474,20 @@ object Lsp:
           safely(message.as[Json]).let: json =>
             if listener.intercept(json) then Unset
             else Lsp.method(json).lay(dispatch(json)): method =>
-              // A method this client models is dispatched to the listener's handler; anything else
-              // is a request the server makes of its client, which the listener answers, or a
-              // notification it is free to ignore.
-              if notifications.has(method) then dispatch(json) else Lsp.requestId(json).let: id =>
-                val params: Json = Lsp.params(json)
-                val answer = listener.request(method, params).or(Json.ast(Json.Ast(Unset)))
-                connection.put(JsonRpc.Response("2.0", answer, id).in[Json])
+              // A notification this client models is dispatched to the listener's handler, and
+              // any other is ignored; a request is answered.
+              val id: Optional[Json] = Lsp.requestId(json)
+
+              val raw: Optional[Json] =
+                id.let { _ => listener.request(method, Lsp.params(json)) }
+
+              // A request the listener answered raw is answered so; one which is modelled
+              // is answered by the listener's method for it; any other, with `null`.
+              id.lay(if modelled.has(method) then dispatch(json) else Unset): id =>
+                if raw.absent && modelled.has(method) then dispatch(json).let(connection.put)
+                else
+                  val answer = raw.or(Json.ast(Json.Ast(Unset)))
+                  connection.put(JsonRpc.Response("2.0", answer, id).in[Json])
 
         relent()
 
@@ -2685,9 +2734,10 @@ object Lsp:
   // LspClient → Lsp.Client
   // The methods a Language Server may call back on its client. As with synesthesia's `Mcp.Client`,
   // these are the server-to-client half of the protocol; the implementation is generated by the
-  // `JsonRpc` `client` macro. Only notifications are exposed (no requests), since a request handler
-  // runs on the same thread that reads the client's responses, and a synchronous round-trip from
-  // within a handler would deadlock.
+  // `JsonRpc` `client` macro. A request waits for the client's answer, which the thread that
+  // reads the client delivers: so a request may be made from the handler of a request, which
+  // runs on a task of its own, and from any other task, but not from the handler of a
+  // notification, which runs on that thread and would wait for itself.
   //
   // The wire methods are public, not protected, because the trait serves both directions: a server
   // *calls* them through the generated proxy, and a client *implements* them to receive them,
@@ -2725,6 +2775,40 @@ object Lsp:
     @rpc
     def `$/cancelRequest`(id: Json): Unit
 
+    // The requests. One which the protocol answers with nothing returns the `null` it was
+    // answered with, since a method which returns `Unit` is a notification.
+
+    @rpc
+    def `window/workDoneProgress/create`(token: Json): Json
+
+    @rpc
+    def `client/registerCapability`(registrations: List[Registration]): Json
+
+    // The parameter's name is the protocol's, misspelling and all.
+    @rpc
+    def `client/unregisterCapability`(unregisterations: List[Unregistration]): Json
+
+    @rpc
+    def `workspace/semanticTokens/refresh`(): Json
+
+    @rpc
+    def `workspace/inlayHint/refresh`(): Json
+
+    @rpc
+    def `workspace/codeLens/refresh`(): Json
+
+    @rpc
+    def `workspace/diagnostic/refresh`(): Json
+
+    @rpc
+    def `workspace/inlineValue/refresh`(): Json
+
+    @rpc
+    def `workspace/applyEdit`(label: Optional[Text], edit: WorkspaceEdit): ApplyWorkspaceEditResult
+
+    @rpc
+    def `workspace/configuration`(items: List[ConfigurationItem]): List[Json]
+
     def publishDiagnostics(uri: Text, diagnostics: List[Diagnostic]): Unit =
       `textDocument/publishDiagnostics`(uri, Unset, diagnostics)
 
@@ -2733,7 +2817,58 @@ object Lsp:
     def telemetry(params: Json): Unit = `telemetry/event`(params)
     def logTrace(message: Text): Unit = `$/logTrace`(message, Unset)
     def progress(token: Json, value: Json): Unit = `$/progress`(token, value)
+    def progress(token: Json, value: WorkDoneProgress): Unit = `$/progress`(token, value.in[Json])
     def cancelRequest(id: Json): Unit = `$/cancelRequest`(id)
+
+    // Each request returns when the client has answered it, and raises the client's refusal as
+    // an `Lsp.Error`.
+
+    // Has the client make a token, on which progress of work no request asked for is then
+    // reported: a build, a test run.
+    def createProgress(token: Json)(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`window/workDoneProgress/create`(token))
+
+    // Claims capabilities, and withdraws them: for what a server can do only once something it
+    // relies on has started, and no longer when that has stopped.
+    def register(registrations: Registration*)(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`client/registerCapability`(registrations))
+
+    def unregister(unregistrations: Unregistration*)(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`client/unregisterCapability`(unregistrations))
+
+    // Has the client ask again for what it shows, when something changed which it did not
+    // cause.
+    def refreshSemanticTokens()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/semanticTokens/refresh`())
+
+    def refreshInlayHints()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/inlayHint/refresh`())
+
+    def refreshCodeLenses()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/codeLens/refresh`())
+
+    def refreshDiagnostics()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/diagnostic/refresh`())
+
+    def refreshInlineValues()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/inlineValue/refresh`())
+
+    // Has the client apply an edit, as a command which edits must, and says whether it did.
+    // Two methods, not one with a default: a call which leaves a default out binds its
+    // receiver to a value first, and a client handle read from a workspace may not be bound to
+    // one.
+    def applyEdit(edit: WorkspaceEdit)(using Tactic[Lsp.Error]): ApplyWorkspaceEditResult =
+      Lsp.asked(`workspace/applyEdit`(Unset, edit))
+
+    def applyEdit(edit: WorkspaceEdit, label: Text)(using Tactic[Lsp.Error])
+    :   ApplyWorkspaceEditResult =
+
+      Lsp.asked(`workspace/applyEdit`(label, edit))
+
+    // The client's settings for each item, in the items' order; `null` for one it has none
+    // for.
+    def configuration(items: ConfigurationItem*)(using Tactic[Lsp.Error]): List[Json] =
+      Lsp.asked(`workspace/configuration`(items))
 
   // LspConnection → Lsp.Connection
   // The client's half of a Language Server exchange: the handle an editor — or a proxy — holds on a
@@ -2788,11 +2923,7 @@ object Lsp:
     // A fault the server reports as an error response arrives as a `JsonRpc.Error` carrying the
     // wire code, which is exactly the vocabulary of `Lsp.Error.Reason`; a code outside the standard
     // set is reported as `Internal`, with the server's own message as the detail.
-    private def ask[result](block: => result)(using Tactic[Lsp.Error]): result =
-      try block catch case error: JsonRpc.Error =>
-        abort:
-          Lsp.Error
-            ( error.code.let(Lsp.Error.reason(_)).or(Lsp.Error.Reason.Internal), error.detail )
+    private def ask[result](block: => result)(using Tactic[Lsp.Error]): result = Lsp.asked(block)
 
     // The raw seam: sends a message exactly as given, without minting an id or awaiting an answer.
     // A proxy forwards through it, so that the editor's own request ids — and the methods this

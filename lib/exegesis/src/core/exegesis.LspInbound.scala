@@ -33,6 +33,7 @@
 package exegesis
 
 import anticipation.*
+import gossamer.*
 import jacinta.*
 import vacuous.*
 
@@ -59,3 +60,27 @@ private[exegesis] class LspInbound(listener: Lsp.Listener) extends Lsp.Client:
   def `$/logTrace`(message: Text, verbose: Optional[Text]): Unit = listener.trace(message)
   def `$/progress`(token: Json, value: Json): Unit = listener.progress(token, value)
   def `$/cancelRequest`(id: Json): Unit = listener.cancel(id)
+
+  // A request which the protocol answers with nothing is answered `null`, when the listener
+  // has returned.
+  private def done(action: Unit): Json = ().in[Json]
+
+  def `window/workDoneProgress/create`(token: Json): Json = done(listener.createProgress(token))
+
+  def `client/registerCapability`(registrations: List[Registration]): Json =
+    done(listener.register(registrations))
+
+  def `client/unregisterCapability`(unregisterations: List[Unregistration]): Json =
+    done(listener.unregister(unregisterations))
+
+  def `workspace/semanticTokens/refresh`(): Json = done(listener.refresh(t"semanticTokens"))
+  def `workspace/inlayHint/refresh`(): Json = done(listener.refresh(t"inlayHint"))
+  def `workspace/codeLens/refresh`(): Json = done(listener.refresh(t"codeLens"))
+  def `workspace/diagnostic/refresh`(): Json = done(listener.refresh(t"diagnostic"))
+  def `workspace/inlineValue/refresh`(): Json = done(listener.refresh(t"inlineValue"))
+
+  def `workspace/applyEdit`(label: Optional[Text], edit: WorkspaceEdit): ApplyWorkspaceEditResult =
+    listener.applyEdit(label, edit)
+
+  def `workspace/configuration`(items: List[ConfigurationItem]): List[Json] =
+    listener.configuration(items)
