@@ -33,6 +33,7 @@
 package degustation
 
 import anticipation.*
+import vacuous.*
 
 // A symbolic reference from an inline body: `Own` names an atom of the same module by key;
 // `Foreign` names one in a dependency. Value hashes are resolved at assembly time.
@@ -42,9 +43,13 @@ enum ScalaReference:
 
 // One atom of the `tasty/1` discipline, before hashing: the stable key, whether the atom
 // is replaceable (an inline or macro body) rather than rigid, the canonical encoding whose hash
-// is the atom's value, and the references collected from a replaceable body.
+// is the atom's value, the references collected from a replaceable body, and, for a method's
+// atom, its erased signature: the text which tells it from its overloads, in the form
+// `Erasure#signature` states, after its `@targetName` in brackets if it has one that is not its
+// own name. It is the part of the key which follows the method's name.
 case class ScalaAtom
   ( key:         Text,
     replaceable: Boolean,
     encoding:    Data,
-    references:  List[ScalaReference] = List() )
+    references:  List[ScalaReference] = List(),
+    signature:   Optional[Text]       = Unset )

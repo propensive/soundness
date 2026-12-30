@@ -1,0 +1,18 @@
+jiku 2 language
+
+!     entry #request   a request the server made of its client, answered raw
+!         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
+!         `client/registerCapability` and whatever else a server asks: the set is open, so the
+!         method and parameters are raw and the answer is raw JSON. `Unset`, the default,
+!         answers with JSON `null`, which a server must tolerate for a capability its client
+!         never claimed.
+@ 0 20 0 1f66bd2abcd7515903c4c3c874a01026
++     entry #request
++       info
++           une requête que le serveur a adressée à son client, à laquelle on répond en brut
++       detail
++           `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
++           `client/registerCapability` et tout ce qu'un serveur peut demander d'autre : l'ensemble
++           est ouvert ; la méthode et les paramètres sont donc bruts et la réponse est du JSON
++           brut. `Unset`, le défaut, répond avec un `null` JSON, qu'un serveur doit tolérer pour
++           une capacité que son client n'a jamais revendiquée.

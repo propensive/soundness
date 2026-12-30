@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 16e803ef787a3e1c0527805c612c871d
++       `null` input to `.MuteInputStream`, which reports end of input. A fifth argument,
++       `errTermcap`, says what standard error can render where that differs from standard
++       output: one of them a terminal, say, and the other a file.
+
+@ 0 1 0 1ee137df342b237c0276ec7bbdd0fb4b
++   entry #termcap   what the terminal at the other end of standard output can render
++   entry #errTermcap   what standard error can render: standard output's `termcap`, unless the `Stdio` says otherwise
++       `Err.print` and `Err.println` render for it, as `Out.print` renders for `#termcap`, so
++       each stream is styled and wrapped for where it goes.

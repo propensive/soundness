@@ -193,8 +193,13 @@ extends caps.ExclusiveCapability:
 
   // The frame where the thread stopped — the innermost, and the default subject of variable
   // recovery and evaluation.
-  private[vivisection] def topFrame: Optional[(FrameId, Jdwp.Location)] =
-    connection.frames(thread, 0, 1).head
+  private[vivisection] def topFrame: Optional[(FrameId, Jdwp.Location)] = frame(0)
+
+  // The frame which is `depth` frames out from where the thread stopped. A frame is asked for
+  // by its depth, and not kept by its identifier, since the VM's identifiers for the frames of
+  // a thread do not outlast a method invoked on it, which is what an evaluation does.
+  private[vivisection] def frame(depth: Int): Optional[(FrameId, Jdwp.Location)] =
+    connection.frames(thread, depth, 1).head
 
   // The logical variables visible at the top frame — where the thread stopped.
   def variables(): List[Variable] =

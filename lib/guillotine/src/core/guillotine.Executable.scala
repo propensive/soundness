@@ -228,6 +228,40 @@ object Command:
 
       try lambda(new OnTerminal.Job(process)) finally process.close()
 
+  object Merged:
+    given showable: Merged is Showable = merged => t"${merged.command.show} 2>&1"
+
+  // A command whose errors are written to its standard output, each as the child wrote it, as
+  // `2>&1` has a shell do. The two cannot be put back in order once they have been read from
+  // two pipes, so they are one pipe from the start; the job's `stderr` is then empty.
+  case class Merged private[guillotine](command: Command):
+    def fork[result]()(using working: WorkingDirectory, environment: Environment)
+      ( using Tactic[Exec.Error], (Exec.Event is Loggable)^ )
+    :   Job[command.Exec, result]^ =
+
+      val processBuilder = Command.builder(command.arguments.to(List))
+      processBuilder.redirectErrorStream(true)
+
+      Log.info(Exec.Event.ProcessStart(command))
+
+      val process =
+        try processBuilder.start().nn
+        catch case error: ji.IOException => abort(Exec.Error(command))
+
+      new Job(process)
+
+    def exec[result]()
+      ( using computable:  (result is Computable)^,
+              working:     WorkingDirectory,
+              environment: Environment )
+      ( using Tactic[Exec.Error], (Exec.Event is Loggable)^ )
+    :   result =
+
+      mitigate:
+        case error: Truncation.Error => Exec.Error(command)(using error.diagnostics)
+
+      . protect(fork[result]().await())
+
   // A process builder for the arguments, in the working directory and with the environment. An
   // environment which can enumerate its variables replaces the JVM's in the child, and since the
   // JDK finds a command named without a directory on the JVM's own `PATH`, not the child's, such a
@@ -338,6 +372,9 @@ case class Command(arguments: Text*) extends Executable:
   :   Command.OnTerminal =
 
     Command.OnTerminal(this, width, height, termios)
+
+  // This command, with its errors written to its standard output.
+  def merged: Command.Merged = Command.Merged(this)
 
   // The command as one line a POSIX shell parses back into these arguments: each is
   // single-quoted, and a single quote within one is written as `'\''` — the quote closed, a

@@ -148,7 +148,9 @@ object Universe:
       address:    Int = -1,
       // Whether the class is local to a term: one which no name finds, and whose name another
       // local class may share.
-      local:      Boolean = false ):
+      local:      Boolean = false,
+      // The name a Java class's file gives it, with dots for the package: `java.util.Map$Entry`.
+      binary:     Optional[Text] = Unset ):
 
     // The package the class is in, as its scope records it: the owner of a top-level class, or of
     // the top-level class enclosing a nested one.
@@ -385,6 +387,14 @@ object Universe:
       .replace("$div", "/").nn.replace("$plus", "+").nn.replace("$minus", "-").nn
       .replace("$bslash", "\\").nn.replace("$qmark", "?").nn.replace("$at", "@").nn
       .replace("$tilde", "~").nn.tt
+
+  def modifiersOf(tree: Tree): Modifiers = tree match
+    case Tree.ValDef(_, _, _, _, modifiers)    => modifiers
+    case Tree.DefDef(_, _, _, _, _, modifiers) => modifiers
+    case Tree.TypeDef(_, _, _, modifiers)      => modifiers
+    case Tree.TypeParam(_, _, _, modifiers)    => modifiers
+    case Tree.Param(_, _, _, modifiers)        => modifiers
+    case _                                     => Modifiers.empty
 
   // A package member's full name.
   def qualify(pkg: Text, name: Text): Text =
@@ -1247,7 +1257,9 @@ class Universe(source: Universe.Source):
       val outerName = classOf(outer).let(_.fullName).or(outer)
       if classfile.static then t"$outerName$$.$simple" else t"$outerName.$simple"
 
-    Universe.ClassInfo(fullName, flags, List(), List(), parents, members, Unset, Unset, java = true)
+    Universe.ClassInfo
+      ( fullName, flags, List(), List(), parents, members, Unset, Unset, java = true,
+        binary = classfile.name )
 
   // --- resolution ---------------------------------------------------------------------------
 
@@ -1991,12 +2003,44 @@ class Universe(source: Universe.Source):
 
     matching.seek { (_, member) => !member.flags.contains(Flag.Abstract) }.or(matching.head)
 
+  // The class's name as the JVM has it, with dots for its package, as `Class#getName` gives
+  // it: a nested class is joined to the class it is in by a dollar, and a module class it is
+  // nested in gives up its own (`Outer$.Inner` is `Outer$Inner`); a class with a `@targetName`
+  // is compiled under it. A class local to a term is numbered by the compiler's back end,
+  // which nothing here can know, so its name is that of a member of the class around it.
+  def binaryName(info: Universe.ClassInfo): Text = info.binary.or:
+    info.scope.lay(info.fullName): scope =>
+      def flattened(names: List[Text]): Text = names match
+        case last :: Nil  => last
+        case head :: tail => t"${head.s.stripSuffix("$").nn}$$${flattened(tail)}"
+        case Nil          => t""
+
+      def compiled(tree: Tree, name: Text): Text =
+        targeted(Universe.modifiersOf(tree).annotations, scope).lay(name): target =>
+          if name.s.endsWith("$") && !target.s.endsWith("$") then t"$target$$" else target
+
+      def climb(address: Int, inner: List[Text]): Text =
+        val named: List[Text] = scope.definition(address) match
+          case tree @ Tree.TypeDef(_, name, _, _) => Universe.encode(compiled(tree, name)) :: inner
+          case _                                  => inner
+
+        scope.owners.at(address) match
+          case pkg: Text   => Universe.qualify(pkg, flattened(named))
+          case parent: Int => climb(parent, named)
+          case _           => flattened(named)
+
+      if info.address < 0 then info.fullName else climb(info.address, Nil)
+
   // The name a definition's `@targetName` gives it, if it has one.
   def targetName(tree: Tree, scope: Optional[Scope]): Optional[Text] =
     val annotations: List[Annotation] = tree match
       case Tree.DefDef(_, _, _, _, _, modifiers) => modifiers.annotations
       case Tree.ValDef(_, _, _, _, modifiers)    => modifiers.annotations
       case _                                     => List()
+
+    targeted(annotations, scope)
+
+  private def targeted(annotations: List[Annotation], scope: Optional[Scope]): Optional[Text] =
 
     def literal(tree: Tree): Optional[Text] = tree match
       case Tree.Path(Type.Literal(Constant.StringValue(value))) => value

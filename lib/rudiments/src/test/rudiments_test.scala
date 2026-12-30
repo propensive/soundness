@@ -2418,6 +2418,28 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         tally()
       . assert(_ == 108L)
 
+      test(m"a tally increments by an integer literal"):
+        val tally = Atomic.Long(9000000000L)
+        tally.since(_ + 1)
+      . assert(_ == 9000000001L)
+
+      test(m"a tally decrements by an integer literal"):
+        val tally = Atomic.Long(9000000000L)
+        tally.since(_ - 1)
+      . assert(_ == 8999999999L)
+
+      test(m"a tally advances by an integer which is not a literal"):
+        val tally = Atomic.Long(100L)
+        val stride: Int = 8
+        tally.ere(_ + stride)
+        tally()
+      . assert(_ == 108L)
+
+      test(m"a count advances by a character"):
+        val count = Atomic.Int(1)
+        count.since(_ + 'a')
+      . assert(_ == 98)
+
       test(m"a general tally transition works"):
         val tally = Atomic.Long(6L)
         tally.since(_*3L)

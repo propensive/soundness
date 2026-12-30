@@ -288,11 +288,14 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
       shell. A command is also substitutable into another `sh"…"`, as its arguments.
 
       On the JVM and on Scala Native, `#pty` runs the command on a pseudo-terminal rather than
-      on pipes; `Command.OnTerminal` is the value it returns.
+      on pipes; `Command.OnTerminal` is the value it returns. `#merged` runs it with its
+      errors written to its standard output, as `2>&1` has a shell do; `Command.Merged` is the
+      value it returns.
   refer guillotine.sh
   refer guillotine.Executable
   refer guillotine.Pipeline
   refer guillotine.Command.OnTerminal
+  refer guillotine.Command.Merged
   entry .inspectable   renders a command as the `sh"…"` source which builds it
       `sh"echo 'a b'"`, with each argument quoted as `show` quotes it, and triple-quoted when an
       argument contains a double quote. The given is bounded over subtypes of `Command`, so
@@ -302,6 +305,12 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
       tab, backslash or double quote, in double quotes if it contains a single quote, and in
       double quotes with the double quotes escaped if it contains both; the arguments are
       joined with spaces. `sh"echo 'a b'".show` is `echo 'a b'`.
+  entry .Merged   a command whose errors are written to its standard output
+    detail
+        What `Command#merged` returns. `#exec` and `#fork` run the command as `Command`'s do,
+        but on one pipe for both streams, so what the child wrote to each is read in the order
+        it was written: `sh"make".merged.exec[Text]()` is what a terminal would have shown. The
+        job's `stderr` is empty.
   entry .OnTerminal   a command to be run on a fresh pseudo-terminal of a given size
     detail
         What `Command#pty` returns: the command, the terminal's `#width` and `#height` in

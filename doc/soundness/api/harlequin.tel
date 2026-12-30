@@ -141,6 +141,18 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
       The tokenized pipeline runs with the compiler's `-source future` and no classpath, so
       it needs nothing but the text; a `Highlight` is a contextual parameter, and
       `Highlight.default` (tokenized) is used when none is imported.
+  entry .tokenized   highlights a source from a parse tree the caller already has
+      `SourceCode.tokenized(source, untyped)(using Context)` is what `Highlight.Depth.Tokenized`
+      gives for the Scala in `source`, a compiler `SourceFile`, but the tree is the caller's:
+      `untyped` is the parser's tree of that source, as a compiler plugin or a language
+      server holds it, and it is not parsed again. The context is the compiler's, under
+      which the source is scanned. There are no diagnostics and no completions.
+  entry .typechecked   highlights a source from the parse tree and typed tree the caller has
+      `SourceCode.typechecked(source, untyped, typed)(using Context)` is what
+      `Highlight.Depth.Typechecked` gives, and no compiler is run to make it: `typed` is the
+      tree the caller's typer made of `source`, read under the context it was typed in, or a
+      child of that. Each token has its type, its elaboration, and the sort and qualities
+      the typer knows. Diagnostics and completions are the caller's, and are left empty.
   entry #language   the language the source was highlighted as: `Scala` or `Java`
   entry #offset   the number of the first line: `1` for a whole text, or a fragment's first line
       Line numbers are what the numbered terminal renderer prints and what `#apply`,
@@ -177,11 +189,12 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
       `endLine` inclusive, with `#offset` set to `startLine` so their numbers are preserved,
       and `focus` as the new `#focus`. Diagnostics and completions are not carried over.
 
-  entry .Token   one token of highlighted source: its text, accent, position, role and type
+  entry .Token   one token of highlighted source: its text, accent, position, role, sort and type
     detail
         A token is the unit a `SourceCode` is made of: a piece of `#text` which never
         contains a newline, the `#accent` which classifies it, a `#span` locating it, and,
-        for a term or type identifier, its `#role` as a binding or a usage. At typechecked or
+        for a term or type identifier, its `#role` as a binding or a usage, the `#sort` of
+        thing it names and the `#qualities` that has. At typechecked or
         compiled depth an identifier the typer resolved also has a `#meta` holding its type as
         a stenography `Syntax` and, on a callee, what the typer elaborated at the call.
 
@@ -190,23 +203,29 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
 
         val token = SourceCode.Token(t"xs", SourceCode.Accent.Term, role = SourceCode.Token.Role.Binding)
         token.show      // t"xs"
-        token.inspect   // SourceCode.Token(text:t"xs" ╱ accent:Term ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:｢Binding｣)
+        token.inspect
+        // SourceCode.Token(text:t"xs" ╱ accent:Term ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:｢Binding｣ ╱ sort:○ ╱ qualities:○)
         ```
 
-        Two tokens are equal when all five fields are, which is how `Token.Newline` is found in
+        Two tokens are equal when all seven fields are, which is how `Token.Newline` is found in
         a stream. A token is `Showable` as its text alone, which is what a rendered listing
         needs, and `Inspectable` with every field.
     refer harlequin.SourceCode.Accent
     refer harlequin.SourceCode.Token.Role
+    refer harlequin.SourceCode.Token.Sort
+    refer harlequin.SourceCode.Token.Quality
     refer harlequin.SourceCode
     entry .Newline   the token which separates lines while a source is being assembled
         `Token("\n", SourceCode.Accent.Unparsed)`. It never appears in a finished `SourceCode`'s lines,
         which are split on it.
     entry .showable   a token shows as its text
     entry .inspectable   a token inspects with every field, in product form
-        `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. A present `#meta` is
+        `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`.
+        A present `#meta` is
         shown as `｢Meta｣` without its type, since rendering a `Syntax` needs a `Syntax.Imports`
-        context which inspection cannot supply; a present role as `｢Binding｣` or `｢Usage｣`.
+        context which inspection cannot supply; a present role as `｢Binding｣` or `｢Usage｣`, a
+        present sort as `｢Val｣`, and qualities as their names in the order `Token.Quality`
+        declares them, `｢Erased, Local｣`.
     entry .Meta   what the typer knows about a token: its type, and any elaboration of its call
       detail
           Attached to a token only at `Highlight.Depth.Typechecked` or `Highlight.Depth.Compiled`, and only to
@@ -248,10 +267,21 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
         parameter, pattern or type definition's name is a binding, an identifier referring
         to one is a usage, and a reference in a capture set is a capture. Keywords, literals
         and punctuation have no role.
+    entry #sort   what the name is: a `Sort.Val`, a `Sort.Parameter`, a `Sort.Class`, …, else `Unset`
+        A binding has its sort at every depth, since the parse tree says what was defined. A
+        usage has one only at typechecked or compiled depth, where the typer has said what
+        the name refers to, and it is then the sort of its binding. Keywords, literals,
+        punctuation and names in a capture set have none.
+    entry #qualities   the modifiers the name was declared with, and where it stands
+        A `Set[Token.Quality]`, empty for most tokens. A binding has what was written on its
+        definition at every depth; a usage has its binding's at typechecked or compiled depth,
+        where `Quality.Deprecated`, `Quality.Library` and `Quality.Capability` are found too.
+        A modifier's own word has the quality it names: the token `erased` has
+        `Quality.Erased`, and `using` has `Quality.Given`.
     entry #length   the length of the token's text
     entry #snip   the token split in two at a character offset
         `token.snip(point)` is the pair of tokens with the text before and from `point`, each
-        keeping the accent, meta, span and role of the original.
+        keeping the accent, meta, span, role, sort and qualities of the original.
     entry .Role   whether a term or type token binds a name, refers to one or names a capture
       detail
           `Binding` is the name being defined — a `val`, `var`, `def` or parameter name, a
@@ -278,6 +308,76 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
           A role shows as its name in lower case.
       entry .showable   a role shows as its lower-case name
 
+    entry .Sort   what a term or type token names: a value, a method, a parameter, a class, …
+      detail
+          The accent says only whether a name is a term or a type, and the role whether it is
+          bound or used. The sort says what it is, so that a renderer may give a parameter
+          one face and a method another.
+
+          | Sort | What is named |
+          |------|---------------|
+          | `Package` | each name of a `package` clause |
+          | `Class`, `Trait`, `Enum`, `Object` | a class, a trait, an enumeration, an object |
+          | `EnumCase` | a case of an enumeration, in any of its forms |
+          | `Type`, `OpaqueType`, `TypeParameter` | a type alias or member, an opaque type, a type parameter |
+          | `Val`, `Var` | a value or a variable, a name bound by a pattern included |
+          | `Def` | a method |
+          | `Parameter` | a parameter of a method, a class or a function |
+          | `Given` | a given, whichever of a value, a method or an object it is |
+          | `Extension` | a method of an `extension` |
+
+          A binding's sort is read from the parse tree, so it is present at
+          `Highlight.Depth.Tokenized`, with no compiler run:
+
+          ```scala
+          import soundness.*
+
+          val tokens = Scala.highlight(t"def duel(blade: Int): Int = blade").lines.to[List].flat
+          tokens.seek(_.text == t"duel").let(_.sort)    // Sort.Def
+          tokens.seek(_.text == t"blade").let(_.sort)   // Sort.Parameter
+          ```
+
+          The last `blade` there is a usage, and has no sort until the typer says what it
+          refers to: at `Highlight.Depth.Typechecked` it is `Sort.Parameter` as well. The typer
+          only refines: it gives a usage its binding's sort, and replaces a binding's sort
+          only with a more particular one. A name which refers to the companion the compiler
+          made for an enumeration or a case class has the sort of the class.
+
+          A sort shows as its name in lower case: `Sort.TypeParameter.show == t"typeparameter"`.
+      entry .showable   a sort shows as its lower-case name
+    entry .Quality   a modifier a name was declared with, or a fact of where it stands
+      detail
+          A name has any number of qualities, as `Token#qualities`:
+
+          | Quality | When a name has it |
+          |---------|--------------------|
+          | `Lazy`, `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`, `Tracked`, `Consume`, `Update` | the modifier was written on its definition |
+          | `Into` | it is an `into` class or trait, or a parameter whose type is `into[…]` |
+          | `Given` | it is a given, or a parameter of a `using` clause |
+          | `Local` | it is defined within a block, and is not a parameter |
+          | `Deprecated` | its definition is annotated `@deprecated` |
+          | `Library` | it is defined outside the source being highlighted |
+          | `Capability` | its type has a capture set which was written, or is a `caps.Capability` |
+
+          Those of the first four rows are read from the parse tree, and are present on a
+          binding at every depth. What the compiler adds without its having been written is
+          left out: an object and a given are not `Lazy`, an enumeration is not `Abstract`, and
+          a `consume` method is not an `Update`. The last three rows need the typer, which also
+          gives each usage the qualities of its binding.
+
+          The word of a modifier has the quality it names, so a renderer may tell `erased`
+          from `private`:
+
+          ```scala
+          import soundness.*
+
+          val tokens = Scala.highlight(t"inline def swift: Int = 3").lines.to[List].flat
+          tokens.seek(_.text == t"swift").let(_.qualities)    // Set(Quality.Inline)
+          tokens.seek(_.text == t"inline").let(_.qualities)   // Set(Quality.Inline)
+          ```
+
+          A quality shows as its name in lower case.
+      entry .showable   a quality shows as its lower-case name
   entry .Accent   the color category of a token, which a palette maps to one color
     detail
         An accent is a color category and nothing more. `Error` is a token the scanner could
@@ -834,9 +934,10 @@ entry .CommonFormattable   renders a fenced code block as HTML, one `<code>` ele
       `formattables.javaFormattable`, in `harlequin.md`: a fenced block tagged `scala` or
       `java` in a Markdown document is highlighted with `Scala.highlight` or
       `Java.highlight` and rendered as `<div class="amok"><pre>…</pre></div>`, with each
-      line a `<span class="line">` and each token a `<code>` whose classes are its accent and
-      role. A stylesheet is the styling policy for this front-end: `.keyword` colors the
-      keywords, and `.binding` can italicize bindings on top of their accent's color.
+      line a `<span class="line">` and each token a `<code>` whose classes are its accent,
+      its role, its sort and its qualities. A stylesheet is the styling policy for this
+      front-end: `.keyword` colors the keywords, `.binding` can italicize bindings on top of
+      their accent's color, and `.parameter`, `.erased` or `.deprecated` can mark those.
 
       ```scala
       import soundness.*
@@ -850,13 +951,18 @@ entry .CommonFormattable   renders a fenced code block as HTML, one `<code>` ele
       the trait's `postprocess`.
   refer harlequin.SourceCode.Accent
   refer harlequin.SourceCode.Token.Role
+  refer harlequin.SourceCode.Token.Sort
+  refer harlequin.SourceCode.Token.Quality
   entry #lineClass   the given which allows `class="line"` and `class="amok"` on the elements
-  entry #classes   the CSS classes of a token: its accent, and its role if it has one
-      `classes(accent, role)` is a `ClassList` of the accent's lower-case name (`keyword`,
-      `term`, `typal`, …) and, for a term or type identifier, `binding`, `usage` or `capture`.
+  entry #classes   the CSS classes of a token: its accent, and its role, sort and qualities if it has them
+      `classes(accent, role, sort, qualities)` is a `ClassList` of the accent's lower-case
+      name (`keyword`, `term`, `typal`, …) and, for a term or type identifier, `binding`,
+      `usage` or `capture`, the sort's (`parameter`, `enumcase`) and each quality's
+      (`erased`, `local`). `sort` and `qualities` may be left out.
   entry #element   a token as `<code class="…">text</code>`
-      `element(accent, role, text)` is the `code` element with `#classes` for its class
-      attribute and the token's text as its content.
+      `element(token)` is the `code` element with the token's `#classes` for its class
+      attribute and its text as its content; `element(accent, role, text)` makes one from an
+      accent and a role alone.
 
 entry .Shim   the spelling of the compiler-internal API harlequin wraps, per compiler stream
   hidden

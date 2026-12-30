@@ -64,7 +64,7 @@ object Lsp:
     def from(span: Span): Optional[Position] = span.startLine.let: line =>
       Position(line.n0, span.startColumn.lay(0)(_.n0))
 
-  case class Position(line: Int, character: Int):
+  case class Position(line: Int, character: Int) derives Discernible:
     def span: Span = Span.line(line.z, character.z, 0)
 
   object Range:
@@ -95,7 +95,56 @@ object Lsp:
       given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
-  case class Location(uri: Text, range: Range)
+  case class Location(uri: Text, range: Range) extends Target:
+    def location: Location = this
+
+  object LocationLink:
+    // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
+    // Encoder anchor: derived once here so use sites share it instead of re-deriving.
+    given encodable: LocationLink is Json.Encodable = Json.EncodableDerivation.derived
+
+    given decodable: LocationLink is Json.Decodable =
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
+      Json.DecodableDerivation.derived
+
+  // A place with the extent of what was asked about (`originSelectionRange`), the whole of the
+  // target (`targetRange`), and the name within it which an editor is to reveal
+  // (`targetSelectionRange`).
+  case class LocationLink
+    ( targetUri:            Text,
+      targetRange:          Range,
+      targetSelectionRange: Range,
+      originSelectionRange: Optional[Range] = Unset )
+  extends Target:
+    def location: Location = Location(targetUri, targetSelectionRange)
+
+  object Target:
+    private case class Probe(targetUri: Optional[Text] = Unset)
+
+    // The targets as locations, if each of them is one; `Unset` if any is a link.
+    def locations(targets: List[Target]): Optional[List[Location]] =
+      val located: Boolean = targets.all:
+        case _: Location => true
+        case _           => false
+
+      if located then targets.map(_.location) else Unset
+
+    given encodable: Target is Json.Encodable = Json.Encodable({ () => Morphology.Any }):
+      case location: Location => location.in[Json]
+      case link: LocationLink => link.in[Json]
+
+    // A link is told from a location by the member only it has.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (Target is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        if json.as[Probe].targetUri.present then json.as[LocationLink] else json.as[Location]
+
+  // What a navigation request is answered with a list of: a `Location`, or a `LocationLink`,
+  // which says more. A handler may give either, since a list of one is a list of these.
+  sealed trait Target:
+    // The place alone: for a link, its target's name.
+    def location: Location
 
   object Envelope:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -135,10 +184,46 @@ object Lsp:
   case class DocumentOnTypeFormattingOptions
     ( firstTriggerCharacter: Text, moreTriggerCharacter: Optional[List[Text]] = Unset )
 
+  object SemanticTokensOptions:
+    private case class Full(delta: Optional[Boolean] = Unset)
+
+    private case class Wire
+      ( legend: SemanticTokensLegend,
+        range:  Optional[Boolean] = Unset,
+        full:   Optional[Json]    = Unset )
+
+    private given wireEncodable: Wire is Json.Encodable = Json.EncodableDerivation.derived
+
+    // `full` is a flag on the wire, or an object which says whether deltas are served.
+    given encodable: SemanticTokensOptions is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): options =>
+        val full: Optional[Json] =
+          options.delta.lay(options.full.let(_.in[Json])): delta =>
+            Full(delta).in[Json]
+
+        Wire(options.legend, options.range, full).in[Json]
+
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (SemanticTokensOptions is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+
+        val delta: Optional[Boolean] = wire.full.let: full =>
+          try full.as[Full].delta catch case _: Exception => Unset
+
+        val full: Optional[Boolean] = wire.full.let: full =>
+          try full.as[Boolean] catch case _: Exception => true
+
+        SemanticTokensOptions(wire.legend, wire.range, full, delta)
+
+  // `delta` says that `textDocument/semanticTokens/full/delta` is served, which the flag
+  // `full` cannot: where it is given, `full` is sent as the object which says so.
   case class SemanticTokensOptions
     ( legend: SemanticTokensLegend,
       range:  Optional[Boolean] = Unset,
-      full:   Optional[Boolean] = Unset )
+      full:   Optional[Boolean] = Unset,
+      delta:  Optional[Boolean] = Unset )
 
   case class DiagnosticOptions
     ( identifier:            Optional[Text] = Unset,
@@ -147,6 +232,185 @@ object Lsp:
 
   case class ExecuteCommandOptions(commands: List[Text])
 
+  // What a server does of document synchronization, said in full: the number alone
+  // (`ServerCapabilities#textDocumentSync`) cannot say that saves are wanted.
+  case class TextDocumentSyncOptions
+    ( openClose:         Optional[Boolean]              = Unset,
+      change:            Optional[TextDocumentSyncKind] = Unset,
+      willSave:          Optional[Boolean]              = Unset,
+      willSaveWaitUntil: Optional[Boolean]              = Unset,
+      save:              Optional[SaveOptions]          = Unset )
+
+  case class SaveOptions(includeText: Optional[Boolean] = Unset)
+  case class RenameOptions(prepareProvider: Optional[Boolean] = Unset)
+
+  case class CodeActionOptions
+    ( codeActionKinds: Optional[List[Text]] = Unset, resolveProvider: Optional[Boolean] = Unset )
+
+  case class InlayHintOptions(resolveProvider: Optional[Boolean] = Unset)
+  case class WorkspaceSymbolOptions(resolveProvider: Optional[Boolean] = Unset)
+
+  // The files a file operation is told of: those whose URI has the scheme, if one is given,
+  // and matches the glob.
+  case class FileOperationPattern(glob: Text, matches: Optional[Text] = Unset)
+  case class FileOperationFilter(pattern: FileOperationPattern, scheme: Optional[Text] = Unset)
+  case class FileOperationRegistrationOptions(filters: List[FileOperationFilter])
+
+  case class FileOperationOptions
+    ( didCreate:  Optional[FileOperationRegistrationOptions] = Unset,
+      willCreate: Optional[FileOperationRegistrationOptions] = Unset,
+      didRename:  Optional[FileOperationRegistrationOptions] = Unset,
+      willRename: Optional[FileOperationRegistrationOptions] = Unset,
+      didDelete:  Optional[FileOperationRegistrationOptions] = Unset,
+      willDelete: Optional[FileOperationRegistrationOptions] = Unset )
+
+  case class WorkspaceFoldersServerCapabilities
+    ( supported: Optional[Boolean] = Unset, changeNotifications: Optional[Boolean] = Unset )
+
+  case class WorkspaceServerCapabilities
+    ( workspaceFolders: Optional[WorkspaceFoldersServerCapabilities] = Unset,
+      fileOperations:   Optional[FileOperationOptions]               = Unset )
+
+  object ServerCapabilities:
+    // The capabilities as they are on the wire, where each of five is a boolean (or, for
+    // synchronization, a number) or an object of options.
+    private case class Wire
+      ( textDocumentSync:                 Optional[Json]                            = Unset,
+        completionProvider:               Optional[CompletionOptions]               = Unset,
+        hoverProvider:                    Optional[Boolean]                         = Unset,
+        definitionProvider:               Optional[Boolean]                         = Unset,
+        referencesProvider:               Optional[Boolean]                         = Unset,
+        documentSymbolProvider:           Optional[Boolean]                         = Unset,
+        documentFormattingProvider:       Optional[Boolean]                         = Unset,
+        renameProvider:                   Optional[Json]                            = Unset,
+        codeActionProvider:               Optional[Json]                            = Unset,
+        signatureHelpProvider:            Optional[SignatureHelpOptions]            = Unset,
+        declarationProvider:              Optional[Boolean]                         = Unset,
+        typeDefinitionProvider:           Optional[Boolean]                         = Unset,
+        implementationProvider:           Optional[Boolean]                         = Unset,
+        documentHighlightProvider:        Optional[Boolean]                         = Unset,
+        foldingRangeProvider:             Optional[Boolean]                         = Unset,
+        selectionRangeProvider:           Optional[Boolean]                         = Unset,
+        colorProvider:                    Optional[Boolean]                         = Unset,
+        documentRangeFormattingProvider:  Optional[Boolean]                         = Unset,
+        documentLinkProvider:             Optional[DocumentLinkOptions]             = Unset,
+        codeLensProvider:                 Optional[CodeLensOptions]                 = Unset,
+        documentOnTypeFormattingProvider: Optional[DocumentOnTypeFormattingOptions] = Unset,
+        callHierarchyProvider:            Optional[Boolean]                         = Unset,
+        typeHierarchyProvider:            Optional[Boolean]                         = Unset,
+        semanticTokensProvider:           Optional[SemanticTokensOptions]           = Unset,
+        inlayHintProvider:                Optional[Json]                            = Unset,
+        inlineValueProvider:              Optional[Boolean]                         = Unset,
+        linkedEditingRangeProvider:       Optional[Boolean]                         = Unset,
+        monikerProvider:                  Optional[Boolean]                         = Unset,
+        diagnosticProvider:               Optional[DiagnosticOptions]               = Unset,
+        workspaceSymbolProvider:          Optional[Json]                            = Unset,
+        executeCommandProvider:           Optional[ExecuteCommandOptions]           = Unset,
+        positionEncoding:                 Optional[Text]                            = Unset,
+        workspace:                        Optional[WorkspaceServerCapabilities]     = Unset )
+
+    private given wireEncodable: Wire is Json.Encodable = Json.EncodableDerivation.derived
+
+    // Options, where they are given, are written in place of the flag they say more than.
+    given encodable: ServerCapabilities is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): capabilities =>
+        Wire
+          (
+            textDocumentSync = capabilities.textDocumentSyncOptions.lay(capabilities.textDocumentSync.let(_.in[Json]))(_.in[Json]),
+            completionProvider = capabilities.completionProvider,
+            hoverProvider = capabilities.hoverProvider,
+            definitionProvider = capabilities.definitionProvider,
+            referencesProvider = capabilities.referencesProvider,
+            documentSymbolProvider = capabilities.documentSymbolProvider,
+            documentFormattingProvider = capabilities.documentFormattingProvider,
+            renameProvider = capabilities.renameOptions.lay(capabilities.renameProvider.let(_.in[Json]))(_.in[Json]),
+            codeActionProvider = capabilities.codeActionOptions.lay(capabilities.codeActionProvider.let(_.in[Json]))(_.in[Json]),
+            signatureHelpProvider = capabilities.signatureHelpProvider,
+            declarationProvider = capabilities.declarationProvider,
+            typeDefinitionProvider = capabilities.typeDefinitionProvider,
+            implementationProvider = capabilities.implementationProvider,
+            documentHighlightProvider = capabilities.documentHighlightProvider,
+            foldingRangeProvider = capabilities.foldingRangeProvider,
+            selectionRangeProvider = capabilities.selectionRangeProvider,
+            colorProvider = capabilities.colorProvider,
+            documentRangeFormattingProvider = capabilities.documentRangeFormattingProvider,
+            documentLinkProvider = capabilities.documentLinkProvider,
+            codeLensProvider = capabilities.codeLensProvider,
+            documentOnTypeFormattingProvider = capabilities.documentOnTypeFormattingProvider,
+            callHierarchyProvider = capabilities.callHierarchyProvider,
+            typeHierarchyProvider = capabilities.typeHierarchyProvider,
+            semanticTokensProvider = capabilities.semanticTokensProvider,
+            inlayHintProvider = capabilities.inlayHintOptions.lay(capabilities.inlayHintProvider.let(_.in[Json]))(_.in[Json]),
+            inlineValueProvider = capabilities.inlineValueProvider,
+            linkedEditingRangeProvider = capabilities.linkedEditingRangeProvider,
+            monikerProvider = capabilities.monikerProvider,
+            diagnosticProvider = capabilities.diagnosticProvider,
+            workspaceSymbolProvider = capabilities.workspaceSymbolOptions.lay(capabilities.workspaceSymbolProvider.let(_.in[Json]))(_.in[Json]),
+            executeCommandProvider = capabilities.executeCommandProvider,
+            positionEncoding = capabilities.positionEncoding,
+            workspace = capabilities.workspace )
+
+        . in[Json]
+
+    // A capability which came as options is read as both: the options, and the flag they
+    // imply, so that what asks only whether a server can do a thing need not know which form
+    // it used.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (ServerCapabilities is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+
+        def options[options: Decodable in Json](json: Json): Optional[options] =
+          try json.as[options] catch case _: Exception => Unset
+
+        val syncOptions: Optional[TextDocumentSyncOptions] =
+          wire.textDocumentSync.let(options[TextDocumentSyncOptions](_))
+
+        ServerCapabilities
+          (
+            textDocumentSync = syncOptions.lay(wire.textDocumentSync.let(_.as[TextDocumentSyncKind]))(_.change),
+            completionProvider = wire.completionProvider,
+            hoverProvider = wire.hoverProvider,
+            definitionProvider = wire.definitionProvider,
+            referencesProvider = wire.referencesProvider,
+            documentSymbolProvider = wire.documentSymbolProvider,
+            documentFormattingProvider = wire.documentFormattingProvider,
+            renameProvider = wire.renameProvider.let { json => options[RenameOptions](json).present || json.as[Boolean] },
+            codeActionProvider = wire.codeActionProvider.let { json => options[CodeActionOptions](json).present || json.as[Boolean] },
+            signatureHelpProvider = wire.signatureHelpProvider,
+            declarationProvider = wire.declarationProvider,
+            typeDefinitionProvider = wire.typeDefinitionProvider,
+            implementationProvider = wire.implementationProvider,
+            documentHighlightProvider = wire.documentHighlightProvider,
+            foldingRangeProvider = wire.foldingRangeProvider,
+            selectionRangeProvider = wire.selectionRangeProvider,
+            colorProvider = wire.colorProvider,
+            documentRangeFormattingProvider = wire.documentRangeFormattingProvider,
+            documentLinkProvider = wire.documentLinkProvider,
+            codeLensProvider = wire.codeLensProvider,
+            documentOnTypeFormattingProvider = wire.documentOnTypeFormattingProvider,
+            callHierarchyProvider = wire.callHierarchyProvider,
+            typeHierarchyProvider = wire.typeHierarchyProvider,
+            semanticTokensProvider = wire.semanticTokensProvider,
+            inlayHintProvider = wire.inlayHintProvider.let { json => options[InlayHintOptions](json).present || json.as[Boolean] },
+            inlineValueProvider = wire.inlineValueProvider,
+            linkedEditingRangeProvider = wire.linkedEditingRangeProvider,
+            monikerProvider = wire.monikerProvider,
+            diagnosticProvider = wire.diagnosticProvider,
+            workspaceSymbolProvider = wire.workspaceSymbolProvider.let { json => options[WorkspaceSymbolOptions](json).present || json.as[Boolean] },
+            executeCommandProvider = wire.executeCommandProvider,
+            positionEncoding = wire.positionEncoding,
+            workspace = wire.workspace,
+            textDocumentSyncOptions = syncOptions,
+            renameOptions = wire.renameProvider.let(options[RenameOptions](_)),
+            codeActionOptions = wire.codeActionProvider.let(options[CodeActionOptions](_)),
+            inlayHintOptions = wire.inlayHintProvider.let(options[InlayHintOptions](_)),
+            workspaceSymbolOptions = wire.workspaceSymbolProvider.let(options[WorkspaceSymbolOptions](_)) )
+
+  // Five capabilities have two forms in the protocol: a flag, and options which say more. Each
+  // keeps its flag here (`renameProvider`), beside its options (`renameOptions`), which are
+  // sent in its place where they are given.
   case class ServerCapabilities
     ( textDocumentSync:                 Optional[TextDocumentSyncKind]            = Unset,
       completionProvider:               Optional[CompletionOptions]               = Unset,
@@ -178,7 +442,137 @@ object Lsp:
       monikerProvider:                  Optional[Boolean]                         = Unset,
       diagnosticProvider:               Optional[DiagnosticOptions]               = Unset,
       workspaceSymbolProvider:          Optional[Boolean]                         = Unset,
-      executeCommandProvider:           Optional[ExecuteCommandOptions]           = Unset )
+      executeCommandProvider:           Optional[ExecuteCommandOptions]           = Unset,
+      positionEncoding:                 Optional[Text]                            = Unset,
+      workspace:                        Optional[WorkspaceServerCapabilities]     = Unset,
+      textDocumentSyncOptions:          Optional[TextDocumentSyncOptions]         = Unset,
+      renameOptions:                    Optional[RenameOptions]                   = Unset,
+      codeActionOptions:                Optional[CodeActionOptions]               = Unset,
+      inlayHintOptions:                 Optional[InlayHintOptions]                = Unset,
+      workspaceSymbolOptions:           Optional[WorkspaceSymbolOptions]          = Unset )
+
+  // A capability a server claims after initialization, where its client takes such a claim
+  // (`ClientCapabilities#dynamic`): an `id` of the server's choosing, by which it is later
+  // withdrawn, the `method` it is for, and that method's options as they would have been in
+  // `ServerCapabilities`.
+  case class Registration(id: Text, method: Text, registerOptions: Optional[Json] = Unset)
+  case class Unregistration(id: Text, method: Text)
+
+  // A setting a server asks its client for: a `section` of the settings, as the client names
+  // them, for the resource at `scopeUri`, or for no resource in particular.
+  case class ConfigurationItem(scopeUri: Optional[Text] = Unset, section: Optional[Text] = Unset)
+
+  // What a client says of an edit it was asked to apply.
+  case class ApplyWorkspaceEditResult
+    ( applied:       Boolean,
+      failureReason: Optional[Text] = Unset,
+      failedChange:  Optional[Int]  = Unset )
+
+  // The progress of work which takes time, as it is reported on a token: its beginning, any
+  // number of reports, and its end.
+  case class WorkDoneProgressBegin
+    ( title:       Text,
+      cancellable: Optional[Boolean] = Unset,
+      message:     Optional[Text]    = Unset,
+      percentage:  Optional[Int]     = Unset,
+      kind:        Text              = t"begin" )
+  extends WorkDoneProgress
+
+  case class WorkDoneProgressReport
+    ( cancellable: Optional[Boolean] = Unset,
+      message:     Optional[Text]    = Unset,
+      percentage:  Optional[Int]     = Unset,
+      kind:        Text              = t"report" )
+  extends WorkDoneProgress
+
+  case class WorkDoneProgressEnd(message: Optional[Text] = Unset, kind: Text = t"end")
+  extends WorkDoneProgress
+
+  object WorkDoneProgress:
+    private case class Probe(kind: Optional[Text] = Unset)
+
+    given encodable: WorkDoneProgress is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }):
+        case begin: WorkDoneProgressBegin   => begin.in[Json]
+        case report: WorkDoneProgressReport => report.in[Json]
+        case end: WorkDoneProgressEnd       => end.in[Json]
+
+    // Each names its `kind`.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (WorkDoneProgress is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val kind: Text = json.as[Probe].kind.or(t"")
+
+        if kind == t"begin" then json.as[WorkDoneProgressBegin]
+        else if kind == t"end" then json.as[WorkDoneProgressEnd]
+        else json.as[WorkDoneProgressReport]
+
+  sealed trait WorkDoneProgress
+
+  // What the client said it can do, at `initialize`: read from the JSON it sent, which is kept
+  // as `json`. Each reading is lenient, since a client says only what it chooses to: what is
+  // absent, or is not of the form the protocol gives it, is the protocol's default.
+  class ClientCapabilities(val json: Json):
+    private def at(path: List[Text]): Optional[Json] =
+      var found: Optional[Json] = json
+
+      path.each: name =>
+        found = found.let { json => safely(json.as[Map[Text, Json]]).let(_.at(name)) }
+
+      found
+
+    private def flag(path: Text*): Boolean = flagAt(path)
+    private def flagAt(path: List[Text]): Boolean = at(path).let { json => safely(json.as[Boolean]) }.or(false)
+
+    private def texts(path: Text*): List[Text] =
+      at(path).let { json => safely(json.as[List[Text]]) }.or(Nil)
+
+    // The encodings of a position's `character` the client offers, in its order of preference:
+    // `utf-16` alone if it names none, which every client must support. Exegesis reads and
+    // writes positions as UTF-16.
+    def positionEncodings: List[Text] =
+      val offered = texts(t"general", t"positionEncodings")
+      if offered.nil then List(t"utf-16") else offered
+
+    // Whether the client takes a registration made after initialization for a capability, named
+    // as the protocol's path to it under the client's capabilities: `textDocument.rename`,
+    // `workspace.didChangeWatchedFiles`.
+    def dynamic(capability: Text): Boolean =
+      at(capability.cut(t".")).let: json =>
+        safely(json.as[Map[Text, Json]]).let(_.at(t"dynamicRegistration"))
+
+      . let { json => safely(json.as[Boolean]) }
+      . or(false)
+
+    // The formats of markup the client shows, in its order of preference, in a hover, a
+    // completion's documentation and a signature's.
+    def hoverFormats: List[Text] = texts(t"textDocument", t"hover", t"contentFormat")
+
+    def completionFormats: List[Text] =
+      texts(t"textDocument", t"completion", t"completionItem", t"documentationFormat")
+
+    def signatureFormats: List[Text] =
+      texts(t"textDocument", t"signatureHelp", t"signatureInformation", t"documentationFormat")
+
+    // Whether the client takes a `LocationLink` in answer to each navigation. One which does
+    // not is to be given `Location`s.
+    def definitionLinks: Boolean = flag(t"textDocument", t"definition", t"linkSupport")
+    def declarationLinks: Boolean = flag(t"textDocument", t"declaration", t"linkSupport")
+    def typeDefinitionLinks: Boolean = flag(t"textDocument", t"typeDefinition", t"linkSupport")
+    def implementationLinks: Boolean = flag(t"textDocument", t"implementation", t"linkSupport")
+
+    // Whether the client shows document symbols as a tree. One which does not shows a
+    // `DocumentSymbol`'s children nowhere.
+    def hierarchicalSymbols: Boolean =
+      flag(t"textDocument", t"documentSymbol", t"hierarchicalDocumentSymbolSupport")
+
+    // Whether the client takes `WorkspaceEdit#documentChanges`, and which file operations in
+    // them (`create`, `rename`, `delete`).
+    def documentChanges: Boolean = flag(t"workspace", t"workspaceEdit", t"documentChanges")
+
+    def resourceOperations: List[Text] =
+      texts(t"workspace", t"workspaceEdit", t"resourceOperations")
 
   object InitializeResult:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -217,7 +611,47 @@ object Lsp:
       detail:        Optional[Text]               = Unset,
       documentation: Optional[MarkupContent]      = Unset,
       insertText:    Optional[Text]               = Unset,
-      data:          Optional[Json]               = Unset )
+      data:          Optional[Json]               = Unset,
+      textEdit:            Optional[TextEdit]                   = Unset,
+      additionalTextEdits: Optional[List[TextEdit]]             = Unset,
+      sortText:            Optional[Text]                       = Unset,
+      filterText:          Optional[Text]                       = Unset,
+      insertTextFormat:    Optional[InsertTextFormat]           = Unset,
+      labelDetails:        Optional[CompletionItemLabelDetails] = Unset,
+      tags:                Optional[List[CompletionItemTag]]    = Unset )
+
+  // What is shown beside a completion's label: `detail` directly after it, as a signature is,
+  // and `description` apart from it, as the name of a package is.
+  case class CompletionItemLabelDetails
+    ( detail: Optional[Text] = Unset, description: Optional[Text] = Unset )
+
+  object InsertTextFormat:
+    given encodable: InsertTextFormat is Json.Encodable =
+      Json.Encodable({ () => Morphology.Whole }): value => (value.ordinal + 1).in[Json]
+
+    // Captures the caller's tactic, which a malformed wire integer raises through.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (InsertTextFormat is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Whole): json => InsertTextFormat.fromOrdinal(json.as[Int] - 1)
+
+  // Whether a completion's text is inserted as it is, or is a snippet with tab stops.
+  enum InsertTextFormat derives Discernible:
+    case PlainText, Snippet
+
+  object CompletionItemTag:
+    given encodable: CompletionItemTag is Json.Encodable =
+      Json.Encodable({ () => Morphology.Whole }): value => (value.ordinal + 1).in[Json]
+
+    // Captures the caller's tactic, which a malformed wire integer raises through.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (CompletionItemTag is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Whole): json => CompletionItemTag.fromOrdinal(json.as[Int] - 1)
+
+  // What an editor is to show of a completion beyond its kind: only that it is deprecated.
+  enum CompletionItemTag derives Discernible:
+    case Deprecated
 
   object CompletionList:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -285,9 +719,104 @@ object Lsp:
       given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
-  case class WorkspaceEdit(changes: Optional[Map[Text, List[TextEdit]]] = Unset)
+  case class WorkspaceEdit
+    ( changes:         Optional[Map[Text, List[TextEdit]]] = Unset,
+      documentChanges: Optional[List[DocumentChange]]      = Unset )
 
-  case class CodeActionContext(diagnostics: List[Diagnostic] = Nil)
+  object OptionalVersionedTextDocumentIdentifier:
+    private case class Wire(uri: Text, version: Optional[Int] = Unset)
+
+    // Written with a `null` for a version which is not known: the protocol has the member
+    // present, and an editor refuses the edit of a document whose identifier lacks it.
+    given encodable: OptionalVersionedTextDocumentIdentifier is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): identifier =>
+        val version: Json =
+          identifier.version.lay(Json.ast(Json.Ast(Json.JsonNull)))(_.in[Json])
+
+        Map(t"uri" -> identifier.uri.in[Json], t"version" -> version).in[Json]
+
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (OptionalVersionedTextDocumentIdentifier is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+        OptionalVersionedTextDocumentIdentifier(wire.uri, wire.version)
+
+  // A document, and the version an edit of it was computed against: an editor whose copy has
+  // moved on refuses the edit and does not misapply it. `Unset` is a document which is not
+  // open, whose text on disk is what is edited.
+  case class OptionalVersionedTextDocumentIdentifier(uri: Text, version: Optional[Int] = Unset)
+
+  case class TextDocumentEdit
+    ( textDocument: OptionalVersionedTextDocumentIdentifier, edits: List[TextEdit] )
+  extends DocumentChange
+
+  case class CreateFileOptions
+    ( overwrite: Optional[Boolean] = Unset, ignoreIfExists: Optional[Boolean] = Unset )
+
+  case class CreateFile
+    ( uri: Text, options: Optional[CreateFileOptions] = Unset, kind: Text = t"create" )
+  extends DocumentChange
+
+  case class RenameFile
+    ( oldUri:  Text,
+      newUri:  Text,
+      options: Optional[CreateFileOptions] = Unset,
+      kind:    Text                        = t"rename" )
+  extends DocumentChange
+
+  case class DeleteFileOptions
+    ( recursive: Optional[Boolean] = Unset, ignoreIfNotExists: Optional[Boolean] = Unset )
+
+  case class DeleteFile
+    ( uri: Text, options: Optional[DeleteFileOptions] = Unset, kind: Text = t"delete" )
+  extends DocumentChange
+
+  object DocumentChange:
+    private case class Probe(kind: Optional[Text] = Unset)
+
+    given encodable: DocumentChange is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }):
+        case edit: TextDocumentEdit => edit.in[Json]
+        case create: CreateFile     => create.in[Json]
+        case rename: RenameFile     => rename.in[Json]
+        case delete: DeleteFile     => delete.in[Json]
+
+    // A file operation names its `kind`; an edit of a document has none.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (DocumentChange is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val kind: Text = json.as[Probe].kind.or(t"")
+
+        if kind == t"create" then json.as[CreateFile]
+        else if kind == t"rename" then json.as[RenameFile]
+        else if kind == t"delete" then json.as[DeleteFile]
+        else json.as[TextDocumentEdit]
+
+  // One step of a `WorkspaceEdit#documentChanges`: the edits of one document, with its
+  // version, or a file made, renamed or deleted. They are applied in the order given.
+  sealed trait DocumentChange
+
+  case class CodeActionContext
+    ( diagnostics: List[Diagnostic]                = Nil,
+      only:        Optional[List[Text]]            = Unset,
+      triggerKind: Optional[CodeActionTriggerKind] = Unset )
+
+  object CodeActionTriggerKind:
+    given encodable: CodeActionTriggerKind is Json.Encodable =
+      Json.Encodable({ () => Morphology.Whole }): value => (value.ordinal + 1).in[Json]
+
+    // Captures the caller's tactic, which a malformed wire integer raises through.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (CodeActionTriggerKind is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Whole): json => CodeActionTriggerKind.fromOrdinal(json.as[Int] - 1)
+
+  // Whether the user asked for code actions, or the editor did of its own accord.
+  enum CodeActionTriggerKind derives Discernible:
+    case Invoked, Automatic
+
 
   object CodeAction:
     // Encoder anchor: derived once here so use sites share it instead of re-deriving.
@@ -303,12 +832,50 @@ object Lsp:
       Json.DecodableDerivation.derived
 
   case class CodeAction
-    ( title: Text,
-      kind:  Optional[Text]          = Unset,
-      edit:  Optional[WorkspaceEdit] = Unset,
-      data:  Optional[Json]          = Unset )
+    ( title:       Text,
+      kind:        Optional[Text]             = Unset,
+      edit:        Optional[WorkspaceEdit]    = Unset,
+      data:        Optional[Json]             = Unset,
+      command:     Optional[Command]          = Unset,
+      diagnostics: Optional[List[Diagnostic]] = Unset,
+      isPreferred: Optional[Boolean]          = Unset )
 
-  case class ParameterInformation(label: Text)
+  object ParameterInformation:
+    private case class Wire(label: Json, documentation: Optional[MarkupContent] = Unset)
+    private given wireEncodable: Wire is Json.Encodable = Json.EncodableDerivation.derived
+
+    // On the wire a label is the parameter's text, or the pair of offsets which mark it within
+    // its signature's label.
+    given encodable: ParameterInformation is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): parameter =>
+        val label: Json = parameter.offsets.lay(parameter.label.in[Json]): (start, end) =>
+          val pair: List[Int] = List(start, end)
+          pair.in[Json]
+
+        Wire(label, parameter.documentation).in[Json]
+
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (ParameterInformation is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+
+        val offsets: Optional[(Int, Int)] =
+          try wire.label.as[List[Int]] match
+            case start :: end :: Nil => (start, end)
+            case _                   => Unset
+          catch case _: Exception => Unset
+
+        val label: Text = if offsets.present then t"" else wire.label.as[Text]
+        ParameterInformation(label, wire.documentation, offsets)
+
+  // One parameter of a signature. `offsets`, where given, are sent in place of the label: the
+  // start and end, in UTF-16 code units of the signature's label, of the parameter within it,
+  // which marks it without an editor having to find the text.
+  case class ParameterInformation
+    ( label:         Text,
+      documentation: Optional[MarkupContent] = Unset,
+      offsets:       Optional[(Int, Int)]    = Unset )
 
   case class SignatureInformation
     ( label:         Text,
@@ -325,7 +892,9 @@ object Lsp:
       Json.DecodableDerivation.derived
 
   case class SignatureHelp
-    ( signatures: List[SignatureInformation] = Nil, activeSignature: Optional[Int] = Unset )
+    ( signatures:      List[SignatureInformation] = Nil,
+      activeSignature: Optional[Int]              = Unset,
+      activeParameter: Optional[Int]              = Unset )
 
   // Highlights, folding and selection
 
@@ -535,27 +1104,76 @@ object Lsp:
 
   // Inlay hints, inline values, linked editing and monikers
 
+  // One part of an inlay hint's label: text which may have a tooltip of its own, a place to go
+  // to (a type's definition, for a hint which shows a type), or a command to run.
+  case class InlayHintLabelPart
+    ( value:    Text,
+      tooltip:  Optional[Text]     = Unset,
+      location: Optional[Location] = Unset,
+      command:  Optional[Command]  = Unset )
+
   object InlayHint:
-    // Encoder anchor: derived once here so use sites share it instead of re-deriving.
-    given encodable: InlayHint is Json.Encodable = Json.EncodableDerivation.derived
+    // The hint as it is on the wire, where `label` is a string or an array of parts.
+    private case class Wire
+      ( position:     Position,
+        label:        Json,
+        kind:         Optional[InlayHintKind] = Unset,
+        tooltip:      Optional[Text]          = Unset,
+        paddingLeft:  Optional[Boolean]       = Unset,
+        paddingRight: Optional[Boolean]       = Unset,
+        data:         Optional[Json]          = Unset )
 
-    given decodable: InlayHint is Json.Decodable =
-      // A pure, throwing instance: the derivation runs under one local throwing tactic (a
-      // local `given`, not the polymorphic `strategies.throwUnsafely`, whose per-summon mint
-      // inside the derivation's field thunks cannot flow into their capture roots), and a
-      // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
-      // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = Tactic.Throw()
-      Json.DecodableDerivation.derived
+    private given wireEncodable: Wire is Json.Encodable = Json.EncodableDerivation.derived
 
+    given encodable: InlayHint is Json.Encodable =
+      Json.Encodable({ () => Morphology.Any }): hint =>
+        val label: Json = hint.parts.lay(hint.label.in[Json])(_.in[Json])
+
+        Wire
+          ( hint.position,
+            label,
+            hint.kind,
+            hint.tooltip,
+            hint.paddingLeft,
+            hint.paddingRight,
+            hint.data )
+
+        . in[Json]
+
+    // A pure, throwing instance, as the derived anchors are. A label which came as parts is
+    // read as both: the parts, and the text they make together.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (InlayHint is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val wire = json.as[Wire]
+
+        val parts: Optional[List[InlayHintLabelPart]] =
+          try wire.label.as[List[InlayHintLabelPart]] catch case _: Exception => Unset
+
+        val label: Text = parts.lay(wire.label.as[Text])(_.map(_.value).join)
+
+        InlayHint
+          ( wire.position,
+            label,
+            wire.kind,
+            wire.tooltip,
+            wire.paddingLeft,
+            wire.paddingRight,
+            wire.data,
+            parts )
+
+  // `parts`, where given, are sent as the label in place of `label`: a hint whose label is
+  // made of parts can link each to a place, as the type in a type hint to its definition.
   case class InlayHint
     ( position:     Position,
       label:        Text,
-      kind:         Optional[InlayHintKind] = Unset,
-      tooltip:      Optional[Text]          = Unset,
-      paddingLeft:  Optional[Boolean]       = Unset,
-      paddingRight: Optional[Boolean]       = Unset,
-      data:         Optional[Json]          = Unset )
+      kind:         Optional[InlayHintKind]            = Unset,
+      tooltip:      Optional[Text]                     = Unset,
+      paddingLeft:  Optional[Boolean]                  = Unset,
+      paddingRight: Optional[Boolean]                  = Unset,
+      data:         Optional[Json]                     = Unset,
+      parts:        Optional[List[InlayHintLabelPart]] = Unset )
 
   object InlineValueContext:
     // Encoder anchor: derived once here so use sites share it instead of re-deriving.
@@ -580,7 +1198,42 @@ object Lsp:
       given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
-  case class InlineValueText(range: Range, text: Text)
+  case class InlineValueText(range: Range, text: Text) extends InlineValue
+
+  // A variable whose value a debugger is to look up and show at `range`: by the name given,
+  // or by the text of the range if none is.
+  case class InlineValueVariableLookup
+    ( range: Range, variableName: Optional[Text] = Unset, caseSensitiveLookup: Boolean = true )
+  extends InlineValue
+
+  // An expression a debugger is to evaluate and show at `range`: the one given, or the text
+  // of the range if none is.
+  case class InlineValueEvaluatableExpression(range: Range, expression: Optional[Text] = Unset)
+  extends InlineValue
+
+  object InlineValue:
+    private case class Probe
+      ( text: Optional[Text] = Unset, caseSensitiveLookup: Optional[Boolean] = Unset )
+
+    given encodable: InlineValue is Json.Encodable = Json.Encodable({ () => Morphology.Any }):
+      case text: InlineValueText                         => text.in[Json]
+      case lookup: InlineValueVariableLookup             => lookup.in[Json]
+      case expression: InlineValueEvaluatableExpression => expression.in[Json]
+
+    // Each is told by a member only it has; an expression is what has neither.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (InlineValue is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Any): json =>
+        val probe = json.as[Probe]
+
+        if probe.text.present then json.as[InlineValueText]
+        else if probe.caseSensitiveLookup.present then json.as[InlineValueVariableLookup]
+        else json.as[InlineValueEvaluatableExpression]
+
+  // What an `inlineValues` handler gives a list of: a text to show as it is, a variable for a
+  // debugger to look up, or an expression for it to evaluate.
+  sealed trait InlineValue
 
   object LinkedEditingRanges:
     // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
@@ -615,7 +1268,34 @@ object Lsp:
       Json.DecodableDerivation.derived
 
   case class DocumentDiagnosticReport
-    ( kind: Text = t"full", resultId: Optional[Text] = Unset, items: List[Diagnostic] = Nil )
+    ( kind:             Text                                          = t"full",
+      resultId:         Optional[Text]                                = Unset,
+      items:            List[Diagnostic]                              = Nil,
+      relatedDocuments: Optional[Map[Text, DocumentDiagnosticReport]] = Unset )
+
+  // The result a client was last given for a document, which it sends back so that a server
+  // may answer that nothing has changed.
+  case class PreviousResultId(uri: Text, value: Text)
+
+  // One document's diagnostics in a `workspace/diagnostic` answer. `kind` is `full`, with
+  // `items`, or `unchanged`, with the `resultId` the client already has.
+  case class WorkspaceDocumentDiagnosticReport
+    ( uri:      Text,
+      version:  Optional[Int]    = Unset,
+      kind:     Text             = t"full",
+      resultId: Optional[Text]   = Unset,
+      items:    List[Diagnostic] = Nil )
+
+  object WorkspaceDiagnosticReport:
+    // Pure and throwing, like the other derivation anchors; see `CompletionItem.decodable`.
+    // Encoder anchor: derived once here so use sites share it instead of re-deriving.
+    given encodable: WorkspaceDiagnosticReport is Json.Encodable = Json.EncodableDerivation.derived
+
+    given decodable: WorkspaceDiagnosticReport is Json.Decodable =
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
+      Json.DecodableDerivation.derived
+
+  case class WorkspaceDiagnosticReport(items: List[WorkspaceDocumentDiagnosticReport] = Nil)
 
   // Workspace
 
@@ -736,7 +1416,33 @@ object Lsp:
       severity: Optional[DiagnosticSeverity] = Unset,
       code:     Optional[Text]               = Unset,
       source:   Optional[Text]               = Unset,
-      message:  Text )
+      message:  Text,
+      relatedInformation: Optional[List[DiagnosticRelatedInformation]] = Unset,
+      tags:               Optional[List[DiagnosticTag]]                = Unset,
+      codeDescription:    Optional[CodeDescription]                    = Unset,
+      data:               Optional[Json]                               = Unset )
+
+  // Another place a diagnostic concerns, with what is to be said of it there.
+  case class DiagnosticRelatedInformation(location: Location, message: Text)
+
+  // Where a diagnostic's code is explained: the address of a rule's page.
+  case class CodeDescription(href: Text)
+
+  object DiagnosticTag:
+    given encodable: DiagnosticTag is Json.Encodable =
+      Json.Encodable({ () => Morphology.Whole }): value => (value.ordinal + 1).in[Json]
+
+    // Captures the caller's tactic, which a malformed wire integer raises through.
+    given decodable: (tactic: Tactic[Json.Error])
+    =>  ( (DiagnosticTag is Json.Decodable)^{tactic} ) =
+
+      Json.Decodable(Morphology.Whole): json => DiagnosticTag.fromOrdinal(json.as[Int] - 1)
+
+  // How an editor is to render the code a diagnostic covers: faded, for what is unused, or
+  // struck through, for what is deprecated.
+  enum DiagnosticTag derives Discernible:
+    case Unnecessary, Deprecated
+
 
   case class MessageActionItem(title: Text)
 
@@ -879,6 +1585,84 @@ object Lsp:
   enum FileChangeType:
     case Created, Changed, Deleted
 
+  // The lines of a text: the one account of where each begins and ends, and of how a protocol
+  // position and an offset into the text are each found from the other. It is what an open
+  // document reads its positions by, and is public so that a text which is not an open
+  // document — one as it was last saved, or as it was some versions ago — is read by the same
+  // rules. Offsets are in UTF-16 code units, which is both the protocol's default position
+  // encoding and the unit of `Text`'s underlying characters, so nothing is transcoded. Lines are
+  // delimited by `\n`, `\r\n` or `\r`, per the protocol.
+  object Lines:
+    def apply(text: Text): Lines =
+      // The first line starts at offset 0; each line ending is that line's end, and adds the
+      // next line's start. The last line ends where the text does.
+      val starts = Scroll[Int]()
+      val ends = Scroll[Int]()
+      starts.append(0)
+      val string: String = text.s
+      var next: Int = 0
+
+      while next < string.length do
+        val char = string.charAt(next)
+
+        if char == '\n' then
+          ends.append(next)
+          starts.append(next + 1)
+        else if char == '\r' then
+          ends.append(next)
+          if next + 1 < string.length && string.charAt(next + 1) == '\n' then next += 1
+          starts.append(next + 1)
+
+        next += 1
+
+      ends.append(string.length)
+      new Lines(text, starts.freeze, ends.freeze)
+
+  final class Lines private (val text: Text, starts: Array[Int]^{}, ends: Array[Int]^{}):
+    def count: Int = starts.length
+
+    // The offset of a protocol position, clamped (as the protocol requires) to the text: a
+    // line beyond the end resolves to the end of the text, and a character beyond the end of
+    // its line resolves to the end of that line, which is before its terminator and not after
+    // it: an editor does send a character past a line's end, and one taken into the next line
+    // would have a range which ends there remove the line break.
+    def offset(position: Position): Ordinal = offset0(position).z
+
+    // The position of an offset, which is clamped to the text. An offset within a line's
+    // terminator is a character past that line's end.
+    def position(offset: Ordinal): Position = position0(offset.n0)
+
+    // The content of a line, without its terminator.
+    def line(number: Int): Optional[Text] =
+      if number < 0 || number >= starts.length then Unset else
+        // The index is below `starts.length`, by the test before it; there is one end for
+        // each start.
+        text.segment(starts.readUnchecked(number).z till ends.readUnchecked(number).z)
+
+    // The text within a protocol range. The end is no earlier than the start.
+    def apply(range: Range): Text =
+      val start = offset0(range.start)
+      val end = java.lang.Math.max(offset0(range.end), start)
+      text.segment(start.z till end.z)
+
+    private[exegesis] def offset0(position: Position): Int =
+      if position.line < 0 then 0
+      else if position.line >= starts.length then text.length
+      else
+        // Each index read is below `starts.length`, by the tests before it; there is one end
+        // for each start.
+        val start = starts.readUnchecked(position.line)
+        val limit = ends.readUnchecked(position.line)
+
+        java.lang.Math.min(start + java.lang.Math.max(position.character, 0), limit)
+
+    private[exegesis] def position0(offset: Int): Position =
+      val point = java.lang.Math.min(java.lang.Math.max(offset, 0), text.length)
+      var line: Int = starts.length - 1
+      // `line` falls from the last index, and never below zero.
+      while line > 0 && starts.readUnchecked(line) > point do line -= 1
+      Position(line, point - starts.readUnchecked(line))
+
   object Document:
     private[exegesis] def state(uri: Text, language: Text, version: Int, text: Text): State =
       State(uri, language, version, text)
@@ -891,76 +1675,42 @@ object Lsp:
     private[exegesis] class State
       ( val uri: Text, val language: Text, val version: Int, val text: Text ):
 
-      // Offsets of the first character of each line. Lines are delimited by `\n`, `\r\n` or `\r`,
-      // per the protocol.
-      lazy val lineStarts: Array[Int]^{} =
-        // The first line starts at offset 0; each line ending adds the next line's start.
-        val buffer = Scroll[Int]()
-        buffer.append(0)
-        val string: String = text.s
-        var next: Int = 0
-
-        while next < string.length do
-          val char = string.charAt(next)
-
-          if char == '\n' then buffer.append(next + 1)
-          else if char == '\r' then
-            if next + 1 < string.length && string.charAt(next + 1) == '\n' then next += 1
-            buffer.append(next + 1)
-
-          next += 1
-
-        buffer.freeze
-
-      // The offset of a protocol position, clamped (as the protocol requires) to the document: a
-      // line beyond the end resolves to the end of the text, and a character beyond the end of
-      // its line resolves to the end of that line.
-      def offset(position: Position): Int =
-        val starts = lineStarts
-
-        if position.line < 0 then 0
-        else if position.line >= starts.length then text.length
-        else
-          val start = starts.readUnchecked(position.line)
-
-          // Each index read is below `starts.length`, by the tests before it.
-          val limit =
-            if position.line + 1 >= starts.length then text.length
-            else starts.readUnchecked(position.line + 1)
-
-          java.lang.Math.min(start + java.lang.Math.max(position.character, 0), limit)
-
-      def position(offset: Int): Position =
-        val starts = lineStarts
-        var line: Int = starts.length - 1
-        // `line` falls from the last index, and never below zero.
-        while line > 0 && starts.readUnchecked(line) > offset do line -= 1
-        Position(line, offset - starts.readUnchecked(line))
+      // The line index is built once, when it is first asked for.
+      lazy val lines: Lines = Lines(text)
 
       // Applies a `didChange` batch in order: a ranged event splices at UTF-16 offsets; an
-      // unranged event replaces the whole text, so full-sync clients work unchanged.
-      // The chain runs on the stdlib view with an explicit match rather than umbrella `each` and
-      // `let`/`or`: extension resolution inside a lambda typed under the enclosing call's live
-      // type variables crashes the compiler (the `wildApprox` assertion; scala/scala3#24824).
-      def edit(version: Int, changes: List[TextDocumentContentChangeEvent]): State =
+      // unranged event replaces the whole text, so full-sync clients work unchanged. With the
+      // state it makes, each change is given as the edit it was, in offsets of the text before
+      // that change: the text a range was written against, which is gone once it is applied.
+      def edit(version: Int, changes: List[TextDocumentContentChangeEvent])
+      :   (State, List[Document.Edit]) =
+
         var state: State = this
+        var edits: List[Document.Edit] = Nil
 
         changes.each: change =>
           change.range match
             case range: Range =>
               val string = state.text.s
-              val start = state.offset(range.start)
-              val end = java.lang.Math.max(state.offset(range.end), start)
+              val start = state.lines.offset0(range.start)
+              val end = java.lang.Math.max(state.lines.offset0(range.end), start)
 
               val spliced =
                 (string.substring(0, start).nn + change.text.s + string.substring(end).nn).tt
 
+              edits = Document.Edit(start.z, end.z, change.text) :: edits
               state = State(uri, language, state.version, spliced)
 
             case _ =>
+              edits = Document.Edit(Prim, state.text.length.z, change.text) :: edits
               state = State(uri, language, state.version, change.text)
 
-        State(uri, language, version, state.text)
+        (State(uri, language, version, state.text), edits.reverse)
+
+    // One change to a text, as the offsets it was made at: `text` stands where the characters
+    // from `start` up to, and not including, `end` were, in UTF-16 code units of the text
+    // before the change.
+    case class Edit(start: Ordinal, end: Ordinal, text: Text) derives Discernible
 
   // A live view of one open document, lent to a handler for the duration of one dispatch. The
   // handle is a capability, so it cannot leave the handler's scope; the `Text` values it returns
@@ -971,37 +1721,24 @@ object Lsp:
     def language: Text = state.language
     def version: Int = state.version
     def text: Text = state.text
-    def lineCount: Int = state.lineStarts.length
+    def lineCount: Int = state.lines.count
+
+    // The line index of the document as it is: a pure value, which may leave the handler.
+    def lines: Lines = state.lines
 
     // The content of a line, without its terminator.
-    def line(number: Int): Optional[Text] =
-      val starts = state.lineStarts
-
-      if number < 0 || number >= starts.length then Unset else
-        def terminal(char: Char): Boolean = char == '\n' || char == '\r'
-        val string = state.text.s
-        val start = starts.readUnchecked(number)
-
-        val end =
-          if number + 1 >= starts.length then string.length else starts.readUnchecked(number + 1)
-
-        var limit = end
-        while limit > start && terminal(string.charAt(limit - 1)) do limit -= 1
-        string.substring(start, limit).nn.tt
+    def line(number: Int): Optional[Text] = state.lines.line(number)
 
     // The text within a protocol range.
-    def apply(range: Range): Text =
-      val start = state.offset(range.start)
-      val end = java.lang.Math.max(state.offset(range.end), start)
-      state.text.segment(start.z till end.z)
+    def apply(range: Range): Text = state.lines(range)
 
-    def offset(position: Position): Ordinal = state.offset(position).z
-    def position(offset: Ordinal): Position = state.position(offset.n0)
+    def offset(position: Position): Ordinal = state.lines.offset(position)
+    def position(offset: Ordinal): Position = state.lines.position(offset)
 
     // The word (a run of letters, digits and underscores) under the given position, if any.
     def word(position: Position): Optional[Text] =
       val string = state.text.s
-      val point = state.offset(position)
+      val point = state.lines.offset0(position)
       def wordChar(char: Char): Boolean = char.alphanumeric || char == '_'
       var start: Int = point
       while start > 0 && wordChar(string.charAt(start - 1)) do start -= 1
@@ -1009,7 +1746,7 @@ object Lsp:
       while end < string.length && wordChar(string.charAt(end)) do end += 1
       if start == end then Unset else string.substring(start, end).nn.tt
 
-    def fullRange: Range = Range(Position(0, 0), state.position(state.text.length))
+    def fullRange: Range = Range(Position(0, 0), state.lines.position0(state.text.length))
 
   // The workspace facade lent to every handler: read access to the open-document store and to
   // the details the client reported at initialization, plus the client handle for sending
@@ -1023,6 +1760,44 @@ object Lsp:
     def root: Optional[Text] = session.initiation().rootUri
     def folders: List[Folder] = session.initiation().folders
     def clientCapabilities: Json = session.initiation().capabilities
+
+    // What the client said it can do, read by the protocol's names for it.
+    def capabilities: ClientCapabilities = ClientCapabilities(session.initiation().capabilities)
+
+    // The request this handler serves, if it serves one on a task of its own: found once, when
+    // the handle is made, on the thread which serves it.
+    private val request: Optional[LspSession.Request] = session.current
+
+    // Whether the client has cancelled the request this handler serves. It has then been
+    // answered `RequestCancelled`, and what the handler returns is not sent, so a handler
+    // which finds it cancelled may return whatever is cheapest.
+    def cancelled: Boolean = request.lay(false)(_.cancelled)
+
+    // Has the action run when the request is cancelled, or now if it has been already: the
+    // place to tell whatever the handler waits on to stop. It runs on the thread which reads
+    // the client, after the handler may have returned, so it holds no capability: it offers
+    // to a promise, or sets a flag, which whatever the handler waits on is watching.
+    def onCancel(action: () -> Unit): Unit = request.let(_.abandon(action))
+
+    // The tokens the client sent with the request, on which it will take progress and partial
+    // results; `Unset` if it sent none.
+    def workDoneToken: Optional[Json] = request.let(_.workDoneToken)
+    def partialResultToken: Optional[Json] = request.let(_.partialResultToken)
+
+    // Reports the progress of the request on its token, and says whether there was one to
+    // report it on.
+    def progress(value: WorkDoneProgress): Boolean =
+      workDoneToken.lay(false): token =>
+        session.client0.progress(token, value.in[Json])
+        true
+
+    // Sends part of the request's result on its token, and says whether there was one. What
+    // is sent this way is not sent again in the result: a handler which has sent it all
+    // returns an empty one.
+    def partial[result: Encodable in Json](result: result): Boolean =
+      partialResultToken.lay(false): token =>
+        session.client0.progress(token, result.in[Json])
+        true
     def trace: Optional[Text] = session.trace0()
     def client: Lsp.Client^{this} = session.client0
 
@@ -1060,12 +1835,26 @@ object Lsp:
   type Ambient1[payload, result] =
     (payload: payload, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result
 
+  type Negotiator = (ClientCapabilities, ServerCapabilities) => ServerCapabilities
+
+  type Ambient2[payload1, payload2, result] =
+    ( payload1:  payload1,
+      payload2:  payload2,
+      workspace: Workspace^,
+      emit:      Emit[Lsp.Error]^ )
+    ?=> result
+
   // The handler signature of each feature, named for its registration combinator.
 
   type ReadyHandler = Ambient[Unit]
   type TerminatingHandler = Ambient[Unit]
   type OpenedHandler = Focused[Unit]
-  type ChangedHandler = Focused1[List[TextDocumentContentChangeEvent] aka "changes", Unit]
+  type ChangedHandler =
+    Focused2
+      [ List[TextDocumentContentChangeEvent] aka "changes",
+        List[Document.Edit] aka "edits",
+        Unit ]
+
   type SavedHandler = Focused1[Optional[Text] aka "savedText", Unit]
   type ClosedHandler = Focused[Unit]
   type SavingHandler = Focused1[TextDocumentSaveReason aka "reason", Unit]
@@ -1075,7 +1864,7 @@ object Lsp:
   type CompleteHandler =
     Focused2[Position aka "position", Optional[CompletionContext] aka "context", CompletionList]
 
-  type DefinitionHandler = Focused1[Position aka "position", List[Location]]
+  type DefinitionHandler = Focused1[Position aka "position", List[Target]]
 
   type ReferencesHandler =
     Focused2[Position aka "position", Boolean aka "includeDeclaration", List[Location]]
@@ -1088,9 +1877,9 @@ object Lsp:
     Focused2[Range aka "range", CodeActionContext aka "context", List[CodeAction]]
 
   type SignatureHelpHandler = Focused1[Position aka "position", Optional[SignatureHelp]]
-  type DeclarationHandler = Focused1[Position aka "position", List[Location]]
-  type TypeDefinitionHandler = Focused1[Position aka "position", List[Location]]
-  type ImplementationHandler = Focused1[Position aka "position", List[Location]]
+  type DeclarationHandler = Focused1[Position aka "position", List[Target]]
+  type TypeDefinitionHandler = Focused1[Position aka "position", List[Target]]
+  type ImplementationHandler = Focused1[Position aka "position", List[Target]]
   type DocumentHighlightsHandler = Focused1[Position aka "position", List[DocumentHighlight]]
   type FoldingRangesHandler = Focused[List[FoldingRange]]
   type SelectionRangesHandler = Focused1[List[Position] aka "positions", List[SelectionRange]]
@@ -1129,7 +1918,7 @@ object Lsp:
   type InlayHintsHandler = Focused1[Range aka "range", List[InlayHint]]
 
   type InlineValuesHandler =
-    Focused2[Range aka "range", InlineValueContext aka "context", List[InlineValueText]]
+    Focused2[Range aka "range", InlineValueContext aka "context", List[InlineValue]]
 
   type LinkedEditingRangeHandler = Focused1[Position aka "position", Optional[LinkedEditingRanges]]
   type MonikersHandler = Focused1[Position aka "position", List[Moniker]]
@@ -1139,6 +1928,12 @@ object Lsp:
       [ Optional[Text] aka "identifier",
         Optional[Text] aka "previousResultId",
         DocumentDiagnosticReport ]
+
+  type WorkspaceDiagnosticsHandler =
+    Ambient2
+      [ Optional[Text] aka "identifier",
+        List[PreviousResultId] aka "previousResultIds",
+        WorkspaceDiagnosticReport ]
 
   type WorkspaceSymbolsHandler = Ambient1[Text aka "query", List[WorkspaceSymbol]]
   type CommandHandler = Ambient1[Optional[List[Json]] aka "arguments", Optional[Json]]
@@ -1209,6 +2004,13 @@ object Lsp:
   inline def item[item](using item: item aka "item"): item = item()
   inline def context[context](using context: context aka "context"): context = context()
   inline def changes[changes](using changes: changes aka "changes"): changes = changes()
+  inline def edits[edits](using edits: edits aka "edits"): edits = edits()
+
+  inline def previousResultIds
+    ( using previousResultIds: List[PreviousResultId] aka "previousResultIds" )
+  :   List[PreviousResultId] =
+
+    previousResultIds()
   inline def files[files](using files: files aka "files"): files = files()
 
   // Registration combinators, callable only where a registry is in scope: within the block given
@@ -1380,6 +2182,14 @@ object Lsp:
     registry.diagnostics0 = Lsp.Registry.Slot[DiagnosticsHandler](handler)
     registry.diagnosticOptions0 = options
 
+  // The diagnostics of the whole workspace, which a client pulls where `diagnostics` answers
+  // for one document. Registering it is what advertises `workspaceDiagnostics`, whether or not
+  // `diagnostics` is registered too.
+  def workspaceDiagnostics(handler: WorkspaceDiagnosticsHandler)(using registry: Lsp.Registry^)
+  :   Unit =
+
+    registry.workspaceDiagnostics0 = Lsp.Registry.Slot[WorkspaceDiagnosticsHandler](handler)
+
   def workspaceSymbols(handler: WorkspaceSymbolsHandler)(using registry: Lsp.Registry^): Unit =
     registry.workspaceSymbols0 = Lsp.Registry.Slot[WorkspaceSymbolsHandler](handler)
 
@@ -1455,9 +2265,28 @@ object Lsp:
 
     registry.adjust0 = adjust
 
+  // Decides the capabilities when `initialize` arrives, which is the first time a server knows
+  // what its client can do, and may be the first time it knows what it can do itself: one
+  // which answers from other processes can say only then which of them are running. The
+  // adjuster is given what the client sent and the capabilities derived from the
+  // registrations (after `capabilities`' adjuster, if there is one), and what it returns is
+  // what the server advertises. It may read whatever is in its scope.
+  def negotiate(adjust: Negotiator)(using registry: Lsp.Registry^): Unit =
+    registry.negotiate0 = Lsp.Registry.Slot[Negotiator](adjust)
+
   // The JSON-RPC dispatcher for an arbitrary implementation of the `Lsp` trait: the low-level
   // escape hatch, and the routing used by `listen`.
   def dispatcher(server: Lsp): Json => Optional[Json] = Lsp.Dispatch(server)
+
+  // A request made of the peer, whose refusal is raised as an `Lsp.Error`: a fault it reports
+  // as an error response arrives as a `JsonRpc.Error` carrying the wire code, which is exactly
+  // the vocabulary of `Lsp.Error.Reason`; a code outside the standard set is reported as
+  // `Internal`, with the peer's own message as the detail.
+  private[exegesis] def asked[result](block: => result)(using Tactic[Lsp.Error]): result =
+    try block catch case error: JsonRpc.Error =>
+      abort:
+        Lsp.Error
+          ( error.code.let(Lsp.Error.reason(_)).or(Lsp.Error.Reason.Internal), error.detail )
 
   // The method a message names, or `Unset` if it names none — which marks it a response.
   private[exegesis] def method(json: Json): Optional[Text] = envelope(json).method
@@ -1525,11 +2354,26 @@ object Lsp:
     def progress(token: Json, value: Json): Unit = ()
     def cancel(id: Json): Unit = ()
 
-    // The requests a server makes of its client — `workspace/applyEdit`,
-    // `workspace/configuration`, `window/showMessageRequest`, `client/registerCapability`, and
-    // whatever else a particular server asks for. These are passed raw, rather than modelled: the
-    // set is open, and a client that does not advertise a capability is not asked. `Unset` answers
-    // with JSON `null`, which a server must tolerate for a capability its client never claimed.
+    // The requests a server makes of its client which are modelled, each answered when its
+    // method returns: a token made for progress, capabilities claimed and withdrawn, a refresh
+    // of what the client shows (`semanticTokens`, `inlayHint`, `codeLens`, `diagnostic` or
+    // `inlineValue`), an edit to apply, and settings asked for.
+    def createProgress(token: Json): Unit = ()
+    def register(registrations: List[Registration]): Unit = ()
+    def unregister(unregistrations: List[Unregistration]): Unit = ()
+    def refresh(shown: Text): Unit = ()
+
+    def applyEdit(label: Optional[Text], edit: WorkspaceEdit): ApplyWorkspaceEditResult =
+      ApplyWorkspaceEditResult(false, t"this client applies no edits")
+
+    def configuration(items: List[ConfigurationItem]): List[Json] =
+      items.map { item => Json.ast(Json.Ast(Json.JsonNull)) }
+
+    // Any request a server makes of its client, raw: asked first, for every request, and
+    // answering for those which are not modelled (`window/showMessageRequest`, and whatever
+    // else a particular server asks for). `Unset` leaves a modelled request to its method
+    // above, and answers any other with JSON `null`, which a server must tolerate for a
+    // capability its client never claimed.
     def request(method: Text, params: Json): Optional[Json] = Unset
 
     // Every message the server sends, before the session routes it to the handlers above.
@@ -1599,7 +2443,7 @@ object Lsp:
       val dispatch: Json ->{caps.any.only[anticipation.Durable]} Optional[Json] =
         JsonRpc.serve[Lsp.Client](inbound)
 
-      val notifications: List[Text] = JsonRpc.methods[Lsp.Client]
+      val modelled: List[Text] = JsonRpc.methods[Lsp.Client]
 
       // A single writer, so writes never interleave. The observer sees the encoded body, not the
       // framing, matching `listen`.
@@ -1630,13 +2474,20 @@ object Lsp:
           safely(message.as[Json]).let: json =>
             if listener.intercept(json) then Unset
             else Lsp.method(json).lay(dispatch(json)): method =>
-              // A method this client models is dispatched to the listener's handler; anything else
-              // is a request the server makes of its client, which the listener answers, or a
-              // notification it is free to ignore.
-              if notifications.has(method) then dispatch(json) else Lsp.requestId(json).let: id =>
-                val params: Json = Lsp.params(json)
-                val answer = listener.request(method, params).or(Json.ast(Json.Ast(Unset)))
-                connection.put(JsonRpc.Response("2.0", answer, id).in[Json])
+              // A notification this client models is dispatched to the listener's handler, and
+              // any other is ignored; a request is answered.
+              val id: Optional[Json] = Lsp.requestId(json)
+
+              val raw: Optional[Json] =
+                id.let { _ => listener.request(method, Lsp.params(json)) }
+
+              // A request the listener answered raw is answered so; one which is modelled
+              // is answered by the listener's method for it; any other, with `null`.
+              id.lay(if modelled.has(method) then dispatch(json) else Unset): id =>
+                if raw.absent && modelled.has(method) then dispatch(json).let(connection.put)
+                else
+                  val answer = raw.or(Json.ast(Json.Ast(Unset)))
+                  connection.put(JsonRpc.Response("2.0", answer, id).in[Json])
 
         relent()
 
@@ -1780,11 +2631,47 @@ object Lsp:
 
     val session: LspSession^ = LspSession(registry, name, version)
 
-    // The session is confined by its own type and the dispatch closures are locals of this
-    // method, so sealing the reference the generated dispatchers hold is sound; the macro cannot
-    // take a capability-typed splice.
+    // The session is confined by its own type, and this reference to it and the dispatch
+    // closures are locals of this method, so sealing it is sound; the macro cannot take a
+    // capability-typed splice, and a task which serves a request may capture only what is
+    // durable. What the tasks touch of the session is made for more than one thread: the store
+    // of documents, the outgoing channel, and a fault slot for each request.
     // [quote-wall] dispatch macro cannot take capability-typed splice
-    val dispatch: Json => Optional[Json] = Lsp.Dispatch(caps.unsafe.unsafeAssumePure(session))
+    val served: LspSession^{} = caps.unsafe.unsafeAssumePure(session)
+    val dispatch: Lsp.Dispatch.Served = Lsp.Dispatch(served)
+
+    // The whole service of one message: its dispatch, and the conclusion which makes a fault
+    // of its handler's the response.
+    def answer(json: Json): Unit =
+      val response: Optional[Json] =
+        try dispatch(json) catch
+          case error: Json.Error =>
+            JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+
+          case error: Exception =>
+            JsonRpc.failure(-32603, t"Internal error", requestId(json))
+
+      served.conclude(json, response).let(served.put)
+
+    // The requests being served, each on a task of its own, by the text of its id: the task,
+    // which is waited for when the input ends, and what the request is served with, which is
+    // what a cancellation of it reaches.
+    val pending: proscenium.Registry.Shared[Text, (Task[Unit], LspSession.Request)] =
+      proscenium.Registry.Shared()
+
+    // The service of a request on its task. Its answer is put unless its cancellation has
+    // answered it already.
+    def serve(request: LspSession.Request, json: Json): Unit =
+      val response: Optional[Json] =
+        try dispatch(json) catch
+          case error: Json.Error =>
+            JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+
+          case error: Exception =>
+            JsonRpc.failure(-32603, t"Internal error", requestId(json))
+
+      val concluded: Optional[Json] = served.conclude(json, response)
+      if request.settle() then concluded.let(served.put)
 
     // The writer drains the channel and frames each message onto stdout. The observer sees the
     // encoded body, not the framing, so both directions read alike in a log.
@@ -1801,27 +2688,56 @@ object Lsp:
 
       relent()
 
-    LspTransport.pump(summon[Stdio].in.source[Data], observer.or(Observer.Silent)): message =>
-      safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, t"Parse error"))):
-        json =>
-          val response: Optional[Json] =
-            try dispatch(json) catch
-              case error: Json.Error =>
-                JsonRpc.failure(-32602, t"Invalid params", requestId(json))
+    // A notification is served here, on the reader, in the order it arrived, so that a
+    // document's text is always what the editor last said. A request is served on a task of
+    // its own, with the document it names as it is now, and the reader reads on: a handler
+    // which is slow holds nothing behind it, and its reply is written when it is ready. The
+    // loop ends when the session has been told to exit, before another message is waited for.
+    LspTransport.pumpWhile(summon[Stdio].in.source[Data], observer.or(Observer.Silent)):
+      message =>
+        safely(message.as[Json]).lay(session.put(JsonRpc.failure(-32700, t"Parse error"))):
+          json =>
+            if session.admit(json) then
+              // A cancellation is not dispatched: it finds the request it names, if that is
+              // still being served, and gives it up.
+              val cancelled: Optional[Json] = session.cancellation(json)
 
-              case error: Exception =>
-                JsonRpc.failure(-32603, t"Internal error", requestId(json))
+              if cancelled.present then cancelled.let: id =>
+                pending(_.at(id.encode)).let { (_, request) => session.cancel(request, id) }
 
-          session.conclude(json, response).let(session.put)
+              else if !session.concurrent(json) then answer(json) else
+                val key: Text = identifier(json).let(_.encode).or(t"")
+                val request: LspSession.Request = session.request(json)
 
-    writer.cancel()
+                // The task waits to be recorded before it starts, so that it is not taken
+                // from the record before it is in it.
+                val recorded: Promise[Unit] = Promise()
+
+                val task: Task[Unit] = async:
+                  recorded.attend()
+
+                  try served.within(request)(serve(request, json))
+                  finally pending(_.remove(key))
+
+                pending(_(key) = (task, request))
+                recorded.offer(())
+
+        !session.ended
+
+    // The requests still being served are waited for, and then the channel is ended, not the
+    // writer: it finishes once it has written what was already put, so a reply which was
+    // queued when the input ended is not lost.
+    pending(_.snapshot()).values.each { (task, _) => task.attend() }
+    session.stop()
+    writer.attend()
 
   // LspClient → Lsp.Client
   // The methods a Language Server may call back on its client. As with synesthesia's `Mcp.Client`,
   // these are the server-to-client half of the protocol; the implementation is generated by the
-  // `JsonRpc` `client` macro. Only notifications are exposed (no requests), since a request handler
-  // runs on the same thread that reads the client's responses, and a synchronous round-trip from
-  // within a handler would deadlock.
+  // `JsonRpc` `client` macro. A request waits for the client's answer, which the thread that
+  // reads the client delivers: so a request may be made from the handler of a request, which
+  // runs on a task of its own, and from any other task, but not from the handler of a
+  // notification, which runs on that thread and would wait for itself.
   //
   // The wire methods are public, not protected, because the trait serves both directions: a server
   // *calls* them through the generated proxy, and a client *implements* them to receive them,
@@ -1859,6 +2775,40 @@ object Lsp:
     @rpc
     def `$/cancelRequest`(id: Json): Unit
 
+    // The requests. One which the protocol answers with nothing returns the `null` it was
+    // answered with, since a method which returns `Unit` is a notification.
+
+    @rpc
+    def `window/workDoneProgress/create`(token: Json): Json
+
+    @rpc
+    def `client/registerCapability`(registrations: List[Registration]): Json
+
+    // The parameter's name is the protocol's, misspelling and all.
+    @rpc
+    def `client/unregisterCapability`(unregisterations: List[Unregistration]): Json
+
+    @rpc
+    def `workspace/semanticTokens/refresh`(): Json
+
+    @rpc
+    def `workspace/inlayHint/refresh`(): Json
+
+    @rpc
+    def `workspace/codeLens/refresh`(): Json
+
+    @rpc
+    def `workspace/diagnostic/refresh`(): Json
+
+    @rpc
+    def `workspace/inlineValue/refresh`(): Json
+
+    @rpc
+    def `workspace/applyEdit`(label: Optional[Text], edit: WorkspaceEdit): ApplyWorkspaceEditResult
+
+    @rpc
+    def `workspace/configuration`(items: List[ConfigurationItem]): List[Json]
+
     def publishDiagnostics(uri: Text, diagnostics: List[Diagnostic]): Unit =
       `textDocument/publishDiagnostics`(uri, Unset, diagnostics)
 
@@ -1867,7 +2817,58 @@ object Lsp:
     def telemetry(params: Json): Unit = `telemetry/event`(params)
     def logTrace(message: Text): Unit = `$/logTrace`(message, Unset)
     def progress(token: Json, value: Json): Unit = `$/progress`(token, value)
+    def progress(token: Json, value: WorkDoneProgress): Unit = `$/progress`(token, value.in[Json])
     def cancelRequest(id: Json): Unit = `$/cancelRequest`(id)
+
+    // Each request returns when the client has answered it, and raises the client's refusal as
+    // an `Lsp.Error`.
+
+    // Has the client make a token, on which progress of work no request asked for is then
+    // reported: a build, a test run.
+    def createProgress(token: Json)(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`window/workDoneProgress/create`(token))
+
+    // Claims capabilities, and withdraws them: for what a server can do only once something it
+    // relies on has started, and no longer when that has stopped.
+    def register(registrations: Registration*)(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`client/registerCapability`(registrations))
+
+    def unregister(unregistrations: Unregistration*)(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`client/unregisterCapability`(unregistrations))
+
+    // Has the client ask again for what it shows, when something changed which it did not
+    // cause.
+    def refreshSemanticTokens()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/semanticTokens/refresh`())
+
+    def refreshInlayHints()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/inlayHint/refresh`())
+
+    def refreshCodeLenses()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/codeLens/refresh`())
+
+    def refreshDiagnostics()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/diagnostic/refresh`())
+
+    def refreshInlineValues()(using Tactic[Lsp.Error]): Unit =
+      Lsp.asked(`workspace/inlineValue/refresh`())
+
+    // Has the client apply an edit, as a command which edits must, and says whether it did.
+    // Two methods, not one with a default: a call which leaves a default out binds its
+    // receiver to a value first, and a client handle read from a workspace may not be bound to
+    // one.
+    def applyEdit(edit: WorkspaceEdit)(using Tactic[Lsp.Error]): ApplyWorkspaceEditResult =
+      Lsp.asked(`workspace/applyEdit`(Unset, edit))
+
+    def applyEdit(edit: WorkspaceEdit, label: Text)(using Tactic[Lsp.Error])
+    :   ApplyWorkspaceEditResult =
+
+      Lsp.asked(`workspace/applyEdit`(label, edit))
+
+    // The client's settings for each item, in the items' order; `null` for one it has none
+    // for.
+    def configuration(items: ConfigurationItem*)(using Tactic[Lsp.Error]): List[Json] =
+      Lsp.asked(`workspace/configuration`(items))
 
   // LspConnection → Lsp.Connection
   // The client's half of a Language Server exchange: the handle an editor — or a proxy — holds on a
@@ -1922,11 +2923,7 @@ object Lsp:
     // A fault the server reports as an error response arrives as a `JsonRpc.Error` carrying the
     // wire code, which is exactly the vocabulary of `Lsp.Error.Reason`; a code outside the standard
     // set is reported as `Internal`, with the server's own message as the detail.
-    private def ask[result](block: => result)(using Tactic[Lsp.Error]): result =
-      try block catch case error: JsonRpc.Error =>
-        abort:
-          Lsp.Error
-            ( error.code.let(Lsp.Error.reason(_)).or(Lsp.Error.Reason.Internal), error.detail )
+    private def ask[result](block: => result)(using Tactic[Lsp.Error]): result = Lsp.asked(block)
 
     // The raw seam: sends a message exactly as given, without minting an id or awaiting an answer.
     // A proxy forwards through it, so that the editor's own request ids — and the methods this
@@ -1988,7 +2985,14 @@ object Lsp:
 
       ask(language.`textDocument/completion`(Lsp.TextDocumentIdentifier(uri), position, context))
 
+    // Each navigation gives the places alone; `definitionLinks` and its like give what the
+    // server sent, which for a `LocationLink` says more.
     def definition(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error]): List[Lsp.Location] =
+      definitionLinks(uri, position).map(_.location)
+
+    def definitionLinks(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
+    :   List[Lsp.Target] =
+
       ask(language.`textDocument/definition`(Lsp.TextDocumentIdentifier(uri), position))
 
     def references(uri: Text, position: Lsp.Position, declaration: Boolean = true)
@@ -2028,15 +3032,30 @@ object Lsp:
     def declaration(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
     :   List[Lsp.Location] =
 
+      declarationLinks(uri, position).map(_.location)
+
+    def declarationLinks(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
+    :   List[Lsp.Target] =
+
       ask(navigation.`textDocument/declaration`(Lsp.TextDocumentIdentifier(uri), position))
 
     def typeDefinition(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
     :   List[Lsp.Location] =
 
+      typeDefinitionLinks(uri, position).map(_.location)
+
+    def typeDefinitionLinks(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
+    :   List[Lsp.Target] =
+
       ask(navigation.`textDocument/typeDefinition`(Lsp.TextDocumentIdentifier(uri), position))
 
     def implementation(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
     :   List[Lsp.Location] =
+
+      implementationLinks(uri, position).map(_.location)
+
+    def implementationLinks(uri: Text, position: Lsp.Position)(using Tactic[Lsp.Error])
+    :   List[Lsp.Target] =
 
       ask(navigation.`textDocument/implementation`(Lsp.TextDocumentIdentifier(uri), position))
 
@@ -2070,6 +3089,13 @@ object Lsp:
     def search(query: Text)(using Tactic[Lsp.Error]): List[Lsp.WorkspaceSymbol] =
       ask(workspace.`workspace/symbol`(query))
 
+    def workspaceDiagnostics
+      ( identifier: Optional[Text] = Unset, previous: List[Lsp.PreviousResultId] = Nil )
+      ( using Tactic[Lsp.Error] )
+    :   Lsp.WorkspaceDiagnosticReport =
+
+      ask(workspace.`workspace/diagnostic`(identifier, previous))
+
     def execute(command: Text, arguments: List[Json] = Nil)(using Tactic[Lsp.Error])
     :   Optional[Json] =
 
@@ -2086,8 +3112,12 @@ object Lsp:
   // method (a JSON-RPC response, which carries no method, is handled by any dispatcher, so the
   // first suffices).
   object Dispatch:
+    // A dispatcher holds nothing but what is durable, which is what lets a task which serves
+    // a request call it.
+    type Served = Json ->{caps.any.only[anticipation.Durable]} Optional[Json]
+
     private object lifecycleRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Lifecycle](server)
 
     // Materialized here because the `JsonRpc.serve` macro's `Expr.summon` cannot
@@ -2099,30 +3129,30 @@ object Lsp:
       scala.compiletime.summonInline[List[Lsp.SelectionRange] is Encodable in Json]
 
     private object languageRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Language](server)
 
     private object navigationRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Navigation](server)
 
     private object editingRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Editing](server)
 
     private object advancedRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Advanced](server)
 
     private object workspaceRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Workspace](server)
 
     private object resolveRoute:
-      def apply(server: Lsp): Json => Optional[Json] =
+      def apply(server: Lsp): Served =
         JsonRpc.serve[Protocol.Resolve](server)
 
-    def apply(server: Lsp): Json => Optional[Json] =
+    def apply(server: Lsp): Served =
       import dynamicAccess.dynamicJson
 
       // Each expansion is bound to a bare local, and the routing is an if-chain over locals
@@ -2148,8 +3178,9 @@ object Lsp:
       json =>
         val method: Optional[Text] = safely(json.method.as[Text])
 
-        // A message with no method is a response, which any dispatcher handles; an unknown
-        // method is dropped.
+        // A message with no method is a response, which any dispatcher handles. A request for
+        // a method which is not modelled is answered `MethodNotFound`, since its sender is
+        // waiting; a notification of one may not be answered, and is dropped.
         method.lay(lifecycle(json)): method =>
           if lifecycleMethods.has(method) then lifecycle(json)
           else if languageMethods.has(method) then language(json)
@@ -2158,7 +3189,9 @@ object Lsp:
           else if advancedMethods.has(method) then advanced(json)
           else if workspaceMethods.has(method) then workspace(json)
           else if resolveMethods.has(method) then resolve(json)
-          else Unset
+          else Lsp.identifier(json).let: id =>
+            val reason = Lsp.Error.Reason.MethodNotFound
+            JsonRpc.failure(reason.code, t"the method $method is not known to this server", id)
 
   // LspError → Lsp.Error
   object Error:
@@ -2326,6 +3359,7 @@ object Lsp:
     var monikers0: AnyRef | Null = null
 
     var diagnostics0: AnyRef | Null = null
+    var workspaceDiagnostics0: AnyRef | Null = null
 
     var diagnosticOptions0: Optional[DiagnosticOptions] = Unset
 
@@ -2368,6 +3402,7 @@ object Lsp:
     var resolveWorkspaceSymbol0: AnyRef | Null = null
 
     var adjust0: Optional[ServerCapabilities -> ServerCapabilities] = Unset
+    var negotiate0: AnyRef | Null = null
 
     private def flag(registered: AnyRef | Null): Optional[Boolean] =
       if registered == null then Unset else true
@@ -2385,6 +3420,44 @@ object Lsp:
     // when its handler was registered, so the declaration can never disagree with the
     // implementation. Options a capability needs beyond mere presence were given at registration.
     // The `adjust` escape hatch, if registered, is applied last.
+    // What is advertised of pulled diagnostics: the options `diagnostics` was registered with,
+    // and the workspace's if `workspaceDiagnostics` was registered, with or without it.
+    private def diagnosticOptions: Optional[DiagnosticOptions] =
+      val document: Optional[DiagnosticOptions] = flag(diagnostics0).let(_ => diagnosticOptions0)
+
+      if workspaceDiagnostics0 == null then document else
+        document.lay(DiagnosticOptions(Unset, false, true))(_.copy(workspaceDiagnostics = true))
+
+    // A file operation is advertised for every file, since a handler was registered for the
+    // operation and not for some files.
+    private def operation(registered: AnyRef | Null): Optional[FileOperationRegistrationOptions] =
+      flag(registered).let: _ =>
+        FileOperationRegistrationOptions(List(FileOperationFilter(FileOperationPattern(t"**/*"))))
+
+    private def workspaceCapabilities: Optional[WorkspaceServerCapabilities] =
+      val operations: Optional[FileOperationOptions] =
+        val options =
+          FileOperationOptions
+            ( didCreate  = operation(createdFiles0),
+              willCreate = operation(creatingFiles0),
+              didRename  = operation(renamedFiles0),
+              willRename = operation(renamingFiles0),
+              didDelete  = operation(deletedFiles0),
+              willDelete = operation(deletingFiles0) )
+
+        val any: Boolean =
+          options.didCreate.present || options.willCreate.present || options.didRename.present
+          || options.willRename.present || options.didDelete.present || options.willDelete.present
+
+        if any then options else Unset
+
+      val folders: Optional[WorkspaceFoldersServerCapabilities] =
+        flag(foldersChanged0).let: _ =>
+          WorkspaceFoldersServerCapabilities(supported = true, changeNotifications = true)
+
+      if operations.absent && folders.absent then Unset
+      else WorkspaceServerCapabilities(folders, operations)
+
     def capabilities: ServerCapabilities = adjusted:
       ServerCapabilities
         ( textDocumentSync                 = TextDocumentSyncKind.Incremental,
@@ -2398,7 +3471,13 @@ object Lsp:
           documentSymbolProvider           = flag(documentSymbols0),
           documentFormattingProvider       = flag(format0),
           renameProvider                   = flag(rename0),
+          renameOptions                    = flag(rename0).let: _ =>
+                                               flag(prepareRename0).let: prepare =>
+                                                 RenameOptions(prepareProvider = prepare),
           codeActionProvider               = flag(codeActions0),
+          codeActionOptions                = flag(codeActions0).let: _ =>
+                                               flag(resolveCodeAction0).let: resolve =>
+                                                 CodeActionOptions(resolveProvider = resolve),
           signatureHelpProvider            = flag(signatureHelp0).let: _ =>
                                                SignatureHelpOptions
                                                 ( triggers(signatureHelpTriggers0) ),
@@ -2423,14 +3502,30 @@ object Lsp:
                                                SemanticTokensOptions
                                                 ( legend,
                                                   range = flag(semanticTokensRange0),
-                                                  full  = flag(semanticTokens0) ),
+                                                  full  = flag(semanticTokens0),
+                                                  delta = flag(semanticTokensDelta0) ),
           inlayHintProvider                = flag(inlayHints0),
+          inlayHintOptions                 = flag(inlayHints0).let: _ =>
+                                               flag(resolveInlayHint0).let: resolve =>
+                                                 InlayHintOptions(resolveProvider = resolve),
           inlineValueProvider              = flag(inlineValues0),
           linkedEditingRangeProvider       = flag(linkedEditingRange0),
           monikerProvider                  = flag(monikers0),
-          diagnosticProvider               = flag(diagnostics0).let(_ => diagnosticOptions0),
+          diagnosticProvider               = diagnosticOptions,
           workspaceSymbolProvider          = flag(workspaceSymbols0),
-          executeCommandProvider           = commandOptions )
+          workspaceSymbolOptions           = flag(workspaceSymbols0).let: _ =>
+                                               flag(resolveWorkspaceSymbol0).let: resolve =>
+                                                 WorkspaceSymbolOptions(resolveProvider = resolve),
+          executeCommandProvider           = commandOptions,
+          positionEncoding                 = t"utf-16",
+          workspace                        = workspaceCapabilities,
+          textDocumentSyncOptions          = TextDocumentSyncOptions
+                                               ( openClose         = true,
+                                                 change            = TextDocumentSyncKind.Incremental,
+                                                 willSave          = flag(saving0),
+                                                 willSaveWaitUntil = flag(savingEdits0),
+                                                 save              = flag(saved0).let: _ =>
+                                                                       SaveOptions() ) )
 
   // LspProxy → Lsp.Proxy
   object Proxy:
@@ -2559,9 +3654,11 @@ object Lsp:
         // it.
         session.open(server)
 
-        // On its own task, because it may await what it asks, and the loop below must not wait for
-        // it: an editor's first request arrives before a server has finished starting up.
-        val startup = if connected0 == null then null else async(relent(connected0.nn()))
+        // Started once the editor's `initialized` has been passed on, since a server answers
+        // nothing but `initialize` before it has been initialized. On its own task, because it
+        // may await what it asks, and the loop below must not wait for it: an editor's next
+        // request arrives before a server has answered.
+        var startup: (Task[Unit] & Cancellable) | Null = null
 
         try LspTransport.pump(stdio.in.source[Data], observer.or(Lsp.Observer.Silent)): message =>
           safely(message.as[Json]).let: json =>
@@ -2571,6 +3668,9 @@ object Lsp:
               def forward(message: Json): Unit =
                 id.let: id => pending(id.encode) = method
                 server.send(message)
+
+                if connected0 != null && startup == null && method == t"initialized"
+                then startup = async(relent(connected0.nn()))
 
               if outbound0 == null then forward(json) else
                 outbound0.nn(method, json) match
@@ -2744,7 +3844,7 @@ object Lsp:
       @rpc
       def `textDocument/definition`
         ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-      :   List[Lsp.Location]
+      :   List[Lsp.Target]
 
       @rpc
       def `textDocument/references`
@@ -2784,17 +3884,17 @@ object Lsp:
       @rpc
       def `textDocument/declaration`
         ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-      :   List[Lsp.Location]
+      :   List[Lsp.Target]
 
       @rpc
       def `textDocument/typeDefinition`
         ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-      :   List[Lsp.Location]
+      :   List[Lsp.Target]
 
       @rpc
       def `textDocument/implementation`
         ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-      :   List[Lsp.Location]
+      :   List[Lsp.Target]
 
       @rpc
       def `textDocument/documentHighlight`
@@ -2907,7 +4007,7 @@ object Lsp:
         ( textDocument: Lsp.TextDocumentIdentifier,
           range:        Lsp.Range,
           context:      Lsp.InlineValueContext )
-      :   List[Lsp.InlineValueText]
+      :   List[Lsp.InlineValue]
 
       @rpc
       def `textDocument/linkedEditingRange`
@@ -2929,6 +4029,11 @@ object Lsp:
 
       @rpc
       def `workspace/symbol`(query: Text): List[Lsp.WorkspaceSymbol]
+
+      @rpc
+      def `workspace/diagnostic`
+        ( identifier: Optional[Text], previousResultIds: List[Lsp.PreviousResultId] )
+      :   Lsp.WorkspaceDiagnosticReport
 
       @rpc
       def `workspace/executeCommand`(command: Text, arguments: Optional[List[Json]]): Optional[Json]

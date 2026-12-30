@@ -216,6 +216,31 @@ object atomicMacros:
             recognised and it need never be allocated
           """
 
+  // The operand of a `+` or `-` at the width of an `Atomic.Int`. `_ + 'a'` chooses the `+` which
+  // takes a `Char`, so the operand is not always an `Int`, and is widened as the primitive
+  // would widen it.
+  private def intOperand(operand: Term)(using Quotes): Term of Int =
+    val tpe = operand.tpe.widen
+
+    if tpe <:< Type[Int] then operand.narrow[Int]
+    else if tpe <:< Type[Short] then
+      val value = operand.narrow[Short]
+      '{$value.toInt}.term
+    else if tpe <:< Type[Byte] then
+      val value = operand.narrow[Byte]
+      '{$value.toInt}.term
+    else if tpe <:< Type[Char] then
+      val value = operand.narrow[Char]
+      '{$value.toInt}.term
+    else operand.narrow[Int]
+
+  // Likewise at the width of an `Atomic.Long`: `_ + 1` chooses `Long`'s `+(Int)`, and its
+  // operand is an `Int`.
+  private def longOperand(operand: Term)(using Quotes): Term of Long =
+    if operand.tpe.widen <:< Type[Long] then operand.narrow[Long] else
+      val value = intOperand(operand)
+      '{$value.toLong}.term
+
   def int
     ( atomic:     Term of juca.AtomicInteger,
       transition: Term of (? <: Int => Int),
@@ -231,14 +256,14 @@ object atomicMacros:
         if prior then '{$atomic.getAndSet($value)} else '{$atomic.set($value); $value}
 
       case Shape.Increase(operand) =>
-        val value = operand.narrow[Int]
+        val value = intOperand(operand)
 
         if literalOne(operand)
         then if prior then '{$atomic.getAndIncrement()} else '{$atomic.incrementAndGet()}
         else if prior then '{$atomic.getAndAdd($value)} else '{$atomic.addAndGet($value)}
 
       case Shape.Decrease(operand) =>
-        val value = operand.narrow[Int]
+        val value = intOperand(operand)
 
         if literalOne(operand)
         then if prior then '{$atomic.getAndDecrement()} else '{$atomic.decrementAndGet()}
@@ -283,14 +308,14 @@ object atomicMacros:
         if prior then '{$atomic.getAndSet($value)} else '{$atomic.set($value); $value}
 
       case Shape.Increase(operand) =>
-        val value = operand.narrow[Long]
+        val value = longOperand(operand)
 
         if literalOne(operand)
         then if prior then '{$atomic.getAndIncrement()} else '{$atomic.incrementAndGet()}
         else if prior then '{$atomic.getAndAdd($value)} else '{$atomic.addAndGet($value)}
 
       case Shape.Decrease(operand) =>
-        val value = operand.narrow[Long]
+        val value = longOperand(operand)
 
         if literalOne(operand)
         then if prior then '{$atomic.getAndDecrement()} else '{$atomic.decrementAndGet()}

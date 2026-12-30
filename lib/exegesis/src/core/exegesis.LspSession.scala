@@ -41,6 +41,7 @@ import fulminate.*
 import gossamer.*
 import jacinta.*
 import obligatory.*
+import parasite.*
 import rudiments.*
 import vacuous.*
 
@@ -62,25 +63,86 @@ private[exegesis] object LspSession:
       capabilities: Json                     = Json.ast(Json.Ast(Unset)),
       folders:      List[Lsp.Folder]         = Nil )
 
+  // Where a session is in its life: a server answers nothing but `initialize` until it has
+  // been initialized, and nothing at all once it has been shut down.
+  private[exegesis] enum Phase:
+    case Fresh, Serving, Closing, Ended
+
   private[exegesis] class Cell:
     // [aliased-graph] fault var in pure-data Cell
     @scala.caps.unsafe.untrackedCaptures
     private[exegesis] var fault: Optional[Lsp.Error] = Unset
 
+  // The parameters of a request, read only for the document it concerns, if it names one.
+  // and for the tokens it would have its progress and its partial results reported on.
+  private[exegesis] case class Concern
+    ( textDocument:       Optional[Lsp.TextDocumentIdentifier] = Unset,
+      workDoneToken:      Optional[Json]                       = Unset,
+      partialResultToken: Optional[Json]                       = Unset )
+
+  // The parameters of `$/cancelRequest`: the id of the request which is to be given up.
+  private[exegesis] case class Cancellation(id: Json)
+
+  // What is to be done when a request is cancelled. It is kept past the handler which gave it,
+  // and is run on the thread which reads, so it holds no capability: it offers to a promise,
+  // or sets a flag, which whatever the handler waits on is watching.
+  private[exegesis] class Abandonment(action: () -> Unit):
+    def apply(): Unit = action()
+
+  // What one request is served with, on the task which serves it: a fault slot of its own, and
+  // the document it names as it was when the request was read. The reader makes it, before it
+  // reads on, so nothing which is read while the request is served changes what its handler
+  // sees.
+  private[exegesis] class Request
+    ( val uri:                Optional[Text],
+      val state:              Optional[Lsp.Document.State],
+      val workDoneToken:      Optional[Json] = Unset,
+      val partialResultToken: Optional[Json] = Unset ):
+
+    val cell: Cell = Cell()
+
+    // Whether the request has been answered: by its handler's result, or by its cancellation,
+    // whichever came first. The other is then not sent.
+    private val settled: java.util.concurrent.atomic.AtomicBoolean =
+      java.util.concurrent.atomic.AtomicBoolean(false)
+
+    // Whether it has been cancelled, with what is to be done if it has not been yet: `Unset`
+    // once it has.
+    private val abandonments: Atomic.Ref[Optional[List[Abandonment]]] = Atomic.Ref(List())
+
+    def settle(): Boolean = settled.compareAndSet(false, true)
+    def cancelled: Boolean = abandonments().absent
+
+    // Runs the action when the request is cancelled: now, if it has been already.
+    def abandon(action: () -> Unit): Unit =
+      val abandonment: Abandonment = Abandonment(action)
+      val kept: Boolean = abandonments.since(_.let(abandonment :: _)).present
+      if !kept then action()
+
+    // Marks the request cancelled and tells whoever asked to be told, once.
+    def cancel(): Unit =
+      abandonments.ere(_ => Unset).let: abandonments =>
+        abandonments.reverse.each(_())
+
   // Building the session consumes the registry and freezes it: nothing can register once
   // serving begins.
   private[exegesis] def apply
     ( consume registry: Lsp.Registry^, name: Text, version: Optional[Text] )
+    ( using Monitor )
   :   LspSession^ =
 
     new LspSession(caps.freeze(registry), name, version)
 
+// The monitor is the one the session's requests of its client wait under.
 private[exegesis] class LspSession private
   ( handlers: Lsp.Registry^{}, name: Text, version: Optional[Text] )
+  ( using Monitor )
 extends Lsp, caps.ExclusiveCapability:
   import Lsp.*
 
-  // The store: pure, mutable data, touched only by the single-threaded dispatch loop.
+  // The store: pure, mutable data, written by the reader alone, as each notification arrives,
+  // and read by it and by the tasks which serve requests. A document's state is an immutable
+  // value, so a task which has read one keeps the text it read.
   private val states: proscenium.Registry.Shared[Text, Document.State] =
     proscenium.Registry.Shared()
 
@@ -90,6 +152,74 @@ extends Lsp, caps.ExclusiveCapability:
   // captures only the cell: were it to capture the session, it would overlap with the workspace
   // handle lent alongside it, which separation checking rejects.
   private val fault0: LspSession.Cell = LspSession.Cell()
+
+  // The request this thread is serving, if it is a task which serves one. A request's handler
+  // runs on a thread of its own, from the dispatcher's call to the handler's return, so what is
+  // particular to the request is found by the thread: its fault slot, and its document. The
+  // reader, which serves the notifications, has none, and uses the session's own.
+  private val serving: ThreadLocal[LspSession.Request | Null] = ThreadLocal()
+
+  private def cell: LspSession.Cell =
+    val request = serving.get
+    if request == null then fault0 else request.cell
+
+  // The document a handler is lent: for a request, the one read with it, whatever has been
+  // read since; for a notification, the one in the store.
+  private def stateOf(uri: Text): Optional[Document.State] =
+    val request = serving.get
+
+    if request != null && request.uri.let(_ == uri).or(false) then request.state
+    else states(_.at(uri))
+
+  // Whether a message is a request to be served on a task of its own: one which has an id and
+  // a method, but for `initialize` and `shutdown`, which change what may be read next and so
+  // are served where they are read.
+  private[exegesis] def concurrent(json: Json): Boolean =
+    val envelope = Lsp.envelope(json)
+
+    envelope.id.present && envelope.method.let: method =>
+      method != t"initialize" && method != t"shutdown"
+
+    . or(false)
+
+  // Made on the reader, when a request is read: the document it names, if it names one, as
+  // the store has it now.
+  private[exegesis] def request(json: Json): LspSession.Request =
+    val concern: LspSession.Concern =
+      safely(Lsp.params(json).as[LspSession.Concern]).or(LspSession.Concern())
+
+    val uri: Optional[Text] = concern.textDocument.let(_.uri)
+
+    LspSession.Request
+      ( uri,
+        uri.let { uri => states(_.at(uri)) },
+        concern.workDoneToken,
+        concern.partialResultToken )
+
+  // The request this thread is serving, for the workspace handle its handler is lent.
+  private[exegesis] def current: Optional[LspSession.Request] = Optional(serving.get)
+
+  // Gives a request up, when the client says it no longer wants the answer: the client is
+  // answered `RequestCancelled` now, unless the handler has answered already, and whatever the
+  // handler asked to be told is told. The handler's own result, when it comes, is not sent.
+  private[exegesis] def cancel(request: LspSession.Request, id: Json): Unit =
+    if request.settle() then
+      val reason = Lsp.Error.Reason.RequestCancelled
+      put(JsonRpc.failure(reason.code, reason.communicate.text, id))
+
+    request.cancel()
+
+  // The id a `$/cancelRequest` names, as the text requests are recorded by; `Unset` for any
+  // other message.
+  private[exegesis] def cancellation(json: Json): Optional[Json] =
+    Lsp.envelope(json).method.let: method =>
+      if method != t"$$/cancelRequest" then Unset
+      else safely(Lsp.params(json).as[LspSession.Cancellation]).let(_.id)
+
+  // Runs the block as the service of a request, on the thread which serves it.
+  private[exegesis] def within[result](request: LspSession.Request)(block: => result): result =
+    serving.set(request)
+    try block finally serving.remove()
 
   // What the client reported at initialization, kept as one immutable value so that a handler
   // on another thread reads all of it or none of it.
@@ -104,20 +234,59 @@ extends Lsp, caps.ExclusiveCapability:
   // to handlers through the workspace handle.
   private[exegesis] val client0: Lsp.Client = this.client
 
+  private val phase: Atomic.Ref[LspSession.Phase] = Atomic.Ref(LspSession.Phase.Fresh)
+
+  // Whether `exit` has arrived, which ends the loop that serves this session.
+  private[exegesis] def ended: Boolean = phase() match
+    case LspSession.Phase.Ended => true
+    case _                      => false
+
+  // Whether a message is to be dispatched, by the session's phase. A request which is not is
+  // answered here: `ServerNotInitialized` before `initialize`, and `InvalidRequest` after
+  // `shutdown`, or for a second `initialize`. A notification which is not is dropped, as the
+  // protocol has it, but for `exit`, which is taken in any phase. A response has no method and
+  // is always let through.
+  private[exegesis] def admit(json: Json): Boolean =
+    val envelope = Lsp.envelope(json)
+
+    def refuse(reason: Lsp.Error.Reason, details: Text): Boolean =
+      envelope.id.let: id =>
+        put(JsonRpc.failure(reason.code, details, id))
+
+      false
+
+    envelope.method.lay(true): method =>
+      if method == t"exit" then true else phase() match
+        case LspSession.Phase.Fresh =>
+          method == t"initialize"
+          || refuse(Lsp.Error.Reason.ServerNotInitialized, t"the server has not been initialized")
+
+        case LspSession.Phase.Serving =>
+          method != t"initialize"
+          || refuse(Lsp.Error.Reason.InvalidRequest, t"the server has already been initialized")
+
+        case _ =>
+          refuse(Lsp.Error.Reason.InvalidRequest, t"the server has been shut down")
+
   private[exegesis] def fault(): Optional[Lsp.Error] =
-    val result = fault0.fault
-    fault0.fault = Unset
+    val slot = cell
+    val result = slot.fault
+    slot.fault = Unset
     result
 
   private[exegesis] def uris: List[Text] = states(_.keys).to[List]
 
   // The fault-aware conclusion of one dispatch: a fault recorded by the handler pre-empts its
   // result — for a request it becomes the error response, echoing the request's id; for a
-  // notification, which may not be answered, it is reported through `window/logMessage`.
+  // notification, which may not be answered, it is reported through `window/logMessage`. A
+  // notification which nothing was registered to hear is not a fault, and is not reported.
   private[exegesis] def conclude(json: Json, response: Optional[Json]): Optional[Json] =
     fault().lay(response): fault =>
       Lsp.requestId(json).lay:
-        client0.logMessage(fault.response)
+        fault.reason match
+          case Lsp.Error.Reason.MethodNotFound => ()
+          case _                               => client0.logMessage(fault.response)
+
         Unset
 
       .apply: id => JsonRpc.failure(fault.reason.code, fault.response, id)
@@ -129,38 +298,46 @@ extends Lsp, caps.ExclusiveCapability:
   private def space(): Workspace^{this, caps.any} = Workspace(this)
 
   private def emitter(): Emit[Lsp.Error]^{caps.any} =
-    val cell = fault0
+    val slot = cell
 
-    Emit[Lsp.Error]: fault => cell.fault = fault
+    Emit[Lsp.Error]: fault => slot.fault = fault
 
   private def missing[result](uri: Text, default: result): result =
-    fault0.fault = Lsp.Error(Lsp.Error.Reason.InvalidParams, t"the document $uri is not open")
+    cell.fault = Lsp.Error(Lsp.Error.Reason.InvalidParams, t"the document $uri is not open")
+    default
+
+  // Nothing was registered for the method: its capability was not advertised, so a client which
+  // asks all the same is told so, and not given an empty answer it could mistake for a result.
+  private def unhandled[result](default: result): result =
+    cell.fault =
+      Lsp.Error(Lsp.Error.Reason.MethodNotFound, t"the server does not handle this method")
+
     default
 
   // Invocation helpers: one per handler shape. Each looks up the handler (`null` means
-  // unregistered, so the wire default is returned, as before), mints the per-dispatch handles,
+  // unregistered, which is recorded as a `MethodNotFound` fault), mints the per-dispatch handles,
   // and applies the handler with its tagged payloads. A document-scoped request for a document
   // that is not open records an `InvalidParams` fault. The registry's slots are an erased rim,
   // so each helper restores the handler's type with a single, annotated cast; the annotation
   // also stops the context-function value being applied at the definition.
 
   private def focused0[result](uri: Text)(default: result)(handler: AnyRef | Null): result =
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Focused[result] =
         Universal.cast[Lsp.Registry.Slot[Focused[result]]](handler).value
 
-      states(_.at(uri)).lay(missing(uri, default)): state =>
+      stateOf(uri).lay(missing(uri, default)): state =>
         invoke(using Document(state), space(), emitter())
 
   private def focused1[payload, result](uri: Text)(default: result)(handler: AnyRef | Null)
     ( payload: payload )
   :   result =
 
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Focused1[payload, result] =
         Universal.cast[Lsp.Registry.Slot[Focused1[payload, result]]](handler).value
 
-      states(_.at(uri)).lay(missing(uri, default)): state =>
+      stateOf(uri).lay(missing(uri, default)): state =>
         invoke(using payload, Document(state), space(), emitter())
 
   private def focused2[payload1, payload2, result](uri: Text)(default: result)
@@ -168,11 +345,11 @@ extends Lsp, caps.ExclusiveCapability:
     ( payload1: payload1, payload2: payload2 )
   :   result =
 
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Focused2[payload1, payload2, result] =
         Universal.cast[Lsp.Registry.Slot[Focused2[payload1, payload2, result]]](handler).value
 
-      states(_.at(uri)).lay(missing(uri, default)): state =>
+      stateOf(uri).lay(missing(uri, default)): state =>
         invoke(using payload1, payload2, Document(state), space(), emitter())
 
   private def focused3[payload1, payload2, payload3, result](uri: Text)(default: result)
@@ -180,16 +357,16 @@ extends Lsp, caps.ExclusiveCapability:
     ( payload1: payload1, payload2: payload2, payload3: payload3 )
   :   result =
 
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Focused3[payload1, payload2, payload3, result] =
         Universal.cast[Lsp.Registry.Slot[Focused3[payload1, payload2, payload3, result]]](handler)
         . value
 
-      states(_.at(uri)).lay(missing(uri, default)): state =>
+      stateOf(uri).lay(missing(uri, default)): state =>
         invoke(using payload1, payload2, payload3, Document(state), space(), emitter())
 
   private def ambient0[result](default: result)(handler: AnyRef | Null): result =
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Ambient[result] =
         Universal.cast[Lsp.Registry.Slot[Ambient[result]]](handler).value
 
@@ -199,11 +376,21 @@ extends Lsp, caps.ExclusiveCapability:
     ( payload: payload )
   :   result =
 
-    if handler == null then default else
+    if handler == null then unhandled(default) else
       val invoke: Ambient1[payload, result] =
         Universal.cast[Lsp.Registry.Slot[Ambient1[payload, result]]](handler).value
 
       invoke(using payload, space(), emitter())
+
+  private def ambient2[payload1, payload2, result](default: result)(handler: AnyRef | Null)
+    ( payload1: payload1, payload2: payload2 )
+  :   result =
+
+    if handler == null then unhandled(default) else
+      val invoke: Ambient2[payload1, payload2, result] =
+        Universal.cast[Lsp.Registry.Slot[Ambient2[payload1, payload2, result]]](handler).value
+
+      invoke(using payload1, payload2, space(), emitter())
 
   // The JSON-RPC wire methods, dispatched by `Lsp.Dispatch`.
 
@@ -220,15 +407,29 @@ extends Lsp, caps.ExclusiveCapability:
       LspSession.Initiation
         ( processId, clientInfo, locale, rootUri, capabilities, workspaceFolders.or(Nil) )
 
-    InitializeResult(handlers.capabilities, ServerInfo(name, version))
+    phase() = LspSession.Phase.Serving
+
+    // Decided now, when what the client can do is first known: the capabilities the
+    // registrations imply, as `negotiate`'s adjuster would have them.
+    val derived: ServerCapabilities = handlers.capabilities
+
+    val advertised: ServerCapabilities =
+      if handlers.negotiate0 == null then derived else
+        Universal.cast[Lsp.Registry.Slot[Negotiator]](handlers.negotiate0).value
+          ( ClientCapabilities(capabilities), derived )
+
+    InitializeResult(advertised, ServerInfo(name, version))
 
   def initialized(): Unit = ambient0(())(handlers.ready0)
 
+  // A server need not register anything to be told it is shutting down: the request is answered
+  // whether or not it has.
   def shutdown(): Json =
-    ambient0(())(handlers.terminating0)
+    if handlers.terminating0 != null then ambient0(())(handlers.terminating0)
+    phase() = LspSession.Phase.Closing
     ().in[Json]
 
-  def exit(): Unit = ()
+  def exit(): Unit = phase() = LspSession.Phase.Ended
 
   def `textDocument/didOpen`(textDocument: TextDocumentItem): Unit =
     val state =
@@ -245,10 +446,18 @@ extends Lsp, caps.ExclusiveCapability:
   :   Unit =
 
     val changes0: List[TextDocumentContentChangeEvent] aka "changes" = contentChanges.aka["changes"]
-    states(_.at(textDocument.uri)).let: state =>
-      val edited = state.edit(textDocument.version, contentChanges)
-      states(_(textDocument.uri) = edited)
-    focused1(textDocument.uri)(())(handlers.changed0)(changes0)
+
+    // The edits are found while the changes are applied, which is the only time the text each
+    // was made against exists.
+    val edits: List[Document.Edit] =
+      states(_.at(textDocument.uri)).lay(Nil): state =>
+        val (edited, edits) = state.edit(textDocument.version, contentChanges)
+        states(_(textDocument.uri) = edited)
+        edits
+
+    val edits0: List[Document.Edit] aka "edits" = edits.aka["edits"]
+
+    focused2(textDocument.uri)(())(handlers.changed0)(changes0, edits0)
 
   def `textDocument/didSave`(textDocument: TextDocumentIdentifier, text: Optional[Text]): Unit =
     val savedText0: Optional[Text] aka "savedText" = text.aka["savedText"]
@@ -280,7 +489,7 @@ extends Lsp, caps.ExclusiveCapability:
     focused1(textDocument.uri)(Unset)(handlers.hover0)(position0)
 
   def `textDocument/definition`(textDocument: TextDocumentIdentifier, position: Position)
-  :   List[Location] =
+  :   List[Target] =
 
     val position0: Position aka "position" = position.aka["position"]
 
@@ -336,21 +545,21 @@ extends Lsp, caps.ExclusiveCapability:
     focused1(textDocument.uri)(Unset)(handlers.signatureHelp0)(position0)
 
   def `textDocument/declaration`(textDocument: TextDocumentIdentifier, position: Position)
-  :   List[Location] =
+  :   List[Target] =
 
     val position0: Position aka "position" = position.aka["position"]
 
     focused1(textDocument.uri)(Nil)(handlers.declaration0)(position0)
 
   def `textDocument/typeDefinition`(textDocument: TextDocumentIdentifier, position: Position)
-  :   List[Location] =
+  :   List[Target] =
 
     val position0: Position aka "position" = position.aka["position"]
 
     focused1(textDocument.uri)(Nil)(handlers.typeDefinition0)(position0)
 
   def `textDocument/implementation`(textDocument: TextDocumentIdentifier, position: Position)
-  :   List[Location] =
+  :   List[Target] =
 
     val position0: Position aka "position" = position.aka["position"]
 
@@ -503,7 +712,7 @@ extends Lsp, caps.ExclusiveCapability:
 
   def `textDocument/inlineValue`
     ( textDocument: TextDocumentIdentifier, range: Range, context: InlineValueContext )
-  :   List[InlineValueText] =
+  :   List[InlineValue] =
 
     val range0: Range aka "range" = range.aka["range"]
     val context0: InlineValueContext aka "context" = context.aka["context"]
@@ -539,6 +748,18 @@ extends Lsp, caps.ExclusiveCapability:
     focused2(textDocument.uri)(DocumentDiagnosticReport())(handlers.diagnostics0)
       ( identifier0, previousResultId0 )
 
+  def `workspace/diagnostic`
+    ( identifier: Optional[Text], previousResultIds: List[PreviousResultId] )
+  :   WorkspaceDiagnosticReport =
+
+    val identifier0: Optional[Text] aka "identifier" = identifier.aka["identifier"]
+
+    val previousResultIds0: List[PreviousResultId] aka "previousResultIds" =
+      previousResultIds.aka["previousResultIds"]
+
+    ambient2(WorkspaceDiagnosticReport())(handlers.workspaceDiagnostics0)
+      ( identifier0, previousResultIds0 )
+
   def `workspace/symbol`(query: Text): List[WorkspaceSymbol] =
     val query0: Text aka "query" = query.aka["query"]
 
@@ -553,7 +774,7 @@ extends Lsp, caps.ExclusiveCapability:
     val slot = seek(handlers.commands0, command)
 
     if slot != null then ambient1(Unset)(slot)(arguments0) else
-      fault0.fault =
+      cell.fault =
         Lsp.Error(Lsp.Error.Reason.InvalidParams, t"the command $command is not registered")
 
       Unset

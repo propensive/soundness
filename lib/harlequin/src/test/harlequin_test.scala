@@ -85,7 +85,16 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
 
       test(m"a token inspects with all of its state"):
         Token(t"val", Accent.Keyword).inspect
-      . assert(_ == Text("Token(text:t\"val\" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)"))
+      . assert: shown =>
+          shown == Text("Token(text:t\"val\" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)")
+
+      test(m"a name inspects with its sort and its qualities"):
+        Token
+          ( t"proof", Accent.Term, role = Token.Role.Binding, sort = Token.Sort.Val,
+            qualities = Set(Token.Quality.Local, Token.Quality.Erased) )
+        . inspect
+      . assert: shown =>
+          shown == Text("Token(text:t\"proof\" ╱ accent:Term ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:｢Binding｣ ╱ sort:｢Val｣ ╱ qualities:｢Erased, Local｣)")
 
     test(m"tokenized highlighting attaches no type metadata"):
       Scala.highlight(snippet).lines.to[List].flat.map(_.meta).sift[Token.Meta]
@@ -271,6 +280,205 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
         tagOf(t"val scene = stage.map { lights => lights }", t"lights")
       . assert(_ == (t"term", t"binding"))
 
+    // What a name is, and the modifiers it has, are read from the parse alone: no compilation
+    // is configured for any of these. `sortOf` and `qualitiesOf` read the first token spelt as
+    // `word`.
+    def tokensOf(source: Text)(using Highlight): List[Token] =
+      Scala.highlight(source).lines.to[List].flat
+
+    def sortOf(source: Text, word: Text)(using Highlight): Text =
+      tokensOf(source).seek(_.text == word).let(_.sort).lay(t"")(_.show)
+
+    // The qualities of the first token spelt as `word`, in the order of their declaration.
+    def shown(token: Token): Text =
+      Token.Quality.all.filter(token.qualities.has(_)).map(_.show).join(t" ")
+
+    def qualitiesOf(source: Text, word: Text)(using Highlight): Text =
+      tokensOf(source).seek(_.text == word).lay(t"")(shown)
+
+    suite(m"Sorts"):
+      test(m"each name of a package clause is a package"):
+        val source = t"package verona.feud\nclass Feud"
+        (sortOf(source, t"verona"), sortOf(source, t"feud"))
+      . assert(_ == (t"package", t"package"))
+
+      test(m"a class is a class, and its type parameter a type parameter"):
+        val source = t"class Feud[house](val heir: house)"
+        (sortOf(source, t"Feud"), sortOf(source, t"house"))
+      . assert(_ == (t"class", t"typeparameter"))
+
+      test(m"a trait is a trait"):
+        sortOf(t"trait Oath", t"Oath")
+      . assert(_ == t"trait")
+
+      test(m"an enumeration is an enum"):
+        sortOf(t"enum Faction:\n  case Montague, Capulet", t"Faction")
+      . assert(_ == t"enum")
+
+      test(m"each of the cases an enumeration lists together is an enum case"):
+        val source = t"enum Faction:\n  case Montague, Capulet"
+        (sortOf(source, t"Montague"), sortOf(source, t"Capulet"))
+      . assert(_ == (t"enumcase", t"enumcase"))
+
+      test(m"a case with parameters is an enum case"):
+        sortOf(t"enum Faction:\n  case Exiled(city: Int)", t"Exiled")
+      . assert(_ == t"enumcase")
+
+      test(m"a case alone is an enum case"):
+        sortOf(t"enum Faction:\n  case Prince", t"Prince")
+      . assert(_ == t"enumcase")
+
+      test(m"an object is an object"):
+        sortOf(t"object Tomb", t"Tomb")
+      . assert(_ == t"object")
+
+      test(m"a type alias is a type"):
+        sortOf(t"type Kin = Int", t"Kin")
+      . assert(_ == t"type")
+
+      test(m"an opaque type is an opaque type"):
+        sortOf(t"opaque type Vial = Int", t"Vial")
+      . assert(_ == t"opaquetype")
+
+      test(m"a val is a val, and a var a var"):
+        (sortOf(t"val dagger = 1", t"dagger"), sortOf(t"var poison = 2", t"poison"))
+      . assert(_ == (t"val", t"var"))
+
+      test(m"a method is a def, and its parameter a parameter"):
+        val source = t"def duel(blade: Int): Int = blade"
+        (sortOf(source, t"duel"), sortOf(source, t"blade"))
+      . assert(_ == (t"def", t"parameter"))
+
+      test(m"a given value is a given"):
+        sortOf(t"given truce: Oath = Oath()", t"truce")
+      . assert(_ == t"given")
+
+      test(m"a given is not lazy for the parser's having made it so"):
+        qualitiesOf(t"given truce: Oath = Oath()", t"truce")
+      . assert(_ == t"given")
+
+      test(m"a given with parameters is a given"):
+        sortOf(t"given pact: (oath: Oath) => Truce = Truce()", t"pact")
+      . assert(_ == t"given")
+
+      test(m"a given with a body is a given"):
+        sortOf(t"given peace: Oath with\n  def sworn: Int = 1", t"peace")
+      . assert(_ == t"given")
+
+      test(m"a method of an extension is an extension, and its receiver a parameter"):
+        val source = t"extension (count: Int) def allies: Int = count"
+        (sortOf(source, t"allies"), sortOf(source, t"count"))
+      . assert(_ == (t"extension", t"parameter"))
+
+      test(m"a method within an extension's method is a def"):
+        sortOf(t"extension (count: Int) def allies: Int =\n  def kin: Int = 1\n  kin", t"kin")
+      . assert(_ == t"def")
+
+      test(m"a name bound by a case is a val"):
+        sortOf(t"val friar = romeo match { case monk => monk }", t"monk")
+      . assert(_ == t"val")
+
+      test(m"a name bound with an at sign is a val"):
+        sortOf(t"val friar = romeo match { case monk @ Some(_) => monk }", t"monk")
+      . assert(_ == t"val")
+
+      test(m"each name of a pattern's val is a val, and of a pattern's var a var"):
+        (sortOf(t"val (romeo, juliet) = pair", t"juliet"), sortOf(t"var (romeo, juliet) = pair", t"juliet"))
+      . assert(_ == (t"val", t"var"))
+
+      test(m"a usage has no sort from the parse"):
+        sortOf(t"val friar = romeo", t"romeo")
+      . assert(_ == t"")
+
+      test(m"a keyword has no sort"):
+        sortOf(t"val friar = romeo", t"val")
+      . assert(_ == t"")
+
+    suite(m"Qualities"):
+      val court =
+        t"""|class Court(tracked val seat: Int) extends Mutable:
+            |  erased val proof: Int = 1
+            |  update def decree(law: Int): Unit = ()
+            |  consume def dissolve(): Unit = ()
+            |  lazy val dawn: Int = 2
+            |  inline def swift: Int = 3
+            |  infix def versus(other: Int): Int = other
+            |""".s.stripMargin.tt
+
+      test(m"an erased value has the quality on its name and on the word"):
+        (qualitiesOf(court, t"proof"), qualitiesOf(court, t"erased"))
+      . assert(_ == (t"erased", t"erased"))
+
+      test(m"a tracked parameter has the quality on its name and on the word"):
+        (qualitiesOf(court, t"seat"), qualitiesOf(court, t"tracked"))
+      . assert(_ == (t"tracked", t"tracked"))
+
+      test(m"an update method has the quality on its name and on the word"):
+        (qualitiesOf(court, t"decree"), qualitiesOf(court, t"update"))
+      . assert(_ == (t"update", t"update"))
+
+      test(m"a consume method has the quality on its name and on the word"):
+        (qualitiesOf(court, t"dissolve"), qualitiesOf(court, t"consume"))
+      . assert(_ == (t"consume", t"consume"))
+
+      test(m"an into parameter has the quality on its name and on the word"):
+        val source = t"def crown(heir: into[Heir]): Unit = ()"
+        (qualitiesOf(source, t"heir"), qualitiesOf(source, t"into"))
+      . assert(_ == (t"into", t"into"))
+
+      test(m"an into trait has the quality on its name and on the word"):
+        val source = t"into trait Herald"
+        (qualitiesOf(source, t"Herald"), qualitiesOf(source, t"into"), tagOf(source, t"into")(0))
+      . assert(_ == (t"into", t"into", t"modifier"))
+
+      test(m"lazy, inline and infix are qualities of what they are written on"):
+        (qualitiesOf(court, t"dawn"), qualitiesOf(court, t"swift"), qualitiesOf(court, t"versus"))
+      . assert(_ == (t"lazy", t"inline", t"infix"))
+
+      test(m"a hard modifier's word has its quality"):
+        (qualitiesOf(court, t"lazy"), qualitiesOf(t"abstract class Prince", t"abstract"))
+      . assert(_ == (t"lazy", t"abstract"))
+
+      test(m"abstract, open and transparent are qualities of a class or a trait"):
+        ( qualitiesOf(t"abstract class Prince", t"Prince"), qualitiesOf(t"open class House", t"House"),
+          qualitiesOf(t"transparent trait Kin", t"Kin") )
+      . assert(_ == (t"abstract", t"open", t"transparent"))
+
+      test(m"a parameter of a using clause is given, and so is the word"):
+        val source = t"def swear(using oath: Oath): Unit = ()"
+        (qualitiesOf(source, t"oath"), qualitiesOf(source, t"using"), sortOf(source, t"oath"))
+      . assert(_ == (t"given", t"given", t"parameter"))
+
+      test(m"the word given has its quality"):
+        qualitiesOf(t"given truce: Oath = Oath()", t"given")
+      . assert(_ == t"given")
+
+      test(m"a definition within a block is local, and a member or a parameter is not"):
+        val source = t"class Feud:\n  def duel(blade: Int): Int =\n    val wound = blade\n    wound"
+        (qualitiesOf(source, t"wound"), qualitiesOf(source, t"duel"), qualitiesOf(source, t"blade"))
+      . assert(_ == (t"local", t"", t""))
+
+      test(m"a member of a class within a block is not local"):
+        val source = t"def duel: Int =\n  class Second:\n    val blade = 1\n  2"
+        (qualitiesOf(source, t"Second"), qualitiesOf(source, t"blade"))
+      . assert(_ == (t"local", t""))
+
+      test(m"a name bound by a case is local"):
+        qualitiesOf(t"val friar = romeo match { case monk => monk }", t"monk")
+      . assert(_ == t"local")
+
+      test(m"a var and an opaque type have no quality for being so"):
+        (qualitiesOf(t"var poison = 2", t"poison"), qualitiesOf(t"opaque type Vial = Int", t"Vial"))
+      . assert(_ == (t"", t""))
+
+      test(m"a modifier which names no quality has none"):
+        qualitiesOf(t"private val dagger = 1", t"private")
+      . assert(_ == t"")
+
+      test(m"a word read as a modifier in source which does not parse has its quality"):
+        qualitiesOf(t"def prove(erased proof: Proof", t"erased")
+      . assert(_ == t"erased")
+
     test(m"typechecked highlighting resolves the type of a val"):
       given Scalac[3.8, Toolchain.Universe.Classfile] = Scalac[3.8](Nil)
       given LocalClasspath = LocalClasspath.of(Classloader[Tests.type])
@@ -300,6 +508,240 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
           typeOf(second.lines.to[List].flat.to[List], t"again").or(t"") )
     .assert: (errors, later, again) =>
       errors == 0 && later.subsumes(t"Int") && again.subsumes(t"List") && again.subsumes(t"Int")
+
+    // What the typer knows of a name refines what the parse said of it, and a use has what its
+    // binding has. `each` gives the sort and the qualities of every token spelt as `word`, in
+    // the order of the source.
+    def each(tokens: List[Token], word: Text): List[Text] =
+      tokens.filter(_.text == word).map: token =>
+        t"${token.sort.lay(t"")(_.show)}:${shown(token)}"
+
+    suite(m"Sorts and qualities from the typer"):
+      val feud =
+        t"""|class Feud(val heir: Int):
+            |  lazy val dawn: Int = heir
+            |  inline def swift: Int = dawn
+            |  var poison: Int = 0
+            |  def duel(blade: Int): Int =
+            |    val wound = blade + swift
+            |    wound
+            |
+            |trait Oath
+            |object Tomb
+            |given truce: Oath = new Oath {}
+            |extension (count: Int) def allies: Int = count
+            |type Kin = Int
+            |
+            |enum Faction:
+            |  case Montague, Capulet
+            |
+            |def verona[house](kin: Kin, feud: Feud)(using oath: Oath): house =
+            |  feud.poison = 3.allies
+            |  Tomb.toString
+            |  truce.toString
+            |  Faction.Montague.toString
+            |  List(feud.dawn, feud.swift, feud.poison, feud.duel(kin)).toString
+            |  ???
+            |""".s.stripMargin.tt
+
+      def typed(source: Text): List[Token] =
+        given Scalac[3.8, Toolchain.Universe.Classfile] = Scalac[3.8](Nil)
+        given LocalClasspath = LocalClasspath.of(Classloader[Tests.type])
+        import highlighting.typecheckedScala
+
+        Scala.highlight(source).lines.to[List].flat
+
+      val tokens: List[Token] = typed(feud)
+
+      test(m"the fixture has no errors"):
+        given Scalac[3.8, Toolchain.Universe.Classfile] = Scalac[3.8](Nil)
+        given LocalClasspath = LocalClasspath.of(Classloader[Tests.type])
+        import highlighting.typecheckedScala
+
+        Scala.highlight(feud).diagnostics.map(_.message)
+      . assert(_.nil)
+
+      test(m"a use of a lazy val has its binding's sort and qualities"):
+        each(tokens, t"dawn")
+      . assert(_ == List(t"val:lazy", t"val:lazy", t"val:lazy"))
+
+      test(m"a use of an inline method has its binding's sort and qualities"):
+        each(tokens, t"swift")
+      . assert(_ == List(t"def:inline", t"def:inline", t"def:inline"))
+
+      test(m"a use of a var is a var"):
+        each(tokens, t"poison")
+      . assert(_ == List(t"var:", t"var:", t"var:"))
+
+      test(m"a use of a parameter is a parameter"):
+        each(tokens, t"blade")
+      . assert(_ == List(t"parameter:", t"parameter:"))
+
+      test(m"a use of a local value is local"):
+        each(tokens, t"wound")
+      . assert(_ == List(t"val:local", t"val:local"))
+
+      test(m"a use of a class is a class, and of a trait a trait"):
+        (each(tokens, t"Feud"), each(tokens, t"Oath"))
+      . assert(_ == (List(t"class:", t"class:"), List(t"trait:", t"trait:", t"trait:", t"trait:")))
+
+      test(m"a use of an object is an object"):
+        each(tokens, t"Tomb")
+      . assert(_ == List(t"object:", t"object:"))
+
+      test(m"a use of a given is a given"):
+        each(tokens, t"truce")
+      . assert(_ == List(t"given:given", t"given:given"))
+
+      test(m"a use of an extension's method is an extension"):
+        each(tokens, t"allies")
+      . assert(_ == List(t"extension:", t"extension:"))
+
+      test(m"a use of a type alias is a type"):
+        each(tokens, t"Kin")
+      . assert(_ == List(t"type:", t"type:"))
+
+      test(m"a use of an enumeration is an enum, and of its case an enum case"):
+        (each(tokens, t"Faction"), each(tokens, t"Montague"))
+      . assert(_ == (List(t"enum:", t"enum:"), List(t"enumcase:", t"enumcase:")))
+
+      test(m"a use of a type parameter is a type parameter"):
+        each(tokens, t"house")
+      . assert(_ == List(t"typeparameter:", t"typeparameter:"))
+
+      test(m"a use of a using parameter is a given parameter"):
+        each(tokens, t"oath")
+      . assert(_ == List(t"parameter:given"))
+
+      test(m"a name from the classpath is of a library"):
+        (each(tokens, t"List"), each(tokens, t"toString").to[Set].to[List])
+      . assert(_ == (List(t"val:library"), List(t"def:library")))
+
+      test(m"a name of the source is not of a library"):
+        tokens.filter(_.text == t"Feud").exists(_.qualities.has(Token.Quality.Library))
+      . assert(!_)
+
+      test(m"a deprecated definition and its use are deprecated"):
+        val source = t"@deprecated(\"exiled\", \"1597\") def banish: Int = 1\nval exile = banish"
+        typed(source).filter(_.text == t"banish").map(_.qualities.has(Token.Quality.Deprecated))
+      . assert(_ == List(true, true))
+
+      test(m"a value whose type is a capability is a capability"):
+        val source =
+          t"import language.experimental.captureChecking\n"
+          + t"class Crown extends caps.SharedCapability\n"
+          + t"def reign(crown: Crown): Crown = crown"
+
+        typed(source).filter(_.text == t"crown").map(_.qualities.has(Token.Quality.Capability))
+      . assert(_ == List(true, true))
+
+      val court =
+        t"""|import caps.*
+            |import Conversion.into
+            |
+            |class Proof
+            |class Court(tracked val seat: Int) extends Mutable:
+            |  private var laws: Int = 0
+            |  update def decree(law: Int): Unit = laws = law
+            |  consume def dissolve(): Unit = ()
+            |
+            |def weigh(erased proof: Proof): Int = 1
+            |def crown(heir: into[Proof]): Proof = heir
+            |
+            |def judge(erased proof: Proof, court: Court^): Int =
+            |  court.decree(court.seat)
+            |  court.dissolve()
+            |  weigh(proof)
+            |""".s.stripMargin.tt
+
+      // The words are modifiers under the language features the compiler is given.
+      def featured(source: Text): SourceCode =
+        import scalacOptions.language.experimental.{captureChecking, erasedDefinitions, modularity}
+
+        given Scalac[3.6, Toolchain.Universe.Classfile] =
+          Scalac[3.6](List(captureChecking, erasedDefinitions, modularity))
+
+        given LocalClasspath = LocalClasspath.of(Classloader[Tests.type])
+        import highlighting.typecheckedScala
+
+        Scala.highlight(source)
+
+      val judged: List[Token] = featured(court).lines.to[List].flat
+
+      test(m"the court has no errors"):
+        featured(court).diagnostics.map(_.message)
+      . assert(_.nil)
+
+      test(m"a use of an erased parameter is erased"):
+        each(judged, t"proof")
+      . assert(_ == List(t"parameter:erased", t"parameter:erased", t"parameter:erased"))
+
+      test(m"a use of a tracked value is tracked"):
+        each(judged, t"seat")
+      . assert(_ == List(t"val:tracked", t"val:tracked"))
+
+      test(m"a use of an update method is an update"):
+        each(judged, t"decree")
+      . assert(_ == List(t"def:update", t"def:update"))
+
+      test(m"a use of a consume method is a consume"):
+        each(judged, t"dissolve")
+      . assert(_ == List(t"def:consume", t"def:consume"))
+
+      test(m"a use of an into parameter is into"):
+        each(judged, t"heir")
+      . assert(_ == List(t"parameter:into", t"parameter:into"))
+
+      test(m"a parameter which tracks a capability is a capability"):
+        each(judged, t"court")
+      . assert(_ == List(t"parameter:capability", t"parameter:capability", t"parameter:capability", t"parameter:capability"))
+
+      test(m"the typer does not take away what the parse said"):
+        val source = t"def duel: Int =\n  val wound = 1\n  wound"
+        (each(tokensOf(source), t"wound"), each(typed(source), t"wound"))
+      . assert(_ == (List(t"val:local", t":"), List(t"val:local", t"val:local")))
+
+    // A caller which has the trees already, a compiler plugin or a language server, has them
+    // highlighted without the source being compiled again.
+    suite(m"A caller's own trees"):
+      import dotty.tools.dotc, dotc.core.Contexts, dotc.util.SourceFile
+
+      val verse = t"class Feud:\n  lazy val dawn: Int = 1\n  def duel(blade: Int): Int = blade + dawn\n"
+
+      def lines(code: SourceCode): List[Text] =
+        code.lines.to[List].flat.map: token =>
+          t"${token.text}:${token.accent.show}:${token.sort.lay(t"")(_.show)}:${shown(token)}"
+
+      test(m"an untyped tree is highlighted as its source would be"):
+        given Contexts.Context = Contexts.ContextBase().initialCtx.fresh
+        val source = SourceFile.virtual("feud.scala", verse.s)
+        val untyped = dotc.parsing.Parsers.Parser(source).parse()
+
+        lines(SourceCode.tokenized(source, untyped))
+      . assert(_ == lines(Scala.highlight(verse)))
+
+      test(m"a typed tree is highlighted as its source would be when typechecked"):
+        given (Compiler.Event is Loggable) = Loggable.silent[Compiler.Event]
+        given Scalac.Loading = Scalac.Loading.Shared
+        import strategies.throwUnsafely
+
+        Scalac[3.8](Nil).on(LocalClasspath.of(Classloader[Tests.type])).session:
+          val frontend = compilation.frontend
+          val context = frontend.context.fresh
+          context.setSetting(context.settings.YstopAfter, scala.List("typer"))
+          val source = SourceFile.virtual("feud.scala", verse.s)
+          val run = frontend.compiler.newRun(using context)
+          run.compileSources(scala.List(source))
+          val unit = run.units.head
+
+          val own = lines(SourceCode.typechecked(source, unit.untpdTree, unit.tpdTree)(using run.runContext))
+
+          given Scalac.Session.Frontend = frontend
+          import highlighting.sessionScala
+
+          (own, lines(Scala.highlight(verse)), own.filter(_.starts(t"dawn:")))
+      . assert: (own, whole, dawn) =>
+          own == whole && dawn == List(t"dawn:term:val:lazy", t"dawn:term:val:lazy")
 
     test(m"typechecked highlighting reports diagnostics for ill-typed code"):
       given Scalac[3.8, Toolchain.Universe.Classfile] = Scalac[3.8](Nil)

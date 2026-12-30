@@ -50,20 +50,24 @@ object Stdio:
 
   given provided: (provider: Provider^) => Stdio = provider.stdio
 
+  // `errTermcap` is what standard error can render, where that is not what standard output can.
   def apply
-    ( out:     ji.PrintStream | Null,
-      err:     ji.PrintStream | Null,
-      in:      ji.InputStream | Null,
-      termcap: Termcap )
+    ( out:        ji.PrintStream | Null,
+      err:        ji.PrintStream | Null,
+      in:         ji.InputStream | Null,
+      termcap:    Termcap,
+      errTermcap: Optional[Termcap] = Unset )
   :   Stdio =
 
     val safeOut: ji.PrintStream = Optional(out).or(MutePrintStream)
     val safeErr: ji.PrintStream = Optional(err).or(MutePrintStream)
     val safeIn: ji.InputStream = Optional(in).or(MuteInputStream)
     val termcap2: Termcap = termcap
+    val errTermcap2: Termcap = errTermcap.or(termcap)
 
     new Stdio:
       val termcap: Termcap = termcap2
+      override def errTermcap: Termcap = errTermcap2
       val out: ji.PrintStream = safeOut
       val err: ji.PrintStream = safeErr
       val in: ji.InputStream = safeIn
@@ -100,20 +104,19 @@ object Stdio:
   trait Channel:
     private[turbulence] def stream(stdio: Stdio): ji.PrintStream
 
+    // What this stream of a `Stdio` can render.
+    private[turbulence] def termcap(stdio: Stdio): Termcap
+
+    // The `Stdio` whose stream of this name is `target`'s stream of `stdio`, rendered for
+    // where that goes.
+    private[turbulence] def diverted(stdio: Stdio, target: Channel): Stdio
+
     // Sends what `block` writes to this stream to `target`'s instead, on this thread and the
     // threads it starts, so that `Err.divert(Out)` gives the two streams interleaved in one, in
     // the order they were written. It composes with a capture around it, whose `out` is then
     // that one text: `Stdio.capture(Err.divert(Out)(block))`.
     def divert[result](target: Channel)(block: => result): result =
-      val current: Stdio = Stdio.current()
-
-      val out: ji.PrintStream =
-        if Universal.eq(this, Out) then target.stream(current) else current.out
-
-      val err: ji.PrintStream =
-        if Universal.eq(this, Err) then target.stream(current) else current.err
-
-      Stdio.divert(Stdio(out, err, current.in, current.termcap))(block)
+      Stdio.divert(diverted(Stdio.current(), target))(block)
 
   // What this thread's `System` writes reach now: the stdio it is diverted to, or the streams
   // which were in place when the dispatchers were installed.
@@ -221,6 +224,13 @@ object Stdio:
 // (a terminal, a flow) says so with `Stdio^{…}`.
 trait Stdio:
   val termcap: Termcap
+
+  // What standard error can render. The two streams of one process need not end at the same
+  // place: with standard output on a terminal and standard error in a file, or the reverse,
+  // each is styled, wrapped and coloured for where it goes. It is standard output's unless a
+  // `Stdio` says otherwise.
+  def errTermcap: Termcap = termcap
+
   val out: ji.PrintStream
   val err: ji.PrintStream
   val in: ji.InputStream

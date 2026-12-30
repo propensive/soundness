@@ -107,6 +107,32 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           7
       . assert(_ == Stdio.Capture(7, t"shown", t"warned"))
 
+      test(m"each output stream is printed to with its own termcap"):
+        def termcap(columns: Int): Termcap = new Termcap:
+          def ansi: Boolean = false
+          def color: ColorDepth = ColorDepth.NoColor
+          override def width: Int = columns
+
+        val out = ji.ByteArrayOutputStream()
+        val err = ji.ByteArrayOutputStream()
+
+        given stdio: Stdio =
+          Stdio(ji.PrintStream(out), ji.PrintStream(err), null, termcap(80), termcap(40))
+
+        Out.print(summon[Termcap].width.show)
+        Err.print(summon[Termcap].width.show)
+        (out.toString("UTF-8").nn.tt, err.toString("UTF-8").nn.tt)
+      . assert(_ == (t"80", t"40"))
+
+      test(m"standard error's termcap is standard output's unless it is given"):
+        val termcap: Termcap = new Termcap:
+          def ansi: Boolean = false
+          def color: ColorDepth = ColorDepth.NoColor
+          override def width: Int = 64
+
+        Stdio(null, null, null, termcap).errTermcap.width
+      . assert(_ == 64)
+
       test(m"a diversion reaches what is printed through the system stdio"):
         Stdio.capture:
           import stdios.javaLangSystemStdio

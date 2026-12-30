@@ -154,8 +154,8 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
           cells.set(cells.get.nn + List(cell))
 
         impromptu:
-          bench(m"platforms")(target = 50*Milli(Second)).over(Axis(Platform)):
-            case Platform.Jvm | Platform.Node => '{java.lang.Math.floorMod(977*31, 101)}
+          bench(m"platforms")(target = 50*Milli(Second)).over(Axis(Backend)):
+            case Backend.Jvm | Backend.Node => '{java.lang.Math.floorMod(977*31, 101)}
 
         cells.get.nn
       . check(_ == List((t"Jvm", true, false), (t"Node", true, true)))
@@ -175,8 +175,8 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
           cells.set(cells.get.nn + List(cell))
 
         impromptu:
-          bench(m"native")(target = 50*Milli(Second)).over(Axis(Platform)):
-            case Platform.Native => '{java.lang.Math.floorMod(977*31, 101)}
+          bench(m"native")(target = 50*Milli(Second)).over(Axis(Backend)):
+            case Backend.Native => '{java.lang.Math.floorMod(977*31, 101)}
 
         cells.get.nn
       . check(_ == List((t"Native", true, true)))

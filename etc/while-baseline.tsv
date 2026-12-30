@@ -60,6 +60,7 @@ lib/escritoire/src/core/escritoire.Table.scala	0	1	0
 lib/espionage/src/core/espionage.Acp.scala	1	0	0
 lib/ethereal/src/core/ethereal.Launcher.scala	4	2	0
 lib/ethereal/src/core/ethereal.Session.scala	7	0	0
+lib/ethereal/src/core/ethereal_core.scala	1	0	0
 lib/eucalyptus/src/core/eucalyptus.Logger.scala	1	0	0
 lib/exegesis/src/core/exegesis.Lsp.scala	6	6	5
 lib/facsimile/src/core/facsimile.Ascii85.scala	3	0	0

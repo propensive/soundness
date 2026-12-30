@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 176f59dfb79494400f8441e4ca5e0fe3
++ A platform is an axis like any other. `Backend` has a value for each place a benchmark's
+
+@ 0 1 0 07afa43ecbdae9e41eb3fcadab59a201
++ benchmark spread `over(Axis(Backend))`, or over `Axis(Backend)` and a second axis, measures
+
+@ 0 1 0 039796a39b114f8413c6643dc8751e0a
++ Any type may be such an axis: `Backend` is one because it has a `Venue` instance, which says,

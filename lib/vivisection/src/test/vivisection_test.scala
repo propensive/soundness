@@ -1104,6 +1104,128 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
     . assert(_ == (t"breakpoint", t"step", true))
 
+    test(m"a source's package is read from its first package clauses"):
+      Debug.enclosure(t"/* A tragedy. */\n\n// Act One\npackage lear\npackage heath:\n\nobject Storm")
+    . assert(_ == t"lear.heath")
+
+    test(m"a package object does not name a source's package"):
+      Debug.enclosure(t"package lear\n\npackage object heath:\n  val fool = 1")
+    . assert(_ == t"lear")
+
+    test(m"a source which begins with no package clause has none"):
+      Debug.enclosure(t"object Storm:\n  def blow(): Unit = ()")
+    . assert(_ == Unset)
+
+    // Two files named `Storm.scala`, one in `lear.heath` and one in `lear.court`: a class
+    // says only that it is of `Storm.scala`, and its package says which.
+    test(m"a class is of the source whose package it is in, or within"):
+      ( Debug.encloses(t"lear.heath", t"Llear/heath/Storm$$;"),
+        Debug.encloses(t"lear.heath", t"Llear/heath/night/Fool;"),
+        Debug.encloses(t"lear.heath", t"Llear/court/Storm$$;"),
+        Debug.encloses(t"lear.heath", t"Llear/heathen/Storm;") )
+    . assert(_ == (true, true, false, false))
+
+    // The frame which is asked for is the one evaluated in: `args` is a local of `main`, one
+    // frame out from the breakpoint in `deposit`, where it is not in scope. The launch gives
+    // the JVM an option, the program two arguments and the environment a variable, and the
+    // expression reads all three.
+    test(m"a DAP client evaluates in the frame it chooses, of a launch with arguments"):
+      import dynamicAccess.dynamicJson
+      val classpathText = fixtureClasspath()
+
+      supervise:
+        dapScenario: client ?=>
+          client.request(t"initialize")
+          client.awaitResponse(t"initialize")
+
+          val options: List[Text] = List(t"-Dvivisection.cue=alarum")
+          val words: List[Text] = List(t"exeunt", t"omnes")
+
+          val launchArgs =
+            Json.make
+              ( mainClass   = t"vivisection.Ledger".in[Json],
+                classpath   = classpathText.in[Json],
+                jvmOptions  = options.in[Json],
+                arguments   = words.in[Json],
+                environment = Json.make(VIVISECTION_CUE = t"flourish".in[Json]) )
+
+          client.request(t"launch", launchArgs)
+          client.awaitResponse(t"launch")
+
+          val source = Json.make(path = t"vivisection.Ledger.scala".in[Json])
+          val points = List(Json.make(line = 47.in[Json]))
+          val setArgs = Json.make(source = source, breakpoints = j"[$points*]")
+
+          client.request(t"setBreakpoints", setArgs)
+          client.awaitResponse(t"setBreakpoints")
+          client.request(t"configurationDone")
+          client.awaitResponse(t"configurationDone")
+
+          val stopped = client.awaitEvent(t"stopped")
+          val thread = stopped.body.threadId.as[Int]
+
+          client.request(t"stackTrace", Json.make(threadId = thread.in[Json]))
+          val trace = client.awaitResponse(t"stackTrace")
+          val caller = trace.body.stackFrames(1).id.as[Int]
+
+          val expression =
+            t"""args.mkString(",") + " " + java.lang.System.getProperty("vivisection.cue") + " " + java.lang.System.getenv("VIVISECTION_CUE")"""
+
+          val evalArgs = Json.make(expression = expression.in[Json], frameId = caller.in[Json])
+          client.request(t"evaluate", evalArgs)
+          val evaluated = client.awaitResponse(t"evaluate")
+
+          client.request(t"disconnect")
+          client.awaitResponse(t"disconnect")
+
+          evaluated.body.result.as[Text]
+
+    . assert(_ == t"exeunt,omnes alarum flourish")
+
+    test(m"a DAP client is told that its expression did not compile"):
+      import dynamicAccess.dynamicJson
+      val classpathText = fixtureClasspath()
+
+      supervise:
+        dapScenario: client ?=>
+          client.request(t"initialize")
+          client.awaitResponse(t"initialize")
+
+          val launchArgs =
+            Json.make(mainClass = t"vivisection.Menagerie".in[Json], classpath = classpathText.in[Json])
+
+          client.request(t"launch", launchArgs)
+          client.awaitResponse(t"launch")
+
+          val source = Json.make(path = t"vivisection.Menagerie.scala".in[Json])
+          val points = List(Json.make(line = 57.in[Json]))
+          val setArgs = Json.make(source = source, breakpoints = j"[$points*]")
+
+          client.request(t"setBreakpoints", setArgs)
+          client.awaitResponse(t"setBreakpoints")
+          client.request(t"configurationDone")
+          client.awaitResponse(t"configurationDone")
+
+          val stopped = client.awaitEvent(t"stopped")
+          val thread = stopped.body.threadId.as[Int]
+
+          client.request(t"stackTrace", Json.make(threadId = thread.in[Json]))
+          val trace = client.awaitResponse(t"stackTrace")
+          val frame = trace.body.stackFrames(0).id.as[Int]
+
+          val evalArgs = Json.make(expression = t"int + cordelia".in[Json], frameId = frame.in[Json])
+          client.request(t"evaluate", evalArgs)
+          val evaluated = client.awaitResponse(t"evaluate")
+
+          client.request(t"disconnect")
+          client.awaitResponse(t"disconnect")
+
+          val message = evaluated.message.as[Text]
+          (evaluated.success.as[Boolean], message.contains(t"could not be compiled"),
+              message.contains(t"cordelia"))
+
+    . assert(_ == (false, true, true))
+
     // Evaluation and assignment over the wire: evaluate an expression against a stopped frame,
     // then set a variable and read it back.
     test(m"a DAP client evaluates and assigns over a stopped frame"):

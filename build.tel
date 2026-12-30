@@ -549,6 +549,8 @@ project anthology
     include apk
     include oci
     host openjdk.org/jdk 22
+    tool scalac
+      set max-inlines 48
 
 project anticipation
   description  The interface typeclasses libraries agree on, so that each can accept the others' types without depending on them

@@ -749,12 +749,27 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
     // of the protocol: each is encoded here as derived, and read both ways.
     suite(m"The driver's protocol"):
-      import ScalacChannel.{Classfile, Extent, Signal}
+      import ScalacChannel.{Classfile, Extent, Patch, Place, Signal}
 
       val noticed: Signal =
-        Signal.Noticed(2, t"verona.scala", t"type mismatch", Extent(1, 2, 3, 4), t"<markup>", Unset)
+        Signal.Noticed
+          ( 2, t"verona.scala", t"type mismatch", Extent(1, 2, 3, 4), t"<markup>", Unset, Nil, Nil )
 
-      val bare: Signal = Signal.Noticed(1, t"unknown", t"a warning", Unset, Unset, t"p.1.7")
+      val bare: Signal =
+        Signal.Noticed(1, t"unknown", t"a warning", Unset, Unset, t"p.1.7", Nil, Nil)
+
+      val remedied: Signal.Noticed =
+        Signal.Noticed
+          ( 2, t"verona.scala", t"not found: Tybalt", Extent(1, 2, 3, 4), Unset, Unset,
+            List
+              ( Place(t"mantua.scala", Extent(5, 6, 7, 8), t"Tybalt is defined here"),
+                Place(t"unknown", Unset, t"and is not imported") ),
+            List
+              ( Patch(0, t"Import Tybalt", t"verona.scala", Extent(0, 0, 0, 0), t"import capulet.Tybalt\n"),
+                Patch(1, t"Name him in full", t"verona.scala", Extent(1, 2, 1, 8), t"capulet.Tybalt"),
+                Patch(1, t"Name him in full", t"verona.scala", Extent(4, 2, 4, 8), t"capulet.Tybalt") ) )
+
+      val mended: Signal = remedied
       val progressed: Signal = Signal.Progressed(40, t"typer")
       val polled: Signal = Signal.Polled
 
@@ -765,6 +780,20 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
       test(m"A notice with no span or markup is read as it is derived"):
         ScalacChannel.signal(bare.pojo)
       . assert(_ == bare)
+
+      test(m"A notice with related places and fixes is read as it is derived"):
+        ScalacChannel.signal(mended.pojo)
+      . assert(_ == mended)
+
+      test(m"A notice's related places and fixes become the notice's own"):
+        val notice = ScalacChannel.notice(remedied)
+
+        (notice.related.map(_.message), notice.fixes.map(_.title),
+            notice.fixes.map(_.edits.map(_.replacement)))
+      . assert: result =>
+          result == (List(t"Tybalt is defined here", t"and is not imported"),
+              List(t"Import Tybalt", t"Name him in full"),
+              List(List(t"import capulet.Tybalt\n"), List(t"capulet.Tybalt", t"capulet.Tybalt")))
 
       test(m"Progress is read as it is derived"):
         ScalacChannel.signal(progressed.pojo)
@@ -777,6 +806,10 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
       test(m"The derived decoder reads a notice as the hand-written one does"):
         noticed.pojo.as[Signal]
       . assert(_ == ScalacChannel.signal(noticed.pojo))
+
+      test(m"The derived decoder reads related places and fixes as the hand-written one does"):
+        mended.pojo.as[Signal]
+      . assert(_ == ScalacChannel.signal(mended.pojo))
 
       // A record which holds bytes has no derived encoder under capture checking (#1752), so
       // this one is put together from its leaves.
@@ -857,11 +890,15 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
           // compilation wrote to the console. The loading is made inside, so that a compiler
           // loaded for it first sees the console as it is captured.
           def mismatch(loading: () => Scalac.Loading): (List[Compiler.Notice], Text) =
+            noticed(Map(t"mismatch.scala" -> t"val juliet: Int = \"Capulet\"\n"), loading)
+
+          def noticed(source: Map[Text, Text], loading: () => Scalac.Loading)
+          :   (List[Compiler.Notice], Text) =
+
             val bytes = java.io.ByteArrayOutputStream()
             val stream = java.io.PrintStream(bytes, true)
             val out0 = java.lang.System.out
             val err0 = java.lang.System.err
-            val source = Map(t"mismatch.scala" -> t"val juliet: Int = \"Capulet\"\n")
             java.lang.System.setOut(stream)
             java.lang.System.setErr(stream)
 
@@ -906,6 +943,27 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
           test(m"A supplied compiler's notices are the shared compiler's"):
             suppliedNotices
           . check(_ == sharedNotices)
+
+          // A method which takes an empty list of arguments, named without one: the compiler
+          // says what would mend it, and where.
+          val unapplied =
+            Map(t"unapplied.scala" -> t"def fool(): Int = 1\nval lear: Int = fool\n")
+
+          val (sharedMended, _) = noticed(unapplied, () => Scalac.Loading.Shared)
+          val (ownMended, _) = noticed(unapplied, () => Scalac.Loading.Own)
+
+          test(m"A notice has the fix the compiler offers, and where it is to be made"):
+            sharedMended.bind(_.fixes).bind(_.edits).map: edit =>
+              (edit.file, edit.replacement)
+          . check(_ == List((t"unapplied.scala", t"()")))
+
+          test(m"A notice's fix has the compiler's title"):
+            sharedMended.bind(_.fixes).map(_.title).all(_ != t"")
+          . check(_ == true)
+
+          test(m"The compiler's fixes are the shared compiler's"):
+            ownMended
+          . check(_ == sharedMended)
 
           test(m"The compiler prints no semantic diagnostic to the console"):
             ownConsole
@@ -981,6 +1039,119 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
           test(m"A session in a classloader it is given has no front end"):
             given Scalac.Loading = supplied
             safely(Scalac[3.8](Nil).on(classpath).session(compilation.frontend.classpath)).absent
+          . check(_ == true)
+
+          // The compiler in two layers (#2975). A macro is compiled against one version of a
+          // library, and the analysis against another; the session has the macro's on its
+          // classpath. What the macro's expansion says and what the analysis says are each the
+          // version it was compiled against, and the analysis is asked of a class the session
+          // has compiled, which it can know only from the session's own compiler.
+          def layers(): (Text, Text) =
+            import codepages.utf8Codepage
+            def apothecary(potion: Text): Map[Text, Text] =
+              val source = t"package verona\nobject Apothecary:\n  def potion: String = \"$potion\"\n"
+              Map(t"apothecary.scala" -> source)
+
+            val friar =
+              t"""|package verona
+                  |import scala.quoted.*
+                  |object Friar:
+                  |  def remedy(using Quotes): Expr[String] = Expr(Apothecary.potion)
+                  |""".s.stripMargin.tt
+
+            val reader =
+              t"""|package verona
+                  |import dotty.tools.dotc.Compiler
+                  |import dotty.tools.dotc.core.Contexts.Context
+                  |import dotty.tools.dotc.core.Symbols
+                  |@scala.annotation.experimental
+                  |class Reader extends anthology.driver.Analysis:
+                  |  def answer(compiler: Compiler, context: Context, request: Array[Byte]): Array[Byte] =
+                  |    given Context = compiler.newRun(using context.fresh).runContext
+                  |    val known = Symbols.getClassIfDefined(String(request, "UTF-8")).exists
+                  |    (Apothecary.potion+":"+known).getBytes("UTF-8")
+                  |""".s.stripMargin.tt
+
+            val cell = t"object Cell:\n  inline def remedy: String = $${verona.Friar.remedy}\n"
+            val juliet = t"class Juliet:\n  def drinks: String = Cell.remedy\n"
+
+            // The class an analysis extends is compiled against from the suite's own JAR, and
+            // found at run time in the compiler's classloader.
+            val suite: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+              hellenism.ClassRef[anthology.driver.Analysis].classpathEntry match
+                case jar: Classpath.Entry.Jar             => List(jar)
+                case directory: Classpath.Entry.Directory => List(directory)
+                case _                                    => Nil
+
+            val compiler: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+              compilerClasspath.entries.flatMap:
+                case jar: Classpath.Entry.Jar             => List(jar)
+                case directory: Classpath.Entry.Directory => List(directory)
+                case _                                    => Nil
+
+            def scratch[result](use: (soundness.Path on Local) => result): result =
+              temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+                use(handle.stem)
+
+            def compiled(directory: soundness.Path on Local): Classpath.Entry.Directory =
+              Classpath.Entry.Directory(t"${directory.encode}/")
+
+            scratch: sleep =>
+              scratch: poison =>
+                scratch: macros =>
+                  scratch: analysis =>
+                    Scalac[3.8](Nil)(classpath)(apothecary(t"sleep"), sleep).complete()
+                    Scalac[3.8](Nil)(classpath)(apothecary(t"poison"), poison).complete()
+
+                    Scalac[3.8](Nil)(LocalClasspath((compiled(sleep) :: entries)*))
+                      ( Map(t"friar.scala" -> friar), macros )
+                    . complete()
+
+                    val beside: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+                      compiled(poison) :: compiler + suite
+
+                    Scalac[3.8](Nil)(LocalClasspath(beside*))
+                      ( Map(t"reader.scala" -> reader), analysis )
+                    . complete()
+
+                    val layered: Scalac.Loading =
+                      Scalac.Loading.layered
+                        ( LocalClasspath(compiled(analysis), compiled(poison)), t"verona.Reader" )
+
+                    val session = LocalClasspath((compiled(macros) :: compiled(sleep) :: entries)*)
+                    val sources = Map(t"cell.scala" -> cell, t"juliet.scala" -> juliet)
+
+                    def asked()(using Scalac.Loading): (Text, Text) =
+                      Scalac[3.8](Nil).on(session).session:
+                        val process = compilation.compile(sources)
+                        process.complete()
+
+                        val library =
+                          LocalClasspath((compiled(sleep) :: entries)*).classloader(delegation)
+
+                        val loader = process.classfiles.classloader(delegation, library)
+                        val drinker = loader.java.loadClass("Juliet").nn
+                        val juliet = drinker.getDeclaredConstructor().nn.newInstance()
+                        val drunk = drinker.getMethod("drinks").nn.invoke(juliet)
+
+                        (Universal.toString(drunk).tt, compilation.analyse(t"Juliet".in[Data]).utf8)
+
+                    asked()(using layered)
+
+          test(m"A layered compiler's macro and its analysis each have their own library"):
+            layers()
+          . check(_ == (t"sleep", t"poison:true"))
+
+          test(m"A layered compiler rejects an analysis which is not on its classpath"):
+            safely(Scalac.Loading.layered(classpath, t"verona.Reader")).absent
+          . check(_ == true)
+
+          test(m"A layered compiler rejects an entry which is no analysis"):
+            safely(Scalac.Loading.layered(classpath, t"scala.Option")).absent
+          . check(_ == true)
+
+          test(m"A session whose compiler is not in layers has no analysis"):
+            safely(Scalac[3.8](Nil).on(classpath).session(compilation.analyse(Data()))).absent
           . check(_ == true)
 
     // The native counterpart—compile with the Scala Native plugin, link with clang, and run the

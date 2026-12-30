@@ -1,0 +1,45 @@
+jiku 2 language
+
+!         The listener runs on the session's reader task, so a method must not await a request
+!         of the same connection: the answer would arrive on the thread it is blocking.
+!     entry .Quiet   the listener which ignores everything
+!     entry .quiet   the given which supplies `Quiet`; in implicit scope
+!     entry #diagnostics   diagnostics the server published for a document, with its version if given
+!     entry #message   a `window/showMessage`, to show the user, with its level
+!     entry #log   a `window/logMessage`, for the editor's log, with its level
+!     entry #trace   a `$/logTrace` message
+!     entry #telemetry   a `telemetry/event`, as raw JSON
+!     entry #progress   a `$/progress` notification: its token and value, as raw JSON
+!     entry #cancel   a `$/cancelRequest`, with the id the server wants canceled
+!     entry #request   a request the server made of its client, answered raw
+!         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
+!         `client/registerCapability` and whatever else a server asks: the set is open, so the
+!         method and parameters are raw and the answer is raw JSON. `Unset`, the default,
+!         answers with JSON `null`, which a server must tolerate for a capability its client
+!         never claimed.
+!     entry #intercept   sees every message first; `true` means it is handled and routed no further
+!         What a proxy uses to relay messages, responses included, rather than act on them; a
+!         normal client leaves the default `false`.
+!   entry .Transit   what a proxy does with a message a hook was shown
+@ 0 35 0 175d9a22452178b911391ed26f3531af
++         Listener działa na zadaniu czytającym sesji, więc metoda nie może czekać na żądanie
++         tego samego połączenia: odpowiedź przyszłaby na wątek, który ona blokuje.
++     entry .Quiet   listener, który wszystko ignoruje
++     entry .quiet   given dostarczający `Quiet`; w zasięgu niejawnym
++     entry #diagnostics   diagnostyki opublikowane przez serwer dla dokumentu, z jego wersją, jeśli podano
++     entry #message   `window/showMessage` do pokazania użytkownikowi, z poziomem
++     entry #log   `window/logMessage` do logu edytora, z poziomem
++     entry #trace   komunikat `$/logTrace`
++     entry #telemetry   `telemetry/event`, jako surowy JSON
++     entry #progress   powiadomienie `$/progress`: jego token i wartość, jako surowy JSON
++     entry #cancel   `$/cancelRequest`, z identyfikatorem, którego anulowania chce serwer
++     entry #request   żądanie, które serwer skierował do klienta, z surową odpowiedzią
++         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
++         `client/registerCapability` i cokolwiek innego, o co prosi serwer: zbiór jest
++         otwarty, więc metoda i parametry są surowe, a odpowiedź jest surowym JSON-em. `Unset`,
++         wartość domyślna, odpowiada JSON-owym `null`, które serwer musi tolerować w przypadku
++         możliwości, do której jego klient nigdy się nie przyznał.
++     entry #intercept   widzi każdy komunikat jako pierwsza; `true` oznacza, że komunikat jest obsłużony i nie jest dalej kierowany
++         Tego używa proxy, aby przekazywać komunikaty, łącznie z odpowiedziami, zamiast na nie
++         reagować; zwykły klient zostawia domyślne `false`.
++   entry .Transit   co proxy robi z komunikatem, który pokazano hookowi

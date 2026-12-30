@@ -33,6 +33,7 @@
 package harlequin
 
 import java.util as ju
+import java.util.concurrent.atomic as juca
 
 import scala.annotation
 
@@ -88,6 +89,53 @@ object SourceCode:
 
   private val soft: Set[Text] = modifiers.to[Set]
 
+  // The quality which a modifier's own word names, where it names one: so that a renderer may
+  // colour `erased` apart from `private`. `using` is how `given` is spelt on a parameter.
+  private val wordQualities: Map[Text, Token.Quality] =
+    Map
+      ( t"lazy"        -> Token.Quality.Lazy,
+        t"inline"      -> Token.Quality.Inline,
+        t"transparent" -> Token.Quality.Transparent,
+        t"open"        -> Token.Quality.Open,
+        t"infix"       -> Token.Quality.Infix,
+        t"into"        -> Token.Quality.Into,
+        t"given"       -> Token.Quality.Given,
+        t"using"       -> Token.Quality.Given,
+        t"abstract"    -> Token.Quality.Abstract,
+        t"erased"      -> Token.Quality.Erased,
+        t"tracked"     -> Token.Quality.Tracked,
+        t"consume"     -> Token.Quality.Consume,
+        t"update"      -> Token.Quality.Update )
+
+  private def worded(word: Text): List[Token.Quality] = wordQualities.at(word).lay(Nil)(List(_))
+
+  // The qualities a declaration's flags say were written on it, for an untyped tree's modifiers
+  // and for a symbol alike. What a flag is also given to without its having been written — an
+  // object is lazy, a trait is abstract — is left out where the flags are read.
+  private val flagQualities: List[(Flags.Flag, Token.Quality)] =
+    List
+      ( (Flags.Inline, Token.Quality.Inline),
+        (Flags.Transparent, Token.Quality.Transparent),
+        (Flags.Open, Token.Quality.Open),
+        (Flags.Infix, Token.Quality.Infix),
+        (Flags.Into, Token.Quality.Into),
+        (Flags.Given, Token.Quality.Given),
+        (Flags.Erased, Token.Quality.Erased),
+        (Flags.Tracked, Token.Quality.Tracked) )
+
+  // Whether typing may say `specific` of a name which the parse said was `general`: a sort is
+  // refined, and never contradicted.
+  private def particular(general: Token.Sort, specific: Token.Sort): Boolean =
+    import Token.Sort.*
+
+    general match
+      case Val    => specific == Parameter || specific == Given || specific == EnumCase
+      case Def    => specific == Given || specific == Extension
+      case Type   => specific == OpaqueType || specific == TypeParameter
+      case Object => specific == Given || specific == EnumCase
+      case Class  => specific == Enum || specific == EnumCase
+      case _      => false
+
   // `using` is no modifier, but is read as a keyword wherever it is spelt: the list which
   // `Lexis` classifies an identifier by.
   private[harlequin] val softOrUsing: Set[Text] = (t"using" :: modifiers).to[Set]
@@ -141,7 +189,8 @@ object SourceCode:
     :   Optional[( Map[(Int, Int), Syntax],
                    Map[(Int, Int), prophesy.Elaboration],
                    List[Diagnostic],
-                   Optional[Completions] )] =
+                   Optional[Completions],
+                   Map[(Int, Int), Refinement] )] =
 
       if highlighting.depth == Highlight.Depth.Tokenized then Unset else
         highlighting.compilation.let: compilation =>
@@ -151,6 +200,7 @@ object SourceCode:
     val elaborations: Map[(Int, Int), prophesy.Elaboration] = resolved.lay(Map())(_(1))
     val diagnostics: List[Diagnostic] = resolved.lay(Nil)(_(2))
     val resolvedCompletions: Optional[Completions] = resolved.lay(Unset)(_(3))
+    val refinements: Map[(Int, Int), Refinement] = resolved.lay(Map())(_(4))
 
     // Keyword completions come from the curated pattern tree over the reversed lexeme
     // context at the caret — no compiler run, so they are offered in every depth, including
@@ -245,8 +295,56 @@ object SourceCode:
         try scalaLibrary.lay(parse(Nil, Unset))(parse(features(highlighting), _))
         catch case scala.util.control.NonFatal(_) => parse(Nil, Unset)
 
-    val trees: Trees = parsed(1)
-    given context: Contexts.Context = parsed(0)
+    assemble
+      ( language, text, source, parsed(1), metaMap, elaborations, refinements, diagnostics,
+        completions )
+      ( using parsed(0) )
+
+  // Highlighting from trees the caller already has. A compiler service which keeps a document
+  // open has parsed it already, and at intervals has typed it, in a compiler of the classes
+  // Harlequin is linked against; nothing here parses or types it again. `untyped` is the parse
+  // tree of `source`, and the context is the caller's own, which the one scan of the source
+  // shares. The result is that of `Highlight.Depth.Tokenized`.
+  def tokenized(source: SourceFile, untyped: ast.untpd.Tree)(using Contexts.Context): SourceCode =
+    val text: Text = String(source.content).tt
+    assemble(Scala, text, source, walk(source, untyped), Map(), Map(), Map(), Nil, Unset)
+
+  // As `tokenized`, with what the typed tree of the same source says of each name: the result
+  // is that of `Highlight.Depth.Typechecked`, and no compiler is run to make it. `typed` is the
+  // tree the caller's typer made of `source`, and the context is the one it was typed in, or a
+  // child of it: the symbols are read under it.
+  def typechecked(source: SourceFile, untyped: ast.untpd.Tree, typed: ast.tpd.Tree)
+    ( using context: Contexts.Context )
+  :   SourceCode =
+
+    val text: Text = String(source.content).tt
+    val roots: List[ast.tpd.Tree] = List(typed)
+
+    assemble
+      ( Scala, text, source, walk(source, untyped), typesOf(roots), elaborationsOf(roots),
+        refinementsOf(roots), Nil, Unset )
+
+  // The walk of an untyped tree which both entry points above share with `apply`.
+  private def walk(source: SourceFile, untyped: ast.untpd.Tree)(using Contexts.Context): Trees =
+    val words: ju.TreeMap[Int, Text] = ju.TreeMap()
+    softWords(source, words)
+    val trees = Trees(words)
+    trees.traverse(untyped)
+    trees
+
+  // The tokens of `source`, each with what the trees and the typer said of it, in lines.
+  private def assemble
+    ( language:     ProgrammingLanguage,
+      text:         Text,
+      source:       SourceFile,
+      trees:        Trees,
+      metaMap:      Map[(Int, Int), Syntax],
+      elaborations: Map[(Int, Int), prophesy.Elaboration],
+      refinements:  Map[(Int, Int), Refinement],
+      diagnostics:  List[Diagnostic],
+      completions:  Optional[Completions] )
+    ( using context: Contexts.Context )
+  :   SourceCode =
 
     val scanner =
       if language == Java then JavaScanners.JavaScanner(source) else Scanners.Scanner(source)
@@ -255,17 +353,21 @@ object SourceCode:
       Chain(Token(text.sub(t"\t", t"  "), Accent.Unparsed), Token.Newline)
 
     def hard(stream: Chain[Token]): Boolean = stream match
-      case Token(_, Accent.Unparsed, _, _, _) #:: more                  => hard(more)
-      case Token(text, Accent.Term, _, _, _) #:: more if soft.has(text) => hard(more)
-      case Token(text, Accent.Keyword | Accent.Modifier, _, _, _) #:: _ => true
-      case other                                                        => false
+      case Token(_, Accent.Unparsed, _, _, _, _, _) #:: more                  => hard(more)
+      case Token(text, Accent.Term, _, _, _, _, _) #:: more if soft.has(text) => hard(more)
+      case Token(text, Accent.Keyword | Accent.Modifier, _, _, _, _, _) #:: _ => true
+      case other                                                              => false
+
+    // A word which is read as a modifier here, where the tree could not say so, names its
+    // quality as one the tree found does.
+    def modifier(text: Text): Token = Token(text, Accent.Modifier, qualities = worded(text).to[Set])
 
     def soften(stream: Chain[Token]): Chain[Token] = stream match
-      case (Token(text@(t"using" | t"erased"), Accent.Term, _, _, _)) #:: more =>
-        Token(text, Accent.Modifier) #:: soften(more)
+      case (Token(text@(t"using" | t"erased"), Accent.Term, _, _, _, _, _)) #:: more =>
+        modifier(text) #:: soften(more)
 
-      case (token@Token(text, Accent.Term, _, _, _)) #:: more if soft.has(text) =>
-        if hard(more) then Token(text, Accent.Modifier) #:: soften(more) else token #:: soften(more)
+      case (token@Token(text, Accent.Term, _, _, _, _, _)) #:: more if soft.has(text) =>
+        if hard(more) then modifier(text) #:: soften(more) else token #:: soften(more)
 
       case token #:: more =>
         token #:: soften(more)
@@ -298,13 +400,38 @@ object SourceCode:
         val annotation: Optional[TokenTag] = trees(start, end)
         val tokenAccent: Accent = annotation.lay(accent(token))(_.accent)
         val role: Optional[Token.Role] = annotation.let(_.role)
+        val named: Boolean = tokenAccent == Accent.Term || tokenAccent == Accent.Typal
+
+        // What typing said of the name, if the source was typed: it may make the parse's sort
+        // more particular, and may add to its qualities, and changes nothing else.
+        val refinement: Optional[Refinement] =
+          if named && !refinements.nil then refinements.at((start, end)) else Unset
+
+        val sort: Optional[Token.Sort] =
+          annotation.let(_.sort).lay(refinement.let(_.sort)): parsed =>
+            refinement.let(_.sort).lay(parsed): typed =>
+              if particular(parsed, typed) then typed else parsed
+
+        // A modifier's own word, and `given`, which is a keyword of its own.
+        val spelt: List[Token.Quality] =
+          if start < end && (tokenAccent == Accent.Modifier || token == Tokens.GIVEN)
+          then worded(text.segment(start.z thru end.u))
+          else Nil
+
+        val parsed: List[Token.Quality] = annotation.lay(Nil)(_.qualities)
+
+        val found: List[Token.Quality] =
+          if refinement.absent && spelt.nil then parsed
+          else parsed + refinement.lay(Nil)(_.qualities) + spelt
+
+        val qualities: Set[Token.Quality] = if found.nil then Token.Quality.none else found.to[Set]
 
         val content: Chain[Token] =
           if start == end then Chain() else
             val lines: Chain[Text] = text.segment(start.z thru end.u).cut(t"\n").to[Chain]
 
             val tokens: Chain[Token] = lines.flatMap: line =>
-              Chain(Token(line, tokenAccent, meta, role = role), Token.Newline)
+              Chain(Token(line, tokenAccent, meta, Span.empty, role, sort, qualities), Token.Newline)
 
             tokens.occupied.lay(tokens)(_.lead)
 
@@ -362,8 +489,16 @@ object SourceCode:
         completions = completions )
 
   // The accent (colour category) and role (binding vs usage) resolved for a token span
-  // from the parse tree.
-  private case class TokenTag(accent: Accent, role: Optional[Token.Role])
+  // from the parse tree; and, for a binding, what the name is and the modifiers it has.
+  private case class TokenTag
+    ( accent:    Accent,
+      role:      Optional[Token.Role],
+      sort:      Optional[Token.Sort] = Unset,
+      qualities: List[Token.Quality]  = Nil )
+
+  // What typing says of a name: the sort of the symbol it is, or refers to, and that symbol's
+  // qualities.
+  private case class Refinement(sort: Optional[Token.Sort], qualities: List[Token.Quality])
 
   // `words` are the identifier tokens which may be soft keywords (`softWords`). The scanner
   // cannot say which of them are: the parser decided each as it built the tree, so the tree is
@@ -409,8 +544,94 @@ object SourceCode:
 
       modifiers.annotations.foreach: annotation => modifier(annotation.span)
 
-    private def tag(span: Spans.Span, accent: Accent, role: Token.Role): Unit =
-      if span.exists then trees(_((span.start, span.end)) = TokenTag(accent, role))
+    // Whether what is being walked stands within a block, where a definition is local; and
+    // whether it is one of the methods of an extension. Each is the state of the walk, set on
+    // the way into a tree and put back on the way out.
+    private val local: juca.AtomicBoolean = juca.AtomicBoolean(false)
+    private val extended: juca.AtomicBoolean = juca.AtomicBoolean(false)
+
+    private def tag
+      ( span:      Spans.Span,
+        accent:    Accent,
+        role:      Token.Role,
+        sort:      Optional[Token.Sort] = Unset,
+        qualities: List[Token.Quality]  = Nil )
+    :   Unit =
+
+      if span.exists then trees(_((span.start, span.end)) = TokenTag(accent, role, sort, qualities))
+
+    // The modifiers written on a definition: those its flags record, and those which are
+    // words of the source — `consume` is an annotation to the parser, and has no flag. `lazy`
+    // and `abstract` are written only where the flags say, on an untyped tree, but for a given,
+    // which the parser makes lazy. An `update` method is one which is mutable.
+    private def written(mods: Modifiers, method: Boolean): List[Token.Quality] =
+      // Most definitions have no modifier at all, and nothing is made for them.
+      if mods.mods.isEmpty && mods.annotations.isEmpty && !qualified(mods) then Nil
+      else modified(mods, method)
+
+    // Whether a flag is set which says that a definition has a quality. They are asked one
+    // by one, since flags of terms and flags of types do not go into one set.
+    private def qualified(mods: Modifiers): Boolean =
+      mods.is(Flags.Inline) || mods.is(Flags.Transparent) || mods.is(Flags.Open)
+      || mods.is(Flags.Infix) || mods.is(Flags.Into) || mods.is(Flags.Given) || mods.is(Flags.Erased)
+      || mods.is(Flags.Tracked) || mods.is(Flags.Lazy) || mods.is(Flags.Abstract)
+      || mods.is(Flags.Mutable)
+
+    private def modified(mods: Modifiers, method: Boolean): List[Token.Quality] =
+      val flagged: List[Token.Quality] =
+        flagQualities.filter { (flag, _) => mods.is(flag) }.map(_(1))
+
+      val hard: List[Token.Quality] =
+        (if mods.is(Flags.Lazy) && !mods.is(Flags.Given) then List(Token.Quality.Lazy) else Nil)
+        + (if mods.is(Flags.Abstract) then List(Token.Quality.Abstract) else Nil)
+        + (if method && mods.is(Flags.Mutable) then List(Token.Quality.Update) else Nil)
+
+      val spans: scala.List[Spans.Span] = mods.mods.map(_.span) ++ mods.annotations.map(_.span)
+
+      val spelt: List[Token.Quality] = List.from(spans).flatMap: span =>
+        if !span.exists then Nil else
+          Optional(words.get(span.start)).lay(Nil): word =>
+            if span.end - span.start == word.length then worded(word) else Nil
+
+      flagged + hard + spelt
+
+    // A definition within a block is local, unless it is a parameter.
+    private def placed(qualities: List[Token.Quality], parameter: Boolean): List[Token.Quality] =
+      if local.get() && !parameter then Token.Quality.Local :: qualities else qualities
+
+    private def typeSort(tree: TypeDef): Token.Sort = tree.rhs match
+      case _: Template =>
+        if tree.mods.is(Flags.Trait) then Token.Sort.Trait
+        else if tree.mods.isEnumClass then Token.Sort.Enum
+        else if tree.mods.isEnumCase then Token.Sort.EnumCase
+        else Token.Sort.Class
+
+      case _ =>
+        if tree.mods.is(Flags.Opaque) then Token.Sort.OpaqueType else Token.Sort.Type
+
+    private def moduleSort(mods: Modifiers): Token.Sort =
+      if mods.isEnumCase then Token.Sort.EnumCase
+      else if mods.is(Flags.Given) then Token.Sort.Given
+      else Token.Sort.Object
+
+    private def valueSort(mods: Modifiers): Token.Sort =
+      if mods.is(Flags.Param) then Token.Sort.Parameter
+      else if mods.is(Flags.Given) then Token.Sort.Given
+      else if mods.isEnumCase then Token.Sort.EnumCase
+      else if mods.is(Flags.Mutable) then Token.Sort.Var
+      else Token.Sort.Val
+
+    // Each name of a package clause: `verona` and `feud` of `package verona.feud`.
+    private def packaged(tree: Tree)(using Contexts.Context): Unit = tree match
+      case tree: Ident =>
+        tag(tree.span, Accent.Term, Token.Role.Usage, Token.Sort.Package)
+
+      case tree: Select =>
+        tag(tree.nameSpan, Accent.Term, Token.Role.Usage, Token.Sort.Package)
+        packaged(tree.qualifier)
+
+      case _ =>
+        ()
 
     // Walk what stands in a capture set, down to the references. The parser reads every one
     // as a term, a capture-set variable too: which it is is not known until the typer, so each
@@ -448,40 +669,56 @@ object SourceCode:
     // `Bind` names are term bindings; everything else — extractor and stable-id usages,
     // literals, type ascriptions — routes back through the ordinary traversal so it keeps
     // its usage role.
-    private def traversePattern(tree: Tree)(using Contexts.Context): Unit = tree match
-      case tree: Ident if isBinderIdent(tree) =>
-        tag(tree.span, Accent.Term, Token.Role.Binding)
+    // `sort` and `qualities` are those of the names it binds: a value's, unless the pattern
+    // is that of a `var`, or the names of an enumeration's cases.
+    private def traversePattern
+      ( tree: Tree, sort: Token.Sort = Token.Sort.Val, qualities: List[Token.Quality] = Nil )
+      ( using Contexts.Context )
+    :   Unit =
 
-      case tree: Bind =>
-        tag(tree.nameSpan, Accent.Term, Token.Role.Binding)
-        traversePattern(tree.body)
+      tree match
+        case tree: Ident if isBinderIdent(tree) || sort == Token.Sort.EnumCase =>
+          tag(tree.span, Accent.Term, Token.Role.Binding, sort, placed(qualities, false))
 
-      case Typed(expr, tpt) =>
-        traversePattern(expr)
-        traverse(tpt)
+        case tree: Bind =>
+          tag(tree.nameSpan, Accent.Term, Token.Role.Binding, sort, placed(qualities, false))
+          traversePattern(tree.body, sort, qualities)
 
-      case Parens(pattern) =>
-        traversePattern(pattern)
+        case Typed(expr, tpt) =>
+          traversePattern(expr, sort, qualities)
+          traverse(tpt)
 
-      case Tuple(elements) =>
-        elements.each(traversePattern)
+        case Parens(pattern) =>
+          traversePattern(pattern, sort, qualities)
 
-      case Alternative(alternatives) =>
-        alternatives.each(traversePattern)
+        case Tuple(elements) =>
+          elements.each(traversePattern(_, sort, qualities))
 
-      case Apply(function, arguments) =>
-        traverse(function)
-        arguments.each(traversePattern)
+        case Alternative(alternatives) =>
+          alternatives.each(traversePattern(_, sort, qualities))
 
-      case TypeApply(function, arguments) =>
-        traverse(function)
-        arguments.each(traverse)
+        case Apply(function, arguments) =>
+          traverse(function)
+          arguments.each(traversePattern(_, sort, qualities))
 
-      case NamedArg(_, pattern) =>
-        traversePattern(pattern)
+        case TypeApply(function, arguments) =>
+          traverse(function)
+          arguments.each(traverse)
 
-      case other =>
-        traverse(other)
+        case NamedArg(_, pattern) =>
+          traversePattern(pattern, sort, qualities)
+
+        case other =>
+          traverse(other)
+
+    // A pattern which is not that of a definition: one of a `case`, whose names are local
+    // wherever it stands; or of a generator, whose names are parameters of the function the
+    // generator becomes, and so are not.
+    private def bound(pattern: Tree, enclosed: Boolean)(using Contexts.Context): Unit =
+      val outer = local.get()
+      local.set(enclosed)
+      traversePattern(pattern)
+      local.set(outer)
 
     private def softKeywords(tree: Tree)(using Contexts.Context): Unit = tree match
       case tree: MemberDef =>
@@ -532,6 +769,17 @@ object SourceCode:
     def traverse(tree: Tree)(using Contexts.Context): Unit =
       softKeywords(tree)
 
+      // The state as this tree found it, which is how it is left; a method knows from it
+      // whether it is an extension's, and its own children are not.
+      val outerLocal = local.get()
+      val outerExtended = extended.get()
+      extended.set(tree.isInstanceOf[ExtMethods])
+
+      tree match
+        case _: Block    => local.set(true)
+        case _: Template => local.set(false)
+        case _           => ()
+
       tree match
         // `T^{a, b}`: the references are the arguments of an annotation the parser marks.
         case Annotated(parent, annotation) if annotation.hasAttachment(RetainsAnnot) =>
@@ -543,14 +791,66 @@ object SourceCode:
           references.foreach(capture)
           traverse(parent)
 
+        case tree: PackageDef =>
+          packaged(tree.pid)
+          tree.stats.foreach(traverse)
+
         case tree: NameTree if ignored(tree) => traverseChildren(tree)
 
         case tree: TypeDef if tree.mods.is(Flags.Param) =>
-          tag(tree.nameSpan, Accent.Typal, Token.Role.Binding)
+          tag
+            ( tree.nameSpan, Accent.Typal, Token.Role.Binding, Token.Sort.TypeParameter,
+              written(tree.mods, false) )
+
           traverseChildren(tree)
 
-        case tree: ValOrDefDef =>
-          tag(tree.nameSpan, Accent.Term, Token.Role.Binding)
+        case tree: ValDef =>
+          val parameter = tree.mods.is(Flags.Param)
+
+          // A parameter which takes a conversion says so in its type, `into[Heir]`, and not
+          // with a modifier: the quality is the name's, and that of the word `into` there.
+          val converted: Optional[Ident] = tree.tpt match
+            case AppliedTypeTree(word: Ident, _)
+              if parameter && Universal.toString(word.name) == "into" =>
+
+              word
+
+            case _ =>
+              Unset
+
+          val into: List[Token.Quality] = converted.lay(Nil) { _ => List(Token.Quality.Into) }
+
+          tag
+            ( tree.nameSpan, Accent.Term, Token.Role.Binding, valueSort(tree.mods),
+              placed(written(tree.mods, false) + into, parameter) )
+
+          traverseChildren(tree)
+          converted.let { word => tag(word.span, Accent.Typal, Token.Role.Usage, Unset, into) }
+
+        case tree: DefDef =>
+          val sort =
+            if tree.mods.is(Flags.Given) then Token.Sort.Given
+            else if outerExtended then Token.Sort.Extension
+            else Token.Sort.Def
+
+          tag
+            ( tree.nameSpan, Accent.Term, Token.Role.Binding, sort,
+              placed(written(tree.mods, true), false) )
+
+          traverseChildren(tree)
+
+        case tree: ModuleDef =>
+          tag
+            ( tree.nameSpan, Accent.Typal, Token.Role.Binding, moduleSort(tree.mods),
+              placed(written(tree.mods, false), false) )
+
+          traverseChildren(tree)
+
+        case tree: TypeDef =>
+          tag
+            ( tree.nameSpan, Accent.Typal, Token.Role.Binding, typeSort(tree),
+              placed(written(tree.mods, false), false) )
+
           traverseChildren(tree)
 
         case tree: MemberDef =>
@@ -570,25 +870,36 @@ object SourceCode:
           traverseChildren(tree)
 
         case CaseDef(pattern, guard, body) =>
-          traversePattern(pattern)
+          bound(pattern, true)
           traverse(guard)
           traverse(body)
 
         case GenFrom(pattern, expr, _) =>
-          traversePattern(pattern)
+          bound(pattern, false)
           traverse(expr)
 
         case GenAlias(pattern, expr) =>
-          traversePattern(pattern)
+          bound(pattern, false)
           traverse(expr)
 
+        // The names of a `val` which is a pattern, and of the cases an enumeration lists
+        // together, which the parser also holds as one.
         case tree: PatDef =>
-          tree.pats.each(traversePattern)
+          val sort =
+            if tree.mods.isEnumCase then Token.Sort.EnumCase
+            else if tree.mods.is(Flags.Mutable) then Token.Sort.Var
+            else Token.Sort.Val
+
+          val qualities = written(tree.mods, false)
+          tree.pats.each(traversePattern(_, sort, qualities))
           traverse(tree.tpt)
           traverse(tree.rhs)
 
         case other =>
           traverseChildren(tree)
+
+      local.set(outerLocal)
+      extended.set(outerExtended)
 
   // Render a classpath to the `-classpath` argument string without needing an
   // ambient `System` capability (we only have directory and jar entries here).
@@ -600,7 +911,8 @@ object SourceCode:
   :   ( Map[(Int, Int), Syntax],
         Map[(Int, Int), prophesy.Elaboration],
         List[Diagnostic],
-        Optional[Completions] ) =
+        Optional[Completions],
+        Map[(Int, Int), Refinement] ) =
 
     // Types always come from a typer-stopped run, so they are source-level even
     // in `Compiled` mode (later phases such as erasure would rewrite them).
@@ -610,6 +922,7 @@ object SourceCode:
 
     val metaMap = collectTypes(typerRun)
     val elaborations = collectElaborations(typerRun)
+    val refinements = collectRefinements(typerRun)
 
     val completions = caret.let: caret =>
       // The interactive driver is the primary completion source: unlike the batch typer run,
@@ -632,7 +945,7 @@ object SourceCode:
 
         ._3
 
-    (metaMap, elaborations, diagnostics, completions)
+    (metaMap, elaborations, diagnostics, completions, refinements)
 
   private def frontend
     ( text: Text, compilation: Highlight.Compilation )
@@ -890,14 +1203,28 @@ object SourceCode:
 
           provided.collectFirst { case completions: Completions => completions }.optional
 
-  private def collectTypes(run: Run): Map[(Int, Int), Syntax] =
-    // Use the run's own context: the compilation advanced the compiler's periods,
-    // so denotations created during typing are only valid relative to it. The
-    // reflection API additionally needs a quote cache in the context property
-    // (normally installed by macro expansion).
-    given context: Contexts.Context =
-      dotty.tools.dotc.quoted.QuotesCache.init(run.runContext.fresh)
+  // The typed trees of a run, under the run's own context: the compilation advanced the
+  // compiler's periods, so denotations created during typing are only valid relative to it.
+  private def rootsOf(run: Run): List[ast.tpd.Tree] = List.from(run.units.map(_.tpdTree))
 
+  private def collectTypes(run: Run): Map[(Int, Int), Syntax] =
+    typesOf(rootsOf(run))(using run.runContext)
+
+  private def collectElaborations(run: Run): Map[(Int, Int), prophesy.Elaboration] =
+    elaborationsOf(rootsOf(run))(using run.runContext)
+
+  private def collectRefinements(run: Run): Map[(Int, Int), Refinement] =
+    refinementsOf(rootsOf(run))(using run.runContext)
+
+  private def ignored(name: Names.Name): Boolean =
+    Universal.eq(name, StdNames.nme.ERROR) || Universal.eq(name, StdNames.nme.CONSTRUCTOR)
+
+  private def typesOf(roots: List[ast.tpd.Tree])(using outer: Contexts.Context)
+  :   Map[(Int, Int), Syntax] =
+
+    // The reflection API needs a quote cache in the context property (normally installed by
+    // macro expansion).
+    given context: Contexts.Context = dotty.tools.dotc.quoted.QuotesCache.init(outer.fresh)
     given quotes: scala.quoted.Quotes = scala.quoted.runtime.impl.QuotesImpl()(using context)
 
     val types: Registry.Shared[(Int, Int), Syntax] = Registry.Shared()
@@ -911,9 +1238,6 @@ object SourceCode:
           types(_((start, end)) = syntax)
 
         catch case scala.util.control.NonFatal(_) => ()
-
-    def ignored(name: Names.Name): Boolean =
-      Universal.eq(name, StdNames.nme.ERROR) || Universal.eq(name, StdNames.nme.CONSTRUCTOR)
 
     object traverser extends ast.tpd.TreeTraverser:
       import ast.tpd.*
@@ -937,29 +1261,179 @@ object SourceCode:
 
         traverseChildren(tree)
 
-    run.units.each: unit => traverser.traverse(unit.tpdTree)
+    roots.each: root => traverser.traverse(root)
 
     types(_.snapshot())
 
   // The call sites the typer elaborated beyond their source text, keyed — like
-  // `collectTypes` — by the callee token's offsets, so each attaches to the token the user
+  // `typesOf` — by the callee token's offsets, so each attaches to the token the user
   // hovers. The dotc tree crosses into the reflection API by the same cast `syntaxOf` uses
   // for types.
-  private def collectElaborations(run: Run): Map[(Int, Int), prophesy.Elaboration] =
-    given context: Contexts.Context =
-      dotty.tools.dotc.quoted.QuotesCache.init(run.runContext.fresh)
+  private def elaborationsOf(roots: List[ast.tpd.Tree])(using outer: Contexts.Context)
+  :   Map[(Int, Int), prophesy.Elaboration] =
 
+    given context: Contexts.Context = dotty.tools.dotc.quoted.QuotesCache.init(outer.fresh)
     given quotes: scala.quoted.Quotes = scala.quoted.runtime.impl.QuotesImpl()(using context)
 
     val found: Registry.Shared[(Int, Int), prophesy.Elaboration] = Registry.Shared()
 
-    run.units.each: unit =>
-      val root = Universal.cast[quotes.reflect.Tree](unit.tpdTree)
-
-      prophesy.Elaboration.scan(root).each: elaboration =>
+    roots.each: root =>
+      prophesy.Elaboration.scan(Universal.cast[quotes.reflect.Tree](root)).each: elaboration =>
         found(_((elaboration.start, elaboration.end)) = elaboration)
 
     found(_.snapshot())
+
+  // What the typed tree says each name is: the sort and the qualities of the symbol a
+  // definition makes, and of the symbol a usage refers to, by the name's offsets. The table
+  // of sorts is the parse's, read from a symbol's flags; the qualities are those written on
+  // the symbol's declaration, with what only typing knows of it.
+  private def refinementsOf(roots: List[ast.tpd.Tree])(using Contexts.Context)
+  :   Map[(Int, Int), Refinement] =
+
+    import Symbols.*
+
+    val capability: Symbol = getClassIfDefined("scala.caps.Capability")
+
+    def sortOf(symbol: Symbol): Token.Sort =
+      import Token.Sort.*
+
+      val enumerated = symbol.is(Flags.Enum)
+
+      if symbol.is(Flags.Package) then Package
+      else if symbol.isType then
+        if symbol.is(Flags.Param) then TypeParameter
+        else if symbol.isClass then
+          if symbol.is(Flags.ModuleClass) then
+            if enumerated then EnumCase else if symbol.is(Flags.Given) then Given else Object
+          else if symbol.is(Flags.Trait) then Trait
+          else if enumerated then (if symbol.is(Flags.Case) then EnumCase else Enum)
+          else Class
+        else if symbol.is(Flags.Opaque) then OpaqueType
+        else Type
+      else if symbol.is(Flags.Module) then
+        if enumerated then EnumCase else if symbol.is(Flags.Given) then Given else Object
+      else if symbol.is(Flags.Method) then
+        if symbol.is(Flags.Given) then Given
+        else if symbol.is(Flags.ExtensionMethod) then Extension
+        else Def
+      else if symbol.is(Flags.Param) then Parameter
+      else if symbol.is(Flags.Given) then Given
+      else if enumerated then EnumCase
+      else if symbol.is(Flags.Mutable) then Var
+      else Val
+
+    // A capture set which was written is an annotation of the type as it was declared: those
+    // which capture checking infers are not there after the typer.
+    def retaining(tpe: Types.Type): Boolean = tpe match
+      case Types.AnnotatedType(parent, annotation) =>
+        Universal.toString(annotation.symbol.name).startsWith("retains") || retaining(parent)
+
+      case tpe: Types.ExprType     => retaining(tpe.resType)
+      case tpe: Types.MethodOrPoly => retaining(tpe.finalResultType)
+      case _                       => false
+
+    def capable(symbol: Symbol): Boolean =
+      val derived: Symbol =
+        if symbol.isClass then symbol
+        else if symbol.isTerm then symbol.info.finalResultType.classSymbol
+        else NoSymbol
+
+      symbol.isTerm && retaining(symbol.info)
+      || capability.exists && derived.exists && derived.derivesFrom(capability)
+
+    def qualitiesOf(symbol: Symbol): List[Token.Quality] =
+      import Token.Quality.*
+
+      // What the compiler makes lazy, abstract or mutable without its having been written is
+      // left out: an object and a given are lazy, an enumeration is abstract, and a method
+      // which consumes its receiver is one which updates it.
+      val module = symbol.is(Flags.Module)
+      val enumerated = symbol.is(Flags.Enum)
+      val flagged: List[Token.Quality] = flagQualities.filter { (flag, _) => symbol.is(flag) }.map(_(1))
+      def when(condition: Boolean, quality: Token.Quality): List[Token.Quality] =
+        if condition then List(quality) else Nil
+
+      val consumed = symbol.annotations.exists: annotation =>
+        Universal.toString(annotation.symbol.name) == "consume"
+
+      // A parameter's `into[Heir]` is `Heir` with an annotation, once it has been typed.
+      def converted(tpe: Types.Type): Boolean = tpe match
+        case Types.AppliedType(constructor, _) =>
+          Universal.toString(constructor.typeSymbol.name) == "into"
+
+        case Types.AnnotatedType(_, annotation) =>
+          Universal.toString(annotation.symbol.name) == "$into"
+
+        case _ =>
+          false
+
+      val into = symbol.is(Flags.Param) && symbol.isTerm && converted(symbol.info)
+
+      flagged
+      + when(symbol.is(Flags.Lazy) && !module && !symbol.is(Flags.Given), Lazy)
+      + when(symbol.isClass && symbol.is(Flags.Abstract) && !symbol.is(Flags.Trait) && !enumerated, Abstract)
+      + when(symbol.is(Flags.Method) && symbol.is(Flags.Mutable) && !consumed, Update)
+      + when(consumed, Consume)
+      + when(into && !symbol.is(Flags.Into), Into)
+      + when(symbol.owner.isTerm && !symbol.is(Flags.Param), Local)
+      + when(symbol.isDeprecated, Deprecated)
+      + when(!symbol.is(Flags.Package) && !symbol.isDefinedInCurrentRun, Library)
+      + when(capable(symbol), Capability)
+
+    // A symbol whose flags or type cannot be read — one in error, or one whose completion
+    // fails — says nothing, and highlighting goes on.
+    def refinement(symbol: Symbol): Optional[Refinement] =
+      if !symbol.exists then Unset else
+        try
+          // A companion which the compiler made has no name of its own in the source: the name
+          // which refers to it is its class's, an enumeration's or a case class's.
+          val made = symbol.is(Flags.Module) && symbol.is(Flags.Synthetic)
+          val subject = if made && symbol.companionClass.exists then symbol.companionClass else symbol
+
+          Refinement(sortOf(subject), qualitiesOf(subject))
+
+        catch case scala.util.control.NonFatal(_) => Unset
+
+    val usages: Registry.Shared[(Int, Int), Refinement] = Registry.Shared()
+    val bindings: Registry.Shared[(Int, Int), Refinement] = Registry.Shared()
+
+    object traverser extends ast.tpd.TreeTraverser:
+      import ast.tpd.*
+
+      def traverse(tree: Tree)(using Contexts.Context): Unit =
+        tree match
+          // A definition the compiler made has no name in the source, though it may have the
+          // position of one which has: a case class's companion, say.
+          case tree: MemberDef
+            if tree.nameSpan.exists && !ignored(tree.name) && !tree.symbol.is(Flags.Synthetic) =>
+
+            refinement(tree.symbol).let: found =>
+              bindings(_((tree.nameSpan.start, tree.nameSpan.end)) = found)
+
+          case tree: Bind if tree.nameSpan.exists =>
+            refinement(tree.symbol).let: found =>
+              bindings(_((tree.nameSpan.start, tree.nameSpan.end)) = found)
+
+          case tree: Select if tree.nameSpan.exists && !ignored(tree.name) =>
+            refinement(tree.symbol).let: found =>
+              usages(_((tree.nameSpan.start, tree.nameSpan.end)) = found)
+
+          case tree: Ident if tree.span.exists && !ignored(tree.name) =>
+            refinement(tree.symbol).let: found =>
+              usages(_((tree.span.start, tree.span.end)) = found)
+
+          case _ =>
+            ()
+
+        traverseChildren(tree)
+
+    roots.each: root => traverser.traverse(root)
+
+    // A definition's own symbol is what its name is, whatever else was found at its position.
+    bindings(_.snapshot()).each: (span, found) =>
+      usages(_(span) = found)
+
+    usages(_.snapshot())
 
   object Token:
     import anticipation.*
@@ -981,10 +1455,16 @@ object SourceCode:
       val meta = if token.meta.present then t"｢Meta｣" else t"○"
       val role = token.role.lay(t"○"): role => t"｢${role.inspect}｣"
 
+      val sort = token.sort.lay(t"○"): sort => t"｢${sort.inspect}｣"
+
+      val qualities =
+        if token.qualities.nil then t"○"
+        else t"｢${Quality.all.filter(token.qualities.has(_)).map(_.inspect).join(t", ")}｣"
+
       val fields =
         t"text:${token.text.inspect} ╱ accent:${token.accent.inspect} ╱ meta:$meta"
 
-      t"Token($fields ╱ span:${token.span.inspect} ╱ role:$role)"
+      t"Token($fields ╱ span:${token.span.inspect} ╱ role:$role ╱ sort:$sort ╱ qualities:$qualities)"
 
     // `elaboration` is present on a callee token whose call the typer elaborated beyond its
     // source text: inferred type arguments or synthesized `using` arguments.
@@ -1011,16 +1491,80 @@ object SourceCode:
 
       case Binding, Usage, Capture
 
+    object Sort:
+      import anticipation.*
+      import gossamer.*
+      import spectacular.*
+
+      given showable: Sort is Showable = _.identifier.lower
+
+    // What a name is: `Unset` on a token which is not a name. A binding has its sort from the
+    // parse alone, by what is written where it is declared. A usage has none at
+    // `Highlight.Depth.Tokenized`, since the parser cannot know what it refers to, and at
+    // `Typechecked` has that of the symbol it refers to. Typing may make a binding's sort more
+    // particular — a `Val` which turns out to be a `Parameter` — and never changes it otherwise.
+    //
+    // An `EnumCase` is a case of an enumeration, however it is written; a `Given` is a given
+    // instance, whether it is a value, a method or an object; an `Extension` is a method of
+    // an `extension`; and a `Parameter` is a term's, a type's being a `TypeParameter`.
+    enum Sort derives Discernible:
+      import anticipation.*
+      import gossamer.*
+      import spectacular.*
+
+      case Package, Class, Trait, Object, Enum, EnumCase, Type, OpaqueType, TypeParameter, Val, Var,
+          Def, Given, Extension, Parameter
+
+    object Quality:
+      import anticipation.*
+      import gossamer.*
+      import spectacular.*
+
+      given showable: Quality is Showable = _.identifier.lower
+
+      // The qualities of a token which has none, as nearly every token has: one set for all of
+      // them, since a token is made for every word and space of a source.
+      private[harlequin] val none: Set[Quality] = Set()
+
+      // Every quality, in the order of its declaration: the order a set of them is shown in.
+      private[harlequin] val all: List[Quality] =
+        List
+          ( Lazy, Inline, Transparent, Open, Infix, Into, Given, Abstract, Erased, Tracked, Consume,
+            Update, Local, Capability, Deprecated, Library )
+
+    // A modifier a name has. The first twelve are written on its declaration: `Given` is also
+    // that of a parameter of a `using` clause, and there is none for `var` or `opaque`, which
+    // are sorts. `Local` is where the declaration stands: within a block, and neither a member
+    // nor a parameter. The last three are known only by typing: `Capability`, that the name's
+    // declared type has a capture set, or that its class derives from `caps.Capability`;
+    // `Deprecated`; and `Library`, that it was not defined in the source being highlighted.
+    //
+    // A binding has what is written on it at `Highlight.Depth.Tokenized`, and a usage has the
+    // qualities of what it refers to at `Typechecked`, where a binding may gain some and loses
+    // none. A token which is a modifier's own word has the quality the word names.
+    enum Quality derives Discernible:
+      import anticipation.*
+      import gossamer.*
+      import spectacular.*
+
+      case Lazy, Inline, Transparent, Open, Infix, Into, Given, Abstract, Erased, Tracked, Consume,
+          Update, Local, Capability, Deprecated, Library
+
   // `span` locates the token in its `SourceCode`: a `Line`-mode `Span` carrying the
   // token's 0-based line and column and its length. It is `Span.empty` until the
   // token is placed into a `SourceCode`'s line grid. `role` distinguishes a binding from a
-  // usage for term (`Term`) and type (`Typal`) tokens, and is `Unset` for all others.
+  // usage for term (`Term`) and type (`Typal`) tokens, and is `Unset` for all others. `sort`
+  // says what a name is, and `qualities` which modifiers it has (see `Token.Sort` and
+  // `Token.Quality`): a renderer which has one legend for an editor, a terminal and the web
+  // reads the three together.
   case class Token
-    ( text:   Text,
-      accent: Accent,
-      meta:   Optional[Token.Meta] = Unset,
-      span:   Span                 = Span.empty,
-      role:   Optional[Token.Role]       = Unset ) derives Discernible:
+    ( text:      Text,
+      accent:    Accent,
+      meta:      Optional[Token.Meta] = Unset,
+      span:      Span                 = Span.empty,
+      role:      Optional[Token.Role] = Unset,
+      sort:      Optional[Token.Sort] = Unset,
+      qualities: Set[Token.Quality]   = Token.Quality.none ) derives Discernible:
     import anticipation.*
     import denominative.*
     import gossamer.*
@@ -1030,8 +1574,8 @@ object SourceCode:
     def length: Int = text.length
 
     def snip(point: Int): (Token, Token) =
-      ( Token(text.keep(point), accent, meta, span, role),
-        Token(text.skip(point), accent, meta, span, role) )
+      ( Token(text.keep(point), accent, meta, span, role, sort, qualities),
+        Token(text.skip(point), accent, meta, span, role, sort, qualities) )
 
 case class SourceCode
   ( language:    ProgrammingLanguage,

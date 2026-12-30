@@ -67,16 +67,16 @@ package syntaxHighlighting:
   import Accent.*
 
   given tokenTeletypeable: (palette: ScalaSyntaxPalette) => Token is Teletypeable =
-    case Token(text, Error, _, _, _)    => e"${palette.scalaError}($text)"
-    case Token(text, Number, _, _, _)   => e"${palette.scalaNumber}($text)"
-    case Token(text, Modifier, _, _, _) => e"${palette.scalaModifier}($text)"
-    case Token(text, Keyword, _, _, _)  => e"${palette.scalaKeyword}($text)"
-    case Token(text, Term, _, _, _)     => e"${palette.scalaTerm}($text)"
-    case Token(text, Typal, _, _, _)    => e"${palette.scalaType}($text)"
-    case Token(text, String, _, _, _)   => e"${palette.scalaString}($text)"
-    case Token(text, Parens, _, _, _)   => e"${palette.scalaParenthesis}($text)"
-    case Token(text, Symbol, _, _, _)   => e"${palette.scalaSymbol}($text)"
-    case Token(text, Unparsed, _, _, _) => e"${palette.scalaComment}($Italic($text))"
+    case Token(text, Error, _, _, _, _, _)    => e"${palette.scalaError}($text)"
+    case Token(text, Number, _, _, _, _, _)   => e"${palette.scalaNumber}($text)"
+    case Token(text, Modifier, _, _, _, _, _) => e"${palette.scalaModifier}($text)"
+    case Token(text, Keyword, _, _, _, _, _)  => e"${palette.scalaKeyword}($text)"
+    case Token(text, Term, _, _, _, _, _)     => e"${palette.scalaTerm}($text)"
+    case Token(text, Typal, _, _, _, _, _)    => e"${palette.scalaType}($text)"
+    case Token(text, String, _, _, _, _, _)   => e"${palette.scalaString}($text)"
+    case Token(text, Parens, _, _, _, _, _)   => e"${palette.scalaParenthesis}($text)"
+    case Token(text, Symbol, _, _, _, _, _)   => e"${palette.scalaSymbol}($text)"
+    case Token(text, Unparsed, _, _, _, _, _) => e"${palette.scalaComment}($Italic($text))"
 
   given numberedTeletypeable: (palette: ScalaSyntaxPalette)
   =>  SourceCode is Teletypeable = source =>

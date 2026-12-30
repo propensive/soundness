@@ -1,0 +1,603 @@
+jiku 2 release
+
+@ 0 2 0 0b9ddaa7df11bae218d65284eeb1bc04
++         What `references` returns a list of, and what `definition`, `declaration`,
++         `typeDefinition` and `implementation` may: it is an `Lsp.Target`, as a `LocationLink`
++         is. The companion holds the derived JSON codec.
+
+@ 1 0 0 12329906098a12031aa4982d426ecad4
++   entry .LocationLink   a place with the extent of what was asked about and of the target's name
++     detail
++         What a navigation handler gives where a `Location` says too little:
++         `originSelectionRange` is the extent of what was asked about, which an editor
++         underlines; `targetRange` is the whole of the target, its definition say; and
++         `targetSelectionRange` is the name within it, which is what is revealed. An editor
++         says whether it takes links in its capabilities; one which does not is to be given
++         locations.
++     entry .encodable   the derived JSON encoder
++     entry .decodable   the derived JSON decoder; a malformed link throws `Json.Error`
++     entry #targetUri   the target document's URI
++     entry #targetRange   the whole of the target, such as a definition with its body
++     entry #targetSelectionRange   the part of the target to reveal, such as its name
++     entry #originSelectionRange   the extent, in the document asked about, of what was asked about
++     entry #location   the place alone: the target's URI and its selection range
++   entry .Target   what a navigation request is answered with: a `Location` or a `LocationLink`
++     detail
++         The result of `definition`, `declaration`, `typeDefinition` and `implementation` is a
++         list of these, so a handler may give a list of either. On the wire each is written
++         as what it is, and a link is told from a location by its `targetUri`.
++     entry .encodable   encodes a location or a link as itself
++     entry .decodable   decodes a link if `targetUri` is present, and a location otherwise
++     entry .locations   the targets as locations if each is one, or `Unset` if any is a link
++     entry #location   the place alone: for a link, its target's name
+
+@ 0 2 0 153f201eae3e618b1e99f8fd9a25e3e4
++         Derived from `semanticTokens(legend)`, with `full` set when that handler exists,
++         `range` when `semanticTokensRange` was registered and `delta` when
++         `semanticTokensDelta` was. On the wire `full` is a flag, or an object which says
++         whether deltas are served; `delta`, where given, is sent as that object.
++     entry .encodable   encodes the options, with `full` as an object where `delta` is given
++     entry .decodable   decodes the options, whose `full` is a flag or an object
+
+@ 1 0 0 07000fcb533232540ca1e1dc16c7cea6
++     entry #delta   whether `textDocument/semanticTokens/full/delta` is served
+
+@ 1 0 0 17401ada57e7f5411913561ad04b6a03
++   entry .TextDocumentSyncOptions   what a server wants of document synchronization, in full
++     detail
++         The form of `textDocumentSync` which says more than the number: without it an editor
++         does not tell a server that a document was saved, or is about to be.
++     entry #openClose   whether opening and closing a document is reported
++     entry #change   how changes are reported: in full, or as they were made
++     entry #willSave   whether `textDocument/willSave` is wanted
++     entry #willSaveWaitUntil   whether `textDocument/willSaveWaitUntil` is served
++     entry #save   whether `textDocument/didSave` is wanted, and with the text or without
++   entry .SaveOptions   whether a save is reported with the document's text
++     entry #includeText   whether the saved text is sent with `textDocument/didSave`
++   entry .RenameOptions   whether a rename is prepared
++     entry #prepareProvider   whether `textDocument/prepareRename` is served
++   entry .CodeActionOptions   the kinds of code action a server gives, and whether it resolves them
++     entry #codeActionKinds   the kinds the server may give, such as `quickfix` and `source.fixAll`
++     entry #resolveProvider   whether `codeAction/resolve` is served
++   entry .InlayHintOptions   whether inlay hints resolve lazily
++     entry #resolveProvider   whether `inlayHint/resolve` is served
++   entry .WorkspaceSymbolOptions   whether workspace symbols resolve lazily
++     entry #resolveProvider   whether `workspaceSymbol/resolve` is served
++   entry .FileOperationPattern   a glob which the files of an operation match
++     entry #glob   the pattern, such as `**/*.scala`
++     entry #matches   whether it matches a `file` or a `folder`; both, if not given
++   entry .FileOperationFilter   the files a server is told of: a pattern, under a scheme
++     entry #pattern   the glob
++     entry #scheme   the URI scheme, such as `file`; any, if not given
++   entry .FileOperationRegistrationOptions   the filters a file operation is told of files by
++     entry #filters   the filters: a file which matches any is reported
++   entry .FileOperationOptions   which file operations a server is told of, and of which files
++     entry #didCreate   files made
++     entry #willCreate   files about to be made
++     entry #didRename   files renamed
++     entry #willRename   files about to be renamed
++     entry #didDelete   files deleted
++     entry #willDelete   files about to be deleted
++   entry .WorkspaceFoldersServerCapabilities   what a server does of workspace folders
++     entry #supported   whether the server works with several folders
++     entry #changeNotifications   whether it wants to be told when the folders change
++   entry .WorkspaceServerCapabilities   what a server does for the workspace: its folders and its file operations
++     entry #workspaceFolders   the folders
++     entry #fileOperations   the file operations
++   entry .WorkDoneProgress   the progress of work which takes time: its beginning, a report, or its end
++     detail
++         What is reported on a work-done token, by `workspace.progress` in a handler. On the
++         wire each names its `kind`, which is how it is read.
++     entry .encodable   encodes each as itself
++     entry .decodable   decodes by `kind`
++   entry .WorkDoneProgressBegin   the beginning of work: its title, and how it may be shown
++     entry #title   what the work is, shown while it lasts
++     entry #cancellable   whether the editor may offer to cancel it
++     entry #message   more to say of it, which a report may replace
++     entry #percentage   how much is done, from 0 to 100, if that can be said
++     entry #kind   `begin`
++   entry .WorkDoneProgressReport   a report of work under way
++     entry #cancellable   whether the editor may still offer to cancel it
++     entry #message   more to say of it now
++     entry #percentage   how much is done, which does not fall
++     entry #kind   `report`
++   entry .WorkDoneProgressEnd   the end of work
++     entry #message   a last message, such as its outcome
++     entry #kind   `end`
++   entry .Registration   a capability registered with the client after `initialize`
++     detail
++         What `client.register` sends: the server offers a method it did not advertise at
++         `initialize`, or offers it with other options. A client accepts one only for a
++         capability whose `dynamicRegistration` it declared.
++     entry #id   the name the registration is later removed by
++     entry #method   the method registered, such as `textDocument/rename`
++     entry #registerOptions   the options it is registered with, as raw JSON
++   entry .Unregistration   the removal of a registration
++     entry #id   the `id` it was registered with
++     entry #method   the method it was registered for
++   entry .ConfigurationItem   one setting asked of the client
++     entry #scopeUri   the document or folder whose setting is wanted
++     entry #section   the section of the settings, such as `scala.inlayHints`
++   entry .ApplyWorkspaceEditResult   what the client did with an edit it was asked to apply
++     entry #applied   whether it was applied
++     entry #failureReason   why it was not, in the client's words
++     entry #failedChange   the index of the change which failed, if the client says
++   entry .ClientCapabilities   what the client said it can do, read by the protocol's names
++     detail
++         `ClientCapabilities(json)` reads the capabilities a client sent at `initialize`; a
++         handler has them as `workspace.capabilities`, and `negotiate`'s adjuster is given
++         them. Each reading is lenient: what the client did not say, or said in a form the
++         protocol does not give it, is the protocol's default. `#json` is what was sent, for
++         the corners which are not read here.
++     entry #json   the capabilities as the client sent them
++     entry #positionEncodings   the encodings of a position's character the client offers, in its order; `utf-16` if it names none
++         Exegesis reads and writes positions as UTF-16, which every client must support.
++     entry #dynamic   whether the client takes a later registration for a capability, named by its path
++         The path is the protocol's, under the client's capabilities: `textDocument.rename`,
++         `workspace.didChangeWatchedFiles`.
++     entry #hoverFormats   the markup formats the client shows in a hover, in its order
++     entry #completionFormats   the markup formats it shows in a completion's documentation
++     entry #signatureFormats   the markup formats it shows in a signature's documentation
++     entry #definitionLinks   whether it takes a `LocationLink` for a definition
++     entry #declarationLinks   whether it takes a `LocationLink` for a declaration
++     entry #typeDefinitionLinks   whether it takes a `LocationLink` for a type definition
++     entry #implementationLinks   whether it takes a `LocationLink` for an implementation
++     entry #hierarchicalSymbols   whether it shows document symbols as a tree
++     entry #documentChanges   whether it takes `WorkspaceEdit#documentChanges`
++     entry #resourceOperations   the file operations it takes in them: `create`, `rename`, `delete`
+
+@ 0 2 0 153476da756beb3f116047096990784e
++         `Incremental`, the `capabilities(adjust)` registration amends the derived record,
++         and `negotiate`'s adjuster decides it last, when `initialize` arrives. Five
++         capabilities have two forms in the protocol, a flag and options which say more; each
++         keeps its flag here (`renameProvider`) beside its options (`renameOptions`), which
++         are sent in its place where they are given, and a record which is read has both. A proxy amends the upstream server's record with `rewrite.capabilities`, and a
+
+@ 1 0 0 0a8f85dbe8d1e98d0960c44e38d41d19
++     entry #positionEncoding   the encoding of a position's character the server uses: `utf-16` here
++     entry #workspace   what the server does for the workspace: its folders and its file operations
++     entry #textDocumentSyncOptions   synchronization in full, sent in place of `textDocumentSync`
++     entry #renameOptions   rename's options, sent in place of `renameProvider`
++     entry #codeActionOptions   code actions' options, sent in place of `codeActionProvider`
++     entry #inlayHintOptions   inlay hints' options, sent in place of `inlayHintProvider`
++     entry #workspaceSymbolOptions   workspace symbols' options, sent in place of `workspaceSymbolProvider`
++     entry .encodable   encodes the capabilities, each with its options in place of its flag where they are given
++     entry .decodable   decodes the capabilities; one sent as options is read as its options and its flag
+
+@ 1 0 0 0eecd680a0e2d1200f2b646874eee9e3
++   entry .CompletionItemLabelDetails   what is shown beside a completion's label
++     entry #detail   shown directly after the label, as a signature is
++     entry #description   shown apart from the label, as the name of a package is
++   entry .InsertTextFormat   whether a completion's text is plain or a snippet: `PlainText` or `Snippet`
++     detail
++         An integer-valued protocol enum, numbered from 1. A snippet has tab stops and
++         placeholders (`$1`, `${2:name}`), which an editor steps through.
++     entry .encodable   encodes the format as its protocol number, from 1
++     entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
++   entry .CompletionItemTag   what an editor is to show of a completion: `Deprecated`
++     entry .encodable   encodes the tag as its protocol number, from 1
++     entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
+
+@ 1 0 0 1ca553419ddbb3f60ef9c06253810640
++     entry #textEdit   an edit to apply in place of inserting: it replaces a range, where `insertText` only inserts
++     entry #additionalTextEdits   edits elsewhere in the document which go with the completion, such as an import
++     entry #sortText   the text the completion is ranked by, where that is not its label
++     entry #filterText   the text the completion is matched against what was typed, where that is not its label
++     entry #insertTextFormat   whether the inserted text is a snippet
++     entry #labelDetails   a signature or a qualifier to show beside the label
++     entry #tags   tags such as `Deprecated`
+
+@ 0 2 0 19f91a70b4ade45d1c461d4510780e0b
++         `changes` are edits by URI. `documentChanges` are the same with each document's
++         version, so that an editor whose copy has moved on refuses an edit and does not
++         misapply it, and with the files to make, rename and delete; an editor says in its
++         capabilities whether it takes them.
+
+@ 1 0 0 157d1d3ea2eb59031aa35558af03df4d
++     entry #documentChanges   the changes in order, each a `DocumentChange`
++   entry .DocumentChange   one step of a workspace edit: a document's edits, or a file operation
++     detail
++         A `TextDocumentEdit`, a `CreateFile`, a `RenameFile` or a `DeleteFile`. On the wire a
++         file operation names its `kind` and an edit of a document has none, which is how
++         each is read.
++     entry .encodable   encodes each change as itself
++     entry .decodable   decodes a change by its `kind`, or as a `TextDocumentEdit` if it has none
++   entry .OptionalVersionedTextDocumentIdentifier   a document, and the version an edit of it was computed against
++     detail
++         `version` is `Unset` for a document which is not open, and is written as `null`,
++         which the protocol requires to be present.
++     entry .encodable   encodes the identifier, with `null` for an unknown version
++     entry .decodable   decodes the identifier; a `null` version is `Unset`
++     entry #uri   the document's URI
++     entry #version   the version the edits were computed against, if the document is open
++   entry .TextDocumentEdit   the edits of one document, at a version
++     entry #textDocument   the document and its version
++     entry #edits   the edits, none overlapping another
++   entry .CreateFileOptions   what to do if a file to make, or to rename to, exists
++     entry #overwrite   replace the file which is there
++     entry #ignoreIfExists   leave the file which is there, and do nothing
++   entry .CreateFile   a file to make
++     entry #uri   the file's URI
++     entry #options   what to do if it exists
++     entry #kind   `create`
++   entry .RenameFile   a file to rename
++     entry #oldUri   the file's URI
++     entry #newUri   the URI it is to have
++     entry #options   what to do if a file with the new URI exists
++     entry #kind   `rename`
++   entry .DeleteFileOptions   how a file is deleted
++     entry #recursive   delete a folder with what is in it
++     entry #ignoreIfNotExists   do nothing if there is no such file
++   entry .DeleteFile   a file to delete
++     entry #uri   the file's URI
++     entry #options   how it is deleted
++     entry #kind   `delete`
+
+@ 1 0 0 141e2b4188e6aae615f4360478b373c5
++     entry #only   the kinds of action wanted, such as `source.fixAll`, if the editor asks for only some
++     entry #triggerKind   whether the user asked, or the editor did of its own accord
++   entry .CodeActionTriggerKind   who asked for code actions: `Invoked` or `Automatic`
++     entry .encodable   encodes the kind as its protocol number, from 1
++     entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
+
+@ 0 2 0 178e02f920eb65d705cd58308786fb88
++     entry #command   a command to run, after the edit if there is one
++     entry #diagnostics   the diagnostics the action mends
++     entry #isPreferred   whether this is the action to take where one is taken without asking
++   entry .ParameterInformation   one parameter of a signature, by its label or its offsets
++     entry .encodable   encodes the parameter, with its offsets as the label if it has them
++     entry .decodable   decodes the parameter, whose label is text or a pair of offsets
++     entry #label   the parameter's label, as it appears in the signature; empty if it was read as offsets
++     entry #documentation   the parameter's documentation, as markup, if any
++     entry #offsets   the start and end of the parameter within the signature's label, in UTF-16 code units
++         Sent in place of the label where given, which marks the parameter without an editor
++         having to find its text.
+
+@ 1 0 0 15628f25de33be431875ba0e356f3b24
++     entry #activeParameter   the index of the parameter under the cursor, if any
+
+@ 1 0 0 06b015966a0f334804f83f1261828643
++   entry .InlayHintLabelPart   one part of an inlay hint's label
++     entry #value   the part's text
++     entry #tooltip   text shown when hovering the part, if any
++     entry #location   where the part leads, such as the definition of a type it names
++     entry #command   a command the part runs, if any
+
+@ 0 2 0 15b7d8a193cc82fb1be7296ce0f7a4df
++     entry .encodable   encodes the hint, with its parts as the label if it has them
++     entry .decodable   decodes the hint, whose label is text or parts, raising `Json.Error` through the caller's tactic
+
+@ 0 1 0 0263f8c483417ce21c3beedb4e8fb5b1
++     entry #label   the hint's text; for a hint read with parts, the text they make together
++     entry #parts   the label as parts, each of which may lead somewhere; sent in place of `label` where given
+
+@ 1 0 0 031a892ecf12358704b7795465303136
++   entry .InlineValue   what is shown inline while debugging: text, a variable or an expression
++     detail
++         An `InlineValueText`, an `InlineValueVariableLookup` or an
++         `InlineValueEvaluatableExpression`. The last two leave the value to the debugger,
++         which is what has it.
++     entry .encodable   encodes each kind as itself
++     entry .decodable   decodes a value by the member only its kind has
++   entry .InlineValueVariableLookup   a variable for the debugger to look up and show at a range
++     entry #range   where the value is shown
++     entry #variableName   the variable's name, if it is not the text of the range
++     entry #caseSensitiveLookup   whether the name is looked up with its case
++   entry .InlineValueEvaluatableExpression   an expression for the debugger to evaluate and show at a range
++     entry #range   where the value is shown
++     entry #expression   the expression, if it is not the text of the range
+
+@ 0 2 0 08a64e8041056cb2033abd58bd503ac6
++         One of the three `InlineValue`s an `inlineValues` handler returns a list of: text
++         which is shown as it is.
+
+@ 0 3 0 0c7aca4d71608e1713bdd4fdf4f516f5
++         What a `diagnostics` handler returns, and `Connection#diagnostics` asks for. `kind`
++         defaults to `full`, and an unchanged report is expressed by returning the same
++         `resultId`. `relatedDocuments` are the reports of other documents which this one's
++         diagnostics concern.
+
+@ 1 0 0 013f96a677cf70c00596236f074e85b9
++     entry #relatedDocuments   reports for other documents, by URI, which were found with this one's
++   entry .PreviousResultId   the result a client was last given for a document
++     entry #uri   the document's URI
++     entry #value   the `resultId` it was given
++   entry .WorkspaceDocumentDiagnosticReport   one document's diagnostics in the workspace's report
++     entry #uri   the document's URI
++     entry #version   the document's version, if it is open
++     entry #kind   `full`, the default, or `unchanged`
++     entry #resultId   an identifier for this result, sent back with the next request
++     entry #items   the diagnostics, for a full report
++   entry .WorkspaceDiagnosticReport   the answer to `workspace/diagnostic`: a report for each document
++     entry .encodable   the derived JSON encoder
++     entry .decodable   the derived JSON decoder; a malformed report throws `Json.Error`
++     entry #items   the documents' reports
+
+@ 1 0 0 066fa0d6e3b68de519aa71517ae9d165
++     entry #relatedInformation   other places the diagnostic concerns, each with a message
++     entry #tags   how the code it covers is rendered: faded, or struck through
++     entry #codeDescription   where its code is explained
++     entry #data   whatever the server needs to find the diagnostic again when a code action is asked for it
++   entry .DiagnosticRelatedInformation   another place a diagnostic concerns, with what is said of it there
++     entry #location   the place
++     entry #message   the message
++   entry .CodeDescription   where a diagnostic's code is explained
++     entry #href   the address of the page
++   entry .DiagnosticTag   how the code a diagnostic covers is rendered: `Unnecessary` or `Deprecated`
++     detail
++         An integer-valued protocol enum, numbered from 1: an editor fades what is
++         `Unnecessary` and strikes through what is `Deprecated`.
++     entry .encodable   encodes the tag as its protocol number, from 1
++     entry .decodable   decodes a protocol number, raising `Json.Error` through the caller's tactic
+
+@ 2 0 0 18b8a9d5bc6a613f0b9e78424f34612f
++   entry .Lines   the lines of a text: its line index, and positions and offsets each from the other
++     detail
++         `Lsp.Lines(text)` reads any text by the rules an open document is read by: lines
++         are delimited by `\n`, `\r\n` or `\r`, offsets are in UTF-16 code units, and a
++         position is clamped as the protocol requires. It is what `Document` itself reads its
++         positions by, so there is one account of them, and a text which is not an open
++         document (one as it was last saved, or as it was some versions ago) has the same
++         one. The index is built once, when the value is made, and the value is pure.
++
++         ```scala
++         import soundness.*
++
++         val storm: Lsp.Lines = Lsp.Lines(t"Blow, winds,\nand crack your cheeks!")
++         val offset: Ordinal = storm.offset(Lsp.Position(1, 4))
++         val position: Lsp.Position = storm.position(offset)
++         ```
++     entry .apply   builds the line index of a text
++     entry #text   the text whose lines these are
++     entry #count   the number of lines, counting a trailing unterminated line
++     entry #offset   the ordinal offset into the text of a position, clamped to the text
++         A line past the last is the end of the text; a character past the end of its line is
++         the end of that line, before its terminator.
++     entry #position   the position of an ordinal offset into the text
++         An offset past the end of the text is the position of its end.
++     entry #line   the text of a line by its zero-based number, without its terminator, or `Unset`
++     entry #apply   the text within a range, whose end is clamped to be no earlier than its start
+
+@ 0 1 0 0042fc04d6ae6d4207057e83b21b7e87
++         the text or of its line is clamped, as the protocol requires: a character past the
++         end of a line is the end of that line, before its terminator. Lines are delimited by
+
+@ 1 0 0 0d4dd8085dd4cbe61c4d83e57f8248d5
++     entry .Edit   one change to a text, as the offsets it was made at
++         `text` stands where the characters from `start` up to, and not including, `end`
++         were, in UTF-16 code units of the text **before** the change. A `changed` handler
++         reads its changes in this form as `edits`: each is in offsets of the text the edit
++         before it made, which is the text its range was written against and which is gone
++         by the time the handler runs. A change of the whole text is an edit from the first
++         offset to the old text's length. Kept with the version they made
++         (`document.version`), they are what moves a position from one version of a document
++         to another.
++     entry #lines   the document's line index as it is now: a pure `Lsp.Lines`, which may leave the handler
+
+@ 0 2 0 1ed03d5d27007ecc165859d9506c2713
++         A `dynamicAccess.dynamicJson` import reaches into it; `#capabilities` reads the
++         corners a server most often needs.
++     entry #capabilities   the editor's capabilities, as an `Lsp.ClientCapabilities`
+
+@ 1 0 0 13cfb69e7d49320308e12ab3b71d89e0
++     entry #cancelled   whether the editor has cancelled the request this handler serves
++         The editor has then been answered `RequestCancelled` already, and what the handler
++         returns is not sent, so a handler which finds itself cancelled may return whatever
++         is cheapest. Always `false` in the handler of a notification.
++     entry #onCancel   has an action run when the request is cancelled, or now if it has been already
++         The place to tell whatever the handler waits on to stop. The action runs on the
++         thread which reads the editor, perhaps after the handler has returned, so it is
++         pure: it offers to a promise or sets a flag which the handler's wait is watching.
++
++         ```scala
++         import soundness.*
++
++         object Searching:
++           import Lsp.*
++
++           def register(using Lsp.Registry^): Unit =
++             workspaceSymbols:
++               val abandoned: Promise[Unit] = Promise()
++               workspace.onCancel(() => abandoned.offer(()))
++               Nil
++         ```
++     entry #workDoneToken   the token the editor sent for the request's progress, if any
++     entry #partialResultToken   the token the editor sent for the request's partial results, if any
++     entry #progress   reports progress on the request's token, and says whether there was one
++         A `WorkDoneProgressBegin`, then any number of `WorkDoneProgressReport`s, then a
++         `WorkDoneProgressEnd`.
++     entry #partial   sends part of the request's result on its token, and says whether there was one
++         What is sent this way is not sent again: a handler which has sent it all returns an
++         empty result.
+
+@ 1 0 0 049f5c1163e026cc06123ca53155288b
++   entry .Ambient2   a workspace-scoped handler with two tagged payloads
+
+@ 0 2 0 038c3fbff47ee1dd0f0c124b6fe599a6
++       `Focused2` of `List[TextDocumentContentChangeEvent] aka "changes"` and
++       `List[Document.Edit] aka "edits"`, to `Unit`; by the time it runs the session has
++       already applied the changes, so `document.text` is current and `document.version` is
++       the version they made. `changes` are as the editor sent them, each a range of the text
++       before it; `edits` are the same changes as offsets of that text.
+
+@ 0 1 0 0e988ed705ffc6c813da411946c4901e
++   entry .DefinitionHandler   the handler for `textDocument/definition`: a `position` to locations or links
+
+@ 1 0 0 0f60c51a7e279b141d72c63b8bb55922
++   entry .WorkspaceDiagnosticsHandler   the handler for `workspace/diagnostic`: `identifier` and `previousResultIds`
+
+@ 1 0 0 0aeca0b1ca00cc131240e56438a17170
++   entry .edits   the changes of a `changed` handler, each as a `Document.Edit` of offsets
++       One for each of `changes`, in order, in offsets of the text as it was before that
++       change.
+
+@ 0 2 0 1f6b3f52da1e226e15e21d5b2fe3260a
++       A `TerminatingHandler`. The request is answered whether or not anything is registered,
++       and every request after it is refused; the `exit` notification which follows ends the
++       `listen` loop.
+
+@ 0 1 0 0fd58a2e96c4bd6a03543a3ad7ae5091
++       A `DefinitionHandler`: the `position` to a list of `Location`s, or of `LocationLink`s,
++       empty for none.
+
+@ 1 0 0 1d19a5660878f99719c987b24014e87f
++   entry .workspaceDiagnostics   registers the handler which answers for the whole workspace's diagnostics
++       A `WorkspaceDiagnosticsHandler`, reading `identifier` and `previousResultIds` and
++       returning a `WorkspaceDiagnosticReport`. Registering it advertises
++       `workspaceDiagnostics` in the `DiagnosticOptions`, with or without `diagnostics`.
++   entry .previousResultIds   the results a client already has, in a `workspaceDiagnostics` handler
+
+@ 1 0 0 016de1b32bfc5c1b0ab0cc995479f9e7
++   entry .negotiate   registers what decides the capabilities when `initialize` arrives
++       `negotiate(adjust)`: the adjuster is given the client's capabilities and the record
++       derived from the registrations, and what it returns is what the server advertises. It
++       runs when `initialize` arrives, which is the first time a server knows what its client
++       can do, and it may read whatever is in its scope: a server which answers from other
++       processes can say only then which of them are running. The registry stays whole from
++       the start; what changes is what is claimed of it.
++
++       ```scala
++       import soundness.*
++
++       object Negotiation:
++         import Lsp.*
++
++         def register(using Lsp.Registry^): Unit =
++           negotiate: (client, server) =>
++             server.copy(definitionProvider = client.definitionLinks)
++       ```
++   entry .Negotiator   the type of `negotiate`'s adjuster
++       `(ClientCapabilities, ServerCapabilities) => ServerCapabilities`.
+
+@ 0 1 0 1e1e9a700a28c1f705a3df93262082ce
++         cancellations), and the requests it makes of its client. Every method has a
+
+@ 0 6 0 0c10a0f6f15cbfab01eed68890ed236f
++     entry #createProgress   a `window/workDoneProgress/create`: the server will report on this token
++     entry #register   a `client/registerCapability`, with the registrations asked for
++     entry #unregister   a `client/unregisterCapability`, with the registrations withdrawn
++     entry #refresh   a `workspace/…/refresh`: what is shown of this kind is out of date
++         The parameter is the part of the method between `workspace/` and `/refresh`:
++         `semanticTokens`, `inlayHint`, `codeLens`, `diagnostic` or `inlineValue`. A client
++         which shows that kind asks for it again.
++     entry #applyEdit   a `workspace/applyEdit`: applies the edit and says whether it could
++         The default applies nothing and says so, which is the honest answer of a client that
++         does not override it.
++     entry #configuration   a `workspace/configuration`: one answer for each item asked
++         The default answers each with JSON `null`, which is how the protocol says a setting
++         has no value.
++     entry #request   any request the server made of its client, answered raw
++         Asked first, for every request, with the method and its parameters as raw JSON. An
++         answer is sent as it is; `Unset`, the default, leaves a request this trait models
++         (`#createProgress`, `#register`, `#unregister`, `#refresh`, `#applyEdit`,
++         `#configuration`) to its own method, and answers any other — `window/showMessageRequest`
++         and whatever else a server asks — with JSON `null`, which a server must tolerate for a
++         capability its client never claimed.
+
+@ 0 2 0 14df98e7d339e5bc0d2280954887476d
++         JSON-RPC from standard input until it is exhausted. A notification is dispatched to
++         its handler on the reading thread, in the order it arrived, so a document's text is
++         always what the editor last said. A request is dispatched on a task of its own, under
++         the `Monitor` `listen` is given, and the reader reads on: a handler which is slow
++         holds nothing behind it, and replies are written as they are ready, not in the order
++         of their requests. The `document` a request's handler is lent is the document as it
++         was when the request was read, its version and its text, whatever changes are read
++         while it runs. A `$/cancelRequest` finds the request it names, if that is still being
++         served: the editor is answered `RequestCancelled` at once, the handler is told
++         (`workspace.onCancel`, `workspace.cancelled`), and what it then returns is not sent.
++         A single writer task drains the outgoing channel —
+
+@ 2 0 0 070143c80967059e0e48246bf33e5cbc
++         The loop keeps the protocol's life for the server. Until `initialize` has been
++         answered, any other request is answered `ServerNotInitialized` and any notification
++         but `exit` is dropped; after `shutdown`, a request is answered `InvalidRequest`, as a
++         second `initialize` is; and `exit` ends the loop without another message being read.
++         A request for a method the protocol here does not model, or for one which nothing
++         was registered to handle, is answered `MethodNotFound`; a notification of either is
++         dropped. When the loop ends, the writer writes what is still queued before `listen`
++         returns.
++
+
+@ 0 1 0 19fd781253d050a213a1e7a1975e43d1
++   entry .Client   what a server sends its editor, and what it asks of it
+
+@ 0 6 0 04fb79947f8ff5be0b23f22c162f280c
++         one as `client`. Its notifications are `publishDiagnostics`, `showMessage`,
++         `logMessage`, `telemetry`, `logTrace`, `progress` and `cancelRequest`, and each
++         returns at once. Its requests — `createProgress`, `register`, `unregister`, the five
++         `refresh…` methods, `applyEdit` and `configuration` — wait for the editor's answer,
++         and need a `Tactic[Lsp.Error]`, since the editor may refuse.
+
+@ 2 0 0 0d49cfff037fa41e01a98fa767468403
++         A request may be made from the handler of a request, which `Lsp.listen` serves on a
++         task of its own while the reader goes on reading. It may not be made from the handler
++         of a notification (`ready`, `opened`, `changed`, `saved`, …): that handler runs on the
++         reader, which is what would read the answer, so it would wait for itself. A server
++         which needs the editor's answer at startup asks from a task it starts in `ready`.
++
+
+@ 1 0 0 1f4bbe1540d328e0023e57329cf0e369
++         The second form takes an `Lsp.WorkDoneProgress`, for a token made with
++         `#createProgress` rather than one the editor sent with a request.
+
+@ 1 0 0 132874a4b50ab8771d3bde541273e652
++     entry #createProgress   asks the editor to make a progress token the server has chosen
++         For work no request began: the server chooses a token (a string or an integer, as
++         JSON), has the editor make it, and reports on it with `#progress`.
++     entry #register   registers capabilities the server did not advertise at `initialize`
++     entry #unregister   withdraws registrations, by their ids
++     entry #refreshSemanticTokens   tells the editor its semantic tokens are out of date
++     entry #refreshInlayHints   tells the editor its inlay hints are out of date
++     entry #refreshCodeLenses   tells the editor its code lenses are out of date
++     entry #refreshDiagnostics   tells the editor its pulled diagnostics are out of date
++     entry #refreshInlineValues   tells the editor its inline values are out of date
++     entry #applyEdit   has the editor apply an edit, and says whether it did
++         With a label, the editor names the change by it in its undo history.
++     entry #configuration   reads settings from the editor, one answer for each item
++         Each answer is raw JSON, and JSON `null` for a setting the editor has no value for.
+
+@ 1 0 0 0523eecf7cbe098206aab5b3e737c727
++     entry #definitionLinks   the definition of the symbol at a position, as the locations or links the server gave
++     entry #declarationLinks   the declaration, as the locations or links the server gave
++     entry #typeDefinitionLinks   the type definition, as the locations or links the server gave
++     entry #implementationLinks   the implementations, as the locations or links the server gave
++     entry #workspaceDiagnostics   the workspace's pulled diagnostics, given the results already held
+
+@ 1 0 0 0ae7ffdaf4eb7a0d1422826379983032
++     entry .Served   the type of a dispatcher: a function of a message which holds nothing but what is durable
++         Which is what lets a task call it: `listen` serves each request on one.
+
+@ 0 2 0 1e2ca058527539ba0cf88d4d50fd30f7
++         providers; `textDocumentSync` is always `Incremental`, and its options say which of
++         the save notifications have a handler; the options of rename, code actions, inlay
++         hints and workspace symbols say which have a handler to prepare or resolve them;
++         `workspace` says which file operations and folder changes have one; and
++         `capabilities(adjust)`, if registered, runs on the result.
+
+@ 1 0 0 0134919cfbbf80c81465255a6cb7a3b1
++     entry #workspaceDiagnostics0   the `workspaceDiagnostics` handler, boxed, or `null`
+
+@ 1 0 0 1dfba8e2d51d6d771200470826b1406f
++     entry #negotiate0   the adjuster `negotiate` registered, boxed, or `null`
+
+@ 0 2 0 16b8f8276895ac1f1ea51bca35f02039
++         session with `upstream` opens, and the loop reads the editor from standard input
++         until it is exhausted; `rewrite.connected`'s block starts on a task of its own when
++         the editor's `initialized` has been passed on. The
+
+@ 0 2 0 0cd58030c5daeee3131523f25ebe63cf
++         method; a request is offered to `Listener#request`, and one it leaves which the trait
++         models is answered by the listener's named method; a response is matched to the
++         request awaiting it. The observer sees
+
+@ 1 0 0 0af1f6bf796944e2011e902b00f98715
++       An answer which has a `LocationLink` in it is passed on as it is.
+
+@ 0 1 0 0ca67f61b9475f6a1b1ea90c7e764171
++   entry .connected   runs a block once, on a task of its own, as soon as the server upstream has been initialized
+
+@ 0 2 0 01988fef0a11f6e008d48877198ca5f4
++       only hook free to await an answer. It starts when the editor's `initialized`
++       notification has been passed on to the server, and not before: a server answers
++       nothing but `initialize` until then. The loop reading the editor does not wait for it,
++       since an editor's next request may arrive before the server has answered.

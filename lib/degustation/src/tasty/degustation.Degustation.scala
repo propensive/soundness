@@ -69,6 +69,33 @@ object Degustation:
   // the classpath `dependencies`, which must carry everything the files reference, including the
   // Scala library and the JDK's classes.
   def atomize(files: List[(Text, Data)], dependencies: Universe.Source): List[ScalaAtom] =
+    val (universe, session) = begin(files, dependencies)
+    files.each: (path, _) => universe.scope(path).let(session.file(_))
+
+    session.result
+
+  // The methods of the same files as the JVM has them: for each one a class file holds, the
+  // class, name and descriptor it has there, against the key and the erased signature it has
+  // here. Unlike `atomize`, it passes over nothing for being private, since a debugger stops in
+  // a private method as in any other; a private method's key is the one its atom would have.
+  //
+  // There is a row for every method declared in a class, trait or object of the files, at any
+  // depth, and for every constructor of a class. There is none for what is never compiled to a
+  // method of its own — an inline method which implements no other, a macro, an erased method
+  // — nor for a trait's constructor, a value's getter, a method local to another, or the
+  // members of a class local to one; nor for what the compiler emits that no definition
+  // corresponds to, which `Erasure#descriptor` lists. The constructor of a class nested in a
+  // class takes the instance it is made within before its own parameters, and its row's
+  // descriptor has it, where `Erasure#descriptor` alone has not. A private method which another
+  // class reaches — a companion, a nested class — is renamed by the compiler to `Class$$name`:
+  // the name here is the one it was declared with.
+  def methods(files: List[(Text, Data)], dependencies: Universe.Source): List[ScalaMethod] =
+    val (universe, session) = begin(files, dependencies)
+    files.bind: (path, _) => universe.scope(path).lay(Nil)(session.methods(_))
+
+  private def begin(files: List[(Text, Data)], dependencies: Universe.Source)
+  :   (Universe, Session) =
+
     val own: Map[Text, Data] = files.to[Map]
     val paths: List[Text] = files.map(_(0)).distinct
 
@@ -81,11 +108,7 @@ object Degustation:
           . filter(_.s.indexOf('/') < 0)
 
     val universe = Universe(Universe.Source(module, dependencies))
-    val session = Session(universe)
-
-    files.each: (path, _) => universe.scope(path).let(session.file(_))
-
-    session.result
+    (universe, Session(universe))
 
   private class Session(universe: Universe):
     private val erasure = universe.erasure
@@ -1204,13 +1227,7 @@ object Degustation:
       case Tree.TypeParam(_, _, _, _) => true
       case _                          => false
 
-    private def modifiersOf(tree: Tree): Modifiers = tree match
-      case Tree.ValDef(_, _, _, _, modifiers)    => modifiers
-      case Tree.DefDef(_, _, _, _, _, modifiers) => modifiers
-      case Tree.TypeDef(_, _, _, modifiers)      => modifiers
-      case Tree.TypeParam(_, _, _, modifiers)    => modifiers
-      case Tree.Param(_, _, _, modifiers)        => modifiers
-      case _                                     => Modifiers.empty
+    private def modifiersOf(tree: Tree): Modifiers = Universe.modifiersOf(tree)
 
     private def nameOf(tree: Tree): Text = tree match
       case Tree.ValDef(_, name, _, _, _)    => name.text
@@ -1240,6 +1257,14 @@ object Degustation:
     private def targeted(target: Optional[Text], name: Text): Text =
       target.lay(t""): target => if target == name then t"" else t"[$target]"
 
+    // The erased signature a method's atom has as a field: a method's alone.
+    private def signatureOf(tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo])
+    :   Optional[Text] =
+
+      tree match
+        case Tree.DefDef(_, _, _, _, _, _) => signatureText(tree, scope, owner)
+        case _                             => Unset
+
     private def keyOf(ownerKey: Text, tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo])
     :   String =
 
@@ -1260,14 +1285,15 @@ object Degustation:
       ( key:         String,
         replaceable: Boolean,
         data:        Data,
-        references:  List[String] = Nil )
+        references:  List[String]   = Nil,
+        signature:   Optional[Text] = Unset )
 
     :   Unit =
 
       if atoms(_.defines(key)) then throw Unencodable(t"duplicate key $key")
 
       val listed = references.map: reference => ScalaReference.Own(reference.tt)
-      val atom = ScalaAtom(key.tt, replaceable, data, listed)
+      val atom = ScalaAtom(key.tt, replaceable, data, listed, signature)
       atoms(_(key) = atom)
 
     // --- members ------------------------------------------------------------------------------
@@ -1369,7 +1395,9 @@ object Degustation:
         encodeInfo(out, tree, scope)
         annotations(out, modifiers, scope)
 
-      record(keyOf(ownerKey, tree, scope, owner), replaceable = false, encoded)
+      record
+        ( keyOf(ownerKey, tree, scope, owner), replaceable = false, encoded,
+          signature = signatureOf(tree, scope, owner) )
 
       if modifiers.has(Flag.Inline) || modifiers.has(Flag.Macro) then
         inlineAtom(ownerKey, tree, scope, owner)
@@ -2124,7 +2152,7 @@ object Degustation:
           case _                            => tag(out, '0')
 
       record(keyOf(ownerKey, tree, scope, owner) + "[inline]", replaceable = true, encoded,
-          references.to(List))
+          references.to(List), signatureOf(tree, scope, owner))
 
     private def typeMemberAtom(ownerKey: Text, tree: Tree, scope: Scope): Unit =
       val modifiers = modifiersOf(tree)
@@ -2352,6 +2380,75 @@ object Degustation:
         case _                                                        => ()
 
       scope.file.statements.each(walk)
+
+    // The rows of `Degustation.methods` for one file.
+    def methods(scope: Scope): List[ScalaMethod] =
+      def compiled(modifiers: Modifiers): Boolean =
+        !modifiers.has(Flag.Inline) && !modifiers.has(Flag.Macro) && !modifiers.has(Flag.Erased)
+
+      // `outer` is the class an instance of this one is made within, if it is made within
+      // one: the class it is nested in, unless that is an object which is itself in nothing
+      // but objects. Its constructors take that instance before their own parameters, which
+      // only the back end's descriptor shows.
+      def inClass(tree: Tree.TypeDef, template: Tree.Template, outer: Optional[Text])
+      :   List[ScalaMethod] =
+
+        val fullName = scope.names.at(tree.address).or(throw Unencodable(t"unnamed class"))
+        val ownerKey = ownerKeyOf(tree.address, scope)
+        val info = universe.classOf(fullName)
+        val binary = info.let(universe.binaryName(_)).or(fullName)
+
+        // An inline method which implements another is compiled after all, from the copy of
+        // its body the compiler keeps beside it under this name.
+        val retained: List[Text] = template.body.sweep:
+          case Tree.DefDef(_, name, _, _, _, _) if name.text.s.endsWith("$retainedBody") =>
+            name.text.s.stripSuffix("$retainedBody").nn.tt
+        val isTrait = tree.modifiers.has(Flag.Trait)
+        val static = outer.absent && tree.modifiers.has(Flag.Object)
+        val within: Optional[Text] = if static then Unset else binary
+
+        def instantiated(descriptor: Text): Text = outer.lay(descriptor): outer =>
+          t"(L${outer.s.replace('.', '/').nn};${descriptor.s.substring(1).nn}"
+
+        template.body.bind:
+          case nested @ Tree.TypeDef(_, _, inner: Tree.Template, _) =>
+            inClass(nested, inner, within)
+
+          case method @ Tree.DefDef(_, name, _, _, _, modifiers) =>
+            val constructor = name.text == t"<init>"
+
+            val kept = modifiers.has(Flag.Inline) && !modifiers.has(Flag.Macro)
+              && retained.has(name.text)
+
+            val copy = name.text.s.endsWith("$retainedBody")
+
+            if copy || !(compiled(modifiers) || kept) || constructor && isTrait then Nil else
+              // A method is compiled under its `@targetName`, if it has one.
+              val compiledName =
+                if constructor then name.text
+                else Universe.encode(universe.targetName(method, scope).or(name.text))
+
+              val descriptor = erasure.descriptor(method, scope)
+
+              List:
+                ScalaMethod
+                  ( binary,
+                    compiledName,
+                    if constructor then instantiated(descriptor) else descriptor,
+                    keyOf(ownerKey, method, scope, info).tt,
+                    signatureText(method, scope, info) )
+
+          case _ => Nil
+
+      def walk(tree: Tree): List[ScalaMethod] = tree match
+        case Tree.Package(_, statements) => statements.bind(walk)
+
+        case typeDef @ Tree.TypeDef(_, _, template: Tree.Template, _) =>
+          inClass(typeDef, template, Unset)
+
+        case _ => Nil
+
+      scope.file.statements.bind(walk)
 
     // References were collected as bare keys; those matching an atom of this module are `Own`,
     // the rest `Foreign`, resolved against dependencies at assembly time.

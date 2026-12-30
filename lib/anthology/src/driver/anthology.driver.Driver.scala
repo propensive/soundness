@@ -66,7 +66,11 @@ import dotty.tools.io as dtio
 // each diagnostic and each change in progress to the function it was called with, and is told
 // in reply whether to go on:
 //
-//     ["Noticed", [level, file, message, [[line, column, line, column]], [markup], [code]]]
+//     ["Noticed", [level, file, message, [span], [markup], [code], [related, ...], [edit, ...]]]
+//
+// where a span is `[line, column, line, column]`, a related place is `[file, [span], message]`,
+// and an edit is `[fix, title, file, span, replacement]`: the edits of one fix have its number,
+// counted from zero, and its title.
 //     ["Progressed", [percentage, stage]]
 //     ["Polled", []]
 //
@@ -213,7 +217,45 @@ extends dtd.Driver, juf.BiFunction[Object, juf.Function[Object, Object], Object]
             ( "Noticed",
               Array[Object]
                 ( Driver.box(diagnostic.level), file, diagnostic.message, span, markup,
-                  code(diagnostic) ) ) )
+                  code(diagnostic), related(diagnostic), fixes(diagnostic) ) ) )
+
+    private def extent(position: dtdi.SourcePosition): Array[Object] =
+      Array[Object]
+        ( Driver.box(position.startLine), Driver.box(position.startColumn),
+          Driver.box(position.endLine), Driver.box(position.endColumn) )
+
+    // The other places a diagnostic concerns: where the name it could not make sense of was
+    // defined, say. A compiler from before diagnostics had them has no method to ask.
+    private def related(diagnostic: Diagnostic): Array[Object] =
+      try
+        val places = diagnostic.diagnosticRelatedInformation.nn
+
+        Array.tabulate[Object](places.size): index =>
+          val place = places.get(index).nn
+          val position = place.position.nn
+          val source = position.source
+
+          Array[Object]
+            ( if source == null then "unknown" else source.path.nn,
+              if source == null then Driver.none else Driver.some(extent(position)),
+              place.message.nn )
+      catch case _: LinkageError => Driver.none
+
+    // The edits which the compiler says would mend what it reports, each with the number and
+    // the title of the fix it is part of. An edit with no place in a source is left out, since
+    // it could not be made; and a message which fails to say what its actions are has none.
+    private def fixes(diagnostic: Diagnostic)(using Context): Array[Object] =
+      try
+        diagnostic.msg.actions.zipWithIndex.flatMap: (action, index) =>
+          action.patches.filter(_.srcPos.exists).map: patch =>
+            Array[Object]
+              ( Driver.box(index), action.title, patch.srcPos.source.path.nn,
+                extent(patch.srcPos), patch.replacement )
+
+        . toArray[Object]
+      catch
+        case _: LinkageError => Driver.none
+        case _: Exception    => Driver.none
 
     // Under `-Zbolt-codes`, Proscala gives an error or a warning a bolt code, which it writes
     // in the heading of its own report rather than in the message. A compiler which is not

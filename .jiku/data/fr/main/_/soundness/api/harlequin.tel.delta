@@ -1,0 +1,20 @@
+jiku 2 language
+
+!         `token.snip(point)` is the pair of tokens with the text before and from `point`, each
+!         keeping the accent, meta, span and role of the original.
+@ 0 2 0 047600ce28aaa7d61c05388fa7862af3
++       detail
++           `token.snip(point)` est la paire de jetons portant le texte avant `point` et à partir de
++           ce point, chacun conservant l'accent, le meta, l'étendue et le rôle de l'original.
+
+!   entry #classes   the CSS classes of a token: its accent, and its role if it has one
+!       `classes(accent, role)` is a `ClassList` of the accent's lower-case name (`keyword`,
+!       `term`, `typal`, …) and, for a term or type identifier, `binding`, `usage` or `capture`.
+@ 0 5 0 18ab5b6cc307b72810aea9069f8ae099
++   entry #classes
++     info
++         les classes CSS d'un jeton : son accent, et son rôle s'il en a un
++     detail
++         `classes(accent, role)` est une `ClassList` du nom en minuscules de l'accent (`keyword`,
++         `term`, `typal`, …) et, pour un identifiant de terme ou de type, de `binding`, `usage` ou
++         `capture`.

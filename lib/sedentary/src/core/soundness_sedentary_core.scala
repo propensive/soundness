@@ -32,5 +32,5 @@
                                                                                                   */
 package soundness
 
-export sedentary.{Bench, BenchmarkDevice, LocalhostDevice, NetworkDevice,
-    NetworkDeviceSessional, OperationSize, Platform, Profile, Stress, Venue}
+export sedentary.{Backend, Bench, BenchmarkDevice, LocalhostDevice, NetworkDevice,
+    NetworkDeviceSessional, OperationSize, Profile, Stress, Venue}

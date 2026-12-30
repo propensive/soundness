@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 056d55e3ba7f8d8d07daf11da0d79119
++       on pipes; `Command.OnTerminal` is the value it returns. `#merged` runs it with its
++       errors written to its standard output, as `2>&1` has a shell do; `Command.Merged` is the
++       value it returns.
+
+@ 2 0 0 133863bbd011ab8b1e8743baf91de67c
++   refer guillotine.Command.Merged
+
+@ 1 0 0 08f92652e813ae9d07af6f5f4d49b0a4
++   entry .Merged   a command whose errors are written to its standard output
++     detail
++         What `Command#merged` returns. `#exec` and `#fork` run the command as `Command`'s do,
++         but on one pipe for both streams, so what the child wrote to each is read in the order
++         it was written: `sh"make".merged.exec[Text]()` is what a terminal would have shown. The
++         job's `stderr` is empty.

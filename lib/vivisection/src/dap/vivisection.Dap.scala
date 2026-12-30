@@ -193,15 +193,26 @@ object Dap:
       Json.DecodableDerivation.derived
 
   // `launch` arguments are adapter-defined by the specification; this adapter asks for a main
-  // class and a classpath, mirroring `Debuggee`.
-  case class LaunchArguments(mainClass: Text, classpath: Text)
+  // class and a classpath, mirroring `Debuggee`, and takes what else a JVM is started with:
+  // its own options, the program's arguments, the directory it starts in, and variables to
+  // add to the adapter's environment.
+  case class LaunchArguments
+    ( mainClass:   Text,
+      classpath:   Text,
+      jvmOptions:  Optional[List[Text]]      = Unset,
+      arguments:   Optional[List[Text]]      = Unset,
+      directory:   Optional[Text]            = Unset,
+      environment: Optional[Map[Text, Text]] = Unset )
 
   object AttachArguments:
     given decodable: AttachArguments is Json.Decodable =
       given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
-  case class AttachArguments(port: Int, hostName: Optional[Text] = Unset)
+  // The classpath is that of the program attached to, which the VM does not give: without
+  // it nothing can be compiled against the program, so there is no evaluation or completion.
+  case class AttachArguments
+    ( port: Int, hostName: Optional[Text] = Unset, classpath: Optional[Text] = Unset )
 
   object Source:
     given decodable: Source is Json.Decodable =

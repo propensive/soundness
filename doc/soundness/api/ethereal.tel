@@ -213,7 +213,9 @@ entry .cli   runs the body as a daemon: one resident JVM, serving each launcher 
       ends the invocation with status 141, as `SIGPIPE` would end a process; any other
       throwable — a `java.lang.Error` included — is logged as `DaemonLogEvent.Failure` and
       given to the `Backstop`, which reports it on the invocation's stderr and chooses the
-      status. The daemon retires after six idle hours (`DaemonLogEvent.IdleTimeout`), and a
+      status. The daemon retires after six idle hours (`DaemonLogEvent.IdleTimeout`), or the
+      number of seconds the property `ethereal.idle` gives it; it is not idle while an
+      invocation is in flight, however long ago that invocation began. A
       drain — from `'{admin}' shutdown`, a stale verdict or `resident.retire()` — waits for the
       invocations in flight and at most thirty seconds, then exits. Arguments and environment
       entries which are not valid UTF-8 arrive with U+FFFD in place of the offending bytes,

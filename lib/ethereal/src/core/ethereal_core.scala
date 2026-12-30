@@ -162,7 +162,14 @@ def cli[bus <: Matchable](using executive: Executive)
   val socketFile: Path on Local = baseDir/name/"socket"
   val acceptanceFile: Path on Local = baseDir/name/"acceptance"
   val clients: Registry.Shared[Pid, Client of bus] = Registry.Shared()
-  val idleTimeout = Quantity[Hours[1]](6.0)
+
+  // How long the daemon stays with nothing to do, in milliseconds: six hours, or the number of
+  // seconds the property `ethereal.idle` gives.
+  val idleLimit: Long = safely(System.properties.ethereal.idle[Long]()).or(21_600L)*1000L
+  val idleTimeout = Quantity[Seconds[1]](idleLimit/1000.0)
+
+  // When a connection was last accepted or an invocation last ended.
+  val active: Atomic.Long = Atomic.Long(jl.System.currentTimeMillis)
 
   // Set once the daemon has been asked to go — by `shutdown`, by a stale verdict, or by an
   // invocation's `retire` — after which no new invocation is served, and the daemon exits
@@ -543,6 +550,7 @@ def cli[bus <: Matchable](using executive: Executive)
           connection.close()
           Log.info(DaemonLogEvent.CloseConnection(pid))
           clients(_.remove(pid))
+          active() = jl.System.currentTimeMillis
           if draining() && clients(_.size) == 0 then termination
 
   // `application` takes a stdlib `Iterable` of arguments, which the opaque `Nil` is not.
@@ -574,6 +582,20 @@ def cli[bus <: Matchable](using executive: Executive)
 
       val inactivityTimer: Timeout^ =
         Timeout(idleTimeout):
+          // The timer says only that no connection has been accepted for that long. A daemon
+          // is not idle while it has a client, however long ago that client connected (an
+          // editor's language server is one connection for as long as the editor is open),
+          // so it waits for the last to go, and then for the limit to pass again.
+          def remaining: Long =
+            if clients(_.size) > 0 then idleLimit
+            else active() + idleLimit - jl.System.currentTimeMillis
+
+          var wait: Long = remaining
+
+          while wait > 0 do
+            snooze(Quantity[Seconds[1]](wait/1000.0))
+            wait = remaining
+
           Log.warn(DaemonLogEvent.IdleTimeout)
           termination
 
@@ -587,6 +609,7 @@ def cli[bus <: Matchable](using executive: Executive)
       // ever leaves it via `termination`'s `System.exit`.
       val acceptor = (connection: Connection) =>
         inactivityTimer.nudge()
+        active() = jl.System.currentTimeMillis
         safely(makeClient(connection))
         ()
 

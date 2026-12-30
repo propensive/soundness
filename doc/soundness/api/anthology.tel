@@ -313,7 +313,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
     entry #complete   the fraction of the compilation done, from `0.0` to `1.0`
     entry #stage   the compiler's current phase, as it names it
 
-  entry .Notice   one diagnostic: its importance, file, message, span, semantic markup and bolt code
+  entry .Notice   one diagnostic: its importance, file, message, span, semantic markup, bolt code, related places and fixes
     detail
         What a compiler reports about the sources, as a value: `#importance` is `Info`,
         `Warning` or `Error`; `#file` the name the source was given in the compile's `Map`
@@ -339,12 +339,23 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         a warning: the bolt code Proscala gives the diagnostic, as a `fulminate.Bolt`, such as
         `↯/p.1.7` for a type mismatch (upstream's `E007`). Proscala writes the code in the heading
         of its own report, not in the message, so it is read here from the diagnostic itself.
+
+        `#related` and `#fixes` are what `Scalac` passes on of the other places the compiler
+        says a diagnostic concerns, and of the edits it says would mend it: for a method named
+        without its empty list of arguments, one fix whose one edit puts `()` after the name.
+        In a language server they are a diagnostic's related information and its quick fixes.
+        `Javac` and `Kotlinc` give neither.
+    entry .Related   another place a notice concerns: a `#file`, a `#span` (or `Unset`) and a `#message`
+    entry .Edit   one change to a source: the `#replacement` which is to stand where `#span` is, in `#file`
+    entry .Fix   edits which would mend what a notice reports: a `#title` and its `#edits`
     entry #importance   whether the notice is informational, a warning or an error
     entry #file   the name the source was given when it was compiled
     entry #message   the diagnostic's text, with any semantic markers stripped
     entry #span   the region of the source the notice concerns, or `Unset`
     entry #markup   the raw message with semantic markers, under `-Zsemantic-diagnostics`, else `Unset`
     entry #code   the diagnostic's bolt code, under `-Zbolt-codes`, else `Unset`
+    entry #related   the other places the compiler says the diagnostic concerns, each with its own message
+    entry #fixes   the edits the compiler says would mend the diagnostic, each set under its title
 
   entry .Importance   the level of a diagnostic: `Info`, `Warning` or `Error`
       Ordered as the Scala compiler's own levels (its ordinal is the compiler's), so a notice
@@ -1031,7 +1042,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
       `dotty.tools.dotc.config.Properties.versionNumberString`: the version of the
       `scala3-compiler` on the runtime classpath, which is what every `Scalac`'s `#version`
       and every process's `version` report.
-  entry .Loading   which classloader the compiler runs in: one of its own, one given to it, or the tool's
+  entry .Loading   which classloader the compiler runs in: one of its own, one given to it, the tool's, or one in layers
     detail
         The compiler finds a compilation's macros and plugins through a classloader whose
         parent is its own, so a class which is both in the compiler's classloader and on the
@@ -1072,6 +1083,58 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
     entry .Shared   the compiler Anthology is linked against, in Anthology's classloader
         Its macros and plugins are found in the tool before they are found on the classpath.
         Only a session opened under it has a `Session#frontend`.
+    entry .layered   the compiler in two layers: `Own`'s, and beneath it the tool's own reader of trees
+        `Shared` lets a tool read a session's trees, at the cost `Own` was made to avoid: a
+        macro is then linked against the tool's copies of the libraries it uses, and a project
+        which uses another version of one has its macros run against the wrong one. A tool
+        which must read trees and must not lend its libraries to macros — one which answers
+        an editor's hover or completion — loads the compiler in layers.
+
+        ```text
+        the compiler and the standard library     <- a macro's loader has this for its parent
+              ^
+              | parent
+        the tool's analysis: code which reads trees, with the libraries it needs
+              :
+              : bytes only
+        the tool
+        ```
+
+        `Scalac.Loading.layered(analysis, entry)` takes the classpath of the analysis and the
+        name of a class on it. The analysis is defined in a classloader beneath the
+        compiler's, so the compiler's classes are its own and it may read whatever a session
+        holds. A macro's classloader is beside it, with the same parent, and sees none of its
+        libraries. The tool is apart from both, and asks the analysis through
+        `Session#analyse`, in bytes.
+
+        The entry is a class which extends `anthology.driver.Analysis` and has a constructor
+        of no parameters; one is made for each session. It implements one method,
+        `answer(compiler, context, request)`, which is handed the session's own
+        `dotty.tools.dotc.Compiler` and the base `Context` its compilations have added to,
+        with the bytes it was asked. Both are good only on the calling thread, and only until
+        the session's next crash replaces them, so nothing of them is kept between calls.
+
+        ```scala fuel
+        typecheck
+        ##
+        import dotty.tools.dotc.Compiler
+        import dotty.tools.dotc.core.Contexts.Context
+        import dotty.tools.dotc.core.Symbols
+
+        class Reader extends anthology.driver.Analysis:
+          def answer(compiler: Compiler, context: Context, request: Array[Byte]): Array[Byte] =
+            given Context = compiler.newRun(using context.fresh).runContext
+            val known = Symbols.getClassIfDefined(String(request, "UTF-8")).exists
+            (if known then "known" else "unknown").getBytes("UTF-8").nn
+        ```
+
+        The compiler's classloader is asked first, so the compiler, the Scala library and
+        `anthology.driver` are the compiler's whatever the classpath holds under those names.
+        The classpath may therefore be the tool's own JAR, if the tool is one JAR: the classes
+        the analysis uses are then defined a second time, linked against this compiler. They
+        are not the tool's classes, whatever their names, which is why what crosses is bytes.
+        An entry which is not on the classpath, or which is no `Analysis`, raises
+        `Compiler.Error` here, where it is chosen.
   entry .apply   `Scalac[version](options)`: a compiler for the classfile universe
       The single-type-argument form, which fixes the universe to `Toolchain.Universe.Classfile`;
       `#targeting` changes it. Each option's versions must include the one named.
@@ -1176,6 +1239,12 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
           directories as needed. Saving to a directory on the session's classpath is how a
           macro compiled in the session becomes expandable by its later compiles.
     entry #frontend   the session's compiler and context as they stand, for typing without compiling
+    entry #analyse   asks the tool's analysis about the session as it stands, in bytes
+        There is an analysis only for a session whose compiler is loaded in layers
+        (`Scalac.Loading.layered`); under any other loading this raises `Compiler.Error`. The
+        request and the answer are bytes whose meaning is the tool's own. The analysis runs on
+        the caller's thread, as a compilation does, and whatever it throws is thrown through
+        the call.
     entry #compile   compiles named sources within the session, synchronously
         `session.compile(sources)` — or, with the session contextual, `sources.compile()` —
         runs the compiler on the caller's thread against the retained symbol table and

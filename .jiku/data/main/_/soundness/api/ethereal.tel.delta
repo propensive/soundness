@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 1 0 17684abba386d87b12a6a9aa4d2244c6
++       status. The daemon retires after six idle hours (`DaemonLogEvent.IdleTimeout`), or the
++       number of seconds the property `ethereal.idle` gives it; it is not idle while an
++       invocation is in flight, however long ago that invocation began. A

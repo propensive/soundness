@@ -46,6 +46,7 @@ import symbolism.*
 import vacuous.*
 
 import harlequin.SourceCode.{Accent, Token}
+import murmuration.to
 import htmlDoms.whatwg, whatwg.*
 
 trait CommonFormattable extends Formattable:
@@ -53,22 +54,34 @@ trait CommonFormattable extends Formattable:
 
   // The accent becomes a CSS class; a term/type token's `Token.Role` (binding/usage) becomes a
   // second class, so a stylesheet — the styling policy for this front-end — can e.g.
-  // italicise `.binding` on top of the accent's colour.
-  def classes(accent: Accent, role: Optional[Token.Role]): ClassList =
-    // The name is an `Accent` or `Token.Role` case name in lower case: letters only, which is a
-    // valid CSS identifier.
+  // italicise `.binding` on top of the accent's colour. A name's `Token.Sort` is a class too,
+  // and so is each `Token.Quality` it has: `.parameter`, `.erased`, `.deprecated`.
+  def classes
+    ( accent:    Accent,
+      role:      Optional[Token.Role],
+      sort:      Optional[Token.Sort] = Unset,
+      qualities: Set[Token.Quality]   = Set() )
+  :   ClassList =
+
+    // The name is a case name of `Accent`, `Token.Role`, `Token.Sort` or `Token.Quality` in
+    // lower case: letters only, which is a valid CSS identifier.
     def cssClass(name: Text): Name[CssClass] = unsafely(Name[CssClass](name))
 
-    val roleClass: Optional[Name[CssClass]] = role.let: role => cssClass(role.show.lower)
-    val accentClass = cssClass(accent.show.lower)
+    val named: List[Name[CssClass]] =
+      List(cssClass(accent.show.lower))
+      + role.lay(Nil) { role => List(cssClass(role.show.lower)) }
+      + sort.lay(Nil) { sort => List(cssClass(sort.show.lower)) }
+      + Token.Quality.all.filter(qualities.has(_)).map { quality => cssClass(quality.show.lower) }
 
-    ClassList(roleClass.lay(Set(accentClass))(Set(accentClass, _)))
+    ClassList(named.to[Set])
 
   def element(accent: Accent, role: Optional[Token.Role], text: Text): Html.Element of "code" =
     whatwg.Code(`class` = classes(accent, role))(text)
 
+  def element(token: Token): Html.Element of "code" =
+    whatwg.Code(`class` = classes(token.accent, token.role, token.sort, token.qualities))(token.text)
+
   protected def postprocess(source: SourceCode): Html of Flow =
-    val code = source.lines.remap: line =>
-      Span.line(line.map { case Token(text, accent, _, _, role) => element(accent, role, text) }*)
+    val code = source.lines.remap: line => Span.line(line.map(element(_))*)
 
     Html.Fragment(Div.amok(Pre(code*)))
