@@ -535,7 +535,7 @@ jiku 2 language
 +         Bütün belgeyi kapsayan bir tanılamanın kullandığı şey.
 +   entry .Workspace   bir işleyicinin gördüğü biçimiyle oturumun durumu: açık belgeler, editörün ayrıntıları, istemci
 
-@ 0 47 0 036ae89a9618d5540261a9bbca030bc8
+@ 0 47 0 0fe6111d9b8366161c3f62f736a2a58f
 +     entry #documents   editörün açtığı ve kapatmadığı her belgenin URI'leri
 +     entry #document   URI'ye göre açık bir belgenin `TextDocumentItem` olarak anlık görüntüsü ya da `Unset`
 +     entry #processId   editörün süreç kimliği, bildirdiyse

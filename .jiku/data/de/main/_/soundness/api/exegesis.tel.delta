@@ -544,7 +544,7 @@ jiku 2 language
 +         Was eine Diagnose verwendet, die das ganze Dokument abdeckt.
 +   entry .Workspace   der Zustand der Sitzung aus Sicht eines Handlers: geöffnete Dokumente, die Angaben des Editors, der Client
 
-@ 0 163 0 170e1ae86afd85c71c8e83e33d4f2f2d
+@ 0 163 0 07d96c3623e87eb2161bc17d553cddae
 +     entry #documents   die URIs aller Dokumente, die der Editor geöffnet und nicht geschlossen hat
 +     entry #document   eine Momentaufnahme eines geöffneten Dokuments anhand der URI, als `TextDocumentItem`, oder `Unset`
 +     entry #processId   die Prozess-ID des Editors, sofern er eine gemeldet hat

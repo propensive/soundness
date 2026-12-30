@@ -14,6 +14,10 @@ jiku 2 release
 +
 
 @ 1 0 0 00253cc6b6612ab802e2bb0473c6e743
++       `System.os` reads `os.name` from the `System` in scope and decodes it as an `Os`, so a
++       program matches on `Os.MacOs` rather than on the many spellings the property takes. It
++       panics, rather than raising, if the property is not defined, as the typed property reads
++       do; a lenient check is `system(t"os.name").let(_.as[Os])`.
 +   entry .processors   how many processors the program may use, as the `System` in scope has it
 +   entry .load   the load average of the last minute, or `Unset` where the `System` knows none
 +       The average, over the last minute, of how many processes were running or waiting to
@@ -36,6 +40,8 @@ jiku 2 release
 +   entry #processors   how many processors the program may use: `1` unless the system says otherwise
 +   entry #hostname   the name the machine goes by, as text: `Unset` unless the system says otherwise
 +   entry #load   the load average of the last minute: `Unset` unless the system says otherwise
+
+@ 0 4 0 15894c97a8160f4003c0ba2afceb2f2f
 
 @ 0 1 0 1f6600e58a1f88d91f3556eebbdd6e9e
 +   entry .javaBaseSystem   the JVM's properties, from `java.lang.System.getProperty`, and the machine as the platform has it

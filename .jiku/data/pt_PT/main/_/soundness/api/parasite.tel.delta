@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 3 0 1e3ebfd65e6cfb17039121d0d506ed57
++       A sua `#promise` é resolvida quando o âmbito termina, `#attend` espera por isso, e
++       `#cancel` cancela-o. Ele é `Resultant`: o seu tipo `Result` é o que o âmbito produz
++       (`Unit` para uma raiz).
+
+@ 0 1 0 173755df05011c4a19c79011f2f6bd25
++ entry .Heap   o heap da JVM, como os bytes em uso e o máximo até ao qual ele pode crescer
+
+@ 0 2 0 1648bee6cb927a87193a49e2064b4469
++       relatado pelos beans de gestão da JVM. `Heap.limit` é o máximo até ao qual o heap
++       pode crescer, que é o que `-Xmx` define.
+
+@ 0 1 0 1ec278fff7f9419e0f60c3ef284989dc
++   entry .limit   o máximo de memória até ao qual o heap pode crescer, ou `Unset` onde a VM não define limite

@@ -538,7 +538,7 @@ jiku 2 language
 +         Apa yang digunakan diagnostik yang mencakup seluruh dokumen.
 +   entry .Workspace   keadaan sesi sebagaimana dilihat handler: dokumen terbuka, detail editor, klien
 
-@ 0 163 0 170e1ae86afd85c71c8e83e33d4f2f2d
+@ 0 163 0 07d96c3623e87eb2161bc17d553cddae
 +     entry #documents   URI setiap dokumen yang telah dibuka editor dan belum ditutup
 +     entry #document   snapshot dokumen terbuka menurut URI, sebagai `TextDocumentItem`, atau `Unset`
 +     entry #processId   id proses editor, bila ia melaporkannya

@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 14 0 1a478bb7a23a0663040beea049ea655f
++ column  Kategori
++ column  Ne olduğu
++ column  Ne yapılır
++ row  0  sınıflandırılmamış: hiçbir gerekçe kaydedilmemiş  ön değerlendirmeden geçirin; bu kategori sıfıra inmelidir
++ row  1  bir derleyici eksikliği: derleyici gerekene sahiptir ama onu kullanmaz ya da yanlış kullanır  `rep/` içinde, `rep/STATUS.md`'de bir kararı olan bir yeniden üretim; kaçış Proscala'yı bekler
++ row  2  güvenli bir API'nin ardındaki, üzerine akıl yürütülmüş düşük düzeyli güvensizlik  koruyun ve yinelenen bir biçimi tek bir geçitte toplayın
++ row  3  sağlam değil: kaçış, bir çağıranın yanlış yapabileceği bir şeyi gizler  bir hata: her şeyden önce bir issue, başarısız olan bir test ve bir düzeltme
++ row  4  bir API'nin tasarımındaki bir kusur  API'yi bir geçiş girdisiyle birlikte değiştirin
++ row  5  bize ait olmayan güvensiz kodla bir dikiş yeri: JDK, standart kütüphane  koruyun, her dikiş yeri için tek bir geçidin ardında
++ row  6  dilde bir boşluk: denetleyici kendi kurallarına göre haklıdır ve hiçbir tür doğru olanı söyleyemez  bir yeniden üretim ve onu kapatacak özelliğin bir tanımı
++ row  7  bayat: kod onsuz derlenir  silin
++ row  8  güvensiz değil: sayılır ama hiçbir şey geçersiz kılınmaz  denetlenmiş tek bir geçit; sayım onu bundan sonra bir kez sayar
++ row  9  test iskelesi: bir test bilerek güvensiz bir durum kurar ya da kendi düzeneğinin etrafından dolaşır  paylaşılan bir test yardımcısı, ya da gerekçesiyle birlikte koruyun
++ row  10  yanlış etiketlenmiş saflık: başka bir yerdeki bir bildirim, yakaladığı yerde saf ya da saf olduğu yerde yakalayan der  bildirimi düzeltin; ondan sonra gelen kaçışlar o zaman kalkar
+
+@ 0 4 0 15d06f04367816310b4c298bb59be3ce
++ Kategori 10 bir API'deki bir kusurdur ve kategori 4'ten ayrı tutulur, çünkü kaçışları nedeninin
++ bulunduğu yerde değildir. Tek bir yanlış bildirimin bedeli her kullanımda ödenir; bu yüzden yerler
++ bildirime karşı sayılır ve düzeltilen de bildirimdir. Aşağıdaki "Yanlış etiketlenmiş saflık" bölümünde
++ biçimler ve nasıl bulundukları yer alır.
+
+@ 0 36 0 0eb241dc170bd316012518b6d932eb56
++ column  Etiket
++ column  Kategori
++ column  Anlamı
++ row  `abstract-storage`  6  soyut bir `Storage` türü `^` taşıyamaz
++ row  `aliased-graph`  2  birkaç başvurudan erişilebilen değişebilir düğümler: bağlı ya da paylaşılan bir çizge
++ row  `aliased-read`  4  sahibini başka bir dışlayıcı alıcı tutarken okunan bir dizi
++ row  `ambient-strategy`  8  tasarım gereği saf olan, ortamdaki bir hata stratejisi
++ row  `anon-fresh-field`  1  anonim bir şablondaki taze türlü bir alan yeteneğini gizler
++ row  `borrowing-stateful`  1  `new` ile üretilen durumlu bir örnek, çevreleyen bir `this`'i ödünç alamaz
++ row  `by-name-capture`  6  adla geçirilen bir parametre bir yakalama kümesinde adlandırılamaz (`safety-10`)
++ row  `by-name-receiver`  1  adla geçirilen bir argüman, geçirildiği çağrının alıcısını yakalar
++ row  `chain-bridge`  4  bir akıştan, bir yineleyiciden ya da bir imleçten yapılan, türü saf bir zincir olan tembel bir `Chain`
++ row  `chain-cell`  2  tembel bir `Chain` hücresinin memosu
++ row  `closure-capture`  1  bir kapanışın ya da yerel bir `def`'in yakaladığı dışlayıcı bir yetenek salt okunur olarak geri okunur
++ row  `construction-fresh`  1  bir örneğin oluşturduğu taze yetenek, fabrikasında aklanır
++ row  `cursor-snapshot`  2  bir ayrıştırıcının, imlecinin arabelleğinden aldığı anlık görüntü
++ row  `erased-evidence`  8  çalışma zamanı içeriği olmayan, silinmiş bir değerle kurulan derleme zamanı kanıtı
++ row  `field-fresh-param`  1  türü taze bir parametre yeteneğinden söz eden bir alan
++ row  `fresh-in-lambda`  1  bir lambdanın ya da bir `try`'ın içinde üretilen taze bir sonuç
++ row  `hidden-state`  10  `Mutable` ya da `Stateful` olarak bildirilmemiş bir sınıftaki değişebilir durum: türü hiç durumu olmadığını söyler (`safety-1`)
++ row  `identity`  8  kimliğe göre karşılaştırılan bir başvuru: dönüştürme yalnızca `Universal.eq`'ya işlenenini verir
++ row  `iterator-inner`  6  `Iterator.flatMap`'in iç yineleyicisi: hiçbir alan taze bir yetenek tutamaz
++ row  `java-boundary`  5  ham diziler alan ya da döndüren bir Java API'sine giden ya da ondan gelen bir dizi
++ row  `live-view`  4  canlı, yakalayan bir durum üzerinde saf türlü bir görünüm
++ row  `memo`  2  bir kez hesaplanıp saklanan bir değer: yazma, bir çağıranın gözlemleyebileceği hiçbir şeyi değiştirmez
++ row  `pump-overlap`  4  bir pompa hedefini tüketir; hedef sonradan yeniden okunur
++ row  `quote-wall`  6  bir alıntıyı ya da bir splice'ı aşan bir yakalama
++ row  `registry-lifetime`  4  uygulama kadar uzun yaşayan bir kayıt defterinde tutulan bir tanıtıcı
++ row  `sealed-capture`  10  bir yeteneği yakalayan, saf türlü bir sahibi onu saklayabilsin diye saf bir tür verilen bir değer
++ row  `specialized-interface`  6  özelleştirilmiş bir trait `Mutable` olamaz
++ row  `stdio-readonly`  4  standart akışlara salt okunur bir başvuru üzerinden tutulan bir yazıcı
++ row  `stdlib-boundary`  5  standart kütüphanenin yineleyicisi; bir standart kütüphane ya da JDK API'si için yapılmış
++ row  `synchronized`  2  bir kilit, bir atomik ya da bir volatile altında iş parçacıkları arasında paylaşılan durum
++ row  `test-harness`  9  bir kütüphanenin davranışı değil, bir testteki iskele
++ row  `transfer`  4  bir göreve taşınan, önceki sahibinin tükettiği bir kaynak
++ row  `type-identity`  8  bir testin aynı olduğunu gösterdiği türler arasında bir dönüştürme: hiçbir yakalama kümesi değişmez
+
+@ 0 1 0 08b91c99fa9aa5d00d320f7cbd1d48cc
++ ## Yanlış etiketlenmiş saflık
+
+@ 0 8 0 063b81cb2b97c72c0521cd0ccac8bc66
++ - **Kaçışları besledikleri şeye göre gruplayın.** Aynı parametreye verilen ya da aynı alanda
++   saklanan birkaç `unsafeAssumePure` argümanı çağıranlara değil o bildirime işaret eder.
++ - **Öteki etiketi deneyin.** Bildirimi geçici bir kopyada değiştirin ve bağımlıların o zaman
++   onlarsız derlendiği kaçışları sayın (`etc/sweep-escapes.py` tam olarak bunu ölçer); düzeltilmesi
++   birçok kaçışı serbest bırakan bir etiket yanlış etiketlenmiştir.
++ - **Saflık iddialarını doğrudan denetleyin.** Her `extends caps.Pure`, public bir imzadaki her
++   saf ok ve her yetenek sınıfı bir iddiadır; yakınında bir kaçış olsun ya da olmasın onu alanlara
++   ve gövdelere karşı denetleyin.

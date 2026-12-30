@@ -534,7 +534,7 @@ jiku 2 language
 +         문서 전체를 덮는 진단이 사용하는 것입니다.
 +   entry .Workspace   핸들러가 보는 세션의 상태: 열린 문서들, 편집기의 세부 정보, 클라이언트
 
-@ 0 47 0 036ae89a9618d5540261a9bbca030bc8
+@ 0 47 0 0fe6111d9b8366161c3f62f736a2a58f
 +     entry #documents   편집기가 열고 닫지 않은 모든 문서의 URI
 +     entry #document   URI로 찾은 열린 문서의 스냅숏, `TextDocumentItem`으로, 또는 `Unset`
 +     entry #processId   편집기의 프로세스 id, 보고한 경우

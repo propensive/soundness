@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 4 0 0906de22e13600a710129b503904c3d9
++       Na JVM e no Scala Native, `#pty` executa o comando num pseudoterminal em vez de em pipes;
++       `Command.OnTerminal` é o valor que ele devolve. `#merged` executa-o com os seus erros
++       escritos na sua saída padrão, como `2>&1` faz um shell fazer; `Command.Merged` é o valor
++       que ele devolve.
+
+@ 0 2 0 1edea79672e2239014861e9b8b64f913
++         O que `Command#merged` devolve. `#exec` e `#fork` executam o comando como os de
++         `Command`, mas num único pipe para os dois streams, de modo que o que o filho

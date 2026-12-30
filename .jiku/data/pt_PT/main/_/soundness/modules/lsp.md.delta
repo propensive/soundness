@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 028adc3858c29b8c1af36cda76bd4ac9
++ em que chegam; cada pedido é tratado numa tarefa própria, e vê o documento como estava
++ quando o pedido foi lido, de modo que um handler que demora não retém nada atrás de si. De

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0f90473bfc9a6ca31facc8dc64a646e0
++       contexto (`#apply`) e como um extrator num padrão (`#unapply`), que é como
++       `specifically` e `.brush` nomeiam caminhos nos seus `case`s.

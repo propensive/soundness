@@ -1183,11 +1183,11 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         A `dynamicAccess.dynamicJson` import reaches into it; `#capabilities` reads the
         corners a server most often needs.
     entry #capabilities   the editor's capabilities, as an `Lsp.ClientCapabilities`
-    entry #cancelled   whether the editor has cancelled the request this handler serves
+    entry #cancelled   whether the editor has canceled the request this handler serves
         The editor has then been answered `RequestCancelled` already, and what the handler
-        returns is not sent, so a handler which finds itself cancelled may return whatever
+        returns is not sent, so a handler which finds itself canceled may return whatever
         is cheapest. Always `false` in the handler of a notification.
-    entry #onCancel   has an action run when the request is cancelled, or now if it has been already
+    entry #onCancel   has an action run when the request is canceled, or now if it has been already
         The place to tell whatever the handler waits on to stop. The action runs on the
         thread which reads the editor, perhaps after the handler has returned, so it is
         pure: it offers to a promise or sets a flag which the handler's wait is watching.

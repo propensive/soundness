@@ -1,7 +1,12 @@
 jiku 2 language
 
-!       Um `Environment` é `Findable`, então um `Path` pode ser resolvido relativamente a ele onde
-!       uma biblioteca de sistema de arquivos oferecer isso.
 @ 0 2 0 138bb434fecd74131af400b6014796cb
-+       Um `Environment` é `Findable`, então um `Path` pode ser resolvido relativamente a ele onde
-+       uma biblioteca de sistema de ficheiros oferecer isso.
++       Um `Environment` é um valor contextual, então um `Path` pode ser resolvido relativamente a
++       ele onde uma biblioteca de sistema de ficheiros oferecer isso.
+
+@ 0 1 0 0fa53b9d90f17a7a15a6b1fdcbd3acee
++   entry .processors   quantos processadores o programa pode usar, segundo o `System` no âmbito
+
+@ 0 2 0 1242f036a231f27816a3c9bc53259719
++       A média, no último minuto, de quantos processos estavam em execução ou à espera de
++       executar. `javaBaseSystem` não tem nenhuma numa plataforma que não mantém uma, como o

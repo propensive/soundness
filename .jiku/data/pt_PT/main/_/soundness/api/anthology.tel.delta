@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 1 0 11a344b69758805d02776753bcdc7d26
++   entry .Notice   um diagnóstico: a sua importância, ficheiro, mensagem, trecho, marcação semântica, código bolt, locais relacionados e correções
+
+@ 0 1 0 10e090ad7a1caefe1d64c4f8f683da81
++         diz que um diagnóstico se refere, e das edições que ele diz que o corrigiriam: para um
+
+@ 0 1 0 004c08e332711dbe0dffbcd8f60a80c6
++         `()` depois do nome. Num servidor de linguagem, são as informações relacionadas de um
+
+@ 0 2 0 1776e069f29ded401de51133efe7b19b
++     entry .Edit   uma alteração numa fonte: o `#replacement` que deve ficar onde está o `#span`, em `#file`
++     entry .Fix   edições que corrigiriam o que um aviso reporta: um `#title` e as suas `#edits`
+
+@ 0 2 0 13ab3576bcd74f8809fc876d2d208c00
++     entry #related   os outros locais a que o compilador diz que o diagnóstico se refere, cada um com a sua própria mensagem
++     entry #fixes   as edições que o compilador diz que corrigiriam o diagnóstico, cada conjunto sob o seu título
+
+@ 0 1 0 013be5d7ae9c15a212d4f8e3686b7c1c
++   entry .Loading   em que classloader o compilador é executado: um próprio, um que lhe é dado, o da ferramenta, ou um em camadas
+
+@ 0 3 0 05e4ded724e56509135051834ebada5d
++         bibliotecas que usa, e um projeto que usa outra versão de uma delas tem as suas macros
++         executadas contra a versão errada. Uma ferramenta que precisa de ler árvores e não pode
++         emprestar as suas bibliotecas às macros — uma que responde ao hover ou ao completion de um
+
+@ 0 1 0 0cbdd4caeac01191152f5ed46c04f57d
++         classe nele. A análise é definida num classloader abaixo do classloader do
+
+@ 0 1 0 04c6b85f35de8a620c31f8cf9aff7273
++         chama, e só até ao próximo crash da sessão substituí-los, então nada deles é guardado
+
+@ 0 1 0 1e9b8762b1f355d41904b59cc38bdd89
++         ferramenta, quaisquer que sejam os seus nomes, e é por isso que o que atravessa são bytes.
+
+@ 0 1 0 1fe4bdf627bd3c31129312e088b91a54
++         se estiver aberta num editor; uma sem texto é um ficheiro, lido do disco quando outra
+
+@ 0 1 0 0d0aa511ab6db6bd0b50822c0efd15a1
++         `Compiler.Error`. O pedido e a resposta são bytes cujo significado é da própria
+
+@ 0 1 0 1a92311d84598956086b27329b53f615
++         `Scalac.Session` compila fontes e mantém o que elas definem, esta tipa uma fonte de cada
+
+@ 0 1 0 1d838fd16c2474501532b710dbc6797a
++           de um editor detém-no, enquanto o `#typecheck` de outra tem a sessão.
+
+@ 0 1 0 0ab3b3f3339db8861b8cca70960a5411
++       entry #scalac   o compilador, com as suas opções e o seu universo
+
+@ 0 1 0 0871d2a01d3778e312389758d466b886
++       entry #session   executa um bloco com uma nova sessão como o seu handle contextual, e encerra a thread da sessão depois dele
+
+@ 0 3 0 0d74b524b0419aa102f5afaaef0a1473
++         Uma fonte que é um ficheiro é tipada de novo como está no disco, que é o que as outras
++         fontes passam a ver dela, e não o que estava a ser escrito: o resultado é o dessa
++         execução. Uma fonte que não é um ficheiro é esquecida, e não há execução nem resultado.
+
+@ 0 2 0 139eb5eb0e84631c062b40b616bc9eb9
++         Para uma ferramenta que partilha o classloader do compilador: a árvore tipada de uma
++         fonte (`tree`, `unit`), um texto analisado numa árvore com os seus tokens (`parse`, do
+
+@ 0 2 0 0fc4fde60769b157076e13324ed50020
++         (`typecheck(name, text, replace)`), uma árvore tipada num ponto de uma fonte com o
++         que está no âmbito ali (`typecheck(name, offset, tree, expected)`), e `ask`, que
+
+@ 0 2 0 0fbbb3f8c9e9bf4d0f19352c97319056
++     `transparent inline`, como `compilation`, de modo que o handle mantém o seu tipo preciso e
++     com âmbito: `interaction.typecheck(name, text)`.

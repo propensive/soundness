@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 14 0 1a478bb7a23a0663040beea049ea655f
++ column  类别
++ column  它是什么
++ column  怎么处理
++ row  0  未分类：没有记录原因  对它进行分诊；这一类别必须降到零
++ row  1  编译器的缺陷：编译器拥有所需的信息却没有使用，或使用有误  在 `rep/` 中放一个复现，并在 `rep/STATUS.md` 中给出结论；该逃逸等待 Proscala
++ row  2  底层的不安全，经过了论证，位于一个安全的 API 之后  保留它，并把重复出现的形状归并到一个网关中
++ row  3  不健全：该逃逸隐藏了调用者可能弄错的东西  一个缺陷：先于其他一切，提一个 issue、写一个失败的测试并修复
++ row  4  API 设计上的缺陷  更改 API，并附一条迁移条目
++ row  5  与非我方的不安全代码之间的接缝：JDK、标准库  保留它，每条接缝位于一个网关之后
++ row  6  语言的空白：检查器按其规则是对的，而没有类型能表达事实  一个复现，以及对能弥补它的特性的描述
++ row  7  过时：没有它代码也能编译  删除它
++ row  8  并非不安全：它被计数，但没有任何东西被推翻  一个经过审计的网关，此后普查只把它计一次
++ row  9  测试脚手架：测试有意构造不安全的状态，或绕开其测试框架的限制  一个共享的测试辅助工具，或连同其原因保留
++ row  10  纯度标注错误：别处的某个声明把有捕获的说成纯的，或把纯的说成有捕获的  纠正该声明；其下游的逃逸随之消失
+
+@ 0 4 0 15d06f04367816310b4c298bb59be3ce
++ 类别 10 是 API 中的缺陷，之所以与类别 4 分开，是因为它的逃逸并不在其成因所在之处。
++ 一个错误的声明在每次使用时都要付出代价，因此这些位置计在该声明名下，被修复的也是该声明。
++ 下文的“纯度标注错误”列出了这些形状以及找到它们的方法。
+
+@ 0 36 0 0eb241dc170bd316012518b6d932eb56
++ column  标签
++ column  类别
++ column  含义
++ row  `abstract-storage`  6  抽象的 `Storage` 类型无法带有 `^`
++ row  `aliased-graph`  2  可从多个引用到达的可变节点：链式或共享的图
++ row  `aliased-read`  4  在另一个独占接收者持有其所有者时读取的数组
++ row  `ambient-strategy`  8  环境中的错误策略，按设计是纯的
++ row  `anon-fresh-field`  1  匿名模板中 fresh 类型的字段隐藏了它的能力
++ row  `borrowing-stateful`  1  由 `new` 创建的有状态实例无法借用外围的 `this`
++ row  `by-name-capture`  6  传名参数无法在捕获集中被指名（`safety-10`）
++ row  `by-name-receiver`  1  传名实参捕获了它所传入的那次调用的接收者
++ row  `chain-bridge`  4  由流、迭代器或游标生成的惰性 `Chain`，其类型是纯的链
++ row  `chain-cell`  2  惰性 `Chain` 单元的备忘
++ row  `closure-capture`  1  被闭包或局部 `def` 捕获的独占能力读回来时成了只读的
++ row  `construction-fresh`  1  实例所构成的 fresh 能力，在其工厂处被洗去
++ row  `cursor-snapshot`  2  解析器对其游标缓冲区的快照
++ row  `erased-evidence`  8  没有运行时内容的编译期证据，用一个擦除值构造
++ row  `field-fresh-param`  1  类型中提到 fresh 参数能力的字段
++ row  `fresh-in-lambda`  1  在 lambda 或 `try` 内部创建的 fresh 结果
++ row  `hidden-state`  10  未声明为 `Mutable` 或 `Stateful` 的类中的可变状态：它的类型说它没有状态（`safety-1`）
++ row  `identity`  8  按同一性比较的引用：强制转换只是把操作数交给 `Universal.eq`
++ row  `iterator-inner`  6  `Iterator.flatMap` 的内层迭代器：任何字段都不能持有 fresh 能力
++ row  `java-boundary`  5  进出某个接受或返回原始数组的 Java API 的数组
++ row  `live-view`  4  在活动的、有捕获的状态之上的纯类型视图
++ row  `memo`  2  计算一次并保留的值：这次写入不改变调用者能观察到的任何东西
++ row  `pump-overlap`  4  泵消耗了它的目标，而目标之后又被读取
++ row  `quote-wall`  6  跨越引用或拼接的捕获
++ row  `registry-lifetime`  4  保存在与应用程序同寿命的注册表中的句柄
++ row  `sealed-capture`  10  捕获了某个能力的值，被赋予纯类型，以便纯类型的持有者可以保留它
++ row  `specialized-interface`  6  特化的特质不能是 `Mutable`
++ row  `stdio-readonly`  4  通过对标准流的只读引用持有的写入器
++ row  `stdlib-boundary`  5  标准库的迭代器，为标准库或 JDK 的 API 而创建
++ row  `synchronized`  2  在锁、原子量或 volatile 之下跨线程共享的状态
++ row  `test-harness`  9  测试中的脚手架，而非库的行为
++ row  `transfer`  4  移入某个任务的资源，其先前的所有者已将它消耗
++ row  `type-identity`  8  在测试已表明为同一类型的两个类型之间的强制转换：没有捕获集发生变化
+
+@ 0 1 0 08b91c99fa9aa5d00d320f7cbd1d48cc
++ ## 纯度标注错误
+
+@ 0 8 0 063b81cb2b97c72c0521cd0ccac8bc66
++ - **按逃逸所供给的对象分组。** 传给同一个参数、或存入同一个字段的多个 `unsafeAssumePure` 实参，指向的是那个声明，而不是调用者。
++ - **试试另一种标注。** 在一份临时副本中更改声明，并统计依赖它的代码此后无需哪些逃逸也能编译（`etc/sweep-escapes.py` 测量的正是这个）；纠正之后能释放许多逃逸的标注就是标错了的。
++ - **直接审计关于纯度的声称。** 每个 `extends caps.Pure`、公共签名中的每个纯箭头以及每个能力类都是一项声称；无论附近有没有逃逸，都要对照字段和函数体检查它。

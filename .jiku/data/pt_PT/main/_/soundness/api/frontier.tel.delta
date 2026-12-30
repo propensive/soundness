@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 12 0 017bc3d4d38c82ec1f74708fa469481c
++     Os givens propostos são encontrados no próprio classpath. Cada `given`, e cada valor
++     implícito, que seja público e possa ser alcançado apenas por pacotes e objetos é um
++     candidato, seja qual for a biblioteca em que esteja e como quer que essa biblioteca tenha
++     sido compilada: o compilador lê o TASTy de cada jar e de cada diretório de classes no
++     classpath, até às assinaturas dos seus membros, e regista cada given sob cada classe da
++     qual o seu tipo é uma instância. Um given que um objeto herda de um trait é proposto como
++     membro do objeto, que é como ele é importado. Ler o Soundness inteiro leva cerca de dois
++     segundos, e é feito uma vez: o índice de cada entrada do classpath é mantido num ficheiro
++     em `soundness/givens`, no diretório de cache do utilizador (`$XDG_CACHE_HOME`, ou `~/.cache`),
++     e só é refeito quando o jar, ou uma classe no diretório, mudou. Os ficheiros não são um
++     formato para outras ferramentas lerem: uma ferramenta pede a `Givens` os givens de um
++     classpath, e recebe o mesmo índice, do mesmo cache.
+
+@ 0 1 0 110d969eca2e6ca21d2a380eedd225b7
++     o guarda-chuva `soundness`, onde colidiria com `harlequin.Diagnostic`: aceda a ele como
+
+@ 0 1 0 1b3095b996f1308715b73fd30ccc6bd3
++ entry .Givens   os givens de um classpath: cada given público que pode ser importado, lido do seu TASTy
+
+@ 0 2 0 00e94ee97aa6ebcd14e8af1022a92464
++       uma ferramenta de build que conhece um classpath, um REPL a completar um `import`, um gerador
++       de documentação a listar as instâncias de uma classe de tipos. Cada `given` público, e cada
+
+@ 0 1 0 09f73427e4e813cf159528a5af58e19c
++       O classpath é lido pelo compilador de Scala, que precisa de estar no classpath do programa
+
+@ 0 1 0 135e589195400d921892de2da4d233ac
++       precisar dos seus givens pede-os nesse momento, numa tarefa própria. Nada é lançado:
+
+@ 0 5 0 088be3b575190c8b166feda82a377ed5
++         Um objeto que herda o given de um trait é o seu âmbito, e não o trait. Um given no
++         nível superior de um ficheiro-fonte é importado do seu pacote.
++     entry #name   o nome do given, que para um given anónimo é o que o compilador criou
++     entry #path   o que um `import` do given nomeia: o seu âmbito e o seu nome
++     entry #typeclasses   cada classe da qual o given é uma instância, cada uma pelo caminho da sua definição
+
+@ 0 1 0 0805e246232b66ff1b27e0efa023eefb
++     entry #references   o given como um compilador o tem: uma referência a ele como membro do seu âmbito

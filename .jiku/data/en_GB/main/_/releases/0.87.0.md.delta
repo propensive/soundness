@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 185345aba214fbeb138426e215a926db
++ - A language server's capabilities may be decided when `initialize` arrives, from a typed `ClientCapabilities`; a change is given as offsets as well as positions; and the payload fields which were left out are modelled, each `Unset` by default. ([#2980](https://github.com/propensive/soundness/pull/2980))

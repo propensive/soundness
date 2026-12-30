@@ -1,15 +1,438 @@
 jiku 2 language
 
-!         handler a alcança como `client` e envia `publishDiagnostics`, `showMessage`,
-!         `logMessage`, `telemetry`, `logTrace`, `progress` ou `cancelRequest`. Só notificações
-!         são expostas, nunca requisições: um handler executa na thread que lê as mensagens do
-!         editor, então uma ida e volta aguardada de dentro de um esperaria por uma resposta que
-!         essa thread precisa ler, e entraria em deadlock. Um servidor que precisa da resposta do
-!         editor a algo pergunta em `ready` e lê o resultado quando a notificação do editor chega.
+@ 0 1 0 1dfe54c7abe3136e02e6f6a9c9ae58de
++   entry .Target   aquilo com que um pedido de navegação é respondido: uma `Location` ou um `LocationLink`
+
+@ 0 1 0 0999f07cc717d2d611205ad1ea7a3dcb
++     entry .decodable   descodifica um link se `targetUri` estiver presente, e uma localização caso contrário
+
+@ 0 6 0 1e7d3f0f4050e21b034ec91ad879f76c
++         Derivado de `semanticTokens(legend)`, com `full` definido quando esse handler existe,
++         `range` quando `semanticTokensRange` foi registado e `delta` quando
++         `semanticTokensDelta` o foi. Na transmissão, `full` é uma flag, ou um objeto que diz
++         se deltas são servidos; `delta`, quando dado, é enviado como esse objeto.
++     entry .encodable   codifica as opções, com `full` como um objeto quando `delta` é dado
++     entry .decodable   descodifica as opções, cujo `full` é uma flag ou um objeto
+
+@ 0 2 0 17633b56253da5a31c18fa91df2822b9
++         informa a um servidor que um documento foi guardado, ou está prestes a ser.
++     entry #openClose   se a abertura e o fecho de um documento são informados
+
+@ 0 2 0 1985fa7ca2823fd6193e0494ae301efd
++   entry .SaveOptions   se uma gravação é informada com o texto do documento
++     entry #includeText   se o texto guardado é enviado com `textDocument/didSave`
+
+@ 0 1 0 03b5fd90b32746bc03d94ffa382702a2
++   entry .FileOperationPattern   um glob com o qual os ficheiros de uma operação casam
+
+@ 0 1 0 0f776e1ff4e05a081b402d138df5e60b
++   entry .FileOperationFilter   os ficheiros sobre os quais um servidor é informado: um padrão, sob um esquema
+
+@ 0 9 0 051d15a94e10393c1f0e6ff3ed78c038
++   entry .FileOperationRegistrationOptions   os filtros pelos quais uma operação de ficheiro é informada sobre ficheiros
++     entry #filters   os filtros: um ficheiro que casa com qualquer um deles é informado
++   entry .FileOperationOptions   sobre que operações de ficheiro um servidor é informado, e de que ficheiros
++     entry #didCreate   ficheiros criados
++     entry #willCreate   ficheiros prestes a serem criados
++     entry #didRename   ficheiros renomeados
++     entry #willRename   ficheiros prestes a serem renomeados
++     entry #didDelete   ficheiros eliminados
++     entry #willDelete   ficheiros prestes a serem eliminados
+
+@ 0 1 0 0e1e9c6e01b9fda41895070fee64a90c
++   entry .WorkspaceServerCapabilities   o que um servidor faz pelo workspace: as suas pastas e as suas operações de ficheiro
+
+@ 0 2 0 0447cc7e8757d736056af5f9769d1069
++     entry #fileOperations   as operações de ficheiro
++   entry .WorkDoneProgress   o progresso de um trabalho que leva tempo: o seu início, um relato, ou o seu fim
+
+@ 0 1 0 19d1618fc1c13ac4066ba944da8dca10
++         O que é reportado num token de work-done, por `workspace.progress` num handler. Na
+
+@ 0 2 0 1ada4f1b84f2e2a901db9191490a0c8b
++     entry .decodable   descodifica pelo `kind`
++   entry .WorkDoneProgressBegin   o início de um trabalho: o seu título, e como ele pode ser mostrado
+
+@ 0 1 0 08689dd33502361a0bbcac4a0917d967
++   entry .Registration   uma capacidade registada junto ao cliente depois de `initialize`
+
+@ 0 1 0 1bf88acf3bc2817b10eb32131af1cc83
++         `initialize`, ou oferece-o com outras opções. Um cliente só aceita um para uma
+
+@ 0 6 0 1290582c914d3f0a0863bd2dd56a1c78
++     entry #id   o nome pelo qual o registo é removido mais tarde
++     entry #method   o método registado, como `textDocument/rename`
++     entry #registerOptions   as opções com que ele é registado, como JSON bruto
++   entry .Unregistration   a remoção de um registo
++     entry #id   o `id` com que ele foi registado
++     entry #method   o método para o qual ele foi registado
+
+@ 0 1 0 10352a9784a954a403dfe2f5f8b02fc4
++     entry #section   a secção das configurações, como `scala.inlayHints`
+
+@ 0 1 0 07e7db911d9be9861362ca6985758ec1
++     entry #failureReason   porque não foi, nas palavras do cliente
+
+@ 0 3 0 09acf3544d39fb6c0232987b924c038c
++         handler tem-nas como `workspace.capabilities`, e o ajustador de `negotiate`
++         recebe-as. Cada leitura é tolerante: o que o cliente não disse, ou disse numa forma que
++         o protocolo não lhe dá, é a predefinição do protocolo. `#json` é o que foi enviado, para
+
+@ 0 3 0 0c709c7e79431dd00559fd1291ffd098
++     entry #positionEncodings   as codificações do carácter de uma posição que o cliente oferece, na ordem dele; `utf-16` se ele não nomear nenhuma
++         O Exegesis lê e escreve posições como UTF-16, que cada cliente precisa de suportar.
++     entry #dynamic   se o cliente aceita um registo posterior para uma capacidade, nomeada pelo seu caminho
+
+@ 0 1 0 0694359f8dc215d20bf88bfe9cc0462e
++     entry #hoverFormats   os formatos de markup que o cliente mostra num hover, na ordem dele
+
+@ 0 1 0 0b6a9d1070d582db031b504569aa82a2
++     entry #resourceOperations   as operações de ficheiro que ele aceita nelas: `create`, `rename`, `delete`
+
+@ 0 6 0 1dc4c6f0135744b01ea11c3fa3869fdc
++         com `textDocumentSync` sempre `Incremental`, a chamada `capabilities(adjust)` altera o
++         registo derivado, e o ajustador de `negotiate` decide-o por último, quando
++         `initialize` chega. Cinco capacidades têm duas formas no protocolo, uma flag e opções
++         que dizem mais; cada uma mantém aqui a sua flag (`renameProvider`) ao lado das suas
++         opções (`renameOptions`), que são enviadas no lugar dela quando são dadas, e um
++         registo que é lido tem ambas. Um proxy altera o registo do servidor upstream com
+
+@ 0 11 0 158f146b1ab0a61512aed0fec5355350
++     entry #executeCommandProvider   comandos, com os seus nomes
++     entry #positionEncoding   a codificação do carácter de uma posição que o servidor usa: aqui, `utf-16`
++     entry #workspace   o que o servidor faz pelo workspace: as suas pastas e as suas operações de ficheiro
++     entry #textDocumentSyncOptions   a sincronização por extenso, enviada no lugar de `textDocumentSync`
++     entry #renameOptions   as opções da renomeação, enviadas no lugar de `renameProvider`
++     entry #codeActionOptions   as opções das ações de código, enviadas no lugar de `codeActionProvider`
++     entry #inlayHintOptions   as opções das inlay hints, enviadas no lugar de `inlayHintProvider`
++     entry #workspaceSymbolOptions   as opções dos símbolos do workspace, enviadas no lugar de `workspaceSymbolProvider`
++     entry .encodable   codifica as capacidades, cada uma com as suas opções no lugar da sua flag quando são dadas
++     entry .decodable   descodifica as capacidades; uma enviada como opções é lida como as suas opções e a sua flag
++   entry .InitializeResult   a resposta do servidor a `initialize`: as suas capacidades e a sua identidade
+
+@ 0 14 0 15213ab3156ebf350bc5ec6763c140c8
++     entry #triggerCharacter   o carácter digitado, quando um carácter de disparo pediu conclusão
++   entry .CompletionItemLabelDetails   o que é mostrado ao lado do rótulo de uma conclusão
++     entry #detail   mostrado logo depois do rótulo, como uma assinatura
++     entry #description   mostrado separado do rótulo, como o nome de um pacote
++   entry .InsertTextFormat   se o texto de uma conclusão é simples ou um snippet: `PlainText` ou `Snippet`
++     detail
++         Um enum do protocolo com valores inteiros, numerado a partir de 1. Um snippet tem
++         paragens de tabulação e marcadores de posição (`$1`, `${2:name}`), que um editor percorre.
++     entry .encodable   codifica o formato como o seu número do protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
++   entry .CompletionItemTag   o que um editor deve mostrar de uma conclusão: `Deprecated`
++     entry .encodable   codifica a tag como o seu número do protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
++   entry .CompletionItem   uma conclusão: o seu rótulo, tipo, detalhe, documentação e texto de inserção
+
+@ 0 1 0 11fa9aa2940f7f4b085f391a654ff2da
++     entry #additionalTextEdits   edições noutros pontos do documento que acompanham a conclusão, como um import
+
+@ 0 1 0 076a80f74fc1e26e098f29b7ebfa4086
++         vez de aplicá-la mal, e com os ficheiros a criar, renomear e eliminar; um editor diz
+
+@ 0 1 0 1aadddca70b9bfea10439dd95c9d1515
++   entry .DocumentChange   um passo de uma edição de workspace: as edições de um documento, ou uma operação de ficheiro
+
+@ 0 1 0 08a56ea2d0e152dd178fb313cc8aa89c
++         transmissão, uma operação de ficheiro nomeia o seu `kind` e uma edição de um documento
+
+@ 0 1 0 1aae03f1f55a2cf61a3d7ca66c394c87
++     entry .decodable   descodifica uma alteração pelo seu `kind`, ou como um `TextDocumentEdit` se não tiver nenhum
+
+@ 0 1 0 11f0a9c309d9b128189978af213cefe7
++     entry .decodable   descodifica o identificador; uma versão `null` é `Unset`
+
+@ 0 1 0 0ecde83133f8c9a209f4d1fece9a37db
++   entry .TextDocumentEdit   as edições de um documento, numa versão
+
+@ 0 4 0 16c2311f9af06b011290d589b4716ff4
++   entry .CreateFileOptions   o que fazer se um ficheiro a criar, ou para o qual renomear, já existir
++     entry #overwrite   substituir o ficheiro que está lá
++     entry #ignoreIfExists   deixar o ficheiro que está lá, e não fazer nada
++   entry .CreateFile   um ficheiro a criar
+
+@ 0 2 0 13724bfe8d9ad6ee117863f29d393a21
++   entry .RenameFile   um ficheiro a renomear
++     entry #oldUri   o URI do ficheiro
+
+@ 0 1 0 0857be4deec6c8da0587d129d7f0253f
++     entry #options   o que fazer se existir um ficheiro com o novo URI
+
+@ 0 4 0 01e39634304b03cd00b28ffa408f5b44
++   entry .DeleteFileOptions   como um ficheiro é eliminado
++     entry #recursive   eliminar uma pasta com o que há nela
++     entry #ignoreIfNotExists   não fazer nada se não houver tal ficheiro
++   entry .DeleteFile   um ficheiro a eliminar
+
+@ 0 1 0 0c059509f8c58e88104046ec0d69e326
++     entry #options   como ele é eliminado
+
+@ 0 1 0 0b62be81ed787c8109528fd909e181ef
++     entry #triggerKind   se foi o utilizador que pediu, ou o editor por iniciativa própria
+
+@ 0 11 0 1e91844e596b9c1f10ef87778ab86f07
++     entry #command   um comando a executar, depois da edição se houver uma
++     entry #diagnostics   os diagnósticos que a ação corrige
++     entry #isPreferred   se esta é a ação a tomar quando uma é tomada sem perguntar
++   entry .ParameterInformation   um parâmetro de uma assinatura, pelo seu rótulo ou pelos seus deslocamentos
++     entry .encodable   codifica o parâmetro, com os seus deslocamentos como rótulo se ele os tiver
++     entry .decodable   descodifica o parâmetro, cujo rótulo é texto ou um par de deslocamentos
++     entry #label   o rótulo do parâmetro, como aparece na assinatura; vazio se foi lido como deslocamentos
++     entry #documentation   a documentação do parâmetro, como markup, se houver
++     entry #offsets   o início e o fim do parâmetro dentro do rótulo da assinatura, em unidades de código UTF-16
++         Enviados no lugar do rótulo quando dados, o que marca o parâmetro sem que um editor
++         precise de encontrar o seu texto.
+
+@ 0 1 0 048767fb6fc130ee06dfb126d04e4813
++     entry #tooltip   texto mostrado ao passar o rato sobre a parte, se houver
+
+@ 0 2 0 1e56f56e7a10a2b018e8ac4c9920f646
++     entry .encodable   codifica a dica, com as suas partes como rótulo se ela as tiver
++     entry .decodable   descodifica a dica, cujo rótulo é texto ou partes, lançando `Json.Error` pela tática de quem chama
+
+@ 0 2 0 1f65a511deb29bed0f600baf2d8c3fe5
++     entry .decodable   descodifica um valor pelo membro que só o seu tipo tem
++   entry .InlineValueVariableLookup   uma variável para o depurador procurar e mostrar num intervalo
+
+@ 0 1 0 0b2b0abae343567b1390fb025efedeee
++   entry .InlineValueEvaluatableExpression   uma expressão para o depurador avaliar e mostrar num intervalo
+
+@ 0 4 0 0206802f6075f530004a268168c6b59f
++         O que um handler `diagnostics` devolve, e o que `Connection#diagnostics` pede. `kind`
++         tem `full` por omissão, e um relatório inalterado é expresso devolvendo o mesmo
++         `resultId`. `relatedDocuments` são os relatórios de outros documentos a que os
++         diagnósticos deste se referem.
+
+@ 0 2 0 02454a19e79ead7311d618db9ed9b422
++     entry #kind   `full`, a predefinição, ou `unchanged`
++     entry #resultId   um identificador para este resultado, enviado de volta com o próximo pedido
+
+@ 0 17 0 09a6ad6cffd9ecdd1613332bb97e65f6
++     entry #message   a mensagem mostrada ao utilizador
++     entry #relatedInformation   outros locais a que o diagnóstico se refere, cada um com uma mensagem
++     entry #tags   como o código que ele cobre é renderizado: esmaecido, ou riscado
++     entry #codeDescription   onde o seu código é explicado
++     entry #data   o que quer que o servidor precise para reencontrar o diagnóstico quando uma ação de código for pedida para ele
++   entry .DiagnosticRelatedInformation   outro local a que um diagnóstico se refere, com o que é dito dele ali
++     entry #location   o local
++     entry #message   a mensagem
++   entry .CodeDescription   onde o código de um diagnóstico é explicado
++     entry #href   o endereço da página
++   entry .DiagnosticTag   como o código que um diagnóstico cobre é renderizado: `Unnecessary` ou `Deprecated`
++     detail
++         Um enum do protocolo com valores inteiros, numerado a partir de 1: um editor esmaece o
++         que é `Unnecessary` e risca o que é `Deprecated`.
++     entry .encodable   codifica a tag como o seu número do protocolo, a partir de 1
++     entry .decodable   descodifica um número do protocolo, lançando `Json.Error` pela tática de quem chama
++   entry .MessageActionItem   um botão de um `window/showMessageRequest`, pelo seu título
+
+@ 0 1 0 075976925092e65805f01b71ccd6bb22
++   entry .Lines   as linhas de um texto: o seu índice de linhas, e posições e deslocamentos, cada um a partir do outro
+
+@ 0 1 0 0442520b0a9a598304c44680bd96f579
++         que não é um documento aberto (um como foi guardado pela última vez, ou como era algumas
+
+@ 0 1 0 13362254870a416c06137833023aab98
++         Uma linha além da última é o fim do texto; um carácter além do fim da sua linha é o
+
+@ 0 3 0 025f154d8300afa317ff705a3d940853
++         a codificação de posição predefinida do protocolo e a unidade dos caracteres de `Text`. Uma
++         posição além do fim do texto ou da sua linha é limitada, como o protocolo exige: um
++         carácter além do fim de uma linha é o fim dessa linha, antes do seu terminador. As
+
+@ 0 1 0 004bfc06f6277cf71da90bcda2e09dbb
++     entry .Edit   uma alteração num texto, como os deslocamentos em que foi feita
+
+@ 0 1 0 0f7bbbce671625391c1ceab3fa54a285
++         uma edição do primeiro deslocamento até ao comprimento do texto antigo. Guardadas com a
+
+@ 0 32 0 050a6672cd6100a11adcc113f3ef46a8
++         Um import de `dynamicAccess.dynamicJson` alcança o seu interior; `#capabilities` lê os
++         cantos de que um servidor precisa com mais frequência.
++     entry #capabilities   as capacidades do editor, como um `Lsp.ClientCapabilities`
++     entry #cancelled   se o editor cancelou o pedido que este handler atende
++         O editor então já recebeu `RequestCancelled` como resposta, e o que o handler devolve
++         não é enviado, de modo que um handler que se descobre cancelado pode devolver o que for
++         mais barato. Sempre `false` no handler de uma notificação.
++     entry #onCancel   faz uma ação ser executada quando o pedido é cancelado, ou agora se ele já foi
++         O lugar de mandar parar aquilo por que o handler espera. A ação é executada na thread
++         que lê o editor, talvez depois de o handler ter retornado, portanto é pura: ela faz
++         uma oferta a uma promessa ou define uma flag que a espera do handler está a observar.
++
++         ```scala
++         import soundness.*
++
++         object Searching:
++           import Lsp.*
++
++           def register(using Lsp.Registry^): Unit =
++             workspaceSymbols:
++               val abandoned: Promise[Unit] = Promise()
++               workspace.onCancel(() => abandoned.offer(()))
++               Nil
++         ```
++     entry #workDoneToken   o token que o editor enviou para o progresso do pedido, se houver
++     entry #partialResultToken   o token que o editor enviou para os resultados parciais do pedido, se houver
++     entry #progress   reporta progresso no token do pedido, e diz se havia um
++         Um `WorkDoneProgressBegin`, depois qualquer número de `WorkDoneProgressReport`s, depois
++         um `WorkDoneProgressEnd`.
++     entry #partial   envia parte do resultado do pedido no token dele, e diz se havia um
++         O que é enviado dessa forma não é enviado de novo: um handler que já enviou tudo
++         devolve um resultado vazio.
+
+@ 0 1 0 19c26ae76c16835b12c304aa312b92fa
++   entry .Ambient2   um handler com âmbito de workspace com dois payloads com tag
+
+@ 0 8 0 183f1e4f58c4ec671e32b9396093ad9e
++   entry .changes   as alterações de conteúdo de um handler `changed`, ou os eventos de ficheiro de `watchedFiles`
++   entry .edits   as alterações de um handler `changed`, cada uma como um `Document.Edit` de deslocamentos
++       Uma para cada uma das `changes`, por ordem, em deslocamentos do texto como ele estava
++       antes dessa alteração.
++   entry .files   os ficheiros de que trata um handler de operação de ficheiro
++   entry .ready   regista o que executa assim que o editor envia `initialized`
++       Cada combinador de registo recebe um handler e precisa de um `Lsp.Registry^` em âmbito
++       — o bloco de `listen`, ou um método que recebe `(using Lsp.Registry^)` — e regista o
+
+@ 0 2 0 1a386bc26d6aa1ed0b7f0353dad46488
++       Um `TerminatingHandler`. O pedido é respondido haja ou não algo registado, e cada
++       pedido depois dele é recusado; a notificação `exit` que vem a seguir encerra o
+
+@ 0 1 0 1a22346f693aa94b0bd065d454981185
++   entry .workspaceDiagnostics   regista o handler que responde pelos diagnósticos do workspace inteiro
+
+@ 0 1 0 0f4a8ec23e3933921324b535cfc86393
++       devolve um `WorkspaceDiagnosticReport`. Registá-lo anuncia
+
+@ 0 1 0 1c05a20005fe1c12199ff7ad5390ffa5
++   entry .previousResultIds   os resultados que um cliente já tem, num handler `workspaceDiagnostics`
+
+@ 0 3 0 030c8477d44414fe1ac24f6ad336224b
++   entry .negotiate   regista o que decide as capacidades quando `initialize` chega
++       `negotiate(adjust)`: o ajustador recebe as capacidades do cliente e o registo
++       derivado dos registos de handlers, e o que ele devolve é o que o servidor anuncia. Ele
+
+@ 0 1 0 0bf6c3a50e7dea561b6dfa5947e34d5a
++       cliente é capaz de fazer, e pode ler o que estiver no seu âmbito: um servidor que
+
+@ 0 1 0 06b449ec41f4d3710e7bc1ded4abd858
++       execução. O registo permanece inteiro desde o início; o que muda é o que se declara
+
+@ 0 3 0 078d74165b9c345b007aed2878c6c917
++         progresso, cancelamentos) e os pedidos que ele faz ao seu cliente. Cada método tem
++         uma predefinição, então um listener implementa só aquilo sobre o que age, e
++         `Listener.Quiet` é o predefinido, fornecido pelo given `Listener.quiet`. Um listener é
+
+@ 0 20 0 0cab926cdd49bdad09cb769cd4fd9ad1
++     entry #createProgress   um `window/workDoneProgress/create`: o servidor vai reportar neste token
++     entry #register   um `client/registerCapability`, com os registos pedidos
++     entry #unregister   um `client/unregisterCapability`, com os registos retirados
++     entry #refresh   um `workspace/…/refresh`: o que é mostrado desse tipo está desatualizado
++         O parâmetro é a parte do método entre `workspace/` e `/refresh`:
++         `semanticTokens`, `inlayHint`, `codeLens`, `diagnostic` ou `inlineValue`. Um cliente
++         que mostra esse tipo pede-o de novo.
++     entry #applyEdit   um `workspace/applyEdit`: aplica a edição e diz se conseguiu
++         A predefinição não aplica nada e di-lo, que é a resposta honesta de um cliente que não a
++         sobrescreve.
++     entry #configuration   um `workspace/configuration`: uma resposta para cada item pedido
++         A predefinição responde a cada um com `null` JSON, que é como o protocolo diz que uma
++         configuração não tem valor.
++     entry #request   qualquer pedido que o servidor fez ao seu cliente, respondido em forma bruta
++         Consultado primeiro, para cada pedido, com o método e os seus parâmetros como JSON
++         bruto. Uma resposta é enviada como está; `Unset`, o predefinido, deixa um pedido que
++         esta trait modela (`#createProgress`, `#register`, `#unregister`, `#refresh`,
++         `#applyEdit`, `#configuration`) para o seu próprio método, e responde a qualquer outro
++         — `window/showMessageRequest` e o que mais um servidor pedir — com `null` JSON, que um
++         servidor precisa de tolerar para uma capacidade que o seu cliente nunca declarou.
+
+@ 0 2 0 17b0a86d8beafa7908db54b05c7470e9
++         documento é sempre o que o editor disse por último. Um pedido é despachado numa
++         tarefa própria, sob o `Monitor` que `listen` recebe, e o leitor continua a ler: um
+
+@ 0 5 0 15b17af51c0ba4b51ec7708a9d48ac6f
++         ficam prontas, não na ordem dos seus pedidos. O `document` emprestado ao handler de
++         um pedido é o documento como estava quando o pedido foi lido, a sua versão e
++         o seu texto, quaisquer que sejam as alterações lidas enquanto ele executa. Um
++         `$/cancelRequest` encontra o pedido que nomeia, se ele ainda estiver a ser
++         atendido: o editor recebe `RequestCancelled` de imediato, o handler é avisado
+
+@ 0 5 0 1e52b59a25583ab203e2af9a7b232f4b
++         sido respondido, qualquer outro pedido é respondido com `ServerNotInitialized` e
++         qualquer notificação que não seja `exit` é descartada; depois de `shutdown`, um
++         pedido é respondido com `InvalidRequest`, como um segundo `initialize`; e `exit`
++         encerra o laço sem que outra mensagem seja lida. Um pedido de um método que o
++         protocolo aqui não modela, ou de um sem handler registado, é respondido com
+
+@ 0 1 0 08a67fd08b32ac750577a109032e3b51
++   entry .Client   o que um servidor envia ao seu editor, e o que lhe pergunta
+
 @ 0 5 0 17af0bf302d2e9b11097b6924cfa5601
-+         handler alcança-a como `client` e envia `publishDiagnostics`, `showMessage`,
-+         `logMessage`, `telemetry`, `logTrace`, `progress` ou `cancelRequest`. Só notificações
-+         são expostas, nunca pedidos: um handler executa na thread que lê as mensagens do
-+         editor, então uma ida e volta aguardada de dentro de um esperaria por uma resposta que
-+         essa thread precisa de ler, e entraria em deadlock. Um servidor que precisa da resposta do
-+         editor a algo pergunta em `ready` e lê o resultado quando a notificação do editor chega.
++         handler alcança-a como `client`. As suas notificações são `publishDiagnostics`,
++         `showMessage`, `logMessage`, `telemetry`, `logTrace`, `progress` e `cancelRequest`, e
++         cada uma retorna de imediato. Os seus pedidos — `createProgress`, `register`,
++         `unregister`, os cinco métodos `refresh…`, `applyEdit` e `configuration` — esperam pela
++         resposta do editor, e precisam de uma `Tactic[Lsp.Error]`, já que o editor pode recusar.
+
+@ 0 2 0 1cd8aa6e93eda881096887384bbb1b36
++         Um pedido pode ser feito a partir do handler de um pedido, que `Lsp.listen`
++         atende numa tarefa própria enquanto o leitor continua a ler. Não pode ser feito do
+
+@ 0 1 0 0ed6a4c170d5081a127684c14e373b3e
++         `#createProgress` em vez de um que o editor enviou com um pedido.
+
+@ 0 1 0 055312f4a3948320179a384965c7db0e
++         Para um trabalho que nenhum pedido iniciou: o servidor escolhe um token (uma string
+
+@ 0 7 0 024e2f4e31c027490a8158d1d7241bca
++     entry #register   regista capacidades que o servidor não anunciou em `initialize`
++     entry #unregister   retira registos, pelos seus ids
++     entry #refreshSemanticTokens   avisa o editor de que os seus tokens semânticos estão desatualizados
++     entry #refreshInlayHints   avisa o editor de que as suas inlay hints estão desatualizadas
++     entry #refreshCodeLenses   avisa o editor de que as suas code lenses estão desatualizadas
++     entry #refreshDiagnostics   avisa o editor de que os seus diagnósticos por pull estão desatualizados
++     entry #refreshInlineValues   avisa o editor de que os seus valores inline estão desatualizados
+
+@ 0 1 0 132300390b8d059e074c7d166920660b
++         É o que permite que uma tarefa o chame: `listen` atende cada pedido numa.
+
+@ 0 6 0 1d2c8a4df39bf23e02c7f2283f12837e
++         nomes de comandos) preenchem os fornecedores estruturados; `textDocumentSync` é sempre
++         `Incremental`, e as suas opções dizem quais das notificações de gravação têm um
++         handler; as opções de renomeação, ações de código, inlay hints e símbolos do workspace
++         dizem quais têm um handler para prepará-los ou resolvê-los; `workspace` diz que
++         operações de ficheiro e mudanças de pastas têm um; e `capabilities(adjust)`, se
++         registado, executa sobre o resultado.
+
+@ 0 3 0 08b8e49594782225131a8da398d621ad
++     entry #adjust0   o ajuste puro de capacidades que `capabilities(adjust)` registou, se houver
++     entry #negotiate0   o ajustador que `negotiate` registou, em caixa, ou `null`
++   entry .Proxy   onde os reescritores e ganchos de um proxy são registados, emprestado ao bloco dado a `Lsp.proxy`
+
+@ 0 6 0 08c8590d0106842b01aed97834d55ca0
++         O leitor despacha o que o servidor envia ao `Lsp.Listener` com que a instância foi
++         construída: uma notificação que a trait `Lsp.Client` modela chega ao método nomeado do
++         listener; um pedido é oferecido a `Listener#request`, e um que ele deixa e que a
++         trait modela é respondido pelo método nomeado do listener; uma resposta é associada ao
++         pedido que a aguarda.
++         O observer vê cada mensagem nos dois sentidos.
+
+@ 0 11 0 10cee50f6496899f063725a9fd4f9017
++       Reescreve o resultado de `initialize`: um proxy que acrescenta um recurso precisa de
++       declará-lo, e um que remove um recurso precisa de deixar de declará-lo.
++   entry .hover   altera cada hover que o servidor devolve
++   entry .completions   altera cada lista de sugestões de conclusão que o servidor devolve
++   entry .definitions   altera cada lista de localizações de definição que o servidor devolve
++       Uma resposta que contém um `LocationLink` é repassada como está.
++   entry .symbols   altera cada lista de símbolos de documento que o servidor devolve
++   entry .codeActions   altera cada lista de ações de código que o servidor devolve
++   entry .codeLenses   altera cada lista de code lenses que o servidor devolve
++   entry .inlayHints   altera cada lista de inlay hints que o servidor devolve
++   entry .signatureHelp   altera cada ajuda de assinatura que o servidor devolve
+
+@ 0 5 0 19d4205a1967f84c0a88ab272ddb93e3
++       qualquer coisa, e o único gancho livre para aguardar uma resposta. Ele começa quando a
++       notificação `initialized` do editor foi repassada ao servidor, e não antes: até então
++       um servidor não responde a nada além de `initialize`. O laço que lê o editor não espera
++       por ele, já que o próximo pedido de um editor pode chegar antes que o servidor
++       tenha respondido.

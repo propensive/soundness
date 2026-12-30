@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1e7220ad90e0a7ed191021e39a55910b
++ do seu teste precisa de ser puro: numa suíte com verificação de captura, ele não pode usar uma
+
+@ 0 1 0 0a56dfb9d7edeb15154cad9fe2c8e080
++ iniciam tarefas também diz que threads usa: `object Tests extends Suite(…) uses soundness.threads`.

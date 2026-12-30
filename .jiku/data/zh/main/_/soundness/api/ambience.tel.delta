@@ -11,8 +11,10 @@ jiku 2 language
 +       `System.load`。`javaBaseSystem` 向平台询问；对这些只字不提的 `System`
 +       只有一个处理器，没有主机名，也没有平均负载。
 
-@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
+@ 0 31 0 1110f4505ee36c88128cd84890c0adb3
 +   entry .os   当前运行的操作系统，从 `os.name` 属性解码
++       `System.os` 从作用域中的 `System` 读取 `os.name` 并将其解码为 `Os`，因此程序匹配的是 `Os.MacOs`，而不是该属性的众多拼写。
++       若属性未定义，它与带类型的属性读取一样会 panic，而不是抛出错误；宽松的检查是 `system(t"os.name").let(_.as[Os])`。
 +   entry .processors   程序可以使用的处理器数量，取自作用域中的 `System`
 +   entry .load   最近一分钟的平均负载，在 `System` 不知道时为 `Unset`
 +       最近一分钟内正在运行或等待运行的进程数的平均值。
@@ -34,8 +36,6 @@ jiku 2 language
 +   entry #processors   程序可以使用的处理器数量：除非系统另有说明，否则为 `1`
 +   entry #hostname   机器的名称，以文本给出：除非系统另有说明，否则为 `Unset`
 +   entry #load   最近一分钟的平均负载：除非系统另有说明，否则为 `Unset`
-+       `System.os` 从作用域中的 `System` 读取 `os.name` 并将其解码为 `Os`，因此程序匹配的是 `Os.MacOs`，而不是该属性的众多拼写。
-+       若属性未定义，它与带类型的属性读取一样会 panic，而不是抛出错误；宽松的检查是 `system(t"os.name").let(_.as[Os])`。
 +   entry .architecture   当前运行的处理器架构，从 `os.arch` 属性解码
 +       `System.architecture` 读取 `os.arch` 并将其解码为 `Architecture`，`aarch64` 或 `arm64` 解码为 `Arm(64)`。
 +       若属性未定义则 panic。
