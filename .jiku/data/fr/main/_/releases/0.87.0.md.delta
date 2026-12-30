@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 0a89f251d3f638e01c6eb6cd9cd340fa
+
+@ 0 1 0 09a263679f2dcd441145edfb8a3de2b4
++ Publiée le 30 décembre 2026, avec 12 pull requests depuis la 0.86.0. Les changements qui exigent une mise à jour du code sont répertoriés dans les [notes de migration](https://github.com/propensive/soundness/blob/main/etc/migration/0.87.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Général
+
+@ 0 3 0 096b7be9fc9afcff1fbfa5c6da97e26f
++ - Soundness est construit avec Proscala 1.13.1, dont le vérificateur de captures considère qu'une définition de premier niveau ne peut pas faire référence à un objet de capacité, et qu'un objet ou une classe dont les membres y font référence le déclare avec `uses`. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `soundness.Online`, `soundness.Supervisor` et `soundness.Watcher` sont des alias de type des types qu'ils exportaient, et `soundness.threads`, `supervisors`, `unsupervised` et `watchers` sont des objets qui déclarent ce qu'ils utilisent, si bien qu'un objet qui importe un `Threading` depuis l'un d'eux écrit `uses soundness.threads` dans du code soumis à la vérification des captures. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - La racine du dépôt perd ce qui était inutilisé ou avait sa place ailleurs, les présentations passent dans un autre dépôt, et les chemins qu'une attestation laisse de côté sont répertoriés dans `etc/ci/inputs` ; aucune bibliothèque n'en est modifiée. ([#2956](https://github.com/propensive/soundness/pull/2956), [#2960](https://github.com/propensive/soundness/pull/2960), [#2961](https://github.com/propensive/soundness/pull/2961))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Cœur
+
+@ 0 7 0 17ad87b44b17d3b401ac4460aa2d1c3a
++ - L'exhaustivité d'un filtrage sur une `List` est vérifiée : son compagnon déclare que `Nil` et `::` en sont tous les cas, si bien que `list match` n'a pas besoin de `.absolve`, et qu'un filtrage qui omet un cas est signalé avec le cas qu'il omet. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `Atomic[Long]#since(_ + 1)`, et ses semblables, compilent pour un opérande plus étroit que la cellule, là où la macro échouait. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - `Heap.limit` est le maximum que le tas peut atteindre, ou `Unset` lorsque la VM ne fixe aucune limite, à côté de `Heap.used`, pour la [concurrence](../soundness/modules/concurrency.md). ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `System.processors`, `System.load` et `System.hostname` reçoivent leur réponse du `System` dans la portée, comme `System.os`, si bien qu'un test peut décrire une machine de n'importe quelle taille, dans l'[environnement](../soundness/modules/environment.md). ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `Stdio` a pour l'erreur standard une capacité de terminal, `errTermcap`, distincte de celle de la sortie standard, si bien que le texte affiché sur l'une n'est pas stylisé pour l'autre. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Frontier propose des givens pour une valeur contextuelle manquante à partir du TASTy de tout le classpath, c'est-à-dire les givens publics de n'importe quel type de n'importe quelle bibliothèque Scala 3, là où il lisait un index qu'un plugin écrivait pour les sous-types de `beneficence.Findable`, lequel est supprimé. ([#2964](https://github.com/propensive/soundness/pull/2964))
++ - `Givens(classpath)` donne cet index à un outil : tous les givens publics, ceux d'une classe de types, et ceux d'un type, chacun avec le chemin que nomme son import. ([#2984](https://github.com/propensive/soundness/pull/2984))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI et système
+
+@ 0 4 0 0ac882633633f86c12abbc98a05d2b04
++ - `operands`, sur les arguments d'une commande, donne ceux qui ne sont ni une option ni la valeur d'une option, pour une [application en ligne de commande](../soundness/modules/cli.md), et une option ne prend que les mots qu'elle déclare : un par occurrence, ou tous les mots jusqu'à l'option suivante lorsqu'elle est `variadic`. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `posixInterpreter` et `posixClusteringInterpreter` lisent chaque option telle qu'elle est déclarée ; `posixGreedyInterpreter` et `posixGreedyClusteringInterpreter` conservent la lecture antérieure, dans laquelle une option prend tous les mots jusqu'à la suivante. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - Un [démon](../soundness/modules/daemons.md) ne quitte pas pour cause d'inactivité tant qu'une invocation est en cours, et sa limite de six heures peut être fixée en secondes avec la propriété JVM `ethereal.idle`. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - La forme `merged` d'une commande a son erreur standard dans sa sortie standard, dans l'ordre où elles ont été écrites, pour les [processus](../soundness/modules/processes.md). ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Sciences
+
+@ 0 7 0 18c8228b7a8b2ef71704210eb7f25ca0
++ - `determinant`, `inverse`, `solve` et `rank` d'une matrice de `Double` utilisent l'élimination avec pivot partiel sur un tableau primitif, là où ils développaient par les mineurs : un déterminant 10×10 prend 170 ns, là où il prenait 16 ms, et une inverse 8×8 330 ns, là où elle prenait 1,5 ms, en [mathématiques](../soundness/modules/mathematics.md). ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - Un produit de matrices de plus de huit colonnes de large, et toute transposition, parcourt les lignes : un produit 512×512 prend 27 ms, là où il prenait 128 ms. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - `Matrix#rank` ignore un pivot qui n'excède pas ce que l'arrondi aurait pu laisser d'un zéro, si bien qu'une matrice dont une ligne est une somme inexacte d'autres lignes n'est plus de rang plein. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - Un `determinant`, une `inverse` ou un `solve` d'une matrice de `Double` peut différer de son résultat antérieur dans les derniers chiffres, et ces méthodes ainsi que `rank` sont `inline` ; les autres types d'éléments sont calculés comme auparavant. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - Avec `performanceTuning.simdLinearAlgebra` et `simdPermits.permitReassociation` importés, `dot`, `norm` et le produit d'une matrice par un vecteur, pour des `Double`, sont sommés un vecteur à la fois, environ deux fois plus vite sur de longs vecteurs, avec [SIMD](../soundness/modules/simd.md). ([#2986](https://github.com/propensive/soundness/pull/2986))
++ - `Region.spanning` et `Slate.spanning` créent une fenêtre sur une portion d'un tableau de n'importe quel type primitif, par exemple une ligne d'une table conservée dans un seul tableau, sur laquelle une boucle Phalanx peut s'exécuter. ([#2986](https://github.com/propensive/soundness/pull/2986))
++ - Un module de benchmarks mesure les vecteurs et les matrices de Mosquito face à EJML, Commons Math, JOML et une simple boucle. ([#2981](https://github.com/propensive/soundness/pull/2981))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Tests
+
+@ 0 5 0 0b2829099a1965ff11b24c5a97c7ccec
++ - Le plugin de compilateur qui indexe les suites et les tests est publié sous le nom `dev.propensive:probably-plugin`, à la place de `dev.propensive:beneficence-plugin`, et la bibliothèque Beneficence est supprimée ; les fichiers qu'il écrit sont inchangés, pour les [tests](../soundness/modules/testing.md). ([#2965](https://github.com/propensive/soundness/pull/2965))
++ - Chaque index des tests d'une source enregistre l'empreinte BLAKE3 de son texte, et `TestsIndex.records` donne ce que déclare une unité de compilation typée, dans l'ordre : ses suites, ses groupes et ses tests, chacun avec ses noms, son identifiant et son étendue. ([#2984](https://github.com/propensive/soundness/pull/2984))
++ - Un test ou un groupe situé à la racine d'un `object` de suite, sans identifiant propre, est indexé sous l'identifiant dérivé de la suite, là où sa suite était laissée vide. ([#2984](https://github.com/propensive/soundness/pull/2984))
++ - Un test dont le corps utilise une capacité créée en dehors de lui, comme le `Threading` qui démarre une tâche, se termine par `check`, puisqu'un `assert` peut être exécuté plus tard qu'à l'endroit où il est écrit, et `Suite.main` accepte des suites qui déclarent ce qu'elles utilisent. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `sedentary.Platform`, l'énumération des endroits où un benchmark peut être mesuré, est renommé en `sedentary.Backend`. ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Outils
+
+@ 0 8 0 1404ff70d5390350075d3803cd682296
++ - `Scalac.Interactive` est une session sur un compilateur que l'on conserve, pour un éditeur : elle type une source à la fois et s'arrête après le typage, conserve l'arbre typé de chaque source pour que les autres soient typées par rapport à lui, et peut être arrêtée depuis un autre thread, avec le [compilateur](../soundness/modules/compiler.md). ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - Une session interactive analyse une source, ou une partie de source, sans la typer ; type un arbre à un endroit d'une source déjà typée ; et interroge une analyse chargée dans une couche au-dessus du compilateur, qui peut remplacer un arbre analysé avant qu'il soit typé. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `Compiler.Notice` porte les endroits `related` du compilateur et ses `fixes`, chacun étant un titre et les modifications qui le réalisent, et `Scalac.Loading.layered` charge le compilateur une seule fois et l'analyse d'un outil comme enfant de son chargeur. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Un [serveur de langage](../soundness/modules/lsp.md) répond `MethodNotFound` à une requête sans gestionnaire, sert chaque requête dans une tâche qui lui est propre, en annule une sur `$/cancelRequest`, signale une progression typée, et peut interroger son client et attendre la réponse. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Les capacités d'un serveur de langage peuvent être décidées à l'arrivée d'`initialize`, à partir de `ClientCapabilities` typées ; une modification est donnée en décalages aussi bien qu'en positions ; et les champs de charge utile qui avaient été omis sont modélisés, chacun valant `Unset` par défaut. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - `ScalaAtom` a la `signature` effacée d'une méthode, et `Degustation.methods` donne la classe, le nom JVM et le descripteur de chaque méthode tels que les fichiers de classe les contiennent. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Un [débogueur](../soundness/modules/debugging.md) fait correspondre la source d'un point d'arrêt par son chemin, évalue une expression dans le cadre qui a été choisi, signale le message du compilateur pour une expression qui ne compile pas, et accepte des options de JVM, des arguments, un répertoire et un environnement pour `launch`, et un classpath pour `attach`. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Un `Token` de [code source coloré](../soundness/modules/syntax-highlighting.md) a un `sort` (`Val`, `Def`, `Parameter`, `Class`, `Given`, …) et un ensemble de `qualities` (`Lazy`, `Inline`, `Erased`, `Deprecated`, …), et `SourceCode.tokenized` et `SourceCode.typechecked` colorent à partir d'arbres dont l'appelant dispose déjà. ([#2980](https://github.com/propensive/soundness/pull/2980))

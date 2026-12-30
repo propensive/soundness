@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 049ab7abbcf327920fae51fe787a9b68
++ ### Somas feitas um vetor de cada vez
+
+@ 0 2 0 193bd95e60165a281c91a20396c0a4f9
++ Um processador pode fazer várias dessas adições de uma vez, com as suas instruções vetoriais, mas
++ só somando numa ordem diferente daquela em que os elementos estão, o que pode mudar os últimos
+
+@ 0 2 0 1ea1c443e12c388d162cfd13ed120ae7
++ tempo que essas três operações levam. Uma soma de menos de dezasseis produtos não ganha nada com
++ isso, e continua a ser feita um elemento de cada vez. Só `Double`s são calculados dessa forma: todos

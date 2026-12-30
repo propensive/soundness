@@ -526,7 +526,7 @@ jiku 2 language
 +         ドキュメント全体を覆う診断が使うものである。
 +   entry .Workspace   ハンドラから見たセッションの状態：開いているドキュメント、エディターの詳細、クライアント
 
-@ 0 187 0 0109487a11fce214055be8ab93170a45
+@ 0 187 0 134e9cf915376d9103579404dfcc1d1c
 +     entry #documents   エディターが開いて、まだ閉じていないすべてのドキュメントの URI
 +     entry #document   URI で指定した開いているドキュメントのスナップショット。`TextDocumentItem` として返す。なければ `Unset`
 +     entry #processId   エディターのプロセス id（報告された場合）

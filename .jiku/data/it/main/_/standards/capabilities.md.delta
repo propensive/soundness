@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 14 0 1a478bb7a23a0663040beea049ea655f
++ column  Categoria
++ column  Che cos'è
++ column  Che cosa si fa
++ row  0  non classificata: nessuna motivazione è registrata  farne il triage; questa categoria deve arrivare a zero
++ row  1  una carenza del compilatore: il compilatore ha ciò che gli serve e non lo usa, o lo usa male  una riproduzione in `rep/` con un verdetto in `rep/STATUS.md`; la via di fuga attende Proscala
++ row  2  insicurezza di basso livello, ragionata, dietro un'API che è sicura  tenerla, e ripiegare una forma ripetuta in un solo gateway
++ row  3  non corretta: la via di fuga nasconde qualcosa che un chiamante può sbagliare  un bug: una issue, un test che fallisce, e una correzione prima di ogni altra cosa
++ row  4  un difetto nel design di un'API  cambiare l'API, con una voce di migrazione
++ row  5  una giuntura con codice insicuro che non è nostro: il JDK, la libreria standard  tenerla, dietro un solo gateway per ogni giuntura
++ row  6  una lacuna nel linguaggio: il checker ha ragione secondo le sue regole, e nessun tipo può dire ciò che è vero  una riproduzione, e una descrizione della funzionalità che la colmerebbe
++ row  7  obsoleta: il codice compila senza di essa  eliminarla
++ row  8  non insicura: è contata, e nulla viene scavalcato  un solo gateway verificato, che il censimento conta poi una volta
++ row  9  impalcatura di test: un test costruisce di proposito uno stato insicuro, o aggira il proprio harness  un helper di test condiviso, o tenerla con la sua motivazione
++ row  10  purezza mal etichettata: una dichiarazione altrove dice puro dove cattura, o che cattura dove è puro  correggere la dichiarazione; le vie di fuga a valle di essa allora spariscono
+
+@ 0 4 0 15d06f04367816310b4c298bb59be3ce
++ La categoria 10 è un difetto in un'API, ed è tenuta distinta dalla categoria 4 perché le sue vie di
++ fuga non sono dove si trova la sua causa. Una sola dichiarazione sbagliata si paga a ogni uso,
++ quindi i siti sono contati a carico della dichiarazione, ed è la dichiarazione che viene corretta.
++ «Purezza mal etichettata», più sotto, ne presenta le forme e come si trovano.
+
+@ 0 35 0 06d5ba697607984c0a1d1e7fc8e849aa
++ column  Categoria
++ column  Significato
++ row  `abstract-storage`  6  un tipo `Storage` astratto non può portare `^`
++ row  `aliased-graph`  2  nodi mutabili raggiungibili da più riferimenti: un grafo collegato o condiviso
++ row  `aliased-read`  4  un array letto mentre un altro ricevente esclusivo ne detiene il proprietario
++ row  `ambient-strategy`  8  una strategia d'errore ambientale, pura per design
++ row  `anon-fresh-field`  1  un campo di tipo fresco in un template anonimo nasconde la sua capability
++ row  `borrowing-stateful`  1  un'istanza con stato creata con `new` non può prendere in prestito un `this` che la racchiude
++ row  `by-name-capture`  6  un parametro per nome non può essere nominato in un insieme di cattura (`safety-10`)
++ row  `by-name-receiver`  1  un argomento per nome cattura il ricevente della chiamata a cui è passato
++ row  `chain-bridge`  4  una `Chain` pigra creata da uno stream, un iteratore o un cursore, il cui tipo è una chain pura
++ row  `chain-cell`  2  il memo di una cella di `Chain` pigra
++ row  `closure-capture`  1  un esclusivo catturato da una chiusura o da un `def` locale si rilegge in sola lettura
++ row  `construction-fresh`  1  la capability fresca che un'istanza costituisce, ripulita nella sua factory
++ row  `cursor-snapshot`  2  l'istantanea che un parser prende del buffer del suo cursore
++ row  `erased-evidence`  8  evidenza a tempo di compilazione senza contenuto a runtime, costruita con un valore erased
++ row  `field-fresh-param`  1  un campo il cui tipo menziona una capability di parametro fresca
++ row  `fresh-in-lambda`  1  un risultato fresco creato dentro una lambda o un `try`
++ row  `hidden-state`  10  stato mutabile in una classe che non è dichiarata `Mutable` o `Stateful`: il suo tipo dice che non ne ha (`safety-1`)
++ row  `identity`  8  un riferimento confrontato per identità: il cast dà soltanto a `Universal.eq` il suo operando
++ row  `iterator-inner`  6  l'iteratore interno di `Iterator.flatMap`: nessun campo può contenere una capability fresca
++ row  `java-boundary`  5  un array che passa verso o da un'API Java che prende o restituisce array grezzi
++ row  `live-view`  4  una vista di tipo puro su uno stato vivo, che cattura
++ row  `memo`  2  un valore calcolato una volta e conservato: la scrittura non cambia nulla che un chiamante possa osservare
++ row  `pump-overlap`  4  una pompa consuma il suo bersaglio, che viene letto di nuovo in seguito
++ row  `quote-wall`  6  una cattura che attraversa un quote o uno splice
++ row  `registry-lifetime`  4  un handle tenuto in un registro che vive quanto l'applicazione
++ row  `sealed-capture`  10  un valore che cattura una capability, a cui è dato un tipo puro perché un detentore di tipo puro possa conservarlo
++ row  `specialized-interface`  6  un trait specializzato non può essere `Mutable`
++ row  `stdio-readonly`  4  uno scrittore tenuto attraverso un riferimento in sola lettura agli stream standard
++ row  `stdlib-boundary`  5  l'iteratore della libreria standard, creato per un'API della libreria standard o del JDK
++ row  `synchronized`  2  stato condiviso tra thread sotto un lock, un atomico o un volatile
++ row  `test-harness`  9  impalcatura in un test, e non il comportamento di una libreria
++ row  `transfer`  4  una risorsa spostata in un task, il cui proprietario precedente l'ha consumata
++ row  `type-identity`  8  un cast tra tipi che un test ha mostrato essere uno solo: nessun insieme di cattura cambia
+
+@ 0 1 0 08b91c99fa9aa5d00d320f7cbd1d48cc
++ ## Purezza mal etichettata
+
+@ 0 8 0 063b81cb2b97c72c0521cd0ccac8bc66
++ - **Raggruppare le vie di fuga per ciò che alimentano.** Più argomenti `unsafeAssumePure` allo
++   stesso parametro, o memorizzati nello stesso campo, indicano quella dichiarazione e non i chiamanti.
++ - **Provare l'altra etichetta.** Cambiare la dichiarazione in una copia di prova e contare le vie
++   di fuga senza cui i dipendenti poi compilano (`etc/sweep-escapes.py` misura esattamente questo);
++   un'etichetta la cui correzione ne libera molte è mal messa.
++ - **Verificare direttamente le pretese di purezza.** Ogni `extends caps.Pure`, ogni freccia pura in
++   una firma pubblica e ogni classe di capability è una pretesa; la si controlli rispetto ai campi e
++   ai corpi, che ci sia o no una via di fuga nei pressi.

@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 14 0 1a478bb7a23a0663040beea049ea655f
++ column  Kategoria
++ column  Czym jest
++ column  Co się robi
++ row  0  niesklasyfikowana: nie zapisano żadnej przyczyny  przeprowadzić triaż; ta kategoria musi dojść do zera
++ row  1  niedoskonałość kompilatora: kompilator ma to, czego potrzebuje, i tego nie używa albo używa błędnie  reprodukcja w `rep/` z werdyktem w `rep/STATUS.md`; ucieczka czeka na Proscalę
++ row  2  niskopoziomowa niebezpieczność, uzasadniona rozumowaniem, za API, które jest bezpieczne  zachować ją i zwinąć powtarzający się kształt w jedną bramę
++ row  3  niepoprawna: ucieczka ukrywa coś, w czym wywołujący może się pomylić  błąd: zgłoszenie, test kończący się niepowodzeniem i poprawka przed czymkolwiek innym
++ row  4  wada w projekcie API  zmienić API, z wpisem migracyjnym
++ row  5  szew z niebezpiecznym kodem, który nie jest nasz: JDK, biblioteka standardowa  zachować ją, za jedną bramą dla każdego szwu
++ row  6  luka w języku: mechanizm sprawdzający ma rację według swoich reguł, a żaden typ nie potrafi wyrazić tego, co jest prawdą  reprodukcja i opis funkcji, która by ją zamknęła
++ row  7  nieaktualna: kod kompiluje się bez niej  usunąć ją
++ row  8  nie jest niebezpieczna: jest liczona, a niczego się nie uchyla  jedna zaudytowana brama, którą spis liczy potem raz
++ row  9  rusztowanie testowe: test celowo buduje niebezpieczny stan albo obchodzi swoją uprząż  współdzielony helper testowy albo zachować ją wraz z przyczyną
++ row  10  błędnie oznaczona czystość: deklaracja gdzie indziej mówi „czyste” tam, gdzie przechwytuje, albo „przechwytujące” tam, gdzie jest czyste  poprawić deklarację; ucieczki, które z niej wynikają, wtedy znikają
+
+@ 0 4 0 15d06f04367816310b4c298bb59be3ce
++ Kategoria 10 jest wadą w API i jest trzymana osobno od kategorii 4, ponieważ jej ucieczki nie są
++ tam, gdzie jej przyczyna. Za jedną błędną deklarację płaci się przy każdym użyciu, więc miejsca
++ są liczone na konto deklaracji i to deklarację się naprawia. „Błędnie oznaczona czystość”,
++ poniżej, podaje kształty i sposoby ich znajdowania.
+
+@ 0 35 0 06d5ba697607984c0a1d1e7fc8e849aa
++ column  Kategoria
++ column  Znaczenie
++ row  `abstract-storage`  6  abstrakcyjny typ `Storage` nie może nieść `^`
++ row  `aliased-graph`  2  mutowalne węzły osiągalne z kilku referencji: graf połączony albo współdzielony
++ row  `aliased-read`  4  tablica czytana, gdy inny odbiorca na wyłączność trzyma jej właściciela
++ row  `ambient-strategy`  8  otaczająca strategia błędów, czysta z założenia
++ row  `anon-fresh-field`  1  pole o świeżym typie w anonimowym szablonie ukrywa swoją zdolność
++ row  `borrowing-stateful`  1  stanowa instancja utworzona przez `new` nie może pożyczyć otaczającego `this`
++ row  `by-name-capture`  6  parametru przekazywanego przez nazwę nie da się nazwać w zbiorze przechwyceń (`safety-10`)
++ row  `by-name-receiver`  1  argument przekazywany przez nazwę przechwytuje odbiorcę wywołania, do którego jest przekazywany
++ row  `chain-bridge`  4  leniwy `Chain` utworzony ze strumienia, iteratora albo kursora, którego typ jest czystym łańcuchem
++ row  `chain-cell`  2  memo komórki leniwego `Chain`
++ row  `closure-capture`  1  zdolność na wyłączność przechwycona przez domknięcie albo lokalny `def` jest odczytywana z powrotem jako tylko do odczytu
++ row  `construction-fresh`  1  świeża zdolność, którą stanowi instancja, wyprana w jej fabryce
++ row  `cursor-snapshot`  2  migawka bufora kursora wykonana przez parser
++ row  `erased-evidence`  8  dowód czasu kompilacji bez zawartości w czasie wykonania, zbudowany z wymazanej wartości
++ row  `field-fresh-param`  1  pole, którego typ wymienia świeżą zdolność parametru
++ row  `fresh-in-lambda`  1  świeży wynik utworzony wewnątrz lambdy albo `try`
++ row  `hidden-state`  10  mutowalny stan w klasie, która nie jest zadeklarowana jako `Mutable` ani `Stateful`: jej typ mówi, że go nie ma (`safety-1`)
++ row  `identity`  8  referencja porównywana przez tożsamość: rzutowanie jedynie daje `Universal.eq` jego operand
++ row  `iterator-inner`  6  wewnętrzny iterator `Iterator.flatMap`: żadne pole nie może trzymać świeżej zdolności
++ row  `java-boundary`  5  tablica przechodząca do API Javy, które przyjmuje albo zwraca surowe tablice, lub z niego
++ row  `live-view`  4  widok o czystym typie na żywy, przechwytujący stan
++ row  `memo`  2  wartość obliczona raz i zachowana: zapis nie zmienia niczego, co wywołujący może zaobserwować
++ row  `pump-overlap`  4  pompa konsumuje swój cel, który jest potem czytany ponownie
++ row  `quote-wall`  6  przechwycenie przekraczające cytat albo wstawkę
++ row  `registry-lifetime`  4  uchwyt trzymany w rejestrze, który żyje tak długo jak aplikacja
++ row  `sealed-capture`  10  wartość, która przechwytuje zdolność, z nadanym czystym typem, aby posiadacz o czystym typie mógł ją zachować
++ row  `specialized-interface`  6  wyspecjalizowany trait nie może być `Mutable`
++ row  `stdio-readonly`  4  piszący trzymany przez referencję tylko do odczytu do standardowych strumieni
++ row  `stdlib-boundary`  5  iterator biblioteki standardowej, utworzony dla API biblioteki standardowej albo JDK
++ row  `synchronized`  2  stan współdzielony między wątkami pod blokadą, wartością atomową albo ulotną
++ row  `test-harness`  9  rusztowanie w teście, a nie zachowanie biblioteki
++ row  `transfer`  4  zasób przeniesiony do zadania, którego poprzedni właściciel go skonsumował
++ row  `type-identity`  8  rzutowanie między typami, o których test wykazał, że są jednym: żaden zbiór przechwyceń się nie zmienia
+
+@ 0 1 0 08b91c99fa9aa5d00d320f7cbd1d48cc
++ ## Błędnie oznaczona czystość
+
+@ 0 8 0 063b81cb2b97c72c0521cd0ccac8bc66
++ - **Pogrupuj ucieczki według tego, co zasilają.** Kilka argumentów `unsafeAssumePure` do tego
++   samego parametru albo zapisanych w tym samym polu wskazuje na tę deklarację, a nie na wywołujących.
++ - **Wypróbuj drugą etykietę.** Zmień deklarację w kopii roboczej i policz ucieczki, bez których
++   kompilują się wtedy kody zależne (`etc/sweep-escapes.py` mierzy dokładnie to); etykieta,
++   której poprawienie uwalnia wiele z nich, jest błędnie oznaczona.
++ - **Zaudytuj twierdzenia o czystości bezpośrednio.** Każde `extends caps.Pure`, każda czysta
++   strzałka w publicznej sygnaturze i każda klasa zdolności to twierdzenie; sprawdź je względem
++   pól i ciał, niezależnie od tego, czy w pobliżu jest ucieczka.

@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 1ff343718fc2aca0089d89d825c8ea2e
++     entry .Reason   os códigos de erro JDWP, pelos seus nomes publicados, mais `Disconnected`, `Uncompilable` e `Other`
+
+@ 0 3 0 1890e4adcf6f82c317858bcd742db691
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  lançado por esta biblioteca, não pela VM: uma ligação perdida, ou uma inicialização que nunca subiu
++           row  `Uncompilable`  −2  _the expression could not be compiled_  lançado por um `Evaluator`, não pela VM: o detalhe é o que o compilador disse da expressão
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  qualquer número enviado pela VM que não esteja nomeado aqui, de modo que a descodificação nunca o perde
+
+@ 0 1 0 14432fff280b5b7b07b638fa52c2560a
++           ficheiros de mesmo nome.
+
+@ 0 2 0 169c9e5e04a46b23152c0420bac5dbff
++   entry .enclosure   o pacote em que estão as definições de um ficheiro-fonte, lido do seu texto
++       Os nomes das primeiras cláusulas `package` do ficheiro, unidos: `package lear` seguido de
+
+@ 0 3 0 13a64b40b64a4ff213021bfdfec73a34
++       `package object` não é uma delas, e um ficheiro que não começa com nenhuma cláusula tem
++       `Unset`. Uma classe regista apenas o nome do ficheiro de que foi compilada, então é isto
++       que distingue as classes de um `Storm.scala` das de outro; `Debug#breakpoint` recebe-o
+
+@ 0 1 0 152151614e86b90d0edfecda4b608866
++   entry .encloses   se uma classe de uma assinatura JNI está num pacote, ou num pacote dentro dele
+
+@ 0 1 0 0d0cc717bfe4f217038c8f32e77997cf
++       de `lear.heath.night`, já que um ficheiro pode abrir mais pacotes depois das suas
+
+@ 0 1 0 0e57b051ed37d49c11f731ac0e4f425d
++       dele, são do código-fonte: `Debug.enclosure` dá-o a partir do texto do ficheiro.
+
+@ 0 1 0 185505751915a4af0f170db9e56ec728
++   entry .LaunchArguments   os argumentos de um pedido `launch`: uma classe principal, um classpath, e o mais com que uma JVM é iniciada
+
+@ 0 3 0 06eb00cbf94627ec1c596dda844b2cc9
++         Definidos pelo adaptador, segundo a especificação. O adaptador executa `java <jvmOptions>
++         -classpath <classpath> <mainClass> <arguments>` com o agente numa porta livre,
++         suspenso na inicialização, em `directory` e com `environment` acrescentado ao seu próprio.
+
+@ 0 1 0 182f3234681cdd1d1f51a04c8d3b1402
++   entry .AttachArguments   os argumentos de um pedido `attach`: uma porta e, opcionalmente, um nome de host e um classpath

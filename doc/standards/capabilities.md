@@ -64,7 +64,7 @@ row  6  a gap in the language: the checker is right by its rules, and no type ca
 row  7  stale: the code compiles without it  delete it
 row  8  not unsafe: it is counted, and nothing is overruled  one audited gateway, which the census then counts once
 row  9  test scaffolding: a test builds an unsafe state on purpose, or works around its harness  a shared test helper, or keep it with its reason
-row  10  mislabelled purity: a declaration somewhere else says pure where it captures, or capturing where it is pure  correct the declaration; the escapes downstream of it then go
+row  10  mislabeled purity: a declaration somewhere else says pure where it captures, or capturing where it is pure  correct the declaration; the escapes downstream of it then go
 ```
 
 Categories 1 and 6 differ in the remedy: the first is a defect to be fixed, the second a
@@ -74,7 +74,7 @@ ordered by how many escapes each entry would remove.
 
 Category 10 is a flaw in an API, and is kept apart from category 4 because its escapes are not
 where its cause is. One wrong declaration is paid for at every use, so the sites are counted
-against the declaration, and it is the declaration which is fixed. "Mislabelled purity", below,
+against the declaration, and it is the declaration which is fixed. "Mislabeled purity", below,
 has the shapes and how they are found.
 
 A *gateway* is a single definition which contains the escape and is safe to call: either it
@@ -118,7 +118,7 @@ row  `specialized-interface`  6  a specialized trait cannot be `Mutable`
 row  `stdio-readonly`  4  a writer held through a read-only reference to the standard streams
 row  `stdlib-boundary`  5  the standard library's iterator, made for a standard-library or JDK API
 row  `synchronized`  2  state shared across threads under a lock, an atomic or a volatile
-row  `test-harness`  9  scaffolding in a test, and not the behaviour of a library
+row  `test-harness`  9  scaffolding in a test, and not the behavior of a library
 row  `transfer`  4  a resource moved into a task, whose previous owner consumed it
 row  `type-identity`  8  a cast between types which a test has shown to be one: no capture set changes
 ```
@@ -128,7 +128,7 @@ holder can use the value after what it captured has gone is category 3, and says
 A `hidden-state` field in a class which extends one of the JDK's, and so cannot be declared
 stateful, is category 5.
 
-## Mislabelled purity
+## Mislabeled purity
 
 A declaration states what a value may capture, and every use is checked against that
 statement. Where the statement is wrong the uses are still checked, against the wrong thing,
@@ -160,7 +160,7 @@ Three ways of finding them, none of which waits for a site to be read by hand:
   parameter, or stored in the same field, point at that declaration and not at the callers.
 - **Try the other label.** Change the declaration in a scratch copy and count the escapes the
   dependents then compile without (`etc/sweep-escapes.py` measures exactly that); a label
-  whose correction frees many is mislabelled.
+  whose correction frees many is mislabeled.
 - **Audit the claims of purity directly.** Every `extends caps.Pure`, every pure arrow in a
   public signature and every capability class is a claim; check it against the fields and the
   bodies, whether or not an escape is near.

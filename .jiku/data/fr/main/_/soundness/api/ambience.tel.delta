@@ -59,14 +59,6 @@ jiku 2 language
 +     info
 +         la charge moyenne de la dernière minute : `Unset` sauf si le système en dit autrement
 
-@ 0 4 0 15894c97a8160f4003c0ba2afceb2f2f
-+     detail
-+         `System.os` lit `os.name` dans le `System` dans la portée et le décode en `Os`, de sorte
-+         qu'un programme filtre sur `Os.MacOs` plutôt que sur les nombreuses graphies que prend la
-+         propriété. Il provoque une panique, au lieu de lever une erreur, si la propriété n'est pas
-+         définie, comme le font les lectures de propriétés typées ; une vérification tolérante
-+         s'écrit `system(t"os.name").let(_.as[Os])`.
-
 @ 0 4 0 17c1680cf98b67231d04fa1f362d953f
 +   entry .javaBaseSystem
 +     info

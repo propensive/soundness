@@ -1,19 +1,65 @@
 jiku 2 language
 
-!         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. Um `#meta` presente é
-!         mostrado como `｢Meta｣` sem seu tipo, já que renderizar uma `Syntax` precisa de um
-!         contexto `Syntax.Imports` que a inspeção não pode fornecer; um papel presente, como `｢Binding｣`
-!         ou `｢Usage｣`.
-@ 0 6 0 19d530a3bfc2859101c9f14913efa5e1
-+         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. Um `#meta` presente é
-+         mostrado como `｢Meta｣` sem o seu tipo, já que renderizar uma `Syntax` precisa de um
-+         contexto `Syntax.Imports` que a inspeção não pode fornecer; um papel presente, como `｢Binding｣`
-+         ou `｢Usage｣`.
+@ 0 1 0 1b7fcb6080d4f8c504083894293877b3
++   entry .Token   um token de código-fonte realçado: o seu texto, acento, posição, papel, espécie e tipo
 
-!   entry #classes   as classes CSS de um token: seu acento, e seu papel se ele tiver um
-!       `classes(accent, role)` é uma `ClassList` com o nome do acento em minúsculas (`keyword`,
-!       `term`, `typal`, …) e, para um identificador de termo ou de tipo, `binding`, `usage` ou `capture`.
+@ 0 2 0 0c45c862bd2fc9851815a5707101f9db
++         para um identificador de termo ou de tipo, o seu `#role` como vinculação ou uso, a
++         `#sort` (espécie) da coisa que ele nomeia e as `#qualities` que ela tem. Na
+
+@ 0 6 0 19d530a3bfc2859101c9f14913efa5e1
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`.
++         Um `#meta` presente é mostrado como `｢Meta｣` sem o seu tipo, já que renderizar uma
++         `Syntax` precisa de um contexto `Syntax.Imports` que a inspeção não pode fornecer; um
++         papel presente, como `｢Binding｣` ou `｢Usage｣`, uma espécie presente, como `｢Val｣`, e as
++         qualidades, como os seus nomes na ordem em que `Token.Quality` as declara,
++         `｢Erased, Local｣`.
+
+@ 0 1 0 10bb9a1f34ce33da11c79659b6c8e8a8
++         Uma vinculação tem a sua espécie em cada profundidade, já que a árvore sintática diz o
+
+@ 0 1 0 1461d582fa680bca1bd3677a715c863e
++         Palavras-chave, literais, pontuação e nomes num conjunto de captura não têm nenhuma.
+
+@ 0 1 0 0e9e3ec92d1f71c01e5969db618f6dd4
++         escrito na sua definição em cada profundidade; um uso tem as da sua vinculação na
+
+% 0 5 0 0dd1c23c2b0b7a1518e9d78949d582df
+
+% 0 11 0 05ed7a18a2d9d5f51699d5e4dd32ac47
+
+% 0 2 0 1f82311ff03d2a930f02fd66f3bbbbf2
+
+@ 0 3 0 185ce91843bf70161e2925e373dc6741
++           Uma espécie é exibida como o seu nome em minúsculas: `Sort.TypeParameter.show == t"typeparameter"`.
++       entry .showable   uma espécie é exibida como o seu nome em minúsculas
++     entry .Quality   um modificador com que um nome foi declarado, ou um facto sobre onde ele está
+
+@ 0 1 0 019ea6a4deb0771d1c9db994c33caf7d
++           | `Library` | é definido fora do código-fonte que está a ser realçado |
+
+@ 0 1 0 15d273df86204e3c1005038327ada037
++           uma vinculação em cada profundidade. O que o compilador acrescenta sem que tenha sido
+
+@ 0 2 0 1590a23303fc752d15b67d75d13395f6
++           Uma qualidade é exibida como o seu nome em minúsculas.
++       entry .showable   uma qualidade é exibida como o seu nome em minúsculas
+
+@ 0 5 0 03591c003ca026c612001ee5deb4caba
++       `<span class="line">` e cada token um `<code>` cujas classes são o seu acento, o seu papel,
++       a sua espécie e as suas qualidades. Uma folha de estilos é a política de estilo para este
++       front-end: `.keyword` colore as palavras-chave, `.binding` pode pôr as vinculações em
++       itálico por cima da cor do seu acento, e `.parameter`, `.erased` ou `.deprecated` podem
++       marcar esses.
+
 @ 0 5 0 1461220afefc558e1f5e07fee7d06017
-+   entry #classes   as classes CSS de um token: o seu acento, e o seu papel se ele tiver um
-+       `classes(accent, role)` é uma `ClassList` com o nome do acento em minúsculas (`keyword`,
-+       `term`, `typal`, …) e, para um identificador de termo ou de tipo, `binding`, `usage` ou `capture`.
++   entry #classes   as classes CSS de um token: o seu acento, e o seu papel, espécie e qualidades se ele os tiver
++       `classes(accent, role, sort, qualities)` é uma `ClassList` com o nome do acento em
++       minúsculas (`keyword`, `term`, `typal`, …) e, para um identificador de termo ou de tipo,
++       `binding`, `usage` ou `capture`, o da espécie (`parameter`, `enumcase`) e o de cada
++       qualidade (`erased`, `local`). `sort` e `qualities` podem ser omitidos.
+
+@ 0 3 0 0b9bb3feccfd3d161a3dbe10cdb44768
++       `element(token)` é o elemento `code` com as `#classes` do token como o seu atributo de
++       classe e o texto dele como o seu conteúdo; `element(accent, role, text)` cria um a partir
++       apenas de um acento e de um papel.

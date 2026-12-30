@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1edbc4b1880786a716633b6d9881b477
++ row  10  mislabelled purity: a declaration somewhere else says pure where it captures, or capturing where it is pure  correct the declaration; the escapes downstream of it then go
+
+@ 0 1 0 0cae9ba994e4cadf0f97e67b458a2717
++ against the declaration, and it is the declaration which is fixed. "Mislabelled purity", below,
+
+@ 0 1 0 072de63dec265fdc0db063dfcff40cd5
++ row  `test-harness`  9  scaffolding in a test, and not the behaviour of a library
+
+@ 0 1 0 08b91c99fa9aa5d00d320f7cbd1d48cc
++ ## Mislabelled purity
+
+@ 0 1 0 01ee0dc82d33b01f0c8ca6fd8177153b
++   whose correction frees many is mislabelled.

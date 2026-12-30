@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1c0035e25554438d0193d2259d7bb8a8
++       aposenta-se após seis horas ocioso (`DaemonLogEvent.IdleTimeout`), ou após o número de
++       segundos que a propriedade `ethereal.idle` lhe dá; ele não está ocioso enquanto uma
++       invocação está em andamento, por mais tempo que faça desde que essa invocação começou.
++       Uma drenagem — por `'{admin}' shutdown`, por um veredito de desatualização ou por
++       `resident.retire()` — espera pelas invocações em andamento e por no máximo trinta
++       segundos, e então sai.

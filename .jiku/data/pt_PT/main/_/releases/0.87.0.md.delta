@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 1 0 08315b8096a09b7017348dcb73812051
++ - O Soundness é compilado com o Proscala 1.13.1, cujo verificador de captura sustenta que uma definição de nível superior não pode referir-se a um objeto de capability, e que um objeto ou classe cujos membros se referem a um declara-o com `uses`. ([#2987](https://github.com/propensive/soundness/pull/2987))
+
+@ 0 5 0 0a78c295d8cb98fa0a62a8903956a49e
++ - Um match sobre uma `List` tem a exaustividade verificada: o seu companheiro declara que `Nil` e `::` são todos os casos, de modo que `list match` não precisa de `.absolve`, e um match que deixa um caso de fora é reportado com o caso que deixa de fora. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `Atomic[Long]#since(_ + 1)`, e os seus semelhantes, compilam para um operando mais estreito que a célula, onde a macro falhava. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - `Heap.limit` é o máximo até ao qual o heap pode crescer, ou `Unset` onde a VM não define limite, ao lado de `Heap.used`, para [concorrência](../soundness/modules/concurrency.md). ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `System.processors`, `System.load` e `System.hostname` são respondidos pelo `System` no âmbito, como `System.os`, de modo que um teste pode descrever uma máquina de qualquer tamanho, no [ambiente](../soundness/modules/environment.md). ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `Stdio` tem uma capability de terminal para o erro padrão, `errTermcap`, separada da que tem para a saída padrão, de modo que o texto impresso num não é estilizado para o outro. ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 2 0 13eab24050b912a2132c332af54ef881
++ - `operands`, nos argumentos de um comando, dá aqueles que não são nem uma flag nem o valor de uma flag, para uma [aplicação de linha de comando](../soundness/modules/cli.md), e uma flag toma apenas as palavras que declara: uma para cada ocorrência, ou todas as palavras até à próxima flag quando ela é `variadic`. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `posixInterpreter` e `posixClusteringInterpreter` leem cada flag como ela é declarada; `posixGreedyInterpreter` e `posixGreedyClusteringInterpreter` mantêm a leitura anterior, em que uma flag toma todas as palavras até à próxima. ([#2963](https://github.com/propensive/soundness/pull/2963))
+
+@ 0 1 0 08b684e8afee1a671ab4680ef30820bb
++ - A forma `merged` de um comando tem o seu erro padrão na sua saída padrão, na ordem em que foram escritos, para [processos](../soundness/modules/processes.md). ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 2 0 1670a524adc1f6ff040fe1f5bc0918b5
++ - Um produto de matrizes com mais de oito colunas de largura, e cada transposição, percorre as linhas: um produto 512×512 leva 27 ms, onde levava 128 ms. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - `Matrix#rank` ignora um pivô que não seja maior do que aquilo que o arredondamento poderia ter deixado de um zero, de modo que uma matriz com uma linha que é uma soma inexata de outras já não tem posto completo. ([#2982](https://github.com/propensive/soundness/pull/2982))
+
+@ 0 2 0 0461bc0c9e2cc7cd0b9b84db1095823f
++ - Com `performanceTuning.simdLinearAlgebra` e `simdPermits.permitReassociation` importados, `dot`, `norm` e o produto de uma matriz por um vetor, de `Double`s, são somados um vetor de cada vez, cerca de duas vezes mais rápido em vetores longos, com [SIMD](../soundness/modules/simd.md). ([#2986](https://github.com/propensive/soundness/pull/2986))
++ - `Region.spanning` e `Slate.spanning` criam uma janela sobre um trecho de um array de qualquer tipo primitivo, como uma linha de uma tabela mantida num único array, para um laço do Phalanx percorrer. ([#2986](https://github.com/propensive/soundness/pull/2986))
+
+@ 0 3 0 12c8997eb0c7c960096d72fe473b1ca7
++ - O plugin do compilador que indexa suítes e testes é publicado como `dev.propensive:probably-plugin`, no lugar de `dev.propensive:beneficence-plugin`, e a biblioteca Beneficence é removida; os ficheiros que ele escreve não mudam, para [testes](../soundness/modules/testing.md). ([#2965](https://github.com/propensive/soundness/pull/2965))
++ - Cada índice dos testes de uma fonte regista o digest BLAKE3 do seu texto, e `TestsIndex.records` dá o que uma unidade de compilação tipada declara, em ordem: as suas suítes, grupos e testes, cada um com os seus nomes, o seu id e a sua extensão. ([#2984](https://github.com/propensive/soundness/pull/2984))
++ - Um teste ou um grupo na raiz de um `object` de suíte sem id próprio é indexado sob o id derivado da suíte, onde antes a sua suíte ficava vazia. ([#2984](https://github.com/propensive/soundness/pull/2984))
+
+@ 0 1 0 19a8bd312267ccff100d0ba1824a5d0e
++ - `sedentary.Platform`, o enum dos lugares em que um benchmark pode ser medido, passa a chamar-se `sedentary.Backend`. ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 6 0 133e3cb031a4eba21997cafbb978d593
++ - `Scalac.Interactive` é uma sessão sobre um compilador que é mantido, para um editor: ela tipa uma fonte de cada vez e para depois da tipagem, mantém a árvore tipada de cada fonte para que as outras sejam tipadas contra ela, e pode ser interrompida a partir de outra thread, com o [compilador](../soundness/modules/compiler.md). ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - Uma sessão interativa analisa uma fonte, ou uma parte de uma, sem tipá-la; tipa uma árvore num ponto de uma fonte que já está tipada; e consulta uma análise carregada numa camada acima do compilador, que pode substituir uma árvore analisada antes de ela ser tipada. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `Compiler.Notice` carrega os locais `related` do compilador e os seus `fixes`, cada um com um título e as edições que o realizam, e `Scalac.Loading.layered` carrega o compilador uma vez e a análise de uma ferramenta como filha do seu classloader. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Um [servidor de linguagem](../soundness/modules/lsp.md) responde a um pedido sem handler com `MethodNotFound`, atende cada pedido numa tarefa própria, cancela um ao receber `$/cancelRequest`, reporta progresso tipado, e pode perguntar ao seu cliente e esperar pela resposta. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - As capabilities de um servidor de linguagem podem ser decididas quando `initialize` chega, a partir de um `ClientCapabilities` tipado; uma alteração é dada como deslocamentos além de posições; e os campos de payload que tinham ficado de fora são modelados, cada um `Unset` por omissão. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - `ScalaAtom` tem a `signature` apagada de um método, e `Degustation.methods` dá a classe, o nome na JVM e o descritor de cada método como os ficheiros de classe os têm. ([#2980](https://github.com/propensive/soundness/pull/2980))

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 10e28f8c33c5986505b83631e4c0f2ab
++         novo estilo precisa; o pacote `treeStyles` tem três prontos. A instância `Printable` de
++         um diagrama encontra um estilo no âmbito.
+
+@ 0 1 0 12fdee142e9279fd1551c93537605052
++         instância `Printable` do diagrama encontra-o no âmbito.
+
+@ 0 2 0 1e9104e59b7787850dc88c96169e3de4
++         desenho de caixa e um ASCII. As instâncias `Printable` dos diagramas encontram-no no
++         âmbito.

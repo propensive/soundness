@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 0a89f251d3f638e01c6eb6cd9cd340fa
+
+@ 0 1 0 09a263679f2dcd441145edfb8a3de2b4
++ 2026년 12월 30일에 릴리스되었으며, 0.86.0 이후 12개의 풀 리퀘스트가 포함되었습니다. 코드를 고쳐야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.87.0.md)에 정리되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 3 0 096b7be9fc9afcff1fbfa5c6da97e26f
++ - Soundness는 Proscala 1.13.1로 빌드됩니다. 이 버전의 캡처 검사기는 최상위 정의가 케이퍼빌리티 객체를 참조해서는 안 되며, 멤버가 케이퍼빌리티 객체를 참조하는 객체나 클래스는 `uses`로 그 사실을 밝혀야 한다고 봅니다. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `soundness.Online`, `soundness.Supervisor`, `soundness.Watcher`는 이전에 익스포트하던 타입의 타입 별칭이 되었고, `soundness.threads`, `supervisors`, `unsupervised`, `watchers`는 자신이 사용하는 것을 선언하는 객체가 되었습니다. 따라서 그중 하나에서 `Threading`을 임포트하는 객체는 캡처 검사를 받는 코드에서 `uses soundness.threads`라고 적습니다. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - 저장소 루트에서 쓰이지 않거나 다른 곳에 속하던 것이 정리되었고, 발표 자료는 다른 저장소로 옮겨졌으며, 증명에서 제외되는 경로는 `etc/ci/inputs`에 나열됩니다. 이로 인해 바뀌는 라이브러리는 없습니다. ([#2956](https://github.com/propensive/soundness/pull/2956), [#2960](https://github.com/propensive/soundness/pull/2960), [#2961](https://github.com/propensive/soundness/pull/2961))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 7 0 17ad87b44b17d3b401ac4460aa2d1c3a
++ - `List`에 대한 매치는 완전성 검사를 받습니다. 컴패니언이 `Nil`과 `::`가 모든 케이스임을 선언하므로 `list match`에는 `.absolve`가 필요 없고, 케이스를 빠뜨린 매치는 빠진 케이스와 함께 보고됩니다. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `Atomic[Long]#since(_ + 1)`과 그 부류는, 이전에는 매크로가 실패하던 셀보다 좁은 피연산자에 대해서도 컴파일됩니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - `Heap.limit`는 힙이 커질 수 있는 최대 크기이며, VM이 한도를 두지 않으면 `Unset`입니다. [동시성](../soundness/modules/concurrency.md)을 위해 `Heap.used` 곁에 있습니다. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `System.processors`, `System.load`, `System.hostname`은 `System.os`와 마찬가지로 스코프에 있는 `System`이 답하므로, [환경](../soundness/modules/environment.md)에서 테스트가 어떤 크기의 머신이든 기술할 수 있습니다. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `Stdio`는 표준 출력의 것과 별도로 표준 오류에 대한 터미널 케이퍼빌리티 `errTermcap`을 가지므로, 한쪽에 출력되는 텍스트가 다른 쪽에 맞추어 스타일이 입혀지지 않습니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Frontier는 없는 컨텍스트 값에 대한 given을 전체 클래스패스의 TASTy에서, 곧 어떤 Scala 3 라이브러리의 어떤 타입의 공개 given이든 대상으로 제안합니다. 이전에는 플러그인이 `beneficence.Findable`의 서브타입에 대해 써 둔 색인을 읽었는데, `beneficence.Findable`은 제거되었습니다. ([#2964](https://github.com/propensive/soundness/pull/2964))
++ - `Givens(classpath)`는 그 색인을 도구에 줍니다. 모든 공개 given, 한 타입클래스의 given, 한 타입에 대한 given을 각각 그것을 임포트할 때 쓰는 경로와 함께 줍니다. ([#2984](https://github.com/propensive/soundness/pull/2984))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI와 시스템
+
+@ 0 4 0 0ac882633633f86c12abbc98a05d2b04
++ - 명령의 인자에 대한 `operands`는 [명령줄 애플리케이션](../soundness/modules/cli.md)에서 플래그도 플래그의 값도 아닌 인자를 주며, 플래그는 자신이 선언한 단어만 가져갑니다. 곧 나타날 때마다 하나씩, `variadic`이면 다음 플래그 전까지의 모든 단어를 가져갑니다. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `posixInterpreter`와 `posixClusteringInterpreter`는 각 플래그를 선언된 대로 읽습니다. `posixGreedyInterpreter`와 `posixGreedyClusteringInterpreter`는 플래그가 다음 플래그 전까지의 모든 단어를 가져가는 이전의 해석을 유지합니다. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - [데몬](../soundness/modules/daemons.md)은 호출이 진행 중인 동안에는 유휴 상태라는 이유로 종료되지 않으며, 여섯 시간인 그 한도는 JVM 속성 `ethereal.idle`로 초 단위로 설정할 수 있습니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - [프로세스](../soundness/modules/processes.md)에서 명령의 `merged` 형태는 표준 오류를 쓰인 순서대로 표준 출력에 합칩니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 과학
+
+@ 0 7 0 18c8228b7a8b2ef71704210eb7f25ca0
++ - `Double` 행렬의 `determinant`, `inverse`, `solve`, `rank`는 이전의 소행렬식 전개 대신 원시 배열 위에서 부분 피벗팅을 쓰는 소거법을 사용합니다. [수학](../soundness/modules/mathematics.md)에서 10×10 행렬식은 16 ms 걸리던 것이 170 ns, 8×8 역행렬은 1.5 ms 걸리던 것이 330 ns 걸립니다. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - 열이 여덟 개보다 많은 행렬의 곱과 모든 전치는 행을 따라 진행됩니다. 512×512 곱은 128 ms 걸리던 것이 27 ms 걸립니다. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - `Matrix#rank`는 반올림이 0에서 남겼을 수 있는 크기 이하의 피벗을 무시하므로, 다른 행들의 부정확한 합인 행을 가진 행렬은 더 이상 최대 계수를 갖지 않습니다. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - `Double` 행렬의 `determinant`, `inverse`, `solve`는 이전 결과와 마지막 자릿수에서 다를 수 있으며, 이 메서드들과 `rank`는 `inline`입니다. 다른 요소 타입은 전과 같이 계산됩니다. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - `performanceTuning.simdLinearAlgebra`와 `simdPermits.permitReassociation`을 임포트하면, `Double`의 `dot`, `norm`, 그리고 행렬과 벡터의 곱이 [SIMD](../soundness/modules/simd.md)로 한 번에 벡터 하나씩 합산되어 긴 벡터에서 약 두 배 빠릅니다. ([#2986](https://github.com/propensive/soundness/pull/2986))
++ - `Region.spanning`과 `Slate.spanning`은 하나의 배열로 보관된 표의 한 행처럼, 임의의 원시 타입 배열의 한 구간에 대한 윈도를 만들어 Phalanx 루프가 그 위에서 실행되게 합니다. ([#2986](https://github.com/propensive/soundness/pull/2986))
++ - 벤치마크 모듈이 Mosquito의 벡터와 행렬을 EJML, Commons Math, JOML, 그리고 평범한 루프와 비교하여 측정합니다. ([#2981](https://github.com/propensive/soundness/pull/2981))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## 테스트
+
+@ 0 5 0 0b2829099a1965ff11b24c5a97c7ccec
++ - 스위트와 테스트를 색인하는 컴파일러 플러그인은 `dev.propensive:beneficence-plugin` 대신 `dev.propensive:probably-plugin`으로 게시되며, 라이브러리 Beneficence는 제거되었습니다. [테스트](../soundness/modules/testing.md)에서 플러그인이 쓰는 파일은 바뀌지 않습니다. ([#2965](https://github.com/propensive/soundness/pull/2965))
++ - 소스의 테스트에 대한 각 색인은 그 텍스트의 BLAKE3 다이제스트를 기록하며, `TestsIndex.records`는 타입이 검사된 컴파일 단위가 선언하는 것, 곧 스위트와 그룹과 테스트를 각각의 이름, ID, 범위와 함께 순서대로 줍니다. ([#2984](https://github.com/propensive/soundness/pull/2984))
++ - 자체 ID가 없는 스위트 `object`의 루트에 있는 테스트나 그룹은, 이전에는 스위트가 비어 있던 것과 달리 스위트의 파생 ID 아래에 색인됩니다. ([#2984](https://github.com/propensive/soundness/pull/2984))
++ - 작업을 시작하는 `Threading`처럼 본문 밖에서 만들어진 케이퍼빌리티를 본문에서 사용하는 테스트는 `check`로 끝납니다. `assert`는 적힌 곳보다 나중에 실행될 수 있기 때문입니다. 그리고 `Suite.main`은 자신이 사용하는 것을 선언하는 스위트를 받습니다. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - 벤치마크를 측정할 수 있는 곳의 열거형인 `sedentary.Platform`은 `sedentary.Backend`로 이름이 바뀌었습니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 도구
+
+@ 0 8 0 1404ff70d5390350075d3803cd682296
++ - `Scalac.Interactive`는 편집기를 위해 유지되는 컴파일러 위의 세션입니다. [컴파일러](../soundness/modules/compiler.md)와 함께, 한 번에 소스 하나의 타입을 검사하고 타입 검사 뒤에 멈추며, 다른 소스가 그것을 기준으로 타입 검사되도록 각 소스의 타입이 붙은 트리를 보관하고, 다른 스레드에서 중단시킬 수 있습니다. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - 대화형 세션은 소스 또는 그 일부를 타입 검사 없이 파싱하고, 이미 타입 검사된 소스의 한 위치에서 트리의 타입을 검사하며, 컴파일러 위의 계층에 로드된 분석에 질의합니다. 그 분석은 파싱된 트리를 타입 검사 전에 바꿔치기할 수 있습니다. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `Compiler.Notice`는 컴파일러의 `related` 위치와 `fixes`를 담으며, 각 수정은 제목과 그것을 이루는 편집들입니다. `Scalac.Loading.layered`는 컴파일러를 한 번 로드하고 도구의 분석을 그 로더의 자식으로 로드합니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - [언어 서버](../soundness/modules/lsp.md)는 핸들러가 없는 요청에 `MethodNotFound`로 답하고, 각 요청을 저마다의 작업에서 처리하며, `$/cancelRequest`가 오면 요청을 취소하고, 타입이 있는 진행 상황을 보고하며, 클라이언트에 질의하고 답을 기다릴 수 있습니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - 언어 서버의 케이퍼빌리티는 `initialize`가 도착했을 때 타입이 있는 `ClientCapabilities`로부터 결정할 수 있습니다. 변경은 위치뿐 아니라 오프셋으로도 주어지며, 빠져 있던 페이로드 필드가 모델링되어 각각 기본값이 `Unset`입니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - `ScalaAtom`은 메서드의 소거된 `signature`를 가지며, `Degustation.methods`는 각 메서드의 클래스, JVM 이름, 디스크립터를 클래스 파일에 있는 그대로 줍니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - [디버거](../soundness/modules/debugging.md)는 중단점의 소스를 경로로 대조하고, 선택된 프레임에서 표현식을 평가하며, 컴파일되지 않는 표현식에 대해서는 컴파일러의 메시지를 보고하고, `launch`에 JVM 옵션, 인자, 디렉터리, 환경을, `attach`에 클래스패스를 받습니다. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - [하이라이트된 소스](../soundness/modules/syntax-highlighting.md)의 `Token`은 `sort`(`Val`, `Def`, `Parameter`, `Class`, `Given`, …)와 `qualities` 집합(`Lazy`, `Inline`, `Erased`, `Deprecated`, …)을 가지며, `SourceCode.tokenized`와 `SourceCode.typechecked`는 호출자가 이미 가지고 있는 트리로부터 하이라이트합니다. ([#2980](https://github.com/propensive/soundness/pull/2980))

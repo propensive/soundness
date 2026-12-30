@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 4 0 1c8ead6b24b92bd90422476b661698a1
++       `posixClusteringInterpreter` lê também `-abc` como `-a -b -c`, os dois gulosos dão a uma
++       flag todas as palavras até à próxima flag, e `simpleInterpreter` trata cada argumento
++       como um operando;
++     - um **backstop** de `backstops`, que transforma uma exceção que escapa do corpo num status
+
+@ 0 5 0 130b592b6d66456f08f6da154fe9a017
++       `secret = true` é consultada, mas nunca oferecida. Cada `Cli` guarda a flag, e se o tipo
++       dela recebe um valor (recebe, quando `operand` nomeia um), que é como `#operands`
++       distingue os valores de uma flag dos operandos que vêm depois deles; uma sobrescrita
++       chama `super.register`.
++   entry #record   regista os status de saída que um bloco `execute` pode devolver
+
+@ 0 2 0 16fe7ddc4d37ce551a78ee6041230352
++       dizendo-lhe o que cada flag registada toma; uma flag que nunca foi registada não toma
++       nada. No trait, cada argumento dado é um operando.
+
+@ 0 1 0 1f47e4cfd6157d1f06ac699fbd0544d0
++ entry .operands   os argumentos, de entre os de uma lista, que não são nem uma flag nem o valor de uma
+
+@ 0 2 0 0f88b91d1f58608510f9b107a52157d6
++       uma flag que foi lida ou registada: um `Switch` não toma nenhuma, uma flag toma uma
++       palavra, e uma flag `variadic`, todas até à próxima flag. Assim, um comando lê primeiro
+
+@ 0 1 0 1e724c48cddce835009c0976488ff270
++       e as palavras depois dela são operandos; cada palavra depois de um `--` isolado é um operando.
+
+@ 0 1 0 1328405d81242d4d0bef7b29c7e0b423
++       `uptake` permitir, que são todas para `Unset`, a predefinição. Ao contrário de `#at`, uma flag
+
+@ 0 1 0 1799589a5ef526521c451d07ea97d7b8
++       com que uma flag foi escrita, quantas das palavras separadas depois dela são os seus valores.
+
+@ 0 1 0 101c1fad5d3103c011fdab5a13481352
++       as palavras até à próxima flag.
+
+@ 0 1 0 12f473cfb832ce0814fad6e56047442b
++   entry #variadic   se uma ocorrência da flag toma todas as palavras até à próxima flag
+
+@ 0 1 0 099ceaf2b3f6c35a18f35a46e2b12a04
++       flag `variadic` toma todas as palavras que a seguem, até à próxima flag ou `--`
+
+@ 0 1 0 1b17e16412167e7315701e9bd5147c2b
++       depois dessa são operandos. Isto é o que a flag é: o `Interpreter` no âmbito decide o
+
+@ 0 3 0 12546e6813f5b42d07f91c04b4d6d71d
++   entry #uptake   quantas das palavras separadas depois de uma flag são os seus valores, ou `Unset` para todas elas
++       A flag diz o que ela é, e `valued`, se o tipo dela recebe algum valor. A predefinição é a
++       leitura como declarada: nada para um switch, todas as palavras até à próxima flag para
+
+@ 0 1 0 033ececcd890b9ca1c1c298cb54d2a22
++       interpretador que o sobrescreve muda o que cada flag de uma aplicação toma, como fazem
+
+@ 0 2 0 0c9dfda6dd88f380028f2e29760088a7
++       separadas depois dela são os seus valores. Um `Cli` fornece-o a partir das flags que foram
++       registadas e do `#uptake` deste interpretador.
+
+@ 0 4 0 0604719e9a42c21707e7f281bfcd73e9
++       O valor predefinido é `Unset` para interpretadores que não conseguem fazer a distinção; os
++       interpretadores POSIX sobrescrevem-no, e é isso que permite a `Flag#validate` distinguir
++       uma flag em falta de uma malformada. `valued` é se o tipo da flag recebe um valor.
++   entry #read   lê os operandos de uma flag como um tipo, registando a flag no `Cli`
+
+@ 0 7 0 14a9bc0c5e929b8a15d89a40c61e7c95
++       Os quatro interpretadores POSIX leem `--long`, `-s`, `--long=value` e `--long value`, e
++       tratam tudo o que vem depois de um `--` isolado como pós-posicional. Eles diferem de duas
++       maneiras: em como uma flag curta com mais de uma letra é lida, e no que uma flag toma das
++       palavras que a seguem. Os dois primeiros dão a cada flag o que ela declara (nenhuma para
++       um `Switch`, uma palavra, ou todas as palavras para uma flag `variadic`) e deixam o resto
++       como operandos; os dois gulosos dão a uma flag que recebe um valor todas as palavras até
++       à próxima flag.
+
+@ 0 1 0 1dd7b3c6b7071bd10c12f515e3faa1dd
++   entry .posixGreedyInterpreter   como `posixInterpreter`, com uma flag que recebe um valor a tomar todas as palavras até à próxima flag
+
+@ 0 2 0 088885c829c13a5f1b2c46ac310ebe47
++       palavras, e não deixa nenhum operando. Um `Switch` continua a não tomar nada. É assim que
++       cada flag era lida antes de uma flag poder dizer o que toma, e convém a um programa cujos
+
+@ 0 1 0 069c33df6742883a0adab29e5282c9c5
++   entry .posixGreedyClusteringInterpreter   como `posixClusteringInterpreter`, com uma flag que recebe um valor a tomar todas as palavras até à próxima flag

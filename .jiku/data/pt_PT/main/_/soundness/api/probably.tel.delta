@@ -1,0 +1,126 @@
+jiku 2 language
+
+@ 0 5 0 183b0723703818650a7ef5ce61035d8c
++     do Probably (`IndexPlugin`, no jar `probably.plugin`) lista cada objeto `Suite` em
++     `META-INF/services/probably.Suite`, e cada teste em `META-INF/probably/tests`, à medida
++     que compilam, e o executor `fume` descobre as suítes a partir desses índices num
++     classpath construído, conduz cada uma por meio de `Suite#invoke` com um sink de eventos,
++     e renderiza os `TestEvent`s. O componente `events` transporta-os através
+
+@ 0 18 0 01945ad41e62b7cf03c9f451f4ec8010
++     A biblioteca tem sete componentes. `probably.core` (JVM, Scala.js e Scala Native)
++     contém tudo menos `Suite` e o formato de transmissão; `probably.cli` acrescenta
++     `Suite`; `probably.events` acrescenta `Streamer` e `Standalone`, o enquadramento
++     BinTEL do stream de eventos para um host; `probably.diagnosis` (só JVM) acrescenta
++     `Dissector`, o motor que diagnostica uma asserção que falhou, e com ele uma
++     dependência do compilador; `probably.coverage` e `probably.instrument` contêm
++     `Coverage` e `Instrumenter`, com os quais um host conta o que cada teste alcança; e
++     `probably.plugin` (só JVM) é o plugin do compilador, `IndexPlugin`, construído contra o
++     compilador e publicado como um artefacto autónomo, já que um jar de `-Xplugin:` declara
++     exatamente um plugin. `Entry`, `ReportLine`, `Selection`, `Standalone`, `TestEvent` e
++     `TestsMap` não são
++     exportados para o guarda-chuva `soundness`, e são importados de `probably` pelo nome.
++     Tampouco o é `probably.Tag`, cujo nome ali é a tag HTML do honeycomb: escreva
++     `probably.Tag` quando o tipo precisar de ser nomeado (as tags costumam ser escritas como
++     literais `n"…"`). O vocabulário de verificação do hypotenuse — `===`, `!==`, `+/-`,
++     `±`, `Checkable` e `Tolerance` — é reexportado aqui para que `import probably.*`
++     continue a fornecê-lo. Os pacotes de escolhas `harnesses` e `decimalizers` contêm
++     givens que são importados pelo nome, já que `import probably.*` não importa givens.
+
+@ 0 1 0 1df303693fb7342f1176db14f7082d08
++       o plugin do compilador regista cada objeto `Suite` no índice
+
+@ 0 1 0 1652134ebe94f81d0f3dcd287171f1dd
++       que testes um classpath tem sem carregar nem executar nada dele:
+
+@ 0 1 0 1806ebb147ad874b068be5f7764afc03
++       - `META-INF/services/probably.Suite` — cada objeto `Suite`, no layout padrão do
+
+@ 0 2 0 18907c35a477267a1835c83387f7e656
++       - `META-INF/probably/tests/<source>-<hash>` — um ficheiro por fonte, listando cada teste,
++         grupo e suíte, o seu lugar na hierarquia, tipo, apelido, tags e linha, para que um
+
+@ 0 1 0 14469d24d563fe94154d1c5ab7555909
++       `Suite` esteja no classpath da compilação. Ele só escreve numa saída que seja um
+
+@ 0 1 0 0d0b94790ad56c3919874f8a594e6e9e
++       para o modo incremental: as entradas contribuídas pelas fontes que estão a ser
+
+@ 0 1 0 024e273c472648ff1f9bd704ae29f94a
++       ficheiro é escrito num ficheiro temporário único ao seu lado e movido atomicamente para o
+
+@ 0 1 0 0094c2851a38300f0a20e9c35ef2fcaa
++       módulos num único JAR (um assembly, um fat jar) precisa de concatenar os ficheiros sob
+
+@ 0 1 0 0798b08191fda2860eb2e074895ea2de
++ entry .IndexPhase   a fase do plugin que recolhe suítes e testes e escreve os seus índices
+
+@ 0 1 0 15f610aa18b1bca11718e6c193c80b12
++       uma execução de uma só vez. Ela regista:
+
+@ 0 1 0 14899b32632dbd54002a3e704b958f28
++       - cada `object` de nível superior ou aninhado num objeto que estende `Suite`, em
+
+@ 0 1 0 1d30e6971cbf0be408a85b00fcddc963
++ entry .IndexWriter   funde as entradas recolhidas pelo plugin nos ficheiros de índice do diretório de saída
+
+@ 0 1 0 0beb6b2dd2ebbf680c0d7baa3be2adab
++       Não é para uso direto. O índice de suítes é uma sequência de blocos, um por ficheiro-fonte,
+
+@ 0 4 0 1b89bd0ae718d06f14375532d692c1e1
++       linha. Uma fusão descarta os blocos das fontes que estão a ser recompiladas, mantém os
++       outros na sua ordem, e acrescenta os novos; depois escreve um ficheiro temporário único ao
++       lado do destino e move-o atomicamente para o lugar. Com um JAR como saída, nada é escrito.
++   entry .Entry   uma suíte registada e o ficheiro-fonte que a declarou
+
+@ 0 3 0 06c7a95a20b29fa00c69c19b9b3bb9a7
++     entry #sourceFile   o caminho do ficheiro-fonte que a declarou
++   entry .mergeSuites   funde as suítes recolhidas em `META-INF/services/probably.Suite`
++       Saltado por completo se a compilação não encontrou suítes; um ficheiro anterior fica como estava.
+
+@ 0 1 0 10b3268acc0808960d97a612cabaf532
++       Um ficheiro por fonte, nomeado a partir do nome do ficheiro da fonte e dos seis primeiros
+
+@ 0 2 0 15aba6af3880e6a21340bd95315ff898
++       mesmo ficheiro, e encabeçado pelo digest do texto da fonte, que ele recebe com as linhas.
++       Uma fonte que agora não declara nenhum teste tem o seu ficheiro eliminado.
+
+@ 0 1 0 0f0147c753756c85039ad69a88c3566c
++ entry .TestsIndex   o índice estático de testes: as linhas que o plugin escreve, e os registos a partir dos quais elas são escritas
+
+@ 0 1 0 08341f7f3f9e0d0b0adbbbd047c04f36
++       O formato é lido por executores de testes como o fume. Cada ficheiro começa com três linhas,
+
+@ 0 1 0 1d4e125d3923f57a1e1b840c6e5209e5
++       do que os listados. Barras invertidas, tabulações e quebras de linha num campo são
+
+@ 0 2 0 08f2dc80bd8e932f1ac691bcb2682b55
++       possa saber se o texto que ela tem é o texto a que a linha pertence. A versão 3
++       acrescentou-o à versão 2; um leitor que salta as linhas que começam com `#` lê ambas.
+
+@ 0 1 0 0688dc2f70c2d9210a37edecc6d4c203
++       precisa dos ficheiros: `records` aplica a mesma regra a uma unidade de compilação e dá
+
+@ 0 2 0 0de3365a53f3f8950f390e361e29bc97
++   entry .version   a versão do formato do índice, escrita na primeira linha de cada ficheiro
++   entry .hole      o carácter que representa, num nome, uma parte conhecida só em tempo de execução
+
+@ 0 1 0 190bc39570fabc1f19144165c0d09dcf
++       `\*` numa linha do índice.
+
+@ 0 1 0 0708fc406fe40fc5078383557baa0fa7
++       digitado numa linha de comando e um `Testable` sem tópico.
+
+@ 0 3 0 0e84698a607da575133bb127cc549d36
++     entry #start   o deslocamento do seu primeiro carácter no texto da fonte
++     entry #end     o deslocamento do carácter depois do seu último
++     entry #line    a linha do seu primeiro carácter, contada a partir de 1
+
+@ 0 1 0 16249bf2f670857e0591eb8e426c7b01
++         nomes dos grupos, até ao seu próprio, e um `id`, os seis dígitos hexadecimais que
+
+@ 0 1 0 1575edf75bafa44e0e85b01ff1370f36
++     entry #line     a linha do índice que o regista
+
+@ 0 1 0 056f8ee6e58f586e0a8195bab01c8815
++       de cada biblioteca em que é compilado, e concorda com o `Blake3` do Gastronomy.

@@ -511,7 +511,7 @@ jiku 2 language
 +         Lo que usa un diagnóstico que abarca el documento entero.
 +   entry .Workspace   el estado de la sesión tal como lo ve un manejador: documentos abiertos, datos del editor, el cliente
 
-@ 0 163 0 170e1ae86afd85c71c8e83e33d4f2f2d
+@ 0 163 0 07d96c3623e87eb2161bc17d553cddae
 +     entry #documents   las URI de todos los documentos que el editor ha abierto y no ha cerrado
 +     entry #document   una instantánea de un documento abierto por URI, como `TextDocumentItem`, o `Unset`
 +     entry #processId   el id de proceso del editor, si lo comunicó

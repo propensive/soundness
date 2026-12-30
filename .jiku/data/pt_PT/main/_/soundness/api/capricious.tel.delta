@@ -1,11 +1,11 @@
 jiku 2 language
 
-!       código que sorteia dele o carrega no seu conjunto de captura, e é um `Findable`, então é
-!       alcançado como valor contextual. É criado por `stochastic` ou `Seed#stochastic` a partir
-!       da `Randomization` no escopo, ou alcançado pelo nome como `Random.global` ou
-!       `Random.secure`.
 @ 0 4 0 1a80195af42f9ffd0924dba4eece3f62
-+       código que sorteia dele carrega-o no seu conjunto de captura, e é um `Findable`, então é
-+       alcançado como valor contextual. É criado por `stochastic` ou `Seed#stochastic` a partir
-+       da `Randomization` no âmbito, ou alcançado pelo nome como `Random.global` ou
++       código que sorteia dele carrega-o no seu conjunto de captura, e ele é alcançado como
++       valor contextual. É criado por `stochastic` ou `Seed#stochastic` a partir da
++       `Randomization` no âmbito, ou alcançado pelo nome como `Random.global` ou
 +       `Random.secure`.
+
+@ 0 2 0 1de467f6be582a481858ee3d7ce3ebae
++       `stochastic` precisa de um no âmbito, e os givens do pacote `randomization` são as
++       escolhas predefinidas, cada um importado por nome.

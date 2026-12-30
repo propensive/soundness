@@ -492,7 +492,7 @@ jiku 2 language
 +         覆盖整个文档的诊断使用它。
 +   entry .Workspace   处理函数所见的会话状态：已打开的文档、编辑器的详情、客户端
 
-@ 0 187 0 0109487a11fce214055be8ab93170a45
+@ 0 187 0 134e9cf915376d9103579404dfcc1d1c
 +     entry #documents   编辑器已打开且未关闭的每个文档的 URI
 +     entry #document   按 URI 得到的已打开文档的快照，以 `TextDocumentItem` 表示，或为 `Unset`
 +     entry #processId   编辑器的进程 id（如果报告了）

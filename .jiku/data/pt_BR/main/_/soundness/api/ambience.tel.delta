@@ -12,8 +12,13 @@ jiku 2 language
 +       `System.load`. `javaBaseSystem` pergunta à plataforma; um `System` que nada diz sobre
 +       eles tem um processador, nenhum hostname e nenhuma média de carga.
 
-@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
+@ 0 31 0 1110f4505ee36c88128cd84890c0adb3
 +   entry .os   o sistema operacional em execução, decodificado da propriedade `os.name`
++       `System.os` lê `os.name` do `System` em escopo e o decodifica como `Os`, de modo que um
++       programa casa com `Os.MacOs` em vez de com as muitas grafias que a propriedade assume.
++       Entra em pânico, em vez de lançar um erro, se a propriedade não estiver definida, como fazem
++       as leituras tipadas de propriedades; uma verificação tolerante é
++       `system(t"os.name").let(_.as[Os])`.
 +   entry .processors   quantos processadores o programa pode usar, segundo o `System` em escopo
 +   entry .load   a média de carga do último minuto, ou `Unset` onde o `System` não conhece nenhuma
 +       A média, no último minuto, de quantos processos estavam em execução ou esperando para
@@ -36,11 +41,6 @@ jiku 2 language
 +   entry #processors   quantos processadores o programa pode usar: `1` a menos que o sistema diga outra coisa
 +   entry #hostname   o nome pelo qual a máquina atende, como texto: `Unset` a menos que o sistema diga outra coisa
 +   entry #load   a média de carga do último minuto: `Unset` a menos que o sistema diga outra coisa
-+       `System.os` lê `os.name` do `System` em escopo e o decodifica como `Os`, de modo que um
-+       programa casa com `Os.MacOs` em vez de com as muitas grafias que a propriedade assume.
-+       Entra em pânico, em vez de lançar um erro, se a propriedade não estiver definida, como fazem
-+       as leituras tipadas de propriedades; uma verificação tolerante é
-+       `system(t"os.name").let(_.as[Os])`.
 +   entry .architecture   a arquitetura do processador em execução, decodificada da propriedade `os.arch`
 +       `System.architecture` lê `os.arch` e o decodifica como `Architecture`, `Arm(64)` para
 +       `aarch64` ou `arm64`. Entra em pânico se a propriedade não estiver definida.

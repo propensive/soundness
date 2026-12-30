@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 5 0 12f19754ef9c95500eadfcf2fce81adb
++       (`Erasure`), o atomizador (`Degustation`) e a sua saída (`ScalaAtom`, `ScalaReference`,
++       `ScalaMethod`).
++       Compila para a JVM, Scala.js e Scala Native; nada nele toca um sistema de ficheiros.
++     - `degustation.core` — `Inspection`, a face do sistema de ficheiros: ficheiros `.tasty` e
++       diretórios de classpath lidos pelo backend de sistema de ficheiros de galilei, jars por
+
+% 0 5 0 1f0fa95943bbf40a04a70f64e8fc8052
+
+@ 0 1 0 18db95e1f4dc9cbc1532d12e934de0a3
++       `@targetName` é compilada sob esse nome; e uma classe Java tem o nome que o seu ficheiro lhe
+
+@ 0 1 0 1b87d4e25ff3c10b083b78f727e23b2d
++       aqui pode saber, então o seu nome é o de um membro da classe à sua volta.
+
+@ 0 6 0 0308676c33e0c87e0d0363ba20097833
++     entry #scope   o âmbito do ficheiro de onde a classe foi lida; `Unset` para uma classe Java ou sintética
++     entry #java   se a classe foi lida de um ficheiro de classe em vez de TASTy
++     entry #address   o endereço da definição da classe no seu âmbito; `-1` para uma classe sem TASTy
++     entry #local   se a classe é local a um termo, onde nenhum nome a encontra
++     entry #binary   o nome que o ficheiro de uma classe Java lhe dá, como `java.util.Map$Entry`; `Unset` para uma classe Scala
++     entry #pkg   o pacote em que a classe está: o dono da sua classe de nível superior
+
+@ 0 1 0 13c0b248b6f006ac188c9adf408dfc27
++         dessa classe, que termina em cifrão, se estiver num objeto (`verona.Feud$.Truce`).
+
+@ 0 1 0 03708b96afbe25a81f3578d2edb6790c
++       - Um parâmetro de tipo ou um tipo abstrato é aquilo para o qual o seu limite superior é
+
+@ 0 1 0 09d7543103005c5d11b3f08244b5f69a
++       - Um construtor é nomeado `<init>`, e o seu resultado é a sua classe, escrita como seria um
+
+@ 0 1 0 0eb1613dd3bd37c41751db9a14ea89cf
++       - Uma cláusula de parâmetros de tipo não tem lugar num descritor.
+
+@ 0 2 0 086de94927a462c61670e21060c64e22
++         uma classe aninhada numa classe também recebe primeiro a instância envolvente, que
++         não é escrita aqui; `Degustation.methods` acrescenta-a.
+
+@ 0 1 0 0f67f1e7ec8065b11f97989cae71d58b
++         acontece com cada método que tem corpo —, recebe os parâmetros da função depois dos
+
+@ 0 2 0 1396567f52d74cfe04ce89116534b12b
++   entry .methods   cada método dos ficheiros `.tasty` de um módulo como a JVM o tem, ao lado da sua chave e da sua assinatura apagada
++       A tabela que leva do que um ficheiro de classe, um depurador ou uma ferramenta de
+
+@ 0 3 0 1bda0ae79a447b33185707fbe175e0d4
++       para num método privado como em qualquer outro; a chave de um método privado é a que
++       o seu átomo teria. Há uma linha para cada método declarado numa classe, trait ou
++       objeto dos ficheiros, em qualquer profundidade, para cada construtor de uma classe, e
+
+@ 0 1 0 0349b70d22b9015115711f615a4b2853
++       o que nunca é compilado num método próprio (qualquer outro método inline, uma macro,
+
+@ 0 1 0 006cc59aef5f23100aed257f48d75e76
++ entry .ScalaAtom   um átomo da disciplina Scala, antes do hash: chave, classe, codificação canónica, referências e assinatura
+
+@ 0 2 0 126d828799220ea016e501abf16ede7c
++       incluído o alvo —, para que as ferramentas que precisam de dizer umas às outras a qual
++       sobrecarga se referem tenham um único texto em que concordar. `Erasure#signature` define-a.
+
+@ 0 1 0 10710ceef421b1010bbf814f286dafb4
++   entry #signature   a assinatura apagada de um método, depois do seu `@targetName` entre colchetes, se tiver um; `Unset` para qualquer outro átomo
+
+@ 0 1 0 02411cfdc37b47ea03280100f82d7033
++ entry .ScalaMethod   um método como a JVM o tem, ao lado da sua chave e da sua assinatura apagada
+
+@ 0 1 0 05fa3dbe5fef4d78185bef6ba2759291
++       ficheiro de classe tem, e portanto o que um depurador ou uma ferramenta de cobertura
+
+@ 0 2 0 1c8bbd113d46a8560102c1f2f7873595
++   entry #name   o nome do método nessa classe: o seu `@targetName` se tiver um, operadores codificados, `<init>` para um construtor
++   entry #descriptor   o seu descritor JVM
+
+@ 0 1 0 14774c21a4fd10881572b921de5eb283
++   entry #signature   a sua assinatura apagada, como `ScalaAtom#signature` a tem
+
+@ 0 1 0 15c6bb88edb305611c7992753fbcdae2
++   entry .methods   os métodos dos ficheiros `.tasty` nomeados como a JVM os tem: `Degustation.methods` sobre ficheiros em disco

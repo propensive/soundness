@@ -938,7 +938,7 @@ jiku 2 language
 +           l'index de lignes du document dans son état actuel : un `Lsp.Lines` pur, qui peut
 +           quitter le gestionnaire
 
-@ 0 32 0 0d9075afb57799b00edb12c4a88c706a
+@ 0 32 0 16ccb77bf6047cef0dd96f8d2ae6f293
 +       detail
 +           Un import de `dynamicAccess.dynamicJson` permet d'y accéder ; `#capabilities` lit les
 +           recoins dont un serveur a le plus souvent besoin.

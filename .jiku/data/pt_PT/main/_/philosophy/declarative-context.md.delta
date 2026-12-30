@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 088b7ece754d9e4f098f5683369eba83
++ Uma ferramenta mantém a abordagem honesta. Quando falta um given necessário, importar
++ `explainMissingContext` transforma o seco "no implicit found" do compilador num diagnóstico:
++ ele procura no classpath as instâncias que *satisfariam* a busca e nomeia os imports que as
++ fornecem, de modo que a resposta a um contexto ausente é um import de uma linha, e não uma
++ sessão de arqueologia.

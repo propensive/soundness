@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 14 0 1a478bb7a23a0663040beea049ea655f
++ column  Kategorie
++ column  Was sie ist
++ column  Was getan wird
++ row  0  unklassifiziert: es ist keine Begründung vermerkt  triagieren; diese Kategorie muss null erreichen
++ row  1  ein Mangel des Compilers: der Compiler hat, was er braucht, und nutzt es nicht oder nutzt es falsch  eine Reproduktion in `rep/` mit einem Urteil in `rep/STATUS.md`; der Escape wartet auf Proscala
++ row  2  durchdachte Unsicherheit auf niedriger Ebene, hinter einer API, die sicher ist  behalten und eine wiederholte Form in ein einziges Gateway falten
++ row  3  unsound: der Escape verbirgt etwas, das ein Aufrufer falsch machen kann  ein Bug: ein Issue, ein fehlschlagender Test und ein Fix vor allem anderen
++ row  4  ein Fehler im Entwurf einer API  die API ändern, mit einem Migrationseintrag
++ row  5  eine Nahtstelle zu unsicherem Code, der nicht unserer ist: das JDK, die Standardbibliothek  behalten, hinter einem Gateway je Nahtstelle
++ row  6  eine Lücke in der Sprache: der Checker hat nach seinen Regeln recht, und kein Typ kann sagen, was wahr ist  eine Reproduktion und eine Beschreibung des Features, das sie schließen würde
++ row  7  veraltet: der Code kompiliert ohne ihn  löschen
++ row  8  nicht unsicher: er wird gezählt, und nichts wird überstimmt  ein geprüftes Gateway, das der Zensus dann einmal zählt
++ row  9  Testgerüst: ein Test baut absichtlich einen unsicheren Zustand oder umgeht sein Harness  ein gemeinsamer Test-Helfer, oder mit seiner Begründung behalten
++ row  10  falsch etikettierte Purity: eine Deklaration an anderer Stelle sagt pur, wo sie erfasst, oder erfassend, wo sie pur ist  die Deklaration korrigieren; die Escapes stromabwärts davon verschwinden dann
+
+@ 0 4 0 15d06f04367816310b4c298bb59be3ce
++ Kategorie 10 ist ein Fehler in einer API und wird von Kategorie 4 getrennt gehalten, weil ihre
++ Escapes nicht dort sind, wo ihre Ursache ist. Für eine falsche Deklaration wird bei jeder
++ Verwendung bezahlt, daher werden die Stellen der Deklaration zugerechnet, und es ist die
++ Deklaration, die korrigiert wird. „Falsch etikettierte Purity“ unten nennt die Formen und wie
++ sie gefunden werden.
+
+@ 0 35 0 06d5ba697607984c0a1d1e7fc8e849aa
++ column  Kategorie
++ column  Bedeutung
++ row  `abstract-storage`  6  ein abstrakter `Storage`-Typ kann kein `^` tragen
++ row  `aliased-graph`  2  veränderliche Knoten, die über mehrere Referenzen erreichbar sind: ein verketteter oder geteilter Graph
++ row  `aliased-read`  4  ein Array, das gelesen wird, während ein anderer exklusiver Empfänger seinen Eigentümer hält
++ row  `ambient-strategy`  8  eine ambiente Fehlerstrategie, pur per Entwurf
++ row  `anon-fresh-field`  1  ein frisch typisiertes Feld in einem anonymen Template verbirgt seine Capability
++ row  `borrowing-stateful`  1  eine zustandsbehaftete Instanz, die mit `new` erzeugt wurde, kann kein umschließendes `this` leihen
++ row  `by-name-capture`  6  ein By-Name-Parameter kann nicht in einer Capture-Menge benannt werden (`safety-10`)
++ row  `by-name-receiver`  1  ein By-Name-Argument erfasst den Empfänger des Aufrufs, an den es übergeben wird
++ row  `chain-bridge`  4  eine lazy `Chain`, aus einem Stream, einem Iterator oder einem Cursor erzeugt, deren Typ eine pure Chain ist
++ row  `chain-cell`  2  das Memo einer lazy `Chain`-Zelle
++ row  `closure-capture`  1  ein Exklusives, das von einer Closure oder einem lokalen `def` erfasst wird, liest sich als nur lesbar zurück
++ row  `construction-fresh`  1  die frische Capability, die eine Instanz darstellt, an ihrer Factory gewaschen
++ row  `cursor-snapshot`  2  der Schnappschuss eines Parsers vom Puffer seines Cursors
++ row  `erased-evidence`  8  Evidenz zur Kompilierzeit ohne Laufzeitinhalt, mit einem erased Wert gebaut
++ row  `field-fresh-param`  1  ein Feld, dessen Typ eine frische Parameter-Capability erwähnt
++ row  `fresh-in-lambda`  1  ein frisches Ergebnis, das innerhalb eines Lambdas oder eines `try` erzeugt wird
++ row  `hidden-state`  10  veränderlicher Zustand in einer Klasse, die nicht als `Mutable` oder `Stateful` deklariert ist: ihr Typ sagt, sie habe keinen (`safety-1`)
++ row  `identity`  8  eine Referenz, die nach Identität verglichen wird: der Cast gibt `Universal.eq` nur seinen Operanden
++ row  `iterator-inner`  6  der innere Iterator von `Iterator.flatMap`: kein Feld darf eine frische Capability halten
++ row  `java-boundary`  5  ein Array, das zu einer Java-API hin oder von ihr her übergeht, die rohe Arrays nimmt oder zurückgibt
++ row  `live-view`  4  eine pur typisierte Sicht auf lebendigen, erfassenden Zustand
++ row  `memo`  2  ein Wert, der einmal berechnet und behalten wird: das Schreiben ändert nichts, was ein Aufrufer beobachten kann
++ row  `pump-overlap`  4  eine Pumpe konsumiert ihr Ziel, das danach erneut gelesen wird
++ row  `quote-wall`  6  ein Capture, das ein Quote oder einen Splice überquert
++ row  `registry-lifetime`  4  ein Handle, das in einer Registry gehalten wird, die so lange lebt wie die Anwendung
++ row  `sealed-capture`  10  ein Wert, der eine Capability erfasst und einen puren Typ erhält, damit ein Halter puren Typs ihn behalten darf
++ row  `specialized-interface`  6  ein spezialisierter Trait kann nicht `Mutable` sein
++ row  `stdio-readonly`  4  ein Writer, der über eine nur lesbare Referenz auf die Standard-Streams gehalten wird
++ row  `stdlib-boundary`  5  der Iterator der Standardbibliothek, für eine API der Standardbibliothek oder des JDK erzeugt
++ row  `synchronized`  2  Zustand, der über Threads hinweg unter einem Lock, einem Atomic oder einem Volatile geteilt wird
++ row  `test-harness`  9  Gerüst in einem Test und nicht das Verhalten einer Bibliothek
++ row  `transfer`  4  eine Ressource, die in eine Aufgabe verschoben wurde und die ihr vorheriger Eigentümer konsumiert hat
++ row  `type-identity`  8  ein Cast zwischen Typen, die ein Test als denselben erwiesen hat: keine Capture-Menge ändert sich
+
+@ 0 1 0 08b91c99fa9aa5d00d320f7cbd1d48cc
++ ## Falsch etikettierte Purity
+
+@ 0 8 0 063b81cb2b97c72c0521cd0ccac8bc66
++ - **Die Escapes danach gruppieren, was sie speisen.** Mehrere `unsafeAssumePure`-Argumente für
++   denselben Parameter oder im selben Feld gespeichert weisen auf diese Deklaration und nicht auf
++   die Aufrufer.
++ - **Das andere Etikett ausprobieren.** Ändern Sie die Deklaration in einer Arbeitskopie und zählen
++   Sie die Escapes, ohne die die abhängigen Module dann kompilieren (`etc/sweep-escapes.py` misst
++   genau das); ein Etikett, dessen Korrektur viele freisetzt, ist falsch gesetzt.
++ - **Die Behauptungen von Purity direkt prüfen.** Jedes `extends caps.Pure`, jeder pure Pfeil in
++   einer öffentlichen Signatur und jede Capability-Klasse ist eine Behauptung; prüfen Sie sie gegen
++   die Felder und die Rümpfe, ob ein Escape in der Nähe ist oder nicht.

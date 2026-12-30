@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 0a89f251d3f638e01c6eb6cd9cd340fa
+
+@ 0 1 0 09a263679f2dcd441145edfb8a3de2b4
++ 30 Aralık 2026'da, 0.86.0'dan bu yana 12 pull request ile yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.87.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 3 0 096b7be9fc9afcff1fbfa5c6da97e26f
++ - Soundness, Proscala 1.13.1 ile derlenir; onun yakalama denetleyicisi, üst düzey bir tanımın bir yetenek nesnesine başvuramayacağını ve üyeleri böyle bir nesneye başvuran bir nesnenin ya da sınıfın bunu `uses` ile belirtmesini şart koşar. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `soundness.Online`, `soundness.Supervisor` ve `soundness.Watcher`, dışa aktardıkları türlerin tür takma adlarıdır; `soundness.threads`, `supervisors`, `unsupervised` ve `watchers` ise ne kullandıklarını bildiren nesnelerdir; bu yüzden bunlardan birinden bir `Threading` içe aktaran bir nesne, yakalama denetiminden geçen kodda `uses soundness.threads` der. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - Deponun kökü, kullanılmayan ya da başka yere ait olan şeylerden arındırıldı, konuşmalar başka bir depoya taşındı ve bir tasdikin dışarıda bıraktığı yollar `etc/ci/inputs` içinde listelenir; bundan hiçbir kütüphane etkilenmez. ([#2956](https://github.com/propensive/soundness/pull/2956), [#2960](https://github.com/propensive/soundness/pull/2960), [#2961](https://github.com/propensive/soundness/pull/2961))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 7 0 17ad87b44b17d3b401ac4460aa2d1c3a
++ - Bir `List` üzerindeki eşleme, kapsayıcılık açısından denetlenir: companion nesnesi `Nil` ile `::`'un bütün durumlar olduğunu bildirir; bu yüzden `list match` için `.absolve` gerekmez ve bir durumu dışarıda bırakan bir eşleme, dışarıda bıraktığı durumla birlikte bildirilir. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `Atomic[Long]#since(_ + 1)` ve benzerleri, makronun başarısız olduğu yerde, hücreden daha dar bir işlenen için derlenir. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - `Heap.limit`, [eşzamanlılık](../soundness/modules/concurrency.md) için `Heap.used`'ın yanında, yığın belleğin büyüyebileceği en üst sınırdır ya da VM'in sınır koymadığı yerde `Unset`'tir. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `System.processors`, `System.load` ve `System.hostname`, `System.os` gibi, kapsamdaki `System` tarafından yanıtlanır; böylece bir test, [ortamda](../soundness/modules/environment.md) herhangi bir büyüklükteki bir makineyi tarif edebilir. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `Stdio`'nun, standart çıktınınkinden ayrı olarak, standart hata için bir terminal yeteneği vardır: `errTermcap`; böylece birine yazdırılan metin ötekine göre biçemlendirilmez. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Frontier, eksik bir bağlamsal değer için given'ları bütün sınıf yolunun TASTy'sinden önerir: herhangi bir Scala 3 kütüphanesinden, herhangi bir türün açık given'ları; önceden, artık kaldırılmış olan `beneficence.Findable`'ın alt türleri için bir eklentinin yazdığı bir dizini okuyordu. ([#2964](https://github.com/propensive/soundness/pull/2964))
++ - `Givens(classpath)` bu dizini bir araca verir: her açık given'ı, bir tür sınıfına ait olanları ve bir türe ait olanları; her birini, bir içe aktarmasının adlandırdığı yolla. ([#2984](https://github.com/propensive/soundness/pull/2984))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI ve sistem
+
+@ 0 4 0 0ac882633633f86c12abbc98a05d2b04
++ - Bir komutun argümanları üzerindeki `operands`, bir [komut satırı uygulaması](../soundness/modules/cli.md) için, ne bir bayrak ne de bir bayrağın değeri olanları verir ve bir bayrak yalnızca bildirdiği sözcükleri alır: her geçişinde bir tane ya da `variadic` olduğu yerde sonraki bayrağa kadarki her sözcük. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - `posixInterpreter` ve `posixClusteringInterpreter` her bayrağı bildirildiği gibi okur; `posixGreedyInterpreter` ve `posixGreedyClusteringInterpreter` ise bir bayrağın sonrakine kadarki her sözcüğü aldığı önceki okuyuşu korur. ([#2963](https://github.com/propensive/soundness/pull/2963))
++ - Bir [daemon](../soundness/modules/daemons.md), bir çağrı sürmekteyken boşta olduğu gerekçesiyle çıkmaz ve altı saatlik sınırı, `ethereal.idle` JVM özelliğiyle saniye cinsinden ayarlanabilir. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Bir komutun `merged` biçimi, [süreçler](../soundness/modules/processes.md) için, standart hatasını standart çıktısında, yazıldıkları sırayla taşır. ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Bilim
+
+@ 0 7 0 18c8228b7a8b2ef71704210eb7f25ca0
++ - `Double` matrislerinde `determinant`, `inverse`, `solve` ve `rank`, minörlere göre açılım yaptıkları yerde, ilkel bir dizi üzerinde kısmi pivotlamalı eleme kullanır: 10×10'luk bir determinant, 16 ms sürdüğü yerde 170 ns; 8×8'lik bir ters matris ise 1,5 ms sürdüğü yerde 330 ns sürer; [matematik](../soundness/modules/mathematics.md) içinde. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - Sekiz sütundan geniş matrislerin çarpımı ve her devrik alma, satırlar boyunca ilerler: 512×512'lik bir çarpım, 128 ms sürdüğü yerde 27 ms sürer. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - `Matrix#rank`, yuvarlamanın bir sıfırdan geriye bırakabileceğinden büyük olmayan bir pivotu yok sayar; bu yüzden diğerlerinin tam olmayan bir toplamı olan bir satır içeren bir matris artık tam ranklı değildir. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - Bir `Double` matrisinin `determinant`, `inverse` ya da `solve` sonucu, önceki sonucundan son basamaklarda farklı olabilir ve bu metotlar ile `rank`, `inline`'dır; öteki öğe türleri eskisi gibi hesaplanır. ([#2982](https://github.com/propensive/soundness/pull/2982))
++ - `performanceTuning.simdLinearAlgebra` ve `simdPermits.permitReassociation` içe aktarıldığında, `Double`'ların `dot`, `norm` ve matris-vektör çarpımı işlemleri, [SIMD](../soundness/modules/simd.md) ile, vektör vektör toplanır; uzun vektörlerde yaklaşık iki kat hızlıdır. ([#2986](https://github.com/propensive/soundness/pull/2986))
++ - `Region.spanning` ve `Slate.spanning`, bir Phalanx döngüsünün üzerinde çalışması için, herhangi bir ilkel türün dizisinin bir kesitinden, örneğin tek bir dizi olarak tutulan bir tablonun bir satırından, bir pencere oluşturur. ([#2986](https://github.com/propensive/soundness/pull/2986))
++ - Bir kıyaslama modülü, Mosquito'nun vektörlerini ve matrislerini EJML, Commons Math, JOML ve düz bir döngüyle karşılaştırarak ölçer. ([#2981](https://github.com/propensive/soundness/pull/2981))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Test
+
+@ 0 5 0 0b2829099a1965ff11b24c5a97c7ccec
++ - Süitleri ve testleri dizinleyen derleyici eklentisi, `dev.propensive:beneficence-plugin` yerine `dev.propensive:probably-plugin` olarak yayımlanır ve Beneficence kütüphanesi kaldırılmıştır; yazdığı dosyalar, [test](../soundness/modules/testing.md) için, değişmemiştir. ([#2965](https://github.com/propensive/soundness/pull/2965))
++ - Bir kaynağın testlerinin her dizini, metninin BLAKE3 özetini kaydeder ve `TestsIndex.records`, türlendirilmiş bir derleme biriminin bildirdiklerini sırasıyla verir: süitlerini, gruplarını ve testlerini; her birini adlarıyla, kimliğiyle ve kapsadığı alanla. ([#2984](https://github.com/propensive/soundness/pull/2984))
++ - Bir süit `object`'inin kökünde yer alan ve kendi kimliği olmayan bir test ya da grup, süiti boş bırakıldığı yerde, süitin türetilmiş kimliği altında dizinlenir. ([#2984](https://github.com/propensive/soundness/pull/2984))
++ - Gövdesi, bir görevi başlatan `Threading` gibi, kendi dışında oluşturulmuş bir yeteneği kullanan bir test `check` ile biter, çünkü bir `assert` yazıldığı yerden daha sonra çalıştırılabilir; `Suite.main` ise ne kullandıklarını bildiren süitleri alır. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - Bir kıyaslamanın nerede ölçülebileceğini belirten enum olan `sedentary.Platform`, `sedentary.Backend` olarak yeniden adlandırıldı. ([#2980](https://github.com/propensive/soundness/pull/2980))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 8 0 1404ff70d5390350075d3803cd682296
++ - `Scalac.Interactive`, bir düzenleyici için, elde tutulan bir derleyici üzerinde bir oturumdur: [derleyici](../soundness/modules/compiler.md) ile, her seferinde tek bir kaynağı türlendirir ve türlendirmeden sonra durur, diğerleri ona göre türlendirilsin diye her kaynağın türlendirilmiş ağacını saklar ve başka bir iş parçacığından durdurulabilir. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - Etkileşimli bir oturum, bir kaynağı ya da bir kaynağın bir parçasını türlendirmeden ayrıştırır; zaten türlendirilmiş bir kaynağın içindeki bir yerde bir ağacı türlendirir; ve derleyicinin üstündeki bir katmanda yüklenmiş, ayrıştırılmış bir ağacı türlendirilmeden önce değiştirebilen bir çözümlemeye soru sorar. ([#2987](https://github.com/propensive/soundness/pull/2987))
++ - `Compiler.Notice`, derleyicinin `related` yerlerini ve her biri bir başlık ile onu gerçekleştiren düzenlemelerden oluşan `fixes` değerlerini taşır; `Scalac.Loading.layered` ise derleyiciyi bir kez, bir aracın çözümlemesini de onun yükleyicisinin bir çocuğu olarak yükler. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Bir [dil sunucusu](../soundness/modules/lsp.md), işleyicisi olmayan bir isteği `MethodNotFound` ile yanıtlar, her isteği kendi görevinde karşılar, `$/cancelRequest` geldiğinde bir isteği iptal eder, türlü ilerleme bildirir ve istemcisine soru sorup yanıtı bekleyebilir. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Bir dil sunucusunun yeteneklerine, `initialize` geldiğinde türlü bir `ClientCapabilities`'ten yola çıkılarak karar verilebilir; bir değişiklik konumların yanı sıra ofsetler olarak da verilir; ve dışarıda bırakılmış yük alanları, her biri varsayılan olarak `Unset` olmak üzere, modellenmiştir. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - `ScalaAtom`'da bir metodun silinmiş `signature`'ı bulunur ve `Degustation.methods`, her metodun sınıfını, JVM adını ve tanımlayıcısını sınıf dosyalarındaki biçimiyle verir. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - Bir [hata ayıklayıcı](../soundness/modules/debugging.md), bir kesme noktasının kaynağını yoluyla eşleştirir, bir ifadeyi seçilmiş olan çerçevede değerlendirir, derlenmeyen bir ifade için derleyicinin iletisini bildirir ve `launch` için JVM seçenekleri, argümanlar, bir dizin ve bir ortam, `attach` için de bir sınıf yolu alır. ([#2980](https://github.com/propensive/soundness/pull/2980))
++ - [Vurgulanmış bir kaynağın](../soundness/modules/syntax-highlighting.md) bir `Token`'ının bir `sort`'u (`Val`, `Def`, `Parameter`, `Class`, `Given`, …) ve bir `qualities` kümesi (`Lazy`, `Inline`, `Erased`, `Deprecated`, …) vardır; `SourceCode.tokenized` ve `SourceCode.typechecked` ise çağıranın zaten elinde olan ağaçlardan vurgulama yapar. ([#2980](https://github.com/propensive/soundness/pull/2980))

@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 2 0 11329c169244998516bd1e96b84c5730
++ row  `posixGreedyInterpreter`  como `posixInterpreter`, com uma flag a tomar como os seus valores todas as palavras até à próxima flag
++ row  `posixGreedyClusteringInterpreter`  como `posixClusteringInterpreter`, com uma flag a tomar como os seus valores todas as palavras até à próxima flag
+
+@ 0 1 0 130d7c171b3628d001412e07ad6bf059
++ row  `variadic`  `false`  se a flag toma todas as palavras que a seguem, até à próxima flag
+
+@ 0 1 0 105097ca9f6cf1e21f0f32a932c6c0ac
++ a --tag b`. Uma flag `variadic` toma todas as palavras que a seguem, até à próxima flag ou um
+
+@ 0 1 0 181c7e464799f04f0c0bdb34db535438
++ Um *operando* é um argumento que não é nem uma flag nem o valor de uma: os ficheiros que `cp`
+
+@ 0 1 0 1f400d907b9f2b9003fb98c5d90ee365
++ `operands`, sobre uma lista de argumentos, dá aqueles de entre eles que não são de nenhuma flag:
+
+@ 0 2 0 016a888f09c782a91a1c193473ac2aaf
++ Tanto `run --fail-fast Lear Hamlet` como `run Lear --limit 10 Hamlet` executam `Lear` e
++ `Hamlet`. Os operandos podem ficar antes, entre ou depois das flags, e cada palavra depois de um
+
+@ 0 2 0 01a7a9326f88531b1366fbd31fc677f6
++ Só se sabe que uma flag toma um valor depois de ela ter sido lida, porque uma flag é declarada onde
++ é lida, e não num schema. Assim, um comando lê primeiro as suas flags, e pede os seus
+
+@ 0 1 0 06d832e3bc22052b09ce7f542a95ab1b
++ dão a cada flag que toma um valor todas as palavras até à próxima flag, como quer que ela tenha

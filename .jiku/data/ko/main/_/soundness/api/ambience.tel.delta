@@ -12,8 +12,12 @@ jiku 2 language
 +       `System.load`가 그것입니다. `javaBaseSystem`은 플랫폼에 묻습니다. 이들에 대해 아무것도
 +       말하지 않는 `System`은 프로세서가 하나이고, 호스트 이름도 부하 평균도 없습니다.
 
-@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
+@ 0 31 0 1110f4505ee36c88128cd84890c0adb3
 +   entry .os   `os.name` 속성에서 디코딩한, 실행 중인 운영 체제
++       `System.os`는 스코프 안의 `System`에서 `os.name`을 읽어 `Os`로 디코딩하므로,
++       프로그램은 그 속성이 취하는 여러 철자 대신 `Os.MacOs`에 대해 매칭합니다. 타입이 있는
++       속성 읽기가 그렇듯, 속성이 정의되지 않았으면 오류를 발생시키는 대신 패닉합니다.
++       관대한 검사는 `system(t"os.name").let(_.as[Os])`입니다.
 +   entry .processors   스코프 안의 `System`이 알고 있는, 프로그램이 사용할 수 있는 프로세서의 수
 +   entry .load   지난 1분의 부하 평균, `System`이 그것을 모르면 `Unset`
 +       지난 1분 동안 실행 중이거나 실행을 기다린 프로세스 수의 평균입니다.
@@ -37,10 +41,6 @@ jiku 2 language
 +   entry #processors   프로그램이 사용할 수 있는 프로세서의 수: 시스템이 달리 말하지 않으면 `1`
 +   entry #hostname   텍스트로 된, 머신이 불리는 이름: 시스템이 달리 말하지 않으면 `Unset`
 +   entry #load   지난 1분의 부하 평균: 시스템이 달리 말하지 않으면 `Unset`
-+       `System.os`는 스코프 안의 `System`에서 `os.name`을 읽어 `Os`로 디코딩하므로,
-+       프로그램은 그 속성이 취하는 여러 철자 대신 `Os.MacOs`에 대해 매칭합니다. 타입이 있는
-+       속성 읽기가 그렇듯, 속성이 정의되지 않았으면 오류를 발생시키는 대신 패닉합니다.
-+       관대한 검사는 `system(t"os.name").let(_.as[Os])`입니다.
 +   entry .architecture   `os.arch` 속성에서 디코딩한, 실행 중인 프로세서 아키텍처
 +       `System.architecture`는 `os.arch`를 읽어 `Architecture`로 디코딩하며, `aarch64`나
 +       `arm64`는 `Arm(64)`가 됩니다. 속성이 정의되지 않았으면 패닉합니다.
