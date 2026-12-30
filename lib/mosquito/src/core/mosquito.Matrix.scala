@@ -270,27 +270,60 @@ object Matrix:
         var row = 0
 
         while row < rowCount do
-          var column = 0
+          // Each element of a small result is summed by itself. Each row of a large one is
+          // built up as a sum of multiples of rows of the right operand, so that every inner
+          // loop runs along a row of each array, and none down a column of the right
+          // operand, which is a new line of the cache at every step once the matrix is large.
+          // Either way the terms of each sum are added in the same order.
+          if columns2 <= 8 then
+            var column = 0
 
-          while column < columns2 do
-            var sum: result =
-              mosquito.internal.times[element, rightElement, result]
-                ( lefts.readUnchecked(inner*row), rights.readUnchecked(column) )
+            while column < columns2 do
+              var sum: result =
+                mosquito.internal.times[element, rightElement, result]
+                  ( lefts.readUnchecked(inner*row), rights.readUnchecked(column) )
+
+              var k = 1
+
+              while k < inner do
+                sum =
+                  mosquito.internal.plus[result, result, result]
+                    ( sum,
+                      mosquito.internal.times[element, rightElement, result]
+                        ( lefts.readUnchecked(inner*row + k),
+                          rights.readUnchecked(columns2*k + column) ) )
+
+                k += 1
+
+              array(columns2*row + column) = sum
+              column += 1
+          else
+            val first = lefts.readUnchecked(inner*row)
+            var column = 0
+
+            while column < columns2 do
+              array(columns2*row + column) =
+                mosquito.internal.times[element, rightElement, result]
+                  ( first, rights.readUnchecked(column) )
+
+              column += 1
 
             var k = 1
 
             while k < inner do
-              sum =
-                mosquito.internal.plus[result, result, result]
-                  ( sum,
-                    mosquito.internal.times[element, rightElement, result]
-                      ( lefts.readUnchecked(inner*row + k),
-                        rights.readUnchecked(columns2*k + column) ) )
+              val factor = lefts.readUnchecked(inner*row + k)
+              column = 0
+
+              while column < columns2 do
+                array(columns2*row + column) =
+                  mosquito.internal.plus[result, result, result]
+                    ( array(columns2*row + column),
+                      mosquito.internal.times[element, rightElement, result]
+                        ( factor, rights.readUnchecked(columns2*k + column) ) )
+
+                column += 1
 
               k += 1
-
-            array(columns2*row + column) = sum
-            column += 1
 
           row += 1
 
@@ -424,6 +457,259 @@ object Matrix:
                 Universal.cast[element](tuple.productElement(column)) )
 
 
+  // Elimination over doubles, which `determinant`, `inverse`, `solve` and `rank` come to for
+  // a matrix of them. Each works on a copy of the elements, row by row, and takes for the
+  // pivot of each column its element of the greatest magnitude.
+  private[mosquito] def doubleDeterminant(elements: Array[Double]^{}, size: Int): Double =
+    inline def at(index: Int): Double = elements.readUnchecked(index)
+
+    if size == 1 then at(0)
+    else if size == 2 then at(0)*at(3) - at(1)*at(2)
+    else if size == 3 then
+      at(0)*(at(4)*at(8) - at(5)*at(7)) - at(1)*(at(3)*at(8) - at(5)*at(6)) +
+        at(2)*(at(3)*at(7) - at(4)*at(6))
+    else
+      val work: scala.Array[Double]^ = Array.thaw(elements).raw
+      var result = 1.0
+      var column = 0
+
+      while column < size && !result.coincides(0.0) do
+        val pivot = pivotRow(work, size, size, column, column)
+
+        if pivot != column then
+          exchange(work, size, column, pivot, column)
+          result = -result
+
+        val divisor = work(size*column + column)
+        result *= divisor
+
+        if !divisor.coincides(0.0) then
+          var row = column + 1
+
+          while row < size do
+            reduce(work, size, row, column, work(size*row + column)/divisor, column + 1)
+            row += 1
+
+        column += 1
+
+      // A zero is given as it is written, and not as the negation of one.
+      result + 0.0
+
+  // The row, from `from` down, whose element in a column has the greatest magnitude.
+  private def pivotRow
+    ( work: scala.Array[Double]^, rows: Int, width: Int, column: Int, from: Int )
+  :   Int =
+
+    var pivot = from
+    var greatest = math.abs(work(width*from + column))
+    var row = from + 1
+
+    while row < rows do
+      val magnitude = math.abs(work(width*row + column))
+
+      if magnitude > greatest then
+        greatest = magnitude
+        pivot = row
+
+      row += 1
+
+    pivot
+
+  private def exchange(work: scala.Array[Double]^, width: Int, first: Int, second: Int, from: Int)
+  :   Unit =
+
+    var index = from
+
+    while index < width do
+      val swap = work(width*first + index)
+      work(width*first + index) = work(width*second + index)
+      work(width*second + index) = swap
+      index += 1
+
+  // Takes a multiple of one row from another, from a column on.
+  private def reduce
+    ( work: scala.Array[Double]^, width: Int, row: Int, pivot: Int, factor: Double, from: Int )
+  :   Unit =
+
+    var index = from
+
+    while index < width do
+      work(width*row + index) = work(width*row + index) - factor*work(width*pivot + index)
+      index += 1
+
+  // The matrix and the right-hand side are eliminated together, as one array whose rows are
+  // each one longer than the matrix's.
+  private[mosquito] def doubleSolution
+    ( elements: Array[Double]^{}, rhs: Array[Double]^{}, size: Int )
+  :   Optional[Array[Double]^{}] =
+
+    val width = size + 1
+    val work: scala.Array[Double]^ = new scala.Array[Double](size*width)
+    var row = 0
+
+    while row < size do
+      var column = 0
+
+      while column < size do
+        work(width*row + column) = elements.readUnchecked(size*row + column)
+        column += 1
+
+      work(width*row + size) = rhs.readUnchecked(row)
+      row += 1
+
+    var singular = false
+    var column = 0
+
+    while column < size && !singular do
+      val pivot = pivotRow(work, size, width, column, column)
+      if pivot != column then exchange(work, width, column, pivot, column)
+      val divisor = work(width*column + column)
+
+      if divisor.coincides(0.0) then singular = true
+      else
+        row = column + 1
+
+        while row < size do
+          reduce(work, width, row, column, work(width*row + column)/divisor, column + 1)
+          row += 1
+
+        column += 1
+
+    if singular then Unset
+    else
+      Array.build[Double](size): solution =>
+        var last = size - 1
+
+        while last >= 0 do
+          var total = work(width*last + size)
+          var index = last + 1
+
+          while index < size do
+            total -= work(width*last + index)*solution(index)
+            index += 1
+
+          solution(last) = total/work(width*last + last)
+          last -= 1
+
+  // The matrix is eliminated beside an identity matrix, in one array whose rows are each
+  // twice as long as the matrix's, until the matrix's half is the identity; the other half is
+  // then its inverse.
+  //
+  // A matrix of up to three dimensions is inverted from its minors instead, each divided by
+  // the determinant: that is quicker for so few, and is exact wherever the divisions are.
+  private[mosquito] def doubleInverse(elements: Array[Double]^{}, size: Int)
+  :   Optional[Array[Double]^{}] =
+
+    if size <= 3 then smallInverse(elements, size) else eliminatedInverse(elements, size)
+
+  private def smallInverse(elements: Array[Double]^{}, size: Int): Optional[Array[Double]^{}] =
+    inline def at(index: Int): Double = elements.readUnchecked(index)
+    val determinant = doubleDeterminant(elements, size)
+
+    if determinant.coincides(0.0) then Unset
+    else if size == 1 then Array.build[Double](1)(_(0) = 1.0/determinant)
+    else if size == 2 then
+      Array.build[Double](4): inverse =>
+        inverse(0) = at(3)/determinant
+        inverse(1) = (0.0 - at(1))/determinant
+        inverse(2) = (0.0 - at(2))/determinant
+        inverse(3) = at(0)/determinant
+    else
+      Array.build[Double](9): inverse =>
+        inverse(0) = (at(4)*at(8) - at(5)*at(7))/determinant
+        inverse(1) = (at(2)*at(7) - at(1)*at(8))/determinant
+        inverse(2) = (at(1)*at(5) - at(2)*at(4))/determinant
+        inverse(3) = (at(5)*at(6) - at(3)*at(8))/determinant
+        inverse(4) = (at(0)*at(8) - at(2)*at(6))/determinant
+        inverse(5) = (at(2)*at(3) - at(0)*at(5))/determinant
+        inverse(6) = (at(3)*at(7) - at(4)*at(6))/determinant
+        inverse(7) = (at(1)*at(6) - at(0)*at(7))/determinant
+        inverse(8) = (at(0)*at(4) - at(1)*at(3))/determinant
+
+  private def eliminatedInverse(elements: Array[Double]^{}, size: Int)
+  :   Optional[Array[Double]^{}] =
+
+    val width = 2*size
+    val work: scala.Array[Double]^ = new scala.Array[Double](size*width)
+    var row = 0
+
+    while row < size do
+      var column = 0
+
+      while column < size do
+        work(width*row + column) = elements.readUnchecked(size*row + column)
+        column += 1
+
+      work(width*row + size + row) = 1.0
+      row += 1
+
+    var singular = false
+    var column = 0
+
+    while column < size && !singular do
+      val pivot = pivotRow(work, size, width, column, column)
+      if pivot != column then exchange(work, width, column, pivot, column)
+      val divisor = work(width*column + column)
+
+      if divisor.coincides(0.0) then singular = true
+      else
+        var index = column
+
+        while index < width do
+          work(width*column + index) = work(width*column + index)/divisor
+          index += 1
+
+        row = 0
+
+        while row < size do
+          if row != column then reduce(work, width, row, column, work(width*row + column), column)
+          row += 1
+
+        column += 1
+
+    if singular then Unset
+    else
+      Array.build[Double](size*size): inverse =>
+        var index = 0
+
+        while index < size*size do
+          inverse(index) = work(width*(index/size) + size + index%size)
+          index += 1
+
+  // A pivot counts only if it is more than rounding could have left of a zero: more than
+  // sixteen times the least difference between doubles near the greatest element, for each
+  // row or column of the larger dimension.
+  private[mosquito] def doubleRank(elements: Array[Double]^{}, rows: Int, columns: Int): Int =
+    val work: scala.Array[Double]^ = Array.thaw(elements).raw
+    var greatest = 0.0
+    var index = 0
+
+    while index < rows*columns do
+      greatest = math.max(greatest, math.abs(work(index)))
+      index += 1
+
+    val threshold = 16.0*math.max(rows, columns)*2.220446049250313e-16*greatest
+    var rank = 0
+    var column = 0
+
+    while column < columns && rank < rows do
+      val pivot = pivotRow(work, rows, columns, column, rank)
+
+      if math.abs(work(columns*pivot + column)) > threshold then
+        if pivot != rank then exchange(work, columns, rank, pivot, column)
+        val divisor = work(columns*rank + column)
+        var row = rank + 1
+
+        while row < rows do
+          reduce(work, columns, row, rank, work(columns*row + column)/divisor, column)
+          row += 1
+
+        rank += 1
+
+      column += 1
+
+    rank
+
   private def laplaceExpansion[element]
     ( elements:      Array[element]^{},
       dimension:     Int,
@@ -478,7 +764,26 @@ object Matrix:
 
 
   extension [element, n <: Int](matrix: Matrix[element, n, n])
-    def determinant
+    // A matrix of doubles is eliminated, which takes a number of steps which grows as the
+    // cube of its size; any other is expanded by minors, which needs no division, and so
+    // suits elements which have none, but takes a number of steps which grows as the
+    // factorial of its size. Which it is to be is known where the method is called.
+    inline def determinant
+      ( using multiplication: element is Multiplicable by element to element,
+              addition:       element is Addable by element to element,
+              subtraction:    element is Subtractable by element to element )
+    :   element =
+
+      summonFrom:
+        case doubles: (`element` =:= Double) =>
+          doubles.flip
+            ( Matrix.doubleDeterminant
+                ( doubles.substituteCo[[item] =>> Array[item]^{}](matrix.elements), matrix.rows ) )
+
+        case _ =>
+          matrix.expandedDeterminant
+
+    private[mosquito] def expandedDeterminant
       ( using multiplication: element is Multiplicable by element to element,
               addition:       element is Addable by element to element,
               subtraction:    element is Subtractable by element to element )
@@ -530,7 +835,34 @@ object Matrix:
       if (row + column) % 2 == 0 then minorValue else zeroic.zero - minorValue
 
 
-    def solve(rhs: Vector[element, n])
+    // Equations in doubles are eliminated with the greatest element of each column as its
+    // pivot, which keeps what rounding has lost from growing, and in arithmetic on doubles
+    // themselves; any others with the first which is not zero, which is as good as any where
+    // the arithmetic is exact.
+    inline def solve(rhs: Vector[element, n])
+      ( using zeroic:         element is Zeroic,
+              discernible:    element is Discernible,
+              subtraction:    element is Subtractable by element to element,
+              multiplication: element is Multiplicable by element to element,
+              divisible:      element is Divisible by element to element,
+              classTag:       ClassTag[element] )
+    :   Optional[Vector[element, n]] =
+
+      summonFrom:
+        case doubles: (`element` =:= Double) =>
+          Matrix.doubleSolution
+            ( doubles.substituteCo[[item] =>> Array[item]^{}](matrix.elements),
+              doubles.substituteCo[[item] =>> Array[item]^{}](rhs.data),
+              matrix.rows )
+
+          . let: solution =>
+              new Vector[element, n]
+                ( doubles.flip.substituteCo[[item] =>> Array[item]^{}](solution) )
+
+        case _ =>
+          matrix.exactSolution(rhs)
+
+    private[mosquito] def exactSolution(rhs: Vector[element, n])
       ( using zeroic:         element is Zeroic,
               discernible:    element is Discernible,
               subtraction:    element is Subtractable by element to element,
@@ -658,7 +990,33 @@ object Matrix:
         new Matrix[element, n, n](dimension, dimension, resultElements)
 
 
-    def inverse
+    // As `determinant`: a matrix of doubles is inverted by elimination, and any other from
+    // its minors.
+    inline def inverse
+      ( using multiplication: element is Multiplicable by element to element,
+              addition:       element is Addable by element to element,
+              subtraction:    element is Subtractable by element to element,
+              divisible:      element is Divisible by element to element,
+              zeroic:         element is Zeroic,
+              discernible:    element is Discernible,
+              classTag:       ClassTag[element] )
+    :   Optional[Matrix[element, n, n]] =
+
+      summonFrom:
+        case doubles: (`element` =:= Double) =>
+          Matrix.doubleInverse
+            ( doubles.substituteCo[[item] =>> Array[item]^{}](matrix.elements), matrix.rows )
+
+          . let: inverted =>
+              new Matrix[element, n, n]
+                ( matrix.rows,
+                  matrix.rows,
+                  doubles.flip.substituteCo[[item] =>> Array[item]^{}](inverted) )
+
+        case _ =>
+          matrix.expandedInverse
+
+    private[mosquito] def expandedInverse
       ( using multiplication: element is Multiplicable by element to element,
               addition:       element is Addable by element to element,
               subtraction:    element is Subtractable by element to element,
@@ -883,17 +1241,32 @@ class Matrix[element, rows <: Int, columns <: Int]
       slice(from, step, count)
 
   inline def transpose(using ClassTag[element]): Matrix[element, columns, rows] =
+    // A tile of the matrix at a time: a transposition reads along rows and writes down
+    // columns, and down a column of a large matrix every write is to a new line of the
+    // cache, unless the columns are short enough for their lines to stay in it.
     val arr = Array.build[element](rows*columns): array =>
-      var row = 0
+      var top = 0
 
-      while row < rows do
-        var col = 0
+      while top < rows do
+        val bottom = math.min(top + 32, rows)
+        var left = 0
 
-        while col < columns do
-          array(rows*col + row) = elements.readUnchecked(columns*row + col)
-          col += 1
+        while left < columns do
+          val right = math.min(left + 32, columns)
+          var row = top
 
-        row += 1
+          while row < bottom do
+            var col = left
+
+            while col < right do
+              array(rows*col + row) = elements.readUnchecked(columns*row + col)
+              col += 1
+
+            row += 1
+
+          left = right
+
+        top = bottom
 
     new Matrix[element, columns, rows](columns, rows, arr)
 
@@ -950,7 +1323,26 @@ class Matrix[element, rows <: Int, columns <: Int]
     sum.sqrt
 
 
-  def rank
+  // The rank of a matrix of doubles counts the pivots which are more than rounding could
+  // have left of a zero: a row which is a sum of others is not eliminated to zeros exactly.
+  // Any other matrix is taken to have exact arithmetic, in which a pivot is whatever is not
+  // zero.
+  inline def rank
+    ( using zeroic:         element is Zeroic,
+            discernible:    element is Discernible,
+            subtraction:    element is Subtractable by element to element,
+            multiplication: element is Multiplicable by element to element,
+            divisible:      element is Divisible by element to element )
+  :   Int =
+
+    summonFrom:
+      case doubles: (`element` =:= Double) =>
+        Matrix.doubleRank(doubles.substituteCo[[item] =>> Array[item]^{}](elements), rows, columns)
+
+      case _ =>
+        exactRank
+
+  private[mosquito] def exactRank
     ( using zeroic:         element is Zeroic,
             discernible:    element is Discernible,
             subtraction:    element is Subtractable by element to element,

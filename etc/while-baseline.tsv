@@ -138,7 +138,7 @@ lib/metamorphose/src/core/metamorphose.Permutation.scala	1	0	0
 lib/monotonous/src/core/monotonous.Alphabet.scala	5	13	1
 lib/monotonous/src/core/monotonous.Deserializable.scala	0	6	7
 lib/monotonous/src/core/monotonous.Serializable.scala	6	0	0
-lib/mosquito/src/core/mosquito.Matrix.scala	52	40	0
+lib/mosquito/src/core/mosquito.Matrix.scala	77	49	0
 lib/mosquito/src/core/mosquito.internal.scala	14	25	0
 lib/murmuration/src/core/murmuration.Inclusive.scala	1	1	0
 lib/murmuration/src/core/murmuration.Iterator.scala	13	0	0
