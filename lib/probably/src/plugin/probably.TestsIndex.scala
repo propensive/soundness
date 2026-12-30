@@ -75,8 +75,127 @@ import dotty.tools.dotc.*, ast.tpd, core.*, Constants.*, Contexts.*, Flags.*, Na
 // and `<spread>` is `spread` for a test declared over axes, whose cells only a run enumerates.
 //
 // A test's id is not recorded, because it follows from the names: see `probably.Test.Id#id`.
+//
+// Each file is headed by three lines: `# probably tests <version>`; `# source: <path>`, the
+// source as the compiler was given it; and `# digest: <hex>`, the BLAKE3 digest of the source's
+// text as UTF-8, in 64 lower-case hex digits, so that a tool which shows a test at its line
+// knows which text the line is of. The third is what version 3 added to version 2.
+//
+// The same survey is there for a tool which has a typed tree of its own, a presentation
+// compiler above all: `records` gives a source's suites, groups and tests as values, each with
+// its extent in the source, and the lines above are those values written out.
 object TestsIndex:
-  val version: Int = 2
+  val version: Int = 3
+
+  // What stands in a name for a part which is only known at runtime: a substitution in
+  // `m"…"`, or the whole of a name which is not a literal. It is written `\*` in a line.
+  val hole: Char = '\u0000'
+
+  // Where a declaration is in its source: the offsets of its first character and of the one
+  // after its last, in the characters of the source's text, and the line of the first, counted
+  // from 1. A test's is that of the application which declares it, `test(m"…")`, without its
+  // body or its assertion; a group's is the whole `suite(m"…")` block, and a suite's the whole
+  // class.
+  final case class Extent(start: Int, end: Int, line: Int)
+
+  // Where a declaration belongs: the id of its suite, if that is known where it is written;
+  // the method whose `Testable` parameter it hangs from, if it is not placed from a suite's
+  // root; and the names of the groups between that root, or that method, and the declaration.
+  final case class Place(topic: Option[String], method: Option[String], path: List[String])
+
+  // One thing a source declares. A suite, a group and a test each have their names from the
+  // root — the suite's title, the groups' names and their own — and the six hex digits they
+  // are known by (`probably.Test.Id#id`), where those follow from this source alone: where the
+  // declaration is placed from the root of a suite which this source declares, and no name
+  // among them has a hole. They are the names and the id of the suite run on its own: within
+  // another suite which invokes it, both are headed by that suite's.
+  enum Record:
+    // A suite: the full name of its class, its id (given, or derived from its title) and its
+    // title.
+    case Suite
+      ( name:   String,
+        topic:  Option[String],
+        title:  String,
+        id:     Option[String],
+        extent: Option[Extent] )
+
+    // A `suite(…)` block.
+    case Group
+      ( place:   Place,
+        name:    String,
+        moniker: Option[String],
+        names:   Option[List[String]],
+        id:      Option[String],
+        extent:  Option[Extent] )
+
+    // A test, a benchmark, a stress test or a profile: `kind` is `check`, `bench`, `stress`
+    // or `profile`, and `spread` says that it is declared over axes.
+    case Test
+      ( place:   Place,
+        kind:    String,
+        name:    String,
+        moniker: Option[String],
+        tags:    List[String],
+        spread:  Boolean,
+        names:   Option[List[String]],
+        id:      Option[String],
+        extent:  Option[Extent] )
+
+    // A suite invoked from within another, by the full name of its class.
+    case Nest(place: Place, suite: String, extent: Option[Extent])
+
+    // A call of a method which takes a `Testable`, and so may declare tests where it is called.
+    case Call(place: Place, method: String, extent: Option[Extent])
+
+    // An `impromptu` block: a place with more tests than a source says.
+    case Open(place: Place, extent: Option[Extent])
+
+    def extent: Option[Extent]
+
+    // The line of the index which records this.
+    def line: String =
+      def position: String = String.valueOf(extent.map(_.line).getOrElse(0)).nn
+
+      def fields(place: Place): List[String] =
+        List
+          ( escape(place.topic.getOrElse("")),
+            escape(place.method.getOrElse("")),
+            place.path.map(segment).mkString("/") )
+
+      val all: List[String] = this match
+        case Suite(name, topic, title, _, _) =>
+          List("suite", escape(name), escape(topic.getOrElse("")), escape(title), position)
+
+        case Group(place, name, moniker, _, _, _) =>
+          "group" :: fields(place) ::: List(escape(name), escape(moniker.getOrElse("")), position)
+
+        case Test(place, kind, name, moniker, tags, spread, _, _, _) =>
+          "test" :: fields(place) ::: List
+            ( kind,
+              escape(name),
+              escape(moniker.getOrElse("")),
+              escape(tags.mkString(",")),
+              position,
+              if spread then "spread" else "" )
+
+        case Nest(place, suite, _) =>
+          "nest" :: fields(place) ::: List(escape(suite), position)
+
+        case Call(place, method, _) =>
+          "call" :: fields(place) ::: List(escape(method), position)
+
+        case Open(place, _) =>
+          "open" :: fields(place) ::: List(position)
+
+      all.mkString("\t")
+
+  // `probably.Test.Id#id`: the low 24 bits, in hex, of the hash of a name with the sum of the
+  // hashes of the names of everything it is within.
+  private def identify(above: List[String], name: String): Option[String] =
+    if (name :: above).exists(_.indexOf(hole) >= 0) then None else
+      def hash(text: String): Int = scala.Universal.hashCode(text)
+      val sum: Int = above.foldLeft(0) { (sum, name) => sum + hash(name) }
+      Some(String.format("%06x", Int.box((sum ^ hash(name)) & 0xffffff)).nn)
 
   // `probably.Suite.derive`: the id of a suite which is declared by its title alone.
   private def derive(title: String): String =
@@ -96,14 +215,7 @@ object TestsIndex:
     ( topic: Option[String], impromptu: Boolean, method: Option[String], path: List[String] ):
 
     def child(segment: String): Frame = copy(path = path :+ segment)
-
-    def fields: List[String] =
-      List
-        ( escape(topic.getOrElse("")),
-          escape(method.getOrElse("")),
-          path.map(segment).mkString("/") )
-
-  private val hole: Char = '\u0000'
+    def place: Place = Place(topic, method, path)
 
   private def escape(text: String): String =
     val builder = new StringBuilder
@@ -225,15 +337,35 @@ object TestsIndex:
 
   private val Identifier = "n\"([^\"]*)\"".r
 
-  // Indexes one compilation unit, returning its lines.
+  // Indexes one compilation unit, returning its lines, and reporting as errors a suite's id
+  // which could not be typed on a command line, and a `Testable` with no topic: this is what
+  // the plugin's phase calls.
   def index(unit: CompilationUnit, testable: Symbol, suite: Symbol)(using Context): List[String] =
+    survey(unit, testable, suite, true).map(_.line)
+
+  // What a typed compilation unit declares, in the order it is written: for a tool which has
+  // a typed tree and is not the plugin, such as a presentation compiler with the text of an
+  // editor. The rule is the plugin's own, and nothing is reported. There is nothing where
+  // Probably is not on the compiler's classpath.
+  def records(unit: CompilationUnit)(using Context): List[Record] =
+    val suite = getClassIfDefined("probably.Suite")
+    val testable = getClassIfDefined("probably.Testable")
+    if !suite.exists || !testable.exists then Nil else survey(unit, testable, suite, false)
+
+  private def survey(unit: CompilationUnit, testable: Symbol, suite: Symbol, strict: Boolean)
+    ( using Context )
+  :   List[Record] =
+
     val message: Symbol = getClassIfDefined("fulminate.Message")
     val codepoint: Symbol = getClassIfDefined("digression.Codepoint")
-    val lines: mutable.Buffer[String] = mutable.Buffer()
+    val records: mutable.Buffer[Record] = mutable.Buffer()
     val frames: mutable.HashMap[Symbol, Frame] = mutable.HashMap()
 
     // The ids of the suite classes of this unit, given or derived.
     val suites: mutable.HashMap[Symbol, String] = mutable.HashMap()
+
+    // The titles of the suites of this unit, by their ids.
+    val titles: mutable.HashMap[String, String] = mutable.HashMap()
     val content: String = unit.source.textContent
     val topicName: TypeName = typeName("Topic")
 
@@ -242,12 +374,17 @@ object TestsIndex:
       then content.substring(tree.span.start, tree.span.end).nn
       else ""
 
-    def line(tree: tpd.Tree): String =
-      if tree.span.exists
-      then String.valueOf((unit.source.offsetToLine(tree.span.start) + 1)).nn
-      else "0"
+    def extent(tree: tpd.Tree): Option[Extent] =
+      if !tree.span.exists || tree.source != unit.source then None else
+        val line = unit.source.offsetToLine(tree.span.start) + 1
+        Some(Extent(tree.span.start, tree.span.end, line))
 
-    def emit(fields: String*): Unit = lines += fields.mkString("\t")
+    // The names above a declaration, from its suite's title, where they are known here.
+    def above(frame: Frame): Option[List[String]] =
+      if frame.method.nonEmpty then None
+      else frame.topic.flatMap(titles.get).map(_ :: frame.path)
+
+    def optional(text: String): Option[String] = if text.isEmpty then None else Some(text)
 
     def strip(tree: tpd.Tree): tpd.Tree = tree match
       case tpd.Inlined(_, Nil, expansion) => strip(expansion)
@@ -309,10 +446,19 @@ object TestsIndex:
             val (topic, impromptu) = topicOf(argument.tpe)
 
             // A suite's own `Testable`: with a derived id, the topic does not say which suite,
-            // but the member is selected from one.
+            // but the member is selected from one: from `this` in a class, as a selection, and
+            // in an object as an identifier whose type has the object for its prefix.
             def owner: Option[String] = strip(argument) match
-              case tpd.Select(qualifier, _) => suites.get(qualifier.tpe.widen.classSymbol)
-              case _                        => None
+              case tpd.Select(qualifier, _) =>
+                suites.get(qualifier.tpe.widen.classSymbol)
+
+              case identifier: tpd.Ident =>
+                identifier.tpe match
+                  case reference: TermRef => suites.get(reference.prefix.widen.classSymbol)
+                  case _                  => None
+
+              case _ =>
+                None
 
             if symbol.exists && symbol.maybeOwner == suite &&
               scala.Universal.toString(symbol.name) == "testable"
@@ -379,15 +525,15 @@ object TestsIndex:
 
       . getOrElse("")
 
-    def tagsOf(pairs: List[(Symbol, tpd.Tree)]): String =
+    def tagsOf(pairs: List[(Symbol, tpd.Tree)]): List[String] =
       pairs.collectFirst:
         case (parameter, argument)
           if parameter.info.isRepeatedParam &&
             parameter.info.argInfos.headOption.exists(named(_, "Tag")) =>
 
-          Identifier.findAllMatchIn(source(written(argument))).map(_.group(1).nn).mkString(",")
+          Identifier.findAllMatchIn(source(written(argument))).map(_.group(1).nn).toList
 
-      . getOrElse("")
+      . getOrElse(Nil)
 
     def kindOf(method: Symbol): String =
       val owner = scala.Universal.toString(method.owner.fullName)
@@ -435,7 +581,7 @@ object TestsIndex:
               String.valueOf(hole).nn
 
           stated.foreach: id =>
-            if !Admissible.matches(id) then
+            if strict && !Admissible.matches(id) then
               report.error
                 ( s"the suite id \"$id\" must be a letter or `_` followed by letters, digits, " +
                   "`_` or `-`, so that it can be typed on a command line",
@@ -444,15 +590,13 @@ object TestsIndex:
           val topic: Option[String] =
             stated.orElse(if title.contains(hole) then None else Some(derive(title)))
 
-          topic.foreach: id => suites(tree.symbol) = id
+          topic.foreach: id =>
+            suites(tree.symbol) = id
+            titles(id) = title
 
           if tree.symbol.is(Module) && tree.symbol.isStatic then
-            emit
-              ( "suite",
-                escape(path(tree.symbol)),
-                escape(topic.getOrElse("")),
-                escape(title),
-                line(tree) )
+            records +=
+              Record.Suite(path(tree.symbol), topic, title, identify(Nil, title), extent(tree))
 
           within(Some(Frame(topic, false, None, Nil)))(traverseChildren(tree))
 
@@ -465,7 +609,8 @@ object TestsIndex:
             case Some(parameter) =>
               // A `Testable` with no topic satisfies no declaration, so one written in this
               // method would silently take whichever `Testable` the enclosing scope has.
-              if !parameter.info.widen.member(topicName).info.isInstanceOf[TypeAlias] then
+              if strict && !parameter.info.widen.member(topicName).info.isInstanceOf[TypeAlias]
+              then
                 report.error
                   ( "this Testable has no topic, so a test declared in this method would not be " +
                     "declared for it: write `Testable of \"<the suite's name>\"`, or " +
@@ -522,16 +667,21 @@ object TestsIndex:
 
             val frame2: Frame =
               if impromptu then
-                if !frame.impromptu then emit(("open" :: frame.fields ::: List(line(tree)))*)
+                if !frame.impromptu then records += Record.Open(frame.place, extent(tree))
                 frame.copy(impromptu = true)
               else
                 val name = nameOf(paired)
-                val moniker = monikerOf(paired)
+                val outer = above(frame)
 
                 if !frame.impromptu then
-                  emit
-                    ( ("group" :: frame.fields :::
-                      List(escape(name), escape(moniker), line(tree)))* )
+                  records +=
+                    Record.Group
+                      ( frame.place,
+                        name,
+                        optional(monikerOf(paired)),
+                        outer.map(_ :+ name),
+                        outer.flatMap(identify(_, name)),
+                        extent(tree) )
 
                 frame.child(name)
 
@@ -546,17 +696,22 @@ object TestsIndex:
 
               val axial = spread || scala.Universal.toString(method.name) == "over"
               spread = false
+              val name = nameOf(all)
+              val outer = above(frame)
 
-              emit
-                ( ("test" :: frame.fields ::: List
-                    ( kindOf(method),
-                      escape(nameOf(all)),
-                      escape(monikerOf(all)),
-                      escape(tagsOf(all)),
-                      line(tree),
-                      if axial then "spread" else "" ))* )
+              records +=
+                Record.Test
+                  ( frame.place,
+                    kindOf(method),
+                    name,
+                    optional(monikerOf(all)),
+                    tagsOf(all),
+                    axial,
+                    outer.map(_ :+ name),
+                    outer.flatMap(identify(_, name)),
+                    extent(tree) )
             else if !scala.Universal.toString(method.name).contains("$default$") then
-              emit(("call" :: frame.fields ::: List(escape(path(method)), line(tree)))*)
+              records += Record.Call(frame.place, path(method), extent(tree))
 
           case _ =>
             if method.exists && scala.Universal.toString(method.name) == "apply" &&
@@ -567,7 +722,7 @@ object TestsIndex:
                   val invoked: String = path(qualifier.tpe.widen.classSymbol)
 
                   lexical.filter(!_.impromptu).foreach: frame =>
-                    emit(("nest" :: frame.fields ::: List(escape(invoked), line(tree)))*)
+                    records += Record.Nest(frame.place, invoked, extent(tree))
 
                 case _ =>
                   ()
@@ -591,4 +746,4 @@ object TestsIndex:
           else traverse(argument)
 
     traverser.traverse(unit.tpdTree)
-    lines.toList
+    records.toList

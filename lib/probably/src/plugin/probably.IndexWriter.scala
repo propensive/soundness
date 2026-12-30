@@ -66,14 +66,18 @@ object IndexWriter:
 
   // The index of tests, one file per source file under `META-INF/probably/tests`, named from
   // the source so that no two modules of an assembly write the same entry: unlike the index
-  // above it needs no rule to merge it. A source which declares nothing has no file.
-  def writeTests(collected: collection.Map[String, List[String]])(using Context): Unit =
+  // above it needs no rule to merge it. A source which declares nothing has no file. Each
+  // source comes with the digest of its text, which heads its file.
+  def writeTests(collected: collection.Map[String, (String, List[String])])(using Context)
+  :   Unit =
+
     val outputRoot = outputRootOrNull
     if outputRoot == null then return
 
     val testsDir = new File(new File(new File(outputRoot, "META-INF"), "probably"), "tests")
 
-    collected.foreach: (source, lines) =>
+    collected.foreach: (source, indexed) =>
+      val (stamp, lines) = indexed
       val digest = java.security.MessageDigest.getInstance("SHA-256").nn
       val hash = digest.digest(source.getBytes(StandardCharsets.UTF_8)).nn
       val hex = hash.take(6).map { byte => String.format("%02x", Byte.box(byte)).nn }.mkString
@@ -93,6 +97,8 @@ object IndexWriter:
           writer.write("# probably tests " + TestsIndex.version)
           writer.newLine()
           writer.write(SourcePrefix + source)
+          writer.newLine()
+          writer.write("# digest: " + stamp)
           writer.newLine()
 
           lines.foreach: line =>
