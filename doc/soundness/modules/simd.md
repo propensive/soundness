@@ -740,6 +740,19 @@ The loop reads only what was lent, and does not move the cursor. A `Slate`, the 
 is given for its output, is taken into a loop in the same way, as `slate.simd(space)`, and
 can be stored into; a `Region` cannot.
 
+A window need not be of bytes, nor of the whole of its array. `Region.spanning` makes one of
+an array of any primitive type, and of a stretch of it if it is given the offsets the stretch
+begins at and ends before; `Slate.spanning` does the same of an array which may be written.
+Offsets which lie outside the array are brought within it. A row of a table of numbers which
+is held as one array, four to a row, is read so:
+
+```scala
+val table: Array[Int]^{} = Array.tabulate(12)(index => index*index)
+
+val second: Int = Region.spanning[Int, Int](table, 4, 8): region =>
+  range => region.simd(range)(_.total)
+```
+
 Bytes which are not on the heap are a collection too. An `Offheap` is a view of bytes
 wherever they lie: those of a [file which is mapped into memory](filesystem.md), above all. A
 loop takes one as it takes an array of bytes, and reads it in place, without copying any of it

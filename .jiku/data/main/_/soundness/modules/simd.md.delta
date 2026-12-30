@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 2 0 0 15b84d697d63e62d181c4477e49d74b8
++ A window need not be of bytes, nor of the whole of its array. `Region.spanning` makes one of
++ an array of any primitive type, and of a stretch of it if it is given the offsets the stretch
++ begins at and ends before; `Slate.spanning` does the same of an array which may be written.
++ Offsets which lie outside the array are brought within it. A row of a table of numbers which
++ is held as one array, four to a row, is read so:
++
++ ```scala
++ val table: Array[Int]^{} = Array.tabulate(12)(index => index*index)
++
++ val second: Int = Region.spanning[Int, Int](table, 4, 8): region =>
++   range => region.simd(range)(_.total)
++ ```
++

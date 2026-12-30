@@ -89,9 +89,24 @@ object Region:
                        (Interval in region.type) ->{caps.any, region} result )
   :   result =
 
+    spanning[element, result](array, 0, array.length)(lambda)
+
+  // A stretch of such an array as a region: the elements from `offset` up to `limit`, each
+  // clamped to the array's own extent, as `over` clamps them, so that the interval is in
+  // range whatever is asked for. A row of a matrix which is held as one array is such a
+  // stretch.
+  inline def spanning[element <: AnyVal, result]
+    ( array: Array[element]^{caps.any.rd}, offset: Int, limit: Int )
+    ( inline lambda: (region: Region[Array[element]^{}]^{caps.any.rd}) =>
+                       (Interval in region.type) ->{caps.any, region} result )
+  :   result =
+
+    val size = array.length
+    val start = offset.max(0).min(size)
+    val end = limit.max(start).min(size)
     // [java-boundary] the region is read, never written, and the array is not retained
     val region: Region[Array[element]^{}] = scala.Universal.cast[AnyRef](Array.unsafeJvm(array))
-    lambda(region)(scala.Universal.cast[Interval in region.type](Interval.zerary(0, array.length)))
+    lambda(region)(scala.Universal.cast[Interval in region.type](Interval.zerary(start, end)))
 
   extension [medium](region: Region[medium]^{caps.any.rd})(using addressable: medium is Addressable)
     // Total: only branded ordinals are accepted, and only the trusted combinators produce them.

@@ -68,9 +68,19 @@ object Slate:
     ( inline lambda: (slate: Slate[Array[element]^{}]) => (Interval in slate.type) => result )
   :   result =
 
+    spanning[element, result](array, 0, array.length)(lambda)
+
+  // A stretch of an exclusive array as a slate: the writable twin of `Region.spanning` with
+  // an offset and a limit, clamped as it clamps them.
+  inline def spanning[element <: AnyVal, result](array: Array[element]^, offset: Int, limit: Int)
+    ( inline lambda: (slate: Slate[Array[element]^{}]) => (Interval in slate.type) => result )
+  :   result =
+
     val size = array.length
+    val start = offset.max(0).min(size)
+    val end = limit.max(start).min(size)
     val slate: Slate[Array[element]^{}] = scala.Universal.cast[AnyRef](array.raw)
-    lambda(slate)(scala.Universal.cast[Interval in slate.type](Interval.zerary(0, size)))
+    lambda(slate)(scala.Universal.cast[Interval in slate.type](Interval.zerary(start, end)))
 
   extension [medium](slate: Slate[medium])(using addressable: medium is Addressable)
     inline def update(index: Ordinal in slate.type, operand: addressable.Operand): Unit =
