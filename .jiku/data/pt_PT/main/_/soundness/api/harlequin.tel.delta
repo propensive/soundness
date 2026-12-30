@@ -1,0 +1,19 @@
+jiku 2 language
+
+!         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. Um `#meta` presente é
+!         mostrado como `｢Meta｣` sem seu tipo, já que renderizar uma `Syntax` precisa de um
+!         contexto `Syntax.Imports` que a inspeção não pode fornecer; um papel presente, como `｢Binding｣`
+!         ou `｢Usage｣`.
+@ 0 6 0 19d530a3bfc2859101c9f14913efa5e1
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. Um `#meta` presente é
++         mostrado como `｢Meta｣` sem o seu tipo, já que renderizar uma `Syntax` precisa de um
++         contexto `Syntax.Imports` que a inspeção não pode fornecer; um papel presente, como `｢Binding｣`
++         ou `｢Usage｣`.
+
+!   entry #classes   as classes CSS de um token: seu acento, e seu papel se ele tiver um
+!       `classes(accent, role)` é uma `ClassList` com o nome do acento em minúsculas (`keyword`,
+!       `term`, `typal`, …) e, para um identificador de termo ou de tipo, `binding`, `usage` ou `capture`.
+@ 0 5 0 1461220afefc558e1f5e07fee7d06017
++   entry #classes   as classes CSS de um token: o seu acento, e o seu papel se ele tiver um
++       `classes(accent, role)` é uma `ClassList` com o nome do acento em minúsculas (`keyword`,
++       `term`, `typal`, …) e, para um identificador de termo ou de tipo, `binding`, `usage` ou `capture`.

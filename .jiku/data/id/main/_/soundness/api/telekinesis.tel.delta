@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 070595dfae590aa9159cc93a092667f6
++       `Context[value]()` adalah penyimpanan dengan satu slot per sesi, yang dibaca dan ditulis
++       di bawah given `Session`: `context()` adalah `Optional[value]` untuk sesi saat ini, dan
++       `context() = value` mengaturnya. Begitulah keadaan di sisi server (login, keranjang
++       belanja) dipertahankan di sepanjang permintaan, dengan kunci berupa `Session` dari cookie
++       sesi. Didukung oleh map konkuren, dan di-summon sebagai nilai kontekstual.
+
+@ 0 4 0 1e1d0ebfe60da11500c2de15f72ce47e
++       `Session(key)` adalah nilai yang disimpan `Cookie[Session]` di peramban lalu dibaca
++       kembali, dan kunci yang dipakai `Context` untuk menyimpan keadaan per sesi. Nilai ini
++       dikodekan sebagai kuncinya saja dan diinspeksi sebagai `Session(t"a3f1")`, sehingga
++       keduanya dapat dibedakan. Ia di-summon sebagai nilai kontekstual di dalam
++       `Cookie.session`.

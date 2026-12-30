@@ -1,7 +1,57 @@
 jiku 2 language
 
-!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
-!       filesystem library offers that.
 @ 0 2 0 121a585c9af3697901b24745bf64254f
-+       Um `Environment` é `Findable`, então um `Path` pode ser resolvido relativamente a ele onde
-+       uma biblioteca de sistema de arquivos oferecer isso.
++       Um `Environment` é um valor contextual, então um `Path` pode ser resolvido relativamente a
++       ele onde uma biblioteca de sistema de arquivos oferecer isso.
+
+@ 0 1 0 19c8032ab9427fab1e8c59b73a5ed5f5
++ entry .System   as propriedades do sistema, como um valor contextual, e a plataforma e a máquina lidas a partir delas
+
+@ 0 3 0 07544cdbacd5a75a0c0596b67150e8ba
++       Um `System` também responde pela sua máquina: `System.processors`, `System.hostname` e
++       `System.load`. `javaBaseSystem` pergunta à plataforma; um `System` que nada diz sobre
++       eles tem um processador, nenhum hostname e nenhuma média de carga.
+
+@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
++   entry .os   o sistema operacional em execução, decodificado da propriedade `os.name`
++   entry .processors   quantos processadores o programa pode usar, segundo o `System` em escopo
++   entry .load   a média de carga do último minuto, ou `Unset` onde o `System` não conhece nenhuma
++       A média, no último minuto, de quantos processos estavam em execução ou esperando para
++       executar. `javaBaseSystem` não tem nenhuma em uma plataforma que não mantém uma, como o
++       Windows, nem em Scala.js ou WASI.
++   entry .hostname   o nome pelo qual a máquina atende, como um tipo que representa um hostname, ou `Unset`
++       O argumento de tipo é qualquer tipo `Instantiable across Hostnames from Text`, que é o que
++       transforma o nome nele, e pode recusá-lo. O `Hostname` do Urticose é um, por um import:
++
++       ```scala
++       import soundness.*
++       import hostnameInterfaces.soundnessHostname
++       import strategies.throwUnsafely
++       import systems.javaBaseSystem
++
++       val host: Optional[Hostname] = System.hostname[Hostname]
++       val processors: Int = System.processors
++       val load: Optional[Double] = System.load
++       ```
++   entry #processors   quantos processadores o programa pode usar: `1` a menos que o sistema diga outra coisa
++   entry #hostname   o nome pelo qual a máquina atende, como texto: `Unset` a menos que o sistema diga outra coisa
++   entry #load   a média de carga do último minuto: `Unset` a menos que o sistema diga outra coisa
++       `System.os` lê `os.name` do `System` em escopo e o decodifica como `Os`, de modo que um
++       programa casa com `Os.MacOs` em vez de com as muitas grafias que a propriedade assume.
++       Entra em pânico, em vez de lançar um erro, se a propriedade não estiver definida, como fazem
++       as leituras tipadas de propriedades; uma verificação tolerante é
++       `system(t"os.name").let(_.as[Os])`.
++   entry .architecture   a arquitetura do processador em execução, decodificada da propriedade `os.arch`
++       `System.architecture` lê `os.arch` e o decodifica como `Architecture`, `Arm(64)` para
++       `aarch64` ou `arm64`. Entra em pânico se a propriedade não estiver definida.
++   entry .properties   a raiz do caminho de nome pontuado para ler uma propriedade
+
+@ 0 8 0 10c91aa33dd7cd90047389a310523197
++   entry .javaBaseSystem   as propriedades da JVM, de `java.lang.System.getProperty`, e a máquina como a plataforma a tem
++       A contagem de processadores é a do runtime (`1` em Scala.js). O hostname e a média de
++       carga são pedidos à JVM (`InetAddress` e `java.lang.management`) ou, em Scala
++       Native, à biblioteca C; nenhum dos dois é conhecido em Scala.js ou WASI.
++   entry .emptySystem   um sistema que não define propriedades
++       Para um teste que não deve depender da JVM em que roda: toda leitura é `Unset`, então toda
++       leitura tipada lança `System.Property.Error` ou, para as propriedades padrão de tipo fixo, entra em
++       pânico.

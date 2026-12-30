@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 04f281ed5a7f7f681a96e5440ddd9e56
++       `Optic` dilacak capture-nya: optik yang dibangun atas transformasi yang dapat
++       gagal, seperti lensa format yang membutuhkan `Tactic`, meng-capture-nya, demikian pula
++       setiap optik yang digabungkan darinya.

@@ -1,0 +1,150 @@
+jiku 2 language
+
+@ 0 6 0 147799587a8706bc0adbd8f591653f62
++         Sebuah handler berjalan pada tugas dispatcher, dan `Halt` yang dipinjamkan kepadanya
++         membawa taktik yang disediakan dispatcher, sehingga handler tidak memerlukan kapabilitas
++         galat sendiri; kegagalan di dalam handler ditelan oleh dispatcher alih-alih diteruskan ke
++         thread sesi.
++     entry #reason   mengapa aksi itu gagal, sebagai `Debugger.Error.Reason`
++     entry #detail   perintah atau langkah mana yang gagal, sebagai teks
++     entry .Reason   kode-kode galat JDWP, menurut nama yang dipublikasikan, ditambah `Disconnected`, `Uncompilable`, dan `Other`
+
+@ 0 3 0 0f2dde27d74d278e0ba418d95b37edee
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  dimunculkan oleh pustaka ini, bukan oleh VM: koneksi yang terputus, atau peluncuran yang tidak pernah berhasil
++           row  `Uncompilable`  −2  _the expression could not be compiled_  dimunculkan oleh sebuah `Evaluator`, bukan oleh VM: detailnya adalah apa yang dikatakan kompiler tentang ekspresi itu
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  nomor apa pun yang dikirim VM yang tidak disebut di sini, sehingga dekode tidak pernah kehilangannya
+
+@ 0 3 0 0569764db8ae53521e76d83797497935
++       entry #number   kode galat JDWP, −1 untuk `Disconnected`, atau −2 untuk `Uncompilable`
++       entry .apply   `Reason(code)`: alasan untuk sebuah kode galat JDWP, `Other(code)` untuk kode yang tidak dikenali
++     entry .communicable   menampilkan setiap alasan sebagai pesan, _the thread was not suspended_ dan sejenisnya
+
+@ 0 22 0 0540b35395255b8801869e537b58a2b2
++         - `breakpoint(location, policy)` memasang breakpoint mentah pada sebuah `Jdwp.Location`
++           dengan sebuah `Jdwp.SuspendPolicy` (secara bawaan `All`) dan mengembalikan id
++           permintaan, yang dipakai dengan `Debug#clear`. Setiap kali tercapai, breakpoint tiba di
++           `Debug#events` sebagai `Jdwp.Event.Breakpoint`, dengan penangguhan sesuai kebijakan,
++           dan pemanggil yang melanjutkan.
++         - `breakpoint(location)(handler)` memasang breakpoint pada lokasi yang telah di-resolve
++           yang setiap kali tercapai menjalankan `handler` di dispatcher, dan mengembalikan sebuah
++           `Breakpoint`.
++         - `breakpoint(source, line)(handler)` dan `breakpoint(source, line, bound)(handler)`
++           memasang breakpoint menurut nama berkas sumber dan baris: breakpoint itu terikat
++           sekarang di setiap kelas yang telah dimuat tempat posisi itu ter-resolve, dan kemudian
++           di setiap kelas yang cocok saat kelas itu disiapkan, sehingga breakpoint dapat dipasang
++           sebelum kelasnya dimuat — urutan peluncuran yang dipakai frontend. Pengikatan saat
++           prepare terjadi selagi thread pemuat ditangguhkan, dengan pasti sebelum eksekusi dapat
++           mencapai baris itu, dan salinan posisi yang di-inline ditemukan melalui SMAP kelas,
++           sehingga breakpoint pada kode yang di-inline tercapai di tempat kode itu ditulis.
++           `bound` dipanggil pada setiap pengikatan yang berhasil, dan dengan cara itulah frontend
++           mengetahui bahwa breakpoint yang belum terverifikasi telah menjadi nyata. Mengembalikan
++           sebuah `SourceBreakpoint`. `breakpoint(source, line, within, bound)(handler)` hanya
++           terikat di kelas-kelas paket `within`, atau paket di dalamnya, yang membedakan dua
++           berkas bernama sama.
++         - `breakpoint(className, method)(handler)` dan bentuk `bound`-nya memasang breakpoint di
++           awal setiap metode bernama itu pada kelas *runtime* yang dinamai (metode sebuah
++           `object` berada di kelasnya yang bersufiks `$`), termasuk setiap overload, dengan
++           pengikatan sekarang atau saat persiapan seperti bentuk sumber. Metode tanpa informasi
++           baris yang dapat dieksekusi (abstrak, native) dilewati.
+
+@ 0 36 0 0af17584d14d44bd18952103fb84cba8
++   entry #logpoint   breakpoint yang mencatat sebuah pesan ke log dan segera melanjutkan
++       `logpoint(location)(message)` memasang breakpoint yang handler-nya mencatat
++       `Debug.Event.Logpoint(message)` pada level `info` lalu kembali, sehingga program tidak
++       pernah dijeda lebih lama dari handler itu sendiri. `message` dievaluasi dengan `Halt`
++       dalam cakupan, sehingga pesan itu dapat membaca variabel frame yang berhenti. Memerlukan
++       sebuah `Debug.Event is Loggable` dalam cakupan selain taktiknya.
++   entry .enclosure   paket tempat definisi-definisi sebuah berkas sumber berada, dibaca dari teksnya
++       Nama klausa-klausa `package` pertama berkas itu, digabungkan: `package lear` yang diikuti
++       `package heath:` adalah `lear.heath`. Komentar sebelum klausa-klausa itu dilewati,
++       `package object` bukan salah satunya, dan berkas yang tidak diawali klausa apa pun
++       bernilai `Unset`. Sebuah kelas hanya mencatat nama berkas asal kompilasinya, sehingga
++       inilah yang membedakan kelas-kelas dari satu `Storm.scala` dengan kelas-kelas dari
++       `Storm.scala` yang lain; `Debug#breakpoint` menerimanya sebagai `within`.
++   entry .encloses   apakah kelas dengan sebuah signature JNI berada dalam sebuah paket, atau dalam paket di dalamnya
++       `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` bernilai `true`, demikian pula
++       untuk kelas dari `lear.heath.night`, karena sebuah berkas boleh membuka paket-paket
++       lebih lanjut setelah klausa-klausa pertamanya.
++   entry #locate   lokasi-lokasi yang dapat dieksekusi tempat sebuah baris sumber saat ini ter-resolve, di seluruh kelas yang telah dimuat
++       Setiap metode dari setiap kelas yang telah dimuat yang dikompilasi dari `source` dan tabel
++       barisnya mencakup `line`, termasuk salinan yang di-inline yang ditemukan melalui SMAP
++       setiap kelas. Kelas yang dinamai menurut berkas itu dicoba lebih dulu, sehingga kasus umum
++       hanya memakan beberapa round trip; penyisiran kelas-kelas lain yang telah dimuat — dengan
++       melewati tipe array dan kelas milik platform sendiri — menjadi penopangnya. Kelas yang
++       belum dimuat tidak ditemukan: bentuk sumber `Debug#breakpoint` menundanya hingga kelas itu
++       disiapkan. Tidak aman selagi sebuah thread ditangguhkan pada peristiwa `ClassPrepare`:
++       gunakan `Debug#locateIn`. Dengan argumen ketiga, `within`, hanya kelas-kelas dari paket
++       itu, atau dari paket di dalamnya, yang dianggap berasal dari sumber tersebut:
++       `Debug.enclosure` memberikannya dari teks berkas.
++   entry #locateIn   lokasi-lokasi yang dapat dieksekusi tempat sebuah baris sumber ter-resolve di dalam satu tipe referensi
++       Seperti `Debug#locate`, untuk satu kelas `cls` (dengan `Jdwp.TypeTag`-nya): setiap metode
++       yang dikompilasi dari `source` dan tabel barisnya mencakup `line`, ditambah salinan posisi
++       yang di-inline yang dicatat SMAP-nya, dideduplikasi menurut metode dan indeks bytecode.
++       Ia tidak pernah menghitung kelas-kelas VM, sehingga aman dipanggil dari handler peristiwa
++       `ClassPrepared`, tempat pemindaian seluruh VM dapat mengalami deadlock terhadap kunci
++       pemuatan kelas yang dipegang thread yang ditangguhkan.
++   entry .Handler   tipe handler breakpoint atau langkah: `(halt: Halt^) ?=> Unit`
++       Fungsi konteks atas sebuah `Halt` yang dipinjamkan, dijalankan pada tugas dispatcher ketika
++       sebuah breakpoint yang tercapai diklaim. Halt membawa taktik yang disediakan dispatcher,
++       sehingga handler tidak memerlukan kapabilitas galat sendiri; handler ditulis
++       `stop ?=> …`, karena nama alaminya, `halt`, milik fulminate.
++   entry .Console   output standar, error standar, dan status keluar debuggee yang diluncurkan
+
+@ 0 12 0 12cd883a199f0a3d030cca17fe93a025
++ entry .evaluator   membuka sesi kompiler atas classpath debuggee dan meminjamkan sebuah `Evaluator` pada sebuah perhentian
++     Sebuah ekstensi pada `Halt`, di `vivisection.eval`. `stop.evaluator(classpath) { eval ?=> … }`
++     mengevaluasi di frame tempat thread berhenti, dan `stop.evaluator(classpath, depth)` di frame
++     yang berjarak `depth` frame ke luar darinya: 1 adalah pemanggilnya. Ekspresi yang tidak
++     terkompilasi memunculkan `Debugger.Error` yang alasannya `Uncompilable` dan yang detailnya
++     adalah apa yang dikatakan kompiler. Ia memulai sesi `Scalac[3.9]` yang hangat (dengan
++     `-experimental`, karena tipe-tipe milik debuggee sendiri dan `Inspectable` memakai fitur
++     eksperimental) atas `LocalClasspath` yang dipakai untuk meluncurkan debuggee, membangun sebuah
++     `Purview` di atasnya, dan meminjamkan sebuah `Evaluator` untuk blok itu. Sesi dan evaluator
++     keduanya mati bersama blok, dan tidak satu pun dapat hidup lebih lama dari perhentian yang
++     meminjamkan halt. Ia memerlukan sebuah `Monitor`, sebuah `System`, sebuah `Compiler.Event is
++     Loggable`, dan taktik untuk `Async.Error`, `Compiler.Error`, dan `Debugger.Error`.
+
+@ 0 16 0 169dc0a8cb5a72c2141d67335083e771
++         Configuration-done, breakpoint fungsi, data dan eksepsi, `setVariable`, `setExpression`,
++         `exceptionInfo`, `restartFrame`, pelengkapan (dipicu oleh `.`) dan evaluate-for-hovers,
++         semuanya `true` secara bawaan; flag yang tidak ada dibaca sebagai false.
++     entry #supportsConfigurationDoneRequest   klien semestinya mengirim `configurationDone` setelah breakpoint-breakpointnya
++     entry #supportsFunctionBreakpoints   `setFunctionBreakpoints` ditangani
++     entry #supportsDataBreakpoints   `dataBreakpointInfo` dan `setDataBreakpoints` ditangani
++     entry #supportsSetVariable   `setVariable` ditangani
++     entry #supportsSetExpression   `setExpression` ditangani
++     entry #supportsExceptionInfoRequest   `exceptionInfo` ditangani
++     entry #supportsRestartFrame   `restartFrame` ditangani
++     entry #supportsCompletionsRequest   `completions` ditangani
++     entry #supportsEvaluateForHovers   `evaluate` dengan konteks `hover` ditangani
++     entry #completionTriggerCharacters   karakter-karakter yang memicu pelengkapan: `.`
++     entry #exceptionBreakpointFilters   filter-filter yang ditawarkan: `Dap.exceptionFilters`
++     entry .encodable   menulis kapabilitas ke JSON
++   entry .LaunchArguments   argumen permintaan `launch`: kelas main, classpath, dan apa lagi yang dipakai untuk memulai sebuah JVM
+
+@ 0 24 0 0f64d578f7c40c54003b47ade7ee17af
++         Didefinisikan oleh adapter menurut spesifikasi. Adapter meluncurkan `java <jvmOptions>
++         -classpath <classpath> <mainClass> <arguments>` dengan agen pada port yang bebas,
++         ditangguhkan saat start-up, di `directory` dan dengan `environment` ditambahkan ke
++         lingkungannya sendiri.
++     entry #mainClass   kelas yang `main`-nya dijalankan
++     entry #classpath   classpath, sebagai teks `java.class.path`
++     entry #jvmOptions   opsi untuk JVM, sebelum classpath
++     entry #arguments   argumen program, setelah kelas main
++     entry #directory   direktori tempat program dimulai; milik adapter sendiri bila tidak diatur
++     entry #environment   variabel yang ditambahkan ke lingkungan adapter untuk program itu
++     entry .decodable   membaca argumen dari JSON
++   entry .AttachArguments   argumen permintaan `attach`: sebuah port, dan secara opsional nama host dan classpath
++     entry #port   port tempat agen VM mendengarkan
++     entry #hostName   host, `localhost` secara bawaan
++     entry #classpath   classpath program yang di-attach, yang tanpanya tidak ada yang dapat dievaluasi atau dilengkapi
++     entry .decodable   membaca argumen dari JSON
++   entry .Source   referensi sumber: nama dan path, masing-masing opsional
++     entry #name   nama dasar berkas
++     entry #path   path berkas
++     entry .decodable   membaca sumber dari JSON
++     entry .encodable   menulis sumber ke JSON
++   entry .SourceBreakpointSpec   satu breakpoint sumber yang diminta: barisnya
++     entry #line   baris, berbasis satu
++     entry .decodable   membaca spesifikasi dari JSON
++   entry .SetBreakpointsArguments   permintaan `setBreakpoints`: sumber dan setiap breakpoint yang diinginkan di dalamnya

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 1a5f8a58315d56f81fb622218dd6eec4
++     La bibliothèque est un unique ensemble de sources, `prepositional.core`, sans dépendances
++     au-delà du prélude et sans parties propres à une plateforme ; elle
++     compile pour la JVM, Scala.js et Scala Native. Tout est exporté dans le package parapluie
++     `soundness`, et comme chaque module Soundness compile avec
++     `-Yimports:java.lang,proscenium`, le `is` qui relie un sujet à sa classe de types est
++     toujours dans la portée sans import.
+
+@ 0 4 0 05458619b66b3de8155fb70d413cf464
++ entry .on   `refined on plane` : raffine le membre `Plane`
++     `refined on plane` est `refined { type Plane = plane }`, pour un type qui étend `Planar` :
++     `Path on Linux`, `Path on Classpath`. La
++     borne est imposée, si bien que `on` ne peut être attaché à un type dépourvu de `Plane`.

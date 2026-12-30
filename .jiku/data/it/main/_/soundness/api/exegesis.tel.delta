@@ -1,26 +1,856 @@
 jiku 2 language
 
-!         The listener runs on the session's reader task, so a method must not await a request
-!         of the same connection: the answer would arrive on the thread it is blocking.
-!     entry .Quiet   the listener which ignores everything
-!     entry .quiet   the given which supplies `Quiet`; in implicit scope
-!     entry #diagnostics   diagnostics the server published for a document, with its version if given
-!     entry #message   a `window/showMessage`, to show the user, with its level
-!     entry #log   a `window/logMessage`, for the editor's log, with its level
-!     entry #trace   a `$/logTrace` message
-!     entry #telemetry   a `telemetry/event`, as raw JSON
-!     entry #progress   a `$/progress` notification: its token and value, as raw JSON
-!     entry #cancel   a `$/cancelRequest`, with the id the server wants canceled
-!     entry #request   a request the server made of its client, answered raw
-!         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
-!         `client/registerCapability` and whatever else a server asks: the set is open, so the
-!         method and parameters are raw and the answer is raw JSON. `Unset`, the default,
-!         answers with JSON `null`, which a server must tolerate for a capability its client
-!         never claimed.
-!     entry #intercept   sees every message first; `true` means it is handled and routed no further
-!         What a proxy uses to relay messages, responses included, rather than act on them; a
-!         normal client leaves the default `false`.
-!   entry .Transit   what a proxy does with a message a hook was shown
+@ 0 32 0 04b75ce007cd602d11d585cc5fe88019
++         Ciò di cui `references` restituisce una lista, e di cui possono restituirla
++         `definition`, `declaration`, `typeDefinition` e `implementation`: è un `Lsp.Target`,
++         come lo è un `LocationLink`. Il companion contiene il codec JSON derivato.
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; una posizione malformata lancia `Json.Error`
++     entry #uri   l'URI del documento, scritto come lo scrive l'editor (`file:///…`)
++     entry #range   l'intervallo all'interno di quel documento
++   entry .LocationLink   un luogo con l'estensione di ciò su cui è stato chiesto e del nome della destinazione
++     detail
++         Ciò che un handler di navigazione dà dove una `Location` dice troppo poco:
++         `originSelectionRange` è l'estensione di ciò su cui è stato chiesto, che un editor
++         sottolinea; `targetRange` è l'intera destinazione, per esempio la sua definizione; e
++         `targetSelectionRange` è il nome al suo interno, che è ciò che viene rivelato. Un
++         editor dice se accetta i link nelle sue capacità; a uno che non li accetta vanno date
++         delle posizioni.
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un link malformato lancia `Json.Error`
++     entry #targetUri   l'URI del documento di destinazione
++     entry #targetRange   l'intera destinazione, come una definizione con il suo corpo
++     entry #targetSelectionRange   la parte della destinazione da rivelare, come il suo nome
++     entry #originSelectionRange   l'estensione, nel documento su cui è stato chiesto, di ciò su cui è stato chiesto
++     entry #location   il solo luogo: l'URI della destinazione e il suo intervallo di selezione
++   entry .Target   ciò con cui si risponde a una richiesta di navigazione: una `Location` o un `LocationLink`
++     detail
++         Il risultato di `definition`, `declaration`, `typeDefinition` e `implementation` è una
++         lista di questi, quindi un handler può dare una lista degli uni o degli altri. In
++         trasmissione
++         ciascuno è scritto come ciò che è, e un link si distingue da una posizione per il suo
++         `targetUri`.
++     entry .encodable   codifica una posizione o un link come se stesso
++     entry .decodable   decodifica un link se `targetUri` è presente, e una posizione altrimenti
++     entry .locations   le destinazioni come posizioni se ciascuna lo è, o `Unset` se qualcuna è un link
++     entry #location   il solo luogo: per un link, il nome della sua destinazione
++   entry .Envelope   i due membri di qualsiasi messaggio JSON-RPC che ne decidono la gestione
+
+@ 0 11 0 0ff9ac477537f5ca1028f0f963972bad
++         Derivato da `semanticTokens(legend)`, con `full` impostato quando quell'handler esiste,
++         `range` quando è stato registrato `semanticTokensRange` e `delta` quando lo è stato
++         `semanticTokensDelta`. In trasmissione `full` è un flag, o un oggetto che dice se vengono
++         serviti i delta; `delta`, dove è dato, viene inviato come quell'oggetto.
++     entry .encodable   codifica le opzioni, con `full` come oggetto dove `delta` è dato
++     entry .decodable   decodifica le opzioni, il cui `full` è un flag o un oggetto
++     entry #legend   i tipi e i modificatori di token a cui indicizzano i dati dei token del server
++     entry #range   se `textDocument/semanticTokens/range` viene servito
++     entry #full   se `textDocument/semanticTokens/full` viene servito
++     entry #delta   se `textDocument/semanticTokens/full/delta` viene servito
++   entry .DiagnosticOptions   come si comportano le diagnostiche pull di un server
+
+@ 0 105 0 19c8cfbe408dc18d15c6b0e981c128e1
++         Derivato da ogni registrazione `command(name)`; assente quando non ce ne sono.
++     entry #commands   i nomi dei comandi registrati
++   entry .TextDocumentSyncOptions   ciò che un server vuole dalla sincronizzazione dei documenti, per esteso
++     detail
++         La forma di `textDocumentSync` che dice più del numero: senza di essa un editor non
++         dice a un server che un documento è stato salvato, o sta per esserlo.
++     entry #openClose   se l'apertura e la chiusura di un documento vengono comunicate
++     entry #change   come vengono comunicate le modifiche: per intero, o così come sono state fatte
++     entry #willSave   se si vuole `textDocument/willSave`
++     entry #willSaveWaitUntil   se `textDocument/willSaveWaitUntil` viene servito
++     entry #save   se si vuole `textDocument/didSave`, e con il testo o senza
++   entry .SaveOptions   se un salvataggio viene comunicato con il testo del documento
++     entry #includeText   se il testo salvato viene inviato con `textDocument/didSave`
++   entry .RenameOptions   se una ridenominazione viene preparata
++     entry #prepareProvider   se `textDocument/prepareRename` viene servito
++   entry .CodeActionOptions   i tipi di code action che un server dà, e se le risolve
++     entry #codeActionKinds   i tipi che il server può dare, come `quickfix` e `source.fixAll`
++     entry #resolveProvider   se `codeAction/resolve` viene servito
++   entry .InlayHintOptions   se gli inlay hint si risolvono in modo lazy
++     entry #resolveProvider   se `inlayHint/resolve` viene servito
++   entry .WorkspaceSymbolOptions   se i simboli del workspace si risolvono in modo lazy
++     entry #resolveProvider   se `workspaceSymbol/resolve` viene servito
++   entry .FileOperationPattern   un glob a cui corrispondono i file di un'operazione
++     entry #glob   il pattern, come `**/*.scala`
++     entry #matches   se corrisponde a un `file` o a un `folder`; a entrambi, se non è dato
++   entry .FileOperationFilter   i file di cui un server viene informato: un pattern, sotto uno schema
++     entry #pattern   il glob
++     entry #scheme   lo schema dell'URI, come `file`; qualsiasi, se non è dato
++   entry .FileOperationRegistrationOptions   i filtri in base ai quali un'operazione sui file viene informata dei file
++     entry #filters   i filtri: un file che corrisponde a uno qualsiasi viene comunicato
++   entry .FileOperationOptions   di quali operazioni sui file un server viene informato, e di quali file
++     entry #didCreate   file creati
++     entry #willCreate   file che stanno per essere creati
++     entry #didRename   file rinominati
++     entry #willRename   file che stanno per essere rinominati
++     entry #didDelete   file eliminati
++     entry #willDelete   file che stanno per essere eliminati
++   entry .WorkspaceFoldersServerCapabilities   ciò che un server fa delle cartelle del workspace
++     entry #supported   se il server lavora con più cartelle
++     entry #changeNotifications   se vuole essere informato quando le cartelle cambiano
++   entry .WorkspaceServerCapabilities   ciò che un server fa per il workspace: le sue cartelle e le sue operazioni sui file
++     entry #workspaceFolders   le cartelle
++     entry #fileOperations   le operazioni sui file
++   entry .WorkDoneProgress   l'avanzamento di un lavoro che richiede tempo: il suo inizio, un resoconto, o la sua fine
++     detail
++         Ciò che viene riportato su un token work-done, da `workspace.progress` in un handler.
++         In trasmissione ciascuno nomina il proprio `kind`, che è il modo in cui viene letto.
++     entry .encodable   codifica ciascuno come se stesso
++     entry .decodable   decodifica in base a `kind`
++   entry .WorkDoneProgressBegin   l'inizio di un lavoro: il suo titolo, e come può essere mostrato
++     entry #title   che cos'è il lavoro, mostrato finché dura
++     entry #cancellable   se l'editor può offrire di annullarlo
++     entry #message   altro da dirne, che un resoconto può sostituire
++     entry #percentage   quanto è stato fatto, da 0 a 100, se lo si può dire
++     entry #kind   `begin`
++   entry .WorkDoneProgressReport   un resoconto di un lavoro in corso
++     entry #cancellable   se l'editor può ancora offrire di annullarlo
++     entry #message   altro da dirne ora
++     entry #percentage   quanto è stato fatto, che non diminuisce
++     entry #kind   `report`
++   entry .WorkDoneProgressEnd   la fine di un lavoro
++     entry #message   un ultimo messaggio, come il suo esito
++     entry #kind   `end`
++   entry .Registration   una capacità registrata presso il client dopo `initialize`
++     detail
++         Ciò che invia `client.register`: il server offre un metodo che non ha annunciato a
++         `initialize`, o lo offre con altre opzioni. Un client ne accetta una solo per una
++         capacità di cui ha dichiarato la `dynamicRegistration`.
++     entry #id   il nome con cui la registrazione viene poi rimossa
++     entry #method   il metodo registrato, come `textDocument/rename`
++     entry #registerOptions   le opzioni con cui è registrato, come JSON grezzo
++   entry .Unregistration   la rimozione di una registrazione
++     entry #id   l'`id` con cui è stata registrata
++     entry #method   il metodo per cui è stata registrata
++   entry .ConfigurationItem   un'impostazione chiesta al client
++     entry #scopeUri   il documento o la cartella di cui si vuole l'impostazione
++     entry #section   la sezione delle impostazioni, come `scala.inlayHints`
++   entry .ApplyWorkspaceEditResult   ciò che il client ha fatto di una modifica che gli è stato chiesto di applicare
++     entry #applied   se è stata applicata
++     entry #failureReason   perché non lo è stata, con le parole del client
++     entry #failedChange   l'indice della modifica che è fallita, se il client lo dice
++   entry .ClientCapabilities   ciò che il client ha detto di saper fare, letto con i nomi del protocollo
++     detail
++         `ClientCapabilities(json)` legge le capacità che un client ha inviato a `initialize`; un
++         handler le ha come `workspace.capabilities`, e all'adjuster di `negotiate` vengono
++         date. Ogni lettura è permissiva: ciò che il client non ha detto, o ha detto in una
++         forma che il protocollo non gli dà, è il valore predefinito del protocollo. `#json` è
++         ciò che è stato inviato, per gli angoli che qui non vengono letti.
++     entry #json   le capacità così come il client le ha inviate
++     entry #positionEncodings   le codifiche del carattere di una posizione che il client offre, nel suo ordine; `utf-16` se non ne nomina alcuna
++         Exegesis legge e scrive le posizioni come UTF-16, che ogni client deve supportare.
++     entry #dynamic   se il client accetta una registrazione successiva per una capacità, nominata dal suo percorso
++         Il percorso è quello del protocollo, sotto le capacità del client: `textDocument.rename`,
++         `workspace.didChangeWatchedFiles`.
++     entry #hoverFormats   i formati di markup che il client mostra in un hover, nel suo ordine
++     entry #completionFormats   i formati di markup che mostra nella documentazione di un completamento
++     entry #signatureFormats   i formati di markup che mostra nella documentazione di una firma
++     entry #definitionLinks   se accetta un `LocationLink` per una definizione
++     entry #declarationLinks   se accetta un `LocationLink` per una dichiarazione
++     entry #typeDefinitionLinks   se accetta un `LocationLink` per una definizione di tipo
++     entry #implementationLinks   se accetta un `LocationLink` per un'implementazione
++     entry #hierarchicalSymbols   se mostra i simboli del documento come un albero
++     entry #documentChanges   se accetta `WorkspaceEdit#documentChanges`
++     entry #resourceOperations   le operazioni sui file che accetta in essi: `create`, `rename`, `delete`
++   entry .ServerCapabilities   ciò che un server dice al proprio editor di saper fare
+
+@ 0 9 0 00998a84157055ff1a72a8acb85fd0e8
++         Il record inviato nel risultato di `initialize`. Un server costruito con `Lsp.listen` non
++         ne scrive mai uno: `Registry#capabilities` lo deriva dagli handler registrati, con ogni
++         flag di provider impostato esattamente quando il suo handler esiste, con
++         `textDocumentSync` sempre `Incremental`, la registrazione `capabilities(adjust)`
++         modifica il record derivato, e l'adjuster di `negotiate` lo decide per ultimo, quando
++         arriva `initialize`. Cinque capacità hanno due forme nel protocollo, un flag e delle
++         opzioni che dicono di più; ciascuna mantiene qui il suo flag (`renameProvider`) accanto
++         alle sue opzioni (`renameOptions`), che vengono inviate al suo posto dove sono date, e
++         un record che viene letto ha entrambi. Un proxy modifica il record del server a monte
++         con `rewrite.capabilities`, e un client ne legge uno da `Connection#initialize`.
+
+@ 0 38 0 177e6de31dc3d61801baca50450c5cd5
++     entry #definitionProvider   vai alla definizione
++     entry #referencesProvider   trova i riferimenti
++     entry #documentSymbolProvider   simboli del documento
++     entry #documentFormattingProvider   formattazione dell'intero documento
++     entry #renameProvider   rinomina
++     entry #codeActionProvider   code action
++     entry #signatureHelpProvider   aiuto sulla firma, con i suoi caratteri di attivazione
++     entry #declarationProvider   vai alla dichiarazione
++     entry #typeDefinitionProvider   vai alla definizione del tipo
++     entry #implementationProvider   vai all'implementazione
++     entry #documentHighlightProvider   evidenziazioni nel documento
++     entry #foldingRangeProvider   intervalli di ripiegamento
++     entry #selectionRangeProvider   intervalli di selezione
++     entry #colorProvider   colori del documento e loro presentazioni
++     entry #documentRangeFormattingProvider   formattazione di un intervallo
++     entry #documentLinkProvider   link del documento, con le loro opzioni
++     entry #codeLensProvider   code lens, con le loro opzioni
++     entry #documentOnTypeFormattingProvider   formattazione durante la digitazione, con i suoi caratteri di attivazione
++     entry #callHierarchyProvider   gerarchia delle chiamate
++     entry #typeHierarchyProvider   gerarchia dei tipi
++     entry #semanticTokensProvider   semantic token, con la loro legenda
++     entry #inlayHintProvider   inlay hint
++     entry #inlineValueProvider   valori in linea
++     entry #linkedEditingRangeProvider   intervalli di modifica collegata
++     entry #monikerProvider   moniker
++     entry #diagnosticProvider   diagnostiche pull, con le loro opzioni
++     entry #workspaceSymbolProvider   simboli del workspace
++     entry #executeCommandProvider   comandi, con i loro nomi
++     entry #positionEncoding   la codifica del carattere di una posizione che il server usa: qui `utf-16`
++     entry #workspace   ciò che il server fa per il workspace: le sue cartelle e le sue operazioni sui file
++     entry #textDocumentSyncOptions   la sincronizzazione per esteso, inviata al posto di `textDocumentSync`
++     entry #renameOptions   le opzioni della ridenominazione, inviate al posto di `renameProvider`
++     entry #codeActionOptions   le opzioni delle code action, inviate al posto di `codeActionProvider`
++     entry #inlayHintOptions   le opzioni degli inlay hint, inviate al posto di `inlayHintProvider`
++     entry #workspaceSymbolOptions   le opzioni dei simboli del workspace, inviate al posto di `workspaceSymbolProvider`
++     entry .encodable   codifica le capacità, ciascuna con le sue opzioni al posto del suo flag dove sono date
++     entry .decodable   decodifica le capacità; una inviata come opzioni viene letta come le sue opzioni e il suo flag
++   entry .InitializeResult   la risposta del server a `initialize`: le sue capacità e la sua identità
+
+@ 0 18 0 06e5181191bb2eea1afe40f985052bfa
++         Il `triggerKind` è il numero del protocollo: 1 per una richiesta esplicita, 2 per un
++         carattere di attivazione (indicato allora in `triggerCharacter`), 3 per una nuova
++         richiesta di una lista incompleta. Un handler `complete` lo legge come `context`, che è
++         `Unset` quando l'editor non ne ha inviato uno.
++     entry #triggerKind   il numero del protocollo per il tipo di attivazione
++     entry #triggerCharacter   il carattere digitato, quando un carattere di attivazione ha richiesto il completamento
++   entry .CompletionItemLabelDetails   ciò che viene mostrato accanto all'etichetta di un completamento
++     entry #detail   mostrato subito dopo l'etichetta, come lo è una firma
++     entry #description   mostrato separato dall'etichetta, come lo è il nome di un package
++   entry .InsertTextFormat   se il testo di un completamento è semplice o uno snippet: `PlainText` o `Snippet`
++     detail
++         Un enum del protocollo a valori interi, numerato da 1. Uno snippet ha tab stop e
++         segnaposto (`$1`, `${2:name}`), che un editor percorre uno dopo l'altro.
++     entry .encodable   codifica il formato come il suo numero di protocollo, a partire da 1
++     entry .decodable   decodifica un numero di protocollo, sollevando `Json.Error` tramite la tattica del chiamante
++   entry .CompletionItemTag   ciò che un editor deve mostrare di un completamento: `Deprecated`
++     entry .encodable   codifica il tag come il suo numero di protocollo, a partire da 1
++     entry .decodable   decodifica un numero di protocollo, sollevando `Json.Error` tramite la tattica del chiamante
++   entry .CompletionItem   un completamento: etichetta, tipo, dettaglio, documentazione e testo da inserire
+
+@ 0 16 0 1404d32309c11ebe09887c366f39f738
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un elemento malformato lancia `Json.Error`
++     entry #label   il testo mostrato nella lista, e inserito salvo che `insertText` dica altrimenti
++     entry #kind   il tipo dell'elemento, che l'editor rappresenta come icona
++     entry #detail   un breve tipo o firma, mostrato accanto all'etichetta
++     entry #documentation   documentazione più lunga, come markup
++     entry #insertText   il testo inserito, quando differisce dall'etichetta
++     entry #data   qualsiasi cosa il server voglia riavere a `completionItem/resolve`, come JSON grezzo
++     entry #textEdit   una modifica da applicare al posto dell'inserimento: sostituisce un intervallo, dove `insertText` si limita a inserire
++     entry #additionalTextEdits   modifiche altrove nel documento che accompagnano il completamento, come un import
++     entry #sortText   il testo in base al quale il completamento viene ordinato, dove non è la sua etichetta
++     entry #filterText   il testo del completamento che viene confrontato con ciò che è stato digitato, dove non è la sua etichetta
++     entry #insertTextFormat   se il testo inserito è uno snippet
++     entry #labelDetails   una firma o un qualificatore da mostrare accanto all'etichetta
++     entry #tags   tag come `Deprecated`
++   entry .CompletionList   gli elementi che una richiesta di completamento restituisce, e se ce ne sono altri
+
+@ 0 48 0 0d58f9fcaf6c9bde162a027d492b1499
++         Ciò che `rename` restituisce, e ciò che gli handler `creatingFiles`, `renamingFiles` e
++         `deletingFiles` possono restituire per modificare un'operazione sui file prima che
++         avvenga. `changes` sono modifiche per URI. `documentChanges` sono le stesse con la
++         versione di ciascun documento, così che un editor la cui copia è andata avanti rifiuti
++         una modifica e non la applichi male, e con i file da creare, rinominare ed eliminare; un
++         editor dice nelle sue capacità se li accetta.
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; una modifica malformata lancia `Json.Error`
++     entry #changes   le modifiche a ciascun documento, per URI, se presenti
++     entry #documentChanges   le modifiche in ordine, ciascuna un `DocumentChange`
++   entry .DocumentChange   un passo di una modifica del workspace: le modifiche di un documento, o un'operazione sui file
++     detail
++         Un `TextDocumentEdit`, un `CreateFile`, un `RenameFile` o un `DeleteFile`. In
++         trasmissione un'operazione sui file nomina il proprio `kind` e una modifica di un
++         documento non ne ha, che è il modo in cui ciascuno viene letto.
++     entry .encodable   codifica ogni modifica come se stessa
++     entry .decodable   decodifica una modifica in base al suo `kind`, o come `TextDocumentEdit` se non ne ha
++   entry .OptionalVersionedTextDocumentIdentifier   un documento, e la versione rispetto alla quale una sua modifica è stata calcolata
++     detail
++         `version` è `Unset` per un documento che non è aperto, e viene scritto come `null`,
++         che il protocollo richiede sia presente.
++     entry .encodable   codifica l'identificatore, con `null` per una versione ignota
++     entry .decodable   decodifica l'identificatore; una versione `null` è `Unset`
++     entry #uri   l'URI del documento
++     entry #version   la versione rispetto alla quale le modifiche sono state calcolate, se il documento è aperto
++   entry .TextDocumentEdit   le modifiche di un documento, a una versione
++     entry #textDocument   il documento e la sua versione
++     entry #edits   le modifiche, nessuna sovrapposta a un'altra
++   entry .CreateFileOptions   che cosa fare se un file da creare, o in cui rinominare, esiste
++     entry #overwrite   sostituire il file che c'è
++     entry #ignoreIfExists   lasciare il file che c'è, e non fare nulla
++   entry .CreateFile   un file da creare
++     entry #uri   l'URI del file
++     entry #options   che cosa fare se esiste
++     entry #kind   `create`
++   entry .RenameFile   un file da rinominare
++     entry #oldUri   l'URI del file
++     entry #newUri   l'URI che deve avere
++     entry #options   che cosa fare se esiste un file con il nuovo URI
++     entry #kind   `rename`
++   entry .DeleteFileOptions   come viene eliminato un file
++     entry #recursive   eliminare una cartella con ciò che contiene
++     entry #ignoreIfNotExists   non fare nulla se un tale file non c'è
++   entry .DeleteFile   un file da eliminare
++     entry #uri   l'URI del file
++     entry #options   come viene eliminato
++     entry #kind   `delete`
++   entry .CodeActionContext   le diagnostiche nell'intervallo per cui è stata richiesta una code action
+
+@ 0 9 0 0724ced3910af16c0a3d688bbb970877
++         Un handler `codeActions` lo legge come `context`; una correzione rapida si calcola di
++         solito da queste diagnostiche.
++     entry #diagnostics   le diagnostiche che l'editor mostra nell'intervallo
++     entry #only   i tipi di azione voluti, come `source.fixAll`, se l'editor ne chiede solo alcuni
++     entry #triggerKind   se l'ha chiesto l'utente, o l'editor di propria iniziativa
++   entry .CodeActionTriggerKind   chi ha chiesto le code action: `Invoked` o `Automatic`
++     entry .encodable   codifica il tipo come il suo numero di protocollo, a partire da 1
++     entry .decodable   decodifica un numero di protocollo, sollevando `Json.Error` tramite la tattica del chiamante
++   entry .CodeAction   un'azione con titolo che l'editor può offrire: una modifica, sotto un tipo
+
+@ 0 25 0 190306310ff5d74010225322f1291f35
++         Ciò di cui un handler `codeActions` restituisce una lista. Il `kind` è una stringa del
++         protocollo con punti come `quickfix` o `refactor.extract`; `edit` può essere lasciato
++         `Unset` e completato da `resolveCodeAction`, portando in `data` ciò di cui ha bisogno.
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un'azione malformata lancia `Json.Error`
++     entry #title   il titolo mostrato all'utente
++     entry #kind   il tipo dell'azione, come `quickfix`
++     entry #edit   la modifica che l'azione applica, se calcolata
++     entry #data   qualsiasi cosa il server voglia riavere a `codeAction/resolve`, come JSON grezzo
++     entry #command   un comando da eseguire, dopo la modifica se ce n'è una
++     entry #diagnostics   le diagnostiche che l'azione sana
++     entry #isPreferred   se questa è l'azione da intraprendere dove se ne intraprende una senza chiedere
++   entry .ParameterInformation   un parametro di una firma, tramite la sua etichetta o i suoi offset
++     entry .encodable   codifica il parametro, con i suoi offset come etichetta se li ha
++     entry .decodable   decodifica il parametro, la cui etichetta è testo o una coppia di offset
++     entry #label   l'etichetta del parametro, come appare nella firma; vuota se è stato letto come offset
++     entry #documentation   la documentazione del parametro, come markup, se presente
++     entry #offsets   l'inizio e la fine del parametro all'interno dell'etichetta della firma, in unità di codice UTF-16
++         Inviati al posto dell'etichetta dove sono dati, il che contrassegna il parametro senza
++         che un editor debba trovarne il testo.
++   entry .SignatureInformation   una firma: la sua etichetta, la documentazione e i parametri
++     entry #label   la firma, come testo
++     entry #documentation   la documentazione, come markup, se presente
++     entry #parameters   i parametri, se elencati
++   entry .SignatureHelp   le firme in un punto di chiamata, e quale è attiva
+
+@ 0 8 0 189e0d7d068518610ece34c50691aba7
++         Ciò che un handler `signatureHelp` restituisce dentro un `Optional`: `Unset` significa
++         niente da mostrare.
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un valore malformato lancia `Json.Error`
++     entry #signatures   le firme candidate
++     entry #activeSignature   l'indice della firma da mostrare per prima, se presente
++     entry #activeParameter   l'indice del parametro sotto il cursore, se presente
++   entry .DocumentHighlight   un intervallo da evidenziare, come lettura, scrittura o testo semplice
+
+@ 0 11 0 1c171586885e95b8178ac8ea9539020e
++         Ciò che restituisce un handler `semanticTokensDelta`, dato `previousResultId`.
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un valore malformato lancia `Json.Error`
++     entry #resultId   un identificatore per il risultato dopo le modifiche
++     entry #edits   gli inserimenti da applicare
++   entry .InlayHintLabelPart   una parte dell'etichetta di un inlay hint
++     entry #value   il testo della parte
++     entry #tooltip   il testo mostrato al passaggio sulla parte, se presente
++     entry #location   dove conduce la parte, come la definizione di un tipo che nomina
++     entry #command   un comando che la parte esegue, se presente
++   entry .InlayHint   un'etichetta mostrata in linea in una posizione, come un tipo inferito
+
+@ 0 32 0 0367d412b08b15401c074bc0fae7d341
++         Ciò di cui un handler `inlayHints` restituisce una lista. `tooltip` può essere lasciato
++         `Unset` e completato da `resolveInlayHint`.
++     entry .encodable   codifica il suggerimento, con le sue parti come etichetta se le ha
++     entry .decodable   decodifica il suggerimento, la cui etichetta è testo o parti, sollevando `Json.Error` tramite la tattica del chiamante
++     entry #position   dove viene mostrato il suggerimento
++     entry #label   il testo del suggerimento; per un suggerimento letto con parti, il testo che esse formano insieme
++     entry #parts   l'etichetta come parti, ciascuna delle quali può condurre da qualche parte; inviate al posto di `label` dove sono date
++     entry #kind   se il suggerimento è un tipo o il nome di un parametro
++     entry #tooltip   il testo mostrato al passaggio sul suggerimento, se presente
++     entry #paddingLeft   se aggiungere padding prima del suggerimento
++     entry #paddingRight   se aggiungere padding dopo il suggerimento
++     entry #data   qualsiasi cosa il server voglia riavere a `inlayHint/resolve`, come JSON grezzo
++   entry .InlineValueContext   lo stato del debugger in cui viene fatta una richiesta di valori in linea
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un valore malformato lancia `Json.Error`
++     entry #frameId   lo stack frame in cui il debugger è fermo
++     entry #stoppedLocation   l'intervallo dell'istruzione in cui il debugger è fermo
++   entry .InlineValue   ciò che viene mostrato in linea durante il debug: testo, una variabile o un'espressione
++     detail
++         Un `InlineValueText`, un `InlineValueVariableLookup` o un
++         `InlineValueEvaluatableExpression`. Gli ultimi due lasciano il valore al debugger,
++         che è chi lo ha.
++     entry .encodable   codifica ogni tipo come se stesso
++     entry .decodable   decodifica un valore in base al membro che solo il suo tipo ha
++   entry .InlineValueVariableLookup   una variabile che il debugger deve cercare e mostrare in un intervallo
++     entry #range   dove viene mostrato il valore
++     entry #variableName   il nome della variabile, se non è il testo dell'intervallo
++     entry #caseSensitiveLookup   se il nome viene cercato distinguendo maiuscole e minuscole
++   entry .InlineValueEvaluatableExpression   un'espressione che il debugger deve valutare e mostrare in un intervallo
++     entry #range   dove viene mostrato il valore
++     entry #expression   l'espressione, se non è il testo dell'intervallo
++   entry .InlineValueText   un valore mostrato in linea in un intervallo durante il debug
+
+@ 0 19 0 1f83339bd1ebdb9506fe72cd27dfc1b9
++         Uno dei tre `InlineValue` di cui un handler `inlineValues` restituisce una lista: testo
++         che viene mostrato così com'è.
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un valore malformato lancia `Json.Error`
++     entry #range   dove viene mostrato il valore
++     entry #text   il testo mostrato
++   entry .LinkedEditingRanges   intervalli che si modificano insieme, come i due nomi di un tag
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un valore malformato lancia `Json.Error`
++     entry #ranges   gli intervalli che cambiano insieme
++     entry #wordPattern   un'espressione regolare a cui il testo collegato deve corrispondere, se presente
++   entry .Moniker   un'identità stabile per un simbolo tra progetti diversi
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un moniker malformato lancia `Json.Error`
++     entry #scheme   lo schema del moniker, come `tsc` o `.NET`
++     entry #identifier   l'identificatore all'interno dello schema
++     entry #unique   quanto è unico il moniker: `document`, `project`, `group`, `scheme` o `global`
++     entry #kind   `import`, `export` o `local`, se indicato
++   entry .DocumentDiagnosticReport   la risposta delle diagnostiche pull per un documento
+
+@ 0 24 0 0659dc06d599f7f10374da70b2abb8df
++         Ciò che un handler `diagnostics` restituisce, e che `Connection#diagnostics` richiede.
++         `kind` vale per default `full`, e un rapporto invariato si esprime restituendo lo
++         stesso `resultId`. `relatedDocuments` sono i rapporti di altri documenti che le
++         diagnostiche di questo riguardano.
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un rapporto malformato lancia `Json.Error`
++     entry #kind   `full`, il default
++     entry #resultId   un identificatore per questo risultato, che una richiesta successiva nomina
++     entry #items   le diagnostiche
++     entry #relatedDocuments   rapporti per altri documenti, per URI, trovati insieme a quelli di questo
++   entry .PreviousResultId   il risultato che un client ha ricevuto l'ultima volta per un documento
++     entry #uri   l'URI del documento
++     entry #value   il `resultId` che ha ricevuto
++   entry .WorkspaceDocumentDiagnosticReport   le diagnostiche di un documento nel rapporto del workspace
++     entry #uri   l'URI del documento
++     entry #version   la versione del documento, se è aperto
++     entry #kind   `full`, il default, oppure `unchanged`
++     entry #resultId   un identificatore per questo risultato, rinviato con la richiesta successiva
++     entry #items   le diagnostiche, per un rapporto completo
++   entry .WorkspaceDiagnosticReport   la risposta a `workspace/diagnostic`: un rapporto per ogni documento
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; un rapporto malformato lancia `Json.Error`
++     entry #items   i rapporti dei documenti
++   entry .WorkspaceSymbol   un simbolo in un punto qualsiasi del workspace, con la sua posizione
+
+@ 0 25 0 0e3a3709e97af7fc14658a1f37943354
++     entry .encodable   l'encoder JSON derivato
++     entry .decodable   il decoder JSON derivato; una diagnostica malformata lancia `Json.Error`
++     entry #range   dove si trova il problema
++     entry #severity   errore, avviso, informazione o suggerimento, se indicato
++     entry #code   il codice del problema, come testo, se presente
++     entry #source   chi l'ha riportato, come il nome di un compilatore, se indicato
++     entry #message   il messaggio mostrato all'utente
++     entry #relatedInformation   altri luoghi che la diagnostica riguarda, ciascuno con un messaggio
++     entry #tags   come viene reso il codice che copre: sbiadito, o barrato
++     entry #codeDescription   dove è spiegato il suo codice
++     entry #data   qualunque cosa serva al server per ritrovare la diagnostica quando per essa viene chiesta una code action
++   entry .DiagnosticRelatedInformation   un altro luogo che una diagnostica riguarda, con ciò che lì se ne dice
++     entry #location   il luogo
++     entry #message   il messaggio
++   entry .CodeDescription   dove è spiegato il codice di una diagnostica
++     entry #href   l'indirizzo della pagina
++   entry .DiagnosticTag   come viene reso il codice che una diagnostica copre: `Unnecessary` o `Deprecated`
++     detail
++         Un enum del protocollo a valori interi, numerato da 1: un editor sbiadisce ciò che è
++         `Unnecessary` e barra ciò che è `Deprecated`.
++     entry .encodable   codifica il tag come il suo numero di protocollo, a partire da 1
++     entry .decodable   decodifica un numero di protocollo, sollevando `Json.Error` tramite la tattica del chiamante
++   entry .MessageActionItem   un pulsante di un `window/showMessageRequest`, tramite il suo titolo
++     entry #title   il titolo del pulsante
++   entry .DiagnosticSeverity   quanto è grave una diagnostica: `Error`, `Warning`, `Information` o `Hint`
+
+@ 0 31 0 09e3b03bfad9869a1f75a21bef55ff7a
++         Il `type` di un `FileEvent`. Numerato a partire da 1 sulla connessione. Il decoder
++         cattura la `Tactic[Json.Error]` del chiamante.
++     entry .encodable   codifica la modifica come il suo numero di protocollo, a partire da 1
++     entry .decodable   decodifica un numero di protocollo, sollevando `Json.Error` tramite la tattica del chiamante
++   entry .Lines   le righe di un testo: il suo indice delle righe, e posizioni e offset gli uni dagli altri
++     detail
++         `Lsp.Lines(text)` legge qualsiasi testo con le regole con cui si legge un documento
++         aperto: le righe sono delimitate da `\n`, `\r\n` o `\r`, gli offset sono in unità di
++         codice UTF-16, e una posizione viene limitata come richiede il protocollo. È ciò con
++         cui `Document` stesso legge le sue posizioni, quindi ne esiste un solo resoconto, e un
++         testo che non è un documento aperto (uno com'era all'ultimo salvataggio, o com'era
++         qualche versione fa) ha lo stesso. L'indice viene costruito una sola volta, quando il
++         valore viene creato, e il valore è puro.
++
++         ```scala
++         import soundness.*
++
++         val storm: Lsp.Lines = Lsp.Lines(t"Blow, winds,\nand crack your cheeks!")
++         val offset: Ordinal = storm.offset(Lsp.Position(1, 4))
++         val position: Lsp.Position = storm.position(offset)
++         ```
++     entry .apply   costruisce l'indice delle righe di un testo
++     entry #text   il testo di cui queste sono le righe
++     entry #count   il numero di righe, contando un'eventuale ultima riga non terminata
++     entry #offset   l'offset ordinale nel testo di una posizione, limitato al testo
++         Una riga oltre l'ultima è la fine del testo; un carattere oltre la fine della sua riga
++         è la fine di quella riga, prima del suo terminatore.
++     entry #position   la posizione di un offset ordinale nel testo
++         Un offset oltre la fine del testo è la posizione della sua fine.
++     entry #line   il testo di una riga dato il suo numero a partire da zero, senza il terminatore, o `Unset`
++     entry #apply   il testo all'interno di un intervallo, la cui fine viene limitata in modo da non precedere l'inizio
++   entry .Document   una vista viva del documento aperto di cui si occupa un handler, prestata per un dispatch
+
+@ 0 5 0 004adc2c215c6ae51c3c1a4f8d069180
++         Posizioni e offset sono in unità di codice UTF-16, che è sia la codifica di posizione
++         predefinita del protocollo sia l'unità dei caratteri di `Text`. Una posizione oltre la
++         fine del testo o della sua riga viene limitata, come richiede il protocollo: un
++         carattere oltre la fine di una riga è la fine di quella riga, prima del suo
++         terminatore. Le righe
++         sono delimitate da `\n`, `\r\n` o `\r`.
+
+@ 0 27 0 1ad6f11edc0129d70a52190e0969a297
++     entry #uri   l'URI del documento
++     entry #language   l'identificatore di linguaggio dell'editor per il documento
++     entry #version   la versione che l'editor ha riportato per ultima
++     entry #text   l'intero testo, come l'editor l'ha riportato finora
++     entry .Edit   una modifica a un testo, come gli offset in cui è stata fatta
++         `text` sta dove stavano i caratteri da `start` fino a `end` escluso, in unità di
++         codice UTF-16 del testo **prima** della modifica. Un handler `changed` legge le sue
++         modifiche in questa forma come `edits`: ciascuna è in offset del testo prodotto dalla
++         modifica che la precede, che è il testo rispetto al quale il suo intervallo è stato
++         scritto e che non c'è più quando l'handler viene eseguito. Una modifica dell'intero
++         testo è una modifica dal primo offset alla lunghezza del vecchio testo. Conservate con
++         la versione che hanno prodotto (`document.version`), sono ciò che sposta una posizione
++         da una versione di un documento a un'altra.
++     entry #lines   l'indice delle righe del documento com'è ora: un `Lsp.Lines` puro, che può lasciare l'handler
++     entry #lineCount   il numero di righe, contando un'eventuale ultima riga non terminata
++     entry #line   il testo di una riga dato il suo numero a partire da zero, senza il terminatore, o `Unset`
++     entry #apply   il testo all'interno di un intervallo: `document(range)`
++         La fine viene limitata in modo da non precedere l'inizio, quindi un intervallo invertito
++         dà un testo vuoto.
++     entry #offset   l'offset ordinale nel testo di una posizione, limitato al documento
++     entry #position   la posizione di un offset ordinale nel testo
++     entry #word   la sequenza di lettere, cifre e trattini bassi sotto una posizione, o `Unset`
++         La parola si trova estendendosi a sinistra e a destra dalla posizione; una posizione su
++         uno spazio o su un segno di punteggiatura dà `Unset`.
++     entry #fullRange   l'intervallo dalla prima posizione alla fine del testo
++         Ciò che usa una diagnostica che copre l'intero documento.
++   entry .Workspace   lo stato della sessione come lo vede un handler: documenti aperti, dettagli dell'editor, il client
+
+@ 0 163 0 170e1ae86afd85c71c8e83e33d4f2f2d
++     entry #documents   gli URI di ogni documento che l'editor ha aperto e non chiuso
++     entry #document   un'istantanea di un documento aperto dato il suo URI, come `TextDocumentItem`, o `Unset`
++     entry #processId   il process id dell'editor, se l'ha riportato
++     entry #clientInfo   il nome e la versione dell'editor, se li ha riportati
++     entry #root   l'URI radice del workspace riportato dall'editor, se presente
++     entry #folders   le cartelle del workspace riportate dall'editor
++     entry #clientCapabilities   le capacità dell'editor, come il JSON grezzo che ha inviato
++         Un import `dynamicAccess.dynamicJson` vi accede; `#capabilities` legge gli angoli di
++         cui un server ha più spesso bisogno.
++     entry #capabilities   le capacità dell'editor, come `Lsp.ClientCapabilities`
++     entry #cancelled   se l'editor ha annullato la richiesta che questo handler serve
++         All'editor è allora già stato risposto `RequestCancelled`, e ciò che l'handler
++         restituisce non viene inviato, quindi un handler che si scopre annullato può restituire
++         ciò che costa meno. Sempre `false` nell'handler di una notifica.
++     entry #onCancel   fa eseguire un'azione quando la richiesta viene annullata, o subito se lo è già stata
++         Il posto in cui dire di fermarsi a qualunque cosa l'handler stia attendendo. L'azione
++         viene eseguita sul thread che legge l'editor, magari dopo che l'handler è ritornato,
++         quindi è pura: offre a una promise o imposta un flag che l'attesa dell'handler osserva.
++
++         ```scala
++         import soundness.*
++
++         object Searching:
++           import Lsp.*
++
++           def register(using Lsp.Registry^): Unit =
++             workspaceSymbols:
++               val abandoned: Promise[Unit] = Promise()
++               workspace.onCancel(() => abandoned.offer(()))
++               Nil
++         ```
++     entry #workDoneToken   il token che l'editor ha inviato per l'avanzamento della richiesta, se presente
++     entry #partialResultToken   il token che l'editor ha inviato per i risultati parziali della richiesta, se presente
++     entry #progress   riporta l'avanzamento sul token della richiesta, e dice se ce n'era uno
++         Un `WorkDoneProgressBegin`, poi un numero qualsiasi di `WorkDoneProgressReport`, poi un
++         `WorkDoneProgressEnd`.
++     entry #partial   invia parte del risultato della richiesta sul suo token, e dice se ce n'era uno
++         Ciò che viene inviato in questo modo non viene inviato di nuovo: un handler che ha
++         inviato tutto restituisce un risultato vuoto.
++     entry #trace   il livello di tracciamento che l'editor ha impostato per ultimo con `$/setTrace`, se presente
++     entry #client   le notifiche che il server può inviare al proprio editor, come `Lsp.Client`
++         Confinato insieme al workspace: cattura l'handle da cui è stato letto.
++   entry .Focused   la forma di un handler con ambito di documento senza payload
++       `(document: Document^, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`.
++       L'handler riceve in prestito il documento nominato dalla richiesta, il workspace e un
++       emettitore attraverso cui `raise(Lsp.Error(…))` riporta; il risultato è puro, quindi
++       nulla di ciò che è prestato può uscire tramite valore di ritorno, closure o task.
++       `OpenedHandler`, `ClosedHandler`, `DocumentSymbolsHandler`, `FoldingRangesHandler`,
++       `DocumentLinksHandler`, `CodeLensesHandler`, `DocumentColorsHandler` e
++       `SemanticTokensHandler` ne sono istanze.
++   entry .Focused1   un handler con ambito di documento con un payload con tag
++       Come `Focused`, con un primo parametro contestuale `payload: payload` che porta un tag
++       (`Position aka "position"`, `Range aka "range"`, …) e si legge tramite l'accessor con
++       quel nome. `HoverHandler` è `Focused1[Position aka "position", Optional[Hover]]`.
++   entry .Focused2   un handler con ambito di documento con due payload con tag
++       Come `Focused1`, con due payload; `CompleteHandler` riceve una `position` e un `context`
++       opzionale, `RenameHandler` una `position` e un `newName`.
++   entry .Focused3   un handler con ambito di documento con tre payload con tag
++       Come `Focused1`, con tre payload; `FormatOnTypeHandler` riceve una `position`, il
++       `character` digitato e le `options` di formattazione.
++   entry .Ambient   la forma di un handler con ambito di workspace senza payload
++       `(workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`: nessun singolo documento è
++       il soggetto, quindi vengono prestati solo il workspace e l'emettitore. `ReadyHandler` e
++       `TerminatingHandler` ne sono istanze.
++   entry .Ambient1   un handler con ambito di workspace con un payload con tag
++       Come `Ambient`, con un payload con tag; `WorkspaceSymbolsHandler` legge una `query`,
++       `CommandHandler` i suoi `arguments`, `ResolveHandler` il suo `item`.
++   entry .Ambient2   un handler con ambito di workspace con due payload con tag
++   entry .ReadyHandler   l'handler di `initialized`: `Ambient[Unit]`
++   entry .TerminatingHandler   l'handler di `shutdown`: `Ambient[Unit]`
++   entry .OpenedHandler   l'handler di `textDocument/didOpen`: `Focused[Unit]`
++   entry .ChangedHandler   l'handler di `textDocument/didChange`, con le `changes` applicate
++       `Focused2` di `List[TextDocumentContentChangeEvent] aka "changes"` e
++       `List[Document.Edit] aka "edits"`, verso `Unit`; quando viene eseguito la sessione ha
++       già applicato le modifiche, quindi `document.text` è aggiornato e `document.version` è
++       la versione che hanno prodotto. Le `changes` sono come l'editor le ha inviate, ciascuna
++       un intervallo del testo che la precede; gli `edits` sono le stesse modifiche come offset di
++       quel testo.
++   entry .SavedHandler   l'handler di `textDocument/didSave`, con il `savedText` se l'editor l'ha inviato
++   entry .ClosedHandler   l'handler di `textDocument/didClose`: `Focused[Unit]`
++       Il documento è ancora leggibile durante l'handler e viene rimosso dopo.
++   entry .SavingHandler   l'handler di `textDocument/willSave`, con il `reason`
++   entry .SavingEditsHandler   l'handler di `textDocument/willSaveWaitUntil`: modifiche da applicare prima del salvataggio
++   entry .HoverHandler   l'handler di `textDocument/hover`: da una `position` a un `Hover` opzionale
++   entry .CompleteHandler   l'handler di `textDocument/completion`: da `position` e `context` a una lista
++   entry .DefinitionHandler   l'handler di `textDocument/definition`: da una `position` a delle posizioni nel codice o a dei link
++   entry .ReferencesHandler   l'handler di `textDocument/references`, con `includeDeclaration`
++   entry .DocumentSymbolsHandler   l'handler di `textDocument/documentSymbol`
++   entry .FormatHandler   l'handler di `textDocument/formatting`, con le `options` dell'editor
++   entry .RenameHandler   l'handler di `textDocument/rename`: da `position` e `newName` a un `WorkspaceEdit`
++   entry .CodeActionsHandler   l'handler di `textDocument/codeAction`: un `range` e il suo `context`
++   entry .SignatureHelpHandler   l'handler di `textDocument/signatureHelp`
++   entry .DeclarationHandler   l'handler di `textDocument/declaration`
++   entry .TypeDefinitionHandler   l'handler di `textDocument/typeDefinition`
++   entry .ImplementationHandler   l'handler di `textDocument/implementation`
++   entry .DocumentHighlightsHandler   l'handler di `textDocument/documentHighlight`
++   entry .FoldingRangesHandler   l'handler di `textDocument/foldingRange`
++   entry .SelectionRangesHandler   l'handler di `textDocument/selectionRange`: da `positions` a intervalli
++   entry .DocumentLinksHandler   l'handler di `textDocument/documentLink`
++   entry .CodeLensesHandler   l'handler di `textDocument/codeLens`
++   entry .DocumentColorsHandler   l'handler di `textDocument/documentColor`
++   entry .ColorPresentationsHandler   l'handler di `textDocument/colorPresentation`: un `color` e il suo `range`
++   entry .FormatRangeHandler   l'handler di `textDocument/rangeFormatting`: un `range` e le `options`
++   entry .FormatOnTypeHandler   l'handler di `textDocument/onTypeFormatting`: `position`, `character`, `options`
++   entry .PrepareRenameHandler   l'handler di `textDocument/prepareRename`: l'intervallo da rinominare, o `Unset`
++   entry .CallHierarchyHandler   l'handler di preparazione di `callHierarchy`: da una `position` a elementi della gerarchia
++   entry .IncomingCallsHandler   l'handler delle chiamate in entrata di `callHierarchy`: da un `item` ai suoi chiamanti
++   entry .OutgoingCallsHandler   l'handler delle chiamate in uscita di `callHierarchy`: da un `item` ai suoi chiamati
++   entry .TypeHierarchyHandler   l'handler di preparazione di `typeHierarchy`: da una `position` a elementi della gerarchia
++   entry .SupertypesHandler   l'handler dei supertipi di `typeHierarchy`: da un `item` ai suoi supertipi
++   entry .SubtypesHandler   l'handler dei sottotipi di `typeHierarchy`: da un `item` ai suoi sottotipi
++   entry .SemanticTokensHandler   l'handler di `textDocument/semanticTokens/full`
++   entry .SemanticTokensDeltaHandler   l'handler di `textDocument/semanticTokens/full/delta`, con `previousResultId`
++   entry .SemanticTokensRangeHandler   l'handler di `textDocument/semanticTokens/range`, con il `range`
++   entry .InlayHintsHandler   l'handler di `textDocument/inlayHint`, con il `range`
++   entry .InlineValuesHandler   l'handler di `textDocument/inlineValue`: un `range` e il suo `context`
++   entry .LinkedEditingRangeHandler   l'handler di `textDocument/linkedEditingRange`
++   entry .MonikersHandler   l'handler di `textDocument/moniker`
++   entry .DiagnosticsHandler   l'handler di `textDocument/diagnostic`: `identifier` e `previousResultId`
++   entry .WorkspaceDiagnosticsHandler   l'handler di `workspace/diagnostic`: `identifier` e `previousResultIds`
++   entry .WorkspaceSymbolsHandler   l'handler di `workspace/symbol`: da una `query` a simboli
++   entry .CommandHandler   l'handler di un nome di `workspace/executeCommand`: da `arguments` a un risultato opzionale
++   entry .ConfigurationHandler   l'handler di `workspace/didChangeConfiguration`, con le `settings`
++   entry .WatchedFilesHandler   l'handler di `workspace/didChangeWatchedFiles`, con le `changes`
++   entry .FoldersChangedHandler   l'handler di `workspace/didChangeWorkspaceFolders`, con l'`event`
++   entry .CreatingFilesHandler   l'handler di `workspace/willCreateFiles`: da `files` a una modifica opzionale
++   entry .CreatedFilesHandler   l'handler di `workspace/didCreateFiles`
++   entry .RenamingFilesHandler   l'handler di `workspace/willRenameFiles`: da `files` a una modifica opzionale
++   entry .RenamedFilesHandler   l'handler di `workspace/didRenameFiles`
++   entry .DeletingFilesHandler   l'handler di `workspace/willDeleteFiles`: da `files` a una modifica opzionale
++   entry .DeletedFilesHandler   l'handler di `workspace/didDeleteFiles`
++   entry .ResolveHandler   l'handler di una richiesta `*/resolve`: un `item` restituito completato
++       `ResolveHandler[item] = Ambient1[item aka "item", item]`: l'editor rimanda indietro un
++       elemento ricevuto in precedenza, e l'handler lo restituisce con i campi calcolati in
++       modo pigro impostati. Si legge l'elemento come `item[CompletionItem]` (o qualunque sia il
++       tipo), perché l'accessor è generico.
++   entry .document   il documento corrente, dentro un handler con ambito di documento
++       Un accessor transparent inline per il parametro contestuale `Document^`:
++       `document.text`, `document.word(position)`, `document.uri`. Disponibile solo dove i
++       parametri di un handler `Focused` sono nell'ambito.
++   entry .workspace   l'handle del workspace, dentro qualsiasi handler
++       Un accessor transparent inline per il parametro contestuale `Workspace^`.
++   entry .client   l'editor, come `Lsp.Client`, dentro qualsiasi handler
++       `workspace.client`: il canale per `publishDiagnostics`, `showMessage`, `logMessage` e le
++       altre notifiche che un server invia di sua iniziativa. Cattura l'handle del workspace ed
++       è confinato con esso.
++   entry .position   il payload `position` di una richiesta di hover, definizione, ridenominazione o simile
++       Un accessor inline per il parametro contestuale `Position aka "position"`.
++   entry .range   il payload `range` di una richiesta di code action, inlay hint, formattazione di intervallo o simile
++   entry .options   il payload `FormattingOptions` di una richiesta di formattazione
++   entry .newName   il nuovo nome richiesto da una richiesta di ridenominazione
++   entry .character   il carattere digitato, in una richiesta di formattazione durante la digitazione
++   entry .savedText   il testo che l'editor ha inviato con `didSave`, se l'ha incluso
++   entry .reason   perché un documento viene salvato, in un handler `saving` o `savingEdits`
++   entry .color   il `Color` di cui si occupa una richiesta di presentazione del colore
++   entry .positions   le posizioni su cui chiede una richiesta di intervalli di selezione
++   entry .previousResultId   l'id del risultato su cui si basa una richiesta delta di semantic token
++   entry .identifier   l'identificatore di diagnostica nominato da una richiesta di diagnostiche pull, se presente
++   entry .query   il testo di ricerca di una richiesta di simboli del workspace
++   entry .arguments   gli argomenti di un comando, come lista di valori JSON grezzi, se presenti
++   entry .settings   le impostazioni consegnate da una modifica di configurazione, come JSON grezzo
++   entry .event   l'evento di modifica delle cartelle
++   entry .includeDeclaration   se una richiesta di riferimenti vuole inclusa la dichiarazione
++   entry .item   l'elemento di cui si occupa una richiesta di risoluzione, di gerarchia delle chiamate o di gerarchia dei tipi
++       Generico sul tipo dell'elemento, quindi l'handler lo nomina: `item[CompletionItem]`,
+
+@ 0 23 0 1c207fee7a6b8fc7115a3aa17e3a8260
++   entry .context   il contesto di una richiesta di completamento, code action o valori in linea
++       Generico: `Optional[CompletionContext]` in un handler `complete`, `CodeActionContext` in
++       `codeActions`, `InlineValueContext` in `inlineValues`; il tipo è inferito dall'handler.
++   entry .changes   le modifiche al contenuto di un handler `changed`, o gli eventi sui file di `watchedFiles`
++   entry .edits   le modifiche di un handler `changed`, ciascuna come `Document.Edit` di offset
++       Una per ciascuna delle `changes`, in ordine, in offset del testo com'era prima di quella
++       modifica.
++   entry .files   i file di cui si occupa un handler di operazioni sui file
++   entry .ready   registra ciò che viene eseguito quando l'editor invia `initialized`
++       Ogni combinatore di registrazione riceve un handler e ha bisogno di un `Lsp.Registry^`
++       nell'ambito (il blocco di `listen`, o un metodo che riceve `(using Lsp.Registry^)`), e vi
++       registra l'handler; i combinatori sono metodi ordinari, non inline, quindi la funzione
++       contestuale di un handler viene tipizzata una sola volta, nella definizione. Una seconda
++       registrazione della stessa funzionalità sostituisce la prima. `ready` è un
++       `ReadyHandler`, eseguito dopo l'handshake, dove un server inizia l'indicizzazione o
++       chiede la configurazione all'editor.
++   entry .terminating   registra ciò che viene eseguito quando l'editor invia `shutdown`
++       Un `TerminatingHandler`. Alla richiesta si risponde che sia registrato qualcosa o no, e
++       ogni richiesta successiva viene rifiutata; la notifica `exit` che segue termina il
++       ciclo di `listen`.
++   entry .opened   registra ciò che viene eseguito quando l'editor apre un documento
++       Un `OpenedHandler`: il documento è nell'archivio prima che venga eseguito, quindi
++       pubblicarne le diagnostiche è il corpo abituale.
+
+@ 0 67 0 1729ae12bf33b7741f91e27f495b9782
++   entry .definition   registra l'handler di vai alla definizione
++       Un `DefinitionHandler`: dalla `position` a una lista di `Location`, o di `LocationLink`,
++       vuota se non ce ne sono.
++   entry .references   registra l'handler di ricerca dei riferimenti
++       Un `ReferencesHandler`, che legge `position` e `includeDeclaration`.
++   entry .documentSymbols   registra l'handler dei simboli del documento
++   entry .format   registra l'handler di formattazione dell'intero documento
++       Un `FormatHandler`, che legge le `options` dell'editor e restituisce le modifiche da
++       applicare.
++   entry .rename   registra l'handler di ridenominazione
++       Un `RenameHandler`, che legge `position` e `newName` e restituisce un `WorkspaceEdit`.
++   entry .codeActions   registra l'handler delle code action
++       Un `CodeActionsHandler`, che legge il `range` e il `context` che contiene le sue
++       diagnostiche.
++   entry .signatureHelp   registra l'handler di aiuto sulla firma, con i suoi caratteri di attivazione
++       `signatureHelp(triggers*)(handler)`: i caratteri di attivazione diventano le
++       `SignatureHelpOptions` dichiarate.
++   entry .declaration   registra l'handler di vai alla dichiarazione
++   entry .typeDefinition   registra l'handler di vai alla definizione del tipo
++   entry .implementation   registra l'handler di vai all'implementazione
++   entry .documentHighlights   registra l'handler delle evidenziazioni nel documento
++   entry .foldingRanges   registra l'handler degli intervalli di ripiegamento
++   entry .selectionRanges   registra l'handler degli intervalli di selezione
++       Un `SelectionRangesHandler`: una catena di `SelectionRange` per ogni posizione in
++       `positions`.
++   entry .documentLinks   registra l'handler dei link del documento
++   entry .codeLenses   registra l'handler delle code lens
++       `resolveProvider` nelle `CodeLensOptions` dichiarate è impostato se è registrato
++       `resolveCodeLens`.
++   entry .documentColors   registra l'handler dei colori del documento, e dichiara `colorProvider`
++   entry .colorPresentations   registra l'handler delle presentazioni del colore
++   entry .formatRange   registra l'handler di formattazione di un intervallo
++   entry .formatOnType   registra l'handler di formattazione durante la digitazione, con i suoi caratteri di attivazione
++       `formatOnType(first, more*)(handler)`: il protocollo richiede un carattere di
++       attivazione; l'handler legge `position`, il `character` digitato e le `options`.
++   entry .prepareRename   registra l'handler che dice che cosa coprirebbe una ridenominazione in una posizione
++   entry .callHierarchy   registra insieme i tre handler della gerarchia delle chiamate
++       `callHierarchy(prepare)(incoming, outgoing)`: la capacità è atomica, quindi l'handler di
++       preparazione (da una `position` a elementi), l'handler delle chiamate in entrata e
++       l'handler delle chiamate in uscita (ciascuno da un `item` a chiamate) vengono registrati
++       in una volta sola.
++   entry .typeHierarchy   registra insieme i tre handler della gerarchia dei tipi
++       `typeHierarchy(prepare)(supertypes, subtypes)`, come `callHierarchy`.
++   entry .semanticTokens   registra l'handler completo dei semantic token, con la sua legenda
++       `semanticTokens(legend)(handler)`: la `SemanticTokensLegend` è obbligatoria, perché i
++       dati dei token vi indicizzano, ed è dichiarata in `SemanticTokensOptions`.
++   entry .semanticTokensDelta   registra l'handler delta dei semantic token
++       Un `SemanticTokensDeltaHandler`, che legge `previousResultId`.
++   entry .semanticTokensRange   registra l'handler dei semantic token per intervallo
++       Imposta `range` nelle `SemanticTokensOptions` dichiarate, che esistono solo se è stato
++       registrato anche `semanticTokens`.
++   entry .inlayHints   registra l'handler degli inlay hint
++   entry .inlineValues   registra l'handler dei valori in linea
++   entry .linkedEditingRange   registra l'handler degli intervalli di modifica collegata
++   entry .monikers   registra l'handler dei moniker
++   entry .diagnostics   registra l'handler delle diagnostiche pull, con le sue opzioni
++       `diagnostics(options)(handler)`: le `DiagnosticOptions` sono richieste dal protocollo e
++       dichiarate così come sono date.
++   entry .workspaceDiagnostics   registra l'handler che risponde per le diagnostiche dell'intero workspace
++       Un `WorkspaceDiagnosticsHandler`, che legge `identifier` e `previousResultIds` e
++       restituisce un `WorkspaceDiagnosticReport`. Registrarlo dichiara
++       `workspaceDiagnostics` nelle `DiagnosticOptions`, con o senza `diagnostics`.
++   entry .previousResultIds   i risultati che un client ha già, in un handler `workspaceDiagnostics`
++   entry .workspaceSymbols   registra l'handler di ricerca dei simboli del workspace
++       Un `WorkspaceSymbolsHandler`, che legge `query`.
++   entry .command   registra un comando per nome
++       `command(name)(handler)`: le richieste `workspace/executeCommand` vengono smistate tra i
++       nomi registrati, che sono dichiarati in `ExecuteCommandOptions`. L'handler è un
++       `CommandHandler`, che legge `arguments` (una lista opzionale di JSON grezzo) e
++       restituisce un risultato JSON opzionale. A una richiesta per un nome che nessuno ha
++       registrato si risponde con un errore `InvalidParams`, _the command `name` is not
++       registered_.
+
+@ 0 37 0 1bb6c280a8f4a9530b7acf4b27e458a4
++   entry .resolveCodeAction   registra l'handler che completa una code action su richiesta
++   entry .resolveCodeLens   registra l'handler che completa una code lens su richiesta
++       Imposta `resolveProvider` nelle `CodeLensOptions` dichiarate.
++   entry .resolveDocumentLink   registra l'handler che completa un link del documento su richiesta
++       Imposta `resolveProvider` nelle `DocumentLinkOptions` dichiarate.
++   entry .resolveInlayHint   registra l'handler che completa un inlay hint su richiesta
++   entry .resolveWorkspaceSymbol   registra l'handler che completa un simbolo del workspace su richiesta
++   entry .capabilities   registra una correzione delle capacità derivate, applicata per ultima
++       `capabilities(adjust)`: una via di fuga per un caso particolare che la derivazione non
++       copre. La funzione è pura (`ServerCapabilities -> ServerCapabilities`) e viene eseguita
++       una sola volta, a `initialize`, sul record derivato da `Registry#capabilities`.
++   entry .negotiate   registra ciò che decide le capacità quando arriva `initialize`
++       `negotiate(adjust)`: all'adjuster vengono date le capacità del client e il record
++       derivato dalle registrazioni, e ciò che restituisce è ciò che il server dichiara. Viene
++       eseguito quando arriva `initialize`, che è la prima volta in cui un server sa che cosa
++       sa fare il suo client, e può leggere tutto ciò che è nel suo ambito: un server che
++       risponde a partire da altri processi può dire solo allora quali di essi sono in
++       esecuzione. Il registro resta intero dall'inizio; ciò che cambia è ciò che se ne dichiara.
++
++       ```scala
++       import soundness.*
++
++       object Negotiation:
++         import Lsp.*
++
++         def register(using Lsp.Registry^): Unit =
++           negotiate: (client, server) =>
++             server.copy(definitionProvider = client.definitionLinks)
++       ```
++   entry .Negotiator   il tipo dell'adjuster di `negotiate`
++       `(ClientCapabilities, ServerCapabilities) => ServerCapabilities`.
++   entry .dispatcher   il dispatcher JSON-RPC per qualsiasi implementazione del trait `Lsp`
++       `Lsp.Dispatch(server)`: un `Json => Optional[Json]` che instrada ogni messaggio al metodo
++       di trasmissione di `server` nominato dal suo metodo e restituisce la risposta, o `Unset`
++       per una notifica. La via di fuga a basso livello per un server scritto come classe che
++       implementa `Lsp` a mano; la sessione di `listen` stessa è smistata allo stesso modo.
++   entry .Observer   un aggancio sul traffico grezzo: ogni messaggio mentre attraversa il trasporto
+
+@ 0 6 0 0a559e17ea4779090a26436a9ecac697
++         La metà in entrata dello scambio di un client: le notifiche che un server invia senza
++         che gli siano chieste (diagnostiche, messaggi di finestra e di log, tracce, telemetria,
++         avanzamento, cancellazioni) e le richieste che rivolge al suo client. Ogni metodo ha
++         un'implementazione predefinita, così un listener implementa solo ciò
++         su cui agisce, e `Listener.Quiet` è il valore predefinito, fornito dal given
++         `Listener.quiet`. Un listener si lega come given locale e `Lsp.Server.sessional` lo
++         trova quando si apre una sessione.
+
 @ 0 35 0 175d9a22452178b911391ed26f3531af
 +         Il listener gira sul task lettore della sessione, quindi un metodo non deve attendere
 +         una richiesta della stessa connessione: la risposta arriverebbe sul thread che sta
@@ -34,13 +864,338 @@ jiku 2 language
 +     entry #telemetry   un `telemetry/event`, come JSON grezzo
 +     entry #progress   una notifica `$/progress`: il suo token e il suo valore, come JSON grezzo
 +     entry #cancel   un `$/cancelRequest`, con l'id che il server vuole cancellato
-+     entry #request   una richiesta che il server ha rivolto al suo client, con risposta grezza
-+         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
-+         `client/registerCapability` e qualunque altra cosa un server chieda: l'insieme è
-+         aperto, quindi metodo e parametri sono grezzi e la risposta è JSON grezzo. `Unset`, il
-+         valore predefinito, risponde con il JSON `null`, che un server deve tollerare per una
-+         capability che il suo client non ha mai dichiarato.
++     entry #createProgress   un `window/workDoneProgress/create`: il server riporterà su questo token
++     entry #register   un `client/registerCapability`, con le registrazioni richieste
++     entry #unregister   un `client/unregisterCapability`, con le registrazioni ritirate
++     entry #refresh   un `workspace/…/refresh`: ciò che viene mostrato di questo tipo non è aggiornato
++         Il parametro è la parte del metodo tra `workspace/` e `/refresh`:
++         `semanticTokens`, `inlayHint`, `codeLens`, `diagnostic` o `inlineValue`. Un client
++         che mostra quel tipo lo richiede di nuovo.
++     entry #applyEdit   un `workspace/applyEdit`: applica la modifica e dice se ha potuto
++         L'implementazione predefinita non applica nulla e lo dice, che è la risposta onesta di
++         un client che non la ridefinisce.
++     entry #configuration   un `workspace/configuration`: una risposta per ogni elemento richiesto
++         L'implementazione predefinita risponde a ciascuno con il JSON `null`, che è il modo in
++         cui il protocollo dice che un'impostazione non ha valore.
++     entry #request   qualsiasi richiesta che il server ha rivolto al suo client, con risposta grezza
++         Interpellato per primo, per ogni richiesta, con il metodo e i suoi parametri come JSON
++         grezzo. Una risposta viene inviata così com'è; `Unset`, il valore predefinito, lascia
++         una richiesta che questo trait modella (`#createProgress`, `#register`, `#unregister`,
++         `#refresh`, `#applyEdit`, `#configuration`) al suo metodo, e risponde a qualsiasi altra
++         — `window/showMessageRequest` e qualunque altra cosa un server chieda — con il JSON
++         `null`, che un server deve tollerare per una capability che il suo client non ha mai
++         dichiarato.
 +     entry #intercept   vede ogni messaggio per primo; `true` significa che è gestito e non viene instradato oltre
 +         Ciò che un proxy usa per inoltrare i messaggi, risposte comprese, anziché agire su di
 +         essi; un client normale lascia il valore predefinito `false`.
 +   entry .Transit   ciò che un proxy fa di un messaggio mostrato a un hook
+
+@ 0 18 0 0113ea610655c71a092766bf5e64cfed
++         `Lsp.listen(name, version, observer)(register)`: il blocco registra gli handler del
++         server su un `Lsp.Registry` prestato; quando ritorna il registro viene consumato, le
++         `ServerCapabilities` ne vengono derivate, e il ciclo legge JSON-RPC con framing
++         `Content-Length` dallo standard input finché non è esaurito. Una notifica viene
++         smistata al suo handler sul thread di lettura, nell'ordine in cui è arrivata, così il
++         testo di un documento è sempre ciò che l'editor ha detto per ultimo. Una richiesta
++         viene smistata su un task dedicato, sotto il `Monitor` dato a `listen`, e il lettore
++         continua a leggere: un handler lento non trattiene nulla dietro di sé, e le risposte
++         vengono scritte man mano che sono pronte, non nell'ordine delle loro richieste. Il
++         `document` prestato all'handler di una richiesta è il documento com'era quando la
++         richiesta è stata letta, con la sua versione e il suo testo, quali che siano le
++         modifiche lette mentre viene eseguito. Un `$/cancelRequest` trova la richiesta che
++         nomina, se è ancora in corso di servizio: all'editor si risponde subito
++         `RequestCancelled`, l'handler viene avvisato (`workspace.onCancel`,
++         `workspace.cancelled`), e ciò che poi restituisce non viene inviato.
++         Un unico task scrittore svuota il canale in
++         uscita — le risposte e le notifiche che gli handler inviano tramite `client` allo
++         stesso modo — e scrive ciascuno con il suo frame sullo standard output, così le
++         scritture non si intercalano mai. `name` e `version` sono ciò che il risultato di
++         `initialize` riporta come `ServerInfo`; l'observer, se indicato, vede ogni messaggio
++         in entrambe le direzioni.
+
+@ 0 8 0 1b4fd34bce1b81981c23f3b115a839c6
++         Il ciclo tiene per il server la vita del protocollo. Finché non è stato risposto a
++         `initialize`, a ogni altra richiesta si risponde `ServerNotInitialized` e ogni notifica
++         tranne `exit` viene scartata; dopo `shutdown`, a una richiesta si risponde
++         `InvalidRequest`, come a un secondo `initialize`; ed `exit` termina il ciclo senza che
++         venga letto un altro messaggio. A una richiesta per un metodo che qui il protocollo non
++         modella, o per uno per cui non è stato registrato nulla che lo gestisca, si risponde
++         `MethodNotFound`; una notifica dell'uno o dell'altro viene scartata. Quando il ciclo
++         termina, lo scrittore scrive ciò che è ancora in coda prima che `listen` ritorni.
+
+@ 0 1 0 1a38f3bc7d8af9130ec4ad8e30fa5be5
++   entry .Client   ciò che un server invia al suo editor, e ciò che gli chiede
+
+@ 0 6 0 162f7423c6be27671792a618a8e11fe0
++         La metà da server a client del protocollo, così come la chiama il server: un handler
++         la raggiunge come `client`. Le sue notifiche sono `publishDiagnostics`, `showMessage`,
++         `logMessage`, `telemetry`, `logTrace`, `progress` e `cancelRequest`, e ciascuna
++         ritorna subito. Le sue richieste — `createProgress`, `register`, `unregister`, i
++         cinque metodi `refresh…`, `applyEdit` e `configuration` — attendono la risposta
++         dell'editor, e richiedono una `Tactic[Lsp.Error]`, poiché l'editor può rifiutare.
+
+@ 0 5 0 12b5997c42eb390d0ede02883fc7e0ca
++         Una richiesta può essere fatta dall'handler di una richiesta, che `Lsp.listen` serve su un
++         task dedicato mentre il lettore continua a leggere. Non può essere fatta dall'handler di
++         una notifica (`ready`, `opened`, `changed`, `saved`, …): quell'handler gira sul lettore,
++         che è ciò che leggerebbe la risposta, quindi attenderebbe se stesso. Un server che ha
++         bisogno della risposta dell'editor all'avvio la chiede da un task che avvia in `ready`.
+
+@ 0 27 0 1cecf63dcecf2d3b1d84b18067610ba2
++     entry #publishDiagnostics   invia le diagnostiche di un documento, sostituendo quelle mostrate
++         Una lista vuota le cancella. La versione del documento non viene inviata.
++     entry #showMessage   mostra all'utente un messaggio a livello `Info`
++     entry #logMessage   scrive una riga nel log dell'editor a livello `Log`
++     entry #telemetry   invia un `telemetry/event` con un payload JSON grezzo
++     entry #logTrace   invia un messaggio `$/logTrace`, senza la parte dettagliata
++     entry #progress   invia una notifica `$/progress`: un token e un valore, entrambi JSON grezzo
++         Un token di avanzamento è una stringa o un intero e un valore è specifico del
++         protocollo, quindi entrambi sono grezzi.
++         La seconda forma prende un `Lsp.WorkDoneProgress`, per un token creato con
++         `#createProgress` anziché uno che l'editor ha inviato con una richiesta.
++     entry #cancelRequest   chiede all'editor di cancellare una richiesta che ha fatto, per id
++     entry #createProgress   chiede all'editor di creare un token di avanzamento scelto dal server
++         Per un lavoro che nessuna richiesta ha avviato: il server sceglie un token (una stringa
++         o un intero, come JSON), lo fa creare all'editor, e vi riporta con `#progress`.
++     entry #register   registra capacità che il server non ha dichiarato a `initialize`
++     entry #unregister   ritira delle registrazioni, per id
++     entry #refreshSemanticTokens   dice all'editor che i suoi semantic token non sono aggiornati
++     entry #refreshInlayHints   dice all'editor che i suoi inlay hint non sono aggiornati
++     entry #refreshCodeLenses   dice all'editor che le sue code lens non sono aggiornate
++     entry #refreshDiagnostics   dice all'editor che le sue diagnostiche pull non sono aggiornate
++     entry #refreshInlineValues   dice all'editor che i suoi valori in linea non sono aggiornati
++     entry #applyEdit   fa applicare una modifica all'editor, e dice se l'ha fatto
++         Con un'etichetta, l'editor nomina con essa la modifica nella sua cronologia degli
++         annullamenti.
++     entry #configuration   legge impostazioni dall'editor, una risposta per ogni elemento
++         Ogni risposta è JSON grezzo, e il JSON `null` per un'impostazione per cui l'editor non ha
++         valore.
++   entry .Connection   l'handle del client su un server in esecuzione, prestato per la durata di una sessione
+
+@ 0 32 0 1f754eefd6e889360ad86d5837905012
++     entry #edit   invia un batch di modifiche a un documento aperto, con la sua nuova versione
++     entry #replace   la forma di `#edit` per l'intero documento: sostituisce il testo con una nuova versione
++     entry #save   comunica al server che un documento è stato salvato, con il suo testo se il server lo vuole
++     entry #close   comunica al server che un documento è chiuso
++     entry #hover   l'hover in una posizione, o `Unset`
++     entry #complete   i completamenti in una posizione, con un `CompletionContext` opzionale
++     entry #definition   le posizioni di definizione del simbolo in una posizione
++     entry #references   i riferimenti al simbolo in una posizione, inclusa per impostazione predefinita la sua dichiarazione
++     entry #symbols   i simboli del documento
++     entry #format   le modifiche che formattano un documento secondo le opzioni date
++     entry #rename   la modifica al workspace che rinomina il simbolo in una posizione
++     entry #codeActions   le code action in un intervallo, dato il suo contesto
++     entry #signatureHelp   l'aiuto sulla firma in una posizione, o `Unset`
++     entry #definitionLinks   la definizione del simbolo in una posizione, come le posizioni o i link che il server ha dato
++     entry #declarationLinks   la dichiarazione, come le posizioni o i link che il server ha dato
++     entry #typeDefinitionLinks   la definizione del tipo, come le posizioni o i link che il server ha dato
++     entry #implementationLinks   le implementazioni, come le posizioni o i link che il server ha dato
++     entry #workspaceDiagnostics   le diagnostiche pull del workspace, dati i risultati già in possesso
++     entry #declaration   le posizioni di dichiarazione del simbolo in una posizione
++     entry #typeDefinition   le posizioni di definizione del tipo del simbolo in una posizione
++     entry #implementation   le posizioni di implementazione del simbolo in una posizione
++     entry #highlights   le evidenziazioni nel documento per il simbolo in una posizione
++     entry #foldingRanges   gli intervalli di folding del documento
++     entry #documentLinks   i link del documento
++     entry #codeLenses   le code lens del documento
++     entry #semanticTokens   i token semantici completi del documento
++     entry #inlayHints   gli inlay hint all'interno di un intervallo
++     entry #diagnostics   le diagnostiche pull del documento, come rapporto completo
++     entry #search   i simboli del workspace che corrispondono a una query
++     entry #execute   esegue un comando per nome con argomenti JSON grezzi, restituendone il risultato grezzo
++     entry #configure   comunica al server che la configurazione è cambiata, con le impostazioni come JSON grezzo
++   entry .Dispatch   costruisce il dispatcher JSON-RPC per un'implementazione di `Lsp`
+
+@ 0 12 0 1b52b0a9075036d91b9d2cb644bde087
++         `Lsp.Dispatch(server)` è un `Json => Optional[Json]`: legge il metodo che un messaggio
++         nomina e instrada il messaggio al dispatcher generato del trait di trasmissione che lo
++         dichiara, restituendo la risposta o `Unset` per una notifica; un messaggio senza metodo
++         è una risposta ed è gestito dal dispatcher del ciclo di vita; un metodo sconosciuto dà
++         `Unset`. Lo smistamento è generato per ciascun sotto-trait anziché una volta sola per
++         l'intero protocollo perché `JsonRpc.serve` di obligatory rende inline un codec per ogni
++         metodo, e un'unica classe per tutto LSP supererebbe il limite del constant pool della
++         JVM — ed è anche per questo che il trait è diviso in sette. `Lsp.dispatcher` è la
++         stessa chiamata.
++     entry .apply   il dispatcher per un server, che instrada ogni messaggio secondo il trait che ne dichiara il metodo
++     entry .Served   il tipo di un dispatcher: una funzione di un messaggio che non trattiene nulla se non ciò che è durevole
++         Ed è questo che permette a un task di chiamarlo: `listen` serve ogni richiesta su uno.
++   entry .Error   il guasto che un handler solleva, e la risposta di errore con cui un server risponde
+
+@ 0 85 0 14c7731b99b0bba1182b650cc6383b7f
++           Un valore di funzione contestuale si adatta a qualsiasi tipo atteso che non sia una
++           funzione contestuale venendo applicato, quindi un handler non può abitare
++           direttamente uno slot `Optional` o `AnyRef`: `Slot[handler](value)` lo conserva
++           intatto, e la sessione lo estrae dalla scatola.
++       entry #value   l'handler
++     entry #capabilities   le `ServerCapabilities` implicate dalle registrazioni, con l'aggiustamento applicato per ultimo
++         Ogni flag di provider è impostata esattamente quando il suo handler è stato
++         registrato; le opzioni date alla registrazione (trigger di completamento e di aiuto
++         sulla firma, caratteri trigger per la digitazione, la legenda dei token semantici,
++         opzioni diagnostiche, nomi di comandi) compilano i provider strutturati;
++         `textDocumentSync` è sempre `Incremental`, e le sue opzioni dicono quali delle
++         notifiche di salvataggio hanno un handler; le opzioni di ridenominazione, code action,
++         inlay hint e simboli del workspace dicono quali hanno un handler che le prepari o le
++         risolva; `workspace` dice quali operazioni sui file e modifiche delle cartelle ne hanno
++         uno; e `capabilities(adjust)`, se registrato,
++         viene eseguito sul risultato.
++     entry #ready0   l'handler `ready`, inscatolato, o `null`
++     entry #terminating0   l'handler `terminating`, inscatolato, o `null`
++     entry #opened0   l'handler `opened`, inscatolato, o `null`
++     entry #changed0   l'handler `changed`, inscatolato, o `null`
++     entry #saved0   l'handler `saved`, inscatolato, o `null`
++     entry #closed0   l'handler `closed`, inscatolato, o `null`
++     entry #saving0   l'handler `saving`, inscatolato, o `null`
++     entry #savingEdits0   l'handler `savingEdits`, inscatolato, o `null`
++     entry #hover0   l'handler `hover`, inscatolato, o `null`
++     entry #complete0   l'handler `complete`, inscatolato, o `null`
++     entry #completeTriggers0   i caratteri trigger con cui è stato registrato `complete`
++     entry #definition0   l'handler `definition`, inscatolato, o `null`
++     entry #references0   l'handler `references`, inscatolato, o `null`
++     entry #documentSymbols0   l'handler `documentSymbols`, inscatolato, o `null`
++     entry #format0   l'handler `format`, inscatolato, o `null`
++     entry #rename0   l'handler `rename`, inscatolato, o `null`
++     entry #codeActions0   l'handler `codeActions`, inscatolato, o `null`
++     entry #signatureHelp0   l'handler `signatureHelp`, inscatolato, o `null`
++     entry #signatureHelpTriggers0   i caratteri trigger con cui è stato registrato `signatureHelp`
++     entry #declaration0   l'handler `declaration`, inscatolato, o `null`
++     entry #typeDefinition0   l'handler `typeDefinition`, inscatolato, o `null`
++     entry #implementation0   l'handler `implementation`, inscatolato, o `null`
++     entry #documentHighlights0   l'handler `documentHighlights`, inscatolato, o `null`
++     entry #foldingRanges0   l'handler `foldingRanges`, inscatolato, o `null`
++     entry #selectionRanges0   l'handler `selectionRanges`, inscatolato, o `null`
++     entry #documentLinks0   l'handler `documentLinks`, inscatolato, o `null`
++     entry #codeLenses0   l'handler `codeLenses`, inscatolato, o `null`
++     entry #documentColors0   l'handler `documentColors`, inscatolato, o `null`
++     entry #colorPresentations0   l'handler `colorPresentations`, inscatolato, o `null`
++     entry #formatRange0   l'handler `formatRange`, inscatolato, o `null`
++     entry #formatOnType0   l'handler `formatOnType`, inscatolato, o `null`
++     entry #formatOnTypeFirst0   il primo carattere trigger con cui è stato registrato `formatOnType`
++     entry #formatOnTypeMore0   gli ulteriori caratteri trigger con cui è stato registrato `formatOnType`
++     entry #prepareRename0   l'handler `prepareRename`, inscatolato, o `null`
++     entry #prepareCallHierarchy0   l'handler di preparazione di `callHierarchy`, inscatolato, o `null`
++     entry #incomingCalls0   l'handler delle chiamate in entrata di `callHierarchy`, inscatolato, o `null`
++     entry #outgoingCalls0   l'handler delle chiamate in uscita di `callHierarchy`, inscatolato, o `null`
++     entry #prepareTypeHierarchy0   l'handler di preparazione di `typeHierarchy`, inscatolato, o `null`
++     entry #supertypes0   l'handler dei supertipi di `typeHierarchy`, inscatolato, o `null`
++     entry #subtypes0   l'handler dei sottotipi di `typeHierarchy`, inscatolato, o `null`
++     entry #semanticTokens0   l'handler `semanticTokens`, inscatolato, o `null`
++     entry #semanticTokensLegend0   la legenda con cui è stato registrato `semanticTokens`
++     entry #semanticTokensDelta0   l'handler `semanticTokensDelta`, inscatolato, o `null`
++     entry #semanticTokensRange0   l'handler `semanticTokensRange`, inscatolato, o `null`
++     entry #inlayHints0   l'handler `inlayHints`, inscatolato, o `null`
++     entry #inlineValues0   l'handler `inlineValues`, inscatolato, o `null`
++     entry #linkedEditingRange0   l'handler `linkedEditingRange`, inscatolato, o `null`
++     entry #monikers0   l'handler `monikers`, inscatolato, o `null`
++     entry #diagnostics0   l'handler `diagnostics`, inscatolato, o `null`
++     entry #diagnosticOptions0   le opzioni con cui è stato registrato `diagnostics`
++     entry #workspaceDiagnostics0   l'handler `workspaceDiagnostics`, inscatolato, o `null`
++     entry #workspaceSymbols0   l'handler `workspaceSymbols`, inscatolato, o `null`
++     entry #commands0   i comandi registrati: ogni nome con il suo handler inscatolato
++     entry #commandNames0   i nomi dei comandi registrati, tenuti a parte per le capability
++     entry #configuration0   l'handler `configuration`, inscatolato, o `null`
++     entry #watchedFiles0   l'handler `watchedFiles`, inscatolato, o `null`
++     entry #foldersChanged0   l'handler `foldersChanged`, inscatolato, o `null`
++     entry #creatingFiles0   l'handler `creatingFiles`, inscatolato, o `null`
++     entry #createdFiles0   l'handler `createdFiles`, inscatolato, o `null`
++     entry #renamingFiles0   l'handler `renamingFiles`, inscatolato, o `null`
++     entry #renamedFiles0   l'handler `renamedFiles`, inscatolato, o `null`
++     entry #deletingFiles0   l'handler `deletingFiles`, inscatolato, o `null`
++     entry #deletedFiles0   l'handler `deletedFiles`, inscatolato, o `null`
++     entry #resolveCompletion0   l'handler `resolveCompletion`, inscatolato, o `null`
++     entry #resolveCodeAction0   l'handler `resolveCodeAction`, inscatolato, o `null`
++     entry #resolveCodeLens0   l'handler `resolveCodeLens`, inscatolato, o `null`
++     entry #resolveDocumentLink0   l'handler `resolveDocumentLink`, inscatolato, o `null`
++     entry #resolveInlayHint0   l'handler `resolveInlayHint`, inscatolato, o `null`
++     entry #resolveWorkspaceSymbol0   l'handler `resolveWorkspaceSymbol`, inscatolato, o `null`
++     entry #adjust0   l'aggiustamento puro delle capability registrato da `capabilities(adjust)`, se presente
++     entry #negotiate0   l'adjuster registrato da `negotiate`, inscatolato, o `null`
++   entry .Proxy   dove sono registrati i riscrittori e gli hook di un proxy, prestato al blocco dato a `Lsp.proxy`
+
+@ 0 35 0 1c94efe06a444bef11f1cce3b923e6eb
++           Ciò che costruiscono `rewrite.hover` e gli altri combinatori tipati: `rewrite(json)`
++           prende una `Tactic[Json.Error]` a ogni chiamata, dal ciclo che lo applica, quindi
++           l'istanza che il proxy conserva non detiene alcuna tattica propria, e un payload che
++           non riesce a decodificare passa invariato — un hover `null`, per esempio, viene
++           inoltrato come il `null` che è.
++       entry #rewrite   il payload modificato, o un `Json.Error` sollevato attraverso la tattica data
++     entry .OutboundHook   il tipo di un hook `rewrite.outbound`: da `(Text, Json)` a un `Transit`
++         Un tipo funzione il cui insieme di cattura è `caps.any.only[Durable]`: un hook è conservato
++         per tutta la vita della sessione e gira sul listener, quindi può catturare il monitor, che
++         è durevole, ma né una tattica del codice che lo ha registrato né una capability
++         esclusiva. Un hook che solleverebbe un errore lo gestisce da sé, con `safely` o
++         simili.
++     entry .InboundHook   il tipo di un hook `rewrite.inbound`: da `(Optional[Text], Json)` a un `Transit`
++         Limitato come lo è `OutboundHook`.
++     entry .ConnectedHook   il tipo del blocco che `rewrite.connected` registra
++         Limitato come lo è `OutboundHook`; il blocco gira su un task proprio.
++     entry .run   esegue un proxy con un observer esplicito: ciò che chiama `Lsp.proxy`
++         `Proxy.run(upstream, observer)(register)`, con gli stessi requisiti contestuali di
++         `Lsp.proxy`. Il blocco viene eseguito una volta; poi le regole vengono lette dal
++         proxy, la sessione con `upstream` si apre, e il ciclo legge l'editor dallo standard
++         input finché non è esaurito; il blocco di `rewrite.connected` parte su un task proprio
++         quando l'`initialized` dell'editor è stato inoltrato. I
++         messaggi dell'editor sono classificati per metodo e inoltrati con i loro id; quelli
++         del server sono intercettati da un listener che ritipizza ogni risposta secondo il
++         metodo della richiesta a cui risponde, applica il riscrittore corrispondente, e scrive
++         il risultato sullo standard output. Una risposta a una richiesta fatta dal proxy stesso
++         (il cui id è una stringa creata da obligatory) viene invece instradata al chiamante
++         che la attende, così non raggiunge mai l'editor.
++     entry #results   i riscrittori per le risposte, per metodo della richiesta a cui rispondono
++     entry #notices   i riscrittori per le notifiche e le richieste da server a client, per metodo
++     entry #outbound   registra l'hook `rewrite.outbound`
++         Prende un `Lsp.Proxy.OutboundHook`: una funzione che può catturare solo capability
++         durevoli, poiché il proxy la conserva per tutta la vita della sessione.
++     entry #inbound   registra l'hook `rewrite.inbound`, un `Lsp.Proxy.InboundHook`
++     entry #connected   registra il blocco `rewrite.connected`, un `Lsp.Proxy.ConnectedHook`
+
+@ 0 6 0 08520620332325d01d677ce9122db295
++         Il lettore smista ciò che il server invia al `Lsp.Listener` con cui l'istanza è stata
++         costruita: una notifica modellata dal trait `Lsp.Client` raggiunge il metodo con nome
++         del listener; una richiesta viene offerta a `Listener#request`, e a una che questo
++         lascia e che il trait modella risponde il metodo con nome del listener; una risposta
++         viene abbinata alla richiesta
++         che la attende. L'observer vede ogni messaggio in entrambe le direzioni.
+
+@ 0 40 0 00cc5661db8efe07035ade0a57d54fdb
++   entry .capabilities   modifica le capability dichiarate dal server a monte
++       Riscrive il risultato di `initialize`: un proxy che aggiunge una funzionalità deve
++       dichiararla, e uno che rimuove una funzionalità deve smettere di dichiararla.
++   entry .hover   modifica ogni hover che il server restituisce
++   entry .completions   modifica ogni lista di completamenti che il server restituisce
++   entry .definitions   modifica ogni lista di posizioni di definizione che il server restituisce
++       Una risposta che contiene un `LocationLink` viene inoltrata così com'è.
++   entry .symbols   modifica ogni lista di simboli del documento che il server restituisce
++   entry .codeActions   modifica ogni lista di code action che il server restituisce
++   entry .codeLenses   modifica ogni lista di code lens che il server restituisce
++   entry .inlayHints   modifica ogni lista di inlay hint che il server restituisce
++   entry .signatureHelp   modifica ogni aiuto sulla firma che il server restituisce
++   entry .diagnostics   modifica le diagnostiche che il server pubblica
++       L'unica notifica tra i riscrittori tipati: l'`uri` e la `version` riportati dal server
++       vengono mantenuti, e solo la lista dei rapporti spetta al proxy modificare.
++   entry .result   modifica il risultato di qualsiasi richiesta, per metodo, come JSON grezzo
++       `rewrite.result(method)(lambda)`: per un metodo che questa libreria non modella, o un
++       payload che un proxy preferisce trattare come JSON. La lambda prende una
++       `Tactic[Json.Error]` dal proxy a ogni chiamata, quindi un payload che non riesce a
++       leggere passa invariato. Una risposta che porta un `error` viene lasciata stare.
++   entry .notification   modifica i parametri di qualsiasi notifica che il server invia, per metodo
++       `rewrite.notification(method)(lambda)`, come `.result` per i `params` di una notifica
++       o di una richiesta che il server rivolge al suo client; il messaggio viene ricostruito
++       con il suo id, se ne aveva uno.
++   entry .outbound   vede ogni messaggio che l'editor invia, prima che sia inoltrato
++       `rewrite.outbound { (method, message) => … }`, che restituisce un `Transit`: inoltrare,
++       riscrivere, scartare, o rispondere qui alla richiesta così che il server non la veda
++       mai. Gira sul ciclo che legge l'editor, quindi una richiesta a `upstream` può essere
++       attesa, anche se l'editor attende con essa.
++   entry .inbound   vede ogni messaggio che il server invia, dopo qualsiasi riscrittore, prima che sia inoltrato
++       `rewrite.inbound { (method, message) => … }`: il metodo è quello di una notifica, o
++       della richiesta a cui una risposta risponde, o `Unset`. Restituisce un `Transit`;
++       `Answer` qui viene ignorato. Gira sul task che legge il server, che è il task che
++       consegnerebbe la risposta a qualsiasi richiesta fatta a `upstream`, quindi una tale
++       richiesta va fatta in un blocco `async`, mai attesa in linea.
++   entry .connected   esegue un blocco una volta, su un task proprio, non appena il server a monte è stato inizializzato
++       Il posto per ciò che un proxy deve chiedere al server prima di poter modificare
++       qualcosa, e l'unico hook libero di attendere una risposta. Parte quando la notifica
++       `initialized` dell'editor è stata inoltrata al server, e non prima: fino ad allora un
++       server non risponde a nulla tranne `initialize`. Il ciclo che legge l'editor non lo
++       attende, poiché la richiesta successiva di un editor può arrivare prima che il server
++       abbia risposto.

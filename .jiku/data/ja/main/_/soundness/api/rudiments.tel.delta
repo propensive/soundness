@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 0dcd31362501d149151e210d5a159232
++       `DecimalConverter` は `decimalize(double): Text` というメソッドを一つ持ち、コンテキスト値なので、小数の描画はスコープにあるコンバーターによって選ばれる。
++       Gossamer の `Decimalizer(significantFigures, decimalPlaces, …)` が設定可能な実装であり、数値の `Showable` インスタンスはそれを召喚する。
++   entry #decimalize   テキストとしての `Double`

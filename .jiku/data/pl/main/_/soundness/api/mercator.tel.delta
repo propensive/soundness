@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 14dcff98f39dca0d0c5fe44a652162b4
++       Typ, którego wartości są śledzonymi zdolnościami, nie jest `Monad`, ponieważ nic w
++       `Monad` nie mogłoby zapisać tego, co przechwytują. Taki typ podaje `.Tracked` w obiekcie
++       towarzyszącym, jak `Task` z `parasite`, i nie derywuje się dla niego żadnej instancji.
++       `sequence` i `traverse` to operacje, które każda `Monad`
++       udostępnia na kolekcji.

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 165555813ad6145d1d04f5d79ef6bb9b
++       Bir `Codepoint` bir case class'tır; dolayısıyla aynı dosyayı ve satırı adlandıran iki tanesi eşittir
++       ve `idempotent` bir yeri bu şekilde tanır. Bağlamsal bir değer olarak celbedilir.
++   entry .default   given'ın celbedildiği yerde makronun bulduğu biçimiyle çağrı yerinin konumu
++   entry #source   kaynak dosyanın, derleyicinin gördüğü biçimiyle tam yolu
++   entry #line   1'den başlayarak sayılan satır numarası
++   entry #text   dosyanın son yol bölütü ve satır, `app.scala:42` biçiminde

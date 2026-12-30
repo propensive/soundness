@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       `#promise`'i kapsam tamamlandığında sonuçlanır, `#attend` bunu bekler ve
++       `#cancel` onu iptal eder. `Resultant`'tır: `Result` türü, kapsamın
++       ürettiği şeydir (bir kök için `Unit`).
+
+@ 0 4 0 009805dacbb7d9ce1408df5806a00100
++       Bir `Threading`, bir `supervise` bloğunun ağacını üzerinde köklendirdiği `Supervisor`'ı verir ve
++       `threads` given'larından biri adıyla içe aktarılarak seçilir. Bir tane verdiği için `Durable` bir
++       yetenektir ve `summon[Threading]` olarak celbedilir.
++   entry #supervisor   bir kapsamın üzerinde köklendirileceği denetleyici
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap   JVM yığın belleği, kullanımdaki baytlar ve büyüyebileceği en üst sınır olarak
+
+@ 0 4 0 1d5858dfee5f88540fceacecbfb30423
++       `parasite.jvm` içindedir. `Heap.used`, JVM'in yönetim bean'lerinin bildirdiği her yığın bellek havuzunun
++       kullanılan baytlarını toplar. `Heap.limit`, yığın belleğin büyüyebileceği en üst sınırdır;
++       `-Xmx`'in ayarladığı da budur.
++   entry .used   yığın belleğin bellek havuzlarında şu anda kullanımda olan baytlar
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit   yığın belleğin büyüyebileceği en fazla bellek ya da VM'in sınır koymadığı yerde `Unset`

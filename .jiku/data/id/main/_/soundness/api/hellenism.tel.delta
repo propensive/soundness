@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0581b6777b289504014a79943bbf215b
++       Classloader memiliki `Classpath` sebagai `#Plane`-nya, sehingga keberadaan
++       `Path on Classpath` dapat diuji terhadapnya (`classpathSubstantiable`, di `hellenism.jvm`).

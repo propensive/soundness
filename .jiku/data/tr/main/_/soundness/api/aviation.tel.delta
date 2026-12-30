@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 0ac9e7386fab82ed1d0dd39e1ac54333
++       `now()` ve `today()` kapsamdaki `Clock` given'ını okur. Eşlik eden nesnedeki `Clock.current`
++       `System.currentTimeMillis` okur ve bu nedenle içe aktarma olmadan bulunur; `Clock.fixed` ve
++       `Clock.offset` testler ve başka bir zamanı canlandırmak için, yerel bir given olarak bağlanan
++       saatler oluşturur; `clocks.wasiClock` ise bir Wasm bileşeninin duvar saatini okur. Bir saat bağlamsal
++       bir değerdir: programın uzanıp aldığı küresel bir şey değil, aldığı bir argümandır.
+
+@ 0 1 0 0d372a61455ed3eb06eec9ccb102c8d4
++       Bir zamanlamayı belirlenimci kılmak için kendine ait bir `MonotonicClock` yerel bir given olarak bağlanır.

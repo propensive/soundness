@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 17 0 047b89f5964815dc00d7ed9bcd9fb58e
++         Ein Trait mit einem Member, `#stdio`. Das Given `Stdio.provided` macht ein reines
++         `Stdio` überall herbeirufbar, wo ein `Provider^` im Geltungsbereich ist; so findet
++         `Out.println` innerhalb des `execute`-Blocks einer CLI die Streams des Aufrufs, ohne sie
++         zu benennen.
++     entry #stdio   die Standard-Streams des Providers
++   entry .provided   das `Stdio` des `Stdio.Provider`, der im Geltungsbereich ist
++       Ein bedingtes Given im Begleitobjekt des gesuchten Typs, braucht also keinen Import: Ein
++       `Provider^` (eine verfolgte Capability wie ein Aufruf) im Geltungsbereich liefert sein
++       `stdio`, einen reinen Wert.
++   entry .apply   baut ein `Stdio` aus JDK-Streams und einem `Termcap` und schaltet jeden stumm, der `null` ist
++       `Stdio(out, err, in, termcap)`: Eine `null`-Ausgabe geht an `.MutePrintStream` und eine
++       `null`-Eingabe an `.MuteInputStream`, das das Ende der Eingabe meldet. Ein fünftes
++       Argument, `errTermcap`, sagt, was die Standardfehlerausgabe darstellen kann, wo das von der
++       Standardausgabe abweicht: etwa die eine ein Terminal und die andere eine Datei.
++   entry .MuteOutputStream   ein `OutputStream`, der jeden Schreibvorgang verwirft
++   entry .MutePrintStream   ein `PrintStream` über `.MuteOutputStream`: wozu ein `null` als `out` oder `err` wird
++   entry .MuteInputStream   ein `InputStream` am Ende der Eingabe: `read()` ist `-1`, und nichts ist verfügbar
++   entry .Capture   was ein Block über die Streams der JVM druckte, während sie erfasst wurden, neben seinem Ergebnis
+
+@ 0 24 0 0460a467d17e21b80e68e370c2ae631f
++   entry #termcap   was das Terminal am anderen Ende der Standardausgabe darstellen kann
++   entry #errTermcap   was die Standardfehlerausgabe darstellen kann: das `termcap` der Standardausgabe, sofern das `Stdio` nichts anderes sagt
++       `Err.print` und `Err.println` stellen dafür dar, wie `Out.print` für `#termcap` darstellt,
++       sodass jeder Stream für sein Ziel gestaltet und umbrochen wird.
++   entry #out   die Standardausgabe, als `PrintStream`
++   entry #err   die Standardfehlerausgabe, als `PrintStream`
++   entry #in   die Standardeingabe, als `InputStream`
++   entry #ready   ob ein Zeichen aus `in` gelesen werden kann, ohne zu blockieren
++       Befragt den gemeinsamen Zeichenleser über `in`, sodass bereits in seinem Decoder
++       gepufferte Zeichen zählen, die eine `available()`-Prüfung auf dem rohen Stream übersähe.
++   entry #readChar   liest ein Zeichen aus dem gemeinsamen Leser, oder `-1` am Ende der Eingabe
++       Das Gegenstück zu `#ready`, für zeichenweise Verbraucher wie ein Terminal. Der Leser wird
++       mit der Überladung `read(array: Array[Char])` geteilt.
++   entry #readLine   liest eine Zeile aus dem gemeinsamen Leser, ohne ihren Zeilenumbruch, oder `Unset` am Ende der Eingabe
++       Liest nicht über den Zeilenumbruch hinaus, sodass das Folgende für das nächste Lesen, einer
++       Zeile oder eines Zeichens, noch vorhanden ist. Ein Wagenrücklauf vor dem Zeilenvorschub
++       gehört nicht zur Zeile, und eine letzte Zeile ohne Zeilenumbruch ist dennoch eine Zeile.
++       Eine Eingabe, die während des Lesens geschlossen wird, ist zu Ende.
++   entry #write   schreibt Bytes in die Standardausgabe
++   entry #print   schreibt Text in die Standardausgabe, wie `out.print`
++   entry #writeErr   schreibt Bytes in die Standardfehlerausgabe
++   entry #printErr   schreibt Text in die Standardfehlerausgabe
++   entry #read   füllt ein Byte-Array aus `in` oder ein Char-Array aus dem gemeinsamen Leser und gibt die Anzahl zurück
++   entry #platform   ob dies die eigenen `System.out`, `System.in` und `System.err` der JVM sind

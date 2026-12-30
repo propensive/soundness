@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 17 0 047b89f5964815dc00d7ed9bcd9fb58e
++         Sebuah trait dengan satu anggota, `#stdio`. Given `Stdio.provided` membuat `Stdio`
++         murni dapat di-summon di mana pun sebuah `Provider^` berada dalam cakupan; dengan cara
++         inilah `Out.println` di dalam blok `execute` sebuah CLI menemukan stream invokasi tanpa
++         menyebutkannya.
++     entry #stdio   stream standar milik penyedia
++   entry .provided   `Stdio` dari `Stdio.Provider` apa pun yang ada dalam cakupan
++       Given kondisional di objek pendamping tipe yang dicari, sehingga tidak memerlukan impor:
++       sebuah `Provider^` (kapabilitas terlacak seperti sebuah invokasi) dalam cakupan
++       menghasilkan `stdio`-nya, sebuah nilai murni.
++   entry .apply   membangun `Stdio` dari stream JDK dan sebuah `Termcap`, membisukan yang bernilai `null`
++       `Stdio(out, err, in, termcap)`: output `null` diarahkan ke `.MutePrintStream` dan input
++       `null` ke `.MuteInputStream`, yang melaporkan akhir input. Argumen kelima,
++       `errTermcap`, menyatakan apa yang dapat ditampilkan error standar bila hal itu berbeda
++       dari output standar: salah satunya terminal, misalnya, dan yang lain sebuah berkas.
++   entry .MuteOutputStream   sebuah `OutputStream` yang membuang setiap penulisan
++   entry .MutePrintStream   sebuah `PrintStream` di atas `.MuteOutputStream`: wujud `out` atau `err` yang bernilai `null`
++   entry .MuteInputStream   sebuah `InputStream` di akhir input: `read()` bernilai `-1` dan tidak ada yang tersedia
++   entry .Capture   apa yang dicetak sebuah blok melalui stream JVM selama stream itu ditangkap, di samping hasilnya
+
+@ 0 24 0 0460a467d17e21b80e68e370c2ae631f
++   entry #termcap   apa yang dapat ditampilkan terminal di ujung lain output standar
++   entry #errTermcap   apa yang dapat ditampilkan error standar: `termcap` milik output standar, kecuali `Stdio` menyatakan lain
++       `Err.print` dan `Err.println` me-render untuknya, sebagaimana `Out.print` me-render untuk
++       `#termcap`, sehingga setiap stream diberi gaya dan dibungkus sesuai tujuannya.
++   entry #out   output standar, sebagai `PrintStream`
++   entry #err   error standar, sebagai `PrintStream`
++   entry #in   input standar, sebagai `InputStream`
++   entry #ready   apakah sebuah karakter dapat dibaca dari `in` tanpa memblokir
++       Memeriksa pembaca karakter bersama di atas `in`, sehingga karakter yang sudah berada di
++       buffer dekodernya ikut dihitung, yang akan terlewat oleh pemeriksaan `available()` pada
++       stream mentah.
++   entry #readChar   membaca satu karakter dari pembaca bersama, atau `-1` di akhir input
++       Pasangan `#ready`, untuk konsumen yang membaca karakter demi karakter seperti terminal.
++       Pembaca ini dipakai bersama dengan overload `read(array: Array[Char])`.
++   entry #readLine   membaca satu baris dari pembaca bersama, tanpa ganti barisnya, atau `Unset` di akhir input
++       Tidak membaca melewati ganti baris, sehingga yang mengikutinya masih ada untuk pembacaan
++       berikutnya, baik satu baris maupun satu karakter. Carriage return sebelum line feed bukan
++       bagian dari baris, dan baris terakhir tanpa ganti baris tetaplah sebuah baris. Input yang
++       ditutup selama pembacaan telah berakhir.
++   entry #write   menulis byte ke output standar
++   entry #print   menulis teks ke output standar, seperti `out.print`
++   entry #writeErr   menulis byte ke error standar
++   entry #printErr   menulis teks ke error standar
++   entry #read   mengisi array byte dari `in`, atau array char dari pembaca bersama, dan mengembalikan jumlahnya
++   entry #platform   apakah ini adalah `System.out`, `System.in` dan `System.err` milik JVM sendiri

@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 17 0 047b89f5964815dc00d7ed9bcd9fb58e
++         Un trait con un único miembro, `#stdio`. El given `Stdio.provided` permite convocar un
++         `Stdio` puro allí donde haya un `Provider^` en el ámbito, y así es como `Out.println`,
++         dentro del bloque `execute` de una CLI, encuentra los flujos de la invocación sin
++         nombrarlos.
++     entry #stdio   los flujos estándar del proveedor
++   entry .provided   el `Stdio` del `Stdio.Provider` que haya en el ámbito
++       Un given condicional en el objeto compañero del tipo buscado, así que no necesita
++       ninguna importación: un `Provider^` (una capacidad rastreada, como una invocación) en el
++       ámbito proporciona su `stdio`, un valor puro.
++   entry .apply   construye un `Stdio` a partir de flujos del JDK y un `Termcap`, silenciando los que sean `null`
++       `Stdio(out, err, in, termcap)`: una salida `null` va a `.MutePrintStream` y una entrada
++       `null` a `.MuteInputStream`, que indica el final de la entrada. Un quinto argumento,
++       `errTermcap`, dice lo que puede representar el error estándar cuando difiere de la
++       salida estándar: que uno de ellos sea un terminal, por ejemplo, y el otro un fichero.
++   entry .MuteOutputStream   un `OutputStream` que descarta todas las escrituras
++   entry .MutePrintStream   un `PrintStream` sobre `.MuteOutputStream`: aquello en lo que se convierte un `out` o un `err` `null`
++   entry .MuteInputStream   un `InputStream` al final de la entrada: `read()` es `-1` y no hay nada disponible
++   entry .Capture   lo que imprimió un bloque a través de los flujos de la JVM mientras estaban capturados, junto a su resultado
+
+@ 0 24 0 0460a467d17e21b80e68e370c2ae631f
++   entry #termcap   lo que puede representar el terminal del otro extremo de la salida estándar
++   entry #errTermcap   lo que puede representar el error estándar: el `termcap` de la salida estándar, salvo que el `Stdio` diga otra cosa
++       `Err.print` y `Err.println` representan para él, como `Out.print` representa para
++       `#termcap`, de modo que cada flujo recibe el estilo y el ajuste de línea de su destino.
++   entry #out   la salida estándar, como `PrintStream`
++   entry #err   el error estándar, como `PrintStream`
++   entry #in   la entrada estándar, como `InputStream`
++   entry #ready   si se puede leer un carácter de `in` sin bloquearse
++       Consulta el lector de caracteres compartido sobre `in`, así que cuentan los caracteres
++       que ya están en el búfer de su decodificador, que una comprobación con `available()`
++       sobre el flujo en bruto pasaría por alto.
++   entry #readChar   lee un carácter del lector compartido, o `-1` al final de la entrada
++       El complemento de `#ready`, para consumidores que leen carácter a carácter, como un
++       terminal. El lector se comparte con la sobrecarga `read(array: Array[Char])`.
++   entry #readLine   lee una línea del lector compartido, sin su salto de línea, o `Unset` al final de la entrada
++       No lee más allá del salto de línea, así que lo que sigue queda ahí para la siguiente
++       lectura, de una línea o de un carácter. Un retorno de carro antes del avance de línea no
++       forma parte de la línea, y una última línea sin salto de línea sigue siendo una línea.
++       Una entrada que se cierra durante la lectura ha terminado.
++   entry #write   escribe bytes en la salida estándar
++   entry #print   escribe texto en la salida estándar, como `out.print`
++   entry #writeErr   escribe bytes en el error estándar
++   entry #printErr   escribe texto en el error estándar
++   entry #read   rellena un array de bytes a partir de `in`, o un array de caracteres a partir del lector compartido, y devuelve la cantidad
++   entry #platform   si son los propios `System.out`, `System.in` y `System.err` de la JVM

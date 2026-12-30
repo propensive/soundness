@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 0581b6777b289504014a79943bbf215b
++       Un cargador de clases tiene el `Classpath` como su `#Plane`, de modo que
++       puede comprobarse contra él si existe un `Path on Classpath` (`classpathSubstantiable`,
++       en `hellenism.jvm`).

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 04f281ed5a7f7f681a96e5440ddd9e56
++       Bir `Optic` yakalama izlemelidir: başarısız olabilen bir dönüşüm üzerine kurulan bir optik,
++       örneğin bir `Tactic` gerektiren bir biçim merceği, onu yakalar; ondan birleştirilen her optik
++       de öyle.

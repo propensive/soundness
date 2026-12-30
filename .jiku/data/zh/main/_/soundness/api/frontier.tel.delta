@@ -1,8 +1,74 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     该库只有一个源集 `frontier.core`。
-+     `Diagnostic` 刻意不导出到 `soundness` 总括包，因为在那里它会与 `harlequin.Diagnostic` 冲突：请通过 `frontier.Diagnostic` 访问它。
++     所提出的 given 是在类路径本身中找到的。
++     每个公开的、仅通过包和对象就能到达的 `given` 以及每个隐式值都是候选项，无论它在哪个库中，也无论该库是如何编译的：编译器读取类路径上每个 jar 和每个类目录的 TASTy，读到其成员的签名为止，并把每个 given 记录在其类型所属的每个类之下。
++     对象从特质继承的 given 会作为该对象的成员提出，这也正是它被导入的方式。
++     读取整个 Soundness 大约需要两秒，并且只做一次：类路径每个条目的索引保存在用户缓存目录（`$XDG_CACHE_HOME`，或 `~/.cache`）下 `soundness/givens` 中的一个文件里，只有当 jar 或目录中的某个类发生变化时才会重新生成。
++     这些文件不是供其他工具读取的格式：工具向 `Givens` 询问某个类路径的 given，并从同一个缓存得到同一份索引。
+
+@ 0 4 0 0f0d9d22eb71f3a7008445227ee78383
++     该库有两个源集：`frontier.core`，以及 `frontier.index`，后者是读取类路径的引擎，
++     没有任何公开的内容。`Diagnostic` 刻意不导出到
++     `soundness` 总括包，因为在那里它会与 `harlequin.Diagnostic` 冲突：
++     请通过 `frontier.Diagnostic` 访问它。
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens   类路径的 given：每个可以导入的公开 given，读取自其 TASTy
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       `explainMissingContext` 从中取得其提议的索引，供工具查询：
++       知道类路径的构建工具、补全 `import` 的 REPL、
++       列出某个类型类的实例的文档生成器。每个公开的、仅通过包和对象就能到达的 `given`
++       以及每个隐式值都在其中，来自任何 Scala 3 库，
++       并带有它所属的各个类以及它所针对的类型。
+
+% 2 2 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 2 0 00ec95e2bb4ca923048029e7a83f9188
+
+% 0 3 0 0bdeb18eadb49b30097206ab0962426f
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       类路径由 Scala 编译器读取，它必须位于发出询问的程序的类路径上，
++       并且必须是编译这些类所用的编译器，或者是能读取它们的 TASTy 的
++       更新的编译器。读取不在缓存中的条目，对于大型类路径需要数秒，
++       并且由发出询问的线程完成；此后则只需数毫秒，
++       对本机上的任何程序都是如此。因此，在需要 given 之前就已知道类路径的工具，
++       会在那时就在一个单独的任务中索取它们。不会抛出任何东西：
++       无法读取的条目没有 given，而耗时超过二十秒的条目
++       则留待下一次被索取时再读。
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply   类路径的 given，类路径以其 jar 和类目录的路径给出
++       完整的类路径，就像交给编译器的那样：读取其他类
++       需要标准库的类。每个条目的索引在该条目没有变化时从缓存读取，
++       有变化时则重新生成并保存。
++   entry .of   交给某个编译器的类路径的 given，供自行驱动编译器的工具使用
++       接受编译器的 `Context`，并在它的每次运行中读取一次索引。
++   entry #instances   类路径的每个 given，按其条目的顺序排列
++   entry #apply   属于某个类型类的实例的 given，如果指定了类型，则还须针对该类型
++       两者都按路径指定：`givens(t"spectacular.Showable", t"scala.Int")`。类或
++       不透明类型按其定义之处指定，而不是按它的别名或导出指定，因此
++       `Text` 是 `anticipation.internal.Text`。`Self` 不是类的 given（例如 `Self` 是
++       类型参数时）针对任何类型，无论指定哪个类型，它都在实例之列。
++   entry #lookup   针对编译器所表示的某个类型的 given
++       该类型的类的实例中针对其 `Self`（如果有）的那些，
++       其中的别名由编译器跟随解析。
++   entry .Instance   类路径的一个 given
++     entry #scope   导入该 given 的包或对象，以书写它时所用的路径表示
++         从特质继承该 given 的对象是它的作用域，而不是那个特质。位于
++         源文件顶层的 given 从它的包导入。
++     entry #name   given 的名称，对于匿名 given 则是编译器生成的名称
++     entry #path   对该 given 的 `import` 所写的内容：它的作用域和它的名称
++     entry #typeclasses   该 given 所属的每个类，各以其定义的路径表示
++     entry #self   该 given 的 `Self` 所是的类或不透明类型，如果它不针对某一个类型则为 `Unset`
++     entry #references   编译器所表示的该 given：把它作为其作用域的成员的引用
++         接受编译器的 `Context`。如果该编译器的类路径中没有这个 given，则没有引用；
++         如果它的名称被重载，则有不止一个。

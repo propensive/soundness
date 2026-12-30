@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 7 0 0341f21d986beae51cffd48532943c60
++ `complete()` donne un `Compiler.Result`, qui est `Success`, `Failure` ou `Crash`. Chaque
++ `Compiler.Notice` porte son importance, qui est information, avertissement ou erreur, son
++ fichier, son étendue et, sous `scalacOptions.boltCodes`, le code bolt que Proscala donne à une
++ erreur ou à un avertissement, comme `↯/p.1.7`. Lorsque le compilateur Scala indique quels autres endroits un
++ diagnostic concerne, ou quelles modifications le corrigeraient, ce sont les `related` et les `fixes` du diagnostic. Un outil peut souligner le code fautif, et n'a pas besoin de
++ reproduire la sortie du compilateur. Un plantage arrive lui aussi sous forme de valeur, avec sa
++ [trace de pile](stack-traces.md), et le processus peut être interrompu avant la fin de la
++ compilation.
+
+@ 0 1 0 044125793aa6aa6317ec33e43c4d5337
++ ### Une session interactive
+
+@ 0 5 0 196c360eec8e08be15dc9c04ba92631b
++ Un éditeur veut qu'une source soit typée de nouveau à chaque modification, et ne veut rien voir
++ émis. Une session interactive conserve un compilateur pour un module en cours d'édition : elle
++ type une source à la fois, conserve l'arbre typé de chacune, et trouve une source qu'elle n'a pas
++ typée lorsqu'une autre fait référence à ce qu'elle définit. Les sources du module sont nommées à
++ l'ouverture de la session, chacune avec son texte si elle est ouverte dans l'éditeur, et lues sur
++ le disque sinon.
+
+% 2 1 0 1ca4e5983cdca880186aa385de10bd05
+
+% 0 1 0 152eda1855306da11b7fa6cb9dca6c6b
+
+% 0 1 0 0ec99061aa935c6511c679d48d6c032f
+
+% 0 1 0 09c953221d6b4f780c90e4838fc016fe
+
+% 0 1 0 0345038c0de38b0d14dc550f66f9ded3
+
+% 0 1 0 063d88ea614e771614ebc7534c1d71c8
+
+% 1 1 0 021a2ace1061c3491d2761ea681f8a05
+
+@ 0 6 0 196c3a562fca02f11daefb1e2dd6b722
++ `typecheck` donne un `Scalac.Interactive.Outcome` : `Finished`, avec les diagnostics du compilateur
++ pour la source ; `Cancelled` ; ou `Failed`. Le compilateur a un thread qui lui est propre, et une
++ exécution s'arrête depuis un autre par le `canceller` de la session, comme le fait un éditeur
++ lorsque la modification suivante arrive avant que la précédente ait été typée. Une exécution qui
++ ne s'est pas terminée ne conserve rien, si bien que la session a toujours la source telle qu'elle
++ l'a typée en dernier. `parse` signale les erreurs de syntaxe d'un texte sans le typer, et
++ n'attend pas d'exécution.
+
+@ 0 3 0 052d0e4098818db801c17be624f7a18a
++ Ce qui lit les arbres typés est l'analyse de l'outil, lorsque le compilateur est chargé en
++ couches, que `interaction.analyse` interroge en octets ; ou l'outil lui-même, sous
++ `Scalac.Loading.Shared`, par `interaction.driver`.

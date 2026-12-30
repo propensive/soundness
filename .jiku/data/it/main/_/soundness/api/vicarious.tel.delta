@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 1940749e85c8f7ec015eb841b6fd72b9
++       È così che si assembla una tabella di impostazioni per campo: cataloghi di etichette, di
++       larghezze e di qualunque altra cosa conti, costruiti separatamente e intrecciati tra loro,
++       ciascuno indirizzato dagli stessi percorsi.
+
+@ 0 5 0 12ce3dfe780f49250b4cecdc92614980
++       Il proxy radice per un tipo chiave è `.derived`, nell'ambito implicito; `Catalog#apply` e
++       `Catalog#tie` lo forniscono, e `specifically` ne fornisce uno come `root`. Un proxy si usa in
++       tre modi: come indirizzo (`Catalog#apply`), per leggere una voce da un catalogo nel contesto
++       (`#apply`) e come estrattore in un pattern (`#unapply`), che è il modo in cui `specifically`
++       e `.brush` nominano i percorsi nei loro `case`.

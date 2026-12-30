@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 130a46c00da0cdf61352768c7a50b42d
++ Jendela tidak harus berisi byte, dan tidak harus mencakup seluruh array-nya. `Region.spanning`
++ membuat jendela atas array bertipe primitif apa pun, dan atas satu rentang saja darinya bila diberi
++ offset tempat rentang itu bermula dan offset sebelum tempat ia berakhir; `Slate.spanning` melakukan
++ hal yang sama atas array yang boleh ditulisi. Offset yang berada di luar array dibawa ke dalamnya.
++ Satu baris dari tabel bilangan yang disimpan sebagai satu array, empat per baris, dibaca begini:
+
+% 0 2 0 1a376bc1b56f9227014c48b0a7fbfd5e
+
+% 0 3 0 1d0f6ed3b75c77c713c6fb9ca086bc10

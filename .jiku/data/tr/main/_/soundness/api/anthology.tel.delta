@@ -1,0 +1,288 @@
+jiku 2 language
+
+@ 0 1 0 0cd51608e12a1c261254b222ac19d004
++   entry .Notice   tek bir tanılama: önemi, dosyası, iletisi, aralığı, anlamsal işaretlemesi, bolt kodu, ilgili yerleri ve düzeltmeleri
+
+@ 0 24 0 15aec3a5a36d34de178112c7d6bbf55e
++         `#markup` yalnızca `scalacOptions.semanticDiagnostics` altında `Scalac` tarafından ayarlanır: derleyicinin
++         bant içi anlamsal işaretleyicileri (U+E000 ve eşlikçileri) korunmuş ham ileti;
++         delicious kütüphanesi bunu biçemli aralıklardan, yer tutuculardan ve paketlenmiş türlerden oluşan bir `SemanticMessage`'a
++         ayrıştırır; böylece "found `A`, required `B`" iletisi yeniden ayrıştırılacak metin olarak değil,
++         işlenip karşılaştırılacak iki tür olarak gelir.
++
++         `#code` yalnızca `Scalac` tarafından, `scalacOptions.boltCodes` altında ve yalnızca bir hata ya da
++         uyarı için ayarlanır: Proscala'nın tanılamaya verdiği bolt kodu, bir `fulminate.Bolt` olarak; örneğin
++         bir tür uyuşmazlığı için `↯/p.1.7` (upstream'deki `E007`). Proscala kodu iletiye değil, kendi raporunun
++         başlığına yazar; bu nedenle burada tanılamanın kendisinden okunur.
++
++         `#related` ve `#fixes`, derleyicinin bir tanılamanın ilgilendirdiğini söylediği başka yerlerden
++         ve onu gidereceğini söylediği düzenlemelerden `Scalac`'ın aktardıklarıdır: boş argüman listesi
++         olmadan adlandırılan bir metot için, tek düzenlemesi adın ardına `()` koyan tek bir düzeltme.
++         Bir dil sunucusunda bunlar bir tanılamanın ilgili bilgileri ve hızlı düzeltmeleridir.
++         `Javac` ve `Kotlinc` ikisini de vermez.
++     entry .Related   bir bildirimin ilgilendirdiği başka bir yer: bir `#file`, bir `#span` (ya da `Unset`) ve bir `#message`
++     entry .Edit   bir kaynakta tek bir değişiklik: `#file` içinde, `#span`'ın bulunduğu yerde duracak olan `#replacement`
++     entry .Fix   bir bildirimin bildirdiği şeyi giderecek düzenlemeler: bir `#title` ve onun `#edits` değerleri
++     entry #importance   bildirimin bilgilendirme mi, uyarı mı yoksa hata mı olduğu
++     entry #file   kaynağa derlendiğinde verilen ad
++     entry #message   tanının metni, anlamsal işaretleyiciler çıkarılmış olarak
++     entry #span   kaynağın bildirimin ilgili olduğu bölgesi ya da `Unset`
++     entry #markup   `-Zsemantic-diagnostics` altında anlamsal işaretleyicileri içeren ham ileti, aksi hâlde `Unset`
+
+@ 0 2 0 101ca6925272bb2f0a31c6d2a42fd45d
++     entry #related   derleyicinin tanılamanın ilgilendirdiğini söylediği diğer yerler, her biri kendi iletisiyle
++     entry #fixes   derleyicinin tanılamayı gidereceğini söylediği düzenlemeler, her küme kendi başlığı altında
+
+@ 0 106 0 0fa28610e101523c0ec9d2a314081df2
++     entry #flags   seçeneğin katkıda bulunduğu komut satırı argümanları, sırasıyla
++   entry .refresh   bir çökmeden sonra olduğu gibi, paylaşılan derleyici örneğini değiştirir
++       Durumsuz derlemeler tek bir `dotty.tools.dotc.Compiler` paylaşır; bir çökme onu
++       otomatik olarak değiştirir, `refresh()` ise bunu istek üzerine yapar.
++   entry .compiler   durumsuz derlemelerin üzerinde çalıştığı paylaşılan derleyici örneği
++   entry .version   gömülü derleyicinin, kendisini bildirdiği biçimdeki sürümü
++       `dotty.tools.dotc.config.Properties.versionNumberString`: çalışma zamanı sınıf yolundaki
++       `scala3-compiler`'ın sürümü; her `Scalac`'ın `#version`'ı
++       ve her sürecin `version`'ı bunu bildirir.
++   entry .Loading   derleyicinin hangi sınıf yükleyicide çalıştığı: kendine ait birinde, kendisine verilen birinde, aracınkinde ya da katmanlar halinde birinde
++     detail
++         Derleyici bir derlemenin makrolarını ve eklentilerini, ebeveyni kendi sınıf yükleyicisi
++         olan bir sınıf yükleyici aracılığıyla bulur; bu yüzden hem derleyicinin sınıf
++         yükleyicisinde hem de derlenen sınıf yolunda bulunan bir sınıf ilkinden alınır. Bu
++         nedenle derlediği kütüphanelerden oluşturulmuş bir araç, az önce derlediği makroyu değil,
++         makronun kendi kopyasını çalıştırırdı; bu yüzden derleyici, araçtan hiçbir şey
++         içermeyen bir sınıf yükleyicide çalışır.
++
++         Bir `Loading` bağlamsaldır: `#apply`, `#version`, `Setup.sessional` ve `scalacEdges`
++         her biri bir tane alır ve bu eşlikçideki given, `.own`, içe aktarma gerektirmez.
++         Kaynaklar, seçenekler, işaretlemeleri ve bolt kodlarıyla birlikte bildirimler, ilerleme
++         ve iptal derleyiciye JDK değerleri olarak geçer; böylece iki sınıf yükleyici hiçbir
++         sınıfı paylaşmaz.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   bu sınıf yükleyicideki derleyicinin, kendisini bildirdiği biçimdeki sürümü
++     entry .own   varsayılan given: `Own`
++     entry .apply   verilen bir sınıf yükleyicideki derleyici; sürücüsü onun altında tanımlanır
++         `Scalac.Loading(classloader)`, derleyiciyi ve onun gerektirdiği Scala kütüphanesini
++         içeren bir sınıf yükleyici alır; başka hiçbir şey içermesi gerekmez: platformun sınıf
++         yükleyicisi üzerindeki derleyicinin kendi jar'ları yeterlidir. Derleyici, Anthology'nin
++         karşısında derlendiği derleyici ya da aynı iç yapıya sahip bir derleyici olmalıdır,
++         çünkü onu sürmekte olan Anthology'nin kendi sürücüsüdür. Sürücünün bağlanamadığı bir
++         sınıf yükleyici, seçildiği yer olan burada `Compiler.Error` bildirir. Her derleyici
++         için bir tane oluşturun ve saklayın: her biri derleyicinin sınıflarını yeniden yükler.
++     entry .Own   Anthology'nin bağlandığı derleyicinin, kendine ait bir sınıf yükleyicideki kopyası
++         Derleyicinin, Scala kütüphanesinin ve sürücünün sınıfları, aracın tuttuğu baytlardan,
++         platformun sınıf yükleyicisinin altında yeniden tanımlanır. Paket bazında seçilirler,
++         bu yüzden aracın çok sayıda jar ya da tek bir jar olması fark etmez. Bir derleme ona
++         ilk ihtiyaç duyduğunda bir kez oluşturulur.
++     entry .Shared   Anthology'nin bağlandığı derleyici, Anthology'nin sınıf yükleyicisinde
++         Makroları ve eklentileri, sınıf yolunda bulunmadan önce araçta bulunur. Yalnızca bunun
++         altında açılan bir oturumun `Session#frontend`'i vardır.
++     entry .layered   iki katmanlı derleyici: `Own`'ınki ve onun altında aracın kendi ağaç okuyucusu
++         `Shared`, bir aracın bir oturumun ağaçlarını okumasına izin verir, ama `Own`'ın kaçınmak için yapıldığı
++         bedelle: o zaman bir makro, kullandığı kütüphanelerin araçtaki kopyalarına karşı bağlanır ve bunlardan
++         birinin başka bir sürümünü kullanan bir projenin makroları yanlış sürüme karşı çalışır. Ağaçları
++         okuması gereken ve kütüphanelerini makrolara ödünç vermemesi gereken bir araç — bir düzenleyicinin
++         üzerine gelme ya da tamamlama isteğini yanıtlayan bir araç — derleyiciyi katmanlar halinde yükler.
++
++         ```text
++         derleyici ve standart kütüphane           <- bir makronun yükleyicisinin ebeveyni budur
++               ^
++               | ebeveyn
++         aracın çözümlemesi: ağaçları okuyan kod, gerektirdiği kütüphanelerle birlikte
++               :
++               : yalnızca baytlar
++         araç
++         ```
++
++         `Scalac.Loading.layered(analysis, entry)`, çözümlemenin sınıf yolunu ve onun üzerindeki bir
++         sınıfın adını alır. Çözümleme, derleyicininkinin altındaki bir sınıf yükleyicide tanımlanır;
++         bu yüzden derleyicinin sınıfları onun da sınıflarıdır ve bir oturumun tuttuğu her şeyi
++         okuyabilir. Bir makronun sınıf yükleyicisi onun yanında, aynı ebeveynle durur ve onun
++         kütüphanelerinden hiçbirini görmez. Araç ikisinden de ayrıdır ve çözümlemeye
++         `Session#analyse` aracılığıyla, baytlarla sorar.
++
++         Giriş, `anthology.driver.Analysis`'i genişleten ve parametresiz bir kurucusu olan bir
++         sınıftır; her oturum için bir tane oluşturulur. Tek bir metot gerçekleştirir:
++         `answer(compiler, context, request)`; buna oturumun kendi
++         `dotty.tools.dotc.Compiler`'ı ve derlemelerinin üzerine ekleme yaptığı temel `Context`,
++         sorulan baytlarla birlikte verilir. İkisi de yalnızca çağıran iş parçacığında ve yalnızca
++         oturumun bir sonraki çökmesi onları değiştirene dek geçerlidir; bu yüzden çağrılar arasında onlardan hiçbir şey saklanmaz.
++
++         ```scala fuel
++         typecheck
++         ##
++         import dotty.tools.dotc.Compiler
++         import dotty.tools.dotc.core.Contexts.Context
++         import dotty.tools.dotc.core.Symbols
++
++         class Reader extends anthology.driver.Analysis:
++           def answer(compiler: Compiler, context: Context, request: Array[Byte]): Array[Byte] =
++             given Context = compiler.newRun(using context.fresh).runContext
++             val known = Symbols.getClassIfDefined(String(request, "UTF-8")).exists
++             (if known then "known" else "unknown").getBytes("UTF-8").nn
++         ```
++
++         Önce derleyicinin sınıf yükleyicisine sorulur; bu yüzden derleyici, Scala kütüphanesi ve
++         `anthology.driver`, sınıf yolu bu adlar altında ne tutarsa tutsun, derleyicininkilerdir.
++         Dolayısıyla araç tek bir JAR ise sınıf yolu aracın kendi JAR'ı olabilir: çözümlemenin
++         kullandığı sınıflar o zaman bu derleyiciye karşı bağlanmış olarak ikinci kez tanımlanır. Adları
++         ne olursa olsun bunlar aracın sınıfları değildir; karşıya geçenin bayt olmasının nedeni de budur.
++         Sınıf yolunda olmayan ya da bir `Analysis` olmayan bir giriş, seçildiği yer olan
++         burada `Compiler.Error` bildirir.
++   entry .apply   `Scalac[version](options)`: sınıf dosyası evreni için bir derleyici
++       Evreni `Toolchain.Universe.Classfile` olarak sabitleyen tek tür argümanlı biçim;
++       `#targeting` onu değiştirir. Her seçeneğin sürümleri adı verilen sürümü içermelidir.
++   entry .Setup   bir sınıf yoluna bağlanmış bir derleyici: sıcak bir oturumun öznesi
+
+@ 0 17 0 1620d71e26f1013807d4111c0660d737
++         `scalac.on(classpath)` bir tane oluşturur ve onun üzerindeki `.session`, aperture'ın `Sessional`'ı
++         aracılığıyla — buradaki `.sessional` given'ı — bir `Scalac.Session` açar; bu oturumda
++         sınıf yolunun bir kez yüklenen sembol tablosu derlemeler arasında korunur. Bir `Setup` yalnızca
++         çifttir; durum oturumda yaşar.
++     entry .sessional   bir `Setup`'tan bir `Scalac.Session` açan `Sessional` given'ı
++         Eşlikçide bulunur, bu yüzden içe aktarma gerekmez. Bir `System`,
++         kurulumun evreni için `Toolchain.Universe.Emission`, bir `Tactic[Compiler.Error]`, bir
++         `Compiler.Event is Loggable` ve bir `Scalac.Loading` gerektirir; `setup.session: …` buna
++         çözümlenir.
++     entry #scalac   seçenekleri ve evreniyle birlikte derleyici
++     entry #classpath   oturumun karşısında derleme yaptığı sınıf yolu
++     entry #interactive   bir modülün kaynaklarını, etkileşimli bir oturumun öznesi olarak adlandırır
++         `scalac.on(classpath).interactive(sources)` bir `Scalac.Interactive.Setup` verir; onun
++         üzerindeki `.session` bir `Scalac.Interactive` açar. Her kaynak adlandırılır ve bir düzenleyicide
++         açıksa metni vardır; metni olmayan bir kaynak bir dosyadır ve başka bir kaynak onun
++         tanımladığı şeye başvurduğunda diskten okunur.
++   entry .Session   sıcak bir derleyici oturumu: birkaç derleme boyunca korunan tek bir sembol tablosu
+
+@ 0 117 0 17f60ef0a07b670006aa683a20ecd563
++       entry #save   üretilen yapıtları bir dizinin altına `pkg/Name.class` olarak yazar
++           `Abstractable across Paths to Text` olan herhangi bir yol türünü alır ve paket
++           dizinlerini gerektiği gibi oluşturur. Oturumun sınıf yolundaki bir dizine kaydetmek, oturumda
++           derlenen bir makronun sonraki derlemelerce açılabilir hâle gelmesinin yoludur.
++     entry #frontend   derlemeden türlendirme için oturumun derleyicisi ve bağlamı, şu anki hâlleriyle
++     entry #analyse   aracın çözümlemesine, şu anki hâliyle oturum hakkında baytlarla sorar
++         Yalnızca derleyicisi katmanlar halinde yüklenmiş bir oturumun bir çözümlemesi vardır
++         (`Scalac.Loading.layered`); başka herhangi bir yükleme altında bu, `Compiler.Error` bildirir.
++         İstek ve yanıt, anlamı aracın kendisine ait olan baytlardır. Çözümleme, bir derleme gibi,
++         çağıranın iş parçacığında çalışır ve fırlattığı her şey çağrı üzerinden
++         fırlatılır.
++     entry #compile   adlandırılmış kaynakları oturum içinde eşzamanlı olarak derler
++         `session.compile(sources)` — ya da oturum bağlamsal olduğunda `sources.compile()` —
++         derleyiciyi korunan sembol tablosuna karşı çağıranın iş parçacığında çalıştırır ve
++         sonucu zaten tamamlanmış bir `Scalac.Session.Process` döndürür. Süreç
++         oturumu ödünç alır; bu yüzden bir sonraki derleme onun tüketilmesini bekler.
++   entry .Interactive   etkileşimli bir oturum: elde tutulan ve bir kaynağı düzenlendikçe yeniden türlendiren bir derleyici
++     detail
++         `scalac.on(classpath).interactive(sources).session: …` ile açılır; bloğun içinde
++         oturum, `interaction` olarak erişilen bağlamsal `Scalac.Interactive^`'dir. Bir
++         `Scalac.Session` kaynakları derleyip tanımladıklarını saklarken, bu her seferinde tek bir kaynağı
++         türlendirir ve orada durur: hiçbir şey üretilmez. Türlendirdiği her kaynağın türlendirilmiş ağacını
++         saklar; böylece bir kaynak, diğerlerine son türlendirildikleri hâlleriyle karşı türlendirilir ve
++         modülün türlendirilmemiş bir kaynağı, bir başkası onun tanımladığı şeye başvurduğunda
++         okunur: kendisine metin verilmişse metninden, değilse diskten.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
++
++         val classpath: LocalClasspath = Bundler.applicationClasspath
++         val lear = t"class Lear:\n  def daughters: Int = 3\n"
++         val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
++
++         Scalac[3.8](Nil).on(classpath).interactive(play).session:
++           interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
++         ```
++
++         Derleyicinin, üzerinde türlendirme yapmaya yetecek derinlikte bir yığını olan kendi iş parçacığı
++         vardır, çünkü derleyici bir bağlamı ilk çalıştırmasının iş parçacığına bağlar; `#typecheck`, `#close` ve
++         `#analyse` onu bekler. Bir çalıştırma, başka bir iş parçacığından `#canceller`
++         aracılığıyla durdurulur. Durdurulan ya da başarısız olan bir çalıştırma hiçbir şey saklamaz: oturumda
++         kaynak önceki hâliyle durur.
++
++         Türlendirilmiş ağaçları okuyan şey, katmanlar halinde yüklenmiş bir derleyicinin
++         (`Scalac.Loading.layered`) aracına ait çözümlemedir ve ona `#analyse` sorar; ya da `Scalac.Loading.Shared`
++         altında, `#driver` aracılığıyla aracın kendisidir. Oturum, bir çalıştırmanın sonucunu
++         saklayan ve durması söylenebilen bir derleyici gerektirir; bu da Proscala 1.13.0 ya da sonrasıdır:
++         başka bir derleyicinin `Scalac.Loading`'i altında bir oturum açmak `Compiler.Error` bildirir. Tanıtıcı,
++         bloğa hapsedilmiş taze ve özel bir yetenektir ve oturumun iş parçacığı
++         blokla birlikte sonlandırılır.
++     refer anthology.interaction
++     entry .Outcome   bir çalıştırmanın nasıl bittiği: derleyicinin bildirimleriyle `Finished`, `Cancelled` ya da bir iletiyle `Failed`
++         `Finished(notices)`, ne bildirmiş olursa olsun sonuna ulaşmış bir çalıştırmadır: bildirimler
++         kaynağın hataları ve uyarılarıdır; her biri, kaynağın adlandırıldığı gibi adlandırılmış bir
++         `Compiler.Notice`'tir ve oturumda kaynak artık türlendirildiği hâliyle durur. `Cancelled`, bir
++         `Canceller`'ın durdurduğu bir çalıştırmadır; `Failed(message)` ise derleyicinin bitiremediği,
++         nedenine ilişkin söylediğiyle birlikte bir çalıştırmadır. İkisinden sonra da oturumda kaynak önceki hâliyle durur.
++     entry .Canceller   sürmekte olan çalıştırmayı başka bir iş parçacığından durduran şey
++       detail
++           Oturumdan ayrı bir değerdir ve bir yetenek değildir: bir düzenleyicinin sonraki
++           düzenlemesini okuyan iş parçacığı onu tutarken, bir başkasının `#typecheck`'i oturumu tutar.
++       entry #cancel   sürmekte olan ya da başlamak üzere olan çalıştırmayı durdurur
++           Böyle bir çalıştırma olup olmadığını yanıtlar. Çalıştırmanın `#typecheck`'i, derleyici hâlâ
++           istenip istenmediğini bir sonraki soruşunda `Outcome.Cancelled` döndürür: aşamalar
++           arasında, birimler arasında ve önerilecek bir içe aktarma ararken.
++     entry .Setup   bir sınıf yoluna ve bir modülün kaynaklarına bağlanmış bir derleyici: etkileşimli bir oturumun öznesi
++       detail
++           `scalac.on(classpath).interactive(sources)` bir tane oluşturur ve onun üzerindeki `.session`,
++           buradaki `.sessional` given'ı aracılığıyla bir `Scalac.Interactive` açar.
++       entry .sessional   bir `Setup`'tan bir `Scalac.Interactive` açan `Sessional` given'ı
++           Eşlikçide bulunur, bu yüzden içe aktarma gerekmez. `Scalac.Setup.sessional`'ın gerektirdiklerini
++           gerektirir: bir `System`, kurulumun evreni için `Toolchain.Universe.Emission`, bir
++           `Tactic[Compiler.Error]`, bir `Compiler.Event is Loggable` ve bir `Scalac.Loading`.
++       entry #scalac   seçenekleri ve evreniyle birlikte derleyici
++       entry #classpath   oturumun karşısında türlendirme yaptığı sınıf yolu
++       entry #sources   modülün adlarına göre kaynakları; her biri metniyle birlikte ya da metni yoksa diskten okunarak
++     entry .Sessional   bir `Setup` için bir `Scalac.Interactive` açan `aperture.Sessional` örnek sınıfı
++       entry #Self   özne: `Scalac.Interactive.Setup[version, universe]`
++       entry #Result   bir oturum bloğunun aldığı tanıtıcı: taze bir `Scalac.Interactive^`
++       entry #session   bir bloğu, bağlamsal tanıtıcısı yeni bir oturum olacak biçimde çalıştırır ve ardından oturumun iş parçacığını sonlandırır
++     entry #canceller   bu oturumun bir çalıştırmasını durdurmak için başka bir iş parçacığının tuttuğu şey
++     entry #parse   ayrıştırıcının bir metin hakkında bildirdikleri; metni türlendirmeden ve bir çalıştırmayı beklemeden
++         `interaction.parse(name, text)`, `text`'in sözdizimi hatalarını `name` olarak adlandırılmış
++         `Compiler.Notice`'ler olarak verir. Hiçbir şey türlendirilmez ve hiçbir şey saklanmaz. Ayrıştırıcının
++         kendi bağlamı vardır; bu yüzden bir çalıştırma sürerken çağrılabilir.
++     entry #typecheck   bir metni modülün bir kaynağı olarak türlendirir ve çalıştırma biterse ağacını saklar
++         `interaction.typecheck(name, text)`, `text`'i `name` kaynağı olarak, modülün diğer
++         kaynaklarına son türlendirildikleri, verildikleri ya da diskte durdukları hâlleriyle karşı türlendirir ve
++         çalıştırmanın `Outcome`'unu döndürür. `Scalac.Loading.layered` altında, önce çözümlemeden,
++         ayrıştırılmış olanın yerine türlendirilecek ağaç istenir
++         (`Analysis#replace`); böylece derlenmeyen bir parça, türü bilinen bir şeyle
++         değiştirilebilir ve geri kalanı, o parça derleniyormuş gibi türlendirilebilir.
++     entry #close   bir kaynağı son türlendirildiği hâliyle unutur
++         Bir dosya olan bir kaynak, diskteki hâliyle yeniden türlendirilir; diğer kaynakların
++         o zaman ondan gördüğü de budur, yazılmakta olan değil: sonuç o çalıştırmanınkidir. Bir
++         dosya olmayan bir kaynak unutulur; çalıştırma da sonuç da olmaz.
++     entry #analyse   aracın çözümlemesine, şu anki hâliyle oturum hakkında baytlarla sorar
++         `Session#analyse` gibi, ama `Analysis#ask` için; ona oturumun
++         `anthology.driver.Interactive`'i verilir ve türlendirilmiş ağaçlarının ve bağlamlarının geçerli
++         olduğu yerde, oturumun iş parçacığında çalışır. Yalnızca
++         `Scalac.Loading.layered` altında bir çözümleme vardır; başka herhangi bir yükleme altında bu, `Compiler.Error` bildirir.
++     entry #driver   oturumun `anthology.driver.Interactive`'i; metotları derleyicinin kendi değerlerini verir
++         Derleyicinin sınıf yükleyicisini paylaşan bir araç için: bir kaynağın türlendirilmiş ağacı
++         (`tree`, `unit`), belirteçleriyle birlikte bir ağaca ayrıştırılmış bir metin (`parse`; tamamının ya da
++         bir kesitinin), ayrıştırılmış ağacı değiştiren bir fonksiyonla bir çalıştırma (`typecheck(name,
++         text, replace)`), bir kaynaktaki bir yerde, orada kapsamda olanlarla türlendirilmiş bir ağaç
++         (`typecheck(name, offset, tree, expected)`) ve oturumun iş parçacığında bir fonksiyon çalıştıran
++         `ask`. Bunlar Anthology'nin bağlandığı sınıflara aittir; bu yüzden oturum
++         `Scalac.Loading.Shared` altında açılmamışsa bu, `Compiler.Error` bildirir.
++   entry .Sessional   bir `Setup` için bir `Scalac.Session` açan `aperture.Sessional` örnek sınıfı
+
+@ 0 2 0 1f968416d6ab8e1b1c599b7fb5821464
++ entry .interaction   etkileşimli bir oturumun bloğu içindeki bağlamsal `Scalac.Interactive` tanıtıcısı
++     `compilation` gibi `transparent inline`'dır; böylece tanıtıcı kesin, kapsamlı türünü korur:
+
+% 0 1 0 1c58a9a3c82059d5068c99d79fa07c74

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 051165bacaf308e613f6e1ba5306fcb9
++ ### Vektör vektör yapılan toplamlar
+
+@ 0 5 0 1ebda3e730a69172093ad71d1bde7497
++ `dot`, `norm` ve bir matris ile bir vektörün çarpımı, her biri bir dizi çarpımı toplar. Bir
++ işlemci, vektör komutlarıyla bu toplamaların birkaçını aynı anda yapabilir; ama bunu yalnızca
++ öğelerin durduğu sıradan başka bir sırayla toplayarak yapar ve bu, `Double`'lardan oluşan bir
++ toplamın son basamaklarını değiştirebilir. Bu yüzden yalnızca istendiği yerde, iki içe aktarmayla
++ yapılır: biri onu seçer, diğeri bir toplamın yeniden sıralanması için verilen [izindir](simd.md).
+
+% 0 4 0 03210a36fa916c5110208a957b5918d1
+
+% 0 2 0 1674e181ba0500d8124cf067120bc139
+
+@ 0 5 0 08f6943cfa86d5be02f42f153df15313
++ Bu, uzun vektörlerde ve geniş matrislerde istenmeye değer; oralarda bu üç işlemin aldığı süreyi
++ kabaca yarıya indirir. On altıdan az çarpımın toplamı bundan hiçbir şey kazanmaz ve yine
++ öğe öğe yapılır. Yalnızca `Double`'lar bu yolla hesaplanır: diğer her öğe türü
++ ve diğer her işlem eskisi gibidir. İlk içe aktarma olup ikincisi olmadığında, `Double`'lar üzerindeki üç işlemden biri
++ derlenmez ve hata, izni adıyla belirtir.

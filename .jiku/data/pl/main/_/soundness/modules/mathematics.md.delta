@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 051165bacaf308e613f6e1ba5306fcb9
++ ### Sumy obliczane po wektorze naraz
+
+@ 0 5 0 1ebda3e730a69172093ad71d1bde7497
++ `dot`, `norm` oraz iloczyn macierzy i wektora sumują ciąg iloczynów. Procesor potrafi wykonać
++ kilka takich dodawań jednocześnie, za pomocą swoich instrukcji wektorowych, ale tylko dodając
++ w innej kolejności niż ta, w której stoją elementy, co może zmienić ostatnie cyfry sumy wartości
++ `Double`. Dlatego robi się to tylko tam, gdzie się o to poprosi, dwoma importami: jednym, który
++ to wybiera, i [zezwoleniem](simd.md) na zmianę kolejności sumowania.
+
+% 0 4 0 03210a36fa916c5110208a957b5918d1
+
+% 0 2 0 1674e181ba0500d8124cf067120bc139
+
+@ 0 5 0 08f6943cfa86d5be02f42f153df15313
++ Warto o to poprosić przy długich wektorach i szerokich macierzach, gdzie mniej więcej o połowę
++ skraca to czas tych trzech operacji. Suma mniej niż szesnastu iloczynów nic na tym nie zyskuje
++ i nadal jest obliczana element po elemencie. W ten sposób oblicza się tylko wartości `Double`:
++ każdy inny typ elementu i każda inna operacja pozostają bez zmian. Z pierwszym importem, a bez
++ drugiego, żadna z tych trzech operacji na `Double` się nie kompiluje, a błąd nazywa zezwolenie.

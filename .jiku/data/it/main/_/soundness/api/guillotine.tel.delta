@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 4 0 0c8b16ee6dbb658d1f984edf85c8f205
++       Sulla JVM e su Scala Native, `#pty` esegue il comando su uno pseudo-terminale invece che
++       su pipe; `Command.OnTerminal` è il valore che restituisce. `#merged` lo esegue con i suoi
++       errori scritti sul suo output standard, come `2>&1` fa fare a una shell; `Command.Merged`
++       è il valore che restituisce.
+
+% 0 1 0 16b36e4478c2562f1aef833d63d12398
+
+@ 0 16 0 175e0278c32761c40a2be9906d62f4a2
++   entry .inspectable   rende un comando come il sorgente `sh"…"` che lo costruisce
++       `sh"echo 'a b'"`, con ogni argomento tra virgolette come lo mette `show`, e tra virgolette
++       triple quando un argomento contiene una virgoletta doppia. Il given è limitato ai sottotipi
++       di `Command`, quindi lo trova anche il tipo raffinato in cui si espande `sh"…"`.
++   entry .showable   rende un comando come lo si scriverebbe in una shell
++       Ogni argomento si scrive nudo se è semplice, tra virgolette singole se contiene uno
++       spazio, una tabulazione, un backslash o una virgoletta doppia, tra virgolette doppie se
++       contiene una virgoletta singola, e tra virgolette doppie con le virgolette doppie
++       sottoposte a escape se contiene entrambe; gli argomenti si uniscono con spazi.
++       `sh"echo 'a b'".show` è `echo 'a b'`.
++   entry .Merged   un comando i cui errori vengono scritti sul suo output standard
++     detail
++         Ciò che restituisce `Command#merged`. `#exec` e `#fork` eseguono il comando come fanno
++         quelli di `Command`, ma su un'unica pipe per entrambi gli stream, quindi ciò che il
++         figlio ha scritto su ciascuno si legge nell'ordine in cui è stato scritto:
++         `sh"make".merged.exec[Text]()` è ciò che un terminale avrebbe mostrato. Lo `stderr`
++         del job è vuoto.
++   entry .OnTerminal   un comando da eseguire su un nuovo pseudo-terminale di una data dimensione

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0dcd31362501d149151e210d5a159232
++       У `DecimalConverter` один метод, `decimalize(double): Text`, и он является контекстным
++       значением, поэтому отображение десятичных чисел выбирается тем конвертером,
++       который находится в области видимости. `Decimalizer(significantFigures, decimalPlaces, …)`
++       из Gossamer — настраиваемая реализация, и числовые экземпляры `Showable` призывают её.
++   entry #decimalize   `Double` в виде текста

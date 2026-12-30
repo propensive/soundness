@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 7 0 0341f21d986beae51cffd48532943c60
++ `complete()` bir `Compiler.Result` verir; bu `Success`, `Failure` ya da `Crash` olur. Her
++ `Compiler.Notice` önemini (bilgi, uyarı ya da hata), dosyasını ve
++ aralığını ve `scalacOptions.boltCodes` altında, Proscala'nın bir hataya ya da uyarıya verdiği bolt kodunu taşır;
++ örneğin `↯/p.1.7`. Scala derleyicisi bir tanılamanın başka hangi yerleri ilgilendirdiğini ya da hangi
++ düzenlemelerin onu gidereceğini söylediğinde, bunlar bildirimin `related` ve `fixes` değerleridir. Bir araç sorunlu kodun altını çizebilir ve derleyicinin çıktısını yinelemek zorunda kalmaz. Bir çökme
++ de [yığın iziyle](stack-traces.md) birlikte bir değer olarak gelir ve süreç, derleme
++ bitmeden iptal edilebilir.
+
+@ 0 1 0 044125793aa6aa6317ec33e43c4d5337
++ ### Etkileşimli bir oturum
+
+@ 0 5 0 196c360eec8e08be15dc9c04ba92631b
++ Bir düzenleyici, bir kaynağın her düzenlemede yeniden türlendirilmesini ve hiçbir şeyin üretilmemesini ister.
++ Etkileşimli bir oturum, düzenlenmekte olan bir modül için bir derleyici tutar: her seferinde tek bir kaynağı
++ türlendirir, her birinin türlendirilmiş ağacını saklar ve bir başkası, türlendirmediği bir kaynağın tanımladığı
++ şeye başvurduğunda o kaynağı bulur. Modülün kaynakları oturum açılırken adlandırılır; her biri,
++ düzenleyicide açıksa metniyle birlikte verilir, değilse diskten okunur.
+
+% 0 4 0 14ccacd8b4bb1bed165a6bdb34f9e3c9
+
+% 0 3 0 1aa26dda92e6e54a02aacb9e21099ffa
+
+@ 0 6 0 196c3a562fca02f11daefb1e2dd6b722
++ `typecheck` bir `Scalac.Interactive.Outcome` verir: kaynağa ilişkin derleyici bildirimleriyle birlikte
++ `Finished`; `Cancelled`; ya da `Failed`. Derleyicinin kendi iş parçacığı vardır ve bir çalıştırma,
++ sonraki düzenleme bir önceki türlendirilmeden geldiğinde bir düzenleyicinin yaptığı gibi, oturumun
++ `canceller`'ı aracılığıyla başka bir iş parçacığından durdurulur. Bitmeyen bir çalıştırma hiçbir şey
++ saklamaz; bu yüzden oturumda kaynak hâlâ son türlendirildiği haliyle durur. `parse`, bir metnin sözdizimi
++ hatalarını onu türlendirmeden bildirir ve bir çalıştırmayı beklemez.
+
+@ 0 3 0 052d0e4098818db801c17be624f7a18a
++ Türlendirilmiş ağaçları okuyan şey, derleyicinin katmanlar halinde yüklendiği yerde aracın çözümlemesidir
++ ve `interaction.analyse` ona baytlarla sorar; ya da `Scalac.Loading.Shared` altında,
++ `interaction.driver` aracılığıyla aracın kendisidir.

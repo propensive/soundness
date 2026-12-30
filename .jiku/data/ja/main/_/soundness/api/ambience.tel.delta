@@ -1,6 +1,51 @@
 jiku 2 language
 
-!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
-!       filesystem library offers that.
 @ 0 2 0 121a585c9af3697901b24745bf64254f
-+       `Environment` は `Findable` なので、ファイルシステムのライブラリがそれを提供する場合、`Path` をこれに対する相対パスとして解決できる。
++       `Environment` はコンテキスト値なので、ファイルシステムのライブラリがそれを提供する場合、`Path` をこれに対する相対パスとして解決できる。
+
+@ 0 1 0 19c8032ab9427fab1e8c59b73a5ed5f5
++ entry .System   システムプロパティをコンテキスト値として表したもの、そしてそこから読むプラットフォームとマシン
+
+@ 0 3 0 07544cdbacd5a75a0c0596b67150e8ba
++       `System` は自分のマシンについても答える。`System.processors`、`System.hostname`、
++       `System.load` である。`javaBaseSystem` はプラットフォームに問い合わせる。それらについて何も示さない `System` は、
++       プロセッサを一つ持ち、ホスト名もロードアベレージも持たない。
+
+@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
++   entry .os   実行中のオペレーティングシステムで、`os.name` プロパティからデコードしたもの
++   entry .processors   プログラムが使えるプロセッサの数。スコープ内の `System` が持つとおり
++   entry .load   直近一分間のロードアベレージ。`System` がそれを知らなければ `Unset`
++       実行中または実行待ちだったプロセスの数の、直近一分間の平均である。
++       `javaBaseSystem` は、Windows のようにそれを保持しないプラットフォームでは値を持たず、
++       Scala.js や WASI でも持たない。
++   entry .hostname   マシンが名乗る名前。ホスト名を表す型として返す。なければ `Unset`
++       型引数は `Instantiable across Hostnames from Text` である任意の型であり、それが名前をその型にし、
++       名前を拒むこともある。Urticose の `Hostname` は、インポートによってその一つになる。
++
++       ```scala
++       import soundness.*
++       import hostnameInterfaces.soundnessHostname
++       import strategies.throwUnsafely
++       import systems.javaBaseSystem
++
++       val host: Optional[Hostname] = System.hostname[Hostname]
++       val processors: Int = System.processors
++       val load: Optional[Double] = System.load
++       ```
++   entry #processors   プログラムが使えるプロセッサの数：システムが別の値を示さない限り `1`
++   entry #hostname   マシンが名乗る名前。テキストとして表す：システムが別の値を示さない限り `Unset`
++   entry #load   直近一分間のロードアベレージ：システムが別の値を示さない限り `Unset`
++       `System.os` はスコープ内の `System` から `os.name` を読み、`Os` としてデコードするので、プログラムはプロパティが取る多くの綴りではなく `Os.MacOs` で照合する。
++       型付きのプロパティの読み取りと同じく、プロパティが定義されていなければエラーを発生させるのではなくパニックする。寛容な検査は `system(t"os.name").let(_.as[Os])` である。
++   entry .architecture   実行中のプロセッサアーキテクチャで、`os.arch` プロパティからデコードしたもの
++       `System.architecture` は `os.arch` を読み、`Architecture` としてデコードする。`aarch64` や `arm64` なら `Arm(64)` である。
++       プロパティが定義されていなければパニックする。
++   entry .properties   プロパティを読むためのドット区切りの名前のパスの根
+
+@ 0 8 0 10c91aa33dd7cd90047389a310523197
++   entry .javaBaseSystem   JVM のプロパティで、`java.lang.System.getProperty` から得る。そしてプラットフォームが持つとおりのマシン
++       プロセッサの数はランタイムのものである（Scala.js では `1`）。ホスト名とロードアベレージは
++       JVM に（`InetAddress` と `java.lang.management`）、Scala Native では
++       C ライブラリに問い合わせる。Scala.js と WASI ではどちらも分からない。
++   entry .emptySystem   プロパティを何も定義しないシステム
++       実行される JVM に依存してはならないテストのためのものである。すべての読み取りは `Unset` なので、すべての型付きの読み取りは `System.Property.Error` を発生させるか、型が固定された標準のプロパティではパニックする。

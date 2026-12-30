@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 14dcff98f39dca0d0c5fe44a652162b4
++       其值为受跟踪能力的类型不是 `Monad`，因为 `Monad` 中没有任何东西能够记录它们捕获了什么。
++       这样的类型在其伴生对象中给出一个 `.Tracked`，就像 `parasite` 的 `Task` 那样，并且不会为它派生实例。
++       `sequence` 和 `traverse` 是每个 `Monad` 都为集合提供的操作。

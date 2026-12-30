@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 7 0 1d495c67ef020ef30dceb1faf8cc7dc6
++       一个只含一项事实 `#dereference` 的上下文值，读取或复制条目的操作会将它传给后端。
++       `filesystemOptions.dereferenceSymlinks` 跟随链接，`filesystemOptions.preserveSymlinks` 保留链接。
++       它是特质，而不是函数，因此自定义实例写成 `given DereferenceSymlinks: def dereference = …`。
++       `entry()`、`copyTo`、`copyInto`、`moveTo`、`moveInto`、`symlinkInto`、`descendants`、`glob`、`hardLinks()` 和 `checksum` 需要它。
++   entry #dereference   为 `true` 时跟随最后的符号链接，为 `false` 时作用于链接本身

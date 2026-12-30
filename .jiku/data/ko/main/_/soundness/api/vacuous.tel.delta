@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 106015997b7ca2f70cb21c31d5aa2c86
++       `Default`는 공변이고 순수합니다(`Self` 멤버를 통해 선택되지 않고 매개변수화되어 있으므로
++       `scala.caps.Pure`를 직접 확장함).

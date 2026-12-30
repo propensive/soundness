@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0dcd31362501d149151e210d5a159232
++       Um `DecimalConverter` tem um único método, `decimalize(double): Text`, e é um valor
++       contextual, então a renderização de decimais é escolhida pelo conversor que
++       estiver no escopo. O `Decimalizer(significantFigures, decimalPlaces, …)` do Gossamer é a
++       implementação configurável, e as instâncias numéricas de `Showable` convocam um.
++   entry #decimalize   um `Double`, como texto

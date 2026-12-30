@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 137ed1aeb4e9eb1002d135e24d19ab22
++       Galat kompilasi karena tidak adanya `Serializable` mengusulkan impor alfabet yang akan
++       menyediakannya.
+
+@ 0 2 0 084cadf603585e961438564dc01cc89c
++       Galat kompilasi karena tidak adanya `Deserializable` mengusulkan impor alfabet yang akan
++       menyediakannya.

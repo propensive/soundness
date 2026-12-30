@@ -1,0 +1,98 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ C'est l'interpréteur dans la portée qui transforme les premiers en seconds ; c'est pourquoi
++ il est choisi par import, et non figé. Le package `interpreters` en propose cinq :
+
+@ 0 7 0 1cf61a85ad1365b403a701003981d5e0
++ column  Interpréteur
++ column  Lit
++ row  `posixInterpreter`  les options `--long` et `-s`
++ row  `posixClusteringInterpreter`  les options `--long` et `-s`, et `-rA4` comme `-r -A 4`, la dernière lettre d'un groupe prenant la valeur
++ row  `posixGreedyInterpreter`  comme `posixInterpreter`, une option prenant pour valeurs tous les mots jusqu'à l'option suivante
++ row  `posixGreedyClusteringInterpreter`  comme `posixClusteringInterpreter`, une option prenant pour valeurs tous les mots jusqu'à l'option suivante
++ row  `simpleInterpreter`  chaque argument comme un opérande, sans aucune option
+
+@ 0 9 0 0df29814d02723d016e58457ba739613
++ column  Paramètre
++ column  Défaut
++ column  Signification
++ row  `name`  obligatoire  la forme longue, comme `--name`, ou un `Char` pour une forme courte
++ row  `aliases`  `Nil`  d'autres formes, comme une forme courte `-j`
++ row  `description`  `Unset`  le texte affiché dans l'aide et à côté des complétions
++ row  `repeatable`  `false`  si l'option peut apparaître plus d'une fois
++ row  `variadic`  `false`  si l'option prend tous les mots qui la suivent, jusqu'à l'option suivante
++ row  `secret`  `false`  si l'option doit être tenue à l'écart des complétions et de l'aide
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ Une option peut recevoir plusieurs valeurs de deux façons, et elle est déclarée comme étant de
++ l'une ou de l'autre. Une option `repeatable` apparaît une fois par valeur, et prend un mot à
++ chaque fois, comme dans `--tag a --tag b`. Une option `variadic` prend tous les mots qui la
++ suivent, jusqu'à l'option suivante ou un `--`, comme dans `--files a b c`. Une option qui n'est
++ ni l'une ni l'autre prend un seul mot, quelle que soit la façon dont son type le lit.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### Opérandes
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ Un *opérande* est un argument qui n'est ni une option ni la valeur d'une option : les fichiers
++ que `cp` copie, ou les noms des tests qu'un lanceur de tests doit exécuter. Quels mots sont des
++ opérandes dépend de ce que prend chaque option. Dans `run --fail-fast Lear`, le mot `Lear` est
++ un opérande, parce que `--fail-fast` est un switch. Dans `run --limit 10 Lear`, le mot `10`
++ appartient à `--limit`, et pas `Lear`.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ `operands`, sur une liste d'arguments, donne ceux d'entre eux qui n'appartiennent à aucune option :
+
+% 2 1 0 06969ead4a78f55e0e38a040d39aba1d
+
+% 0 1 0 00e7cb7c2b0a9ee5099b1a4e23df26cc
+
+% 0 1 0 1e5b87043e453f871cfe5d6fe81e6b97
+
+% 0 1 0 18e5f4a4f2b3f72f1f511307f6fd7720
+
+% 0 1 0 1ae980675a7a05ee00a1a3363c3ceff8
+
+% 1 1 0 120c19a8f8bac40c012021cea73092bf
+
+% 0 1 0 07c7416a686c2072006afe50d4cf6dda
+
+% 0 1 0 054b11bd977b0665182ca6886711e8c5
+
+% 0 1 0 16c53b1e1ec75b8811e2a99b1bc8bea2
+
+% 0 1 0 15d2487fa8f938680da5a3934ef88b8b
+
+% 0 1 0 0e8962dc31401b7c0d45d78be664c164
+
+% 1 1 0 0fd985da47aacaf60c8cd34686f24ba3
+
+% 3 1 0 108de8a8c0630664188d3fb036ffd760
+
+% 4 1 0 19924773ea79f61e1cbda154b771e85f
+
+% 5 1 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ `run --fail-fast Lear Hamlet` et `run Lear --limit 10 Hamlet` exécutent tous deux `Lear` et
++ `Hamlet`. Les opérandes peuvent se trouver avant, entre ou après les options, et tout mot qui
++ suit un `--` est un opérande, quel que soit son début.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ On ne sait qu'une option prend une valeur qu'une fois qu'elle a été lue, parce qu'une option est
++ déclarée là où elle est lue, et non dans un schéma. Une commande lit donc d'abord ses options, et
++ demande ensuite ses opérandes. Une option qui n'a pas été lue ne prend rien, et les mots qui la
++ suivent sont des opérandes.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ Chaque opérande est un `Argument`, qui se souvient de sa position. Une
++ [complétion](#tab-completions) propose donc des suggestions pour un opérande comme pour tout
++ autre argument, et jamais pour un mot qui est la valeur d'une option.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ L'interpréteur décide de ce que prend une option. `posixInterpreter` et
++ `posixClusteringInterpreter` lisent chaque option telle qu'elle a été déclarée. Les deux
++ interpréteurs gourmands donnent à toute option qui prend une valeur tous les mots jusqu'à
++ l'option suivante, quelle que soit sa déclaration, ce qui ne laisse comme opérandes que les mots
++ situés avant la première option, ceux qui suivent un switch, et ceux qui suivent un `--`.

@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       `#promise`-nya dituntaskan saat cakupan selesai, `#attend` menunggu hal itu, dan `#cancel`
++       membatalkannya. Ia bersifat `Resultant`: tipe `Result`-nya adalah apa yang
++       dihasilkan cakupan (`Unit` untuk akar).
+
+@ 0 4 0 009805dacbb7d9ce1408df5806a00100
++       `Threading` menyerahkan `Supervisor` tempat blok `supervise` menambatkan akar pohonnya, dan
++       dipilih dengan mengimpor salah satu given `threads` berdasarkan nama. Ia adalah kapabilitas
++       `Durable`, karena menyerahkan satu supervisor, dan di-summon sebagai
++       `summon[Threading]`.
++   entry #supervisor   supervisor tempat menambatkan akar sebuah cakupan
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap   heap JVM, sebagai byte yang sedang terpakai dan batas terbesar pertumbuhannya
+
+@ 0 4 0 1d5858dfee5f88540fceacecbfb30423
++       Di `parasite.jvm`. `Heap.used` menjumlahkan byte terpakai di setiap memory pool heap yang
++       dilaporkan oleh bean manajemen JVM. `Heap.limit` adalah batas terbesar pertumbuhan heap,
++       yakni yang diatur oleh `-Xmx`.
++   entry .used   byte yang saat ini terpakai di seluruh memory pool heap
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit   memori terbanyak yang boleh dicapai heap, atau `Unset` bila VM tidak menetapkan batas

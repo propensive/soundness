@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 1e2988ed982450d20a67a3763d7eabe1
++       Cokolwiek robi blok, sesja kończy się kodem wyjścia: `Egress.Error` (zapis do strumienia,
++       którego czytający zniknął, `mytool | head -1`, gdy `head` już się zakończył) kończy
++       wywołanie z kodem 141, tak jak `SIGPIPE` zakończyłby proces; każdy inny throwable – także
++       `java.lang.Error` – jest zapisywany w logu jako `DaemonLogEvent.Failure` i przekazywany do
++       `Backstop`, który zgłasza go na stderr wywołania i wybiera kod. Demon wycofuje się po
++       sześciu godzinach bezczynności (`DaemonLogEvent.IdleTimeout`) albo po tylu sekundach, ile
++       podaje mu właściwość `ethereal.idle`; nie jest bezczynny, dopóki trwa jakieś wywołanie,
++       jakkolwiek dawno się ono zaczęło. Opróżnianie – przez
++       `'{admin}' shutdown`, werdykt o nieaktualności lub `resident.retire()` – czeka na trwające
++       wywołania najwyżej trzydzieści sekund, a potem kończy działanie. Argumenty i wpisy
++       środowiska, które nie są poprawnym UTF-8, przychodzą z U+FFFD w miejscu wadliwych bajtów,
++       tak jak dostarczyłaby je sama JVM, a ich oryginalne bajty to `resident.rawArgument`
++       i `resident.rawEnvironment`.

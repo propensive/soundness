@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1300a353d814932207b5fd5144971bdb
++       У `Charset` `Self = Text` и `Form = Data`; так он служит декодирующим
++       каналом в стадиях потока данных turbulence.
+
+@ 0 2 0 09e2a25f41e87d5f048b5e05cbd0d798
++       `Codepage` является `Encodable` с `Self = Text` и `Form = Data`; так он
++       служит кодирующим каналом в стадиях потока данных turbulence.

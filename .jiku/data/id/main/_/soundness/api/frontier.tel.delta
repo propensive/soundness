@@ -1,9 +1,81 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     Pustaka ini adalah satu set sumber, `frontier.core`. `Diagnostic` sengaja tidak diekspor ke
-+     payung `soundness`, tempat ia akan bentrok dengan `harlequin.Diagnostic`: jangkau sebagai
-+     `frontier.Diagnostic`.
++     Given yang diusulkan ditemukan di classpath itu sendiri. Setiap `given`, dan setiap nilai
++     implisit, yang publik dan dapat dijangkau hanya melalui paket dan objek adalah kandidat, di
++     pustaka mana pun ia berada dan bagaimanapun pustaka itu dikompilasi: kompiler membaca
++     TASTy setiap jar dan setiap direktori kelas di classpath, sejauh signature anggota-anggotanya,
++     dan mencatat setiap given di bawah setiap kelas yang tipenya merupakan instans kelas itu.
++     Given yang diwarisi sebuah objek dari sebuah trait diusulkan sebagai anggota objek itu,
++     dan begitulah cara ia diimpor. Membaca seluruh Soundness memakan waktu sekitar dua
++     detik, dan dilakukan satu kali: indeks setiap entri classpath disimpan dalam sebuah berkas di
++     `soundness/givens`, di direktori cache pengguna (`$XDG_CACHE_HOME`, atau `~/.cache`), dan
++     dibuat lagi hanya bila jar itu, atau sebuah kelas di direktori itu, telah berubah.
++     Berkas-berkas itu bukan format untuk dibaca perkakas lain: sebuah perkakas meminta given sebuah
++     classpath kepada `Givens`, dan diberi indeks yang sama, dari cache yang sama.
+
+@ 0 4 0 0f0d9d22eb71f3a7008445227ee78383
++     Pustaka ini memiliki dua set sumber: `frontier.core`, dan `frontier.index`, mesin yang
++     membaca classpath, dan yang tidak memiliki apa pun yang publik. `Diagnostic` sengaja tidak
++     diekspor ke payung `soundness`, tempat ia akan bentrok dengan `harlequin.Diagnostic`:
++     jangkau sebagai `frontier.Diagnostic`.
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens   given-given sebuah classpath: setiap given publik yang dapat diimpor, dibaca dari TASTy-nya
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       Indeks yang menjadi sumber usulan `explainMissingContext`, untuk ditanyai sebuah perkakas:
++       alat build yang mengetahui sebuah classpath, REPL yang melengkapi sebuah `import`,
++       generator dokumentasi yang mendaftar instans sebuah typeclass. Setiap `given` publik, dan
++       setiap nilai implisit, yang dapat dijangkau hanya melalui paket dan objek ada di dalamnya,
++       dari pustaka Scala 3 mana pun, beserta kelas-kelas yang diinstansinya dan tipe yang ditujunya.
+
+% 2 2 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 2 0 00ec95e2bb4ca923048029e7a83f9188
+
+% 0 3 0 0bdeb18eadb49b30097206ab0962426f
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       Classpath dibaca oleh kompiler Scala, yang harus ada di classpath program yang
++       bertanya, dan harus merupakan kompiler yang mengompilasi kelas-kelas itu, atau kompiler
++       yang lebih baru yang membaca TASTy-nya. Membaca entri yang tidak ada di cache memakan
++       beberapa detik untuk classpath besar, dan dilakukan oleh thread yang bertanya; sesudahnya
++       hanya memakan milidetik, di program mana pun di mesin itu. Maka perkakas yang mengetahui
++       sebuah classpath sebelum memerlukan given-nya memintanya saat itu, dalam task tersendiri.
++       Tidak ada yang dilempar: entri yang tidak dapat dibaca tidak memiliki given, dan entri
++       yang memakan lebih dari dua puluh detik ditinggalkan untuk kali berikutnya ia diminta.
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply   given-given sebuah classpath, yang diberikan sebagai path jar dan direktori kelasnya
++       Seluruh classpath, sebagaimana akan diberikan kepada kompiler: kelas-kelas pustaka
++       standar diperlukan untuk membaca yang lain. Indeks setiap entri dibaca dari cache bila
++       entri itu masih seperti semula, dan dibuat, lalu disimpan, bila tidak.
++   entry .of   given-given classpath yang diberikan kepada sebuah kompiler, untuk perkakas yang mengendalikan kompiler itu sendiri
++       Menerima `Context` milik kompiler, dan membaca indeks satu kali untuk setiap run-nya.
++   entry #instances   setiap given di classpath, sesuai urutan entri-entrinya
++   entry #apply   given-given yang merupakan instans sebuah typeclass, dan ditujukan untuk sebuah tipe, bila disebutkan
++       Keduanya disebut berdasarkan path: `givens(t"spectacular.Showable", t"scala.Int")`. Kelas atau
++       tipe opaque disebut di tempat ia didefinisikan, bukan melalui alias atau ekspornya, sehingga
++       `Text` adalah `anticipation.internal.Text`. Given yang `Self`-nya bukan kelas, seperti halnya
++       parameter tipe, berlaku untuk tipe apa pun, dan termasuk di antara instans mana pun yang disebut.
++   entry #lookup   given-given yang ditujukan untuk sebuah tipe sebagaimana dimiliki kompiler
++       Instans-instans kelas tipe itu yang ditujukan untuk `Self`-nya, bila ada, dengan
++       alias-aliasnya diikuti oleh kompiler.
++   entry .Instance   satu given dari sebuah classpath
++     entry #scope   paket atau objek tempat given diimpor, menurut path penulisannya
++         Objek yang mewarisi given dari sebuah trait adalah cakupannya, bukan trait itu. Given
++         di tingkat atas sebuah berkas sumber diimpor dari paketnya.
++     entry #name   nama given, yang untuk given anonim adalah nama buatan kompiler
++     entry #path   apa yang disebut sebuah `import` atas given itu: cakupannya dan namanya
++     entry #typeclasses   setiap kelas yang diinstansi given itu, masing-masing menurut path definisinya
++     entry #self   kelas atau tipe opaque yang menjadi `Self` given itu, atau `Unset` bila ia bukan untuk satu tipe tertentu
++     entry #references   given itu sebagaimana dimiliki kompiler: referensi kepadanya sebagai anggota cakupannya
++         Menerima `Context` milik kompiler. Tidak ada bila classpath kompiler itu tidak
++         memiliki given tersebut, dan lebih dari satu bila namanya di-overload.

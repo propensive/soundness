@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 0dcd31362501d149151e210d5a159232
++       `DecimalConverter` 只有一个方法 `decimalize(double): Text`，并且是一个上下文值，因此小数的渲染方式由作用域中的转换器决定。
++       Gossamer 的 `Decimalizer(significantFigures, decimalPlaces, …)` 是可配置的实现，数值类型的 `Showable` 实例会召唤一个转换器。
++   entry #decimalize   把 `Double` 表示为文本

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 04f281ed5a7f7f681a96e5440ddd9e56
++       Une `Optic` est suivie dans les captures : une optique construite sur une
++       transformation faillible, telle que la lentille d'un format qui requiert une `Tactic`, la
++       capture, tout comme toute optique combinée à partir d'elle.

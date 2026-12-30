@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 13 0 1e2988ed982450d20a67a3763d7eabe1
++       블록이 무엇을 하든 세션은 종료 상태와 함께 끝납니다. `Egress.Error`(읽는 쪽이 사라진
++       스트림에 쓰기, 예를 들어 `head`가 종료된 뒤의 `mytool | head -1`)는 `SIGPIPE`가
++       프로세스를 끝내는 것처럼 호출을 상태 141로 끝냅니다. 그 밖의 모든 throwable은
++       (`java.lang.Error`를 포함하여) `DaemonLogEvent.Failure`로 로그에 남고
++       `Backstop`에 넘겨지며, 이는 그 오류를 호출의 stderr에 보고하고 상태를 고릅니다.
++       데몬은 여섯 시간 동안, 또는 속성 `ethereal.idle`이 주는 초 수 동안 유휴 상태이면
++       물러납니다(`DaemonLogEvent.IdleTimeout`). 호출이 진행 중인 동안에는 그 호출이 아무리
++       오래전에 시작되었더라도 유휴 상태가 아닙니다.
++       소진(`'{admin}' shutdown`, 오래되었다는 판정, 또는 `resident.retire()`에 의한)은
++       진행 중인 호출을 최대 30초 동안 기다린 뒤 종료합니다. 유효한 UTF-8이 아닌 인자와
++       환경 항목은 JVM 자체가 전달하는 것처럼 문제의 바이트 자리에 U+FFFD가 들어간 채로
++       도착하며, 원래 바이트는 `resident.rawArgument`와 `resident.rawEnvironment`입니다.

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1fc4817333bd9a2203ed9a317a61861f
++ Tek bir araç yaklaşımı dürüst tutar. Gerekli bir given
++ eksik olduğunda `explainMissingContext`'i içe aktarmak, derleyicinin çıplak "no implicit found"
++ iletisini bir teşhise dönüştürür:
++ aramayı karşılayabilecek örnekleri sınıf yolunda arar ve onları sağlayan içe aktarmaları
++ adlandırır; böylece eksik bir bağlama verilecek yanıt bir arkeoloji seansı değil, tek satırlık bir
++ içe aktarmadır.

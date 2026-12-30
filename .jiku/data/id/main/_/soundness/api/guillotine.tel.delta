@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 4 0 0c8b16ee6dbb658d1f984edf85c8f205
++       Di JVM dan di Scala Native, `#pty` menjalankan perintah pada pseudo-terminal alih-alih pada
++       pipe; `Command.OnTerminal` adalah nilai yang dikembalikannya. `#merged` menjalankannya
++       dengan galat-galatnya ditulis ke output standarnya, sebagaimana `2>&1` membuat shell
++       melakukannya; `Command.Merged` adalah nilai yang dikembalikannya.
+
+% 0 1 0 16b36e4478c2562f1aef833d63d12398
+
+@ 0 16 0 175e0278c32761c40a2be9906d62f4a2
++   entry .inspectable   menampilkan perintah sebagai kode sumber `sh"…"` yang membangunnya
++       `sh"echo 'a b'"`, dengan setiap argumen diberi tanda kutip seperti yang dilakukan `show`,
++       dan dalam tanda kutip tiga bila sebuah argumen mengandung tanda kutip ganda. Given ini
++       dibatasi atas subtipe-subtipe `Command`, sehingga tipe ter-refine yang menjadi hasil
++       ekspansi `sh"…"` juga menemukannya.
++   entry .showable   menampilkan perintah seperti yang akan diketik di shell
++       Setiap argumen ditulis polos jika sederhana, dalam tanda kutip tunggal jika mengandung
++       spasi, tab, garis miring terbalik atau tanda kutip ganda, dalam tanda kutip ganda jika
++       mengandung tanda kutip tunggal, dan dalam tanda kutip ganda dengan tanda kutip ganda
++       di-escape jika mengandung keduanya; argumen-argumen digabungkan dengan spasi.
++       `sh"echo 'a b'".show` adalah `echo 'a b'`.
++   entry .Merged   perintah yang galat-galatnya ditulis ke output standarnya
++     detail
++         Nilai yang dikembalikan `Command#merged`. `#exec` dan `#fork` menjalankan perintah
++         seperti milik `Command`, tetapi pada satu pipe untuk kedua stream, sehingga apa yang
++         ditulis proses anak ke masing-masing stream dibaca sesuai urutan penulisannya:
++         `sh"make".merged.exec[Text]()` adalah apa yang akan ditampilkan sebuah terminal.
++         `stderr` milik job tersebut kosong.
++   entry .OnTerminal   perintah yang akan dijalankan pada pseudo-terminal baru berukuran tertentu

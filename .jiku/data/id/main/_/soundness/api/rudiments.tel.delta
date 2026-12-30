@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 0dcd31362501d149151e210d5a159232
++       Sebuah `DecimalConverter` memiliki satu metode, `decimalize(double): Text`, dan merupakan
++       nilai kontekstual, sehingga tampilan desimal ditentukan oleh konverter mana pun
++       yang ada dalam cakupan. `Decimalizer(significantFigures, decimalPlaces, …)` milik Gossamer
++       adalah implementasi yang dapat dikonfigurasi, dan instans `Showable` numerik melakukan summon
++       terhadapnya.
++   entry #decimalize   sebuah `Double`, sebagai teks

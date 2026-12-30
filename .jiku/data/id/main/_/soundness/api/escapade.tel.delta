@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         Trait dengan satu metode per atribut, yang mengembalikan sequence untuk
++         menyalakan atau mematikannya, serta masing-masing satu untuk latar depan dan latar
++         belakang 24-bit. `Escapes.Standard` adalah ejaan SGR biasa (`\e[1m` dan `\e[22m` untuk
++         tebal, `\e[38;2;r;g;bm` untuk latar depan). `Teletype2#render` menerimanya sebagai
++         nilai kontekstual; `Teletype#render` mengeja sequence-nya sendiri dari `Termcap`.
++     entry .Standard   sequence SGR standar: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m`, dan seterusnya
++     entry #bold   sequence yang menyalakan atau mematikan tebal
++     entry #italic   sequence yang menyalakan atau mematikan miring
++     entry #underline   sequence yang menyalakan atau mematikan garis bawah
++     entry #reverse   sequence yang menyalakan atau mematikan video terbalik
++     entry #conceal   sequence yang menyalakan atau mematikan penyembunyian
++     entry #strike   sequence yang menyalakan atau mematikan coretan
++     entry #foreground   sequence yang menetapkan warna latar depan 24-bit
++     entry #background   sequence yang menetapkan warna latar belakang 24-bit

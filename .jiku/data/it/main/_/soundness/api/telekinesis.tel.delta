@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 070595dfae590aa9159cc93a092667f6
++       `Context[value]()` è un archivio con uno slot per sessione, letto e scritto in presenza di
++       un given `Session`: `context()` è l'`Optional[value]` della sessione corrente, e
++       `context() = value` lo imposta. È il modo in cui lo stato lato server (un login, un
++       carrello) viene conservato tra una richiesta e l'altra, indicizzato dalla `Session` del
++       cookie di sessione. È basato su una mappa concorrente, e lo si evoca come valore
++       contestuale.
+
+@ 0 4 0 1e1d0ebfe60da11500c2de15f72ce47e
++       `Session(key)` è il valore che un `Cookie[Session]` memorizza nel browser e rilegge, e la
++       chiave sotto cui un `Context` conserva lo stato per sessione. Si codifica come la sua
++       chiave nuda e si ispeziona come `Session(t"a3f1")`, così i due si distinguono. La si
++       evoca come valore contestuale dentro `Cookie.session`.

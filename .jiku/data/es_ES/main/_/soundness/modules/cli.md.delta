@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ El intérprete del ámbito es lo que convierte lo primero en lo segundo, y por eso se elige
++ mediante una importación y no está fijado. El paquete `interpreters` tiene cinco:
+
+@ 0 7 0 1cf61a85ad1365b403a701003981d5e0
++ column  Intérprete
++ column  Lee
++ row  `posixInterpreter`  opciones `--long` y `-s`
++ row  `posixClusteringInterpreter`  opciones `--long` y `-s`, y `-rA4` como `-r -A 4`, en el que la última letra de un grupo toma el valor
++ row  `posixGreedyInterpreter`  como `posixInterpreter`, con una opción que toma como valores todas las palabras hasta la opción siguiente
++ row  `posixGreedyClusteringInterpreter`  como `posixClusteringInterpreter`, con una opción que toma como valores todas las palabras hasta la opción siguiente
++ row  `simpleInterpreter`  cada argumento como un operando, y ninguna opción
+
+@ 0 9 0 0df29814d02723d016e58457ba739613
++ column  Parámetro
++ column  Por defecto
++ column  Significado
++ row  `name`  obligatorio  la forma larga, como `--name`, o un `Char` para una corta
++ row  `aliases`  `Nil`  otras formas, como una corta `-j`
++ row  `description`  `Unset`  el texto que se muestra en la ayuda y junto a las compleciones
++ row  `repeatable`  `false`  si la opción puede aparecer más de una vez
++ row  `variadic`  `false`  si la opción toma todas las palabras que la siguen, hasta la opción siguiente
++ row  `secret`  `false`  si se deja la opción fuera de las compleciones y de la ayuda
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ A una opción se le pueden dar varios valores de dos maneras, y se declara como la que es. Una opción
++ `repeatable` aparece una vez por cada valor, y toma una palabra cada vez, como en `--tag a --tag b`.
++ Una opción `variadic` toma todas las palabras que la siguen, hasta la opción siguiente o un `--`, como
++ en `--files a b c`. Una que no es ni lo uno ni lo otro toma una palabra, la lea como la lea su tipo.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### Operandos
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ Un *operando* es un argumento que no es ni una opción ni el valor de una: los ficheros que
++ copia `cp`, o los nombres de las pruebas que debe ejecutar un ejecutor de pruebas. Qué palabras
++ son esas depende de lo que tome cada opción. En `run --fail-fast Lear`, la palabra `Lear` es un
++ operando, porque `--fail-fast` es un conmutador. En `run --limit 10 Lear`, la palabra `10`
++ pertenece a `--limit`, y `Lear` no.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ `operands`, sobre una lista de argumentos, da aquellos que no son de ninguna opción:
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ Tanto `run --fail-fast Lear Hamlet` como `run Lear --limit 10 Hamlet` ejecutan `Lear` y `Hamlet`.
++ Los operandos pueden ir antes, entre o después de las opciones, y toda palabra tras un `--` es un
++ operando, empiece por lo que empiece.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ Solo se sabe que una opción toma un valor una vez leída, porque una opción se declara donde se
++ lee, y no en un esquema. Por eso una orden lee primero sus opciones, y pide después sus
++ operandos. Una opción que no se ha leído no toma nada, y las palabras que la siguen son
++ operandos.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ Cada operando es un `Argument`, que recuerda su posición. Una
++ [compleción](#tab-completions) ofrece, por tanto, sugerencias para un operando como lo hace para
++ cualquier otro argumento, y nunca para una palabra que es el valor de una opción.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ El intérprete decide lo que toma una opción. `posixInterpreter` y
++ `posixClusteringInterpreter` leen cada opción tal como se declaró. Los dos intérpretes voraces
++ dan a toda opción que toma un valor todas las palabras hasta la opción siguiente, se haya
++ declarado como se haya declarado, lo que deja como operandos solo las palabras anteriores a la
++ primera opción, las que siguen a un conmutador y las que siguen a un `--`.

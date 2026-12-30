@@ -1,0 +1,1124 @@
+jiku 2 language
+
+@ 0 32 0 04b75ce007cd602d11d585cc5fe88019
++         `references` がリストとして返すものであり、`definition`、`declaration`、`typeDefinition`、`implementation` が返してよいものである。
++         `LocationLink` と同じく、これは `Lsp.Target` である。
++         コンパニオンは導出された JSON コーデックを持つ。
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な位置情報は `Json.Error` を投げる
++     entry #uri   エディターが表記するとおりのドキュメントの URI（`file:///…`）
++     entry #range   そのドキュメント内の範囲
++   entry .LocationLink   尋ねられたものの範囲と対象の名前の範囲を伴う場所
++     detail
++         `Location` では伝えきれないときにナビゲーションのハンドラが与えるものである。
++         `originSelectionRange` は尋ねられたものの範囲であり、エディターはそこに下線を引く。
++         `targetRange` は対象の全体、たとえばその定義である。
++         `targetSelectionRange` はその中の名前であり、表示されるのはこれである。
++         エディターはリンクを受け取るかどうかをケイパビリティで伝える。
++         受け取らないエディターには位置情報を与えることになる。
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正なリンクは `Json.Error` を投げる
++     entry #targetUri   対象のドキュメントの URI
++     entry #targetRange   対象の全体。本体を含む定義など
++     entry #targetSelectionRange   対象のうち表示する部分。その名前など
++     entry #originSelectionRange   尋ねられたドキュメント内での、尋ねられたものの範囲
++     entry #location   場所だけ：対象の URI とその選択範囲
++   entry .Target   ナビゲーションのリクエストへの応答となるもの：`Location` または `LocationLink`
++     detail
++         `definition`、`declaration`、`typeDefinition`、`implementation` の結果はこれらのリストなので、ハンドラはどちらのリストを与えてもよい。
++         ワイヤ上ではそれぞれがそのままの形で書かれ、
++         リンクは `targetUri` によって位置情報と区別される。
++     entry .encodable   位置情報またはリンクをそのままの形でエンコードする
++     entry .decodable   `targetUri` があればリンクを、なければ位置情報をデコードする
++     entry .locations   すべてが位置情報であれば位置情報としての対象。一つでもリンクがあれば `Unset`
++     entry #location   場所だけ：リンクの場合は対象の名前の場所
++   entry .Envelope   JSON-RPC メッセージの扱いを決める二つのメンバー
+
+@ 0 11 0 0ff9ac477537f5ca1028f0f963972bad
++         `semanticTokens(legend)` から導出される。
++         そのハンドラがあれば `full` が、`semanticTokensRange` が登録されていれば `range` が、`semanticTokensDelta` が登録されていれば `delta` が設定される。
++         ワイヤ上では `full` はフラグか、差分を提供するかどうかを示すオブジェクトである。
++         `delta` が与えられていれば、そのオブジェクトとして送られる。
++     entry .encodable   オプションをエンコードする。`delta` が与えられていれば `full` はオブジェクトになる
++     entry .decodable   オプションをデコードする。`full` はフラグまたはオブジェクトである
++     entry #legend   サーバーのトークンデータが添字で参照するトークンの種類と修飾子
++     entry #range   `textDocument/semanticTokens/range` を提供するかどうか
++     entry #full   `textDocument/semanticTokens/full` を提供するかどうか
++     entry #delta   `textDocument/semanticTokens/full/delta` を提供するかどうか
++   entry .DiagnosticOptions   サーバーのプル型診断のふるまい
+
+@ 0 105 0 19c8cfbe408dc18d15c6b0e981c128e1
++         すべての `command(name)` の登録から導出される。登録がなければ存在しない。
++     entry #commands   登録されたコマンド名
++   entry .TextDocumentSyncOptions   サーバーがドキュメントの同期に求めるものの完全な形
++     detail
++         番号よりも多くを伝える `textDocumentSync` の形である。これがなければ、エディターはドキュメントが保存されたことも、
++         保存されようとしていることもサーバーに伝えない。
++     entry #openClose   ドキュメントを開いたことと閉じたことを報告するかどうか
++     entry #change   変更をどう報告するか：全体として、または行われたとおりに
++     entry #willSave   `textDocument/willSave` を求めるかどうか
++     entry #willSaveWaitUntil   `textDocument/willSaveWaitUntil` を提供するかどうか
++     entry #save   `textDocument/didSave` を求めるかどうか、またテキストを付けるかどうか
++   entry .SaveOptions   保存をドキュメントのテキストとともに報告するかどうか
++     entry #includeText   保存されたテキストを `textDocument/didSave` とともに送るかどうか
++   entry .RenameOptions   名前の変更を事前に準備するかどうか
++     entry #prepareProvider   `textDocument/prepareRename` を提供するかどうか
++   entry .CodeActionOptions   サーバーが与えるコードアクションの種類と、それを解決するかどうか
++     entry #codeActionKinds   サーバーが与えうる種類。`quickfix` や `source.fixAll` など
++     entry #resolveProvider   `codeAction/resolve` を提供するかどうか
++   entry .InlayHintOptions   インレイヒントを遅延して解決するかどうか
++     entry #resolveProvider   `inlayHint/resolve` を提供するかどうか
++   entry .WorkspaceSymbolOptions   ワークスペースシンボルを遅延して解決するかどうか
++     entry #resolveProvider   `workspaceSymbol/resolve` を提供するかどうか
++   entry .FileOperationPattern   操作の対象となるファイルが一致するグロブ
++     entry #glob   パターン。`**/*.scala` など
++     entry #matches   `file` に一致するか `folder` に一致するか。与えられなければ両方
++   entry .FileOperationFilter   サーバーに伝えられるファイル：あるスキームの下でのパターン
++     entry #pattern   グロブ
++     entry #scheme   URI スキーム。`file` など。与えられなければ任意
++   entry .FileOperationRegistrationOptions   ファイル操作についてどのファイルを伝えるかを決めるフィルター
++     entry #filters   フィルター：いずれかに一致するファイルが報告される
++   entry .FileOperationOptions   どのファイル操作を、どのファイルについてサーバーに伝えるか
++     entry #didCreate   作成されたファイル
++     entry #willCreate   作成されようとしているファイル
++     entry #didRename   名前が変更されたファイル
++     entry #willRename   名前が変更されようとしているファイル
++     entry #didDelete   削除されたファイル
++     entry #willDelete   削除されようとしているファイル
++   entry .WorkspaceFoldersServerCapabilities   ワークスペースフォルダーについてサーバーにできること
++     entry #supported   サーバーが複数のフォルダーを扱えるかどうか
++     entry #changeNotifications   フォルダーが変わったときに知らせてほしいかどうか
++   entry .WorkspaceServerCapabilities   サーバーがワークスペースのためにすること：そのフォルダーとファイル操作
++     entry #workspaceFolders   フォルダー
++     entry #fileOperations   ファイル操作
++   entry .WorkDoneProgress   時間のかかる作業の進捗：その開始、報告、または終了
++     detail
++         ハンドラ内の `workspace.progress` が作業進捗トークンに対して報告するものである。
++         ワイヤ上ではそれぞれが自分の `kind` を名乗り、それによって読み分けられる。
++     entry .encodable   それぞれをそのままの形でエンコードする
++     entry .decodable   `kind` によってデコードする
++   entry .WorkDoneProgressBegin   作業の開始：そのタイトルと、どう表示してよいか
++     entry #title   作業の内容。作業が続く間表示される
++     entry #cancellable   エディターがキャンセルを提示してよいかどうか
++     entry #message   作業についての補足。報告によって置き換えられることがある
++     entry #percentage   どこまで済んだか。0 から 100 まで（示せる場合）
++     entry #kind   `begin`
++   entry .WorkDoneProgressReport   進行中の作業の報告
++     entry #cancellable   エディターが引き続きキャンセルを提示してよいかどうか
++     entry #message   作業についての現時点の補足
++     entry #percentage   どこまで済んだか。減ることはない
++     entry #kind   `report`
++   entry .WorkDoneProgressEnd   作業の終了
++     entry #message   最後のメッセージ。結果など
++     entry #kind   `end`
++   entry .Registration   `initialize` の後でクライアントに登録されるケイパビリティ
++     detail
++         `client.register` が送るものである。サーバーは `initialize` で告知しなかったメソッドを提供するか、
++         別のオプションで提供する。クライアントがこれを受け入れるのは、
++         `dynamicRegistration` を宣言したケイパビリティについてだけである。
++     entry #id   後で登録を取り消すときに使う名前
++     entry #method   登録されるメソッド。`textDocument/rename` など
++     entry #registerOptions   登録に使うオプション。生の JSON として持つ
++   entry .Unregistration   登録の取り消し
++     entry #id   登録に使われた `id`
++     entry #method   登録の対象だったメソッド
++   entry .ConfigurationItem   クライアントに尋ねる一つの設定
++     entry #scopeUri   設定を知りたいドキュメントまたはフォルダー
++     entry #section   設定のセクション。`scala.inlayHints` など
++   entry .ApplyWorkspaceEditResult   適用を求められた編集をクライアントがどうしたか
++     entry #applied   適用されたかどうか
++     entry #failureReason   適用されなかった理由。クライアントの言葉で
++     entry #failedChange   失敗した変更の添字（クライアントが伝える場合）
++   entry .ClientCapabilities   クライアントが自分にできると伝えたもの。プロトコルの名前で読む
++     detail
++         `ClientCapabilities(json)` は、クライアントが `initialize` で送ったケイパビリティを読む。
++         ハンドラはそれを `workspace.capabilities` として持ち、`negotiate` の調整関数にも
++         それが与えられる。どの読み取りも寛容である。クライアントが伝えなかったもの、あるいは
++         プロトコルが認めない形で伝えたものは、プロトコルの既定値になる。`#json` は送られたものそのままであり、
++         ここで読まれない隅々のためにある。
++     entry #json   クライアントが送ったとおりのケイパビリティ
++     entry #positionEncodings   クライアントが提示する位置の文字のエンコーディング。クライアントの順序どおり。何も挙げなければ `utf-16`
++         Exegesis は位置を UTF-16 として読み書きする。これはすべてのクライアントがサポートしなければならない。
++     entry #dynamic   パスで指定したケイパビリティについて、クライアントが後からの登録を受け入れるかどうか
++         パスはプロトコルのもので、クライアントのケイパビリティの下にある。`textDocument.rename`、
++         `workspace.didChangeWatchedFiles` など。
++     entry #hoverFormats   クライアントがホバーで表示するマークアップ形式。クライアントの順序どおり
++     entry #completionFormats   補完のドキュメントで表示するマークアップ形式
++     entry #signatureFormats   シグネチャのドキュメントで表示するマークアップ形式
++     entry #definitionLinks   定義について `LocationLink` を受け取るかどうか
++     entry #declarationLinks   宣言について `LocationLink` を受け取るかどうか
++     entry #typeDefinitionLinks   型定義について `LocationLink` を受け取るかどうか
++     entry #implementationLinks   実装について `LocationLink` を受け取るかどうか
++     entry #hierarchicalSymbols   ドキュメントシンボルを木として表示するかどうか
++     entry #documentChanges   `WorkspaceEdit#documentChanges` を受け取るかどうか
++     entry #resourceOperations   その中で受け取るファイル操作：`create`、`rename`、`delete`
++   entry .ServerCapabilities   サーバーがエディターに伝える、自分にできること
+
+@ 0 9 0 00998a84157055ff1a72a8acb85fd0e8
++         `initialize` の結果で送られるレコードである。
++         `Lsp.listen` で作ったサーバーがこれを書くことはない。
++         `Registry#capabilities` が登録されたハンドラからこれを導出し、各プロバイダーのフラグはそのハンドラが存在するときにだけ設定され、`textDocumentSync` は常に `Incremental` である。`capabilities(adjust)` の登録が導出されたレコードを修正し、最後に、`initialize` が届いたときに `negotiate` の調整関数がそれを決める。
++         五つのケイパビリティはプロトコルに二つの形、すなわちフラグと、より多くを伝えるオプションを持つ。ここではそれぞれがフラグ（`renameProvider`）をオプション（`renameOptions`）と並べて保持し、オプションが与えられていればフラグの代わりにそれが送られる。読み取られたレコードは両方を持つ。
++         プロキシは上流サーバーのレコードを `rewrite.capabilities` で修正し、クライアントは `Connection#initialize` からそれを読む。
+
+@ 0 42 0 0a1b5d2484dea4390342ebcda6533828
++         すべてのフィールドはオプショナルで、既定値は `Unset` であり、コーデックはそれを省略する。
++     entry #textDocumentSync   ドキュメントの変更をどう報告してほしいか
++     entry #completionProvider   補完とそのオプション
++     entry #hoverProvider   ホバー
++     entry #definitionProvider   定義へ移動
++     entry #referencesProvider   参照の検索
++     entry #documentSymbolProvider   ドキュメントシンボル
++     entry #documentFormattingProvider   ドキュメント全体の整形
++     entry #renameProvider   名前の変更
++     entry #codeActionProvider   コードアクション
++     entry #signatureHelpProvider   シグネチャヘルプとそのトリガー文字
++     entry #declarationProvider   宣言へ移動
++     entry #typeDefinitionProvider   型定義へ移動
++     entry #implementationProvider   実装へ移動
++     entry #documentHighlightProvider   ドキュメントハイライト
++     entry #foldingRangeProvider   折りたたみ範囲
++     entry #selectionRangeProvider   選択範囲
++     entry #colorProvider   ドキュメントの色と色の表現
++     entry #documentRangeFormattingProvider   範囲の整形
++     entry #documentLinkProvider   ドキュメントリンクとそのオプション
++     entry #codeLensProvider   コードレンズとそのオプション
++     entry #documentOnTypeFormattingProvider   入力時の整形とそのトリガー文字
++     entry #callHierarchyProvider   呼び出し階層
++     entry #typeHierarchyProvider   型階層
++     entry #semanticTokensProvider   セマンティックトークンとその凡例
++     entry #inlayHintProvider   インレイヒント
++     entry #inlineValueProvider   インライン値
++     entry #linkedEditingRangeProvider   連動編集範囲
++     entry #monikerProvider   モニカー
++     entry #diagnosticProvider   プル型診断とそのオプション
++     entry #workspaceSymbolProvider   ワークスペースシンボル
++     entry #executeCommandProvider   コマンドとその名前
++     entry #positionEncoding   サーバーが使う位置の文字のエンコーディング：ここでは `utf-16`
++     entry #workspace   サーバーがワークスペースのためにすること：そのフォルダーとファイル操作
++     entry #textDocumentSyncOptions   完全な形の同期。`textDocumentSync` の代わりに送られる
++     entry #renameOptions   名前の変更のオプション。`renameProvider` の代わりに送られる
++     entry #codeActionOptions   コードアクションのオプション。`codeActionProvider` の代わりに送られる
++     entry #inlayHintOptions   インレイヒントのオプション。`inlayHintProvider` の代わりに送られる
++     entry #workspaceSymbolOptions   ワークスペースシンボルのオプション。`workspaceSymbolProvider` の代わりに送られる
++     entry .encodable   ケイパビリティをエンコードする。オプションが与えられていれば、それぞれフラグの代わりにオプションを書く
++     entry .decodable   ケイパビリティをデコードする。オプションとして送られたものは、そのオプションとフラグの両方として読まれる
++   entry .InitializeResult   `initialize` に対するサーバーの応答：そのケイパビリティと身元
+
+@ 0 18 0 06e5181191bb2eea1afe40f985052bfa
++         `triggerKind` はプロトコルの番号である。明示的な要求なら 1、トリガー文字なら 2（その文字は `triggerCharacter` に入る）、不完全なリストの再要求なら 3 である。
++         `complete` ハンドラはこれを `context` として読み、エディターが何も送らなかった場合は `Unset` である。
++     entry #triggerKind   トリガーの種類を表すプロトコルの番号
++     entry #triggerCharacter   トリガー文字が補完を要求したときに入力された文字
++   entry .CompletionItemLabelDetails   補完のラベルの横に表示されるもの
++     entry #detail   シグネチャのように、ラベルの直後に表示される
++     entry #description   パッケージの名前のように、ラベルから離して表示される
++   entry .InsertTextFormat   補完のテキストがプレーンかスニペットか：`PlainText` または `Snippet`
++     detail
++         整数値を持つプロトコルの列挙型で、1 から番号が振られる。スニペットにはタブストップと
++         プレースホルダー（`$1`、`${2:name}`）があり、エディターはそれらを順にたどる。
++     entry .encodable   形式を 1 から始まるプロトコルの番号としてエンコードする
++     entry .decodable   プロトコルの番号をデコードする。呼び出し側の戦術を通して `Json.Error` を発生させる
++   entry .CompletionItemTag   補完についてエディターが表示すべきもの：`Deprecated`
++     entry .encodable   タグを 1 から始まるプロトコルの番号としてエンコードする
++     entry .decodable   プロトコルの番号をデコードする。呼び出し側の戦術を通して `Json.Error` を発生させる
++   entry .CompletionItem   一つの補完：そのラベル、種類、詳細、ドキュメント、挿入テキスト
+
+@ 0 16 0 1404d32309c11ebe09887c366f39f738
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な項目は `Json.Error` を投げる
++     entry #label   リストに表示され、`insertText` が別のものを示さない限り挿入されるテキスト
++     entry #kind   項目の種類。エディターはこれをアイコンとして描画する
++     entry #detail   ラベルの横に表示される短い型またはシグネチャ
++     entry #documentation   マークアップとしての、より長いドキュメント
++     entry #insertText   ラベルと異なる場合に挿入されるテキスト
++     entry #data   サーバーが `completionItem/resolve` の際に返してほしいもの。生の JSON として持つ
++     entry #textEdit   挿入の代わりに適用する編集：`insertText` が挿入するだけであるのに対し、これは範囲を置き換える
++     entry #additionalTextEdits   補完に伴う、ドキュメントの別の場所への編集。インポートなど
++     entry #sortText   補完の順位付けに使うテキスト（ラベルと異なる場合）
++     entry #filterText   入力されたものと補完を照合するのに使うテキスト（ラベルと異なる場合）
++     entry #insertTextFormat   挿入されるテキストがスニペットかどうか
++     entry #labelDetails   ラベルの横に表示するシグネチャまたは修飾子
++     entry #tags   `Deprecated` などのタグ
++   entry .CompletionList   補完リクエストが返す項目と、さらに項目があるかどうか
+
+@ 0 48 0 0d58f9fcaf6c9bde162a027d492b1499
++         `rename` が返すものであり、`creatingFiles`、`renamingFiles`、`deletingFiles` の各ハンドラがファイル操作の実行前にそれを修正するために返してよいものである。
++         `changes` は URI ごとの編集である。`documentChanges` は同じものに各ドキュメントのバージョンを付けたもので、
++         手元のコピーが先に進んでいるエディターは編集を誤って適用せずに拒否できる。
++         作成、名前の変更、削除を行うファイルもそこに含まれる。
++         エディターはそれを受け取るかどうかをケイパビリティで伝える。
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な編集は `Json.Error` を投げる
++     entry #changes   URI ごとの各ドキュメントへの編集（あれば）
++     entry #documentChanges   順序どおりの変更。それぞれが `DocumentChange` である
++   entry .DocumentChange   ワークスペース編集の一つのステップ：ドキュメントの編集、またはファイル操作
++     detail
++         `TextDocumentEdit`、`CreateFile`、`RenameFile`、`DeleteFile` のいずれかである。ワイヤ上では
++         ファイル操作は自分の `kind` を名乗り、ドキュメントの編集には `kind` がない。
++         それによってそれぞれが読み分けられる。
++     entry .encodable   それぞれの変更をそのままの形でエンコードする
++     entry .decodable   変更を `kind` によってデコードする。`kind` がなければ `TextDocumentEdit` としてデコードする
++   entry .OptionalVersionedTextDocumentIdentifier   ドキュメントと、その編集が計算されたときのバージョン
++     detail
++         開かれていないドキュメントでは `version` は `Unset` であり、`null` として書かれる。
++         プロトコルはこれが存在することを要求する。
++     entry .encodable   識別子をエンコードする。不明なバージョンは `null` にする
++     entry .decodable   識別子をデコードする。`null` のバージョンは `Unset` になる
++     entry #uri   ドキュメントの URI
++     entry #version   編集が計算されたときのバージョン（ドキュメントが開かれている場合）
++   entry .TextDocumentEdit   あるバージョンにおける、一つのドキュメントへの編集
++     entry #textDocument   ドキュメントとそのバージョン
++     entry #edits   編集。互いに重ならない
++   entry .CreateFileOptions   作成するファイル、または名前の変更先のファイルがすでに存在するときにどうするか
++     entry #overwrite   そこにあるファイルを置き換える
++     entry #ignoreIfExists   そこにあるファイルを残し、何もしない
++   entry .CreateFile   作成するファイル
++     entry #uri   ファイルの URI
++     entry #options   それが存在するときにどうするか
++     entry #kind   `create`
++   entry .RenameFile   名前を変更するファイル
++     entry #oldUri   ファイルの URI
++     entry #newUri   そのファイルが持つことになる URI
++     entry #options   新しい URI のファイルが存在するときにどうするか
++     entry #kind   `rename`
++   entry .DeleteFileOptions   ファイルをどう削除するか
++     entry #recursive   フォルダーをその中身ごと削除する
++     entry #ignoreIfNotExists   そのようなファイルがなければ何もしない
++   entry .DeleteFile   削除するファイル
++     entry #uri   ファイルの URI
++     entry #options   どう削除するか
++     entry #kind   `delete`
++   entry .CodeActionContext   コードアクションが要求された範囲にある診断
+
+@ 0 9 0 0724ced3910af16c0a3d688bbb970877
++         `codeActions` ハンドラはこれを `context` として読む。
++         クイックフィックスは通常これらの診断から計算される。
++     entry #diagnostics   エディターがその範囲に表示している診断
++     entry #only   求められているアクションの種類。`source.fixAll` など（エディターが一部だけを求める場合）
++     entry #triggerKind   ユーザーが求めたのか、エディターが自発的に求めたのか
++   entry .CodeActionTriggerKind   誰がコードアクションを求めたか：`Invoked` または `Automatic`
++     entry .encodable   種類を 1 から始まるプロトコルの番号としてエンコードする
++     entry .decodable   プロトコルの番号をデコードする。呼び出し側の戦術を通して `Json.Error` を発生させる
++   entry .CodeAction   エディターが提示できる、タイトル付きのアクション：ある種類の下での編集
+
+@ 0 25 0 190306310ff5d74010225322f1291f35
++         `codeActions` ハンドラがリストとして返すものである。
++         `kind` は `quickfix` や `refactor.extract` のようなドット区切りのプロトコル文字列である。
++         `edit` は `Unset` のままにしておき、`resolveCodeAction` で埋めてもよい。必要なものは `data` に入れて運ぶ。
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正なアクションは `Json.Error` を投げる
++     entry #title   ユーザーに表示されるタイトル
++     entry #kind   アクションの種類。`quickfix` など
++     entry #edit   アクションが適用する編集（計算済みの場合）
++     entry #data   サーバーが `codeAction/resolve` の際に返してほしいもの。生の JSON として持つ
++     entry #command   実行するコマンド。編集があればその後に実行される
++     entry #diagnostics   このアクションが直す診断
++     entry #isPreferred   尋ねずにアクションを一つ選ぶ場面で、これが選ぶべきアクションかどうか
++   entry .ParameterInformation   シグネチャの一つのパラメーター。そのラベルまたはオフセットで示す
++     entry .encodable   パラメーターをエンコードする。オフセットがあれば、それをラベルとして書く
++     entry .decodable   パラメーターをデコードする。ラベルはテキストまたはオフセットの組である
++     entry #label   シグネチャに現れるとおりのパラメーターのラベル。オフセットとして読まれた場合は空
++     entry #documentation   マークアップとしてのパラメーターのドキュメント（あれば）
++     entry #offsets   シグネチャのラベル内でのパラメーターの始点と終点。UTF-16 コード単位で表す
++         与えられていればラベルの代わりに送られる。エディターがテキストを探さなくても
++         パラメーターを示せる。
++   entry .SignatureInformation   一つのシグネチャ：そのラベル、ドキュメント、パラメーター
++     entry #label   テキストとしてのシグネチャ
++     entry #documentation   マークアップとしてのドキュメント（あれば）
++     entry #parameters   パラメーター（列挙されている場合）
++   entry .SignatureHelp   呼び出し箇所でのシグネチャと、どれがアクティブか
+
+@ 0 8 0 189e0d7d068518610ece34c50691aba7
++         `signatureHelp` ハンドラが `Optional` に入れて返すものである。
++         `Unset` は表示するものがないことを意味する。
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な値は `Json.Error` を投げる
++     entry #signatures   候補のシグネチャ
++     entry #activeSignature   最初に表示するシグネチャの添字（あれば）
++     entry #activeParameter   カーソルの下にあるパラメーターの添字（あれば）
++   entry .DocumentHighlight   強調表示する範囲。読み取り、書き込み、またはプレーンテキストとして
+
+@ 0 11 0 1c171586885e95b8178ac8ea9539020e
++         `previousResultId` を与えられた `semanticTokensDelta` ハンドラが返すものである。
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な値は `Json.Error` を投げる
++     entry #resultId   編集後の結果の識別子
++     entry #edits   適用するつなぎ替え
++   entry .InlayHintLabelPart   インレイヒントのラベルの一つの部分
++     entry #value   その部分のテキスト
++     entry #tooltip   その部分にホバーしたときに表示するテキスト（あれば）
++     entry #location   その部分の行き先。それが指す型の定義など
++     entry #command   その部分が実行するコマンド（あれば）
++   entry .InlayHint   推論された型など、ある位置にインラインで表示されるラベル
+
+@ 0 32 0 0367d412b08b15401c074bc0fae7d341
++         `inlayHints` ハンドラがリストとして返すものである。
++         `tooltip` は `Unset` のままにしておき、`resolveInlayHint` で埋めてもよい。
++     entry .encodable   ヒントをエンコードする。部分があれば、それをラベルとして書く
++     entry .decodable   ヒントをデコードする。ラベルはテキストまたは部分である。呼び出し側の戦術を通して `Json.Error` を発生させる
++     entry #position   ヒントが表示される場所
++     entry #label   ヒントのテキスト。部分とともに読まれたヒントでは、それらを合わせたテキスト
++     entry #parts   部分に分けたラベル。それぞれがどこかへ導くことができる。与えられていれば `label` の代わりに送られる
++     entry #kind   ヒントが型かパラメーター名か
++     entry #tooltip   ヒントにホバーしたときに表示するテキスト（あれば）
++     entry #paddingLeft   ヒントの前にパディングを入れるかどうか
++     entry #paddingRight   ヒントの後にパディングを入れるかどうか
++     entry #data   サーバーが `inlayHint/resolve` の際に返してほしいもの。生の JSON として持つ
++   entry .InlineValueContext   インライン値リクエストが行われるときのデバッガーの状態
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な値は `Json.Error` を投げる
++     entry #frameId   デバッガーが停止しているスタックフレーム
++     entry #stoppedLocation   デバッガーが停止している文の範囲
++   entry .InlineValue   デバッグ中にインラインで表示されるもの：テキスト、変数、または式
++     detail
++         `InlineValueText`、`InlineValueVariableLookup`、
++         `InlineValueEvaluatableExpression` のいずれかである。後の二つは値をデバッガーに委ねる。
++         値を持っているのはデバッガーだからである。
++     entry .encodable   それぞれの種類をそのままの形でエンコードする
++     entry .decodable   その種類だけが持つメンバーによって値をデコードする
++   entry .InlineValueVariableLookup   デバッガーが調べて、ある範囲に表示する変数
++     entry #range   値が表示される場所
++     entry #variableName   変数の名前（範囲のテキストと異なる場合）
++     entry #caseSensitiveLookup   名前を大文字と小文字を区別して調べるかどうか
++   entry .InlineValueEvaluatableExpression   デバッガーが評価して、ある範囲に表示する式
++     entry #range   値が表示される場所
++     entry #expression   式（範囲のテキストと異なる場合）
++   entry .InlineValueText   デバッグ中にある範囲にインラインで表示される値
+
+@ 0 19 0 1f83339bd1ebdb9506fe72cd27dfc1b9
++         `inlineValues` ハンドラがリストとして返す三つの `InlineValue` の一つである。
++         そのまま表示されるテキストである。
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な値は `Json.Error` を投げる
++     entry #range   値が表示される場所
++     entry #text   表示されるテキスト
++   entry .LinkedEditingRanges   タグの二つの名前のように、一緒に編集される範囲
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な値は `Json.Error` を投げる
++     entry #ranges   一緒に変わる範囲
++     entry #wordPattern   リンクされたテキストが一致しなければならない正規表現（あれば）
++   entry .Moniker   プロジェクトをまたいで安定したシンボルの身元
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正なモニカーは `Json.Error` を投げる
++     entry #scheme   モニカーのスキーム。`tsc` や `.NET` など
++     entry #identifier   スキーム内での識別子
++     entry #unique   モニカーの一意性の範囲：`document`、`project`、`group`、`scheme`、`global` のいずれか
++     entry #kind   `import`、`export`、`local` のいずれか（与えられた場合）
++   entry .DocumentDiagnosticReport   一つのドキュメントに対するプル型診断の応答
+
+@ 0 24 0 0659dc06d599f7f10374da70b2abb8df
++         `diagnostics` ハンドラが返すものであり、`Connection#diagnostics` が要求するものである。
++         `kind` の既定値は `full` であり、変化のない報告は同じ `resultId` を返すことで表す。
++         `relatedDocuments` は、このドキュメントの診断が関係するほかのドキュメントの報告である。
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な報告は `Json.Error` を投げる
++     entry #kind   既定値である `full`
++     entry #resultId   この結果の識別子。後のリクエストがこれを指定する
++     entry #items   診断
++     entry #relatedDocuments   このドキュメントの報告とともに見つかった、ほかのドキュメントの URI ごとの報告
++   entry .PreviousResultId   あるドキュメントについてクライアントが最後に受け取った結果
++     entry #uri   ドキュメントの URI
++     entry #value   受け取った `resultId`
++   entry .WorkspaceDocumentDiagnosticReport   ワークスペースの報告のうち、一つのドキュメントの診断
++     entry #uri   ドキュメントの URI
++     entry #version   ドキュメントのバージョン（開かれている場合）
++     entry #kind   既定値である `full`、または `unchanged`
++     entry #resultId   この結果の識別子。次のリクエストとともに送り返される
++     entry #items   診断（完全な報告の場合）
++   entry .WorkspaceDiagnosticReport   `workspace/diagnostic` への応答：各ドキュメントの報告
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な報告は `Json.Error` を投げる
++     entry #items   各ドキュメントの報告
++   entry .WorkspaceSymbol   ワークスペースのどこかにあるシンボル。その位置情報を伴う
+
+@ 0 25 0 0e3a3709e97af7fc14658a1f37943354
++     entry .encodable   導出された JSON エンコーダー
++     entry .decodable   導出された JSON デコーダー。不正な診断は `Json.Error` を投げる
++     entry #range   問題のある場所
++     entry #severity   エラー、警告、情報、ヒントのいずれか（与えられた場合）
++     entry #code   テキストとしての問題のコード（あれば）
++     entry #source   それを報告したもの。コンパイラの名前など（与えられた場合）
++     entry #message   ユーザーに表示されるメッセージ
++     entry #relatedInformation   診断が関係するほかの場所。それぞれメッセージを伴う
++     entry #tags   診断が覆うコードをどう描画するか：薄く表示する、または取り消し線を引く
++     entry #codeDescription   そのコードの説明がある場所
++     entry #data   その診断についてコードアクションが求められたときに、サーバーが診断を再び見つけるために必要なもの
++   entry .DiagnosticRelatedInformation   診断が関係する別の場所。そこで述べられることを伴う
++     entry #location   場所
++     entry #message   メッセージ
++   entry .CodeDescription   診断のコードの説明がある場所
++     entry #href   ページのアドレス
++   entry .DiagnosticTag   診断が覆うコードをどう描画するか：`Unnecessary` または `Deprecated`
++     detail
++         整数値を持つプロトコルの列挙型で、1 から番号が振られる。エディターは
++         `Unnecessary` のものを薄く表示し、`Deprecated` のものに取り消し線を引く。
++     entry .encodable   タグを 1 から始まるプロトコルの番号としてエンコードする
++     entry .decodable   プロトコルの番号をデコードする。呼び出し側の戦術を通して `Json.Error` を発生させる
++   entry .MessageActionItem   `window/showMessageRequest` の一つのボタン。そのタイトルで示す
++     entry #title   ボタンのタイトル
++   entry .DiagnosticSeverity   診断の重大度：`Error`、`Warning`、`Information`、`Hint`
+
+@ 0 31 0 09e3b03bfad9869a1f75a21bef55ff7a
++         `FileEvent` の `type` である。
++         ワイヤ上では 1 から番号が振られる。
++         デコーダーは呼び出し側の `Tactic[Json.Error]` をキャプチャする。
++     entry .encodable   変更を 1 から始まるプロトコルの番号としてエンコードする
++     entry .decodable   プロトコルの番号をデコードする。呼び出し側の戦術を通して `Json.Error` を発生させる
++   entry .Lines   テキストの行：その行インデックスと、位置とオフセットの相互変換
++     detail
++         `Lsp.Lines(text)` は、開いているドキュメントを読むのと同じ規則で任意のテキストを読む。行は
++         `\n`、`\r\n`、`\r` で区切られ、オフセットは UTF-16 コード単位であり、
++         位置はプロトコルの要求どおりに切り詰められる。`Document` 自身もこれによって位置を読むので、
++         位置の解釈は一つしかない。開いているドキュメントではないテキスト
++         （最後に保存されたときのもの、あるいは何バージョンか前のもの）にも、同じ解釈が当てはまる。
++         インデックスは値が作られるときに一度だけ構築され、値は純粋である。
++
++         ```scala
++         import soundness.*
++
++         val storm: Lsp.Lines = Lsp.Lines(t"Blow, winds,\nand crack your cheeks!")
++         val offset: Ordinal = storm.offset(Lsp.Position(1, 4))
++         val position: Lsp.Position = storm.position(offset)
++         ```
++     entry .apply   テキストの行インデックスを構築する
++     entry #text   これらの行のもとになるテキスト
++     entry #count   行数。終端のない末尾の行も数える
++     entry #offset   位置に対応するテキスト内の序数オフセット。テキストの範囲に切り詰められる
++         最後の行を越える行はテキストの末尾になる。行の末尾を越える文字は、
++         その行の末尾、つまり終端文字の手前になる。
++     entry #position   テキスト内の序数オフセットに対応する位置
++         テキストの末尾を越えるオフセットは、末尾の位置になる。
++     entry #line   0 起点の番号で指定した行のテキスト。終端文字は含まない。なければ `Unset`
++     entry #apply   範囲内のテキスト。終点は始点より前にならないよう切り詰められる
++   entry .Document   ハンドラが扱う開いているドキュメントの生きたビュー。一回のディスパッチの間貸し出される
+
+@ 0 5 0 004adc2c215c6ae51c3c1a4f8d069180
++         位置とオフセットは UTF-16 コード単位であり、これはプロトコルの既定の位置エンコーディングであると同時に `Text` の文字の単位でもある。
++         テキストの末尾や行の末尾を越える位置は、プロトコルの要求どおりに切り詰められる。行の末尾を越える文字は、その行の末尾、つまり終端文字の手前になる。
++         行は `\n`、`\r\n`、`\r` で区切られる。
+
+@ 0 27 0 1ad6f11edc0129d70a52190e0969a297
++     entry #uri   ドキュメントの URI
++     entry #language   そのドキュメントに対するエディターの言語識別子
++     entry #version   エディターが最後に報告したバージョン
++     entry #text   エディターがこれまでに報告したとおりのテキスト全体
++     entry .Edit   テキストへの一つの変更。それが行われたオフセットで表す
++         `text` は、`start` から `end` の手前までの文字があった場所に置かれる。
++         オフセットは変更**前**のテキストの UTF-16 コード単位である。`changed` ハンドラは
++         自分の変更をこの形で `edits` として読む。それぞれは直前の編集が作ったテキストの
++         オフセットで表される。そのテキストは変更の範囲が書かれた対象であり、
++         ハンドラが実行される時点ではもう存在しない。テキスト全体の変更は、最初の
++         オフセットから古いテキストの長さまでの編集である。それが作ったバージョン
++         （`document.version`）とともに保持しておけば、ドキュメントのあるバージョンの位置を
++         別のバージョンへ移すのに使える。
++     entry #lines   現時点でのドキュメントの行インデックス：純粋な `Lsp.Lines` であり、ハンドラの外へ出てよい
++     entry #lineCount   行数。終端のない末尾の行も数える
++     entry #line   0 起点の番号で指定した行のテキスト。終端文字は含まない。なければ `Unset`
++     entry #apply   範囲内のテキスト：`document(range)`
++         終点は始点より前にならないよう切り詰められるので、逆転した範囲は空のテキストになる。
++     entry #offset   位置に対応するテキスト内の序数オフセット。ドキュメントの範囲に切り詰められる
++     entry #position   テキスト内の序数オフセットに対応する位置
++     entry #word   ある位置の下にある文字、数字、アンダースコアの連なり。なければ `Unset`
++         単語はその位置から左右に広げて見つける。
++         空白や句読点の上の位置は `Unset` になる。
++     entry #fullRange   最初の位置からテキストの末尾までの範囲
++         ドキュメント全体を覆う診断が使うものである。
++   entry .Workspace   ハンドラから見たセッションの状態：開いているドキュメント、エディターの詳細、クライアント
+
+@ 0 187 0 0109487a11fce214055be8ab93170a45
++     entry #documents   エディターが開いて、まだ閉じていないすべてのドキュメントの URI
++     entry #document   URI で指定した開いているドキュメントのスナップショット。`TextDocumentItem` として返す。なければ `Unset`
++     entry #processId   エディターのプロセス id（報告された場合）
++     entry #clientInfo   エディターの名前とバージョン（報告された場合）
++     entry #root   エディターが報告したワークスペースのルート URI（あれば）
++     entry #folders   エディターが報告したワークスペースフォルダー
++     entry #clientCapabilities   エディターが送った生の JSON としての、エディターのケイパビリティ
++         `dynamicAccess.dynamicJson` のインポートでその中に手を伸ばせる。`#capabilities` は
++         サーバーが最もよく必要とする部分を読む。
++     entry #capabilities   `Lsp.ClientCapabilities` としての、エディターのケイパビリティ
++     entry #cancelled   このハンドラが処理しているリクエストをエディターがキャンセルしたかどうか
++         その場合エディターにはすでに `RequestCancelled` で応答しており、ハンドラが
++         返すものは送られない。したがって、キャンセルされたと分かったハンドラは最も安上がりなものを
++         返してよい。通知のハンドラでは常に `false` である。
++     entry #onCancel   リクエストがキャンセルされたときにアクションを実行させる。すでにキャンセルされていれば直ちに実行する
++         ハンドラが待っているものに、止まるよう伝える場所である。アクションは
++         エディターを読むスレッドで、場合によってはハンドラが戻った後に実行されるので、
++         純粋である。プロミスに値を渡すか、ハンドラの待機が見ているフラグを設定する。
++
++         ```scala
++         import soundness.*
++
++         object Searching:
++           import Lsp.*
++
++           def register(using Lsp.Registry^): Unit =
++             workspaceSymbols:
++               val abandoned: Promise[Unit] = Promise()
++               workspace.onCancel(() => abandoned.offer(()))
++               Nil
++         ```
++     entry #workDoneToken   リクエストの進捗のためにエディターが送ったトークン（あれば）
++     entry #partialResultToken   リクエストの部分的な結果のためにエディターが送ったトークン（あれば）
++     entry #progress   リクエストのトークンに対して進捗を報告し、トークンがあったかどうかを返す
++         `WorkDoneProgressBegin`、続いて任意の数の `WorkDoneProgressReport`、最後に
++         `WorkDoneProgressEnd` である。
++     entry #partial   リクエストの結果の一部をそのトークンに対して送り、トークンがあったかどうかを返す
++         この方法で送ったものは再び送られない。すべてを送り終えたハンドラは
++         空の結果を返す。
++     entry #trace   エディターが最後に `$/setTrace` で設定したトレースレベル（あれば）
++     entry #client   サーバーがエディターに送ってよい通知。`Lsp.Client` として
++         ワークスペースとともに閉じ込められる。読み出し元のハンドルをキャプチャするからである。
++   entry .Focused   ペイロードを持たない、ドキュメントを対象とするハンドラの形
++       `(document: Document^, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`。
++       ハンドラには、リクエストが指定するドキュメント、ワークスペース、そして `raise(Lsp.Error(…))` が報告に使うエミッターが貸し出される。
++       結果は純粋なので、貸し出されたものが戻り値、クロージャー、タスクを通して外へ出ることはできない。
++       `OpenedHandler`、`ClosedHandler`、`DocumentSymbolsHandler`、`FoldingRangesHandler`、`DocumentLinksHandler`、`CodeLensesHandler`、`DocumentColorsHandler`、`SemanticTokensHandler` がその例である。
++   entry .Focused1   タグ付きのペイロードを一つ持つ、ドキュメントを対象とするハンドラ
++       `Focused` と同じで、最初のコンテキストパラメーター `payload: payload` を持つ。
++       これはタグ（`Position aka "position"`、`Range aka "range"`、…）を持ち、その名前のアクセサーを通して読む。
++       `HoverHandler` は `Focused1[Position aka "position", Optional[Hover]]` である。
++   entry .Focused2   タグ付きのペイロードを二つ持つ、ドキュメントを対象とするハンドラ
++       `Focused1` と同じで、ペイロードを二つ持つ。
++       `CompleteHandler` は `position` とオプショナルな `context` を取り、`RenameHandler` は `position` と `newName` を取る。
++   entry .Focused3   タグ付きのペイロードを三つ持つ、ドキュメントを対象とするハンドラ
++       `Focused1` と同じで、ペイロードを三つ持つ。
++       `FormatOnTypeHandler` は `position`、入力された `character`、整形の `options` を取る。
++   entry .Ambient   ペイロードを持たない、ワークスペースを対象とするハンドラの形
++       `(workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`。
++       対象となる単一のドキュメントがないので、ワークスペースとエミッターだけが貸し出される。
++       `ReadyHandler` と `TerminatingHandler` がその例である。
++   entry .Ambient1   タグ付きのペイロードを一つ持つ、ワークスペースを対象とするハンドラ
++       `Ambient` と同じで、タグ付きのペイロードを持つ。
++       `WorkspaceSymbolsHandler` は `query` を、`CommandHandler` はその `arguments` を、`ResolveHandler` はその `item` を読む。
++   entry .Ambient2   タグ付きのペイロードを二つ持つ、ワークスペースを対象とするハンドラ
++   entry .ReadyHandler   `initialized` のハンドラ：`Ambient[Unit]`
++   entry .TerminatingHandler   `shutdown` のハンドラ：`Ambient[Unit]`
++   entry .OpenedHandler   `textDocument/didOpen` のハンドラ：`Focused[Unit]`
++   entry .ChangedHandler   `textDocument/didChange` のハンドラ。`changes` が適用された状態で
++       `List[TextDocumentContentChangeEvent] aka "changes"` と
++       `List[Document.Edit] aka "edits"` から `Unit` への `Focused2` である。これが実行される時点でセッションは
++       すでに変更を適用しているので、`document.text` は最新であり、`document.version` は
++       その変更が作ったバージョンである。`changes` はエディターが送ったとおりのもので、それぞれが直前のテキストの
++       範囲である。`edits` は同じ変更をそのテキストのオフセットで表したものである。
++   entry .SavedHandler   `textDocument/didSave` のハンドラ。エディターが送った場合は `savedText` を伴う
++   entry .ClosedHandler   `textDocument/didClose` のハンドラ：`Focused[Unit]`
++       ハンドラの実行中はドキュメントをまだ読むことができ、その後で削除される。
++   entry .SavingHandler   `textDocument/willSave` のハンドラ。`reason` を伴う
++   entry .SavingEditsHandler   `textDocument/willSaveWaitUntil` のハンドラ：保存前に適用する編集
++   entry .HoverHandler   `textDocument/hover` のハンドラ：`position` からオプショナルな `Hover` へ
++   entry .CompleteHandler   `textDocument/completion` のハンドラ：`position` と `context` からリストへ
++   entry .DefinitionHandler   `textDocument/definition` のハンドラ：`position` から位置情報またはリンクへ
++   entry .ReferencesHandler   `textDocument/references` のハンドラ。`includeDeclaration` を伴う
++   entry .DocumentSymbolsHandler   `textDocument/documentSymbol` のハンドラ
++   entry .FormatHandler   `textDocument/formatting` のハンドラ。エディターの `options` を伴う
++   entry .RenameHandler   `textDocument/rename` のハンドラ：`position` と `newName` から `WorkspaceEdit` へ
++   entry .CodeActionsHandler   `textDocument/codeAction` のハンドラ：`range` とその `context`
++   entry .SignatureHelpHandler   `textDocument/signatureHelp` のハンドラ
++   entry .DeclarationHandler   `textDocument/declaration` のハンドラ
++   entry .TypeDefinitionHandler   `textDocument/typeDefinition` のハンドラ
++   entry .ImplementationHandler   `textDocument/implementation` のハンドラ
++   entry .DocumentHighlightsHandler   `textDocument/documentHighlight` のハンドラ
++   entry .FoldingRangesHandler   `textDocument/foldingRange` のハンドラ
++   entry .SelectionRangesHandler   `textDocument/selectionRange` のハンドラ：`positions` から範囲へ
++   entry .DocumentLinksHandler   `textDocument/documentLink` のハンドラ
++   entry .CodeLensesHandler   `textDocument/codeLens` のハンドラ
++   entry .DocumentColorsHandler   `textDocument/documentColor` のハンドラ
++   entry .ColorPresentationsHandler   `textDocument/colorPresentation` のハンドラ：`color` とその `range`
++   entry .FormatRangeHandler   `textDocument/rangeFormatting` のハンドラ：`range` と `options`
++   entry .FormatOnTypeHandler   `textDocument/onTypeFormatting` のハンドラ：`position`、`character`、`options`
++   entry .PrepareRenameHandler   `textDocument/prepareRename` のハンドラ：名前を変更する範囲、または `Unset`
++   entry .CallHierarchyHandler   `callHierarchy` の準備ハンドラ：`position` から階層の項目へ
++   entry .IncomingCallsHandler   `callHierarchy` の呼び出し元ハンドラ：`item` からその呼び出し元へ
++   entry .OutgoingCallsHandler   `callHierarchy` の呼び出し先ハンドラ：`item` からその呼び出し先へ
++   entry .TypeHierarchyHandler   `typeHierarchy` の準備ハンドラ：`position` から階層の項目へ
++   entry .SupertypesHandler   `typeHierarchy` のスーパータイプハンドラ：`item` からそのスーパータイプへ
++   entry .SubtypesHandler   `typeHierarchy` のサブタイプハンドラ：`item` からそのサブタイプへ
++   entry .SemanticTokensHandler   `textDocument/semanticTokens/full` のハンドラ
++   entry .SemanticTokensDeltaHandler   `textDocument/semanticTokens/full/delta` のハンドラ。`previousResultId` を伴う
++   entry .SemanticTokensRangeHandler   `textDocument/semanticTokens/range` のハンドラ。`range` を伴う
++   entry .InlayHintsHandler   `textDocument/inlayHint` のハンドラ。`range` を伴う
++   entry .InlineValuesHandler   `textDocument/inlineValue` のハンドラ：`range` とその `context`
++   entry .LinkedEditingRangeHandler   `textDocument/linkedEditingRange` のハンドラ
++   entry .MonikersHandler   `textDocument/moniker` のハンドラ
++   entry .DiagnosticsHandler   `textDocument/diagnostic` のハンドラ：`identifier` と `previousResultId`
++   entry .WorkspaceDiagnosticsHandler   `workspace/diagnostic` のハンドラ：`identifier` と `previousResultIds`
++   entry .WorkspaceSymbolsHandler   `workspace/symbol` のハンドラ：`query` からシンボルへ
++   entry .CommandHandler   一つの `workspace/executeCommand` 名のハンドラ：`arguments` からオプショナルな結果へ
++   entry .ConfigurationHandler   `workspace/didChangeConfiguration` のハンドラ。`settings` を伴う
++   entry .WatchedFilesHandler   `workspace/didChangeWatchedFiles` のハンドラ。`changes` を伴う
++   entry .FoldersChangedHandler   `workspace/didChangeWorkspaceFolders` のハンドラ。`event` を伴う
++   entry .CreatingFilesHandler   `workspace/willCreateFiles` のハンドラ：`files` からオプショナルな編集へ
++   entry .CreatedFilesHandler   `workspace/didCreateFiles` のハンドラ
++   entry .RenamingFilesHandler   `workspace/willRenameFiles` のハンドラ：`files` からオプショナルな編集へ
++   entry .RenamedFilesHandler   `workspace/didRenameFiles` のハンドラ
++   entry .DeletingFilesHandler   `workspace/willDeleteFiles` のハンドラ：`files` からオプショナルな編集へ
++   entry .DeletedFilesHandler   `workspace/didDeleteFiles` のハンドラ
++   entry .ResolveHandler   `*/resolve` リクエストのハンドラ：`item` を埋めて返す
++       `ResolveHandler[item] = Ambient1[item aka "item", item]`。
++       エディターは以前に受け取った項目を送り返し、ハンドラは遅延して計算されるフィールドを設定してそれを返す。
++       アクセサーはジェネリックなので、項目は `item[CompletionItem]`（あるいは該当する型）として読む。
++   entry .document   ドキュメントを対象とするハンドラの内側での現在のドキュメント
++       `Document^` コンテキストパラメーターに対する transparent inline のアクセサーである：`document.text`、`document.word(position)`、`document.uri`。
++       `Focused` ハンドラのパラメーターがスコープにある場所でだけ使える。
++   entry .workspace   任意のハンドラの内側でのワークスペースのハンドル
++       `Workspace^` コンテキストパラメーターに対する transparent inline のアクセサーである。
++   entry .client   任意のハンドラの内側での、`Lsp.Client` としてのエディター
++       `workspace.client`。`publishDiagnostics`、`showMessage`、`logMessage`、およびサーバーが求められずに送るほかの通知のためのチャネルである。
++       ワークスペースのハンドルをキャプチャし、それとともに閉じ込められる。
++   entry .position   ホバー、定義、名前変更などのリクエストの `position` ペイロード
++       `Position aka "position"` コンテキストパラメーターに対する inline のアクセサーである。
++   entry .range   コードアクション、インレイヒント、範囲整形などのリクエストの `range` ペイロード
++   entry .options   整形リクエストの `FormattingOptions` ペイロード
++   entry .newName   名前変更リクエストが求める新しい名前
++   entry .character   入力時整形リクエストで入力された文字
++   entry .savedText   エディターが `didSave` とともに送ったテキスト（含めた場合）
++   entry .reason   `saving` または `savingEdits` ハンドラでの、ドキュメントが保存される理由
++   entry .color   色表現リクエストが扱う `Color`
++   entry .positions   選択範囲リクエストが問い合わせる位置
++   entry .previousResultId   セマンティックトークンの差分リクエストが基にする結果 id
++   entry .identifier   プル型診断リクエストが指定する診断の識別子（あれば）
++   entry .query   ワークスペースシンボルリクエストのクエリテキスト
++   entry .arguments   生の JSON 値のリストとしてのコマンドの引数（あれば）
++   entry .settings   設定変更が届ける生の JSON としての設定
++   entry .event   フォルダー変更のイベント
++   entry .includeDeclaration   参照リクエストが宣言を含めることを望むかどうか
++   entry .item   解決、呼び出し階層、型階層のリクエストが扱う項目
++       項目の型についてジェネリックなので、ハンドラがそれを指定する：`item[CompletionItem]`、`item[CallHierarchyItem]`、`item[TypeHierarchyItem]`。
++   entry .context   補完、コードアクション、インライン値のリクエストのコンテキスト
++       ジェネリックである。`complete` ハンドラでは `Optional[CompletionContext]`、`codeActions` では `CodeActionContext`、`inlineValues` では `InlineValueContext` であり、型はハンドラから推論される。
++   entry .changes   `changed` ハンドラの内容の変更、または `watchedFiles` のファイルイベント
++   entry .edits   `changed` ハンドラの変更。それぞれオフセットで表した `Document.Edit` として
++       `changes` のそれぞれに一つずつ、順序どおりに対応し、その変更の前のテキストの
++       オフセットで表される。
++   entry .files   ファイル操作ハンドラが扱うファイル
++   entry .ready   エディターが `initialized` を送ったときに一度実行されるものを登録する
++       どの登録コンビネーターもハンドラを取り、スコープに `Lsp.Registry^` を必要とする（`listen` のブロック、または `(using Lsp.Registry^)` を取るメソッド）。そしてハンドラをそこに記録する。
++       コンビネーターは inline ではない通常のメソッドなので、ハンドラのコンテキスト関数は定義の場所で一度だけ型付けされる。
++       同じ機能を二度目に登録すると、最初のものが置き換えられる。
++       `ready` は `ReadyHandler` であり、ハンドシェイクの後に実行される。サーバーはここでインデックス作成を始めたり、エディターに設定を問い合わせたりする。
++   entry .terminating   エディターが `shutdown` を送ったときに実行されるものを登録する
++       `TerminatingHandler` である。何かが登録されているかどうかにかかわらずリクエストには応答し、
++       それ以降のリクエストはすべて拒否される。続く `exit` 通知が
++       `listen` のループを終わらせる。
++   entry .opened   エディターがドキュメントを開いたときに実行されるものを登録する
++       `OpenedHandler` である。
++       これが実行される前にドキュメントはストアに入っているので、そのドキュメントの診断を公開するのが通常の本体である。
+
+@ 0 67 0 1729ae12bf33b7741f91e27f495b9782
++   entry .definition   定義へ移動するハンドラを登録する
++       `DefinitionHandler` であり、`position` から `Location` のリスト、または `LocationLink` のリストへの関数である。
++       該当がなければ空のリストを返す。
++   entry .references   参照を検索するハンドラを登録する
++       `position` と `includeDeclaration` を読む `ReferencesHandler` である。
++   entry .documentSymbols   ドキュメントシンボルのハンドラを登録する
++   entry .format   ドキュメント全体を整形するハンドラを登録する
++       エディターの `options` を読み、適用する編集を返す `FormatHandler` である。
++   entry .rename   名前変更のハンドラを登録する
++       `position` と `newName` を読み、`WorkspaceEdit` を返す `RenameHandler` である。
++   entry .codeActions   コードアクションのハンドラを登録する
++       `range` と、その診断を保持する `context` を読む `CodeActionsHandler` である。
++   entry .signatureHelp   シグネチャヘルプのハンドラをそのトリガー文字とともに登録する
++       `signatureHelp(triggers*)(handler)`。
++       トリガー文字は告知される `SignatureHelpOptions` になる。
++   entry .declaration   宣言へ移動するハンドラを登録する
++   entry .typeDefinition   型定義へ移動するハンドラを登録する
++   entry .implementation   実装へ移動するハンドラを登録する
++   entry .documentHighlights   ドキュメントハイライトのハンドラを登録する
++   entry .foldingRanges   折りたたみ範囲のハンドラを登録する
++   entry .selectionRanges   選択範囲のハンドラを登録する
++       `SelectionRangesHandler` であり、`positions` の位置ごとに `SelectionRange` の連鎖を一つ返す。
++   entry .documentLinks   ドキュメントリンクのハンドラを登録する
++   entry .codeLenses   コードレンズのハンドラを登録する
++       `resolveCodeLens` が登録されていれば、告知される `CodeLensOptions` の `resolveProvider` が設定される。
++   entry .documentColors   ドキュメントの色のハンドラを登録し、`colorProvider` を告知する
++   entry .colorPresentations   色表現のハンドラを登録する
++   entry .formatRange   範囲整形のハンドラを登録する
++   entry .formatOnType   入力時整形のハンドラをそのトリガー文字とともに登録する
++       `formatOnType(first, more*)(handler)`。
++       プロトコルはトリガー文字を一つ要求する。
++       ハンドラは `position`、入力された `character`、`options` を読む。
++   entry .prepareRename   ある位置での名前変更が何を対象とするかを答えるハンドラを登録する
++   entry .callHierarchy   三つの呼び出し階層ハンドラをまとめて登録する
++       `callHierarchy(prepare)(incoming, outgoing)`。
++       このケイパビリティは不可分なので、準備ハンドラ（`position` から項目へ）、呼び出し元ハンドラ、呼び出し先ハンドラ（それぞれ `item` から呼び出しへ）を一度に登録する。
++   entry .typeHierarchy   三つの型階層ハンドラをまとめて登録する
++       `typeHierarchy(prepare)(supertypes, subtypes)`。`callHierarchy` と同様である。
++   entry .semanticTokens   完全なセマンティックトークンのハンドラをその凡例とともに登録する
++       `semanticTokens(legend)(handler)`。
++       トークンデータが添字で参照するので `SemanticTokensLegend` は必須であり、`SemanticTokensOptions` で告知される。
++   entry .semanticTokensDelta   セマンティックトークンの差分ハンドラを登録する
++       `previousResultId` を読む `SemanticTokensDeltaHandler` である。
++   entry .semanticTokensRange   範囲指定のセマンティックトークンのハンドラを登録する
++       告知される `SemanticTokensOptions` の `range` を設定する。これは `semanticTokens` も登録されている場合にだけ存在する。
++   entry .inlayHints   インレイヒントのハンドラを登録する
++   entry .inlineValues   インライン値のハンドラを登録する
++   entry .linkedEditingRange   連動編集範囲のハンドラを登録する
++   entry .monikers   モニカーのハンドラを登録する
++   entry .diagnostics   プル型診断のハンドラをそのオプションとともに登録する
++       `diagnostics(options)(handler)`。
++       `DiagnosticOptions` はプロトコルが要求するものであり、与えられたとおりに告知される。
++   entry .workspaceDiagnostics   ワークスペース全体の診断について応答するハンドラを登録する
++       `identifier` と `previousResultIds` を読み、`WorkspaceDiagnosticReport` を返す
++       `WorkspaceDiagnosticsHandler` である。これを登録すると、`diagnostics` の有無にかかわらず、
++       `DiagnosticOptions` で `workspaceDiagnostics` が告知される。
++   entry .previousResultIds   `workspaceDiagnostics` ハンドラでの、クライアントがすでに持っている結果
++   entry .workspaceSymbols   ワークスペースシンボル検索のハンドラを登録する
++       `query` を読む `WorkspaceSymbolsHandler` である。
++   entry .command   コマンドを名前で登録する
++       `command(name)(handler)`。
++       `workspace/executeCommand` リクエストは登録された名前ごとに振り分けられ、それらの名前は `ExecuteCommandOptions` で告知される。
++       ハンドラは `CommandHandler` であり、`arguments`（生の JSON のオプショナルなリスト）を読み、オプショナルな JSON の結果を返す。
++       誰も登録していない名前へのリクエストには `InvalidParams` エラー、_the command `name` is not registered_ で応答する。
+
+@ 0 37 0 1bb6c280a8f4a9530b7acf4b27e458a4
++   entry .resolveCodeAction   コードアクションを要求に応じて埋めるハンドラを登録する
++   entry .resolveCodeLens   コードレンズを要求に応じて埋めるハンドラを登録する
++       告知される `CodeLensOptions` の `resolveProvider` を設定する。
++   entry .resolveDocumentLink   ドキュメントリンクを要求に応じて埋めるハンドラを登録する
++       告知される `DocumentLinkOptions` の `resolveProvider` を設定する。
++   entry .resolveInlayHint   インレイヒントを要求に応じて埋めるハンドラを登録する
++   entry .resolveWorkspaceSymbol   ワークスペースシンボルを要求に応じて埋めるハンドラを登録する
++   entry .capabilities   導出されたケイパビリティへの調整を登録する。最後に適用される
++       `capabilities(adjust)`。
++       導出が扱わない隅のための逃げ道である。
++       この関数は純粋（`ServerCapabilities -> ServerCapabilities`）であり、`initialize` の時点で、`Registry#capabilities` が導出したレコードに対して一度だけ実行される。
++   entry .negotiate   `initialize` が届いたときにケイパビリティを決めるものを登録する
++       `negotiate(adjust)`。調整関数にはクライアントのケイパビリティと、登録から導出された
++       レコードが与えられ、それが返すものがサーバーの告知するものになる。これは
++       `initialize` が届いたときに実行される。サーバーがクライアントに何ができるかを知るのは
++       そのときが最初であり、調整関数はスコープにあるものを何でも読んでよい。ほかのプロセスに
++       応答を任せるサーバーは、そのときになって初めて、どのプロセスが動いているかを言える。レジストリは
++       最初から完全なままであり、変わるのはそれについて主張される内容である。
++
++       ```scala
++       import soundness.*
++
++       object Negotiation:
++         import Lsp.*
++
++         def register(using Lsp.Registry^): Unit =
++           negotiate: (client, server) =>
++             server.copy(definitionProvider = client.definitionLinks)
++       ```
++   entry .Negotiator   `negotiate` の調整関数の型
++       `(ClientCapabilities, ServerCapabilities) => ServerCapabilities`。
++   entry .dispatcher   `Lsp` トレイトの任意の実装に対する JSON-RPC ディスパッチャー
++       `Lsp.Dispatch(server)`。
++       これは `Json => Optional[Json]` であり、各メッセージをそのメソッドが指定する `server` のワイヤメソッドに振り分けて応答を返す。通知に対しては `Unset` を返す。
++       `Lsp` を実装するクラスとして手で書いたサーバーのための低水準の逃げ道である。
++       `listen` 自身のセッションも同じ方法でディスパッチされる。
++   entry .Observer   生のトラフィックへのフック：トランスポートを通過するすべてのメッセージ
+
+@ 0 6 0 0a559e17ea4779090a26436a9ecac697
++         クライアントのやり取りのうち受信側の半分である。サーバーが求められずに送る通知（診断、ウィンドウとログのメッセージ、トレース、テレメトリー、進捗、キャンセル）と、サーバーがクライアントに対して行うリクエストを扱う。
++         どのメソッドにも既定の実装があるので、リスナーは自分が対応するものだけを実装すればよい。`Listener.Quiet` が既定であり、given の `Listener.quiet` が提供する。
++         リスナーはローカルな given として束縛され、セッションが開くときに `Lsp.Server.sessional` が見つける。
+
+@ 0 35 0 175d9a22452178b911391ed26f3531af
++         リスナーはセッションの読み取りタスクで実行されるので、メソッドは同じ接続のリクエストを待ってはならない。その応答は、メソッドがブロックしているスレッドに届くからである。
++     entry .Quiet   すべてを無視するリスナー
++     entry .quiet   `Quiet` を提供する given。暗黙のスコープにある
++     entry #diagnostics   サーバーがドキュメントについて公開した診断。バージョンが与えられていればそれも伴う
++     entry #message   ユーザーに示す `window/showMessage`。そのレベルを伴う
++     entry #log   エディターのログのための `window/logMessage`。そのレベルを伴う
++     entry #trace   `$/logTrace` メッセージ
++     entry #telemetry   `telemetry/event`。生の JSON として
++     entry #progress   `$/progress` 通知。そのトークンと値を、生の JSON として
++     entry #cancel   `$/cancelRequest`。サーバーがキャンセルを求める ID を伴う
++     entry #createProgress   `window/workDoneProgress/create`：サーバーはこのトークンに対して報告することになる
++     entry #register   `client/registerCapability`。求められた登録を伴う
++     entry #unregister   `client/unregisterCapability`。取り消される登録を伴う
++     entry #refresh   `workspace/…/refresh`：この種類について表示されているものは古くなっている
++         パラメーターは、メソッドのうち `workspace/` と `/refresh` の間の部分である。
++         `semanticTokens`、`inlayHint`、`codeLens`、`diagnostic`、`inlineValue` のいずれかである。
++         その種類を表示しているクライアントは、それを改めて要求する。
++     entry #applyEdit   `workspace/applyEdit`：編集を適用し、適用できたかどうかを答える
++         既定の実装は何も適用せず、そのとおりに答える。これをオーバーライドしないクライアントの
++         正直な答えである。
++     entry #configuration   `workspace/configuration`：尋ねられた項目ごとに一つの答え
++         既定の実装はそれぞれに JSON の `null` で答える。プロトコルでは、これが設定に
++         値がないことを表す。
++     entry #request   サーバーがクライアントに対して行った任意のリクエスト。生のまま応答する
++         すべてのリクエストについて最初に呼ばれ、メソッドとそのパラメーターを生の JSON として受け取る。
++         答えはそのまま送られる。既定の `Unset` は、このトレイトがモデル化するリクエスト
++         （`#createProgress`、`#register`、`#unregister`、`#refresh`、`#applyEdit`、
++         `#configuration`）をそれぞれのメソッドに任せ、それ以外（`window/showMessageRequest`
++         やその他サーバーが求めるものすべて）には JSON の `null` で応答する。クライアントが一度も
++         主張しなかったケイパビリティについては、サーバーはこれを許容しなければならない。
++     entry #intercept   すべてのメッセージを最初に見る。`true` は処理済みで、それ以上ルーティングしないことを意味する
++         プロキシが、メッセージ（応答を含む）に対応するのではなく中継するために使うものである。通常のクライアントは既定の `false` のままにする。
++   entry .Transit   フックに示されたメッセージをプロキシがどうするか
+
+@ 0 18 0 0113ea610655c71a092766bf5e64cfed
++         `Lsp.listen(name, version, observer)(register)` では、ブロックが貸し出された `Lsp.Registry` にサーバーのハンドラを登録する。
++         ブロックが戻るとレジストリは消費され、そこから `ServerCapabilities` が導出され、ループは標準入力が尽きるまで `Content-Length` でフレーミングされた JSON-RPC を読む。
++         通知は読み取りスレッドで、届いた順にそのハンドラにディスパッチされるので、ドキュメントのテキストは常にエディターが最後に伝えたとおりである。
++         リクエストは `listen` に与えられた `Monitor` のもとで、それ専用のタスクでディスパッチされ、読み取り側は読み続ける。遅いハンドラが後続のものを待たせることはなく、応答はリクエストの順ではなく、準備ができた順に書かれる。
++         リクエストのハンドラに貸し出される `document` は、リクエストが読まれた時点でのドキュメント、つまりそのバージョンとテキストであり、ハンドラの実行中にどんな変更が読まれても変わらない。
++         `$/cancelRequest` は、それが名指すリクエストがまだ処理中であればそれを見つける。エディターには直ちに `RequestCancelled` で応答し、ハンドラにはそのことが伝えられ（`workspace.onCancel`、`workspace.cancelled`）、その後ハンドラが返すものは送られない。
++         単一の書き込みタスクが送信チャンネル（応答と、ハンドラが `client` を通して送る通知の両方）を排出し、それぞれを標準出力にフレーミングするので、書き込みが交互に混ざることはない。
++         `name` と `version` は、`initialize` の結果が `ServerInfo` として報告するものである。オブザーバーを与えると、両方向のすべてのメッセージを見る。
+
+@ 0 8 0 1b4fd34bce1b81981c23f3b115a839c6
++         ループはサーバーに代わってプロトコルのライフサイクルを守る。`initialize` に応答するまでは、
++         ほかのリクエストには `ServerNotInitialized` で応答し、`exit` 以外の通知は
++         破棄する。`shutdown` の後は、二度目の `initialize` と同じく、リクエストには `InvalidRequest` で応答する。
++         そして `exit` は、次のメッセージを読むことなくループを終わらせる。
++         ここでプロトコルがモデル化していないメソッドへのリクエスト、あるいは処理するものが何も
++         登録されていないメソッドへのリクエストには `MethodNotFound` で応答し、そのいずれかの通知は
++         破棄する。ループが終わると、書き込みタスクはまだキューに残っているものを書き出し、その後で `listen` が
++         戻る。
+
+@ 0 1 0 1a38f3bc7d8af9130ec4ad8e30fa5be5
++   entry .Client   サーバーがエディターに送るものと、エディターに求めるもの
+
+@ 0 6 0 162f7423c6be27671792a618a8e11fe0
++         プロトコルのサーバーからクライアントへの半分を、サーバーが呼び出す側として表したものである。
++         ハンドラはこれに `client` として到達する。その通知は `publishDiagnostics`、`showMessage`、`logMessage`、`telemetry`、`logTrace`、`progress`、`cancelRequest` であり、いずれも直ちに戻る。
++         そのリクエスト（`createProgress`、`register`、`unregister`、五つの `refresh…` メソッド、`applyEdit`、`configuration`）はエディターの応答を待つ。
++         エディターは拒否することがあるので、`Tactic[Lsp.Error]` を必要とする。
+
+@ 0 5 0 12b5997c42eb390d0ede02883fc7e0ca
++         リクエストは、リクエストのハンドラから行ってよい。`Lsp.listen` はそのハンドラを、読み取り側が読み続ける間、
++         それ専用のタスクで処理するからである。通知のハンドラ
++         （`ready`、`opened`、`changed`、`saved`、…）から行ってはならない。そのハンドラは読み取り側で実行され、
++         応答を読むのもその読み取り側なので、自分自身を待つことになる。起動時に
++         エディターの応答を必要とするサーバーは、`ready` で起動したタスクから尋ねる。
+
+@ 0 27 0 1cecf63dcecf2d3b1d84b18067610ba2
++     entry #publishDiagnostics   ドキュメントの診断を送り、表示されているものを置き換える
++         空のリストはそれらを消去する。
++         ドキュメントのバージョンは送られない。
++     entry #showMessage   `Info` レベルでユーザーにメッセージを示す
++     entry #logMessage   `Log` レベルでエディターのログに一行を書く
++     entry #telemetry   生の JSON のペイロードを持つ `telemetry/event` を送る
++     entry #logTrace   詳細な部分を持たない `$/logTrace` メッセージを送る
++     entry #progress   `$/progress` 通知を送る。トークンと値で、どちらも生の JSON
++         進捗のトークンは文字列または整数で、値はプロトコルに固有なので、どちらも生のままである。
++         二つ目の形は `Lsp.WorkDoneProgress` を取る。エディターがリクエストとともに送ったトークンではなく、
++         `#createProgress` で作ったトークンのためのものである。
++     entry #cancelRequest   エディターが行ったリクエストのキャンセルを、ID によって求める
++     entry #createProgress   サーバーが選んだ進捗トークンを作るようエディターに求める
++         どのリクエストも始めなかった作業のためのものである。サーバーがトークン（JSON としての文字列または整数）を選び、
++         エディターにそれを作らせ、`#progress` でそれに対して報告する。
++     entry #register   サーバーが `initialize` で告知しなかったケイパビリティを登録する
++     entry #unregister   登録を id によって取り消す
++     entry #refreshSemanticTokens   セマンティックトークンが古くなったことをエディターに伝える
++     entry #refreshInlayHints   インレイヒントが古くなったことをエディターに伝える
++     entry #refreshCodeLenses   コードレンズが古くなったことをエディターに伝える
++     entry #refreshDiagnostics   プル型の診断が古くなったことをエディターに伝える
++     entry #refreshInlineValues   インライン値が古くなったことをエディターに伝える
++     entry #applyEdit   エディターに編集を適用させ、適用されたかどうかを返す
++         ラベルを与えると、エディターは元に戻す履歴の中でその変更をラベルで呼ぶ。
++     entry #configuration   エディターから設定を読む。項目ごとに一つの答え
++         それぞれの答えは生の JSON であり、エディターに値のない設定については JSON の `null` である。
++   entry .Connection   実行中のサーバーに対するクライアントのハンドル。セッションの間だけ貸し出される
+
+@ 0 53 0 13d49528d46874db00f8b4ef1e33f5d3
++     entry #Origin   接続の向こう側。`Lsp`
++     entry #lifecycle   `Lsp.Protocol.Lifecycle` の生成されたクライアント。initialize、shutdown、ドキュメントの同期
++     entry #language   `Lsp.Protocol.Language` の生成されたクライアント。補完、ホバー、定義など
++     entry #navigation   `Lsp.Protocol.Navigation` の生成されたクライアント。宣言、折りたたみ、リンク、色
++     entry #editing   `Lsp.Protocol.Editing` の生成されたクライアント。範囲指定と入力時のフォーマット、階層
++     entry #advanced   `Lsp.Protocol.Advanced` の生成されたクライアント。セマンティックトークン、インレイヒント、診断
++     entry #workspace   `Lsp.Protocol.Workspace` の生成されたクライアント。シンボル、コマンド、ファイル操作
++     entry #resolve   `Lsp.Protocol.Resolve` の生成されたクライアント。`*/resolve` リクエスト
++     entry #send   メッセージを与えられたとおりに送る。ID を作らず、応答も待たない
++         プロキシが転送に使う生の継ぎ目であり、エディター自身の ID や、このライブラリがモデル化していないメソッドが変更されずに渡る。
++     entry #initialize   ハンドシェイク。`initialize` を送り、サーバーのケイパビリティを返す
++         `initialize(root, name, version, folders, capabilities)` の引数はすべて任意である。指定しなければ、クライアントは自身を、バージョンもケイパビリティもない `soundness` として報告する。サーバーの応答は `InitializeResult` である。
++         この後に `#initialized` を続けること。
++     entry #initialized   ハンドシェイクが完了したことをサーバーに伝える
++     entry #shutdown   サーバーにシャットダウンを求め、その確認を待つ
++     entry #exit   サーバーに終了を伝える。行儀のよいサーバーを終わらせる通知
++     entry #open   ドキュメントが開いたことを、その言語、テキスト、バージョンとともにサーバーに伝える
++         `open(uri, language, text, version = 1)`。
++     entry #edit   開いているドキュメントへの変更の一括を、新しいバージョンとともに送る
++     entry #replace   `#edit` のドキュメント全体の形。新しいバージョンのもとでテキストを置き換える
++     entry #save   ドキュメントが保存されたことをサーバーに伝える。サーバーが求めればテキストも伴う
++     entry #close   ドキュメントが閉じたことをサーバーに伝える
++     entry #hover   ある位置のホバー、または `Unset`
++     entry #complete   ある位置の補完。任意で `CompletionContext` を伴う
++     entry #definition   ある位置のシンボルの定義の場所
++     entry #references   ある位置のシンボルへの参照。既定では宣言を含む
++     entry #symbols   ドキュメントのシンボル
++     entry #format   指定したオプションのもとでドキュメントをフォーマットする編集
++     entry #rename   ある位置のシンボルの名前を変更するワークスペースの編集
++     entry #codeActions   ある範囲のコードアクション。そのコンテキストを与える
++     entry #signatureHelp   ある位置のシグネチャヘルプ、または `Unset`
++     entry #definitionLinks   ある位置のシンボルの定義。サーバーが与えた場所またはリンクとして
++     entry #declarationLinks   宣言。サーバーが与えた場所またはリンクとして
++     entry #typeDefinitionLinks   型定義。サーバーが与えた場所またはリンクとして
++     entry #implementationLinks   実装。サーバーが与えた場所またはリンクとして
++     entry #workspaceDiagnostics   ワークスペースのプル型の診断。すでに保持している結果を与える
++     entry #declaration   ある位置のシンボルの宣言の場所
++     entry #typeDefinition   ある位置のシンボルの型定義の場所
++     entry #implementation   ある位置のシンボルの実装の場所
++     entry #highlights   ある位置のシンボルのドキュメント内のハイライト
++     entry #foldingRanges   ドキュメントの折りたたみ範囲
++     entry #documentLinks   ドキュメントのリンク
++     entry #codeLenses   ドキュメントのコードレンズ
++     entry #semanticTokens   ドキュメント全体のセマンティックトークン
++     entry #inlayHints   ある範囲内のインレイヒント
++     entry #diagnostics   ドキュメントのプル型の診断。完全なレポートとして
++     entry #search   クエリにマッチするワークスペースのシンボル
++     entry #execute   生の JSON の引数でコマンドを名前によって実行し、その生の結果を返す
++     entry #configure   構成が変わったことを、設定を生の JSON としてサーバーに伝える
++   entry .Dispatch   `Lsp` の実装のための JSON-RPC ディスパッチャーを作る
+
+@ 0 12 0 1b52b0a9075036d91b9d2cb644bde087
++         `Lsp.Dispatch(server)` は `Json => Optional[Json]` である。メッセージが名指すメソッドを読み、それを宣言するワイヤ上のトレイトの生成されたディスパッチャーにメッセージをルーティングし、応答を返すか、通知の場合は `Unset` を返す。
++         メソッドを持たないメッセージは応答であり、ライフサイクルのディスパッチャーが処理する。未知のメソッドは `Unset` を返す。
++         ディスパッチがプロトコル全体で一度ではなくサブトレイトごとに生成されるのは、obligatory の `JsonRpc.serve` がメソッドごとにコーデックをインライン化し、LSP 全体を一つのクラスにすると JVM の定数プールの上限を超えてしまうからである。トレイトが七つに分かれているのも同じ理由による。
++         `Lsp.dispatcher` は同じ呼び出しである。
++     entry .apply   サーバーのためのディスパッチャー。各メッセージを、そのメソッドを宣言するトレイトによってルーティングする
++     entry .Served   ディスパッチャーの型：永続的なもの以外は何も保持しない、メッセージの関数
++         だからこそタスクがそれを呼べる。`listen` は各リクエストをタスクで処理する。
++   entry .Error   ハンドラが発生させる誤りと、サーバーが返すエラー応答
+
+@ 0 85 0 14c7731b99b0bba1182b650cc6383b7f
++           コンテキスト関数の値は、コンテキスト関数でない任意の期待される型に、適用されることによって適応する。そのため、ハンドラは `Optional` や `AnyRef` のスロットに直接住むことができない。
++           `Slot[handler](value)` はそれをそのまま保持し、セッションが箱から取り出す。
++       entry #value   ハンドラ
++     entry #capabilities   登録が含意する `ServerCapabilities`。調整を最後に適用したもの
++         各プロバイダーのフラグは、そのハンドラが登録されたときにちょうど設定される。
++         登録時に与えたオプション（補完とシグネチャヘルプのトリガー、入力時のトリガー文字、セマンティックトークンの凡例、診断のオプション、コマンド名）が、構造を持つプロバイダーを埋める。
++         `textDocumentSync` は常に `Incremental` であり、そのオプションは保存の通知のうちどれにハンドラがあるかを示す。
++         名前の変更、コードアクション、インレイヒント、ワークスペースのシンボルのオプションは、それらを準備または解決するハンドラがどれにあるかを示す。
++         `workspace` はどのファイル操作とフォルダーの変更にハンドラがあるかを示す。
++         そして `capabilities(adjust)` が登録されていれば、結果に対してそれが実行される。
++     entry #ready0   `ready` のハンドラ。包まれたもの、または `null`
++     entry #terminating0   `terminating` のハンドラ。包まれたもの、または `null`
++     entry #opened0   `opened` のハンドラ。包まれたもの、または `null`
++     entry #changed0   `changed` のハンドラ。包まれたもの、または `null`
++     entry #saved0   `saved` のハンドラ。包まれたもの、または `null`
++     entry #closed0   `closed` のハンドラ。包まれたもの、または `null`
++     entry #saving0   `saving` のハンドラ。包まれたもの、または `null`
++     entry #savingEdits0   `savingEdits` のハンドラ。包まれたもの、または `null`
++     entry #hover0   `hover` のハンドラ。包まれたもの、または `null`
++     entry #complete0   `complete` のハンドラ。包まれたもの、または `null`
++     entry #completeTriggers0   `complete` の登録時に指定したトリガー文字
++     entry #definition0   `definition` のハンドラ。包まれたもの、または `null`
++     entry #references0   `references` のハンドラ。包まれたもの、または `null`
++     entry #documentSymbols0   `documentSymbols` のハンドラ。包まれたもの、または `null`
++     entry #format0   `format` のハンドラ。包まれたもの、または `null`
++     entry #rename0   `rename` のハンドラ。包まれたもの、または `null`
++     entry #codeActions0   `codeActions` のハンドラ。包まれたもの、または `null`
++     entry #signatureHelp0   `signatureHelp` のハンドラ。包まれたもの、または `null`
++     entry #signatureHelpTriggers0   `signatureHelp` の登録時に指定したトリガー文字
++     entry #declaration0   `declaration` のハンドラ。包まれたもの、または `null`
++     entry #typeDefinition0   `typeDefinition` のハンドラ。包まれたもの、または `null`
++     entry #implementation0   `implementation` のハンドラ。包まれたもの、または `null`
++     entry #documentHighlights0   `documentHighlights` のハンドラ。包まれたもの、または `null`
++     entry #foldingRanges0   `foldingRanges` のハンドラ。包まれたもの、または `null`
++     entry #selectionRanges0   `selectionRanges` のハンドラ。包まれたもの、または `null`
++     entry #documentLinks0   `documentLinks` のハンドラ。包まれたもの、または `null`
++     entry #codeLenses0   `codeLenses` のハンドラ。包まれたもの、または `null`
++     entry #documentColors0   `documentColors` のハンドラ。包まれたもの、または `null`
++     entry #colorPresentations0   `colorPresentations` のハンドラ。包まれたもの、または `null`
++     entry #formatRange0   `formatRange` のハンドラ。包まれたもの、または `null`
++     entry #formatOnType0   `formatOnType` のハンドラ。包まれたもの、または `null`
++     entry #formatOnTypeFirst0   `formatOnType` の登録時に指定した最初のトリガー文字
++     entry #formatOnTypeMore0   `formatOnType` の登録時に指定した残りのトリガー文字
++     entry #prepareRename0   `prepareRename` のハンドラ。包まれたもの、または `null`
++     entry #prepareCallHierarchy0   `callHierarchy` の準備のハンドラ。包まれたもの、または `null`
++     entry #incomingCalls0   `callHierarchy` の着信呼び出しのハンドラ。包まれたもの、または `null`
++     entry #outgoingCalls0   `callHierarchy` の発信呼び出しのハンドラ。包まれたもの、または `null`
++     entry #prepareTypeHierarchy0   `typeHierarchy` の準備のハンドラ。包まれたもの、または `null`
++     entry #supertypes0   `typeHierarchy` の上位型のハンドラ。包まれたもの、または `null`
++     entry #subtypes0   `typeHierarchy` の部分型のハンドラ。包まれたもの、または `null`
++     entry #semanticTokens0   `semanticTokens` のハンドラ。包まれたもの、または `null`
++     entry #semanticTokensLegend0   `semanticTokens` の登録時に指定した凡例
++     entry #semanticTokensDelta0   `semanticTokensDelta` のハンドラ。包まれたもの、または `null`
++     entry #semanticTokensRange0   `semanticTokensRange` のハンドラ。包まれたもの、または `null`
++     entry #inlayHints0   `inlayHints` のハンドラ。包まれたもの、または `null`
++     entry #inlineValues0   `inlineValues` のハンドラ。包まれたもの、または `null`
++     entry #linkedEditingRange0   `linkedEditingRange` のハンドラ。包まれたもの、または `null`
++     entry #monikers0   `monikers` のハンドラ。包まれたもの、または `null`
++     entry #diagnostics0   `diagnostics` のハンドラ。包まれたもの、または `null`
++     entry #diagnosticOptions0   `diagnostics` の登録時に指定したオプション
++     entry #workspaceDiagnostics0   `workspaceDiagnostics` のハンドラ。包まれたもの、または `null`
++     entry #workspaceSymbols0   `workspaceSymbols` のハンドラ。包まれたもの、または `null`
++     entry #commands0   登録されたコマンド。各名前と、包まれたそのハンドラ
++     entry #commandNames0   登録されたコマンド名。ケイパビリティのために別に保持される
++     entry #configuration0   `configuration` のハンドラ。包まれたもの、または `null`
++     entry #watchedFiles0   `watchedFiles` のハンドラ。包まれたもの、または `null`
++     entry #foldersChanged0   `foldersChanged` のハンドラ。包まれたもの、または `null`
++     entry #creatingFiles0   `creatingFiles` のハンドラ。包まれたもの、または `null`
++     entry #createdFiles0   `createdFiles` のハンドラ。包まれたもの、または `null`
++     entry #renamingFiles0   `renamingFiles` のハンドラ。包まれたもの、または `null`
++     entry #renamedFiles0   `renamedFiles` のハンドラ。包まれたもの、または `null`
++     entry #deletingFiles0   `deletingFiles` のハンドラ。包まれたもの、または `null`
++     entry #deletedFiles0   `deletedFiles` のハンドラ。包まれたもの、または `null`
++     entry #resolveCompletion0   `resolveCompletion` のハンドラ。包まれたもの、または `null`
++     entry #resolveCodeAction0   `resolveCodeAction` のハンドラ。包まれたもの、または `null`
++     entry #resolveCodeLens0   `resolveCodeLens` のハンドラ。包まれたもの、または `null`
++     entry #resolveDocumentLink0   `resolveDocumentLink` のハンドラ。包まれたもの、または `null`
++     entry #resolveInlayHint0   `resolveInlayHint` のハンドラ。包まれたもの、または `null`
++     entry #resolveWorkspaceSymbol0   `resolveWorkspaceSymbol` のハンドラ。包まれたもの、または `null`
++     entry #adjust0   `capabilities(adjust)` が登録した純粋なケイパビリティの調整。あれば
++     entry #negotiate0   `negotiate` が登録した調整関数。包まれたもの、または `null`
++   entry .Proxy   プロキシの書き換え器とフックが記録される場所。`Lsp.proxy` に渡すブロックに貸し出される
+
+@ 0 35 0 1c94efe06a444bef11f1cce3b923e6eb
++           `rewrite.hover` やその他の型付きの結合子が構築するものである。
++           `rewrite(json)` は呼び出しのたびに、それを適用するループから `Tactic[Json.Error]` を受け取るので、プロキシが保持するインスタンスは独自の戦術を持たない。また、デコードできないペイロードは変更されずに通過する。たとえば `null` のホバーは、そのまま `null` として転送される。
++       entry #rewrite   修正されたペイロード、または与えられた戦術を通して発生させられた `Json.Error`
++     entry .OutboundHook   `rewrite.outbound` フックの型：`(Text, Json)` から `Transit` へ
++         キャプチャ集合が `caps.any.only[Durable]` である関数型である。
++         フックはセッションの存続期間にわたって保持され、リスナー上で実行されるので、永続的であるモニターはキャプチャできるが、それを登録したコードのタクティックも、排他的なケイパビリティもキャプチャできない。
++         エラーを発生させうるフックは、`safely` などを使って自分でそのエラーを処理する。
++     entry .InboundHook   `rewrite.inbound` フックの型：`(Optional[Text], Json)` から `Transit` へ
++         `OutboundHook` と同じ境界を持つ。
++     entry .ConnectedHook   `rewrite.connected` が登録するブロックの型
++         `OutboundHook` と同じ境界を持つ。ブロックはそれ専用のタスクで実行される。
++     entry .run   オブザーバーを明示的に指定してプロキシを実行する。`Lsp.proxy` が呼ぶもの
++         `Proxy.run(upstream, observer)(register)` で、コンテキストの要件は `Lsp.proxy` と同じである。
++         ブロックは一度だけ実行される。その後、規則がプロキシから読み出され、`upstream` とのセッションが開き、ループは標準入力が尽きるまでエディターのメッセージを読む。`rewrite.connected` のブロックは、エディターの `initialized` が転送されたときに独自のタスクで始まる。
++         エディターのメッセージはメソッドによって分類され、それ自身の ID のまま転送される。サーバーのメッセージはリスナーが傍受し、各応答を、それが答えるリクエストのメソッドによって型付けし直し、対応する書き換え器を適用して、結果を標準出力に書く。
++         プロキシ自身が行ったリクエスト（その ID は obligatory が作った文字列である）への応答は、代わりにそれを待つ呼び出し側にルーティングされるので、エディターには決して届かない。
++     entry #results   応答の書き換え器。それが答えるリクエストのメソッドごと
++     entry #notices   通知とサーバーからクライアントへのリクエストの書き換え器。メソッドごと
++     entry #outbound   `rewrite.outbound` フックを登録する
++         `Lsp.Proxy.OutboundHook` を取る。
++         プロキシがセッションの存続期間にわたって保持するので、永続的なケイパビリティだけをキャプチャできる関数である。
++     entry #inbound   `rewrite.inbound` フック、すなわち `Lsp.Proxy.InboundHook` を登録する
++     entry #connected   `rewrite.connected` のブロック、すなわち `Lsp.Proxy.ConnectedHook` を登録する
+
+@ 0 6 0 08520620332325d01d677ce9122db295
++         読み取り側は、サーバーが送るものを、インスタンスの構築時に与えた `Lsp.Listener` にディスパッチする。
++         `Lsp.Client` トレイトがモデル化する通知はリスナーの名前付きのメソッドに届く。リクエストは `Listener#request` に差し出され、それが手を付けなかったもののうちトレイトがモデル化するものは、リスナーの名前付きのメソッドが応答する。応答は、それを待つリクエストと照合される。
++         オブザーバーは両方向のすべてのメッセージを見る。
+
+@ 0 40 0 00cc5661db8efe07035ade0a57d54fdb
++   entry .capabilities   上流のサーバーが広告したケイパビリティを修正する
++       `initialize` の結果を書き換える。機能を追加するプロキシはそれを主張しなければならず、機能を取り除くプロキシはそれを主張するのをやめなければならない。
++   entry .hover   サーバーが返す各ホバーを修正する
++   entry .completions   サーバーが返す各補完リストを修正する
++   entry .definitions   サーバーが返す定義の場所の各リストを修正する
++       `LocationLink` を含む応答は、そのまま転送される。
++   entry .symbols   サーバーが返すドキュメントのシンボルの各リストを修正する
++   entry .codeActions   サーバーが返すコードアクションの各リストを修正する
++   entry .codeLenses   サーバーが返すコードレンズの各リストを修正する
++   entry .inlayHints   サーバーが返すインレイヒントの各リストを修正する
++   entry .signatureHelp   サーバーが返す各シグネチャヘルプを修正する
++   entry .diagnostics   サーバーが公開する診断を修正する
++       型付きの書き換え器の中で唯一の通知である。サーバーが報告した `uri` と `version` は保たれ、プロキシが変更できるのはレポートのリストだけである。
++   entry .result   任意のリクエストの結果を、メソッドによって、生の JSON として修正する
++       `rewrite.result(method)(lambda)` は、このライブラリがモデル化していないメソッドや、プロキシが JSON として扱いたいペイロードのためのものである。
++       ラムダは呼び出しのたびにプロキシから `Tactic[Json.Error]` を受け取るので、読めないペイロードは変更されずに通過する。
++       `error` を持つ応答には手を加えない。
++   entry .notification   サーバーが送る任意の通知のパラメーターを、メソッドによって修正する
++       `rewrite.notification(method)(lambda)` は、通知、またはサーバーがクライアントに対して行うリクエストの `params` について、`.result` と同じように働く。メッセージは、ID があればそれとともに再構築される。
++   entry .outbound   エディターが送るすべてのメッセージを、転送される前に見る
++       `rewrite.outbound { (method, message) => … }` は `Transit` を返す。転送する、書き換える、落とす、またはリクエストにここで応答してサーバーにそれを見せない、のいずれかである。
++       エディターを読むループで実行されるので、`upstream` へのリクエストを待ってもよいが、その間エディターも待たされる。
++   entry .inbound   サーバーが送るすべてのメッセージを、書き換え器の後、転送される前に見る
++       `rewrite.inbound { (method, message) => … }` のメソッドは、通知のメソッド、応答が答えるリクエストのメソッド、または `Unset` である。
++       `Transit` を返すが、ここでは `Answer` は無視される。
++       サーバーを読むタスクで実行され、そのタスクは `upstream` に対して行ったリクエストへの応答を届けるタスクでもあるので、そのようなリクエストは `async` ブロックの中で行わなければならず、その場で待ってはならない。
++   entry .connected   上流のサーバーが初期化されるとすぐに、独自のタスクでブロックを一度実行する
++       プロキシが何かを修正できるようになる前にサーバーに尋ねなければならないことのための場所であり、応答を自由に待てる唯一のフックである。
++       これは、エディターの `initialized` 通知がサーバーに転送されたときに始まり、それより前には始まらない。サーバーはそれまで `initialize` 以外には何も応答しないからである。
++       エディターの次のリクエストはサーバーが応答する前に届くことがあるので、エディターを読むループはこれを待たない。

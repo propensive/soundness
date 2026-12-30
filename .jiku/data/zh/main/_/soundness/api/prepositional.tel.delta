@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 5 0 1a5f8a58315d56f81fb622218dd6eec4
++     这个库是单个源集 `prepositional.core`，除了 prelude 之外没有依赖，也没有平台特定的部分；它可以为 JVM、Scala.js 和 Scala Native 编译。
++     一切都导出到 `soundness` 总括包，并且由于每个 Soundness 模块都用 `-Yimports:java.lang,proscenium` 编译，把主体与其类型类连接起来的 `is` 总是无需导入就在作用域中。
+
+@ 0 4 0 05458619b66b3de8155fb70d413cf464
++ entry .on   `refined on plane`：细化 `Plane` 成员
++     `refined on plane` 就是 `refined { type Plane = plane }`，用于扩展 `Planar` 的类型：`Path on Linux`、`Path on Classpath`。
++     界限是强制的，因此 `on` 不能附加到没有 `Plane` 的类型上。

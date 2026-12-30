@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0d5febaa96345a9511aa5df793ec068a
++     detail
++         Un trait avec une méthode par attribut, qui renvoie la séquence qui l'active
++         ou le désactive, et une chacune pour un premier plan et un arrière-plan 24 bits.
++         `Escapes.Standard` est l'écriture SGR ordinaire (`\e[1m` et `\e[22m` pour le gras,
++         `\e[38;2;r;g;bm` pour un premier plan). `Teletype2#render` en prend une comme valeur
++         contextuelle ; `Teletype#render` écrit lui-même les séquences à partir du `Termcap`.

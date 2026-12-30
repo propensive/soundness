@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         一个特质，每个属性一个方法，返回开启或关闭该属性的序列，另有 24 位前景色和背景色各一个方法。
++         `Escapes.Standard` 是普通的 SGR 拼写（粗体为 `\e[1m` 和 `\e[22m`，前景色为 `\e[38;2;r;g;bm`）。
++         `Teletype2#render` 把它作为上下文值接受；`Teletype#render` 则根据 `Termcap` 自行拼写序列。
++     entry .Standard   标准 SGR 序列：`\e[1m`/`\e[22m`、`\e[3m`/`\e[23m`，等等
++     entry #bold   开启或关闭粗体的序列
++     entry #italic   开启或关闭斜体的序列
++     entry #underline   开启或关闭下划线的序列
++     entry #reverse   开启或关闭反显的序列
++     entry #conceal   开启或关闭隐藏的序列
++     entry #strike   开启或关闭删除线的序列
++     entry #foreground   设置 24 位前景色的序列
++     entry #background   设置 24 位背景色的序列

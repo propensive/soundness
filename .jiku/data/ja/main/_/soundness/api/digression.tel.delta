@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 165555813ad6145d1d04f5d79ef6bb9b
++       `Codepoint` はケースクラスなので、同じファイルと行を名指す二つは等しい。`idempotent` が位置を見分けるのはこのためである。
++       コンテキスト値として召喚される。
++   entry .default   given が召喚された場所でマクロが見つける、呼び出し位置の位置
++   entry #source   コンパイラが見たとおりの、ソースファイルの完全なパス
++   entry #line   1 から数えた行番号
++   entry #text   ファイルのパスの最後のセグメントと行。`app.scala:42` のように

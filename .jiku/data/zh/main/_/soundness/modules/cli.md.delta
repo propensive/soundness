@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ 作用域中的解释器负责把前者变成后者，因此它通过导入来选择，而不是固定的。
++ `interpreters` 包中有五个：
+
+@ 0 7 0 1cf61a85ad1365b403a701003981d5e0
++ column  解释器
++ column  读取
++ row  `posixInterpreter`  `--long` 和 `-s` 标志
++ row  `posixClusteringInterpreter`  `--long` 和 `-s` 标志，并把 `-rA4` 读作 `-r -A 4`，由簇中的最后一个字母取值
++ row  `posixGreedyInterpreter`  同 `posixInterpreter`，但标志把下一个标志之前的每个词都取作它的值
++ row  `posixGreedyClusteringInterpreter`  同 `posixClusteringInterpreter`，但标志把下一个标志之前的每个词都取作它的值
++ row  `simpleInterpreter`  把每个参数都当作操作数，没有标志
+
+@ 0 9 0 0df29814d02723d016e58457ba739613
++ column  参数
++ column  默认值
++ column  含义
++ row  `name`  必需  长形式，即 `--name`，或用 `Char` 表示短形式
++ row  `aliases`  `Nil`  其他形式，例如短形式 `-j`
++ row  `description`  `Unset`  在帮助中和补全旁边显示的文本
++ row  `repeatable`  `false`  标志是否可以出现多次
++ row  `variadic`  `false`  标志是否取其后直到下一个标志之前的每个词
++ row  `secret`  `false`  是否在补全和帮助中省略该标志
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ 给一个标志多个值有两种方式，标志按它实际属于的那一种来声明。`repeatable` 标志
++ 每个值出现一次，每次取一个词，如 `--tag a --tag b`。
++ `variadic` 标志取其后的每个词，直到下一个标志或 `--` 为止，
++ 如 `--files a b c`。两者都不是的标志只取一个词，无论它的类型如何读取这个词。
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### 操作数
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ *操作数*是既不是标志也不是标志的值的参数：`cp` 所复制的文件，
++ 或者测试运行器应当运行的测试的名称。哪些词是操作数，
++ 取决于每个标志取什么。在 `run --fail-fast Lear` 中，`Lear` 这个词是操作数，
++ 因为 `--fail-fast` 是一个开关。在 `run --limit 10 Lear` 中，`10` 这个词属于
++ `--limit`，而 `Lear` 不属于。
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ 参数列表上的 `operands` 给出其中不属于任何标志的那些参数：
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ `run --fail-fast Lear Hamlet` 和 `run Lear --limit 10 Hamlet` 都会运行 `Lear` 和 `Hamlet`。
++ 操作数可以位于标志之前、之间或之后，而 `--` 之后的每个词都是操作数，
++ 无论它以什么开头。
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ 只有在读取了一个标志之后，才知道它是否取值，因为标志是在读取它的地方声明的，
++ 而不是在某个模式中声明的。因此命令先读取它的标志，然后再索取它的操作数。
++ 尚未被读取的标志什么也不取，跟在它后面的词
++ 都是操作数。
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ 每个操作数都是一个 `Argument`，它记得自己的位置。
++ 因此[补全](#tab-completions)会像对待其他任何参数一样为操作数提供建议，
++ 而绝不会为作为标志的值的词提供建议。
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ 标志取什么由解释器决定。`posixInterpreter` 和
++ `posixClusteringInterpreter` 按每个标志的声明来读取它。两个贪婪解释器
++ 则把直到下一个标志之前的所有词都交给每个取值的标志，无论它是如何声明的，
++ 这样留作操作数的就只有第一个标志之前的词、开关之后的词，
++ 以及 `--` 之后的词。

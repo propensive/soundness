@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 5 0 0bfd3c6809f288ed09ed2523f06995cd
++ Um `assert` ou um `matches` pode ser executado depois do ponto em que está escrito, então o corpo
++ do seu teste precisa ser puro: em uma suíte com verificação de captura, ele não pode usar uma
++ capability criada fora dele, como um `Monitor`, um `Online` ou o `Threading` que inicia uma tarefa.
++ Um teste que precisa de uma termina em `check`, que executa onde está escrito. Uma suíte cujos testes
++ iniciam tarefas também diz quais threads usa: `object Tests extends Suite(…) uses soundness.threads`.
+
+@ 0 9 0 075c541b163ed67d028d96dba362bb98
++ Uma plataforma é um eixo como qualquer outro. `Backend` tem um valor para cada lugar em que o corpo
++ de um benchmark pode ser executado — `Jvm`, `Node`, `NodeWasm` (o motor WebAssembly do Node), `Wasmtime` e
++ `Native` (um executável otimizado do Scala Native) — e um
++ benchmark distribuído `over(Axis(Backend))`, ou sobre `Axis(Backend)` e um segundo eixo, mede
++ cada célula onde sua plataforma diz: na JVM do dispositivo, ou como um programa
++ [preparado em estágios para essa plataforma](staging.md) e executado nesta máquina. O corpo é uma função
++ parcial de suas coordenadas, de modo que um caso que existe em uma só plataforma, como uma biblioteca
++ rival que é construída apenas para a JVM, é escrito como um caso para essa plataforma, e suas outras
++ células são deixadas de fora. Também o são as de uma plataforma cujo runtime não está instalado.
+
+@ 0 2 0 083f11099775218314e88bb7c28d312f
++ Qualquer tipo pode ser um eixo assim: `Backend` é um porque tem uma instância de `Venue`, que diz,
++ para cada valor, qual rig executa suas células e se esse rig pode rodar aqui.

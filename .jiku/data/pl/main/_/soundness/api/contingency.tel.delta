@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ad71c71511e4c6a0c73bccbf77e5653
++       Emiter jest zdolnością `caps.Control`, a brak emitera jest
++       zgłaszany wraz z pakietami wyboru, które by go dostarczyły. Może zachowywać tylko inne
++       zdolności `Control`: lambda handlera przekazana do `.apply` może zgłaszać błędy do
++       zewnętrznej taktyki, ale nie może przechwycić loggera ani strumienia.

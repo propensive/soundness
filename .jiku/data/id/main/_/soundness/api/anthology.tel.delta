@@ -1,0 +1,303 @@
+jiku 2 language
+
+@ 0 1 0 0cd51608e12a1c261254b222ac19d004
++   entry .Notice   satu diagnostik: tingkat kepentingan, berkas, pesan, rentang, markup semantik, kode bolt, tempat terkait, dan perbaikannya
+
+@ 0 24 0 15aec3a5a36d34de178112c7d6bbf55e
++         `#markup` hanya diisi oleh `Scalac` di bawah `scalacOptions.semanticDiagnostics`: pesan
++         mentah dengan penanda semantik in-band milik kompiler (U+E000 dan kawan-kawannya) tetap
++         utuh, yang diurai oleh pustaka delicious menjadi `SemanticMessage` berisi rentang bergaya,
++         placeholder, dan tipe ter-pickle, sehingga pesan "found `A`, required `B`" tiba sebagai
++         dua tipe untuk dirender dan dibandingkan, bukan sebagai teks yang harus diurai ulang.
++
++         `#code` hanya diisi oleh `Scalac` di bawah `scalacOptions.boltCodes`, dan hanya untuk galat
++         atau peringatan: kode bolt yang diberikan Proscala kepada diagnostik itu, sebagai
++         `fulminate.Bolt`, seperti `↯/p.1.7` untuk ketidakcocokan tipe (`E007` di upstream).
++         Proscala menulis kode itu di judul laporannya sendiri, bukan di pesan, sehingga di sini
++         kode itu dibaca dari diagnostik itu sendiri.
++
++         `#related` dan `#fixes` adalah apa yang diteruskan `Scalac` dari tempat-tempat lain yang
++         menurut kompiler disangkut sebuah diagnostik, dan dari suntingan yang menurutnya akan
++         memperbaikinya: untuk metode yang disebut tanpa daftar argumen kosongnya, satu perbaikan
++         yang satu-satunya suntingannya menaruh `()` setelah nama itu. Dalam sebuah language
++         server, keduanya adalah informasi terkait dan perbaikan cepat sebuah diagnostik.
++         `Javac` dan `Kotlinc` tidak memberikan keduanya.
++     entry .Related   tempat lain yang disangkut sebuah notice: sebuah `#file`, sebuah `#span` (atau `Unset`), dan sebuah `#message`
++     entry .Edit   satu perubahan pada sebuah sumber: `#replacement` yang akan menempati posisi `#span`, di `#file`
++     entry .Fix   suntingan yang akan memperbaiki apa yang dilaporkan sebuah notice: sebuah `#title` dan `#edits`-nya
++     entry #importance   apakah notice ini bersifat informasi, peringatan, atau galat
++     entry #file   nama yang diberikan kepada sumber saat dikompilasi
++     entry #message   teks diagnostik, dengan semua penanda semantik dibuang
++     entry #span   wilayah sumber yang dirujuk notice ini, atau `Unset`
++     entry #markup   pesan mentah dengan penanda semantik, di bawah `-Zsemantic-diagnostics`, selain itu `Unset`
+
+@ 0 2 0 101ca6925272bb2f0a31c6d2a42fd45d
++     entry #related   tempat-tempat lain yang menurut kompiler disangkut diagnostik itu, masing-masing dengan pesannya sendiri
++     entry #fixes   suntingan yang menurut kompiler akan memperbaiki diagnostik itu, setiap himpunan di bawah judulnya
+
+@ 2 0 0 1950f0fd1fa6d6560a76624f574fe7f4
+
+@ 0 106 0 0fa28610e101523c0ec9d2a314081df2
++     entry #flags   argumen baris perintah yang disumbangkan opsi itu, secara berurutan
++   entry .refresh   mengganti instans kompiler bersama, seperti yang terjadi setelah crash
++       Kompilasi tanpa status berbagi satu `dotty.tools.dotc.Compiler`; crash menggantinya secara
++       otomatis, dan `refresh()` melakukannya sesuai permintaan.
++   entry .compiler   instans kompiler bersama tempat kompilasi tanpa status berjalan
++   entry .version   versi kompiler tertanam, sebagaimana dilaporkannya sendiri
++       `dotty.tools.dotc.config.Properties.versionNumberString`: versi `scala3-compiler` di
++       classpath waktu eksekusi, yang dilaporkan oleh `#version` setiap `Scalac` dan `version`
++       setiap proses.
++   entry .Loading   classloader tempat kompiler berjalan: miliknya sendiri, yang diberikan kepadanya, milik alat, atau yang berlapis
++     detail
++         Kompiler menemukan makro dan plugin sebuah kompilasi melalui classloader yang induknya
++         adalah classloader milik kompiler sendiri, sehingga kelas yang ada di classloader kompiler
++         sekaligus di classpath yang dikompilasi diambil dari yang pertama. Karena itu, alat yang
++         dibangun dari pustaka yang dikompilasinya akan menjalankan salinan makronya sendiri, dan
++         bukan makro yang baru saja dikompilasinya, sehingga kompiler berjalan di classloader yang
++         tidak memuat apa pun dari alat itu.
++
++         `Loading` bersifat kontekstual: `#apply`, `#version`, `Setup.sessional`, dan `scalacEdges`
++         masing-masing menerima satu, dan given di objek pendamping ini, `.own`, tidak memerlukan
++         import. Sumber, opsi, notifikasi beserta markup dan kode bolt-nya, progres, dan pembatalan
++         diteruskan ke kompiler sebagai nilai JDK, sehingga kedua classloader tidak berbagi kelas
++         apa pun.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   versi kompiler di classloader ini, sebagaimana dilaporkannya sendiri
++     entry .own   given bawaan: `Own`
++     entry .apply   kompiler di classloader yang diberikan, yang di bawahnya driver-nya didefinisikan
++         `Scalac.Loading(classloader)` menerima classloader yang memuat kompiler dan pustaka Scala
++         yang dibutuhkannya, dan tidak perlu memuat apa pun lagi: jar milik kompiler sendiri di atas
++         classloader platform sudah cukup. Kompiler itu harus kompiler yang digunakan untuk
++         mengompilasi Anthology, atau yang internalnya sama, karena yang menggerakkannya adalah
++         driver milik Anthology sendiri. Classloader yang tidak dapat ditautkan dengan driver
++         memunculkan `Compiler.Error` di sini, tempat ia dipilih. Buatlah satu untuk setiap kompiler
++         dan simpanlah: masing-masing memuat ulang kelas-kelas kompiler.
++     entry .Own   salinan kompiler yang ditautkan dengan Anthology, di classloader miliknya sendiri
++         Kelas-kelas kompiler, pustaka Scala, dan driver didefinisikan ulang, dari byte yang dimiliki
++         alat, di bawah classloader platform. Kelas-kelas itu dipilih per paket, sehingga tidak ada
++         bedanya apakah alat itu terdiri atas banyak jar atau satu. Salinan ini dibuat sekali,
++         ketika sebuah kompilasi pertama kali membutuhkannya.
++     entry .Shared   kompiler yang ditautkan dengan Anthology, di classloader milik Anthology
++         Makro dan plugin-nya ditemukan di alat sebelum ditemukan di classpath. Hanya sesi yang
++         dibuka di bawahnya yang memiliki `Session#frontend`.
++     entry .layered   kompiler dalam dua lapisan: lapisan milik `Own`, dan di bawahnya pembaca pohon milik alat itu sendiri
++         `Shared` memungkinkan sebuah alat membaca pohon-pohon sebuah sesi, dengan biaya yang
++         justru hendak dihindari `Own`: makro lalu ditautkan dengan salinan pustaka milik alat,
++         dan proyek yang memakai versi lain dari salah satunya mendapati makronya dijalankan
++         terhadap versi yang salah. Alat yang harus membaca pohon dan tidak boleh meminjamkan
++         pustakanya kepada makro — alat yang menjawab hover atau pelengkapan sebuah editor —
++         memuat kompiler secara berlapis.
++
++         ```text
++         kompiler dan pustaka standar              <- loader sebuah makro berinduk ke sini
++               ^
++               | induk
++         analisis milik alat: kode yang membaca pohon, beserta pustaka yang dibutuhkannya
++               :
++               : hanya byte
++         alat
++         ```
++
++         `Scalac.Loading.layered(analysis, entry)` menerima classpath analisis dan nama sebuah
++         kelas di dalamnya. Analisis didefinisikan di classloader di bawah classloader
++         kompiler, sehingga kelas-kelas kompiler adalah miliknya juga dan ia boleh membaca apa
++         pun yang dipegang sebuah sesi. Classloader sebuah makro berada di sampingnya, dengan
++         induk yang sama, dan tidak melihat satu pun pustakanya. Alat itu terpisah dari
++         keduanya, dan bertanya kepada analisis melalui `Session#analyse`, dalam bentuk byte.
++
++         Entry-nya adalah kelas yang memperluas `anthology.driver.Analysis` dan memiliki
++         konstruktor tanpa parameter; satu dibuat untuk setiap sesi. Ia mengimplementasikan satu
++         metode, `answer(compiler, context, request)`, yang diserahi `dotty.tools.dotc.Compiler`
++         milik sesi itu sendiri dan `Context` dasar yang telah ditambahi oleh
++         kompilasi-kompilasinya, beserta byte yang ditanyakan kepadanya. Keduanya hanya sah di
++         thread pemanggil, dan hanya sampai crash berikutnya pada sesi itu menggantinya, sehingga
++         tidak ada bagiannya yang disimpan di antara pemanggilan.
++
++         ```scala fuel
++         typecheck
++         ##
++         import dotty.tools.dotc.Compiler
++         import dotty.tools.dotc.core.Contexts.Context
++         import dotty.tools.dotc.core.Symbols
++
++         class Reader extends anthology.driver.Analysis:
++           def answer(compiler: Compiler, context: Context, request: Array[Byte]): Array[Byte] =
++             given Context = compiler.newRun(using context.fresh).runContext
++             val known = Symbols.getClassIfDefined(String(request, "UTF-8")).exists
++             (if known then "known" else "unknown").getBytes("UTF-8").nn
++         ```
++
++         Classloader kompiler ditanyai lebih dahulu, sehingga kompiler, pustaka Scala, dan
++         `anthology.driver` adalah milik kompiler, apa pun yang dimuat classpath di bawah
++         nama-nama itu. Karena itu classpath-nya boleh berupa JAR milik alat itu sendiri, bila
++         alat itu satu JAR: kelas-kelas yang dipakai analisis lalu didefinisikan untuk kedua
++         kalinya, ditautkan dengan kompiler ini. Kelas-kelas itu bukan kelas milik alat, apa
++         pun namanya, dan itulah sebabnya yang menyeberang adalah byte. Entry yang tidak ada di
++         classpath, atau yang bukan `Analysis`, memunculkan `Compiler.Error` di sini, tempat ia
++         dipilih.
++   entry .apply   `Scalac[version](options)`: kompiler untuk universe classfile
++       Bentuk dengan satu argumen tipe, yang menetapkan universe ke
++       `Toolchain.Universe.Classfile`; `#targeting` mengubahnya. Versi setiap opsi harus mencakup
++       versi yang disebutkan.
++   entry .Setup   kompiler yang diikat ke sebuah classpath: subjek sesi hangat
+
+@ 0 17 0 1620d71e26f1013807d4111c0660d737
++         `scalac.on(classpath)` membuatnya, dan `.session` padanya membuka `Scalac.Session`
++         melalui `Sessional` milik aperture — given `.sessional` di sini — tempat tabel simbol
++         classpath, yang dimuat sekali, dipertahankan di antara kompilasi. `Setup` hanyalah
++         pasangan itu; sesi adalah tempat state berada.
++     entry .sessional   given `Sessional` yang membuka `Scalac.Session` dari sebuah `Setup`
++         Berada di objek pendamping, sehingga tidak diperlukan import. Ia memerlukan `System`,
++         `Toolchain.Universe.Emission` untuk universe setup itu, `Tactic[Compiler.Error]`,
++         `Compiler.Event is Loggable`, dan `Scalac.Loading`, dan ke sinilah `setup.session: …`
++         di-resolve.
++     entry #scalac   kompilernya, beserta opsi dan universe-nya
++     entry #classpath   classpath yang digunakan sesi untuk mengompilasi
++     entry #interactive   menyebutkan sumber-sumber sebuah modul, sebagai subjek sesi interaktif
++         `scalac.on(classpath).interactive(sources)` memberikan `Scalac.Interactive.Setup`, yang
++         padanya `.session` membuka `Scalac.Interactive`. Setiap sumber diberi nama, dan memiliki
++         teksnya bila terbuka di editor; sumber tanpa teks adalah berkas, yang dibaca dari disk
++         ketika sumber lain merujuk apa yang didefinisikannya.
++   entry .Session   sesi kompiler hangat: satu tabel simbol yang dipertahankan di antara beberapa kompilasi
+
+@ 0 117 0 17f60ef0a07b670006aa683a20ecd563
++       entry #save   menulis artefak yang dihasilkan di bawah sebuah direktori, sebagai `pkg/Name.class`
++           Menerima tipe path apa pun yang `Abstractable across Paths to Text`, sambil membuat
++           direktori paket bila perlu. Menyimpan ke direktori pada classpath sesi adalah cara
++           sebuah makro yang dikompilasi dalam sesi menjadi dapat diekspansi oleh kompilasi
++           berikutnya.
++     entry #frontend   kompiler dan konteks sesi sebagaimana adanya, untuk pemeriksaan tipe tanpa kompilasi
++     entry #analyse   bertanya kepada analisis milik alat tentang sesi sebagaimana adanya, dalam bentuk byte
++         Analisis hanya ada untuk sesi yang kompilernya dimuat secara berlapis
++         (`Scalac.Loading.layered`); di bawah pemuatan lain mana pun ini memunculkan
++         `Compiler.Error`. Permintaan dan jawabannya adalah byte yang maknanya ditentukan alat itu
++         sendiri. Analisis berjalan di thread pemanggil, seperti halnya sebuah kompilasi, dan apa
++         pun yang dilemparnya dilempar melalui pemanggilan itu.
++     entry #compile   mengompilasi sumber bernama di dalam sesi, secara sinkron
++         `session.compile(sources)` — atau, bila sesi bersifat kontekstual, `sources.compile()` —
++         menjalankan kompiler di thread pemanggil terhadap tabel simbol yang dipertahankan dan
++         mengembalikan `Scalac.Session.Process` yang hasilnya sudah lengkap. Proses itu
++         meminjam sesi, sehingga kompilasi berikutnya menunggu sampai proses itu dikonsumsi.
++   entry .Interactive   sesi interaktif: kompiler yang dipelihara, dan memeriksa tipe sebuah sumber lagi saat disunting
++     detail
++         Dibuka dengan `scalac.on(classpath).interactive(sources).session: …`; di dalam blok,
++         sesi itu adalah `Scalac.Interactive^` kontekstual, yang dijangkau sebagai `interaction`.
++         Bila `Scalac.Session` mengompilasi sumber dan menyimpan apa yang didefinisikannya, sesi
++         ini memeriksa tipe satu sumber setiap kali dan berhenti di situ: tidak ada yang
++         dihasilkan. Ia menyimpan pohon bertipe setiap sumber yang telah diperiksanya, sehingga
++         sebuah sumber diperiksa terhadap sumber-sumber lain sebagaimana terakhir diperiksa, dan
++         sumber modul yang belum diperiksa dibaca ketika sumber lain merujuk apa yang
++         didefinisikannya: dari teksnya bila diberi teks, selain itu dari disk.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
++
++         val classpath: LocalClasspath = Bundler.applicationClasspath
++         val lear = t"class Lear:\n  def daughters: Int = 3\n"
++         val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
++
++         Scalac[3.8](Nil).on(classpath).interactive(play).session:
++           interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
++         ```
++
++         Kompiler memiliki thread sendiri, dengan stack yang cukup dalam untuk memeriksa tipe,
++         karena kompiler mengikat sebuah konteks ke thread run pertamanya; `#typecheck`,
++         `#close`, dan `#analyse` menunggunya. Sebuah run dihentikan dari thread lain melalui
++         `#canceller`. Run yang dihentikan, atau yang gagal, tidak menyimpan apa pun: sesi
++         memiliki sumber itu sebagaimana sebelumnya.
++
++         Yang membaca pohon bertipe adalah analisis milik alat, dari kompiler yang dimuat secara
++         berlapis (`Scalac.Loading.layered`), yang ditanyai `#analyse`; atau, di bawah
++         `Scalac.Loading.Shared`, alat itu sendiri, melalui `#driver`. Sesi ini memerlukan
++         kompiler yang menyimpan hasil sebuah run dan dapat disuruh berhenti, yaitu Proscala
++         1.13.0 atau yang lebih baru: di bawah `Scalac.Loading` dari kompiler lain, membukanya
++         memunculkan `Compiler.Error`. Handle-nya adalah kapabilitas baru yang eksklusif dan
++         terkurung di dalam blok, dan thread sesi diakhiri bersama blok itu.
++     refer anthology.interaction
++     entry .Outcome   bagaimana sebuah run berakhir: `Finished` dengan notice kompiler, `Cancelled`, atau `Failed` dengan sebuah pesan
++         `Finished(notices)` adalah run yang mencapai akhirnya, apa pun yang dilaporkannya:
++         notice-nya adalah galat dan peringatan sumber itu, masing-masing sebuah
++         `Compiler.Notice` yang dinamai sebagaimana sumbernya dinamai, dan sesi kini memiliki
++         sumber itu sebagaimana diperiksa. `Cancelled` adalah run yang dihentikan sebuah
++         `Canceller`, dan `Failed(message)` adalah run yang tidak dapat diselesaikan kompiler,
++         beserta alasan yang dikatakannya. Setelah salah satunya, sesi memiliki sumber itu
++         sebagaimana sebelumnya.
++     entry .Canceller   yang menghentikan run yang sedang berlangsung, dari thread lain
++       detail
++           Nilai yang terpisah dari sesi, dan bukan kapabilitas: thread yang membaca suntingan
++           berikutnya dari editor memegangnya, sementara `#typecheck` di thread lain memegang sesi.
++       entry #cancel   menghentikan run yang sedang berlangsung, atau yang akan segera dimulai
++           Menjawab apakah memang ada run. `#typecheck` run itu lalu mengembalikan
++           `Outcome.Cancelled`, ketika kompiler berikutnya bertanya apakah ia masih diinginkan:
++           di antara fase dan di antara unit, dan selagi ia mencari impor untuk disarankan.
++     entry .Setup   kompiler yang diikat ke sebuah classpath dan sumber-sumber sebuah modul: subjek sesi interaktif
++       detail
++           `scalac.on(classpath).interactive(sources)` membuatnya, dan `.session` padanya membuka
++           `Scalac.Interactive` melalui given `.sessional` di sini.
++       entry .sessional   given `Sessional` yang membuka `Scalac.Interactive` dari sebuah `Setup`
++           Berada di objek pendamping, sehingga tidak diperlukan import. Ia memerlukan apa yang
++           diperlukan `Scalac.Setup.sessional`: `System`, `Toolchain.Universe.Emission` untuk
++           universe setup itu, `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`, dan
++           `Scalac.Loading`.
++       entry #scalac   kompilernya, beserta opsi dan universe-nya
++       entry #classpath   classpath yang menjadi acuan pemeriksaan tipe sesi
++       entry #sources   sumber-sumber modul menurut nama, masing-masing dengan teksnya atau, tanpa teks, dibaca dari disk
++     entry .Sessional   kelas instans `aperture.Sessional` yang membuka `Scalac.Interactive` untuk sebuah `Setup`
++       entry #Self   subjeknya: `Scalac.Interactive.Setup[version, universe]`
++       entry #Result   handle yang diterima blok sesi: sebuah `Scalac.Interactive^` baru
++       entry #session   menjalankan blok dengan sesi baru sebagai handle kontekstualnya, dan mengakhiri thread sesi sesudahnya
++     entry #canceller   yang dipegang thread lain untuk menghentikan sebuah run sesi ini
++     entry #parse   apa yang dilaporkan parser tentang sebuah teks, tanpa memeriksa tipenya atau menunggu sebuah run
++         `interaction.parse(name, text)` memberikan galat sintaks `text` sebagai
++         `Compiler.Notice`, dengan nama `name`. Tidak ada yang diperiksa tipenya dan tidak ada
++         yang disimpan. Parser memiliki konteksnya sendiri, sehingga ini boleh dipanggil selagi
++         sebuah run berlangsung.
++     entry #typecheck   memeriksa tipe sebuah teks sebagai sumber modul, dan menyimpan pohonnya bila run selesai
++         `interaction.typecheck(name, text)` memeriksa tipe `text` sebagai sumber `name`, terhadap
++         sumber-sumber lain modul itu sebagaimana terakhir diperiksa, atau sebagaimana diberikan
++         atau ada di disk, dan mengembalikan `Outcome` run itu. Di bawah
++         `Scalac.Loading.layered`, analisis lebih dahulu dimintai pohon yang akan diperiksa
++         sebagai pengganti pohon hasil parse (`Analysis#replace`), sehingga bagian yang tidak
++         terkompilasi dapat diganti dengan sesuatu yang tipenya diketahui dan sisanya diperiksa
++         seolah-olah bagian itu terkompilasi.
++     entry #close   melupakan sebuah sumber sebagaimana terakhir diperiksa
++         Sumber yang berupa berkas diperiksa lagi sebagaimana adanya di disk, dan itulah yang
++         kemudian dilihat sumber-sumber lain darinya, bukan apa yang sedang ditulis: hasilnya
++         adalah hasil run itu. Sumber yang bukan berkas dilupakan, dan tidak ada run maupun hasil.
++     entry #analyse   bertanya kepada analisis milik alat tentang sesi sebagaimana adanya, dalam bentuk byte
++         Seperti `Session#analyse`, tetapi melalui `Analysis#ask`, yang diserahi
++         `anthology.driver.Interactive` milik sesi dan berjalan di thread sesi, tempat pohon
++         bertipe dan konteksnya sah. Analisis hanya ada di bawah `Scalac.Loading.layered`; di
++         bawah pemuatan lain mana pun ini memunculkan `Compiler.Error`.
++     entry #driver   `anthology.driver.Interactive` milik sesi, yang metode-metodenya memberikan nilai-nilai kompiler itu sendiri
++         Untuk alat yang berbagi classloader kompiler: pohon bertipe sebuah sumber (`tree`,
++         `unit`), teks yang di-parse menjadi pohon beserta token-tokennya (`parse`, atas
++         keseluruhan atau atas satu rentang), run dengan fungsi yang mengganti pohon hasil parse
++         (`typecheck(name, text, replace)`), pohon yang diperiksa tipenya di suatu tempat dalam
++         sebuah sumber dengan apa yang ada dalam cakupan di sana (`typecheck(name, offset, tree,
++         expected)`), dan `ask`, yang menjalankan sebuah fungsi di thread sesi. Semuanya berasal
++         dari kelas-kelas yang ditautkan dengan Anthology, sehingga ini memunculkan
++         `Compiler.Error` kecuali sesi dibuka di bawah `Scalac.Loading.Shared`.
++   entry .Sessional   kelas instans `aperture.Sessional` yang membuka `Scalac.Session` untuk sebuah `Setup`
+
+@ 0 3 0 014adb6fc0e81b031ab5b3440817b415
++ entry .interaction   handle `Scalac.Interactive` kontekstual, di dalam blok sebuah sesi interaktif
++     `transparent inline`, seperti halnya `compilation`, sehingga handle itu mempertahankan
++     tipenya yang presisi dan bercakupan: `interaction.typecheck(name, text)`.

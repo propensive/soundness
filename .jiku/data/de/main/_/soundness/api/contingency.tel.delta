@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ad71c71511e4c6a0c73bccbf77e5653
++       Ein Emitter ist eine `caps.Control`-Capability, und ein fehlender wird zusammen mit den
++       Auswahlpaketen gemeldet, die ihn liefern würden. Er darf nur andere `Control`-Capabilities
++       behalten: Ein an `.apply` übergebenes Handler-Lambda kann in eine äußere Taktik auslösen,
++       aber keinen Logger und keinen Stream erfassen.

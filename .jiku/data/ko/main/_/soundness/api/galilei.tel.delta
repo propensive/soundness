@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 1d495c67ef020ef30dceb1faf8cc7dc6
++       항목을 읽거나 복사하는 연산이 백엔드에 넘기는 사실 하나, `#dereference`를 가진 컨텍스트
++       값입니다. `filesystemOptions.dereferenceSymlinks`는 링크를 따라가고
++       `filesystemOptions.preserveSymlinks`는 링크를 유지합니다. 함수가 아니라 트레이트이므로,
++       사용자 정의 인스턴스는 `given DereferenceSymlinks: def dereference = …`로 씁니다.
++       `entry()`, `copyTo`, `copyInto`, `moveTo`, `moveInto`, `symlinkInto`, `descendants`,
++       `glob`, `hardLinks()`, `checksum`에 필요합니다.
++   entry #dereference   마지막 심볼릭 링크를 따라가려면 `true`, 링크 자체를 다루려면 `false`

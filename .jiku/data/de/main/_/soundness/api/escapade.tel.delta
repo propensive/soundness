@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         Ein Trait mit einer Methode pro Attribut, die die Sequenz zurückgibt, die es ein- oder
++         ausschaltet, und je einer für einen 24-Bit-Vordergrund und -Hintergrund.
++         `Escapes.Standard` ist die gewöhnliche SGR-Schreibweise (`\e[1m` und `\e[22m` für fett,
++         `\e[38;2;r;g;bm` für einen Vordergrund). `Teletype2#render` nimmt einen als Kontextwert;
++         `Teletype#render` schreibt die Sequenzen selbst aus dem `Termcap` aus.
++     entry .Standard   die Standard-SGR-Sequenzen: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m` und so weiter
++     entry #bold   die Sequenz, die Fettschrift ein- oder ausschaltet
++     entry #italic   die Sequenz, die Kursivschrift ein- oder ausschaltet
++     entry #underline   die Sequenz, die Unterstreichung ein- oder ausschaltet
++     entry #reverse   die Sequenz, die inverse Darstellung ein- oder ausschaltet
++     entry #conceal   die Sequenz, die Verbergen ein- oder ausschaltet
++     entry #strike   die Sequenz, die Durchstreichung ein- oder ausschaltet
++     entry #foreground   die Sequenz, die eine 24-Bit-Vordergrundfarbe setzt
++     entry #background   die Sequenz, die eine 24-Bit-Hintergrundfarbe setzt

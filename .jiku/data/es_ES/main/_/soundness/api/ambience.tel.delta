@@ -1,7 +1,56 @@
 jiku 2 language
 
-!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
-!       filesystem library offers that.
 @ 0 2 0 121a585c9af3697901b24745bf64254f
-+       Un `Environment` es `Findable`, así que un `Path` puede resolverse en relación con él
-+       allí donde una biblioteca de sistema de ficheros lo ofrezca.
++       Un `Environment` es un valor contextual, así que un `Path` puede resolverse en relación
++       con él allí donde una biblioteca de sistema de ficheros lo ofrezca.
+
+@ 0 1 0 19c8032ab9427fab1e8c59b73a5ed5f5
++ entry .System   las propiedades del sistema, como valor contextual, y la plataforma y la máquina que se leen de ellas
+
+@ 0 3 0 07544cdbacd5a75a0c0596b67150e8ba
++       Un `System` también responde por su máquina: `System.processors`, `System.hostname` y
++       `System.load`. `javaBaseSystem` pregunta a la plataforma; un `System` que no dice nada de
++       ellos tiene un procesador, ningún nombre de host y ninguna carga media.
+
+@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
++   entry .os   el sistema operativo en ejecución, decodificado de la propiedad `os.name`
++   entry .processors   cuántos procesadores puede usar el programa, según el `System` del ámbito
++   entry .load   la carga media del último minuto, o `Unset` cuando el `System` no conoce ninguna
++       La media, durante el último minuto, de cuántos procesos estaban en ejecución o esperando
++       a ejecutarse. `javaBaseSystem` no tiene ninguna en una plataforma que no la lleva, como
++       Windows, ni en Scala.js o WASI.
++   entry .hostname   el nombre por el que se conoce a la máquina, como un tipo que representa un nombre de host, o `Unset`
++       El argumento de tipo es cualquier tipo `Instantiable across Hostnames from Text`, que es
++       lo que convierte el nombre en él, y puede rechazarlo. El `Hostname` de Urticose es uno,
++       mediante una importación:
++       ```scala
++       import soundness.*
++       import hostnameInterfaces.soundnessHostname
++       import strategies.throwUnsafely
++       import systems.javaBaseSystem
++       val host: Optional[Hostname] = System.hostname[Hostname]
++       val processors: Int = System.processors
++       val load: Optional[Double] = System.load
++       ```
++   entry #processors   cuántos procesadores puede usar el programa: `1` salvo que el sistema diga otra cosa
++   entry #hostname   el nombre por el que se conoce a la máquina, como texto: `Unset` salvo que el sistema diga otra cosa
++   entry #load   la carga media del último minuto: `Unset` salvo que el sistema diga otra cosa
++       `System.os` lee `os.name` del `System` del ámbito y lo decodifica como `Os`, de modo que
++       un programa compara con `Os.MacOs` en lugar de con las muchas grafías que adopta la
++       propiedad. Si la propiedad no está definida, entra en pánico en lugar de lanzar un error,
++       como hacen las lecturas tipadas de propiedades; una comprobación permisiva es
++       `system(t"os.name").let(_.as[Os])`.
++   entry .architecture   la arquitectura del procesador en ejecución, decodificada de la propiedad `os.arch`
++       `System.architecture` lee `os.arch` y lo decodifica como `Architecture`: `Arm(64)` para
++       `aarch64` o `arm64`. Entra en pánico si la propiedad no está definida.
++   entry .properties   la raíz de la ruta de nombre separado por puntos con que se lee una propiedad
+
+@ 0 8 0 10c91aa33dd7cd90047389a310523197
++   entry .javaBaseSystem   las propiedades de la JVM, de `java.lang.System.getProperty`, y la máquina tal como la ve la plataforma
++       El número de procesadores es el del runtime (`1` en Scala.js). El nombre de host y la
++       carga media se piden a la JVM (`InetAddress` y `java.lang.management`) o, en Scala
++       Native, a la biblioteca de C; ninguno de los dos se conoce en Scala.js ni en WASI.
++   entry .emptySystem   un sistema que no define ninguna propiedad
++       Para una prueba que no debe depender de la JVM en que se ejecuta: toda lectura es
++       `Unset`, así que toda lectura tipada lanza `System.Property.Error` o, para las propiedades
++       estándar de tipo fijo, entra en pánico.

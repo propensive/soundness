@@ -1,0 +1,295 @@
+jiku 2 language
+
+@ 0 10 0 0b1fb79c31d106480b6285926cdbc10f
++     - un **ejecutivo** de `executives`: `directExecutive` ejecuta el cuerpo una vez y espera un
++       `Exit`; `completionsExecutive` espera una `Execution` y responde además a las peticiones de
++       compleción, de ayuda y `{admin}`;
++     - un **intérprete** de `interpreters`: `posixInterpreter` lee opciones `--long` y `-s`,
++       `posixClusteringInterpreter` lee además `-abc` como `-a -b -c`, los dos voraces dan a
++       una opción todas las palabras hasta la opción siguiente, y `simpleInterpreter` trata
++       cada argumento como un operando;
++     - un **backstop** de `backstops`, que convierte una excepción que escapa del cuerpo en un
++       estado de salida: `genericErrorMessageBackstop`, `exceptionMessageBackstop`,
++       `stackTraceBackstop` o `silentBackstop`.
+
+@ 0 75 0 02d823dc284a87921879aec042dd955e
++   entry .prepare   reinicia el buzón de `{admin} await`: borra los mensajes registrados y arma un disparador nuevo
++       Lo llama el ejecutivo de compleciones antes de esperar; el buzón es global para el proceso,
++       así que se atiende un `await` cada vez.
++   entry .log   añade un mensaje al buzón de `{admin} await`
++       Una aplicación que se ejecuta como demonio puede registrar aquí líneas de diagnóstico; la
++       siguiente invocación de `{admin} await` las imprime cuando se dispara `done`.
++   entry .done   libera un `{admin} await` pendiente
++   entry .await   espera hasta diez segundos a `done` y después devuelve en orden los mensajes registrados
++       Necesita un `Monitor` en el ámbito. Agotar el tiempo de espera no es un error: se devuelve lo
++       que se haya registrado.
++   entry #arguments   los argumentos de esta invocación, cada uno un `Argument` con su posición
++       Para una `Completion`, son los argumentos que siguen al nombre del comando, tal como los
++       tokenizó la shell; `Completion#fullArguments` conserva la petición `{completions}` en bruto.
++   entry #environment   las variables de entorno de la invocación
++       Con un demonio, este es el entorno del *cliente*, no el de la JVM residente, por eso
++       `Completions.install` y `Manpages.install` toman su `Environment` del `Cli` y no de
++       `environments.javaBaseEnvironment`.
++   entry #workingDirectory   el directorio desde el que se ejecutó el comando
++   entry #proceed   si debe ejecutarse siquiera el propio cuerpo de la aplicación
++       `false` cuando el ejecutivo ya ha atendido él mismo la invocación —los subcomandos `{admin}`
++       del ejecutivo de compleciones— y `true` para una ejecución ordinaria.
++   entry #login   el usuario que ejecutó el comando: un `Login` con el nombre de usuario y, si se conoce, el `UserId`
++   entry #register   registra que el código consultó una opción, con el `Discoverable` y el marcador de posición de su operando
++       Toda lectura de un `Flag` o de un `Setting` llama a esto, así que una opción que el programa
++       comprueba es una opción que ofrece una `Completion`. Una opción declarada con
++       `secret = true` se consulta pero nunca se ofrece. Todo `Cli` conserva la opción, y si su
++       tipo toma un valor (lo hace cuando `operand` nombra uno), que es como `#operands`
++       distingue los valores de una opción de los operandos que los siguen; una redefinición
++       llama a `super.register`.
++   entry #record   registra los estados de salida que puede devolver un bloque `execute`
++       Lo llama `execute` con la lista `Status.Admissible` reificada a partir del tipo del
++       resultado del bloque, así que una `Completion` y una sonda de `Help` conocen los estados sin
++       ejecutar el bloque.
++   entry #present   registra que una opción se especificó en la línea de comandos
++       Una `Completion` lo usa para dejar de ofrecer una opción no repetible que ya está presente.
++   entry #demand   registra que una opción es obligatoria, y si se dio
++       Los requisitos se acumulan, nunca fallan de inmediato: una `Invocation` reúne las opciones
++       que faltan para que `execute` las notifique juntas, y una `Completion` anota la
++       obligatoriedad para la ayuda mientras sigue ofreciendo sugerencias, ya que completar un
++       comando cuyas opciones obligatorias aún no están todas presentes es el caso habitual.
++   entry #fault   registra que una opción se dio pero su operando no pudo decodificarse, con el motivo
++       Como con `#demand`, los fallos se acumulan para que `execute` los notifique juntos, y nunca
++       impiden las compleciones. `Flag#validate` es lo que lo llama.
++   entry #locate   los argumentos de operando que toma una opción, o `Unset` si la opción no se dio en absoluto
++       Distingue una opción presente con un operando mal formado de una que falta, lo cual necesita
++       `Flag#validate`; por defecto es `Unset` en el trait, y ambas implementaciones delegan en el
++       `Interpreter`, que da las palabras que toma la opción y ninguna más.
++   entry #operands   los argumentos, de entre los dados, que no son ni una opción ni el valor de una opción
++       Lo que pide la extensión `operands`. Ambas implementaciones preguntan al `Interpreter`,
++       diciéndole lo que toma cada opción registrada; una opción que nunca se registró no toma
++       nada. En el trait, todo argumento dado es un operando.
++   entry #explain   adjunta un párrafo de ayuda a la sección del subcomando actual
++       La función `update` recibe la explicación anterior como valor contextual con nombre
++       (`prior`) y devuelve la nueva; el `explain` de nivel superior es la manera habitual de
++       llamarlo. Solo lo registra una `Completion`, para la cabecera de compleción de zsh y para la
++       ayuda.
++   entry #matched   registra que un `Subcommand` coincidió con un argumento durante el despacho
++   entry #matches   los nombres de subcomando que han coincidido hasta el momento, como una serie contigua desde el primer argumento
++       En una `Invocation`, las coincidencias registradas se deduplican y se cortan en el primer
++       hueco, así que una coincidencia con un argumento posterior por sí sola no puede fabricar un
++       prefijo falso; el resultado es la ruta que toma `Help#local` para encontrar la sección del
++       subcomando actual.
++   entry #trap   instala un manejador de señales para el resto de la invocación
++       Recibe una `PartialFunction[Signal, Signal.Response]`; `#dispatchSignal` consulta los
++       manejadores empezando por el más reciente, y uno que responde `Signal.Response.Defer` pasa la
++       señal al siguiente. Un manejador coincide con una `Signal`, así que un caso se escribe
++       `case Signal(Interrupt.Int, _, _, _) => …`. El `trap` de nivel superior es la misma llamada
++       sobre el `Cli` que está en el ámbito.
++   entry #dispatchSignal   encamina una señal a través de los manejadores instalados, empezando por el más reciente
++       Devuelve la primera `Signal.Response` decidida, o `Signal.Response.Reject` cuando ningún
++       manejador reclama la señal. `application` conecta con esto cada `UnixSignal` solicitada.
++   entry #parameter   lee el operando de una opción a través del `Interpreter`, como un `Optional` del tipo del operando
++       Abstracto: tanto `Invocation` como `Completion` lo resuelven mediante el `read` del
++       intérprete, que registra la opción por el camino. `Flag#apply` y compañía son la fachada
++       tipada de esto.
++   entry #suggest   ofrece sugerencias para un argumento en el cursor
++       No hace nada salvo en una `Completion`, donde registra los candidatos si el argumento es el
++       que se está completando. `Argument#suggest` calcula el prefijo y el sufijo para el formato
++       del argumento y llama a esto.
+
+@ 0 10 0 1431fdfb9faf17711e2bf506203e06fa
++       `application` construye uno a partir de `ProcessHandle.current`; un demonio suministra el
++       suyo. `Completions.install` usa `#script` como el nombre de comando que completan los
++       scripts de compleción y `#executable` para comprobar que el comando que hay en el `PATH` es
++       este programa. Se pasa como una capacidad rastreada (`Entrypoint^`).
++   entry #script   el nombre con el que se invoca el comando, que completan los scripts de compleción
++   entry #executable   la ruta del ejecutable en ejecución
++   entry #retire   pide al proceso que atiende esta invocación que termine cuando acabe su trabajo
++       Un demonio deja de aceptar invocaciones, deja que terminen las que están en curso y sale; el
++       valor por defecto no hace nada, para un proceso que de todos modos termina con su
++       invocación. El `{admin} shutdown` del ejecutivo de compleciones lo llama.
+
+@ 0 1 0 10ed69b300a5af2314194382c1554365
++ entry .operands   los argumentos de una lista que no son ni una opción ni el valor de una
+
+% 1 1 0 1b7e7b4e304d7fb202e6ec5bc9b8c25d
+
+@ 0 6 0 0042cd41763e152c1fc03300b9cc6b8a
++       Una extensión sobre `List[Argument]`, normalmente los argumentos que siguen a un subcomando. Qué
++       palabras son valores de una opción depende de lo que tome esa opción, lo cual solo se sabe de una
++       opción que se ha leído o registrado: un `Switch` no toma ninguna, una opción toma una palabra, y
++       una opción `variadic`, todas las palabras hasta la opción siguiente. Por eso un comando lee
++       primero sus opciones, y después pide sus operandos. Una opción que no se ha leído no toma nada, y
++       las palabras que la siguen son operandos; toda palabra tras un `--` aislado es un operando.
+
+% 2 6 0 1011c80c0b51cab20a7c89e032e64a0e
+
+% 0 3 0 15a2e6f6f635293205c64c8b103a2009
+
+% 0 8 0 0104fbc3e2cee50f178faaa5c2f5f70d
+
+% 0 3 0 1199ca3545b5ec1b0f0ba66446710dcc
+
+@ 0 4 0 108ef23106ba5b77032354831c3ef704
++       Tanto `run --fail-fast Lear` como `run --limit 10 Lear` imprimen `Lear`. Los operandos
++       son `Argument`, cada uno con su posición, así que una compleción puede hacer `suggest`
++       para uno tal como lo lee una invocación. Lo que toma una opción lo decide el
++       `Interpreter` (`Interpreter#uptake`): los intérpretes voraces dejan menos operandos.
+
+% 1 1 0 0a19dc87663120f01e608a62b5af69cd
+
+% 1 1 0 1333930b9cba631c1e421fa66cc16068
+
+% 1 1 0 0c78df69cf4f34440172696e551612d1
+
+@ 0 19 0 066f85784daeda4001c5369665fc3aa2
++   entry #positional   las palabras anteriores a la primera opción
++   entry #parameters   cada palabra de opción, en su formato, asociada a las palabras de operando que la siguieron
++   entry #postpositional   las palabras tras un `--` aislado, que nunca se leen como opciones
++   entry #focus   la opción a la que pertenece el cursor, si se trata de una petición de compleción
++   entry #at   todas las palabras que siguen a una opción, o `Nil` si está ausente o no tiene ninguna
++   entry #locate   los argumentos de operando de una opción, o `Unset` si la opción no se dio
++       Los operandos de la primera aparición de la opción o, para una opción declarada
++       `repeatable`, de todas las apariciones en el orden de la línea de comandos. De cada
++       aparición son un valor unido a la opción (`--key=value`) y tantas de las palabras
++       sueltas que la siguen como permita `uptake`, que son todas para `Unset`, el valor por
++       defecto. A diferencia de
++       `#at`, una opción ausente (`Unset`) se distingue de una presente sin operandos (`Nil`), lo
++       cual necesita `Flag#validate` para distinguir una opción que falta de una mal formada.
++   entry #operands   los argumentos que no son de ninguna opción, dado cuántas palabras toma cada opción
++       Las palabras anteriores a la primera opción, las palabras que deja cada opción y las
++       palabras tras un `--` aislado, en el orden en que se escribieron. `uptake` responde,
++       para el argumento con el que se escribió una opción, cuántas de las palabras sueltas
++       que lo siguen son sus valores.
++   entry #read   lee los operandos de una opción como un tipo, registrando la opción en el `Cli` al hacerlo
++       Necesita un `Interpretable` para el tipo del operando y un `Discoverable` para sus
++       compleciones; la interpretación se ejecuta bajo `safely`, así que un operando mal formado se
++       lee como `Unset`.
+
+@ 0 7 0 112a7c5c09cbb3fd0521da5af8690255
++       `Flag[Int](t"jobs", aliases = List('j'))` declara una opción; aplicarla lee la opción
++       del `Cli` que está en el ámbito. La declaración lleva todo lo que necesitan la ayuda
++       y las compleciones: el `#name` (un `Text` para `--long`, un `Char` para `-s`), los
++       `#aliases` en cualquiera de las dos formas, si es `#repeatable` o `#variadic`, una
++       `#description` y si es `#secret` (se lee pero nunca se lista). El parámetro de tipo
++       es el tipo del operando, que puede ser cualquier cosa `Interpretable` —cualquier tipo
++       `Decodable in Text` lo es, mediante `Interpretable.decoder`— y por defecto es `Text`.
+
+@ 0 7 0 18aafd9c136593ec1efa45f8ee770599
++   entry .apply   declara una opción: `Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
++       El parámetro de tipo es el tipo del operando, `Text` por defecto (la evidencia `Defaulting`
++       se borra). `name` es un `Text` para una opción larga o un `Char` para una corta; `aliases`
++       puede mezclar ambos; `repeatable = true` permite que la opción aparezca más de una vez, y
++       entonces sus operandos se leen juntos a través de un topic `List`; `secret = true` lee la
++       opción sin listarla ni completarla nunca; `variadic = true` hace que una aparición tome
++       todas las palabras hasta la opción siguiente.
+
+@ 0 56 0 1ee7c2bedfc0120d1f8b8f7fd1abec03
++       El topic `List[Text]` lee `--tag a --tag b` como `List(t"a", t"b")`; el topic
++       `Optional[Int]` lee un operando mal formado como `Unset` en lugar de lanzar un error, que es
++       lo que debe hacer una lectura en el preludio puro (`Interpretable.optionalInt`); un
++       `Flag[Int]` sin más se lee mediante `validate()`.
++   entry .serialize   el nombre de una opción tal como se escribe: `--name` para un `Text`, `-n` para un `Char`
++   entry .showable   muestra una opción en su forma canónica, `--name` o `-n`, como necesita un mensaje de uso
++   entry .inspectable   una representación de depuración con los alias, la repetibilidad, el secreto y la descripción
++   entry #name   el nombre canónico: un `Text` para `--long`, un `Char` para `-s`
++   entry #repeatable   si la opción puede aparecer más de una vez, con sus operandos leídos juntos
++   entry #aliases   los otros nombres a los que responde la opción, largos o cortos
++   entry #description   el texto de ayuda, que muestran la ayuda, las páginas de manual y las shells que muestran descripciones
++   entry #secret   si la opción se lee pero nunca se lista, se completa ni se documenta
++   entry #variadic   si una aparición de la opción toma todas las palabras hasta la opción siguiente
++       Una opción a la que se dan varios valores es una de dos cosas, o ambas. Una opción
++       `repeatable` aparece una vez por cada uno, y toma una palabra cada vez
++       (`--tag a --tag b`); una opción `variadic` toma todas las palabras que la siguen, hasta
++       la opción siguiente o `--` (`--files a b c`). Una opción que no es ni lo uno ni lo otro
++       toma una palabra, y las palabras que vienen después son operandos. Esto es lo que la
++       opción es: el `Interpreter` del ámbito decide lo que se hace con ello.
++   entry #apply   lee la opción: su valor `Optional` con `Effectful` en el ámbito, un descriptor `Prospective` sin él
++       Registra la opción en el `Cli`, con el `Discoverable` que está en el ámbito para el tipo de
++       su operando (`Discoverable.noSuggestions` por defecto) y el nombre de operando que da su
++       `Interpretable`. Necesita un `Cli`, un `Interpreter` y el `Interpretable` del topic; la
++       interpretación se ejecuta bajo `safely`, así que aquí un operando mal formado es `Unset`
++       (usa `#validate` para notificarlo). Es un método `transparent inline`: véase la trampa en la
++       descripción de `Flag`.
++   entry #require   lee la opción como obligatoria: el valor con `Effectful`, un descriptor `Requisite` sin él
++       En el preludio, una opción ausente nunca falla de inmediato: se registra con `Cli#demand`, y
++       `execute` notifica juntos todos los requisitos ausentes, sale con el estado 2 y nunca
++       ejecuta su bloque, por eso `Requisite#apply` dentro del bloque es incondicional. Con
++       `Effectful` en el ámbito, una opción ausente lanza enseguida un `Flag.Error` `Missing`, para
++       que lo notifique el backstop.
++   entry #validate   lee la opción como obligatoria y comprueba que su operando se decodifica, acumulando o lanzando los fallos
++       Como `#require`, y además interpreta el operando con el `Interpretable` del topic, convocado
++       en el lugar de la llamada sobre la `Tactic` a través de la cual pueda lanzar su
++       decodificación, así que no hace falta ninguna táctica donde se llama. En el preludio, una
++       opción presente pero mal formada se registra con `Cli#fault`, con el propio mensaje del
++       decodificador, o _a value is required but none was given_ / _the value is not valid_
++       cuando este no da ninguno; `execute` las imprime bajo
++       _The following options were given invalid values_. Con `Effectful`, una opción ausente lanza
++       un `Flag.Error` `Missing` y una mal formada un `Flag.Error` `Invalid`. A diferencia de
++       `#apply`, así es como se lee un `Flag[Int]` cuyo decodificador lanza errores.
++   entry #select   restringe la opción a una lista de valores posibles, ofreciéndolos como compleciones y leyendo el elegido
++       `flag.select(options)` necesita que el topic sea `Suggestible`; la sugerencia de cada valor
++       se ofrece como valor de operando, y el operando se lee comparando su texto con ellos. Se
++       resuelve como lo hace `#apply`.
++   entry #present   si se dio la opción, leído directamente sin el despacho inline
++       Registra la opción como lo hace `#apply`. Es el lector que se usa dentro de un
++       `inline def`, donde `flag().present` no es fiable.
++   entry #value   el valor `Optional` de la opción, leído directamente; necesita `Effectful`
++       Registra la opción como lo hace `#apply`. Es el lector que se usa dentro de un `inline def`
++       que se ejecuta bajo `Effectful`.
++   entry #suggest   registra la opción en el `Cli` con el `Discoverable` que está en el ámbito, sin leerla
++   entry #matches   si el texto aplicado de un argumento nombra esta opción, por su nombre o por un alias
++       `--name` coincide con un nombre `Text`, `-n` con un nombre `Char`; el formato del argumento
++       decide qué trozo de la palabra se compara.
++   entry .Error   lo lanzan `#require` o `#validate` dentro de `execute`, donde el fallo de una opción ya no puede acumularse
+
+@ 0 20 0 0a6edb4cc885be860d094f7b7abacfac
++   entry #Topic   la forma interpretada de los argumentos
++   entry #interpret   interpreta los argumentos en el tema
++   entry #focus   la opción a la que pertenece el cursor en una petición de compleción, si la hay
++   entry #find   todas las palabras que siguen a una opción, o `Nil`
++   entry #uptake   cuántas de las palabras sueltas que siguen a una opción son sus valores, o `Unset` para todas
++       La opción dice lo que es, y `valued` si su tipo toma siquiera un valor. El valor por
++       defecto es la lectura tal como se declaró: nada para un conmutador, todas las palabras
++       hasta la opción siguiente para una opción `variadic`, y una palabra para cualquier
++       otra. Un valor unido a su opción (`--key=value`) es de la opción diga esto lo que diga,
++       y cuenta para ello. Un intérprete que lo redefine cambia lo que toma cada opción de una
++       aplicación, como hacen los intérpretes voraces.
++   entry #operands   los argumentos que no son ni una opción ni el valor de una
++       `uptake` responde, para el argumento con el que se escribió una opción, cuántas de las
++       palabras sueltas que lo siguen son sus valores. Un `Cli` lo proporciona a partir de las
++       opciones que se han registrado y del `#uptake` de este intérprete.
++   entry #locate   los argumentos de operando que toma una opción, o `Unset` si no se dio la opción
++       Vale `Unset` por defecto para los intérpretes que no pueden hacer la distinción; los
++       intérpretes POSIX lo redefinen, y eso es lo que permite a `Flag#validate` distinguir
++       una opción ausente de una mal formada. `valued` es si el tipo de la opción toma un valor.
++   entry #read   lee los operandos de una opción como un tipo y registra la opción en el `Cli`
+
+@ 0 6 0 0b275f15e6c1d16c075bdaf0d3ccdd2b
++       Los cuatro intérpretes POSIX leen `--long`, `-s`, `--long=value` y `--long value`, y tratan
++       todo lo que sigue a un `--` aislado como pospuesto. Difieren de dos maneras: en cómo se lee
++       una opción corta de más de una letra, y en lo que toma una opción de las palabras que la
++       siguen. Los dos primeros dan a cada opción lo que declara (ninguna para un `Switch`, una
++       palabra, o todas las palabras para una opción `variadic`) y dejan el resto como operandos; los
++       dos voraces dan a una opción que toma un valor todas las palabras hasta la opción siguiente.
+
+@ 0 16 0 008ae62e9ed6078a0d81ca5d308f0f25
++   entry .posixInterpreter   opciones `--long` y `-s`; `-abc` es la opción `-a` con el operando `bc`
++       El intérprete que elige `Application`. Una opción corta con texto pegado, como en
++       `-j4`, lee el texto como su operando.
++   entry .posixClusteringInterpreter   como `posixInterpreter`, pero `-abc` es `-a -b -c`, y la última letra toma el operando
++       Una opción corta de dos caracteres no cambia; una opción larga nunca se trata como un
++       grupo. Completar dentro de un grupo lo amplía, de modo que elegir `-c` en `-ab` da
++       `-abc`.
++   entry .posixGreedyInterpreter   como `posixInterpreter`, con una opción que toma un valor tomando todas las palabras hasta la opción siguiente
++       Se haya declarado la opción como se haya declarado: `--limit 10 Lear` da a `--limit`
++       ambas palabras, y no deja ningún operando. Un `Switch` sigue sin tomar nada. Así se
++       leía toda opción antes de que una opción pudiera decir lo que toma, y conviene a un
++       programa cuyos operandos van todos antes de sus opciones.
++   entry .posixGreedyClusteringInterpreter   como `posixClusteringInterpreter`, con una opción que toma un valor tomando todas las palabras hasta la opción siguiente
++       La última letra de un grupo toma las palabras que la siguen.
++   entry .simpleInterpreter   todo argumento es un operando: no se lee ninguna opción, y toda opción se lee como `Unset`
++       Para un programa que trata sus palabras por sí mismo; `focus` y `locate` no dan nada,
++       así que ninguna opción se completa.
+
+@ 0 4 0 0a183e9bb8ecefd310a9a7ba0028649a
++       Lo que `shell.tmux()` entrega a su bloque. Las teclas se envían con `tmux send-keys`,
++       que interpreta los nombres de tecla propios de tmux, y la pantalla se lee con
++       `tmux capture-pane`; cada uno es un subproceso, así que este backend es lento, y existe
++       para comprobar la representación de yossarian contra la de otro emulador.

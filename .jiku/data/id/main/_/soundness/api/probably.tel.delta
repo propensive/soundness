@@ -1,0 +1,271 @@
+jiku 2 language
+
+@ 0 8 0 13a85b6c14b1ad36077f2c1ce96387ae
++     Sebuah `Suite` **bukan kelas main** dan tes-tesnya tidak memiliki `main`: plugin kompiler
++     milik Probably (`IndexPlugin`, di jar `probably.plugin`) mencantumkan setiap objek `Suite`
++     di `META-INF/services/probably.Suite`, dan setiap tes di `META-INF/probably/tests`, saat
++     semuanya dikompilasi, dan runner `fume` menemukan suite dari indeks-indeks
++     itu pada classpath yang telah dibangun, menjalankan masing-masing melalui `Suite#invoke`
++     dengan sebuah sink peristiwa, dan menampilkan `TestEvent`-nya. Komponen `events` membawanya
++     melintasi batas classloader sebagai frame BinTEL berawalan panjang (`Streamer`), atau keluar
++     dari JVM terpisah (`Standalone`). Repositori yang menginginkan titik masuk `java` biasa
++     untuk CI menulis `Suite.main(arguments, Tests)`, yang mencetak satu baris per tes yang
++     selesai dan keluar dengan status suite-suite itu.
+
+@ 0 17 0 026d6ff87a974290124f3b0af76cb58b
++     Pustaka ini memiliki tujuh komponen. `probably.core` (JVM, Scala.js, dan Scala Native) memuat
++     segalanya kecuali `Suite` dan format transmisi; `probably.cli` menambahkan `Suite`;
++     `probably.events` menambahkan `Streamer` dan `Standalone`, framing BinTEL untuk stream
++     peristiwa bagi host; `probably.diagnosis` (hanya JVM) menambahkan `Dissector`, mesin yang
++     mendiagnosis asersi yang gagal, dan bersamanya dependensi pada kompiler; `probably.coverage`
++     serta `probably.instrument` memuat `Coverage` dan `Instrumenter`, yang dipakai host untuk
++     menghitung apa yang dijangkau setiap tes; dan `probably.plugin` (hanya JVM) adalah plugin
++     kompiler, `IndexPlugin`, yang dibangun terhadap kompiler dan diterbitkan sebagai artefak
++     mandiri, karena sebuah jar `-Xplugin:` mendeklarasikan tepat satu plugin. `Entry`,
++     `ReportLine`, `Selection`, `Standalone`, `TestEvent`, dan `TestsMap` tidak diekspor ke payung
++     `soundness`, dan diimpor dari `probably` berdasarkan nama. Begitu pula `probably.Tag`, yang
++     namanya di sana adalah tag HTML milik honeycomb: tulis `probably.Tag` ketika tipe itu harus
++     dinamai (tag biasanya ditulis sebagai literal `n"…"`). Kosakata pemeriksaan hypotenuse —
++     `===`, `!==`, `+/-`, `±`, `Checkable`, dan `Tolerance` — diekspor ulang di sini agar `import
++     probably.*` tetap menyediakannya. Paket pilihan `harnesses` dan `decimalizers` memuat given
++     yang diimpor berdasarkan nama, karena `import probably.*` tidak mengimpor given.
+
+@ 0 7 0 05d682466e8569140563772ce5e7f931
++       Tes yang dibuat sebuah program sambil berjalan — satu per berkas dari korpus kesesuaian —
++       atau tes yang dijalankan pada `Runner` milik pemanggil sendiri, di luar suite mana pun,
++       dideklarasikan di dalam blok `impromptu`. Di dalamnya `test`, `suite`, dan sisanya
++       bekerja seperti biasa, diatribusikan pada posisi `Testable` di sekitarnya jika ada
++       (`Testable.detached` jika tidak), tetapi topik `Testable`-nya adalah `Impromptu`,
++       sehingga plugin kompiler tidak menyertakannya dalam indeks tes yang ditulisnya, dan
++       sebuah host baru mengetahuinya saat tes-tes itu berjalan.
+
+@ 0 6 0 1c1e98bd1c426ff9136257a3d9642b8f
++       Sebuah `Suite` adalah unit yang dijalankan host. Ia adalah `object` yang memperluas
++       `Suite(id, title)` atau `Suite(title)` yang badan `#run`-nya mendeklarasikan tes, dan ia
++       **bukan kelas main**: plugin kompiler mencatat setiap objek `Suite` di indeks
++       `META-INF/services/probably.Suite` milik jar, dan runner fume menemukan suite di sana,
++       menjalankan masing-masing melalui `#invoke` dengan sebuah sink peristiwa, dan menampilkan
++       stream `TestEvent`. Suite itu sendiri tidak menampilkan apa pun.
+
+@ 0 7 0 16c004199fcf331409e29ac4179456f4
++       Setiap deklarasi `test` dan `suite` menerima `Testable` sebagai parameter kontekstual,
++       yang menyatakan tempat tes itu berada; `#Topic`-nya menyatakannya secara **statis**: id
++       literal dari `Suite` yang menjadi sasaran deklarasi tes itu (`Testable of "parser"`), yang
++       diteruskan oleh setiap grup `suite` di dalamnya; `Derived` untuk suite yang id-nya
++       diturunkan dari judulnya; atau `Impromptu` untuk tes yang hanya diketahui dengan
++       menjalankannya. Karena itu kompiler menolak tes yang tidak berada di mana pun, dan plugin
++       kompiler, yang membaca topik dari setiap deklarasi yang dikompilasinya, mencantumkan
++       tes setiap suite tanpa menjalankan apa pun.
+
+@ 0 5 0 1bf79d8f97f9925f09998e950814d182
++         Sebuah `Test.Id` adalah apa yang dikembalikan `test(m"…")` sebelum badan diberikan, dan
++         menjadi kunci setiap baris laporan, peristiwa, dan seleksi. `#id`-nya adalah enam digit
++         heksadesimal yang dihitung dari **teks** nama tes dan nama suite-suitenya saja, sehingga
++         host yang membaca indeks plugin kompiler sampai pada id yang sama tanpa membangun
++         tesnya. Id ini bersifat `Comparable` secara leksikografis berdasarkan path id dari akar.
+
+@ 0 1 0 1011feed8994ae721acf1440abdfa5e5
++ entry .IndexPlugin   plugin kompiler yang menulis indeks suite dan indeks tes
+
+% 1 1 0 0653c655cee80b7b176b9400bdf1cc45
+
+@ 0 3 0 09d91b9e9bfd84791d597da172e40da4
++       Saat setiap modul dikompilasi, plugin ini menelusuri pohon bertipe dan menulis dua indeks
++       ke direktori output modul, sehingga sebuah perkakas kelak dapat mengetahui tes apa saja
++       yang dimiliki sebuah classpath tanpa memuat atau menjalankan apa pun darinya:
+
+@ 0 7 0 13ae4a5430c1903a018fc3dd55d1539f
++       - `META-INF/services/probably.Suite` — setiap objek `Suite`, dalam tata letak standar
++         `ServiceLoader`. Suite tidak memiliki kelas main: test runner fume menemukan suite
++         hanya dari indeks ini, sehingga modul tes yang dikompilasi tanpa plugin ini tidak
++         memiliki tes yang dapat dijalankan.
++       - `META-INF/probably/tests/<source>-<hash>` — satu berkas per sumber, yang mendaftar setiap
++         tes, grup, dan suite, tempatnya dalam hierarki, jenis, moniker, tag, dan barisnya,
++         sehingga sebuah runner dapat mendaftar dan memilih tes tanpa menjalankan suite.
+
+@ 0 9 0 0fbfd7e6b401748e07ee2526efdd6088
++       Ini adalah `StandardPlugin` bernama `probably`, yang memasang satu fase, `IndexPhase`. Ia
++       diaktifkan dengan memberikan jar `probably.plugin` kepada kompiler sebagai
++       `-Xplugin:<path to the jar>`, tidak menerima opsi, dan tidak melakukan apa pun kecuali
++       `Suite` ada di classpath kompilasi. Ia hanya menulis ke output berupa direktori;
++       mengompilasi langsung ke JAR tidak menulis indeks. Kompilasinya aman secara inkremental:
++       entri yang disumbangkan sumber-sumber yang dikompilasi ulang diganti, entri dari setiap
++       sumber lain dipertahankan, dan setiap berkas ditulis ke berkas sementara unik di
++       sampingnya lalu dipindahkan ke tempatnya secara atomik, sehingga kompilasi-kompilasi
++       konkuren ke direktori yang sama tidak saling merusak.
+
+@ 0 3 0 13d02308e1b243d2007b1b9fbb2054bc
++       Karena setiap modul menulis fragmen indeks suite-nya sendiri, build yang menggabungkan
++       modul-modul ke dalam satu JAR (assembly, fat jar) harus menggabungkan berkas-berkas di
++       bawah `META-INF/services/` alih-alih hanya menyimpan salah satunya.
+
+% 0 1 0 0a732d9483ccea3416229ab36f6d7795
+
+% 1 1 0 0fbfcde1f6533b31092fd9e3001e49ea
+
+@ 0 1 0 01ec6920c1ef7f0408da6d927f1b01e4
++   entry #name   nama plugin: `probably`
+
+@ 0 1 0 066d23e5366edc1f187100b2dd57e91f
++ entry .IndexPhase   fase plugin yang mengumpulkan suite dan tes serta menulis indeksnya
+
+% 1 1 0 1fce0acba69faafc0818ca600ebf0f58
+
+@ 0 2 0 1a76feb8273541580a0f82a30880b3ec
++       Berjalan setelah `typer` dan sebelum `pickler`, atas
++       semua unit kompilasi sebuah run sekaligus. Ia mencatat:
+
+@ 0 1 0 1bfd7e171b4a2bc313821bed8b532a52
++       - setiap `object` tingkat atas atau bersarang dalam objek yang memperluas `Suite`, ke
+
+% 0 1 0 0e817125b9d4b1a21dec302c9f0c8c19
+
+@ 0 1 0 02462cfbe063f3ec105813206e95afb1
++       - tes-tes setiap sumber, melalui `TestsIndex`, ke `META-INF/probably/tests`.
+
+@ 0 2 0 090dd24c0d175b4e124df66cfb7ff6f9
++       Lalu ia menggabungkan apa yang ditemukannya ke direktori output dengan `IndexWriter`. Fase
++       ini juga dapat melaporkan dua galat kompilasi saat mengindeks tes: _the suite id "…" must be a
+
+% 0 1 0 031dc51e9f3c5c1b179599f6892319b2
+
+@ 0 4 0 1bbb045de5f825c715571dbd78797905
++       command line_, untuk suite yang `Topic`-nya bukan identifier semacam itu, dan _this Testable
++       has no topic, so a test declared in this method would not be declared for it_, untuk
++       metode yang menerima `Testable` yang `Topic`-nya tidak tetap (tulis `Testable of "<suite>"`,
++       atau `Testable of topic` untuk parameter tipe `topic <: Label`).
+
+% 0 1 0 122ae7daf2bbd36905804de81530445a
+
+% 0 1 0 179c7a6fd0385fee1e96c22d49e1808e
+
+@ 0 1 0 13c364d47d9ddb531d84acc78915d884
++   entry #phaseName   nama fase: `probablyIndex`
+
+@ 0 1 0 03fa010dbd9f55911dd805f08f48016c
++ entry .IndexWriter   menggabungkan entri yang dikumpulkan plugin ke dalam berkas-berkas indeks di direktori output
+
+% 1 1 0 1ccec2d9096924680555596cd71e0963
+
+% 2 1 0 1b3733977a19fe8d0f22148d829b357e
+
+@ 0 15 0 0cefe54e75af0bc9043a12f140a412cc
++       Bukan untuk dipakai langsung. Indeks suite adalah serangkaian blok, satu per berkas sumber,
++       masing-masing berkepala `# source: <path>` dan diikuti satu nama berkualifikasi penuh per baris.
++       Penggabungan membuang blok sumber-sumber yang dikompilasi ulang, mempertahankan yang lain sesuai
++       urutannya, dan menambahkan yang baru, lalu menulis berkas sementara unik di samping target dan
++       memindahkannya ke tempatnya secara atomik. Dengan output JAR, tidak ada yang ditulis.
++   entry .Entry   satu suite yang tercatat dan berkas sumber yang mendeklarasikannya
++     entry #fqn          nama berkualifikasi penuh suite itu
++     entry #sourceFile   path berkas sumber yang mendeklarasikannya
++   entry .mergeSuites   menggabungkan suite yang terkumpul ke `META-INF/services/probably.Suite`
++       Dilewati sepenuhnya bila kompilasi tidak menemukan suite, dan berkas sebelumnya dibiarkan apa adanya.
++   entry .writeTests    menulis indeks tes setiap sumber ke `META-INF/probably/tests`
++       Satu berkas per sumber, dinamai dari nama berkas sumber dan enam byte pertama SHA-256
++       dari path-nya, sehingga tidak ada dua modul sebuah assembly yang menulis berkas yang sama,
++       dan dikepalai digest teks sumber yang diberikan kepadanya bersama baris-barisnya. Sumber
++       yang kini tidak mendeklarasikan tes dihapus berkasnya.
+
+@ 0 1 0 16cac821fffbe3d2110b4e4c73465489
++ entry .TestsIndex   indeks statis tes: baris-baris yang ditulis plugin, dan record asal penulisannya
+
+% 1 1 0 08217ceffd58c68a1c0998b469c6bcd8
+
+@ 0 8 0 15587ea55e3da5751f3953169cc375cc
++       Format ini dibaca oleh test runner seperti fume. Setiap berkas diawali tiga baris, `# probably
++       tests <version>`, `# source: <path>`, dan `# digest: <hex>`, diikuti baris-baris berpemisah
++       tab dari enam jenis — `suite`, `group`, `test`, `nest`, `call`, dan `open` — yang menempatkan
++       setiap deklarasi tes dalam hierarki suite-nya menurut `Testable` yang dipilih kompiler
++       untuknya, bukan menurut letaknya di sumber. Tes yang dideklarasikan di dalam blok `impromptu`
++       ditinggalkan, dan baris `open` menandai tempat itu memiliki lebih banyak tes daripada yang
++       terdaftar. Garis miring terbalik, tab, dan baris baru dalam sebuah field di-escape dengan
++       garis miring terbalik, dan `\*` mewakili bagian nama yang baru diketahui saat runtime.
+
+@ 0 4 0 1d0e45496b5677aa1be837ecde1d2c43
++       Digest itu adalah digest BLAKE3 dari teks sumber sebagai UTF-8, dalam 64 digit heksadesimal
++       huruf kecil (`SourceDigest`), sehingga perkakas yang menampilkan tes pada barisnya dapat
++       mengetahui apakah teks yang dimilikinya adalah teks asal baris itu. Versi 3 menambahkannya
++       pada versi 2; pembaca yang melewati baris berawalan `#` dapat membaca keduanya.
+
+@ 0 3 0 05b5a0425060c46e08d2ae67b6994ff2
++       Perkakas yang memiliki pohon bertipe sendiri, terutama presentation compiler, tidak memerlukan
++       berkas-berkas itu: `records` menerapkan aturan yang sama pada sebuah unit kompilasi dan
++       memberikan setiap suite, grup, dan tes sebagai nilai, beserta cakupannya di sumber.
+
+% 0 1 0 0d795b8e1ba516330212677014b34e8c
+
+@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
++   entry .version   versi format indeks, yang ditulis di baris pertama setiap berkas
++   entry .hole      karakter yang dalam sebuah nama mewakili bagian yang baru diketahui saat runtime
++       Substitusi dalam `m"…"`, atau keseluruhan nama yang bukan literal. Ia ditulis
++       `\*` dalam satu baris indeks.
++   entry .index     baris-baris indeks untuk satu unit kompilasi
++       Yang dipanggil fase plugin. Ia melaporkan sebagai galat id suite yang tidak dapat diketik
++       di baris perintah dan `Testable` tanpa topik.
++   entry .records   apa yang dideklarasikan sebuah unit kompilasi bertipe, sesuai urutan penulisannya
++       Untuk perkakas yang bukan plugin itu: unitnya cukup sudah diperiksa tipenya, seperti unit
++       pada kompiler interaktif. Tidak ada yang dilaporkan, dan hasilnya kosong bila Probably tidak
++       ada di classpath kompiler. `Record#line` masing-masing adalah baris yang diberikan `index`.
++   entry .Extent   di mana sebuah deklarasi berada dalam sumbernya
++       Cakupan sebuah tes adalah cakupan aplikasi yang mendeklarasikannya, `test(m"…")`, tanpa
++       badan atau asersinya; cakupan sebuah grup adalah seluruh blok `suite(m"…")`, dan cakupan
++       sebuah suite adalah seluruh kelasnya.
++     entry #start   offset karakter pertamanya dalam teks sumber
++     entry #end     offset karakter setelah karakter terakhirnya
++     entry #line    baris karakter pertamanya, dihitung dari 1
++   entry .Place   di mana sebuah deklarasi berada dalam hierarki suite
++     entry #topic    id suite-nya, bila diketahui di tempat ia ditulis
++     entry #method   metode yang parameter `Testable`-nya menjadi gantungannya, bila ia tidak ditempatkan dari akar sebuah suite
++     entry #path     nama grup-grup di antara akar itu, atau metode itu, dan deklarasi tersebut
++   entry .Record   satu hal yang dideklarasikan sebuah sumber
+
+% 1 1 0 03bbbb011dc5a4da07e258e8c465d8f6
+
+@ 0 36 0 0e1dcf809861d2681a8a68261241fe7f
++         Suite, grup, dan tes masing-masing memiliki `names`, dari judul suite melalui nama
++         grup-grup hingga namanya sendiri, dan sebuah `id`, enam digit heksadesimal yang diberikan
++         `Test.Id#id` untuk nama-nama itu, bila keduanya dapat ditentukan dari sumber ini saja:
++         bila deklarasinya ditempatkan dari akar suite yang dideklarasikan sumber ini, dan tidak
++         ada nama di antaranya yang berlubang. Keduanya adalah milik suite yang dijalankan
++         sendiri; di dalam suite lain yang memanggilnya, keduanya dikepalai milik suite itu.
++     entry #extent   di mana ia berada dalam sumber, kecuali pohonnya berasal dari tempat lain
++     entry #line     baris indeks yang mencatatnya
++     entry .Suite   sebuah objek suite
++       entry #name     nama lengkap kelasnya
++       entry #topic    id-nya, yang diberikan atau diturunkan dari judulnya
++       entry #title    judulnya
++       entry #id       enam digit heksadesimal yang menjadi pengenalnya
++     entry .Group   sebuah blok `suite(…)`
++       entry #place     di mana ia berada
++       entry #name      namanya
++       entry #moniker   monikernya, bila ada
++       entry #names     nama-namanya dari akar, bila diketahui
++       entry #id        enam digit heksadesimal yang menjadi pengenalnya, bila diketahui
++     entry .Test    sebuah tes, benchmark, stress test, atau profil
++       entry #place     di mana ia berada
++       entry #kind      `check`, `bench`, `stress`, atau `profile`
++       entry #name      namanya
++       entry #moniker   monikernya, bila ada
++       entry #tags      tag-tagnya
++       entry #spread    apakah ia dideklarasikan atas sumbu-sumbu, yang sel-selnya hanya dienumerasi oleh sebuah run
++       entry #names     nama-namanya dari akar, bila diketahui
++       entry #id        enam digit heksadesimal yang menjadi pengenalnya, bila diketahui
++     entry .Nest    sebuah suite yang dipanggil dari dalam suite lain
++       entry #place   di mana ia dipanggil
++       entry #suite   nama lengkap kelas suite yang dipanggil
++     entry .Call    pemanggilan metode yang menerima `Testable`, sehingga dapat mendeklarasikan tes di tempat ia dipanggil
++       entry #place    di mana ia dipanggil
++       entry #method   nama lengkap metode itu
++     entry .Open    sebuah blok `impromptu`: tempat dengan lebih banyak tes daripada yang dinyatakan sumber
++       entry #place   di mana ia berada
+
+@ 0 1 0 1022ba369d1e9b0402e2482195b75e91
++ entry .SourceDigest   digest teks sebuah sumber yang mengepalai indeks tesnya
+
+% 1 1 0 0b7e9f9f8e89938014e6a3543650d015
+
+@ 0 4 0 053fccc0a944773b04d15a4137e88dfc
++       BLAKE3, atas teks sebagai UTF-8. Ia ditulis lengkap di dalam plugin, yang dibangun sebelum
++       setiap pustaka yang ikut mengompilasinya, dan sesuai dengan `Blake3` di Gastronomy.
++   entry .apply    digest sebuah teks, sebagai 64 digit heksadesimal huruf kecil
++   entry .digest   32 byte digest dari sejumlah byte

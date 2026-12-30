@@ -1,7 +1,57 @@
 jiku 2 language
 
-!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
-!       filesystem library offers that.
 @ 0 2 0 121a585c9af3697901b24745bf64254f
-+       `Environment` является `Findable`, поэтому `Path` можно разрешить относительно него там,
++       `Environment` — контекстное значение, поэтому `Path` можно разрешить относительно него там,
 +       где файловая библиотека это предлагает.
+
+@ 0 1 0 19c8032ab9427fab1e8c59b73a5ed5f5
++ entry .System   системные свойства в виде контекстного значения, а также платформа и машина, прочитанные из них
+
+@ 0 3 0 07544cdbacd5a75a0c0596b67150e8ba
++       `System` отвечает и за свою машину: `System.processors`, `System.hostname` и
++       `System.load`. `javaBaseSystem` запрашивает платформу; у `System`, который ничего о них
++       не говорит, один процессор, нет имени хоста и нет средней нагрузки.
+
+@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
++   entry .os   текущая операционная система, декодированная из свойства `os.name`
++   entry .processors   сколько процессоров может использовать программа, по данным `System` в области видимости
++   entry .load   средняя нагрузка за последнюю минуту или `Unset`, если `System` её не знает
++       Среднее за последнюю минуту число процессов, которые выполнялись или ждали
++       выполнения. У `javaBaseSystem` её нет на платформе, которая её не ведёт, например в
++       Windows, а также в Scala.js и WASI.
++   entry .hostname   имя, под которым известна машина, в виде типа, представляющего имя хоста, или `Unset`
++       Аргумент типа — любой тип, являющийся `Instantiable across Hostnames from Text`: именно
++       это превращает в него имя и может его отвергнуть. `Hostname` из Urticose — один из них, с импортом:
++
++       ```scala
++       import soundness.*
++       import hostnameInterfaces.soundnessHostname
++       import strategies.throwUnsafely
++       import systems.javaBaseSystem
++
++       val host: Optional[Hostname] = System.hostname[Hostname]
++       val processors: Int = System.processors
++       val load: Optional[Double] = System.load
++       ```
++   entry #processors   сколько процессоров может использовать программа: `1`, если система не говорит иного
++   entry #hostname   имя, под которым известна машина, в виде текста: `Unset`, если система не говорит иного
++   entry #load   средняя нагрузка за последнюю минуту: `Unset`, если система не говорит иного
++       `System.os` читает `os.name` из `System` в области видимости и декодирует его как `Os`,
++       так что программа сопоставляет с `Os.MacOs`, а не со множеством вариантов написания
++       свойства. Если свойство не определено, вызывается паника, а не порождается ошибка, как и
++       при типизированном чтении свойств; нестрогая проверка —
++       `system(t"os.name").let(_.as[Os])`.
++   entry .architecture   текущая архитектура процессора, декодированная из свойства `os.arch`
++       `System.architecture` читает `os.arch` и декодирует его как `Architecture`: `Arm(64)` для
++       `aarch64` или `arm64`. Если свойство не определено, вызывается паника.
++   entry .properties   корень пути из имён через точку для чтения свойства
+
+@ 0 8 0 10c91aa33dd7cd90047389a310523197
++   entry .javaBaseSystem   свойства JVM из `java.lang.System.getProperty` и машина по данным платформы
++       Число процессоров берётся у среды выполнения (`1` в Scala.js). Имя хоста и средняя
++       нагрузка запрашиваются у JVM (`InetAddress` и `java.lang.management`) или, в Scala
++       Native, у библиотеки C; в Scala.js и WASI не известно ни то, ни другое.
++   entry .emptySystem   система, не определяющая никаких свойств
++       Для теста, который не должен зависеть от JVM, под которой он выполняется: каждое чтение
++       даёт `Unset`, поэтому каждое типизированное чтение порождает `System.Property.Error` или, для
++       стандартных свойств с фиксированным типом, вызывает панику.

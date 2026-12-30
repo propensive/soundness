@@ -1,0 +1,300 @@
+jiku 2 language
+
+@ 0 1 0 0cd51608e12a1c261254b222ac19d004
++   entry .Notice   um diagnóstico: sua importância, arquivo, mensagem, trecho, marcação semântica, código bolt, locais relacionados e correções
+
+@ 0 24 0 15aec3a5a36d34de178112c7d6bbf55e
++         `#markup` só é definido pelo `Scalac` sob `scalacOptions.semanticDiagnostics`: a
++         mensagem bruta com os marcadores semânticos embutidos do compilador (U+E000 e seus
++         companheiros) preservados, que a biblioteca delicious analisa em uma `SemanticMessage`
++         de trechos estilizados, marcadores de posição e tipos serializados, de modo que uma
++         mensagem "found `A`, required `B`" chega como dois tipos a renderizar e comparar, e não
++         como texto a analisar de novo.
++
++         `#code` só é definido pelo `Scalac` sob `scalacOptions.boltCodes`, e apenas para um erro
++         ou um warning: o código bolt que o Proscala dá ao diagnóstico, como um `fulminate.Bolt`,
++         como `↯/p.1.7` para uma incompatibilidade de tipos (o `E007` do upstream). O Proscala
++         escreve o código no cabeçalho do seu próprio relatório, não na mensagem, então aqui ele é
++         lido do próprio diagnóstico.
++
++         `#related` e `#fixes` são o que o `Scalac` repassa dos outros locais a que o compilador
++         diz que um diagnóstico se refere, e das edições que ele diz que o consertariam: para um
++         método nomeado sem a sua lista vazia de argumentos, uma correção cuja única edição põe
++         `()` depois do nome. Em um servidor de linguagem, são as informações relacionadas de um
++         diagnóstico e as suas correções rápidas. `Javac` e `Kotlinc` não dão nenhum dos dois.
++     entry .Related   outro local a que um aviso se refere: um `#file`, um `#span` (ou `Unset`) e uma `#message`
++     entry .Edit   uma alteração em uma fonte: o `#replacement` que deve ficar onde está o `#span`, em `#file`
++     entry .Fix   edições que consertariam o que um aviso reporta: um `#title` e suas `#edits`
++     entry #importance   se o aviso é informativo, um warning ou um erro
++     entry #file   o nome dado à fonte quando ela foi compilada
++     entry #message   o texto do diagnóstico, sem nenhum marcador semântico
++     entry #span   a região da fonte a que o aviso se refere, ou `Unset`
++     entry #markup   a mensagem bruta com os marcadores semânticos, sob `-Zsemantic-diagnostics`, ou `Unset`
+
+@ 0 2 0 101ca6925272bb2f0a31c6d2a42fd45d
++     entry #related   os outros locais a que o compilador diz que o diagnóstico se refere, cada um com sua própria mensagem
++     entry #fixes   as edições que o compilador diz que consertariam o diagnóstico, cada conjunto sob o seu título
+
+@ 2 0 0 1950f0fd1fa6d6560a76624f574fe7f4
+
+@ 0 106 0 0fa28610e101523c0ec9d2a314081df2
++     entry #flags   os argumentos de linha de comando com que a opção contribui, em ordem
++   entry .refresh   substitui a instância compartilhada do compilador, como acontece após um crash
++       As compilações sem estado compartilham um único `dotty.tools.dotc.Compiler`; um crash o
++       substitui automaticamente, e `refresh()` o faz sob demanda.
++   entry .compiler   a instância compartilhada do compilador sobre a qual as compilações sem estado são executadas
++   entry .version   a versão do compilador embutido, tal como ele a informa
++       `dotty.tools.dotc.config.Properties.versionNumberString`: a versão do
++       `scala3-compiler` no classpath de tempo de execução, que é o que o `#version` de todo
++       `Scalac` e o `version` de todo processo informam.
++   entry .Loading   em qual classloader o compilador é executado: um próprio, um que lhe é dado, o da ferramenta, ou um em camadas
++     detail
++         O compilador encontra as macros e os plugins de uma compilação por meio de um
++         classloader cujo pai é o seu próprio, de modo que uma classe que está tanto no
++         classloader do compilador quanto no classpath sendo compilado é obtida do primeiro. Uma
++         ferramenta construída a partir das bibliotecas que compila executaria, portanto, a sua
++         própria cópia de uma macro, e não a que acabou de compilar; por isso o compilador é
++         executado em um classloader que não contém nada da ferramenta.
++
++         Um `Loading` é contextual: `#apply`, `#version`, `Setup.sessional` e os
++         `scalacEdges` recebem um cada, e o given deste objeto companheiro, `.own`, não precisa
++         de import. Fontes, opções, avisos com sua marcação e seus códigos bolt, progresso e
++         cancelamento passam para o compilador como valores do JDK, de modo que os dois
++         classloaders não compartilham nenhuma classe.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   a versão do compilador neste classloader, tal como ele a informa
++     entry .own   o given padrão: `Own`
++     entry .apply   o compilador em um classloader que lhe é dado, sob o qual seu driver é definido
++         `Scalac.Loading(classloader)` recebe um classloader que contém o compilador e a
++         biblioteca de Scala de que ele precisa, e não precisa conter mais nada: os próprios jars
++         do compilador sobre o classloader da plataforma bastam. O compilador deve ser aquele
++         contra o qual o Anthology foi compilado, ou um com os mesmos internos, já que o que o
++         conduz é o próprio driver do Anthology. Um classloader no qual o driver não pode ser
++         vinculado lança `Compiler.Error` aqui, onde é escolhido. Crie um para cada compilador e
++         guarde-o: cada um carrega as classes do compilador de novo.
++     entry .Own   uma cópia do compilador com o qual o Anthology está vinculado, em um classloader próprio
++         As classes do compilador, as da biblioteca de Scala e as do driver são definidas de
++         novo, a partir dos bytes que a ferramenta contém, sob o classloader da plataforma. Elas
++         são escolhidas por pacote, então não faz diferença se a ferramenta é composta de muitos
++         jars ou de um só. Ele é criado uma vez, quando uma compilação precisa dele pela primeira
++         vez.
++     entry .Shared   o compilador com o qual o Anthology está vinculado, no classloader do Anthology
++         Suas macros e plugins são encontrados na ferramenta antes de serem encontrados no
++         classpath. Só uma sessão aberta sob ele tem um `Session#frontend`.
++     entry .layered   o compilador em duas camadas: a de `Own` e, abaixo dela, o leitor de árvores da própria ferramenta
++         `Shared` permite que uma ferramenta leia as árvores de uma sessão, ao custo que `Own`
++         foi feito para evitar: uma macro é então vinculada às cópias que a ferramenta tem das
++         bibliotecas que usa, e um projeto que usa outra versão de uma delas tem suas macros
++         executadas contra a versão errada. Uma ferramenta que precisa ler árvores e não pode
++         emprestar suas bibliotecas às macros — uma que responde ao hover ou ao completion de um
++         editor — carrega o compilador em camadas.
++
++         ```text
++         the compiler and the standard library     <- a macro's loader has this for its parent
++               ^
++               | parent
++         the tool's analysis: code which reads trees, with the libraries it needs
++               :
++               : bytes only
++         the tool
++         ```
++
++         `Scalac.Loading.layered(analysis, entry)` recebe o classpath da análise e o nome de uma
++         classe nele. A análise é definida em um classloader abaixo do classloader do
++         compilador, de modo que as classes do compilador são as dela e ela pode ler o que quer
++         que uma sessão guarde. O classloader de uma macro fica ao lado dele, com o mesmo pai, e
++         não vê nenhuma das suas bibliotecas. A ferramenta fica separada de ambos, e consulta a
++         análise por meio de `Session#analyse`, em bytes.
++
++         A entrada é uma classe que estende `anthology.driver.Analysis` e tem um construtor
++         sem parâmetros; uma é criada para cada sessão. Ela implementa um único método,
++         `answer(compiler, context, request)`, que recebe o próprio
++         `dotty.tools.dotc.Compiler` da sessão e o `Context` base ao qual as compilações dela
++         acrescentaram, com os bytes que lhe foram perguntados. Ambos só valem na thread que
++         chama, e só até o próximo crash da sessão substituí-los, então nada deles é guardado
++         entre chamadas.
++
++         ```scala fuel
++         typecheck
++         ##
++         import dotty.tools.dotc.Compiler
++         import dotty.tools.dotc.core.Contexts.Context
++         import dotty.tools.dotc.core.Symbols
++
++         class Reader extends anthology.driver.Analysis:
++           def answer(compiler: Compiler, context: Context, request: Array[Byte]): Array[Byte] =
++             given Context = compiler.newRun(using context.fresh).runContext
++             val known = Symbols.getClassIfDefined(String(request, "UTF-8")).exists
++             (if known then "known" else "unknown").getBytes("UTF-8").nn
++         ```
++
++         O classloader do compilador é consultado primeiro, de modo que o compilador, a
++         biblioteca de Scala e `anthology.driver` são os do compilador, o que quer que o
++         classpath guarde sob esses nomes. O classpath pode, portanto, ser o próprio JAR da
++         ferramenta, se a ferramenta for um único JAR: as classes que a análise usa são então
++         definidas uma segunda vez, vinculadas a este compilador. Elas não são as classes da
++         ferramenta, quaisquer que sejam seus nomes, e é por isso que o que atravessa são bytes.
++         Uma entrada que não está no classpath, ou que não é uma `Analysis`, lança
++         `Compiler.Error` aqui, onde é escolhida.
++   entry .apply   `Scalac[version](options)`: um compilador para o universo de classfiles
++       A forma com um único argumento de tipo, que fixa o universo em
++       `Toolchain.Universe.Classfile`; `#targeting` o altera. As versões de cada opção precisam
++       incluir a nomeada.
++   entry .Setup   um compilador vinculado a um classpath: o sujeito de uma sessão aquecida
+
+@ 0 17 0 1620d71e26f1013807d4111c0660d737
++         `scalac.on(classpath)` cria um, e `.session` sobre ele abre uma `Scalac.Session` por
++         meio do `Sessional` do aperture — o given `.sessional` daqui —, na qual a tabela de
++         símbolos do classpath, carregada uma única vez, é mantida entre compilações. Um `Setup`
++         é apenas o par; o estado vive na sessão.
++     entry .sessional   o given `Sessional` que abre uma `Scalac.Session` a partir de um `Setup`
++         Fica no objeto companheiro, então nenhum import é necessário. Ele precisa de um
++         `System`, da `Toolchain.Universe.Emission` do universo do setup, de uma
++         `Tactic[Compiler.Error]`, de um `Compiler.Event is Loggable` e de um `Scalac.Loading`,
++         e é aquilo em que `setup.session: …` se resolve.
++     entry #scalac   o compilador, com suas opções e seu universo
++     entry #classpath   o classpath contra o qual a sessão compila
++     entry #interactive   nomeia as fontes de um módulo, como o sujeito de uma sessão interativa
++         `scalac.on(classpath).interactive(sources)` dá um `Scalac.Interactive.Setup`, sobre o
++         qual `.session` abre um `Scalac.Interactive`. Cada fonte é nomeada, e tem o seu texto
++         se estiver aberta em um editor; uma sem texto é um arquivo, lido do disco quando outra
++         fonte se refere ao que ela define.
++   entry .Session   uma sessão aquecida do compilador: uma única tabela de símbolos mantida ao longo de várias compilações
+
+@ 0 117 0 17f60ef0a07b670006aa683a20ecd563
++       entry #save   grava os artefatos emitidos abaixo de um diretório, como `pkg/Name.class`
++           Aceita qualquer tipo de caminho `Abstractable across Paths to Text`, criando os
++           diretórios de pacote conforme necessário. Gravar em um diretório no classpath da
++           sessão é como uma macro compilada na sessão se torna expansível pelas compilações
++           seguintes.
++     entry #frontend   o compilador e o contexto da sessão no estado em que estão, para tipar sem compilar
++     entry #analyse   consulta a análise da ferramenta sobre a sessão no estado em que está, em bytes
++         Só há uma análise para uma sessão cujo compilador é carregado em camadas
++         (`Scalac.Loading.layered`); sob qualquer outro carregamento, isto lança
++         `Compiler.Error`. A requisição e a resposta são bytes cujo significado é da própria
++         ferramenta. A análise é executada na thread de quem chama, como uma compilação, e o
++         que quer que ela lance é lançado através da chamada.
++     entry #compile   compila fontes nomeadas dentro da sessão, de forma síncrona
++         `session.compile(sources)` — ou, com a sessão contextual, `sources.compile()` —
++         executa o compilador na thread de quem chama, sobre a tabela de símbolos mantida, e
++         devolve um `Scalac.Session.Process` cujo resultado já está completo. O processo toma a
++         sessão emprestada, de modo que a próxima compilação espera que ele seja consumido.
++   entry .Interactive   uma sessão interativa: um compilador que é mantido, e que tipa uma fonte de novo à medida que ela é editada
++     detail
++         Aberta com `scalac.on(classpath).interactive(sources).session: …`; dentro do bloco, a
++         sessão é o `Scalac.Interactive^` contextual, alcançado como `interaction`. Onde uma
++         `Scalac.Session` compila fontes e mantém o que elas definem, esta tipa uma fonte por
++         vez e para aí: nada é emitido. Ela mantém a árvore tipada de cada fonte que tipou, de
++         modo que uma fonte é tipada contra as outras como foram tipadas pela última vez, e uma
++         fonte do módulo que não foi tipada é lida quando outra se refere ao que ela define: do
++         seu texto, se lhe foi dado um, e, caso contrário, do disco.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
++
++         val classpath: LocalClasspath = Bundler.applicationClasspath
++         val lear = t"class Lear:\n  def daughters: Int = 3\n"
++         val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
++
++         Scalac[3.8](Nil).on(classpath).interactive(play).session:
++           interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
++         ```
++
++         O compilador tem uma thread própria, com uma pilha funda o bastante para tipar, já que
++         o compilador vincula um contexto à thread da sua primeira execução; `#typecheck`,
++         `#close` e `#analyse` esperam por ela. Uma execução é interrompida a partir de outra
++         thread por meio do `#canceller`. Uma execução que é interrompida, ou que falha, não
++         mantém nada: a sessão tem a fonte como estava antes.
++
++         O que lê as árvores tipadas é a análise da ferramenta, de um compilador carregado em
++         camadas (`Scalac.Loading.layered`), que `#analyse` consulta; ou, sob
++         `Scalac.Loading.Shared`, a própria ferramenta, por meio do `#driver`. A sessão precisa
++         de um compilador que mantenha o resultado de uma execução e ao qual se possa mandar
++         parar, que é o Proscala 1.13.0 ou posterior: sob um `Scalac.Loading` de outro
++         compilador, abrir uma lança `Compiler.Error`. O handle é uma capability nova e
++         exclusiva, confinada ao bloco, e a thread da sessão é encerrada com o bloco.
++     refer anthology.interaction
++     entry .Outcome   como uma execução terminou: `Finished` com os avisos do compilador, `Cancelled`, ou `Failed` com uma mensagem
++         `Finished(notices)` é uma execução que chegou ao fim, o que quer que tenha reportado:
++         os avisos são os erros e warnings da fonte, cada um um `Compiler.Notice` nomeado como a
++         fonte foi nomeada, e a sessão agora tem a fonte como foi tipada. `Cancelled` é uma
++         execução que um `Canceller` interrompeu, e `Failed(message)` uma que o compilador não
++         conseguiu terminar, com o que ele disse sobre o motivo. Depois de qualquer uma das
++         duas, a sessão tem a fonte como estava antes.
++     entry .Canceller   o que interrompe a execução em andamento, a partir de outra thread
++       detail
++           Um valor separado da sessão, e não uma capability: a thread que lê a próxima edição
++           de um editor o detém, enquanto o `#typecheck` de outra tem a sessão.
++       entry #cancel   interrompe a execução em andamento, ou a que está prestes a começar
++           Responde se havia uma. O `#typecheck` da execução então devolve
++           `Outcome.Cancelled`, na próxima vez que o compilador perguntar se ela ainda é
++           desejada: entre fases e entre unidades, e enquanto procura um import para sugerir.
++     entry .Setup   um compilador vinculado a um classpath e às fontes de um módulo: o sujeito de uma sessão interativa
++       detail
++           `scalac.on(classpath).interactive(sources)` cria um, e `.session` sobre ele abre um
++           `Scalac.Interactive` por meio do given `.sessional` daqui.
++       entry .sessional   o given `Sessional` que abre um `Scalac.Interactive` a partir de um `Setup`
++           Fica no companheiro, então nenhum import é necessário. Ele precisa do que
++           `Scalac.Setup.sessional` precisa: um `System`, a `Toolchain.Universe.Emission` do
++           universo do setup, uma `Tactic[Compiler.Error]`, um `Compiler.Event is Loggable` e
++           um `Scalac.Loading`.
++       entry #scalac   o compilador, com suas opções e seu universo
++       entry #classpath   o classpath contra o qual a sessão tipa
++       entry #sources   as fontes do módulo por nome, cada uma com o seu texto ou, sem ele, lida do disco
++     entry .Sessional   a classe de instância de `aperture.Sessional` que abre um `Scalac.Interactive` para um `Setup`
++       entry #Self   o sujeito: `Scalac.Interactive.Setup[version, universe]`
++       entry #Result   o handle que um bloco de sessão recebe: um `Scalac.Interactive^` novo
++       entry #session   executa um bloco com uma nova sessão como seu handle contextual, e encerra a thread da sessão depois dele
++     entry #canceller   o que outra thread detém para interromper uma execução desta sessão
++     entry #parse   o que o parser reporta sobre um texto, sem tipá-lo nem esperar por uma execução
++         `interaction.parse(name, text)` dá os erros de sintaxe de `text` como
++         `Compiler.Notice`s, nomeados `name`. Nada é tipado e nada é mantido. O parser tem um
++         contexto próprio, então isto pode ser chamado enquanto uma execução está em andamento.
++     entry #typecheck   tipa um texto como uma fonte do módulo, e mantém a sua árvore se a execução terminar
++         `interaction.typecheck(name, text)` tipa `text` como a fonte `name`, contra as outras
++         fontes do módulo como foram tipadas pela última vez, ou como são dadas ou estão no
++         disco, e devolve o `Outcome` da execução. Sob `Scalac.Loading.layered`, pede-se
++         primeiro à análise a árvore a tipar no lugar da que foi analisada
++         (`Analysis#replace`), de modo que uma parte que não compila possa ser substituída por
++         algo de tipo conhecido e o resto seja tipado como se compilasse.
++     entry #close   esquece uma fonte como foi tipada pela última vez
++         Uma fonte que é um arquivo é tipada de novo como está no disco, que é o que as outras
++         fontes passam a ver dela, e não o que estava sendo escrito: o resultado é o dessa
++         execução. Uma fonte que não é um arquivo é esquecida, e não há execução nem resultado.
++     entry #analyse   consulta a análise da ferramenta sobre a sessão no estado em que está, em bytes
++         Como `Session#analyse`, mas de `Analysis#ask`, que recebe o
++         `anthology.driver.Interactive` da sessão e é executado na thread da sessão, onde as
++         suas árvores tipadas e os contextos delas valem. Só há uma análise sob
++         `Scalac.Loading.layered`; sob qualquer outro carregamento, isto lança `Compiler.Error`.
++     entry #driver   o `anthology.driver.Interactive` da sessão, cujos métodos dão os valores do próprio compilador
++         Para uma ferramenta que compartilha o classloader do compilador: a árvore tipada de uma
++         fonte (`tree`, `unit`), um texto analisado em uma árvore com seus tokens (`parse`, do
++         todo ou de uma extensão), uma execução com uma função que substitui a árvore analisada
++         (`typecheck(name, text, replace)`), uma árvore tipada em um ponto de uma fonte com o
++         que está em escopo ali (`typecheck(name, offset, tree, expected)`), e `ask`, que
++         executa uma função na thread da sessão. Eles são das classes às quais o Anthology está
++         vinculado, então isto lança `Compiler.Error` a menos que a sessão tenha sido aberta
++         sob `Scalac.Loading.Shared`.
++   entry .Sessional   a classe de instância de `aperture.Sessional` que abre uma `Scalac.Session` para um `Setup`
+
+@ 0 3 0 014adb6fc0e81b031ab5b3440817b415
++ entry .interaction   o handle `Scalac.Interactive` contextual, dentro do bloco de uma sessão interativa
++     `transparent inline`, como `compilation`, de modo que o handle mantém seu tipo preciso e
++     com escopo: `interaction.typecheck(name, text)`.

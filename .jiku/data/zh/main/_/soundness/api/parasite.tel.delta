@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       它的 `#promise` 在作用域完成时被了结，`#attend` 等待这一点，`#cancel` 取消它。
++       它是 `Resultant` 的：它的 `Result` 类型是作用域产生的东西（对于根是 `Unit`）。
+
+@ 0 4 0 009805dacbb7d9ce1408df5806a00100
++       `Threading` 分发 `supervise` 代码块建立其树所依托的 `Supervisor`，通过按名称导入某个 `threads` given 来选择。
++       它是一种 `Durable` 能力，因为它分发监管器，并以 `summon[Threading]` 召唤。
++   entry #supervisor   作为作用域之根所依托的监管器
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap   JVM 堆，以使用中的字节数及其可增长到的上限表示
+
+@ 0 4 0 1d5858dfee5f88540fceacecbfb30423
++       位于 `parasite.jvm` 中。
++       `Heap.used` 对 JVM 管理 bean 报告的每个堆内存池的已用字节数求和。
++       `Heap.limit` 是堆可增长到的上限，也就是 `-Xmx` 所设置的值。
++   entry .used   当前在堆的各内存池中使用的字节数
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit   堆可增长到的最大内存，在虚拟机不设上限时为 `Unset`

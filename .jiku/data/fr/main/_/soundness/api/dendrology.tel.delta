@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 7 0 14a853ade399351c111925793d8c01e6
++     detail
++         `Style[line]` transforme une `List[Tile]` et l'étiquette d'un nœud, de type `line`, en une
++         seule ligne rendue, et c'est ce que `TreeDiagram#render` et `#flow` prennent dans la
++         portée. Il est paramétré par le type de ligne, si bien qu'un diagramme peut se rendre
++         aussi bien en `Text` qu'en sortie de terminal stylée. `TextualStyle` l'implémente pour
++         tout type de ligne `Textual` à partir de quatre courts morceaux de texte, ce qui suffit à
++         un nouveau style ; le package `treeStyles` en propose trois tout faits. L'instance
++         `Printable` d'un diagramme trouve un style dans la portée.
+
+@ 0 6 0 0e25bb5cb3f942ec0d269c7a738c5deb
++     detail
++         `Style[line]` transforme la `List[Tile]` d'une ligne et l'étiquette d'un nœud en une seule
++         ligne rendue de type `line`, et c'est ce que `DagDiagram#render` prend dans la portée.
++         `TextualStyle` l'implémente pour tout type de ligne `Textual` à partir de huit morceaux de
++         texte ; le package `dagStyles` en propose un en dessin de boîtes et un en ASCII.
++         L'instance `Printable` du diagramme le trouve dans la portée.
+
+@ 0 7 0 098a1292871338240ed89a99ae414bd1
++     detail
++         `Style[line]` transforme la `List[DagDiagram.Tile]` d'une ligne, les glyphes à dessiner
++         dans certaines colonnes, la largeur de chaque colonne et une étiquette optionnelle en une
++         seule ligne rendue de type `line`, et mesure la largeur d'affichage d'un glyphe pour que
++         les colonnes puissent être dimensionnées en conséquence. `TextualStyle` l'implémente pour
++         tout type de ligne `Textual` à partir de quatorze morceaux de texte ; le package
++         `laneDagStyles` en propose un en dessin de boîtes et un en ASCII. Les instances
++         `Printable` des diagrammes le trouvent dans la portée.

@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 4 0 0c8b16ee6dbb658d1f984edf85c8f205
++       JVM'de ve Scala Native'de `#pty`, komutu borular yerine bir sahte terminal üzerinde
++       çalıştırır; `Command.OnTerminal` döndürdüğü değerdir. `#merged` onu, bir kabuğa `2>&1`'in
++       yaptırdığı gibi, hataları standart çıktısına yazılacak biçimde çalıştırır; `Command.Merged`
++       döndürdüğü değerdir.
+
+% 0 1 0 16b36e4478c2562f1aef833d63d12398
+
+@ 0 16 0 175e0278c32761c40a2be9906d62f4a2
++   entry .inspectable   bir komutu, onu oluşturan `sh"…"` kaynağı olarak işler
++       `sh"echo 'a b'"`; her argüman `show`'un tırnakladığı gibi tırnaklanır ve bir argüman çift tırnak
++       içerdiğinde üçlü tırnak kullanılır. Given, `Command`'ın alt türleri üzerinden sınırlandırılmıştır; bu yüzden
++       `sh"…"`'nın genişlediği inceltilmiş tür de onu bulur.
++   entry .showable   bir komutu bir kabukta yazılacağı biçimde işler
++       Her argüman sade ise çıplak yazılır; boşluk, sekme, ters eğik çizgi veya çift tırnak içeriyorsa
++       tek tırnak içinde, tek tırnak içeriyorsa çift tırnak içinde, her ikisini de içeriyorsa
++       çift tırnakları kaçışlanmış olarak çift tırnak içinde yazılır; argümanlar
++       boşluklarla birleştirilir. `sh"echo 'a b'".show`, `echo 'a b'`'dir.
++   entry .Merged   hataları standart çıktısına yazılan bir komut
++     detail
++         `Command#merged`'in döndürdüğü şey. `#exec` ve `#fork` komutu `Command`'ınkilerin yaptığı gibi,
++         ama iki akış için tek bir boru üzerinde çalıştırır; böylece çocuğun her birine yazdıkları yazıldıkları
++         sırayla okunur: `sh"make".merged.exec[Text]()`, bir terminalin göstereceği şeydir.
++         İşin `stderr`'i boştur.
++   entry .OnTerminal   verilen boyutta taze bir sahte terminal üzerinde çalıştırılacak bir komut

@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       그 `#promise`는 스코프가 완료될 때 확정되고, `#attend`는 그것을 기다리며, `#cancel`은
++       스코프를 취소합니다. `Resultant`이며, 그 `Result` 타입은 스코프가 내놓는
++       것입니다(루트에서는 `Unit`).
+
+@ 0 4 0 009805dacbb7d9ce1408df5806a00100
++       `Threading`은 `supervise` 블록이 자신의 트리를 뿌리내리는 `Supervisor`를 건네주며,
++       `threads` given 중 하나를 이름으로 임포트하여 고릅니다. 수퍼바이저를 건네주므로 `Durable`
++       케이퍼빌리티이고, `summon[Threading]`으로 소환됩니다.
++   entry #supervisor   스코프를 뿌리내릴 수퍼바이저
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap   사용 중인 바이트와 커질 수 있는 최대 크기로 본 JVM 힙
+
+@ 0 4 0 1d5858dfee5f88540fceacecbfb30423
++       `parasite.jvm`에 있습니다. `Heap.used`는 JVM의 관리 빈이 보고하는 모든 힙 메모리 풀의 사용
++       바이트를 합산합니다. `Heap.limit`는 힙이 커질 수 있는 최대 크기이며, `-Xmx`가
++       설정하는 값입니다.
++   entry .used   힙의 메모리 풀 전체에서 현재 사용 중인 바이트
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit   힙이 커질 수 있는 최대 메모리, VM이 한도를 두지 않으면 `Unset`

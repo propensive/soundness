@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 1b8936399ccb7f720caedda3101d40a1
++ El `System` responde también por la propia máquina:
+
+% 2 1 0 1cd70f7f7b94da111b1bc3a4f30c0647
+
+@ 0 6 0 06ae461e5a4feb921dcb8839ecc4f581
++ column  Método
++ column  Da
++ column  Cuando se desconoce
++ row  `System.processors`  cuántos procesadores puede usar el programa  `1`
++ row  `System.hostname`  el nombre por el que se conoce a la máquina  `Unset`
++ row  `System.load`  la media, durante el último minuto, de cuántos procesos estaban en ejecución o esperando a ejecutarse  `Unset`
+
+% 1 1 0 11fa3bb91397f03a1e49bf7d5a9b9d24
+
+@ 0 1 0 180d6e96fc5c2d8019afc30f916ccd3b
++ Un programa que decide cuánto trabajo iniciar a la vez lee el primero y el último:
+
+% 0 4 0 1b6a43edb71729631eec23d085d6da31
+
+@ 0 3 0 10091c0559a2be6e1566a9003e4a1f43
++ El nombre de host se convierte en el tipo que represente un nombre de host, igual que una
++ propiedad de ruta se convierte en una ruta. Con una importación, ese tipo es el `Hostname` de
++ las [direcciones de red](network-addresses.md), que rechaza un nombre que no sea válido:
+
+% 0 2 0 003870dc1600c98905094217ec1269c5
+
+% 0 2 0 0fe327dad74db5680f3d6694ec8918f1
+
+@ 0 4 0 0b8e525a032b83080adf0fc7c732462f
++ `javaBaseSystem` pregunta a la plataforma por cada uno. La carga media es `Unset` en una plataforma
++ que no la lleva, como Windows. Ni el nombre de host ni la carga se conocen en Scala.js o WASI, donde
++ el número de procesadores es `1`. Un `System` fijo en una prueba dice lo que la prueba necesite, así
++ que el código que planifica el trabajo puede ejecutarse como en una máquina de cualquier tamaño.

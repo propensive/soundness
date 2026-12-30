@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 1a5f8a58315d56f81fb622218dd6eec4
++     Kütüphane tek bir kaynak kümesidir, `prepositional.core`; prelude
++     dışında bağımlılığı ve platforma özgü parçası yoktur; JVM,
++     Scala.js ve Scala Native için derlenir. Her şey `soundness` şemsiye modülüne dışa aktarılır ve
++     her Soundness modülü `-Yimports:java.lang,proscenium` ile derlendiğinden, bir özneyi
++     tür sınıfına bağlayan `is` her zaman içe aktarma gerekmeden kapsamdadır.
+
+@ 0 4 0 05458619b66b3de8155fb70d413cf464
++ entry .on   `refined on plane`: `Plane` üyesini inceltir
++     `refined on plane`, `Planar`'ı genişleten bir tür için `refined { type Plane = plane }`
++     demektir: `Path on Linux`, `Path on Classpath`. Sınır zorunlu tutulur, bu yüzden `on`,
++     `Plane` üyesi olmayan
++     bir türe eklenemez.

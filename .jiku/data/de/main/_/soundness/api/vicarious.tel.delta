@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 1940749e85c8f7ec015eb841b6fd72b9
++       So wird eine Tabelle von Einstellungen je Feld zusammengesetzt: Kataloge von
++       Beschriftungen, Breiten und was sonst noch wichtig ist, getrennt gebaut und miteinander
++       verflochten, jeder über dieselben Pfade angesprochen.
+
+@ 0 5 0 12ce3dfe780f49250b4cecdc92614980
++       Der Wurzel-Proxy für einen Schlüsseltyp ist `.derived`, im impliziten Geltungsbereich;
++       `Catalog#apply` und `Catalog#tie` stellen ihn bereit, und `specifically` stellt einen als
++       `root` bereit. Ein Proxy wird auf drei Arten verwendet: als Adresse (`Catalog#apply`), um
++       einen Eintrag aus einem Katalog im Kontext zu lesen (`#apply`), und als Extraktor in einem
++       Pattern (`#unapply`), womit `specifically` und `.brush` Pfade in ihren `case`s benennen.

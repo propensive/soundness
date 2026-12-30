@@ -1,0 +1,226 @@
+jiku 2 language
+
+@ 0 50 0 089893f52f14e49703f4f52c6f5379eb
++       토큰화 파이프라인은 컴파일러의 `-source future`로, 클래스패스 없이 실행되므로 텍스트
++       외에는 아무것도 필요하지 않습니다. `Highlight`는 컨텍스트 매개변수이며, 아무것도
++       임포트하지 않으면 `Highlight.default`(토큰화)가 쓰입니다.
++   entry .tokenized   호출자가 이미 가지고 있는 파스 트리로부터 소스를 강조함
++       `SourceCode.tokenized(source, untyped)(using Context)`는 컴파일러의 `SourceFile`인
++       `source` 안의 Scala에 대해 `Highlight.Depth.Tokenized`가 주는 것과 같지만, 트리는
++       호출자의 것입니다. `untyped`는 컴파일러 플러그인이나 언어 서버가 가지고 있는, 그 소스에
++       대한 파서의 트리이며, 다시 파싱되지 않습니다. 컨텍스트는 컴파일러의 것으로, 그 아래에서
++       소스가 스캔됩니다. 진단도 완성 후보도 없습니다.
++   entry .typechecked   호출자가 가진 파스 트리와 타입이 붙은 트리로부터 소스를 강조함
++       `SourceCode.typechecked(source, untyped, typed)(using Context)`는
++       `Highlight.Depth.Typechecked`가 주는 것과 같으며, 이를 만들려고 컴파일러를 실행하지
++       않습니다. `typed`는 호출자의 타이퍼가 `source`로 만든 트리이며, 타입 검사가 이루어진
++       컨텍스트나 그 자식 아래에서 읽습니다. 각 토큰은 타입, 정교화, 그리고 타이퍼가 아는
++       종류와 특성을 가집니다. 진단과 완성 후보는 호출자의 몫이며,
++       비워 둡니다.
++   entry #language   소스를 강조할 때 쓴 언어: `Scala` 또는 `Java`
++   entry #offset   첫 줄의 번호: 텍스트 전체이면 `1`, 또는 조각의 첫 줄
++       줄 번호는 번호를 매기는 터미널 렌더러가 출력하는 것이며, `#apply`, `#extract`,
++       `#fragment`가 받는 것입니다.
++   entry #lines   줄들, 각각 줄의 텍스트를 정확히 덮는 `List[Token]`
++       0부터 인덱싱되는 `Array[List[Token]]`이며, `#apply`는 대신 줄 번호로 인덱싱합니다.
++       개행 문자는 토큰이 아니므로, 한 줄의 토큰 텍스트를 이으면 그 줄이 됩니다.
++   entry #focus   관심 있는 스팬, 있는 경우, 번호를 매기는 렌더러가 표시함
++       `#extract`나 `#fragment`가 설정하지 않으면 `Unset`입니다.
++       `syntaxHighlighting.numberedTeletypeable`은 한 줄짜리 포커스 아래에는 캐럿(`╱╲`)이나
++       밑줄(`‾‾‾`)을 그리고, 여러 줄짜리 포커스가 덮는 줄들의 여백에는 `║`를 그립니다.
++   entry #diagnostics   컴파일러의 진단, `Highlight.Depth.Tokenized`에서는 비어 있음
++       각 `Diagnostic`은 텍스트에 대한 오프셋 모드 `Span`, 메시지,
++       `Diagnostic.Importance`를 가집니다. `Highlight.Depth.Typechecked`에서는 프런트엔드의 진단이고,
++       `Highlight.Depth.Compiled`에서는 이후 단계들의 진단도 포함됩니다.
++   entry #completions   캐럿 위치의 완성 후보, 캐럿이 주어지지 않았으면 `Unset`
++       `Completions`는 선택된 완성 후보가 대체하는 텍스트 스팬과 그 `Completion` 항목들입니다.
++       캐럿이 있으면 키워드 완성 후보는 어떤 깊이에서든 항상 제공되며, 캐럿 앞 토큰들에 대한
++       prophesy의 패턴 트리에서 나옵니다. 컴파일러가 스코프에 있으면 컴파일러 자신의 완성
++       후보(멤버, 스코프 안의 이름, 타입 위치에서의 타입, `Completable` 컴패니언에서 얻은
++       `Dynamic` 수신자의 멤버)가 병합됩니다. 예시는 `Scala`를 보십시오.
++   entry #lastLine   마지막 줄의 번호: `offset + lines.length - 1`
++   entry #apply   번호로 지정한 줄의 토큰들
++       `code(n)`은 `#offset`부터 세어 번호가 `n`인 줄이므로, `code(code.offset)`은 첫 줄이고
++       `code(code.lastLine)`은 마지막 줄입니다. 그 범위 밖의 번호는 오류입니다.
++   entry #extract   스팬 주변의 줄들, 그 스팬에 포커스를 둔 조각으로
++       줄 모드의 `Span`(`Token#span` 같은)을 받아, 그 첫 줄부터 마지막 줄의 하나 뒤(여러 줄
++       스팬이면 둘 뒤)까지의 `#fragment`를 주며, 스팬을 `#focus`로 삼으므로, 진단이나 토큰을
++       맥락 속에서 보여 줄 수 있습니다.
++   entry #fragment   한 번호부터 다른 번호까지의 줄들, 독자적인 `SourceCode`로
++       `code.fragment(startLine, endLine, focus)`는 번호가 `startLine`부터 `endLine`까지(양끝
++       포함)인 줄들을 유지하며, 번호가 보존되도록 `#offset`을 `startLine`으로 설정하고,
++       `focus`를 새 `#focus`로 삼습니다. 진단과 완성 후보는 옮겨지지 않습니다.
+
+@ 0 1 0 141278f0c8baf6951dfbc834d8dd44a8
++   entry .Token   강조된 소스의 토큰 하나: 텍스트, 액센트, 위치, 역할, 종류, 타입
+
+@ 0 6 0 1ab362d56919fe5302e05f181ca0621d
++         토큰은 `SourceCode`를 이루는 단위입니다. 개행 문자를 결코 포함하지 않는 `#text`
++         조각, 그것을 분류하는 `#accent`, 위치를 나타내는 `#span`, 그리고 항이나 타입
++         식별자라면 바인딩 또는 사용으로서의 `#role`, 그것이 지칭하는 것의 `#sort`, 그리고 그것이
++         지닌 `#qualities`를 가집니다. 타입 검사 깊이나 컴파일
++         깊이에서는 타이퍼가 해석한 식별자가 `#meta`도 가지는데, 여기에는 stenography
++         `Syntax`로 나타낸 타입과, 피호출자라면 타이퍼가 호출 지점에서 정교화한 내용이
++         담깁니다.
+
+% 0 2 0 122616bcd069bc1f0e4a285a16dcaf60
+
+@ 0 3 0 19f6921b91f462bc118afac72f7301f0
++         일곱 필드가 모두 같으면 두 토큰은 같으며, 이것으로 스트림에서 `Token.Newline`을
++         찾습니다. 토큰은 렌더링된 목록에 필요한 대로 텍스트만으로 `Showable`이고, 모든
++         필드와 함께 `Inspectable`입니다.
+
+% 0 1 0 1d5dcbe012d0eda816cd56cb4fa18b49
+
+% 0 1 0 040f6c3c5bfcfeff18763fc96cbb5e8c
+
+@ 0 12 0 16cd444b049b1d500b01b6c1c449355c
++     entry .Newline   소스를 조립하는 동안 줄을 구분하는 토큰
++         `Token("\n", SourceCode.Accent.Unparsed)`입니다. 완성된 `SourceCode`의 줄들은 이 토큰을 기준으로
++         나뉘므로, 그 줄들에는 결코 나타나지 않습니다.
++     entry .showable   토큰은 텍스트로 표시됨
++     entry .inspectable   토큰의 디버그 표현은 모든 필드를 담은 곱 형태
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`입니다.
++         `Syntax`를 렌더링하려면 디버그 표현이 제공할 수 없는 `Syntax.Imports` 컨텍스트가
++         필요하므로, 존재하는 `#meta`는 타입 없이 `｢Meta｣`로 표시됩니다. 존재하는 역할은
++         `｢Binding｣` 또는 `｢Usage｣`로, 존재하는 종류는 `｢Val｣`로, 특성은 `Token.Quality`가
++         선언하는 순서대로 그 이름들을 써서 `｢Erased, Local｣`로 표시됩니다.
++     entry .Meta   타이퍼가 토큰에 대해 아는 것: 타입, 그리고 호출의 정교화
+
+@ 0 36 0 0b057effea7d1dc21357641b183a885d
++       entry #tpe   stenography `Syntax`로 나타낸 토큰의 타입
++           `Syntax#text`(스코프의 `Syntax.Imports`에 맞추어 축약됨)나 `Syntax#qualified`로
++           렌더링합니다.
++       entry #elaboration   타이퍼가 이 호출 지점에서 추가한 것, 있는 경우
++           타이퍼가 소스 텍스트 이상으로 호출을 정교화한 피호출자 토큰에 존재합니다. 추론된 타입
++           인자와 합성된 `using` 인자를 나열하는 `prophesy.Elaboration`이며, 각 인자는
++           해석된 given을 지목합니다. 명시적으로 작성된 인자는 기록되지 않습니다.
++     entry #text   토큰의 텍스트, 개행 문자를 결코 포함하지 않음
++     entry #accent   색상 범주: 키워드, 항, 타입, 숫자, 문자열, 기호, …
++     entry #meta   토큰에 대한 타이퍼의 지식, 토큰화 깊이에서는 `Unset`
++     entry #span   토큰이 있는 곳: 0부터 시작하는 줄, 열, 길이의 줄 모드 `Span`
++         손으로 만든 토큰에서는 `Span.empty`입니다. `SourceCode` 안의 토큰은 줄과 열을
++         가지며, `span.startLine`, `span.startColumn`, `span.endColumn`으로 읽고, 각각
++         `Ordinal`입니다.
++     entry #role   항이나 타입 식별자이면 `Role.Binding`, `Role.Usage`, `Role.Capture` 중 하나, 아니면 `Unset`
++         파스 트리로 결정되므로 모든 깊이에서 존재합니다. `val`, `def`, 매개변수, 패턴, 타입
++         정의의 이름은 바인딩이고, 그것을 가리키는 식별자는 사용이며, 캡처 집합 안의 참조는
++         캡처입니다. 키워드, 리터럴, 구두점에는 역할이 없습니다.
++     entry #sort   이름이 무엇인지: `Sort.Val`, `Sort.Parameter`, `Sort.Class`, …, 아니면 `Unset`
++         무엇이 정의되었는지는 파스 트리가 말해 주므로, 바인딩은 모든 깊이에서 종류를 가집니다.
++         사용은 타입 검사 깊이나 컴파일 깊이에서만 종류를 가지는데, 거기서는 타이퍼가 그 이름이
++         무엇을 가리키는지 말해 주며, 그 종류는 그 바인딩의 종류입니다. 키워드, 리터럴,
++         구두점, 그리고 캡처 집합 안의 이름에는 종류가 없습니다.
++     entry #qualities   이름이 선언될 때 붙은 수정자들, 그리고 이름이 놓인 자리
++         `Set[Token.Quality]`이며, 대부분의 토큰에서는 비어 있습니다. 바인딩은 모든 깊이에서
++         그 정의에 적힌 것을 가집니다. 사용은 타입 검사 깊이나 컴파일 깊이에서 그 바인딩의
++         것을 가지며, 거기서는 `Quality.Deprecated`, `Quality.Library`,
++         `Quality.Capability`도 찾아집니다. 수정자 자체의 단어는 그것이 지칭하는 특성을
++         가집니다. 토큰 `erased`는 `Quality.Erased`를, `using`은 `Quality.Given`을 가집니다.
++     entry #length   토큰 텍스트의 길이
++     entry #snip   문자 오프셋에서 둘로 나눈 토큰
++         `token.snip(point)`는 `point` 앞의 텍스트와 그 위치부터의 텍스트를 가진 토큰 쌍이며,
++         각각 원래 토큰의 액센트, 메타, 스팬, 역할, 종류, 특성을 유지합니다.
++     entry .Role   항이나 타입 토큰이 이름을 바인딩하는지, 가리키는지, 아니면 캡처를 지목하는지
+
+@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
++     entry .Sort   항이나 타입 토큰이 지칭하는 것: 값, 메서드, 매개변수, 클래스, …
++       detail
++           액센트는 이름이 항인지 타입인지만 말하고, 역할은 그것이 바인딩되는지 사용되는지만
++           말합니다. 종류는 그것이 무엇인지 말해 주므로, 렌더러는 매개변수에 한 가지 모양을,
++           메서드에 또 다른 모양을 줄 수 있습니다.
+
+@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
++           | 종류 | 지칭하는 것 |
++           |------|---------------|
++           | `Package` | `package` 절의 각 이름 |
++           | `Class`, `Trait`, `Enum`, `Object` | 클래스, 트레이트, 열거형, 객체 |
++           | `EnumCase` | 어떤 형태든 열거형의 케이스 |
++           | `Type`, `OpaqueType`, `TypeParameter` | 타입 별칭이나 타입 멤버, 불투명 타입, 타입 매개변수 |
++           | `Val`, `Var` | 값이나 변수, 패턴이 바인딩한 이름 포함 |
++           | `Def` | 메서드 |
++           | `Parameter` | 메서드, 클래스, 함수의 매개변수 |
++           | `Given` | given, 값이든 메서드든 객체든 |
++           | `Extension` | `extension`의 메서드 |
+
+@ 0 2 0 13b49caf6c3439500be1ba0b56bb56cd
++           바인딩의 종류는 파스 트리에서 읽으므로, 컴파일러를 실행하지 않는
++           `Highlight.Depth.Tokenized`에서도 존재합니다:
+
+% 2 2 0 199b3d58aeb8435503c8cd277ad04b19
+
+% 0 4 0 1f8777f77d6173541a5e81c2079422ea
+
+@ 0 5 0 0c5e0bde72db0ee2071e317a0357212b
++           거기서 마지막 `blade`는 사용이며, 타이퍼가 그것이 무엇을 가리키는지 말해 주기 전에는
++           종류가 없습니다. `Highlight.Depth.Typechecked`에서는 그것도 `Sort.Parameter`입니다.
++           타이퍼는 정제만 합니다. 사용에 그 바인딩의 종류를 주고, 바인딩의 종류는 더 구체적인
++           것으로만 바꿉니다. 열거형이나 case 클래스를 위해 컴파일러가 만든 컴패니언을
++           가리키는 이름은 그 클래스의 종류를 가집니다.
+
+@ 0 3 0 04798721df00101016b604e3186e6ad5
++           종류는 소문자 이름으로 표시됩니다: `Sort.TypeParameter.show == t"typeparameter"`.
++       entry .showable   종류는 소문자 이름으로 표시됨
++     entry .Quality   이름이 선언될 때 붙은 수정자, 또는 이름이 놓인 자리에 관한 사실
+
+% 1 1 0 0ad0c3812f2edd481e3060519bfc8007
+
+@ 0 1 0 1121674cae051a63041b3196e7e3445b
++           이름은 `Token#qualities`로 임의 개수의 특성을 가집니다:
+
+@ 0 1 0 036fa2c19a9ddf9a1a050eea39d6312a
++           | 특성 | 이름이 그것을 가지는 때 |
+
+% 0 1 0 1f69e4dcbfba23a702048851f5dbe876
+
+@ 0 7 0 12df97db9e89468f13ca88441e1d367c
++           | `Lazy`, `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`, `Tracked`, `Consume`, `Update` | 그 수정자가 정의에 적혀 있음 |
++           | `Into` | `into` 클래스나 트레이트이거나, 타입이 `into[…]`인 매개변수임 |
++           | `Given` | given이거나, `using` 절의 매개변수임 |
++           | `Local` | 블록 안에서 정의되었고, 매개변수가 아님 |
++           | `Deprecated` | 그 정의에 `@deprecated` 애너테이션이 붙어 있음 |
++           | `Library` | 강조되는 소스의 밖에서 정의됨 |
++           | `Capability` | 그 타입이 명시적으로 적힌 캡처 집합을 가지거나, `caps.Capability`임 |
+
+@ 0 5 0 0149646b78554a2614e6b4c69b0b2dd8
++           처음 네 행의 특성은 파스 트리에서 읽으며, 바인딩에는 모든 깊이에서 존재합니다.
++           적혀 있지 않은데 컴파일러가 더하는 것은 빠집니다. 객체와 given은 `Lazy`가 아니고,
++           열거형은 `Abstract`가 아니며, `consume` 메서드는 `Update`가 아닙니다.
++           마지막 세 행에는 타이퍼가 필요하며, 타이퍼는 각 사용에도
++           그 바인딩의 특성을 줍니다.
+
+@ 0 2 0 133cfcf4798df59d137f4078b7aa8298
++           수정자의 단어는 그것이 지칭하는 특성을 가지므로, 렌더러는 `erased`를
++           `private`과 구별할 수 있습니다:
+
+% 2 2 0 09fa9a477d28179d09370a0db92f5302
+
+% 0 4 0 1696398e953c2b510351fdd005cdb9d0
+
+@ 0 2 0 08c188faf37e3612082ee5afee4c9c7d
++           특성은 소문자 이름으로 표시됩니다.
++       entry .showable   특성은 소문자 이름으로 표시됨
+
+@ 0 8 0 0c38ecd30db05ec51287faa2369df59a
++       `harlequin.md`에 있는, `formattables.scalaFormattable`과
++       `formattables.javaFormattable` 뒤의 punctuation `Formattable`입니다. Markdown 문서에서
++       `scala`나 `java` 태그가 붙은 펜스 블록은 `Scala.highlight`나 `Java.highlight`로 강조되어
++       `<div class="amok"><pre>…</pre></div>`로 렌더링되며, 각 줄은 `<span class="line">`,
++       각 토큰은 액센트, 역할, 종류, 특성을 클래스로 가진 `<code>`가 됩니다. 스타일시트가 이
++       프런트엔드의 스타일 정책입니다. `.keyword`는 키워드에 색을 입히고, `.binding`은 바인딩을
++       그 액센트의 색상 위에 기울임꼴로 만들 수 있으며, `.parameter`, `.erased`,
++       `.deprecated`는 해당하는 것들을 표시할 수 있습니다.
+
+% 0 2 0 099589fa7443e58a0cf33ef199f41b3e
+
+@ 0 10 0 1f7d8f6eebd40658004133118484b775
++   entry #lineClass   요소에 `class="line"`과 `class="amok"`을 허용하는 given
++   entry #classes   토큰의 CSS 클래스: 액센트, 그리고 있으면 역할, 종류, 특성
++       `classes(accent, role, sort, qualities)`는 액센트의 소문자 이름(`keyword`, `term`,
++       `typal`, …)과, 항이나 타입 식별자라면 `binding`, `usage`, `capture` 중 하나, 종류의
++       이름(`parameter`, `enumcase`), 그리고 각 특성의 이름(`erased`, `local`)으로 이루어진
++       `ClassList`입니다. `sort`와 `qualities`는 생략할 수 있습니다.
++   entry #element   `<code class="…">text</code>`로 나타낸 토큰
++       `element(token)`은 토큰의 `#classes`를 class 속성으로, 그 텍스트를 내용으로
++       가진 `code` 요소입니다. `element(accent, role, text)`는 액센트와 역할만으로
++       하나를 만듭니다.

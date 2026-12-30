@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ad71c71511e4c6a0c73bccbf77e5653
++       Un émetteur est une capacité `caps.Control`, et un émetteur manquant est signalé avec les
++       packages de choix qui le fourniraient. Il ne peut conserver que
++       d'autres capacités `Control` : une lambda de gestionnaire passée à `.apply` peut lever vers
++       une tactique externe, mais ne peut pas capturer un logger ou un flux.

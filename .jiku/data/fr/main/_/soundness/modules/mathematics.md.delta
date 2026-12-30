@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 1 0 051165bacaf308e613f6e1ba5306fcb9
++ ### Des sommes calculées un vecteur à la fois
+
+@ 0 5 0 1ebda3e730a69172093ad71d1bde7497
++ `dot`, `norm` et le produit d'une matrice par un vecteur additionnent chacun une série de
++ produits. Un processeur peut effectuer plusieurs de ces additions à la fois, avec ses
++ instructions vectorielles, mais seulement en additionnant dans un autre ordre que celui des
++ éléments, ce qui peut changer les derniers chiffres d'une somme de `Double`. Cela ne se fait donc
++ que là où on le demande, avec deux imports : l'un qui le choisit, et le [permis](simd.md) de
++ réordonner une somme.
+
+% 2 1 0 05c5abdf17948d73194757ce19c51afc
+
+% 0 1 0 02e553242f174e140b814e711745373b
+
+% 0 1 0 097d6190268bcc2b1a2461b094edd55e
+
+% 0 1 0 1bdc71a95cf309d416e33c7960cca990
+
+% 0 1 0 02d7644f1a5630db134b03d924f6fc63
+
+% 1 1 0 1674e181ba0500d8124cf067120bc139
+
+@ 0 5 0 08f6943cfa86d5be02f42f153df15313
++ Cela vaut la peine de le demander pour de longs vecteurs et de larges matrices, où le temps que
++ prennent ces trois opérations est à peu près divisé par deux. Une somme de moins de seize
++ produits n'y gagne rien, et reste calculée un élément à la fois. Seuls les `Double` sont calculés
++ ainsi : tout autre type d'élément, et toute autre opération, reste tel quel. Avec le premier
++ import et sans le second, l'une des trois opérations sur des `Double` ne compile pas, et l'erreur
++ nomme le permis.

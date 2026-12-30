@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 17 0 047b89f5964815dc00d7ed9bcd9fb58e
++         メンバーを一つ、`#stdio` だけ持つトレイトである。
++         `Stdio.provided` の given は、`Provider^` がスコープにある所ならどこでも純粋な `Stdio` を召喚可能にする。これによって、CLI の `execute` ブロックの中の `Out.println` は、呼び出しのストリームを名指さずに見つけ出す。
++     entry #stdio   プロバイダーの標準ストリーム
++   entry .provided   スコープ内にある `Stdio.Provider` の `Stdio`
++       探索される型のコンパニオンにある条件付きの given なので、インポートは要らない。スコープ内の `Provider^`（呼び出しのような追跡されるケイパビリティ）は、その `stdio` という純粋な値をもたらす。
++   entry .apply   JDK のストリームと `Termcap` から `Stdio` を組み立てる。`null` のものは無音にする
++       `Stdio(out, err, in, termcap)`：`null` の出力は `.MutePrintStream` に、`null` の入力は入力の終わりを報告する `.MuteInputStream` になる。五つ目の引数 `errTermcap` は、標準エラーが標準出力と異なる場合に、標準エラーが何を描画できるかを示す。たとえば一方が端末で、他方がファイルである場合である。
++   entry .MuteOutputStream   すべての書き込みを捨てる `OutputStream`
++   entry .MutePrintStream   `.MuteOutputStream` の上の `PrintStream`。`null` の `out` や `err` はこれになる
++   entry .MuteInputStream   入力の終わりにある `InputStream`。`read()` は `-1` で、読めるものは何もない
++   entry .Capture   JVM のストリームが捕捉されている間にブロックがそれを通じて出力したものと、ブロックの結果
+
+@ 0 24 0 0460a467d17e21b80e68e370c2ae631f
++   entry #termcap   標準出力の相手側の端末が何を描画できるか
++   entry #errTermcap   標準エラーが何を描画できるか：`Stdio` が別のものを示さない限り、標準出力の `termcap`
++       `Out.print` が `#termcap` に合わせて描画するのと同じく、`Err.print` と `Err.println` はこれに合わせて描画する。そのため、各ストリームは行き先に合わせてスタイル付けされ、折り返される。
++   entry #out   標準出力。`PrintStream` として
++   entry #err   標準エラー出力。`PrintStream` として
++   entry #in   標準入力。`InputStream` として
++   entry #ready   `in` からブロックせずに文字を読めるかどうか
++       `in` の上の共有の文字リーダーに問い合わせるので、そのデコーダーの中にすでにバッファーされている文字も数に入る。生のストリームに対する `available()` の検査ではそれを見逃す。
++   entry #readChar   共有のリーダーから一文字を読む。入力の終わりでは `-1`
++       端末のような一文字ずつ消費するもののための、`#ready` の対となるものである。
++       リーダーは `read(array: Array[Char])` のオーバーロードと共有される。
++   entry #readLine   共有のリーダーから改行を除いた一行を読む。入力の終わりでは `Unset`
++       改行より先は読まないので、その続きは次の読み取り（行でも文字でも）のために残っている。
++       ラインフィードの前のキャリッジリターンは行に含まれず、改行のない最後の行もやはり一行である。
++       読み取りの途中で閉じられた入力は、終わったものとして扱う。
++   entry #write   標準出力にバイト列を書く
++   entry #print   `out.print` と同様に、標準出力にテキストを書く
++   entry #writeErr   標準エラー出力にバイト列を書く
++   entry #printErr   標準エラー出力にテキストを書く
++   entry #read   `in` からバイト配列を、あるいは共有のリーダーから文字配列を満たし、その数を返す
++   entry #platform   これらが JVM 自身の `System.out`、`System.in`、`System.err` であるかどうか

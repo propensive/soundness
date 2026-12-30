@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 7 0 0341f21d986beae51cffd48532943c60
++ `complete()` dá um `Compiler.Result`, que é `Success`, `Failure` ou `Crash`. Cada
++ `Compiler.Notice` carrega sua importância, que é info, warning ou error, seu arquivo e seu
++ trecho, e, sob `scalacOptions.boltCodes`, o código bolt que o Proscala dá a um erro ou a um
++ warning, como `↯/p.1.7`. Onde o compilador Scala diz a quais outros locais um diagnóstico se
++ refere, ou quais edições o consertariam, eles são o `related` e os `fixes` do aviso. Uma
++ ferramenta pode sublinhar o código problemático e não precisa
++ repetir a saída do compilador. Um crash também chega como valor, com seu
++ [stack trace](stack-traces.md), e o processo pode ser abortado antes que a compilação termine.
+
+@ 0 1 0 044125793aa6aa6317ec33e43c4d5337
++ ### Uma sessão interativa
+
+@ 0 5 0 196c360eec8e08be15dc9c04ba92631b
++ Um editor quer uma fonte tipada de novo a cada edição, e não quer que nada seja emitido. Uma
++ sessão interativa mantém um compilador para um módulo que está sendo editado: ela tipa uma fonte
++ por vez, mantém a árvore tipada de cada uma, e encontra uma fonte que não tipou quando outra se
++ refere ao que ela define. As fontes do módulo são nomeadas quando a sessão é aberta, cada uma
++ com o seu texto se estiver aberta no editor, e caso contrário lida do disco.
+
+% 0 4 0 14ccacd8b4bb1bed165a6bdb34f9e3c9
+
+% 0 3 0 1aa26dda92e6e54a02aacb9e21099ffa
+
+@ 0 6 0 196c3a562fca02f11daefb1e2dd6b722
++ `typecheck` dá um `Scalac.Interactive.Outcome`: `Finished`, com os avisos do compilador sobre a
++ fonte; `Cancelled`; ou `Failed`. O compilador tem uma thread própria, e uma execução é
++ interrompida a partir de outra por meio do `canceller` da sessão, como faz um editor quando a
++ próxima edição chega antes de a última ter sido tipada. Uma execução que não terminou não mantém
++ nada, então a sessão ainda tem a fonte como a tipou pela última vez. `parse` reporta os erros de
++ sintaxe de um texto sem tipá-lo, e não espera por uma execução.
+
+@ 0 3 0 052d0e4098818db801c17be624f7a18a
++ O que lê as árvores tipadas é a análise da ferramenta, quando o compilador é carregado em
++ camadas, que `interaction.analyse` consulta em bytes; ou a própria ferramenta, sob
++ `Scalac.Loading.Shared`, por meio de `interaction.driver`.

@@ -1,0 +1,189 @@
+jiku 2 language
+
+@ 0 50 0 089893f52f14e49703f4f52c6f5379eb
++       トークン化のパイプラインはコンパイラの `-source future` で、クラスパスなしで実行されるので、テキスト以外に何も必要としない。
++       `Highlight` はコンテキストパラメーターであり、何もインポートされていなければ `Highlight.default`（トークン化）が使われる。
++   entry .tokenized   呼び出し側がすでに持っている構文木からソースを強調表示する
++       `SourceCode.tokenized(source, untyped)(using Context)` は、コンパイラの `SourceFile` である `source` の中の Scala に対して `Highlight.Depth.Tokenized` が与えるものを与えるが、木は呼び出し側のものである。
++       `untyped` はそのソースのパーサーの木であり、コンパイラプラグインや言語サーバーが保持しているものである。ソースが再びパースされることはない。
++       コンテキストはコンパイラのものであり、そのもとでソースがスキャンされる。診断も補完もない。
++   entry .typechecked   呼び出し側が持っている構文木と型付けされた木からソースを強調表示する
++       `SourceCode.typechecked(source, untyped, typed)(using Context)` は `Highlight.Depth.Typechecked` が与えるものを与えるが、それを作るためにコンパイラが実行されることはない。
++       `typed` は呼び出し側の型付け器が `source` から作った木であり、それが型付けされたコンテキスト、またはその子のもとで読まれる。
++       各トークンは、その型、補われたもの、そして型付け器が知っている種別と性質を持つ。診断と補完は呼び出し側のものであり、空のままにされる。
++   entry #language   ソースが強調表示された言語：`Scala` または `Java`
++   entry #offset   最初の行の番号：テキスト全体では `1`、フラグメントではその最初の行
++       行番号は、行番号付きの端末用レンダラーが表示するものであり、`#apply`、`#extract`、`#fragment` が受け取るものである。
++   entry #lines   行。それぞれ行のテキストを過不足なく覆う `List[Token]` である
++       ゼロから添字付けされる `Array[List[Token]]` である。`#apply` は代わりに行番号で添字付けする。
++       改行はトークンではないので、行のトークンのテキストを結合したものがその行になる。
++   entry #focus   注目するスパン（あれば）。行番号付きのレンダラーがそれに印を付ける
++       `#extract` や `#fragment` で設定されない限り `Unset` である。
++       `syntaxHighlighting.numberedTeletypeable` は、一行のフォーカスの下にはキャレット（`╱╲`）または下線（`‾‾‾`）を描き、複数行のものが覆う行の余白には `║` を描く。
++   entry #diagnostics   コンパイラの診断。`Highlight.Depth.Tokenized` では空
++       各 `Diagnostic` は、テキストへのオフセットモードの `Span`、メッセージ、`Diagnostic.Importance` を持つ。
++       `Highlight.Depth.Typechecked` ではフロントエンドのものであり、`Highlight.Depth.Compiled` では後続のフェーズのものも含む。
++   entry #completions   キャレットの位置での補完。キャレットが与えられなかった場合は `Unset`
++       `Completions` は、選ばれた補完が置き換えるテキストのスパンと、その `Completion` の項目である。
++       キャレットがあれば、どの深さでも、キャレットより前のトークンに対する prophesy のパターン木から、キーワードの補完が常に提示される。
++       コンパイラがスコープにあれば、コンパイラ自身の補完（メンバー、スコープ内の名前、型の位置での型、`Dynamic` なレシーバの `Completable` コンパニオンからのメンバー）が統合される。
++       例は `Scala` を参照。
++   entry #lastLine   最後の行の番号：`offset + lines.length - 1`
++   entry #apply   行のトークンを、その番号で返す
++       `code(n)` は `#offset` から数えて番号 `n` の行なので、`code(code.offset)` は最初の行、`code(code.lastLine)` は最後の行である。
++       その範囲外の番号はエラーになる。
++   entry #extract   スパンの周辺の行を、それにフォーカスしたフラグメントとして返す
++       行モードの `Span`（`Token#span` など）を受け取り、その最初の行から最後の行の一つ先まで（複数行のスパンでは二つ先まで）の `#fragment` を、そのスパンを `#focus` として返す。これにより診断やトークンを文脈の中で示せる。
++   entry #fragment   ある番号から別の番号までの行を、独立した `SourceCode` として返す
++       `code.fragment(startLine, endLine, focus)` は番号 `startLine` から `endLine` までの行（両端を含む）を残し、番号が保たれるよう `#offset` を `startLine` に設定し、`focus` を新しい `#focus` とする。
++       診断と補完は引き継がれない。
+
+@ 0 1 0 141278f0c8baf6951dfbc834d8dd44a8
++   entry .Token   強調表示されたソースの一つのトークン：テキスト、アクセント、位置、役割、種別、型
+
+@ 0 6 0 1ab362d56919fe5302e05f181ca0621d
++         トークンは `SourceCode` を構成する単位である。
++         改行を決して含まない `#text`、それを分類する `#accent`、その位置を示す `#span`、そして項や型の識別子では束縛か参照かを示す `#role`、それが名指すものの `#sort`、そしてそれが持つ `#qualities` を持つ。
++         型検査またはコンパイルの深さでは、型付け器が解決した識別子は `#meta` も持ち、これはその型を stenography の `Syntax` として保持し、呼び出される側では型付け器がその呼び出しで補ったもの（elaboration）も保持する。
+
+% 0 2 0 122616bcd069bc1f0e4a285a16dcaf60
+
+@ 0 3 0 19f6921b91f462bc118afac72f7301f0
++         二つのトークンは七つのフィールドがすべて等しいときに等しい。ストリーム中で `Token.Newline` を見つけるのはこれによる。
++         トークンはそのテキストだけとして `Showable` であり、これは描画されるリストに必要なものである。また、すべてのフィールドを伴って `Inspectable` である。
+
+% 0 2 0 09d29b69fe95abf30b357497b32d7576
+
+@ 0 12 0 16cd444b049b1d500b01b6c1c449355c
++     entry .Newline   ソースを組み立てる間に行を区切るトークン
++         `Token("\n", SourceCode.Accent.Unparsed)` である。
++         完成した `SourceCode` の行はこれで分割されるので、その中に現れることはない。
++     entry .showable   トークンはそのテキストとして表示される
++     entry .inspectable   トークンはすべてのフィールドを伴って、直積の形式で検査される
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`。
++         存在する `#meta` は型なしで `｢Meta｣` と示される。`Syntax` の描画には検査が与えられない `Syntax.Imports` コンテキストが必要だからである。存在する役割は `｢Binding｣` または `｢Usage｣`、存在する種別は `｢Val｣` と示され、性質は `Token.Quality` が宣言する順にその名前で `｢Erased, Local｣` と示される。
++     entry .Meta   型付け器がトークンについて知っていること：その型と、その呼び出しで補ったもの
+
+@ 0 36 0 0b057effea7d1dc21357641b183a885d
++       entry #tpe   トークンの型。stenography の `Syntax` として表す
++           `Syntax#text`（スコープ内の `Syntax.Imports` に対して省略される）または `Syntax#qualified` で描画する。
++       entry #elaboration   型付け器がこの呼び出し箇所で補ったもの（あれば）
++           型付け器がソースのテキストを超えて呼び出しを補った、呼び出される側のトークンに存在する。
++           推論された型引数と合成された `using` 引数を列挙する `prophesy.Elaboration` であり、それぞれ解決された given を示す。
++           明示的に書かれた引数が記録されることはない。
++     entry #text   トークンのテキスト。改行を決して含まない
++     entry #accent   色の分類：キーワード、項、型、数値、文字列、記号など
++     entry #meta   型付け器のトークンについての知識。トークン化の深さでは `Unset`
++     entry #span   トークンの位置：0 始まりの行、列、長さからなる行モードの `Span`
++         手で作ったトークンでは `Span.empty` である。`SourceCode` 中のトークンは行と列を持ち、それぞれ `Ordinal` である `span.startLine`、`span.startColumn`、`span.endColumn` として読む。
++     entry #role   項や型の識別子では `Role.Binding`、`Role.Usage`、`Role.Capture` のいずれか、それ以外では `Unset`
++         構文木から決まるので、どの深さでも存在する。
++         `val`、`def`、パラメーター、パターン、型定義の名前は束縛であり、それを指す識別子は参照であり、キャプチャ集合の中の参照はキャプチャである。
++         キーワード、リテラル、句読記号は役割を持たない。
++     entry #sort   名前が何であるか：`Sort.Val`、`Sort.Parameter`、`Sort.Class` など。それ以外では `Unset`
++         束縛はどの深さでも種別を持つ。何が定義されたかは構文木が示すからである。
++         参照が種別を持つのは、型検査またはコンパイルの深さだけである。そこでは型付け器が名前の指すものを示しており、種別はその束縛の種別になる。
++         キーワード、リテラル、句読記号、キャプチャ集合の中の名前は種別を持たない。
++     entry #qualities   名前が宣言されたときの修飾子と、それが置かれている場所
++         `Set[Token.Quality]` であり、ほとんどのトークンでは空である。束縛は、その定義に書かれたものをどの深さでも持つ。
++         参照は、型検査またはコンパイルの深さでその束縛のものを持ち、そこでは `Quality.Deprecated`、`Quality.Library`、`Quality.Capability` も見つかる。
++         修飾子の語そのものは、それが名指す性質を持つ。トークン `erased` は `Quality.Erased` を、`using` は `Quality.Given` を持つ。
++     entry #length   トークンのテキストの長さ
++     entry #snip   文字のオフセットで二つに分割したトークン
++         `token.snip(point)` は、`point` より前のテキストと `point` からのテキストを持つトークンの組であり、どちらも元のトークンのアクセント、メタ、スパン、役割、種別、性質を保つ。
++     entry .Role   項や型のトークンが名前を束縛するか、それを参照するか、キャプチャを名指すか
+
+@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
++     entry .Sort   項や型のトークンが名指すもの：値、メソッド、パラメーター、クラスなど
++       detail
++           アクセントは名前が項か型かだけを示し、役割はそれが束縛されているか使われているかを示す。
++           種別はそれが何であるかを示す。それによってレンダラーは、パラメーターにある書体を、
++           メソッドに別の書体を与えられる。
+
+@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
++           | 種別 | 名指されるもの |
++           |------|---------------|
++           | `Package` | `package` 節の各名前 |
++           | `Class`, `Trait`, `Enum`, `Object` | クラス、トレイト、列挙型、オブジェクト |
++           | `EnumCase` | 列挙型のケース。どの形のものでも |
++           | `Type`, `OpaqueType`, `TypeParameter` | 型エイリアスまたは型メンバー、不透明型、型パラメーター |
++           | `Val`, `Var` | 値または変数。パターンが束縛する名前を含む |
++           | `Def` | メソッド |
++           | `Parameter` | メソッド、クラス、関数のパラメーター |
++           | `Given` | given。値、メソッド、オブジェクトのどれであっても |
++           | `Extension` | `extension` のメソッド |
+
+@ 0 2 0 13b49caf6c3439500be1ba0b56bb56cd
++           束縛の種別は構文木から読まれるので、コンパイラを実行しない
++           `Highlight.Depth.Tokenized` でも存在する。
+
+% 2 2 0 199b3d58aeb8435503c8cd277ad04b19
+
+% 0 4 0 1f8777f77d6173541a5e81c2079422ea
+
+@ 0 5 0 0c5e0bde72db0ee2071e317a0357212b
++           そこにある最後の `blade` は参照であり、型付け器がそれの指すものを示すまでは種別を持たない。
++           `Highlight.Depth.Typechecked` では、これも `Sort.Parameter` になる。型付け器は
++           精密にするだけである。参照にはその束縛の種別を与え、束縛の種別は
++           より特定のものでしか置き換えない。コンパイラが列挙型やケースクラスのために作った
++           コンパニオンを指す名前は、そのクラスの種別を持つ。
+
+@ 0 3 0 04798721df00101016b604e3186e6ad5
++           種別はその名前を小文字にしたものとして表示される：`Sort.TypeParameter.show == t"typeparameter"`。
++       entry .showable   種別はその小文字の名前として表示される
++     entry .Quality   名前が宣言されたときの修飾子、またはそれが置かれている場所についての事実
+
+% 1 1 0 0ad0c3812f2edd481e3060519bfc8007
+
+@ 0 1 0 1121674cae051a63041b3196e7e3445b
++           名前は、`Token#qualities` としていくつでも性質を持つ。
+
+@ 0 1 0 036fa2c19a9ddf9a1a050eea39d6312a
++           | 性質 | 名前がそれを持つとき |
+
+% 0 1 0 1f69e4dcbfba23a702048851f5dbe876
+
+@ 0 7 0 12df97db9e89468f13ca88441e1d367c
++           | `Lazy`, `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`, `Tracked`, `Consume`, `Update` | その修飾子が定義に書かれている |
++           | `Into` | `into` のクラスまたはトレイトであるか、型が `into[…]` であるパラメーターである |
++           | `Given` | given であるか、`using` 節のパラメーターである |
++           | `Local` | ブロックの中で定義されていて、パラメーターではない |
++           | `Deprecated` | その定義に `@deprecated` のアノテーションが付いている |
++           | `Library` | 強調表示されるソースの外で定義されている |
++           | `Capability` | その型が明示的に書かれたキャプチャ集合を持つか、`caps.Capability` である |
+
+@ 0 5 0 0149646b78554a2614e6b4c69b0b2dd8
++           最初の四行の性質は構文木から読まれ、どの深さでも束縛に
++           存在する。書かれていないのにコンパイラが加えるものは
++           除かれる。オブジェクトや given は `Lazy` ではなく、列挙型は `Abstract` ではなく、
++           `consume` メソッドは `Update` ではない。最後の三行には型付け器が必要であり、型付け器は
++           各参照にその束縛の性質も与える。
+
+@ 0 2 0 133cfcf4798df59d137f4078b7aa8298
++           修飾子の語は、それが名指す性質を持つ。そのためレンダラーは `erased` と
++           `private` を区別できる。
+
+% 2 2 0 09fa9a477d28179d09370a0db92f5302
+
+% 0 4 0 1696398e953c2b510351fdd005cdb9d0
+
+@ 0 2 0 08c188faf37e3612082ee5afee4c9c7d
++           性質はその名前を小文字にしたものとして表示される。
++       entry .showable   性質はその小文字の名前として表示される
+
+@ 0 8 0 0c38ecd30db05ec51287faa2369df59a
++       `harlequin.md` にある、`formattables.scalaFormattable` と `formattables.javaFormattable` の背後の punctuation の `Formattable` である。
++       Markdown 文書中の `scala` や `java` のタグが付いたフェンスのブロックは、`Scala.highlight` や `Java.highlight` で強調表示され、`<div class="amok"><pre>…</pre></div>` として描画される。各行は `<span class="line">`、各トークンはアクセント、役割、種別、性質をクラスに持つ `<code>` である。
++       スタイルシートがこのフロントエンドのスタイル付けのポリシーになる。
++       `.keyword` はキーワードに色を付け、`.binding` はアクセントの色に加えて束縛をイタリックにでき、`.parameter`、`.erased`、`.deprecated` はそれぞれに印を付けられる。
+
+% 0 2 0 099589fa7443e58a0cf33ef199f41b3e
+
+@ 0 10 0 1f7d8f6eebd40658004133118484b775
++   entry #lineClass   要素に `class="line"` と `class="amok"` を許す given
++   entry #classes   トークンの CSS クラス：そのアクセントと、あれば役割、種別、性質
++       `classes(accent, role, sort, qualities)` は、アクセントの小文字の名前（`keyword`、`term`、`typal` など）と、項や型の識別子では `binding`、`usage`、`capture` のいずれか、種別の名前（`parameter`、`enumcase`）、各性質の名前（`erased`、`local`）からなる `ClassList` である。
++       `sort` と `qualities` は省略できる。
++   entry #element   トークンを `<code class="…">text</code>` として表したもの
++       `element(token)` は、トークンの `#classes` をクラス属性に、そのテキストを内容に持つ `code` 要素である。
++       `element(accent, role, text)` は、アクセントと役割だけからそれを作る。

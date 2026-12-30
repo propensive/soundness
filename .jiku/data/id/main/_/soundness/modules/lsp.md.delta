@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 00a9f66a42b5408f12ea71be384492ba
++ Server melacak setiap dokumen yang terbuka sebagaimana dilaporkan editor, dan menerapkan perubahan
++ inkremental pada offset UTF-16 milik protokol. Siklus hidupnya diamati dengan mendaftarkan handler
++ `opened`, `changed`, `saved` dan `closed`, yang masing-masing melihat keadaan dokumen saat ini.
++ Handler `changed` memiliki `changes` dari editor, dan perubahan yang sama sebagai `edits`: di mana
++ masing-masing dibuat, dalam offset teks sebelum perubahan itu. Teks yang bukan dokumen terbuka
++ dibaca dengan aturan yang sama melalui `Lsp.Lines`. Notifikasi-notifikasi ini ditangani satu per
++ satu, sesuai urutan kedatangannya; setiap permintaan ditangani pada task-nya sendiri, dan melihat
++ dokumen sebagaimana adanya ketika permintaan itu dibaca, sehingga handler yang berlama-lama tidak
++ menahan apa pun di belakangnya. Dari handler mana pun, `client` adalah kanal kembali ke editor.
++ Begitulah server mendorong diagnostik, yaitu galat dan peringatan, alih-alih menunggu diminta,
++ seperti yang dilakukan pendaftaran `opened` di atas:

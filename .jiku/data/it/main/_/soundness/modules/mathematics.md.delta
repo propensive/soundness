@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 051165bacaf308e613f6e1ba5306fcb9
++ ### Somme fatte un vettore alla volta
+
+@ 0 5 0 1ebda3e730a69172093ad71d1bde7497
++ `dot`, `norm` e il prodotto di una matrice per un vettore sommano ciascuno una serie di prodotti.
++ Un processore può eseguire più di quelle addizioni in una volta, con le sue istruzioni vettoriali,
++ ma solo sommando in un ordine diverso da quello in cui stanno gli elementi, il che può cambiare le
++ ultime cifre di una somma di `Double`. Perciò lo si fa solo dove viene richiesto, con due import:
++ uno che lo sceglie, e il [permesso](simd.md) di riordinare una somma.
+
+% 0 4 0 03210a36fa916c5110208a957b5918d1
+
+% 0 2 0 1674e181ba0500d8124cf067120bc139
+
+@ 0 5 0 08f6943cfa86d5be02f42f153df15313
++ Vale la pena richiederlo sui vettori lunghi e sulle matrici larghe, dove dimezza all'incirca il
++ tempo che queste tre operazioni richiedono. Una somma di meno di sedici prodotti non ne guadagna
++ nulla, e viene ancora fatta un elemento alla volta. Solo i `Double` si calcolano in questo modo:
++ ogni altro tipo di elemento, e ogni altra operazione, resta com'era. Con il primo import e senza
++ il secondo, una delle tre operazioni sui `Double` non compila, e l'errore nomina il permesso.

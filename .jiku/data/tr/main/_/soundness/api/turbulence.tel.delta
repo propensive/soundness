@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 17 0 047b89f5964815dc00d7ed9bcd9fb58e
++         Tek üyeli bir trait: `#stdio`. `Stdio.provided` given'ı, kapsamda bir `Provider^` bulunan her yerde
++         saf bir `Stdio`'yu celbedilebilir kılar; bir CLI'ın `execute` bloğu içindeki `Out.println`,
++         çağrının akışlarını adlarını vermeden bu sayede bulur.
++     entry #stdio   sağlayıcının standart akışları
++   entry .provided   kapsamdaki `Stdio.Provider` hangisiyse onun `Stdio`'su
++       Aranan türün companion nesnesindeki koşullu bir given; bu yüzden içe aktarma gerektirmez: kapsamdaki bir
++       `Provider^` (bir çağrı gibi izlenen bir yetenek), saf bir değer olan `stdio`'sunu
++       verir.
++   entry .apply   JDK akışlarından ve bir `Termcap`'ten, `null` olanları susturarak bir `Stdio` kurar
++       `Stdio(out, err, in, termcap)`: `null` bir çıktı `.MutePrintStream`'e,
++       `null` bir girdi ise girdinin sonunu bildiren `.MuteInputStream`'e gider. Beşinci bir argüman,
++       `errTermcap`, standart çıktıdan farklı olduğu yerde standart hatanın neyi görüntüleyebildiğini
++       söyler: sözgelimi biri bir terminal, diğeri bir dosya olduğunda.
++   entry .MuteOutputStream   her yazmayı yok sayan bir `OutputStream`
++   entry .MutePrintStream   `.MuteOutputStream` üzerinde bir `PrintStream`: `null` bir `out` ya da `err`'in dönüştüğü şey
++   entry .MuteInputStream   girdinin sonundaki bir `InputStream`: `read()` `-1`'dir ve hiçbir şey kullanılabilir değildir
++   entry .Capture   bir bloğun, JVM'nin akışları yakalanmışken bu akışlar aracılığıyla yazdırdığı şey, sonucunun yanında
+
+@ 0 24 0 0460a467d17e21b80e68e370c2ae631f
++   entry #termcap   standart çıktının diğer ucundaki terminalin neyi görüntüleyebildiği
++   entry #errTermcap   standart hatanın neyi görüntüleyebildiği: `Stdio` aksini söylemedikçe standart çıktının `termcap`'i
++       `Out.print`'in `#termcap` için işlediği gibi, `Err.print` ve `Err.println` de bunun için işler;
++       böylece her akış gittiği yere göre biçemlenir ve sarılır.
++   entry #out   bir `PrintStream` olarak standart çıktı
++   entry #err   bir `PrintStream` olarak standart hata
++   entry #in   bir `InputStream` olarak standart girdi
++   entry #ready   `in`'den engellenmeden bir karakter okunup okunamayacağı
++       `in` üzerindeki paylaşılan karakter okuyucusuna başvurur; böylece kod çözücüsünün içinde zaten arabelleğe alınmış
++       karakterler de sayılır; ham akış üzerindeki bir `available()` denetimi bunları kaçırırdı.
++   entry #readChar   paylaşılan okuyucudan bir karakter okur ya da girdinin sonunda `-1` döndürür
++       Bir terminal gibi karakter karakter tüketenler için `#ready`'nin tamamlayıcısıdır.
++       Okuyucu, `read(array: Array[Char])` aşırı yüklemesiyle paylaşılır.
++   entry #readLine   paylaşılan okuyucudan, satır sonu olmadan bir satır okur ya da girdinin sonunda `Unset` döndürür
++       Satır sonundan öteye okumaz; böylece ardından gelenler, bir satırın ya da bir karakterin
++       sonraki okuması için hâlâ yerindedir. Satır beslemeden önceki bir satır başı karakteri
++       satırın parçası değildir ve satır sonu olmayan son satır da yine bir satırdır. Okuma
++       sırasında kapatılan girdi sona ermiştir.
++   entry #write   standart çıktıya bayt yazar
++   entry #print   standart çıktıya, `out.print` gibi metin yazar
++   entry #writeErr   standart hataya bayt yazar
++   entry #printErr   standart hataya metin yazar
++   entry #read   `in`'den bir bayt dizisini ya da paylaşılan okuyucudan bir karakter dizisini doldurur ve sayıyı döndürür
++   entry #platform   bunların JVM'nin kendi `System.out`, `System.in` ve `System.err` akışları olup olmadığı

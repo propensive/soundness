@@ -1,0 +1,260 @@
+jiku 2 language
+
+@ 0 11 0 083dba9d277977d010182f8b74b971e8
++     - `degustation.tasty` — le modèle de données (`Pickled`), le lecteur (`Unpickler`), le
++       lecteur de fichiers de classe (`Classfile`), l'univers du classpath
++       (`Universe.Source`, `Scope`, `Universe.ClassInfo`, `Member`, `Kind`, `Resolution`,
++       `Universe`), l'effacement (`Erasure`), l'atomiseur (`Degustation`) et sa sortie
++       (`ScalaAtom`, `ScalaReference`, `ScalaMethod`). Compile pour la JVM, Scala.js et Scala
++       Native ; rien ici ne touche à un système de fichiers.
++     - `degustation.core` — `Inspection`, la face système de fichiers : les fichiers `.tasty`
++       et les répertoires du classpath sont lus par le backend de système de fichiers de
++       galilei, les jars par zeppelin. JVM et Scala Native. Sur la JVM, les propres classes du
++       JDK sont lues depuis le chargeur de classes de la JVM en cours d'exécution ; sur Native,
++       il n'y a pas de JVM où les lire, si bien qu'un jar des fichiers de classe du JDK doit
++       figurer sur le classpath.
+
+@ 0 5 0 09efb2bb05ff8b1304cfa3f732bebdd1
++     `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaMethod`,
++     `ScalaReference`, `Universe`
++     et `Unpickler` sont exportés vers le package parapluie `soundness`. `Classfile` y est le nom de
++     mandible, et `Scope`, `Kind`, `Member` et `Resolution` s'atteignent par `degustation.Scope` et
++     ainsi de suite, comme `degustation.Classfile`. La bibliothèque n'a pas de packages de choix et
++     un seul given, `Inspection.Error.communicable`, qui est dans la portée implicite.
+
+@ 0 1 0 089c1398fe4ac3d110b90d602ec7a4e3
++   entry .modifiersOf
++     info
++         les modificateurs d'une définition, ou aucun pour un arbre qui n'en est pas une
+
+@ 0 1 0 13d983d6d0c80d470fb605ffe3eb182d
++   entry .qualify
++     info
++         le nom complet d'un membre de package : `pkg.name`, ou `name` seul dans le package vide ou
++         racine
+
+@ 0 8 0 155ac29a47ffac2e07c69ec08de277bf
++   entry #binaryName
++     info
++         le nom d'une classe tel que la JVM le connaît, avec des points pour son package
++     detail
++         Ce que donne `Class#getName` : `verona.Feud$Duel` pour une classe `Duel` dans la classe
++         ou l'objet `Feud`, et `verona.Feud$` pour la classe propre de l'objet. Une classe
++         imbriquée est jointe à la classe qui la contient par un dollar, et un objet dans
++         lequel elle est imbriquée abandonne le sien ; un opérateur s'écrit comme l'écrit
++         `Universe.encode` ; une classe dotée d'un `@targetName` est compilée sous ce nom ; et
++         une classe Java a le nom que son fichier lui a donné. Une classe locale à une méthode
++         est numérotée par le back end du compilateur, ce que rien ici ne peut connaître ; son
++         nom est donc celui d'un membre de la classe qui l'entoure.
+
+@ 0 2 0 0c551c1a5fc48a23111b4919698ba756
++     entry #local
++       info
++           si la classe est locale à un terme, où aucun nom ne la trouve
++     entry #binary
++       info
++           le nom que le fichier d'une classe Java lui donne, comme `java.util.Map$Entry` ;
++           `Unset` pour une classe Scala
+
+@ 0 1 0 03e3691985bb43111e3df6b90ea904d4
++     entry #pkg
++       info
++           le package dans lequel se trouve la classe : le propriétaire de sa classe de niveau
++           supérieur
+
+@ 0 4 0 19d4c933da5ac5861b556dbebf643cc8
++         La forme est `(p1,p2,…)r` : les paramètres entre parenthèses, séparés par des virgules
++         sans espace, puis le résultat sans rien devant. Elle est énoncée ici afin que le même
++         texte puisse être écrit à partir d'une autre source, comme la `Signature` propre au
++         compilateur, qui contient ces noms.
+
+@ 0 23 0 0493a2da77a8976c084733e718efff95
++         - Une clause de paramètres de type est une seule entrée, leur nombre en décimal, là où
++           se trouve la clause, et les clauses de paramètres de terme sont mises bout à bout :
++           `def first[kin, heir](cousin: kin)(count: Int): heir` donne
++           `(2,java.lang.Object,scala.Int)java.lang.Object`.
++         - Un type est le nom pleinement qualifié de la classe vers laquelle il s'efface, avec
++           des points partout : une classe imbriquée par la classe qui la contient, ou par la
++           classe de module de celle-ci, qui se termine par un dollar, si elle est dans un objet
++           (`verona.Feud$.Truce`). Un type primitif est sa classe Scala (`scala.Int`).
++         - Un paramètre de type ou un type abstrait est ce vers quoi s'efface sa borne
++           supérieure : `java.lang.Object` s'il n'en a pas.
++         - Un tableau est son élément suivi de `[]` (`scala.Int[]`, `java.lang.String[][]`) ; un
++           tableau dont l'élément pourrait être un primitif ou une référence est
++           `java.lang.Object`.
++         - Une classe valeur est ce vers quoi s'efface la valeur qu'elle enveloppe. Un paramètre
++           répété est `scala.collection.immutable.Seq`, et un paramètre par nom
++           `scala.Function0`.
++         - `Unit` est `scala.runtime.BoxedUnit` comme paramètre et `scala.Unit` comme résultat.
++         - Un type de fonction est `scala.FunctionN`, quel que soit le genre de fonction, si bien
++           qu'une méthode dont le résultat est une fonction contextuelle `Oath ?=> Int` se
++           termine par `scala.Function1` : les paramètres que prend son résultat ne font pas
++           partie de ceux de la méthode.
++         - Un paramètre effacé n'a pas d'entrée.
++         - Un constructeur est nommé `<init>`, et son résultat est sa classe, écrite comme le
++           serait un type de cette classe (donc la valeur qu'elle enveloppe, pour une classe
++           valeur).
++         - Une méthode déclarée sans clause de paramètres est `()`, sans résultat, et il en va de
++           même d'une valeur. Une méthode avec une clause vide est `()` suivi de son résultat.
+
+@ 0 8 0 0bd089add9b572ea00c31b64a53751b7
++         Un `@targetName` n'en fait pas partie, bien que des surcharges puissent ne différer que
++         par lui : `ScalaAtom#signature` et une clé ont la cible avant la signature, entre
++         crochets.
++   entry #descriptor
++     info
++         le descripteur JVM d'une définition, issu du même effacement que sa signature
++     detail
++         `descriptor(tree, scope)` est ce que le back end du compilateur émet pour la méthode en
++         laquelle un `DefDef` est compilé, ou pour l'accesseur d'un `ValDef` : l'effacement à
++         partir duquel sa signature est écrite, dans les lettres de la JVM
++         (`(ILjava/lang/String;)Z`). Les deux diffèrent sur les points suivants.
+
+@ 0 13 0 1440f626b8fdd949113b531c8099afe8
++         - Une clause de paramètres de type n'a pas sa place dans un descripteur.
++         - Un constructeur renvoie `V`, là où sa signature nomme sa classe. Le constructeur d'une
++           classe imbriquée dans une classe prend aussi en premier l'instance englobante, qui
++           n'est pas écrite ici ; `Degustation.methods` l'ajoute.
++         - Une méthode dont le résultat est `Unit` renvoie `V`. Une valeur de type `Unit` est lue
++           par un accesseur qui renvoie `Lscala/runtime/BoxedUnit;`.
++         - Une méthode dont le résultat est une fonction contextuelle, et dont le corps est cette
++           fonction — ce qui est le cas de toute méthode pourvue d'un corps — prend les
++           paramètres de la fonction après les siens et renvoie le résultat de la fonction, pour
++           autant de niveaux que le résultat en compte :
++           `def vow(word: String): Oath ?=> Int` donne `(Ljava/lang/String;Lverona/Oath;)I`. Une
++           méthode sans corps renvoie la fonction.
++         - `Nothing` et `Null` sont les classes `scala.runtime.Nothing$` et
++           `scala.runtime.Null$`.
+
+@ 0 6 0 1dfce3b0bcf3a6711ee508e8becb14ff
++         Le compilateur peut émettre d'autres méthodes à côté de celle-ci, auxquelles aucune
++         définition ne correspond et qui ont leurs propres descripteurs : un pont, lorsque la
++         méthode en redéfinit une dont l'effacement diffère ; un relais statique pour la méthode
++         d'un objet, dans la classe dont l'objet est le compagnon ; `name$` pour la méthode d'un
++         trait, qui prend l'instance en premier ; et `name$extension` dans le compagnon d'une
++         classe valeur, de même.
++   entry #field
++     info
++         un type effacé dans les lettres de la JVM : `I`, `[J`, `Lscala/Option;`
+
+@ 0 4 0 1e6552f6d5261a2605d845192a5448d1
++   entry .methods
++     info
++         chaque méthode des fichiers `.tasty` d'un module telle que la JVM la connaît, en regard
++         de sa clé et de sa signature effacée
++     detail
++         La table qui mène de ce dont dispose un fichier de classe, un débogueur ou un outil de
++         couverture — une classe, un nom et un descripteur — à ce dont dispose un outil qui lit
++         le TASTy ou interroge le compilateur. Les arguments sont ceux d'`atomize`.
+
+@ 0 9 0 0806c381d12079041ea06eba0df9af94
++         Contrairement à `atomize`, rien n'est écarté pour cause de visibilité privée,
++         puisqu'un débogueur s'arrête dans une méthode privée comme dans toute autre ; la clé
++         d'une méthode privée est celle qu'aurait son atome. Il y a une ligne pour chaque
++         méthode déclarée dans une classe, un trait ou un objet des fichiers, à n'importe quelle
++         profondeur, pour chaque constructeur d'une classe, et pour une méthode inline qui en
++         implémente une autre, puisque celle-là est compilée. Il n'y en a pas pour ce qui n'est
++         jamais compilé en une méthode propre (toute autre méthode inline, une macro, une
++         méthode effacée), pour le constructeur d'un trait, l'accesseur d'une valeur, une
++         méthode locale à une autre ou les membres d'une classe locale à une méthode, ni pour
++         les méthodes émises par le compilateur auxquelles aucune définition ne correspond, que
++         `Erasure#descriptor` énumère.
+
+@ 0 3 0 11fb088c608c3ce1055ac87ee6c7be00
++         Une méthode privée qu'une autre classe atteint — un compagnon, une classe imbriquée —
++         est renommée par le compilateur en `Class$$name` ; le nom qui figure dans sa ligne est
++         celui avec lequel elle a été déclarée.
+
+@ 2 4 0 066fc6e9de15e51e18f34c726de2fb12
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
+
+@ 0 3 0 12eec6f3e44408e21f3fb0849dbb59b9
++         def stopped(files: List[(Text, Data)], dependencies: Universe.Source)
++           ( owner: Text, name: Text, descriptor: Text )
++         :   Optional[Text] =
+
+@ 0 2 0 19b667cfa400490302f0822c1c94f4dd
++           Degustation.methods(files, dependencies).seek: method =>
++             method.owner == owner && method.name == name && method.descriptor == descriptor
+
+@ 0 2 0 0b7e7ae84f6a83880d39efa265e0c1b2
++           . let(_.key)
++         ```
+
+@ 0 1 0 10c82d624409e9241ce46bd79a3c5731
++ entry .ScalaAtom
++   info
++       un atome de la discipline Scala, avant hachage : clé, classe, encodage canonique,
++       références et signature
+
+@ 0 3 0 19ffabb49e1afb040278b1c005663a27
++       `#signature` est cette partie de la clé d'une méthode prise isolément — tout ce qui suit
++       son nom, cible comprise — afin que des outils qui doivent se dire l'un à l'autre de quelle
++       surcharge ils parlent aient un même texte sur lequel s'accorder. `Erasure#signature` en
++       énonce la forme.
+
+@ 0 1 0 124f12eeda3b500d01ab693e46b38e46
++   entry #signature
++     info
++         la signature effacée d'une méthode, après son `@targetName` entre crochets si elle en a
++         un ; `Unset` pour tout autre atome
+
+@ 0 1 0 16ab54d4dc53a1a206f3bd394db84dba
++ entry .ScalaMethod
++   info
++       une méthode telle que la JVM la connaît, en regard de sa clé et de sa signature effacée
+
+% 1 1 0 135bb07bc6a6576417039bfad20d0c42
+
+@ 0 3 0 040e386ff10b30720923ab27037d59a7
++       Une ligne de `Degustation.methods`. `#owner`, `#name` et `#descriptor` sont ce que
++       contient un fichier de classe, et donc ce que rapporte un débogueur ou un outil de
++       couverture ; `#key` et `#signature` sont ce que `ScalaAtom` a pour la même méthode.
+
+% 2 1 0 06a46eee8a5bc3561241d0e030ea90b8
+
+% 3 1 0 06cefbbca5a1e6141b19bf1c9262d389
+
+% 0 1 0 1677f8f10fdb6da50aba603be824324b
+
+% 0 1 0 125176d8983bb5d60b683f4aeccdd531
+
+% 0 1 0 0632ef6c2a2dd065022554a49d00e4dd
+
+% 0 1 0 06b6c2327c9ef55b0befd0cb9946cde9
+
+% 1 1 0 1af1d254def24715099faf423aaf40f3
+
+% 2 1 0 04678d457542ac500e579c3445c79b8d
+
+% 1 1 0 170ed8ac8f02e5a10bd99f9310cf3360
+
+@ 0 5 0 158dea9e844de111162ea1e380a65b52
++   entry #owner
++     info
++         le nom binaire de la classe dans laquelle la méthode est compilée, tel que
++         `Class#getName` le donne
++   entry #name
++     info
++         le nom de la méthode dans cette classe : son `@targetName` si elle en a un, les
++         opérateurs étant encodés, `<init>` pour un constructeur
++   entry #descriptor
++     info
++         son descripteur JVM
++   entry #key
++     info
++         la clé qu'a son atome, ou qu'il aurait si elle n'était pas privée
++   entry #signature
++     info
++         sa signature effacée, telle que `ScalaAtom#signature` la contient
+
+@ 0 2 0 1d62dae52fa51419190615ad09a676aa
++   entry .methods
++     info
++         les méthodes des fichiers `.tasty` nommés telles que la JVM les connaît :
++         `Degustation.methods` sur des fichiers sur disque
++     detail
++         Prend ce que prend `atomize` et échoue comme il échoue.

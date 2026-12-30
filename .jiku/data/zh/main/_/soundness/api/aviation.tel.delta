@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 0ac9e7386fab82ed1d0dd39e1ac54333
++       `now()` 和 `today()` 读取作用域内的 `Clock` given。
++       伴生对象中的 `Clock.current` 读取 `System.currentTimeMillis`，因此无需导入即可找到；`Clock.fixed` 和 `Clock.offset` 创建用于测试和模拟其他时间的时钟，绑定为局部 given；`clocks.wasiClock` 读取 Wasm 组件的挂钟时间。
++       时钟是一个上下文值：它是程序接受的参数，而不是程序去取用的全局量。
+
+@ 0 1 0 0d372a61455ed3eb06eec9ccb102c8d4
++       可以把自己的 `MonotonicClock` 绑定为局部 given，使计时具有确定性。

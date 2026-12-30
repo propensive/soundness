@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 17 0 047b89f5964815dc00d7ed9bcd9fb58e
++         Trait z jedną składową, `#stdio`. Given `Stdio.provided` sprawia, że czyste `Stdio` można
++         przywołać wszędzie tam, gdzie w zasięgu jest `Provider^`; dzięki temu `Out.println` wewnątrz
++         bloku `execute` CLI znajduje strumienie wywołania bez ich nazywania.
++     entry #stdio   standardowe strumienie dostawcy
++   entry .provided   `Stdio` dowolnego `Stdio.Provider` w zasięgu
++       Given warunkowy w obiekcie towarzyszącym wyszukiwanego typu, więc nie wymaga importu:
++       `Provider^` (śledzona zdolność, taka jak wywołanie) w zasięgu daje swoje `stdio`, czystą
++       wartość.
++   entry .apply   buduje `Stdio` ze strumieni JDK i `Termcap`, wyciszając każdy, który jest `null`
++       `Stdio(out, err, in, termcap)`: wyjście `null` trafia do `.MutePrintStream`, a wejście
++       `null` do `.MuteInputStream`, który zgłasza koniec wejścia. Piąty argument,
++       `errTermcap`, mówi, co potrafi przedstawić standardowe wyjście błędów, gdy różni się to
++       od standardowego wyjścia: na przykład jedno z nich jest terminalem, a drugie plikiem.
++   entry .MuteOutputStream   `OutputStream`, który odrzuca każdy zapis
++   entry .MutePrintStream   `PrintStream` nad `.MuteOutputStream`: to, czym staje się `out` lub `err` równe `null`
++   entry .MuteInputStream   `InputStream` na końcu wejścia: `read()` daje `-1` i nic nie jest dostępne
++   entry .Capture   to, co blok wydrukował przez strumienie JVM, gdy były przechwytywane, obok jego wyniku
+
+@ 0 24 0 0460a467d17e21b80e68e370c2ae631f
++   entry #termcap   co potrafi przedstawić terminal po drugiej stronie standardowego wyjścia
++   entry #errTermcap   co potrafi przedstawić standardowe wyjście błędów: `termcap` standardowego wyjścia, o ile `Stdio` nie mówi inaczej
++       `Err.print` i `Err.println` renderują dla niego, tak jak `Out.print` renderuje dla
++       `#termcap`, więc każdy strumień jest stylizowany i zawijany stosownie do tego, dokąd trafia.
++   entry #out   standardowe wyjście, jako `PrintStream`
++   entry #err   standardowe wyjście błędów, jako `PrintStream`
++   entry #in   standardowe wejście, jako `InputStream`
++   entry #ready   czy z `in` można odczytać znak bez blokowania
++       Sprawdza wspólny czytnik znaków nad `in`, więc liczą się znaki już buforowane w jego
++       dekoderze, które sprawdzenie `available()` na surowym strumieniu by pominęło.
++   entry #readChar   odczytuje jeden znak ze wspólnego czytnika lub `-1` na końcu wejścia
++       Odpowiednik `#ready` dla konsumentów czytających po jednym znaku, takich jak terminal.
++       Czytnik jest wspólny z przeciążeniem `read(array: Array[Char])`.
++   entry #readLine   odczytuje jeden wiersz ze wspólnego czytnika, bez znaku końca wiersza, lub `Unset` na końcu wejścia
++       Nie czyta dalej niż do znaku końca wiersza, więc to, co następuje, czeka na kolejny odczyt,
++       wiersza lub znaku. Znak powrotu karetki przed znakiem wysuwu wiersza nie należy do wiersza, a
++       ostatni wiersz bez znaku końca wiersza nadal jest wierszem. Wejście zamknięte w trakcie
++       odczytu jest zakończone.
++   entry #write   zapisuje bajty na standardowe wyjście
++   entry #print   zapisuje tekst na standardowe wyjście, jak `out.print`
++   entry #writeErr   zapisuje bajty na standardowe wyjście błędów
++   entry #printErr   zapisuje tekst na standardowe wyjście błędów
++   entry #read   wypełnia tablicę bajtów z `in` lub tablicę znaków ze wspólnego czytnika, zwracając liczbę
++   entry #platform   czy są to własne `System.out`, `System.in` i `System.err` JVM

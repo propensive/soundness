@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         Trait z jedną metodą na atrybut, zwracającą sekwencję, która go włącza lub
++         wyłącza, i po jednej dla 24-bitowego pierwszego planu i tła. `Escapes.Standard` to
++         zwykły zapis SGR (`\e[1m` i `\e[22m` dla pogrubienia, `\e[38;2;r;g;bm` dla
++         pierwszego planu). `Teletype2#render` przyjmuje go jako wartość kontekstową;
++         `Teletype#render` sam zapisuje sekwencje na podstawie `Termcap`.
++     entry .Standard   standardowe sekwencje SGR: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m` i tak dalej
++     entry #bold   sekwencja, która włącza lub wyłącza pogrubienie
++     entry #italic   sekwencja, która włącza lub wyłącza kursywę
++     entry #underline   sekwencja, która włącza lub wyłącza podkreślenie
++     entry #reverse   sekwencja, która włącza lub wyłącza odwrócenie kolorów
++     entry #conceal   sekwencja, która włącza lub wyłącza ukrycie
++     entry #strike   sekwencja, która włącza lub wyłącza przekreślenie
++     entry #foreground   sekwencja, która ustawia 24-bitowy kolor pierwszego planu
++     entry #background   sekwencja, która ustawia 24-bitowy kolor tła

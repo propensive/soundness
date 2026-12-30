@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         Un trait con un método por atributo, que devuelve la secuencia que lo activa
++         o lo desactiva, y uno para cada uno de un primer plano y un fondo de 24 bits.
++         `Escapes.Standard` es la escritura SGR habitual (`\e[1m` y `\e[22m` para la negrita,
++         `\e[38;2;r;g;bm` para un primer plano). `Teletype2#render` recibe una como valor
++         contextual; `Teletype#render` escribe las secuencias por sí mismo a partir del
++         `Termcap`.
++     entry .Standard   las secuencias SGR estándar: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m`, etcétera
++     entry #bold   la secuencia que activa o desactiva la negrita
++     entry #italic   la secuencia que activa o desactiva la cursiva
++     entry #underline   la secuencia que activa o desactiva el subrayado
++     entry #reverse   la secuencia que activa o desactiva el vídeo inverso
++     entry #conceal   la secuencia que activa o desactiva la ocultación
++     entry #strike   la secuencia que activa o desactiva el tachado
++     entry #foreground   la secuencia que fija un color de primer plano de 24 bits
++     entry #background   la secuencia que fija un color de fondo de 24 bits

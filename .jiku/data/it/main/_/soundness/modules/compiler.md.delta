@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 7 0 0341f21d986beae51cffd48532943c60
++ `complete()` dà un `Compiler.Result`, che è `Success`, `Failure` o `Crash`. Ogni
++ `Compiler.Notice` porta con sé la propria importanza, che è info, avviso o errore, il proprio
++ file e il proprio tratto, e, sotto `scalacOptions.boltCodes`, il codice bolt che Proscala
++ assegna a un errore o a un avviso, come `↯/p.1.7`. Dove il compilatore Scala dice quali altri
++ luoghi un diagnostico riguarda, o quali modifiche lo sanerebbero, questi sono i `related` e le
++ `fixes` della notifica. Uno strumento può sottolineare il codice incriminato, e non ha bisogno
++ di ripetere l'output del compilatore. Anche un crash arriva come valore, con il suo
++ [stack trace](stack-traces.md), e il processo può essere interrotto prima che la compilazione
++ finisca.
+
+@ 0 1 0 044125793aa6aa6317ec33e43c4d5337
++ ### Una sessione interattiva
+
+@ 0 5 0 196c360eec8e08be15dc9c04ba92631b
++ Un editor vuole che un sorgente venga tipizzato di nuovo a ogni modifica, e non vuole che venga emesso
++ nulla. Una sessione interattiva conserva un compilatore per un modulo in corso di modifica: tipizza un
++ sorgente alla volta, conserva l'albero tipizzato di ciascuno, e trova un sorgente che non ha tipizzato
++ quando un altro si riferisce a ciò che esso definisce. I sorgenti del modulo si nominano all'apertura
++ della sessione, ciascuno con il suo testo se è aperto nell'editor, e altrimenti letto dal disco.
+
+% 0 4 0 14ccacd8b4bb1bed165a6bdb34f9e3c9
+
+% 0 3 0 1aa26dda92e6e54a02aacb9e21099ffa
+
+@ 0 6 0 196c3a562fca02f11daefb1e2dd6b722
++ `typecheck` dà un `Scalac.Interactive.Outcome`: `Finished`, con le notifiche del compilatore relative
++ al sorgente; `Cancelled`; oppure `Failed`. Il compilatore ha un thread proprio, e un'esecuzione viene
++ fermata da un altro tramite il `canceller` della sessione, come fa un editor quando la modifica
++ successiva arriva prima che l'ultima sia stata tipizzata. Un'esecuzione che non è terminata non
++ conserva nulla, quindi la sessione ha ancora il sorgente come l'ha tipizzato l'ultima volta. `parse`
++ riporta gli errori di sintassi di un testo senza tipizzarlo, e non attende un'esecuzione.
+
+@ 0 3 0 052d0e4098818db801c17be624f7a18a
++ A leggere gli alberi tipizzati è l'analisi dello strumento, dove il compilatore è caricato a
++ strati, che `interaction.analyse` interroga in byte; oppure lo strumento stesso, sotto
++ `Scalac.Loading.Shared`, tramite `interaction.driver`.

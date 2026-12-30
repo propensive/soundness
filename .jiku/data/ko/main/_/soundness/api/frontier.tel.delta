@@ -1,9 +1,81 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     라이브러리는 단일 소스 집합 `frontier.core`입니다. `Diagnostic`은 `harlequin.Diagnostic`과
++     제안되는 given은 클래스패스 자체에서 찾습니다. 공개되어 있고 패키지와 객체만을 거쳐 도달할
++     수 있는 모든 `given`과 모든 암묵적 값이 후보이며, 그것이 어느 라이브러리에 있든, 그
++     라이브러리가 어떻게 컴파일되었든 상관없습니다. 컴파일러는 클래스패스에 있는 각 jar와 각
++     클래스 디렉터리의 TASTy를 멤버의 시그니처까지 읽고, 각 given을 그 타입이 인스턴스가 되는
++     모든 클래스 아래에 기록합니다. 객체가 트레이트로부터 상속한 given은 그 객체의 멤버로
++     제안되며, 임포트도 그렇게 합니다. Soundness 전체를 읽는 데는 약 2초가 걸리고, 한 번만
++     합니다. 클래스패스 각 항목의 색인은 사용자의 캐시 디렉터리(`$XDG_CACHE_HOME`, 또는
++     `~/.cache`) 안의 `soundness/givens`에 있는 파일에 보관되며, jar나 디렉터리 안의 클래스가
++     바뀌었을 때만 다시 만들어집니다. 이 파일들은 다른 도구가 읽으라고 만든 형식이
++     아닙니다. 도구는 `Givens`에 클래스패스의 given을 요청하며,
++     같은 캐시에서 같은 색인을 받습니다.
++
++     라이브러리에는 소스 집합이 둘 있습니다. `frontier.core`와, 클래스패스를 읽는 엔진이며 공개된
++     것이 하나도 없는 `frontier.index`입니다. `Diagnostic`은 `harlequin.Diagnostic`과
 +     충돌하므로 일부러 `soundness` 우산 패키지로 내보내지 않습니다. `frontier.Diagnostic`으로
 +     도달하십시오.
+
+@ 0 5 0 07bcc54aa43acabc1b037c0640d1981c
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens   클래스패스의 given: 임포트할 수 있는 모든 공개 given을 그 TASTy에서 읽은 것
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       `explainMissingContext`가 제안을 가져오는 색인으로, 도구가 질의할 수 있습니다. 클래스패스를
++       아는 빌드 도구, `import`를 완성하는 REPL, 타입클래스의 인스턴스를 나열하는 문서
++       생성기가 그런 도구입니다. 패키지와 객체만을 거쳐 도달할 수 있는 모든 공개 `given`과 모든
++       암묵적 값이 어느 Scala 3 라이브러리의 것이든, 그것이 인스턴스가 되는 클래스들과
++       그것이 대상으로 하는 타입과 함께 여기에 들어 있습니다.
+
+% 2 2 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 2 0 00ec95e2bb4ca923048029e7a83f9188
+
+% 0 3 0 0bdeb18eadb49b30097206ab0962426f
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       클래스패스는 Scala 컴파일러가 읽으며, 컴파일러는 질의하는 프로그램의 클래스패스에 있어야
++       하고, 그 클래스들을 컴파일한 컴파일러이거나 그 TASTy를 읽을 수 있는 더 나중의
++       컴파일러여야 합니다. 캐시에 없는 항목을 읽는 데는 큰 클래스패스의 경우 몇 초가
++       걸리며, 질의한 스레드가 이를 수행합니다. 그 뒤로는 이 머신의 어느 프로그램에서든
++       밀리초가 걸립니다. 그래서 given이 필요해지기 전에 클래스패스를 아는 도구는 그때 별도의
++       작업에서 given을 요청합니다. 아무것도 던져지지 않습니다. 읽을 수 없는 항목은
++       given이 없는 것이 되고, 20초보다 오래 걸리는 항목은 다음에 요청될 때로
++       미루어집니다.
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply   jar와 클래스 디렉터리의 경로로 주어진 클래스패스의 given
++       컴파일러에 주어지는 것과 같은 전체 클래스패스입니다. 다른 클래스를 읽으려면 표준
++       라이브러리의 클래스가 필요합니다. 각 항목의 색인은 항목이 전과 같으면 캐시에서 읽고,
++       그렇지 않으면 만들어서 보관합니다.
++   entry .of   컴파일러에 주어진 클래스패스의 given, 컴파일러를 직접 구동하는 도구를 위한 것
++       컴파일러의 `Context`를 받으며, 컴파일러의 실행마다 색인을 한 번씩 읽습니다.
++   entry #instances   클래스패스의 모든 given, 항목의 순서대로
++   entry #apply   타입클래스의 인스턴스인 given, 타입을 지명하면 그 타입에 대한 것
++       둘 다 경로로 지명합니다: `givens(t"spectacular.Showable", t"scala.Int")`. 클래스나
++       불투명 타입은 별칭이나 익스포트가 아니라 그것이 정의된 곳으로 지명하므로,
++       `Text`는 `anticipation.internal.Text`입니다. 타입 매개변수처럼 `Self`가 클래스가 아닌
++       given은 모든 타입에 대한 것이므로, 어느 타입을 지명하든 인스턴스에 포함됩니다.
++   entry #lookup   컴파일러가 가진 타입에 대한 given
++       타입의 클래스의 인스턴스 가운데, 타입에 `Self`가 있으면 그 `Self`에 대한 것이며,
++       타입의 별칭은 컴파일러가 따라갑니다.
++   entry .Instance   클래스패스의 given 하나
++     entry #scope   given을 임포트해 오는 패키지나 객체, 그것을 적을 때 쓰는 경로로
++         트레이트에서 given을 상속한 객체가 그 스코프이며, 트레이트가 아닙니다. 소스 파일의
++         최상위에 있는 given은 그 패키지에서 임포트합니다.
++     entry #name   given의 이름, 익명 given에서는 컴파일러가 만든 이름
++     entry #path   given의 `import`가 지명하는 것: 그 스코프와 이름
++     entry #typeclasses   given이 인스턴스가 되는 모든 클래스, 각각 그 정의의 경로로
++     entry #self   given의 `Self`인 클래스나 불투명 타입, 어느 한 타입에 대한 것이 아니면 `Unset`
++     entry #references   컴파일러가 가진 given: 그 스코프의 멤버로서 그것을 가리키는 참조
++         컴파일러의 `Context`를 받습니다. 그 컴파일러의 클래스패스에 이 given이 없으면
++         하나도 없고, 이름이 오버로드되어 있으면 둘 이상입니다.

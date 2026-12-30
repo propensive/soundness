@@ -1,7 +1,58 @@
 jiku 2 language
 
-!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
-!       filesystem library offers that.
 @ 0 2 0 121a585c9af3697901b24745bf64254f
-+       Sebuah `Environment` bersifat `Findable`, sehingga sebuah `Path` dapat di-resolve relatif
-+       terhadapnya bila pustaka sistem berkas menyediakan hal itu.
++       Sebuah `Environment` adalah nilai kontekstual, sehingga sebuah `Path` dapat di-resolve
++       relatif terhadapnya bila pustaka sistem berkas menyediakan hal itu.
+
+@ 0 1 0 19c8032ab9427fab1e8c59b73a5ed5f5
++ entry .System   properti sistem, sebagai nilai kontekstual, serta platform dan mesin yang dibaca darinya
+
+@ 0 3 0 07544cdbacd5a75a0c0596b67150e8ba
++       Sebuah `System` juga menjawab untuk mesinnya: `System.processors`, `System.hostname`, dan
++       `System.load`. `javaBaseSystem` menanyakannya kepada platform; `System` yang tidak
++       menyatakan apa pun tentangnya memiliki satu prosesor, tanpa hostname, dan tanpa load average.
+
+@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
++   entry .os   sistem operasi yang sedang berjalan, didekode dari properti `os.name`
++   entry .processors   berapa prosesor yang boleh dipakai program, menurut `System` dalam cakupan
++   entry .load   load average satu menit terakhir, atau `Unset` bila `System` tidak mengetahuinya
++       Rata-rata, selama satu menit terakhir, jumlah proses yang sedang berjalan atau menunggu
++       untuk berjalan. `javaBaseSystem` tidak memilikinya pada platform yang tidak mencatatnya,
++       seperti Windows, begitu pula pada Scala.js atau WASI.
++   entry .hostname   nama yang dipakai mesin, sebagai tipe yang merepresentasikan hostname, atau `Unset`
++       Argumen tipenya adalah tipe apa pun yang `Instantiable across Hostnames from Text`, yang
++       mengubah nama itu menjadi tipe tersebut, dan boleh menolaknya. `Hostname` milik Urticose
++       adalah salah satunya, melalui sebuah impor:
++
++       ```scala
++       import soundness.*
++       import hostnameInterfaces.soundnessHostname
++       import strategies.throwUnsafely
++       import systems.javaBaseSystem
++
++       val host: Optional[Hostname] = System.hostname[Hostname]
++       val processors: Int = System.processors
++       val load: Optional[Double] = System.load
++       ```
++   entry #processors   berapa prosesor yang boleh dipakai program: `1` kecuali sistem menyatakan lain
++   entry #hostname   nama yang dipakai mesin, sebagai teks: `Unset` kecuali sistem menyatakan lain
++   entry #load   load average satu menit terakhir: `Unset` kecuali sistem menyatakan lain
++       `System.os` membaca `os.name` dari `System` dalam cakupan dan mendekodenya sebagai `Os`,
++       sehingga program mencocokkan `Os.MacOs` alih-alih banyak ejaan yang dapat diambil properti
++       itu. Ia panik, alih-alih memunculkan galat, jika properti itu tidak didefinisikan, seperti
++       halnya pembacaan properti bertipe; pemeriksaan yang longgar adalah
++       `system(t"os.name").let(_.as[Os])`.
++   entry .architecture   arsitektur prosesor yang sedang berjalan, didekode dari properti `os.arch`
++       `System.architecture` membaca `os.arch` dan mendekodenya sebagai `Architecture`, `Arm(64)`
++       untuk `aarch64` atau `arm64`. Panik jika properti itu tidak didefinisikan.
++   entry .properties   akar dari path nama bertitik untuk membaca sebuah properti
+
+@ 0 8 0 10c91aa33dd7cd90047389a310523197
++   entry .javaBaseSystem   properti JVM, dari `java.lang.System.getProperty`, dan mesin sebagaimana diketahui platform
++       Jumlah prosesor adalah milik runtime (`1` di Scala.js). Hostname dan load average
++       ditanyakan kepada JVM (`InetAddress` dan `java.lang.management`) atau, di Scala
++       Native, kepada pustaka C; keduanya tidak diketahui di Scala.js maupun WASI.
++   entry .emptySystem   sistem yang tidak mendefinisikan properti apa pun
++       Untuk tes yang tidak boleh bergantung pada JVM tempat ia berjalan: setiap pembacaan bernilai
++       `Unset`, sehingga setiap pembacaan bertipe memunculkan `System.Property.Error` atau, untuk properti
++       standar bertipe tetap, panik.

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 4 0 1c8ec3eda7f498070345ff35b1a54c14
++     detail
++         `Stdio(out, err, in, termcap)` : une sortie `null` est dirigée vers `.MutePrintStream` et
++         une entrée `null` vers `.MuteInputStream`, qui signale la fin de l'entrée. Un cinquième
++         argument, `errTermcap`, indique ce que l'erreur standard sait rendre lorsque cela diffère
++         de la sortie standard : l'une étant, par exemple, un terminal, et l'autre un fichier.
+
+@ 0 4 0 081cee3d8804c45002b83083414c73aa
++   entry #termcap
++     info
++         ce que le terminal à l'autre bout de la sortie standard sait rendre
++   entry #errTermcap
++     info
++         ce que l'erreur standard sait rendre : le `termcap` de la sortie standard, sauf si le
++         `Stdio` en dispose autrement
++     detail
++         `Err.print` et `Err.println` effectuent leur rendu pour lui, comme `Out.print` le fait
++         pour `#termcap`, si bien que chaque flux est stylisé et replié selon sa destination.

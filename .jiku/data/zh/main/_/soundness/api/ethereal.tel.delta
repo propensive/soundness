@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 13 0 1e2988ed982450d20a67a3763d7eabe1
++       无论代码块做什么，会话都以一个退出状态结束：`Egress.Error`（向读取方已离开的流写入，例如 `head` 退出后的 `mytool | head -1`）以状态 141 结束调用，正如 `SIGPIPE` 会结束一个进程；其他任何 throwable——包括 `java.lang.Error`——都会被记录为 `DaemonLogEvent.Failure` 并交给 `Backstop`，由它在调用的 stderr 上报告并选择状态。
++       守护进程在空闲六小时后退役（`DaemonLogEvent.IdleTimeout`），或者在属性 `ethereal.idle` 给定的秒数之后退役；只要还有调用在进行中，无论该调用是多久以前开始的，守护进程都不算空闲。
++       一次排空——来自 `'{admin}' shutdown`、过期判定或 `resident.retire()`——会等待进行中的调用，最多三十秒，然后退出。
++       不是有效 UTF-8 的参数和环境条目到达时，出错的字节会被替换为 U+FFFD，正如 JVM 本身交付它们的方式，它们的原始字节可通过 `resident.rawArgument` 和 `resident.rawEnvironment` 获得。

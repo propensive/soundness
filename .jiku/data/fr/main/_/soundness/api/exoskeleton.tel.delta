@@ -1,0 +1,260 @@
+jiku 2 language
+
+@ 0 10 0 0b1fb79c31d106480b6285926cdbc10f
++     - un **exécutif** depuis `executives` : `directExecutive` exécute le corps une fois et
++       attend un `Exit` ; `completionsExecutive` attend une `Execution` et répond aussi aux
++       requêtes de complétion, d'aide et `{admin}` ;
++     - un **interpréteur** depuis `interpreters` : `posixInterpreter` lit les options `--long`
++       et `-s`, `posixClusteringInterpreter` lit en plus `-abc` comme `-a -b -c`, les deux
++       interpréteurs gourmands donnent à une option tous les mots jusqu'à l'option suivante, et
++       `simpleInterpreter` traite chaque argument comme un opérande ;
++     - un **filet de sécurité** depuis `backstops`, qui transforme une exception s'échappant
++       du corps en statut de sortie : `genericErrorMessageBackstop`,
++       `exceptionMessageBackstop`, `stackTraceBackstop` ou `silentBackstop`.
+
+@ 0 5 0 0ad0d8b69602c65c051fa8e1d9c72b9e
++     detail
++         Chaque lecture d'un `Flag` ou d'un `Setting` l'appelle, si bien qu'une option que le
++         programme vérifie est une option qu'une `Completion` propose. Une option déclarée
++         `secret = true` est consultée mais jamais proposée. Tout `Cli` conserve l'option, et
++         si son type prend une valeur (c'est le cas lorsque `operand` en nomme une), ce qui
++         permet à `#operands` de distinguer les valeurs d'une option des opérandes qui les
++         suivent ; une redéfinition appelle `super.register`.
+
+@ 0 1 0 172c4ae1cd5909711421567a54a35ee8
++   entry #locate
++     info
++         les arguments d'opérande que prend une option, ou `Unset` si l'option n'a pas du tout
++         été donnée
+
+@ 0 7 0 17e8e3f75554016d052c6fc0c45ef29e
++     detail
++         Distingue une option présente avec un opérande mal formé d'une option manquante, ce dont
++         `Flag#validate` a besoin ; vaut `Unset` par défaut sur le trait, et les deux
++         implémentations délèguent à l'`Interpreter`, qui donne les mots que prend l'option et
++         rien de plus.
++   entry #operands
++     info
++         les arguments, parmi ceux qui sont donnés, qui ne sont ni une option ni la valeur d'une
++         option
++     detail
++         Ce que demande l'extension `operands`. Les deux implémentations interrogent
++         l'`Interpreter`, en lui disant ce que prend chaque option enregistrée ; une option qui
++         n'a jamais été enregistrée ne prend rien. Sur le trait, tout argument donné est un
++         opérande.
+
+@ 0 5 0 1a5226f576de4e381cb310bb2cd19cb9
++   detail
++       `application` en construit un à partir de `ProcessHandle.current` ; un démon fournit le
++       sien. `Completions.install` utilise `#script` comme nom de la commande que complètent
++       les scripts de complétion et `#executable` pour vérifier que la commande sur le `PATH`
++       est bien ce programme. Il est transmis comme capacité suivie
++       (`Entrypoint^`).
+
+@ 0 1 0 10ed69b300a5af2314194382c1554365
++ entry .operands
++   info
++       les arguments d'une liste qui ne sont ni une option ni la valeur d'une option
+
+% 1 1 0 1b7e7b4e304d7fb202e6ec5bc9b8c25d
+
+@ 0 6 0 0042cd41763e152c1fc03300b9cc6b8a
++       Une extension sur `List[Argument]`, d'ordinaire les arguments qui suivent une
++       sous-commande. Quels mots sont les valeurs d'une option dépend de ce que prend cette
++       option, ce qui n'est connu que pour une option qui a été lue ou enregistrée : un `Switch`
++       n'en prend aucun, une option un seul mot, et une option `variadic` tous les mots jusqu'à
++       l'option suivante. Une commande lit donc d'abord ses options, puis demande ses
++       opérandes. Une option qui n'a pas été lue ne prend rien, et les mots qui la suivent sont
++       des opérandes ; tout mot qui suit un `--` seul est un opérande.
+
+% 2 1 0 0e936b5586d48a2010c110d0ea4ab9f2
+
+% 3 1 0 1352ac1945be417813ce60056d2b086f
+
+% 4 1 0 1871c0a36894e149117d902a15cccf61
+
+% 5 1 0 0f8ad4bf1bea18370ea37cd321f37874
+
+% 6 1 0 158d294df30f7b610f9b3021ba8a7376
+
+% 7 1 0 1011c80c0b51cab20a7c89e032e64a0e
+
+% 0 1 0 12f6ef43ac2d9a211c740649cd976165
+
+% 0 1 0 17626d02c6ff8a5007141a039a5343c1
+
+% 0 1 0 0d365663175fddb714a72e54cf3b35cb
+
+% 0 1 0 03d1f99d6dd5ef500dc4ea829d0f57eb
+
+% 1 1 0 07ab8fe1c97b2cba0b25f551b20e7be0
+
+% 0 1 0 10c9d8913f722a0c1ad4303a0a6a7228
+
+% 0 1 0 0a3f897c1177ad3a0b621e9d4be15907
+
+% 0 1 0 1fc7d244f5cd65220c4bdb845163c2f1
+
+% 0 1 0 1756e73c92f94a900352fa5339803e5e
+
+% 0 1 0 056675facbf385431d4c580264788fa9
+
+% 0 1 0 11901f2a87ca94de10bdbf6539fa41e4
+
+% 2 1 0 06dd34704ccce3881106d0e7a01759d8
+
+% 0 1 0 1b0d8acb4a45e09e1c6a0abc1685a6a0
+
+% 1 1 0 153f2041dd99df001042609b8c6c0553
+
+@ 0 4 0 108ef23106ba5b77032354831c3ef704
++       `run --fail-fast Lear` et `run --limit 10 Lear` affichent tous deux `Lear`. Les opérandes
++       sont des `Argument`, chacun avec sa position, si bien qu'une complétion peut appeler
++       `suggest` pour l'un d'eux comme une invocation le lit. Ce que prend une option, c'est à
++       l'`Interpreter` d'en décider (`Interpreter#uptake`) : les interpréteurs gourmands
++       laissent moins d'opérandes.
+
+% 1 1 0 0a19dc87663120f01e608a62b5af69cd
+
+% 1 1 0 1333930b9cba631c1e421fa66cc16068
+
+% 1 1 0 0c78df69cf4f34440172696e551612d1
+
+@ 0 1 0 025c37f4e96404540d9b8afca0c4ae08
++   entry #at
++     info
++         tous les mots qui suivent une option, ou `Nil` si elle est absente ou n'en a aucun
+
+@ 0 10 0 064549d5fdabcf280f212b7ba54c5220
++     detail
++         Les opérandes de la première occurrence de l'option, ou, pour une option déclarée
++         `repeatable`, de toutes ses occurrences dans l'ordre de la ligne de commande. Pour
++         chaque occurrence, ce sont une valeur accolée à l'option (`--key=value`) et autant de
++         mots séparés à sa suite que `uptake` le permet, c'est-à-dire tous pour `Unset`, la
++         valeur par défaut. Contrairement à `#at`, une option absente (`Unset`) se distingue
++         d'une option présente sans opérande (`Nil`), ce dont `Flag#validate` a besoin pour
++         distinguer une option manquante d'une option mal formée.
++   entry #operands
++     info
++         les arguments qui n'appartiennent à aucune option, étant donné le nombre de mots que
++         prend chaque option
++     detail
++         Les mots qui précèdent la première option, les mots que laisse chaque option, et les
++         mots qui suivent un `--` seul, dans l'ordre où ils ont été écrits. `uptake` répond, pour
++         l'argument sous la forme duquel une option a été écrite, combien des mots séparés à sa
++         suite sont ses valeurs.
+
+@ 0 8 0 15aacdb92d02486515a0aea29058763e
++   detail
++       `Flag[Int](t"jobs", aliases = List('j'))` déclare une option ; l'appliquer lit l'option
++       depuis le `Cli` dans la portée. La déclaration porte tout ce dont l'aide et les
++       complétions ont besoin : le `#name` (un `Text` pour `--long`, un `Char` pour `-s`), les
++       `#aliases` sous l'une ou l'autre forme, si elle est `#repeatable` ou `#variadic`, une
++       `#description`, et si elle est `#secret` (lue mais jamais listée). Le paramètre de type
++       est le type de l'opérande, qui peut être n'importe quoi d'`Interpretable` — tout type
++       `Decodable in Text` l'est, via `Interpretable.decoder` — et vaut `Text` par défaut.
+
+@ 0 1 0 0d7eb023d77952021a4ca1df1f6c0793
++   entry .apply
++     info
++         déclare une option :
++         `Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
+
+@ 0 6 0 11b32a75136eb16408e8b13318e7b4bd
++     detail
++         Le paramètre de type est le type de l'opérande, `Text` par défaut (la preuve
++         `Defaulting` est effacée). `name` est un `Text` pour une option longue ou un `Char` pour
++         une option courte ; `aliases` peut mélanger les deux ; `repeatable = true` permet à
++         l'option d'apparaître plus d'une fois, ses opérandes étant alors lus ensemble via un
++         topic `List` ; `secret = true` lit l'option sans jamais la lister ni la compléter ;
++         `variadic = true` fait qu'une occurrence prend tous les mots jusqu'à l'option suivante.
+
+@ 0 6 0 12b1a35719a01b830bfd570f12254009
++   entry #variadic
++     info
++         si une occurrence de l'option prend tous les mots jusqu'à l'option suivante
++     detail
++         Une option qui reçoit plusieurs valeurs est de l'une de deux sortes, ou des deux. Une
++         option `repeatable` apparaît une fois par valeur, en prenant un mot à chaque fois
++         (`--tag a --tag b`) ; une option `variadic` prend tous les mots qui la suivent, jusqu'à
++         l'option suivante ou `--` (`--files a b c`). Une option qui n'est ni l'une ni l'autre
++         prend un seul mot, et les mots qui suivent sont des opérandes. C'est là ce qu'est
++         l'option : l'`Interpreter` dans la portée décide de ce qu'on en fait.
+
+@ 0 1 0 0889c1f6c18ec73405b3b70a4a711843
++   entry #apply
++     info
++         lit l'option : sa valeur `Optional` avec `Effectful` dans la portée, une poignée
++         `Prospective` sans
+
+@ 0 13 0 16f425da6b579c920642f873a0abd004
++   entry #find
++     info
++         tous les mots qui suivent une option, ou `Nil`
++   entry #uptake
++     info
++         combien des mots séparés qui suivent une option sont ses valeurs, ou `Unset` pour tous
++     detail
++         L'option dit ce qu'elle est, et `valued` si son type prend seulement une valeur. La
++         valeur par défaut est la lecture telle que déclarée : rien pour un switch, tous les mots
++         jusqu'à l'option suivante pour une option `variadic`, et un seul mot pour toute autre.
++         Une valeur accolée à son option (`--key=value`) appartient à l'option quoi que dise
++         ceci, et entre dans le compte. Un interpréteur qui la redéfinit change ce que prend
++         chaque option d'une application, comme le font les interpréteurs gourmands.
++   entry #operands
++     info
++         les arguments qui ne sont ni une option ni la valeur d'une option
++     detail
++         `uptake` répond, pour l'argument sous la forme duquel une option a été écrite, combien
++         des mots séparés à sa suite sont ses valeurs. Un `Cli` le fournit à partir des options
++         qui ont été enregistrées et du `#uptake` de cet interpréteur.
++   entry #locate
++     info
++         les arguments d'opérande que prend une option, ou `Unset` si l'option n'a pas été donnée
+
+@ 0 3 0 1679d370f37d55d21ebb43aedb92f556
++     detail
++         Vaut `Unset` par défaut pour les interpréteurs qui ne peuvent pas faire la distinction ;
++         les interpréteurs POSIX la redéfinissent, ce qui permet à `Flag#validate` de distinguer
++         une option manquante d'une option mal formée. `valued` indique si le type de l'option
++         prend une valeur.
+
+@ 0 6 0 0b275f15e6c1d16c075bdaf0d3ccdd2b
++       Les quatre interpréteurs POSIX lisent `--long`, `-s`, `--long=value` et `--long value`,
++       et traitent tout ce qui suit un `--` seul comme postpositionnel. Ils diffèrent de deux
++       façons : par la manière dont ils lisent une option courte de plus d'une lettre, et par ce
++       qu'une option prend des mots qui la suivent. Les deux premiers donnent à chaque option ce
++       qu'elle déclare (rien pour un `Switch`, un seul mot, ou tous les mots pour une option
++       `variadic`) et laissent le reste comme opérandes ; les deux gourmands donnent à une
++       option qui prend une valeur tous les mots jusqu'à l'option suivante.
+
+@ 0 7 0 14800c0d3ac1dc7c0217ad27c2aa2f39
++   entry .posixGreedyInterpreter
++     info
++         comme `posixInterpreter`, une option qui prend une valeur prenant tous les mots jusqu'à
++         l'option suivante
++     detail
++         Quelle que soit la déclaration de l'option : `--limit 10 Lear` donne les deux mots à
++         `--limit`, et ne laisse aucun opérande. Un `Switch` ne prend toujours rien. C'est ainsi
++         que toute option était lue avant qu'une option puisse dire ce qu'elle prend, et cela
++         convient à un programme dont les opérandes précèdent tous ses options.
++   entry .posixGreedyClusteringInterpreter
++     info
++         comme `posixClusteringInterpreter`, une option qui prend une valeur prenant tous les
++         mots jusqu'à l'option suivante
++     detail
++         La dernière lettre d'un groupe prend les mots qui la suivent.
+
+@ 0 1 0 04431ecf4e5ebecd1546b17b942ce9ed
++   entry .simpleInterpreter
++     info
++         chaque argument est un opérande : aucune option n'est lue, et chaque option se lit comme
++         `Unset`
+
+@ 0 5 0 0dd63e98bddac27d0e5d26242371711f
++   detail
++       Ce que `shell.tmux()` remet à son bloc. Les touches sont envoyées avec
++       `tmux send-keys`, qui interprète les propres noms de touches de tmux, et l'écran est lu
++       avec `tmux capture-pane` ; chacun est un sous-processus, si bien que ce backend est
++       lent, et il existe pour vérifier le rendu de yossarian par rapport à celui d'un autre
++       émulateur.

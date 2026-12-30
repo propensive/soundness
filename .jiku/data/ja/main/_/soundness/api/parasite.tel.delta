@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       その `#promise` はスコープが完了したときに決着し、`#attend` はそれを待ち、`#cancel` はスコープをキャンセルする。
++       これは `Resultant` であり、その `Result` 型はスコープが生む値の型である（ルートでは `Unit`）。
+
+@ 0 4 0 009805dacbb7d9ce1408df5806a00100
++       `Threading` は、`supervise` ブロックがその木を根付かせる `Supervisor` を渡すもので、`threads` の given の一つを名前でインポートすることで選ばれる。
++       スーパーバイザーを渡すので `Durable` なケイパビリティであり、`summon[Threading]` として召喚される。
++   entry #supervisor   スコープを根付かせるスーパーバイザー
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap   JVM のヒープ。使用中のバイト数と、成長できる上限として
+
+@ 0 4 0 1d5858dfee5f88540fceacecbfb30423
++       `parasite.jvm` にある。
++       `Heap.used` は、JVM の管理 Bean が報告するすべてのヒープメモリプールの使用バイト数を合計する。`Heap.limit` はヒープが成長できる上限であり、`-Xmx` が設定するものである。
++   entry .used   ヒープのメモリプール全体で現在使用中のバイト数
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit   ヒープが成長できる最大のメモリ量。VM が上限を設けていなければ `Unset`

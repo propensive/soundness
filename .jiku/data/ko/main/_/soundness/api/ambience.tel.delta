@@ -1,7 +1,57 @@
 jiku 2 language
 
-!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
-!       filesystem library offers that.
 @ 0 2 0 121a585c9af3697901b24745bf64254f
-+       `Environment`는 `Findable`이므로, 파일 시스템 라이브러리가 그 기능을 제공하는 곳에서는
++       `Environment`는 컨텍스트 값이므로, 파일 시스템 라이브러리가 그 기능을 제공하는 곳에서는
 +       `Path`를 환경을 기준으로 해석할 수 있습니다.
+
+@ 0 1 0 19c8032ab9427fab1e8c59b73a5ed5f5
++ entry .System   컨텍스트 값으로서의 시스템 속성, 그리고 그로부터 읽은 플랫폼과 머신
+
+@ 0 3 0 07544cdbacd5a75a0c0596b67150e8ba
++       `System`은 자신의 머신에 대해서도 답합니다. `System.processors`, `System.hostname`,
++       `System.load`가 그것입니다. `javaBaseSystem`은 플랫폼에 묻습니다. 이들에 대해 아무것도
++       말하지 않는 `System`은 프로세서가 하나이고, 호스트 이름도 부하 평균도 없습니다.
+
+@ 0 31 0 1c4a8b80614f225a0cd2e02c0cd1f90b
++   entry .os   `os.name` 속성에서 디코딩한, 실행 중인 운영 체제
++   entry .processors   스코프 안의 `System`이 알고 있는, 프로그램이 사용할 수 있는 프로세서의 수
++   entry .load   지난 1분의 부하 평균, `System`이 그것을 모르면 `Unset`
++       지난 1분 동안 실행 중이거나 실행을 기다린 프로세스 수의 평균입니다.
++       `javaBaseSystem`은 Windows처럼 그것을 관리하지 않는 플랫폼에서는 이 값이 없으며,
++       Scala.js나 WASI에서도 없습니다.
++   entry .hostname   호스트 이름을 나타내는 타입으로 된, 머신이 불리는 이름, 또는 `Unset`
++       타입 인자는 `Instantiable across Hostnames from Text`인 어떤 타입이든 되며, 이것이 이름을
++       그 타입으로 만들고, 이름을 거부할 수도 있습니다. 임포트 하나로 Urticose의 `Hostname`이
++       그런 타입이 됩니다:
++
++       ```scala
++       import soundness.*
++       import hostnameInterfaces.soundnessHostname
++       import strategies.throwUnsafely
++       import systems.javaBaseSystem
++
++       val host: Optional[Hostname] = System.hostname[Hostname]
++       val processors: Int = System.processors
++       val load: Optional[Double] = System.load
++       ```
++   entry #processors   프로그램이 사용할 수 있는 프로세서의 수: 시스템이 달리 말하지 않으면 `1`
++   entry #hostname   텍스트로 된, 머신이 불리는 이름: 시스템이 달리 말하지 않으면 `Unset`
++   entry #load   지난 1분의 부하 평균: 시스템이 달리 말하지 않으면 `Unset`
++       `System.os`는 스코프 안의 `System`에서 `os.name`을 읽어 `Os`로 디코딩하므로,
++       프로그램은 그 속성이 취하는 여러 철자 대신 `Os.MacOs`에 대해 매칭합니다. 타입이 있는
++       속성 읽기가 그렇듯, 속성이 정의되지 않았으면 오류를 발생시키는 대신 패닉합니다.
++       관대한 검사는 `system(t"os.name").let(_.as[Os])`입니다.
++   entry .architecture   `os.arch` 속성에서 디코딩한, 실행 중인 프로세서 아키텍처
++       `System.architecture`는 `os.arch`를 읽어 `Architecture`로 디코딩하며, `aarch64`나
++       `arm64`는 `Arm(64)`가 됩니다. 속성이 정의되지 않았으면 패닉합니다.
++   entry .properties   속성을 읽기 위한 점으로 구분된 이름 경로의 루트
+
+@ 0 8 0 10c91aa33dd7cd90047389a310523197
++   entry .javaBaseSystem   `java.lang.System.getProperty`에서 얻은 JVM의 속성, 그리고 플랫폼이 알고 있는 머신
++       프로세서 수는 런타임의 것입니다(Scala.js에서는 `1`). 호스트 이름과 부하 평균은
++       JVM(`InetAddress`와 `java.lang.management`)에 묻거나, Scala Native에서는 C
++       라이브러리에 묻습니다. Scala.js나 WASI에서는 둘 다 알 수 없습니다.
++   entry .emptySystem   속성을 하나도 정의하지 않는 시스템
++       실행되는 JVM에 의존해서는 안 되는 테스트를 위한 것입니다. 모든 읽기가 `Unset`이므로,
++       모든 타입 있는 읽기는 `System.Property.Error`를 발생시키거나, 고정 타입 표준 속성의 경우
++       패닉합니다.

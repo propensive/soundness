@@ -1,0 +1,99 @@
+jiku 2 language
+
+@ 0 6 0 147799587a8706bc0adbd8f591653f62
++         ハンドラはディスパッチャータスク上で実行され、貸し出される `Halt` はディスパッチャーが与えた戦術を持っているので、ハンドラは自分自身のエラーケイパビリティを必要としない。
++         ハンドラ内の失敗は、セッションのスレッドに伝播するのではなく、ディスパッチャーに飲み込まれる。
++     entry #reason   アクションが失敗した理由。`Debugger.Error.Reason` として
++     entry #detail   どのコマンドまたはステップが失敗したか。テキストとして
++     entry .Reason   公開されている名前による JDWP のエラーコード、および `Disconnected`、`Uncompilable`、`Other`
+
+@ 0 3 0 0f2dde27d74d278e0ba418d95b37edee
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  VM ではなくこのライブラリが発生させる。接続が失われたとき、または起動が立ち上がらなかったとき
++           row  `Uncompilable`  −2  _the expression could not be compiled_  VM ではなく `Evaluator` が発生させる。詳細は、コンパイラがその式について述べたことである
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  VM が送ってきた、ここで名前の付いていない任意の番号。そのため復号で番号が失われることはない
+
+@ 0 3 0 0569764db8ae53521e76d83797497935
++       entry #number   JDWP エラーコード。`Disconnected` なら −1、`Uncompilable` なら −2
++       entry .apply   `Reason(code)`：JDWP エラーコードに対する理由。認識できないものは `Other(code)`
++     entry .communicable   各理由を _the thread was not suspended_ のようなメッセージとして描画する
+
+@ 0 22 0 0540b35395255b8801869e537b58a2b2
++         - `breakpoint(location, policy)` は、`Jdwp.Location` に `Jdwp.SuspendPolicy`（デフォルトは `All`）付きで生のブレークポイントを設定し、`Debug#clear` で使うリクエスト ID を返す。各ヒットは `Jdwp.Event.Breakpoint` として `Debug#events` に届き、ポリシーの通りに中断し、呼び出し側が再開する。
++         - `breakpoint(location)(handler)` は、解決済みの位置にブレークポイントを設定し、そのヒットはディスパッチャー上で `handler` を実行する。`Breakpoint` を返す。
++         - `breakpoint(source, line)(handler)` と `breakpoint(source, line, bound)(handler)` は、ソースファイル名と行によってブレークポイントを設定する。その位置が解決されるロード済みのすべてのクラスに今バインドし、後には一致する各クラスが準備されるときにバインドするので、クラスがロードされる前に置くことができる。これはフロントエンドが使う起動の順序である。準備時のバインドは、ロード中のスレッドが中断されている間、実行がその行に到達しうるより厳密に前に行われ、その位置のインライン化されたコピーはクラスの SMAP を通じて見つかるので、インライン化されたコードへのブレークポイントは、そのコードが書かれた場所でヒットする。`bound` はバインドが成功するたびに呼ばれ、フロントエンドは未検証のブレークポイントが実在のものになったことをこれで知る。`SourceBreakpoint` を返す。`breakpoint(source, line, within, bound)(handler)` は、パッケージ `within` またはその中のパッケージのクラスにだけバインドする。これによって同じ名前の二つのファイルを区別できる。
++         - `breakpoint(className, method)(handler)` と `bound` の形は、名指された*実行時*のクラス（`object` のメソッドは `$` を末尾に付けたクラスにある）にあるその名前のすべてのメソッドの入口に、すべてのオーバーロードを含めてブレークポイントを設定し、ソースの形と同様に今または準備時にバインドする。実行可能な行情報を持たないメソッド（abstract、native）は飛ばされる。
+
+@ 0 36 0 0af17584d14d44bd18952103fb84cba8
++   entry #logpoint   メッセージをログに記録して直ちに再開するブレークポイント
++       `logpoint(location)(message)` は、ハンドラが `Debug.Event.Logpoint(message)` を `info` レベルで記録して戻るブレークポイントを設置するので、プログラムがハンドラ自体を超えて一時停止することは決してない。
++       `message` は `Halt` がスコープにある状態で評価されるので、停止したフレームの変数を読むことができる。
++       戦術に加えて、`Debug.Event is Loggable` がスコープに必要である。
++   entry .enclosure   ソースファイルの定義が属するパッケージ。そのテキストから読み取る
++       ファイルの最初の `package` 節の名前をつないだものである。`package lear` に `package heath:` が続けば `lear.heath` である。
++       それらの前のコメントは読み飛ばされ、`package object` は節として数えず、節なしで始まるファイルは `Unset` になる。
++       クラスは、それがコンパイルされたファイルの名前しか記録しないので、ある `Storm.scala` のクラスを別の `Storm.scala` のクラスと区別するのはこれである。`Debug#breakpoint` はこれを `within` として取る。
++   entry .encloses   JNI シグネチャのクラスが、あるパッケージ、またはその中のパッケージにあるかどうか
++       `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` は `true` であり、`lear.heath.night` のクラスについても同じである。ファイルは最初の節の後でさらにパッケージを開くことがあるからである。
++   entry #locate   ロード済みのクラス全体で、ソース行が現在解決される実行可能な位置
++       `source` からコンパイルされたロード済みのすべてのクラスの、行テーブルが `line` を含むすべてのメソッドである。各クラスの SMAP を通じて見つかるインライン化されたコピーも含む。
++       ファイルにちなんで名付けられたクラスが最初に試されるので、よくある場合のコストは数回の往復で済む。残りのロード済みクラスの走査 — 配列型とプラットフォーム自身のものは飛ばす — がそのバックストップとなる。
++       まだロードされていないクラスは見つからない。`Debug#breakpoint` のソースの形は、それらの準備まで先送りする。
++       スレッドが `ClassPrepare` イベントで中断されている間は安全ではない。`Debug#locateIn` を使う。
++       三つ目の引数 `within` を与えると、そのパッケージ、またはその中のパッケージのクラスだけがそのソースのものとされる。`Debug.enclosure` はファイルのテキストからそれを与える。
++   entry #locateIn   一つの参照型の中で、ソース行が解決される実行可能な位置
++       `Debug#locate` と同様だが、一つのクラス `cls`（その `Jdwp.TypeTag` とともに）について行う。`source` からコンパイルされた、行テーブルが `line` を含むすべてのメソッドに、その SMAP が記録するその位置のインライン化されたコピーを加え、メソッドとバイトコードインデックスで重複を除く。
++       VM のクラスを決して列挙しないので、`ClassPrepared` イベントのハンドラから呼んでも安全である。そこでは VM 全体の走査が、中断されたスレッドが保持するクラスロードのロックに対してデッドロックしうる。
++   entry .Handler   ブレークポイントまたはステップのハンドラの型：`(halt: Halt^) ?=> Unit`
++       貸し出された `Halt` 上のコンテキスト関数で、ヒットが引き受けられたときにディスパッチャータスク上で実行される。
++       Halt はディスパッチャーが与えた戦術を持っているので、ハンドラは自分自身のエラーケイパビリティを必要としない。`halt` という自然な名前は fulminate のものなので、`stop ?=> …` と書く。
++   entry .Console   起動されたデバッグ対象の標準出力、標準エラー、終了ステータス
+
+@ 0 12 0 12cd883a199f0a3d030cca17fe93a025
++ entry .evaluator   デバッグ対象のクラスパスの上でコンパイラのセッションを開き、停止点で `Evaluator` を貸し出す
++     `vivisection.eval` にある、`Halt` に対する拡張メソッドである。
++     `stop.evaluator(classpath) { eval ?=> … }` はスレッドが停止したフレームで評価し、`stop.evaluator(classpath, depth)` はそこから `depth` フレーム外側のフレームで評価する。1 はその呼び出し元である。
++     コンパイルできない式は、理由が `Uncompilable` で、詳細がコンパイラの述べたことである `Debugger.Error` を発生させる。
++     これは、デバッグ対象の起動に使われた `LocalClasspath` の上で温まった `Scalac[3.9]` のセッションを（デバッグ対象自身の型と `Inspectable` が実験的な機能を使うので `-experimental` 付きで）開始し、その上に `Purview` を構築して、ブロックに `Evaluator` を貸し出す。
++     セッションと評価器はどちらもブロックとともに消え、どちらも、その halt を貸し出した停止点より長く生きることはできない。
++     `Monitor`、`System`、`Compiler.Event is Loggable`、そして `Async.Error`、`Compiler.Error`、`Debugger.Error` に対する戦術が必要である。
+
+@ 0 16 0 169dc0a8cb5a72c2141d67335083e771
++         configuration-done、関数、データ、例外のブレークポイント、`setVariable`、`setExpression`、`exceptionInfo`、`restartFrame`、補完（`.` で起動する）、ホバーのための評価であり、すべてデフォルトで `true` である。存在しないフラグは偽として読まれる。
++     entry #supportsConfigurationDoneRequest   クライアントはブレークポイントの後に `configurationDone` を送るべきである
++     entry #supportsFunctionBreakpoints   `setFunctionBreakpoints` を処理する
++     entry #supportsDataBreakpoints   `dataBreakpointInfo` と `setDataBreakpoints` を処理する
++     entry #supportsSetVariable   `setVariable` を処理する
++     entry #supportsSetExpression   `setExpression` を処理する
++     entry #supportsExceptionInfoRequest   `exceptionInfo` を処理する
++     entry #supportsRestartFrame   `restartFrame` を処理する
++     entry #supportsCompletionsRequest   `completions` を処理する
++     entry #supportsEvaluateForHovers   `hover` のコンテキストをもつ `evaluate` を処理する
++     entry #completionTriggerCharacters   補完を起動する文字。`.`
++     entry #exceptionBreakpointFilters   提供するフィルター。`Dap.exceptionFilters`
++     entry .encodable   ケイパビリティを JSON に書く
++   entry .LaunchArguments   `launch` リクエストの引数。メインクラス、クラスパス、そのほか JVM の起動に使うもの
+
+@ 0 24 0 0f64d578f7c40c54003b47ade7ee17af
++         仕様では、アダプターが定義するものとされている。
++         アダプターは、空いているポートでエージェントを伴い、起動時に中断した状態で `java <jvmOptions> -classpath <classpath> <mainClass> <arguments>` を起動する。その際 `directory` で起動し、`environment` を自身の環境に加える。
++     entry #mainClass   その `main` を実行するクラス
++     entry #classpath   `java.class.path` のテキストとしてのクラスパス
++     entry #jvmOptions   JVM のオプション。クラスパスの前に置かれる
++     entry #arguments   プログラムの引数。メインクラスの後に置かれる
++     entry #directory   プログラムが起動するディレクトリ。設定されていなければアダプター自身のもの
++     entry #environment   プログラムのためにアダプターの環境に加える変数
++     entry .decodable   JSON から引数を読む
++   entry .AttachArguments   `attach` リクエストの引数。ポートと、省略可能なホスト名およびクラスパス
++     entry #port   VM のエージェントが待ち受けるポート
++     entry #hostName   ホスト。デフォルトは `localhost`
++     entry #classpath   アタッチ先のプログラムのクラスパス。これがなければ何も評価も補完もできない
++     entry .decodable   JSON から引数を読む
++   entry .Source   ソースの参照。名前とパスで、どちらも省略可能
++     entry #name   ファイルのベース名
++     entry #path   ファイルのパス
++     entry .decodable   JSON からソースを読む
++     entry .encodable   ソースを JSON に書く
++   entry .SourceBreakpointSpec   要求されたソースのブレークポイント一つ。その行
++     entry #line   1 始まりの行番号
++     entry .decodable   JSON から仕様を読む
++   entry .SetBreakpointsArguments   `setBreakpoints` リクエスト。ソースと、その中に求めるすべてのブレークポイント

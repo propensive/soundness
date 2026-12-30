@@ -1,0 +1,7 @@
+jiku 2 language
+
+!       Um `Environment` é `Findable`, então um `Path` pode ser resolvido relativamente a ele onde
+!       uma biblioteca de sistema de arquivos oferecer isso.
+@ 0 2 0 138bb434fecd74131af400b6014796cb
++       Um `Environment` é `Findable`, então um `Path` pode ser resolvido relativamente a ele onde
++       uma biblioteca de sistema de ficheiros oferecer isso.

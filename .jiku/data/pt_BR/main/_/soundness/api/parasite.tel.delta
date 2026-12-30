@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       Sua `#promise` é resolvida quando o escopo termina, `#attend` espera por isso, e
++       `#cancel` o cancela. Ele é `Resultant`: seu tipo `Result` é o que o escopo produz
++       (`Unit` para uma raiz).
+
+@ 0 4 0 009805dacbb7d9ce1408df5806a00100
++       Um `Threading` entrega o `Supervisor` sobre o qual um bloco `supervise` enraíza sua
++       árvore, e é escolhido importando um dos givens de `threads` pelo nome. É uma capability
++       `Durable`, já que entrega uma, e é convocado como `summon[Threading]`.
++   entry #supervisor   o supervisor sobre o qual enraizar um escopo
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap   o heap da JVM, como os bytes em uso e o máximo até o qual ele pode crescer
+
+@ 0 4 0 1d5858dfee5f88540fceacecbfb30423
++       Em `parasite.jvm`. `Heap.used` soma os bytes usados de cada pool de memória do heap
++       relatado pelos beans de gerenciamento da JVM. `Heap.limit` é o máximo até o qual o heap
++       pode crescer, que é o que `-Xmx` define.
++   entry .used   os bytes atualmente em uso nos pools de memória do heap
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit   o máximo de memória até o qual o heap pode crescer, ou `Unset` onde a VM não define limite

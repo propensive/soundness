@@ -1,0 +1,394 @@
+jiku 2 language
+
+@ 0 11 0 083dba9d277977d010182f8b74b971e8
++     - `degustation.tasty` — model data (`Pickled`), pembaca (`Unpickler`), pembaca classfile
++       (`Classfile`), universe classpath (`Universe.Source`, `Scope`, `Universe.ClassInfo`,
++       `Member`, `Kind`, `Resolution`, `Universe`), erasure (`Erasure`), atomizer (`Degustation`)
++       dan keluarannya (`ScalaAtom`, `ScalaReference`, `ScalaMethod`). Dikompilasi untuk JVM,
++       Scala.js dan Scala Native; tidak ada bagian di dalamnya yang menyentuh sistem berkas.
++     - `degustation.core` — `Inspection`, sisi sistem berkas: berkas `.tasty` dan direktori
++       classpath dibaca melalui backend sistem berkas milik galilei, dan jar melalui zeppelin.
++       JVM dan Scala Native. Di JVM, kelas-kelas milik JDK sendiri dibaca dari class loader JVM
++       yang sedang berjalan; di Native tidak ada JVM untuk membacanya, sehingga sebuah jar berisi
++       berkas kelas JDK harus ada di classpath.
+
+@ 0 5 0 09efb2bb05ff8b1304cfa3f732bebdd1
++     `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaMethod`,
++     `ScalaReference`, `Universe`, dan `Unpickler` diekspor ke payung `soundness`. `Classfile`
++     adalah nama milik mandible di sana, dan `Scope`, `Kind`, `Member`, serta `Resolution` dicapai
++     sebagai `degustation.Scope` dan seterusnya, seperti halnya `degustation.Classfile`. Pustaka
++     ini tidak memiliki paket pilihan dan hanya satu given, `Inspection.Error.communicable`, yang
++     ada dalam cakupan implisit.
+
+@ 0 150 0 1ef3d8081e53fd3908f4bc393a5d6ae4
++   entry .marker   anotasi penanda `scala.annotation.internal`, sebagai pohon
++       `Universe.marker(t"Repeated")` adalah `New` dari kelas bernama itu di
++       `scala.annotation.internal`, sebagaimana dilekatkan kompiler pada tipe sebuah parameter untuk
++       modifier yang tidak dapat direpresentasikan oleh tipe metode dengan cara lain.
++   entry .synthetic   kelas-kelas yang didefinisikan kompiler tanpa classfile atau TASTy di baliknya
++       `scala.Any` (dengan anggota yang diberikan kompiler kepadanya), `scala.AnyKind`,
++       `scala.Matchable`, `scala.Nothing`, `scala.Null`, `scala.Singleton`, penanda parameter
++       berulang `scala.<repeated>`, `scala.&` dan `scala.|`, serta kelas-kelas fungsi yang dibuat
++       kompiler menurut arity — `FunctionN` di atas 22 dan setiap `ContextFunctionN` — masing-masing
++       sebagai `ClassInfo`; `Unset` untuk nama lain. `Universe#classOf` merujuk ke sini sebelum ke
++       classpath.
++   entry .impureFunction   `scala.ImpureFunctionN` dan `scala.ImpureContextFunctionN` sebagai alias sebagaimana adanya
++       Alias milik kompiler sendiri, yang tidak ada di berkas mana pun: `[-T1, …, -TN, +R] =>>
++       FunctionN[T1, …, TN, R]^`, diberikan sebagai `Resolution.Alias` yang body-nya adalah lambda
++       tersebut; `Unset` untuk nama lain.
++   entry .anyMembers   anggota-anggota yang diberikan kompiler kepada `Any`, beserta signature-nya
++       `==`, `!=`, `equals`, `##`, `hashCode`, `toString`, `getClass`, `isInstanceOf`, dan
++       `asInstanceOf` beserta bentuknya yang dibungkus `$`, masing-masing sebuah `Member` yang
++       signature `erased`-nya adalah yang ditetapkan kompiler (`getClass` dan `isInstanceOf`
++       menerima parameter tipe).
++   entry .objectMembers   anggota-anggota yang diberikan kompiler kepada `AnyRef` di luar milik `java.lang.Object`
++       `eq`, `ne`, `synchronized`, dan `getClass`, ditambahkan ke `java.lang.Object` saat kelas itu
++       dimuat.
++   entry .functionArity   arity dari kelas fungsi yang disintesis kompiler, atau `-1`
++       `scala.FunctionN` untuk N di atas 22 yang diimplementasikan, dan setiap
++       `scala.ContextFunctionN`, `scala.ImpureFunctionN`, atau `scala.ImpureContextFunctionN`.
++   entry .encode   nama kelas sebagaimana dieja dalam classfile atau nama berkas `.tasty`
++       Karakter operator menjadi nama `NameTransformer`-nya (`*:` menjadi `$times$colon`) dan titik —
++       yang dapat muncul dalam nama pembawa definisi tingkat atas — menjadi `$u002E`.
++   entry .decode   kebalikan dari `.encode`, untuk nama kelas yang dibaca dari nama berkas
++   entry .modifiersOf   modifier sebuah definisi, atau tidak ada untuk pohon yang bukan definisi
++   entry .qualify   nama lengkap anggota sebuah paket: `pkg.name`, atau `name` saja di paket kosong atau paket akar
++   entry .nth   elemen list pada sebuah indeks, atau `Unset` bila indeksnya di luar jangkauan
++   entry .pin   tipe yang meninggalkan berkas tempat ia dibaca, dipasak ke berkas itu sebagai `Type.Foreign`
++       Argumen yang disubstitusikan ke alias atau kelas nilai milik berkas lain tetap me-resolve
++       referensi lokalnya dalam cakupannya sendiri; tanpa cakupan untuk dipasak, tipe-tipenya
++       dikembalikan apa adanya.
++   entry .primitives   sembilan kelas nilai primitif, `scala.Unit` hingga `scala.Double`, menurut nama lengkap
++   entry .classRef   referensi ke sebuah kelas menurut nama lengkapnya, sebagai `Type`
++       `Universe.classRef(t"scala.Option")` adalah `TypeRef(t"Option", TermRefPkg(t"scala"))`;
++       nama tanpa paket merujuk ke dalam `<empty>`. `$` biner pada kelas bersarang Java dibaca
++       sebagai `.` dalam namanya.
++   entry .className   nama lengkap yang dinamai sebuah tipe kelas, bila dapat dibaca dari tipe itu saja
++       Mengikuti `TypeRefPkg`, `TypeRef`, dan `TypeRefIn` melalui prefiks paket, `this`, dan term
++       stabil, serta `Applied` dan `Annotated` hingga tipe dasarnya; `Unset` untuk tipe yang namanya
++       membutuhkan resolusi — referensi lokal, parameter tipe, alias.
++   entry .upper   batas atas yang ditetapkan sebuah tipe batas, atau tipe itu sendiri bila ia bukan batas
++   entry .typeOf   tipe yang ditandai oleh sebuah pohon tipe
++       `IdentTpt` dan `Path` membawa tipenya; `SelectTpt` menjadi `TypeRef` terhadap `termType`
++       kualifiernya; `SingletonTpt` menjadi tipe referensinya; `AppliedTpt` menjadi `Applied` (atau
++       `And`/`Or`, bila konstruktornya `scala.&` atau `scala.|` yang ditulis sebagai pohon tipe);
++       `RefinedTpt`, `LambdaTpt`, `BoundsTpt`, `AnnotatedTpt`, `MatchTpt`, dan `ByNameTpt` menjadi
++       tipe padanannya, dengan parameter lambda diikat menurut alamat sebagai `Type.Abstraction`.
++   entry .termType   tipe pohon term yang dipakai sebagai prefiks sebuah tipe, atau tipe pemanggilan konstruktor induk
++       `Ident` membawa tipenya; `Select` dan `SelectIn` menjadi referensi term terhadap kualifiernya;
++       `QualifiedThis` menjadi `This`; `New` menjadi tipenya; `Apply` menjadi hasil penerapan tipe
++       fungsinya, atau `AppliedTerms` untuk di-resolve kemudian bila tipe itu belum tersedia;
++       `Block` menjadi tipe ekspresinya; dan selain itu `scala.Nothing`.
++   entry .memberInfo   info sebuah anggota tipe sebagaimana disimpan kompiler: alias adalah batas yang berimpit
++   entry .annotationType   tipe kelas yang dikonstruksi oleh sebuah pohon anotasi
++       Menembus `Apply`, `TypeApply`, `Select` dari `<init>`, dan `New` pada pemanggilan konstruktor
++       anotasi hingga ke kelas anotasinya, diterapkan pada argumen tipe eksplisit apa pun.
++   entry .parentType   tipe kelas yang dinamai klausa induk: tipe di bawah pemanggilan konstruktornya, jika ada
++   entry .methodType   tipe metodik yang dieja oleh klausa-klausa dan hasil sebuah definisi
++       `Universe.methodType(address, clauses, returns)` melipat klausa-klausa sebuah `DefDef` menjadi
++       tipe `Type.Poly` dan `Type.Method` bersarang dengan alamat definisi itu sendiri sebagai
++       pengikat setiap klausa, sehingga referensi `Type.Param` di dalamnya di-resolve melalui
++       `Universe#clauseAddresses`. Dengan cara inilah `Member#tpe` untuk sebuah metode dibangun.
++   entry .substitute   parameter lambda pada sebuah pengikat diganti dengan argumen, di seluruh tipe
++   entry .replace   referensi lokal menurut alamat diganti dengan tipe, di seluruh tipe
++       Mengganti referensi `TypeRefDirect`, `TypeRefLocal`, `TermRefDirect`, dan `TermRefLocal` ke
++       alamat-alamat yang diberikan: parameter tipe dalam sebuah tipe, atau parameter term yang tipe
++       singleton-nya disebut oleh tipe metode dependen.
++   entry .transform   menulis ulang setiap subtipe tempat sebuah fungsi parsial terdefinisi, dari bawah ke atas
++   entry .mapChildren   membangun ulang tipe dengan sebuah fungsi diterapkan pada setiap tipe komponen langsungnya
++   entry .index   mengindeks berkas hasil unpickle menjadi sebuah `Scope`
++       Menelusuri pohon-pohon berkas itu, memasukkan setiap definisi menurut alamat dengan nama
++       lengkap yang akan diberikan `fullName` milik kompiler: anggota kelas atau paket dikualifikasi
++       olehnya, dan parameter serta tipe lokal sebuah metode dengan pengisi `_$` milik kompiler untuk
++       setiap term yang melingkupinya (`pkg.Class._$param`). Definisi di dalam body term dicatat
++       sebagai lokal; tipe lokal pun mempertahankan nama berkualifikasinya, karena body inline
++       merujuk kepadanya dengan nama itu. `Universe#scope` melakukan ini untuk berkas yang ditemukan
++       di classpath.
++   entry .children   mengunjungi subpohon langsung dari sebuah pohon
++   entry #binaryName   nama sebuah kelas sebagaimana dimiliki JVM, dengan titik untuk paketnya
++       Yang diberikan `Class#getName`: `verona.Feud$Duel` untuk kelas `Duel` di dalam kelas atau
++       objek `Feud`, dan `verona.Feud$` untuk kelas milik objek itu sendiri. Kelas bersarang
++       disambung ke kelas tempatnya berada dengan tanda dolar, dan objek tempat ia bersarang
++       menyerahkan dolarnya sendiri; operator dieja sebagaimana `Universe.encode` mengejanya; kelas
++       dengan `@targetName` dikompilasi di bawah nama itu; dan kelas Java memiliki nama yang
++       diberikan berkasnya. Kelas yang lokal bagi sebuah metode dinomori oleh back end kompiler,
++       yang tidak dapat diketahui apa pun di sini, sehingga namanya adalah nama anggota kelas di
++       sekelilingnya.
++   entry #erasure   `Erasure` atas universe ini, dibuat sekali
++   entry #scope   cakupan berkas `.tasty` pada sebuah path, dimuat dan diindeks sekali, atau `Unset`
++   entry #enter   berkas yang diberikan langsung alih-alih ditemukan di classpath, dimasukkan di bawah sebuah path
++       Misalnya modul yang sedang diatomisasi: kelas-kelasnya menjadi dapat di-resolve seperti milik
++       modul lain. Mengembalikan `Scope` yang dibuat untuknya.
++   entry #classOf   kelas yang dinamai oleh sebuah nama lengkap, atau kelas yang dirujuk sebuah tipe
++       `classOf(fullName)` memberikan `ClassInfo` dari yang pertama ada di antara definisi sintetis,
++       TASTy, atau classfile kelas itu, di-cache. Kelas bersarang berada di TASTy milik kelas tingkat
++       atasnya, dan nama sederhana sebuah kelas sendiri dapat mengandung titik (pembawa definisi
++       tingkat atas dinamai menurut berkas sumbernya), sehingga setiap pembagian nama di antara
++       segmen paket, kelas tingkat atas, dan kelas bersarang dicoba, dimulai dari paket terpanjang;
++       kelas modul `X$` ditemukan di `X.tasty`. `classOf(tpe, scope)` adalah kelas yang dirujuk
++       sebuah tipe, melalui alias, batas, dan singleton; keduanya menghasilkan `Unset` untuk apa yang
++       tidak dapat ditemukan.
++   entry #resolve   apa yang dirujuk sebuah tipe, mengikuti referensi lokal dalam sebuah cakupan
++       Pertanyaan utamanya. Referensi paket di-resolve menjadi kelas atau `Package`; referensi
++       bernama menjadi anggota prefiksnya, dicari di sepanjang linearisasi kelasnya dan melalui
++       bagian-bagian sebuah interseksi; referensi lokal menjadi definisi pada alamatnya; alias yang
++       diterapkan menjadi apa pun hasil resolusi ekspansinya, dengan argumen dipasak ke cakupan
++       tempat argumen itu dieja; `Param` menjadi batas atau parameter pengikatnya; tipe metode
++       menjadi hasilnya; literal menjadi kelas konstantanya. Apa yang tidak dapat diikuti menjadi
++       `Resolution.Unknown` dengan alasannya dalam kata-kata, tidak pernah eksepsi.
++   entry #parts   dua bagian dari prefiks yang berupa interseksi atau union, atau `Unset`
++       Dieja sebagai `And`/`Or`, atau sebagai penerapan `scala.&` atau `scala.|` (atau alias salah
++       satunya), yang anggota-anggotanya adalah milik bagian-bagiannya, dengan bagian pertama yang
++       memiliki anggota itu sebagai penyedianya.
++   entry #clauseAddresses   alamat parameter-parameter klausa sebuah definisi, menurut nama-nama klausa itu
++       Dengan cara inilah `Type.Param(binder, number)` dari sebuah `methodType` dikaitkan kembali ke
++       definisi parameter yang diwakilinya. Kosong bila pengikatnya bukan milik sebuah definisi
++       (misalnya milik anggota sintetis).
++   entry #applicationType   tipe penerapan sebuah referensi metode, dengan argumen-argumennya disubstitusikan
++       Penerapan tipe pada metode polimorfik, atau penerapan term pada sebuah metode, menghasilkan
++       hasil metode itu dengan argumen menggantikan parameter — menurut alamat untuk milik sebuah
++       definisi, menurut posisi untuk milik anggota sintetis — dan di situlah hasil dependen dapat
++       merujuk ke sebuah argumen. Referensi yang bukan penerapan di-resolve menjadi tipe yang
++       dideklarasikannya. Mengembalikan tipe itu beserta cakupan tempat ia dieja.
++   entry #expansionOf   ekspansi dari referensi atau penerapan alias, beserta cakupan tempat ia dieja, atau `Unset`
++   entry #choose   di antara anggota-anggota sebuah nama di sepanjang linearisasi kelas, yang ditandai oleh sebuah referensi
++       Yang signature-nya dibawa oleh `Name#signature` milik referensi itu, jika referensinya
++       bertanda tangan; referensi tanpa tanda tangan ke nama yang di-overload menandai alternatif
++       tanpa parameter, karena pickler menandatangani setiap jenis metode lainnya. Anggota konkret
++       lebih diutamakan daripada deklarasi ulang yang abstrak, sebagaimana `findMember` milik
++       kompiler menggabungkannya.
++   entry #baseArguments   argumen tipe yang dipakai sebuah kelas, yang diterapkan pada argumen, untuk menginstansiasi sebuah kelas dasar
++       Argumen-argumen itu sendiri untuk kelas itu sendiri; selain itu, argumen dari klausa induk
++       yang menuju ke kelas dasar, dengan parameter milik kelas itu sendiri disubstitusikan; `Unset`
++       bila kelas itu tidak diturunkan dari kelas dasar tersebut.
++   entry #packageObjectMember   anggota dari objek paket sebuah paket atau dari salah satu pembawa definisi tingkat atasnya
++       Tempat referensi yang di-pickle terhadap prefiks paket menemukan alias tipe atau definisi
++       tingkat paket: objek `package$` lebih dulu, lalu setiap pembawa `<file>$package` yang didaftar
++       `Source` di direktori paket itu.
++   entry #owner   kelas atau paket yang ditandai sebuah prefiks: path paket, `this` milik kelas, kelas milik sebuah term
++   entry #selfType   self type yang dideklarasikan sebuah kelas, jika ada
++   entry #memberIn   anggota dengan sebuah nama dan jenis, di dalam sebuah kelas atau yang pertama dalam linearisasinya yang mendeklarasikannya
++       Mengembalikan anggota itu beserta kelas yang mendeklarasikannya. Deklarasi milik kelas itu
++       sendiri dicari lebih dulu, lalu linearisasinya secara berurutan.
++   entry #termsIn   setiap anggota term dengan sebuah nama di sepanjang linearisasi kelas, dimulai dari kelas yang mendeklarasikan
++   entry #linearization   linearisasi kelas menurut nama lengkap: kelas itu sendiri, lalu milik induk-induknya dari yang terakhir hingga yang pertama
++       `L(C) = C, L(Pn) +: … +: L(P1)`, dengan mempertahankan kemunculan terakhir dari kelas yang
++       muncul lebih dari sekali, sehingga linearisasi superclass merupakan sufiks. Kelas yang diminta
++       saat linearisasinya sendiri sedang dihitung hanya menyumbang dirinya sendiri.
++   entry #derivesFrom   apakah sebuah kelas memiliki kelas dasar dengan nama lengkap tertentu dalam linearisasinya
+
+@ 0 19 0 1956bd67fe04b498127ea8c503c7409e
++     entry #fullName   nama lengkap kelas, dengan nama kelas bersarang disambung ke nama pemiliknya dengan `.`
++     entry #flags   flag modifier kelas: `Trait`, `Object`, `Abstract`, `Final`, `Sealed`, `Case`, …
++     entry #typeParams   nama dan batas setiap parameter tipe, secara berurutan
++     entry #typeParamAddresses   alamat definisi parameter-parameter tipe, yang dirujuk oleh tipe-tipe milik kelas itu sendiri
++     entry #parents   tipe-tipe induk, sebagaimana dinamai klausa induk template-nya
++     entry #members   deklarasi milik kelas itu sendiri, sebagai `Member`; bukan yang diwarisinya
++     entry #valueParam   tipe dasar dari kelas yang memperluas `AnyVal`, atau `Unset`
++     entry #scope   cakupan berkas tempat kelas itu dibaca; `Unset` untuk kelas Java atau sintetis
++     entry #java   apakah kelas itu dibaca dari classfile alih-alih dari TASTy
++     entry #address   alamat definisi kelas dalam cakupannya; `-1` untuk kelas tanpa TASTy
++     entry #local   apakah kelas itu lokal bagi sebuah term, tempat tidak ada nama yang menemukannya
++     entry #binary   nama yang diberikan berkas sebuah kelas Java, seperti `java.util.Map$Entry`; `Unset` untuk kelas Scala
++     entry #pkg   paket tempat kelas itu berada: pemilik kelas tingkat atasnya
++     entry #isTrait   apakah flag `Trait` disetel; antarmuka Java ikut terhitung
++     entry #isObject   apakah flag `Object` disetel: sebuah kelas modul
++     entry #isValueClass   apakah kompiler memperlakukan kelas itu sebagai kelas nilai
++         Kelas yang memperluas `AnyVal` yang bukan salah satu primitif (dan bukan pula `AnyVal` atau
++         `Null` itu sendiri), yang merupakan aturan yang diterapkan kompiler, dan yang menentukan
++         apakah parameter bertipe itu di-erase menjadi tipe dasarnya.
+
+@ 0 96 0 0f1a633aa5e9e5551af0aeef2f38c47c
++         Sebuah `RuntimeException` yang membawa `#detail`: alasan yang diberikan universe, atau paket
++         yang dipakai sebagai tipe. Erasure hanya dapat gagal pada classpath yang tidak memiliki
++         sesuatu yang dirujuk modul, sehingga classpath dependensi yang diserahkan ke
++         `Degustation.atomize` atau `Inspection.atomize` harus membawa semua yang dirujuk
++         berkas-berkasnya, termasuk pustaka Scala dan kelas-kelas JDK.
++     entry #detail   mengapa tipe itu tidak dapat di-resolve
++   entry #signature   signature hasil erasure dari sebuah definisi, atau dari anggota yang ditemukan melalui pencarian
++       `signature(tree, scope, owner)` adalah signature sebuah `DefDef`: setiap klausa tipe sebagai
++       jumlah parameternya, nama hasil erasure setiap parameter term (parameter `erased`, atau yang
++       tipenya berupa `erased class`, tidak mendapat tempat di dalamnya), dan nama hasilnya; hasil
++       sebuah konstruktor adalah kelasnya sendiri, di-erase sebagaimana kelas itu. Apa pun yang bukan
++       metode — sebuah nilai, metode tanpa parameter — memiliki signature yang diberikan kompiler
++       kepada non-metode, `()`. `signature(owner, member)` adalah signature anggota dari pencarian:
++       milik anggota Java dibaca dari deskriptornya, milik anggota Scala dari deklarasinya di berkas
++       kelasnya.
++
++       Bentuknya adalah `(p1,p2,…)r`: parameter dalam kurung, dipisahkan koma tanpa spasi, lalu
++       hasilnya tanpa apa pun di depannya. Bentuk itu dinyatakan di sini agar teks yang sama dapat
++       ditulis dari sumber lain, seperti `Signature` milik kompiler sendiri, yang memuat
++       nama-nama ini.
++
++       - Klausa parameter tipe adalah satu entri, yaitu jumlahnya dalam desimal, di tempat klausa
++         itu berada, dan klausa-klausa parameter term dirangkai menjadi satu: `def first[kin,
++         heir](cousin: kin)(count: Int): heir` adalah
++         `(2,java.lang.Object,scala.Int)java.lang.Object`.
++       - Sebuah tipe adalah nama berkualifikasi penuh kelas hasil erasure-nya, dengan titik di
++         seluruhnya: kelas bersarang menurut kelas tempatnya berada, atau menurut kelas modul kelas
++         itu, yang berakhiran dolar, bila ia berada di dalam objek (`verona.Feud$.Truce`).
++         Primitif adalah kelas Scala-nya (`scala.Int`).
++       - Parameter tipe atau tipe abstrak adalah hasil erasure batas atasnya:
++         `java.lang.Object` bila tidak memilikinya.
++       - Array adalah elemennya lalu `[]` (`scala.Int[]`, `java.lang.String[][]`); array yang
++         elemennya mungkin primitif atau referensi adalah `java.lang.Object`.
++       - Kelas nilai adalah hasil erasure nilai yang dibungkusnya. Parameter berulang adalah
++         `scala.collection.immutable.Seq`, dan parameter by-name `scala.Function0`.
++       - `Unit` adalah `scala.runtime.BoxedUnit` sebagai parameter dan `scala.Unit` sebagai hasil.
++       - Tipe fungsi adalah `scala.FunctionN`, apa pun jenis fungsinya, sehingga metode yang
++         hasilnya fungsi konteks `Oath ?=> Int` berakhiran `scala.Function1`: parameter yang
++         diterima hasilnya tidak termasuk parameter metode itu.
++       - Parameter erased tidak memiliki entri.
++       - Konstruktor bernama `<init>`, dan hasilnya adalah kelasnya, ditulis sebagaimana tipe
++         kelas itu akan ditulis (jadi nilai yang dibungkusnya, untuk kelas nilai).
++       - Metode yang dideklarasikan tanpa klausa parameter adalah `()`, tanpa hasil, begitu pula
++         sebuah nilai. Metode dengan klausa kosong adalah `()` lalu hasilnya.
++
++       `@targetName` bukan bagian darinya, meskipun overload boleh berbeda hanya karena itu:
++       `ScalaAtom#signature` dan sebuah kunci memuat target itu sebelum signature, dalam kurung
++       siku.
++   entry #descriptor   deskriptor JVM sebuah definisi, dari erasure yang sama dengan signature-nya
++       `descriptor(tree, scope)` adalah apa yang dihasilkan back end kompiler untuk metode hasil
++       kompilasi sebuah `DefDef`, atau untuk getter sebuah `ValDef`: erasure asal penulisan
++       signature-nya, dalam huruf-huruf JVM (`(ILjava/lang/String;)Z`). Keduanya berbeda dalam
++       hal-hal berikut.
++
++       - Klausa parameter tipe tidak mendapat tempat dalam deskriptor.
++       - Konstruktor mengembalikan `V`, sedangkan signature-nya menyebut kelasnya. Konstruktor
++         kelas yang bersarang di dalam kelas juga menerima instans yang melingkupinya lebih dulu,
++         yang tidak ditulis di sini; `Degustation.methods` menambahkannya.
++       - Metode yang hasilnya `Unit` mengembalikan `V`. Nilai bertipe `Unit` dibaca melalui
++         getter yang mengembalikan `Lscala/runtime/BoxedUnit;`.
++       - Metode yang hasilnya fungsi konteks, dan yang body-nya adalah fungsi itu — seperti
++         halnya setiap metode yang memiliki body — menerima parameter fungsi itu setelah
++         parameternya sendiri dan mengembalikan hasil fungsi itu, sebanyak tingkat yang dimiliki
++         hasilnya: `def vow(word: String): Oath ?=> Int` adalah
++         `(Ljava/lang/String;Lverona/Oath;)I`. Metode tanpa body mengembalikan fungsi itu.
++       - `Nothing` dan `Null` adalah kelas `scala.runtime.Nothing$` dan
++         `scala.runtime.Null$`.
++
++       Kompiler dapat menghasilkan metode-metode lain di samping yang ini, yang tidak berpadanan
++       dengan definisi mana pun dan memiliki deskriptornya sendiri: bridge, bila metode itu
++       meng-override metode yang erasure-nya berbeda; forwarder statis untuk metode sebuah objek,
++       di kelas yang objek itu menjadi pendampingnya; `name$` untuk metode sebuah trait, yang
++       menerima instans lebih dulu; dan `name$extension` di objek pendamping kelas nilai, serupa.
++   entry #field   tipe hasil erasure dalam huruf-huruf JVM: `I`, `[J`, `Lscala/Option;`
++   entry #signatureOf   signature dari tipe metodik yang di-pickle — misalnya metode sebuah refinement — dieja sebagaimana signature sebuah deklarasi
++   entry #javaSignature   signature anggota Java dari tipe-tipe deskriptornya, yang sudah di-erase
++       `javaSignature(typeParams, params, result, spelling)`: signature sebuah metode generik diawali
++       dengan jumlah parameter tipenya, seperti signature metode Scala, dan setiap kelas dieja
++       sebagaimana `spelling` memiliki nama binernya.
++   entry #sigName   nama hasil erasure sebuah tipe sebagai parameter: `render(erase(tpe, scope, vc = true))`
++   entry #resultSigName   nama hasil erasure sebuah tipe sebagai hasil: seperti sebagai parameter, kecuali referensi ke `Unit` tetap `scala.Unit`
++       Sebuah referensi adalah `Unit` itu sendiri, atau apa yang mengarah kepadanya melalui alias
++       transparan, refinement, dan anotasi. Tipe opaque yang mewakili `Unit`, atau tipe abstrak yang
++       dibatasinya, dieja seperti sebagai parameter.
++   entry #render   sebuah `Erased` dieja sebagaimana dalam signature: nama lengkap kelas, dengan `[]` untuk setiap tingkat array
++   entry #erase   erasure |T| sebuah tipe, dalam sebuah cakupan, dengan atau tanpa kelas nilai di-erase sebagian
++       `vc` adalah `semiEraseVCs` milik kompiler: `true` meng-erase kelas nilai menjadi tipe dasarnya,
++       sebagaimana parameter di-erase; `false` mempertahankannya sebagai dirinya sendiri, sebagaimana
++       elemen array atau tipe dasar dari kelas nilai lain. Melempar `Erasure.Unresolved` untuk tipe
++       yang tidak dapat diikuti universe.
++   entry #erasedGlb   batas bawah terbesar hasil erasure: salah satu dari kedua argumennya, menurut urutan total milik kompiler
++       Array sebelum non-array, primitif sebelum yang lain, kelas sebelum trait, subkelas sebelum
++       superclass, lalu menurut nama. Begitulah interseksi di-erase.
++   entry #erasedLub   batas atas terkecil hasil erasure, sebagaimana union di-erase
++       `Nothing` lenyap terhadap apa pun, `Null` terhadap tipe yang diturunkan dari `Object` (trait
++       universal tidak); array digabung per elemen; dua kelas bertemu di kelas dasar bersama minimal
++       yang terakhir, dengan kelas lebih diutamakan daripada trait, atau di `java.lang.Object`.
+
+@ 0 43 0 1267ab4d45bcf91f1cc2003ad82b19d8
++   entry .atomize   mengatomisasi berkas `.tasty` sebuah modul, masing-masing dinamai menurut path relatif terhadap classpath, terhadap classpath dependensi
++       Berkas-berkasnya berupa pasangan `(path, bytes)`, dengan path relatif terhadap classpath
++       sebagaimana berkas `.tasty` dinamai (`fixture/Overloads.tasty`), dan dimasukkan ke universe
++       sebelum dependensi, sehingga kelas-kelas milik modul itu sendiri di-resolve lebih dulu.
++       `dependencies` harus membawa semua yang dirujuk berkas-berkas itu, termasuk pustaka Scala dan
++       kelas-kelas JDK; referensi yang tidak dapat di-resolve-nya melempar `Erasure.Unresolved` di
++       tempat sebuah signature membutuhkannya. Referensi yang dikumpulkan dari body inline
++       diklasifikasikan di akhir: yang cocok dengan atom milik modul adalah `ScalaReference.Own`,
++       sisanya `ScalaReference.Foreign`, untuk di-resolve terhadap dependensi pada waktu perakitan.
++   entry .methods   setiap metode dari berkas `.tasty` sebuah modul sebagaimana dimiliki JVM, dipasangkan dengan kunci dan signature hasil erasure-nya
++       Tabel dari apa yang dimiliki berkas kelas, debugger, atau alat coverage — sebuah kelas,
++       sebuah nama, dan sebuah deskriptor — ke apa yang dimiliki alat yang membaca TASTy atau
++       bertanya kepada kompiler. Argumennya sama dengan argumen `atomize`.
++
++       Berbeda dengan `atomize`, tidak ada yang dilewati karena privat, sebab debugger berhenti
++       di metode privat seperti di metode lain; kunci metode privat adalah kunci yang akan
++       dimiliki atomnya. Ada satu baris untuk setiap metode yang dideklarasikan dalam kelas,
++       trait, atau objek di berkas-berkas itu, pada kedalaman berapa pun, untuk setiap
++       konstruktor sebuah kelas, dan untuk metode inline yang mengimplementasikan metode lain,
++       karena yang itu dikompilasi. Tidak ada baris untuk apa yang tidak pernah dikompilasi
++       menjadi metode tersendiri (metode inline lain, makro, metode erased), untuk konstruktor
++       trait, getter sebuah nilai, metode yang lokal bagi metode lain atau anggota kelas yang
++       lokal bagi metode, dan tidak pula untuk metode-metode yang dihasilkan kompiler tanpa
++       definisi padanannya, yang didaftar `Erasure#descriptor`.
++
++       Metode privat yang dijangkau kelas lain — objek pendamping, kelas bersarang — diganti
++       namanya oleh kompiler menjadi `Class$$name`; nama dalam barisnya adalah nama yang
++       dideklarasikan.
++
++       ```scala fuel
++       typecheck
++       ##
++       import soundness.*
++
++       def stopped(files: List[(Text, Data)], dependencies: Universe.Source)
++         ( owner: Text, name: Text, descriptor: Text )
++       :   Optional[Text] =
++
++         Degustation.methods(files, dependencies).seek: method =>
++           method.owner == owner && method.name == name && method.descriptor == descriptor
++
++         . let(_.key)
++       ```
++   entry .Unencodable   dilempar untuk konstruksi di luar kosakata pengode
+
+@ 0 1 0 10c82d624409e9241ce46bd79a3c5731
++ entry .ScalaAtom   satu atom disiplin Scala, sebelum di-hash: kunci, kelas, pengodean kanonis, referensi, dan signature
+
+@ 0 3 0 19ffabb49e1afb040278b1c005663a27
++       `#signature` adalah bagian kunci sebuah metode itu sendiri — semua yang ada setelah namanya,
++       termasuk targetnya — sehingga alat-alat yang harus saling menyatakan overload mana yang
++       dimaksud memiliki satu teks untuk disepakati. `Erasure#signature` menyatakan bentuknya.
+
+@ 0 1 0 124f12eeda3b500d01ab693e46b38e46
++   entry #signature   signature hasil erasure sebuah metode, setelah `@targetName`-nya dalam kurung siku bila ada; `Unset` untuk atom lain
+
+@ 0 1 0 16ab54d4dc53a1a206f3bd394db84dba
++ entry .ScalaMethod   satu metode sebagaimana dimiliki JVM, dipasangkan dengan kunci dan signature hasil erasure-nya
+
+% 1 1 0 135bb07bc6a6576417039bfad20d0c42
+
+@ 0 3 0 040e386ff10b30720923ab27037d59a7
++       Satu baris dari `Degustation.methods`. `#owner`, `#name`, dan `#descriptor` adalah apa yang
++       dimiliki berkas kelas, dan karenanya apa yang dilaporkan debugger atau alat coverage;
++       `#key` dan `#signature` adalah apa yang dimiliki `ScalaAtom` untuk metode yang sama.
+
+% 2 2 0 06cefbbca5a1e6141b19bf1c9262d389
+
+% 0 3 0 04089a619378ea210ceaf321cdb31116
+
+% 0 1 0 06b6c2327c9ef55b0befd0cb9946cde9
+
+% 1 1 0 1af1d254def24715099faf423aaf40f3
+
+% 2 1 0 04678d457542ac500e579c3445c79b8d
+
+% 1 1 0 170ed8ac8f02e5a10bd99f9310cf3360
+
+@ 0 5 0 158dea9e844de111162ea1e380a65b52
++   entry #owner   nama biner kelas tempat metode itu dikompilasi, sebagaimana diberikan `Class#getName`
++   entry #name   nama metode itu di kelas tersebut: `@targetName`-nya bila ada, operator dienkode, `<init>` untuk konstruktor
++   entry #descriptor   deskriptor JVM-nya
++   entry #key   kunci yang dimiliki atomnya, atau yang akan dimilikinya seandainya tidak privat
++   entry #signature   signature hasil erasure-nya, sebagaimana dimiliki `ScalaAtom#signature`
+
+@ 0 8 0 147e8956ab58508906b92e5541958dd0
++   entry .atomize   mengatomisasi berkas-berkas `.tasty` yang dinamai terhadap entri-entri classpath yang dinamai
++       Membutuhkan `FilesystemBackend on Local` (`import filesystemBackends.javaBaseFilesystem` di
++       JVM, `filesystemBackends.scalaNativeFilesystem` di Native) dan `Tactic[Inspection.Error]`. Jar
++       dibaca secara lazy: direktori pusat sebuah jar diurai sekali, dan byte setiap entri ketika
++       sebuah kelas di dalamnya pertama kali diminta.
++   entry .methods   metode-metode dari berkas `.tasty` yang dinamai sebagaimana dimiliki JVM: `Degustation.methods` atas berkas di disk
++       Menerima apa yang diterima `atomize` dan gagal sebagaimana ia gagal.
++   entry .Error   dimunculkan ketika disiplin Scala tidak dapat diterapkan pada berkas-berkas itu

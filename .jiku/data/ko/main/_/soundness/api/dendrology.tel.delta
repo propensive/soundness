@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]`은 `List[Tile]`과 `line` 타입인 노드의 레이블을 표시된 한 줄로 바꾸며,
++         `TreeDiagram#render`와 `#flow`가 스코프에서 가져가는 것이 이것입니다. 줄 타입으로
++         매개변수화되어 있으므로, 다이어그램을 `Text`로도, 스타일이 입혀진 터미널 출력으로도
++         똑같이 표시할 수 있습니다. `TextualStyle`은 네 개의 짧은 텍스트 조각으로 어떤
++         `Textual` 줄 타입에 대해서든 이를 구현하며, 새 스타일에 필요한 것은 그것뿐입니다.
++         `treeStyles` 패키지에 미리 만든 것이 셋 있습니다. 다이어그램의 `Printable`
++         인스턴스가 스코프에서 스타일을 찾습니다.
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]`은 줄의 `List[Tile]`과 노드의 레이블을 `line` 타입의 렌더링된 한 줄로
++         바꾸며, `DagDiagram#render`가 스코프에서 가져오는 것입니다. `TextualStyle`은 텍스트
++         여덟 조각으로 모든 `Textual` 줄 타입에 대해 이를 구현합니다. `dagStyles` 패키지에는
++         상자 그리기 스타일과 ASCII 스타일이 있습니다. 다이어그램의
++         `Printable` 인스턴스가 스코프에서 이를 찾습니다.
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]`은 행의 `List[DagDiagram.Tile]`, 특정 열에 그릴 글리프들, 각 열의 너비,
++         선택적 레이블을 `line` 타입의 렌더링된 한 줄로 바꾸며, 열의 크기를 맞출 수 있도록
++         글리프의 화면 너비를 측정합니다. `TextualStyle`은 텍스트 열네 조각으로 모든 `Textual`
++         줄 타입에 대해 이를 구현합니다. `laneDagStyles` 패키지에는 상자 그리기 스타일과 ASCII
++         스타일이 있습니다. 다이어그램들의 `Printable` 인스턴스가 스코프에서 이를
++         찾습니다.

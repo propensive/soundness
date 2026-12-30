@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 1b8936399ccb7f720caedda3101d40a1
++ `System` odpowiada także za samą maszynę:
+
+% 2 1 0 1cd70f7f7b94da111b1bc3a4f30c0647
+
+@ 0 6 0 06ae461e5a4feb921dcb8839ecc4f581
++ column  Metoda
++ column  Daje
++ column  Gdy nieznane
++ row  `System.processors`  liczbę procesorów, z których program może korzystać  `1`
++ row  `System.hostname`  nazwę, pod którą występuje maszyna  `Unset`
++ row  `System.load`  średnią, z ostatniej minuty, liczbę procesów, które działały lub czekały na uruchomienie  `Unset`
+
+% 1 1 0 11fa3bb91397f03a1e49bf7d5a9b9d24
+
+@ 0 1 0 180d6e96fc5c2d8019afc30f916ccd3b
++ Program, który decyduje, ile pracy rozpocząć naraz, odczytuje pierwszą i ostatnią:
+
+% 0 4 0 1b6a43edb71729631eec23d085d6da31
+
+@ 0 3 0 10091c0559a2be6e1566a9003e4a1f43
++ Nazwa hosta jest zamieniana w dowolny typ, który reprezentuje nazwę hosta, tak jak właściwość
++ ścieżki jest zamieniana w ścieżkę. Po zaimportowaniu jest to `Hostname` z
++ [adresów sieciowych](network-addresses.md), który odrzuca nazwę niebędącą poprawną:
+
+% 0 2 0 003870dc1600c98905094217ec1269c5
+
+% 0 2 0 0fe327dad74db5680f3d6694ec8918f1
+
+@ 0 4 0 0b8e525a032b83080adf0fc7c732462f
++ `javaBaseSystem` pyta platformę o każdą z nich. Średnie obciążenie to `Unset` na platformie, która
++ go nie prowadzi, takiej jak Windows. Ani nazwa hosta, ani obciążenie nie są znane na Scala.js i
++ WASI, gdzie liczba procesorów to `1`. Ustalony `System` w teście mówi to, czego test potrzebuje,
++ więc kod planujący pracę można uruchomić tak, jakby działał na maszynie dowolnej wielkości.

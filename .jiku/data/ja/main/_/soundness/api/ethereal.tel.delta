@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 13 0 1e2988ed982450d20a67a3763d7eabe1
++       ブロックが何をしても、セッションは終了ステータスで終わる。`Egress.Error`（読み手がいなくなったストリームへの書き込み。`head` が終了した後の `mytool | head -1` など）は、`SIGPIPE` がプロセスを終わらせるのと同様に、ステータス 141 で呼び出しを終える。それ以外の throwable は、`java.lang.Error` も含めて `DaemonLogEvent.Failure` として記録され、`Backstop` に渡される。`Backstop` はそれを呼び出しの stderr に報告し、ステータスを選ぶ。
++       デーモンは 6 時間、あるいはプロパティ `ethereal.idle` が与える秒数だけアイドルが続くと引退する（`DaemonLogEvent.IdleTimeout`）。呼び出しが進行中である間は、その呼び出しがどれほど前に始まったものであっても、アイドルではない。排出（`'{admin}' shutdown`、古いという判定、または `resident.retire()` による）は実行中の呼び出しを最大 30 秒待ってから終了する。
++       有効な UTF-8 でない引数や環境のエントリーは、JVM 自身が渡すのと同様に、問題のあるバイトの代わりに U+FFFD を持って届き、元のバイトは `resident.rawArgument` と `resident.rawEnvironment` で得られる。

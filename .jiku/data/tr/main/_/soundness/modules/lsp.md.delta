@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 00a9f66a42b5408f12ea71be384492ba
++ Sunucu, her açık belgeyi düzenleyicinin bildirdiği gibi izler ve artımlı değişiklikleri
++ protokolün UTF-16 ofsetlerinde uygular. Yaşam döngüsü; her biri belgenin güncel durumunu gören `opened`, `changed`,
++ `saved` ve `closed` işleyicileri kaydedilerek gözlemlenir. Bir
++ `changed` işleyicisi düzenleyicinin `changes` değerini ve aynı değişiklikleri `edits` olarak görür: her birinin,
++ kendisinden önceki metnin ofsetleriyle nerede yapıldığını. Açık bir belge olmayan bir metin, aynı
++ kurallarla `Lsp.Lines` aracılığıyla okunur. Bu bildirimler, geliş sıralarıyla birer birer
++ işlenir; her istek ise kendi görevinde işlenir ve belgeyi isteğin okunduğu andaki haliyle
++ görür; dolayısıyla ağırdan alan bir işleyici, ardından gelen hiçbir şeyi bekletmez. Herhangi bir
++ işleyiciden `client`, düzenleyiciye geri dönen kanaldır. Bir sunucu, yukarıdaki `opened` kaydının yaptığı gibi,
++ hata ve uyarı olan tanılamaları sorulmayı beklemeden bu şekilde
++ gönderir:

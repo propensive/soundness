@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 1b8936399ccb7f720caedda3101d40a1
++ `System`, makinenin kendisi adına da yanıt verir:
+
+% 2 1 0 1cd70f7f7b94da111b1bc3a4f30c0647
+
+@ 0 6 0 06ae461e5a4feb921dcb8839ecc4f581
++ column  Metot
++ column  Verdiği
++ column  Bilinmediğinde
++ row  `System.processors`  programın kaç işlemci kullanabileceği  `1`
++ row  `System.hostname`  makinenin bilindiği ad  `Unset`
++ row  `System.load`  çalışan ya da çalışmayı bekleyen süreç sayısının son bir dakikadaki ortalaması  `Unset`
+
+% 1 1 0 11fa3bb91397f03a1e49bf7d5a9b9d24
+
+@ 0 1 0 180d6e96fc5c2d8019afc30f916ccd3b
++ Aynı anda ne kadar iş başlatacağına karar veren bir program ilkini ve sonuncusunu okur:
+
+% 0 4 0 1b6a43edb71729631eec23d085d6da31
+
+@ 0 3 0 10091c0559a2be6e1566a9003e4a1f43
++ Ana makine adı, bir yol özelliğinin bir yola dönüştürülmesi gibi, bir ana makine adını temsil eden
++ tür hangisiyse ona dönüştürülür. Bir içe aktarmayla bu, [ağ adreslerinin](network-addresses.md)
++ `Hostname` türüdür; o da geçerli olmayan bir adı reddeder:
+
+% 0 2 0 003870dc1600c98905094217ec1269c5
+
+% 0 2 0 0fe327dad74db5680f3d6694ec8918f1
+
+@ 0 4 0 0b8e525a032b83080adf0fc7c732462f
++ `javaBaseSystem` her birini platforma sorar. Yük ortalaması, Windows gibi bunu tutmayan bir
++ platformda `Unset` olur. Ne ana makine adı ne de yük, Scala.js'te ya da WASI'de bilinir;
++ oralarda işlemci sayısı `1`'dir. Bir testteki sabit bir `System`, testin gereksindiği her şeyi söyler;
++ böylece işi zamanlayan kod, herhangi bir büyüklükteki bir makinedeymiş gibi çalıştırılabilir.

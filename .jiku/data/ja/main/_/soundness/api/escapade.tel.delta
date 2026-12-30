@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         属性ごとに一つのメソッドを持つトレイトで、それぞれがその属性を有効または無効にするシーケンスを返し、24 ビットの前景色と背景色にもそれぞれ一つある。
++         `Escapes.Standard` はふつうの SGR の綴りである（太字には `\e[1m` と `\e[22m`、前景色には `\e[38;2;r;g;bm`）。
++         `Teletype2#render` はこれをコンテキスト値として取る。
++         `Teletype#render` は `Termcap` からシーケンスを自ら綴る。
++     entry .Standard   標準の SGR シーケンス：`\e[1m`/`\e[22m`、`\e[3m`/`\e[23m` など
++     entry #bold   太字を有効または無効にするシーケンス
++     entry #italic   斜体を有効または無効にするシーケンス
++     entry #underline   下線を有効または無効にするシーケンス
++     entry #reverse   反転表示を有効または無効にするシーケンス
++     entry #conceal   隠しを有効または無効にするシーケンス
++     entry #strike   取り消し線を有効または無効にするシーケンス
++     entry #foreground   24 ビットの前景色を設定するシーケンス
++     entry #background   24 ビットの背景色を設定するシーケンス

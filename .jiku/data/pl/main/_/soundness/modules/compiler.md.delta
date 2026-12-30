@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 7 0 0341f21d986beae51cffd48532943c60
++ `complete()` daje `Compiler.Result`, czyli `Success`, `Failure` lub `Crash`. Każde
++ `Compiler.Notice` niesie swoją wagę – informację, ostrzeżenie lub błąd – swój plik i swój span,
++ a przy `scalacOptions.boltCodes` także kod bolt, który Proscala nadaje błędowi lub ostrzeżeniu,
++ na przykład `↯/p.1.7`. Tam, gdzie kompilator Scali mówi, których innych miejsc dotyczy komunikat
++ diagnostyczny albo które edycje by go naprawiły, są one polami `related` i `fixes` komunikatu.
++ Narzędzie może podkreślić błędny kod i nie musi powtarzać wyjścia
++ kompilatora. Awaria również przychodzi jako wartość, ze swoim [śladem stosu](stack-traces.md), a
++ proces można przerwać przed zakończeniem kompilacji.
+
+@ 0 1 0 044125793aa6aa6317ec33e43c4d5337
++ ### Sesja interaktywna
+
+@ 0 5 0 196c360eec8e08be15dc9c04ba92631b
++ Edytor chce, by źródło było typowane od nowa przy każdej edycji, i nie chce, by cokolwiek
++ emitowano. Sesja interaktywna utrzymuje kompilator dla edytowanego modułu: typuje po jednym źródle
++ naraz, zachowuje otypowane drzewo każdego z nich i odnajduje źródło, którego jeszcze nie typowała,
++ gdy inne odwołuje się do tego, co ono definiuje. Źródła modułu wymienia się przy otwieraniu sesji,
++ każde z tekstem, jeśli jest otwarte w edytorze, a w przeciwnym razie czytane z dysku.
+
+% 0 4 0 14ccacd8b4bb1bed165a6bdb34f9e3c9
+
+% 0 3 0 1aa26dda92e6e54a02aacb9e21099ffa
+
+@ 0 6 0 196c3a562fca02f11daefb1e2dd6b722
++ `typecheck` daje `Scalac.Interactive.Outcome`: `Finished`, z komunikatami kompilatora dla
++ źródła; `Cancelled`; albo `Failed`. Kompilator ma własny wątek, a przebieg zatrzymuje się z
++ innego wątku przez `canceller` sesji, jak robi to edytor, gdy następna edycja nadejdzie, zanim
++ otypowano poprzednią. Przebieg, który się nie zakończył, niczego nie zachowuje, więc sesja
++ nadal ma źródło w postaci, w jakiej ostatnio je otypowała. `parse` zgłasza błędy składni
++ tekstu bez typowania go i nie czeka na przebieg.
+
+@ 0 3 0 052d0e4098818db801c17be624f7a18a
++ Otypowane drzewa czyta analiza narzędzia – tam, gdzie kompilator jest ładowany warstwami –
++ którą `interaction.analyse` odpytuje w bajtach; albo samo narzędzie, przy
++ `Scalac.Loading.Shared`, przez `interaction.driver`.

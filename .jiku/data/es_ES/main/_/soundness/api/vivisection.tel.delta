@@ -1,0 +1,151 @@
+jiku 2 language
+
+@ 0 6 0 147799587a8706bc0adbd8f591653f62
++         Un manejador se ejecuta en la tarea despachadora, y el `Halt` que se le presta lleva la
++         táctica que proporcionó el despachador, así que un manejador no necesita una capacidad
++         de error propia; el despachador descarta un fallo dentro de un manejador en lugar de
++         propagarlo al hilo de la sesión.
++     entry #reason   por qué falló la acción, como un `Debugger.Error.Reason`
++     entry #detail   qué orden o paso falló, como texto
++     entry .Reason   los códigos de error JDWP, por sus nombres publicados, más `Disconnected`, `Uncompilable` y `Other`
+
+@ 0 3 0 0f2dde27d74d278e0ba418d95b37edee
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  lo lanza esta biblioteca, no la VM: una conexión perdida, o un lanzamiento que nunca llegó a arrancar
++           row  `Uncompilable`  −2  _the expression could not be compiled_  lo lanza un `Evaluator`, no la VM: el detalle es lo que el compilador dijo de la expresión
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  cualquier número que envió la VM y que no se nombra aquí, de modo que la decodificación nunca lo pierde
+
+@ 0 3 0 0569764db8ae53521e76d83797497935
++       entry #number   el código de error JDWP, −1 para `Disconnected` o −2 para `Uncompilable`
++       entry .apply   `Reason(code)`: el motivo para un código de error JDWP, `Other(code)` para uno no reconocido
++     entry .communicable   representa cada motivo como mensaje, _the thread was not suspended_ y similares
+
+@ 0 22 0 0540b35395255b8801869e537b58a2b2
++         - `breakpoint(location, policy)` fija un punto de interrupción en bruto en una
++           `Jdwp.Location` con una `Jdwp.SuspendPolicy` (`All` por defecto) y devuelve el id de
++           petición, que se usa con `Debug#clear`. Cada acierto llega a `Debug#events` como un
++           `Jdwp.Event.Breakpoint`, con la suspensión que diga la política, y quien llama
++           reanuda.
++         - `breakpoint(location)(handler)` fija uno en una ubicación resuelta cuyos aciertos
++           ejecutan `handler` en el despachador, y devuelve un `Breakpoint`.
++         - `breakpoint(source, line)(handler)` y `breakpoint(source, line, bound)(handler)` fijan
++           uno por nombre de fichero fuente y línea: se liga ahora en cada clase cargada en la
++           que se resuelve la posición, y más tarde en cada clase coincidente a medida que se
++           prepara, de modo que puede colocarse antes de que se cargue la clase, que es el orden
++           de lanzamiento que usa un frontend. La ligadura en la preparación ocurre mientras el
++           hilo que carga permanece suspendido, estrictamente antes de que la ejecución pueda
++           alcanzar la línea, y las copias inline de la posición se encuentran mediante el SMAP
++           de la clase, de modo que un punto de interrupción en código inline acierta donde se
++           escribió el código. Se llama a `bound` en cada ligadura satisfactoria, y así es como
++           un frontend se entera de que un punto de interrupción no verificado se ha vuelto
++           real. Devuelve un `SourceBreakpoint`. `breakpoint(source, line, within,
++           bound)(handler)` se liga solo en las clases del paquete `within`, o de un paquete
++           contenido en él, lo que distingue dos ficheros del mismo nombre.
++         - `breakpoint(className, method)(handler)` y la forma con `bound` fijan uno en la
++           entrada de cada método con ese nombre de la clase *de tiempo de ejecución* nombrada
++           (los métodos de un `object` viven en su clase con sufijo `$`), con todas las
++           sobrecargas incluidas, y se ligan ahora o en la preparación, como la forma por
++           fuente. Los métodos sin información de línea ejecutable (abstractos, nativos) se
++           omiten.
+
+@ 0 36 0 0af17584d14d44bd18952103fb84cba8
++   entry #logpoint   un punto de interrupción que registra un mensaje y reanuda de inmediato
++       `logpoint(location)(message)` instala un punto de interrupción cuyo manejador registra
++       `Debug.Event.Logpoint(message)` en el nivel `info` y vuelve, de modo que el programa
++       nunca se pausa más allá del propio manejador. `message` se evalúa con el `Halt` en el
++       ámbito, así que puede leer las variables del marco detenido. Necesita un
++       `Debug.Event is Loggable` en el ámbito, además de la táctica.
++   entry .enclosure   el paquete en el que están las definiciones de un fichero fuente, leído de su texto
++       Los nombres de las primeras cláusulas `package` del fichero, unidos: `package lear`
++       seguido de `package heath:` es `lear.heath`. Los comentarios que las preceden se pasan
++       por alto, un `package object` no es una de ellas, y un fichero que no empieza por
++       ninguna cláusula tiene `Unset`. Una clase solo registra el nombre del fichero del que
++       se compiló, así que esto es lo que distingue las clases de un `Storm.scala` de las de
++       otro; `Debug#breakpoint` lo toma como `within`.
++   entry .encloses   si una clase de una signatura JNI está en un paquete, o en un paquete contenido en él
++       `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` es `true`, como lo es para una
++       clase de `lear.heath.night`, ya que un fichero puede abrir más paquetes tras sus
++       primeras cláusulas.
++   entry #locate   las ubicaciones ejecutables a las que se resuelve actualmente una línea de código fuente, en las clases cargadas
++       Cada método de cada clase cargada compilada a partir de `source` cuya tabla de líneas
++       cubre `line`, incluidas las copias inline encontradas mediante el SMAP de cada clase. Las
++       clases que llevan el nombre del fichero se prueban primero, de modo que el caso común
++       cuesta un puñado de idas y vueltas; un barrido de las demás clases cargadas —saltándose
++       los tipos de array y los de la propia plataforma— hace de respaldo. Las clases aún no
++       cargadas no se encuentran: la forma por fuente de `Debug#breakpoint` lo aplaza a su
++       preparación. No es seguro mientras un hilo está suspendido en un evento `ClassPrepare`:
++       usa `Debug#locateIn`.
++
++       Con un tercer argumento, `within`, solo las clases de ese paquete, o de un paquete
++       contenido en él, son de la fuente: `Debug.enclosure` lo da a partir del texto del fichero.
++   entry #locateIn   las ubicaciones ejecutables a las que se resuelve una línea de código fuente dentro de un único tipo de referencia
++       Como `Debug#locate`, para la única clase `cls` (con su `Jdwp.TypeTag`): cada método
++       compilado a partir de `source` cuya tabla de líneas cubre `line`, más cualquier copia
++       inline de la posición que registre su SMAP, sin duplicados por método e índice de
++       bytecode. Nunca enumera las clases de la VM, así que es seguro llamarlo desde el
++       manejador de un evento `ClassPrepared`, donde un barrido de toda la VM puede caer en un
++       interbloqueo con el cerrojo de carga de clases que mantiene el hilo suspendido.
++   entry .Handler   el tipo de un manejador de punto de interrupción o de paso: `(halt: Halt^) ?=> Unit`
++       Una función de contexto sobre un `Halt` prestado, que se ejecuta en la tarea
++       despachadora cuando se reclama un acierto. El halt lleva la táctica que proporcionó el
++       despachador, así que un manejador no necesita una capacidad de error propia; se escribe
++       `stop ?=> …`, ya que el nombre natural `halt` pertenece a fulminate.
++   entry .Console   la salida estándar, la salida de error y el estado de salida de un programa depurado lanzado
+
+@ 0 12 0 12cd883a199f0a3d030cca17fe93a025
++ entry .evaluator   abre una sesión de compilador sobre el classpath del programa depurado y presta un `Evaluator` en una parada
++     Una extensión sobre `Halt`, en `vivisection.eval`. `stop.evaluator(classpath) { eval ?=> … }`
++     evalúa en el marco en el que se detuvo el hilo, y `stop.evaluator(classpath, depth)` en el
++     marco situado `depth` marcos más afuera: 1 es su llamador. Una expresión que no compila lanza
++     un `Debugger.Error` cuyo motivo es `Uncompilable` y cuyo detalle es lo que dijo el
++     compilador. Inicia una sesión `Scalac[3.9]` en caliente (con `-experimental`, ya que los
++     propios tipos del programa depurado e `Inspectable` usan características experimentales)
++     sobre el `LocalClasspath` con el que se lanzó el programa depurado, construye un `Purview`
++     sobre él y presta un `Evaluator` para el bloque. La sesión y el evaluador mueren ambos con el
++     bloque, y ninguno puede sobrevivir a la parada que prestó el halt. Necesita un `Monitor`, un
++     `System`, un `Compiler.Event is Loggable`, y tácticas para `Async.Error`, `Compiler.Error` y
++     `Debugger.Error`.
+
+@ 0 16 0 169dc0a8cb5a72c2141d67335083e771
++         Fin de configuración, puntos de interrupción de función, de datos y de excepción,
++         `setVariable`, `setExpression`, `exceptionInfo`, `restartFrame`, autocompletado (disparado
++         por `.`) y evaluación para textos emergentes, todos `true` por defecto; un indicador ausente
++         se lee como falso.
++     entry #supportsConfigurationDoneRequest   el cliente debe enviar `configurationDone` tras sus puntos de interrupción
++     entry #supportsFunctionBreakpoints   se atiende `setFunctionBreakpoints`
++     entry #supportsDataBreakpoints   se atienden `dataBreakpointInfo` y `setDataBreakpoints`
++     entry #supportsSetVariable   se atiende `setVariable`
++     entry #supportsSetExpression   se atiende `setExpression`
++     entry #supportsExceptionInfoRequest   se atiende `exceptionInfo`
++     entry #supportsRestartFrame   se atiende `restartFrame`
++     entry #supportsCompletionsRequest   se atiende `completions`
++     entry #supportsEvaluateForHovers   se atiende `evaluate` con un contexto `hover`
++     entry #completionTriggerCharacters   los caracteres que disparan el autocompletado: `.`
++     entry #exceptionBreakpointFilters   los filtros ofrecidos: `Dap.exceptionFilters`
++     entry .encodable   escribe las capacidades en JSON
++   entry .LaunchArguments   los argumentos de una petición `launch`: una clase principal, un classpath y todo lo demás con lo que se arranca una JVM
+
+@ 0 24 0 0f64d578f7c40c54003b47ade7ee17af
++         Definidos por el adaptador según la especificación. El adaptador lanza `java
++         <jvmOptions> -classpath <classpath> <mainClass> <arguments>` con el agente en un puerto
++         libre, suspendido al arrancar, en `directory` y con `environment` añadido al suyo propio.
++     entry #mainClass   la clase cuyo `main` se ejecuta
++     entry #classpath   el classpath, como texto de `java.class.path`
++     entry #jvmOptions   opciones para la JVM, antes del classpath
++     entry #arguments   los argumentos del programa, tras la clase principal
++     entry #directory   el directorio en el que arranca el programa; el del propio adaptador si no se fija
++     entry #environment   variables que se añaden al entorno del adaptador para el programa
++     entry .decodable   lee los argumentos de JSON
++   entry .AttachArguments   los argumentos de una petición `attach`: un puerto y, opcionalmente, un nombre de host y un classpath
++     entry #port   el puerto en el que escucha el agente de la VM
++     entry #hostName   el host, `localhost` por defecto
++     entry #classpath   el classpath del programa al que se conecta, sin el cual no puede evaluarse ni completarse nada
++     entry .decodable   lee los argumentos de JSON
++   entry .Source   una referencia a un código fuente: un nombre y una ruta, ambos opcionales
++     entry #name   el nombre base del fichero
++     entry #path   la ruta del fichero
++     entry .decodable   lee un código fuente de JSON
++     entry .encodable   escribe un código fuente en JSON
++   entry .SourceBreakpointSpec   un punto de interrupción de código fuente pedido: su línea
++     entry #line   la línea, contada desde 1
++     entry .decodable   lee una especificación de JSON
++   entry .SetBreakpointsArguments   una petición `setBreakpoints`: el código fuente y todos los puntos de interrupción que se quieren en él

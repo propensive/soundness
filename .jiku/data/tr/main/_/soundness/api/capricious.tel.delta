@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 4 0 12d3a5597a407f2e1b4f79ed3a576d25
++       Bir `Random`, bir `scala.util.Random`'u sarar. Bir yetenektir (`caps.Unscoped`), bu yüzden ondan
++       çeken kod onu yakalama kümesinde taşır; ona bağlamsal bir değer olarak
++       erişilir. Kapsamdaki `Randomization`'dan `stochastic` ya da `Seed#stochastic` ile oluşturulur
++       ya da adıyla `Random.global` veya `Random.secure` olarak erişilir.
+
+@ 0 3 0 0c147fab8b90dab61d3bf763c6563aed
++       Tek metotlu bir trait: `#initialize` yeni bir `scala.util.Random` oluşturur. `stochastic` kapsamda
++       bir tane gerektirir ve `randomization` paketinin given'ları standart seçeneklerdir; her biri
++       adıyla içe aktarılır.

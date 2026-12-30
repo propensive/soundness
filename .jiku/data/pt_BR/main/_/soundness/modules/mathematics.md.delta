@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 051165bacaf308e613f6e1ba5306fcb9
++ ### Somas feitas um vetor por vez
+
+@ 0 5 0 1ebda3e730a69172093ad71d1bde7497
++ `dot`, `norm` e o produto de uma matriz por um vetor somam, cada um, uma sequência de produtos.
++ Um processador pode fazer várias dessas adições de uma vez, com suas instruções vetoriais, mas
++ só somando em uma ordem diferente daquela em que os elementos estão, o que pode mudar os últimos
++ dígitos de uma soma de `Double`s. Por isso, só é feito onde é pedido, com dois imports: um que
++ o escolhe, e a [permissão](simd.md) para que uma soma seja reordenada.
+
+% 0 4 0 03210a36fa916c5110208a957b5918d1
+
+% 0 2 0 1674e181ba0500d8124cf067120bc139
+
+@ 0 5 0 08f6943cfa86d5be02f42f153df15313
++ Vale a pena pedi-lo em vetores longos e matrizes largas, onde ele reduz mais ou menos à metade o
++ tempo que essas três operações levam. Uma soma de menos de dezesseis produtos não ganha nada com
++ isso, e continua sendo feita um elemento por vez. Só `Double`s são calculados dessa forma: todos
++ os outros tipos de elemento, e todas as outras operações, ficam como estavam. Com o primeiro import
++ e sem o segundo, uma das três operações sobre `Double`s não compila, e o erro nomeia a permissão.

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 0ac9e7386fab82ed1d0dd39e1ac54333
++       `now()`와 `today()`는 스코프에 있는 `Clock` given을 읽습니다. 컴패니언에 있는
++       `Clock.current`는 `System.currentTimeMillis`를 읽으므로 임포트 없이 찾아집니다.
++       `Clock.fixed`와 `Clock.offset`은 테스트용이나 다른 시각을 흉내 내기 위한 시계를 만들어
++       지역 given으로 바인딩하며, `clocks.wasiClock`은 Wasm 컴포넌트의 벽시계를 읽습니다.
++       시계는 컨텍스트 값입니다. 프로그램이 손을 뻗어 가져오는 전역이 아니라 프로그램이
++       받는 인자입니다.
+
+@ 0 1 0 0d372a61455ed3eb06eec9ccb102c8d4
++       시간 측정을 결정적으로 만들려면 고유한 `MonotonicClock`을
++       지역 given으로 바인딩합니다.

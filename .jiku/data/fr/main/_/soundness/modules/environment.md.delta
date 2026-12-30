@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 1 0 1b8936399ccb7f720caedda3101d40a1
++ Le `System` répond aussi pour la machine elle-même :
+
+% 2 1 0 1cd70f7f7b94da111b1bc3a4f30c0647
+
+@ 0 6 0 06ae461e5a4feb921dcb8839ecc4f581
++ column  Méthode
++ column  Donne
++ column  Si inconnu
++ row  `System.processors`  le nombre de processeurs que le programme peut utiliser  `1`
++ row  `System.hostname`  le nom sous lequel la machine est connue  `Unset`
++ row  `System.load`  la moyenne, sur la dernière minute, du nombre de processus en cours d'exécution ou en attente d'exécution  `Unset`
+
+% 1 1 0 11fa3bb91397f03a1e49bf7d5a9b9d24
+
+@ 0 1 0 180d6e96fc5c2d8019afc30f916ccd3b
++ Un programme qui décide de la quantité de travail à lancer à la fois lit le premier et le dernier :
+
+% 2 1 0 1957a32623ea454d162baa12faf09048
+
+% 0 1 0 169ab2e36bd976961b0fc833e4d6bdad
+
+% 0 1 0 1b2c3038368c962107d4ca3d4126f3f4
+
+% 1 1 0 0197c8a107c0b53301955cb14d03647d
+
+@ 0 3 0 10091c0559a2be6e1566a9003e4a1f43
++ Le nom d'hôte est converti dans le type qui représente un nom d'hôte, comme une propriété de
++ chemin est convertie en chemin. Avec un import, il s'agit du `Hostname` des
++ [adresses réseau](network-addresses.md), qui refuse un nom qui n'est pas valide :
+
+% 2 1 0 0d1e958d36b94a8912a17295cd67512c
+
+% 0 1 0 1c239950273195a413aea5c819827691
+
+% 0 1 0 1fea0399b20f12b219c86e1105c4f41a
+
+% 1 1 0 0fe327dad74db5680f3d6694ec8918f1
+
+@ 0 4 0 0b8e525a032b83080adf0fc7c732462f
++ `javaBaseSystem` demande chacune de ces valeurs à la plateforme. La charge moyenne est `Unset` sur
++ une plateforme qui n'en tient pas, comme Windows. Ni le nom d'hôte ni la charge ne sont connus sur
++ Scala.js ou WASI, où le nombre de processeurs est `1`. Un `System` fixe dans un test dit ce dont
++ le test a besoin, si bien que le code qui planifie le travail peut être exécuté comme sur une
++ machine de n'importe quelle taille.

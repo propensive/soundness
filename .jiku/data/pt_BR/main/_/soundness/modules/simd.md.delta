@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 130a46c00da0cdf61352768c7a50b42d
++ Uma janela não precisa ser de bytes, nem do seu array inteiro. `Region.spanning` cria uma de um
++ array de qualquer tipo primitivo, e de um trecho dele se receber os offsets em que o trecho
++ começa e antes do qual termina; `Slate.spanning` faz o mesmo com um array que pode ser gravado.
++ Offsets que ficam fora do array são trazidos para dentro dele. Uma linha de uma tabela de
++ números que é mantida como um único array, quatro por linha, é lida assim:
+
+% 0 2 0 1a376bc1b56f9227014c48b0a7fbfd5e
+
+% 0 3 0 1d0f6ed3b75c77c713c6fb9ca086bc10

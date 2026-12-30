@@ -1,0 +1,15 @@
+jiku 2 language
+
+!         handler a alcança como `client` e envia `publishDiagnostics`, `showMessage`,
+!         `logMessage`, `telemetry`, `logTrace`, `progress` ou `cancelRequest`. Só notificações
+!         são expostas, nunca requisições: um handler executa na thread que lê as mensagens do
+!         editor, então uma ida e volta aguardada de dentro de um esperaria por uma resposta que
+!         essa thread precisa ler, e entraria em deadlock. Um servidor que precisa da resposta do
+!         editor a algo pergunta em `ready` e lê o resultado quando a notificação do editor chega.
+@ 0 5 0 17af0bf302d2e9b11097b6924cfa5601
++         handler alcança-a como `client` e envia `publishDiagnostics`, `showMessage`,
++         `logMessage`, `telemetry`, `logTrace`, `progress` ou `cancelRequest`. Só notificações
++         são expostas, nunca pedidos: um handler executa na thread que lê as mensagens do
++         editor, então uma ida e volta aguardada de dentro de um esperaria por uma resposta que
++         essa thread precisa de ler, e entraria em deadlock. Um servidor que precisa da resposta do
++         editor a algo pergunta em `ready` e lê o resultado quando a notificação do editor chega.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ad71c71511e4c6a0c73bccbf77e5653
++       Um emissor é uma capability `caps.Control`, e a falta de um é relatada com os pacotes
++       de escolhas que o forneceriam. Ele só pode reter outras
++       capabilities `Control`: uma lambda de handler passada a `.apply` pode lançar para uma
++       tática externa, mas não pode capturar um logger ou um stream.

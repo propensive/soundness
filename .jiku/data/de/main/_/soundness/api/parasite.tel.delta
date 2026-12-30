@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       Sein `#promise` wird erfüllt, wenn der Geltungsbereich endet, `#attend` wartet darauf, und
++       `#cancel` bricht ihn ab. Er ist `Resultant`: Sein `Result`-Typ ist das, was der
++       Geltungsbereich liefert (`Unit` für eine Wurzel).
+
+@ 0 4 0 009805dacbb7d9ce1408df5806a00100
++       Ein `Threading` gibt den `Supervisor` heraus, auf dem ein `supervise`-Block seinen Baum
++       wurzelt, und wird gewählt, indem eines der `threads`-Givens namentlich importiert wird. Es
++       ist eine `Durable`-Capability, da es eine herausgibt, und wird als `summon[Threading]`
++       herbeigerufen.
++   entry #supervisor   der Supervisor, auf dem ein Geltungsbereich gewurzelt wird
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap   der Heap der JVM, als belegte Bytes und das Höchstmaß, bis zu dem er wachsen darf
+
+@ 0 4 0 1d5858dfee5f88540fceacecbfb30423
++       In `parasite.jvm`. `Heap.used` summiert die belegten Bytes jedes Heap-Speicherpools, den
++       die Management-Beans der JVM melden. `Heap.limit` ist das Höchstmaß, bis zu dem der Heap
++       wachsen darf, also das, was `-Xmx` festlegt.
++   entry .used   die derzeit belegten Bytes über die Speicherpools des Heaps
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit   der meiste Speicher, bis zu dem der Heap wachsen darf, oder `Unset`, wo die VM keine Grenze setzt

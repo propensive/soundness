@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 130a46c00da0cdf61352768c7a50b42d
++ Ein Fenster muss weder aus Bytes bestehen noch sein ganzes Array umfassen. `Region.spanning` erzeugt eines
++ über einem Array eines beliebigen primitiven Typs, und über einem Abschnitt davon, wenn es die Offsets
++ erhält, an denen der Abschnitt beginnt und vor denen er endet; `Slate.spanning` leistet dasselbe für ein
++ Array, in das geschrieben werden darf. Offsets, die außerhalb des Arrays liegen, werden in es hineingeholt.
++ Eine Zeile einer Zahlentabelle, die als ein einziges Array gehalten wird, vier pro Zeile, wird so gelesen:
+
+% 0 2 0 1a376bc1b56f9227014c48b0a7fbfd5e
+
+% 0 3 0 1d0f6ed3b75c77c713c6fb9ca086bc10

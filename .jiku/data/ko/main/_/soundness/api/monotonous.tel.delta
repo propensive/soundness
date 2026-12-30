@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 137ed1aeb4e9eb1002d135e24d19ab22
++       `Serializable`이 없을 때의 컴파일 오류는 그것을 제공할 알파벳
++       임포트를 제안합니다.
+
+@ 0 2 0 084cadf603585e961438564dc01cc89c
++       `Deserializable`이 없을 때의 컴파일 오류는 그것을 제공할 알파벳
++       임포트를 제안합니다.

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 1a5f8a58315d56f81fb622218dd6eec4
++     Pustaka ini adalah satu set sumber, `prepositional.core`, tanpa dependensi selain prelude dan
++     tanpa bagian khusus platform; ia dikompilasi untuk JVM, Scala.js, dan Scala Native. Semuanya
++     diekspor ke payung `soundness`, dan karena setiap modul Soundness dikompilasi dengan
++     `-Yimports:java.lang,proscenium`, `is` yang menggabungkan sebuah subjek dengan typeclass-nya
++     selalu berada dalam cakupan tanpa impor.
+
+@ 0 4 0 05458619b66b3de8155fb70d413cf464
++ entry .on   `refined on plane`: memperhalus anggota `Plane`
++     `refined on plane` adalah `refined { type Plane = plane }`, untuk tipe yang memperluas
++     `Planar`: `Path on Linux`, `Path on Classpath`. Batasnya ditegakkan, sehingga `on` tidak
++     dapat dilekatkan pada tipe tanpa `Plane`.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0dcd31362501d149151e210d5a159232
++       Bir `DecimalConverter`'ın tek bir metodu vardır, `decimalize(double): Text`, ve bağlamsal bir
++       değerdir; bu nedenle ondalıkların işlenmesi kapsamdaki dönüştürücü tarafından
++       seçilir. Gossamer'ın `Decimalizer(significantFigures, decimalPlaces, …)` yapılandırılabilir
++       gerçeklemedir ve sayısal `Showable` örnekleri bir tane celbeder.
++   entry #decimalize   bir `Double`, metin olarak

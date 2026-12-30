@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 04f281ed5a7f7f681a96e5440ddd9e56
++       Una `Optic` tiene rastreo de capturas: una construida sobre una
++       transformación falible, como la lente de un formato que necesita una `Tactic`, la
++       captura, y lo mismo hace cualquier óptica compuesta a partir de ella.

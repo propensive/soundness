@@ -1,0 +1,284 @@
+jiku 2 language
+
+@ 0 1 0 0cd51608e12a1c261254b222ac19d004
++   entry .Notice   진단 하나: 그 중요도, 파일, 메시지, 스팬, 의미 마크업, bolt 코드, 관련 위치, 수정
+
+@ 0 25 0 051273e321af95021caf91e45ff4d52c
++         `#markup`은 `scalacOptions.semanticDiagnostics` 아래에서 `Scalac`만 설정합니다.
++         이것은 컴파일러의 대역 내 의미 마커(U+E000과 그 짝들)를 보존한 원시 메시지이며,
++         delicious 라이브러리가 이를 스타일이 적용된 스팬, 자리 표시자, 피클된 타입으로 이루어진
++         `SemanticMessage`로 파싱합니다. 그래서 "found `A`, required `B`" 메시지는 다시 파싱할
++         텍스트가 아니라 렌더링하고 비교할 두 타입으로 도착합니다.
++
++         `#code`는 `scalacOptions.boltCodes` 아래에서 `Scalac`만 설정하며, 오류나 경고에만
++         설정합니다. 이것은 Proscala가 진단에 부여하는 bolt 코드를 `fulminate.Bolt`로 나타낸
++         것으로, 타입 불일치라면 `↯/p.1.7`(업스트림의 `E007`)과 같습니다. Proscala는 코드를
++         메시지가 아니라 자체 보고서의 제목에 쓰므로, 여기서는 진단 자체에서 코드를 읽습니다.
++
++         `#related`와 `#fixes`는 컴파일러가 진단이 관련된다고 말하는 다른 위치들과, 그것을
++         고친다고 말하는 편집들 가운데 `Scalac`이 전달하는 것입니다. 빈 인자 목록 없이
++         이름만 적힌 메서드라면, 이름 뒤에 `()`를 넣는 편집 하나로 된 수정 하나입니다.
++         언어 서버에서는 이들이 진단의 관련 정보와 빠른 수정이 됩니다.
++         `Javac`과 `Kotlinc`는 둘 다 주지 않습니다.
++     entry .Related   알림이 관련된 다른 위치: `#file`, `#span`(또는 `Unset`), `#message`
++     entry .Edit   소스에 대한 변경 하나: `#file`에서 `#span`이 있는 자리에 놓일 `#replacement`
++     entry .Fix   알림이 보고하는 것을 고칠 편집들: `#title`과 그 `#edits`
++     entry #importance   알림이 정보인지, 경고인지, 오류인지
++     entry #file   컴파일할 때 소스에 붙인 이름
++     entry #message   의미 마커를 모두 제거한 진단의 텍스트
++     entry #span   알림이 다루는 소스의 영역, 또는 `Unset`
++     entry #markup   `-Zsemantic-diagnostics` 아래에서는 의미 마커가 있는 원시 메시지, 그 밖에는 `Unset`
++     entry #code   `-Zbolt-codes` 아래에서는 진단의 bolt 코드, 그 밖에는 `Unset`
+
+@ 0 2 0 101ca6925272bb2f0a31c6d2a42fd45d
++     entry #related   컴파일러가 진단이 관련된다고 말하는 다른 위치들, 각각 자체 메시지와 함께
++     entry #fixes   컴파일러가 진단을 고친다고 말하는 편집들, 묶음마다 제목 아래에
+
+@ 0 106 0 0fa28610e101523c0ec9d2a314081df2
++     entry #flags   옵션이 기여하는 명령줄 인자, 순서대로
++   entry .refresh   크래시 뒤에 일어나듯 공유 컴파일러 인스턴스를 교체함
++       상태 없는 컴파일들은 `dotty.tools.dotc.Compiler` 하나를 공유합니다. 크래시가 나면 이것이
++       자동으로 교체되며, `refresh()`는 필요할 때 교체합니다.
++   entry .compiler   상태 없는 컴파일들이 실행되는 공유 컴파일러 인스턴스
++   entry .version   내장된 컴파일러가 스스로 보고하는 버전
++       `dotty.tools.dotc.config.Properties.versionNumberString`: 런타임 클래스패스에 있는
++       `scala3-compiler`의 버전이며, 모든 `Scalac`의 `#version`과 모든 프로세스의 `version`이
++       보고하는 것입니다.
++   entry .Loading   컴파일러가 실행되는 클래스로더: 컴파일러 전용의 것, 주어진 것, 도구의 것, 또는 계층으로 된 것
++     detail
++         컴파일러는 컴파일의 매크로와 플러그인을, 자신의 클래스로더를 부모로 하는 클래스로더를
++         통해 찾습니다. 그래서 컴파일러의 클래스로더에도 있고 컴파일되는 클래스패스에도 있는
++         클래스는 앞의 것에서 가져옵니다. 따라서 자신이 컴파일하는 라이브러리로 만든 도구는 방금
++         컴파일한 매크로가 아니라 자기가 가진 매크로 사본을 실행하게 되므로, 컴파일러는 도구의
++         어떤 것도 담지 않은 클래스로더에서 실행됩니다.
++
++         `Loading`은 컨텍스트 값입니다. `#apply`, `#version`, `Setup.sessional`, `scalacEdges`가
++         각각 하나를 받으며, 이 컴패니언에 있는 given인 `.own`은 임포트가 필요 없습니다. 소스,
++         옵션, 마크업과 볼트 코드가 붙은 알림, 진행 상황, 취소는 JDK 값으로 컴파일러에 건너가므로,
++         두 클래스로더는 어떤 클래스도 공유하지 않습니다.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   이 클래스로더에 있는 컴파일러가 스스로 보고하는 버전
++     entry .own   기본 given: `Own`
++     entry .apply   주어진 클래스로더 안의 컴파일러로, 그 아래에 드라이버가 정의됨
++         `Scalac.Loading(classloader)`는 컴파일러와 그것이 필요로 하는 Scala 라이브러리를 담은
++         클래스로더를 받으며, 그 밖의 것은 담지 않아도 됩니다. 플랫폼 클래스로더 위에 컴파일러
++         자체의 jar만 있으면 충분합니다. 컴파일러는 Anthology가 컴파일될 때 대상으로 삼은 것이거나
++         내부 구조가 같은 것이어야 합니다. 그것을 구동하는 것은 Anthology 자체의 드라이버이기
++         때문입니다. 드라이버를 링크할 수 없는 클래스로더는 그것이 선택되는 이곳에서
++         `Compiler.Error`를 일으킵니다. 컴파일러마다 하나를 만들어 보관하십시오. 만들 때마다
++         컴파일러의 클래스를 다시 로드합니다.
++     entry .Own   Anthology가 링크된 컴파일러의 사본으로, 전용 클래스로더 안에 있음
++         컴파일러의 클래스, Scala 라이브러리의 클래스, 드라이버의 클래스가 도구가 가진 바이트로부터
++         플랫폼 클래스로더 아래에서 새로 정의됩니다. 이 클래스들은 패키지 단위로 선택되므로 도구가
++         여러 jar이든 하나의 jar이든 차이가 없습니다. 컴파일이 처음 필요로 할 때 한 번 만들어집니다.
++     entry .Shared   Anthology가 링크된 컴파일러로, Anthology의 클래스로더 안에 있음
++         매크로와 플러그인은 클래스패스에서보다 도구 안에서 먼저 찾아집니다. `Session#frontend`를
++         가지는 것은 이것 아래에서 열린 세션뿐입니다.
++     entry .layered   두 계층으로 된 컴파일러: `Own`의 것, 그리고 그 아래에 트리를 읽는 도구 자신의 리더
++         `Shared`는 도구가 세션의 트리를 읽을 수 있게 하지만, `Own`이 피하려고 만들어진 바로 그
++         비용을 치릅니다. 매크로가 자신이 쓰는 라이브러리의 도구 쪽 사본에 링크되므로, 그중
++         하나의 다른 버전을 쓰는 프로젝트는 매크로가 엉뚱한 버전을 상대로 실행됩니다. 트리를
++         읽어야 하면서도 자기 라이브러리를 매크로에 빌려주어서는 안 되는 도구, 곧 편집기의
++         호버나 완성에 답하는 도구는 컴파일러를 계층으로 로드합니다.
++
++         ```text
++         컴파일러와 표준 라이브러리                <- 매크로의 로더는 이것을 부모로 가짐
++               ^
++               | 부모
++         도구의 분석: 트리를 읽는 코드와 그것에 필요한 라이브러리
++               :
++               : 바이트만
++         도구
++         ```
++
++         `Scalac.Loading.layered(analysis, entry)`는 분석의 클래스패스와 그 위에 있는 클래스의
++         이름을 받습니다. 분석은 컴파일러의 클래스로더 아래의 클래스로더에서 정의되므로,
++         컴파일러의 클래스가 곧 분석의 클래스이며, 분석은 세션이 가진 무엇이든 읽을 수
++         있습니다. 매크로의 클래스로더는 같은 부모를 가지고 그 옆에 있으며, 분석의 라이브러리는
++         하나도 보지 못합니다. 도구는 둘 모두와 떨어져 있으며,
++         `Session#analyse`를 통해 바이트로 분석에 질의합니다.
++
++         entry는 `anthology.driver.Analysis`를 확장하고 매개변수 없는 생성자를 가진
++         클래스이며, 세션마다 하나씩 만들어집니다. 메서드 하나,
++         `answer(compiler, context, request)`를 구현하는데, 여기에는 세션 자신의
++         `dotty.tools.dotc.Compiler`와 세션의 컴파일들이 덧붙여 온 기반 `Context`가, 질의받은
++         바이트와 함께 건네집니다. 둘 다 호출하는 스레드에서만, 그리고 세션의 다음 크래시가 그것을
++         교체하기 전까지만 유효하므로, 호출 사이에는 그중 아무것도 보관하지 않습니다.
++
++         ```scala fuel
++         typecheck
++         ##
++         import dotty.tools.dotc.Compiler
++         import dotty.tools.dotc.core.Contexts.Context
++         import dotty.tools.dotc.core.Symbols
++
++         class Reader extends anthology.driver.Analysis:
++           def answer(compiler: Compiler, context: Context, request: Array[Byte]): Array[Byte] =
++             given Context = compiler.newRun(using context.fresh).runContext
++             val known = Symbols.getClassIfDefined(String(request, "UTF-8")).exists
++             (if known then "known" else "unknown").getBytes("UTF-8").nn
++         ```
++
++         컴파일러의 클래스로더에 먼저 묻기 때문에, 클래스패스가 그 이름들 아래에 무엇을 담고
++         있든 컴파일러, Scala 라이브러리, `anthology.driver`는 컴파일러의 것입니다.
++         따라서 도구가 JAR 하나라면 클래스패스는 도구 자신의 JAR이어도 됩니다. 그러면 분석이
++         쓰는 클래스는 이 컴파일러에 링크되어 두 번째로 정의됩니다. 이름이 무엇이든 그것들은
++         도구의 클래스가 아니며, 그래서 건너가는 것이 바이트입니다.
++         클래스패스에 없거나 `Analysis`가 아닌 entry는 그것이 선택되는 이곳에서
++         `Compiler.Error`를 일으킵니다.
++   entry .apply   `Scalac[version](options)`: 클래스 파일 유니버스용 컴파일러
++       유니버스를 `Toolchain.Universe.Classfile`로 고정하는 타입 인자 하나짜리 형태이며,
++       `#targeting`이 이를 바꿉니다. 각 옵션의 버전에는 지정한 버전이 포함되어야 합니다.
++   entry .Setup   클래스패스에 묶인 컴파일러: 웜 세션의 대상
+
+@ 0 17 0 1620d71e26f1013807d4111c0660d737
++         `scalac.on(classpath)`가 이것을 만들며, 여기에 `.session`을 쓰면 aperture의
++         `Sessional`(여기 있는 `.sessional` given)을 통해 `Scalac.Session`이 열립니다. 그 안에서
++         한 번 로드된 클래스패스의 심벌 테이블이 여러 컴파일에 걸쳐 유지됩니다. `Setup`은
++         한 쌍일 뿐이며, 상태는 세션에 있습니다.
++     entry .sessional   `Setup`에서 `Scalac.Session`을 여는 `Sessional` given
++         컴패니언에 있으므로 임포트가 필요 없습니다. `System`, 설정의 유니버스에 대한
++         `Toolchain.Universe.Emission`, `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`,
++         `Scalac.Loading`이 필요하며, `setup.session: …`이 이것으로 해석됩니다.
++     entry #scalac   옵션과 유니버스를 가진 컴파일러
++     entry #classpath   세션이 컴파일할 때 쓰는 클래스패스
++     entry #interactive   대화형 세션의 대상으로서, 모듈의 소스들을 지명함
++         `scalac.on(classpath).interactive(sources)`는 `Scalac.Interactive.Setup`을 주며,
++         여기에 `.session`을 쓰면 `Scalac.Interactive`가 열립니다. 각 소스에는 이름이 있고,
++         편집기에 열려 있으면 텍스트도 있습니다. 텍스트가 없는 소스는 파일이며, 다른 소스가
++         그것이 정의하는 것을 참조할 때 디스크에서 읽습니다.
++   entry .Session   웜 컴파일러 세션: 여러 컴파일에 걸쳐 유지되는 심벌 테이블 하나
+
+@ 0 117 0 17f60ef0a07b670006aa683a20ecd563
++       entry #save   방출된 아티팩트를 디렉터리 아래에 `pkg/Name.class` 형태로 씀
++           `Abstractable across Paths to Text`인 아무 경로 타입이나 받으며, 필요하면 패키지
++           디렉터리를 만듭니다. 세션 안에서 컴파일한 매크로를 이후의 컴파일에서 확장할 수 있게
++           하려면, 세션의 클래스패스에 있는 디렉터리에 저장하면 됩니다.
++     entry #frontend   현재 상태 그대로의 세션 컴파일러와 컨텍스트, 컴파일하지 않고 타입 검사하기 위한 것
++     entry #analyse   현재 상태 그대로의 세션에 관해 도구의 분석에 바이트로 질의함
++         분석은 컴파일러가 계층으로 로드된 세션(`Scalac.Loading.layered`)에만
++         있습니다. 그 밖의 로딩에서는 `Compiler.Error`를 일으킵니다.
++         요청과 응답은 그 의미가 도구 자신의 것인 바이트입니다. 분석은 컴파일과 마찬가지로
++         호출자의 스레드에서 실행되며, 분석이 던지는 것은 무엇이든 호출을 거쳐
++         던져집니다.
++     entry #compile   세션 안에서 이름 붙은 소스를 동기적으로 컴파일함
++         `session.compile(sources)`, 또는 세션이 컨텍스트에 있으면 `sources.compile()`은
++         호출자의 스레드에서 보존된 심볼 테이블을 대상으로 컴파일러를 실행하고, 결과가 이미
++         완료된 `Scalac.Session.Process`를 반환합니다. 이 프로세스는 세션을 빌려 쓰므로,
++         다음 컴파일은 이 프로세스가 소비될 때까지 기다립니다.
++   entry .Interactive   대화형 세션: 유지되는 컴파일러로, 소스가 편집될 때마다 그 타입을 다시 검사함
++     detail
++         `scalac.on(classpath).interactive(sources).session: …`으로 엽니다. 블록 안에서
++         세션은 컨텍스트에 있는 `Scalac.Interactive^`이며, `interaction`으로 닿습니다.
++         `Scalac.Session`이 소스를 컴파일하고 그것이 정의하는 것을 보관하는 데 비해, 이것은 한
++         번에 소스 하나의 타입을 검사하고 거기서 멈춥니다. 아무것도 방출되지 않습니다. 타입을
++         검사한 각 소스의 타입이 붙은 트리를 보관하므로, 소스는 다른 소스들이 마지막으로 타입
++         검사된 상태를 기준으로 타입 검사되며, 아직 타입 검사되지 않은 모듈의 소스는 다른 소스가
++         그것이 정의하는 것을 참조할 때 읽습니다. 텍스트가 주어졌으면 그 텍스트에서, 아니면 디스크에서 읽습니다.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
++
++         val classpath: LocalClasspath = Bundler.applicationClasspath
++         val lear = t"class Lear:\n  def daughters: Int = 3\n"
++         val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
++
++         Scalac[3.8](Nil).on(classpath).interactive(play).session:
++           interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
++         ```
++
++         컴파일러는 타입 검사를 하기에 충분히 깊은 스택을 가진 자체 스레드를 가집니다.
++         컴파일러가 컨텍스트를 첫 실행의 스레드에 묶기 때문입니다. `#typecheck`, `#close`,
++         `#analyse`는 그 스레드를 기다립니다. 실행은 `#canceller`를 통해 다른 스레드에서
++         중단됩니다. 중단되거나 실패한 실행은 아무것도 남기지 않습니다. 세션은
++         이전 그대로의 소스를 가지고 있습니다.
++
++         타입이 붙은 트리를 읽는 것은, 계층으로 로드된 컴파일러(`Scalac.Loading.layered`)에서는
++         도구의 분석이며 `#analyse`가 여기에 질의합니다. `Scalac.Loading.Shared` 아래에서는
++         도구 자신이 `#driver`를 통해 읽습니다. 세션에는 실행의 결과를 보관하고 중단하라는
++         지시를 받을 수 있는 컴파일러, 곧 Proscala 1.13.0 이상이 필요합니다. 다른 컴파일러의
++         `Scalac.Loading` 아래에서는 세션을 열면 `Compiler.Error`가 일어납니다. 핸들은
++         블록에 한정된 새롭고 배타적인 케이퍼빌리티이며, 세션의 스레드는
++         블록과 함께 끝납니다.
++     refer anthology.interaction
++     entry .Outcome   실행이 끝난 방식: 컴파일러의 알림을 담은 `Finished`, `Cancelled`, 또는 메시지를 담은 `Failed`
++         `Finished(notices)`는 무엇을 보고했든 끝에 도달한 실행입니다. 알림은 그 소스의 오류와
++         경고이며, 각각 소스에 붙인 이름으로 지명된 `Compiler.Notice`이고, 세션은 이제 타입
++         검사된 그대로의 소스를 가집니다. `Cancelled`는 `Canceller`가 중단시킨 실행이고,
++         `Failed(message)`는 컴파일러가 끝내지 못한 실행으로, 그 이유에 대해 컴파일러가 말한
++         내용을 담습니다. 어느 쪽이든 그 뒤에 세션은 이전 그대로의 소스를 가지고 있습니다.
++     entry .Canceller   진행 중인 실행을 다른 스레드에서 중단시키는 것
++       detail
++           세션과 별개의 값이며 케이퍼빌리티가 아닙니다. 편집기의 다음 편집을 읽는 스레드가
++           이것을 쥐고, 그동안 다른 스레드의 `#typecheck`가 세션을 가집니다.
++       entry #cancel   진행 중인 실행, 또는 곧 시작될 실행을 중단시킴
++           실행이 있었는지를 답합니다. 그러면 그 실행의 `#typecheck`는 컴파일러가 자신이 아직
++           필요한지를 다음에 물을 때 `Outcome.Cancelled`를 반환합니다. 단계 사이와 단위
++           사이, 그리고 제안할 임포트를 찾는 동안에 묻습니다.
++     entry .Setup   클래스패스와 모듈의 소스들에 묶인 컴파일러: 대화형 세션의 대상
++       detail
++           `scalac.on(classpath).interactive(sources)`가 이것을 만들며, 여기에 `.session`을 쓰면
++           여기 있는 `.sessional` given을 통해 `Scalac.Interactive`가 열립니다.
++       entry .sessional   `Setup`에서 `Scalac.Interactive`를 여는 `Sessional` given
++           컴패니언에 있으므로 임포트가 필요 없습니다. `Scalac.Setup.sessional`에 필요한 것이
++           필요합니다. `System`, 설정의 유니버스에 대한 `Toolchain.Universe.Emission`,
++           `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`, `Scalac.Loading`입니다.
++       entry #scalac   옵션과 유니버스를 가진 컴파일러
++       entry #classpath   세션이 타입을 검사할 때 쓰는 클래스패스
++       entry #sources   이름으로 지정한 모듈의 소스들, 각각 텍스트와 함께이거나, 텍스트가 없으면 디스크에서 읽음
++     entry .Sessional   `Setup`에 대해 `Scalac.Interactive`를 여는 `aperture.Sessional` 인스턴스 클래스
++       entry #Self   주체: `Scalac.Interactive.Setup[version, universe]`
++       entry #Result   세션 블록이 받는 핸들: 새 `Scalac.Interactive^`
++       entry #session   새 세션을 컨텍스트 핸들로 하여 블록을 실행하고, 그 뒤에 세션의 스레드를 끝냄
++     entry #canceller   이 세션의 실행을 중단시키기 위해 다른 스레드가 쥐는 것
++     entry #parse   타입을 검사하거나 실행을 기다리지 않고, 파서가 텍스트에 대해 보고하는 것
++         `interaction.parse(name, text)`는 `text`의 구문 오류를 `name`으로 지명된
++         `Compiler.Notice`들로 줍니다. 아무것도 타입 검사되지 않고 아무것도 보관되지 않습니다.
++         파서는 자체 컨텍스트를 가지므로, 실행이 진행 중일 때도 호출할 수 있습니다.
++     entry #typecheck   텍스트를 모듈의 소스로서 타입 검사하고, 실행이 끝나면 그 트리를 보관함
++         `interaction.typecheck(name, text)`는 `text`를 소스 `name`으로서, 모듈의 다른 소스들이
++         마지막으로 타입 검사된 상태, 또는 주어진 그대로나 디스크에 있는 그대로를 기준으로 타입
++         검사하고, 그 실행의 `Outcome`을 반환합니다. `Scalac.Loading.layered` 아래에서는 먼저
++         분석에, 파싱된 트리 대신 타입 검사할 트리를 묻습니다
++         (`Analysis#replace`). 그래서 컴파일되지 않는 부분을 타입이 알려진 무언가로
++         바꿔치기하고 나머지를 그것이 컴파일된 것처럼 타입 검사할 수 있습니다.
++     entry #close   마지막으로 타입 검사된 그대로의 소스를 잊음
++         파일인 소스는 디스크에 있는 그대로 다시 타입 검사되며, 그 뒤로 다른 소스들이 보는 것은
++         작성 중이던 내용이 아니라 그것입니다. 결과는 그 실행의 결과입니다.
++         파일이 아닌 소스는 잊히며, 실행도 결과도 없습니다.
++     entry #analyse   현재 상태 그대로의 세션에 관해 도구의 분석에 바이트로 질의함
++         `Session#analyse`와 같되 `Analysis#ask`에 묻습니다. 여기에는 세션의
++         `anthology.driver.Interactive`가 건네지며, 타입이 붙은 트리와 그 컨텍스트가 유효한
++         세션의 스레드에서 실행됩니다. 분석은 `Scalac.Loading.layered` 아래에서만
++         있습니다. 그 밖의 로딩에서는 `Compiler.Error`를 일으킵니다.
++     entry #driver   세션의 `anthology.driver.Interactive`, 그 메서드들은 컴파일러 자체의 값을 줌
++         컴파일러의 클래스로더를 공유하는 도구를 위한 것입니다. 소스의 타입이 붙은 트리
++         (`tree`, `unit`), 토큰과 함께 트리로 파싱된 텍스트(`parse`, 전체 또는
++         일정 범위), 파싱된 트리를 바꿔치기하는 함수를 곁들인 실행(`typecheck(name,
++         text, replace)`), 소스의 한 위치에서 그곳의 스코프에 있는 것과 함께 타입 검사된 트리
++         (`typecheck(name, offset, tree, expected)`), 그리고 세션의 스레드에서 함수를 실행하는
++         `ask`를 줍니다. 이들은 Anthology가 링크된 클래스의 값이므로, 세션이
++         `Scalac.Loading.Shared` 아래에서 열리지 않았으면 `Compiler.Error`를 일으킵니다.
++   entry .Sessional   `Setup`에 대해 `Scalac.Session`을 여는 `aperture.Sessional` 인스턴스 클래스
+
+@ 0 3 0 014adb6fc0e81b031ab5b3440817b415
++ entry .interaction   대화형 세션의 블록 안에서, 컨텍스트에 있는 `Scalac.Interactive` 핸들
++     `compilation`과 마찬가지로 `transparent inline`이므로, 핸들은 정확하고 스코프가 지정된
++     타입을 유지합니다: `interaction.typecheck(name, text)`.

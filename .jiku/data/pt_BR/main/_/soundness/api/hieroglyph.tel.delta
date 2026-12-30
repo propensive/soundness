@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1300a353d814932207b5fd5144971bdb
++       Um `Charset` tem `Self = Text` e `Form = Data`, e é assim que ele serve de
++       duto de decodificação nos estágios de stream do turbulence.
+
+@ 0 2 0 09e2a25f41e87d5f048b5e05cbd0d798
++       Um `Codepage` é `Encodable` com `Self = Text` e `Form = Data`, e é assim
++       que ele serve de duto de codificação nos estágios de stream do turbulence.
