@@ -61,6 +61,12 @@ row  `check`  a predicate holds of the value  the value, for chaining further wo
 row  `matches`  the value fits a pattern  nothing
 ```
 
+An `assert` or a `matches` may be run later than where it is written, so the body of its test
+must be pure: in a suite which is capture checked, it may not use a capability made outside
+it, such as a `Monitor`, an `Online` or the `Threading` which starts a task. A test which
+needs one ends in `check`, which runs where it is written. A suite whose tests start tasks
+also says which threads it uses, as `object Tests extends Suite(…) uses soundness.threads`.
+
 A test which *should* pass, but is known not to yet, is written like any other, inside an
 `aspirationally` block. Every assertion within it is recorded as an aspiration. It neither
 fails the build, nor is forgotten, and it is reported distinctly once it starts to pass.
