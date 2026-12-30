@@ -242,8 +242,13 @@ private[anthology] object ScalacChannel:
     case boolean: java.lang.Boolean => boolean.booleanValue
     case _                          => fault
 
+// `analysis` is the tool's own reader of trees, where the compiler is loaded in layers: an
+// `anthology.driver.Analysis` of the classloader beneath the driver's, held as the JDK function
+// it is.
 private[anthology] class ScalacChannel
-  ( function: ScalacChannel.Function, val local: Optional[anthology.driver.Driver] ):
+  ( function: ScalacChannel.Function,
+    val local: Optional[anthology.driver.Driver],
+    analysis:  Optional[juf.BiFunction[Object, Object, Object]] = Unset ):
 
   import ScalacChannel.*
 
@@ -266,3 +271,11 @@ private[anthology] class ScalacChannel
     affirmed(send(Request.Run(sources.to[List].map(Source(_, _))), signal))
 
   def emitted: List[Classfile] = classfiles(send(Request.Emitted, silent))
+
+  // Asks the analysis, which is handed the driver itself, and so its compiler and its context.
+  // What it throws is thrown through the call.
+  def analyse(request: Data)(using Tactic[Compiler.Error]): Data =
+    analysis.lay(abort(Compiler.Error())): analysis =>
+      analysis.apply(function, request.pojo) match
+        case answer: scala.Array[Byte] => bytes(answer)
+        case _                         => abort(Compiler.Error())

@@ -1041,6 +1041,119 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
             safely(Scalac[3.8](Nil).on(classpath).session(compilation.frontend.classpath)).absent
           . check(_ == true)
 
+          // The compiler in two layers (#2975). A macro is compiled against one version of a
+          // library, and the analysis against another; the session has the macro's on its
+          // classpath. What the macro's expansion says and what the analysis says are each the
+          // version it was compiled against, and the analysis is asked of a class the session
+          // has compiled, which it can know only from the session's own compiler.
+          def layers(): (Text, Text) =
+            import codepages.utf8Codepage
+            def apothecary(potion: Text): Map[Text, Text] =
+              val source = t"package verona\nobject Apothecary:\n  def potion: String = \"$potion\"\n"
+              Map(t"apothecary.scala" -> source)
+
+            val friar =
+              t"""|package verona
+                  |import scala.quoted.*
+                  |object Friar:
+                  |  def remedy(using Quotes): Expr[String] = Expr(Apothecary.potion)
+                  |""".s.stripMargin.tt
+
+            val reader =
+              t"""|package verona
+                  |import dotty.tools.dotc.Compiler
+                  |import dotty.tools.dotc.core.Contexts.Context
+                  |import dotty.tools.dotc.core.Symbols
+                  |@scala.annotation.experimental
+                  |class Reader extends anthology.driver.Analysis:
+                  |  def answer(compiler: Compiler, context: Context, request: Array[Byte]): Array[Byte] =
+                  |    given Context = compiler.newRun(using context.fresh).runContext
+                  |    val known = Symbols.getClassIfDefined(String(request, "UTF-8")).exists
+                  |    (Apothecary.potion+":"+known).getBytes("UTF-8")
+                  |""".s.stripMargin.tt
+
+            val cell = t"object Cell:\n  inline def remedy: String = $${verona.Friar.remedy}\n"
+            val juliet = t"class Juliet:\n  def drinks: String = Cell.remedy\n"
+
+            // The class an analysis extends is compiled against from the suite's own JAR, and
+            // found at run time in the compiler's classloader.
+            val suite: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+              hellenism.ClassRef[anthology.driver.Analysis].classpathEntry match
+                case jar: Classpath.Entry.Jar             => List(jar)
+                case directory: Classpath.Entry.Directory => List(directory)
+                case _                                    => Nil
+
+            val compiler: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+              compilerClasspath.entries.flatMap:
+                case jar: Classpath.Entry.Jar             => List(jar)
+                case directory: Classpath.Entry.Directory => List(directory)
+                case _                                    => Nil
+
+            def scratch[result](use: (soundness.Path on Local) => result): result =
+              temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+                use(handle.stem)
+
+            def compiled(directory: soundness.Path on Local): Classpath.Entry.Directory =
+              Classpath.Entry.Directory(t"${directory.encode}/")
+
+            scratch: sleep =>
+              scratch: poison =>
+                scratch: macros =>
+                  scratch: analysis =>
+                    Scalac[3.8](Nil)(classpath)(apothecary(t"sleep"), sleep).complete()
+                    Scalac[3.8](Nil)(classpath)(apothecary(t"poison"), poison).complete()
+
+                    Scalac[3.8](Nil)(LocalClasspath((compiled(sleep) :: entries)*))
+                      ( Map(t"friar.scala" -> friar), macros )
+                    . complete()
+
+                    val beside: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+                      compiled(poison) :: compiler + suite
+
+                    Scalac[3.8](Nil)(LocalClasspath(beside*))
+                      ( Map(t"reader.scala" -> reader), analysis )
+                    . complete()
+
+                    val layered: Scalac.Loading =
+                      Scalac.Loading.layered
+                        ( LocalClasspath(compiled(analysis), compiled(poison)), t"verona.Reader" )
+
+                    val session = LocalClasspath((compiled(macros) :: compiled(sleep) :: entries)*)
+                    val sources = Map(t"cell.scala" -> cell, t"juliet.scala" -> juliet)
+
+                    def asked()(using Scalac.Loading): (Text, Text) =
+                      Scalac[3.8](Nil).on(session).session:
+                        val process = compilation.compile(sources)
+                        process.complete()
+
+                        val library =
+                          LocalClasspath((compiled(sleep) :: entries)*).classloader(delegation)
+
+                        val loader = process.classfiles.classloader(delegation, library)
+                        val drinker = loader.java.loadClass("Juliet").nn
+                        val juliet = drinker.getDeclaredConstructor().nn.newInstance()
+                        val drunk = drinker.getMethod("drinks").nn.invoke(juliet)
+
+                        (Universal.toString(drunk).tt, compilation.analyse(t"Juliet".in[Data]).utf8)
+
+                    asked()(using layered)
+
+          test(m"A layered compiler's macro and its analysis each have their own library"):
+            layers()
+          . check(_ == (t"sleep", t"poison:true"))
+
+          test(m"A layered compiler rejects an analysis which is not on its classpath"):
+            safely(Scalac.Loading.layered(classpath, t"verona.Reader")).absent
+          . check(_ == true)
+
+          test(m"A layered compiler rejects an entry which is no analysis"):
+            safely(Scalac.Loading.layered(classpath, t"scala.Option")).absent
+          . check(_ == true)
+
+          test(m"A session whose compiler is not in layers has no analysis"):
+            safely(Scalac[3.8](Nil).on(classpath).session(compilation.analyse(Data()))).absent
+          . check(_ == true)
+
     // The native counterpart—compile with the Scala Native plugin, link with clang, and run the
     // binary—which runs only when the plugin and runtime JARs are cached and clang is present.
     nativeSetup().let: (plugin, classpath) =>

@@ -88,6 +88,24 @@ object Scalac:
   // loaded once for each, and what the JVM has learnt of them is lost with it. A tool which
   // must share the compiler's own values, as typechecked highlighting does a session's front
   // end, chooses `Shared`.
+  //
+  // `Shared` buys that at the cost `Own` was made to avoid: a macro is then linked against the
+  // tool's copies of the libraries it uses. A tool which must read trees and must not lend its
+  // libraries to macros — one which answers an editor, say — loads the compiler in layers
+  // (`layered`):
+  //
+  //     the compiler and the standard library     <- a macro's loader has this for its parent
+  //           ^
+  //           | parent
+  //     the tool's analysis: code which reads trees, with the libraries it needs
+  //           :
+  //           : bytes only
+  //     the tool
+  //
+  // The analysis is defined beneath the compiler's classloader, so the compiler's classes are
+  // its own and it may read whatever a session holds. A macro's classloader is beside it, with
+  // the same parent, and sees none of the analysis's libraries. The tool is apart from both,
+  // and asks the analysis in bytes.
   object Loading:
     given own: Loading = Own
 
@@ -131,14 +149,36 @@ object Scalac:
 
         new Supplied(driver, instantiate(driver).version)
 
+    // The compiler in two layers: `Own`'s compiler, and beneath it a classloader of the
+    // tool's analysis. `analysis` is the classpath of the code which reads trees, with the
+    // libraries it needs, and `entry` the name of a class on it which extends
+    // `anthology.driver.Analysis` and has a constructor of no parameters. One is made for each
+    // session opened under this loading, and `Scalac.Session#analyse` asks it.
+    //
+    // The compiler's classloader is asked first, so the compiler, the Scala library and
+    // `anthology.driver` are the compiler's whatever the classpath holds under those names: the
+    // classpath may be the tool's own JAR, if the tool is one JAR, and its classes are then
+    // defined a second time, linked against this compiler. An entry which is not on the
+    // classpath, or is no `Analysis`, is an error here, where it is chosen.
+    def layered(analysis: Classpath, entry: Text)(using Tactic[Compiler.Error]): Loading =
+      linked:
+        val beneath: Classloader =
+          analysis.classloader(Classloader.Delegation.Deferential, Own.classloader)
+
+        val reader: Class[?] = beneath.java.loadClass(entry.s).nn
+
+        if !classOf[juf.BiFunction[?, ?, ?]].isAssignableFrom(reader) then abort(Compiler.Error())
+        new Layered(reader.getDeclaredConstructor().nn)
+
     // The compiler Anthology is linked against, defined afresh, with its driver, in a
     // classloader whose parent is the platform's: a copy of the compiler which shares nothing
     // with the tool but the JDK. It is made when it is first needed, once.
     object Own extends Loading:
-      private lazy val driver: jlr.Constructor[?] =
-        constructor
-          ( Classloader[anthology.driver.Driver]
-            . transplant(packages, hellenism.classloaders.platformClassloader, resources) )
+      private[anthology] lazy val classloader: Classloader =
+        Classloader[anthology.driver.Driver]
+        . transplant(packages, hellenism.classloaders.platformClassloader, resources)
+
+      private[anthology] lazy val driver: jlr.Constructor[?] = constructor(classloader)
 
       def version: Text = Scalac.version
 
@@ -158,6 +198,17 @@ object Scalac:
     private final class Supplied(driver: jlr.Constructor[?], val version: Text) extends Loading:
       private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel =
         linked(instantiate(driver))
+
+    // `Own`'s compiler, with an analysis of the tool's made for each driver.
+    private final class Layered(reader: jlr.Constructor[?]) extends Loading:
+      def version: Text = Scalac.version
+
+      private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel =
+        linked:
+          ScalacChannel
+            ( Universal.cast[ScalacChannel.Function](Own.driver.newInstance()),
+              Unset,
+              Universal.cast[juf.BiFunction[Object, Object, Object]](reader.newInstance()) )
 
   sealed trait Loading:
     def version: Text
@@ -266,6 +317,12 @@ object Scalac:
     def frontend: Scalac.Session.Frontend =
       channel.local.lay(abort(Compiler.Error())): driver =>
         Scalac.Session.Frontend(driver.compiler, driver.context, classpath, options)
+
+    // Asks the tool's analysis about the session as it stands, and gives its answer: both are
+    // bytes, whose meaning is the tool's. There is an analysis only for a session whose
+    // compiler is loaded in layers (`Loading.layered`). It runs on the caller's thread, as a
+    // compilation does, and what it throws is thrown through the call.
+    update def analyse(request: Data): Data = channel.analyse(request)
 
     update def compile(sources: Map[Text, Text]): Scalac.Session.Process^{this, caps.any} =
       val process = Scalac.Session.Process(loading.version, channel)

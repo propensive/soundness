@@ -17,3 +17,68 @@ jiku 2 release
 @ 1 0 0 19f81d9a56aafe8907b940c614df3aa6
 +     entry #related   the other places the compiler says the diagnostic concerns, each with its own message
 +     entry #fixes   the edits the compiler says would mend the diagnostic, each set under its title
+
+@ 0 1 0 0502d7b8a2f1f95f130f5d3e807e936d
++   entry .Loading   which classloader the compiler runs in: one of its own, one given to it, the tool's, or one in layers
+
+@ 1 0 0 0c09dafa28e01eba027db18edb766afd
++     entry .layered   the compiler in two layers: `Own`'s, and beneath it the tool's own reader of trees
++         `Shared` lets a tool read a session's trees, at the cost `Own` was made to avoid: a
++         macro is then linked against the tool's copies of the libraries it uses, and a project
++         which uses another version of one has its macros run against the wrong one. A tool
++         which must read trees and must not lend its libraries to macros — one which answers
++         an editor's hover or completion — loads the compiler in layers.
++
++         ```text
++         the compiler and the standard library     <- a macro's loader has this for its parent
++               ^
++               | parent
++         the tool's analysis: code which reads trees, with the libraries it needs
++               :
++               : bytes only
++         the tool
++         ```
++
++         `Scalac.Loading.layered(analysis, entry)` takes the classpath of the analysis and the
++         name of a class on it. The analysis is defined in a classloader beneath the
++         compiler's, so the compiler's classes are its own and it may read whatever a session
++         holds. A macro's classloader is beside it, with the same parent, and sees none of its
++         libraries. The tool is apart from both, and asks the analysis through
++         `Session#analyse`, in bytes.
++
++         The entry is a class which extends `anthology.driver.Analysis` and has a constructor
++         of no parameters; one is made for each session. It implements one method,
++         `answer(compiler, context, request)`, which is handed the session's own
++         `dotty.tools.dotc.Compiler` and the base `Context` its compilations have added to,
++         with the bytes it was asked. Both are good only on the calling thread, and only until
++         the session's next crash replaces them, so nothing of them is kept between calls.
++
++         ```scala fuel
++         typecheck
++         ##
++         import dotty.tools.dotc.Compiler
++         import dotty.tools.dotc.core.Contexts.Context
++         import dotty.tools.dotc.core.Symbols
++
++         class Reader extends anthology.driver.Analysis:
++           def answer(compiler: Compiler, context: Context, request: Array[Byte]): Array[Byte] =
++             given Context = compiler.newRun(using context.fresh).runContext
++             val known = Symbols.getClassIfDefined(String(request, "UTF-8")).exists
++             (if known then "known" else "unknown").getBytes("UTF-8").nn
++         ```
++
++         The compiler's classloader is asked first, so the compiler, the Scala library and
++         `anthology.driver` are the compiler's whatever the classpath holds under those names.
++         The classpath may therefore be the tool's own JAR, if the tool is one JAR: the classes
++         the analysis uses are then defined a second time, linked against this compiler. They
++         are not the tool's classes, whatever their names, which is why what crosses is bytes.
++         An entry which is not on the classpath, or which is no `Analysis`, raises
++         `Compiler.Error` here, where it is chosen.
+
+@ 1 0 0 1d007f5dd1a968b11732fcc12d4b1675
++     entry #analyse   asks the tool's analysis about the session as it stands, in bytes
++         There is an analysis only for a session whose compiler is loaded in layers
++         (`Scalac.Loading.layered`); under any other loading this raises `Compiler.Error`. The
++         request and the answer are bytes whose meaning is the tool's own. The analysis runs on
++         the caller's thread, as a compilation does, and whatever it throws is thrown through
++         the call.
