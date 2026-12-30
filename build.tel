@@ -111,6 +111,7 @@ toolchain base
     set alias-captures
     set bare-any
     set bare-equality  # `==`, `!=`, `hashCode` and `##` are members of no type
+    set declared-cases  # a companion's `Cases` says what its type consists of, for matches
     set diagnostic-givens
     set distinct-unions
     set explanation-givens

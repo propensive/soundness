@@ -146,7 +146,7 @@ class Classfile private (model: jlc.ClassModel):
             count: Int )
         :   List[Bytecode.Instruction] =
 
-          todo.absolve match
+          todo match
             case Nil => done.reverse
 
             case next :: todo =>

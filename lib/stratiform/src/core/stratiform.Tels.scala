@@ -1163,7 +1163,7 @@ object Tels extends Tels2:
     private def resolveIndexPath(components: List[Text], struct: Struct, schema: Tels)
     :   Unit raises Tel.Error =
 
-      components.absolve match
+      components match
         case component :: rest =>
           val field: Field =
             struct.members.sweep { case field: Field if field.keyword == component => field }

@@ -111,6 +111,10 @@ object settings:
     "-Zalias-captures",
     // `==`, `!=`, `hashCode` and `##` are members of no type (see `universalEquality`).
     "-Zbare-equality",
+    // The companion of a type which is not a sealed class may say what the type consists of,
+    // in a type member `Cases`, and a match on it is then checked as one on a sealed class is:
+    // proscenium's `List` is `Nil` or what `::` matches.
+    "-Zdeclared-cases",
     "-Zdiagnostic-givens",
     // Frontier's catch-all is an explanation: never a candidate in a search, and expanded only
     // when a missing contextual value is reported, to supply the message.

@@ -69,7 +69,7 @@ object Optic extends Optic2:
   =>  Prim.type is Optic from List[element] onto element =
 
     Optic[Prim.type, List[element], element]: (origin, lambda) =>
-      origin.absolve match
+      origin match
         case head :: tail => lambda(head) :: tail
         case Nil          => Nil
 

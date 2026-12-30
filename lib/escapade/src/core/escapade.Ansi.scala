@@ -180,11 +180,11 @@ object Ansi extends Ansi2:
       stack = Frame.Escape(bracket, off) :: stack
       addInsertion(plain.length, t"\e"+on)
 
-    update def popFrame(): Unit = stack.absolve match
+    update def popFrame(): Unit = stack match
       case (_: Frame.Style) :: tail =>
         stack = tail
 
-        styleStack.absolve match
+        styleStack match
           case style :: styleTail =>
             currentStyle = style
             styleStack = styleTail
@@ -286,7 +286,7 @@ object Ansi extends Ansi2:
               closures(state, text)
 
     private def closures(state: State^, text: Text): Unit =
-      try state.stack.absolve match
+      try state.stack match
         case Nil =>
           state.appendChars(TextEscapes.escape(text))
 

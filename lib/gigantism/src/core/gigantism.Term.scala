@@ -207,13 +207,18 @@ object Term extends scala.caps.Pure, TermShapes:
   // whose body is made from the terms which refer to them; `Term.Lambda` makes one of any
   // number of parameters.
   def lambda(parameter: (Text, Type))(result: Type)(body: Term => Term)(using Quotes): Term =
-    Lambda(List(parameter), result) { case argument :: _ => body(argument) }
+    // The function is called with as many arguments as it has parameters.
+    Lambda(List(parameter), result): arguments =>
+      arguments.absolve match
+        case argument :: _ => body(argument)
 
   def lambda(first: (Text, Type), second: (Text, Type))(result: Type)(body: (Term, Term) => Term)
     ( using Quotes )
   :   Term =
 
-    Lambda(List(first, second), result) { case one :: two :: _ => body(one, two) }
+    Lambda(List(first, second), result): arguments =>
+      arguments.absolve match
+        case one :: two :: _ => body(one, two)
 
   // The term for a list of terms, and for a list of terms as a repeated argument.
   // The class of a type's values, as `classOf` gives it.

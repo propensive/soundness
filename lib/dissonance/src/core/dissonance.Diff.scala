@@ -248,7 +248,7 @@ case class Diff[element](edits: Diff.Edit[element]*) derives Discernible:
   :   Chain[element] =
 
     def recur(todo: List[Edit[element]], sequence: List[element]): Chain[element] =
-      todo.absolve match
+      todo match
         case Nil                   => sequence.to[Chain]
         case Ins(_, value) :: tail => value #:: recur(tail, sequence)
 

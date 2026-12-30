@@ -92,7 +92,7 @@ private case class MulticastBinding
 // The local interfaces behind urticose's descriptions, by index; one no longer present is
 // skipped.
 private def interfacesOf(interfaces: List[NetworkInterface]): List[jn.NetworkInterface] =
-  interfaces.absolve match
+  interfaces match
     case Nil => Nil
 
     case head :: tail =>
@@ -116,7 +116,7 @@ private def senderOf(address: jn.InetSocketAddress): Ipv4 | Ipv6 =
   safely(bytes.as[Ipv4]).or(safely(bytes.as[Ipv6])).or(Ipv4.Localhost)
 
 // The `DatagramSize` option, consumed by the backend rather than set on the socket.
-private def datagramSize(options: List[Socket.Option]): Int = options.absolve match
+private def datagramSize(options: List[Socket.Option]): Int = options match
   case Nil                                      => 1472
   case Socket.Option.DatagramSize(bytes) :: _   => bytes
   case _ :: tail                                => datagramSize(tail)

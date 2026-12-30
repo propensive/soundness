@@ -89,7 +89,7 @@ object Interpretable:
 
       def interpret(arguments: List[Argument]): Optional[List[element]] =
         def recur(arguments: List[Argument], done: List[element]): Optional[List[element]] =
-          arguments.absolve match
+          arguments match
             case Nil          => done.reverse
 
             case head :: tail =>

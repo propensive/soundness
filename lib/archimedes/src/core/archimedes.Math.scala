@@ -230,7 +230,7 @@ object Math extends Mathml.Container(new Math(_)):
 
     product(Mn(Text(value)) :: unitNodes)
 
-  private def product(nodes: List[Mathml]): Mathml = nodes.absolve match
+  private def product(nodes: List[Mathml]): Mathml = nodes match
     case one :: Nil   => one
 
     case head :: tail =>

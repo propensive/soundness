@@ -315,7 +315,7 @@ private[facsimile] object PdfWriter:
 
   // Consecutive runs of ascending numbers, each as (first, members).
   private def subsections(numbers: List[Int]): List[(Int, List[Int])] =
-    numbers.absolve match
+    numbers match
       case Nil =>
         Nil
 

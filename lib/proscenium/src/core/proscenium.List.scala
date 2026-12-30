@@ -269,6 +269,11 @@ extends sci.AbstractSeq[element], sci.LinearSeq[element]:
 // value of a non-pure object type is a tracked capability, so `xs.to(List)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object List extends scala.caps.Pure:
+  // What a list consists of, for a match on one: the empty list, and whatever `::` matches.
+  // Under `-Zdeclared-cases` a match with those two cases is known to be complete, and one
+  // which leaves a list out is reported with the list it leaves out.
+  type Cases[element] = Nil.type | ::.type
+
   // Element by element, in order, by the instance of the elements or of a supertype of them.
   given discernible: [element] => (element: Aggregate.Part[element])
   =>  ( List[element] is Discernible ) =

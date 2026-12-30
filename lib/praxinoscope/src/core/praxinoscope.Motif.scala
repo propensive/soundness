@@ -651,7 +651,7 @@ object Motif:
             walk(child)
 
         case Node.Alternation(options) =>
-          def recur(options: List[Node]): Unit = options.absolve match
+          def recur(options: List[Node]): Unit = options match
             case only :: Nil =>
               walk(only)
 
@@ -769,7 +769,7 @@ object Motif:
             while index < bounds.length do
               val range = Ranges(bounds.readUnchecked(index), bounds.readUnchecked(index + 1))
 
-              spans = range.spans.absolve match
+              spans = range.spans match
                 case lo :: hi :: Nil => lo :: hi :: spans
                 case _               => spans
 

@@ -90,7 +90,7 @@ def interactive[result](block: (terminal: Terminal^) ?=> result)
   // the block's alone while the block runs.
   val stdio0: Stdio = terminal.stdio
 
-  def applyFeatures(remaining: List[Terminal.Feature]): result = remaining.absolve match
+  def applyFeatures(remaining: List[Terminal.Feature]): result = remaining match
     case Nil             => session
     case feature :: rest =>
       feature(applyFeatures(rest))(using stdio0)

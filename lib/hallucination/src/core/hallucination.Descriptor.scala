@@ -75,7 +75,7 @@ case class Descriptor(entries: List[Descriptor.Entry]) derives Discernible:
   // The shift and depth of the labelled channel, if the layout has it.
   def locate(label: Text): Optional[(Int, Int)] =
     def recur(entries: List[Descriptor.Entry], shift: Int): Optional[(Int, Int)] =
-      entries.absolve match
+      entries match
         case Nil => Unset
 
         case entry :: tail =>

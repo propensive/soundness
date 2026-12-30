@@ -184,7 +184,7 @@ object Redraft:
     // alignment, the matcher is under-anchored.
     @tailrec
     def alignRight(todo: List[Matcher], limit: Int, acc: List[Int]): Optional[List[Int]] =
-      todo.absolve match
+      todo match
         case Nil => acc
 
         case matcher :: rest =>
@@ -317,7 +317,7 @@ case class Redraft(directives: Redraft.Directive*) derives Discernible:
 
     val (edits, anomalies) = Redraft.analyze(directives.to(List), original, compare)
 
-    anomalies.absolve match
+    anomalies match
       case anomaly :: _ => abort(Redraft.Error(anomaly.line, anomaly.text, anomaly.reason))
       case Nil          => Diff(edits*).retained
 

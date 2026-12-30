@@ -300,7 +300,7 @@ object Regex:
       case head :: tail =>
         if !tail.all(validStart) then abort(Regex.Error(0, ExpectedGroup))
 
-    def captures(todo: List[Text], last: Int, done: Pool[Int]^): Unit = todo.absolve match
+    def captures(todo: List[Text], last: Int, done: Pool[Int]^): Unit = todo match
       case Nil => ()
 
       case head :: tail =>
@@ -489,7 +489,7 @@ object Regex:
       named:   Boolean = true )
   :   (Int, Text) =
 
-    todo.absolve match
+    todo match
       case Nil => (index, (text.s+pattern.s.substring(last, end).nn).tt)
 
       case head :: tail =>

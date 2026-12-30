@@ -711,7 +711,7 @@ object Html extends Tag.Container
         first:  Boolean )
     :   Optional[Position] =
 
-      steps.absolve match
+      steps match
         case Nil =>
           Position
             ( data.readUnchecked(offset + 1).z,

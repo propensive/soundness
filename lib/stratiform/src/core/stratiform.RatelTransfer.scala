@@ -460,7 +460,7 @@ private[stratiform] object RatelTransfer:
     // A component of an index key, found by following its path from a child's row, as
     // `Ratel.Reader#component` finds it, but as the bytes a sealed image holds.
     def component(out: Scribe[Byte]^, component: Component, table: Int, row: Long): Unit =
-      def follow(address: Long, hops: List[Slot]): Unit = hops.absolve match
+      def follow(address: Long, hops: List[Slot]): Unit = hops match
         case Nil =>
           if !source.present(address, component.last) then RatelBytes.absent(out) else
             val bytes = canon(component.scalar, source.load(address, component.last))

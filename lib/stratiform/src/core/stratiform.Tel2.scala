@@ -355,7 +355,7 @@ trait Tel2 extends Tel3:
 
         // The head pattern both distinguishes the no-atom case and names the atom
         // the compound is built around.
-        positional.absolve match
+        positional match
           case Nil =>
             match0.lay(fallback.or(ctx.absent()))(ctx.decoded(_))
 

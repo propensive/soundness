@@ -78,7 +78,7 @@ object ForeignLibrary:
   // Loads the first of `paths` that resolves as a symbol lookup bound to `arena`,
   // pairing it with the function signatures parsed from `header`.
   def apply(header: Text, paths: List[Text])(using arena: Arena): ForeignLibrary =
-    def attempt(remaining: List[Text]): SymbolLookup = remaining.absolve match
+    def attempt(remaining: List[Text]): SymbolLookup = remaining match
       case path :: rest =>
         try SymbolLookup.libraryLookup(path.s, arena).nn
         catch case _: IllegalArgumentException => attempt(rest)
@@ -127,7 +127,7 @@ object ForeignLibrary:
   private val handles: Registry.Shared[Text, MethodHandle] = Registry.Shared()
 
   def register(paths: Text*): Unit =
-    def attempt(remaining: List[Text]): SymbolLookup = remaining.absolve match
+    def attempt(remaining: List[Text]): SymbolLookup = remaining match
       case path :: rest =>
         try SymbolLookup.libraryLookup(path.s, Arena.global().nn).nn
         catch case _: IllegalArgumentException => attempt(rest)
@@ -144,7 +144,7 @@ object ForeignLibrary:
       bound
 
   private def bind(symbol: Text, descriptor: FunctionDescriptor): MethodHandle =
-    def search(lookups: List[SymbolLookup]): MemorySegment = lookups.absolve match
+    def search(lookups: List[SymbolLookup]): MemorySegment = lookups match
       case lookup :: rest =>
         val found = lookup.find(symbol.s).nn
         if found.isPresent then found.get.nn else search(rest)
