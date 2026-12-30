@@ -33,3 +33,6 @@
 package soundness
 
 export mosquito.{Affine, Matrix, slide, Vector}
+
+package performanceTuning:
+  export mosquito.performanceTuning.simdLinearAlgebra

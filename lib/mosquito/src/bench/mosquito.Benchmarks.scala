@@ -58,7 +58,7 @@ import vacuous.*
 // for all of them before anything is timed. A size is written out for each row, since a
 // Mosquito value has its size in its type.
 enum Contender:
-  case Mosquito, Plain, Ejml, Commons, Joml, Units
+  case Mosquito, Tuned, Plain, Ejml, Commons, Joml, Units
 
 object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
   given device: BenchmarkDevice = LocalhostDevice
@@ -429,6 +429,22 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
   def scaleEjml1000000(): Double = Rivals.Ejml.scale(ejmlU1000000, 1.5)
   def scaleCommons1000000(): Double = Rivals.Commons.scale(commonsU1000000, 1.5)
 
+  // The same operations where `performanceTuning.simdLinearAlgebra` has been imported, with
+  // the permit which its sums need.
+  object Tuned:
+    import mosquito.performanceTuning.simdLinearAlgebra
+    import phalanx.simdPermits.permitReassociation
+
+    def dot3(): Double = u3.dot(v3)
+    def dot1000(): Double = u1000.dot(v1000)
+    def dot1000000(): Double = u1000000.dot(v1000000)
+    def norm3(): Double = u3.norm
+    def norm1000(): Double = u1000.norm
+    def norm1000000(): Double = u1000000.norm
+    def apply4(): Double = (a4*u4).element(3)
+    def apply64(): Double = (a64*u64).element(63)
+    def apply512(): Double = (a512*u512).element(511)
+
   def dotMosquito3(): Double = u3.dot(v3)
   def dotPlain3(): Double = Plain.dot(plainU3, plainV3)
   def dotEjml3(): Double = Rivals.Ejml.dot(ejmlU3, ejmlV3)
@@ -646,23 +662,29 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
     agree("scale 1000000", scaleMosquito1000000(), scaleEjml1000000())
     agree("scale 1000000", scaleMosquito1000000(), scaleCommons1000000())
     agree("dot 3", dotMosquito3(), dotPlain3())
+    agree("dot 3", Tuned.dot3(), dotPlain3())
     agree("dot 3", dotMosquito3(), dotEjml3())
     agree("dot 3", dotMosquito3(), dotCommons3())
     agree("dot 3", dotMosquito3(), dotJoml3())
     agree("dot 1000", dotMosquito1000(), dotPlain1000())
+    agree("dot 1000", Tuned.dot1000(), dotPlain1000())
     agree("dot 1000", dotMosquito1000(), dotEjml1000())
     agree("dot 1000", dotMosquito1000(), dotCommons1000())
     agree("dot 1000000", dotMosquito1000000(), dotPlain1000000())
+    agree("dot 1000000", Tuned.dot1000000(), dotPlain1000000())
     agree("dot 1000000", dotMosquito1000000(), dotEjml1000000())
     agree("dot 1000000", dotMosquito1000000(), dotCommons1000000())
     agree("norm 3", normMosquito3(), normPlain3())
+    agree("norm 3", Tuned.norm3(), normPlain3())
     agree("norm 3", normMosquito3(), normEjml3())
     agree("norm 3", normMosquito3(), normCommons3())
     agree("norm 3", normMosquito3(), normJoml3())
     agree("norm 1000", normMosquito1000(), normPlain1000())
+    agree("norm 1000", Tuned.norm1000(), normPlain1000())
     agree("norm 1000", normMosquito1000(), normEjml1000())
     agree("norm 1000", normMosquito1000(), normCommons1000())
     agree("norm 1000000", normMosquito1000000(), normPlain1000000())
+    agree("norm 1000000", Tuned.norm1000000(), normPlain1000000())
     agree("norm 1000000", normMosquito1000000(), normEjml1000000())
     agree("norm 1000000", normMosquito1000000(), normCommons1000000())
     agree("unitary 3", unitaryMosquito3(), unitaryPlain3())
@@ -717,13 +739,16 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
     agree("product 512", productMosquito512(), productEjml512())
     agree("product 512", productMosquito512(), productCommons512())
     agree("apply 4", applyMosquito4(), applyPlain4())
+    agree("apply 4", Tuned.apply4(), applyPlain4())
     agree("apply 4", applyMosquito4(), applyEjml4())
     agree("apply 4", applyMosquito4(), applyCommons4())
     agree("apply 4", applyMosquito4(), applyJoml4())
     agree("apply 64", applyMosquito64(), applyPlain64())
+    agree("apply 64", Tuned.apply64(), applyPlain64())
     agree("apply 64", applyMosquito64(), applyEjml64())
     agree("apply 64", applyMosquito64(), applyCommons64())
     agree("apply 512", applyMosquito512(), applyPlain512())
+    agree("apply 512", Tuned.apply512(), applyPlain512())
     agree("apply 512", applyMosquito512(), applyEjml512())
     agree("apply 512", applyMosquito512(), applyCommons512())
     agree("solve 4", solveMosquito4(), solvePlain4())
@@ -849,6 +874,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.dotMosquito3() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.dot3() }
         case Contender.Plain    => '{ mosquito.Benchmarks.dotPlain3() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.dotEjml3() }
         case Contender.Commons  => '{ mosquito.Benchmarks.dotCommons3() }
@@ -861,6 +887,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.dotMosquito1000() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.dot1000() }
         case Contender.Plain    => '{ mosquito.Benchmarks.dotPlain1000() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.dotEjml1000() }
         case Contender.Commons  => '{ mosquito.Benchmarks.dotCommons1000() }
@@ -872,6 +899,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.dotMosquito1000000() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.dot1000000() }
         case Contender.Plain    => '{ mosquito.Benchmarks.dotPlain1000000() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.dotEjml1000000() }
         case Contender.Commons  => '{ mosquito.Benchmarks.dotCommons1000000() }
@@ -883,6 +911,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.normMosquito3() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.norm3() }
         case Contender.Plain    => '{ mosquito.Benchmarks.normPlain3() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.normEjml3() }
         case Contender.Commons  => '{ mosquito.Benchmarks.normCommons3() }
@@ -895,6 +924,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.normMosquito1000() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.norm1000() }
         case Contender.Plain    => '{ mosquito.Benchmarks.normPlain1000() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.normEjml1000() }
         case Contender.Commons  => '{ mosquito.Benchmarks.normCommons1000() }
@@ -906,6 +936,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.normMosquito1000000() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.norm1000000() }
         case Contender.Plain    => '{ mosquito.Benchmarks.normPlain1000000() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.normEjml1000000() }
         case Contender.Commons  => '{ mosquito.Benchmarks.normCommons1000000() }
@@ -1096,6 +1127,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.applyMosquito4() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.apply4() }
         case Contender.Plain    => '{ mosquito.Benchmarks.applyPlain4() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.applyEjml4() }
         case Contender.Commons  => '{ mosquito.Benchmarks.applyCommons4() }
@@ -1108,6 +1140,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.applyMosquito64() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.apply64() }
         case Contender.Plain    => '{ mosquito.Benchmarks.applyPlain64() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.applyEjml64() }
         case Contender.Commons  => '{ mosquito.Benchmarks.applyCommons64() }
@@ -1119,6 +1152,7 @@ object Benchmarks extends Suite("mosquito-bench", m"Mosquito benchmarks"):
 
     . over(Contender):
         case Contender.Mosquito => '{ mosquito.Benchmarks.applyMosquito512() }
+        case Contender.Tuned    => '{ mosquito.Benchmarks.Tuned.apply512() }
         case Contender.Plain    => '{ mosquito.Benchmarks.applyPlain512() }
         case Contender.Ejml     => '{ mosquito.Benchmarks.applyEjml512() }
         case Contender.Commons  => '{ mosquito.Benchmarks.applyCommons512() }

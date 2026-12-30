@@ -42,3 +42,9 @@ extension [element: ClassTag](list: List[element])
   def slide(size: Int): Chain[Vector[element, size.type]] = list.absolve match
     case Nil          => Chain()
     case head :: tail => Vector.take(list, size).lay(Chain())(_ #:: tail.slide(size))
+
+// Whether `dot`, `norm` and the product of a matrix and a vector, of doubles, are computed a
+// vector at a time, with Phalanx. They are not unless this is imported, and each needs
+// `simdPermits.permitReassociation` as well, since its sum is then made in another order.
+package performanceTuning:
+  given simdLinearAlgebra: Vector.Simd = Vector.Simd()
