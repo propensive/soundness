@@ -39,7 +39,15 @@ import dotty.tools.dotc.interactive
 object Shim:
   // 3.10 replaced the `Option[LogicalPackage]` parameter with a `CachedLogicalPackage`, and gave
   // it no default; `none` is the empty case, matching 3.9's behaviour.
-  inline def interactiveDriver(settings: scala.collection.immutable.List[String])
+  //
+  // It is not `inline`, and names `Run` before it makes the driver, for the sake of capture
+  // checking under Proscala 1.13.0: to check `new InteractiveDriver(…)` the compiler looks for
+  // the capabilities the driver's fields imply, one of which is now a `Run`, and unless the
+  // unit has already had cause to complete that class it fails to (`Cyclic reference
+  // involving class Run`). So the one expression which makes a driver is here, after a
+  // mention of the class, and is not expanded into another unit.
+  def interactiveDriver(settings: scala.collection.immutable.List[String])
   :   interactive.InteractiveDriver =
 
+    val run: dotty.tools.dotc.Run | Null = null
     interactive.InteractiveDriver(settings, interactive.CachedLogicalPackage.none)

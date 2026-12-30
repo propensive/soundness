@@ -42,7 +42,7 @@ import ultimatum.Tui
   . { Captioned, Countdown, Facet, Fraction, Meter, Reading, Reckoning, Sparkline, Standing, Step,
       Tick }
 
-object Tests extends Suite("tui", m"Ultimatum Tests"):
+object Tests extends Suite("tui", m"Ultimatum Tests") uses soundness.threads:
   def run(): Unit =
     suite(m"Board.Terminal"):
       // Capture everything a surface writes into an in-memory buffer.
@@ -1050,7 +1050,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
           fork(8)
 
         panes.size
-      . assert(_ == 2000)
+      . check(_ == 2000)
 
       test(m"concurrent amends lose no updates"):
         import strategies.throwUnsafely
@@ -1068,7 +1068,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
           fork(8)
 
         reading()
-      . assert(_ == 2000)
+      . check(_ == 2000)
 
       // The wake callback is bound on the form's thread and called from the updating task, so the
       // task must see the binding.
@@ -1084,7 +1084,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
           async(reading() = 1).await()
 
         woken()
-      . assert(_ == 1)
+      . check(_ == 1)
 
     suite(m"Focus indication"):
       def grid(): FlowExtent^ =

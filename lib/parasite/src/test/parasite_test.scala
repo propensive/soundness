@@ -47,7 +47,8 @@ import Async.nominative
 case class CueError(value: Int)(using Diagnostics) extends Error(m"cue missed: $value")
 case class LineError(label: Text)(using Diagnostics) extends Error(m"line forgotten: $label")
 
-object Tests extends Suite("threads", m"Parasite tests"):
+object Tests extends Suite("threads", m"Parasite tests")
+uses soundness.threads, parasite.Supervisor:
 
   // Names made outside `exercise`: the `n""` interpolator loses its precise type inside an
   // inline method.
@@ -115,7 +116,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             async(threads.add(Thread.currentThread.nn)).await()
             i += 1
           threads.size
-      . assert(_ <= 4)
+      . check(_ <= 4)
 
       test(m"A burst of blocked tasks all complete"):
         supervise:
@@ -130,14 +131,14 @@ object Tests extends Suite("threads", m"Parasite tests"):
           started.await()
           gate.fulfill(())
           tasks.map(_.await()).sum
-      . assert(_ == (1 to 500).sum)
+      . check(_ == (1 to 500).sum)
 
     suite(m"No starvation"):
       test(m"Deeply nested awaits complete however many carriers are blocked"):
         supervise:
           def nest(depth: Int): Int = if depth == 0 then 1 else async(nest(depth - 1) + 1).await()
           nest(300)
-      . assert(_ == 301)
+      . check(_ == 301)
 
       test(m"Tasks blocked outside park do not stall the pool"):
         supervise:
@@ -149,7 +150,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val meanwhile = async(7).await()
           latch.countDown()
           meanwhile + blocked.map(_.await()).sum
-      . assert(_ == 7 + (1 to 100).sum)
+      . check(_ == 7 + (1 to 100).sum)
 
       test(m"Tasks sleeping on the JDK clock do not stall the pool"):
         supervise:
@@ -159,7 +160,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
               i
           val meanwhile = async(7).await()
           meanwhile + sleepers.map(_.await()).sum
-      . assert(_ == 7 + (1 to 50).sum)
+      . check(_ == 7 + (1 to 50).sum)
 
     suite(m"Interrupt hygiene"):
       test(m"A cancelled task's interrupt does not reach the next task on its carrier"):
@@ -176,7 +177,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             if async(Thread.currentThread.nn.isInterrupted).await() then leaked += 1
             round += 1
           leaked
-      . assert(_ == 0)
+      . check(_ == 0)
 
       test(m"Cancelling a task racing its own completion leaves no stale interrupt"):
         supervise:
@@ -190,7 +191,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             if async(Thread.currentThread.nn.isInterrupted).await() then leaked += 1
             round += 1
           leaked
-      . assert(_ == 0)
+      . check(_ == 0)
 
       test(m"A task cancelled before it mounts still settles"):
         supervise:
@@ -204,7 +205,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             if task.ready then settled += 1
             round += 1
           settled
-      . assert(_ == 500)
+      . check(_ == 500)
 
       test(m"Cancelling one of two tasks leaves the other running"):
         supervise:
@@ -220,7 +221,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           safely(victim.await())
           gate.fulfill(())
           survivor.await()
-      . assert(_ == 42)
+      . check(_ == 42)
 
     suite(m"Self-cancellation"):
       test(m"A task cancelling itself releases its carrier"):
@@ -243,7 +244,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             Thread.sleep(10)
             waited += 1
           Supervisor.Pooled.active <= before
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"A task cancelled from outside and inside at once settles and releases"):
         supervise:
@@ -261,7 +262,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             Thread.sleep(10)
             waited += 1
           Supervisor.Pooled.active <= before
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Waking"):
       test(m"A pooled task wakes a joiner on a platform thread"):
@@ -282,7 +283,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           gate.fulfill(())
           joiner.join()
           result.get()
-      . assert(_ == 5)
+      . check(_ == 5)
 
       test(m"Promise waiters on carriers are woken exactly as on threads"):
         supervise:
@@ -295,7 +296,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           started.await()
           promise.fulfill(9)
           tasks.map(_.await()).sum
-      . assert(_ == 450)
+      . check(_ == 450)
 
   inline def exercise()(using inline threading: Threading, testable: Testable of "threads"): Unit =
 
@@ -423,27 +424,27 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val promise = Promise[Int]()
           promise.fulfill(99)
           promise.await()
-      . assert(_ == 99)
+      . check(_ == 99)
 
       test(m"Await on already-cancelled promise raises Cancelled"):
         supervise:
           val promise = Promise[Int]()
           promise.cancel()
           capture(promise.await())
-      . assert(_ == Async.Error(Async.Error.Reason.Cancelled))
+      . check(_ == Async.Error(Async.Error.Reason.Cancelled))
 
       test(m"Await with timeout on incomplete promise raises Timeout"):
         supervise:
           val promise = Promise[Int]()
           capture(promise.await(50.0*Milli(Second)))
-      . assert(_ == Async.Error(Async.Error.Reason.Timeout))
+      . check(_ == Async.Error(Async.Error.Reason.Timeout))
 
       test(m"Await with timeout returns value if fulfilled in time"):
         supervise:
           val promise = Promise[Int]()
           promise.fulfill(123)
           promise.await(1.0*Second)
-      . assert(_ == 123)
+      . check(_ == 123)
 
       test(m"Attend on already-fulfilled promise returns immediately"):
         supervise:
@@ -451,7 +452,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           promise.fulfill(1)
           promise.attend()
           promise.complete
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Attend on already-cancelled promise returns without error"):
         supervise:
@@ -459,14 +460,14 @@ object Tests extends Suite("threads", m"Parasite tests"):
           promise.cancel()
           promise.attend()
           promise.cancelled
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Attend with timeout on incomplete promise returns silently"):
         supervise:
           val promise = Promise[Int]()
           promise.attend(50.0*Milli(Second))
           promise.ready
-      . assert(_ == false)
+      . check(_ == false)
 
       test(m"Await wakes up when promise fulfilled from another thread"):
         supervise:
@@ -477,7 +478,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             promise.fulfill(7)
           ready.countDown()
           promise.await()
-      . assert(_ == 7)
+      . check(_ == 7)
 
       test(m"Await wakes up when promise cancelled from another thread"):
         supervise:
@@ -488,7 +489,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             promise.cancel()
           ready.countDown()
           capture(promise.await())
-      . assert(_ == Async.Error(Async.Error.Reason.Cancelled))
+      . check(_ == Async.Error(Async.Error.Reason.Cancelled))
 
       test(m"Multiple waiters all wake up on fulfill"):
         supervise:
@@ -506,7 +507,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           promise.fulfill(11)
           tasks.each(_.await())
           results.get()
-      . assert(_ == 55)
+      . check(_ == 55)
 
       test(m"Multiple waiters all wake up on cancel"):
         supervise:
@@ -527,40 +528,40 @@ object Tests extends Suite("threads", m"Parasite tests"):
           promise.cancel()
           tasks.each(t => safely(t.await()))
           cancelled.get()
-      . assert(_ == 5)
+      . check(_ == 5)
 
     suite(m"Task / async basics"):
       test(m"Simple task produces a result"):
         supervise:
           async(42).await()
-      . assert(_ == 42)
+      . check(_ == 42)
 
       test(m"Async strand completing with null delivers null"):
         supervise:
           Universal.cast[AnyRef](async(Universal.cast[Text](null)).await())
-      . assert(_ == null)
+      . check(_ == null)
 
       test(m"Task with side effect produces effect"):
         supervise:
           val counter = juca.AtomicInteger(0)
           async(counter.incrementAndGet()).await()
           counter.get()
-      . assert(_ == 1)
+      . check(_ == 1)
 
       test(m"Map produces a transformed task"):
         supervise:
           async(10).map(_ * 2).await()
-      . assert(_ == 20)
+      . check(_ == 20)
 
       test(m"Bind chains tasks"):
         supervise:
           async(3).bind(x => async(x + 4)).await()
-      . assert(_ == 7)
+      . check(_ == 7)
 
       test(m"Multiple maps chain"):
         supervise:
           async(1).map(_ + 1).map(_ * 5).map(_ - 2).await()
-      . assert(_ == 8)
+      . check(_ == 8)
 
       test(m"Independent tasks run in parallel"):
         supervise:
@@ -578,21 +579,21 @@ object Tests extends Suite("threads", m"Parasite tests"):
           gate.fulfill(())
           a.await(); b.await()
           counter.get()
-      . assert(_ == 2)
+      . check(_ == 2)
 
       test(m"Task ready becomes true after completion"):
         supervise:
           val task = async(7)
           task.attend()
           task.ready
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Task can be awaited twice"):
         supervise:
           val task = async(99)
           task.await()
           task.await()
-      . assert(_ == 99)
+      . check(_ == 99)
 
       test(m"Task with name has name reflected"):
         supervise:
@@ -605,7 +606,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           // intersects the Optional union and the equality no longer sees an Optional.
           val current: Optional[Name[Async]] = captured.get().nn
           current
-      . assert(_.lay(false)(_ == t"named"))
+      . check(_.lay(false)(_ == t"named"))
 
     suite(m"Task error handling"):
       test(m"Awaiting a cancelled task raises Cancelled"):
@@ -617,7 +618,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.cancel()
           gate.fulfill(())
           capture(task.await())
-      . assert(_ == Async.Error(Async.Error.Reason.Cancelled))
+      . check(_ == Async.Error(Async.Error.Reason.Cancelled))
 
       test(m"Cancelling an already-cancelled task is a no-op"):
         supervise:
@@ -627,7 +628,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.cancel()
           task.cancel()
           safely(task.await())
-      . assert(_ == Unset)
+      . check(_ == Unset)
 
       test(m"Cancelling a completed task does not affect its result"):
         supervise:
@@ -635,7 +636,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.attend()
           task.cancel()
           task.await()
-      . assert(_ == 11)
+      . check(_ == 11)
 
       test(m"Failure in task propagates"):
         supervise:
@@ -643,7 +644,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             throw new RuntimeException("boom")
           val result = try task.await() catch case _: RuntimeException => -1
           result
-      . assert(_ == -1)
+      . check(_ == -1)
 
     suite(m"Cancellation propagation"):
       test(m"Snooze is interrupted by cancel"):
@@ -656,7 +657,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           started.await()
           task.cancel()
           safely(task.await())
-      . assert(_ == Unset)
+      . check(_ == Unset)
 
       test(m"Relent throws after cancel"):
         supervise:
@@ -677,7 +678,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           canStart.fulfill(())
           safely(task.await())
           counter.get() <= 1
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Cancel while waiting on Promise raises Cancelled"):
         supervise:
@@ -690,7 +691,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           outerStarted.await()
           task.cancel()
           safely(task.await())
-      . assert(_ == Unset)
+      . check(_ == Unset)
 
       test(m"Cancel while waiting on child task aborts parent"):
         supervise:
@@ -707,7 +708,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           parentStarted.await()
           task.cancel()
           safely(task.await())
-      . assert(_ == Unset)
+      . check(_ == Unset)
 
     suite(m"Cooperative cancellation"):
       test(m"Under the cancel probate a snoozing child stops early"):
@@ -728,7 +729,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val before = written.get()
           snooze(100.0*Milli(Second))
           (result, before < 11, written.get() == before)
-      . assert(_ == (t"complete", true, true))
+      . check(_ == (t"complete", true, true))
 
       test(m"Under the cancel probate a sleeping child finishes its loop"):
         supervise:
@@ -745,7 +746,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             t"complete"
 
           (parent.await(), written.get())
-      . assert(_ == (t"complete", 11))
+      . check(_ == (t"complete", 11))
 
       test(m"Cancelling a body which relents only at its end waits for it"):
         supervise:
@@ -762,7 +763,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.cancel()
           val done = finished.get()
           (done, capture[Async.Error](task.await()).reason)
-      . assert(_ == (true, Async.Error.Reason.Cancelled))
+      . check(_ == (true, Async.Error.Reason.Cancelled))
 
       test(m"A timed await on a snoozing task raises Timeout"):
         supervise:
@@ -770,13 +771,13 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val reason = capture[Async.Error](task.await(50.0*Milli(Second))).reason
           task.cancel()
           reason
-      . assert(_ == Async.Error.Reason.Timeout)
+      . check(_ == Async.Error.Reason.Timeout)
 
       test(m"A timed await on a sleeping task raises Timeout"):
         supervise:
           val task = async(sleep(0.3*Second))
           capture[Async.Error](task.await(50.0*Milli(Second))).reason
-      . assert(_ == Async.Error.Reason.Timeout)
+      . check(_ == Async.Error.Reason.Timeout)
 
       test(m"A timed await under safely gives Unset"):
         supervise:
@@ -784,7 +785,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val result: Optional[Unit] = safely(task.await(50.0*Milli(Second)))
           task.cancel()
           result
-      . assert(_ == Unset)
+      . check(_ == Unset)
 
       test(m"A timed await which times out leaves its task running"):
         supervise:
@@ -796,7 +797,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val first: Optional[Int] = safely(task.await(50.0*Milli(Second)))
           gate.fulfill(())
           (first, task.await())
-      . assert(_ == (Unset, 7))
+      . check(_ == (Unset, 7))
 
       test(m"With await probate a supervise block waits for its child"):
         import probates.awaitProbate
@@ -809,7 +810,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           ()
 
         finished.get()
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"With cancel probate a supervise block cancels its child"):
         supervise:
@@ -827,7 +828,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             started.await()
 
           (finished.get(), stopped.get())
-      . assert(_ == (false, true))
+      . check(_ == (false, true))
 
       test(m"A supervise block cancels its daemons when it ends"):
         supervise:
@@ -842,7 +843,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             started.await()
 
           stopped.get()
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"A supervise block settles its child when the block fails"):
         supervise:
@@ -859,7 +860,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
               abort(CueError(1))
 
           stopped.get()
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Probates"):
       test(m"With await probate parent waits for incomplete child"):
@@ -875,7 +876,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
           task.await()
           childDone.get()
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"With cancel probate parent cancels incomplete child"):
         supervise:
@@ -891,7 +892,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
           task.await()
           childCompleted.get()
-      . assert(_ == false)
+      . check(_ == false)
 
       test(m"Probates only affect non-daemon children for daemons"):
         supervise:
@@ -907,13 +908,13 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
           task.await()
           daemonCompleted.get()
-      . assert(_ == false)
+      . check(_ == false)
 
     suite(m"Combinators"):
       test(m"Sequence collects results in order"):
         supervise:
           Task.sequence(List(async(1), async(2), async(3), async(4))).await()
-      . assert(_ == List(1, 2, 3, 4))
+      . check(_ == List(1, 2, 3, 4))
 
       test(m"Sequence runs tasks in parallel"):
         supervise:
@@ -923,7 +924,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             async { barrier.await(); 20 },
             async { barrier.await(); 30 } )
           Task.sequence(tasks).await().fold(0)(_ + _)
-      . assert(_ == 60)
+      . check(_ == 60)
 
       test(m"Race returns first completed result"):
         supervise:
@@ -938,7 +939,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val result = raceTask.await()
           gate.fulfill(())
           result
-      . assert(_ == t"first")
+      . check(_ == t"first")
 
       test(m"Race with all tasks succeeding picks one"):
         supervise:
@@ -946,7 +947,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             async(i)
           val result = async(tasks.race()).await()
           (1 to 5).has(result)
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Retry / Tenacity"):
       import retryTenacities.fixedNoDelayFiveTimesTenacity
@@ -955,7 +956,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         supervise:
           retry: (surrender, persevere) ?=>
             42
-      . assert(_ == 42)
+      . check(_ == 42)
 
       test(m"Retry persists on persevere"):
         supervise:
@@ -965,7 +966,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             if n < 3 then persevere()
             else n
           (result, attempts.get())
-      . assert(_ == (3, 3))
+      . check(_ == (3, 3))
 
       test(m"Retry surrenders on surrender"):
         supervise:
@@ -974,7 +975,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             attempts.incrementAndGet()
             surrender())
           (result, attempts.get())
-      . assert(_ == (Tenacity.Error(1), 1))
+      . check(_ == (Tenacity.Error(1), 1))
 
       test(m"Retry exceeds limit gives Tenacity.Error"):
         supervise:
@@ -983,7 +984,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             attempts.incrementAndGet()
             persevere())
           (attempts.get() <= 6, result.count == 5)
-      . assert(_ == (true, true))
+      . check(_ == (true, true))
 
       test(m"Tenacity.fixed first attempt has zero delay"):
         val tenacity = Tenacity.fixed(100.0*Milli(Second))
@@ -1028,7 +1029,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           daemon(done.fulfill(()))
           done.await(1.0*Second)
           done.complete
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Daemon is cancelled when parent task ends"):
         supervise:
@@ -1043,24 +1044,24 @@ object Tests extends Suite("threads", m"Parasite tests"):
             daemonStarted.await()
           parent.await()
           reachedEnd.get()
-      . assert(_ == false)
+      . check(_ == false)
 
     suite(m"Concurrent stream"):
       test(m"Concurrent on a complete stream returns same elements"):
         supervise:
           Chain(1, 2, 3, 4, 5).concurrent.to[List]
-      . assert(_ == List(1, 2, 3, 4, 5))
+      . check(_ == List(1, 2, 3, 4, 5))
 
       test(m"Concurrent on empty stream is empty"):
         supervise:
           Chain[Int]().concurrent.to[List]
-      . assert(_ == List())
+      . check(_ == List())
 
     suite(m"Bounded concurrency"):
       test(m"Results come back in job order"):
         supervise:
           concurrently(100, 4)(i => i*i).to[List]
-      . assert(_ == List.tabulate(100)(i => i*i))
+      . check(_ == List.tabulate(100)(i => i*i))
 
       test(m"No more than `parallelism` jobs run at once"):
         supervise:
@@ -1075,31 +1076,31 @@ object Tests extends Suite("threads", m"Parasite tests"):
             i
 
           peak.get()
-      . assert(_ == 3)
+      . check(_ == 3)
 
       test(m"Every job runs exactly once"):
         supervise:
           val counts = juca.AtomicIntegerArray(200)
           concurrently(200, 8) { i => counts.incrementAndGet(i) }
           (0 until 200).forall(counts.get(_) == 1)
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Zero jobs yields an empty result and starts nothing"):
         supervise:
           concurrently(0, 8)(i => i).length
-      . assert(_ == 0)
+      . check(_ == 0)
 
       test(m"Fewer jobs than workers starts only as many tasks as jobs"):
         supervise:
           concurrently(2, 8)(i => i + 1).to[List]
-      . assert(_ == List(1, 2))
+      . check(_ == List(1, 2))
 
       // `Unset` is `null` at runtime, so a slot which holds it is not a slot left unwritten.
       test(m"A job may result in Unset"):
         supervise:
           def job(i: Int): Optional[Int] = if i%2 == 0 then Unset else i
           concurrently(6, 2)(job(_)).to[List]
-      . assert(_ == List(Unset, 1, Unset, 3, Unset, 5))
+      . check(_ == List(Unset, 1, Unset, 3, Unset, 5))
 
       test(m"A failing job surfaces its exception at the join"):
         supervise:
@@ -1107,7 +1108,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             concurrently(10, 2) { i => if i == 5 then throw RuntimeException("job 5") else i }
             "no failure"
           catch case error: RuntimeException => error.getMessage
-      . assert(_ == "job 5")
+      . check(_ == "job 5")
 
     suite(m"High contention"):
       test(m"Many concurrent fulfill attempts result in one success"):
@@ -1122,7 +1123,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
               catch case _: Async.Error => ()
           tasks.each(_.await())
           successes.get()
-      . assert(_ == 1)
+      . check(_ == 1)
 
       test(m"Many concurrent offers all see same final value"):
         supervise:
@@ -1134,7 +1135,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
               promise.offer(i)
           tasks.each(_.await())
           promise.complete && promise().or(-1) > 0 && promise().or(-1) <= 50
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Concurrent fulfill and cancel: at most one wins"):
         supervise:
@@ -1158,7 +1159,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val fulfilled = fulfillSucceeded.get()
           val cancelled = cancelSucceeded.get()
           (fulfilled + cancelled >= rounds, fulfilled > 0, cancelled > 0)
-      . assert: (sumOk, anyFulfill, anyCancel) =>
+      . check: (sumOk, anyFulfill, anyCancel) =>
           sumOk && (anyFulfill || anyCancel)
 
       test(m"Many awaiters all see same value"):
@@ -1176,7 +1177,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           promise.fulfill(7)
           tasks.each(_.await())
           mismatches.get()
-      . assert(_ == 0)
+      . check(_ == 0)
 
       test(m"Many tasks, all complete"):
         supervise:
@@ -1186,7 +1187,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             async(counter.incrementAndGet())
           tasks.each(_.await())
           counter.get()
-      . assert(_ == 200)
+      . check(_ == 200)
 
       test(m"Stress test: pipeline of bind operations"):
         supervise:
@@ -1195,7 +1196,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             if count == 0 then async(0) else chain(count - 1).bind(x => async(x + 1))
 
           chain(n).await()
-      . assert(_ == 50)
+      . check(_ == 50)
 
       test(m"Many promises with many waiters each"):
         supervise:
@@ -1215,7 +1216,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
           waiters.each(_.await())
           total.get()
-      . assert(_ == 550)
+      . check(_ == 550)
 
       test(m"Concurrent cancel of awaiting tasks"):
         supervise:
@@ -1234,7 +1235,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           tasks.each(t => safely(t.await()))
           gate.cancel()
           cancelled.get()
-      . assert(_ <= 20)
+      . check(_ <= 20)
 
     suite(m"Race conditions in delegate"):
       test(m"Probate await with multiple children"):
@@ -1250,7 +1251,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
           task.await()
           completed.get()
-      . assert(_ == 30)
+      . check(_ == 30)
 
       test(m"Probate cancel cancels all incomplete children"):
         supervise:
@@ -1266,7 +1267,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
           task.await()
           completed.get()
-      . assert(_ == 0)
+      . check(_ == 0)
 
     suite(m"Tenacity sleep behavior"):
       test(m"Retry with fixed tenacity actually delays between attempts"):
@@ -1280,7 +1281,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
               persevere()
           val elapsed = jl.System.currentTimeMillis - start
           (attempts.get(), elapsed >= 80L)
-      . assert: (n, ok) =>
+      . check: (n, ok) =>
           n >= 3 && n <= 4 && ok
 
     suite(m"Promise edge cases"):
@@ -1314,7 +1315,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val result = promise.await()
           val elapsed = jl.System.currentTimeMillis - before
           (result, elapsed < 100L)
-      . assert(_ == (99, true))
+      . check(_ == (99, true))
 
     suite(m"Task lifecycle"):
       test(m"Task ready before completion is false"):
@@ -1325,7 +1326,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           gate.fulfill(())
           task.await()
           (readyBefore, task.ready)
-      . assert(_ == (false, true))
+      . check(_ == (false, true))
 
       test(m"Task ready transitions correctly"):
         supervise:
@@ -1337,12 +1338,12 @@ object Tests extends Suite("threads", m"Parasite tests"):
           gate.fulfill(())
           task.await()
           (before, task.ready)
-      . assert(_ == (false, true))
+      . check(_ == (false, true))
 
       test(m"Task await with timeout returns value"):
         supervise:
           async(7).await(1.0*Second)
-      . assert(_ == 7)
+      . check(_ == 7)
 
       test(m"Task await with too-short timeout raises Timeout"):
         supervise:
@@ -1352,7 +1353,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           gate.fulfill(())
           task.await()
           result.reason
-      . assert(_ == Async.Error.Reason.Timeout)
+      . check(_ == Async.Error.Reason.Timeout)
 
     suite(m"Cancellation edge cases"):
       test(m"Cancelling a task before it has started still works"):
@@ -1362,7 +1363,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.cancel()
           val res = safely(task.await())
           res
-      . assert(r => r == Unset || r == 42)
+      . check(r => r == Unset || r == 42)
 
       test(m"Self-cancellation from within a task"):
         supervise:
@@ -1371,7 +1372,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             42
           val result = safely(task.await())
           result
-      . assert(r => r == Unset || r == 42)
+      . check(r => r == Unset || r == 42)
 
       test(m"Concurrent self-cancel and external cancel"):
         supervise:
@@ -1380,7 +1381,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             relent(42)
           task.cancel()
           safely(task.await())
-      . assert(r => r == Unset || r == 42)
+      . check(r => r == Unset || r == 42)
 
       test(m"Task cancelled while in promise.await raises Cancelled"):
         supervise:
@@ -1391,7 +1392,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.cancel()
           gate.fulfill(())
           capture(task.await())
-      . assert(_ == Async.Error(Async.Error.Reason.Cancelled))
+      . check(_ == Async.Error(Async.Error.Reason.Cancelled))
 
     suite(m"Children of children"):
       test(m"Nested tasks with await probate all complete"):
@@ -1411,7 +1412,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             ()
           task.await()
           counter.get()
-      . assert(_ == 3)
+      . check(_ == 3)
 
       test(m"Cancelling outer cancels nested children"):
         supervise:
@@ -1437,7 +1438,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.cancel()
           safely(task.await())
           completed.get()
-      . assert(_ == 0)
+      . check(_ == 0)
 
     suite(m"Worker introspection"):
       test(m"Worker has access to monitor inside body"):
@@ -1448,7 +1449,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             found.set(!worker.ready)
           task.await()
           found.get()
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Worker.relentlessness is non-negative"):
         supervise:
@@ -1460,7 +1461,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             ()
           task.await()
           readout.get().nn >= 0.0
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Promise multiple-thread interactions"):
       test(m"Multiple threads racing to fulfill: only one wins"):
@@ -1485,7 +1486,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
           (1 to rounds).each(_ => attempt())
           allOk
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Mixed offer/cancel/fulfill leave promise in consistent state"):
         supervise:
@@ -1511,18 +1512,18 @@ object Tests extends Suite("threads", m"Parasite tests"):
             if !isReady then allOk = false
             if isComplete && isCancelled then allOk = false
           allOk
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Combinator edge cases"):
       test(m"Empty sequence returns an empty list"):
         supervise:
           Task.sequence(List[Task[Int]]()).await()
-      . assert(_ == List[Int]())
+      . check(_ == List[Int]())
 
       test(m"Single element sequence"):
         supervise:
           Task.sequence(List(async(42))).await()
-      . assert(_ == List(42))
+      . check(_ == List(42))
 
       test(m"Race with one already-complete task picks it"):
         supervise: (monitor: Monitor) ?=>
@@ -1534,7 +1535,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val result = async(Sequence[Task[Int]^{monitor}](ready, later).race()).await()
           later.cancel()
           result
-      . assert(_ == 99)
+      . check(_ == 99)
 
     suite(m"Stress with virtual threads"):
       test(m"1000 concurrent Promise.fulfill races"):
@@ -1555,7 +1556,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
               w
           val results = tasks.map(_.await())
           (results.forall(_ == 1), winners.get())
-      . assert: (allOne, total) =>
+      . check: (allOne, total) =>
           allOne && total == 1000
 
       test(m"Spawning tasks under load - no lost promises"):
@@ -1568,7 +1569,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
               async(sums.addAndGet(i))
           outer.await()
           sums.get()
-      . assert(_ == (1 to 200).sum)
+      . check(_ == (1 to 200).sum)
 
     suite(m"Daemon edge cases"):
       test(m"Daemon completes if not cancelled"):
@@ -1580,7 +1581,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             done.await()
           parent.await()
           done.apply()
-      . assert(_ == 42)
+      . check(_ == 42)
 
       test(m"Multiple daemons all started and cancelled"):
         supervise:
@@ -1597,7 +1598,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             started.await()
           parent.await()
           finished.get()
-      . assert(_ == 0)
+      . check(_ == 0)
 
     suite(m"Snooze and sleep"):
       test(m"Snooze sleeps for approximately the given duration"):
@@ -1609,7 +1610,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             gate.fulfill(jl.System.currentTimeMillis - start)
           task.await()
           gate.apply().or(0L) >= 40L
-      . assert(_ == true)
+      . check(_ == true)
 
       // A permit left by an earlier `unpark` of the thread makes `parkNanos` return at once,
       // and a pooled carrier handed a task while it is still spinning keeps one. Only
@@ -1624,7 +1625,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             gate.fulfill(jl.System.currentTimeMillis - start)
           task.await()
           gate.apply().or(0L) >= 40L
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Sleep waits out a duration"):
         supervise:
@@ -1635,7 +1636,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             gate.fulfill(jl.System.currentTimeMillis - start)
           task.await()
           gate.apply().or(0L) >= 40L
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Sleep waits until an instant"):
         supervise:
@@ -1647,7 +1648,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             gate.fulfill(jl.System.currentTimeMillis - start)
           task.await()
           gate.apply().or(0L) >= 40L
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Snooze until an instant is interrupted by cancel"):
         supervise:
@@ -1660,7 +1661,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           started.await()
           task.cancel()
           safely(task.await())
-      . assert(_ == Unset)
+      . check(_ == Unset)
 
       test(m"Sleep is not cut short by cancel"):
         supervise:
@@ -1676,7 +1677,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.cancel()
           safely(task.await())
           gate.apply().or(0L) >= 80L
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Snooze inside cancelled task throws"):
         supervise:
@@ -1688,7 +1689,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           started.await()
           task.cancel()
           safely(task.await())
-      . assert(_ == Unset)
+      . check(_ == Unset)
 
     suite(m"Race extension"):
       test(m"Race propagates result of fastest"):
@@ -1705,7 +1706,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           gate.fulfill(())
           val result = task.await()
           result
-      . assert(_ == t"fast")
+      . check(_ == t"fast")
 
       test(m"Race cancels losing tasks"):
         supervise:
@@ -1723,7 +1724,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           raceTask.await()
           snooze(200.0*Milli(Second))
           loser.ready
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Heap"):
       test(m"Heap.used returns a positive number of bytes"):
@@ -1748,19 +1749,19 @@ object Tests extends Suite("threads", m"Parasite tests"):
       test(m"a deep recursion completes on a thread with a large stack"):
         given Threading = threads.stackThreads(512.mib)
         supervise(async(descend(400000)).await())
-      . assert(_ == 400000)
+      . check(_ == 400000)
 
       test(m"the same recursion exhausts a thread with a small stack"):
         given Threading = threads.stackThreads(256.kib)
 
         try supervise(async(descend(400000)).await()) yet t"completed"
         catch case error: StackOverflowError => t"exhausted"
-      . assert(_ == t"exhausted")
+      . check(_ == t"exhausted")
 
       test(m"a task under stack threads runs on a platform thread"):
         given Threading = threads.stackThreads(1.mib)
         supervise(async(Thread.currentThread.nn.isVirtual).await())
-      . assert(_ == false)
+      . check(_ == false)
 
     suite(m"A lane's dedicated thread"):
       def descend(depth: Int): Int = if depth == 0 then 0 else 1 + descend(depth - 1)
@@ -1769,7 +1770,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         val lane = Lane(t"illyria")
         import threads.virtualThreads
         supervise(lane.submit(() => 42).await()).also(lane.close())
-      . assert(_ == 42)
+      . check(_ == 42)
 
       test(m"every submission runs on the lane's one thread"):
         val lane = Lane(t"illyria")
@@ -1780,13 +1781,13 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val second = async(lane.submit(() => Thread.currentThread.nn).await())
           (Universal.eq(first.await(), second.await()), first.await().getName.nn.tt)
         . also(lane.close())
-      . assert(_ == (true, t"illyria"))
+      . check(_ == (true, t"illyria"))
 
       test(m"a lane's thread is not the submitter's"):
         val lane = Lane(t"illyria")
         import threads.virtualThreads
         supervise(lane.submit(() => lane.current).await() -> lane.current).also(lane.close())
-      . assert(_ == (true, false))
+      . check(_ == (true, false))
 
       test(m"blocks run in the order they were submitted"):
         val lane = Lane(t"illyria")
@@ -1803,7 +1804,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
         lane.close()
         scala.List.from(seen.iterator.nn.asScala)
-      . assert(_ == (1 to 20).toList)
+      . check(_ == (1 to 20).toList)
 
       test(m"what a block throws is delivered when its task is awaited"):
         val lane = Lane(t"illyria")
@@ -1812,7 +1813,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         try supervise(lane.submit[Int](() => throw IllegalStateException("adrift")).await()).show
         catch case error: IllegalStateException => error.getMessage.nn.tt
         finally lane.close()
-      . assert(_ == t"adrift")
+      . check(_ == t"adrift")
 
       test(m"a lane goes on after a block has thrown"):
         val lane = Lane(t"illyria")
@@ -1824,13 +1825,13 @@ object Tests extends Suite("threads", m"Parasite tests"):
           safely(failed.await())
           next.await()
         . also(lane.close())
-      . assert(_ == 7)
+      . check(_ == 7)
 
       test(m"a lane's thread has the stack it was given"):
         val lane = Lane(t"illyria", 512.mib)
         import threads.virtualThreads
         supervise(lane.submit(() => descend(400000)).await()).also(lane.close())
-      . assert(_ == 400000)
+      . check(_ == 400000)
 
       test(m"a closed lane's thread ends"):
         val lane = Lane(t"illyria")
@@ -1839,23 +1840,23 @@ object Tests extends Suite("threads", m"Parasite tests"):
         lane.close()
         thread.join(2000)
         thread.isAlive
-      . assert(_ == false)
+      . check(_ == false)
 
     suite(m"Multiple supervisors"):
       test(m"Platform supervisor can be used"):
         import threads.platformThreads
         supervise(async(42).await())
-      . assert(_ == 42)
+      . check(_ == 42)
 
       test(m"Adaptive supervisor can be used"):
         import threads.adaptiveThreads
         supervise(async(42).await())
-      . assert(_ == 42)
+      . check(_ == 42)
 
       test(m"Virtual supervisor can be used"):
         import threads.virtualThreads
         supervise(async(42).await())
-      . assert(_ == 42)
+      . check(_ == 42)
 
     // The eager single-threaded model (issue #1450): platform-neutral, so its semantics are
     // pinned here on the JVM, though its purpose is Scala.js.
@@ -1864,27 +1865,27 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
       test(m"a forked task runs eagerly and awaits immediately"):
         supervise(async(42).await())
-      . assert(_ == 42)
+      . check(_ == 42)
 
       test(m"tasks fork in order and gather their results"):
         supervise:
           val order = juca.AtomicInteger(0)
           val tasks = List(async(order.incrementAndGet()), async(order.incrementAndGet()))
           Task.sequence(tasks).await()
-      . assert(_ == List(1, 2))
+      . check(_ == List(1, 2))
 
       test(m"a task's failure is contained as on other supervisors"):
         supervise:
           import unsafeExceptions.canThrowAny
           val task = async { throw Exception("boom") }
           async(7).await()
-      . assert(_ == 7)
+      . check(_ == 7)
 
       test(m"sleep completes instantly"):
         val start = java.lang.System.currentTimeMillis
         supervise(async(snooze(1.0*Second)).await())
         java.lang.System.currentTimeMillis - start < 500
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Promise.cancelled state queries"):
       test(m"Cancelled promise after fulfill remains cancelled.cancelled"):
@@ -1907,7 +1908,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             fired.fulfill(())
           fired.await(1.0*Second)
           fired.complete
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Timeout.alive is true before firing"):
         supervise:
@@ -1916,7 +1917,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             fired.fulfill(())
           val before = t.alive
           before
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Timeout.nudge extends the deadline"):
         supervise:
@@ -1928,7 +1929,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             snooze(20.0*Milli(Second))
             t.nudge()
           fired.get()
-      . assert(_ == false)
+      . check(_ == false)
 
       test(m"A timeout which has fired is no longer alive"):
         supervise:
@@ -1937,7 +1938,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             fired.fulfill(())
           fired.await(1.0*Second)
           t.alive
-      . assert(_ == false)
+      . check(_ == false)
 
       test(m"A nudge after a timeout has fired does not revive it"):
         supervise:
@@ -1947,7 +1948,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           fired.await(1.0*Second)
           t.nudge()
           t.alive
-      . assert(_ == false)
+      . check(_ == false)
 
       test(m"A timeout which is reset fires again"):
         supervise:
@@ -1958,7 +1959,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           t.reset()
           snooze(150.0*Milli(Second))
           count.get()
-      . assert(_ == 2)
+      . check(_ == 2)
 
       test(m"Of several resets at once, one restarts the timeout"):
         supervise:
@@ -1977,7 +1978,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           resets.each(_.await())
           snooze(150.0*Milli(Second))
           count.get()
-      . assert(_ == 2)
+      . check(_ == 2)
 
     suite(m"Stack & chain"):
       test(m"Worker stack contains the supervisor name"):
@@ -1989,7 +1990,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val current: Optional[Text] = captured.get().nn
           val expected: Text = summon[Threading].supervisor().name
           current.lay(false)(_.contains(expected))
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"Nested workers' stack reflects nesting"):
         supervise:
@@ -2001,7 +2002,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.await()
           val current: Optional[Text] = captured.get().nn
           current.lay(false)(_.contains(t"//"))
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Async names"):
       test(m"A valid name is accepted at compiletime"):
@@ -2029,7 +2030,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val task = async(stream.concurrent.head)
           gate.fulfill(())
           task.await()
-      . assert(_ == 1)
+      . check(_ == 1)
 
     suite(m"Bidirectional cancellation"):
       test(m"Cancel propagates from parent to child via probate"):
@@ -2045,7 +2046,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           // child is incomplete; probate.cancel cancels it
           task.await()
           childResult.get()
-      . assert(_ == 0)
+      . check(_ == 0)
 
       test(m"Multiple sibling tasks all cancelled by probate"):
         supervise:
@@ -2062,7 +2063,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             started.await()
           task.await()
           completed.get()
-      . assert(_ == 0)
+      . check(_ == 0)
 
     suite(m"Promise cancel/fulfill interleaving"):
       test(m"Awaiter sees fulfilled value if fulfill wins"):
@@ -2096,7 +2097,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
           awaiter.cancel()
           fulfillFirst + cancelFirst >= rounds
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Promise consistency"):
       test(m"State is monotonic: never goes backwards"):
@@ -2130,7 +2131,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             // never both complete and cancelled
             if sawComplete.get() && sawCancelled.get() then allMonotonic = false
           allMonotonic
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Panic probate"):
       test(m"Panic probate with all children complete passes"):
@@ -2140,7 +2141,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
             async(()).await()
           task.await()
           true
-      . assert(_ == true)
+      . check(_ == true)
 
     suite(m"Mixed scenarios"):
       test(m"Cancel a task while many are awaiting same promise"):
@@ -2158,7 +2159,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           first.cancel()
           gate.fulfill(7)
           Set.from(rest.map(_.await()))
-      . assert(_ == Set(7))
+      . check(_ == Set(7))
 
       test(m"Awaiting a promise from many tasks each with timeouts"):
         supervise:
@@ -2173,7 +2174,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
                 -1
           tasks.each(_.await())
           timedOut.get()
-      . assert(_ == 10)
+      . check(_ == 10)
 
       test(m"Heavy parent-child cancellation cascade"):
         supervise:
@@ -2200,7 +2201,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           task.cancel()
           safely(task.await())
           completed.get()
-      . assert(_ == 0)
+      . check(_ == 0)
 
       test(m"Promise.await with multiple cancellations"):
         supervise:
@@ -2220,7 +2221,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           promise.cancel()
           tasks.each(_.await())
           (cancelled.get(), completed.get())
-      . assert: (c, ok) =>
+      . check: (c, ok) =>
           c == 20 && ok == 0
 
     suite(m"Sequence error propagation"):
@@ -2234,7 +2235,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val seq = Task.sequence(List[Task[Int]^{monitor}](good, bad))
           val result = capture[Async.Error](seq.await())
           result.reason
-      . assert(_ == Async.Error.Reason.Cancelled)
+      . check(_ == Async.Error.Reason.Cancelled)
 
     suite(m"Tenacity exponential limits"):
       test(m"Exponential.limit aborts at limit"):
@@ -2255,19 +2256,19 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val elapsed = jl.System.currentTimeMillis - start
           // 4 attempts: delays 0, 10, 20, 40 = 70ms total minimum
           (attempts.get(), elapsed >= 60L)
-      . assert: (n, ok) =>
+      . check: (n, ok) =>
           n == 4 && ok
 
     suite(m"Typed asynchronous errors"):
       test(m"Awaiting a failed task delivers its body's typed error"):
         supervise:
           capture[CueError](async(abort(CueError(7))).await()).value
-      . assert(_ == 7)
+      . check(_ == 7)
 
       test(m"Awaiting a successful task delivers its value"):
         supervise:
           async(2 + 3).await()
-      . assert(_ == 5)
+      . check(_ == 5)
 
       test(m"A raised (non-aborting) error still fails the task"):
         supervise:
@@ -2277,14 +2278,14 @@ object Tests extends Suite("threads", m"Parasite tests"):
               99
             . await()
           . value
-      . assert(_ == 4)
+      . check(_ == 4)
 
       test(m"An error handled inside the task does not surface at await"):
         supervise:
           async:
             safely(abort(CueError(1))).or(99)
           . await()
-      . assert(_ == 99)
+      . check(_ == 99)
 
       test(m"Cancellation surfaces as Async.Error, not the body's error type"):
         supervise:
@@ -2293,14 +2294,14 @@ object Tests extends Suite("threads", m"Parasite tests"):
             relent(abort(CueError(1)))
           task.cancel()
           capture[Async.Error](task.await()).reason
-      . assert(_ == Async.Error.Reason.Cancelled)
+      . check(_ == Async.Error.Reason.Cancelled)
 
       test(m"A task that raises one of two error types delivers the one that occurred"):
         supervise:
           def make(flag: Boolean) = async:
             if flag then abort(CueError(1)) else abort(LineError(t"b"))
           capture[CueError](make(true).await()).value
-      . assert(_ == 1)
+      . check(_ == 1)
 
     suite(m"Asynchronous error handlers"):
       test(m"A daemon's raised error escalates to Fault, not an enclosing handler"):
@@ -2321,7 +2322,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val delivered = safely(signal.await(2.0*Second)).or(0)
           hook.cancel()
           delivered
-      . assert(_ == 1)
+      . check(_ == 1)
 
       test(m"A shutdown hook can be registered and cancelled"):
         val hook = Vm.intercept[Shutdown](())
@@ -2353,7 +2354,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val settled = safely(attended.await(5.0*Second)).or(false)
           hook.cancel()
           settled
-      . assert(_ == true)
+      . check(_ == true)
 
       test(m"A daemon whose trap throws escalates the failure"):
         supervise:
@@ -2364,4 +2365,4 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val delivered = safely(signal.await(5.0*Second)).or(0)
           hook.cancel()
           delivered
-      . assert(_ == 1)
+      . check(_ == 1)

@@ -37,21 +37,31 @@ export
   . { async, Async, cancel, Cancellable, Probate, Daemon, daemon, transfer, Destruction, Fault,
       Fulfillment, Hook, intercept, Interceptable, Lane, Monitor, monitor, Observation,
       Perseverance, Promise, Relenting, relent, retry, Schedulable, Shutdown, sleep, snooze,
-      Strand, supervise, Supervisor, Task, task, Tenacity, Threading, Timeout, Transgression,
+      Strand, supervise, Task, task, Tenacity, Threading, Timeout, Transgression,
       contain, Containment, Worker, AsyncTactic, Remedy, concurrent, concurrently }
 
-object threads:
-  export parasite.threads.{adaptiveThreads, javascriptThreads, platformThreads, pooledThreads,
-      stackThreads, virtualThreads}
+// `Supervisor` is exported as its type alone: its companion holds the supervisors, which are
+// capabilities, and a forwarder to it would be a top-level definition which retains them. A
+// supervisor is chosen by importing a `Threading` from `threads`, or named as
+// `parasite.Supervisor.Platform`.
+type Supervisor = parasite.Supervisor
+
+object threads extends anticipation.Durable uses parasite.threads:
+  given adaptiveThreads: Threading = parasite.threads.adaptiveThreads
+  given javascriptThreads: Threading = parasite.threads.javascriptThreads
+  given platformThreads: Threading = parasite.threads.platformThreads
+  given pooledThreads: Threading = parasite.threads.pooledThreads
+  given virtualThreads: Threading = parasite.threads.virtualThreads
+  export parasite.threads.stackThreads
 
 package probates:
   export parasite.probates.{awaitProbate, cancelProbate, panicProbate}
 
-object supervisors:
-  export parasite.supervisors.globalSupervisor
+object supervisors extends anticipation.Durable uses parasite.supervisors:
+  given globalSupervisor: Supervisor = parasite.supervisors.globalSupervisor
 
-object unsupervised:
-  export parasite.unsupervised.orphanMonitor
+object unsupervised extends anticipation.Durable uses parasite.unsupervised:
+  given orphanMonitor: Monitor = parasite.unsupervised.orphanMonitor
 
 package retryTenacities:
   export

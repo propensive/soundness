@@ -101,10 +101,10 @@ command android
 # common, and are used beside them: a checked component is `use library prelude checked`. A
 # module which differs from its toolchains says how, in a `tool` block of its own.
 toolchain base
-  # Proscala, the Propensive fork of Scala 3, at its release 1.12.0 of the 3.11 stream
-  # (`3.11.0-73957e0a02a6938a-pro-1.12.0`). The `proscala` repository below provides every
+  # Proscala, the Propensive fork of Scala 3, at its release 1.13.0 of the 3.11 stream
+  # (`3.11.0-72b45db010571e25-pro-1.13.0`). The `proscala` repository below provides every
   # `scala-lang.org` coordinate at the same release.
-  tool scalac propensive.dev/proscala 1.12
+  tool scalac propensive.dev/proscala 1.13
     version 3.11
 
     # The fork's opt-in behaviours
@@ -1855,7 +1855,7 @@ project ethereal
     include exoskeleton/rig
 
     # Its suites read files of the checkout it was built from
-    presume command xek 1.10.0
+    presume command xek 1.14.0
 
   # The smallest daemonized program, as xek makes it an executable: one file for every
   # platform, and one each for two of them
@@ -1992,7 +1992,7 @@ project exoskeleton
     host openjdk.org/jdk 21
 
     # Its suites read files of the checkout it was built from
-    presume command xek 1.10.0
+    presume command xek 1.14.0
 
 project facsimile
   description  PDF documents read as typed values and edited in place, implemented directly against the format
@@ -3687,7 +3687,7 @@ project profanity
     host openjdk.org/jdk 21
 
     # Its suites read files of the checkout it was built from
-    presume command xek 1.10.0
+    presume command xek 1.14.0
 
 project punctuation
   description  CommonMark Markdown as a typed syntax tree, with HTML, terminal and Markdown-source renderings

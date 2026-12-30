@@ -83,7 +83,7 @@ object Suite:
   // event schema — runs its suites here, printing a line per completed test, its details, and a
   // summary, and answering the suites' status: 0 passed, 1 failures, 2 a suite threw. `main`
   // is the same, then exits with it; a test object's own `main` is `Suite.main(arguments, Tests)`.
-  def run(arguments: Text, suites: Suite[?]*)(using Stdio): Int =
+  def run(arguments: Text, suites: (Suite[?]^)*)(using Stdio): Int =
     val passes: Atomic[Int] = Atomic(0)
     val failures: Atomic[Int] = Atomic(0)
 
@@ -131,7 +131,7 @@ object Suite:
     Out.println(t"${passes()} passed, ${failures()} failed")
     statuses.fold(0)(_.max(_))
 
-  def main(arguments: scala.Array[String], suites: Suite[?]*): Unit =
+  def main(arguments: scala.Array[String], suites: (Suite[?]^)*): Unit =
     import stdios.javaLangSystemStdio, termcapDefinitions.basicTermcap
 
     val words: Text =

@@ -99,7 +99,7 @@ class FakeDriver(route: (Http.Method, Text, Int) -> Http.Response) extends Http.
 
     route(method, path, attempt)
 
-object Tests extends Suite("webdriver", m"Tarantula tests"):
+object Tests extends Suite("webdriver", m"Tarantula tests") uses soundness.threads:
   import FakeDriver.*
 
   val sessionId: Text = t"CE6B6B4A"
@@ -404,7 +404,7 @@ object Tests extends Suite("webdriver", m"Tarantula tests"):
             WebDriver(url"http://localhost:4444", t"{}".read[Json]).session: session ?=>
               browser.awaitElement(H1).elementId
 
-        . assert(_ == t"E4")
+        . check(_ == t"E4")
 
         test(m"a wait gives up according to the retry policy"):
           supervise:
@@ -417,7 +417,7 @@ object Tests extends Suite("webdriver", m"Tarantula tests"):
 
             . pipe(_ => fake.exchanges.count(_.path.ends(t"/elements")))
 
-        . assert(_ == 5)
+        . check(_ == 5)
 
     suite(m"Selection beside arithmetic"):
       test(m"`\\` selects while `/` still divides quantities"):

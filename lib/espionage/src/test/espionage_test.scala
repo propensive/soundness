@@ -255,7 +255,7 @@ object AgentFixture:
 
 // The `session/prompt` ids the fixture correlates on: the fake agent answers `perm1`'s prompt by
 // re-reading the request that carried it, so the two prompts are distinguished by their text.
-object Tests extends Suite("acp", m"Espionage Tests"):
+object Tests extends Suite("acp", m"Espionage Tests") uses soundness.threads:
   def run(): Unit =
     import Acp.*
 
@@ -509,7 +509,7 @@ object Tests extends Suite("acp", m"Espionage Tests"):
               mutex(log.append(t"stop:$stop"))
 
         mutex(List.from(log))
-      . assert:
+      . check:
           _ == List
                 ( t"session:sess1",
                   t"chunk:Hello, ",
@@ -519,7 +519,7 @@ object Tests extends Suite("acp", m"Espionage Tests"):
 
       test(m"the agent saw the turn as scripted"):
         AgentFixture.mutex(List.from(AgentFixture.received))
-      . assert:
+      . check:
           _ == List
                 ( t"initialize",
                   t"session/new:/workspace",
@@ -559,8 +559,8 @@ object Tests extends Suite("acp", m"Espionage Tests"):
               stop = stopped.await()
 
         stop
-      . assert(_ == StopReason.Cancelled)
+      . check(_ == StopReason.Cancelled)
 
       test(m"the cancelled turn's permission request was answered cancelled"):
         AgentFixture.mutex(List.from(AgentFixture.received))
-      . assert(_.has(t"answer:perm2:cancelled"))
+      . check(_.has(t"answer:perm2:cancelled"))

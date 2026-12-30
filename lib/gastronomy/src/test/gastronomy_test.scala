@@ -442,6 +442,11 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
         demilitarize:
           import providers.javaBaseProvider
           t"123456789".digest[Sha2[256]]
+
+        // Errors alone: the compiler may warn of the import, which another provider in scope
+        // can make redundant, and that is no refusal.
+        . filter(_.importance == larceny.Subcompiler.Diagnostic.Importance.Error)
+        . map(_.message)
       . assert(_ == Nil)
 
     // The multihash envelope (#568), checked against the specification's own published test

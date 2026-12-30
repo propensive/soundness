@@ -42,7 +42,7 @@ import strategies.throwUnsafely
 
 // A session lends its connection to a block, and capture checking confines the connection, and
 // any stream which reads from it, to that block.
-object CaptureTests extends Suite("sockets-capture", m"Socket session confinement tests"):
+object CaptureTests extends Suite("sockets-capture", m"Socket session confinement tests") uses soundness.threads:
   def run(): Unit =
     // The `Connectable` for a TCP endpoint captures the `Online` permission, which a context
     // bound on the session instance did not admit (#2565).

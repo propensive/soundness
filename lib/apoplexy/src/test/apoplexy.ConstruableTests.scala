@@ -61,6 +61,7 @@ object ConstruableTests extends Suite("openapi-construables", m"Api construable 
     test(m"a bare call with nothing to construe it only warns"):
       demilitarize:
         import internetAccess.online
+        import errorDiagnostics.stackTracesDiagnostics
         api.pets(42).get.call()
 
       . map(_.message).filter(!_.contains("yields the raw"))

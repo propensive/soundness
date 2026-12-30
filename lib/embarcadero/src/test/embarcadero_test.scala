@@ -47,7 +47,7 @@ import Containerd
       ProcessStatus, Runtime, StartResponse, VersionResponse, WaitResponse }
 import embarcadero.Oci.{ContainerConfig, Image, Index, Layer, WasmComponent, WasmConfig}
 
-object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
+object Tests extends Suite("containers", m"Embarcadero OCI Tests") uses soundness.threads:
   def run(): Unit =
     def fileEntry(name: Text, content: Text): Tar.Entry =
       Tar.Entry.File
@@ -437,7 +437,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           val containerd = Containerd(endpoint, t"example")
           val response = containerd.version()
           (response.version, response.revision, namespace.await())
-      . assert(_ == (t"1.7.0", t"deadbeef", t"example"))
+      . check(_ == (t"1.7.0", t"deadbeef", t"example"))
 
       test(m"a call the daemon rejects raises a Containerd.Error with its status"):
         supervise:
@@ -459,7 +459,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           capture[Containerd.Error](containerd.container(t"gamma")).reason match
             case Containerd.Error.Reason.Rejected(status, detail) => (status.code, detail)
             case other                                            => (-1, t"")
-      . assert(_ == (5, t"no such container"))
+      . check(_ == (5, t"no such container"))
 
       test(m"containers() decodes a repeated, labelled list"):
         supervise:
@@ -479,7 +479,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
           val containerd = Containerd(endpoint, t"example")
           containerd.containers().map(container => (container.id, container.labels))
-      . assert(_ == List((t"alpha", Map(t"tier" -> t"db")), (t"beta", Map())))
+      . check(_ == List((t"alpha", Map(t"tier" -> t"db")), (t"beta", Map())))
 
       test(m"container(id) decodes a nested Container response"):
         supervise:
@@ -499,7 +499,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
           val container = Containerd(endpoint, t"example").container(t"gamma")
           (container.id, container.labels, container.image)
-      . assert(_ == (t"gamma", Map(t"x" -> t"y"), t"img:1"))
+      . check(_ == (t"gamma", Map(t"x" -> t"y"), t"img:1"))
 
       test(m"namespaces() decodes the namespace list"):
         supervise:
@@ -518,7 +518,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
 
           val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
           Containerd(endpoint, t"example").namespaces().map(ns => (ns.name, ns.labels))
-      . assert(_ == List((t"default", Map()), (t"k8s.io", Map(t"managed" -> t"true"))))
+      . check(_ == List((t"default", Map()), (t"k8s.io", Map(t"managed" -> t"true"))))
 
       test(m"images() decodes a list with nested descriptors and labels"):
         supervise:
@@ -542,7 +542,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
 
           Containerd(endpoint, t"example").images().map: image =>
             (image.name, image.labels, image.target.digest, image.target.size)
-      . assert(_ == List((t"docker.io/library/alpine:latest", Map(t"arch" -> t"amd64"),
+      . check(_ == List((t"docker.io/library/alpine:latest", Map(t"arch" -> t"amd64"),
           t"sha256:abc", 1234L)))
 
       test(m"createContainer round-trips a container with an opaque spec"):
@@ -564,7 +564,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
           val created = Containerd(endpoint, t"example").createContainer(container)
           (created.id, created.runtime.name, created.spec.typeUrl, created.spec.value.data.to[List])
-      . assert(_ == (t"web", t"io.containerd.runc.v2", t"oci-spec", t"hello".in[Data].to[List]))
+      . check(_ == (t"web", t"io.containerd.runc.v2", t"oci-spec", t"hello".in[Data].to[List]))
 
       test(m"createTask sends rootfs mounts and returns the task pid"):
         supervise:
@@ -580,7 +580,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
           val rootfs = List(Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/a")))
           Containerd(endpoint, t"example").createTask(t"web", rootfs).pid
-      . assert(_ == 4321)
+      . check(_ == 4321)
 
       test(m"tasks() decodes processes and maps the status code to ProcessStatus"):
         supervise:
@@ -599,7 +599,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
 
           val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
           Containerd(endpoint, t"example").tasks().map(task => (task.containerId, task.pid, task.state))
-      . assert(_ == List((t"web", 4321, ProcessStatus.Running)))
+      . check(_ == List((t"web", 4321, ProcessStatus.Running)))
 
     suite(m"workload lifecycle over a gRPC loopback"):
       import threads.virtualThreads
@@ -701,7 +701,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           val spec = Container(t"web", image = t"img:1")
           val pid = spec.open[Workload]() { workload ?=> workload.pid }
           (pid, mutex(List.from(calls)))
-      . assert(_ == (4321, List(t"$containersService/Create", t"$tasksService/Create",
+      . check(_ == (4321, List(t"$containersService/Create", t"$tasksService/Create",
           t"$tasksService/Delete", t"$containersService/Delete")))
 
       test(m"a Launch-mode open starts the task and awaits its exit"):
@@ -723,7 +723,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
             (workload.pid, workload.await().exitStatus)
 
           (pid, exit, mutex(List.from(calls)))
-      . assert(_ == (5678, 7, List(t"$containersService/Create", t"$tasksService/Create",
+      . check(_ == (5678, 7, List(t"$containersService/Create", t"$tasksService/Create",
           t"$tasksService/Start", t"$tasksService/Wait", t"$tasksService/Kill",
           t"$tasksService/Wait", t"$tasksService/Delete", t"$containersService/Delete")))
 
@@ -749,7 +749,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
             catch case _: java.lang.IllegalStateException => t"escaped"
 
           (outcome, mutex(List.from(calls)))
-      . assert(_ == (t"escaped", List(t"$containersService/Create", t"$tasksService/Create",
+      . check(_ == (t"escaped", List(t"$containersService/Create", t"$tasksService/Create",
           t"$tasksService/Start", t"$tasksService/Kill", t"$tasksService/Wait",
           t"$tasksService/Delete", t"$containersService/Delete")))
 
@@ -769,7 +769,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           val spec = Container(t"web", image = t"img:1")
           val result = safely(spec.open[Workload]() { workload ?=> () })
           (result.absent, mutex(List.from(calls)))
-      . assert(_ == (true, List(t"$containersService/Create")))
+      . check(_ == (true, List(t"$containersService/Create")))
 
     suite(m"containerd timestamps via the generic time abstraction"):
       // The `Long`-as-instant given lets us mint an Aviation `Instant` from epoch

@@ -52,7 +52,7 @@ import abstractables.millisecondsAbstractable
 import scala.collection.immutable as sci
 import scala.collection.mutable as scm
 
-object Tests extends Suite("streams", m"Turbulence tests"):
+object Tests extends Suite("streams", m"Turbulence tests") uses soundness.threads:
   def run(): Unit =
     suite(m"Stdio"):
       def input(text: String): Stdio =
@@ -157,14 +157,14 @@ object Tests extends Suite("streams", m"Turbulence tests"):
               jl.System.out.nn.print("-two")
 
           (left.await().out, right.await().out)
-      . assert(_ == (t"left-one", t"right-two"))
+      . check(_ == (t"left-one", t"right-two"))
 
       test(m"a diversion reaches a task spawned within it"):
         Stdio.capture:
           supervise:
             async(jl.System.out.nn.print("child")).await()
         . out
-      . assert(_ == t"child")
+      . check(_ == t"child")
 
       test(m"Err diverted to Out gives both streams in one text, in order"):
         Stdio.capture:
@@ -694,7 +694,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           val batches = relay.batches(50L).to[List]
           producer.await()
           batches
-      . assert(_ == List(List(t"a"), List(t"b")))
+      . check(_ == List(List(t"a"), List(t"b")))
 
       test(m"the reader blocks for records from concurrent producers"):
         supervise:
@@ -711,7 +711,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           producers.each(_.await())
           relay.stop()
           unsafely(reader.await())
-      . assert(_ == Set.from((for index <- 1 to 4; value <- 1 to 25 yield t"${index*100 + value}")))
+      . check(_ == Set.from((for index <- 1 to 4; value <- 1 to 25 yield t"${index*100 + value}")))
 
       // The relay's contract is that producers never block: it is the many-producer
       // record bus (HTTP/2's outbound frame mux relies on this to avoid distributed
@@ -733,7 +733,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             relay.stop()
 
           unsafely(async(relay.stream.records.to[List]).await())
-      . assert(_ == List.from((1 to 100)).map { value => t"$value" })
+      . check(_ == List.from((1 to 100)).map { value => t"$value" })
 
     suite(m"Line splitting"):
       test(m"whole-value Data delineate agrees with the stream form"):
@@ -991,7 +991,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             // undone whenever the block got to its end first.
             safely(writer.await())
             true
-      . assert(identity)
+      . check(identity)
 
       // What a task body is handed of a transferred resource is a capability lent to the body,
       // and each reference it takes is a part of that one capability (#2897).
@@ -1027,7 +1027,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
               async(intake().put(data)).await()
             ()
         . map(_.message.tt)
-      . assert(_.exists(_.contains(t"Durable")))
+      . check(_.exists(_.contains(t"Durable")))
 
       test(m"confluence merges all sources completely"):
         supervise:
@@ -1039,7 +1039,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           val merged = Confluence(origins*)
           val gathered = Gather2().ingest(merged)
           gathered.data.to[List].sort
-      . assert(_ == List.from((1 to 4).flatMap { index => scala.List.fill(1000)(index.toByte) }))
+      . check(_ == List.from((1 to 4).flatMap { index => scala.List.fill(1000)(index.toByte) }))
 
       test(m"manifold delivers the whole stream to every subscriber"):
         supervise:
@@ -1058,7 +1058,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           // Awaited through `sequence`: a per-task `await` inside `map` captures the monitor in
           // the mapped list, which the assertion outside `supervise` may not see.
           List.from(results).sequence.await()
-      . assert(_ == List.fill(3)(payload.to[List]))
+      . check(_ == List.fill(3)(payload.to[List]))
 
       val mixed: Data =
         Array.concat(Data.fill(50000) { index => (index%251).toByte }, (t"repetition "*500).in[Data])
@@ -1084,7 +1084,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
           // Awaited through `sequence`, as above.
           List.from(results).sequence.await()
-      . assert(_ == List.fill(3)(mixed.to[List]))
+      . check(_ == List.fill(3)(mixed.to[List]))
 
       test(m"confluence snapshots transient sources into the merge"):
         supervise:
@@ -1095,7 +1095,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           val merged = Confluence(transient, transient, transient)
           val gathered = Gather2().ingest(merged)
           gathered.data.length
-      . assert(_ == mixed.length*3)
+      . check(_ == mixed.length*3)
 
       // Each pump keeps its source for as long as it runs, on another task, so a source may
       // capture only what is `Durable` (#2898): not a tactic of the caller's.
@@ -1121,7 +1121,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             val pump = stream.convey(gather)
             pump.cancel()
             true
-      . assert(identity)
+      . check(identity)
 
       // With no reader, the four pumps may pull at most the shared queue's capacity
       // plus one in-flight block each before parking, and no source may run ahead of
@@ -1142,7 +1142,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           ( bounded,
             counters.map(_.get()).all(_ == 4096L),
             gathered.data.length )
-      . assert(_ == ((true, true, 16384)))
+      . check(_ == ((true, true, 16384)))
 
       test(m"cancelling the confluence scope releases parked pumps"):
         supervise:
@@ -1161,7 +1161,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           awaitStability(counters)
           outer.cancel()
           true
-      . assert(identity)
+      . check(identity)
 
       // One subscriber is never refilled, so its full ring parks the pump: the
       // metered source must stop within the ring-plus-in-flight bound even while the
@@ -1195,7 +1195,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             taskA.await(),
             gatheredB.data.length,
             counter.get() )
-      . assert(_ == ((true, 4096, 4096, 4096L)))
+      . check(_ == ((true, 4096, 4096, 4096L)))
 
       // Closing a subscriber's stream closes its ring: the pump, parked on the
       // abandoned subscriber, is released, its later offers to that ring are
@@ -1218,7 +1218,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
           ( gathered.data.length,
             counter.get() )
-      . assert(_ == ((4096, 4096L)))
+      . check(_ == ((4096, 4096L)))
 
       test(m"sink.buffered stages by the buffering block size"):
         given Buffering = probeBuffering(7, 2)

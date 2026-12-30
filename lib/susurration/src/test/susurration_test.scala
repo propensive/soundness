@@ -50,7 +50,7 @@ import probates.awaitProbate
 
 import java.nio.file as jnf
 
-object Tests extends Suite("ssh", m"Susurration tests"):
+object Tests extends Suite("ssh", m"Susurration tests") uses soundness.threads:
   // A plain entry point, so the suite can also run outside fume:
   // `java -cp out/susurration/test/assembly.dest/out.jar susurration.Tests`.
   def main(args: scala.Array[String]): Unit = Suite.main(args, Tests)

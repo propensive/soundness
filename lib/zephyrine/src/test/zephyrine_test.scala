@@ -84,7 +84,7 @@ object intel:
   object Mixed:
     given structural: Mixed is Structural = Structural.derived
 
-object Tests extends Suite("parsing", m"Zephyrine tests"):
+object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads:
   val bytes: Data = Data.fill(1000)(_.toByte)
   def run(): Unit = stochastic:
 
@@ -96,7 +96,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           producer.put("two")
           producer.finish()
           producer.iterator.to[List]
-      . assert(_ == List("onet", "wo"))
+      . check(_ == List("onet", "wo"))
 
       test(m"One block, exact size, ready immediately"):
         val producer = Producer[Text](4, 3)
@@ -150,7 +150,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           val result = reader.to[List]
           fiber.await()
           result
-      . assert(_ == List("1234", "5678", "9012", "3456", "7890"))
+      . check(_ == List("1234", "5678", "9012", "3456", "7890"))
 
       test(m"Single long message, with blocking; incomplete final block"):
         supervise:
@@ -164,7 +164,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           val result = reader.to[List]
           fiber.await()
           result
-      . assert(_ == List("1234", "5678", "9012", "3456", "78"))
+      . check(_ == List("1234", "5678", "9012", "3456", "78"))
 
       for i <- 0 to 30 do
         val string = (0 to i).map(_.tt.s).foldLeft("")(_ + _)
@@ -180,7 +180,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             val result = reader.fold("")(_ + _)
             fiber.await()
             result
-        . assert(_ == string)
+        . check(_ == string)
 
         test(m"String length $i, sent unitarily, async puts"):
           supervise:
@@ -195,7 +195,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             val result = reader.fold("")(_ + _)
             fiber.await()
             result
-        . assert(_ == string)
+        . check(_ == string)
 
         test(m"String length $i, sent whole, put from a task"):
           supervise:
@@ -209,7 +209,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             val result = reader.fold("")(_ + _)
             fiber.await()
             result
-        . assert(_ == string)
+        . check(_ == string)
 
         test(m"String length $i, sent unitarily, put from a task"):
           supervise:
@@ -224,7 +224,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             val result = reader.fold("")(_ + _)
             fiber.await()
             result
-        . assert(_ == string)
+        . check(_ == string)
 
       test(m"Bytes producer copies a non-zero-offset put correctly"):
         supervise:
@@ -239,7 +239,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             producer().finish()
 
           reader.to[List].flatMap(_.to[List])
-      . assert(_.map(_.toInt) == List(0, 1, 2, 10, 11, 12, 13, 14))
+      . check(_.map(_.toInt) == List(0, 1, 2, 10, 11, 12, 13, 14))
 
       test(m"Synchronous text collection joins puts"):
         Producer.collect[Text](4): producer =>
@@ -281,7 +281,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             producer().finish()
 
           reader.to[List].flatMap(_.to[List])
-      . assert(_ == List.from((0 until 10).map(_.toByte)))
+      . check(_ == List.from((0 until 10).map(_.toByte)))
 
       test(m"Push chars (synchronous text)"):
         Producer.collect[Text](): producer =>
@@ -1269,7 +1269,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             intake.put(bytes)
             intake.finish()
             unsafely(task.await())
-      . assert(_ == bytes.to[List])
+      . check(_ == bytes.to[List])
 
       val big: Data = Array.tabulate[Byte](10000)(index => (index%251).toByte)
 
@@ -1285,7 +1285,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             intake.put(big)
             intake.finish()
             unsafely(task.await())
-      . assert(_ == 9.toByte +: big.to[List])
+      . check(_ == 9.toByte +: big.to[List])
 
       // Pump a payload many times the transfer-block size across the conduit,
       // so the reader drains and returns ceiling-sized blocks that the writer
@@ -1301,7 +1301,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
             payload.stream.pump(intake)
             unsafely(task.await()) == payload.to[List]
-      . assert(identity)
+      . check(identity)
 
       // A chunk passed through by reference is the caller's immutable data, so
       // the reader must never return its backing to the pool: were it recycled,
@@ -1320,7 +1320,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
             extra.stream.pump(intake)
             unsafely(task.await())
             original.to[List] == Array.tabulate[Byte](80000)(index => (index%251).toByte).to[List]
-      . assert(identity)
+      . check(identity)
 
       test(m"conduit demand reflects buffered data"):
         Conduit[Data]() match

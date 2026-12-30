@@ -36,8 +36,13 @@ export
   urticose
   . { Remotable, DnsLabel, EmailAddress, Endpoint, Host, Hostname, InterfaceAddress, Internet,
       internet, ip, IpAddress, Ipv4, Ipv6, Localhost, LocalPart, mac,
-      MacAddress, NetworkInterface, on, Online, online, Allocatable,
+      MacAddress, NetworkInterface, on, online, Allocatable,
       Port, Protocolic, Quic, serve, Service, subnet, Tcp, tcp, Udp, udp }
+
+// `Online` is exported as its type alone. Its companion is a capability, an `Online` itself,
+// and a forwarder to it would be a top-level definition which retains one, which capture
+// checking does not allow. The companion's given is found through the alias as before.
+type Online = urticose.Online
 
 package internetAccess:
   export urticose.internetAccess.{offline, online}

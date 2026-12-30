@@ -93,7 +93,7 @@ object Oracle:
   def provenance(using scala.quoted.Quotes): scala.quoted.Expr[String] =
     scala.quoted.Expr("the tool")
 
-object Tests extends Suite("compiler", m"Anthology Tests"):
+object Tests extends Suite("compiler", m"Anthology Tests") uses soundness.threads:
   def run(): Unit =
     test(m"A single-type-argument Scalac targets the classfile universe"):
       val scalac: Scalac[3.6, Universe.Classfile] = Scalac[3.6](Nil)

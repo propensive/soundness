@@ -104,7 +104,7 @@ object Upgrades:
   def build(using resident: Resident): Text = resident.buildId.show
   def acknowledge(): Unit = Upgrade.acknowledge()
 
-object Tests extends Suite("daemon", m"Ethereal Tests"):
+object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
   def run(): Unit =
     supervise:
 

@@ -42,7 +42,7 @@ import strategies.throwUnsafely
 
 // `supervise` lends a `Monitor` to its block, and a task captures the monitor it was started
 // under, so capture checking keeps every task within its supervisor.
-object CaptureTests extends Suite("concurrency-capture", m"Task confinement tests"):
+object CaptureTests extends Suite("concurrency-capture", m"Task confinement tests") uses soundness.threads:
   def run(): Unit =
     test(m"a task cannot outlive its supervisor"):
       demilitarize:

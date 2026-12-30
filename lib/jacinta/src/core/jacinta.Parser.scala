@@ -2670,7 +2670,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     raw.asMatchable match
       case value: Long                           => value
-      case value: Double                         => value.toLong
+      case value: Double                         => (value: Double).toLong
       case value: Int                            => Bcd.bcdIntToDouble(value).toLong
       case value: scala.Array[Double] @unchecked => Bcd.adopt(value).toLong.or(0L)
       // unreachable: only number forms are produced
@@ -2779,7 +2779,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     raw.asMatchable match
       case value: Double                         => value
-      case value: Long                           => value.toDouble
+      case value: Long                           => (value: Long).toDouble
       case value: Int                            => Bcd.bcdIntToDouble(value)
       case value: scala.Array[Double] @unchecked => Bcd.adopt(value).toDouble
       // unreachable: only number forms are produced
