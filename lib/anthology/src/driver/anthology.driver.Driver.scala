@@ -90,6 +90,80 @@ object Driver:
   private val none: Array[Object] = new Array[Object](0)
   private def box(value: Int): Object = Integer.valueOf(value).nn
 
+  // A diagnostic as it is sent. The message with its semantic markup, and the bolt code, are
+  // not part of the compiler's public interface to a diagnostic, so they are read here, where
+  // the diagnostic's own class is known, and sent as strings. `name` gives the name a source
+  // is to be called by, for the path the compiler has of it.
+  def noticed(diagnostic: Diagnostic, name: String => String)(using Context): Array[Object] =
+    val position = diagnostic.position.orElse(null)
+
+    // The source's `path` is the name it was given, whole; its `name` is only the part after
+    // the last slash, which two sources of one compilation may share.
+    val file: String =
+      if position == null then "unknown" else name(position.source.nn.path.nn)
+
+    val span: Array[Object] = if position == null then none else some(extent(position))
+
+    // Under `-Zsemantic-diagnostics`, the raw message carries in-band semantic markers,
+    // which the `message` accessor strips.
+    val raw: String = diagnostic.msg.message
+    val markup: Array[Object] = if raw.indexOf('') >= 0 then some(raw) else none
+
+    Array[Object]
+      ( "Noticed",
+        Array[Object]
+          ( box(diagnostic.level), file, diagnostic.message, span, markup, code(diagnostic),
+            related(diagnostic, name), fixes(diagnostic, name) ) )
+
+  private def extent(position: dtdi.SourcePosition): Array[Object] =
+    Array[Object]
+      ( box(position.startLine), box(position.startColumn), box(position.endLine),
+        box(position.endColumn) )
+
+  // The other places a diagnostic concerns: where the name it could not make sense of was
+  // defined, say. A compiler from before diagnostics had them has no method to ask.
+  private def related(diagnostic: Diagnostic, name: String => String): Array[Object] =
+    try
+      val places = diagnostic.diagnosticRelatedInformation.nn
+
+      Array.tabulate[Object](places.size): index =>
+        val place = places.get(index).nn
+        val position = place.position.nn
+        val source = position.source
+
+        Array[Object]
+          ( if source == null then "unknown" else name(source.path.nn),
+            if source == null then none else some(extent(position)),
+            place.message.nn )
+    catch case _: LinkageError => none
+
+  // The edits which the compiler says would mend what it reports, each with the number and
+  // the title of the fix it is part of. An edit with no place in a source is left out, since
+  // it could not be made; and a message which fails to say what its actions are has none.
+  private def fixes(diagnostic: Diagnostic, name: String => String)(using Context)
+  :   Array[Object] =
+
+    try
+      diagnostic.msg.actions.zipWithIndex.flatMap: (action, index) =>
+        action.patches.filter(_.srcPos.exists).map: patch =>
+          Array[Object]
+            ( box(index), action.title, name(patch.srcPos.source.path.nn),
+              extent(patch.srcPos), patch.replacement )
+
+      . toArray[Object]
+    catch
+      case _: LinkageError => none
+      case _: Exception    => none
+
+  // Under `-Zbolt-codes`, Proscala gives an error or a warning a bolt code, which it writes
+  // in the heading of its own report rather than in the message. A compiler which is not
+  // Proscala has no `BoltCodes` to ask.
+  private def code(diagnostic: Diagnostic)(using Context): Array[Object] =
+    try
+      if !BoltCodes.enabled || !BoltCodes.applies(diagnostic.level, diagnostic.msg) then none
+      else some(BoltCodes.code(diagnostic.msg))
+    catch case _: LinkageError => none
+
 class Driver()
 extends dtd.Driver, juf.BiFunction[Object, juf.Function[Object, Object], Object]:
   private var arguments: Array[String] = new Array[String](0)
@@ -188,84 +262,11 @@ extends dtd.Driver, juf.BiFunction[Object, juf.Function[Object, Object], Object]
     val directory = output
     if directory == null then new Array[Object](0) else walk(directory, "").toArray
 
-  // Relays each diagnostic. The message with its semantic markup, and the bolt code, are
-  // not part of the compiler's public interface to a diagnostic, so they are read here, where
-  // the diagnostic's own class is known, and sent as strings.
+  // Relays each diagnostic, as `Driver.noticed` encodes it.
   private class Relay(signal: juf.Function[Object, Object])
   extends Reporter, UniqueMessagePositions, HideNonSensicalMessages:
     def doReport(diagnostic: Diagnostic)(using Context): Unit =
-      val position = diagnostic.position.orElse(null)
-
-      // The source's `path` is the name it was given, whole; its `name` is only the part after
-      // the last slash, which two sources of one compilation may share.
-      val file: String = if position == null then "unknown" else position.source.nn.path.nn
-
-      val span: Array[Object] =
-        if position == null then Driver.none else
-          Driver.some
-            ( Array[Object]
-                ( Driver.box(position.startLine), Driver.box(position.startColumn),
-                  Driver.box(position.endLine), Driver.box(position.endColumn) ) )
-
-      // Under `-Zsemantic-diagnostics`, the raw message carries in-band semantic markers,
-      // which the `message` accessor strips.
-      val raw: String = diagnostic.msg.message
-      val markup: Array[Object] = if raw.indexOf('') >= 0 then Driver.some(raw) else Driver.none
-
-      signal.apply
-        ( Array[Object]
-            ( "Noticed",
-              Array[Object]
-                ( Driver.box(diagnostic.level), file, diagnostic.message, span, markup,
-                  code(diagnostic), related(diagnostic), fixes(diagnostic) ) ) )
-
-    private def extent(position: dtdi.SourcePosition): Array[Object] =
-      Array[Object]
-        ( Driver.box(position.startLine), Driver.box(position.startColumn),
-          Driver.box(position.endLine), Driver.box(position.endColumn) )
-
-    // The other places a diagnostic concerns: where the name it could not make sense of was
-    // defined, say. A compiler from before diagnostics had them has no method to ask.
-    private def related(diagnostic: Diagnostic): Array[Object] =
-      try
-        val places = diagnostic.diagnosticRelatedInformation.nn
-
-        Array.tabulate[Object](places.size): index =>
-          val place = places.get(index).nn
-          val position = place.position.nn
-          val source = position.source
-
-          Array[Object]
-            ( if source == null then "unknown" else source.path.nn,
-              if source == null then Driver.none else Driver.some(extent(position)),
-              place.message.nn )
-      catch case _: LinkageError => Driver.none
-
-    // The edits which the compiler says would mend what it reports, each with the number and
-    // the title of the fix it is part of. An edit with no place in a source is left out, since
-    // it could not be made; and a message which fails to say what its actions are has none.
-    private def fixes(diagnostic: Diagnostic)(using Context): Array[Object] =
-      try
-        diagnostic.msg.actions.zipWithIndex.flatMap: (action, index) =>
-          action.patches.filter(_.srcPos.exists).map: patch =>
-            Array[Object]
-              ( Driver.box(index), action.title, patch.srcPos.source.path.nn,
-                extent(patch.srcPos), patch.replacement )
-
-        . toArray[Object]
-      catch
-        case _: LinkageError => Driver.none
-        case _: Exception    => Driver.none
-
-    // Under `-Zbolt-codes`, Proscala gives an error or a warning a bolt code, which it writes
-    // in the heading of its own report rather than in the message. A compiler which is not
-    // Proscala has no `BoltCodes` to ask.
-    private def code(diagnostic: Diagnostic)(using Context): Array[Object] =
-      try
-        if !BoltCodes.enabled || !BoltCodes.applies(diagnostic.level, diagnostic.msg)
-        then Driver.none
-        else Driver.some(BoltCodes.code(diagnostic.msg))
-      catch case _: LinkageError => Driver.none
+      signal.apply(Driver.noticed(diagnostic, path => path))
 
   // Relays progress as a whole percentage, when it has changed, and asks at every step
   // whether the compilation is still wanted.

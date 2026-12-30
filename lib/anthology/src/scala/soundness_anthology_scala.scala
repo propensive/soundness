@@ -34,8 +34,8 @@ package soundness
 
 export
   anthology
-  . { compilation, compile, CompileFlag, JavaVersion, LanguageFeature, Scalac, scalacEdges,
-      Unused, UnusedFeature, WarningFlag }
+  . { compilation, compile, CompileFlag, interaction, JavaVersion, LanguageFeature, Scalac,
+      scalacEdges, Unused, UnusedFeature, WarningFlag }
 
 package scalacOptions:
   export anthology.scalacOptions.*

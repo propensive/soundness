@@ -35,6 +35,7 @@ package anthology.driver
 import java.util.function as juf
 
 import dotty.tools.dotc as dtd
+import dotty.tools.dotc.ast.untpd
 import dotty.tools.dotc.core.Contexts.Context
 
 // What reads a session's trees for a tool whose compiler is loaded in layers
@@ -53,6 +54,18 @@ abstract class Analysis extends juf.BiFunction[Object, Object, Object]:
   // context its compilations have added to. They are good on the calling thread, until the
   // session's next crash replaces them, so nothing of them is kept from one call to the next.
   def answer(compiler: dtd.Compiler, context: Context, request: Array[Byte]): Array[Byte]
+
+  // Answers a request about an interactive session (`anthology.Scalac.Interactive#analyse`),
+  // on the session's thread: its typed trees, and the contexts they are read under, are the
+  // session's to give, and are good until its next run. An analysis which is not written for
+  // an interactive session has nothing to say of one.
+  def ask(session: Interactive, request: Array[Byte]): Array[Byte] =
+    throw UnsupportedOperationException("anthology: the analysis does not answer for a session")
+
+  // The tree an interactive session is to type in place of the one it parsed of the source
+  // `name`: a part which does not compile can be replaced by something of a known type, and
+  // the rest typed as if it did. It is asked on the session's thread, before each run.
+  def replace(name: String, tree: untpd.Tree)(using Context): untpd.Tree = tree
 
   final def apply(driver: Object | Null, request: Object | Null): Object =
     (driver, request) match

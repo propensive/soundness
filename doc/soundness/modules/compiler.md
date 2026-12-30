@@ -129,6 +129,34 @@ supervise:
 with the compiler's own values, as [typechecked highlighting](syntax-highlighting.md) does
 with a session's front end.
 
+### An interactive session
+
+An editor wants a source typed again at every edit, and wants nothing emitted. An interactive
+session keeps a compiler for a module which is being edited: it types one source at a time,
+keeps the typed tree of each, and finds a source it has not typed when another refers to what
+it defines. The module's sources are named when the session is opened, each with its text if
+it is open in the editor, and otherwise read from disk.
+
+```scala
+val lear = t"class Lear:\n  def daughters: Int = 3\n"
+val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
+val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
+
+compiler.on(classpath).interactive(play).session:
+  interaction.typecheck(t"fool.scala", fool)
+```
+
+`typecheck` gives a `Scalac.Interactive.Outcome`: `Finished`, with the compiler's notices of
+the source; `Cancelled`; or `Failed`. The compiler has a thread of its own, and a run is
+stopped from another through the session's `canceller`, as an editor does when the next edit
+arrives before the last was typed. A run which did not finish keeps nothing, so the session
+still has the source as it last typed it. `parse` reports a text's syntax errors without
+typing it, and does not wait for a run.
+
+What reads the typed trees is the tool's analysis, where the compiler is loaded in layers,
+which `interaction.analyse` asks in bytes; or the tool itself, under `Scalac.Loading.Shared`,
+through `interaction.driver`.
+
 ### Universes
 
 A compilation emits one intermediate representation, and that choice decides which library

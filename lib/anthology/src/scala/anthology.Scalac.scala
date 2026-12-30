@@ -125,6 +125,18 @@ object Scalac:
     private def instantiate(constructor: jlr.Constructor[?]): ScalacChannel =
       ScalacChannel(Universal.cast[ScalacChannel.Function](constructor.newInstance()), Unset)
 
+    // The interactive driver of the classloader a driver is in, and one of them made, with the
+    // analysis it is to ask, if there is one.
+    private def interactor(classloader: ClassLoader): jlr.Constructor[?] =
+      val driver: Class[?] = classloader.loadClass("anthology.driver.Interactive").nn
+      driver.getDeclaredConstructor(classOf[Object]).nn
+
+    private def interact(constructor: jlr.Constructor[?], analysis: Object | Null)
+    :   InteractiveChannel =
+
+      InteractiveChannel
+        ( Universal.cast[InteractiveChannel.Function](constructor.newInstance(analysis)), Unset )
+
     // A classloader the driver cannot be linked in, or a class the compiler needs and its
     // classloader does not have, is a compiler which cannot be used.
     private inline def linked[result](inline block: result)(using Tactic[Compiler.Error])
@@ -180,10 +192,16 @@ object Scalac:
 
       private[anthology] lazy val driver: jlr.Constructor[?] = constructor(classloader)
 
+      private[anthology] lazy val interactive: jlr.Constructor[?] =
+        interactor(classloader.java)
+
       def version: Text = Scalac.version
 
       private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel =
         linked(instantiate(driver))
+
+      private[anthology] def interactive()(using Tactic[Compiler.Error]): InteractiveChannel =
+        linked(interact(interactive, null))
 
     // The compiler Anthology is linked against, as it is, in Anthology's own classloader. Its
     // macros and plugins are found in the tool before they are found on the classpath. Only a
@@ -195,9 +213,18 @@ object Scalac:
         val driver = new anthology.driver.Driver()
         ScalacChannel(driver, driver)
 
+      private[anthology] def interactive()(using Tactic[Compiler.Error]): InteractiveChannel =
+        val driver = new anthology.driver.Interactive(null)
+        InteractiveChannel(driver, driver)
+
     private final class Supplied(driver: jlr.Constructor[?], val version: Text) extends Loading:
       private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel =
         linked(instantiate(driver))
+
+      // The interactive driver is of the driver's own classloader. A compiler it cannot be
+      // linked against, one which keeps no run's outcome, cannot be used for a session.
+      private[anthology] def interactive()(using Tactic[Compiler.Error]): InteractiveChannel =
+        linked(interact(interactor(driver.getDeclaringClass.nn.getClassLoader.nn), null))
 
     // `Own`'s compiler, with an analysis of the tool's made for each driver.
     private final class Layered(reader: jlr.Constructor[?]) extends Loading:
@@ -210,9 +237,13 @@ object Scalac:
               Unset,
               Universal.cast[juf.BiFunction[Object, Object, Object]](reader.newInstance()) )
 
+      private[anthology] def interactive()(using Tactic[Compiler.Error]): InteractiveChannel =
+        linked(interact(Own.interactive, Universal.cast[Object](reader.newInstance())))
+
   sealed trait Loading:
     def version: Text
     private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel
+    private[anthology] def interactive()(using Tactic[Compiler.Error]): InteractiveChannel
 
   // Preserves the single-type-argument call form, `Scalac[3.6](options)`, which targets the
   // classfile universe.
@@ -237,7 +268,16 @@ object Scalac:
   // `scalac.on(classpath).session`, which retains the classpath's loaded symbol table
   // across the session's compiles.
   case class Setup[version <: Versions, universe <: Universe]
-    ( scalac: Scalac[version, universe], classpath: LocalClasspath )
+    ( scalac: Scalac[version, universe], classpath: LocalClasspath ):
+
+    // The target of an interactive session, `scalac.on(classpath).interactive(sources).session`:
+    // `sources` are the sources of the module being edited, by name, each with its text if it
+    // is open in an editor, and without if it is a file to be read from disk when another
+    // source refers to what it defines.
+    def interactive(sources: Map[Text, Optional[Text]])
+    :   Scalac.Interactive.Setup[version, universe] =
+
+      Scalac.Interactive.Setup(scalac, classpath, sources)
 
   // ScalacSession → Scalac.Session
   object Session:
@@ -335,6 +375,120 @@ object Scalac:
       catch case error: Throwable => process.crash(error)
 
       process
+
+  object Interactive:
+    // How a run ended: with what the compiler reported of the source, if it finished, in
+    // which case the session has the source as it was typed; stopped by a `Canceller`; or
+    // failed, with what the compiler said of why. Unless it finished, the session has the
+    // source as it was before.
+    enum Outcome derives Discernible:
+      case Finished(notices: List[Compiler.Notice])
+      case Cancelled
+      case Failed(message: Text)
+
+    // What stops the run in progress. It is a value apart from the session, and no capability:
+    // the thread which reads an editor's next edit holds it, while another's `typecheck` has
+    // the session.
+    final class Canceller private[anthology] (channel: InteractiveChannel):
+      // Whether a run was in progress, or about to begin, and has been told to stop.
+      def cancel(): Boolean = channel.cancel()
+
+    object Setup:
+      given sessional: [version <: Versions, universe <: Universe]
+      =>  ( system:   System,
+            emission: Universe.Emission[universe],
+            tactic:   Tactic[Compiler.Error],
+            loggable: (Compiler.Event is Loggable)^,
+            loading:  Loading )
+      =>  ( Sessional[version, universe]^{tactic, loggable, scala.caps.any} ) =
+
+        Sessional()
+
+    case class Setup[version <: Versions, universe <: Universe]
+      ( scalac:    Scalac[version, universe],
+        classpath: LocalClasspath,
+        sources:   Map[Text, Optional[Text]] )
+
+    // A named instance class, as `Scalac.Sessional` is.
+    class Sessional[version <: Versions, universe <: Universe]
+      ( using system:   System,
+              emission: Universe.Emission[universe],
+              tactic:   Tactic[Compiler.Error],
+              loggable: (Compiler.Event is Loggable)^,
+              loading:  Loading )
+    extends aperture.Sessional:
+      type Self = Setup[version, universe]
+      type Result = Scalac.Interactive
+
+      // The session has a thread of its own, which is ended with the block.
+      def session[result](target: Self)(lambda: (session: Result^) ?=> result): result =
+        val session: Scalac.Interactive^ =
+          Scalac.Interactive
+            ( target.classpath(),
+              emission.flags + target.scalac.commandLineArguments,
+              target.sources )
+
+        try lambda(using session) finally session.shut()
+
+  // An interactive session: a compiler which is kept, for a module which is being edited, and
+  // types one source at a time. It keeps the typed tree of each source it has typed, so a
+  // source is typed against the others as they were last typed, and a source of the module
+  // which has not been typed is read from disk when another refers to what it defines. Nothing
+  // is emitted: the compiler stops when a source is typed.
+  //
+  // The compiler has a thread of its own, with a stack deep enough to type on, and `typecheck`
+  // waits for it. A run is stopped from another thread through the `canceller`, and then, or if
+  // it fails, the session has the source as it was. `parse` does not wait for a run.
+  //
+  // What reads the typed trees is the tool's analysis, of a compiler loaded in layers
+  // (`Loading.layered`), which `analyse` asks; or, where the compiler is in Anthology's own
+  // classloader (`Loading.Shared`), the tool itself, through the `driver`.
+  class Interactive private[anthology]
+    ( classpath: Text, options: List[Text], sources: Map[Text, Optional[Text]] )
+    ( using loggable: (Compiler.Event is Loggable)^,
+            tactic:   Tactic[Compiler.Error],
+            loading:  Loading )
+  extends caps.ExclusiveCapability, caps.Stateful:
+
+    private val arguments: List[Text] = List(t"-classpath", classpath) + options
+    private val channel: InteractiveChannel = loading.interactive()
+
+    Log.info(Compiler.Event.Running(arguments))
+
+    if !channel.open(arguments, sources.to[List].map(InteractiveChannel.Source(_, _)))
+    then abort(Compiler.Error())
+
+    // What another thread holds to stop a run of this session.
+    val canceller: Scalac.Interactive.Canceller = Scalac.Interactive.Canceller(channel)
+
+    // What the parser reports of `text`, as the source `name`. Nothing is typed and nothing is
+    // kept, and it does not wait for a run which is in progress.
+    def parse(name: Text, text: Text): List[Compiler.Notice] = channel.parse(name, text)
+
+    // Types `text` as the source `name`, against the module's other sources as they were last
+    // typed, or as they are on disk.
+    update def typecheck(name: Text, text: Text): Scalac.Interactive.Outcome =
+      channel.typecheck(name, text)
+
+    // Forgets the source `name` as it was last typed. A source which is a file is typed again
+    // as it is on disk, which is what the other sources then see of it, and the outcome is
+    // that run's; a source which is no file is forgotten, and there is no run.
+    update def close(name: Text): Optional[Scalac.Interactive.Outcome] = channel.close(name)
+
+    // Asks the tool's analysis about the session as it stands, on the session's thread, and
+    // gives its answer: both are bytes, whose meaning is the tool's. There is an analysis only
+    // for a session whose compiler is loaded in layers (`Loading.layered`), and what it throws
+    // is thrown through the call.
+    update def analyse(request: Data): Data = channel.ask(request)
+
+    // The session's driver, whose methods give the compiler's own values: the typed tree of a
+    // source, a text parsed, a tree typed at a place. It is of the classes Anthology is linked
+    // against, so there is one only for a session whose compiler is in Anthology's own
+    // classloader (`Loading.Shared`).
+    def driver: anthology.driver.Interactive =
+      channel.local.lay(abort(Compiler.Error()))(identity)
+
+    private[anthology] def shut(): Unit = channel.shut()
 
   // A named instance class rather than an anonymous given: an anonymous subclass would
   // freshen the capability types in its inferred `Result` member.
