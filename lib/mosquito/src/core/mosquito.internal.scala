@@ -46,6 +46,43 @@ import vacuous.*
 import murmuration.to
 
 object internal:
+  // Whether an operation on elements of types `a` and `b` which gives an `r` is handed to
+  // one of the vector loops in `Kernels`: only where `performanceTuning.simdLinearAlgebra` is
+  // in scope, and all three types are `Double`. It is decided where the operation is written,
+  // so that an operation which is not handed over is compiled exactly as it was.
+  private[mosquito] inline def accelerated[a, b, r]: Boolean = summonFrom:
+    case _: Vector.Simd =>
+      summonFrom:
+        case _: (`a` =:= Double) =>
+          summonFrom:
+            case _: (`b` =:= Double) =>
+              summonFrom:
+                case _: (Double =:= `r`) => true
+                case _                   => false
+
+            case _ =>
+              false
+
+        case _ =>
+          false
+
+    case _ =>
+      false
+
+  // A vector loop adds in another order, which must have been permitted.
+  private[mosquito] inline def permitted(): Unit = summonFrom:
+    case _: phalanx.Reassociation =>
+      ()
+
+    case _ =>
+      error
+        ( "mosquito: with performanceTuning.simdLinearAlgebra, a sum of doubles is made a " +
+          "vector at a time, and may differ in its last digits from the sum made an element " +
+          "at a time; import simdPermits.permitReassociation to permit that" )
+
+  private[mosquito] inline def doubles[a](array: Array[a]^{}): Array[Double]^{} =
+    summonInline[a =:= Double].substituteCo[[item] =>> Array[item]^{}](array)
+
   // Element arithmetic for the inline instances below, dispatched as symbolism's operators
   // are: an `AddOp` (quantitative's macro-generated, unit-checked operations) first, else the
   // `Addable` summoned with its result open — quantitative's is a transparent inline given
@@ -137,6 +174,10 @@ object internal:
     Array.freeze(buffer)
 
   object Vector:
+    // The choice which `performanceTuning.simdLinearAlgebra` makes: that `dot`, `norm` and the
+    // product of a matrix and a vector, of doubles, are computed a vector at a time.
+    final class Simd private[mosquito] ()
+
     given discernible: [value, size <: Int] => (value is Discernible)
     =>  Vector[value, size] is Discernible =
 
@@ -480,22 +521,31 @@ object internal:
               rootable:       multiplicable.Result is Rootable[2] to left )
     :   left =
 
-      var sum: multiplicable.Result =
-        times[left, left, multiplicable.Result]
-          ( left.data.readUnchecked(0), left.data.readUnchecked(0) )
+      def sequential: left =
+        var sum: multiplicable.Result =
+          times[left, left, multiplicable.Result]
+            ( left.data.readUnchecked(0), left.data.readUnchecked(0) )
 
-      var i = 1
+        var i = 1
 
-      while i < left.data.length do
-        val x = left.data.readUnchecked(i)
+        while i < left.data.length do
+          val x = left.data.readUnchecked(i)
 
-        sum =
-          plus[multiplicable.Result, multiplicable.Result, multiplicable.Result]
-            ( sum, times[left, left, multiplicable.Result](x, x) )
+          sum =
+            plus[multiplicable.Result, multiplicable.Result, multiplicable.Result]
+              ( sum, times[left, left, multiplicable.Result](x, x) )
 
-        i += 1
+          i += 1
 
-      sum.sqrt
+        sum.sqrt
+
+      inline if accelerated[left, left, left] then
+        permitted()
+
+        if left.data.length < Kernels.least then sequential
+        else summonInline[Double =:= left](Kernels.norm(doubles[left](left.data)))
+      else
+        sequential
 
 
     // Inline with an inline lambda: the function is applied in the loop body, not through a
@@ -540,20 +590,31 @@ object internal:
               equality: addable.Result =:= multiply.Result )
     :   multiply.Result =
 
-      var sum: multiply.Result =
-        times[left, right, multiply.Result](left.data.readUnchecked(0), right.data.readUnchecked(0))
+      def sequential: multiply.Result =
+        var sum: multiply.Result =
+          times[left, right, multiply.Result]
+            ( left.data.readUnchecked(0), right.data.readUnchecked(0) )
 
-      var i = 1
+        var i = 1
 
-      while i < size.value do
-        sum =
-          plus[multiply.Result, multiply.Result, multiply.Result]
-            ( sum,
-              times[left, right, multiply.Result]
-                ( left.data.readUnchecked(i), right.data.readUnchecked(i) ) )
+        while i < size.value do
+          sum =
+            plus[multiply.Result, multiply.Result, multiply.Result]
+              ( sum,
+                times[left, right, multiply.Result]
+                  ( left.data.readUnchecked(i), right.data.readUnchecked(i) ) )
 
-        i += 1
+          i += 1
 
-      sum
+        sum
+
+      inline if accelerated[left, right, multiply.Result] then
+        permitted()
+
+        if size.value < Kernels.least then sequential else
+          summonInline[Double =:= multiply.Result]
+            ( Kernels.dot(doubles[left](left.data), doubles[right](right.data)) )
+      else
+        sequential
 
   class Vector[value, size <: Int](val data: Array[value]^{})

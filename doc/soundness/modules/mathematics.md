@@ -213,6 +213,28 @@ Out.println(Matrix[2, 2]((3.0, 0.0), (0.0, 4.0)).frobeniusNorm.inspect)
 Out.println(Matrix[2, 2]((2.0, 1.0), (1.0, 2.0)).eigenvalues.let(_.inspect).or(t"none"))
 ```
 
+### Sums made a vector at a time
+
+`dot`, `norm` and the product of a matrix and a vector each add up a run of products. A
+processor can make several of those additions at once, with its vector instructions, but only
+by adding in another order than the elements stand in, which can change the last digits of a
+sum of `Double`s. So it is done only where it is asked for, with two imports: one which
+chooses it, and the [permit](simd.md) for a sum to be reordered.
+
+```scala
+def similarity(left: Vector[Double, 512], right: Vector[Double, 512]): Double =
+  import performanceTuning.simdLinearAlgebra
+  import simdPermits.permitReassociation
+
+  left.dot(right)/(left.norm*right.norm)
+```
+
+It is worth asking for on long vectors and wide matrices, where it roughly halves the time
+these three operations take. A sum of fewer than sixteen products gains nothing from it, and
+is still made an element at a time. Only `Double`s are computed this way: every other element
+type, and every other operation, is as it was. With the first import and without the second, one of the three operations on `Double`s
+does not compile, and the error names the permit.
+
 ### Elements that are not numbers
 
 Nothing above requires the entries to be `Double`s. Vectors and matrices are generic in their

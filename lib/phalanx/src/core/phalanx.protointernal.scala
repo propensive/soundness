@@ -3343,8 +3343,8 @@ object protointernal:
                       ${within('lent.untyped, Unset, '{0}, '{lent.length})}
                     }
 
-          // A window of bytes, which `region.simd(range)` makes, gives its array, offset and
-          // length directly too.
+          // A window, which `region.simd(range)` makes, gives its array, offset and length
+          // directly too.
           def windowed: Boolean =
             strip(binder.instance).symbol.lay(false): symbol =>
               symbol.name.s == "vectorizable" &&
@@ -3354,13 +3354,15 @@ object protointernal:
           def window: Expr[result] =
             // The window captures the region it reads, which cannot be named here: `open` binds
             // it, and gives its array, offset and length to a lambda which is inlined away.
-            val collection: Expr[phalanx.internal.Window.Reading^] =
-              binder.collection.narrow[phalanx.internal.Window.Reading^].expr
+            protointernal.element(binder.kind).absolve match
+              case '[type form <: AnyVal; form] =>
+                val collection: Expr[phalanx.internal.Window.Reading[form]^] =
+                  binder.collection.narrow[phalanx.internal.Window.Reading[form]^].expr
 
-            ' {
-                phalanx.internal.Window.open[result]($collection): (lent, start, size) =>
-                  ${within('lent.untyped, Unset, 'start, 'size)}
-              }
+                ' {
+                    phalanx.internal.Window.open[form, result]($collection):
+                      (lent, start, size) => ${within('lent.untyped, Unset, 'start, 'size)}
+                  }
 
           def reading: Expr[result] =
             if primitive(binder.instance, "phalanx.Vectorizable".tt) then direct(false)

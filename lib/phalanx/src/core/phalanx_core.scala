@@ -34,7 +34,6 @@ package phalanx
 
 import scala.compiletime.summonFrom
 
-import anticipation.*
 import denominative.*
 import prepositional.*
 import zephyrine.*
@@ -72,27 +71,29 @@ extension [collection](inline source: collection^)
       case _ =>
         phalanx.internal.binding[collection, element, result](source, vectorizable, backend)(body)
 
-// The binder for a window of bytes which has been lent: a `Region` with the interval of it
-// which may be read, as a cursor, a stream or a duct lends. The window is one more kind of
+// The binder for a window which has been lent: a `Region` with the interval of it which may
+// be read, as a cursor, a stream or a duct lends of bytes, and as `Region.spanning` makes of
+// an array of any primitive type, or of a stretch of one. The window is one more kind of
 // collection, which a loop can read and cannot store into.
-extension (region: Region[Data]^{scala.caps.any.rd})
+extension [element <: AnyVal](region: Region[Array[element]^{}]^{scala.caps.any.rd})
   transparent inline def simd[result](range: Interval in region.type)
     ( using inline backend: Simd.Backend )
-    ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )
+    ( inline body: phalanx.internal.Scope ?=> Lane[element] => result )
   :   Any =
 
-    phalanx.internal.Window.Reading(region)(range).simd[Byte, result](body)
+    phalanx.internal.Window.Reading[element](region)(range).simd[element, result](body)
 
-// The binder for a window of bytes which has been lent to be written: a `Slate` with the
-// interval of it which may be, as a duct is given for its output. A loop can store into it.
-extension (slate: Slate[Data])
+// The binder for a window which has been lent to be written: a `Slate` with the interval of
+// it which may be, as a duct is given for its output, and as `Slate.spanning` makes of an
+// array of any primitive type, or of a stretch of one. A loop can store into it.
+extension [element <: AnyVal](slate: Slate[Array[element]^{}])
   @targetName("simdSlate")
   transparent inline def simd[result](space: Interval in slate.type)
     ( using inline backend: Simd.Backend )
-    ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )
+    ( inline body: phalanx.internal.Scope ?=> Lane[element] => result )
   :   Any =
 
-    phalanx.internal.Window.Writing(slate)(space).simd[Byte, result](body)
+    phalanx.internal.Window.Writing[element](slate)(space).simd[element, result](body)
 
 // A duct made from a lambda: a stage of a stream, each element of whose output is what the
 // lambda makes of the element at the same place in its input. The lambda is read as a loop

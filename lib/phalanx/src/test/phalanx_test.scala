@@ -2184,6 +2184,61 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             expected(size)(index => if one(index) < 0 then -one(index) else one(index))
       . assert(_ == List())
 
+      // A stretch of an array of numbers, as a row of a matrix which is held as one array.
+      def number(index: Int): Double = ((index*37 + 11)%64).toDouble
+
+      test(m"A loop over a stretch of an array of doubles"):
+        failures: size =>
+          import simdPermits.permitReassociation
+          val doubles: Array[Double]^{} = Array.tabulate(size + 10)(number(_))
+
+          def total(index: Int, sum: Double): Double =
+            if index >= size + 3 then sum else total(index + 1, sum + number(index))
+
+          Region.spanning[Double, Double](doubles, 3, size + 3): region =>
+            range => region.simd(range)(_.total)
+          . coincides(total(3, 0.0))
+      . assert(_ == List())
+
+      test(m"Two rows of one array are multiplied together"):
+        failures: size =>
+          import simdPermits.permitReassociation
+          val doubles: Array[Double]^{} = Array.tabulate(size*2)(number(_))
+
+          def total(index: Int, sum: Double): Double =
+            if index >= size then sum
+            else total(index + 1, sum + number(index)*number(size + index))
+
+          Region.spanning[Double, Double](doubles, 0, size): first =>
+            left =>
+              Region.spanning[Double, Double](doubles, size, size*2): second =>
+                right => first.simd(left)(x => second.simd(right)(y => (x*y).total))
+          . coincides(total(0, 0.0))
+      . assert(_ == List())
+
+      test(m"A stretch which is asked for past the end of its array is cut short"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(index => index%5)
+
+          Region.spanning[Int, Int](ints, -4, size + 9): region =>
+            range => region.simd(range)(int => (int == int).count)
+          . ==(size)
+      . assert(_ == List())
+
+      test(m"A loop stores into a stretch of an array of doubles and no more of it"):
+        failures: size =>
+          val doubles: Array[Double]^ = Array.allocate[Double](size + 6)
+          val source: Array[Double]^{} = Array.tabulate(size)(number(_))
+
+          Slate.spanning[Double, Unit](doubles, 2, size + 2): slate =>
+            space => source.simd(x => slate.simd(space)(y => y() = x*2.0 + 1.0))
+
+          def stored(index: Int): Double =
+            if index < 2 || index >= size + 2 then 0.0 else number(index - 2)*2.0 + 1.0
+
+          Array.freeze(doubles).to[List] == Array.tabulate(size + 6)(stored(_)).to[List]
+      . assert(_ == List())
+
     suite(m"Ducts"):
       test(m"A duct made from a lambda transforms every element of a stream"):
         partwise: (size, part) =>

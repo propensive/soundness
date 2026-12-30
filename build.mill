@@ -2815,7 +2815,7 @@ object monotonous extends Library:
   object test extends Tests(core, capricious.core)
 
 object mosquito extends Library:
-  object core extends Component(gossamer.core):
+  object core extends Component(gossamer.core, phalanx.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(quantitative.units, core, baroque.core)

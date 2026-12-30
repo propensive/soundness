@@ -346,29 +346,44 @@ object Matrix:
       val rowCount = left.rows
       val lefts = left.elements
 
-      val arr = Array.build[result](rowCount): array =>
-        var row = 0
+      def sequential: Vector[result, rows] =
+        val arr = Array.build[result](rowCount): array =>
+          var row = 0
 
-        while row < rowCount do
-          var sum: result =
-            mosquito.internal.times[element, rightElement, result]
-              ( lefts.readUnchecked(inner*row), right.data.readUnchecked(0) )
+          while row < rowCount do
+            var sum: result =
+              mosquito.internal.times[element, rightElement, result]
+                ( lefts.readUnchecked(inner*row), right.data.readUnchecked(0) )
 
-          var k = 1
+            var k = 1
 
-          while k < inner do
-            sum =
-              mosquito.internal.plus[result, result, result]
-                ( sum,
-                  mosquito.internal.times[element, rightElement, result]
-                    ( lefts.readUnchecked(inner*row + k), right.data.readUnchecked(k) ) )
+            while k < inner do
+              sum =
+                mosquito.internal.plus[result, result, result]
+                  ( sum,
+                    mosquito.internal.times[element, rightElement, result]
+                      ( lefts.readUnchecked(inner*row + k), right.data.readUnchecked(k) ) )
 
-            k += 1
+              k += 1
 
-          array(row) = sum
-          row += 1
+            array(row) = sum
+            row += 1
 
-      new Vector[result, rows](arr)
+        new Vector[result, rows](arr)
+
+      inline if mosquito.internal.accelerated[element, rightElement, result] then
+        mosquito.internal.permitted()
+
+        if inner < Kernels.least then sequential else
+          new Vector[result, rows]
+            ( summonInline[Double =:= result].substituteCo[[item] =>> Array[item]^{}]
+                ( Kernels.apply
+                    ( mosquito.internal.doubles[element](lefts),
+                      rowCount,
+                      inner,
+                      mosquito.internal.doubles[rightElement](right.data) ) ) )
+      else
+        sequential
 
   // The constructors are inline so that the element writes are typed array stores at a call
   // site with a concrete element: inside an ordinary generic method they are boxing

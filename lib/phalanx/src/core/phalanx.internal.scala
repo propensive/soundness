@@ -37,7 +37,6 @@ import denominative.*
 import hypotenuse.*
 import prepositional.*
 import rudiments.*
-import vacuous.*
 import zephyrine.*
 
 object internal:
@@ -292,59 +291,51 @@ object internal:
     // What a loop over a window which was lent to be read needs of it, given to a lambda which
     // is inlined: no lambda is made. The window is bound here, where its type can say that it
     // captures its region; the macro which writes a loop cannot name that.
-    inline def open[result](window: Reading^)
-      ( inline body: (scala.Array[Byte], Int, Int) => result )
+    inline def open[element <: AnyVal, result](window: Reading[element]^)
+      ( inline body: (scala.Array[element], Int, Int) => result )
     :   result =
 
-      body(window.array, window.offset, window.length)
+      window.region.borrow[result](window.range)(body)
 
     object Reading:
-      given vectorizable: Reading is Vectorizable.Contiguous:
-        type Operand = Byte
+      given vectorizable: [element <: AnyVal] => Reading[element] is Vectorizable.Contiguous:
+        type Operand = element
 
-        def lend[result](window: Reading^{scala.caps.any.rd})
-          ( lambda: (scala.Array[Byte], Int, Int) => result )
+        def lend[result](window: Reading[element]^{scala.caps.any.rd})
+          ( lambda: (scala.Array[element], Int, Int) => result )
         :   result =
 
           window.region.borrow[result](window.range)(lambda)
 
     // A window which was lent to be read. It is `Vectorizable` and not `Updatable`: there is
     // nothing to write through.
-    final class Reading(val region: Region[Data]^{scala.caps.any.rd})
-      ( val range: Interval in region.type ):
-
-      // What `lend` gives its lambda, each on its own, so that a loop over a window takes
-      // them directly, with no lambda to make.
-      // The array outlives no borrow of the region here, as a lambda's would not: a loop reads
-      // it where the window was lent, and the binder which makes the window confines it there.
-      def array: scala.Array[Byte] =
-        given Unsafe = Unsafe
-        region.unsafeRaw
-
-      def offset: Int = region.borrow[Int](range): (_, offset, _) => offset
-      def length: Int = region.borrow[Int](range): (_, _, length) => length
+    final class Reading[element <: AnyVal]
+      ( val region: Region[Array[element]^{}]^{scala.caps.any.rd} )
+      ( val range: Interval in region.type )
 
     object Writing:
-      given vectorizable: Writing is Vectorizable.Contiguous:
-        type Operand = Byte
+      given vectorizable: [element <: AnyVal] => Writing[element] is Vectorizable.Contiguous:
+        type Operand = element
 
-        def lend[result](window: Writing^{scala.caps.any.rd})
-          ( lambda: (scala.Array[Byte], Int, Int) => result )
+        def lend[result](window: Writing[element]^{scala.caps.any.rd})
+          ( lambda: (scala.Array[element], Int, Int) => result )
         :   result =
 
           window.slate.borrow[result](window.space)(lambda(_, _, _))
 
-      given updatable: Writing is Updatable:
-        type Operand = Byte
+      given updatable: [element <: AnyVal] => Writing[element] is Updatable:
+        type Operand = element
 
-        def entrust[result](window: Writing^)(lambda: (scala.Array[Byte]^, Int, Int) => result)
+        def entrust[result](window: Writing[element]^)
+          ( lambda: (scala.Array[element]^, Int, Int) => result )
         :   result =
 
           window.slate.borrow[result](window.space)(lambda)
 
     // A window which was lent to be written. A loop may store into it, and may read what is
     // there, which is whatever was left in it.
-    final class Writing(val slate: Slate[Data])(val space: Interval in slate.type)
+    final class Writing[element <: AnyVal](val slate: Slate[Array[element]^{}])
+      ( val space: Interval in slate.type )
 
   // The marker which an inner binder leaves. It holds what the outermost binder needs of it:
   // the collection, its instance, and the lambda.

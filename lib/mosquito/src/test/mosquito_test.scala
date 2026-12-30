@@ -712,6 +712,52 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
         . rank
       . assert(_ == 2)
 
+    suite(m"Sums of doubles made a vector at a time"):
+      // Whole numbers, so that a sum is the same in whatever order it is made.
+      def number(index: Int): Double = ((index*37 + 11)%64).toDouble
+      val long: 100 = 100
+      val u: Vector[Double, 100] = new Vector(Array.tabulate(long)(number(_)))
+      val v: Vector[Double, 100] = new Vector(Array.tabulate(long)(index => number(index + 5)))
+
+      val m: Matrix[Double, 7, 100] =
+        new Matrix(7, long, Array.tabulate(7*long)(index => number(index*3)))
+
+      test(m"A dot product is the same with the tuning as without it"):
+        import performanceTuning.simdLinearAlgebra
+        import simdPermits.permitReassociation
+        u.dot(v)
+      . assert(_.coincides(u.dot(v)))
+
+      test(m"A dot product of short vectors is the same with the tuning"):
+        import performanceTuning.simdLinearAlgebra
+        import simdPermits.permitReassociation
+        Vector(1.0, 2.0, 3.0).dot(Vector(4.0, 5.0, 6.0))
+      . assert(_.coincides(32.0))
+
+      test(m"A norm is the same with the tuning as without it"):
+        import performanceTuning.simdLinearAlgebra
+        import simdPermits.permitReassociation
+        u.norm
+      . assert(_.coincides(u.norm))
+
+      test(m"A matrix times a vector is the same with the tuning as without it"):
+        import performanceTuning.simdLinearAlgebra
+        import simdPermits.permitReassociation
+        (m*u).list
+      . assert(_ == (m*u).list)
+
+      test(m"The tuning leaves a dot product of integers as it was"):
+        import performanceTuning.simdLinearAlgebra
+        Vector(1, 2, 3).dot(Vector(4, 5, 6))
+      . assert(_ == 32)
+
+      test(m"The tuning without the permit to reorder a sum does not compile"):
+        demilitarize:
+          import performanceTuning.simdLinearAlgebra
+          Vector(1.0, 2.0, 3.0).dot(Vector(4.0, 5.0, 6.0))
+        . map(_.message.contains("permitReassociation"))
+      . assert(_ == List(true))
+
     suite(m"Elimination of larger matrices of doubles"):
       val five: Matrix[Double, 5, 5] =
         Matrix[5, 5]
