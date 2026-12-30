@@ -2819,6 +2819,15 @@ object mosquito extends Library:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(quantitative.units, core, baroque.core)
 
+  // The rivals are the Java libraries someone would otherwise reach for: EJML, the usual
+  // pure-Java dense library; Commons Math, the commonest; and JOML, whose matrices are of a
+  // fixed size, for the small cases.
+  object bench extends Benchmarks(core, quantitative.units):
+    def mvnDeps = Seq
+      ( mvn"org.ejml:ejml-ddense:0.46.1",
+        mvn"org.apache.commons:commons-math3:3.6.1",
+        mvn"org.joml:joml:1.10.9" )
+
 object urticose extends Library:
   object core extends Component(distillate.core, gossamer.core, anticipation.net,
       gigantism.derivation):
