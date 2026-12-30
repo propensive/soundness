@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 1940749e85c8f7ec015eb841b6fd72b9
++       Alan başına ayarlardan oluşan bir tablo böyle kurulur: etiketlerin, genişliklerin ve
++       önemli olan başka ne varsa onların katalogları ayrı ayrı oluşturulur ve birbirine örülür; her biri aynı
++       yollarla adreslenir.
+
+@ 0 5 0 12ce3dfe780f49250b4cecdc92614980
++       Bir anahtar türünün kök vekili, örtük kapsamdaki `.derived`'dır; `Catalog#apply` ve
++       `Catalog#tie` onu sağlar, `specifically` ise birini `root` olarak sağlar. Bir vekil üç biçimde
++       kullanılır: bir adres olarak (`Catalog#apply`), bağlamdaki bir katalogdan bir girdi okumak için
++       (`#apply`) ve bir örüntüde çıkarıcı olarak (`#unapply`); `specifically` ve
++       `.brush` yolları kendi `case`'lerinde böyle adlandırır.

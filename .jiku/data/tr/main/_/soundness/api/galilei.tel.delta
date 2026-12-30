@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 1d495c67ef020ef30dceb1faf8cc7dc6
++       Tek bir olgu içeren bir bağlamsal değer, `#dereference`; bir girdiyi okuyan ya da
++       kopyalayan işlemler bunu arka uca iletir. `filesystemOptions.dereferenceSymlinks` bağlantıları
++       izler, `filesystemOptions.preserveSymlinks` ise korur. Bir fonksiyon değil, bir trait'tir;
++       bu yüzden özel bir örnek `given DereferenceSymlinks: def
++       dereference = …` biçiminde yazılır. `entry()`, `copyTo`, `copyInto`, `moveTo`, `moveInto`,
++       `symlinkInto`, `descendants`, `glob`, `hardLinks()` ve `checksum` için gereklidir.
++   entry #dereference   son sembolik bağlantıyı izlemek için `true`, bağlantının kendisi üzerinde işlem yapmak için `false`

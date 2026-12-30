@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ Birinciyi ikinciye dönüştüren kapsamdaki yorumlayıcıdır; bu yüzden sabitlenmez, içe aktarmayla
++ seçilir. `interpreters` paketinde beş tane vardır:
+
+@ 0 6 0 02c72e8efe22ef39097d11affa991909
++ column  Okuduğu
++ row  `posixInterpreter`  `--long` ve `-s` bayrakları
++ row  `posixClusteringInterpreter`  `--long` ve `-s` bayrakları ve `-rA4`'ü `-r -A 4` olarak; değeri kümenin son harfi alır
++ row  `posixGreedyInterpreter`  `posixInterpreter` gibi; bir bayrak, sonraki bayrağa kadarki her sözcüğü değeri olarak alır
++ row  `posixGreedyClusteringInterpreter`  `posixClusteringInterpreter` gibi; bir bayrak, sonraki bayrağa kadarki her sözcüğü değeri olarak alır
++ row  `simpleInterpreter`  her argümanı bir işlenen olarak ve hiç bayrak olmadan
+
+@ 0 8 0 023c41b0326ddb7c1cc362c44da59cab
++ column  Varsayılan
++ column  Anlam
++ row  `name`  zorunlu  `--name` biçimindeki uzun biçim ya da kısa biçim için bir `Char`
++ row  `aliases`  `Nil`  kısa bir `-j` gibi diğer biçimler
++ row  `description`  `Unset`  yardımda ve tamamlamaların yanında gösterilen metin
++ row  `repeatable`  `false`  bayrağın birden çok kez yer alıp alamayacağı
++ row  `variadic`  `false`  bayrağın, sonraki bayrağa kadar kendisini izleyen her sözcüğü alıp almayacağı
++ row  `secret`  `false`  bayrağın tamamlamaların ve yardımın dışında bırakılıp bırakılmayacağı
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ Bir bayrağa iki yolla birden çok değer verilebilir ve bayrak, hangisiyse o olarak bildirilir.
++ `repeatable` bir bayrak her değer için bir kez yer alır ve `--tag a --tag b` örneğindeki gibi her
++ seferinde tek bir sözcük alır. `variadic` bir bayrak, `--files a b c` örneğindeki gibi, sonraki bayrağa
++ ya da bir `--` işaretine kadar kendisini izleyen her sözcüğü alır. İkisi de olmayan bir bayrak, türü onu nasıl okursa okusun, tek bir sözcük alır.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### İşlenenler
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ Bir *işlenen*, ne bir bayrak ne de bir bayrağın değeri olan bir argümandır: `cp`'nin kopyaladığı
++ dosyalar ya da bir test çalıştırıcısının çalıştırması gereken testlerin adları. Bunların hangi sözcükler
++ olduğu, her bayrağın ne aldığına bağlıdır. `run --fail-fast Lear` içinde `Lear` sözcüğü bir işlenendir,
++ çünkü `--fail-fast` bir anahtardır. `run --limit 10 Lear` içinde `10` sözcüğü `--limit`'e
++ aittir, `Lear` ise ait değildir.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ Bir argüman listesi üzerindeki `operands`, bunlardan hiçbir bayrağa ait olmayanları verir:
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ Hem `run --fail-fast Lear Hamlet` hem de `run Lear --limit 10 Hamlet`, `Lear` ile `Hamlet`'i çalıştırır.
++ İşlenenler bayraklardan önce, bayrakların arasında ya da sonrasında durabilir ve bir `--` işaretinden
++ sonraki her sözcük, neyle başlarsa başlasın, bir işlenendir.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ Bir bayrağın değer aldığı ancak okunduktan sonra bilinir, çünkü bir bayrak bir şemada değil, okunduğu
++ yerde bildirilir. Bu yüzden bir komut önce bayraklarını okur, işlenenlerini ise sonra
++ ister. Okunmamış bir bayrak hiçbir şey almaz ve onu izleyen sözcükler
++ işlenendir.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ Her işlenen, konumunu hatırlayan bir `Argument`'tır. Bu nedenle bir
++ [tamamlama](#tab-completions), bir işlenen için de diğer her argüman için yaptığı gibi öneriler
++ sunar; bir bayrağın değeri olan bir sözcük için ise asla sunmaz.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ Bir bayrağın ne aldığına yorumlayıcı karar verir. `posixInterpreter` ve
++ `posixClusteringInterpreter` her bayrağı bildirildiği gibi okur. İki açgözlü yorumlayıcı ise
++ değer alan her bayrağa, nasıl bildirilmiş olursa olsun, sonraki bayrağa kadarki bütün sözcükleri
++ verir; bu da işlenen olarak yalnızca ilk bayraktan önceki sözcükleri, bir anahtardan
++ sonrakileri ve bir `--` işaretinden sonrakileri bırakır.

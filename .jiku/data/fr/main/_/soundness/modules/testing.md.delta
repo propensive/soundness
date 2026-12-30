@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 5 0 0bfd3c6809f288ed09ed2523f06995cd
++ Un `assert` ou un `matches` peut être exécuté plus tard qu'à l'endroit où il est écrit ; le corps
++ de son test doit donc être pur : dans une suite soumise à la vérification des captures, il ne peut
++ pas utiliser une capacité créée en dehors de lui, comme un `Monitor`, un `Online` ou le `Threading`
++ qui démarre une tâche. Un test qui en a besoin se termine par `check`, qui s'exécute là où il est
++ écrit. Une suite dont les tests démarrent des tâches indique aussi quels threads elle utilise, sous
++ la forme `object Tests extends Suite(…) uses soundness.threads`.
+
+@ 0 9 0 075c541b163ed67d028d96dba362bb98
++ Une plateforme est un axe comme un autre. `Backend` a une valeur pour chaque endroit où le corps
++ d'un benchmark peut être exécuté — `Jvm`, `Node`, `NodeWasm` (le moteur WebAssembly de Node),
++ `Wasmtime` et `Native` (un exécutable optimisé de Scala Native) — et un benchmark réparti
++ `over(Axis(Backend))`, ou sur `Axis(Backend)` et un second axe, mesure chaque cellule là où
++ sa plateforme l'indique : sur la JVM de l'appareil, ou sous forme de programme
++ [mis en étapes pour cette plateforme](staging.md) et exécuté sur cette machine. Le corps est une
++ fonction partielle de ses coordonnées, si bien qu'un cas qui n'existe que sur une seule
++ plateforme, comme une bibliothèque rivale construite uniquement pour la JVM, s'écrit comme un cas
++ pour cette plateforme, et ses autres cellules sont omises. Le sont aussi celles d'une plateforme
++ dont le runtime n'est pas installé.
+
+@ 0 2 0 083f11099775218314e88bb7c28d312f
++ N'importe quel type peut être un tel axe : `Backend` en est un parce qu'il a une instance de
++ `Venue`, qui dit, pour chaque valeur, quel rig exécute ses cellules et si ce rig peut s'exécuter ici.

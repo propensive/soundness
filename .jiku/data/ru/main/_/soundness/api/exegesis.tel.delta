@@ -1,26 +1,854 @@
 jiku 2 language
 
-!         The listener runs on the session's reader task, so a method must not await a request
-!         of the same connection: the answer would arrive on the thread it is blocking.
-!     entry .Quiet   the listener which ignores everything
-!     entry .quiet   the given which supplies `Quiet`; in implicit scope
-!     entry #diagnostics   diagnostics the server published for a document, with its version if given
-!     entry #message   a `window/showMessage`, to show the user, with its level
-!     entry #log   a `window/logMessage`, for the editor's log, with its level
-!     entry #trace   a `$/logTrace` message
-!     entry #telemetry   a `telemetry/event`, as raw JSON
-!     entry #progress   a `$/progress` notification: its token and value, as raw JSON
-!     entry #cancel   a `$/cancelRequest`, with the id the server wants canceled
-!     entry #request   a request the server made of its client, answered raw
-!         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
-!         `client/registerCapability` and whatever else a server asks: the set is open, so the
-!         method and parameters are raw and the answer is raw JSON. `Unset`, the default,
-!         answers with JSON `null`, which a server must tolerate for a capability its client
-!         never claimed.
-!     entry #intercept   sees every message first; `true` means it is handled and routed no further
-!         What a proxy uses to relay messages, responses included, rather than act on them; a
-!         normal client leaves the default `false`.
-!   entry .Transit   what a proxy does with a message a hook was shown
+@ 0 32 0 04b75ce007cd602d11d585cc5fe88019
++         То, списком чего является результат `references` и чем могут быть результаты
++         `definition`, `declaration`, `typeDefinition` и `implementation`: это `Lsp.Target`, как
++         и `LocationLink`. Компаньон хранит выведенный JSON-кодек.
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректное местоположение выбрасывает `Json.Error`
++     entry #uri   URI документа в том написании, в каком его даёт редактор (`file:///…`)
++     entry #range   диапазон внутри этого документа
++   entry .LocationLink   место с протяжённостью того, о чём спросили, и имени цели
++     detail
++         То, что даёт обработчик навигации там, где `Location` говорит слишком мало:
++         `originSelectionRange` — протяжённость того, о чём спросили, которую редактор
++         подчёркивает; `targetRange` — вся цель целиком, скажем её определение; а
++         `targetSelectionRange` — имя внутри неё, которое и показывается. Редактор сообщает в
++         своих функциях, принимает ли он ссылки; тому, который не принимает, следует давать
++         местоположения.
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректная ссылка выбрасывает `Json.Error`
++     entry #targetUri   URI целевого документа
++     entry #targetRange   вся цель целиком, например определение с его телом
++     entry #targetSelectionRange   часть цели, которую нужно показать, например её имя
++     entry #originSelectionRange   протяжённость того, о чём спросили, в документе, о котором спросили
++     entry #location   одно только место: URI цели и её диапазон выделения
++   entry .Target   то, чем отвечают на запрос навигации: `Location` или `LocationLink`
++     detail
++         Результат `definition`, `declaration`, `typeDefinition` и `implementation` — список
++         таких значений, так что обработчик может дать список тех или других. При передаче
++         каждое записывается как то, чем является, а ссылку от местоположения отличает её `targetUri`.
++     entry .encodable   кодирует местоположение или ссылку как есть
++     entry .decodable   декодирует ссылку, если присутствует `targetUri`, а иначе местоположение
++     entry .locations   цели в виде местоположений, если каждая — местоположение, или `Unset`, если какая-то из них ссылка
++     entry #location   одно только место: для ссылки — имя её цели
++   entry .Envelope   два члена любого сообщения JSON-RPC, которые определяют его обработку
+
+@ 0 11 0 0ff9ac477537f5ca1028f0f963972bad
++         Выводится из `semanticTokens(legend)`, причём `full` устанавливается, если существует
++         этот обработчик, `range` — если зарегистрирован `semanticTokensRange`, а `delta` — если
++         зарегистрирован `semanticTokensDelta`. При передаче `full` — это флаг или объект, который
++         говорит, обслуживаются ли дельты; `delta`, если задан, посылается как этот объект.
++     entry .encodable   кодирует параметры, с `full` в виде объекта, если задан `delta`
++     entry .decodable   декодирует параметры, у которых `full` — флаг или объект
++     entry #legend   типы и модификаторы токенов, на которые ссылаются индексы в данных токенов сервера
++     entry #range   обслуживается ли `textDocument/semanticTokens/range`
++     entry #full   обслуживается ли `textDocument/semanticTokens/full`
++     entry #delta   обслуживается ли `textDocument/semanticTokens/full/delta`
++   entry .DiagnosticOptions   как ведёт себя диагностика сервера по запросу
+
+@ 0 105 0 19c8cfbe408dc18d15c6b0e981c128e1
++         Выводится из всех регистраций `command(name)`; отсутствует, если их нет.
++     entry #commands   имена зарегистрированных команд
++   entry .TextDocumentSyncOptions   чего сервер хочет от синхронизации документов, в полной форме
++     detail
++         Форма `textDocumentSync`, которая говорит больше, чем число: без неё редактор
++         не сообщает серверу, что документ был сохранён или вот-вот будет сохранён.
++     entry #openClose   сообщается ли об открытии и закрытии документа
++     entry #change   как сообщается об изменениях: целиком или так, как они были сделаны
++     entry #willSave   нужен ли `textDocument/willSave`
++     entry #willSaveWaitUntil   обслуживается ли `textDocument/willSaveWaitUntil`
++     entry #save   нужен ли `textDocument/didSave`, и с текстом или без
++   entry .SaveOptions   сообщается ли о сохранении вместе с текстом документа
++     entry #includeText   посылается ли сохранённый текст с `textDocument/didSave`
++   entry .RenameOptions   подготавливается ли переименование
++     entry #prepareProvider   обслуживается ли `textDocument/prepareRename`
++   entry .CodeActionOptions   виды действий с кодом, которые даёт сервер, и разрешает ли он их
++     entry #codeActionKinds   виды, которые может дать сервер, например `quickfix` и `source.fixAll`
++     entry #resolveProvider   обслуживается ли `codeAction/resolve`
++   entry .InlayHintOptions   разрешаются ли встроенные подсказки лениво
++     entry #resolveProvider   обслуживается ли `inlayHint/resolve`
++   entry .WorkspaceSymbolOptions   разрешаются ли символы рабочей области лениво
++     entry #resolveProvider   обслуживается ли `workspaceSymbol/resolve`
++   entry .FileOperationPattern   glob-шаблон, которому соответствуют файлы операции
++     entry #glob   шаблон, например `**/*.scala`
++     entry #matches   соответствует ли он `file` или `folder`; и тому и другому, если не задано
++   entry .FileOperationFilter   файлы, о которых сообщают серверу: шаблон в рамках схемы
++     entry #pattern   glob-шаблон
++     entry #scheme   схема URI, например `file`; любая, если не задана
++   entry .FileOperationRegistrationOptions   фильтры, по которым файловой операции сообщают о файлах
++     entry #filters   фильтры: о файле, соответствующем любому из них, сообщается
++   entry .FileOperationOptions   о каких файловых операциях сообщают серверу и о каких файлах
++     entry #didCreate   созданные файлы
++     entry #willCreate   файлы, которые вот-вот будут созданы
++     entry #didRename   переименованные файлы
++     entry #willRename   файлы, которые вот-вот будут переименованы
++     entry #didDelete   удалённые файлы
++     entry #willDelete   файлы, которые вот-вот будут удалены
++   entry .WorkspaceFoldersServerCapabilities   что сервер делает с папками рабочей области
++     entry #supported   работает ли сервер с несколькими папками
++     entry #changeNotifications   хочет ли он, чтобы ему сообщали об изменении папок
++   entry .WorkspaceServerCapabilities   что сервер делает для рабочей области: её папки и её файловые операции
++     entry #workspaceFolders   папки
++     entry #fileOperations   файловые операции
++   entry .WorkDoneProgress   прогресс работы, требующей времени: её начало, отчёт или её конец
++     detail
++         То, что сообщается по токену выполняемой работы через `workspace.progress` в
++         обработчике. При передаче каждое называет свой `kind`, по которому и читается.
++     entry .encodable   кодирует каждое как есть
++     entry .decodable   декодирует по `kind`
++   entry .WorkDoneProgressBegin   начало работы: её заголовок и то, как её можно показывать
++     entry #title   что это за работа; показывается, пока она длится
++     entry #cancellable   может ли редактор предложить её отменить
++     entry #message   что ещё можно о ней сказать; отчёт может это заменить
++     entry #percentage   сколько сделано, от 0 до 100, если это можно сказать
++     entry #kind   `begin`
++   entry .WorkDoneProgressReport   отчёт о выполняемой работе
++     entry #cancellable   может ли редактор по-прежнему предложить её отменить
++     entry #message   что ещё можно о ней сказать сейчас
++     entry #percentage   сколько сделано; значение не убывает
++     entry #kind   `report`
++   entry .WorkDoneProgressEnd   конец работы
++     entry #message   последнее сообщение, например её исход
++     entry #kind   `end`
++   entry .Registration   функция, регистрируемая у клиента после `initialize`
++     detail
++         То, что посылает `client.register`: сервер предлагает метод, который не объявил при
++         `initialize`, или предлагает его с другими параметрами. Клиент принимает регистрацию
++         только для функции, `dynamicRegistration` которой он объявил.
++     entry #id   имя, по которому регистрация позже снимается
++     entry #method   регистрируемый метод, например `textDocument/rename`
++     entry #registerOptions   параметры, с которыми он регистрируется, в виде сырого JSON
++   entry .Unregistration   снятие регистрации
++     entry #id   `id`, с которым она была зарегистрирована
++     entry #method   метод, для которого она была зарегистрирована
++   entry .ConfigurationItem   одна настройка, запрашиваемая у клиента
++     entry #scopeUri   документ или папка, настройка которых нужна
++     entry #section   раздел настроек, например `scala.inlayHints`
++   entry .ApplyWorkspaceEditResult   что клиент сделал с правкой, которую его попросили применить
++     entry #applied   была ли она применена
++     entry #failureReason   почему не была, словами клиента
++     entry #failedChange   индекс изменения, которое не удалось, если клиент его сообщает
++   entry .ClientCapabilities   что клиент сказал о том, что он умеет, читаемое по именам протокола
++     detail
++         `ClientCapabilities(json)` читает функции, которые клиент прислал при `initialize`;
++         у обработчика они есть как `workspace.capabilities`, и их получает настройщик
++         `negotiate`. Каждое чтение снисходительно: то, чего клиент не сказал или сказал в форме,
++         которой протокол не предусматривает, считается значением протокола по умолчанию. `#json` —
++         это то, что было прислано, для тех углов, которые здесь не читаются.
++     entry #json   функции в том виде, в каком их прислал клиент
++     entry #positionEncodings   кодировки символа позиции, которые предлагает клиент, в его порядке; `utf-16`, если он не называет ни одной
++         Exegesis читает и записывает позиции в UTF-16, который обязан поддерживать каждый клиент.
++     entry #dynamic   принимает ли клиент более позднюю регистрацию функции, названной её путём
++         Путь — путь протокола под функциями клиента: `textDocument.rename`,
++         `workspace.didChangeWatchedFiles`.
++     entry #hoverFormats   форматы разметки, которые клиент показывает во всплывающей подсказке, в его порядке
++     entry #completionFormats   форматы разметки, которые он показывает в документации дополнения
++     entry #signatureFormats   форматы разметки, которые он показывает в документации сигнатуры
++     entry #definitionLinks   принимает ли он `LocationLink` для определения
++     entry #declarationLinks   принимает ли он `LocationLink` для объявления
++     entry #typeDefinitionLinks   принимает ли он `LocationLink` для определения типа
++     entry #implementationLinks   принимает ли он `LocationLink` для реализации
++     entry #hierarchicalSymbols   показывает ли он символы документа в виде дерева
++     entry #documentChanges   принимает ли он `WorkspaceEdit#documentChanges`
++     entry #resourceOperations   файловые операции, которые он в них принимает: `create`, `rename`, `delete`
++   entry .ServerCapabilities   что сервер сообщает своему редактору о том, что умеет
+
+@ 0 9 0 00998a84157055ff1a72a8acb85fd0e8
++         Запись, посылаемая в результате `initialize`. Сервер, построенный с `Lsp.listen`,
++         никогда не пишет её сам: `Registry#capabilities` выводит её из зарегистрированных
++         обработчиков, и каждый флаг провайдера установлен ровно тогда, когда существует его
++         обработчик, `textDocumentSync` всегда `Incremental`, регистрация
++         `capabilities(adjust)` изменяет выведенную запись, а настройщик `negotiate` решает её
++         последним, когда приходит `initialize`. У пяти функций в протоколе две формы — флаг и
++         параметры, говорящие больше; каждая сохраняет здесь свой флаг (`renameProvider`) рядом
++         со своими параметрами (`renameOptions`), которые посылаются вместо него, если заданы, а
++         у прочитанной записи есть и то и другое. Прокси изменяет запись
++         вышестоящего сервера через `rewrite.capabilities`, а клиент читает её из
++         `Connection#initialize`.
+
+@ 0 42 0 0a1b5d2484dea4390342ebcda6533828
++         Каждое поле опционально и по умолчанию равно `Unset`, которое кодек опускает.
++     entry #textDocumentSync   как сервер хочет получать сообщения об изменениях документа
++     entry #completionProvider   автодополнение с его параметрами
++     entry #hoverProvider   всплывающая подсказка
++     entry #definitionProvider   переход к определению
++     entry #referencesProvider   поиск ссылок
++     entry #documentSymbolProvider   символы документа
++     entry #documentFormattingProvider   форматирование всего документа
++     entry #renameProvider   переименование
++     entry #codeActionProvider   действия с кодом
++     entry #signatureHelpProvider   подсказка сигнатуры с её символами-триггерами
++     entry #declarationProvider   переход к объявлению
++     entry #typeDefinitionProvider   переход к определению типа
++     entry #implementationProvider   переход к реализации
++     entry #documentHighlightProvider   подсветка в документе
++     entry #foldingRangeProvider   диапазоны сворачивания
++     entry #selectionRangeProvider   диапазоны выделения
++     entry #colorProvider   цвета документа и представления цветов
++     entry #documentRangeFormattingProvider   форматирование диапазона
++     entry #documentLinkProvider   ссылки документа с их параметрами
++     entry #codeLensProvider   линзы кода с их параметрами
++     entry #documentOnTypeFormattingProvider   форматирование при вводе с его символами-триггерами
++     entry #callHierarchyProvider   иерархия вызовов
++     entry #typeHierarchyProvider   иерархия типов
++     entry #semanticTokensProvider   семантические токены с их легендой
++     entry #inlayHintProvider   встроенные подсказки
++     entry #inlineValueProvider   встроенные значения
++     entry #linkedEditingRangeProvider   диапазоны связанного редактирования
++     entry #monikerProvider   моникеры
++     entry #diagnosticProvider   диагностика по запросу с её параметрами
++     entry #workspaceSymbolProvider   символы рабочей области
++     entry #executeCommandProvider   команды с их именами
++     entry #positionEncoding   кодировка символа позиции, которую использует сервер: здесь `utf-16`
++     entry #workspace   что сервер делает для рабочей области: её папки и её файловые операции
++     entry #textDocumentSyncOptions   синхронизация в полной форме, посылаемая вместо `textDocumentSync`
++     entry #renameOptions   параметры переименования, посылаемые вместо `renameProvider`
++     entry #codeActionOptions   параметры действий с кодом, посылаемые вместо `codeActionProvider`
++     entry #inlayHintOptions   параметры встроенных подсказок, посылаемые вместо `inlayHintProvider`
++     entry #workspaceSymbolOptions   параметры символов рабочей области, посылаемые вместо `workspaceSymbolProvider`
++     entry .encodable   кодирует функции, каждую — с её параметрами вместо флага, если они заданы
++     entry .decodable   декодирует функции; присланная в виде параметров читается как её параметры и её флаг
++   entry .InitializeResult   ответ сервера на `initialize`: его функции и его идентификация
+
+@ 0 18 0 06e5181191bb2eea1afe40f985052bfa
++         `triggerKind` — это число протокола: 1 для явного запроса, 2 для символа-триггера
++         (тогда он указан в `triggerCharacter`), 3 для повторного запроса неполного списка.
++         Обработчик `complete` читает его как `context`, который равен `Unset`, если редактор
++         ничего не прислал.
++     entry #triggerKind   число протокола для вида триггера
++     entry #triggerCharacter   введённый символ, если автодополнение запросил символ-триггер
++   entry .CompletionItemLabelDetails   что показывается рядом с меткой дополнения
++     entry #detail   показывается сразу после метки, как сигнатура
++     entry #description   показывается отдельно от метки, как имя пакета
++   entry .InsertTextFormat   является ли текст дополнения простым или сниппетом: `PlainText` или `Snippet`
++     detail
++         Целочисленное перечисление протокола, нумеруемое с 1. У сниппета есть позиции табуляции
++         и заполнители (`$1`, `${2:name}`), по которым редактор переходит.
++     entry .encodable   кодирует формат его номером в протоколе, начиная с 1
++     entry .decodable   декодирует номер протокола, порождая `Json.Error` через тактику вызывающей стороны
++   entry .CompletionItemTag   что редактор должен показать о дополнении: `Deprecated`
++     entry .encodable   кодирует тег его номером в протоколе, начиная с 1
++     entry .decodable   декодирует номер протокола, порождая `Json.Error` через тактику вызывающей стороны
++   entry .CompletionItem   одно дополнение: его метка, вид, подробности, документация и вставляемый текст
+
+@ 0 16 0 1404d32309c11ebe09887c366f39f738
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректный элемент выбрасывает `Json.Error`
++     entry #label   текст, показываемый в списке и вставляемый, если `insertText` не говорит иного
++     entry #kind   вид элемента, который редактор отображает значком
++     entry #detail   короткий тип или сигнатура, показываемые рядом с меткой
++     entry #documentation   более длинная документация в виде разметки
++     entry #insertText   вставляемый текст, если он отличается от метки
++     entry #data   всё, что сервер хочет получить обратно при `completionItem/resolve`, в виде сырого JSON
++     entry #textEdit   правка, применяемая вместо вставки: она заменяет диапазон, тогда как `insertText` только вставляет
++     entry #additionalTextEdits   правки в других местах документа, сопровождающие дополнение, например импорт
++     entry #sortText   текст, по которому дополнение ранжируется, если это не его метка
++     entry #filterText   текст, с которым сопоставляется набранное, если это не метка дополнения
++     entry #insertTextFormat   является ли вставляемый текст сниппетом
++     entry #labelDetails   сигнатура или квалификатор, показываемые рядом с меткой
++     entry #tags   теги, например `Deprecated`
++   entry .CompletionList   элементы, которые возвращает запрос автодополнения, и есть ли ещё
+
+@ 0 48 0 0d58f9fcaf6c9bde162a027d492b1499
++         То, что возвращает `rename`, и то, что могут вернуть обработчики `creatingFiles`,
++         `renamingFiles` и `deletingFiles`, чтобы изменить файловую операцию до того, как она
++         произойдёт. `changes` — это правки по URI. `documentChanges` — то же самое с версией
++         каждого документа, чтобы редактор, копия которого ушла вперёд, отказался от правки, а
++         не применил её неверно, и с файлами, которые нужно создать, переименовать и удалить;
++         редактор сообщает в своих функциях, принимает ли он их.
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректная правка выбрасывает `Json.Error`
++     entry #changes   правки каждого документа по URI, если есть
++     entry #documentChanges   изменения по порядку, каждое — `DocumentChange`
++   entry .DocumentChange   один шаг правки рабочей области: правки документа или файловая операция
++     detail
++         `TextDocumentEdit`, `CreateFile`, `RenameFile` или `DeleteFile`. При передаче
++         файловая операция называет свой `kind`, а у правки документа его нет, — по этому
++         каждое и читается.
++     entry .encodable   кодирует каждое изменение как есть
++     entry .decodable   декодирует изменение по его `kind` или как `TextDocumentEdit`, если его нет
++   entry .OptionalVersionedTextDocumentIdentifier   документ и версия, относительно которой вычислена его правка
++     detail
++         `version` равна `Unset` для документа, который не открыт, и записывается как `null`,
++         присутствия которого требует протокол.
++     entry .encodable   кодирует идентификатор, с `null` для неизвестной версии
++     entry .decodable   декодирует идентификатор; версия `null` — это `Unset`
++     entry #uri   URI документа
++     entry #version   версия, относительно которой вычислены правки, если документ открыт
++   entry .TextDocumentEdit   правки одного документа при некоторой версии
++     entry #textDocument   документ и его версия
++     entry #edits   правки, ни одна из которых не перекрывает другую
++   entry .CreateFileOptions   что делать, если файл, который нужно создать или в который нужно переименовать, существует
++     entry #overwrite   заменить имеющийся файл
++     entry #ignoreIfExists   оставить имеющийся файл и ничего не делать
++   entry .CreateFile   файл, который нужно создать
++     entry #uri   URI файла
++     entry #options   что делать, если он существует
++     entry #kind   `create`
++   entry .RenameFile   файл, который нужно переименовать
++     entry #oldUri   URI файла
++     entry #newUri   URI, который он должен получить
++     entry #options   что делать, если файл с новым URI существует
++     entry #kind   `rename`
++   entry .DeleteFileOptions   как удаляется файл
++     entry #recursive   удалить папку вместе с её содержимым
++     entry #ignoreIfNotExists   ничего не делать, если такого файла нет
++   entry .DeleteFile   файл, который нужно удалить
++     entry #uri   URI файла
++     entry #options   как он удаляется
++     entry #kind   `delete`
++   entry .CodeActionContext   диагностика в диапазоне, для которого было запрошено действие с кодом
+
+@ 0 9 0 0724ced3910af16c0a3d688bbb970877
++         Обработчик `codeActions` читает его как `context`; быстрое исправление обычно
++         вычисляется по этой диагностике.
++     entry #diagnostics   диагностика, которую редактор показывает в диапазоне
++     entry #only   нужные виды действий, например `source.fixAll`, если редактор просит только некоторые
++     entry #triggerKind   попросил ли пользователь, или редактор сделал это по собственной инициативе
++   entry .CodeActionTriggerKind   кто запросил действия с кодом: `Invoked` или `Automatic`
++     entry .encodable   кодирует вид его номером в протоколе, начиная с 1
++     entry .decodable   декодирует номер протокола, порождая `Json.Error` через тактику вызывающей стороны
++   entry .CodeAction   озаглавленное действие, которое может предложить редактор: правка определённого вида
+
+@ 0 25 0 190306310ff5d74010225322f1291f35
++         То, списком чего является результат обработчика `codeActions`. `kind` — это строка
++         протокола через точку, например `quickfix` или `refactor.extract`; `edit` можно
++         оставить `Unset` и заполнить в `resolveCodeAction`, неся в `data` всё нужное для этого.
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректное действие выбрасывает `Json.Error`
++     entry #title   заголовок, показываемый пользователю
++     entry #kind   вид действия, например `quickfix`
++     entry #edit   правка, которую применяет действие, если она вычислена
++     entry #data   всё, что сервер хочет получить обратно при `codeAction/resolve`, в виде сырого JSON
++     entry #command   команда, которую нужно выполнить, после правки, если она есть
++     entry #diagnostics   диагностика, которую исправляет действие
++     entry #isPreferred   то ли это действие, которое следует выполнить, когда действие выполняется без вопроса
++   entry .ParameterInformation   один параметр сигнатуры, по его метке или его смещениям
++     entry .encodable   кодирует параметр, с его смещениями в качестве метки, если они есть
++     entry .decodable   декодирует параметр, метка которого — текст или пара смещений
++     entry #label   метка параметра в том виде, в каком она появляется в сигнатуре; пуста, если он был прочитан как смещения
++     entry #documentation   документация параметра в виде разметки, если есть
++     entry #offsets   начало и конец параметра внутри метки сигнатуры, в кодовых единицах UTF-16
++         Посылаются вместо метки, если заданы, что помечает параметр без того, чтобы
++         редактору пришлось искать его текст.
++   entry .SignatureInformation   одна сигнатура: её метка, документация и параметры
++     entry #label   сигнатура в виде текста
++     entry #documentation   документация в виде разметки, если есть
++     entry #parameters   параметры, если они перечислены
++   entry .SignatureHelp   сигнатуры в месте вызова и то, какая из них активна
+
+@ 0 8 0 189e0d7d068518610ece34c50691aba7
++         То, что обработчик `signatureHelp` возвращает внутри `Optional`: `Unset` означает,
++         что показывать нечего.
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректное значение выбрасывает `Json.Error`
++     entry #signatures   сигнатуры-кандидаты
++     entry #activeSignature   индекс сигнатуры, которую нужно показать первой, если есть
++     entry #activeParameter   индекс параметра под курсором, если есть
++   entry .DocumentHighlight   диапазон для подсветки как чтение, запись или простой текст
+
+@ 0 11 0 1c171586885e95b8178ac8ea9539020e
++         То, что возвращает обработчик `semanticTokensDelta` по заданному `previousResultId`.
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректное значение выбрасывает `Json.Error`
++     entry #resultId   идентификатор результата после правок
++     entry #edits   вклейки, которые нужно применить
++   entry .InlayHintLabelPart   одна часть метки встроенной подсказки
++     entry #value   текст части
++     entry #tooltip   текст, показываемый при наведении на часть, если есть
++     entry #location   куда ведёт часть, например определение типа, который она называет
++     entry #command   команда, которую выполняет часть, если есть
++   entry .InlayHint   метка, показываемая в строке в позиции, например выведенный тип
+
+@ 0 32 0 0367d412b08b15401c074bc0fae7d341
++         То, списком чего является результат обработчика `inlayHints`. `tooltip` можно
++         оставить `Unset` и заполнить в `resolveInlayHint`.
++     entry .encodable   кодирует подсказку, с её частями в качестве метки, если они есть
++     entry .decodable   декодирует подсказку, метка которой — текст или части, порождая `Json.Error` через тактику вызывающей стороны
++     entry #position   где показывается подсказка
++     entry #label   текст подсказки; для подсказки, прочитанной с частями, — текст, который они составляют вместе
++     entry #parts   метка в виде частей, каждая из которых может куда-то вести; посылается вместо `label`, если задана
++     entry #kind   является ли подсказка типом или именем параметра
++     entry #tooltip   текст, показываемый при наведении на подсказку, если есть
++     entry #paddingLeft   добавлять ли дополнение перед подсказкой
++     entry #paddingRight   добавлять ли дополнение после подсказки
++     entry #data   всё, что сервер хочет получить обратно при `inlayHint/resolve`, в виде сырого JSON
++   entry .InlineValueContext   состояние отладчика, в котором делается запрос встроенных значений
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректное значение выбрасывает `Json.Error`
++     entry #frameId   кадр стека, в котором остановлен отладчик
++     entry #stoppedLocation   диапазон инструкции, на которой остановлен отладчик
++   entry .InlineValue   что показывается в строке во время отладки: текст, переменная или выражение
++     detail
++         `InlineValueText`, `InlineValueVariableLookup` или
++         `InlineValueEvaluatableExpression`. Последние два оставляют значение отладчику,
++         у которого оно и есть.
++     entry .encodable   кодирует каждый вид как есть
++     entry .decodable   декодирует значение по члену, который есть только у его вида
++   entry .InlineValueVariableLookup   переменная, которую отладчик должен найти и показать в диапазоне
++     entry #range   где показывается значение
++     entry #variableName   имя переменной, если это не текст диапазона
++     entry #caseSensitiveLookup   ищется ли имя с учётом регистра
++   entry .InlineValueEvaluatableExpression   выражение, которое отладчик должен вычислить и показать в диапазоне
++     entry #range   где показывается значение
++     entry #expression   выражение, если это не текст диапазона
++   entry .InlineValueText   значение, показываемое в строке в диапазоне во время отладки
+
+@ 0 19 0 1f83339bd1ebdb9506fe72cd27dfc1b9
++         Одно из трёх `InlineValue`, списком которых является результат обработчика
++         `inlineValues`: текст, который показывается как есть.
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректное значение выбрасывает `Json.Error`
++     entry #range   где показывается значение
++     entry #text   показываемый текст
++   entry .LinkedEditingRanges   диапазоны, которые редактируются вместе, например два имени тега
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректное значение выбрасывает `Json.Error`
++     entry #ranges   диапазоны, которые изменяются вместе
++     entry #wordPattern   регулярное выражение, которому должен соответствовать связанный текст, если есть
++   entry .Moniker   стабильная идентичность символа между проектами
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректный моникер выбрасывает `Json.Error`
++     entry #scheme   схема моникера, например `tsc` или `.NET`
++     entry #identifier   идентификатор внутри схемы
++     entry #unique   насколько уникален моникер: `document`, `project`, `group`, `scheme` или `global`
++     entry #kind   `import`, `export` или `local`, если указан
++   entry .DocumentDiagnosticReport   ответ диагностики по запросу для одного документа
+
+@ 0 24 0 0659dc06d599f7f10374da70b2abb8df
++         То, что возвращает обработчик `diagnostics` и запрашивает `Connection#diagnostics`.
++         `kind` по умолчанию равен `full`, а неизменившийся отчёт выражается возвратом того же
++         `resultId`. `relatedDocuments` — это отчёты по другим документам, которых касается
++         диагностика этого документа.
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректный отчёт выбрасывает `Json.Error`
++     entry #kind   `full`, по умолчанию
++     entry #resultId   идентификатор этого результата, который называет последующий запрос
++     entry #items   диагностика
++     entry #relatedDocuments   отчёты по другим документам, по URI, найденные вместе с отчётом этого
++   entry .PreviousResultId   результат, который клиент получил для документа в последний раз
++     entry #uri   URI документа
++     entry #value   `resultId`, который он получил
++   entry .WorkspaceDocumentDiagnosticReport   диагностика одного документа в отчёте по рабочей области
++     entry #uri   URI документа
++     entry #version   версия документа, если он открыт
++     entry #kind   `full`, по умолчанию, или `unchanged`
++     entry #resultId   идентификатор этого результата, посылаемый обратно со следующим запросом
++     entry #items   диагностика, для полного отчёта
++   entry .WorkspaceDiagnosticReport   ответ на `workspace/diagnostic`: отчёт по каждому документу
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректный отчёт выбрасывает `Json.Error`
++     entry #items   отчёты по документам
++   entry .WorkspaceSymbol   символ в любом месте рабочей области с его местоположением
+
+@ 0 25 0 0e3a3709e97af7fc14658a1f37943354
++     entry .encodable   выведенный JSON-кодировщик
++     entry .decodable   выведенный JSON-декодировщик; некорректная диагностика выбрасывает `Json.Error`
++     entry #range   где находится проблема
++     entry #severity   ошибка, предупреждение, информация или подсказка, если указано
++     entry #code   код проблемы в виде текста, если есть
++     entry #source   что о ней сообщило, например имя компилятора, если указано
++     entry #message   сообщение, показываемое пользователю
++     entry #relatedInformation   другие места, которых касается диагностика, каждое с сообщением
++     entry #tags   как отображается код, который она покрывает: приглушённым или зачёркнутым
++     entry #codeDescription   где объясняется её код
++     entry #data   всё, что нужно серверу, чтобы снова найти диагностику, когда для неё запрашивается действие с кодом
++   entry .DiagnosticRelatedInformation   ещё одно место, которого касается диагностика, с тем, что о ней там говорится
++     entry #location   место
++     entry #message   сообщение
++   entry .CodeDescription   где объясняется код диагностики
++     entry #href   адрес страницы
++   entry .DiagnosticTag   как отображается код, который покрывает диагностика: `Unnecessary` или `Deprecated`
++     detail
++         Целочисленное перечисление протокола, нумеруемое с 1: редактор приглушает то, что
++         `Unnecessary`, и зачёркивает то, что `Deprecated`.
++     entry .encodable   кодирует тег его номером в протоколе, начиная с 1
++     entry .decodable   декодирует номер протокола, порождая `Json.Error` через тактику вызывающей стороны
++   entry .MessageActionItem   одна кнопка `window/showMessageRequest`, по её заголовку
++     entry #title   заголовок кнопки
++   entry .DiagnosticSeverity   насколько серьёзна диагностика: `Error`, `Warning`, `Information` или `Hint`
+
+@ 0 31 0 09e3b03bfad9869a1f75a21bef55ff7a
++         `type` у `FileEvent`. При передаче нумеруется с 1. Декодировщик захватывает
++         `Tactic[Json.Error]` вызывающей стороны.
++     entry .encodable   кодирует изменение его номером в протоколе, начиная с 1
++     entry .decodable   декодирует номер протокола, порождая `Json.Error` через тактику вызывающей стороны
++   entry .Lines   строки текста: его индекс строк, а также позиции и смещения, получаемые друг из друга
++     detail
++         `Lsp.Lines(text)` читает любой текст по тем правилам, по которым читается открытый
++         документ: строки разделяются `\n`, `\r\n` или `\r`, смещения выражены в кодовых единицах
++         UTF-16, а позиция ограничивается, как требует протокол. По нему сам `Document` читает
++         свои позиции, так что есть одно их описание, и у текста, не являющегося открытым
++         документом (такого, каким он был сохранён в последний раз или каким был несколько версий
++         назад), оно то же самое. Индекс строится один раз, при создании значения, и значение чистое.
++
++         ```scala
++         import soundness.*
++
++         val storm: Lsp.Lines = Lsp.Lines(t"Blow, winds,\nand crack your cheeks!")
++         val offset: Ordinal = storm.offset(Lsp.Position(1, 4))
++         val position: Lsp.Position = storm.position(offset)
++         ```
++     entry .apply   строит индекс строк текста
++     entry #text   текст, которому принадлежат эти строки
++     entry #count   число строк, считая завершающую строку без терминатора
++     entry #offset   порядковое смещение позиции в тексте, ограниченное текстом
++         Строка за последней — это конец текста; символ за концом своей строки —
++         это конец этой строки, перед её терминатором.
++     entry #position   позиция порядкового смещения в тексте
++         Смещение за концом текста — это позиция его конца.
++     entry #line   текст строки по её номеру от нуля, без терминатора, или `Unset`
++     entry #apply   текст внутри диапазона, конец которого ограничивается так, чтобы быть не раньше начала
++   entry .Document   живое представление открытого документа, которого касается обработчик, одалживаемое на одну диспетчеризацию
+
+@ 0 5 0 004adc2c215c6ae51c3c1a4f8d069180
++         Позиции и смещения выражены в кодовых единицах UTF-16, что одновременно и кодировка
++         позиций протокола по умолчанию, и единица символов `Text`. Позиция за концом текста
++         или своей строки ограничивается, как требует протокол: символ за концом строки — это
++         конец этой строки, перед её терминатором. Строки разделяются `\n`,
++         `\r\n` или `\r`.
+
+@ 0 27 0 1ad6f11edc0129d70a52190e0969a297
++     entry #uri   URI документа
++     entry #language   идентификатор языка документа в редакторе
++     entry #version   версия, о которой редактор сообщил последней
++     entry #text   весь текст в том виде, в каком редактор успел его сообщить
++     entry .Edit   одно изменение текста в виде смещений, по которым оно было сделано
++         `text` встаёт на место символов от `start` до `end`, не включая его, в кодовых
++         единицах UTF-16 текста **до** изменения. Обработчик `changed` читает свои изменения
++         в этой форме как `edits`: каждое выражено в смещениях текста, который создала
++         предыдущая правка, то есть текста, относительно которого был записан его диапазон и
++         которого уже нет к моменту выполнения обработчика. Изменение всего текста — это правка
++         от первого смещения до длины старого текста. Сохранённые вместе с версией, которую они
++         создали (`document.version`), они и переносят позицию из одной версии документа
++         в другую.
++     entry #lines   индекс строк документа в его нынешнем виде: чистый `Lsp.Lines`, который может покинуть обработчик
++     entry #lineCount   число строк, считая завершающую строку без терминатора
++     entry #line   текст строки по её номеру с отсчётом от нуля, без терминатора, или `Unset`
++     entry #apply   текст внутри диапазона: `document(range)`
++         Конец ограничивается так, чтобы он был не раньше начала, поэтому перевёрнутый диапазон
++         даёт пустой текст.
++     entry #offset   порядковое смещение позиции в тексте, ограниченное документом
++     entry #position   позиция порядкового смещения в тексте
++     entry #word   последовательность букв, цифр и подчёркиваний под позицией или `Unset`
++         Слово находится расширением влево и вправо от позиции; позиция на пробельном символе
++         или знаке препинания даёт `Unset`.
++     entry #fullRange   диапазон от первой позиции до конца текста
++         То, что использует диагностика, охватывающая весь документ.
++   entry .Workspace   состояние сессии, каким его видит обработчик: открытые документы, сведения о редакторе, клиент
+
+@ 0 163 0 170e1ae86afd85c71c8e83e33d4f2f2d
++     entry #documents   URI всех документов, которые редактор открыл и не закрыл
++     entry #document   снимок открытого документа по URI в виде `TextDocumentItem` или `Unset`
++     entry #processId   id процесса редактора, если он его сообщил
++     entry #clientInfo   имя и версия редактора, если он их сообщил
++     entry #root   URI корня рабочей области, сообщённый редактором, если есть
++     entry #folders   папки рабочей области, сообщённые редактором
++     entry #clientCapabilities   функции редактора в виде присланного им сырого JSON
++         Импорт `dynamicAccess.dynamicJson` позволяет в неё заглянуть; `#capabilities` читает
++         те уголки, которые чаще всего нужны серверу.
++     entry #capabilities   функции редактора в виде `Lsp.ClientCapabilities`
++     entry #cancelled   отменил ли редактор запрос, который обслуживает этот обработчик
++         Редактору тогда уже отвечено `RequestCancelled`, и то, что возвращает обработчик, не
++         посылается, поэтому обработчик, обнаруживший, что он отменён, может вернуть то, что
++         дешевле всего. В обработчике уведомления всегда `false`.
++     entry #onCancel   выполняет действие, когда запрос отменяется, или сразу, если он уже отменён
++         Место, где можно велеть остановиться тому, чего ждёт обработчик. Действие выполняется
++         в потоке, читающем редактор, возможно, уже после возврата обработчика, поэтому оно
++         чистое: оно предлагает значение промису или ставит флаг, за которым следит ожидание обработчика.
++
++         ```scala
++         import soundness.*
++
++         object Searching:
++           import Lsp.*
++
++           def register(using Lsp.Registry^): Unit =
++             workspaceSymbols:
++               val abandoned: Promise[Unit] = Promise()
++               workspace.onCancel(() => abandoned.offer(()))
++               Nil
++         ```
++     entry #workDoneToken   токен, который редактор прислал для прогресса запроса, если есть
++     entry #partialResultToken   токен, который редактор прислал для частичных результатов запроса, если есть
++     entry #progress   сообщает о прогрессе по токену запроса и говорит, был ли он
++         `WorkDoneProgressBegin`, затем любое число `WorkDoneProgressReport`, затем
++         `WorkDoneProgressEnd`.
++     entry #partial   посылает часть результата запроса по его токену и говорит, был ли он
++         Посланное таким образом не посылается повторно: обработчик, который послал всё,
++         возвращает пустой результат.
++     entry #trace   уровень трассировки, который редактор последним установил через `$/setTrace`, если есть
++     entry #client   уведомления, которые сервер может посылать своему редактору, в виде `Lsp.Client`
++         Ограничен вместе с рабочей областью: он захватывает дескриптор, из которого был прочитан.
++   entry .Focused   форма обработчика уровня документа без полезной нагрузки
++       `(document: Document^, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`.
++       Обработчику одалживаются документ, названный в запросе, рабочая область и эмиттер,
++       через который сообщает `raise(Lsp.Error(…))`; результат чист, поэтому ничто одолженное
++       не может уйти через возвращаемое значение, замыкание или задачу. `OpenedHandler`,
++       `ClosedHandler`, `DocumentSymbolsHandler`, `FoldingRangesHandler`,
++       `DocumentLinksHandler`, `CodeLensesHandler`, `DocumentColorsHandler` и
++       `SemanticTokensHandler` — его экземпляры.
++   entry .Focused1   обработчик уровня документа с одной помеченной полезной нагрузкой
++       Как `Focused`, с первым контекстным параметром `payload: payload`, который несёт тег
++       (`Position aka "position"`, `Range aka "range"`, …) и читается через одноимённый
++       аксессор. `HoverHandler` — это `Focused1[Position aka "position", Optional[Hover]]`.
++   entry .Focused2   обработчик уровня документа с двумя помеченными полезными нагрузками
++       Как `Focused1`, с двумя полезными нагрузками; `CompleteHandler` принимает `position` и
++       опциональный `context`, `RenameHandler` — `position` и `newName`.
++   entry .Focused3   обработчик уровня документа с тремя помеченными полезными нагрузками
++       Как `Focused1`, с тремя полезными нагрузками; `FormatOnTypeHandler` принимает
++       `position`, введённый `character` и `options` форматирования.
++   entry .Ambient   форма обработчика уровня рабочей области без полезной нагрузки
++       `(workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`: предметом является не
++       один документ, поэтому одалживаются только рабочая область и эмиттер. `ReadyHandler` и
++       `TerminatingHandler` — его экземпляры.
++   entry .Ambient1   обработчик уровня рабочей области с одной помеченной полезной нагрузкой
++       Как `Ambient`, с помеченной полезной нагрузкой; `WorkspaceSymbolsHandler` читает
++       `query`, `CommandHandler` — свои `arguments`, `ResolveHandler` — свой `item`.
++   entry .Ambient2   обработчик уровня рабочей области с двумя помеченными полезными нагрузками
++   entry .ReadyHandler   обработчик для `initialized`: `Ambient[Unit]`
++   entry .TerminatingHandler   обработчик для `shutdown`: `Ambient[Unit]`
++   entry .OpenedHandler   обработчик для `textDocument/didOpen`: `Focused[Unit]`
++   entry .ChangedHandler   обработчик для `textDocument/didChange` с применёнными `changes`
++       `Focused2` от `List[TextDocumentContentChangeEvent] aka "changes"` и
++       `List[Document.Edit] aka "edits"` в `Unit`; к моменту его запуска сессия уже
++       применила изменения, поэтому `document.text` актуален, а `document.version` — версия,
++       которую они создали. `changes` — такие, какими их прислал редактор, каждое — диапазон
++       текста до него; `edits` — те же изменения в виде смещений этого текста.
++   entry .SavedHandler   обработчик для `textDocument/didSave` с `savedText`, если редактор его прислал
++   entry .ClosedHandler   обработчик для `textDocument/didClose`: `Focused[Unit]`
++       Во время работы обработчика документ ещё доступен для чтения, а после удаляется.
++   entry .SavingHandler   обработчик для `textDocument/willSave` с `reason`
++   entry .SavingEditsHandler   обработчик для `textDocument/willSaveWaitUntil`: правки, применяемые перед сохранением
++   entry .HoverHandler   обработчик для `textDocument/hover`: из `position` в опциональный `Hover`
++   entry .CompleteHandler   обработчик для `textDocument/completion`: из `position` и `context` в список
++   entry .DefinitionHandler   обработчик для `textDocument/definition`: из `position` в местоположения или ссылки
++   entry .ReferencesHandler   обработчик для `textDocument/references` с `includeDeclaration`
++   entry .DocumentSymbolsHandler   обработчик для `textDocument/documentSymbol`
++   entry .FormatHandler   обработчик для `textDocument/formatting` с `options` редактора
++   entry .RenameHandler   обработчик для `textDocument/rename`: из `position` и `newName` в `WorkspaceEdit`
++   entry .CodeActionsHandler   обработчик для `textDocument/codeAction`: `range` и его `context`
++   entry .SignatureHelpHandler   обработчик для `textDocument/signatureHelp`
++   entry .DeclarationHandler   обработчик для `textDocument/declaration`
++   entry .TypeDefinitionHandler   обработчик для `textDocument/typeDefinition`
++   entry .ImplementationHandler   обработчик для `textDocument/implementation`
++   entry .DocumentHighlightsHandler   обработчик для `textDocument/documentHighlight`
++   entry .FoldingRangesHandler   обработчик для `textDocument/foldingRange`
++   entry .SelectionRangesHandler   обработчик для `textDocument/selectionRange`: из `positions` в диапазоны
++   entry .DocumentLinksHandler   обработчик для `textDocument/documentLink`
++   entry .CodeLensesHandler   обработчик для `textDocument/codeLens`
++   entry .DocumentColorsHandler   обработчик для `textDocument/documentColor`
++   entry .ColorPresentationsHandler   обработчик для `textDocument/colorPresentation`: `color` и его `range`
++   entry .FormatRangeHandler   обработчик для `textDocument/rangeFormatting`: `range` и `options`
++   entry .FormatOnTypeHandler   обработчик для `textDocument/onTypeFormatting`: `position`, `character`, `options`
++   entry .PrepareRenameHandler   обработчик для `textDocument/prepareRename`: диапазон для переименования или `Unset`
++   entry .CallHierarchyHandler   подготовительный обработчик `callHierarchy`: из `position` в элементы иерархии
++   entry .IncomingCallsHandler   обработчик входящих вызовов `callHierarchy`: из `item` в его вызывающих
++   entry .OutgoingCallsHandler   обработчик исходящих вызовов `callHierarchy`: из `item` в его вызываемых
++   entry .TypeHierarchyHandler   подготовительный обработчик `typeHierarchy`: из `position` в элементы иерархии
++   entry .SupertypesHandler   обработчик супертипов `typeHierarchy`: из `item` в его супертипы
++   entry .SubtypesHandler   обработчик подтипов `typeHierarchy`: из `item` в его подтипы
++   entry .SemanticTokensHandler   обработчик для `textDocument/semanticTokens/full`
++   entry .SemanticTokensDeltaHandler   обработчик для `textDocument/semanticTokens/full/delta` с `previousResultId`
++   entry .SemanticTokensRangeHandler   обработчик для `textDocument/semanticTokens/range` с `range`
++   entry .InlayHintsHandler   обработчик для `textDocument/inlayHint` с `range`
++   entry .InlineValuesHandler   обработчик для `textDocument/inlineValue`: `range` и его `context`
++   entry .LinkedEditingRangeHandler   обработчик для `textDocument/linkedEditingRange`
++   entry .MonikersHandler   обработчик для `textDocument/moniker`
++   entry .DiagnosticsHandler   обработчик для `textDocument/diagnostic`: `identifier` и `previousResultId`
++   entry .WorkspaceDiagnosticsHandler   обработчик для `workspace/diagnostic`: `identifier` и `previousResultIds`
++   entry .WorkspaceSymbolsHandler   обработчик для `workspace/symbol`: из `query` в символы
++   entry .CommandHandler   обработчик для одного имени `workspace/executeCommand`: из `arguments` в опциональный результат
++   entry .ConfigurationHandler   обработчик для `workspace/didChangeConfiguration` с `settings`
++   entry .WatchedFilesHandler   обработчик для `workspace/didChangeWatchedFiles` с `changes`
++   entry .FoldersChangedHandler   обработчик для `workspace/didChangeWorkspaceFolders` с `event`
++   entry .CreatingFilesHandler   обработчик для `workspace/willCreateFiles`: из `files` в опциональную правку
++   entry .CreatedFilesHandler   обработчик для `workspace/didCreateFiles`
++   entry .RenamingFilesHandler   обработчик для `workspace/willRenameFiles`: из `files` в опциональную правку
++   entry .RenamedFilesHandler   обработчик для `workspace/didRenameFiles`
++   entry .DeletingFilesHandler   обработчик для `workspace/willDeleteFiles`: из `files` в опциональную правку
++   entry .DeletedFilesHandler   обработчик для `workspace/didDeleteFiles`
++   entry .ResolveHandler   обработчик для запроса `*/resolve`: возвращаемый заполненным `item`
++       `ResolveHandler[item] = Ambient1[item aka "item", item]`: редактор присылает обратно
++       элемент, полученный ранее, а обработчик возвращает его с установленными лениво
++       вычисляемыми полями. Читайте элемент как `item[CompletionItem]` (или любой другой
++       тип), поскольку аксессор обобщённый.
++   entry .document   текущий документ внутри обработчика уровня документа
++       Прозрачный inline-аксессор для контекстного параметра `Document^`: `document.text`,
++       `document.word(position)`, `document.uri`. Доступен только там, где в области
++       видимости находятся параметры обработчика `Focused`.
++   entry .workspace   дескриптор рабочей области внутри любого обработчика
++       Прозрачный inline-аксессор для контекстного параметра `Workspace^`.
++   entry .client   редактор в виде `Lsp.Client` внутри любого обработчика
++       `workspace.client`: канал для `publishDiagnostics`, `showMessage`, `logMessage` и
++       других уведомлений, которые сервер посылает без запроса. Он захватывает дескриптор
++       рабочей области и ограничен вместе с ним.
++   entry .position   полезная нагрузка `position` запроса всплывающей подсказки, определения, переименования и подобных
++       Inline-аксессор для контекстного параметра `Position aka "position"`.
++   entry .range   полезная нагрузка `range` запроса действия с кодом, встроенной подсказки, форматирования диапазона и подобных
++   entry .options   полезная нагрузка `FormattingOptions` запроса форматирования
++   entry .newName   новое имя, которое запрашивает запрос переименования
++   entry .character   введённый символ в запросе форматирования при вводе
++   entry .savedText   текст, который редактор прислал с `didSave`, если включил его
++   entry .reason   почему документ сохраняется, в обработчике `saving` или `savingEdits`
++   entry .color   `Color`, которого касается запрос представления цвета
++   entry .positions   позиции, о которых спрашивает запрос диапазонов выделения
++   entry .previousResultId   id результата, на котором строится запрос приращения семантических токенов
++   entry .identifier   идентификатор диагностики, который называет запрос диагностики по запросу, если есть
++   entry .query   текст запроса символов рабочей области
++   entry .arguments   аргументы команды в виде списка сырых JSON-значений, если есть
++   entry .settings   настройки, которые доставляет изменение конфигурации, в виде сырого JSON
++   entry .event   событие изменения папок
++   entry .includeDeclaration   нужно ли запросу ссылок включать объявление
++   entry .item   элемент, которого касается запрос разрешения, иерархии вызовов или иерархии типов
++       Обобщён по типу элемента, поэтому обработчик его называет: `item[CompletionItem]`,
+
+@ 0 23 0 1c207fee7a6b8fc7115a3aa17e3a8260
++   entry .context   контекст запроса автодополнения, действия с кодом или встроенных значений
++       Обобщён: `Optional[CompletionContext]` в обработчике `complete`, `CodeActionContext` в
++       `codeActions`, `InlineValueContext` в `inlineValues`; тип выводится из обработчика.
++   entry .changes   изменения содержимого в обработчике `changed` или файловые события в `watchedFiles`
++   entry .files   файлы, которых касается обработчик файловых операций
++   entry .edits   изменения обработчика `changed`, каждое — в виде `Document.Edit` из смещений
++       По одному на каждое из `changes`, по порядку, в смещениях текста, каким он был до
++       этого изменения.
++   entry .ready   регистрирует то, что выполняется, когда редактор посылает `initialized`
++       Каждый комбинатор регистрации принимает обработчик и требует `Lsp.Registry^` в области
++       видимости — блок `listen` или метод, принимающий `(using Lsp.Registry^)`, — и
++       записывает в него обработчик; комбинаторы — обычные методы, не inline, поэтому
++       контекстная функция обработчика типизируется один раз, в месте определения. Повторная
++       регистрация той же функции заменяет первую. `ready` — это `ReadyHandler`, запускаемый
++       после рукопожатия, где сервер начинает индексацию или запрашивает у редактора
++       конфигурацию.
++   entry .terminating   регистрирует то, что выполняется, когда редактор посылает `shutdown`
++       `TerminatingHandler`. На запрос отвечают независимо от того, зарегистрировано ли что-нибудь,
++       и каждый запрос после него отклоняется; следующее за ним уведомление `exit` завершает
++       цикл `listen`.
++   entry .opened   регистрирует то, что выполняется, когда редактор открывает документ
++       `OpenedHandler`: документ попадает в хранилище до его запуска, поэтому обычное тело —
++       публикация диагностики для него.
+
+@ 0 14 0 1067c4d2961031d20f5dee6ca7d589b1
++   entry .definition   регистрирует обработчик перехода к определению
++       `DefinitionHandler`: из `position` в список `Location` или `LocationLink`,
++       пустой, если их нет.
++   entry .references   регистрирует обработчик поиска ссылок
++       `ReferencesHandler`, читающий `position` и `includeDeclaration`.
++   entry .documentSymbols   регистрирует обработчик символов документа
++   entry .format   регистрирует обработчик форматирования всего документа
++       `FormatHandler`, читающий `options` редактора и возвращающий правки для применения.
++   entry .rename   регистрирует обработчик переименования
++       `RenameHandler`, читающий `position` и `newName` и возвращающий `WorkspaceEdit`.
++   entry .codeActions   регистрирует обработчик действий с кодом
++       `CodeActionsHandler`, читающий `range` и `context`, содержащий его диагностику.
++   entry .signatureHelp   регистрирует обработчик подсказки сигнатуры с его символами-триггерами
++       `signatureHelp(triggers*)(handler)`: триггеры становятся объявленными
+
+@ 0 52 0 16f745b7464c2d7300d29195ada0b7a8
++   entry .declaration   регистрирует обработчик перехода к объявлению
++   entry .typeDefinition   регистрирует обработчик перехода к определению типа
++   entry .implementation   регистрирует обработчик перехода к реализации
++   entry .documentHighlights   регистрирует обработчик подсветки в документе
++   entry .foldingRanges   регистрирует обработчик диапазонов сворачивания
++   entry .selectionRanges   регистрирует обработчик диапазонов выделения
++       `SelectionRangesHandler`: по одной цепочке `SelectionRange` на каждую позицию в
++       `positions`.
++   entry .documentLinks   регистрирует обработчик ссылок документа
++   entry .codeLenses   регистрирует обработчик линз кода
++       `resolveProvider` в объявленных `CodeLensOptions` устанавливается, если зарегистрирован
++       `resolveCodeLens`.
++   entry .documentColors   регистрирует обработчик цветов документа и объявляет `colorProvider`
++   entry .colorPresentations   регистрирует обработчик представлений цвета
++   entry .formatRange   регистрирует обработчик форматирования диапазона
++   entry .formatOnType   регистрирует обработчик форматирования при вводе с его символами-триггерами
++       `formatOnType(first, more*)(handler)`: протокол требует один символ-триггер; обработчик
++       читает `position`, введённый `character` и `options`.
++   entry .prepareRename   регистрирует обработчик, который сообщает, что охватит переименование в позиции
++   entry .callHierarchy   регистрирует три обработчика иерархии вызовов вместе
++       `callHierarchy(prepare)(incoming, outgoing)`: эта функция неделима, поэтому
++       подготовительный обработчик (из `position` в элементы), обработчик входящих вызовов и
++       обработчик исходящих вызовов (каждый из `item` в вызовы) регистрируются разом.
++   entry .typeHierarchy   регистрирует три обработчика иерархии типов вместе
++       `typeHierarchy(prepare)(supertypes, subtypes)`, как `callHierarchy`.
++   entry .semanticTokens   регистрирует обработчик полных семантических токенов с его легендой
++       `semanticTokens(legend)(handler)`: `SemanticTokensLegend` обязательна, поскольку
++       данные токенов ссылаются на неё индексами, и объявляется в `SemanticTokensOptions`.
++   entry .semanticTokensDelta   регистрирует обработчик приращения семантических токенов
++       `SemanticTokensDeltaHandler`, читающий `previousResultId`.
++   entry .semanticTokensRange   регистрирует обработчик семантических токенов для диапазона
++       Устанавливает `range` в объявленных `SemanticTokensOptions`, которые существуют, только
++       если зарегистрирован и `semanticTokens`.
++   entry .inlayHints   регистрирует обработчик встроенных подсказок
++   entry .inlineValues   регистрирует обработчик встроенных значений
++   entry .linkedEditingRange   регистрирует обработчик диапазонов связанного редактирования
++   entry .monikers   регистрирует обработчик моникеров
++   entry .diagnostics   регистрирует обработчик диагностики по запросу с его параметрами
++       `diagnostics(options)(handler)`: `DiagnosticOptions` требуются протоколом и
++       объявляются в том виде, в каком заданы.
++   entry .workspaceDiagnostics   регистрирует обработчик, отвечающий за диагностику всей рабочей области
++       `WorkspaceDiagnosticsHandler`, читающий `identifier` и `previousResultIds` и
++       возвращающий `WorkspaceDiagnosticReport`. Его регистрация объявляет
++       `workspaceDiagnostics` в `DiagnosticOptions`, с `diagnostics` или без него.
++   entry .previousResultIds   результаты, которые уже есть у клиента, в обработчике `workspaceDiagnostics`
++   entry .workspaceSymbols   регистрирует обработчик поиска символов рабочей области
++       `WorkspaceSymbolsHandler`, читающий `query`.
++   entry .command   регистрирует команду по имени
++       `command(name)(handler)`: запросы `workspace/executeCommand` мультиплексируются по
++       зарегистрированным именам, которые объявляются в `ExecuteCommandOptions`. Обработчик —
++       это `CommandHandler`, читающий `arguments` (опциональный список сырого JSON) и
++       возвращающий опциональный JSON-результат. На запрос имени, которое никто не
++       зарегистрировал, отвечает ошибка `InvalidParams`, _the command `name` is not
++       registered_.
+
+@ 0 37 0 1bb6c280a8f4a9530b7acf4b27e458a4
++   entry .resolveCodeAction   регистрирует обработчик, который заполняет действие с кодом по требованию
++   entry .resolveCodeLens   регистрирует обработчик, который заполняет линзу кода по требованию
++       Устанавливает `resolveProvider` в объявленных `CodeLensOptions`.
++   entry .resolveDocumentLink   регистрирует обработчик, который заполняет ссылку документа по требованию
++       Устанавливает `resolveProvider` в объявленных `DocumentLinkOptions`.
++   entry .resolveInlayHint   регистрирует обработчик, который заполняет встроенную подсказку по требованию
++   entry .resolveWorkspaceSymbol   регистрирует обработчик, который заполняет символ рабочей области по требованию
++   entry .capabilities   регистрирует корректировку выведенных функций сервера, применяемую последней
++       `capabilities(adjust)`: лазейка для уголка, который деривация не охватывает. Функция
++       чиста (`ServerCapabilities -> ServerCapabilities`) и выполняется один раз, при
++       `initialize`, над записью, которую вывел `Registry#capabilities`.
++   entry .negotiate   регистрирует то, что решает функции, когда приходит `initialize`
++       `negotiate(adjust)`: настройщик получает функции клиента и запись, выведенную из
++       регистраций, и то, что он возвращает, сервер и объявляет. Он выполняется, когда
++       приходит `initialize`, — в первый момент, когда сервер знает, что умеет его клиент, — и
++       может читать всё, что есть в его области видимости: сервер, отвечающий из других
++       процессов, только тогда может сказать, какие из них запущены. Реестр остаётся целым
++       с самого начала; меняется лишь то, что о нём заявляется.
++
++       ```scala
++       import soundness.*
++
++       object Negotiation:
++         import Lsp.*
++
++         def register(using Lsp.Registry^): Unit =
++           negotiate: (client, server) =>
++             server.copy(definitionProvider = client.definitionLinks)
++       ```
++   entry .Negotiator   тип настройщика `negotiate`
++       `(ClientCapabilities, ServerCapabilities) => ServerCapabilities`.
++   entry .dispatcher   диспетчер JSON-RPC для любой реализации трейта `Lsp`
++       `Lsp.Dispatch(server)`: `Json => Optional[Json]`, который направляет каждое сообщение в
++       метод передачи `server`, названный в его методе, и возвращает ответ или `Unset` для
++       уведомления. Низкоуровневая лазейка для сервера, написанного как класс, реализующий
++       `Lsp` вручную; собственная сессия `listen` диспетчеризуется так же.
++   entry .Observer   перехватчик сырого трафика: каждое сообщение в момент пересечения транспорта
+
+@ 0 6 0 0a559e17ea4779090a26436a9ecac697
++         Входящая половина обмена клиента: уведомления, которые сервер посылает, не будучи
++         спрошенным (диагностики, сообщения окна и журнала, трассировки, телеметрия, прогресс,
++         отмены), и запросы, которые он делает своему клиенту. У каждого метода есть
++         реализация по умолчанию, так что слушатель реализует только то,
++         на что реагирует, а `Listener.Quiet` — значение по умолчанию, предоставляемое given
++         `Listener.quiet`. Слушатель привязывается как локальный given и находится
++         `Lsp.Server.sessional` при открытии сессии.
+
 @ 0 35 0 175d9a22452178b911391ed26f3531af
 +         Слушатель выполняется в задаче чтения сессии, поэтому метод не должен ожидать запроса
 +         того же соединения: ответ пришёл бы в поток выполнения, который он блокирует.
@@ -33,13 +861,334 @@ jiku 2 language
 +     entry #telemetry   `telemetry/event` в виде сырого JSON
 +     entry #progress   уведомление `$/progress`: его токен и значение в виде сырого JSON
 +     entry #cancel   `$/cancelRequest` с идентификатором, отмены которого хочет сервер
-+     entry #request   запрос, который сервер сделал своему клиенту, с сырым ответом
-+         `workspace/applyEdit`, `workspace/configuration`, `window/showMessageRequest`,
-+         `client/registerCapability` и всё остальное, о чём спрашивает сервер: набор открыт,
-+         поэтому метод и параметры сырые, а ответ — сырой JSON. `Unset`, значение по
-+         умолчанию, отвечает JSON `null`, который сервер должен допускать для функции, о
-+         которой его клиент никогда не заявлял.
++     entry #createProgress   `window/workDoneProgress/create`: сервер будет сообщать по этому токену
++     entry #register   `client/registerCapability` с запрошенными регистрациями
++     entry #unregister   `client/unregisterCapability` с отозванными регистрациями
++     entry #refresh   `workspace/…/refresh`: показанное этого вида устарело
++         Параметр — часть метода между `workspace/` и `/refresh`:
++         `semanticTokens`, `inlayHint`, `codeLens`, `diagnostic` или `inlineValue`. Клиент,
++         который показывает этот вид, запрашивает его заново.
++     entry #applyEdit   `workspace/applyEdit`: применяет правку и говорит, удалось ли это
++         Реализация по умолчанию ничего не применяет и так и говорит — это честный ответ
++         клиента, который её не переопределяет.
++     entry #configuration   `workspace/configuration`: по одному ответу на каждый запрошенный элемент
++         Реализация по умолчанию отвечает на каждый JSON `null` — так протокол говорит, что у
++         настройки нет значения.
++     entry #request   любой запрос, который сервер сделал своему клиенту, с сырым ответом
++         Спрашивается первым, для каждого запроса, с методом и его параметрами в виде сырого
++         JSON. Ответ посылается как есть; `Unset`, значение по умолчанию, оставляет запрос,
++         который моделирует этот трейт (`#createProgress`, `#register`, `#unregister`,
++         `#refresh`, `#applyEdit`, `#configuration`), его собственному методу, а на любой другой —
++         `window/showMessageRequest` и всё остальное, о чём спрашивает сервер, — отвечает JSON
++         `null`, который сервер должен допускать для функции, о которой его клиент никогда не заявлял.
 +     entry #intercept   видит каждое сообщение первым; `true` означает, что оно обработано и дальше не направляется
 +         То, чем пользуется прокси, чтобы передавать сообщения, включая ответы, а не
 +         реагировать на них; обычный клиент оставляет значение по умолчанию `false`.
 +   entry .Transit   что прокси делает с сообщением, показанным перехватчику
+
+@ 0 18 0 0113ea610655c71a092766bf5e64cfed
++         `Lsp.listen(name, version, observer)(register)`: блок регистрирует обработчики
++         сервера на одолженном `Lsp.Registry`; после его возврата реестр потребляется, из него
++         выводятся `ServerCapabilities`, и цикл читает JSON-RPC с кадрированием
++         `Content-Length` из стандартного ввода, пока тот не будет исчерпан. Уведомление
++         направляется его обработчику в читающем потоке выполнения, в порядке поступления, так
++         что текст документа — всегда то, что редактор сообщил последним. Запрос направляется в
++         отдельную задачу под `Monitor`, переданным `listen`, а читатель читает дальше:
++         медленный обработчик ничего за собой не задерживает, и ответы записываются по мере
++         готовности, а не в порядке своих запросов. `document`, одалживаемый обработчику
++         запроса, — это документ, каким он был, когда запрос был прочитан, с его версией и его
++         текстом, какие бы изменения ни были прочитаны, пока обработчик выполняется.
++         `$/cancelRequest` находит запрос, который он называет, если тот ещё обслуживается:
++         редактору сразу отвечают `RequestCancelled`, обработчику сообщают об этом
++         (`workspace.onCancel`, `workspace.cancelled`), и то, что он затем возвращает, не посылается.
++         Единственная задача записи
++         вычерпывает исходящий канал — и ответы, и уведомления, которые обработчики посылают
++         через `client`, — и кадрирует каждое в стандартный вывод, так что записи никогда не
++         перемежаются. `name` и `version` — то, что результат `initialize` сообщает как
++         `ServerInfo`; наблюдатель, если он задан, видит каждое сообщение в обоих
++         направлениях.
+
+@ 0 8 0 1b4fd34bce1b81981c23f3b115a839c6
++         Цикл ведёт жизненный цикл протокола за сервер. Пока на `initialize` не дан ответ, на
++         любой другой запрос отвечают `ServerNotInitialized`, а любое уведомление, кроме `exit`,
++         отбрасывается; после `shutdown` на запрос отвечают `InvalidRequest`, как и на второй
++         `initialize`; а `exit` завершает цикл, и больше ни одно сообщение не читается.
++         На запрос метода, который протокол здесь не моделирует или для обработки которого
++         ничего не зарегистрировано, отвечают `MethodNotFound`; уведомление в обоих случаях
++         отбрасывается. Когда цикл заканчивается, записывающая задача записывает то, что ещё
++         стоит в очереди, прежде чем `listen` вернёт управление.
+
+@ 0 1 0 1a38f3bc7d8af9130ec4ad8e30fa5be5
++   entry .Client   что сервер посылает своему редактору и о чём он его спрашивает
+
+@ 0 6 0 162f7423c6be27671792a618a8e11fe0
++         Половина протокола от сервера к клиенту, в том виде, в каком её вызывает сервер: обработчик
++         получает его как `client`. Его уведомления — `publishDiagnostics`, `showMessage`,
++         `logMessage`, `telemetry`, `logTrace`, `progress` и `cancelRequest`, и каждое
++         возвращается сразу. Его запросы — `createProgress`, `register`, `unregister`, пять
++         методов `refresh…`, `applyEdit` и `configuration` — ждут ответа редактора
++         и требуют `Tactic[Lsp.Error]`, поскольку редактор может отказать.
+
+@ 0 5 0 12b5997c42eb390d0ede02883fc7e0ca
++         Запрос можно сделать из обработчика запроса, который `Lsp.listen` обслуживает в
++         отдельной задаче, пока читатель продолжает читать. Его нельзя сделать из обработчика
++         уведомления (`ready`, `opened`, `changed`, `saved`, …): этот обработчик выполняется в
++         читателе, который и прочитал бы ответ, так что он ждал бы самого себя. Сервер, которому
++         ответ редактора нужен при запуске, спрашивает из задачи, запускаемой им в `ready`.
+
+@ 0 27 0 1cecf63dcecf2d3b1d84b18067610ba2
++     entry #publishDiagnostics   посылает диагностики для документа, заменяя показанные
++         Пустой список их очищает. Версия документа не посылается.
++     entry #showMessage   показывает пользователю сообщение уровня `Info`
++     entry #logMessage   пишет строку в журнал редактора с уровнем `Log`
++     entry #telemetry   посылает `telemetry/event` с полезной нагрузкой в виде сырого JSON
++     entry #logTrace   посылает сообщение `$/logTrace` без подробной части
++     entry #progress   посылает уведомление `$/progress`: токен и значение, оба в виде сырого JSON
++         Токен прогресса — строка или целое число, а значение зависит от протокола, поэтому оба
++         сырые.
++         Вторая форма принимает `Lsp.WorkDoneProgress` — для токена, созданного через
++         `#createProgress`, а не присланного редактором с запросом.
++     entry #cancelRequest   просит редактор отменить сделанный им запрос, по идентификатору
++     entry #createProgress   просит редактор создать токен прогресса, выбранный сервером
++         Для работы, которую не начинал никакой запрос: сервер выбирает токен (строку или целое
++         число, в виде JSON), просит редактор его создать и сообщает по нему через `#progress`.
++     entry #register   регистрирует функции, которые сервер не объявил при `initialize`
++     entry #unregister   отзывает регистрации по их идентификаторам
++     entry #refreshSemanticTokens   сообщает редактору, что его семантические токены устарели
++     entry #refreshInlayHints   сообщает редактору, что его встроенные подсказки устарели
++     entry #refreshCodeLenses   сообщает редактору, что его линзы кода устарели
++     entry #refreshDiagnostics   сообщает редактору, что его диагностика по запросу устарела
++     entry #refreshInlineValues   сообщает редактору, что его встроенные значения устарели
++     entry #applyEdit   просит редактор применить правку и говорит, применил ли он её
++         С меткой редактор называет ею это изменение в своей истории отмены.
++     entry #configuration   читает настройки из редактора, по одному ответу на каждый элемент
++         Каждый ответ — сырой JSON, и JSON `null` для настройки, для которой у редактора нет значения.
++   entry .Connection   дескриптор клиента для работающего сервера, одалживаемый на время сессии
+
+@ 0 32 0 1f754eefd6e889360ad86d5837905012
++     entry #edit   посылает пакет изменений открытого документа с его новой версией
++     entry #replace   форма `#edit` для всего документа: заменяет текст под новой версией
++     entry #save   сообщает серверу, что документ сохранён, с его текстом, если сервер его хочет
++     entry #close   сообщает серверу, что документ закрыт
++     entry #hover   hover в позиции или `Unset`
++     entry #complete   варианты автодополнения в позиции, с необязательным `CompletionContext`
++     entry #definition   места определения символа в позиции
++     entry #references   ссылки на символ в позиции, по умолчанию включая его объявление
++     entry #symbols   символы документа
++     entry #format   правки, которые форматируют документ с данными параметрами
++     entry #rename   правка рабочего пространства, которая переименовывает символ в позиции
++     entry #codeActions   действия над кодом в диапазоне с учётом его контекста
++     entry #signatureHelp   справка по сигнатуре в позиции или `Unset`
++     entry #definitionLinks   определение символа в позиции в виде местоположений или ссылок, которые дал сервер
++     entry #declarationLinks   объявление в виде местоположений или ссылок, которые дал сервер
++     entry #typeDefinitionLinks   определение типа в виде местоположений или ссылок, которые дал сервер
++     entry #implementationLinks   реализации в виде местоположений или ссылок, которые дал сервер
++     entry #workspaceDiagnostics   диагностика рабочей области по запросу с учётом уже имеющихся результатов
++     entry #declaration   места объявления символа в позиции
++     entry #typeDefinition   места определения типа символа в позиции
++     entry #implementation   места реализации символа в позиции
++     entry #highlights   подсветки в документе для символа в позиции
++     entry #foldingRanges   сворачиваемые диапазоны документа
++     entry #documentLinks   ссылки документа
++     entry #codeLenses   code lens документа
++     entry #semanticTokens   полные семантические токены документа
++     entry #inlayHints   inlay-подсказки в диапазоне
++     entry #diagnostics   pull-диагностики документа в виде полного отчёта
++     entry #search   символы рабочего пространства, соответствующие запросу
++     entry #execute   выполняет команду по имени с аргументами в виде сырого JSON, возвращая её сырой результат
++     entry #configure   сообщает серверу, что конфигурация изменилась, с настройками в виде сырого JSON
++   entry .Dispatch   строит диспетчер JSON-RPC для реализации `Lsp`
+
+@ 0 12 0 1b52b0a9075036d91b9d2cb644bde087
++         `Lsp.Dispatch(server)` — это `Json => Optional[Json]`: он читает метод, который
++         называет сообщение, и направляет сообщение сгенерированному диспетчеру трейта
++         передачи, который его объявляет, возвращая ответ или `Unset` для уведомления;
++         сообщение без метода — это ответ, и его обрабатывает диспетчер жизненного цикла;
++         неизвестный метод даёт `Unset`. Диспетчеризация генерируется для каждого подтрейта, а
++         не один раз для всего протокола, потому что `JsonRpc.serve` из obligatory встраивает
++         кодек для каждого метода, и один класс для всего LSP превысил бы ограничение JVM на
++         пул констант — по той же причине трейт разделён на семь частей. `Lsp.dispatcher` — тот
++         же вызов.
++     entry .apply   диспетчер для сервера, направляющий каждое сообщение по трейту, который объявляет его метод
++     entry .Served   тип диспетчера: функция от сообщения, которая не держит ничего, кроме долговечного
++         Именно это позволяет вызывать его из задачи: `listen` обслуживает каждый запрос в отдельной.
++   entry .Error   ошибка, которую порождает обработчик, и ответ с ошибкой, которым отвечает сервер
+
+@ 0 85 0 14c7731b99b0bba1182b650cc6383b7f
++           Значение контекстной функции адаптируется к любому ожидаемому типу, не являющемуся
++           контекстной функцией, путём применения, так что обработчик не может напрямую
++           находиться в слоте `Optional` или `AnyRef`: `Slot[handler](value)` хранит его
++           нетронутым, а сессия его распаковывает.
++       entry #value   обработчик
++     entry #capabilities   `ServerCapabilities`, вытекающие из регистраций, с корректировкой, применённой последней
++         Каждый флаг провайдера устанавливается ровно тогда, когда был зарегистрирован его
++         обработчик; параметры, заданные при регистрации (триггеры автодополнения и справки по
++         сигнатуре, символы-триггеры для форматирования при вводе, легенда семантических
++         токенов, параметры диагностик, имена команд), заполняют структурированных
++         провайдеров; `textDocumentSync` всегда `Incremental`, а его параметры говорят, у каких
++         уведомлений о сохранении есть обработчик; параметры переименования, действий с кодом,
++         встроенных подсказок и символов рабочей области говорят, у каких из них есть
++         обработчик для подготовки или разрешения; `workspace` говорит, у каких файловых операций
++         и изменений папок он есть; а `capabilities(adjust)`, если
++         зарегистрирован, выполняется над результатом.
++     entry #ready0   обработчик `ready`, упакованный, или `null`
++     entry #terminating0   обработчик `terminating`, упакованный, или `null`
++     entry #opened0   обработчик `opened`, упакованный, или `null`
++     entry #changed0   обработчик `changed`, упакованный, или `null`
++     entry #saved0   обработчик `saved`, упакованный, или `null`
++     entry #closed0   обработчик `closed`, упакованный, или `null`
++     entry #saving0   обработчик `saving`, упакованный, или `null`
++     entry #savingEdits0   обработчик `savingEdits`, упакованный, или `null`
++     entry #hover0   обработчик `hover`, упакованный, или `null`
++     entry #complete0   обработчик `complete`, упакованный, или `null`
++     entry #completeTriggers0   символы-триггеры, с которыми был зарегистрирован `complete`
++     entry #definition0   обработчик `definition`, упакованный, или `null`
++     entry #references0   обработчик `references`, упакованный, или `null`
++     entry #documentSymbols0   обработчик `documentSymbols`, упакованный, или `null`
++     entry #format0   обработчик `format`, упакованный, или `null`
++     entry #rename0   обработчик `rename`, упакованный, или `null`
++     entry #codeActions0   обработчик `codeActions`, упакованный, или `null`
++     entry #signatureHelp0   обработчик `signatureHelp`, упакованный, или `null`
++     entry #signatureHelpTriggers0   символы-триггеры, с которыми был зарегистрирован `signatureHelp`
++     entry #declaration0   обработчик `declaration`, упакованный, или `null`
++     entry #typeDefinition0   обработчик `typeDefinition`, упакованный, или `null`
++     entry #implementation0   обработчик `implementation`, упакованный, или `null`
++     entry #documentHighlights0   обработчик `documentHighlights`, упакованный, или `null`
++     entry #foldingRanges0   обработчик `foldingRanges`, упакованный, или `null`
++     entry #selectionRanges0   обработчик `selectionRanges`, упакованный, или `null`
++     entry #documentLinks0   обработчик `documentLinks`, упакованный, или `null`
++     entry #codeLenses0   обработчик `codeLenses`, упакованный, или `null`
++     entry #documentColors0   обработчик `documentColors`, упакованный, или `null`
++     entry #colorPresentations0   обработчик `colorPresentations`, упакованный, или `null`
++     entry #formatRange0   обработчик `formatRange`, упакованный, или `null`
++     entry #formatOnType0   обработчик `formatOnType`, упакованный, или `null`
++     entry #formatOnTypeFirst0   первый символ-триггер, с которым был зарегистрирован `formatOnType`
++     entry #formatOnTypeMore0   дальнейшие символы-триггеры, с которыми был зарегистрирован `formatOnType`
++     entry #prepareRename0   обработчик `prepareRename`, упакованный, или `null`
++     entry #prepareCallHierarchy0   обработчик подготовки `callHierarchy`, упакованный, или `null`
++     entry #incomingCalls0   обработчик входящих вызовов `callHierarchy`, упакованный, или `null`
++     entry #outgoingCalls0   обработчик исходящих вызовов `callHierarchy`, упакованный, или `null`
++     entry #prepareTypeHierarchy0   обработчик подготовки `typeHierarchy`, упакованный, или `null`
++     entry #supertypes0   обработчик супертипов `typeHierarchy`, упакованный, или `null`
++     entry #subtypes0   обработчик подтипов `typeHierarchy`, упакованный, или `null`
++     entry #semanticTokens0   обработчик `semanticTokens`, упакованный, или `null`
++     entry #semanticTokensLegend0   легенда, с которой был зарегистрирован `semanticTokens`
++     entry #semanticTokensDelta0   обработчик `semanticTokensDelta`, упакованный, или `null`
++     entry #semanticTokensRange0   обработчик `semanticTokensRange`, упакованный, или `null`
++     entry #inlayHints0   обработчик `inlayHints`, упакованный, или `null`
++     entry #inlineValues0   обработчик `inlineValues`, упакованный, или `null`
++     entry #linkedEditingRange0   обработчик `linkedEditingRange`, упакованный, или `null`
++     entry #monikers0   обработчик `monikers`, упакованный, или `null`
++     entry #diagnostics0   обработчик `diagnostics`, упакованный, или `null`
++     entry #diagnosticOptions0   параметры, с которыми был зарегистрирован `diagnostics`
++     entry #workspaceDiagnostics0   обработчик `workspaceDiagnostics`, упакованный, или `null`
++     entry #workspaceSymbols0   обработчик `workspaceSymbols`, упакованный, или `null`
++     entry #commands0   зарегистрированные команды: каждое имя с упакованным обработчиком
++     entry #commandNames0   зарегистрированные имена команд, хранимые отдельно для функций
++     entry #configuration0   обработчик `configuration`, упакованный, или `null`
++     entry #watchedFiles0   обработчик `watchedFiles`, упакованный, или `null`
++     entry #foldersChanged0   обработчик `foldersChanged`, упакованный, или `null`
++     entry #creatingFiles0   обработчик `creatingFiles`, упакованный, или `null`
++     entry #createdFiles0   обработчик `createdFiles`, упакованный, или `null`
++     entry #renamingFiles0   обработчик `renamingFiles`, упакованный, или `null`
++     entry #renamedFiles0   обработчик `renamedFiles`, упакованный, или `null`
++     entry #deletingFiles0   обработчик `deletingFiles`, упакованный, или `null`
++     entry #deletedFiles0   обработчик `deletedFiles`, упакованный, или `null`
++     entry #resolveCompletion0   обработчик `resolveCompletion`, упакованный, или `null`
++     entry #resolveCodeAction0   обработчик `resolveCodeAction`, упакованный, или `null`
++     entry #resolveCodeLens0   обработчик `resolveCodeLens`, упакованный, или `null`
++     entry #resolveDocumentLink0   обработчик `resolveDocumentLink`, упакованный, или `null`
++     entry #resolveInlayHint0   обработчик `resolveInlayHint`, упакованный, или `null`
++     entry #resolveWorkspaceSymbol0   обработчик `resolveWorkspaceSymbol`, упакованный, или `null`
++     entry #adjust0   чистая корректировка функций, зарегистрированная `capabilities(adjust)`, если есть
++     entry #negotiate0   настройщик, зарегистрированный `negotiate`, упакованный, или `null`
++   entry .Proxy   где записываются переписчики и перехватчики прокси; одалживается блоку, переданному `Lsp.proxy`
+
+@ 0 35 0 1c94efe06a444bef11f1cce3b923e6eb
++           То, что строят `rewrite.hover` и другие типизированные комбинаторы:
++           `rewrite(json)` принимает `Tactic[Json.Error]` при каждом вызове, от цикла, который
++           его применяет, так что экземпляр, который удерживает прокси, не держит собственной
++           тактики, а полезная нагрузка, которую он не может декодировать, проходит без
++           изменений — например, hover `null` пересылается как тот `null`, которым он является.
++       entry #rewrite   изменённая полезная нагрузка или `Json.Error`, порождённая через данную тактику
++     entry .OutboundHook   тип перехватчика `rewrite.outbound`: из `(Text, Json)` в `Transit`
++         Тип функции, множество захвата которого — `caps.any.only[Durable]`: перехватчик хранится в
++         течение всей сессии и выполняется на слушателе, поэтому он может захватывать монитор,
++         который долговечен, но не тактику кода, который его зарегистрировал, и не исключительную
++         возможность. Перехватчик, который породил бы ошибку, обрабатывает её сам, с помощью `safely`
++         или чего-то подобного.
++     entry .InboundHook   тип перехватчика `rewrite.inbound`: из `(Optional[Text], Json)` в `Transit`
++         Ограничен так же, как `OutboundHook`.
++     entry .ConnectedHook   тип блока, который регистрирует `rewrite.connected`
++         Ограничен так же, как `OutboundHook`; блок выполняется в собственной задаче.
++     entry .run   запускает прокси с явным наблюдателем: то, что вызывает `Lsp.proxy`
++         `Proxy.run(upstream, observer)(register)`, с теми же контекстными требованиями, что и
++         `Lsp.proxy`. Блок выполняется один раз; затем правила считываются из прокси, сессия с
++         `upstream` открывается, а цикл читает редактор из стандартного ввода, пока тот не будет
++         исчерпан; блок `rewrite.connected` запускается в собственной задаче, когда
++         `initialized` редактора передано дальше. Сообщения
++         редактора классифицируются по методу и пересылаются под своими идентификаторами;
++         сообщения сервера перехватываются слушателем, который заново типизирует каждый ответ
++         по методу запроса, на который тот отвечает, применяет соответствующий переписчик и
++         пишет результат в стандартный вывод. Ответ на запрос, который сделал сам прокси
++         (идентификатор которого — строка, созданная obligatory), вместо этого направляется
++         ожидающему его вызывающему, так что он никогда не доходит до редактора.
++     entry #results   переписчики ответов, по методу запроса, на который они отвечают
++     entry #notices   переписчики уведомлений и запросов от сервера к клиенту, по методу
++     entry #outbound   регистрирует перехватчик `rewrite.outbound`
++         Принимает `Lsp.Proxy.OutboundHook`: функцию, которая может захватывать только долговечные
++         возможности, поскольку прокси хранит её в течение всей сессии.
++     entry #inbound   регистрирует перехватчик `rewrite.inbound`, `Lsp.Proxy.InboundHook`
++     entry #connected   регистрирует блок `rewrite.connected`, `Lsp.Proxy.ConnectedHook`
+
+@ 0 6 0 08520620332325d01d677ce9122db295
++         Читатель направляет то, что посылает сервер, в `Lsp.Listener`, с которым был построен
++         экземпляр: уведомление, которое моделирует трейт `Lsp.Client`, доходит до
++         именованного метода слушателя; запрос предлагается `Listener#request`, а на тот,
++         который он оставляет и который моделирует трейт, отвечает именованный метод
++         слушателя; ответ сопоставляется с ожидающим его
++         запросом. Наблюдатель видит каждое сообщение в обоих направлениях.
+
+@ 0 40 0 00cc5661db8efe07035ade0a57d54fdb
++   entry .capabilities   изменяет функции, объявленные сервером выше по цепочке
++       Переписывает результат `initialize`: прокси, который добавляет функцию, должен о ней
++       заявить, а прокси, который убирает функцию, должен перестать о ней заявлять.
++   entry .hover   изменяет каждый hover, который возвращает сервер
++   entry .completions   изменяет каждый список автодополнения, который возвращает сервер
++   entry .definitions   изменяет каждый список мест определения, который возвращает сервер
++       Ответ, в котором есть `LocationLink`, передаётся дальше как есть.
++   entry .symbols   изменяет каждый список символов документа, который возвращает сервер
++   entry .codeActions   изменяет каждый список действий над кодом, который возвращает сервер
++   entry .codeLenses   изменяет каждый список code lens, который возвращает сервер
++   entry .inlayHints   изменяет каждый список inlay-подсказок, который возвращает сервер
++   entry .signatureHelp   изменяет каждую справку по сигнатуре, которую возвращает сервер
++   entry .diagnostics   изменяет диагностики, которые публикует сервер
++       Единственное уведомление среди типизированных переписчиков: `uri` и `version`, которые
++       сообщил сервер, сохраняются, и изменять прокси может только список отчётов.
++   entry .result   изменяет результат любого запроса, по методу, в виде сырого JSON
++       `rewrite.result(method)(lambda)`: для метода, который эта библиотека не моделирует,
++       или полезной нагрузки, которую прокси предпочёл бы обрабатывать как JSON. Лямбда
++       получает от прокси `Tactic[Json.Error]` при каждом вызове, так что полезная нагрузка,
++       которую она не может прочитать, проходит без изменений. Ответ, несущий `error`,
++       остаётся нетронутым.
++   entry .notification   изменяет параметры любого уведомления, которое посылает сервер, по методу
++       `rewrite.notification(method)(lambda)`, как `.result`, для `params` уведомления или
++       запроса сервера к своему клиенту; сообщение перестраивается с его идентификатором,
++       если он был.
++   entry .outbound   видит каждое сообщение, которое посылает редактор, до его пересылки
++       `rewrite.outbound { (method, message) => … }`, возвращающий `Transit`: переслать,
++       переписать, отбросить или ответить на запрос здесь, чтобы сервер его не видел.
++       Выполняется в цикле, читающем редактор, так что запрос к `upstream` можно ожидать,
++       хотя редактор будет ждать вместе с ним.
++   entry .inbound   видит каждое сообщение, которое посылает сервер, после всех переписчиков, до его пересылки
++       `rewrite.inbound { (method, message) => … }`: метод — это метод уведомления или
++       запроса, на который отвечает ответ, или `Unset`. Возвращает `Transit`; `Answer` здесь
++       игнорируется. Выполняется в задаче, читающей сервер, а это та задача, которая
++       доставила бы ответ на любой запрос к `upstream`, поэтому такой запрос нужно делать в
++       блоке `async`, никогда не ожидая его на месте.
++   entry .connected   выполняет блок один раз, в собственной задаче, как только сервер выше по цепочке инициализирован
++       Место для того, что прокси должен спросить у сервера, прежде чем сможет что-либо
++       изменять, и единственный перехватчик, который может свободно ожидать ответа. Он
++       запускается, когда уведомление `initialized` редактора передано серверу, и не раньше:
++       до тех пор сервер не отвечает ни на что, кроме `initialize`. Цикл, читающий редактор,
++       его не ждёт, поскольку следующий запрос редактора может прийти раньше, чем сервер ответит.

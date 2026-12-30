@@ -250,7 +250,7 @@ private[stratiform] object RatelLayout:
 
         if depth > 256 then unlayoutable
 
-        members.absolve match
+        members match
           case Nil => Nil
 
           case (field: Tels.Field) :: rest =>
@@ -370,7 +370,7 @@ private[stratiform] object RatelLayout:
     def component(entries: List[Entry], path: List[Text], keywords: List[Int], hops: List[Slot])
     :   Component =
 
-      path.absolve match
+      path match
         case Nil => unlayoutable
 
         case name :: rest =>

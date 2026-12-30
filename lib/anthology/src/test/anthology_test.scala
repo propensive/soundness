@@ -93,7 +93,7 @@ object Oracle:
   def provenance(using scala.quoted.Quotes): scala.quoted.Expr[String] =
     scala.quoted.Expr("the tool")
 
-object Tests extends Suite("compiler", m"Anthology Tests"):
+object Tests extends Suite("compiler", m"Anthology Tests") uses soundness.threads:
   def run(): Unit =
     test(m"A single-type-argument Scalac targets the classfile universe"):
       val scalac: Scalac[3.6, Universe.Classfile] = Scalac[3.6](Nil)
@@ -1153,6 +1153,208 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
           test(m"A session whose compiler is not in layers has no analysis"):
             safely(Scalac[3.8](Nil).on(classpath).session(compilation.analyse(Data()))).absent
           . check(_ == true)
+
+          // An interactive session (#2976): a compiler which is kept, and types a source
+          // again as it is edited.
+          val lear = t"package britain\nclass Lear:\n  def daughters: Int = 3\n"
+          val heirs = t"package britain\nclass Lear:\n  def heirs: Int = 2\n"
+          val fool = t"package britain\nobject Fool:\n  def counts: Int = Lear().daughters\n"
+          val mistaken = t"package britain\nobject Fool:\n  def counts: Int = Lear().heirs\n"
+
+          val play: Map[Text, Optional[Text]] =
+            Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
+
+          // The files of the notices of a run which reported nothing.
+          val clean: List[Text] = Nil
+
+          def finished(outcome: Optional[Scalac.Interactive.Outcome]): List[Text] =
+            outcome match
+              case Scalac.Interactive.Outcome.Finished(notices) => notices.map(_.file)
+              case _                                            => List(t"unfinished")
+
+          test(m"An interactive session types a source against one it has not typed"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              finished(interaction.typecheck(t"fool.scala", fool))
+          . check(_ == Nil)
+
+          test(m"An interactive session reports an error in the source by its name"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              finished(interaction.typecheck(t"fool.scala", mistaken))
+          . check(_ == List(t"fool.scala"))
+
+          test(m"An interactive session types a source against another's last edit"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              val edited = finished(interaction.typecheck(t"lear.scala", heirs))
+              (edited, finished(interaction.typecheck(t"fool.scala", mistaken)))
+          . check(_ == (clean, clean))
+
+          test(m"An interactive session under a supplied compiler types a source"):
+            given Scalac.Loading = supplied
+
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              finished(interaction.typecheck(t"fool.scala", fool))
+          . check(_ == Nil)
+
+          test(m"An interactive session reads a source which is not open from disk"):
+            val directory = Files.createTempDirectory("anthology-interactive").nn
+            val file = directory.resolve("lear.scala").nn
+            Files.writeString(file, lear.s)
+            val name = Universal.toString(file).tt
+            val module: Map[Text, Optional[Text]] = Map(name -> Unset, t"fool.scala" -> fool)
+
+            try
+              Scalac[3.8](Nil).on(classpath).interactive(module).session:
+                val typed = finished(interaction.typecheck(t"fool.scala", fool))
+                Files.writeString(file, heirs.s)
+                val closed = finished(interaction.close(name))
+                (typed, closed, finished(interaction.typecheck(t"fool.scala", fool)))
+            finally
+              Files.deleteIfExists(file)
+              Files.deleteIfExists(directory)
+          . check(_ == (clean, clean, List(t"fool.scala")))
+
+          test(m"An interactive session parses a text without typing it"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              val unknown = interaction.parse(t"fool.scala", t"object Fool:\n  def counts = Kent\n")
+              val unfinished = interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")
+              (unknown.map(_.file), unfinished.map(_.file))
+          . check(_ == (clean, List(t"fool.scala")))
+
+          test(m"Closing a source which is no file starts no run"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              interaction.typecheck(t"fool.scala", fool)
+              interaction.close(t"fool.scala").absent
+          . check(_ == true)
+
+          test(m"A canceller with no run to stop says so"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              interaction.canceller.cancel()
+          . check(_ == false)
+
+          test(m"An interactive session whose compiler is not shared has no driver"):
+            safely:
+              Scalac[3.8](Nil).on(classpath).interactive(play).session:
+                interaction.driver.version.tt
+
+            . absent
+          . check(_ == true)
+
+          // The run is held between the parser and the typer, where a replacement is asked for,
+          // until it has been cancelled: so it is known to be in progress when it is, and to
+          // stop before it types.
+          test(m"A run cancelled from another thread keeps nothing and leaves the last tree"):
+            given Scalac.Loading = Scalac.Loading.Shared
+
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              val driver = interaction.driver
+              val canceller = interaction.canceller
+              interaction.typecheck(t"fool.scala", fool)
+              val reached = java.util.concurrent.CountDownLatch(1)
+              val cancelled = java.util.concurrent.CountDownLatch(1)
+              val stopped = java.util.concurrent.atomic.AtomicBoolean(false)
+
+              val stop: Runnable = () =>
+                reached.await()
+                stopped.set(canceller.cancel())
+                cancelled.countDown()
+
+              val other = Thread(stop)
+              other.start()
+
+              val outcome = driver.typecheck("fool.scala", mistaken.s, (tree, context) =>
+                reached.countDown()
+                cancelled.await()
+                tree)
+
+              other.join()
+              val kept = driver.unit("fool.scala").nn.source.textContent.tt
+              (stopped.get, Universal.toString(outcome).tt, kept)
+          . check(_ == (true, t"Cancelled", fool))
+
+          test(m"A replacement is typed in place of the tree which was parsed"):
+            given Scalac.Loading = Scalac.Loading.Shared
+
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              val driver = interaction.driver
+              val mended = driver.parse("fool.scala", fool.s).tree
+              val outcome = driver.typecheck("fool.scala", mistaken.s, (tree, context) => mended)
+              Universal.toString(outcome).tt
+          . check(_ == t"Finished(List())")
+
+          test(m"A tree is typed at a place in a source, with what is in scope there"):
+            given Scalac.Loading = Scalac.Loading.Shared
+
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              val driver = interaction.driver
+              interaction.typecheck(t"fool.scala", fool)
+              val text = "counts + Lear().daughters > 3"
+              val expression = driver.parse("fool.scala", text, 0, text.length).statements.head
+              val place = fool.s.indexOf("Lear()")
+
+              driver.ask: driver =>
+                val typed = driver.typecheck("fool.scala", place, expression, null).nn
+                val context = typed.context
+                typed.tree.tpe.widen(using context).show(using context).tt
+          . check(_ == t"Boolean")
+
+          // An analysis of a compiler in layers answers for an interactive session too: it is
+          // asked which sources the session has typed, and gives the tree to type in place of
+          // one which does not compile.
+          def studied(): (List[Text], Text, Text) =
+            import codepages.utf8Codepage
+
+            val reader =
+              t"""|package verona
+                  |import dotty.tools.dotc.ast.untpd
+                  |import dotty.tools.dotc.core.Contexts.Context
+                  |@scala.annotation.experimental
+                  |class Scholar extends anthology.driver.Analysis:
+                  |  def answer(compiler: dotty.tools.dotc.Compiler, context: Context, request: Array[Byte])
+                  |  :   Array[Byte] =
+                  |    request
+                  |  override def ask(session: anthology.driver.Interactive, request: Array[Byte])
+                  |  :   Array[Byte] =
+                  |    val typed = session.tree(String(request, "UTF-8")) != null
+                  |    (if typed then "typed" else "untyped").getBytes("UTF-8")
+                  |  override def replace(name: String, tree: untpd.Tree)(using Context): untpd.Tree =
+                  |    if name == "fool.scala" then untpd.EmptyTree else tree
+                  |""".s.stripMargin.tt
+
+            val suite: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+              hellenism.ClassRef[anthology.driver.Analysis].classpathEntry match
+                case jar: Classpath.Entry.Jar             => List(jar)
+                case directory: Classpath.Entry.Directory => List(directory)
+                case _                                    => Nil
+
+            val compiler: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+              compilerClasspath.entries.flatMap:
+                case jar: Classpath.Entry.Jar             => List(jar)
+                case directory: Classpath.Entry.Directory => List(directory)
+                case _                                    => Nil
+
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val analysis = handle.stem
+
+              Scalac[3.8](Nil)(LocalClasspath((compiler + suite)*))
+                ( Map(t"scholar.scala" -> reader), analysis )
+              . complete()
+
+              val layered: Scalac.Loading =
+                Scalac.Loading.layered
+                  ( LocalClasspath(Classpath.Entry.Directory(t"${analysis.encode}/")),
+                    t"verona.Scholar" )
+
+              def asked()(using Scalac.Loading): (List[Text], Text, Text) =
+                Scalac[3.8](Nil).on(classpath).interactive(play).session:
+                  val replaced = finished(interaction.typecheck(t"fool.scala", mistaken))
+                  val fool = interaction.analyse(t"fool.scala".in[Data]).utf8
+                  (replaced, fool, interaction.analyse(t"lear.scala".in[Data]).utf8)
+
+              asked()(using layered)
+
+          test(m"A layered compiler's analysis answers for an interactive session"):
+            studied()
+          . check(_ == (clean, t"typed", t"untyped"))
 
     // The native counterpart—compile with the Scala Native plugin, link with clang, and run the
     // binary—which runs only when the plugin and runtime JARs are cached and clang is present.

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 13 0 1e2988ed982450d20a67a3763d7eabe1
++       Apa pun yang dilakukan blok, sesi berakhir dengan sebuah status keluar: `Egress.Error`
++       (penulisan ke stream yang pembacanya sudah pergi, `mytool | head -1` setelah `head`
++       keluar) mengakhiri invokasi dengan status 141, seperti `SIGPIPE` mengakhiri sebuah
++       proses; throwable lain apa pun — termasuk `java.lang.Error` — dicatat sebagai
++       `DaemonLogEvent.Failure` dan diserahkan kepada `Backstop`, yang melaporkannya di stderr
++       milik invokasi dan memilih statusnya. Daemon pensiun setelah enam jam menganggur
++       (`DaemonLogEvent.IdleTimeout`), atau setelah jumlah detik yang diberikan properti
++       `ethereal.idle`; ia tidak dianggap menganggur selama ada invokasi yang sedang berjalan,
++       selama apa pun invokasi itu telah berlangsung. Pengurasan — dari `'{admin}' shutdown`,
++       putusan basi, atau `resident.retire()` — menunggu invokasi yang sedang berjalan, paling
++       lama tiga puluh detik, lalu keluar. Argumen dan entri lingkungan yang bukan UTF-8 yang
++       valid tiba dengan U+FFFD di tempat byte-byte yang bermasalah, sebagaimana JVM sendiri akan
++       menyerahkannya, dan byte aslinya adalah `resident.rawArgument` dan
++       `resident.rawEnvironment`.

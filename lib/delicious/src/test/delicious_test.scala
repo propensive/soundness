@@ -49,7 +49,7 @@ import temporaryDirectories.systemTemporaryDirectory
 import filesystemBackends.javaBaseFilesystem
 import threads.platformThreads
 
-object Tests extends Suite("diagnostics", m"Delicious Tests"):
+object Tests extends Suite("diagnostics", m"Delicious Tests") uses soundness.threads:
   given palette: ScalaSyntaxPalette = new Palette:
     type Form = Srgb
     def background: Color in Srgb       = WebColors.Black

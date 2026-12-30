@@ -112,7 +112,7 @@ object LocalClasspath:
         path.cut(System.properties.path.separator().show).filter(_ != t"")
 
     // Each once, in the order first named.
-    def once(paths: List[Text], seen: Set[Text]): List[Text] = paths.absolve match
+    def once(paths: List[Text], seen: Set[Text]): List[Text] = paths match
       case Nil => Nil
 
       case head :: tail =>

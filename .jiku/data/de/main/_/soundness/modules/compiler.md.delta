@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 7 0 0341f21d986beae51cffd48532943c60
++ `complete()` liefert ein `Compiler.Result`, das `Success`, `Failure` oder `Crash` ist. Jede
++ `Compiler.Notice` trägt ihre Wichtigkeit, also Info, Warnung oder Fehler, ihre Datei und ihre
++ Spanne sowie, unter `scalacOptions.boltCodes`, den Bolt-Code, den Proscala einem Fehler oder
++ einer Warnung gibt, etwa `↯/p.1.7`. Wo der Scala-Compiler sagt, welche anderen Stellen eine
++ Diagnose betrifft oder welche Änderungen sie beheben würden, sind das die `related` und die
++ `fixes` der Notice. Ein Werkzeug kann den verursachenden Code unterstreichen und muss die Ausgabe
++ des Compilers nicht wiedergeben. Ein Absturz kommt ebenfalls als Wert an, mit seinem
++ [Stacktrace](stack-traces.md), und der Prozess kann abgebrochen werden, bevor die Kompilierung
++ endet.
+
+@ 0 1 0 044125793aa6aa6317ec33e43c4d5337
++ ### Eine interaktive Sitzung
+
+@ 0 5 0 196c360eec8e08be15dc9c04ba92631b
++ Ein Editor will, dass eine Quelle bei jeder Änderung neu typisiert wird, und will, dass nichts ausgegeben wird.
++ Eine interaktive Sitzung hält einen Compiler für ein Modul bereit, das gerade bearbeitet wird: Sie typisiert eine
++ Quelle nach der anderen, behält den typisierten Baum jeder einzelnen und findet eine Quelle, die sie noch nicht
++ typisiert hat, wenn eine andere auf das verweist, was jene definiert. Die Quellen des Moduls werden beim Öffnen
++ der Sitzung benannt, jede mit ihrem Text, wenn sie im Editor geöffnet ist, und andernfalls von der Platte gelesen.
+
+% 0 4 0 14ccacd8b4bb1bed165a6bdb34f9e3c9
+
+% 0 3 0 1aa26dda92e6e54a02aacb9e21099ffa
+
+@ 0 6 0 196c3a562fca02f11daefb1e2dd6b722
++ `typecheck` liefert ein `Scalac.Interactive.Outcome`: `Finished`, mit den Notices des Compilers zu
++ der Quelle; `Cancelled`; oder `Failed`. Der Compiler hat einen eigenen Thread, und ein Lauf wird von
++ einem anderen aus über den `canceller` der Sitzung angehalten, wie es ein Editor tut, wenn die
++ nächste Änderung eintrifft, bevor die letzte typisiert wurde. Ein Lauf, der nicht zu Ende kam, behält
++ nichts, sodass die Sitzung die Quelle weiterhin so hat, wie sie sie zuletzt typisiert hat. `parse`
++ meldet die Syntaxfehler eines Textes, ohne ihn zu typisieren, und wartet nicht auf einen Lauf.
+
+@ 0 3 0 052d0e4098818db801c17be624f7a18a
++ Die typisierten Bäume liest die Analyse des Werkzeugs, wo der Compiler in
++ Schichten geladen ist, und `interaction.analyse` befragt sie in Bytes; oder
++ das Werkzeug selbst, unter `Scalac.Loading.Shared`, über `interaction.driver`.

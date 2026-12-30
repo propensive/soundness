@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 1b8936399ccb7f720caedda3101d40a1
++ O `System` também responde pela própria máquina:
+
+% 2 1 0 1cd70f7f7b94da111b1bc3a4f30c0647
+
+@ 0 6 0 06ae461e5a4feb921dcb8839ecc4f581
++ column  Método
++ column  Dá
++ column  Quando desconhecido
++ row  `System.processors`  quantos processadores o programa pode usar  `1`
++ row  `System.hostname`  o nome pelo qual a máquina atende  `Unset`
++ row  `System.load`  a média, no último minuto, de quantos processos estavam em execução ou esperando para executar  `Unset`
+
+% 1 1 0 11fa3bb91397f03a1e49bf7d5a9b9d24
+
+@ 0 1 0 180d6e96fc5c2d8019afc30f916ccd3b
++ Um programa que decide quanto trabalho iniciar de uma vez lê o primeiro e o último:
+
+% 0 4 0 1b6a43edb71729631eec23d085d6da31
+
+@ 0 3 0 10091c0559a2be6e1566a9003e4a1f43
++ O hostname é transformado em qualquer tipo que represente um hostname, como uma propriedade de
++ caminho é transformada em um caminho. Com um import, esse tipo é o `Hostname` de
++ [endereços de rede](network-addresses.md), que recusa um nome que não seja válido:
+
+% 0 2 0 003870dc1600c98905094217ec1269c5
+
+% 0 2 0 0fe327dad74db5680f3d6694ec8918f1
+
+@ 0 4 0 0b8e525a032b83080adf0fc7c732462f
++ `javaBaseSystem` pede cada um à plataforma. A média de carga é `Unset` em uma plataforma que não
++ mantém nenhuma, como o Windows. Nem o hostname nem a carga são conhecidos em Scala.js ou WASI,
++ onde a contagem de processadores é `1`. Um `System` fixo em um teste diz o que o teste precisar, e
++ assim o código que agenda trabalho pode ser executado como em uma máquina de qualquer tamanho.

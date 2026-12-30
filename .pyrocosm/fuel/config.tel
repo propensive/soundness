@@ -61,6 +61,7 @@ scalac-option -Zalias-captures
 scalac-option -Zbare-any
 scalac-option -Zbare-equality
 scalac-option -Zbolt-codes
+scalac-option -Zdeclared-cases
 scalac-option -Zdiagnostic-givens
 scalac-option -Zexplanation-givens
 scalac-option -Zgiven-prefixes

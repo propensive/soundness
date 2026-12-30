@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1300a353d814932207b5fd5144971bdb
++       `Charset` ma `Self = Text` i `Form = Data` i w ten sposób służy jako
++       przewód dekodujący w etapach strumienia turbulence.
+
+@ 0 2 0 09e2a25f41e87d5f048b5e05cbd0d798
++       `Codepage` jest `Encodable` z `Self = Text` i `Form = Data` i w ten sposób
++       służy jako przewód kodujący w etapach strumienia turbulence.

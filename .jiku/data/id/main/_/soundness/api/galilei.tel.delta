@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 7 0 1d495c67ef020ef30dceb1faf8cc7dc6
++       Nilai kontekstual dengan satu fakta, `#dereference`, yang diteruskan ke backend oleh
++       operasi-operasi yang membaca atau menyalin entri. `filesystemOptions.dereferenceSymlinks`
++       mengikuti tautan dan `filesystemOptions.preserveSymlinks` mempertahankannya. Ia adalah
++       sebuah trait, bukan fungsi, sehingga instans kustom ditulis sebagai `given
++       DereferenceSymlinks: def dereference = …`. Diperlukan oleh `entry()`, `copyTo`,
++       `copyInto`, `moveTo`, `moveInto`, `symlinkInto`, `descendants`, `glob`, `hardLinks()`,
++       dan `checksum`.
++   entry #dereference   `true` untuk mengikuti symlink terakhir, `false` untuk beroperasi pada tautan itu sendiri

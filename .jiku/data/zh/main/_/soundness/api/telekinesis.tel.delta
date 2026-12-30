@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 070595dfae590aa9159cc93a092667f6
++       `Context[value]()` 是一个每个会话一个槽位的存储，在 `Session` given 下读写：`context()` 是当前会话的 `Optional[value]`，`context() = value` 设置它。
++       服务器端状态（登录信息、购物篮）就是这样跨请求保存的，以会话 cookie 的 `Session` 为键。
++       它以并发映射为后端，并作为上下文值召唤。
+
+@ 0 4 0 1e1d0ebfe60da11500c2de15f72ce47e
++       `Session(key)` 是 `Cookie[Session]` 在浏览器中存储并读回的值，也是 `Context` 保存每会话状态所用的键。
++       它编码为其裸键，检视为 `Session(t"a3f1")`，因此两者可以区分。
++       它在 `Cookie.session` 中作为上下文值召唤。

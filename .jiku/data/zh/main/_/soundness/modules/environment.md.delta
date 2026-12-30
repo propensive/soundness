@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 1b8936399ccb7f720caedda3101d40a1
++ `System` 也为机器本身作答：
+
+% 2 1 0 1cd70f7f7b94da111b1bc3a4f30c0647
+
+@ 0 6 0 06ae461e5a4feb921dcb8839ecc4f581
++ column  方法
++ column  给出
++ column  未知时
++ row  `System.processors`  程序可以使用的处理器数量  `1`
++ row  `System.hostname`  机器的名称  `Unset`
++ row  `System.load`  最近一分钟内正在运行或等待运行的进程数的平均值  `Unset`
+
+% 1 1 0 11fa3bb91397f03a1e49bf7d5a9b9d24
+
+@ 0 1 0 180d6e96fc5c2d8019afc30f916ccd3b
++ 需要决定同时启动多少工作的程序，会读取第一项和最后一项：
+
+% 0 4 0 1b6a43edb71729631eec23d085d6da31
+
+@ 0 3 0 10091c0559a2be6e1566a9003e4a1f43
++ 主机名会被转换为表示主机名的任意类型，正如路径属性会被转换为路径。
++ 加上一个导入，这个类型就是[网络地址](network-addresses.md)的 `Hostname`，
++ 它会拒绝不合法的名称：
+
+% 0 2 0 003870dc1600c98905094217ec1269c5
+
+% 0 2 0 0fe327dad74db5680f3d6694ec8918f1
+
+@ 0 4 0 0b8e525a032b83080adf0fc7c732462f
++ `javaBaseSystem` 向平台询问其中每一项。在不保存平均负载的平台（例如 Windows）上，
++ 平均负载为 `Unset`。在 Scala.js 或 WASI 上，主机名和负载都无从得知，
++ 处理器数量则为 `1`。测试中固定的 `System` 可以给出测试所需的任何回答，
++ 因此调度工作的代码可以像在任意规模的机器上那样运行。

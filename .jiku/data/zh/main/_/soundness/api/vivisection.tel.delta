@@ -1,0 +1,98 @@
+jiku 2 language
+
+@ 0 6 0 147799587a8706bc0adbd8f591653f62
++         处理函数在分发器任务上运行，它被借出的 `Halt` 携带着分发器提供的战术，因此处理函数不需要自己的错误能力；处理函数内部的失败会被分发器吞掉，而不会传播到会话的线程。
++     entry #reason   操作失败的原因，以 `Debugger.Error.Reason` 表示
++     entry #detail   哪个命令或步骤失败，以文本表示
++     entry .Reason   JDWP 错误码，使用其公开名称，外加 `Disconnected`、`Uncompilable` 和 `Other`
+
+@ 0 3 0 0f2dde27d74d278e0ba418d95b37edee
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  由本库而非虚拟机抛出：连接丢失，或启动始终未能成功
++           row  `Uncompilable`  −2  _the expression could not be compiled_  由 `Evaluator` 而非虚拟机抛出：详情是编译器对该表达式的说明
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  虚拟机发送的、此处未命名的任何编号，因此解码永远不会丢失它
+
+@ 0 3 0 0569764db8ae53521e76d83797497935
++       entry #number   JDWP 错误码，`Disconnected` 为 −1，`Uncompilable` 为 −2
++       entry .apply   `Reason(code)`：某个 JDWP 错误码对应的原因，无法识别的错误码则为 `Other(code)`
++     entry .communicable   把每个原因渲染为一条消息，例如 _the thread was not suspended_
+
+@ 0 22 0 0540b35395255b8801869e537b58a2b2
++         - `breakpoint(location, policy)` 以一个 `Jdwp.SuspendPolicy`（默认为 `All`）在某个 `Jdwp.Location` 处设置原始断点，并返回请求 ID，供 `Debug#clear` 使用。每次命中都作为 `Jdwp.Event.Breakpoint` 到达 `Debug#events`，按方针所说的方式挂起，由调用者恢复。
++         - `breakpoint(location)(handler)` 在已解析的位置设置一个断点，其每次命中都在分发器上运行 `handler`，返回一个 `Breakpoint`。
++         - `breakpoint(source, line)(handler)` 和 `breakpoint(source, line, bound)(handler)` 按源文件名和行设置断点：它立即在该位置能够解析到的每个已加载类中绑定，之后在每个匹配的类被准备时绑定，因此可以在类加载之前设置——这正是前端使用的启动顺序。在准备时绑定发生在加载线程保持挂起期间，严格早于执行到达该行，并且该位置的内联副本会通过类的 SMAP 找到，因此内联代码上的断点会在代码编写之处命中。`bound` 在每次成功绑定时被调用，前端正是借此得知一个未验证的断点已经成为真实断点。返回一个 `SourceBreakpoint`。`breakpoint(source, line, within, bound)(handler)` 只在包 `within` 或其内部的包的类中绑定，从而区分两个同名的文件。
++         - `breakpoint(className, method)(handler)` 及其 `bound` 形式在指定*运行时*类（`object` 的方法位于其带 `$` 后缀的类上）上该名称的每个方法的入口处设置断点，包括所有重载，并像源代码形式一样立即绑定或在准备时绑定。没有可执行行信息的方法（抽象方法、本地方法）会被跳过。
+
+@ 0 36 0 0af17584d14d44bd18952103fb84cba8
++   entry #logpoint   记录一条消息并立即恢复执行的断点
++       `logpoint(location)(message)` 安装一个断点，其处理函数以 `info` 级别记录 `Debug.Event.Logpoint(message)` 然后返回，因此程序除了处理函数本身之外永远不会被暂停。
++       `message` 在作用域中有 `Halt` 的情况下求值，因此它可以读取已停止帧的变量。
++       除了战术之外，还需要作用域中有一个 `Debug.Event is Loggable`。
++   entry .enclosure   源文件的定义所在的包，从其文本中读取
++       文件最前面的各个 `package` 子句的名称连接而成：`package lear` 后跟 `package heath:` 就是 `lear.heath`。
++       它们之前的注释会被跳过，`package object` 不算在内，而开头没有子句的文件得到 `Unset`。
++       类只记录编译出它的文件的名称，因此正是它把一个 `Storm.scala` 的类与另一个 `Storm.scala` 的类区分开来；`Debug#breakpoint` 把它作为 `within` 接受。
++   entry .encloses   某个 JNI 签名的类是否在某个包中，或在其内部的包中
++       `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` 为 `true`，对于 `lear.heath.night` 的类也是如此，因为文件可以在最前面的子句之后打开更多的包。
++   entry #locate   某个源代码行当前在各已加载类中解析到的可执行位置
++       从 `source` 编译而来、其行表覆盖 `line` 的每个已加载类的每个方法，包括通过各类的 SMAP 找到的内联副本。
++       以该文件命名的类会最先尝试，因此常见情况只需几次往返；对其余已加载类的扫描——跳过数组类型和平台自身的类——作为兜底。
++       尚未加载的类不会被找到：`Debug#breakpoint` 的源代码形式会推迟到这些类被准备时处理。
++       在线程挂起于 `ClassPrepare` 事件时调用并不安全：请使用 `Debug#locateIn`。
++       带有第三个参数 `within` 时，只有该包或其内部的包的类才算属于该源文件：`Debug.enclosure` 根据文件的文本给出它。
++   entry #locateIn   某个源代码行在单个引用类型中解析到的可执行位置
++       与 `Debug#locate` 相同，但只针对一个类 `cls`（连同其 `Jdwp.TypeTag`）：从 `source` 编译而来、其行表覆盖 `line` 的每个方法，加上其 SMAP 记录的该位置的所有内联副本，按方法和字节码索引去重。
++       它从不枚举虚拟机的类，因此可以在 `ClassPrepared` 事件的处理函数中安全调用，而在那里对整个虚拟机的扫描可能会与被挂起线程持有的类加载锁发生死锁。
++   entry .Handler   断点或单步处理函数的类型：`(halt: Halt^) ?=> Unit`
++       一个以借出的 `Halt` 为参数的上下文函数，在一次命中被认领时于分发器任务上运行。
++       halt 携带着分发器提供的战术，因此处理函数不需要自己的错误能力；它写作 `stop ?=> …`，因为自然的名称 `halt` 属于 fulminate。
++   entry .Console   启动的被调试程序的标准输出、标准错误和退出状态
+
+@ 0 12 0 12cd883a199f0a3d030cca17fe93a025
++ entry .evaluator   在被调试程序的类路径上打开一个编译器会话，并在停止处借出一个 `Evaluator`
++     `vivisection.eval` 中 `Halt` 上的扩展方法。
++     `stop.evaluator(classpath) { eval ?=> … }` 在线程停止处的栈帧中求值，而 `stop.evaluator(classpath, depth)` 在由它向外 `depth` 层的栈帧中求值：1 是它的调用者。
++     无法编译的表达式会抛出一个 `Debugger.Error`，其原因是 `Uncompilable`，其详情是编译器的说明。
++     它在启动被调试程序时所用的 `LocalClasspath` 上启动一个预热的 `Scalac[3.9]` 会话（带有 `-experimental`，因为被调试程序自己的类型和 `Inspectable` 使用了实验性特性），在其上构建一个 `Purview`，并为该代码块借出一个 `Evaluator`。
++     会话和求值器都随代码块一同结束，二者都不能比借出该 halt 的那次停止活得更久。
++     它需要一个 `Monitor`、一个 `System`、一个 `Compiler.Event is Loggable`，以及针对 `Async.Error`、`Compiler.Error` 和 `Debugger.Error` 的战术。
+
+@ 0 16 0 169dc0a8cb5a72c2141d67335083e771
++         configuration-done、函数断点、数据断点和异常断点、`setVariable`、`setExpression`、`exceptionInfo`、`restartFrame`、补全（由 `.` 触发）以及用于悬停的求值，默认全部为 `true`；缺失的标志读作 false。
++     entry #supportsConfigurationDoneRequest   客户端应在设置断点之后发送 `configurationDone`
++     entry #supportsFunctionBreakpoints   处理 `setFunctionBreakpoints`
++     entry #supportsDataBreakpoints   处理 `dataBreakpointInfo` 和 `setDataBreakpoints`
++     entry #supportsSetVariable   处理 `setVariable`
++     entry #supportsSetExpression   处理 `setExpression`
++     entry #supportsExceptionInfoRequest   处理 `exceptionInfo`
++     entry #supportsRestartFrame   处理 `restartFrame`
++     entry #supportsCompletionsRequest   处理 `completions`
++     entry #supportsEvaluateForHovers   处理带 `hover` 上下文的 `evaluate`
++     entry #completionTriggerCharacters   触发补全的字符：`.`
++     entry #exceptionBreakpointFilters   提供的过滤器：`Dap.exceptionFilters`
++     entry .encodable   把公布的内容写为 JSON
++   entry .LaunchArguments   `launch` 请求的参数：主类、类路径，以及启动 JVM 所用的其他内容
+
+@ 0 24 0 0f64d578f7c40c54003b47ade7ee17af
++         规范规定由适配器定义。
++         适配器以 `java <jvmOptions> -classpath <classpath> <mainClass> <arguments>` 启动程序，并在一个空闲端口上挂载代理，启动时即挂起，工作目录为 `directory`，并把 `environment` 添加到它自己的环境中。
++     entry #mainClass   要运行其 `main` 的类
++     entry #classpath   类路径，以 `java.class.path` 文本表示
++     entry #jvmOptions   JVM 的选项，位于类路径之前
++     entry #arguments   程序的参数，位于主类之后
++     entry #directory   程序启动时所在的目录；未设置时为适配器自己的目录
++     entry #environment   为该程序添加到适配器环境中的变量
++     entry .decodable   从 JSON 读取参数
++   entry .AttachArguments   `attach` 请求的参数：端口，以及可选的主机名和类路径
++     entry #port   虚拟机代理监听的端口
++     entry #hostName   主机，默认为 `localhost`
++     entry #classpath   所附加程序的类路径，没有它就无法求值或补全任何东西
++     entry .decodable   从 JSON 读取参数
++   entry .Source   源码引用：名称和路径，二者都是可选的
++     entry #name   文件的基本名
++     entry #path   文件的路径
++     entry .decodable   从 JSON 读取源码引用
++     entry .encodable   把源码引用写为 JSON
++   entry .SourceBreakpointSpec   一个请求的源码断点：其行号
++     entry #line   从一开始计数的行号
++     entry .decodable   从 JSON 读取规格
++   entry .SetBreakpointsArguments   `setBreakpoints` 请求：源文件，以及其中想要的每个断点

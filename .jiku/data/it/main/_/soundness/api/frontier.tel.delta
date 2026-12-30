@@ -1,9 +1,82 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     La libreria è l'unico insieme di sorgenti `frontier.core`. `Diagnostic` volutamente non è
++     I given proposti vengono trovati nel classpath stesso. Ogni `given`, e ogni valore
++     implicito, che sia pubblico e raggiungibile attraverso soli package e oggetti è un
++     candidato, in qualunque libreria si trovi e comunque quella libreria sia stata compilata: il
++     compilatore legge il TASTy di ogni jar e di ogni directory di classi nel classpath, fino
++     alle firme dei suoi membri, e registra ogni given sotto ogni classe di cui il suo tipo è
++     un'istanza. Un given che un oggetto eredita da un trait viene proposto come membro
++     dell'oggetto, che è il modo in cui lo si importa. Leggere l'intero Soundness richiede circa
++     due secondi, e lo si fa una volta sola: l'indice di ogni voce del classpath è conservato in
++     un file in `soundness/givens`, nella directory di cache dell'utente (`$XDG_CACHE_HOME`, o
++     `~/.cache`), e viene rifatto solo quando il jar, o una classe nella directory, è cambiato. I
++     file non sono un formato che altri strumenti debbano leggere: uno strumento chiede a
++     `Givens` i given di un classpath, e riceve lo stesso indice, dalla stessa cache.
++
++     La libreria ha due insiemi di sorgenti: `frontier.core`, e `frontier.index`, il motore che
++     legge il classpath, e che non ha nulla di pubblico. `Diagnostic` volutamente non è
 +     esportato nell'ombrello `soundness`, dove entrerebbe in conflitto con
 +     `harlequin.Diagnostic`: lo si raggiunge come `frontier.Diagnostic`.
+
+@ 0 5 0 07bcc54aa43acabc1b037c0640d1981c
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens   i given di un classpath: ogni given pubblico che si può importare, letto dal suo TASTy
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       L'indice da cui `explainMissingContext` trae le sue proposte, perché uno strumento lo
++       interroghi: uno strumento di build che conosce un classpath, una REPL che completa un `import`,
++       un generatore di documentazione che elenca le istanze di una typeclass. Vi si trova ogni
++       `given` pubblico, e ogni valore implicito, raggiungibile attraverso soli package e oggetti, da
++       qualsiasi libreria Scala 3, con le classi di cui è un'istanza e il tipo a cui è destinato.
+
+% 2 2 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 2 0 00ec95e2bb4ca923048029e7a83f9188
+
+% 0 3 0 0bdeb18eadb49b30097206ab0962426f
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       Il classpath viene letto dal compilatore Scala, che deve trovarsi nel classpath del
++       programma che interroga, ed essere il compilatore con cui le classi sono state compilate,
++       o uno successivo che ne legge il TASTy. Leggere una voce che non è nella cache richiede
++       secondi per un classpath grande, e lo fa il thread che interroga; in seguito richiede
++       millisecondi, in qualsiasi programma sulla macchina. Perciò uno strumento che conosce un
++       classpath prima di aver bisogno dei suoi given li chiede in quel momento, in un task
++       dedicato. Non viene lanciato nulla: una voce che non si può leggere non ha given, e una
++       che richiede più di venti secondi viene lasciata alla prossima volta che la si chiede.
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply   i given di un classpath, dato come i percorsi dei suoi jar e delle sue directory di classi
++       L'intero classpath, come lo si darebbe a un compilatore: le classi della libreria
++       standard servono per leggere le altre. L'indice di ogni voce viene letto dalla cache se
++       la voce è com'era, e viene creato, e conservato, se non lo è.
++   entry .of   i given del classpath dato a un compilatore, per uno strumento che pilota esso stesso il compilatore
++       Prende il `Context` del compilatore, e legge l'indice una volta per ciascuna delle sue esecuzioni.
++   entry #instances   ogni given del classpath, nell'ordine delle sue voci
++   entry #apply   i given che sono istanze di una typeclass, e sono per un tipo, se ne viene nominato uno
++       Entrambi si nominano per percorso: `givens(t"spectacular.Showable", t"scala.Int")`. Una classe o
++       un tipo opaco si nomina là dove è definito, e non con un suo alias o un suo export, quindi
++       `Text` è `anticipation.internal.Text`. Un given il cui `Self` non è una classe, come non lo è un
++       parametro di tipo, vale per qualsiasi tipo, ed è tra le istanze qualunque sia quello nominato.
++   entry #lookup   i given che sono per un tipo così come lo ha un compilatore
++       Le istanze della classe del tipo che sono per il suo `Self`, se ne ha uno, con i suoi
++       alias seguiti dal compilatore.
++   entry .Instance   un given di un classpath
++     entry #scope   il package o l'oggetto da cui il given viene importato, secondo il percorso con cui è scritto
++         Un oggetto che eredita il given da un trait ne è lo scope, e non il trait. Un given
++         al livello superiore di un file sorgente viene importato dal suo package.
++     entry #name   il nome del given, che per un given anonimo è quello creato dal compilatore
++     entry #path   ciò che un `import` del given nomina: il suo scope e il suo nome
++     entry #typeclasses   ogni classe di cui il given è un'istanza, ciascuna secondo il percorso della sua definizione
++     entry #self   la classe o il tipo opaco che è il `Self` del given, o `Unset` se non è per un tipo solo
++     entry #references   il given così come lo ha un compilatore: un riferimento a esso come membro del suo scope
++         Prende il `Context` del compilatore. Non ce n'è nessuno se il classpath di quel compilatore
++         non ha il given, e più di uno se il suo nome è sovraccaricato.

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 051165bacaf308e613f6e1ba5306fcb9
++ ### Summen, Vektor für Vektor gebildet
+
+@ 0 5 0 1ebda3e730a69172093ad71d1bde7497
++ `dot`, `norm` und das Produkt aus einer Matrix und einem Vektor addieren jeweils eine Folge von
++ Produkten auf. Ein Prozessor kann mit seinen Vektorbefehlen mehrere dieser Additionen auf einmal
++ ausführen, aber nur, indem er in einer anderen Reihenfolge addiert, als die Elemente stehen, was die
++ letzten Stellen einer Summe von `Double`s ändern kann. Deshalb geschieht es nur dort, wo es verlangt
++ wird, mit zwei Importen: einem, der es auswählt, und der [Erlaubnis](simd.md), eine Summe umzuordnen.
+
+% 0 4 0 03210a36fa916c5110208a957b5918d1
+
+% 0 2 0 1674e181ba0500d8124cf067120bc139
+
+@ 0 5 0 08f6943cfa86d5be02f42f153df15313
++ Es lohnt sich, es für lange Vektoren und breite Matrizen zu verlangen, wo es die Zeit, die diese drei
++ Operationen brauchen, ungefähr halbiert. Eine Summe von weniger als sechzehn Produkten gewinnt dadurch
++ nichts und wird weiterhin Element für Element gebildet. Nur `Double`s werden so berechnet: Jeder
++ andere Elementtyp und jede andere Operation bleibt, wie sie war. Mit dem ersten Import und ohne den
++ zweiten kompiliert eine der drei Operationen auf `Double`s nicht, und der Fehler nennt die Erlaubnis.

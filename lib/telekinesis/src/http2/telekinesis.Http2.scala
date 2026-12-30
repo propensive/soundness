@@ -812,7 +812,7 @@ object Http2:
       var rest: List[Hpack.Entry] = entries
       var continue: Boolean = true
 
-      while continue do rest.absolve match
+      while continue do rest match
         case Nil =>
           continue = false
 
@@ -962,7 +962,7 @@ object Http2:
       var rest: List[Http.Header] = headers
       var continue: Boolean = true
 
-      while continue do rest.absolve match
+      while continue do rest match
         case Nil            => continue = false
         case header :: tail => bound += Hpack.bound(header.key, header.value); rest = tail
 
@@ -985,7 +985,7 @@ object Http2:
       rest = headers
       continue = true
 
-      while continue do rest.absolve match
+      while continue do rest match
         case Nil =>
           continue = false
 
@@ -1527,7 +1527,7 @@ object Http2:
       var continue: Boolean = true
 
       // A while-loop rather than `each`: a closure may not capture the exclusive buffer.
-      while continue do rest.absolve match
+      while continue do rest match
         case Nil           => continue = false
         case frame :: tail => write(buf, frame); rest = tail
 
@@ -1552,7 +1552,7 @@ object Http2:
           var rest: List[Setting] = settings
           var continue: Boolean = true
 
-          while continue do rest.absolve match
+          while continue do rest match
             case Nil =>
               continue = false
 

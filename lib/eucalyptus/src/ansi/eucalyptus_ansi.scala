@@ -63,7 +63,7 @@ package logFormats:
   private def timestamped(event: Message, level: Log.Level, timestamp: Long)(using LogPalette)
   :   Teletype =
 
-    event.teletype.cut(t"\n").bind(_.slices(76)).absolve match
+    event.teletype.cut(t"\n").bind(_.slices(76)) match
       case Nil => e""
 
       case head :: tail =>

@@ -698,7 +698,7 @@ extension [element](sequence: List[element])
         done:    List[List[element]] )
     :   List[List[element]] =
 
-      todo.absolve match
+      todo match
         case Nil => (run.reverse :: done).reverse
 
         case head :: tail =>
@@ -707,7 +707,7 @@ extension [element](sequence: List[element])
           if current == focus then recur(current, tail, head :: run, done)
           else recur(focus, tail, List(head), run.reverse :: done)
 
-    sequence.absolve match
+    sequence match
       case Nil          => Nil
       case head :: tail => recur(lambda(head), tail, List(head), Nil)
 

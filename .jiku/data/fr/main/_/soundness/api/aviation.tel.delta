@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 6 0 153777c5264f279a093829b1cb4bdc5d
++   detail
++       `now()` et `today()` lisent le given `Clock` dans la portée. `Clock.current`, dans le
++       compagnon, lit `System.currentTimeMillis` et se trouve donc sans import ; `Clock.fixed`
++       et `Clock.offset` créent des horloges pour les tests et pour simuler une autre heure,
++       liées comme given local, et `clocks.wasiClock` lit l'horloge murale d'un composant Wasm.
++       Une horloge est une valeur contextuelle : c'est un argument que prend un programme, et non
++       une variable globale qu'il va chercher.
+
+@ 0 1 0 0d372a61455ed3eb06eec9ccb102c8d4
++       On lie sa propre `MonotonicClock` comme given local pour rendre une mesure de temps
++       déterministe.

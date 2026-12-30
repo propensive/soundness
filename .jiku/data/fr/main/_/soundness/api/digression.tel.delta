@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 14b2b4a6475c893113363cb63093579e
++       Un `Codepoint` est une case class, si bien que deux codepoints sont égaux lorsqu'ils
++       désignent le même fichier et la même ligne, ce qui permet à `idempotent` de reconnaître un
++       site. Il s'invoque comme valeur contextuelle.

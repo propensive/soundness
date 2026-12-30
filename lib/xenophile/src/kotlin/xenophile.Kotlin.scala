@@ -877,7 +877,7 @@ object Kotlin:
         val members = Kotlin.Dialect.members(className, name).stdlib.filter: member =>
           !member.property && member.arity == 0
 
-        (members, Kotlin.Dialect.memberPrototype(className, name)).absolve match
+        (members, Kotlin.Dialect.memberPrototype(className, name)) match
           case (member :: _, prototype: Prototype) =>
             nullary(self, tpe, classSymbol, member.jvmName).let(refined(_, prototype.result))
 

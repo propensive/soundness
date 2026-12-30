@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 130a46c00da0cdf61352768c7a50b42d
++ Una finestra non deve essere per forza di byte, né coprire l'intero array. `Region.spanning` ne
++ crea una su un array di qualsiasi tipo primitivo, e su un suo tratto se le si danno gli offset in
++ cui il tratto inizia e prima del quale finisce; `Slate.spanning` fa lo stesso su un array in cui
++ si può scrivere. Gli offset che cadono fuori dall'array vengono riportati al suo interno. Una
++ riga di una tabella di numeri tenuta come un solo array, quattro per riga, si legge così:
+
+% 0 2 0 1a376bc1b56f9227014c48b0a7fbfd5e
+
+% 0 3 0 1d0f6ed3b75c77c713c6fb9ca086bc10

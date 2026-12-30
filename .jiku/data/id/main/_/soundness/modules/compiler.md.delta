@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 7 0 0341f21d986beae51cffd48532943c60
++ `complete()` memberikan `Compiler.Result`, yang berupa `Success`, `Failure`, atau `Crash`.
++ Setiap `Compiler.Notice` membawa tingkat kepentingannya, yaitu info, peringatan, atau galat,
++ berkasnya, rentangnya, dan, di bawah `scalacOptions.boltCodes`, kode bolt yang diberikan
++ Proscala untuk sebuah galat atau peringatan, seperti `↯/p.1.7`. Bila kompiler Scala menyatakan
++ tempat-tempat lain yang disangkut sebuah diagnostik, atau suntingan mana yang akan memperbaikinya,
++ keduanya adalah `related` dan `fixes` milik notice itu. Sebuah perkakas dapat
++ menggarisbawahi kode yang bermasalah, dan tidak perlu menggemakan keluaran kompiler. Crash juga
++ tiba sebagai nilai, dengan [stack trace](stack-traces.md)-nya, dan proses dapat dibatalkan
++ sebelum kompilasi berakhir.
+
+@ 0 1 0 044125793aa6aa6317ec33e43c4d5337
++ ### Sesi interaktif
+
+@ 0 5 0 196c360eec8e08be15dc9c04ba92631b
++ Sebuah editor ingin sumber diperiksa tipenya lagi pada setiap suntingan, dan tidak ingin ada yang
++ dihasilkan. Sesi interaktif memelihara sebuah kompiler untuk modul yang sedang disunting: ia memeriksa
++ tipe satu sumber setiap kali, menyimpan pohon bertipe masing-masing, dan menemukan sumber yang belum
++ diperiksanya ketika sumber lain merujuk apa yang didefinisikannya. Sumber-sumber modul disebutkan saat
++ sesi dibuka, masing-masing dengan teksnya bila terbuka di editor, selain itu dibaca dari disk.
+
+% 0 4 0 14ccacd8b4bb1bed165a6bdb34f9e3c9
+
+% 0 3 0 1aa26dda92e6e54a02aacb9e21099ffa
+
+@ 0 6 0 196c3a562fca02f11daefb1e2dd6b722
++ `typecheck` memberikan `Scalac.Interactive.Outcome`: `Finished`, dengan notice kompiler untuk
++ sumber itu; `Cancelled`; atau `Failed`. Kompiler memiliki thread sendiri, dan sebuah run
++ dihentikan dari thread lain melalui `canceller` milik sesi, seperti yang dilakukan editor ketika
++ suntingan berikutnya tiba sebelum yang terakhir selesai diperiksa. Run yang tidak selesai tidak
++ menyimpan apa pun, sehingga sesi masih memiliki sumber sebagaimana terakhir diperiksanya. `parse`
++ melaporkan galat sintaks sebuah teks tanpa memeriksa tipenya, dan tidak menunggu sebuah run.
+
+@ 0 3 0 052d0e4098818db801c17be624f7a18a
++ Yang membaca pohon bertipe adalah analisis milik perkakas, bila kompiler dimuat berlapis-lapis,
++ yang ditanyai `interaction.analyse` dalam bentuk byte; atau perkakas itu sendiri, di bawah
++ `Scalac.Loading.Shared`, melalui `interaction.driver`.

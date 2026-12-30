@@ -62,7 +62,7 @@ case class Commandline
     def recur(todo: List[Argument], quota: Optional[Int], taken: List[Argument])
     :   (List[Argument], List[Argument]) =
 
-      todo.absolve match
+      todo match
         case head :: tail =>
           val joined = head.format match
             case Argument.Format.Full => false
@@ -95,7 +95,7 @@ case class Commandline
     val occurrences: List[(Argument, List[Argument])] =
       parameters.to[List].filter { (key, _) => flag.matches(key) }.order(_(0).position)
 
-    val result: Optional[List[Argument]] = occurrences.absolve match
+    val result: Optional[List[Argument]] = occurrences match
       case Nil                  => Unset
       case _ if flag.repeatable => occurrences.bind: (_, words) => divide(words, uptake)(0)
       case (_, words) :: _      => divide(words, uptake)(0)

@@ -47,7 +47,7 @@ import Http2.{Frame, Setting, SettingId}
 // through TLS, and on a connection's own thread. The cleartext client here writes its frames by
 // hand, since the JDK's client offers HTTP/2 in cleartext only as an upgrade of HTTP/1.1; over
 // TLS the JDK's client is the reference.
-object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server tests"):
+object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server tests") uses soundness.threads:
   private val megabyte: Int = 1048576
 
   def ascii(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("US-ASCII").nn)
@@ -237,7 +237,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
         try converse(cleartext(reactor.port), List(get(1, t"/")), 1)
         finally reactor.stop()
 
-      . assert(_ == List(t"1 200 16"))
+      . check(_ == List(t"1 200 16"))
 
       test(m"a request body which fits the inline limit is served on the lane"):
         val reactor = Reactor(0, loops = 2):
@@ -246,7 +246,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
         try converse(cleartext(reactor.port), List(post(1, t"/", filled(65536))), 1)
         finally reactor.stop()
 
-      . assert(_ == List(t"1 200 5"))
+      . check(_ == List(t"1 200 5"))
 
       test(m"a request body above the inline limit is streamed to its handler"):
         val reactor = Reactor(0, loops = 2):
@@ -255,7 +255,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
         try converse(cleartext(reactor.port), List(post(1, t"/", filled(500000))), 1)
         finally reactor.stop()
 
-      . assert(_ == List(t"1 200 500000"))
+      . check(_ == List(t"1 200 500000"))
 
       test(m"a response of a megabyte arrives whole"):
         val large = text(megabyte)
@@ -264,7 +264,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
         try converse(cleartext(reactor.port), List(get(1, t"/")), 1)
         finally reactor.stop()
 
-      . assert(_ == List(t"1 200 1048576"))
+      . check(_ == List(t"1 200 1048576"))
 
       test(m"a streamed response arrives whole"):
         val page = TextPage(List.tabulate(4000)(i => t"line-$i\n"))
@@ -273,7 +273,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
         try converse(cleartext(reactor.port), List(get(1, t"/")), 1)
         finally reactor.stop()
 
-      . assert(_ == List(t"1 200 38890"))
+      . check(_ == List(t"1 200 38890"))
 
       test(m"a hundred streams on one connection are each answered"):
         val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(request.target))
@@ -288,7 +288,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
 
         (List.size(responses), responses.all(_.ends(t" 200 7")))
 
-      . assert(_ == (100, true))
+      . check(_ == (100, true))
 
       test(m"a request is served whatever the sizes of the client's writes"):
         val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(request.target))
@@ -310,7 +310,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           (first.contains(t"200 OK"), converse(cleartext(reactor.port), List(get(1, t"/")), 1))
         finally reactor.stop()
 
-      . assert(_ == (true, List(t"1 200 6")))
+      . check(_ == (true, List(t"1 200 6")))
 
       test(m"a handler which fails is answered with the error page"):
         val reactor = Reactor(0, loops = 2):
@@ -319,7 +319,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
         try converse(cleartext(reactor.port), List(get(1, t"/"), get(3, t"12")), 2)
         finally reactor.stop()
 
-      . assert(_ == List(t"1 500 62", t"3 200 2"))
+      . check(_ == List(t"1 500 62", t"3 200 2"))
 
       test(m"a malformed request is reset, and the connection carries on"):
         val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"sound"))
@@ -330,7 +330,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
         try converse(cleartext(reactor.port), List(headless, get(3, t"/")), 2)
         finally reactor.stop()
 
-      . assert(_ == List(t"3 200 5", t"reset 1 1"))
+      . check(_ == List(t"3 200 5", t"reset 1 1"))
 
       test(m"a client which leaves in the middle of a response is not an uncaught exception"):
         val large = text(4*megabyte)
@@ -349,7 +349,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           (failures, converse(cleartext(reactor.port), List(get(1, t"/")), 1))
         finally reactor.stop()
 
-      . assert(_ == (0, List(t"1 200 4194304")))
+      . check(_ == (0, List(t"1 200 4194304")))
 
       test(m"a connection is told to go away when the reactor stops"):
         val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"farewell"))
@@ -374,7 +374,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           try fetch(client(java.net.http.HttpClient.Version.HTTP_2), server.port, t"/portia")
           finally server.cancel()
 
-      . assert(_ == (t"HTTP_2", t"/portia lane"))
+      . check(_ == (t"HTTP_2", t"/portia lane"))
 
       test(m"HTTP/1.1 is served to a client which does not offer HTTP/2"):
         supervise:
@@ -384,7 +384,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           try fetch(client(java.net.http.HttpClient.Version.HTTP_1_1), server.port, t"/nerissa")
           finally server.cancel()
 
-      . assert(_ == (t"HTTP_1_1", t"/nerissa"))
+      . check(_ == (t"HTTP_1_1", t"/nerissa"))
 
       test(m"several requests share one HTTP/2 connection"):
         supervise:
@@ -396,7 +396,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           try List(t"/a", t"/b", t"/c").map { path => fetch(shared, server.port, path)(1) }
           finally server.cancel()
 
-      . assert(_ == List(t"/a", t"/b", t"/c"))
+      . check(_ == List(t"/a", t"/b", t"/c"))
 
       test(m"a large upload over HTTP/2 is streamed to its handler"):
         supervise:
@@ -406,7 +406,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           try upload(client(java.net.http.HttpClient.Version.HTTP_2), server.port, 3*megabyte)
           finally server.cancel()
 
-      . assert(_ == (t"HTTP_2", t"3145728"))
+      . check(_ == (t"HTTP_2", t"3145728"))
 
       test(m"a large upload over HTTP/1.1 is streamed to its handler"):
         supervise:
@@ -416,7 +416,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           try upload(client(java.net.http.HttpClient.Version.HTTP_1_1), server.port, 3*megabyte)
           finally server.cancel()
 
-      . assert(_ == (t"HTTP_1_1", t"3145728"))
+      . check(_ == (t"HTTP_1_1", t"3145728"))
 
       test(m"a large response over HTTP/2 arrives whole"):
         supervise:
@@ -428,7 +428,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
             (result(0), result(1).length)
           finally server.cancel()
 
-      . assert(_ == (t"HTTP_2", 3145728))
+      . check(_ == (t"HTTP_2", 3145728))
 
       test(m"a handshake which arrives a byte at a time is completed"):
         supervise:
@@ -463,7 +463,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
             finally relay.close()
           finally server.cancel()
 
-      . assert(_ == (t"HTTP_2", t"slowly"))
+      . check(_ == (t"HTTP_2", t"slowly"))
 
       test(m"a certificate is chosen by the name the client asks for"):
         supervise:
@@ -480,7 +480,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
                 Tests.Caller().call(server.port, t"elsinore.example", List(t"TLSv1.2")) )
           finally server.cancel()
 
-      . assert(_ == List(t"22", t"21", t"22"))
+      . check(_ == List(t"22", t"21", t"22"))
 
       test(m"a client which leaves in the middle of a response is not an uncaught exception"):
         supervise:
@@ -500,7 +500,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
             (failures, converse(secure(server.port), List(get(1, t"/")), 1))
           finally server.cancel()
 
-      . assert(_ == (0, List(t"1 200 4194304")))
+      . check(_ == (0, List(t"1 200 4194304")))
 
     suite(m"HTTP/2 on a connection's own thread"):
       test(m"a cleartext request which opens with the HTTP/2 preface is served"):
@@ -510,7 +510,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           try converse(cleartext(server.port), List(get(1, t"/hermia"), get(3, t"/helena")), 2)
           finally server.cancel()
 
-      . assert(_ == List(t"1 200 7", t"3 200 7"))
+      . check(_ == List(t"1 200 7", t"3 200 7"))
 
       test(m"a header block continued over several frames is decoded whole"):
         supervise:
@@ -526,7 +526,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
 
           try converse(secure(server.port), frames, 1) finally server.cancel()
 
-      . assert(_ == List(t"1 200 9"))
+      . check(_ == List(t"1 200 9"))
 
       test(m"a handler which fails is answered with the error page"):
         supervise:
@@ -536,7 +536,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
           try converse(secure(server.port), List(get(1, t"/"), get(3, t"12")), 2)
           finally server.cancel()
 
-      . assert(_ == List(t"1 500 62", t"3 200 2"))
+      . check(_ == List(t"1 500 62", t"3 200 2"))
 
       test(m"a thousand requests on one connection are each answered"):
         supervise:
@@ -553,7 +553,7 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
 
           (List.size(responses), responses.all(_.ends(t" 200 10")))
 
-      . assert(_ == (1000, true))
+      . check(_ == (1000, true))
 
       test(m"a client which leaves in the middle of a response is not an uncaught exception"):
         supervise:
@@ -573,4 +573,4 @@ object Http2ServerTests extends Suite("httpd-http2", m"Scintillate HTTP/2 server
             (failures, converse(secure(server.port), List(get(1, t"/")), 1))
           finally server.cancel()
 
-      . assert(_ == (0, List(t"1 200 4194304")))
+      . check(_ == (0, List(t"1 200 4194304")))

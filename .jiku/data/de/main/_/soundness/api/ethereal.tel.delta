@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 13 0 1e2988ed982450d20a67a3763d7eabe1
++       Was der Block auch tut, die Sitzung endet mit einem Exit-Status: Ein `Egress.Error` (ein
++       Schreiben in einen Stream, dessen Leser verschwunden ist, `mytool | head -1`, sobald `head`
++       beendet ist) beendet den Aufruf mit Status 141, wie `SIGPIPE` einen Prozess beenden würde;
++       jedes andere Throwable — einschließlich eines `java.lang.Error` — wird als
++       `DaemonLogEvent.Failure` geloggt und an den `Backstop` übergeben, der es auf dem stderr des
++       Aufrufs meldet und den Status wählt. Der Daemon setzt sich nach sechs untätigen Stunden zur
++       Ruhe (`DaemonLogEvent.IdleTimeout`) oder nach der Anzahl von Sekunden, die ihm die
++       Eigenschaft `ethereal.idle` vorgibt; er ist nicht untätig, solange ein Aufruf läuft, wie
++       lange dessen Beginn auch zurückliegt. Ein Auslaufen — durch `'{admin}' shutdown`, ein
++       Veraltet-Urteil oder `resident.retire()` — wartet auf die laufenden Aufrufe und höchstens
++       dreißig Sekunden, dann endet er. Argumente und Umgebungseinträge, die kein gültiges UTF-8
++       sind, kommen mit U+FFFD anstelle der fehlerhaften Bytes an, wie die JVM selbst sie liefern
++       würde, und ihre ursprünglichen Bytes sind `resident.rawArgument` und
++       `resident.rawEnvironment`.

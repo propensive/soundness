@@ -216,7 +216,7 @@ object internal:
       var rest = list
 
       while i < size do
-        rest.absolve match
+        rest match
           case Nil =>
             return Unset
 

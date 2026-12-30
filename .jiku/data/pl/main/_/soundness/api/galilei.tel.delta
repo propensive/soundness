@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 1d495c67ef020ef30dceb1faf8cc7dc6
++       Wartość kontekstowa z jednym faktem, `#dereference`, który operacje odczytujące lub
++       kopiujące wpis przekazują backendowi. `filesystemOptions.dereferenceSymlinks` podąża za
++       dowiązaniami, a `filesystemOptions.preserveSymlinks` je zachowuje. Jest to trait,
++       a nie funkcja, więc własną instancję zapisuje się jako `given DereferenceSymlinks: def
++       dereference = …`. Wymagana przez `entry()`, `copyTo`, `copyInto`, `moveTo`, `moveInto`,
++       `symlinkInto`, `descendants`, `glob`, `hardLinks()` i `checksum`.
++   entry #dereference   `true`, by podążać za końcowym dowiązaniem symbolicznym, `false`, by operować na samym dowiązaniu

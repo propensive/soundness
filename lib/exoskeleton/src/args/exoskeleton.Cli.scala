@@ -160,7 +160,7 @@ extends Console, caps.ExclusiveCapability, WorkingDirectory.Provider, Environmen
   def dispatchSignal(signal: Signal): Signal.Response =
     def loop(handlers: List[PartialFunction[Signal, Signal.Response]]): Signal.Response =
 
-      handlers.absolve match
+      handlers match
         case Nil =>
           Signal.Response.Reject
 

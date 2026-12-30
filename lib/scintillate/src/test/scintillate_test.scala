@@ -62,7 +62,7 @@ object TextPage:
   given streamable: (TextPage is Streamable by Text over Credit) =
     value => Stream(value.lines.to[Chain])
 
-object Tests extends Suite("httpd", m"Scintillate tests"):
+object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads:
   import java.security.cert as jsc
   import java.util as ju
   import java.util.concurrent.atomic as juca
@@ -395,7 +395,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           try rawRequest(service.port, t"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
           finally service.cancel()
 
-      . assert(_.contains(t"via frontend"))
+      . check(_.contains(t"via frontend"))
 
       test(m"An oversized head is refused with 431"):
         val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"no"))
@@ -417,7 +417,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(_.contains(t"hello from native"))
+      . check(_.contains(t"hello from native"))
 
       test(m"Status line carries the handler's status"):
         supervise:
@@ -427,7 +427,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response.cut(t"\r\n").head
 
-      . assert(_ == t"HTTP/1.1 404 Not Found")
+      . check(_ == t"HTTP/1.1 404 Not Found")
 
       test(m"Request method and target reach the handler"):
         supervise:
@@ -440,7 +440,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(_.contains(t"GET /verona/romeo"))
+      . check(_.contains(t"GET /verona/romeo"))
 
       // As a client leaves it: the connection stays open after the body, so a body framed as the
       // connection's remainder is never complete, and the read of the response times out.
@@ -472,7 +472,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
 
           server.cancel()
           response
-      . assert(_.contains(t"hello"))
+      . check(_.contains(t"hello"))
 
       test(m"A POST body is available to the handler"):
         supervise:
@@ -487,7 +487,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(_.contains(t"hello"))
+      . check(_.contains(t"hello"))
 
       test(m"A chunked request body is decoded for the handler"):
         supervise:
@@ -505,7 +505,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(_.contains(t"hello world"))
+      . check(_.contains(t"hello world"))
 
       test(m"Two pipelined requests get two responses on one connection"):
         supervise:
@@ -520,7 +520,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response.cut(t"HTTP/1.1 200 OK").size
 
-      . assert(_ == 3)
+      . check(_ == 3)
 
       test(m"Connection: close stops after one response"):
         supervise:
@@ -533,7 +533,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(_.contains(t"connection: close"))
+      . check(_.contains(t"connection: close"))
 
       test(m"A 101 response upgrades to a raw bidirectional stream"):
         supervise:
@@ -559,7 +559,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(r => r.contains(t"101 Switching Protocols") && r.ends(t"PING"))
+      . check(r => r.contains(t"101 Switching Protocols") && r.ends(t"PING"))
 
       test(m"A streaming Text body via the char-encoder is returned (#1629)"):
         supervise:
@@ -586,7 +586,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(r => r.contains(t"line-0\n") && r.contains(t"line-3999\n"))
+      . check(r => r.contains(t"line-0\n") && r.contains(t"line-3999\n"))
 
       test(m"A streaming body from an async producer is fully returned"):
         supervise:
@@ -637,7 +637,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(r => r.contains(t"line-0\n") && r.contains(t"line-3999\n"))
+      . check(r => r.contains(t"line-0\n") && r.contains(t"line-3999\n"))
 
     suite(m"Loopback load over real sockets"):
       val clients = 32
@@ -680,7 +680,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
 
           total
 
-      . assert(_ == clients*perClient)
+      . check(_ == clients*perClient)
 
     suite(m"TLS"):
       test(m"The server serves a request over TLS"):
@@ -712,7 +712,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           response
 
-      . assert(_.contains(t"secure"))
+      . check(_.contains(t"secure"))
 
     suite(m"Certificates chosen by server name"):
       val elsinore = identity(11, List(t"elsinore.example"))
@@ -736,55 +736,55 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
       test(m"Each name is given its own certificate"):
         serving(store(Unset)): port =>
           List(Caller().call(port, t"elsinore.example"), Caller().call(port, t"dunsinane.example"))
-      . assert(_ == List(t"11", t"12"))
+      . check(_ == List(t"11", t"12"))
 
       test(m"A name is matched whatever its case"):
         serving(store(Unset)): port =>
           Caller().call(port, t"ELSINORE.Example")
-      . assert(_ == t"11")
+      . check(_ == t"11")
 
       test(m"A wildcard certificate covers a name of one more label"):
         serving(store(Unset)): port =>
           Caller().call(port, t"www.verona.example")
-      . assert(_ == t"13")
+      . check(_ == t"13")
 
       test(m"A wildcard certificate does not cover the name beneath the wildcard"):
         serving(store(fallback)): port =>
           Caller().call(port, t"verona.example")
-      . assert(_ == t"14")
+      . check(_ == t"14")
 
       test(m"A wildcard certificate does not cover a name of two more labels"):
         serving(store(fallback)): port =>
           Caller().call(port, t"juliet.capulet.verona.example")
-      . assert(_ == t"14")
+      . check(_ == t"14")
 
       test(m"A name registered by hand outranks a wildcard which covers it"):
         val identities = store(Unset)
         identities(host"romeo.verona.example") = elsinore
         serving(identities)(Caller().call(_, t"romeo.verona.example"))
-      . assert(_ == t"11")
+      . check(_ == t"11")
 
       test(m"An identity serves a name its certificate covers without being registered under it"):
         val identities = Tls.Identities()
         identities.add(elsinore)
         serving(identities)(Caller().call(_, t"elsinore.example"))
-      . assert(_ == t"11")
+      . check(_ == t"11")
 
       test(m"A client which sends no name is given the fallback"):
         serving(store(fallback))(Caller().call(_, Unset))
-      . assert(_ == t"14")
+      . check(_ == t"14")
 
       test(m"A client which sends no name is refused when there is no fallback"):
         serving(store(Unset))(Caller().call(_, Unset))
-      . assert(_.starts(t"refused"))
+      . check(_.starts(t"refused"))
 
       test(m"An unknown name is given the fallback"):
         serving(store(fallback))(Caller().call(_, t"arden.example"))
-      . assert(_ == t"14")
+      . check(_ == t"14")
 
       test(m"An unknown name is refused as unrecognized when there is no fallback"):
         serving(store(Unset))(Caller().call(_, t"arden.example"))
-      . assert(_.contains(t"unrecognized_name"))
+      . check(_.contains(t"unrecognized_name"))
 
       test(m"A single identity is presented whatever name is asked for"):
         supervise:
@@ -796,7 +796,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
                 Caller().call(server.port, t"arden.example"),
                 Caller().call(server.port, Unset) )
           finally server.cancel()
-      . assert(_ == List(t"11", t"11", t"11"))
+      . check(_ == List(t"11", t"11", t"11"))
 
       test(m"A replaced identity is presented to the next handshake"):
         val identities = store(Unset)
@@ -805,7 +805,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           val before = Caller().call(port, t"elsinore.example")
           identities(host"elsinore.example") = identity(21, List(t"elsinore.example"))
           (before, Caller().call(port, t"elsinore.example"))
-      . assert(_ == (t"11", t"21"))
+      . check(_ == (t"11", t"21"))
 
       test(m"A replaced fallback is presented to the next handshake"):
         val identities = store(fallback)
@@ -814,7 +814,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           val before = Caller().call(port, Unset)
           identities.fallback = identity(22, List(t"localhost"))
           (before, Caller().call(port, Unset))
-      . assert(_ == (t"14", t"22"))
+      . check(_ == (t"14", t"22"))
 
       test(m"A removed identity is no longer presented"):
         val identities = store(Unset)
@@ -823,7 +823,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           val before = Caller().call(port, t"elsinore.example")
           val removed = identities.remove(host"elsinore.example")
           (before, removed.present, Caller().call(port, t"elsinore.example"))
-      . assert: (before, removed, after) =>
+      . check: (before, removed, after) =>
           before == t"11" && removed && after.contains(t"unrecognized_name")
 
       test(m"A connection open when its identity is replaced carries on"):
@@ -846,7 +846,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
             val serial = Universal.toString(number).tt
             (replaced, serial, response.contains(t"served"))
           finally socket.close()
-      . assert(_ == (t"23", t"11", true))
+      . check(_ == (t"23", t"11", true))
 
       // JSSE asks the key manager once for each kind of key the client can verify. An identity
       // whose key is of another kind is passed over for one which fits.
@@ -861,18 +861,18 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           List
             ( Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), ecdsaOnly),
               Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), rsaOnly) )
-      . assert(_ == List(t"11", t"31"))
+      . check(_ == List(t"11", t"31"))
 
       test(m"A handshake no identity's key suits is refused"):
         serving(store(Unset)): port =>
           Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), rsaOnly)
-      . assert(_.starts(t"refused"))
+      . check(_.starts(t"refused"))
 
       test(m"An RSA identity is chosen by name"):
         val identities = Tls.Identities()
         identities(host"elsinore.example") = rsaIdentity(32, List(t"elsinore.example"))
         serving(identities)(Caller().call(_, t"elsinore.example"))
-      . assert(_ == t"32")
+      . check(_ == t"32")
 
       test(m"Identities replaced while handshakes are made are each presented whole"):
         val identities = store(Unset)
@@ -902,7 +902,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           var others = 0
           seen.forEach { serial => if serial != t"11" && serial != t"41" then others += 1 }
           (seen.size, others)
-      . assert(_ == (100, 0))
+      . check(_ == (100, 0))
 
       test(m"The server's TLS versions are those its configuration allows"):
         supervise:
@@ -913,7 +913,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
             ( Caller().call(server.port, t"elsinore.example", List(t"TLSv1.3")),
               Caller().call(server.port, t"elsinore.example", List(t"TLSv1.2")).starts(t"refused") )
           finally server.cancel()
-      . assert(_ == (t"11", true))
+      . check(_ == (t"11", true))
 
       test(m"HTTP/2 is negotiated on a connection whose certificate was chosen by name"):
         serving(store(Unset)): port =>
@@ -926,7 +926,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
             socket.startHandshake()
             socket.getApplicationProtocol.nn.tt
           finally socket.close()
-      . assert(_ == t"h2")
+      . check(_ == t"h2")
 
       test(m"A request is served over a connection whose certificate was chosen by name"):
         serving(store(Unset)): port =>
@@ -938,7 +938,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
             socket.getOutputStream.nn.flush()
             String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
           finally socket.close()
-      . assert(_.contains(t"served"))
+      . check(_.contains(t"served"))
 
     suite(m"Native HTTP/2 server"):
       // A client SSL context that trusts any certificate.
@@ -975,7 +975,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           (Universal.toString(response.version.nn).nn.tt, response.body.nn.tt)
 
-      . assert(_ == (t"HTTP_2", t"h2-secure"))
+      . check(_ == (t"HTTP_2", t"h2-secure"))
 
       test(m"serves several HTTP/2 requests on one multiplexed connection"):
         supervise:
@@ -1000,7 +1000,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           results
 
-      . assert(_ == List(t"multiplexed", t"multiplexed", t"multiplexed"))
+      . check(_ == List(t"multiplexed", t"multiplexed", t"multiplexed"))
 
       test(m"a session shares per-connection state across its streams"):
         supervise:
@@ -1033,7 +1033,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           server.cancel()
           results.sort
 
-      . assert(_ == List(1, 2, 3))
+      . check(_ == List(1, 2, 3))
 
     // Drive the connection loop entirely in memory — no socket, no threads — by
     // feeding request bytes through `serveConnection` and capturing the response.

@@ -1108,7 +1108,7 @@ object Ratel:
       ( using Tactic[Ratel.Error] )
     :   Unit =
 
-      def follow(address: Long, hops: List[Slot]): Unit = hops.absolve match
+      def follow(address: Long, hops: List[Slot]): Unit = hops match
         case Nil =>
           if !present(address, component.last) then RatelBytes.absent(out)
           else RatelBytes.component(out, load(address, component.last), component.width.present)
@@ -1219,7 +1219,7 @@ object Ratel:
         else -1
 
       @scala.annotation.tailrec
-      def recur(index: Int, widths: List[Optional[Int]]): Boolean = widths.absolve match
+      def recur(index: Int, widths: List[Optional[Int]]): Boolean = widths match
         case Nil => index == end
 
         case width :: rest =>
@@ -2092,7 +2092,7 @@ object Ratel:
 
       val (index, number) = primary
 
-      lookup(index, number, key).absolve match
+      lookup(index, number, key) match
         case first :: rest => child(first)
         case Nil           => Unset
 

@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ Interpreter dalam cakupan adalah yang mengubah yang pertama menjadi yang kedua, dan karena itulah
++ ia dipilih melalui impor, bukan ditetapkan. Paket `interpreters` memiliki lima:
+
+@ 0 6 0 02c72e8efe22ef39097d11affa991909
++ column  Membaca
++ row  `posixInterpreter`  flag `--long` dan `-s`
++ row  `posixClusteringInterpreter`  flag `--long` dan `-s`, serta `-rA4` sebagai `-r -A 4`, dengan huruf terakhir sebuah kluster mengambil nilainya
++ row  `posixGreedyInterpreter`  seperti `posixInterpreter`, dengan sebuah flag mengambil setiap kata hingga flag berikutnya sebagai nilainya
++ row  `posixGreedyClusteringInterpreter`  seperti `posixClusteringInterpreter`, dengan sebuah flag mengambil setiap kata hingga flag berikutnya sebagai nilainya
++ row  `simpleInterpreter`  setiap argumen sebagai operand, dan tanpa flag
+
+@ 0 8 0 023c41b0326ddb7c1cc362c44da59cab
++ column  Bawaan
++ column  Makna
++ row  `name`  wajib  bentuk panjang, sebagai `--name`, atau sebuah `Char` untuk bentuk pendek
++ row  `aliases`  `Nil`  bentuk-bentuk lain, seperti `-j` yang pendek
++ row  `description`  `Unset`  teks yang ditampilkan dalam bantuan dan di samping pelengkapan
++ row  `repeatable`  `false`  apakah flag boleh muncul lebih dari sekali
++ row  `variadic`  `false`  apakah flag mengambil setiap kata yang mengikutinya, hingga flag berikutnya
++ row  `secret`  `false`  apakah flag dikecualikan dari pelengkapan dan bantuan
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ Sebuah flag dapat diberi beberapa nilai dengan dua cara, dan ia dideklarasikan sesuai caranya. Flag
++ `repeatable` muncul sekali untuk setiap nilai, dan mengambil satu kata setiap kali, seperti pada `--tag a
++ --tag b`. Flag `variadic` mengambil setiap kata yang mengikutinya, hingga flag berikutnya atau `--`, seperti
++ pada `--files a b c`. Flag yang bukan keduanya mengambil satu kata, bagaimanapun tipenya membacanya.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### Operand
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ *Operand* adalah argumen yang bukan flag maupun nilai sebuah flag: berkas-berkas yang disalin
++ `cp`, atau nama tes-tes yang harus dijalankan sebuah test runner. Kata mana saja yang termasuk
++ bergantung pada apa yang diambil setiap flag. Dalam `run --fail-fast Lear`, kata `Lear` adalah
++ operand, karena `--fail-fast` adalah switch. Dalam `run --limit 10 Lear`, kata `10` adalah milik
++ `--limit`, sedangkan `Lear` bukan.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ `operands`, pada daftar argumen, memberikan argumen-argumen yang bukan milik flag mana pun:
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ Baik `run --fail-fast Lear Hamlet` maupun `run Lear --limit 10 Hamlet`
++ menjalankan `Lear` dan `Hamlet`. Operand boleh berada sebelum, di antara, atau
++ sesudah flag, dan setiap kata setelah `--` adalah operand, apa pun awalannya.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ Sebuah flag baru diketahui mengambil nilai setelah ia dibaca, karena flag dideklarasikan di tempat
++ ia dibaca, bukan dalam sebuah skema. Maka sebuah perintah membaca flag-flagnya lebih dahulu, dan
++ meminta operand-nya sesudahnya. Flag yang belum dibaca tidak mengambil apa pun, dan kata-kata yang
++ mengikutinya adalah operand.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ Setiap operand adalah sebuah `Argument`, yang mengingat posisinya. Karena itu
++ [pelengkapan](#tab-completions) menawarkan saran untuk sebuah operand seperti untuk argumen
++ lain mana pun, dan tidak pernah untuk kata yang merupakan nilai sebuah flag.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ Interpreter-lah yang memutuskan apa yang diambil sebuah flag. `posixInterpreter` dan
++ `posixClusteringInterpreter` membaca setiap flag sebagaimana dideklarasikan. Kedua interpreter
++ greedy memberi setiap flag yang mengambil nilai semua kata hingga flag berikutnya, bagaimanapun
++ ia dideklarasikan, sehingga yang tersisa sebagai operand hanyalah kata-kata sebelum flag pertama,
++ kata-kata setelah sebuah switch, dan kata-kata setelah `--`.

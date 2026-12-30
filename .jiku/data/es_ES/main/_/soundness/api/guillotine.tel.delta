@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 4 0 0c8b16ee6dbb658d1f984edf85c8f205
++       En la JVM y en Scala Native, `#pty` ejecuta la orden en un pseudoterminal en lugar de
++       sobre tuberías; `Command.OnTerminal` es el valor que devuelve. `#merged` la ejecuta con
++       sus errores escritos en su salida estándar, como `2>&1` hace que haga una shell;
++       `Command.Merged` es el valor que devuelve.
+
+% 0 1 0 16b36e4478c2562f1aef833d63d12398
+
+@ 0 16 0 175e0278c32761c40a2be9906d62f4a2
++   entry .inspectable   representa una orden como el código fuente `sh"…"` que la construye
++       `sh"echo 'a b'"`, con cada argumento entrecomillado como lo entrecomilla `show`, y entre
++       comillas triples cuando un argumento contiene una comilla doble. El given está acotado
++       sobre los subtipos de `Command`, así que también lo encuentra el tipo refinado al que se
++       expande `sh"…"`.
++   entry .showable   representa una orden tal como se teclearía en una shell
++       Cada argumento se escribe sin comillas si es simple, entre comillas simples si contiene un
++       espacio, un tabulador, una barra invertida o una comilla doble, entre comillas dobles si
++       contiene una comilla simple, y entre comillas dobles con las comillas dobles escapadas si
++       contiene ambas; los argumentos se unen con espacios. `sh"echo 'a b'".show` es
++       `echo 'a b'`.
++   entry .Merged   una orden cuyos errores se escriben en su salida estándar
++     detail
++         Lo que devuelve `Command#merged`. `#exec` y `#fork` ejecutan la orden como los de
++         `Command`, pero sobre una única tubería para ambos flujos, de modo que lo que el hijo
++         escribió en cada uno se lee en el orden en que se escribió:
++         `sh"make".merged.exec[Text]()` es lo que habría mostrado un terminal. El `stderr` del
++         trabajo está vacío.
++   entry .OnTerminal   una orden que ha de ejecutarse en un pseudoterminal nuevo de un tamaño dado

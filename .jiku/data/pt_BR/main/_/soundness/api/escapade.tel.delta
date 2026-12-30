@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         Um trait com um método por atributo, que devolve a sequência que o liga ou
++         desliga, e um para cada cor de frente e de fundo de 24 bits. `Escapes.Standard` é a
++         grafia SGR comum (`\e[1m` e `\e[22m` para negrito, `\e[38;2;r;g;bm` para uma cor de
++         frente). `Teletype2#render` recebe uma como valor contextual; `Teletype#render` escreve
++         as sequências por conta própria a partir do `Termcap`.
++     entry .Standard   as sequências SGR padrão: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m`, e assim por diante
++     entry #bold   a sequência que liga ou desliga o negrito
++     entry #italic   a sequência que liga ou desliga o itálico
++     entry #underline   a sequência que liga ou desliga o sublinhado
++     entry #reverse   a sequência que liga ou desliga o vídeo reverso
++     entry #conceal   a sequência que liga ou desliga a ocultação
++     entry #strike   a sequência que liga ou desliga o riscado
++     entry #foreground   a sequência que define uma cor de frente de 24 bits
++     entry #background   a sequência que define uma cor de fundo de 24 bits

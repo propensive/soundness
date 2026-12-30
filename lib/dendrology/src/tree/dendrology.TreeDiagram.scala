@@ -129,7 +129,7 @@ case class TreeDiagram[node](lines: Chain[(List[TreeDiagram.Tile], node)]^):
       val prefix = style.serialize(tiles, textual(t"")).plain.metrics
       val followOnPrefix = style.followOn(tiles, textual(t"")).plain.metrics
 
-      Flow.wrap(content, (width - prefix.max(followOnPrefix)).max(1)).to[List].absolve match
+      Flow.wrap(content, (width - prefix.max(followOnPrefix)).max(1)).to[List] match
         case Nil => Chain(style.serialize(tiles, content))
 
         case row :: rest =>

@@ -37,7 +37,7 @@ import soundness.*
 import errorDiagnostics.stackTracesDiagnostics
 import strategies.throwUnsafely
 
-object Tests extends Suite("mdns", m"Syndesis tests"):
+object Tests extends Suite("mdns", m"Syndesis tests") uses soundness.threads:
   def run(): Unit =
     val fury = Discovery.Service(t"fury", Tcp)
 
@@ -281,7 +281,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
             fury.advertise(description)(using a):
               fury.browse(using b):
                 summon[Discovery.Browser].events.head
-      . assert(_ == Discovery.Event.Found(elsinore))
+      . check(_ == Discovery.Event.Found(elsinore))
 
       test(m"A found instance resolves to its port, TXT and addresses"):
         supervise:
@@ -292,7 +292,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
             fury.advertise(description)(using a):
               val resolution = elsinore.resolve(5000L)(using b)
               (resolution.port.number, resolution.txt(t"fp"), resolution.addresses, resolution.host)
-      . assert(_ == (8443, t"abc", List(ip"10.0.0.1"), dns"a.local"))
+      . check(_ == (8443, t"abc", List(ip"10.0.0.1"), dns"a.local"))
 
       test(m"A withdrawn instance is lost by a browser"):
         supervise:
@@ -304,7 +304,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
               val events = summon[Discovery.Browser].events.stdlib
               fury.advertise(description)(using a)(events.head)
               events(1)
-      . assert(_ == Discovery.Event.Lost(elsinore))
+      . check(_ == Discovery.Event.Lost(elsinore))
 
       test(m"A name another host holds is renamed after probing"):
         supervise:
@@ -315,7 +315,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
             fury.advertise(description)(using a):
               fury.advertise(description.copy(port = tcp"8444"))(using b):
                 summon[Discovery.Advertisement].instance.label
-      . assert(_ == t"Elsinore (2)")
+      . check(_ == t"Elsinore (2)")
 
       test(m"A name this responder holds is renamed without probing"):
         supervise:
@@ -325,14 +325,14 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
             fury.advertise(description)(using a):
               fury.advertise(description.copy(port = tcp"8444"))(using a):
                 summon[Discovery.Advertisement].instance.label
-      . assert(_ == t"Elsinore (2)")
+      . check(_ == t"Elsinore (2)")
 
       test(m"An instance that never existed does not resolve"):
         supervise:
             val bus = Mdns.Transport.Bus()
             val b = Mdns.Responder(() => bus.join(dns"b.local", List(ip"10.0.0.2")))
             capture[Discovery.Error](Discovery.Instance(t"Nowhere", fury).resolve(300L)(using b)).reason
-      . assert(_ == Discovery.Error.Reason.Timeout(t"Nowhere._fury._tcp.local"))
+      . check(_ == Discovery.Error.Reason.Timeout(t"Nowhere._fury._tcp.local"))
 
       // The rival's claim on Elsinore's name, as a host that never probed would assert it.
       val rival =
@@ -371,7 +371,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
               settled.offer(summon[Discovery.Advertisement].instance.label)
 
             (settled.await(15000L), held.await(15000L))
-      . assert(_ == (t"Elsinore (2)", t"Elsinore"))
+      . check(_ == (t"Elsinore (2)", t"Elsinore"))
 
       test(m"A conflicting response makes an established name probe again"):
         supervise:
@@ -384,7 +384,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
               val probed = awaitPacket(rogue) { message => if isProbe(message) then true else Unset }
               val reannounced = awaitPacket(rogue)(announced(_))
               (probed, reannounced, summon[Discovery.Advertisement].instance.label)
-      . assert(_ == (true, elsinore.dnsName, t"Elsinore"))
+      . check(_ == (true, elsinore.dnsName, t"Elsinore"))
 
       test(m"An established name whose rival defends it is renamed"):
         supervise:
@@ -398,7 +398,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
               rogue.send(rivalClaim.in[Data])
               val reannounced = awaitPacket(rogue)(announced(_))
               (reannounced.labels.head, summon[Discovery.Advertisement].instance.label)
-      . assert(_ == (t"Elsinore (2)", t"Elsinore (2)"))
+      . check(_ == (t"Elsinore (2)", t"Elsinore (2)"))
 
       test(m"Advertising reports its activity to the loan's loggable"):
         val activity = scala.collection.mutable.ListBuffer[Discovery.Activity]()
@@ -411,7 +411,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
             fury.advertise(description)(using a)(())
 
         List.from(activity)
-      . assert: events =>
+      . check: events =>
           import Discovery.Activity.*
           events == List(Probing(elsinore.dnsName), Claimed(elsinore), Withdrawn(elsinore))
 
@@ -432,7 +432,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
               awaitPacket(rogue): message =>
                 val ptrs = message.flags.response && message.answers.all(_.rtype == Dns.Type.Ptr)
                 if ptrs then message.answers.map(_.rdata) else Unset
-      . assert(_ == List(Dns.Rdata.Ptr(elsinore.dnsName), Dns.Rdata.Ptr(fury.dnsName)))
+      . check(_ == List(Dns.Rdata.Ptr(elsinore.dnsName), Dns.Rdata.Ptr(fury.dnsName)))
 
     suite(m"Discovery over the sockets"):
       import threads.platformThreads
@@ -471,7 +471,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
                     . getOrElse(false)
 
               outcome.await(15000L)
-        . assert(_ == true)
+        . check(_ == true)
 
     suite(m"Resolutions"):
       test(m"A resolution's endpoints pair each address with the port"):

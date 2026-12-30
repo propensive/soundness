@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 1b8936399ccb7f720caedda3101d40a1
++ Das `System` gibt auch über die Maschine selbst Auskunft:
+
+% 2 1 0 1cd70f7f7b94da111b1bc3a4f30c0647
+
+@ 0 6 0 06ae461e5a4feb921dcb8839ecc4f581
++ column  Methode
++ column  Liefert
++ column  Wenn unbekannt
++ row  `System.processors`  wie viele Prozessoren das Programm nutzen darf  `1`
++ row  `System.hostname`  der Name, unter dem die Maschine bekannt ist  `Unset`
++ row  `System.load`  der Durchschnitt über die letzte Minute, wie viele Prozesse liefen oder darauf warteten zu laufen  `Unset`
+
+% 1 1 0 11fa3bb91397f03a1e49bf7d5a9b9d24
+
+@ 0 1 0 180d6e96fc5c2d8019afc30f916ccd3b
++ Ein Programm, das entscheidet, wie viel Arbeit es auf einmal beginnt, liest die erste und die letzte:
+
+% 0 4 0 1b6a43edb71729631eec23d085d6da31
+
+@ 0 3 0 10091c0559a2be6e1566a9003e4a1f43
++ Der Hostname wird zu dem Typ gemacht, der einen Hostnamen darstellt, so wie eine
++ Pfad-Eigenschaft zu einem Pfad gemacht wird. Mit einem Import ist das der `Hostname` der
++ [Netzwerkadressen](network-addresses.md), der einen Namen ablehnt, der kein gültiger ist:
+
+% 0 2 0 003870dc1600c98905094217ec1269c5
+
+% 0 2 0 0fe327dad74db5680f3d6694ec8918f1
+
+@ 0 4 0 0b8e525a032b83080adf0fc7c732462f
++ `javaBaseSystem` fragt die Plattform nach jedem davon. Der Lastdurchschnitt ist `Unset` auf einer
++ Plattform, die keinen führt, etwa Windows. Weder der Hostname noch die Last ist auf Scala.js oder WASI
++ bekannt, wo die Prozessorzahl `1` ist. Ein festes `System` in einem Test sagt, was immer der Test braucht,
++ sodass der Code, der Arbeit einplant, wie auf einer Maschine beliebiger Größe ausgeführt werden kann.

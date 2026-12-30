@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 0581b6777b289504014a79943bbf215b
++       클래스로더는 `Classpath`를 `#Plane`으로 가지므로, `Path on
++       Classpath`가 존재하는지를 그것에 대해 검사할 수 있습니다(`hellenism.jvm`의
++       `classpathSubstantiable`).

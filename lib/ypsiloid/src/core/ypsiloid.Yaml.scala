@@ -1517,29 +1517,29 @@ object Yaml extends Yaml1, Dynamic:
   given int: (tactic: Tactic[Yaml.Error])
   =>  ( (Int is Decodable in Yaml)^{tactic} ) = yaml =>
     (yaml.root: Any).asMatchable match
-      case n: Long   => n.toInt
-      case d: Double => d.toInt
+      case n: Long   => (n: Long).toInt
+      case d: Double => (d: Double).toInt
       case _         => primitiveFault(yaml, Yaml.Primitive.Integer, 0)
 
   given long: (tactic: Tactic[Yaml.Error])
   =>  ( (Long is Decodable in Yaml)^{tactic} ) = yaml =>
     (yaml.root: Any).asMatchable match
       case n: Long   => n
-      case d: Double => d.toLong
+      case d: Double => (d: Double).toLong
       case _         => primitiveFault(yaml, Yaml.Primitive.Integer, 0L)
 
   given double: (tactic: Tactic[Yaml.Error])
   =>  ( (Double is Decodable in Yaml)^{tactic} ) = yaml =>
     (yaml.root: Any).asMatchable match
       case d: Double => d
-      case n: Long   => n.toDouble
+      case n: Long   => (n: Long).toDouble
       case _         => primitiveFault(yaml, Yaml.Primitive.Decimal, 0.0)
 
   given float: (tactic: Tactic[Yaml.Error])
   =>  ( (Float is Decodable in Yaml)^{tactic} ) = yaml =>
     (yaml.root: Any).asMatchable match
-      case d: Double => d.toFloat
-      case n: Long   => n.toFloat
+      case d: Double => (d: Double).toFloat
+      case n: Long   => (n: Long).toFloat
       case _         => primitiveFault(yaml, Yaml.Primitive.Decimal, 0.0f)
 
   given boolean: (tactic: Tactic[Yaml.Error])
@@ -6161,23 +6161,23 @@ object Yaml extends Yaml1, Dynamic:
       else raise(Yaml.Error(Reason.NotType(Yaml.primitive(node), expected))) yet sentinel
 
     def int(node: Yaml.Ast): Int = (node: Any).asMatchable match
-      case n: Long   => n.toInt
-      case d: Double => d.toInt
+      case n: Long   => (n: Long).toInt
+      case d: Double => (d: Double).toInt
       case _         => fault(node, Yaml.Primitive.Integer, 0)
 
     def long(node: Yaml.Ast): Long = (node: Any).asMatchable match
       case n: Long   => n
-      case d: Double => d.toLong
+      case d: Double => (d: Double).toLong
       case _         => fault(node, Yaml.Primitive.Integer, 0L)
 
     def double(node: Yaml.Ast): Double = (node: Any).asMatchable match
       case d: Double => d
-      case n: Long   => n.toDouble
+      case n: Long   => (n: Long).toDouble
       case _         => fault(node, Yaml.Primitive.Decimal, 0.0)
 
     def float(node: Yaml.Ast): Float = (node: Any).asMatchable match
-      case d: Double => d.toFloat
-      case n: Long   => n.toFloat
+      case d: Double => (d: Double).toFloat
+      case n: Long   => (n: Long).toFloat
       case _         => fault(node, Yaml.Primitive.Decimal, 0.0f)
 
     def boolean(node: Yaml.Ast): Boolean = (node: Any).asMatchable match

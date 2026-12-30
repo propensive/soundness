@@ -92,7 +92,7 @@ given courierSessional: (daylight: Daylight) => (CourierSessional^{daylight}) = 
 
 // The tests of the session manager, which is built for the JVM alone: a session is held by a
 // task which parks between its requests.
-object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manager"):
+object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manager") uses soundness.threads:
   def run(): Unit =
     import threads.virtualThreads
     import probates.awaitProbate
@@ -104,7 +104,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
         Manager[Castle].scope: manager ?=>
           val elsinore = manager.open(Castle(t"Elsinore"))
           manager.request(elsinore)(_.castle.name)
-    . assert(_ == t"Elsinore")
+    . check(_ == t"Elsinore")
 
     test(m"A session persists between requests"):
       supervise:
@@ -113,7 +113,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           manager.request(elsinore)(_.visit())
           manager.request(elsinore)(_.visit())
           manager.request(elsinore)(_.visit())
-    . assert(_ == 3)
+    . check(_ == 3)
 
     test(m"Sessions need not nest: the first opened may close first"):
       val elsinore = Castle(t"Elsinore")
@@ -126,7 +126,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           manager.close(first)
           val visits = manager.request(second)(_.visit())
           (elsinore.history, inverness.history, visits)
-    . assert(_ == (List(t"open", t"close"), List(t"open"), 1))
+    . check(_ == (List(t"open", t"close"), List(t"open"), 1))
 
     test(m"Tickets held in a collection address their own sessions"):
       supervise:
@@ -136,7 +136,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
 
           castles.map: (name, ticket) =>
             manager.request(ticket)(_.castle.name)
-    . assert(_ == List(t"Elsinore", t"Inverness", t"Glamis"))
+    . check(_ == List(t"Elsinore", t"Inverness", t"Glamis"))
 
     test(m"Every open session is closed when the scope ends"):
       val elsinore = Castle(t"Elsinore")
@@ -149,7 +149,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           ()
 
       (elsinore.history, inverness.history)
-    . assert(_ == (List(t"open", t"close"), List(t"open", t"close")))
+    . check(_ == (List(t"open", t"close"), List(t"open", t"close")))
 
     test(m"A closed session's ticket is refused"):
       supervise:
@@ -159,7 +159,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           capture[Manager.Error](manager.request(elsinore)(_.visit())).reason match
             case Manager.Error.Reason.Closed => t"closed"
             case _                           => t"open"
-    . assert(_ == t"closed")
+    . check(_ == t"closed")
 
     test(m"Closing a session twice does nothing"):
       val elsinore = Castle(t"Elsinore")
@@ -171,7 +171,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           manager.close(ticket)
 
       elsinore.history
-    . assert(_ == List(t"open", t"close"))
+    . check(_ == List(t"open", t"close"))
 
     test(m"An error the block raises is raised where the request was made"):
       supervise:
@@ -181,7 +181,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           capture[Famine]:
             manager.request(elsinore) { keep => abort(Famine(keep.castle.name)) }
           . castle
-    . assert(_ == t"Elsinore")
+    . check(_ == t"Elsinore")
 
     test(m"A session survives an error its block raised"):
       supervise:
@@ -190,7 +190,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           manager.request(elsinore)(_.visit())
           safely(manager.request(elsinore) { keep => abort(Famine(keep.castle.name)) })
           manager.request(elsinore)(_.visit())
-    . assert(_ == 2)
+    . check(_ == 2)
 
     test(m"A session which cannot be established fails where it was opened"):
       supervise:
@@ -198,7 +198,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           capture[Manager.Error](manager.open(Castle(t"Dunsinane"))).reason match
             case Manager.Error.Reason.Failed(Siege(castle)) => castle
             case _                                          => t"no siege"
-    . assert(_ == t"Dunsinane")
+    . check(_ == t"Dunsinane")
 
     test(m"An error the session raises fails the request"):
       supervise:
@@ -208,7 +208,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           capture[Manager.Error](manager.request(elsinore)(_.sortie())).reason match
             case Manager.Error.Reason.Failed(Siege(castle)) => castle
             case _                                          => t"no siege"
-    . assert(_ == t"Elsinore")
+    . check(_ == t"Elsinore")
 
     test(m"The handle cannot be a request's result"):
       demilitarize:
@@ -217,7 +217,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
             val elsinore = manager.open(Castle(t"Elsinore"))
             val kept: Keep^ = manager.request(elsinore) { keep => keep }
       . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+    . check(_.exists(_.contains(t"outlives its scope")))
 
     test(m"A closure over the handle cannot be a request's result"):
       demilitarize:
@@ -226,21 +226,21 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
             val elsinore = manager.open(Castle(t"Elsinore"))
             val kept: () => Int = manager.request(elsinore) { keep => () => keep.visit() }
       . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+    . check(_.exists(_.contains(t"outlives its scope")))
 
     test(m"The manager cannot be its scope's result"):
       demilitarize:
         supervise:
           val kept = Manager[Castle].scope { manager ?=> manager }
       . map(_.message.tt)
-    . assert(_.exists(_.contains(t"Capability `manager` outlives its scope")))
+    . check(_.exists(_.contains(t"Capability `manager` outlives its scope")))
 
     test(m"A ticket cannot be its scope's result"):
       demilitarize:
         supervise:
           val kept = Manager[Castle].scope { manager ?=> manager.open(Castle(t"Elsinore")) }
       . map(_.message.tt)
-    . assert(_.exists(_.contains(t"Capability `manager` outlives its scope")))
+    . check(_.exists(_.contains(t"Capability `manager` outlives its scope")))
 
     test(m"A request cannot make a request"):
       demilitarize:
@@ -252,7 +252,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
             manager.request(elsinore): keep =>
               manager.request(inverness)(_.visit())
       . map(_.message.tt)
-    . assert(_.exists(_.contains(t"Reference `manager` is not included in the allowed capture set")))
+    . check(_.exists(_.contains(t"Reference `manager` is not included in the allowed capture set")))
 
     test(m"A ticket of another manager is not accepted"):
       demilitarize:
@@ -262,11 +262,11 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
               val elsinore = north.open(Castle(t"Elsinore"))
               south.request(elsinore)(_.visit())
       . map(_.message.tt)
-    . assert(_.exists(_.contains(t"Required: south.Ticket")))
+    . check(_.exists(_.contains(t"Required: south.Ticket")))
 
     test(m"An instance retaining a capability which is not durable cannot be managed"):
       demilitarize:
         given Daylight = Daylight()
         supervise(Manager[Courier].scope { manager ?=> manager.open(Courier(t"alpha")) })
       . map(_.message.tt)
-    . assert(_.exists(_.contains(t"Reference `given_Daylight` is not included")))
+    . check(_.exists(_.contains(t"Reference `given_Daylight` is not included")))

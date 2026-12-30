@@ -1,0 +1,270 @@
+jiku 2 language
+
+@ 0 8 0 13a85b6c14b1ad36077f2c1ce96387ae
++     `Suite` **nie jest klasą główną**, a testy nie mają `main`: wtyczka kompilatora Probably
++     (`IndexPlugin`, w jarze `probably.plugin`) wypisuje podczas kompilacji każdy obiekt `Suite`
++     w `META-INF/services/probably.Suite`, a każdy test w `META-INF/probably/tests`, zaś
++     runner `fume` odkrywa zestawy z tych indeksów na
++     zbudowanej ścieżce klas, prowadzi każdy przez `Suite#invoke` z ujściem zdarzeń i
++     przedstawia zdarzenia `TestEvent`. Komponent `events` przenosi je przez granicę
++     classloadera jako ramki BinTEL z prefiksem długości (`Streamer`) albo poza osobną JVM
++     (`Standalone`). Repozytorium, które chce zwykłego punktu wejścia `java` dla CI, pisze
++     `Suite.main(arguments, Tests)`, co wypisuje jeden wiersz na każdy ukończony test i kończy
++     działanie ze statusem zestawów.
+
+@ 0 17 0 026d6ff87a974290124f3b0af76cb58b
++     Biblioteka ma siedem komponentów. `probably.core` (JVM, Scala.js i Scala Native) zawiera
++     wszystko poza `Suite` i formatem przesyłowym; `probably.cli` dodaje `Suite`;
++     `probably.events` dodaje `Streamer` i `Standalone`, ramkowanie BinTEL strumienia
++     zdarzeń dla hosta; `probably.diagnosis` (tylko JVM) dodaje `Dissector`, silnik
++     diagnozujący nieudaną asercję, a wraz z nim zależność od kompilatora;
++     `probably.coverage` i `probably.instrument` zawierają `Coverage` i `Instrumenter`, za
++     pomocą których host zlicza, do czego dociera każdy test; a `probably.plugin` (tylko JVM)
++     to wtyczka kompilatora, `IndexPlugin`, budowana względem kompilatora i publikowana jako
++     samodzielny artefakt, ponieważ jar `-Xplugin:` deklaruje dokładnie jedną wtyczkę.
++     `Entry`, `ReportLine`,
++     `Selection`, `Standalone`, `TestEvent` i `TestsMap` nie są eksportowane do modułu
++     zbiorczego `soundness` i importuje się je z `probably` po nazwie. Nie jest też
++     eksportowany `probably.Tag`, którego nazwa oznacza
++     tam tag HTML z honeycomb: gdy trzeba nazwać ten typ, pisze się `probably.Tag` (tagi
++     zwykle zapisuje się jako literały `n"…"`). Słownictwo sprawdzania z hypotenuse – `===`,
++     `!==`, `+/-`, `±`, `Checkable` i `Tolerance` – jest tu reeksportowane, aby `import
++     probably.*` nadal je dostarczał. Pakiety wyboru `harnesses` i `decimalizers` zawierają
++     giveny importowane po nazwie, ponieważ `import probably.*` nie importuje givenów.
+
+@ 0 7 0 05d682466e8569140563772ce5e7f931
++       Testy, które program tworzy w trakcie działania – po jednym na plik korpusu zgodności –
++       albo testy uruchamiane poza jakimkolwiek zestawem na własnym `Runner` wywołującego,
++       deklaruje się wewnątrz bloku `impromptu`. W jego obrębie `test`, `suite` i pozostałe
++       działają jak zwykle, przypisane do pozycji otaczającego `Testable`, jeśli taki istnieje
++       (w przeciwnym razie `Testable.detached`), ale tematem ich `Testable` jest `Impromptu`,
++       więc wtyczka kompilatora pomija je w zapisywanym indeksie testów, a host dowiaduje się
++       o nich dopiero w trakcie ich działania.
+
+@ 0 6 0 1c1e98bd1c426ff9136257a3d9642b8f
++       `Suite` to jednostka, którą uruchamia host. Jest to `object` rozszerzający `Suite(id,
++       title)` lub `Suite(title)`, którego ciało `#run` deklaruje testy, i **nie jest klasą
++       główną**: wtyczka kompilatora zapisuje każdy obiekt `Suite` w indeksie
++       `META-INF/services/probably.Suite` pliku jar, a runner fume odkrywa tam zestawy,
++       prowadzi każdy przez `#invoke` z ujściem zdarzeń i przedstawia strumień zdarzeń
++       `TestEvent`. Sam zestaw niczego nie przedstawia.
+
+@ 0 7 0 16c004199fcf331409e29ac4179456f4
++       Każda deklaracja `test` i `suite` przyjmuje `Testable` jako parametr kontekstowy, który
++       mówi, gdzie należy test; jego `#Topic` mówi to **statycznie**: literałowe id zestawu
++       `Suite`, dla którego zadeklarowano test (`Testable of "parser"`), przekazywane dalej
++       przez każdą grupę `suite` w jego obrębie; `Derived` dla zestawu, którego id wyprowadzono
++       z tytułu; lub `Impromptu` dla testów znanych dopiero po ich uruchomieniu. Kompilator
++       odrzuca więc test, który nigdzie nie należy, a wtyczka kompilatora, odczytując temat z
++       każdej kompilowanej deklaracji, wypisuje testy każdego zestawu bez uruchamiania
++       czegokolwiek.
+
+@ 0 5 0 1bf79d8f97f9925f09998e950814d182
++         `Test.Id` to to, co zwraca `test(m"…")` przed podaniem ciała, i to, czym kluczowany jest
++         każdy wiersz raportu, zdarzenie i selekcja. Jego `#id` to sześć cyfr szesnastkowych
++         obliczanych wyłącznie z **tekstu** nazwy i nazw zestawów, więc host czytający indeks
++         wtyczki kompilatora dochodzi do tego samego id bez konstruowania testu. Jest
++         `Comparable` leksykograficznie według ścieżki identyfikatorów od korzenia.
+
+@ 0 1 0 1011feed8994ae721acf1440abdfa5e5
++ entry .IndexPlugin   wtyczka kompilatora, która zapisuje indeksy zestawów i testów
+
+% 1 1 0 0653c655cee80b7b176b9400bdf1cc45
+
+@ 0 3 0 09d91b9e9bfd84791d597da172e40da4
++       Podczas kompilacji każdego modułu wtyczka przechodzi po otypowanych drzewach i zapisuje
++       dwa indeksy w katalogu wyjściowym modułu, aby narzędzie mogło później dowiedzieć się,
++       jakie testy ma ścieżka klas, bez ładowania ani uruchamiania czegokolwiek z niej:
+
+@ 0 7 0 13ae4a5430c1903a018fc3dd55d1539f
++       - `META-INF/services/probably.Suite` – każdy obiekt `Suite`, w standardowym układzie
++         `ServiceLoader`. Zestaw nie ma klasy głównej: runner testów fume odkrywa zestawy
++         wyłącznie z tego indeksu, więc moduł testów skompilowany bez wtyczki nie ma testów,
++         które da się uruchomić.
++       - `META-INF/probably/tests/<source>-<hash>` – jeden plik na źródło, wymieniający każdy
++         test, grupę i zestaw, jego miejsce w hierarchii, rodzaj, przydomek, tagi i wiersz, aby
++         runner mógł wypisywać i wybierać testy bez uruchamiania zestawu.
+
+@ 0 9 0 0fbfd7e6b401748e07ee2526efdd6088
++       Jest to `StandardPlugin` o nazwie `probably`, który instaluje jedną fazę, `IndexPhase`.
++       Włącza się go, przekazując kompilatorowi jar `probably.plugin` jako
++       `-Xplugin:<path to the jar>`, nie przyjmuje opcji i nie robi zupełnie nic, o ile `Suite`
++       nie ma na ścieżce klas kompilacji. Zapisuje tylko do wyjścia katalogowego; kompilacja
++       prosto do JAR-a nie zapisuje indeksu. Kompilacja jest bezpieczna przyrostowo: wpisy
++       wniesione przez ponownie kompilowane źródła są zastępowane, a wpisy każdego innego
++       źródła zachowywane, przy czym każdy plik jest zapisywany do unikalnego pliku tymczasowego
++       obok niego i atomowo przenoszony na miejsce, więc współbieżne kompilacje do tego samego
++       katalogu nie psują sobie nawzajem plików.
+
+@ 0 3 0 13d02308e1b243d2007b1b9fbb2054bc
++       Ponieważ każdy moduł zapisuje własny fragment indeksu zestawów, build, który scala
++       moduły w jeden JAR (assembly, fat jar), musi konkatenować pliki w
++       `META-INF/services/`, a nie zachowywać tylko jeden z nich.
+
+% 0 1 0 0a732d9483ccea3416229ab36f6d7795
+
+% 1 1 0 0fbfcde1f6533b31092fd9e3001e49ea
+
+@ 0 1 0 01ec6920c1ef7f0408da6d927f1b01e4
++   entry #name   nazwa wtyczki: `probably`
+
+@ 0 1 0 066d23e5366edc1f187100b2dd57e91f
++ entry .IndexPhase   faza wtyczki, która zbiera zestawy i testy oraz zapisuje ich indeksy
+
+% 1 1 0 1fce0acba69faafc0818ca600ebf0f58
+
+@ 0 2 0 1a76feb8273541580a0f82a30880b3ec
++       Działa po `typer`, a przed `pickler`, na wszystkich jednostkach kompilacji przebiegu naraz.
++       Zapisuje:
+
+@ 0 3 0 16a67a3bb2cc0ecb0bb90aaacd123f54
++       - każdy `object` najwyższego poziomu lub zagnieżdżony w obiekcie, rozszerzający `Suite`,
++         w `META-INF/services/probably.Suite`;
++       - testy każdego źródła, przez `TestsIndex`, w `META-INF/probably/tests`.
+
+@ 0 2 0 090dd24c0d175b4e124df66cfb7ff6f9
++       Następnie scala to, co znalazła, z katalogiem wyjściowym za pomocą `IndexWriter`. Podczas
++       indeksowania testów faza może też zgłosić dwa błędy kompilacji: _the suite id "…" must be a
+
+% 0 1 0 031dc51e9f3c5c1b179599f6892319b2
+
+@ 0 4 0 1bbb045de5f825c715571dbd78797905
++       command line_, dla zestawu, którego `Topic` nie jest takim identyfikatorem, oraz _this
++       Testable has no topic, so a test declared in this method would not be declared for it_,
++       dla metody przyjmującej `Testable`, którego `Topic` nie jest ustalony (należy napisać
++       `Testable of "<suite>"` albo `Testable of topic` dla parametru typu `topic <: Label`).
+
+% 0 1 0 122ae7daf2bbd36905804de81530445a
+
+% 0 1 0 179c7a6fd0385fee1e96c22d49e1808e
+
+@ 0 1 0 13c364d47d9ddb531d84acc78915d884
++   entry #phaseName   nazwa fazy: `probablyIndex`
+
+@ 0 1 0 03fa010dbd9f55911dd805f08f48016c
++ entry .IndexWriter   scala wpisy zebrane przez wtyczkę z plikami indeksów w katalogu wyjściowym
+
+% 1 1 0 1ccec2d9096924680555596cd71e0963
+
+% 2 1 0 1b3733977a19fe8d0f22148d829b357e
+
+@ 0 15 0 0cefe54e75af0bc9043a12f140a412cc
++       Nie do bezpośredniego użytku. Indeks zestawów to ciąg bloków, po jednym na plik źródłowy,
++       każdy z nagłówkiem `# source: <path>`, po którym następuje jedna w pełni kwalifikowana
++       nazwa na wiersz. Scalanie odrzuca bloki ponownie kompilowanych źródeł, zachowuje pozostałe
++       w ich kolejności i dopisuje nowe, po czym zapisuje unikalny plik tymczasowy obok celu i
++       atomowo przenosi go na miejsce. Przy wyjściu do JAR-a nic nie jest zapisywane.
++   entry .Entry   jeden zapisany zestaw i plik źródłowy, który go zadeklarował
++     entry #fqn          w pełni kwalifikowana nazwa zestawu
++     entry #sourceFile   ścieżka pliku źródłowego, który go zadeklarował
++   entry .mergeSuites   scala zebrane zestawy z `META-INF/services/probably.Suite`
++       Pomijane całkowicie, gdy kompilacja nie znalazła zestawów; wcześniejszy plik zostaje bez zmian.
++   entry .writeTests    zapisuje indeks testów każdego źródła w `META-INF/probably/tests`
++       Jeden plik na źródło, nazwany od nazwy pliku źródłowego i pierwszych sześciu bajtów
++       SHA-256 jego ścieżki, więc żadne dwa moduły jednego assembly nie zapisują tego samego
++       pliku, z nagłówkiem zawierającym skrót tekstu źródła, podawany wraz z wierszami. Plik
++       źródła, które nie deklaruje już testów, jest usuwany.
+
+@ 0 1 0 16cac821fffbe3d2110b4e4c73465489
++ entry .TestsIndex   statyczny indeks testów: wiersze, które zapisuje wtyczka, i rekordy, z których się je zapisuje
+
+% 1 1 0 08217ceffd58c68a1c0998b469c6bcd8
+
+@ 0 8 0 15587ea55e3da5751f3953169cc375cc
++       Format czytają runnery testów, takie jak fume. Każdy plik zaczyna się od trzech wierszy,
++       `# probably tests <version>`, `# source: <path>` i `# digest: <hex>`, po których następują
++       rozdzielane tabulatorami wiersze sześciu rodzajów – `suite`, `group`, `test`, `nest`, `call`
++       i `open` – umieszczające każdą deklarację testu w hierarchii jej zestawu według `Testable`,
++       który wybrał dla niej kompilator, a nie według jej miejsca w źródle. Test zadeklarowany
++       wewnątrz bloku `impromptu` jest pomijany, a wiersz `open` oznacza, że miejsce ma więcej
++       testów, niż wymieniono. Ukośniki wsteczne, tabulatory i znaki nowego wiersza w polu poprzedza
++       się ukośnikiem wstecznym, a `\*` oznacza część nazwy znaną dopiero w czasie wykonania.
+
+@ 0 4 0 1d0e45496b5677aa1be837ecde1d2c43
++       Skrót to skrót BLAKE3 tekstu źródła w UTF-8, w 64 małych cyfrach szesnastkowych
++       (`SourceDigest`), aby narzędzie pokazujące test w jego wierszu mogło stwierdzić, czy
++       tekst, który ma, jest tym, którego wiersz dotyczy. Wersja 3 dodała go do wersji 2;
++       czytnik, który pomija wiersze zaczynające się od `#`, czyta obie.
+
+@ 0 3 0 05b5a0425060c46e08d2ae67b6994ff2
++       Narzędzie, które ma własne otypowane drzewo, przede wszystkim kompilator prezentacyjny,
++       nie potrzebuje plików: `records` stosuje tę samą regułę do jednostki kompilacji i daje
++       każdy zestaw, grupę i test jako wartość, wraz z jego zakresem w źródle.
+
+% 0 1 0 0d795b8e1ba516330212677014b34e8c
+
+@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
++   entry .version   wersja formatu indeksu, zapisywana w pierwszym wierszu każdego pliku
++   entry .hole      znak, który zastępuje w nazwie część znaną dopiero w czasie wykonania
++       Podstawienie w `m"…"` albo cała nazwa, która nie jest literałem. W wierszu indeksu
++       zapisuje się go jako `\*`.
++   entry .index     wiersze indeksu dla jednej jednostki kompilacji
++       To, co wywołuje faza wtyczki. Zgłasza jako błędy id zestawu, którego nie dałoby się
++       wpisać w wierszu poleceń, oraz `Testable` bez tematu.
++   entry .records   to, co deklaruje otypowana jednostka kompilacji, w kolejności zapisu
++       Dla narzędzia, które nie jest wtyczką: jednostka musi być jedynie otypowana, jak
++       jednostka interaktywnego kompilatora. Nic nie jest zgłaszane, a wynik jest pusty, gdy
++       Probably nie ma na ścieżce klas kompilatora. `Record#line` każdego to wiersz, który daje `index`.
++   entry .Extent   gdzie deklaracja znajduje się w swoim źródle
++       Zakres testu to zakres aplikacji, która go deklaruje, `test(m"…")`, bez jego ciała i
++       asercji; zakres grupy to cały blok `suite(m"…")`, a zakres zestawu – cała
++       klasa.
++     entry #start   przesunięcie jej pierwszego znaku w tekście źródła
++     entry #end     przesunięcie znaku za jej ostatnim znakiem
++     entry #line    wiersz jej pierwszego znaku, liczony od 1
++   entry .Place   gdzie deklaracja należy w hierarchii zestawów
++     entry #topic    id jej zestawu, jeśli jest znane tam, gdzie ją zapisano
++     entry #method   metoda, od której parametru `Testable` deklaracja zależy, jeśli nie jest umieszczana od korzenia zestawu
++     entry #path     nazwy grup między tym korzeniem lub tą metodą a deklaracją
++   entry .Record   jedna rzecz, którą deklaruje źródło
+
+% 1 1 0 03bbbb011dc5a4da07e258e8c465d8f6
+
+@ 0 36 0 0e1dcf809861d2681a8a68261241fe7f
++         Zestaw, grupa i test mają `names`, od tytułu zestawu przez nazwy grup po własną,
++         oraz `id`, czyli sześć cyfr szesnastkowych, które `Test.Id#id` daje dla tych nazw, o
++         ile jedno i drugie wynika z samego tego źródła: gdy deklaracja jest umieszczana od
++         korzenia zestawu, który deklaruje to źródło, i żadna z tych nazw nie ma dziury. Są
++         to wartości dla zestawu uruchamianego samodzielnie; w obrębie innego zestawu, który
++         go wywołuje, oba poprzedzają wartości tamtego zestawu.
++     entry #extent   gdzie znajduje się w źródle, chyba że jej drzewo pochodzi skądinąd
++     entry #line     wiersz indeksu, który ją zapisuje
++     entry .Suite   obiekt zestawu
++       entry #name     pełna nazwa jego klasy
++       entry #topic    jego id, podane lub wyprowadzone z tytułu
++       entry #title    jego tytuł
++       entry #id       sześć cyfr szesnastkowych, pod którymi jest znany
++     entry .Group   blok `suite(…)`
++       entry #place     gdzie należy
++       entry #name      jej nazwa
++       entry #moniker   jej przydomek, jeśli go ma
++       entry #names     jej nazwy od korzenia, o ile są znane
++       entry #id        sześć cyfr szesnastkowych, pod którymi jest znana, o ile są znane
++     entry .Test    test, benchmark, test obciążeniowy lub profil
++       entry #place     gdzie należy
++       entry #kind      `check`, `bench`, `stress` lub `profile`
++       entry #name      jego nazwa
++       entry #moniker   jego przydomek, jeśli go ma
++       entry #tags      jego tagi
++       entry #spread    czy jest zadeklarowany na osiach, których komórki wylicza dopiero przebieg
++       entry #names     jego nazwy od korzenia, o ile są znane
++       entry #id        sześć cyfr szesnastkowych, pod którymi jest znany, o ile są znane
++     entry .Nest    zestaw wywoływany z wnętrza innego
++       entry #place   gdzie jest wywoływany
++       entry #suite   pełna nazwa klasy wywoływanego zestawu
++     entry .Call    wywołanie metody, która przyjmuje `Testable`, a więc może deklarować testy tam, gdzie jest wywoływana
++       entry #place    gdzie jest wywoływana
++       entry #method   pełna nazwa metody
++     entry .Open    blok `impromptu`: miejsce z większą liczbą testów, niż mówi źródło
++       entry #place   gdzie się znajduje
+
+@ 0 1 0 1022ba369d1e9b0402e2482195b75e91
++ entry .SourceDigest   skrót tekstu źródła, który otwiera jego indeks testów
+
+% 1 1 0 0b7e9f9f8e89938014e6a3543650d015
+
+@ 0 4 0 053fccc0a944773b04d15a4137e88dfc
++       BLAKE3 z tekstu w UTF-8. Jest zaimplementowany wprost we wtyczce, którą buduje się przed
++       każdą biblioteką kompilowaną z jej udziałem, i zgadza się z `Blake3` z Gastronomy.
++   entry .apply    skrót tekstu, jako 64 małe cyfry szesnastkowe
++   entry .digest   32 bajty skrótu pewnych bajtów

@@ -231,7 +231,7 @@ private[anthology] object ScalacChannel:
     case _ =>
       fault
 
-  private def bytes(content: scala.Array[Byte]): Data =
+  def bytes(content: scala.Array[Byte]): Data =
     safely[Pojo.Error](Pojo(content).as[Data]).or(fault)
 
   def text(pojo: Object | Null): Text = pojo match

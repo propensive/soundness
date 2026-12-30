@@ -3081,7 +3081,7 @@ object Xml extends Tag.Container
         first:    Boolean )
     :   Optional[Position] =
 
-      segments.absolve match
+      segments match
         case Nil =>
           Position
             ( data.readUnchecked(offset + 1).z,

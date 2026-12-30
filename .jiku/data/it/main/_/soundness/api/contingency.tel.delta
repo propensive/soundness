@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ad71c71511e4c6a0c73bccbf77e5653
++       Un emettitore è una capability `caps.Control`, e uno mancante viene
++       segnalato insieme ai package di scelta che lo fornirebbero. Può trattenere solo altre
++       capability `Control`: una lambda di handler passata a `.apply` può sollevare in una
++       tattica esterna, ma non può catturare un logger o uno stream.

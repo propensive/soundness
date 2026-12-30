@@ -1,9 +1,82 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     Die Bibliothek ist das einzige Source-Set `frontier.core`. `Diagnostic` wird bewusst nicht in
-+     das `soundness`-Umbrella exportiert, wo es mit `harlequin.Diagnostic` kollidieren würde:
-+     Erreichen Sie es als `frontier.Diagnostic`.
++     Die vorgeschlagenen Givens werden im Klassenpfad selbst gefunden. Jedes `given` und jeder
++     implizite Wert, der öffentlich ist und allein über Pakete und Objekte erreicht werden kann,
++     ist ein Kandidat, in welcher Bibliothek er auch liegt und wie auch immer diese Bibliothek
++     kompiliert wurde: Der Compiler liest das TASTy jedes JARs und jedes Klassenverzeichnisses auf
++     dem Klassenpfad, bis zu den Signaturen seiner Member, und verzeichnet jedes Given unter jeder
++     Klasse, von der sein Typ eine Instanz ist. Ein Given, das ein Objekt von einem Trait erbt,
++     wird als Member des Objekts vorgeschlagen, und so wird es auch importiert. Das Lesen von ganz
++     Soundness dauert etwa zwei Sekunden und geschieht einmal: Der Index jedes Eintrags des
++     Klassenpfads wird in einer Datei in `soundness/givens` im Cache-Verzeichnis des Benutzers
++     (`$XDG_CACHE_HOME` oder `~/.cache`) aufbewahrt und nur dann neu erstellt, wenn sich das JAR
++     oder eine Klasse im Verzeichnis geändert hat. Die Dateien sind kein Format, das andere
++     Werkzeuge lesen sollen: Ein Werkzeug fragt `Givens` nach den Givens eines Klassenpfads und
++     erhält denselben Index, aus demselben Cache.
+
+@ 0 4 0 0f0d9d22eb71f3a7008445227ee78383
++     Die Bibliothek hat zwei Source-Sets: `frontier.core` und `frontier.index`, die
++     Engine, die den Klassenpfad liest und nichts Öffentliches hat. `Diagnostic` wird
++     bewusst nicht in das `soundness`-Umbrella exportiert, wo es mit
++     `harlequin.Diagnostic` kollidieren würde: Erreichen Sie es als `frontier.Diagnostic`.
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens   die Givens eines Klassenpfads: jedes öffentliche Given, das importiert werden kann, aus seinem TASTy gelesen
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       Der Index, aus dem `explainMissingContext` seine Vorschläge nimmt, für ein Werkzeug zum Befragen: ein
++       Build-Werkzeug, das einen Klassenpfad kennt, eine REPL, die einen `import` vervollständigt, ein
++       Dokumentationsgenerator, der die Instanzen einer Typklasse auflistet. Jedes öffentliche `given` und
++       jeder implizite Wert, der allein über Pakete und Objekte erreicht werden kann, steht darin, aus jeder
++       Scala-3-Bibliothek, mit den Klassen, von denen er eine Instanz ist, und dem Typ, für den er gilt.
+
+% 2 2 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 2 0 00ec95e2bb4ca923048029e7a83f9188
+
+% 0 3 0 0bdeb18eadb49b30097206ab0962426f
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       Der Klassenpfad wird vom Scala-Compiler gelesen, der auf dem Klassenpfad des Programms liegen
++       muss, das fragt, und der Compiler sein muss, mit dem die Klassen kompiliert wurden, oder ein
++       späterer, der ihr TASTy liest. Das Lesen eines Eintrags, der nicht im Cache ist, dauert bei
++       einem großen Klassenpfad Sekunden und wird von dem Thread erledigt, der fragt; danach dauert es
++       Millisekunden, in jedem Programm auf der Maschine. Ein Werkzeug, das einen Klassenpfad kennt,
++       bevor es dessen Givens braucht, fragt also schon dann danach, in einer eigenen Task. Nichts wird
++       geworfen: Ein Eintrag, der nicht gelesen werden kann, hat keine Givens, und einer, der länger
++       als zwanzig Sekunden braucht, bleibt für das nächste Mal liegen, wenn nach ihm gefragt wird.
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply   die Givens eines Klassenpfads, angegeben als die Pfade seiner JARs und Klassenverzeichnisse
++       Der ganze Klassenpfad, wie ein Compiler ihn erhalten würde: Die Klassen der Standardbibliothek
++       werden gebraucht, um die übrigen zu lesen. Der Index jedes Eintrags wird aus dem Cache
++       gelesen, wenn der Eintrag ist, wie er war, und erstellt und aufbewahrt, wenn nicht.
++   entry .of   die Givens des Klassenpfads, den ein Compiler erhalten hat, für ein Werkzeug, das den Compiler selbst steuert
++       Nimmt den `Context` des Compilers und liest den Index einmal für jeden seiner Läufe.
++   entry #instances   jedes Given des Klassenpfads, in der Reihenfolge seiner Einträge
++   entry #apply   die Givens, die Instanzen einer Typklasse sind und für einen Typ gelten, falls einer benannt ist
++       Beide werden per Pfad benannt: `givens(t"spectacular.Showable", t"scala.Int")`. Eine Klasse oder ein
++       opaker Typ wird dort benannt, wo er definiert ist, und nicht über einen Alias oder einen Export davon,
++       also ist `Text` `anticipation.internal.Text`. Ein Given, dessen `Self` keine Klasse ist, wie es ein
++       Typparameter nicht ist, gilt für jeden Typ und ist unter den Instanzen, welcher auch benannt ist.
++   entry #lookup   die Givens, die für einen Typ gelten, wie ein Compiler ihn hat
++       Die Instanzen der Klasse des Typs, die für sein `Self` gelten,
++       falls er eines hat, wobei der Compiler seinen Aliasen folgt.
++   entry .Instance   ein Given eines Klassenpfads
++     entry #scope   das Paket oder Objekt, aus dem das Given importiert wird, mit dem Pfad, mit dem es geschrieben wird
++         Ein Objekt, das das Given von einem Trait erbt, ist sein Geltungsbereich, und nicht der
++         Trait. Ein Given auf der obersten Ebene einer Quelldatei wird aus seinem Paket importiert.
++     entry #name   der Name des Givens, bei einem anonymen Given der, den der Compiler vergeben hat
++     entry #path   was ein `import` des Givens benennt: seinen Geltungsbereich und seinen Namen
++     entry #typeclasses   jede Klasse, von der das Given eine Instanz ist, jeweils mit dem Pfad ihrer Definition
++     entry #self   die Klasse oder der opake Typ, der das `Self` des Givens ist, oder `Unset`, wenn es für keinen einzelnen Typ gilt
++     entry #references   das Given, wie ein Compiler es hat: eine Referenz darauf als Member seines Geltungsbereichs
++         Nimmt den `Context` des Compilers. Es gibt keine, wenn der Klassenpfad dieses
++         Compilers das Given nicht hat, und mehr als eine, wenn sein Name überladen ist.

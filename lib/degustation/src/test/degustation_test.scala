@@ -49,7 +49,7 @@ import temporaryDirectories.systemTemporaryDirectory
 import filesystemBackends.javaBaseFilesystem
 import threads.platformThreads
 
-object Tests extends Suite("atoms", m"Degustation Tests"):
+object Tests extends Suite("atoms", m"Degustation Tests") uses soundness.threads:
 
   // The cached `lib` directory of the proscala release whose compiler this suite embeds, named
   // by the compiler's own version: any other release's library would mix versions (the newest
@@ -624,15 +624,15 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
     test(m"the fixture yields a nonempty atom listing"):
       baseline.size
-    . assert(_ > 0)
+    . check(_ > 0)
 
     test(m"overloads yield distinct keys"):
       keys.count(_.startsWith("fixture.Overloads.f("))
-    . assert(_ == 2)
+    . check(_ == 2)
 
     test(m"private members are not API"):
       keys.exists(_.contains("hidden"))
-    . assert(!_)
+    . check(!_)
 
     test(m"qualified-private members are conservatively API"):
       val qualified = listing(t"""|package fixture
@@ -643,7 +643,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |""".s.stripMargin.tt)
 
       (qualified.exists(_(0).s.contains("limited")), qualified.exists(_(0).s.contains("hidden")))
-    . assert(_ == (true, false))
+    . check(_ == (true, false))
 
     test(m"an export forwarder atomizes as its hand-written equivalent"):
       val exported = listing(t"""|package fixture
@@ -665,19 +665,19 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |""".s.stripMargin.tt)
 
       exported == written
-    . assert(identity)
+    . check(identity)
 
     test(m"an inline definition yields a replaceable atom"):
       keys.exists { key => key.startsWith("fixture.double(") && key.endsWith("[inline]") }
-    . assert(identity)
+    . check(identity)
 
     test(m"top-level definitions are keyed by package, not carrier"):
       keys.exists(_.startsWith("fixture.double("))
-    . assert(identity)
+    . check(identity)
 
     test(m"recompilation yields an identical listing"):
       listing(fixture) == baseline
-    . assert(identity)
+    . check(identity)
 
     test(m"declaration order does not affect the listing"):
       val reordered: Text =
@@ -703,7 +703,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
             |""".s.stripMargin.tt
 
       listing(reordered) == baseline
-    . assert(identity)
+    . check(identity)
 
     test(m"adding a concrete method leaves other atoms unchanged"):
       val extended = Text(fixture.s.replace("def concrete: Int = 1",
@@ -716,7 +716,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       // Every atom other than the open template (whose abstract list is unchanged, but whose
       // member `added` is new) must be byte-identical.
       overlap.forall { key => before(key) == grown(key) } && grown.size == before.size + 1
-    . assert(identity)
+    . check(identity)
 
     test(m"adding an abstract member changes the open template's atom"):
       val extended = Text(fixture.s.replace("def abstractOne: Int",
@@ -724,7 +724,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
       val grown = listing(extended).toMap
       grown(t"fixture.Openish") != baseline.toMap.apply(t"fixture.Openish")
-    . assert(identity)
+    . check(identity)
 
     test(m"an inline body change is isolated to the replaceable atom"):
       val changed = Text(fixture.s.replace("inline def double(n: Int): Int = n * 2",
@@ -737,7 +737,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       before.keySet == grown.keySet
       && before(inlineKey) != grown(inlineKey)
       && before.keySet.filter(_ != inlineKey).forall { key => before(key) == grown(key) }
-    . assert(identity)
+    . check(identity)
 
     test(m"an import inside an inline body is transparent"):
       val plain: Text =
@@ -758,7 +758,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
             |""".s.stripMargin.tt
 
       listing(plain).toMap == listing(imported).toMap
-    . assert(identity)
+    . check(identity)
 
     test(m"an inline body references what it splices"):
       val source: Text =
@@ -788,7 +788,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       (outerRefs.exists(_.startsWith("own:refs.helper(")),
        outerRefs.exists(_.startsWith("foreign:")),
        nestedRefs.exists { ref => ref.startsWith("own:refs.outer(") && ref.endsWith("[inline]") })
-    . assert(_ == (true, true, true))
+    . check(_ == (true, true, true))
 
     // The compiler-free atomizer must produce exactly what the compiler-driven oracle produces:
     // every key, class, encoding and reference list, over each fixture the suite uses.
@@ -864,7 +864,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
         val ours = fullListing(source)
         val theirs = oracleListing(source)
         ours.zip(theirs).find(_ != _).map(Universal.toString(_).take(600)).getOrElse(s"${ours.length}/${theirs.length}")
-      . assert(_ == s"${oracleListing(source).length}/${oracleListing(source).length}")
+      . check(_ == s"${oracleListing(source).length}/${oracleListing(source).length}")
 
     // The atom of the inline body of `name` in a fixture, in hexadecimal, and a name as it
     // would appear in one.
@@ -886,16 +886,16 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
             key.s == "<special-ops>.throw(java.lang.Throwable)scala.Nothing"
 
           case _ => false
-    . assert(identity)
+    . check(identity)
 
     test(m"a Java method's object parameters name the compiler's alias"):
       inlineBody(javaObjectFixture, "herald").contains(spelled("<special-ops>.<FromJavaObject>"))
-    . assert(identity)
+    . check(identity)
 
     test(m"a local class is copied with the inline body it is in"):
       val body = inlineBody(localClassFixture, "jaques")
       (body.contains(spelled("arden.Forester")), body.contains(spelled("$anon")))
-    . assert(_ == (true, true))
+    . check(_ == (true, true))
 
     test(m"a change inside a local class changes the inline body's atom"):
       val changed = Text(localClassFixture.s.replace("deer + herd", "deer - herd").nn)
@@ -904,16 +904,16 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       val differing = before.keySet.filter { key => before(key) != after(key) }
       val bodies = differing.forall(_.s.endsWith("[inline]"))
       before.keySet == after.keySet && bodies && differing.size == 1
-    . assert(identity)
+    . check(identity)
 
     test(m"a selection on a tuple's element names the element's member"):
       inlineBody(matchTypeFixture, "suitor").contains(spelled("scala.Long.unary_-"))
-    . assert(identity)
+    . check(identity)
 
     test(m"overloads which erase alike are keyed by their target names"):
       listing(targetNameFixture).map(_(0).s).filter(_.startsWith("agincourt.Harry.")).filter: key =>
         key.contains("rally") || key.contains("breach")
-    . assert(_ == scala.List(
+    . check(_ == scala.List(
         "agincourt.Harry.breach(scala.Int)scala.Int",
         "agincourt.Harry.rally(scala.collection.immutable.List)scala.Int",
         "agincourt.Harry.rally[rallyArchers](scala.collection.immutable.List)scala.Int"))
@@ -932,7 +932,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
       (refers("onceMore", plain), refers("onceMore", archers), refers("untoTheBreach", plain),
        refers("untoTheBreach", archers))
-    . assert(_ == (true, false, false, true))
+    . check(_ == (true, false, false, true))
 
     // Whether the inline body of `name` in a fixture refers to the member with the key `key`.
     def refersTo(source: Text, name: String, key: String): Boolean =
@@ -948,27 +948,27 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       val lines = "messina.Scroll.lines()"
       val bodies = scala.List("announce(", "constable(", "nightly(", "headborough(")
       bodies.map(refersTo(applicationPrefixFixture, _, lines))
-    . assert(_ == scala.List(true, true, true, true))
+    . check(_ == scala.List(true, true, true, true))
 
     test(m"a selection on what a context function yields names its class"):
       val title = "agincourt.Herald.title()"
       scala.List("parley(", "embassy(").map(refersTo(contextFunctionFixture, _, title))
-    . assert(_ == scala.List(true, true))
+    . check(_ == scala.List(true, true))
 
     test(m"a selection on an exported class's instance names the class"):
       val heavy = "windsor.Basket.heavy()"
       scala.List("carried(", "ducked(").map(refersTo(exportedConstructorFixture, _, heavy))
-    . assert(_ == scala.List(true, true))
+    . check(_ == scala.List(true, true))
 
     // The export is an alias of the opaque type, which nothing reduces further; taken for the
     // type it exports, it would be an alias of itself.
     test(m"a type exported from a package named as a carrier is atomized"):
       listing(carrierFixture).map(_(0).s).filter(_.startsWith("philippi.cassius"))
-    . assert(_ == scala.List("philippi.cassius()", "philippi.cassius()[inline]"))
+    . check(_ == scala.List("philippi.cassius()", "philippi.cassius()[inline]"))
 
     test(m"a selection on a value of an opaque refinement has no symbol"):
       listing(opaqueFixture).exists(_(0).s.startsWith("elsinore.avenge("))
-    . assert(identity)
+    . check(identity)
 
     // Under capture checking, `[suitor] => suitor -> String` is pickled as a polymorphic function
     // whose `apply` takes a type parameter alone and returns a `Function1`, which is what the
@@ -987,7 +987,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       val oracle = oracleListing(source).map(_(0).s)
 
       (keys.filter(_.contains("padua.tame(")), keys.filter(_.contains("padua.woo(")), keys == oracle)
-    . assert(_ == (scala.List("padua.tame(scala.Function1)scala.Int"),
+    . check(_ == (scala.List("padua.tame(scala.Function1)scala.Int"),
         scala.List("padua.woo(scala.Function1)scala.Int"), true))
 
     // An atom is the same whatever capture sets its types carry: the reader and the compiler
@@ -995,21 +995,21 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
     // taken capture checking.
     test(m"a capture set leaves no trace in an atom"):
       listing(captureFixture) == listing(uncapturedFixture)
-    . assert(identity)
+    . check(identity)
 
     test(m"no atom is made for a symbol the compiler makes on reading"):
       val phantoms = scala.List("illyria.Viola$", "illyria.Cesario$", "illyria.Shore$.Olivia$",
           "illyria.Household$.Countess$", "illyria.Voyage.Twin$", "illyria.Viola(")
 
       listing(phantomFixture).map(_(0).s).filter { key => phantoms.exists(key.startsWith(_)) }
-    . assert(_ == scala.List())
+    . check(_ == scala.List())
 
     test(m"a false dependency is dealiased only in a mapped method type"):
       val keys = listing(falseDependencyFixture).map(_(0).s)
 
       (keys.contains("verona.Chronicle$.curried(verona.Almanac,scala.Int)scala.Int"),
           keys.contains("verona.Chronicle$.mixed(verona.Almanac,java.lang.Object)scala.Int"))
-    . assert(_ == (true, true))
+    . check(_ == (true, true))
 
     test(m"a Java nested class is spelled through its outer class's statics"):
       val builder = "java.lang.Thread$.ofVirtual()java.lang.Thread$.Builder$.OfVirtual"
@@ -1018,7 +1018,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       . find { entry => entry(0).s.startsWith("athens.mechanicals()") && entry(1) }
       . map(_(3).exists(_.s == s"Foreign($builder)"))
       . getOrElse(false)
-    . assert(identity)
+    . check(identity)
 
     test(m"adding a sealed child changes the sealed template's atom"):
       val extended = Text(fixture.s.replace("object Beta extends Choice",
@@ -1026,7 +1026,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
       val grown = listing(extended).toMap
       grown(t"fixture.Choice") != baseline.toMap.apply(t"fixture.Choice")
-    . assert(identity)
+    . check(identity)
 
     // Every way a method's erased signature and its JVM descriptor are written, and every way
     // the two differ.
@@ -1125,7 +1125,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
     test(m"every method of the table is in its class file with that descriptor"):
       missing(table, compiled)
-    . assert(_ == List())
+    . check(_ == List())
 
     test(m"the table has a row for a private method, and none for an inline one"):
       (row(t"verona.Feud", t"secret").map(_(0)), row(t"verona.Feud", t"swift"))
@@ -1138,14 +1138,14 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
       table.filter { method => !hidden.has(method.name) && !keys.contains(method.key) }
       . map(_.key)
-    . assert(_ == List())
+    . check(_ == List())
 
     test(m"a method's atom has its erased signature as a field"):
       atomize(descriptorFixture)
       . filter(_.key.s.startsWith("verona.Feud.rally"))
       . map { atom => atom.signature.or(t"") }
       . sortBy(_.s)
-    . assert(_ == scala.List(
+    . check(_ == scala.List(
         t"(scala.collection.immutable.List)scala.Int",
         t"[rallyArchers](scala.collection.immutable.List)scala.Int"))
 
@@ -1153,13 +1153,13 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       atomize(descriptorFixture).filter(_.signature.present).filter: atom =>
         !atom.key.s.stripSuffix("[inline]").endsWith(atom.signature.or(t"").s)
       . map(_.key.s)
-    . assert(_ == scala.Nil)
+    . check(_ == scala.Nil)
 
     test(m"a value's atom and a class's have no signature"):
       atomize(descriptorFixture)
       . filter { atom => atom.key.s == "verona.Feud" || atom.key.s == "verona.Feud.banner()" }
       . map(_.signature.present)
-    . assert(_ == scala.List(false, false))
+    . check(_ == scala.List(false, false))
 
     test(m"a type parameter is counted in a signature and absent from a descriptor"):
       row(t"verona.Feud", t"first")
@@ -1272,7 +1272,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
       descriptors.map: descriptor =>
         (descriptor, compiled.has((t"verona.Feud", t"banner", descriptor)))
-    . assert(_ == List((t"()Lscala/runtime/BoxedUnit;", true)))
+    . check(_ == List((t"()Lscala/runtime/BoxedUnit;", true)))
 
     // A corpus soak: the build's own compiled output for a foundational module, atomized twice.
     // Skipped when the build output is not present (e.g. a partial checkout). Found in the

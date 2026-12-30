@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 0dcd31362501d149151e210d5a159232
++       `DecimalConverter` ma jedną metodę, `decimalize(double): Text`, i jest wartością
++       kontekstową, więc sposób wyświetlania liczb dziesiętnych
++       wybiera ten konwerter, który jest w zasięgu. `Decimalizer(significantFigures,
++       decimalPlaces, …)` z Gossamera to konfigurowalna implementacja, a liczbowe instancje
++       `Showable` przywołują jeden z nich.
++   entry #decimalize   `Double` jako tekst

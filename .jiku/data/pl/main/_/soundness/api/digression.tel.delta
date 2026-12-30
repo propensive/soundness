@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 165555813ad6145d1d04f5d79ef6bb9b
++       `Codepoint` jest klasą case, więc dwa są równe, gdy wskazują ten sam plik i wiersz;
++       w ten sposób `idempotent` rozpoznaje miejsce. Przywołuje się go
++       jako wartość kontekstową.
++   entry .default   pozycja miejsca wywołania, taka, jaką makro znajduje tam, gdzie given jest przywoływany
++   entry #source   pełna ścieżka pliku źródłowego, taka, jaką widział kompilator
++   entry #line   numer wiersza, liczony od 1
++   entry #text   ostatni segment ścieżki pliku i wiersz, jako `app.scala:42`

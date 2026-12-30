@@ -1,9 +1,82 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     Kütüphane tek kaynak kümesi olan `frontier.core`'dur. `Diagnostic` bilerek
++     Önerilen given'lar sınıf yolunun kendisinde bulunur. Açık (public) olan ve yalnızca paketler ile
++     nesneler üzerinden ulaşılabilen her `given` ve her örtük değer, hangi kütüphanede olursa olsun ve
++     o kütüphane nasıl derlenmiş olursa olsun bir adaydır:
++     derleyici, sınıf yolundaki her jar'ın ve her sınıf dizininin TASTy'sini üyelerinin
++     imzalarına varana dek okur ve her given'ı, türünün örneği olduğu her sınıfın altına
++     kaydeder. Bir nesnenin bir trait'ten devraldığı bir given, nesnenin bir üyesi olarak önerilir;
++     içe aktarılışı da böyledir. Soundness'in tamamını okumak yaklaşık iki
++     saniye sürer ve bir kez yapılır: sınıf yolunun her girdisinin dizini, kullanıcının önbellek
++     dizinindeki (`$XDG_CACHE_HOME` ya da `~/.cache`) `soundness/givens` içinde bir dosyada tutulur ve
++     yalnızca jar ya da dizindeki bir sınıf değiştiğinde yeniden oluşturulur. Dosyalar,
++     başka araçların okuması için bir biçim değildir: bir araç bir sınıf yolunun given'larını `Givens`'a sorar
++     ve aynı önbellekten aynı dizini alır.
++
++     Kütüphanenin iki kaynak kümesi vardır: `frontier.core` ve sınıf yolunu okuyan, açık hiçbir şeyi
++     olmayan motor `frontier.index`. `Diagnostic` bilerek
 +     `soundness` şemsiyesine dışa aktarılmaz; orada `harlequin.Diagnostic` ile çakışırdı:
 +     ona `frontier.Diagnostic` olarak ulaşın.
+
+@ 0 5 0 07bcc54aa43acabc1b037c0640d1981c
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens   bir sınıf yolunun given'ları: içe aktarılabilen her açık given, TASTy'sinden okunmuş olarak
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       `explainMissingContext`'in önerilerini aldığı dizin; bir aracın sorabilmesi içindir: bir
++       sınıf yolunu bilen bir derleme aracı, bir `import`'u tamamlayan bir REPL, bir tür sınıfının
++       örneklerini listeleyen bir belge üreteci. Yalnızca paketler ve nesneler üzerinden ulaşılabilen
++       her açık `given` ve her örtük değer, herhangi bir Scala 3 kütüphanesinden, örneği olduğu
++       sınıflarla ve ait olduğu türle birlikte bu dizindedir.
+
+% 2 2 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 2 0 00ec95e2bb4ca923048029e7a83f9188
+
+% 0 3 0 0bdeb18eadb49b30097206ab0962426f
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       Sınıf yolunu Scala derleyicisi okur; derleyici, soran programın sınıf yolunda bulunmalı
++       ve sınıfların derlendiği derleyici ya da onların TASTy'sini okuyan daha yeni bir derleyici
++       olmalıdır. Önbellekte olmayan bir girdiyi okumak büyük bir sınıf yolu için saniyeler
++       sürer ve soran iş parçacığı tarafından yapılır; sonrasında, makinedeki herhangi bir programda
++       milisaniyeler sürer. Bu yüzden bir sınıf yolunu, given'larına gerek duymadan önce bilen bir
++       araç onları o zaman, kendi görevinde ister. Hiçbir şey fırlatılmaz: okunamayan bir
++       girdinin given'ı yoktur ve yirmi saniyeden uzun süren bir girdi, bir sonraki
++       istenişine bırakılır.
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply   jar'larının ve sınıf dizinlerinin yolları olarak verilen bir sınıf yolunun given'ları
++       Bir derleyiciye verileceği biçimiyle sınıf yolunun tamamı: diğerlerini okumak için standart
++       kütüphanenin sınıfları gerekir. Her girdinin dizini, girdi eskisi gibiyse önbellekten
++       okunur; değilse oluşturulur ve saklanır.
++   entry .of   bir derleyiciye verilen sınıf yolunun given'ları; derleyiciyi kendisi yöneten bir araç için
++       Derleyicinin `Context`'ini alır ve dizini her çalıştırması için bir kez okur.
++   entry #instances   sınıf yolunun her given'ı, girdilerinin sırasıyla
++   entry #apply   bir tür sınıfının örneği olan ve, adı verilmişse, bir türe ait olan given'lar
++       İkisi de yoluyla adlandırılır: `givens(t"spectacular.Showable", t"scala.Int")`. Bir sınıf ya da
++       opak bir tür, bir takma adıyla ya da dışa aktarımıyla değil, tanımlandığı yerle adlandırılır; bu yüzden
++       `Text`, `anticipation.internal.Text`'tir. `Self`'i bir sınıf olmayan bir given — bir tür
++       parametresi sınıf değildir — her türe aittir ve hangisi adlandırılırsa adlandırılsın örnekler arasındadır.
++   entry #lookup   bir derleyicinin elindeki biçimiyle bir türe ait olan given'lar
++       Türün sınıfının, varsa `Self`'ine ait olan örnekleri; takma adlarını
++       derleyici izler.
++   entry .Instance   bir sınıf yolunun tek bir given'ı
++     entry #scope   given'ın içe aktarıldığı paket ya da nesne, yazıldığı yolla
++         Given'ı bir trait'ten devralan bir nesne onun kapsamıdır, trait değil. Bir kaynak dosyanın
++         en üst düzeyindeki bir given, paketinden içe aktarılır.
++     entry #name   given'ın adı; anonim bir given için derleyicinin ürettiği addır
++     entry #path   given'ın bir `import`'unun adlandırdığı şey: kapsamı ve adı
++     entry #typeclasses   given'ın örneği olduğu her sınıf, her biri tanımının yoluyla
++     entry #self   given'ın `Self`'i olan sınıf ya da opak tür; tek bir türe ait değilse `Unset`
++     entry #references   bir derleyicinin elindeki biçimiyle given: kapsamının bir üyesi olarak ona bir başvuru
++         Derleyicinin `Context`'ini alır. O derleyicinin sınıf yolunda given yoksa hiç başvuru
++         yoktur; adı aşırı yüklenmişse birden fazla vardır.

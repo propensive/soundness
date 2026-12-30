@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]` 将一个 `List[Tile]` 和类型为 `line` 的节点标注转换为渲染后的一行，`TreeDiagram#render` 和 `#flow` 从作用域中获取的正是它。
++         它以行类型参数化，因此图示既可以渲染为 `Text`，也可以渲染为带样式的终端输出。
++         `TextualStyle` 用四小段文本为任何 `Textual` 行类型实现它，这就是新样式所需的全部；`treeStyles` 包提供了三种现成的样式。
++         图示的 `Printable` 实例在作用域中找到样式。
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]` 将一行的 `List[Tile]` 和节点标注转换为类型为 `line` 的渲染行，`DagDiagram#render` 从作用域中获取的正是它。
++         `TextualStyle` 用八段文本为任何 `Textual` 行类型实现它；`dagStyles` 包提供一种制表符样式和一种 ASCII 样式。
++         图示的 `Printable` 实例在作用域中找到它。
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]` 将一行的 `List[DagDiagram.Tile]`、要在特定列绘制的字形、每列的宽度以及一个可选的标注转换为类型为 `line` 的渲染行，并度量字形的显示宽度，以便确定各列的大小。
++         `TextualStyle` 用十四段文本为任何 `Textual` 行类型实现它；`laneDagStyles` 包提供一种制表符样式和一种 ASCII 样式。
++         这些图示的 `Printable` 实例在作用域中找到它。

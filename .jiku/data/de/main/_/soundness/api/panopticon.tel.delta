@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 04f281ed5a7f7f681a96e5440ddd9e56
++       Eine `Optic` wird von Capture-Checking verfolgt: Eine, die über einer fehlbaren
++       Transformation aufgebaut ist, etwa der Linse eines Formats, die eine `Tactic` braucht,
++       fängt diese ein, und ebenso jede aus ihr zusammengesetzte Optik.

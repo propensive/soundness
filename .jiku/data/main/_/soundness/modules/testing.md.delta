@@ -1,5 +1,13 @@
 jiku 2 release
 
+@ 3 0 0 09b03af1aca378ae10f99237253195d0
++ An `assert` or a `matches` may be run later than where it is written, so the body of its test
++ must be pure: in a suite which is capture checked, it may not use a capability made outside
++ it, such as a `Monitor`, an `Online` or the `Threading` which starts a task. A test which
++ needs one ends in `check`, which runs where it is written. A suite whose tests start tasks
++ also says which threads it uses, as `object Tests extends Suite(…) uses soundness.threads`.
++
+
 @ 0 1 0 176f59dfb79494400f8441e4ca5e0fe3
 + A platform is an axis like any other. `Backend` has a value for each place a benchmark's
 

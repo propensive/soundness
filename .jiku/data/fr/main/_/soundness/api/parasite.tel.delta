@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       Sa `#promise` est remplie lorsque la portée se termine, `#attend` attend cela, et `#cancel`
++       l'annule. Il est `Resultant` : son type `Result` est ce que donne la portée
++       (`Unit` pour une racine).
+
+@ 2 0 0 0b915118c836891904742a10e0b75056
++ entry .ThreadSupervisor
++   info
++       les primitives de suspension fondées sur les threads, communes à tous les superviseurs de
++       la JVM et de Native
++   detail
++       Un `Supervisor` dont le `strand()` est le `Thread` courant enveloppé en `Strand.Threaded`,
++       dont le `park` est `LockSupport.park` et `parkNanos`, dont le `interrupted()` est
++       `Thread.interrupted()`, et dont le `sleep` se met en attente de façon répétée jusqu'à son
++       échéance — puisque `parkNanos` peut revenir plus tôt, de façon intempestive ou à cause
++       d'un permis laissé par un `unpark` antérieur — et ne s'arrête plus tôt que si le thread
++       est interrompu. Seuls `name` et `fork` sont laissés à une sous-classe. Non exporté dans le
++       package parapluie `soundness` : un superviseur personnalisé fondé sur les threads étend
++       `parasite.ThreadSupervisor`.
++
+
+@ 0 4 0 0f62ada535403bb80a823c731195a1a7
++   detail
++       Un `Threading` fournit le `Supervisor` sur lequel un bloc `supervise` enracine son arbre, et
++       se choisit en important l'un des givens `threads` par son nom. C'est une capacité `Durable`,
++       puisqu'il en fournit une, et on l'invoque par `summon[Threading]`.
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap
++   info
++       le tas de la JVM, sous forme d'octets utilisés et du maximum qu'il peut atteindre
+
+@ 0 4 0 0d42d880fc5d44531e6de55219d1dfc4
++   detail
++       Dans `parasite.jvm`. `Heap.used` additionne les octets utilisés de chaque pool de mémoire du
++       tas signalé par les beans de gestion de la JVM. `Heap.limit` est le maximum que le tas peut
++       atteindre, c'est-à-dire ce que fixe `-Xmx`.
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit
++     info
++         la mémoire maximale que le tas peut atteindre, ou `Unset` lorsque la VM ne fixe aucune
++         limite

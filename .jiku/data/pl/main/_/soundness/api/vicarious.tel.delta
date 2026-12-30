@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 1940749e85c8f7ec015eb841b6fd72b9
++       Tak składa się tabelę ustawień dla poszczególnych pól: katalogi etykiet, szerokości i
++       czegokolwiek innego, co ma znaczenie, budowane osobno i splatane razem, każdy adresowany
++       tymi samymi ścieżkami.
+
+@ 0 5 0 12ce3dfe780f49250b4cecdc92614980
++       Proxy korzenia dla typu klucza to `.derived`, w zasięgu niejawnym; dostarczają go
++       `Catalog#apply` i `Catalog#tie`, a `specifically` dostarcza je jako `root`. Proxy używa się
++       na trzy sposoby: jako adresu (`Catalog#apply`), do odczytu wpisu z katalogu w kontekście
++       (`#apply`) oraz jako ekstraktora we wzorcu (`#unapply`), w ten sposób `specifically` i
++       `.brush` nazywają ścieżki w swoich `case`.

@@ -1,0 +1,301 @@
+jiku 2 language
+
+@ 0 10 0 0b1fb79c31d106480b6285926cdbc10f
++     - sebuah **executive** dari `executives`: `directExecutive` menjalankan badan program sekali
++       dan mengharapkan `Exit`; `completionsExecutive` mengharapkan `Execution` dan juga menjawab
++       permintaan completion, bantuan dan `{admin}`;
++     - sebuah **interpreter** dari `interpreters`: `posixInterpreter` membaca flag `--long` dan
++       `-s`, `posixClusteringInterpreter` juga membaca `-abc` sebagai `-a -b -c`, kedua
++       interpreter greedy memberi sebuah flag setiap kata hingga flag berikutnya, dan
++       `simpleInterpreter` memperlakukan setiap argumen sebagai operan;
++     - sebuah **backstop** dari `backstops`, yang mengubah eksepsi yang lolos dari badan program
++       menjadi status keluar: `genericErrorMessageBackstop`, `exceptionMessageBackstop`,
++       `stackTraceBackstop` atau `silentBackstop`.
+
+@ 0 75 0 02d823dc284a87921879aec042dd955e
++   entry .prepare   mengatur ulang kotak surat `{admin} await`: menghapus pesan yang tercatat dan menyiapkan pemicu baru
++       Dipanggil oleh eksekutif pelengkapan sebelum ia menunggu; kotak surat itu bersifat global
++       bagi proses, sehingga hanya satu `await` yang dilayani pada satu waktu.
++   entry .log   menambahkan sebuah pesan ke kotak surat `{admin} await`
++       Aplikasi yang berjalan sebagai daemon dapat mencatat baris diagnostik di sini; invokasi
++       `{admin} await` berikutnya mencetaknya ketika `done` dipicu.
++   entry .done   melepaskan `{admin} await` yang tertunda
++   entry .await   menunggu hingga sepuluh detik untuk `done`, lalu mengembalikan pesan-pesan yang tercatat secara berurutan
++       Memerlukan `Monitor` dalam cakupan. Habisnya waktu tunggu bukan galat: apa pun yang sudah
++       tercatat dikembalikan.
++   entry #arguments   argumen invokasi ini, masing-masing sebuah `Argument` beserta posisinya
++       Untuk sebuah `Completion`, ini adalah argumen setelah nama perintah, sebagaimana
++       ditokenisasi oleh shell; `Completion#fullArguments` menyimpan permintaan `{completions}`
++       mentah.
++   entry #environment   variabel lingkungan invokasi
++       Di bawah daemon, ini adalah lingkungan milik *klien*, bukan milik JVM yang menetap, itulah
++       sebabnya `Completions.install` dan `Manpages.install` mengambil `Environment`-nya dari
++       `Cli` alih-alih dari `environments.javaBaseEnvironment`.
++   entry #workingDirectory   direktori tempat perintah dijalankan
++   entry #proceed   apakah body aplikasi itu sendiri perlu dijalankan sama sekali
++       `false` ketika eksekutif sudah menangani invokasi itu sendiri — subperintah `{admin}`
++       dari eksekutif pelengkapan — dan `true` untuk eksekusi biasa.
++   entry #login   pengguna yang menjalankan perintah: sebuah `Login` berisi nama pengguna dan, jika diketahui, `UserId`
++   entry #register   mencatat bahwa kode memeriksa sebuah flag, beserta `Discoverable` dan placeholder operand-nya
++       Setiap pembacaan `Flag` atau `Setting` memanggil ini, sehingga flag yang diperiksa program
++       adalah flag yang ditawarkan sebuah `Completion`. Flag yang dideklarasikan
++       `secret = true` diperiksa tetapi tidak pernah ditawarkan. Setiap `Cli` menyimpan flag
++       itu, dan apakah tipenya mengambil nilai (ya, bila `operand` menamainya), dan begitulah
++       `#operands` membedakan nilai-nilai sebuah flag dari operand sesudahnya; sebuah override
++       memanggil `super.register`.
++   entry #record   mencatat status keluar yang dapat dikembalikan blok `execute`
++       Dipanggil oleh `execute` dengan list `Status.Admissible` yang direifikasi dari tipe hasil
++       blok, sehingga `Completion` dan probe `Help` mengetahui status-status itu tanpa
++       menjalankan blok.
++   entry #present   mencatat bahwa sebuah flag dinyatakan pada baris perintah
++       Sebuah `Completion` menggunakan ini untuk berhenti menawarkan flag yang tidak dapat diulang
++       dan sudah ada.
++   entry #demand   mencatat bahwa sebuah flag wajib, dan apakah flag itu diberikan
++       Persyaratan diakumulasi, tidak pernah gagal seketika: sebuah `Invocation` mengumpulkan
++       flag-flag yang hilang agar `execute` melaporkannya sekaligus, dan sebuah `Completion`
++       mencatat kewajibannya untuk bantuan sambil tetap menawarkan saran, karena melengkapi
++       perintah yang flag wajibnya belum semuanya ada adalah kasus yang umum.
++   entry #fault   mencatat bahwa sebuah flag diberikan tetapi operand-nya tidak dapat didekode, beserta alasannya
++       Seperti `#demand`, kesalahan-kesalahan ini diakumulasi agar `execute` melaporkannya
++       sekaligus, dan tidak pernah menghalangi pelengkapan. `Flag#validate` adalah yang
++       memanggilnya.
++   entry #locate   argumen operand yang diambil sebuah flag, atau `Unset` jika flag itu sama sekali tidak diberikan
++       Membedakan flag yang ada dengan operand cacat dari flag yang hilang, yang dibutuhkan
++       `Flag#validate`; bawaannya `Unset` pada trait, dan kedua implementasinya mendelegasikan
++       kepada `Interpreter`, yang memberikan kata-kata yang diambil flag itu dan tidak lebih.
++   entry #operands   argumen-argumen di antara yang diberikan yang bukan flag maupun nilai sebuah flag
++       Yang ditanyakan ekstensi `operands`. Kedua implementasinya bertanya kepada `Interpreter`,
++       sambil memberitahukan apa yang diambil setiap flag terdaftar; flag yang tidak pernah
++       didaftarkan tidak mengambil apa pun. Pada trait, setiap argumen yang diberikan adalah
++       operand.
++   entry #explain   melampirkan satu paragraf bantuan pada bagian subperintah saat ini
++       Fungsi `update` menerima penjelasan sebelumnya sebagai nilai kontekstual bernama
++       (`prior`) dan mengembalikan yang baru; `explain` tingkat atas adalah cara yang lazim untuk
++       memanggilnya. Hanya dicatat oleh `Completion`, untuk header pelengkapan zsh dan untuk
++       bantuan.
++   entry #matched   mencatat bahwa sebuah `Subcommand` cocok dengan sebuah argumen selama dispatch
++   entry #matches   nama-nama subperintah yang cocok sejauh ini, sebagai deretan bersambung dari argumen pertama
++       Pada `Invocation`, kecocokan yang tercatat dideduplikasi dan dipotong pada celah pertama,
++       sehingga kecocokan dengan argumen yang lebih belakang saja tidak dapat memalsukan
++       awalan; hasilnya adalah path yang diambil `Help#local` untuk menemukan bagian
++       subperintah saat ini.
++   entry #trap   memasang handler sinyal untuk sisa invokasi
++       Menerima `PartialFunction[Signal, Signal.Response]`; handler-handler diperiksa mulai dari
++       yang terbaru oleh `#dispatchSignal`, dan handler yang menjawab `Signal.Response.Defer`
++       meneruskan sinyal ke handler berikutnya. Sebuah handler mencocokkan `Signal`, sehingga
++       sebuah case berbunyi `case Signal(Interrupt.Int, _, _, _) => …`. `trap` tingkat atas
++       adalah panggilan yang sama pada `Cli` dalam cakupan.
++   entry #dispatchSignal   meneruskan sinyal melalui handler-handler yang terpasang, mulai dari yang terbaru
++       Mengembalikan `Signal.Response` pertama yang sudah diputuskan, atau
++       `Signal.Response.Reject` ketika tidak ada handler yang mengklaim sinyal itu. `application`
++       menghubungkan setiap `UnixSignal` yang diminta ke sini.
++   entry #parameter   membaca operand sebuah flag melalui `Interpreter`, sebagai `Optional` dari tipe operand
++       Abstrak: `Invocation` dan `Completion` sama-sama me-resolve-nya melalui `read` milik
++       interpreter, yang mendaftarkan flag sambil berjalan. `Flag#apply` dan kawan-kawannya
++       adalah muka bertipe untuk ini.
++   entry #suggest   menawarkan saran untuk sebuah argumen pada kursor
++       Tidak melakukan apa pun kecuali pada `Completion`, tempat ia mencatat kandidat jika
++       argumen itu adalah yang sedang dilengkapi. `Argument#suggest` menghitung awalan dan
++       akhiran untuk format argumen itu lalu memanggil ini.
+
+@ 0 10 0 1431fdfb9faf17711e2bf506203e06fa
++       `application` membangunnya dari `ProcessHandle.current`; daemon menyediakan miliknya
++       sendiri. `Completions.install` menggunakan `#script` sebagai nama perintah yang dilengkapi
++       skrip-skrip pelengkapan dan `#executable` untuk memeriksa bahwa perintah di `PATH` adalah
++       program ini. Ia diteruskan sebagai kapabilitas terlacak (`Entrypoint^`).
++   entry #script   nama yang digunakan untuk memanggil perintah, yang dilengkapi skrip-skrip pelengkapan
++   entry #executable   path program yang sedang berjalan
++   entry #retire   meminta proses yang melayani invokasi ini untuk berakhir setelah pekerjaannya selesai
++       Daemon berhenti menerima invokasi, membiarkan yang sedang berjalan selesai, lalu keluar;
++       bawaannya tidak melakukan apa pun, untuk proses yang memang berakhir bersama invokasinya.
++       `{admin} shutdown` milik eksekutif pelengkapan memanggilnya.
+
+@ 0 1 0 10ed69b300a5af2314194382c1554365
++ entry .operands   argumen-argumen dalam sebuah list yang bukan flag maupun nilai sebuah flag
+
+% 1 1 0 1b7e7b4e304d7fb202e6ec5bc9b8c25d
+
+@ 0 6 0 0042cd41763e152c1fc03300b9cc6b8a
++       Ekstensi pada `List[Argument]`, biasanya argumen setelah sebuah subperintah. Kata mana yang
++       merupakan nilai sebuah flag bergantung pada apa yang diambil flag itu, yang hanya diketahui
++       untuk flag yang sudah dibaca atau didaftarkan: `Switch` tidak mengambil apa pun, flag mengambil
++       satu kata, dan flag `variadic` setiap kata hingga flag berikutnya. Maka sebuah perintah membaca
++       flag-flagnya lebih dahulu, lalu meminta operand-nya. Flag yang belum dibaca tidak mengambil apa
++       pun, dan kata-kata sesudahnya adalah operand; setiap kata setelah `--` tunggal adalah operand.
+
+% 2 6 0 1011c80c0b51cab20a7c89e032e64a0e
+
+% 0 3 0 15a2e6f6f635293205c64c8b103a2009
+
+% 0 8 0 0104fbc3e2cee50f178faaa5c2f5f70d
+
+% 0 3 0 1199ca3545b5ec1b0f0ba66446710dcc
+
+@ 0 4 0 108ef23106ba5b77032354831c3ef704
++       `run --fail-fast Lear` dan `run --limit 10 Lear` sama-sama mencetak `Lear`. Operand-operand itu adalah
++       `Argument`, masing-masing dengan posisinya, sehingga sebuah pelengkapan dapat melakukan `suggest`
++       untuk salah satunya sebagaimana invokasi membacanya. Apa yang diambil sebuah flag diputuskan oleh
++       `Interpreter` (`Interpreter#uptake`): interpreter greedy menyisakan lebih sedikit operand.
+
+% 1 1 0 0a19dc87663120f01e608a62b5af69cd
+
+% 1 1 0 1333930b9cba631c1e421fa66cc16068
+
+% 1 1 0 0c78df69cf4f34440172696e551612d1
+
+@ 0 19 0 066f85784daeda4001c5369665fc3aa2
++   entry #positional   kata-kata sebelum flag pertama
++   entry #parameters   setiap kata flag, dalam formatnya, dipetakan ke kata-kata operand yang mengikutinya
++   entry #postpositional   kata-kata setelah `--` tunggal, yang tidak pernah dibaca sebagai flag
++   entry #focus   flag tempat kursor berada, jika ini adalah permintaan pelengkapan
++   entry #at   setiap kata yang mengikuti sebuah flag, atau `Nil` jika flag itu tidak ada atau tidak memilikinya
++   entry #locate   argumen operand sebuah flag, atau `Unset` jika flag itu tidak diberikan
++       Operand dari kemunculan pertama flag itu, atau, untuk flag yang dideklarasikan `repeatable`,
++       dari setiap kemunculan dalam urutan baris perintah. Untuk setiap kemunculan, operand-nya
++       adalah nilai yang digabung dengan flag itu (`--key=value`) dan kata-kata terpisah sesudahnya
++       sebanyak yang diizinkan `uptake`, yaitu semuanya untuk `Unset`, bawaannya. Berbeda dengan
++       `#at`, flag yang tidak ada (`Unset`) dibedakan dari flag yang ada tanpa operand (`Nil`),
++       yang dibutuhkan `Flag#validate` untuk membedakan flag yang hilang dari flag yang cacat.
++   entry #operands   argumen-argumen yang bukan milik flag mana pun, berdasarkan berapa kata yang diambil setiap flag
++       Kata-kata sebelum flag pertama, kata-kata yang disisakan setiap flag, dan kata-kata
++       setelah `--` tunggal, sesuai urutan penulisannya. `uptake` menjawab, untuk argumen yang
++       menjadi wujud tertulis sebuah flag, berapa dari kata-kata terpisah sesudahnya yang
++       merupakan nilainya.
++   entry #read   membaca operand sebuah flag sebagai suatu tipe, sambil mendaftarkan flag itu pada `Cli`
++       Memerlukan `Interpretable` untuk tipe operand dan `Discoverable` untuk pelengkapannya;
++       interpretasi berjalan di bawah `safely`, sehingga operand yang cacat terbaca sebagai
++       `Unset`.
+
+@ 0 7 0 112a7c5c09cbb3fd0521da5af8690255
++       `Flag[Int](t"jobs", aliases = List('j'))` mendeklarasikan sebuah flag; menerapkannya membaca
++       flag itu dari `Cli` dalam cakupan. Deklarasi itu membawa semua yang dibutuhkan bantuan dan
++       pelengkapan: `#name` (sebuah `Text` untuk `--long`, sebuah `Char` untuk `-s`), `#aliases`
++       dalam salah satu bentuk itu, apakah ia `#repeatable` atau `#variadic`, sebuah
++       `#description`, dan apakah ia `#secret` (dibaca tetapi tidak pernah dicantumkan). Parameter
++       tipenya adalah tipe operand, yang dapat berupa apa pun yang `Interpretable` — setiap tipe
++       `Decodable in Text` demikian, melalui `Interpretable.decoder` — dan bawaannya adalah `Text`.
+
+@ 0 7 0 18aafd9c136593ec1efa45f8ee770599
++   entry .apply   mendeklarasikan sebuah flag: `Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
++       Parameter tipenya adalah tipe operand, bawaannya `Text` (bukti `Defaulting` di-erase).
++       `name` adalah `Text` untuk flag panjang atau `Char` untuk flag pendek; `aliases` boleh
++       mencampur keduanya; `repeatable = true` memungkinkan flag muncul lebih dari sekali, dan
++       operand-operandnya kemudian dibaca bersama melalui topic `List`; `secret = true` membaca
++       flag itu tanpa pernah mencantumkan atau melengkapinya; `variadic = true` membuat satu
++       kemunculan mengambil setiap kata hingga flag berikutnya.
+
+@ 0 56 0 1ee7c2bedfc0120d1f8b8f7fd1abec03
++       Topic `List[Text]` membaca `--tag a --tag b` sebagai `List(t"a", t"b")`; topic
++       `Optional[Int]` membaca operand yang cacat sebagai `Unset` alih-alih memunculkan galat,
++       yang memang harus dilakukan pembacaan di bagian pembuka yang murni
++       (`Interpretable.optionalInt`); `Flag[Int]` polos dibaca melalui `validate()`.
++   entry .serialize   nama flag sebagaimana ditulis: `--name` untuk `Text`, `-n` untuk `Char`
++   entry .showable   menampilkan flag dalam bentuk kanonisnya, `--name` atau `-n`, sebagaimana dibutuhkan pesan penggunaan
++   entry .inspectable   tampilan debug beserta alias, keterulangan, kerahasiaan, dan deskripsi
++   entry #name   nama kanonis: `Text` untuk `--long`, `Char` untuk `-s`
++   entry #repeatable   apakah flag boleh muncul lebih dari sekali, dengan operand-operandnya dibaca bersama
++   entry #aliases   nama-nama lain yang dijawab flag itu, panjang atau pendek
++   entry #description   teks bantuan, yang ditampilkan oleh bantuan, manpage, dan shell yang menampilkan deskripsi
++   entry #secret   apakah flag dibaca tetapi tidak pernah dicantumkan, dilengkapi, atau didokumentasikan
++   entry #variadic   apakah satu kemunculan flag mengambil setiap kata hingga flag berikutnya
++       Flag yang diberi beberapa nilai adalah salah satu dari dua hal, atau keduanya. Flag
++       `repeatable` muncul sekali untuk setiap nilai, mengambil satu kata setiap kali
++       (`--tag a --tag b`); flag `variadic` mengambil setiap kata yang mengikutinya, hingga flag
++       berikutnya atau `--` (`--files a b c`). Flag yang bukan keduanya mengambil satu kata, dan
++       kata-kata sesudahnya adalah operand. Inilah hakikat flag itu: `Interpreter` dalam cakupan
++       yang memutuskan bagaimana ia diperlakukan.
++   entry #apply   membaca flag: nilai `Optional`-nya bila `Effectful` berada dalam cakupan, handle `Prospective` bila tidak
++       Mendaftarkan flag pada `Cli`, dengan `Discoverable` dalam cakupan untuk tipe operand-nya
++       (`Discoverable.noSuggestions` secara bawaan) dan nama operand yang diberikan
++       `Interpretable`-nya. Memerlukan `Cli`, `Interpreter`, dan `Interpretable` milik topic;
++       interpretasi berjalan di bawah `safely`, sehingga operand yang cacat menjadi `Unset` di
++       sini (gunakan `#validate` untuk melaporkannya). Sebuah metode `transparent inline`: lihat
++       jebakan dalam deskripsi `Flag`.
++   entry #require   membaca flag sebagai wajib: nilainya dengan `Effectful`, handle `Requisite` tanpanya
++       Di bagian pembuka, flag yang hilang tidak pernah gagal seketika: ia dicatat dengan
++       `Cli#demand`, dan `execute` melaporkan setiap persyaratan yang hilang sekaligus, keluar
++       dengan status 2, dan tidak pernah menjalankan bloknya, itulah sebabnya `Requisite#apply`
++       di dalam blok bersifat tanpa syarat. Dengan `Effectful` dalam cakupan, flag yang hilang
++       langsung melempar `Flag.Error` `Missing`, untuk dilaporkan oleh backstop.
++   entry #validate   membaca flag sebagai wajib dan memeriksa bahwa operand-nya dapat didekode, mengakumulasi atau memunculkan kegagalan
++       Seperti `#require`, dan sebagai tambahan menginterpretasikan operand dengan
++       `Interpretable` milik topic, yang di-summon di tempat pemanggilan atas `Tactic` apa pun
++       yang mungkin dimunculkan dekodenya, sehingga tidak dibutuhkan taktik di tempat ia
++       dipanggil. Di bagian pembuka, flag yang ada tetapi cacat dicatat dengan `Cli#fault`,
++       dengan pesan decoder itu sendiri, atau _a value is required but none was given_ /
++       _the value is not valid_ ketika decoder tidak memberikannya; `execute` mencetaknya di bawah
++       _The following options were given invalid values_. Dengan `Effectful`, flag yang hilang
++       melempar `Flag.Error` `Missing` dan flag yang cacat melempar `Flag.Error` `Invalid`.
++       Berbeda dengan `#apply`, inilah cara membaca `Flag[Int]` yang decoder-nya memunculkan
++       galat.
++   entry #select   membatasi flag pada list opsi, menawarkannya sebagai pelengkapan dan membaca opsi yang dipilih
++       `flag.select(options)` memerlukan topic yang `Suggestible`; saran setiap opsi ditawarkan
++       sebagai nilai operand, dan operand dibaca dengan mencocokkan teksnya terhadap opsi-opsi
++       itu. Ter-resolve seperti `#apply`.
++   entry #present   apakah flag diberikan, dibaca langsung tanpa dispatch inline
++       Mendaftarkan flag seperti `#apply`. Pembaca yang digunakan di dalam `inline def`, tempat
++       `flag().present` tidak dapat diandalkan.
++   entry #value   nilai `Optional` flag, dibaca langsung; memerlukan `Effectful`
++       Mendaftarkan flag seperti `#apply`. Pembaca yang digunakan di dalam `inline def` yang
++       berjalan di bawah `Effectful`.
++   entry #suggest   mendaftarkan flag pada `Cli` dengan `Discoverable` dalam cakupan, tanpa membacanya
++   entry #matches   apakah teks yang diterapkan dari sebuah argumen menamai flag ini, menurut nama atau aliasnya
++       `--name` cocok dengan nama `Text`, `-n` dengan nama `Char`; format argumen menentukan
++       bagian kata mana yang dibandingkan.
++   entry .Error   dimunculkan oleh `#require` atau `#validate` di dalam `execute`, tempat kegagalan flag tidak dapat lagi diakumulasi
+
+@ 0 20 0 0a6edb4cc885be860d094f7b7abacfac
++   entry #Topic   bentuk argumen yang sudah diinterpretasi
++   entry #interpret   menginterpretasikan argumen menjadi topic
++   entry #focus   flag tempat kursor berada dalam permintaan pelengkapan, jika ada
++   entry #find   setiap kata yang mengikuti sebuah flag, atau `Nil`
++   entry #uptake   berapa dari kata-kata terpisah setelah sebuah flag yang merupakan nilainya, atau `Unset` untuk semuanya
++       Flag itu menyatakan hakikatnya, dan `valued` menyatakan apakah tipenya mengambil nilai
++       sama sekali. Bawaannya adalah pembacaan sebagaimana dideklarasikan: tidak ada untuk
++       switch, setiap kata hingga flag berikutnya untuk flag `variadic`, dan satu kata untuk
++       yang lain. Nilai yang digabung dengan flag-nya (`--key=value`) adalah milik flag itu apa
++       pun jawaban ini, dan ikut dihitung. Interpreter yang meng-override-nya mengubah apa yang
++       diambil setiap flag sebuah aplikasi, seperti yang dilakukan interpreter greedy.
++   entry #operands   argumen-argumen yang bukan flag maupun nilai sebuah flag
++       `uptake` menjawab, untuk argumen yang menjadi wujud tertulis sebuah flag, berapa dari
++       kata-kata terpisah sesudahnya yang merupakan nilainya. Sebuah `Cli` menyediakannya dari
++       flag-flag yang telah didaftarkan dan `#uptake` milik interpreter ini.
++   entry #locate   argumen operand yang diambil sebuah flag, atau `Unset` jika flag itu tidak diberikan
++       Bawaannya `Unset` untuk interpreter yang tidak dapat membuat pembedaan itu; interpreter
++       POSIX meng-override-nya, dan itulah yang memungkinkan `Flag#validate` membedakan flag
++       yang hilang dari flag yang cacat. `valued` adalah apakah tipe flag itu mengambil nilai.
++   entry #read   membaca operand sebuah flag sebagai suatu tipe, sambil mendaftarkan flag itu pada `Cli`
+
+@ 0 6 0 0b275f15e6c1d16c075bdaf0d3ccdd2b
++       Keempat interpreter POSIX membaca `--long`, `-s`, `--long=value`, dan `--long value`,
++       dan memperlakukan semua yang berada setelah `--` tunggal sebagai postposisional. Mereka
++       berbeda dalam dua hal: cara membaca flag pendek yang lebih dari satu huruf, dan apa yang
++       diambil sebuah flag dari kata-kata yang mengikutinya. Dua yang pertama memberi setiap
++       flag apa yang dideklarasikannya (tidak ada untuk `Switch`, satu kata, atau setiap kata
++       untuk flag `variadic`) dan membiarkan sisanya sebagai operand; dua yang greedy memberi
++       flag yang mengambil nilai setiap kata hingga flag berikutnya.
+
+@ 0 16 0 008ae62e9ed6078a0d81ca5d308f0f25
++   entry .posixInterpreter   flag `--long` dan `-s`; `-abc` adalah flag `-a` dengan operand `bc`
++       Interpreter yang dipilih `Application`. Flag pendek yang memiliki teks yang melekat,
++       seperti `-j4`, membaca teks itu sebagai operand-nya.
++   entry .posixClusteringInterpreter   seperti `posixInterpreter`, tetapi `-abc` adalah `-a -b -c`, dengan huruf terakhir menerima operand
++       Flag pendek dua karakter tidak berubah; flag panjang tidak pernah diperlakukan sebagai
++       kelompok. Melengkapi di dalam sebuah kelompok akan memperpanjangnya, sehingga memilih `-c`
++       pada `-ab` memberikan `-abc`.
++   entry .posixGreedyInterpreter   seperti `posixInterpreter`, dengan flag yang mengambil nilai mengambil setiap kata hingga flag berikutnya
++       Bagaimanapun flag itu dideklarasikan: `--limit 10 Lear` memberi `--limit` kedua kata,
++       dan tidak menyisakan operand. `Switch` tetap tidak mengambil apa pun. Beginilah setiap
++       flag dibaca sebelum sebuah flag dapat menyatakan apa yang diambilnya, dan ini cocok
++       untuk program yang semua operand-nya berada sebelum flag-flagnya.
++   entry .posixGreedyClusteringInterpreter   seperti `posixClusteringInterpreter`, dengan flag yang mengambil nilai mengambil setiap kata hingga flag berikutnya
++       Huruf terakhir sebuah kelompok mengambil kata-kata yang mengikutinya.
++   entry .simpleInterpreter   setiap argumen adalah operand: tidak ada flag yang dibaca, dan setiap flag terbaca sebagai `Unset`
++       Untuk program yang menangani kata-katanya sendiri; `focus` dan `locate` tidak memberikan
++       apa pun, sehingga tidak ada flag yang dilengkapi.
+
+@ 0 4 0 0a183e9bb8ecefd310a9a7ba0028649a
++       Apa yang diserahkan `shell.tmux()` kepada bloknya. Tombol dikirim dengan
++       `tmux send-keys`, yang menafsirkan nama-nama tombol milik tmux sendiri, dan layar dibaca
++       dengan `tmux capture-pane`; masing-masing adalah subproses, sehingga backend ini lambat,
++       dan ia ada untuk memeriksa render yossarian terhadap render emulator lain.

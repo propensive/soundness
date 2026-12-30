@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 1940749e85c8f7ec015eb841b6fd72b9
++       按字段的设置表就是这样组装的：标注、宽度以及其他相关内容的目录分别构建，再编织在一起，每个都按相同的路径寻址。
+
+@ 0 5 0 12ce3dfe780f49250b4cecdc92614980
++       键类型的根代理对象是 `.derived`，位于隐式作用域中；`Catalog#apply` 和 `Catalog#tie` 提供它，而 `specifically` 以 `root` 的形式提供一个。
++       代理对象有三种用法：作为地址（`Catalog#apply`），从上下文中的目录读取条目（`#apply`），以及在模式中作为提取器（`#unapply`），`specifically` 和 `.brush` 正是以此在其 `case` 中指明路径。

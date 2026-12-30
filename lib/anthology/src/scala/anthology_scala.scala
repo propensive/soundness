@@ -138,3 +138,6 @@ extension (sources: Map[Text, Text])
 // The contextual session handle, `transparent inline` so its precise, scoped type
 // survives the summon.
 transparent inline def compilation(using session: Scalac.Session^): session.type = session
+
+// The contextual interactive session, likewise.
+transparent inline def interaction(using session: Scalac.Interactive^): session.type = session

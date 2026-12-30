@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 05dab6c2bede4dda18ed1fe317d3f072
++       `Formulation`은 순수하지 않으므로 케이퍼빌리티를 클로저로 포획할 수 있습니다.

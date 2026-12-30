@@ -1,0 +1,407 @@
+jiku 2 language
+
+@ 0 8 0 13a85b6c14b1ad36077f2c1ce96387ae
++     Une `Suite` n'est **pas une classe principale** et les tests n'ont pas de `main` : le plugin
++     de compilateur de Probably (`IndexPlugin`, dans le jar `probably.plugin`) liste chaque objet
++     `Suite` dans `META-INF/services/probably.Suite`, et chaque test dans
++     `META-INF/probably/tests`, à mesure qu'ils compilent, et l'exécuteur `fume` découvre les
++     suites à partir de ces index sur un classpath construit, pilote chacune par `Suite#invoke`
++     avec un puits d'événements, et rend les `TestEvent`. Le composant `events` les transporte à
++     travers une frontière de chargeur de classes sous forme de trames BinTEL préfixées par leur
++     longueur (`Streamer`), ou hors d'une JVM distincte (`Standalone`). Un dépôt qui veut un
++     simple point d'entrée `java` pour la CI écrit `Suite.main(arguments, Tests)`, qui affiche
++     une ligne par test terminé et termine avec le statut des suites.
+
+@ 0 17 0 026d6ff87a974290124f3b0af76cb58b
++     La bibliothèque comporte sept composants. `probably.core` (JVM, Scala.js et Scala Native)
++     contient tout sauf `Suite` et le format de transmission ; `probably.cli` ajoute `Suite` ;
++     `probably.events` ajoute `Streamer` et `Standalone`, le découpage en trames BinTEL du flux
++     d'événements pour un hôte ; `probably.diagnosis` (JVM uniquement) ajoute `Dissector`, le
++     moteur qui diagnostique une assertion en échec, et avec lui une dépendance au compilateur ;
++     `probably.coverage` et `probably.instrument` contiennent `Coverage` et `Instrumenter`,
++     par lesquels un hôte compte ce qu'atteint chaque test ; et `probably.plugin` (JVM
++     uniquement) est le plugin de compilateur, `IndexPlugin`, construit contre le compilateur et
++     publié comme artefact autonome, puisqu'un jar `-Xplugin:` déclare exactement un plugin.
++     `Entry`, `ReportLine`, `Selection`,
++     `Standalone`, `TestEvent` et `TestsMap` ne sont pas exportés vers le package parapluie
++     `soundness`, et s'importent depuis `probably` par leur nom. Ne l'est pas non plus
++     `probably.Tag`, dont le nom y est celui de la balise HTML de honeycomb : écrivez
++     `probably.Tag` lorsque le type doit être nommé (les tags s'écrivent généralement sous forme
++     de littéraux `n"…"`). Le vocabulaire de vérification de hypotenuse — `===`, `!==`, `+/-`,
++     `±`, `Checkable` et `Tolerance` — est réexporté ici afin que `import probably.*` le
++     fournisse toujours. Les packages de choix `harnesses` et `decimalizers` contiennent des
++     givens qui s'importent par leur nom, puisque `import probably.*` n'importe pas les givens.
+
+@ 0 8 0 0a56d3a391bbfd7c15e24b747dd76d1a
++   detail
++       Les tests qu'un programme crée au fil de son exécution — un par fichier d'un corpus de
++       conformité — ou les tests exécutés sur un `Runner` propre à l'appelant, hors de toute suite,
++       se déclarent dans un bloc `impromptu`. À l'intérieur, `test`, `suite` et le reste
++       fonctionnent comme d'habitude, attribués à la position du `Testable` environnant s'il y en a
++       un (`Testable.detached` sinon), mais le sujet de leur `Testable` est `Impromptu`, si bien
++       que le plugin de compilateur les laisse hors de l'index des tests qu'il écrit, et qu'un hôte
++       n'en a connaissance qu'au moment où ils s'exécutent.
+
+@ 0 7 0 0b9c0930ed88431c050e00d81c5f922f
++   detail
++       Une `Suite` est l'unité qu'exécute un hôte. C'est un `object` qui étend `Suite(id, title)`
++       ou `Suite(title)` et dont le corps `#run` déclare des tests, et ce n'est **pas une classe
++       principale** : le plugin de compilateur enregistre chaque objet `Suite` dans l'index
++       `META-INF/services/probably.Suite` du jar, et l'exécuteur fume y découvre les suites, pilote
++       chacune par `#invoke` avec un puits d'événements, et rend le flux de `TestEvent`. La
++       suite elle-même ne rend rien.
+
+@ 0 8 0 1b405576c305c77c1a616f0baf83cadd
++   detail
++       Chaque déclaration `test` et `suite` prend un `Testable` comme paramètre contextuel, qui
++       indique où le test se range ; son `#Topic` l'indique **statiquement** : l'id littéral de la
++       `Suite` pour laquelle le test est déclaré (`Testable of "parser"`), que chaque groupe
++       `suite` en son sein transmet ; `Derived` pour une suite dont l'id est dérivé de son titre ;
++       ou `Impromptu` pour les tests connus seulement en les exécutant. Le compilateur refuse donc
++       un test qui n'appartient à rien, et le plugin de compilateur, en lisant le sujet de chaque
++       déclaration qu'il compile, liste les tests de chaque suite sans rien exécuter.
+
+@ 0 6 0 0b18c4bd89472a1e10e03c4ee8d47926
++     detail
++         Un `Test.Id` est ce que renvoie `test(m"…")` avant qu'un corps soit donné, et ce qui sert
++         de clé à chaque ligne de rapport, à chaque événement et à chaque sélection. Son `#id` est
++         formé de six chiffres hexadécimaux calculés uniquement à partir du **texte** du nom et des
++         noms des suites, si bien qu'un hôte qui lit l'index du plugin de compilateur aboutit au
++         même id sans construire le test. Il est `Comparable` lexicographiquement selon le chemin
++         des ids depuis la racine.
+
+@ 0 1 0 1011feed8994ae721acf1440abdfa5e5
++ entry .IndexPlugin
++   info
++       le plugin de compilateur qui écrit les index des suites et des tests
+
+% 1 1 0 0653c655cee80b7b176b9400bdf1cc45
+
+@ 0 3 0 09d91b9e9bfd84791d597da172e40da4
++       À mesure que chaque module compile, le plugin parcourt les arbres typés et écrit deux
++       index dans le répertoire de sortie du module, afin qu'un outil puisse ensuite apprendre
++       quels tests contient un classpath sans rien en charger ni en exécuter :
+
+@ 0 7 0 13ae4a5430c1903a018fc3dd55d1539f
++       - `META-INF/services/probably.Suite` — chaque objet `Suite`, dans la disposition standard
++         de `ServiceLoader`. Une suite n'a pas de classe principale : l'exécuteur de tests fume
++         découvre les suites à partir de ce seul index, si bien qu'un module de tests compilé
++         sans le plugin n'a aucun test exécutable.
++       - `META-INF/probably/tests/<source>-<hash>` — un fichier par source, qui liste chaque
++         test, groupe et suite, sa place dans la hiérarchie, son genre, son surnom, ses tags et
++         sa ligne, afin qu'un exécuteur puisse lister et sélectionner des tests sans exécuter de
++         suite.
+
+@ 0 9 0 0fbfd7e6b401748e07ee2526efdd6088
++       C'est le `StandardPlugin` nommé `probably`, qui installe une seule phase, `IndexPhase`.
++       On l'active en passant le jar `probably.plugin` au compilateur sous la forme
++       `-Xplugin:<path to the jar>` ; il ne prend aucune option, et ne fait rien du tout à moins
++       que `Suite` ne soit sur le classpath de la compilation. Il n'écrit que dans une sortie de
++       type répertoire ; compiler directement vers un JAR n'écrit aucun index. La compilation
++       est sûre en mode incrémental : les entrées apportées par les sources en cours de
++       recompilation sont remplacées, celles de toutes les autres sources sont conservées, et
++       chaque fichier est écrit dans un fichier temporaire unique à côté de lui puis mis en
++       place de façon atomique, si bien que des compilations concurrentes vers le même
++       répertoire ne se corrompent pas mutuellement.
+
+@ 0 3 0 13d02308e1b243d2007b1b9fbb2054bc
++       Comme chaque module écrit son propre fragment de l'index des suites, un build qui
++       fusionne des modules en un seul JAR (un assemblage, un fat jar) doit concaténer les
++       fichiers situés sous `META-INF/services/` plutôt que de n'en garder qu'un seul.
+
+% 0 1 0 0a732d9483ccea3416229ab36f6d7795
+
+% 1 1 0 0fbfcde1f6533b31092fd9e3001e49ea
+
+@ 0 1 0 01ec6920c1ef7f0408da6d927f1b01e4
++   entry #name
++     info
++         le nom du plugin : `probably`
+
+@ 0 1 0 066d23e5366edc1f187100b2dd57e91f
++ entry .IndexPhase
++   info
++       la phase du plugin qui recueille les suites et les tests et écrit leurs index
+
+% 1 1 0 1fce0acba69faafc0818ca600ebf0f58
+
+@ 0 2 0 1a76feb8273541580a0f82a30880b3ec
++       S'exécute après `typer` et avant `pickler`, sur toutes les unités de compilation d'une
++       exécution à la fois. Elle enregistre :
+
+@ 0 3 0 16a67a3bb2cc0ecb0bb90aaacd123f54
++       - chaque `object` de premier niveau ou imbriqué dans un objet qui étend `Suite`, dans
++         `META-INF/services/probably.Suite` ;
++       - les tests de chaque source, par `TestsIndex`, dans `META-INF/probably/tests`.
+
+@ 0 7 0 02675efd3a84717517f40b1ac4ea04a2
++       Puis elle fusionne ce qu'elle a trouvé dans le répertoire de sortie avec `IndexWriter`.
++       La phase peut aussi signaler deux erreurs de compilation pendant l'indexation des tests :
++       _the suite id "…" must be a letter or `_` followed by letters, digits, `_` or `-`, so
++       that it can be typed on a command line_, pour une suite dont le `Topic` n'est pas un tel
++       identifiant, et _this Testable has no topic, so a test declared in this method would not
++       be declared for it_, pour une méthode prenant un `Testable` dont le `Topic` n'est pas
++       fixé (écrivez `Testable of "<suite>"`, ou `Testable of topic` pour un paramètre de type
++       `topic <: Label`).
+
+% 0 1 0 122ae7daf2bbd36905804de81530445a
+
+% 0 1 0 179c7a6fd0385fee1e96c22d49e1808e
+
+@ 0 1 0 13c364d47d9ddb531d84acc78915d884
++   entry #phaseName
++     info
++         le nom de la phase : `probablyIndex`
+
+@ 0 1 0 03fa010dbd9f55911dd805f08f48016c
++ entry .IndexWriter
++   info
++       fusionne les entrées recueillies par le plugin dans les fichiers d'index du répertoire de
++       sortie
+
+% 1 1 0 1ccec2d9096924680555596cd71e0963
+
+% 2 1 0 1b3733977a19fe8d0f22148d829b357e
+
+@ 0 15 0 0cefe54e75af0bc9043a12f140a412cc
++       N'est pas destiné à un usage direct. L'index des suites est une suite de blocs, un par
++       fichier source, chacun précédé de l'en-tête `# source: <path>` et suivi d'un nom
++       pleinement qualifié par ligne. Une fusion retire les blocs des sources en cours de
++       recompilation, conserve les autres dans leur ordre, et ajoute les nouveaux à la fin, puis
++       écrit un fichier temporaire unique à côté de la cible et le met en place de façon
++       atomique. Avec une sortie JAR, rien n'est écrit.
++   entry .Entry
++     info
++         une suite enregistrée et le fichier source qui l'a déclarée
++     entry #fqn
++       info
++           le nom pleinement qualifié de la suite
++     entry #sourceFile
++       info
++           le chemin du fichier source qui l'a déclarée
++   entry .mergeSuites
++     info
++         fusionne les suites recueillies dans `META-INF/services/probably.Suite`
++     detail
++         Entièrement omise lorsque la compilation n'a trouvé aucune suite, ce qui laisse tel
++         quel tout fichier antérieur.
++   entry .writeTests
++     info
++         écrit l'index des tests de chaque source dans `META-INF/probably/tests`
++     detail
++         Un fichier par source, nommé d'après le nom de fichier de la source et les six premiers
++         octets du SHA-256 de son chemin, de sorte que deux modules d'un assemblage n'écrivent
++         jamais le même fichier, et précédé de l'empreinte du texte de la source, qui lui est
++         donnée avec les lignes. Une source qui ne déclare désormais plus aucun test voit son
++         fichier supprimé.
+
+@ 0 1 0 16cac821fffbe3d2110b4e4c73465489
++ entry .TestsIndex
++   info
++       l'index statique des tests : les lignes qu'écrit le plugin, et les enregistrements à
++       partir desquels elles sont écrites
+
+% 1 1 0 08217ceffd58c68a1c0998b469c6bcd8
+
+@ 0 8 0 15587ea55e3da5751f3953169cc375cc
++       Le format est lu par des exécuteurs de tests tels que fume. Chaque fichier commence par
++       trois lignes, `# probably tests <version>`, `# source: <path>` et `# digest: <hex>`,
++       suivies de lignes séparées par des tabulations, de six genres — `suite`, `group`, `test`,
++       `nest`, `call` et `open` — qui placent chaque déclaration de test dans la hiérarchie de sa
++       suite d'après le `Testable` que le compilateur a choisi pour elle, plutôt que d'après sa
++       position dans la source. Un test déclaré à l'intérieur d'un bloc `impromptu` est omis, et
++       une ligne `open` marque l'endroit comme ayant plus de tests qu'il n'en est listé. Les
++       barres obliques inverses, les tabulations et les sauts de ligne d'un champ sont échappés
++       par une barre oblique inverse, et `\*` représente une partie d'un nom connue seulement à
++       l'exécution.
+
+@ 0 4 0 1d0e45496b5677aa1be837ecde1d2c43
++       L'empreinte est l'empreinte BLAKE3 du texte de la source en UTF-8, en 64 chiffres
++       hexadécimaux minuscules (`SourceDigest`), afin qu'un outil qui montre un test à sa ligne
++       puisse savoir si le texte dont il dispose est bien celui auquel la ligne se rapporte. La
++       version 3 l'a ajoutée à la version 2 ; un lecteur qui saute les lignes commençant par `#`
++       lit les deux.
+
+@ 0 3 0 05b5a0425060c46e08d2ae67b6994ff2
++       Un outil qui a son propre arbre typé, un compilateur de présentation avant tout, n'a pas
++       besoin des fichiers : `records` applique la même règle à une unité de compilation et
++       donne chaque suite, groupe et test sous forme de valeur, avec son étendue dans la source.
+
+% 0 1 0 0d795b8e1ba516330212677014b34e8c
+
+@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
++   entry .version
++     info
++         la version du format d'index, écrite sur la première ligne de chaque fichier
++   entry .hole
++     info
++         le caractère qui tient lieu, dans un nom, d'une partie connue seulement à l'exécution
+
+% 1 1 0 03bbbb011dc5a4da07e258e8c465d8f6
+
+@ 0 36 0 0e1dcf809861d2681a8a68261241fe7f
++         Une substitution dans `m"…"`, ou la totalité d'un nom qui n'est pas un littéral. Il
++         s'écrit `\*` dans une ligne de l'index.
++   entry .index
++     info
++         les lignes d'index d'une unité de compilation
++     detail
++         Ce qu'appelle la phase du plugin. Elle signale comme erreurs un id de suite qui ne
++         pourrait pas être tapé sur une ligne de commande et un `Testable` sans sujet.
++   entry .records
++     info
++         ce que déclare une unité de compilation typée, dans l'ordre où cela est écrit
++     detail
++         Pour un outil qui n'est pas le plugin : il suffit que l'unité ait été typée, comme
++         l'est l'unité d'un compilateur interactif. Rien n'est signalé, et le résultat est vide
++         lorsque Probably n'est pas sur le classpath du compilateur. Le `Record#line` de chacun
++         est la ligne que donne `index`.
++   entry .Extent
++     info
++         l'endroit où se trouve une déclaration dans sa source
++     detail
++         Celle d'un test est celle de l'application qui le déclare, `test(m"…")`, sans son corps
++         ni son assertion ; celle d'un groupe est le bloc `suite(m"…")` entier, et celle d'une
++         suite la classe entière.
++     entry #start
++       info
++           le décalage de son premier caractère dans le texte de la source
++     entry #end
++       info
++           le décalage du caractère qui suit son dernier
++     entry #line
++       info
++           la ligne de son premier caractère, comptée à partir de 1
++   entry .Place
++     info
++         la place d'une déclaration dans la hiérarchie des suites
++     entry #topic
++       info
++           l'id de sa suite, s'il est connu là où elle est écrite
++     entry #method
++       info
++           la méthode au paramètre `Testable` de laquelle elle se rattache, si elle n'est pas
++           placée depuis la racine d'une suite
++     entry #path
++       info
++           les noms des groupes situés entre cette racine, ou cette méthode, et la déclaration
++   entry .Record
++     info
++         une chose que déclare une source
++     detail
++         Une suite, un groupe et un test ont chacun des `names`, du titre de la suite jusqu'à
++         leur propre nom en passant par les noms des groupes, et un `id`, les six chiffres
++         hexadécimaux que `Test.Id#id` donne pour ces noms, lorsque les deux découlent de cette
++         seule source : lorsque la déclaration est placée depuis la racine d'une suite que cette
++         source déclare, et qu'aucun de ces noms ne comporte de trou. Ce sont ceux de la suite
++         exécutée seule ; au sein d'une autre suite qui l'invoque, les deux sont précédés de
++         ceux de cette suite.
++     entry #extent
++       info
++           l'endroit où il se trouve dans la source, sauf si son arbre vient d'ailleurs
++     entry #line
++       info
++           la ligne de l'index qui l'enregistre
++     entry .Suite
++       info
++           un objet de suite
++       entry #name
++         info
++             le nom complet de sa classe
++       entry #topic
++         info
++             son id, donné ou dérivé de son titre
++       entry #title
++         info
++             son titre
++       entry #id
++         info
++             les six chiffres hexadécimaux par lesquels elle est connue
++     entry .Group
++       info
++           un bloc `suite(…)`
++       entry #place
++         info
++             sa place
++       entry #name
++         info
++             son nom
++       entry #moniker
++         info
++             son surnom, s'il en a un
++       entry #names
++         info
++             ses noms depuis la racine, lorsqu'ils sont connus
++       entry #id
++         info
++             les six chiffres hexadécimaux par lesquels il est connu, lorsqu'ils sont connus
++     entry .Test
++       info
++           un test, un benchmark, un test de stress ou un profil
++       entry #place
++         info
++             sa place
++       entry #kind
++         info
++             `check`, `bench`, `stress` ou `profile`
++       entry #name
++         info
++             son nom
++       entry #moniker
++         info
++             son surnom, s'il en a un
++       entry #tags
++         info
++             ses tags
++       entry #spread
++         info
++             s'il est déclaré sur des axes, dont seule une exécution énumère les cellules
++       entry #names
++         info
++             ses noms depuis la racine, lorsqu'ils sont connus
++       entry #id
++         info
++             les six chiffres hexadécimaux par lesquels il est connu, lorsqu'ils sont connus
++     entry .Nest
++       info
++           une suite invoquée depuis une autre
++       entry #place
++         info
++             l'endroit où elle est invoquée
++       entry #suite
++         info
++             le nom complet de la classe de la suite invoquée
++     entry .Call
++       info
++           un appel d'une méthode qui prend un `Testable`, et qui peut donc déclarer des tests là
++           où elle est appelée
++       entry #place
++         info
++             l'endroit où elle est appelée
++       entry #method
++         info
++             le nom complet de la méthode
++     entry .Open
++       info
++           un bloc `impromptu` : un endroit qui a plus de tests que n'en dit une source
++       entry #place
++         info
++             l'endroit où il se trouve
+
+@ 0 1 0 1022ba369d1e9b0402e2482195b75e91
++ entry .SourceDigest
++   info
++       l'empreinte du texte d'une source, qui figure en tête de son index de tests
+
+% 1 1 0 0b7e9f9f8e89938014e6a3543650d015
+
+@ 0 4 0 053fccc0a944773b04d15a4137e88dfc
++       BLAKE3, du texte en UTF-8. Elle est écrite en toutes lettres dans le plugin, qui est
++       construit avant toute bibliothèque dans laquelle il est compilé, et concorde avec
++       `Blake3` de Gastronomy.
++   entry .apply
++     info
++         l'empreinte d'un texte, en 64 chiffres hexadécimaux minuscules
++   entry .digest
++     info
++         les 32 octets de l'empreinte de certains octets

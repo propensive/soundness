@@ -48,7 +48,7 @@ import probates.awaitProbate
 
 case class Role(part: Text, play: Text) derives Discernible
 
-object Tests extends Suite("jose", m"Sigillate tests"):
+object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
   // The claims RFC 7515's examples sign, line breaks and all.
   val joe: Text = t"{\"iss\":\"joe\",\r\n \"exp\":1300819380,\r\n \"http://example.com/is_root\":true}"
 
@@ -306,16 +306,16 @@ object Tests extends Suite("jose", m"Sigillate tests"):
 
       test(m"A flattened JWS is posted as application/jose+json"):
         post()(0)
-      . assert(_ == t"application/jose+json")
+      . check(_ == t"application/jose+json")
 
       test(m"A posted JWS is received as the flattened JSON, and verifies"):
         Jws.read(post()(1).read[Json]).head.let(_.verify(key.public).read[Text])
-      . assert(_ == sonnet)
+      . check(_ == sonnet)
 
       test(m"A posted JWS keeps its nonce and URL"):
         Jws.read(post()(1).read[Json]).head.let(_.header).let: header =>
           (header.nonce, header.url)
-      . assert(_ == (t"oFvnlFP1wIhRlYS2jTaXbA", t"/sign"))
+      . check(_ == (t"oFvnlFP1wIhRlYS2jTaXbA", t"/sign"))
 
     suite(m"JWE"):
       test(m"RFC 7516 A.1: the RSA-OAEP and A256GCM example decrypts"):
@@ -699,23 +699,23 @@ object Tests extends Suite("jose", m"Sigillate tests"):
 
       test(m"A request with a valid token reaches the handler with its claims"):
         request(t"Bearer ${token(admitted)}")
-      . assert(_.contains(t"welcome, burbage"))
+      . check(_.contains(t"welcome, burbage"))
 
       test(m"A request with no token is challenged"):
         request(Unset)
-      . assert: response =>
+      . check: response =>
           response.contains(t"401") && response.contains(t"""Bearer realm="globe"""")
           && !response.contains(t"invalid_token")
 
       test(m"A token for another audience is refused as invalid"):
         request(t"Bearer ${token(admitted.copy(audience = List(t"gallery")))}")
-      . assert(response => response.contains(t"401") && response.contains(t"invalid_token"))
+      . check(response => response.contains(t"401") && response.contains(t"invalid_token"))
 
       test(m"A token signed by another key is refused as invalid"):
         val other = PrivateKey.generate[Ed25519]()
         request(t"Bearer ${Jwt(admitted).sign(other).in[Text]}")
-      . assert(response => response.contains(t"401") && response.contains(t"invalid_token"))
+      . check(response => response.contains(t"401") && response.contains(t"invalid_token"))
 
       test(m"Text that is not a token is refused as invalid"):
         request(t"Bearer falstaff")
-      . assert(response => response.contains(t"401") && response.contains(t"invalid_token"))
+      . check(response => response.contains(t"401") && response.contains(t"invalid_token"))

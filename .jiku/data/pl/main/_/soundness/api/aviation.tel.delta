@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 0ac9e7386fab82ed1d0dd39e1ac54333
++       `now()` i `today()` odczytują given `Clock` w zasięgu. `Clock.current` w obiekcie
++       towarzyszącym odczytuje `System.currentTimeMillis`, więc jest znajdowany bez importu;
++       `Clock.fixed` i `Clock.offset` tworzą zegary do testów i do symulowania innego czasu,
++       wiązane jako lokalny given, a `clocks.wasiClock` odczytuje zegar ścienny komponentu
++       Wasm. Zegar jest wartością kontekstową: to argument, który program przyjmuje, a nie
++       zmienna globalna, po którą sięga.
+
+@ 0 1 0 0d372a61455ed3eb06eec9ccb102c8d4
++       Własny `MonotonicClock` wiąże się jako lokalny given, by pomiar
++       czasu był deterministyczny.

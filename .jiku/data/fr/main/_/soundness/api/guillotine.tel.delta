@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 4 0 0c8b16ee6dbb658d1f984edf85c8f205
++       Sur la JVM et sur Scala Native, `#pty` exécute la commande sur un pseudo-terminal plutôt
++       que sur des tubes ; `Command.OnTerminal` est la valeur qu'il renvoie. `#merged` l'exécute
++       en écrivant ses erreurs sur sa sortie standard, comme `2>&1` le fait faire à un shell ;
++       `Command.Merged` est la valeur qu'il renvoie.
+
+% 0 1 0 16b36e4478c2562f1aef833d63d12398
+
+@ 0 1 0 1a096ed162c0add3155a0f3ab672137f
++   entry .Merged
++     info
++         une commande dont les erreurs sont écrites sur sa sortie standard
+
+% 1 1 0 10c43d905c5d8012157d610d1fe7c221
+
+@ 0 4 0 12be23a4587722200b7c1e5fb7ec1a09
++         Ce que renvoie `Command#merged`. `#exec` et `#fork` exécutent la commande comme le font
++         ceux de `Command`, mais sur un seul tube pour les deux flux, si bien que ce que l'enfant
++         a écrit sur chacun est lu dans l'ordre où cela a été écrit :
++         `sh"make".merged.exec[Text]()` est ce qu'un terminal aurait affiché. Le `stderr` du job
++         est vide.

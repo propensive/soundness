@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ Interpreter w zasięgu jest tym, co zamienia pierwsze w drugie, i dlatego wybiera się go
++ importem, a nie ustala na stałe. Pakiet `interpreters` ma pięć:
+
+@ 0 6 0 02c72e8efe22ef39097d11affa991909
++ column  Odczytuje
++ row  `posixInterpreter`  flagi `--long` i `-s`
++ row  `posixClusteringInterpreter`  flagi `--long` i `-s` oraz `-rA4` jako `-r -A 4`, przy czym wartość przyjmuje ostatnia litera grupy
++ row  `posixGreedyInterpreter`  jak `posixInterpreter`, przy czym flaga przyjmuje jako wartości każde słowo aż do następnej flagi
++ row  `posixGreedyClusteringInterpreter`  jak `posixClusteringInterpreter`, przy czym flaga przyjmuje jako wartości każde słowo aż do następnej flagi
++ row  `simpleInterpreter`  każdy argument jako operand, bez flag
+
+@ 0 9 0 0df29814d02723d016e58457ba739613
++ column  Parametr
++ column  Domyślnie
++ column  Znaczenie
++ row  `name`  wymagany  postać długa, jako `--name`, albo `Char` dla krótkiej
++ row  `aliases`  `Nil`  inne postacie, na przykład krótka `-j`
++ row  `description`  `Unset`  tekst pokazywany w pomocy i obok uzupełnień
++ row  `repeatable`  `false`  czy flaga może wystąpić więcej niż raz
++ row  `variadic`  `false`  czy flaga przyjmuje każde słowo, które po niej następuje, aż do następnej flagi
++ row  `secret`  `false`  czy pominąć flagę w uzupełnieniach i pomocy
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ Fladze można podać kilka wartości na dwa sposoby i deklaruje się ją jako tę, którą jest. Flaga `repeatable`
++ występuje raz dla każdej wartości i za każdym razem przyjmuje jedno słowo, jak w `--tag a --tag b`. Flaga
++ `variadic` przyjmuje każde słowo, które po niej następuje, aż do następnej flagi lub `--`, jak w
++ `--files a b c`. Flaga, która nie jest żadną z nich, przyjmuje jedno słowo, jakkolwiek odczytuje je jej typ.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### Operandy
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ *Operand* to argument, który nie jest ani flagą, ani jej wartością: pliki, które kopiuje `cp`,
++ albo nazwy testów, które ma uruchomić program uruchamiający testy. To, które słowa nimi są,
++ zależy od tego, co przyjmuje każda flaga. W `run --fail-fast Lear` słowo `Lear` jest operandem,
++ ponieważ `--fail-fast` jest przełącznikiem. W `run --limit 10 Lear` słowo `10` należy do
++ `--limit`, a `Lear` – nie.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ `operands`, na liście argumentów, daje te z nich, które nie należą do żadnej flagi:
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ Zarówno `run --fail-fast Lear Hamlet`, jak i `run Lear --limit 10 Hamlet` uruchamiają `Lear` i
++ `Hamlet`. Operandy mogą stać przed flagami, między nimi lub po nich, a każde słowo po `--` jest
++ operandem, od czegokolwiek się zaczyna.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ O tym, że flaga przyjmuje wartość, wiadomo dopiero po jej odczytaniu, ponieważ flagę deklaruje
++ się tam, gdzie się ją odczytuje, a nie w schemacie. Polecenie odczytuje więc najpierw swoje
++ flagi, a o operandy pyta potem. Flaga, której nie odczytano, nic nie przyjmuje, a słowa, które
++ po niej następują, są operandami.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ Każdy operand to `Argument`, który pamięta swoją pozycję.
++ [Uzupełnianie](#tab-completions) podpowiada więc dla operandu tak samo jak dla każdego innego
++ argumentu, a nigdy dla słowa, które jest wartością flagi.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ Interpreter decyduje o tym, co przyjmuje flaga. `posixInterpreter` i
++ `posixClusteringInterpreter` odczytują każdą flagę tak, jak ją zadeklarowano. Dwa zachłanne
++ interpretery dają każdej fladze przyjmującej wartość wszystkie słowa aż do następnej flagi,
++ jakkolwiek ją zadeklarowano, przez co operandami pozostają tylko słowa przed pierwszą flagą,
++ te po przełączniku i te po `--`.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 14dcff98f39dca0d0c5fe44a652162b4
++       Un tipo i cui valori sono capability tracciate non è un `Monad`, poiché nulla in un
++       `Monad` potrebbe registrare ciò che catturano. Un tipo simile fornisce un `.Tracked` nel
++       suo oggetto compagno, come fa il `Task` di `parasite`, e per esso non viene derivata
++       alcuna istanza. `sequence` e `traverse` sono le operazioni che
++       ogni `Monad` rende disponibili su una collezione.

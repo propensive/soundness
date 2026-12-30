@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         Bir trait; her öznitelik için onu açan ya da kapatan diziyi döndüren bir metodu
++         ve 24 bitlik ön plan ile arka plan için birer metodu vardır. `Escapes.Standard`
++         sıradan SGR yazımıdır (kalın için `\e[1m` ve `\e[22m`, bir ön plan için `\e[38;2;r;g;bm`).
++         `Teletype2#render` bunu bağlamsal değer olarak alır; `Teletype#render` ise
++         dizileri `Termcap`'ten kendisi yazar.
++     entry .Standard   standart SGR dizileri: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m` vb.
++     entry #bold   kalınlığı açan ya da kapatan dizi
++     entry #italic   italiği açan ya da kapatan dizi
++     entry #underline   alt çizgiyi açan ya da kapatan dizi
++     entry #reverse   ters videoyu açan ya da kapatan dizi
++     entry #conceal   gizlemeyi açan ya da kapatan dizi
++     entry #strike   üstü çizili yazımı açan ya da kapatan dizi
++     entry #foreground   24 bitlik bir ön plan rengini ayarlayan dizi
++     entry #background   24 bitlik bir arka plan rengini ayarlayan dizi

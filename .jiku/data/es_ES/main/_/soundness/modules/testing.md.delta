@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 5 0 0bfd3c6809f288ed09ed2523f06995cd
++ Un `assert` o un `matches` puede ejecutarse más tarde de donde está escrito, así que el cuerpo de su
++ prueba debe ser puro: en una suite con comprobación de capturas, no puede usar una capacidad creada
++ fuera de él, como un `Monitor`, un `Online` o el `Threading` que inicia una tarea. Una prueba que
++ necesita una termina en `check`, que se ejecuta donde está escrito. Una suite cuyas pruebas inician
++ tareas dice además qué hilos usa, como `object Tests extends Suite(…) uses soundness.threads`.
+
+@ 0 9 0 075c541b163ed67d028d96dba362bb98
++ Una plataforma es un eje como cualquier otro. `Backend` tiene un valor por cada lugar en el
++ que puede ejecutarse el cuerpo de un benchmark —`Jvm`, `Node`, `NodeWasm` (el motor de
++ WebAssembly de Node), `Wasmtime` y `Native` (un ejecutable optimizado de Scala Native)—, y un
++ benchmark desplegado con `over(Axis(Backend))`, o sobre `Axis(Backend)` y un segundo eje, mide
++ cada celda donde dice su plataforma: en la JVM del dispositivo, o como un programa
++ [preparado para esa plataforma](staging.md) y ejecutado en esta máquina. El cuerpo es una
++ función parcial de sus coordenadas, así que un caso que solo existe en una plataforma, como una
++ biblioteca rival que solo se construye para la JVM, se escribe como un caso para esa
++ plataforma, y sus demás celdas se omiten. También se omiten las de una plataforma cuyo entorno
++ de ejecución no está instalado.
+
+@ 0 2 0 083f11099775218314e88bb7c28d312f
++ Cualquier tipo puede ser un eje así: `Backend` lo es porque tiene una instancia de `Venue`, que
++ dice, para cada valor, qué montaje ejecuta sus celdas y si ese montaje puede ejecutarse aquí.

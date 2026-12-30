@@ -42,7 +42,8 @@ import temporaryDirectories.systemTemporaryDirectory
 
 import filesystemBackends.javaBaseFilesystem
 
-object Tests extends Suite("watch", m"Surveillance tests") uses surveillance.Watcher:
+object Tests extends Suite("watch", m"Surveillance tests")
+uses surveillance.Watcher, soundness.watchers:
   def run(): Unit =
     test(m"Watching a path beneath a nonexistent directory raises a Watch.Error"):
       val target: Path on Local = % / "surveillance-nonexistent-parent-9d3f17" / "child"
@@ -83,7 +84,7 @@ object Tests extends Suite("watch", m"Surveillance tests") uses surveillance.Wat
             case NewFile(_, file) => file == leaf
             case _                => false
 
-    . assert(_ == true)
+    . check(_ == true)
 
     test(m"A batch reports each affected path once"):
       val batch = Watch.Batch(List(NewFile(t"/x", t"a"), Modify(t"/x", t"a"), NewFile(t"/x", t"b")))

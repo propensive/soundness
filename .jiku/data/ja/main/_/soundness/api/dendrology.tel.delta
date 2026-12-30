@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]` は `List[Tile]` と型 `line` のノードのラベルを一つの描画された行にするもので、`TreeDiagram#render` と `#flow` がスコープから取るものである。
++         行の型でパラメーター化されているので、図は `Text` にもスタイル付きの端末出力にも同じように描画できる。
++         `TextualStyle` は、四つの短いテキストから任意の `Textual` な行の型に対してこれを実装する。新しいスタイルに必要なのはそれだけである。`treeStyles` パッケージには既製のものが三つある。
++         図の `Printable` インスタンスはスコープからスタイルを見つける。
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]` は、行の `List[Tile]` とノードのラベルを型 `line` の一つの描画された行にするもので、`DagDiagram#render` がスコープから取るものである。
++         `TextualStyle` は、八つのテキストから任意の `Textual` な行の型に対してこれを実装する。`dagStyles` パッケージには罫線文字のものと ASCII のものがある。
++         図の `Printable` インスタンスはスコープからそれを見つける。
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]` は、行の `List[DagDiagram.Tile]`、特定の列に描くグリフ、各列の幅、省略可能なラベルを型 `line` の一つの描画された行にし、列の大きさを合わせられるようにグリフの表示幅を測る。
++         `TextualStyle` は、十四のテキストから任意の `Textual` な行の型に対してこれを実装する。`laneDagStyles` パッケージには罫線文字のものと ASCII のものがある。
++         図の `Printable` インスタンスはスコープからそれを見つける。

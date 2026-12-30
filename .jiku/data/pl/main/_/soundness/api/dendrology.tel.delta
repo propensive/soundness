@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]` zamienia `List[Tile]` i etykietę węzła typu `line` w jedną wyrenderowaną
++         linię i jest tym, co `TreeDiagram#render` oraz `#flow` biorą z zasięgu. Jest
++         sparametryzowana typem linii, więc diagram może renderować zarówno do `Text`, jak i do
++         stylizowanego wyjścia terminala. `TextualStyle` implementuje ją dla dowolnego typu linii
++         `Textual` z czterech krótkich fragmentów tekstu, czyli wszystkiego, czego potrzebuje nowy
++         styl; pakiet `treeStyles` zawiera trzy gotowe. Instancja
++         `Printable` diagramu znajduje styl w zasięgu.
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]` zamienia `List[Tile]` linii i etykietę węzła w jedną wyrenderowaną linię
++         typu `line` i jest tym, co `DagDiagram#render` bierze z zasięgu. `TextualStyle`
++         implementuje ją dla dowolnego typu linii `Textual` z ośmiu fragmentów tekstu; pakiet
++         `dagStyles` zawiera styl ze znakami ramek i styl ASCII. Instancja
++         `Printable` diagramu znajduje ją w zasięgu.
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]` zamienia `List[DagDiagram.Tile]` wiersza, glify do narysowania w
++         określonych kolumnach, szerokość każdej kolumny i opcjonalną etykietę w jedną
++         wyrenderowaną linię typu `line`, a także mierzy szerokość wyświetlania glifu, aby kolumny
++         można było dopasować rozmiarem. `TextualStyle` implementuje ją dla dowolnego typu linii
++         `Textual` z czternastu fragmentów tekstu; pakiet `laneDagStyles` zawiera styl ze znakami
++         ramek i styl ASCII. Instancje `Printable` diagramów znajdują ją w zasięgu.

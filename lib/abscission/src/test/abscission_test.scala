@@ -82,7 +82,7 @@ object Worlds:
       Universal.cast[Runnable](globe).run()
       java.lang.System.getProperty("abscission.globe").nn
 
-class Worlds(scratch: Path on Local):
+class Worlds(scratch: Path on Local) uses soundness.threads:
   import Worlds.*
 
   private def directory(name: Text): Path on Local =
@@ -135,7 +135,7 @@ object Tests extends Suite("shrinking", m"Abscission Tests"):
 
   // Every test reads a world from the scratch directory, so each is a `check`, run where it
   // stands, rather than an `assert`, which a parallel runner may defer beyond the loan.
-  private def suites(worlds: Worlds): Unit =
+  private def suites(worlds: Worlds^): Unit =
     suite(m"A closed world"):
       test(m"the classpath is shrunk without problems"):
         worlds.plain.report.problems.map(_.tt).to(List)

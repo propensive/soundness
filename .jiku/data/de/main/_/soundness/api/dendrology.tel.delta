@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]` macht aus einer `List[Tile]` und der Beschriftung eines Knotens vom Typ
++         `line` eine dargestellte Zeile und ist das, was `TreeDiagram#render` und `#flow` aus dem
++         Geltungsbereich nehmen. Sie ist mit dem Zeilentyp parametrisiert, sodass ein Diagramm
++         gleichermaßen in `Text` oder in gestaltete Terminalausgabe dargestellt werden kann.
++         `TextualStyle` implementiert sie für jeden `Textual`-Zeilentyp aus vier kurzen
++         Textstücken, was alles ist, was ein neuer Stil braucht; das Paket `treeStyles` hat drei
++         fertige. Die `Printable`-Instanz eines Diagramms findet einen Stil im Geltungsbereich.
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]` macht aus der `List[Tile]` einer Zeile und der Beschriftung eines Knotens
++         eine dargestellte Zeile vom Typ `line` und ist das, was `DagDiagram#render` aus dem
++         Geltungsbereich nimmt. `TextualStyle` implementiert sie für jeden `Textual`-Zeilentyp aus
++         acht Textstücken; das Paket `dagStyles` hat einen mit Rahmenzeichen und einen in ASCII.
++         Die `Printable`-Instanz des Diagramms findet sie im Geltungsbereich.
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]` macht aus der `List[DagDiagram.Tile]` einer Zeile, den an bestimmten
++         Spalten zu zeichnenden Glyphen, der Breite jeder Spalte und einer optionalen Beschriftung
++         eine dargestellte Zeile vom Typ `line` und misst die Anzeigebreite einer Glyphe, damit
++         die Spalten passend bemessen werden können. `TextualStyle` implementiert sie für jeden
++         `Textual`-Zeilentyp aus vierzehn Textstücken; das Paket `laneDagStyles` hat einen mit
++         Rahmenzeichen und einen in ASCII. Die `Printable`-Instanzen der Diagramme finden sie im
++         Geltungsbereich.

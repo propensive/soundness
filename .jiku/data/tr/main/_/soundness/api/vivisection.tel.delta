@@ -1,0 +1,139 @@
+jiku 2 language
+
+@ 0 6 0 147799587a8706bc0adbd8f591653f62
++         Bir işleyici dağıtıcı görevinde çalışır ve ödünç aldığı `Halt`, dağıtıcının sağladığı taktiği
++         taşır; bu yüzden bir işleyicinin kendine ait bir hata yeteneğine ihtiyacı yoktur; bir işleyici içindeki
++         başarısızlık oturumun iş parçacığına iletilmez, dağıtıcı tarafından yutulur.
++     entry #reason   eylemin neden başarısız olduğu, bir `Debugger.Error.Reason` olarak
++     entry #detail   hangi komutun ya da adımın başarısız olduğu, metin olarak
++     entry .Reason   yayımlanmış adlarıyla JDWP hata kodları, artı `Disconnected`, `Uncompilable` ve `Other`
+
+@ 0 3 0 0f2dde27d74d278e0ba418d95b37edee
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  VM tarafından değil, bu kütüphane tarafından bildirilir: kopan bir bağlantı ya da hiç ayağa kalkmayan bir başlatma
++           row  `Uncompilable`  −2  _the expression could not be compiled_  VM tarafından değil, bir `Evaluator` tarafından bildirilir: ayrıntı, derleyicinin ifade hakkında söylediğidir
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  VM'nin gönderdiği ve burada adlandırılmamış herhangi bir numara; böylece kod çözme onu asla kaybetmez
+
+@ 0 3 0 0569764db8ae53521e76d83797497935
++       entry #number   JDWP hata kodu; `Disconnected` için −1 ya da `Uncompilable` için −2
++       entry .apply   `Reason(code)`: bir JDWP hata kodunun nedeni; tanınmayan biri için `Other(code)`
++     entry .communicable   her nedeni bir ileti olarak gösterir: _the thread was not suspended_ ve benzerleri
+
+@ 0 22 0 0540b35395255b8801869e537b58a2b2
++         - `breakpoint(location, policy)`, bir `Jdwp.Location`'da bir `Jdwp.SuspendPolicy` ile
++           (varsayılan olarak `All`) ham bir kesme noktası kurar ve `Debug#clear` ile kullanılan
++           istek kimliğini döndürür. Her isabet `Debug#events`'e bir `Jdwp.Event.Breakpoint` olarak gelir, politikanın
++           dediği gibi askıya alır ve sürdürmeyi çağıran yapar.
++         - `breakpoint(location)(handler)`, isabetleri dağıtıcıda `handler`'ı çalıştıran
++           çözümlenmiş bir konumda bir kesme noktası kurar ve bir `Breakpoint` döndürür.
++         - `breakpoint(source, line)(handler)` ve `breakpoint(source, line, bound)(handler)`
++           kaynak dosyası adı ve satıra göre bir kesme noktası kurar: konumun çözümlendiği her yüklü sınıfta
++           hemen, sonradan da hazırlandıkça eşleşen her sınıfta bağlanır; böylece sınıf yüklenmeden
++           önce yerleştirilebilir — bir ön ucun kullandığı başlatma sırası budur. Hazırlanmada bağlanma,
++           yükleyen iş parçacığı askıdayken, yürütme satıra ulaşabilmeden kesinlikle önce gerçekleşir
++           ve konumun inline edilmiş kopyaları sınıfın SMAP'i aracılığıyla bulunur; böylece
++           inline edilmiş kod üzerindeki bir kesme noktası, kodun yazıldığı yerde isabet eder. `bound`
++           her başarılı bağlanmada çağrılır; bir ön uç, doğrulanmamış bir kesme noktasının
++           gerçek hale geldiğini bu şekilde öğrenir. Bir `SourceBreakpoint` döndürür. `breakpoint(source, line,
++           within, bound)(handler)` yalnızca `within` paketinin ya da onun içindeki bir paketin
++           sınıflarında bağlanır; bu da aynı adı taşıyan iki dosyayı birbirinden ayırır.
++         - `breakpoint(className, method)(handler)` ve `bound` biçimi, adlandırılmış *çalışma zamanı* sınıfında
++           o adı taşıyan her metodun girişinde (bir `object`'in metotları `$` sonekli
++           sınıfında yaşar), her aşırı yükleme dahil, bir kesme noktası kurar; kaynak biçimi gibi
++           hemen ya da hazırlanmada bağlanır. Yürütülebilir satır bilgisi olmayan metotlar (abstract, native)
++           atlanır.
+
+@ 0 36 0 0af17584d14d44bd18952103fb84cba8
++   entry #logpoint   bir ileti günlüğe yazan ve hemen sürdüren bir kesme noktası
++       `logpoint(location)(message)`, işleyicisi `info` düzeyinde
++       `Debug.Event.Logpoint(message)` yazıp dönen bir kesme noktası kurar; böylece program işleyicinin kendisi
++       dışında asla duraklatılmaz. `message`, kapsamda `Halt` varken değerlendirilir; böylece
++       durdurulan çerçevenin değişkenlerini okuyabilir. Taktiğin yanı sıra kapsamda bir
++       `Debug.Event is Loggable` da gerektirir.
++   entry .enclosure   bir kaynak dosyanın tanımlarının içinde bulunduğu paket, metninden okunur
++       Dosyanın ilk `package` yan tümcelerinin adları, birleştirilmiş olarak: `package lear` ve ardından
++       `package heath:`, `lear.heath`'tir. Onlardan önceki yorumlar atlanır, bir `package object`
++       bunlardan sayılmaz ve hiçbir yan tümceyle başlamayan bir dosya için `Unset` olur. Bir sınıf yalnızca
++       derlendiği dosyanın adını kaydeder; bu yüzden bir `Storm.scala`'nın sınıflarını bir
++       başkasınınkilerden ayıran budur; `Debug#breakpoint` bunu `within` olarak alır.
++   entry .encloses   bir JNI imzasının sınıfının bir pakette ya da onun içindeki bir pakette olup olmadığı
++       `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` `true`'dur; `lear.heath.night`'ın bir
++       sınıfı için de öyledir, çünkü bir dosya ilk yan tümcelerinden sonra başka paketler açabilir.
++   entry #locate   bir kaynak satırının, yüklü sınıflar genelinde şu anda çözümlendiği yürütülebilir konumlar
++       `source`'tan derlenmiş, her yüklü sınıfın satır tablosu `line`'ı kapsayan her metodu,
++       her sınıfın SMAP'i aracılığıyla bulunan inline edilmiş kopyalar dahil. Dosyanın adını taşıyan sınıflar
++       önce denenir; böylece yaygın durum bir avuç gidiş dönüşe mal olur; kalan yüklü sınıfların
++       taranması — dizi türleri ve platformun kendi sınıfları atlanarak — onu destekler. Henüz
++       yüklenmemiş sınıflar bulunmaz: `Debug#breakpoint`'in kaynak biçimi onları hazırlanmalarına erteler.
++       Bir iş parçacığı bir `ClassPrepare` olayında askıdayken güvenli değildir: `Debug#locateIn` kullanılmalıdır.
++       Üçüncü bir argüman olan `within` ile, yalnızca o paketin ya da onun içindeki bir paketin
++       sınıfları kaynağa ait sayılır: `Debug.enclosure` onu dosyanın metninden verir.
++   entry #locateIn   bir kaynak satırının tek bir referans türü içinde çözümlendiği yürütülebilir konumlar
++       `Debug#locate` gibi, ancak tek sınıf `cls` için (`Jdwp.TypeTag`'i ile): `source`'tan derlenmiş,
++       satır tablosu `line`'ı kapsayan her metot, artı SMAP'inin kaydettiği konumun her inline edilmiş
++       kopyası; metot ve bayt kodu indeksine göre tekilleştirilir. VM'nin sınıflarını asla
++       numaralandırmaz; bu yüzden bir `ClassPrepared` olayının işleyicisinden çağrılması güvenlidir; orada bütün VM'yi
++       tarayan bir arama, askıdaki iş parçacığının tuttuğu sınıf yükleme kilidine karşı kilitlenebilir.
++   entry .Handler   bir kesme noktası ya da adım işleyicisinin türü: `(halt: Halt^) ?=> Unit`
++       Ödünç verilen bir `Halt` üzerinde, bir isabet sahiplenildiğinde dağıtıcı görevinde çalışan bir bağlam fonksiyonu.
++       Halt, dağıtıcının sağladığı taktiği taşır; bu yüzden bir işleyicinin kendine ait bir hata
++       yeteneğine ihtiyacı yoktur; `stop ?=> …` olarak yazılır, çünkü doğal ad olan `halt`
++       fulminate'e aittir.
++   entry .Console   başlatılmış bir hata ayıklanan programın standart çıktısı, standart hatası ve çıkış durumu
+
+@ 0 12 0 12cd883a199f0a3d030cca17fe93a025
++ entry .evaluator   hata ayıklanan programın sınıf yolu üzerinde bir derleyici oturumu açar ve bir duruşta bir `Evaluator` ödünç verir
++     `vivisection.eval` içinde, `Halt` üzerinde bir genişletme. `stop.evaluator(classpath) { eval ?=> … }`,
++     iş parçacığının durduğu çerçevede; `stop.evaluator(classpath, depth)` ise ondan `depth` çerçeve
++     dışarıdaki çerçevede değerlendirir: 1, onu çağırandır. Derlenmeyen bir ifade,
++     nedeni `Uncompilable`, ayrıntısı da derleyicinin söylediği olan bir `Debugger.Error`
++     bildirir. Bu genişletme,
++     hata ayıklanan programın başlatıldığı `LocalClasspath` üzerinde sıcak bir `Scalac[3.9]` oturumu başlatır
++     (`-experimental` ile, çünkü hata ayıklanan programın kendi türleri ve `Inspectable` deneysel özellikler kullanır),
++     onun üzerinde bir `Purview` kurar ve blok için bir `Evaluator` ödünç verir. Oturum
++     ve değerlendirici blokla birlikte ölür ve hiçbiri, halt'ı ödünç veren duruştan uzun
++     yaşayamaz. Bir `Monitor`, bir `System`, bir `Compiler.Event is Loggable` ve
++     `Async.Error`, `Compiler.Error` ile `Debugger.Error` için taktikler gerektirir.
+
+@ 0 16 0 169dc0a8cb5a72c2141d67335083e771
++         Configuration-done, fonksiyon, veri ve istisna kesme noktaları, `setVariable`,
++         `setExpression`, `exceptionInfo`, `restartFrame`, tamamlamalar (`.` ile tetiklenen) ve
++         üzerine gelme için değerlendirme; hepsi varsayılan olarak `true`; bulunmayan bir bayrak false olarak okunur.
++     entry #supportsConfigurationDoneRequest   istemcinin kesme noktalarından sonra `configurationDone` göndermesi gerektiği
++     entry #supportsFunctionBreakpoints   `setFunctionBreakpoints` işlenir
++     entry #supportsDataBreakpoints   `dataBreakpointInfo` ve `setDataBreakpoints` işlenir
++     entry #supportsSetVariable   `setVariable` işlenir
++     entry #supportsSetExpression   `setExpression` işlenir
++     entry #supportsExceptionInfoRequest   `exceptionInfo` işlenir
++     entry #supportsRestartFrame   `restartFrame` işlenir
++     entry #supportsCompletionsRequest   `completions` işlenir
++     entry #supportsEvaluateForHovers   `hover` bağlamıyla `evaluate` işlenir
++     entry #completionTriggerCharacters   tamamlamayı tetikleyen karakterler: `.`
++     entry #exceptionBreakpointFilters   sunulan süzgeçler: `Dap.exceptionFilters`
++     entry .encodable   yetenekleri JSON'a yazar
++   entry .LaunchArguments   bir `launch` isteğinin argümanları: bir ana sınıf, bir sınıf yolu ve bir JVM'in başlatıldığı diğer her şey
+
+@ 0 24 0 0f64d578f7c40c54003b47ade7ee17af
++         Belirtime göre bağdaştırıcı tanımlıdır. Bağdaştırıcı `java <jvmOptions>
++         -classpath <classpath> <mainClass> <arguments>` komutunu ajan boş bir portta olacak,
++         başlangıçta askıya alınmış, `directory` içinde ve `environment` kendi ortamına eklenmiş olarak başlatır.
++     entry #mainClass   `main`'i çalıştırılacak sınıf
++     entry #classpath   `java.class.path` metni olarak sınıf yolu
++     entry #jvmOptions   JVM için seçenekler, sınıf yolundan önce
++     entry #arguments   programın argümanları, ana sınıftan sonra
++     entry #directory   programın başladığı dizin; ayarlanmamışsa bağdaştırıcının kendi dizini
++     entry #environment   program için bağdaştırıcının ortamına eklenen değişkenler
++     entry .decodable   argümanları JSON'dan okur
++   entry .AttachArguments   bir `attach` isteğinin argümanları: bir port ve isteğe bağlı olarak bir ana makine adı ile bir sınıf yolu
++     entry #port   VM'nin ajanının dinlediği port
++     entry #hostName   ana makine; varsayılan olarak `localhost`
++     entry #classpath   bağlanılan programın sınıf yolu; o olmadan hiçbir şey değerlendirilemez ya da tamamlanamaz
++     entry .decodable   argümanları JSON'dan okur
++   entry .Source   bir kaynak referansı: bir ad ve bir yol, ikisi de isteğe bağlı
++     entry #name   dosyanın temel adı
++     entry #path   dosyanın yolu
++     entry .decodable   bir kaynağı JSON'dan okur
++     entry .encodable   bir kaynağı JSON'a yazar
++   entry .SourceBreakpointSpec   istenen tek bir kaynak kesme noktası: satırı
++     entry #line   birden başlayan satır
++     entry .decodable   bir belirtimi JSON'dan okur
++   entry .SetBreakpointsArguments   bir `setBreakpoints` isteği: kaynak ve onda istenen her kesme noktası

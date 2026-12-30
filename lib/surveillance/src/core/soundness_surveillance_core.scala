@@ -32,7 +32,15 @@
                                                                                                   */
 package soundness
 
-export surveillance.{JavaBaseWatcher, PollingWatcher, Watch, watch, Watcher}
+export surveillance.{PollingWatcher, Watch, watch}
 
-package watchers:
+// `Watcher` is exported as its type alone, and `JavaBaseWatcher` not at all: the one is a
+// capability and the other's companion retains it, and a forwarder to either would be a
+// top-level definition which retains a capability. They are `surveillance.Watcher` and
+// `surveillance.JavaBaseWatcher`; a watcher is chosen by importing one from `watchers`.
+type Watcher = surveillance.Watcher
+
+// An object, not a `package`, for the same reason: its forwarders retain
+// `surveillance.watchers`, which only an object can declare that it uses.
+object watchers uses surveillance.watchers:
   export surveillance.watchers.{javaBaseWatcher, polling}

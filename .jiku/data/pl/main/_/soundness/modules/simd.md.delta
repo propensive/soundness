@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 130a46c00da0cdf61352768c7a50b42d
++ Okno nie musi składać się z bajtów ani obejmować całej swojej tablicy. `Region.spanning` tworzy
++ okno z tablicy dowolnego typu prostego, a z jej odcinka – jeśli poda się przesunięcia, od którego
++ odcinek się zaczyna i przed którym się kończy; `Slate.spanning` robi to samo z tablicą, do której
++ wolno zapisywać. Przesunięcia leżące poza tablicą są sprowadzane do jej granic. Wiersz tabeli
++ liczb przechowywanej jako jedna tablica, po cztery w wierszu, odczytuje się tak:
+
+% 0 2 0 1a376bc1b56f9227014c48b0a7fbfd5e
+
+% 0 3 0 1d0f6ed3b75c77c713c6fb9ca086bc10

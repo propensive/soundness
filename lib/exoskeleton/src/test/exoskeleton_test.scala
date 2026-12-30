@@ -64,7 +64,7 @@ import filesystemBackends.javaBaseFilesystem
 object CannotConnect extends Status(1, t"the server could not be reached")
 object BadConfig extends Status(2, t"the configuration file was invalid")
 
-object Tests extends Suite("cli", m"Exoskeleton Tests"):
+object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
   def run(): Unit =
     supervise:
       val greeting: Text = "hello"
@@ -681,7 +681,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
         clients.each(_.join())
         Cli.done()
         supervise(Cli.await()).size
-      . assert(_ == 4000)
+      . check(_ == 4000)
 
       test(m"Help root lists visible subcommands"):
         HelpApp.tree.subcommands.map(_.command)
@@ -1048,7 +1048,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
               ( exitStatuses = List(Manpages.Manual.ExitStatus(1, t"could not reach the daemon")) )
 
           HelpApp.tree.roff(using overridden).serialize
-        . assert: page =>
+        . check: page =>
             page.contains(t"could not reach the daemon")
               && !page.contains(t"the server could not be reached")
 

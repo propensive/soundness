@@ -966,7 +966,7 @@ object internal:
           // which is their union.
           ' {
               $ {
-                  serialize(xml).absolve match
+                  serialize(xml) match
                     case one :: Nil =>
                       one.narrow[Xml].expr
 

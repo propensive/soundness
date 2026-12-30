@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 3 0 00e727168546972700e6a18df1c27165
++       Jego `#promise` rozstrzyga się po zakończeniu zasięgu, `#attend` na to czeka, a
++       `#cancel` go anuluje. Jest `Resultant`: jego typ `Result` to to, co daje
++       zasięg (`Unit` dla korzenia).
+
+@ 0 4 0 009805dacbb7d9ce1408df5806a00100
++       `Threading` wydaje `Supervisor`, na którym blok `supervise` zakorzenia swoje drzewo, i
++       wybiera się go, importując po nazwie jeden z givenów z `threads`. Jest zdolnością
++       `Durable`, ponieważ wydaje zdolność, i przywołuje się go jako `summon[Threading]`.
++   entry #supervisor   nadzorca, na którym zakorzenia się zasięg
+
+@ 0 1 0 08a4f8c3ade057140ef05936c07c74c0
++ entry .Heap   sterta JVM jako zajęte bajty i największy rozmiar, do jakiego może urosnąć
+
+@ 0 4 0 1d5858dfee5f88540fceacecbfb30423
++       W `parasite.jvm`. `Heap.used` sumuje zajęte bajty każdej puli pamięci sterty raportowanej
++       przez beany zarządzania JVM. `Heap.limit` to największy rozmiar, do jakiego sterta może
++       urosnąć, czyli to, co ustawia `-Xmx`.
++   entry .used   bajty obecnie zajęte we wszystkich pulach pamięci sterty
+
+@ 0 1 0 051577a03bd0d8ca0f3d1de814802bce
++   entry .limit   największa ilość pamięci, do jakiej sterta może urosnąć, lub `Unset`, gdy maszyna wirtualna nie ustawia limitu

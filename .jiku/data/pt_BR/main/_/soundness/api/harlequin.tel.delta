@@ -1,0 +1,222 @@
+jiku 2 language
+
+@ 0 50 0 089893f52f14e49703f4f52c6f5379eb
++       O pipeline tokenizado é executado com o `-source future` do compilador e sem classpath, de
++       modo que não precisa de nada além do texto; um `Highlight` é um parâmetro contextual, e
++       `Highlight.default` (tokenizado) é usado quando nenhum é importado.
++   entry .tokenized   realça um código-fonte a partir de uma árvore sintática que o chamador já tem
++       `SourceCode.tokenized(source, untyped)(using Context)` é o que
++       `Highlight.Depth.Tokenized` dá para o Scala em `source`, um `SourceFile` do compilador,
++       mas a árvore é a do chamador: `untyped` é a árvore que o parser fez desse código-fonte,
++       como um plugin do compilador ou um servidor de linguagem a tem, e ele não é analisado
++       de novo. O contexto é o do compilador, sob o qual o código-fonte é escaneado. Não há
++       diagnósticos nem conclusões.
++   entry .typechecked   realça um código-fonte a partir da árvore sintática e da árvore tipada que o chamador tem
++       `SourceCode.typechecked(source, untyped, typed)(using Context)` é o que
++       `Highlight.Depth.Typechecked` dá, e nenhum compilador é executado para produzi-lo:
++       `typed` é a árvore que o typer do chamador fez de `source`, lida sob o contexto em que
++       foi tipada, ou um filho dele. Cada token tem o seu tipo, a sua elaboração, e a espécie e
++       as qualidades que o typer conhece. Os diagnósticos e as conclusões são do chamador, e
++       ficam vazios.
++   entry #language   a linguagem em que o código-fonte foi realçado: `Scala` ou `Java`
++   entry #offset   o número da primeira linha: `1` para um texto inteiro, ou a primeira linha de um fragmento
++       Os números de linha são o que o renderizador de terminal numerado imprime e o que
++       `#apply`, `#extract` e `#fragment` recebem.
++   entry #lines   as linhas, cada uma uma `List[Token]` que cobre exatamente o texto da linha
++       Um `Array[List[Token]]`, indexado a partir de zero; `#apply` o indexa, em vez disso, pelo
++       número da linha. As quebras de linha não são tokens, de modo que os textos dos tokens de
++       uma linha, juntos, são a linha.
++   entry #focus   um trecho de interesse, se houver, que o renderizador numerado marca
++       `Unset`, a menos que definido por `#extract` ou `#fragment`.
++       `syntaxHighlighting.numberedTeletypeable` desenha um acento circunflexo (`╱╲`) ou um
++       sublinhado (`‾‾‾`) abaixo de um foco de uma linha só, e um `║` na margem das linhas que
++       um foco de várias linhas cobre.
++   entry #diagnostics   os diagnósticos do compilador, vazios em `Highlight.Depth.Tokenized`
++       Cada `Diagnostic` tem um `Span` em modo de offset dentro do texto, sua mensagem e sua
++       `Diagnostic.Importance`. Em `Highlight.Depth.Typechecked`, são os do frontend; em
++       `Highlight.Depth.Compiled`, também os das fases posteriores.
++   entry #completions   as conclusões no cursor, ou `Unset` se nenhum cursor foi dado
++       Um `Completions` é o trecho de texto que uma conclusão escolhida substitui e seus itens
++       `Completion`. Com um cursor, as conclusões de palavras-chave são sempre oferecidas, em
++       qualquer profundidade, a partir da árvore de padrões do prophesy sobre os tokens antes do
++       cursor; com um compilador no escopo, as próprias conclusões do compilador — membros,
++       nomes no escopo, tipos em uma posição de tipo, e os membros de um receptor `Dynamic`
++       obtidos de seu objeto companheiro `Completable` — são incorporadas. Veja `Scala` para
++       exemplos.
++   entry #lastLine   o número da última linha: `offset + lines.length - 1`
++   entry #apply   os tokens de uma linha, pelo seu número
++       `code(n)` é a linha de número `n`, contando a partir de `#offset`, de modo que
++       `code(code.offset)` é a primeira linha e `code(code.lastLine)` a última. Um número fora
++       desse intervalo é um erro.
++   entry #extract   as linhas em torno de um trecho, como um fragmento com foco nele
++       Recebe um `Span` em modo de linha (como um `Token#span`) e dá o `#fragment` de sua primeira
++       linha até uma depois da última (duas depois, para um trecho de várias linhas), com o
++       trecho como `#focus`, de modo que um diagnóstico ou um token pode ser mostrado em
++       contexto.
++   entry #fragment   as linhas de um número a outro, como um `SourceCode` próprio
++       `code.fragment(startLine, endLine, focus)` mantém as linhas numeradas de `startLine` a
++       `endLine`, inclusive, com `#offset` definido como `startLine` para que seus números sejam
++       preservados, e `focus` como o novo `#focus`. Os diagnósticos e as conclusões não são
++       levados.
+
+@ 0 1 0 141278f0c8baf6951dfbc834d8dd44a8
++   entry .Token   um token de código-fonte realçado: seu texto, acento, posição, papel, espécie e tipo
+
+@ 0 6 0 1ab362d56919fe5302e05f181ca0621d
++         Um token é a unidade de que um `SourceCode` é feito: um pedaço de `#text` que nunca
++         contém uma quebra de linha, o `#accent` que o classifica, um `#span` que o localiza e,
++         para um identificador de termo ou de tipo, seu `#role` como vinculação ou uso, a
++         `#sort` (espécie) da coisa que ele nomeia e as `#qualities` que ela tem. Na
++         profundidade verificada por tipos ou compilada, um identificador que o typer resolveu
++         também tem um `#meta`, que contém seu tipo como uma `Syntax` do stenography e, em um
++         token chamado, o que o typer elaborou na chamada.
+
+% 0 2 0 122616bcd069bc1f0e4a285a16dcaf60
+
+@ 0 3 0 19f6921b91f462bc118afac72f7301f0
++         Dois tokens são iguais quando todos os sete campos são, que é como `Token.Newline` é
++         encontrado em um stream. Um token é `Showable` apenas como seu texto, que é o que uma
++         listagem renderizada precisa, e `Inspectable` com todos os campos.
+
+% 0 2 0 09d29b69fe95abf30b357497b32d7576
+
+@ 0 12 0 16cd444b049b1d500b01b6c1c449355c
++     entry .Newline   o token que separa as linhas enquanto um código-fonte está sendo montado
++         `Token("\n", SourceCode.Accent.Unparsed)`. Ele nunca aparece nas linhas de um `SourceCode`
++         terminado, que são divididas nele.
++     entry .showable   um token é exibido como seu texto
++     entry .inspectable   um token é inspecionado com todos os campos, em forma de produto
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`.
++         Um `#meta` presente é mostrado como `｢Meta｣` sem seu tipo, já que renderizar uma
++         `Syntax` precisa de um contexto `Syntax.Imports` que a inspeção não pode fornecer; um
++         papel presente, como `｢Binding｣` ou `｢Usage｣`, uma espécie presente, como `｢Val｣`, e as
++         qualidades, como os seus nomes na ordem em que `Token.Quality` as declara,
++         `｢Erased, Local｣`.
++     entry .Meta   o que o typer sabe sobre um token: seu tipo, e qualquer elaboração de sua chamada
+
+@ 0 21 0 09ffefbff193b8250e04b2b7f37b5125
++     entry #role   `Role.Binding`, `Role.Usage` ou `Role.Capture` para um identificador de termo ou de tipo, e `Unset` caso contrário
++         Decidido a partir da árvore sintática, de modo que está presente em toda profundidade: o
++         nome de um `val`, `def`, parâmetro, padrão ou definição de tipo é uma vinculação, um
++         identificador que se refere a um deles é um uso, e uma referência em um conjunto de
++         captura é uma captura. Palavras-chave, literais e pontuação não têm papel.
++     entry #sort   o que o nome é: um `Sort.Val`, um `Sort.Parameter`, um `Sort.Class`, …, e `Unset` caso contrário
++         Uma vinculação tem a sua espécie em toda profundidade, já que a árvore sintática diz o
++         que foi definido. Um uso só tem uma na profundidade verificada por tipos ou compilada,
++         em que o typer disse a que o nome se refere, e ela é então a espécie da sua vinculação.
++         Palavras-chave, literais, pontuação e nomes em um conjunto de captura não têm nenhuma.
++     entry #qualities   os modificadores com que o nome foi declarado, e onde ele está
++         Um `Set[Token.Quality]`, vazio para a maioria dos tokens. Uma vinculação tem o que foi
++         escrito na sua definição em toda profundidade; um uso tem as da sua vinculação na
++         profundidade verificada por tipos ou compilada, em que `Quality.Deprecated`,
++         `Quality.Library` e `Quality.Capability` também são encontradas. A própria palavra de
++         um modificador tem a qualidade que ela nomeia: o token `erased` tem `Quality.Erased`, e
++         `using` tem `Quality.Given`.
++     entry #length   o comprimento do texto do token
++     entry #snip   o token dividido em dois em um offset de caractere
++         `token.snip(point)` é o par de tokens com o texto antes de `point` e a partir dele, cada
++         um mantendo o acento, o meta, o trecho, o papel, a espécie e as qualidades do original.
++     entry .Role   se um token de termo ou de tipo vincula um nome, se refere a um ou nomeia uma captura
+
+@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
++     entry .Sort   o que um token de termo ou de tipo nomeia: um valor, um método, um parâmetro, uma classe, …
++       detail
++           O acento diz apenas se um nome é um termo ou um tipo, e o papel, se ele é vinculado
++           ou usado. A espécie diz o que ele é, para que um renderizador possa dar a um
++           parâmetro uma aparência e a um método outra.
+
+@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
++           | Espécie | O que é nomeado |
++           |------|---------------|
++           | `Package` | cada nome de uma cláusula `package` |
++           | `Class`, `Trait`, `Enum`, `Object` | uma classe, um trait, uma enumeração, um objeto |
++           | `EnumCase` | um caso de uma enumeração, em qualquer uma das suas formas |
++           | `Type`, `OpaqueType`, `TypeParameter` | um alias ou membro de tipo, um tipo opaco, um parâmetro de tipo |
++           | `Val`, `Var` | um valor ou uma variável, incluído um nome vinculado por um padrão |
++           | `Def` | um método |
++           | `Parameter` | um parâmetro de um método, de uma classe ou de uma função |
++           | `Given` | um given, seja ele um valor, um método ou um objeto |
++           | `Extension` | um método de uma `extension` |
+
+@ 0 2 0 13b49caf6c3439500be1ba0b56bb56cd
++           A espécie de uma vinculação é lida da árvore sintática, de modo que está presente em
++           `Highlight.Depth.Tokenized`, sem nenhuma execução do compilador:
+
+% 2 2 0 199b3d58aeb8435503c8cd277ad04b19
+
+% 0 4 0 1f8777f77d6173541a5e81c2079422ea
+
+@ 0 5 0 0c5e0bde72db0ee2071e317a0357212b
++           O último `blade` ali é um uso, e não tem espécie até que o typer diga a que ele se
++           refere: em `Highlight.Depth.Typechecked` ele também é `Sort.Parameter`. O typer apenas
++           refina: dá a um uso a espécie da sua vinculação, e só substitui a espécie de uma
++           vinculação por uma mais específica. Um nome que se refere ao companheiro que o
++           compilador criou para uma enumeração ou uma case class tem a espécie da classe.
+
+@ 0 3 0 04798721df00101016b604e3186e6ad5
++           Uma espécie é exibida como seu nome em minúsculas: `Sort.TypeParameter.show == t"typeparameter"`.
++       entry .showable   uma espécie é exibida como seu nome em minúsculas
++     entry .Quality   um modificador com que um nome foi declarado, ou um fato sobre onde ele está
+
+% 1 1 0 0ad0c3812f2edd481e3060519bfc8007
+
+@ 0 1 0 1121674cae051a63041b3196e7e3445b
++           Um nome tem qualquer número de qualidades, como `Token#qualities`:
+
+@ 0 1 0 036fa2c19a9ddf9a1a050eea39d6312a
++           | Qualidade | Quando um nome a tem |
+
+% 0 1 0 1f69e4dcbfba23a702048851f5dbe876
+
+@ 0 7 0 12df97db9e89468f13ca88441e1d367c
++           | `Lazy`, `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`, `Tracked`, `Consume`, `Update` | o modificador foi escrito na sua definição |
++           | `Into` | é uma classe ou um trait `into`, ou um parâmetro cujo tipo é `into[…]` |
++           | `Given` | é um given, ou um parâmetro de uma cláusula `using` |
++           | `Local` | é definido dentro de um bloco, e não é um parâmetro |
++           | `Deprecated` | a sua definição é anotada com `@deprecated` |
++           | `Library` | é definido fora do código-fonte que está sendo realçado |
++           | `Capability` | o seu tipo tem um conjunto de captura que foi escrito, ou é uma `caps.Capability` |
+
+@ 0 5 0 0149646b78554a2614e6b4c69b0b2dd8
++           As das quatro primeiras linhas são lidas da árvore sintática, e estão presentes em
++           uma vinculação em toda profundidade. O que o compilador acrescenta sem que tenha sido
++           escrito fica de fora: um objeto e um given não são `Lazy`, uma enumeração não é
++           `Abstract`, e um método `consume` não é um `Update`. As três últimas linhas precisam
++           do typer, que também dá a cada uso as qualidades da sua vinculação.
+
+@ 0 2 0 133cfcf4798df59d137f4078b7aa8298
++           A palavra de um modificador tem a qualidade que ela nomeia, de modo que um
++           renderizador pode distinguir `erased` de `private`:
+
+% 2 2 0 09fa9a477d28179d09370a0db92f5302
+
+% 0 4 0 1696398e953c2b510351fdd005cdb9d0
+
+@ 0 2 0 08c188faf37e3612082ee5afee4c9c7d
++           Uma qualidade é exibida como seu nome em minúsculas.
++       entry .showable   uma qualidade é exibida como seu nome em minúsculas
+
+@ 0 8 0 0c38ecd30db05ec51287faa2369df59a
++       O `Formattable` do punctuation por trás de `formattables.scalaFormattable` e
++       `formattables.javaFormattable`, em `harlequin.md`: um bloco cercado marcado com `scala` ou
++       `java` em um documento Markdown é realçado com `Scala.highlight` ou `Java.highlight` e
++       renderizado como `<div class="amok"><pre>…</pre></div>`, com cada linha um
++       `<span class="line">` e cada token um `<code>` cujas classes são seu acento, seu papel,
++       sua espécie e suas qualidades. Uma folha de estilos é a política de estilo para este
++       front-end: `.keyword` colore as palavras-chave, `.binding` pode pôr as vinculações em
++       itálico por cima da cor de seu acento, e `.parameter`, `.erased` ou `.deprecated` podem
++       marcar esses.
+
+% 0 2 0 099589fa7443e58a0cf33ef199f41b3e
+
+@ 0 10 0 1f7d8f6eebd40658004133118484b775
++   entry #lineClass   o given que permite `class="line"` e `class="amok"` nos elementos
++   entry #classes   as classes CSS de um token: seu acento, e seu papel, espécie e qualidades se ele os tiver
++       `classes(accent, role, sort, qualities)` é uma `ClassList` com o nome do acento em
++       minúsculas (`keyword`, `term`, `typal`, …) e, para um identificador de termo ou de tipo,
++       `binding`, `usage` ou `capture`, o da espécie (`parameter`, `enumcase`) e o de cada
++       qualidade (`erased`, `local`). `sort` e `qualities` podem ser omitidos.
++   entry #element   um token como `<code class="…">text</code>`
++       `element(token)` é o elemento `code` com as `#classes` do token como seu atributo de
++       classe e o texto dele como seu conteúdo; `element(accent, role, text)` cria um a partir
++       apenas de um acento e de um papel.

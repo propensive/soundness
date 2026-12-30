@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 5 0 0bfd3c6809f288ed09ed2523f06995cd
++ Ein `assert` oder ein `matches` kann später ausgeführt werden, als es geschrieben steht, daher muss der Rumpf seines
++ Tests pur sein: In einer Suite, die dem Capture-Checking unterliegt, darf er keine Capability verwenden, die
++ außerhalb von ihm erzeugt wurde, etwa einen `Monitor`, ein `Online` oder das `Threading`, das eine Task startet. Ein
++ Test, der eine braucht, endet mit `check`, das dort läuft, wo es geschrieben steht. Eine Suite, deren Tests Tasks
++ starten, sagt außerdem, welche Threads sie verwendet, als `object Tests extends Suite(…) uses soundness.threads`.
+
+@ 0 9 0 075c541b163ed67d028d96dba362bb98
++ Eine Plattform ist eine Achse wie jede andere. `Backend` hat einen Wert für jeden Ort, an dem der
++ Rumpf eines Benchmarks ausgeführt werden kann — `Jvm`, `Node`, `NodeWasm` (die WebAssembly-Engine
++ von Node), `Wasmtime` und `Native` (eine optimierte ausführbare Datei von Scala Native) —, und
++ ein Benchmark, der `over(Axis(Backend))` oder über `Axis(Backend)` und eine zweite Achse verteilt
++ ist, misst jede Zelle dort, wo ihre Plattform es sagt: auf der JVM des Geräts oder als Programm,
++ das [für diese Plattform gestagt](staging.md) und auf dieser Maschine ausgeführt wird. Der Rumpf
++ ist eine partielle Funktion seiner Koordinaten, sodass ein Fall, den es nur auf einer Plattform
++ gibt, etwa eine konkurrierende Bibliothek, die nur für die JVM gebaut wird, als Fall für diese
++ Plattform geschrieben wird und seine übrigen Zellen ausgelassen werden. Ebenso die einer
++ Plattform, deren Laufzeitumgebung nicht installiert ist.
+
+@ 0 2 0 083f11099775218314e88bb7c28d312f
++ Jeder Typ kann eine solche Achse sein: `Backend` ist eine, weil es eine `Venue`-Instanz hat, die
++ für jeden Wert sagt, welches Rig seine Zellen ausführt und ob dieses Rig hier laufen kann.

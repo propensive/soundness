@@ -1,7 +1,150 @@
 jiku 2 language
 
-!       entry #number   the JDWP error code, or −1 for `Disconnected`
+@ 0 1 0 08587674b35b6ba817ea19a52db763a3
++     entry .Reason
++       info
++           les codes d'erreur JDWP, sous leurs noms publiés, plus `Disconnected`, `Uncompilable`
++           et `Other`
+
+@ 0 31 0 190cebd3b73617320ada95c5aadbed31
++           column  Cas
++           column  Code
++           column  Message
++           column  Remarque
++           row  `InvalidThread`  10  _the thread identifier was invalid_
++           row  `InvalidThreadGroup`  11  _the thread-group identifier was invalid_
++           row  `ThreadNotSuspended`  13  _the thread was not suspended_
++           row  `ThreadSuspended`  14  _the thread was already suspended_
++           row  `InvalidObject`  20  _the object identifier was invalid_
++           row  `InvalidClass`  21  _the class identifier was invalid_
++           row  `ClassNotPrepared`  22  _the class had not been prepared_
++           row  `InvalidMethod`  23  _the method identifier was invalid_
++           row  `InvalidLocation`  24  _the location was invalid_
++           row  `InvalidField`  25  _the field identifier was invalid_
++           row  `InvalidFrame`  30  _the frame identifier was invalid_
++           row  `NoMoreFrames`  31  _there were no more frames on the stack_
++           row  `OpaqueFrame`  32  _the frame was opaque (native)_
++           row  `TypeMismatch`  34  _the value did not match the expected type_
++           row  `InvalidSlot`  35  _the local-variable slot was invalid_
++           row  `NotFound`  41  _the requested item was not found_
++           row  `NotImplemented`  99  _the VM does not implement this command_
++           row  `NullPointer`  100  _a null pointer was encountered_
++           row  `AbsentInformation`  101  _the debug information was absent_
++           row  `InvalidEventType`  102  _the event type was invalid_
++           row  `IllegalArgument`  103  _an argument was illegal_
++           row  `VmDead`  112  _the virtual machine had died_
++           row  `Internal`  113  _the virtual machine reported an internal error_
++           row  `AlreadyInvoking`  502  _a method was already being invoked on the thread_
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  levée par cette bibliothèque, non par la VM : une connexion perdue, ou un lancement qui n'a jamais abouti
++           row  `Uncompilable`  −2  _the expression could not be compiled_  levée par un `Evaluator`, non par la VM : le détail est ce que le compilateur a dit de l'expression
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  tout numéro envoyé par la VM qui n'est pas nommé ici, pour que le décodage ne le perde jamais
+
 @ 0 1 0 17c6365cdbabffbb0f5ef95a7286eae0
 +       entry #number
 +         info
-+             le code d'erreur JDWP, ou −1 pour `Disconnected`
++             le code d'erreur JDWP, −1 pour `Disconnected` ou −2 pour `Uncompilable`
+
+@ 0 22 0 0540b35395255b8801869e537b58a2b2
++         - `breakpoint(location, policy)` pose un point d'arrêt brut à une `Jdwp.Location` avec
++           une `Jdwp.SuspendPolicy` (`All` par défaut) et renvoie l'identifiant de requête, utilisé
++           avec `Debug#clear`. Chaque déclenchement arrive sur `Debug#events` sous forme de
++           `Jdwp.Event.Breakpoint`, en suspendant selon la politique, et l'appelant reprend.
++         - `breakpoint(location)(handler)` en pose un à un emplacement résolu dont les
++           déclenchements exécutent `handler` sur le répartiteur, et renvoie un `Breakpoint`.
++         - `breakpoint(source, line)(handler)` et `breakpoint(source, line, bound)(handler)` en
++           posent un par nom de fichier source et ligne : il se lie immédiatement dans chaque
++           classe chargée où la position se résout, puis dans chaque classe correspondante au
++           moment de sa préparation, si bien qu'on peut le placer avant le chargement de la classe
++           — l'ordre de lancement qu'utilise un frontend. La liaison à la préparation a lieu
++           pendant que le thread de chargement est suspendu, strictement avant que l'exécution
++           puisse atteindre la ligne, et les copies inlinées de la position sont trouvées grâce au
++           SMAP de la classe, si bien qu'un point d'arrêt sur du code inliné se déclenche là où le
++           code a été écrit. `bound` est appelé à chaque liaison réussie, ce qui permet à un
++           frontend d'apprendre qu'un point d'arrêt non vérifié est devenu réel. Renvoie un
++           `SourceBreakpoint`. `breakpoint(source, line, within, bound)(handler)` ne se lie que
++           dans les classes du package `within`, ou d'un package qu'il contient, ce qui distingue
++           deux fichiers de même nom.
++         - `breakpoint(className, method)(handler)` et la forme avec `bound` en posent un à
++           l'entrée de chaque méthode de ce nom sur la classe *d'exécution* nommée (les méthodes
++           d'un `object` vivent sur sa classe suffixée par `$`), toutes surcharges comprises, en se
++           liant immédiatement ou à la préparation comme la forme par source. Les méthodes sans
++           information de ligne exécutable (abstraites, natives) sont ignorées.
+
+@ 0 9 0 0e0accebb27b6b021e083cdcc3ef1dea
++   entry .enclosure
++     info
++         le package dans lequel se trouvent les définitions d'un fichier source, lu dans son texte
++     detail
++         Les noms des premières clauses `package` du fichier, joints : `package lear` suivi de
++         `package heath:` donne `lear.heath`. Les commentaires qui les précèdent sont ignorés, un
++         `package object` n'en est pas une, et un fichier qui ne commence par aucune clause a
++         `Unset`. Une classe n'enregistre que le nom du fichier à partir duquel elle a été
++         compilée ; c'est donc ce qui distingue les classes d'un `Storm.scala` de celles d'un
++         autre ; `Debug#breakpoint` le prend comme `within`.
++   entry .encloses
++     info
++         si une classe désignée par une signature JNI se trouve dans un package, ou dans un
++         package qu'il contient
++     detail
++         `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` vaut `true`, comme pour une
++         classe de `lear.heath.night`, puisqu'un fichier peut ouvrir d'autres packages après ses
++         premières clauses.
+
+@ 0 2 0 0b166d81dd4d37e60d475e172f7d85a0
++         Avec un troisième argument, `within`, seules les classes de ce package, ou d'un package
++         qu'il contient, relèvent de la source : `Debug.enclosure` le donne à partir du texte du
++         fichier.
+
+@ 0 11 0 140680fc71aaa9c81e43398dcc124609
++   detail
++       Une extension sur `Halt`, dans `vivisection.eval`.
++       `stop.evaluator(classpath) { eval ?=> … }` évalue dans le cadre où le thread s'est arrêté,
++       et `stop.evaluator(classpath, depth)` dans le cadre situé `depth` cadres plus loin : 1 est
++       son appelant. Une expression qui ne compile pas lève une `Debugger.Error` dont la raison
++       est `Uncompilable` et dont le détail est ce que le compilateur a dit. Elle démarre une
++       session `Scalac[3.9]` chaude (avec
++       `-experimental`, puisque les propres types du programme débogué et `Inspectable` utilisent
++       des fonctionnalités expérimentales) sur le `LocalClasspath` avec lequel le programme débogué
++       a été lancé, construit un `Purview` dessus, et prête un `Evaluator` au bloc. La session et
++       l'évaluateur meurent tous deux avec le bloc, et aucun ne peut survivre à l'arrêt qui a prêté
++       le halt. Il exige un `Monitor`, un `System`, un `Compiler.Event is Loggable`, et des
++       tactiques pour `Async.Error`, `Compiler.Error` et `Debugger.Error`.
+
+@ 0 1 0 10ec92fb842bb3c00849c904bda3e23c
++   entry .LaunchArguments
++     info
++         les arguments d'une requête `launch` : une classe principale, un classpath, et tout ce
++         avec quoi une JVM est par ailleurs démarrée
+
+@ 0 4 0 0aba446d4ef1fbf301d609a71c1981f3
++     detail
++         Définis par l'adaptateur selon la spécification. L'adaptateur lance `java <jvmOptions>
++         -classpath <classpath> <mainClass> <arguments>` avec l'agent sur un port libre, suspendu
++         au démarrage, dans `directory` et avec `environment` ajouté à son propre environnement.
+
+@ 0 4 0 17bb586b88b41f711f92e3bfd503547b
++     entry #jvmOptions
++       info
++           les options de la JVM, avant le classpath
++     entry #arguments
++       info
++           les arguments du programme, après la classe principale
++     entry #directory
++       info
++           le répertoire dans lequel le programme démarre ; celui de l'adaptateur s'il n'est pas
++           défini
++     entry #environment
++       info
++           les variables ajoutées à l'environnement de l'adaptateur pour le programme
+
+@ 0 1 0 090a793ce9735afe003ca4bb8fa8d1af
++   entry .AttachArguments
++     info
++         les arguments d'une requête `attach` : un port, et éventuellement un nom d'hôte et un
++         classpath
+
+@ 0 1 0 13aaae35f5663aac0052a68e0e30cf9e
++     entry #classpath
++       info
++           le classpath du programme auquel on s'attache, sans lequel rien ne peut être évalué ni
++           complété

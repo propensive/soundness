@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 17 0 047b89f5964815dc00d7ed9bcd9fb58e
++         멤버가 `#stdio` 하나인 트레이트입니다. `Stdio.provided` given은 `Provider^`가 스코프에
++         있는 곳이면 어디서든 순수한 `Stdio`를 소환할 수 있게 하며, CLI의 `execute` 블록 안의
++         `Out.println`이 호출의 스트림을 이름으로 지명하지 않고도 찾는 방식이 이것입니다.
++     entry #stdio   프로바이더의 표준 스트림
++   entry .provided   스코프에 있는 `Stdio.Provider`의 `Stdio`
++       탐색되는 타입의 컴패니언에 있는 조건부 given이므로 임포트가 필요 없습니다. 스코프에 있는
++       `Provider^`(호출과 같은 추적되는 케이퍼빌리티)가 순수한 값인 자신의 `stdio`를 내놓습니다.
++   entry .apply   JDK 스트림과 `Termcap`으로 `Stdio`를 만들며, `null`인 것은 음소거함
++       `Stdio(out, err, in, termcap)`: `null`인 출력은 `.MutePrintStream`으로 가고, `null`인
++       입력은 입력의 끝을 보고하는 `.MuteInputStream`으로 갑니다. 다섯 번째 인자
++       `errTermcap`은, 예컨대 한쪽은 터미널이고 다른 쪽은 파일인 경우처럼 표준 오류가 렌더링할
++       수 있는 것이 표준 출력과 다를 때 그것이 무엇인지 알려 줍니다.
++   entry .MuteOutputStream   모든 쓰기를 버리는 `OutputStream`
++   entry .MutePrintStream   `.MuteOutputStream` 위의 `PrintStream`: `null`인 `out`이나 `err`가 되는 것
++   entry .MuteInputStream   입력의 끝에 있는 `InputStream`: `read()`는 `-1`이고 읽을 수 있는 것이 없음
++   entry .Capture   JVM의 스트림이 캡처되는 동안 블록이 그 스트림으로 출력한 것과 블록의 결과
+
+@ 0 24 0 0460a467d17e21b80e68e370c2ae631f
++   entry #termcap   표준 출력 반대편 끝의 터미널이 렌더링할 수 있는 것
++   entry #errTermcap   표준 오류가 렌더링할 수 있는 것: `Stdio`가 달리 말하지 않으면 표준 출력의 `termcap`
++       `Out.print`가 `#termcap`에 맞추어 렌더링하듯 `Err.print`와 `Err.println`은 이것에 맞추어
++       렌더링하므로, 각 스트림은 그것이 가는 곳에 맞게 스타일이 입혀지고 줄바꿈됩니다.
++   entry #out   표준 출력, `PrintStream`으로
++   entry #err   표준 오류, `PrintStream`으로
++   entry #in   표준 입력, `InputStream`으로
++   entry #ready   블로킹 없이 `in`에서 문자를 읽을 수 있는지 여부
++       `in` 위의 공유 문자 리더를 참조하므로, 디코더 안에 이미 버퍼링된 문자도 셈에 들어갑니다.
++       원시 스트림에 대한 `available()` 검사는 이것을 놓칩니다.
++   entry #readChar   공유 리더에서 문자 하나를 읽거나, 입력의 끝에서 `-1`
++       터미널처럼 한 번에 한 문자씩 소비하는 쪽을 위한 `#ready`의 짝입니다. 리더는
++       `read(array: Array[Char])` 오버로드와 공유됩니다.
++   entry #readLine   공유 리더에서 줄바꿈을 뺀 한 줄을 읽거나, 입력의 끝에서 `Unset`
++       줄바꿈 너머로는 읽지 않으므로, 그 뒤에 오는 것은 줄이든 문자든 다음 읽기를 위해 그대로
++       남아 있습니다. 라인 피드 앞의 캐리지 리턴은 줄에 포함되지 않으며, 줄바꿈이 없는 마지막
++       줄도 하나의 줄입니다. 읽는 도중에 닫힌 입력은 끝난 것입니다.
++   entry #write   표준 출력에 바이트를 씀
++   entry #print   `out.print`처럼 표준 출력에 텍스트를 씀
++   entry #writeErr   표준 오류에 바이트를 씀
++   entry #printErr   표준 오류에 텍스트를 씀
++   entry #read   `in`에서 바이트 배열을, 또는 공유 리더에서 문자 배열을 채우고 그 개수를 반환함
++   entry #platform   이것들이 JVM 자체의 `System.out`, `System.in`, `System.err`인지 여부

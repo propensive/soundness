@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 7 0 1d495c67ef020ef30dceb1faf8cc7dc6
++       一つの事実 `#dereference` を持つコンテキスト値であり、エントリーを読んだりコピーしたりする操作が、これをバックエンドに渡す。
++       `filesystemOptions.dereferenceSymlinks` はリンクをたどり、`filesystemOptions.preserveSymlinks` はリンクを保つ。
++       これは関数ではなくトレイトなので、独自のインスタンスは `given DereferenceSymlinks: def dereference = …` として書く。
++       `entry()`、`copyTo`、`copyInto`、`moveTo`、`moveInto`、`symlinkInto`、`descendants`、`glob`、`hardLinks()`、`checksum` が必要とする。
++   entry #dereference   最後のシンボリックリンクをたどるなら `true`、リンクそのものに作用するなら `false`

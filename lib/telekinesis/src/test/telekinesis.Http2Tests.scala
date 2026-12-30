@@ -38,7 +38,7 @@ import soundness.*
 import strategies.throwUnsafely
 import Http2.{Client, Connection, ErrorCode, Frame, Setting, SettingId}
 
-object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
+object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses soundness.threads:
   def run(): Unit =
     def bytes(hex: Text): Data =
       Array.from(hex.s.grouped(2).map(Integer.parseInt(_, 16).toByte))
@@ -291,7 +291,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           val grpcStatus = stream.trailers.await().seek(_.name == t"grpc-status").let(_.value)
           server.cancel()
           (statusCode, bodyText, grpcStatus.or(t"?"))
-      . assert(_ == (200, true, t"0"))
+      . check(_ == (200, true, t"0"))
 
       test(m"the Http.Client given resolves and drives a request over h2c"):
         supervise:
@@ -321,7 +321,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
                   Iterator.empty[Data].stream)
 
           client.request(request, endpoint).status.code
-      . assert(_ == 200)
+      . check(_ == 200)
 
       test(m"the server role serves the client role over an in-memory pair"):
         supervise:
@@ -373,7 +373,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           server.close()
           body
 
-      . assert(_ == t"echo:GET:/hello")
+      . check(_ == t"echo:GET:/hello")
 
       test(m"the server role emits response trailers the client reads"):
         supervise:
@@ -412,7 +412,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           server.close()
           (body, grpcStatus.or(t"?"))
 
-      . assert(_ == (t"body", t"0"))
+      . check(_ == (t"body", t"0"))
 
       test(m"a flow window drains in bounded chunks and blocks until replenished"):
         supervise:
@@ -430,7 +430,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
 
           (a, b, c)
 
-      . assert(_ == (4, 6, 3))
+      . check(_ == (4, 6, 3))
 
       test(m"one release wakes every waiter parked on an empty window"):
         supervise:
@@ -446,7 +446,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           window.release(4)
           (first.await(), second.await())
 
-      . assert(_ == (2, 2))
+      . check(_ == (2, 2))
 
       test(m"a response larger than the connection window streams intact"):
         supervise:
@@ -487,7 +487,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           server.close()
           (received.length, received.to[List] == payload.to[List])
 
-      . assert(_ == (200000, true))
+      . check(_ == (200000, true))
 
       // Receive-side flow control: the client advertises a small window and
       // does not read the body, so the server's send side must stall at window
@@ -546,7 +546,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           server.close()
           (frozen, received.length, sent.get())
 
-      . assert(_ == (4, 20000, 20))
+      . check(_ == (4, 20000, 20))
 
       // The reverse direction: the server advertises a small window and the
       // client's request-body upload must stall at exactly that window until
@@ -646,7 +646,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           client.close()
           (frozen, received.get(), status)
 
-      . assert(_ == ((4096L, 20000L, 200)))
+      . check(_ == ((4096L, 20000L, 200)))
 
       test(m"a session lends one connection to several multiplexed requests"):
         supervise:
@@ -676,4 +676,4 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
             List(first, second).count: response =>
               ascii(t"pong").to[List] == response.body.stream.memoize.to[List]
 
-      . assert(_ == 2)
+      . check(_ == 2)

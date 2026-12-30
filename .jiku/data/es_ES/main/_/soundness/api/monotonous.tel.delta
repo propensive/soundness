@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 137ed1aeb4e9eb1002d135e24d19ab22
++       Un error de compilación por la falta de un `Serializable` propone las importaciones
++       de alfabetos que lo proporcionarían.
+
+@ 0 2 0 084cadf603585e961438564dc01cc89c
++       Un error de compilación por la falta de un `Deserializable` propone las importaciones
++       de alfabetos que lo proporcionarían.

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 1bb50881a94776d418c0084cb6560e26
++         속성마다 그 속성을 켜거나 끄는 시퀀스를 반환하는 메서드가 하나씩 있고, 24비트
++         전경색과 배경색에 대해서도 하나씩 있는 트레이트입니다. `Escapes.Standard`는
++         일반적인 SGR 표기(굵게는 `\e[1m`과 `\e[22m`, 전경색은 `\e[38;2;r;g;bm`)입니다.
++         `Teletype2#render`는 이것을 컨텍스트 값으로 받고, `Teletype#render`는 `Termcap`을 보고
++         시퀀스를 직접 표기합니다.
++     entry .Standard   표준 SGR 시퀀스: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m` 등
++     entry #bold   굵게를 켜거나 끄는 시퀀스
++     entry #italic   기울임꼴을 켜거나 끄는 시퀀스
++     entry #underline   밑줄을 켜거나 끄는 시퀀스
++     entry #reverse   반전 표시를 켜거나 끄는 시퀀스
++     entry #conceal   숨김을 켜거나 끄는 시퀀스
++     entry #strike   취소선을 켜거나 끄는 시퀀스
++     entry #foreground   24비트 전경색을 설정하는 시퀀스
++     entry #background   24비트 배경색을 설정하는 시퀀스

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 4 0 12d3a5597a407f2e1b4f79ed3a576d25
++       `Random`은 `scala.util.Random`을 감쌉니다. 케이퍼빌리티(`caps.Unscoped`)이므로 여기서
++       뽑는 코드는 이를 캡처 집합에 가지며, 컨텍스트 값으로 닿습니다.
++       `stochastic`이나 `Seed#stochastic`이 스코프의 `Randomization`으로 만들거나,
++       `Random.global` 또는 `Random.secure`라는 이름으로 닿습니다.
+
+@ 0 3 0 0c147fab8b90dab61d3bf763c6563aed
++       메서드 하나짜리 트레이트입니다. `#initialize`가 새 `scala.util.Random`을 만듭니다.
++       `stochastic`에는 스코프에 이것이 있어야 하며, `randomization` 패키지의 given들이 표준
++       선택지이고 각각 이름으로 임포트합니다.

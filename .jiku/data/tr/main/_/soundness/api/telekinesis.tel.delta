@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 070595dfae590aa9159cc93a092667f6
++       `Context[value]()`, oturum başına bir yuvası olan, bir `Session` given'ı altında okunan ve
++       yazılan bir depodur: `context()` geçerli oturum için `Optional[value]`'dur ve
++       `context() = value` onu ayarlar. Sunucu tarafı durumu (bir oturum açma, bir alışveriş sepeti)
++       istekler boyunca oturum çerezinin `Session`'ına göre anahtarlanarak bu yolla saklanır.
++       Eşzamanlı bir eşlemle desteklenir ve bağlamsal bir değer olarak celbedilir.
+
+@ 0 4 0 1e1d0ebfe60da11500c2de15f72ce47e
++       `Session(key)`, bir `Cookie[Session]`'ın tarayıcıda sakladığı ve geri okuduğu değer
++       ve bir `Context`'in oturum başına durumu altında tuttuğu anahtardır. Çıplak anahtarı olarak kodlanır ve
++       `Session(t"a3f1")` olarak incelenir, böylece ikisi birbirinden ayırt edilir.
++       `Cookie.session` içinde bağlamsal bir değer olarak celbedilir.

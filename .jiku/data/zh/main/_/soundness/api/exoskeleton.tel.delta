@@ -1,0 +1,215 @@
+jiku 2 language
+
+@ 0 10 0 0b1fb79c31d106480b6285926cdbc10f
++     - 来自 `executives` 的**执行器**：`directExecutive` 运行主体一次，并期望得到一个 `Exit`；`completionsExecutive` 期望得到一个 `Execution`，并且还会响应补全、帮助和 `{admin}` 请求；
++     - 来自 `interpreters` 的**解释器**：`posixInterpreter` 读取 `--long` 和 `-s` 标志，`posixClusteringInterpreter` 还会把 `-abc` 读作 `-a -b -c`，两个贪婪解释器把直到下一个标志之前的每个单词都交给标志，`simpleInterpreter` 则把每个参数都当作操作数；
++     - 来自 `backstops` 的**兜底处理器**，它把从主体中逃逸的异常转换为退出状态：`genericErrorMessageBackstop`、`exceptionMessageBackstop`、`stackTraceBackstop` 或 `silentBackstop`。
+
+@ 0 75 0 02d823dc284a87921879aec042dd955e
++   entry .prepare   重置 `{admin} await` 信箱：清空已记录的消息，并设置一个新的触发器
++       由补全执行器在等待之前调用；该信箱在进程中是全局的，因此一次只服务一个 `await`。
++   entry .log   向 `{admin} await` 信箱追加一条消息
++       作为守护进程运行的应用可以在这里记录诊断信息行；`done` 触发时，下一次 `{admin} await` 调用会将它们打印出来。
++   entry .done   释放一个挂起的 `{admin} await`
++   entry .await   最多等待十秒以等到 `done`，然后按顺序返回已记录的消息
++       需要作用域中有一个 `Monitor`。
++       超时不是错误：已记录的内容都会被返回。
++   entry #arguments   本次调用的参数，每个都是带有位置的 `Argument`
++       对于 `Completion`，这些是命令名之后的参数，按 shell 的切分方式排列；`Completion#fullArguments` 保留原始的 `{completions}` 请求。
++   entry #environment   调用的环境变量
++       在守护进程下，这是*客户端*的环境，而不是常驻 JVM 的环境，这就是 `Completions.install` 和 `Manpages.install` 从 `Cli` 而不是从 `environments.javaBaseEnvironment` 取得其 `Environment` 的原因。
++   entry #workingDirectory   运行命令时所在的目录
++   entry #proceed   应用自身的主体是否应当运行
++       当执行器已经自行处理了这次调用时——即补全执行器的 `{admin}` 子命令——为 `false`，普通运行时为 `true`。
++   entry #login   运行命令的用户：一个带有用户名以及（若已知）`UserId` 的 `Login`
++   entry #register   记录代码查询了某个标志，以及其操作数的 `Discoverable` 和占位符
++       每次读取 `Flag` 或 `Setting` 都会调用它，因此程序检查的标志就是 `Completion` 提供的标志。
++       声明为 `secret = true` 的标志会被查询，但从不被提供。
++       每个 `Cli` 都保存该标志，以及它的类型是否取值（当 `operand` 指明了一个值时即取值），`#operands` 正是借此把标志的值与其后的操作数区分开来；重写它的实现要调用 `super.register`。
++   entry #record   记录 `execute` 代码块可能返回的退出状态
++       由 `execute` 调用，传入从代码块结果类型具化得到的 `Status.Admissible` 列表，因此 `Completion` 和 `Help` 探测无需运行代码块即可得知这些状态。
++   entry #present   记录某个标志已在命令行上指定
++       `Completion` 借此停止提供已经出现过的不可重复标志。
++   entry #demand   记录某个标志是必需的，以及它是否已给出
++       要求是累积的，从不快速失败：`Invocation` 收集缺失的标志，供 `execute` 一并报告；`Completion` 则为帮助记下必需性，同时继续提供建议，因为补全一个必需标志尚未全部出现的命令是常见情形。
++   entry #fault   记录某个标志已给出，但其操作数无法解码，以及原因
++       与 `#demand` 一样，错误是累积的，供 `execute` 一并报告，并且从不妨碍补全。
++       调用它的是 `Flag#validate`。
++   entry #locate   标志所取的操作数参数，若标志根本没有给出则为 `Unset`
++       区分带有格式错误操作数的标志与缺失的标志，这是 `Flag#validate` 所需要的；在特质上默认为 `Unset`，两种实现都委托给 `Interpreter`，后者只给出该标志所取的单词，不多给。
++   entry #operands   所给参数中既不是标志也不是标志的值的那些参数
++       `operands` 扩展方法所询问的东西。
++       两种实现都询问 `Interpreter`，并告诉它每个已注册的标志取什么；从未注册的标志什么也不取。
++       在特质上，所给的每个参数都是操作数。
++   entry #explain   为当前子命令部分附加一段帮助
++       `update` 函数以具名上下文值（`prior`）的形式接收先前的说明，并返回新的说明；通常通过顶层的 `explain` 调用它。
++       只有 `Completion` 会记录它，用于 zsh 的补全标题和帮助。
++   entry #matched   记录某个 `Subcommand` 在分派过程中匹配了一个参数
++   entry #matches   迄今为止匹配的子命令名称，作为从第一个参数开始的连续序列
++       在 `Invocation` 上，记录的匹配会去重，并在第一个空缺处截断，因此仅与后面某个参数的匹配无法伪造出错误的前缀；结果就是 `Help#local` 用来找到当前子命令部分的路径。
++   entry #trap   为本次调用的剩余部分安装一个信号处理函数
++       接受一个 `PartialFunction[Signal, Signal.Response]`；`#dispatchSignal` 按从新到旧的顺序查询处理函数，回答 `Signal.Response.Defer` 的处理函数会把信号传给下一个。
++       处理函数匹配一个 `Signal`，因此一个分支写作 `case Signal(Interrupt.Int, _, _, _) => …`。
++       顶层的 `trap` 是对作用域中 `Cli` 的同一调用。
++   entry #dispatchSignal   将信号按从新到旧的顺序交给已安装的处理函数
++       返回第一个作出决定的 `Signal.Response`，若没有处理函数认领该信号，则返回 `Signal.Response.Reject`。
++       `application` 将每个请求的 `UnixSignal` 连接到这里。
++   entry #parameter   通过 `Interpreter` 读取标志的操作数，作为操作数类型的 `Optional`
++       抽象方法：`Invocation` 和 `Completion` 都通过解释器的 `read` 解析它，后者在解析的同时注册该标志。
++       `Flag#apply` 及其同类方法是它的类型化前端。
++   entry #suggest   为光标处的参数提供建议
++       除 `Completion` 外均为空操作；在 `Completion` 上，若该参数正是被补全的那个，就记录候选项。
++       `Argument#suggest` 根据参数的格式计算前缀和后缀，然后调用它。
+
+@ 0 10 0 1431fdfb9faf17711e2bf506203e06fa
++       `application` 根据 `ProcessHandle.current` 构建一个；守护进程则提供自己的。
++       `Completions.install` 将 `#script` 用作补全脚本所补全的命令名，并用 `#executable` 检查 `PATH` 上的命令是否就是本程序。
++       它作为被跟踪的能力（`Entrypoint^`）传递。
++   entry #script   调用命令所用的名称，补全脚本补全的就是它
++   entry #executable   正在运行的可执行文件的路径
++   entry #retire   请求为本次调用服务的进程在工作完成后结束
++       守护进程会停止接受调用，让进行中的调用完成，然后退出；默认实现什么也不做，适用于本来就随调用一同结束的进程。
++       补全执行器的 `{admin} shutdown` 会调用它。
+
+@ 0 1 0 10ed69b300a5af2314194382c1554365
++ entry .operands   列表中既不是标志也不是标志的值的那些参数
+
+% 1 1 0 1b7e7b4e304d7fb202e6ec5bc9b8c25d
+
+@ 0 6 0 0042cd41763e152c1fc03300b9cc6b8a
++       `List[Argument]` 上的扩展方法，通常用于子命令之后的参数。哪些单词是
++       某个标志的值，取决于该标志取什么，而这只有对已被读取或注册的标志
++       才可知：`Switch` 不取任何单词，普通标志取一个单词，`variadic`
++       标志取直到下一个标志之前的每个单词。因此命令先读取它的标志，然后再索取
++       它的操作数。尚未被读取的标志什么也不取，它之后的单词
++       都是操作数；单独的 `--` 之后的每个单词都是操作数。
+
+% 2 6 0 1011c80c0b51cab20a7c89e032e64a0e
+
+% 0 3 0 15a2e6f6f635293205c64c8b103a2009
+
+% 0 8 0 0104fbc3e2cee50f178faaa5c2f5f70d
+
+% 0 3 0 1199ca3545b5ec1b0f0ba66446710dcc
+
+@ 0 4 0 108ef23106ba5b77032354831c3ef704
++       `run --fail-fast Lear` 和 `run --limit 10 Lear` 都打印 `Lear`。这些操作数是
++       `Argument`，各自带有位置，因此补全可以像调用读取它那样为某个操作数
++       调用 `suggest`。标志取什么由 `Interpreter` 决定
++       （`Interpreter#uptake`）：贪婪解释器留下的操作数更少。
+
+% 1 1 0 0a19dc87663120f01e608a62b5af69cd
+
+% 1 1 0 1333930b9cba631c1e421fa66cc16068
+
+% 1 1 0 0c78df69cf4f34440172696e551612d1
+
+@ 0 19 0 066f85784daeda4001c5369665fc3aa2
++   entry #positional   第一个标志之前的单词
++   entry #parameters   每个标志单词（按其格式）映射到其后的操作数单词
++   entry #postpositional   单独的 `--` 之后的单词，从不被当作标志读取
++   entry #focus   若这是一次补全请求，光标所属的标志
++   entry #at   跟在标志之后的每个单词，若标志不存在或其后没有单词则为 `Nil`
++   entry #locate   标志的操作数参数，若标志未给出则为 `Unset`
++       标志第一次出现时的操作数；对声明为 `repeatable` 的标志，则是按命令行顺序排列的每次出现的操作数。
++       对每次出现而言，操作数是与标志连写的值（`--key=value`），以及其后单独的单词中 `uptake` 所允许的那么多个；对于默认的 `Unset`，就是全部。
++       与 `#at` 不同，它区分不存在的标志（`Unset`）和存在但没有操作数的标志（`Nil`），`Flag#validate` 需要借此区分缺失的标志与格式错误的标志。
++   entry #operands   在已知每个标志取多少个单词的前提下，不属于任何标志的参数
++       第一个标志之前的单词、每个标志留下的单词，以及单独的 `--` 之后的单词，按书写的顺序排列。
++       `uptake` 针对书写某个标志的那个参数，回答其后单独的单词中有多少个是它的值。
++   entry #read   将标志的操作数读取为某个类型，同时在 `Cli` 上注册该标志
++       需要操作数类型的 `Interpretable` 和用于补全的 `Discoverable`；解释在 `safely` 下运行，因此格式错误的操作数读作 `Unset`。
+
+@ 0 7 0 112a7c5c09cbb3fd0521da5af8690255
++       `Flag[Int](t"jobs", aliases = List('j'))` 声明一个标志；应用它就会从作用域中的 `Cli` 读取该标志。
++       声明携带帮助和补全所需的一切：`#name`（`--long` 用 `Text`，`-s` 用 `Char`）、两种形式皆可的 `#aliases`、是否 `#repeatable` 或 `#variadic`、一个 `#description`，以及是否 `#secret`（会被读取但从不列出）。
++       类型参数是操作数的类型，可以是任何 `Interpretable` 的类型——任何 `Decodable in Text` 的类型通过 `Interpretable.decoder` 都是——默认为 `Text`。
+
+@ 0 7 0 18aafd9c136593ec1efa45f8ee770599
++   entry .apply   声明一个标志：`Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
++       类型参数是操作数类型，默认为 `Text`（`Defaulting` 证据会被擦除）。
++       `name` 对长标志是 `Text`，对短标志是 `Char`；`aliases` 可以混用两者；`repeatable = true` 允许标志出现不止一次，此时其操作数通过 `List` 主题一并读取；`secret = true` 读取标志，但从不列出或补全它；`variadic = true` 让一次出现取直到下一个标志之前的每个单词。
+
+@ 0 56 0 1ee7c2bedfc0120d1f8b8f7fd1abec03
++       `List[Text]` 主题将 `--tag a --tag b` 读作 `List(t"a", t"b")`；`Optional[Int]` 主题将格式错误的操作数读作 `Unset` 而不是抛出错误，这正是纯前导部分中的读取所必须做的（`Interpretable.optionalInt`）；普通的 `Flag[Int]` 则通过 `validate()` 读取。
++   entry .serialize   标志名称的书写形式：`Text` 为 `--name`，`Char` 为 `-n`
++   entry .showable   以规范形式 `--name` 或 `-n` 显示标志，正如用法消息所需
++   entry .inspectable   包含别名、可重复性、保密性和描述的调试渲染
++   entry #name   规范名称：`--long` 用 `Text`，`-s` 用 `Char`
++   entry #repeatable   标志是否可以出现不止一次，其操作数一并读取
++   entry #aliases   标志响应的其他名称，长短皆可
++   entry #description   帮助文本，由帮助、手册页以及显示描述的 shell 展示
++   entry #secret   标志是否会被读取，但从不被列出、补全或写入文档
++   entry #variadic   标志的一次出现是否取直到下一个标志之前的每个单词
++       被给予多个值的标志属于两种情况之一，或两者兼是。
++       `repeatable` 标志每个值出现一次，每次取一个单词（`--tag a --tag b`）；`variadic` 标志取其后的每个单词，直到下一个标志或 `--` 为止（`--files a b c`）。
++       两者都不是的标志取一个单词，其后的单词都是操作数。
++       这说的是标志是什么：如何对待它由作用域中的 `Interpreter` 决定。
++   entry #apply   读取标志：作用域中有 `Effectful` 时为其 `Optional` 值，没有时为一个 `Prospective` 句柄
++       在 `Cli` 上注册该标志，连同作用域中其操作数类型的 `Discoverable`（默认为 `Discoverable.noSuggestions`）以及其 `Interpretable` 给出的操作数名称。
++       需要一个 `Cli`、一个 `Interpreter` 和主题的 `Interpretable`；解释在 `safely` 下运行，因此格式错误的操作数在这里为 `Unset`（用 `#validate` 报告它）。
++       这是一个 `transparent inline` 方法：参见 `Flag` 描述中的陷阱。
++   entry #require   将标志作为必需项读取：有 `Effectful` 时为值，没有时为一个 `Requisite` 句柄
++       在前导部分中，缺失的标志从不快速失败：它通过 `Cli#demand` 被记录，`execute` 一并报告所有缺失的必需项，以状态 2 退出，并且从不运行其代码块，这就是代码块内的 `Requisite#apply` 无需条件判断的原因。
++       作用域中有 `Effectful` 时，缺失的标志会立即抛出一个 `Missing` `Flag.Error`，交由兜底处理器报告。
++   entry #validate   将标志作为必需项读取，并检查其操作数能否解码，累积或抛出失败
++       与 `#require` 相同，另外还用主题的 `Interpretable` 解释操作数，该 `Interpretable` 在调用位置召唤，覆盖其解码可能借以抛出错误的任何 `Tactic`，因此调用处不需要任何战术。
++       在前导部分中，存在但格式错误的标志会通过 `Cli#fault` 记录，附带解码器自己的消息，若解码器没有给出消息，则为 _a value is required but none was given_ / _the value is not valid_；`execute` 在 _The following options were given invalid values_ 之下打印它们。
++       有 `Effectful` 时，缺失的标志抛出一个 `Missing` `Flag.Error`，格式错误的标志抛出一个 `Invalid` `Flag.Error`。
++       与 `#apply` 不同，解码器会抛出错误的 `Flag[Int]` 正是通过它来读取的。
++   entry #select   将标志限制为一列选项，将它们作为补全提供，并读取所选的那个
++       `flag.select(options)` 要求主题是 `Suggestible` 的；每个选项的建议都作为操作数值提供，读取操作数时将其文本与这些选项进行匹配。
++       解析方式与 `#apply` 相同。
++   entry #present   标志是否已给出，直接读取，不经内联分派
++       像 `#apply` 一样注册该标志。
++       在 `inline def` 内部应使用这个读取方法，因为在那里 `flag().present` 不可靠。
++   entry #value   标志的 `Optional` 值，直接读取；需要 `Effectful`
++       像 `#apply` 一样注册该标志。
++       在 `Effectful` 下运行的 `inline def` 内部应使用这个读取方法。
++   entry #suggest   用作用域中的 `Discoverable` 在 `Cli` 上注册该标志，但不读取它
++   entry #matches   参数应用后的文本是否以名称或别名指明了该标志
++       `--name` 匹配 `Text` 名称，`-n` 匹配 `Char` 名称；参数的格式决定比较单词的哪一部分。
++   entry .Error   在 `execute` 内部由 `#require` 或 `#validate` 抛出，此时标志的失败已无法再累积
+
+@ 0 20 0 0a6edb4cc885be860d094f7b7abacfac
++   entry #Topic   参数被解释后的形式
++   entry #interpret   将参数解释为主题
++   entry #focus   在补全请求中光标所属的标志（如果有）
++   entry #find   跟在某个标志之后的每个单词，或 `Nil`
++   entry #uptake   某个标志之后单独的单词中有多少个是它的值，全部都是则为 `Unset`
++       标志说明自己是什么，`valued` 说明它的类型究竟是否取值。
++       默认是按声明读取：开关什么也不取，`variadic` 标志取直到下一个标志之前的每个单词，其他任何标志取一个单词。
++       无论它怎么回答，与标志连写的值（`--key=value`）都属于该标志，并计入其数量。
++       重写它的解释器会改变应用程序中每个标志所取的内容，贪婪解释器就是这样做的。
++   entry #operands   既不是标志也不是标志的值的参数
++       `uptake` 针对书写某个标志的那个参数，回答其后单独的单词中有多少个是它的值。
++       `Cli` 根据已注册的标志和这个解释器的 `#uptake` 提供它。
++   entry #locate   某个标志所取的操作数参数，若未给出该标志则为 `Unset`
++       对于无法做出这种区分的解释器，默认为 `Unset`；POSIX 解释器重写了它，正是这一点让 `Flag#validate` 能够区分缺失的标志与格式错误的标志。
++       `valued` 表示该标志的类型是否取值。
++   entry #read   将某个标志的操作数读取为某个类型，并在 `Cli` 上注册该标志
+
+@ 0 6 0 0b275f15e6c1d16c075bdaf0d3ccdd2b
++       四个 POSIX 解释器都读取 `--long`、`-s`、`--long=value` 和 `--long value`，并把单独的 `--` 之后的一切视为后置参数。
++       它们在两方面有所不同：如何读取长于一个字母的短标志，以及标志从其后的单词中取什么。
++       前两个给每个标志它所声明的内容（`Switch` 不取，普通标志取一个单词，`variadic` 标志取每个单词），其余的留作操作数；两个贪婪解释器则把直到下一个标志之前的每个单词都交给取值的标志。
+
+@ 0 16 0 008ae62e9ed6078a0d81ca5d308f0f25
++   entry .posixInterpreter   `--long` 和 `-s` 标志；`-abc` 是带操作数 `bc` 的标志 `-a`
++       这是 `Application` 选择的解释器。
++       附带文本的短标志，如 `-j4`，会把该文本读作它的操作数。
++   entry .posixClusteringInterpreter   与 `posixInterpreter` 相同，但 `-abc` 即 `-a -b -c`，由最后一个字母接收操作数
++       两个字符的短标志保持不变；长标志从不被视为簇。
++       在簇内补全会扩展该簇，因此在 `-ab` 处选择 `-c` 得到 `-abc`。
++   entry .posixGreedyInterpreter   与 `posixInterpreter` 相同，但取值的标志会取直到下一个标志之前的每个单词
++       无论标志是如何声明的：`--limit 10 Lear` 把两个单词都交给 `--limit`，不留下任何操作数。
++       `Switch` 仍然什么也不取。
++       在标志能够说明自己取什么之前，每个标志都是这样读取的；它适合所有操作数都位于标志之前的程序。
++   entry .posixGreedyClusteringInterpreter   与 `posixClusteringInterpreter` 相同，但取值的标志会取直到下一个标志之前的每个单词
++       簇中的最后一个字母取其后的单词。
++   entry .simpleInterpreter   每个参数都是操作数：不读取任何标志，每个标志都读作 `Unset`
++       用于自行处理其单词的程序；`focus` 和 `locate` 什么也不返回，因此没有标志会被补全。
+
+@ 0 4 0 0a183e9bb8ecefd310a9a7ba0028649a
++       即 `shell.tmux()` 交给其代码块的东西。
++       按键用 `tmux send-keys` 发送，它解释 tmux 自己的按键名称；屏幕用 `tmux capture-pane` 读取；每次操作都是一个子进程，因此这个后端很慢，它的存在是为了将 yossarian 的渲染与另一个仿真器的渲染作比较。

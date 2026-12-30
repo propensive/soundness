@@ -1,20 +1,242 @@
 jiku 2 language
 
-!         `token.snip(point)` is the pair of tokens with the text before and from `point`, each
-!         keeping the accent, meta, span and role of the original.
+@ 0 12 0 15d5d79ee6a7105f0e3c3dd374cc5012
++   entry .tokenized
++     info
++         colore un code source à partir d'un arbre syntaxique dont l'appelant dispose déjà
++     detail
++         `SourceCode.tokenized(source, untyped)(using Context)` est ce que donne
++         `Highlight.Depth.Tokenized` pour le Scala de `source`, un `SourceFile` du compilateur,
++         mais l'arbre est celui de l'appelant : `untyped` est l'arbre que l'analyseur syntaxique
++         a tiré de ce code source, tel que le détient un plugin de compilateur ou un serveur de
++         langage, et il n'est pas analysé de nouveau. Le contexte est celui du compilateur, sous
++         lequel le code source est scanné. Il n'y a ni diagnostics ni complétions.
++   entry .typechecked
++     info
++         colore un code source à partir de l'arbre syntaxique et de l'arbre typé dont dispose
++         l'appelant
++     detail
++         `SourceCode.typechecked(source, untyped, typed)(using Context)` est ce que donne
++         `Highlight.Depth.Typechecked`, et aucun compilateur n'est exécuté pour le produire :
++         `typed` est l'arbre que le typer de l'appelant a tiré de `source`, lu sous le contexte
++         dans lequel il a été typé, ou un enfant de celui-ci. Chaque jeton a son type, son
++         élaboration, ainsi que la sorte et les qualités que connaît le typer. Les diagnostics
++         et les complétions sont l'affaire de l'appelant, et sont laissés vides.
+
+@ 0 1 0 163ce2a418ca3876097609ec70ff2c5d
++   entry #language
++     info
++         le langage dans lequel le code source a été coloré : `Scala` ou `Java`
+
+@ 0 1 0 141278f0c8baf6951dfbc834d8dd44a8
++   entry .Token
++     info
++         un jeton de code source coloré : son texte, son accent, sa position, son rôle, sa sorte
++         et son type
+
+@ 0 7 0 046787d6edbffd111fa6f6b5a7f5bb3f
++     detail
++         Un jeton est l'unité dont est constitué un `SourceCode` : un morceau de `#text` qui ne
++         contient jamais de saut de ligne, l'`#accent` qui le classe, un `#span` qui le localise,
++         et, pour un identifiant de terme ou de type, son `#role` de liaison ou d'utilisation, la
++         `#sort` de chose qu'il nomme et les `#qualities` de celle-ci. À la
++         profondeur avec vérification de types ou compilation, un identifiant que le typer a résolu
++         a aussi un `#meta` contenant son type sous forme de `Syntax` de stenography et, sur un
++         appelé, ce que le typer a élaboré à l'appel.
+
+% 0 2 0 122616bcd069bc1f0e4a285a16dcaf60
+
+@ 0 3 0 19f6921b91f462bc118afac72f7301f0
++         Deux jetons sont égaux lorsque leurs sept champs le sont, ce qui permet de trouver
++         `Token.Newline` dans un flux. Un jeton est `Showable` sous la forme de son seul texte, ce
++         dont a besoin un listing rendu, et `Inspectable` avec chacun de ses champs.
+
+% 0 1 0 1d5dcbe012d0eda816cd56cb4fa18b49
+
+% 0 1 0 040f6c3c5bfcfeff18763fc96cbb5e8c
+
+@ 0 6 0 1939d49f610c42b011b43df308968b73
++       detail
++           `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`.
++           Un `#meta` présent s'affiche `｢Meta｣` sans son type, puisque rendre une `Syntax`
++           nécessite un contexte `Syntax.Imports` que l'inspection ne peut pas fournir ; un rôle
++           présent s'affiche `｢Binding｣` ou `｢Usage｣`, une sorte présente `｢Val｣`, et les qualités
++           sous leurs noms dans l'ordre où `Token.Quality` les déclare, `｢Erased, Local｣`.
+
+@ 0 11 0 09360e4139b7bee710e205a371ddfe27
++     entry #sort
++       info
++           ce qu'est le nom : une `Sort.Val`, une `Sort.Parameter`, une `Sort.Class`, …, sinon
++           `Unset`
++       detail
++           Une liaison a sa sorte à toute profondeur, puisque l'arbre syntaxique dit ce qui a été
++           défini. Une utilisation n'en a une qu'à la profondeur avec vérification de types ou
++           compilation, où le typer a dit à quoi le nom fait référence, et c'est alors la sorte
++           de sa liaison. Les mots-clés, les littéraux, la ponctuation et les noms d'un ensemble
++           de captures n'en ont pas.
++     entry #qualities
++       info
++           les modificateurs avec lesquels le nom a été déclaré, et l'endroit où il se trouve
++       detail
++           Un `Set[Token.Quality]`, vide pour la plupart des jetons. Une liaison a ce qui a été
++           écrit sur sa définition à toute profondeur ; une utilisation a celles de sa liaison à
++           la profondeur avec vérification de types ou compilation, où l'on trouve aussi
++           `Quality.Deprecated`, `Quality.Library` et `Quality.Capability`. Le mot même d'un
++           modificateur a la qualité qu'il nomme : le jeton `erased` a `Quality.Erased`, et
++           `using` a `Quality.Given`.
+
 @ 0 2 0 047600ce28aaa7d61c05388fa7862af3
 +       detail
 +           `token.snip(point)` est la paire de jetons portant le texte avant `point` et à partir de
-+           ce point, chacun conservant l'accent, le meta, l'étendue et le rôle de l'original.
++           ce point, chacun conservant l'accent, le meta, l'étendue, le rôle, la sorte et les
++           qualités de l'original.
 
-!   entry #classes   the CSS classes of a token: its accent, and its role if it has one
-!       `classes(accent, role)` is a `ClassList` of the accent's lower-case name (`keyword`,
-!       `term`, `typal`, …) and, for a term or type identifier, `binding`, `usage` or `capture`.
+@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
++     entry .Sort
++       info
++           ce que nomme un jeton de terme ou de type : une valeur, une méthode, un paramètre, une
++           classe, …
++       detail
++           L'accent dit seulement si un nom est un terme ou un type, et le rôle s'il est lié ou
++           utilisé. La sorte dit ce qu'il est, afin qu'un moteur de rendu puisse donner un aspect
++           à un paramètre et un autre à une méthode.
+
+@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
++           | Sorte | Ce qui est nommé |
++           |-------|------------------|
++           | `Package` | chaque nom d'une clause `package` |
++           | `Class`, `Trait`, `Enum`, `Object` | une classe, un trait, une énumération, un objet |
++           | `EnumCase` | un cas d'une énumération, sous n'importe laquelle de ses formes |
++           | `Type`, `OpaqueType`, `TypeParameter` | un alias ou un membre de type, un type opaque, un paramètre de type |
++           | `Val`, `Var` | une valeur ou une variable, y compris un nom lié par un motif |
++           | `Def` | une méthode |
++           | `Parameter` | un paramètre d'une méthode, d'une classe ou d'une fonction |
++           | `Given` | un given, qu'il soit une valeur, une méthode ou un objet |
++           | `Extension` | une méthode d'une `extension` |
+
+@ 0 2 0 13b49caf6c3439500be1ba0b56bb56cd
++           La sorte d'une liaison est lue dans l'arbre syntaxique ; elle est donc présente à
++           `Highlight.Depth.Tokenized`, sans exécution du compilateur :
+
+% 2 1 0 161b7dbe28ec187a037454beda3110a6
+
+% 3 1 0 199b3d58aeb8435503c8cd277ad04b19
+
+% 0 1 0 16c1e513624f47291b0fb2f4a8ce47f3
+
+% 0 1 0 1559b378e07d5f020f87221ba0ee5872
+
+% 0 1 0 1c519385ff415c13100b8937cabc77a2
+
+% 1 1 0 07d453f298c8387b124aecc8ed9c57bb
+
+@ 0 5 0 0c5e0bde72db0ee2071e317a0357212b
++           Le dernier `blade` y est une utilisation, et n'a pas de sorte tant que le typer n'a pas
++           dit à quoi il fait référence : à `Highlight.Depth.Typechecked`, c'est aussi
++           `Sort.Parameter`. Le typer ne fait que préciser : il donne à une utilisation la sorte
++           de sa liaison, et ne remplace la sorte d'une liaison que par une sorte plus
++           particulière. Un nom qui fait référence au compagnon que le compilateur a créé pour une
++           énumération ou une case class a la sorte de la classe.
+
+@ 0 3 0 04798721df00101016b604e3186e6ad5
++           Une sorte s'affiche sous la forme de son nom en minuscules :
++           `Sort.TypeParameter.show == t"typeparameter"`.
++       entry .showable
++         info
++             une sorte s'affiche sous la forme de son nom en minuscules
++     entry .Quality
++       info
++           un modificateur avec lequel un nom a été déclaré, ou un fait sur l'endroit où il se
++           trouve
+
+% 1 1 0 0ad0c3812f2edd481e3060519bfc8007
+
+@ 0 1 0 1121674cae051a63041b3196e7e3445b
++           Un nom a un nombre quelconque de qualités, données par `Token#qualities` :
+
+@ 0 9 0 1e441999379fe188100cae8d1560050d
++           | Qualité | Quand un nom l'a |
++           |---------|------------------|
++           | `Lazy`, `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`, `Tracked`, `Consume`, `Update` | le modificateur a été écrit sur sa définition |
++           | `Into` | c'est une classe ou un trait `into`, ou un paramètre dont le type est `into[…]` |
++           | `Given` | c'est un given, ou un paramètre d'une clause `using` |
++           | `Local` | il est défini à l'intérieur d'un bloc, et n'est pas un paramètre |
++           | `Deprecated` | sa définition est annotée `@deprecated` |
++           | `Library` | il est défini en dehors du code source que l'on colore |
++           | `Capability` | son type a un ensemble de captures qui a été écrit, ou est une `caps.Capability` |
+
+@ 0 5 0 0149646b78554a2614e6b4c69b0b2dd8
++           Celles des quatre premières lignes sont lues dans l'arbre syntaxique, et sont présentes
++           sur une liaison à toute profondeur. Ce que le compilateur ajoute sans que cela ait été
++           écrit est omis : un objet et un given ne sont pas `Lazy`, une énumération n'est pas
++           `Abstract`, et une méthode `consume` n'est pas `Update`. Les trois dernières lignes
++           ont besoin du typer, qui donne aussi à chaque utilisation les qualités de sa liaison.
+
+@ 0 2 0 133cfcf4798df59d137f4078b7aa8298
++           Le mot d'un modificateur a la qualité qu'il nomme, si bien qu'un moteur de rendu peut
++           distinguer `erased` de `private` :
+
+% 2 1 0 10947865d68b07da06f1447cc177dfde
+
+% 3 1 0 09fa9a477d28179d09370a0db92f5302
+
+% 0 1 0 0862f7898416be861a0f20d1e135ac9b
+
+% 0 1 0 184df2c1f6a6b1591ecf75ce613bb281
+
+% 0 1 0 1d0793156b54f5bb076555ace205d1ad
+
+% 1 1 0 0f37cca38fd6501109ff69a04f56ff1a
+
+@ 0 2 0 08c188faf37e3612082ee5afee4c9c7d
++           Une qualité s'affiche sous la forme de son nom en minuscules.
++       entry .showable
++         info
++             une qualité s'affiche sous la forme de son nom en minuscules
+
+@ 0 10 0 0a111553cb8ab93e02ac8280742bdc13
++   entry .Accent
++     info
++         la catégorie de couleur d'un jeton, qu'une palette associe à une couleur
++     detail
++         Un accent est une catégorie de couleur et rien de plus. `Error` est un jeton que le scanner
++         n'a pas pu lire (un littéral non terminé, par exemple) ; `Number` un littéral numérique ;
++         `String` un littéral de chaîne, de caractère ou de chaîne interpolée ; `Term` un
++         identifiant de terme, y compris les opérateurs symboliques comme `+` et `::`, que Scala
++         traite comme des identifiants ; `Typal` un identifiant de type ; `Keyword` un mot-clé
++         réservé ; `Modifier` un mot-clé modificateur (`private`, `lazy`, `override`, et un
++         modificateur souple comme `inline` là où il en est un) ; `Symbol` un jeton de ponctuation
++         comme `=`, `=>`, `:` ou `,` ; `Parens` une parenthèse ou un crochet ; et `Unparsed` les
++         espaces, les commentaires et tout ce que le scanner a sauté.
+
+@ 0 9 0 0d7a44dfd435d296034b1bc4633d0035
++   detail
++       Le `Formattable` de punctuation derrière `formattables.scalaFormattable` et
++       `formattables.javaFormattable`, dans `harlequin.md` : un bloc délimité tagué `scala` ou
++       `java` dans un document Markdown est coloré avec `Scala.highlight` ou `Java.highlight` et
++       rendu sous la forme `<div class="amok"><pre>…</pre></div>`, chaque ligne étant un
++       `<span class="line">` et chaque jeton un `<code>` dont les classes sont son accent, son
++       rôle, sa sorte et ses qualités. Une feuille de style est la politique de style de ce
++       frontal : `.keyword` colore les mots-clés, `.binding` peut mettre les liaisons en italique
++       en plus de la couleur de leur accent, et `.parameter`, `.erased` ou `.deprecated` peuvent
++       marquer ceux-là.
+
+% 0 1 0 0740eb45c474fe350e536535434e123a
+
+% 0 1 0 1715b5e1d250ff91151bcaa5d5d09c53
+
 @ 0 5 0 18ab5b6cc307b72810aea9069f8ae099
 +   entry #classes
 +     info
-+         les classes CSS d'un jeton : son accent, et son rôle s'il en a un
++         les classes CSS d'un jeton : son accent, et son rôle, sa sorte et ses qualités s'il en a
 +     detail
-+         `classes(accent, role)` est une `ClassList` du nom en minuscules de l'accent (`keyword`,
-+         `term`, `typal`, …) et, pour un identifiant de terme ou de type, de `binding`, `usage` ou
-+         `capture`.
++         `classes(accent, role, sort, qualities)` est une `ClassList` du nom en minuscules de
++         l'accent (`keyword`, `term`, `typal`, …) et, pour un identifiant de terme ou de type, de
++         `binding`, `usage` ou `capture`, de celui de la sorte (`parameter`, `enumcase`) et de
++         celui de chaque qualité (`erased`, `local`). `sort` et `qualities` peuvent être omis.
+
+@ 0 3 0 0eb90fa9d9b9138c0e5fa40e8a41c440
++     detail
++         `element(token)` est l'élément `code` avec les `#classes` du jeton pour son attribut de
++         classe et son texte pour contenu ; `element(accent, role, text)` en crée un à partir
++         d'un accent et d'un rôle seuls.

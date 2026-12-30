@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1300a353d814932207b5fd5144971bdb
++       Bir `Charset`'te `Self = Text` ve `Form = Data`'dır; turbulence'ın akış
++       aşamalarında kod çözme kanalı olarak bu sayede görev yapar.
+
+@ 0 2 0 09e2a25f41e87d5f048b5e05cbd0d798
++       Bir `Codepage`, `Self = Text` ve `Form = Data` ile `Encodable`'dır;
++       turbulence'ın akış aşamalarında kodlama kanalı olarak bu sayede görev yapar.

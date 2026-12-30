@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 5 0 0bfd3c6809f288ed09ed2523f06995cd
++ `assert` lub `matches` może zostać wykonane później niż w miejscu, w którym je zapisano, więc ciało jego
++ testu musi być czyste: w zestawie objętym sprawdzaniem przechwytywania nie może ono użyć zdolności
++ utworzonej poza nim, takiej jak `Monitor`, `Online` czy `Threading`, które uruchamia zadanie. Test, który
++ jej potrzebuje, kończy się na `check`, wykonywanym tam, gdzie je zapisano. Zestaw, którego testy uruchamiają
++ zadania, podaje też, których wątków używa, jako `object Tests extends Suite(…) uses soundness.threads`.
+
+@ 0 9 0 075c541b163ed67d028d96dba362bb98
++ Platforma jest osią jak każda inna. `Backend` ma wartość dla każdego miejsca, w którym można
++ uruchomić ciało benchmarku – `Jvm`, `Node`, `NodeWasm` (silnik WebAssembly w Node), `Wasmtime` i
++ `Native` (zoptymalizowany plik wykonywalny Scala Native) – a benchmark rozpięty
++ `over(Axis(Backend))` albo na `Axis(Backend)` i drugiej osi mierzy każdą komórkę tam, gdzie
++ wskazuje jej platforma: na JVM urządzenia albo jako program
++ [etapowany dla tej platformy](staging.md) i uruchamiany na tej maszynie. Ciało jest funkcją
++ częściową swoich współrzędnych, więc przypadek, który istnieje tylko na jednej platformie, taki
++ jak konkurencyjna biblioteka budowana wyłącznie dla JVM, zapisuje się jako przypadek dla tej
++ platformy, a jego pozostałe komórki są pomijane. Tak samo komórki platformy, której środowisko
++ uruchomieniowe nie jest zainstalowane.
+
+@ 0 2 0 083f11099775218314e88bb7c28d312f
++ Taką osią może być dowolny typ: `Backend` nią jest, ponieważ ma instancję `Venue`, która mówi
++ dla każdej wartości, które środowisko uruchamia jej komórki i czy to środowisko może działać
++ tutaj.

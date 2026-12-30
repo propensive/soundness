@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 106015997b7ca2f70cb21c31d5aa2c86
++       `Default` é covariante e puro (`scala.caps.Pure` diretamente, já que é parametrizado, em
++       vez de selecionado por meio de um membro `Self`).

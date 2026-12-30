@@ -1151,6 +1151,11 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
         resolves to.
     entry #scalac   the compiler, with its options and universe
     entry #classpath   the classpath the session compiles against
+    entry #interactive   names the sources of a module, as the subject of an interactive session
+        `scalac.on(classpath).interactive(sources)` gives a `Scalac.Interactive.Setup`, on
+        which `.session` opens a `Scalac.Interactive`. Each source is named, and has its text
+        if it is open in an editor; one without a text is a file, read from disk when another
+        source refers to what it defines.
   entry .Session   a warm compiler session: one retained symbol table across several compiles
     detail
         Opened with `scalac.on(classpath).session: …`; inside the block the session is the
@@ -1250,6 +1255,106 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
         runs the compiler on the caller's thread against the retained symbol table and
         returns a `Scalac.Session.Process` whose result is already complete. The process
         borrows the session, so the next compile waits for it to be consumed.
+  entry .Interactive   an interactive session: a compiler which is kept, and types a source again as it is edited
+    detail
+        Opened with `scalac.on(classpath).interactive(sources).session: …`; inside the block
+        the session is the contextual `Scalac.Interactive^`, reached as `interaction`. Where a
+        `Scalac.Session` compiles sources and keeps what they define, this types one source at
+        a time and stops there: nothing is emitted. It keeps the typed tree of each source it
+        has typed, so a source is typed against the others as they were last typed, and a
+        source of the module which has not been typed is read when another refers to what it
+        defines: from its text if it was given one, and otherwise from disk.
+
+        ```scala fuel
+        typecheck
+        ##
+        import soundness.*
+        import logging.silentLogging
+        import strategies.throwUnsafely
+        import systems.javaBaseSystem
+
+        val classpath: LocalClasspath = Bundler.applicationClasspath
+        val lear = t"class Lear:\n  def daughters: Int = 3\n"
+        val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
+        val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
+
+        Scalac[3.8](Nil).on(classpath).interactive(play).session:
+          interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
+          interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
+        ```
+
+        The compiler has a thread of its own, with a stack deep enough to type on, since the
+        compiler binds a context to the thread of its first run; `#typecheck`, `#close` and
+        `#analyse` wait for it. A run is stopped from another thread through the
+        `#canceller`. A run which is stopped, or which fails, keeps nothing: the session has
+        the source as it was before.
+
+        What reads the typed trees is the tool's analysis, of a compiler loaded in layers
+        (`Scalac.Loading.layered`), which `#analyse` asks; or, under `Scalac.Loading.Shared`,
+        the tool itself, through the `#driver`. The session needs a compiler which keeps a
+        run's outcome and can be told to stop, which is Proscala 1.13.0 or later: under a
+        `Scalac.Loading` of another compiler, opening one raises `Compiler.Error`. The handle
+        is a fresh, exclusive capability confined to the block, and the session's thread is
+        ended with the block.
+    refer anthology.interaction
+    entry .Outcome   how a run ended: `Finished` with the compiler's notices, `Cancelled`, or `Failed` with a message
+        `Finished(notices)` is a run which reached its end, whatever it reported: the notices
+        are the errors and warnings of the source, each a `Compiler.Notice` named as the source
+        was named, and the session now has the source as it was typed. `Cancelled` is a run
+        which a `Canceller` stopped, and `Failed(message)` one the compiler could not finish,
+        with what it said of why. After either, the session has the source as it was before.
+    entry .Canceller   what stops the run in progress, from another thread
+      detail
+          A value apart from the session, and no capability: the thread which reads an
+          editor's next edit holds it, while another's `#typecheck` has the session.
+      entry #cancel   stops the run in progress, or the one which is about to begin
+          Answers whether there was one. The run's `#typecheck` then returns
+          `Outcome.Cancelled`, when the compiler next asks whether it is still wanted: between
+          phases and between units, and while it searches for an import to suggest.
+    entry .Setup   a compiler bound to a classpath and a module's sources: the subject of an interactive session
+      detail
+          `scalac.on(classpath).interactive(sources)` makes one, and `.session` on it opens a
+          `Scalac.Interactive` through the `.sessional` given here.
+      entry .sessional   the `Sessional` given which opens a `Scalac.Interactive` from a `Setup`
+          In the companion, so no import is needed. It needs what `Scalac.Setup.sessional`
+          needs: a `System`, the `Toolchain.Universe.Emission` for the setup's universe, a
+          `Tactic[Compiler.Error]`, a `Compiler.Event is Loggable` and a `Scalac.Loading`.
+      entry #scalac   the compiler, with its options and universe
+      entry #classpath   the classpath the session types against
+      entry #sources   the module's sources by name, each with its text or, without one, read from disk
+    entry .Sessional   the `aperture.Sessional` instance class which opens a `Scalac.Interactive` for a `Setup`
+      entry #Self   the subject: `Scalac.Interactive.Setup[version, universe]`
+      entry #Result   the handle a session block receives: a fresh `Scalac.Interactive^`
+      entry #session   runs a block with a new session as its contextual handle, and ends the session's thread after it
+    entry #canceller   what another thread holds to stop a run of this session
+    entry #parse   what the parser reports of a text, without typing it or waiting for a run
+        `interaction.parse(name, text)` gives the syntax errors of `text` as
+        `Compiler.Notice`s, named `name`. Nothing is typed and nothing is kept. The parser has
+        a context of its own, so this may be called while a run is in progress.
+    entry #typecheck   types a text as a source of the module, and keeps its tree if the run finishes
+        `interaction.typecheck(name, text)` types `text` as the source `name`, against the
+        module's other sources as they were last typed, or as they are given or on disk, and
+        returns the run's `Outcome`. Under `Scalac.Loading.layered`, the analysis is first
+        asked for the tree to type in place of the one which was parsed
+        (`Analysis#replace`), so that a part which does not compile can be replaced by
+        something of a known type and the rest typed as if it did.
+    entry #close   forgets a source as it was last typed
+        A source which is a file is typed again as it is on disk, which is what the other
+        sources then see of it, and not what was being written: the outcome is that run's. A
+        source which is no file is forgotten, and there is no run and no outcome.
+    entry #analyse   asks the tool's analysis about the session as it stands, in bytes
+        As `Session#analyse`, but of `Analysis#ask`, which is handed the session's
+        `anthology.driver.Interactive` and runs on the session's thread, where its typed trees
+        and their contexts are good. There is an analysis only under
+        `Scalac.Loading.layered`; under any other loading this raises `Compiler.Error`.
+    entry #driver   the session's `anthology.driver.Interactive`, whose methods give the compiler's own values
+        For a tool which shares the compiler's classloader: the typed tree of a source
+        (`tree`, `unit`), a text parsed to a tree with its tokens (`parse`, of the whole or of
+        an extent), a run with a function which replaces the parsed tree (`typecheck(name,
+        text, replace)`), a tree typed at a place in a source with what is in scope there
+        (`typecheck(name, offset, tree, expected)`), and `ask`, which runs a function on the
+        session's thread. They are of the classes Anthology is linked against, so this raises
+        `Compiler.Error` unless the session was opened under `Scalac.Loading.Shared`.
   entry .Sessional   the `aperture.Sessional` instance class which opens a `Scalac.Session` for a `Setup`
     detail
         The named class behind `Scalac.Setup.sessional`; a user reaches it only through
@@ -1462,6 +1567,10 @@ entry .compilation   the contextual `Scalac.Session` handle, inside a session bl
     so that `compilation.compile(sources)` and `compilation.frontend` can be written where
     the handle has no name. Outside a `session: …` block there is no session to summon, and
     the call does not compile.
+
+entry .interaction   the contextual `Scalac.Interactive` handle, inside an interactive session's block
+    `transparent inline`, as `compilation` is, so the handle keeps its precise, scoped type:
+    `interaction.typecheck(name, text)`.
 
 entry .CompileFlag   an enumeration with the single case `Explain`
     Declared in `anthology.scala` but consumed by nothing in the library: `-explain` is not

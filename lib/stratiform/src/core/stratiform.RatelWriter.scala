@@ -199,7 +199,7 @@ private[stratiform] object RatelWriter:
 
     // The value which an index component names within a child, if the child has it.
     def find(children: Array[Tel.Element]^{}, keywords: List[Int]): Optional[Text] =
-      keywords.absolve match
+      keywords match
         case Nil => Unset
 
         case keyword :: rest => children.seek(index(_) == keyword).let:
@@ -390,7 +390,7 @@ private[stratiform] object RatelWriter:
 
       @scala.annotation.tailrec
       def recur(items: List[(Long, Data)], current: Optional[Loading], room: Int): Unit =
-        items.absolve match
+        items match
           case Nil =>
             current.let(groups.append(_))
 

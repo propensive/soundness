@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 0ac9e7386fab82ed1d0dd39e1ac54333
++       `now()` und `today()` lesen die als Given im Geltungsbereich vorhandene `Clock`.
++       `Clock.current` im Begleitobjekt liest `System.currentTimeMillis` und wird daher ohne
++       Import gefunden; `Clock.fixed` und `Clock.offset` erzeugen Uhren für Tests und zum
++       Simulieren einer anderen Zeit, gebunden als lokales Given, und `clocks.wasiClock` liest die
++       Wanduhr einer Wasm-Komponente. Eine Uhr ist ein Kontextwert: Sie ist ein Argument, das ein
++       Programm entgegennimmt, keine globale Größe, nach der es greift.
+
+@ 0 1 0 0d372a61455ed3eb06eec9ccb102c8d4
++       Eine eigene `MonotonicClock` wird als lokales Given gebunden, um eine Zeitmessung
++       deterministisch zu machen.

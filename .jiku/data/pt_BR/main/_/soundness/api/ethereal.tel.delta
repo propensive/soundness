@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 13 0 1e2988ed982450d20a67a3763d7eabe1
++       Faça o bloco o que fizer, a sessão termina com um status de saída: um `Egress.Error` (uma
++       escrita em um stream cujo leitor se foi, `mytool | head -1` depois que `head` saiu)
++       encerra a invocação com status 141, como `SIGPIPE` encerraria um processo; qualquer outro
++       throwable — inclusive um `java.lang.Error` — é registrado como `DaemonLogEvent.Failure` e
++       entregue ao `Backstop`, que o reporta no stderr da invocação e escolhe o status. O daemon
++       se aposenta após seis horas ocioso (`DaemonLogEvent.IdleTimeout`), ou após o número de
++       segundos que a propriedade `ethereal.idle` lhe dá; ele não está ocioso enquanto uma
++       invocação está em andamento, por mais tempo que faça desde que essa invocação começou.
++       Uma drenagem — por `'{admin}' shutdown`, por um veredito de desatualização ou por
++       `resident.retire()` — espera pelas invocações em andamento e por no máximo trinta
++       segundos, e então sai.
++       Argumentos e entradas de ambiente que não são UTF-8 válido chegam com U+FFFD no lugar dos
++       bytes problemáticos, como a própria JVM os entregaria, e seus bytes originais são
++       `resident.rawArgument` e `resident.rawEnvironment`.

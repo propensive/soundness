@@ -100,7 +100,7 @@ class ClasspathIndex private (local: Map[Text, ClassSurface], classloader: jn.UR
     def recur(todo: List[Text], seen: Register[Text, Unit]^, missing: Register[Text, Unit]^)
     :   Unit =
 
-      todo.absolve match
+      todo match
         case Nil => ()
 
         case next :: rest =>

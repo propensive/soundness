@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 6 0 147799587a8706bc0adbd8f591653f62
++         핸들러는 디스패처 작업에서 실행되고, 핸들러가 빌려받는 `Halt`는 디스패처가 제공한
++         전술을 지니므로, 핸들러에는 자체 오류 케이퍼빌리티가 필요 없습니다. 핸들러 안에서 일어난
++         실패는 세션의 스레드로 전파되지 않고 디스패처가 삼킵니다.
++     entry #reason   동작이 실패한 이유, `Debugger.Error.Reason`으로
++     entry #detail   실패한 명령이나 단계, 텍스트로
++     entry .Reason   공개된 이름으로 나타낸 JDWP 오류 코드들과 `Disconnected`, `Uncompilable`, `Other`
+
+@ 0 3 0 0f2dde27d74d278e0ba418d95b37edee
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  VM이 아니라 이 라이브러리가 발생시킴: 연결이 끊겼거나, 실행한 프로세스가 끝내 올라오지 않음
++           row  `Uncompilable`  −2  _the expression could not be compiled_  VM이 아니라 `Evaluator`가 발생시킴: detail은 컴파일러가 그 표현식에 대해 말한 내용
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  VM이 보낸 번호 중 여기에 이름이 없는 모든 번호, 그래서 디코딩에서 절대 사라지지 않음
+
+@ 0 3 0 0569764db8ae53521e76d83797497935
++       entry #number   JDWP 오류 코드, `Disconnected`이면 −1, `Uncompilable`이면 −2
++       entry .apply   `Reason(code)`: JDWP 오류 코드에 해당하는 사유, 인식되지 않는 코드이면 `Other(code)`
++     entry .communicable   각 사유를 _the thread was not suspended_ 같은 메시지로 렌더링함
+
+@ 0 22 0 0540b35395255b8801869e537b58a2b2
++         - `breakpoint(location, policy)`는 `Jdwp.Location`에 `Jdwp.SuspendPolicy`(기본값
++           `All`)로 원시 중단점을 설정하고, `Debug#clear`에 쓰이는 요청 id를 반환합니다. 매번
++           중단점에 걸릴 때마다 `Jdwp.Event.Breakpoint`로 `Debug#events`에 도착하며, 정책에 따라
++           일시 중단되고, 재개는 호출자가 합니다.
++         - `breakpoint(location)(handler)`는 해석된 위치에 중단점을 설정하며, 중단점에 걸리면
++           디스패처에서 `handler`를 실행하고, `Breakpoint`를 반환합니다.
++         - `breakpoint(source, line)(handler)`와 `breakpoint(source, line, bound)(handler)`는
++           소스 파일 이름과 줄로 중단점을 설정합니다. 그 위치가 해석되는 모든 로드된 클래스에
++           지금 바인딩되고, 이후 일치하는 클래스가 준비될 때마다 그 클래스에 바인딩되므로,
++           클래스가 로드되기 전에 둘 수 있습니다. 프런트엔드가 쓰는 실행 순서가 바로 이것입니다.
++           준비 시점의 바인딩은 로딩 스레드가 일시 중단된 동안, 실행이 그 줄에 도달하기 전에
++           엄밀히 먼저 일어나며, 그 위치의 인라인된 사본은 클래스의 SMAP을 통해 찾아지므로,
++           인라인된 코드에 둔 중단점은 코드가 작성된 곳에서 걸립니다. `bound`는 바인딩이 성공할
++           때마다 호출되며, 프런트엔드는 이를 통해 검증되지 않은 중단점이 실제로 설정되었음을
++           알게 됩니다. `SourceBreakpoint`를 반환합니다.
++           `breakpoint(source, line, within, bound)(handler)`는 패키지 `within`이나 그 안의
++           패키지에 속한 클래스에만 바인딩되며, 이것으로 이름이 같은 두 파일을 구별합니다.
++         - `breakpoint(className, method)(handler)`와 `bound` 형태는 이름이 붙은 *런타임*
++           클래스(`object`의 메서드는 `$` 접미사가 붙은 클래스에 있음)에서 그 이름을 가진 모든
++           메서드의 진입점에, 모든 오버로드를 포함하여 중단점을 설정하며, 소스 형태와 마찬가지로
++           지금 또는 준비 시점에 바인딩됩니다. 실행 가능한 줄 정보가 없는 메서드(추상, 네이티브)는
++           건너뜁니다.
+
+@ 0 36 0 0af17584d14d44bd18952103fb84cba8
++   entry #logpoint   메시지를 로그로 남기고 즉시 재개하는 중단점
++       `logpoint(location)(message)`는 `Debug.Event.Logpoint(message)`를 `info` 수준으로
++       로그에 남기고 반환하는 핸들러를 가진 중단점을 설치하므로, 프로그램은 핸들러 자체를 넘어서
++       멈추는 일이 없습니다. `message`는 `Halt`가 스코프에 있는 상태에서 평가되므로 정지된
++       프레임의 변수를 읽을 수 있습니다. 전술뿐 아니라 `Debug.Event is Loggable`도 스코프에
++       있어야 합니다.
++   entry .enclosure   소스 파일의 정의들이 속한 패키지, 파일의 텍스트에서 읽음
++       파일의 첫 `package` 절들의 이름을 이은 것입니다. `package lear` 다음에
++       `package heath:`가 오면 `lear.heath`입니다. 그 앞의 주석은 건너뛰고, `package object`는
++       패키지 절이 아니며, 절 없이 시작하는 파일은 `Unset`입니다. 클래스는 자신이 컴파일된
++       파일의 이름만 기록하므로, 한 `Storm.scala`의 클래스를 다른 `Storm.scala`의 클래스와
++       구별해 주는 것이 이것입니다. `Debug#breakpoint`는 이를 `within`으로 받습니다.
++   entry .encloses   JNI 시그니처의 클래스가 한 패키지 안에, 또는 그 안의 패키지 안에 있는지 여부
++       `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")`는 `true`이며,
++       `lear.heath.night`의 클래스에 대해서도 그렇습니다. 파일이 첫 절들 뒤에
++       패키지를 더 열 수 있기 때문입니다.
++   entry #locate   로드된 클래스 전체에서, 소스 줄이 현재 해석되는 실행 가능한 위치들
++       `source`에서 컴파일된 모든 로드된 클래스의 메서드 중 줄 테이블이 `line`을 포함하는 모든
++       메서드이며, 각 클래스의 SMAP으로 찾은 인라인된 사본도 포함합니다. 파일 이름을 딴 클래스를
++       먼저 시도하므로 흔한 경우에는 왕복 몇 번이면 충분하며, 나머지 로드된 클래스를 훑는
++       과정(배열 타입과 플랫폼 자체의 클래스는 건너뜀)이 이를 뒷받침합니다. 아직 로드되지 않은
++       클래스는 찾지 못합니다. `Debug#breakpoint`의 소스 형태는 그런 클래스를 준비 시점으로
++       미룹니다. 스레드가 `ClassPrepare` 이벤트에서 일시 중단된 동안에는 안전하지 않으므로
++       `Debug#locateIn`을 씁니다.
++       세 번째 인자 `within`을 주면 그 패키지나 그 안의 패키지에 속한 클래스만 그 소스의
++       것으로 봅니다. `Debug.enclosure`가 파일의 텍스트로부터 그것을 줍니다.
++   entry #locateIn   소스 줄이 하나의 참조 타입 안에서 해석되는 실행 가능한 위치들
++       `Debug#locate`와 같되, 하나의 클래스 `cls`(와 그 `Jdwp.TypeTag`)에 대해서입니다.
++       `source`에서 컴파일된 메서드 중 줄 테이블이 `line`을 포함하는 모든 메서드와, SMAP이
++       기록한 그 위치의 인라인된 사본들을 메서드와 바이트코드 인덱스로 중복 제거하여 돌려줍니다.
++       VM의 클래스를 결코 열거하지 않으므로 `ClassPrepared` 이벤트의 핸들러에서 호출해도
++       안전합니다. 그런 곳에서 VM 전체를 훑으면 일시 중단된 스레드가 쥔 클래스 로딩 락과 교착
++       상태에 빠질 수 있습니다.
++   entry .Handler   중단점이나 스텝 핸들러의 타입: `(halt: Halt^) ?=> Unit`
++       빌려받은 `Halt`에 대한 컨텍스트 함수이며, 중단점 적중을 가져갈 때 디스패처 작업에서
++       실행됩니다. halt는 디스패처가 제공한 전술을 지니므로 핸들러에는 자체 오류 케이퍼빌리티가
++       필요 없습니다. 자연스러운 이름인 `halt`는 fulminate의 것이므로 `stop ?=> …`로 씁니다.
++   entry .Console   실행한 디버기의 표준 출력, 표준 오류, 종료 상태
+
+@ 0 12 0 12cd883a199f0a3d030cca17fe93a025
++ entry .evaluator   디버기의 클래스패스 위에 컴파일러 세션을 열고, 정지 시점에 `Evaluator`를 빌려줌
++     `vivisection.eval`에 있는 `Halt`의 확장입니다. `stop.evaluator(classpath) { eval ?=> … }`는
++     스레드가 멈춘 프레임에서 평가하고, `stop.evaluator(classpath, depth)`는 거기서 `depth`
++     프레임만큼 바깥의 프레임에서 평가합니다. 1은 그 호출자입니다. 컴파일되지 않는 표현식은
++     사유가 `Uncompilable`이고 detail이 컴파일러가 말한 내용인 `Debugger.Error`를
++     발생시킵니다. 이는
++     디버기가 실행될 때 쓰인 `LocalClasspath` 위에서 웜 상태의 `Scalac[3.9]` 세션을
++     (디버기 자체의 타입과 `Inspectable`이 실험적 기능을 쓰므로 `-experimental`과 함께)
++     시작하고, 그 위에 `Purview`를 세운 뒤, 블록에 `Evaluator`를 빌려줍니다. 세션과 평가기는
++     둘 다 블록과 함께 사라지며, 어느 쪽도 halt를 빌려준 정지보다 오래 살 수 없습니다.
++     `Monitor`, `System`, `Compiler.Event is Loggable`, 그리고 `Async.Error`,
++     `Compiler.Error`, `Debugger.Error`에 대한 전술이 필요합니다.
+
+@ 0 16 0 169dc0a8cb5a72c2141d67335083e771
++         configuration-done, 함수, 데이터, 예외 중단점, `setVariable`, `setExpression`,
++         `exceptionInfo`, `restartFrame`, (`.`로 촉발되는) 완성 후보, 호버용 평가이며, 모두
++         기본값이 `true`입니다. 없는 플래그는 false로 읽힙니다.
++     entry #supportsConfigurationDoneRequest   클라이언트가 중단점들 다음에 `configurationDone`을 보내야 함
++     entry #supportsFunctionBreakpoints   `setFunctionBreakpoints`를 처리함
++     entry #supportsDataBreakpoints   `dataBreakpointInfo`와 `setDataBreakpoints`를 처리함
++     entry #supportsSetVariable   `setVariable`을 처리함
++     entry #supportsSetExpression   `setExpression`을 처리함
++     entry #supportsExceptionInfoRequest   `exceptionInfo`를 처리함
++     entry #supportsRestartFrame   `restartFrame`을 처리함
++     entry #supportsCompletionsRequest   `completions`를 처리함
++     entry #supportsEvaluateForHovers   `hover` 컨텍스트의 `evaluate`를 처리함
++     entry #completionTriggerCharacters   완성 후보를 촉발하는 문자: `.`
++     entry #exceptionBreakpointFilters   제공하는 필터: `Dap.exceptionFilters`
++     entry .encodable   기능을 JSON으로 씀
++   entry .LaunchArguments   `launch` 요청의 인자: 메인 클래스, 클래스패스, 그리고 JVM을 시작할 때 쓰는 그 밖의 것
+
+@ 0 24 0 0f64d578f7c40c54003b47ade7ee17af
++         명세상 어댑터가 정의하는 인자입니다. 어댑터는 빈 포트의 에이전트와 함께 시작 시
++         일시 중단된 상태로, `directory`에서, 자신의 환경에 `environment`를 더하여
++         `java <jvmOptions> -classpath <classpath> <mainClass> <arguments>`를 실행합니다.
++     entry #mainClass   `main`을 실행할 클래스
++     entry #classpath   `java.class.path` 텍스트로 나타낸 클래스패스
++     entry #jvmOptions   JVM에 주는 옵션, 클래스패스 앞에 옴
++     entry #arguments   프로그램의 인자, 메인 클래스 뒤에 옴
++     entry #directory   프로그램이 시작되는 디렉터리, 설정하지 않으면 어댑터 자신의 디렉터리
++     entry #environment   프로그램을 위해 어댑터의 환경에 더해지는 변수
++     entry .decodable   JSON에서 인자를 읽음
++   entry .AttachArguments   `attach` 요청의 인자: 포트, 그리고 선택적으로 호스트 이름과 클래스패스
++     entry #port   VM의 에이전트가 듣고 있는 포트
++     entry #hostName   호스트, 기본값은 `localhost`
++     entry #classpath   연결한 프로그램의 클래스패스, 이것이 없으면 아무것도 평가하거나 완성할 수 없음
++     entry .decodable   JSON에서 인자를 읽음
++   entry .Source   소스 참조: 이름과 경로, 둘 다 선택적
++     entry #name   파일의 기본 이름
++     entry #path   파일의 경로
++     entry .decodable   JSON에서 소스를 읽음
++     entry .encodable   소스를 JSON으로 씀
++   entry .SourceBreakpointSpec   요청된 소스 중단점 하나: 그 줄
++     entry #line   1부터 세는 줄 번호
++     entry .decodable   JSON에서 명세를 읽음
++   entry .SetBreakpointsArguments   `setBreakpoints` 요청: 소스와 그 안에 원하는 모든 중단점

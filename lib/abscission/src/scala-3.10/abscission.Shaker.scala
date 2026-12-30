@@ -422,7 +422,7 @@ object Shaker:
           val tree: Tree = symbol.rootTree
 
           if tree.isEmpty then None
-          else Some(CompilationUnit(symbol.classDenot, tree, forceTrees = true))
+          else Some(CompilationUnit(symbol.compilationUnitInfo.nn, tree, forceTrees = true))
 
         case _ =>
           None

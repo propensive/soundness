@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ Der Interpreter im Geltungsbereich macht aus dem Ersten das Zweite, und deshalb wird er per
++ Import gewählt und ist nicht festgelegt. Das Paket `interpreters` hat fünf:
+
+@ 0 6 0 02c72e8efe22ef39097d11affa991909
++ column  Liest
++ row  `posixInterpreter`  Flags der Form `--long` und `-s`
++ row  `posixClusteringInterpreter`  Flags der Form `--long` und `-s`, und `-rA4` als `-r -A 4`, wobei der letzte Buchstabe eines Clusters den Wert nimmt
++ row  `posixGreedyInterpreter`  wie `posixInterpreter`, wobei ein Flag jedes Wort bis zum nächsten Flag als seine Werte nimmt
++ row  `posixGreedyClusteringInterpreter`  wie `posixClusteringInterpreter`, wobei ein Flag jedes Wort bis zum nächsten Flag als seine Werte nimmt
++ row  `simpleInterpreter`  jedes Argument als Operanden, und keine Flags
+
+@ 0 8 0 023c41b0326ddb7c1cc362c44da59cab
++ column  Vorgabe
++ column  Bedeutung
++ row  `name`  erforderlich  die lange Form, als `--name`, oder ein `Char` für eine kurze
++ row  `aliases`  `Nil`  andere Formen, etwa ein kurzes `-j`
++ row  `description`  `Unset`  der Text, der in der Hilfe und neben Vervollständigungen angezeigt wird
++ row  `repeatable`  `false`  ob das Flag mehr als einmal vorkommen darf
++ row  `variadic`  `false`  ob das Flag jedes Wort nimmt, das ihm folgt, bis zum nächsten Flag
++ row  `secret`  `false`  ob das Flag aus Vervollständigungen und Hilfe herausgehalten wird
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ Einem Flag können auf zwei Arten mehrere Werte gegeben werden, und es wird als das deklariert, was es ist.
++ Ein `repeatable`-Flag kommt für jeden Wert einmal vor und nimmt jedes Mal ein Wort, wie in `--tag a --tag b`.
++ Ein `variadic`-Flag nimmt jedes Wort, das ihm folgt, bis zum nächsten Flag oder einem `--`, wie in
++ `--files a b c`. Ein Flag, das keines von beiden ist, nimmt ein Wort, wie auch immer sein Typ es liest.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### Operanden
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ Ein *Operand* ist ein Argument, das weder ein Flag noch der Wert eines Flags ist: die
++ Dateien, die `cp` kopiert, oder die Namen der Tests, die ein Test-Runner ausführen
++ soll. Welche Wörter das sind, hängt davon ab, was jedes Flag nimmt. In
++ `run --fail-fast Lear` ist das Wort `Lear` ein Operand, weil `--fail-fast` ein Switch
++ ist. In `run --limit 10 Lear` gehört das Wort `10` zu `--limit`, und `Lear` nicht.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ `operands` liefert auf einer Liste von Argumenten diejenigen, die zu keinem Flag gehören:
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ Sowohl `run --fail-fast Lear Hamlet` als auch `run Lear --limit 10 Hamlet` führen
++ `Lear` und `Hamlet` aus. Operanden können vor, zwischen oder nach den Flags
++ stehen, und jedes Wort nach einem `--` ist ein Operand, womit es auch beginnt.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ Dass ein Flag einen Wert nimmt, ist erst bekannt, wenn es gelesen wurde, denn ein
++ Flag wird dort deklariert, wo es gelesen wird, und nicht in einem Schema. Ein Befehl
++ liest also zuerst seine Flags und fragt danach nach seinen Operanden. Ein Flag, das
++ nicht gelesen wurde, nimmt nichts, und die Wörter, die ihm folgen, sind Operanden.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ Jeder Operand ist ein `Argument`, das sich seine Position merkt. Eine
++ [Vervollständigung](#tab-completions) bietet daher Vorschläge für einen Operanden an, wie
++ sie es für jedes andere Argument tut, und nie für ein Wort, das der Wert eines Flags ist.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ Der Interpreter entscheidet, was ein Flag nimmt. `posixInterpreter` und
++ `posixClusteringInterpreter` lesen jedes Flag so, wie es deklariert wurde. Die beiden
++ gierigen Interpreter geben jedem Flag, das einen Wert nimmt, alle Wörter bis zum
++ nächsten Flag, wie auch immer es deklariert wurde, sodass als Operanden nur die Wörter
++ vor dem ersten Flag, die nach einem Switch und die nach einem `--` übrig bleiben.

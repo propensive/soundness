@@ -1,0 +1,253 @@
+jiku 2 language
+
+@ 0 10 0 0b1fb79c31d106480b6285926cdbc10f
++     - `executives` の **エグゼクティブ**：`directExecutive` は本体を一度実行し、`Exit` を期待する。`completionsExecutive` は `Execution` を期待し、補完、ヘルプ、`{admin}` のリクエストにも応答する。
++     - `interpreters` の **インタープリター**：`posixInterpreter` は `--long` と `-s` のフラグを読み、`posixClusteringInterpreter` はさらに `-abc` を `-a -b -c` として読み、二つの貪欲なインタープリターは次のフラグまでのすべての単語をフラグに与え、`simpleInterpreter` はすべての引数をオペランドとして扱う。
++     - `backstops` の **バックストップ**：本体から漏れた例外を終了ステータスに変える。`genericErrorMessageBackstop`、`exceptionMessageBackstop`、`stackTraceBackstop`、`silentBackstop` がある。
+
+@ 0 75 0 02d823dc284a87921879aec042dd955e
++   entry .prepare   `{admin} await` のメールボックスをリセットする：記録されたメッセージを消去し、新しいトリガーを用意する
++       補完エグゼクティブが待機の前に呼ぶ。
++       メールボックスはプロセス全体で共有されるので、一度に応じられる `await` は一つである。
++   entry .log   `{admin} await` のメールボックスにメッセージを追加する
++       デーモンとして動くアプリケーションは、ここに診断用の行を記録できる。
++       次の `{admin} await` の呼び出しは、`done` が発火したときにそれらを出力する。
++   entry .done   保留中の `{admin} await` を解放する
++   entry .await   最大十秒間 `done` を待ち、記録されたメッセージを順に返す
++       スコープ内に `Monitor` が必要である。
++       タイムアウトはエラーではなく、記録されたものがそのまま返される。
++   entry #arguments   この呼び出しの引数。それぞれ位置を持つ `Argument` である
++       `Completion` の場合は、シェルがトークン化したとおりの、コマンド名より後の引数である。
++       `Completion#fullArguments` は生の `{completions}` リクエストを保持する。
++   entry #environment   呼び出しの環境変数
++       デーモンのもとでは、これは常駐する JVM の環境ではなく*クライアントの*環境である。
++       `Completions.install` と `Manpages.install` が `Environment` を `environments.javaBaseEnvironment` からではなく `Cli` から取るのはそのためである。
++   entry #workingDirectory   コマンドが実行されたディレクトリ
++   entry #proceed   アプリケーション自身の本体を実行すべきかどうか
++       エグゼクティブがすでに呼び出しを自ら処理した場合（補完エグゼクティブの `{admin}` サブコマンド）は `false`、通常の実行では `true` である。
++   entry #login   コマンドを実行したユーザー：ユーザー名と、分かれば `UserId` を持つ `Login`
++   entry #register   コードがフラグを参照したことを、そのオペランドの `Discoverable` とプレースホルダーとともに記録する
++       `Flag` や `Setting` を読むたびにこれが呼ばれるので、プログラムが調べるフラグは `Completion` が提示するフラグになる。
++       `secret = true` と宣言されたフラグは参照されるが、提示されることはない。
++       どの `Cli` も、フラグと、その型が値を取るかどうか（`operand` が値を名指していれば取る）を保持する。`#operands` はそれによって、フラグの値とその後のオペランドとを区別する。オーバーライドするものは `super.register` を呼ぶ。
++   entry #record   `execute` ブロックが返しうる終了ステータスを記録する
++       `execute` が、ブロックの結果型から実体化した `Status.Admissible` のリストを渡して呼ぶ。
++       そのため `Completion` と `Help` の探査は、ブロックを実行せずにステータスを知る。
++   entry #present   フラグがコマンドラインで指定されたことを記録する
++       `Completion` はこれを使い、すでにある繰り返し不可のフラグを提示しないようにする。
++   entry #demand   フラグが必須であることと、それが与えられたかどうかを記録する
++       必須条件は蓄積され、即座に失敗することはない。
++       `Invocation` は欠けているフラグを集めて `execute` がまとめて報告できるようにし、`Completion` は必須であることをヘルプのために記録しつつ候補の提示を続ける。
++       必須のフラグがまだすべては揃っていないコマンドを補完するのが、ふつうの場合だからである。
++   entry #fault   フラグが与えられたがそのオペランドをデコードできなかったことを、理由とともに記録する
++       `#demand` と同じく、誤りは `execute` がまとめて報告するために蓄積され、補完を妨げることはない。
++       これを呼ぶのは `Flag#validate` である。
++   entry #locate   フラグが取るオペランド引数。フラグがまったく与えられなかった場合は `Unset`
++       オペランドの形式が不正なまま存在するフラグと、欠けているフラグとを区別する。
++       `Flag#validate` はこの区別を必要とする。
++       トレイト上の既定は `Unset` であり、両方の実装は `Interpreter` に委譲する。`Interpreter` はフラグが取る単語だけを与え、それ以上は与えない。
++   entry #operands   与えられた引数のうち、フラグでもフラグの値でもないもの
++       `operands` 拡張が問い合わせるものである。両方の実装は、登録された各フラグが何を取るかを伝えて `Interpreter` に問い合わせる。一度も登録されなかったフラグは何も取らない。
++       トレイト上では、与えられたすべての引数がオペランドである。
++   entry #explain   現在のサブコマンドの節にヘルプの段落を付ける
++       `update` 関数は、以前の説明を名前付きのコンテキスト値（`prior`）として受け取り、新しい説明を返す。
++       ふつうはトップレベルの `explain` を通して呼ぶ。
++       記録するのは `Completion` だけであり、zsh の補完ヘッダーとヘルプに使われる。
++   entry #matched   ディスパッチ中に `Subcommand` が引数に照合したことを記録する
++   entry #matches   これまでに照合したサブコマンド名。最初の引数から連続する並びとして返す
++       `Invocation` では、記録された照合は重複を除かれ、最初の欠落で切られる。
++       そのため、後の引数だけに対する照合が偽の接頭辞を作り出すことはない。
++       結果は、`Help#local` が現在のサブコマンドの節を見つけるためにたどる経路である。
++   entry #trap   呼び出しの残りの間、シグナルハンドラをインストールする
++       `PartialFunction[Signal, Signal.Response]` を受け取る。
++       ハンドラは `#dispatchSignal` によって新しいものから順に参照され、`Signal.Response.Defer` で応答したハンドラはシグナルを次へ渡す。
++       ハンドラは `Signal` に照合するので、case は `case Signal(Interrupt.Int, _, _, _) => …` のように書く。
++       トップレベルの `trap` は、スコープ内の `Cli` に対する同じ呼び出しである。
++   entry #dispatchSignal   シグナルを、インストールされたハンドラに新しいものから順に回す
++       最初に決定した `Signal.Response` を返し、どのハンドラもシグナルを引き受けなければ `Signal.Response.Reject` を返す。
++       `application` は要求された `UnixSignal` のそれぞれをこれにつなぐ。
++   entry #parameter   フラグのオペランドを `Interpreter` を通して、オペランドの型の `Optional` として読む
++       抽象メソッドである。
++       `Invocation` と `Completion` はどちらも、インタープリターの `read` を通してこれを解決し、`read` は進みながらフラグを登録する。
++       `Flag#apply` とその仲間が、これに対する型付きの窓口である。
++   entry #suggest   カーソル位置の引数に候補を提示する
++       `Completion` 以外では何もしない。
++       `Completion` では、その引数が補完中のものであれば候補を記録する。
++       `Argument#suggest` は引数の形式に応じた接頭辞と接尾辞を計算し、これを呼ぶ。
+
+@ 0 10 0 1431fdfb9faf17711e2bf506203e06fa
++       `application` は `ProcessHandle.current` からこれを構築する。
++       デーモンは自前のものを与える。
++       `Completions.install` は、補完スクリプトが補完するコマンド名として `#script` を使い、`PATH` 上のコマンドがこのプログラムであることを確かめるために `#executable` を使う。
++       追跡されるケイパビリティ（`Entrypoint^`）として渡される。
++   entry #script   コマンドを呼び出すときの名前。補完スクリプトが補完する
++   entry #executable   実行中の実行ファイルのパス
++   entry #retire   この呼び出しを処理しているプロセスに、仕事が終わったら終了するよう求める
++       デーモンは新しい呼び出しの受け付けをやめ、処理中のものを終わらせてから終了する。
++       既定では何もしない。呼び出しとともにいずれ終わるプロセスのためである。
++       補完エグゼクティブの `{admin} shutdown` がこれを呼ぶ。
+
+@ 0 1 0 10ed69b300a5af2314194382c1554365
++ entry .operands   リストの引数のうち、フラグでもフラグの値でもないもの
+
+% 1 1 0 1b7e7b4e304d7fb202e6ec5bc9b8c25d
+
+@ 0 6 0 0042cd41763e152c1fc03300b9cc6b8a
++       `List[Argument]` に対する拡張であり、ふつうはサブコマンドより後の引数に使う。どの単語が
++       フラグの値であるかは、そのフラグが何を取るかによって決まるが、それが分かるのは
++       読まれたか登録されたフラグだけである。`Switch` は何も取らず、フラグは一つの単語を、`variadic` な
++       フラグは次のフラグまでのすべての単語を取る。そのためコマンドはまずフラグを読み、その後で
++       オペランドを求める。読まれていないフラグは何も取らず、その後の単語は
++       オペランドである。単独の `--` より後の単語はすべてオペランドである。
+
+% 2 6 0 1011c80c0b51cab20a7c89e032e64a0e
+
+% 0 3 0 15a2e6f6f635293205c64c8b103a2009
+
+% 0 8 0 0104fbc3e2cee50f178faaa5c2f5f70d
+
+% 0 3 0 1199ca3545b5ec1b0f0ba66446710dcc
+
+@ 0 4 0 108ef23106ba5b77032354831c3ef704
++       `run --fail-fast Lear` と `run --limit 10 Lear` はどちらも `Lear` を出力する。オペランドは
++       それぞれ位置を持つ `Argument` なので、呼び出しがそれを読むのと同じように、補完はそれに対して
++       `suggest` できる。フラグが何を取るかは `Interpreter` が決めることである
++       （`Interpreter#uptake`）。貪欲なインタープリターでは、残るオペランドが少なくなる。
+
+% 1 1 0 0a19dc87663120f01e608a62b5af69cd
+
+% 1 1 0 1333930b9cba631c1e421fa66cc16068
+
+% 1 1 0 0c78df69cf4f34440172696e551612d1
+
+@ 0 19 0 066f85784daeda4001c5369665fc3aa2
++   entry #positional   最初のフラグより前の単語
++   entry #parameters   各フラグの単語（その形式のもの）を、その後に続いたオペランドの単語に対応付けたもの
++   entry #postpositional   単独の `--` より後の単語。フラグとして読まれることはない
++   entry #focus   補完リクエストの場合、カーソルが属するフラグ
++   entry #at   フラグの後に続くすべての単語。フラグがないか単語がなければ `Nil`
++   entry #locate   フラグのオペランド引数。フラグが与えられなかった場合は `Unset`
++       フラグの最初の出現のオペランドであり、`repeatable` と宣言されたフラグではコマンドライン上の順でのすべての出現のオペランドである。
++       各出現について、それはフラグに結合された値（`--key=value`）と、その後の独立した単語のうち `uptake` が許す数だけのものである。既定の `Unset` ではそのすべてである。
++       `#at` と違い、存在しないフラグ（`Unset`）と、オペランドなしで存在するフラグ（`Nil`）を区別する。
++       `Flag#validate` は、欠けているフラグと形式が不正なフラグを見分けるためにこれを必要とする。
++   entry #operands   各フラグがいくつの単語を取るかを与えたときの、どのフラグのものでもない引数
++       最初のフラグより前の単語、各フラグが残した単語、単独の `--` より後の単語を、書かれた順に並べたものである。
++       `uptake` は、フラグとして書かれた引数について、その後の独立した単語のうちいくつがその値であるかを答える。
++   entry #read   フラグのオペランドを型として読み、その際にフラグを `Cli` に登録する
++       オペランドの型に対する `Interpretable` と、その補完のための `Discoverable` が必要である。
++       解釈は `safely` のもとで行われるので、形式が不正なオペランドは `Unset` として読まれる。
+
+@ 0 7 0 112a7c5c09cbb3fd0521da5af8690255
++       `Flag[Int](t"jobs", aliases = List('j'))` はフラグを宣言し、それを適用するとスコープ内の `Cli` からフラグが読まれる。
++       宣言は、ヘルプと補完が必要とするすべてを持つ。
++       `#name`（`--long` なら `Text`、`-s` なら `Char`）、どちらの形でもよい `#aliases`、`#repeatable` か `#variadic` か、`#description`、そして `#secret` か（読まれるが一覧されない）どうかである。
++       型パラメーターはオペランドの型であり、`Interpretable` であれば何でもよい。
++       `Decodable in Text` である型はすべて、`Interpretable.decoder` を通して `Interpretable` である。
++       既定は `Text` である。
+
+@ 0 7 0 18aafd9c136593ec1efa45f8ee770599
++   entry .apply   フラグを宣言する：`Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
++       型パラメーターはオペランドの型であり、既定は `Text` である（`Defaulting` の証拠は消去される）。
++       `name` は長いフラグなら `Text`、短いフラグなら `Char` である。
++       `aliases` には両方を混ぜてよい。
++       `repeatable = true` はフラグが複数回現れることを許し、そのときオペランドは `List` のトピックを通してまとめて読まれる。
++       `secret = true` は、フラグを一覧したり補完したりせずに読む。`variadic = true` は、一つの出現に次のフラグまでのすべての単語を取らせる。
+
+@ 0 56 0 1ee7c2bedfc0120d1f8b8f7fd1abec03
++       `List[Text]` のトピックは `--tag a --tag b` を `List(t"a", t"b")` として読む。
++       `Optional[Int]` のトピックは、形式が不正なオペランドを、エラーを発生させずに `Unset` として読む。
++       純粋な前段での読み取りはそうしなければならない（`Interpretable.optionalInt`）。
++       ただの `Flag[Int]` は `validate()` を通して読む。
++   entry .serialize   書かれるとおりのフラグ名：`Text` なら `--name`、`Char` なら `-n`
++   entry .showable   使い方のメッセージが必要とするとおり、フラグを正規の形 `--name` または `-n` で表示する
++   entry .inspectable   別名、繰り返しの可否、秘密かどうか、説明を含むデバッグ用の描画
++   entry #name   正規の名前：`--long` なら `Text`、`-s` なら `Char`
++   entry #repeatable   フラグが複数回現れてよいかどうか。そのときオペランドはまとめて読まれる
++   entry #aliases   フラグが応じる他の名前。長いものでも短いものでもよい
++   entry #description   ヘルプ、マニュアルページ、説明を表示するシェルが示すヘルプテキスト
++   entry #secret   フラグが読まれるが、一覧も補完も文書化もされないかどうか
++   entry #variadic   フラグの一つの出現が、次のフラグまでのすべての単語を取るかどうか
++       複数の値を与えられるフラグは、二つのうちのどちらか、あるいは両方である。`repeatable` なフラグは値ごとに一度ずつ現れ、毎回一つの単語を取る（`--tag a --tag b`）。`variadic` なフラグは、次のフラグまたは `--` までの、後に続くすべての単語を取る（`--files a b c`）。
++       どちらでもないフラグは一つの単語を取り、その後の単語はオペランドである。
++       これはフラグが何であるかを述べるものであり、それをどう扱うかはスコープ内の `Interpreter` が決める。
++   entry #apply   フラグを読む：`Effectful` がスコープ内にあればその `Optional` 値、なければ `Prospective` 型の参照
++       スコープ内にあるオペランドの型の `Discoverable`（既定は `Discoverable.noSuggestions`）と、その `Interpretable` が与えるオペランド名とともに、フラグを `Cli` に登録する。
++       `Cli`、`Interpreter`、トピックの `Interpretable` が必要である。
++       解釈は `safely` のもとで行われるので、ここでは形式が不正なオペランドは `Unset` になる（報告するには `#validate` を使う）。
++       `transparent inline` のメソッドである。
++       `Flag` の説明にある落とし穴を参照のこと。
++   entry #require   フラグを必須として読む：`Effectful` があれば値、なければ `Requisite` 型の参照
++       前段では、欠けているフラグが即座に失敗することはない。
++       それは `Cli#demand` で記録され、`execute` は欠けている必須条件をすべてまとめて報告し、ステータス 2 で終了し、ブロックを決して実行しない。
++       ブロックの中の `Requisite#apply` が無条件なのはそのためである。
++       `Effectful` がスコープ内にあると、欠けているフラグは即座に `Missing` の `Flag.Error` を投げ、バックストップがそれを報告する。
++   entry #validate   フラグを必須として読み、オペランドがデコードできることを確かめ、失敗を蓄積するか発生させる
++       `#require` と同じであり、さらにトピックの `Interpretable` でオペランドを解釈する。
++       `Interpretable` は、デコードが通して発生させうるどの `Tactic` についても呼び出し位置で召喚されるので、呼ぶ場所に戦術は要らない。
++       前段では、存在するが形式が不正なフラグは `Cli#fault` で記録される。
++       メッセージはデコーダー自身のもの、それがなければ _a value is required but none was given_ または _the value is not valid_ である。
++       `execute` はそれらを _The following options were given invalid values_ の下に出力する。
++       `Effectful` があると、欠けているフラグは `Missing` の `Flag.Error` を、形式が不正なフラグは `Invalid` の `Flag.Error` を投げる。
++       `#apply` と違い、デコーダーがエラーを発生させる `Flag[Int]` はこれで読む。
++   entry #select   フラグを選択肢のリストに制限し、それらを補完として提示し、選ばれたものを読む
++       `flag.select(options)` は、トピックが `Suggestible` であることを必要とする。
++       すべての選択肢の候補がオペランドの値として提示され、オペランドはそのテキストをそれらと照合して読まれる。
++       `#apply` と同じように解決される。
++   entry #present   フラグが与えられたかどうか。インラインの振り分けを経ずに直接読む
++       `#apply` と同じようにフラグを登録する。
++       `flag().present` が信頼できない `inline def` の中で使う読み取り方である。
++   entry #value   フラグの `Optional` 値を直接読む。`Effectful` が必要である
++       `#apply` と同じようにフラグを登録する。
++       `Effectful` のもとで動く `inline def` の中で使う読み取り方である。
++   entry #suggest   スコープ内の `Discoverable` とともにフラグを `Cli` に登録する。フラグは読まない
++   entry #matches   引数の適用したテキストが、名前または別名でこのフラグを指すかどうか
++       `--name` は `Text` の名前に、`-n` は `Char` の名前に照合する。
++       単語のどの部分を比較するかは、引数の形式が決める。
++   entry .Error   `execute` の中で `#require` または `#validate` が発生させる。そこではフラグの失敗をもう蓄積できない
+
+@ 0 20 0 0a6edb4cc885be860d094f7b7abacfac
++   entry #Topic   引数の解釈された形
++   entry #interpret   引数をトピックに解釈する
++   entry #focus   補完リクエストでカーソルが属するフラグ。あれば
++   entry #find   フラグの後に続くすべての単語、または `Nil`
++   entry #uptake   フラグの後の独立した単語のうちいくつがその値であるか。すべてであれば `Unset`
++       フラグは自分が何であるかを伝え、`valued` はその型がそもそも値を取るかどうかを伝える。
++       既定は宣言どおりの読み方である。スイッチには何も与えず、`variadic` なフラグには次のフラグまでのすべての単語を、それ以外には一つの単語を与える。
++       フラグに結合された値（`--key=value`）は、これが何を答えてもそのフラグのものであり、その数に含まれる。
++       これをオーバーライドするインタープリターは、貪欲なインタープリターがそうするように、アプリケーションのすべてのフラグが取るものを変える。
++   entry #operands   フラグでもフラグの値でもない引数
++       `uptake` は、フラグとして書かれた引数について、その後の独立した単語のうちいくつがその値であるかを答える。
++       `Cli` は、登録されたフラグとこのインタープリターの `#uptake` からそれを与える。
++   entry #locate   フラグが取るオペランド引数。フラグが与えられなかった場合は `Unset`
++       この区別ができないインタープリターのための既定は `Unset` である。
++       POSIX インタープリターはこれを上書きし、それによって `Flag#validate` は欠けているフラグと形式が不正なフラグを見分けられる。`valued` は、フラグの型が値を取るかどうかである。
++   entry #read   フラグのオペランドを型として読み、フラグを `Cli` に登録する
+
+@ 0 6 0 0b275f15e6c1d16c075bdaf0d3ccdd2b
++       四つの POSIX インタープリターは、`--long`、`-s`、`--long=value`、`--long value` を読み、単独の `--` より後のすべてを後置の位置引数として扱う。
++       違いは二つある。一文字より長い短いフラグをどう読むかと、後に続く単語のうちフラグが何を取るかである。
++       最初の二つは各フラグに宣言どおりのもの（`Switch` には何も、通常は一つの単語、`variadic` なフラグにはすべての単語）を与え、残りをオペランドとして残す。
++       貪欲な二つは、値を取るフラグに次のフラグまでのすべての単語を与える。
+
+@ 0 16 0 008ae62e9ed6078a0d81ca5d308f0f25
++   entry .posixInterpreter   `--long` と `-s` のフラグ。`-abc` はオペランド `bc` を持つフラグ `-a` である
++       `Application` が選ぶインタープリターである。
++       `-j4` のようにテキストが付いた短いフラグは、そのテキストをオペランドとして読む。
++   entry .posixClusteringInterpreter   `posixInterpreter` と同じだが、`-abc` は `-a -b -c` であり、最後の文字がオペランドを取る
++       二文字の短いフラグは変わらず、長いフラグがクラスタとして扱われることはない。
++       クラスタの中で補完するとクラスタが延びるので、`-ab` で `-c` を選ぶと `-abc` になる。
++   entry .posixGreedyInterpreter   `posixInterpreter` と同じだが、値を取るフラグは次のフラグまでのすべての単語を取る
++       フラグがどう宣言されていても同じである。`--limit 10 Lear` は `--limit` に両方の単語を与え、オペランドを残さない。
++       `Switch` はやはり何も取らない。
++       フラグが自分の取るものを言えるようになる前は、すべてのフラグがこのように読まれていた。オペランドがすべてフラグより前に来るプログラムに向いている。
++   entry .posixGreedyClusteringInterpreter   `posixClusteringInterpreter` と同じだが、値を取るフラグは次のフラグまでのすべての単語を取る
++       クラスタの最後の文字が、後に続く単語を取る。
++   entry .simpleInterpreter   すべての引数がオペランドである：フラグは読まれず、どのフラグも `Unset` として読まれる
++       単語を自分で扱うプログラムのためのものである。
++       `focus` と `locate` は何も返さないので、どのフラグも補完されない。
+
+@ 0 4 0 0a183e9bb8ecefd310a9a7ba0028649a
++       `shell.tmux()` がブロックに渡すものである。
++       キーは tmux 自身のキーの名前を解釈する `tmux send-keys` で送られ、画面は `tmux capture-pane` で読まれる。
++       どちらもサブプロセスなのでこのバックエンドは遅く、yossarian の描画を別のエミュレーターの描画と照らし合わせるために存在する。

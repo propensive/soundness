@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 5 0 0bfd3c6809f288ed09ed2523f06995cd
++ Sebuah `assert` atau `matches` boleh dijalankan lebih lambat daripada tempat ia ditulis, sehingga badan
++ tesnya harus murni: dalam suite yang diperiksa capture-nya, badan itu tidak boleh memakai kapabilitas
++ yang dibuat di luarnya, seperti `Monitor`, `Online`, atau `Threading` yang memulai task. Tes yang
++ memerlukannya diakhiri dengan `check`, yang berjalan di tempat ia ditulis. Suite bertes pemulai task
++ juga menyatakan thread yang dipakainya: `object Tests extends Suite(…) uses soundness.threads`.
+
+@ 0 9 0 075c541b163ed67d028d96dba362bb98
++ Platform adalah sumbu seperti yang lain. `Backend` memiliki satu nilai untuk setiap tempat badan
++ sebuah benchmark dapat dijalankan — `Jvm`, `Node`, `NodeWasm` (mesin WebAssembly milik Node),
++ `Wasmtime`, dan `Native` (executable Scala Native yang dioptimalkan) — dan sebuah benchmark yang
++ tersebar `over(Axis(Backend))`, atau pada `Axis(Backend)` dan sumbu kedua, mengukur setiap sel di
++ tempat yang dinyatakan platformnya: pada JVM milik perangkat, atau sebagai program yang [di-staging
++ untuk platform itu](staging.md) dan dijalankan di mesin ini. Badannya adalah fungsi parsial atas
++ koordinatnya, sehingga sebuah case yang hanya ada di satu platform, seperti pustaka pesaing yang
++ hanya dibangun untuk JVM, ditulis sebagai case untuk platform itu, dan sel-sel lainnya
++ ditinggalkan. Demikian pula sel-sel platform yang runtime-nya tidak terpasang.
+
+@ 0 2 0 083f11099775218314e88bb7c28d312f
++ Tipe apa pun dapat menjadi sumbu semacam itu: `Backend` adalah salah satunya karena memiliki
++ instans `Venue`, yang menyatakan, untuk setiap nilai, rig mana yang menjalankan sel-selnya dan
++ apakah rig itu dapat berjalan di sini.

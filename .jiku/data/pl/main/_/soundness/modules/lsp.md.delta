@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 11 0 00a9f66a42b5408f12ea71be384492ba
++ Serwer śledzi każdy otwarty dokument tak, jak zgłasza go edytor, i nanosi zmiany przyrostowe
++ przy przesunięciach UTF-16 protokołu. Cykl życia obserwuje się, rejestrując handlery `opened`,
++ `changed`, `saved` i `closed`, z których każdy widzi bieżący stan dokumentu. Handler
++ `changed` ma `changes` edytora oraz te same zmiany jako `edits`: miejsce, w którym każdą
++ wprowadzono, w przesunięciach tekstu sprzed niej. Tekst, który nie jest otwartym dokumentem,
++ odczytuje się według tych samych reguł za pomocą `Lsp.Lines`. Powiadomienia te są obsługiwane
++ pojedynczo, w kolejności nadejścia; każde żądanie jest obsługiwane we własnym zadaniu i widzi
++ dokument takim, jaki był w chwili odczytania żądania, więc handler, który się nie spieszy,
++ niczego za sobą nie wstrzymuje. Z każdego
++ handlera `client` jest kanałem zwrotnym do edytora. W ten sposób serwer wypycha diagnostyki,
++ czyli błędy i ostrzeżenia, zamiast czekać, aż ktoś o nie zapyta, jak robi to powyższa
++ rejestracja `opened`:

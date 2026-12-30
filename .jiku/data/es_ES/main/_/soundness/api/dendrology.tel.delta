@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]` convierte una `List[Tile]` y el rótulo de un nodo, de tipo `line`, en una
++         línea representada, y es lo que `TreeDiagram#render` y `#flow` toman del ámbito. Está
++         parametrizado por el tipo de línea, de modo que un diagrama puede representarse tanto
++         en `Text` como en salida de terminal con estilo. `TextualStyle` lo implementa para
++         cualquier tipo de línea `Textual` a partir de cuatro textos cortos, que es todo lo que
++         necesita un estilo nuevo; el paquete `treeStyles` tiene tres ya hechos. La instancia
++         de `Printable` de un diagrama encuentra un estilo en el ámbito.
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]` convierte la `List[Tile]` de una línea y el rótulo de un nodo en una
++         línea representada de tipo `line`, y es lo que `DagDiagram#render` toma del ámbito.
++         `TextualStyle` lo implementa para cualquier tipo de línea `Textual` a partir de ocho
++         textos; el paquete `dagStyles` tiene uno de dibujo de cajas y uno ASCII. La instancia
++         de `Printable` del diagrama lo encuentra en el ámbito.
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]` convierte la `List[DagDiagram.Tile]` de una fila, los glifos que se dibujan
++         en determinadas columnas, la anchura de cada columna y un rótulo opcional en una línea
++         representada de tipo `line`, y mide la anchura de visualización de un glifo para que las
++         columnas puedan dimensionarse a su medida. `TextualStyle` lo implementa para cualquier
++         tipo de línea `Textual` a partir de catorce textos; el paquete `laneDagStyles` tiene uno
++         de dibujo de cajas y uno ASCII. Las instancias de `Printable` de los diagramas lo
++         encuentran en el ámbito.

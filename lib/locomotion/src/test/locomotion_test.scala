@@ -130,7 +130,7 @@ private def chunked(bytes: Data, size: Int): Chain[Data] =
      ( bytes.segment((0).z till split.z),
        chunked(bytes.segment(split.z till bytes.length.z), size) )
 
-object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
+object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests") uses soundness.threads:
   def run(): Unit =
     def wire[value: Encodable in Protobuf](value: value): List[Int] =
       value.in[Protobuf].encode.to[List].map(_.toInt & 0xff)
@@ -440,7 +440,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
             intake.finish()
             unsafely(task.await())
             result
-      . assert(_ == "1:ABC")
+      . check(_ == "1:ABC")
 
     suite(m"HTTP content-type integration"):
       test(m"serialises with the application/protobuf media type"):
@@ -1018,4 +1018,4 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
       test(m"pulled blocks are the printed bytes"):
         supervise(Protobuf.Printable.emit(batch).to[List]).flatMap(_.to[List].map(_ & 0xff))
-      . assert(_ == Protobuf.Printable.print(batch).to[List].map(_ & 0xff))
+      . check(_ == Protobuf.Printable.print(batch).to[List].map(_ & 0xff))

@@ -93,7 +93,7 @@ object JavaBaseRegex:
           index:   Int )
       :   List[Optional[Text | Char] | List[Text | Char]] =
 
-        todo.absolve match
+        todo match
           case Nil => matches
 
           case group :: tail =>

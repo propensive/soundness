@@ -424,7 +424,7 @@ object Hpack:
     var continue: Boolean = true
 
     // A while-loop rather than `each`: the cons extractor walks the list in O(1) per step.
-    while continue do rest.absolve match
+    while continue do rest match
       case Nil            => continue = false
       case header :: tail => size += bound(header.name, header.value); rest = tail
 
@@ -433,7 +433,7 @@ object Hpack:
     rest = headers
     continue = true
 
-    while continue do rest.absolve match
+    while continue do rest match
       case Nil =>
         continue = false
 

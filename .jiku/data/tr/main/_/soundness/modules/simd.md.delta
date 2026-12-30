@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 130a46c00da0cdf61352768c7a50b42d
++ Bir pencerenin baytlardan oluşması da, dizisinin tamamını kapsaması da gerekmez. `Region.spanning`,
++ herhangi bir ilkel türün dizisinden, başladığı ve hemen öncesinde bittiği ofsetler verilirse dizinin
++ bir kesitinden bir pencere oluşturur; `Slate.spanning` aynısını yazılabilen bir dizi için yapar.
++ Dizinin dışında kalan ofsetler dizinin içine çekilir. Satır başına dört sayı olmak üzere tek bir
++ dizi olarak tutulan bir sayı tablosunun bir satırı şöyle okunur:
+
+% 0 2 0 1a376bc1b56f9227014c48b0a7fbfd5e
+
+% 0 3 0 1d0f6ed3b75c77c713c6fb9ca086bc10

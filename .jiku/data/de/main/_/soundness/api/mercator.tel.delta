@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 14dcff98f39dca0d0c5fe44a652162b4
++       Ein Typ, dessen Werte verfolgte Capabilities sind, ist keine `Monad`, da nichts in einer
++       `Monad` festhalten könnte, was sie einfangen. Ein solcher Typ stellt in seinem
++       Begleitobjekt ein `.Tracked` bereit, wie es die `Task` von `parasite` tut, und für ihn wird
++       keine Instanz abgeleitet. `sequence` und `traverse` sind die Operationen, die jede `Monad`
++       über einer Collection verfügbar macht.

@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ O interpretador em escopo é o que transforma os primeiros nos segundos, e por isso é escolhido
++ por import, e não fixo. O pacote `interpreters` tem cinco:
+
+@ 0 7 0 1cf61a85ad1365b403a701003981d5e0
++ column  Interpretador
++ column  Lê
++ row  `posixInterpreter`  flags `--long` e `-s`
++ row  `posixClusteringInterpreter`  flags `--long` e `-s`, e `-rA4` como `-r -A 4`, com a última letra de um agrupamento recebendo o valor
++ row  `posixGreedyInterpreter`  como `posixInterpreter`, com uma flag tomando como seus valores todas as palavras até a próxima flag
++ row  `posixGreedyClusteringInterpreter`  como `posixClusteringInterpreter`, com uma flag tomando como seus valores todas as palavras até a próxima flag
++ row  `simpleInterpreter`  todo argumento como operando, e nenhuma flag
+
+@ 0 9 0 0df29814d02723d016e58457ba739613
++ column  Parâmetro
++ column  Padrão
++ column  Significado
++ row  `name`  obrigatório  a forma longa, como `--name`, ou um `Char` para uma curta
++ row  `aliases`  `Nil`  outras formas, como um `-j` curto
++ row  `description`  `Unset`  o texto exibido na ajuda e ao lado das conclusões
++ row  `repeatable`  `false`  se a flag pode aparecer mais de uma vez
++ row  `variadic`  `false`  se a flag toma todas as palavras que a seguem, até a próxima flag
++ row  `secret`  `false`  se a flag deve ficar fora das conclusões e da ajuda
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ Uma flag pode receber vários valores de duas maneiras, e é declarada como aquela que ela é. Uma
++ flag `repeatable` aparece uma vez para cada valor, e toma uma palavra de cada vez, como em `--tag
++ a --tag b`. Uma flag `variadic` toma todas as palavras que a seguem, até a próxima flag ou um
++ `--`, como em `--files a b c`. Uma flag que não é nenhuma das duas toma uma única palavra.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### Operandos
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ Um *operando* é um argumento que não é nem uma flag nem o valor de uma: os arquivos que `cp`
++ copia, ou os nomes dos testes que um executor de testes deve executar. Quais palavras são essas
++ depende do que cada flag toma. Em `run --fail-fast Lear`, a palavra `Lear` é um operando,
++ porque `--fail-fast` é um switch. Em `run --limit 10 Lear`, a palavra `10` pertence a
++ `--limit`, e `Lear` não.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ `operands`, sobre uma lista de argumentos, dá aqueles dentre eles que não são de nenhuma flag:
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ Tanto `run --fail-fast Lear Hamlet` quanto `run Lear --limit 10 Hamlet` executam `Lear` e
++ `Hamlet`. Os operandos podem ficar antes, entre ou depois das flags, e toda palavra depois de um
++ `--` é um operando, comece com o que começar.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ Só se sabe que uma flag toma um valor depois que ela foi lida, porque uma flag é declarada onde
++ é lida, e não em um schema. Assim, um comando lê primeiro as suas flags, e pede os seus
++ operandos depois. Uma flag que não foi lida não toma nada, e as palavras que a seguem são
++ operandos.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ Cada operando é um `Argument`, que lembra a sua posição. Uma
++ [conclusão](#tab-completions) oferece, portanto, sugestões para um operando como faz para
++ qualquer outro argumento, e nunca para uma palavra que é o valor de uma flag.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ O interpretador decide o que uma flag toma. `posixInterpreter` e
++ `posixClusteringInterpreter` leem cada flag como foi declarada. Os dois interpretadores gulosos
++ dão a toda flag que toma um valor todas as palavras até a próxima flag, como quer que ela tenha
++ sido declarada, o que deixa como operandos apenas as palavras antes da primeira flag, as que vêm
++ depois de um switch, e as que vêm depois de um `--`.

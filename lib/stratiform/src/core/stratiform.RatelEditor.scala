@@ -686,7 +686,7 @@ extends Ratel.Reader(opening):
   // The bytes which some cells take in a page, each with the pointer to it.
   private def weight(kind: Int, all: List[Cell]): Int =
     @scala.annotation.tailrec
-    def recur(rest: List[Cell], sum: Int): Int = rest.absolve match
+    def recur(rest: List[Cell], sum: Int): Int = rest match
       case Nil          => sum
       case cell :: more => recur(more, sum + 2 + cellSize(kind, cell))
 
@@ -708,7 +708,7 @@ extends Ratel.Reader(opening):
     holding.zero(start, size)
 
     @scala.annotation.tailrec
-    def recur(rest: List[Cell], position: Int, end: Long): Long = rest.absolve match
+    def recur(rest: List[Cell], position: Int, end: Long): Long = rest match
       case Nil => end
 
       case cell :: more =>
@@ -780,7 +780,7 @@ extends Ratel.Reader(opening):
     val total = weight(kind, all)
 
     @scala.annotation.tailrec
-    def recur(rest: List[Cell], count: Int, sum: Int): Int = rest.absolve match
+    def recur(rest: List[Cell], count: Int, sum: Int): Int = rest match
       case Nil => count
 
       case cell :: more =>
@@ -822,7 +822,7 @@ extends Ratel.Reader(opening):
   private def raise(index: Int, path: List[(Long, Int)], added: Cell)(using Tactic[Ratel.Error])
   :   Unit =
 
-    path.absolve match
+    path match
       case Nil =>
         val directory = indexEntry(index)
         val root = holding.u32(directory + 16)
@@ -873,7 +873,7 @@ extends Ratel.Reader(opening):
     ( using Tactic[Ratel.Error] )
   :   Unit =
 
-    path.absolve match
+    path match
       case Nil => ()
 
       case (branch, position) :: above =>
@@ -888,7 +888,7 @@ extends Ratel.Reader(opening):
             else last(below(index, page).reverse.head.or(fail(Reason.BadTree)), levels - 1)
 
           @scala.annotation.tailrec
-          def before(path: List[(Long, Int)], levels: Int): Optional[Long] = path.absolve match
+          def before(path: List[(Long, Int)], levels: Int): Optional[Long] = path match
             case Nil => Unset
 
             case (branch, position) :: above =>
@@ -928,7 +928,7 @@ extends Ratel.Reader(opening):
 
   // The keyword indices of the flattened structs which lead to a slot from the struct of its
   // row.
-  private def way(entries: List[Entry], slot: Slot): Optional[List[Int]] = entries.absolve match
+  private def way(entries: List[Entry], slot: Slot): Optional[List[Int]] = entries match
     case Nil =>
       Unset
 
@@ -977,7 +977,7 @@ extends Ratel.Reader(opening):
       fresh:    List[Tel.Element] => List[Tel.Element] )
   :   Array[Tel.Element]^{} =
 
-    way.absolve match
+    way match
       case Nil =>
         val all: List[Tel.Element] = children.to[List]
         val mine = those(slot, children)
@@ -1126,7 +1126,7 @@ extends Ratel.Reader(opening):
 
   // The value which a path of keyword indices leads to within a record's model.
   private def find(children: Array[Tel.Element]^{}, keywords: List[Int]): Optional[Text] =
-    keywords.absolve match
+    keywords match
       case Nil => Unset
 
       case keyword :: rest => children.seek(index(_) == keyword).let:

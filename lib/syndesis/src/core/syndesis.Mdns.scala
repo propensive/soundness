@@ -282,7 +282,7 @@ object Mdns:
     // which is no conflict at all.
     def compare(ours: List[Dns.Record], theirs: List[Dns.Record]): Comparison =
       def compareSorted(ours: List[Dns.Record], theirs: List[Dns.Record]): Comparison =
-        (ours, theirs).absolve match
+        (ours, theirs) match
           case (Nil, Nil)                       => Comparison.Same
           case (Nil, _)                         => Comparison.Less
           case (_, Nil)                         => Comparison.More
@@ -299,7 +299,7 @@ object Mdns:
         case head :: tail if compare(head, record).less => head :: insert(record, tail)
         case _                                          => record :: sorted
 
-      records.absolve match
+      records match
         case Nil          => Nil
         case head :: tail => insert(head, sorted(tail))
 
@@ -416,7 +416,7 @@ object Mdns:
           def start(inlets: List[Transport.Inlet], started: List[(AnyRef, AnyRef)])
           :   List[(AnyRef, AnyRef)] =
 
-            inlets.absolve match
+            inlets match
               case Nil => started
 
               case inlet :: rest =>

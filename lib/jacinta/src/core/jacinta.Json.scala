@@ -2841,7 +2841,7 @@ object Json extends Json1, Dynamic:
 
       def double: Double raises Json.Error = json.asMatchable match
         case value: Double                         => value
-        case value: Long                           => value.toDouble
+        case value: Long                           => (value: Long).toDouble
         case value: Int                            => Bcd.bcdIntToDouble(value)
         case value: scala.Array[Double] @unchecked => Bcd.adopt(value).toDouble
         case _                                     => expected(Json.Primitive.Number) yet 0.0
@@ -2859,7 +2859,7 @@ object Json extends Json1, Dynamic:
 
       def long: Long raises Json.Error = json.asMatchable match
         case value: Long                           => value
-        case value: Double                         => value.toLong
+        case value: Double                         => (value: Double).toLong
         case value: Int                            => Bcd.bcdIntToDouble(value).toLong
         case value: scala.Array[Double] @unchecked => Bcd.adopt(value).toLong.or(0L)
         case _                                     => expected(Json.Primitive.Number) yet 0L

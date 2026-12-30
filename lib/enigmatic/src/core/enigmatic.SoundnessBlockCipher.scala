@@ -124,7 +124,7 @@ private[enigmatic] object SoundnessBlockCipher:
     ( result: Array[Byte]^, parts: List[Data], offset: Int )
   :   Unit =
 
-    parts.absolve match
+    parts match
       case Nil          => ()
 
       case part :: tail =>

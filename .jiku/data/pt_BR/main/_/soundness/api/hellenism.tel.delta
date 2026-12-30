@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0581b6777b289504014a79943bbf215b
++       Um classloader tem o `Classpath` como o seu `#Plane`, de modo que se pode testar se um
++       `Path on Classpath` existe para ele (`classpathSubstantiable`, em `hellenism.jvm`).

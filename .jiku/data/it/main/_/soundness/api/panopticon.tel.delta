@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 04f281ed5a7f7f681a96e5440ddd9e56
++       Un `Optic` è tracciato dal capture checking: uno costruito su una
++       trasformazione fallibile, come la lente di un formato che richiede una `Tactic`, la
++       cattura, e così fa qualsiasi ottica composta a partire da esso.

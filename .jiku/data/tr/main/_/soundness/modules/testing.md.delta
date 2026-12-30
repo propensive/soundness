@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 5 0 0bfd3c6809f288ed09ed2523f06995cd
++ Bir `assert` ya da bir `matches`, yazıldığı yerden daha sonra çalıştırılabilir; bu yüzden testinin
++ gövdesi saf olmalıdır: yakalama denetiminden geçen bir süitte, bir `Monitor`, bir `Online` ya da bir
++ görevi başlatan `Threading` gibi, kendi dışında oluşturulmuş bir yeteneği kullanamaz. Böyle birine
++ gerek duyan bir test, yazıldığı yerde çalışan `check` ile biter. Testleri görev başlatan bir süit,
++ hangi iş parçacıklarını kullandığını da `object Tests extends Suite(…) uses soundness.threads` olarak söyler.
+
+@ 0 9 0 075c541b163ed67d028d96dba362bb98
++ Bir platform, diğerleri gibi bir eksendir. `Backend`, bir kıyaslamanın gövdesinin
++ çalıştırılabileceği her yer için bir değere sahiptir — `Jvm`, `Node`, `NodeWasm` (Node'un WebAssembly motoru), `Wasmtime` ve
++ `Native` (Scala Native'in optimize edilmiş bir yürütülebilir dosyası) — ve
++ `over(Axis(Backend))` üzerine ya da `Axis(Backend)` ile ikinci bir eksen üzerine yayılan bir kıyaslama,
++ her hücreyi platformunun söylediği yerde ölçer: aygıtın JVM'inde ya da
++ [o platform için aşamalanmış](staging.md) ve bu makinede çalıştırılan bir program olarak. Gövde, koordinatlarının
++ kısmi bir fonksiyonudur; bu yüzden yalnızca tek bir platformda var olan bir durum, örneğin yalnızca
++ JVM için derlenen rakip bir kütüphane, o platform için bir durum olarak yazılır ve diğer hücreleri
++ dışarıda bırakılır. Çalışma zamanı kurulu olmayan bir platformun hücreleri de öyle.
+
+@ 0 2 0 083f11099775218314e88bb7c28d312f
++ Herhangi bir tür böyle bir eksen olabilir: `Backend` bir eksendir çünkü bir `Venue` örneği vardır; bu örnek
++ her değer için hücrelerini hangi rig'in çalıştırdığını ve o rig'in burada çalışıp çalışamayacağını söyler.

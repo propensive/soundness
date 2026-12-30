@@ -1,0 +1,179 @@
+jiku 2 language
+
+@ 0 50 0 089893f52f14e49703f4f52c6f5379eb
++       词法分析流水线以编译器的 `-source future` 运行，且不带类路径，因此它只需要文本；`Highlight` 是一个上下文参数，未导入任何 `Highlight` 时使用 `Highlight.default`（词法分析级）。
++   entry .tokenized   根据调用者已有的解析树高亮一个源文件
++       `SourceCode.tokenized(source, untyped)(using Context)` 就是 `Highlight.Depth.Tokenized` 为 `source`（一个编译器 `SourceFile`）中的 Scala 给出的结果，但树是调用者的：`untyped` 是解析器为该源文件生成的树，即编译器插件或语言服务器所持有的那棵，它不会被再次解析。
++       上下文是编译器的上下文，源文件在其下被扫描。
++       没有诊断信息，也没有补全。
++   entry .typechecked   根据调用者已有的解析树和经过类型检查的树高亮一个源文件
++       `SourceCode.typechecked(source, untyped, typed)(using Context)` 就是 `Highlight.Depth.Typechecked` 给出的结果，并且不会为此运行任何编译器：`typed` 是调用者的类型检查器为 `source` 生成的树，在对它进行类型检查时所用的上下文或其子上下文之下读取。
++       每个词法单元都带有它的类型、它的展开，以及类型检查器所知的种类和特性。
++       诊断信息和补全是调用者的事，这里留空。
++   entry #language   源代码被当作哪种语言高亮：`Scala` 或 `Java`
++   entry #offset   第一行的行号：整个文本为 `1`，片段则为其第一行的行号
++       行号是带行号的终端渲染器打印出来的数字，也是 `#apply`、`#extract` 和 `#fragment` 接受的参数。
++   entry #lines   各行，每行是一个恰好覆盖该行文本的 `List[Token]`
++       一个从零开始索引的 `Array[List[Token]]`；`#apply` 则按行号索引它。
++       换行符不是词法单元，因此一行中各词法单元的文本连接起来就是该行。
++   entry #focus   一个关注的跨度（如果有），由带行号的渲染器标出
++       除非由 `#extract` 或 `#fragment` 设置，否则为 `Unset`。
++       `syntaxHighlighting.numberedTeletypeable` 会在单行焦点下方画出插入符（`╱╲`）或下划线（`‾‾‾`），并在多行焦点覆盖的各行的边栏中画出 `║`。
++   entry #diagnostics   编译器的诊断信息，在 `Highlight.Depth.Tokenized` 下为空
++       每个 `Diagnostic` 都有一个指向文本的偏移模式 `Span`、它的消息和它的 `Diagnostic.Importance`。
++       在 `Highlight.Depth.Typechecked` 下它们来自前端；在 `Highlight.Depth.Compiled` 下还包括后续阶段的诊断信息。
++   entry #completions   插入点处的补全，未给出插入点时为 `Unset`
++       `Completions` 是所选补全要替换的文本跨度以及它的各个 `Completion` 条目。
++       给出插入点时，无论深度如何，总会提供关键字补全，它们来自 prophesy 对插入点之前词法单元的模式树；当作用域中有编译器时，编译器自己的补全——成员、作用域内的名称、类型位置上的类型，以及从 `Completable` 伴生对象得到的 `Dynamic` 接收者的成员——会被合并进来。
++       示例见 `Scala`。
++   entry #lastLine   最后一行的行号：`offset + lines.length - 1`
++   entry #apply   按行号取得一行的词法单元
++       `code(n)` 是从 `#offset` 开始计数、编号为 `n` 的行，因此 `code(code.offset)` 是第一行，`code(code.lastLine)` 是最后一行。
++       超出该范围的行号是一个错误。
++   entry #extract   一个跨度周围的各行，作为聚焦于该跨度的片段
++       接受一个行模式的 `Span`（例如 `Token#span`），给出从其第一行到其最后一行之后一行（多行跨度则为之后两行）的 `#fragment`，并以该跨度作为 `#focus`，从而可以在上下文中显示一条诊断信息或一个词法单元。
++   entry #fragment   从一个行号到另一个行号的各行，作为一个独立的 `SourceCode`
++       `code.fragment(startLine, endLine, focus)` 保留编号从 `startLine` 到 `endLine`（含）的各行，并把 `#offset` 设为 `startLine` 以保留它们的行号，以 `focus` 作为新的 `#focus`。
++       诊断信息和补全不会被带过去。
+
+@ 0 1 0 141278f0c8baf6951dfbc834d8dd44a8
++   entry .Token   高亮后源代码中的一个词法单元：它的文本、着色类别、位置、角色、种类和类型
+
+@ 0 6 0 1ab362d56919fe5302e05f181ca0621d
++         词法单元是构成 `SourceCode` 的单位：一段从不包含换行符的 `#text`、对它分类的 `#accent`、定位它的 `#span`，以及对于项或类型标识符，它作为绑定或使用的 `#role`、它所命名之物的 `#sort` 以及该物所具有的 `#qualities`。
++         在类型检查或编译深度下，类型检查器解析过的标识符还有一个 `#meta`，以 stenography `Syntax` 的形式保存其类型，在被调用者上还保存类型检查器在该调用处展开的内容。
+
+% 0 2 0 122616bcd069bc1f0e4a285a16dcaf60
+
+@ 0 3 0 19f6921b91f462bc118afac72f7301f0
++         两个词法单元在全部七个字段都相等时才相等，`Token.Newline` 正是这样在流中被找到的。
++         词法单元作为 `Showable` 只显示其文本，这正是渲染后的代码清单所需要的；作为 `Inspectable` 则显示每个字段。
+
+% 0 2 0 09d29b69fe95abf30b357497b32d7576
+
+@ 0 12 0 16cd444b049b1d500b01b6c1c449355c
++     entry .Newline   在组装源代码时分隔各行的词法单元
++         `Token("\n", SourceCode.Accent.Unparsed)`。
++         它从不出现在完成的 `SourceCode` 的各行中，因为各行正是按它拆分的。
++     entry .showable   词法单元显示为其文本
++     entry .inspectable   词法单元以积形式检视，显示每个字段
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`。
++         存在的 `#meta` 显示为不带类型的 `｢Meta｣`，因为渲染 `Syntax` 需要一个 `Syntax.Imports` 上下文，而检视无法提供它；存在的角色显示为 `｢Binding｣` 或 `｢Usage｣`，存在的种类显示为 `｢Val｣`，而特性按 `Token.Quality` 声明它们的顺序显示为它们的名称，如 `｢Erased, Local｣`。
++     entry .Meta   类型检查器对一个词法单元所知的内容：它的类型，以及对其调用的任何展开
+
+@ 0 36 0 0b057effea7d1dc21357641b183a885d
++       entry #tpe   词法单元的类型，以 stenography `Syntax` 表示
++           用 `Syntax#text`（根据作用域中的 `Syntax.Imports` 缩写）或 `Syntax#qualified` 渲染。
++       entry #elaboration   类型检查器在这个调用处添加的内容（如果有）
++           出现在被调用者词法单元上，前提是类型检查器对其调用做了超出源代码文本的展开：一个 `prophesy.Elaboration`，列出推断出的类型参数和合成的 `using` 参数，每个参数都指明所解析的 given。
++           显式写出的参数从不记录。
++     entry #text   词法单元的文本，从不包含换行符
++     entry #accent   颜色类别：关键字、项、类型、数字、字符串、符号……
++     entry #meta   类型检查器对该词法单元所知的内容，在词法分析深度下为 `Unset`
++     entry #span   词法单元所在的位置：由从 0 开始的行、列和长度组成的行模式 `Span`
++         手工创建的词法单元为 `Span.empty`；`SourceCode` 中的词法单元带有行和列，通过 `span.startLine`、`span.startColumn` 和 `span.endColumn` 读取，每个都是一个 `Ordinal`。
++     entry #role   对于项或类型标识符为 `Role.Binding`、`Role.Usage` 或 `Role.Capture`，否则为 `Unset`
++         由解析树决定，因此在每种深度下都存在：`val`、`def`、参数、模式或类型定义的名称是绑定，引用它的标识符是使用，捕获集中的引用是捕获。
++         关键字、字面量和标点没有角色。
++     entry #sort   该名称是什么：`Sort.Val`、`Sort.Parameter`、`Sort.Class`……，否则为 `Unset`
++         绑定在每种深度下都有种类，因为解析树说明了定义的是什么。
++         使用只有在类型检查或编译深度下才有种类，此时类型检查器已经说明该名称引用的是什么，而它的种类就是其绑定的种类。
++         关键字、字面量、标点以及捕获集中的名称没有种类。
++     entry #qualities   声明该名称时所带的修饰符，以及它所处的位置
++         一个 `Set[Token.Quality]`，对大多数词法单元为空。
++         绑定在每种深度下都带有写在其定义上的特性；使用在类型检查或编译深度下带有其绑定的特性，`Quality.Deprecated`、`Quality.Library` 和 `Quality.Capability` 也是在这些深度下得到的。
++         修饰符自身的那个词带有它所命名的特性：词法单元 `erased` 带有 `Quality.Erased`，`using` 带有 `Quality.Given`。
++     entry #length   词法单元文本的长度
++     entry #snip   在某个字符偏移处一分为二的词法单元
++         `token.snip(point)` 是一对词法单元，分别带有 `point` 之前和从 `point` 开始的文本，二者都保留原词法单元的着色类别、元信息、跨度、角色、种类和特性。
++     entry .Role   项或类型词法单元是绑定一个名称、引用一个名称，还是指明一个捕获
+
+@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
++     entry .Sort   项或类型词法单元所命名的东西：值、方法、参数、类……
++       detail
++           着色类别只说明一个名称是项还是类型，角色只说明它是被绑定还是被使用。
++           种类说明它是什么，这样渲染器就可以给参数一种外观，给方法另一种外观。
+
+@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
++           | 种类 | 所命名的东西 |
++           |------|---------------|
++           | `Package` | `package` 子句中的每个名称 |
++           | `Class`, `Trait`, `Enum`, `Object` | 类、特质、枚举、对象 |
++           | `EnumCase` | 枚举的一个 case，无论采用哪种形式 |
++           | `Type`, `OpaqueType`, `TypeParameter` | 类型别名或类型成员、不透明类型、类型参数 |
++           | `Val`, `Var` | 值或变量，包括由模式绑定的名称 |
++           | `Def` | 方法 |
++           | `Parameter` | 方法、类或函数的参数 |
++           | `Given` | given，无论它是值、方法还是对象 |
++           | `Extension` | `extension` 的方法 |
+
+@ 0 2 0 13b49caf6c3439500be1ba0b56bb56cd
++           绑定的种类读取自解析树，因此在 `Highlight.Depth.Tokenized` 下就已存在，无需运行编译器：
+
+% 2 2 0 199b3d58aeb8435503c8cd277ad04b19
+
+% 0 4 0 1f8777f77d6173541a5e81c2079422ea
+
+@ 0 5 0 0c5e0bde72db0ee2071e317a0357212b
++           那里的最后一个 `blade` 是一次使用，在类型检查器说明它引用什么之前没有种类：
++           在 `Highlight.Depth.Typechecked` 下它同样是 `Sort.Parameter`。类型检查器
++           只做细化：它把绑定的种类赋予使用，并且只用更具体的种类
++           替换绑定的种类。引用编译器为枚举或 case class
++           生成的伴生对象的名称，具有该类的种类。
+
+@ 0 3 0 04798721df00101016b604e3186e6ad5
++           种类显示为其小写名称：`Sort.TypeParameter.show == t"typeparameter"`。
++       entry .showable   种类显示为其小写名称
++     entry .Quality   声明名称时所带的修饰符，或关于它所处位置的一项事实
+
+% 1 1 0 0ad0c3812f2edd481e3060519bfc8007
+
+@ 0 1 0 1121674cae051a63041b3196e7e3445b
++           一个名称可以有任意数量的特性，即 `Token#qualities`：
+
+@ 0 1 0 036fa2c19a9ddf9a1a050eea39d6312a
++           | 特性 | 名称何时具有它 |
+
+% 0 1 0 1f69e4dcbfba23a702048851f5dbe876
+
+@ 0 7 0 12df97db9e89468f13ca88441e1d367c
++           | `Lazy`, `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`, `Tracked`, `Consume`, `Update` | 该修饰符写在它的定义上 |
++           | `Into` | 它是 `into` 类或特质，或者是类型为 `into[…]` 的参数 |
++           | `Given` | 它是 given，或者是 `using` 子句的参数 |
++           | `Local` | 它定义在代码块内，并且不是参数 |
++           | `Deprecated` | 它的定义带有 `@deprecated` 注解 |
++           | `Library` | 它定义在被高亮的源文件之外 |
++           | `Capability` | 它的类型带有显式写出的捕获集，或者是 `caps.Capability` |
+
+@ 0 5 0 0149646b78554a2614e6b4c69b0b2dd8
++           前四行的特性读取自解析树，在每种深度下都出现在绑定上。
++           编译器在没有显式写出的情况下添加的东西不计在内：
++           对象和 given 不是 `Lazy`，枚举不是 `Abstract`，
++           `consume` 方法也不是 `Update`。后三行需要类型检查器，
++           它还会把绑定的特性赋予每一次使用。
+
+@ 0 2 0 133cfcf4798df59d137f4078b7aa8298
++           修饰符的那个词带有它所命名的特性，因此渲染器可以把 `erased`
++           与 `private` 区分开来：
+
+% 2 2 0 09fa9a477d28179d09370a0db92f5302
+
+% 0 4 0 1696398e953c2b510351fdd005cdb9d0
+
+@ 0 2 0 08c188faf37e3612082ee5afee4c9c7d
++           特性显示为其小写名称。
++       entry .showable   特性显示为其小写名称
+
+@ 0 8 0 0c38ecd30db05ec51287faa2369df59a
++       位于 `harlequin.md` 中、`formattables.scalaFormattable` 和 `formattables.javaFormattable` 背后的 punctuation `Formattable`：Markdown 文档中标记为 `scala` 或 `java` 的围栏代码块用 `Scala.highlight` 或 `Java.highlight` 高亮，并渲染为 `<div class="amok"><pre>…</pre></div>`，每行是一个 `<span class="line">`，每个词法单元是一个 `<code>`，其 class 为它的着色类别、角色、种类和特性。
++       样式表就是这个前端的样式方针：`.keyword` 为关键字上色，`.binding` 可以在绑定的着色类别颜色之上把它们设为斜体，而 `.parameter`、`.erased` 或 `.deprecated` 可以标出相应的词法单元。
+
+% 0 2 0 099589fa7443e58a0cf33ef199f41b3e
+
+@ 0 10 0 1f7d8f6eebd40658004133118484b775
++   entry #lineClass   允许元素带有 `class="line"` 和 `class="amok"` 的 given
++   entry #classes   词法单元的 CSS 类：它的着色类别，以及它的角色、种类和特性（如果有）
++       `classes(accent, role, sort, qualities)` 是一个 `ClassList`，包含着色类别的小写名称（`keyword`、`term`、`typal`……），对于项或类型标识符还包含 `binding`、`usage` 或 `capture`，以及种类的小写名称（`parameter`、`enumcase`）和每个特性的小写名称（`erased`、`local`）。
++       `sort` 和 `qualities` 可以省略。
++   entry #element   作为 `<code class="…">text</code>` 的词法单元
++       `element(token)` 是以该词法单元的 `#classes` 作为 class 属性、以其文本作为内容的 `code` 元素；`element(accent, role, text)` 则仅根据着色类别和角色创建一个。

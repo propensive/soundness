@@ -1,9 +1,81 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     A biblioteca é o único source set `frontier.core`. `Diagnostic` deliberadamente não é
-+     exportado para o guarda-chuva `soundness`, onde colidiria com `harlequin.Diagnostic`:
-+     acesse-o como `frontier.Diagnostic`.
++     Os givens propostos são encontrados no próprio classpath. Todo `given`, e todo valor
++     implícito, que seja público e possa ser alcançado apenas por pacotes e objetos é um
++     candidato, seja qual for a biblioteca em que esteja e como quer que essa biblioteca tenha
++     sido compilada: o compilador lê o TASTy de cada jar e de cada diretório de classes no
++     classpath, até as assinaturas dos seus membros, e registra cada given sob toda classe da
++     qual o seu tipo é uma instância. Um given que um objeto herda de um trait é proposto como
++     membro do objeto, que é como ele é importado. Ler o Soundness inteiro leva cerca de dois
++     segundos, e é feito uma vez: o índice de cada entrada do classpath é mantido em um arquivo
++     em `soundness/givens`, no diretório de cache do usuário (`$XDG_CACHE_HOME`, ou `~/.cache`),
++     e só é refeito quando o jar, ou uma classe no diretório, mudou. Os arquivos não são um
++     formato para outras ferramentas lerem: uma ferramenta pede a `Givens` os givens de um
++     classpath, e recebe o mesmo índice, do mesmo cache.
+
+@ 0 4 0 0f0d9d22eb71f3a7008445227ee78383
++     A biblioteca tem dois source sets: `frontier.core`, e `frontier.index`, o motor que lê o
++     classpath, e que não tem nada público. `Diagnostic` deliberadamente não é exportado para
++     o guarda-chuva `soundness`, onde colidiria com `harlequin.Diagnostic`: acesse-o como
++     `frontier.Diagnostic`.
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens   os givens de um classpath: todo given público que pode ser importado, lido do seu TASTy
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       O índice de que `explainMissingContext` tira as suas propostas, para uma ferramenta consultar:
++       uma ferramenta de build que conhece um classpath, um REPL completando um `import`, um gerador
++       de documentação listando as instâncias de uma classe de tipos. Todo `given` público, e todo
++       valor implícito, que possa ser alcançado apenas por pacotes e objetos está nele, de qualquer
++       biblioteca de Scala 3, com as classes das quais é uma instância e o tipo para o qual existe.
+
+% 2 2 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 2 0 00ec95e2bb4ca923048029e7a83f9188
+
+% 0 3 0 0bdeb18eadb49b30097206ab0962426f
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       O classpath é lido pelo compilador de Scala, que precisa estar no classpath do programa
++       que pergunta, e ser o compilador com que as classes foram compiladas, ou um posterior
++       que leia o TASTy delas. Ler uma entrada que não está no cache leva segundos para um
++       classpath grande, e é feito pela thread que pergunta; depois disso leva milissegundos,
++       em qualquer programa na máquina. Assim, uma ferramenta que conhece um classpath antes de
++       precisar dos seus givens os pede nesse momento, em uma tarefa própria. Nada é lançado:
++       uma entrada que não pode ser lida não tem givens, e uma que leva mais de vinte segundos
++       é deixada para a próxima vez que for pedida.
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply   os givens de um classpath, dado como os caminhos dos seus jars e diretórios de classes
++       O classpath inteiro, como seria dado a um compilador: as classes da biblioteca padrão
++       são necessárias para ler as outras. O índice de cada entrada é lido do cache se a
++       entrada estiver como estava, e é criado, e guardado, se não estiver.
++   entry .of   os givens do classpath que um compilador recebeu, para uma ferramenta que conduz ela mesma o compilador
++       Recebe o `Context` do compilador, e lê o índice uma vez para cada uma das suas execuções.
++   entry #instances   todos os givens do classpath, na ordem das suas entradas
++   entry #apply   os givens que são instâncias de uma classe de tipos, e que são para um tipo, se um for nomeado
++       Ambos são nomeados pelo caminho: `givens(t"spectacular.Showable", t"scala.Int")`. Uma classe
++       ou um tipo opaco é nomeado onde é definido, e não por um alias ou um export dele, então `Text`
++       é `anticipation.internal.Text`. Um given cujo `Self` não é uma classe, como um parâmetro de
++       tipo não é, vale para qualquer tipo, e está entre as instâncias seja qual for o nomeado.
++   entry #lookup   os givens que são para um tipo como um compilador o tem
++       As instâncias da classe do tipo que são para o `Self` dele, se tiver um, com os seus
++       aliases seguidos pelo compilador.
++   entry .Instance   um given de um classpath
++     entry #scope   o pacote ou objeto do qual o given é importado, pelo caminho com que é escrito
++         Um objeto que herda o given de um trait é o seu escopo, e não o trait. Um given no
++         nível superior de um arquivo-fonte é importado do seu pacote.
++     entry #name   o nome do given, que para um given anônimo é o que o compilador criou
++     entry #path   o que um `import` do given nomeia: seu escopo e seu nome
++     entry #typeclasses   toda classe da qual o given é uma instância, cada uma pelo caminho da sua definição
++     entry #self   a classe ou o tipo opaco que o `Self` do given é, ou `Unset` se ele não for para um tipo único
++     entry #references   o given como um compilador o tem: uma referência a ele como membro do seu escopo
++         Recebe o `Context` do compilador. Não há nenhuma se o classpath desse compilador não
++         tiver o given, e há mais de uma se o nome dele for sobrecarregado.

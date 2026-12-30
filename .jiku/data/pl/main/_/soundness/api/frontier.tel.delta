@@ -1,9 +1,81 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     Biblioteka to pojedynczy zbiór źródeł `frontier.core`. `Diagnostic` celowo nie jest
-+     eksportowany do modułu zbiorczego `soundness`, gdzie kolidowałby z
-+     `harlequin.Diagnostic`: należy sięgać po niego jako `frontier.Diagnostic`.
++     Proponowane giveny są znajdowane w samej ścieżce klas. Kandydatem jest każdy `given` i każda
++     wartość implicit, które są publiczne i osiągalne wyłącznie przez pakiety i obiekty,
++     w jakiejkolwiek bibliotece się znajdują i jakkolwiek tę bibliotekę skompilowano:
++     kompilator czyta TASTy każdego jara i każdego katalogu klas na ścieżce klas, aż po
++     sygnatury jego składowych, i zapisuje każdy given pod każdą klasą, której instancją jest
++     jego typ. Given, który obiekt dziedziczy po traicie, jest proponowany jako składowa
++     obiektu, bo tak się go importuje. Odczyt całego Soundness zajmuje około dwóch
++     sekund i odbywa się raz: indeks każdego wpisu ścieżki klas jest trzymany w pliku w
++     `soundness/givens`, w katalogu pamięci podręcznej użytkownika (`$XDG_CACHE_HOME` lub
++     `~/.cache`), i jest tworzony ponownie tylko wtedy, gdy zmienił się jar lub jakaś klasa
++     w katalogu. Pliki nie są formatem do czytania przez inne narzędzia: narzędzie prosi
++     `Givens` o giveny ścieżki klas i dostaje ten sam indeks, z tej samej pamięci podręcznej.
+
+@ 0 4 0 0f0d9d22eb71f3a7008445227ee78383
++     Biblioteka ma dwa zbiory źródeł: `frontier.core` oraz `frontier.index`, silnik, który
++     czyta ścieżkę klas i nie ma nic publicznego. `Diagnostic` celowo nie jest
++     eksportowany do modułu zbiorczego `soundness`, gdzie kolidowałby z `harlequin.Diagnostic`:
++     należy sięgać po niego jako `frontier.Diagnostic`.
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens   giveny ścieżki klas: każdy publiczny given, który można zaimportować, odczytany z jej TASTy
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       Indeks, z którego `explainMissingContext` bierze swoje propozycje, do odpytywania przez
++       narzędzie: narzędzie budujące, które zna ścieżkę klas, REPL uzupełniający `import`,
++       generator dokumentacji wypisujący instancje klasy typów. Jest w nim każdy publiczny
++       `given` i każda wartość implicit, osiągalne wyłącznie przez pakiety i obiekty, z dowolnej
++       biblioteki Scali 3, wraz z klasami, których jest instancją, i typem, dla którego jest.
+
+% 2 2 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 2 0 00ec95e2bb4ca923048029e7a83f9188
+
+% 0 3 0 0bdeb18eadb49b30097206ab0962426f
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       Ścieżkę klas czyta kompilator Scali, który musi być na ścieżce klas programu, który
++       pyta, i być kompilatorem, którym skompilowano klasy, albo późniejszym, który czyta ich
++       TASTy. Odczyt wpisu, którego nie ma w pamięci podręcznej, zajmuje przy dużej ścieżce klas
++       sekundy i wykonuje go wątek, który pyta; potem zajmuje milisekundy, w dowolnym programie
++       na tej maszynie. Dlatego narzędzie, które zna ścieżkę klas, zanim potrzebuje jej
++       givenów, prosi o nie właśnie wtedy, we własnym zadaniu. Nic nie jest rzucane: wpis,
++       którego nie da się odczytać, nie ma givenów, a taki, który zajmuje ponad dwadzieścia
++       sekund, zostaje na następny raz, gdy ktoś o niego poprosi.
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply   giveny ścieżki klas, podanej jako ścieżki jej jarów i katalogów klas
++       Cała ścieżka klas, taka, jaką dostałby kompilator: klasy biblioteki standardowej są
++       potrzebne do odczytania pozostałych. Indeks każdego wpisu jest czytany z pamięci
++       podręcznej, jeśli wpis się nie zmienił, a tworzony i zachowywany, jeśli się zmienił.
++   entry .of   giveny ścieżki klas, którą dostał kompilator, dla narzędzia, które samo steruje kompilatorem
++       Przyjmuje `Context` kompilatora i czyta indeks raz dla każdego z jego przebiegów.
++   entry #instances   każdy given ścieżki klas, w kolejności jej wpisów
++   entry #apply   giveny, które są instancjami klasy typów i są dla typu, jeśli jakiś nazwano
++       Oba nazywa się ścieżką: `givens(t"spectacular.Showable", t"scala.Int")`. Klasę lub typ
++       nieprzezroczysty nazywa się tam, gdzie jest zdefiniowany, a nie przez alias czy eksport, więc
++       `Text` to `anticipation.internal.Text`. Given, którego `Self` nie jest klasą, tak jak nie jest
++       nią parametr typu, jest dla dowolnego typu i należy do instancji, którykolwiek typ nazwano.
++   entry #lookup   giveny, które są dla typu w postaci, w jakiej ma go kompilator
++       Instancje klasy typu, które są dla jego `Self`, jeśli je ma, przy czym kompilator
++       podąża za jego aliasami.
++   entry .Instance   jeden given ścieżki klas
++     entry #scope   pakiet lub obiekt, z którego importuje się given, według ścieżki, którą się go zapisuje
++         Zasięgiem jest obiekt, który dziedziczy given po traicie, a nie trait. Given na
++         najwyższym poziomie pliku źródłowego importuje się z jego pakietu.
++     entry #name   nazwa givena, która dla givena anonimowego jest tą utworzoną przez kompilator
++     entry #path   to, co nazywa `import` givena: jego zasięg i jego nazwa
++     entry #typeclasses   każda klasa, której instancją jest given, każda według ścieżki swojej definicji
++     entry #self   klasa lub typ nieprzezroczysty, którym jest `Self` givena, lub `Unset`, jeśli nie jest on dla jednego typu
++     entry #references   given w postaci, w jakiej ma go kompilator: odwołanie do niego jako składowej jego zasięgu
++         Przyjmuje `Context` kompilatora. Nie ma żadnego, jeśli ścieżka klas tego kompilatora
++         nie zawiera givena, a jest więcej niż jedno, jeśli jego nazwa jest przeciążona.

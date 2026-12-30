@@ -108,7 +108,7 @@ object AccessRegister:
     mutex:
       val real2 = normalize(real)
 
-      def remove(list: List[Registration]): List[Registration] = list.absolve match
+      def remove(list: List[Registration]): List[Registration] = list match
         case Nil                                                       => Nil
         case head :: tail if head == Registration(real2, atoms, range) => tail
         case head :: tail                                              => head :: remove(tail)

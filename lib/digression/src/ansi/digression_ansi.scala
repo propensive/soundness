@@ -99,7 +99,7 @@ package teletypeables:
     def dedup[element: Discernible](todo: List[element], seen: Pool[element]^, done: List[element])
     :   List[element] =
 
-      todo.absolve match
+      todo match
         case Nil          => done.reverse
 
         case head :: tail =>

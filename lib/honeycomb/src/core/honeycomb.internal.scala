@@ -720,7 +720,7 @@ object internal:
           // which is their union: a term which is only bounded would be spliced as `Any`.
           ' {
               $ {
-                  serialize(html).absolve match
+                  serialize(html) match
                     case one :: Nil if one.tpe <:< Type[Html.Node] => html.absolve match
                       case _: Html.Text    => one.narrow[Html.Text].expr
                       case _: Html.Element => one.narrow[Html.Element].expr

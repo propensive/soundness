@@ -1,0 +1,294 @@
+jiku 2 language
+
+@ 0 10 0 0b1fb79c31d106480b6285926cdbc10f
++     - um **executivo** de `executives`: `directExecutive` executa o corpo uma vez e espera um
++       `Exit`; `completionsExecutive` espera uma `Execution` e também responde a requisições de
++       conclusão, de ajuda e `{admin}`;
++     - um **interpretador** de `interpreters`: `posixInterpreter` lê flags `--long` e `-s`,
++       `posixClusteringInterpreter` lê também `-abc` como `-a -b -c`, os dois gulosos dão a uma
++       flag todas as palavras até a próxima flag, e `simpleInterpreter` trata todo argumento
++       como um operando;
++     - um **backstop** de `backstops`, que transforma uma exceção que escapa do corpo em um status
++       de saída: `genericErrorMessageBackstop`, `exceptionMessageBackstop`,
++       `stackTraceBackstop` ou `silentBackstop`.
+
+@ 0 75 0 02d823dc284a87921879aec042dd955e
++   entry .prepare   reinicia a caixa de correio `{admin} await`: limpa as mensagens registradas e arma um novo gatilho
++       Chamado pelo executivo de conclusões antes de esperar; a caixa de correio é global ao
++       processo, de modo que um `await` é atendido por vez.
++   entry .log   acrescenta uma mensagem à caixa de correio `{admin} await`
++       Uma aplicação em execução como daemon pode registrar aqui linhas de diagnóstico; a próxima
++       invocação de `{admin} await` as imprime quando `done` dispara.
++   entry .done   libera um `{admin} await` pendente
++   entry .await   espera até dez segundos por `done`, e então retorna as mensagens registradas, em ordem
++       Precisa de um `Monitor` no escopo. Um timeout não é um erro: o que foi registrado é
++       retornado.
++   entry #arguments   os argumentos desta invocação, cada um um `Argument` com sua posição
++       Para uma `Completion`, são os argumentos depois do nome do comando, tal como o shell os
++       tokenizou; `Completion#fullArguments` mantém a requisição `{completions}` bruta.
++   entry #environment   as variáveis de ambiente da invocação
++       Sob um daemon, é o ambiente do *cliente*, não o da JVM residente, e é por isso que
++       `Completions.install` e `Manpages.install` obtêm seu `Environment` do `Cli`, e não de
++       `environments.javaBaseEnvironment`.
++   entry #workingDirectory   o diretório a partir do qual o comando foi executado
++   entry #proceed   se o próprio corpo da aplicação deve ser executado
++       `false` quando o executivo já tratou ele mesmo a invocação — os subcomandos `{admin}` do
++       executivo de conclusões — e `true` para uma execução comum.
++   entry #login   o usuário que executou o comando: um `Login` com o nome de usuário e, se conhecido, o `UserId`
++   entry #register   registra que o código consultou uma flag, com o `Discoverable` e o marcador de posição de seu operando
++       Toda leitura de uma `Flag` ou de um `Setting` chama isto, de modo que uma flag que o
++       programa verifica é uma flag que uma `Completion` oferece. Uma flag declarada com
++       `secret = true` é consultada, mas nunca oferecida. Todo `Cli` guarda a flag, e se o tipo
++       dela recebe um valor (recebe, quando `operand` nomeia um), que é como `#operands`
++       distingue os valores de uma flag dos operandos que vêm depois deles; uma sobrescrita
++       chama `super.register`.
++   entry #record   registra os status de saída que um bloco `execute` pode retornar
++       Chamado por `execute` com a lista `Status.Admissible` reificada a partir do tipo de
++       resultado do bloco, de modo que uma `Completion` e uma sondagem de `Help` descobrem os
++       status sem executar o bloco.
++   entry #present   registra que uma flag foi especificada na linha de comando
++       Uma `Completion` usa isto para deixar de oferecer uma flag não repetível que já está
++       presente.
++   entry #demand   registra que uma flag é obrigatória, e se ela foi dada
++       Os requisitos são acumulados, nunca falham imediatamente: uma `Invocation` reúne as flags
++       ausentes para que `execute` as relate todas juntas, e uma `Completion` anota a
++       obrigatoriedade para a ajuda enquanto continua a oferecer sugestões, já que concluir um
++       comando cujas flags obrigatórias ainda não estão todas presentes é o caso comum.
++   entry #fault   registra que uma flag foi dada mas seu operando não pôde ser decodificado, com o motivo
++       Como em `#demand`, as falhas são acumuladas para que `execute` as relate todas juntas, e
++       nunca impedem as conclusões. É `Flag#validate` que chama isto.
++   entry #locate   os argumentos de operando que uma flag toma, ou `Unset` se a flag não foi dada
++       Distingue uma flag presente com um operando malformado de uma que está ausente, o que
++       `Flag#validate` precisa; o padrão no trait é `Unset`, e as duas implementações delegam ao
++       `Interpreter`, que dá as palavras que a flag toma e nenhuma a mais.
++   entry #operands   os argumentos, entre os dados, que não são nem uma flag nem o valor de uma flag
++       O que a extensão `operands` pergunta. As duas implementações perguntam ao `Interpreter`,
++       dizendo-lhe o que cada flag registrada toma; uma flag que nunca foi registrada não toma
++       nada. No trait, todo argumento dado é um operando.
++   entry #explain   anexa um parágrafo de ajuda à seção do subcomando atual
++       A função `update` recebe a explicação anterior como um valor contextual nomeado (`prior`)
++       e retorna a nova; o `explain` de nível superior é a forma habitual de chamá-lo. Registrado
++       apenas por uma `Completion`, para o cabeçalho de conclusão do zsh e para a ajuda.
++   entry #matched   registra que um `Subcommand` casou com um argumento durante o despacho
++   entry #matches   os nomes de subcomandos casados até agora, como uma sequência contígua a partir do primeiro argumento
++       Em uma `Invocation`, as correspondências registradas são deduplicadas e cortadas na
++       primeira lacuna, de modo que uma correspondência com um argumento posterior não pode, por
++       si só, fabricar um prefixo falso; o resultado é o caminho que `Help#local` segue para
++       encontrar a seção do subcomando atual.
++   entry #trap   instala um handler de sinal para o resto da invocação
++       Recebe uma `PartialFunction[Signal, Signal.Response]`; os handlers são consultados do mais
++       recente para o mais antigo por `#dispatchSignal`, e um que responde
++       `Signal.Response.Defer` passa o sinal para o seguinte. Um handler casa com um `Signal`, de
++       modo que um caso é escrito `case Signal(Interrupt.Int, _, _, _) => …`. O `trap` de nível
++       superior é a mesma chamada sobre o `Cli` no escopo.
++   entry #dispatchSignal   encaminha um sinal pelos handlers instalados, do mais recente para o mais antigo
++       Retorna a primeira `Signal.Response` decidida, ou `Signal.Response.Reject` quando nenhum
++       handler reivindica o sinal. `application` liga cada `UnixSignal` pedido a isto.
++   entry #parameter   lê o operando de uma flag por meio do `Interpreter`, como um `Optional` do tipo do operando
++       Abstrato: `Invocation` e `Completion` o resolvem por meio do `read` do interpretador, que
++       registra a flag ao longo do caminho. `Flag#apply` e afins são a fachada tipada para isto.
++   entry #suggest   oferece sugestões para um argumento no cursor
++       Não faz nada, exceto em uma `Completion`, onde registra os candidatos se o argumento for o
++       que está sendo concluído. `Argument#suggest` calcula o prefixo e o sufixo para o formato
++       do argumento e chama isto.
+
+@ 0 10 0 1431fdfb9faf17711e2bf506203e06fa
++       `application` constrói um a partir de `ProcessHandle.current`; um daemon fornece o seu
++       próprio. `Completions.install` usa `#script` como o nome de comando que os scripts de
++       conclusão completam, e `#executable` para verificar se o comando no `PATH` é este
++       programa. Ele é passado como uma capability rastreada (`Entrypoint^`).
++   entry #script   o nome pelo qual o comando é invocado, que os scripts de conclusão completam
++   entry #executable   o caminho do executável em execução
++   entry #retire   pede ao processo que atende esta invocação que termine quando seu trabalho estiver feito
++       Um daemon deixa de aceitar invocações, deixa terminar as que estão em andamento e sai; o
++       padrão não faz nada, para um processo que termina com sua invocação de qualquer forma. O
++       `{admin} shutdown` do executivo de conclusões o chama.
+
+@ 0 1 0 10ed69b300a5af2314194382c1554365
++ entry .operands   os argumentos, dentre os de uma lista, que não são nem uma flag nem o valor de uma
+
+% 1 1 0 1b7e7b4e304d7fb202e6ec5bc9b8c25d
+
+@ 0 6 0 0042cd41763e152c1fc03300b9cc6b8a
++       Uma extensão sobre `List[Argument]`, normalmente os argumentos depois de um subcomando.
++       Quais palavras são valores de uma flag depende do que essa flag toma, o que só se sabe de
++       uma flag que foi lida ou registrada: um `Switch` não toma nenhuma, uma flag toma uma
++       palavra, e uma flag `variadic`, todas até a próxima flag. Assim, um comando lê primeiro
++       as suas flags, e depois pede os seus operandos. Uma flag que não foi lida não toma nada,
++       e as palavras depois dela são operandos; toda palavra depois de um `--` isolado é um operando.
+
+% 2 6 0 1011c80c0b51cab20a7c89e032e64a0e
+
+% 0 3 0 15a2e6f6f635293205c64c8b103a2009
+
+% 0 8 0 0104fbc3e2cee50f178faaa5c2f5f70d
+
+% 0 3 0 1199ca3545b5ec1b0f0ba66446710dcc
+
+@ 0 4 0 108ef23106ba5b77032354831c3ef704
++       `run --fail-fast Lear` e `run --limit 10 Lear` imprimem ambos `Lear`. Os operandos são
++       `Argument`s, cada um com a sua posição, de modo que uma conclusão pode chamar `suggest`
++       para um deles como uma invocação o lê. O que uma flag toma cabe ao `Interpreter` decidir
++       (`Interpreter#uptake`): os interpretadores gulosos deixam menos operandos.
+
+% 1 1 0 0a19dc87663120f01e608a62b5af69cd
+
+% 1 1 0 1333930b9cba631c1e421fa66cc16068
+
+% 1 1 0 0c78df69cf4f34440172696e551612d1
+
+@ 0 19 0 066f85784daeda4001c5369665fc3aa2
++   entry #positional   as palavras antes da primeira flag
++   entry #parameters   cada palavra de flag, em seu formato, mapeada para as palavras de operando que a seguiram
++   entry #postpositional   as palavras depois de um `--` isolado, nunca lidas como flags
++   entry #focus   a flag à qual o cursor pertence, se isto é uma requisição de conclusão
++   entry #at   todas as palavras que seguem uma flag, ou `Nil` se ela está ausente ou não tem nenhuma
++   entry #locate   os argumentos de operando de uma flag, ou `Unset` se a flag não foi dada
++       Os operandos da primeira ocorrência da flag ou, para uma flag declarada `repeatable`, de
++       todas as ocorrências, na ordem da linha de comando. De cada ocorrência, eles são um valor
++       unido à flag (`--key=value`) e tantas das palavras separadas depois dela quantas
++       `uptake` permitir, que são todas para `Unset`, o padrão. Ao contrário de `#at`, uma flag
++       ausente (`Unset`) é distinguida de uma presente sem operandos (`Nil`), o que
++       `Flag#validate` precisa para distinguir uma flag ausente de uma malformada.
++   entry #operands   os argumentos que não são de nenhuma flag, dado quantas palavras cada flag toma
++       As palavras antes da primeira flag, as palavras que cada flag deixa, e as palavras depois
++       de um `--` isolado, na ordem em que foram escritas. `uptake` responde, para o argumento
++       com que uma flag foi escrita, quantas das palavras separadas depois dela são seus valores.
++   entry #read   lê os operandos de uma flag como um tipo, registrando a flag no `Cli` ao fazê-lo
++       Precisa de um `Interpretable` para o tipo do operando e de um `Discoverable` para suas
++       conclusões; a interpretação é executada sob `safely`, de modo que um operando malformado
++       é lido como `Unset`.
+
+@ 0 7 0 112a7c5c09cbb3fd0521da5af8690255
++       `Flag[Int](t"jobs", aliases = List('j'))` declara uma flag; aplicá-la lê a flag a partir do
++       `Cli` no escopo. A declaração carrega tudo de que a ajuda e as conclusões precisam: o
++       `#name` (um `Text` para `--long`, um `Char` para `-s`), `#aliases` em qualquer das formas,
++       se ela é `#repeatable` ou `#variadic`, uma `#description`, e se ela é `#secret` (lida mas
++       nunca listada).
++       O parâmetro de tipo é o tipo do operando, que pode ser qualquer coisa `Interpretable` —
++       todo tipo `Decodable in Text` é, por meio de `Interpretable.decoder` — e o padrão é
++       `Text`.
+
+@ 0 7 0 18aafd9c136593ec1efa45f8ee770599
++   entry .apply   declara uma flag: `Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
++       O parâmetro de tipo é o tipo do operando, `Text` por padrão (a evidência `Defaulting` é
++       apagada). `name` é um `Text` para uma flag longa ou um `Char` para uma curta; `aliases`
++       pode misturar os dois; `repeatable = true` permite que a flag apareça mais de uma vez, e
++       seus operandos são então lidos juntos por meio de um tópico `List`; `secret = true` lê a
++       flag sem nunca listá-la nem concluí-la; `variadic = true` faz uma ocorrência tomar todas
++       as palavras até a próxima flag.
+
+@ 0 56 0 1ee7c2bedfc0120d1f8b8f7fd1abec03
++       O tópico `List[Text]` lê `--tag a --tag b` como `List(t"a", t"b")`; o tópico
++       `Optional[Int]` lê um operando malformado como `Unset` em vez de lançar um erro, que é o
++       que uma leitura no prelúdio puro precisa fazer (`Interpretable.optionalInt`); uma
++       `Flag[Int]` simples é lida por meio de `validate()`.
++   entry .serialize   o nome de uma flag tal como é escrito: `--name` para um `Text`, `-n` para um `Char`
++   entry .showable   exibe uma flag em sua forma canônica, `--name` ou `-n`, como uma mensagem de uso precisa
++   entry .inspectable   uma renderização de depuração com os aliases, a repetibilidade, o sigilo e a descrição
++   entry #name   o nome canônico: um `Text` para `--long`, um `Char` para `-s`
++   entry #repeatable   se a flag pode aparecer mais de uma vez, com seus operandos lidos juntos
++   entry #aliases   os outros nomes aos quais a flag responde, longos ou curtos
++   entry #description   o texto de ajuda, mostrado pela ajuda, pelas manpages e pelos shells que mostram descrições
++   entry #secret   se a flag é lida mas nunca listada, concluída ou documentada
++   entry #variadic   se uma ocorrência da flag toma todas as palavras até a próxima flag
++       Uma flag que recebe vários valores é uma de duas coisas, ou ambas. Uma flag `repeatable`
++       aparece uma vez para cada um, tomando uma palavra de cada vez (`--tag a --tag b`); uma
++       flag `variadic` toma todas as palavras que a seguem, até a próxima flag ou `--`
++       (`--files a b c`). Uma flag que não é nenhuma das duas toma uma palavra, e as palavras
++       depois dessa são operandos. Isto é o que a flag é: o `Interpreter` em escopo decide o
++       que se faz dela.
++   entry #apply   lê a flag: seu valor `Optional` com `Effectful` no escopo, um handle `Prospective` sem ele
++       Registra a flag no `Cli`, com o `Discoverable` no escopo para o tipo de seu operando
++       (`Discoverable.noSuggestions` por padrão) e o nome de operando que seu `Interpretable` dá.
++       Precisa de um `Cli`, de um `Interpreter` e do `Interpretable` do tópico; a interpretação é
++       executada sob `safely`, de modo que um operando malformado é `Unset` aqui (use
++       `#validate` para relatá-lo). Um método `transparent inline`: veja a armadilha na descrição
++       de `Flag`.
++   entry #require   lê a flag como obrigatória: o valor com `Effectful`, um handle `Requisite` sem ele
++       No prelúdio, uma flag ausente nunca falha imediatamente: ela é registrada com
++       `Cli#demand`, e `execute` relata todos os requisitos ausentes juntos, sai com status 2 e
++       nunca executa seu bloco, e é por isso que `Requisite#apply` dentro do bloco é
++       incondicional. Com `Effectful` no escopo, uma flag ausente lança imediatamente um
++       `Flag.Error` `Missing`, para que o backstop o relate.
++   entry #validate   lê a flag como obrigatória e verifica se seu operando é decodificado, acumulando ou lançando as falhas
++       Como `#require`, e além disso interpreta o operando com o `Interpretable` do tópico,
++       convocado no local da chamada sobre qualquer `Tactic` pela qual sua decodificação possa
++       lançar erros, de modo que nenhuma tática é necessária onde ele é chamado. No prelúdio, uma
++       flag que está presente mas malformada é registrada com `Cli#fault`, com a própria mensagem
++       do decodificador, ou _a value is required but none was given_ / _the value is not valid_
++       quando ele não dá nenhuma; `execute` as imprime sob _The following options were given
++       invalid values_. Com `Effectful`, uma flag ausente lança um `Flag.Error` `Missing` e uma
++       malformada um `Flag.Error` `Invalid`. Ao contrário de `#apply`, é assim que se lê uma
++       `Flag[Int]` cujo decodificador lança erros.
++   entry #select   restringe a flag a uma lista de opções, oferecendo-as como conclusões e lendo a escolhida
++       `flag.select(options)` precisa que o tópico seja `Suggestible`; a sugestão de cada opção
++       é oferecida como um valor de operando, e o operando é lido comparando seu texto com elas.
++       Resolve como `#apply`.
++   entry #present   se a flag foi dada, lido diretamente, sem o despacho inline
++       Registra a flag como `#apply`. O leitor a usar dentro de um `inline def`, onde
++       `flag().present` não é confiável.
++   entry #value   o valor `Optional` da flag, lido diretamente; precisa de `Effectful`
++       Registra a flag como `#apply`. O leitor a usar dentro de um `inline def` executado sob
++       `Effectful`.
++   entry #suggest   registra a flag no `Cli` com o `Discoverable` no escopo, sem lê-la
++   entry #matches   se o texto aplicado de um argumento nomeia esta flag, pelo seu nome ou por um alias
++       `--name` casa com um nome `Text`, `-n` com um nome `Char`; o formato do argumento decide
++       qual pedaço da palavra é comparado.
++   entry .Error   lançado por `#require` ou `#validate` dentro de `execute`, onde a falha de uma flag não pode mais ser acumulada
+
+@ 0 20 0 0a6edb4cc885be860d094f7b7abacfac
++   entry #Topic   a forma interpretada dos argumentos
++   entry #interpret   interpreta os argumentos no tópico
++   entry #focus   a flag à qual o cursor pertence numa requisição de conclusão, se houver
++   entry #find   todas as palavras que seguem uma flag, ou `Nil`
++   entry #uptake   quantas das palavras separadas depois de uma flag são seus valores, ou `Unset` para todas elas
++       A flag diz o que ela é, e `valued`, se o tipo dela recebe algum valor. O padrão é a
++       leitura como declarada: nada para um switch, todas as palavras até a próxima flag para
++       uma flag `variadic`, e uma palavra para qualquer outra. Um valor unido à sua flag
++       (`--key=value`) é da flag, diga isto o que disser, e conta para o total dela. Um
++       interpretador que o sobrescreve muda o que toda flag de uma aplicação toma, como fazem
++       os interpretadores gulosos.
++   entry #operands   os argumentos que não são nem uma flag nem o valor de uma
++       `uptake` responde, para o argumento com que uma flag foi escrita, quantas das palavras
++       separadas depois dela são seus valores. Um `Cli` o fornece a partir das flags que foram
++       registradas e do `#uptake` deste interpretador.
++   entry #locate   os argumentos de operando que uma flag toma, ou `Unset` se a flag não foi informada
++       O padrão é `Unset` para interpretadores que não conseguem fazer a distinção; os
++       interpretadores POSIX o sobrescrevem, e é isso que permite a `Flag#validate` distinguir
++       uma flag faltando de uma malformada. `valued` é se o tipo da flag recebe um valor.
++   entry #read   lê os operandos de uma flag como um tipo, registrando a flag no `Cli`
+
+@ 0 6 0 0b275f15e6c1d16c075bdaf0d3ccdd2b
++       Os quatro interpretadores POSIX leem `--long`, `-s`, `--long=value` e `--long value`, e
++       tratam tudo o que vem depois de um `--` isolado como pós-posicional. Eles diferem de duas
++       maneiras: em como uma flag curta com mais de uma letra é lida, e no que uma flag toma das
++       palavras que a seguem. Os dois primeiros dão a cada flag o que ela declara (nenhuma para
++       um `Switch`, uma palavra, ou todas as palavras para uma flag `variadic`) e deixam o resto
++       como operandos; os dois gulosos dão a uma flag que recebe um valor todas as palavras até
++       a próxima flag.
+
+@ 0 16 0 008ae62e9ed6078a0d81ca5d308f0f25
++   entry .posixInterpreter   flags `--long` e `-s`; `-abc` é a flag `-a` com o operando `bc`
++       O interpretador que `Application` escolhe. Uma flag curta com texto colado, como em `-j4`,
++       lê o texto como seu operando.
++   entry .posixClusteringInterpreter   como `posixInterpreter`, mas `-abc` é `-a -b -c`, com a última letra recebendo o operando
++       Uma flag curta de dois caracteres não muda; uma flag longa nunca é tratada como
++       agrupamento. Completar dentro de um agrupamento o estende, então escolher `-c` em `-ab`
++       dá `-abc`.
++   entry .posixGreedyInterpreter   como `posixInterpreter`, com uma flag que recebe um valor tomando todas as palavras até a próxima flag
++       Como quer que a flag tenha sido declarada: `--limit 10 Lear` dá a `--limit` as duas
++       palavras, e não deixa nenhum operando. Um `Switch` continua não tomando nada. É assim que
++       toda flag era lida antes de uma flag poder dizer o que toma, e convém a um programa cujos
++       operandos vêm todos antes das suas flags.
++   entry .posixGreedyClusteringInterpreter   como `posixClusteringInterpreter`, com uma flag que recebe um valor tomando todas as palavras até a próxima flag
++       A última letra de um agrupamento toma as palavras que a seguem.
++   entry .simpleInterpreter   todo argumento é um operando: nenhuma flag é lida, e toda flag é lida como `Unset`
++       Para um programa que trata suas palavras por conta própria; `focus` e `locate` não dão
++       nada, então nenhuma flag é completada.
+
+@ 0 4 0 0a183e9bb8ecefd310a9a7ba0028649a
++       O que `shell.tmux()` entrega ao seu bloco. As teclas são enviadas com `tmux send-keys`, que
++       interpreta os próprios nomes de teclas do tmux, e a tela é lida com `tmux capture-pane`; cada
++       um é um subprocesso, então este backend é lento, e ele existe para verificar a renderização do
++       yossarian contra a de outro emulador.

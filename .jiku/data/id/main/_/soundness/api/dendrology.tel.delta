@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]` mengubah `List[Tile]` dan label node bertipe `line` menjadi satu baris
++         tampilan, dan inilah yang diambil `TreeDiagram#render` dan `#flow` dari cakupan. Ia
++         diparameterisasi oleh tipe baris, sehingga diagram dapat ditampilkan sebagai `Text`
++         maupun sebagai output terminal bergaya. `TextualStyle` mengimplementasikannya untuk tipe
++         baris `Textual` apa pun dari empat potong teks pendek, dan hanya itulah yang dibutuhkan
++         gaya baru; paket `treeStyles` menyediakan tiga yang siap pakai. Instans `Printable`
++         milik diagram menemukan sebuah gaya dalam cakupan.
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]` mengubah `List[Tile]` sebuah baris dan label node menjadi satu baris yang
++         ditampilkan bertipe `line`, dan itulah yang diambil `DagDiagram#render` dari cakupan.
++         `TextualStyle` mengimplementasikannya untuk tipe baris `Textual` apa pun dari delapan
++         potongan teks; paket `dagStyles` memiliki satu versi box-drawing dan satu versi ASCII.
++         Instans `Printable` milik diagram menemukannya dalam cakupan.
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]` mengubah `List[DagDiagram.Tile]` sebuah baris, glif-glif yang digambar pada
++         kolom tertentu, lebar setiap kolom, dan label opsional menjadi satu baris yang ditampilkan
++         bertipe `line`, dan mengukur lebar tampilan sebuah glif agar kolom dapat diukur supaya muat.
++         `TextualStyle` mengimplementasikannya untuk tipe baris `Textual` apa pun dari empat belas
++         potongan teks; paket `laneDagStyles` memiliki satu versi box-drawing dan satu versi ASCII.
++         Instans `Printable` milik diagram-diagram menemukannya dalam cakupan.

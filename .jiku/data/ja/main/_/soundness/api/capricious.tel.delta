@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 4 0 12d3a5597a407f2e1b4f79ed3a576d25
++       `Random` は `scala.util.Random` を包む。
++       ケイパビリティ（`caps.Unscoped`）であるので、そこから値を引くコードはそれをキャプチャ集合に持つ。また、コンテキスト値として到達される。
++       スコープにある `Randomization` から `stochastic` または `Seed#stochastic` によって作られるか、`Random.global` または `Random.secure` として名前で到達される。
+
+@ 0 3 0 0c147fab8b90dab61d3bf763c6563aed
++       メソッドが一つのトレイトである：`#initialize` が新しい `scala.util.Random` を作る。
++       `stochastic` にはスコープにこれが一つ必要であり、`randomization` パッケージの given が標準の選択肢で、それぞれ名前でインポートする。

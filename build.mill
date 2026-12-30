@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-73957e0a02a6938a-pro-1.12.0"
+  val scalaVersion = "3.11.0-d6777ffb73b04f4b-pro-1.13.1"
 
   // Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are members of no type: a
   // comparison is the extension method `==` which Proscenium gives, and is made by the
@@ -111,6 +111,10 @@ object settings:
     "-Zalias-captures",
     // `==`, `!=`, `hashCode` and `##` are members of no type (see `universalEquality`).
     "-Zbare-equality",
+    // The companion of a type which is not a sealed class may say what the type consists of,
+    // in a type member `Cases`, and a match on it is then checked as one on a sealed class is:
+    // proscenium's `List` is `Nil` or what `::` matches.
+    "-Zdeclared-cases",
     "-Zdiagnostic-givens",
     // Frontier's catch-all is an explanation: never a candidate in a search, and expanded only
     // when a missing contextual value is reported, to supply the message.

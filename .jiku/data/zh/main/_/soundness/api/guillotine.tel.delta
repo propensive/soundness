@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 4 0 0c8b16ee6dbb658d1f984edf85c8f205
++       在 JVM 和 Scala Native 上，`#pty` 在伪终端上而不是在管道上运行命令；`Command.OnTerminal` 是它返回的值。
+
+@ 1 0 0 18c1ec8132296d39079158ded02cea3c
++       `#merged` 运行命令时把它的错误输出写入它的标准输出，就像 `2>&1` 让 shell 所做的那样；`Command.Merged` 是它返回的值。
+
+% 0 1 0 16b36e4478c2562f1aef833d63d12398
+
+@ 0 16 0 175e0278c32761c40a2be9906d62f4a2
++   entry .inspectable   把命令呈现为构建它的 `sh"…"` 源代码
++       `sh"echo 'a b'"`，每个参数都按 `show` 的方式加引号，当某个参数包含双引号时使用三引号。
++       这个 given 以 `Command` 的子类型为界，因此 `sh"…"` 展开得到的细化类型也能找到它。
++   entry .showable   把命令呈现为它在 shell 中键入时的样子
++       每个参数如果是普通的就直接写出，包含空格、制表符、反斜杠或双引号时加单引号，包含单引号时加双引号，两者都包含时加双引号并转义其中的双引号；各参数用空格连接。
++       `sh"echo 'a b'".show` 是 `echo 'a b'`。
++   entry .Merged   错误输出写入其标准输出的命令
++     detail
++         `Command#merged` 返回的值。
++         `#exec` 和 `#fork` 像 `Command` 的同名方法那样运行命令，但两个流共用一条管道，因此子进程写入每个流的内容会按写入的顺序读出：`sh"make".merged.exec[Text]()` 就是终端本来会显示的内容。
++         该作业的 `stderr` 为空。
++   entry .OnTerminal   要在给定大小的全新伪终端上运行的命令

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 5 0 0bfd3c6809f288ed09ed2523f06995cd
++ `assert` 或 `matches` 的运行可能晚于它书写的位置，因此其测试的主体必须是纯的：
++ 在受捕获检查的测试套件中，它不能使用在它之外创建的能力，例如 `Monitor`、`Online`，
++ 或启动任务的 `Threading`。需要这类能力的测试以 `check` 结尾，它在书写之处运行。
++ 测试会启动任务的套件还要说明它使用哪种线程，
++ 写作 `object Tests extends Suite(…) uses soundness.threads`。
+
+@ 0 9 0 075c541b163ed67d028d96dba362bb98
++ 平台与其他任何轴一样是一个轴。
++ `Backend` 为基准测试主体可以运行的每个地方各有一个值——`Jvm`、`Node`、`NodeWasm`（Node 的 WebAssembly 引擎）、`Wasmtime` 和 `Native`（Scala Native 的优化可执行文件）——而以 `over(Axis(Backend))` 展开，或在 `Axis(Backend)` 和第二个轴上展开的基准测试，会在其平台所指之处测量每个单元：在设备的 JVM 上，或作为[为该平台分阶段](staging.md)并在本机上运行的程序。
++ 主体是其坐标的偏函数，因此只存在于某一个平台上的情形（例如只为 JVM 构建的竞争库）就写成针对该平台的一个 case，它的其他单元则被略去。
++ 运行时未安装的平台的单元也是如此。
+
+@ 0 2 0 083f11099775218314e88bb7c28d312f
++ 任何类型都可以是这样的轴：`Backend` 之所以是，是因为它有一个 `Venue` 实例，该实例为每个值说明由哪个 rig 运行它的单元，以及该 rig 能否在这里运行。

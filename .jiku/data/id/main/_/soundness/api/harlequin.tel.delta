@@ -1,0 +1,234 @@
+jiku 2 language
+
+@ 0 50 0 089893f52f14e49703f4f52c6f5379eb
++       Alur tokenisasi berjalan dengan `-source future` milik kompiler dan tanpa classpath,
++       sehingga tidak membutuhkan apa pun selain teks; `Highlight` adalah parameter kontekstual,
++       dan `Highlight.default` (tokenisasi) dipakai bila tidak ada yang diimpor.
++   entry .tokenized   menyorot sebuah sumber dari pohon parse yang sudah dimiliki pemanggil
++       `SourceCode.tokenized(source, untyped)(using Context)` adalah apa yang diberikan
++       `Highlight.Depth.Tokenized` untuk Scala di dalam `source`, sebuah `SourceFile` kompiler,
++       tetapi pohonnya milik pemanggil: `untyped` adalah pohon parser atas sumber itu,
++       sebagaimana dipegang plugin kompiler atau language server, dan tidak di-parse lagi.
++       Konteksnya adalah milik kompiler, yang di bawahnya sumber itu dipindai. Tidak ada
++       diagnostik dan tidak ada pelengkapan.
++   entry .typechecked   menyorot sebuah sumber dari pohon parse dan pohon bertipe yang dimiliki pemanggil
++       `SourceCode.typechecked(source, untyped, typed)(using Context)` adalah apa yang diberikan
++       `Highlight.Depth.Typechecked`, dan tidak ada kompiler yang dijalankan untuk membuatnya:
++       `typed` adalah pohon yang dibuat typer milik pemanggil dari `source`, dibaca di bawah
++       konteks tempat ia diperiksa tipenya, atau anak dari konteks itu. Setiap token memiliki
++       tipenya, elaborasinya, serta sort dan quality yang diketahui typer. Diagnostik dan
++       pelengkapan adalah urusan pemanggil, dan dibiarkan kosong.
++   entry #language   bahasa yang dipakai untuk menyorot kode sumber: `Scala` atau `Java`
++   entry #offset   nomor baris pertama: `1` untuk teks utuh, atau baris pertama sebuah fragmen
++       Nomor baris adalah yang dicetak oleh penampil terminal bernomor dan yang diterima oleh
++       `#apply`, `#extract`, dan `#fragment`.
++   entry #lines   baris-baris, masing-masing berupa `List[Token]` yang menutupi teks baris itu dengan tepat
++       Sebuah `Array[List[Token]]`, berindeks mulai dari nol; `#apply` mengindeksnya berdasarkan
++       nomor baris. Baris baru bukan token, sehingga teks token sebuah baris yang digabungkan
++       adalah baris itu.
++   entry #focus   rentang yang menjadi perhatian, bila ada, yang ditandai oleh penampil bernomor
++       `Unset` kecuali ditetapkan oleh `#extract` atau `#fragment`.
++       `syntaxHighlighting.numberedTeletypeable` menggambar caret (`╱╲`) atau garis bawah
++       (`‾‾‾`) di bawah fokus satu baris dan `║` di margin baris-baris yang dicakup fokus
++       multibaris.
++   entry #diagnostics   diagnostik kompiler, kosong pada `Highlight.Depth.Tokenized`
++       Setiap `Diagnostic` memiliki `Span` mode offset ke dalam teks, pesannya, dan
++       `Diagnostic.Importance`-nya. Pada `Highlight.Depth.Typechecked` diagnostiknya adalah milik
++       frontend; pada `Highlight.Depth.Compiled` juga milik fase-fase sesudahnya.
++   entry #completions   pelengkapan pada caret, atau `Unset` bila tidak ada caret yang diberikan
++       `Completions` adalah rentang teks yang digantikan oleh pelengkapan yang dipilih beserta
++       butir-butir `Completion`-nya. Dengan caret, pelengkapan kata kunci selalu ditawarkan,
++       pada kedalaman berapa pun, dari pohon pola prophesy atas token-token sebelum caret;
++       dengan kompiler dalam cakupan, pelengkapan milik kompiler sendiri — anggota, nama dalam
++       cakupan, tipe pada posisi tipe, dan anggota receiver `Dynamic` dari objek pendamping
++       `Completable`-nya — ikut digabungkan. Lihat `Scala` untuk contoh.
++   entry #lastLine   nomor baris terakhir: `offset + lines.length - 1`
++   entry #apply   token-token sebuah baris, berdasarkan nomornya
++       `code(n)` adalah baris bernomor `n` dihitung dari `#offset`, sehingga `code(code.offset)`
++       adalah baris pertama dan `code(code.lastLine)` baris terakhir. Nomor di luar rentang itu
++       merupakan galat.
++   entry #extract   baris-baris di sekitar sebuah rentang, sebagai fragmen yang berfokus padanya
++       Menerima `Span` dalam mode baris (seperti `Token#span`) dan menghasilkan `#fragment` dari
++       baris pertamanya hingga satu baris setelah baris terakhirnya (dua baris, untuk rentang
++       multibaris), dengan rentang itu sebagai `#focus`, sehingga diagnostik atau token dapat
++       ditampilkan beserta konteksnya.
++   entry #fragment   baris-baris dari satu nomor hingga nomor lain, sebagai `SourceCode` tersendiri
++       `code.fragment(startLine, endLine, focus)` mempertahankan baris bernomor `startLine`
++       hingga `endLine` inklusif, dengan `#offset` ditetapkan ke `startLine` agar nomor-nomornya
++       terjaga, dan `focus` sebagai `#focus` yang baru. Diagnostik dan pelengkapan tidak
++       dibawa serta.
+
+@ 0 1 0 141278f0c8baf6951dfbc834d8dd44a8
++   entry .Token   satu token dari kode sumber yang disorot: teks, aksen, posisi, peran, sort, dan tipenya
+
+@ 0 6 0 1ab362d56919fe5302e05f181ca0621d
++         Token adalah satuan penyusun `SourceCode`: sepotong `#text` yang tidak pernah memuat
++         baris baru, `#accent` yang mengklasifikasikannya, `#span` yang menunjukkan letaknya,
++         dan, untuk identifier term atau tipe, `#role`-nya sebagai binding atau penggunaan,
++         `#sort` dari hal yang dinamainya, dan `#qualities` yang dimiliki hal itu. Pada
++         kedalaman pemeriksaan tipe atau kompilasi, identifier yang di-resolve typer juga
++         memiliki `#meta` yang memuat tipenya sebagai `Syntax` stenography dan, pada callee, apa
++         yang dielaborasi typer pada pemanggilan itu.
+
+@ 0 2 0 122616bcd069bc1f0e4a285a16dcaf60
++         token.inspect // SourceCode.Token(text:t"xs" ╱ accent:Term ╱ meta:○ ╱ span:⟪∅⟫ ╱
++         role:｢Binding｣ ╱ sort:○ ╱ qualities:○)
+
+@ 0 3 0 19f6921b91f462bc118afac72f7301f0
++         Dua token sama bila ketujuh field-nya sama, dan begitulah `Token.Newline` ditemukan
++         dalam sebuah stream. Token bersifat `Showable` sebagai teksnya saja, yang dibutuhkan
++         oleh daftar kode yang ditampilkan, dan `Inspectable` dengan setiap field-nya.
+
+% 0 2 0 09d29b69fe95abf30b357497b32d7576
+
+@ 0 12 0 16cd444b049b1d500b01b6c1c449355c
++     entry .Newline   token yang memisahkan baris selama kode sumber sedang disusun
++         `Token("\n", SourceCode.Accent.Unparsed)`. Token ini tidak pernah muncul di baris-baris
++         `SourceCode` yang sudah jadi, yang dipecah berdasarkan token ini.
++     entry .showable   token ditampilkan sebagai teksnya
++     entry .inspectable   token diinspeksi dengan setiap field-nya, dalam bentuk produk
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`.
++         `#meta` yang ada ditampilkan sebagai `｢Meta｣` tanpa tipenya, karena menampilkan `Syntax`
++         membutuhkan konteks `Syntax.Imports` yang tidak dapat disediakan inspeksi; peran yang ada
++         ditampilkan sebagai `｢Binding｣` atau `｢Usage｣`, sort yang ada sebagai `｢Val｣`, dan quality
++         sebagai nama-namanya dalam urutan deklarasi `Token.Quality`, `｢Erased, Local｣`.
++     entry .Meta   apa yang diketahui typer tentang sebuah token: tipenya, dan elaborasi apa pun atas pemanggilannya
+
+@ 0 33 0 01364b85f5f3cbaa1c225303c3900b79
++       entry #elaboration   apa yang ditambahkan typer pada lokasi pemanggilan ini, bila ada
++           Ada pada token callee yang pemanggilannya dielaborasi typer melampaui teks sumbernya:
++           sebuah `prophesy.Elaboration` yang mendaftar argumen tipe hasil inferensi dan argumen
++           `using` yang disintesis, masing-masing menyebut given yang di-resolve. Argumen yang
++           ditulis secara eksplisit tidak pernah dicatat.
++     entry #text   teks token, yang tidak pernah memuat baris baru
++     entry #accent   kategori warna: kata kunci, term, tipe, angka, string, simbol, …
++     entry #meta   pengetahuan typer tentang token, atau `Unset` pada kedalaman tokenisasi
++     entry #span   letak token: `Span` mode baris berisi baris, kolom, dan panjang berbasis 0
++         `Span.empty` untuk token yang dibuat secara manual; token di dalam `SourceCode` memiliki
++         baris dan kolomnya, yang dibaca sebagai `span.startLine`, `span.startColumn`, dan
++         `span.endColumn`, masing-masing berupa `Ordinal`.
++     entry #role   `Role.Binding`, `Role.Usage`, atau `Role.Capture` untuk identifier term atau tipe, selain itu `Unset`
++         Ditentukan dari pohon parse, sehingga ada pada setiap kedalaman: nama definisi `val`,
++         `def`, parameter, pola, atau tipe adalah binding, identifier yang merujuk ke salah
++         satunya adalah penggunaan, dan referensi di dalam capture set adalah capture. Kata kunci,
++         literal, dan tanda baca tidak memiliki peran.
++     entry #sort   apa yang dinamai nama itu: sebuah `Sort.Val`, `Sort.Parameter`, `Sort.Class`, …, selain itu `Unset`
++         Sebuah binding memiliki sort-nya pada setiap kedalaman, karena pohon parse menyatakan
++         apa yang didefinisikan. Sebuah penggunaan hanya memilikinya pada kedalaman pemeriksaan
++         tipe atau kompilasi, ketika typer telah menyatakan apa yang dirujuk nama itu, dan
++         sort-nya lalu adalah sort binding-nya. Kata kunci, literal, tanda baca, dan nama di
++         dalam capture set tidak memilikinya.
++     entry #qualities   modifier yang menyertai deklarasi nama itu, dan di mana ia berada
++         Sebuah `Set[Token.Quality]`, kosong untuk kebanyakan token. Sebuah binding memiliki apa
++         yang ditulis pada definisinya pada setiap kedalaman; sebuah penggunaan memiliki milik
++         binding-nya pada kedalaman pemeriksaan tipe atau kompilasi, tempat `Quality.Deprecated`,
++         `Quality.Library`, dan `Quality.Capability` juga ditemukan. Kata sebuah modifier
++         sendiri memiliki quality yang dinamainya: token `erased` memiliki `Quality.Erased`, dan
++         `using` memiliki `Quality.Given`.
++     entry #length   panjang teks token
++     entry #snip   token yang dipecah menjadi dua pada sebuah offset karakter
++         `token.snip(point)` adalah pasangan token dengan teks sebelum dan sejak `point`,
++         masing-masing mempertahankan aksen, meta, rentang, peran, sort, dan quality token aslinya.
++     entry .Role   apakah token term atau tipe mengikat sebuah nama, merujuk kepadanya, atau menamai sebuah capture
+
+@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
++     entry .Sort   apa yang dinamai token term atau tipe: nilai, metode, parameter, kelas, …
++       detail
++           Aksen hanya menyatakan apakah sebuah nama adalah term atau tipe, dan peran apakah ia
++           diikat atau dipakai. Sort menyatakan apa nama itu, sehingga sebuah renderer dapat
++           memberi parameter satu tampilan dan metode tampilan lain.
+
+@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
++           | Sort | Apa yang dinamai |
++           |------|---------------|
++           | `Package` | setiap nama dalam klausa `package` |
++           | `Class`, `Trait`, `Enum`, `Object` | kelas, trait, enumerasi, objek |
++           | `EnumCase` | case sebuah enumerasi, dalam bentuk apa pun |
++           | `Type`, `OpaqueType`, `TypeParameter` | alias atau anggota tipe, tipe opaque, parameter tipe |
++           | `Val`, `Var` | nilai atau variabel, termasuk nama yang diikat oleh sebuah pola |
++           | `Def` | metode |
++           | `Parameter` | parameter sebuah metode, kelas, atau fungsi |
++           | `Given` | given, entah berupa nilai, metode, atau objek |
++           | `Extension` | metode dari sebuah `extension` |
+
+@ 0 2 0 13b49caf6c3439500be1ba0b56bb56cd
++           Sort sebuah binding dibaca dari pohon parse, sehingga ada pada
++           `Highlight.Depth.Tokenized`, tanpa menjalankan kompiler:
+
+% 2 2 0 199b3d58aeb8435503c8cd277ad04b19
+
+% 0 4 0 1f8777f77d6173541a5e81c2079422ea
+
+@ 0 5 0 0c5e0bde72db0ee2071e317a0357212b
++           `blade` yang terakhir di sana adalah penggunaan, dan tidak memiliki sort sampai typer
++           menyatakan apa yang dirujuknya: pada `Highlight.Depth.Typechecked` ia juga
++           `Sort.Parameter`. Typer hanya memperhalus: ia memberi sebuah penggunaan sort binding-nya,
++           dan mengganti sort sebuah binding hanya dengan yang lebih khusus. Nama yang merujuk objek
++           pendamping buatan kompiler untuk enumerasi atau case class memiliki sort kelasnya.
+
+@ 0 3 0 04798721df00101016b604e3186e6ad5
++           Sort ditampilkan sebagai namanya dalam huruf kecil: `Sort.TypeParameter.show == t"typeparameter"`.
++       entry .showable   sort ditampilkan sebagai namanya dalam huruf kecil
++     entry .Quality   modifier yang menyertai deklarasi sebuah nama, atau fakta tentang di mana ia berada
+
+% 1 1 0 0ad0c3812f2edd481e3060519bfc8007
+
+@ 0 1 0 1121674cae051a63041b3196e7e3445b
++           Sebuah nama memiliki quality sebanyak apa pun, sebagai `Token#qualities`:
+
+@ 0 1 0 036fa2c19a9ddf9a1a050eea39d6312a
++           | Quality | Kapan sebuah nama memilikinya |
+
+% 0 1 0 1f69e4dcbfba23a702048851f5dbe876
+
+@ 0 7 0 12df97db9e89468f13ca88441e1d367c
++           | `Lazy`, `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`, `Tracked`, `Consume`, `Update` | modifier itu ditulis pada definisinya |
++           | `Into` | ia adalah kelas atau trait `into`, atau parameter yang tipenya `into[…]` |
++           | `Given` | ia adalah given, atau parameter sebuah klausa `using` |
++           | `Local` | ia didefinisikan di dalam sebuah blok, dan bukan parameter |
++           | `Deprecated` | definisinya dianotasi `@deprecated` |
++           | `Library` | ia didefinisikan di luar sumber yang sedang disorot |
++           | `Capability` | tipenya memiliki capture set yang ditulis, atau merupakan `caps.Capability` |
+
+@ 0 5 0 0149646b78554a2614e6b4c69b0b2dd8
++           Quality pada empat baris pertama dibaca dari pohon parse, dan ada pada sebuah
++           binding pada setiap kedalaman. Apa yang ditambahkan kompiler tanpa ditulis
++           ditinggalkan: objek dan given tidak `Lazy`, enumerasi tidak `Abstract`, dan
++           metode `consume` bukan `Update`. Tiga baris terakhir memerlukan typer, yang juga
++           memberi setiap penggunaan quality milik binding-nya.
+
+@ 0 2 0 133cfcf4798df59d137f4078b7aa8298
++           Kata sebuah modifier memiliki quality yang dinamainya, sehingga sebuah renderer dapat
++           membedakan `erased` dari `private`:
+
+% 2 2 0 09fa9a477d28179d09370a0db92f5302
+
+% 0 4 0 1696398e953c2b510351fdd005cdb9d0
+
+@ 0 2 0 08c188faf37e3612082ee5afee4c9c7d
++           Quality ditampilkan sebagai namanya dalam huruf kecil.
++       entry .showable   quality ditampilkan sebagai namanya dalam huruf kecil
+
+@ 0 8 0 0c38ecd30db05ec51287faa2369df59a
++       `Formattable` punctuation di balik `formattables.scalaFormattable` dan
++       `formattables.javaFormattable`, di `harlequin.md`: blok berpagar bertanda `scala` atau
++       `java` dalam dokumen Markdown disorot dengan `Scala.highlight` atau `Java.highlight` dan
++       ditampilkan sebagai `<div class="amok"><pre>…</pre></div>`, dengan setiap baris berupa
++       `<span class="line">` dan setiap token berupa `<code>` yang kelas-kelasnya adalah aksen,
++       peran, sort, dan quality-nya. Stylesheet adalah kebijakan penggayaan untuk front-end ini:
++       `.keyword` mewarnai kata kunci, `.binding` dapat memiringkan binding di atas warna
++       aksennya, dan `.parameter`, `.erased`, atau `.deprecated` dapat menandai yang demikian.
+
+% 0 2 0 099589fa7443e58a0cf33ef199f41b3e
+
+@ 0 10 0 1f7d8f6eebd40658004133118484b775
++   entry #lineClass   given yang mengizinkan `class="line"` dan `class="amok"` pada elemen-elemen
++   entry #classes   kelas CSS sebuah token: aksennya, serta peran, sort, dan quality-nya bila ada
++       `classes(accent, role, sort, qualities)` adalah `ClassList` berisi nama aksen dalam
++       huruf kecil (`keyword`, `term`, `typal`, …) dan, untuk identifier term atau tipe,
++       `binding`, `usage`, atau `capture`, nama sort-nya (`parameter`, `enumcase`), dan nama
++       setiap quality (`erased`, `local`). `sort` dan `qualities` boleh ditinggalkan.
++   entry #element   token sebagai `<code class="…">text</code>`
++       `element(token)` adalah elemen `code` dengan `#classes` milik token sebagai atribut
++       class-nya dan teksnya sebagai isinya; `element(accent, role, text)` membuatnya dari
++       sebuah aksen dan sebuah peran saja.

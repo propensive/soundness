@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 165555813ad6145d1d04f5d79ef6bb9b
++       `Codepoint` 是 case class，因此两个 `Codepoint` 在指明同一文件和行号时相等，`idempotent` 正是借此识别调用点。
++       它作为上下文值被召唤。
++   entry .default   调用点的位置，由宏在召唤该 given 之处找到
++   entry #source   源文件的完整路径，即编译器所看到的路径
++   entry #line   行号，从 1 开始计数
++   entry #text   文件路径的最后一段及行号，形如 `app.scala:42`

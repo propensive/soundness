@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 1b8936399ccb7f720caedda3101d40a1
++ `System` juga menjawab untuk mesin itu sendiri:
+
+% 2 1 0 1cd70f7f7b94da111b1bc3a4f30c0647
+
+@ 0 6 0 06ae461e5a4feb921dcb8839ecc4f581
++ column  Metode
++ column  Memberikan
++ column  Jika tidak diketahui
++ row  `System.processors`  berapa prosesor yang boleh dipakai program  `1`
++ row  `System.hostname`  nama yang dipakai mesin  `Unset`
++ row  `System.load`  rata-rata, selama satu menit terakhir, jumlah proses yang sedang berjalan atau menunggu untuk berjalan  `Unset`
+
+% 1 1 0 11fa3bb91397f03a1e49bf7d5a9b9d24
+
+@ 0 1 0 180d6e96fc5c2d8019afc30f916ccd3b
++ Program yang memutuskan berapa banyak pekerjaan yang dimulai sekaligus membaca yang pertama dan yang terakhir:
+
+% 0 4 0 1b6a43edb71729631eec23d085d6da31
+
+@ 0 3 0 10091c0559a2be6e1566a9003e4a1f43
++ Hostname dijadikan tipe mana pun yang merepresentasikan hostname, sebagaimana properti path
++ dijadikan path. Dengan sebuah impor, tipe itu adalah `Hostname` dari
++ [alamat jaringan](network-addresses.md), yang menolak nama yang tidak valid:
+
+% 0 2 0 003870dc1600c98905094217ec1269c5
+
+% 0 2 0 0fe327dad74db5680f3d6694ec8918f1
+
+@ 0 4 0 0b8e525a032b83080adf0fc7c732462f
++ `javaBaseSystem` menanyakan masing-masing kepada platform. Load average bernilai `Unset` pada platform
++ yang tidak mencatatnya, seperti Windows. Baik hostname maupun load tidak diketahui di Scala.js atau WASI,
++ di mana jumlah prosesornya `1`. `System` tetap dalam sebuah tes menyatakan apa pun yang dibutuhkan tes
++ itu, sehingga kode yang menjadwalkan pekerjaan dapat dijalankan seolah-olah di mesin berukuran apa pun.

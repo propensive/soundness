@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 051165bacaf308e613f6e1ba5306fcb9
++ ### Penjumlahan yang dilakukan satu vektor sekaligus
+
+@ 0 5 0 1ebda3e730a69172093ad71d1bde7497
++ `dot`, `norm`, dan hasil kali matriks dengan vektor masing-masing menjumlahkan serangkaian hasil
++ kali. Prosesor dapat melakukan beberapa penjumlahan itu sekaligus, dengan instruksi vektornya, tetapi
++ hanya dengan menjumlahkan dalam urutan yang berbeda dari urutan elemennya, yang dapat mengubah
++ digit-digit terakhir sebuah jumlah `Double`. Maka hal itu hanya dilakukan bila diminta, dengan dua
++ impor: satu yang memilihnya, dan [izin](simd.md) agar sebuah penjumlahan boleh diurutkan ulang.
+
+% 0 4 0 03210a36fa916c5110208a957b5918d1
+
+% 0 2 0 1674e181ba0500d8124cf067120bc139
+
+@ 0 5 0 08f6943cfa86d5be02f42f153df15313
++ Hal ini layak diminta untuk vektor panjang dan matriks lebar, di mana waktu yang dibutuhkan ketiga operasi
++ ini berkurang kira-kira separuhnya. Penjumlahan kurang dari enam belas hasil kali tidak memperoleh apa-apa
++ darinya, dan tetap dilakukan elemen demi elemen. Hanya `Double` yang dihitung dengan cara ini: setiap tipe
++ elemen lain, dan setiap operasi lain, tetap seperti semula. Dengan impor pertama tanpa yang kedua, salah
++ satu dari ketiga operasi atas `Double` itu tidak terkompilasi, dan galatnya menyebut izin itu.

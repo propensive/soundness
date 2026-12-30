@@ -51,7 +51,7 @@ def evolve[element: {ClassTag, Discernible}]
   def recur(iteration: Ordinal, todo: List[List[element]], evolution: Evolution[element])
   :   Evolution[element] =
 
-    todo.absolve match
+    todo match
       case Nil | _ :: Nil => evolution
 
       case left :: right :: more =>
@@ -81,12 +81,12 @@ def evolve[element: {ClassTag, Discernible}]
 
             updates + done
 
-          edits.absolve match
-            case Nil => atoms.absolve match
+          edits match
+            case Nil => atoms match
               case Nil           => finish().reverse
               case atom :: atoms => merge(atoms, Nil, done, atom :: skips, inserts)
 
-            case edit :: edits => atoms.absolve match
+            case edit :: edits => atoms match
               case Nil => edit match
                 case Diff.Ins(_, value) =>
                   merge(Nil, edits, Atom(value, Set(iteration)) :: finish())
@@ -124,7 +124,7 @@ def evolve[element: {ClassTag, Discernible}]
             Evolution(merge(evolution.sequence, changes)) )
 
 
-  versions.absolve match
+  versions match
     case Nil          => Evolution(Nil)
     case first :: _   => recur(Sec, versions, Evolution(first.map(Atom(_, Set(Prim)))))
 
@@ -188,7 +188,7 @@ def diff[element]
 
     val rightPosition = position + depth - deletes*2
 
-    if position == -1 && rightPosition == -1 then edits else rows.absolve match
+    if position == -1 && rightPosition == -1 then edits else rows match
       case Nil =>
         backtrack
           ( position - 1, deletes, rows, depth,

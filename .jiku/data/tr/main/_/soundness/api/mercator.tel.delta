@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 14dcff98f39dca0d0c5fe44a652162b4
++       Değerleri izlenen yetenekler olan bir tür bir `Monad` değildir, çünkü bir `Monad`'daki hiçbir şey
++       onların ne yakaladığını kaydedemez. Böyle bir tür, `parasite`'in `Task`'ının yaptığı gibi, companion
++       nesnesinde bir `.Tracked` verir ve onun için hiçbir örnek türetilmez.
++       `sequence` ve `traverse`, her `Monad`'ın bir koleksiyon üzerinde
++       kullanılabilir kıldığı işlemlerdir.

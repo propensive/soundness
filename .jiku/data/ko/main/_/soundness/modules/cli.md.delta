@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ 앞의 것을 뒤의 것으로 바꾸는 것은 스코프 안의 인터프리터이며, 그래서 인터프리터는 고정되지 않고
++ 임포트로 고릅니다. `interpreters` 패키지에는 다섯 가지가 있습니다:
+
+@ 0 7 0 1cf61a85ad1365b403a701003981d5e0
++ column  인터프리터
++ column  읽는 것
++ row  `posixInterpreter`  `--long`과 `-s` 플래그
++ row  `posixClusteringInterpreter`  `--long`과 `-s` 플래그, 그리고 `-rA4`를 `-r -A 4`로 읽으며 묶음의 마지막 글자가 값을 받음
++ row  `posixGreedyInterpreter`  `posixInterpreter`와 같되, 플래그가 다음 플래그 전까지의 모든 단어를 값으로 받음
++ row  `posixGreedyClusteringInterpreter`  `posixClusteringInterpreter`와 같되, 플래그가 다음 플래그 전까지의 모든 단어를 값으로 받음
++ row  `simpleInterpreter`  모든 인자를 피연산자로, 플래그는 없음
+
+@ 0 9 0 0df29814d02723d016e58457ba739613
++ column  매개변수
++ column  기본값
++ column  의미
++ row  `name`  필수  `--name` 같은 긴 형태, 또는 짧은 형태를 위한 `Char`
++ row  `aliases`  `Nil`  짧은 `-j` 같은 다른 형태
++ row  `description`  `Unset`  도움말과 자동 완성 옆에 표시되는 텍스트
++ row  `repeatable`  `false`  플래그가 두 번 이상 나타날 수 있는지 여부
++ row  `variadic`  `false`  플래그가 다음 플래그 전까지 뒤따르는 모든 단어를 받는지 여부
++ row  `secret`  `false`  플래그를 자동 완성과 도움말에서 뺄지 여부
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ 플래그에 여러 값을 주는 방법은 두 가지이며, 플래그는 그중 자신에게 해당하는 것으로 선언됩니다.
++ `repeatable` 플래그는 `--tag a --tag b`처럼 값마다 한 번씩 나타나고, 그때마다 단어 하나를
++ 받습니다. `variadic` 플래그는 `--files a b c`처럼 다음 플래그나 `--` 전까지 뒤따르는 모든 단어를
++ 받습니다. 둘 다 아닌 플래그는 그 타입이 값을 어떻게 읽든 단어 하나를 받습니다.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### 피연산자
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ *피연산자*는 플래그도 플래그의 값도 아닌 인자입니다. `cp`가 복사하는 파일이나, 테스트 러너가
++ 실행해야 할 테스트의 이름이 그렇습니다. 어떤 단어가 피연산자인지는 각 플래그가 무엇을 받는지에
++ 달려 있습니다. `run --fail-fast Lear`에서 `--fail-fast`는 스위치이므로 단어 `Lear`는
++ 피연산자입니다. `run --limit 10 Lear`에서 단어 `10`은 `--limit`에 속하지만,
++ `Lear`는 그렇지 않습니다.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ 인자 목록에 대한 `operands`는 그중 어느 플래그의 것도 아닌 인자를 줍니다:
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ `run --fail-fast Lear Hamlet`과 `run Lear --limit 10 Hamlet`은 둘 다 `Lear`와 `Hamlet`을 실행합니다.
++ 피연산자는 플래그의 앞, 사이, 뒤 어디에나 올 수 있으며, `--` 뒤의 모든 단어는 무엇으로 시작하든
++ 피연산자입니다.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ 플래그가 값을 받는다는 사실은 그 플래그를 읽은 뒤에야 알려집니다. 플래그는 스키마가 아니라 읽는
++ 곳에서 선언되기 때문입니다. 그래서 명령은 먼저 플래그를 읽고, 그 뒤에 피연산자를 요청합니다.
++ 아직 읽지 않은 플래그는 아무것도 받지 않으며, 그 뒤를 따르는 단어는
++ 피연산자입니다.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ 각 피연산자는 자신의 위치를 기억하는 `Argument`입니다. 따라서
++ [자동 완성](#tab-completions)은 다른 인자와 마찬가지로 피연산자에 대해서도 제안을 내놓으며,
++ 플래그의 값인 단어에 대해서는 결코 내놓지 않습니다.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ 플래그가 무엇을 받는지는 인터프리터가 정합니다. `posixInterpreter`와
++ `posixClusteringInterpreter`는 각 플래그를 선언된 대로 읽습니다. 두 탐욕적 인터프리터는
++ 값을 받는 모든 플래그에 그것이 어떻게 선언되었든 다음 플래그 전까지의 모든 단어를 주며,
++ 그러면 첫 플래그 앞의 단어, 스위치 뒤의 단어, 그리고 `--` 뒤의 단어만이
++ 피연산자로 남습니다.

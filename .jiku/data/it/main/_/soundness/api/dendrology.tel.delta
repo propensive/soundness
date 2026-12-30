@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]` trasforma una `List[Tile]` e l'etichetta di un nodo di tipo `line` in
++         un'unica riga resa, ed è ciò che `TreeDiagram#render` e `#flow` prendono dall'ambito. È
++         parametrizzato dal tipo di riga, per cui un diagramma può essere reso indifferentemente in
++         `Text` o in output di terminale formattato. `TextualStyle` lo implementa per qualunque
++         tipo di riga `Textual` a partire da quattro brevi pezzi di testo, che è tutto ciò che serve
++         a un nuovo stile; il package `treeStyles` ne ha tre già pronti. L'istanza `Printable` di
++         un diagramma trova uno stile nell'ambito.
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]` trasforma la `List[Tile]` di una riga e l'etichetta di un nodo in un'unica
++         riga resa di tipo `line`, ed è ciò che `DagDiagram#render` prende dall'ambito.
++         `TextualStyle` lo implementa per qualunque tipo di riga `Textual` a partire da otto pezzi
++         di testo; il package `dagStyles` ne ha uno con caratteri di disegno di riquadri e uno
++         ASCII.
++         L'istanza `Printable` del diagramma lo trova nell'ambito.
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]` trasforma la `List[DagDiagram.Tile]` di una riga, i glifi da disegnare in
++         determinate colonne, la larghezza di ogni colonna e un'etichetta opzionale in un'unica riga
++         resa di tipo `line`, e misura la larghezza di visualizzazione di un glifo perché le colonne
++         possano essere dimensionate per contenerlo. `TextualStyle` lo implementa per qualunque
++         tipo di riga `Textual` a partire da quattordici pezzi di testo; il package `laneDagStyles`
++         ne ha uno con caratteri di disegno di riquadri e uno ASCII. Le istanze `Printable` dei
++         diagrammi lo trovano nell'ambito.

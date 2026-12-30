@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 1940749e85c8f7ec015eb841b6fd72b9
++       Beginilah tabel pengaturan per field disusun: katalog label, lebar, dan apa pun yang
++       penting, dibangun terpisah lalu di-braid bersama, masing-masing dialamatkan oleh path yang
++       sama.
+
+@ 0 5 0 12ce3dfe780f49250b4cecdc92614980
++       Proksi root untuk sebuah tipe kunci adalah `.derived`, dalam cakupan implisit;
++       `Catalog#apply` dan `Catalog#tie` menyediakannya, dan `specifically` menyediakannya
++       sebagai `root`. Proksi digunakan dalam tiga cara: sebagai alamat (`Catalog#apply`), untuk
++       membaca entri dari katalog dalam konteks (`#apply`), dan sebagai extractor dalam pola
++       (`#unapply`), yang merupakan cara `specifically` dan `.brush` menyebutkan path dalam
++       `case`-case mereka.

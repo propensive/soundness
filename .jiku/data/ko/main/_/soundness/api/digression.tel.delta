@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 165555813ad6145d1d04f5d79ef6bb9b
++       `Codepoint`는 case 클래스이므로 같은 파일과 줄을 지목하는 두 값은 같으며,
++       `idempotent`는 이렇게 지점을 인식합니다. 컨텍스트 값으로 소환됩니다.
++   entry .default   호출 지점의 위치, given이 소환되는 곳에서 매크로가 찾아낸 것
++   entry #source   컴파일러가 본 소스 파일의 전체 경로
++   entry #line   1부터 센 줄 번호
++   entry #text   파일의 마지막 경로 세그먼트와 줄, `app.scala:42` 형태로

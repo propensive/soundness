@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 14dcff98f39dca0d0c5fe44a652162b4
++       Tipe yang nilainya adalah kapabilitas terlacak bukanlah sebuah `Monad`, karena tidak ada
++       apa pun dalam sebuah `Monad` yang dapat mencatat apa yang di-capture nilai-nilai itu. Tipe
++       seperti itu memberikan sebuah `.Tracked` di objek pendampingnya, sebagaimana `Task` milik
++       `parasite`, dan tidak ada instans yang diderivasi untuknya. `sequence` dan `traverse`
++       adalah operasi yang disediakan setiap `Monad` atas sebuah koleksi.

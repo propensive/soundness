@@ -1,0 +1,245 @@
+jiku 2 language
+
+@ 0 8 0 13a85b6c14b1ad36077f2c1ce96387ae
++     `Suite` **不是主类**，测试也没有 `main`：Probably 的编译器插件（`probably.plugin` jar 中的 `IndexPlugin`）在编译它们时把每个 `Suite` 对象列在 `META-INF/services/probably.Suite` 中，把每个测试列在 `META-INF/probably/tests` 中，而 `fume` 运行器在已构建的类路径上从这些索引中发现套件，通过 `Suite#invoke` 并附带一个事件数据汇来驱动每个套件，并渲染这些 `TestEvent`。
++     `events` 组件把它们作为带长度前缀的 BinTEL 帧（`Streamer`）跨越类加载器边界传送，或者从一个单独的 JVM 中传出（`Standalone`）。
++     想要为 CI 提供普通 `java` 入口点的仓库写 `Suite.main(arguments, Tests)`，它为每个完成的测试打印一行，并以各套件的状态退出。
+
+@ 0 17 0 026d6ff87a974290124f3b0af76cb58b
++     该库有七个组件。
++     `probably.core`（JVM、Scala.js 和 Scala Native）包含除 `Suite` 和传输格式之外的一切；
++     `probably.cli` 添加 `Suite`；`probably.events` 添加 `Streamer` 和 `Standalone`，
++     即供宿主使用的事件流 BinTEL 分帧；`probably.diagnosis`（仅 JVM）添加 `Dissector`，
++     即诊断失败断言的引擎，并随之引入对编译器的依赖；`probably.coverage` 和 `probably.instrument`
++     包含 `Coverage` 和 `Instrumenter`，宿主借助它们统计每个测试所到达的代码；
++     而 `probably.plugin`（仅 JVM）是编译器插件 `IndexPlugin`，它针对编译器构建，并作为独立的制品发布，
++     因为一个 `-Xplugin:` jar 恰好声明一个插件。
++     `Entry`、`ReportLine`、`Selection`、`Standalone`、`TestEvent` 和 `TestsMap` 不导出到 `soundness`
++     总括包，要从 `probably` 按名称导入。
++     `probably.Tag` 也不导出，因为在那里这个名称属于 honeycomb 的 HTML 标签：
++     必须指明该类型时写 `probably.Tag`（标签通常写作 `n"…"` 字面量）。
++     hypotenuse 的检查词汇——`===`、`!==`、`+/-`、`±`、`Checkable` 和 `Tolerance`——在此重新导出，
++     使 `import probably.*` 仍然提供它们。
++     选择包 `harnesses` 和 `decimalizers` 持有需要按名称导入的 given，
++     因为 `import probably.*` 不导入 given。
+
+@ 0 7 0 05d682466e8569140563772ce5e7f931
++       程序在运行时临时生成的测试——一致性语料库中每个文件一个——或者在调用方自己的 `Runner` 上、在任何套件之外运行的测试，都在 `impromptu` 代码块中声明。
++       在其中，`test`、`suite` 等照常工作，如果存在外围的 `Testable` 则归属于其位置（否则为 `Testable.detached`），但它们的 `Testable` 的主题是 `Impromptu`，因此编译器插件会把它们排除在其写入的测试索引之外，宿主只有在它们运行时才得知它们。
+
+@ 0 6 0 1c1e98bd1c426ff9136257a3d9642b8f
++       `Suite` 是宿主运行的单位。
++       它是一个扩展 `Suite(id, title)` 或 `Suite(title)` 的 `object`，其 `#run` 主体声明测试，并且它**不是主类**：编译器插件把每个 `Suite` 对象记录在 jar 的 `META-INF/services/probably.Suite` 索引中，fume 运行器在那里发现套件，通过 `#invoke` 并附带一个事件数据汇来驱动每个套件，并渲染 `TestEvent` 流。
++       套件本身什么也不渲染。
+
+@ 0 7 0 16c004199fcf331409e29ac4179456f4
++       每个 `test` 和 `suite` 声明都接受一个 `Testable` 作为上下文参数，它说明测试属于何处；它的 `#Topic` **静态地**说明这一点：测试为之声明的 `Suite` 的字面量 id（`Testable of "parser"`），其中的每个 `suite` 分组都把它传递下去；对于 id 由标题派生的套件是 `Derived`；对于只有运行后才知道的测试是 `Impromptu`。
++       因此，编译器会拒绝不属于任何地方的测试，而编译器插件从它编译的每个声明中读取主题，无需运行任何东西就能列出每个套件的测试。
+
+@ 0 5 0 1bf79d8f97f9925f09998e950814d182
++         `Test.Id` 是 `test(m"…")` 在给出主体之前返回的东西，也是每个报告行、事件和选择所依据的键。
++         它的 `#id` 是六个十六进制数字，只根据名称和各套件名称的**文本**计算，因此读取编译器插件索引的宿主无需构造测试就能得到相同的 id。
++         它按从根开始的 id 路径以字典序 `Comparable`。
+
+@ 0 1 0 1011feed8994ae721acf1440abdfa5e5
++ entry .IndexPlugin   写出套件索引和测试索引的编译器插件
+
+% 1 1 0 0653c655cee80b7b176b9400bdf1cc45
+
+@ 0 3 0 09d91b9e9bfd84791d597da172e40da4
++       在每个模块编译时，插件遍历经过类型检查的树，并把两个索引写入
++       模块的输出目录，这样工具日后无需加载或运行类路径上的任何东西，
++       就能得知它有哪些测试：
+
+@ 0 7 0 13ae4a5430c1903a018fc3dd55d1539f
++       - `META-INF/services/probably.Suite`——每个 `Suite` 对象，采用标准的
++         `ServiceLoader` 布局。套件没有主类：fume 测试运行器仅凭这个索引
++         发现套件，因此不带该插件编译的测试模块
++         没有可运行的测试。
++       - `META-INF/probably/tests/<source>-<hash>`——每个源文件一个文件，列出每个测试、
++         分组和套件，及其在层次结构中的位置、种类、代号、标签和行号，
++         这样运行器无需运行套件就能列出并选择测试。
+
+@ 0 9 0 0fbfd7e6b401748e07ee2526efdd6088
++       它是名为 `probably` 的 `StandardPlugin`，安装一个阶段 `IndexPhase`。
++       把 `probably.plugin` jar 以 `-Xplugin:<path to the jar>` 的形式
++       传给编译器即可启用它；它不接受任何选项，并且除非 `Suite`
++       在编译的类路径上，否则什么也不做。它只向目录形式的输出写入；
++       直接编译为 JAR 时不写任何索引。它对增量编译是安全的：
++       正在重新编译的源文件所贡献的条目会被替换，其他每个源文件的条目
++       则予以保留；每个文件都先写入其旁边的一个唯一的临时文件，
++       再原子地移动到位，因此向同一目录进行的并发编译
++       不会相互破坏。
+
+@ 0 3 0 13d02308e1b243d2007b1b9fbb2054bc
++       由于每个模块都写出自己的那一段套件索引，把多个模块合并为一个 JAR
++       （assembly、fat jar）的构建必须把 `META-INF/services/` 下的文件拼接起来，
++       而不是只保留其中一个。
+
+% 0 1 0 0a732d9483ccea3416229ab36f6d7795
+
+% 1 1 0 0fbfcde1f6533b31092fd9e3001e49ea
+
+@ 0 1 0 01ec6920c1ef7f0408da6d927f1b01e4
++   entry #name   插件的名称：`probably`
+
+@ 0 1 0 066d23e5366edc1f187100b2dd57e91f
++ entry .IndexPhase   收集套件和测试并写出其索引的插件阶段
+
+% 1 1 0 1fce0acba69faafc0818ca600ebf0f58
+
+@ 0 2 0 1a76feb8273541580a0f82a30880b3ec
++       在 `typer` 之后、`pickler` 之前运行，一次处理一轮运行的所有编译单元。
++       它记录：
+
+@ 0 3 0 16a67a3bb2cc0ecb0bb90aaacd123f54
++       - 每个扩展 `Suite` 的顶层或嵌套在对象中的 `object`，写入
++         `META-INF/services/probably.Suite`；
++       - 每个源文件的测试，通过 `TestsIndex` 写入 `META-INF/probably/tests`。
+
+@ 0 2 0 090dd24c0d175b4e124df66cfb7ff6f9
++       然后它用 `IndexWriter` 把找到的内容合并到输出目录中。该阶段
++       在为测试建立索引时还可能报告两种编译错误：_the suite id "…" must be a
+
+% 0 1 0 031dc51e9f3c5c1b179599f6892319b2
+
+@ 0 4 0 1bbb045de5f825c715571dbd78797905
++       command line_，针对 `Topic` 不是这种标识符的套件；以及 _this Testable
++       has no topic, so a test declared in this method would not be declared for it_，
++       针对接受一个 `Topic` 不固定的 `Testable` 的方法（请写 `Testable of "<suite>"`，
++       或对类型参数 `topic <: Label` 写 `Testable of topic`）。
+
+% 0 1 0 122ae7daf2bbd36905804de81530445a
+
+% 0 1 0 179c7a6fd0385fee1e96c22d49e1808e
+
+@ 0 1 0 13c364d47d9ddb531d84acc78915d884
++   entry #phaseName   阶段的名称：`probablyIndex`
+
+@ 0 1 0 03fa010dbd9f55911dd805f08f48016c
++ entry .IndexWriter   把插件收集到的条目合并进输出目录的索引文件
+
+% 1 1 0 1ccec2d9096924680555596cd71e0963
+
+% 2 1 0 1b3733977a19fe8d0f22148d829b357e
+
+@ 0 15 0 0cefe54e75af0bc9043a12f140a412cc
++       不供直接使用。套件索引是一系列块，每个源文件一块，每块
++       以 `# source: <path>` 开头，后面每行一个全限定名。合并时
++       丢弃正在重新编译的源文件的块，按原有顺序保留其他块，
++       再追加新的块，然后在目标旁边写一个唯一的临时文件，
++       并原子地把它移动到位。输出为 JAR 时什么也不写。
++   entry .Entry   一个记录下来的套件以及声明它的源文件
++     entry #fqn          套件的全限定名
++     entry #sourceFile   声明它的源文件的路径
++   entry .mergeSuites   把收集到的套件合并进 `META-INF/services/probably.Suite`
++       编译没有发现任何套件时完全跳过，先前的文件保持原样。
++   entry .writeTests    把每个源文件的测试索引写入 `META-INF/probably/tests`
++       每个源文件一个文件，以源文件的文件名及其路径的 SHA-256 的前六个字节命名，
++       因此一个 assembly 中不会有两个模块写同一个文件；文件开头是
++       随各行一起交给它的源文件文本的摘要。现在不再声明任何测试的源文件，
++       其文件会被删除。
+
+@ 0 1 0 16cac821fffbe3d2110b4e4c73465489
++ entry .TestsIndex   测试的静态索引：插件写出的各行，以及写出这些行所依据的记录
+
+% 1 1 0 08217ceffd58c68a1c0998b469c6bcd8
+
+@ 0 8 0 15587ea55e3da5751f3953169cc375cc
++       该格式由 fume 之类的测试运行器读取。每个文件以三行开头：
++       `# probably tests <version>`、`# source: <path>` 和 `# digest: <hex>`，其后是
++       以制表符分隔的六种行——`suite`、`group`、`test`、`nest`、`call` 和 `open`——
++       它们按编译器为每个测试声明选择的 `Testable`，
++       而不是按它在源文件中所处的位置，把它放入其套件的层次结构。
++       在 `impromptu` 代码块内声明的测试不计在内，而一行 `open` 标记该处
++       拥有比所列更多的测试。字段中的反斜杠、制表符和换行符用反斜杠转义，
++       而 `\*` 代表名称中只有在运行时才知道的部分。
+
+@ 0 4 0 1d0e45496b5677aa1be837ecde1d2c43
++       摘要是源文件文本（按 UTF-8）的 BLAKE3 摘要，写成 64 位小写十六进制数字
++       （`SourceDigest`），这样在某一行处显示测试的工具就能判断
++       它手上的文本是否就是该行所属的文本。版本 3 在版本 2 的基础上增加了它；
++       跳过以 `#` 开头的行的读取器两种版本都能读。
+
+@ 0 3 0 05b5a0425060c46e08d2ae67b6994ff2
++       拥有自己的经过类型检查的树的工具（首先是表示编译器）
++       不需要这些文件：`records` 对一个编译单元应用同样的规则，并把每个
++       套件、分组和测试作为值给出，连同它在源文件中的范围。
+
+% 0 1 0 0d795b8e1ba516330212677014b34e8c
+
+@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
++   entry .version   索引格式的版本，写在每个文件的第一行
++   entry .hole      在名称中代表只有在运行时才知道的部分的字符
++       `m"…"` 中的一处替换，或者不是字面量的整个名称。它在索引的行中
++       写作 `\*`。
++   entry .index     一个编译单元的索引行
++       插件的阶段所调用的方法。对于无法在命令行上键入的套件 id
++       以及没有主题的 `Testable`，它会报告错误。
++   entry .records   一个经过类型检查的编译单元所声明的内容，按书写顺序排列
++       供不是该插件的工具使用：编译单元只需经过类型检查即可，就像
++       交互式编译器的编译单元那样。不报告任何东西，并且当 Probably
++       不在编译器的类路径上时结果为空。每条记录的 `Record#line` 就是 `index` 给出的那一行。
++   entry .Extent   一个声明在其源文件中的位置
++       测试的范围是声明它的那次应用 `test(m"…")` 的范围，不含其主体
++       或断言；分组的范围是整个 `suite(m"…")` 代码块，套件的范围是整个
++       类。
++     entry #start   其第一个字符在源文件文本中的偏移量
++     entry #end     其最后一个字符之后那个字符的偏移量
++     entry #line    其第一个字符所在的行，从 1 开始计数
++   entry .Place   一个声明在套件层次结构中所属的位置
++     entry #topic    其套件的 id，如果在书写之处可知的话
++     entry #method   它所依附的 `Testable` 参数所属的方法，如果它不是从套件的根定位的话
++     entry #path     从该根或该方法到这个声明之间各分组的名称
++   entry .Record   源文件所声明的一样东西
+
+% 1 1 0 03bbbb011dc5a4da07e258e8c465d8f6
+
+@ 0 36 0 0e1dcf809861d2681a8a68261241fe7f
++         套件、分组和测试各有 `names`，从套件的标题经各分组的名称
++         直到它们自己的名称；还各有一个 `id`，即 `Test.Id#id` 为这些名称
++         给出的六个十六进制数字。二者只在仅凭这个源文件就能确定时才有：
++         即该声明是从这个源文件所声明的套件的根定位的，并且其中没有任何名称
++         带有空缺。它们是该套件单独运行时的名称和 id；在调用它的另一个套件之内，
++         二者前面都要冠以那个套件的名称和 id。
++     entry #extent   它在源文件中的位置，除非它的树来自别处
++     entry #line     记录它的那一行索引
++     entry .Suite   一个套件对象
++       entry #name     其类的全名
++       entry #topic    它的 id，给定的或由其标题派生的
++       entry #title    它的标题
++       entry #id       用来标识它的六个十六进制数字
++     entry .Group   一个 `suite(…)` 代码块
++       entry #place     它所属的位置
++       entry #name      它的名称
++       entry #moniker   它的代号，如果有的话
++       entry #names     它从根开始的各个名称，在可知时
++       entry #id        用来标识它的六个十六进制数字，在可知时
++     entry .Test    一个测试、基准测试、压力测试或剖析
++       entry #place     它所属的位置
++       entry #kind      `check`、`bench`、`stress` 或 `profile`
++       entry #name      它的名称
++       entry #moniker   它的代号，如果有的话
++       entry #tags      它的标签
++       entry #spread    它是否在轴上展开声明，其单元格只有运行时才能枚举
++       entry #names     它从根开始的各个名称，在可知时
++       entry #id        用来标识它的六个十六进制数字，在可知时
++     entry .Nest    从另一个套件内部调用的套件
++       entry #place   调用它的位置
++       entry #suite   被调用套件的类的全名
++     entry .Call    对接受 `Testable` 的方法的一次调用，因而可能在调用处声明测试
++       entry #place    调用它的位置
++       entry #method   该方法的全名
++     entry .Open    一个 `impromptu` 代码块：拥有比源文件所述更多测试的位置
++       entry #place   它所在的位置
+
+@ 0 1 0 1022ba369d1e9b0402e2482195b75e91
++ entry .SourceDigest   位于源文件测试索引开头的、该源文件文本的摘要
+
+% 1 1 0 0b7e9f9f8e89938014e6a3543650d015
+
+@ 0 4 0 053fccc0a944773b04d15a4137e88dfc
++       BLAKE3，针对按 UTF-8 编码的文本。它在插件中直接写出实现，因为插件先于
++       它被编译进去的每个库构建；它与 Gastronomy 中的 `Blake3` 结果一致。
++   entry .apply    一段文本的摘要，以 64 位小写十六进制数字表示
++   entry .digest   若干字节的摘要的 32 个字节

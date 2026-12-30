@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 165555813ad6145d1d04f5d79ef6bb9b
++       Um `Codepoint` é uma case class, de modo que dois são iguais quando nomeiam o mesmo arquivo
++       e a mesma linha, que é como `idempotent` reconhece um ponto. Ele é convocado como valor
++       contextual.
++   entry .default   a posição do ponto de chamada, como a macro a encontra onde o given é convocado
++   entry #source   o caminho completo do arquivo-fonte, como o compilador o viu
++   entry #line   o número da linha, contado a partir de 1
++   entry #text   o último segmento do caminho do arquivo e a linha, como `app.scala:42`

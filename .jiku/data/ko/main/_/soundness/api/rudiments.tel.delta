@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0dcd31362501d149151e210d5a159232
++       `DecimalConverter`에는 메서드가 하나, `decimalize(double): Text`가 있으며,
++       컨텍스트 값이므로 소수 렌더링은 스코프에 있는 변환기가 정합니다. Gossamer의
++       `Decimalizer(significantFigures, decimalPlaces, …)`가 설정 가능한 구현이며, 수치
++       `Showable` 인스턴스들이 이를 소환합니다.
++   entry #decimalize   `Double`을 텍스트로

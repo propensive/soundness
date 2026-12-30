@@ -1,7 +1,78 @@
 jiku 2 language
 
-!       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
-!       filesystem library offers that.
 @ 0 2 0 121a585c9af3697901b24745bf64254f
-+       Un `Environment` est `Findable`, de sorte qu'un `Path` peut être résolu par rapport à lui là
-+       où une bibliothèque de système de fichiers le propose.
++       Un `Environment` est une valeur contextuelle, de sorte qu'un `Path` peut être résolu par
++       rapport à lui là où une bibliothèque de système de fichiers le propose.
+
+@ 0 1 0 19c8032ab9427fab1e8c59b73a5ed5f5
++ entry .System
++   info
++       les propriétés système, en valeur contextuelle, et la plateforme et la machine qu'on en
++       déduit
+
+@ 0 3 0 07544cdbacd5a75a0c0596b67150e8ba
++       Un `System` répond aussi pour sa machine : `System.processors`, `System.hostname` et
++       `System.load`. `javaBaseSystem` interroge la plateforme ; un `System` qui n'en dit rien
++       a un seul processeur, pas de nom d'hôte et pas de charge moyenne.
+
+@ 0 8 0 1b485e4f2cd499e718789666ba8f5a5a
++   entry .processors
++     info
++         le nombre de processeurs que le programme peut utiliser, selon le `System` dans la portée
++   entry .load
++     info
++         la charge moyenne de la dernière minute, ou `Unset` lorsque le `System` n'en connaît pas
++     detail
++         La moyenne, sur la dernière minute, du nombre de processus en cours d'exécution ou en
++         attente d'exécution. `javaBaseSystem` n'en a pas sur une plateforme qui n'en tient pas,
++         comme Windows, ni sur Scala.js ou WASI.
++   entry .hostname
++     info
++         le nom sous lequel la machine est connue, dans un type qui représente un nom d'hôte, ou
++         `Unset`
++     detail
++         L'argument de type est n'importe quel type `Instantiable across Hostnames from Text`,
++         ce qui permet de convertir le nom dans ce type, et peut le refuser. Le `Hostname`
++         d'Urticose en est un, moyennant un import :
+
+@ 0 5 0 1a064228d6b518961aca4687d2729e80
++         ```scala
++         import soundness.*
++         import hostnameInterfaces.soundnessHostname
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
+
+@ 0 7 0 1f8d4819edd1d1c11256dfb30bed4ed9
++         val host: Optional[Hostname] = System.hostname[Hostname]
++         val processors: Int = System.processors
++         val load: Optional[Double] = System.load
++         ```
++   entry #processors
++     info
++         le nombre de processeurs que le programme peut utiliser : `1` sauf si le système en dit
++         autrement
++   entry #hostname
++     info
++         le nom sous lequel la machine est connue, sous forme de texte : `Unset` sauf si le
++         système en dit autrement
++   entry #load
++     info
++         la charge moyenne de la dernière minute : `Unset` sauf si le système en dit autrement
+
+@ 0 4 0 15894c97a8160f4003c0ba2afceb2f2f
++     detail
++         `System.os` lit `os.name` dans le `System` dans la portée et le décode en `Os`, de sorte
++         qu'un programme filtre sur `Os.MacOs` plutôt que sur les nombreuses graphies que prend la
++         propriété. Il provoque une panique, au lieu de lever une erreur, si la propriété n'est pas
++         définie, comme le font les lectures de propriétés typées ; une vérification tolérante
++         s'écrit `system(t"os.name").let(_.as[Os])`.
+
+@ 0 4 0 17c1680cf98b67231d04fa1f362d953f
++   entry .javaBaseSystem
++     info
++         les propriétés de la JVM, tirées de `java.lang.System.getProperty`, et la machine telle
++         que la plateforme la décrit
++     detail
++         Le nombre de processeurs est celui du runtime (`1` sur Scala.js). Le nom d'hôte et la
++         charge moyenne sont demandés à la JVM (`InetAddress` et `java.lang.management`) ou, sur
++         Scala Native, à la bibliothèque C ; ni l'un ni l'autre n'est connu sur Scala.js ou WASI.

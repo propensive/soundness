@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 12d3a5597a407f2e1b4f79ed3a576d25
++       `Random` opakowuje `scala.util.Random`. Jest zdolnością (`caps.Unscoped`), więc kod, który
++       z niego losuje, niesie go w swoim zbiorze przechwyceń, i dociera się
++       do niego jako do wartości kontekstowej. Tworzą go `stochastic` lub `Seed#stochastic` z
++       `Randomization` w zasięgu, albo dociera się do niego po nazwie jako `Random.global` lub
++       `Random.secure`.
+
+@ 0 3 0 0c147fab8b90dab61d3bf763c6563aed
++       Trait z jedną metodą: `#initialize` tworzy nowy `scala.util.Random`. `stochastic`
++       potrzebuje jednej w zasięgu, a giveny pakietu `randomization` to standardowe wybory,
++       każdy importowany po nazwie.

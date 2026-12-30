@@ -158,7 +158,7 @@ object Renderer:
         case _ =>
           val prefix = e"${Fg(palette.subdued)}(${t"#"*level} )"
 
-          wrapped.absolve match
+          wrapped match
             case Nil =>
               List(prefix)
 
@@ -238,7 +238,7 @@ object Renderer:
         val inner = item.map(layoutLines(_, (width - markerSize).max(1))).filter(!_.nil)
         val joined = if tight then concatItems(inner) else interleaveBlanks(inner)
 
-        joined.absolve match
+        joined match
           case Nil            => List(mk)
 
           case head :: tail =>
@@ -255,7 +255,7 @@ object Renderer:
 
   // Concatenate per-block line lists with a single blank line between blocks.
   private def interleaveBlanks(blocks: List[List[Teletype]]): List[Teletype] =
-    blocks.absolve match
+    blocks match
       case Nil          => Nil
       case head :: Nil  => head
       case head :: tail => head + (Teletype.empty :: interleaveBlanks(tail))

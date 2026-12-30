@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 2 0 121312a35a6aa4b41a564ec7e9c99bff
++ È l'interprete nell'ambito a trasformare i primi nei secondi, ed è per questo che viene scelto
++ tramite import, e non è fisso. Il package `interpreters` ne ha cinque:
+
+@ 0 7 0 1cf61a85ad1365b403a701003981d5e0
++ column  Interprete
++ column  Legge
++ row  `posixInterpreter`  le flag `--long` e `-s`
++ row  `posixClusteringInterpreter`  le flag `--long` e `-s`, e `-rA4` come `-r -A 4`, con l'ultima lettera di un gruppo che prende il valore
++ row  `posixGreedyInterpreter`  come `posixInterpreter`, con una flag che prende come valori ogni parola fino alla flag successiva
++ row  `posixGreedyClusteringInterpreter`  come `posixClusteringInterpreter`, con una flag che prende come valori ogni parola fino alla flag successiva
++ row  `simpleInterpreter`  ogni argomento come operando, e nessuna flag
+
+@ 0 9 0 0df29814d02723d016e58457ba739613
++ column  Parametro
++ column  Predefinito
++ column  Significato
++ row  `name`  obbligatorio  la forma lunga, come `--name`, o un `Char` per una forma corta
++ row  `aliases`  `Nil`  altre forme, come una forma corta `-j`
++ row  `description`  `Unset`  il testo mostrato nell'aiuto e accanto ai completamenti
++ row  `repeatable`  `false`  se la flag può comparire più di una volta
++ row  `variadic`  `false`  se la flag prende ogni parola che la segue, fino alla flag successiva
++ row  `secret`  `false`  se escludere la flag dai completamenti e dall'aiuto
+
+@ 0 4 0 1a212b1cff31d99f14d99adb947fb3ce
++ A una flag si possono dare più valori in due modi, e la si dichiara come quello che è. Una flag `repeatable`
++ compare una volta per ogni valore, e prende una parola ogni volta, come in `--tag a --tag b`. Una flag
++ `variadic` prende ogni parola che la segue, fino alla flag successiva o a un `--`, come in `--files a b c`.
++ Una flag che non è né l'una né l'altra prende una sola parola, comunque il suo tipo la legga.
+
+@ 0 1 0 1bc4439632d05a211d3cbd4218ecc4d7
++ ### Operandi
+
+@ 0 5 0 05489bc7f1ad6ebb01b5ff70cacfb5f6
++ Un *operando* è un argomento che non è né una flag né il valore di una flag: i file che `cp`
++ copia, o i nomi dei test che un esecutore di test deve eseguire. Quali parole lo siano dipende
++ da ciò che ciascuna flag prende. In `run --fail-fast Lear`, la parola `Lear` è un operando,
++ perché `--fail-fast` è uno switch. In `run --limit 10 Lear`, la parola `10` appartiene a
++ `--limit`, e `Lear` no.
+
+@ 0 1 0 1a2624ffa7e665d607cc1d6bd49cc51b
++ `operands`, su una lista di argomenti, dà quelli che non appartengono ad alcuna flag:
+
+% 0 4 0 0ce47900d59226d604a94e66043c8dfb
+
+% 0 8 0 02db04b240b6992300cbf4e97943aad4
+
+% 3 3 0 031a3fcabd75675e0ee6081262f18afa
+
+@ 0 3 0 061f4f91b574b9e015b089c16c4c7288
++ Sia `run --fail-fast Lear Hamlet` sia `run Lear --limit 10 Hamlet` eseguono `Lear` e `Hamlet`.
++ Gli operandi possono stare prima, in mezzo o dopo le flag, e ogni parola dopo un `--` è un
++ operando, con qualunque cosa cominci.
+
+@ 0 4 0 1da9498cee81e1270d7067768ed0ae62
++ Che una flag prenda un valore si sa solo una volta che è stata letta, perché una flag è
++ dichiarata là dove viene letta, e non in uno schema. Perciò un comando legge prima le sue flag, e
++ chiede i suoi operandi dopo. Una flag che non è stata letta non prende nulla, e le parole che la
++ seguono sono operandi.
+
+@ 0 3 0 114dae77262697980d455eaf8adffaf0
++ Ogni operando è un `Argument`, che ricorda la propria posizione. Un
++ [completamento](#tab-completions) offre quindi suggerimenti per un operando come fa per
++ qualsiasi altro argomento, e mai per una parola che è il valore di una flag.
+
+@ 0 5 0 039977e70b55ff570d77d239f1a25261
++ È l'interprete a decidere che cosa prende una flag. `posixInterpreter` e
++ `posixClusteringInterpreter` leggono ogni flag così come è stata dichiarata. I due interpreti
++ greedy danno a ogni flag che prende un valore tutte le parole fino alla flag successiva,
++ comunque sia stata dichiarata, il che lascia come operandi solo le parole prima della prima
++ flag, quelle dopo uno switch, e quelle dopo un `--`.

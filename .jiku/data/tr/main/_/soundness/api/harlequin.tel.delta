@@ -1,0 +1,229 @@
+jiku 2 language
+
+@ 0 50 0 089893f52f14e49703f4f52c6f5379eb
++       Belirteçlere ayırma işlem hattı derleyicinin `-source future` ayarıyla ve sınıf yolu olmadan çalışır; bu nedenle
++       metinden başka hiçbir şey gerektirmez; bir `Highlight` bağlamsal bir parametredir ve
++       hiçbiri içe aktarılmadığında `Highlight.default` (belirteç düzeyi) kullanılır.
++   entry .tokenized   bir kaynağı, çağıranın zaten elinde olan bir ayrıştırma ağacından vurgular
++       `SourceCode.tokenized(source, untyped)(using Context)`, bir derleyici `SourceFile`'ı olan `source`
++       içindeki Scala için `Highlight.Depth.Tokenized`'ın verdiği şeydir, ama ağaç çağıranındır:
++       `untyped`, bir derleyici eklentisinin ya da bir dil sunucusunun elinde tuttuğu biçimiyle,
++       ayrıştırıcının o kaynak için ürettiği ağaçtır ve yeniden ayrıştırılmaz. Bağlam derleyicinindir;
++       kaynak onun altında taranır. Tanılama da tamamlama da yoktur.
++   entry .typechecked   bir kaynağı, çağıranın elindeki ayrıştırma ağacından ve türlendirilmiş ağaçtan vurgular
++       `SourceCode.typechecked(source, untyped, typed)(using Context)`,
++       `Highlight.Depth.Typechecked`'in verdiği şeydir ve onu üretmek için hiçbir derleyici çalıştırılmaz: `typed`,
++       çağıranın tür denetleyicisinin `source`'tan ürettiği ağaçtır; türlendirildiği bağlamın ya da onun bir
++       çocuğunun altında okunur. Her belirtecin türü, ayrıntılandırması ve tür denetleyicinin bildiği
++       çeşidi ile nitelikleri vardır. Tanılamalar ve tamamlamalar çağıranındır ve boş bırakılır.
++   entry #language   kaynağın vurgulandığı dil: `Scala` ya da `Java`
++   entry #offset   ilk satırın numarası: bütün bir metin için `1` ya da bir parçanın ilk satırı
++       Satır numaraları, numaralı terminal işleyicisinin yazdırdığı ve `#apply`,
++       `#extract` ile `#fragment` metotlarının aldığı değerlerdir.
++   entry #lines   her biri satırın metnini tam olarak kapsayan bir `List[Token]` olan satırlar
++       Sıfırdan dizinlenen bir `Array[List[Token]]`; `#apply` ise onu satır numarasıyla
++       dizinler. Yeni satırlar belirteç değildir; bu nedenle bir satırın belirteç metinleri birleştirildiğinde satırın kendisidir.
++   entry #focus   varsa, numaralı işleyicinin işaretlediği ilgi çekici bir aralık
++       `#extract` ya da `#fragment` tarafından belirlenmedikçe `Unset`'tir. `syntaxHighlighting.numberedTeletypeable`
++       tek satırlık bir odağın altına bir imleç (`╱╲`) ya da alt çizgi (`‾‾‾`), çok satırlı bir odağın kapsadığı
++       satırların kenar boşluğuna ise bir `║` çizer.
++   entry #diagnostics   derleyicinin tanılamaları; `Highlight.Depth.Tokenized` düzeyinde boştur
++       Her `Diagnostic`, metin içine ofset kipinde bir `Span`, iletisi ve
++       `Diagnostic.Importance` değerine sahiptir. `Highlight.Depth.Typechecked` düzeyinde ön ucunkilerdir;
++       `Highlight.Depth.Compiled` düzeyinde sonraki aşamalarınkiler de eklenir.
++   entry #completions   imleçteki tamamlamalar ya da imleç verilmediyse `Unset`
++       Bir `Completions`, seçilen bir tamamlamanın yerini aldığı metin aralığı ve `Completion`
++       öğeleridir. Bir imleç varken anahtar sözcük tamamlamaları, her derinlikte, prophesy'nin
++       imleçten önceki belirteçler üzerindeki örüntü ağacından her zaman sunulur; kapsamda bir derleyici varken
++       derleyicinin kendi tamamlamaları — üyeler, kapsamdaki adlar, bir tür konumundaki türler
++       ve `Dynamic` bir alıcının `Completable` companion nesnesinden gelen üyeleri — bunlarla birleştirilir.
++       Örnekler için `Scala` maddesine bakınız.
++   entry #lastLine   son satırın numarası: `offset + lines.length - 1`
++   entry #apply   bir satırın belirteçleri, numarasıyla
++       `code(n)`, `#offset` değerinden sayılarak `n` numaralı satırdır; bu nedenle `code(code.offset)`
++       ilk satır, `code(code.lastLine)` ise sondur. Bu aralığın dışındaki bir numara
++       hatadır.
++   entry #extract   bir aralığın çevresindeki satırlar, ona odaklanmış bir parça olarak
++       Satır kipinde bir `Span` (örneğin bir `Token#span`) alır ve ilk satırından son satırının
++       bir sonrasına (çok satırlı bir aralık için iki sonrasına) kadar olan `#fragment` değerini, aralığı
++       `#focus` olarak vererek döndürür; böylece bir tanılama ya da bir belirteç bağlamı içinde gösterilebilir.
++   entry #fragment   bir numaradan diğerine kadar olan satırlar, kendi başına bir `SourceCode` olarak
++       `code.fragment(startLine, endLine, focus)`, `startLine` ile `endLine` arasındaki (her ikisi dahil)
++       satırları tutar; numaraları korunsun diye `#offset` değeri `startLine` olarak ayarlanır
++       ve `focus` yeni `#focus` olur. Tanılamalar ve tamamlamalar aktarılmaz.
+
+@ 0 1 0 141278f0c8baf6951dfbc834d8dd44a8
++   entry .Token   vurgulanmış kaynağın bir belirteci: metni, vurgusu, konumu, rolü, çeşidi ve türü
+
+@ 0 6 0 1ab362d56919fe5302e05f181ca0621d
++         Belirteç, bir `SourceCode` değerinin oluştuğu birimdir: hiçbir zaman yeni satır içermeyen bir
++         `#text` parçası, onu sınıflandıran `#accent`, onu konumlandıran bir `#span` ve
++         bir terim ya da tür tanımlayıcısı için bağlama ya da kullanım olarak `#role` değeri, adlandırdığı
++         şeyin `#sort` değeri (çeşidi) ve onun sahip olduğu `#qualities` (nitelikler). Tür denetimli ya da
++         derlenmiş derinlikte, tür denetleyicinin çözdüğü bir tanımlayıcı ayrıca türünü bir stenography
++         `Syntax` olarak ve bir çağrılanda tür denetleyicinin çağrıda neyi ayrıntılandırdığını tutan bir `#meta` değerine sahiptir.
+
+% 0 2 0 122616bcd069bc1f0e4a285a16dcaf60
+
+@ 0 3 0 19f6921b91f462bc118afac72f7301f0
++         Yedi alanın tümü eşit olduğunda iki belirteç eşittir; `Token.Newline` bir akışta
++         böyle bulunur. Bir belirteç, işlenmiş bir listelemenin ihtiyaç duyduğu gibi yalnızca metni olarak `Showable`'dır
++         ve her alanıyla `Inspectable`'dır.
+
+% 0 1 0 1d5dcbe012d0eda816cd56cb4fa18b49
+
+% 0 1 0 040f6c3c5bfcfeff18763fc96cbb5e8c
+
+@ 0 12 0 16cd444b049b1d500b01b6c1c449355c
++     entry .Newline   bir kaynak birleştirilirken satırları ayıran belirteç
++         `Token("\n", SourceCode.Accent.Unparsed)`. Tamamlanmış bir `SourceCode` değerinin satırlarında hiçbir zaman görünmez;
++         satırlar onun üzerinden bölünür.
++     entry .showable   bir belirteç metni olarak gösterilir
++     entry .inspectable   bir belirteç, çarpım biçiminde, her alanıyla incelenir
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`.
++         Mevcut bir `#meta`,
++         türü olmadan `｢Meta｣` olarak gösterilir, çünkü bir `Syntax` işlemek incelemenin sağlayamayacağı bir `Syntax.Imports`
++         bağlamı gerektirir; mevcut bir rol `｢Binding｣` ya da `｢Usage｣` olarak,
++         mevcut bir çeşit `｢Val｣` olarak, nitelikler ise `Token.Quality`'nin onları bildirdiği
++         sırayla adları olarak gösterilir: `｢Erased, Local｣`.
++     entry .Meta   tür denetleyicinin bir belirteç hakkında bildikleri: türü ve çağrısının varsa ayrıntılandırması
+
+@ 0 36 0 0b057effea7d1dc21357641b183a885d
++       entry #tpe   belirtecin türü, bir stenography `Syntax` olarak
++           `Syntax#text` (kapsamdaki bir `Syntax.Imports` değerine göre kısaltılmış) ya da
++           `Syntax#qualified` ile işlenir.
++       entry #elaboration   tür denetleyicinin bu çağrı noktasında eklediği şey, varsa
++           Tür denetleyicinin çağrısını kaynak metninin ötesinde ayrıntılandırdığı bir çağrılan belirtecinde bulunur:
++           çıkarsanan tür argümanlarını ve her biri çözülen given'ı adlandıran sentezlenmiş `using`
++           argümanlarını listeleyen bir `prophesy.Elaboration`. Açıkça yazılmış argümanlar hiçbir zaman
++           kaydedilmez.
++     entry #text   belirtecin hiçbir zaman yeni satır içermeyen metni
++     entry #accent   renk kategorisi: anahtar sözcük, terim, tür, sayı, dize, sembol, …
++     entry #meta   tür denetleyicinin belirteç hakkındaki bilgisi ya da belirteç düzeyinde `Unset`
++     entry #span   belirtecin konumu: 0 tabanlı satır, sütun ve uzunluktan oluşan satır kipinde bir `Span`
++         Elle oluşturulmuş bir belirteç için `Span.empty`; bir `SourceCode` içindeki bir belirtecin satırı ve
++         sütunu vardır; bunlar her biri bir `Ordinal` olan `span.startLine`, `span.startColumn` ve `span.endColumn`
++         ile okunur.
++     entry #role   bir terim ya da tür tanımlayıcısı için `Role.Binding`, `Role.Usage` ya da `Role.Capture`, aksi halde `Unset`
++         Ayrıştırma ağacından belirlenir; bu nedenle her derinlikte bulunur: bir `val`, `def`,
++         parametre, örüntü ya da tür tanımının adı bir bağlamadır, bunlardan birine başvuran bir
++         tanımlayıcı bir kullanımdır, bir yakalama kümesindeki bir başvuru ise bir yakalamadır.
++         Anahtar sözcüklerin, sabitlerin ve noktalama işaretlerinin rolü yoktur.
++     entry #sort   adın ne olduğu: bir `Sort.Val`, bir `Sort.Parameter`, bir `Sort.Class`, …, aksi halde `Unset`
++         Bir bağlamanın çeşidi her derinlikte bulunur, çünkü neyin tanımlandığını ayrıştırma ağacı söyler. Bir
++         kullanımın çeşidi yalnızca tür denetimli ya da derlenmiş derinlikte, tür denetleyicinin adın neye
++         başvurduğunu söylediği yerde bulunur ve o zaman bağlamasının çeşididir. Anahtar sözcüklerin, sabitlerin,
++         noktalama işaretlerinin ve bir yakalama kümesindeki adların çeşidi yoktur.
++     entry #qualities   adın bildirildiği değiştiriciler ve nerede durduğu
++         Çoğu belirteç için boş olan bir `Set[Token.Quality]`. Bir bağlama, her derinlikte, tanımına
++         yazılmış olanları taşır; bir kullanım ise tür denetimli ya da derlenmiş derinlikte bağlamasınınkileri
++         taşır; `Quality.Deprecated`, `Quality.Library` ve `Quality.Capability` de orada bulunur.
++         Bir değiştiricinin kendi sözcüğü, adlandırdığı niteliği taşır: `erased` belirtecinde
++         `Quality.Erased`, `using` belirtecinde ise `Quality.Given` vardır.
++     entry #length   belirtecin metninin uzunluğu
++     entry #snip   bir karakter ofsetinde ikiye bölünmüş belirteç
++         `token.snip(point)`, metnin `point` öncesini ve sonrasını içeren belirteç çiftidir; her biri
++         özgün belirtecin vurgusunu, meta değerini, aralığını, rolünü, çeşidini ve niteliklerini korur.
++     entry .Role   bir terim ya da tür belirtecinin bir ad mı bağladığı, bir ada mı başvurduğu yoksa bir yakalamayı mı adlandırdığı
+
+@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
++     entry .Sort   bir terim ya da tür belirtecinin adlandırdığı şey: bir değer, bir metot, bir parametre, bir sınıf, …
++       detail
++           Vurgu yalnızca bir adın terim mi tür mü olduğunu, rol ise bağlanıp bağlanmadığını ya da
++           kullanılıp kullanılmadığını söyler. Çeşit onun ne olduğunu söyler; böylece bir işleyici bir
++           parametreye bir yazı biçemi, bir metoda başka bir yazı biçemi verebilir.
+
+@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
++           | Çeşit | Adlandırılan |
++           |------|---------------|
++           | `Package` | bir `package` yan tümcesinin her adı |
++           | `Class`, `Trait`, `Enum`, `Object` | bir sınıf, bir trait, bir numaralandırma, bir nesne |
++           | `EnumCase` | bir numaralandırmanın, biçimlerinden herhangi birindeki bir durumu |
++           | `Type`, `OpaqueType`, `TypeParameter` | bir tür takma adı ya da üyesi, opak bir tür, bir tür parametresi |
++           | `Val`, `Var` | bir değer ya da bir değişken; bir örüntünün bağladığı ad dahil |
++           | `Def` | bir metot |
++           | `Parameter` | bir metodun, bir sınıfın ya da bir fonksiyonun bir parametresi |
++           | `Given` | bir given; değer, metot ya da nesne, hangisi olursa olsun |
++           | `Extension` | bir `extension`'ın bir metodu |
+
+@ 0 2 0 13b49caf6c3439500be1ba0b56bb56cd
++           Bir bağlamanın çeşidi ayrıştırma ağacından okunur; bu nedenle hiçbir derleyici çalıştırılmadan
++           `Highlight.Depth.Tokenized` düzeyinde bulunur:
+
+% 2 2 0 199b3d58aeb8435503c8cd277ad04b19
+
+% 0 4 0 1f8777f77d6173541a5e81c2079422ea
+
+@ 0 5 0 0c5e0bde72db0ee2071e317a0357212b
++           Oradaki son `blade` bir kullanımdır ve tür denetleyici neye başvurduğunu söyleyene dek
++           çeşidi yoktur: `Highlight.Depth.Typechecked` düzeyinde o da `Sort.Parameter` olur. Tür denetleyici
++           yalnızca inceltir: bir kullanıma bağlamasının çeşidini verir ve bir bağlamanın çeşidini
++           yalnızca daha özel biriyle değiştirir. Derleyicinin bir numaralandırma ya da bir case class için
++           ürettiği companion nesnesine başvuran bir ad, sınıfın çeşidini taşır.
+
+@ 0 3 0 04798721df00101016b604e3186e6ad5
++           Bir çeşit, küçük harfli adı olarak gösterilir: `Sort.TypeParameter.show == t"typeparameter"`.
++       entry .showable   bir çeşit küçük harfli adı olarak gösterilir
++     entry .Quality   bir adın bildirildiği bir değiştirici ya da nerede durduğuna ilişkin bir olgu
+
+% 1 1 0 0ad0c3812f2edd481e3060519bfc8007
+
+@ 0 1 0 1121674cae051a63041b3196e7e3445b
++           Bir adın, `Token#qualities` olarak, herhangi bir sayıda niteliği vardır:
+
+@ 0 1 0 036fa2c19a9ddf9a1a050eea39d6312a
++           | Nitelik | Bir ad onu ne zaman taşır |
+
+% 0 1 0 1f69e4dcbfba23a702048851f5dbe876
+
+@ 0 7 0 12df97db9e89468f13ca88441e1d367c
++           | `Lazy`, `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`, `Tracked`, `Consume`, `Update` | değiştirici, tanımına yazılmıştır |
++           | `Into` | bir `into` sınıfı ya da trait'idir ya da türü `into[…]` olan bir parametredir |
++           | `Given` | bir given'dır ya da bir `using` yan tümcesinin bir parametresidir |
++           | `Local` | bir blok içinde tanımlanmıştır ve bir parametre değildir |
++           | `Deprecated` | tanımı `@deprecated` ile açıklanmıştır |
++           | `Library` | vurgulanan kaynağın dışında tanımlanmıştır |
++           | `Capability` | türünün yazılmış bir yakalama kümesi vardır ya da türü bir `caps.Capability`'dir |
+
+@ 0 5 0 0149646b78554a2614e6b4c69b0b2dd8
++           İlk dört satırdakiler ayrıştırma ağacından okunur ve bir bağlamada her derinlikte
++           bulunur. Derleyicinin, yazılmamış olduğu halde ekledikleri dışarıda
++           bırakılır: bir nesne ve bir given `Lazy` değildir, bir numaralandırma `Abstract` değildir ve
++           bir `consume` metodu bir `Update` değildir. Son üç satır tür denetleyiciyi gerektirir; o ayrıca
++           her kullanıma bağlamasının niteliklerini verir.
+
+@ 0 2 0 133cfcf4798df59d137f4078b7aa8298
++           Bir değiştiricinin sözcüğü adlandırdığı niteliği taşır; böylece bir işleyici `erased` ile
++           `private`'ı birbirinden ayırabilir:
+
+% 2 2 0 09fa9a477d28179d09370a0db92f5302
+
+% 0 4 0 1696398e953c2b510351fdd005cdb9d0
+
+@ 0 2 0 08c188faf37e3612082ee5afee4c9c7d
++           Bir nitelik, küçük harfli adı olarak gösterilir.
++       entry .showable   bir nitelik küçük harfli adı olarak gösterilir
+
+@ 0 8 0 0c38ecd30db05ec51287faa2369df59a
++       `harlequin.md` içinde, `formattables.scalaFormattable` ve
++       `formattables.javaFormattable` ardındaki punctuation `Formattable`'ı: bir Markdown belgesinde `scala` ya da
++       `java` etiketli çitli bir blok `Scala.highlight` ya da
++       `Java.highlight` ile vurgulanır ve `<div class="amok"><pre>…</pre></div>` olarak işlenir; her
++       satır bir `<span class="line">`, her belirteç ise sınıfları vurgusu, rolü, çeşidi ve
++       nitelikleri olan bir `<code>` olur. Bu ön uç için biçemleme politikası bir stil sayfasıdır: `.keyword` anahtar sözcükleri
++       renklendirir, `.binding` bağlamaları vurgularının renginin üzerine italik yapabilir;
++       `.parameter`, `.erased` ya da `.deprecated` ise bunları işaretleyebilir.
+
+% 0 2 0 099589fa7443e58a0cf33ef199f41b3e
+
+@ 0 10 0 1f7d8f6eebd40658004133118484b775
++   entry #lineClass   öğelerde `class="line"` ve `class="amok"` kullanımına izin veren given
++   entry #classes   bir belirtecin CSS sınıfları: vurgusu ve varsa rolü, çeşidi ve nitelikleri
++       `classes(accent, role, sort, qualities)`, vurgunun küçük harfli adından (`keyword`,
++       `term`, `typal`, …) ve bir terim ya da tür tanımlayıcısı için `binding`,
++       `usage` ya da `capture` değerinden, çeşidin adından (`parameter`, `enumcase`) ve her niteliğin
++       adından (`erased`, `local`) oluşan bir `ClassList`'tir. `sort` ve `qualities` verilmeyebilir.
++   entry #element   `<code class="…">text</code>` olarak bir belirteç
++       `element(token)`, sınıf özniteliği için belirtecin `#classes` değerini ve içeriği olarak
++       metnini içeren `code` öğesidir; `element(accent, role, text)` ise yalnızca bir vurgudan ve
++       bir rolden bir öğe oluşturur.

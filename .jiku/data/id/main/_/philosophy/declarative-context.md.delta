@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1fc4817333bd9a2203ed9a317a61861f
++ Satu perangkat menjaga pendekatan ini tetap jujur. Ketika sebuah given yang dibutuhkan tidak ada,
++ mengimpor `explainMissingContext` mengubah pesan kompiler yang polos "no implicit found" menjadi
++ diagnosis: ia mencari di classpath instans-instans yang *akan* memenuhi pencarian tersebut dan
++ menyebutkan impor yang menyediakannya, sehingga respons terhadap konteks yang hilang adalah impor
++ satu baris, bukan sesi arkeologi.

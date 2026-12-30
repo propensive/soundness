@@ -56,7 +56,7 @@ object Attach:
 
   given showable: Attach is Showable = _ => t"attach"
 
-object Tests extends Suite("debugger", m"Vivisection tests"):
+object Tests extends Suite("debugger", m"Vivisection tests") uses soundness.threads:
   // The debuggee's classpath — the one this suite's classes were loaded from, which under a
   // test-running host is not the JVM's — for launching it and for opening evaluations against.
   def fixtureClasspath: LocalClasspath = LocalClasspath.of(Classloader[Tests.type])
@@ -545,7 +545,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         Jdwp.Connection.exchange(clientSide): connection =>
           connection.version()
 
-    . assert(_.vmName == t"FakeVM")
+    . check(_.vmName == t"FakeVM")
 
     test(m"a full attach session connects, handshakes and reads the VM version"):
       supervise:
@@ -571,7 +571,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         Debugger(Attach(clientSide)).session: debug ?=>
           debug.version()
 
-    . assert(_.vmName == t"FakeVM")
+    . check(_.vmName == t"FakeVM")
 
     test(m"a session sets a breakpoint and reads the hit from the event stream"):
       supervise:
@@ -603,7 +603,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           debug.breakpoint(location, Jdwp.SuspendPolicy.All)
           debug.events.head.let(_.events)
 
-    . assert:
+    . check:
         case Jdwp.Event.Breakpoint(request, thread, where) :: Nil =>
           request == 1 && thread.long == 5L && where == location
         case _ =>
@@ -653,7 +653,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           debug.resume()
           fired.await()
 
-    . assert(_ == 5L)
+    . check(_ == 5L)
 
     test(m"an unclaimed composite resumes exactly once, by policy"):
       supervise:
@@ -700,7 +700,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           debug.resume()
           resumed.await()
 
-    . assert(_ == (1, 9))
+    . check(_ == (1, 9))
 
     // Launches a real JVM under the JDWP agent and recovers the variables at a breakpoint: the
     // marker method's parameters (a primitive, a string, an array) as local slots, and the
@@ -710,7 +710,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         debugFixture(t"vivisection.Fixture", t"vivisection.Fixture.scala", Ordinal.uniary(67)):
           stop ?=> stop.variables()
 
-    . assert: variables =>
+    . check: variables =>
         val byName = named(variables)
 
         def snapshot(name: Text): Optional[Variable.Snapshot] =
@@ -744,7 +744,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
                 case Variable.Snapshot.Str(_, text) => text
                 case other                          => other.inspect
 
-    . assert(_ == t"43")
+    . check(_ == t"43")
 
     // Renders a live local through its `Inspectable` instance, resolved and invoked in the
     // debuggee: the array is typed as `Array[Int]` in the synthetic class, so its own notation
@@ -756,7 +756,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         debugFixture(t"vivisection.Fixture", t"vivisection.Fixture.scala", Ordinal.uniary(67)):
           stop ?=> stop.evaluator(classpath) { eval ?=> eval.inspect(t"values") }
 
-    . assert(_.starts(t"⦋"))
+    . check(_.starts(t"⦋"))
 
     // The headline case: `port` erases to `Int`, but Purview recovers its declared type `Port` from
     // TASTy, so the synthetic class types it as `Port` and `.inspect` selects `Port`'s own instance
@@ -768,7 +768,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         debugFixture(t"vivisection.Fixture", t"vivisection.Fixture.scala", Ordinal.uniary(67)):
           stop ?=> stop.evaluator(classpath) { eval ?=> eval.inspect(t"port") }
 
-    . assert(_ == t"⟨port 8080⟩")
+    . check(_ == t"⟨port 8080⟩")
 
     // The declared static type of a binding, recovered from TASTy and rendered through stenography,
     // surfaced to the caller as `Variable.static`: `port` is reported as its opaque type `Port`,
@@ -783,7 +783,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
               val port = eval.variables().seek(_.name == t"port")
               port.let(_.static).or(t"«none»")
 
-    . assert(_ == t"vivisection.Fixture.Port")
+    . check(_ == t"vivisection.Fixture.Port")
 
     // Static types for a method's *body* locals, not just its parameters: `gateway` is a local
     // `val` in `marker`, and Purview recovers its declared `Port` from the method's tree — reported
@@ -799,7 +799,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
               val static = gateway.let(_.static).or(t"«none»")
               (static, eval.inspect(t"gateway"))
 
-    . assert(_ == (t"vivisection.Fixture.Port", t"⟨port 443⟩"))
+    . check(_ == (t"vivisection.Fixture.Port", t"⟨port 443⟩"))
 
     // ── Variable-recovery matrix ────────────────────────────────────────────────────────────────
     // One launch of `Menagerie` captures every local at a single breakpoint; the cases below are
@@ -818,77 +818,77 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
     test(m"a byte local is recovered with its value"):
       valueOf(t"byte")
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfByte(-7)))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfByte(-7)))
 
     test(m"a short local is recovered with its value"):
       valueOf(t"short")
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfShort(1234)))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfShort(1234)))
 
     test(m"an int local is recovered with its value"):
       valueOf(t"int")
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(42)))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(42)))
 
     test(m"a long local is recovered with its value"):
       valueOf(t"long")
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfLong(9999999999L)))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfLong(9999999999L)))
 
     test(m"a float local is recovered with its value"):
       valueOf(t"float")
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfFloat(3.5f)))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfFloat(3.5f)))
 
     test(m"a double local is recovered with its value"):
       valueOf(t"double")
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfDouble(2.5)))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfDouble(2.5)))
 
     test(m"a char local is recovered with its value"):
       valueOf(t"char")
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfChar('Z')))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfChar('Z')))
 
     test(m"a boolean local is recovered with its value"):
       valueOf(t"boolean")
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfBoolean(true)))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfBoolean(true)))
 
     test(m"a string local is recovered with its text"):
       valueOf(t"text") match
         case Variable.Snapshot.Str(_, text) => text
         case _                              => t"«not a string»"
-    . assert(_ == t"hello")
+    . check(_ == t"hello")
 
     test(m"an empty string local is recovered"):
       valueOf(t"empty") match
         case Variable.Snapshot.Str(_, text) => text
         case _                              => t"«not a string»"
-    . assert(_ == t"")
+    . check(_ == t"")
 
     test(m"an int-array local is recovered with component and length"):
       valueOf(t"ints") match
         case Variable.Snapshot.Arr(_, tag, length, _) => (tag, length)
         case _                                        => (Jdwp.Tag.VoidTag, -1)
-    . assert(_ == (Jdwp.Tag.IntTag, 3))
+    . check(_ == (Jdwp.Tag.IntTag, 3))
 
     test(m"a byte-array local is recovered with component and length"):
       valueOf(t"bytes") match
         case Variable.Snapshot.Arr(_, tag, length, _) => (tag, length)
         case _                                        => (Jdwp.Tag.VoidTag, -1)
-    . assert(_ == (Jdwp.Tag.ByteTag, 3))
+    . check(_ == (Jdwp.Tag.ByteTag, 3))
 
     test(m"a long array reports full length but a bounded prefix"):
       valueOf(t"many") match
         case Variable.Snapshot.Arr(_, _, length, prefix) => (length, prefix.size)
         case _                                           => (-1, -1)
-    . assert(_ == (13, 10))
+    . check(_ == (13, 10))
 
     test(m"an int local reports its erased type"):
       erasedOf(t"int")
-    . assert(_ == t"Int")
+    . check(_ == t"Int")
 
     test(m"an int-array local reports its erased type"):
       erasedOf(t"ints")
-    . assert(_ == t"Array[Int]")
+    . check(_ == t"Array[Int]")
 
     test(m"a string local reports its erased type"):
       erasedOf(t"text")
-    . assert(_ == t"java.lang.String")
+    . check(_ == t"java.lang.String")
 
     // ── Captured-state matrix ───────────────────────────────────────────────────────────────────
     // At a breakpoint inside a local class's method, nothing is an ordinary local slot: every
@@ -900,27 +900,27 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
     test(m"captured bindings are recovered by their written names"):
       closures.keys.toList.map(_.s).sorted.mkString(",")
-    . assert(_ == "cached,label,seed,tally")
+    . check(_ == "cached,label,seed,tally")
 
     test(m"a captured val is recovered with its value"):
       closures.get(t"label").flatMap(_.value.option).getOrElse(Unset) match
         case Variable.Snapshot.Str(_, text) => text
         case _                              => t"«absent»"
-    . assert(_ == t"captured")
+    . check(_ == t"captured")
 
     test(m"a captured var is unboxed from its ref cell and marked mutable"):
       val tally = closures.get(t"tally")
       val value = tally.flatMap(_.value.option).getOrElse(Unset)
       (value == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(100)), tally.map(_.mutable))
-    . assert(_ == (true, scala.Some(true)))
+    . check(_ == (true, scala.Some(true)))
 
     test(m"a binding captured through the outer chain is recovered"):
       closures.get(t"seed").flatMap(_.value.option).getOrElse(Unset)
-    . assert(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(100)))
+    . check(_ == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(100)))
 
     test(m"an unforced lazy val is reported unforced and never evaluated"):
       closures.get(t"cached").map(_.state)
-    . assert(_ == scala.Some(Variable.State.Unforced))
+    . check(_ == scala.Some(Variable.State.Unforced))
 
     // ── Rendering / purity matrix ───────────────────────────────────────────────────────────────
     // Three locals whose types render differently: a derived (real, pure) instance renders cleanly;
@@ -935,16 +935,16 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
     test(m"a derived Inspectable renders structurally with no fallback marker"):
       renderings(0)
-    . assert(_ == t"Point(x:3 ╱ y:4)")
+    . check(_ == t"Point(x:3 ╱ y:4)")
 
     test(m"a Showable-only type renders under the borrowed marker"):
       renderings(1)
-    . assert(_ == t"⸢tag:alpha⸣")
+    . check(_ == t"⸢tag:alpha⸣")
 
     // `Plain` has no text of its own, so what is marked is the JVM's: its class and identity hash.
     test(m"a type with no instance renders under the fallback marker"):
       renderings(2)
-    . assert: text =>
+    . check: text =>
         text.starts(t"“vivisection.Renderings$$Plain@") && text.ends(t"”")
 
     // ── Static-type matrix ──────────────────────────────────────────────────────────────────────
@@ -961,19 +961,19 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
     test(m"a generic collection's static type keeps its type argument"):
       typeShapes.get(t"list")
-    . assert(_ == scala.Some(t"List[Int]"))
+    . check(_ == scala.Some(t"List[Int]"))
 
     test(m"a tuple's static type is rendered in tuple syntax"):
       typeShapes.get(t"pair")
-    . assert(_ == scala.Some(t"(Int, java.lang.String)"))
+    . check(_ == scala.Some(t"(Int, java.lang.String)"))
 
     test(m"a function's static type is rendered in arrow syntax"):
       typeShapes.get(t"function")
-    . assert(_ == scala.Some(t"Int => java.lang.String"))
+    . check(_ == scala.Some(t"Int => java.lang.String"))
 
     test(m"an optional's static type is recovered"):
       typeShapes.get(t"option")
-    . assert(_ == scala.Some(t"scala.Option[Int]"))
+    . check(_ == scala.Some(t"scala.Option[Int]"))
 
     // ── Evaluation matrix ───────────────────────────────────────────────────────────────────────
     // Compile-and-run expressions over the `Menagerie` locals: arithmetic, a comparison, a method
@@ -991,19 +991,19 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
     test(m"an arithmetic expression over a local evaluates"):
       evaluations(0)
-    . assert(_ == t"84")
+    . check(_ == t"84")
 
     test(m"a comparison expression over a local evaluates"):
       evaluations(1)
-    . assert(_ == t"true")
+    . check(_ == t"true")
 
     test(m"a method call on a local evaluates"):
       evaluations(2)
-    . assert(_ == t"5")
+    . check(_ == t"5")
 
     test(m"an array-indexing expression over a local evaluates"):
       evaluations(3)
-    . assert(_ == t"10")
+    . check(_ == t"10")
 
     // The headline end-to-end case: a scripted client drives a real debuggee through the whole
     // launch cycle over the wire — initialize, a pre-launch breakpoint that verifies on class
@@ -1057,7 +1057,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           (initialized.body.supportsConfigurationDoneRequest.as[Boolean],
            names.has(t"int"))
 
-    . assert(_ == (true, true))
+    . check(_ == (true, true))
 
     // Stepping over the wire: from the breakpoint on `Paced`'s marker line, a `next` request
     // lands on the following line and reports the stop with reason `step`, so a frontend can
@@ -1102,7 +1102,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
           (stopped.body.reason.as[Text], stepped.body.reason.as[Text], lines.has(41))
 
-    . assert(_ == (t"breakpoint", t"step", true))
+    . check(_ == (t"breakpoint", t"step", true))
 
     test(m"a source's package is read from its first package clauses"):
       Debug.enclosure(t"/* A tragedy. */\n\n// Act One\npackage lear\npackage heath:\n\nobject Storm")
@@ -1180,7 +1180,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
           evaluated.body.result.as[Text]
 
-    . assert(_ == t"exeunt,omnes alarum flourish")
+    . check(_ == t"exeunt,omnes alarum flourish")
 
     test(m"a DAP client is told that its expression did not compile"):
       import dynamicAccess.dynamicJson
@@ -1224,7 +1224,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           (evaluated.success.as[Boolean], message.contains(t"could not be compiled"),
               message.contains(t"cordelia"))
 
-    . assert(_ == (false, true, true))
+    . check(_ == (false, true, true))
 
     // Evaluation and assignment over the wire: evaluate an expression against a stopped frame,
     // then set a variable and read it back.
@@ -1268,7 +1268,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
           evaluated.body.result.as[Text]
 
-    . assert(_ == t"43")
+    . check(_ == t"43")
 
     // Completions over the wire, typechecked against the stopped frame: a bare prefix resolves
     // the frame's locals; a member selection resolves the local's declared type's members; and a
@@ -1324,7 +1324,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
             members.has(t"length"),
             bindings.nil )
 
-    . assert(_ == (true, true, true))
+    . check(_ == (true, true, true))
 
     // Hover elaboration and value/type inspection, none of which runs debuggee code: a hover on
     // a call name shows what the typer inferred (`combine[Int](…)(using intSemigroup)`), a hover
@@ -1384,7 +1384,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
             exprHover,
             consoleEval )
 
-    . assert(_ == (true, true, false, t"8"))
+    . check(_ == (true, true, false, t"8"))
 
     // The transport itself, over real pipes: `initialize` and `disconnect` without ever opening
     // a debuggee, so this exercises the framing and the server's teardown-on-EOF in isolation.
@@ -1399,7 +1399,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           client.awaitResponse(t"disconnect")
           initialized.body.supportsConfigurationDoneRequest.as[Boolean]
 
-    . assert(_ == true)
+    . check(_ == true)
 
     // The full cycle over the real stdio transport: launch a debuggee, break, inspect, and
     // disconnect — all `Content-Length`-framed JSON over pipes, proving the transport and its
@@ -1444,7 +1444,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           client.awaitResponse(t"disconnect")
           names.has(t"int")
 
-    . assert(_ == true)
+    . check(_ == true)
 
     // Stepping over advances the *real* source line: the first step arrives at the inline-call
     // line (whose first code is the inlined body, honestly shown as an inline position), and
@@ -1487,7 +1487,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           // landing is asserted by its real frame: the step passed over the whole of line 41.
           (landing1, second.await().last.or((t"", 0, false)))
 
-    . assert(_ ==
+    . check(_ ==
         ( List((t"vivisection.Doubling.scala", 40, true),
               (t"vivisection.Paced.scala", 41, false)),
           (t"vivisection.Paced.scala", 42, false) ))
@@ -1529,7 +1529,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           debug.resume()
           landing.await()
 
-    . assert(_ == List(
+    . check(_ == List(
           (t"vivisection.Doubling.scala", 41, true),
           (t"vivisection.Paced.scala", 41, false)))
 
@@ -1540,7 +1540,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         stepFixture(t"vivisection.Forwarded", t"vivisection.Forwarded.scala", Ordinal.uniary(65),
             Jdwp.StepDepth.Into)
 
-    . assert(_(1) == List((t"vivisection.Forwarded.scala", 47, false)))
+    . check(_(1) == List((t"vivisection.Forwarded.scala", 47, false)))
 
     // A field accessor is plumbing with nothing beneath it: a step into `robot.serial` passes
     // through the getter, back to the unchanged line, and on to the next.
@@ -1549,7 +1549,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         stepFixture(t"vivisection.Forwarded", t"vivisection.Forwarded.scala", Ordinal.uniary(66),
             Jdwp.StepDepth.Into)
 
-    . assert(_(1) == List((t"vivisection.Forwarded.scala", 67, false)))
+    . check(_(1) == List((t"vivisection.Forwarded.scala", 67, false)))
 
     // A bridge (`combine(Object, Object)`, generated for the `Combiner[Int]` view) is plumbing:
     // a step into the call passes through it and its unboxing to the typed implementation.
@@ -1558,7 +1558,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         stepFixture(t"vivisection.Forwarded", t"vivisection.Forwarded.scala", Ordinal.uniary(68),
             Jdwp.StepDepth.Into)
 
-    . assert(_(1) == List((t"vivisection.Forwarded.scala", 58, false)))
+    . check(_(1) == List((t"vivisection.Forwarded.scala", 58, false)))
 
     // A lazy val's accessor is plumbing, but its initializer is the programmer's own code: a
     // step into a first access arrives at the initializer's line.
@@ -1567,7 +1567,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         stepFixture(t"vivisection.Forwarded", t"vivisection.Forwarded.scala", Ordinal.uniary(69),
             Jdwp.StepDepth.Into)
 
-    . assert(_(1) == List((t"vivisection.Forwarded.scala", 55, false)))
+    . check(_(1) == List((t"vivisection.Forwarded.scala", 55, false)))
 
     // A lambda's body is user code, lifted into a synthetic method and reached through the
     // JDK's lambda machinery: from `twice`'s body, a step into `f(x)` passes through all of it
@@ -1577,7 +1577,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         stepFixture(t"vivisection.Forwarded", t"vivisection.Forwarded.scala", Ordinal.uniary(71),
             Jdwp.StepDepth.Into, 2)
 
-    . assert: (name, positions) =>
+    . check: (name, positions) =>
         name.contains(t"anonfun")
         && positions == List((t"vivisection.Forwarded.scala", 70, false))
 
@@ -1592,7 +1592,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
             stop.positions(stop.location).map: position =>
               (position.source.or(t""), position.line, position.inlined)
 
-    . assert(_ == List(
+    . check(_ == List(
           (t"vivisection.Doubling.scala", 40, true),
           (t"vivisection.Inlined.scala", 40, false)))
 
@@ -1639,7 +1639,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
             real.source.name.as[Text], real.line.as[Int], scopes.success.as[Boolean],
             inline.name.as[Text].starts(t"vivisection.Doubling.double") )
 
-    . assert(_ == (t"subtle", t"vivisection.Doubling.scala", 40,
+    . check(_ == (t"subtle", t"vivisection.Doubling.scala", 40,
           t"vivisection.Inlined.scala", 40, true, true))
 
     test(m"a DAP request envelope decodes its routing fields"):
@@ -1711,7 +1711,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
             val text = chunks.map(_.utf8).join.trim
             (text.ends(t"mark"), console.exited.await())
 
-    . assert(_ == (true, Exit.Ok))
+    . check(_ == (true, Exit.Ok))
 
     // An exception request scoped to uncaught throws skips the caught `IllegalStateException`
     // and stops at the `RuntimeException` which ends the run, reporting its class, its message
@@ -1722,7 +1722,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         exceptionFixture(t"vivisection.Exceptions", uncaught = true, caught = false):
           stop ?=> stop.exceptionInfo()
 
-    . assert(_ == Halt.ExceptionInfo(t"java.lang.RuntimeException", t"unhandled", false))
+    . check(_ == Halt.ExceptionInfo(t"java.lang.RuntimeException", t"unhandled", false))
 
     // With caught throws included, the first stop is the `IllegalStateException` inside `flaky`,
     // reported as caught.
@@ -1731,7 +1731,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         exceptionFixture(t"vivisection.Exceptions", uncaught = true, caught = true):
           stop ?=> stop.exceptionInfo()
 
-    . assert(_ == Halt.ExceptionInfo(t"java.lang.IllegalStateException", t"recoverable", true))
+    . check(_ == Halt.ExceptionInfo(t"java.lang.IllegalStateException", t"recoverable", true))
 
     // Assignment writes through provenance: a local slot is written in place and observed
     // changed when the variables are read again at the same stop.
@@ -1744,7 +1744,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
             named(stop.variables()).get(t"int").map(_.value)
 
-    . assert:
+    . check:
         case scala.Some(snapshot: Variable.Snapshot) => snapshot == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(99))
         case _                                     => false
 
@@ -1758,7 +1758,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
             named(stop.variables()).get(t"tally").map(_.value)
 
-    . assert:
+    . check:
         case scala.Some(snapshot: Variable.Snapshot) => snapshot == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(7))
         case _                                     => false
 
@@ -1800,7 +1800,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           debug.resume()
           outcome.await()
 
-    . assert(_ == Jdwp.Value.OfInt(100))
+    . check(_ == Jdwp.Value.OfInt(100))
 
     // A function breakpoint named before its class is loaded binds on preparation and stops at
     // the method's entry.
@@ -1819,7 +1819,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           debug.resume()
           outcome.await()
 
-    . assert(_ == true)
+    . check(_ == true)
 
     // Popping the stopped frame and resuming re-executes the call: `tally` runs once from
     // `main`, so a second hit at the same line is proof of the restart.
@@ -1842,7 +1842,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
           debug.resume()
           outcome.await()
 
-    . assert(_ == 2)
+    . check(_ == 2)
 
     // An assignment through the evaluator compiles the right-hand side at the variable's declared
     // type, writes it into the slot, and a subsequent evaluation over the same frame sees the new
@@ -1858,4 +1858,4 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
                 case Variable.Snapshot.Str(_, text) => text
                 case other                          => other.inspect
 
-    . assert(_ == t"100")
+    . check(_ == t"100")

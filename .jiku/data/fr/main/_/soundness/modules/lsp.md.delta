@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 11 0 00a9f66a42b5408f12ea71be384492ba
++ Le serveur suit chaque document ouvert tel que l'éditeur le signale, et applique les
++ modifications incrémentales aux décalages UTF-16 du protocole. Le cycle de vie s'observe en
++ enregistrant des gestionnaires `opened`, `changed`, `saved` et `closed`, qui voient chacun
++ l'état courant du document. Un gestionnaire `changed` dispose des `changes` de l'éditeur, et
++ des mêmes modifications sous forme d'`edits` : l'endroit où chacune a été faite, en décalages
++ du texte qui la précède. Un texte qui n'est pas un document ouvert se lit selon les mêmes
++ règles avec `Lsp.Lines`. Ces notifications sont traitées une à une, dans l'ordre de leur
++ arrivée ; chaque requête est traitée dans une tâche qui lui est propre, et voit le document
++ tel qu'il était lorsque la requête a été lue, si bien qu'un gestionnaire qui prend son temps
++ ne retarde rien de ce qui le suit. Depuis n'importe quel gestionnaire, `client` est le canal de
++ retour vers l'éditeur. C'est ainsi qu'un serveur pousse des diagnostics, c'est-à-dire des
++ erreurs et des avertissements, plutôt que d'attendre qu'on les lui demande, comme le fait
++ l'enregistrement `opened` ci-dessus :

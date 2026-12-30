@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 0ac9e7386fab82ed1d0dd39e1ac54333
++       `now()` e `today()` leem o `Clock` dado em escopo. `Clock.current`, no companheiro, lê
++       `System.currentTimeMillis` e por isso é encontrado sem nenhum import; `Clock.fixed` e
++       `Clock.offset` criam relógios para testes e para simular outro horário, vinculados como
++       um given local, e `clocks.wasiClock` lê o relógio de parede de um componente Wasm. Um
++       relógio é um valor contextual: é um argumento que um programa recebe, e não um global que
++       ele vai buscar.
+
+@ 0 1 0 0d372a61455ed3eb06eec9ccb102c8d4
++       Um `MonotonicClock` próprio é vinculado como given local para tornar uma medição de tempo
++       determinística.

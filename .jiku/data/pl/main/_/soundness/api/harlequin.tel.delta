@@ -1,0 +1,226 @@
+jiku 2 language
+
+@ 0 50 0 089893f52f14e49703f4f52c6f5379eb
++       Potok tokenizujący działa z opcją kompilatora `-source future` i bez ścieżki klas, więc
++       potrzebuje jedynie tekstu; `Highlight` jest parametrem kontekstowym, a gdy żaden nie
++       jest zaimportowany, używany jest `Highlight.default` (tokenizujący).
++   entry .tokenized   podświetla kod źródłowy na podstawie drzewa parsowania, które wywołujący już ma
++       `SourceCode.tokenized(source, untyped)(using Context)` to to, co daje
++       `Highlight.Depth.Tokenized` dla kodu Scali w `source`, kompilatorowym `SourceFile`, ale
++       drzewo należy do wywołującego: `untyped` to drzewo parsera dla tego źródła, takie, jakie
++       trzyma wtyczka kompilatora lub serwer języka, i nie jest ono parsowane ponownie.
++       Kontekst jest kontekstem kompilatora, w którym źródło jest skanowane. Nie ma diagnostyk
++       ani uzupełnień.
++   entry .typechecked   podświetla kod źródłowy na podstawie drzewa parsowania i otypowanego drzewa, które ma wywołujący
++       `SourceCode.typechecked(source, untyped, typed)(using Context)` to to, co daje
++       `Highlight.Depth.Typechecked`, i nie uruchamia się w tym celu żadnego kompilatora:
++       `typed` to drzewo, które typer wywołującego utworzył z `source`, czytane w kontekście,
++       w którym je otypowano, lub w jego kontekście potomnym. Każdy token ma swój typ, swoją
++       elaborację oraz rodzaj i cechy, które zna typer. Diagnostyki i uzupełnienia należą do
++       wywołującego i pozostają puste.
++   entry #language   język, w którym podświetlono kod źródłowy: `Scala` lub `Java`
++   entry #offset   numer pierwszego wiersza: `1` dla całego tekstu lub pierwszy wiersz fragmentu
++       Numery wierszy to to, co wypisuje numerowany renderer terminalowy, i to, co przyjmują
++       `#apply`, `#extract` i `#fragment`.
++   entry #lines   wiersze, każdy jako `List[Token]` pokrywająca dokładnie tekst wiersza
++       `Array[List[Token]]` indeksowana od zera; `#apply` indeksuje ją zamiast tego numerem
++       wiersza. Znaki nowego wiersza nie są tokenami, więc połączone teksty tokenów wiersza
++       są tym wierszem.
++   entry #focus   interesujący span, jeśli jest, który oznacza numerowany renderer
++       `Unset`, chyba że ustawi go `#extract` lub `#fragment`.
++       `syntaxHighlighting.numberedTeletypeable` rysuje karetkę (`╱╲`) lub podkreślenie
++       (`‾‾‾`) pod jednowierszowym spanem, a `║` na marginesie wierszy objętych spanem
++       wielowierszowym.
++   entry #diagnostics   diagnostyki kompilatora, puste przy `Highlight.Depth.Tokenized`
++       Każda `Diagnostic` ma `Span` w trybie przesunięć wskazujący na tekst, swój komunikat
++       i swoją `Diagnostic.Importance`. Przy `Highlight.Depth.Typechecked` pochodzą z frontendu; przy
++       `Highlight.Depth.Compiled` także z późniejszych faz.
++   entry #completions   uzupełnienia w miejscu karetki lub `Unset`, jeśli nie podano karetki
++       `Completions` to fragment tekstu, który zastępuje wybrane uzupełnienie, oraz jego
++       elementy `Completion`. Przy podanej karetce uzupełnienia słów kluczowych są zawsze
++       oferowane, na każdej głębokości, z drzewa wzorców prophesy nad tokenami przed
++       karetką; gdy w zasięgu jest kompilator, dołączane są własne uzupełnienia kompilatora –
++       składowe, nazwy w zasięgu, typy w pozycji typu oraz składowe odbiorcy `Dynamic` z jego
++       obiektu towarzyszącego `Completable`. Przykłady w `Scala`.
++   entry #lastLine   numer ostatniego wiersza: `offset + lines.length - 1`
++   entry #apply   tokeny wiersza, według jego numeru
++       `code(n)` to wiersz o numerze `n` licząc od `#offset`, więc `code(code.offset)` to
++       pierwszy wiersz, a `code(code.lastLine)` ostatni. Numer spoza tego zakresu jest
++       błędem.
++   entry #extract   wiersze wokół spanu, jako fragment skupiony na nim
++       Przyjmuje `Span` w trybie wierszy (taki jak `Token#span`) i daje `#fragment` od jego
++       pierwszego wiersza do wiersza za ostatnim (dwa za nim dla spanu wielowierszowego),
++       ze spanem jako `#focus`, aby diagnostykę lub token można było pokazać w kontekście.
++   entry #fragment   wiersze od jednego numeru do drugiego, jako osobny `SourceCode`
++       `code.fragment(startLine, endLine, focus)` zachowuje wiersze o numerach od `startLine`
++       do `endLine` włącznie, z `#offset` ustawionym na `startLine`, aby zachować ich numery,
++       i z `focus` jako nowym `#focus`. Diagnostyki i uzupełnienia nie są przenoszone.
+
+@ 0 1 0 141278f0c8baf6951dfbc834d8dd44a8
++   entry .Token   jeden token podświetlonego kodu źródłowego: jego tekst, akcent, położenie, rola, rodzaj i typ
+
+@ 0 6 0 1ab362d56919fe5302e05f181ca0621d
++         Token to jednostka, z której zbudowany jest `SourceCode`: fragment tekstu `#text`,
++         który nigdy nie zawiera znaku nowego wiersza, klasyfikujący go `#accent`, lokalizujący
++         go `#span` oraz, dla identyfikatora termu lub typu, jego `#role` jako wiązania lub
++         użycia, `#sort` – rodzaj rzeczy, którą nazywa – i `#qualities`, jakie ona ma. Na
++         głębokości ze sprawdzaniem typów lub kompilacją identyfikator rozwiązany
++         przez typer ma też `#meta`, przechowujące jego typ jako `Syntax` ze stenography oraz,
++         dla wywoływanego, to, co typer dopowiedział w miejscu wywołania.
+
+% 0 2 0 122616bcd069bc1f0e4a285a16dcaf60
+
+@ 0 3 0 19f6921b91f462bc118afac72f7301f0
++         Dwa tokeny są równe, gdy równe są wszystkie siedem pól, i w ten sposób odnajduje się
++         `Token.Newline` w strumieniu. Token jest `Showable` jako sam jego tekst, czego
++         potrzebuje wyrenderowany listing, oraz `Inspectable` ze wszystkimi polami.
+
+% 0 2 0 09d29b69fe95abf30b357497b32d7576
+
+@ 0 12 0 16cd444b049b1d500b01b6c1c449355c
++     entry .Newline   token, który oddziela wiersze podczas składania kodu źródłowego
++         `Token("\n", SourceCode.Accent.Unparsed)`. Nigdy nie pojawia się w wierszach gotowego
++         `SourceCode`, które są według niego dzielone.
++     entry .showable   token jest pokazywany jako jego tekst
++     entry .inspectable   token jest inspekcjonowany ze wszystkimi polami, w postaci produktu
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`.
++         Obecne `#meta`
++         jest pokazywane jako `｢Meta｣` bez typu, ponieważ wyrenderowanie `Syntax` wymaga
++         kontekstu `Syntax.Imports`, którego inspekcja nie może dostarczyć; obecna rola jako
++         `｢Binding｣` lub `｢Usage｣`, obecny rodzaj jako `｢Val｣`, a cechy jako ich nazwy w
++         kolejności, w jakiej deklaruje je `Token.Quality`, `｢Erased, Local｣`.
++     entry .Meta   to, co typer wie o tokenie: jego typ i ewentualna elaboracja jego wywołania
+
+@ 0 33 0 01364b85f5f3cbaa1c225303c3900b79
++       entry #elaboration   to, co typer dodał w tym miejscu wywołania, jeśli cokolwiek
++           Obecne na tokenie wywoływanego, którego wywołanie typer rozwinął poza jego tekst
++           źródłowy: `prophesy.Elaboration` wymieniająca wywnioskowane argumenty typów
++           i zsyntetyzowane argumenty `using`, każdy z nazwą rozwiązanego givena. Argumenty
++           zapisane jawnie nigdy nie są rejestrowane.
++     entry #text   tekst tokenu, nigdy niezawierający znaku nowego wiersza
++     entry #accent   kategoria koloru: słowo kluczowe, term, typ, liczba, napis, symbol, …
++     entry #meta   wiedza typera o tokenie lub `Unset` na głębokości tokenizacji
++     entry #span   gdzie jest token: `Span` w trybie wierszy, z wierszem, kolumną i długością liczonymi od 0
++         `Span.empty` dla tokenu utworzonego ręcznie; token w `SourceCode` ma swój wiersz
++         i kolumnę, odczytywane jako `span.startLine`, `span.startColumn` i `span.endColumn`,
++         każde jako `Ordinal`.
++     entry #role   `Role.Binding`, `Role.Usage` lub `Role.Capture` dla identyfikatora termu lub typu, w przeciwnym razie `Unset`
++         Ustalana na podstawie drzewa parsowania, więc jest obecna na każdej głębokości: nazwa
++         definicji `val`, `def`, parametru, wzorca lub typu jest wiązaniem, identyfikator
++         odwołujący się do niej jest użyciem, a referencja w zbiorze przechwyceń jest
++         przechwyceniem. Słowa kluczowe, literały i interpunkcja nie mają roli.
++     entry #sort   czym jest nazwa: `Sort.Val`, `Sort.Parameter`, `Sort.Class`, …, w przeciwnym razie `Unset`
++         Wiązanie ma swój rodzaj na każdej głębokości, ponieważ drzewo parsowania mówi, co
++         zdefiniowano. Użycie ma go tylko na głębokości ze sprawdzaniem typów lub kompilacją,
++         gdzie typer powiedział, do czego nazwa się odwołuje, i jest to wtedy rodzaj jego
++         wiązania. Słowa kluczowe, literały, interpunkcja i nazwy w zbiorze przechwyceń go nie mają.
++     entry #qualities   modyfikatory, z którymi zadeklarowano nazwę, oraz to, gdzie ona stoi
++         `Set[Token.Quality]`, pusty dla większości tokenów. Wiązanie ma to, co zapisano przy
++         jego definicji, na każdej głębokości; użycie ma cechy swojego wiązania na głębokości ze
++         sprawdzaniem typów lub kompilacją, gdzie znajdowane są też `Quality.Deprecated`,
++         `Quality.Library` i `Quality.Capability`. Samo słowo modyfikatora ma cechę, którą
++         nazywa: token `erased` ma `Quality.Erased`, a `using` ma `Quality.Given`.
++     entry #length   długość tekstu tokenu
++     entry #snip   token rozcięty na dwa przy przesunięciu znakowym
++         `token.snip(point)` to para tokenów z tekstem przed `point` i od `point`, z których
++         każdy zachowuje akcent, meta, span, rolę, rodzaj i cechy oryginału.
++     entry .Role   czy token termu lub typu wiąże nazwę, odwołuje się do niej, czy nazywa przechwycenie
+
+@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
++     entry .Sort   co nazywa token termu lub typu: wartość, metodę, parametr, klasę, …
++       detail
++           Akcent mówi tylko, czy nazwa jest termem, czy typem, a rola – czy jest wiązana, czy
++           używana. Rodzaj mówi, czym ona jest, dzięki czemu renderer może nadać parametrowi
++           jeden wygląd, a metodzie inny.
+
+@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
++           | Rodzaj | Co jest nazywane |
++           |------|---------------|
++           | `Package` | każda nazwa klauzuli `package` |
++           | `Class`, `Trait`, `Enum`, `Object` | klasa, trait, wyliczenie, obiekt |
++           | `EnumCase` | przypadek wyliczenia, w dowolnej z jego postaci |
++           | `Type`, `OpaqueType`, `TypeParameter` | alias lub składowa typu, typ nieprzezroczysty, parametr typu |
++           | `Val`, `Var` | wartość lub zmienna, w tym nazwa związana przez wzorzec |
++           | `Def` | metoda |
++           | `Parameter` | parametr metody, klasy lub funkcji |
++           | `Given` | given, czymkolwiek jest: wartością, metodą czy obiektem |
++           | `Extension` | metoda bloku `extension` |
+
+@ 0 2 0 13b49caf6c3439500be1ba0b56bb56cd
++           Rodzaj wiązania jest odczytywany z drzewa parsowania, więc jest obecny przy
++           `Highlight.Depth.Tokenized`, bez uruchamiania kompilatora:
+
+% 2 2 0 199b3d58aeb8435503c8cd277ad04b19
+
+% 0 4 0 1f8777f77d6173541a5e81c2079422ea
+
+@ 0 5 0 0c5e0bde72db0ee2071e317a0357212b
++           Ostatnie `blade` jest tam użyciem i nie ma rodzaju, dopóki typer nie powie, do czego
++           się odwołuje: przy `Highlight.Depth.Typechecked` to także `Sort.Parameter`. Typer
++           jedynie uściśla: nadaje użyciu rodzaj jego wiązania, a rodzaj wiązania zastępuje
++           tylko bardziej szczegółowym. Nazwa, która odwołuje się do obiektu towarzyszącego
++           utworzonego przez kompilator dla wyliczenia lub klasy case, ma rodzaj tej klasy.
+
+@ 0 3 0 04798721df00101016b604e3186e6ad5
++           Rodzaj jest pokazywany jako jego nazwa małymi literami: `Sort.TypeParameter.show == t"typeparameter"`.
++       entry .showable   rodzaj jest pokazywany jako jego nazwa małymi literami
++     entry .Quality   modyfikator, z którym zadeklarowano nazwę, albo fakt dotyczący tego, gdzie ona stoi
+
+% 1 1 0 0ad0c3812f2edd481e3060519bfc8007
+
+@ 0 1 0 1121674cae051a63041b3196e7e3445b
++           Nazwa ma dowolną liczbę cech, jako `Token#qualities`:
+
+@ 0 9 0 1e441999379fe188100cae8d1560050d
++           | Cecha | Kiedy nazwa ją ma | |---------|--------------------| | `Lazy`,
++           `Inline`, `Transparent`, `Open`, `Infix`, `Abstract`, `Erased`,
++           `Tracked`, `Consume`, `Update` | modyfikator zapisano przy jej definicji
++           | | `Into` | jest klasą lub traitem `into` albo parametrem, którego typ
++           to `into[…]` | | `Given` | jest givenem albo parametrem klauzuli `using`
++           | | `Local` | jest zdefiniowana wewnątrz bloku i nie jest parametrem | |
++           `Deprecated` | jej definicja ma adnotację `@deprecated` | | `Library` |
++           jest zdefiniowana poza podświetlanym kodem źródłowym | | `Capability` |
++           jej typ ma zapisany zbiór przechwyceń albo jest `caps.Capability` |
+
+@ 0 5 0 0149646b78554a2614e6b4c69b0b2dd8
++           Cechy z pierwszych czterech wierszy są odczytywane z drzewa parsowania i są obecne na
++           wiązaniu na każdej głębokości. To, co kompilator dodaje, choć tego nie zapisano, jest
++           pomijane: obiekt i given nie są `Lazy`, wyliczenie nie jest `Abstract`, a metoda
++           `consume` nie jest `Update`. Ostatnie trzy wiersze wymagają typera, który nadaje też
++           każdemu użyciu cechy jego wiązania.
+
+@ 0 2 0 133cfcf4798df59d137f4078b7aa8298
++           Słowo modyfikatora ma cechę, którą nazywa, więc renderer może odróżnić `erased`
++           od `private`:
+
+% 2 2 0 09fa9a477d28179d09370a0db92f5302
+
+% 0 4 0 1696398e953c2b510351fdd005cdb9d0
+
+@ 0 2 0 08c188faf37e3612082ee5afee4c9c7d
++           Cecha jest pokazywana jako jej nazwa małymi literami.
++       entry .showable   cecha jest pokazywana jako jej nazwa małymi literami
+
+@ 0 8 0 0c38ecd30db05ec51287faa2369df59a
++       `Formattable` z punctuation, na którym opierają się `formattables.scalaFormattable`
++       i `formattables.javaFormattable`, w `harlequin.md`: ogrodzony blok oznaczony `scala`
++       lub `java` w dokumencie Markdown jest podświetlany przez `Scala.highlight` lub
++       `Java.highlight` i renderowany jako `<div class="amok"><pre>…</pre></div>`, przy czym
++       każdy wiersz to `<span class="line">`, a każdy token to `<code>`, którego klasami są
++       jego akcent, rola, rodzaj i cechy. Arkusz stylów jest polityką stylów dla tego frontu:
++       `.keyword` koloruje słowa kluczowe, `.binding` może dodać kursywę do wiązań ponad kolorem
++       ich akcentu, a `.parameter`, `.erased` czy `.deprecated` mogą oznaczyć takie tokeny.
+
+% 0 2 0 099589fa7443e58a0cf33ef199f41b3e
+
+@ 0 10 0 1f7d8f6eebd40658004133118484b775
++   entry #lineClass   given, który dopuszcza `class="line"` i `class="amok"` na elementach
++   entry #classes   klasy CSS tokenu: jego akcent oraz rola, rodzaj i cechy, jeśli je ma
++       `classes(accent, role, sort, qualities)` to `ClassList` z nazwą akcentu zapisaną małymi
++       literami (`keyword`, `term`, `typal`, …) oraz, dla identyfikatora termu lub typu,
++       `binding`, `usage` lub `capture`, nazwą rodzaju (`parameter`, `enumcase`) i nazwą każdej
++       cechy (`erased`, `local`). `sort` i `qualities` można pominąć.
++   entry #element   token jako `<code class="…">text</code>`
++       `element(token)` to element `code` z `#classes` tokenu jako atrybutem class
++       i jego tekstem jako zawartością; `element(accent, role, text)` tworzy taki element z
++       samego akcentu i roli.

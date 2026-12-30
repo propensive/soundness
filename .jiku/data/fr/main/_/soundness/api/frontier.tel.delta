@@ -1,9 +1,134 @@
 jiku 2 language
 
-!     The library is the single source set `frontier.core`. `Diagnostic` is deliberately not
-!     exported to the `soundness` umbrella, where it would clash with `harlequin.Diagnostic`:
-!     reach it as `frontier.Diagnostic`.
 @ 0 12 0 01a0a15aedb205ad11695b271ea51cb3
-+     La bibliothèque est l'unique ensemble de sources `frontier.core`. `Diagnostic` n'est
++     Les givens proposés sont trouvés dans le classpath lui-même. Tout `given`, et toute valeur
++     implicite, qui est public et qu'on peut atteindre par des packages et des objets seuls est
++     candidat, quelle que soit la bibliothèque où il se trouve et quelle que soit la façon dont
++     cette bibliothèque a été compilée : le compilateur lit le TASTy de chaque jar et de chaque
++     répertoire de classes du classpath, jusqu'aux signatures de ses membres, et enregistre
++     chaque given sous chaque classe dont son type est une instance. Un given qu'un objet hérite
++     d'un trait est proposé comme membre de l'objet, puisque c'est ainsi qu'on l'importe. La
++     lecture de l'ensemble de Soundness prend environ deux secondes, et n'est faite qu'une fois :
++     l'index de chaque entrée du classpath est conservé dans un fichier de `soundness/givens`,
++     dans le répertoire de cache de l'utilisateur (`$XDG_CACHE_HOME`, ou `~/.cache`), et n'est
++     refait que lorsque le jar, ou une classe du répertoire, a changé. Ces fichiers ne sont pas
++     un format destiné à être lu par d'autres outils : un outil demande à `Givens` les givens
++     d'un classpath, et reçoit le même index, tiré du même cache.
++
++     La bibliothèque a deux ensembles de sources : `frontier.core`, et `frontier.index`, le
++     moteur qui lit le classpath, et qui n'a rien de public. `Diagnostic` n'est
 +     délibérément pas exporté vers le package parapluie `soundness`, où il entrerait en conflit
-+     avec `harlequin.Diagnostic` : on y accède par `frontier.Diagnostic`.
++     avec `harlequin.Diagnostic` : on y accède par `frontier.Diagnostic`.
+
+@ 0 5 0 07bcc54aa43acabc1b037c0640d1981c
+
+% 0 1 0 10e6a215660677e9033550e149f3e5d9
+
+@ 0 1 0 0c2ef348497ffe441df2f465362a4991
++ entry .Givens
++   info
++       les givens d'un classpath : tout given public qui peut être importé, lu dans son TASTy
+
+% 1 1 0 02549b7f94a5af710ca99dd94b27d4a6
+
+@ 0 5 0 1cf4c45d6c5ddcd0126d5647629d4248
++       L'index d'où `explainMissingContext` tire ses propositions, qu'un outil peut interroger :
++       un outil de build qui connaît un classpath, un REPL qui complète un `import`, un
++       générateur de documentation qui énumère les instances d'une classe de types. Tout `given`
++       public, et toute valeur implicite publique, qu'on peut atteindre par des packages et des
++       objets seuls s'y trouve, quelle que soit la bibliothèque Scala 3 d'origine, avec les
++       classes dont il est une instance et le type auquel il est destiné.
+
+% 2 1 0 01edd0032e4d0b91127d514f99057a25
+
+% 3 1 0 1b6997a79c2afc621c9f4438b065ef72
+
+% 0 1 0 10f5a3b1ee071fe908a85dc77c7b4cf1
+
+% 0 1 0 191ebffa945fe693116e62c4fe2b18a0
+
+% 0 1 0 1946debb0634e6c80705699cf870d009
+
+% 0 1 0 17971c970e1e0c6702c2ddbbe76dc893
+
+% 1 1 0 03c4d41d470e8dc6136cdf7d3fe20f60
+
+@ 0 8 0 14efae987cb1d7431cc5ca752e45b54e
++       Le classpath est lu par le compilateur Scala, qui doit se trouver sur le classpath du
++       programme qui interroge, et être le compilateur avec lequel les classes ont été compilées,
++       ou un compilateur ultérieur qui lit leur TASTy. La lecture d'une entrée absente du cache
++       prend des secondes pour un grand classpath, et est effectuée par le thread qui interroge ;
++       ensuite, elle prend des millisecondes, dans n'importe quel programme de la machine. Un
++       outil qui connaît un classpath avant d'avoir besoin de ses givens les demande donc à ce
++       moment-là, dans une tâche qui lui est propre. Rien n'est levé : une entrée qui ne peut pas
++       être lue n'a pas de givens, et une entrée qui prend plus de vingt secondes est laissée
++       pour la prochaine fois qu'on la demandera.
+
+% 1 1 0 1a8fc6964288b9291616e0c3dcc02557
+
+@ 0 26 0 145d259a5f8de54b00579877c8ebbc9b
++   entry .apply
++     info
++         les givens d'un classpath, donné sous la forme des chemins de ses jars et de ses
++         répertoires de classes
++     detail
++         Le classpath entier, tel qu'on le donnerait à un compilateur : les classes de la
++         bibliothèque standard sont nécessaires pour lire les autres. L'index de chaque entrée
++         est lu dans le cache si l'entrée est telle qu'elle était, et il est créé, puis
++         conservé, si ce n'est pas le cas.
++   entry .of
++     info
++         les givens du classpath qu'un compilateur a reçu, pour un outil qui pilote lui-même le
++         compilateur
++     detail
++         Prend le `Context` du compilateur, et lit l'index une fois pour chacune de ses
++         exécutions.
++   entry #instances
++     info
++         tous les givens du classpath, dans l'ordre de ses entrées
++   entry #apply
++     info
++         les givens qui sont des instances d'une classe de types, et qui sont destinés à un
++         type, si un type est nommé
++     detail
++         Les deux sont nommés par leur chemin : `givens(t"spectacular.Showable", t"scala.Int")`.
++         Une classe ou un type opaque est nommé là où il est défini, et non par un alias ou un
++         export de celui-ci, si bien que `Text` est `anticipation.internal.Text`. Un given dont
++         le `Self` n'est pas une classe, ce qui est le cas d'un paramètre de type, est destiné
++         à n'importe quel type, et figure parmi les instances quel que soit le type nommé.
++   entry #lookup
++     info
++         les givens qui sont destinés à un type tel qu'un compilateur le représente
++     detail
++         Les instances de la classe du type qui sont destinées à son `Self`, s'il en a un, ses
++         alias étant suivis par le compilateur.
++   entry .Instance
++     info
++         un given d'un classpath
++     entry #scope
++       info
++           le package ou l'objet d'où le given est importé, par le chemin avec lequel on l'écrit
++       detail
++           Un objet qui hérite le given d'un trait est sa portée, et non le trait. Un given au
++           premier niveau d'un fichier source est importé depuis son package.
++     entry #name
++       info
++           le nom du given, qui pour un given anonyme est celui que le compilateur a créé
++     entry #path
++       info
++           ce que nomme un `import` du given : sa portée et son nom
++     entry #typeclasses
++       info
++           toutes les classes dont le given est une instance, chacune par le chemin de sa
++           définition
++     entry #self
++       info
++           la classe ou le type opaque qu'est le `Self` du given, ou `Unset` s'il n'est destiné
++           à aucun type en particulier
++     entry #references
++       info
++           le given tel qu'un compilateur le représente : une référence à lui en tant que membre
++           de sa portée
++       detail
++           Prend le `Context` du compilateur. Il n'y en a aucune si le classpath de ce
++           compilateur ne contient pas le given, et plus d'une si son nom est surchargé.

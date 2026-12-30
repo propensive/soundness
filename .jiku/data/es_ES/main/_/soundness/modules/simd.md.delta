@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 130a46c00da0cdf61352768c7a50b42d
++ Una ventana no tiene por qué ser de bytes, ni de la totalidad de su array. `Region.spanning` crea
++ una de un array de cualquier tipo primitivo, y de un tramo suyo si recibe los desplazamientos en
++ que el tramo empieza y antes de los cuales termina; `Slate.spanning` hace lo mismo con un array en
++ el que se puede escribir. Los desplazamientos que caen fuera del array se llevan a su interior.
++ Una fila de una tabla de números que se guarda como un único array, de cuatro por fila, se lee así:
+
+% 0 2 0 1a376bc1b56f9227014c48b0a7fbfd5e
+
+% 0 3 0 1d0f6ed3b75c77c713c6fb9ca086bc10

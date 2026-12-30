@@ -44,7 +44,7 @@ import scala.unsafeExceptions.canThrowAny
 
 import java.util.concurrent as juc
 
-object Tests extends Suite("logging", m"Eucalyptus tests"):
+object Tests extends Suite("logging", m"Eucalyptus tests") uses soundness.threads:
 
   // A `Writable` that captures each formatted line into a blocking queue, so a test can `take` the
   // exact lines the asynchronous writer produced without depending on timing.
@@ -92,7 +92,7 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
         Log.fail(m"delta")
         List(capture.queue.take(), capture.queue.take())
 
-    . assert(_ == List(t"[WARN] gamma\n", t"[FAIL] delta\n"))
+    . check(_ == List(t"[WARN] gamma\n", t"[FAIL] delta\n"))
 
     def timestamped(millis: Long): Text =
       logFormats.timestampedLogFormat[Message].formatter(m"hello", Log.Level.Info, millis)
@@ -112,7 +112,7 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
         Log.info(m"hello")
         List(first.queue.take(), second.queue.take())
 
-    . assert(_ == List(t"[INFO] hello\n", t"[INFO] hello\n"))
+    . check(_ == List(t"[INFO] hello\n", t"[INFO] hello\n"))
 
     // The old shape of the test below: a writer which raises through a handler of its
     // caller's. The logger's daemon would keep that handler for the rest of the program.
@@ -135,7 +135,7 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
         Log.info(m"trigger")
         errors.take()
 
-    . assert(_ == t"cut")
+    . check(_ == t"cut")
 
     test(m"A category-filtered logger records only events in its categories"):
       supervise:
@@ -145,7 +145,7 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
         Log.info(Signal.Fs(t"b"))
         capture.queue.take()
 
-    . assert(_ == t"[INFO] net: a\n")
+    . check(_ == t"[INFO] net: a\n")
 
     test(m"A logger with no categories records events of every category"):
       supervise:
@@ -155,4 +155,4 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
         Log.info(Signal.Fs(t"b"))
         List(capture.queue.take(), capture.queue.take())
 
-    . assert(_ == List(t"[INFO] net: a\n", t"[INFO] fs: b\n"))
+    . check(_ == List(t"[INFO] net: a\n", t"[INFO] fs: b\n"))

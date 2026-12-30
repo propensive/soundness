@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 6 0 0af42eac5ef3365f14528ddbb236a8c3
++         `Style[line]` bir `List[Tile]`'ı ve `line` türündeki bir düğüm etiketini tek bir
++         işlenmiş satıra dönüştürür ve `TreeDiagram#render` ile `#flow`'un kapsamdan aldığı şeydir.
++         Satır türüyle parametrelenmiştir, böylece bir diyagram `Text`'e de stillendirilmiş
++         terminal çıktısına da aynı biçimde işlenebilir. `TextualStyle` onu her `Textual` satır türü için
++         dört kısa metin parçasından gerçekleştirir; yeni bir stilin gereksindiği de yalnızca budur. `treeStyles` paketinde
++         üç hazır stil vardır. Bir diyagramın `Printable` örneği kapsamda bir stil bulur.
+
+@ 0 5 0 1f04942ec2abab2d05dfeec092ccb647
++         `Style[line]` bir satırın `List[Tile]`'ını ve bir düğümün etiketini `line` türünde
++         tek bir işlenmiş satıra dönüştürür ve `DagDiagram#render`'ın kapsamdan aldığı şeydir. `TextualStyle`
++         onu her `Textual` satır türü için sekiz metin parçasından gerçekleştirir; `dagStyles`
++         paketinde bir kutu çizme stili ve bir ASCII stili vardır. Diyagramın
++         `Printable` örneği onu kapsamda bulur.
+
+@ 0 6 0 1fd5ed91026d3966121202fc22ebf2ae
++         `Style[line]` bir satırın `List[DagDiagram.Tile]`'ını, belirli sütunlarda çizilecek glifleri,
++         her sütunun genişliğini ve isteğe bağlı bir etiketi `line` türünde tek bir işlenmiş satıra
++         dönüştürür ve sütunlar sığacak biçimde boyutlandırılabilsin diye bir glifin görüntü genişliğini ölçer.
++         `TextualStyle` onu her `Textual` satır türü için on dört metin parçasından
++         gerçekleştirir; `laneDagStyles` paketinde bir kutu çizme stili ve bir ASCII stili vardır.
++         Diyagramların `Printable` örnekleri onu kapsamda bulur.

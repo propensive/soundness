@@ -460,7 +460,7 @@ object SourceCode:
     // its last character mis-coloured.
     @annotation.tailrec
     def coalesce(sequence: List[Token], done: List[Token] = Nil): List[Token] =
-      sequence.absolve match
+      sequence match
         case Nil => done.reverse
 
         case head :: tail if head.accent == Accent.Error && quoted(head.text) =>

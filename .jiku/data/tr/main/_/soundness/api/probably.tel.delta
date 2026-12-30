@@ -1,0 +1,263 @@
+jiku 2 language
+
+@ 0 8 0 13a85b6c14b1ad36077f2c1ce96387ae
++     Bir `Suite` **bir ana sınıf değildir** ve testlerin `main`'i yoktur: Probably'nin derleyici
++     eklentisi (`probably.plugin` jar'ındaki `IndexPlugin`), derlenirlerken her `Suite` nesnesini
++     `META-INF/services/probably.Suite` içinde, her testi ise
++     `META-INF/probably/tests` içinde listeler; `fume` çalıştırıcısı takımları derlenmiş bir
++     sınıf yolundaki bu dizinlerden keşfeder, her birini bir olay hedefi ile `Suite#invoke` üzerinden yürütür ve
++     `TestEvent`'leri görüntüler. `events` bileşeni bunları bir sınıf yükleyici sınırının ötesine
++     uzunluk önekli BinTEL çerçeveleri olarak (`Streamer`) ya da ayrı bir JVM'den (`Standalone`) taşır. CI için
++     düz bir `java` giriş noktası isteyen bir depo `Suite.main(arguments,
++     Tests)` yazar; bu, tamamlanan her test için bir satır basar ve takımların durumuyla çıkar.
+
+@ 0 17 0 026d6ff87a974290124f3b0af76cb58b
++     Kütüphanenin yedi bileşeni vardır. `probably.core` (JVM, Scala.js ve Scala Native) `Suite` ve
++     aktarım biçimi dışındaki her şeyi tutar; `probably.cli` `Suite`'i ekler;
++     `probably.events`, ana makine için olay akışının BinTEL çerçevelemesi olan `Streamer` ve `Standalone`'u
++     ekler; `probably.diagnosis` (yalnızca JVM) başarısız bir doğrulamayı teşhis eden motor olan `Dissector`'ı
++     ve onunla birlikte derleyiciye bir bağımlılığı ekler; `probably.coverage` ile `probably.instrument`,
++     bir ana makinenin her testin nereye ulaştığını saymasını sağlayan `Coverage` ve `Instrumenter`'ı tutar;
++     `probably.plugin` (yalnızca JVM) ise derleyici eklentisi olan `IndexPlugin`'dir; derleyiciye karşı
++     derlenir ve bağımsız bir yapıt olarak yayımlanır, çünkü bir `-Xplugin:` jar'ı tam olarak tek bir eklenti bildirir.
++     `Entry`, `ReportLine`, `Selection`, `Standalone`, `TestEvent` ve `TestsMap`, `soundness` şemsiye
++     modülüne dışa aktarılmaz; `probably`'den adlarıyla içe aktarılır. `probably.Tag` de aktarılmaz; orada bu
++     ad honeycomb'un HTML etiketidir: tür adlandırılmak zorunda olduğunda `probably.Tag` yazılır (etiketler
++     genellikle `n"…"` sabitleri olarak yazılır). hypotenuse'un denetim sözcük dağarcığı — `===`,
++     `!==`, `+/-`, `±`, `Checkable` ve `Tolerance` — burada yeniden dışa aktarılır, böylece `import
++     probably.*` onu sağlamayı sürdürür. `harnesses` ve `decimalizers`
++     seçim paketleri adla içe aktarılan given'ları tutar, çünkü `import probably.*`
++     given'ları içe aktarmaz.
+
+@ 0 7 0 05d682466e8569140563772ce5e7f931
++       Bir programın çalışırken ürettiği testler — bir uygunluk derlemindeki her dosya için bir tane — ya da
++       çağıranın kendi `Runner`'ında, herhangi bir takımın dışında çalıştırılan testler bir
++       `impromptu` bloğu içinde bildirilir. Blok içinde `test`, `suite` ve diğerleri her zamanki gibi çalışır ve
++       varsa çevreleyen `Testable`'ın konumuna (yoksa `Testable.detached`'e)
++       atfedilir, ancak `Testable`'larının konusu `Impromptu`'dur; bu yüzden derleyici eklentisi
++       onları yazdığı test dizinine almaz ve ana makine onlardan ancak
++       çalıştıkça haberdar olur.
+
+@ 0 6 0 1c1e98bd1c426ff9136257a3d9642b8f
++       Bir `Suite`, ana makinenin çalıştırdığı birimdir. `#run` gövdesi testleri bildiren, `Suite(id, title)` ya da
++       `Suite(title)`'ı genişleten bir `object`'tir ve **bir ana sınıf değildir**:
++       derleyici eklentisi her `Suite` nesnesini jar'ın
++       `META-INF/services/probably.Suite` dizinine kaydeder; fume çalıştırıcısı takımları orada keşfeder,
++       her birini bir olay hedefiyle `#invoke` üzerinden yürütür ve `TestEvent` akışını görüntüler.
++       Takımın kendisi hiçbir şey görüntülemez.
+
+@ 0 7 0 16c004199fcf331409e29ac4179456f4
++       Her `test` ve `suite` bildirimi bağlamsal parametre olarak bir `Testable` alır; bu,
++       testin nereye ait olduğunu söyler; `#Topic`'i bunu **statik olarak** söyler: testin bildirildiği
++       `Suite`'in sabit kimliği (`Testable of "parser"`), ki içindeki her `suite` grubu
++       bunu aktarır; kimliği başlığından türetilen bir takım için `Derived`; ya da
++       yalnızca çalıştırılarak bilinen testler için `Impromptu`. Bu yüzden derleyici hiçbir yere ait olmayan
++       bir testi reddeder ve derleyici eklentisi, derlediği her bildirimden konuyu okuyarak,
++       hiçbir şey çalıştırmadan her takımın testlerini listeler.
+
+@ 0 5 0 1bf79d8f97f9925f09998e950814d182
++         Bir `Test.Id`, bir gövde verilmeden önce `test(m"…")`'nin döndürdüğü şeydir ve her
++         rapor satırı, olay ve seçim onunla anahtarlanır. `#id`'si yalnızca adın ve takımların adlarının
++         **metninden** hesaplanan altı onaltılık basamaktır, böylece derleyici eklentisinin dizinini okuyan
++         bir ana makine testi kurmadan aynı kimliğe ulaşır. Kökten itibaren kimlik
++         yolu üzerinde sözlükbilimsel olarak `Comparable`'dır.
+
+@ 0 1 0 1011feed8994ae721acf1440abdfa5e5
++ entry .IndexPlugin   takımların ve testlerin dizinlerini yazan derleyici eklentisi
+
+% 1 1 0 0653c655cee80b7b176b9400bdf1cc45
+
+@ 0 3 0 09d91b9e9bfd84791d597da172e40da4
++       Her modül derlenirken eklenti türlendirilmiş ağaçları dolaşır ve modülün çıktı dizinine iki
++       dizin yazar; böylece bir araç, bir sınıf yolunda hangi testlerin bulunduğunu, onun hiçbir
++       parçasını yüklemeden ya da çalıştırmadan sonradan öğrenebilir:
+
+@ 0 7 0 13ae4a5430c1903a018fc3dd55d1539f
++       - `META-INF/services/probably.Suite` — standart `ServiceLoader` düzeninde her `Suite`
++         nesnesi. Bir takımın ana sınıfı yoktur: fume test çalıştırıcısı takımları yalnızca
++         bu dizinden keşfeder; bu yüzden eklenti olmadan derlenen bir test modülünün
++         çalıştırılabilir testi yoktur.
++       - `META-INF/probably/tests/<source>-<hash>` — kaynak başına bir dosya; her testi, grubu
++         ve takımı, hiyerarşideki yerini, türünü, kısa adını, etiketlerini ve satırını listeler;
++         böylece bir çalıştırıcı, bir takımı çalıştırmadan testleri listeleyip seçebilir.
+
+@ 0 9 0 0fbfd7e6b401748e07ee2526efdd6088
++       `probably` adlı `StandardPlugin`'dir ve tek bir aşama kurar: `IndexPhase`. `probably.plugin`
++       jar'ı derleyiciye `-Xplugin:<path to the jar>` olarak geçirilerek
++       etkinleştirilir, hiçbir seçenek almaz ve `Suite` derlemenin sınıf yolunda değilse
++       hiçbir şey yapmaz. Yalnızca bir dizin çıktısına yazar; doğrudan bir JAR'a
++       derlemek hiçbir dizin yazmaz. Derleme artımlı çalışmaya karşı güvenlidir: yeniden derlenen
++       kaynakların katkıda bulunduğu girdiler değiştirilir, diğer her kaynağınkiler
++       korunur ve her dosya, yanındaki benzersiz bir geçici dosyaya yazılıp
++       atomik olarak yerine taşınır; böylece aynı dizine yapılan eşzamanlı derlemeler
++       birbirini bozmaz.
+
+@ 0 3 0 13d02308e1b243d2007b1b9fbb2054bc
++       Her modül takım dizininin kendi parçasını yazdığından, modülleri tek bir JAR'da birleştiren
++       bir derleme (bir assembly, bir fat jar), `META-INF/services/` altındaki dosyalardan yalnızca
++       birini tutmak yerine onları art arda eklemelidir.
+
+% 0 1 0 0a732d9483ccea3416229ab36f6d7795
+
+% 1 1 0 0fbfcde1f6533b31092fd9e3001e49ea
+
+@ 0 1 0 01ec6920c1ef7f0408da6d927f1b01e4
++   entry #name   eklentinin adı: `probably`
+
+@ 0 1 0 066d23e5366edc1f187100b2dd57e91f
++ entry .IndexPhase   takımları ve testleri toplayan ve dizinlerini yazan eklenti aşaması
+
+% 1 1 0 1fce0acba69faafc0818ca600ebf0f58
+
+@ 0 2 0 1a76feb8273541580a0f82a30880b3ec
++       `typer`'dan sonra ve `pickler`'dan önce, bir çalıştırmanın bütün derleme birimleri üzerinde tek seferde çalışır.
++       Şunları kaydeder:
+
+@ 0 3 0 16a67a3bb2cc0ecb0bb90aaacd123f54
++       - `Suite`'i genişleten, üst düzeydeki ya da bir nesnenin içine yuvalanmış her `object`'i,
++         `META-INF/services/probably.Suite` içine;
++       - her kaynağın testlerini, `TestsIndex` aracılığıyla, `META-INF/probably/tests` içine.
+
+@ 0 7 0 02675efd3a84717517f40b1ac4ea04a2
++       Ardından bulduklarını `IndexWriter` ile çıktı dizinine birleştirir. Aşama, testleri
++       dizinlerken iki derleme hatası da bildirebilir: `Topic`'i böyle bir tanımlayıcı olmayan bir
++       takım için _the suite id "…" must be a letter or `_` followed by letters, digits, `_` or `-`,
++       so that it can be typed on a command line_; ve `Topic`'i sabit olmayan bir `Testable` alan
++       bir metot için _this Testable has no topic, so a test declared in this method would not be
++       declared for it_ (`Testable of "<suite>"` ya da `topic <: Label` tür parametresi için
++       `Testable of topic` yazın).
+
+% 0 1 0 122ae7daf2bbd36905804de81530445a
+
+% 0 1 0 179c7a6fd0385fee1e96c22d49e1808e
+
+@ 0 1 0 13c364d47d9ddb531d84acc78915d884
++   entry #phaseName   aşamanın adı: `probablyIndex`
+
+@ 0 1 0 03fa010dbd9f55911dd805f08f48016c
++ entry .IndexWriter   eklentinin topladığı girdileri çıktı dizinindeki dizin dosyalarına birleştirir
+
+% 1 1 0 1ccec2d9096924680555596cd71e0963
+
+% 2 1 0 1b3733977a19fe8d0f22148d829b357e
+
+@ 0 15 0 0cefe54e75af0bc9043a12f140a412cc
++       Doğrudan kullanım için değildir. Takım dizini, kaynak dosya başına bir tane olmak üzere bir blok
++       dizisidir; her bloğun başında `# source: <path>` bulunur ve ardından satır başına bir tam nitelikli ad gelir.
++       Bir birleştirme, yeniden derlenen kaynakların bloklarını atar, diğerlerini sıralarıyla korur ve
++       yenilerini sona ekler; ardından hedefin yanına benzersiz bir geçici dosya yazar ve onu
++       atomik olarak yerine taşır. Bir JAR çıktısıyla hiçbir şey yazılmaz.
++   entry .Entry   kaydedilmiş bir takım ve onu bildiren kaynak dosya
++     entry #fqn          takımın tam nitelikli adı
++     entry #sourceFile   onu bildiren kaynak dosyanın yolu
++   entry .mergeSuites   toplanan takımları `META-INF/services/probably.Suite` içine birleştirir
++       Derleme hiçbir takım bulmadığında tümüyle atlanır ve önceki dosya olduğu gibi bırakılır.
++   entry .writeTests    her kaynağın test dizinini `META-INF/probably/tests` içine yazar
++       Kaynak başına bir dosya; adı, kaynağın dosya adından ve yolunun SHA-256'sının ilk altı
++       baytından oluşur; böylece bir assembly'nin iki modülü aynı dosyayı yazmaz. Başında,
++       satırlarla birlikte verilen, kaynağın metninin özeti bulunur. Artık hiçbir
++       test bildirmeyen bir kaynağın dosyası silinir.
+
+@ 0 1 0 16cac821fffbe3d2110b4e4c73465489
++ entry .TestsIndex   testlerin statik dizini: eklentinin yazdığı satırlar ve bunların yazıldığı kayıtlar
+
+% 1 1 0 08217ceffd58c68a1c0998b469c6bcd8
+
+@ 0 8 0 15587ea55e3da5751f3953169cc375cc
++       Biçim, fume gibi test çalıştırıcıları tarafından okunur. Her dosya üç satırla başlar:
++       `# probably tests <version>`, `# source: <path>` ve `# digest: <hex>`; ardından altı türden,
++       sekmeyle ayrılmış satırlar gelir — `suite`, `group`, `test`, `nest`, `call` ve `open` —
++       ve bunlar her test bildirimini, kaynaktaki konumuna göre değil, derleyicinin onun için
++       seçtiği `Testable`'a göre takımının hiyerarşisine yerleştirir. Bir `impromptu`
++       bloğu içinde bildirilen bir test dışarıda bırakılır ve bir `open` satırı, o yerde
++       listelenenden daha fazla test bulunduğunu işaretler. Bir alandaki ters eğik çizgiler, sekmeler ve
++       yeni satırlar bir ters eğik çizgiyle kaçışlanır; `\*` ise bir adın yalnızca çalışma zamanında bilinen bir parçasını temsil eder.
+
+@ 0 4 0 1d0e45496b5677aa1be837ecde1d2c43
++       Özet, kaynağın UTF-8 olarak metninin BLAKE3 özetidir ve 64 küçük harfli onaltılık
++       basamakla yazılır (`SourceDigest`); böylece bir testi satırında gösteren bir araç, elindeki
++       metnin o satırın ait olduğu metin olup olmadığını anlayabilir. Sürüm 3 bunu sürüm 2'ye ekledi;
++       `#` ile başlayan satırları atlayan bir okuyucu ikisini de okur.
+
+@ 0 3 0 05b5a0425060c46e08d2ae67b6994ff2
++       Kendi türlendirilmiş ağacı olan bir aracın, her şeyden önce bir sunum derleyicisinin, dosyalara
++       gereksinimi yoktur: `records` aynı kuralı bir derleme birimine uygular ve her
++       takımı, grubu ve testi, kaynaktaki kapsadığı alanla birlikte bir değer olarak verir.
+
+% 0 1 0 0d795b8e1ba516330212677014b34e8c
+
+@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
++   entry .version   dizin biçiminin sürümü; her dosyanın ilk satırına yazılır
++   entry .hole      bir adda, yalnızca çalışma zamanında bilinen bir parçanın yerini tutan karakter
++       `m"…"` içindeki bir yerine koyma ya da sabit olmayan bir adın tamamı. Dizinin bir
++       satırında `\*` olarak yazılır.
++   entry .index     tek bir derleme birimi için dizin satırları
++       Eklentinin aşamasının çağırdığı şey. Komut satırında yazılamayacak bir takım kimliğini
++       ve konusu olmayan bir `Testable`'ı hata olarak bildirir.
++   entry .records   türlendirilmiş bir derleme biriminin bildirdikleri, yazıldıkları sırayla
++       Eklenti olmayan bir araç için: etkileşimli bir derleyicinin birimi gibi, birimin yalnızca
++       türlendirilmiş olması yeterlidir. Hiçbir şey bildirilmez ve Probably derleyicinin sınıf yolunda
++       değilse sonuç boştur. Her birinin `Record#line`'ı, `index`'in verdiği satırdır.
++   entry .Extent   bir bildirimin kaynağında bulunduğu yer
++       Bir testinki, gövdesi ya da doğrulaması olmaksızın, onu bildiren uygulamanınkidir: `test(m"…")`;
++       bir grubunki `suite(m"…")` bloğunun tamamı, bir takımınki ise sınıfın
++       tamamıdır.
++     entry #start   ilk karakterinin kaynak metnindeki ofseti
++     entry #end     son karakterinden sonraki karakterin ofseti
++     entry #line    ilk karakterinin, 1'den başlayarak sayılan satırı
++   entry .Place   bir bildirimin takım hiyerarşisinde ait olduğu yer
++     entry #topic    takımının kimliği, yazıldığı yerde biliniyorsa
++     entry #method   bir takımın kökünden yerleştirilmiyorsa, `Testable` parametresine bağlı olduğu metot
++     entry #path     o kök ya da o metot ile bildirim arasındaki grupların adları
++   entry .Record   bir kaynağın bildirdiği tek bir şey
+
+% 1 1 0 03bbbb011dc5a4da07e258e8c465d8f6
+
+@ 0 36 0 0e1dcf809861d2681a8a68261241fe7f
++         Bir takımın, bir grubun ve bir testin her birinin, takımın başlığından grupların adları
++         üzerinden kendi adına uzanan `names` değeri ve bu adlar için `Test.Id#id`'nin verdiği altı
++         onaltılık basamak olan bir `id` değeri vardır; ikisi de yalnızca bu kaynaktan çıkarılabildiği
++         yerde: bildirim, bu kaynağın bildirdiği bir takımın kökünden yerleştirildiğinde ve bu adlardan
++         hiçbirinde boşluk olmadığında. Bunlar, takım tek başına çalıştırıldığındaki değerlerdir; onu
++         çağıran başka bir takımın içinde ikisinin de başına o takımınkiler gelir.
++     entry #extent   ağacı başka bir yerden gelmiyorsa, kaynakta bulunduğu yer
++     entry #line     onu kaydeden dizin satırı
++     entry .Suite   bir takım nesnesi
++       entry #name     sınıfının tam adı
++       entry #topic    verilmiş ya da başlığından türetilmiş kimliği
++       entry #title    başlığı
++       entry #id       bilindiği altı onaltılık basamak
++     entry .Group   bir `suite(…)` bloğu
++       entry #place     ait olduğu yer
++       entry #name      adı
++       entry #moniker   varsa kısa adı
++       entry #names     biliniyorsa, kökten itibaren adları
++       entry #id        biliniyorsa, bilindiği altı onaltılık basamak
++     entry .Test    bir test, bir kıyaslama, bir stres testi ya da bir profil
++       entry #place     ait olduğu yer
++       entry #kind      `check`, `bench`, `stress` ya da `profile`
++       entry #name      adı
++       entry #moniker   varsa kısa adı
++       entry #tags      etiketleri
++       entry #spread    hücrelerini yalnızca bir çalıştırmanın sıraladığı eksenler üzerinde bildirilip bildirilmediği
++       entry #names     biliniyorsa, kökten itibaren adları
++       entry #id        biliniyorsa, bilindiği altı onaltılık basamak
++     entry .Nest    bir başkasının içinden çağrılan bir takım
++       entry #place   çağrıldığı yer
++       entry #suite   çağrılan takımın sınıfının tam adı
++     entry .Call    bir `Testable` alan ve bu yüzden çağrıldığı yerde test bildirebilen bir metodun çağrısı
++       entry #place    çağrıldığı yer
++       entry #method   metodun tam adı
++     entry .Open    bir `impromptu` bloğu: bir kaynağın söylediğinden daha fazla test bulunan bir yer
++       entry #place   bulunduğu yer
+
+@ 0 1 0 1022ba369d1e9b0402e2482195b75e91
++ entry .SourceDigest   bir kaynağın metninin, test dizininin başında yer alan özeti
+
+% 1 1 0 0b7e9f9f8e89938014e6a3543650d015
+
+@ 0 4 0 053fccc0a944773b04d15a4137e88dfc
++       Metnin UTF-8 olarak BLAKE3 özeti. İçine derlendiği her kütüphaneden önce derlenen eklentinin
++       içinde açıkça yazılmıştır ve Gastronomy'deki `Blake3` ile uyuşur.
++   entry .apply    bir metnin özeti, 64 küçük harfli onaltılık basamak olarak
++   entry .digest   bazı baytların özetinin 32 baytı

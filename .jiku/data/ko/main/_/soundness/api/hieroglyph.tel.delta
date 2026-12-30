@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1300a353d814932207b5fd5144971bdb
++       `Charset`은 `Self = Text`와 `Form = Data`를 가지며, 이 덕분에 turbulence의
++       스트림 단계에서 디코딩 덕트 역할을 합니다.
+
+@ 0 2 0 09e2a25f41e87d5f048b5e05cbd0d798
++       `Codepage`는 `Self = Text`이고 `Form = Data`인 `Encodable`이며, 이
++       덕분에 turbulence의 스트림 단계에서 인코딩 덕트 역할을 합니다.

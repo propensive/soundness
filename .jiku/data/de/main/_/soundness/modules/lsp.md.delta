@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 11 0 00a9f66a42b5408f12ea71be384492ba
++ Der Server verfolgt jedes offene Dokument so, wie der Editor es meldet, und wendet inkrementelle
++ Änderungen an den UTF-16-Offsets des Protokolls an. Den Lebenszyklus beobachtet man, indem man
++ Handler für `opened`, `changed`, `saved` und `closed` registriert, von denen jeder den aktuellen
++ Zustand des Dokuments sieht. Ein `changed`-Handler hat die `changes` des Editors und dieselben
++ Änderungen als `edits`: wo jede vorgenommen wurde, in Offsets des Textes davor. Ein Text, der
++ kein offenes Dokument ist, wird mit `Lsp.Lines` nach denselben Regeln gelesen. Diese
++ Benachrichtigungen werden einzeln behandelt, in der Reihenfolge ihres Eintreffens; jede Anfrage
++ wird auf einer eigenen Aufgabe behandelt und sieht das Dokument so, wie es war, als die Anfrage
++ gelesen wurde, sodass ein Handler, der sich Zeit lässt, nichts hinter sich aufhält. Aus jedem
++ Handler heraus ist `client` der Kanal zurück zum Editor. So schickt ein Server Diagnosen, also
++ Fehler und Warnungen, von sich aus, statt darauf zu warten, gefragt zu werden, wie es die
++ `opened`-Registrierung oben tut:

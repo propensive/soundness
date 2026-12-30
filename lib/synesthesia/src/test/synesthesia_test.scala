@@ -34,7 +34,7 @@ package synesthesia
 
 import soundness.*
 
-object Tests extends Suite("mcp", m"Synesthesia Tests"):
+object Tests extends Suite("mcp", m"Synesthesia Tests") uses soundness.threads:
   def run(): Unit =
     // A missing `Inspectable` is never a compile error, so coverage is held in place by
     // asserting on the renderings: `fallbacks` returns those which used a marked fallback.
@@ -86,25 +86,25 @@ object Tests extends Suite("mcp", m"Synesthesia Tests"):
       test(m"Deleting an open session answers No Content"):
         respond(Http.Options, t"session-1")
         respond(Http.Delete, t"session-1")
-      . assert(_ == Http.NoContent)
+      . check(_ == Http.NoContent)
 
       test(m"Deleting a session twice answers Not Found the second time"):
         respond(Http.Options, t"session-2")
         respond(Http.Delete, t"session-2")
         respond(Http.Delete, t"session-2")
-      . assert(_ == Http.NotFound)
+      . check(_ == Http.NotFound)
 
       test(m"Deleting an unknown session answers Not Found"):
         respond(Http.Delete, t"session-unknown")
-      . assert(_ == Http.NotFound)
+      . check(_ == Http.NotFound)
 
       test(m"Deleting without a session id answers Bad Request"):
         respond(Http.Delete, Unset)
-      . assert(_ == Http.BadRequest)
+      . check(_ == Http.BadRequest)
 
       test(m"An unsupported method answers Method Not Allowed"):
         respond(Http.Put, t"session-3")
-      . assert(_ == Http.MethodNotAllowed)
+      . check(_ == Http.MethodNotAllowed)
 
     // The specification is derived here, in a module compiled with capture checking, which
     // pins the derivation to being capture-clean.

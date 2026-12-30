@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 1e2988ed982450d20a67a3763d7eabe1
++       Blok ne yaparsa yapsın, oturum bir çıkış durumuyla sona erer: bir `Egress.Error` (okuyucusu
++       gitmiş bir akışa yazma; `head` çıktıktan sonra `mytool | head -1`)
++       çağrıyı, `SIGPIPE`'ın bir süreci sonlandıracağı gibi 141 durumuyla sonlandırır; diğer her
++       throwable — bir `java.lang.Error` dahil — `DaemonLogEvent.Failure` olarak günlüğe kaydedilir ve
++       `Backstop`'a verilir; o da bunu çağrının stderr akışında bildirir ve
++       durumu seçer. Daemon altı saat boşta kaldıktan sonra (`DaemonLogEvent.IdleTimeout`) ya da
++       `ethereal.idle` özelliğinin ona verdiği saniye sayısı kadar boşta kaldıktan sonra emekliye ayrılır;
++       bir çağrı sürerken, o çağrı ne kadar önce başlamış olursa olsun, boşta sayılmaz. Bir
++       boşaltma ise — `'{admin}' shutdown`, bayat bir karar ya da `resident.retire()` kaynaklı — sürmekte olan
++       çağrıları en fazla otuz saniye bekler, ardından çıkar. Geçerli UTF-8 olmayan argümanlar ve ortam
++       girdileri, JVM'in kendisinin ileteceği gibi, sorunlu baytların yerine U+FFFD ile gelir;
++       özgün baytları `resident.rawArgument`
++       ve `resident.rawEnvironment` üzerinden okunur.

@@ -81,7 +81,7 @@ object internal:
   def validateLiteral(text: Text): Optional[Message] =
     val parts: List[Text] = text.cut(t";").map(_.trim)
 
-    parts.absolve match
+    parts match
       case Nil          => m"empty media type"
       case basic :: _   => validateBasic(basic)
 
