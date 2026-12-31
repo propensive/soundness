@@ -37,7 +37,7 @@ package aperture
 // without a block for instantiation (returning the target, which now exists), or with a
 // block for scoped authoring. The `tracked` parameter keeps the instance's `Self`,
 // `Operand`, `Result` and `Grants` members precise.
-final class Creator(tracked val creatable: Creatable^, val value: creatable.Self):
+final class Creator(tracked val creatable: Creatable^, tracked val value: creatable.Self):
 
   def apply(flags: creatable.Operand*): creatable.Self =
     creatable.make(value, flags)

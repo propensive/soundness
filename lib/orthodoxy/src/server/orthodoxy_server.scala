@@ -58,7 +58,7 @@ import queryParameters.arbitraryQueryParameter
 // expired one), and `require` sends a user without one to the issuer.
 extension (issuer: Issuer)
   def oauth(using Http.Request, Online, (Http.Event is Loggable)^)
-    ( lambda: (Issuer.Context of issuer.type) ?=> Http.Response )
+    ( lambda: Issuer.Context(issuer) ?=> Http.Response )
     ( using store: Authorizations, session: Session )
     ( using Tactic[OAuth.Error] )
   :   Http.Response =
@@ -66,7 +66,7 @@ extension (issuer: Issuer)
     val redirect = issuer.redirect.or:
       abort(OAuth.Error(OAuth.Error.Reason.Misconfigured(t"the flow needs a redirect URI")))
 
-    if request.path != redirect.path then lambda(using Issuer.Context[issuer.type]())
+    if request.path != redirect.path then lambda(using Issuer.Context(issuer))
     else
       mitigate:
         case error@Path.Error(reason, path) => OAuth.Error(OAuth.Error.Reason.Other)
@@ -96,11 +96,11 @@ extension (issuer: Issuer)
             store(session) = state.copy(access = authorization)
             Http.Response(new Redirect(state.redirect.show, false))
 
-          . or(lambda(using Issuer.Context[issuer.type]()))
+          . or(lambda(using Issuer.Context(issuer)))
 
   def require[scope <: OAuth.Scope & Singleton: scala.Precise](scopes: scope*)
     ( using store: Authorizations, session: Session, request: Http.Request )
-    ( using Issuer.Context of issuer.type )
+    ( using Issuer.Context(issuer) )
     ( using Tactic[OAuth.Error] )
     ( lambda: Authorization of scope ?=> Http.Response )
   :   Http.Response =

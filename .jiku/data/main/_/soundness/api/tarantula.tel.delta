@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 01084dbca4c81dbd05c7ebe38e3c1eaa
++         The `aperture.Sessional` instance for `WebDriver` and every subtype of it, with `Self` the
++         driver's own type and `Result = Session^`. It creates the session with `POST /session` and the driver's `#capabilities`,

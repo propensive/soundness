@@ -1,0 +1,33 @@
+jiku 2 language
+
+!     detail
+!         `Issuer.Context of issuer.type` is provided by `Issuer#oauth` to the handler it wraps,
+!         and required by `Issuer#require`, so that the redirect `require` sends a user on is
+!         one the same issuer's `oauth` will handle when the user returns. It carries nothing
+!         but its `Topic` type.
+!     entry .apply   makes the context for an issuer's singleton type, as `Issuer.Context[issuer.type]()`
+!   entry #exchange   the token endpoint, to which every grant posts
+!   entry #client   the client's identifier, sent as `client_id`
+!   entry #secret   the client's secret, sent as `client_secret`, or `Unset` for a public client
+!   entry #init   the authorization endpoint a user is sent to, or `Unset` if the authorization-code flow is not used
+!   entry #redirect   the redirect URI registered for the client, or `Unset` if the authorization-code flow is not used
+!   entry #grant   posts a token request with arbitrary grant parameters and reads the `Authorization`
+!       The common step of every grant: the given `Query` of parameters is posted to
+!       `#exchange` with `client_id`, and `client_secret` where there is one. For a grant type
+!       this class has no method for, pass its parameters here.
+@ 0 15 0 1ed4070d1dc3ad0001746d5d87dd1d42
++     detail
++         `Issuer.Context of issuer.type` est fourni par `Issuer#oauth` au gestionnaire qu'il
++         enveloppe, et requis par `Issuer#require`, afin que la redirection vers laquelle `require`
++         envoie un utilisateur soit une redirection que le `oauth` du même émetteur traitera au
++         retour de l'utilisateur. Il ne porte rien d'autre que son type `Topic`.
++     entry .apply   crée le contexte pour le type singleton d'un émetteur, sous la forme `Issuer.Context[issuer.type]()`
++   entry #exchange   l'endpoint de jetons, auquel chaque autorisation envoie sa requête
++   entry #client   l'identifiant du client, envoyé comme `client_id`
++   entry #secret   le secret du client, envoyé comme `client_secret`, ou `Unset` pour un client public
++   entry #init   l'endpoint d'autorisation vers lequel un utilisateur est envoyé, ou `Unset` si le flux par code d'autorisation n'est pas utilisé
++   entry #redirect   l'URI de redirection enregistrée pour le client, ou `Unset` si le flux par code d'autorisation n'est pas utilisé
++   entry #grant   envoie une requête de jeton avec des paramètres d'autorisation arbitraires et lit l'`Authorization`
++       L'étape commune à toutes les autorisations : la `Query` de paramètres donnée est envoyée à
++       `#exchange` avec `client_id`, et `client_secret` s'il y en a un. Pour un type
++       d'autorisation pour lequel cette classe n'a pas de méthode, passez ses paramètres ici.

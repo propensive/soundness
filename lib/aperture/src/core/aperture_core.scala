@@ -52,21 +52,21 @@ extension [target](value: target)
   // target-specific — follow the mode. The handle is provided as a contextual value to the
   // block, and capture checking prevents it, or anything derived from it, from escaping.
   def open[form](using o: (target is Openable in form)^)
-  :   (Opener { val openable: o.type })^{o} =
+  :   Opener(o, value)^{o} =
 
     Opener(o, value)
 
   // Creates `value` in form `form`: `path.create[Directory]()` for an empty artifact, or
   // `path.create[Tar]() { ... }` to author its contents, committed when the scope closes.
   def create[form](using c: (target is Creatable in form)^)
-  :   (Creator { val creatable: c.type })^{c} =
+  :   Creator(c, value)^{c} =
 
     Creator(c, value)
 
   // Archives `value` in form `form`: `directory.archive[Tar]()` yields the tarball of a
   // directory tree as a value; flags, of the instance's `Operand` type, tune the archiving.
   def archive[form](using a: (target is Archivable in form)^)
-  :   (Archiver { val archivable: a.type })^{a} =
+  :   Archiver(a, value)^{a} =
 
     Archiver(a, value)
 

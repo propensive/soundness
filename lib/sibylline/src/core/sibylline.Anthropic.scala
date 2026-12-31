@@ -60,9 +60,7 @@ object Anthropic:
   given anthropicVersion: ("anthropicVersion" is Directive of Text) = identity(_)
   given anthropicBeta: ("anthropicBeta" is Directive of Text) = identity(_)
 
-  // Not a case class, and this `apply` ascribes its result: a case class's synthetic `apply`
-  // returns a type refined with each argument's singleton, and no `Sessional` instance matches
-  // a refinement of its `Self`, so `Anthropic(…).session` would not resolve at any call site.
+  // The provider for a model and a key, with the defaults for everything else.
   def apply(model: Text, key: Text): Anthropic =
     new Anthropic
       ( model, key, url"https://api.anthropic.com", t"2023-06-01", Unset, Unset, Llm.Settings(),
@@ -70,21 +68,21 @@ object Anthropic:
 
   // A named instance class rather than an anonymous given: an anonymous subclass would freshen
   // the capability types in its inferred `Result` member.
-  class Sessional
+  class Sessional[provider <: Anthropic]
     ( using online:      Online,
             backend:     Http.Backend,
             loggable:    (Http.Event is Loggable)^,
             tactic:      Tactic[Llm.Error],
             diagnostics: Diagnostics )
   extends aperture.Sessional:
-    type Self = Anthropic
+    type Self = provider
 
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
     type Result = Llm.Session
 
-    def session[result](target: Anthropic)(lambda: (session: Result^) ?=> result): result =
+    def session[result](target: provider)(lambda: (session: Result^) ?=> result): result =
       // Nothing needs tearing down when the scope ends: the Messages API is stateless per
       // request, so the session is only memory, reclaimed with the handle.
       // The dialect is built from the same tactic and HTTP capabilities the session itself
@@ -97,14 +95,15 @@ object Anthropic:
                 target.tools, target.settings, target.priming ) )
 
   given sessional
-  :   ( online:      Online,
+  :   [provider <: Anthropic]
+  =>  ( online:      Online,
         backend:     Http.Backend,
         loggable:    (Http.Event is Loggable)^,
         tactic:      Tactic[Llm.Error],
         diagnostics: Diagnostics )
-  =>  ( Sessional^{online, loggable, caps.any} ) =
+  =>  ( Sessional[provider]^{online, loggable, caps.any} ) =
 
-    Sessional()
+    Sessional[provider]()
 
   private[sibylline] object Payload:
     given encodable: Payload is Json.Encodable = Json.EncodableDerivation.derived

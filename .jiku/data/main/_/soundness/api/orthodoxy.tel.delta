@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 1 0 1267dc258418b5e205005bbaeabffae1
++         `Issuer.Context(issuer)` is provided by `Issuer#oauth` to the handler it wraps,
+
+@ 0 2 0 1e327205293337fd122e4e244cee8590
++         but its issuer, which its type names.
++     entry #issuer   the issuer whose `oauth` middleware the handler runs inside
+
+@ 0 1 0 184bd22a55cf3f231837dee6edf5e20c
++       `Issuer.Context(issuer)` in scope for `require`. A request to the redirect path
+
+@ 0 1 0 157e58541385a9db0dde504ddc6b37f1
++       (it requires an `Issuer.Context(issuer)`). `issuer.require(scopes*) { … }` runs

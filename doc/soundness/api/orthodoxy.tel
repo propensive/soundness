@@ -93,11 +93,11 @@ entry .Issuer   an OAuth 2 authorization server as one client sees it: its endpo
   refer orthodoxy.OAuth.Error
   entry .Context   evidence, in a request handler, that it runs inside one issuer's `oauth` middleware
     detail
-        `Issuer.Context of issuer.type` is provided by `Issuer#oauth` to the handler it wraps,
+        `Issuer.Context(issuer)` is provided by `Issuer#oauth` to the handler it wraps,
         and required by `Issuer#require`, so that the redirect `require` sends a user on is
         one the same issuer's `oauth` will handle when the user returns. It carries nothing
-        but its `Topic` type.
-    entry .apply   makes the context for an issuer's singleton type, as `Issuer.Context[issuer.type]()`
+        but its issuer, which its type names.
+    entry #issuer   the issuer whose `oauth` middleware the handler runs inside
   entry #exchange   the token endpoint, to which every grant posts
   entry #client   the client's identifier, sent as `client_id`
   entry #secret   the client's secret, sent as `client_secret`, or `Unset` for a public client
@@ -428,7 +428,7 @@ entry .oauth   scintillate middleware which completes the authorization-code flo
   detail
       An extension on `Issuer`, in `orthodoxy.server`. `issuer.oauth { … }` wraps a request
       handler: a request to any path but the issuer's `#redirect` runs the handler, with an
-      `Issuer.Context of issuer.type` in scope for `require`. A request to the redirect path
+      `Issuer.Context(issuer)` in scope for `require`. A request to the redirect path
       is the user returning from the issuer: its `state` parameter is checked against the
       session's `Authorizations.State`, its `code` is exchanged for an authorization (or, if
       the session holds an expired one with a refresh token, that is refreshed instead), the
@@ -468,7 +468,7 @@ entry .oauth   scintillate middleware which completes the authorization-code flo
 entry .require   scintillate middleware which sends a user without an authorization to the issuer
   detail
       An extension on `Issuer`, in `orthodoxy.server`, used inside the same issuer's `oauth`
-      (it requires an `Issuer.Context of issuer.type`). `issuer.require(scopes*) { … }` runs
+      (it requires an `Issuer.Context(issuer)`). `issuer.require(scopes*) { … }` runs
       the handler with an `Authorization of scope` in scope when the session already holds
       an authorization; otherwise it records an `Authorizations.State` for the request's path
       and responds with a redirect to `Issuer#authorizationUrl`, asking for the names of all

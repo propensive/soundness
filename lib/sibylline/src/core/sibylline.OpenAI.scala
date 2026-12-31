@@ -53,8 +53,7 @@ import urticose.*
 import vacuous.*
 
 object OpenAI:
-  // Not a case class: a case class's synthetic `apply` returns a singleton-refined type no
-  // `Sessional` instance matches, so `OpenAI(…).session` would not resolve.
+  // The provider for a model and a key, with the defaults for everything else.
   def apply(model: Text, key: Text): OpenAI =
     new OpenAI(model, key, url"https://api.openai.com/v1", Unset, Llm.Settings(), List(), List())
 
@@ -65,21 +64,21 @@ object OpenAI:
 
   // A named instance class rather than an anonymous given: an anonymous subclass would freshen
   // the capability types in its inferred `Result` member.
-  class Sessional
+  class Sessional[provider <: OpenAI]
     ( using online:      Online,
             backend:     Http.Backend,
             loggable:    (Http.Event is Loggable)^,
             tactic:      Tactic[Llm.Error],
             diagnostics: Diagnostics )
   extends aperture.Sessional:
-    type Self = OpenAI
+    type Self = provider
 
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
     type Result = Llm.Session
 
-    def session[result](target: OpenAI)(lambda: (session: Result^) ?=> result): result =
+    def session[result](target: provider)(lambda: (session: Result^) ?=> result): result =
       // As in `Anthropic.Sessional`: confinement is the fresh `Result` capability's job.
       lambda
         ( using Llm.Session
@@ -87,14 +86,15 @@ object OpenAI:
                 target.tools, target.settings, target.priming ) )
 
   given sessional
-  :   ( online:      Online,
+  :   [provider <: OpenAI]
+  =>  ( online:      Online,
         backend:     Http.Backend,
         loggable:    (Http.Event is Loggable)^,
         tactic:      Tactic[Llm.Error],
         diagnostics: Diagnostics )
-  =>  ( Sessional^{online, loggable, caps.any} ) =
+  =>  ( Sessional[provider]^{online, loggable, caps.any} ) =
 
-    Sessional()
+    Sessional[provider]()
 
   object Responses:
     // The Responses API target, distinct from Chat Completions: the same credentials and
