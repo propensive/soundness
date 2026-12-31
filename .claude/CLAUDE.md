@@ -54,10 +54,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `String.replaceAll`, or a `split` or `matches` with a pattern, links the whole of
   `java.util.regex` (94 KB); naming a `java.nio.charset.Charset` links its codecs (160 KB); a
   standard-library `Vector` is 150 KB; and taking a tuple apart with `*:` at run time links every
-  class from `Tuple1` to `Tuple22` (120 KB). `python3 etc/check-stdlib-reach.py` (run by
-  `make build`) ratchets the first three kinds of call per file in the library cores against
-  `etc/stdlib-reach-baseline.tsv` (`regex`, `charset`, `bignum`): it is the queue of what is
-  left, where the link census is the measure of what matters.
+  class from `Tuple1` to `Tuple22` (120 KB). Passing varargs on as `xs*`, from a method which is
+  not `inline`, makes a `ListView` of them, which is a standard-library `LinearSeq` and links
+  `LazyList` (90 KB); so does whatever else asks a `List` for its `.stdlib`, and matching the
+  result of one may add `Vector` and `HashMap` (400 KB in all).
+  `python3 etc/check-stdlib-reach.py` (run by `make build`) ratchets these kinds of call per
+  file in the library cores against `etc/stdlib-reach-baseline.tsv` (`regex`, `charset`,
+  `bignum`, `format` and `trie`): it is the queue of what is left, where the link census is the
+  measure of what matters.
 
 ## Platform tests
 
@@ -280,7 +284,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This repository runs CI locally and verifies signed attestations on GitHub Actions. The slow build/test work happens on the developer's machine; the GitHub `Build` check only verifies the attestation note.
 
-- The Scala compiler is the `propensive/proscala` fork, resolved from its GitHub releases — no local compiler build is required. It is pinned as `settings.scalaVersion` in `build.mill` (`<upstream>-pro-<release>`, currently `3.11.0-d6777ffb73b04f4b-pro-1.13.1`: the build of Scala's `main` line in Proscala 1.13.1), and crux (`dev.propensive:crux-mill`) reads the release directly as a Coursier repository, forcing every `org.scala-lang` artifact to it; the jars live in Coursier's cache. The first build needs network access; the cache is reused offline thereafter, including by the throwaway-worktree attest build. The pin is part of the CI input digest, so changing it needs a new attestation, and a `./mill shutdown` and `./mill clean` before the next local build.
+- The Scala compiler is the `propensive/proscala` fork, resolved from its GitHub releases — no local compiler build is required. It is pinned as `settings.scalaVersion` in `build.mill` (`<upstream>-pro-<release>`, currently `3.11.0-1290e9d4f654750c-pro-1.13.2`: the build of Scala's `main` line in Proscala 1.13.2), and crux (`dev.propensive:crux-mill`) reads the release directly as a Coursier repository, forcing every `org.scala-lang` artifact to it; the jars live in Coursier's cache. The first build needs network access; the cache is reused offline thereafter, including by the throwaway-worktree attest build. The pin is part of the CI input digest, so changing it needs a new attestation, and a `./mill shutdown` and `./mill clean` before the next local build.
 - The CI input set is controlled by `etc/ci/inputs` (a list of exclusions, in the syntax of a `.dockerignore`): everything *not* excluded there is part of the input digest. Anything inside it changes the input digest.
 - `make attest` does a full, from-scratch build and runs the test suite in a throwaway git worktree checked out at HEAD (clean build cache every time; the committed tree, not the working tree). On success, it computes the input digest, signs it with SSH (`ssh-keygen -Y sign`), and attaches a JSON envelope (in-toto Statement v1 + signature) as a git note in `refs/notes/ci-attestation`. Set `SOUNDNESS_CI_SKIP_BUILD=1` to skip the build when you know the inputs are unchanged.
 - The note is keyed by HEAD's **filtered tree** (`etc/ci/compute-filtered-tree.sh`: the commit's tree with every path removed which `etc/ci/inputs` excludes), not by the commit SHA. An attestation therefore depends only on the relevant content and survives squash, rebase and amend when the input set is unchanged; `verify-attest.sh` recomputes the filtered tree and looks the note up by it, falling back to a commit-keyed note for attestations made under the old scheme. The catch: squash-merging a branch that is *behind* `main` produces a tree nobody built, which has no attestation and fails the `Build` check on `main` — rebase onto `origin/main` before merging.

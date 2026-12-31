@@ -33,7 +33,7 @@
 package parasite
 
 import java.lang as jl
-import java.util.concurrent.atomic as juca
+import java.util.concurrent as juc, juc.atomic as juca
 
 import scala.annotation.*
 import scala.caps
@@ -69,6 +69,10 @@ object Monitor:
       ( "this starts a task, or waits for one, and every task has a supervisor: call it " +
         "inside a `supervise` block, or inside another task" )
 
+  // The children of a monitor which has had two at once.
+  private[parasite] final class Workers:
+    val map: juc.ConcurrentHashMap[Worker^{}, java.lang.Boolean] = juc.ConcurrentHashMap()
+
 sealed trait Monitor extends Resultant, anticipation.Durable:
   self: Monitor^ =>
   val promise: Promise[Result]
@@ -89,28 +93,48 @@ sealed trait Monitor extends Resultant, anticipation.Durable:
   // {any}". That is the same compiler divergence the casts below already work around, one level
   // deeper, and it is not something the wrapper can launder. Everything else in parasite is
   // migrated; this waits on capture checking, not on this API.
-  protected[parasite] val workersRef
-  :   juca.AtomicReference[scala.collection.immutable.Set[Worker^{}]] =
+  //
+  // Most monitors have no child, or one at a time, which is held by itself. A set is made when a
+  // second comes before the first has gone, and is then kept. It is the JDK's concurrent one and
+  // not an immutable `Set`, whose hash trie would be linked into every Scala.js program with a
+  // task in it (#2815); and it takes a child away in constant time, however many there are.
+  protected[parasite] val workersRef: juca.AtomicReference[Worker^{} | Monitor.Workers | Null] =
+    juca.AtomicReference[Worker^{} | Monitor.Workers | Null](null)
 
-    juca.AtomicReference[scala.collection.immutable.Set[Worker^{}]](
-      scala.collection.immutable.Set())
-
-  protected[parasite] def workers: scala.collection.immutable.Set[Worker^{}] =
-    workersRef.get().nn
+  protected[parasite] def eachWorker(lambda: Worker^{} => Unit): Unit = workersRef.get() match
+    case null                     => ()
+    case worker: Worker           => lambda(worker)
+    case workers: Monitor.Workers => workers.map.forEach: (worker, _) => lambda(worker.nn)
 
   protected[parasite] def addWorker(worker: Worker^): Unit =
     // [registry-lifetime] worker stored in supervision workers set
     val worker0: Worker^{} = caps.unsafe.unsafeAssumePure(worker)
 
-    workersRef.updateAndGet: value =>
-      value.nn.incl(worker0)
+    @tailrec
+    def recur(): Unit = workersRef.get() match
+      case null =>
+        if !workersRef.compareAndSet(null, worker0) then recur()
+
+      case only: Worker =>
+        val workers = Monitor.Workers()
+        workers.map.put(only, java.lang.Boolean.TRUE)
+        workers.map.put(worker0, java.lang.Boolean.TRUE)
+        // This fails if the only child has gone in the meantime.
+        if !workersRef.compareAndSet(only, workers) then recur()
+
+      case workers: Monitor.Workers =>
+        workers.map.put(worker0, java.lang.Boolean.TRUE)
+
+    recur()
 
   protected[parasite] def remove(monitor: Worker^): Unit =
     // [registry-lifetime] worker removed from supervision workers set
     val monitor0: Worker^{} = caps.unsafe.unsafeAssumePure(monitor)
 
-    workersRef.updateAndGet: value =>
-      value.nn.excl(monitor0)
+    // If the reference is no longer to the child alone, then it is to a set, which has it.
+    if !workersRef.compareAndSet(monitor0, null) then workersRef.get() match
+      case workers: Monitor.Workers => workers.map.remove(monitor0)
+      case _                        => ()
 
   def name: Optional[Name[Async]]
   def chain: List[Codepoint]
@@ -121,7 +145,7 @@ sealed trait Monitor extends Resultant, anticipation.Durable:
   // Applies a probate's policy to each live child of this scope. A daemon is never waited for:
   // it is cancelled, whatever the policy.
   def delegate(lambda: Monitor^ => Unit): Unit =
-    workers.each: child => if child.daemon then child.cancel() else lambda(child)
+    eachWorker: child => if child.daemon then child.cancel() else lambda(child)
 
   def ready: Boolean = promise.ready
   def cancel(): Unit
@@ -380,7 +404,7 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
           case state                                => state
 
         . match
-          case Cancelled => workers.each: child => if child.daemon then child.cancel()
+          case Cancelled => eachWorker: child => if child.daemon then child.cancel()
           case _         => ()
 
       case error: Throwable =>

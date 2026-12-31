@@ -405,7 +405,9 @@ object Css:
       quantity => t"${Css.number(quantity.value*scale)}$unit"
 
     private def hex(red: Int, green: Int, blue: Int): Text =
-      def channel(value: Int): Text = String.format("%02x", value.max(0).min(255)).nn.tt
+      def channel(value: Int): Text =
+        Integer.toHexString(value.max(0).min(255) | 0x100).nn.substring(1).nn.tt
+
       t"#${channel(red)}${channel(green)}${channel(blue)}"
 
   trait Convertible extends Typeclass, Topical:

@@ -476,11 +476,7 @@ object Http:
         // The token as one `String` straight off the buffer, not a `Data` copied out of it
         // and then a `String` copied out of that.
         cursor.slice(start, cursor.mark): (bytes, offset, length) =>
-          jl.String
-            ( Universal.cast[scala.Array[Byte]](bytes), offset, length,
-              java.nio.charset.StandardCharsets.US_ASCII )
-
-          . nn.tt
+          Strings.ascii(Universal.cast[scala.Array[Byte]](bytes), offset, length).tt
 
       val lineLimit = cursor.position.n0 + maxRequestLine
 

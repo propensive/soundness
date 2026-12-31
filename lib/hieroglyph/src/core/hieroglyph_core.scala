@@ -94,7 +94,7 @@ extension (char: Char)
 
 package charsets:
   given utf8Charset: (sanitizer: TextSanitizer) => (Charset) =
-    Charset(Encoding.codec("UTF-8".tt))
+    Charset(Encoding.Utf8)
 
   given utf16Charset: (sanitizer: TextSanitizer) => (Charset) =
     Charset(Encoding.codec("UTF-16".tt))
@@ -106,20 +106,21 @@ package charsets:
     Charset(Encoding.codec("UTF-16BE".tt))
 
   given asciiCharset: (sanitizer: TextSanitizer) => (Charset) =
-    Charset(Encoding.codec("ASCII".tt))
+    Charset(Encoding.Ascii)
 
   given iso88591Charset: (sanitizer: TextSanitizer) => (Charset) =
-    Charset(Encoding.codec("ISO-8859-1".tt))
+    Charset(Encoding.Latin1)
 
 package codepages:
   // One instance of each under the default sanitizer, which `sanitized` returns unchanged, so
-  // the usual case allocates nothing when a codepage is summoned.
-  private val utf8: Codepage = Codepage(Encoding.codec("UTF-8".tt))
-  private val utf16: Codepage = Codepage(Encoding.codec("UTF-16".tt))
-  private val utf16Le: Codepage = Codepage(Encoding.codec("UTF-16LE".tt))
-  private val utf16Be: Codepage = Codepage(Encoding.codec("UTF-16BE".tt))
-  private val ascii: Codepage = Codepage(Encoding.codec("ASCII".tt))
-  private val iso88591: Codepage = Codepage(Encoding.codec("ISO-8859-1".tt))
+  // the usual case allocates nothing when a codepage is summoned. Each is lazy, so that a program
+  // links the encodings it names, and not all of these for the sake of one (#2815).
+  private lazy val utf8: Codepage = Codepage(Encoding.Utf8)
+  private lazy val utf16: Codepage = Codepage(Encoding.codec("UTF-16".tt))
+  private lazy val utf16Le: Codepage = Codepage(Encoding.codec("UTF-16LE".tt))
+  private lazy val utf16Be: Codepage = Codepage(Encoding.codec("UTF-16BE".tt))
+  private lazy val ascii: Codepage = Codepage(Encoding.Ascii)
+  private lazy val iso88591: Codepage = Codepage(Encoding.Latin1)
 
   given utf8Codepage: (sanitizer: Encoding.Sanitizer) => Codepage = utf8.sanitized(sanitizer)
   given utf16Codepage: (sanitizer: Encoding.Sanitizer) => Codepage = utf16.sanitized(sanitizer)

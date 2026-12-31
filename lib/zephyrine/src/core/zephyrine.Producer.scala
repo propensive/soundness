@@ -247,51 +247,63 @@ object Producer:
   final class Utf8Sink(lending: Lending[Data], block: Int) extends Producer[Text]:
     type Operand = Char
 
-    // Encoding goes through the JDK's UTF-8 `CharsetEncoder`, whose ASCII path is vectorized:
-    // characters are inflated into a reused scratch `CharBuffer` and encoded into the byte block,
-    // which is a heap `ByteBuffer` (a Java object the checker does not track, reached only through
-    // this producer), materialized by copying its filled prefix. The encoder keeps a trailing high
-    // surrogate between calls, and a malformed pair encodes as U+FFFD, as `String.getBytes` would.
-    private val encoder: java.nio.charset.CharsetEncoder =
-      java.nio.charset.StandardCharsets.UTF_8.nn.newEncoder().nn
-      . onMalformedInput(java.nio.charset.CodingErrorAction.REPLACE).nn
-      . onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPLACE).nn
+    // Encoding goes through the platform's UTF-8 encoder, which on the JVM is the JDK's, whose
+    // ASCII path is vectorized: characters are inflated into a reused scratch array and encoded
+    // into the byte block, materialized by copying its filled prefix. The encoder leaves a
+    // trailing high surrogate unread between calls, and a malformed pair is written as `?`, as
+    // `String.getBytes` would.
+    private val encoder: Transcription.Encoder = Encoding.Utf8.encoding()
 
     // The byte block and the char scratch are leased from the shared `Blockpool` and offered
     // back at `finish`, so a sink allocates nothing of its own once the pool is warm.
-    private val current: java.nio.ByteBuffer =
+    private val current: scala.Array[Byte]^ =
       Blockpool.poll(bytesClass, block) match
-        case null   => java.nio.ByteBuffer.allocate(block).nn
-        case pooled => java.nio.ByteBuffer.wrap(Universal.cast[scala.Array[Byte]](pooled)).nn
+        case null   => new scala.Array[Byte](block)
+        // [transfer] the pool's array, which is this sink's alone until `finish`
+        case pooled => Universal.cast[scala.Array[Byte]](pooled)
 
-    // The scratch is a raw array with its own fill count — a `CharBuffer`'s position bookkeeping
-    // per `put` measured as most of the sink's cost — wrapped only when a whole block is encoded.
-    private val scratch: scala.Array[Char] =
+    private var index: Int = 0
+
+    // The scratch is a raw array with its own fill count: a `CharBuffer`'s position bookkeeping
+    // per `put` measured as most of the sink's cost.
+    private val scratch: scala.Array[Char]^ =
       Blockpool.poll(charsClass, block) match
         case null   => new scala.Array[Char](block)
+        // [transfer] the pool's array, which is this sink's alone until `finish`
         case pooled => Universal.cast[scala.Array[Char]](pooled)
 
-    private val scratchView: java.nio.CharBuffer = java.nio.CharBuffer.wrap(scratch).nn
     private var filled: Int = 0
 
     private update def publish(): Unit =
-      if current.position() > 0 then
-        Region.over[Data, Unit](current.array().nn, 0, current.position())(lending)
-        current.clear()
+      if index > 0 then
+        Region.over[Data, Unit](current, 0, index)(lending)
+        index = 0
 
     // Encodes the scratch, publishing the block each time it fills; a trailing high surrogate is
     // moved to the front of the scratch for the next call to complete.
     private update def drain(endOfInput: Boolean): Unit =
-      val input = java.nio.CharBuffer.wrap(scratch, 0, filled).nn
-      var result = encoder.encode(input, current, endOfInput).nn
+      @scala.annotation.tailrec
+      def recur(read: Int): Int =
+        val step = encoder.encode(scratch, read, filled, current, index, block, endOfInput)
+        index = step.written
 
-      while result.isOverflow do
-        publish()
-        result = encoder.encode(input, current, endOfInput).nn
+        if step.status == Transcoding.Underflow then step.read
+        else if step.status == Transcoding.Overflow then
+          publish()
+          recur(step.read)
+        else
+          byte('?')
+          recur(step.read + step.status)
 
-      val remaining = input.remaining()
-      if remaining > 0 then System.arraycopy(scratch, filled - remaining, scratch, 0, remaining)
+      val read = recur(0)
+      val remaining = filled - read
+      if remaining > 0 then System.arraycopy(scratch, read, scratch, 0, remaining)
       filled = remaining
+
+    private update def byte(value: Int): Unit =
+      if index == block then publish()
+      current(index) = value.toByte
+      index += 1
 
     update def put(source: Text): Unit = put(source, Prim, source.s.length)
 
@@ -313,21 +325,15 @@ object Producer:
 
     update def push(operand: Char): Unit =
       if filled == scratch.length then drain(false)
-      scratchView.put(filled, operand)
+      scratch(filled) = operand
       filled += 1
 
     update def finish(): Unit =
       drain(true)
-      var result = encoder.flush(current).nn
-
-      while result.isOverflow do
-        publish()
-        result = encoder.flush(current).nn
-
       filled = 0
-      encoder.reset()
       publish()
-      Blockpool.offer(bytesClass, block, current.array().nn)
+      // [transfer] both arrays go back to the pool, and are not used again
+      Blockpool.offer(bytesClass, block, Universal.cast[AnyRef](current))
       Blockpool.offer(charsClass, block, Universal.cast[AnyRef](scratch))
 
   object Utf8Writer:
@@ -353,7 +359,8 @@ object Producer:
 
       List.iterator(entities).foreach: entity =>
         codes(entity(0)) = (index + 1).toByte
-        data.write(entity(1).getBytes(java.nio.charset.StandardCharsets.US_ASCII).nn)
+        // [java-boundary] read by the stream
+        data.write(Array.unsafeJvm(Strings.asciiBytes(entity(1))))
         offsets(index + 1) = data.size
         index += 1
 
@@ -497,9 +504,10 @@ object Producer:
 
         if cached != null && same then Universal.cast[scala.Array[Byte]](cached)
         else
-          val fresh = text.getBytes(java.nio.charset.StandardCharsets.UTF_8).nn
+          // [java-boundary] the cache holds a raw array, which is only read
+          val fresh = Array.unsafeJvm(Strings.utf8Bytes(text))
           names(slot) = text
-          names(slot + 1) = fresh
+          names(slot + 1) = Universal.cast[AnyRef](fresh)
           fresh
 
       bytes(encoded, 0, encoded.length)

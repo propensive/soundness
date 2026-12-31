@@ -32,8 +32,6 @@
                                                                                                   */
 package gastronomy
 
-import java.nio.charset.StandardCharsets
-
 import scala.reflect.Selectable.reflectiveSelectable
 import scala.{caps, math}
 
@@ -486,7 +484,7 @@ object Blake3:
     ( using tuning: Tuning )
   :   Array[Byte]^{} =
 
-    val ctxBytes = Array.unsafeFrozen(context.s.getBytes(StandardCharsets.UTF_8).nn)
+    val ctxBytes = Strings.utf8Bytes(context.s)
     val ctxHasher: Hasher^ = Hasher(Iv, DeriveKeyContext, false)
     ctxHasher.update(ctxBytes)
 

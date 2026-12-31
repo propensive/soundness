@@ -32,8 +32,6 @@
                                                                                                   */
 package gossamer
 
-import java.nio.charset.StandardCharsets
-
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
 import scala.quoted.{Expr, Quotes}
@@ -202,7 +200,7 @@ object internal:
 
       given showable: Ascii is Showable =
         // Read-only use of the underlying JVM array: the `String` constructor copies.
-        ascii => String(Universal.cast[scala.Array[Byte]](ascii), StandardCharsets.US_ASCII).nn.tt
+        ascii => Strings.ascii(Universal.cast[scala.Array[Byte]](ascii)).tt
 
       // `Ascii` erases to an array of bytes, so without an instance it renders as an array of
       // numbers, and its `Showable` produces bare text, indistinguishable from a `Text`. The
@@ -245,7 +243,7 @@ object internal:
         def length(ascii: Ascii): Int = Universal.cast[scala.Array[Byte]](ascii).length
 
         def text(ascii: Ascii): Text =
-          String(Universal.cast[scala.Array[Byte]](ascii), StandardCharsets.US_ASCII).nn.tt
+          Strings.ascii(Universal.cast[scala.Array[Byte]](ascii)).tt
 
         def access(ascii: Ascii, index: Ordinal): Byte =
           ascii.readUnchecked(index.n0)

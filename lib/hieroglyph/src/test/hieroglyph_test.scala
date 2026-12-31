@@ -200,7 +200,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
         import textSanitizers.strictSanitizer
         given Codepage = enc"UTF-8".encoder
         capture[Charset.Error](charsets.utf8Charset.decoded(Array.from(t"café".in[Data].stdlib.dropRight(1))))
-      . assert(_ == Charset.Error(4, enc"UTF-8"))
+      . assert(_ == Charset.Error(3, enc"UTF-8"))
 
     suite(m"Accruing decode errors"):
       val badUtf8 = Data(45, -62, 49, 48)
@@ -319,6 +319,27 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
         val chunks = Chain.from(astral.s.grouped(3).map(_.tt))
         charsets.utf8Charset.decoded(joined(codepages.utf8Codepage.encoded(chunks)))
       . assert(_ == astral)
+
+      test(m"an encoding which has only the platform's codec is encoded and decoded in chunks"):
+        import textSanitizers.skipSanitizer
+        val chunks = Chain.from(astral.s.grouped(3).map(_.tt))
+        val data = joined(codepages.utf16Codepage.encoded(chunks))
+        charsets.utf16Charset.decoded(Chain.from(data.stdlib.grouped(5).map(Array.from(_)))).join
+      . assert(_ == astral)
+
+      test(m"a text of more than one block is encoded and decoded whole"):
+        import textSanitizers.skipSanitizer
+        val long = t"x$astral"*700
+        val data = joined(codepages.utf8Codepage.encoded(Chain(long)))
+        (data.length, charsets.utf8Charset.decoded(Chain(data)).join == long)
+      . assert(_ == ((t"x$astral"*700).s.getBytes("UTF-8").nn.length, true))
+
+      test(m"a decoding error's position counts the bytes of every block before it"):
+        import textSanitizers.strictSanitizer
+        val whole = codepages.utf8Codepage.encoded(t"\u00e9"*3001)
+        val chunks = Chain(Data('x'.toByte), whole, Data(-1.toByte))
+        capture[Charset.Error](charsets.utf8Charset.decoded(chunks).join)
+      . assert(_ == Charset.Error(6003, enc"UTF-8"))
 
       test(m"an empty chain encodes to no data"):
         joined(codepages.utf8Codepage.encoded(Chain())).to[List]

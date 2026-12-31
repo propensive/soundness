@@ -3007,13 +3007,11 @@ object Json extends Json1, Dynamic:
     ( using Tactic[Parse.Error], PositionTracking, NumberMode, Json.Tuning )
   :   Json =
 
-    summon[PositionTracking] match
-      case PositionTracking.On =>
-        val (ast, index) = Json.Ast.parseTracked(input)
-        new Json(ast, index)
-
-      case PositionTracking.Off =>
-        Json(Json.Ast.parse(input))
+    if summon[PositionTracking].enabled then
+      val (ast, index) = Json.Ast.parseTracked(input)
+      new Json(ast, index)
+    else
+      Json(Json.Ast.parse(input))
 
   // As above, of a document which is all in memory: the one which may be read in parts,
   // where its positions are not recorded.
@@ -3025,13 +3023,11 @@ object Json extends Json1, Dynamic:
             parallelism: Json.Parallelism^ )
   :   Json =
 
-    tracking match
-      case PositionTracking.On =>
-        val (ast, index) = Json.Ast.parseTracked(input)
-        new Json(ast, index)
-
-      case PositionTracking.Off =>
-        Json(Json.Ast.parse(input))
+    if tracking.enabled then
+      val (ast, index) = Json.Ast.parseTracked(input)
+      new Json(ast, index)
+    else
+      Json(Json.Ast.parse(input))
 
   // As above, but pulling from a demand-aware stream rather than a chunk
   // iterator.
@@ -3039,13 +3035,11 @@ object Json extends Json1, Dynamic:
     ( using Tactic[Parse.Error], PositionTracking, NumberMode, Json.Tuning )
   :   Json =
 
-    summon[PositionTracking] match
-      case PositionTracking.On =>
-        val (ast, index) = Json.Ast.parseTracked(input)
-        new Json(ast, index)
-
-      case PositionTracking.Off =>
-        Json(Json.Ast.parse(input))
+    if summon[PositionTracking].enabled then
+      val (ast, index) = Json.Ast.parseTracked(input)
+      new Json(ast, index)
+    else
+      Json(Json.Ast.parse(input))
 
   // Direct-parsing counterpart of `readJson`: drives a `Json.Parsable`
   // instance over the input through a `Json.Reader`, so no AST is built for
@@ -3065,7 +3059,7 @@ object Json extends Json1, Dynamic:
     val parser = Parser.pool.take()
 
     try
-      parser.tracking = tracking == PositionTracking.On
+      parser.tracking = tracking.enabled
       parser.resetIterator(input)
       parser.holes = false
       parser.numberMode = mode
@@ -3089,7 +3083,7 @@ object Json extends Json1, Dynamic:
   :   value =
 
     Parser.pool.lend: parser =>
-      parser.tracking = tracking == PositionTracking.On
+      parser.tracking = tracking.enabled
       parser.resetData(input)
       parser.holes = false
       parser.numberMode = mode
@@ -3112,7 +3106,7 @@ object Json extends Json1, Dynamic:
     val parser = Parser.pool.take()
 
     try
-      parser.tracking = tracking == PositionTracking.On
+      parser.tracking = tracking.enabled
       parser.resetStream(input)
       parser.holes = false
       parser.numberMode = mode
@@ -3594,9 +3588,7 @@ object Json extends Json1, Dynamic:
         if gathers then readJson(parallelism.gather(stream)) else readJson(stream)
 
       // A document whose positions are recorded is read by one parser.
-      private def gathers: Boolean = tracking match
-        case PositionTracking.On  => false
-        case PositionTracking.Off => parallelism.divides
+      private def gathers: Boolean = !tracking.enabled && parallelism.divides
 
   // `Data` which is all in memory is read where it is, and not as a stream of one block: the
   // `Readable.dataData` precedent. Concrete in `Data`, so it is chosen before the pipeline

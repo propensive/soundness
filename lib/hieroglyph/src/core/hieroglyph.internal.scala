@@ -77,7 +77,12 @@ object internal:
 
         val name = context.parts.head.toLowerCase.nn
 
-        if encoding.charset.canEncode then '{Encoding.codec(${Term(name)}.tt)}
+        if encoding.charset == java.nio.charset.StandardCharsets.UTF_8 then '{Encoding.Utf8}
+        else if encoding.charset == java.nio.charset.StandardCharsets.US_ASCII
+        then '{Encoding.Ascii}
+        else if encoding.charset == java.nio.charset.StandardCharsets.ISO_8859_1
+        then '{Encoding.Latin1}
+        else if encoding.charset.canEncode then '{Encoding.codec(${Term(name)}.tt)}
         else '{Encoding.decodeOnlyCodec(${Term(name)}.tt)}
 
   def char(context: Term of StringContext): Macro[Char | Text] =

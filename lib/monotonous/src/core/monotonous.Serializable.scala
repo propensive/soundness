@@ -32,8 +32,6 @@
                                                                                                   */
 package monotonous
 
-import java.nio.charset.StandardCharsets
-
 import scala.caps
 
 import anticipation.*
@@ -70,7 +68,7 @@ object Serializable:
         // Every alphabet character is ASCII, so decoding the output as Latin-1
         // yields identical text while letting the JVM adopt the byte array as the
         // compact-string backing directly, with no validating charset scan.
-        String(Array.unsafeJvm(out), StandardCharsets.ISO_8859_1).tt
+        Strings.latin1(Array.unsafeJvm(out)).tt
 
       // Hex: each byte is a self-contained group of two characters, so there is no bit carry
       // and never any padding. Both characters of each byte value are packed into one `Short`

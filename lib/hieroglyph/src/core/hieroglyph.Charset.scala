@@ -32,7 +32,7 @@
                                                                                                   */
 package hieroglyph
 
-import java.nio as jn, jn.charset as jnc
+import java.nio.charset as jnc
 
 import scala.language.experimental.pureFunctions
 
@@ -68,51 +68,60 @@ class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer):
 
   def decoded(bytes: Data): Text = decoded(bytes, false)
 
+  private inline val block = 4096
+
   def decoded(stream: Chain[Data]): Chain[Text] =
-    val decoder = encoding.charset.newDecoder().nn
-    val out = jn.CharBuffer.allocate(4096).nn
-    val in = jn.ByteBuffer.allocate(4096).nn
+    val decoder = encoding.decoding()
 
-    // The stream stays `Data` (pure): mapping it to mutable arrays up front
-    // would give every element a reach capability that leaks into `recur`. The
-    // JVM view is taken at the single `put` site, which only reads from it.
-    def recur(todo: Chain[Data], offset: Int = 0, total: Int = 0): Chain[Text] =
-      val count = in.remaining
+    // Each round decodes at most `block` bytes: straight from the stream's own data, unless the
+    // round before left the bytes of an incomplete character, `held`, which must go before them.
+    // `total` counts the bytes which came before those of this round.
+    def recur(todo: Chain[Data], offset: Int, total: Int, held: Data): Chain[Text] =
+      // The stream is taken apart once for each round: what is left of its first block is how
+      // far a full round would go.
+      val head: Data = todo match
+        case head #:: _ => head
+        case _          => Data()
 
-      // The stream is taken apart once for each buffer-load: what is left of its first block
-      // is how far a full read of the buffer would go.
-      val left: Optional[Int] = todo match
-        case head #:: _ =>
-          in.put(Array.unsafeJvm(head), offset, in.remaining.min(head.length - offset))
-          head.length - offset
+      val left = head.length - offset
+      val taken = left.min(block - held.length)
+      val direct = held.length == 0
+      val size = held.length + taken
 
-        case _ =>
-          Unset
+      // [java-boundary] read by the decoder and the copies, and not kept
+      val in: scala.Array[Byte] = if direct then Array.unsafeJvm(head) else
+        val in = java.util.Arrays.copyOf(Array.unsafeJvm(held), size).nn
+        System.arraycopy(Array.unsafeJvm(head), offset, in, held.length, taken)
+        in
 
-      in.flip()
+      val start = if direct then offset else 0
+      val end = start + size
 
-      def decode(): jnc.CoderResult =
-        val result = decoder.decode(in, out, todo.nil).nn
+      // No byte makes more than one character.
+      val out = new scala.Array[Char](size.max(2))
 
-        if !result.isMalformed then result else
-          sanitizer.sanitize(total + in.position, encoding).let(out.put(_))
-          in.position(in.position + result.length)
-          decode()
+      def decode(read: Int, written: Int): Transcoding.Step =
+        val step = decoder.decode(in, read, end, out, written, out.length, todo.nil)
 
-      val status = decode()
-      val text = Universal.toString(out.flip().nn).tt
-      in.compact()
-      out.clear()
+        if step.status <= 0 then step else
+          val next =
+            sanitizer.sanitize(total + step.read - start, encoding).lay(step.written): char =>
+              out(step.written) = char
+              step.written + 1
 
-      def continue =
-        if todo.nil && !status.isOverflow then Chain()
-        else todo match
-          case _ #:: rest if left.lay(false)(count >= _) =>
-            recur(rest, 0, total + left.or(0))
+          decode(step.read + step.status, next)
 
-          case _ =>
-            recur(todo, offset + count, total + count)
+      val step = decode(start, 0)
+      val text = String(out, 0, step.written).tt
+      val rest: Data = Array.unsafeFrozen(java.util.Arrays.copyOfRange(in, step.read, end).nn)
+      val total2 = total + step.read - start
+      val finished = step.status == Transcoding.Underflow
+
+      def continue = todo match
+        case _ #:: more => if taken == left then recur(more, 0, total2, rest)
+                           else recur(todo, offset + taken, total2, rest)
+        case _          => if finished then Chain() else recur(todo, 0, total2, rest)
 
       if text.nil then continue else text #:: continue
 
-    recur(stream)
+    recur(stream, 0, 0, Data())

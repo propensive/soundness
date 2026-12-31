@@ -33,7 +33,6 @@
 package hallucination
 
 import java.io as ji
-import java.nio.charset.StandardCharsets
 
 import scala.collection.mutable as scm
 import scala.math
@@ -359,10 +358,10 @@ private[hallucination] object PngCodec:
     // stream has), and `OutputStream.write` only reads the array it is given.
     def chunk(chunkType: String, body: Data): Unit =
       writeInt(output, body.length)
-      val typeBytes = chunkType.getBytes(StandardCharsets.UTF_8).nn
-      output.write(typeBytes)
+      val typeBytes = Strings.utf8Bytes(chunkType)
+      output.write(Array.unsafeJvm(typeBytes))
       output.write(Array.unsafeJvm(body))
-      writeInt(output, corpuscular.Crc32.checksum(Array.unsafeFrozen(typeBytes), body))
+      writeInt(output, corpuscular.Crc32.checksum(typeBytes, body))
 
     val header = Array.allocate[Byte](13)
     header(0) = (width >> 24).toByte

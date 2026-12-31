@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 3 0 082000432b3679490b8bbcd59f76a5ce
+
+@ 0 1 0 0bb5312d122a777e046f571e63886af3
++       `LineSeparation.byteLines(policy, encoding)` builds a `Duct[Data, Array[Text]^{}]` which
+
+@ 0 1 0 0321a5edc34c72f606b8f7883e776c02
++       once it has checked the encoding with `Encoding#transparent`, and must not be used with an

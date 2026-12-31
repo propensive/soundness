@@ -154,10 +154,10 @@ extension (consume stream: (Stream[Data] over Credit)^)
     ( using decoder: Charset, lineSeparation: LineSeparation, buffering: Buffering )
   :   (Stream[Array[Text]^{}] over Credit)^ =
 
-    val charset = decoder.encoding.charset
+    val encoding = decoder.encoding
 
-    if LineSeparation.asciiTransparent(charset)
-    then stream.viaDuct(LineSeparation.byteLines(lineSeparation, charset))
+    if encoding.transparent
+    then stream.viaDuct(LineSeparation.byteLines(lineSeparation, encoding))
     else stream.via(decoder).delineate
 
 extension (consume stream: (Stream[Data] over Credit)^)

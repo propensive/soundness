@@ -45,8 +45,6 @@ import vacuous.*
 // without validation.
 @unexported
 object Utf8:
-  private val Latin1: java.nio.charset.Charset = java.nio.charset.StandardCharsets.ISO_8859_1.nn
-
   // `point`'s two failure results, both negative so a single sign test separates them from
   // any code point.
   inline val Malformed  = -1
@@ -122,14 +120,14 @@ object Utf8:
   // The text of the bytes `[offset, offset + length)`, which the caller knows to be ASCII
   // (a scan that has already seen every byte): one copy, no validation.
   inline def ascii(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
-    jl.String(bytes, offset, length, Latin1).tt
+    Strings.latin1(bytes, offset, length).tt
 
   // The text of the bytes `[offset, offset + length)`, or `Unset` if they are not valid UTF-8.
   def decode(bytes: scala.Array[Byte], offset: Int, length: Int): Optional[Text] =
     val end = offset + length
     val prefix = asciiEnd(bytes, offset, end)
 
-    if prefix == end then jl.String(bytes, offset, length, Latin1).tt
+    if prefix == end then Strings.latin1(bytes, offset, length).tt
     else
       // A sequence of n bytes yields at most n/2 chars, so the byte length bounds the char
       // length; the ASCII prefix is widened straight in.
@@ -154,7 +152,7 @@ object Utf8:
     val prefix = asciiEnd(bytes, offset, end)
 
     if prefix == end then
-      target.append(jl.String(bytes, offset, length, Latin1))
+      target.append(Strings.latin1(bytes, offset, length))
       true
     else
       val chars = new scala.Array[Char](length)

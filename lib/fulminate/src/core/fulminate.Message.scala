@@ -68,6 +68,23 @@ object Message:
   // `Message is Transcribable to carrier` — letting `Loggable.fanOut` log a bare `Message`.
   given communicable: Message is Communicable = identity(_)
 
+  // A message made of its texts, joined by null characters, and of the messages between them:
+  // what `m""` expands to, and nothing else should call. Each is a small call and not the
+  // making of two lists, and those for no message, one and two need no list at all.
+  private def pieces(joined: String, end: Int, done: List[Text]): List[Text] =
+    val index = joined.lastIndexOf('\u0000', end - 1)
+    val piece = joined.substring(index + 1, end).nn.tt
+    if index < 0 then piece :: done else pieces(joined, index, piece :: done)
+
+  def joined(text: String, messages: List[Message]): Message =
+    Message(pieces(text, text.length, Nil), messages)
+
+  def joined(text: String): Message = joined(text, Nil)
+  def joined(text: String, one: Message): Message = joined(text, one :: Nil)
+
+  def joined(text: String, one: Message, two: Message): Message =
+    joined(text, one :: two :: Nil)
+
   // The accumulator is `sci.List` internally: inline proxies are judged by their underlying
   // type, so an opaque-typed accumulator dealiases mid-expansion and fails to recombine.
   transparent inline def apply[tuple <: Tuple]

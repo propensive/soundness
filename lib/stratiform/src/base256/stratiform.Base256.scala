@@ -97,7 +97,7 @@ object Base256:
       val c = alphabet.readUnchecked(i)
 
       if c.toInt % 256 != i then
-        val hex = String.format("%04X", Integer.valueOf(c.toInt))
+        val hex = fourDigits(c.toInt)
         sys.error(s"BASE-256 alphabet[$i] = U+$hex (mod 256 = ${c.toInt % 256}, expected $i)")
 
       i += 1
@@ -169,11 +169,17 @@ object Base256:
 
     Array.freeze(out)
 
+  // A code point in hexadecimal, of four digits at least. `String.format` would link its
+  // formatter into every Scala.js program which reads TEL (#2815).
+  private def fourDigits(codepoint: Int): String =
+    val digits = Integer.toHexString(codepoint).nn.toUpperCase.nn
+    "0000".substring(digits.length.min(4)).nn+digits
+
   // A character outside the alphabet: its zero-based code-point index in
   // the input, and its code point.
   case class Offender(position: Int, codepoint: Int):
     def render: Text =
-      val cp = String.format("U+%04X", Integer.valueOf(codepoint)).nn
+      val cp = "U+"+fourDigits(codepoint)
       Text(s"`${new String(Character.toChars(codepoint))}` ($cp) at position $position")
 
   // Base256Error → Base256.Error

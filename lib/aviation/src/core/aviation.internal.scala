@@ -289,14 +289,17 @@ object internal:
   private val monthNames: List[String] =
     List("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
+  // The two patterns are lazy because only the interpolators match against them, as the compiler
+  // runs: a program which has them made when this object is links `java.util.regex` (#2815).
+  //
   // Canonical ISO 8601: a four-digit year, then optional `-MM`, optional `-DD`, optional
   // `THH:MM` with optional `:SS` and fractional seconds, and an optional `Z`/offset zone.
-  private val IsoPattern =
+  private lazy val IsoPattern =
     ("""(\d{4})(?:-(\d{2})(?:-(\d{2})(?:[T ](\d{2}):(\d{2})""" +
       """(?::(\d{2})(?:[.,](\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2}|[+-]\d{2})?)?)?)?""").r
 
   // RFC 1123, e.g. `Tue, 17 Jun 2024 14:30:45 GMT`.
-  private val RfcPattern =
+  private lazy val RfcPattern =
     ("""(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\d{2}) """ +
       """(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) """ +
       """(\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT""").r
@@ -420,21 +423,50 @@ object internal:
   // ISO-8601 duration. `M` is months before the `T`, minutes after it. The whole string must match,
   // with at least one component, so bare `P`/`PT` are rejected. Shared by the runtime `Timespan`
   // decoder and the compile-time `dur"…"` interpolator.
-  private val DurationPattern =
-    ("""P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?""" +
-      """(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?""").r
-
+  //
+  // It is read by hand, since a pattern would link `java.util.regex` into any Scala.js program
+  // which decodes a `Timespan` (#2815).
   def parseDuration(text: String): Either[Message, (Int, Int, Int, Int, Int, Int, Double)] =
-    def int(group: String | Null): Int = if group == null then 0 else group.nn.toInt
-    def double(group: String | Null): Double = if group == null then 0.0 else group.nn.toDouble
+    // Where the digits which begin at `from` end.
+    def digits(from: Int): Int =
+      val end = text.indexWhere(char => char < '0' || char > '9', from)
+      if end < 0 then text.length else end
 
-    text match
-      case DurationPattern(y, mo, w, d, h, mi, s)
-      if List(y, mo, w, d, h, mi, s).exists(_ != null) =>
-        Right((int(y), int(mo), int(w), int(d), int(h), int(mi), double(s)))
+    // The number at `from`, if it is one of the given unit, and where what follows it begins.
+    def component(from: Int, unit: String): (Optional[String], Int) =
+      val end = digits(from)
+      if end == from || !text.startsWith(unit, end) then (Unset, from)
+      else (text.substring(from, end).nn, end + 1)
 
-      case _ =>
-        Left(m"$text is not a valid ISO 8601 duration")
+    // Seconds alone may have a fraction, which has at least a digit.
+    def seconds(from: Int): (Optional[String], Int) =
+      val whole = digits(from)
+      val end = if text.startsWith(".", whole) then digits(whole + 1) else whole
+
+      if whole == from || end == whole + 1 || !text.startsWith("S", end) then (Unset, from)
+      else (text.substring(from, end).nn, end + 1)
+
+    def int(digits: Optional[String]): Int = digits.lay(0)(_.toInt)
+
+    val (years, monthsFrom) = component(1, "Y")
+    val (months, weeksFrom) = component(monthsFrom, "M")
+    val (weeks, daysFrom) = component(weeksFrom, "W")
+    val (days, dateEnd) = component(daysFrom, "D")
+    val timed = text.startsWith("T", dateEnd)
+    val (hours, minutesFrom) = if timed then component(dateEnd + 1, "H") else (Unset, dateEnd)
+    val (minutes, secondsFrom) = if timed then component(minutesFrom, "M") else (Unset, dateEnd)
+    val (secs, end) = if timed then seconds(secondsFrom) else (Unset, dateEnd)
+
+    val vacant =
+      years.absent && months.absent && weeks.absent && days.absent && hours.absent &&
+        minutes.absent && secs.absent
+
+    if !text.startsWith("P") || end != text.length || vacant
+    then Left(m"$text is not a valid ISO 8601 duration")
+    else
+      Right
+        ( ( int(years), int(months), int(weeks), int(days), int(hours), int(minutes),
+            secs.lay(0.0)(_.toDouble) ) )
 
   // English ordinal ("1st", "2nd", "3rd", "4th", …), used by the English `Vernacular`.
   def englishOrdinal(n: Int): Text =

@@ -274,18 +274,17 @@ object Html extends Tag.Container
     val root = Tag.root(Set(t"html"))
     val stream = Universal.cast[(Stream[BaseText] over Credit)^](streamRef)
 
-    val parser = tracking match
-      case PositionTracking.On  => HtmlParser.fromStreamTracked(stream, permissive)
-      case PositionTracking.Off => HtmlParser.fromStream(stream, permissive)
+    val parser =
+      if tracking.enabled then HtmlParser.fromStreamTracked(stream, permissive)
+      else HtmlParser.fromStream(stream, permissive)
 
     val parsed = parser.parseHtml(root, doctypes = true)
 
-    val positionIndex: Optional[PositionIndex] = tracking match
-      case PositionTracking.On =>
+    val positionIndex: Optional[PositionIndex] =
+      if tracking.enabled then
         val index = parser.rootIndex
         PositionIndex(index)
-
-      case PositionTracking.Off =>
+      else
         Unset
 
     val metadata = Provenance(dom, positionIndex)

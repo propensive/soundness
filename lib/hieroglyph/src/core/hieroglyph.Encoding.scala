@@ -67,6 +67,48 @@ object Encoding:
   given discernible: [encoding <: Encoding] => (encoding is Discernible) =
     scala.Universal.cast[encoding is Discernible](named)
 
+  // The encodings in which nearly everything is written, as objects, so that naming one names no
+  // other: a Scala.js or Scala Native program which reads UTF-8 links no character set of the
+  // JDK's (#2815). On the JVM each defers to the JDK's own, which is intrinsic.
+  private[hieroglyph] sealed abstract class Common(name0: Text) extends Encoding(name0):
+    type CanEncode = true
+
+    protected def transcription: Transcription.Decoder & Transcription.Encoder
+    override def name: Text = name0
+    override def transparent: Boolean = true
+
+    override def decoding(): Transcription.Decoder =
+      if Strings.jdk then super.decoding() else transcription
+
+    override def encoding(): Transcription.Encoder =
+      if Strings.jdk then super.encoding() else transcription
+
+  object Utf8 extends Common("UTF-8".tt):
+    protected def transcription: Transcription.Decoder & Transcription.Encoder = Transcription.Utf8
+
+    override def text(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
+      Strings.utf8(bytes, offset, length).tt
+
+    override def bytes(text: Text): Data = Strings.utf8Bytes(text.s)
+
+  object Ascii extends Common("US-ASCII".tt):
+    protected def transcription: Transcription.Decoder & Transcription.Encoder =
+      Transcription.Single(0x7f)
+
+    override def text(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
+      Strings.ascii(bytes, offset, length).tt
+
+    override def bytes(text: Text): Data = Strings.asciiBytes(text.s)
+
+  object Latin1 extends Common("ISO-8859-1".tt):
+    protected def transcription: Transcription.Decoder & Transcription.Encoder =
+      Transcription.Single(0xff)
+
+    override def text(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
+      Strings.latin1(bytes, offset, length).tt
+
+    override def bytes(text: Text): Data = Strings.latin1Bytes(text.s)
+
   // Every character set the platform has, and every name each goes by. These tables are made
   // only when an encoding is looked up by a name which is not known until the program runs: a
   // program which names its encodings, as most do, never makes them, and a Scala.js or Scala
@@ -121,4 +163,31 @@ class Encoding(name0: Text):
   type CanEncode <: Boolean
 
   def decoder(using TextSanitizer): Charset = Charset(this)
+
+  // Whether a `0x0A` or `0x0D` byte in this encoding can only be a line terminator, so that
+  // lines can be found before they are decoded. UTF-8 is self-synchronising: every byte of a
+  // multi-byte sequence has its high bit set. UTF-16 is not: `0x0A` occurs inside its code
+  // units, and splitting its bytes would cut characters in half.
+  @unexported
+  def transparent: Boolean =
+    charset == jnc.StandardCharsets.UTF_8 || charset == jnc.StandardCharsets.US_ASCII ||
+      charset == jnc.StandardCharsets.ISO_8859_1
+
+  // A decoder or an encoder which begins at the start of its input, for one use of it.
+  @unexported
+  def decoding(): Transcription.Decoder = Transcription.JdkDecoder(charset)
+
+  @unexported
+  def encoding(): Transcription.Encoder = Transcription.JdkEncoder(charset)
+
+  // A whole text and its bytes, with the platform's own replacement of what is malformed.
+  @unexported
+  def text(bytes: scala.Array[Byte], offset: Int, length: Int): Text =
+    String(bytes, offset, length, charset).tt
+
+  // The `Charset` itself, not its name: `getBytes(String)` looks the charset up by name on every
+  // call, which showed as 4.7% of an HTTP pipeline's profile. `charset` resolves once.
+  @unexported
+  def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(charset).nn)
+
   lazy val charset: jnc.Charset = jnc.Charset.forName(name0.s).nn

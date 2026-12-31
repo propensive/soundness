@@ -99,6 +99,10 @@ entry .Encoding   a named character encoding the platform supports, from which a
       `#name` is the platform's canonical display name, whatever spelling the encoding was
       asked for by, and `#charset` is the `java.nio.charset.Charset` behind it, resolved once.
 
+      `Encoding.Utf8`, `Encoding.Ascii` and `Encoding.Latin1` are the three encodings most
+      often wanted, and are what `enc"…"` gives for any of their names. A Scala.js or Scala
+      Native program which names only these links none of the platform's character sets.
+
       An encoding renders as text as its name (`.textualizable`), and as a message the same
       way (`.communicable`).
   refer hieroglyph.enc
@@ -108,6 +112,9 @@ entry .Encoding   a named character encoding the platform supports, from which a
   entry .communicable   renders an encoding as a message holding its name
       The given which lets an `Encoding` be interpolated into an `m"…"` message, as
       `Charset.Error` and `Codepage.Error` do.
+  entry .Utf8   the UTF-8 encoding
+  entry .Ascii   the US-ASCII encoding
+  entry .Latin1   the ISO-8859-1 encoding
   entry .unapply   looks an encoding up by name at runtime, as an `Option`
       `Encoding.unapply(t"utf-8")` is `Some(encoding)` if the platform has an encoding of that
       name or alias, compared case-insensitively, and `None` otherwise. The result's

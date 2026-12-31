@@ -69,8 +69,15 @@ object Ductile:
       type Transport = Credit
       type Upstream = Credit
 
+      // `Transduction` has the duct of a platform where the JDK's character sets would all be
+      // linked for the sake of one (#2815).
       def duct(consume stage: Charset^)(using buffering: Buffering)
-      :   Duct[Data, Text] { type Transport = Credit; type Upstream = Credit } =
+      :   (Duct[Data, Text] { type Transport = Credit; type Upstream = Credit })^ =
+
+        if Strings.jdk then jdk(stage) else Transduction.decoder(stage)
+
+      private def jdk(consume stage: Charset^)(using buffering: Buffering)
+      :   (Duct[Data, Text] { type Transport = Credit; type Upstream = Credit })^ =
 
         new Duct[Data, Text]:
           type Transport = Credit
@@ -380,8 +387,15 @@ object Ductile:
       type Transport = Credit
       type Upstream = Credit
 
+      // `Transduction` has the duct of a platform where the JDK's character sets would all be
+      // linked for the sake of one (#2815).
       def duct(consume stage: Codepage^)(using buffering: Buffering)
-      :   Duct[Text, Data] { type Transport = Credit; type Upstream = Credit } =
+      :   (Duct[Text, Data] { type Transport = Credit; type Upstream = Credit })^ =
+
+        if Strings.jdk then jdk(stage) else Transduction.encoder(stage)
+
+      private def jdk(consume stage: Codepage^)(using buffering: Buffering)
+      :   (Duct[Text, Data] { type Transport = Credit; type Upstream = Credit })^ =
 
         new Duct[Text, Data]:
           type Transport = Credit

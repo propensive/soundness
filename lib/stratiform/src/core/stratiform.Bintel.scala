@@ -32,8 +32,6 @@
                                                                                                   */
 package stratiform
 
-import java.nio.charset.StandardCharsets
-
 import scala.language.unsafeNulls
 
 import anticipation.*
@@ -643,7 +641,7 @@ object Bintel:
               decoded
 
         . or:
-            try Text(new String(bytes, StandardCharsets.UTF_8))
+            try Text(Strings.utf8(bytes))
             catch case _: Exception => abort(Bintel.Error(Bintel.Error.Reason.BadUtf8))
 
         Tel.Element.Value(kidx.toInt, s, text)
@@ -920,15 +918,15 @@ object Bintel:
       . or(abort(Bintel.Error(Bintel.Error.Reason.CodecUnresolved)))
 
       codec.encode(value.text) match
-        case Tel.Codec.Encoded.Bytes(data) => Universal.cast[scala.Array[Byte]](data)
+        case Tel.Codec.Encoded.Bytes(data) => data
 
         case Tel.Codec.Encoded.Invalid(_) =>
           abort(Tel.Error(Tel.Error.Reason.EncodingRejected))
 
-    . or(value.text.s.getBytes(StandardCharsets.UTF_8).nn)
+    . or(Strings.utf8Bytes(value.text.s))
 
     writeVarint(out, bytes.length.toLong)
-    out.append(Array.unsafeFrozen(bytes))
+    out.append(bytes)
 
   private def writeVarint(out: Scribe[Byte]^, value: Long): Unit =
     var n = value

@@ -216,7 +216,7 @@ private[jacinta] object Parser:
       parser.holes = false
       parser.numberMode = mode
       parser.simd = tuning == Json.Tuning.Simd
-      val raw = parser.parse()
+      val raw = parser.parseLocated()
       (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
   def parseTracked(consume input: Iterator[Data]^, mode: Json.NumberMode, tuning: Json.Tuning)
@@ -231,7 +231,7 @@ private[jacinta] object Parser:
       parser.holes = false
       parser.numberMode = mode
       parser.simd = tuning == Json.Tuning.Simd
-      val raw = parser.parse()
+      val raw = parser.parseLocated()
       (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
     finally
       pool.give(parser)
@@ -265,7 +265,7 @@ private[jacinta] object Parser:
       parser.holes = false
       parser.numberMode = mode
       parser.simd = tuning == Json.Tuning.Simd
-      val raw = parser.parse()
+      val raw = parser.parseLocated()
       (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
     finally
       pool.give(parser)
@@ -491,7 +491,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     current.slice(start, end): (storage, off, len) =>
       val arr = Universal.cast[scala.Array[Byte]](storage)
-      new String(arr, off, len, java.nio.charset.StandardCharsets.ISO_8859_1)
+      Strings.latin1(arr, off, len)
 
   protected update def appendRegionToBuffer(using held: Held)
     ( start: Cursor.Mark in held.type )
@@ -828,7 +828,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     if i < limit && cells(i) == Quote then
       pos = i + 1
-      new String(cells, start, i - start, java.nio.charset.StandardCharsets.UTF_8)
+      Strings.utf8(cells, start, i - start)
     else
       scratchCursor = 0
       var from = start
@@ -887,7 +887,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
       if state == 1 then
         pos = i + 1
-        new String(scratch, 0, scratchCursor, java.nio.charset.StandardCharsets.UTF_8)
+        Strings.utf8(scratch, 0, scratchCursor)
       else
         null
 
@@ -933,7 +933,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     val i = stringEnd(start, limit)
 
     if i < limit && cells(i) == Quote then
-      val out = new String(cells, start, i - start, java.nio.charset.StandardCharsets.ISO_8859_1)
+      val out = Strings.latin1(cells, start, i - start)
       pos = i + 1
       out
     else
@@ -995,14 +995,14 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         then cached
         else
           val fresh =
-            new String(cells, start, length, java.nio.charset.StandardCharsets.ISO_8859_1)
+            Strings.latin1(cells, start, length)
 
           keyCache(index) = fresh
           keyCacheLow(index) = packedLow
           keyCacheHigh(index) = packedHigh
           fresh
       else
-        val out = new String(cells, start, length, java.nio.charset.StandardCharsets.ISO_8859_1)
+        val out = Strings.latin1(cells, start, length)
         pos = i + 1
         out
     else
@@ -1039,7 +1039,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
             val arr = Universal.cast[scala.Array[Byte]](storage)
 
             if len > KeyCacheMaxBytes then
-              new String(arr, off, len, java.nio.charset.StandardCharsets.ISO_8859_1)
+              Strings.latin1(arr, off, len)
             else
               val packedLow  = packBytes(arr, off, math.min(len, 8))
               val packedHigh = if len > 8 then packBytes(arr, off + 8, len - 8) else 0L
@@ -1052,7 +1052,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               if cached != null && kcLow(idx) == packedLow && kcHigh(idx) == packedHigh
               then cached
               else
-                val fresh = new String(arr, off, len, java.nio.charset.StandardCharsets.ISO_8859_1)
+                val fresh = Strings.latin1(arr, off, len)
                 kc(idx)     = fresh
                 kcLow(idx)  = packedLow
                 kcHigh(idx) = packedHigh
@@ -2305,29 +2305,35 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     Universal.cast[Array[Any]^{}](out)
 
+  // The two are apart, and not one which asks whether it is `tracking`, so that a program which
+  // records no positions does not link the methods which would.
   update def parse()(using Tactic[Parse.Error]): Raw =
+    open()
+    val result = parseValue()
+    close()
+    result
+
+  update def parseLocated()(using Tactic[Parse.Error]): Raw =
+    open()
+    val rootBuf = getIndexBuffer()
+    val result = parseValueTracked(rootBuf)
+    // Array.from's result carries a spurious fresh via the mutable source's reach;
+    // the copy is immutable — freeze-assert.
+    rootIndex = rootBuf.freeze
+    relinquishIndexBuffer()
+    close()
+    result
+
+  private update def open()(using Tactic[Parse.Error]): Unit =
     bom()
     skip()
     if !more then abort(Parse.Error(Json.Ast, Position(0, 0), Issue.EmptyInput))
 
-    val result =
-      if tracking then
-        val rootBuf = getIndexBuffer()
-        val r = parseValueTracked(rootBuf)
-        // Array.from's result carries a spurious fresh via the mutable source's reach;
-        // the copy is immutable — freeze-assert.
-        rootIndex = rootBuf.freeze
-        relinquishIndexBuffer()
-        r
-      else
-        parseValue()
-
+  private update def close()(using Tactic[Parse.Error]): Unit =
     while more do
       peek match
         case Tab | Return | Newline | Space => advance()
         case char                           => errorAt(Issue.SpuriousContent(char.toChar))
-
-    result
 
   // ──────────────────────────────────────────────────────────────────────────
   // Direct-parsing rim (used by `Json.Reader`). The token-level operations
@@ -2560,7 +2566,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       val i = stringEnd(start, limit)
 
       if i < limit && cells(i) == Quote then
-        val out = new String(cells, start, i - start, java.nio.charset.StandardCharsets.ISO_8859_1)
+        val out = Strings.latin1(cells, start, i - start)
         pos = i + 1
         out
       else
@@ -3361,13 +3367,13 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         if cached != null && keyCacheLow(index) == packedLow && keyCacheHigh(index) == packedHigh
         then cached
         else
-          val fresh = new String(cells, start, length, java.nio.charset.StandardCharsets.ISO_8859_1)
+          val fresh = Strings.latin1(cells, start, length)
           keyCache(index) = fresh
           keyCacheLow(index) = packedLow
           keyCacheHigh(index) = packedHigh
           fresh
       else
-        val out = new String(cells, start, length, java.nio.charset.StandardCharsets.ISO_8859_1)
+        val out = Strings.latin1(cells, start, length)
         pos = i + 1
         out
     else

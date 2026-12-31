@@ -35,7 +35,9 @@ package anticipation
 import prepositional.*
 
 object Data:
-  def apply(xs: Byte*): Data = Array(xs*)
+  // Inline, so that the bytes are not gathered into a list to be passed on: that would link the
+  // standard library's `LinearSeq` and `LazyList` into a Scala.js program (#2815).
+  inline def apply(inline xs: Byte*): Data = Array(xs*)
 
   // A literal length brands the result `Sized[n]`; a stable but non-literal one does not (see
   // `Array.fill`).

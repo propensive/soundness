@@ -42,6 +42,11 @@ object Tests extends Suite("messages", m"Fulminate Tests"):
         m"This (${t" "}) should be quoted".text
       . assert(_ == t"This (“ ”) should be quoted")
 
+      test(m"A null character in a message's own text does not divide it"):
+        val name = t"world"
+        m"hello\u0000 $name, and\u0000".text
+      . assert(_ == t"hello\u0000 world, and\u0000")
+
       test(m"Static text renders unchanged"):
         m"hello".text
       . assert(_ == t"hello")

@@ -106,7 +106,7 @@ object Multipart:
     // cursor at the `\r` which ends the first delimiter line.
     val marker: Data = boundary.lay(inferred(cursor)): declared =>
       val marker: Data =
-        Array.from(t"--$declared".s.getBytes(java.nio.charset.StandardCharsets.UTF_8).nn.iterator)
+        Strings.utf8Bytes(t"--$declared".s)
 
       // The bulk search which ends each part's body also finds the first delimiter: what it
       // lends is the preamble, which is skipped. It leaves the cursor after the delimiter, or
@@ -126,10 +126,7 @@ object Multipart:
     :   Text =
 
       cursor.slice(start, end): (bytes, offset, length) =>
-        Text
-          ( java.lang.String
-              ( Universal.cast[scala.Array[Byte]](bytes), offset, length,
-                java.nio.charset.StandardCharsets.US_ASCII ) )
+        Strings.ascii(Universal.cast[scala.Array[Byte]](bytes), offset, length).tt
 
     def headers(list: List[(Text, Text)]): Map[Text, Text] =
       if cursor.peek == '\r' then

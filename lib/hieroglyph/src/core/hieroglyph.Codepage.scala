@@ -32,7 +32,7 @@
                                                                                                   */
 package hieroglyph
 
-import java.nio as jn, jn.charset as jnc
+import java.nio.charset as jnc
 
 import anticipation.*
 import denominative.*
@@ -63,101 +63,74 @@ extends Encodable:
     if sanitizer.substitutes == this.sanitizer.substitutes && sanitizer.substitutes then this
     else Codepage(encoding, sanitizer)
 
-  // The `Charset` itself, not its name: `getBytes(String)` looks the charset up
-  // by name on every call, which showed as 4.7% of an HTTP pipeline's profile.
-  // `encoding.charset` resolves once, being a `lazy val`. A sanitizer which wants to hear of
-  // unmappable characters takes the reporting path below.
+  // A sanitizer which wants to hear of unmappable characters takes the reporting path below.
   def encoded(text: Text): Data =
-    if sanitizer.substitutes then Array.unsafeFrozen(text.s.getBytes(encoding.charset).nn)
-    else reported(text)
+    if sanitizer.substitutes then encoding.bytes(text) else
+      val out = java.io.ByteArrayOutputStream(text.s.length)
+      // [java-boundary] read by the stream
+      encoded(Chain(text)).each: block => out.write(Array.unsafeJvm(block), 0, block.length)
+      Array.unsafeFrozen(out.toByteArray.nn)
 
-  private def reported(text: Text): Data =
-    val encoder = reporting()
-    val in = jn.CharBuffer.wrap(text.s).nn
-    val size = (text.s.length*encoder.maxBytesPerChar.toDouble).toInt + 16
-    val out = jn.ByteBuffer.allocate(size).nn
+  // Tells the sanitizer of the character the encoder stopped at, then, if the sanitizer returns
+  // or does not want to hear of it, writes the replacement; and says where the output then ends.
+  private def substitute(char: Char, replacement: Data, out: scala.Array[Byte]^, at: Int): Int =
+    if !sanitizer.substitutes then sanitizer.unmappable(char, encoding)
+    // [java-boundary] read by the copy
+    System.arraycopy(Array.unsafeJvm(replacement), 0, out, at, replacement.length)
+    at + replacement.length
 
-    def recur(): Unit =
-      val status = encoder.encode(in, out, true).nn
-
-      if status.isError then
-        substitute(encoder, in, out, status)
-        recur()
-
-    recur()
-    encoder.flush(out)
-    out.flip()
-    val array = Array.allocate[Byte](out.remaining)
-    out.get(array.raw)
-    Array.freeze(array)
-
-  private def reporting(): jnc.CharsetEncoder =
-    encoding.charset.newEncoder().nn
-    . onMalformedInput(jnc.CodingErrorAction.REPORT).nn
-    . onUnmappableCharacter(jnc.CodingErrorAction.REPORT).nn
-
-  // Tells the sanitizer of the character the encoder stopped at, then, if the sanitizer
-  // returns, writes the replacement and steps past it.
-  private def substitute
-    ( encoder: jnc.CharsetEncoder, in: jn.CharBuffer, out: jn.ByteBuffer, status: jnc.CoderResult )
-  :   Unit =
-
-    sanitizer.unmappable(in.get(in.position), encoding)
-    out.put(encoder.replacement())
-    in.position(in.position + status.length)
+  private inline val block = 4096
 
   // Chunk boundaries are not character boundaries: a surrogate pair may be
   // split across two chunks, so encoding each chunk independently (as this
-  // method formerly did) corrupts any astral character on a boundary. Chars
-  // stage through a `CharBuffer` — the mirror of `Charset.decoded` — so
-  // pairs carry whole across chunks; malformed and unmappable input is
+  // method formerly did) corrupts any astral character on a boundary. What
+  // one round leaves unread is carried into the next, as `Charset.decoded`
+  // does, so pairs carry whole across chunks; malformed and unmappable input is
   // replaced, or reported to the sanitizer, matching the whole-value path above.
   def encoded(stream: Chain[Text]): Chain[Data] =
-    val encoder =
-      if !sanitizer.substitutes then reporting() else
-        encoding.charset.newEncoder().nn
-        . onMalformedInput(jnc.CodingErrorAction.REPLACE).nn
-        . onUnmappableCharacter(jnc.CodingErrorAction.REPLACE).nn
+    val encoder = encoding.encoding()
+    val replacement = encoder.replacement
 
-    val in = jn.CharBuffer.allocate(4096).nn
-    val out = jn.ByteBuffer.allocate(4096).nn
+    // Each round encodes at most `block` characters, those which the round before left unread,
+    // `held`, going before the stream's own.
+    def recur(todo: Chain[Text], offset: Int, held: String): Chain[Data] =
+      // The stream is taken apart once for each round: what is left of its first text is how
+      // far a full round would go.
+      val head: String = todo match
+        case head #:: _ => head.s
+        case _          => ""
 
-    def recur(todo: Chain[Text], offset: Int = 0): Chain[Data] =
-      val count = in.remaining
+      val left = head.length - offset
+      val taken = left.min(block - held.length)
+      val end = held.length + taken
+      val in = new scala.Array[Char](end)
+      held.getChars(0, held.length, in, 0)
+      head.getChars(offset, offset + taken, in, held.length)
 
-      // The stream is taken apart once for each buffer-load: what is left of its first text
-      // is how far a full read of the buffer would go.
-      val left: Optional[Int] = todo match
-        case text #:: _ =>
-          val head = text.s
-          in.put(head, offset, offset + count.min(head.length - offset))
-          head.length - offset
+      // The output is left with room for a replacement wherever the encoder may stop for one,
+      // which is the only thing to be written beyond `limit`.
+      val limit = end.max(16)
+      val out = new scala.Array[Byte](limit + replacement.length)
 
-        case _ =>
-          Unset
+      def encode(read: Int, written: Int): Transcoding.Step =
+        val step =
+          if written > limit then Transcoding.Step(read, written, Transcoding.Overflow)
+          else encoder.encode(in, read, end, out, written, limit, todo.nil)
 
-      in.flip()
-      val status = encoder.encode(in, out, todo.nil).nn
-      if status.isError then substitute(encoder, in, out, status)
-      val unfinished = status.isOverflow || status.isError
+        if step.status <= 0 then step else
+          encode
+            ( step.read + step.status, substitute(in(step.read), replacement, out, step.written) )
 
-      // An overflowed or interrupted final round loops to drain; `flush` (significant only
-      // for stateful charsets) happens on the true final round.
-      if todo.nil && !unfinished then encoder.flush(out)
+      val step = encode(0, 0)
+      val data: Data = Array.unsafeFrozen(java.util.Arrays.copyOf(out, step.written).nn)
+      val rest = String(in, step.read, end - step.read)
+      val finished = step.status == Transcoding.Underflow
 
-      out.flip()
-      val array = Array.allocate[Byte](out.remaining)
-      out.get(array.raw)
-      val data: Data = Array.freeze(array)
-      out.clear()
-      in.compact()
-
-      def continue =
-        if todo.nil && !unfinished then Chain()
-        else todo match
-          case _ #:: rest if left.lay(false)(count >= _) => recur(rest, 0)
-          case _                                         => recur(todo, offset + count)
+      def continue = todo match
+        case _ #:: more => if taken == left then recur(more, 0, rest)
+                           else recur(todo, offset + taken, rest)
+        case _          => if finished then Chain() else recur(todo, 0, rest)
 
       if data.length == 0 then continue else data #:: continue
 
-    recur(stream)
+    recur(stream, 0, "")

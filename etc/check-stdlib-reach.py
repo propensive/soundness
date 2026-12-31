@@ -4,7 +4,10 @@
 The Scala.js and Scala Native linkers keep only what a program reaches, and one call can
 reach a great deal: a `String.replaceAll`, a `split` with a pattern or a `matches` links
 the whole of `java.util.regex`; naming a `Charset`, or a `getBytes` or `new String` which
-takes one, links the charset codecs; and a `BigDecimal` links `java.math`.
+takes one, links the charset codecs (`anticipation.Strings` has what to call instead); a
+`BigDecimal` links `java.math`; a `String.format` or an `f""` links the formatter, and with it
+both patterns and big numbers; and an immutable `Set`, `Map` or `Vector` of the
+standard library links the hash tries or the vector, and much of the collections beneath.
 `Double.parseDouble` is not counted: on Scala.js it uses the engine's own `RegExp`, which
 costs under 2 KB.
 
@@ -22,9 +25,12 @@ SETS = ['lib/*/src/core', 'lib/*/src/core-portable']
 
 COLUMNS = [
   ('regex',   r'java\.util\.regex|scala\.util\.matching|\bjur\.|\.replaceAll\(|\.replaceFirst\('
-              r'|\.split\(""|\.matches\(""'),
+              r'|\.split\(""|\.matches\(""|""\.r\b'),
   ('charset', r'java\.nio\.charset|\bjnc\.|\.getBytes\b|new String\('),
   ('bignum',  r'java\.math\b|\bBigDecimal\b|\bBigInteger\b|\bBigInt\b'),
+  ('format',  r'\bString\.format\(|\.formatted\(|\.format\(""|(?<![\w])f""'),
+  ('trie',    r'\bimmutable\.(?:Set|Map|HashSet|HashMap|Vector|Queue|SortedMap|SortedSet|TreeMap)\b'
+              r'|\bscala\.(?:Vector|Set|Map)\b'),
 ]
 
 BASELINE = 'etc/stdlib-reach-baseline.tsv'

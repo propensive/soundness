@@ -107,7 +107,7 @@ extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
 
     if offset + length > data.length then abort(Bintel.Error(Bintel.Error.Reason.ValueTruncated))
 
-    val result = java.lang.String(data, offset, length, java.nio.charset.StandardCharsets.UTF_8)
+    val result = Strings.utf8(data, offset, length)
     offset += length
     result
 

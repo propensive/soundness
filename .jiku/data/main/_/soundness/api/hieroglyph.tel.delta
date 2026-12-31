@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 2 0 0 03d1c5341c613a941f852882f10a16a8
++       `Encoding.Utf8`, `Encoding.Ascii` and `Encoding.Latin1` are the three encodings most
++       often wanted, and are what `enc"…"` gives for any of their names. A Scala.js or Scala
++       Native program which names only these links none of the platform's character sets.
++
+
+@ 1 0 0 03090291805ea595017560b409a7485a
++   entry .Utf8   the UTF-8 encoding
++   entry .Ascii   the US-ASCII encoding
++   entry .Latin1   the ISO-8859-1 encoding

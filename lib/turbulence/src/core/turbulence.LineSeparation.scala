@@ -33,10 +33,10 @@
 package turbulence
 
 import java.io as ji
-import java.nio.charset as jnc
 
 import anticipation.*
 import denominative.*
+import hieroglyph.*
 import prepositional.*
 import rudiments.reverse
 import vacuous.*
@@ -318,17 +318,7 @@ object LineSeparation:
 
             count
 
-  // Whether a `0x0A` or `0x0D` byte in this encoding can only be a line
-  // terminator. UTF-8 is self-synchronising — every byte of a multi-byte
-  // sequence has its high bit set — and the single-byte encodings are
-  // ASCII-transparent by construction, so in all of these a terminator can be
-  // found without decoding first. UTF-16 emphatically is not: `0x0A` occurs
-  // inside its code units, and splitting its bytes would cut characters in half.
-  def asciiTransparent(charset: jnc.Charset): Boolean =
-    charset == jnc.StandardCharsets.UTF_8 || charset == jnc.StandardCharsets.US_ASCII ||
-      charset == jnc.StandardCharsets.ISO_8859_1
-
-  // The byte-level twin of `lines`, for an ASCII-transparent encoding: it finds
+  // The byte-level twin of `lines`, for a `transparent` encoding: it finds
   // terminators in the raw bytes and decodes each completed line in one step
   // with `String(bytes, …, charset)`, the JDK's fused decode-and-construct. That
   // removes the separate decoding stage and its intermediate `char[]` — the JFR
@@ -341,7 +331,7 @@ object LineSeparation:
   // has checked the encoding, rather than found by `via`'s implicit search,
   // which has not. `lines` above remains the reference implementation, and the
   // test harness runs every policy and every fragmentation through both.
-  def byteLines(consume policy: LineSeparation^, charset: jnc.Charset)(using Buffering)
+  def byteLines(consume policy: LineSeparation^, encoding: Encoding)(using Buffering)
   :   (Duct[Data, Array[Text]^{}] { type Transport = Credit; type Upstream = Credit })^ =
 
     new Duct[Data, Array[Text]^{}]:
@@ -380,7 +370,7 @@ object LineSeparation:
         emitted += 1
 
       private update def newline(): Unit =
-        val line = String(partial.toByteArray.nn, charset).tt
+        val line = encoding.text(partial.toByteArray.nn, 0, partial.size)
         partial.reset()
         emit(line)
 
@@ -520,7 +510,7 @@ object LineSeparation:
                   else if policy.cr == Action.Nl then 1 else 0
 
               if separator > 0 then
-                emit(String(bytes, start, length, charset).tt)
+                emit(encoding.text(bytes, start, length))
                 consumed += length + separator
                 produced += deliver(slots, targetOffset + produced)
               else
@@ -549,7 +539,7 @@ object LineSeparation:
             emitted = 0
 
           if partial.size > 0 then
-            lines ::= String(partial.toByteArray.nn, charset).tt
+            lines ::= encoding.text(partial.toByteArray.nn, 0, partial.size)
             partial.reset()
 
           tail = lines.reverse

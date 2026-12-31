@@ -83,7 +83,7 @@ object Http2:
       new Http2.Machine(window, maxStreams, bodyLimit)
 
     private val preface: Data =
-      Array.unsafeFrozen("PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".getBytes("US-ASCII").nn)
+      Strings.asciiBytes("PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n")
 
     // The largest frame the machine accepts: it never advertises more than the default.
     private inline val frameLimit = 16384
