@@ -39,7 +39,7 @@ package aperture
 // with defaulted term clauses miscompiles, so the applier is where overloading can happen
 // safely. The `tracked` parameter keeps the instance's `Self`, `Operand` and `Result` members
 // precise in the types of `apply`.
-final class Opener(tracked val openable: Openable^, val value: openable.Self):
+final class Opener(tracked val openable: Openable^, tracked val value: openable.Self):
 
   // Opens the target for reading only: the default when no mode is given.
   def apply[result]
