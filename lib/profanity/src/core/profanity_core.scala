@@ -80,6 +80,7 @@ def interactive[result](block: (terminal: Terminal^) ?=> result)
       block(using terminal)
 
     finally
+      terminal.untrap()
       terminal.stdio.in.close()
       terminal.events.stop()
       terminal.pumpInput.attend()

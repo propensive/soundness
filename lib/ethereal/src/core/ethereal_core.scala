@@ -379,13 +379,20 @@ def cli[bus <: Matchable](using executive: Executive)
         val clientState = client(pid)
 
         // The signal's trap runs on the invocation's `Cli`, which the session's reader may
-        // be asked for before the invocation has made it: a brief wait, then a rejection.
+        // be asked for before the invocation has made it: on a daemon which is still loading
+        // its classes, some time before. The signal is held until there is one. The launcher
+        // waits only so long for the answer (`SIGNAL_TIMEOUT_MS`) before it takes the
+        // signal's default action, and for an interrupt that is to die; but a rejection
+        // would have it die no later, and would leave the invocation at work with nobody
+        // attached to it and no word of the signal. Held, the signal still reaches the
+        // invocation's trap, which can stop the work. An invocation which is never made
+        // cancels the promise as it ends, which is what ends the wait then.
         // [closure-capture] monitor laundered for capture by signal dispatch def
         val monitor0: Monitor^{} = caps.unsafe.unsafeAssumePure(summon[Monitor])
 
         def dispatch(signal: Signal): Signal.Response =
           safely:
-            val invocation = clientState.invocation.await(250.0*Milli(Second))
+            val invocation = clientState.invocation.await()
             Universal.cast[Cli](invocation).dispatchSignal(signal)
 
           . or(Signal.Response.Reject)
@@ -545,6 +552,7 @@ def cli[bus <: Matchable](using executive: Executive)
           // status behind them; the connection closes once the launcher has it all.
           safely(stdout.flush())
           safely(stderr.flush())
+          clientState.invocation.cancel()
           session.finish(exitStatus())
           session.awaitWritten()
           connection.close()

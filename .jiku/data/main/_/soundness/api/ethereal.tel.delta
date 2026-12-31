@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 1 0 003b507a35ffdf201272b2e2f05c8e1e
++           stdin when the invocation first reads stdin in raw mode, and generate signals
++           again once it closes its stdin, as a terminal session does when it ends.

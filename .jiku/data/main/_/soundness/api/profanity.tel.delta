@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 2 0 1097710aa21c01e01521579b02d2a5c4
++     directly. Any other signal is the program's first: a trap the program set is asked
++     before the session, which makes an event only of a signal that no trap decided, and of
++     none once it has ended. A `Signal` carries the `Interrupt` or `WindowsSignal` with
++     whatever its sender attached.
+
+@ 0 3 0 14d9ec758311b1a81a6dd789ca04cf92
++       A `PartialFunction[Signal, Signal.Response]`, asked before every handler registered
++       earlier. A `Terminal` registers one for `WINCH` and `CONT`, to track resizes. The
++       console made by `Console(stdio)` discards the handler.
++   entry #fallback   registers a handler for the signals which no trap decides
++       It is asked only when every handler given to `#trap` has deferred a signal or was not
++       defined for it. A `Terminal` registers one which turns such a signal into an event, so
++       that a program with no trap of its own reads an interrupt among its keypresses, while
++       a trap which the program did set is still the one that runs.
++   entry #untrap   takes back a handler given to `#trap` or to `#fallback`
++       The handler is named by the value which was registered. `interactive` takes back the
++       terminal's two when its block ends, so that a session which is over claims no signal.

@@ -59,8 +59,10 @@ detail
 
     Signals reach a session through the `Console` it runs on: a resize or a resumption is
     turned into an event, and the size the launcher measured, where there is one, is recorded
-    directly. A `Signal` carries the `Interrupt` or `WindowsSignal` with whatever its sender
-    attached.
+    directly. Any other signal is the program's first: a trap the program set is asked
+    before the session, which makes an event only of a signal that no trap decided, and of
+    none once it has ended. A `Signal` carries the `Interrupt` or `WindowsSignal` with
+    whatever its sender attached.
 
     `interactive` needs a `Console` — which exoskeleton's `cli` block provides, whether the
     program runs as itself or under an ethereal daemon — and a `Monitor`, a `Probate`, an
@@ -313,9 +315,17 @@ entry .Console   the console a terminal session runs on: its standard streams, a
   entry .apply   a console over the given standard streams, which receives no signals
   entry #stdio   the console's standard streams
   entry #trap   registers a handler for the signals the console receives
-      A `PartialFunction[Signal, Signal.Response]`. A `Terminal` registers one for `WINCH`
-      and `CONT`, to track resizes, and turns every other signal into an event. The console
-      made by `Console(stdio)` discards the handler.
+      A `PartialFunction[Signal, Signal.Response]`, asked before every handler registered
+      earlier. A `Terminal` registers one for `WINCH` and `CONT`, to track resizes. The
+      console made by `Console(stdio)` discards the handler.
+  entry #fallback   registers a handler for the signals which no trap decides
+      It is asked only when every handler given to `#trap` has deferred a signal or was not
+      defined for it. A `Terminal` registers one which turns such a signal into an event, so
+      that a program with no trap of its own reads an interrupt among its keypresses, while
+      a trap which the program did set is still the one that runs.
+  entry #untrap   takes back a handler given to `#trap` or to `#fallback`
+      The handler is named by the value which was registered. `interactive` takes back the
+      terminal's two when its block ends, so that a session which is over claims no signal.
 
 entry .Keyboard   a decoder from the characters a terminal sends to the keypresses they mean
   detail

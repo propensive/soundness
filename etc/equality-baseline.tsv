@@ -34,6 +34,7 @@ lib/denominative/src/core/denominative.Countable.scala	0	0	0	0	0	8	0	0	0
 lib/escritoire/src/test/escritoire_test.scala	0	0	0	0	0	0	0	0	3
 lib/eucalyptus/src/core/eucalyptus.Logger.scala	0	0	0	0	0	0	0	1	0
 lib/exegesis/src/core/exegesis.Lsp.scala	0	0	0	0	0	8	0	0	0
+lib/exoskeleton/src/args/exoskeleton.Cli.scala	0	0	0	0	0	0	0	0	2
 lib/exoskeleton/src/test/exoskeleton.SettingTests.scala	0	0	0	0	0	2	0	0	0
 lib/frontier/src/core/frontier.Diagnostic.scala	0	0	0	0	0	2	0	0	0
 lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	5	0	0	0

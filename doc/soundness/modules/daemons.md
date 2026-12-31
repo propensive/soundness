@@ -158,6 +158,12 @@ def watch(): Unit = cli:
     longRunningWork()
 ```
 
+A [terminal session](terminal.md) takes only the signals of the window's size for itself. A
+trap for any other signal runs whether or not a session is open, and a signal which no trap
+decides is one of the session's events. Ctrl-C is a keypress while a session reads the
+keyboard, and a signal again once the session has ended, so work which follows it can
+still be interrupted.
+
 The daemon retires itself after six idle hours, or when its state files are removed, or on
 demand, through the built-in `'{admin}'` subcommand:
 

@@ -154,23 +154,38 @@ extends Console, caps.ExclusiveCapability, WorkingDirectory.Provider, Environmen
   private val signalHandlers: Atomic.Ref[List[PartialFunction[Signal, Signal.Response]]] =
     Atomic.Ref(Nil)
 
+  // The handlers which are asked about a signal only once every trap has deferred it, or
+  // had nothing to say.
+  private val signalFallbacks: Atomic.Ref[List[PartialFunction[Signal, Signal.Response]]] =
+    Atomic.Ref(Nil)
+
   override def trap(handler: PartialFunction[Signal, Signal.Response]): Unit =
     signalHandlers.since(handler :: _)
 
+  override def fallback(handler: PartialFunction[Signal, Signal.Response]): Unit =
+    signalFallbacks.since(handler :: _)
+
+  override def untrap(handler: PartialFunction[Signal, Signal.Response]): Unit =
+    signalHandlers.since(_.filter(!Universal.eq(_, handler)))
+    signalFallbacks.since(_.filter(!Universal.eq(_, handler)))
+
+  // The traps are asked, the newest first, and then the fallbacks, likewise; a signal which
+  // none of them decides is rejected.
   def dispatchSignal(signal: Signal): Signal.Response =
-    def loop(handlers: List[PartialFunction[Signal, Signal.Response]]): Signal.Response =
+    def loop(handlers: List[PartialFunction[Signal, Signal.Response]], last: Boolean)
+    :   Signal.Response =
 
       handlers match
         case Nil =>
-          Signal.Response.Reject
+          if last then Signal.Response.Reject else loop(signalFallbacks(), true)
 
         case pf :: rest =>
           if pf.isDefinedAt(signal) then pf(signal) match
-            case Signal.Response.Defer => loop(rest)
+            case Signal.Response.Defer => loop(rest, last)
             case decided               => decided
-          else loop(rest)
+          else loop(rest, last)
 
-    loop(signalHandlers())
+    loop(signalHandlers(), false)
 
   def parameter[operand: Interpretable](flag: Flag)(using (? <: operand) is Discoverable)
   :   Optional[operand]

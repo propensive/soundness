@@ -687,7 +687,8 @@ entry .Launcher   the launcher-to-daemon protocol: the `ethereal-launcher` TEL s
           `interrupts` is carried only under the schema's `interrupts` layer. In raw mode it
           leaves Ctrl-C, Ctrl-\ and Ctrl-Z generating signals, so that an invocation which is
           not reading its keyboard can still be interrupted from it; the keys become bytes on
-          stdin when the invocation first reads stdin in raw mode, and are not given back.
+          stdin when the invocation first reads stdin in raw mode, and generate signals
+          again once it closes its stdin, as a terminal session does when it ends.
       entry #canonical   cooked mode, or raw when false
       entry #echo   whether the terminal echoes what is typed
       entry #interrupts   whether, in raw mode, the keys which generate signals are left with the terminal

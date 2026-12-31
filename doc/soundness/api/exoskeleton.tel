@@ -266,15 +266,22 @@ entry .Cli   the context of one command-line invocation: its arguments, environm
       On an `Invocation`, the recorded matches are deduplicated and cut at the first gap, so
       a match against a later argument alone cannot fabricate a false prefix; the result is
       the path `Help#local` takes to find the current subcommand's section.
-  entry #trap   installs a signal handler for the rest of the invocation
+  entry #trap   installs a signal handler for the invocation
       Takes a `PartialFunction[Signal, Signal.Response]`; handlers are consulted most recent
       first by `#dispatchSignal`, and one answering `Signal.Response.Defer` passes the signal
       on to the next. A handler matches a `Signal`, so a case reads
       `case Signal(Interrupt.Int, _, _, _) => …`. The top-level `trap` is the same call on the
       `Cli` in scope.
+  entry #fallback   installs a handler for the signals which no trap decides
+      Fallbacks are consulted, most recent first, only after every handler given to `#trap`
+      has deferred the signal or was not defined for it. A terminal session uses one to read
+      an unclaimed signal as an event.
+  entry #untrap   removes a handler which `#trap` or `#fallback` installed
+      The handler is named by the value which was installed.
   entry #dispatchSignal   routes a signal through the installed handlers, most recent first
-      Returns the first decided `Signal.Response`, or `Signal.Response.Reject` when no handler
-      claims the signal. `application` wires each requested `UnixSignal` to this.
+      The traps are asked, and then the fallbacks. Returns the first decided
+      `Signal.Response`, or `Signal.Response.Reject` when no handler claims the signal.
+      `application` wires each requested `UnixSignal` to this.
   entry #parameter   reads a flag's operand through the `Interpreter`, as an `Optional` of the operand type
       Abstract: `Invocation` and `Completion` both resolve it through the interpreter's
       `read`, which registers the flag as it goes. `Flag#apply` and friends are the typed

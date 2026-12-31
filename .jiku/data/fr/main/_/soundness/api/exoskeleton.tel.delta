@@ -1,0 +1,7 @@
+jiku 2 language
+
+!   entry #trap   installs a signal handler for the rest of the invocation
+@ 0 1 0 1ca7b5e3de09c5d4170342dd2eed8fad
++   entry #trap
++     info
++         installe un gestionnaire de signal pour le reste de l'invocation

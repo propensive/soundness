@@ -44,4 +44,15 @@ object Console:
 trait Console:
   val stdio: Stdio
 
+  // Has `handler` asked about each signal the program is sent, before any handler which was
+  // given earlier: it decides the signal, or defers to those. A console with no signals to
+  // deliver, as this one is, does nothing.
   def trap(handler: PartialFunction[Signal, Signal.Response]): Unit = ()
+
+  // Has `handler` asked about a signal only when no trap has decided it: what is to become
+  // of a signal which nothing in the program claimed.
+  def fallback(handler: PartialFunction[Signal, Signal.Response]): Unit = ()
+
+  // Takes back a handler which was given to `trap` or to `fallback`: the same value, since a
+  // handler has no other identity.
+  def untrap(handler: PartialFunction[Signal, Signal.Response]): Unit = ()
