@@ -203,8 +203,8 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
   entry .Edge   Microsoft Edge, through `msedgedriver` on port 4444
   entry .Sessional   opens a session on a driver that is already listening
     detail
-        The `aperture.Sessional` instance for `WebDriver`, with `Self = WebDriver` and `Result =
-        Session^`. It creates the session with `POST /session` and the driver's `#capabilities`,
+        The `aperture.Sessional` instance for `WebDriver` and every subtype of it, with `Self` the
+        driver's own type and `Result = Session^`. It creates the session with `POST /session` and the driver's `#capabilities`,
         runs the block with the handle in scope, and deletes the session — which is what closes the
         browser — in a `finally`, swallowing a failure to delete, since a driver that has already
         died cannot tidy up and saying so would hide the block's own error. Launching a local driver

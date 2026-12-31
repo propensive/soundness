@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 3 0 1f49b68974f99a641be8c6e886541c0f
+
+@ 0 1 0 0d83b1978dd24c600a139aef45ff5e2a
++         The class behind `.sessional`: `Self` is `Anthropic` or a subtype of
++         it, `Result` is a fresh
+
+@ 0 2 0 1137de37a41b305a0d5bcf79c6264600
++       A `Document` block has no form on this wire and is dropped.
+
+@ 0 1 0 061c317f1f191dc105ecd54b29af5795
++         The class behind `.sessional`: `Self` is `OpenAI` or a subtype of
++         it, `Result` a fresh `Llm.Session^`,
+
+@ 0 2 0 095d0edf4dc81dbb0a120df7e8b633a4
+
+@ 0 1 0 01d981a52497c87803e244e5197a348a
++         The class behind `.sessional`: `Self` is `Gemini` or a subtype of
++         it, `Result` a fresh `Llm.Session^`,

@@ -816,9 +816,6 @@ entry .Anthropic   a Claude model on Anthropic's Messages API: a pure, reusable 
       `solicit[T]` sends the schema as the reply's format rather than a forced tool. A knob left
       unset is omitted from the request, except `max_tokens`, which the wire requires and which
       is sent as 4096 when `limit` has not been called.
-
-      The class is deliberately not a case class: `Anthropic(…)` is typed as plain `Anthropic`,
-      which is what the `Sessional` instance matches.
   refer sibylline.Llm.Session
   refer sibylline.Anthropic.Batch
   refer sibylline.solicit
@@ -830,7 +827,8 @@ entry .Anthropic   a Claude model on Anthropic's Messages API: a pure, reusable 
   entry .anthropicBeta   the `anthropic-beta` header directive
   entry .Sessional   the `Sessional` instance which opens an `Llm.Session` on an `Anthropic` value
     detail
-        The class behind `.sessional`: `Self` is `Anthropic`, `Result` is a fresh
+        The class behind `.sessional`: `Self` is `Anthropic` or a subtype of
+        it, `Result` is a fresh
         `Llm.Session^`, and `session(target)(block)` constructs the Messages dialect from the
         HTTP capabilities and tactic in scope and lends a session over it to the block. The
         `Result` capability is fresh for each call, so returning the session, or anything
@@ -997,8 +995,7 @@ entry .OpenAI   a model on OpenAI's Chat Completions API, or any compatible serv
       leading `system` message; a streamed request asks for the final usage chunk; a tool call's
       arguments, which this wire carries as a string of JSON, are parsed into `Json`. The Chat
       dialect is not `structured`, so `solicit[T]` forces a call to a synthetic `answer` tool.
-      A `Document` block has no form on this wire and is dropped. The class is not a case
-      class, so `OpenAI(…)` is typed as plain `OpenAI`, which the `Sessional` instance matches.
+      A `Document` block has no form on this wire and is dropped.
   refer sibylline.Llm.Session
   refer sibylline.OpenAI.Responses
   entry .apply   `OpenAI(model, key)`: a model on `api.openai.com/v1`, nothing else set
@@ -1008,7 +1005,8 @@ entry .OpenAI   a model on OpenAI's Chat Completions API, or any compatible serv
       base, so it includes the `/v1` where the server expects one.
   entry .Sessional   the `Sessional` instance which opens an `Llm.Session` on an `OpenAI` value
     detail
-        The class behind `.sessional`: `Self` is `OpenAI`, `Result` a fresh `Llm.Session^`,
+        The class behind `.sessional`: `Self` is `OpenAI` or a subtype of
+        it, `Result` a fresh `Llm.Session^`,
         and `session(target)(block)` constructs the Chat Completions dialect from the HTTP
         capabilities and tactic in scope and lends a session over it to the block, which cannot
         return it.
@@ -1091,15 +1089,14 @@ entry .Gemini   a model on Google's Gemini API: a pure, reusable value which ope
       `Llm.Usage#reasoning`. Function calls carry no identifier on this wire, so a `ToolUse`
       block's id is the tool's name, and a `ToolResult` addresses its call by that name. The
       dialect is not `structured`, so `solicit[T]` forces a call to a synthetic `answer` tool.
-      The class is not a case class, so `Gemini(…)` is typed as plain `Gemini`, which the
-      `Sessional` instance matches.
   refer sibylline.Llm.Session
   entry .apply   `Gemini(model, key)`: a model on `generativelanguage.googleapis.com`, nothing else set
   entry .xGoogApiKey   the `x-goog-api-key` header directive, so `xGoogApiKey = key` names it in an HTTP request
       In implicit scope through the companion.
   entry .Sessional   the `Sessional` instance which opens an `Llm.Session` on a `Gemini` value
     detail
-        The class behind `.sessional`: `Self` is `Gemini`, `Result` a fresh `Llm.Session^`,
+        The class behind `.sessional`: `Self` is `Gemini` or a subtype of
+        it, `Result` a fresh `Llm.Session^`,
         and `session(target)(block)` constructs the Gemini dialect from the HTTP capabilities
         and tactic in scope and lends a session over it to the block, which cannot return it.
     entry #Self   `Gemini`

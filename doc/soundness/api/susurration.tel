@@ -396,8 +396,10 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
     refer susurration.SshConfig
     entry .sessional   the given which makes an `Endpoint` `Sessional`, lending a `Session` to a block
         An `EndpointSessional`, capturing `Online` and the `Tactic[Ssh.Error]` it is built
-        with. In implicit scope through the companion; the contextual values it needs are
-        listed on `Ssh.Endpoint`.
+        with. It is given for every subtype of `Endpoint`, since an endpoint made with a port
+        which is a stable value, as `Ssh.defaultPort` is, has a type which names that port. In
+        implicit scope through the companion; the contextual values it needs are listed on
+        `Ssh.Endpoint`.
     entry #host   the host to connect to, as a name or an address
     entry #port   the TCP port, 22 for a standard server
     entry #user   the user to authenticate as
