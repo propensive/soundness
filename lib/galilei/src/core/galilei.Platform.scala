@@ -287,8 +287,7 @@ object Platform:
   // honest result: the instance retains `openable`, which a pure context bound cannot accept.
   given eof: [file]
   =>  ( openable: (file is Openable in File by OpenFlag)^ )
-  =>  ( ((Eof[file] is Openable in File by OpenFlag) { type Result = openable.Result })
-        ^{openable, caps.any} ) =
+  =>  ( (Eof[file] is Openable in File by OpenFlag to openable.Result)^{openable, caps.any} ) =
 
     new Openable:
       type Self = Eof[file]
