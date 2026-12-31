@@ -56,8 +56,7 @@ object Gemini:
   // The wire header the Gemini API takes: `xGoogApiKey = key` renders as `x-goog-api-key`.
   given xGoogApiKey: ("xGoogApiKey" is Directive of Text) = identity(_)
 
-  // Not a case class: a case class's synthetic `apply` returns a singleton-refined type no
-  // `Sessional` instance matches, so `Gemini(…).session` would not resolve.
+  // The provider for a model and a key, with the defaults for everything else.
   def apply(model: Text, key: Text): Gemini =
     new Gemini
       ( model, key, url"https://generativelanguage.googleapis.com", Unset, Llm.Settings(),
@@ -65,21 +64,21 @@ object Gemini:
 
   // A named instance class rather than an anonymous given: an anonymous subclass would freshen
   // the capability types in its inferred `Result` member.
-  class Sessional
+  class Sessional[provider <: Gemini]
     ( using online:      Online,
             backend:     Http.Backend,
             loggable:    (Http.Event is Loggable)^,
             tactic:      Tactic[Llm.Error],
             diagnostics: Diagnostics )
   extends aperture.Sessional:
-    type Self = Gemini
+    type Self = provider
 
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
     type Result = Llm.Session
 
-    def session[result](target: Gemini)(lambda: (session: Result^) ?=> result): result =
+    def session[result](target: provider)(lambda: (session: Result^) ?=> result): result =
       // As in `Anthropic.Sessional`: confinement is the fresh `Result` capability's job.
       lambda
         ( using Llm.Session
@@ -87,14 +86,15 @@ object Gemini:
                 target.tools, target.settings, target.priming ) )
 
   given sessional
-  :   ( online:      Online,
+  :   [provider <: Gemini]
+  =>  ( online:      Online,
         backend:     Http.Backend,
         loggable:    (Http.Event is Loggable)^,
         tactic:      Tactic[Llm.Error],
         diagnostics: Diagnostics )
-  =>  ( Sessional^{online, loggable, caps.any} ) =
+  =>  ( Sessional[provider]^{online, loggable, caps.any} ) =
 
-    Sessional()
+    Sessional[provider]()
 
   private def text(json: Json): Text raises Json.Error =
     json.as[Text]

@@ -257,21 +257,21 @@ object WebDriver:
   //
   // A named instance class rather than an anonymous given: an anonymous subclass would freshen the
   // capability types in its inferred `Result` member.
-  class Sessional
+  class Sessional[driver <: WebDriver]
     ( using online:      Online,
             backend:     Http.Backend,
             loggable:    (Http.Event is Loggable)^,
             tactic:      Tactic[Error],
             diagnostics: Diagnostics )
   extends aperture.Sessional:
-    type Self = WebDriver
+    type Self = driver
 
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level violation
     // the capture checker rejects.
     type Result = Session
 
-    def session[result](target: WebDriver)(lambda: (session: Result^) ?=> result): result =
+    def session[result](target: driver)(lambda: (session: Result^) ?=> result): result =
       val handle = Session(target.base)
       handle.create(target.capabilities)
 
@@ -281,18 +281,17 @@ object WebDriver:
       try lambda(using handle) finally safely(handle.close())
 
   given sessional
-  :   ( online:      Online,
+  :   [driver <: WebDriver]
+  =>  ( online:      Online,
         backend:     Http.Backend,
         loggable:    (Http.Event is Loggable)^,
         tactic:      Tactic[Error],
         diagnostics: Diagnostics )
-  =>  ( Sessional^{online, loggable, tactic, caps.any} ) =
+  =>  ( Sessional[driver]^{online, loggable, tactic, caps.any} ) =
 
-    Sessional()
+    Sessional[driver]()
 
-  // Not a case class, and this `apply` ascribes its result: a case class's synthetic `apply`
-  // returns a type refined with each argument's singleton, and no `Sessional` instance matches a
-  // refinement of its `Self`, so `WebDriver(…).session` would not resolve at any call site.
+  // A driver which is already listening at a base URL, with the capabilities to request.
   def apply(base: HttpUrl, capabilities: Json): WebDriver = new WebDriver(base, capabilities)
 
   object Error:

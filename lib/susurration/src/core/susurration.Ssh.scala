@@ -214,7 +214,10 @@ object Ssh:
   // (`endpoint.session: session ?=> …`) connects, verifies the host key against the `HostKeys`
   // policy in scope, authenticates and lends an `Ssh.Session`.
   object Endpoint:
-    given sessional: (online: Online)
+    // For every subtype of `Endpoint`, and not for `Endpoint` alone: a port's type has a type
+    // member, so the class takes it as a tracked parameter, and an endpoint whose port is a
+    // stable value, as `Ssh.defaultPort` is, has a type refined with that value's singleton.
+    given sessional: [endpoint <: Endpoint] => (online: Online)
     =>  ( backend:    Socket.Backend,
           options:    Every[Socket.Option.Tcp],
           provider:   Provider,
@@ -223,15 +226,8 @@ object Ssh:
           sha256:     Hash in Sha2[256],
           tactic:     Tactic[Ssh.Error],
           diagnostics: Diagnostics )
-    =>  ( (EndpointSessional)^{online, tactic, caps.any} ) =
-      EndpointSessional()
-
-    // Written out so that its result is an `Endpoint` and nothing more. A port's type has a
-    // type member, so the class takes it as a tracked parameter, and the constructor's own
-    // result for a port which is a stable value, as `Ssh.defaultPort` is, would be an
-    // `Endpoint` refined with that value's singleton type, for which no `Sessional` is found.
-    def apply(host: Host, port: Tcp.Port, user: Text, signers: List[Signer]): Endpoint =
-      new Endpoint(host, port, user, signers)
+    =>  ( (EndpointSessional[endpoint])^{online, tactic, caps.any} ) =
+      EndpointSessional[endpoint]()
 
   case class Endpoint(host: Host, port: Tcp.Port, user: Text, signers: List[Signer]):
     // The endpoint the user's configuration makes of this one, whose host is looked up as the
@@ -244,7 +240,7 @@ object Ssh:
 
   // A named instance class rather than an anonymous given: an anonymous given freshens the
   // inferred `Result` member.
-  class EndpointSessional()
+  class EndpointSessional[endpoint <: Endpoint]()
     ( using online:      Online,
             backend:     Socket.Backend,
             options:     Every[Socket.Option.Tcp],
@@ -255,10 +251,10 @@ object Ssh:
             tactic:      Tactic[Ssh.Error],
             diagnostics: Diagnostics )
   extends aperture.Sessional:
-    type Self = Endpoint
+    type Self = endpoint
     type Result = Session
 
-    def session[result](target: Endpoint)(lambda: (session: Session^) ?=> result): result =
+    def session[result](target: endpoint)(lambda: (session: Session^) ?=> result): result =
       val endpoint = urticose.Endpoint(name(target.host), target.port)
       val connectable = summon[(urticose.Endpoint[urticose.Tcp.Port] is Connectable)^]
 
