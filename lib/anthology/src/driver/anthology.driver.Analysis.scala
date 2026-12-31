@@ -62,6 +62,20 @@ abstract class Analysis extends juf.BiFunction[Object, Object, Object]:
   def ask(session: Interactive, request: Array[Byte]): Array[Byte] =
     throw UnsupportedOperationException("anthology: the analysis does not answer for a session")
 
+  // An interactive session has been opened, and this is its analysis: it is told once, on the
+  // session's thread, before it is asked anything, so that it has the session to speak to
+  // (`Interactive#tell`) without having been asked.
+  def opened(session: Interactive): Unit = ()
+
+  // Takes a request about an interactive session (`anthology.Scalac.Interactive.Poster#post`)
+  // which is not answered: it is called on the caller's thread, whatever the session's thread
+  // is doing, and returns at once. What is to be done on the session's thread it queues there
+  // (`Interactive#later`), and what there is to say of it, it tells the tool
+  // (`Interactive#tell`): so a request can wait behind a run without its sender waiting, and
+  // be told that an edit overtook it.
+  def post(session: Interactive, request: Array[Byte]): Unit =
+    throw UnsupportedOperationException("anthology: the analysis takes no posted request")
+
   // The tree an interactive session is to type in place of the one it parsed of the source
   // `name`: a part which does not compile can be replaced by something of a known type, and
   // the rest typed as if it did. It is asked on the session's thread, before each run.

@@ -1291,7 +1291,10 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
 
         What reads the typed trees is the tool's analysis, of a compiler loaded in layers
         (`Scalac.Loading.layered`), which `#analyse` asks; or, under `Scalac.Loading.Shared`,
-        the tool itself, through the `#driver`. The session needs a compiler which keeps a
+        the tool itself, through the `#driver`. What the analysis has to say which it was not
+        asked, it tells the function the session was opened with
+        (`scalac.on(classpath).interactive(sources, heard)`), and a request which is not to
+        be waited for is sent through the `#poster`. The session needs a compiler which keeps a
         run's outcome and can be told to stop, which is Proscala 1.13.0 or later: under a
         `Scalac.Loading` of another compiler, opening one raises `Compiler.Error`. The handle
         is a fresh, exclusive capability confined to the block, and the session's thread is
@@ -1311,6 +1314,19 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
           Answers whether there was one. The run's `#typecheck` then returns
           `Outcome.Cancelled`, when the compiler next asks whether it is still wanted: between
           phases and between units, and while it searches for an import to suggest.
+    entry .Poster   what sends the analysis a request which it does not answer, from any thread
+      detail
+          A value apart from the session, and no capability, as a `Canceller` is: a thread
+          may post while another's `#typecheck` has the session, and neither waits for the
+          other.
+      entry #post   hands the analysis a request, in bytes, and returns at once
+          The analysis's `Analysis#post` is called on the calling thread, whatever the
+          session's thread is doing. What it has to do on the session's thread it queues
+          there (`anthology.driver.Interactive#later`), and what it has to say, then or
+          later, it tells the function the session was opened with
+          (`anthology.driver.Interactive#tell`): so a request can wait behind a run without
+          its sender waiting. There is an analysis only under `Scalac.Loading.layered`, and
+          what it throws is thrown through the call.
     entry .Setup   a compiler bound to a classpath and a module's sources: the subject of an interactive session
       detail
           `scalac.on(classpath).interactive(sources)` makes one, and `.session` on it opens a
@@ -1322,11 +1338,16 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
       entry #scalac   the compiler, with its options and universe
       entry #classpath   the classpath the session types against
       entry #sources   the module's sources by name, each with its text or, without one, read from disk
+      entry #heard   what is given whatever the session's analysis tells the tool unasked, as bytes
+          A pure function, since the analysis calls it from the session's thread or any other
+          of its own: it holds no capability, and hands what it hears to something another
+          thread reads. `interactive(sources)` gives one which hears nothing.
     entry .Sessional   the `aperture.Sessional` instance class which opens a `Scalac.Interactive` for a `Setup`
       entry #Self   the subject: `Scalac.Interactive.Setup[version, universe]`
       entry #Result   the handle a session block receives: a fresh `Scalac.Interactive^`
       entry #session   runs a block with a new session as its contextual handle, and ends the session's thread after it
     entry #canceller   what another thread holds to stop a run of this session
+    entry #poster   what another thread holds to send this session's analysis a request without waiting
     entry #parse   what the parser reports of a text, without typing it or waiting for a run
         `interaction.parse(name, text)` gives the syntax errors of `text` as
         `Compiler.Notice`s, named `name`. Nothing is typed and nothing is kept. The parser has

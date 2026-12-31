@@ -1350,8 +1350,9 @@ object Tests extends Suite("compiler", m"Anthology Tests") uses soundness.thread
 
           // An analysis of a compiler in layers answers for an interactive session too: it is
           // asked which sources the session has typed, and gives the tree to type in place of
-          // one which does not compile.
-          def studied(): (List[Text], Text, Text) =
+          // one which does not compile. It is also sent requests it does not answer, and says
+          // of them, and of the session's opening, what it was not asked (#2993).
+          def studied(): (List[Text], Text, Text, List[Text]) =
             import codepages.utf8Codepage
 
             val reader =
@@ -1367,6 +1368,13 @@ object Tests extends Suite("compiler", m"Anthology Tests") uses soundness.thread
                   |  :   Array[Byte] =
                   |    val typed = session.tree(String(request, "UTF-8")) != null
                   |    (if typed then "typed" else "untyped").getBytes("UTF-8")
+                  |  override def opened(session: anthology.driver.Interactive): Unit =
+                  |    session.tell("opened".getBytes("UTF-8"))
+                  |  override def post(session: anthology.driver.Interactive, request: Array[Byte])
+                  |  :   Unit =
+                  |    session.later: session =>
+                  |      val typed = session.tree(String(request, "UTF-8")) != null
+                  |      session.tell((if typed then "typed later" else "untyped later").getBytes("UTF-8"))
                   |  override def replace(name: String, tree: untpd.Tree)(using Context): untpd.Tree =
                   |    if name == "fool.scala" then untpd.EmptyTree else tree
                   |""".s.stripMargin.tt
@@ -1395,17 +1403,32 @@ object Tests extends Suite("compiler", m"Anthology Tests") uses soundness.thread
                   ( LocalClasspath(Classpath.Entry.Directory(t"${analysis.encode}/")),
                     t"verona.Scholar" )
 
-              def asked()(using Scalac.Loading): (List[Text], Text, Text) =
-                Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              // What the analysis tells is put where this thread can wait for it.
+              val told = java.util.concurrent.LinkedBlockingQueue[Data]()
+
+              def asked()(using Scalac.Loading): (List[Text], Text, Text, List[Text]) =
+                Scalac[3.8](Nil).on(classpath).interactive(play, told.put(_)).session:
+                  interaction.poster.post(t"fool.scala".in[Data])
                   val replaced = finished(interaction.typecheck(t"fool.scala", mistaken))
                   val fool = interaction.analyse(t"fool.scala".in[Data]).utf8
-                  (replaced, fool, interaction.analyse(t"lear.scala".in[Data]).utf8)
+                  val lear = interaction.analyse(t"lear.scala".in[Data]).utf8
+                  interaction.poster.post(t"fool.scala".in[Data])
+
+                  val heard: List[Text] = (0 until 3).to(List).map: index =>
+                    Optional(told.poll(20, java.util.concurrent.TimeUnit.SECONDS)).lay(t"nothing")(_.utf8)
+
+                  (replaced, fool, lear, heard)
 
               asked()(using layered)
 
-          test(m"A layered compiler's analysis answers for an interactive session"):
+          test(m"A layered compiler's analysis answers for a session, and speaks unasked"):
             studied()
-          . check(_ == (clean, t"typed", t"untyped"))
+          . check: result =>
+              result ==
+                ( clean,
+                  t"typed",
+                  t"untyped",
+                  List(t"opened", t"untyped later", t"typed later") )
 
     // The native counterpart—compile with the Scala Native plugin, link with clang, and run the
     // binary—which runs only when the plugin and runtime JARs are cached and clang is present.

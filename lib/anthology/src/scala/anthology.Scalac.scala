@@ -277,7 +277,18 @@ object Scalac:
     def interactive(sources: Map[Text, Optional[Text]])
     :   Scalac.Interactive.Setup[version, universe] =
 
-      Scalac.Interactive.Setup(scalac, classpath, sources)
+      Scalac.Interactive.Setup(scalac, classpath, sources, Scalac.Interactive.unheard)
+
+    // As `interactive`, for a session whose analysis has things to say which it was not asked
+    // (`anthology.driver.Interactive#tell`): `heard` is given each of them, as bytes whose
+    // meaning is the tool's. It is called on the session's thread, or any other the analysis
+    // has, while the tool's own threads are about something else: so it is a pure function,
+    // which holds no capability, and does no more than hand what it hears to something which
+    // may be read from another thread, such as a queue.
+    def interactive(sources: Map[Text, Optional[Text]], heard: Data -> Unit)
+    :   Scalac.Interactive.Setup[version, universe] =
+
+      Scalac.Interactive.Setup(scalac, classpath, sources, heard)
 
   // ScalacSession → Scalac.Session
   object Session:
@@ -393,6 +404,18 @@ object Scalac:
       // Whether a run was in progress, or about to begin, and has been told to stop.
       def cancel(): Boolean = channel.cancel()
 
+    // What hands the tool's analysis a request which it does not answer. Like the canceller, it
+    // is a value apart from the session, and no capability: a thread may post while another's
+    // `typecheck` has the session, and neither waits for the other. What the analysis has to
+    // say of the request, then or later, it tells what the session was opened with to hear it.
+    // There is an analysis only for a session whose compiler is loaded in layers
+    // (`Loading.layered`), and what it throws is thrown through the call.
+    final class Poster private[anthology] (channel: InteractiveChannel):
+      def post(request: Data): Unit = channel.post(request)
+
+    // What hears a session which was opened with nothing to hear its analysis.
+    private[anthology] val unheard: Data -> Unit = message => ()
+
     object Setup:
       given sessional: [version <: Versions, universe <: Universe]
       =>  ( system:   System,
@@ -407,7 +430,8 @@ object Scalac:
     case class Setup[version <: Versions, universe <: Universe]
       ( scalac:    Scalac[version, universe],
         classpath: LocalClasspath,
-        sources:   Map[Text, Optional[Text]] )
+        sources:   Map[Text, Optional[Text]],
+        heard:     Data -> Unit )
 
     // A named instance class, as `Scalac.Sessional` is.
     class Sessional[version <: Versions, universe <: Universe]
@@ -426,7 +450,8 @@ object Scalac:
           Scalac.Interactive
             ( target.classpath(),
               emission.flags + target.scalac.commandLineArguments,
-              target.sources )
+              target.sources,
+              target.heard )
 
         try lambda(using session) finally session.shut()
 
@@ -442,9 +467,15 @@ object Scalac:
   //
   // What reads the typed trees is the tool's analysis, of a compiler loaded in layers
   // (`Loading.layered`), which `analyse` asks; or, where the compiler is in Anthology's own
-  // classloader (`Loading.Shared`), the tool itself, through the `driver`.
+  // classloader (`Loading.Shared`), the tool itself, through the `driver`. `analyse` waits for
+  // the session's thread, and so for a run which is in progress; a request sent through the
+  // `poster` waits for nothing, and what the analysis has to say, of that or of anything else
+  // it was not asked, is given to `heard`.
   class Interactive private[anthology]
-    ( classpath: Text, options: List[Text], sources: Map[Text, Optional[Text]] )
+    ( classpath: Text,
+      options:   List[Text],
+      sources:   Map[Text, Optional[Text]],
+      heard:     Data -> Unit )
     ( using loggable: (Compiler.Event is Loggable)^,
             tactic:   Tactic[Compiler.Error],
             loading:  Loading )
@@ -455,11 +486,14 @@ object Scalac:
 
     Log.info(Compiler.Event.Running(arguments))
 
-    if !channel.open(arguments, sources.to[List].map(InteractiveChannel.Source(_, _)))
+    if !channel.open(arguments, sources.to[List].map(InteractiveChannel.Source(_, _)), heard)
     then abort(Compiler.Error())
 
     // What another thread holds to stop a run of this session.
     val canceller: Scalac.Interactive.Canceller = Scalac.Interactive.Canceller(channel)
+
+    // What another thread holds to send this session's analysis a request without waiting.
+    val poster: Scalac.Interactive.Poster = Scalac.Interactive.Poster(channel)
 
     // What the parser reports of `text`, as the source `name`. Nothing is typed and nothing is
     // kept, and it does not wait for a run which is in progress.

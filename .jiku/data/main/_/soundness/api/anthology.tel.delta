@@ -1,0 +1,31 @@
+jiku 2 release
+
+@ 0 1 0 112a27a5308786cf1554a01a14206a0a
++         the tool itself, through the `#driver`. What the analysis has to say which it was not
++         asked, it tells the function the session was opened with
++         (`scalac.on(classpath).interactive(sources, heard)`), and a request which is not to
++         be waited for is sent through the `#poster`. The session needs a compiler which keeps a
+
+@ 1 0 0 058780b47fcaaae617d215fa7fd128c4
++     entry .Poster   what sends the analysis a request which it does not answer, from any thread
++       detail
++           A value apart from the session, and no capability, as a `Canceller` is: a thread
++           may post while another's `#typecheck` has the session, and neither waits for the
++           other.
++       entry #post   hands the analysis a request, in bytes, and returns at once
++           The analysis's `Analysis#post` is called on the calling thread, whatever the
++           session's thread is doing. What it has to do on the session's thread it queues
++           there (`anthology.driver.Interactive#later`), and what it has to say, then or
++           later, it tells the function the session was opened with
++           (`anthology.driver.Interactive#tell`): so a request can wait behind a run without
++           its sender waiting. There is an analysis only under `Scalac.Loading.layered`, and
++           what it throws is thrown through the call.
+
+@ 1 0 0 047a34e6bdd388ba0c7a7cb13b14d479
++       entry #heard   what is given whatever the session's analysis tells the tool unasked, as bytes
++           A pure function, since the analysis calls it from the session's thread or any other
++           of its own: it holds no capability, and hands what it hears to something another
++           thread reads. `interactive(sources)` gives one which hears nothing.
+
+@ 1 0 0 1615d66d6bd3ea9b13f31063dc44ddae
++     entry #poster   what another thread holds to send this session's analysis a request without waiting

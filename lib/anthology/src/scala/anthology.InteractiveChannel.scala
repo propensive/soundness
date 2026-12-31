@@ -59,6 +59,7 @@ private[anthology] object InteractiveChannel:
     case Close(name: Text)
     case Cancel
     case Ask(request: Data)
+    case Post(request: Data)
     case Shut
 
   type Function = juf.BiFunction[Object, juf.Function[Object, Object], Object]
@@ -109,8 +110,21 @@ private[anthology] class InteractiveChannel
 
   def version: Text = ScalacChannel.text(send(Request.Version))
 
-  def open(arguments: List[Text], sources: List[Source]): Boolean =
-    ScalacChannel.affirmed(send(Request.Open(arguments, sources)))
+  // Opens the session. The driver keeps what it is sent with the request for as long as the
+  // session is open, and gives it whatever the analysis tells the tool, as bytes, on whichever
+  // thread the analysis tells it from.
+  def open(arguments: List[Text], sources: List[Source], heard: Data -> Unit): Boolean =
+    val listener: juf.Function[Object, Object] =
+      case message: scala.Array[Byte] =>
+        heard(ScalacChannel.bytes(message))
+        java.lang.Boolean.TRUE
+
+      case _ =>
+        java.lang.Boolean.FALSE
+
+    // The request is encoded as a `Request`, with its label, and not as the case it is.
+    val request: Request = Request.Open(arguments, sources)
+    ScalacChannel.affirmed(function.apply(request.pojo, listener))
 
   def parse(name: Text, text: Text): List[Compiler.Notice] =
     notices(send(Request.Parse(name, text)))
@@ -127,6 +141,12 @@ private[anthology] class InteractiveChannel
   def ask(request: Data)(using Tactic[Compiler.Error]): Data = send(Request.Ask(request)) match
     case answer: scala.Array[Byte] => ScalacChannel.bytes(answer)
     case _                         => abort(Compiler.Error())
+
+  // Hands the analysis a request which it does not answer. Like `cancel`, it does not wait for
+  // the session's thread, and may be sent from any.
+  def post(request: Data): Unit =
+    send(Request.Post(request))
+    ()
 
   def shut(): Unit =
     send(Request.Shut)
