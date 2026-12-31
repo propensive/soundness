@@ -50,11 +50,9 @@ import errorDiagnostics.stackTracesDiagnostics
 import queryParameters.arbitraryQueryParameter
 
 object Issuer:
-  object Context:
-    def apply[topic](): Context of topic = new Context:
-      type Topic = topic
-
-  trait Context extends Topical
+  // The evidence that a handler runs within `issuer.oauth`: its type, `Issuer.Context(issuer)`,
+  // names the issuer, so that `require` accepts the context of its own issuer and no other.
+  final class Context(tracked val issuer: Issuer)
 
 // An OAuth 2 authorization server as one client sees it: the token endpoint (`exchange`) and the
 // client's identity, and — for the authorization-code flow — the authorization endpoint (`init`)
