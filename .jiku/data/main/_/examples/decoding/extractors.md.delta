@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1a8fd68a916a5f5b0b15244bd37814e1
++ Out.println(seconds((t"12", t"13", t"14")).show)
++ Out.println(seconds((t"12", t"thirteen", t"14")).show)

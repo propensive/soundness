@@ -21,7 +21,7 @@ frame
       val scenes: Optional[Int] = 5
       val interval: Optional[Int] = Unset
 
-      val forms: List[Text] = List(acts.inspect, scenes.inspect, interval.inspect)
+      val forms: List[Text] = (acts.inspect, scenes.inspect, interval.inspect)
 ##
 ```
 

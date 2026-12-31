@@ -54,6 +54,13 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Sequence)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Sequence extends scala.caps.Pure:
+  // EXPERIMENT (`proscenium.Written`): a tuple where one of these is expected is one, and
+  // `()` is an empty one.
+  given written: [element, tuple <: NonEmptyTuple] => inscription.Written.ToSequence[element, tuple] =
+    inscription.Written.ToSequence()
+
+  given unwritten: [element] => inscription.Written.NoSequence[element] = inscription.Written.NoSequence()
+
   // Element by element, in order, by the instance of the elements or of a supertype of them.
   given discernible: [element] => (element: Aggregate.Part[element])
   =>  ( Sequence[element] is Discernible ) =

@@ -161,7 +161,7 @@ object Mathml:
   case class Mfrac(numerator: Mathml, denominator: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Layout:
     def label: Text = t"mfrac"
-    def contents: List[Mathml] = List(numerator, denominator)
+    def contents: List[Mathml] = (numerator, denominator)
 
   object Msqrt extends Container(new Msqrt(_))
 
@@ -171,7 +171,7 @@ object Mathml:
   case class Mroot(base: Mathml, index: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Layout:
     def label: Text = t"mroot"
-    def contents: List[Mathml] = List(base, index)
+    def contents: List[Mathml] = (base, index)
 
   object Mstyle extends Container(new Mstyle(_))
 
@@ -214,12 +214,12 @@ object Mathml:
   case class Msub(base: Mathml, subscript: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Script:
     def label: Text = t"msub"
-    def contents: List[Mathml] = List(base, subscript)
+    def contents: List[Mathml] = (base, subscript)
 
   case class Msup(base: Mathml, superscript: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Script:
     def label: Text = t"msup"
-    def contents: List[Mathml] = List(base, superscript)
+    def contents: List[Mathml] = (base, superscript)
 
   case class Msubsup
     ( base:        Mathml,
@@ -228,17 +228,17 @@ object Mathml:
       attributes:  List[(Text, Text)] = Nil )
   extends Script:
     def label: Text = t"msubsup"
-    def contents: List[Mathml] = List(base, subscript, superscript)
+    def contents: List[Mathml] = (base, subscript, superscript)
 
   case class Munder(base: Mathml, underscript: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Script:
     def label: Text = t"munder"
-    def contents: List[Mathml] = List(base, underscript)
+    def contents: List[Mathml] = (base, underscript)
 
   case class Mover(base: Mathml, overscript: Mathml, attributes: List[(Text, Text)] = Nil)
   extends Script:
     def label: Text = t"mover"
-    def contents: List[Mathml] = List(base, overscript)
+    def contents: List[Mathml] = (base, overscript)
 
   case class Munderover
     ( base:        Mathml,
@@ -247,7 +247,7 @@ object Mathml:
       attributes:  List[(Text, Text)] = Nil )
   extends Script:
     def label: Text = t"munderover"
-    def contents: List[Mathml] = List(base, underscript, overscript)
+    def contents: List[Mathml] = (base, underscript, overscript)
 
   object Mmultiscripts extends Container(new Mmultiscripts(_))
 

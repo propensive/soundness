@@ -25,7 +25,7 @@ frame
 
       val moon = Circle((20, 20), 8)
       val shape = moon.in[Xml]
-      val group = Group(List(moon, Rectangle((0, 30), 40, 10))).in[Xml]
+      val group = Group((moon, Rectangle((0, 30), 40, 10))).in[Xml]
 frame
   label A drawing, read from text
   highlight read[Svg]  the method which reads JSON, bytes and files
@@ -35,7 +35,7 @@ frame
 
       val moon = Circle((20, 20), 8)
       val shape = moon.in[Xml]
-      val group = Group(List(moon, Rectangle((0, 30), 40, 10))).in[Xml]
+      val group = Group((moon, Rectangle((0, 30), 40, 10))).in[Xml]
       val night = t"""<svg width="40" height="40"><circle cx="20" cy="20" r="8"/></svg>""".read[Svg]
 ##
 ```

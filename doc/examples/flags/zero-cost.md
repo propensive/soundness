@@ -13,7 +13,7 @@ frame
       enum Suit:
         case Clubs, Diamonds, Hearts, Spades
 
-      val red: Set[Suit] = Set(Suit.Diamonds, Suit.Hearts)
+      val red: Set[Suit] = (Suit.Diamonds, Suit.Hearts)
       val hearts: Boolean = red.has(Suit.Hearts)
 frame
   label The same set, in a word

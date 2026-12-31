@@ -14,7 +14,7 @@ frame
       case class Part(@key name: Text, play: Text)
       case class Playbill(part: List[Part])
 
-      val playbill = Playbill(List(Part(t"Viola", t"Twelfth Night"), Part(t"Puck", t"Dream")))
+      val playbill = Playbill((Part(t"Viola", t"Twelfth Night"), Part(t"Puck", t"Dream")))
       val image = playbill.ratel
 frame
   label A block which reads one record
@@ -26,7 +26,7 @@ frame
       case class Part(@key name: Text, play: Text)
       case class Playbill(part: List[Part])
 
-      val playbill = Playbill(List(Part(t"Viola", t"Twelfth Night"), Part(t"Puck", t"Dream")))
+      val playbill = Playbill((Part(t"Viola", t"Twelfth Night"), Part(t"Puck", t"Dream")))
       val image = playbill.ratel
 
       val puck: Optional[Part] = image.open[Ratel]():

@@ -9,7 +9,7 @@ compile
 frame
   label A new set for every member
   code
-      val lines: List[Int] = List(3, 14, 15, 92)
+      val lines: List[Int] = (3, 14, 15, 92)
       var marked: Bitset = Bitset()
 
       lines.each: line =>
@@ -19,7 +19,7 @@ frame
   highlight Bitset.build..=>  a builder, lent to the block
   highlight bits.add(line.z)  written in place
   code
-      val lines: List[Int] = List(3, 14, 15, 92)
+      val lines: List[Int] = (3, 14, 15, 92)
 
       val marked: Bitset = Bitset.build: bits =>
         lines.each: line =>

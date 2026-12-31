@@ -21,7 +21,7 @@ frame
   highlight scalacOptions.newSyntax
   code
       val compiler = Scalac[3.6]
-        ( List(scalacOptions.language.experimental.betterFors, scalacOptions.newSyntax) )
+        ( (scalacOptions.language.experimental.betterFors, scalacOptions.newSyntax) )
 ##
 ```
 

@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 02219dc4336e14a217b702e676fa75a4
++       val list: List[Int] = (1, 2)
++       val set: Set[Int] = (1, 2)

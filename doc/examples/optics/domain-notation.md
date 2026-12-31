@@ -41,7 +41,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-val act = Act(t"Act I", List(Scene(t"A heath", 1), Scene(t"Forres", 2)))
+val act = Act(t"Act I", (Scene(t"A heath", 1), Scene(t"Forres", 2)))
 
 Out.println(revise(act).scenes.inspect)
 ```

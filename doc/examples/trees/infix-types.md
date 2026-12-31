@@ -15,7 +15,7 @@ frame
 
       val play = Scene
         ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+          (Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
       val diagram = TreeDiagram.by[Scene](_.parts)(play)
 frame
   label The children, as a fact about the type
@@ -29,7 +29,7 @@ frame
 
       val play = Scene
         ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+          (Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
       val diagram = TreeDiagram(play)
 ##
 ```

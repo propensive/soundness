@@ -42,6 +42,13 @@ import scala.collection.immutable as sci
 // in the companion, and deliberately NO `Conversion` to a stdlib supertype. An edit copies
 // the ledger, as it does a `Map`: whatever fills one an entry at a time fills a `Register`.
 object Ledger:
+  // EXPERIMENT (`proscenium.Written`): a tuple where one of these is expected is one, and
+  // `()` is an empty one.
+  given written: [key, value, tuple <: NonEmptyTuple] => inscription.Written.ToLedger[key, value, tuple] =
+    inscription.Written.ToLedger()
+
+  given unwritten: [key, value] => inscription.Written.NoLedger[key, value] = inscription.Written.NoLedger()
+
   // The same entries in the same order: the order is what a ledger is for, so two ledgers
   // which hold the same entries in different orders are different ledgers.
   given discernible: [key, value] => (key: Aggregate.Part[key], value: Aggregate.Part[value])

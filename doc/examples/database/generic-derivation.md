@@ -26,7 +26,7 @@ frame
       val romeo = Lover(t"romeo@example.com", t"Romeo")
       val juliet = Lover(t"juliet@example.com", t"Juliet")
 
-      given lovers: (Lover is Resolvable by Text) = Resolvable(Set(romeo, juliet))
+      given lovers: (Lover is Resolvable by Text) = Resolvable((romeo, juliet))
 frame
   label A reference holds only the key
   highlight juliet.ref
@@ -38,7 +38,7 @@ frame
       val romeo = Lover(t"romeo@example.com", t"Romeo")
       val juliet = Lover(t"juliet@example.com", t"Juliet")
 
-      given lovers: (Lover is Resolvable by Text) = Resolvable(Set(romeo, juliet))
+      given lovers: (Lover is Resolvable by Text) = Resolvable((romeo, juliet))
 
       val key: Text = juliet.ref.key
       val name: Text = juliet.ref().name

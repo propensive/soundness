@@ -12,7 +12,7 @@ frame
       case class Player(name: Text, age: Int)
       case class Troupe(players: List[Player], size: Int)
 
-      val troupe = Troupe(List(Player(t"Quince", 40), Player(t"Bottom", 35)), 2)
+      val troupe = Troupe((Player(t"Quince", 40), Player(t"Bottom", 35)), 2)
 frame
   label Encoded with nothing but JDK types
   highlight pojo  arrays, strings and boxed primitives
@@ -20,7 +20,7 @@ frame
       case class Player(name: Text, age: Int)
       case class Troupe(players: List[Player], size: Int)
 
-      val troupe = Troupe(List(Player(t"Quince", 40), Player(t"Bottom", 35)), 2)
+      val troupe = Troupe((Player(t"Quince", 40), Player(t"Bottom", 35)), 2)
       val transportable: Pojo = troupe.pojo
 frame
   label And decoded on the far side
@@ -31,7 +31,7 @@ frame
       case class Player(name: Text, age: Int)
       case class Troupe(players: List[Player], size: Int)
 
-      val troupe = Troupe(List(Player(t"Quince", 40), Player(t"Bottom", 35)), 2)
+      val troupe = Troupe((Player(t"Quince", 40), Player(t"Bottom", 35)), 2)
       val transportable: Pojo = troupe.pojo
       val arrived: Troupe = transportable.as[Troupe]
 ##
