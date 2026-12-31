@@ -1324,6 +1324,30 @@ object Tests extends Suite("compiler", m"Anthology Tests") uses soundness.thread
             String(printed.toByteArray, "UTF-8").tt
           . check(_ == t"")
 
+          // The compiler remembers each source a position was asked for in, with its text, in
+          // a base which the parser has to itself and no run ever empties (#2992).
+          test(m"A text which was parsed is let go once the next has been parsed"):
+            given Scalac.Loading = Scalac.Loading.Shared
+
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              val driver = interaction.driver
+
+              def parsed(text: Text): java.lang.ref.WeakReference[AnyRef] =
+                val parsed = driver.parse("fool.scala", text.s)
+                parsed.diagnostics.foreach(_.pos.line)
+                parsed.tree.sourcePos(using parsed.context).line
+                java.lang.ref.WeakReference(parsed.source)
+
+              // The last text which had errors is held by what reported them, until the next.
+              val early = parsed(t"object Fool:\n  def = 3\n")
+              parsed(t"object Fool:\n  def = 4\n")
+
+              (0 until 40).to(List).exists: attempt =>
+                java.lang.System.gc()
+                Thread.sleep(50)
+                early.get == null
+          . check(_ == true)
+
           // An analysis of a compiler in layers answers for an interactive session too: it is
           // asked which sources the session has typed, and gives the tree to type in place of
           // one which does not compile.

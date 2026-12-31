@@ -365,6 +365,14 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
       val diagnostics = reporter.removeBufferedMessages.distinctBy: diagnostic =>
         (diagnostic.pos.start, diagnostic.message)
 
+      // The compiler remembers, in a context's base, each source a position has been asked
+      // for in, with the whole of its text, and forgets them when a run begins there. No run
+      // begins in the parser's base, so it is told to forget here, as a run would tell it:
+      // what it then holds is no more than the texts whose positions have been read since.
+      // Nothing a `Parsed` holds is lost by it: an untyped tree has no types, and a source's
+      // entry is made again when a position is next asked for in it.
+      base.base.reset()
+
       new Parsed(source, tree, tokens.result().toArray, diagnostics, context)
 
   // Types `text` as the source `name`. `replace` is given the tree the parser made, and
