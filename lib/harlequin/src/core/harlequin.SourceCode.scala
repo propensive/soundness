@@ -438,15 +438,19 @@ object SourceCode:
         unparsed #::: content #::: stream(end)
 
 
-    def lines(sequence: List[Token], acc: List[List[Token]] = Nil)
+    // The tokens of each line, the last line first, in one pass: a line ends at each
+    // `Token.Newline`, and what follows the last of them is a line if there is any of it.
+    @annotation.tailrec
+    def lines(rest: List[Token], line: List[Token] = Nil, done: List[List[Token]] = Nil)
     :   List[List[Token]] =
 
-      sequence match
-        case Nil => acc
+      rest match
+        case Nil =>
+          if line.nil then done else line.reverse :: done
 
-        case xs =>
-          xs.where(_ == Token.Newline).lay(xs :: acc): ordinal =>
-            lines(xs.skip(ordinal.n1), xs.keep(ordinal.n0) :: acc)
+        case head :: tail =>
+          if head == Token.Newline then lines(tail, Nil, line.reverse :: done)
+          else lines(tail, head :: line, done)
 
     def quoted(text: Text): Boolean =
       text.length > 0 &&
