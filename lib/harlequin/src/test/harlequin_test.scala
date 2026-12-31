@@ -112,6 +112,30 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
         (token.text, token.span.startLine.lay(-1)(_.n0), token.span.startColumn.lay(-1)(_.n0))
     .assert(_.has((t"List", 1, 2)))
 
+    // The tokens are split into lines in one pass (#2989).
+    suite(m"Lines"):
+      def widths(source: Text): List[Int] =
+        Scala.highlight(source).lines.to[List].map(_.map(_.text.length).fold(0)(_ + _))
+
+      test(m"a blank line between two lines is a line of its own"):
+        widths(t"val dawn = 1\n\nval dusk = 2")
+      . assert(_ == List(12, 0, 12))
+
+      test(m"what follows a final newline is a last line, which is empty"):
+        widths(t"val dawn = 1\nval dusk = 2\n")
+      . assert(_ == List(12, 12, 0))
+
+      test(m"a source of one line with no newline is one line"):
+        widths(t"val dawn = 1")
+      . assert(_ == List(12))
+
+      test(m"a long source has a line for each of its lines"):
+        val source = (1 to 5000).to(List).map { index => t"val dawn$index = $index" }.join(t"\n")
+        val code = Scala.highlight(source)
+        val lines = code.lines.to[List].map(_.map(_.text).join)
+        (lines.count(_ => true), lines.has(t"val dawn1 = 1"), lines.has(t"val dawn5000 = 5000"))
+      . assert(_ == (5000, true, true))
+
     // The binding/usage tagging runs on the parser output alone, so it is
     // exercised by the tokenized (no-typer) path. `tagOf` reads the accent and role (as
     // their rendered names) of the first token whose text matches.

@@ -157,6 +157,15 @@ What reads the typed trees is the tool's analysis, where the compiler is loaded 
 which `interaction.analyse` asks in bytes; or the tool itself, under `Scalac.Loading.Shared`,
 through `interaction.driver`.
 
+`analyse` waits for the session's thread, and so for a run which is in progress. An analysis
+also has things to say which nobody asked: that a run has finished, or the answer to a request
+which had to wait behind one. A session which is opened with something to hear them,
+`interactive(play, heard)`, gives each to `heard`, as bytes. It is a pure function, called on
+whichever thread the analysis speaks from, so it does no more than put what it hears where
+another thread reads it. A request which is not to be waited for is sent through the session's
+`poster`, which like the `canceller` may be held by another thread: `post` returns at once,
+and what the analysis makes of the request, it tells `heard`.
+
 ### Universes
 
 A compilation emits one intermediate representation, and that choice decides which library

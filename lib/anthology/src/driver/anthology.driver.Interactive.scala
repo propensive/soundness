@@ -67,12 +67,18 @@ import dotty.tools.io as dtio
 //     ["Close", [path]]                             -> an outcome
 //     ["Cancel", []]                                -> whether a run was in progress
 //     ["Ask", [bytes]]                              -> bytes, from the analysis
+//     ["Post", [bytes]]                             -> true, at once
 //     ["Shut", []]                                  -> true
 //
 // where a source is `[path, [text]]` for a buffer, or `[path, []]` for a file to be read from
 // disk when it is wanted; an outcome is `["Finished", [[notice, ...]]]`, `["Cancelled", []]`, or
 // `["Failed", [message]]`, or for a source which was closed and not typed again
 // `["Closed", []]`; and a notice is what `Driver` sends as `Noticed`.
+//
+// The function which is sent with `Open` is kept for as long as the session is open, and is
+// given, as bytes, whatever the analysis has to tell the tool which the tool did not ask
+// (`tell`): that a run has finished, or the answer to something it was sent with `Post`, which
+// does not wait for the session's thread as `Ask` does.
 //
 // Code which is linked against the same compiler, an `Analysis` or a tool which shares the
 // compiler's classloader, calls its methods, which take and give the compiler's own values:
@@ -204,10 +210,13 @@ object Interactive:
 
     files.foreach: file =>
       // A source which cannot be read, or parsed even in outline, defines nothing which
-      // another source could find.
+      // another source could find. What the parser reports of it is kept from the compiler's
+      // own reporter, which prints, and is dropped: a source which is open is half-written
+      // much of the time, and `parse` gives its errors to whoever asks for them.
       try
         val source = context.getSource(file)
-        val outline = new Parsers.OutlineParser(source)(using context.fresh.setSource(source))
+        val quiet = context.fresh.setSource(source).setReporter(new StoreReporter(null))
+        val outline = new Parsers.OutlineParser(source)(using quiet)
         enter(file, outline.parse(), root)
       catch case _: Exception => ()
 
@@ -220,6 +229,9 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
   private val replacement: Replacement = new Replacement
   private var engine: Engine | Null = null
   private var parsing: Context | Null = null
+
+  // What hears the analysis, if the session was opened with something to hear it.
+  @volatile private var listener: juf.Consumer[Array[Byte]] | Null = null
 
   // The names sources were given, by the paths the compiler knows them by.
   private val names: juc.ConcurrentSkipListMap[String, String] = new juc.ConcurrentSkipListMap()
@@ -285,6 +297,18 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
     ( arguments: List[String], buffers: List[(String, String)], files: List[String] )
   :   Boolean =
 
+    open(arguments, buffers, files, null)
+
+  // As `open`, with what is to hear the session's analysis: `listener` is given whatever the
+  // analysis tells the tool (`tell`), on whichever thread it is told from, for as long as the
+  // session is open.
+  def open
+    ( arguments: List[String],
+      buffers:   List[(String, String)],
+      files:     List[String],
+      listener:  juf.Consumer[Array[Byte]] | Null )
+  :   Boolean =
+
     on: () =>
       val sources: List[dtio.AbstractFile] =
         buffers.map: (name, text) =>
@@ -308,6 +332,12 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
         case Some(context) =>
           this.parsing = context
           this.engine = engine
+          this.listener = listener
+
+          analysis match
+            case analysis: Analysis => analysis.opened(this)
+            case _                  => ()
+
           true
 
   // The compiler's version, as it reports itself.
@@ -361,6 +391,14 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
       // The scanner reports what the parser reported already, once for each of them.
       val diagnostics = reporter.removeBufferedMessages.distinctBy: diagnostic =>
         (diagnostic.pos.start, diagnostic.message)
+
+      // The compiler remembers, in a context's base, each source a position has been asked
+      // for in, with the whole of its text, and forgets them when a run begins there. No run
+      // begins in the parser's base, so it is told to forget here, as a run would tell it:
+      // what it then holds is no more than the texts whose positions have been read since.
+      // Nothing a `Parsed` holds is lost by it: an untyped tree has no types, and a source's
+      // entry is made again when a position is next asked for in it.
+      base.base.reset()
 
       new Parsed(source, tree, tokens.result().toArray, diagnostics, context)
 
@@ -442,10 +480,24 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
   // good, and where the stack is deep enough to walk them.
   def ask[result](function: Interactive => result): result = on(() => function(this))
 
+  // Runs `function` on the session's thread when the thread is next free, and does not wait
+  // for it: after the run in progress, and whatever else was asked before. What it throws is
+  // lost, so a function which can fail says so itself, with `tell`.
+  def later(function: Interactive => Unit): Unit =
+    tasks.put(new juc.FutureTask[Object](() => { function(this); null }))
+
+  // Tells the tool something it did not ask: `message` is given to what the session was opened
+  // with to hear it, on the calling thread, which may be any. A session which was opened with
+  // nothing to hear it tells nobody.
+  def tell(message: Array[Byte]): Unit =
+    val listener = this.listener
+    if listener != null then listener.accept(message)
+
   // Ends the session's thread. Nothing can be asked of the session afterwards.
   def shut(): Unit =
     live = false
     engine = null
+    listener = null
 
   private def outcome(outcome: Outcome | Null): Object =
     def tagged(label: String, content: Array[Object]): Array[Object] =
@@ -487,7 +539,10 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
         val files = sources.toList.collect:
           case Array(name: String, Array()) => name
 
-        java.lang.Boolean.valueOf(open(arguments.toList.map(text(_)), buffers, files)).nn
+        val listener: juf.Consumer[Array[Byte]] | Null =
+          if signal == null then null else message => { signal.apply(message); () }
+
+        java.lang.Boolean.valueOf(open(arguments.toList.map(text(_)), buffers, files, listener)).nn
 
       case Array("Parse", Array(name: String, text: String)) =>
         val parsed = parse(name, text)
@@ -516,6 +571,14 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
         analysis match
           case analysis: Analysis => on(() => analysis.ask(this, request))
           case _ => throw IllegalStateException("anthology: the session has no analysis")
+
+      // The analysis is handed the request on the caller's thread, and does not answer it.
+      case Array("Post", Array(request: Array[Byte])) =>
+        analysis match
+          case analysis: Analysis => analysis.post(this, request)
+          case _ => throw IllegalStateException("anthology: the session has no analysis")
+
+        java.lang.Boolean.TRUE.nn
 
       case Array("Shut", _) =>
         shut()

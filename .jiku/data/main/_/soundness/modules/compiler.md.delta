@@ -1,35 +1,12 @@
 jiku 2 release
 
-@ 0 1 0 19f293ff434a7a5514b7bdb460acd9a5
-+ such as `↯/p.1.7`. Where the Scala compiler says which other places a diagnostic concerns, or which
-+ edits would mend it, they are the notice's `related` and its `fixes`. A tool can underline the offending code, and need not echo the compiler's output. A crash
-
-@ 2 0 0 0bccbbf8a0d710e20399e4be60dbdf55
-+ ### An interactive session
-+
-+ An editor wants a source typed again at every edit, and wants nothing emitted. An interactive
-+ session keeps a compiler for a module which is being edited: it types one source at a time,
-+ keeps the typed tree of each, and finds a source it has not typed when another refers to what
-+ it defines. The module's sources are named when the session is opened, each with its text if
-+ it is open in the editor, and otherwise read from disk.
-+
-+ ```scala
-+ val lear = t"class Lear:\n  def daughters: Int = 3\n"
-+ val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
-+ val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
-+
-+ compiler.on(classpath).interactive(play).session:
-+   interaction.typecheck(t"fool.scala", fool)
-+ ```
-+
-+ `typecheck` gives a `Scalac.Interactive.Outcome`: `Finished`, with the compiler's notices of
-+ the source; `Cancelled`; or `Failed`. The compiler has a thread of its own, and a run is
-+ stopped from another through the session's `canceller`, as an editor does when the next edit
-+ arrives before the last was typed. A run which did not finish keeps nothing, so the session
-+ still has the source as it last typed it. `parse` reports a text's syntax errors without
-+ typing it, and does not wait for a run.
-+
-+ What reads the typed trees is the tool's analysis, where the compiler is loaded in layers,
-+ which `interaction.analyse` asks in bytes; or the tool itself, under `Scalac.Loading.Shared`,
-+ through `interaction.driver`.
+@ 2 0 0 07ed62571e1da0040d62d4bc647a3385
++ `analyse` waits for the session's thread, and so for a run which is in progress. An analysis
++ also has things to say which nobody asked: that a run has finished, or the answer to a request
++ which had to wait behind one. A session which is opened with something to hear them,
++ `interactive(play, heard)`, gives each to `heard`, as bytes. It is a pure function, called on
++ whichever thread the analysis speaks from, so it does no more than put what it hears where
++ another thread reads it. A request which is not to be waited for is sent through the session's
++ `poster`, which like the `canceller` may be held by another thread: `post` returns at once,
++ and what the analysis makes of the request, it tells `heard`.
 +
