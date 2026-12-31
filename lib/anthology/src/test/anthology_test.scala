@@ -1297,6 +1297,33 @@ object Tests extends Suite("compiler", m"Anthology Tests") uses soundness.thread
                 typed.tree.tpe.widen(using context).show(using context).tt
           . check(_ == t"Boolean")
 
+          // The module's sources are read in outline when the compiler first asks which
+          // packages they define, and one which does not parse is the ordinary case (#2991).
+          test(m"An interactive session prints nothing of a source which does not parse"):
+            given Scalac.Loading = Scalac.Loading.Shared
+            // An outline skips the bodies of definitions, so the error is in what it reads.
+            val kent = t"package britain\nclass (\n"
+
+            val broken: Map[Text, Optional[Text]] =
+              Map(t"lear.scala" -> lear, t"fool.scala" -> fool, t"kent.scala" -> kent)
+
+            val printed = java.io.ByteArrayOutputStream()
+            val stream = java.io.PrintStream(printed, true, "UTF-8")
+            val standard = java.lang.System.err
+
+            try
+              java.lang.System.setErr(stream)
+
+              // A run which reaches the source reports its errors as that source's notices.
+              scala.Console.withErr(stream):
+                Scalac[3.8](Nil).on(classpath).interactive(broken).session:
+                  interaction.typecheck(t"fool.scala", fool)
+
+            finally java.lang.System.setErr(standard)
+
+            String(printed.toByteArray, "UTF-8").tt
+          . check(_ == t"")
+
           // An analysis of a compiler in layers answers for an interactive session too: it is
           // asked which sources the session has typed, and gives the tree to type in place of
           // one which does not compile.

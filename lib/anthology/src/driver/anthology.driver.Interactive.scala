@@ -204,10 +204,13 @@ object Interactive:
 
     files.foreach: file =>
       // A source which cannot be read, or parsed even in outline, defines nothing which
-      // another source could find.
+      // another source could find. What the parser reports of it is kept from the compiler's
+      // own reporter, which prints, and is dropped: a source which is open is half-written
+      // much of the time, and `parse` gives its errors to whoever asks for them.
       try
         val source = context.getSource(file)
-        val outline = new Parsers.OutlineParser(source)(using context.fresh.setSource(source))
+        val quiet = context.fresh.setSource(source).setReporter(new StoreReporter(null))
+        val outline = new Parsers.OutlineParser(source)(using quiet)
         enter(file, outline.parse(), root)
       catch case _: Exception => ()
 
