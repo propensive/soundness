@@ -1348,6 +1348,135 @@ object Tests extends Suite("compiler", m"Anthology Tests") uses soundness.thread
                 early.get == null
           . check(_ == true)
 
+          // A session which is opened `pickled` goes on past the typer, as a compilation
+          // does, as far as its pickler (#2990), and has the TASTy of what it typed.
+          val tastyMagic: Text = t"5ca1ab1f"
+
+          def hexadecimal(data: Data): Text =
+            import alphabets.hexLowerCase
+            data.serialize[Hex]
+
+          val traits: List[Scalac.Option[3.8]] =
+            List
+              ( scalacOptions.experimental,
+                Scalac.Option[3.8](t"-language:experimental.inlineTraits") )
+
+          val throne =
+            t"package britain\ninline trait Throne[rank]:\n  def held(value: rank): rank = value\n"
+
+          val regan = t"package britain\nfinal class Regan extends Throne[Int]\n"
+
+          val court: Map[Text, Optional[Text]] =
+            Map(t"throne.scala" -> throne, t"regan.scala" -> regan)
+
+          // What a compilation of the sources writes as the TASTy of the class `name`. A
+          // session knows a source by its whole path, which is in its TASTy, so the
+          // compilation is given the sources by the same.
+          def compiled
+            ( options:   List[Scalac.Option[3.8]],
+              classpath: LocalClasspath,
+              sources:   Map[Text, Text],
+              name:      Text )
+          :   Text =
+
+            val located: Map[Text, Text] = Map.build: map =>
+              sources.to[List].each: (name, text) =>
+                map(Universal.toString(Paths.get(name.s).nn.toAbsolutePath).tt) = text
+
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val out: soundness.Path on Local = handle.stem
+              Scalac[3.8](options)(classpath)(located, out).complete()
+              val file = Paths.get(t"${out.encode}/${name.sub(t".", t"/")}.tasty".s).nn
+              hexadecimal(ScalacChannel.bytes(Files.readAllBytes(file).nn))
+
+          test(m"A session which pickles has the TASTy of each class a source defines"):
+            val both = t"${fool}class Kent\n"
+
+            Scalac[3.8](Nil).on(classpath).interactive(play).pickled.session:
+              interaction.typecheck(t"fool.scala", both)
+
+              interaction.tasty(t"fool.scala").let: classes =>
+                val magics = List(t"britain.Fool", t"britain.Kent").map: name =>
+                  classes.at(name).let(hexadecimal(_).keep(8))
+
+                (classes.size, magics)
+
+          . check(_ == (2, List(tastyMagic, tastyMagic)))
+
+          test(m"A session's TASTy of a source is what a compilation writes of it"):
+            val whole =
+              compiled
+                ( Nil,
+                  classpath,
+                  Map(t"lear.scala" -> lear, t"fool.scala" -> fool),
+                  t"britain.Fool" )
+
+            Scalac[3.8](Nil).on(classpath).interactive(play).pickled.session:
+              interaction.typecheck(t"fool.scala", fool)
+              val classes = interaction.tasty(t"fool.scala")
+              classes.let(_.at(t"britain.Fool")).let(hexadecimal(_)) == whole
+
+          . check(_ == true)
+
+          test(m"A session has no TASTy of a source which no run has finished for"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).pickled.session:
+              interaction.typecheck(t"fool.scala", fool)
+              interaction.tasty(t"lear.scala").absent
+
+          . check(_ == true)
+
+          test(m"A run which reports an error pickles nothing"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).pickled.session:
+              interaction.typecheck(t"fool.scala", mistaken)
+              interaction.tasty(t"fool.scala").let(_.size)
+
+          . check(_ == 0)
+
+          test(m"A session which was not opened to pickle has no TASTy"):
+            Scalac[3.8](Nil).on(classpath).interactive(play).session:
+              interaction.typecheck(t"fool.scala", fool)
+              interaction.tasty(t"fool.scala").let(_.size)
+
+          . check(_ == 0)
+
+          // A class which extends an inline trait has the trait's members copied into it,
+          // by a phase which a kept compiler could run only once (propensive/proscala#179).
+          test(m"A class of an inline trait is pickled alike by each of three runs"):
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val out: soundness.Path on Local = handle.stem
+              Scalac[3.8](traits)(classpath)(Map(t"throne.scala" -> throne), out).complete()
+              val thrones = Classpath.Entry.Directory(t"${out.encode}/")
+              val crowned = LocalClasspath((thrones :: entries)*)
+              val whole = compiled(traits, crowned, Map(t"regan.scala" -> regan), t"britain.Regan")
+
+              val alone: Map[Text, Optional[Text]] = Map(t"regan.scala" -> regan)
+
+              Scalac[3.8](traits).on(crowned).interactive(alone).pickled.session:
+                List(1, 2, 3).map: run =>
+                  interaction.typecheck(t"regan.scala", regan)
+                  val classes = interaction.tasty(t"regan.scala")
+                  classes.let(_.at(t"britain.Regan")).let(hexadecimal(_)) == whole
+
+          . check(_ == List(true, true, true))
+
+          // The trait's members are copied from its tree, which the session has of a source
+          // of the module only once it has typed it.
+          test(m"A class of an inline trait of the module has its members once that is typed"):
+            val whole =
+              compiled
+                ( traits,
+                  classpath,
+                  Map(t"throne.scala" -> throne, t"regan.scala" -> regan),
+                  t"britain.Regan" )
+
+            Scalac[3.8](traits).on(classpath).interactive(court).pickled.session:
+              interaction.typecheck(t"throne.scala", throne)
+              interaction.typecheck(t"regan.scala", regan)
+              val classes = interaction.tasty(t"regan.scala")
+              classes.let(_.at(t"britain.Regan")).let(hexadecimal(_)) == whole
+
+          . check(_ == true)
+
           // An analysis of a compiler in layers answers for an interactive session too: it is
           // asked which sources the session has typed, and gives the tree to type in place of
           // one which does not compile. It is also sent requests it does not answer, and says

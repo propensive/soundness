@@ -26,6 +26,24 @@ jiku 2 release
 +           A pure function, since the analysis calls it from the session's thread or any other
 +           of its own: it holds no capability, and hands what it hears to something another
 +           thread reads. `interactive(sources)` gives one which hears nothing.
++       entry #pickling   whether a run of the session goes on to make the TASTy of what it types
++       entry #pickled   the same setup, for a session which also makes the TASTy of each source it types
++           `scalac.on(classpath).interactive(sources).pickled.session: …`. A run of such a
++           session does not end when its source is typed: it goes on, as a compilation does, as
++           far as the pickler, by the phases between which change what is pickled. So a run
++           takes longer, and reports what those phases report as well as what the typer does.
 
 @ 1 0 0 1615d66d6bd3ea9b13f31063dc44ddae
 +     entry #poster   what another thread holds to send this session's analysis a request without waiting
+
+@ 1 0 0 00e662fc62066c670401e86ea2625872
++     entry #tasty   the TASTy of a source as it was last typed, by the binary name of each top-level class it defines
++         `interaction.tasty(name)` is what a compilation would write of the source, a `.tasty`
++         file for each key, byte for byte if the compilation knows the source by its whole
++         path: so what a source defines can be read, and compared with what it defined before
++         an edit, without the compiler. It is `Unset` for a source which no run has finished
++         for, or which has been closed; and it is empty for one whose run reported an error,
++         and in a session which was not opened `pickled`. A class which extends an inline trait
++         has the trait's members only if the session has the trait's tree, from the classpath
++         or from a source of the module which it has typed. Like `#analyse`, it waits for the
++         session's thread.
