@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 12263b3573601c401ebb374384873885
++ `analyse` oturumun iş parçacığını, dolayısıyla sürmekte olan bir çalıştırmayı bekler. Bir
++ çözümlemenin kimse sormadan söyleyeceği şeyler de vardır: bir çalıştırmanın bittiği ya da bir
++ çalıştırmanın ardında beklemek zorunda kalmış bir isteğin yanıtı. Bunları duyacak bir şeyle,
++ `interactive(play, heard)` ile açılan bir oturum, her birini `heard`'e bayt olarak verir. Bu, çözümleme
++ hangi iş parçacığından konuşuyorsa orada çağrılan saf bir fonksiyondur; bu yüzden duyduğunu başka
++ bir iş parçacığının okuduğu bir yere koymaktan fazlasını yapmaz. Yanıtı beklenmeyecek bir istek,
++ `canceller` gibi başka bir iş parçacığının tutabileceği, oturumun `poster`'ı aracılığıyla gönderilir:
++ `post` hemen döner ve çözümleme, istekten çıkardığı sonucu `heard`'e bildirir.
+
+@ 0 3 0 0272482ec2fb19991ab6abbc004d1b55
++ Bir oturumun çalıştırması, kaynak türlendirildiğinde biter. `pickled` olarak açılan bir oturum ise,
++ bir derlemenin yaptığı gibi, türlendirdiği şeyin TASTy'sine kadar sürer; bu TASTy daha sonra bir
++ kaynak için, tanımladığı her üst düzey sınıfın ikili adına göre elde edilir:
+
+% 0 5 0 178782ed1077702d1e76a0e9511c4c26
+
+@ 0 5 0 0d0ec1e59d8c8c020204c2c2f57dcc9a
++ Bu, modülün bir derlemesinin `Fool.tasty` dosyasına yazacağı şeydir; böylece bir kaynağın
++ tanımladıkları derleyici olmadan buradan okunabilir ve düzenlemeden önce tanımladıklarıyla
++ karşılaştırılabilir. Hiçbir çalıştırmanın bitmediği bir kaynak için hiçbir şey, çalıştırması hata
++ bildirmiş bir kaynak için de hiçbir sınıf yoktur. Aynı modülün bir inline trait'ini genişleten bir
++ sınıf, o trait'in üyelerine ancak oturum trait'in kaynağını da türlendirdikten sonra sahip olur.

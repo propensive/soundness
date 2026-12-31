@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 14 0 12097595853568b71f36b94ffdb4ce6b
++         `Issuer.Context(issuer)` jest dostarczany przez `Issuer#oauth` do handlera,
++         który opakowuje, i wymagany przez `Issuer#require`, aby przekierowanie, na które
++         `require` wysyła użytkownika, było takim, które obsłuży `oauth` tego samego wystawcy,
++         gdy użytkownik wróci. Nie niesie niczego poza swoim wystawcą, którego wymienia jego typ.
++     entry #issuer   wystawca, wewnątrz którego middleware `oauth` działa handler
++   entry #exchange   endpoint tokenów, do którego każdy grant wysyła żądanie
++   entry #client   identyfikator klienta, wysyłany jako `client_id`
++   entry #secret   sekret klienta, wysyłany jako `client_secret`, albo `Unset` dla klienta publicznego
++   entry #init   endpoint autoryzacji, na który kieruje się użytkownika, albo `Unset`, jeśli przepływ z kodem autoryzacji nie jest używany
++   entry #redirect   URI przekierowania zarejestrowany dla klienta albo `Unset`, jeśli przepływ z kodem autoryzacji nie jest używany
++   entry #grant   wysyła żądanie tokenu z dowolnymi parametrami grantu i odczytuje `Authorization`
++       Wspólny krok każdego grantu: podane `Query` parametrów jest wysyłane do `#exchange` z
++       `client_id` oraz `client_secret`, jeśli istnieje. Dla typu grantu, dla którego ta klasa
++       nie ma metody, parametry przekazuje się tutaj.
+
+@ 0 7 0 01c90d518608fd781d3d019771cfeb78
++       Rozszerzenie dla `Issuer`, w `orthodoxy.server`. `issuer.oauth { … }` opakowuje handler
++       żądań: żądanie do dowolnej ścieżki poza `#redirect` wystawcy uruchamia handler, z
++       `Issuer.Context(issuer)` w zasięgu dla `require`. Żądanie do ścieżki
++       przekierowania to użytkownik wracający od wystawcy: jego parametr `state` jest
++       sprawdzany względem `Authorizations.State` sesji, jego `code` jest wymieniany na
++       autoryzację (albo, jeśli sesja przechowuje wygasłą autoryzację z tokenem odświeżania,
++       zamiast tego jest ona odświeżana), wynik jest zapisywany, a użytkownik zostaje
++       przekierowany na ścieżkę, o którą prosił na początku.
+
+@ 0 6 0 1eaf2cac107e6074082bebc89d6ee9da
++       Rozszerzenie dla `Issuer`, w `orthodoxy.server`, używane wewnątrz `oauth` tego samego
++       wystawcy (wymaga `Issuer.Context(issuer)`). `issuer.require(scopes*) { … }`
++       uruchamia handler z `Authorization of scope` w zasięgu, gdy sesja już przechowuje
++       autoryzację; w przeciwnym razie zapisuje `Authorizations.State` dla ścieżki żądania i
++       odpowiada przekierowaniem do `Issuer#authorizationUrl`, prosząc o nazwy wszystkich
++       zakresów uprawnień, z UUID stanu jako `state`.

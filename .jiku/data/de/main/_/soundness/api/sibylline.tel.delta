@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 7 0 12cdfc329d1a47201cb3ffafc00cd61b
++         Die Klasse hinter `.sessional`: `Self` ist `Anthropic` oder ein Subtyp davon, `Result` ist
++         eine frische
++         `Llm.Session^`, und `session(target)(block)` konstruiert den Messages-Dialekt aus den
++         HTTP-Capabilities und der Taktik im Geltungsbereich und leiht dem Block eine Sitzung
++         darüber. Die `Result`-Capability ist für jeden Aufruf frisch, sodass der Capture-Checker
++         es ablehnt, die Sitzung oder irgendetwas, das sie einfängt, aus dem Block
++         zurückzugeben. Eine benannte Klasse statt eines anonymen given, damit ihr `Result`-Typ
++         genau angegeben ist.
+
+@ 0 5 0 015b135a8d97a65f01c288bba64ca42a
++       Der Schlüssel, wenn es einen gibt, wird als Bearer-Token gesendet; der System-Prompt wird zu
++       einer vorangestellten `system`-Nachricht; ein gestreamter Request fordert den abschließenden
++       Chunk mit dem Verbrauch an; die Argumente eines Tool-Aufrufs, die dieses Übertragungsformat
++       als JSON-String trägt, werden zu `Json` geparst. Der Chat-Dialekt ist nicht `structured`,
++       daher erzwingt `solicit[T]` einen Aufruf eines synthetischen `answer`-Tools. Ein
++       `Document`-Block hat in diesem Übertragungsformat keine Form und wird verworfen.
+
+@ 0 5 0 031526a1b438b379000f94542201b368
++         Die Klasse hinter `.sessional`: `Self` ist `OpenAI` oder ein Subtyp davon, `Result` ist
++         eine frische
++         `Llm.Session^`, und `session(target)(block)` konstruiert den Chat-Completions-Dialekt aus
++         den HTTP-Capabilities und der Taktik im Geltungsbereich und leiht dem Block eine Sitzung
++         darüber, die er nicht zurückgeben kann.
+
+@ 0 7 0 15540d17273254c4162d4ef233ff3519
++       Die Konventionen der Übertragung werden übersetzt: Der System-Prompt wird zur
++       Systemanweisung, die Rolle des Assistenten ist `model`, eine Antwort, die einen
++       Funktionsaufruf enthält, ist `Llm.Stop.ToolCall`, auch wenn die API meldet, sie habe normal
++       angehalten, eine Sperre wegen Sicherheit oder Rezitation ist `Llm.Stop.Filtered(code)`, und
++       die Zahl der Reasoning-Tokens wird als `Llm.Usage#reasoning` gemeldet. Funktionsaufrufe
++       tragen in diesem Übertragungsformat keinen Bezeichner, daher ist die ID eines
++       `ToolUse`-Blocks der Name des Tools, und ein `ToolResult` adressiert seinen Aufruf über
++       diesen Namen. Der Dialekt ist nicht `structured`, daher erzwingt `solicit[T]` einen Aufruf
++       eines synthetischen `answer`-Tools.
+
+@ 0 4 0 070dee19e4c485e60ebe48f49798cc70
++         Die Klasse hinter `.sessional`: `Self` ist `Gemini` oder ein Subtyp davon, `Result` ist
++         eine frische
++         `Llm.Session^`, und `session(target)(block)` konstruiert den Gemini-Dialekt aus den
++         HTTP-Capabilities und der Taktik im Geltungsbereich und leiht dem Block eine Sitzung
++         darüber, die er nicht zurückgeben kann.

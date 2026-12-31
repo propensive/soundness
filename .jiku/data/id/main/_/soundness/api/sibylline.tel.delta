@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 7 0 12cdfc329d1a47201cb3ffafc00cd61b
++         Kelas di balik `.sessional`: `Self` adalah `Anthropic` atau subtipenya, `Result` adalah
++         `Llm.Session^` yang baru, dan `session(target)(block)` membangun dialek Messages dari
++         kapabilitas HTTP dan taktik dalam cakupan lalu meminjamkan sesi di atasnya kepada blok.
++         Kapabilitas `Result` baru untuk setiap panggilan, sehingga mengembalikan sesi, atau apa
++         pun yang menangkapnya, dari blok ditolak oleh pemeriksa capture. Berupa kelas bernama
++         alih-alih given anonim agar tipe `Result`-nya dinyatakan secara tepat.
+
+@ 0 5 0 015b135a8d97a65f01c288bba64ca42a
++       Kunci, bila ada, dikirim sebagai bearer token; prompt sistem menjadi pesan `system` di
++       awal; permintaan yang di-stream meminta chunk penggunaan terakhir; argumen pemanggilan
++       tool, yang dibawa format transmisi ini sebagai string JSON, diurai menjadi `Json`. Dialek
++       Chat tidak `structured`, sehingga `solicit[T]` memaksakan pemanggilan ke tool sintetis
++       `answer`. Blok `Document` tidak memiliki bentuk pada format transmisi ini dan dibuang.
+
+@ 0 5 0 031526a1b438b379000f94542201b368
++         Kelas di balik `.sessional`: `Self` adalah `OpenAI` atau subtipenya, `Result` adalah
++         `Llm.Session^` yang baru, dan `session(target)(block)` membangun dialek Chat Completions
++         dari kapabilitas HTTP dan taktik dalam cakupan lalu meminjamkan sesi di atasnya kepada
++         blok, yang tidak dapat mengembalikannya.
+
+@ 0 7 0 15540d17273254c4162d4ef233ff3519
++       Konvensi format transmisinya diterjemahkan: prompt sistem menjadi instruksi sistem, peran
++       asisten adalah `model`, balasan yang berisi pemanggilan fungsi adalah
++       `Llm.Stop.ToolCall` meskipun API menyatakan bahwa ia berhenti secara normal, pemblokiran
++       karena keamanan atau resitasi adalah `Llm.Stop.Filtered(code)`, dan jumlah token
++       penalaran dilaporkan sebagai `Llm.Usage#reasoning`. Pemanggilan fungsi tidak membawa
++       identifier pada format transmisi ini, sehingga id blok `ToolUse` adalah nama tool, dan
++       `ToolResult` merujuk pemanggilannya dengan nama itu. Dialek ini tidak `structured`,
++       sehingga `solicit[T]` memaksakan pemanggilan ke tool sintetis `answer`.
+
+@ 0 4 0 070dee19e4c485e60ebe48f49798cc70
++         Kelas di balik `.sessional`: `Self` adalah `Gemini` atau subtipenya, `Result` adalah
++         `Llm.Session^` yang baru, dan `session(target)(block)` membangun dialek Gemini dari
++         kapabilitas HTTP dan taktik dalam cakupan lalu meminjamkan sesi di atasnya kepada blok,
++         yang tidak dapat mengembalikannya.

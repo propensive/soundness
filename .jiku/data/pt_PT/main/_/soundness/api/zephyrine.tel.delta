@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 06f5cf846ac8f26e020ff5af018d2e15
++   entry .On   os parsers registam as posições no código-fonte
++   entry .Off   os parsers não registam nenhuma
+
+@ 0 1 0 1d213c016c98ba2a11db8a1fbcbaf5b1
++   entry #enabled   se as posições no código-fonte são registadas

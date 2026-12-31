@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 30 0 1cb2d7320aabda6519165f675bca2d39
++         Un enum delle quattro sequenze di nuova riga; `#text` è la sequenza come `Text`
++         (`"\r"`, `"\n"`, `"\r\n"`, `"\n\r"`), e `LineSeparation#newlineData` dà la stessa come
++         byte.
++     entry #text   la sequenza come testo
++   entry .Action   che cosa fa una politica con un CR, LF, CRLF o LFCR che legge
++       Un enum di nove azioni: `Nl` termina la riga; `Cr` e `Lf` conservano il carattere nel testo
++       della riga; `Skip` lo scarta; `NlCr` e `NlLf` terminano la riga e iniziano la successiva con il
++       carattere; `CrNl` e `LfNl` aggiungono il carattere e poi terminano la riga; e `NlNl` termina
++       due righe. Una `LineSeparation` ne indica una per ciascuno dei suoi campi `cr`, `lf`, `crlf` e
++       `lfcr`.
++   entry .lines   l'istanza di `Ductile` che applica una politica a uno stream di testo come stadio
++       `stream.via(lineSeparation)` collega il duct che divide le righe, producendo uno
++       `Stream[Array[Text]^{}]` — uno stream di record con un `Text` per riga — e traducendo il
++       credito in righe in credito in caratteri, uno a uno. `delineate` è lo stesso con la politica
++       presa dall'ambito. Richiede un `Buffering`.
++   entry .byteLines   il duct delle righe a livello di byte per una codifica trasparente all'ASCII
++       `LineSeparation.byteLines(policy, encoding)` costruisce un `Duct[Data, Array[Text]^{}]` che
++       trova i terminatori nei byte grezzi e decodifica ogni riga completata in una sola chiamata
++       fusa, senza uno stadio di decodifica separato; un carattere multibyte tagliato dal confine di
++       una finestra si accumula semplicemente con la riga. È un metodo anziché un given, applicato da
++       `delineate` dopo aver controllato la codifica con `Encoding#transparent`, e non va usato con una
++       codifica che non supera quel controllo. Richiede un `Buffering`.
++   entry #newline   la sequenza scritta come fine riga
++   entry #cr   che cosa fa un ritorno a capo isolato quando viene letto
++   entry #lf   che cosa fa un avanzamento di riga isolato quando viene letto
++   entry #crlf   che cosa fa un ritorno a capo seguito da un avanzamento di riga quando viene letto
++   entry #lfcr   che cosa fa un avanzamento di riga seguito da un ritorno a capo quando viene letto
++   entry #newlineData   la sequenza di nuova riga come byte
++       `Data(13)`, `Data(10)`, `Data(13, 10)` o `Data(10, 13)` per `Cr`, `Lf`, `CrLf` e `LfCr`.

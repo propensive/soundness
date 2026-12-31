@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 026b1a9f51aea8490fa880bb33203eab
++       Os fallbacks são consultados, do mais recente ao mais antigo, só depois de cada handler
++       dado a `#trap` ter passado o sinal adiante ou não estar definido para ele. Uma sessão de

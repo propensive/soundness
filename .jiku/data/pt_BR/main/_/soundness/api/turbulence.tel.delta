@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 26 0 0f475c31612949bf073fa197b4409526
++     entry #text   a sequência como texto
++   entry .Action   o que uma política faz com um CR, LF, CRLF ou LFCR que lê
++       Um enum de nove ações: `Nl` termina a linha; `Cr` e `Lf` mantêm o caractere no texto da
++       linha; `Skip` o descarta; `NlCr` e `NlLf` terminam a linha e começam a seguinte com o
++       caractere; `CrNl` e `LfNl` acrescentam o caractere e depois terminam a linha; e `NlNl`
++       termina duas linhas. Uma `LineSeparation` nomeia uma para cada um de seus campos `cr`,
++       `lf`, `crlf` e `lfcr`.
++   entry .lines   a instância de `Ductile` que aplica uma política a um stream de texto como um estágio
++       `stream.via(lineSeparation)` acopla o duct de divisão de linhas, produzindo um
++       `Stream[Array[Text]^{}]` — um stream de registros com um `Text` por linha — e traduzindo
++       crédito de linhas em crédito de caracteres na proporção de um para um. `delineate` é o
++       mesmo, com a política tomada do escopo. Precisa de um `Buffering`.
++   entry .byteLines   o duct de linhas no nível de bytes para uma codificação transparente para ASCII
++       `LineSeparation.byteLines(policy, encoding)` constrói um `Duct[Data, Array[Text]^{}]` que
++       encontra os terminadores nos bytes brutos e decodifica cada linha completa em uma única
++       chamada fundida, sem estágio de decodificação separado; um caractere multibyte cortado por
++       uma fronteira de janela simplesmente se acumula com a linha. É um método, e não um given,
++       aplicado por `delineate` depois de verificar a codificação com `Encoding#transparent`, e não
++       deve ser usado com uma codificação que falhe nessa verificação. Precisa de um `Buffering`.
++   entry #newline   a sequência escrita como fim de linha
++   entry #cr   o que um carriage return isolado faz quando lido
++   entry #lf   o que um linefeed isolado faz quando lido
++   entry #crlf   o que um carriage return seguido de um linefeed faz quando lido
++   entry #lfcr   o que um linefeed seguido de um carriage return faz quando lido
++   entry #newlineData   a sequência de quebra de linha em bytes
++       `Data(13)`, `Data(10)`, `Data(13, 10)` ou `Data(10, 13)` para `Cr`, `Lf`, `CrLf` e

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 16652ccad1e2097601da25308050e077
++           `canonical` işlenmiş kip ister; `echo` da ayarlanmışsa yankıyla; yankısız kanonik kip
++           parolanın okunma biçimidir; hiçbir bayrağın olmaması ham kiptir. Başlatıcı
++           hiçbir şey yanıtlamaz ve sahibi olmadığı bir terminali olduğu gibi bırakır.
++           `Resident#cooked` ve `Resident#concealed` onu gönderir.
++
++           `interrupts` yalnızca şemanın `interrupts` katmanı altında taşınır. Ham kipte
++           Ctrl-C, Ctrl-\ ve Ctrl-Z tuşlarını sinyal üretir hâlde bırakır; böylece klavyesini
++           okumayan bir çağrı da bu tuşlarla kesilebilir. Çağrı stdin'i ham kipte ilk kez
++           okuduğunda bu tuşlar stdin üzerinde bayta dönüşür ve bir terminal oturumunun biterken
++           yaptığı gibi, çağrı stdin'ini kapattığında yeniden sinyal üretir.
++       entry #canonical   işlenmiş kip; false olduğunda ham kip
++       entry #echo   terminalin yazılanı yankılayıp yankılamadığı
++       entry #interrupts   ham kipte, sinyal üreten tuşların terminale bırakılıp bırakılmadığı
++     entry .Closed   adlandırılan akış okuyucusunu yitirmiştir

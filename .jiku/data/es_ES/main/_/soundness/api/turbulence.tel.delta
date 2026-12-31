@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 29 0 1a545e0a60c3e36703f8766886a1f422
++         Una enumeración de las cuatro secuencias de salto de línea; `#text` es la secuencia
++         como `Text` (`"\r"`, `"\n"`, `"\r\n"`, `"\n\r"`), y `LineSeparation#newlineData` da
++         lo mismo como bytes.
++     entry #text   la secuencia como texto
++   entry .Action   lo que hace una política con un CR, LF, CRLF o LFCR que lee
++       Una enumeración de nueve acciones: `Nl` termina la línea; `Cr` y `Lf` conservan el
++       carácter en el texto de la línea; `Skip` lo descarta; `NlCr` y `NlLf` terminan la línea
++       y empiezan la siguiente con el carácter; `CrNl` y `LfNl` añaden el carácter y después
++       terminan la línea; y `NlNl` termina dos líneas. Una `LineSeparation` indica una para cada
++       uno de sus campos `cr`, `lf`, `crlf` y `lfcr`.
++   entry .lines   la instancia de `Ductile` que aplica una política a un flujo de texto como etapa
++       `stream.via(lineSeparation)` acopla el conducto que divide en líneas, produce un
++       `Stream[Array[Text]^{}]` (un flujo de registros con un `Text` por línea) y traduce el
++       crédito de líneas a crédito de caracteres uno a uno. `delineate` es lo mismo, con la
++       política tomada del ámbito. Necesita un `Buffering`.
++   entry .byteLines   el conducto de líneas a nivel de bytes para una codificación transparente a ASCII
++       `LineSeparation.byteLines(policy, encoding)` construye un `Duct[Data, Array[Text]^{}]`
++       que encuentra los terminadores en los bytes en bruto y decodifica cada línea completada
++       en una sola llamada fusionada, sin etapa de decodificación aparte; un carácter multibyte
++       cortado por la frontera de una ventana simplemente se acumula con la línea. Es un método
++       y no un given, que `delineate` aplica una vez comprobada la codificación con
++       `Encoding#transparent`, y no debe usarse con una codificación que no supere esa
++       comprobación. Necesita un `Buffering`.
++   entry #newline   la secuencia que se escribe como fin de línea
++   entry #cr   lo que hace un retorno de carro suelto al leerse
++   entry #lf   lo que hace un salto de línea suelto al leerse
++   entry #crlf   lo que hace un retorno de carro seguido de un salto de línea al leerse
++   entry #lfcr   lo que hace un salto de línea seguido de un retorno de carro al leerse
++   entry #newlineData   la secuencia de salto de línea como bytes
++       `Data(13)`, `Data(10)`, `Data(13, 10)` o `Data(10, 13)` para `Cr`, `Lf`, `CrLf` y

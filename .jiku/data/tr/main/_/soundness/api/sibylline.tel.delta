@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 7 0 12cdfc329d1a47201cb3ffafc00cd61b
++         `.sessional`'ın arkasındaki sınıf: `Self` `Anthropic` ya da onun bir alt türüdür, `Result` taze bir
++         `Llm.Session^`'dir ve `session(target)(block)`, Messages lehçesini kapsamdaki HTTP
++         yeteneklerinden ve taktikten kurar ve bunun üzerinde bir oturumu bloğa ödünç verir.
++         `Result` yeteneği her çağrı için tazedir; bu yüzden oturumu ya da onu yakalayan herhangi bir şeyi
++         bloktan döndürmek yakalama denetleyicisi tarafından reddedilir. `Result` türü tam olarak belirtilsin diye
++         anonim bir given değil, adlandırılmış bir sınıftır.
+
+@ 0 5 0 015b135a8d97a65f01c288bba64ca42a
++       Anahtar, varsa, bir taşıyıcı belirteç (bearer token) olarak gönderilir; sistem istemi başta gelen bir
++       `system` iletisi olur; akışlı bir istek son kullanım öbeğini ister; bu aktarımın bir JSON dizesi olarak
++       taşıdığı bir araç çağrısının argümanları `Json`'a ayrıştırılır. Chat
++       lehçesi `structured` değildir, bu yüzden `solicit[T]` yapay bir `answer` aracına çağrı yapılmasını zorlar.
++       Bir `Document` bloğunun bu aktarımda bir biçimi yoktur ve atılır.
+
+@ 0 5 0 031526a1b438b379000f94542201b368
++         `.sessional`'ın arkasındaki sınıf: `Self` `OpenAI` ya da onun bir alt türüdür, `Result` taze bir
++         `Llm.Session^`'dir ve `session(target)(block)`, Chat Completions lehçesini kapsamdaki HTTP
++         yeteneklerinden ve taktikten kurar ve bunun üzerinde bir oturumu, onu döndüremeyen
++         bloğa ödünç verir.
+
+@ 0 7 0 15540d17273254c4162d4ef233ff3519
++       Aktarımın gelenekleri çevrilir: sistem istemi sistem talimatı olur,
++       asistan rolü `model`'dir, bir fonksiyon çağrısı içeren bir yanıt, API normal olarak durduğunu söylese bile
++       `Llm.Stop.ToolCall`'dur, bir güvenlik ya da alıntı engeli
++       `Llm.Stop.Filtered(code)`'dur ve akıl yürütme token sayısı
++       `Llm.Usage#reasoning` olarak bildirilir. Bu aktarımda fonksiyon çağrıları tanımlayıcı taşımaz, bu yüzden bir `ToolUse`
++       bloğunun kimliği aracın adıdır ve bir `ToolResult` çağrısına bu adla seslenir.
++       Lehçe `structured` değildir, bu yüzden `solicit[T]` yapay bir `answer` aracına çağrı yapılmasını zorlar.
+
+@ 0 4 0 070dee19e4c485e60ebe48f49798cc70
++         `.sessional`'ın arkasındaki sınıf: `Self` `Gemini` ya da onun bir alt türüdür, `Result` taze bir
++         `Llm.Session^`'dir ve `session(target)(block)`, Gemini lehçesini kapsamdaki HTTP yeteneklerinden
++         ve taktikten kurar ve bunun üzerinde bir oturumu, onu döndüremeyen bloğa ödünç verir.

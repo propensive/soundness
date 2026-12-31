@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 30 0 1cb2d7320aabda6519165f675bca2d39
++         네 줄 바꿈 시퀀스의 enum입니다. `#text`는 시퀀스를 `Text`(`"\r"`, `"\n"`, `"\r\n"`,
++         `"\n\r"`)로 나타내며, `LineSeparation#newlineData`는 같은 것을 바이트로 줍니다.
++     entry #text   텍스트로 나타낸 시퀀스
++   entry .Action   정책이 읽은 CR, LF, CRLF, LFCR로 하는 일
++       아홉 가지 동작의 enum입니다. `Nl`은 줄을 끝내고, `Cr`과 `Lf`는 문자를 줄의 텍스트에
++       남기며, `Skip`은 이를 버리고, `NlCr`과 `NlLf`는 줄을 끝내고 다음 줄을 그 문자로
++       시작하며, `CrNl`과 `LfNl`은 문자를 덧붙인 다음 줄을 끝내고, `NlNl`은 두 줄을 끝냅니다.
++       `LineSeparation`은 `cr`, `lf`, `crlf`, `lfcr` 필드마다 하나씩 지정합니다.
++   entry .lines   정책을 텍스트 스트림에 단계로 적용하는 `Ductile` 인스턴스
++       `stream.via(lineSeparation)`는 줄 나누기 덕트를 연결해 `Stream[Array[Text]^{}]`(줄마다
++       `Text` 하나를 담은 레코드 스트림)를 만들고, 줄 크레딧을 문자 크레딧으로 일대일 변환합니다.
++       `delineate`는 정책을 스코프에서 가져온다는 점만 다를 뿐 같습니다. `Buffering`이
++       필요합니다.
++   entry .byteLines   ASCII 투명 인코딩을 위한 바이트 수준 줄 덕트
++       `LineSeparation.byteLines(policy, encoding)`은 원시 바이트에서 종결자를 찾고 완성된 각
++       줄을 융합된 호출 하나로 디코딩하는 `Duct[Data, Array[Text]^{}]`를 만들며, 별도의 디코딩
++       단계는 없습니다. 윈도 경계에서 잘린 멀티바이트 문자는 그냥 줄과 함께 쌓입니다. given이
++       아니라 메서드이며, `delineate`가 `Encoding#transparent`로 인코딩을 확인한 뒤 적용합니다. 그
++       확인에 실패하는 인코딩과 함께 써서는 안 됩니다. `Buffering`이 필요합니다.
++   entry #newline   줄 끝으로 쓰는 시퀀스
++   entry #cr   단독 캐리지 리턴을 읽었을 때 하는 일
++   entry #lf   단독 라인 피드를 읽었을 때 하는 일
++   entry #crlf   캐리지 리턴 뒤에 라인 피드가 올 때 하는 일
++   entry #lfcr   라인 피드 뒤에 캐리지 리턴이 올 때 하는 일
++   entry #newlineData   바이트로 나타낸 줄 바꿈 시퀀스
++       `Cr`, `Lf`, `CrLf`, `LfCr`에 대해 각각 `Data(13)`, `Data(10)`, `Data(13, 10)`,
++       `Data(10, 13)`입니다.

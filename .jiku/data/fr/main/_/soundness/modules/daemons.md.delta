@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0eafe272fbfd4b9309d8857db6adaf63
++ Une [session de terminal](terminal.md) ne se réserve que les signaux relatifs à la taille de la
++ fenêtre. Une interception de tout autre signal s'exécute, qu'une session soit ouverte ou non, et
++ un signal sur lequel aucune interception ne statue est l'un des événements de la session. Ctrl-C
++ est une frappe de touche tant qu'une session lit le clavier, et redevient un signal une fois la
++ session terminée, si bien que le travail qui la suit peut encore être interrompu.

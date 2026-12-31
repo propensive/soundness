@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 8 0 12263b3573601c401ebb374384873885
++ `analyse` menunggu thread sesi, dan karena itu menunggu run yang sedang berlangsung. Analisis juga
++ punya hal-hal untuk disampaikan yang tidak ditanyakan siapa pun: bahwa sebuah run telah selesai, atau
++ jawaban atas permintaan yang harus menunggu di belakang sebuah run. Sesi yang dibuka dengan sesuatu
++ untuk mendengarnya, `interactive(play, heard)`, memberikan masing-masing kepada `heard`, dalam bentuk
++ byte. `heard` adalah fungsi murni, yang dipanggil di thread mana pun tempat analisis berbicara,
++ sehingga ia hanya menaruh apa yang didengarnya di tempat yang dibaca thread lain. Permintaan yang
++ tidak perlu ditunggu dikirim melalui `poster` milik sesi, yang seperti `canceller` boleh dipegang
++ thread lain: `post` langsung kembali, dan hasil olahan analisis atas permintaan itu disampaikannya
++ kepada `heard`.
+
+@ 0 3 0 0272482ec2fb19991ab6abbc004d1b55
++ Sebuah run dalam sesi berakhir ketika sumbernya selesai diperiksa tipenya. Sesi yang dibuka dengan
++ `pickled` berlanjut, seperti halnya kompilasi, sampai ke TASTy dari apa yang diperiksa tipenya, yang
++ kemudian dapat diperoleh untuk sebuah sumber menurut nama biner setiap kelas tingkat atas yang
++ didefinisikannya:
+
+% 0 5 0 178782ed1077702d1e76a0e9511c4c26
+
+@ 0 5 0 0d0ec1e59d8c8c020204c2c2f57dcc9a
++ Itulah yang akan ditulis kompilasi modul tersebut ke `Fool.tasty`, sehingga apa yang didefinisikan
++ sebuah sumber dapat dibaca darinya, dan dibandingkan dengan apa yang didefinisikannya sebelum
++ suntingan, tanpa kompiler. Tidak ada apa pun untuk sumber yang belum memiliki run yang selesai, dan
++ tidak ada kelas untuk sumber yang run-nya melaporkan galat. Kelas yang memperluas inline trait dari
++ modul yang sama baru memiliki anggota trait itu setelah sesi juga memeriksa tipe sumber trait
++ tersebut.

@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 14 0 12097595853568b71f36b94ffdb4ce6b
++         `Issuer.Context(issuer)` viene fornito da `Issuer#oauth` all'handler che
++         avvolge, e richiesto da `Issuer#require`, così che il redirect su cui `require` manda
++         un utente sia uno che l'`oauth` dello stesso issuer gestirà quando l'utente ritorna.
++         Non porta nulla se non il suo issuer, che il suo tipo nomina.
++     entry #issuer   l'issuer all'interno del cui middleware `oauth` viene eseguito l'handler
++   entry #exchange   l'endpoint dei token, a cui ogni concessione invia la richiesta
++   entry #client   l'identificatore del client, inviato come `client_id`
++   entry #secret   il segreto del client, inviato come `client_secret`, o `Unset` per un client pubblico
++   entry #init   l'endpoint di autorizzazione a cui viene mandato un utente, o `Unset` se il flusso authorization-code non è usato
++   entry #redirect   l'URI di redirect registrato per il client, o `Unset` se il flusso authorization-code non è usato
++   entry #grant   invia una richiesta di token con parametri di concessione arbitrari e legge l'`Authorization`
++       Il passo comune di ogni concessione: la `Query` di parametri data viene inviata a
++       `#exchange` con `client_id`, e `client_secret` dove esiste. Per un tipo di concessione
++       per cui questa classe non ha un metodo, si passano qui i suoi parametri.
+
+@ 0 7 0 01c90d518608fd781d3d019771cfeb78
++       Un'estensione su `Issuer`, in `orthodoxy.server`. `issuer.oauth { … }` avvolge un
++       handler di richieste: una richiesta a qualsiasi path diverso dal `#redirect`
++       dell'issuer esegue l'handler, con un `Issuer.Context(issuer)` nell'ambito per
++       `require`. Una richiesta al path di redirect è l'utente che ritorna dall'issuer: il suo
++       parametro `state` viene verificato rispetto all'`Authorizations.State` della sessione,
++       il suo `code` viene scambiato con un'autorizzazione (oppure, se la sessione ne conserva
++       una scaduta con un refresh token, viene invece rinnovata quella), il risultato viene
++       memorizzato e l'utente viene rediretto al path che aveva chiesto inizialmente.
+
+@ 0 6 0 1eaf2cac107e6074082bebc89d6ee9da
++       Un'estensione su `Issuer`, in `orthodoxy.server`, usata all'interno dell'`oauth` dello
++       stesso issuer (richiede un `Issuer.Context(issuer)`). `issuer.require(scopes*) {
++       … }` esegue l'handler con un `Authorization of scope` nell'ambito quando la sessione
++       conserva già un'autorizzazione; altrimenti registra un `Authorizations.State` per il
++       path della richiesta e risponde con un redirect a `Issuer#authorizationUrl`, chiedendo i
++       nomi di tutti gli scope, con lo UUID dello stato come `state`.

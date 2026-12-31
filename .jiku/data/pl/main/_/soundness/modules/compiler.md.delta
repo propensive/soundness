@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 12263b3573601c401ebb374384873885
++ `analyse` czeka na wątek sesji, a więc i na trwający przebieg. Analiza ma też do powiedzenia
++ rzeczy, o które nikt nie pytał: że przebieg się zakończył albo jaka jest odpowiedź na żądanie,
++ które musiało na przebieg poczekać. Sesja otwarta z czymś, co ma ich słuchać,
++ `interactive(play, heard)`, przekazuje każdą z nich do `heard`, w bajtach. Jest to funkcja
++ czysta, wywoływana w tym wątku, z którego analiza akurat mówi, więc jedynie odkłada to, co
++ usłyszy, tam, gdzie odczyta to inny wątek. Żądanie, na które nie należy czekać, wysyła się przez
++ `poster` sesji, który, podobnie jak `canceller`, może trzymać inny wątek: `post` wraca
++ natychmiast, a to, co analiza zrobi z żądaniem, przekazuje do `heard`.
+
+@ 0 3 0 0272482ec2fb19991ab6abbc004d1b55
++ Przebieg sesji kończy się, gdy źródło jest otypowane. Sesja otwarta jako `pickled` idzie dalej,
++ tak jak kompilacja, aż do TASTy tego, co otypowała; można je potem uzyskać dla źródła według
++ nazwy binarnej każdej klasy najwyższego poziomu, którą ono definiuje:
+
+% 0 5 0 178782ed1077702d1e76a0e9511c4c26
+
+@ 0 5 0 0d0ec1e59d8c8c020204c2c2f57dcc9a
++ To właśnie kompilacja modułu zapisałaby w `Fool.tasty`, więc to, co źródło definiuje, można z
++ tego odczytać i porównać z tym, co definiowało przed edycją, bez kompilatora. Dla źródła, dla
++ którego żaden przebieg się nie zakończył, nie ma niczego, a dla źródła, którego przebieg zgłosił
++ błąd, nie ma żadnej klasy. Klasa rozszerzająca trait inline z tego samego modułu ma składowe
++ tego traitu dopiero wtedy, gdy sesja otypowała również źródło traitu.

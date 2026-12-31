@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0d1a54410f4ec3011166ef01a693dc4c
++           `Resident#concealed` enviam-no.
++
++           `interrupts` só é transmitido sob a camada `interrupts` do esquema. No modo raw, ele deixa
++           Ctrl-C, Ctrl-\ e Ctrl-Z a gerar sinais, de modo que uma invocação que não está a ler o seu
++           teclado ainda possa ser interrompida por ele; as teclas passam a ser bytes em stdin quando
++           a invocação lê stdin pela primeira vez no modo raw, e voltam a gerar sinais assim que ela
++           fecha o seu stdin, como faz uma sessão de terminal quando termina.
++       entry #canonical   modo canónico, ou raw quando falso

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0eafe272fbfd4b9309d8857db6adaf63
++ Uma [sessão de terminal](terminal.md) reserva para si apenas os sinais do tamanho da janela. Um
++ trap para qualquer outro sinal é executado haja ou não uma sessão aberta, e um sinal que nenhum
++ trap decide é um dos eventos da sessão. Ctrl-C é uma tecla pressionada enquanto uma sessão lê o
++ teclado, e volta a ser um sinal quando a sessão termina, então o trabalho que vem depois dela
++ ainda pode ser interrompido.

@@ -1,0 +1,109 @@
+jiku 2 language
+
+@ 0 154 0 1fdb597d66cfd7e40c90561776879786
++       entry #save   将产出的制品以 `pkg/Name.class` 的形式写到某个目录下
++           接受任何 `Abstractable across Paths to Text` 的路径类型，并按需创建包目录。
++           保存到会话类路径上的某个目录，就是让会话中编译的宏能被其后续编译展开的方法。
++     entry #frontend   会话的编译器和上下文的当前状态，用于不编译而进行类型检查
++     entry #analyse   以字节的形式，就会话的当前状态向工具的分析代码发出询问
++         只有编译器分层加载（`Scalac.Loading.layered`）的会话才有分析代码；在其他任何加载方式下，这会引发 `Compiler.Error`。
++         请求和回答都是字节，其含义由工具自行决定。
++         分析代码与编译一样在调用者的线程上运行，它抛出的任何东西都会经由这次调用抛出。
++     entry #compile   在会话中同步编译具名的源码
++         `session.compile(sources)`——或者在会话处于上下文中时，用 `sources.compile()`——在调用者的线程上依照保留的符号表运行编译器，并返回一个结果已完成的 `Scalac.Session.Process`。
++         该进程借用了会话，因此下一次编译会等待它被消费。
++   entry .Interactive   交互式会话：一个被保留的编译器，在源文件被编辑时重新对它进行类型检查
++     detail
++         用 `scalac.on(classpath).interactive(sources).session: …` 打开；在代码块内，会话是上下文中的 `Scalac.Interactive^`，以 `interaction` 访问。
++         `Scalac.Session` 编译源文件并保留它们所定义的内容，而它一次对一个源文件进行类型检查并到此为止：不产出任何东西。
++         它保留每个已检查的源文件经过类型检查的树，因此一个源文件是依照其他源文件上一次检查时的样子进行类型检查的；而模块中尚未检查的源文件，会在另一个源文件引用它所定义的内容时被读取：如果给了它文本就从文本读取，否则从磁盘读取。
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
++
++         val classpath: LocalClasspath = Bundler.applicationClasspath
++         val lear = t"class Lear:\n  def daughters: Int = 3\n"
++         val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
++
++         Scalac[3.8](Nil).on(classpath).interactive(play).session:
++           interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
++         ```
++
++         编译器有自己的线程，其栈足够深，可以在上面进行类型检查，因为编译器会把一个上下文绑定到它首次运行所在的线程；`#typecheck`、`#close` 和 `#analyse` 都等待它。
++         一次运行可以从另一个线程通过 `#canceller` 停止。
++         被停止或失败的运行不保留任何东西：会话中的源文件仍是之前的样子。
++
++         读取这些经过类型检查的树的，是分层加载的编译器（`Scalac.Loading.layered`）中工具的分析代码，由 `#analyse` 向它发出询问；或者在 `Scalac.Loading.Shared` 下是工具本身，通过 `#driver` 读取。
++         分析代码在未被询问时要说的内容，会告知打开会话时所给的函数（`scalac.on(classpath).interactive(sources, heard)`）；不需要等待的请求则通过 `#poster` 发送。
++         会话需要一个能保留运行结果并且可以被告知停止的编译器，即 Proscala 1.13.0 或更高版本：在其他编译器的 `Scalac.Loading` 下，打开会话会引发 `Compiler.Error`。
++         句柄是一个全新的、独占的能力，被限制在代码块之内，会话的线程随代码块一同结束。
++     refer anthology.interaction
++     entry .Outcome   一次运行如何结束：带有编译器通知的 `Finished`、`Cancelled`，或带有消息的 `Failed`
++         `Finished(notices)` 是到达终点的运行，无论它报告了什么：这些通知是该源文件的错误和警告，每个都是按源文件的名称命名的 `Compiler.Notice`，而会话现在持有的是该源文件此次检查后的样子。
++         `Cancelled` 是被 `Canceller` 停止的运行，`Failed(message)` 是编译器无法完成的运行，并带有它对原因的说明。
++         在这两者之后，会话中的源文件仍是之前的样子。
++     entry .Canceller   从另一个线程停止进行中的运行的东西
++       detail
++           一个独立于会话的值，并且不是能力：读取编辑器下一次编辑的线程持有它，而另一个线程的 `#typecheck` 占有会话。
++       entry #cancel   停止进行中的运行，或即将开始的运行
++           回答是否存在这样的运行。
++           该运行的 `#typecheck` 随后会在编译器下一次询问自己是否仍被需要时返回 `Outcome.Cancelled`：在阶段之间和编译单元之间，以及在它搜索可建议的导入时。
++     entry .Poster   从任意线程向分析代码发送它不作回答的请求的东西
++       detail
++           一个独立于会话的值，并且不是能力，与 `Canceller` 一样：一个线程可以在另一个线程的 `#typecheck` 占有会话时发送请求，两者互不等待。
++       entry #post   把一个字节形式的请求交给分析代码，并立即返回
++           分析代码的 `Analysis#post` 在发出调用的线程上被调用，无论会话的线程正在做什么。
++           它必须在会话的线程上完成的工作，由它在那里排队（`anthology.driver.Interactive#later`）；它要说的内容，无论是当时还是之后，都告知打开会话时所给的函数（`anthology.driver.Interactive#tell`）：这样，请求可以排在一次运行之后等待，而发送者无需等待。
++           只有在 `Scalac.Loading.layered` 下才有分析代码，它抛出的任何异常都会通过这次调用抛出。
++     entry .Setup   绑定到类路径和模块源文件的编译器：交互式会话的主体
++       detail
++           `scalac.on(classpath).interactive(sources)` 创建一个，在它上面调用 `.session` 会通过这里的 `.sessional` given 打开一个 `Scalac.Interactive`。
++       entry .sessional   从 `Setup` 打开 `Scalac.Interactive` 的 `Sessional` given
++           位于伴生对象中，因此无需导入。
++           它需要 `Scalac.Setup.sessional` 所需要的东西：一个 `System`、该 setup 的 universe 对应的 `Toolchain.Universe.Emission`、一个 `Tactic[Compiler.Error]`、一个 `Compiler.Event is Loggable` 和一个 `Scalac.Loading`。
++       entry #scalac   编译器，带有其选项和 universe
++       entry #classpath   会话进行类型检查所依照的类路径
++       entry #sources   模块的源文件，按名称索引，各自带有其文本，没有文本的则从磁盘读取
++       entry #heard   接收会话的分析代码未经询问而告知工具的一切内容的函数，内容为字节形式
++           一个纯函数，因为分析代码会从会话的线程或它自己的任何其他线程调用它：它不持有任何能力，只把听到的内容交给由另一个线程读取的东西。
++           `interactive(sources)` 给出一个什么也不听的函数。
++       entry #pickling   会话的运行是否会继续下去，为它进行类型检查的内容生成 TASTy
++       entry #pickled   相同的 setup，但用于还会为每个经过类型检查的源文件生成 TASTy 的会话
++           `scalac.on(classpath).interactive(sources).pickled.session: …`。
++           这种会话的运行不会在源文件完成类型检查时结束：它会像编译那样继续，经过中间那些会改变 pickle 内容的阶段，直到 pickler 为止。
++           因此运行耗时更长，并且除了类型检查器报告的内容之外，还会报告那些阶段所报告的内容。
++     entry .Sessional   为 `Setup` 打开 `Scalac.Interactive` 的 `aperture.Sessional` 实例类
++       entry #Self   主体：`Scalac.Interactive.Setup[version, universe]`
++       entry #Result   会话代码块收到的句柄：一个全新的 `Scalac.Interactive^`
++       entry #session   以一个新会话作为上下文句柄运行代码块，并在其后结束会话的线程
++     entry #canceller   另一个线程为停止本会话的运行而持有的东西
++     entry #poster   另一个线程为向本会话的分析代码发送请求而无需等待所持有的东西
++     entry #parse   解析器对一段文本的报告，不对它进行类型检查，也不等待某次运行
++         `interaction.parse(name, text)` 把 `text` 的语法错误作为名为 `name` 的 `Compiler.Notice` 给出。
++         不做任何类型检查，也不保留任何东西。
++         解析器有自己的上下文，因此可以在某次运行进行期间调用它。
++     entry #typecheck   把一段文本作为模块的源文件进行类型检查，如果运行完成则保留其树
++         `interaction.typecheck(name, text)` 把 `text` 作为源文件 `name` 进行类型检查，依照的是模块其他源文件上一次检查时的样子，或它们被给出的或磁盘上的样子，并返回该运行的 `Outcome`。
++         在 `Scalac.Loading.layered` 下，会先向分析代码索取用来代替已解析的树进行类型检查的树（`Analysis#replace`），这样无法编译的部分就可以被替换为某个已知类型的东西，其余部分则像它能编译一样进行类型检查。
++     entry #close   忘掉一个源文件上一次检查时的样子
++         是文件的源文件会按它在磁盘上的样子重新进行类型检查，其他源文件此后看到的就是这个样子，而不是正在编写的内容：结果就是那次运行的结果。
++         不是文件的源文件则被忘掉，没有运行，也没有结果。
++     entry #analyse   以字节的形式，就会话的当前状态向工具的分析代码发出询问
++         与 `Session#analyse` 相同，但针对的是 `Analysis#ask`，它会得到会话的 `anthology.driver.Interactive`，并在会话的线程上运行，在那里会话的经过类型检查的树及其上下文是有效的。
++         只有在 `Scalac.Loading.layered` 下才有分析代码；在其他任何加载方式下，这会引发 `Compiler.Error`。
++     entry #tasty   源文件上一次完成类型检查时的 TASTy，按它所定义的每个顶层类的二进制名称索引
++         `interaction.tasty(name)` 是编译会为该源文件写出的内容，每个键对应一个 `.tasty` 文件；如果编译以完整路径来识别该源文件，则逐字节相同：因此无需编译器，就可以读取源文件所定义的内容，并与编辑之前它所定义的内容进行比较。
++         对于没有任何运行为其完成过的源文件，或已经关闭的源文件，它是 `Unset`；对于运行报告了错误的源文件，以及在不是以 `pickled` 方式打开的会话中，它是空的。
++         扩展内联 trait 的类，只有在会话拥有该 trait 的树时才具有该 trait 的成员，这棵树可以来自类路径，也可以来自会话已经进行过类型检查的模块源文件。
++         与 `#analyse` 一样，它会等待会话的线程。
++     entry #driver   会话的 `anthology.driver.Interactive`，其方法给出编译器自己的值
++         供共享编译器类加载器的工具使用：源文件经过类型检查的树（`tree`、`unit`）、解析为树并带有其词法单元的文本（`parse`，针对整体或某个范围）、带有替换已解析的树的函数的一次运行（`typecheck(name, text, replace)`）、在源文件中某个位置连同该处作用域内的内容一起进行类型检查的树（`typecheck(name, offset, tree, expected)`），以及在会话线程上运行函数的 `ask`。
++         它们属于 Anthology 所链接的那些类，因此除非会话是在 `Scalac.Loading.Shared` 下打开的，否则这会引发 `Compiler.Error`。
++   entry .Sessional   为 `Setup` 打开 `Scalac.Session` 的 `aperture.Sessional` 实例类

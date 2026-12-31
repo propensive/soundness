@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 0709ff4d94ca767f1f887447cc7e9311
++       `On` atau `Off`, yang dibedakan oleh `#enabled`. `.default` milik objek pendamping adalah
++       `Off`, sehingga titik masuk generik `read`/`load` dari jacinta, stratiform, xylophone,
++       ypsiloid dan honeycomb mengurai tanpa pelacakan dan tidak memakan biaya;
++       `import parsing.trackPositions` meng-override-nya dengan `On`, dan `read` yang sama
++       kemudian menghasilkan nilai yang dapat di-resolve oleh `locate` menjadi posisi sumber.
++       (Dinamai `PositionTracking` dan bukan `Tracking` agar tidak berbenturan dengan `Tracking`
++       milik contingency di bawah `import soundness.*`.)
+
+@ 0 4 0 17a9e916663a78fd1a0b5bc209c5bc6d
++   entry .On   parser mencatat posisi sumber
++   entry .Off   parser tidak mencatat posisi apa pun
++   entry .discernible   sebuah setelan hanya sama dengan dirinya sendiri
++   entry #enabled   apakah posisi sumber dicatat

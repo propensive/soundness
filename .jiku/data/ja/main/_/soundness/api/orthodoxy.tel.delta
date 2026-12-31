@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 14 0 12097595853568b71f36b94ffdb4ce6b
++         `Issuer.Context(issuer)` は、`Issuer#oauth` が包むハンドラに与えられ、`Issuer#require` が要求する。これにより、`require` がユーザーを送り出すリダイレクトは、ユーザーが戻ってきたときに同じ issuer の `oauth` が処理するものになる。
++         その issuer 以外には何も持たず、issuer はその型が名指している。
++     entry #issuer   ハンドラがその `oauth` ミドルウェアの内側で実行されている issuer
++   entry #exchange   トークンエンドポイント。すべてのグラントはここにポストする
++   entry #client   クライアントの識別子。`client_id` として送られる
++   entry #secret   クライアントのシークレット。`client_secret` として送られる。公開クライアントでは `Unset`
++   entry #init   ユーザーを送る先の認可エンドポイント。認可コードフローを使わなければ `Unset`
++   entry #redirect   クライアントのために登録されたリダイレクト URI。認可コードフローを使わなければ `Unset`
++   entry #grant   任意のグラントのパラメーターでトークンリクエストをポストし、`Authorization` を読む
++       すべてのグラントに共通の段階である。与えられたパラメーターの `Query` が、`client_id` と、あれば `client_secret` とともに `#exchange` にポストされる。
++       このクラスにメソッドがないグラントの種類については、そのパラメーターをここに渡す。
+
+@ 0 7 0 01c90d518608fd781d3d019771cfeb78
++       `orthodoxy.server` にある、`Issuer` に対する拡張である。
++       `issuer.oauth { … }` はリクエストハンドラを包む。issuer の `#redirect` 以外のパスへのリクエストは、`require` のための `Issuer.Context(issuer)` をスコープに置いてハンドラを実行する。
++       リダイレクトのパスへのリクエストは、issuer から戻ってきたユーザーである。その `state` パラメーターがセッションの `Authorizations.State` と照合され、その `code` が認可と交換され（あるいは、セッションがリフレッシュトークン付きの期限切れの認可を保持していれば、代わりにそれがリフレッシュされ）、結果が保存され、ユーザーは最初に求めたパスへリダイレクトされる。
+
+@ 0 6 0 1eaf2cac107e6074082bebc89d6ee9da
++       `orthodoxy.server` にある `Issuer` に対する拡張で、同じ issuer の `oauth` の中で使う（`Issuer.Context(issuer)` を必要とする）。
++       `issuer.require(scopes*) { … }` は、セッションがすでに認可を保持していれば、`Authorization of scope` をスコープに置いてハンドラを実行する。そうでなければ、リクエストのパスについて `Authorizations.State` を記録し、すべてのスコープの名前を求め、状態の UUID を `state` とした `Issuer#authorizationUrl` へのリダイレクトで応答する。

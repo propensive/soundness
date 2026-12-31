@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0eafe272fbfd4b9309d8857db6adaf63
++ Eine [Terminal-Sitzung](terminal.md) beansprucht nur die Signale zur Fenstergröße für sich. Ein
++ Trap für jedes andere Signal läuft unabhängig davon, ob eine Sitzung offen ist, und ein Signal, das
++ kein Trap entscheidet, ist eines der Ereignisse der Sitzung. Ctrl-C ist ein Tastendruck, während
++ eine Sitzung die Tastatur liest, und wieder ein Signal, sobald die Sitzung beendet ist, sodass
++ Arbeit, die auf sie folgt, weiterhin unterbrochen werden kann.

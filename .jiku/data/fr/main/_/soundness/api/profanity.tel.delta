@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 6 0 19575b615563b7d81d6410cd23044bb8
++     Les signaux atteignent une session via la `Console` sur laquelle elle s'exécute : un
++     redimensionnement ou une reprise est converti en événement, et la taille mesurée par le
++     lanceur, s'il y en a une, est enregistrée directement. Tout autre signal revient d'abord
++     au programme : une interception posée par le programme est interrogée avant la session,
++     qui ne fait un événement que d'un signal sur lequel aucune interception n'a statué, et
++     d'aucun une fois qu'elle est terminée. Un `Signal` porte l'`Interrupt` ou le
++     `WindowsSignal` avec tout ce que son émetteur y a joint.
+
+@ 0 11 0 02e16ee1a8d796fc10f3268e88446875
++     detail
++         Une `PartialFunction[Signal, Signal.Response]`, interrogée avant tout gestionnaire
++         enregistré auparavant. Un `Terminal` en enregistre un pour `WINCH` et `CONT`, afin de
++         suivre les redimensionnements. La console créée par `Console(stdio)` ignore le
++         gestionnaire.
++   entry #fallback   enregistre un gestionnaire pour les signaux sur lesquels aucune interception ne statue
++       Il n'est interrogé que lorsque chaque gestionnaire donné à `#trap` a transmis un signal ou
++       n'était pas défini pour lui. Un `Terminal` en enregistre un qui convertit un tel signal en
++       événement, de sorte qu'un programme sans interception propre lit une interruption parmi
++       ses frappes de touches, tandis qu'une interception que le programme a bel et bien posée
++       reste celle qui s'exécute.
++   entry #untrap   reprend un gestionnaire donné à `#trap` ou à `#fallback`
++       Le gestionnaire est désigné par la valeur qui a été enregistrée. `interactive` reprend les
++       deux du terminal lorsque son bloc se termine, de sorte qu'une session terminée ne
++       revendique aucun signal.

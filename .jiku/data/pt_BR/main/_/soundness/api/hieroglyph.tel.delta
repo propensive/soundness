@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 3 0 1bef0d768db8c75c0dbb78318f97dc1f
++       `Encoding.Utf8`, `Encoding.Ascii` e `Encoding.Latin1` são as três codificações desejadas
++       com mais frequência, e são o que `enc"…"` dá para qualquer um dos seus nomes. Um programa
++       Scala.js ou Scala Native que nomeia apenas estas não vincula nenhum dos conjuntos de
++       caracteres da plataforma.
+
+@ 0 35 0 17e207df7de27a5b118b93178ff61705
++   entry .textualizable   renderiza uma codificação pelo seu nome canônico
++   entry .communicable   renderiza uma codificação como uma mensagem que contém o seu nome
++       O given que permite interpolar um `Encoding` em uma mensagem `m"…"`, como fazem
++       `Charset.Error` e `Codepage.Error`.
++   entry .Utf8   a codificação UTF-8
++   entry .Ascii   a codificação US-ASCII
++   entry .Latin1   a codificação ISO-8859-1
++   entry .unapply   procura uma codificação pelo nome em tempo de execução, como um `Option`
++       `Encoding.unapply(t"utf-8")` é `Some(encoding)` se a plataforma tiver uma codificação
++       com esse nome ou alias, comparado sem diferenciar maiúsculas de minúsculas, e `None`
++       caso contrário. O `CanEncode` do resultado não é conhecido estaticamente, então
++       `encoder` não está disponível nele; para um nome conhecido quando o código é escrito,
++       `enc"…"` dá o tipo preciso. É um extrator, então também serve em um match:
++       `case Encoding(encoding) =>`.
++   entry .apply   faz uma codificação a partir de um nome e de se ela pode codificar, sem verificar nenhum dos dois
++       `Encoding(name, canEncode)` envolve um nome como um
++       `Encoding { type CanEncode = canEncode.type }` e não verifica se a plataforma o tem:
++       `#charset` resolve o nome de forma preguiçosa, e um nome que a plataforma não tem falha
++       ali com a `UnsupportedCharsetException` do JDK. Prefira `enc"…"` ou `.unapply`, que
++       verificam.
++   entry .encoder   o `Codepage` que codifica texto como bytes nesta codificação
++       Uma extensão disponível apenas em um `Encoding { type CanEncode = true }`, então não
++       compila em uma codificação que só decodifica, como `enc"ISO-2022-CN"`.
++       `enc"UTF-8".encoder` é o mesmo codepage que `codepages.utf8Codepage` fornece.
++   entry #name   o nome de exibição canônico da codificação, tal como a plataforma o grafa
++   entry #CanEncode   se a plataforma consegue codificar com esta codificação: `true`, `false` ou desconhecido
++       Um membro de tipo limitado por `Boolean`. `enc"…"` o fixa em `true` ou `false` a partir
++       da tabela da plataforma; `Encoding.unapply` o deixa abstrato. Só uma codificação cujo
++       `CanEncode` é `true` tem `encoder`.
++   entry #decoder   o `Charset` que decodifica bytes desta codificação como texto
++       Precisa de um `TextSanitizer` no escopo, que o charset guarda como seu e consulta a cada
++       sequência de bytes não decodificável. Toda codificação consegue decodificar, então isto
++       está disponível qualquer que seja o `CanEncode`.
++   entry #charset   o `java.nio.charset.Charset` por trás desta codificação, resolvido uma única vez
++       Um valor preguiçoso, então a busca da plataforma pelo nome acontece no primeiro uso e
++       nunca mais: `Codepage#encoded` passa isto para `getBytes` em vez do nome, já que uma
++       busca pelo nome a cada chamada é mensurável em um pipeline com muitos bytes.

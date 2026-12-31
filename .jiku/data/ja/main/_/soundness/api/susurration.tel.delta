@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 15 0 1e100028535452ea157e8f9e12756d90
++     entry .sessional   `Endpoint` を `Sessional` にし、ブロックに `Session` を貸し出す given
++         `EndpointSessional` であり、作られたときの `Online` と `Tactic[Ssh.Error]` を捕捉する。
++         `Endpoint` のすべてのサブタイプに対して与えられる。`Ssh.defaultPort` のような安定した値をポートとして作られたエンドポイントは、そのポートを名指す型を持つからである。
++         コンパニオンを通じて暗黙のスコープにある。必要なコンテキスト値は `Ssh.Endpoint` に列挙されている。
++     entry #host   接続するホスト。名前またはアドレス
++     entry #port   TCP ポート。標準的なサーバーでは 22
++     entry #user   認証するユーザー
++     entry #signers   提示する身元の証明。順番どおりで、サーバーが最初に受け入れたものが使われる
++     entry #resolved   `SshConfig` が解決したとおりのエンドポイント：その `HostName`、`Port`、`User`
++         `endpoint.resolved(config)` は `#host` を `Host` パターンとして検索し、ホストを設定の `HostName` で、ポートをその `Port` で、ユーザーを（設定されていれば）その `User` で置き換える（されていなければエンドポイント自身のものを保つ）。
++         署名者は変わらない。`IdentityFile` は呼び出し側が読み込むべきパスである。

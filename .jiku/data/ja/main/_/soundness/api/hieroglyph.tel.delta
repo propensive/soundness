@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 3 0 1bef0d768db8c75c0dbb78318f97dc1f
++       `Encoding.Utf8`、`Encoding.Ascii`、`Encoding.Latin1` は、最もよく必要とされる三つのエンコーディングであり、`enc"…"` にそれらの名前のどれを与えても、得られるのはこれらである。
++       これらだけを名指す Scala.js や Scala Native のプログラムは、プラットフォームの文字セットを一つもリンクしない。
+
+@ 0 35 0 17e207df7de27a5b118b93178ff61705
++   entry .textualizable   エンコーディングを正規の名前で描画する
++   entry .communicable   エンコーディングを、その名前を含むメッセージとして描画する
++       `Charset.Error` と `Codepage.Error` がそうするように、`Encoding` を `m"…"` メッセージに補間できるようにする given である。
++   entry .Utf8   UTF-8 エンコーディング
++   entry .Ascii   US-ASCII エンコーディング
++   entry .Latin1   ISO-8859-1 エンコーディング
++   entry .unapply   実行時に名前でエンコーディングを引き、`Option` として返す
++       プラットフォームがその名前または別名のエンコーディングを持っていれば（大文字と小文字を区別せずに比較する）、`Encoding.unapply(t"utf-8")` は `Some(encoding)` であり、なければ `None` である。
++       結果の `CanEncode` は静的には分からないので、それに対して `encoder` は使えない。コードを書く時点で分かっている名前なら、`enc"…"` が正確な型を与える。
++       これは抽出子なので、マッチでも使える：`case Encoding(encoding) =>`。
++   entry .apply   名前とエンコードできるかどうかからエンコーディングを作る。どちらも検査しない
++       `Encoding(name, canEncode)` は名前を `Encoding { type CanEncode = canEncode.type }` として包み、プラットフォームがそれを持っているかを確かめない。`#charset` は名前を遅延して解決し、プラットフォームにない名前はそこで JDK の `UnsupportedCharsetException` によって失敗する。
++       検査を行う `enc"…"` か `.unapply` を使うほうがよい。
++   entry .encoder   このエンコーディングでテキストをバイトとしてエンコードする `Codepage`
++       `Encoding { type CanEncode = true }` にだけ使える拡張メソッドなので、`enc"ISO-2022-CN"` のようなデコード専用のエンコーディングではコンパイルできない。
++       `enc"UTF-8".encoder` は `codepages.utf8Codepage` が提供するのと同じコードページである。
++   entry #name   エンコーディングの正規の表示名。プラットフォームの綴りによる
++   entry #CanEncode   プラットフォームがこのエンコーディングでエンコードできるかどうか：`true`、`false`、または不明
++       `Boolean` を上限とする型メンバーである。
++       `enc"…"` はプラットフォームの表からそれを `true` か `false` に固定し、`Encoding.unapply` は抽象のまま残す。
++       `CanEncode` が `true` のエンコーディングだけが `encoder` を持つ。
++   entry #decoder   このエンコーディングのバイトをテキストとしてデコードする `Charset`
++       スコープに `TextSanitizer` が必要であり、文字セットはそれを自身のものとして保持し、デコードできないバイト列のたびに参照する。
++       どのエンコーディングもデコードはできるので、これは `CanEncode` が何であっても使える。
++   entry #charset   このエンコーディングの背後にある `java.nio.charset.Charset`。一度だけ解決される
++       遅延値なので、プラットフォームによる名前の検索は最初の使用時に一度だけ行われる。
++       `Codepage#encoded` は名前ではなくこれを `getBytes` に渡す。バイトを多く扱うパイプラインでは、呼び出しのたびの名前による検索が無視できないからである。

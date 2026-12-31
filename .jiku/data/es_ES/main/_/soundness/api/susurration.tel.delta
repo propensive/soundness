@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 15 0 1e100028535452ea157e8f9e12756d90
++     entry .sessional   el given que hace `Sessional` a un `Endpoint`, prestando una `Session` a un bloque
++         Un `EndpointSessional`, que captura `Online` y la `Tactic[Ssh.Error]` con la que se
++         construye. Se proporciona para todo subtipo de `Endpoint`, ya que un endpoint creado con
++         un puerto que es un valor estable, como lo es `Ssh.defaultPort`, tiene un tipo que nombra
++         ese puerto. Está en el ámbito implícito a través del objeto compañero; los valores
++         contextuales que necesita se enumeran en `Ssh.Endpoint`.
++     entry #host   el host al que conectarse, como nombre o como dirección
++     entry #port   el puerto TCP, 22 para un servidor estándar
++     entry #user   el usuario con el que autenticarse
++     entry #signers   las pruebas de identidad que ofrecer, por orden; se usa la primera que acepta el servidor
++     entry #resolved   el endpoint tal como lo resuelve un `SshConfig`: su `HostName`, su `Port` y su `User`
++         `endpoint.resolved(config)` busca `#host` como patrón `Host` y sustituye el host por el
++         `HostName` de la configuración, el puerto por su `Port` y el usuario por su `User` si hay
++         uno (conservando el propio del endpoint en caso contrario). Los firmantes no cambian: un
++         `IdentityFile` es una ruta que debe cargar quien llama.

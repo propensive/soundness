@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 30 0 1cb2d7320aabda6519165f675bca2d39
++         四种换行序列的枚举；`#text` 是作为 `Text` 的序列（`"\r"`、`"\n"`、`"\r\n"`、`"\n\r"`），`LineSeparation#newlineData` 给出同样的字节形式。
++     entry #text   作为文本的序列
++   entry .Action   方针对读到的 CR、LF、CRLF 或 LFCR 所做的处理
++       九种动作的枚举：`Nl` 结束该行；`Cr` 和 `Lf` 将字符保留在该行的文本中；`Skip` 丢弃它；`NlCr` 和 `NlLf` 结束该行并以该字符开始下一行；`CrNl` 和 `LfNl` 追加该字符后再结束该行；`NlNl` 结束两行。
++       `LineSeparation` 为其 `cr`、`lf`、`crlf` 和 `lfcr` 字段各指定一个动作。
++   entry .lines   将方针作为阶段应用到文本流上的 `Ductile` 实例
++       `stream.via(lineSeparation)` 连接行拆分管道，产生一个 `Stream[Array[Text]^{}]`——每行一个 `Text` 的记录流——并将行额度一对一地转换为字符额度。
++       `delineate` 与此相同，只是方针取自作用域。
++       它需要一个 `Buffering`。
++   entry .byteLines   用于 ASCII 透明编码的字节级行管道
++       `LineSeparation.byteLines(policy, encoding)` 构建一个 `Duct[Data, Array[Text]^{}]`，它在原始字节中查找终止符，并在一次融合的调用中解码每个完成的行，不需要单独的解码阶段；被窗口边界切开的多字节字符只是随该行一起累积。
++       它是方法而不是 given，由 `delineate` 在用 `Encoding#transparent` 检查编码之后应用，不得用于未通过该检查的编码。
++       需要一个 `Buffering`。
++   entry #newline   作为行尾写出的序列
++   entry #cr   读到单独的回车符时的处理
++   entry #lf   读到单独的换行符时的处理
++   entry #crlf   读到回车符后跟换行符时的处理
++   entry #lfcr   读到换行符后跟回车符时的处理
++   entry #newlineData   作为字节的换行序列
++       对 `Cr`、`Lf`、`CrLf` 和 `LfCr` 分别为 `Data(13)`、`Data(10)`、`Data(13, 10)` 或 `Data(10, 13)`。

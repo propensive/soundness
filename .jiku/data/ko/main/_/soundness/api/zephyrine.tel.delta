@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 0709ff4d94ca767f1f887447cc7e9311
++       `On` 또는 `Off`이며, `#enabled`가 둘을 구별합니다. 컴패니언의 `.default`는 `Off`이므로,
++       jacinta, stratiform,
++       xylophone, ypsiloid, honeycomb의 제네릭한 `read`/`load` 진입점은 추적 없이 파싱하고
++       아무 비용도 치르지 않습니다. `import parsing.trackPositions`는 이를 `On`으로
++       재정의하며, 그러면 같은 `read`가 `locate`로 소스 위치를 찾을 수 있는 값을 내놓습니다.
++       (`import soundness.*` 아래에서 contingency의 `Tracking`과 충돌하지 않도록 `Tracking`이
++       아니라 `PositionTracking`이라고 이름 붙였습니다.)
+
+@ 0 4 0 17a9e916663a78fd1a0b5bc209c5bc6d
++   entry .On   파서가 소스 위치를 기록함
++   entry .Off   파서가 소스 위치를 기록하지 않음
++   entry .discernible   설정은 자기 자신과만 같음
++   entry #enabled   소스 위치가 기록되는지 여부

@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 19575b615563b7d81d6410cd23044bb8
++     Sygnały docierają do sesji przez `Console`, na której ona działa: zmiana rozmiaru lub
++     wznowienie zamieniają się w zdarzenie, a rozmiar zmierzony przez launcher, jeśli taki
++     jest, zostaje zapisany bezpośrednio. Każdy inny sygnał należy najpierw do programu:
++     pułapka ustawiona przez program jest pytana przed sesją, która zamienia w zdarzenie tylko
++     sygnał, o którym nie rozstrzygnęła żadna pułapka, a po swoim zakończeniu – już żaden.
++     `Signal` niesie `Interrupt` lub `WindowsSignal` wraz
++     z tym, co dołączył do niego nadawca.
+
+@ 0 14 0 1575339107160e750b879b23cc750f44
++   entry .apply   konsola nad podanymi standardowymi strumieniami, która nie otrzymuje sygnałów
++   entry #stdio   standardowe strumienie konsoli
++   entry #trap   rejestruje handler dla sygnałów, które otrzymuje konsola
++       `PartialFunction[Signal, Signal.Response]`, pytana przed każdym handlerem zarejestrowanym
++       wcześniej. `Terminal` rejestruje taki handler dla `WINCH` i `CONT`, aby śledzić zmiany
++       rozmiaru. Konsola utworzona przez `Console(stdio)` odrzuca handler.
++   entry #fallback   rejestruje handler dla sygnałów, o których nie rozstrzyga żadna pułapka
++       Jest pytany dopiero wtedy, gdy każdy handler podany do `#trap` odstąpił od obsługi sygnału
++       albo nie był dla niego zdefiniowany. `Terminal` rejestruje taki handler, który zamienia
++       ten sygnał na zdarzenie, dzięki czemu program bez własnej pułapki odczytuje przerwanie
++       wśród naciśnięć klawiszy, a jeśli program pułapkę ustawił, to nadal ona się wykonuje.
++   entry #untrap   wycofuje handler podany do `#trap` lub do `#fallback`
++       Handler wskazuje się wartością, którą zarejestrowano. `interactive` wycofuje oba handlery
++       terminala, gdy kończy się jego blok, więc zakończona sesja nie przyjmuje żadnego sygnału.

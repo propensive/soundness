@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 16652ccad1e2097601da25308050e077
++           `canonical` pede o modo canônico, com eco se `echo` também estiver definido; canônico
++           sem eco é como uma senha é lida; nenhuma das flags é o modo raw. O launcher não
++           responde nada, e deixa como está um terminal que não possui. `Resident#cooked` e
++           `Resident#concealed` o enviam.
++
++           `interrupts` só é transmitido sob a camada `interrupts` do esquema. No modo raw, ele deixa
++           Ctrl-C, Ctrl-\ e Ctrl-Z gerando sinais, de modo que uma invocação que não está lendo seu
++           teclado ainda possa ser interrompida por ele; as teclas passam a ser bytes em stdin quando
++           a invocação lê stdin pela primeira vez no modo raw, e voltam a gerar sinais assim que ela
++           fecha o seu stdin, como faz uma sessão de terminal quando termina.
++       entry #canonical   modo canônico, ou raw quando falso
++       entry #echo   se o terminal ecoa o que é digitado
++       entry #interrupts   se, no modo raw, as teclas que geram sinais ficam com o terminal
++     entry .Closed   o stream nomeado perdeu seu leitor

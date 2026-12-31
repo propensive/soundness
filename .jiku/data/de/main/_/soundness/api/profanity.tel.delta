@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 6 0 19575b615563b7d81d6410cd23044bb8
++     Signale erreichen eine Sitzung über die `Console`, auf der sie läuft: Eine Größenänderung oder
++     eine Wiederaufnahme wird in ein Ereignis umgewandelt, und die Größe, die der Launcher
++     gemessen hat, sofern es eine gibt, wird direkt festgehalten. Jedes andere Signal gehört zuerst
++     dem Programm: Ein Trap, den das Programm gesetzt hat, wird vor der Sitzung befragt, die nur
++     aus einem Signal, das kein Trap entschieden hat, ein Ereignis macht, und aus keinem mehr,
++     sobald sie beendet ist. Ein `Signal` trägt den
++     `Interrupt` oder das `WindowsSignal` mit allem, was sein Absender angehängt hat.
+
+@ 0 14 0 1575339107160e750b879b23cc750f44
++   entry .apply   eine Konsole über den gegebenen Standard-Streams, die keine Signale empfängt
++   entry #stdio   die Standard-Streams der Konsole
++   entry #trap   registriert einen Handler für die Signale, die die Konsole empfängt
++       Eine `PartialFunction[Signal, Signal.Response]`, die vor jedem früher registrierten Handler
++       befragt wird. Ein `Terminal` registriert eine für `WINCH` und `CONT`, um Größenänderungen zu
++       verfolgen. Die von `Console(stdio)` erzeugte Konsole verwirft den Handler.
++   entry #fallback   registriert einen Handler für die Signale, die kein Trap entscheidet
++       Er wird nur befragt, wenn jeder an `#trap` übergebene Handler ein Signal weitergereicht hat
++       oder nicht dafür definiert war. Ein `Terminal` registriert einen, der ein solches Signal in
++       ein Ereignis umwandelt, sodass ein Programm ohne eigenen Trap eine Unterbrechung unter
++       seinen Tastendrücken liest, während ein Trap, den das Programm gesetzt hat, weiterhin
++       derjenige ist, der läuft.
++   entry #untrap   nimmt einen Handler zurück, der an `#trap` oder an `#fallback` übergeben wurde
++       Der Handler wird durch den Wert benannt, der registriert wurde. `interactive` nimmt die
++       beiden Handler des Terminals zurück, wenn sein Block endet, sodass eine beendete Sitzung
++       kein Signal beansprucht.

@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 29 0 1a545e0a60c3e36703f8766886a1f422
++         Ein Enum der vier Zeilenumbruchsequenzen; `#text` ist die Sequenz als `Text` (`"\r"`,
++         `"\n"`, `"\r\n"`, `"\n\r"`), und `LineSeparation#newlineData` gibt dasselbe als Bytes.
++     entry #text   die Sequenz als Text
++   entry .Action   was eine Richtlinie mit einem gelesenen CR, LF, CRLF oder LFCR tut
++       Ein Enum von neun Aktionen: `Nl` beendet die Zeile; `Cr` und `Lf` behalten das Zeichen im
++       Text der Zeile; `Skip` verwirft es; `NlCr` und `NlLf` beenden die Zeile und beginnen die
++       nächste mit dem Zeichen; `CrNl` und `LfNl` hängen das Zeichen an und beenden dann die
++       Zeile; und `NlNl` beendet zwei Zeilen. Eine `LineSeparation` nennt eine für jedes ihrer
++       Felder `cr`, `lf`, `crlf` und `lfcr`.
++   entry .lines   die `Ductile`-Instanz, die eine Richtlinie als Stufe auf einen Text-Stream anwendet
++       `stream.via(lineSeparation)` hängt den zeilenzerlegenden Duct an, erzeugt einen
++       `Stream[Array[Text]^{}]` — einen Record-Stream mit einem `Text` pro Zeile — und übersetzt
++       Zeilenkredit eins zu eins in Zeichenkredit. `delineate` ist dasselbe, mit der Richtlinie
++       aus dem Geltungsbereich. Es braucht ein `Buffering`.
++   entry .byteLines   der zeilenzerlegende Duct auf Byte-Ebene für eine ASCII-transparente Kodierung
++       `LineSeparation.byteLines(policy, encoding)` baut einen `Duct[Data, Array[Text]^{}]`, der
++       Abschlusszeichen in den rohen Bytes findet und jede vollständige Zeile in einem
++       verschmolzenen Aufruf dekodiert, ohne separate Dekodierstufe; ein Mehrbyte-Zeichen, das von
++       einer Fenstergrenze geteilt wird, sammelt sich einfach mit der Zeile an. Es ist eine
++       Methode, kein Given, und wird von `delineate` angewendet, nachdem dieses die Kodierung mit
++       `Encoding#transparent` geprüft hat; es darf nicht mit einer Kodierung verwendet werden, die
++       diese Prüfung nicht besteht. Braucht ein `Buffering`.
++   entry #newline   die als Zeilenende geschriebene Sequenz
++   entry #cr   was ein einzelnes Carriage Return beim Lesen tut
++   entry #lf   was ein einzelnes Linefeed beim Lesen tut
++   entry #crlf   was ein Carriage Return gefolgt von einem Linefeed beim Lesen tut
++   entry #lfcr   was ein Linefeed gefolgt von einem Carriage Return beim Lesen tut
++   entry #newlineData   die Zeilenumbruchsequenz als Bytes
++       `Data(13)`, `Data(10)`, `Data(13, 10)` oder `Data(10, 13)` für `Cr`, `Lf`, `CrLf` und

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 15 0 1e100028535452ea157e8f9e12756d90
++     entry .sessional   `Endpoint`를 `Sessional`로 만들어 블록에 `Session`을 빌려주는 given
++         `EndpointSessional`로, 함께 만들어진 `Online`과 `Tactic[Ssh.Error]`를 캡처합니다.
++         `Endpoint`의 모든 서브타입에 대해 주어집니다. `Ssh.defaultPort`처럼 안정적인 값인 포트로
++         만든 엔드포인트는 그 포트를 지정하는 타입을 가지기 때문입니다. 컴패니언을 통해 암시적
++         스코프에 있으며, 필요한 컨텍스트 값들은 `Ssh.Endpoint`에 나열되어 있습니다.
++     entry #host   연결할 호스트, 이름이나 주소로
++     entry #port   TCP 포트, 표준 서버는 22
++     entry #user   인증할 사용자
++     entry #signers   제안할 신원 증명들, 순서대로; 서버가 받아들이는 첫 것이 쓰임
++     entry #resolved   `SshConfig`가 해석한 엔드포인트: 그 `HostName`, `Port`, `User`
++         `endpoint.resolved(config)`는 `#host`를 `Host` 패턴으로 찾아, 호스트를 설정의
++         `HostName`으로, 포트를 그 `Port`로, 사용자를 (설정되어 있으면) 그 `User`로 바꿉니다
++         (그렇지 않으면 엔드포인트 자신의 것을 유지합니다). 서명자들은 바뀌지 않습니다.
++         `IdentityFile`은 호출자가 로드해야 하는 경로입니다.

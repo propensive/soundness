@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 3 0 1bef0d768db8c75c0dbb78318f97dc1f
++       `Encoding.Utf8`、`Encoding.Ascii` 和 `Encoding.Latin1` 是最常用的三种编码，也是 `enc"…"` 对它们的任何名称所给出的值。
++       只使用这几种编码的 Scala.js 或 Scala Native 程序，不会链接平台的任何字符集。
+
+@ 0 35 0 17e207df7de27a5b118b93178ff61705
++   entry .textualizable   把编码渲染为它的规范名称
++   entry .communicable   把编码渲染为包含其名称的消息
++       让 `Encoding` 可以插入 `m"…"` 消息的 given，`Charset.Error` 和 `Codepage.Error` 正是这样做的。
++   entry .Utf8   UTF-8 编码
++   entry .Ascii   US-ASCII 编码
++   entry .Latin1   ISO-8859-1 编码
++   entry .unapply   在运行时按名称查找编码，结果为 `Option`
++       如果平台有该名称或别名的编码（不区分大小写比较），`Encoding.unapply(t"utf-8")` 为 `Some(encoding)`，否则为 `None`。
++       结果的 `CanEncode` 在静态时未知，因此不能在它上面调用 `encoder`；对于编写代码时已知的名称，`enc"…"` 给出精确的类型。
++       它是一个提取器，因此也可用于匹配：`case Encoding(encoding) =>`。
++   entry .apply   由名称和能否编码构建编码，不检查二者
++       `Encoding(name, canEncode)` 把名称包装为 `Encoding { type CanEncode = canEncode.type }`，并不验证平台是否支持它：`#charset` 惰性地解析名称，平台不支持的名称会在那里以 JDK 的 `UnsupportedCharsetException` 失败。
++       应优先使用会进行检查的 `enc"…"` 或 `.unapply`。
++   entry .encoder   以此编码把文本编码为字节的 `Codepage`
++       一个只在 `Encoding { type CanEncode = true }` 上可用的扩展方法，因此在 `enc"ISO-2022-CN"` 这样只能解码的编码上无法编译。
++       `enc"UTF-8".encoder` 与 `codepages.utf8Codepage` 提供的是同一个 codepage。
++   entry #name   编码的规范显示名，按平台的拼写
++   entry #CanEncode   平台能否用此编码编码：`true`、`false` 或未知
++       一个以 `Boolean` 为上界的类型成员。
++       `enc"…"` 根据平台的表把它固定为 `true` 或 `false`；`Encoding.unapply` 让它保持抽象。
++       只有 `CanEncode` 为 `true` 的编码才有 `encoder`。
++   entry #decoder   把此编码的字节解码为文本的 `Charset`
++       需要作用域中有一个 `TextSanitizer`，charset 会把它保留为自己的清理器，并在每个无法解码的字节序列处咨询它。
++       每种编码都能解码，因此无论 `CanEncode` 是什么，这个方法都可用。
++   entry #charset   此编码背后的 `java.nio.charset.Charset`，只解析一次
++       一个惰性值，因此平台按名称的查找只在首次使用时发生一次：`Codepage#encoded` 把它而不是名称传给 `getBytes`，因为在字节密集的管道中，每次调用都按名称查找的开销是可测量的。

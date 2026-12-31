@@ -1,7 +1,22 @@
 jiku 2 language
 
-!   entry #trap   installs a signal handler for the rest of the invocation
 @ 0 1 0 1ca7b5e3de09c5d4170342dd2eed8fad
 +   entry #trap
 +     info
-+         installe un gestionnaire de signal pour le reste de l'invocation
++         installe un gestionnaire de signal pour l'invocation
+
+@ 0 6 0 0d32c654a98d7ca311990fdd4cd713ab
++   entry #fallback   installe un gestionnaire pour les signaux sur lesquels aucune interception ne statue
++       Les gestionnaires de repli sont consultés, du plus récent au plus ancien, seulement après
++       que chaque gestionnaire donné à `#trap` a transmis le signal ou n'était pas défini pour
++       lui. Une session de terminal en utilise un pour lire comme un événement un signal que
++       personne n'a revendiqué.
++   entry #untrap   retire un gestionnaire installé par `#trap` ou `#fallback`
++       Le gestionnaire est désigné par la valeur qui a été installée.
+
+@ 0 3 0 16ddb6b5fd62fb24156fee0d642738a2
++     detail
++         Les gestionnaires donnés à `#trap` sont interrogés, puis ceux de repli. Renvoie la
++         première `Signal.Response` décidée, ou `Signal.Response.Reject` lorsqu'aucun
++         gestionnaire ne revendique le signal. `application` relie chaque `UnixSignal` demandé à
++         cette méthode.

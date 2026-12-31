@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 6 0 19575b615563b7d81d6410cd23044bb8
++     Sinyal mencapai sesi melalui `Console` tempat sesi itu berjalan: perubahan ukuran atau
++     pelanjutan diubah menjadi peristiwa, dan ukuran yang diukur oleh peluncur, jika ada, dicatat
++     secara langsung. Sinyal lainnya terlebih dahulu menjadi hak program: trap yang dipasang
++     program ditanyai sebelum sesi, yang hanya mengubah sinyal yang tidak diputuskan oleh trap
++     mana pun menjadi peristiwa, dan tidak lagi mengubah sinyal apa pun setelah sesi berakhir.
++     Sebuah `Signal` membawa `Interrupt` atau `WindowsSignal` beserta apa pun yang dilampirkan
++     pengirimnya.
+
+@ 0 14 0 1575339107160e750b879b23cc750f44
++   entry .apply   konsol di atas stream standar yang diberikan, yang tidak menerima sinyal
++   entry #stdio   stream standar konsol
++   entry #trap   mendaftarkan handler untuk sinyal-sinyal yang diterima konsol
++       Sebuah `PartialFunction[Signal, Signal.Response]`, yang ditanyai sebelum setiap handler
++       yang didaftarkan lebih awal. `Terminal` mendaftarkan satu untuk `WINCH` dan `CONT`, untuk
++       melacak perubahan ukuran. Konsol yang dibuat oleh `Console(stdio)` membuang handler
++       tersebut.
++   entry #fallback   mendaftarkan handler untuk sinyal-sinyal yang tidak diputuskan oleh trap mana pun
++       Handler ini ditanyai hanya ketika setiap handler yang diberikan kepada `#trap`
++       meneruskan sebuah sinyal atau tidak terdefinisi untuknya. `Terminal` mendaftarkan satu
++       yang mengubah sinyal semacam itu menjadi peristiwa, sehingga program tanpa trap sendiri
++       membaca interupsi di antara penekanan tombolnya, sedangkan trap yang memang dipasang
++       program tetap menjadi yang dijalankan.
++   entry #untrap   menarik kembali handler yang diberikan kepada `#trap` atau `#fallback`
++       Handler ditunjuk dengan nilai yang dulu didaftarkan. `interactive` menarik kembali kedua
++       handler milik terminal ketika bloknya berakhir, sehingga sesi yang sudah selesai tidak
++       mengklaim sinyal apa pun.

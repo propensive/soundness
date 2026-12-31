@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 7 0 12cdfc329d1a47201cb3ffafc00cd61b
++         La clase que hay detrás de `.sessional`: `Self` es `Anthropic` o un subtipo suyo,
++         `Result` es una `Llm.Session^` nueva, y `session(target)(block)` construye el dialecto de
++         Messages a partir de las capacidades HTTP y la táctica que están en el ámbito y presta al
++         bloque una sesión sobre él. La capacidad `Result` es nueva en cada llamada, así que el
++         comprobador de capturas rechaza que el bloque devuelva la sesión, o cualquier cosa que la
++         capture. Es una clase con nombre y no un given anónimo para que su tipo `Result` se
++         indique con exactitud.
+
+@ 0 5 0 015b135a8d97a65f01c288bba64ca42a
++       La clave, cuando la hay, se envía como token bearer; el prompt de sistema pasa a ser un
++       mensaje `system` inicial; una petición en flujo pide el fragmento final de uso; los
++       argumentos de una llamada a una herramienta, que este protocolo lleva como una cadena de
++       JSON, se analizan como `Json`. El dialecto de Chat no es `structured`, así que
++       `solicit[T]` fuerza una llamada a una herramienta sintética `answer`. Un bloque `Document`
++       no tiene forma en este protocolo y se descarta.
+
+@ 0 5 0 031526a1b438b379000f94542201b368
++         La clase que hay detrás de `.sessional`: `Self` es `OpenAI` o un subtipo suyo, `Result`
++         es una `Llm.Session^` nueva, y `session(target)(block)` construye el dialecto de Chat
++         Completions a partir de las capacidades HTTP y la táctica que están en el ámbito y presta
++         al bloque una sesión sobre él, que el bloque no puede devolver.
+
+@ 0 7 0 15540d17273254c4162d4ef233ff3519
++       Las convenciones del protocolo se traducen: el prompt de sistema pasa a ser la instrucción
++       de sistema, el papel del asistente es `model`, una respuesta que contiene una llamada a
++       una función es `Llm.Stop.ToolCall` aunque la API diga que se detuvo con normalidad, un
++       bloqueo por seguridad o por recitación es `Llm.Stop.Filtered(code)`, y el recuento de
++       tokens de razonamiento se notifica como `Llm.Usage#reasoning`. Las llamadas a funciones no
++       llevan identificador en este protocolo, así que el identificador de un bloque `ToolUse` es
++       el nombre de la herramienta, y un `ToolResult` se dirige a su llamada por ese nombre. El
++       dialecto no es `structured`, así que `solicit[T]` fuerza una llamada a una herramienta
++       sintética `answer`.
+
+@ 0 4 0 070dee19e4c485e60ebe48f49798cc70
++         La clase que hay detrás de `.sessional`: `Self` es `Gemini` o un subtipo suyo, `Result`
++         es una `Llm.Session^` nueva, y `session(target)(block)` construye el dialecto de Gemini a
++         partir de las capacidades HTTP y la táctica que están en el ámbito y presta al bloque una
++         sesión sobre él, que el bloque no puede devolver.

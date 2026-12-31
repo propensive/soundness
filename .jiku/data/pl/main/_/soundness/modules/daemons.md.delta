@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0eafe272fbfd4b9309d8857db6adaf63
++ [Sesja terminala](terminal.md) rezerwuje dla siebie tylko sygnały dotyczące rozmiaru okna.
++ Pułapka na każdy inny sygnał działa niezależnie od tego, czy sesja jest otwarta, a sygnał, o
++ którym nie rozstrzyga żadna pułapka, jest jednym ze zdarzeń sesji. Ctrl-C jest naciśnięciem
++ klawisza, dopóki sesja czyta klawiaturę, a po jej zakończeniu znów sygnałem, więc pracę, która
++ następuje po sesji, nadal można przerwać.
