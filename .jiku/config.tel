@@ -119,8 +119,13 @@ axis
     label 0.86.0
     commit 4baf35a2c23fb08753d07c7cb0f20ef9915cbdc5
   value
-    name main
+    name 95b6843b1dd8
     parent 4baf35a2c23f
+    label 0.87.0
+    commit 95b6843b1dd8170ec49846ce736bac6654fbe9e1
+  value
+    name main
+    parent 95b6843b1dd8
     branch true
   pattern 0.*
 live doc
