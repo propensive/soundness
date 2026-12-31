@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 15 0 1e100028535452ea157e8f9e12756d90
++     entry .sessional   given yang membuat sebuah `Endpoint` bersifat `Sessional`, meminjamkan `Session` kepada sebuah blok
++         Sebuah `EndpointSessional`, yang menangkap `Online` dan `Tactic[Ssh.Error]` yang
++         digunakan untuk membangunnya. Instans ini diberikan untuk setiap subtipe `Endpoint`,
++         karena endpoint yang dibuat dengan port berupa nilai stabil, seperti `Ssh.defaultPort`,
++         memiliki tipe yang menyebut port itu. Dalam cakupan implisit melalui objek pendamping;
++         nilai-nilai kontekstual yang dibutuhkannya tercantum pada `Ssh.Endpoint`.
++     entry #host   host yang dituju, sebagai nama atau alamat
++     entry #port   port TCP, 22 untuk server standar
++     entry #user   pengguna yang digunakan untuk autentikasi
++     entry #signers   bukti-bukti identitas yang ditawarkan, secara berurutan; yang pertama diterima server yang digunakan
++     entry #resolved   endpoint sebagaimana di-resolve oleh sebuah `SshConfig`: `HostName`, `Port`, dan `User`-nya
++         `endpoint.resolved(config)` mencari `#host` sebagai pola `Host` dan mengganti host
++         dengan `HostName` dari konfigurasi, port dengan `Port`-nya, dan pengguna dengan
++         `User`-nya jika ditetapkan (mempertahankan milik endpoint itu sendiri jika tidak).
++         Signer-signer tidak berubah: `IdentityFile` adalah path yang harus dimuat oleh
++         pemanggil.

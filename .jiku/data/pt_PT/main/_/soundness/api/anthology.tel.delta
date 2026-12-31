@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 1 0 08eaec77e9dd033d0edd177cc97e8d9f
++         a dizer sem que lho tenham perguntado, di-lo à função com que a sessão foi aberta
+
+@ 0 3 0 01ac3b6d462453bb155ca40ce2a9e21f
++           thread da sessão esteja a fazer. O que tem a fazer na thread da sessão, coloca-o em
++           fila nela (`anthology.driver.Interactive#later`), e o que tem a dizer, nesse momento
++           ou mais tarde, di-lo à função com que a sessão foi aberta
+
+@ 0 1 0 1c274cf2df4a9d9705a037f1e949e920
++       entry #heard   o que recebe, em bytes, tudo o que a análise da sessão diz à ferramenta sem que lho perguntem
+
+@ 0 1 0 0b1081dd295e8a8611b03120324e34fa
++           outra que seja sua: não detém nenhuma capability, e entrega o que ouve a algo que
+
+@ 0 2 0 150532ff08f4d44b04a449a49e273cb0
++           sessão assim não termina quando a sua fonte está tipada: prossegue, como faz uma
++           compilação, até ao pickler, passando pelas fases intermédias que alteram o que é
+
+@ 0 1 0 0f54ca229d8160651bdde5e81b10d705
++         `interaction.tasty(name)` é o que uma compilação escreveria da fonte, um ficheiro
+
+@ 0 1 0 152feb093391b4150131344cf78ff82d
++         um erro, e numa sessão que não foi aberta com `pickled`. Uma classe que estende um

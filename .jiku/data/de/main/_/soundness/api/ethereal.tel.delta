@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 14 0 16652ccad1e2097601da25308050e077
++           `canonical` verlangt den kanonischen Modus, mit Echo, wenn auch `echo` gesetzt ist;
++           kanonisch ohne Echo ist die Art, ein Passwort zu lesen; keines der Flags ist der
++           Raw-Modus. Der Launcher antwortet nichts und lässt ein Terminal, das ihm nicht gehört,
++           wie es ist. `Resident#cooked` und `Resident#concealed` senden es.
++
++           `interrupts` wird nur unter der Schicht `interrupts` des Schemas übertragen. Im Raw-Modus
++           lässt es Ctrl-C, Ctrl-\ und Ctrl-Z weiterhin Signale erzeugen, sodass ein Aufruf, der
++           seine Tastatur nicht liest, von dort aus dennoch unterbrochen werden kann; die Tasten
++           werden zu Bytes auf stdin, sobald der Aufruf stdin zum ersten Mal im Raw-Modus liest, und
++           erzeugen wieder Signale, sobald er sein stdin schließt, wie es eine Terminal-Sitzung an
++           ihrem Ende tut.
++       entry #canonical   kanonischer Modus, oder Raw-Modus, wenn falsch
++       entry #echo   ob das Terminal das Getippte als Echo ausgibt
++       entry #interrupts   ob im Raw-Modus die Tasten, die Signale erzeugen, beim Terminal bleiben
++     entry .Closed   der benannte Stream hat seinen Leser verloren

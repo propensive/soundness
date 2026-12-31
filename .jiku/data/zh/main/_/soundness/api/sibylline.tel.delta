@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 7 0 12cdfc329d1a47201cb3ffafc00cd61b
++         `.sessional` 背后的类：`Self` 是 `Anthropic` 或其子类型，`Result` 是一个新建的 `Llm.Session^`，`session(target)(block)` 用作用域中的 HTTP 能力和战术构造 Messages 方言，并把基于它的会话借给代码块。
++         `Result` 能力在每次调用时都是新建的，因此从代码块中返回会话或任何捕获它的东西都会被捕获检查器拒绝。
++         它是一个具名类而不是匿名 given，以便准确地表述其 `Result` 类型。
+
+@ 0 5 0 015b135a8d97a65f01c288bba64ca42a
++       有密钥时，密钥作为 bearer 令牌发送；系统提示成为开头的一条 `system` 消息；流式请求会要求最后的用量数据块；工具调用的参数在这种线上格式中以 JSON 字符串的形式携带，会被解析为 `Json`。
++       Chat 方言不是 `structured` 的，因此 `solicit[T]` 会强制调用一个合成的 `answer` 工具。
++       `Document` 块在这种线上格式中没有对应形式，会被丢弃。
+
+@ 0 5 0 031526a1b438b379000f94542201b368
++         `.sessional` 背后的类：`Self` 是 `OpenAI` 或其子类型，`Result` 是一个新建的 `Llm.Session^`，`session(target)(block)` 用作用域中的 HTTP 能力和战术构造 Chat Completions 方言，并把基于它的会话借给代码块，代码块无法返回该会话。
+
+@ 0 7 0 15540d17273254c4162d4ef233ff3519
++       线上格式的约定会被转换：系统提示成为系统指令，助手角色是 `model`，包含函数调用的回复是 `Llm.Stop.ToolCall`，即使 API 声称它正常停止，安全拦截或复述拦截是 `Llm.Stop.Filtered(code)`，推理 token 数报告为 `Llm.Usage#reasoning`。
++       在这种线上格式中，函数调用不携带标识符，因此 `ToolUse` 块的 id 就是工具的名称，而 `ToolResult` 也按该名称指向其调用。
++       该方言不是 `structured` 的，因此 `solicit[T]` 会强制调用一个合成的 `answer` 工具。
+
+@ 0 4 0 070dee19e4c485e60ebe48f49798cc70
++         `.sessional` 背后的类：`Self` 是 `Gemini` 或其子类型，`Result` 是一个新建的 `Llm.Session^`，`session(target)(block)` 用作用域中的 HTTP 能力和战术构造 Gemini 方言，并把基于它的会话借给代码块，代码块无法返回该会话。

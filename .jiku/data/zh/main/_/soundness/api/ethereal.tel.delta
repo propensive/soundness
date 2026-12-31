@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 14 0 16652ccad1e2097601da25308050e077
++           `canonical` 请求规范模式，若同时设置了 `echo` 则带回显；不带回显的规范模式是读取密码的方式；两个标志都不设置则是原始模式。
++           启动器不作任何答复，并保持它不拥有的终端原样。
++           `Resident#cooked` 和 `Resident#concealed` 发送它。
++
++           `interrupts` 只在模式的 `interrupts` 层下传送。在原始模式下，它让 Ctrl-C、Ctrl-\ 和 Ctrl-Z 继续产生信号，这样没有在读取键盘的调用仍然可以从键盘被中断；当调用第一次在原始模式下读取 stdin 时，这些按键就成为 stdin 上的字节，而一旦调用关闭其 stdin（终端会话结束时就会这样做），它们便重新产生信号。
++       entry #canonical   规范模式，为 false 时为原始模式
++       entry #echo   终端是否回显所键入的内容
++       entry #interrupts   在原始模式下，产生信号的按键是否留给终端
++     entry .Closed   指定的流已失去其读取方

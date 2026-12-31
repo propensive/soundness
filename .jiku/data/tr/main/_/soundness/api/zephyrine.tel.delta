@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 0709ff4d94ca767f1f887447cc7e9311
++       `#enabled`'ın birbirinden ayırdığı `On` ya da `Off`. Companion nesnesinin `.default` değeri `Off`'tur; bu yüzden jacinta, stratiform,
++       xylophone, ypsiloid ve honeycomb'un jenerik `read`/`load` giriş noktaları izleme yapmadan ayrıştırır
++       ve hiçbir maliyet ödemez; `import parsing.trackPositions` bunu `On` ile geçersiz kılar ve aynı
++       `read` bu kez `locate`'in bir kaynak konumuna çözümleyebileceği bir değer verir. (contingency'nin
++       `Tracking`'i ile `import soundness.*` altında çakışmamak için `Tracking` yerine
++       `PositionTracking` olarak adlandırılmıştır.)
+
+@ 0 4 0 17a9e916663a78fd1a0b5bc209c5bc6d
++   entry .On   ayrıştırıcılar kaynak konumlarını kaydeder
++   entry .Off   ayrıştırıcılar hiçbir konum kaydetmez
++   entry .discernible   bir ayar yalnızca kendisine eşittir
++   entry #enabled   kaynak konumlarının kaydedilip kaydedilmediği

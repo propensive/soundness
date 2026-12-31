@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 7 0 16876fc1661049a111341d7c0f79f9b1
++   detail
++       `On` ou `Off`, que distingue `#enabled`. Le `.default` du compagnon est `Off` : les points
++       d'entrée génériques
++       `read`/`load` de jacinta, stratiform, xylophone, ypsiloid et honeycomb analysent donc sans
++       suivi et ne paient aucun coût ; `import parsing.trackPositions` le remplace par `On`, et le
++       même `read` produit alors une valeur que `locate` peut résoudre en une position dans le
++       code source. (Nommé `PositionTracking` plutôt que `Tracking` afin de ne pas entrer en
++       conflit avec le `Tracking` de contingency sous `import soundness.*`.)
+
+@ 0 4 0 17a9e916663a78fd1a0b5bc209c5bc6d
++   entry .On   les analyseurs enregistrent les positions dans le code source
++   entry .Off   les analyseurs n'en enregistrent aucune
++   entry .discernible   un réglage n'est égal qu'à lui-même
++   entry #enabled   indique si les positions dans le code source sont enregistrées

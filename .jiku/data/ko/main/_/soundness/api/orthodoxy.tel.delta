@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 14 0 12097595853568b71f36b94ffdb4ce6b
++         `Issuer.Context(issuer)`는 `Issuer#oauth`가 자신이 감싸는 핸들러에 제공하고
++         `Issuer#require`가 요구하므로, `require`가 사용자를 보내는 리다이렉트는 사용자가
++         돌아왔을 때 같은 발급자의 `oauth`가 처리할 리다이렉트입니다. 이것은 자신의 타입이
++         지정하는 발급자 외에는 아무것도 담지 않습니다.
++     entry #issuer   핸들러가 실행되고 있는 `oauth` 미들웨어의 발급자
++   entry #exchange   모든 그랜트가 요청을 보내는 토큰 엔드포인트
++   entry #client   `client_id`로 보내는 클라이언트의 식별자
++   entry #secret   `client_secret`으로 보내는 클라이언트의 비밀, 또는 공개 클라이언트의 경우 `Unset`
++   entry #init   사용자를 보내는 인가 엔드포인트, 또는 인가 코드 흐름을 쓰지 않으면 `Unset`
++   entry #redirect   클라이언트에 등록된 리다이렉트 URI, 또는 인가 코드 흐름을 쓰지 않으면 `Unset`
++   entry #grant   임의의 그랜트 매개변수로 토큰 요청을 보내고 `Authorization`을 읽음
++       모든 그랜트에 공통된 단계입니다. 주어진 매개변수의 `Query`를 `client_id`, 그리고 있다면
++       `client_secret`과 함께 `#exchange`에 보냅니다. 이 클래스에 메서드가 없는 그랜트 타입은
++       그 매개변수들을 여기에 넘깁니다.
+
+@ 0 7 0 01c90d518608fd781d3d019771cfeb78
++       `orthodoxy.server`에 있는 `Issuer`에 대한 확장입니다. `issuer.oauth { … }`는 요청
++       핸들러를 감쌉니다. 발급자의 `#redirect` 외의 경로에 대한 요청은 `require`를 위해 스코프에
++       `Issuer.Context(issuer)`을 두고 핸들러를 실행합니다. 리다이렉트 경로에 대한 요청은
++       사용자가 발급자에게서 돌아오는 것입니다. 그 `state` 매개변수를 세션의
++       `Authorizations.State`에 대해 검사하고, 그 `code`를 인가로 교환하며(또는 세션이 리프레시
++       토큰과 함께 만료된 인가를 담고 있다면 대신 그것을 갱신하며), 결과를 저장하고, 사용자를
++       처음 요청했던 경로로 리다이렉트합니다.
+
+@ 0 6 0 1eaf2cac107e6074082bebc89d6ee9da
++       `orthodoxy.server`에 있는 `Issuer`에 대한 확장으로, 같은 발급자의 `oauth` 안에서
++       사용됩니다(`Issuer.Context(issuer)`이 필요함). `issuer.require(scopes*) { … }`는
++       세션이 이미 인가를 담고 있으면 스코프에 `Authorization of scope`를 두고 핸들러를
++       실행합니다. 그렇지 않으면 요청 경로에 대한 `Authorizations.State`를 기록하고, 모든
++       스코프의 이름을 요청하며 상태의 UUID를 `state`로 하는 `Issuer#authorizationUrl`로의
++       리다이렉트로 응답합니다.

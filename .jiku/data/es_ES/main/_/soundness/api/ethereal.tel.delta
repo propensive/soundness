@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 16652ccad1e2097601da25308050e077
++           `canonical` pide el modo cocinado, con eco si también está activo `echo`; el modo
++           canónico sin eco es como se lee una contraseña; ninguno de los dos indicadores es el
++           modo crudo. El lanzador no responde nada, y deja como está un terminal que no le
++           pertenece. `Resident#cooked` y `Resident#concealed` lo envían.
++
++           `interrupts` solo se transmite bajo la capa `interrupts` del esquema. En modo crudo deja
++           que Ctrl-C, Ctrl-\ y Ctrl-Z sigan generando señales, de modo que una invocación que no
++           esté leyendo su teclado pueda interrumpirse desde él; las teclas pasan a ser bytes en
++           stdin cuando la invocación lee stdin por primera vez en modo crudo, y vuelven a generar
++           señales una vez que cierra su stdin, como hace una sesión de terminal cuando termina.
++       entry #canonical   modo cocinado, o crudo cuando es falso
++       entry #echo   si el terminal hace eco de lo que se teclea
++       entry #interrupts   si, en modo crudo, las teclas que generan señales se dejan al terminal
++     entry .Closed   el flujo nombrado ha perdido a su lector

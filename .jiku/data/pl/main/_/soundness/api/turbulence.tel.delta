@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 29 0 1a545e0a60c3e36703f8766886a1f422
++         Wyliczenie czterech sekwencji nowego wiersza; `#text` to sekwencja jako `Text`
++         (`"\r"`, `"\n"`, `"\r\n"`, `"\n\r"`), a `LineSeparation#newlineData` daje to samo jako
++         bajty.
++     entry #text   sekwencja jako tekst
++   entry .Action   co polityka robi z odczytanym CR, LF, CRLF lub LFCR
++       Wyliczenie dziewięciu akcji: `Nl` kończy wiersz; `Cr` i `Lf` zachowują znak w tekście
++       wiersza; `Skip` go pomija; `NlCr` i `NlLf` kończą wiersz i zaczynają następny tym znakiem;
++       `CrNl` i `LfNl` dołączają znak, a potem kończą wiersz; a `NlNl` kończy dwa wiersze.
++       `LineSeparation` wskazuje jedną akcję dla każdego ze swoich pól `cr`, `lf`, `crlf` i
++       `lfcr`.
++   entry .lines   instancja `Ductile`, która stosuje politykę do strumienia tekstu jako etap
++       `stream.via(lineSeparation)` dołącza kanał dzielący na wiersze, wytwarzając
++       `Stream[Array[Text]^{}]` – strumień rekordów z jednym `Text` na wiersz – i przeliczając
++       kredyt wierszy na kredyt znaków jeden do jednego. `delineate` robi to samo z polityką
++       wziętą z zasięgu. Wymaga `Buffering`.
++   entry .byteLines   kanał wierszy na poziomie bajtów dla kodowania przezroczystego dla ASCII
++       `LineSeparation.byteLines(policy, encoding)` buduje `Duct[Data, Array[Text]^{}]`, który
++       znajduje terminatory w surowych bajtach i dekoduje każdy ukończony wiersz w jednym
++       połączonym wywołaniu, bez osobnego etapu dekodowania; znak wielobajtowy przecięty granicą
++       okna po prostu gromadzi się razem z wierszem. Jest to metoda, a nie given, stosowana przez
++       `delineate` po sprawdzeniu kodowania za pomocą `Encoding#transparent`, i nie wolno jej używać
++       z kodowaniem, które tego sprawdzenia nie przechodzi. Wymaga `Buffering`.
++   entry #newline   sekwencja zapisywana jako zakończenie wiersza
++   entry #cr   co przy odczycie robi samodzielny powrót karetki
++   entry #lf   co przy odczycie robi samodzielny znak nowego wiersza
++   entry #crlf   co przy odczycie robi powrót karetki, po którym następuje znak nowego wiersza
++   entry #lfcr   co przy odczycie robi znak nowego wiersza, po którym następuje powrót karetki
++   entry #newlineData   sekwencja nowego wiersza jako bajty
++       `Data(13)`, `Data(10)`, `Data(13, 10)` lub `Data(10, 13)` dla `Cr`, `Lf`, `CrLf` i

@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 6 0 19575b615563b7d81d6410cd23044bb8
++     Las señales llegan a una sesión a través de la `Console` sobre la que se ejecuta: un
++     cambio de tamaño o una reanudación se convierte en un evento, y el tamaño que midió el
++     lanzador, si lo hay, se registra directamente. Cualquier otra señal es ante todo del
++     programa: a una captura que haya puesto el programa se le pregunta antes que a la sesión,
++     que solo convierte en evento una señal que ninguna captura haya decidido, y ninguna una vez
++     que ha terminado. Una `Signal` lleva el `Interrupt` o la `WindowsSignal` con lo que haya
++     adjuntado su emisor.
+
+@ 0 14 0 1575339107160e750b879b23cc750f44
++   entry .apply   una consola sobre los flujos estándar dados, que no recibe ninguna señal
++   entry #stdio   los flujos estándar de la consola
++   entry #trap   registra un manejador para las señales que recibe la consola
++       Una `PartialFunction[Signal, Signal.Response]`, a la que se pregunta antes que a todos los
++       manejadores registrados con anterioridad. Un `Terminal` registra uno para `WINCH` y `CONT`,
++       para seguir los cambios de tamaño. La consola creada por `Console(stdio)` descarta el
++       manejador.
++   entry #fallback   registra un manejador para las señales que ninguna captura decide
++       Solo se le pregunta cuando todos los manejadores dados a `#trap` han delegado una señal o no
++       estaban definidos para ella. Un `Terminal` registra uno que convierte una señal así en un
++       evento, de modo que un programa sin capturas propias lee una interrupción entre sus
++       pulsaciones de teclas, mientras que una captura que el programa sí haya puesto sigue siendo
++       la que se ejecuta.
++   entry #untrap   retira un manejador dado a `#trap` o a `#fallback`
++       El manejador se identifica por el mismo valor que se registró. `interactive` retira los dos
++       del terminal cuando termina su bloque, de modo que una sesión que ha acabado no reclama
++       ninguna señal.

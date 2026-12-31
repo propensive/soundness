@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 3 0 1bef0d768db8c75c0dbb78318f97dc1f
++       `Encoding.Utf8`, `Encoding.Ascii` ve `Encoding.Latin1` en sık istenen üç kodlamadır ve
++       `enc"…"`, bunların adlarından herhangi biri için bunları verir. Yalnızca bunları adlandıran
++       bir Scala.js ya da Scala Native programı, platformun karakter kümelerinden hiçbirini
++       bağlamaz.
+
+@ 0 35 0 17e207df7de27a5b118b93178ff61705
++   entry .textualizable   bir kodlamayı kanonik adı olarak işler
++   entry .communicable   bir kodlamayı adını içeren bir ileti olarak işler
++       Bir `Encoding`'in, `Charset.Error` ve `Codepage.Error`'ın yaptığı gibi bir `m"…"` iletisine
++       yerleştirilmesini sağlayan given.
++   entry .Utf8   UTF-8 kodlaması
++   entry .Ascii   US-ASCII kodlaması
++   entry .Latin1   ISO-8859-1 kodlaması
++   entry .unapply   bir kodlamayı çalışma zamanında adıyla arar, bir `Option` olarak
++       `Encoding.unapply(t"utf-8")`, platformda bu ad ya da takma adla (büyük/küçük harf duyarsız karşılaştırılarak)
++       bir kodlama varsa `Some(encoding)`, aksi halde `None`'dır. Sonucun
++       `CanEncode` türü statik olarak bilinmez, dolayısıyla onun üzerinde `encoder` kullanılamaz; kod yazılırken
++       bilinen bir ad için `enc"…"` kesin türü verir. Bir çıkarıcı olduğundan
++       bir eşlemede de kullanılabilir: `case Encoding(encoding) =>`.
++   entry .apply   bir addan ve kodlama yapıp yapamayacağından, hiçbirini denetlemeden bir kodlama oluşturur
++       `Encoding(name, canEncode)`, bir adı bir `Encoding { type CanEncode = canEncode.type }` olarak sarmalar
++       ve platformda bulunduğunu doğrulamaz: `#charset` adı tembel olarak çözümler ve platformda
++       olmayan bir ad orada JDK'nin `UnsupportedCharsetException` istisnasıyla başarısız olur. Denetim yapan
++       `enc"…"` ya da `.unapply` yeğlenmelidir.
++   entry .encoder   metni bu kodlamada bayt olarak kodlayan `Codepage`
++       Yalnızca bir `Encoding { type CanEncode = true }` üzerinde bulunan bir genişletme; bu yüzden
++       `enc"ISO-2022-CN"` gibi yalnızca kod çözebilen bir kodlamada derlenmez. `enc"UTF-8".encoder`,
++       `codepages.utf8Codepage`'in sağladığı codepage'in aynısıdır.
++   entry #name   kodlamanın kanonik görünen adı, platformun yazdığı biçimde
++   entry #CanEncode   platformun bu kodlamayla kodlama yapıp yapamayacağı: `true`, `false` ya da bilinmiyor
++       `Boolean` ile sınırlanmış bir tür üyesi. `enc"…"` onu platformun tablosundan `true` ya da `false`
++       olarak sabitler; `Encoding.unapply` ise soyut bırakır. Yalnızca
++       `CanEncode`'u `true` olan bir kodlamanın `encoder`'ı vardır.
++   entry #decoder   bu kodlamadaki baytların kodunu metin olarak çözen `Charset`
++       Kapsamda bir `TextSanitizer` gerektirir; charset onu kendine ait olarak tutar ve kodu çözülemeyen
++       her bayt dizisinde ona başvurur. Her kodlama kod çözebildiğinden bu,
++       `CanEncode` ne olursa olsun kullanılabilir.
++   entry #charset   bu kodlamanın arkasındaki, bir kez çözümlenen `java.nio.charset.Charset`
++       Tembel bir değerdir; bu yüzden platformun ada göre araması ilk kullanımda gerçekleşir ve bir daha yapılmaz:
++       `Codepage#encoded`, `getBytes`'a ad yerine bunu iletir, çünkü her çağrıda ada göre yapılan bir arama
++       bayt yoğun bir işlem hattında ölçülebilir bir maliyettir.

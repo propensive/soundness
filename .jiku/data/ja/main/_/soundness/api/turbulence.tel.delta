@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 30 0 1cb2d7320aabda6519165f675bca2d39
++         四つの改行シーケンスの列挙型である。`#text` はシーケンスを `Text` として表したもの（`"\r"`、`"\n"`、`"\r\n"`、`"\n\r"`）であり、`LineSeparation#newlineData` は同じものをバイトとして与える。
++     entry #text   テキストとしてのシーケンス
++   entry .Action   ポリシーが読んだ CR、LF、CRLF、LFCR をどう扱うか
++       九つのアクションの列挙型である。`Nl` は行を終える。`Cr` と `Lf` は文字を行のテキストに残す。`Skip` はそれを捨てる。`NlCr` と `NlLf` は行を終え、その文字で次の行を始める。`CrNl` と `LfNl` は文字を末尾に付けてから行を終える。`NlNl` は二つの行を終える。
++       `LineSeparation` は、その `cr`、`lf`、`crlf`、`lfcr` の各フィールドに一つずつこれを指定する。
++   entry .lines   ポリシーを段階としてテキストのストリームに適用する `Ductile` のインスタンス
++       `stream.via(lineSeparation)` は行を分割するダクトを接続し、`Stream[Array[Text]^{}]`（行ごとに `Text` を一つ持つレコードストリーム）を生み出し、行のクレジットを文字のクレジットに一対一で変換する。
++       `delineate` は、ポリシーをスコープから取る点を除いて同じである。
++       `Buffering` を必要とする。
++   entry .byteLines   ASCII 透過なエンコーディングのための、バイトレベルの行のダクト
++       `LineSeparation.byteLines(policy, encoding)` は `Duct[Data, Array[Text]^{}]` を組み立てる。これは生のバイトの中から終端を見つけ、完成した各行を一回の融合した呼び出しでデコードするので、独立したデコードの段階はない。ウィンドウの境界で切れたマルチバイト文字は、単に行と一緒に蓄積される。
++       これは given ではなくメソッドであり、`delineate` が `Encoding#transparent` でエンコーディングを確かめた後に適用する。その検査に通らないエンコーディングで使ってはならない。
++       `Buffering` を必要とする。
++   entry #newline   行末として書かれるシーケンス
++   entry #cr   単独の復帰（CR）が読まれたときに何をするか
++   entry #lf   単独の改行（LF）が読まれたときに何をするか
++   entry #crlf   復帰に続いて改行が読まれたときに何をするか
++   entry #lfcr   改行に続いて復帰が読まれたときに何をするか
++   entry #newlineData   バイトとしての改行シーケンス
++       `Cr`、`Lf`、`CrLf`、`LfCr` に対してそれぞれ `Data(13)`、`Data(10)`、`Data(13, 10)`、`Data(10, 13)`。

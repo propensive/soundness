@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0eafe272fbfd4b9309d8857db6adaf63
++ [Sesi terminal](terminal.md) hanya mengklaim sinyal-sinyal ukuran jendela untuk dirinya sendiri. Trap
++ untuk sinyal lain mana pun berjalan entah ada sesi yang terbuka atau tidak, dan sinyal yang tidak
++ diputuskan oleh trap mana pun menjadi salah satu peristiwa sesi. Ctrl-C adalah penekanan tombol selama
++ sesi membaca keyboard, dan kembali menjadi sinyal setelah sesi berakhir, sehingga pekerjaan yang
++ menyusul sesi itu tetap dapat diinterupsi.

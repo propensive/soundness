@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 0709ff4d94ca767f1f887447cc7e9311
++       `On` или `Off`, которые различает `#enabled`. `.default` компаньона — `Off`, поэтому
++       обобщённые точки входа `read`/`load`
++       библиотек jacinta, stratiform, xylophone, ypsiloid и honeycomb разбирают без отслеживания и
++       ничего за него не платят; `import parsing.trackPositions` переопределяет его значением `On`,
++       и тот же `read` тогда даёт значение, которое `locate` может сопоставить с позицией в исходном
++       тексте. (Назван `PositionTracking`, а не `Tracking`, чтобы не конфликтовать с `Tracking` из
++       contingency при `import soundness.*`.)
+
+@ 0 4 0 17a9e916663a78fd1a0b5bc209c5bc6d
++   entry .On   парсеры записывают позиции в исходном тексте
++   entry .Off   парсеры их не записывают
++   entry .discernible   настройка равна только самой себе
++   entry #enabled   записываются ли позиции в исходном тексте

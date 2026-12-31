@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 14 0 12097595853568b71f36b94ffdb4ce6b
++         `Issuer.Context(issuer)` disediakan oleh `Issuer#oauth` bagi handler yang
++         dibungkusnya, dan diwajibkan oleh `Issuer#require`, sehingga redirect tujuan pengguna
++         yang dikirim oleh `require` adalah redirect yang akan ditangani oleh `oauth` milik issuer
++         yang sama ketika pengguna kembali. Ia tidak membawa apa pun selain issuer-nya, yang
++         disebut oleh tipenya.
++     entry #issuer   issuer yang middleware `oauth`-nya menjadi tempat handler berjalan
++   entry #exchange   endpoint token, tujuan POST setiap grant
++   entry #client   identifier klien, dikirim sebagai `client_id`
++   entry #secret   rahasia klien, dikirim sebagai `client_secret`, atau `Unset` untuk klien publik
++   entry #init   endpoint otorisasi tujuan pengguna, atau `Unset` jika alur kode otorisasi tidak digunakan
++   entry #redirect   URI redirect yang didaftarkan untuk klien, atau `Unset` jika alur kode otorisasi tidak digunakan
++   entry #grant   mengirim POST permintaan token dengan parameter grant sembarang dan membaca `Authorization`
++       Langkah bersama setiap grant: `Query` parameter yang diberikan dikirim via POST ke
++       `#exchange` bersama `client_id`, dan `client_secret` jika ada. Untuk tipe grant yang
++       tidak memiliki metode di kelas ini, berikan parameternya di sini.
+
+@ 0 7 0 01c90d518608fd781d3d019771cfeb78
++       Ekstensi pada `Issuer`, di `orthodoxy.server`. `issuer.oauth { … }` membungkus handler
++       permintaan: permintaan ke path mana pun selain `#redirect` milik issuer menjalankan handler,
++       dengan `Issuer.Context(issuer)` dalam cakupan untuk `require`. Permintaan ke path
++       redirect berarti pengguna kembali dari issuer: parameter `state`-nya diperiksa terhadap
++       `Authorizations.State` sesi, `code`-nya ditukarkan dengan otorisasi (atau, jika sesi
++       menyimpan otorisasi kedaluwarsa yang memiliki token refresh, otorisasi itu yang
++       di-refresh), hasilnya disimpan, dan pengguna dialihkan ke path yang pertama kali
++       dimintanya.
+
+@ 0 6 0 1eaf2cac107e6074082bebc89d6ee9da
++       Ekstensi pada `Issuer`, di `orthodoxy.server`, yang digunakan di dalam `oauth` milik issuer
++       yang sama (ia membutuhkan `Issuer.Context(issuer)`). `issuer.require(scopes*) { … }`
++       menjalankan handler dengan `Authorization of scope` dalam cakupan ketika sesi sudah
++       menyimpan otorisasi; jika tidak, ia mencatat `Authorizations.State` untuk path permintaan
++       dan merespons dengan redirect ke `Issuer#authorizationUrl`, meminta nama semua cakupan,
++       dengan UUID keadaan sebagai `state`.

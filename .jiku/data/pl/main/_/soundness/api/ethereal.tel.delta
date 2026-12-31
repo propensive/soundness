@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 16652ccad1e2097601da25308050e077
++           `canonical` prosi o tryb kanoniczny, z echem, jeśli ustawione jest też `echo`; tryb
++           kanoniczny bez echa to sposób odczytu hasła; brak obu flag to tryb surowy. Launcher
++           nic nie odpowiada i pozostawia bez zmian terminal, którego nie posiada. Wysyłają go
++           `Resident#cooked` i `Resident#concealed`.
++
++           `interrupts` jest przesyłane tylko pod warstwą `interrupts` schematu. W trybie surowym
++           pozostawia Ctrl-C, Ctrl-\ i Ctrl-Z jako klawisze generujące sygnały, tak aby wywołanie,
++           które nie czyta klawiatury, nadal dało się z niej przerwać; klawisze stają się bajtami na
++           stdin, gdy wywołanie po raz pierwszy czyta stdin w trybie surowym, i znów generują
++           sygnały, gdy zamknie ono swoje stdin, co sesja terminala robi na zakończenie.
++       entry #canonical   tryb kanoniczny albo surowy, gdy false
++       entry #echo   czy terminal wyświetla echo tego, co jest wpisywane
++       entry #interrupts   czy w trybie surowym klawisze generujące sygnały pozostają przy terminalu
++     entry .Closed   nazwany strumień stracił czytającego

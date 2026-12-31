@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 19 0 0e9f1b7f1c3700ef02737e63c234c83f
++         Die `aperture.Sessional`-Instanz für `WebDriver` und jeden Subtyp davon, mit dem eigenen Typ
++         des Treibers als `Self` und `Result = Session^`. Sie erzeugt die Sitzung mit
++         `POST /session` und den `#capabilities` des Treibers,
++         führt den Block mit dem Handle im Geltungsbereich aus und löscht die Sitzung — was den Browser
++         schließt — in einem `finally`, wobei sie einen fehlgeschlagenen Löschversuch verschluckt, da
++         ein bereits abgestürzter Treiber nicht aufräumen kann und eine Meldung darüber den eigenen
++         Fehler des Blocks verdecken würde. Einen lokalen Treiber zu starten
++         (`WebDriver.Local.Sessional`) ist eine Komposition darüber. Sie braucht ein `Online`, ein
++         `Http.Backend`, einen Logger für `Http.Event`, eine `Tactic[WebDriver.Error]` und
++         `Diagnostics`.
++     entry #session   erzeugt die Sitzung, führt den Block mit ihr im Geltungsbereich aus und löscht sie
++         Der `Result`-Typ der Sitzung ist ein frisches `Session^`: Das Handle jedes Aufrufs ist seine
++         eigene Capability, sodass der Block weder es noch irgendetwas, das es einfängt, zurückgeben
++         kann.
++   entry .sessional   das Given, durch das `webDriver.session: session ?=> …` aufgelöst wird
++       Im Begleitobjekt von `WebDriver`, sodass es ohne Import gefunden wird, wenn ein `Online`, ein
++       `Http.Backend`, ein `Http.Event is Loggable`, eine `Tactic[WebDriver.Error]` und `Diagnostics`
++       im Geltungsbereich sind.
++   entry .apply   ein Treiber, der bereits unter einer Basis-URL lauscht, mit den anzufordernden Capabilities
++       `WebDriver(url"http://localhost:4444", capabilities)` steuert einen von Hand gestarteten Treiber
++       oder ein Selenium-Grid über dieselbe `Session`-Schnittstelle wie einen lokalen Browser. Die
++       Capabilities werden unverändert als `POST /session`-Nutzdaten gesendet;
++       `WebDriver.Chrome.capabilities` ist ein fertiges Exemplar, und `t"{}".read[Json]` genügt für
++       einen Treiber, der keine braucht.

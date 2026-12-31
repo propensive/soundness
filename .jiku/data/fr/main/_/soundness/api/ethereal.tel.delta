@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1c97ca721733c1140459654efee82020
++           `interrupts` n'est transmis que sous la couche `interrupts` du schéma. En mode brut, il
++           laisse Ctrl-C, Ctrl-\ et Ctrl-Z engendrer des signaux, de sorte qu'une invocation qui ne
++           lit pas son clavier puisse tout de même être interrompue depuis celui-ci ; les touches
++           deviennent des octets sur stdin lorsque l'invocation lit stdin pour la première fois en
++           mode brut, et engendrent de nouveau des signaux une fois qu'elle ferme son stdin, comme
++           le fait une session de terminal lorsqu'elle se termine.

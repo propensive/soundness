@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 14 0 16652ccad1e2097601da25308050e077
++           `canonical` meminta mode cooked, dengan echo jika `echo` juga ditetapkan; mode kanonis
++           tanpa echo adalah cara membaca kata sandi; tanpa kedua flag berarti mode raw. Peluncur
++           tidak menjawab apa pun, dan membiarkan terminal yang bukan miliknya apa adanya.
++           `Resident#cooked` dan `Resident#concealed` mengirimnya.
++
++           `interrupts` hanya dibawa di bawah lapisan `interrupts` milik skema. Dalam mode raw,
++           ia membiarkan Ctrl-C, Ctrl-\ dan Ctrl-Z tetap menghasilkan sinyal, sehingga invokasi
++           yang tidak sedang membaca keyboard-nya tetap dapat diinterupsi dari sana; tombol-tombol
++           itu menjadi byte pada stdin ketika invokasi pertama kali membaca stdin dalam mode raw,
++           dan kembali menghasilkan sinyal begitu invokasi menutup stdin-nya, seperti yang
++           dilakukan sesi terminal ketika berakhir.
++       entry #canonical   mode cooked, atau raw jika false
++       entry #echo   apakah terminal menampilkan echo dari apa yang diketik
++       entry #interrupts   apakah, dalam mode raw, tombol-tombol yang menghasilkan sinyal dibiarkan pada terminal
++     entry .Closed   stream yang disebut telah kehilangan pembacanya

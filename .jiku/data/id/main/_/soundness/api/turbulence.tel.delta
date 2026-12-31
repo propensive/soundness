@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 29 0 1a545e0a60c3e36703f8766886a1f422
++         Enum dari keempat urutan baris baru; `#text` adalah urutan itu sebagai `Text`
++         (`"\r"`, `"\n"`, `"\r\n"`, `"\n\r"`), dan `LineSeparation#newlineData` memberi hal yang
++         sama sebagai byte.
++     entry #text   urutan itu sebagai teks
++   entry .Action   apa yang dilakukan sebuah kebijakan terhadap CR, LF, CRLF, atau LFCR yang dibacanya
++       Enum sembilan aksi: `Nl` mengakhiri baris; `Cr` dan `Lf` mempertahankan karakter itu di
++       teks baris; `Skip` membuangnya; `NlCr` dan `NlLf` mengakhiri baris dan memulai baris
++       berikutnya dengan karakter itu; `CrNl` dan `LfNl` menambahkan karakter itu lalu
++       mengakhiri baris; dan `NlNl` mengakhiri dua baris. Sebuah `LineSeparation` menamai satu
++       aksi untuk masing-masing field `cr`, `lf`, `crlf`, dan `lfcr`-nya.
++   entry .lines   instans `Ductile` yang menerapkan sebuah kebijakan pada stream teks sebagai tahap
++       `stream.via(lineSeparation)` melekatkan duct pemecah baris, yang menghasilkan
++       `Stream[Array[Text]^{}]` — stream rekaman dengan satu `Text` per baris — dan
++       menerjemahkan kredit baris menjadi kredit karakter satu banding satu. `delineate` sama
++       dengannya, dengan kebijakan diambil dari cakupan. Membutuhkan `Buffering`.
++   entry .byteLines   duct baris tingkat byte untuk pengodean yang transparan terhadap ASCII
++       `LineSeparation.byteLines(policy, encoding)` membangun `Duct[Data, Array[Text]^{}]` yang
++       menemukan terminator pada byte mentah dan mendekode setiap baris yang lengkap dalam satu
++       pemanggilan terpadu, tanpa tahap dekode terpisah; karakter multibyte yang terpotong oleh
++       batas jendela cukup terakumulasi bersama barisnya. Ini adalah metode, bukan given, yang
++       diterapkan oleh `delineate` setelah memeriksa pengodean dengan `Encoding#transparent`, dan
++       tidak boleh dipakai dengan pengodean yang gagal dalam pemeriksaan itu. Membutuhkan
++       `Buffering`.
++   entry #newline   urutan yang ditulis sebagai akhir baris
++   entry #cr   apa yang dilakukan carriage return tunggal ketika dibaca
++   entry #lf   apa yang dilakukan linefeed tunggal ketika dibaca
++   entry #crlf   apa yang dilakukan carriage return yang diikuti linefeed ketika dibaca
++   entry #lfcr   apa yang dilakukan linefeed yang diikuti carriage return ketika dibaca
++   entry #newlineData   urutan baris baru sebagai byte
++       `Data(13)`, `Data(10)`, `Data(13, 10)`, atau `Data(10, 13)` untuk `Cr`, `Lf`, `CrLf`, dan

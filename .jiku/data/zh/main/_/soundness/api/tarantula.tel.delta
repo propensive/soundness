@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 19 0 0e9f1b7f1c3700ef02737e63c234c83f
++         `WebDriver` 及其每个子类型的 `aperture.Sessional` 实例，其中 `Self` 是驱动程序自身的类型，`Result = Session^`。
++         它用 `POST /session` 和驱动程序的 `#capabilities` 创建会话，在句柄位于作用域内的情况下运行块，并在 `finally` 中删除会话（这正是关闭浏览器的操作），同时吞掉删除失败，因为已经死掉的驱动程序无法清理，而报告这一点会掩盖块自身的错误。
++         启动本地驱动程序（`WebDriver.Local.Sessional`）是在此之上的组合。
++         它需要一个 `Online`、一个 `Http.Backend`、一个用于 `Http.Event` 的日志记录器、一个 `Tactic[WebDriver.Error]` 以及 `Diagnostics`。
++     entry #session   创建会话，在它位于作用域内的情况下运行块，然后删除它
++         会话的 `Result` 类型是一个新的 `Session^`：每次调用的句柄都是它自己的能力，因此块不能返回它或任何捕获了它的东西。
++   entry .sessional   让 `webDriver.session: session ?=> …` 得以解析的 given
++       位于 `WebDriver` 的伴生对象中，因此当作用域内有 `Online`、`Http.Backend`、`Http.Event is Loggable`、`Tactic[WebDriver.Error]` 和 `Diagnostics` 时，无需导入就能找到它。
++   entry .apply   已经在某个基础 URL 上监听的驱动程序，以及要请求的能力
++       `WebDriver(url"http://localhost:4444", capabilities)` 通过与本地浏览器相同的 `Session` 接口，驱动手动启动的驱动程序或 Selenium grid。
++       能力原样作为 `POST /session` 载荷发送；`WebDriver.Chrome.capabilities` 是现成的能力对象，对于不需要任何能力的驱动程序，`t"{}".read[Json]` 就足够了。

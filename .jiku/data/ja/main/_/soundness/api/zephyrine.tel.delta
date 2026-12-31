@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 6 0 0709ff4d94ca767f1f887447cc7e9311
++       `On` か `Off` であり、`#enabled` がその二つを区別する。
++       コンパニオンの `.default` は `Off` なので、jacinta、stratiform、xylophone、ypsiloid、honeycomb の汎用的な `read`/`load` の入口は、追跡せずにパースし、コストを払わない。
++       `import parsing.trackPositions` はそれを `On` で上書きし、同じ `read` が、`locate` でソース上の位置に解決できる値を生むようになる。
++       （`import soundness.*` のもとで contingency の `Tracking` と衝突しないよう、`Tracking` ではなく `PositionTracking` と名付けられている。）
+
+@ 0 4 0 17a9e916663a78fd1a0b5bc209c5bc6d
++   entry .On   パーサーがソース上の位置を記録する
++   entry .Off   パーサーが位置を記録しない
++   entry .discernible   設定は自分自身とだけ等しい
++   entry #enabled   ソース上の位置が記録されるかどうか

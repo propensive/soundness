@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 15458e5229a63a5e02712270b0a57402
++     entry #issuer   o issuer dentro de cujo middleware `oauth` o handler é executado
+
+@ 0 3 0 0f73e0fb67ccbaa01c572bcbde067e6f
++       pedido: um pedido para qualquer caminho exceto o `#redirect` do issuer executa o
++       handler, com um `Issuer.Context(issuer)` no âmbito para `require`. Um pedido para o
++       caminho de redirecionamento é o utilizador voltando do issuer: o seu parâmetro `state` é

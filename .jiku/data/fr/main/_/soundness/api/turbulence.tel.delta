@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 1afdc9779924660307f95b6039b50a00
++     detail
++         `LineSeparation.byteLines(policy, encoding)` construit un `Duct[Data, Array[Text]^{}]`
++         qui trouve les terminateurs dans les octets bruts et décode chaque ligne complète en un
++         seul appel fusionné, sans étape de décodage distincte ; un caractère multi-octets coupé
++         par une frontière de fenêtre s'accumule simplement avec la ligne. C'est une méthode et
++         non un given, appliquée par `delineate` après avoir vérifié l'encodage avec
++         `Encoding#transparent`, et elle ne doit pas être utilisée avec un encodage qui échoue à
++         cette vérification. Nécessite un `Buffering`.

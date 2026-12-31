@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 8 0 060b07b3ea5c15af0a6288e812fb3bbb
++     detail
++         L'instance de `aperture.Sessional` pour `WebDriver` et chacun de ses sous-types, où `Self`
++         est le type propre du pilote et `Result = Session^`. Elle crée la session avec
++         `POST /session` et les `#capabilities` du
++         pilote, exécute le bloc avec la poignée dans la portée, et supprime la session — ce qui
++         ferme le navigateur — dans un `finally`, en ignorant un échec de la suppression, car un
++         pilote déjà mort ne peut pas faire le ménage et le signaler masquerait l'erreur propre au
++         bloc. Lancer un pilote local (`WebDriver.Local.Sessional`) se compose par-dessus. Elle a
++         besoin d'un `Online`, d'un `Http.Backend`, d'un journal pour les `Http.Event`, d'une
++         `Tactic[WebDriver.Error]` et de `Diagnostics`.

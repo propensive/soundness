@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 19 0 0e9f1b7f1c3700ef02737e63c234c83f
++         `WebDriver` ve onun her alt türü için, `Self` sürücünün kendi türü ve `Result =
++         Session^` olan `aperture.Sessional` örneği. Oturumu `POST /session` ve sürücünün `#capabilities` değeriyle oluşturur,
++         bloğu tanıtıcı kapsamdayken çalıştırır ve oturumu (tarayıcıyı kapatan da budur)
++         bir `finally` içinde siler; silme başarısızlığını yutar, çünkü zaten ölmüş bir sürücü
++         ortalığı toplayamaz ve bunu söylemek bloğun kendi hatasını gizler. Yerel bir sürücüyü başlatmak
++         (`WebDriver.Local.Sessional`) bunun üzerine kurulan bir bileşimdir. Bir `Online`, bir
++         `Http.Backend`, `Http.Event` için bir günlükçü, bir `Tactic[WebDriver.Error]` ve `Diagnostics` gerektirir.
++     entry #session   oturumu oluşturur, bloğu oturum kapsamdayken çalıştırır ve oturumu siler
++         Oturumun `Result` türü yeni bir `Session^`'dır: her çağrının tanıtıcısı kendi yeteneğidir;
++         bu yüzden blok onu ya da onu yakalayan herhangi bir şeyi döndüremez.
++   entry .sessional   `webDriver.session: session ?=> …` ifadesinin çözümlenmesini sağlayan given
++       `WebDriver`'ın companion nesnesindedir; bu yüzden bir `Online`, bir
++       `Http.Backend`, bir `Http.Event is Loggable`, bir `Tactic[WebDriver.Error]` ve `Diagnostics`
++       kapsamda olduğunda içe aktarma olmadan bulunur.
++   entry .apply   bir temel URL'de zaten dinlemekte olan bir sürücü ve istenecek yetenekler
++       `WebDriver(url"http://localhost:4444", capabilities)`, elle başlatılmış bir sürücüyü ya da bir
++       Selenium grid'ini, yerel bir tarayıcıyla aynı `Session` arayüzü üzerinden sürer. Yetenekler
++       `POST /session` yükü olarak olduğu gibi gönderilir; `WebDriver.Chrome.capabilities` hazır
++       bir örnektir ve hiçbirine ihtiyaç duymayan bir sürücü için `t"{}".read[Json]` yeterlidir.

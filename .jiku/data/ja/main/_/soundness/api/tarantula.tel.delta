@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 19 0 0e9f1b7f1c3700ef02737e63c234c83f
++         `WebDriver` とそのすべてのサブタイプのための `aperture.Sessional` インスタンスで、`Self` はドライバー自身の型、`Result = Session^` である。
++         `POST /session` とドライバーの `#capabilities` でセッションを作成し、ハンドルをスコープに置いてブロックを実行し、`finally` の中でセッションを削除する（これがブラウザを閉じる）。
++         削除の失敗は握りつぶす。すでに終了したドライバーは後始末ができず、それを報告するとブロック自身のエラーが隠れてしまうからである。
++         ローカルのドライバーの起動（`WebDriver.Local.Sessional`）は、これを合成したものである。
++         `Online`、`Http.Backend`、`Http.Event` のロガー、`Tactic[WebDriver.Error]`、`Diagnostics` が必要である。
++     entry #session   セッションを作成し、それをスコープに置いてブロックを実行し、削除する
++         セッションの `Result` 型は新しい `Session^` である。呼び出しごとのハンドルはそれぞれ独自のケイパビリティなので、ブロックはそれも、それをキャプチャするものも返せない。
++   entry .sessional   `webDriver.session: session ?=> …` を解決できるようにする given
++       `WebDriver` のコンパニオンにあるので、`Online`、`Http.Backend`、`Http.Event is Loggable`、`Tactic[WebDriver.Error]`、`Diagnostics` がスコープにあれば、インポートなしで見つかる。
++   entry .apply   すでにベース URL で待ち受けているドライバーと、要求するケイパビリティ
++       `WebDriver(url"http://localhost:4444", capabilities)` は、手で起動したドライバーや Selenium グリッドを、ローカルのブラウザと同じ `Session` インターフェースで操作する。
++       ケイパビリティは `POST /session` のペイロードとしてそのまま送られる。`WebDriver.Chrome.capabilities` は既製のものであり、ケイパビリティを必要としないドライバーには `t"{}".read[Json]` で足りる。

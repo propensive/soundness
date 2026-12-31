@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 2 0 1deff070cd51821c054dcea8a50a10f2
++ `analyse` espera pela thread da sessão e, portanto, por uma execução que esteja em curso. Uma
++ análise também tem coisas a dizer que ninguém perguntou: que uma execução terminou, ou a
+
+@ 0 1 0 0656b67c266635d400c42870288deae1
++ qualquer thread a partir da qual a análise fale, pelo que não faz mais do que pôr o que ouve
+
+@ 0 1 0 049de8cd179dcb6904106aa108775f0d
++ imediatamente, e o que a análise conclui do pedido, di-lo a `heard`.
+
+@ 0 1 0 02f6e9d6cb863e620a1d7490e713ac29
++ prossegue, como faz uma compilação, até ao TASTy do que tipou, que então se obtém para uma fonte
+
+@ 0 5 0 113d87f01ade173f18f4f676e4ee5551
++ É o que uma compilação do módulo escreveria em `Fool.tasty`, pelo que o que uma fonte define
++ pode ser lido a partir dele, e comparado com o que ela definia antes da edição, sem o
++ compilador. Não há nada para uma fonte para a qual nenhuma execução terminou, e nenhuma classe
++ para uma cuja execução reportou um erro. Uma classe que estende um inline trait do mesmo módulo
++ só tem os membros do trait depois de a sessão ter tipado também a fonte do trait.

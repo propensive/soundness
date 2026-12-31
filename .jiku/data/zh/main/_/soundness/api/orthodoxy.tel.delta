@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 14 0 12097595853568b71f36b94ffdb4ce6b
++         `Issuer.Context(issuer)` 由 `Issuer#oauth` 提供给它所包裹的处理函数，并为 `Issuer#require` 所要求，这样 `require` 将用户引导前往的重定向，就是用户返回时同一签发方的 `oauth` 会处理的那个。
++         除了它的签发方之外，它不携带任何内容，而其类型指明了该签发方。
++     entry #issuer   处理函数运行于其 `oauth` 中间件之内的签发方
++   entry #exchange   令牌端点，每种授予方式都向它发送请求
++   entry #client   客户端的标识符，作为 `client_id` 发送
++   entry #secret   客户端的密钥，作为 `client_secret` 发送；对于公共客户端则为 `Unset`
++   entry #init   用户被引导前往的授权端点；若不使用授权码流程则为 `Unset`
++   entry #redirect   为客户端注册的重定向 URI；若不使用授权码流程则为 `Unset`
++   entry #grant   以任意授予参数发送令牌请求，并读取 `Authorization`
++       这是每种授予方式的共同步骤：给定的参数 `Query` 连同 `client_id`，以及存在时的 `client_secret`，一起发送到 `#exchange`。
++       对于本类没有对应方法的授予类型，在这里传入它的参数。
+
+@ 0 7 0 01c90d518608fd781d3d019771cfeb78
++       `Issuer` 上的扩展方法，位于 `orthodoxy.server` 中。
++       `issuer.oauth { … }` 包裹一个请求处理函数：对签发方 `#redirect` 以外任何路径的请求都会运行该处理函数，同时作用域中有供 `require` 使用的 `Issuer.Context(issuer)`。
++       对重定向路径的请求是用户从签发方返回：它的 `state` 参数会与会话的 `Authorizations.State` 进行核对，它的 `code` 被交换为授权凭证（或者，如果会话持有一个带刷新令牌的已过期授权凭证，则改为刷新该授权凭证），结果被存储，然后用户被重定向到其最初请求的路径。
+
+@ 0 6 0 1eaf2cac107e6074082bebc89d6ee9da
++       `Issuer` 上的扩展方法，位于 `orthodoxy.server` 中，在同一签发方的 `oauth` 之内使用（它要求一个 `Issuer.Context(issuer)`）。
++       当会话已持有授权凭证时，`issuer.require(scopes*) { … }` 在作用域中带有 `Authorization of scope` 的情况下运行处理函数；否则，它为请求的路径记录一个 `Authorizations.State`，并以重定向到 `Issuer#authorizationUrl` 作为响应，请求所有权限范围的名称，并以该状态的 UUID 作为 `state`。

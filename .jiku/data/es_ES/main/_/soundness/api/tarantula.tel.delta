@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 19 0 0e9f1b7f1c3700ef02737e63c234c83f
++         La instancia de `aperture.Sessional` para `WebDriver` y todos sus subtipos, con `Self` como
++         el tipo propio del controlador y `Result = Session^`. Crea la sesión con `POST /session` y
++         las `#capabilities` del controlador, ejecuta el bloque con el descriptor en el ámbito y
++         elimina la sesión —que es lo que cierra el navegador— en un `finally`, tragándose un fallo
++         al eliminarla, ya que un controlador que ya ha muerto no puede recoger y decirlo ocultaría
++         el propio error del bloque. Lanzar un controlador local (`WebDriver.Local.Sessional`) es
++         una composición sobre esto. Necesita un `Online`, un `Http.Backend`, un logger para
++         `Http.Event`, una `Tactic[WebDriver.Error]` y `Diagnostics`.
++     entry #session   crea la sesión, ejecuta el bloque con ella en el ámbito y la elimina
++         El tipo `Result` de la sesión es un `Session^` nuevo: el descriptor de cada llamada es su
++         propia capacidad, así que el bloque no puede devolverlo ni nada que lo capture.
++   entry .sessional   el given que permite resolver `webDriver.session: session ?=> …`
++       Está en el objeto compañero de `WebDriver`, así que se encuentra sin ninguna importación
++       cuando están en el ámbito un `Online`, un `Http.Backend`, un `Http.Event is Loggable`, una
++       `Tactic[WebDriver.Error]` y `Diagnostics`.
++   entry .apply   un controlador que ya escucha en una URL base, con las capacidades que pedir
++       `WebDriver(url"http://localhost:4444", capabilities)` controla un controlador iniciado a mano,
++       o un grid de Selenium, a través de la misma interfaz `Session` que un navegador local. Las
++       capacidades se envían tal cual como carga útil de `POST /session`;
++       `WebDriver.Chrome.capabilities` es una ya hecha, y `t"{}".read[Json]` basta para un
++       controlador que no necesita ninguna.

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 0709ff4d94ca767f1f887447cc7e9311
++       `On` 或 `Off`，由 `#enabled` 加以区分。
++       伴生对象的 `.default` 是 `Off`，因此 jacinta、stratiform、xylophone、ypsiloid 和 honeycomb 的通用 `read`/`load` 入口在解析时不进行跟踪，也不付出任何代价；`import parsing.trackPositions` 用 `On` 覆盖它，同一个 `read` 随后产生的值可以由 `locate` 解析为源码位置。
++       （它命名为 `PositionTracking` 而不是 `Tracking`，以免在 `import soundness.*` 下与 contingency 的 `Tracking` 冲突。）
+
+@ 0 4 0 17a9e916663a78fd1a0b5bc209c5bc6d
++   entry .On   解析器记录源码位置
++   entry .Off   解析器不记录源码位置
++   entry .discernible   一个设置只与它自身相等
++   entry #enabled   是否记录源码位置

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1577f8fbe2a0d9db176f1179d1750d22
++       detail
++           Un `EndpointSessional`, qui capture `Online` et la `Tactic[Ssh.Error]` avec lesquels il
++           est construit. Il est donné pour chaque sous-type d'`Endpoint`, car un point de
++           terminaison créé avec un port qui est une valeur stable, comme l'est `Ssh.defaultPort`,
++           a un type qui nomme ce port. Dans la portée implicite par l'objet compagnon ; les
++           valeurs contextuelles dont il a besoin sont énumérées sur `Ssh.Endpoint`.

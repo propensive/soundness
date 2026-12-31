@@ -1,0 +1,112 @@
+jiku 2 language
+
+@ 0 154 0 1fdb597d66cfd7e40c90561776879786
++       entry #save   出力された成果物を、`pkg/Name.class` のようにディレクトリーの下に書く
++           `Abstractable across Paths to Text` である任意のパス型を取り、必要に応じてパッケージのディレクトリーを作る。
++           セッション内でコンパイルされたマクロが後のコンパイルで展開可能になるのは、セッションのクラスパス上のディレクトリーに保存することによってである。
++     entry #frontend   セッションのコンパイラとコンテキストの現在の状態。コンパイルせずに型付けするため
++     entry #analyse   現在の状態のセッションについて、バイト列でツールの解析に問い合わせる
++         解析があるのは、コンパイラが層に分けてロードされたセッション（`Scalac.Loading.layered`）だけである。それ以外のロードのもとでは、これは `Compiler.Error` を発生させる。
++         リクエストと応答はバイト列であり、その意味はツール自身が決める。
++         解析は、コンパイルと同じく呼び出し側のスレッド上で実行され、それが投げるものは何であれ呼び出しを通して投げられる。
++     entry #compile   名前付きのソースをセッション内で同期的にコンパイルする
++         `session.compile(sources)` — セッションがコンテキストにあるなら `sources.compile()` — は、保持されたシンボルテーブルに対して呼び出し側のスレッド上でコンパイラを実行し、結果がすでに完了している `Scalac.Session.Process` を返す。
++         プロセスはセッションを借用するので、次のコンパイルはそれが消費されるのを待つ。
++   entry .Interactive   対話的なセッション：保持され、ソースが編集されるたびにそれを型付けし直すコンパイラ
++     detail
++         `scalac.on(classpath).interactive(sources).session: …` で開かれる。ブロックの中では、セッションはコンテキストの `Scalac.Interactive^` であり、`interaction` として到達する。
++         `Scalac.Session` がソースをコンパイルしてそれらの定義するものを保持するのに対し、これは一度に一つのソースを型付けして、そこで止まる。何も出力されない。
++         型付けした各ソースの型付けされた木を保持するので、ソースは、ほかのソースが最後に型付けされたときの状態に対して型付けされる。
++         モジュールのソースのうちまだ型付けされていないものは、別のソースがその定義するものを参照したときに読まれる。テキストが与えられていればそのテキストから、そうでなければディスクから読まれる。
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
++
++         val classpath: LocalClasspath = Bundler.applicationClasspath
++         val lear = t"class Lear:\n  def daughters: Int = 3\n"
++         val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
++
++         Scalac[3.8](Nil).on(classpath).interactive(play).session:
++           interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
++         ```
++
++         コンパイラは、型付けに十分な深さのスタックを持つ専用のスレッドを持つ。コンパイラは最初の実行のスレッドにコンテキストを束縛するからである。`#typecheck`、`#close`、`#analyse` はそのスレッドを待つ。
++         実行は、別のスレッドから `#canceller` を通して止められる。
++         止められた実行、あるいは失敗した実行は何も保持しない。セッションは、ソースを以前の状態のまま持つ。
++
++         型付けされた木を読むのは、層に分けてロードされたコンパイラ（`Scalac.Loading.layered`）のツールの解析であり、`#analyse` がそれに問い合わせる。あるいは `Scalac.Loading.Shared` のもとでは、`#driver` を通してツール自身が読む。
++         解析は、尋ねられていないことで伝えるべきことがあれば、セッションを開くときに渡された関数（`scalac.on(classpath).interactive(sources, heard)`）に伝える。答えを待たない要求は、`#poster` を通して送る。
++         セッションには、実行の結果を保持し、止めるよう指示できるコンパイラが必要であり、それは Proscala 1.13.0 以降である。別のコンパイラの `Scalac.Loading` のもとでは、セッションを開くと `Compiler.Error` が発生する。
++         ハンドルはブロックに閉じ込められた、新しい排他的なケイパビリティであり、セッションのスレッドはブロックとともに終了する。
++     refer anthology.interaction
++     entry .Outcome   実行がどう終わったか：コンパイラの通知を伴う `Finished`、`Cancelled`、またはメッセージを伴う `Failed`
++         `Finished(notices)` は、何を報告したにせよ最後まで到達した実行である。通知はソースのエラーと警告で、それぞれがソースに付けられた名前を持つ `Compiler.Notice` であり、セッションはいまや型付けされたとおりのソースを持つ。
++         `Cancelled` は `Canceller` が止めた実行であり、`Failed(message)` はコンパイラが完了できなかった実行で、その理由としてコンパイラが述べたことを伴う。
++         どちらの後でも、セッションはソースを以前の状態のまま持つ。
++     entry .Canceller   進行中の実行を、別のスレッドから止めるもの
++       detail
++           セッションとは別の値であり、ケイパビリティではない。エディターの次の編集を読むスレッドがこれを保持し、その間、別のスレッドの `#typecheck` がセッションを持つ。
++       entry #cancel   進行中の実行、またはこれから始まろうとしている実行を止める
++           実行があったかどうかを答える。その実行の `#typecheck` は、コンパイラが次に、まだ必要とされているかどうかを尋ねたときに `Outcome.Cancelled` を返す。
++           尋ねるのは、フェーズの間、単位の間、そして提案するインポートを探している間である。
++     entry .Poster   解析に、答えの返らない要求を、どのスレッドからでも送るもの
++       detail
++           `Canceller` と同じく、セッションとは別の値であり、ケイパビリティではない。別のスレッドの `#typecheck` がセッションを持っている間にも、スレッドは要求を送ることができ、どちらも相手を待たない。
++       entry #post   解析に要求をバイト列で渡し、すぐに戻る
++           解析の `Analysis#post` は、セッションのスレッドが何をしていても、呼び出し元のスレッド上で呼び出される。
++           セッションのスレッド上で行うべきことは、解析がそこにキューイングし（`anthology.driver.Interactive#later`）、伝えるべきことは、その場であれ後であれ、セッションを開くときに渡された関数に伝える（`anthology.driver.Interactive#tell`）。そのため、送り手が待つことなく、要求のほうが実行の終わりを待つことができる。
++           解析があるのは `Scalac.Loading.layered` のもとでだけであり、解析が投げた例外は、この呼び出しを通して投げられる。
++     entry .Setup   クラスパスとモジュールのソースに束ねられたコンパイラ：対話的なセッションの対象
++       detail
++           `scalac.on(classpath).interactive(sources)` がそれを作り、その上の `.session` は、ここにある `.sessional` の given を通じて `Scalac.Interactive` を開く。
++       entry .sessional   `Setup` から `Scalac.Interactive` を開く `Sessional` の given
++           コンパニオンにあるので、インポートは必要ない。`Scalac.Setup.sessional` が必要とするものを必要とする。
++           すなわち `System`、セットアップのユニバースに対する `Toolchain.Universe.Emission`、`Tactic[Compiler.Error]`、`Compiler.Event is Loggable`、`Scalac.Loading` である。
++       entry #scalac   コンパイラ。そのオプションとユニバースを伴う
++       entry #classpath   セッションが型付けの対象とするクラスパス
++       entry #sources   名前ごとのモジュールのソース。それぞれテキストを持つか、テキストがなければディスクから読まれる
++       entry #heard   セッションの解析が尋ねられずにツールへ伝えることを、バイト列として受け取るもの
++           解析がセッションのスレッドからも、自身のほかのどのスレッドからも呼び出すので、純粋な関数である。ケイパビリティを持たず、聞いたことを、別のスレッドが読むものに渡す。
++           `interactive(sources)` は、何も聞かないものを与える。
++       entry #pickling   セッションの実行が、型付けしたものの TASTy を作るところまで進むかどうか
++       entry #pickled   同じセットアップで、型付けした各ソースの TASTy も作るセッションのためのもの
++           `scalac.on(classpath).interactive(sources).pickled.session: …` のように使う。このようなセッションの実行は、ソースが型付けされても終わらない。コンパイルと同じように、pickle されるものを変えるフェーズを途中で経て、pickler まで進む。
++           そのため、実行にはより長くかかり、型付け器が報告することに加えて、それらのフェーズが報告することも報告する。
++     entry .Sessional   `Setup` のために `Scalac.Interactive` を開く `aperture.Sessional` のインスタンスクラス
++       entry #Self   対象：`Scalac.Interactive.Setup[version, universe]`
++       entry #Result   セッションのブロックが受け取るハンドル：新しい `Scalac.Interactive^`
++       entry #session   新しいセッションをコンテキストのハンドルとしてブロックを実行し、その後でセッションのスレッドを終了する
++     entry #canceller   このセッションの実行を止めるために別のスレッドが保持するもの
++     entry #poster   このセッションの解析に、待たずに要求を送るために別のスレッドが保持するもの
++     entry #parse   テキストについてパーサーが報告するもの。型付けもせず、実行も待たない
++         `interaction.parse(name, text)` は、`text` の構文エラーを、`name` という名前の `Compiler.Notice` として与える。
++         何も型付けされず、何も保持されない。
++         パーサーは専用のコンテキストを持つので、実行が進行中でもこれを呼んでよい。
++     entry #typecheck   テキストをモジュールのソースとして型付けし、実行が完了すればその木を保持する
++         `interaction.typecheck(name, text)` は、`text` をソース `name` として型付けする。その対象は、最後に型付けされたときの、あるいは与えられたとおりの、あるいはディスク上の、モジュールのほかのソースである。そして実行の `Outcome` を返す。
++         `Scalac.Loading.layered` のもとでは、まず解析に、パースされた木の代わりに型付けする木を尋ねる（`Analysis#replace`）。
++         それによって、コンパイルできない部分を既知の型の何かで置き換え、残りをコンパイルできたかのように型付けできる。
++     entry #close   最後に型付けされたときのソースを忘れる
++         ファイルであるソースは、ディスク上にあるとおりに型付けし直される。その後ほかのソースから見えるのはそれであり、書きかけだったものではない。結果はその実行の結果である。
++         ファイルでないソースは忘れられ、実行も結果もない。
++     entry #analyse   現在の状態のセッションについて、バイト列でツールの解析に問い合わせる
++         `Session#analyse` と同じだが、`Analysis#ask` に問い合わせる。`Analysis#ask` にはセッションの `anthology.driver.Interactive` が渡され、型付けされた木とそのコンテキストが有効であるセッションのスレッド上で実行される。
++         解析があるのは `Scalac.Loading.layered` のもとでだけである。それ以外のロードのもとでは、これは `Compiler.Error` を発生させる。
++     entry #tasty   最後に型付けされたときのソースの TASTy。ソースが定義する各トップレベルクラスのバイナリ名をキーとする
++         `interaction.tasty(name)` は、コンパイルがそのソースについて書き出すであろうものであり、キーごとに一つの `.tasty` ファイルに当たる。コンパイルがソースを完全なパスで知っているなら、バイト単位で一致する。
++         そのため、ソースが定義するものを、コンパイラなしで読み、編集の前に定義していたものと比較できる。
++         実行が一度も完了していないソースや、閉じられたソースについては `Unset` である。実行がエラーを報告したソースについては空であり、`pickled` で開かれていないセッションでも空である。
++         インライントレイトを拡張するクラスがそのトレイトのメンバーを持つのは、セッションがトレイトの木を、クラスパスから、あるいは型付け済みのモジュールのソースから得ている場合だけである。
++         `#analyse` と同じく、セッションのスレッドを待つ。
++     entry #driver   セッションの `anthology.driver.Interactive`。そのメソッドはコンパイラ自身の値を与える
++         コンパイラのクラスローダーを共有するツールのためのものである。ソースの型付けされた木（`tree`、`unit`）、トークンとともに木にパースされたテキスト（`parse`。全体または一部の範囲について）、パースされた木を置き換える関数を伴う実行（`typecheck(name, text, replace)`）、
++         ソース内のある場所で、そこでスコープにあるものとともに型付けされた木（`typecheck(name, offset, tree, expected)`）、そしてセッションのスレッド上で関数を実行する `ask` である。
++         これらは Anthology がリンクされているクラスのものなので、セッションが `Scalac.Loading.Shared` のもとで開かれていなければ、これは `Compiler.Error` を発生させる。
++   entry .Sessional   `Setup` のために `Scalac.Session` を開く `aperture.Sessional` のインスタンスクラス

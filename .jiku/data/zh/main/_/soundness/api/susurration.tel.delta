@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 15 0 1e100028535452ea157e8f9e12756d90
++     entry .sessional   使 `Endpoint` 成为 `Sessional` 的 given，把一个 `Session` 借给块
++         一个 `EndpointSessional`，捕获构建它时所用的 `Online` 和 `Tactic[Ssh.Error]`。
++         它为 `Endpoint` 的每个子类型提供，因为用稳定值作为端口（`Ssh.defaultPort` 就是这样的值）创建的端点，其类型会指明该端口。
++         通过伴生对象位于隐式作用域中；它所需的上下文值列在 `Ssh.Endpoint` 上。
++     entry #host   要连接的主机，以名称或地址给出
++     entry #port   TCP 端口，标准服务器为 22
++     entry #user   用于认证的用户
++     entry #signers   要提供的身份证明，按顺序；使用服务器接受的第一个
++     entry #resolved   经 `SshConfig` 解析后的端点：其 `HostName`、`Port` 和 `User`
++         `endpoint.resolved(config)` 把 `#host` 作为 `Host` 模式查找，用配置的 `HostName` 替换主机，用其 `Port` 替换端口，如果设置了 `User` 则用它替换用户（否则保留端点自己的）。
++         签名者保持不变：`IdentityFile` 是调用者必须自行加载的路径。

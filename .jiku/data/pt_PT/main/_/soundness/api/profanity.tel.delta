@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 5 0 030fd53e643dac1215927fb3638fbc66
++     redimensionamento ou uma retomada é transformado num evento, e o tamanho que o lançador
++     mediu, quando há um, é registado diretamente. Qualquer outro sinal é primeiro do programa:
++     um trap que o programa definiu é consultado antes da sessão, que só transforma em evento um
++     sinal que nenhum trap decidiu, e nenhum depois de ter terminado. Um `Signal` carrega o
++     `Interrupt` ou o `WindowsSignal` com o que quer que o seu remetente tenha anexado.
+
+@ 0 4 0 0a850fffbe2027ff17635f3eb3cb8733
++   entry #trap   regista um handler para os sinais que o console recebe
++       Uma `PartialFunction[Signal, Signal.Response]`, consultada antes de cada handler registado
++       anteriormente. Um `Terminal` regista um para `WINCH` e
++       `CONT`, para acompanhar redimensionamentos. O
+
+@ 0 5 0 1449df09b973f6be0ae9150add04f7b9
++   entry #fallback   regista um handler para os sinais que nenhum trap decide
++       Só é consultado quando cada handler dado a `#trap` tiver passado um sinal adiante ou não estiver
++       definido para ele. Um `Terminal` regista um que transforma tal sinal num evento, de modo
++       que um programa sem trap próprio lê uma interrupção entre as teclas premidas, enquanto
++       um trap que o programa tenha definido continua a ser o que é executado.
+
+@ 0 1 0 1e315f7833c363b50f12943d1f2b4cc0
++       O handler é identificado pelo valor que foi registado. `interactive` retira os dois do

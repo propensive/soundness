@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 6 0 19575b615563b7d81d6410cd23044bb8
++     I segnali raggiungono una sessione attraverso la `Console` su cui essa gira: un
++     ridimensionamento o una ripresa vengono trasformati in un evento, e la dimensione misurata dal
++     launcher, dove c'è, viene registrata direttamente. Qualsiasi altro segnale spetta prima al
++     programma: un'intercettazione impostata dal programma viene interrogata prima della sessione, che
++     trasforma in evento solo un segnale che nessuna intercettazione ha deciso, e nessuno una volta che è
++     terminata. Un `Signal` porta l'`Interrupt` o il
++     `WindowsSignal` con ciò che il mittente vi ha allegato.
+
+@ 0 14 0 1575339107160e750b879b23cc750f44
++   entry .apply   una console sopra gli stream standard dati, che non riceve segnali
++   entry #stdio   gli stream standard della console
++   entry #trap   registra un handler per i segnali che la console riceve
++       Una `PartialFunction[Signal, Signal.Response]`, interrogata prima di ogni handler
++       registrato in precedenza. Un `Terminal` ne registra uno per `WINCH`
++       e `CONT`, per seguire i ridimensionamenti. La
++       console creata da `Console(stdio)` scarta l'handler.
++   entry #fallback   registra un handler per i segnali che nessuna intercettazione decide
++       Viene interrogato solo quando ogni handler dato a `#trap` ha lasciato passare un segnale o non era
++       definito per esso. Un `Terminal` ne registra uno che trasforma un tale segnale in un evento,
++       così che un programma senza intercettazioni proprie legga un interrupt tra le pressioni dei tasti,
++       mentre un'intercettazione che il programma ha impostato resta quella che viene eseguita.
++   entry #untrap   ritira un handler dato a `#trap` o a `#fallback`
++       L'handler è identificato dal valore che è stato registrato. `interactive` ritira i due del
++       terminale quando il suo blocco termina, così che una sessione conclusa non reclami alcun
++       segnale.

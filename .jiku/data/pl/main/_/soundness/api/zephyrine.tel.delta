@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 0709ff4d94ca767f1f887447cc7e9311
++       `On` lub `Off`, które rozróżnia `#enabled`. `.default` obiektu towarzyszącego to `Off`,
++       więc ogólne punkty wejścia
++       `read`/`load` bibliotek jacinta, stratiform, xylophone, ypsiloid i honeycomb parsują bez
++       śledzenia i nie ponoszą żadnego kosztu; `import parsing.trackPositions` nadpisuje to
++       wartością `On`, a to samo `read` daje wtedy wartość, którą `locate` potrafi przełożyć na
++       pozycję w źródle. (Nazwa `PositionTracking` zamiast `Tracking`, aby nie kolidować z
++       `Tracking` z biblioteki contingency przy `import soundness.*`.)
+
+@ 0 4 0 17a9e916663a78fd1a0b5bc209c5bc6d
++   entry .On   parsery zapisują pozycje w źródle
++   entry .Off   parsery nie zapisują żadnych pozycji
++   entry .discernible   ustawienie jest równe tylko samemu sobie
++   entry #enabled   czy pozycje w źródle są zapisywane

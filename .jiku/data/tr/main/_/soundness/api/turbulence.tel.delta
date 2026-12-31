@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 29 0 1a545e0a60c3e36703f8766886a1f422
++         Dört yeni satır dizisinin bir enum'u; `#text` diziyi `Text` olarak verir
++         (`"\r"`, `"\n"`, `"\r\n"`, `"\n\r"`), `LineSeparation#newlineData` ise aynısını
++         bayt olarak verir.
++     entry #text   metin olarak dizi
++   entry .Action   bir politikanın okuduğu bir CR, LF, CRLF ya da LFCR ile ne yaptığı
++       Dokuz eylemli bir enum: `Nl` satırı bitirir; `Cr` ve `Lf` karakteri satırın
++       metninde tutar; `Skip` onu atar; `NlCr` ve `NlLf` satırı bitirir ve sonrakini
++       bu karakterle başlatır; `CrNl` ve `LfNl` karakteri ekler ve ardından satırı bitirir; ve
++       `NlNl` iki satır bitirir. Bir `LineSeparation`, `cr`, `lf`, `crlf`
++       ve `lfcr` alanlarının her biri için birini belirtir.
++   entry .lines   bir politikayı bir metin akışına aşama olarak uygulayan `Ductile` örneği
++       `stream.via(lineSeparation)` satır bölen kanalı bağlar; bir
++       `Stream[Array[Text]^{}]` — satır başına bir `Text` içeren bir kayıt akışı — üretir ve
++       satır kredisini bire bir karakter kredisine çevirir. `delineate` aynısıdır, yalnızca politika
++       kapsamdan alınır. Bir `Buffering` gerektirir.
++   entry .byteLines   ASCII açısından şeffaf bir kodlama için bayt düzeyindeki satır kanalı
++       `LineSeparation.byteLines(policy, encoding)`, sonlandırıcıları ham baytlarda bulan ve tamamlanan her satırı
++       ayrı bir çözme aşaması olmadan tek bir birleşik çağrıda çözen bir `Duct[Data, Array[Text]^{}]` kurar;
++       bir pencere sınırınca kesilen çok baytlı bir karakter basitçe
++       satırla birlikte birikir. Bir given değil bir metottur; `delineate` tarafından
++       kodlamayı `Encoding#transparent` ile denetledikten sonra uygulanır ve bu denetimi geçemeyen bir
++       kodlamayla kullanılmamalıdır. Bir `Buffering` gerektirir.
++   entry #newline   satır sonu olarak yazılan dizi
++   entry #cr   tek başına bir satır başı karakterinin okunduğunda ne yaptığı
++   entry #lf   tek başına bir satır besleme karakterinin okunduğunda ne yaptığı
++   entry #crlf   ardından satır besleme gelen bir satır başı karakterinin okunduğunda ne yaptığı
++   entry #lfcr   ardından satır başı gelen bir satır besleme karakterinin okunduğunda ne yaptığı
++   entry #newlineData   bayt olarak yeni satır dizisi
++       `Data(13)`, `Data(10)`, `Data(13, 10)` ya da `Data(10, 13)`; sırasıyla şunlar için: `Cr`, `Lf`, `CrLf` ve

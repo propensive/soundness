@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 6 0 19575b615563b7d81d6410cd23044bb8
++     Os sinais chegam a uma sessão por meio do `Console` sobre o qual ela é executada: um
++     redimensionamento ou uma retomada é transformado em um evento, e o tamanho que o lançador
++     mediu, quando há um, é registrado diretamente. Qualquer outro sinal é primeiro do programa:
++     um trap que o programa definiu é consultado antes da sessão, que só transforma em evento um
++     sinal que nenhum trap decidiu, e nenhum depois de ter terminado. Um `Signal` carrega o
++     `Interrupt` ou o `WindowsSignal` com o que quer que o seu remetente tenha anexado.
+
+@ 0 14 0 1575339107160e750b879b23cc750f44
++   entry .apply   um console sobre os streams padrão dados, que não recebe sinais
++   entry #stdio   os streams padrão do console
++   entry #trap   registra um handler para os sinais que o console recebe
++       Uma `PartialFunction[Signal, Signal.Response]`, consultada antes de todo handler registrado
++       anteriormente. Um `Terminal` registra um para `WINCH` e
++       `CONT`, para acompanhar redimensionamentos. O
++       console criado por `Console(stdio)` descarta o handler.
++   entry #fallback   registra um handler para os sinais que nenhum trap decide
++       Só é consultado quando todo handler dado a `#trap` tiver passado um sinal adiante ou não estiver
++       definido para ele. Um `Terminal` registra um que transforma tal sinal em um evento, de modo
++       que um programa sem trap próprio lê uma interrupção entre as teclas pressionadas, enquanto
++       um trap que o programa tenha definido continua sendo o que é executado.
++   entry #untrap   retira um handler dado a `#trap` ou a `#fallback`
++       O handler é identificado pelo valor que foi registrado. `interactive` retira os dois do
++       terminal quando o seu bloco termina, para que uma sessão encerrada não reivindique nenhum
++       sinal.

@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 154 0 1fdb597d66cfd7e40c90561776879786
++       entry #save   üretilen yapıtları bir dizinin altına `pkg/Name.class` olarak yazar
++           `Abstractable across Paths to Text` olan herhangi bir yol türünü alır ve paket
++           dizinlerini gerektiği gibi oluşturur. Oturumun sınıf yolundaki bir dizine kaydetmek, oturumda
++           derlenen bir makronun sonraki derlemelerce açılabilir hâle gelmesinin yoludur.
++     entry #frontend   derlemeden türlendirme için oturumun derleyicisi ve bağlamı, şu anki hâlleriyle
++     entry #analyse   aracın çözümlemesine, şu anki hâliyle oturum hakkında baytlarla sorar
++         Yalnızca derleyicisi katmanlar halinde yüklenmiş bir oturumun bir çözümlemesi vardır
++         (`Scalac.Loading.layered`); başka herhangi bir yükleme altında bu, `Compiler.Error` bildirir.
++         İstek ve yanıt, anlamı aracın kendisine ait olan baytlardır. Çözümleme, bir derleme gibi,
++         çağıranın iş parçacığında çalışır ve fırlattığı her şey çağrı üzerinden
++         fırlatılır.
++     entry #compile   adlandırılmış kaynakları oturum içinde eşzamanlı olarak derler
++         `session.compile(sources)` — ya da oturum bağlamsal olduğunda `sources.compile()` —
++         derleyiciyi korunan sembol tablosuna karşı çağıranın iş parçacığında çalıştırır ve
++         sonucu zaten tamamlanmış bir `Scalac.Session.Process` döndürür. Süreç
++         oturumu ödünç alır; bu yüzden bir sonraki derleme onun tüketilmesini bekler.
++   entry .Interactive   etkileşimli bir oturum: elde tutulan ve bir kaynağı düzenlendikçe yeniden türlendiren bir derleyici
++     detail
++         `scalac.on(classpath).interactive(sources).session: …` ile açılır; bloğun içinde
++         oturum, `interaction` olarak erişilen bağlamsal `Scalac.Interactive^`'dir. Bir
++         `Scalac.Session` kaynakları derleyip tanımladıklarını saklarken, bu her seferinde tek bir kaynağı
++         türlendirir ve orada durur: hiçbir şey üretilmez. Türlendirdiği her kaynağın türlendirilmiş ağacını
++         saklar; böylece bir kaynak, diğerlerine son türlendirildikleri hâlleriyle karşı türlendirilir ve
++         modülün türlendirilmemiş bir kaynağı, bir başkası onun tanımladığı şeye başvurduğunda
++         okunur: kendisine metin verilmişse metninden, değilse diskten.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
++
++         val classpath: LocalClasspath = Bundler.applicationClasspath
++         val lear = t"class Lear:\n  def daughters: Int = 3\n"
++         val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
++
++         Scalac[3.8](Nil).on(classpath).interactive(play).session:
++           interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
++         ```
++
++         Derleyicinin, üzerinde türlendirme yapmaya yetecek derinlikte bir yığını olan kendi iş parçacığı
++         vardır, çünkü derleyici bir bağlamı ilk çalıştırmasının iş parçacığına bağlar; `#typecheck`, `#close` ve
++         `#analyse` onu bekler. Bir çalıştırma, başka bir iş parçacığından `#canceller`
++         aracılığıyla durdurulur. Durdurulan ya da başarısız olan bir çalıştırma hiçbir şey saklamaz: oturumda
++         kaynak önceki hâliyle durur.
++
++         Türlendirilmiş ağaçları okuyan şey, katmanlar halinde yüklenmiş bir derleyicinin
++         (`Scalac.Loading.layered`) aracına ait çözümlemedir ve ona `#analyse` sorar; ya da `Scalac.Loading.Shared`
++         altında, `#driver` aracılığıyla aracın kendisidir. Çözümleme, kendisine sorulmadan söyleyeceği
++         şeyleri oturumun açılırken aldığı fonksiyona bildirir
++         (`scalac.on(classpath).interactive(sources, heard)`); yanıtı beklenmeyecek bir istek ise
++         `#poster` aracılığıyla gönderilir. Oturum, bir çalıştırmanın sonucunu
++         saklayan ve durması söylenebilen bir derleyici gerektirir; bu da Proscala 1.13.0 ya da sonrasıdır:
++         başka bir derleyicinin `Scalac.Loading`'i altında bir oturum açmak `Compiler.Error` bildirir. Tanıtıcı,
++         bloğa hapsedilmiş taze ve özel bir yetenektir ve oturumun iş parçacığı
++         blokla birlikte sonlandırılır.
++     refer anthology.interaction
++     entry .Outcome   bir çalıştırmanın nasıl bittiği: derleyicinin bildirimleriyle `Finished`, `Cancelled` ya da bir iletiyle `Failed`
++         `Finished(notices)`, ne bildirmiş olursa olsun sonuna ulaşmış bir çalıştırmadır: bildirimler
++         kaynağın hataları ve uyarılarıdır; her biri, kaynağın adlandırıldığı gibi adlandırılmış bir
++         `Compiler.Notice`'tir ve oturumda kaynak artık türlendirildiği hâliyle durur. `Cancelled`, bir
++         `Canceller`'ın durdurduğu bir çalıştırmadır; `Failed(message)` ise derleyicinin bitiremediği,
++         nedenine ilişkin söylediğiyle birlikte bir çalıştırmadır. İkisinden sonra da oturumda kaynak önceki hâliyle durur.
++     entry .Canceller   sürmekte olan çalıştırmayı başka bir iş parçacığından durduran şey
++       detail
++           Oturumdan ayrı bir değerdir ve bir yetenek değildir: bir düzenleyicinin sonraki
++           düzenlemesini okuyan iş parçacığı onu tutarken, bir başkasının `#typecheck`'i oturumu tutar.
++       entry #cancel   sürmekte olan ya da başlamak üzere olan çalıştırmayı durdurur
++           Böyle bir çalıştırma olup olmadığını yanıtlar. Çalıştırmanın `#typecheck`'i, derleyici hâlâ
++           istenip istenmediğini bir sonraki soruşunda `Outcome.Cancelled` döndürür: aşamalar
++           arasında, birimler arasında ve önerilecek bir içe aktarma ararken.
++     entry .Poster   çözümlemeye, yanıtlamadığı bir isteği herhangi bir iş parçacığından gönderen şey
++       detail
++           `Canceller` gibi, oturumdan ayrı bir değerdir ve bir yetenek değildir: bir başkasının
++           `#typecheck`'i oturumu tutarken bir iş parçacığı istek gönderebilir ve hiçbiri diğerini
++           beklemez.
++       entry #post   çözümlemeye baytlar halinde bir istek verir ve hemen döner
++           Oturumun iş parçacığı ne yapıyor olursa olsun, çözümlemenin `Analysis#post`'u çağıran
++           iş parçacığında çağrılır. Oturumun iş parçacığında yapması gerekeni orada kuyruğa koyar
++           (`anthology.driver.Interactive#later`); o anda ya da sonradan söyleyeceğini ise oturumun
++           açılırken aldığı fonksiyona bildirir (`anthology.driver.Interactive#tell`): böylece bir
++           istek, göndericisi beklemeden bir çalıştırmanın ardında bekleyebilir. Yalnızca
++           `Scalac.Loading.layered` altında bir çözümleme vardır ve onun fırlattığı şey çağrıdan
++           dışarı fırlatılır.
++     entry .Setup   bir sınıf yoluna ve bir modülün kaynaklarına bağlanmış bir derleyici: etkileşimli bir oturumun öznesi
++       detail
++           `scalac.on(classpath).interactive(sources)` bir tane oluşturur ve onun üzerindeki `.session`,
++           buradaki `.sessional` given'ı aracılığıyla bir `Scalac.Interactive` açar.
++       entry .sessional   bir `Setup`'tan bir `Scalac.Interactive` açan `Sessional` given'ı
++           Eşlikçide bulunur, bu yüzden içe aktarma gerekmez. `Scalac.Setup.sessional`'ın gerektirdiklerini
++           gerektirir: bir `System`, kurulumun evreni için `Toolchain.Universe.Emission`, bir
++           `Tactic[Compiler.Error]`, bir `Compiler.Event is Loggable` ve bir `Scalac.Loading`.
++       entry #scalac   seçenekleri ve evreniyle birlikte derleyici
++       entry #classpath   oturumun karşısında türlendirme yaptığı sınıf yolu
++       entry #sources   modülün adlarına göre kaynakları; her biri metniyle birlikte ya da metni yoksa diskten okunarak
++       entry #heard   oturumun çözümlemesinin araca sorulmadan söylediği her şeyin, bayt olarak verildiği fonksiyon
++           Saf bir fonksiyondur, çünkü çözümleme onu oturumun iş parçacığından ya da kendine ait
++           başka herhangi bir iş parçacığından çağırır: hiçbir yetenek tutmaz ve duyduğunu başka
++           bir iş parçacığının okuduğu bir şeye aktarır. `interactive(sources)` hiçbir şey
++           duymayan bir tane verir.
++       entry #pickling   oturumun bir çalıştırmasının, türlendirdiği şeyin TASTy'sini oluşturmaya devam edip etmediği
++       entry #pickled   aynı kurulum, ama türlendirdiği her kaynağın TASTy'sini de oluşturan bir oturum için
++           `scalac.on(classpath).interactive(sources).pickled.session: …`. Böyle bir oturumun
++           çalıştırması, kaynağı türlendirildiğinde bitmez: bir derlemenin yaptığı gibi, aradaki
++           aşamalardan TASTy'ye yazılanı değiştirenlerden geçerek pickler aşamasına kadar sürer.
++           Bu yüzden bir çalıştırma daha uzun sürer ve türlendiricinin bildirdiklerinin yanında o
++           aşamaların bildirdiklerini de bildirir.
++     entry .Sessional   bir `Setup` için bir `Scalac.Interactive` açan `aperture.Sessional` örnek sınıfı
++       entry #Self   özne: `Scalac.Interactive.Setup[version, universe]`
++       entry #Result   bir oturum bloğunun aldığı tanıtıcı: taze bir `Scalac.Interactive^`
++       entry #session   bir bloğu, bağlamsal tanıtıcısı yeni bir oturum olacak biçimde çalıştırır ve ardından oturumun iş parçacığını sonlandırır
++     entry #canceller   bu oturumun bir çalıştırmasını durdurmak için başka bir iş parçacığının tuttuğu şey
++     entry #poster   bu oturumun çözümlemesine beklemeden istek göndermek için başka bir iş parçacığının tuttuğu şey
++     entry #parse   ayrıştırıcının bir metin hakkında bildirdikleri; metni türlendirmeden ve bir çalıştırmayı beklemeden
++         `interaction.parse(name, text)`, `text`'in sözdizimi hatalarını `name` olarak adlandırılmış
++         `Compiler.Notice`'ler olarak verir. Hiçbir şey türlendirilmez ve hiçbir şey saklanmaz. Ayrıştırıcının
++         kendi bağlamı vardır; bu yüzden bir çalıştırma sürerken çağrılabilir.
++     entry #typecheck   bir metni modülün bir kaynağı olarak türlendirir ve çalıştırma biterse ağacını saklar
++         `interaction.typecheck(name, text)`, `text`'i `name` kaynağı olarak, modülün diğer
++         kaynaklarına son türlendirildikleri, verildikleri ya da diskte durdukları hâlleriyle karşı türlendirir ve
++         çalıştırmanın `Outcome`'unu döndürür. `Scalac.Loading.layered` altında, önce çözümlemeden,
++         ayrıştırılmış olanın yerine türlendirilecek ağaç istenir
++         (`Analysis#replace`); böylece derlenmeyen bir parça, türü bilinen bir şeyle
++         değiştirilebilir ve geri kalanı, o parça derleniyormuş gibi türlendirilebilir.
++     entry #close   bir kaynağı son türlendirildiği hâliyle unutur
++         Bir dosya olan bir kaynak, diskteki hâliyle yeniden türlendirilir; diğer kaynakların
++         o zaman ondan gördüğü de budur, yazılmakta olan değil: sonuç o çalıştırmanınkidir. Bir
++         dosya olmayan bir kaynak unutulur; çalıştırma da sonuç da olmaz.
++     entry #analyse   aracın çözümlemesine, şu anki hâliyle oturum hakkında baytlarla sorar
++         `Session#analyse` gibi, ama `Analysis#ask` için; ona oturumun
++         `anthology.driver.Interactive`'i verilir ve türlendirilmiş ağaçlarının ve bağlamlarının geçerli
++         olduğu yerde, oturumun iş parçacığında çalışır. Yalnızca
++         `Scalac.Loading.layered` altında bir çözümleme vardır; başka herhangi bir yükleme altında bu, `Compiler.Error` bildirir.
++     entry #tasty   bir kaynağın son türlendirildiği hâliyle TASTy'si, tanımladığı her üst düzey sınıfın ikili adına göre
++         `interaction.tasty(name)`, bir derlemenin o kaynak için yazacağı şeydir: her anahtar için
++         bir `.tasty` dosyası; derleme kaynağı tam yoluyla biliyorsa baytı baytına aynıdır.
++         Böylece bir kaynağın tanımladıkları derleyici olmadan okunabilir ve bir düzenlemeden önce
++         tanımladıklarıyla karşılaştırılabilir. Hiçbir çalıştırmanın bitmediği ya da kapatılmış bir
++         kaynak için `Unset`'tir; çalıştırması bir hata bildirmiş bir kaynak için ve `pickled`
++         olarak açılmamış bir oturumda ise boştur. Bir inline trait'i genişleten bir sınıf, o
++         trait'in üyelerine ancak oturumda trait'in ağacı varsa sahip olur; bu ağaç sınıf yolundan
++         ya da modülün, oturumun türlendirdiği bir kaynağından gelir. `#analyse` gibi, oturumun iş
++         parçacığını bekler.
++     entry #driver   oturumun `anthology.driver.Interactive`'i; metotları derleyicinin kendi değerlerini verir
++         Derleyicinin sınıf yükleyicisini paylaşan bir araç için: bir kaynağın türlendirilmiş ağacı
++         (`tree`, `unit`), belirteçleriyle birlikte bir ağaca ayrıştırılmış bir metin (`parse`; tamamının ya da
++         bir kesitinin), ayrıştırılmış ağacı değiştiren bir fonksiyonla bir çalıştırma (`typecheck(name,
++         text, replace)`), bir kaynaktaki bir yerde, orada kapsamda olanlarla türlendirilmiş bir ağaç
++         (`typecheck(name, offset, tree, expected)`) ve oturumun iş parçacığında bir fonksiyon çalıştıran
++         `ask`. Bunlar Anthology'nin bağlandığı sınıflara aittir; bu yüzden oturum
++         `Scalac.Loading.Shared` altında açılmamışsa bu, `Compiler.Error` bildirir.
++   entry .Sessional   bir `Setup` için bir `Scalac.Session` açan `aperture.Sessional` örnek sınıfı

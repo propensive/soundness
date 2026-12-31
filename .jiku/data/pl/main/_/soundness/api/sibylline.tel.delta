@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 7 0 12cdfc329d1a47201cb3ffafc00cd61b
++         Klasa stojąca za `.sessional`: `Self` to `Anthropic` lub jego podtyp, `Result` to świeża
++         `Llm.Session^`, a `session(target)(block)` konstruuje dialekt Messages ze zdolności HTTP
++         i taktyki w zasięgu i pożycza blokowi sesję nad nim. Zdolność `Result` jest świeża przy
++         każdym wywołaniu, więc zwrócenie z bloku sesji albo czegokolwiek, co ją przechwytuje,
++         jest odrzucane przez sprawdzanie przechwytywania. Nazwana klasa, a nie anonimowy given,
++         aby jej typ `Result` był podany dokładnie.
+
+@ 0 5 0 015b135a8d97a65f01c288bba64ca42a
++       Klucz, jeśli jest, wysyła się jako token typu bearer; prompt systemowy staje się
++       początkową wiadomością `system`; żądanie strumieniowane prosi o końcową porcję z danymi o
++       zużyciu; argumenty wywołania narzędzia, które to łącze przenosi jako napis z JSON-em, są
++       parsowane do `Json`. Dialekt Chat nie jest `structured`, więc `solicit[T]` wymusza
++       wywołanie syntetycznego narzędzia `answer`. Blok `Document` nie ma postaci na tym łączu i
++       jest pomijany.
+
+@ 0 5 0 031526a1b438b379000f94542201b368
++         Klasa stojąca za `.sessional`: `Self` to `OpenAI` lub jego podtyp, `Result` to świeża
++         `Llm.Session^`, a `session(target)(block)` konstruuje dialekt Chat Completions ze
++         zdolności HTTP i taktyki w zasięgu i pożycza blokowi sesję nad nim, której blok nie
++         może zwrócić.
+
+@ 0 7 0 15540d17273254c4162d4ef233ff3519
++       Konwencje łącza są tłumaczone: prompt systemowy staje się instrukcją systemową, rola
++       asystenta to `model`, odpowiedź zawierająca wywołanie funkcji to `Llm.Stop.ToolCall`,
++       mimo że API twierdzi, iż zatrzymało się normalnie, blokada ze względów bezpieczeństwa lub
++       recytacji to `Llm.Stop.Filtered(code)`, a liczba tokenów rozumowania jest zgłaszana jako
++       `Llm.Usage#reasoning`. Wywołania funkcji nie mają na tym łączu identyfikatora, więc
++       identyfikatorem bloku `ToolUse` jest nazwa narzędzia, a `ToolResult` wskazuje swoje
++       wywołanie po tej nazwie. Dialekt nie jest `structured`, więc `solicit[T]` wymusza
++       wywołanie syntetycznego narzędzia `answer`.
+
+@ 0 4 0 070dee19e4c485e60ebe48f49798cc70
++         Klasa stojąca za `.sessional`: `Self` to `Gemini` lub jego podtyp, `Result` to świeża
++         `Llm.Session^`, a `session(target)(block)` konstruuje dialekt Gemini ze zdolności HTTP i
++         taktyki w zasięgu i pożycza blokowi sesję nad nim, której blok nie może zwrócić.

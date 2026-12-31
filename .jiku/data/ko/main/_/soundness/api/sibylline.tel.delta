@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 7 0 12cdfc329d1a47201cb3ffafc00cd61b
++         `.sessional` 뒤에 있는 클래스입니다. `Self`는 `Anthropic` 또는 그 서브타입이고,
++         `Result`는 새로운
++         `Llm.Session^`이며, `session(target)(block)`은 스코프에 있는 HTTP 케이퍼빌리티와
++         전술로 Messages 방언을 만들고 그 위의 세션을 블록에 빌려줍니다. `Result` 케이퍼빌리티는
++         호출마다 새로우므로, 블록에서 세션이나 세션을 캡처하는 어떤 것을 반환하면 캡처 검사기가
++         거부합니다. `Result` 타입을 정확히 밝히기 위해 익명 given이 아니라 이름 있는
++         클래스입니다.
+
+@ 0 5 0 015b135a8d97a65f01c288bba64ca42a
++       키가 있으면 bearer 토큰으로 전송됩니다. 시스템 프롬프트는 맨 앞의 `system` 메시지가
++       되고, 스트리밍 요청은 마지막 사용량 청크를 요청하며, 이 전송 형식이 JSON 문자열로
++       담는 도구 호출의 인자는 `Json`으로 파싱됩니다. Chat 방언은 `structured`가 아니므로
++       `solicit[T]`는 합성 `answer` 도구 호출을 강제합니다. `Document` 블록은 이 전송 형식에서
++       형태가 없으므로 버려집니다.
+
+@ 0 5 0 031526a1b438b379000f94542201b368
++         `.sessional` 뒤에 있는 클래스입니다. `Self`는 `OpenAI` 또는 그 서브타입이고,
++         `Result`는 새로운
++         `Llm.Session^`이며, `session(target)(block)`은 스코프에 있는 HTTP 케이퍼빌리티와
++         전술로 Chat Completions 방언을 만들고 그 위의 세션을 블록에 빌려주며, 블록은 세션을
++         반환할 수 없습니다.
+
+@ 0 7 0 15540d17273254c4162d4ef233ff3519
++       전송 형식의 관례는 다음과 같이 옮겨집니다. 시스템 프롬프트는 시스템 지시가 되고,
++       어시스턴트 역할은 `model`이며, 함수 호출을 담은 응답은 API가 정상적으로 멈췄다고
++       말하더라도 `Llm.Stop.ToolCall`이고, 안전성이나 인용 차단은 `Llm.Stop.Filtered(code)`이며,
++       추론 토큰 수는 `Llm.Usage#reasoning`으로 보고됩니다. 이 전송 형식에서는 함수 호출에
++       식별자가 없으므로, `ToolUse` 블록의 id는 도구의 이름이고 `ToolResult`는 그 이름으로
++       자신의 호출을 가리킵니다. 이 방언은 `structured`가 아니므로 `solicit[T]`는 합성 `answer`
++       도구 호출을 강제합니다.
+
+@ 0 4 0 070dee19e4c485e60ebe48f49798cc70
++         `.sessional` 뒤에 있는 클래스입니다. `Self`는 `Gemini` 또는 그 서브타입이고,
++         `Result`는 새로운
++         `Llm.Session^`이며, `session(target)(block)`은 스코프에 있는 HTTP 케이퍼빌리티와
++         전술로 Gemini 방언을 만들고 그 위의 세션을 블록에 빌려주며, 블록은 세션을 반환할 수
++         없습니다.

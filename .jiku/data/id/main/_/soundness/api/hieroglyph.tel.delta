@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 3 0 1bef0d768db8c75c0dbb78318f97dc1f
++       `Encoding.Utf8`, `Encoding.Ascii` dan `Encoding.Latin1` adalah tiga pengodean yang paling
++       sering diperlukan, dan merupakan hasil `enc"…"` untuk nama mana pun milik ketiganya.
++       Program Scala.js atau Scala Native yang hanya menyebut ketiganya tidak menautkan satu pun
++       himpunan karakter milik platform.
+
+@ 0 35 0 17e207df7de27a5b118b93178ff61705
++   entry .textualizable   menampilkan pengodean sebagai nama kanonisnya
++   entry .communicable   menampilkan pengodean sebagai pesan yang memuat namanya
++       Given yang memungkinkan sebuah `Encoding` diinterpolasi ke dalam pesan `m"…"`, seperti
++       yang dilakukan `Charset.Error` dan `Codepage.Error`.
++   entry .Utf8   pengodean UTF-8
++   entry .Ascii   pengodean US-ASCII
++   entry .Latin1   pengodean ISO-8859-1
++   entry .unapply   mencari pengodean berdasarkan nama pada waktu eksekusi, sebagai `Option`
++       `Encoding.unapply(t"utf-8")` adalah `Some(encoding)` jika platform memiliki pengodean
++       dengan nama atau alias itu, dibandingkan tanpa membedakan huruf besar-kecil, dan `None`
++       jika tidak. `CanEncode` dari hasilnya tidak diketahui secara statis, sehingga `encoder`
++       tidak tersedia padanya; untuk nama yang sudah diketahui saat kode ditulis, `enc"…"`
++       memberikan tipe yang tepat. Ia adalah extractor, sehingga juga dapat dipakai dalam
++       pencocokan: `case Encoding(encoding) =>`.
++   entry .apply   membuat pengodean dari sebuah nama dan apakah ia dapat mengodekan, tanpa memeriksa keduanya
++       `Encoding(name, canEncode)` membungkus sebuah nama sebagai
++       `Encoding { type CanEncode = canEncode.type }` dan tidak memverifikasi bahwa platform
++       memilikinya: `#charset` me-resolve nama itu secara malas, dan nama yang tidak dimiliki
++       platform gagal di sana dengan `UnsupportedCharsetException` milik JDK. Utamakan `enc"…"`
++       atau `.unapply`, yang memeriksa.
++   entry .encoder   `Codepage` yang mengodekan teks sebagai byte dalam pengodean ini
++       Ekstensi yang hanya tersedia pada `Encoding { type CanEncode = true }`, sehingga tidak
++       dapat dikompilasi pada pengodean yang hanya dapat mendekode seperti `enc"ISO-2022-CN"`.
++       `enc"UTF-8".encoder` adalah codepage yang sama dengan yang disediakan
++       `codepages.utf8Codepage`.
++   entry #name   nama tampilan kanonis pengodean, sebagaimana dieja oleh platform
++   entry #CanEncode   apakah platform dapat mengodekan dengan pengodean ini: `true`, `false`, atau tidak diketahui
++       Anggota tipe yang dibatasi oleh `Boolean`. `enc"…"` menetapkannya menjadi `true` atau
++       `false` dari tabel platform; `Encoding.unapply` membiarkannya abstrak. Hanya pengodean yang
++       `CanEncode`-nya `true` yang memiliki `encoder`.
++   entry #decoder   `Charset` yang mendekode byte dari pengodean ini sebagai teks
++       Memerlukan `TextSanitizer` dalam cakupan, yang disimpan charset sebagai miliknya sendiri
++       dan dikonsultasikan untuk setiap urutan byte yang tidak dapat didekode. Setiap pengodean
++       dapat mendekode, sehingga ini tersedia apa pun nilai `CanEncode`.
++   entry #charset   `java.nio.charset.Charset` di balik pengodean ini, di-resolve sekali
++       Nilai malas (lazy), sehingga pencarian platform berdasarkan nama terjadi pada penggunaan
++       pertama dan tidak pernah lagi: `Codepage#encoded` meneruskan nilai ini ke `getBytes`
++       alih-alih namanya, karena pencarian berdasarkan nama pada setiap pemanggilan terasa
++       dampaknya dalam pipeline yang padat byte.

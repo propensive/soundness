@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 14 0 16652ccad1e2097601da25308050e077
++           `canonical` chiede la modalità canonica, con eco se è impostato anche `echo`; la
++           modalità canonica senza eco è il modo in cui si legge una password; nessuno dei due
++           flag è la modalità raw. Il launcher non risponde nulla, e lascia com'è un terminale
++           che non possiede. `Resident#cooked` e `Resident#concealed` lo inviano.
++
++           `interrupts` è trasmesso solo sotto il livello `interrupts` dello schema. In modalità raw
++           lascia che Ctrl-C, Ctrl-\ e Ctrl-Z continuino a generare segnali, così che un'invocazione
++           che non sta leggendo la tastiera possa comunque essere interrotta da essa; i tasti
++           diventano byte su stdin quando l'invocazione legge stdin per la prima volta in modalità
++           raw, e tornano a generare segnali una volta che essa chiude il proprio stdin, come fa una
++           sessione di terminale quando termina.
++       entry #canonical   la modalità canonica, o raw quando è falso
++       entry #echo   se il terminale fa l'eco di ciò che viene digitato
++       entry #interrupts   se, in modalità raw, i tasti che generano segnali sono lasciati al terminale
++     entry .Closed   lo stream nominato ha perso il suo lettore

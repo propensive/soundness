@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 19575b615563b7d81d6410cd23044bb8
++     Sinyaller bir oturuma, üzerinde çalıştığı `Console` aracılığıyla ulaşır: yeniden boyutlandırma ya da
++     devam ettirme bir olaya dönüştürülür; başlatıcının ölçtüğü boyut, varsa,
++     doğrudan kaydedilir. Diğer her sinyal önce programındır: programın kurduğu bir yakalayıcıya
++     oturumdan önce sorulur; oturum yalnızca hiçbir yakalayıcının karara bağlamadığı bir sinyali
++     olaya dönüştürür, bittikten sonra ise hiçbirini dönüştürmez. Bir `Signal`, `Interrupt` ya da
++     `WindowsSignal`'ı göndericisinin eklediği her şeyle birlikte taşır.
+
+@ 0 14 0 1575339107160e750b879b23cc750f44
++   entry .apply   verilen standart akışlar üzerinde, hiçbir sinyal almayan bir konsol
++   entry #stdio   konsolun standart akışları
++   entry #trap   konsolun aldığı sinyaller için bir işleyici kaydeder
++       Daha önce kaydedilmiş her işleyiciden önce sorulan bir `PartialFunction[Signal, Signal.Response]`.
++       Bir `Terminal`, yeniden boyutlandırmaları izlemek için `WINCH` ve `CONT` için bir işleyici kaydeder.
++       `Console(stdio)` ile oluşturulan konsol işleyiciyi atar.
++   entry #fallback   hiçbir yakalayıcının karara bağlamadığı sinyaller için bir işleyici kaydeder
++       Ona ancak `#trap`'e verilen her işleyici bir sinyali devrettiğinde ya da o sinyal için tanımlı
++       olmadığında sorulur. Bir `Terminal`, böyle bir sinyali olaya dönüştüren bir tane kaydeder;
++       böylece kendi yakalayıcısı olmayan bir program bir kesmeyi tuş basışlarının arasında okur,
++       programın kurduğu bir yakalayıcı ise yine çalışan yakalayıcı olur.
++   entry #untrap   `#trap`'e ya da `#fallback`'e verilmiş bir işleyiciyi geri alır
++       İşleyici, kaydedilmiş olan değerle belirtilir. `interactive`, bloğu bittiğinde terminalin iki
++       işleyicisini geri alır; böylece sona ermiş bir oturum hiçbir sinyali sahiplenmez.

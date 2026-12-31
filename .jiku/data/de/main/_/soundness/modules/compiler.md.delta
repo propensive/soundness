@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 8 0 12263b3573601c401ebb374384873885
++ `analyse` wartet auf den Thread der Sitzung und damit auf einen laufenden Lauf. Eine Analyse hat
++ aber auch Dinge zu sagen, nach denen niemand gefragt hat: dass ein Lauf zu Ende gekommen ist, oder
++ die Antwort auf eine Anfrage, die hinter einem Lauf warten musste. Eine Sitzung, die mit etwas
++ geöffnet wird, das sie hört, `interactive(play, heard)`, übergibt jedes davon an `heard`, als
++ Bytes. Das ist eine reine Funktion, die auf dem Thread aufgerufen wird, von dem aus die Analyse
++ gerade spricht; sie legt daher das Gehörte nur dort ab, wo ein anderer Thread es liest. Eine
++ Anfrage, auf die nicht gewartet werden soll, wird über den `poster` der Sitzung gesendet, den wie
++ den `canceller` ein anderer Thread halten kann: `post` kehrt sofort zurück, und was die Analyse
++ aus der Anfrage macht, teilt sie `heard` mit.
+
+@ 0 3 0 0272482ec2fb19991ab6abbc004d1b55
++ Ein Lauf einer Sitzung endet, wenn die Quelle typisiert ist. In einer Sitzung, die `pickled`
++ geöffnet wird, geht er, wie eine Kompilierung, bis zum TASTy dessen weiter, was er typisiert hat;
++ dieses erhält man dann für eine Quelle nach dem Binärnamen jeder Klasse der obersten Ebene, die sie
++ definiert:
+
+% 0 5 0 178782ed1077702d1e76a0e9511c4c26
+
+@ 0 5 0 0d0ec1e59d8c8c020204c2c2f57dcc9a
++ Es ist das, was eine Kompilierung des Moduls in `Fool.tasty` schreiben würde; so lässt sich ohne
++ den Compiler daraus lesen, was eine Quelle definiert, und mit dem vergleichen, was sie vor der
++ Änderung definierte. Für eine Quelle, für die kein Lauf zu Ende gekommen ist, gibt es nichts, und
++ für eine, deren Lauf einen Fehler gemeldet hat, keine Klasse. Eine Klasse, die einen Inline-Trait
++ desselben Moduls erweitert, hat die Member des Traits erst, wenn die Sitzung auch die Quelle des
++ Traits typisiert hat.

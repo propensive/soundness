@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 19 0 0e9f1b7f1c3700ef02737e63c234c83f
++         L'istanza di `aperture.Sessional` per `WebDriver` e ogni suo sottotipo, con `Self` uguale al
++         tipo proprio del driver e `Result = Session^`. Crea la sessione con `POST /session` e le
++         `#capabilities` del driver, esegue il
++         blocco con l'handle nell'ambito, ed elimina la sessione — che è ciò che chiude il browser — in
++         un `finally`, ignorando un'eliminazione fallita, poiché un driver già morto non può fare
++         pulizia e segnalarlo nasconderebbe l'errore del blocco stesso. Avviare un driver locale
++         (`WebDriver.Local.Sessional`) è una composizione sopra questo. Richiede un `Online`, un
++         `Http.Backend`, un logger per `Http.Event`, una `Tactic[WebDriver.Error]` e `Diagnostics`.
++     entry #session   crea la sessione, esegue il blocco con essa nell'ambito, e la elimina
++         Il tipo `Result` della sessione è una nuova `Session^`: l'handle di ogni chiamata è una
++         capability a sé, quindi il blocco non può restituirlo né restituire qualcosa che lo catturi.
++   entry .sessional   il given che permette a `webDriver.session: session ?=> …` di risolversi
++       Si trova nell'oggetto compagno di `WebDriver`, quindi viene trovato senza import quando un
++       `Online`, un `Http.Backend`, un `Http.Event is Loggable`, una `Tactic[WebDriver.Error]` e
++       `Diagnostics` sono nell'ambito.
++   entry .apply   un driver già in ascolto a un URL di base, con le capability da richiedere
++       `WebDriver(url"http://localhost:4444", capabilities)` pilota un driver avviato a mano, o una
++       griglia Selenium, attraverso la stessa interfaccia `Session` di un browser locale. Le
++       capability vengono inviate alla lettera come payload di `POST /session`;
++       `WebDriver.Chrome.capabilities` è un oggetto già pronto, e `t"{}".read[Json]` basta per un
++       driver che non ne richiede.

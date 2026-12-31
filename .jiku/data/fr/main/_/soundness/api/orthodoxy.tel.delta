@@ -1,27 +1,12 @@
 jiku 2 language
 
-!     detail
-!         `Issuer.Context of issuer.type` is provided by `Issuer#oauth` to the handler it wraps,
-!         and required by `Issuer#require`, so that the redirect `require` sends a user on is
-!         one the same issuer's `oauth` will handle when the user returns. It carries nothing
-!         but its `Topic` type.
-!     entry .apply   makes the context for an issuer's singleton type, as `Issuer.Context[issuer.type]()`
-!   entry #exchange   the token endpoint, to which every grant posts
-!   entry #client   the client's identifier, sent as `client_id`
-!   entry #secret   the client's secret, sent as `client_secret`, or `Unset` for a public client
-!   entry #init   the authorization endpoint a user is sent to, or `Unset` if the authorization-code flow is not used
-!   entry #redirect   the redirect URI registered for the client, or `Unset` if the authorization-code flow is not used
-!   entry #grant   posts a token request with arbitrary grant parameters and reads the `Authorization`
-!       The common step of every grant: the given `Query` of parameters is posted to
-!       `#exchange` with `client_id`, and `client_secret` where there is one. For a grant type
-!       this class has no method for, pass its parameters here.
 @ 0 15 0 1ed4070d1dc3ad0001746d5d87dd1d42
 +     detail
-+         `Issuer.Context of issuer.type` est fourni par `Issuer#oauth` au gestionnaire qu'il
++         `Issuer.Context(issuer)` est fourni par `Issuer#oauth` au gestionnaire qu'il
 +         enveloppe, et requis par `Issuer#require`, afin que la redirection vers laquelle `require`
 +         envoie un utilisateur soit une redirection que le `oauth` du même émetteur traitera au
-+         retour de l'utilisateur. Il ne porte rien d'autre que son type `Topic`.
-+     entry .apply   crée le contexte pour le type singleton d'un émetteur, sous la forme `Issuer.Context[issuer.type]()`
++         retour de l'utilisateur. Il ne porte rien d'autre que son émetteur, que nomme son type.
++     entry #issuer   l'émetteur dont le middleware `oauth` enveloppe le gestionnaire en cours d'exécution
 +   entry #exchange   l'endpoint de jetons, auquel chaque autorisation envoie sa requête
 +   entry #client   l'identifiant du client, envoyé comme `client_id`
 +   entry #secret   le secret du client, envoyé comme `client_secret`, ou `Unset` pour un client public
@@ -31,3 +16,24 @@ jiku 2 language
 +       L'étape commune à toutes les autorisations : la `Query` de paramètres donnée est envoyée à
 +       `#exchange` avec `client_id`, et `client_secret` s'il y en a un. Pour un type
 +       d'autorisation pour lequel cette classe n'a pas de méthode, passez ses paramètres ici.
+
+@ 0 8 0 06495eaea93f91e00dbbd5df09bf5f62
++   detail
++       Une extension sur `Issuer`, dans `orthodoxy.server`. `issuer.oauth { … }` enveloppe un
++       gestionnaire de requêtes : une requête vers tout chemin autre que le `#redirect` de
++       l'émetteur exécute le gestionnaire, avec un `Issuer.Context(issuer)` dans la portée
++       pour `require`. Une requête vers le chemin de redirection est l'utilisateur qui revient de
++       l'émetteur : son paramètre `state` est vérifié par rapport à l'`Authorizations.State` de la
++       session, son `code` est échangé contre une autorisation (ou, si la session en détient une
++       expirée avec un jeton de rafraîchissement, celle-ci est rafraîchie à la place), le résultat
++       est stocké, et l'utilisateur est redirigé vers le chemin qu'il avait demandé au départ.
+
+@ 0 7 0 0e2c9d1fe1c4339719d794fce06a5079
++   detail
++       Une extension sur `Issuer`, dans `orthodoxy.server`, utilisée à l'intérieur du `oauth` du
++       même émetteur (elle requiert un `Issuer.Context(issuer)`).
++       `issuer.require(scopes*) { … }` exécute le gestionnaire avec une `Authorization of scope`
++       dans la portée lorsque la session détient déjà une autorisation ; sinon, elle enregistre un
++       `Authorizations.State` pour le chemin de la requête et répond par une redirection vers
++       `Issuer#authorizationUrl`, en demandant les noms de toutes les portées, avec l'UUID de
++       l'état comme `state`.

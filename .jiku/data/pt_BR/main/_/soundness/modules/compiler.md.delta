@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 12263b3573601c401ebb374384873885
++ `analyse` espera pela thread da sessão e, portanto, por uma execução que esteja em andamento.
++ Uma análise também tem coisas a dizer que ninguém perguntou: que uma execução terminou, ou a
++ resposta a um pedido que teve de esperar atrás de uma. Uma sessão aberta com algo que as ouça,
++ `interactive(play, heard)`, entrega cada uma a `heard`, em bytes. É uma função pura, chamada em
++ qualquer thread a partir da qual a análise fale, então ela não faz mais do que pôr o que ouve
++ onde outra thread o lê. Um pedido pelo qual não se quer esperar é enviado por meio do `poster`
++ da sessão, que, como o `canceller`, pode ser detido por outra thread: `post` retorna
++ imediatamente, e o que a análise conclui do pedido, ela diz a `heard`.
+
+@ 0 3 0 0272482ec2fb19991ab6abbc004d1b55
++ Uma execução de uma sessão termina quando a fonte está tipada. Uma sessão aberta com `pickled`
++ prossegue, como faz uma compilação, até o TASTy do que tipou, que então se obtém para uma fonte
++ pelo nome binário de cada classe de nível superior que ela define:
+
+% 0 5 0 178782ed1077702d1e76a0e9511c4c26
+
+@ 0 5 0 0d0ec1e59d8c8c020204c2c2f57dcc9a
++ É o que uma compilação do módulo escreveria em `Fool.tasty`, então o que uma fonte define pode
++ ser lido a partir dele, e comparado com o que ela definia antes da edição, sem o compilador. Não
++ há nada para uma fonte para a qual nenhuma execução terminou, e nenhuma classe para uma cuja
++ execução reportou um erro. Uma classe que estende um inline trait do mesmo módulo só tem os
++ membros do trait depois que a sessão também tiver tipado a fonte do trait.

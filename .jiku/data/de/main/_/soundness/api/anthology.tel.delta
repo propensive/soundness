@@ -1,0 +1,172 @@
+jiku 2 language
+
+@ 0 154 0 1fdb597d66cfd7e40c90561776879786
++       entry #save   schreibt die erzeugten Artefakte unterhalb eines Verzeichnisses, als `pkg/Name.class`
++           Nimmt jeden Pfadtyp, der `Abstractable across Paths to Text` ist, und legt die
++           Paketverzeichnisse nach Bedarf an. In ein Verzeichnis auf dem Klassenpfad der Sitzung
++           zu speichern ist der Weg, auf dem ein in der Sitzung kompiliertes Makro für ihre
++           späteren Kompilierungen expandierbar wird.
++     entry #frontend   Compiler und Kontext der Sitzung, wie sie gerade stehen, zum Typisieren ohne Kompilieren
++     entry #analyse   befragt die Analyse des Werkzeugs zur Sitzung in ihrem jetzigen Stand, in Bytes
++         Eine Analyse gibt es nur für eine Sitzung, deren Compiler in Schichten geladen ist
++         (`Scalac.Loading.layered`); unter jedem anderen Loading löst dies `Compiler.Error` aus.
++         Die Anfrage und die Antwort sind Bytes, deren Bedeutung Sache des Werkzeugs ist. Die
++         Analyse läuft auf dem Thread des Aufrufers, wie eine Kompilierung, und was immer sie
++         wirft, wird durch den Aufruf hindurch geworfen.
++     entry #compile   kompiliert benannte Quellen innerhalb der Sitzung, synchron
++         `session.compile(sources)` — oder, bei kontextueller Sitzung, `sources.compile()` —
++         führt den Compiler im Thread des Aufrufers gegen die erhaltene Symboltabelle aus und
++         gibt einen `Scalac.Session.Process` zurück, dessen Ergebnis bereits abgeschlossen ist.
++         Der Prozess leiht sich die Sitzung, sodass die nächste Kompilierung wartet, bis er
++         verbraucht ist.
++   entry .Interactive   eine interaktive Sitzung: ein Compiler, der bereitgehalten wird und eine Quelle neu typisiert, während sie bearbeitet wird
++     detail
++         Geöffnet mit `scalac.on(classpath).interactive(sources).session: …`; innerhalb des Blocks
++         ist die Sitzung das kontextuelle `Scalac.Interactive^`, erreicht als `interaction`. Wo
++         eine `Scalac.Session` Quellen kompiliert und behält, was sie definieren, typisiert diese
++         eine Quelle nach der anderen und hält dort an: Nichts wird ausgegeben. Sie behält den
++         typisierten Baum jeder Quelle, die sie typisiert hat, sodass eine Quelle gegen die
++         anderen typisiert wird, wie sie zuletzt typisiert wurden, und eine Quelle des Moduls, die
++         noch nicht typisiert wurde, wird gelesen, wenn eine andere auf das verweist, was sie
++         definiert: aus ihrem Text, wenn ihr einer gegeben wurde, und andernfalls von der Platte.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
++
++         val classpath: LocalClasspath = Bundler.applicationClasspath
++         val lear = t"class Lear:\n  def daughters: Int = 3\n"
++         val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
++
++         Scalac[3.8](Nil).on(classpath).interactive(play).session:
++           interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
++         ```
++
++         Der Compiler hat einen eigenen Thread, mit einem Stack, der tief genug zum Typisieren
++         ist, da der Compiler einen Kontext an den Thread seines ersten Laufs bindet;
++         `#typecheck`, `#close` und `#analyse` warten auf ihn. Ein Lauf wird von einem anderen
++         Thread aus über den `#canceller` angehalten. Ein Lauf, der angehalten wird oder
++         scheitert, behält nichts: Die Sitzung hat die Quelle, wie sie zuvor war.
++
++         Die typisierten Bäume liest die Analyse des Werkzeugs, bei einem in Schichten geladenen
++         Compiler (`Scalac.Loading.layered`), die `#analyse` befragt; oder, unter
++         `Scalac.Loading.Shared`, das Werkzeug selbst, über den `#driver`. Was die Analyse
++         ungefragt zu sagen hat, teilt sie der Funktion mit, mit der die Sitzung geöffnet wurde
++         (`scalac.on(classpath).interactive(sources, heard)`), und eine Anfrage, auf die nicht
++         gewartet werden soll, wird über den `#poster` gesendet. Die Sitzung braucht
++         einen Compiler, der das Ergebnis eines Laufs behält und zum Anhalten aufgefordert werden
++         kann, also Proscala 1.13.0 oder neuer: Unter einem `Scalac.Loading` eines anderen
++         Compilers löst das Öffnen einer Sitzung `Compiler.Error` aus. Das Handle ist eine
++         frische, exklusive Capability, die auf den Block beschränkt ist, und der Thread der
++         Sitzung endet mit dem Block.
++     refer anthology.interaction
++     entry .Outcome   wie ein Lauf endete: `Finished` mit den Notices des Compilers, `Cancelled` oder `Failed` mit einer Meldung
++         `Finished(notices)` ist ein Lauf, der sein Ende erreicht hat, was immer er meldete: Die
++         Notices sind die Fehler und Warnungen der Quelle, jede eine `Compiler.Notice`, benannt,
++         wie die Quelle benannt wurde, und die Sitzung hat die Quelle nun so, wie sie typisiert
++         wurde. `Cancelled` ist ein Lauf, den ein `Canceller` angehalten hat, und
++         `Failed(message)` einer, den der Compiler nicht beenden konnte, mit dem, was er zum Grund
++         sagte. Nach beiden hat die Sitzung die Quelle, wie sie zuvor war.
++     entry .Canceller   was den laufenden Lauf anhält, von einem anderen Thread aus
++       detail
++           Ein Wert getrennt von der Sitzung, und keine Capability: Der Thread, der die nächste
++           Änderung eines Editors liest, hält ihn, während das `#typecheck` eines anderen die
++           Sitzung hat.
++       entry #cancel   hält den laufenden Lauf an, oder den, der gleich beginnt
++           Antwortet, ob es einen gab. Das `#typecheck` des Laufs gibt dann `Outcome.Cancelled`
++           zurück, sobald der Compiler das nächste Mal fragt, ob er noch gewünscht ist: zwischen
++           Phasen und zwischen Einheiten, und während er nach einem vorzuschlagenden Import sucht.
++     entry .Poster   was der Analyse eine Anfrage sendet, die sie nicht beantwortet, von einem beliebigen Thread aus
++       detail
++           Ein Wert getrennt von der Sitzung, und keine Capability, wie ein `Canceller`: Ein
++           Thread kann eine Anfrage senden, während das `#typecheck` eines anderen die Sitzung
++           hat, und keiner wartet auf den anderen.
++       entry #post   übergibt der Analyse eine Anfrage, in Bytes, und kehrt sofort zurück
++           `Analysis#post` der Analyse wird auf dem aufrufenden Thread aufgerufen, was auch immer
++           der Thread der Sitzung gerade tut. Was sie auf dem Thread der Sitzung zu tun hat, reiht
++           sie dort ein (`anthology.driver.Interactive#later`), und was sie zu sagen hat, sofort
++           oder später, teilt sie der Funktion mit, mit der die Sitzung geöffnet wurde
++           (`anthology.driver.Interactive#tell`): So kann eine Anfrage hinter einem Lauf warten,
++           ohne dass ihr Absender wartet. Eine Analyse gibt es nur unter `Scalac.Loading.layered`,
++           und was sie wirft, wird durch den Aufruf hindurch geworfen.
++     entry .Setup   ein Compiler, gebunden an einen Klassenpfad und die Quellen eines Moduls: der Gegenstand einer interaktiven Sitzung
++       detail
++           `scalac.on(classpath).interactive(sources)` erzeugt eines, und `.session` darauf öffnet
++           ein `Scalac.Interactive` über das hiesige Given `.sessional`.
++       entry .sessional   das `Sessional`-Given, das aus einem `Setup` ein `Scalac.Interactive` öffnet
++           Im Begleitobjekt, sodass kein Import nötig ist. Es braucht, was
++           `Scalac.Setup.sessional` braucht: ein `System`, die `Toolchain.Universe.Emission` für
++           das Universum des Setups, eine `Tactic[Compiler.Error]`, ein
++           `Compiler.Event is Loggable` und ein `Scalac.Loading`.
++       entry #scalac   der Compiler, mit seinen Optionen und seinem Universum
++       entry #classpath   der Klassenpfad, gegen den die Sitzung typisiert
++       entry #sources   die Quellen des Moduls nach Namen, jede mit ihrem Text oder, ohne einen, von der Platte gelesen
++       entry #heard   was alles erhält, was die Analyse der Sitzung dem Werkzeug ungefragt mitteilt, als Bytes
++           Eine reine Funktion, da die Analyse sie vom Thread der Sitzung oder von einem beliebigen
++           eigenen aus aufruft: Sie hält keine Capability und reicht, was sie hört, an etwas
++           weiter, das ein anderer Thread liest. `interactive(sources)` gibt eine an, die nichts
++           hört.
++       entry #pickling   ob ein Lauf der Sitzung anschließend auch das TASTy dessen erzeugt, was er typisiert
++       entry #pickled   dasselbe Setup, für eine Sitzung, die auch das TASTy jeder Quelle erzeugt, die sie typisiert
++           `scalac.on(classpath).interactive(sources).pickled.session: …`. Ein Lauf einer solchen
++           Sitzung endet nicht, wenn seine Quelle typisiert ist: Er geht, wie eine Kompilierung,
++           bis zum Pickler weiter, durch die dazwischenliegenden Phasen, die verändern, was
++           gepickelt wird. Ein Lauf dauert daher länger und meldet neben dem, was der Typer meldet,
++           auch das, was diese Phasen melden.
++     entry .Sessional   die `aperture.Sessional`-Instanzklasse, die für ein `Setup` ein `Scalac.Interactive` öffnet
++       entry #Self   der Gegenstand: `Scalac.Interactive.Setup[version, universe]`
++       entry #Result   das Handle, das ein Sitzungsblock erhält: ein frisches `Scalac.Interactive^`
++       entry #session   führt einen Block mit einer neuen Sitzung als kontextuellem Handle aus und beendet danach den Thread der Sitzung
++     entry #canceller   was ein anderer Thread hält, um einen Lauf dieser Sitzung anzuhalten
++     entry #poster   was ein anderer Thread hält, um der Analyse dieser Sitzung eine Anfrage zu senden, ohne zu warten
++     entry #parse   was der Parser zu einem Text meldet, ohne ihn zu typisieren oder auf einen Lauf zu warten
++         `interaction.parse(name, text)` liefert die Syntaxfehler von `text` als
++         `Compiler.Notice`s, benannt mit `name`. Nichts wird typisiert und nichts behalten. Der
++         Parser hat einen eigenen Kontext, sodass dies aufgerufen werden kann, während ein Lauf im
++         Gange ist.
++     entry #typecheck   typisiert einen Text als Quelle des Moduls und behält seinen Baum, wenn der Lauf zu Ende kommt
++         `interaction.typecheck(name, text)` typisiert `text` als die Quelle `name`, gegen die
++         anderen Quellen des Moduls, wie sie zuletzt typisiert wurden oder wie sie gegeben sind
++         oder auf der Platte liegen, und gibt das `Outcome` des Laufs zurück. Unter
++         `Scalac.Loading.layered` wird zuerst die Analyse nach dem Baum gefragt, der anstelle des
++         geparsten typisiert werden soll (`Analysis#replace`), sodass ein Teil, der nicht
++         kompiliert, durch etwas von bekanntem Typ ersetzt und der Rest typisiert werden kann, als
++         kompilierte er.
++     entry #close   vergisst eine Quelle, wie sie zuletzt typisiert wurde
++         Eine Quelle, die eine Datei ist, wird erneut typisiert, wie sie auf der Platte liegt, und
++         das sehen die anderen Quellen dann von ihr, nicht das, was gerade geschrieben wurde: Das
++         Ergebnis ist das dieses Laufs. Eine Quelle, die keine Datei ist, wird vergessen, und es
++         gibt keinen Lauf und kein Ergebnis.
++     entry #analyse   befragt die Analyse des Werkzeugs zur Sitzung in ihrem jetzigen Stand, in Bytes
++         Wie `Session#analyse`, aber an `Analysis#ask` gerichtet, dem das sitzungseigene
++         `anthology.driver.Interactive` übergeben wird und das auf dem Thread der Sitzung läuft,
++         wo ihre typisierten Bäume und deren Kontexte gültig sind. Eine Analyse gibt es nur unter
++         `Scalac.Loading.layered`; unter jedem anderen Loading löst dies `Compiler.Error` aus.
++     entry #tasty   das TASTy einer Quelle, wie sie zuletzt typisiert wurde, nach dem Binärnamen jeder Klasse der obersten Ebene, die sie definiert
++         `interaction.tasty(name)` ist, was eine Kompilierung für die Quelle schreiben würde, eine
++         `.tasty`-Datei für jeden Schlüssel, Byte für Byte, sofern die Kompilierung die Quelle
++         unter ihrem vollständigen Pfad kennt: So lässt sich ohne den Compiler lesen, was eine
++         Quelle definiert, und mit dem vergleichen, was sie vor einer Änderung definierte. Es ist
++         `Unset` für eine Quelle, für die kein Lauf zu Ende gekommen ist oder die geschlossen
++         wurde; und es ist leer für eine, deren Lauf einen Fehler gemeldet hat, sowie in einer
++         Sitzung, die nicht `pickled` geöffnet wurde. Eine Klasse, die einen Inline-Trait
++         erweitert, hat die Member des Traits nur, wenn die Sitzung den Baum des Traits hat, vom
++         Klassenpfad oder aus einer Quelle des Moduls, die sie typisiert hat. Wie `#analyse`
++         wartet es auf den Thread der Sitzung.
++     entry #driver   das `anthology.driver.Interactive` der Sitzung, dessen Methoden die compilereigenen Werte liefern
++         Für ein Werkzeug, das den Classloader des Compilers teilt: der typisierte Baum einer
++         Quelle (`tree`, `unit`), ein zu einem Baum geparster Text mit seinen Tokens (`parse`, des
++         Ganzen oder eines Ausschnitts), ein Lauf mit einer Funktion, die den geparsten Baum
++         ersetzt (`typecheck(name, text, replace)`), ein Baum, der an einer Stelle in einer Quelle
++         mit dem typisiert wird, was dort im Geltungsbereich ist
++         (`typecheck(name, offset, tree, expected)`), und `ask`, das eine Funktion auf dem Thread
++         der Sitzung ausführt. Sie gehören zu den Klassen, gegen die Anthology gelinkt ist, daher
++         löst dies `Compiler.Error` aus, sofern die Sitzung nicht unter `Scalac.Loading.Shared`
++         geöffnet wurde.
++   entry .Sessional   die `aperture.Sessional`-Instanzklasse, die für ein `Setup` eine `Scalac.Session` öffnet

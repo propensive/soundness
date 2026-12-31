@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 15 0 1e100028535452ea157e8f9e12756d90
++     entry .sessional   bir `Endpoint`'i `Sessional` yapan ve bir bloğa `Session` ödünç veren given
++         Birlikte kurulduğu `Online` ve `Tactic[Ssh.Error]` değerlerini yakalayan bir `EndpointSessional`.
++         `Endpoint`'in her alt türü için verilir, çünkü `Ssh.defaultPort` gibi kararlı bir değer olan
++         bir portla oluşturulmuş bir uç noktanın türü o portu adlandırır.
++         Companion nesnesi aracılığıyla örtük kapsamdadır; ihtiyaç duyduğu bağlamsal değerler
++         `Ssh.Endpoint` üzerinde listelenmiştir.
++     entry #host   bağlanılacak ana makine, bir ad ya da adres olarak
++     entry #port   TCP portu, standart bir sunucu için 22
++     entry #user   kimliği doğrulanacak kullanıcı
++     entry #signers   sırayla sunulacak kimlik kanıtları; sunucunun kabul ettiği ilki kullanılır
++     entry #resolved   bir `SshConfig`'in çözümlediği biçimiyle uç nokta: `HostName`, `Port` ve `User` değerleri
++         `endpoint.resolved(config)`, `#host`'u bir `Host` örüntüsü olarak arar ve ana makineyi
++         yapılandırmanın `HostName` değeriyle, portu `Port` değeriyle ve ayarlanmışsa kullanıcıyı
++         `User` değeriyle değiştirir (aksi takdirde uç noktanın kendi değerini korur). İmzalayıcılar
++         değişmez: bir `IdentityFile`, çağıranın yüklemesi gereken bir yoldur.

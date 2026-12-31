@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 14 0 12097595853568b71f36b94ffdb4ce6b
++         `Issuer.Context(issuer)`, `Issuer#oauth` tarafından sardığı işleyiciye sağlanır
++         ve `Issuer#require` tarafından gerektirilir; böylece `require`'ın bir kullanıcıyı gönderdiği yönlendirme,
++         kullanıcı döndüğünde aynı verenin `oauth`'unun işleyeceği bir yönlendirmedir. Türünün
++         adlandırdığı vereninden başka hiçbir şey taşımaz.
++     entry #issuer   işleyicinin, `oauth` ara katmanı içinde çalıştığı veren
++   entry #exchange   her yetkinin gönderi yaptığı belirteç uç noktası
++   entry #client   istemcinin tanımlayıcısı, `client_id` olarak gönderilir
++   entry #secret   istemcinin sırrı, `client_secret` olarak gönderilir; açık bir istemci için `Unset`
++   entry #init   bir kullanıcının gönderildiği yetkilendirme uç noktası; yetkilendirme kodu akışı kullanılmıyorsa `Unset`
++   entry #redirect   istemci için kaydedilmiş yönlendirme URI'si; yetkilendirme kodu akışı kullanılmıyorsa `Unset`
++   entry #grant   rastgele yetki parametreleriyle bir belirteç isteği gönderir ve `Authorization`'ı okur
++       Her yetkinin ortak adımı: verilen parametre `Query`'si, `client_id` ve varsa
++       `client_secret` ile birlikte `#exchange`'e gönderilir. Bu sınıfın metodu olmayan bir yetki türü
++       için parametrelerini buraya verin.
+
+@ 0 7 0 01c90d518608fd781d3d019771cfeb78
++       `orthodoxy.server` içinde, `Issuer` üzerinde bir genişletme. `issuer.oauth { … }` bir istek
++       işleyicisini sarar: verenin `#redirect`'i dışındaki herhangi bir yola yapılan istek, `require` için kapsamda bir
++       `Issuer.Context(issuer)` bulunarak işleyiciyi çalıştırır. Yönlendirme yoluna yapılan bir istek,
++       verenden dönen kullanıcıdır: `state` parametresi oturumun `Authorizations.State`'ine karşı
++       denetlenir, `code`'u bir yetkilendirmeyle takas edilir (ya da oturum, yenileme belirteci olan
++       süresi dolmuş bir yetkilendirme tutuyorsa onun yerine o yenilenir),
++       sonuç saklanır ve kullanıcı ilk istediği yola yönlendirilir.
+
+@ 0 6 0 1eaf2cac107e6074082bebc89d6ee9da
++       `orthodoxy.server` içinde, `Issuer` üzerinde, aynı verenin `oauth`'u içinde kullanılan bir genişletme
++       (bir `Issuer.Context(issuer)` gerektirir). `issuer.require(scopes*) { … }`, oturum zaten
++       bir yetkilendirme tutuyorsa işleyiciyi kapsamda bir `Authorization of scope` ile
++       çalıştırır; aksi halde isteğin yolu için bir `Authorizations.State` kaydeder
++       ve tüm kapsamların adlarını isteyerek, durumun UUID'si `state` olarak,
++       `Issuer#authorizationUrl`'e bir yönlendirmeyle yanıt verir.

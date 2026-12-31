@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 19 0 0e9f1b7f1c3700ef02737e63c234c83f
++         Instans `aperture.Sessional` untuk `WebDriver` dan setiap subtipenya, dengan `Self` berupa
++         tipe driver itu sendiri dan `Result = Session^`. Ia membuat sesi dengan `POST /session`
++         dan `#capabilities` milik driver, menjalankan blok dengan handle dalam cakupan, lalu
++         menghapus sesi — yang menutup peramban — di dalam `finally`, sambil menelan kegagalan
++         penghapusan, karena driver yang sudah mati tidak dapat merapikan diri dan melaporkannya
++         akan menyembunyikan galat milik blok itu sendiri. Meluncurkan driver lokal
++         (`WebDriver.Local.Sessional`) adalah komposisi di atas ini. Ia membutuhkan `Online`,
++         `Http.Backend`, logger untuk `Http.Event`, `Tactic[WebDriver.Error]`, dan `Diagnostics`.
++     entry #session   membuat sesi, menjalankan blok dengan sesi itu dalam cakupan, lalu menghapusnya
++         Tipe `Result` sesi adalah `Session^` yang baru (fresh): handle setiap panggilan adalah
++         kapabilitasnya sendiri, sehingga blok tidak dapat mengembalikannya atau apa pun yang
++         menangkapnya.
++   entry .sessional   given yang membuat `webDriver.session: session ?=> …` dapat di-resolve
++       Berada di objek pendamping `WebDriver`, sehingga ditemukan tanpa impor bila `Online`,
++       `Http.Backend`, `Http.Event is Loggable`, `Tactic[WebDriver.Error]`, dan `Diagnostics`
++       ada dalam cakupan.
++   entry .apply   driver yang sudah mendengarkan pada URL dasar, beserta kapabilitas yang akan diminta
++       `WebDriver(url"http://localhost:4444", capabilities)` menggerakkan driver yang dijalankan
++       secara manual, atau grid Selenium, melalui antarmuka `Session` yang sama dengan peramban
++       lokal. Kapabilitas dikirim apa adanya sebagai payload `POST /session`;
++       `WebDriver.Chrome.capabilities` adalah kapabilitas siap pakai, dan `t"{}".read[Json]`
++       sudah cukup untuk driver yang tidak membutuhkannya.
