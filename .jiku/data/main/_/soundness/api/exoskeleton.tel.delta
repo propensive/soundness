@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 0a5fc2ce658288f700ecbdbc0092709b
++   entry #trap   installs a signal handler for the invocation
+
+@ 1 0 0 11ec42cd685f223208370eef5c38b410
++   entry #fallback   installs a handler for the signals which no trap decides
++       Fallbacks are consulted, most recent first, only after every handler given to `#trap`
++       has deferred the signal or was not defined for it. A terminal session uses one to read
++       an unclaimed signal as an event.
++   entry #untrap   removes a handler which `#trap` or `#fallback` installed
++       The handler is named by the value which was installed.
+
+@ 0 2 0 00983dca7bbea5541444aa8c3ac16120
++       The traps are asked, and then the fallbacks. Returns the first decided
++       `Signal.Response`, or `Signal.Response.Reject` when no handler claims the signal.
++       `application` wires each requested `UnixSignal` to this.

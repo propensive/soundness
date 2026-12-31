@@ -94,8 +94,13 @@ object Session:
 // whatever reads the invocation's stdin, or a descriptor opened to read. Bounded by the
 // credit this side has granted, which is only ever as much as it has consumed; `credit` says
 // so to the launcher, in halves of the window rather than per chunk, to halve the chatter.
-// `reading` is called as each read begins, before it waits for anything.
-class SessionInput(stream: Text, credit: Long -> Unit, reading: () -> Unit = () => ())
+// `reading` is called as each read begins, before it waits for anything, for as long as the
+// stream has not ended; `closed` when the invocation closes it.
+class SessionInput
+  ( stream:  Text,
+    credit:  Long -> Unit,
+    reading: () -> Unit = () => (),
+    closed:  () -> Unit = () => () )
 extends ji.InputStream:
   private val mutex: Mutex = Mutex()
   // A chunk has been pushed, or the stream has ended.
@@ -121,20 +126,26 @@ extends ji.InputStream:
   // The invocation has finished with the stream: whatever has arrived unread is discarded, and
   // a read blocked on it returns the end of input, as does every read after it. This is how
   // `interactive` ends its keyboard pump, whose read would otherwise wait for a key that
-  // nothing is left to receive. The launcher is told nothing, and carries on sending what
-  // credit it has, which `push` drops.
-  override def close(): Unit = mutex:
-    ended = true
-    chunks.clear()
-    offset = 0
-    arrived.broadcast()
+  // nothing is left to receive. The launcher is told nothing of the stream, and carries on
+  // sending what credit it has, which `push` drops. `closed` is called outside the lock: it
+  // sends a document, and a read which is beginning must not wait on that.
+  override def close(): Unit =
+    mutex:
+      ended = true
+      chunks.clear()
+      offset = 0
+      arrived.broadcast()
+
+    closed()
 
   override def read(): Int =
     val one: scala.Array[Byte] = new scala.Array[Byte](1)
     if read(one, 0, 1) < 0 then -1 else one(0) & 0xff
 
+  // A read of a stream which has ended is no reading of the keyboard: it is answered at once,
+  // and what `reading` asks for on a stream's behalf is not asked for again.
   override def read(buffer: scala.Array[Byte] | Null, start: Int, length: Int): Int =
-    reading()
+    if !isEnded then reading()
     take(buffer, start, length)
 
   private def take(buffer: scala.Array[Byte] | Null, start: Int, length: Int): Int =
@@ -244,7 +255,9 @@ class Session
   // reading its keyboard — one that has not started, or is busy with something else — can be
   // interrupted from it. The keys become the application's, bytes on its stdin, when it first
   // reads stdin in raw mode: a read under `cooked` or `concealed` leaves them be, since the
-  // terminal's own line editing has them then. Once taken they are not given back.
+  // terminal's own line editing has them then. They are given back when the application
+  // closes its stdin, as `interactive` does when its block ends: nothing will read a key
+  // again, so an invocation which goes on working can be interrupted as it could at first.
   private val keyboard: Mutex = Mutex()
   // [synchronized] the terminal's mode, in non-Stateful Session
   @caps.unsafe.untrackedCaptures private var tty: Tty = Tty.Raw
@@ -262,6 +275,14 @@ class Session
     if keysLeft && tty == Tty.Raw then
       keysLeft = false
       send(Message.Mode(false, false, false))
+
+  // The application has closed its stdin: the keys are the terminal's again. A launcher is
+  // told only in raw mode, the one mode in which it had been told otherwise; `mode` says so
+  // of any raw mode which is asked for later.
+  private def released(): Unit = if guarded then keyboard:
+    if !keysLeft then
+      keysLeft = true
+      if tty == Tty.Raw then send(Message.Mode(false, false, true))
 
   private val out: ji.OutputStream = connection.writer
 
@@ -366,8 +387,9 @@ class Session
     val credit: Long -> Unit = count => send(Message.Credit(stream, count))
 
     val reading0: () -> Unit = if stream == t"stdin" then () => reading() else () => ()
+    val closed0: () -> Unit = if stream == t"stdin" then () => released() else () => ()
 
-    val stream0 = SessionInput(stream, credit, reading0)
+    val stream0 = SessionInput(stream, credit, reading0, closed0)
     inputs(_(stream) = stream0)
     stream0
 

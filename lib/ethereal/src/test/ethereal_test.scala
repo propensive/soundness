@@ -330,6 +330,62 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
                     snooze(5*Second) yet Exit.Ok
 
+                // A trap which was set before a terminal session, and a signal which comes
+                // while the session is open.
+                case Argument("session-trapped") :: Nil =>
+                  execute:
+                    val received: juc.LinkedBlockingQueue[Text] = juc.LinkedBlockingQueue()
+
+                    trap:
+                      case Signal(Interrupt.Int, _, _, _) =>
+                        received.offer(t"trap")
+                        Signal.Response.Accept
+
+                    val heard: Text = interactive: terminal ?=>
+                      val raw: Text | Null = received.poll(3L, juc.TimeUnit.SECONDS)
+                      if raw == null then t"(timeout)" else raw
+
+                    Out.print(heard) yet Exit.Ok
+
+                // A terminal session in a program with no trap: the signal is the session's
+                // to read, as one of its events.
+                case Argument("session-untrapped") :: Nil =>
+                  execute:
+                    val heard: Text = interactive: terminal ?=>
+                      val events = terminal.eventIterator()
+
+                      def signal(): Text = events.next() match
+                        case Interrupt.Int      => t"event"
+                        case Iterator.Exhausted => t"(ended)"
+                        case _                  => signal()
+
+                      signal()
+
+                    Out.print(heard) yet Exit.Ok
+
+                // A terminal session which has ended, and then some time with no trap at all.
+                case Argument("session-over") :: Nil =>
+                  execute:
+                    interactive { terminal ?=> () }
+                    snooze(5*Second) yet Exit.Ok
+
+                // A key read in a terminal session, and then a long time with the session
+                // over and nothing reading the keyboard.
+                case Argument("session-then-sleep") :: Nil =>
+                  execute:
+                    interactive: terminal ?=>
+                      val events = terminal.eventIterator()
+
+                      def key(): Unit = events.next() match
+                        case Keypress.CharKey(_) | Iterator.Exhausted => ()
+                        case _                                        => key()
+
+                      Out.println(t"ready")
+                      key()
+                      Out.println(t"read")
+
+                    snooze(30*Second) yet Exit.Ok
+
                 // The file named by the argument, copied to standard output: a path naming
                 // one of the *client's* descriptors (`/dev/stdin`, `<(…)`) reaches the
                 // client's, through the session, rather than the daemon's own.
@@ -556,6 +612,36 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 proc.await(3*Second)
 
             . check(_ == t"outer")
+
+            // A terminal session's own trap is for the window's size. Any other signal is
+            // the program's before it is the session's, and is nobody's once the session is
+            // over (#2957).
+            test(m"a trap set before a terminal session runs while the session is open"):
+              supervise:
+                val proc = sh"$tool session-trapped".fork[Text]()
+                snooze(0.5*Second)
+                sh"kill -INT ${proc.pid.value}".exec[Unit]()
+                proc.await(5*Second)
+
+            . check(_ == t"trap")
+
+            test(m"a terminal session reads a signal which no trap claims"):
+              supervise:
+                val proc = sh"$tool session-untrapped".fork[Text]()
+                snooze(0.5*Second)
+                sh"kill -INT ${proc.pid.value}".exec[Unit]()
+                proc.await(5*Second)
+
+            . check(_ == t"event")
+
+            test(m"a terminal session which has ended claims no signal"):
+              supervise:
+                val proc = sh"$tool session-over".fork[Exit]()
+                snooze(1*Second)
+                sh"kill -INT ${proc.pid.value}".exec[Unit]()
+                proc.await(3*Second)
+
+            . check(_ != Exit.Ok)
 
             test(m"signal not matched by any trap PF causes launcher to fall back"):
               supervise:
@@ -1036,6 +1122,26 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             . check(_ == (true, true))
 
+            // The key was the session's while it read the keyboard, and the session closed
+            // its input when it ended: nothing reads a key after that (#2957).
+            test(m"a terminal session which has ended gives the key back"):
+              sh"$tool echo probe".exec[Unit]()
+
+              Shell.Bash.pane():
+                Pane.enter(t"$command session-then-sleep")
+                Pane.enter('\r')
+                val ready = awaitScreen(_.contains(t"ready"))
+                Pane.enter('a')
+                val read = awaitScreen(_.contains(t"read"))
+                snooze(0.5*Second)
+                Pane.enter(t"C-c")
+                snooze(1*Second)
+                Pane.enter(t"echo status-$$?")
+                Pane.enter('\r')
+                (ready, read, awaitScreen(_.contains(t"status-130")))
+
+            . check(_ == (true, true, true))
+
           suite(m"Process renaming"):
             // The JVM is still named `java`; the killable process is its parent
             // wrapper, which the runner re-invoked under the client name.
@@ -1478,6 +1584,69 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
           input.end()
           (input.read(), input.read())
         . assert(_ == (65, -1))
+
+        test(m"a read asks for the keyboard, and a read of an ended input does not"):
+          val asked: juc.atomic.AtomicInteger = juc.atomic.AtomicInteger(0)
+          val input = SessionInput(t"stdin", _ => (), () => { asked.incrementAndGet(); () })
+          input.push(List(65.toByte).to[Array])
+          input.read()
+          input.close()
+          input.read()
+          asked.get()
+        . assert(_ == 1)
+
+        test(m"an input which is closed says so"):
+          val closed: juc.atomic.AtomicInteger = juc.atomic.AtomicInteger(0)
+
+          val input =
+            SessionInput(t"stdin", _ => (), () => (), () => { closed.incrementAndGet(); () })
+
+          input.close()
+          closed.get()
+        . assert(_ == 1)
+
+        // What a session tells a launcher which has left the interrupt key with the terminal:
+        // that the key is the application's when its stdin is first read, that it is the
+        // terminal's again when the stdin is closed, and so of a raw mode asked for later.
+        test(m"the interrupt key is taken by a read, and given back by a close"):
+          val seen: ji.PipedInputStream = ji.PipedInputStream(65536)
+          val out: ji.PipedOutputStream = ji.PipedOutputStream(seen)
+          val in: ji.PipedInputStream = ji.PipedInputStream()
+          // Held open, and never written to: the session's reader waits on it.
+          val feed: ji.PipedOutputStream = ji.PipedOutputStream(in)
+          val documents: juc.LinkedBlockingQueue[Launcher.Message] = juc.LinkedBlockingQueue()
+
+          Session.thread(t"documents"):
+            List(1, 2, 3).each: _ =>
+              Launcher.readDocument(seen).let(Launcher.decode(_, Launcher.layered)).let: message =>
+                documents.put(message)
+
+          val session =
+            Session
+              ( Connection(in, out),
+                in,
+                Nil,
+                _ => Signal.Response.Reject,
+                _ => (),
+                Launcher.layered,
+                true )
+
+          def next(): Optional[Launcher.Message] =
+            Optional(documents.poll(5L, juc.TimeUnit.SECONDS))
+
+          session.start()
+          Session.thread(t"reads-a-key")(session.stdin.read())
+          val taken = next()
+          session.stdin.close()
+          val returned = next()
+          session.mode(Tty.Raw)
+          val asked = next()
+          feed.close()
+          List(taken, returned, asked)
+        . assert(_ == List
+          ( Launcher.Message.Mode(false, false, false),
+            Launcher.Message.Mode(false, false, true),
+            Launcher.Message.Mode(false, false, true) ))
 
       suite(m"Launcher path"):
         test(m"a launcher's path with `..` resolves to the directory it names"):

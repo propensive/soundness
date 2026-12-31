@@ -249,16 +249,25 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
 
   update def eventIterator(): Iterator[Terminal.Event]^{this} = drain
 
-  // The handler is bound over block locals (not fields) so it stays pure: `Console.trap`
+  // The terminal's two handlers of signals. A change in the window's size is the terminal's
+  // own, and it traps it. Any other signal is the program's first: a trap which was set
+  // before the session, to end the program on an interrupt, still runs while the session is
+  // open, and the terminal makes an event only of a signal which no trap decided, so that a
+  // program with no trap of its own reads the interrupt as one of its events. Both are taken
+  // back when the session ends (`untrap`).
+  //
+  // The handlers are bound over block locals (not fields) so they stay pure: `Console.trap`
   // takes a pure `PartialFunction`, and a reference to `out` or `events` through `this`
   // would charge the closure with the terminal capability.
-  locally:
+  private val traps
+  :   (PartialFunction[Signal, Signal.Response], PartialFunction[Signal, Signal.Response]) =
+
     val out0 = console.stdio.out
     val events0 = events
     val metrics0 = metrics
     val reports0 = metrics.reports
 
-    console.trap:
+    val resized: PartialFunction[Signal, Signal.Response] =
       // A resize, or a resumption after a stop during which the window may have been
       // resized. The anchor query goes FIRST — the cursor still sits wherever the last
       // present parked it, and a size probe's corner-jam would move it. The expectations
@@ -287,9 +296,19 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
 
         Signal.Response.Accept
 
+    val unclaimed: PartialFunction[Signal, Signal.Response] =
       case Signal(interrupt, _, _, _) =>
         events0.put(interrupt)
         Signal.Response.Accept
+
+    console.trap(resized)
+    console.fallback(unclaimed)
+    (resized, unclaimed)
+
+  // The session is over: the terminal's handlers are no longer asked about any signal.
+  private[profanity] def untrap(): Unit =
+    console.untrap(traps(0))
+    console.untrap(traps(1))
 
   // The keyboard pump runs as a daemon under a trap: if reading or decoding stdin fails,
   // the event spool is stopped so the session consuming `events.stream` sees the input end
