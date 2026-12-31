@@ -31,8 +31,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(seconds(List(t"12", t"13", t"14")).show)
-Out.println(seconds(List(t"12", t"thirteen", t"14")).show)
+Out.println(seconds((t"12", t"13", t"14")).show)
+Out.println(seconds((t"12", t"thirteen", t"14")).show)
 ```
 
 [Extracting in patterns](../../soundness/modules/decoding.md#extracting-in-patterns) has more.

@@ -28,7 +28,7 @@ frame
           0.bits.u32, Archive.Body(t"Two households\n".in[Data]) )
 
       val layer = Oci.Layer(Tarfile(List(file)))
-      val config = Oci.ContainerConfig(Cmd = List(t"/bin/cat", t"prologue.txt"))
+      val config = Oci.ContainerConfig(Cmd = (t"/bin/cat", t"prologue.txt"))
       val image = Oci.Image(List(layer), config = config)
 frame
   label The archive which a runtime loads
@@ -41,7 +41,7 @@ frame
           0.bits.u32, Archive.Body(t"Two households\n".in[Data]) )
 
       val layer = Oci.Layer(Tarfile(List(file)))
-      val config = Oci.ContainerConfig(Cmd = List(t"/bin/cat", t"prologue.txt"))
+      val config = Oci.ContainerConfig(Cmd = (t"/bin/cat", t"prologue.txt"))
       val image = Oci.Image(List(layer), config = config)
       val archive: Data = image.archive.source[Data].memoize
 ##

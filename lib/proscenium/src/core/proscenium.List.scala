@@ -274,6 +274,13 @@ object List extends scala.caps.Pure:
   // which leaves a list out is reported with the list it leaves out.
   type Cases[element] = Nil.type | ::.type
 
+  // EXPERIMENT (`proscenium.Written`): a tuple where one of these is expected is one, and
+  // `()` is an empty one.
+  given written: [element, tuple <: NonEmptyTuple] => inscription.Written.ToList[element, tuple] =
+    inscription.Written.ToList()
+
+  given unwritten: inscription.Written.NoList = inscription.Written.NoList()
+
   // Element by element, in order, by the instance of the elements or of a supertype of them.
   given discernible: [element] => (element: Aggregate.Part[element])
   =>  ( List[element] is Discernible ) =

@@ -35,8 +35,8 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 given decimalizer: Decimalizer = Decimalizer(3)
 
-Out.println(pace(List(61*Second, 59*Second, 63*Second)).show)
-Out.println(pace(List()).show)
+Out.println(pace((61*Second, 59*Second, 63*Second)).show)
+Out.println(pace(()).show)
 ```
 
 [Aggregating](../../soundness/modules/quantities.md#aggregating) lists the reductions, and

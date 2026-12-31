@@ -13,7 +13,7 @@ frame
 
       val cast = Tar.Entry(? / "cast.txt", t"Viola, Feste".in[Data])
       val scene = Tar.Entry(? / "act1" / "scene1.txt", t"Illyria".in[Data])
-      val tarball = Tarfile(List(cast, scene))
+      val tarball = Tarfile((cast, scene))
 frame
   label Compressed as it is written
   highlight tarball.gzip  a stream, not an array
@@ -22,7 +22,7 @@ frame
 
       val cast = Tar.Entry(? / "cast.txt", t"Viola, Feste".in[Data])
       val scene = Tar.Entry(? / "act1" / "scene1.txt", t"Illyria".in[Data])
-      val tarball = Tarfile(List(cast, scene))
+      val tarball = Tarfile((cast, scene))
 
       def wire = tarball.gzip
 frame
@@ -33,7 +33,7 @@ frame
 
       val cast = Tar.Entry(? / "cast.txt", t"Viola, Feste".in[Data])
       val scene = Tar.Entry(? / "act1" / "scene1.txt", t"Illyria".in[Data])
-      val tarball = Tarfile(List(cast, scene))
+      val tarball = Tarfile((cast, scene))
 
       def wire = tarball.gzip
       def names = Tarfile.read(wire.decompress[Gzip]).map(_.entryName)

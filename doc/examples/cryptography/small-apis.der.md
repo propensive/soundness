@@ -10,14 +10,14 @@ frame
   code
       import strategies.throwUnsafely
 
-      val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String(t"Verona")))
+      val value = Asn1.Sequence((Asn1.Integer(BigInt(1)), Asn1.Utf8String(t"Verona")))
 frame
   label Encoded
   highlight in[Der]  the one canonical encoding
   code
       import strategies.throwUnsafely
 
-      val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String(t"Verona")))
+      val value = Asn1.Sequence((Asn1.Integer(BigInt(1)), Asn1.Utf8String(t"Verona")))
       val bytes = value.in[Der]
 frame
   label And decoded
@@ -25,7 +25,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String(t"Verona")))
+      val value = Asn1.Sequence((Asn1.Integer(BigInt(1)), Asn1.Utf8String(t"Verona")))
       val bytes = value.in[Der]
       val again = bytes.as[Asn1]
 ##

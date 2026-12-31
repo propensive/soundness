@@ -16,7 +16,7 @@ frame
 
       val play = Scene
         ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+          (Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
       val lines = TreeDiagram.by[Scene](_.parts)(play).render(_.name)
 frame
   label A style made here
@@ -29,7 +29,7 @@ frame
 
       val play = Scene
         ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+          (Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
       val lines = TreeDiagram.by[Scene](_.parts)(play).render(_.name)
 ##
 ```

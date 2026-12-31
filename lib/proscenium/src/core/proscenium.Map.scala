@@ -44,6 +44,13 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Map)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Map extends scala.caps.Pure:
+  // EXPERIMENT (`proscenium.Written`): a tuple where one of these is expected is one, and
+  // `()` is an empty one.
+  given written: [key, value, tuple <: NonEmptyTuple] => inscription.Written.ToMap[key, value, tuple] =
+    inscription.Written.ToMap()
+
+  given unwritten: [key, value] => inscription.Written.NoMap[key, value] = inscription.Written.NoMap()
+
   // The same keys, each with the same value, in whatever order.
   given discernible: [key, value] => (key: Aggregate.Part[key], value: Aggregate.Part[value])
   =>  ( Map[key, value] is Discernible ) =

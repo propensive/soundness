@@ -11,7 +11,7 @@ alternative A hash set
     occurrence 1
   code
       val seen = Set(1.z, 5.z, 64.z)
-      val common = seen.intersect(Set(5.z, 64.z, 65.z))
+      val common = seen.intersect((5.z, 64.z, 65.z))
       val rest = seen.except(common)
       val found: Boolean = common.has(64.z)
       val count: Int = rest.size

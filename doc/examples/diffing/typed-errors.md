@@ -40,7 +40,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-revise(Chain(t"- Enter Kent", t"+ Enter Fool")).each(Out.println(_))
+revise((t"- Enter Kent", t"+ Enter Fool")).each(Out.println(_))
 revise(Chain(t"- Enter Cordelia")).each(Out.println(_))
 ```
 

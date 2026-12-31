@@ -2218,3 +2218,158 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         val later = Ledger.freeze(register)
         (Ledger.defines(court, t"Edgar"), later.to[List].map(_(0)))
       . assert(_ == (false, List(t"Lear", t"Kent", t"Edgar")))
+
+    // EXPERIMENT (branch `tuple-literals`): a collection written as a tuple where its type is
+    // expected, by the conversions of `proscenium.Written`.
+    suite(m"Collections written as tuples"):
+      test(m"a tuple is a list where a list is expected"):
+        val ages: List[Int] = (80, 48, 29)
+        ages
+      . assert(_ == List(80, 48, 29))
+
+      test(m"a tuple is a sequence where a sequence is expected"):
+        val ages: Sequence[Int] = (80, 48, 29)
+        ages.to[List]
+      . assert(_ == List(80, 48, 29))
+
+      test(m"a tuple is a set, and an element given twice is in it once"):
+        val court: Set[Text] = (t"Lear", t"Kent", t"Lear")
+        (Set.size(court), Set.has(court, t"Kent"))
+      . assert(_ == (2, true))
+
+      test(m"a list written as a tuple is known not to be empty"):
+        val ages: List[Int] & Populated = (80, 48)
+        ages.head
+      . assert(_ == 80)
+
+      test(m"a literal number is widened to the element type"):
+        val lines: List[Long] = (80, 48)
+        lines
+      . assert(_ == List(80L, 48L))
+
+      test(m"a tuple in a tuple is a list in a list"):
+        val scenes: List[List[Int]] = ((1, 2), (3, 4, 5), ())
+        scenes
+      . assert(_ == List(List(1, 2), List(3, 4, 5), List()))
+
+      test(m"each element is evaluated once"):
+        var entrances = 0
+
+        def enter(): Int =
+          entrances += 1
+          entrances
+
+        val order: List[Int] = (enter(), enter(), enter())
+        (order, entrances)
+      . assert(_ == (List(1, 2, 3), 3))
+
+      test(m"a tuple of more than twenty-two elements is a list"):
+        val lines: List[Int] =
+          (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+
+        lines.stdlib.sum
+      . assert(_ == 300)
+
+      test(m"a pair which is itself an element is the one element of a list"):
+        val cast: List[(Text, Int)] = (t"Lear", 80)
+        cast
+      . assert(_ == List((t"Lear", 80)))
+
+      test(m"the arguments of a method which takes one list are not that list"):
+        demilitarize:
+          def eldest(ages: List[Int]): Int = ages.stdlib.max
+          eldest(80, 48, 29)
+        . map(_.message).exists(_.contains("Required"))
+      . assert(_ == true)
+
+      test(m"a tuple written as the argument of a method which takes one list is that list"):
+        def eldest(ages: List[Int]): Int = ages.stdlib.max
+        eldest((80, 48, 29))
+      . assert(_ == 80)
+
+      test(m"entries written as a tuple are a map"):
+        val ages: Map[Text, Int] = (t"Lear" -> 80, t"Kent" -> 48)
+        (Map.size(ages), Map.probe(ages, t"Kent", -1), Map.probe(ages, t"Fool", -1))
+      . assert(_ == (2, 48, -1))
+
+      test(m"a map whose keys are literals is laid out as a fixed map is"):
+        val names: Map[Int, Text] = (1 -> t"one", 2 -> t"two", 3 -> t"three")
+        (Map.size(names), Map.probe(names, 2, t""), Map.probe(names, 4, t""))
+      . assert(_ == (3, t"two", t""))
+
+      test(m"a map with a key which is not a literal is an ordinary map"):
+        val fool = t"Fool"
+        val ages: Map[Text, Long] = (fool -> 30, t"Edgar" -> 29)
+        (Map.probe(ages, t"Fool", -1L), Map.probe(ages, t"Edgar", -1L))
+      . assert(_ == (30L, 29L))
+
+      test(m"one entry is a map of one entry"):
+        val ages: Map[Text, Int] = (t"Lear" -> 80)
+        (Map.size(ages), Map.probe(ages, t"Lear", -1))
+      . assert(_ == (1, 80))
+
+      test(m"entries written as a tuple are a ledger in the order written"):
+        val ages: Ledger[Text, Int] = (t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 29)
+        ages.to[List].map(_(0))
+      . assert(_ == List(t"Lear", t"Kent", t"Edgar"))
+
+      test(m"the unit value written out is an empty list, set and map"):
+        val ages: List[Int] = ()
+        val court: Set[Text] = ()
+        val roles: Map[Text, Int] = ()
+        (ages, Set.size(court), Map.size(roles))
+      . assert(_ == (List(), 0, 0))
+
+      test(m"a value of `Unit` which is not written `()` is not an empty list"):
+        demilitarize:
+          def note(line: Text): Unit = ()
+          def lines: List[Int] = note(t"Exit, pursued by a bear")
+        . map(_.message).exists(_.contains("Required"))
+      . assert(_ == true)
+
+      test(m"an `if` without an `else` is not an empty list"):
+        demilitarize:
+          def lines(aside: Boolean, spoken: List[Int]): List[Int] = if aside then spoken
+        . map(_.message).exists(_.contains("Required"))
+      . assert(_ == true)
+
+      test(m"a tuple with an element of the wrong type is not a list"):
+        demilitarize:
+          val ages: List[Int] = (80, t"Kent", 29)
+        . map(_.message).exists(_.contains("Required"))
+      . assert(_ == true)
+
+      test(m"one value in parentheses is not a list"):
+        demilitarize:
+          val ages: List[Int] = (80)
+        . map(_.message).exists(_.contains("Required"))
+      . assert(_ == true)
+
+      test(m"a lambda in a tuple has no parameter type to be inferred from the list's"):
+        demilitarize:
+          val changes: List[Int => Int] = (_ + 1, _ * 2)
+        . map(_.message).exists(_.contains("Missing parameter type"))
+      . assert(_ == true)
+
+      test(m"a capability does not pass into a list of pure functions"):
+        demilitarize:
+          class Stage extends scala.caps.SharedCapability { def enter(): Int = 1 }
+          def leak(stage: Stage): List[() -> Int] = (() => stage.enter(), () => 2)
+        . map(_.message).exists(_.contains("cannot flow into capture set"))
+      . assert(_ == true)
+
+      test(m"a list of functions which capture is written as a tuple of them"):
+        demilitarize:
+          class Stage extends scala.caps.SharedCapability { def enter(): Int = 1 }
+
+          def cues(stage: Stage): List[() ->{stage} Int] =
+            (() => stage.enter(), () => stage.enter())
+      . assert(_ == Nil)
+
+      test(m"where no element type is expected, it is the elements' own"):
+        def reversed[element](lines: List[element]): List[element] =
+          List.from(lines.stdlib.reverse)
+
+        val ages: List[Int] = reversed((80, 48, 29))
+        ages
+      . assert(_ == List(29, 48, 80))

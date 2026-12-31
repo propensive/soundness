@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0623192ce3a8b81c1198125315097f06
++         ( (scalacOptions.language.experimental.betterFors, scalacOptions.newSyntax) )

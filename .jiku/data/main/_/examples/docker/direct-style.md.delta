@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 10 1 0 1f20f51dc529fa4b13a717cc22c498ef
++       val config = Oci.ContainerConfig(Cmd = (t"/bin/cat", t"prologue.txt"))
+
+@ 10 1 0 07809b658fbf591b160dc12b59945dee
++       val config = Oci.ContainerConfig(Cmd = (t"/bin/cat", t"prologue.txt"))

@@ -9,8 +9,8 @@ compile
 frame
   label Three collections of the same numbers
   code
-      val list: List[Int] = List(1, 2)
-      val set: Set[Int] = Set(1, 2)
+      val list: List[Int] = (1, 2)
+      val set: Set[Int] = (1, 2)
       val map: Map[Int, Int] = Map(1 -> 2)
 ##
 ```

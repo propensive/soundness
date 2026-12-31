@@ -11,14 +11,14 @@ frame
   code
       import htmlDoms.whatwg, htmlDoms.whatwg.*
 
-      val body: List[Html of Flow] = List(Hr, P("Enter Puck"), Br)
+      val body: List[Html of Flow] = (Hr, P("Enter Puck"), Br)
 frame
   label One tag, under one specification
   highlight Html.Element..Whatwg  a tag, and the specification which defines it
   code
       import htmlDoms.whatwg, htmlDoms.whatwg.*
 
-      val body: List[Html of Flow] = List(Hr, P("Enter Puck"), Br)
+      val body: List[Html of Flow] = (Hr, P("Enter Puck"), Br)
       val image: Html.Element of "img" in Whatwg = Img(alt = t"Puck")
 ##
 ```

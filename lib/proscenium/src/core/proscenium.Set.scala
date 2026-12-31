@@ -44,6 +44,13 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Set)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Set extends scala.caps.Pure:
+  // EXPERIMENT (`proscenium.Written`): a tuple where one of these is expected is one, and
+  // `()` is an empty one.
+  given written: [element, tuple <: NonEmptyTuple] => inscription.Written.ToSet[element, tuple] =
+    inscription.Written.ToSet()
+
+  given unwritten: [element] => inscription.Written.NoSet[element] = inscription.Written.NoSet()
+
   // The same elements, in whatever order: what an element is, is each set's own account.
   given discernible: [element] => (element: Aggregate.Part[element])
   =>  ( Set[element] is Discernible ) =

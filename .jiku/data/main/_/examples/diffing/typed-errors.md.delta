@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 006ccf5d3eb8acbf198bd8e1bd3c9a68
++ revise((t"- Enter Kent", t"+ Enter Fool")).each(Out.println(_))

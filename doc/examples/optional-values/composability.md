@@ -10,13 +10,13 @@ frame
   label A cast with gaps
   highlight List[Optional[Text]]  some parts are not yet cast
   code
-      val cast: List[Optional[Text]] = List(t"Viola", Unset, t"Feste", Unset)
+      val cast: List[Optional[Text]] = (t"Viola", Unset, t"Feste", Unset)
 frame
   label Only the parts which are filled
   highlight List[Text]  nothing optional remains
     line 2
   code
-      val cast: List[Optional[Text]] = List(t"Viola", Unset, t"Feste", Unset)
+      val cast: List[Optional[Text]] = (t"Viola", Unset, t"Feste", Unset)
       val players: List[Text] = cast.compact
 ##
 ```

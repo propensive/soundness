@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 2 0 1f0572f68788cfd3126ed394f8d23457
++         ( ('h', 'o', 'n', 'o', 'r'),
++           ('h', 'o', 'n', 'o', 'u', 'r') )
+
+@ 0 2 0 0e258a5fee7e3ac805fe9cdfa33aa0cf
++         ( (t"To be, or not to be,", t"that is the question"),
++           (t"To be, or not to be,", t"ay, there's the point") )
+
+@ 0 1 0 02649da5d73faed21d86308481a11641
++         ( (Role(t"Hamlet", 1506), Role(t"Yorick", 0)),

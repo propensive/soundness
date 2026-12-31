@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 7 1 0 1b447504bd0012d013989d7615ab895a
++       val group = Group((moon, Rectangle((0, 30), 40, 10))).in[Xml]
+
+@ 7 1 0 13d132a10e073f80197a0ea7a9d310dd
++       val group = Group((moon, Rectangle((0, 30), 40, 10))).in[Xml]

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 071cd7b0b4074084192ffb02ea84dfe1
++       val act = Act(t"Act I", (Scene(t"A heath", 1), Scene(t"Forres", 2)))
+
+@ 4 1 0 198c8964890bddc904e0f22094e5cda4
++       val act = Act(t"Act I", (Scene(t"A heath", 1), Scene(t"Forres", 2)))

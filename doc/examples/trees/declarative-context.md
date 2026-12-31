@@ -15,7 +15,7 @@ alternative Square
 
       val play = Scene
         ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+          (Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
       val lines = TreeDiagram.by[Scene](_.parts)(play).render(_.name)
 alternative Rounded
   highlight roundedTreeStyle  curved corners
@@ -26,7 +26,7 @@ alternative Rounded
 
       val play = Scene
         ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+          (Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
       val lines = TreeDiagram.by[Scene](_.parts)(play).render(_.name)
 alternative ASCII
   highlight asciiTreeStyle  nothing beyond ASCII
@@ -37,7 +37,7 @@ alternative ASCII
 
       val play = Scene
         ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+          (Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
       val lines = TreeDiagram.by[Scene](_.parts)(play).render(_.name)
 ##
 ```

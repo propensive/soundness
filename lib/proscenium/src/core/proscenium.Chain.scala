@@ -40,6 +40,13 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Chain)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Chain extends scala.caps.Pure:
+  // EXPERIMENT (`proscenium.Written`): a tuple where one of these is expected is one, and
+  // `()` is an empty one.
+  given written: [element, tuple <: NonEmptyTuple] => inscription.Written.ToChain[element, tuple] =
+    inscription.Written.ToChain()
+
+  given unwritten: inscription.Written.NoChain = inscription.Written.NoChain()
+
   // Element by element, in order, as `List` is; comparing forces both chains as far as they
   // agree, so two infinite chains which agree never finish comparing.
   given discernible: [element] => (element: Aggregate.Part[element])
