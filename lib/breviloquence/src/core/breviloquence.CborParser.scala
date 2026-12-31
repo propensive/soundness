@@ -405,18 +405,16 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     ( using Tactic[Cbor.Error] )
   :   String =
 
-    import java.nio.charset.StandardCharsets.UTF_8
-
     // `String` never fails on malformed UTF-8: it substitutes U+FFFD. So the strict decoder,
-    // which reports it, runs whenever U+FFFD appears, to tell a substitution from a genuine one.
-    val text = new String(source, start, length, UTF_8)
+    // which stops at it, runs whenever U+FFFD appears, to tell a substitution from a genuine one.
+    val text = Strings.utf8(source, start, length)
 
     if text.indexOf('\uFFFD') < 0 then text else
-      val decoder = UTF_8.nn.newDecoder().nn
+      val chars = new scala.Array[Char](length)
+      val step = Transcoding.decodeUtf8(source, start, start + length, chars, 0, length, true)
 
-      try Universal.toString(decoder.decode(java.nio.ByteBuffer.wrap(source, start, length)).nn)
-      catch case _: java.nio.charset.CharacterCodingException =>
-        abort(Cbor.Error(Reason.InvalidUtf8(errorOffset)))
+      if step.status == Transcoding.Underflow then text
+      else abort(Cbor.Error(Reason.InvalidUtf8(errorOffset)))
 
   // IEEE 754 half precision (16-bit) → Double, per RFC 8949 §3.3.
   // Assembles the 64-bit pattern directly rather than going through

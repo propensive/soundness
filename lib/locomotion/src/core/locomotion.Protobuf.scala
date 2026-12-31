@@ -33,7 +33,6 @@
 package locomotion
 
 import java.lang as jl
-import java.nio.charset.StandardCharsets.UTF_8
 
 import scala.caps
 import scala.collection.Factory
@@ -627,7 +626,7 @@ object Protobuf extends Protobuf1:
   private def zigzag(value: Long): Long = (value << 1) ^ (value >> 63)
   private def unzigzag(value: Long): Long = (value >>> 1) ^ -(value & 1)
 
-  private def utf8(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)
+  private def utf8(text: Text): Data = Strings.utf8Bytes(text.s)
 
   given intEncodable: Int is Encodable in Protobuf =
     int => Wire(WireType.Varint, ProtobufPrinter.varintData(int.toLong))
@@ -676,7 +675,7 @@ object Protobuf extends Protobuf1:
       else jl.Float.intBitsToFloat(ProtobufParser.fixed32Of(protobuf.payload))
 
   given textDecodable: Text is Decodable in Protobuf =
-    protobuf => jl.String(Array.unsafeJvm(protobuf.payload), UTF_8).nn.tt
+    protobuf => Strings.utf8(Array.unsafeJvm(protobuf.payload)).tt
 
   given dataDecodable: Data is Decodable in Protobuf = _.payload
 

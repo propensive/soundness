@@ -115,14 +115,26 @@ object internal:
     // combinator lambda in a macro risks the `wildApprox` crash.
     def liftText(text: String): Term of Text = '{${Term(text)}.tt}
 
-    // A message is its texts and, between them, the messages substituted into it.
+    // A message is its texts and, between them, the messages substituted into it. The texts are
+    // written as one string, which `Message.joined` takes apart: a list of them made here is
+    // most of a kilobyte of JavaScript at every `m""`, and Soundness has thousands (#2815). A
+    // text which has a null character of its own, as only an escape can give it, cannot be
+    // joined to others by one, and is written in a list.
+    //
     // `Term.list` splices `List.from` inside the quote, not a conversion: the Factory
     // route mints a fresh capture in the *generated* code, which `Message`'s pure fields
     // then reject at every `m""` call site.
     def toMessage(texts: List[String], messages: List[Term of Message]): Term of Message =
-      val textsTerm: Term of List[Text] = Term.list[Text](texts.map(liftText))
+      val joined: Term of String = Term(List.iterator(texts).mkString("\u0000"))
 
-      '{Message($textsTerm, ${Term.list[Message](messages)})}
+      if texts.exists(_.indexOf('\u0000') >= 0) then
+        val textsTerm: Term of List[Text] = Term.list[Text](texts.map(liftText))
+        '{Message($textsTerm, ${Term.list[Message](messages)})}
+      else messages.absolve match
+        case Nil                    => '{Message.joined($joined)}
+        case one :: Nil             => '{Message.joined($joined, $one)}
+        case one :: two :: Nil      => '{Message.joined($joined, $one, $two)}
+        case _                      => '{Message.joined($joined, ${Term.list[Message](messages)})}
 
 
     def sequence(group: String, startIndex: Int, subListRef: Term of List[Message])

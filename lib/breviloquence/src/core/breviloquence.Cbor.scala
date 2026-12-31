@@ -32,8 +32,6 @@
                                                                                                   */
 package breviloquence
 
-import java.nio.charset.StandardCharsets
-
 import scala.caps
 import scala.collection as sc
 import scala.collection.mutable as scm
@@ -541,7 +539,7 @@ object Cbor extends Cbor1, Dynamic:
       9
 
     private[breviloquence] def text(out: (Producer.Bytes)^, value: String): Int =
-      bytes(out, Array.unsafeFrozen(value.getBytes(StandardCharsets.UTF_8).nn), 3)
+      bytes(out, Strings.utf8Bytes(value), 3)
 
     private[breviloquence] def bytes(out: (Producer.Bytes)^, value: Data, major: Int = 2): Int =
       val size = head(out, major, value.length.toLong)
@@ -630,8 +628,9 @@ object Cbor extends Cbor1, Dynamic:
               case '\n'                => "\\n"
               case '\r'                => "\\r"
               case '\t'                => "\\t"
-              case char if char < 0x20 => f"\\u${char.toInt}%04x"
-              case char                => char.tt.s
+              case char                =>
+                if char >= 0x20 then char.tt.s
+                else "\\u"+Integer.toHexString(char.toInt | 0x10000).nn.substring(1)
 
             builder.append(escaped.tt)
             index += 1
@@ -644,7 +643,7 @@ object Cbor extends Cbor1, Dynamic:
           var index = 0
 
           while index < bytes.length do
-            builder.append(f"${bytes(index) & 0xFF}%02x".tt)
+            builder.append(Integer.toHexString(bytes(index) & 0xff | 0x100).nn.substring(1).nn.tt)
             index += 1
 
           builder.append('\'')

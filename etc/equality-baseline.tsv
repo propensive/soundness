@@ -71,7 +71,7 @@ lib/murmuration/src/test/murmuration_test.scala	0	4	0	0	0	0	0	0	0
 lib/obligatory/src/json/obligatory.JsonRpc.scala	0	0	0	0	0	0	0	1	0
 lib/octogenarian/src/native/octogenarian.Store.scala	0	0	0	0	0	0	0	0	1
 lib/parasite/src/core/parasite.Lane.scala	0	0	0	0	0	0	0	0	2
-lib/parasite/src/core/parasite.Monitor.scala	0	0	0	0	0	0	0	0	3
+lib/parasite/src/core/parasite.Monitor.scala	0	0	0	0	0	2	0	0	3
 lib/parasite/src/core/parasite.Promise.scala	0	0	0	0	0	0	0	0	1
 lib/parasite/src/test/parasite_test.scala	0	0	0	0	0	1	0	0	1
 lib/phalanx/src/core-jvm/phalanx.Vectors.scala	0	0	0	0	0	0	0	0	2

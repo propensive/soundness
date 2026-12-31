@@ -32,8 +32,6 @@
                                                                                                   */
 package stratiform
 
-import java.nio.charset.StandardCharsets
-
 import scala.caps
 import scala.collection.Factory
 import scala.collection.immutable.Vector
@@ -2787,7 +2785,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               l.forall { ch => ch.isLetterOrDigit && ch <= 'z' || ch == '-' } &&
               !l.startsWith("-") && !l.endsWith("-")
 
-          domain.nonEmpty && domain.split("\\.", -1).nn.forall: l => label(l.nn)
+          domain.nonEmpty && pieces(domain)(_ == '.').all(label)
 
         def nameValid(name: String): Boolean =
           def kebab(segment: String): Boolean =
@@ -2795,7 +2793,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               segment.forall { ch => ch.isLower || ch.isDigit || ch == '-' } &&
               !segment.endsWith("-") && !segment.contains("--")
 
-          name.nonEmpty && name.split("[/.]", -1).nn.forall: segment => kebab(segment.nn)
+          name.nonEmpty && pieces(name)(char => char == '/' || char == '.').all(kebab)
 
         def natural(part: String): Boolean =
           part.nonEmpty && part.forall(_.isDigit) && (part == "0" || !part.startsWith("0"))
@@ -2806,8 +2804,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
         def selectorOf(selector: String): Optional[Selector] =
           if selector.isEmpty then Unset
           else if selector.charAt(0).isDigit then
-            selector.split("\\.", -1).nn.map(_.nn) match
-              case scala.Array(major, minor, patch)
+            pieces(selector)(_ == '.') match
+              case major :: minor :: patch :: Nil
                 if natural(major) && natural(minor) && natural(patch) =>
                 Selector.Version(major.toInt, minor.toInt, patch.toInt)
 
@@ -2999,7 +2997,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         if t == null then
           val b = bytes.nn
-          val s = new String(b, byteOff, byteLen, java.nio.charset.StandardCharsets.UTF_8)
+          val s = Strings.utf8(b, byteOff, byteLen)
           _text = s
           s.tt
         else
@@ -3116,23 +3114,28 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     Tel(document, Optional(PositionIndex(buildIndex(document, records))), body)
 
+  // The pieces of a string between the characters which separate them, the empty ones among
+  // them, as `split` with a limit of -1 gives; but a `split` links `java.util.regex` into a
+  // Scala.js program (#2815).
+  private[stratiform] def pieces(string: String)(separator: Char => Boolean): List[String] =
+    val end = string.indexWhere(separator)
+    if end < 0 then List(string)
+    else string.substring(0, end).nn :: pieces(string.substring(end + 1).nn)(separator)
+
   // Parse `bytes` honouring the in-scope `Tracking` toggle (`parsing.trackPositions`).
   private[stratiform] def parseTracking(bytes: Data)(using PositionTracking): Tel raises Tel.Error =
-    summon[PositionTracking] match
-      case PositionTracking.On  => parseTracked(bytes)
-      case PositionTracking.Off => parse(bytes)
+    if summon[PositionTracking].enabled then parseTracked(bytes)
+    else parse(bytes)
 
   // The same, for a document read from a cursor as it arrives.
   private[stratiform] def parseTracking(cursor: Cursor[Data, ?]^)(using PositionTracking)
   :   (Tactic[Tel.Error]^) ?->{cursor} Tel =
 
-    summon[PositionTracking] match
-      case PositionTracking.On =>
-        val (document, triples) = Tel.Parser.parseTracked(cursor)
-        tracked(document, triples)
-
-      case PositionTracking.Off =>
-        Tel(Tel.Parser.parse(cursor))
+    if summon[PositionTracking].enabled then
+      val (document, triples) = Tel.Parser.parseTracked(cursor)
+      tracked(document, triples)
+    else
+      Tel(Tel.Parser.parse(cursor))
 
   // A byte stream as the parser's cursor, filled as the parser reaches the end of what it has:
   // the input is read as it arrives rather than gathered first. The parser counts lines itself,
@@ -3447,7 +3450,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         aggregable.accept(utf8(stream))
 
   private[stratiform] def utf8(text: Text): Data =
-    Array.unsafeFrozen(text.s.getBytes(StandardCharsets.UTF_8).nn)
+    Strings.utf8Bytes(text.s)
 
   // A stream of text as the UTF-8 which the parser reads, transcoded through the encoder duct
   // as it arrives. A non-consuming `accept` or `load` crosses to the duct as a neutral
@@ -3540,9 +3543,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     val parser = Tel.Parser.pool.take()
     parser.reset(cursor, Unset)
 
-    parser.spanTracking = tracking match
-      case PositionTracking.On  => true
-      case PositionTracking.Off => false
+    parser.spanTracking = tracking.enabled
 
     parser.directProlog()
     val reader: Tel.Reader^ = Tel.Reader(parser, tactic)
@@ -4330,7 +4331,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // (fresh per instance; one per thread via the pool).
   private[stratiform] final class Parser()
   extends caps.ExclusiveCapability, caps.Mutable, Cursor.Snapshot[Data, Byte]:
-    import java.nio.charset.StandardCharsets
     import scala.language.unsafeNulls
     import denominative.*
     import Tel.Error.Reason
@@ -5012,7 +5012,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       cursor.slice(start, endMk): (storage, off, len) =>
         val arr = Universal.cast[scala.Array[Byte]](storage)
-        if len <= 0 then "" else new String(arr, off, len, StandardCharsets.UTF_8)
+        if len <= 0 then "" else Strings.utf8(arr, off, len)
 
     // Rewind to a held mark — the bail of a speculative fast scan (the
     // `directEntrySubstance` idiom).
@@ -5813,7 +5813,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       val parts: Buffer[String]^ = Buffer()
       val offsets: Buffer[Int]^ = Buffer()
-      val text = content.replaceAll(" +$", "")
+      val text = content.substring(0, content.lastIndexWhere(_ != ' ') + 1).nn
       val trailing = content.length - text.length
 
       if trailing > 0
@@ -5824,7 +5824,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       var offset = 0
       var run = 0
 
-      text.split(" ", -1).foreach: piece =>
+      List.iterator(pieces(text)(_ == ' ')).foreach: piece =>
         if piece.isEmpty then run += 1 else
           if run > 0
           then recoverAt(Reason.PragmaHardSpace, line, indent + offset - run, run + 1)(())
@@ -6840,7 +6840,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           done = true
 
-      Tel.Atom.Source(new String(sourceBytes, 0, sourceLength, StandardCharsets.UTF_8).tt)
+      Tel.Atom.Source(Strings.utf8(sourceBytes, 0, sourceLength).tt)
 
     // ── Literal atom ─────────────────────────────────────────────────────────
 
@@ -7041,7 +7041,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                     // error, byte-for-byte with the AST path. The happy path
                     // allocates no `String`.
                     if !directPrimaryOk then
-                      directPrimaryText = new String(atomArena, off, len, StandardCharsets.UTF_8)
+                      directPrimaryText = Strings.utf8(atomArena, off, len)
 
                   case PrimaryInt =>
                     // As `PrimaryLong`, but an out-of-`Int`-range (yet valid Long)
@@ -7052,7 +7052,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                         directPrimaryLongVal >= Int.MinValue && directPrimaryLongVal <= Int.MaxValue
 
                     if !directPrimaryOk then
-                      directPrimaryText = new String(atomArena, off, len, StandardCharsets.UTF_8)
+                      directPrimaryText = Strings.utf8(atomArena, off, len)
 
                   case PrimaryBoolean =>
                     if len == 4 && atomArena(off) == 't'.toByte &&
@@ -7065,10 +7065,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
                     then { directPrimaryBoolVal = false; directPrimaryOk = true }
                     else
                       directPrimaryOk = false
-                      directPrimaryText = new String(atomArena, off, len, StandardCharsets.UTF_8)
+                      directPrimaryText = Strings.utf8(atomArena, off, len)
 
                   case _ =>
-                    directPrimaryText = new String(atomArena, off, len, StandardCharsets.UTF_8)
+                    directPrimaryText = Strings.utf8(atomArena, off, len)
             else
               pushAtom(Tel.Atom.Inline.fromArena(atomArena, off, len, precedingSpaces))
 

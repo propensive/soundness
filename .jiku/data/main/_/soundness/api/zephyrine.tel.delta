@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 02fdda3499d9d15b0a1f87e4c30c042a
++       `On` or `Off`, which `#enabled` tells apart. The companion's `.default` is `Off`, so the generic `read`/`load` entry
+
+@ 1 0 0 168f07c171e3b50c193ba0ae5f518f43
++   entry .On   the parsers record source positions
++   entry .Off   the parsers record none
++   entry .discernible   a setting is equal to itself alone
++   entry #enabled   whether source positions are recorded

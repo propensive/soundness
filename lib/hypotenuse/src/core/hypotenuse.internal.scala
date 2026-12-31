@@ -46,6 +46,12 @@ import prepositional.*
 import symbolism.*
 
 object internal:
+  // Digits written out to a fixed width. `String.format` would do it, but its formatter links
+  // `java.util.regex` and `java.math` into a Scala.js program (#2815).
+  @tailrec
+  private[hypotenuse] def padded(digits: String, width: Int): Text =
+    if digits.length >= width then digits.tt else padded("0"+digits, width)
+
   type Bits[bits <: 8 | 16 | 32 | 64] <: B8 | B16 | B32 | B64 = bits match
     case 8  => B8
     case 16 => B16
@@ -1276,10 +1282,10 @@ object internal:
     inline def reverse: B8 = (JInt.reverse(bitmap.toInt) >>> 24).toByte
 
     @targetName("hexB8")
-    inline def hex: Text = String.format("%02x", bitmap).nn.tt
+    inline def hex: Text = padded(JInt.toHexString(bitmap.toInt & 0xff).nn, 2)
 
     @targetName("octalB8")
-    inline def octal: Text = String.format("%03o", bitmap).nn.tt
+    inline def octal: Text = padded(JInt.toOctalString(bitmap.toInt & 0xff).nn, 3)
 
     inline def apply(inline bit: Int): Boolean = ((bitmap >> bit) & 1) == 1
 
@@ -1372,10 +1378,10 @@ object internal:
     def bytes: Array[Byte]^{} = Array[Byte]((bitmap >> 8).toByte, bitmap.toByte)
 
     @targetName("hexB16")
-    inline def hex: Text = String.format("%04x", bitmap).nn.tt
+    inline def hex: Text = padded(JInt.toHexString(bitmap.toInt & 0xffff).nn, 4)
 
     @targetName("octalB16")
-    inline def octal: Text = String.format("%06o", bitmap).nn.tt
+    inline def octal: Text = padded(JInt.toOctalString(bitmap.toInt & 0xffff).nn, 6)
 
     @targetName("binaryB16")
     def binary: Text =
@@ -1468,10 +1474,10 @@ object internal:
         ( (bitmap >> 24).toByte, (bitmap >> 16).toByte, (bitmap >> 8).toByte, bitmap.toByte )
 
     @targetName("hexB32")
-    inline def hex: Text = String.format("%08x", bitmap).nn.tt
+    inline def hex: Text = padded(JInt.toHexString(bitmap.toInt).nn, 8)
 
     @targetName("octalB32")
-    inline def octal: Text = String.format("%011o", bitmap).nn.tt
+    inline def octal: Text = padded(JInt.toOctalString(bitmap.toInt).nn, 11)
 
     @targetName("binaryB32")
     def binary: Text =
@@ -1571,10 +1577,10 @@ object internal:
           bitmap.toByte )
 
     @targetName("hexB64")
-    inline def hex: Text = String.format("%016x", bitmap).nn.tt
+    inline def hex: Text = padded(JLong.toHexString(bitmap).nn, 16)
 
     @targetName("octalB64")
-    inline def octal: Text = String.format("%022o", bitmap).nn.tt
+    inline def octal: Text = padded(JLong.toOctalString(bitmap).nn, 22)
 
     @targetName("binaryB64")
     def binary: Text =

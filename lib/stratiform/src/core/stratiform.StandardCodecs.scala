@@ -32,8 +32,6 @@
                                                                                                   */
 package stratiform
 
-import java.math.BigInteger
-
 import scala.language.unsafeNulls
 
 import anticipation.*
@@ -94,40 +92,59 @@ private[stratiform] object StandardCodecs:
   private def natural(string: String): Boolean =
     string == "0" || !string.isEmpty && !string.startsWith("0") && string.forall(digit)
 
+  // The word whose unsigned value a natural number's digits give, if 64 bits hold it. No more
+  // than twenty digits are ever read.
+  private def word(digits: String): Optional[Long] =
+    def recur(index: Int, value: Long): Optional[Long] =
+      if index == digits.length then value else
+        val digit = digits(index) - '0'
+        val order = java.lang.Long.compareUnsigned(value, Tenth)
+        if order > 0 || order == 0 && digit > 5 then Unset else recur(index + 1, value*10 + digit)
+
+    recur(0, 0L)
+
+  // A tenth of the greatest 64-bit natural number, 18446744073709551615, rounded down.
+  private inline val Tenth = 1844674407370955161L
+
   // §4 and §5: an integer of `width` bytes, big-endian, a signed one offset by half its range
-  // so that the negative values sort below the others.
+  // so that the negative values sort below the others. The arithmetic is of 64-bit words, which
+  // are read as unsigned: a `BigInteger` would link `java.math` into every Scala.js program
+  // which reads TEL (#2815).
   private class Whole(width: Int, signed: Boolean) extends Tel.Codec:
     private val bits: Int = 8*width
-    private val modulus: BigInteger = BigInteger.ONE.shiftLeft(bits)
+    private val bias: Long = if signed then 1L << (bits - 1) else 0L
 
-    private val bias: BigInteger =
-      if signed then BigInteger.ONE.shiftLeft(bits - 1) else BigInteger.ZERO
+    // The greatest magnitude of a number which is not negative; a negative one's is one more.
+    private val greatest: Long = if signed then bias - 1 else -1L >>> (64 - bits)
 
     private val name: String = (if signed then "i" else "u")+bits
 
     def encode(text: Text): Encoded =
       val string = text.s
       val negative = signed && string.startsWith("-")
-      val magnitude = if negative then string.substring(1) else string
+      val magnitude = if negative then string.substring(1).nn else string
 
       // Twenty digits hold every 64-bit value, and bound the work done on a hostile text.
       if !natural(magnitude) || magnitude.length > 20 || negative && magnitude == "0"
       then Encoded.Invalid(t"the text is not a canonical $name integer")
       else
-        val value = BigInteger(string).add(bias)
+        val limit = if negative then bias else greatest
 
-        if value.signum < 0 || value.compareTo(modulus) >= 0
-        then Encoded.Invalid(t"the integer is out of range for $name")
-        else
-          Encoded.Bytes(bigEndian(value.longValue, width))
+        word(magnitude).let: value =>
+          if java.lang.Long.compareUnsigned(value, limit) > 0 then Unset
+          else Encoded.Bytes(bigEndian((if negative then -value else value) + bias, width)): Encoded
+
+        . or(Encoded.Invalid(t"the integer is out of range for $name"))
 
     def decode(bytes: Data): Decoded =
       if bytes.length != width then Decoded.Failure(t"$name is $width bytes, not ${bytes.length}")
       else
-        val value = bytes.fuse(BigInteger.ZERO):
-          state.shiftLeft(8).add(BigInteger.valueOf(next & 0xff))
+        val value = bytes.fuse(0L)((state << 8) | (next & 0xffL)) - bias
 
-        Decoded.Value(Universal.toString(value.subtract(bias)).tt)
+        val digits =
+          if signed then java.lang.Long.toString(value) else java.lang.Long.toUnsignedString(value)
+
+        Decoded.Value(digits.nn.tt)
 
   // §6: an IEEE 754 binary64, as its bit pattern with the sign bit inverted, and a negative
   // value's other bits inverted too, so that the bytes sort numerically.
@@ -200,26 +217,24 @@ private[stratiform] object StandardCodecs:
   // A platform may never render fewer than two digits (the JVM writes the least positive value
   // as `4.9E-324`, though `5e-324` denotes it too), so a pair of digits is not yet known to be
   // the shortest: if a single digit round-trips, it is, and of two which do, the closer to
-  // the value is chosen, and of two equally close, the even one. Rounding `9` up carries into
-  // the exponent.
+  // the value is chosen. Rounding `9` up carries into the exponent.
   private def shortest(value: Double, digits: String, n: Int): (String, Int) =
     if digits.length != 2 then (digits, n) else
-      val exact = java.math.BigDecimal(value)
       val low = Integer.parseInt(digits.substring(0, 1))
 
-      def candidate(digit: Int): Optional[(java.math.BigDecimal, (String, Int))] =
+      def candidate(digit: Int): Optional[(String, Int)] =
         val single: (String, Int) =
           if digit == 10 then ("1", n + 1) else (digit.tt.s, n)
 
         val text = single(0)+"e"+(single(1) - 1)
+        if java.lang.Double.parseDouble(text).coincides(value) then single else Unset
 
-        if !java.lang.Double.parseDouble(text).coincides(value) then Unset
-        else (java.math.BigDecimal(text).subtract(exact).abs, single)
-
-      candidate(low).lay(candidate(low + 1).lay((digits, n))(_(1))): lower =>
-        candidate(low + 1).lay(lower(1)): upper =>
-          val order = lower(0).compareTo(upper(0))
-          if order < 0 || order == 0 && low%2 == 0 then lower(1) else upper(1)
+      // Both round-trip only for the two least positive values, `4.9E-324` and `9.9E-324`: for
+      // any greater, the gap between two numbers of one digit is more than that between two
+      // `Double`s. The second digit, never a `5`, says which is the closer.
+      candidate(low).lay(candidate(low + 1).or((digits, n))): lower =>
+        candidate(low + 1).lay(lower): upper =>
+          if digits(1) < '5' then lower else upper
 
   private def hexadecimal(char: Char): Boolean = digit(char) || char >= 'a' && char <= 'f'
 

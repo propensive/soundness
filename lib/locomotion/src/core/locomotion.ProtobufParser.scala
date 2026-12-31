@@ -529,7 +529,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     if static && ProtobufParser.ascii(cells, start, start + length)
     then ProtobufParser.latin1(cells, start, length)
-    else java.lang.String(cells, start, length, java.nio.charset.StandardCharsets.UTF_8)
+    else Strings.utf8(cells, start, length)
 
   // ── The direct rim ─────────────────────────────────────────────────────
 

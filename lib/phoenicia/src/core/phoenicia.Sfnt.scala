@@ -32,8 +32,6 @@
                                                                                                   */
 package phoenicia
 
-import java.nio.charset.StandardCharsets
-
 import anticipation.*
 import contingency.*
 import gossamer.*
@@ -173,10 +171,9 @@ object Sfnt:
     sorted.indexed.each: (entry, index) =>
       val (tag, table) = entry
       val directory = 12 + index.n0*16
-      val tagBytes = tag.s.getBytes(StandardCharsets.US_ASCII).nn
+      val tagBytes = Strings.asciiBytes(tag.s)
 
-      (0 until 4).each: position => buffer(directory + position) = tagBytes(position)
-
+      buffer.place(tagBytes, 0, directory, 4)
       buffer.place(table, 0, offset, table.length)
       putU32(directory + 4, checksum(offset, table.length))
       putU32(directory + 8, offset.toLong)
@@ -221,7 +218,7 @@ trait Sfnt:
     Map.from:
       (0 until numTables).flatMap: n =>
         val start = 12 + n*16
-        val tableTag = String(Array.unsafeJvm(data), start, 4, StandardCharsets.US_ASCII).tt
+        val tableTag = Strings.ascii(Array.unsafeJvm(data), start, 4).tt
         val checksum = B32(data, start + 4)
         val offset = B32(data, start + 8).s32.int
         val length = B32(data, start + 12).s32.int
@@ -292,7 +289,7 @@ trait Sfnt:
 
       List.tabulate(count): index =>
         val record = list + 2 + index*6
-        String(Array.unsafeJvm(data), record, 4, StandardCharsets.US_ASCII).tt
+        Strings.ascii(Array.unsafeJvm(data), record, 4).tt
 
     (featureTags(Sfnt.Table.Otf.Gsub) + featureTags(Sfnt.Table.Otf.Gpos)).distinct.map:
       tag => Face.Feature(tag)
@@ -308,7 +305,7 @@ trait Sfnt:
 
       List.tabulate(axisCount): index =>
         val record = start + index*axisSize
-        val tag = String(Array.unsafeJvm(data), record, 4, StandardCharsets.US_ASCII).tt
+        val tag = Strings.ascii(Array.unsafeJvm(data), record, 4).tt
         val nameId = B16(data, record + 18).u16.int
         Axis(tag, fixed(record + 4), fixed(record + 8), fixed(record + 12), nameId)
 
@@ -440,7 +437,7 @@ trait Sfnt:
 
           case _ =>
             try String(bytes, start, length, "x-MacRoman").tt
-            catch case _: Exception => String(bytes, start, length, StandardCharsets.ISO_8859_1).tt
+            catch case _: Exception => Strings.latin1(bytes, start, length).tt
 
     lazy val records: Array[Record]^{} =
       Array.from:

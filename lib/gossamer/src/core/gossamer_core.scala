@@ -34,7 +34,6 @@ package gossamer
 
 import java.lang as jl
 import java.net.{URLEncoder, URLDecoder}
-import java.nio.charset.StandardCharsets
 import java.util.regex as jur
 
 import scala.compiletime
@@ -96,7 +95,7 @@ extension (module: Text.type)
     block(using builder)
     builder()
 
-  def ascii(bytes: Data): Text = new String(Array.unsafeJvm(bytes), StandardCharsets.US_ASCII).tt
+  def ascii(bytes: Data): Text = Strings.ascii(Array.unsafeJvm(bytes)).tt
 
   def fill(length: Int)(lambda: Int => Char): Text =
     val buffer = Array.scribe[Char](length): scribe =>
@@ -115,9 +114,9 @@ extension (context: StringContext)
   def t = SimpleTExtractor(context.parts.head.tt)
 
 extension (bytes: Data)
-  def utf8: Text = String(Array.unsafeJvm(bytes), StandardCharsets.UTF_8).tt
-  def utf16: Text = String(Array.unsafeJvm(bytes), StandardCharsets.UTF_16).tt
-  def ascii: Text = String(Array.unsafeJvm(bytes), StandardCharsets.US_ASCII).tt
+  def utf8: Text = Strings.utf8(Array.unsafeJvm(bytes)).tt
+  def utf16: Text = String(Array.unsafeJvm(bytes), java.nio.charset.StandardCharsets.UTF_16).tt
+  def ascii: Text = Strings.ascii(Array.unsafeJvm(bytes)).tt
 
   // Printable Unicode Encoding
   def pue: Text =

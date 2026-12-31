@@ -580,15 +580,12 @@ entry .LineSeparation   a line-ending policy: which of CR, LF, CRLF and LFCR end
       `Stream[Array[Text]^{}]` — a record stream with one `Text` per line — and translating
       line credit to character credit one for one. `delineate` is the same with the policy
       taken from scope. It needs a `Buffering`.
-  entry .asciiTransparent   whether a `0x0A` or `0x0D` byte in a charset can only be a line terminator
-      True for UTF-8, US-ASCII and ISO-8859-1, in which no multi-byte sequence contains those
-      bytes, so lines can be found before decoding. False for UTF-16 and the rest.
   entry .byteLines   the byte-level line duct for an ASCII-transparent encoding
-      `LineSeparation.byteLines(policy, charset)` builds a `Duct[Data, Array[Text]^{}]` which
+      `LineSeparation.byteLines(policy, encoding)` builds a `Duct[Data, Array[Text]^{}]` which
       finds terminators in the raw bytes and decodes each completed line in one fused call,
       with no separate decoding stage; a multi-byte character cut by a window boundary simply
       accumulates with the line. It is a method rather than a given, applied by `delineate`
-      once it has checked the encoding with `.asciiTransparent`, and must not be used with an
+      once it has checked the encoding with `Encoding#transparent`, and must not be used with an
       encoding that fails that check. Needs a `Buffering`.
   entry #newline   the sequence written as a line ending
   entry #cr   what a bare carriage return does when read

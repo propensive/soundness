@@ -4615,7 +4615,7 @@ object jslink extends ScalaJSModule, Fork:
 // takes the setting and drops it, and its `ScalaJSConfigModule.fullOptConfig` calls
 // `withMinify(true)` for every full link (so in Mill 1.1.5, and on its `main` at 1.4.1). Until
 // Mill passes it on, the census can only be read from `fastLinkJS`.
-object sizes extends Cross[SizeProgram]("bare", "message", "text", "parse", "umbrella")
+object sizes extends Cross[SizeProgram]("bare", "message", "text", "parse", "yaml", "tel", "tasks", "umbrella")
 
 trait SizeProgram extends ScalaJSModule, Fork, Cross.Module[String]:
   def program: String = crossValue
@@ -4639,6 +4639,9 @@ trait SizeProgram extends ScalaJSModule, Fork, Cross.Module[String]:
     case "message"  => Seq(fulminate.core.js)
     case "text"     => Seq(gossamer.core.js)
     case "parse"    => Seq(jacinta.core.js, gossamer.core.js)
+    case "yaml"     => Seq(ypsiloid.core.js, gossamer.core.js)
+    case "tel"      => Seq(stratiform.core.js, gossamer.core.js)
+    case "tasks"    => Seq(parasite.core.js, gossamer.core.js)
     case "umbrella" => Seq(soundness.js)
 
 // The Scala Native counterpart of `jslink`: `nativelink.binary` links a representative slice of the

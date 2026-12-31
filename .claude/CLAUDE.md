@@ -54,10 +54,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `String.replaceAll`, or a `split` or `matches` with a pattern, links the whole of
   `java.util.regex` (94 KB); naming a `java.nio.charset.Charset` links its codecs (160 KB); a
   standard-library `Vector` is 150 KB; and taking a tuple apart with `*:` at run time links every
-  class from `Tuple1` to `Tuple22` (120 KB). `python3 etc/check-stdlib-reach.py` (run by
-  `make build`) ratchets the first three kinds of call per file in the library cores against
-  `etc/stdlib-reach-baseline.tsv` (`regex`, `charset`, `bignum`): it is the queue of what is
-  left, where the link census is the measure of what matters.
+  class from `Tuple1` to `Tuple22` (120 KB). Passing varargs on as `xs*`, from a method which is
+  not `inline`, makes a `ListView` of them, which is a standard-library `LinearSeq` and links
+  `LazyList` (90 KB); so does whatever else asks a `List` for its `.stdlib`, and matching the
+  result of one may add `Vector` and `HashMap` (400 KB in all).
+  `python3 etc/check-stdlib-reach.py` (run by `make build`) ratchets these kinds of call per
+  file in the library cores against `etc/stdlib-reach-baseline.tsv` (`regex`, `charset`,
+  `bignum`, `format` and `trie`): it is the queue of what is left, where the link census is the
+  measure of what matters.
 
 ## Platform tests
 

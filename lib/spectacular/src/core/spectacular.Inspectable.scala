@@ -399,7 +399,7 @@ object Inspectable extends Inspectable2:
     case char =>
       if char < 128 && char >= 32
       then char.tt
-      else String.format("\\u%04x", Integer.valueOf(char.toInt)).nn.tt
+      else ("\\u"+Integer.toHexString(char.toInt | 0x10000).nn.substring(1)).tt
 
   // The collection instances below retain their by-name element instance, which shares each
   // instance's given-resolution lifetime. The by-name is declared pure (`->`), as an instance

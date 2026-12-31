@@ -83,3 +83,81 @@ object JvmTests extends Suite("typeclasses-jvm", m"Anticipation tests against th
       test(m"The least doubles are written as the JDK writes them"):
         failures(0L, 0x10000L, 1L)(double(_))
       . assert(_ == 0)
+
+    // `Transcoding` is what Scala.js and Scala Native read and write text with, and every platform
+    // compiles it, so here it is held to the JDK's own character sets: over all the sequences of
+    // bytes which lead with each byte, a great many of the bytes at the edges of UTF-8's ranges,
+    // and of the characters at the edges of the surrogates'.
+    suite(m"Text transcoded as the JDK transcodes it"):
+      import java.nio.charset.StandardCharsets
+
+      def edges: scala.Array[Int] =
+        scala.Array(0x00, 0x41, 0x7f, 0x80, 0x8f, 0x90, 0x9f, 0xa0, 0xbf, 0xc0, 0xc1, 0xc2, 0xdf,
+          0xe0, 0xe1, 0xec, 0xed, 0xee, 0xef, 0xf0, 0xf1, 0xf3, 0xf4, 0xf5, 0xf8, 0xff)
+
+      def units: scala.Array[Int] =
+        scala.Array(0x00, 0x41, 0x7f, 0x80, 0xff, 0x100, 0x7ff, 0x800, 0xd7ff, 0xd800, 0xdbff,
+          0xdc00, 0xdfff, 0xe000, 0xfffd, 0xffff)
+
+      // The number of the `count` sequences, each of up to `size` elements of `choices`, which
+      // fail a check. They are the same sequences on every run.
+      def fuzz(choices: scala.Array[Int], size: Int, count: Int)(check: scala.Array[Int] => Boolean)
+      :   Int =
+
+        val random = java.util.Random(2815)
+        var failures = 0
+
+        (0 until count).each: _ =>
+          val sequence =
+            scala.Array.fill(random.nextInt(size + 1))(choices(random.nextInt(choices.length)))
+
+          if !check(sequence) then failures += 1
+
+        failures
+
+      def same(left: Data, right: scala.Array[Byte]): Boolean =
+        java.util.Arrays.equals(Array.unsafeJvm(left), right)
+
+      def utf8(ints: scala.Array[Int]): Boolean =
+        val bytes = ints.map(_.toByte)
+        val expected = new String(bytes, StandardCharsets.UTF_8).tt
+        Transcoding.utf8(bytes, 0, bytes.length).tt == expected
+
+      test(m"Every sequence of three bytes from the edges is decoded as UTF-8"):
+        var failures = 0
+
+        edges.foreach: first =>
+          edges.foreach: second =>
+            edges.foreach: third =>
+              edges.foreach: fourth =>
+                if !utf8(scala.Array(first, second, third, fourth)) then failures += 1
+
+        failures
+      . assert(_ == 0)
+
+      test(m"Longer sequences of bytes are decoded as UTF-8"):
+        fuzz(edges, 24, 200000)(utf8(_))
+      . assert(_ == 0)
+
+      test(m"Bytes are decoded as ASCII and as ISO-8859-1"):
+        fuzz(edges, 24, 20000): ints =>
+          val bytes = ints.map(_.toByte)
+          val ascii = new String(bytes, StandardCharsets.US_ASCII).tt
+          val latin = new String(bytes, StandardCharsets.ISO_8859_1).tt
+
+          Transcoding.byte(bytes, 0, bytes.length, 0x7f).tt == ascii &&
+            Transcoding.byte(bytes, 0, bytes.length, 0xff).tt == latin
+      . assert(_ == 0)
+
+      test(m"Characters are encoded as UTF-8, as ASCII and as ISO-8859-1"):
+        fuzz(units, 12, 200000): ints =>
+          val string = new String(ints.map(_.toChar))
+
+          same(Transcoding.utf8Bytes(string), string.getBytes(StandardCharsets.UTF_8).nn) &&
+            same
+              ( Transcoding.byteBytes(string, 0x7f),
+                string.getBytes(StandardCharsets.US_ASCII).nn ) &&
+            same
+              ( Transcoding.byteBytes(string, 0xff),
+                string.getBytes(StandardCharsets.ISO_8859_1).nn )
+      . assert(_ == 0)

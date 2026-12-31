@@ -1496,6 +1496,63 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
         0xf0.toByte, 0x9f.toByte, 0x8e.toByte, 0x89.toByte, 'e'.toByte,  // valid 🎉
         0xc3.toByte)                                                      // truncated at end
 
+      // `Transduction` has the ducts of the platforms which do without the JDK's character sets.
+      // They are run here in fragments and windows of every small size, and on the JVM the
+      // whole-value decoder and encoder they are held to are the JDK's.
+      test(m"the portable decoder duct agrees with whole-value decoding"):
+        import textSanitizers.substituteSanitizer
+        val charset: Charset = charsets.utf8Charset
+        val whole = exotic.in[Data].stdlib ++ malformed.stdlib ++ exotic.in[Data].stdlib
+        val expected = charset.decoded(Array.from(whole))
+
+        (1 to 7).flatMap: chunk =>
+          (2 to 6).map: credit =>
+            val chunks = whole.grouped(chunk).map(block => Array.from(block)).to(scala.List)
+            val source = Iterator.from(chunks.iterator).stream
+            val stream = source.viaDuct(Transduction.decoder(charset))
+            val builder = StringBuilder()
+
+            def recur(stream: (Stream[Text] over Credit)^): Unit =
+              stream.refill(Credit(credit)) match
+                case count: Int =>
+                  val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
+                  builder.append(String(window, stream.start, count))
+                  stream.skip(count)
+                  recur(stream)
+
+                case _ => ()
+
+            recur(stream)
+            Universal.toString(builder).tt == expected
+
+        . forall(identity(_))
+      . assert(icu || _)
+
+      test(m"the portable encoder duct agrees with whole-value encoding"):
+        val lone = String(scala.Array('a', 0xd83c.toChar, 'b', 0xdf89.toChar, 0xd83c.toChar)).tt
+        val whole = t"$exotic$lone"
+        val expected = codepages.utf8Codepage.encoded(whole)
+
+        (1 to 7).forall: chunk =>
+          val chunks = whole.s.grouped(chunk).map(_.tt).to(scala.List)
+          val codepage: Codepage = codepages.utf8Codepage
+          val stream = Iterator.from(chunks.iterator).stream.viaDuct(Transduction.encoder(codepage))
+          val out = java.io.ByteArrayOutputStream()
+
+          def recur(stream: (Stream[Data] over Credit)^): Unit =
+            stream.refill(Credit(5)) match
+              case count: Int =>
+                val window = Universal.cast[scala.Array[Byte]](unsafely(stream.unsafeStorage))
+                out.write(window, stream.start, count)
+                stream.skip(count)
+                recur(stream)
+
+              case _ => ()
+
+          recur(stream)
+          java.util.Arrays.equals(out.toByteArray, Array.unsafeJvm(expected))
+      . assert(_ == true)
+
       test(m"char decoder duct sanitizes malformed input like whole-value decoding"):
         val stream = malformed.stream.via(summon[Charset])
         val builder = StringBuilder()

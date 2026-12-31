@@ -793,7 +793,7 @@ entry .lineation   the line-tracking policies, each a given to import by name
 
 entry .PositionTracking   the toggle, shared by every position-aware parser, for recording source positions
   detail
-      `On` or `Off`. The companion's `.default` is `Off`, so the generic `read`/`load` entry
+      `On` or `Off`, which `#enabled` tells apart. The companion's `.default` is `Off`, so the generic `read`/`load` entry
       points of jacinta, stratiform, xylophone, ypsiloid and honeycomb parse without tracking
       and pay no cost; `import parsing.trackPositions` overrides it with `On`, and the same
       `read` then yields a value which `locate` can resolve to a source position. (Named
@@ -802,6 +802,10 @@ entry .PositionTracking   the toggle, shared by every position-aware parser, for
   refer zephyrine.parsing
   refer zephyrine.Positionable
   entry .default   the companion default: `Off`
+  entry .On   the parsers record source positions
+  entry .Off   the parsers record none
+  entry .discernible   a setting is equal to itself alone
+  entry #enabled   whether source positions are recorded
 
 entry .parsing   the given which switches position tracking on, imported by name
   detail

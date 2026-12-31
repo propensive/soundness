@@ -32,8 +32,6 @@
                                                                                                   */
 package telekinesis
 
-import java.nio.charset.StandardCharsets
-
 import anticipation.*
 import contingency.*
 import distillate.*
@@ -689,7 +687,7 @@ class Hpack(maxTableSize: Int = 4096) extends scala.caps.ExclusiveCapability, sc
         val start = cursor
         cursor += length
 
-        if !huffman then String(source, start, length, StandardCharsets.UTF_8).tt else
+        if !huffman then Strings.utf8(source, start, length).tt else
           reserve(length*8/5 + 1)
           val count = Hpack.Huffman.decode(source, start, length, scratch)
 
@@ -697,7 +695,7 @@ class Hpack(maxTableSize: Int = 4096) extends scala.caps.ExclusiveCapability, sc
             fault = Reason.BadHuffman
             t""
           else
-            String(scratch, 0, count, StandardCharsets.UTF_8).tt
+            Strings.utf8(scratch, 0, count).tt
 
   // A literal field: its name from the table, unless `index` is zero and the name follows.
   private update def literal(source: scala.Array[Byte], end: Int, index: Int): Hpack.Entry =

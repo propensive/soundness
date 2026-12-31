@@ -1001,7 +1001,7 @@ object Motif:
     // Codepoints equivalent under simple case folding, grouped into orbits keyed by their folded
     // form. An orbit is not always a pair: `K`, `k` and the Kelvin sign all fold together, which
     // is why folding cannot be done by mapping each symbol up and down in isolation.
-    private lazy val foldOrbits: scala.collection.immutable.Map[Int, scala.Array[Int]] =
+    private lazy val foldOrbits: scala.List[scala.Array[Int]] =
       val groups = Registry[Int, scala.List[Int]]()
       var symbol = 0
 
@@ -1010,9 +1010,9 @@ object Motif:
         if folded != symbol then groups(folded) = symbol :: groups.fetch(folded, scala.Nil)
         symbol += 1
 
-      val orbits = scala.collection.immutable.Map.newBuilder[Int, scala.Array[Int]]
-      groups.each: (key, members) => orbits += key -> (key :: members).toArray
-      orbits.result()
+      var orbits: scala.List[scala.Array[Int]] = scala.Nil
+      groups.each: (key, members) => orbits = (key :: members).toArray :: orbits
+      orbits
 
   // A set of symbols, represented as a sorted, disjoint, non-adjacent list of inclusive
   // `lo :: hi :: …` bounds. Symbols are `Int`-encoded members of an ordered alphabet: Unicode
@@ -1068,7 +1068,7 @@ object Motif:
     def folded: Ranges =
       var result = this
 
-      Ranges.foldOrbits.foreach: (_, members) =>
+      Ranges.foldOrbits.foreach: members =>
         var index = 0
         var hit = false
 

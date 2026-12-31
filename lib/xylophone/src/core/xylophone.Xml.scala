@@ -2570,9 +2570,9 @@ object Xml extends Tag.Container
     val chunks =
       zephyrine.chain(adopted(stream))
 
-    val parser: XmlParser^ = tracking match
-      case PositionTracking.On  => XmlParser.fromChainTracked(chunks)
-      case PositionTracking.Off => XmlParser.fromChain(chunks)
+    val parser: XmlParser^ =
+      if tracking.enabled then XmlParser.fromChainTracked(chunks)
+      else XmlParser.fromChain(chunks)
 
     loaded(parser, tracking)
 
@@ -2584,9 +2584,9 @@ object Xml extends Tag.Container
     // The non-consume `load` crosses to the consuming cursor as a neutral reference.
     val bytes = adopted(stream)
 
-    val parser: XmlParser^ = tracking match
-      case PositionTracking.On  => XmlParser.fromStreamTracked(bytes)
-      case PositionTracking.Off => XmlParser.fromStream(bytes)
+    val parser: XmlParser^ =
+      if tracking.enabled then XmlParser.fromStreamTracked(bytes)
+      else XmlParser.fromStream(bytes)
 
     loaded(parser, tracking)
 
@@ -2596,14 +2596,15 @@ object Xml extends Tag.Container
     ( using Tactic[Parse.Error] )
   :   Document[Xml] =
 
-    val parsed = parser.parseXml(keepHeader = true)
+    val parsed =
+      if tracking.enabled then parser.parseXmlLocated(keepHeader = true)
+      else parser.parseXml(keepHeader = true)
 
-    val positionIndex: Optional[PositionIndex] = tracking match
-      case PositionTracking.On =>
+    val positionIndex: Optional[PositionIndex] =
+      if tracking.enabled then
         val index = parser.rootIndex
         PositionIndex(if index == null then Array.empty[Int] else index)
-
-      case PositionTracking.Off =>
+      else
         Unset
 
     def withIndex(header: Header): Header = header.copy(positionIndex = positionIndex)
@@ -3283,8 +3284,6 @@ object Xml extends Tag.Container
     private[xylophone] val DashRepl:     Long = Words.replicate('-')
     private[xylophone] val QuestionRepl: Long = Words.replicate('?')
 
-    private val Utf8Charset: java.nio.charset.Charset = java.nio.charset.StandardCharsets.UTF_8.nn
-
     // Text input reaches the byte parser encoded as UTF-8 by `getBytes` (the JDK's intrinsified
     // encoder): a whole `Text` in one call, a chain of chunks one chunk at a time, lazily. A
     // surrogate pair split across two chunks is carried whole: a chunk ending in a high
@@ -3292,7 +3291,7 @@ object Xml extends Tag.Container
     // encoder, staging buffer and block are a fixed cost per parse that a small document
     // notices.)
     private[xylophone] def utf8(text: BaseText): Data =
-      Array.unsafeFrozen(text.s.getBytes(Utf8Charset).nn)
+      Strings.utf8Bytes(text.s)
 
     private[xylophone] def utf8(chain: Chain[BaseText]^): Chain[Data]^{chain} =
       def encode(todo: Chain[BaseText]^{chain}, carry: String): Chain[Data]^{chain} =
@@ -4482,8 +4481,12 @@ object Xml extends Tag.Container
     private var headers: Boolean = false
 
     update def parseXml(keepHeader: Boolean)(using Tactic[Parse.Error]): Xml =
-      cursor.hold:
-        if tracking then parseXmlTracked0(keepHeader) else parseXml0(keepHeader)
+      cursor.hold(parseXml0(keepHeader))
+
+    // For a parser which is `tracking`. It is apart from `parseXml`, so that a program which
+    // records no positions does not link the methods which would.
+    update def parseXmlLocated(keepHeader: Boolean)(using Tactic[Parse.Error]): Xml =
+      cursor.hold(parseXmlTracked0(keepHeader))
 
     // Tracked variants of `readElement` / `readAttributes` / `readChildren`,
     // building a parallel `Array[Int]^{}` position index as they parse. The

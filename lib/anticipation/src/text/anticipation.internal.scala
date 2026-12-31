@@ -32,8 +32,6 @@
                                                                                                   */
 package anticipation
 
-import java.nio.charset.StandardCharsets
-
 import scala.caps
 import scala.compiletime.*
 import scala.reflect.*
@@ -74,7 +72,7 @@ object internal:
     def apply(chars: Array[Char]^{}): Text = make(String(Universal.cast[scala.Array[Char]](chars)))
 
     def apply(bytes: Array[Byte]^{}): Text =
-      make(String(Universal.cast[scala.Array[Byte]](bytes), StandardCharsets.US_ASCII))
+      make(Strings.ascii(Universal.cast[scala.Array[Byte]](bytes), 0, bytes.length))
 
     // The text of a primitive value, as the JVM writes it. For a `Double` or a `Float` that is the
     // shortest decimal which reads back as exactly the value: what a machine-readable format

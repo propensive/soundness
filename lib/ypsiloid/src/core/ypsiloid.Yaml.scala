@@ -1878,34 +1878,29 @@ object Yaml extends Yaml1, Dynamic:
 
   given decodable: (tactic: Tactic[Parse.Error], tracking: PositionTracking)
   =>  ( (Yaml is Decodable in Text)^{tactic} ) =
-    text => tracking match
-      case PositionTracking.On =>
+    text =>
+      if tracking.enabled then
         val (ast, ints) = Yaml.Parser.parseTracked(text)
         new Yaml(ast, Yaml.PositionIndex(ints))
-
-      case PositionTracking.Off =>
+      else
         Yaml(Yaml.Parser.parse(text))
 
   private[ypsiloid] def parseAll(input: Text)(using Tactic[Parse.Error], PositionTracking)
   :   List[Yaml] =
 
-    summon[PositionTracking] match
-      case PositionTracking.On =>
-        Yaml.Parser.parseAllTracked(input).map: (ast, ints) =>
-          new Yaml(ast, Yaml.PositionIndex(ints))
-
-      case PositionTracking.Off =>
-        Yaml.Parser.parseAll(input).map(Yaml(_))
+    if summon[PositionTracking].enabled then
+      Yaml.Parser.parseAllTracked(input).map: (ast, ints) =>
+        new Yaml(ast, Yaml.PositionIndex(ints))
+    else
+      Yaml.Parser.parseAll(input).map(Yaml(_))
 
   // Parse a whole in-memory document (the honest one-shot transcode path).
   private[ypsiloid] def fromText(text: Text)(using Tactic[Parse.Error], PositionTracking): Yaml =
-    summon[PositionTracking] match
-      case PositionTracking.On =>
-        val (ast, ints) = Yaml.Parser.parseTracked(text)
-        new Yaml(ast, Yaml.PositionIndex(ints))
-
-      case PositionTracking.Off =>
-        Yaml(Yaml.Parser.parse(text))
+    if summon[PositionTracking].enabled then
+      val (ast, ints) = Yaml.Parser.parseTracked(text)
+      new Yaml(ast, Yaml.PositionIndex(ints))
+    else
+      Yaml(Yaml.Parser.parse(text))
 
   // Parse a byte pull-endpoint under the ambient tracking mode: the parser's
   // cursor refills straight from the stream, so the input is never
@@ -1914,25 +1909,21 @@ object Yaml extends Yaml1, Dynamic:
     ( using Tactic[Parse.Error], PositionTracking, Buffering )
   :   Yaml =
 
-    summon[PositionTracking] match
-      case PositionTracking.On =>
-        val (ast, ints) = Yaml.Parser.parseTracked(stream)
-        new Yaml(ast, Yaml.PositionIndex(ints))
-
-      case PositionTracking.Off =>
-        Yaml(Yaml.Parser.parse(stream))
+    if summon[PositionTracking].enabled then
+      val (ast, ints) = Yaml.Parser.parseTracked(stream)
+      new Yaml(ast, Yaml.PositionIndex(ints))
+    else
+      Yaml(Yaml.Parser.parse(stream))
 
   private def fromStreamAll(consume stream: (Stream[Data] over Credit)^)
     ( using Tactic[Parse.Error], PositionTracking, Buffering )
   :   List[Yaml] =
 
-    summon[PositionTracking] match
-      case PositionTracking.On =>
-        Yaml.Parser.parseAllTracked(stream).map: (ast, ints) =>
-          new Yaml(ast, Yaml.PositionIndex(ints))
-
-      case PositionTracking.Off =>
-        Yaml.Parser.parseAll(stream).map(Yaml(_))
+    if summon[PositionTracking].enabled then
+      Yaml.Parser.parseAllTracked(stream).map: (ast, ints) =>
+        new Yaml(ast, Yaml.PositionIndex(ints))
+    else
+      Yaml.Parser.parseAll(stream).map(Yaml(_))
 
   // The parser is UTF-8-byte-based, so a character stream transcodes through
   // the UTF-8 encoder duct — windowed, not whole-document.
@@ -2102,7 +2093,7 @@ object Yaml extends Yaml1, Dynamic:
 
         try
           parser.resetStream(input)
-          val ast = parser.parse()
+          val ast = parser.parseLocated()
           // The index array is finished and never written again; assumed separate for the
           // wrap into the frozen form.
           (ast, parser.rootIndex.nn)
@@ -2135,7 +2126,7 @@ object Yaml extends Yaml1, Dynamic:
 
         try
           parser.resetText(input)
-          val ast = parser.parse()
+          val ast = parser.parseLocated()
           // The index array is finished and never written again; assumed separate for the
           // wrap into the frozen form.
           (ast, parser.rootIndex.nn)
@@ -2147,7 +2138,7 @@ object Yaml extends Yaml1, Dynamic:
 
         try
           parser.resetData(input)
-          val ast = parser.parse()
+          val ast = parser.parseLocated()
           // The index array is finished and never written again; assumed separate for the
           // wrap into the frozen form.
           (ast, parser.rootIndex.nn)
@@ -2380,7 +2371,7 @@ object Yaml extends Yaml1, Dynamic:
 
         cursor.slice(start, end): (storage, off, len) =>
           val arr = Universal.cast[scala.Array[Byte]](storage)
-          new String(arr, off, len, java.nio.charset.StandardCharsets.UTF_8)
+          Strings.utf8(arr, off, len)
 
     private update inline def holding[result](inline action: ->{caps.any, this} result): result =
       syncTo()
@@ -2435,7 +2426,14 @@ object Yaml extends Yaml1, Dynamic:
 
     // ── Top-level parse ─────────────────────────────────────────────────────
 
-    update def parse()(using Tactic[Parse.Error]): Yaml.Ast = holding:
+    // The two are apart, and not one which asks whether it is `tracking`, so that a program
+    // which records no positions does not link the methods which would.
+    update def parse()(using Tactic[Parse.Error]): Yaml.Ast = holding(document(false))
+    update def parseLocated()(using Tactic[Parse.Error]): Yaml.Ast = holding(document(true))
+
+    private inline update def document(inline located: Boolean)(using Tactic[Parse.Error])
+    :   Yaml.Ast =
+
       skipBom()
       skipBlankAndCommentLines()
       val sawDirectives = parseDirectivesIfAny()
@@ -2451,7 +2449,7 @@ object Yaml extends Yaml1, Dynamic:
       if !more || atDocumentBoundary then
         // Empty / boundary-only document — under tracking, emit a single
         // 4-int Null descriptor at the cursor's current position.
-        if tracking then
+        inline if located then
           val rootBuf = acquireIndexBuffer()
           emitNullHere(rootBuf)
           rootIndex = rootBuf.freeze
@@ -2462,7 +2460,7 @@ object Yaml extends Yaml1, Dynamic:
         val indent = consumeLeadingSpaces()
 
         if !more || atDocumentBoundary then
-          if tracking then
+          inline if located then
             val rootBuf = acquireIndexBuffer()
             emitNullHere(rootBuf)
             rootIndex = rootBuf.freeze
@@ -2471,7 +2469,7 @@ object Yaml extends Yaml1, Dynamic:
           Yaml.Ast.Null
         else
           val node =
-            if tracking then
+            inline if located then
               val rootBuf = acquireIndexBuffer()
               val n = parseNodeTracked(indent, rootBuf)
               rootIndex = rootBuf.freeze
@@ -2684,6 +2682,23 @@ object Yaml extends Yaml1, Dynamic:
       else
         false
 
+    // The next position in a directive's arguments, from `start`, of a character which is blank,
+    // or of one which is not; or the end. A pattern, for the words between them, would link
+    // `java.util.regex` into every Scala.js program which reads YAML, and matching upon a list
+    // of them would link the standard library's `Seq` (#2815).
+    private def boundary(text: String, start: Int, space: Boolean): Int =
+      val index = text.indexWhere(blank(_) == space, start)
+      if index < 0 then text.length else index
+
+    private def blank(char: Char): Boolean = char == ' ' || char >= '\t' && char <= '\r'
+    private def digit(char: Char): Boolean = char >= '0' && char <= '9'
+
+    private def versioned(word: String): Boolean =
+      val dot = word.indexOf('.')
+
+      dot > 0 && dot < word.length - 1 && word.substring(0, dot).nn.forall(digit) &&
+        word.substring(dot + 1).nn.forall(digit)
+
     // Parse any %-prefixed directive lines at the current position. Per
     // spec only `%YAML <version>` and `%TAG <handle> <prefix>` are
     // recognised; the YAML directive must appear at most once per
@@ -2696,11 +2711,11 @@ object Yaml extends Yaml1, Dynamic:
         advance() // %
         val nameStart = pos
         while more && peek != Space && peek != Tab && peek != Newline do advance()
-        val name = new String(cells, nameStart, pos - nameStart)
+        val name = Strings.utf8(cells, nameStart, pos - nameStart)
         while more && (peek == Space || peek == Tab) do advance()
         val argStart = pos
         while more && peek != Newline do advance()
-        val rawArgs = new String(cells, argStart, pos - argStart)
+        val rawArgs = Strings.utf8(cells, argStart, pos - argStart)
         val hashIdx = rawArgs.indexOf(" #")
 
         val argText =
@@ -2714,15 +2729,20 @@ object Yaml extends Yaml1, Dynamic:
             if sawYaml then errorAt(Issue.DuplicateYamlDirective)
             sawYaml = true
             if argText.isEmpty then errorAt(Issue.YamlDirectiveRequiresVersion)
-            val parts = Universal.cast[scala.Array[String]](argText.split("\\s+").nn)
-            if parts.length != 1 then errorAt(Issue.YamlDirectiveTooManyArguments)
 
-            if !parts(0).matches("\\d+\\.\\d+") then errorAt(Issue.YamlDirectiveInvalidVersion)
+            if boundary(argText, 0, true) < argText.length
+            then errorAt(Issue.YamlDirectiveTooManyArguments)
+
+            if !versioned(argText) then errorAt(Issue.YamlDirectiveInvalidVersion)
 
           case "TAG" =>
-            val parts = Universal.cast[scala.Array[String]](argText.split("\\s+").nn)
-            if parts.length != 2 then errorAt(Issue.TagDirectiveRequiresHandleAndPrefix)
-            tagHandles(parts(0)) = parts(1)
+            val end = boundary(argText, 0, true)
+            val prefix = boundary(argText, end, false)
+
+            if prefix == argText.length || boundary(argText, prefix, true) < argText.length
+            then errorAt(Issue.TagDirectiveRequiresHandleAndPrefix)
+
+            tagHandles(argText.substring(0, end).nn) = argText.substring(prefix).nn
 
           case _ => () // reserved/unknown directive — silently accept
 

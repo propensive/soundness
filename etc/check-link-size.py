@@ -24,7 +24,7 @@ inlines differently from one build to the next.
 
 import os, re, sys
 
-PROGRAMS = ['bare', 'message', 'text', 'parse', 'umbrella']
+PROGRAMS = ['bare', 'message', 'text', 'parse', 'yaml', 'tel', 'tasks', 'umbrella']
 BASELINE = 'etc/link-size-baseline.tsv'
 SLACK = 2048
 

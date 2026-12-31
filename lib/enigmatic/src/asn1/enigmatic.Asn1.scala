@@ -32,8 +32,6 @@
                                                                                                   */
 package enigmatic
 
-import java.nio.charset as jnc
-
 import scala.caps
 
 import anticipation.*
@@ -192,7 +190,7 @@ object Asn1:
 
   private def utf8(text: Text): Data =
     // [java-boundary] fresh array returned by the JDK, retained by nobody else
-    Array.unsafeFrozen(text.s.getBytes(jnc.StandardCharsets.UTF_8).nn)
+    Strings.utf8Bytes(text.s)
 
   private def identifier
     ( out: (Producer.Bytes)^, tagClass: Int, constructed: scala.Boolean, tag: Int )
@@ -490,7 +488,7 @@ object Asn1:
 
     private update def text(end: Int): Text =
       val size = end - offset
-      val result = new String(Array.unsafeJvm(data), offset, size, jnc.StandardCharsets.UTF_8)
+      val result = Strings.utf8(Array.unsafeJvm(data), offset, size)
       offset = end
 
       result.tt

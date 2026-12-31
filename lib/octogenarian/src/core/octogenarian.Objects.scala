@@ -48,8 +48,8 @@ import sortingAlgorithms.timsort
 private[octogenarian] object Objects:
   import Git.Error.Reason as Reason
 
-  def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("UTF-8").nn)
-  def text(data: Data): Text = String(Universal.cast[scala.Array[Byte]](data), "UTF-8").nn.tt
+  def bytes(text: Text): Data = Strings.utf8Bytes(text.s)
+  def text(data: Data): Text = Strings.utf8(Universal.cast[scala.Array[Byte]](data)).tt
 
   def parse(hash: Git.Hash, content: (Git.Object.Kind, Data))(using Tactic[Git.Error]): Git.Object =
     content match
@@ -128,7 +128,7 @@ private[octogenarian] object Objects:
       if from >= length || buffer.get(from) == byte then from else indexOf(byte, from + 1)
 
     def slice(from: Int, until: Int): Text =
-      String(array, from, until - from, "UTF-8").nn.tt
+      Strings.utf8(array, from, until - from).tt
 
     def recur(index: Int, entries: List[Git.Object.Tree.Entry]): List[Git.Object.Tree.Entry] =
       if index >= length then entries.reverse else

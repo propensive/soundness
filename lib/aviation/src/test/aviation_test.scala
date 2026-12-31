@@ -2889,6 +2889,14 @@ object Tests extends Suite("time", m"Aviation Tests"):
         capture(t"P".as[Timespan])
       . assert(_ == Timespan.Error(t"P"))
 
+      test(m"A duration's components must be in order, whole, and each given once"):
+        List
+          ( t"", t"PT", t"1D", t"P1", t"P1D2Y", t"P1Y1Y", t"P1.5D", t"PT1D", t"P1H", t"PT.5S",
+            t"PT1.S", t"PT1.5M", t"P-1D", t"P1D ", t"P1Y2M3DT4H5M6S7" )
+
+        . map: text => capture[Timespan.Error](text.as[Timespan]) == Timespan.Error(text)
+      . assert(_.all(_ == true))
+
       test(m"A dur literal parses a duration at compile time"):
         dur"P1Y2M3DT4H5M6S"
       . assert(_ == Timespan(years = 1, months = 2, days = 3, hours = 4, minutes = 5,
