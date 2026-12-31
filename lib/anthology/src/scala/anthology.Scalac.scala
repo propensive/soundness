@@ -277,7 +277,7 @@ object Scalac:
     def interactive(sources: Map[Text, Optional[Text]])
     :   Scalac.Interactive.Setup[version, universe] =
 
-      Scalac.Interactive.Setup(scalac, classpath, sources, Scalac.Interactive.unheard)
+      Scalac.Interactive.Setup(scalac, classpath, sources, Scalac.Interactive.unheard, false)
 
     // As `interactive`, for a session whose analysis has things to say which it was not asked
     // (`anthology.driver.Interactive#tell`): `heard` is given each of them, as bytes whose
@@ -288,7 +288,7 @@ object Scalac:
     def interactive(sources: Map[Text, Optional[Text]], heard: Data -> Unit)
     :   Scalac.Interactive.Setup[version, universe] =
 
-      Scalac.Interactive.Setup(scalac, classpath, sources, heard)
+      Scalac.Interactive.Setup(scalac, classpath, sources, heard, false)
 
   // ScalacSession → Scalac.Session
   object Session:
@@ -431,7 +431,14 @@ object Scalac:
       ( scalac:    Scalac[version, universe],
         classpath: LocalClasspath,
         sources:   Map[Text, Optional[Text]],
-        heard:     Data -> Unit )
+        heard:     Data -> Unit,
+        pickling:  Boolean ):
+
+      // The target of a session which also makes the TASTy of each source it types, for
+      // `Scalac.Interactive#tasty`: `scalac.on(classpath).interactive(sources).pickled.session`.
+      // A run of it goes on past the typer, as a compilation does, as far as its pickler, so it
+      // takes longer, and reports what those phases report as well.
+      def pickled: Setup[version, universe] = copy(pickling = true)
 
     // A named instance class, as `Scalac.Sessional` is.
     class Sessional[version <: Versions, universe <: Universe]
@@ -451,7 +458,8 @@ object Scalac:
             ( target.classpath(),
               emission.flags + target.scalac.commandLineArguments,
               target.sources,
-              target.heard )
+              target.heard,
+              target.pickling )
 
         try lambda(using session) finally session.shut()
 
@@ -475,7 +483,8 @@ object Scalac:
     ( classpath: Text,
       options:   List[Text],
       sources:   Map[Text, Optional[Text]],
-      heard:     Data -> Unit )
+      heard:     Data -> Unit,
+      pickling:  Boolean )
     ( using loggable: (Compiler.Event is Loggable)^,
             tactic:   Tactic[Compiler.Error],
             loading:  Loading )
@@ -486,8 +495,11 @@ object Scalac:
 
     Log.info(Compiler.Event.Running(arguments))
 
-    if !channel.open(arguments, sources.to[List].map(InteractiveChannel.Source(_, _)), heard)
-    then abort(Compiler.Error())
+    private val opened: Boolean =
+      channel.open
+        ( arguments, sources.to[List].map(InteractiveChannel.Source(_, _)), heard, pickling )
+
+    if !opened then abort(Compiler.Error())
 
     // What another thread holds to stop a run of this session.
     val canceller: Scalac.Interactive.Canceller = Scalac.Interactive.Canceller(channel)
@@ -514,6 +526,13 @@ object Scalac:
     // for a session whose compiler is loaded in layers (`Loading.layered`), and what it throws
     // is thrown through the call.
     update def analyse(request: Data): Data = channel.ask(request)
+
+    // The TASTy of the source `name` as it was last typed, by the binary name of each top-level
+    // class it defines, which is the name of the file a compilation would write it to: what
+    // the source defines, to be read without the compiler. It is nothing for a source no run
+    // has finished for, and empty for one whose run reported an error, or in a session which
+    // was not opened `pickled`. Like `analyse`, it waits for the session's thread.
+    update def tasty(name: Text): Optional[Map[Text, Data]] = channel.tasty(name)
 
     // The session's driver, whose methods give the compiler's own values: the typed tree of a
     // source, a text parsed, a tree typed at a place. It is of the classes Anthology is linked

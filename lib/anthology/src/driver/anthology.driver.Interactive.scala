@@ -46,7 +46,9 @@ import dotty.tools.dotc.core.Types.Type
 import dotty.tools.dotc.interactive as dtdn
 import dotty.tools.dotc.parsing.{Parser, Parsers, Scanners, Tokens}
 import dotty.tools.dotc.reporting.*
-import dotty.tools.dotc.transform.{CookComments, SetRootTree}
+import dotty.tools.dotc.transform.
+  { CheckInlineTraits, CookComments, Pickler, PostSpecializeInlineTraits, PostTyper, SetRootTree,
+    SpecializeInlineTraits, UnrollDefinitions }
 import dotty.tools.dotc.typer.TyperPhase
 import dotty.tools.dotc.util.{SourceFile, Spans}
 import dotty.tools.io as dtio
@@ -62,18 +64,22 @@ import dotty.tools.io as dtio
 //
 //     ["Version", []]                               -> the compiler's version
 //     ["Open", [[argument, ...], [source, ...]]]    -> whether the arguments were accepted
+//     ["Open", [[argument, ...], [source, ...], pickling]]
 //     ["Parse", [path, text]]                       -> [notice, ...]
 //     ["Type", [path, text]]                        -> an outcome
 //     ["Close", [path]]                             -> an outcome
 //     ["Cancel", []]                                -> whether a run was in progress
 //     ["Ask", [bytes]]                              -> bytes, from the analysis
 //     ["Post", [bytes]]                             -> true, at once
+//     ["Tasty", [path]]                             -> [[[class, bytes], ...]], or []
 //     ["Shut", []]                                  -> true
 //
 // where a source is `[path, [text]]` for a buffer, or `[path, []]` for a file to be read from
 // disk when it is wanted; an outcome is `["Finished", [[notice, ...]]]`, `["Cancelled", []]`, or
 // `["Failed", [message]]`, or for a source which was closed and not typed again
-// `["Closed", []]`; and a notice is what `Driver` sends as `Noticed`.
+// `["Closed", []]`; and a notice is what `Driver` sends as `Noticed`. `pickling` is whether the
+// session is to make the TASTy of what it types, which `Tasty` then answers for a source, and
+// answers nothing for one which no run has finished for.
 //
 // The function which is sent with `Open` is kept for as long as the session is open, and is
 // given, as bytes, whatever the analysis has to tell the tool which the tool did not ask
@@ -148,19 +154,36 @@ object Interactive:
         val unit = context.compilationUnit
         unit.untpdTree = function(unit.untpdTree, context)
 
+  // A run ends when the source is typed, unless the session is `pickling`: it then goes on as
+  // a whole compilation would, as far as the phase which makes TASTy, by those phases between
+  // which change what is pickled. The capture checker is not one of them, nor is anything
+  // which reports to a build tool. They are skipped, as they are in a compilation, for a
+  // source the typer reported an error in.
   private final class Engine
-    ( settings: List[String], sources: dtdn.CachedLogicalPackage, replacement: Replacement )
+    ( settings:    List[String],
+      sources:     dtdn.CachedLogicalPackage,
+      replacement: Replacement,
+      pickling:    Boolean )
   extends dtdn.InteractiveDriver(settings, sources, lazySourcePath = true):
 
     override protected def newCompiler(using Context): dtd.Compiler =
       new dtdn.InteractiveCompiler:
         override def phases: List[List[Phase]] =
-          List
-            ( List(new Parser),
-              List(new Replace(replacement)),
-              List(new TyperPhase),
-              List(new SetRootTree),
-              List(new CookComments) )
+          val frontend: List[List[Phase]] =
+            List(List(new Parser), List(new Replace(replacement)), List(new TyperPhase))
+
+          val pickler: List[List[Phase]] =
+            if !pickling then List(List(new SetRootTree)) else
+              List
+                ( List(new PostTyper),
+                  List(new UnrollDefinitions),
+                  List(new SetRootTree),
+                  List(new CheckInlineTraits),
+                  List(new SpecializeInlineTraits),
+                  List(new PostSpecializeInlineTraits),
+                  List(new Pickler) )
+
+          frontend ++ pickler ++ List(List(new CookComments))
 
     // The arguments, processed into a context of the given base: for the parser, which reads
     // the language features and the source version from it.
@@ -309,6 +332,20 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
       listener:  juf.Consumer[Array[Byte]] | Null )
   :   Boolean =
 
+    open(arguments, buffers, files, listener, false)
+
+  // As `open`, for a session which, if it is `pickling`, makes the TASTy of each source it
+  // types (`tasty`). A run of such a session does what a compilation does between its typer
+  // and its pickler, so the tree it keeps of a source is the tree as those phases left it, and
+  // it reports what they report.
+  def open
+    ( arguments: List[String],
+      buffers:   List[(String, String)],
+      files:     List[String],
+      listener:  juf.Consumer[Array[Byte]] | Null,
+      pickling:  Boolean )
+  :   Boolean =
+
     on: () =>
       val sources: List[dtio.AbstractFile] =
         buffers.map: (name, text) =>
@@ -322,7 +359,8 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
 
       // The sources' packages are asked for only by a compiler which is told to load its
       // source path by package, and not by directory.
-      val engine = new Engine("-Ylogical-package-loading" :: arguments, logical, replacement)
+      val engine =
+        new Engine("-Ylogical-package-loading" :: arguments, logical, replacement, pickling)
 
       // The parser's context is of a base of its own, and is given the same arguments.
       engine.configure(new ContextBase().initialCtx.fresh) match
@@ -355,6 +393,24 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
   def tree(name: String): tpd.Tree | Null =
     val unit = this.unit(name)
     if unit == null then null else unit.tpdTree
+
+  // The TASTy of the source `name`, as its last finished run typed it: that of each top-level
+  // class the source defines, by the class's binary name, in the order of the names. It is
+  // `null` for a source which no run has finished for, or which has been closed, and empty for
+  // one whose run reported an error, or whose session was not opened to pickle.
+  def tasty(name: String): List[(String, Array[Byte])] | Null =
+    on: () =>
+      val unit = this.unit(name)
+
+      if unit == null then null else
+        given Context = driver.currentCtx
+
+        // An object's TASTy is under the name of the class it would be the companion of.
+        unit.pickled.toList.map: (symbol, bytes) =>
+          val name = symbol.binaryClassName
+          (if symbol.is(dtd.core.Flags.Module) then name.stripSuffix("$") else name, bytes())
+
+        . sortBy(_(0))
 
   // Parses `text`, as the whole of a source, in the parser's own context: it may be called
   // from any thread, and while a run is in progress.
@@ -531,7 +587,9 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
         version
 
       case Array("Open", Array(arguments: Array[Object] @unchecked,
-          sources: Array[Object] @unchecked)) =>
+          sources: Array[Object] @unchecked, rest*)) =>
+
+        val pickling = rest.contains(java.lang.Boolean.TRUE)
 
         val buffers = sources.toList.collect:
           case Array(name: String, Array(text: String)) => (name, text)
@@ -542,7 +600,7 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
         val listener: juf.Consumer[Array[Byte]] | Null =
           if signal == null then null else message => { signal.apply(message); () }
 
-        java.lang.Boolean.valueOf(open(arguments.toList.map(text(_)), buffers, files, listener)).nn
+        java.lang.Boolean.valueOf(open(arguments.toList.map(text(_)), buffers, files, listener, pickling)).nn
 
       case Array("Parse", Array(name: String, text: String)) =>
         val parsed = parse(name, text)
@@ -579,6 +637,12 @@ extends juf.BiFunction[Object, juf.Function[Object, Object], Object]:
           case _ => throw IllegalStateException("anthology: the session has no analysis")
 
         java.lang.Boolean.TRUE.nn
+
+      case Array("Tasty", Array(name: String)) =>
+        val pickled = tasty(name)
+
+        if pickled == null then new Array[Object](0) else
+          Array[Object](pickled.map((name, bytes) => Array[Object](name, bytes)).toArray[Object])
 
       case Array("Shut", _) =>
         shut()

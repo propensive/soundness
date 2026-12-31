@@ -53,13 +53,14 @@ private[anthology] object InteractiveChannel:
 
   enum Request:
     case Version
-    case Open(arguments: List[Text], sources: List[Source])
+    case Open(arguments: List[Text], sources: List[Source], pickling: Boolean)
     case Parse(name: Text, text: Text)
     case Type(name: Text, text: Text)
     case Close(name: Text)
     case Cancel
     case Ask(request: Data)
     case Post(request: Data)
+    case Tasty(name: Text)
     case Shut
 
   type Function = juf.BiFunction[Object, juf.Function[Object, Object], Object]
@@ -113,7 +114,10 @@ private[anthology] class InteractiveChannel
   // Opens the session. The driver keeps what it is sent with the request for as long as the
   // session is open, and gives it whatever the analysis tells the tool, as bytes, on whichever
   // thread the analysis tells it from.
-  def open(arguments: List[Text], sources: List[Source], heard: Data -> Unit): Boolean =
+  def open
+    ( arguments: List[Text], sources: List[Source], heard: Data -> Unit, pickling: Boolean )
+  :   Boolean =
+
     val listener: juf.Function[Object, Object] =
       case message: scala.Array[Byte] =>
         heard(ScalacChannel.bytes(message))
@@ -123,7 +127,7 @@ private[anthology] class InteractiveChannel
         java.lang.Boolean.FALSE
 
     // The request is encoded as a `Request`, with its label, and not as the case it is.
-    val request: Request = Request.Open(arguments, sources)
+    val request: Request = Request.Open(arguments, sources, pickling)
     ScalacChannel.affirmed(function.apply(request.pojo, listener))
 
   def parse(name: Text, text: Text): List[Compiler.Notice] =
@@ -147,6 +151,24 @@ private[anthology] class InteractiveChannel
   def post(request: Data): Unit =
     send(Request.Post(request))
     ()
+
+  // The TASTy of a source as it was last typed, by the binary name of each top-level class it
+  // defines: nothing, for a source which no run has finished for.
+  def tasty(name: Text): Optional[Map[Text, Data]] = send(Request.Tasty(name)) match
+    case scala.Array(classes: scala.Array[Object] @unchecked) =>
+      Map.build: map =>
+        classes.foreach:
+          case scala.Array(name: String, bytes: scala.Array[Byte]) =>
+            map(name.tt) = ScalacChannel.bytes(bytes)
+
+          case _ =>
+            fault
+
+    case scala.Array() =>
+      Unset
+
+    case _ =>
+      fault
 
   def shut(): Unit =
     send(Request.Shut)

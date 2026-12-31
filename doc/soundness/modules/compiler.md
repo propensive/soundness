@@ -166,6 +166,22 @@ another thread reads it. A request which is not to be waited for is sent through
 `poster`, which like the `canceller` may be held by another thread: `post` returns at once,
 and what the analysis makes of the request, it tells `heard`.
 
+A run of a session ends when the source is typed. A session which is opened `pickled` goes on,
+as a compilation does, as far as the TASTy of what it typed, which is then had for a source by
+the binary name of each top-level class it defines:
+
+```scala
+compiler.on(classpath).interactive(play).pickled.session:
+  interaction.typecheck(t"fool.scala", fool)
+  interaction.tasty(t"fool.scala").let(_.at(t"Fool"))
+```
+
+It is what a compilation of the module would write to `Fool.tasty`, so what a source defines
+can be read from it, and compared with what it defined before the edit, without the compiler.
+There is nothing for a source which no run has finished for, and no class for one whose run
+reported an error. A class which extends an inline trait of the same module has the trait's
+members only once the session has typed the trait's source too.
+
 ### Universes
 
 A compilation emits one intermediate representation, and that choice decides which library

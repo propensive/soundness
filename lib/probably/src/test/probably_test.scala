@@ -150,11 +150,6 @@ object Tests extends Suite("testing", m"Probably Tests"):
           "-Zexplanation-givens",
           "-Zdiagnostic-givens" )
 
-    // `Run` is named first for the capture checker's sake: without a mention of the class in
-    // this unit, Proscala 1.13.0 fails to check the driver's construction, one of whose fields
-    // is a `Run` (`Cyclic reference involving class Run`).
-    val run: dotty.tools.dotc.Run | Null = null
-
     val driver =
       dotty.tools.dotc.interactive.InteractiveDriver
         ( options, dotty.tools.dotc.interactive.CachedLogicalPackage.none )
