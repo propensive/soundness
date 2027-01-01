@@ -167,7 +167,36 @@ object Gpu:
 
   object Call:
     def apply(source: Text): Call =
-      new Call(source, 0L, false, List(), List(), List(), 0, Int.MaxValue, List(), 0)
+      new Call(source, 0L, false, List(), List(), List(), 0, Int.MaxValue, List(), 0, List(), 0)
+
+  // How the parts of a reduction, each made of one stretch of a loop's positions, are made one:
+  // the numbers which `Call#reduction` takes. The parts are in the order of their stretches,
+  // which is the order a sum of floats or doubles is added in.
+  object Fold:
+    inline val Sum = 0
+    inline val FloatSum = 1
+    inline val DoubleSum = 2
+    inline val And = 3
+    inline val Or = 4
+    inline val Xor = 5
+    inline val Least = 6
+    inline val Greatest = 7
+    inline val Lowest = 8
+    inline val Highest = 9
+    inline val FloatLeast = 10
+    inline val FloatGreatest = 11
+    inline val DoubleLeast = 12
+    inline val DoubleGreatest = 13
+    inline val Tally = 14
+    inline val First = 15
+    inline val Last = 16
+
+  // What a loop's reductions came to. Each has a value, as the bits of a `Long`, and a count:
+  // of the elements a least or a greatest was taken of, of the elements which satisfied a
+  // condition, or the position which a search found, which is -1 if it found none.
+  final class Reduced private[phalanx] (slots: juca.AtomicLongArray):
+    def value(index: Int): Long = slots.get(index*2)
+    def count(index: Int): Long = slots.get(index*2 + 1)
 
   // One run of a loop, as the code which a `simt` loop is compiled into describes it before
   // it is run: the kernel's source, the buffers in the order of its lanes, and the operands
@@ -182,7 +211,9 @@ object Gpu:
       val buffers:  Int,
       val length:   Int,
       val operands: List[(Long, Int)],
-      val scalars:  Int ):
+      val scalars:  Int,
+      val folds:    List[Int],
+      val reduced:  Int ):
 
     // The next buffer, which the loop takes `stride` elements of at each position. Its
     // `role` says whether the loop reads the neighbors of its elements, which is 1, or
@@ -201,13 +232,21 @@ object Gpu:
           buffers + 1,
           Math.min(length, buffer.length/stride),
           operands,
-          scalars )
+          scalars,
+          folds,
+          reduced )
 
     // The next operand: the low `width` bytes of `bits`.
     def scalar(bits: Long, width: Int): Call =
       new Call
         ( source, context, apart, handles, neighbored, stored, buffers, length,
-          (bits, width) :: operands, scalars + 1 )
+          (bits, width) :: operands, scalars + 1, folds, reduced )
+
+    // The next reduction, and how its parts are made one: a member of `Fold`.
+    def reduction(fold: Int): Call =
+      new Call
+        ( source, context, apart, handles, neighbored, stored, buffers, length, operands,
+          scalars, fold :: folds, reduced + 1 )
 
     def separate: Boolean = !apart
 
@@ -226,6 +265,9 @@ object Gpu:
 
     // Puts the loop in the queue of the device which the first of its buffers is on.
     def run(first: Buffer[?]^): Unit = first.gpu.run(this)
+
+    // Runs a loop which reduces, on that device, and waits for what it comes to.
+    def reduce(first: Buffer[?]^): Reduced = first.gpu.reduce(this)
 
   // Lends a device for as long as `body` runs: the first GPU which OpenCL has, or, where it
   // has none, the first device of any kind. Every loop which was queued has run by the time
@@ -349,42 +391,181 @@ final class Gpu private[phalanx]
       kernels(_(source) = made)
       made
 
-  // Puts a loop in the queue. Its arguments are its buffers, then its operands, then the
-  // number of positions it has, which is as many as its shortest buffer gives.
-  private[phalanx] def run(call: Gpu.Call): Unit = Universal.synchronized(this):
+  // Gives a kernel the arguments every loop has: its buffers, then its operands, then the
+  // number of positions it has, which is as many as its shortest buffer gives. What is given
+  // back is the number of the argument after those.
+  private def prepare(kernel: Address, call: Gpu.Call): Int =
     if !call.separate then tactic.abort(Gpu.Error(Gpu.Error.Reason.Apart))
     if !call.disjoint then tactic.abort(Gpu.Error(Gpu.Error.Reason.Overlapping))
 
+    // Both lists have the last of their entries first.
+    @tailrec
+    def handles(rest: List[Address], index: Int): Unit = rest match
+      case head :: tail =>
+        cells.set(jlf.ValueLayout.JAVA_LONG, 16L, head.address)
+        check(t"clSetKernelArg", OpenCl.argument(kernel, index, 8L, cell(16L)))
+        handles(tail, index - 1)
+
+      case _ =>
+        ()
+
+    @tailrec
+    def operands(rest: List[(Long, Int)], index: Int): Unit = rest match
+      case (bits, width) :: tail =>
+        cells.set(jlf.ValueLayout.JAVA_LONG, 16L, bits)
+        check(t"clSetKernelArg", OpenCl.argument(kernel, index, width.toLong, cell(16L)))
+        operands(tail, index - 1)
+
+      case _ =>
+        ()
+
+    handles(call.handles, call.buffers - 1)
+    operands(call.operands, call.buffers + call.scalars - 1)
+    word(kernel, call.buffers + call.scalars, call.length)
+    call.buffers + call.scalars + 1
+
+  private def word(kernel: Address, index: Int, value: Int): Unit =
+    cells.set(jlf.ValueLayout.JAVA_INT, 16L, value)
+    check(t"clSetKernelArg", OpenCl.argument(kernel, index, 4L, cell(16L)))
+
+  private def enqueue(kernel: Address, size: Long): Unit =
+    cells.set(jlf.ValueLayout.JAVA_LONG, 24L, size)
+    check(t"clEnqueueNDRangeKernel", OpenCl.enqueue(queue, kernel, cell(24L)))
+
+  // Puts a loop in the queue.
+  private[phalanx] def run(call: Gpu.Call): Unit = Universal.synchronized(this):
     if call.length > 0 then
       val kernel: Address = this.kernel(call.source)
+      prepare(kernel, call)
+      enqueue(kernel, call.length.toLong)
 
-      // Both lists have the last of their entries first.
-      @tailrec
-      def handles(rest: List[Address], index: Int): Unit = rest match
-        case head :: tail =>
-          cells.set(jlf.ValueLayout.JAVA_LONG, 16L, head.address)
-          check(t"clSetKernelArg", OpenCl.argument(kernel, index, 8L, cell(16L)))
-          handles(tail, index - 1)
+  // Runs a loop which reduces, and waits for it. The positions are divided into stretches,
+  // each of which one thread of the device goes through in order, leaving what its reductions
+  // came to: a value and a count for each. Those parts are then made one here, in the order
+  // of their stretches. There are at most some thousands of them, whatever the length.
+  private[phalanx] def reduce(call: Gpu.Call): Gpu.Reduced = Universal.synchronized(this):
+    val stretch: Int = Math.max(64, (call.length + 8191)/8192)
+    val parts: Int = if call.length <= 0 then 0 else (call.length + stretch - 1)/stretch
+    val width: Long = call.reduced*16L
+    val slots: juca.AtomicLongArray = juca.AtomicLongArray(call.reduced*2)
 
-        case _ =>
-          ()
+    // What each reduction is before any part of it: nothing, for most; every bit, for `&`;
+    // and no position, for a search.
+    @tailrec
+    def begin(rest: List[Int], index: Int): Unit = rest match
+      case fold :: tail =>
+        if fold == Gpu.Fold.And then slots.set(index*2, -1L)
+        if fold == Gpu.Fold.First || fold == Gpu.Fold.Last then slots.set(index*2 + 1, -1L)
+        begin(tail, index - 1)
 
-      @tailrec
-      def operands(rest: List[(Long, Int)], index: Int): Unit = rest match
-        case (bits, width) :: tail =>
-          cells.set(jlf.ValueLayout.JAVA_LONG, 16L, bits)
-          check(t"clSetKernelArg", OpenCl.argument(kernel, index, width.toLong, cell(16L)))
-          operands(tail, index - 1)
+      case _ =>
+        ()
 
-        case _ =>
-          ()
+    begin(call.folds, call.reduced - 1)
 
-      handles(call.handles, call.buffers - 1)
-      operands(call.operands, call.buffers + call.scalars - 1)
-      cells.set(jlf.ValueLayout.JAVA_INT, 16L, call.length)
-      check(t"clSetKernelArg", OpenCl.argument(kernel, call.buffers + call.scalars, 4L, cell(16L)))
-      cells.set(jlf.ValueLayout.JAVA_LONG, 24L, call.length.toLong)
-      check(t"clEnqueueNDRangeKernel", OpenCl.enqueue(queue, kernel, cell(24L)))
+    if parts > 0 then
+      val scratch: jlf.Arena = jlf.Arena.ofConfined().nn
+
+      try
+        val size: Long = (parts*width + Gpu.Page - 1L)/Gpu.Page*Gpu.Page
+        val memory: jlf.MemorySegment = scratch.allocate(size, Gpu.Page).nn
+        val handle: Address = OpenCl.buffer(context, size, Address(memory.address), cell(0L))
+        check(t"clCreateBuffer", status)
+
+        try
+          val kernel: Address = this.kernel(call.source)
+          val next: Int = prepare(kernel, call)
+          word(kernel, next, stretch)
+          cells.set(jlf.ValueLayout.JAVA_LONG, 16L, handle.address)
+          check(t"clSetKernelArg", OpenCl.argument(kernel, next + 1, 8L, cell(16L)))
+          enqueue(kernel, parts.toLong)
+          val mapped: Address = OpenCl.map(queue, handle, size, cell(0L))
+          check(t"clEnqueueMapBuffer", status)
+
+          def value(part: Int, index: Int): Long =
+            memory.get(jlf.ValueLayout.JAVA_LONG, part*width + index*16L)
+
+          def count(part: Int, index: Int): Long =
+            memory.get(jlf.ValueLayout.JAVA_LONG, part*width + index*16L + 8L)
+
+          def float(bits: Long): Float = java.lang.Float.intBitsToFloat(bits.toInt)
+          def double(bits: Long): Double = java.lang.Double.longBitsToDouble(bits)
+          def floated(value: Float): Long = java.lang.Float.floatToRawIntBits(value).toLong
+          def doubled(value: Double): Long = java.lang.Double.doubleToRawLongBits(value)
+
+          // The least or the greatest of what was so far and a part, which is nothing if
+          // the part was of no elements.
+          def extreme(fold: Int, index: Int, part: Int): Unit =
+            val taken: Long = count(part, index)
+
+            if taken > 0L then
+              val held: Long = slots.get(index*2)
+              val next: Long = value(part, index)
+
+              val chosen: Long =
+                if slots.get(index*2 + 1) == 0L then next
+                else if fold == Gpu.Fold.Least then Math.min(held, next)
+                else if fold == Gpu.Fold.Greatest then Math.max(held, next)
+                else if fold == Gpu.Fold.Lowest
+                then (if java.lang.Long.compareUnsigned(held, next) <= 0 then held else next)
+                else if fold == Gpu.Fold.Highest
+                then (if java.lang.Long.compareUnsigned(held, next) >= 0 then held else next)
+                else if fold == Gpu.Fold.FloatLeast
+                then floated(Math.min(float(held), float(next)))
+                else if fold == Gpu.Fold.FloatGreatest
+                then floated(Math.max(float(held), float(next)))
+                else if fold == Gpu.Fold.DoubleLeast
+                then doubled(Math.min(double(held), double(next)))
+                else doubled(Math.max(double(held), double(next)))
+
+              slots.set(index*2, chosen)
+              slots.set(index*2 + 1, slots.get(index*2 + 1) + taken)
+
+          def combine(fold: Int, index: Int, part: Int): Unit =
+            val held: Long = slots.get(index*2)
+            val next: Long = value(part, index)
+
+            if fold == Gpu.Fold.Sum then slots.set(index*2, held + next)
+            else if fold == Gpu.Fold.FloatSum
+            then slots.set(index*2, floated(float(held) + float(next)))
+            else if fold == Gpu.Fold.DoubleSum
+            then slots.set(index*2, doubled(double(held) + double(next)))
+            else if fold == Gpu.Fold.And then slots.set(index*2, held & next)
+            else if fold == Gpu.Fold.Or then slots.set(index*2, held | next)
+            else if fold == Gpu.Fold.Xor then slots.set(index*2, held ^ next)
+            else if fold == Gpu.Fold.Tally
+            then slots.set(index*2 + 1, slots.get(index*2 + 1) + count(part, index))
+            else if fold == Gpu.Fold.First then
+              if slots.get(index*2 + 1) < 0L then slots.set(index*2 + 1, count(part, index))
+            else if fold == Gpu.Fold.Last then
+              if count(part, index) >= 0L then slots.set(index*2 + 1, count(part, index))
+            else
+              extreme(fold, index, part)
+
+          @tailrec
+          def each(rest: List[Int], index: Int, part: Int): Unit = rest match
+            case fold :: tail =>
+              combine(fold, index, part)
+              each(tail, index - 1, part)
+
+            case _ =>
+              ()
+
+          @tailrec
+          def all(part: Int): Unit =
+            if part < parts then
+              each(call.folds, call.reduced - 1, part)
+              all(part + 1)
+
+          all(0)
+          check(t"clEnqueueUnmapMemObject", OpenCl.unmap(queue, handle, mapped))
+          check(t"clFinish", OpenCl.finish(queue))
+
+        finally OpenCl.releaseBuffer(handle)
+
+      finally scratch.close()
+
+    new Gpu.Reduced(slots)
 
   // Waits for what was queued, and gives back everything the session made.
   private[phalanx] def close(): Unit = Universal.synchronized(this):

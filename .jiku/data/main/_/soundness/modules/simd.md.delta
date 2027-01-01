@@ -59,6 +59,17 @@ jiku 2 release
 +   buffer.array
 + ```
 +
++ A loop on a device may be reduced, as one here is, to a total, a least or a greatest, a
++ count, or the place of the first or the last element which satisfies a condition. A
++ reduction is not queued: it waits for the device, since what it gives is needed here.
++
++ ```scala fuel
++ compile
++ ##
++ val tallest: Optional[Float] = Gpu.session:
++   Gpu.Buffer(heights).simt(_.maximum)
++ ```
++
 + That is what decides whether a GPU is worth using. Reaching the device takes around a tenth
 + of a millisecond, which is time enough for vector instructions here to add hundreds of
 + thousands of numbers. And a loop which only moves memory, as `z() = x*y` does, is no faster
@@ -71,8 +82,9 @@ jiku 2 release
 + copied on the way there or back.
 +
 + A loop on a device cannot do everything a `simd` loop can. Its elements are worked out in no
-+ order, so it stores what it makes and gives nothing: a reduction, a sweep or a running total
-+ does not compile. Every collection of the loop is a buffer of one device, and a buffer whose
++ order, so a sweep or a running total does not compile. A total of floats is added in
++ another order than it is here, as it is by vector instructions, and needs the same
++ [permit](#reducing). Every collection of the loop is a buffer of one device, and a buffer whose
 + [neighbors](#neighbors) are read is not stored into by the same loop. What a device cannot
 + do is known only when the loop gets there, and is a `Gpu.Error`: a GPU without numbers of
 + sixty-four bits, as those of Apple's chips are, does not run a loop over doubles.

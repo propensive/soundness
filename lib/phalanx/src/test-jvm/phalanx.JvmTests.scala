@@ -39,13 +39,14 @@ import strategies.throwUnsafely
 // Every loop which runs on a device is checked against the same loop run one element at a
 // time where the program is, by the sequential kernel of `simd`: the two are made from one
 // reading of the lambda, and must agree to the last bit. Each is run at every length from
-// none to a thousand, so that the loops which have nothing to do are covered too. Where
+// none to some thousands, so that the loops which have nothing to do are covered too, and
+// those whose reductions are made of many parts. Where
 // OpenCL has no device, there is nothing to run them on, and the suite says so and passes.
 object JvmTests extends Suite("simt", m"Phalanx tests of loops on a device"):
   import simdBackends.soundnessSimd
   import simtBackends.openCl
 
-  val sizes: List[Int] = List(0, 1, 2, 7, 64, 1000)
+  val sizes: List[Int] = List(0, 1, 2, 7, 64, 1000, 5000)
 
   def bytes(seed: Int, size: Int): Array[Byte]^{} =
     Array.tabulate(size)(index => ((index*37 + seed*11)%256).toByte)
@@ -377,6 +378,105 @@ object JvmTests extends Suite("simt", m"Phalanx tests of loops on a device"):
             made == Array.freeze(expected).to[List]
         . assert(_ == List())
 
+      suite(m"Reductions"):
+        test(m"Ints are totalled, and their least and greatest found"):
+          failures: size =>
+            val expected = ints(3, size).simd(x => (x.total, x.minimum, (x >> 3).maximum))
+
+            val made = Gpu.session:
+              Gpu.Buffer(ints(3, size)).simt(x => (x.total, x.minimum, (x >> 3).maximum))
+
+            made == expected
+        . assert(_ == List())
+
+        test(m"The bits of every long are reduced"):
+          failures: size =>
+            val expected =
+              longs(1, size).simd(x => (x.conjunction, (x >>> 7).disjunction, x.exclusion))
+
+            val made = Gpu.session:
+              Gpu.Buffer(longs(1, size)).simt: x =>
+                (x.conjunction, (x >>> 7).disjunction, x.exclusion)
+
+            made == expected
+        . assert(_ == List())
+
+        test(m"Bytes are totalled as bytes, and counted under a condition"):
+          failures: size =>
+            val expected = bytes(4, size).simd(x => ((x*3).total, (x > 64).count))
+
+            val made = Gpu.session:
+              Gpu.Buffer(bytes(4, size)).simt(x => ((x*3).total, (x > 64).count))
+
+            made == expected
+        . assert(_ == List())
+
+        test(m"A loop is searched from both ends, and asked whether any or all are so"):
+          failures: size =>
+            val expected = shorts(6, size).simd: x =>
+              ((x > 15000).first, (x > 15000).last, (x == 77).exists, (x != 77).all)
+
+            val made = Gpu.session:
+              Gpu.Buffer(shorts(6, size)).simt: x =>
+                ((x > 15000).first, (x > 15000).last, (x == 77).exists, (x != 77).all)
+
+            made == expected
+        . assert(_ == List())
+
+        test(m"The least of a filtered lane is of the elements which are kept"):
+          failures: size =>
+            val expected = ints(2, size).simd: x =>
+              (x.filter(x > 1000000000).minimum, x.filter(x < 0).total)
+
+            val made = Gpu.session:
+              Gpu.Buffer(ints(2, size)).simt: x =>
+                (x.filter(x > 1000000000).minimum, x.filter(x < 0).total)
+
+            made == expected
+        . assert(_ == List())
+
+        test(m"The least and greatest of floats are those of the JVM"):
+          failures: size =>
+            val expected = floats(3, size).simd(x => (x.minimum, (x*0.0f).maximum))
+
+            val made = Gpu.session:
+              Gpu.Buffer(floats(3, size)).simt(x => (x.minimum, (x*0.0f).maximum))
+
+            def shown(value: Optional[Float]): Optional[Int] =
+              value.let(java.lang.Float.floatToRawIntBits(_))
+
+            shown(made(0)) == shown(expected(0)) && shown(made(1)) == shown(expected(1))
+        . assert(_ == List())
+
+        // Whole numbers which a float holds exactly have one total, whatever order they are
+        // added in, which the device and the loop here do not share.
+        test(m"Floats are totalled, with the permit which that needs"):
+          import simdPermits.permitReassociation
+          val wholes: Array[Float]^{} = Array.tabulate(5000)(index => (index%7 - 3).toFloat)
+          val expected: Float = wholes.simd(_.total)
+          val made: Float = Gpu.session(Gpu.Buffer(wholes).simt(_.total))
+          made.identical(expected)
+        . assert(_ == true)
+
+        test(m"A loop stores and reduces at once"):
+          failures: size =>
+            val expected: Array[Int]^ = Array.thaw(ints(7, size))
+            val count: Int = expected.simd: x =>
+              x() = x*3
+              (x < 0).count
+
+            val made = Gpu.session:
+              val buffer = Gpu.Buffer(ints(7, size))
+
+              val found: Int = buffer.simt: x =>
+                x() = x*3
+                (x < 0).count
+
+              (found, buffer.array.to[List])
+
+            made(0) == count && made(1) == Array.freeze(expected).to[List]
+        . assert(_ == List())
+
       suite(m"Queues"):
         test(m"Loops which follow one another run in their order"):
           failures: size =>
@@ -409,15 +509,15 @@ object JvmTests extends Suite("simt", m"Phalanx tests of loops on a device"):
       // session, which it could not type, has no device, so the refusal is looked for among
       // what is reported.
       suite(m"Refusals"):
-        test(m"A loop on a device gives nothing yet"):
+        test(m"A loop on a device does not sweep a lane into an array"):
           demilitarize:
-            Gpu.session(Gpu.Buffer[Int](8).simt(_.total))
-          . map(_.message.contains("cannot be reduced to a value yet"))
+            Gpu.session(Gpu.Buffer[Int](8).simt(x => (x + 1).sweep))
+          . map(_.message.contains("cannot sweep a lane into an array"))
         . assert(_.exists(found => found))
 
         test(m"A refusal carries the code of its error"):
           demilitarize:
-            Gpu.session(Gpu.Buffer[Int](8).simt(_.total))
+            Gpu.session(Gpu.Buffer[Int](8).simt(x => (x + 1).sweep))
           . map(_.message.contains("151.13"))
         . assert(_.exists(found => found))
 

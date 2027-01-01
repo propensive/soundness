@@ -40,6 +40,7 @@ import fulminate.*
 import gigantism.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 // The generator of a loop which runs on a device.
 //
@@ -56,7 +57,10 @@ import vacuous.*
 // fused multiplication and addition; and the least and greatest of floats, and the whole
 // numbers made from them, are those of the JVM.
 object simtinternal:
-  import phalanx.protointernal.{Comparison, Condition, Extra, Kind, Operator, Plan, Shift, Value}
+  import phalanx.protointernal.Comparison, phalanx.protointernal.Condition
+  import phalanx.protointernal.Extra, phalanx.protointernal.Kind, phalanx.protointernal.Operator
+  import phalanx.protointernal.Plan, phalanx.protointernal.Reduction
+  import phalanx.protointernal.Shift, phalanx.protointernal.Value
 
   private def signed(kind: Kind): String = kind match
     case Kind.Bytes   => "char"
@@ -293,11 +297,38 @@ object simtinternal:
 
       slot + 1
 
-    line("const int length) {")
-    line("  const int i = (int)get_global_id(0);")
+    val reductions: List[Reduction] = plan.reductions.keep(plan.visible).to[List]
+    val reducing: Boolean = !reductions.nil
+    val margin: String = if reducing then "    " else "  "
+
+    // A loop which reduces goes through a stretch of its positions on each thread, in order,
+    // and leaves what each reduction came to over that stretch: a value and a count.
+    if !reducing then
+      line("const int length) {")
+      line("  const int i = (int)get_global_id(0);")
+    else
+      line("const int length, const int stretch, __global long* parts) {")
+      line("  const int part = (int)get_global_id(0);")
+      line("  const int from = part*stretch;")
+      line("  const int to = min(from + stretch, length);")
+
+      reductions.fold(0): (index, reduction) =>
+        val value: String = reduction match
+          case Reduction.Combined(Operator.And, _) => s"($element)(-1)"
+          case _                                   => s"($element)0"
+
+        val count: String = reduction match
+          case Reduction.First(_) | Reduction.Last(_) => "-1"
+          case _                                      => "0"
+
+        line(s"  $element a$index = $value;")
+        line(s"  int n$index = $count;")
+        index + 1
+
+      line("  for (int i = from; i < to; i++) {")
 
     plan.binders.fold(0): (lane, binder) =>
-      if reads.has(lane) then line(s"  const $element e$lane = ${fetch(lane, "i")};")
+      if reads.has(lane) then line(s"${margin}const $element e$lane = ${fetch(lane, "i")};")
       lane + 1
 
     // What a kernel has beside its elements: first what is read from a buffer or is the
@@ -305,17 +336,18 @@ object simtinternal:
     plan.extras.fold(0): (slot, extra) =>
       extra match
         case Extra.Position =>
-          line(s"  const $element x$slot = ($element)i;")
+          line(s"${margin}const $element x$slot = ($element)i;")
 
         case Extra.Neighbor(lane, _) =>
-          line(s"  const int p$slot = i + s$slot;")
+          line(s"${margin}const int p$slot = i + s$slot;")
 
           val within: String = s"p$slot >= 0 && p$slot < length"
-          line(s"  const $element x$slot = ($within) ? ${fetch(lane, s"p$slot")} : ($element)0;")
+          val read: String = fetch(lane, s"p$slot")
+          line(s"${margin}const $element x$slot = ($within) ? $read : ($element)0;")
 
         case Extra.Phase(lane, start) =>
           val place: String = s"i*${phalanx.protointernal.stride(plan, lane)} + $start"
-          line(s"  const $element x$slot = ${fetch(lane, place)};")
+          line(s"${margin}const $element x$slot = ${fetch(lane, place)};")
 
         case _ =>
           ()
@@ -324,7 +356,7 @@ object simtinternal:
 
     plan.extras.fold(0): (slot, extra) =>
       extra match
-        case Extra.Local(made) => line(s"  const $element x$slot = ${emit(made)};")
+        case Extra.Local(made) => line(s"${margin}const $element x$slot = ${emit(made)};")
         case _                 => ()
 
       slot + 1
@@ -332,8 +364,8 @@ object simtinternal:
     // Everything which is stored is worked out before any of it is, so that every lane is
     // the element which was loaded.
     plan.stores.fold(0): (index, store) =>
-      line(s"  const $element v$index = ${emit(store.value)};")
-      line(s"  const int g$index = ${store.condition.lay("1")(tested(_))};")
+      line(s"${margin}const $element v$index = ${emit(store.value)};")
+      line(s"${margin}const int g$index = ${store.condition.lay("1")(tested(_))};")
       index + 1
 
     plan.stores.fold(0): (index, store) =>
@@ -343,8 +375,76 @@ object simtinternal:
         s"i*${phalanx.protointernal.stride(plan, store.lane)} + $phase"
 
       val stored: String = converted(kind, plan.unsigned, sort, s"v$index")
-      line(s"  if (g$index) c${store.lane}[$place] = $stored;")
+      line(s"${margin}if (g$index) c${store.lane}[$place] = $stored;")
       index + 1
+
+    // What a filtered lane is reduced by is done only where its condition holds.
+    def sifting(value: Value, update: String): String =
+      phalanx.protointernal.sifted(value).lay(update): condition =>
+        s"if (${tested(condition)}) $update"
+
+    def bounded(index: Int, value: Value, greatest: Boolean): String =
+      val held: String = s"a$index"
+
+      val chosen: String =
+        if fractional then s"${if greatest then "greatest" else "least"}($held, w)"
+        else if plan.unsigned
+        then s"($element)${if greatest then "max" else "min"}(($natural)$held, ($natural)w)"
+        else s"${if greatest then "max" else "min"}($held, w)"
+
+      val update: String =
+        s"{ const $element w = ${emit(value)}; $held = n$index ? $chosen : w; n$index++; }"
+
+      sifting(value, update)
+
+    reductions.fold(0): (index, reduction) =>
+      val held: String = s"a$index"
+
+      val update: String = reduction match
+        case Reduction.Sum(value) =>
+          val added: String =
+            if fractional then s"$held + ${emit(value)}"
+            else s"($element)(($working)$held + ($working)${emit(value)})"
+
+          sifting(value, s"$held = $added;")
+
+        case Reduction.Combined(operator, value) =>
+          val symbol: String = operator match
+            case Operator.And => "&"
+            case Operator.Or  => "|"
+            case _            => "^"
+
+          sifting(value, s"$held = ($element)($held $symbol ${emit(value)});")
+
+        case Reduction.Minimum(value)  => bounded(index, value, false)
+        case Reduction.Maximum(value)  => bounded(index, value, true)
+        case Reduction.Count(met)      => s"if (${tested(met)}) n$index++;"
+        case Reduction.Exists(met)     => s"if (${tested(met)}) n$index = 1;"
+        case Reduction.Forall(met)     => s"if (!${tested(met)}) n$index = 1;"
+        case Reduction.First(met)      => s"if (n$index < 0 && ${tested(met)}) n$index = i;"
+        case Reduction.Last(met)       => s"if (${tested(met)}) n$index = i;"
+
+      line(s"$margin$update")
+      index + 1
+
+    if reducing then
+      line("  }")
+      val count: Int = plan.visible
+
+      reductions.fold(0): (index, reduction) =>
+        val ranked: Boolean = reduction match
+          case Reduction.Minimum(_) | Reduction.Maximum(_) => plan.unsigned
+          case _                                           => false
+
+        val bits: String =
+          if kind == Kind.Floats then s"(long)as_int(a$index)"
+          else if kind == Kind.Doubles then s"as_long(a$index)"
+          else if ranked then s"(long)(ulong)($natural)a$index"
+          else s"(long)a$index"
+
+        line(s"  parts[part*${count*2} + ${index*2}] = $bits;")
+        line(s"  parts[part*${count*2} + ${index*2 + 1}] = (long)n$index;")
+        index + 1
 
     line("}")
     Universal.toString(text)
@@ -394,7 +494,6 @@ object simtinternal:
 
       halt(151, 13, message, tree.position)
 
-    if !plan.reductions.nil then refuse(m"be reduced to a value yet")
     if plan.swept.present then refuse(m"sweep a lane into an array")
     if plan.located.present || plan.charted.present then refuse(m"give the places it finds")
     if !plan.tables.nil then refuse(m"look elements up in a table yet")
@@ -437,4 +536,125 @@ object simtinternal:
       plan.binders.at(Prim).or(phalanx.protointernal.unplanned).collection
       . narrow[Gpu.Buffer[?]].expr
 
-    '{$call.run($first)}.untyped.narrow[Any]
+    val reductions: List[Reduction] = plan.reductions.keep(plan.visible).to[List]
+    val kind: Kind = plan.kind
+
+    def fold(reduction: Reduction): Int = reduction match
+      case Reduction.Sum(_) =>
+        if kind == Kind.Floats then Gpu.Fold.FloatSum
+        else if kind == Kind.Doubles then Gpu.Fold.DoubleSum
+        else Gpu.Fold.Sum
+
+      case Reduction.Combined(Operator.And, _) => Gpu.Fold.And
+      case Reduction.Combined(Operator.Or, _)  => Gpu.Fold.Or
+      case Reduction.Combined(_, _)            => Gpu.Fold.Xor
+
+      case Reduction.Minimum(_) =>
+        if kind == Kind.Floats then Gpu.Fold.FloatLeast
+        else if kind == Kind.Doubles then Gpu.Fold.DoubleLeast
+        else if plan.unsigned then Gpu.Fold.Lowest
+        else Gpu.Fold.Least
+
+      case Reduction.Maximum(_) =>
+        if kind == Kind.Floats then Gpu.Fold.FloatGreatest
+        else if kind == Kind.Doubles then Gpu.Fold.DoubleGreatest
+        else if plan.unsigned then Gpu.Fold.Highest
+        else Gpu.Fold.Greatest
+
+      case Reduction.First(_) => Gpu.Fold.First
+      case Reduction.Last(_)  => Gpu.Fold.Last
+      case _                  => Gpu.Fold.Tally
+
+    // The element which the bits of a reduction's value are.
+    def decoded(bits: Expr[Long]): Term = kind match
+      case Kind.Bytes   => '{$bits.toByte}.untyped
+      case Kind.Shorts  => '{$bits.toShort}.untyped
+      case Kind.Ints    => '{$bits.toInt}.untyped
+      case Kind.Longs   => bits.untyped
+      case Kind.Floats  => '{java.lang.Float.intBitsToFloat($bits.toInt)}.untyped
+      case Kind.Doubles => '{java.lang.Double.longBitsToDouble($bits)}.untyped
+
+    val primitive: Type = kind match
+      case Kind.Bytes   => Type[Byte]
+      case Kind.Shorts  => Type[Short]
+      case Kind.Ints    => Type[Int]
+      case Kind.Longs   => Type[Long]
+      case Kind.Floats  => Type[Float]
+      case Kind.Doubles => Type[Double]
+
+    // The type of what a reduction gives, of elements of a type.
+    def yielded[element: Lucid](reduction: Reduction): Type = reduction match
+      case Reduction.Sum(_) | Reduction.Combined(_, _)    => Type[element]
+      case Reduction.Minimum(_) | Reduction.Maximum(_)    => Type[Optional[element]]
+      case Reduction.Count(_)                             => Type[Int]
+      case Reduction.Exists(_) | Reduction.Forall(_)      => Type[Boolean]
+      case Reduction.First(_) | Reduction.Last(_)         => Type[Optional[Ordinal]]
+
+    def whole[element: Lucid]: Type =
+      val results: List[Type] = reductions.map(yielded[element](_))
+
+      if plan.tuple then Type.tuple(results*) else results match
+        case head :: _ => head
+        case _         => Type[Unit]
+
+    // What the loop gives, from what its reductions came to on the device.
+    def results[element: Lucid](reduced: Expr[Gpu.Reduced]): Term =
+      def recur(rest: List[Reduction], index: Int): List[Term] = rest match
+        case reduction :: tail =>
+          val place: Expr[Int] = Expr(index)
+          val count: Expr[Long] = '{$reduced.count($place)}
+          def value: Expr[element] = decoded('{$reduced.value($place)}).narrow[element].expr
+
+          // Each is ascribed, since a tuple is made of its elements' types, and that of a
+          // bare conversion is the method's.
+          val found: Term = reduction match
+            case Reduction.Sum(_) | Reduction.Combined(_, _) =>
+              '{$value: element}.untyped
+
+            case Reduction.Minimum(_) | Reduction.Maximum(_) =>
+              '{(if $count == 0L then Unset else $value): Optional[element]}.untyped
+
+            case Reduction.Count(_) =>
+              '{$count.toInt: Int}.untyped
+
+            case Reduction.Exists(_) =>
+              '{($count != 0L): Boolean}.untyped
+
+            case Reduction.Forall(_) =>
+              '{($count == 0L): Boolean}.untyped
+
+            case Reduction.First(_) | Reduction.Last(_) =>
+              val located: Expr[Optional[Ordinal]] =
+                '{if $count < 0L then Unset else Ordinal.zerary($count.toInt)}
+
+              '{$located: Optional[Ordinal]}.untyped
+
+          found :: recur(tail, index + 1)
+
+        case _ =>
+          List()
+
+      val terms: List[Term] = recur(reductions, 0)
+
+      if plan.tuple then Term.tuple(terms) else terms match
+        case head :: _ => head
+        case _         => '{()}.untyped
+
+    if reductions.nil then '{$call.run($first)}.untyped.narrow[Any] else
+      reductions.each: reduction => call = '{$call.reduction(${Expr(fold(reduction))})}
+
+      primitive.absolve match
+        case '[element] => whole[element].absolve match
+          case '[result] =>
+            val made: Expr[result] =
+              ' {
+                  val reduced: Gpu.Reduced = $call.reduce($first)
+                  ${results[element]('reduced).narrow[result].expr}
+                }
+
+            // If the elements are of a `Broadcastable` type, which is the primitive when the
+            // loop runs, what the loop gives is given as what it would be of that type.
+            plan.lane.lay(made.untyped.narrow[Any]): lane =>
+              lane.absolve match
+                case '[lane] => whole[lane].absolve match
+                  case '[typed] => '{scala.Universal.cast[typed]($made)}.untyped.narrow[Any]
