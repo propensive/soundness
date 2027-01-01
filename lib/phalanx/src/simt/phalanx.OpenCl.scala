@@ -65,6 +65,8 @@ private[phalanx] object OpenCl:
   inline val Every = 0xffffffffL
   inline val ReadWrite = 1L
   inline val HostMemory = 8L
+  inline val ReadOnly = 4L
+  inline val Copied = 32L
   inline val Reading = 1L
   inline val BuildLog = 0x1183
 
@@ -103,6 +105,12 @@ private[phalanx] object OpenCl:
   def buffer(context: Address, size: Long, host: Address, status: Address): Address =
     Foreign["library", Native]
     . clCreateBuffer(context, ReadWrite | HostMemory, size, host, status)
+    . call[Address]()
+
+  // A buffer which begins as a copy of the memory at `host`, and is only read.
+  def constant(context: Address, size: Long, host: Address, status: Address): Address =
+    Foreign["library", Native]
+    . clCreateBuffer(context, ReadOnly | Copied, size, host, status)
     . call[Address]()
 
   def argument(kernel: Address, index: Int, size: Long, value: Address): Int =

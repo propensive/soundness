@@ -167,7 +167,9 @@ object Gpu:
 
   object Call:
     def apply(source: Text): Call =
-      new Call(source, 0L, false, List(), List(), List(), 0, Int.MaxValue, List(), 0, List(), 0)
+      new Call
+        ( source, 0L, false, List(), List(), List(), 0, Int.MaxValue, List(), 0, List(), 0,
+          List() )
 
   // How the parts of a reduction, each made of one stretch of a loop's positions, are made one:
   // the numbers which `Call#reduction` takes. The parts are in the order of their stretches,
@@ -213,7 +215,8 @@ object Gpu:
       val operands: List[(Long, Int)],
       val scalars:  Int,
       val folds:    List[Int],
-      val reduced:  Int ):
+      val reduced:  Int,
+      val tables:   List[jlf.MemorySegment] ):
 
     // The next buffer, which the loop takes `stride` elements of at each position. Its
     // `role` says whether the loop reads the neighbors of its elements, which is 1, or
@@ -234,19 +237,35 @@ object Gpu:
           operands,
           scalars,
           folds,
-          reduced )
+          reduced,
+          tables )
 
     // The next operand: the low `width` bytes of `bits`.
     def scalar(bits: Long, width: Int): Call =
       new Call
         ( source, context, apart, handles, neighbored, stored, buffers, length,
-          (bits, width) :: operands, scalars + 1, folds, reduced )
+          (bits, width) :: operands, scalars + 1, folds, reduced, tables )
+
+    // The next table: the first `2^bits` entries of an array of bytes, or as many as it has,
+    // with noughts after them. They are copied as they are now, off the heap, where the
+    // device can be given them.
+    def table[element <: AnyVal](table: Array[element]^{}, bits: Int): Call =
+      val size: Int = 1 << bits
+      val held: jlf.MemorySegment = jlf.Arena.ofAuto().nn.allocate(size.toLong).nn
+
+      Vectorizable.primitives[element].lend[Unit](table): (source, offset, length) =>
+        jlf.MemorySegment.copy
+          ( source, offset, held, jlf.ValueLayout.JAVA_BYTE, 0L, Math.min(size, length) )
+
+      new Call
+        ( source, context, apart, handles, neighbored, stored, buffers, length, operands,
+          scalars, folds, reduced, held :: tables )
 
     // The next reduction, and how its parts are made one: a member of `Fold`.
     def reduction(fold: Int): Call =
       new Call
         ( source, context, apart, handles, neighbored, stored, buffers, length, operands,
-          scalars, fold :: folds, reduced + 1 )
+          scalars, fold :: folds, reduced + 1, tables )
 
     def separate: Boolean = !apart
 
@@ -327,6 +346,10 @@ final class Gpu private[phalanx]
   // What is to be released when the session ends.
   private val buffers: juca.AtomicReference[List[Address]] = juca.AtomicReference(List())
   private val programs: juca.AtomicReference[List[Address]] = juca.AtomicReference(List())
+
+  // The tables of the loop which is being put in the queue, which are the device's to keep
+  // until that loop has run, and are let go of here as soon as it is queued.
+  private val lookups: juca.AtomicReference[List[Address]] = juca.AtomicReference(List())
 
   // The cells are memory which calls fill and read: a status, at 0; the device, at 8; a
   // value, at 16; and a size, at 24. One call uses them at a time, which `synchronized` sees
@@ -424,10 +447,50 @@ final class Gpu private[phalanx]
       case _ =>
         ()
 
+    // Each table is given to the device as a buffer of its own, made as a copy.
+    @tailrec
+    def tables(rest: List[jlf.MemorySegment], index: Int): Unit = rest match
+      case head :: tail =>
+        val handle: Address =
+          OpenCl.constant(context, head.byteSize, Address(head.address), cell(0L))
+
+        check(t"clCreateBuffer", status)
+        val prior: List[Address] = lookups.get.nn
+        lookups.set(handle :: prior)
+        cells.set(jlf.ValueLayout.JAVA_LONG, 16L, handle.address)
+        check(t"clSetKernelArg", OpenCl.argument(kernel, index, 8L, cell(16L)))
+        tables(tail, index - 1)
+
+      case _ =>
+        ()
+
+    @tailrec
+    def count(rest: List[jlf.MemorySegment], total: Int): Int = rest match
+      case _ :: tail => count(tail, total + 1)
+      case _         => total
+
+    val looked: Int = count(call.tables, 0)
     handles(call.handles, call.buffers - 1)
-    operands(call.operands, call.buffers + call.scalars - 1)
-    word(kernel, call.buffers + call.scalars, call.length)
-    call.buffers + call.scalars + 1
+    tables(call.tables, call.buffers + looked - 1)
+    java.lang.ref.Reference.reachabilityFence(call)
+    operands(call.operands, call.buffers + looked + call.scalars - 1)
+    word(kernel, call.buffers + looked + call.scalars, call.length)
+    call.buffers + looked + call.scalars + 1
+
+  // Lets go of the tables of the loop which was queued last.
+  private def unburden(): Unit =
+    @tailrec
+    def recur(rest: List[Address]): Unit = rest match
+      case head :: tail =>
+        OpenCl.releaseBuffer(head)
+        recur(tail)
+
+      case _ =>
+        ()
+
+    val held: List[Address] = lookups.get.nn
+    lookups.set(List())
+    recur(held)
 
   private def word(kernel: Address, index: Int, value: Int): Unit =
     cells.set(jlf.ValueLayout.JAVA_INT, 16L, value)
@@ -435,7 +498,9 @@ final class Gpu private[phalanx]
 
   private def enqueue(kernel: Address, size: Long): Unit =
     cells.set(jlf.ValueLayout.JAVA_LONG, 24L, size)
-    check(t"clEnqueueNDRangeKernel", OpenCl.enqueue(queue, kernel, cell(24L)))
+    val queued: Int = OpenCl.enqueue(queue, kernel, cell(24L))
+    unburden()
+    check(t"clEnqueueNDRangeKernel", queued)
 
   // Puts a loop in the queue.
   private[phalanx] def run(call: Gpu.Call): Unit = Universal.synchronized(this):
@@ -588,6 +653,7 @@ final class Gpu private[phalanx]
         ()
 
     OpenCl.finish(queue)
+    unburden()
     val held: List[Address] = buffers.get.nn
     val built: List[Address] = programs.get.nn
     release(held)(OpenCl.releaseBuffer(_))

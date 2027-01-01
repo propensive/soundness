@@ -1459,7 +1459,7 @@ object protointernal:
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
   // what its lanes are called.
-  private def element(kind: Kind)(using Quotes): Type = kind match
+  private[phalanx] def element(kind: Kind)(using Quotes): Type = kind match
     case Kind.Bytes   => Type[Byte]
     case Kind.Shorts  => Type[Short]
     case Kind.Ints    => Type[Int]

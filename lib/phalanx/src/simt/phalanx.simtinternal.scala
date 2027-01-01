@@ -140,7 +140,7 @@ object simtinternal:
     |""".stripMargin.nn
 
   // The source of the kernel of a plan. Its arguments are the loop's buffers, in the order of
-  // its lanes; its operands, in the order the plan numbers them; the distance of each
+  // its lanes; its tables; its operands, in the order the plan numbers them; the distance of each
   // neighbor it reads, in the order of the plan's extras; and the number of its positions.
   def source(plan: Plan): String =
     val kind: Kind = plan.kind
@@ -274,7 +274,24 @@ object simtinternal:
       val (sort, order) = phalanx.protointernal.laneKind(plan, lane)
       converted(sort, order, kind, s"c$lane[$place]")
 
-    val doubles: Boolean = kind == Kind.Doubles || plan.binders.exists(_.kind == Kind.Doubles)
+    // The whole number which an element of a kind is the bits of, when it is put together
+    // from bytes or taken apart into them.
+    def whole(sort: Kind): String = phalanx.protointernal.width(sort) match
+      case 16 => "ushort"
+      case 32 => "uint"
+      case _  => "ulong"
+
+    // How far up a whole number of `size` bytes the byte which is `byte` from its first is.
+    def raised(size: Int, byte: Int, big: Boolean): Int = 8*(if big then size - 1 - byte else byte)
+
+    val read: Boolean = plan.extras.exists:
+      case Extra.Packed(_, sort, _, _) => sort == Kind.Doubles
+      case _                           => false
+
+    val written: Boolean = plan.stores.exists(_.packing.lay(false)(_(0) == Kind.Doubles))
+
+    val doubles: Boolean =
+      kind == Kind.Doubles || plan.binders.exists(_.kind == Kind.Doubles) || read || written
 
     line("#pragma OPENCL FP_CONTRACT OFF")
     if doubles then line("#pragma OPENCL EXTENSION cl_khr_fp64 : enable")
@@ -285,6 +302,10 @@ object simtinternal:
     plan.binders.fold(0): (lane, binder) =>
       text.append(s"__global ${signed(binder.kind)}* c$lane, ")
       lane + 1
+
+    plan.tables.fold(0): (index, table) =>
+      text.append(s"__global const char* t$index, ")
+      index + 1
 
     plan.constants.fold(0): (index, constant) =>
       text.append(s"const $element k$index, ")
@@ -349,6 +370,27 @@ object simtinternal:
           val place: String = s"i*${phalanx.protointernal.stride(plan, lane)} + $start"
           line(s"${margin}const $element x$slot = ${fetch(lane, place)};")
 
+        // The bytes of a group, put together as one element of another kind, which is then
+        // converted as an element of a buffer of that kind would be.
+        case Extra.Packed(lane, sort, order, big) =>
+          val size: Int = phalanx.protointernal.width(sort)/8
+          val bits: String = whole(sort)
+          val start: String = s"i*${phalanx.protointernal.stride(plan, lane)}"
+
+          def joined(byte: Int): String =
+            val part: String =
+              s"(($bits)(uchar)c$lane[$start + $byte] << ${raised(size, byte, big)})"
+
+            if byte == size - 1 then part else s"$part | ${joined(byte + 1)}"
+
+          val made: String = sort match
+            case Kind.Floats  => s"as_float(($bits)(${joined(0)}))"
+            case Kind.Doubles => s"as_double(($bits)(${joined(0)}))"
+            case _            => s"((${signed(sort)})($bits)(${joined(0)}))"
+
+          line(s"${margin}const ${signed(sort)} q$slot = $made;")
+          line(s"${margin}const $element x$slot = ${converted(sort, order, kind, s"q$slot")};")
+
         case _ =>
           ()
 
@@ -356,8 +398,17 @@ object simtinternal:
 
     plan.extras.fold(0): (slot, extra) =>
       extra match
-        case Extra.Local(made) => line(s"${margin}const $element x$slot = ${emit(made)};")
-        case _                 => ()
+        case Extra.Local(made) =>
+          line(s"${margin}const $element x$slot = ${emit(made)};")
+
+        // The entry which the low bits of an element number, of a table of so many.
+        case Extra.Lookup(table, index) =>
+          val bits: Int = plan.tables.at(table.z).lay(4)(_.bits)
+          val place: String = s"(uint)${emit(index)} & ${(1 << bits) - 1}u"
+          line(s"${margin}const $element x$slot = ($element)t$table[$place];")
+
+        case _ =>
+          ()
 
       slot + 1
 
@@ -374,8 +425,30 @@ object simtinternal:
       val place: String = store.phase.lay("i"): phase =>
         s"i*${phalanx.protointernal.stride(plan, store.lane)} + $phase"
 
-      val stored: String = converted(kind, plan.unsigned, sort, s"v$index")
-      line(s"${margin}if (g$index) c${store.lane}[$place] = $stored;")
+      // An element of another kind is stored as its bytes, in the place of a group.
+      store.packing.lay
+        ( line:
+            val stored: String = converted(kind, plan.unsigned, sort, s"v$index")
+            s"${margin}if (g$index) c${store.lane}[$place] = $stored;" ):
+        (form, big) =>
+          val size: Int = phalanx.protointernal.width(form)/8
+          val bits: String = whole(form)
+          val start: String = s"i*${phalanx.protointernal.stride(plan, store.lane)}"
+          val suited: String = converted(kind, plan.unsigned, form, s"v$index")
+
+          val taken: String = form match
+            case Kind.Floats  => s"as_uint($suited)"
+            case Kind.Doubles => s"as_ulong($suited)"
+            case _            => s"($bits)$suited"
+
+          def parted(byte: Int): String =
+            val part: String =
+              s"c${store.lane}[$start + $byte] = (char)(b$index >> ${raised(size, byte, big)});"
+
+            if byte == size - 1 then part else s"$part ${parted(byte + 1)}"
+
+          line(s"${margin}if (g$index) { const $bits b$index = $taken; ${parted(0)} }")
+
       index + 1
 
     // What a filtered lane is reduced by is done only where its condition holds.
@@ -496,16 +569,12 @@ object simtinternal:
 
     if plan.swept.present then refuse(m"sweep a lane into an array")
     if plan.located.present || plan.charted.present then refuse(m"give the places it finds")
-    if !plan.tables.nil then refuse(m"look elements up in a table yet")
 
     plan.stores.each: store =>
       if store.packed.present then refuse(m"store the elements it keeps next to one another")
-      if store.packing.present then refuse(m"store the bytes of elements of another type yet")
 
     plan.extras.each:
       case Extra.Running(_)         => refuse(m"keep a running total")
-      case Extra.Lookup(_, _)       => refuse(m"look elements up in a table yet")
-      case Extra.Packed(_, _, _, _) => refuse(m"read bytes as elements of another type yet")
       case _                        => ()
 
     def neighbored(lane: Int): Boolean = plan.extras.exists:
@@ -522,6 +591,14 @@ object simtinternal:
       val role: Int = if neighbored(lane) then 1 else if stored(lane) then 2 else 0
       call = '{$call.buffer($buffer, ${Expr(binder.stride)}, ${Expr(role)})}
       lane + 1
+
+    val entry: Type = plan.lane.or(phalanx.protointernal.element(plan.kind))
+
+    plan.tables.each: table =>
+      entry.absolve match
+        case '[type entry <: AnyVal; entry] =>
+          val entries: Expr[Array[entry]] = table.collection.narrow[Array[entry]].expr
+          call = '{$call.table[entry]($entries, ${Expr(table.bits)})}
 
     val width: Int = phalanx.protointernal.width(plan.kind)/8
 

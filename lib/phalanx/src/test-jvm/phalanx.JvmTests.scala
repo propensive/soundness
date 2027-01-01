@@ -477,6 +477,165 @@ object JvmTests extends Suite("simt", m"Phalanx tests of loops on a device"):
             made(0) == count && made(1) == Array.freeze(expected).to[List]
         . assert(_ == List())
 
+      suite(m"Lookup tables"):
+        val digits: Array[Byte]^{} =
+          Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
+
+        test(m"The halves of each byte are looked up in a table of sixteen"):
+          failures: size =>
+            val upper: Array[Byte]^ = Array.allocate[Byte](size)
+            val lower: Array[Byte]^ = Array.allocate[Byte](size)
+
+            bytes(1, size).simd: byte =>
+              upper.simd: high =>
+                lower.simd: low =>
+                  high() = (byte >>> 4).lookup(digits)
+                  low() = byte.lookup(digits)
+
+            val made: List[List[Byte]] = Gpu.session:
+              val source = Gpu.Buffer(bytes(1, size))
+              val first = Gpu.Buffer[Byte](size)
+              val second = Gpu.Buffer[Byte](size)
+
+              source.simt: byte =>
+                first.simt: high =>
+                  second.simt: low =>
+                    high() = (byte >>> 4).lookup(digits)
+                    low() = byte.lookup(digits)
+
+              List(first.array.to[List], second.array.to[List])
+
+            made == List(Array.freeze(upper).to[List], Array.freeze(lower).to[List])
+        . assert(_ == List())
+
+        test(m"A table of fewer entries than sixteen is nought beyond its end"):
+          val short: Array[Byte]^{} = Array.tabulate(5)(index => (index + 65).toByte)
+
+          failures: size =>
+            val made: Int = Gpu.session:
+              Gpu.Buffer(bytes(2, size)).simt(byte => (byte.lookup(short) == 0).count)
+
+            made == bytes(2, size).simd(byte => (byte.lookup(short) == 0).count)
+        . assert(_ == List())
+
+        test(m"A table of sixty-four entries is numbered by six bits"):
+          val alphabet: Array[Byte]^{} = Array.tabulate(64)(index => (index*5 + 33).toByte)
+
+          failures: size =>
+            val made: Byte = Gpu.session:
+              Gpu.Buffer(bytes(3, size)).simt(byte => (byte.lookup(alphabet, 6) + 1).total)
+
+            made == bytes(3, size).simd(byte => (byte.lookup(alphabet, 6) + 1).total)
+        . assert(_ == List())
+
+        test(m"A loop looks elements up in more tables than one"):
+          val squares: Array[Byte]^{} = Array.tabulate(16)(index => (index*index).toByte)
+
+          failures: size =>
+            val expected: Array[Byte]^ = Array.thaw(bytes(4, size))
+            expected.simd(byte => byte() = byte.lookup(digits) ^ (byte >>> 4).lookup(squares))
+
+            val made: List[Byte] = Gpu.session:
+              val buffer = Gpu.Buffer(bytes(4, size))
+              buffer.simt(byte => byte() = byte.lookup(digits) ^ (byte >>> 4).lookup(squares))
+              buffer.array.to[List]
+
+            made == Array.freeze(expected).to[List]
+        . assert(_ == List())
+
+      suite(m"Bytes as elements of another type"):
+        test(m"Bytes are read as ints, least significant first, or most"):
+          failures: size =>
+            val made: List[Int] = Gpu.session:
+              val buffer = Gpu.Buffer(bytes(1, 4*size))
+              List(buffer.simt(_.littleEndian[Int].total), buffer.simt(_.bigEndian[Int].total))
+
+            made == List
+              ( bytes(1, 4*size).simd(_.littleEndian[Int].total),
+                bytes(1, 4*size).simd(_.bigEndian[Int].total) )
+        . assert(_ == List())
+
+        test(m"Bytes are read as longs and as shorts"):
+          failures: size =>
+            val made: (Long, Int) = Gpu.session:
+              ( Gpu.Buffer(bytes(2, 8*size)).simt(_.bigEndian[Long].total),
+                Gpu.Buffer(bytes(3, 2*size)).simt(_.littleEndian[Short].int.total) )
+
+            made(0) == bytes(2, 8*size).simd(_.bigEndian[Long].total) &&
+              made(1) == bytes(3, 2*size).simd(_.littleEndian[Short].int.total)
+        . assert(_ == List())
+
+        test(m"Ints are stored as their bytes, least significant first, or most"):
+          failures: size =>
+            val little: Array[Byte]^ = Array.allocate[Byte](4*size)
+            val big: Array[Byte]^ = Array.allocate[Byte](4*size)
+
+            ints(1, size).simd: x =>
+              little.simd: low =>
+                big.simd: high =>
+                  low.littleEndian[Int]() = x
+                  high.bigEndian[Int]() = x
+
+            val made: List[List[Byte]] = Gpu.session:
+              val source = Gpu.Buffer(ints(1, size))
+              val first = Gpu.Buffer[Byte](4*size)
+              val second = Gpu.Buffer[Byte](4*size)
+
+              source.simt: x =>
+                first.simt: low =>
+                  second.simt: high =>
+                    low.littleEndian[Int]() = x
+                    high.bigEndian[Int]() = x
+
+              List(first.array.to[List], second.array.to[List])
+
+            made == List(Array.freeze(little).to[List], Array.freeze(big).to[List])
+        . assert(_ == List())
+
+        test(m"The order of the bytes of each short is turned about in place"):
+          failures: size =>
+            val expected: Array[Byte]^ = Array.thaw(bytes(4, 2*size))
+            expected.simd(byte => byte.bigEndian[Short]() = byte.littleEndian[Short])
+
+            val made: List[Byte] = Gpu.session:
+              val buffer = Gpu.Buffer(bytes(4, 2*size))
+              buffer.simt(byte => byte.bigEndian[Short]() = byte.littleEndian[Short])
+              buffer.array.to[List]
+
+            made == Array.freeze(expected).to[List]
+        . assert(_ == List())
+
+        test(m"The bytes of an element are stored where a condition holds"):
+          failures: size =>
+            val expected: Array[Byte]^ = Array.thaw(bytes(5, 4*size))
+
+            expected.simd: byte =>
+              if byte.littleEndian[Int] < 0 then byte.littleEndian[Int]() = 7
+
+            val made: List[Byte] = Gpu.session:
+              val buffer = Gpu.Buffer(bytes(5, 4*size))
+
+              buffer.simt: byte =>
+                if byte.littleEndian[Int] < 0 then byte.littleEndian[Int]() = 7
+
+              buffer.array.to[List]
+
+            made == Array.freeze(expected).to[List]
+        . assert(_ == List())
+
+        test(m"Floats are read from bytes and stored as bytes in the other order"):
+          failures: size =>
+            val expected: Array[Byte]^ = Array.thaw(bytes(6, 4*size))
+            expected.simd(byte => byte.bigEndian[Float]() = byte.littleEndian[Float]*0.5f)
+
+            val made: List[Byte] = Gpu.session:
+              val buffer = Gpu.Buffer(bytes(6, 4*size))
+              buffer.simt(byte => byte.bigEndian[Float]() = byte.littleEndian[Float]*0.5f)
+              buffer.array.to[List]
+
+            made == Array.freeze(expected).to[List]
+        . assert(_ == List())
+
       suite(m"Queues"):
         test(m"Loops which follow one another run in their order"):
           failures: size =>
