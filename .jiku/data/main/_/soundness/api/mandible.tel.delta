@@ -1,0 +1,77 @@
+jiku 2 release
+
+@ 0 1 0 1291bede785a4b991d64c5560f01fcb1
++       classfile.let(_.methods.seek(_.name == "rewrite")).let(_.bytecode)
+
+@ 0 1 0 183a0324b0ac44ba06edfe66574ff368
++       Classfile("scala/Option.class").let(_.sourceFile)
+
+@ 0 1 0 17f21b87f593c6d70cd3aa06d63d6455
++       Classfile("scala/Option.class").let(_.methods.size)
+
+@ 0 1 0 06d9d2933d6fdd8f021b8f31f35ad741
++         Classfile[StackTrace].let(_.methods.seek(_.name == "rewrite")).let(_.bytecode)
+
+@ 8 1 0 0b0deaa8f3520e37019e316d230ebaa0
++               classfile.let(_.methods.seek(_.name == "rewrite"))
+
+@ 8 1 0 1cda1d3d140888b912a1e973a8ccc62a
++               classfile.let(_.methods.seek(_.name == "rewrite"))
+
+@ 0 1 0 1f3939f165a06de408c8c330fe7d3093
++             bytecode.let(_.instructions.map(_.opcode.show))   // List("a·load₀", "invoke·virtual …", …)
+
+@ 8 1 0 177f375d7fde287f1af59fefe071af74
++               classfile.let(_.methods.seek(_.name == "rewrite"))
+
+@ 0 1 0 13b4984c96fb94eb0fe868f5f42d3616
++       instruction that pushed it names a class, and `Frame.L("?")` where it does not.
+
+@ 0 2 0 0be1e824d534d87c143feaa7a4fcf7bf
++         `L("?")`; the verifier's special types appear as `L("null")`, `L("this")`,
++         `L("top")` and `L("uninit")`.
+
+@ 0 2 0 14cd002abb91547e0960826cc0094bb0
++         Bytecode.Frame.fromFieldDescriptor("[Ljava/lang/String;")
++         // Bytecode.Frame.Array(Bytecode.Frame.L("java.lang.String"))
+
+@ 0 2 0 1b58f5b2fa6de4cc192c3a39168e7926
++         class), `null`, `uninitializedThis` and `top` to `L("null")`, `L("this")` and
++         `L("top")`, and an uninitialized object to `L("uninit")`.
+
+@ 0 1 0 1b3fb291f12dec7011497d7abeb7b858
++         `Bytecode.Descriptor.parse("(Ljava/lang/String;I)V")` gives a `Descriptor` whose
+
+@ 0 1 0 1ebbb4a65eb9b04a07d7f11dfbe01931
++         val descriptor = Bytecode.Descriptor.parse("([[Ljava/lang/Object;J)Z")
+
+@ 0 2 0 18a457bf74cf214114903e1ceb3d6540
++         val call = Bytecode.Opcode.Invokevirtual("java.lang.String", "length", "()I")
++         call.show         // "invoke·virtual java.lang.String ⌗ length"
+
+@ 0 1 0 13c21367a0473733000d0ddf7ba4d4b8
++         call.transform(List(Bytecode.Frame.L("java.lang.String")))   // List(Bytecode.Frame.I)
+
+@ 0 1 0 036762e05179adf209dfbc090cdcddfb
++         field of class type, `Frame.L("?")` for a reference the instruction cannot name, and
+
+@ 0 1 0 1b9422e34fd3df88130be94aefb7b1b4
++       a receiver of unknown class (`L("?")`) or of a different class is excluded, as is a call
+
+@ 0 1 0 1d23daa4520abfe91f6a45ef54789a6d
++         (Bytecode.Opcode.Invokevirtual(t"Play$$", "doIt", "()V"), Unset, Nil, 3)
+
+@ 0 1 0 07e486c19e15f39e0ff0126bbe581a6f
++       surface.name                       // "scala/Option"
+
+@ 0 2 0 167bbb1941c9cc3c1dd9f7b9b153d9f7
++         val member = ClassSurface.Member(ClassSurface.Kind.Method, "length", "()I", 1)
++         member.selector   // "#length:()I"
+
+@ 0 2 0 0d75481ae20282fd1f8acb5e1fb9146b
++       val own = Map("com/example/Main" -> ClassSurface(cp"/com/example/Main.class".read[Data]))
++       val index = ClasspathIndex(own, List("/lib/dependency.jar"))
+
+@ 0 2 0 19b0b18e653b4d73110f7edf12815044
++       index("java/lang/Object")
++       index.closure("com/example/Main")

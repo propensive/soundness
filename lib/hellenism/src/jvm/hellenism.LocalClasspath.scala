@@ -60,9 +60,9 @@ object LocalClasspath:
     _.entries.map:
       case Classpath.Entry.Directory(directory) => directory
       case Classpath.Entry.Jar(jar)             => jar
-      case Classpath.Entry.JavaRuntime          => t"‹jrt›"
+      case Classpath.Entry.JavaRuntime          => "‹jrt›"
 
-    . join(t"classpath⟨", t":", t"⟩")
+    . join("classpath⟨", ":", "⟩")
 
   given decodable: (System, Tactic[System.Property.Error])
   =>  LocalClasspath is Decodable in Text =
@@ -71,8 +71,8 @@ object LocalClasspath:
       val entries: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
         classpath.cut(System.properties.path.separator())
         . map[Classpath.Entry.Directory | Classpath.Entry.Jar]: path =>
-          if path.ends(t"/") then Classpath.Entry.Directory(path)
-          else if path.ends(t".jar") then Classpath.Entry.Jar(path)
+          if path.ends("/") then Classpath.Entry.Directory(path)
+          else if path.ends(".jar") then Classpath.Entry.Jar(path)
           else Classpath.Entry.Directory(path)
 
       // `Set` is invariant, so the elements are widened before the conversion.
@@ -109,7 +109,7 @@ object LocalClasspath:
 
     val system: List[Text] =
       safely(System.properties.java.`class`.path[Text]()).lay(Nil): path =>
-        path.cut(System.properties.path.separator().show).filter(_ != t"")
+        path.cut(System.properties.path.separator().show).filter(_ != "")
 
     // Each once, in the order first named.
     def once(paths: List[Text], seen: Set[Text]): List[Text] = paths match

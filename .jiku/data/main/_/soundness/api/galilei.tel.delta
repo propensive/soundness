@@ -1,0 +1,138 @@
+jiku 2 release
+
+@ 0 2 0 0158ae100692127e0ee93de9b3adbadb
++     file.write("Hello, world")
++     file.read[Text]                          // "Hello, world"
+
+@ 0 1 0 0126fdbd958600551031a927076c3f35
++     directory.children.map(_.name)           // Chain("renamed.txt")
+
+@ 0 1 0 15b098719c320e2408dd7dd8a4d5c7dd
++     `"/tmp/x".as[Path on Linux]`, or written as a literal with `p"/tmp/x"`, which the
+
+@ 0 1 0 1a0489832c0a5cfd08be846c0300a012
++       file.write("one")
+
+@ 0 1 0 1d496ef548ca7aff144004cd9b6b348e
++         handle.write(Chain("two".in[Data]))
+
+@ 0 1 0 1f253794fcf00d5e0dcf2521ed721dae
++         handle.write(Chain("another line\n".in[Data]))
+
+@ 0 1 0 0c18c639d35e734b06740b6eedc3c467
++       path.encode   // "/home/user"
+
+@ 0 2 0 0aa5161a610851051c7d12c14a2aff62
++       path.encode                                   // "C:\\Windows\\System32"
++       "D:\\Data\\file.txt".as[Path on Windows]
+
+@ 0 1 0 0ea066eb844889e3058d39af4a4e1a68
++       val other: Path on Local = "C:\\Data".as[Path on Local]
+
+@ 0 2 0 08986f3f271d5ba1101e057b85597fe5
++             file.write("draft")
++             file.read[Text]                        // "draft"
+
+@ 0 1 0 05acf7d3ea26ae04081b8b9bf21f3d9e
++             root.descendants.map(_.name).to[List]   // List("sub", "inner.txt", "top.txt")
+
+@ 0 1 0 02db0ba2f6a947431182b705270de28c
++             root.descendants.map(_.name).to[List]   // List("inner.txt", "sub", "top.txt")
+
+@ 0 1 0 08828d229e2f6b4808b2450fd94bbad0
++     root.descendants.filter(_.name.ends(".scala")).to[List]
+
+@ 0 3 0 1252bfaa0077c934159cd96371cf6fbb
++     root.glob(Glob.parse("*.jar"))          // the root's own jars
++     root.glob(Glob.parse("**/*.jar"))       // every jar at any depth
++     root.glob(Glob.parse("lib/[ab]*.jar"))  // jars under lib whose name starts with a or b
+
+@ 0 2 0 06edd0763492ba7a1de090fc78b64082
++     file.write("Hello world")
++     file.read[Text]   // "Hello world"
+
+@ 0 4 0 0991e35d6dfc149011e377c998a2496b
++       case Directory => "a directory"
++       case File      => "a file"
++       case Symlink   => "a symbolic link"
++       case _         => "something else"
+
+@ 0 2 0 04e0af902411e2a7034e54d950cc9a2a
++         path.attribute("origin", "soundness".in[Data])
++         path.attribute[Data]("origin").let(_.utf8)   // "soundness"
+
+@ 0 2 0 1f0f84cae2a564ef048a7d6babfa24c8
++         path.attribute("origin", "soundness".in[Data])
++         path.attribute[Data]("origin").let(_.utf8)
+
+@ 1 1 0 1c88175f98d5af0a054cda04f2f3c459
++         handle.write(Chain("payload".in[Data]))
+
+@ 0 1 0 118f38cfae6267d917d7b96429ceaf97
++         handle.write(Chain("more".in[Data]))
+
+@ 0 1 0 0b8917a87469bcb5186576c656c72dca
++         (dir / "greeting.txt").overwrite("Hello directory")
+
+@ 0 2 0 0944f187997b311c1f6cfbcd90666ef9
++         case Ext4(path)  => "ext4, no subvolumes"
++         case _           => "something else"
+
+@ 0 1 0 0753a465d7b48c5f0858390920db01c9
++         handle.write(Chain("Hello".in[Data]))
+
+@ 0 1 0 0c819834acfc3a3c0b18952c37b8373a
++         handle.stream.read[Data].utf8   // "Hello"
+
+@ 1 1 0 19845151e4a2cc640854ad322f22bf30
++         handle.write(Chain("payload".in[Data]))
+
+@ 0 1 0 1d3f9e874ebfc5bb0bd6e769ede3abdb
++         (dir / "inner.txt").overwrite("hello")
+
+@ 0 1 0 0181b2909c67b4680951f732d6bdbe64
++         (scratch / "work.txt").overwrite("data")
+
+@ 0 2 0 04c3e0721c0e954e0827dd1c53f82be2
++         file.write(Chain("data".in[Data]))
++         file.path.read[Text]   // "data", until the scope ends
+
+@ 0 1 0 0a4b82314722f12a0cd2bc2fb59f96b6
++         window.write(2L, "XY".in[Data])   // 2: stored at offset 6 of the file
+
+@ 0 2 0 02f10acec485a14714a35605de2308e9
++         note.overwrite("hello")
++         note.contents[Text]            // "hello"
+
+@ 0 1 0 05e1f362f185a90c0c02f7852512d007
++         dir.base.entries.map(_.name)   // Chain("note.txt", …)
+
+@ 0 1 0 0c23e24b416564eb0f010da7b4f5c29e
++           handle.write(Chain("payload".in[Data]))
+
+@ 0 1 0 17026f7769a131121e48f7abde8d05c5
++       Umask.parse("022").let(_.octal)   // "022"
+
+@ 0 1 0 02c65ca9e39475ec1c0c8d14b9a245ac
++           lambda(Handle.whole(() => Chain("from the table".in[Data]), _ => ()))
+
+@ 0 1 0 194e398d0b62ca491c77ab44af3ff928
++       given table: Fdtable = path => if path == "/virtual/input" then descriptor else Unset
+
+@ 0 1 0 16ffb210366aa2b212db33efe3adbf5d
++       virtual.read[Text]   // "from the table"
+
+@ 0 1 0 0376688093ec482a06eef258ddb4ce23
++       val store: Cas in Sha2[256] on (Path on Linux) = Cas[Sha2[256]](root, ".blob")
+
+@ 0 1 0 050a7c33d6c4310f0318319357849cb4
++       val digest: Digest in Sha2[256] = store() = "some bytes".in[Data]
+
+@ 0 1 0 00cc012415489fcb0c045c5233762561
++         ram(3L) = "XYZ".in[Data]
+
+@ 0 1 0 09249efcdf863e5213e277feee8ae6fd
++         ram(10L) = "abc".in[Data]
+
+@ 0 1 0 1ec1216c1278b07901daa9ffef95dcbf
++         ram(0L) = "ABCD".in[Data]

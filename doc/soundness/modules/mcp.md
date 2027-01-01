@@ -49,20 +49,20 @@ Each connected client gets a `Session`, created by `initialize`, in which the se
 state for that client:
 
 ```scala
-val colors = Map(t"sky" -> t"blue", t"grass" -> t"green")
+val colors = Map("sky" -> "blue", "grass" -> "green")
 
 object AssistantTools extends Mcp.Server():
   class Session() extends Mcp.Session
   def initialize(): Session = new Session()
 
-  def name: Text = t"assistant-tools"
-  def description: Text = t"Utilities for the assistant"
+  def name: Text = "assistant-tools"
+  def description: Text = "Utilities for the assistant"
   def version: Semver = v"1.0.0"
   def prompts: List[Mcp.Prompt] = Nil
 
   @tool
   @about("Look up the color of a named thing")
-  def color(name: Text): Text = colors.at(name).or(t"unknown")
+  def color(name: Text): Text = colors.at(name).or("unknown")
 ```
 
 The input schema of the tool, a `name` of type string, and its result schema are derived from
@@ -91,8 +91,8 @@ with its form described by a derived schema:
 object Deployer extends Mcp.Server():
   class Session() extends Mcp.Session
   def initialize(): Session = new Session()
-  def name: Text = t"deployer"
-  def description: Text = t"Deploys the application"
+  def name: Text = "deployer"
+  def description: Text = "Deploys the application"
   def version: Semver = v"1.0.0"
   def prompts: List[Mcp.Prompt] = Nil
 
@@ -100,7 +100,7 @@ object Deployer extends Mcp.Server():
   def deploy(target: Text)(using client: Mcp.Client): Text =
     client.log(t"Preparing deployment to $target")
     case class Confirmation(proceed: Boolean)
-    client.elicit[Confirmation](t"Deploy to production?")
+    client.elicit[Confirmation]("Deploy to production?")
     t"deployed to $target"
 ```
 
@@ -110,8 +110,8 @@ on a parameter describes it in the input schema of the tool:
 
 ```scala
 @tool
-@about(t"Lists recent runs")
-def runs(@about(t"only runs in this workspace") workspace: Optional[Text], limit: Int = 20)
+@about("Lists recent runs")
+def runs(@about("only runs in this workspace") workspace: Optional[Text], limit: Int = 20)
 :   List[Text] =
   Nil
 ```
@@ -145,14 +145,14 @@ row  streamable only as bytes  `application/octet-stream`
 object Documentation extends Mcp.Server():
   class Session() extends Mcp.Session
   def initialize(): Session = new Session()
-  def name: Text = t"documentation"
-  def description: Text = t"The project's documentation"
+  def name: Text = "documentation"
+  def description: Text = "The project's documentation"
   def version: Semver = v"1.0.0"
   def prompts: List[Mcp.Prompt] = Nil
 
-  @resource("docs://readme", mimeType = t"text/markdown")
+  @resource("docs://readme", mimeType = "text/markdown")
   @about("The project readme")
-  def readme: Text = t"# Readme\n\nStart with `make build`."
+  def readme: Text = "# Readme\n\nStart with `make build`."
 
   @prompt
   def review(topic: Text): List[Discourse] =
@@ -169,8 +169,8 @@ stream by GET, and sessions tracked by a header. It mounts inside an ordinary
 def serve(): Unit = supervise:
   SocketServer(8080).handle:
     request.path match
-      case % /: t"mcp" => AssistantTools.serve
-      case _           => Http.Response(Http.NotFound)(t"Not found")
+      case % /: "mcp" => AssistantTools.serve
+      case _           => Http.Response(Http.NotFound)("Not found")
 ```
 
 A client configured with that endpoint discovers the tools, resources and prompts. Everything it

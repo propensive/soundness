@@ -37,7 +37,6 @@ import scala.caps
 import anticipation.*
 import contingency.*
 import fulminate.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -79,7 +78,7 @@ class Session(transport: Transport^) extends caps.Stateful, caps.ExclusiveCapabi
     counter += 1
     val writer = Wire.Writer()
     writer.byte(Ssh.Message.ChannelOpen)
-    writer.text(t"session")
+    writer.text("session")
     writer.uint32(local)
     writer.uint32(Channel.InitialWindow)
     writer.uint32(Channel.MaxPacket)

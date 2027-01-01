@@ -119,7 +119,7 @@ Finding the field is usually the first step towards reading or writing it, so th
 offers a [lens](optics.md#lenses-as-values) onto it:
 
 ```scala
-val person = Person(t"Romeo", t"romeo@example.com")
+val person = Person("Romeo", "romeo@example.com")
 ```
 
 ```scala fuel
@@ -128,7 +128,7 @@ run
 val identity = summon[Person is Annotated by ident]
 
 Out.println(identity.lens(person))
-Out.println(identity.lens.update(person, t"juliet@example.com").inspect)
+Out.println(identity.lens.update(person, "juliet@example.com").inspect)
 ```
 
 This is how a serialization library finds "the field marked as the identifier" without being
@@ -200,7 +200,7 @@ field or a variant on the wire. Bare, it applies to all formats. With a type arg
 applies to one:
 
 ```scala
-case class Record(@name[Json](t"first_name") firstName: Text, @name(t"yob") year: Int)
+case class Record(@name[Json]("first_name") firstName: Text, @name("yob") year: Int)
 ```
 
 The [derivation] of a format reads these through `relabelling`. It maps each renamed field to
@@ -251,7 +251,7 @@ val fields = summon[Letters is Dereferenceable to Int]
 run
 ##
 Out.println(fields.names(letters).inspect)
-Out.println(fields.select(letters, t"beta").inspect)
+Out.println(fields.select(letters, "beta").inspect)
 Out.println(fields.members(letters).inspect)
 ```
 
@@ -274,9 +274,9 @@ record, or `Unset` where the name is not a constructor parameter:
 ```scala fuel
 run
 ##
-Out.println(fields.update(letters, t"beta", 20).inspect)
-Out.println(fields.modify(letters, t"gamma")(_*10).inspect)
-Out.println(fields.update(letters, t"epsilon", 5).inspect)
+Out.println(fields.update(letters, "beta", 20).inspect)
+Out.println(fields.modify(letters, "gamma")(_*10).inspect)
+Out.println(fields.update(letters, "epsilon", 5).inspect)
 ```
 
 A field is writable only where its type accepts every value which the instance yields. The
@@ -290,8 +290,8 @@ val anything = summon[Speech is Dereferenceable to Any]
 ```scala fuel
 run
 ##
-Out.println(Universal.toString(anything.select(Speech(person, 7L), t"line")).tt)
-Out.println(anything.lens(t"line").absent.inspect)
+Out.println(Universal.toString(anything.select(Speech(person, 7L), "line")))
+Out.println(anything.lens("line").absent.inspect)
 ```
 
 These are the members of a `Dereferenceable`, for a record of type `T` dereferenced `to R`:

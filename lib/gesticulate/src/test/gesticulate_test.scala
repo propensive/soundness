@@ -62,30 +62,30 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
       val blockSizes = List(1, 2, 3, 7, 13, 32, 4096)
 
       val singlePart =
-        t"--xyz\r\n" +
-        t"Content-Disposition: form-data; name=\"field1\"\r\n" +
-        t"\r\n" +
-        t"value1\r\n" +
-        t"--xyz--\r\n"
+        "--xyz\r\n" +
+        "Content-Disposition: form-data; name=\"field1\"\r\n" +
+        "\r\n" +
+        "value1\r\n" +
+        "--xyz--\r\n"
 
       val twoParts =
-        t"--xyz\r\n" +
-        t"Content-Disposition: form-data; name=\"field1\"\r\n" +
-        t"\r\n" +
-        t"value1\r\n" +
-        t"--xyz\r\n" +
-        t"Content-Disposition: form-data; name=\"field2\"\r\n" +
-        t"\r\n" +
-        t"value2\r\n" +
-        t"--xyz--\r\n"
+        "--xyz\r\n" +
+        "Content-Disposition: form-data; name=\"field1\"\r\n" +
+        "\r\n" +
+        "value1\r\n" +
+        "--xyz\r\n" +
+        "Content-Disposition: form-data; name=\"field2\"\r\n" +
+        "\r\n" +
+        "value2\r\n" +
+        "--xyz--\r\n"
 
       val partsWithFilename =
-        t"--xyz\r\n" +
-        t"Content-Disposition: form-data; name=\"file\"; filename=\"hello.txt\"\r\n" +
-        t"Content-Type: text/plain\r\n" +
-        t"\r\n" +
-        t"file content\r\n" +
-        t"--xyz--\r\n"
+        "--xyz\r\n" +
+        "Content-Disposition: form-data; name=\"file\"; filename=\"hello.txt\"\r\n" +
+        "Content-Type: text/plain\r\n" +
+        "\r\n" +
+        "file content\r\n" +
+        "--xyz--\r\n"
 
       for blockSize <- blockSizes do
         test(m"Single part: count at block size $blockSize"):
@@ -94,14 +94,14 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
         . assert(_ == 1)
 
         test(m"Single part: name at block size $blockSize"):
-          Multipart.parse(chunks(singlePart, blockSize)).parts.head.let(_.name.or(t""))
+          Multipart.parse(chunks(singlePart, blockSize)).parts.head.let(_.name.or(""))
 
-        . assert(_ == t"field1")
+        . assert(_ == "field1")
 
         test(m"Single part: body at block size $blockSize"):
           Multipart.parse(chunks(singlePart, blockSize)).parts.head.let(bodyText(_))
 
-        . assert(_ == t"value1")
+        . assert(_ == "value1")
 
         test(m"Two parts: count at block size $blockSize"):
           Multipart.parse(chunks(twoParts, blockSize)).parts.size
@@ -109,19 +109,19 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
         . assert(_ == 2)
 
         test(m"Two parts: names at block size $blockSize"):
-          Multipart.parse(chunks(twoParts, blockSize)).parts.map(_.name.or(t""))
+          Multipart.parse(chunks(twoParts, blockSize)).parts.map(_.name.or(""))
 
-        . assert(_.to[List] == List(t"field1", t"field2"))
+        . assert(_.to[List] == List("field1", "field2"))
 
         test(m"Two parts: bodies at block size $blockSize"):
           Multipart.parse(chunks(twoParts, blockSize)).parts.map(bodyText)
 
-        . assert(_.to[List] == List(t"value1", t"value2"))
+        . assert(_.to[List] == List("value1", "value2"))
 
       test(m"Filename extraction"):
-        Multipart.parse(chunks(partsWithFilename, 4096)).parts.head.let(_.filename.or(t""))
+        Multipart.parse(chunks(partsWithFilename, 4096)).parts.head.let(_.filename.or(""))
 
-      . assert(_ == t"hello.txt")
+      . assert(_ == "hello.txt")
 
       test(m"Disposition is FormData"):
         Multipart.parse(chunks(singlePart, 4096)).parts.head.let(_.disposition)
@@ -129,42 +129,42 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
       . assert(_ == Multipart.Disposition.FormData)
 
       test(m"Headers map preserved"):
-        Multipart.parse(chunks(partsWithFilename, 4096)).parts.head.let(_.headers.at(t"Content-Type").or(t""))
+        Multipart.parse(chunks(partsWithFilename, 4096)).parts.head.let(_.headers.at("Content-Type").or(""))
 
-      . assert(_ == t"text/plain")
+      . assert(_ == "text/plain")
 
       test(m"Body containing CR but not boundary"):
         val body =
-          t"--xyz\r\n" +
-          t"Content-Disposition: form-data; name=\"field\"\r\n" +
-          t"\r\n" +
-          t"line1\rline2\r\n" +
-          t"--xyz--\r\n"
+          "--xyz\r\n" +
+          "Content-Disposition: form-data; name=\"field\"\r\n" +
+          "\r\n" +
+          "line1\rline2\r\n" +
+          "--xyz--\r\n"
         Multipart.parse(chunks(body, 4096)).parts.head.let(bodyText(_))
 
-      . assert(_ == t"line1\rline2")
+      . assert(_ == "line1\rline2")
 
       test(m"Body containing CRLF but not boundary"):
         val body =
-          t"--xyz\r\n" +
-          t"Content-Disposition: form-data; name=\"field\"\r\n" +
-          t"\r\n" +
-          t"line1\r\nstill body\r\n" +
-          t"--xyz--\r\n"
+          "--xyz\r\n" +
+          "Content-Disposition: form-data; name=\"field\"\r\n" +
+          "\r\n" +
+          "line1\r\nstill body\r\n" +
+          "--xyz--\r\n"
         Multipart.parse(chunks(body, 4096)).parts.head.let(bodyText(_))
 
-      . assert(_ == t"line1\r\nstill body")
+      . assert(_ == "line1\r\nstill body")
 
       test(m"Body containing partial boundary prefix"):
         val body =
-          t"--xyz\r\n" +
-          t"Content-Disposition: form-data; name=\"field\"\r\n" +
-          t"\r\n" +
-          t"--xy not the boundary\r\n" +
-          t"--xyz--\r\n"
+          "--xyz\r\n" +
+          "Content-Disposition: form-data; name=\"field\"\r\n" +
+          "\r\n" +
+          "--xy not the boundary\r\n" +
+          "--xyz--\r\n"
         Multipart.parse(chunks(body, 4096)).parts.head.let(bodyText(_))
 
-      . assert(_ == t"--xy not the boundary")
+      . assert(_ == "--xy not the boundary")
 
       test(m"Empty input throws"):
         capture[Multipart.Error]({ Multipart.parse(Chain[Data]()); () }).reason
@@ -174,31 +174,31 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
           case _                                 => false
 
       test(m"Non-dash leading byte throws Expected('-')"):
-        val body = t"X--xyz\r\n\r\n\r\n--xyz--\r\n"
+        val body = "X--xyz\r\n\r\n\r\n--xyz--\r\n"
         capture[Multipart.Error]({ Multipart.parse(Chain(body.in[Data])); () }).reason
 
       . assert(_ == Multipart.Error.Reason.Expected('-'))
 
       test(m"Single-dash leading sequence throws Expected('-')"):
         val body =
-          t"-xyz\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nv\r\n-xyz--\r\n"
+          "-xyz\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nv\r\n-xyz--\r\n"
         capture[Multipart.Error]({ Multipart.parse(Chain(body.in[Data])); () }).reason
 
       . assert(_ == Multipart.Error.Reason.Expected('-'))
 
       // The boundary which the `Content-Type` header declares (issue #2403).
-      val preamble = t"This is a message in MIME format.\r\nIt has two parts.\r\n"
+      val preamble = "This is a message in MIME format.\r\nIt has two parts.\r\n"
 
       for blockSize <- blockSizes do
         test(m"Declared boundary, block size $blockSize: both parts are read"):
-          Multipart.parse(chunks(twoParts, blockSize), t"xyz").parts.map(bodyText)
+          Multipart.parse(chunks(twoParts, blockSize), "xyz").parts.map(bodyText)
 
-        . assert(_.to[List] == List(t"value1", t"value2"))
+        . assert(_.to[List] == List("value1", "value2"))
 
         test(m"Declared boundary, block size $blockSize: a preamble is skipped"):
-          Multipart.parse(chunks(preamble + twoParts, blockSize), t"xyz").parts.map(bodyText)
+          Multipart.parse(chunks(preamble + twoParts, blockSize), "xyz").parts.map(bodyText)
 
-        . assert(_.to[List] == List(t"value1", t"value2"))
+        . assert(_.to[List] == List("value1", "value2"))
 
       test(m"Undeclared boundary: a preamble is refused"):
         capture[Multipart.Error]({ Multipart.parse(chunks(preamble + twoParts, 4096)); () }).reason
@@ -206,19 +206,19 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
       . assert(_ == Multipart.Error.Reason.Expected('-'))
 
       test(m"Declared boundary which does not delimit the body is refused"):
-        capture[Multipart.Error]({ Multipart.parse(chunks(twoParts, 4096), t"abc"); () }).reason
+        capture[Multipart.Error]({ Multipart.parse(chunks(twoParts, 4096), "abc"); () }).reason
 
-      . assert(_ == Multipart.Error.Reason.NoBoundary(t"abc"))
+      . assert(_ == Multipart.Error.Reason.NoBoundary("abc"))
 
       test(m"Declared boundary which only begins the first delimiter is refused"):
-        capture[Multipart.Error]({ Multipart.parse(chunks(twoParts, 4096), t"xy"); () }).reason
+        capture[Multipart.Error]({ Multipart.parse(chunks(twoParts, 4096), "xy"); () }).reason
 
       . assert(_ == Multipart.Error.Reason.Expected('\r'))
 
       test(m"Declared boundary of an empty body is refused"):
-        capture[Multipart.Error]({ Multipart.parse(Chain[Data](), t"xyz"); () }).reason
+        capture[Multipart.Error]({ Multipart.parse(Chain[Data](), "xyz"); () }).reason
 
-      . assert(_ == Multipart.Error.Reason.NoBoundary(t"xyz"))
+      . assert(_ == Multipart.Error.Reason.NoBoundary("xyz"))
 
       // Binary bodies larger than the cursor's buffer: emitted as several blocks, each
       // found by the bulk delimiter search, with pseudo-random content that contains `\r`,
@@ -235,12 +235,12 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
             data.segment(offset.z till end.z) #:: go(end)
         go(0)
 
-      def binaryWire(body: Data, rest: Text = t"--xyz--\r\n"): Data =
+      def binaryWire(body: Data, rest: Text = "--xyz--\r\n"): Data =
         val head =
-          t"--xyz\r\nContent-Disposition: form-data; name=\"file\"; filename=\"f.bin\"\r\n\r\n"
+          "--xyz\r\nContent-Disposition: form-data; name=\"file\"; filename=\"f.bin\"\r\n\r\n"
           . in[Data]
 
-        val tail = (t"\r\n" + rest).in[Data]
+        val tail = ("\r\n" + rest).in[Data]
         val wire = new scala.Array[Byte](head.length + body.length + tail.length)
         java.lang.System.arraycopy(head, 0, wire, 0, head.length)
         java.lang.System.arraycopy(body, 0, wire, head.length, body.length)
@@ -264,13 +264,13 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
       test(m"A multipart body cannot be kept beyond the tactic it is read through"):
         demilitarize:
           def attempt(body: Chain[Data]): Optional[Multipart[{}]] = safely(Multipart.parse(body))
-        . map(_.message.tt)
+        . map(_.message)
       . assert(!_.nil)
 
       test(m"A multipart body is read within the tactic it is parsed through"):
         demilitarize:
           def attempt(body: Chain[Data]): Optional[Int] = safely(Multipart.parse(body).parts.size)
-        . map(_.message.tt)
+        . map(_.message)
       . assert(_ == Nil)
 
       test(m"A body larger than the cursor's window is lent as several regions"):
@@ -286,7 +286,7 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
         parts.size
         parts.head.let(bodyText(_))
 
-      . assert(_ == t"")
+      . assert(_ == "")
 
       test(m"A body may be read in two pieces"):
         Multipart.parse(bytesChunks(binaryWire(large), 4096)).parts.head.lay(0): part =>
@@ -299,10 +299,10 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
 
       test(m"A field after a 100 KB binary body is still read"):
         val rest =
-          t"--xyz\r\nContent-Disposition: form-data; name=\"after\"\r\n\r\nvalue2\r\n--xyz--\r\n"
+          "--xyz\r\nContent-Disposition: form-data; name=\"after\"\r\n\r\nvalue2\r\n--xyz--\r\n"
         Multipart.parse(bytesChunks(binaryWire(large, rest), 4096)).parts.map(bodyText).last
 
-      . assert(_ == t"value2")
+      . assert(_ == "value2")
 
       // Bodies whose delimiter lands on or straddles a window edge: multiples of the cursor's
       // 4 KiB fill, give or take the delimiter's length.
@@ -317,33 +317,33 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
         . assert(_ == true)
 
     test(m"parse media type's type"):
-      t"application/json".as[MediaType].group
+      "application/json".as[MediaType].group
     . assert(_ == Media.Group.Application)
 
     test(m"parse a haptics media type's type"):
-      t"haptics/ivs".as[MediaType].group
+      "haptics/ivs".as[MediaType].group
     . assert(_ == Media.Group.Haptics)
 
     test(m"a haptics media type literal compiles"):
       media"haptics/hjif"
-    . assert(_ == MediaType(Media.Group.Haptics, Media.Subtype.Standard(t"hjif")))
+    . assert(_ == MediaType(Media.Group.Haptics, Media.Subtype.Standard("hjif")))
 
     test(m"parse media type's subtype"):
-      t"application/json".as[MediaType].subtype
-    . assert(_ == Media.Subtype.Standard(t"json"))
+      "application/json".as[MediaType].subtype
+    . assert(_ == Media.Subtype.Standard("json"))
 
     test(m"parse media type suffix"):
-      t"application/epub+zip".as[MediaType].suffixes
+      "application/epub+zip".as[MediaType].suffixes
     . assert(_ == List(Media.Suffix.Zip))
 
     test(m"parse full media type"):
-      t"application/json".as[MediaType]
-    . assert(_ == MediaType(Media.Group.Application, Media.Subtype.Standard(t"json")))
+      "application/json".as[MediaType]
+    . assert(_ == MediaType(Media.Group.Application, Media.Subtype.Standard("json")))
 
     test(m"parse full media type with parameter"):
-      t"application/json; charset=UTF-8".as[MediaType]
-    . assert(_ == MediaType(Media.Group.Application, Media.Subtype.Standard(t"json"),
-        parameters = List((t"charset", t"UTF-8"))))
+      "application/json; charset=UTF-8".as[MediaType]
+    . assert(_ == MediaType(Media.Group.Application, Media.Subtype.Standard("json"),
+        parameters = List(("charset", "UTF-8"))))
 
     // Every suffix must survive being written and read back: the hyphenated ones did not,
     // because the whole suffix was capitalized (`Json-seq`) rather than each word.
@@ -353,54 +353,54 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
     . assert(_ == Array.unsafeFrozen(Media.Suffix.values).to[List].map(List(_)))
 
     test(m"parse a hyphenated suffix"):
-      t"application/thing+json-seq".as[MediaType].suffixes
+      "application/thing+json-seq".as[MediaType].suffixes
     . assert(_ == List(Media.Suffix.JsonSeq))
 
     test(m"parse a multi-word suffix registered without a hyphen"):
-      t"application/soap+fastinfoset".as[MediaType].suffixes
+      "application/soap+fastinfoset".as[MediaType].suffixes
     . assert(_ == List(Media.Suffix.FastInfoset))
 
     test(m"a suffix shows as it is written in a media type"):
       (Media.Suffix.JsonSeq.show, Media.Suffix.FastInfoset.show, Media.Suffix.Zip.show)
-    . assert(_ == (t"json-seq", t"fastinfoset", t"zip"))
+    . assert(_ == ("json-seq", "fastinfoset", "zip"))
 
     test(m"parse several suffixes"):
-      t"application/thing+xml+gzip".as[MediaType].suffixes
+      "application/thing+xml+gzip".as[MediaType].suffixes
     . assert(_ == List(Media.Suffix.Xml, Media.Suffix.Gzip))
 
     test(m"an unknown suffix is rejected"):
-      capture[MediaType.Error](t"application/thing+wobble".as[MediaType]).reason
-    . assert(_ == MediaType.Error.Reason.InvalidSuffix(t"wobble"))
+      capture[MediaType.Error]("application/thing+wobble".as[MediaType]).reason
+    . assert(_ == MediaType.Error.Reason.InvalidSuffix("wobble"))
 
     test(m"a parameter without a value is rejected"):
-      capture[MediaType.Error](t"text/plain; verse".as[MediaType]).reason
+      capture[MediaType.Error]("text/plain; verse".as[MediaType]).reason
     . assert(_ == MediaType.Error.Reason.MissingParam)
 
     test(m"a media type with parameters round-trips"):
-      t"application/json; charset=UTF-8".as[MediaType].show
-    . assert(_ == t"application/json; charset=UTF-8")
+      "application/json; charset=UTF-8".as[MediaType].show
+    . assert(_ == "application/json; charset=UTF-8")
 
     test(m"a vendor subtype round-trips"):
-      t"application/vnd.api+json".as[MediaType].pipe: mediaType =>
+      "application/vnd.api+json".as[MediaType].pipe: mediaType =>
         (mediaType.subtype, mediaType.show)
-    . assert(_ == (Media.Subtype.Vendor(t"api"), t"application/vnd.api+json"))
+    . assert(_ == (Media.Subtype.Vendor("api"), "application/vnd.api+json"))
 
     test(m"a personal subtype round-trips"):
-      t"application/prs.thing".as[MediaType].subtype
-    . assert(_ == Media.Subtype.Personal(t"thing"))
+      "application/prs.thing".as[MediaType].subtype
+    . assert(_ == Media.Subtype.Personal("thing"))
 
     test(m"an experimental subtype round-trips"):
-      t"application/x-tar".as[MediaType].pipe: mediaType =>
+      "application/x-tar".as[MediaType].pipe: mediaType =>
         (mediaType.subtype, mediaType.show)
-    . assert(_ == (Media.Subtype.X(t"tar"), t"application/x-tar"))
+    . assert(_ == (Media.Subtype.X("tar"), "application/x-tar"))
 
     suite(m"File extensions"):
       test(m"a known extension is recognised"):
-        Extensions.guess(t"png")
+        Extensions.guess("png")
       . assert(_ == media"image/png")
 
       test(m"an unknown extension falls back to octet-stream"):
-        Extensions.guess(t"wobble")
+        Extensions.guess("wobble")
       . assert(_ == media"application/octet-stream")
 
       test(m"every extension maps to a parsable media type"):
@@ -408,6 +408,6 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
       . assert(_ == Extensions.mediaTypes.values)
 
     test(m"invalid media type"):
-      capture(t"applicationjson".as[MediaType])
-    . assert(_ == MediaType.Error(t"applicationjson",
+      capture("applicationjson".as[MediaType])
+    . assert(_ == MediaType.Error("applicationjson",
         MediaType.Error.Reason.NotOneSlash))

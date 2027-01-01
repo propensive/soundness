@@ -14,7 +14,7 @@ frame
 
       case class Knight(name: Text, nickname: Optional[Text])
 
-      val knight: Xml = Knight(t"Falstaff", t"Jack").in[Xml]
+      val knight: Xml = Knight("Falstaff", "Jack").in[Xml]
 frame
   label A nickname which is not
   highlight Unset  no element is written
@@ -24,7 +24,7 @@ frame
 
       case class Knight(name: Text, nickname: Optional[Text])
 
-      val knight: Xml = Knight(t"Falstaff", Unset).in[Xml]
+      val knight: Xml = Knight("Falstaff", Unset).in[Xml]
       val read: Knight = knight.as[Knight]
 ##
 ```

@@ -10,25 +10,25 @@ frame
   label A host, resolved
   highlight resolve  the first value found for each setting
   code
-      val config = SshConfig(t"""
+      val config = SshConfig("""
       Host court
         HostName elsinore.example.com
         Port 2222
       """)
 
-      val court = config.resolve(t"court")
+      val court = config.resolve("court")
 frame
   label The user, which the file does not give
-  highlight or(t"hamlet")  the default, chosen here
+  highlight or("hamlet")  the default, chosen here
   code
-      val config = SshConfig(t"""
+      val config = SshConfig("""
       Host court
         HostName elsinore.example.com
         Port 2222
       """)
 
-      val court = config.resolve(t"court")
-      val user: Text = court.user.or(t"hamlet")
+      val court = config.resolve("court")
+      val user: Text = court.user.or("hamlet")
 ##
 ```
 

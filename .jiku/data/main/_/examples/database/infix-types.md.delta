@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 2 2 0 081a781f8162e8a61f1acdcdc6af337b
++       val shelf = Shelf("top").store()
++       val assigned = shelf.assign(Box("alpha").store())
+
+@ 2 2 0 183ecbf5b2fd07b71cfe651837bb105e
++       val shelf = Shelf("top").store()
++       val assigned = shelf.assign(Box("alpha").store())

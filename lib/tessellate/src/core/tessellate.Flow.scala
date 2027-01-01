@@ -41,7 +41,6 @@ import hieroglyph.*
 import polysyllabic.*
 import rudiments.*
 import symbolism.*
-import murmuration.to
 
 // Arranges a line of textual content within a fixed width: `wrap` flows a paragraph into
 // width-bounded lines (breaking preferentially at hyphenation points, then at spaces, and
@@ -85,12 +84,15 @@ object Flow:
     var i = start
 
     while i < limit do
-      val codepoint = plain.codePointAt(i)
+      val codepoint = Primitive.codePointAt(plain, i)
 
       val width =
         if java.lang.Character.charCount(codepoint) == 2
-        then measurable.width(plain.charAt(i)) + measurable.width(plain.charAt(i + 1))
-        else measurable.width(plain.charAt(i))
+        then
+          measurable.width(Primitive.charAt(plain, i)) +
+            measurable.width(Primitive.charAt(plain, i + 1))
+
+        else measurable.width(Primitive.charAt(plain, i))
 
       if width > max then max = width
       i += java.lang.Character.charCount(codepoint)
@@ -128,12 +130,12 @@ object Flow:
   // beyond `width` when it cannot. A hard break inside a span still breaks the line, since a
   // newline in verbatim content is one of its lines ending.
   def wrap[textual: Textual { type Result = Char }]
-    ( content: textual, width: Int, hyphen: Text = t"-", unbreakable: List[Interval] = Nil )
+    ( content: textual, width: Int, hyphen: Text = "-", unbreakable: List[Interval] = Nil )
     ( using metric: Text is Measurable, hyphenation: Hyphenation )
   :   Sequence[textual] =
 
     given Char is Measurable = charMetric
-    val plain = content.plain.s
+    val plain = content.plain
     val boundaries = GraphemeBreak.boundaries(content.plain)
     val widths = prefixWidths(plain, boundaries)
     val clusters = boundaries.length - 1
@@ -156,10 +158,10 @@ object Flow:
 
     // A space the line may be broken at; a space inside an unbreakable span is not one.
     def spaceBreak(cluster: Int): Boolean =
-      plain.charAt(charStart(cluster)) == ' ' && breakable(cluster)
+      Primitive.charAt(plain, charStart(cluster)) == ' ' && breakable(cluster)
 
     def segment(fromCluster: Int, toCluster: Int): textual =
-      if fromCluster == toCluster then textual(t"")
+      if fromCluster == toCluster then textual("")
       else content.segment(charStart(fromCluster).z thru charStart(toCluster).u)
 
     // A line emitted at a SOFT break: the break absorbs the spaces it broke on, so they are
@@ -167,7 +169,7 @@ object Flow:
     // break there would absorb them), so a segment ending in spaces can exceed `width`.
     def line(fromCluster: Int, toCluster: Int): textual =
       var end = toCluster
-      while end > fromCluster && plain.charAt(charStart(end - 1)) == ' ' do end -= 1
+      while end > fromCluster && Primitive.charAt(plain, charStart(end - 1)) == ' ' do end -= 1
       segment(fromCluster, end)
 
     // A line emitted at a hard break or at the end of the content, where no break consumed
@@ -179,14 +181,14 @@ object Flow:
     def budgeted(fromCluster: Int, toCluster: Int): textual =
       var end = toCluster
 
-      while end > fromCluster && plain.charAt(charStart(end - 1)) == ' ' &&
+      while end > fromCluster && Primitive.charAt(plain, charStart(end - 1)) == ' ' &&
         widths.readUnchecked(end) - widths.readUnchecked(fromCluster) > width
       do end -= 1
 
       segment(fromCluster, end)
 
     def hardBreak(cluster: Int): Boolean =
-      val char = plain.charAt(charStart(cluster))
+      val char = Primitive.charAt(plain, charStart(cluster))
       char == '\n' || char == '\r'
 
     // The cluster after the end of the word containing `cluster` (the next breakable space or
@@ -261,13 +263,13 @@ object Flow:
   // already fits is returned unchanged. Truncation is by cluster, so a wide character never
   // straddles the cut.
   def shorten[textual: Textual { type Result = Char }]
-    ( content: textual, width: Int, ellipsis: Text = t"…" )
+    ( content: textual, width: Int, ellipsis: Text = "…" )
     ( using metric: Text is Measurable )
   :   textual =
 
     if content.plain.metrics <= width then content else
       given Char is Measurable = charMetric
-      val plain = content.plain.s
+      val plain = content.plain
       val boundaries = GraphemeBreak.boundaries(content.plain)
       val widths = prefixWidths(plain, boundaries)
       val room = (width - ellipsis.metrics).max(0)
@@ -276,7 +278,7 @@ object Flow:
       while keep < boundaries.length - 1 && widths.readUnchecked(keep + 1) <= room do keep += 1
 
       val kept =
-        if keep == 0 then textual(t"")
+        if keep == 0 then textual("")
         else content.segment(0.z thru boundaries.readUnchecked(keep).u)
 
       kept + textual(ellipsis)
@@ -287,7 +289,7 @@ object Flow:
     ( content:   textual,
       width:     Int,
       alignment: Alignment = Alignment.Left,
-      ellipsis:  Text = t"…",
+      ellipsis:  Text = "…",
       last:      Boolean = true )
     ( using metric: Text is Measurable )
   :   textual =
@@ -301,7 +303,7 @@ object Flow:
   :   Sequence[textual] =
 
     given Char is Measurable = charMetric
-    val plain = content.plain.s
+    val plain = content.plain
     val boundaries = GraphemeBreak.boundaries(content.plain)
     val widths = prefixWidths(plain, boundaries)
     val clusters = boundaries.length - 1
@@ -332,7 +334,7 @@ object Flow:
   :   Int =
 
     given Char is Measurable = charMetric
-    val plain = content.plain.s
+    val plain = content.plain
     val boundaries = GraphemeBreak.boundaries(content.plain)
     val widths = prefixWidths(plain, boundaries)
     val clusters = boundaries.length - 1
@@ -341,7 +343,7 @@ object Flow:
     var i = 0
 
     while i < clusters do
-      val char = plain.charAt(boundaries.readUnchecked(i))
+      val char = Primitive.charAt(plain, boundaries.readUnchecked(i))
 
       if char == ' ' || char == '\n' || char == '\r' then
         val wordWidth = widths.readUnchecked(i) - widths.readUnchecked(wordStart)
@@ -360,7 +362,7 @@ object Flow:
   :   Int =
 
     given Char is Measurable = charMetric
-    val plain = content.plain.s
+    val plain = content.plain
     val boundaries = GraphemeBreak.boundaries(content.plain)
     val widths = prefixWidths(plain, boundaries)
     val clusters = boundaries.length - 1
@@ -369,7 +371,7 @@ object Flow:
     var i = 0
 
     while i < clusters do
-      val char = plain.charAt(boundaries.readUnchecked(i))
+      val char = Primitive.charAt(plain, boundaries.readUnchecked(i))
 
       if char == '\n' || char == '\r' then
         val lineWidth = widths.readUnchecked(i) - widths.readUnchecked(lineStart)

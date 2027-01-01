@@ -39,7 +39,6 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import galilei.*
-import gossamer.*
 import parasite.*
 import prepositional.*
 import serpentine.*
@@ -85,7 +84,7 @@ object scalacEdges:
   extends Tool:
     type Settings = Unit
 
-    def name: Text = t"scalac"
+    def name: Text = "scalac"
     def initial: Unit = ()
 
     def run
@@ -98,7 +97,7 @@ object scalacEdges:
     :   Deliverable =
 
       val (sources, classpath) = input.sources(universe)
-      jnf.Files.createDirectories(jnf.Paths.get(out.encode.s))
+      jnf.Files.createDirectories(jnf.Paths.get(out.encode))
 
       // The compiler's diagnostics are relayed onto the toolchain's own event channel, so a
       // build watching one path sees compilation and linking alike.
@@ -106,8 +105,8 @@ object scalacEdges:
         Compiler.Event.relay(using linkEvents)
 
       mitigate:
-        case Compiler.Error() => Link.Error(Link.Error.Reason.CompilerUnusable(t"scalac"))
-        case Async.Error(_)   => Link.Error(Link.Error.Reason.CompilerUnusable(t"scalac"))
+        case Compiler.Error() => Link.Error(Link.Error.Reason.CompilerUnusable("scalac"))
+        case Async.Error(_)   => Link.Error(Link.Error.Reason.CompilerUnusable("scalac"))
 
       . protect:
           val process = scalac(classpath)(sources, out)

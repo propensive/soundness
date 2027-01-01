@@ -60,7 +60,7 @@ object Supervisor extends PlatformSupervisors:
 
       Strand.Threaded:
         new Thread(runnable).tap: thread =>
-          name().let(_.s).let(thread.setName(_))
+          name().let(thread.setName(_))
           thread.start()
 
   // A supervisor whose every task has a platform thread of its own, with a stack of a given
@@ -73,7 +73,7 @@ object Supervisor extends PlatformSupervisors:
       val runnable: Runnable^{block} = () => block
 
       Strand.Threaded:
-        new Thread(null, runnable, name().let(_.s).or("stack"), stack.long).tap(_.start())
+        new Thread(null, runnable, name().or("stack"), stack.long).tap(_.start())
 
   // The single-threaded, eager supervision model (issue #1450): each forked task runs to
   // completion at `fork` time, on the calling strand, so every promise such a task settles is

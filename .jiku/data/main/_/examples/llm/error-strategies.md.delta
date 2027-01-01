@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 6 1 0 0ec66eb3f204633a1ef662b5dce0fe89
++       val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 1 0 1f1196766a4361021898d43fb640b0b4
++         safely(oracle.session(llm.ask("Shall Banquo's sons be kings?")).text)
+
+@ 6 1 0 04802c7898a281cb1244ed9ec252ba62
++       val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 4 0 1ea78dfd91d0da0f03da086fad4449f5
++             case Llm.Error.Reason.Unauthorized => "the oracle wants its fee"
++             case Llm.Error.Reason.TooLarge     => "ask a shorter question"
++             case other                         => "the oracle is silent"
++         . protect(oracle.session(llm.ask("Shall Banquo's sons be kings?")).text)
+
+@ 2 1 0 042e5956b07b6f8b0cdc86edcd260da6
++       val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 1 0 0e2c740915abe3290d227dbae6293ba9
++         oracle.session(llm.ask("Shall Banquo's sons be kings?")).text

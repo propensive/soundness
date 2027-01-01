@@ -1,0 +1,88 @@
+jiku 2 release
+
+@ 0 1 0 031dea022f2c94cd0bbbc0cae9b879bc
++     "hello".pipe(_.upper).pipe(_.length)   // 5
+
+@ 0 1 0 13d71bd59acee33b0df07fa0c51ddd28
++     var observed: Text = ""
+
+@ 0 1 0 121e299a39f6887d0a24bbd883b625b9
++     The second tagged value a `fuse` lambda receives: `xs.fuse("")(state + next.show)`. See
+
+@ 0 1 0 01fdc883527b3e96155b9d6a9abc341d
++     `typeName[List[Int]]` is `"List[Int]"`, rendered by the compiler's own printer when the
+
+@ 0 1 0 0f40905cb882073b1dc119dc621253f7
++     List("a", "b").each: letter =>
+
+@ 0 1 0 10ac5a5ee9859a4301ad612d20291283
++     seen.reverse   // List("Prim=a", "Sec=b")
+
+@ 0 1 0 1313c99e15a1b2e818245224ff2b4d01
++     List("a", "b").fuse("")(state + next)       // "ab"
+
+@ 0 1 0 0d117ae57ef680a003c9e544087b81a1
++     `xs.seek(_.startsWith("x"))` on any `Traversable` yields the element as an `Optional`.
+
+@ 0 1 0 1c7c17ee257eeb6d17300112c4640e02
++     List("a", "12", "b").reap { case Text(digits) if digits.all(_.isDigit) => digits.length }
+
+@ 0 1 0 18aaf930dd65d6b1098eaa3dc35e9d83
++     List("a", "b", "c").where(_ == "b")   // Sec
+
+@ 0 1 0 1f305ba6057d32881f21c066b6c1e3e0
++     includes `Text` (`"hello".tail` is `"ello"`). It adapts like `head`, so on an unproven
+
+@ 0 1 0 0d40a1dd3a6d167214b0533784092bf7
++     "Hello world".segment(Quin thru Sept)   // "o w"
+
+@ 0 2 0 1c5a812854cc8ec00c39bc2f7df61590
++     "Hello".keep(1, Rtl)              // "o"
++     "HELLOworld".keep(_.isUpper)      // "HELLO"
+
+@ 0 1 0 1143a9e167bc54ad102712a921c4733b
++     `"Hello".snip(2)` is `("He", "llo")`: the first `count` elements and the rest. The
+
+@ 0 1 0 1601313cbc738e131406efd811c15b47
++     Sequence("b", "a").sort           // does not compile: Text needs a collation
+
+@ 0 1 0 1ea6ee3f69ae02c400e7cc8668774b60
++     List("ccc", "a", "bb").order(_.length)   // List("a", "bb", "ccc")
+
+@ 0 3 0 055550c6693fa22d0dcf83ffa1c31113
++     val a: Map[Int, List[Text]] = Map(1 -> List("one"), 2 -> List("two"))
++     val b: Map[Int, List[Text]] = Map(2 -> List("deux"))
++     a.collate(b)(_ + _)   // Map(1 -> List("one"), 2 -> List("two", "deux"))
+
+@ 0 2 0 1fa295f311cfbf0c1cc1eb71be676db6
++     val names: Set[Text] = Set("x", "x2")
++     unused("x")(names.has(_))   // "x3"
+
+@ 0 1 0 16295cc66cf310ea1c019461f4951376
++       arms: `Atomic(0)` is an `Atomic.Int`, `Atomic("x")` an `Atomic.Ref[Text]`. The argument
+
+@ 0 2 0 0e4f9f66a9e657480e5bb1b942f0642c
++         latest() = "first"
++         latest.since { current => current.let(_ + "!") }   // "first!"
+
+@ 0 2 0 1810f758e8c768791a79532b24d6932b
++       as `Flag[topic](name)` uses it so that `Flag("jobs")` with no type argument yields a
++       `Flag of Text` while `Flag[Int]("jobs")` yields a `Flag of Int`. The trait is sealed and
+
+@ 0 2 0 1fce1f00fb976c630ac4e8abd4468594
++     val ages = Map("Hamlet" -> 30)
++     ages.confine("Hamlet").let(ages(_))   // Optional[Int]: 30
+
+@ 0 3 0 05b0b42a814e90cc03a98ba2d484040e
++       val names = Bijection(scala.collection.immutable.Map(1 -> "one", 2 -> "two"))
++       names.flip.get("one")       // Some(1)
++       names.flip.flip.get(1)       // Some("one")
+
+@ 0 1 0 06906807fb58cd08128be32388bf272f
++       val line = "key: value"
+
+@ 0 1 0 0e472172ca4365340200cc2a5c211fb6
++         (line.segment(key), line.segment(rest))   // ("key", "value")
+
+@ 0 1 0 0787da5ea7ca4441157605c5dcaf812d
++       `surveyor.matches("bcd") { (left, right) => left == right }` compares element by element

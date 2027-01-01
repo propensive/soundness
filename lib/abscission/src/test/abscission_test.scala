@@ -56,7 +56,7 @@ object Worlds:
   private val classpath: scala.List[String] = Shrinker.classpath(parent)
   private val entry: String = "abscission.Globe"
   private def running: LocalClasspath =
-    LocalClasspath(classpath.map { entry => Classpath.Entry.classify(entry.tt.as[Path on Local]) }*)
+    LocalClasspath(classpath.map { entry => Classpath.Entry.classify(entry.as[Path on Local]) }*)
 
 
   final class World(val report: Shrinker.Report, root: jnf.Path):
@@ -91,7 +91,7 @@ class Worlds(scratch: Path on Local) uses soundness.threads:
     path
 
   private def shrink(name: Text, keep: scala.List[String], pin: scala.List[String]): World =
-    val output: jnf.Path = jnf.Path.of(directory(name).encode.s).nn
+    val output: jnf.Path = jnf.Path.of(directory(name).encode).nn
 
     // Every suite of the classpath is a service, and none of them is an entry point here.
     val request: Shrinker.Request =
@@ -101,19 +101,19 @@ class Worlds(scratch: Path on Local) uses soundness.threads:
 
     World(Shrinker.shrink(request), output)
 
-  lazy val plain: World = shrink(t"plain", scala.Nil, scala.Nil)
+  lazy val plain: World = shrink("plain", scala.Nil, scala.Nil)
 
   lazy val guarded: World =
     shrink
-      ( t"guarded",
+      ( "guarded",
         scala.List("abscission.Yorick"),
         scala.List("abscission.Prompter", "abscission.Steward") )
 
   // The same world, made as a JAR by the edges of a toolchain.
   lazy val jar: World =
     supervise:
-      val out: Path on Local = directory(t"jar")
-      val emission = Deliverable.Emission(directory(t"empty"), running)
+      val out: Path on Local = directory("jar")
+      val emission = Deliverable.Emission(directory("empty"), running)
       val settings = List(shrinkOptions.services(false), shrinkOptions.fine(true))
       val entryPoints = List(EntryPoint(fqcn"abscission.Globe"))
       val toolchain = Toolchain(shrinkEdges(Scalac[3.9](Nil)))
@@ -126,7 +126,7 @@ class Worlds(scratch: Path on Local) uses soundness.threads:
           ( scala.Nil, 0, 0, 0, 0L, 0, 0L, 0, 0, 0, 0, 0, scala.Nil, scala.Nil, scala.Nil,
             scala.collection.immutable.Map() )
 
-      World(report, jnf.Path.of(file.encode.s).nn)
+      World(report, jnf.Path.of(file.encode).nn)
 
 object Tests extends Suite("shrinking", m"Abscission Tests"):
   def run(): Unit =
@@ -138,12 +138,12 @@ object Tests extends Suite("shrinking", m"Abscission Tests"):
   private def suites(worlds: Worlds^): Unit =
     suite(m"A closed world"):
       test(m"the classpath is shrunk without problems"):
-        worlds.plain.report.problems.map(_.tt).to(List)
+        worlds.plain.report.problems.to(List)
       . check(_ == Nil)
 
       test(m"the closed world gives the performance the classpath gives"):
-        worlds.plain.transcript().tt
-      . check(_ == Globe.perform().tt)
+        worlds.plain.transcript()
+      . check(_ == Globe.perform())
 
       test(m"the closed world holds fewer classes than the classpath"):
         worlds.plain.report.kept < worlds.plain.report.classes/4
@@ -162,76 +162,76 @@ object Tests extends Suite("shrinking", m"Abscission Tests"):
       . check(_ == false)
 
       test(m"a method which nothing calls is removed, with its forwarder"):
-        worlds.plain.methods("abscission.Player").map(_.tt).to(List)
-      . check(_ == List(t"line", t"name", t"speak", t"speak$$"))
+        worlds.plain.methods("abscission.Player").to(List)
+      . check(_ == List("line", "name", "speak", "speak$"))
 
       test(m"a method of a subclass which nothing calls is removed"):
-        worlds.plain.methods("abscission.Hamlet").map(_.tt).to(List)
-      . check(_ == List(t"line", t"name", t"speak"))
+        worlds.plain.methods("abscission.Hamlet").to(List)
+      . check(_ == List("line", "name", "speak"))
 
       test(m"a method of a value class is removed from its companion"):
-        worlds.plain.methods("abscission.Ducats$").map(_.tt).to(List).filter(_.ends(t"$$extension"))
+        worlds.plain.methods("abscission.Ducats$").to(List).filter(_.ends("$extension"))
       . check: methods =>
-          methods.exists(_ == t"plus$$extension") && !methods.exists(_ == t"minus$$extension")
+          methods.exists(_ == "plus$extension") && !methods.exists(_ == "minus$extension")
 
       test(m"a method of an enumeration which nothing calls is removed"):
-        worlds.plain.methods("abscission.Humour").map(_.tt).to(List).filter(_ == t"dry")
+        worlds.plain.methods("abscission.Humour").to(List).filter(_ == "dry")
       . check(_ == Nil)
 
       test(m"a lazy value which nothing reads is removed"):
-        worlds.plain.methods("abscission.Troupe").map(_.tt).to(List)
-      . check(!_.exists(_ == t"rival"))
+        worlds.plain.methods("abscission.Troupe").to(List)
+      . check(!_.exists(_ == "rival"))
 
       test(m"an object nested in another is kept without the other's fields"):
-        worlds.plain.methods("abscission.Stage$").map(_.tt).to(List)
-      . check(!_.exists(_ == t"boards"))
+        worlds.plain.methods("abscission.Stage$").to(List)
+      . check(!_.exists(_ == "boards"))
 
       test(m"an object which is only somewhere for a class to be has nothing of its own"):
-        worlds.plain.methods("abscission.Playhouse$").map(_.tt).to(List)
+        worlds.plain.methods("abscission.Playhouse$").to(List)
       . check(_ == Nil)
 
       test(m"a method called through a structural type is kept by its name"):
-        worlds.plain.methods("abscission.Fool").map(_.tt).to(List)
-      . check(_ == List(t"jest"))
+        worlds.plain.methods("abscission.Fool").to(List)
+      . check(_ == List("jest"))
 
       test(m"a case class which is only matched against is kept"):
         worlds.plain.has("abscission.Aside")
       . check(_ == true)
 
       test(m"why a class of the library was kept is a chain back to a recompiled class"):
-        worlds.plain.report.why("scala.Option").map(_.tt).to(List)
+        worlds.plain.report.why("scala.Option").to(List)
       . check: chain =>
-          chain.exists(_ == t"scala.Option") && chain.exists(_.starts(t"abscission."))
+          chain.exists(_ == "scala.Option") && chain.exists(_.starts("abscission."))
 
     suite(m"Keeping and pinning"):
       test(m"a class which matches a pattern to keep is kept whole"):
-        worlds.guarded.methods("abscission.Yorick").map(_.tt).to(List)
-      . check(_ == List(t"jest", t"line"))
+        worlds.guarded.methods("abscission.Yorick").to(List)
+      . check(_ == List("jest", "line"))
 
       test(m"what a kept class's initialization needs is kept with it"):
-        worlds.guarded.methods("abscission.Wardrobe$").map(_.tt).to(List)
-      . check(_ == List(t"costume", t"stock"))
+        worlds.guarded.methods("abscission.Wardrobe$").to(List)
+      . check(_ == List("costume", "stock"))
 
       test(m"a unit which matches a pattern to pin is copied as it was"):
-        worlds.guarded.methods("abscission.Prompter$").map(_.tt).to(List)
-      . check(_.exists(_ == t"interval"))
+        worlds.guarded.methods("abscission.Prompter$").to(List)
+      . check(_.exists(_ == "interval"))
 
       test(m"a pinned unit is reported"):
-        worlds.guarded.report.pinned.sorted.map(_.tt).to(List)
-      . check(_ == List(t"abscission.Prompter", t"abscission.Steward"))
+        worlds.guarded.report.pinned.sorted.to(List)
+      . check(_ == List("abscission.Prompter", "abscission.Steward"))
 
       test(m"what a pinned unit calls is kept, by the name it is compiled with"):
-        worlds.guarded.methods("abscission.Ledger$").map(_.tt).to(List)
-      . check(_ == List(t"credit"))
+        worlds.guarded.methods("abscission.Ledger$").to(List)
+      . check(_ == List("credit"))
 
       test(m"the world with a kept class and a pinned unit performs as before"):
-        worlds.guarded.transcript().tt
-      . check(_ == Globe.perform().tt)
+        worlds.guarded.transcript()
+      . check(_ == Globe.perform())
 
     suite(m"A toolchain"):
       test(m"classfiles are shrunk to a JAR which performs as the classpath does"):
-        worlds.jar.transcript().tt
-      . check(_ == Globe.perform().tt)
+        worlds.jar.transcript()
+      . check(_ == Globe.perform())
 
       test(m"the JAR holds no class which nothing reaches"):
         worlds.jar.has("abscission.Yorick")

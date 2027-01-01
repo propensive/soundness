@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 1 0 1898ba8e2a62cf0818067577c004ec47
++ PdfFile(path).open(Password("open sesame")):
+
+@ 0 1 0 13e4dce9cab1ceb11e9160e3b6f37e61
++   Out.println(pdf.destinations.at("intro").inspect)
+
+@ 0 2 0 05a2d9c5aadd7240111eb152533fe9fa
++     ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 12),
++       Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Written")),
+
+@ 0 2 0 07294fbe2d3bf7990924f21972ccbeab
++   doc.setInfo(Pdf.Info("A Title", "An Author", Unset, Unset, Unset, Unset, Unset, Unset))
++   doc.addLink(doc.page(Prim), a4, uri = "https://soundness.dev/")
+
+@ 0 2 0 167d42695d4042ba04d0e70afa6907bb
++   val font = doc.embedFont(Sfnt(Classpath / "fonts" / "text.ttf"), "MyFont")
++   doc.addResource(doc.page(Prim), "Font", "F1", font)

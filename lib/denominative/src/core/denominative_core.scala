@@ -319,14 +319,14 @@ extension (any: Any)
 
 package ordinalTextualizables:
   given nominalOrdinal: Ordinal is Textualizable =
-    case Prim    => "prim".tt
-    case Sec     => "sec".tt
-    case Ter     => "ter".tt
-    case Quat    => "quat".tt
-    case Quin    => "quin".tt
-    case Sen     => "sen".tt
-    case Sept    => "sept".tt
-    case ordinal => (""+ordinal+".z").tt
+    case Prim    => "prim"
+    case Sec     => "sec"
+    case Ter     => "ter"
+    case Quat    => "quat"
+    case Quin    => "quin"
+    case Sen     => "sen"
+    case Sept    => "sept"
+    case ordinal => ""+ordinal+".z"
 
   given uniaryOrdinal: Ordinal is Textualizable = ordinal => ""+ordinal.n1+"♭"
   given zeraryOrdinal: Ordinal is Textualizable = ordinal => ""+ordinal.n0+"♯"
@@ -338,25 +338,25 @@ package ordinalTextualizables:
 
   given englishOrdinal: Ordinal is Textualizable = ordinal =>
     ordinal.n1%100 match
-      case 11 | 12 | 13 => ordinal.n1.tt.s+"th"
+      case 11 | 12 | 13 => ordinal.n1.tt+"th"
 
       case _ =>
         (ordinal.n1%10) match
-          case 1 => ordinal.n1.tt.s+"st"
-          case 2 => ordinal.n1.tt.s+"nd"
-          case 3 => ordinal.n1.tt.s+"rd"
-          case _ => ordinal.n1.tt.s+"th"
+          case 1 => ordinal.n1.tt+"st"
+          case 2 => ordinal.n1.tt+"nd"
+          case 3 => ordinal.n1.tt+"rd"
+          case _ => ordinal.n1.tt+"th"
 
   given englishSuperscriptOrdinal: Ordinal is Textualizable = ordinal =>
     ordinal.n1%100 match
-      case 11 | 12 | 13 => ordinal.n1.tt.s+"ᵗʰ"
+      case 11 | 12 | 13 => ordinal.n1.tt+"ᵗʰ"
 
       case _ =>
         (ordinal.n1%10) match
-          case 1 => ordinal.n1.tt.s+"ˢᵗ"
-          case 2 => ordinal.n1.tt.s+"ⁿᵈ"
-          case 3 => ordinal.n1.tt.s+"ʳᵈ"
-          case _ => ordinal.n1.tt.s+"ᵗʰ"
+          case 1 => ordinal.n1.tt+"ˢᵗ"
+          case 2 => ordinal.n1.tt+"ⁿᵈ"
+          case 3 => ordinal.n1.tt+"ʳᵈ"
+          case _ => ordinal.n1.tt+"ᵗʰ"
 
   given frenchOrdinal: Ordinal is Textualizable = ordinal =>
     if ordinal.n1 == 1 then "1ᵉʳ" else s"${ordinal.n1}ᵉ"

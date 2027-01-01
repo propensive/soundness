@@ -31,7 +31,7 @@ detail
     val up = ? / ^ / "more"                             // Relative of Mono["more"] under 1
     linux + up                                          // % / "home" / "more"
     work.toward(% / "home" / "more")                    // ? / ^ / "more"
-    t"/home/work".as[Path on Linux].encode              // t"/home/work"
+    "/home/work".as[Path on Linux].encode              // "/home/work"
     ```
 
     A path built with `/` is platform-neutral until `on` binds it, checking each name; a path
@@ -78,7 +78,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
   detail
       A `Path` is a case class of a `#root` — the root as text, in the plane's own notation,
       `/` or `C:\` — and a `#descent` of names, held **leaf-first**, so `% / "home" / "work"`
-      is `Path(t"/", t"work", t"home")`. Its type members say what is known about it: the
+      is `Path("/", "work", "home")`. Its type members say what is known about it: the
       `Plane` it is on (`Path on Linux`), the `#Topic` tuple of its names, innermost first
       (`Path of ("work", "home")`), and the `Limit`, the type of its root (`Path under
       %.type`). Each is optional: a bare `Path` is still a path.
@@ -90,9 +90,9 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
       val path = % / "verona" / "capulet"   // a `Path of ("capulet", "verona")`
       val linux: Path on Linux = path.on[Linux]
       linux.parent                       // % / "verona"
-      linux.name                         // t"capulet"
-      linux.encode                       // t"/verona/capulet"
-      t"/home/work/".as[Path on Linux]   // % / "home" / "work"
+      linux.name                         // "capulet"
+      linux.encode                       // "/verona/capulet"
+      "/home/work/".as[Path on Linux]   // % / "home" / "work"
       ```
 
       A `Path of …` with a known `Topic` converts to the same path on a plane implicitly
@@ -112,7 +112,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
       val path: Path on Linux = % / "home" / "work"
 
       path match
-        case root /: t"home" /: rest => rest   // t"work"
+        case root /: "home" /: rest => rest   // "work"
         case _                       => path.relative
       ```
 
@@ -125,11 +125,11 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
   refer serpentine.Radical
   refer serpentine.Eradicable
   entry .%   the root of a POSIX path, exported to the package as `%`
-      An object extending `Path(t"/")` with an empty `Topic`, whose `Limit` is its own type.
+      An object extending `Path("/")` with an empty `Topic`, whose `Limit` is its own type.
       `% / "name"` is the start of every POSIX path; it is exported to `serpentine` and the
       `soundness` umbrella, so it is written bare.
   entry .apply   a path from its root text and its names, leaf-first, with the plane and types chosen
-      `Path(t"/", t"capulet", t"verona")` is the case-class constructor, the root text then the
+      `Path("/", "capulet", "verona")` is the case-class constructor, the root text then the
       names deepest first, and is what `% / "verona" / "capulet"` equals. The overload
       `Path[filesystem, root, topic](root, descent: List[Text])` makes a path with all three
       type members set, without checking anything: it is the building block of the operations,
@@ -138,7 +138,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
       ```scala
       import soundness.*
 
-      Path(t"/", t"capulet", t"verona") == % / "verona" / "capulet"
+      Path("/", "capulet", "verona") == % / "verona" / "capulet"
       ```
   entry .unplatformed   a path with a known topic and root but no plane, unchecked
       `Path.unplatformed[root, topic](root, descent*)`: what `/` builds when the child is not
@@ -172,7 +172,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
   entry .inspectable   a debug rendering of any path, with or without a plane: `/verona/capulet`
       Always available, since it needs no `Filesystem`: the root is shown as stored, which
       already carries the plane's notation, and the names are joined with `/`, unescaped.
-      `(% / "verona" / "capulet").inspect` is `t"/verona/capulet"`.
+      `(% / "verona" / "capulet").inspect` is `"/verona/capulet"`.
   entry .nominable   a path's name, for APIs which name things: its leaf, or its root text if it has none
   entry .generic   any path on a plane with a `Filesystem` as `Abstractable across Paths to Text`
       What lets a serpentine path be passed to any API which takes a path of any type (as
@@ -246,10 +246,10 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
         ```scala
         import soundness.*
 
-        capture[Path.Error](t"C:\\Windows".as[Path on Linux]).reason   // Path.Error.Reason.InvalidRoot
+        capture[Path.Error]("C:\\Windows".as[Path on Linux]).reason   // Path.Error.Reason.InvalidRoot
         ```
     entry .apply   a path error from a reason, chosen as `_.InvalidRoot`, and the path's text if known
-        `Path.Error(_.InvalidRoot, t"C:")`: the reason is a function of the `Reason` companion,
+        `Path.Error(_.InvalidRoot, "C:")`: the reason is a function of the `Reason` companion,
         so a plane's `Eradicable` writes `abort(Path.Error(_.InvalidRoot))`. Needs a
         `Diagnostics` in scope, as every error's construction does.
     entry .Reason   why a path was invalid: `RootParent`, `InvalidRoot`, `DifferentRoots` or `InvalidName`
@@ -262,7 +262,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
     entry #path   the path's text, or `Unset` if it is not known
   entry #root   the root, as text in the plane's notation: `/`, `C:\`, `refs/`
   entry #descent   the path's names, leaf first
-      `(% / "home" / "work").descent` is `t"work"`, `t"home"`; `encode` reverses them. A path
+      `(% / "home" / "work").descent` is `"work"`, `"home"`; `encode` reverses them. A path
       rebuilt from names read in top-down order must reverse them first.
   entry #Topic   the tuple of the path's names, innermost first, where the compiler knows them
       `% / "verona" / "capulet"` is a `Path of ("capulet", "verona")`, read through the infix
@@ -328,7 +328,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
       import soundness.*
       import strategies.throwUnsafely
 
-      val dir: Text = t"work"
+      val dir: Text = "work"
       val home: Path on Linux = % / "home"
       home / dir / "data"     // Path on Linux, with `dir` checked at runtime
       ```
@@ -363,8 +363,8 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
       import strategies.throwUnsafely
 
       val base: Path on Linux = % / "home" / "work"
-      base.resolve(t"../more")    // % / "home" / "more"
-      base.resolve(t"/etc")       // % / "etc"
+      base.resolve("../more")    // % / "home" / "more"
+      base.resolve("/etc")       // % / "etc"
       ```
   entry #precedes   whether this path is an ancestor of another, or the same path
       `(% / "verona" / "capulet").precedes(% / "verona" / "capulet" / "juliet")` is `true`; the
@@ -403,8 +403,8 @@ entry .Relative   a relative path: a number of steps up, then a descent of names
       import soundness.*
 
       val relative: Relative on Linux = ? / ^ / ^ / "verona"
-      relative.encode                              // t"../../verona"
-      t"../verona/capulet".as[Relative on Linux]   // ? / ^ / "verona" / "capulet"
+      relative.encode                              // "../../verona"
+      "../verona/capulet".as[Relative on Linux]   // ? / ^ / "verona" / "capulet"
       (% / "home" / "work") + (? / ^)              // % / "home"
       ```
 
@@ -422,7 +422,7 @@ entry .Relative   a relative path: a number of steps up, then a descent of names
       Exported to the package as `?`. An `Ascent` of zero, so `?` encodes as the plane's self
       name, `.`, and `? / ^` climbs one level.
   entry .apply   a relative path from its ascent and names, leaf-first, with the plane and types chosen
-      `Relative(1, List(t"verona"))` is the case-class constructor, and equals `? / ^ / "verona"`.
+      `Relative(1, List("verona"))` is the case-class constructor, and equals `? / ^ / "verona"`.
       The overload `Relative[filesystem, topic, limit](ascent, descent*)` sets the three type
       members without checking anything.
   entry .decodable   reads a `Relative on filesystem` from text, with the plane's self, parent and separator
@@ -470,14 +470,14 @@ entry .Ascent   a relative path of steps up alone, which takes `^` as a child
 
 entry .Root   the base class of a root object: a `Path` with no names and a fixed root text
     `abstract class Root(name: Text)`: extend it to give a new hierarchy its root, as
-    `Classpath` (`Root(t"")`), `JsonPointer` and galilei's `Drive` (`Root(t"C:\")`) do. Two
+    `Classpath` (`Root("")`), `JsonPointer` and galilei's `Drive` (`Root(t"C:\")`) do. Two
     roots are equal when their root texts are, and a root's `Topic` is `EmptyTuple`, so `/`
     on it begins a path.
 
     ```scala
     import soundness.*
 
-    object Archive extends Root(t"/")
+    object Archive extends Root("/")
     Archive / "docs" / "readme.txt"
     ```
 
@@ -491,8 +491,8 @@ entry .Filesystem   a plane's notation: its name, its separator, its self and pa
       ```scala
       import soundness.*
 
-      summon[Linux is Filesystem].separator     // t"/"
-      summon[Windows is Filesystem].separator   // t"\\"
+      summon[Linux is Filesystem].separator     // "/"
+      summon[Windows is Filesystem].separator   // "\\"
       ```
 
       `#UniqueRoot` says whether the plane has one root (`Linux`) or several (`Windows`, with
@@ -516,7 +516,7 @@ entry .Radical   how a root type is written as text: the pure half of a root's p
       ```scala
       import soundness.*
 
-      summon[%.type is Radical on Linux].encode(%)   // t"/"
+      summon[%.type is Radical on Linux].encode(%)   // "/"
       ```
   refer serpentine.Eradicable
   entry #encode   the root as text, in the plane's notation
@@ -535,8 +535,8 @@ entry .Eradicable   how a root is read from text, and how much of the text it oc
       import strategies.throwUnsafely
 
       val eradicable = summon[%.type is Eradicable on Linux]
-      eradicable.length(t"/home")    // 1
-      eradicable.decode(t"/home")    // %
+      eradicable.length("/home")    // 1
+      eradicable.decode("/home")    // %
       ```
 
       It is the reading half of `Radical`, split from it so that the pure rendering never
@@ -570,7 +570,7 @@ entry .Admissible   which values may be a name on a plane, and the check each mu
       import soundness.*
       import strategies.throwUnsafely
 
-      val dir: Text = t"work"
+      val dir: Text = "work"
       (% / dir).on[Linux]          // checked at runtime: needs a Tactic[Path.Error]
       (% / "fo/o").on[Linux]       // does not compile
       ```
@@ -598,9 +598,8 @@ entry .Navigable   how a value becomes a name in a path: its text
       import strategies.throwUnsafely
 
       val id = Uuid()(using Random.global)
-      ((% / "tmp").on[Linux] / id).encode   // t"/tmp/…", the UUID as a name
+      ((% / "tmp").on[Linux] / id).encode   // "/tmp/…", the UUID as a name
       ```
-  entry .label   a literal string is the name it spells
   entry .text   `Text` is the name it holds
   entry .name   a `Name` of the plane is the name it holds
   entry #follow   the text of the name a child value stands for
@@ -615,8 +614,8 @@ entry .Case   how a filesystem treats the case of names: sensitive, folded lower
       ```scala
       import soundness.*
 
-      Case.Preserving.equal(t"README", t"readme")   // true
-      Case.Upper(t"readme")                         // t"README"
+      Case.Preserving.equal("README", "readme")   // true
+      Case.Upper("readme")                         // "README"
       ```
   entry #apply   a name as the filesystem stores it: folded for `Lower` and `Upper`, unchanged otherwise
   entry #equal   whether two names, or two lists of names, are the same under this case rule

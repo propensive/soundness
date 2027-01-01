@@ -16,7 +16,7 @@ frame
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val oracle = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       val ask = oracle.session:
         (question: Text) => llm.ask(question)
@@ -28,11 +28,11 @@ frame
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val oracle = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def prophecy(): Llm.Reply = oracle.session:
-        llm.ask(t"When shall we three meet again?")
-        llm.ask(t"And where?")
+        llm.ask("When shall we three meet again?")
+        llm.ask("And where?")
 ##
 ```
 

@@ -68,7 +68,7 @@ supervise:
 
   . apply:
       val session = Acp.connection.newSession(summon[WorkingDirectory].directory())
-      Acp.connection.prompt(session.sessionId, t"Fix the failing test")
+      Acp.connection.prompt(session.sessionId, "Fix the failing test")
 ```
 
 The value of the second block is the value of `connect`. Here it is the stop reason of the turn.
@@ -105,8 +105,8 @@ def register(using Acp.Registry^): Unit = Acp.updated:
     case Acp.AgentMessageChunk(Acp.TextContent(text, _)) => Out.print(text)
     case Acp.AgentThoughtChunk(Acp.TextContent(text, _)) => Out.print(t"(thinking) $text")
     case Acp.UserMessageChunk(content)   => ()
-    case call: Acp.ToolCall              => Out.println(t"${call.title} (${call.kind.let(_.show).or(t"unknown")})")
-    case update: Acp.ToolCallUpdate      => Out.println(t"${update.toolCallId}: ${update.status.let(_.show).or(t"unknown")}")
+    case call: Acp.ToolCall              => Out.println(t"${call.title} (${call.kind.let(_.show).or("unknown")})")
+    case update: Acp.ToolCallUpdate      => Out.println(t"${update.toolCallId}: ${update.status.let(_.show).or("unknown")}")
     case Acp.Plan(entries)               => entries.each { entry => Out.println(entry.content) }
     case Acp.AvailableCommandsUpdate(commands) => ()
     case Acp.CurrentModeUpdate(modeId)   => ()

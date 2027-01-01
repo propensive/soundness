@@ -137,7 +137,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         ```scala fuel
         typecheck
         ##
-        val chrome: WebDriver.Local = WebDriver.Chrome.headless.on(4450).arguing(t"--window-size=1280,800")
+        val chrome: WebDriver.Local = WebDriver.Chrome.headless.on(4450).arguing("--window-size=1280,800")
 
         supervise:
           chrome.session:
@@ -181,7 +181,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         Appends the driver's headless arguments (`WebDriver.Driver#headless`) to `#arguments`; on
         Safari, which has no headless mode, it changes nothing.
     entry #arguing   the same browser with more launch arguments
-        `WebDriver.Chrome.arguing(t"--window-size=1280,800", t"--lang=en")` appends the arguments
+        `WebDriver.Chrome.arguing("--window-size=1280,800", "--lang=en")` appends the arguments
         the browser is started with, as `goog:chromeOptions`, `moz:firefoxOptions` or
         `ms:edgeOptions` says.
     entry #requesting   the same browser, with the capabilities object replaced wholesale
@@ -221,7 +221,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
       `WebDriver(url"http://localhost:4444", capabilities)` drives a driver started by hand, or a
       Selenium grid, through the same `Session` interface as a local browser. The capabilities are
       sent verbatim as the `POST /session` payload; `WebDriver.Chrome.capabilities` is a ready-made
-      one, and `t"{}".read[Json]` is enough for a driver that needs none.
+      one, and `"{}".read[Json]` is enough for a driver that needs none.
 
       ```scala fuel
       typecheck
@@ -309,7 +309,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
           ##
           supervise:
             WebDriver.Chrome.headless.session:
-              capture[WebDriver.Error](browser.element(Name[DomId](t"absent"))).reason
+              capture[WebDriver.Error](browser.element(Name[DomId]("absent"))).reason
                 == WebDriver.Error.Reason.NoSuchElement
           ```
       entry .apply   decodes a W3C error code, such as `no such element`, to its `Reason`
@@ -318,7 +318,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
           ```scala
           import soundness.*
 
-          WebDriver.Error.Reason(t"stale element reference") == WebDriver.Error.Reason.StaleElement
+          WebDriver.Error.Reason("stale element reference") == WebDriver.Error.Reason.StaleElement
           ```
       entry .Other   an error code the enumeration does not name, kept as the driver sent it
         entry #code0   the code exactly as the driver spelled it
@@ -356,7 +356,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         supervise:
           WebDriver.Chrome.headless.session:
             browser.navigateTo(url"https://example.com/")
-            val menu: WebDriver.Element = browser.element(Name[DomId](t"menu"))
+            val menu: WebDriver.Element = browser.element(Name[DomId]("menu"))
             val items: List[WebDriver.Element] = menu \ Li \ cls"item"
             items.map(_.innerText())
         ```
@@ -374,7 +374,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         HTML tag, a `cls"…"` class list, a `Name[DomId]`, a `SelectorList`, an `XPath` or link
         text — and returns them in document order, an empty list for none. The second form, on a
         `List[WebDriver.Element]`, selects from every element found so far, so selections chain:
-        `element \ Name[DomId](t"menu") \ Li \ cls"item"`. The protocol has no batch find, so the
+        `element \ Name[DomId]("menu") \ Li \ cls"item"`. The protocol has no batch find, so the
         chained form makes one request per element, and nothing is deduplicated. It needs the
         `WebDriver.Session` in scope.
 
@@ -396,7 +396,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         ##
         supervise:
           WebDriver.Chrome.headless.session:
-            val root: WebDriver.ShadowRoot = browser.element(Name[DomId](t"widget")).shadowRoot()
+            val root: WebDriver.ShadowRoot = browser.element(Name[DomId]("widget")).shadowRoot()
             root.element(Button).click()
             (root \ Li).length
         ```
@@ -441,9 +441,9 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
               supervise:
                 WebDriver.Chrome.headless.session:
                   browser.navigateTo(url"https://example.com/search")
-                  val field = browser.element(Name[DomId](t"query"))
-                  field.value(t"spiders")
-                  field.property(t"value")
+                  val field = browser.element(Name[DomId]("query"))
+                  field.value("spiders")
+                  field.property("value")
         frame
           label Submit, and wait for the results
           code
@@ -452,7 +452,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
               supervise:
                 WebDriver.Chrome.headless.session:
                   browser.navigateTo(url"https://example.com/search")
-                  browser.element(Name[DomId](t"query")).value(t"spiders")
+                  browser.element(Name[DomId]("query")).value("spiders")
                   browser.press(Keypress.Enter)
                   browser.awaitElements(cls"result").map(_.innerText())
         ##
@@ -519,8 +519,8 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
       detail
           Every field has the specification's default: `Portrait`, a scale of `1.0`, no
           background graphics, a US Letter `Page`, one-centimeter `Margin`s, shrinking to fit, and
-          every page. `pageRanges` is the protocol's own textual form, such as `List(t"1-3",
-          t"5")`, since a range there may be open-ended.
+          every page. `pageRanges` is the protocol's own textual form, such as `List("1-3",
+          "5")`, since a range there may be open-ended.
 
           ```scala fuel
           typecheck
@@ -576,7 +576,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
 
           supervise:
             WebDriver.Chrome.headless.session:
-              val target = browser.element(Name[DomId](t"menu"))
+              val target = browser.element(Name[DomId]("menu"))
 
               browser.perform
                 ( Action.Source.Pointer,
@@ -783,7 +783,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         ##
         supervise:
           WebDriver.Chrome.headless.session:
-            browser.element(Name[DomId](t"query")).click()
+            browser.element(Name[DomId]("query")).click()
             browser.press(Keypress.Ctrl('A'), Keypress.Backspace, Keypress.Enter)
         ```
     entry #releaseActions   releases every key and button left held, and clears the input state
@@ -805,7 +805,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         supervise:
           WebDriver.Chrome.headless.session:
             val heading = browser.element(H1)
-            browser.execute(t"return arguments[0].offsetHeight", List(heading.in[Json])).as[Int]
+            browser.execute("return arguments[0].offsetHeight", List(heading.in[Json])).as[Int]
         ```
     entry #executeAsync   runs asynchronous JavaScript, returning the value it passes to its callback
         As `#execute`, but the script is given a callback as its last argument and the command
@@ -824,8 +824,8 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         ##
         supervise:
           WebDriver.Chrome.headless.session:
-            browser.element(Name[DomId](t"greeting")).innerText()
-            browser.element(unsafely(SelectorList.parse(t"nav li.active")))
+            browser.element(Name[DomId]("greeting")).innerText()
+            browser.element(unsafely(SelectorList.parse("nav li.active")))
         ```
     entry #elements   every element a locator matches, at page scope or beneath an element or shadow root
         As `#element`, but returns every match in document order, and an empty list rather than
@@ -868,7 +868,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         supervise:
           WebDriver.Chrome.headless.session:
             browser.element(Button).click()
-            browser.awaitUntil(browser.title() == t"Done")
+            browser.awaitUntil(browser.title() == "Done")
         ```
     entry #shadowRoot   the open shadow root an element hosts
         Usually written through the `shadowRoot` extension on the element. A closed or absent
@@ -879,7 +879,7 @@ entry .WebDriver   a browser to drive: a local driver program, or a driver alrea
         cannot be clicked `ElementNotInteractable`.
     entry #clear   empties an editable element, such as an input or a text area
     entry #value   types text into an element, as the keyboard would
-        Usually written through the `value` extension: `field.value(t"search terms")`. Text is
+        Usually written through the `value` extension: `field.value("search terms")`. Text is
         appended to what is already there; `#clear` it first to replace it.
     entry #innerText   an element's rendered text, by the `innerText` algorithm
         What a reader sees, with hidden text omitted and line breaks where the layout puts them,
@@ -970,7 +970,7 @@ entry .cssValue   the computed value of a CSS property on an element, such as `c
     ##
     supervise:
       WebDriver.Chrome.headless.session:
-        browser.element(H1).cssValue(t"font-size")
+        browser.element(H1).cssValue("font-size")
     ```
 
 entry .shadowRoot   the open shadow root an element hosts, through the `WebDriver.Session` in scope
@@ -991,10 +991,10 @@ entry .value   types text into an element, through the `WebDriver.Session` in sc
     ##
     supervise:
       WebDriver.Chrome.headless.session:
-        val field = browser.element(Name[DomId](t"query"))
+        val field = browser.element(Name[DomId]("query"))
         field.clear()
-        field.value(t"search terms")
-        field.property(t"value")
+        field.value("search terms")
+        field.property("value")
     ```
 
 entry .screenshotData   a PNG of one element, as raw bytes, through the `WebDriver.Session` in scope
@@ -1014,9 +1014,9 @@ entry .property   a live DOM property of an element, or `Unset` if it has none
     ##
     supervise:
       WebDriver.Chrome.headless.session:
-        val box = browser.element(Name[DomId](t"agree"))
+        val box = browser.element(Name[DomId]("agree"))
         box.click()
-        (box.attribute(t"checked"), box.property(t"checked"))
+        (box.attribute("checked"), box.property("checked"))
     ```
 
 entry .element   the one element a locator matches beneath an element or a shadow root
@@ -1031,7 +1031,7 @@ entry .element   the one element a locator matches beneath an element or a shado
     supervise:
       WebDriver.Chrome.headless.session:
         val form = browser.element(Form)
-        form.element(Name[DomId](t"submit")).click()
+        form.element(Name[DomId]("submit")).click()
     ```
 
 entry .screenshot   a screenshot of the viewport or of one element, decoded as a `Raster in Png`

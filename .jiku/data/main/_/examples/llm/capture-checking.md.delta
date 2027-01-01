@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 6 1 0 11d9aba6bbfad126031bb36bfba1182f
++       val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 6 1 0 11ac9e886cbc23d01b7e4b610c739c99
++       val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 2 0 06c6e2c428d9afd60d9a665d238590cd
++         llm.ask("When shall we three meet again?")
++         llm.ask("And where?")

@@ -167,7 +167,7 @@ class Root(supervisor0: Supervisor^) extends Monitor:
   val promise: Promise[Unit] = Promise()
   val daemon: Boolean = true
   def name: Optional[Name[Async]] = supervisor.name
-  def stack: Text = (supervisor.name.s+":").tt
+  def stack: Text = supervisor.name+":"
   def cancel(): Unit = ()
 
 // The failure path is, in a long-lived process, the code most likely to run for the first time late
@@ -232,11 +232,11 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
 
   def stack: Text =
     val ref = // The `(x: Text)` ascriptions widen singleton-bounded values (case-2 pure-value box).
-      name.lay((frame.text: Text).s): name => (name: Text).s+"@"+(frame.text: Text).s
+      name.lay((frame.text: Text)): name => (name: Text)+"@"+(frame.text: Text)
 
     parent match
-      case root: Root         => ((root.supervisor.name: Text).s+"://"+ref).tt
-      case submonitor: Worker => ((submonitor.stack: Text).s+"//"+ref).tt
+      case root: Root         => (root.supervisor.name: Text)+"://"+ref
+      case submonitor: Worker => (submonitor.stack: Text)+"//"+ref
 
   def relent(): Unit =
     relents += 1

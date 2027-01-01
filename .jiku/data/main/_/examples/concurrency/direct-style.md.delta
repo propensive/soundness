@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 1f311afcd5861dac026a6cc571ef1610
++         val first = count("Twelfth Night")
++         val second = count("King Lear")
+
+@ 0 2 0 12a838095a50919412edf319f43514f6
++         val first = async(count("Twelfth Night"))
++         val second = async(count("King Lear"))

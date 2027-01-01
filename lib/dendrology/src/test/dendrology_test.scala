@@ -43,23 +43,23 @@ object Tests extends Suite("tree", m"Dendrology tests"):
   case class Tree(value: Text, children: List[Tree] = Nil)
 
   val life = List(
-    Tree(t"Plantae", List()),
-    Tree(t"Fungi", List(
-      Tree(t"Rozellomyceta", List()),
-      Tree(t"Aphelidiomyceta", List()),
-      Tree(t"Eumycota", List()),
+    Tree("Plantae", List()),
+    Tree("Fungi", List(
+      Tree("Rozellomyceta", List()),
+      Tree("Aphelidiomyceta", List()),
+      Tree("Eumycota", List()),
     )),
-    Tree(t"Protozoa", List()),
-    Tree(t"Bacteria", List()),
-    Tree(t"Animalia", List(
-      Tree(t"Chordata", List(
-        Tree(t"Mammalia", List(
-          Tree(t"Carnivora", List(
-            Tree(t"Feliadae", List()),
-            Tree(t"Canidae", List(
-              Tree(t"Canis", List()),
+    Tree("Protozoa", List()),
+    Tree("Bacteria", List()),
+    Tree("Animalia", List(
+      Tree("Chordata", List(
+        Tree("Mammalia", List(
+          Tree("Carnivora", List(
+            Tree("Feliadae", List()),
+            Tree("Canidae", List(
+              Tree("Canis", List()),
             )),
-            Tree(t"Ursidae", List())
+            Tree("Ursidae", List())
           ))
         ))
       ))
@@ -67,17 +67,17 @@ object Tests extends Suite("tree", m"Dendrology tests"):
   )
 
   val types = Dag(
-    t"Any"           -> Set(),
-    t"Matchable"     -> Set(t"Any"),
-    t"AnyVal"        -> Set(t"Matchable"),
-    t"AnyRef"        -> Set(t"Matchable"),
-    t"Unit"          -> Set(t"AnyVal"),
-    t"Boolean"       -> Set(t"AnyVal"),
-    t"Int"           -> Set(t"AnyVal"),
-    t"String"        -> Set(t"AnyRef"),
-    t"List[Int]"     -> Set(t"AnyRef"),
-    t"Null"          -> Set(t"String", t"List[Int]"),
-    t"Nothing"       -> Set(t"Null", t"Unit", t"Boolean", t"Int")
+    "Any"           -> Set(),
+    "Matchable"     -> Set("Any"),
+    "AnyVal"        -> Set("Matchable"),
+    "AnyRef"        -> Set("Matchable"),
+    "Unit"          -> Set("AnyVal"),
+    "Boolean"       -> Set("AnyVal"),
+    "Int"           -> Set("AnyVal"),
+    "String"        -> Set("AnyRef"),
+    "List[Int]"     -> Set("AnyRef"),
+    "Null"          -> Set("String", "List[Int]"),
+    "Nothing"       -> Set("Null", "Unit", "Boolean", "Int")
   )
 
   def run(): Unit =
@@ -87,50 +87,50 @@ object Tests extends Suite("tree", m"Dendrology tests"):
     test(m"Tree flow: node content wraps into follow-on rows"):
       import treeStyles.squareTreeStyle
       TreeDiagram.by[Tree](_.children)
-        ( Tree(t"the quick brown fox"), Tree(t"leaf") )
+        ( Tree("the quick brown fox"), Tree("leaf") )
       . flow(11)(_.value).to[List]
-    . assert(_ == List(t"├─the quick", t"│ brown fox", t"└─leaf"))
+    . assert(_ == List("├─the quick", "│ brown fox", "└─leaf"))
 
     test(m"Tree flow: follow-on rows under a last child use space, not an extender"):
       import treeStyles.squareTreeStyle
       TreeDiagram.by[Tree](_.children)
-        ( Tree(t"parent", List(Tree(t"the quick brown fox"))) )
+        ( Tree("parent", List(Tree("the quick brown fox"))) )
       . flow(13)(_.value).to[List]
-    . assert(_ == List(t"└─parent", t"  └─the quick", t"    brown fox"))
+    . assert(_ == List("└─parent", "  └─the quick", "    brown fox"))
 
     test(m"Tree flow: wider follow-on tiles never overflow the width"):
       // The `space` replacing `last` on follow-on rows is a cell wider, so the wrap budget
       // must come from the follow-on prefix, or every continuation row overflows by one.
       given TreeDiagram.Style[Text] =
-        TreeDiagram.TextualStyle(space = t"  ", last = t"└", branch = t"├", extender = t"│ ")
+        TreeDiagram.TextualStyle(space = "  ", last = "└", branch = "├", extender = "│ ")
 
       TreeDiagram.by[Tree](_.children)
-        ( Tree(t"parent", List(Tree(t"ab abcdef ghi jklmno"))) )
+        ( Tree("parent", List(Tree("ab abcdef ghi jklmno"))) )
       . flow(13)(_.value).to[List]
-    . assert(_ == List(t"└parent", t"  └ab abcdef", t"    ghi", t"    jklmno"))
+    . assert(_ == List("└parent", "  └ab abcdef", "    ghi", "    jklmno"))
 
     test(m"Lane DAG: a wide glyph's column measures display cells, not chars"):
       import laneDagStyles.boxDrawingLaneDagStyle
       import hieroglyph.textMetrics.wideCharacterWidthMetric
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"))
-      val glyph = (n: Text) => if n == t"A" then t"日" else t"● "
+      val dag = Dag("A" -> Set(), "B" -> Set("A"))
+      val glyph = (n: Text) => if n == "A" then "日" else "● "
       LaneDagDiagram(dag).render(glyph, n => t" $n")
-    . assert(_ == List(t"日 A", t"│ ", t"●  B"))
+    . assert(_ == List("日 A", "│ ", "●  B"))
 
     test(m"Lane DAG: linear chain"):
       import laneDagStyles.boxDrawingLaneDagStyle
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"), t"C" -> Set(t"B"))
-      LaneDagDiagram(dag).render(node => t" $node").join(t"\n")
+      val dag = Dag("A" -> Set(), "B" -> Set("A"), "C" -> Set("B"))
+      LaneDagDiagram(dag).render(node => t" $node").join("\n")
 
-    . assert(_ == t"●  A\n│ \n●  B\n│ \n●  C")
+    . assert(_ == "●  A\n│ \n●  B\n│ \n●  C")
 
     test(m"Lane DAG: diamond"):
       import laneDagStyles.boxDrawingLaneDagStyle
       val dag = Dag
-        ( t"A" -> Set(),
-          t"B" -> Set(t"A"),
-          t"C" -> Set(t"A"),
-          t"D" -> Set(t"B", t"C") )
+        ( "A" -> Set(),
+          "B" -> Set("A"),
+          "C" -> Set("A"),
+          "D" -> Set("B", "C") )
       LaneDagDiagram(dag).render(node => t" $node").size
 
     . assert(_ == 7)
@@ -138,16 +138,16 @@ object Tests extends Suite("tree", m"Dendrology tests"):
     test(m"Lane DAG: diamond layout shapes"):
       import laneDagStyles.boxDrawingLaneDagStyle
       val dag = Dag
-        ( t"A" -> Set(),
-          t"B" -> Set(t"A"),
-          t"C" -> Set(t"A"),
-          t"D" -> Set(t"B", t"C") )
-      val rendered = LaneDagDiagram(dag).render(node => t"").map(_.s)
+        ( "A" -> Set(),
+          "B" -> Set("A"),
+          "C" -> Set("A"),
+          "D" -> Set("B", "C") )
+      val rendered = LaneDagDiagram(dag).render(node => "")
       val nodeMark = '●'
-      ( rendered.head.lay(false)(_.indexOf(nodeMark) >= 0),
-        rendered.last.lay(false)(_.indexOf(nodeMark) >= 0),
-        rendered.at(Sec).lay(false)(_.indexOf(nodeMark) >= 0),
-        rendered.at((rendered.size - 2).z).lay(false)(_.indexOf(nodeMark) >= 0) )
+      ( rendered.head.lay(false)(Primitive.indexOf(_, nodeMark) >= 0),
+        rendered.last.lay(false)(Primitive.indexOf(_, nodeMark) >= 0),
+        rendered.at(Sec).lay(false)(Primitive.indexOf(_, nodeMark) >= 0),
+        rendered.at((rendered.size - 2).z).lay(false)(Primitive.indexOf(_, nodeMark) >= 0) )
 
     . assert(_ == (true, true, false, false))
 
@@ -160,29 +160,29 @@ object Tests extends Suite("tree", m"Dendrology tests"):
 
     test(m"Lane DAG: a frozen topology draws as its Dag does"):
       import laneDagStyles.boxDrawingLaneDagStyle
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"), t"C" -> Set(t"B"))
+      val dag = Dag("A" -> Set(), "B" -> Set("A"), "C" -> Set("B"))
       val frozen: Topology[Text]^{} = dag.freeze
-      val fromDag = LaneDagDiagram(dag).render(node => t" $node").join(t"\n")
-      val fromFrozen = LaneDagDiagram(frozen).render(node => t" $node").join(t"\n")
-      fromFrozen == fromDag && fromDag.s.nonEmpty
+      val fromDag = LaneDagDiagram(dag).render(node => t" $node").join("\n")
+      val fromFrozen = LaneDagDiagram(frozen).render(node => t" $node").join("\n")
+      fromFrozen == fromDag && !Primitive.isEmpty(fromDag)
 
     . assert(_ == true)
 
     test(m"Lane DAG: single node"):
       import laneDagStyles.boxDrawingLaneDagStyle
-      val dag = Dag(t"A" -> Set())
-      LaneDagDiagram(dag).render(node => t" $node").join(t"\n")
+      val dag = Dag("A" -> Set())
+      LaneDagDiagram(dag).render(node => t" $node").join("\n")
 
-    . assert(_ == t"●  A")
+    . assert(_ == "●  A")
 
     test(m"Lane DAG: high fan-out"):
       import laneDagStyles.boxDrawingLaneDagStyle
       val dag = Dag
-        ( t"root" -> Set(),
-          t"a"    -> Set(t"root"),
-          t"b"    -> Set(t"root"),
-          t"c"    -> Set(t"root"),
-          t"d"    -> Set(t"root") )
+        ( "root" -> Set(),
+          "a"    -> Set("root"),
+          "b"    -> Set("root"),
+          "c"    -> Set("root"),
+          "d"    -> Set("root") )
       LaneDagDiagram(dag).render(node => t" $node").size
 
     . assert(_ == 9)
@@ -190,45 +190,45 @@ object Tests extends Suite("tree", m"Dendrology tests"):
     test(m"Lane DAG: high fan-in"):
       import laneDagStyles.boxDrawingLaneDagStyle
       val dag = Dag
-        ( t"a"    -> Set(),
-          t"b"    -> Set(),
-          t"c"    -> Set(),
-          t"d"    -> Set(),
-          t"sink" -> Set(t"a", t"b", t"c", t"d") )
+        ( "a"    -> Set(),
+          "b"    -> Set(),
+          "c"    -> Set(),
+          "d"    -> Set(),
+          "sink" -> Set("a", "b", "c", "d") )
       LaneDagDiagram(dag).render(node => t" $node").size
 
     . assert(_ == 9)
 
     test(m"Lane DAG: linear chain detail"):
       import laneDagStyles.boxDrawingLaneDagStyle
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"), t"C" -> Set(t"B"))
+      val dag = Dag("A" -> Set(), "B" -> Set("A"), "C" -> Set("B"))
       LaneDagDiagram(dag).render(node => t" $node")
 
-    . assert(_ == List(t"●  A", t"│ ", t"●  B", t"│ ", t"●  C"))
+    . assert(_ == List("●  A", "│ ", "●  B", "│ ", "●  C"))
 
     test(m"Lane DAG: crossing renders as horizontal not junction"):
       import laneDagStyles.boxDrawingLaneDagStyle
       val dag = Dag
-        ( t"A" -> Set(),
-          t"B" -> Set(t"A"),
-          t"C" -> Set(),
-          t"D" -> Set(t"A", t"C") )
-      LaneDagDiagram(dag).render(node => t"").join(t"\n").cut(t"\n").size
+        ( "A" -> Set(),
+          "B" -> Set("A"),
+          "C" -> Set(),
+          "D" -> Set("A", "C") )
+      LaneDagDiagram(dag).render(node => "").join("\n").cut("\n").size
 
     . assert(_ == 7)
 
     test(m"Lane DAG: per-vertex glyph"):
       import laneDagStyles.boxDrawingLaneDagStyle
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"))
-      val glyph = (n: Text) => if n == t"A" then t"★ " else t"● "
+      val dag = Dag("A" -> Set(), "B" -> Set("A"))
+      val glyph = (n: Text) => if n == "A" then "★ " else "● "
       LaneDagDiagram(dag).render(glyph, n => t" $n")
 
-    . assert(_ == List(t"★  A", t"│ ", t"●  B"))
+    . assert(_ == List("★  A", "│ ", "●  B"))
 
     test(m"Lane DAG: compact preserves single-vertical row"):
       import laneDagStyles.boxDrawingLaneDagStyle
       // A→B is a direct edge: connector has exactly one Vertical, must stay.
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"))
+      val dag = Dag("A" -> Set(), "B" -> Set("A"))
       LaneDagDiagram(dag).compact.render(n => t" $n").size
 
     . assert(_ == 3)
@@ -238,10 +238,10 @@ object Tests extends Suite("tree", m"Dendrology tests"):
       // A→D is long, B and C are between. After A's row a connector row of
       // pure pass-throughs (multi-vertical) appears; compact should drop it.
       val dag = Dag
-        ( t"A" -> Set(),
-          t"B" -> Set(t"A"),
-          t"C" -> Set(t"B"),
-          t"D" -> Set(t"A", t"C") )
+        ( "A" -> Set(),
+          "B" -> Set("A"),
+          "C" -> Set("B"),
+          "D" -> Set("A", "C") )
       val full = LaneDagDiagram(dag).render(n => t" $n").size
       val compact = LaneDagDiagram(dag).compact.render(n => t" $n").size
       compact < full
@@ -249,17 +249,17 @@ object Tests extends Suite("tree", m"Dendrology tests"):
     . assert(_ == true)
 
     test(m"Layered DAG: linear chain has one node per level"):
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"), t"C" -> Set(t"B"))
+      val dag = Dag("A" -> Set(), "B" -> Set("A"), "C" -> Set("B"))
       LayeredDagDiagram(dag).rows.count((_, nodesAt) => !nodesAt.nil)
 
     . assert(_ == 3)
 
     test(m"Layered DAG: diamond packs siblings into one row"):
       val dag = Dag
-        ( t"A" -> Set(),
-          t"B" -> Set(t"A"),
-          t"C" -> Set(t"A"),
-          t"D" -> Set(t"B", t"C") )
+        ( "A" -> Set(),
+          "B" -> Set("A"),
+          "C" -> Set("A"),
+          "D" -> Set("B", "C") )
       // Three node rows: [A], [B,C], [D]
       LayeredDagDiagram(dag).nodesAt.filter(!_.nil).map(_.size)
 
@@ -269,10 +269,10 @@ object Tests extends Suite("tree", m"Dendrology tests"):
     // swaps them and the connector row needs no crossing tile.
     test(m"Layered DAG: crossing minimisation removes an avoidable crossing"):
       val dag = Dag
-        ( t"A" -> Set(),
-          t"B" -> Set(),
-          t"C" -> Set(t"A", t"B"),
-          t"D" -> Set(t"A") )
+        ( "A" -> Set(),
+          "B" -> Set(),
+          "C" -> Set("A", "B"),
+          "D" -> Set("A") )
       LayeredDagDiagram(dag).tiles.flat.has(DagDiagram.Tile.Crossing)
 
     . assert(_ == false)
@@ -280,42 +280,42 @@ object Tests extends Suite("tree", m"Dendrology tests"):
     test(m"Layered DAG: balanced ranking sinks a source toward its dependent"):
       import rankings.balancedRanking
       val dag = Dag
-        ( t"A" -> Set(),
-          t"B" -> Set(),
-          t"C" -> Set(t"A"),
-          t"D" -> Set(t"B", t"C") )
+        ( "A" -> Set(),
+          "B" -> Set(),
+          "C" -> Set("A"),
+          "D" -> Set("B", "C") )
       LayeredDagDiagram(dag).nodesAt.filter(!_.nil).map(_.size)
 
     . assert(_ == List(1, 2, 1))
 
     test(m"Layered DAG: per-vertex glyph"):
       import laneDagStyles.boxDrawingLaneDagStyle
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"))
-      val glyph = (n: Text) => if n == t"A" then t"★ " else t"● "
+      val dag = Dag("A" -> Set(), "B" -> Set("A"))
+      val glyph = (n: Text) => if n == "A" then "★ " else "● "
       LayeredDagDiagram(dag).render(glyph)
 
-    . assert(_ == List(t"★ ", t"│ ", t"● "))
+    . assert(_ == List("★ ", "│ ", "● "))
 
     test(m"Layered DAG: variable column widths"):
       import laneDagStyles.boxDrawingLaneDagStyle
       // The B node has a wide glyph; column 0 should expand to fit it.
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"))
-      val glyph = (n: Text) => if n == t"B" then t"[long]" else t"●     "
+      val dag = Dag("A" -> Set(), "B" -> Set("A"))
+      val glyph = (n: Text) => if n == "B" then "[long]" else "●     "
       LayeredDagDiagram(dag).render(glyph)
 
-    . assert(_ == List(t"●     ", t"│     ", t"[long]"))
+    . assert(_ == List("●     ", "│     ", "[long]"))
 
     test(m"Lane DAG: variable column widths in connectors"):
       import laneDagStyles.boxDrawingLaneDagStyle
       val dag = Dag
-        ( t"A" -> Set(),
-          t"B" -> Set(t"A"),
-          t"C" -> Set(t"A"),
-          t"D" -> Set(t"B", t"C") )
+        ( "A" -> Set(),
+          "B" -> Set("A"),
+          "C" -> Set("A"),
+          "D" -> Set("B", "C") )
       val glyph = (n: Text) => t"[$n]"
-      val rendered = LaneDagDiagram(dag).render(glyph, n => t"")
+      val rendered = LaneDagDiagram(dag).render(glyph, n => "")
       // Connector tiles widen: a row of `├─╮` becomes `├──╮` etc when col widths grow.
       // We just check that all rows in the rendered output have equal width.
-      rendered.map(_.s.length).distinct.size
+      rendered.map(_.length).distinct.size
 
     . assert(_ == 1)

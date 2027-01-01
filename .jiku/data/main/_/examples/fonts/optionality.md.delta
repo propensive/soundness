@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1a7ca28f4da420b300bcf7d19549dab2
++   highlight or("untitled")  what absence means here
+
+@ 0 1 0 1ee9b5102ebea5be1bedea92550348d6
++       def caption(font: Sfnt): Text = font.fontName.or("untitled")

@@ -177,14 +177,14 @@ object Completions:
           import Installation.InstallResult.ShellNotInstalled
 
           def present(shell: Text): Boolean =
-            Command(t"sh", t"-c", t"command -v $shell").exec[Exit]() == Exit.Ok
+            Command("sh", "-c", t"command -v $shell").exec[Exit]() == Exit.Ok
 
           // Each shell present is asked at once, so the queries run side by side and a slow or
           // hanging startup file costs the installer at most `queryTimeout` in all.
-          val zshQuery = if present(t"zsh") then ask(zshQuestion) else Unset
-          val bashQuery = if present(t"bash") then ask(bashQuestion) else Unset
-          val fishQuery = if present(t"fish") then ask(fishQuestion) else Unset
-          val pwshQuery = if present(t"pwsh") then ask(pwshQuestion) else Unset
+          val zshQuery = if present("zsh") then ask(zshQuestion) else Unset
+          val bashQuery = if present("bash") then ask(bashQuestion) else Unset
+          val fishQuery = if present("fish") then ask(fishQuestion) else Unset
+          val pwshQuery = if present("pwsh") then ask(pwshQuestion) else Unset
           val deadline = jl.System.nanoTime + queryTimeout
 
           val zsh: Installation.InstallResult =
@@ -211,38 +211,38 @@ object Completions:
 
   // The line that brackets each part of a shell's answer, so that anything else its startup
   // files print is ignored.
-  private[exoskeleton] val marker: Text = t"--exoskeleton--"
+  private[exoskeleton] val marker: Text = "--exoskeleton--"
 
   // zsh's `$fpath` is an unexported shell variable that only an interactive shell (one that has
   // read `.zshrc`) knows in full.
   private val zshQuestion: List[Text] =
-    List(t"zsh", t"-i", t"-c", t"print -rl -- $marker $$fpath $marker")
+    List("zsh", "-i", "-c", t"print -rl -- $marker $$fpath $marker")
 
   // Whether an interactive bash has loaded bash-completion, which alone reads the per-command
   // files in its completions directories: the loader function of version 2.12 and later, of
   // earlier 2.x versions, or of 1.x.
   private val bashQuestion: List[Text] =
     List
-      ( t"bash", t"-i", t"-c",
+      ( "bash", "-i", "-c",
         t"echo $marker; declare -F _comp_load __load_completion _completion_loader; echo $marker" )
 
   // fish reads its configuration even for `-c`, so these are the values an interactive fish has.
   private val fishQuestion: List[Text] =
     List
-      ( t"fish", t"-c",
+      ( "fish", "-c",
         t"printf '%s\\n' $marker $$__fish_config_dir $marker $$fish_complete_path $marker" )
 
   private val pwshQuestion: List[Text] =
     List
-      ( t"pwsh", t"-NoProfile", t"-Command",
+      ( "pwsh", "-NoProfile", "-Command",
         t"Write-Output '$marker'; Write-Output $$PROFILE; Write-Output '$marker'" )
 
   // The variables a shell consults to find its configuration, passed on from the invocation's
   // environment so that the shell answers for the client that asked rather than for the daemon.
   private val consulted: List[Text] =
     List
-      ( t"HOME", t"ZDOTDIR", t"XDG_CONFIG_HOME", t"XDG_DATA_HOME", t"XDG_DATA_DIRS",
-        t"BASH_COMPLETION_USER_DIR" )
+      ( "HOME", "ZDOTDIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_DATA_DIRS",
+        "BASH_COMPLETION_USER_DIR" )
 
   // Starts a shell on a question, with its standard input closed and its standard error
   // discarded, so that a startup file which prompts or complains can neither hold it up nor
@@ -252,9 +252,9 @@ object Completions:
   :   Job[?, Text]^ =
 
     val variables = consulted.bind: name =>
-      safely(Environment[Text](name)).lay(Nil): (value: Text) => List(name+t"="+value)
+      safely(Environment[Text](name)).lay(Nil): (value: Text) => List(name+"="+value)
 
-    val prefix = List(t"sh", t"-c", t"exec \"$$@\" </dev/null 2>/dev/null", t"sh", t"env")
+    val prefix = List("sh", "-c", "exec \"$@\" </dev/null 2>/dev/null", "sh", "env")
     Command((prefix + variables + question)*).fork[Text]()
 
   // A shell's answer, as the parts between its marker lines, or `Unset` if it gave none before
@@ -274,7 +274,7 @@ object Completions:
   private[exoskeleton] def sections(output: Text): Optional[List[List[Text]]] =
     val initial: (List[List[Text]], List[Text], Boolean) = (Nil, Nil, false)
 
-    val (parts, _, _) = output.cut(t"\n").fold(initial):
+    val (parts, _, _) = output.cut("\n").fold(initial):
       case ((parts, current, open), line) =>
         val trimmed = line.trim
 
@@ -324,7 +324,7 @@ object Completions:
   ( using Tactic[Install.Error], Tactic[Path.Error] )
   :   Installation.InstallResult =
 
-    val home = safely(Environment[Text](t"HOME")).or(Directories.homeText)
+    val home = safely(Environment[Text]("HOME")).or(Directories.homeText)
     val fpath = answer.let(_.head).or(Nil).bind(path(_).lay(Nil)(List(_)))
     val writable = fpath.filter: dir => dir.existent() && dir.writable()
     val own = writable.filter(_.encode.starts(t"$home/"))
@@ -344,10 +344,10 @@ object Completions:
   :   Installation.InstallResult =
 
     val base: Path on Linux =
-      safely(Environment[Text](t"BASH_COMPLETION_USER_DIR")).let(path(_))
+      safely(Environment[Text]("BASH_COMPLETION_USER_DIR")).let(path(_))
       . or(Xdg.dataHome[Path on Linux]/"bash-completion")
 
-    val loaded = answer.let(_.head).lay(false)(_.exists(_ != t""))
+    val loaded = answer.let(_.head).lay(false)(_.exists(_ != ""))
     place(Shell.Bash, command, command, base/"completions", loaded)
 
   // Into the `completions` directory of fish's configuration directory, which fish always
@@ -433,7 +433,7 @@ object Completions:
           |}
           |_$command
           |return 0
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     case Shell.Fish =>
       t"""|function completions
@@ -442,7 +442,7 @@ object Completions:
           |    -- (commandline -o)
           |end
           |complete -f -c $command -a '(completions)'
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     case Shell.Bash =>
       t"""|_${command}_complete() {
@@ -451,7 +451,7 @@ object Completions:
           |    -- $${COMP_WORDS[@]})
           |}
           |complete -F _${command}_complete $command
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
     case Shell.Powershell =>
       t"""|# $command tab-completions
@@ -467,7 +467,7 @@ object Completions:
           |            $$name, $$name, 'ParameterValue', $$desc)
           |    }
           |}
-          |""".s.stripMargin.tt
+          |""".stripMargin
 
   enum Installation:
     case CommandNotOnPath(script: Text)

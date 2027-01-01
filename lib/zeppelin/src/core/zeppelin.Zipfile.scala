@@ -269,7 +269,7 @@ object Zipfile:
         q += 4 + dataSize
 
       val nameText = decodeText(nameBytes)
-      val directory = nameText.ends(t"/")
+      val directory = nameText.ends("/")
       val cleanName = if directory then nameText.skip(1, Rtl) else nameText
 
       val method = methodId match

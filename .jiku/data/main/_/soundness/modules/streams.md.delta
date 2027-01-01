@@ -1,0 +1,45 @@
+jiku 2 release
+
+@ 0 1 0 1ef66cbdb164beec0a8bc9d011c1e94c
++ val source = "The quick brown fox"
+
+@ 0 1 0 0ec879c6dc5d4de406ebb9a05aaebca6
++ Out.println(Row("apples", 3).read[Text])
+
+@ 0 2 0 01b308ffba48d44d18d02658b83c51d3
++ val bytes = "The quick brown fox".in[Data].stream
++ val text = Row("apples", 3).source[Text]
+
+@ 0 1 0 087d410d73b9eb490256179c50b8704d
++ val compressed = "The quick brown fox".in[Data].compress[Gzip]
+
+@ 0 1 0 1a8c09abc2e213bc13666ed6d183f4ae
++ val cursor = Cursor(Iterator("hello", "world"))
+
+@ 0 1 0 0add22b128889d401fde270b01533489
++ val numbers = "1\n2\n3".source[Text].delineate.records.map(_.as[Int]).to[List]
+
+@ 0 2 0 1f2dc9e45e2716dc1e6e6a3001614f6a
++ Out.println("started")
++ Err.println("a warning")
+
+@ 0 2 0 1924e8b9237aa0351eb15f9f6ce27636
++   Out.println("started")
++   Err.println("a warning")
+
+@ 0 3 0 1b405290e04c82cc0397386b81cae213
++     Out.println("one")
++     Err.println("two")
++     Out.println("three")
+
+@ 0 2 0 1983efc1dce1198c128d0c00c5237011
++ relay.put("first")
++ relay.put("second")
+
+@ 0 3 0 1dd3df2ff6b9ac9f08b50bf322fb59b7
++ val first = Stream.Source(Stream("one"))
++ val second = Stream.Source(Stream("two"))
++ val third = Stream.Source(Stream("three"))
+
+@ 0 1 0 08e47e38461b45d50168afab295ad46f
++ Out.println("The quick brown fox".in[Data].compress[Gzip].decompress[Gzip].utf8)

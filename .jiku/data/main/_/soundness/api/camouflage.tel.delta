@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 2 0 09bc71cbe48164ba1a8bc1f737a78348
++     names(1)("one")          // computes and stores
++     names(1)("not needed")   // "one", from the cache
+
+@ 0 7 0 0f67629660d7b1d614bed7b2717ecb25
++       cache(1)("one")
++       cache(2)("two")
++       cache(3)("three")
++       cache(4)("four")
++       cache(1)("ein")    // "one": a hit, which makes 1 the most recent
++       cache(5)("five")   // evicts 2, now the least recent
++       cache(2)("zwei")   // "zwei": computed again
+
+@ 6 1 0 09b640c51156f11e1bb024771eefdf59
++       cache(1)("one")

@@ -68,7 +68,7 @@ object Gpg:
     given truncation: Tactic[Truncation.Error] = tactic.contramap: error =>
       Git.Error(Reason.SigningFailed(error.message.text))(using Diagnostics.omit)
 
-    val job = Command((t"gpg" :: arguments)*).fork[Text]()
+    val job = Command(("gpg" :: arguments)*).fork[Text]()
     job.stdin(payload.stream)
     val output = job.await()
     (output, job.status())
@@ -104,8 +104,8 @@ object Gpg:
   extends Git.Signer:
 
     def sign(payload: Data)(using Tactic[Git.Error]): Text =
-      val keyArguments = key.let { key => List(t"-u", key) }.or(Nil)
-      val arguments = List(t"--batch", t"--status-fd=2", t"-bsa") + keyArguments
+      val keyArguments = key.let { key => List("-u", key) }.or(Nil)
+      val arguments = List("--batch", "--status-fd=2", "-bsa") + keyArguments
       val (output, status) = run(arguments, payload)
       if status != 0 then abort(Git.Error(Reason.SigningFailed(output.trim)))
       output
@@ -120,19 +120,19 @@ object Gpg:
     def verify(payload: Data, signature: Text)(using Tactic[Git.Error]): Git.Verification =
       temporary(signature): file =>
         val (output, status) =
-          run(List(t"--batch", t"--status-fd=1", t"--verify", file.encode, t"-"), payload)
+          run(List("--batch", "--status-fd=1", "--verify", file.encode, "-"), payload)
 
-        val lines = output.cut(t"\n").map(_.trim).filter(_.starts(t"[GNUPG:] ")).map(_.skip(9))
+        val lines = output.cut("\n").map(_.trim).filter(_.starts("[GNUPG:] ")).map(_.skip(9))
 
         // `GOODSIG <key id> <user id>`: the user id is everything after the second space.
         def userId(line: Text): Text =
-          val second = line.s.indexOf(' ', line.s.indexOf(' ') + 1)
+          val second = Primitive.indexOf(line, ' ', Primitive.indexOf(line, ' ') + 1)
           if second < 0 then line else line.skip(second + 1)
 
-        lines.filter(_.starts(t"GOODSIG ")).head match
+        lines.filter(_.starts("GOODSIG ")).head match
           case line: Text => Git.Verification.Good(userId(line))
 
           case _ =>
-            lines.filter(_.starts(t"BADSIG ")).head match
+            lines.filter(_.starts("BADSIG ")).head match
               case line: Text => Git.Verification.Bad(line)
               case _          => Git.Verification.Unknown(lines.head.or(output.trim))

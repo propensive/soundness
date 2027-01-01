@@ -10,19 +10,19 @@ frame
   label A name with a space in it
   highlight $file  one argument
   code
-      val file = t"twelfth night.txt"
+      val file = "twelfth night.txt"
       val command = sh"cat $file"
 frame
   label A name which would end the command
   highlight $file  still one argument
   code
-      val file = t"lear.txt; rm -rf /"
+      val file = "lear.txt; rm -rf /"
       val command = sh"cat $file"
 frame
   label A list of values
   highlight $files  an argument for each element
   code
-      val files = List(t"twelfth night.txt", t"lear.txt; rm -rf /")
+      val files = List("twelfth night.txt", "lear.txt; rm -rf /")
       val command = sh"cat $files"
 ##
 ```

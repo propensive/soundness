@@ -1,0 +1,93 @@
+jiku 2 release
+
+@ 0 4 0 13a4b0a2f766c1621e858ce4cb2e57f7
++     Syntax.name[Int | String & Double]                     // "Int | String & Double"
++     Syntax.name[(e: Enumeration) => e.Value]               // "(e: Enumeration) => e.Value"
++     Syntax.name[Addable { type Operand = Int }]            // "Addable by Int"
++     Syntax.name[scala.collection.immutable.List[Int]]      // "collection.immutable.List[Int]"
+
+@ 0 4 0 063c56362a1664fc173d0590fcfe4634
++       Syntax.name[Text is Showable]                            // "Text is Showable"
++       Syntax.name[(Text, Double) ?=> Int]                      // "(Text, Double) ?=> Int"
++       Syntax.name[[T] =>> Option[T]]                           // "[T] =>> Option[T]"
++       Syntax.name[(Addable { type Q = Int })#Result]           // "(Addable { type Q = Int })#Result"
+
+@ 0 2 0 11285cf189e8f36118513c4a46994bff
++       val list = Syntax.Designator.member(Syntax.Designator("scala.collection.immutable"), "List")
++       val text = Syntax.Designator.member(Syntax.Designator("anticipation"), "Text")
+
+@ 0 1 0 1a02613fcef71a1a036280a10b8de8c9
++       syntax.qualified   // "scala.collection.immutable.List[anticipation.Text]"
+
+@ 0 1 0 0bd79b32e6a0be4b0dfaf1667643735f
++               syntax.text   // "scala.collection.immutable.List[anticipation.Text]"
+
+@ 0 2 0 09c6be096e0c9dfb17e2892fa309c312
++                 Syntax.Imports(scala.collection.immutable.Set(Syntax.Designator("scala")), scala.collection.immutable.Set())
++               syntax.text   // "collection.immutable.List[anticipation.Text]"
+
+@ 0 1 0 0a593815dfa5220f09cda248a038291e
++                   ( scala.collection.immutable.Set(Syntax.Designator("scala"), Syntax.Designator("anticipation")),
+
+@ 0 1 0 05b6a15d1e793f36154a31e300191648
++               syntax.text   // "collection.immutable.List[Text]"
+
+@ 0 3 0 1181552d51aea03d06714e846012f539
++                       ( Syntax.Designator("scala"),
++                         Syntax.Designator("anticipation"),
++                         Syntax.Designator("scala.collection.immutable") ),
+
+@ 0 1 0 15bbc002e0d3830915c52c7b82d0fde4
++               syntax.text   // "List[Text]"
+
+@ 0 5 0 075c6a00d223f26f01ff60acceb8b02c
++       Syntax.name[Addable { type Operand = Int; type Result = Double }]   // "Addable by Int to Double"
++       Syntax.name[Addable { type Operand <: Int }]    // "Addable { type Operand = ? <: Int }"
++       Syntax.name[(name: String, age: Int)]           // "(name: String, age: Int)"
++       Syntax.name[Enumeration#Value]                  // "Enumeration#Value"
++       Syntax.name[None.type]                          // "None.type"
+
+@ 0 2 0 04ff6752bf7fff720c30e8c708dd7f9e
++         ( Syntax.Simple(Syntax.Designator("scala#Int")), false, false, Nil,
++           Syntax.Simple(Syntax.Designator("anticipation#Text")) )
+
+@ 0 1 0 18b3dc82ae0864f408d564235eec31b2
++       val scope = scala.collection.immutable.Set(Syntax.Designator("scala"), Syntax.Designator("anticipation"))
+
+@ 0 2 0 14cb5f27f6353f270b061f7d54dd2ea6
++       function.text(using Syntax.Imports(scope, none))                                         // "Int -> Text"
++       function.text(using Syntax.Imports(scope, none, scala.collection.immutable.Map(), false))  // "Int => Text"
+
+@ 0 2 0 12fc400439b1f0711a749d6f9fdb577d
++         val list = Syntax.Designator.member(Syntax.Designator("scala.collection.immutable"), "List")
++         list.qualified                     // "scala.collection.immutable.List"
+
+@ 0 1 0 0a7fd40fc0a5f97e1269b0761b08c8ac
++         list.companionObject.qualified     // "scala.collection.immutable.List", as a term
+
+@ 0 2 0 042002dc671ca80d0f9c681b008a03d2
++         Syntax.Designator("immutable.List#Value") ==
++           Syntax.Designator.Term(Syntax.Designator.Type(Syntax.Designator.Top("immutable"), "List"), "Value")
+
+@ 0 1 0 02d83181edfb816c0ad9f0146b51d646
++         followed by `#` a `Type`; the last segment is a `Term`. `Syntax.Designator("scala")` is the
+
+@ 0 1 0 0082a4f244aea8a11db5af1503c4fbc3
++           scope which refines it, `"Form" -> "in"`, so that `Play { type Form = Json }` can be
+
+@ 0 2 0 0c7d3a5f36f9e3841e743a10189f83ff
++           ( Syntax.Simple(Syntax.Designator("Addable")),
++             Ledger(("Operand", Syntax.Simple(Syntax.Designator("Int")))),
+
+@ 0 2 0 16da528cbba9096d1bb1e2efefb6bbb1
++         refined.text(using Syntax.Imports(none, none))                                                    // "Addable { type Operand = Int }"
++         refined.text(using Syntax.Imports(none, none, scala.collection.immutable.Map("Operand" -> "by")))  // "Addable by Int"
+
+@ 0 1 0 11f6ff7b863034de0ba8cdbfcd8994f5
++         Takes the designator of a package or object, such as `Syntax.Designator("soundness")`, and
+
+@ 0 1 0 0339d606ca0945ac1c93441c110bdacf
++         form }`, the pair `"Form" -> "in"`. The alias must take exactly two type parameters,
+
+@ 0 1 0 0472540086e2e25a02448d98ffed3b88
++     entry #aliases   the infix type alias to write for each refined member name, as `"Form" -> "in"`

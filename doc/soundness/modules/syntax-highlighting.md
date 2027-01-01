@@ -49,7 +49,7 @@ import soundness.*
 identifiers, numbers, strings and modifiers, ready to display:
 
 ```scala
-val code = Scala.highlight(t"val xs = List(1, 2, 3)")
+val code = Scala.highlight("val xs = List(1, 2, 3)")
 ```
 
 The accents are the categories to which a palette assigns colors:
@@ -86,7 +86,7 @@ given scalac: Scalac[3.8, Toolchain.Universe.Classfile] = Scalac[3.8](Nil)
 given classpath: LocalClasspath = LocalClasspath()
 import highlighting.typecheckedScala
 
-val typed = Scala.highlight(t"val xs = List(1, 2, 3)")
+val typed = Scala.highlight("val xs = List(1, 2, 3)")
 ```
 
 `typecheckedScala` comes from the module `harlequin.typed`, which is the only part of the
@@ -97,7 +97,7 @@ Each `Diagnostic` has its span and its message, which is what documentation tool
 editors need:
 
 ```scala
-val diagnostics = Scala.highlight(t"""val n: Int = "oops"""").diagnostics
+val diagnostics = Scala.highlight("""val n: Int = "oops"""").diagnostics
 ```
 
 ### Completions
@@ -106,7 +106,7 @@ A caret position turns highlighting into completion. The compiler's own interact
 proposes what could follow, with kinds and signatures:
 
 ```scala
-val source = t"val xs = List(1, 2, 3)\nval y = xs.m"
+val source = "val xs = List(1, 2, 3)\nval y = xs.m"
 val completions = Scala.highlight(source, caret = source.length.z).completions
 ```
 

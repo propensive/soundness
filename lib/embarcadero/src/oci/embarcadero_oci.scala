@@ -35,7 +35,6 @@ package embarcadero
 import anticipation.*
 import gastronomy.*, providers.javaBaseProvider
 import gesticulate.*
-import gossamer.*
 import hieroglyph.*, codepages.utf8Codepage
 import jacinta.*, formatting.compactJsonFormatting
 import monotonous.*
@@ -47,7 +46,7 @@ import embarcadero.Oci.Descriptor
 // The canonical OCI digest (`sha256:<lowercase-hex>`) of a block of bytes. OCI descriptors
 // and `diff_id`s both use this form.
 private[embarcadero] def sha256(bytes: Data): Oci.Digest =
-  Oci.Digest(t"sha256", bytes.digest[Sha2[256]].serialize[Hex])
+  Oci.Digest("sha256", bytes.digest[Sha2[256]].serialize[Hex])
 
 // A digest written as a literal, `oci"sha256:…"`, and checked when it is compiled.
 extension (inline context: StringContext)

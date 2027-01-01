@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 0bd5488b94faae0a15397d6ca77e4798
++       val hamlet: Xml = Play("Hamlet", 1603).in[Xml]
+
+@ 2 1 0 00e60f7b2cb4e55301b5d03b8c8a3e3f
++       val hamlet: Xml = Play("Hamlet", 1603).in[Xml]

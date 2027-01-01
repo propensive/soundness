@@ -11,16 +11,16 @@ frame
   highlight relay.put
   code
       val relay = Relay[Text]()
-      relay.put(t"Enter three Witches")
-      relay.put(t"Exeunt")
+      relay.put("Enter three Witches")
+      relay.put("Exeunt")
       relay.stop()
 frame
   label The single stream which reads them
   highlight relay.stream
   code
       val relay = Relay[Text]()
-      relay.put(t"Enter three Witches")
-      relay.put(t"Exeunt")
+      relay.put("Enter three Witches")
+      relay.put("Exeunt")
       relay.stop()
 
       val directions = relay.stream.records.to[List]

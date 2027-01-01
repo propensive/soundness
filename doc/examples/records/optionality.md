@@ -12,13 +12,13 @@ frame
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
 
-      object Play extends Json.Provider(t"""{
+      object Play extends Json.Provider("""{
         "type": "object",
         "required": ["name"],
         "properties": { "name": { "type": "string" }, "acts": { "type": "integer" } }
       }""".read[Json])
 
-      val record = Play.record(t"""{"name": "Hamlet"}""".read[Json])
+      val record = Play.record("""{"name": "Hamlet"}""".read[Json])
       val acts: Optional[Int] = record.acts
 frame
   label A default, where the value is needed
@@ -26,13 +26,13 @@ frame
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
 
-      object Play extends Json.Provider(t"""{
+      object Play extends Json.Provider("""{
         "type": "object",
         "required": ["name"],
         "properties": { "name": { "type": "string" }, "acts": { "type": "integer" } }
       }""".read[Json])
 
-      val record = Play.record(t"""{"name": "Hamlet"}""".read[Json])
+      val record = Play.record("""{"name": "Hamlet"}""".read[Json])
       val acts: Int = record.acts.or(5)
 ##
 ```

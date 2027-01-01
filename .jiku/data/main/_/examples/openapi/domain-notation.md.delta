@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1485638e8be98af5067a8dd0b0ec990e
++       val hounds: Json = api.pets.get(limit = 10, tag = "hound").call[Json]()
+
+@ 0 1 0 0895523fb7edf46603e6b277a91330f2
++       val hounds: Json = api.pets.get(limit = 10, breed = "hound").call[Json]()

@@ -39,7 +39,6 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gossamer.*
 import rudiments.*
 import spectacular.*
 import vacuous.*
@@ -60,7 +59,7 @@ object NetworkInterface:
     Optional(jn.NetworkInterface.getNetworkInterfaces).lay(Nil)(recur(_, Nil))
 
   def byName(name: Text): Optional[NetworkInterface] raises NetworkInterface.Error = enumerated:
-    Optional(jn.NetworkInterface.getByName(name.s)).let(read(_))
+    Optional(jn.NetworkInterface.getByName(name)).let(read(_))
 
   def byIndex(index: Int): Optional[NetworkInterface] raises NetworkInterface.Error = enumerated:
     Optional(jn.NetworkInterface.getByIndex(index)).let(read(_))
@@ -80,10 +79,10 @@ object NetworkInterface:
       abort(NetworkInterface.Error(Enumeration(message(error))))
 
   private def message(error: jn.SocketException): Text =
-    Optional(error.getMessage).lay(t"of a socket error")(_.tt)
+    Optional(error.getMessage).or("of a socket error")
 
   private def read(nic: jn.NetworkInterface): NetworkInterface raises NetworkInterface.Error =
-    val name = nic.getName.nn.tt
+    val name = nic.getName.nn
 
     try
       val hardware = Optional(nic.getHardwareAddress).let: bytes =>
@@ -98,7 +97,7 @@ object NetworkInterface:
 
       NetworkInterface
         ( name,
-          nic.getDisplayName.nn.tt,
+          nic.getDisplayName.nn,
           nic.getIndex,
           hardware,
           addresses,

@@ -49,10 +49,10 @@ import zephyrine.*
 // parse failure, carrying the offset at which it was detected. `XPath.Error` is reserved
 // for the distinct failure of *evaluating* an expression that parsed.
 object XPath extends Parse.Format:
-  def name: Text = t"XPath"
+  def name: Text = "XPath"
 
   given focusable: XPath is Focusable:
-    def strategy: Text = t"xpath"
+    def strategy: Text = "xpath"
     def focus(xpath: XPath): Text = xpath.encode
 
   object Position:
@@ -64,25 +64,25 @@ object XPath extends Parse.Format:
   // `Location` is taken here for a node's place within a *document*, so this is `Position`,
   // the name every other `Parse.Format` uses for the same role.
   case class Position(override val span: Span) extends Parse.Format.Position:
-    def describe: Text = span.offset.lay(t"an unknown position"): offset =>
+    def describe: Text = span.offset.lay("an unknown position"): offset =>
       t"character ${offset.n1}"
 
   // The thirteen XPath 1.0 axes (§2.2). `keyword` is the spelling used in the
   // unabbreviated `axis::test` syntax.
   enum Axis(val keyword: Text) derives Discernible:
-    case Ancestor          extends Axis(t"ancestor")
-    case AncestorOrSelf    extends Axis(t"ancestor-or-self")
-    case Attribute         extends Axis(t"attribute")
-    case Child             extends Axis(t"child")
-    case Descendant        extends Axis(t"descendant")
-    case DescendantOrSelf  extends Axis(t"descendant-or-self")
-    case Following         extends Axis(t"following")
-    case FollowingSibling  extends Axis(t"following-sibling")
-    case Namespace         extends Axis(t"namespace")
-    case Parent            extends Axis(t"parent")
-    case Preceding         extends Axis(t"preceding")
-    case PrecedingSibling  extends Axis(t"preceding-sibling")
-    case Self              extends Axis(t"self")
+    case Ancestor          extends Axis("ancestor")
+    case AncestorOrSelf    extends Axis("ancestor-or-self")
+    case Attribute         extends Axis("attribute")
+    case Child             extends Axis("child")
+    case Descendant        extends Axis("descendant")
+    case DescendantOrSelf  extends Axis("descendant-or-self")
+    case Following         extends Axis("following")
+    case FollowingSibling  extends Axis("following-sibling")
+    case Namespace         extends Axis("namespace")
+    case Parent            extends Axis("parent")
+    case Preceding         extends Axis("preceding")
+    case PrecedingSibling  extends Axis("preceding-sibling")
+    case Self              extends Axis("self")
 
   // A node test (§2.3). `Textual` rather than `Text`, which would shadow
   // gossamer's `Text` throughout this file.
@@ -154,10 +154,10 @@ object XPath extends Parse.Format:
     def | (right: into[Expression]): Expression = Expression.Union(this, right)
 
     infix def contains(right: into[Expression]): Expression =
-      Expression.Call(Unset, t"contains", List(this, right))
+      Expression.Call(Unset, "contains", List(this, right))
 
     infix def startsWith(right: into[Expression]): Expression =
-      Expression.Call(Unset, t"starts-with", List(this, right))
+      Expression.Call(Unset, "starts-with", List(this, right))
 
   // The simple positional view of a path: what `Xml`'s position `Locator` can
   // resolve against a `PositionIndex`, and what the Wisteria-derived decoders
@@ -209,8 +209,8 @@ object XPath extends Parse.Format:
   val textual: Expression =
     Expression.Route(Origin.Here, List(Step(Axis.Child, NodeTest.Textual)))
 
-  val position: Expression = Expression.Call(Unset, t"position", Nil)
-  val last: Expression = Expression.Call(Unset, t"last", Nil)
+  val position: Expression = Expression.Call(Unset, "position", Nil)
+  val last: Expression = Expression.Call(Unset, "last", Nil)
 
   def function(name: Text)(arguments: into[Expression]*): Expression =
     Expression.Call(Unset, name, List(arguments*))
@@ -235,7 +235,7 @@ object XPath extends Parse.Format:
         builder()
 
       case _ =>
-        t""
+        ""
 
     private def accumulate(element: Xml.Element, builder: TextBuilder^): Unit =
       val children = element.children
@@ -276,10 +276,10 @@ object XPath extends Parse.Format:
     def stringValue: Text = attributeIndex match
       case index: Int => subject match
         case element: Xml.Element =>
-          element.attributes.values.skip(index).seek(_ => true)(t"")(identity(_))
+          element.attributes.values.skip(index).seek(_ => true)("")(identity(_))
 
         case _ =>
-          t""
+          ""
 
       case _ => subject match
         case node: Xml.Node => Locus.textOf(node)
@@ -316,25 +316,25 @@ object XPath extends Parse.Format:
 
     def text: Text = this match
       case Textual(value) => value
-      case Truth(value)   => if value then t"true" else t"false"
+      case Truth(value)   => if value then "true" else "false"
       case Numeric(value) => XPath.renderNumber(value)
 
-      case NodeSet(loci) => loci.head.let(_.stringValue).or(t"")
+      case NodeSet(loci) => loci.head.let(_.stringValue).or("")
 
   // The `number()` conversion of a string (§4.4): optional whitespace, an
   // optional minus sign, then the Number production — no exponents, no other
   // sign forms; anything else is NaN.
   private[xylophone] def parseNumber(text: Text): Double =
-    val trimmed = text.s.trim.nn
+    val trimmed = Primitive.trim(text)
 
-    if trimmed.isEmpty then Double.NaN else
-      var index = if trimmed.charAt(0) == '-' then 1 else 0
+    if Primitive.isEmpty(trimmed) then Double.NaN else
+      var index = if Primitive.charAt(trimmed, 0) == '-' then 1 else 0
       var digits = false
       var dot = false
       var valid = index < trimmed.length
 
       while index < trimmed.length && valid do
-        val char = trimmed.charAt(index)
+        val char = Primitive.charAt(trimmed, index)
 
         if char >= '0' && char <= '9' then digits = true
         else if char == '.' && !dot then dot = true
@@ -378,31 +378,31 @@ object XPath extends Parse.Format:
       if level < minimum then t"($text)" else text
 
     expression match
-      case Expression.Or(left, right)             => binary(t" or ", left, right, 1)
-      case Expression.And(left, right)            => binary(t" and ", left, right, 2)
-      case Expression.Equal(left, right)          => binary(t"=", left, right, 3)
-      case Expression.Unequal(left, right)        => binary(t"!=", left, right, 3)
-      case Expression.Less(left, right)           => binary(t"<", left, right, 4)
-      case Expression.LessOrEqual(left, right)    => binary(t"<=", left, right, 4)
-      case Expression.Greater(left, right)        => binary(t">", left, right, 4)
-      case Expression.GreaterOrEqual(left, right) => binary(t">=", left, right, 4)
-      case Expression.Add(left, right)            => binary(t" + ", left, right, 5)
-      case Expression.Subtract(left, right)       => binary(t" - ", left, right, 5)
-      case Expression.Multiply(left, right)       => binary(t" * ", left, right, 6)
-      case Expression.Divide(left, right)         => binary(t" div ", left, right, 6)
-      case Expression.Modulo(left, right)         => binary(t" mod ", left, right, 6)
+      case Expression.Or(left, right)             => binary(" or ", left, right, 1)
+      case Expression.And(left, right)            => binary(" and ", left, right, 2)
+      case Expression.Equal(left, right)          => binary("=", left, right, 3)
+      case Expression.Unequal(left, right)        => binary("!=", left, right, 3)
+      case Expression.Less(left, right)           => binary("<", left, right, 4)
+      case Expression.LessOrEqual(left, right)    => binary("<=", left, right, 4)
+      case Expression.Greater(left, right)        => binary(">", left, right, 4)
+      case Expression.GreaterOrEqual(left, right) => binary(">=", left, right, 4)
+      case Expression.Add(left, right)            => binary(" + ", left, right, 5)
+      case Expression.Subtract(left, right)       => binary(" - ", left, right, 5)
+      case Expression.Multiply(left, right)       => binary(" * ", left, right, 6)
+      case Expression.Divide(left, right)         => binary(" div ", left, right, 6)
+      case Expression.Modulo(left, right)         => binary(" mod ", left, right, 6)
 
       case Expression.Negate(operand) =>
         val text = t"-${render(operand, 7)}"
         if minimum > 7 then t"($text)" else text
 
-      case Expression.Union(left, right)          => binary(t"|", left, right, 8)
-      case Expression.Literal(text)               => renderLiteral(text)
-      case Expression.Number(value)               => renderNumber(value)
-      case Expression.Variable(prefix, name)      => t"$$${qualify(prefix, name)}"
+      case Expression.Union(left, right)     => binary("|", left, right, 8)
+      case Expression.Literal(text)          => renderLiteral(text)
+      case Expression.Number(value)          => renderNumber(value)
+      case Expression.Variable(prefix, name) => t"$$${qualify(prefix, name)}"
 
       case Expression.Call(prefix, name, arguments) =>
-        t"${qualify(prefix, name)}(${arguments.map(render(_, 1)).join(t",")})"
+        t"${qualify(prefix, name)}(${arguments.map(render(_, 1)).join(",")})"
 
       case Expression.Route(origin, steps)        => renderRoute(origin, steps)
       case Expression.Substitution(index)         => t"«$index»"
@@ -410,9 +410,9 @@ object XPath extends Parse.Format:
   // XPath 1.0 number syntax has no exponent, and the canonical form of an
   // integral value has no decimal point (`string(1.0)` is `1`).
   private[xylophone] def renderNumber(value: Double): Text =
-    if value.nan then t"NaN"
+    if value.nan then "NaN"
     else if java.lang.Double.isInfinite(value)
-    then (if value > 0 then t"Infinity" else t"-Infinity")
+    then if value > 0 then "Infinity" else "-Infinity"
     else if value.coincides(Math.floor(value)) && Math.abs(value) < 1e15
     then value.toLong.tt
     else Text(value)
@@ -425,20 +425,20 @@ object XPath extends Parse.Format:
     if !text.contains('\'') then t"'$text'"
     else if !text.contains('"') then t"\"$text\""
     else
-      val pieces = text.cut(t"'").map: (piece: Text) => t"'$piece'"
-      t"concat(${pieces.join(t",\"'\",")})"
+      val pieces = text.cut("'").map: (piece: Text) => t"'$piece'"
+      t"concat(${pieces.join(",\"'\",")})"
 
   private def renderTest(test: NodeTest): Text = test match
     case NodeTest.Name(prefix, local)    => qualify(prefix, local)
-    case NodeTest.Wildcard               => t"*"
+    case NodeTest.Wildcard               => "*"
     case NodeTest.PrefixWildcard(prefix) => t"$prefix:*"
-    case NodeTest.Node                   => t"node()"
-    case NodeTest.Textual                => t"text()"
-    case NodeTest.Comment                => t"comment()"
+    case NodeTest.Node                   => "node()"
+    case NodeTest.Textual                => "text()"
+    case NodeTest.Comment                => "comment()"
 
     case NodeTest.Instruction(target) => target match
       case target: Text => t"processing-instruction('$target')"
-      case _            => t"processing-instruction()"
+      case _            => "processing-instruction()"
 
   private def renderPredicates(predicates: List[Expression]): Text =
     predicates.map { predicate => t"[${render(predicate, 1)}]" }.join
@@ -450,10 +450,10 @@ object XPath extends Parse.Format:
   // full.
   private def renderStep(step: Step, last: Boolean): Text = step match
     case Step(Axis.DescendantOrSelf, NodeTest.Node, Nil) =>
-      if last then t"descendant-or-self::node()" else t""
+      if last then "descendant-or-self::node()" else ""
 
-    case Step(Axis.Self, NodeTest.Node, Nil)   => t"."
-    case Step(Axis.Parent, NodeTest.Node, Nil) => t".."
+    case Step(Axis.Self, NodeTest.Node, Nil)   => "."
+    case Step(Axis.Parent, NodeTest.Node, Nil) => ".."
 
     case Step(Axis.Child, test, predicates) =>
       t"${renderTest(test)}${renderPredicates(predicates)}"
@@ -466,15 +466,15 @@ object XPath extends Parse.Format:
 
   private def renderSteps(steps: List[Step]): Text =
     val length = steps.size
-    steps.indexed.map { (step, index) => renderStep(step, index.n0 == length - 1) }.join(t"/")
+    steps.indexed.map { (step, index) => renderStep(step, index.n0 == length - 1) }.join("/")
 
   private def renderRoute(origin: Origin, steps: List[Step]): Text = origin match
     case Origin.Root => steps match
-      case Nil => t"/"
+      case Nil => "/"
       case _   => t"/${renderSteps(steps)}"
 
     case Origin.Here => steps match
-      case Nil => t"."
+      case Nil => "."
       case _   => renderSteps(steps)
 
     case Origin.Filter(expression, predicates) =>
@@ -489,7 +489,7 @@ object XPath extends Parse.Format:
         case other                                  => t"(${render(other, 1)})"
 
       val trail = steps match
-        case Nil => t""
+        case Nil => ""
         case _   => t"/${renderSteps(steps)}"
 
       t"$head${renderPredicates(predicates)}$trail"

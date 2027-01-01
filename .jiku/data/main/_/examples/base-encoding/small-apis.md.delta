@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 18ee0f7603dc8e191355fd124773e895
++       val bytes: Data = "Puck".in[Data]
+
+@ 2 1 0 1884ee3ceec08f431ac3279fd6da1107
++       val bytes: Data = "Puck".in[Data]
+
+@ 2 1 0 1dad7ec80967f3550e741359fd51c359
++       val bytes: Data = "Puck".in[Data]

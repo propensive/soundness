@@ -1,0 +1,168 @@
+jiku 2 release
+
+@ 0 3 0 0a6c5168b197ab1e007372a63228a994
++     document("name").as[Text]                  // "Percy"
++     document.as[Person]                         // Person("Percy", 30)
++     Person("Hal", 40).in[Json].show            // t"""{"name":"Hal","age":40}"""
+
+@ 0 3 0 16054a468c410038137fda5f3ed37900
++       data("a")("b")(1).as[Int]               // 20
++       data("c").as[Boolean]                    // true
++       data("missing").as[Optional[Int]]        // Unset
+
+@ 0 1 0 17c65c768c9d696909704473be396392
++       **Navigating and updating.** `json("key")` and `json(index)` select a field or an element
+
+@ 0 1 0 1995af221d664aba0de21e72f1ff054c
++             person("friends")(0).as[Text]   // "Poins"
+
+@ 0 1 0 1464d0bf860f8a4b13dd9af5a4994837
++             person.friends(0).as[Text]   // "Poins"
+
+@ 0 1 0 02b8c0faaf9ce7530d5c8e400b449be1
++             person.as[Person]   // Person("Hal", 40, List("Poins", "Peto"))
+
+@ 0 1 0 153ea0780e53cff9046cc8b7e0c92b52
++   entry .apply   wraps a primitive value as a `Json`: `Json(42)`, `Json("text")`, `Json(true)`
+
+@ 0 1 0 1c5bc6bf89d957530b50e05f2b9e3bda
++       Json("hello")  // a JSON string
+
+@ 0 1 0 15eb5b188c739ba1002637a4c21e4eae
++       val play = Play("Macbeth", Act(1, List(Scene(1, "A heath")))).in[Json]
+
+@ 0 3 0 193e31ca50d8883012b1d9abb342d90e
++       play.lens(_.opening.scenes(Prim).place = "Forres").as[Play]   // the first scene moved
++       play.lens(_.opening.scenes(Each).place = "x").as[Play]        // every scene moved
++       play.lens(_.opening.scenes(Filter[Json](_.place.as[Text] == "A heath")).place = "x").as[Play]
+
+@ 0 1 0 038ad140492d05d50f11898e3756fd3e
++       b = "two".in[Json])` builds the object `{"a":1,"b":"two"}`, keeping the arguments' order.
+
+@ 0 1 0 02cb9b144db6714b145837f582d2b7d0
++       Json.make(a = 1.in[Json], b = "two".in[Json], c = true.in[Json]).show
+
+@ 0 2 0 06f39a22e42350ca1aaf18bd006d49ef
++       Json.unseal("42".read[Json]).isLong           // true
++       Json.unseal("3.14".read[Json]).isNumber       // true
+
+@ 0 1 0 0be6ff261178615b004927e25e323b2a
++         given Json.Formatting = Json.Formatting("    ", trailingNewline = true)
+
+@ 0 3 0 1a4770685060954b192f4087a16bf7fb
++       val tracked = "{\n  \"a\": 42\n}".read[Json]
++       tracked.locate(JsonPointer()("a")).let(_.line)      // 2
++       tracked.locateKey(JsonPointer()("a")).let(_.column) // 3
+
+@ 0 1 0 15a9d6856d3019441609b7b0bf9534bd
++       `Json.discriminatedUnion[Shape]("type")` is a `Json.DiscriminantField` under the key
+
+@ 0 1 0 030c8200786c6086127fde8e96dd023b
++         "21.5".read[Json].as[Celsius]   // Celsius(21.5)
+
+@ 0 1 0 1d1f79648fc08f84030e2406d1322c30
+
+@ 0 1 0 0080d45c833b688911b8898166940e39
+
+@ 0 1 0 063b038ccf05f4fd082f5c19a88d7455
+
+@ 0 2 0 073f09b4aa9910a10409e2a7fb48a549
++         Person("Hal", 40).in[Text over Json]   // t"""{"name":"Hal","age":40}""", written directly
++         Json.Printable.print(Person("Hal", 40))
+
+@ 0 2 0 1febb1c4d417826f1b2da8640d21d7c6
++                 case "x" => x = reader.int()
++                 case "y" => y = reader.int()
+
+@ 0 1 0 143203f6adfbba1603ffb0917ce81f32
++             { case error: Json.Error => accrual + (prior.let(_.pointer.encode).or("#"), error) } )
+
+@ 0 1 0 18b3956083c672ac03e3e936c3d23a21
++         . items.map(_(0))   // List("#/person/name", "#/person/age")
+
+@ 0 1 0 1d722d76ffad156a13c1eb43d6413247
++         capture[Json.Error]("{}".read[Json].as[Person]).reason   // Json.Error.Reason.Absent
+
+@ 0 2 0 19ec268aa69831301f1b79196cb61c5f
++   entry #apply   `json("key")` selects a field, and `json(index)` an array element
++       `json("key")` yields the field's value, or an absent `Json` (which decodes to `Unset`
+
+@ 0 2 0 0503c3e58a7698591418d9608be2a8fc
++       data("a")("b")("c").as[Int]   // 42
++       "[10, 20, 30]".read[Json](1).as[Int]   // 20
+
+@ 0 1 0 1aec921c36050c781e5e6d1ae036ed3a
++       person.name.as[Text]              // "Hal"
+
+@ 0 4 0 1d6d5890a7837a820b0f326d4f78e2a0
++       "42".read[Json].as[Int]                              // 42
++       "[1, 2, 3]".read[Json].as[List[Int]]                 // List(1, 2, 3)
++       t"""{"a": 1, "b": 2}""".read[Json].as[Map[Text, Int]] // Map("a" -> 1, "b" -> 2)
++       "null".read[Json].as[Unit]                           // ()
+
+@ 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
++               Json.unseal("12345678901234567890".read[Json]).isBcd   // true
+
+@ 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
++               Json.unseal("12345678901234567890".read[Json]).isDouble   // true
+
+@ 0 1 0 14d273c1fdf360aa1f5d376e28c577b0
++         record.name                          // "Bicycle"
+
+@ 0 4 0 1c0cf9f2282e0adc11b36e6eb894f08d
++       jp"#/verona/capulet".encode   // "#/verona/capulet"
++       JsonPointer()("a")("b").encode   // "#/a/b"
++       (JsonPointer() / "a" / Prim).encode   // "#/a/0"
++       "#/x/y".as[JsonPointer]
+
+@ 0 1 0 0521c5841bb3df540b920b7dd24d53eb
++   entry .divisible   `pointer / "key"`: a pointer extended by a key segment
+
+@ 0 1 0 057140e12f9972fe130d92f75b7bba52
++     val rest: Map[Text, Json] = Map("b" -> 2.in[Json], "c" -> 3.in[Json])
+
+@ 0 2 0 178e6ef41a811d2e1f22ed074ac1e528
++     jp"#/verona/capulet".encode   // "#/verona/capulet"
++     jp"#".encode           // "#"
+
+@ 0 1 0 1c235cccf0a94fb6050da61992f8d6d1
++       lens assignment, `json.lens(_.name = "x")`, does not need it.
+
+@ 0 1 0 0ecb5c3023f5baa314b248c9dd122458
++       url"https://example.com/api".post(Json.make(name = "Hal".in[Json]))
+
+@ 0 1 0 08e50f3c1ae8d99515f11ab3088ae704
++       Instant(1700000000000L).in[Json].show   // "1700000000000"
+
+@ 0 1 0 13289e6aa371d55011dabcd0ff387c51
++       "5000".read[Json].as[Duration].value   // 5.0
+
+@ 0 2 0 008dd7d8f035f50b12a651edd4813f81
++       t"""{"name":"Hal","age":40}""".read[Person in Json]   // Person("Hal", 40)
++       Person("Hal", 40).in[Text over Json]                  // t"""{"name":"Hal","age":40}"""
+
+@ 0 1 0 0b31d52e96be0ca80e3e68af1463b0d3
+
+@ 0 1 0 0d6be4e494791348091ed4acaccb5e54
++         case schema: JsonSchema.Object => schema.required   // List("name", "age")
+
+@ 0 1 0 18552f7e79b98f441a67f8a18fa53bb6
++       val schema: JsonSchema = JsonSchema.Object(properties = Map("a" -> JsonSchema.String()))
+
+@ 0 3 0 1d05e6321957bfdd0e0d4f102699a7e4
++         JsonSchema.Format.DateTime.encode             // "date-time"
++         "date-time".as[JsonSchema.Format]            // JsonSchema.Format.DateTime
++         "snowflake".as[JsonSchema.Format]            // JsonSchema.Format.Other("snowflake")
+
+@ 0 1 0 19186705c564daa705a05b413d3484d0
++       case class Marked(@memo("the count") n: Int)
+
+@ 0 1 0 0cc1bc9d02fdf7e319c036424c46590e
++         case schema: JsonSchema.Object => schema.properties("n").let(_.description)
+
+@ 0 1 0 17005df1b298165b1e934cce95720140
++       // "the count"
+
+@ 0 2 0 02355599d8b7767e16e1190f0b54082d
++           hal.verify[Contact].as[Contact]       // Contact("Hal", 41, "hal@example.com")
++           hal.verify[Contact].name.as[Text]     // "Hal"

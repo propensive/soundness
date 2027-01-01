@@ -19,7 +19,7 @@ frame
   code
       def title(): Text = supervise:
         WebDriver.Chrome.headless.session:
-          t"untitled"
+          "untitled"
 frame
   label The browser, available within it
   highlight browser  the session, in scope for the block

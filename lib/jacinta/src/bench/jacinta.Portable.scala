@@ -50,7 +50,7 @@ object Portable:
   def utf8(text: String): Data =
     if !Universal.eq(utf8Key, text) then
       utf8Key = text
-      utf8Value = Array.unsafeFrozen(text.getBytes("UTF-8").nn)
+      utf8Value = Array.unsafeFrozen(Primitive.getBytes(text, "UTF-8"))
 
     utf8Value
 

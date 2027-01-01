@@ -1,0 +1,32 @@
+jiku 2 release
+
+@ 0 1 0 08a6f7a8f5abafbb13c76a8ba48d7dbf
++ Out.println("Hello world".digest[Sha2[256]].serialize[Hex])
+
+@ 0 1 0 090f44818e2910fc020cb51e404d9cbe
++ val payload = """{"amount": 100}"""
+
+@ 0 2 0 01ecfc2da089152610a25b03c620c97e
++ Out.println(Person("Hamlet", 30).digest[Sha2[256]].serialize[Hex])
++ Out.println(Person("Hamlet", 31).digest[Sha2[256]].serialize[Hex])
+
+@ 0 1 0 0897db6080f6cf731dbf4b2174711cdf
++ val chunks = Chain("Hello ".in[Data], "wor".in[Data], "ld".in[Data])
+
+@ 0 1 0 0826585afb8117bb0371f858000d96e8
++   Out.println("Hello world".digest[Sha2[256]].serialize[Base64])
+
+@ 0 1 0 1ed6c81d3aa7a6d21833b244ee80ea6f
++ Out.println(Multihash("Hello world".digest[Sha2[256]]).serialize.serialize[Hex])
+
+@ 0 1 0 159d38339884d7a102a739d5cdb038a7
++ "Hello world".digest[Md5]
+
+@ 0 1 0 17cbf9395ac8d81f062726bb951d99b9
++   Out.println("Hello world".digest[Md5].serialize[Hex])
+
+@ 0 1 0 17b9a0adf3d227d204154b0cd7d0eea4
++ Out.println("123456789".digest[Crc32].serialize[Hex])
+
+@ 0 1 0 1a434c9963836f390e07bb803fa2e716
++   Out.println("hello".digest[Murmur3].serialize[Hex])

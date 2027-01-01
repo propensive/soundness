@@ -32,6 +32,13 @@
                                                                                                   */
 package proscenium
 
+// An instance which gives way to those in `Discernible` itself: where a string is compared, this
+// one would do for it too.
+transparent trait Discernible2:
+  // A character or a string, each by its own equality, and never one equal to the other.
+  given charOrString: ((Char | String) is Discernible) =
+    scala.Universal.cast[(Char | String) is Discernible](proscenium.Equatable.Universal)
+
 import scala.quoted.*
 
 // When two values are the same, and a hash of each which agrees: equality and hashing as one
@@ -57,7 +64,7 @@ import scala.quoted.*
 // A product is exact when it has one part which is, and also when its parts are primitives
 // which fit in sixty-four bits together — two `Int`s, or an `Int`, a `Short` and a `Boolean` —
 // since those are packed side by side into one word.
-object Discernible extends Aggregate:
+object Discernible extends Aggregate, Discernible2:
   // A type which has one value, and what that value is: an instance for a union of such types
   // with one other type — `Unset | Text` — is made from that other type's instance, and
   // knows the one value for itself and nothing else.
@@ -155,10 +162,10 @@ object Discernible extends Aggregate:
     def hash(value: String, seed: Long): Long =
       @scala.annotation.tailrec
       def recur(index: Int, state: Long): Long =
-        if index == value.length then finish(state)
-        else recur(index + 1, step(state, value.charAt(index).toLong))
+        if index == scala.Primitive.length(value) then finish(state)
+        else recur(index + 1, step(state, scala.Primitive.charAt(value, index).toLong))
 
-      recur(0, step(seed, value.length.toLong))
+      recur(0, step(seed, scala.Primitive.length(value).toLong))
 
     def equal(left: String, right: String): Boolean = scala.Universal.equals(left, right)
     def residual(left: String, right: String): Boolean = scala.Universal.equals(left, right)
@@ -173,7 +180,12 @@ object Discernible extends Aggregate:
   given unit: Aggregate.Units.type = Aggregate.Units
   given double: Doubles.type = Doubles
   given float: Floats.type = Floats
-  given string: Strings.type = Strings
+
+  // A subtype of a string, such as an opaque type bounded by it, is told apart as a string is.
+  // There is no other instance for `String` itself: one would be chosen first for a collection
+  // of the subtype, whose element type would then be inferred as `String`.
+  given string: [string <: String] => (string is Discernible) =
+    scala.Universal.cast[string is Discernible](Strings)
 
   // The instance for a product, from those of its fields, or for a sum, from those of its
   // variants: what `derives Discernible` calls.
@@ -182,8 +194,9 @@ object Discernible extends Aggregate:
   // An instance which tells values apart by the parts of them the projections give, and by
   // nothing else —
   //     Discernible.by[Role](_.name, _.act)
-  // Each part must have an instance of its own. Two values which agree in every part are the
-  // same value, however else they differ.
+  // Each part must have an instance of its own, except that a text may be projected onto a text,
+  // as `Discernible.by[Text](_.lower)` does, to be compared as texts ordinarily are. Two values
+  // which agree in every part are the same value, however else they differ.
   inline def by[self](inline projections: (self -> Any)*): self is Discernible =
     ${projection[self]('projections)}
 
@@ -454,8 +467,11 @@ object Discernible extends Aggregate:
         val readers = lambdas.map { lambda => deriver.reader(lambda.asTerm) }.toList
 
         // The instance for such a part would be sought where this one is being given, and
-        // could be this one: an instance which asks itself, without end.
-        if readers.exists(_.tpe =:= TypeRepr.of[self]) then
+        // could be this one: an instance which asks itself, without end. A string projected from
+        // a string is the exception, since it is compared by `Strings` without any search.
+        val string = TypeRepr.of[self] =:= TypeRepr.of[String]
+
+        if !string && readers.exists(_.tpe =:= TypeRepr.of[self]) then
           val advice = "project it onto a type which has an instance already"
           report.errorAndAbort(s"a projection cannot give the type it is a projection of; $advice")
 
@@ -694,8 +710,13 @@ object Discernible extends Aggregate:
       tests.reduceOption { (first, second) => '{$first && $second} }.getOrElse('{true})
 
     def product[self: Type](readers: scala.List[Reader]): Expr[self is Discernible] =
+      val string = TypeRepr.of[String]
+      val own = TypeRepr.of[self] =:= string
+
       val sought: scala.List[(Reader, Option[Term])] = readers.map: reader =>
-        (reader, if primitive(reader.tpe) then None else Some(search(reader.tpe)))
+        if primitive(reader.tpe) then (reader, None)
+        else if own && reader.tpe =:= string then (reader, Some('{Discernible.Strings}.asTerm))
+        else (reader, Some(search(reader.tpe)))
 
       val bound: scala.List[Term] = sought.flatMap: (reader, found) =>
         if recursive(reader.tpe) then scala.Nil else found.toList

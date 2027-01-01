@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 5 2 0 188f41e7b829564c1bc6317e2003b781
++         val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/globe")))
++         client.createTask("herald", rootfs)
+
+@ 5 3 0 06847b6ede63117807d2d84a8b279fe8
++         val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/globe")))
++         client.createTask("herald", rootfs)
++         val pid = client.startTask("herald")
+
+@ 0 5 0 084191d8d9d2fa8c1917f4c24358bc21
++         val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/globe")))
++         client.createTask("herald", rootfs)
++         val pid = client.startTask("herald")
++         client.killTask("herald", signal = 15)
++         client.waitTask("herald")

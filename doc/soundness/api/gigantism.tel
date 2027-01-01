@@ -97,7 +97,7 @@ entry .Term   a term of a program, as a macro sees it: `Term of Int` is one whos
           case Term.Select(_, name)                         => t"the member $name"
           case Term.Ident(name)                             => t"the name $name"
           case Term.Literal(value: Int)                     => t"the number $value"
-          case _                                            => t"something else"
+          case _                                            => "something else"
 
         '{${Term(description.s)}.tt}
       ```
@@ -360,7 +360,7 @@ entry .Type   a type of a program, as a macro sees it: `Type of Text` is statica
     entry .annotation   the annotation, as the term which constructs it
     entry .annotating   another type, carrying the same annotation as this one
   entry .Lambda   the shape of a type constructor written as a function of types, over its body
-      `Type.Lambda(t"element")(_ => …)` makes `[element] =>> …`.
+      `Type.Lambda("element")(_ => …)` makes `[element] =>> …`.
   entry .ByName   the shape of the type of a by-name parameter, `=> result`
   entry .Repeated   the shape of the type of a repeated parameter, `element*`
 
@@ -496,7 +496,7 @@ entry .Symbol   a definition in a program, as a macro sees it: a class, an objec
       import soundness.*
 
       def billing[role: Lucid]: Macro[Text] =
-        val description: Text = Type[role].symbol.lay(t"nothing"):
+        val description: Text = Type[role].symbol.lay("nothing"):
           case Symbol.Class(symbol) => t"the class ${symbol.name}"
           case Symbol.Alias(symbol) => t"the alias ${symbol.name}"
           case symbol               => t"the definition ${symbol.name}"
@@ -537,7 +537,7 @@ entry .Symbol   a definition in a program, as a macro sees it: a class, an objec
   entry .lazyValue   whether it is a `lazy val`
   entry .Class   a class or a trait, but not the class which implements an object
     detail
-        `Symbol.Class.named(t"scala.Option")` finds one by its name in full, and a type's is
+        `Symbol.Class.named("scala.Option")` finds one by its name in full, and a type's is
         its `classSymbol`. A class is also a type, its `tpe`.
     entry .named   the class of a given name in full, if there is one
     entry .tpe   the class as a type
@@ -643,7 +643,7 @@ entry .Definition   a statement which introduces a name: a `val`, a `def` or a c
       import gigantism.Definition
 
       def reprise(verse: Term of Int): Macro[Int] =
-        val once = Definition.Val(t"once", Type[Int], verse)
+        val once = Definition.Val("once", Type[Int], verse)
         val value: Term of Int = once.ref.narrow[Int]
         Term.Block(List(once), '{$value + $value}).narrow[Int]
       ```
@@ -736,8 +736,8 @@ entry .Every   every given instance of a type visible at a call site, collected 
 
       def shapes(using all: Every[Shape]): Int = all.values.length
 
-      given triangle: Shape = Shape(t"triangle")
-      given square: Shape = Shape(t"square")
+      given triangle: Shape = Shape("triangle")
+      given square: Shape = Shape("square")
       shapes   // 2
       ```
 
@@ -768,7 +768,7 @@ entry .every   collects every given instance of a type visible at the call site,
     case class Shape(name: Text)
 
     locally:
-      given local: Shape = Shape(t"triangle")
+      given local: Shape = Shape("triangle")
       every[Shape].values.length   // 1
     ```
 

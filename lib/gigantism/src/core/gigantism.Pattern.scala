@@ -130,7 +130,7 @@ object Pattern extends scala.caps.Pure:
       given Contexts.Context = context
 
       val symbol =
-        Symbols.newSymbol(context.owner, Names.termName(name.s), Flags.Case, tpe.rawType)
+        Symbols.newSymbol(context.owner, Names.termName(name), Flags.Case, tpe.rawType)
 
       positioned(tpd.Bind(symbol, pattern.rawTree))
 

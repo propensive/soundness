@@ -14,8 +14,8 @@ frame
       case class Scene(name: Text, parts: List[Scene] = Nil)
 
       val play = Scene
-        ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+        ( "Macbeth",
+          List(Scene("Act I", List(Scene("A heath"))), Scene("Act II")) )
       val diagram = TreeDiagram.by[Scene](_.parts)(play)
 frame
   label The children, as a fact about the type
@@ -28,8 +28,8 @@ frame
       given expandable: Scene is Expandable = _.parts
 
       val play = Scene
-        ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+        ( "Macbeth",
+          List(Scene("Act I", List(Scene("A heath"))), Scene("Act II")) )
       val diagram = TreeDiagram(play)
 ##
 ```

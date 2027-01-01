@@ -102,7 +102,7 @@ object Reactor:
   // been seen, this bound stops a trickling client growing the accumulator unbounded.
   private val headLimit: Int = 8192 + 65536
 
-  private val closeHeader: Http.Header = Http.Header(t"connection", t"close")
+  private val closeHeader: Http.Header = Http.Header("connection", "close")
 
   // What is wrapped into a TLS record which carries none of the connection's own bytes.
   private val empty: jnio.ByteBuffer = jnio.ByteBuffer.allocate(0).nn
@@ -114,7 +114,7 @@ object Reactor:
   private inline val Escalated = 3
 
   private val preface: Data =
-    Array.unsafeFrozen("PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".getBytes("US-ASCII").nn)
+    Array.unsafeFrozen(Primitive.getBytes("PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n", "US-ASCII"))
 
   // The write-queue watermarks: above `highWater` queued response bytes, a connection's
   // read interest is dropped — `Pace.Halted` in zephyrine's demand vocabulary: stop
@@ -238,13 +238,15 @@ object Reactor:
   // Which of a response's headers are to be sent after its body, as trailers: those which its
   // `Trailer` header names (RFC 9110 §6.6.2), as gRPC's status is.
   private def trailing(headers: List[Http.Header]): Boolean = headers match
-    case header :: rest => header.key.s.equalsIgnoreCase("trailer") || trailing(rest)
+    case header :: rest => Primitive.equalsIgnoreCase(header.key, "trailer") || trailing(rest)
     case _              => false
 
   private def trailers(headers: List[Http.Header]): List[Http.Header] =
     val names: List[Text] =
-      headers.filter(_.key.s.equalsIgnoreCase("trailer")).flatMap: header =>
-        header.value.cut(t",").map(_.trim.lower)
+      headers
+      . filter { value => Primitive.equalsIgnoreCase(value.key, "trailer") }
+      . flatMap: header =>
+          header.value.cut(",").map(_.trim.lower)
 
     headers.filter: header => names.has(header.key.lower)
 

@@ -188,8 +188,8 @@ row  `eigenvectors`  a square matrix of `Double`s  the eigenvectors, as an `Opti
 run
 ##
 Out.println(Matrix[3, 3]((2, -3, 1), (2, 0, -1), (1, 4, 5)).determinant.inspect)
-Out.println(Matrix[2, 2]((1.0, 2.0), (3.0, 4.0)).inverse.let(_.inspect).or(t"singular"))
-Out.println(Matrix[2, 2]((1.0, 2.0), (2.0, 4.0)).inverse.let(_.inspect).or(t"singular"))
+Out.println(Matrix[2, 2]((1.0, 2.0), (3.0, 4.0)).inverse.let(_.inspect).or("singular"))
+Out.println(Matrix[2, 2]((1.0, 2.0), (2.0, 4.0)).inverse.let(_.inspect).or("singular"))
 ```
 
 `inverse` gives an [optional](optional-values.md) matrix, since a singular matrix has none.
@@ -210,7 +210,7 @@ eigenvector, as an `Optional`, since not every matrix has real eigenvalues:
 run
 ##
 Out.println(Matrix[2, 2]((3.0, 0.0), (0.0, 4.0)).frobeniusNorm.inspect)
-Out.println(Matrix[2, 2]((2.0, 1.0), (1.0, 2.0)).eigenvalues.let(_.inspect).or(t"none"))
+Out.println(Matrix[2, 2]((2.0, 1.0), (1.0, 2.0)).eigenvalues.let(_.inspect).or("none"))
 ```
 
 ### Sums made a vector at a time
@@ -265,7 +265,7 @@ applied to any list of at least that length:
 import strategies.throwUnsafely
 
 val shuffle = Permutation(Sequence(3, 1, 4, 2, 0, 5))
-val items = List(t"zero", t"one", t"two", t"three", t"four", t"five")
+val items = List("zero", "one", "two", "three", "four", "five")
 ```
 
 ```scala fuel

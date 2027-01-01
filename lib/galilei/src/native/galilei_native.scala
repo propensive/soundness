@@ -55,7 +55,7 @@ package filesystemBackends:
       type Plane = plane
 
       private def javaPath(path: Path on Plane): jnf.Path =
-        jnf.Path.of(Path.encodable.encode(path).s).nn
+        jnf.Path.of(Path.encodable.encode(path)).nn
 
       private def dereferenceOptions(dereference: Boolean): List[jnf.LinkOption] =
         if dereference then Nil else List(jnf.LinkOption.NOFOLLOW_LINKS)
@@ -71,19 +71,19 @@ package filesystemBackends:
         import Reason.*
 
         def filesystemReason(error: jnf.FileSystemException): Reason =
-          val message = Optional(error.getReason).let(_.tt.lower).or(t"")
+          val message = Optional(error.getReason).let(text => text.lower).or("")
 
-          if message.contains(t"not a directory") then IsNotDirectory
-          else if message.contains(t"is a directory") then IsDirectory
-          else if message.contains(t"cross-device") || message.contains(t"different disk")
+          if message.contains("not a directory") then IsNotDirectory
+          else if message.contains("is a directory") then IsDirectory
+          else if message.contains("cross-device") || message.contains("different disk")
           then NotSameVolume
-          else if message.contains(t"too many links") then TooManyLinks
-          else if message.contains(t"name too long") then NameTooLong
-          else if message.contains(t"quota") then QuotaExceeded
-          else if message.contains(t"no space") then StorageFull
-          else if message.contains(t"read-only") then ReadOnly
-          else if message.contains(t"busy") then Busy
-          else if message.contains(t"operation not permitted") then PermissionDenied
+          else if message.contains("too many links") then TooManyLinks
+          else if message.contains("name too long") then NameTooLong
+          else if message.contains("quota") then QuotaExceeded
+          else if message.contains("no space") then StorageFull
+          else if message.contains("read-only") then ReadOnly
+          else if message.contains("busy") then Busy
+          else if message.contains("operation not permitted") then PermissionDenied
           else Unsupported
 
         def fail(reason: Reason): Nothing = abort(Io.Error(path, operation, reason))
@@ -231,7 +231,7 @@ package filesystemBackends:
           val command = java.util.ArrayList[String]()
           command.add("mkfifo")
           mode.let { mode => command.add("-m"); command.add(Integer.toOctalString(mode).nn) }
-          command.add(Path.encodable.encode(path).s)
+          command.add(Path.encodable.encode(path))
           val process = new ProcessBuilder(command).start().nn
 
           if process.waitFor() != 0 then abort(Io.Error(path, Operation.Create, Reason.Unsupported))
@@ -297,7 +297,7 @@ package filesystemBackends:
       def volume(path: Path on Plane)(using Tactic[Io.Error]): Volume =
         protect(path, Operation.Metadata):
           val fileStore = jnf.Files.getFileStore(javaPath(path)).nn
-          Volume(fileStore.name.nn.tt, fileStore.`type`.nn.tt)
+          Volume(fileStore.name.nn, fileStore.`type`.nn)
 
       def hardLinkCount(path: Path on Plane, dereference: Boolean)(using Tactic[Io.Error]): Int =
         protect(path, Operation.Metadata):
@@ -369,7 +369,7 @@ package filesystemBackends:
           if jnf.Files.isDirectory(file)
           then abort(Io.Error(path, Operation.Open, Reason.IsDirectory))
 
-          PointerMapping(pathText(file).s, size).or:
+          PointerMapping(pathText(file), size).or:
             abort(Io.Error(path, Operation.Open, Reason.PermissionDenied))
 
       def holding(path: Path on Plane, reserve: Long, mode: Optional[Int])
@@ -387,7 +387,7 @@ package filesystemBackends:
 
           // One owner at a time: another process which holds the lock, or another scope of
           // this one, is `Busy`.
-          PointerHolding.open(pathText(file).s, length, reserve) match
+          PointerHolding.open(pathText(file), length, reserve) match
             case PointerHolding.Busy =>
               abort(Io.Error(path, Operation.Open, Reason.Busy))
 
@@ -397,7 +397,7 @@ package filesystemBackends:
             case descriptor =>
               if created then apply(path, mode)
 
-              PointerHolding(descriptor, pathText(file).s, length.max(reserve)).or:
+              PointerHolding(descriptor, pathText(file), length.max(reserve)).or:
                 abort(Io.Error(path, Operation.Open, Reason.PermissionDenied))
 
       def attributes(path: Path on Plane)(using Tactic[Io.Error]): List[Text] =

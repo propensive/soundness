@@ -24,11 +24,11 @@ frame
       val error = capture[Connect.Error](url"https://elsinore.invalid/".fetch())
 
       val advice: Text = error.reason match
-        case Connect.Error.Reason.Dns        => t"check the hostname"
-        case Connect.Error.Reason.Refused    => t"check the port"
-        case Connect.Error.Reason.Ssl(stage) => t"check the certificate"
-        case Connect.Error.Reason.Timeout    => t"try again later"
-        case Connect.Error.Reason.Unknown    => t"ask the Ghost"
+        case Connect.Error.Reason.Dns        => "check the hostname"
+        case Connect.Error.Reason.Refused    => "check the port"
+        case Connect.Error.Reason.Ssl(stage) => "check the certificate"
+        case Connect.Error.Reason.Timeout    => "try again later"
+        case Connect.Error.Reason.Unknown    => "ask the Ghost"
 ##
 ```
 

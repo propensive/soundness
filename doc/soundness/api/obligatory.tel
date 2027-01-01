@@ -44,7 +44,7 @@ detail
     client which POSTs each call to an HTTP URL as JSON-RPC, and a `JsonRpc` instance's
     `client`/`proxy` manufactures one over a bidirectional channel of `Json` messages, which is
     how a language-server (`exegesis`), an agent (`espionage`) or an MCP session
-    (`synesthesia`) talks to its peer. For gRPC, `Grpc.remote[Echo](channel, t"echo.Echo")`
+    (`synesthesia`) talks to its peer. For gRPC, `Grpc.remote[Echo](channel, "echo.Echo")`
     derives the stub over a `Grpc.Channel`, which is a single persistent HTTP/2 connection: a
     method returning a value makes a unary call, one returning a `Chain` a server-streaming
     call, and a non-`Ok` status arrives as a `Grpc.Error` carrying the canonical
@@ -97,7 +97,7 @@ entry .Framable   the typeclass which carves a stream into frames by a named con
       ```scala
       import soundness.*
 
-      Chain(t"one\ntwo\nth", t"ree").frames[Linefeed].to[List]   // List(t"one", t"two", t"three")
+      Chain("one\ntwo\nth", "ree").frames[Linefeed].to[List]   // List("one", "two", "three")
       ```
 
       The framed iterator pulls lazily from its input and so captures it, and captures the
@@ -134,13 +134,13 @@ entry .frames   `stream.frames[Convention]`: the messages of a stream, by a fram
     import strategies.throwUnsafely
 
     val prefixed = Chain(Data(0, 0, 0, 2, 104, 105))
-    val headed = Chain(t"Content-Length: 2\r\n\r\nhi".in[Data])
-    val lines = Chain(t"one\r\ntwo\r\n")
+    val headed = Chain("Content-Length: 2\r\n\r\nhi".in[Data])
+    val lines = Chain("one\r\ntwo\r\n")
 
     prefixed.frames[LengthPrefix].to[List]     // one frame, the bytes of "hi"
     headed.frames[ContentLength].to[List]      // one frame, byte-counted: "hi"
-    lines.frames[CrLf].to[List]                // List(t"one", t"two")
-    lines.frames[Linefeed].to[List]            // List(t"one\r", t"two\r")
+    lines.frames[CrLf].to[List]                // List("one", "two")
+    lines.frames[Linefeed].to[List]            // List("one\r", "two\r")
     ```
 
     The evidence is capture-polymorphic: a framer which raises `Framing.Error` (`CrLf`,
@@ -192,7 +192,7 @@ entry .CarriageReturn   the framing convention of lines ended by a bare carriage
       ```scala
       import soundness.*
 
-      Chain(t"one\rtwo\r", t"three").frames[CarriageReturn].to[List]   // List(t"one", t"two", t"three")
+      Chain("one\rtwo\r", "three").frames[CarriageReturn].to[List]   // List("one", "two", "three")
       ```
   entry .framable   the `Text is Framable by CarriageReturn` given, in implicit scope
 
@@ -210,7 +210,7 @@ entry .Linefeed   the framing convention of lines ended by a line feed, for text
       import soundness.*
       import codepages.utf8Codepage
 
-      Chain(t"one\ntwo\nth", t"ree").frames[Linefeed].to[List]   // List(t"one", t"two", t"three")
+      Chain("one\ntwo\nth", "ree").frames[Linefeed].to[List]   // List("one", "two", "three")
 
       Chain(t"""{"text":"café"}\n{"text":"naïve"}\n""".in[Data]).frames[Linefeed].map(_.utf8).to[List]
       ```
@@ -236,7 +236,7 @@ entry .CrLf   the framing convention of lines ended by a carriage return and lin
       import soundness.*
       import strategies.throwUnsafely
 
-      Chain(t"one\r\ntwo\r\nthree").frames[CrLf].to[List]   // List(t"one", t"two", t"three")
+      Chain("one\r\ntwo\r\nthree").frames[CrLf].to[List]   // List("one", "two", "three")
       ```
   entry .framable   the `Text is Framable by CrLf` given; needs a `Tactic[Framing.Error]`
 
@@ -257,8 +257,8 @@ entry .ContentLength   the framing convention of a `Content-Length` header block
       import strategies.throwUnsafely
       import codepages.utf8Codepage
 
-      val input = t"Content-Type: x\r\nContent-Length: 5\r\n\r\n12345Content-Length: 3\r\n\r\nabc"
-      Chain(input.in[Data]).frames[ContentLength].map(_.utf8).to[List]   // List(t"12345", t"abc")
+      val input = "Content-Type: x\r\nContent-Length: 5\r\n\r\n12345Content-Length: 3\r\n\r\nabc"
+      Chain(input.in[Data]).frames[ContentLength].map(_.utf8).to[List]   // List("12345", "abc")
       ```
 
       A header block with no numeric `Content-Length` raises `Framing.Error(MalformedLength)`,
@@ -537,8 +537,8 @@ entry .JsonRpc   JSON-RPC 2.0: a dispatcher and client stub derived from an `@rp
       ```scala
       import soundness.*
 
-      JsonRpc.failure(-32601, t"Method not found", 7.in[Json])   // {"jsonrpc":"2.0","error":{"code":-32601,"message":"Method not found"},"id":7}
-      JsonRpc.failure(-32700, t"Parse error")                    // …,"id":null}
+      JsonRpc.failure(-32601, "Method not found", 7.in[Json])   // {"jsonrpc":"2.0","error":{"code":-32601,"message":"Method not found"},"id":7}
+      JsonRpc.failure(-32700, "Parse error")                    // …,"id":null}
       ```
   entry .notification   sends a notification, to a `JsonRpc` channel or by POST to an HTTP URL
       Two overloads, each sending a `Request` with no id and returning an already-offered
@@ -660,7 +660,7 @@ entry .remote   `remote[Interface](url)`: a JSON-RPC client stub which POSTs eac
 
     supervise:
       val echo = remote[Echo](url"https://api.example.com/rpc")
-      echo.call(Ping(t"hello"))   // a JSON-RPC request over HTTP, and its typed response
+      echo.call(Ping("hello"))   // a JSON-RPC request over HTTP, and its typed response
     ```
 
     The expansion site must have a `Monitor`, a `Probate` and an `Online` in scope — each
@@ -687,27 +687,27 @@ entry .Sse   one server-sent event: its event name, data lines, id and retry int
             import soundness.*
             import strategies.throwUnsafely
 
-            val input = t"event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
+            val input = "event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
       frame
         label Framed into events at each blank line
         code
             import soundness.*
             import strategies.throwUnsafely
 
-            val input = t"event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
+            val input = "event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
 
             Chain(input).frames[Sse].to[List]
-            // List(t"event: one\nid: 123\ndata: hamlet\ndata: yorick", t"data: hello world\nretry: 54321")
+            // List("event: one\nid: 123\ndata: hamlet\ndata: yorick", "data: hello world\nretry: 54321")
       frame
         label Each event decoded into its fields
         code
             import soundness.*
             import strategies.throwUnsafely
 
-            val input = t"event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
+            val input = "event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
 
             Chain(input).frames[Sse].map(_.as[Sse]).to[List]
-            // List(Sse(t"one", List(t"hamlet", t"yorick"), t"123"), Sse(t"message", List(t"hello world"), Unset, 54321L))
+            // List(Sse("one", List("hamlet", "yorick"), "123"), Sse("message", List("hello world"), Unset, 54321L))
       ##
       ```
 
@@ -777,9 +777,9 @@ entry .Sse   one server-sent event: its event name, data lines, id and retry int
         import strategies.throwUnsafely
 
         val source = Sse.Source(capacity = 128)
-        source.put(t"first update")    // id 0
-        source.put(t"second update")   // id 1
-        source.put(t"third update")    // id 2
+        source.put("first update")    // id 0
+        source.put("second update")   // id 1
+        source.put("third update")    // id 2
         source.stream(start = 0)       // the events with ids 1 and 2, then those put later
         ```
 
@@ -839,10 +839,10 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
         @rpc def call(request: Ping): Pong
 
       supervise:
-        val endpoint = Endpoint(t"localhost", Port[Tcp](50051))
-        val channel = Grpc.Channel(Http2.Endpoint(endpoint, t"localhost"))
-        val echo = Grpc.remote[Echo](channel, t"echo.Echo")
-        echo.call(Ping(t"ping"))   // POST /echo.Echo/call, one message each way
+        val endpoint = Endpoint("localhost", Port[Tcp](50051))
+        val channel = Grpc.Channel(Http2.Endpoint(endpoint, "localhost"))
+        val echo = Grpc.remote[Echo](channel, "echo.Echo")
+        echo.call(Ping("ping"))   // POST /echo.Echo/call, one message each way
       ```
 
       Messages are encoded and decoded with `locomotion`'s `Encodable in Protobuf` and
@@ -874,8 +874,8 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
   entry .Method   a fully-qualified gRPC method: a service name and an rpc name
     detail
         `Grpc.Method(service, rpc)` names a method as the wire addresses it, by the HTTP/2
-        `:path` `/<package>.<Service>/<Method>` — `Grpc.Method(t"grpc.health.v1.Health",
-        t"Check")` for `/grpc.health.v1.Health/Check`. `Channel#unary` and
+        `:path` `/<package>.<Service>/<Method>` — `Grpc.Method("grpc.health.v1.Health",
+        "Check")` for `/grpc.health.v1.Health/Check`. `Channel#unary` and
         `Channel#serverStreaming` take one; `Grpc.remote` builds one per `@rpc` method from the
         service name and the method's own name.
     entry #service   the fully-qualified service name, the package and the `Service`
@@ -911,10 +911,10 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
         case class Pong(message: Text)
 
         supervise:
-          val endpoint = Http2.Endpoint(Endpoint(t"localhost", Port[Tcp](50051)), t"localhost")
+          val endpoint = Http2.Endpoint(Endpoint("localhost", Port[Tcp](50051)), "localhost")
 
           Grpc.Endpoint(endpoint).session: channel ?=>
-            channel.unary[Ping, Pong](Grpc.Method(t"echo.Echo", t"Call"), Ping(t"ping"))
+            channel.unary[Ping, Pong](Grpc.Method("echo.Echo", "Call"), Ping("ping"))
         ```
 
         The channel is a fresh capability of the block: returning it, or anything which
@@ -931,7 +931,7 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
       of which must take exactly one request message. A method returning a value makes a
       `Channel#unary` call; one returning a `Chain[Response]` makes a `Channel#serverStreaming`
       call. The `:path` of each is `/service/method`, from the fully-qualified proto service
-      name given and the method's own name, so `Grpc.remote[Echo](channel, t"echo.Echo")`
+      name given and the method's own name, so `Grpc.remote[Echo](channel, "echo.Echo")`
       sends `call` to `/echo.Echo/call`.
 
       The Protocol Buffers codecs (`Encodable in Protobuf` for each request, `Decodable in
@@ -964,10 +964,10 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
         case class Pong(message: Text)
 
         supervise:
-          val channel = Grpc.Channel(Http2.Endpoint(Endpoint(t"localhost", Port[Tcp](50051)), t"localhost"))
-          val method = Grpc.Method(t"echo.Echo", t"Call")
-          val pong: Pong = channel.unary[Ping, Pong](method, Ping(t"ping"))
-          val pongs: Chain[Pong] = channel.serverStreaming[Ping, Pong](method, Ping(t"ping"))
+          val channel = Grpc.Channel(Http2.Endpoint(Endpoint("localhost", Port[Tcp](50051)), "localhost"))
+          val method = Grpc.Method("echo.Echo", "Call")
+          val pong: Pong = channel.unary[Ping, Pong](method, Ping("ping"))
+          val pongs: Chain[Pong] = channel.serverStreaming[Ping, Pong](method, Ping("ping"))
         ```
 
         A channel is a capability (`Channel^{monitor, caps.any}`), since its connection holds
@@ -1024,11 +1024,11 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
         import strategies.throwUnsafely
         import codepages.utf8Codepage
 
-        val framed: Data = Grpc.Framing.encode(t"hello".in[Data])   // 00 00 00 00 05, then the five bytes
-        Chain(framed).frames[Grpc.Framing].to[List].map(_.utf8)     // List(t"hello")
+        val framed: Data = Grpc.Framing.encode("hello".in[Data])   // 00 00 00 00 05, then the five bytes
+        Chain(framed).frames[Grpc.Framing].to[List].map(_.utf8)     // List("hello")
 
-        Chain(Grpc.Framing.encode(t"compress me please".in[Data], compress = true))
-        . frames[Grpc.Framing].to[List].map(_.utf8)                 // List(t"compress me please")
+        Chain(Grpc.Framing.encode("compress me please".in[Data], compress = true))
+        . frames[Grpc.Framing].to[List].map(_.utf8)                 // List("compress me please")
         ```
     entry .encode   prefixes one message for the wire, gzip-compressing it if asked
         `Grpc.Framing.encode(message, compress)` is the five-byte header followed by the

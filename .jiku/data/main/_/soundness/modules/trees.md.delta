@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 2 0 1bc9eed9c2212544036c75ff23654a72
++   ( "animalia",
++     List(Taxon("chordata", List(Taxon("mammalia"))), Taxon("arthropoda")) )
+
+@ 0 1 0 1bd08d5dfb13e48d1f31b90bd13a4e50
++ val history = Dag("C" -> Set("B"), "B" -> Set("A"), "A" -> Set())
+
+@ 0 4 0 009db63411dd848b034a070422c8cc4a
++   ( "merge" -> Set("feature", "fix"),
++     "feature" -> Set("base"),
++     "fix" -> Set("base"),
++     "base" -> Set() )
+
+@ 0 1 0 1d96cfc8a2ab695a1d0399f73370b029
++ val myStyle = TreeDiagram.TextualStyle[Text]("  ", "└─", "├─", "│ ")

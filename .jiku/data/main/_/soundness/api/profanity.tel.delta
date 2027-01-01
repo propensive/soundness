@@ -1,0 +1,48 @@
+jiku 2 release
+
+@ 0 1 0 14a8e5cea526d0a70fde2d89956d4de2
++         SelectMenu(List("tea", "coffee"), "tea").ask: drink =>
+
+@ 0 1 0 0efb4d4e49657e700d6ec92362948b6b
++           case Terminal.Info.LoseFocus   => Out.println("focus lost")
+
+@ 0 1 0 166c0eb9a13a78090f3230ee01a4475d
++             Out.println("on the alternate screen")
+
+@ 0 1 0 087fc6764020dba6197d3ec666a27263
++             case Terminal.Info.GainFocus                 => Out.println("welcome back")
+
+@ 0 1 0 166215a91eb5446018f23a5c8da1e7bd
++           case Keypress.Shift(Keypress.Enter) => Out.println("shift-enter")
+
+@ 0 1 0 1ed53f4994ecb4d01a275670378cc368
++         board.put("Ready")
+
+@ 0 1 0 1b33584171525e991fa7e96a8c2f6b6f
++           board.put("Full screen")
+
+@ 0 2 0 1ad93a9806e41a23026cde085e70432a
++       val menu = SelectMenu(List("alpha", "beta", "gamma"), "alpha")
++       quiet(Iterator(Keypress.Down, Keypress.Enter), menu)(_(_))   // "beta"
+
+@ 0 1 0 12c31b1adb2569eb17427d5ae8fe9a27
++         LineEditor("draft").ask: text =>
+
+@ 0 1 0 0d3979cd3b3fd79503dafe6cfbbd1990
++       val script = LineEditor(mode = LineEditor.Mode.Multiline(_.ends(";")))
+
+@ 0 2 0 19fb7a22a44f737b083515b1c8b62024
++       LineEditor.cursorPosition("中b", 2, 10)   // (0, 3)
++       LineEditor.cursorPosition("ab中", 3, 3)   // (1, 2)
+
+@ 0 1 0 1cf6703c08df86830e3cc0450de2a097
++         SelectMenu(List("alpha", "beta", "gamma"), "alpha").ask: choice =>
+
+@ 0 1 0 002c8860b98773e1109d4b739a37849d
++       Interrupt.Winch.name   // "SIGWINCH"
+
+@ 0 1 0 1fefab2981e900401573ede8d9f637c0
++       "winch".as[Interrupt]   // Interrupt.Winch
+
+@ 0 1 0 1148c66a9d42d9cc0f470b2365acdbb7
++       WindowsSignal.Close.shortName   // "CTRL_CLOSE"

@@ -28,7 +28,7 @@ detail
 
     val classfile: Optional[Classfile] = Classfile[StackTrace]
     val bytecode: Optional[Bytecode] =
-      classfile.let(_.methods.seek(_.name == t"rewrite")).let(_.bytecode)
+      classfile.let(_.methods.seek(_.name == "rewrite")).let(_.bytecode)
 
     bytecode.let(_.instructions.map(_.opcode.show))
     ```
@@ -63,7 +63,7 @@ entry .Classfile   a parsed JVM class file: its methods, their bytecode and its 
       import strategies.throwUnsafely
 
       Classfile[StackTrace].let(_.methods.map(_.name))
-      Classfile(t"scala/Option.class").let(_.sourceFile)
+      Classfile("scala/Option.class").let(_.sourceFile)
       ```
 
       Its members are the parts a disassembler and a stack-trace resolver need: `#methods`,
@@ -110,7 +110,7 @@ entry .Classfile   a parsed JVM class file: its methods, their bytecode and its 
       import strategies.throwUnsafely
 
       Classfile[StackTrace].let(_.methods.size)
-      Classfile(t"scala/Option.class").let(_.methods.size)
+      Classfile("scala/Option.class").let(_.methods.size)
       ```
 
       The type form takes a `ClassTag`, so it works for a class or an object's type, but not
@@ -143,7 +143,7 @@ entry .Classfile   a parsed JVM class file: its methods, their bytecode and its 
         import classloaders.threadContextClassloader
         import strategies.throwUnsafely
 
-        Classfile[StackTrace].let(_.methods.seek(_.name == t"rewrite")).let(_.bytecode)
+        Classfile[StackTrace].let(_.methods.seek(_.name == "rewrite")).let(_.bytecode)
         ```
     entry #name   the method's name as the class file spells it
         The compiled name, not the source name: a constructor is `<init>`, an operator such as
@@ -190,7 +190,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
 
             val classfile: Optional[Classfile] = Classfile[StackTrace]
             val method: Optional[Classfile.Method] =
-              classfile.let(_.methods.seek(_.name == t"rewrite"))
+              classfile.let(_.methods.seek(_.name == "rewrite"))
       frame
         label Its bytecode, listed as opcodes
         code
@@ -200,10 +200,10 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
 
             val classfile: Optional[Classfile] = Classfile[StackTrace]
             val method: Optional[Classfile.Method] =
-              classfile.let(_.methods.seek(_.name == t"rewrite"))
+              classfile.let(_.methods.seek(_.name == "rewrite"))
             val bytecode: Optional[Bytecode] = method.let(_.bytecode)
 
-            bytecode.let(_.instructions.map(_.opcode.show))   // List(t"a·load₀", t"invoke·virtual …", …)
+            bytecode.let(_.instructions.map(_.opcode.show))   // List("a·load₀", "invoke·virtual …", …)
       frame
         label One instruction, decoded: its offset, its line and the stack it leaves
         code
@@ -213,7 +213,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
 
             val classfile: Optional[Classfile] = Classfile[StackTrace]
             val method: Optional[Classfile.Method] =
-              classfile.let(_.methods.seek(_.name == t"rewrite"))
+              classfile.let(_.methods.seek(_.name == "rewrite"))
             val bytecode: Optional[Bytecode] = method.let(_.bytecode)
 
             bytecode.let(_.instructions.seek(_.opcode == Bytecode.Opcode.Aload0)).let: instruction =>
@@ -224,7 +224,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
       The operand stack is a simulation, not a measurement: `Bytecode.Opcode#transform` pushes
       and pops what each opcode is defined to, and the method's `StackMapTable` resets it at
       every branch target. A reference on the stack is a `Frame.L(className)` where the
-      instruction that pushed it names a class, and `Frame.L(t"?")` where it does not.
+      instruction that pushed it names a class, and `Frame.L("?")` where it does not.
 
       Rendering needs a `BytecodePalette` in scope: `bytecode.teletype` is a four-column table
       of source position, offset, opcode (colored by `Opcode#cost`) and stack, and
@@ -252,14 +252,14 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
         (byte), `C` (char), `S` (short), `I` (int), `J` (long), `F` (float), `D` (double) —
         with `L(name)` for a reference to a class, by its binary name (`java.lang.String`),
         and `Array(frame)` for an array of another frame. A reference whose class is unknown is
-        `L(t"?")`; the verifier's special types appear as `L(t"null")`, `L(t"this")`,
-        `L(t"top")` and `L(t"uninit")`.
+        `L("?")`; the verifier's special types appear as `L("null")`, `L("this")`,
+        `L("top")` and `L("uninit")`.
 
         ```scala
         import soundness.*
 
-        Bytecode.Frame.fromFieldDescriptor(t"[Ljava/lang/String;")
-        // Bytecode.Frame.Array(Bytecode.Frame.L(t"java.lang.String"))
+        Bytecode.Frame.fromFieldDescriptor("[Ljava/lang/String;")
+        // Bytecode.Frame.Array(Bytecode.Frame.L("java.lang.String"))
         ```
 
         A `Frame` shows as its letter, as `*name` for a reference and `[frame]` for an array.
@@ -275,11 +275,11 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
     entry .fromVerificationType   the frame of a `StackMapTable` verification type
         Maps the JDK's `VerificationTypeInfo` to a `Frame`: the simple types to their
         primitives, an object type to `L(name)` (or an array frame when the class is an array
-        class), `null`, `uninitializedThis` and `top` to `L(t"null")`, `L(t"this")` and
-        `L(t"top")`, and an uninitialized object to `L(t"uninit")`.
+        class), `null`, `uninitializedThis` and `top` to `L("null")`, `L("this")` and
+        `L("top")`, and an uninitialized object to `L("uninit")`.
   entry .Descriptor   a method descriptor parsed into its parameter frames and its result
     detail
-        `Bytecode.Descriptor.parse(t"(Ljava/lang/String;I)V")` gives a `Descriptor` whose
+        `Bytecode.Descriptor.parse("(Ljava/lang/String;I)V")` gives a `Descriptor` whose
         `#args` are the frames `L(java.lang.String)` and `I` and whose `#result` is `Unset`,
         since `V` is void. The instruction decoder uses it to know how many operands an
         invocation pops and whether it pushes a result.
@@ -287,7 +287,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
         ```scala
         import soundness.*
 
-        val descriptor = Bytecode.Descriptor.parse(t"([[Ljava/lang/Object;J)Z")
+        val descriptor = Bytecode.Descriptor.parse("([[Ljava/lang/Object;J)Z")
         descriptor.args.size     // 2
         descriptor.result        // Bytecode.Frame.Z
         ```
@@ -349,10 +349,10 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
         ```scala
         import soundness.*
 
-        val call = Bytecode.Opcode.Invokevirtual(t"java.lang.String", t"length", t"()I")
-        call.show         // t"invoke·virtual java.lang.String ⌗ length"
+        val call = Bytecode.Opcode.Invokevirtual("java.lang.String", "length", "()I")
+        call.show         // "invoke·virtual java.lang.String ⌗ length"
         call.cost         // 2
-        call.transform(List(Bytecode.Frame.L(t"java.lang.String")))   // List(Bytecode.Frame.I)
+        call.transform(List(Bytecode.Frame.L("java.lang.String")))   // List(Bytecode.Frame.I)
         ```
 
         An opcode is `Showable` as its mnemonic, written with `·` between the parts of a
@@ -379,7 +379,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
     entry #transform   the operand stack after this instruction, given the stack before it
         The stack simulation: pops what the instruction consumes and pushes what it produces,
         with `Frame.I` for an `int` result, `Frame.L(name)` for a `new` object or a loaded
-        field of class type, `Frame.L(t"?")` for a reference the instruction cannot name, and
+        field of class type, `Frame.L("?")` for a reference the instruction cannot name, and
         a method's return frame for an invocation (parsed from its descriptor). The stack is
         top first. A `Dup` on an empty stack fails; a shuffle on a stack shorter than it
         needs leaves the stack as it was.
@@ -429,7 +429,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
       stack before the call, is a `Frame.L(owner)` of exactly the call's own owner class —
       as a call on a Scala `object`'s `MODULE$` is — can only dispatch to that class, so it
       may be followed like a static call. The result is the set of such calls' byte offsets;
-      a receiver of unknown class (`L(t"?")`) or of a different class is excluded, as is a call
+      a receiver of unknown class (`L("?")`) or of a different class is excluded, as is a call
       whose simulated stack is too shallow to hold its receiver.
 
       ```scala
@@ -439,7 +439,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
       val load = Bytecode.Instruction
         (Bytecode.Opcode.Getstatic(t"Play$$", t"MODULE$$", t"LPlay$$;"), Unset, List(module), 0)
       val call = Bytecode.Instruction
-        (Bytecode.Opcode.Invokevirtual(t"Play$$", t"doIt", t"()V"), Unset, Nil, 3)
+        (Bytecode.Opcode.Invokevirtual(t"Play$$", "doIt", "()V"), Unset, Nil, 3)
 
       Bytecode(Unset, List(load, call), 1, 0).effectivelyStaticCalls   // Set(3)
       ```
@@ -463,7 +463,7 @@ entry .ClassSurface   the declaration surface of a class: what a compiled consum
 
       val surface: ClassSurface = ClassSurface(cp"/scala/Option.class".read[Data])
 
-      surface.name                       // t"scala/Option"
+      surface.name                       // "scala/Option"
       surface.supertypes                 // superclass first, then interfaces
       surface.members.filter(_.visible).map(_.selector)
       ```
@@ -487,8 +487,8 @@ entry .ClassSurface   the declaration surface of a class: what a compiled consum
         ```scala
         import soundness.*
 
-        val member = ClassSurface.Member(ClassSurface.Kind.Method, t"length", t"()I", 1)
-        member.selector   // t"#length:()I"
+        val member = ClassSurface.Member(ClassSurface.Kind.Method, "length", "()I", 1)
+        member.selector   // "#length:()I"
         member.public     // true
         ```
     entry #kind   `Kind.Method` or `Kind.Field`
@@ -559,11 +559,11 @@ entry .ClasspathIndex   resolves internal class names to their surfaces, over in
       import classloaders.threadContextClassloader
       import strategies.throwUnsafely
 
-      val own = Map(t"com/example/Main" -> ClassSurface(cp"/com/example/Main.class".read[Data]))
-      val index = ClasspathIndex(own, List(t"/lib/dependency.jar"))
+      val own = Map("com/example/Main" -> ClassSurface(cp"/com/example/Main.class".read[Data]))
+      val index = ClasspathIndex(own, List("/lib/dependency.jar"))
 
-      index(t"java/lang/Object")
-      index.closure(t"com/example/Main")
+      index("java/lang/Object")
+      index.closure("com/example/Main")
       ```
 
       A class in the in-memory map is never shadowed by a same-named class earlier on the

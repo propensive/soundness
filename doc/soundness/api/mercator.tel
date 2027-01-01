@@ -189,7 +189,7 @@ entry .bind   monadic bind over any container with a `Monad`, and character-wise
     def twice[F[_]: Monad](value: F[Int], step: Int => F[Int]): F[Int] =
       value.bind(step).bind(step)
 
-    t"abc".bind { char => t"$char$char" }   // t"aabbcc"
+    "abc".bind { char => t"$char$char" }   // "aabbcc"
     ```
 
 entry .sequence   turns a collection of containers inside out: `List[Try[Int]]` to `Try[List[Int]]`

@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 5 1 0 0f506b615d419d021fe7f95318974967
++       val asked = blank.consume("Who's there?")
+
+@ 0 2 0 17138028e4822d560546ee31d35b660f
++       val asked = blank.consume("Who's there?")
++       val answered = asked.consume(" Nay, answer me.")
+
+@ 0 2 0 050393f36a1e915d055e184441d2dde9
++ Out.println(asked.buffer.find("Nay").absent.inspect)
++ Out.println(answered.buffer.find("Nay").absent.inspect)

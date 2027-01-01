@@ -49,8 +49,8 @@ extends Error(m"${items.size} decoding issues"):
 
 object Tests extends Suite("unicode", m"Hieroglyph tests"):
   def run(): Unit =
-    val japanese = t"平ぱ記動テ使村方島おゃぎむ万離ワ学つス携"
-    val japaneseData = Array.unsafeFrozen(japanese.s.getBytes("UTF-8").nn)
+    val japanese = "平ぱ記動テ使村方島おゃぎむ万離ワ学つス携"
+    val japaneseData = Array.unsafeFrozen(Primitive.getBytes(japanese, "UTF-8"))
 
     suite(m"Character widths"):
       test(m"Check narrow character width"):
@@ -108,8 +108,8 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
 
       test(m"a surrogate pair combines into one codepoint"):
         val text = String(java.lang.Character.toChars(0x1f600))
-        val high = text.charAt(0)
-        val low = text.charAt(1)
+        val high = Primitive.charAt(text, 0)
+        val low = Primitive.charAt(text, 1)
 
         ( high.highSurrogate, low.lowSurrogate, high.surrogate, 'a'.surrogate,
           high.surrogatePair(low), high.codepoint(low) )
@@ -139,7 +139,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
 
       test(m"a category has Unicode's abbreviation"):
         List('A', '-', '\u0301', '\uffff').map(_.category.abbreviation)
-      . assert(_ == List(t"Lu", t"Pd", t"Mn", t"Cn"))
+      . assert(_ == List("Lu", "Pd", "Mn", "Cn"))
 
       test(m"every category belongs to exactly one major class"):
         List.tabulate(Unicode.Category.values.length)(Unicode.Category.fromOrdinal).filter:
@@ -153,7 +153,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
       test(m"the major classes are those of the abbreviation's first letter"):
         List.tabulate(Unicode.Category.values.length)(Unicode.Category.fromOrdinal).filter:
           category =>
-            val first = category.abbreviation.s.charAt(0)
+            val first = Primitive.charAt(category.abbreviation, 0)
             !(first == 'L' && category.letter || first == 'M' && category.mark
               || first == 'N' && category.number || first == 'P' && category.punctuation
               || first == 'S' && category.symbol || first == 'Z' && category.separator
@@ -178,12 +178,12 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
       test(m"Decode invalid UTF-8 sequence, skipping errors"):
         import textSanitizers.skipSanitizer
         charsets.utf8Charset.decoded(badUtf8)
-      . assert(_ == t"-10")
+      . assert(_ == "-10")
 
       test(m"Decode invalid UTF-8 with question mark substitution"):
         import textSanitizers.substituteSanitizer
         charsets.utf8Charset.decoded(badUtf8)
-      . assert(_ == t"-?10")
+      . assert(_ == "-?10")
 
       test(m"Decode invalid UTF-8 sequence, throwing exception"):
         import textSanitizers.strictSanitizer
@@ -199,7 +199,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
       test(m"Ensure that decoding is finished"):
         import textSanitizers.strictSanitizer
         given Codepage = enc"UTF-8".encoder
-        capture[Charset.Error](charsets.utf8Charset.decoded(Array.from(t"café".in[Data].stdlib.dropRight(1))))
+        capture[Charset.Error](charsets.utf8Charset.decoded(Array.from("café".in[Data].stdlib.dropRight(1))))
       . assert(_ == Charset.Error(3, enc"UTF-8"))
 
     suite(m"Accruing decode errors"):
@@ -231,36 +231,36 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
       . assert(_.items == List((1, Charset.Error(1, enc"UTF-8")), (3, Charset.Error(3, enc"UTF-8"))))
 
       test(m"Decoded text substitutes the replacement character at each error"):
-        var text: Text = t""
+        var text: Text = ""
         validate[Charset.Focus](DecodeIssues()):
           case error: Charset.Error => accrual + (prior.let(_.position).or(0), error)
         . protect:
             import textSanitizers.accrueSanitizer
             text = charsets.utf8Charset.decoded(worseUtf8)
         text
-      . assert(_ == t"-?1?0")
+      . assert(_ == "-?1?0")
 
     suite(m"Superscript and subscript characters"):
       test(m"every digit has a superscript form"):
-        t"0123456789".s.map(_.superscript.or('?')).mkString.tt
-      . assert(_ == t"\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
+        "0123456789".stdlib.map(_.superscript.or('?')).stdlib.mkString
+      . assert(_ == "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
 
       test(m"every digit has a subscript form"):
-        t"0123456789".s.map(_.subscript.or('?')).mkString.tt
-      . assert(_ == t"\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089")
+        "0123456789".stdlib.map(_.subscript.or('?')).stdlib.mkString
+      . assert(_ == "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089")
 
       // The superscript operators are U+207A-U+207E; their subscript counterparts at
       // U+208A-U+208E differ only in the low nibble, which is how they came to be swapped.
       test(m"the operators have superscript forms"):
-        t"()+-=".s.map(_.superscript.or('?')).mkString.tt
-      . assert(_ == t"\u207d\u207e\u207a\u207b\u207c")
+        "()+-=".stdlib.map(_.superscript.or('?')).stdlib.mkString
+      . assert(_ == "\u207d\u207e\u207a\u207b\u207c")
 
       test(m"the operators have subscript forms"):
-        t"()+-=".s.map(_.subscript.or('?')).mkString.tt
-      . assert(_ == t"\u208d\u208e\u208a\u208b\u208c")
+        "()+-=".stdlib.map(_.subscript.or('?')).stdlib.mkString
+      . assert(_ == "\u208d\u208e\u208a\u208b\u208c")
 
       test(m"every superscript form is distinct from its subscript form"):
-        t"0123456789()+-=".s.forall: char =>
+        "0123456789()+-=".stdlib.forall: char =>
           char.superscript.or('?') != char.subscript.or('?')
       . assert(_ == true)
 
@@ -271,7 +271,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
     // The mirror of the chunked decoding tests above: a surrogate pair split across two chunks
     // must still encode as one astral character, which encoding each chunk alone would corrupt.
     suite(m"Chunked encoding"):
-      val astral = t"\ud83d\ude00 smiles \ud83c\udf0d wide"
+      val astral = "\ud83d\ude00 smiles \ud83c\udf0d wide"
 
       def joined(chunks: Chain[Data]): Data =
         Array.unsafeFrozen(chunks.stdlib.flatMap(_.stdlib).toArray)
@@ -282,47 +282,47 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
 
       for chunk <- 1 to 12 do
         test(m"encode astral text in chunks of size $chunk"):
-          val chunks = Chain.from(astral.s.grouped(chunk).map(_.tt))
+          val chunks = Chain(astral.slices(chunk)*)
           joined(codepages.utf8Codepage.encoded(chunks)).to[List]
         . assert(_ == codepages.utf8Codepage.encoded(astral).to[List])
 
       test(m"an unmappable character is replaced by default"):
-        codepages.asciiCodepage.encoded(t"caf\u00e9").to[List].map(_.toChar)
+        codepages.asciiCodepage.encoded("caf\u00e9").to[List].map(_.toChar)
       . assert(_ == List('c', 'a', 'f', '?'))
 
       test(m"the strict sanitizer raises Codepage.Error for the character"):
         import encodingSanitizers.strictEncodingSanitizer
-        capture[Codepage.Error](codepages.asciiCodepage.encoded(t"caf\u00e9")).char
+        capture[Codepage.Error](codepages.asciiCodepage.encoded("caf\u00e9")).char
       . assert(_ == '\u00e9')
 
       test(m"the strict sanitizer raises from a chunked encoding too"):
         import encodingSanitizers.strictEncodingSanitizer
 
         capture[Codepage.Error]:
-          joined(codepages.asciiCodepage.encoded(Chain(t"ca", t"f\u00e9", t"s")))
+          joined(codepages.asciiCodepage.encoded(Chain("ca", "f\u00e9", "s")))
         . char
       . assert(_ == '\u00e9')
 
       test(m"the strict sanitizer leaves encodable text alone"):
         import encodingSanitizers.strictEncodingSanitizer
-        codepages.asciiCodepage.encoded(t"cafe").to[List].map(_.toChar)
+        codepages.asciiCodepage.encoded("cafe").to[List].map(_.toChar)
       . assert(_ == List('c', 'a', 'f', 'e'))
 
       test(m"a strict chunked encoding agrees with the default for encodable text"):
         import encodingSanitizers.strictEncodingSanitizer
-        val chunks = Chain.from(astral.s.grouped(3).map(_.tt))
+        val chunks = Chain(astral.slices(3)*)
         joined(codepages.utf8Codepage.encoded(chunks)).to[List]
       . assert(_ == codepages.utf8Codepage.encoded(astral).to[List])
 
       test(m"a chunked encoding round-trips through the decoder"):
         import textSanitizers.skipSanitizer
-        val chunks = Chain.from(astral.s.grouped(3).map(_.tt))
+        val chunks = Chain(astral.slices(3)*)
         charsets.utf8Charset.decoded(joined(codepages.utf8Codepage.encoded(chunks)))
       . assert(_ == astral)
 
       test(m"an encoding which has only the platform's codec is encoded and decoded in chunks"):
         import textSanitizers.skipSanitizer
-        val chunks = Chain.from(astral.s.grouped(3).map(_.tt))
+        val chunks = Chain(astral.slices(3)*)
         val data = joined(codepages.utf16Codepage.encoded(chunks))
         charsets.utf16Charset.decoded(Chain.from(data.stdlib.grouped(5).map(Array.from(_)))).join
       . assert(_ == astral)
@@ -332,11 +332,11 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
         val long = t"x$astral"*700
         val data = joined(codepages.utf8Codepage.encoded(Chain(long)))
         (data.length, charsets.utf8Charset.decoded(Chain(data)).join == long)
-      . assert(_ == ((t"x$astral"*700).s.getBytes("UTF-8").nn.length, true))
+      . assert(_ == (Primitive.getBytes(t"x$astral"*700, "UTF-8").length, true))
 
       test(m"a decoding error's position counts the bytes of every block before it"):
         import textSanitizers.strictSanitizer
-        val whole = codepages.utf8Codepage.encoded(t"\u00e9"*3001)
+        val whole = codepages.utf8Codepage.encoded("\u00e9"*3001)
         val chunks = Chain(Data('x'.toByte), whole, Data(-1.toByte))
         capture[Charset.Error](charsets.utf8Charset.decoded(chunks).join)
       . assert(_ == Charset.Error(6003, enc"UTF-8"))
@@ -348,7 +348,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
     suite(m"Compile-time tests"):
       test(m"Check that an invalid encoding produces an error"):
         demilitarize(enc"ABCDEF").map(_.message)
-      . assert(_ == List(t"↯/s.35.2 the encoding ABCDEF was not available"))
+      . assert(_ == List("↯/s.35.2 the encoding ABCDEF was not available"))
 
       test(m"Non-encoding has a decoder method"):
         demilitarize:
@@ -414,15 +414,15 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
 
     suite(m"Grapheme cluster boundaries"):
       test(m"empty string yields single sentinel"):
-        GraphemeBreak.boundaries(t"").to[List]
+        GraphemeBreak.boundaries("").to[List]
       . assert(_ == List(0))
 
       test(m"ASCII string boundaries"):
-        GraphemeBreak.boundaries(t"abc").to[List]
+        GraphemeBreak.boundaries("abc").to[List]
       . assert(_ == List(0, 1, 2, 3))
 
       test(m"CR LF stays one cluster"):
-        GraphemeBreak.boundaries(t"a\r\nb").to[List]
+        GraphemeBreak.boundaries("a\r\nb").to[List]
       . assert(_ == List(0, 1, 3, 4))
 
       test(m"combining diaeresis joins with space"):
@@ -443,14 +443,15 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
 
         lines.indexed.each: (rawLine, idx) =>
           val withoutComment =
-            if rawLine.indexOf('#') >= 0 then rawLine.substring(0, rawLine.indexOf('#')).nn
+            if Primitive.indexOf(rawLine, '#') >= 0
+            then Primitive.substring(rawLine, 0, Primitive.indexOf(rawLine, '#'))
             else rawLine
 
-          val trimmed = withoutComment.trim.nn
+          val trimmed = Primitive.trim(withoutComment)
 
-          if trimmed.nonEmpty then
+          if !Primitive.isEmpty(trimmed) then
             val tokens: List[String] =
-              Array.unsafeFrozen(trimmed.split("\\s+").nn).to[List].map(_.nn)
+              Array.unsafeFrozen(Primitive.split(trimmed, "\\s+")).to[List].map(_.nn)
             val sb = jl.StringBuilder()
             val expected = scala.collection.mutable.ArrayBuffer[Int]()
 
@@ -459,7 +460,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
               case "×" => ()
               case hex => sb.appendCodePoint(Integer.parseInt(hex, 16))
 
-            val input = Universal.toString(sb).nn.tt
+            val input = Universal.toString(sb).nn
             val actual = GraphemeBreak.boundaries(input).to[List]
 
             if actual != List.from(expected) then failures = (idx.n0 + 1, rawLine) :: failures
@@ -472,39 +473,39 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
       val root = CollationTable.root
 
       test(m"Hangul syllable decomposes arithmetically"):
-        Normalization.decompose(t"각").to[List]
+        Normalization.decompose("각").to[List]
       . assert(_ == List(0x1100, 0x1161, 0x11a8))
 
       test(m"é decomposes to e plus combining acute"):
-        Normalization.decompose(t"é").to[List]
+        Normalization.decompose("é").to[List]
       . assert(_ == List('e'.toInt, 0x301))
 
       test(m"combining marks reorder canonically by combining class"):
-        Normalization.decompose(t"ą́").to[List]
+        Normalization.decompose("ą́").to[List]
       . assert(_ == List('a'.toInt, 0x328, 0x301))
 
       test(m"æ expands to sort between ae and af"):
-        (root.compare(t"æ", t"ae") > 0, root.compare(t"æ", t"af") < 0)
+        (root.compare("æ", "ae") > 0, root.compare("æ", "af") < 0)
       . assert(_ == (true, true))
 
       test(m"accents order before case: cafe < café < caff"):
-        (root.compare(t"cafe", t"café") < 0, root.compare(t"café", t"caff") < 0)
+        (root.compare("cafe", "café") < 0, root.compare("café", "caff") < 0)
       . assert(_ == (true, true))
 
       test(m"case is a tertiary difference: abc < ABC"):
-        root.compare(t"abc", t"ABC") < 0
+        root.compare("abc", "ABC") < 0
       . assert(_ == true)
 
       test(m"unmapped CJK take implicit weights in codepoint order"):
-        root.compare(t"丂", t"中") < 0
+        root.compare("丂", "中") < 0
       . assert(_ == true)
 
       test(m"tailored ó sorts primary-after o and before p"):
-        val polish = root.tailor(List(CollationRule(t"o", t"ó", CollationLevel.Primary)))
+        val polish = root.tailor(List(CollationRule("o", "ó", CollationLevel.Primary)))
 
-        ( polish.compare(t"oz", t"ó") < 0,
-          polish.compare(t"ó", t"p") < 0,
-          root.compare(t"ó", t"oz") < 0 )
+        ( polish.compare("oz", "ó") < 0,
+          polish.compare("ó", "p") < 0,
+          root.compare("ó", "oz") < 0 )
       . assert(_ == (true, true, true))
 
       // UTS #10 conformance against the official CollationTest fixture: every line's sort
@@ -536,11 +537,13 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
         var failures = 0
 
         lines.each: rawLine =>
-          val hash = rawLine.indexOf('#')
-          val data = (if hash >= 0 then rawLine.substring(0, hash).nn else rawLine).trim.nn
+          val hash = Primitive.indexOf(rawLine, '#')
 
-          if data.nonEmpty then
-            val tokens = data.split("\\s+").nn
+          val data =
+            Primitive.trim(if hash >= 0 then Primitive.substring(rawLine, 0, hash) else rawLine)
+
+          if !Primitive.isEmpty(data) then
+            val tokens = Primitive.split(data, "\\s+")
             val cps = Array.scratch[Int](tokens.length)
             var index = 0
 

@@ -1,0 +1,5 @@
+jiku 2 language
+
+!       val heading = document.getElementById(t"heading")
+@ 2 1 0 13c0d223644d9f1317c37e03f6abdaab
++       val heading = document.getElementById(t"heading")

@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 07fdb5fa7ba995f204f7e10abae0d8cb
++       val italic = screen.find("bear").style(Prim, Prim).italic
+
+@ 0 2 0 042897fd5656a11a14a5437d3fa09b2c
++       val italic = screen.find("bear").let(_.style(Prim, Prim).italic)
++       val absent = screen.find("lion").let(_.style(Prim, Prim).italic)

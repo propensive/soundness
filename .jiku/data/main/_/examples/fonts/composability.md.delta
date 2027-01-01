@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 033b95305f8254be03846d52b8010bc7
++       val title = Lettering((10, 30), "Elsinore")
+
+@ 0 1 0 00ced72c6e34874d1fe38cb2c3797625
++       val title = Lettering((10, 30), "Elsinore", font = Font(Typeface["Menlo"].bold))

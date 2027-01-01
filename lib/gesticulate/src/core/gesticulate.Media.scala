@@ -36,7 +36,6 @@ import scala.language.dynamics
 
 import anticipation.*
 import contingency.*
-import denominative.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
@@ -80,7 +79,7 @@ object Media:
 
     Detectable.expanse[label, floor](Detectable.memory(scrutinee))
 
-  private val plain: MediaType = MediaType(Group.Text, Subtype.Standard(t"plain"))
+  private val plain: MediaType = MediaType(Group.Text, Subtype.Standard("plain"))
 
   given text: Text is Media:
     extension (value: Text)
@@ -89,7 +88,7 @@ object Media:
   given nominable: [nominable: Nominable] => nominable is Media:
     extension (value: nominable)
       def mediaType: MediaType =
-        val parts = nominable.name(value).cut(t".").stdlib
+        val parts = nominable.name(value).cut(".").stdlib
         Extensions.guess(parts.last)
 
   object Group:
@@ -128,9 +127,9 @@ object Media:
       CborSeq, Zstd
 
     def name: Text = this match
-      case JsonSeq     => t"json-seq"
-      case CborSeq     => t"cbor-seq"
-      case FastInfoset => t"fastinfoset"
+      case JsonSeq     => "json-seq"
+      case CborSeq     => "cbor-seq"
+      case FastInfoset => "fastinfoset"
       case other       => other.identifier.uncamel.kebab
 
   // For the `media"…"` interpolator, which has parsed the literal at expansion: the gate asserts
@@ -140,13 +139,13 @@ object Media:
   def parse(string: Text)(using Tactic[MediaType.Error]^): MediaType =
     def parseParams(ps: List[Text]): List[(Text, Text)] =
       ps match
-        case List(t"") =>
+        case List("") =>
           raise(MediaType.Error(string, MediaType.Error.Reason.MissingParam))
 
         case _ =>
           ()
 
-      ps.map{ (param: Text) => param.cut(t"=", 2) }.map: (p: List[Text]) =>
+      ps.map{ (param: Text) => param.cut("=", 2) }.map: (p: List[Text]) =>
         p.absolve match
           case List(key, value) => key.show -> value.show
 
@@ -160,19 +159,19 @@ object Media:
     def parseSuffixes(suffixes: List[Text]): List[Suffix] =
       suffixes.bind: suffix =>
         val name =
-          if suffix.lower == t"fastinfoset" then t"FastInfoset"
-          else suffix.lower.cut(t"-").map(_.capitalize).join
+          if suffix.lower == "fastinfoset" then "FastInfoset"
+          else suffix.lower.cut("-").map(_.capitalize).join
 
-        try List(Suffix.valueOf(name.s)) catch IllegalArgumentException =>
+        try List(Suffix.valueOf(name)) catch IllegalArgumentException =>
           abort(MediaType.Error(string, MediaType.Error.Reason.InvalidSuffix(suffix)))
 
     def parseInit(string: Text): (Subtype, List[Suffix]) =
-      val xs: List[Text] = string.cut(t"+")
+      val xs: List[Text] = string.cut("+")
 
       xs.absolve match
         case (h: Text) :: rest => (parseSubtype(h), parseSuffixes(rest))
 
-    def parseBasic(string: Text): (Group, Subtype, List[Suffix]) = string.cut(t"/") match
+    def parseBasic(string: Text): (Group, Subtype, List[Suffix]) = string.cut("/") match
       case List(group, subtype) => parseGroup(group) *: parseInit(subtype)
 
       case _ =>
@@ -180,7 +179,7 @@ object Media:
         Group.Text *: parseInit(string)
 
     def parseGroup(string: Text): Group =
-      try Group.valueOf(string.lower.capitalize.s) catch IllegalArgumentException =>
+      try Group.valueOf(string.lower.capitalize) catch IllegalArgumentException =>
         abort(MediaType.Error(string, MediaType.Error.Reason.InvalidGroup))
 
     def parseSubtype(string: Text): Subtype =
@@ -194,12 +193,12 @@ object Media:
         Subtype.X(Array.from(chars.filter(!notAllowed(_))).text)
 
       . getOrElse:
-          if string.starts(t"vnd.") then Subtype.Vendor(string.skip(4))
-          else if string.starts(t"prs.") then Subtype.Personal(string.skip(4))
-          else if string.starts(t"x.") || string.starts(t"x-") then Subtype.X(string.skip(2))
+          if string.starts("vnd.") then Subtype.Vendor(string.skip(4))
+          else if string.starts("prs.") then Subtype.Personal(string.skip(4))
+          else if string.starts("x.") || string.starts("x-") then Subtype.X(string.skip(2))
           else Subtype.Standard(string)
 
-    val xs: List[Text] = string.cut(t";").map(_.trim)
+    val xs: List[Text] = string.cut(";").map(_.trim)
 
     xs.absolve match
       case (h: Text) :: rest =>

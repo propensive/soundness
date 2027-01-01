@@ -71,7 +71,7 @@ private[ypsiloid] object YamlEmitter:
   final case class Frame(collection: Array[Any]^{}, level: Int, index: Int)
 
   private val spaces: Text =
-    t"                                                                "
+    "                                                                "
 
   // Writes a value that fits on one line, and returns the frame for one that does not.
   def start(builder: TextBuilder^, yaml: Yaml.Ast): List[Frame] =
@@ -146,37 +146,37 @@ private[ypsiloid] object YamlEmitter:
   // A scalar (or an empty collection), with no surrounding newlines.
   private[ypsiloid] def scalar(builder: TextBuilder^, ast: Yaml.Ast): Unit =
     (ast: Any).asMatchable match
-      case bcd: scala.Array[Double] @unchecked => builder.append(Bcd.adopt(bcd).text.tt)
+      case bcd: scala.Array[Double] @unchecked => builder.append(Bcd.adopt(bcd).text)
       case n: Long                             => builder.append(n)
 
       case d: Double =>
-        if d.nan then builder.append(t".nan")
-        else if d.coincides(Double.PositiveInfinity) then builder.append(t".inf")
-        else if d.coincides(Double.NegativeInfinity) then builder.append(t"-.inf")
+        if d.nan then builder.append(".nan")
+        else if d.coincides(Double.PositiveInfinity) then builder.append(".inf")
+        else if d.coincides(Double.NegativeInfinity) then builder.append("-.inf")
         else builder.append(Text(d))
 
-      case b: Boolean => builder.append(if b then t"true" else t"false")
+      case b: Boolean => builder.append(if b then "true" else "false")
       case s: String  => string(builder, s)
 
       case xs: (Array[Any]^{}) @unchecked =>
-        if (xs.length & 1) == 0 then builder.append(t"{}") else builder.append(t"[]")
+        if (xs.length & 1) == 0 then builder.append("{}") else builder.append("[]")
 
-      case _ => builder.append(t"null")
+      case _ => builder.append("null")
 
   private[ypsiloid] def string(builder: TextBuilder^, string: String): Unit =
-    if plainSafe(string) then builder.append(string.tt) else
+    if plainSafe(string) then builder.append(string) else
       builder.append('"')
       val length = string.length
       var start = 0
       var index = 0
 
       inline def escape(entity: String): Unit =
-        if index > start then builder.append(string.tt, start, index)
-        builder.append(entity.tt)
+        if index > start then builder.append(string, start, index)
+        builder.append(entity)
         start = index + 1
 
       while index < length do
-        string.charAt(index) match
+        Primitive.charAt(string, index) match
           case '"'          => escape("\\\"")
           case '\\'         => escape("\\\\")
           case '\n'         => escape("\\n")
@@ -187,7 +187,7 @@ private[ypsiloid] object YamlEmitter:
 
         index += 1
 
-      if length > start then builder.append(string.tt, start, length)
+      if length > start then builder.append(string, start, length)
       builder.append('"')
 
   // A string is safe to emit as a plain scalar when it is a leading-letter run of `[A-Za-z0-9_-]`
@@ -197,7 +197,7 @@ private[ypsiloid] object YamlEmitter:
     val length = string.length
 
     if length == 0 then false else
-      val head = string.charAt(0)
+      val head = Primitive.charAt(string, 0)
 
       if !((head >= 'A' && head <= 'Z') || (head >= 'a' && head <= 'z')) then false
       else
@@ -205,7 +205,7 @@ private[ypsiloid] object YamlEmitter:
         var i = 0
 
         while i < length && ok do
-          val c = string.charAt(i)
+          val c = Primitive.charAt(string, i)
           if !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
             (c >= '0' && c <= '9') || c == '_' || c == '-')
           then ok = false
@@ -221,8 +221,8 @@ private[ypsiloid] object YamlEmitter:
             true
 
   private def unicode(char: Char): String =
-    val hex: Text = Integer.toHexString(char.toInt).nn.tt
-    t"\\u${t"0"*(4 - hex.length)}$hex".s
+    val hex: Text = Integer.toHexString(char.toInt).nn
+    t"\\u${"0"*(4 - hex.length)}$hex"
 
 extension (inline context: StringContext)
   transparent inline def y: Interpolation = interpolation[Yaml](context)
@@ -255,7 +255,7 @@ package formatting:
 
 package discriminables:
   given yamlByTypeDiscriminable: [value] => value is Discriminable in Yaml =
-    Yaml.discriminatedUnion[value](t"type")
+    Yaml.discriminatedUnion[value]("type")
 
   given yamlByKindDiscriminable: [value] => value is Discriminable in Yaml =
-    Yaml.discriminatedUnion[value](t"kind")
+    Yaml.discriminatedUnion[value]("kind")

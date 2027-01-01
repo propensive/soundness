@@ -78,16 +78,16 @@ object TestServer uses soundness.threads initially:
             ( Diagnostic
                 ( range    = Range(Position(0, 0), Position(0, 1)),
                   severity = DiagnosticSeverity.Error,
-                  message  = t"oops" ) ) )
+                  message  = "oops" ) ) )
 
     hover(Hover(MarkupContent(value = document.text)))
     changed(seen() = (document.version, changes.size, edits))
-    saved(client.progress(t"token".in[Json], t"begin".in[Json]))
+    saved(client.progress("token".in[Json], "begin".in[Json]))
 
     documentHighlights:
       List(DocumentHighlight(Range(position, position), DocumentHighlightKind.Write))
 
-    foldingRanges(List(FoldingRange(startLine = 0, endLine = 4, kind = t"region")))
+    foldingRanges(List(FoldingRange(startLine = 0, endLine = 4, kind = "region")))
     prepareRename(Range(position, position))
 
     callHierarchy(Nil)
@@ -96,14 +96,14 @@ object TestServer uses soundness.threads initially:
               (from = item, fromRanges = List(item[CallHierarchyItem].range)) ),
         Nil )
 
-    inlayHints(List(InlayHint(range.start, label = t": Int", kind = InlayHintKind.Type)))
-    command(t"do.thing")(t"do.thing".in[Json])
+    inlayHints(List(InlayHint(range.start, label = ": Int", kind = InlayHintKind.Type)))
+    command("do.thing")("do.thing".in[Json])
 
-    command(t"test.fail"):
-      raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, t"deliberate"))
+    command("test.fail"):
+      raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, "deliberate"))
       Unset
 
-    resolveCompletion(item[CompletionItem].copy(detail = t"resolved"))
+    resolveCompletion(item[CompletionItem].copy(detail = "resolved"))
 
     definition:
       List(LocationLink(document.uri, document.fullRange, Range(position, position)))
@@ -111,9 +111,9 @@ object TestServer uses soundness.threads initially:
     workspaceDiagnostics:
       WorkspaceDiagnosticReport
         ( previousResultIds.map: previous =>
-            WorkspaceDocumentDiagnosticReport(previous.uri, kind = t"unchanged", resultId = identifier) )
+            WorkspaceDocumentDiagnosticReport(previous.uri, kind = "unchanged", resultId = identifier) )
 
-    Universal.cast[AnyRef](LspSession(registry, t"Test", t"1.0"))
+    Universal.cast[AnyRef](LspSession(registry, "Test", "1.0"))
 
   private val dispatch0: AnyRef = Universal.cast[AnyRef](Lsp.Dispatch(Universal.cast[Lsp](fixture)))
 
@@ -134,7 +134,7 @@ object CapabilityFixture uses soundness.threads:
   val running: Atomic.Ref[Boolean] = Atomic.Ref(true)
 
   val capabilities: Text =
-    t"""{"general":{"positionEncodings":["utf-8","utf-16"]},"textDocument":{"definition":{"linkSupport":true},"references":{"dynamicRegistration":true},"hover":{"contentFormat":["markdown","plaintext"]},"documentSymbol":{"hierarchicalDocumentSymbolSupport":"yes"}},"workspace":{"workspaceEdit":{"documentChanges":true,"resourceOperations":["create"]}}}"""
+    """{"general":{"positionEncodings":["utf-8","utf-16"]},"textDocument":{"definition":{"linkSupport":true},"references":{"dynamicRegistration":true},"hover":{"contentFormat":["markdown","plaintext"]},"documentSymbol":{"hierarchicalDocumentSymbolSupport":"yes"}},"workspace":{"workspaceEdit":{"documentChanges":true,"resourceOperations":["create"]}}}"""
 
   // The `capabilities` of the answer to `initialize`, as they are sent. The session is made
   // for each call, and lives no longer than it.
@@ -150,7 +150,7 @@ object CapabilityFixture uses soundness.threads:
     resolveInlayHint(item[InlayHint])
     workspaceSymbols(Nil)
     resolveWorkspaceSymbol(item[WorkspaceSymbol])
-    semanticTokens(SemanticTokensLegend(List(t"keyword"), Nil))(SemanticTokens())
+    semanticTokens(SemanticTokensLegend(List("keyword"), Nil))(SemanticTokens())
     semanticTokensDelta(SemanticTokensDelta())
     saved(())
     saving(())
@@ -164,9 +164,9 @@ object CapabilityFixture uses soundness.threads:
         ( hoverProvider           = if running() then true else Unset,
           definitionProvider      = client.definitionLinks,
           documentSymbolProvider  = client.hierarchicalSymbols,
-          referencesProvider      = client.dynamic(t"textDocument.references") )
+          referencesProvider      = client.dynamic("textDocument.references") )
 
-    val session: LspSession^ = LspSession(registry, t"Capable", t"1.0")
+    val session: LspSession^ = LspSession(registry, "Capable", "1.0")
     session.initialize(Unset, Unset, Unset, Unset, capabilities.as[Json], Unset).capabilities.in[Json]
 
   def read(): ServerCapabilities = initialized().as[ServerCapabilities]
@@ -179,17 +179,17 @@ object PayloadFixture:
   import Lsp.*
 
   val range: Range = Range(Position(1, 2), Position(1, 7))
-  val place: Location = Location(t"file:///lear", range)
+  val place: Location = Location("file:///lear", range)
   def wire[value: Encodable in Json](value: value): Text = value.in[Json].encode
 
   def diagnostic: Diagnostic =
     val sent =
       Diagnostic
         ( range              = range,
-          message            = t"never used",
-          relatedInformation = List(DiagnosticRelatedInformation(place, t"declared here")),
+          message            = "never used",
+          relatedInformation = List(DiagnosticRelatedInformation(place, "declared here")),
           tags               = List(DiagnosticTag.Unnecessary, DiagnosticTag.Deprecated),
-          codeDescription    = CodeDescription(t"https://example.com/unused"),
+          codeDescription    = CodeDescription("https://example.com/unused"),
           data               = 7.in[Json] )
 
     wire(sent).as[Json].as[Diagnostic]
@@ -201,13 +201,13 @@ object PayloadFixture:
   def completion: CompletionItem =
     val sent =
       CompletionItem
-        ( label               = t"cordelia",
-          textEdit            = TextEdit(range, t"cordelia()"),
-          additionalTextEdits = List(TextEdit(Range(Position(0, 0), Position(0, 0)), t"import lear.*")),
-          sortText            = t"0001",
-          filterText          = t"cord",
+        ( label               = "cordelia",
+          textEdit            = TextEdit(range, "cordelia()"),
+          additionalTextEdits = List(TextEdit(Range(Position(0, 0), Position(0, 0)), "import lear.*")),
+          sortText            = "0001",
+          filterText          = "cord",
           insertTextFormat    = InsertTextFormat.Snippet,
-          labelDetails        = CompletionItemLabelDetails(t"(): Daughter", t"lear"),
+          labelDetails        = CompletionItemLabelDetails("(): Daughter", "lear"),
           tags                = List(CompletionItemTag.Deprecated) )
 
     wire(sent).as[Json].as[CompletionItem]
@@ -215,15 +215,15 @@ object PayloadFixture:
   def action: CodeAction =
     val sent =
       CodeAction
-        ( title       = t"Banish",
-          command     = Command(t"Banish", t"lear.banish"),
-          diagnostics = List(Diagnostic(range = range, message = t"unkind")),
+        ( title       = "Banish",
+          command     = Command("Banish", "lear.banish"),
+          diagnostics = List(Diagnostic(range = range, message = "unkind")),
           isPreferred = true )
 
     wire(sent).as[Json].as[CodeAction]
 
   def context: CodeActionContext =
-    t"""{"diagnostics":[],"only":["source.fixAll"],"triggerKind":2}""".as[Json].as[CodeActionContext]
+    """{"diagnostics":[],"only":["source.fixAll"],"triggerKind":2}""".as[Json].as[CodeActionContext]
 
   def changes: List[DocumentChange] =
     val sent =
@@ -231,15 +231,15 @@ object PayloadFixture:
         ( documentChanges =
             List
               ( TextDocumentEdit
-                  ( OptionalVersionedTextDocumentIdentifier(t"file:///lear", 4),
-                    List(TextEdit(range, t"storm")) ),
-                CreateFile(t"file:///fool", CreateFileOptions(overwrite = true)),
-                RenameFile(t"file:///kent", t"file:///caius"),
-                DeleteFile(t"file:///oswald", DeleteFileOptions(recursive = true)) ) )
+                  ( OptionalVersionedTextDocumentIdentifier("file:///lear", 4),
+                    List(TextEdit(range, "storm")) ),
+                CreateFile("file:///fool", CreateFileOptions(overwrite = true)),
+                RenameFile("file:///kent", "file:///caius"),
+                DeleteFile("file:///oswald", DeleteFileOptions(recursive = true)) ) )
 
     wire(sent).as[Json].as[WorkspaceEdit].documentChanges.or(Nil)
 
-  def unversioned: Text = wire(OptionalVersionedTextDocumentIdentifier(t"file:///lear"))
+  def unversioned: Text = wire(OptionalVersionedTextDocumentIdentifier("file:///lear"))
 
   def unversionedRead: OptionalVersionedTextDocumentIdentifier =
     unversioned.as[Json].as[OptionalVersionedTextDocumentIdentifier]
@@ -247,39 +247,39 @@ object PayloadFixture:
   def hint: InlayHint =
     InlayHint
       ( position = Position(0, 3),
-        label    = t": Daughter",
-        parts    = List(InlayHintLabelPart(t": "), InlayHintLabelPart(t"Daughter", location = place)) )
+        label    = ": Daughter",
+        parts    = List(InlayHintLabelPart(": "), InlayHintLabelPart("Daughter", location = place)) )
 
   def hintParts: InlayHint = wire(hint).as[Json].as[InlayHint]
-  def hintText: InlayHint = t"""{"position":{"line":0,"character":3},"label":": King"}""".as[Json].as[InlayHint]
+  def hintText: InlayHint = """{"position":{"line":0,"character":3},"label":": King"}""".as[Json].as[InlayHint]
   def hintLabel: Text = wire(hint.copy(parts = Unset))
 
-  def parameter: Text = wire(ParameterInformation(t"heir", offsets = (4, 8)))
+  def parameter: Text = wire(ParameterInformation("heir", offsets = (4, 8)))
 
   def parameters: List[ParameterInformation] =
-    t"""[{"label":[4,8],"documentation":{"kind":"markdown","value":"the heir"}},{"label":"realm"}]"""
+    """[{"label":[4,8],"documentation":{"kind":"markdown","value":"the heir"}},{"label":"realm"}]"""
     . as[Json]
     . as[List[ParameterInformation]]
 
   def help: SignatureHelp =
-    wire(SignatureHelp(List(SignatureInformation(t"divide(heir, realm)")), 0, 1)).as[Json].as[SignatureHelp]
+    wire(SignatureHelp(List(SignatureInformation("divide(heir, realm)")), 0, 1)).as[Json].as[SignatureHelp]
 
   def targets: List[Target] =
-    val sent: List[Target] = List(place, LocationLink(t"file:///fool", range, range, range))
+    val sent: List[Target] = List(place, LocationLink("file:///fool", range, range, range))
     wire(sent).as[Json].as[List[Target]]
 
   def report: DocumentDiagnosticReport =
-    val related = DocumentDiagnosticReport(items = List(Diagnostic(range = range, message = t"unkind")))
+    val related = DocumentDiagnosticReport(items = List(Diagnostic(range = range, message = "unkind")))
 
-    wire(DocumentDiagnosticReport(relatedDocuments = Map(t"file:///fool" -> related))).as[Json]
+    wire(DocumentDiagnosticReport(relatedDocuments = Map("file:///fool" -> related))).as[Json]
     . as[DocumentDiagnosticReport]
 
   def inlineValues: List[InlineValue] =
     val sent: List[InlineValue] =
       List
-        ( InlineValueText(range, t"blow"),
-          InlineValueVariableLookup(range, t"winds"),
-          InlineValueEvaluatableExpression(range, t"crack(cheeks)") )
+        ( InlineValueText(range, "blow"),
+          InlineValueVariableLookup(range, "winds"),
+          InlineValueEvaluatableExpression(range, "crack(cheeks)") )
 
     wire(sent).as[Json].as[List[InlineValue]]
 
@@ -290,7 +290,7 @@ object TrafficFixture uses soundness.threads:
   import Lsp.*
 
   val request: Text =
-    t"""{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"capabilities":{}}}"""
+    """{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"capabilities":{}}}"""
 
   // Every message the observer saw, as (direction, body) pairs in the order they were observed.
   // The input ends with the request, so its response is still to be written when the reader
@@ -307,20 +307,20 @@ object TrafficFixture uses soundness.threads:
   lazy val life: (List[(Text, Text)], Boolean) =
     exchange
       ( List
-          ( body(1, t"workspace/symbol"),
-            notice(t"initialized"),
-            body(2, t"initialize"),
-            body(3, t"initialize"),
-            body(4, t"shutdown"),
-            body(5, t"shutdown"),
-            notice(t"exit"),
-            body(6, t"shutdown") ) )
+          ( body(1, "workspace/symbol"),
+            notice("initialized"),
+            body(2, "initialize"),
+            body(3, "initialize"),
+            body(4, "shutdown"),
+            body(5, "shutdown"),
+            notice("exit"),
+            body(6, "shutdown") ) )
 
   // What the server sent, as the id and the error code (or zero) of each response.
   def answers(traffic: List[(Text, Text)]): List[(Int, Int)] =
     import dynamicAccess.dynamicJson
 
-    traffic.filter(_(0) == t"send").map: (_, message) =>
+    traffic.filter(_(0) == "send").map: (_, message) =>
       val json = message.as[Json]
       (json.id.as[Int], safely(json.error.code.as[Int]).or(0))
 
@@ -332,14 +332,14 @@ object TrafficFixture uses soundness.threads:
     val drained: juc.atomic.AtomicBoolean = juc.atomic.AtomicBoolean(false)
 
     val observer = new Observer:
-      def received(message: Text): Unit = mutex(log.append((t"recv", message)))
-      def sent(message: Text): Unit = mutex(log.append((t"send", message)))
+      def received(message: Text): Unit = mutex(log.append(("recv", message)))
+      def sent(message: Text): Unit = mutex(log.append(("send", message)))
 
     val framed: Text =
       messages.map { message => t"Content-Length: ${message.in[Data].length}\r\n\r\n"+message }
       . join
 
-    val in: ji.InputStream = new ji.ByteArrayInputStream(framed.s.getBytes("UTF-8").nn):
+    val in: ji.InputStream = new ji.ByteArrayInputStream(Primitive.getBytes(framed, "UTF-8")):
       override def read(array: scala.Array[Byte] | Null, offset: Int, length: Int): Int =
         val count = super.read(array, offset, length)
         if count == -1 then drained.set(true)
@@ -349,7 +349,7 @@ object TrafficFixture uses soundness.threads:
     given Stdio = Stdio(ji.PrintStream(out, true), null, in, termcapDefinitions.basicTermcap)
 
     supervise:
-      Lsp.listen(t"Test", t"1.0", observer):
+      Lsp.listen("Test", "1.0", observer):
         hover(Hover(MarkupContent(value = document.text)))
 
     (List.from(mutex(log.toList)), drained.get)
@@ -367,12 +367,12 @@ object ConcurrencyFixture uses soundness.threads, exegesis.TrafficFixture initia
 
   val messages: List[Text] =
     List
-      ( TrafficFixture.body(0, t"initialize"),
-        t"""{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///storm","languageId":"text","version":1,"text":"blow"}}}""",
-        ask(1, t"textDocument/hover"),
-        change(2, t"blow, winds"),
-        change(3, t"blow, winds, and crack"),
-        ask(2, t"textDocument/completion") )
+      ( TrafficFixture.body(0, "initialize"),
+        """{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///storm","languageId":"text","version":1,"text":"blow"}}}""",
+        ask(1, "textDocument/hover"),
+        change(2, "blow, winds"),
+        change(3, "blow, winds, and crack"),
+        ask(2, "textDocument/completion") )
 
   // The responses in the order they were sent: each its id, and what its handler saw of the
   // document.
@@ -397,12 +397,12 @@ object ConcurrencyFixture uses soundness.threads, exegesis.TrafficFixture initia
       messages.map { message => t"Content-Length: ${message.in[Data].length}\r\n\r\n"+message }
       . join
 
-    val in: ji.InputStream = ji.ByteArrayInputStream(framed.s.getBytes("UTF-8").nn)
+    val in: ji.InputStream = ji.ByteArrayInputStream(Primitive.getBytes(framed, "UTF-8"))
     val out: ji.ByteArrayOutputStream = ji.ByteArrayOutputStream()
     given Stdio = Stdio(ji.PrintStream(out, true), null, in, termcapDefinitions.basicTermcap)
 
     supervise:
-      Lsp.listen(t"Test", t"1.0", observer):
+      Lsp.listen("Test", "1.0", observer):
         hover:
           second.await(10, juc.TimeUnit.SECONDS)
           Hover(MarkupContent(value = t"${document.version}:${document.text}"))
@@ -416,7 +416,7 @@ object ConcurrencyFixture uses soundness.threads, exegesis.TrafficFixture initia
       val seen: Text =
         if id == 1 then json.result.as[Hover].contents.value
         else if id == 2 then json.result.as[CompletionList].items.map(_.label).join
-        else t""
+        else ""
 
       (id, seen)
 
@@ -428,12 +428,12 @@ object CancellationFixture uses soundness.threads, exegesis.ConcurrencyFixture i
 
   val messages: List[Text] =
     List
-      ( TrafficFixture.body(0, t"initialize"),
-        t"""{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///storm","languageId":"text","version":1,"text":"blow"}}}""",
-        ConcurrencyFixture.ask(1, t"textDocument/hover"),
-        t"""{"jsonrpc":"2.0","method":"$$/cancelRequest","params":{"id":1}}""",
-        t"""{"jsonrpc":"2.0","id":2,"method":"textDocument/completion","params":{"textDocument":{"uri":"file:///storm"},"position":{"line":0,"character":0},"workDoneToken":"work","partialResultToken":"part"}}""",
-        t"""{"jsonrpc":"2.0","method":"$$/cancelRequest","params":{"id":9}}""" )
+      ( TrafficFixture.body(0, "initialize"),
+        """{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///storm","languageId":"text","version":1,"text":"blow"}}}""",
+        ConcurrencyFixture.ask(1, "textDocument/hover"),
+        """{"jsonrpc":"2.0","method":"$/cancelRequest","params":{"id":1}}""",
+        """{"jsonrpc":"2.0","id":2,"method":"textDocument/completion","params":{"textDocument":{"uri":"file:///storm"},"position":{"line":0,"character":0},"workDoneToken":"work","partialResultToken":"part"}}""",
+        """{"jsonrpc":"2.0","method":"$/cancelRequest","params":{"id":9}}""" )
 
   // Whether the handler was told of its cancellation, and whether it then found itself
   // cancelled.
@@ -454,12 +454,12 @@ object CancellationFixture uses soundness.threads, exegesis.ConcurrencyFixture i
       messages.map { message => t"Content-Length: ${message.in[Data].length}\r\n\r\n"+message }
       . join
 
-    val in: ji.InputStream = ji.ByteArrayInputStream(framed.s.getBytes("UTF-8").nn)
+    val in: ji.InputStream = ji.ByteArrayInputStream(Primitive.getBytes(framed, "UTF-8"))
     val out: ji.ByteArrayOutputStream = ji.ByteArrayOutputStream()
     given Stdio = Stdio(ji.PrintStream(out, true), null, in, termcapDefinitions.basicTermcap)
 
     supervise:
-      Lsp.listen(t"Test", t"1.0", observer):
+      Lsp.listen("Test", "1.0", observer):
         hover:
           workspace.onCancel: () =>
             told() = true
@@ -470,9 +470,9 @@ object CancellationFixture uses soundness.threads, exegesis.ConcurrencyFixture i
           Hover(MarkupContent(value = document.text))
 
         complete():
-          workspace.progress(WorkDoneProgressBegin(t"Searching", percentage = 0))
-          workspace.partial(CompletionList(items = List(CompletionItem(label = t"winds"))))
-          workspace.progress(WorkDoneProgressEnd(t"Found"))
+          workspace.progress(WorkDoneProgressBegin("Searching", percentage = 0))
+          workspace.partial(CompletionList(items = List(CompletionItem(label = "winds"))))
+          workspace.progress(WorkDoneProgressEnd("Found"))
           CompletionList()
 
     List.from(mutex(log.toList)).map(_.as[Json])
@@ -488,18 +488,18 @@ object CancellationFixture uses soundness.threads, exegesis.ConcurrencyFixture i
   def reported(token: Text): List[Text] =
     import dynamicAccess.dynamicJson
 
-    sent.filter { json => safely(json.params.token.as[Text]).or(t"") == token }.map: json =>
+    sent.filter { json => safely(json.params.token.as[Text]).or("") == token }.map: json =>
       safely(json.params.value.as[WorkDoneProgress]).let:
         case WorkDoneProgressBegin(title, _, _, percentage, _) => t"begin:$title:${percentage.or(-1)}"
-        case WorkDoneProgressReport(_, message, _, _)          => t"report:${message.or(t"")}"
-        case WorkDoneProgressEnd(message, _)                   => t"end:${message.or(t"")}"
+        case WorkDoneProgressReport(_, message, _, _)          => t"report:${message.or("")}"
+        case WorkDoneProgressEnd(message, _)                   => t"end:${message.or("")}"
 
-      . or(t"")
+      . or("")
 
   def partial: List[Text] =
     import dynamicAccess.dynamicJson
 
-    sent.filter { json => safely(json.params.token.as[Text]).or(t"") == t"part" }.flatMap: json =>
+    sent.filter { json => safely(json.params.token.as[Text]).or("") == "part" }.flatMap: json =>
       json.params.value.as[CompletionList].items.map(_.label)
 
 // Runs a real `Lsp.listen` server on its own task, joined to a client by a pair of pipes: an
@@ -516,7 +516,7 @@ object LoopbackFixture uses soundness.threads:
     def notes: List[Text] = mutex(List.from(log.toList))
 
     override def diagnostics(uri: Text, version: Optional[Int], reports: List[Diagnostic]): Unit =
-      val messages = reports.map(_.message).join(t",")
+      val messages = reports.map(_.message).join(",")
       mutex(log.append(t"diagnostics:$uri:$messages"))
 
     override def message(kind: MessageType, text: Text): Unit =
@@ -525,26 +525,26 @@ object LoopbackFixture uses soundness.threads:
     override def createProgress(token: Json): Unit = mutex(log.append(t"token:${token.as[Text]}"))
 
     override def register(registrations: List[Registration]): Unit =
-      mutex(log.append(t"register:${registrations.map(_.method).join(t",")}"))
+      mutex(log.append(t"register:${registrations.map(_.method).join(",")}"))
 
     override def refresh(shown: Text): Unit = mutex(log.append(t"refresh:$shown"))
 
     override def configuration(items: List[ConfigurationItem]): List[Json] =
-      items.map { item => t"${item.section.or(t"")}'s".in[Json] }
+      items.map { item => t"${item.section.or("")}'s".in[Json] }
 
     override def progress(token: Json, value: Json): Unit =
       val kind: Text = safely(value.as[WorkDoneProgress]).let:
         case begin: WorkDoneProgressBegin => begin.title
-        case _                            => t"other"
+        case _                            => "other"
 
-      . or(t"unread")
+      . or("unread")
 
       mutex(log.append(t"progress:$kind"))
 
     // One request which is not modelled, answered raw.
     override def request(method: Text, params: Json): Optional[Json] =
-      if method == t"workspace/applyEdit"
-      then ApplyWorkspaceEditResult(true, t"answered raw").in[Json] else Unset
+      if method == "workspace/applyEdit"
+      then ApplyWorkspaceEditResult(true, "answered raw").in[Json] else Unset
 
   def connect[result](using listener: Lsp.Listener^)(lambda: (session: Lsp.Connection^) ?=> result)
   :   result =
@@ -559,7 +559,7 @@ object LoopbackFixture uses soundness.threads:
 
     supervise:
       async:
-        Lsp.listen(t"Loopback", t"1.0"):
+        Lsp.listen("Loopback", "1.0"):
           opened:
             client.publishDiagnostics
               ( document.uri,
@@ -567,28 +567,28 @@ object LoopbackFixture uses soundness.threads:
                   ( Diagnostic
                       ( range    = document.fullRange,
                         severity = DiagnosticSeverity.Warning,
-                        message  = t"opened" ) ) )
+                        message  = "opened" ) ) )
 
           hover(Hover(MarkupContent(value = document.text)))
 
           complete():
-            CompletionList(items = List(CompletionItem(label = t"loopback")))
+            CompletionList(items = List(CompletionItem(label = "loopback")))
 
-          command(t"test.fail"):
-            raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, t"deliberate"))
+          command("test.fail"):
+            raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, "deliberate"))
             Unset
 
           // Asks the client for each thing a server may ask, and answers with what it was told.
-          command(t"test.ask"):
-            val token: Json = t"build".in[Json]
+          command("test.ask"):
+            val token: Json = "build".in[Json]
             client.createProgress(token)
-            client.progress(token, WorkDoneProgressBegin(t"Building"))
-            client.register(Registration(t"1", t"textDocument/rename"))
+            client.progress(token, WorkDoneProgressBegin("Building"))
+            client.register(Registration("1", "textDocument/rename"))
             client.refreshDiagnostics()
-            val settings: List[Json] = client.configuration(ConfigurationItem(section = t"lear"))
+            val settings: List[Json] = client.configuration(ConfigurationItem(section = "lear"))
             val applied = client.applyEdit(WorkspaceEdit())
 
-            t"${settings.map(_.as[Text]).join(t",")}:${applied.failureReason.or(t"")}".in[Json]
+            t"${settings.map(_.as[Text]).join(",")}:${applied.failureReason.or("")}".in[Json]
 
       Lsp.Server.streams(clientIn, toServer).session: connection ?=>
         lambda
@@ -605,7 +605,7 @@ object ProxyFixture uses soundness.threads:
   // boundary tactic under separation checking.
   def commandName(message: Json): Text =
     import dynamicAccess.dynamicJson
-    try Lsp.params(message).command.as[Text] catch case _: Exception => t""
+    try Lsp.params(message).command.as[Text] catch case _: Exception => ""
 
   def connect[result](using listener: Lsp.Listener^)
      ( lambda: (session: Lsp.Connection^) ?=> result )
@@ -628,7 +628,7 @@ object ProxyFixture uses soundness.threads:
         given stdio: Stdio =
           Stdio(ji.PrintStream(fromServer, true), null, serverIn, termcapDefinitions.basicTermcap)
 
-        Lsp.listen(t"Upstream", t"1.0"):
+        Lsp.listen("Upstream", "1.0"):
           opened:
             client.publishDiagnostics
               ( document.uri,
@@ -636,14 +636,14 @@ object ProxyFixture uses soundness.threads:
                   ( Diagnostic
                       ( range    = document.fullRange,
                         severity = DiagnosticSeverity.Warning,
-                        message  = t"upstream" ) ) )
+                        message  = "upstream" ) ) )
 
           hover(Hover(MarkupContent(value = document.text)))
 
           complete():
-            CompletionList(items = List(CompletionItem(label = t"upstream")))
+            CompletionList(items = List(CompletionItem(label = "upstream")))
 
-          command(t"test.classpath")(t"a.jar".in[Json])
+          command("test.classpath")("a.jar".in[Json])
 
       async:
         given stdio: Stdio =
@@ -654,24 +654,24 @@ object ProxyFixture uses soundness.threads:
           rewrite.hover: hover =>
             hover.copy(contents = MarkupContent(value = t"[${hover.contents.value}]"))
 
-          rewrite.diagnostics(_.map(_.copy(message = t"proxied")))
+          rewrite.diagnostics(_.map(_.copy(message = "proxied")))
 
           // Asked as soon as the server has been initialized, and kept for whoever wants it.
           // A hook is kept by the proxy and outlives this block, so it may not raise to this
           // task's tactic: each handles what the server might raise with one of its own.
           rewrite.connected:
-            startup.offer(safely(upstream.execute(t"test.classpath")).or(t"none".in[Json]))
+            startup.offer(safely(upstream.execute("test.classpath")).or("none".in[Json]))
 
           // Two commands the server upstream knows nothing about, answered by the proxy out of
           // what it asked the server itself: one asked here and now, one asked at startup.
           rewrite.outbound: (method, message) =>
             val name: Text = ProxyFixture.commandName(message)
 
-            if name == t"proxy.now" then
-              Transit.Answer(safely(upstream.execute(t"test.classpath")).or(t"none".in[Json]))
+            if name == "proxy.now" then
+              Transit.Answer(safely(upstream.execute("test.classpath")).or("none".in[Json]))
 
-            else if name == t"proxy.startup"
-            then Transit.Answer(safely(startup.await()).or(t"none".in[Json]))
+            else if name == "proxy.startup"
+            then Transit.Answer(safely(startup.await()).or("none".in[Json]))
             else Transit.Forward
 
       Lsp.Server.streams(proxyOut, toProxy).session: connection ?=>
@@ -685,7 +685,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
       test(m"DiagnosticSeverity encodes to its protocol number"):
         val number: Text = DiagnosticSeverity.Warning.in[Json].encode
         number
-      . assert(_ == t"2")
+      . assert(_ == "2")
 
       test(m"DiagnosticSeverity decodes from its protocol number"):
         2.in[Json].as[DiagnosticSeverity]
@@ -694,24 +694,24 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
       test(m"TextDocumentSyncKind is numbered from zero"):
         val number: Text = TextDocumentSyncKind.Full.in[Json].encode
         number
-      . assert(_ == t"1")
+      . assert(_ == "1")
 
     suite(m"Content-Length framing"):
       test(m"a framed message is unframed to its body"):
-        Iterator(t"Content-Length: 5\r\n\r\n12345".in[Data]).frames[ContentLength].map(_.utf8)
+        Iterator("Content-Length: 5\r\n\r\n12345".in[Data]).frames[ContentLength].map(_.utf8)
         . to[List]
-      . assert(_ == List(t"12345"))
+      . assert(_ == List("12345"))
 
       test(m"a multi-byte UTF-8 body is framed by byte length, not character count"):
-        val body = t"""{"k":"café"}"""
+        val body = """{"k":"café"}"""
         val message = t"Content-Length: ${body.in[Data].length}\r\n\r\n"+body
         Iterator(message.in[Data]).frames[ContentLength].map(_.utf8).to[List]
-      . assert(_ == List(t"""{"k":"café"}"""))
+      . assert(_ == List("""{"k":"café"}"""))
 
     suite(m"Dispatch"):
       test(m"initialize answers with the derived capabilities"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"capabilities":{}}}"""
+          """{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"capabilities":{}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let: response =>
@@ -724,50 +724,50 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"opening a document publishes a diagnostic to the client"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///x","languageId":"text","version":1,"text":"hello world"}}}"""
+          """{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///x","languageId":"text","version":1,"text":"hello world"}}}"""
           . as[Json]
 
         TestServer.dispatch(request)
         TestServer.session.outgoing.head.let(_.as[JsonRpc.Request].method)
-      . check(_ == t"textDocument/publishDiagnostics")
+      . check(_ == "textDocument/publishDiagnostics")
 
       test(m"a hover request is answered from the ambient document"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":1,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":0}}}"""
+          """{"jsonrpc":"2.0","id":1,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":0}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let(_.as[JsonRpc.Response].result.as[Hover].contents.value)
-      . check(_ == t"hello world")
+      . check(_ == "hello world")
 
       test(m"an incremental change splices at UTF-16 offsets"):
         val change: Json =
-          t"""{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///x","version":2},"contentChanges":[{"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":11}},"text":"scala"}]}}"""
+          """{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///x","version":2},"contentChanges":[{"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":11}},"text":"scala"}]}}"""
           . as[Json]
 
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":0}}}"""
+          """{"jsonrpc":"2.0","id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":0}}}"""
           . as[Json]
 
         TestServer.dispatch(change)
         TestServer.dispatch(request).let(_.as[JsonRpc.Response].result.as[Hover].contents.value)
-      . check(_ == t"hello scala")
+      . check(_ == "hello scala")
 
       test(m"a batch of changes applies in order"):
         val change: Json =
-          t"""{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///x","version":3},"contentChanges":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":5}},"text":"café"},{"range":{"start":{"line":0,"character":5},"end":{"line":0,"character":10}},"text":"lsp"}]}}"""
+          """{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///x","version":3},"contentChanges":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":5}},"text":"café"},{"range":{"start":{"line":0,"character":5},"end":{"line":0,"character":10}},"text":"lsp"}]}}"""
           . as[Json]
 
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":0}}}"""
+          """{"jsonrpc":"2.0","id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":0}}}"""
           . as[Json]
 
         TestServer.dispatch(change)
         TestServer.dispatch(request).let(_.as[JsonRpc.Response].result.as[Hover].contents.value)
-      . check(_ == t"café lsp")
+      . check(_ == "café lsp")
 
       test(m"a document-highlight request encodes its kind as a protocol number"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":4,"method":"textDocument/documentHighlight","params":{"textDocument":{"uri":"file:///x"},"position":{"line":1,"character":2}}}"""
+          """{"jsonrpc":"2.0","id":4,"method":"textDocument/documentHighlight","params":{"textDocument":{"uri":"file:///x"},"position":{"line":1,"character":2}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let: response =>
@@ -776,7 +776,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a folding-range request is answered with the folding ranges"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":5,"method":"textDocument/foldingRange","params":{"textDocument":{"uri":"file:///x"}}}"""
+          """{"jsonrpc":"2.0","id":5,"method":"textDocument/foldingRange","params":{"textDocument":{"uri":"file:///x"}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let: response =>
@@ -785,7 +785,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a prepareRename request decodes a position and returns a range"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":6,"method":"textDocument/prepareRename","params":{"textDocument":{"uri":"file:///x"},"position":{"line":3,"character":5}}}"""
+          """{"jsonrpc":"2.0","id":6,"method":"textDocument/prepareRename","params":{"textDocument":{"uri":"file:///x"},"position":{"line":3,"character":5}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let(_.as[JsonRpc.Response].result.as[Range].start.line)
@@ -793,16 +793,16 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"an incomingCalls request decodes a CallHierarchyItem param and echoes it"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":7,"method":"callHierarchy/incomingCalls","params":{"item":{"name":"hal","kind":12,"uri":"file:///x","range":{"start":{"line":0,"character":0},"end":{"line":0,"character":3}},"selectionRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":3}}}}}"""
+          """{"jsonrpc":"2.0","id":7,"method":"callHierarchy/incomingCalls","params":{"item":{"name":"hal","kind":12,"uri":"file:///x","range":{"start":{"line":0,"character":0},"end":{"line":0,"character":3}},"selectionRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":3}}}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let: response =>
           response.as[JsonRpc.Response].result.as[List[CallHierarchyIncomingCall]].head.let(_.from.name)
-      . check(_ == t"hal")
+      . check(_ == "hal")
 
       test(m"an inlayHint request encodes its kind as a protocol number"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":8,"method":"textDocument/inlayHint","params":{"textDocument":{"uri":"file:///x"},"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":1}}}}"""
+          """{"jsonrpc":"2.0","id":8,"method":"textDocument/inlayHint","params":{"textDocument":{"uri":"file:///x"},"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":1}}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let(_.as[JsonRpc.Response].result.as[List[InlayHint]].head.let(_.kind))
@@ -810,15 +810,15 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a registered command is dispatched by name"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":9,"method":"workspace/executeCommand","params":{"command":"do.thing","arguments":[]}}"""
+          """{"jsonrpc":"2.0","id":9,"method":"workspace/executeCommand","params":{"command":"do.thing","arguments":[]}}"""
           . as[Json]
 
         TestServer.dispatch(request).let(_.as[JsonRpc.Response].result.as[Text])
-      . check(_ == t"do.thing")
+      . check(_ == "do.thing")
 
       test(m"a $$/setTrace notification is dispatched without a response"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","method":"$$/setTrace","params":{"value":"verbose"}}"""
+          """{"jsonrpc":"2.0","method":"$/setTrace","params":{"value":"verbose"}}"""
           . as[Json]
 
         TestServer.dispatch(request)
@@ -826,27 +826,27 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"saving a document sends a progress notification to the client"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","method":"textDocument/didSave","params":{"textDocument":{"uri":"file:///x"}}}"""
+          """{"jsonrpc":"2.0","method":"textDocument/didSave","params":{"textDocument":{"uri":"file:///x"}}}"""
           . as[Json]
 
         TestServer.dispatch(request)
         TestServer.session.outgoing.head.let(_.as[JsonRpc.Request].method)
-      . check(_ == t"$$/progress")
+      . check(_ == "$/progress")
 
       test(m"a completionItem/resolve request decodes a bare item and resolves it"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":10,"method":"completionItem/resolve","params":{"label":"hal"}}"""
+          """{"jsonrpc":"2.0","id":10,"method":"completionItem/resolve","params":{"label":"hal"}}"""
           . as[Json]
 
         TestServer.dispatch(request).let(_.as[JsonRpc.Response].result.as[CompletionItem].detail)
-      . check(_ == t"resolved")
+      . check(_ == "resolved")
 
     suite(m"Error responses"):
       import dynamicAccess.dynamicJson
 
       test(m"a handler fault becomes an error response with its wire code and the request id"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":11,"method":"workspace/executeCommand","params":{"command":"test.fail","arguments":[]}}"""
+          """{"jsonrpc":"2.0","id":11,"method":"workspace/executeCommand","params":{"command":"test.fail","arguments":[]}}"""
           . as[Json]
 
         TestServer.roundtrip(request).let: response =>
@@ -855,7 +855,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"an unregistered command yields an InvalidParams error response"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":12,"method":"workspace/executeCommand","params":{"command":"no.such","arguments":[]}}"""
+          """{"jsonrpc":"2.0","id":12,"method":"workspace/executeCommand","params":{"command":"no.such","arguments":[]}}"""
           . as[Json]
 
         TestServer.roundtrip(request).let(_.error.code.as[Int])
@@ -863,7 +863,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a document-scoped request for an unopened document yields an error response"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":13,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///nope"},"position":{"line":0,"character":0}}}"""
+          """{"jsonrpc":"2.0","id":13,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///nope"},"position":{"line":0,"character":0}}}"""
           . as[Json]
 
         TestServer.roundtrip(request).let(_.error.code.as[Int])
@@ -871,16 +871,16 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a notification fault is reported through window/logMessage"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","method":"textDocument/didSave","params":{"textDocument":{"uri":"file:///gone"}}}"""
+          """{"jsonrpc":"2.0","method":"textDocument/didSave","params":{"textDocument":{"uri":"file:///gone"}}}"""
           . as[Json]
 
         TestServer.roundtrip(request)
         TestServer.session.outgoing.head.let(_.as[JsonRpc.Request].method)
-      . check(_ == t"window/logMessage")
+      . check(_ == "window/logMessage")
 
       test(m"a request for a method which is not modelled is answered MethodNotFound"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":14,"method":"textDocument/prospero","params":{}}""".as[Json]
+          """{"jsonrpc":"2.0","id":14,"method":"textDocument/prospero","params":{}}""".as[Json]
 
         TestServer.roundtrip(request).let: response =>
           (response.error.code.as[Int], response.id.as[Int])
@@ -888,14 +888,14 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a notification of a method which is not modelled is dropped"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","method":"$$/prospero","params":{}}""".as[Json]
+          """{"jsonrpc":"2.0","method":"$/prospero","params":{}}""".as[Json]
 
         TestServer.roundtrip(request)
       . check(_ == Unset)
 
       test(m"a request which has no handler is answered MethodNotFound"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":15,"method":"workspace/symbol","params":{"query":"lear"}}"""
+          """{"jsonrpc":"2.0","id":15,"method":"workspace/symbol","params":{"query":"lear"}}"""
           . as[Json]
 
         TestServer.roundtrip(request).let: response =>
@@ -904,19 +904,19 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a notification which has no handler is not answered"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","method":"workspace/didChangeConfiguration","params":{"settings":{}}}"""
+          """{"jsonrpc":"2.0","method":"workspace/didChangeConfiguration","params":{"settings":{}}}"""
           . as[Json]
 
         TestServer.roundtrip(request)
       . check(_ == Unset)
 
       test(m"a shutdown is answered though nothing was registered for it"):
-        val request: Json = t"""{"jsonrpc":"2.0","id":16,"method":"shutdown"}""".as[Json]
+        val request: Json = """{"jsonrpc":"2.0","id":16,"method":"shutdown"}""".as[Json]
         TestServer.roundtrip(request).let(_.id.as[Int])
       . check(_ == 16)
 
     suite(m"The lines of a text"):
-      val text: Text = t"blow\r\nwinds\ncrack\ryour"
+      val text: Text = "blow\r\nwinds\ncrack\ryour"
       val lines = Lsp.Lines(text)
 
       test(m"a character past the end of a line is its end, before a line feed"):
@@ -945,7 +945,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a line is given without its terminator"):
         List(lines.line(0), lines.line(1), lines.line(2), lines.line(3), lines.line(4))
-      . assert(_ == List(t"blow", t"winds", t"crack", t"your", Unset))
+      . assert(_ == List("blow", "winds", "crack", "your", Unset))
 
       test(m"an offset is the position it was found from"):
         lines.position(lines.offset(Position(2, 3)))
@@ -957,39 +957,39 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"a range of a text is read as a range of a document is"):
         lines(Range(Position(0, 2), Position(1, 3)))
-      . assert(_ == t"ow\r\nwin")
+      . assert(_ == "ow\r\nwin")
 
       test(m"a text which is not a document is read by a document's rules"):
-        val state = Document.state(t"file:///lear", t"text", 1, text)
+        val state = Document.state("file:///lear", "text", 1, text)
         (state.lines.offset(Position(2, 40)), state.lines.count)
       . assert(_ == (lines.offset(Position(2, 40)), lines.count))
 
     suite(m"Changes as edits of offsets"):
-      val state = Document.state(t"file:///lear", t"text", 1, t"blow\r\nwinds\ncrack\ryour")
+      val state = Document.state("file:///lear", "text", 1, "blow\r\nwinds\ncrack\ryour")
 
       test(m"a range which ends past the end of a line keeps its line break"):
-        val change = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 99)), t"rage")
+        val change = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 99)), "rage")
         state.edit(2, List(change))(0).text
-      . assert(_ == t"blow\r\nrage\ncrack\ryour")
+      . assert(_ == "blow\r\nrage\ncrack\ryour")
 
       test(m"a change is the edit it was, in offsets of the text before it"):
-        val change = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 99)), t"rage")
+        val change = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 99)), "rage")
         state.edit(2, List(change))(1)
-      . assert(_ == List(Document.Edit(6.z, 11.z, t"rage")))
+      . assert(_ == List(Document.Edit(6.z, 11.z, "rage")))
 
       test(m"each of several changes is in offsets of the text the one before it made"):
-        val first = TextDocumentContentChangeEvent(Range(Position(0, 0), Position(0, 4)), t"rage, blow")
-        val second = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 5)), t"")
+        val first = TextDocumentContentChangeEvent(Range(Position(0, 0), Position(0, 4)), "rage, blow")
+        val second = TextDocumentContentChangeEvent(Range(Position(1, 0), Position(1, 5)), "")
         state.edit(2, List(first, second))(1)
-      . assert(_ == List(Document.Edit(0.z, 4.z, t"rage, blow"), Document.Edit(12.z, 17.z, t"")))
+      . assert(_ == List(Document.Edit(0.z, 4.z, "rage, blow"), Document.Edit(12.z, 17.z, "")))
 
       test(m"a change of the whole text is an edit of all there was"):
-        val change = TextDocumentContentChangeEvent(text = t"spout")
+        val change = TextDocumentContentChangeEvent(text = "spout")
         state.edit(2, List(change))(1)
-      . assert(_ == List(Document.Edit(0.z, 22.z, t"spout")))
+      . assert(_ == List(Document.Edit(0.z, 22.z, "spout")))
 
       test(m"the edits make the version the notification names"):
-        val change = TextDocumentContentChangeEvent(text = t"spout")
+        val change = TextDocumentContentChangeEvent(text = "spout")
         state.edit(7, List(change))(0).version
       . assert(_ == 7)
 
@@ -999,34 +999,34 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
           . as[Json]
 
         val change: Json =
-          t"""{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///storm","version":2},"contentChanges":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":5}},"text":"rage"}]}}"""
+          """{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///storm","version":2},"contentChanges":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":5}},"text":"rage"}]}}"""
           . as[Json]
 
         TestServer.dispatch(open)
         TestServer.dispatch(change)
         TestServer.seen()
-      . check(_ == (2, 1, List(Document.Edit(5.z, 10.z, t"rage"))))
+      . check(_ == (2, 1, List(Document.Edit(5.z, 10.z, "rage"))))
 
     suite(m"Payloads"):
       import PayloadFixture.{range, place}
 
       test(m"a diagnostic keeps its related places"):
         PayloadFixture.diagnostic.relatedInformation.let(_.map { related => (related.location.uri, related.message) })
-      . assert(_ == List((t"file:///lear", t"declared here")))
+      . assert(_ == List(("file:///lear", "declared here")))
 
       test(m"a diagnostic keeps its tags, its code's description and its data"):
         val diagnostic = PayloadFixture.diagnostic
         (diagnostic.tags, diagnostic.codeDescription.let(_.href), diagnostic.data.let(_.as[Int]))
-      . assert(_ == (List(DiagnosticTag.Unnecessary, DiagnosticTag.Deprecated), t"https://example.com/unused", 7))
+      . assert(_ == (List(DiagnosticTag.Unnecessary, DiagnosticTag.Deprecated), "https://example.com/unused", 7))
 
       test(m"a diagnostic's tags are numbered from one"):
         PayloadFixture.diagnosticTags
-      . assert(_ == t"[1,2]")
+      . assert(_ == "[1,2]")
 
       test(m"a completion keeps its edits"):
         val item = PayloadFixture.completion
         (item.textEdit.let(_.newText), item.additionalTextEdits.let(_.map(_.newText)))
-      . assert(_ == (t"cordelia()", List(t"import lear.*")))
+      . assert(_ == ("cordelia()", List("import lear.*")))
 
       test(m"a completion keeps its ranking, its format, its details and its tags"):
         val item = PayloadFixture.completion
@@ -1036,17 +1036,17 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
           item.insertTextFormat,
           item.labelDetails.let(_.detail),
           item.tags )
-      . assert(_ == (t"0001", t"cord", InsertTextFormat.Snippet, t"(): Daughter", List(CompletionItemTag.Deprecated)))
+      . assert(_ == ("0001", "cord", InsertTextFormat.Snippet, "(): Daughter", List(CompletionItemTag.Deprecated)))
 
       test(m"a code action keeps its command, its diagnostics and its preference"):
         val action = PayloadFixture.action
         (action.command.let(_.command), action.diagnostics.let(_.map(_.message)), action.isPreferred)
-      . assert(_ == (t"lear.banish", List(t"unkind"), true))
+      . assert(_ == ("lear.banish", List("unkind"), true))
 
       test(m"a code action's context says what was asked for, and by whom"):
         val context = PayloadFixture.context
         (context.only, context.triggerKind)
-      . assert(_ == (List(t"source.fixAll"), CodeActionTriggerKind.Automatic))
+      . assert(_ == (List("source.fixAll"), CodeActionTriggerKind.Automatic))
 
       test(m"the changes of a workspace edit are each read as what they are"):
         PayloadFixture.changes.map:
@@ -1056,42 +1056,42 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
           case DeleteFile(uri, options, _)       => t"delete:$uri:${options.let(_.recursive).or(false)}"
       . assert: changes =>
           changes == List
-            ( t"edit:file:///lear:4",
-              t"create:file:///fool:true",
-              t"rename:file:///kent:file:///caius",
-              t"delete:file:///oswald:true" )
+            ( "edit:file:///lear:4",
+              "create:file:///fool:true",
+              "rename:file:///kent:file:///caius",
+              "delete:file:///oswald:true" )
 
       test(m"a document whose version is not known is written with a null version"):
-        PayloadFixture.unversioned.s.contains("\"version\":null")
+        PayloadFixture.unversioned.contains("\"version\":null")
       . assert(_ == true)
 
       test(m"a null version is read as no version"):
         val identifier = PayloadFixture.unversionedRead
         (identifier.uri, identifier.version.absent)
-      . assert(_ == (t"file:///lear", true))
+      . assert(_ == ("file:///lear", true))
 
       test(m"an inlay hint's parts are its label on the wire"):
         val hint = PayloadFixture.hintParts
         (hint.label, hint.parts.let(_.map(_.value)), hint.parts.let(_.last.let(_.location.let(_.uri))))
-      . assert(_ == (t": Daughter", List(t": ", t"Daughter"), t"file:///lear"))
+      . assert(_ == (": Daughter", List(": ", "Daughter"), "file:///lear"))
 
       test(m"an inlay hint whose label is text has no parts"):
         val hint = PayloadFixture.hintText
         (hint.label, hint.parts.absent)
-      . assert(_ == (t": King", true))
+      . assert(_ == (": King", true))
 
       test(m"an inlay hint with no parts is written with its label as text"):
-        PayloadFixture.hintLabel.s.contains("\"label\":\": Daughter\"")
+        PayloadFixture.hintLabel.contains("\"label\":\": Daughter\"")
       . assert(_ == true)
 
       test(m"a parameter's offsets are its label on the wire"):
         PayloadFixture.parameter
-      . assert(_ == t"""{"label":[4,8]}""")
+      . assert(_ == """{"label":[4,8]}""")
 
       test(m"a parameter is read with its offsets or its text, and its documentation"):
         PayloadFixture.parameters.map: parameter =>
           (parameter.label, parameter.offsets, parameter.documentation.let(_.value))
-      . assert(_ == List((t"", (4, 8), t"the heir"), (t"realm", Unset, Unset)))
+      . assert(_ == List(("", (4, 8), "the heir"), ("realm", Unset, Unset)))
 
       test(m"signature help keeps its active parameter"):
         PayloadFixture.help.activeParameter
@@ -1101,47 +1101,47 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         PayloadFixture.targets.map:
           case Location(uri, _)                 => t"location:$uri"
           case LocationLink(uri, _, _, origin)  => t"link:$uri:${origin.present}"
-      . assert(_ == List(t"location:file:///lear", t"link:file:///fool:true"))
+      . assert(_ == List("location:file:///lear", "link:file:///fool:true"))
 
       test(m"a link's location is its target's name"):
-        LocationLink(t"file:///fool", Range(Position(0, 0), Position(9, 0)), range).location.range.start
+        LocationLink("file:///fool", Range(Position(0, 0), Position(9, 0)), range).location.range.start
       . assert(_ == Position(1, 2))
 
       test(m"a diagnostic report keeps the documents it relates"):
-        PayloadFixture.report.relatedDocuments.let(_.at(t"file:///fool").let(_.items.map(_.message)))
-      . assert(_ == List(t"unkind"))
+        PayloadFixture.report.relatedDocuments.let(_.at("file:///fool").let(_.items.map(_.message)))
+      . assert(_ == List("unkind"))
 
       test(m"each kind of inline value is read as what it is"):
         PayloadFixture.inlineValues.map:
           case InlineValueText(_, text)                         => t"text:$text"
-          case InlineValueVariableLookup(_, name, sensitive)    => t"lookup:${name.or(t"")}:$sensitive"
-          case InlineValueEvaluatableExpression(_, expression) => t"expression:${expression.or(t"")}"
-      . assert(_ == List(t"text:blow", t"lookup:winds:true", t"expression:crack(cheeks)"))
+          case InlineValueVariableLookup(_, name, sensitive)    => t"lookup:${name.or("")}:$sensitive"
+          case InlineValueEvaluatableExpression(_, expression) => t"expression:${expression.or("")}"
+      . assert(_ == List("text:blow", "lookup:winds:true", "expression:crack(cheeks)"))
 
       test(m"a definition is answered with the link its handler gave"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":21,"method":"textDocument/definition","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":2}}}"""
+          """{"jsonrpc":"2.0","id":21,"method":"textDocument/definition","params":{"textDocument":{"uri":"file:///x"},"position":{"line":0,"character":2}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let: response =>
           response.as[JsonRpc.Response].result.as[List[Target]].map:
             case link: LocationLink => (link.targetUri, link.targetSelectionRange.start.character)
             case location: Location => (location.uri, -1)
-      . check(_ == List((t"file:///x", 2)))
+      . check(_ == List(("file:///x", 2)))
 
       test(m"the workspace's diagnostics are pulled"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":22,"method":"workspace/diagnostic","params":{"identifier":"storm","previousResultIds":[{"uri":"file:///lear","value":"a"}]}}"""
+          """{"jsonrpc":"2.0","id":22,"method":"workspace/diagnostic","params":{"identifier":"storm","previousResultIds":[{"uri":"file:///lear","value":"a"}]}}"""
           . as[Json]
 
         TestServer.dispatch(request).let: response =>
           response.as[JsonRpc.Response].result.as[WorkspaceDiagnosticReport].items.map: item =>
             (item.uri, item.kind, item.resultId)
-      . check(_ == List((t"file:///lear", t"unchanged", t"storm")))
+      . check(_ == List(("file:///lear", "unchanged", "storm")))
 
       test(m"registering the workspace's diagnostics advertises them"):
         val request: Json =
-          t"""{"jsonrpc":"2.0","id":23,"method":"initialize","params":{"capabilities":{}}}"""
+          """{"jsonrpc":"2.0","id":23,"method":"initialize","params":{"capabilities":{}}}"""
           . as[Json]
 
         TestServer.dispatch(request).let: response =>
@@ -1175,7 +1175,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"the position encoding is said"):
         CapabilityFixture.initialized().positionEncoding.as[Text]
-      . check(_ == t"utf-16")
+      . check(_ == "utf-16")
 
       test(m"file operations and folders are advertised for the workspace"):
         val workspace = CapabilityFixture.read().workspace
@@ -1185,7 +1185,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
           operations.let(_.willRename).present,
           operations.let(_.didDelete).present,
           workspace.let(_.workspaceFolders).let(_.changeNotifications) )
-      . check(_ == (List(t"**/*"), true, false, true))
+      . check(_ == (List("**/*"), true, false, true))
 
       test(m"a capability sent as options is read as its options and its flag"):
         val capabilities = CapabilityFixture.read()
@@ -1199,14 +1199,14 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
       . check(_ == (true, true, TextDocumentSyncKind.Incremental, true, true, true))
 
       test(m"a capability sent as a flag is read as its flag alone"):
-        val capabilities = t"""{"renameProvider":true,"textDocumentSync":1}""".as[Json].as[ServerCapabilities]
+        val capabilities = """{"renameProvider":true,"textDocumentSync":1}""".as[Json].as[ServerCapabilities]
         (capabilities.renameProvider, capabilities.renameOptions.absent, capabilities.textDocumentSync)
       . assert(_ == (true, true, TextDocumentSyncKind.Full))
 
       test(m"a capability with no options is sent as its flag"):
         val sent: Text = ServerCapabilities(renameProvider = true, hoverProvider = true).in[Json].encode
         sent
-      . assert(_ == t"""{"hoverProvider":true,"renameProvider":true}""")
+      . assert(_ == """{"hoverProvider":true,"renameProvider":true}""")
 
       test(m"the capabilities are decided when the client's are known"):
         val capabilities = CapabilityFixture.read()
@@ -1224,24 +1224,24 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
       . check(_ == (true, true))
 
       test(m"the client's position encodings are read, and are UTF-16 if it names none"):
-        (CapabilityFixture.client.positionEncodings, ClientCapabilities(t"{}".as[Json]).positionEncodings)
-      . assert(_ == (List(t"utf-8", t"utf-16"), List(t"utf-16")))
+        (CapabilityFixture.client.positionEncodings, ClientCapabilities("{}".as[Json]).positionEncodings)
+      . assert(_ == (List("utf-8", "utf-16"), List("utf-16")))
 
       test(m"the client's markup formats are read in its order"):
         (CapabilityFixture.client.hoverFormats, CapabilityFixture.client.completionFormats.nil)
-      . assert(_ == (List(t"markdown", t"plaintext"), true))
+      . assert(_ == (List("markdown", "plaintext"), true))
 
       test(m"what the client takes is read, and what it does not say is not taken"):
         val client = CapabilityFixture.client
 
         ( client.definitionLinks,
           client.declarationLinks,
-          client.dynamic(t"textDocument.references"),
-          client.dynamic(t"textDocument.rename"),
+          client.dynamic("textDocument.references"),
+          client.dynamic("textDocument.rename"),
           client.hierarchicalSymbols,
           client.documentChanges,
           client.resourceOperations )
-      . check(_ == (true, false, true, false, false, true, List(t"create")))
+      . check(_ == (true, false, true, false, false, true, List("create")))
 
     suite(m"Requests on tasks of their own"):
       val answers: List[(Int, Text)] = ConcurrencyFixture.answers
@@ -1252,11 +1252,11 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
 
       test(m"the changes read behind a request which waits are applied"):
         answers.seek(_(0) == 2).let(_(1))
-      . assert(_ == t"3:blow, winds, and crack")
+      . assert(_ == "3:blow, winds, and crack")
 
       test(m"a handler which waits still sees the document it was asked about"):
         answers.seek(_(0) == 1).let(_(1))
-      . assert(_ == t"1:blow")
+      . assert(_ == "1:blow")
 
     suite(m"Cancellation and progress"):
       test(m"a cancelled request is answered RequestCancelled, and once"):
@@ -1273,12 +1273,12 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
       . check(_ == Nil)
 
       test(m"a handler reports progress on the token it was given"):
-        CancellationFixture.reported(t"work")
-      . check(_ == List(t"begin:Searching:0", t"end:Found"))
+        CancellationFixture.reported("work")
+      . check(_ == List("begin:Searching:0", "end:Found"))
 
       test(m"a handler sends a partial result on the token it was given"):
         CancellationFixture.partial
-      . check(_ == List(t"winds"))
+      . check(_ == List("winds"))
 
       test(m"a request which was not cancelled is answered with its result"):
         CancellationFixture.answers(2)
@@ -1288,7 +1288,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
       val traffic: List[(Text, Text)] = TrafficFixture.observed
 
       test(m"the observer sees one message in each direction"):
-        traffic.map(_(0)).join(t",")
+        traffic.map(_(0)).join(",")
       . assert(_ == "recv,send")
 
       test(m"an inbound message is observed as its body, without the framing"):
@@ -1324,7 +1324,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
       . assert(_ == -32600)
 
       test(m"nothing is read after the exit"):
-        (traffic.filter(_(0) == t"recv").size, answers.seek(_(0) == 6), drained)
+        (traffic.filter(_(0) == "recv").size, answers.seek(_(0) == 6), drained)
       . assert(_ == (7, Unset, false))
 
     suite(m"Client sessions"):
@@ -1333,11 +1333,11 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         given listener: (LoopbackFixture.Record^) = record
 
         LoopbackFixture.connect: server ?=>
-          val result = server.initialize(root = t"file:///project")
+          val result = server.initialize(root = "file:///project")
           server.initialized()
           (result.serverInfo.let(_.name), result.capabilities.hoverProvider)
 
-      . check(_ == (t"Loopback", true))
+      . check(_ == ("Loopback", true))
 
       test(m"a request round-trips through the framing and the codecs"):
         val record = LoopbackFixture.Record()
@@ -1346,10 +1346,10 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         LoopbackFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.open(t"file:///a.scala", t"scala", t"hello")
-          server.hover(t"file:///a.scala", Position(0, 0)).let(_.contents.value)
+          server.open("file:///a.scala", "scala", "hello")
+          server.hover("file:///a.scala", Position(0, 0)).let(_.contents.value)
 
-      . check(_ == t"hello")
+      . check(_ == "hello")
 
       test(m"a completion request decodes the server's list"):
         val record = LoopbackFixture.Record()
@@ -1358,8 +1358,8 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         LoopbackFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.open(t"file:///a.scala", t"scala", t"hello")
-          server.complete(t"file:///a.scala", Position(0, 0)).items.map(_.label.s)
+          server.open("file:///a.scala", "scala", "hello")
+          server.complete("file:///a.scala", Position(0, 0)).items.map(_.label)
 
       . check(_ == List("loopback"))
 
@@ -1370,12 +1370,12 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         LoopbackFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.open(t"file:///a.scala", t"scala", t"hello")
+          server.open("file:///a.scala", "scala", "hello")
           // The notification is unsolicited, so a request is used to establish that it has been
           // read: the server publishes before it answers.
-          server.hover(t"file:///a.scala", Position(0, 0))
+          server.hover("file:///a.scala", Position(0, 0))
 
-        record.notes.map(_.s)
+        record.notes
 
       . check(_ == List("diagnostics:file:///a.scala:opened"))
 
@@ -1386,7 +1386,7 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         LoopbackFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          capture[Lsp.Error](server.execute(t"test.fail")).reason
+          capture[Lsp.Error](server.execute("test.fail")).reason
 
       . check(_ == Lsp.Error.Reason.RequestFailed)
 
@@ -1398,9 +1398,9 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         LoopbackFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.execute(t"test.ask").let(_.as[Text])
+          server.execute("test.ask").let(_.as[Text])
 
-      . check(_ == t"lear's:answered raw")
+      . check(_ == "lear's:answered raw")
 
       test(m"the client is asked for a token, told of progress on it, and asked to register"):
         val record = LoopbackFixture.Record()
@@ -1409,11 +1409,11 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         LoopbackFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.execute(t"test.ask")
+          server.execute("test.ask")
 
         record.notes
 
-      . check(_ == List(t"token:build", t"progress:Building", t"register:textDocument/rename", t"refresh:diagnostic"))
+      . check(_ == List("token:build", "progress:Building", "register:textDocument/rename", "refresh:diagnostic"))
 
     suite(m"Proxying"):
       test(m"the proxy amends the capabilities the upstream server advertised"):
@@ -1421,16 +1421,16 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
           val result = server.initialize()
           (result.serverInfo.let(_.name), result.capabilities.renameProvider)
 
-      . check(_ == (t"Upstream", true))
+      . check(_ == ("Upstream", true))
 
       test(m"a registered rewriter amends the upstream response"):
         ProxyFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.open(t"file:///a.scala", t"scala", t"hello")
-          server.hover(t"file:///a.scala", Position(0, 0)).let(_.contents.value)
+          server.open("file:///a.scala", "scala", "hello")
+          server.hover("file:///a.scala", Position(0, 0)).let(_.contents.value)
 
-      . check(_ == t"[hello]")
+      . check(_ == "[hello]")
 
       test(m"a rewriter amends a notification the server sent unbidden"):
         val record = LoopbackFixture.Record()
@@ -1439,11 +1439,11 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         ProxyFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.open(t"file:///a.scala", t"scala", t"hello")
+          server.open("file:///a.scala", "scala", "hello")
           // A request establishes that the notification preceding it has been read.
-          server.hover(t"file:///a.scala", Position(0, 0))
+          server.hover("file:///a.scala", Position(0, 0))
 
-        record.notes.map(_.s)
+        record.notes
 
       . check(_ == List("diagnostics:file:///a.scala:proxied"))
 
@@ -1451,24 +1451,24 @@ object Tests extends Suite("lsp", m"Exegesis Tests") uses soundness.threads:
         ProxyFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.execute(t"proxy.now").let(_.as[Text])
+          server.execute("proxy.now").let(_.as[Text])
 
-      . check(_ == t"a.jar")
+      . check(_ == "a.jar")
 
       test(m"a proxy asks the server a question once it is initialized"):
         ProxyFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.execute(t"proxy.startup").let(_.as[Text])
+          server.execute("proxy.startup").let(_.as[Text])
 
-      . check(_ == t"a.jar")
+      . check(_ == "a.jar")
 
       test(m"an unregistered method passes through untouched"):
         ProxyFixture.connect: server ?=>
           server.initialize()
           server.initialized()
-          server.open(t"file:///a.scala", t"scala", t"hello")
-          server.complete(t"file:///a.scala", Position(0, 0)).items.map(_.label.s)
+          server.open("file:///a.scala", "scala", "hello")
+          server.complete("file:///a.scala", Position(0, 0)).items.map(_.label)
 
       . check(_ == List("upstream"))
 

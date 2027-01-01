@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 10bbb1efac16008409ceae13e18454b9
++ Out.println(prophecy.establish("Beware the ides of March"))
++ Out.println(prophecy.establish("Beware the kalends of April"))

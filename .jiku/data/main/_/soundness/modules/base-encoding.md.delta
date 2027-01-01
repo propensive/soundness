@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 03c3d5f384c61d251fab7a59dc745ba3
++ val bytes = "Hello".in[Data]
+
+@ 0 1 0 0dd062ae6276e45e0808f944c4eb3713
++ Out.println("SGVsbG8=".deserialize[Base64].utf8)
+
+@ 0 1 0 0a87743c9a8dea4b17c5aecd30c5f88e
++ "SGVsbG8!".deserialize[Base64]

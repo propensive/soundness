@@ -8,9 +8,9 @@ the indentation, and keeps a blank line as a paragraph break.
 compile
 frame
   label One long line
-  highlight t"If..mended."  one line, as long as the sentence
+  highlight "If..mended."  one line, as long as the sentence
   code
-      val closing = t"If we shadows have offended, think but this, and all is mended."
+      val closing = "If we shadows have offended, think but this, and all is mended."
 frame
   label Wrapped in the source, and not in the result
   highlight txt  line breaks and indentation are removed

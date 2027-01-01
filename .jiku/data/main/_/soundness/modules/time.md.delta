@@ -1,0 +1,65 @@
+jiku 2 release
+
+@ 0 1 0 040371aef605b51a0b8c4a2582b569b6
++ val parsed = "2011-12-13".as[Date]
+
+@ 0 1 0 1737ef3f69f380110876a7bd7ef49305
++ "2011-02-30".as[Date]
+
+@ 0 1 0 045c73051896dadd10b804c077bbb363
++ val decoded = "2024-01-15T14:30:59".as[Timestamp]
+
+@ 0 1 0 1833ce12c638240f1cdfb2c0f5fa594c
++ Out.println(Month("Jan").inspect)
+
+@ 0 1 0 061662943a964747090ddc9fa9b1618d
++ Out.println("2024".as[Year].inspect)
+
+@ 0 1 0 039bb3da7689b0af019829c84824e5bd
++ val fromText = "P1Y2M3DT4H5M6S".as[Timespan]
+
+@ 0 1 0 1401c3328f50191412895c7487e7efd8
++ Out.println("1.5h".as[Duration].value.inspect)
+
+@ 0 1 0 18800d271b6cc07a175ac1d14c0e1676
++ "soon".as[Duration]
+
+@ 0 2 0 1c39e22b84da03e503c2d2430056c507
++     ( Holiday(2025-Dec-25, "Christmas Day"),
++       Holiday(2025-Dec-26, "Boxing Day") ))
+
+@ 0 1 0 19b1eb89555bcef015d17ce761226433
++ Out.println(Period(2024-Jan-1, 2024-Jan-5).by(1*Day).map(_.show).to[List].join(", "))
+
+@ 0 1 0 160d1995096a8d7b194e6a51a4d0d5b9
++ Out.println(Period(2024-Jan-1, 2030-Jan-1).by(1*Day).keep(3).map(_.show).to[List].join(", "))
+
+@ 0 1 0 0b360960aef96b10017c2530949868ec
++ val summer = "2024-07-15T12:00:00Z".as[Instant over Unix]
+
+@ 0 1 0 10b0bcd5b1cdf9291210347f94093403
++   val eras = List(Era(4520, "LMT", until = Until(1601)), Era(3600, "IT/IST", List(forward, back)))
+
+@ 0 1 0 01268e75235cd4771f8a7bea2bffc386
++   Zone("Illyria/Orsino", eras)
+
+@ 0 1 0 1d0f0849d5c96f7817e6cfee938b6868
++ Out.println(Timezone("Asia/Kolkata").zone.at(0L).abbreviation)
+
+@ 0 1 0 14fd058e8f8e63ff0ae2b1e17be012d8
++ val source = "Zone Illyria/Viola 2:00 - VT\nLink Illyria/Viola Illyria/Cesario\n"
+
+@ 0 1 0 0e549fdcec7a8de30a2f3f9ec831770d
++   Out.println(Timezone("Illyria/Cesario").zone.at(0L).abbreviation)
+
+@ 0 1 0 16c310f3c8dc80b105c6987b3c3d707c
++   Out.println(Timezone("Europe/Berlin").zone.at(0L).abbreviation)
+
+@ 0 1 0 0fe9002cbf5553da1d2205312b97b1e9
++ def dates(chain: Chain[Date]): Text = chain.map(_.show).to[List].join(", ")
+
+@ 0 1 0 1c94b5e66066c87a1cbb2820fbaf1027
++ val lastFridays: Chain[Date] = Rrule.parse("FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1).occurrences
+
+@ 0 1 0 09728e6f12930ed504cc4fb1161b25d0
++ val instant = "2017-06-15T00:00:00Z".as[Instant over Unix]

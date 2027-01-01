@@ -20,20 +20,20 @@ detail
     import soundness.*
     import strategies.throwUnsafely
 
-    val colors = Map(t"sky" -> t"blue", t"grass" -> t"green")
+    val colors = Map("sky" -> "blue", "grass" -> "green")
 
     object AssistantTools extends Mcp.Server():
       class Session() extends Mcp.Session
       def initialize(): Session = new Session()
 
-      def name: Text = t"assistant-tools"
-      def description: Text = t"Utilities for the assistant"
+      def name: Text = "assistant-tools"
+      def description: Text = "Utilities for the assistant"
       def version: Semver = v"1.0.0"
       def prompts: List[Mcp.Prompt] = Nil
 
       @tool
       @about("Look up the color of a named thing")
-      def color(name: Text): Text = colors.at(name).or(t"unknown")
+      def color(name: Text): Text = colors.at(name).or("unknown")
     ```
 
     The server is mounted in an HTTP handler by calling `AssistantTools.serve`, which answers
@@ -89,16 +89,16 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
       object Pyrus extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"Pyrus"
-        def description: Text = t"A simple server"
+        def name: Text = "Pyrus"
+        def description: Text = "A simple server"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 
         @tool
-        def color(name: Text): Text = t"purple"
+        def color(name: Text): Text = "purple"
 
       val spec = summon[Pyrus.type is Mcp.Specification]
-      spec.tools().map(_.name)   // List(t"color")
+      spec.tools().map(_.name)   // List("color")
       ```
 
       The content-block vocabulary (`TextContent`, `ImageContent`, `AudioContent`,
@@ -153,7 +153,7 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
     entry .encodable   writes the id as a JSON string or number, by which it holds
     entry .decodable   reads a JSON number as an `Int` and any other value as `Text`
     entry .inspectable   renders the id showing which side of the union it came from
-        `TextInt(id:42)` for an integer and `TextInt(id:t"abc")` for text. Needed because the
+        `TextInt(id:42)` for an integer and `TextInt(id:"abc")` for text. Needed because the
         structural derivation has no instance for a `Text | Int` field and would fall back to
         `toString`.
     entry #id   the identifier, as `Text` or `Int`
@@ -376,7 +376,7 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
         ```scala
         import soundness.*
 
-        Mcp.CallTool(List(Mcp.TextContent(t"boom")), isError = true)
+        Mcp.CallTool(List(Mcp.TextContent("boom")), isError = true)
         ```
     entry #content   the result as content blocks, for the model to read
     entry #structuredContent   the result as JSON matching the tool's output schema, if given
@@ -549,16 +549,16 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
         object Pyrus extends Mcp.Server():
           class Session() extends Mcp.Session
           def initialize(): Session = new Session()
-          def name: Text = t"Pyrus"
-          def description: Text = t"A simple server"
+          def name: Text = "Pyrus"
+          def description: Text = "A simple server"
           def version: Semver = v"1.0.0"
           def prompts: List[Mcp.Prompt] = Nil
 
           @tool
-          def greet(name: Text, greeting: Optional[Text]): Text = t"${greeting.or(t"Hello")}, $name"
+          def greet(name: Text, greeting: Optional[Text]): Text = t"${greeting.or("Hello")}, $name"
 
-        val interface = Mcp.Interface(t"session-1", Pyrus)
-        interface.`tools/call`(t"greet", t"""{"name": "Hamlet"}""".read[Json], Unset).structuredContent
+        val interface = Mcp.Interface("session-1", Pyrus)
+        interface.`tools/call`("greet", t"""{"name": "Hamlet"}""".read[Json], Unset).structuredContent
         // {"result": "Hello, Hamlet"}
         ```
 
@@ -592,8 +592,8 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
         object Deployer extends Mcp.Server():
           class Session() extends Mcp.Session
           def initialize(): Session = new Session()
-          def name: Text = t"deployer"
-          def description: Text = t"Deploys the application"
+          def name: Text = "deployer"
+          def description: Text = "Deploys the application"
           def version: Semver = v"1.0.0"
           def prompts: List[Mcp.Prompt] = Nil
 
@@ -601,7 +601,7 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
           def deploy(target: Text)(using client: Mcp.Client): Text =
             client.log(t"Preparing deployment to $target")
             case class Confirmation(proceed: Boolean)
-            client.elicit[Confirmation](t"Deploy to production?")
+            client.elicit[Confirmation]("Deploy to production?")
             t"deployed to $target"
         ```
 
@@ -636,8 +636,8 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
         object Pyrus extends Mcp.Server():
           class Session() extends Mcp.Session
           def initialize(): Session = new Session()
-          def name: Text = t"Pyrus"
-          def description: Text = t"A simple server"
+          def name: Text = "Pyrus"
+          def description: Text = "A simple server"
           def version: Semver = v"1.0.0"
           def prompts: List[Mcp.Prompt] = Nil
 
@@ -645,10 +645,10 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
           @about("Greets someone")
           def greet(@about("whom to greet") name: Text, greeting: Optional[Text], punctuation: Text = "!")
           :   Text =
-            t"${greeting.or(t"Hello")}, $name$punctuation"
+            t"${greeting.or("Hello")}, $name$punctuation"
 
         val spec = summon[Pyrus.type is Mcp.Specification]
-        spec.tools().head.inputSchema   // required: List(t"name"); `greeting` and `punctuation` optional
+        spec.tools().head.inputSchema   // required: List("name"); `greeting` and `punctuation` optional
         ```
 
         What the macro requires of a method, each a compile error when missing: a `@tool`
@@ -702,8 +702,8 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
               object Library extends Mcp.Server():
                 class Session() extends Mcp.Session
                 def initialize(): Session = new Session()
-                def name: Text = t"library"
-                def description: Text = t"The Globe's library"
+                def name: Text = "library"
+                def description: Text = "The Globe's library"
                 def version: Semver = v"1.0.0"
                 def prompts: List[Mcp.Prompt] = Nil
         frame
@@ -715,14 +715,14 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
               object Library extends Mcp.Server():
                 class Session() extends Mcp.Session
                 def initialize(): Session = new Session()
-                def name: Text = t"library"
-                def description: Text = t"The Globe's library"
+                def name: Text = "library"
+                def description: Text = "The Globe's library"
                 def version: Semver = v"1.0.0"
                 def prompts: List[Mcp.Prompt] = Nil
 
                 @tool
                 @about("Find books by an author")
-                def byAuthor(author: Text): List[Text] = List(t"Hamlet")
+                def byAuthor(author: Text): List[Text] = List("Hamlet")
         frame
           label An optional and a defaulted parameter are not required
           code
@@ -732,8 +732,8 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
               object Library extends Mcp.Server():
                 class Session() extends Mcp.Session
                 def initialize(): Session = new Session()
-                def name: Text = t"library"
-                def description: Text = t"The Globe's library"
+                def name: Text = "library"
+                def description: Text = "The Globe's library"
                 def version: Semver = v"1.0.0"
                 def prompts: List[Mcp.Prompt] = Nil
 
@@ -741,7 +741,7 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
                 @about("Find books by an author")
                 def byAuthor(@about("the author's surname") author: Text, genre: Optional[Text], limit: Int = 10)
                 :   List[Text] =
-                  List(t"Hamlet")
+                  List("Hamlet")
         frame
           label A resource, served at a URI with a MIME type
           code
@@ -751,8 +751,8 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
               object Library extends Mcp.Server():
                 class Session() extends Mcp.Session
                 def initialize(): Session = new Session()
-                def name: Text = t"library"
-                def description: Text = t"The Globe's library"
+                def name: Text = "library"
+                def description: Text = "The Globe's library"
                 def version: Semver = v"1.0.0"
                 def prompts: List[Mcp.Prompt] = Nil
 
@@ -760,11 +760,11 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
                 @about("Find books by an author")
                 def byAuthor(@about("the author's surname") author: Text, genre: Optional[Text], limit: Int = 10)
                 :   List[Text] =
-                  List(t"Hamlet")
+                  List("Hamlet")
 
-                @resource("library://rules", mimeType = t"text/markdown")
+                @resource("library://rules", mimeType = "text/markdown")
                 @about("The lending rules")
-                def rules: Text = t"# Rules\n\nReturn books within three weeks."
+                def rules: Text = "# Rules\n\nReturn books within three weeks."
         frame
           label A prompt, and a tool which talks back to the client
           code
@@ -774,8 +774,8 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
               object Library extends Mcp.Server():
                 class Session() extends Mcp.Session
                 def initialize(): Session = new Session()
-                def name: Text = t"library"
-                def description: Text = t"The Globe's library"
+                def name: Text = "library"
+                def description: Text = "The Globe's library"
                 def version: Semver = v"1.0.0"
                 def prompts: List[Mcp.Prompt] = Nil
 
@@ -783,11 +783,11 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
                 @about("Find books by an author")
                 def byAuthor(@about("the author's surname") author: Text, genre: Optional[Text], limit: Int = 10)
                 :   List[Text] =
-                  List(t"Hamlet")
+                  List("Hamlet")
 
-                @resource("library://rules", mimeType = t"text/markdown")
+                @resource("library://rules", mimeType = "text/markdown")
                 @about("The lending rules")
-                def rules: Text = t"# Rules\n\nReturn books within three weeks."
+                def rules: Text = "# Rules\n\nReturn books within three weeks."
 
                 @prompt
                 def recommend(topic: Text): List[Discourse] =
@@ -813,8 +813,8 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
         def serve(): Unit = supervise:
           SocketServer(8080).handle:
             request.path match
-              case % /: t"mcp" => Library.serve
-              case _           => Http.Response(Http.NotFound)(t"Not found")
+              case % /: "mcp" => Library.serve
+              case _           => Http.Response(Http.NotFound)("Not found")
         ```
 
         A subclass's own member named `terminate` taking one `Text` collides with
@@ -910,7 +910,7 @@ entry .Content   the content-block vocabulary MCP and the Agent Client Protocol 
       import strategies.throwUnsafely
       import synesthesia.Content
 
-      val block: Content.ContentBlock = Content.TextContent(t"Hello")
+      val block: Content.ContentBlock = Content.TextContent("Hello")
       block.in[Json].show                         // {"type": "text", "text": "Hello"}
       t"""{"type": "image", "data": "iVBORw0…", "mimeType": "image/png"}""".read[Json].as[Content.ContentBlock]
       ```
@@ -982,14 +982,14 @@ entry .Content   the content-block vocabulary MCP and the Agent Client Protocol 
         import synesthesia.Content
 
         val blocks: List[Content.ContentBlock] =
-          List(Content.TextContent(t"Hello"), Content.ResourceLink(t"readme", t"docs://readme"))
+          List(Content.TextContent("Hello"), Content.ResourceLink("readme", "docs://readme"))
 
         blocks.map:
           case Content.TextContent(text, _)      => t"text: $text"
           case Content.ImageContent(_, mime, _, _) => t"image of $mime"
           case Content.AudioContent(_, mime, _)  => t"audio of $mime"
           case Content.ResourceLink(name, uri, _, _, _, _, _, _, _) => t"link to $uri"
-          case Content.EmbeddedResource(_, _, _) => t"an embedded resource"
+          case Content.EmbeddedResource(_, _, _) => "an embedded resource"
         ```
     entry .encodable   writes a block with its `type` discriminator
     entry .decodable   reads a block by its `type`, raising `Json.Error` for an unknown one
@@ -1045,8 +1045,8 @@ entry .about   the `@about("…")` annotation: the description of a tool, resour
     object Greeter extends Mcp.Server():
       class Session() extends Mcp.Session
       def initialize(): Session = new Session()
-      def name: Text = t"greeter"
-      def description: Text = t"Greets people"
+      def name: Text = "greeter"
+      def description: Text = "Greets people"
       def version: Semver = v"1.0.0"
       def prompts: List[Mcp.Prompt] = Nil
 
@@ -1072,14 +1072,14 @@ entry .tool   the `@tool` annotation: a method is a tool the client may call
     object Runs extends Mcp.Server():
       class Session() extends Mcp.Session
       def initialize(): Session = new Session()
-      def name: Text = t"runs"
-      def description: Text = t"Lists runs"
+      def name: Text = "runs"
+      def description: Text = "Lists runs"
       def version: Semver = v"1.0.0"
       def prompts: List[Mcp.Prompt] = Nil
 
       @tool
-      @about(t"Lists recent runs")
-      def runs(@about(t"only runs in this workspace") workspace: Optional[Text], limit: Int = 20)
+      @about("Lists recent runs")
+      def runs(@about("only runs in this workspace") workspace: Optional[Text], limit: Int = 20)
       :   List[Text] =
         Nil
     ```
@@ -1103,14 +1103,14 @@ entry .resource   the `@resource("uri")` annotation: a method's result is served
     object Documentation extends Mcp.Server():
       class Session() extends Mcp.Session
       def initialize(): Session = new Session()
-      def name: Text = t"documentation"
-      def description: Text = t"The project's documentation"
+      def name: Text = "documentation"
+      def description: Text = "The project's documentation"
       def version: Semver = v"1.0.0"
       def prompts: List[Mcp.Prompt] = Nil
 
-      @resource("docs://readme", mimeType = t"text/markdown")
+      @resource("docs://readme", mimeType = "text/markdown")
       @about("The project readme")
-      def readme: Text = t"# Readme\n\nStart with `make build`."
+      def readme: Text = "# Readme\n\nStart with `make build`."
     ```
 
     A method with parameters is a compile error, _MCP resource methods cannot have any
@@ -1129,8 +1129,8 @@ entry .prompt   the `@prompt` annotation: a method returns a conversation templa
     object Reviews extends Mcp.Server():
       class Session() extends Mcp.Session
       def initialize(): Session = new Session()
-      def name: Text = t"reviews"
-      def description: Text = t"Review prompts"
+      def name: Text = "reviews"
+      def description: Text = "Review prompts"
       def version: Semver = v"1.0.0"
       def prompts: List[Mcp.Prompt] = Nil
 
@@ -1157,8 +1157,8 @@ entry .ui   the `@ui("uri")` annotation: names the resource which is a tool's us
     object App extends Mcp.Server():
       class Session() extends Mcp.Session
       def initialize(): Session = new Session()
-      def name: Text = t"app"
-      def description: Text = t"An MCP app"
+      def name: Text = "app"
+      def description: Text = "An MCP app"
       def version: Semver = v"1.0.0"
       def prompts: List[Mcp.Prompt] = Nil
 
@@ -1187,7 +1187,7 @@ entry .Discourse   one message of a prompt's conversation: from the human or fro
 
   entry .Human   a prompt message from the user
       `Human(message)`, as `human"…"` makes it. It inspects structurally, as
-      `Human(message:t"hello")`.
+      `Human(message:"hello")`.
   entry .Agent   a prompt message from the assistant
       `Agent(message)`, as `agent"…"` makes it.
 
@@ -1199,8 +1199,8 @@ entry .human   the `human"…"` interpolator: a `Human` message, with substituti
     ```scala
     import soundness.*
 
-    val topic = t"parser"
-    human"Please review the $topic."   // Discourse.Human(t"Please review the parser.")
+    val topic = "parser"
+    human"Please review the $topic."   // Discourse.Human("Please review the parser.")
     ```
 
 entry .agent   the `agent"…"` interpolator: an `Agent` message, with substitutions shown as text

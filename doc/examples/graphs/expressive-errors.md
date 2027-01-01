@@ -11,8 +11,8 @@ frame
   code
       def after(plot: Dag[Text], scene: Text): Text =
         recover:
-          case Dag.Error(_) => t"unknown"
-        . protect(plot.reachable(scene).join(t", "))
+          case Dag.Error(_) => "unknown"
+        . protect(plot.reachable(scene).join(", "))
 frame
   label The node which was missing
   highlight NodeMissing(name)  the reason, and what it holds
@@ -21,8 +21,8 @@ frame
         recover:
           case Dag.Error(reason) => reason match
             case Dag.Error.Reason.NodeMissing(name) => t"there is no scene called $name"
-            case Dag.Error.Reason.Cyclic            => t"the plot goes round in a circle"
-        . protect(plot.reachable(scene).join(t", "))
+            case Dag.Error.Reason.Cyclic            => "the plot goes round in a circle"
+        . protect(plot.reachable(scene).join(", "))
 ##
 ```
 
@@ -31,10 +31,10 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-val plot = unsafely(Dag(t"duel" -> t"play", t"play" -> t"ghost"))
+val plot = unsafely(Dag("duel" -> "play", "play" -> "ghost"))
 
-Out.println(after(plot, t"duel"))
-Out.println(after(plot, t"shipwreck"))
+Out.println(after(plot, "duel"))
+Out.println(after(plot, "shipwreck"))
 ```
 
 [Ordering and reachability](../../soundness/modules/graphs.md#ordering-and-reachability) shows

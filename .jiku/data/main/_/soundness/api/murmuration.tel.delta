@@ -1,0 +1,86 @@
+jiku 2 release
+
+@ 0 1 0 1f41e4b7f38ec3c80be56d3090332f6f
++     val ages = Map("Romeo" -> 16, "Juliet" -> 13)
+
+@ 0 3 0 0756eccaf30209d50a3e525c755ab8f7
++     ages.map(_ + 1)                       // Map("Romeo" -> 17, "Juliet" -> 14): values mapped, keys kept
++     ages.remap { (name, age) => name }    // List("Romeo", "Juliet")
++     "hello".filter(_ != 'l')             // "heo"
+
+@ 0 2 0 115a8886b71344e6189a5620cd3575ac
++       Bag(List("a", "b")).count(_ == "a")   // 1
++       Bag(List("a", "b")).to[Set]            // Set("a", "b")
+
+@ 1 0 0 1178afeae76bdfcc1b4e48ad6262f564
++   entry .string   a `String`, as its characters
+
+@ 0 2 0 1c2348bf66a031cc076a7f99011b65b8
++       Map(1 -> "a").remap { (key, value) => (key + 1, value) }   // Map(2 -> "a")
++       Map(1 -> "a").remap { (key, value) => key }                // List(1)
+
+@ 0 1 0 0e1dc7b3cc72b16511d1c52a8ddf8fbd
++       "hello".filter(_ != 'l')                                   // "heo"
+
+@ 1 0 0 15bc4f98ef862ce20e52109dae8fb67b
++   entry .string   a `String` rebuilt from characters is a `String` (stable)
+
+@ 0 2 0 0b4f13c2aecd644d0e846f51514b2c5e
++       Map("a" -> 1, "b" -> 2).map(_*10)      // Map("a" -> 10, "b" -> 20)
++       Map("a" -> 1).remap { (k, v) => (k, v + 1) }   // Map("a" -> 2): the pairwise form
+
+@ 0 2 0 195fe9c7d1c38a71091901d8c7567993
++       val pairs = List("a" -> 1, "b" -> 2)
++       pairs.to[Map]                  // Map("a" -> 1, "b" -> 2)
+
+@ 0 1 0 12bdc99007053e6c1f3500ae40fffcfb
++       "abc".to[List]                // List('a', 'b', 'c')
+
+@ 1 0 0 19f1c656afcd264c0522c1f1e53865f3
++   entry .string   a `Traversable` of characters to the `String` they spell
+
+@ 0 1 0 1ea74b66349540190d293ea71bf2de38
++     tuple to a case class: `("Hamlet", 30).to[Person]`, through `Mirror.ProductOf`. Transparent,
+
+@ 0 2 0 0e3e4725518a24da1d1b3d452a2015a9
++     "hello".to[Set]                 // Set('h', 'e', 'l', 'o')
++     List(1 -> "a").to[Map]          // Map(1 -> "a")
+
+@ 0 2 0 09af4465261cae810ad5f1b93cecc3cc
++       Set("a", "b").has("c")  // false
++       "hello".has('e')          // true
+
+@ 1 0 0 043ba1b0c941c6da1d97fcf7c454bab8
++   entry .string   a `String` is `Inclusive by Char`
+
+@ 0 2 0 0c82996f2472423d0bdf1cfa59aa6ea3
++       val ages = Map("Romeo" -> 16, "Juliet" -> 13)
++       ages.keys     // Set("Romeo", "Juliet")
+
+@ 0 1 0 035b86af272009890495558b55e7517e
++       "stressed".reverse     // "desserts"
+
+@ 1 0 0 1f8a84f982948ec606e49d3c7bd01d38
++   entry .string   a `String` reverses to a `String`, keeping surrogate pairs intact
+
+@ 0 1 0 17ccf2e82fa2503a032e6d50dc3d22db
++               List((1, "a"), (0, "b"), (1, "c")).order(_(0))   // List((0, "b"), (1, "a"), (1, "c")): ties keep their order
+
+@ 0 1 0 0fbdd19014e5080b0837b34431942400
++     (rudiments). `List(1, 2, 3).has(2)`, `Set("a").has("b")`, `"hello".has('e')`.
+
+@ 0 1 0 1aee958ce2b24ae91577dbffe3481763
++     Map("a" -> 1, "b" -> 2).map(_*10)    // Map("a" -> 10, "b" -> 20)
+
+@ 0 2 0 1190619bc3762607176eb30e5d2761e1
++     Map("a" -> 1).remap { (key, value) => (key, value + 1) }   // Map("a" -> 2)
++     Map("a" -> 1).remap { (key, value) => key }                // List("a")
+
+@ 0 1 0 129656c27c21e2c7080bc3722b4a46d0
++     `"hello".starts("he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
+
+@ 0 1 0 025283c17016625c08c2cce16d5996a8
++     `"hello".ends("lo")` is `true`. On a textual value it is compared on the plain text, and
+
+@ 0 1 0 1fd6be93613f174f00ef6f5b4af27479
++     `Reshapable.Stable`. `List(1, 2, 3).zip(List("a"))` is `List((1, "a"))`. Pairing with

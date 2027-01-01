@@ -13,9 +13,9 @@ frame
       val winner = supervise:
         val tortoise = async:
           snooze(5.0*Second)
-          t"tortoise"
+          "tortoise"
 
-        val hare = async(t"hare")
+        val hare = async("hare")
         List(tortoise, hare)
 frame
   label The first of them
@@ -26,9 +26,9 @@ frame
       val winner = supervise:
         val tortoise = async:
           snooze(5.0*Second)
-          t"tortoise"
+          "tortoise"
 
-        val hare = async(t"hare")
+        val hare = async("hare")
         List(tortoise, hare).race()
 ##
 ```

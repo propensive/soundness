@@ -15,13 +15,13 @@ frame
       object Almanac extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"almanac"
-        def description: Text = t"The plays and their casts"
+        def name: Text = "almanac"
+        def description: Text = "The plays and their casts"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 
         @tool
-        @about(t"Count the acts of a play")
+        @about("Count the acts of a play")
         def acts(play: Text): Int = 5
 frame
   label The same method, as an ability of a model
@@ -34,14 +34,14 @@ frame
       object Almanac extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"almanac"
-        def description: Text = t"The plays and their casts"
+        def name: Text = "almanac"
+        def description: Text = "The plays and their casts"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 
         @tool
         @ability
-        @about(t"Count the acts of a play")
+        @about("Count the acts of a play")
         def acts(play: Text): Int = 5
 
       val toolkit: Toolkit = Toolkit(Almanac)

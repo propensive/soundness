@@ -35,9 +35,7 @@ package jacinta
 import scala.language.dynamics
 import scala.language.experimental.pureFunctions
 
-import anticipation.*
 import contextual.*
-import gossamer.*
 import prepositional.*
 import vacuous.*
 import wisteria.*
@@ -51,7 +49,7 @@ extension (inline context: StringContext)
 
 package formatting:
   given indentedJsonFormatting: Json.Formatting =
-    Json.Formatting(t"  ", trailingNewline = false)
+    Json.Formatting("  ", trailingNewline = false)
 
   given compactJsonFormatting: Json.Formatting = Json.Formatting(Unset, trailingNewline = false)
 

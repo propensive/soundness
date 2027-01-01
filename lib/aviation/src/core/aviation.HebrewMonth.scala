@@ -33,7 +33,6 @@
 package aviation
 
 import anticipation.*
-import gossamer.*
 import prepositional.*
 import spectacular.*
 import symbolism.*
@@ -43,7 +42,7 @@ import symbolism.*
 // and `AdarSheni` follows it. A distinct `MonthRadix`.
 object HebrewMonth extends MonthRadix:
   given showable: HebrewMonth is Showable =
-    case AdarSheni => t"Adar II"
+    case AdarSheni => "Adar II"
     case month     => month.identifier
 
   given multiply: Int is Multiplicable by this.type to (Timespan of this.type) =

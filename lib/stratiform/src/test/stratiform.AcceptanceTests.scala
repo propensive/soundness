@@ -53,16 +53,16 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
     try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
   private def resourceText(name: String): Text =
-    Text(String(Array.unsafeJvm(resource(name)), "UTF-8").trim.nn)
+    Text(Primitive.trim(String(Array.unsafeJvm(resource(name)), "UTF-8")))
 
   private def hexBytes(hex: String): Seq[Byte] =
     val array = new scala.Array[Byte](hex.length/2)
     array.indices.foreach: i =>
-      array(i) = java.lang.Integer.parseInt(hex.substring(i*2, i*2 + 2), 16).toByte
+      array(i) = java.lang.Integer.parseInt(Primitive.substring(hex, i*2, i*2 + 2), 16).toByte
     array.toSeq
 
   private def hex(data: Data): String =
-    data.map { byte => f"${byte & 0xff}%02x".tt }.join.s
+    data.map { byte => f"${byte & 0xff}%02x" }.join
 
   private def bytes(values: Int*): Data =
     values.map(_.toByte).to[Array]
@@ -78,13 +78,13 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
     "ed8e981cd770b7d75067e05dfd87d8b5c37e97763872febf513c125ab1a8b245"
 
   // The pragma line of a text-form acceptance.
-  private val header: Text = t"tel 1.0 specification.tel/acceptance:1.0.0\n\n"
+  private val header: Text = "tel 1.0 specification.tel/acceptance:1.0.0\n\n"
 
   def run(): Unit =
     suite(m"The built-in acceptance schema"):
       test(m"acceptance.tel encodes to the 453-byte reference document root"):
         val encoded = schemaElement.bintel(Tels.Axiom.tels)
-        (encoded.length, encoded.stdlib == hexBytes(resourceText("acceptance.bintel.hex").s))
+        (encoded.length, encoded.stdlib == hexBytes(resourceText("acceptance.bintel.hex")))
       . assert(_ == (453, true))
 
       test(m"acceptance.tel matches the pinned BLAKE3-256 value hash"):
@@ -105,20 +105,20 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
 
       test(m"the axiom validates as a schema"):
         Tels.Validation.validate(Tels.Axiom.acceptance).name
-      . assert(_ == t"acceptance")
+      . assert(_ == "acceptance")
 
     suite(m"Resolution (§8.2 step 1)"):
       test(m"the pinned coordinate resolves to the built-in schema"):
         val pragma = Tel.Pragma((1, 0), Tel.Pragma.Reference.acceptance, List(), Unset, Unset)
         val resolved = SchemaResolver.resolve(pragma)
         (resolved.step, resolved.schema.name)
-      . assert(_ == (Tels.Resolution.Step.Builtin, t"acceptance"))
+      . assert(_ == (Tels.Resolution.Step.Builtin, "acceptance"))
 
       test(m"the coordinate without a version pin resolves too"):
-        val reference = Tel.Pragma.Reference(t"specification.tel", t"acceptance", Unset)
+        val reference = Tel.Pragma.Reference("specification.tel", "acceptance", Unset)
         val pragma = Tel.Pragma((1, 0), reference, List(), Unset, Unset)
         SchemaResolver.resolve(pragma).schema.name
-      . assert(_ == t"acceptance")
+      . assert(_ == "acceptance")
 
       test(m"the pinned signature resolves to the built-in schema"):
         val pragma = Tel.Pragma((1, 0), Unset, List(), Tel.Acceptance.signature, Unset)
@@ -128,7 +128,7 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
 
       test(m"another version pin is not the built-in schema"):
         val selector = Tel.Pragma.Reference.Selector.Version(2, 0, 0)
-        val reference = Tel.Pragma.Reference(t"specification.tel", t"acceptance", selector)
+        val reference = Tel.Pragma.Reference("specification.tel", "acceptance", selector)
         val pragma = Tel.Pragma((1, 0), reference, List(), Unset, Unset)
         capture[Tels.Resolution.Error](SchemaResolver.resolve(pragma)).reason match
           case Tels.Resolution.Error.Reason.Unresolved(_, _) => true
@@ -138,30 +138,30 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
       test(m"tels still resolves through the built-in table"):
         val pragma = Tel.Pragma((1, 0), Tel.Pragma.Reference.tels, List(), Unset, Unset)
         SchemaResolver.resolve(pragma).schema.name
-      . assert(_ == t"tels")
+      . assert(_ == "tels")
 
     suite(m"The base-256 and schema-signature codecs"):
       test(m"base-256 encodes a text to the bytes it spells"):
-        Tel.Codec.base256.encode(t"ḀḁЂ") match
+        Tel.Codec.base256.encode("ḀḁЂ") match
           case Tel.Codec.Encoded.Bytes(data) => data.stdlib
           case _                             => Seq()
       . assert(_ == Seq[Byte](0, 1, 2))
 
       test(m"base-256 accepts the empty string"):
-        Tel.Codec.base256.encode(t"") match
+        Tel.Codec.base256.encode("") match
           case Tel.Codec.Encoded.Bytes(data) => data.length
           case _                             => -1
       . assert(_ == 0)
 
       test(m"base-256 rejects a character outside the alphabet"):
-        Tel.Codec.base256.encode(t"self-contained") match
+        Tel.Codec.base256.encode("self-contained") match
           case Tel.Codec.Encoded.Invalid(_) => true
           case _                            => false
       . assert(identity)
 
       test(m"base-256 decodes bytes to their text"):
         Tel.Codec.base256.decode(bytes(0, 1, 2))
-      . assert(_ == Tel.Codec.Decoded.Value(t"ḀḁЂ"))
+      . assert(_ == Tel.Codec.Decoded.Value("ḀḁЂ"))
 
       test(m"schema-signature accepts the pinned signature"):
         Tel.Codec.schemaSignature.encode(Tel.Acceptance.signature) match
@@ -170,7 +170,7 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
       . assert(_ == 33)
 
       test(m"schema-signature rejects a 34-byte value"):
-        Tel.Codec.schemaSignature.encode(Tel.Acceptance.signature+t"Ḁ") match
+        Tel.Codec.schemaSignature.encode(Tel.Acceptance.signature+"Ḁ") match
           case Tel.Codec.Encoded.Invalid(_) => true
           case _                            => false
       . assert(identity)
@@ -182,7 +182,7 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
       . assert(identity)
 
       test(m"schema-signature rejects a character outside the alphabet"):
-        Tel.Codec.schemaSignature.encode(t"self-contained") match
+        Tel.Codec.schemaSignature.encode("self-contained") match
           case Tel.Codec.Encoded.Invalid(_) => true
           case _                            => false
       . assert(identity)
@@ -199,17 +199,17 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
 
       test(m"the builtins bind both names and nothing else"):
         val bindings = Tel.Codec.Bindings.builtins
-        ( bindings(t"base-256").present,
-          bindings(t"schema-signature").present,
-          bindings(t"decimal-varint").present )
+        ( bindings("base-256").present,
+          bindings("schema-signature").present,
+          bindings("decimal-varint").present )
       . assert(_ == (true, true, false))
 
       test(m"orElse consults the second binding after the first"):
         val second: Tel.Codec.Bindings = name =>
-          if name == t"decimal-varint" then Tel.Codec.base256 else Unset
+          if name == "decimal-varint" then Tel.Codec.base256 else Unset
 
         val bindings = Tel.Codec.Bindings.none.orElse(second)
-        (bindings(t"decimal-varint").present, bindings(t"base-256").present)
+        (bindings("decimal-varint").present, bindings("base-256").present)
       . assert(_ == (true, false))
 
     suite(m"Reading and writing the worked request"):
@@ -260,11 +260,11 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
       . assert(_ == parsed)
 
       test(m"the text form names the pinned coordinate and writes one line per alternative"):
-        parsed.encode.cut(t"\n").filter(!_.s.isEmpty).map: line =>
-          line.cut(t" ") match
+        parsed.encode.cut("\n").filter(!Primitive.isEmpty(_)).map: line =>
+          line.cut(" ") match
             case first :: _ => first
-            case _          => t""
-      . assert(_ == List(t"tel", t"accept", t"accept"))
+            case _          => ""
+      . assert(_ == List("tel", "accept", "accept"))
 
       test(m"the framed form carries the built-in schema's signature"):
         Base256.encode(Bintel.unframe(parsed.framed).signature)
@@ -284,7 +284,7 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
           t"${header}accept ${Tel.Acceptance.signature}\n  component ḀḁЂЃ\n  component ĄąĆć\n"
 
         text.as[Tel.Acceptance].alternatives.head.let(_.components.map(_.text))
-      . assert(_ == List(t"ḀḁЂЃ", t"ĄąĆć"))
+      . assert(_ == List("ḀḁЂЃ", "ĄąĆć"))
 
     suite(m"Rejections"):
       test(m"a malformed signature is E312"):
@@ -328,7 +328,7 @@ object AcceptanceTests extends Suite("tel-acceptance", m"Stratiform acceptance t
       . assert(identity)
 
       test(m"BASE-256 text outside the alphabet is a Base256.Error"):
-        capture[Base256.Error](Tel.Acceptance(t"not base-256")).reason match
+        capture[Base256.Error](Tel.Acceptance("not base-256")).reason match
           case Base256.Error.Reason.NotInAlphabet(_) => true
       . assert(identity)
 

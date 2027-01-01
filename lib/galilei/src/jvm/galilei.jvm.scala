@@ -48,7 +48,7 @@ import vacuous.*
 // through `galilei.javaPath` is the deliberate step it should be.
 extension [plane: Filesystem](path: Path on plane)
   @unexported
-  def javaPath: jnf.Path = jnf.Path.of(Path.encodable.encode(path).s).nn
+  def javaPath: jnf.Path = jnf.Path.of(Path.encodable.encode(path)).nn
 
   @unexported
   def javaFile: ji.File = javaPath.toFile.nn

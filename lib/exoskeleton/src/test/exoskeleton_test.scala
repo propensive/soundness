@@ -43,7 +43,7 @@ import soundness.sortingAlgorithms.timsort
 given testClassloader: Classloader = Classloader[Tests.type]
 // The JVM's environment, with `XEK` naming the builder this checkout pins: under fume, the suite
 // runs in a daemon whose environment is sanitized and whose working directory is `/`.
-given testEnvironment: Environment = Enclave.environment(Workspace.xek.tt)
+given testEnvironment: Environment = Enclave.environment(Workspace.xek)
 import systems.javaBaseSystem
 import temporaryDirectories.systemTemporaryDirectory
 import workingDirectories.javaBaseWorkingDirectory
@@ -61,14 +61,14 @@ import filesystemBackends.javaBaseFilesystem
 // Statuses must be declared at the top level: capture checking rejects
 // `value.type <: value.type | other.type` for singletons of method-local definitions
 // (soundness#1811), which would stop the union of statuses from forming.
-object CannotConnect extends Status(1, t"the server could not be reached")
-object BadConfig extends Status(2, t"the configuration file was invalid")
+object CannotConnect extends Status(1, "the server could not be reached")
+object BadConfig extends Status(2, "the configuration file was invalid")
 
 object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
   def run(): Unit =
     supervise:
       val greeting: Text = "hello"
-      Enclave(t"abcd").dispatch:
+      Enclave("abcd").dispatch:
         ' {
             import executives.completionsExecutive
             import interpreters.posixInterpreter
@@ -95,10 +95,10 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
                 case Beta() :: _  => execute(Exit.Ok)
 
                 case Gamma() :: _ =>
-                  given Hue is Discoverable = (_, _) => List(Suggestion(t"red"), Suggestion(t"green"), Suggestion(t"blue"))
+                  given Hue is Discoverable = (_, _) => List(Suggestion("red"), Suggestion("green"), Suggestion("blue"))
                   given Hue is Interpretable =
                     case argument :: Nil => Hue(argument())
-                    case _               => Hue(t"unknown")
+                    case _               => Hue("unknown")
 
                   Flag[Hue]("colors", repeatable = true, aliases = List('c'), description = "multiple reds, greens or blues")()
                   execute(Exit.Ok)
@@ -106,17 +106,17 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
                 case Distribution() :: distribution =>
                   distribution match
                     case RedHat() :: _ =>
-                      Flag("one", description = t"there is only one")()
+                      Flag("one", description = "there is only one")()
                       execute(Exit.Ok)
                     case Ubuntu() :: _ =>
-                      Flag("one", description = t"the first one")()
-                      Flag("two", description = t"the second one")()
+                      Flag("one", description = "the first one")()
+                      Flag("two", description = "the second one")()
                       execute(Exit.Ok)
                     case Gentoo() :: _ =>
-                      given Hue is Discoverable = (_, _) => List(Suggestion(t"red"), Suggestion(t"green"), Suggestion(t"blue"))
+                      given Hue is Discoverable = (_, _) => List(Suggestion("red"), Suggestion("green"), Suggestion("blue"))
                       given Hue is Interpretable =
                         case argument :: Nil => Hue(argument())
-                        case _               => Hue(t"unknown")
+                        case _               => Hue("unknown")
 
                       Flag[Hue]("color", aliases = List('f'), description = "red, green or blue")()
                       execute(Exit.Ok)
@@ -124,18 +124,18 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
                     case _             => execute(Exit.Ok)
 
                 case Tree() :: _ =>
-                  given Segment is Discoverable = (_, _) => List(Suggestion(t"src/", incomplete = true))
+                  given Segment is Discoverable = (_, _) => List(Suggestion("src/", incomplete = true))
                   given Segment is Interpretable =
                     case argument :: Nil => Segment(argument())
-                    case _               => Segment(t"")
+                    case _               => Segment("")
 
-                  given Node is Discoverable = (_, _) => List(Suggestion(t"key.", incomplete = true))
+                  given Node is Discoverable = (_, _) => List(Suggestion("key.", incomplete = true))
                   given Node is Interpretable =
                     case argument :: Nil => Node(argument())
-                    case _               => Node(t"")
+                    case _               => Node("")
 
-                  Flag[Segment]("at", description = t"path segment")()
-                  Flag[Node]("node", description = t"node prefix")()
+                  Flag[Segment]("at", description = "path segment")()
+                  Flag[Node]("node", description = "node prefix")()
                   execute(Exit.Ok)
 
                 case Files() :: rest =>
@@ -155,219 +155,219 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       . sandbox:
           // Warmup runs to avoid timing issues in CI. A missing shell binary on the host
           // should not abort the suite — individual tests will surface a `Pane.Error`.
-          safely(Bash.pane()(Pane.completions(t"")))
-          safely(Zsh.pane()(Pane.completions(t"")))
-          safely(Fish.pane(width = 120)(Pane.completions(t"")))
-          safely(Powershell.pane()(Pane.completions(t"")))
+          safely(Bash.pane()(Pane.completions("")))
+          safely(Zsh.pane()(Pane.completions("")))
+          safely(Fish.pane(width = 120)(Pane.completions("")))
+          safely(Powershell.pane()(Pane.completions("")))
 
           test(m"Test subcommands on bash"):
-            Bash.pane()(Pane.completions(t""))
-          . check(_ == t"alpha         beta          distribution")
+            Bash.pane()(Pane.completions(""))
+          . check(_ == "alpha         beta          distribution")
 
           test(m"Test subcommands on zsh"):
-            Zsh.pane()(Pane.completions(t""))
-          . check(_ == t"alpha          -- a command to run\nbeta           -- another command to run\ndistribution   -- a different command to run")
+            Zsh.pane()(Pane.completions(""))
+          . check(_ == "alpha          -- a command to run\nbeta           -- another command to run\ndistribution   -- a different command to run")
 
           test(m"Test subcommands on fish"):
-            Fish.pane(width = 120)(Pane.completions(t""))
-          . check(_ == t"alpha  (a command to run)  beta  (another command to run)  distribution  (a different command to run)")
+            Fish.pane(width = 120)(Pane.completions(""))
+          . check(_ == "alpha  (a command to run)  beta  (another command to run)  distribution  (a different command to run)")
 
           test(m"Test subcommands with spaces on bash"):
-            Bash.pane()(Pane.completions(t"distribution "))
-          . check(_ == t"gentoo   red hat  ubuntu")
+            Bash.pane()(Pane.completions("distribution "))
+          . check(_ == "gentoo   red hat  ubuntu")
 
           test(m"Test subcommands with spaces on zsh"):
-            Zsh.pane()(Pane.completions(t"distribution "))
-          . check(_ == t"gentoo    -- Gentoo Linux\nred hat   -- Red Hat Linux\nubuntu    -- Ubuntu")
+            Zsh.pane()(Pane.completions("distribution "))
+          . check(_ == "gentoo    -- Gentoo Linux\nred hat   -- Red Hat Linux\nubuntu    -- Ubuntu")
 
           test(m"Test subcommands with spaces on fish"):
-            Fish.pane(width = 120)(Pane.completions(t"distribution "))
-          . check(_ == t"gentoo  (Gentoo Linux)  red hat  (Red Hat Linux)  ubuntu  (Ubuntu)")
+            Fish.pane(width = 120)(Pane.completions("distribution "))
+          . check(_ == "gentoo  (Gentoo Linux)  red hat  (Red Hat Linux)  ubuntu  (Ubuntu)")
 
           test(m"Test subcommands on powershell"):
-            Powershell.pane()(Pane.completions(t""))
-          . check(_ == t"alpha  (a command to run)  beta  (another command to run)  distribution  (a different command to run)")
+            Powershell.pane()(Pane.completions(""))
+          . check(_ == "alpha  (a command to run)  beta  (another command to run)  distribution  (a different command to run)")
 
           test(m"Test subcommands with spaces on powershell"):
-            Powershell.pane()(Pane.completions(t"distribution "))
-          . check(_ == t"gentoo  (Gentoo Linux)  red hat  (Red Hat Linux)  ubuntu  (Ubuntu)")
+            Powershell.pane()(Pane.completions("distribution "))
+          . check(_ == "gentoo  (Gentoo Linux)  red hat  (Red Hat Linux)  ubuntu  (Ubuntu)")
 
           test(m"Test flags on bash"):
-            Bash.pane()(Pane.completions(t"distribution ubuntu "))
-          . check(_ == t"--one  --two")
+            Bash.pane()(Pane.completions("distribution ubuntu "))
+          . check(_ == "--one  --two")
 
           test(m"Test flags on fish"):
-            Fish.pane(width = 120)(Pane.completions(t"distribution ubuntu "))
-          . check(_ == t"--one  (the first one)  --two  (the second one)")
+            Fish.pane(width = 120)(Pane.completions("distribution ubuntu "))
+          . check(_ == "--one  (the first one)  --two  (the second one)")
 
           test(m"Test flags on powershell"):
-            Powershell.pane()(Pane.completions(t"distribution ubuntu "))
-          . check(_ == t"--one  (the first one)  --two  (the second one)")
+            Powershell.pane()(Pane.completions("distribution ubuntu "))
+          . check(_ == "--one  (the first one)  --two  (the second one)")
 
           test(m"Autocomplete progress for flag in Fish"):
-            Fish.pane(width = 120)(Pane.progress(t"distribution ubuntu "))
-          . check(_ == t"distribution ubuntu --^")
+            Fish.pane(width = 120)(Pane.progress("distribution ubuntu "))
+          . check(_ == "distribution ubuntu --^")
 
           test(m"Autocomplete progress for flag in Bash"):
-            Bash.pane()(Pane.progress(t"distribution ubuntu "))
-          . check(_ == t"distribution ubuntu --^")
+            Bash.pane()(Pane.progress("distribution ubuntu "))
+          . check(_ == "distribution ubuntu --^")
 
           test(m"Autocomplete progress for flag in Zsh"):
-            Zsh.pane()(Pane.progress(t"distribution ubuntu "))
-          . check(_ == t"distribution ubuntu --^")
+            Zsh.pane()(Pane.progress("distribution ubuntu "))
+          . check(_ == "distribution ubuntu --^")
 
           test(m"Autocomplete progress for flag in Powershell"):
-            Powershell.pane()(Pane.progress(t"distribution ubuntu "))
-          . check(_ == t"distribution ubuntu --^")
+            Powershell.pane()(Pane.progress("distribution ubuntu "))
+          . check(_ == "distribution ubuntu --^")
 
           test(m"Test flags on zsh"):
-            Zsh.pane()(Pane.completions(t"distribution ubuntu --"))
-          . check(_ == t"--one   -- the first one\n--two   -- the second one")
+            Zsh.pane()(Pane.completions("distribution ubuntu --"))
+          . check(_ == "--one   -- the first one\n--two   -- the second one")
 
           test(m"Test capture 1"):
             summon[Enclave.Tool].completions:
-              Zsh.pane()(Pane.completions(t"distribution ubuntu "))
+              Zsh.pane()(Pane.completions("distribution ubuntu "))
 
           . check()
 
           test(m"Test capture 2"):
-            Zsh.pane()(Pane.completions(t"distribution "))
+            Zsh.pane()(Pane.completions("distribution "))
 
           . check()
 
           test(m"flag parameter on zsh"):
-            Zsh.pane()(Pane.completions(t"distribution gentoo --color "))
-          . check(_ == t"blue   green  red")
+            Zsh.pane()(Pane.completions("distribution gentoo --color "))
+          . check(_ == "blue   green  red")
 
           test(m"flag parameter on bash"):
-            Bash.pane()(Pane.completions(t"distribution gentoo --color "))
-          . check(_ == t"blue   green  red")
+            Bash.pane()(Pane.completions("distribution gentoo --color "))
+          . check(_ == "blue   green  red")
 
           test(m"flag parameter on fish"):
-            Fish.pane()(Pane.completions(t"distribution gentoo --color "))
-          . check(_ == t"blue  green  red")
+            Fish.pane()(Pane.completions("distribution gentoo --color "))
+          . check(_ == "blue  green  red")
 
           test(m"flag parameter on zsh is not repeatable"):
-            Zsh.pane()(Pane.progress(t"distribution gentoo --color red "))
-          . check(_ == t"distribution gentoo --color red ^")
+            Zsh.pane()(Pane.progress("distribution gentoo --color red "))
+          . check(_ == "distribution gentoo --color red ^")
 
           test(m"flag parameter on bash is not repeatable"):
-            Bash.pane()(Pane.progress(t"distribution gentoo --color red "))
-          . check(_ == t"distribution gentoo --color red ^")
+            Bash.pane()(Pane.progress("distribution gentoo --color red "))
+          . check(_ == "distribution gentoo --color red ^")
 
           test(m"flag parameter on fish is not repeatable"):
-            Fish.pane()(Pane.progress(t"distribution gentoo --color red "))
-          . check(_ == t"distribution gentoo --color red ^")
+            Fish.pane()(Pane.progress("distribution gentoo --color red "))
+          . check(_ == "distribution gentoo --color red ^")
 
           test(m"repeatable flag parameter on zsh is repeatable"):
-            Zsh.pane()(Pane.progress(t"gamma --colors red "))
-          . check(_ == t"gamma --colors red --colors ^")
+            Zsh.pane()(Pane.progress("gamma --colors red "))
+          . check(_ == "gamma --colors red --colors ^")
 
           test(m"repeatable flag parameter on bash is repeatable"):
-            Bash.pane()(Pane.progress(t"gamma --colors red "))
-          . check(_ == t"gamma --colors red -^")
+            Bash.pane()(Pane.progress("gamma --colors red "))
+          . check(_ == "gamma --colors red -^")
 
           test(m"repeatable flag parameter on fish is repeatable"):
-            Fish.pane()(Pane.progress(t"gamma --colors red "))
-          . check(_ == t"gamma --colors red -^")
+            Fish.pane()(Pane.progress("gamma --colors red "))
+          . check(_ == "gamma --colors red -^")
 
           test(m"flag parameter with `=` on zsh"):
-            Zsh.pane()(Pane.completions(t"distribution gentoo --color="))
-          . check(_ == t"blue   green  red")
+            Zsh.pane()(Pane.completions("distribution gentoo --color="))
+          . check(_ == "blue   green  red")
 
           test(m"flag parameter with `=` on bash"):
-            Bash.pane()(Pane.completions(t"distribution gentoo --color="))
-          . check(_ == t"blue   green  red")
+            Bash.pane()(Pane.completions("distribution gentoo --color="))
+          . check(_ == "blue   green  red")
 
           test(m"flag parameter with `=` on fish"):
-            Fish.pane()(Pane.completions(t"distribution gentoo --color="))
-          . check(_ == t"--color=blue  --color=green  --color=red")
+            Fish.pane()(Pane.completions("distribution gentoo --color="))
+          . check(_ == "--color=blue  --color=green  --color=red")
 
           test(m"completion of flag parameter with `=` on zsh"):
-            Zsh.pane()(Pane.progress(t"distribution gentoo --color=b"))
-          . check(_ == t"distribution gentoo --color=blue ^")
+            Zsh.pane()(Pane.progress("distribution gentoo --color=b"))
+          . check(_ == "distribution gentoo --color=blue ^")
 
           test(m"completion of flag parameter with `=` on bash"):
-            Bash.pane()(Pane.progress(t"distribution gentoo --color=b"))
-          . check(_ == t"distribution gentoo --color=blue ^")
+            Bash.pane()(Pane.progress("distribution gentoo --color=b"))
+          . check(_ == "distribution gentoo --color=blue ^")
 
           test(m"completion of flag parameter with `=` on fish"):
-            Fish.pane()(Pane.progress(t"distribution gentoo --color=b"))
-          . check(_ == t"distribution gentoo --color=blue ^")
+            Fish.pane()(Pane.progress("distribution gentoo --color=b"))
+          . check(_ == "distribution gentoo --color=blue ^")
 
           test(m"short flag options on zsh"):
-            Zsh.pane()(Pane.progress(t"distribution gentoo -"))
-          . check(_ == t"distribution gentoo -f ^")
+            Zsh.pane()(Pane.progress("distribution gentoo -"))
+          . check(_ == "distribution gentoo -f ^")
 
           test(m"short flag options on fish"):
-            Fish.pane()(Pane.completions(t"distribution gentoo -"))
-          . check(_ == t"-f  --color  (red, green or blue)")
+            Fish.pane()(Pane.completions("distribution gentoo -"))
+          . check(_ == "-f  --color  (red, green or blue)")
 
           test(m"short flag options on bash"):
-            Bash.pane()(Pane.completions(t"distribution gentoo -"))
-          . check(_ == t"--color  -f")
+            Bash.pane()(Pane.completions("distribution gentoo -"))
+          . check(_ == "--color  -f")
 
           test(m"flag options on zsh"):
-            Zsh.pane()(Pane.progress(t"distribution gentoo --"))
-          . check(_ == t"distribution gentoo --color ^")
+            Zsh.pane()(Pane.progress("distribution gentoo --"))
+          . check(_ == "distribution gentoo --color ^")
 
           test(m"flag options on fish"):
-            Fish.pane()(Pane.progress(t"distribution gentoo --"))
-          . check(_ == t"distribution gentoo --color ^")
+            Fish.pane()(Pane.progress("distribution gentoo --"))
+          . check(_ == "distribution gentoo --color ^")
 
           test(m"flag options on bash"):
-            Bash.pane()(Pane.progress(t"distribution gentoo --"))
-          . check(_ == t"distribution gentoo --color ^")
+            Bash.pane()(Pane.progress("distribution gentoo --"))
+          . check(_ == "distribution gentoo --color ^")
 
           test(m"completion of short flag parameter on zsh"):
-            Zsh.pane()(Pane.progress(t"distribution gentoo -fb"))
-          . check(_ == t"distribution gentoo -fblue ^")
+            Zsh.pane()(Pane.progress("distribution gentoo -fb"))
+          . check(_ == "distribution gentoo -fblue ^")
 
           test(m"completion of short flag parameter on bash"):
-            Bash.pane()(Pane.progress(t"distribution gentoo -fb"))
-          . check(_ == t"distribution gentoo -fblue ^")
+            Bash.pane()(Pane.progress("distribution gentoo -fb"))
+          . check(_ == "distribution gentoo -fblue ^")
 
           test(m"completion of short flag parameter on fish"):
-            Fish.pane()(Pane.progress(t"distribution gentoo -fb"))
-          . check(_ == t"distribution gentoo -fblue ^")
+            Fish.pane()(Pane.progress("distribution gentoo -fb"))
+          . check(_ == "distribution gentoo -fblue ^")
 
           test(m"flag parameter on powershell"):
-            Powershell.pane()(Pane.completions(t"distribution gentoo --color "))
-          . check(_ == t"red  green  blue")
+            Powershell.pane()(Pane.completions("distribution gentoo --color "))
+          . check(_ == "red  green  blue")
 
           test(m"flag parameter on powershell is not repeatable"):
-            Powershell.pane()(Pane.progress(t"distribution gentoo --color red "))
-          . check(_ == t"distribution gentoo --color red ^")
+            Powershell.pane()(Pane.progress("distribution gentoo --color red "))
+          . check(_ == "distribution gentoo --color red ^")
 
           test(m"repeatable flag parameter on powershell is repeatable"):
-            Powershell.pane()(Pane.progress(t"gamma --colors red "))
-          . check(_ == t"gamma --colors red -^")
+            Powershell.pane()(Pane.progress("gamma --colors red "))
+          . check(_ == "gamma --colors red -^")
 
           test(m"flag parameter with `=` on powershell"):
-            Powershell.pane()(Pane.completions(t"distribution gentoo --color="))
-          . check(_ == t"--color=red  --color=green  --color=blue")
+            Powershell.pane()(Pane.completions("distribution gentoo --color="))
+          . check(_ == "--color=red  --color=green  --color=blue")
 
           test(m"completion of flag parameter with `=` on powershell"):
-            Powershell.pane()(Pane.progress(t"distribution gentoo --color=b"))
-          . check(_ == t"distribution gentoo --color=blue ^")
+            Powershell.pane()(Pane.progress("distribution gentoo --color=b"))
+          . check(_ == "distribution gentoo --color=blue ^")
 
           test(m"short flag options on powershell"):
-            Powershell.pane()(Pane.completions(t"distribution gentoo -"))
-          . check(_ == t"--color  (red, green or blue)  -f  (red, green or blue)")
+            Powershell.pane()(Pane.completions("distribution gentoo -"))
+          . check(_ == "--color  (red, green or blue)  -f  (red, green or blue)")
 
           test(m"flag options on powershell"):
-            Powershell.pane()(Pane.progress(t"distribution gentoo --"))
-          . check(_ == t"distribution gentoo --color ^")
+            Powershell.pane()(Pane.progress("distribution gentoo --"))
+          . check(_ == "distribution gentoo --color ^")
 
           test(m"completion of short flag parameter on powershell"):
-            Powershell.pane()(Pane.progress(t"distribution gentoo -fb"))
-          . check(_ == t"distribution gentoo -fblue ^")
+            Powershell.pane()(Pane.progress("distribution gentoo -fb"))
+          . check(_ == "distribution gentoo -fblue ^")
 
           suite(m"Admin commands"):
             val tool = summon[Enclave.Tool].path
@@ -410,15 +410,15 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
 
             test(m"completion with bash args returns alpha"):
               sh"$tool '{completions}' bash 1 0 /dev/null -- abcd ''".exec[Text]()
-            .check(_.contains(t"alpha"))
+            .check(_.contains("alpha"))
 
             test(m"completion with zsh args returns alpha"):
               sh"$tool '{completions}' zsh 2 0 /dev/null -- abcd ''".exec[Text]()
-            .check(_.contains(t"alpha"))
+            .check(_.contains("alpha"))
 
             test(m"completion with fish args returns alpha"):
               sh"$tool '{completions}' fish 1 0 /dev/null -- abcd ''".exec[Text]()
-            .check(_.contains(t"alpha"))
+            .check(_.contains("alpha"))
 
             // Regression check for #1086 / #1116: mid-word completion in fish. Position
             // arguments match what fish 4.6 actually sends: `count (commandline --tokenize
@@ -426,7 +426,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             // not counted) and `commandline -C -t` returns 1 (non-zero indicates mid-word).
             test(m"fish mid-word completion suggests focused subcommand"):
               sh"$tool '{completions}' fish 2 1 /dev/null -- abcd distribution g".exec[Text]()
-            .check(_.contains(t"gentoo"))
+            .check(_.contains("gentoo"))
 
             // #1086 rendered `Suggestion.incomplete` on fish as a trailing-space twin of
             // every candidate, forcing fish's LCP no-trailing-space behaviour; #1783 showed
@@ -435,13 +435,13 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             // appear exactly once...
             test(m"fish slash-terminated incomplete suggestion is not duplicated"):
               sh"$tool '{completions}' fish 3 0 /dev/null -- abcd tree --at ".exec[Text]()
-            . check(_.cut(t"\n").count(_.starts(t"src/")) == 1)
+            . check(_.cut("\n").count(_.starts("src/")) == 1)
 
             // ...and the twin survives only where fish needs it: a sole incomplete
             // candidate with no slash of its own.
             test(m"fish sole non-slash incomplete suggestion keeps its LCP twin"):
               sh"$tool '{completions}' fish 3 0 /dev/null -- abcd tree --node ".exec[Text]()
-            .check(_.cut(t"\n").count(_.starts(t"key.")) == 2)
+            .check(_.cut("\n").count(_.starts("key.")) == 2)
 
             // Regression check for #1109: with focus0 = 0 and position0 = 0 the
             // completions executive previously hit a `.get` on an empty Option in
@@ -465,9 +465,9 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             val fixture: Path on Linux = unsafely:
               val dir: Path on Linux = temporaryDirectory[Path on Linux]/t"exoskeleton-${Uuid()(using capricious.Random.global)}"
               dir.create[Directory]()
-              (dir/t"one.txt").create[File]()
-              (dir/t"two.txt").create[File]()
-              (dir/t"src").create[Directory]()
+              (dir/"one.txt").create[File]()
+              (dir/"two.txt").create[File]()
+              (dir/"src").create[Directory]()
               dir
 
             given WorkingDirectory = () => fixture.encode
@@ -477,38 +477,38 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             // in the menu, and selecting the twin inserts a stray trailing space.
             test(m"fish lists a file candidate exactly once"):
               sh"$tool '{completions}' fish 3 0 /dev/null -- abcd files verify ''".exec[Text]()
-            . check(_.cut(t"\n").count(_.starts(t"one.txt")) == 1)
+            . check(_.cut("\n").count(_.starts("one.txt")) == 1)
 
             test(m"fish lists a directory candidate exactly once"):
               sh"$tool '{completions}' fish 3 0 /dev/null -- abcd files verify ''".exec[Text]()
-            . check(_.cut(t"\n").count(_.starts(t"src/")) == 1)
+            . check(_.cut("\n").count(_.starts("src/")) == 1)
 
             test(m"powershell lists a file candidate exactly once"):
-              val line = t"abcd files verify "
+              val line = "abcd files verify "
               sh"$tool '{completions}' powershell ${line.length} 0 '' -- $line".exec[Text]()
-            . check(_.cut(t"\n").count(_.starts(t"one.txt")) == 1)
+            . check(_.cut("\n").count(_.starts("one.txt")) == 1)
 
             // Issue #1783, `incomplete` too broad: `Pathname` marks every candidate that
             // differs from the argument as incomplete, so even plain files get zsh's
             // suffix-suppressing `compadd` twin; only directories should.
             test(m"zsh emits no suffix-suppressing twin for a plain file"):
               sh"$tool '{completions}' zsh 4 0 /dev/null -- abcd files verify ''".exec[Text]()
-            . check(_.cut(t"\n").count(_.contains(t"one.txt")) == 1)
+            . check(_.cut("\n").count(_.contains("one.txt")) == 1)
 
             test(m"zsh still emits the suffix-suppressing twin for a directory"):
               sh"$tool '{completions}' zsh 4 0 /dev/null -- abcd files verify ''".exec[Text]()
-            . check(_.cut(t"\n").count(_.contains(t"src/")) == 2)
+            . check(_.cut("\n").count(_.contains("src/")) == 2)
 
             // Issue #1782: `Pathname` discards the `prior` suggestions, so a subcommand and
             // a path matched against the same argument should offer the union, but the
             // extractor evaluated last erases the other's suggestions.
             test(m"subcommands and paths at one position combine on fish"):
               sh"$tool '{completions}' fish 2 0 /dev/null -- abcd files ''".exec[Text]()
-            .assert { out => out.contains(t"verify") && out.contains(t"one.txt") }
+            .assert { out => out.contains("verify") && out.contains("one.txt") }
 
             test(m"subcommands and paths at one position combine on bash"):
               sh"$tool '{completions}' bash 2 0 /dev/null -- abcd files ''".exec[Text]()
-            .assert { out => out.contains(t"verify") && out.contains(t"one.txt") }
+            .assert { out => out.contains("verify") && out.contains("one.txt") }
 
             // Issue #1807: a leading `~` was resolved as an ordinary relative name, so it
             // named a nonexistent `~` entry in the working directory instead of the home
@@ -524,18 +524,18 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             test(m"tilde completions list the home directory and keep the tilde"):
               sh"$tool '{completions}' fish 3 0 /dev/null -- abcd files verify '~/'".exec[Text]()
             .assert: output =>
-                val lines = output.cut(t"\n").filter(!_.nil)
-                !lines.nil && lines.all(_.starts(t"~/"))
+                val lines = output.cut("\n").filter(!_.nil)
+                !lines.nil && lines.all(_.starts("~/"))
 
             test(m"subcommands and paths at one position combine on zsh"):
               sh"$tool '{completions}' zsh 3 0 /dev/null -- abcd files ''".exec[Text]()
-            .assert { out => out.contains(t"verify") && out.contains(t"one.txt") }
+            .assert { out => out.contains("verify") && out.contains("one.txt") }
 
             // Issue #1782, worst case: a partial word matching no file must still offer the
             // subcommand it matches, not an empty list.
             test(m"a partial word matching no file still offers the subcommand"):
               sh"$tool '{completions}' fish 2 3 /dev/null -- abcd files ver".exec[Text]()
-            . check(_.contains(t"verify"))
+            . check(_.contains("verify"))
 
             // Issue #1086 guard, end-to-end: a unique directory candidate must complete
             // progressively — inserted without a trailing space, not advancing to the next
@@ -544,15 +544,15 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
               Fish.pane():
                 Pane.enter(t"cd ${fixture.encode}")
                 Pane.enter('\r')
-                Pane.progress(t"files verify sr")
-            .check(_ == t"files verify src/^")
+                Pane.progress("files verify sr")
+            .check(_ == "files verify src/^")
 
             test(m"fish menu shows each path entry once"):
               Fish.pane(width = 120):
                 Pane.enter(t"cd ${fixture.encode}")
                 Pane.enter('\r')
-                Pane.completions(t"files verify ")
-            .check { out => out.cut(t"one.txt").size == 2 && out.cut(t"src/").size == 2 }
+                Pane.completions("files verify ")
+            .check { out => out.cut("one.txt").size == 2 && out.cut("src/").size == 2 }
 
           // yossarian, which renders the panes on a pseudo-terminal the tests above use, checked
           // against tmux, an independent terminal emulator: each scenario is typed into a pane of
@@ -574,42 +574,42 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
               . check(_ == false)
             else
               List(Shell.Bash, Shell.Zsh, Shell.Fish, Shell.Powershell).each: shell =>
-                List(t"", t"distribution ", t"distribution gentoo -").each: keys =>
+                List("", "distribution ", "distribution gentoo -").each: keys =>
                   // Both screens when they differ, so that a failure shows what each showed.
-                  val name = Universal.toString(shell).tt
+                  val name = Universal.toString(shell)
 
                   test(m"$name renders the completions of $keys as tmux does"):
                     val pane = shell.pane(width = 120)(screen(keys))
                     val tmux = shell.tmux(width = 120)(screen(keys))
-                    if pane == tmux then t"" else t"pane:\n$pane\ntmux:\n$tmux"
-                  . check(_ == t"")
+                    if pane == tmux then "" else t"pane:\n$pane\ntmux:\n$tmux"
+                  . check(_ == "")
 
       object HelpApp:
         import interpreters.posixInterpreter
         import stdios.muteStdio
 
-        val admin = CommandGroup(t"Admin commands", t"Commands for user administration.")
+        val admin = CommandGroup("Admin commands", "Commands for user administration.")
 
         class Delay(text: Text)
 
         given Delay is Interpretable:
-          override def placeholder: Optional[Text] = t"seconds"
+          override def placeholder: Optional[Text] = "seconds"
 
           def interpret(arguments: List[Argument]): Optional[Delay] = arguments match
             case argument :: _ => Delay(argument())
             case _             => Unset
 
-        val Alpha = Subcommand(t"alpha", e"a command to run")
-        val Beta = Subcommand(t"beta", e"another command to run")
-        val Gamma = Subcommand(t"gamma", e"a hidden command", hidden = true)
-        val Distribution = Subcommand(t"distribution", e"a different command to run")
-        val Ubuntu = Subcommand(t"ubuntu", e"Ubuntu")
-        val RedHat = Subcommand(t"red hat", e"Red Hat Linux")
-        val UserAdd = Subcommand(t"useradd", e"add a user account", group = admin)
-        val UserDel = Subcommand(t"userdel", e"remove a user account", group = admin)
+        val Alpha = Subcommand("alpha", e"a command to run")
+        val Beta = Subcommand("beta", e"another command to run")
+        val Gamma = Subcommand("gamma", e"a hidden command", hidden = true)
+        val Distribution = Subcommand("distribution", e"a different command to run")
+        val Ubuntu = Subcommand("ubuntu", e"Ubuntu")
+        val RedHat = Subcommand("red hat", e"Red Hat Linux")
+        val UserAdd = Subcommand("useradd", e"add a user account", group = admin)
+        val UserDel = Subcommand("userdel", e"remove a user account", group = admin)
 
         def app(using cli: Cli): Execution =
-          Flag(t"verbose", description = t"verbose output")()
+          Flag("verbose", description = "verbose output")()
 
           arguments match
             case Alpha() :: _ => execute(Exit.Ok)
@@ -618,42 +618,42 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
 
             case Distribution() :: rest => rest match
               case Ubuntu() :: _ =>
-                Flag(t"one", description = t"the first one")()
-                Flag(t"two", description = t"the second one")()
+                Flag("one", description = "the first one")()
+                Flag("two", description = "the second one")()
                 execute(Exit.Ok)
 
               case RedHat() :: _ =>
-                Flag(t"only", description = t"there is only one")()
+                Flag("only", description = "there is only one")()
                 execute(Exit.Ok)
 
               case _ => execute(Exit.Ok)
 
             case UserAdd() :: _ =>
-              Flag(t"home", description = t"specify the home directory")()
-              Flag(t"groups", repeatable = true, description = t"add the user to a group")()
-              Flag(t"force", description = t"do not ask for confirmation")()
+              Flag("home", description = "specify the home directory")()
+              Flag("groups", repeatable = true, description = "add the user to a group")()
+              Flag("force", description = "do not ask for confirmation")()
 
               // Read outside the `execute` block, so a help-tree probe observes it.
-              val config = cli.environment.variable(t"MYTOOL_CONFIG")
+              val config = cli.environment.variable("MYTOOL_CONFIG")
 
               execute:
                 if config.absent then CannotConnect else BadConfig
 
             case UserDel() :: _ =>
-              Flag(t"force", description = t"do not ask for confirmation")()
-              Flag[Delay](t"wait", description = t"delay the deletion")()
-              cli.environment.variable(t"MYTOOL_HOME")
+              Flag("force", description = "do not ask for confirmation")()
+              Flag[Delay]("wait", description = "delay the deletion")()
+              cli.environment.variable("MYTOOL_HOME")
               execute(CannotConnect)
 
             case _ => execute(Exit.Fail(1))
 
         lazy val tree: Help =
           helpTree
-           (t"mytool",
+           ("mytool",
             summon[Environment],
             summon[WorkingDirectory],
             summon[Stdio],
-            Login(t"tester", Unset))
+            Login("tester", Unset))
            (app)
 
         // Run the application for real (in invocation mode, not completion mode) and return the
@@ -666,7 +666,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
                summon[WorkingDirectory],
                summon[Stdio],
                true,
-               Login(t"tester", Unset))
+               Login("tester", Unset))
 
           app(using invocation)
           invocation
@@ -675,7 +675,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
         Cli.prepare()
 
         val clients: List[Thread] = (0 until 8).to(List).map: index =>
-          val runnable: Runnable = () => (0 until 500).each { _ => Cli.log(t"Enter Puck") }
+          val runnable: Runnable = () => (0 until 500).each { _ => Cli.log("Enter Puck") }
           Thread(runnable).tap(_.start())
 
         clients.each(_.join())
@@ -685,74 +685,74 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
 
       test(m"Help root lists visible subcommands"):
         HelpApp.tree.subcommands.map(_.command)
-      . check(_ == List(t"alpha", t"beta", t"distribution", t"useradd", t"userdel"))
+      . check(_ == List("alpha", "beta", "distribution", "useradd", "userdel"))
 
       test(m"Flags checked before subcommand dispatch are global root parameters"):
         HelpApp.tree.parameters
-      . check(_ == List(Help.Param(t"--verbose", Nil, t"verbose output", false, true, t"value")))
+      . check(_ == List(Help.Param("--verbose", Nil, "verbose output", false, true, "value")))
 
       test(m"Operand placeholders are derived from the operand type"):
         HelpApp.tree.subcommands
-         .filter(_.command == t"userdel").bind(_.parameters)
-         .filter(_.name == t"--wait").map(_.operand)
-      . check(_ == List(t"seconds"))
+         .filter(_.command == "userdel").bind(_.parameters)
+         .filter(_.name == "--wait").map(_.operand)
+      . check(_ == List("seconds"))
 
       test(m"Global flags are not repeated in subcommand nodes"):
-        HelpApp.tree.subcommands.bind(_.parameters).map(_.name).has(t"--verbose")
+        HelpApp.tree.subcommands.bind(_.parameters).map(_.name).has("--verbose")
       . check(_ == false)
 
       test(m"Subcommands carry their command group"):
-        HelpApp.tree.subcommands.filter(_.command == t"useradd").map(_.group)
+        HelpApp.tree.subcommands.filter(_.command == "useradd").map(_.group)
       . check(_ == List(HelpApp.admin))
 
       test(m"Help excludes hidden subcommands"):
-        HelpApp.tree.subcommands.map(_.command).has(t"gamma")
+        HelpApp.tree.subcommands.map(_.command).has("gamma")
       . check(_ == false)
 
       test(m"Help descends into nested subcommands"):
-        HelpApp.tree.subcommands.filter(_.command == t"distribution").bind: distribution =>
+        HelpApp.tree.subcommands.filter(_.command == "distribution").bind: distribution =>
           distribution.subcommands.map(_.command)
-      . check(_ == List(t"red hat", t"ubuntu"))
+      . check(_ == List("red hat", "ubuntu"))
 
       test(m"Help captures a leaf subcommand's flags"):
         HelpApp.tree.subcommands
-         .filter(_.command == t"distribution").bind(_.subcommands)
-         .filter(_.command == t"ubuntu").bind(_.parameters.map(_.name))
-      . check(_ == List(t"--one", t"--two"))
+         .filter(_.command == "distribution").bind(_.subcommands)
+         .filter(_.command == "ubuntu").bind(_.parameters.map(_.name))
+      . check(_ == List("--one", "--two"))
 
       test(m"Statuses a subcommand can return are discovered from its execute block"):
-        HelpApp.tree.subcommands.filter(_.command == t"useradd").bind(_.statuses).map(_.code)
+        HelpApp.tree.subcommands.filter(_.command == "useradd").bind(_.statuses).map(_.code)
          .order(identity)
       . check(_ == List(1, 2))
 
       test(m"A single status is discovered without widening to Status"):
-        HelpApp.tree.subcommands.filter(_.command == t"userdel").bind(_.statuses).map(_.code)
+        HelpApp.tree.subcommands.filter(_.command == "userdel").bind(_.statuses).map(_.code)
       . check(_ == List(1))
 
       test(m"A status unioned with a plain Exit is discovered, and the Exit is skipped"):
-        HelpApp.tree.subcommands.filter(_.command == t"beta").bind(_.statuses).map(_.code)
+        HelpApp.tree.subcommands.filter(_.command == "beta").bind(_.statuses).map(_.code)
       . check(_ == List(1))
 
       test(m"A command returning a plain Exit contributes no statuses"):
-        HelpApp.tree.subcommands.filter(_.command == t"alpha").bind(_.statuses)
+        HelpApp.tree.subcommands.filter(_.command == "alpha").bind(_.statuses)
       . check(_ == Nil)
 
       test(m"Status descriptions are carried through to the help tree"):
-        HelpApp.tree.subcommands.filter(_.command == t"userdel").bind(_.statuses)
+        HelpApp.tree.subcommands.filter(_.command == "userdel").bind(_.statuses)
          .map(_.description)
-      . check(_ == List(t"the server could not be reached"))
+      . check(_ == List("the server could not be reached"))
 
       test(m"Environment variables read before execute are discovered"):
-        HelpApp.tree.subcommands.filter(_.command == t"useradd").bind(_.variables)
-      . check(_.has(t"MYTOOL_CONFIG"))
+        HelpApp.tree.subcommands.filter(_.command == "useradd").bind(_.variables)
+      . check(_.has("MYTOOL_CONFIG"))
 
       test(m"Environment variables are attributed to the command that reads them"):
-        HelpApp.tree.subcommands.filter(_.command == t"alpha").bind(_.variables)
+        HelpApp.tree.subcommands.filter(_.command == "alpha").bind(_.variables)
       . check(_ == Nil)
 
       test(m"Help renders as Printable text mentioning a subcommand"):
         summon[Help is Printable].print(HelpApp.tree, stdios.muteStdio.termcap)
-      . check(_.contains(t"alpha"))
+      . check(_.contains("alpha"))
 
       test(m"Help wraps descriptions at the terminal width, aligned to the description column"):
         val narrow: Termcap = new Termcap:
@@ -760,64 +760,64 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
           def color: ColorDepth = ColorDepth.NoColor
           override def width: Int = 45
 
-        summon[Help is Printable].print(HelpApp.tree, narrow).cut(t"\n")
+        summon[Help is Printable].print(HelpApp.tree, narrow).cut("\n")
       .assert: lines =>
-        lines.has(t"    --force <value>      do not ask for")
-          && lines.has(t"                         confirmation")
+        lines.has("    --force <value>      do not ask for")
+          && lines.has("                         confirmation")
 
       test(m"Help renders in aligned man-page style"):
         summon[Help is Printable].print(HelpApp.tree, stdios.muteStdio.termcap)
       .assert:
-        _.cut(t"\n") == List
-              (t"Usage: mytool [--verbose <value>] <command> [options]",
-               t"",
-               t"Global options:",
-               t"  --verbose <value>      verbose output",
-               t"",
-               t"Commands:",
-               t"  alpha                  a command to run",
-               t"  beta                   another command to run",
-               t"",
-               t"  distribution           a different command to run",
-               t"",
-               t"    red hat              Red Hat Linux",
-               t"      --only <value>     there is only one",
-               t"",
-               t"    ubuntu               Ubuntu",
-               t"      --one <value>      the first one",
-               t"      --two <value>      the second one",
-               t"",
-               t"Admin commands:",
-               t"  Commands for user administration.",
-               t"",
-               t"  useradd                add a user account",
-               t"    --home <value>       specify the home directory",
-               t"    --groups <value>...  add the user to a group",
-               t"",
-               t"  userdel                remove a user account",
-               t"    --wait <seconds>     delay the deletion",
-               t"",
-               t"  Common options:",
-               t"    --force <value>      do not ask for confirmation",
-               t"",
-               t"Exit statuses:",
-               t"  1                      the server could not be reached",
-               t"  2                      the configuration file was invalid")
+        _.cut("\n") == List
+              ("Usage: mytool [--verbose <value>] <command> [options]",
+               "",
+               "Global options:",
+               "  --verbose <value>      verbose output",
+               "",
+               "Commands:",
+               "  alpha                  a command to run",
+               "  beta                   another command to run",
+               "",
+               "  distribution           a different command to run",
+               "",
+               "    red hat              Red Hat Linux",
+               "      --only <value>     there is only one",
+               "",
+               "    ubuntu               Ubuntu",
+               "      --one <value>      the first one",
+               "      --two <value>      the second one",
+               "",
+               "Admin commands:",
+               "  Commands for user administration.",
+               "",
+               "  useradd                add a user account",
+               "    --home <value>       specify the home directory",
+               "    --groups <value>...  add the user to a group",
+               "",
+               "  userdel                remove a user account",
+               "    --wait <seconds>     delay the deletion",
+               "",
+               "  Common options:",
+               "    --force <value>      do not ask for confirmation",
+               "",
+               "Exit statuses:",
+               "  1                      the server could not be reached",
+               "  2                      the configuration file was invalid")
 
       test(m"A matched subcommand is recorded on the invocation"):
-        HelpApp.invoke(t"useradd", t"--home", t"/home/x").matches
-      . check(_ == List(t"useradd"))
+        HelpApp.invoke("useradd", "--home", "/home/x").matches
+      . check(_ == List("useradd"))
 
       test(m"Nested matched subcommands are recorded in order"):
-        HelpApp.invoke(t"distribution", t"ubuntu").matches
-      . check(_ == List(t"distribution", t"ubuntu"))
+        HelpApp.invoke("distribution", "ubuntu").matches
+      . check(_ == List("distribution", "ubuntu"))
 
       test(m"A hidden subcommand still matches when typed"):
-        HelpApp.invoke(t"gamma").matches
-      . check(_ == List(t"gamma"))
+        HelpApp.invoke("gamma").matches
+      . check(_ == List("gamma"))
 
       test(m"An unrecognized subcommand records no matches"):
-        HelpApp.invoke(t"bogus").matches
+        HelpApp.invoke("bogus").matches
       . check(_ == Nil)
 
       test(m"An empty invocation records no matches"):
@@ -825,25 +825,25 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
       . check(_ == Nil)
 
       test(m"A local view selects the subtree for a matched prefix"):
-        HelpApp.tree.local(List(t"useradd")).let(_.command)
-      . check(_ == t"mytool useradd")
+        HelpApp.tree.local(List("useradd")).let(_.command)
+      . check(_ == "mytool useradd")
 
       test(m"A local view carries ancestor flags as global options"):
-        HelpApp.tree.local(List(t"useradd")).let(_.parameters.filter(_.global).map(_.name))
+        HelpApp.tree.local(List("useradd")).let(_.parameters.filter(_.global).map(_.name))
          .or(Nil)
-      . check(_ == List(t"--verbose"))
+      . check(_ == List("--verbose"))
 
       test(m"A local view keeps the subcommand's own flags local"):
-        HelpApp.tree.local(List(t"useradd"))
+        HelpApp.tree.local(List("useradd"))
          .let(_.parameters.filter(!_.global).map(_.name).sort).or(Nil)
-      . check(_ == List(t"--force", t"--groups", t"--home"))
+      . check(_ == List("--force", "--groups", "--home"))
 
       test(m"A nested local view joins the full command path"):
-        HelpApp.tree.local(List(t"distribution", t"ubuntu")).let(_.command)
-      . check(_ == t"mytool distribution ubuntu")
+        HelpApp.tree.local(List("distribution", "ubuntu")).let(_.command)
+      . check(_ == "mytool distribution ubuntu")
 
       test(m"A local view of an unknown path is unset"):
-        HelpApp.tree.local(List(t"bogus"))
+        HelpApp.tree.local(List("bogus"))
       . check(_ == Unset)
 
       test(m"A local view of the empty path is the whole tree"):
@@ -851,68 +851,68 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
       . check(_ == HelpApp.tree)
 
       test(m"An invocation's matched prefix selects its local help"):
-        HelpApp.tree.local(HelpApp.invoke(t"useradd", t"extra").matches).let(_.command)
-      . check(_ == t"mytool useradd")
+        HelpApp.tree.local(HelpApp.invoke("useradd", "extra").matches).let(_.command)
+      . check(_ == "mytool useradd")
 
       test(m"Local help for a leaf renders its section with ancestor globals"):
-        HelpApp.tree.local(List(t"useradd")).let: local =>
-          summon[Help is Printable].print(local, stdios.muteStdio.termcap).cut(t"\n"): List[Text]
+        HelpApp.tree.local(List("useradd")).let: local =>
+          summon[Help is Printable].print(local, stdios.muteStdio.termcap).cut("\n"): List[Text]
         . or(Nil)
       .assert:
         _ == List
-              (t"Usage: mytool useradd [--verbose <value>] [options]",
-               t"",
-               t"add a user account",
-               t"",
-               t"Global options:",
-               t"  --verbose <value>    verbose output",
-               t"",
-               t"Options:",
-               t"  --home <value>       specify the home directory",
-               t"  --groups <value>...  add the user to a group",
-               t"  --force <value>      do not ask for confirmation",
-               t"",
-               t"Exit statuses:",
-               t"  1                    the server could not be reached",
-               t"  2                    the configuration file was invalid")
+              ("Usage: mytool useradd [--verbose <value>] [options]",
+               "",
+               "add a user account",
+               "",
+               "Global options:",
+               "  --verbose <value>    verbose output",
+               "",
+               "Options:",
+               "  --home <value>       specify the home directory",
+               "  --groups <value>...  add the user to a group",
+               "  --force <value>      do not ask for confirmation",
+               "",
+               "Exit statuses:",
+               "  1                    the server could not be reached",
+               "  2                    the configuration file was invalid")
 
       test(m"Local help for a non-leaf renders its subcommands"):
-        HelpApp.tree.local(List(t"distribution")).let: local =>
-          summon[Help is Printable].print(local, stdios.muteStdio.termcap).cut(t"\n"): List[Text]
+        HelpApp.tree.local(List("distribution")).let: local =>
+          summon[Help is Printable].print(local, stdios.muteStdio.termcap).cut("\n"): List[Text]
         . or(Nil)
       .assert:
         _ == List
-              (t"Usage: mytool distribution [--verbose <value>] <command> [options]",
-               t"",
-               t"a different command to run",
-               t"",
-               t"Global options:",
-               t"  --verbose <value>  verbose output",
-               t"",
-               t"Commands:",
-               t"  red hat            Red Hat Linux",
-               t"    --only <value>   there is only one",
-               t"",
-               t"  ubuntu             Ubuntu",
-               t"    --one <value>    the first one",
-               t"    --two <value>    the second one")
+              ("Usage: mytool distribution [--verbose <value>] <command> [options]",
+               "",
+               "a different command to run",
+               "",
+               "Global options:",
+               "  --verbose <value>  verbose output",
+               "",
+               "Commands:",
+               "  red hat            Red Hat Linux",
+               "    --only <value>   there is only one",
+               "",
+               "  ubuntu             Ubuntu",
+               "    --one <value>    the first one",
+               "    --two <value>    the second one")
 
       // Clustered short flags (#1888). The `Interpreter` that completion consults is resolved
       // where the `Cli` is built, not per subcommand, so exercising clustering needs an
       // application of its own. Three single-character flags, so typing `-ab` leaves exactly
       // `-c` to offer.
-      Enclave(t"clstr").dispatch:
+      Enclave("clstr").dispatch:
         ' {
             import executives.completionsExecutive
             import interpreters.posixClusteringInterpreter
 
             cli:
-              Flag('a', description = t"the first flag")()
-              Flag('b', description = t"the second flag")()
-              Flag('c', description = t"the third flag")()
+              Flag('a', description = "the first flag")()
+              Flag('b', description = "the second flag")()
+              Flag('c', description = "the third flag")()
               execute(Exit.Ok)
 
-            t"finished"
+            "finished"
           }
 
       . sandbox:
@@ -926,8 +926,8 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             // Each `compadd` invocation is one line of NUL-separated arguments.
             def zsh(text: Text): List[List[Text]] =
               sh"$tool '{completions}' zsh 2 3 /dev/null -- clstr $text".exec[Text]()
-              . cut(t"\n").filter(_.length > 0)
-              . map(_.cut(t"\u0000")).to[List]
+              . cut("\n").filter(_.length > 0)
+              . map(_.cut("\u0000")).to[List]
 
             def adjacent(line: List[Text], first: Text, second: Text): Boolean =
               line.stdlib.sliding(2).exists: pair =>
@@ -936,20 +936,20 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             // `compadd -p <prefix>` is zsh's *hidden* prefix: inserted, but neither displayed
             // nor matched against, so the word grows by the single new character.
             test(m"zsh takes the typed cluster as a hidden prefix"):
-              zsh(t"-ab").exists(adjacent(_, t"-p", t"-ab"))
+              zsh("-ab").exists(adjacent(_, "-p", "-ab"))
             . check(_ == true)
 
             test(m"zsh inserts only the character being added"):
-              zsh(t"-ab").exists(adjacent(_, t"--", t"c"))
+              zsh("-ab").exists(adjacent(_, "--", "c"))
             . check(_ == true)
 
             // The menu still names the flag, rather than showing the bare letter.
             test(m"zsh names the flag in full in the menu"):
-              zsh(t"-ab").head.let(_.head).or(t"").starts(t"-c ")
+              zsh("-ab").head.let(_.head).or("").starts("-c ")
             . check(_ == true)
 
             test(m"zsh offers a no-trailing-space variant, so the cluster can grow"):
-              zsh(t"-ab").exists(adjacent(_, t"-S", t""))
+              zsh("-ab").exists(adjacent(_, "-S", ""))
             . check(_ == true)
 
             // Fish and bash insert whole words, so the candidate is the extended cluster. Both
@@ -958,118 +958,118 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             // which is not an extension of the cluster (#1964).
             test(m"fish offers the extended cluster"):
               sh"$tool '{completions}' fish 1 3 /dev/null -- clstr -ab".exec[Text]()
-              . cut(t"\n").map(_.cut(t"\t").head)
-            . check(_.has(t"-abc"))
+              . cut("\n").map(_.cut("\t").head)
+            . check(_.has("-abc"))
 
             test(m"bash offers the extended cluster"):
               sh"$tool '{completions}' bash 1 3 /dev/null -- clstr -ab".exec[Text]()
-              . cut(t"\n")
-            . check(_.has(t"-abc"))
+              . cut("\n")
+            . check(_.has("-abc"))
 
             // A two-character argument is not a cluster: the interpreter only expands beyond
             // two characters, so `-a` still completes as an ordinary short flag.
             test(m"a two-character flag is completed without a prefix"):
-              zsh(t"-a").exists(adjacent(_, t"-p", t"-a"))
+              zsh("-a").exists(adjacent(_, "-p", "-a"))
             . check(_ == false)
 
       suite(m"Manpage tests"):
         val manual = Manpages.Manual
           ( version  = v"1.2.3",
-            authors  = List(t"Jon Pretty"),
-            examples = List(Manpages.Manual.Example(t"Run the tool", t"demo --verbose")),
-            seeAlso  = List(Manpages.Manual.Reference(t"bash")),
+            authors  = List("Jon Pretty"),
+            examples = List(Manpages.Manual.Example("Run the tool", "demo --verbose")),
+            seeAlso  = List(Manpages.Manual.Reference("bash")),
             homepage = url"https://soundness.dev/" )
 
         val leafHelp = Help
-          ( t"demo",
-            t"a demonstration tool",
-            List(Help.Param(t"--verbose", List(t"-v"), t"print more detail", false, false,
-                t"value")),
+          ( "demo",
+            "a demonstration tool",
+            List(Help.Param("--verbose", List("-v"), "print more detail", false, false,
+                "value")),
             Nil )
 
         test(m"A leaf command renders as a complete manpage"):
-          leafHelp.roff(using manual).serialize.cut(t"\n")
+          leafHelp.roff(using manual).serialize.cut("\n")
         . check(_ == List
-                       (t".TH \"DEMO\" \"1\" \"\" \"demo 1.2.3\" \"User Commands\"",
-                        t".SH \"NAME\"",
-                        t"demo \\- a demonstration tool",
-                        t".SH \"SYNOPSIS\"",
-                        t"\\fBdemo\\fP [\\-\\-verbose <value>]",
-                        t".SH \"DESCRIPTION\"",
-                        t"a demonstration tool",
-                        t".SH \"OPTIONS\"",
-                        t".TP",
-                        t"\\fB\\-\\-verbose, \\-v <value>\\fP",
-                        t"print more detail",
-                        t".SH \"EXAMPLES\"",
-                        t"Run the tool",
-                        t".EX",
-                        t"demo \\-\\-verbose",
-                        t".EE",
-                        t".SH \"AUTHORS\"",
-                        t"Jon Pretty",
-                        t".SH \"SEE ALSO\"",
-                        t"\\fBbash\\fP(1)",
-                        t".P",
-                        t"Homepage: https://soundness.dev/",
-                        t""))
+                       (".TH \"DEMO\" \"1\" \"\" \"demo 1.2.3\" \"User Commands\"",
+                        ".SH \"NAME\"",
+                        "demo \\- a demonstration tool",
+                        ".SH \"SYNOPSIS\"",
+                        "\\fBdemo\\fP [\\-\\-verbose <value>]",
+                        ".SH \"DESCRIPTION\"",
+                        "a demonstration tool",
+                        ".SH \"OPTIONS\"",
+                        ".TP",
+                        "\\fB\\-\\-verbose, \\-v <value>\\fP",
+                        "print more detail",
+                        ".SH \"EXAMPLES\"",
+                        "Run the tool",
+                        ".EX",
+                        "demo \\-\\-verbose",
+                        ".EE",
+                        ".SH \"AUTHORS\"",
+                        "Jon Pretty",
+                        ".SH \"SEE ALSO\"",
+                        "\\fBbash\\fP(1)",
+                        ".P",
+                        "Homepage: https://soundness.dev/",
+                        ""))
 
         test(m"The discovered help tree renders global options and grouped commands"):
           HelpApp.tree.roff.serialize
         . assert: page =>
-            page.contains(t".TH \"MYTOOL\" \"1\" \"\" \"\" \"User Commands\"")
-              && page.contains(t".SH \"GLOBAL OPTIONS\"")
-              && page.contains(t"\\fB\\-\\-verbose <value>\\fP")
-              && page.contains(t".SS \"Admin commands\"")
-              && page.contains(t"\\fBuseradd\\fP")
+            page.contains(".TH \"MYTOOL\" \"1\" \"\" \"\" \"User Commands\"")
+              && page.contains(".SH \"GLOBAL OPTIONS\"")
+              && page.contains("\\fB\\-\\-verbose <value>\\fP")
+              && page.contains(".SS \"Admin commands\"")
+              && page.contains("\\fBuseradd\\fP")
 
         test(m"A hidden subcommand is omitted from the manual page"):
           HelpApp.tree.roff.serialize
         . assert: page =>
-            !page.contains(t"gamma") && !page.contains(t"a hidden command")
+            !page.contains("gamma") && !page.contains("a hidden command")
 
         test(m"Discovered statuses render as an EXIT STATUS section"):
           HelpApp.tree.roff.serialize
         . assert: page =>
-            page.contains(t".SH \"EXIT STATUS\"")
-              && page.contains(t"\\fB1\\fP")
-              && page.contains(t"the server could not be reached")
+            page.contains(".SH \"EXIT STATUS\"")
+              && page.contains("\\fB1\\fP")
+              && page.contains("the server could not be reached")
 
         test(m"Discovered environment variables render as an ENVIRONMENT section"):
           HelpApp.tree.roff.serialize
         . assert: page =>
-            page.contains(t".SH \"ENVIRONMENT\"")
-              && page.contains(t"\\fBMYTOOL_CONFIG\\fP")
-              && page.contains(t"\\fBMYTOOL_HOME\\fP")
+            page.contains(".SH \"ENVIRONMENT\"")
+              && page.contains("\\fBMYTOOL_CONFIG\\fP")
+              && page.contains("\\fBMYTOOL_HOME\\fP")
 
         test(m"A hand-written description overrides a discovered status's"):
           val overridden =
             Manpages.Manual
-              ( exitStatuses = List(Manpages.Manual.ExitStatus(1, t"could not reach the daemon")) )
+              ( exitStatuses = List(Manpages.Manual.ExitStatus(1, "could not reach the daemon")) )
 
           HelpApp.tree.roff(using overridden).serialize
         . check: page =>
-            page.contains(t"could not reach the daemon")
-              && !page.contains(t"the server could not be reached")
+            page.contains("could not reach the daemon")
+              && !page.contains("the server could not be reached")
 
         test(m"A hand-written environment description is attached to a discovered variable"):
           val described =
             Manpages.Manual
               ( environment =
-                  List(Manpages.Manual.EnvironmentVariable(t"MYTOOL_HOME", t"the home dir")) )
+                  List(Manpages.Manual.EnvironmentVariable("MYTOOL_HOME", "the home dir")) )
 
-          HelpApp.tree.roff(using described).serialize.cut(t"\n")
-        . check(_.has(t"the home dir"))
+          HelpApp.tree.roff(using described).serialize.cut("\n")
+        . check(_.has("the home dir"))
 
         test(m"The manpage synopsis matches the help text usage line"):
-          HelpApp.tree.roff.serialize.cut(t"\n")
-        . check(_.has(t"\\fBmytool\\fP [\\-\\-verbose <value>] <command> [options]"))
+          HelpApp.tree.roff.serialize.cut("\n")
+        . check(_.has("\\fBmytool\\fP [\\-\\-verbose <value>] <command> [options]"))
 
         // The page lands where the environment *given* says — the invocation's, not the JVM's
         // (#2034) — so two installs under different environments land in different places.
         def installUnder(dataHome: Path on Linux): Optional[Text] =
           import errorDiagnostics.stackTracesDiagnostics
-          given Environment = name => if name == t"XDG_DATA_HOME" then dataHome.encode else Unset
+          given Environment = name => if name == "XDG_DATA_HOME" then dataHome.encode else Unset
           effectful(Manpages.install(leafHelp.roff(using manual))).pathname
 
         def freshDataHome(): Path on Linux =
@@ -1080,7 +1080,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
           val second = freshDataHome()
 
           List(installUnder(first), installUnder(second)) ==
-            List(first, second).map { dir => (dir/t"man"/t"man1"/t"demo.1").encode }
+            List(first, second).map { dir => (dir/"man"/"man1"/"demo.1").encode }
         . check(_ == true)
 
       suite(m"Asking shells where completions live"):
@@ -1088,28 +1088,28 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
 
         test(m"An answer is read from between its marker lines"):
           Completions.sections(t"noise\n$marker\n/a\n/b\n$marker\nc\n$marker\ntrailing\n")
-        . assert(_ == List(List(t"/a", t"/b"), List(t"c")))
+        . assert(_ == List(List("/a", "/b"), List("c")))
 
         test(m"Output with no marker lines is no answer"):
-          Completions.sections(t"noise\nmore noise\n")
+          Completions.sections("noise\nmore noise\n")
         . assert(_ == Unset)
 
         test(m"A shell that does not answer in time is abandoned"):
           given Environment = _ => Unset
           val start = java.lang.System.nanoTime
-          val query = Completions.ask(List(t"sleep", t"30"))
+          val query = Completions.ask(List("sleep", "30"))
           val answer = Completions.answer(query, start + 500_000_000L)
           (answer, java.lang.System.nanoTime - start < 10_000_000_000L)
         . assert(_ == (Unset, true))
 
         test(m"A shell is asked under the invocation's variables"):
           given Environment = name =>
-            if name == t"XDG_CONFIG_HOME" then t"/elsewhere/config" else Unset
+            if name == "XDG_CONFIG_HOME" then "/elsewhere/config" else Unset
 
           val script = t"echo $marker; echo $$XDG_CONFIG_HOME; echo $marker"
-          val query = Completions.ask(List(t"sh", t"-c", script))
+          val query = Completions.ask(List("sh", "-c", script))
           Completions.answer(query, java.lang.System.nanoTime + 10_000_000_000L)
-        . assert(_ == List(List(t"/elsewhere/config")))
+        . assert(_ == List(List("/elsewhere/config")))
 
       // A missing `Inspectable` is never a compile error — `derived` always succeeds and
       // substitutes a marked `toString`, `Showable` or `Encodable` rendering — so coverage can
@@ -1117,12 +1117,12 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
       suite(m"Native-rendering coverage"):
         test(m"exoskeleton's types inspect natively"):
           Inspectable.fallbacks
-           ( Flag[Text](t"count").inspect,
-             Flag[Text]('c', aliases = List(t"count"), description = t"how many").inspect )
+           ( Flag[Text]("count").inspect,
+             Flag[Text]('c', aliases = List("count"), description = "how many").inspect )
         . check(_ == Nil)
 
         test(m"a flag inspects with the state which governs its parsing"):
-          Flag[Text](t"count", repeatable = true, aliases = List('c')).inspect
+          Flag[Text]("count", repeatable = true, aliases = List('c')).inspect
         . assert:
             _ == Text
                   ( "Flag(--count ╱ aliases:[-c] ╱ repeatable:true ╱ variadic:false ╱ "
@@ -1142,62 +1142,62 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
                summon[WorkingDirectory],
                summon[Stdio],
                true,
-               Login(t"tester", Unset))
+               Login("tester", Unset))
 
           (app(using invocation).exitStatus, invocation)
 
         test(m"An optional Int flag reads its operand purely"):
           def app(using cli: Cli): Execution =
             execute:
-              val port: Optional[Int] = Flag[Optional[Int]](t"port")()
+              val port: Optional[Int] = Flag[Optional[Int]]("port")()
               if port == 8080 then Exit.Ok else Exit.Fail(1)
 
-          invoke(app)(t"--port", t"8080")(0)
+          invoke(app)("--port", "8080")(0)
         . check(_ == Exit.Ok)
 
         test(m"A malformed optional Int flag is unset rather than an error"):
           def app(using cli: Cli): Execution =
             execute:
-              val port: Optional[Int] = Flag[Optional[Int]](t"port")()
+              val port: Optional[Int] = Flag[Optional[Int]]("port")()
               if port.absent then Exit.Ok else Exit.Fail(1)
 
-          invoke(app)(t"--port", t"80x")(0)
+          invoke(app)("--port", "80x")(0)
         . check(_ == Exit.Ok)
 
         test(m"A list flag reads every occurrence of a repeatable flag"):
           def app(using cli: Cli): Execution =
             execute:
-              val tags: Optional[List[Text]] = Flag[List[Text]](t"tag", repeatable = true)()
-              if tags == List(t"a", t"b") then Exit.Ok else Exit.Fail(1)
+              val tags: Optional[List[Text]] = Flag[List[Text]]("tag", repeatable = true)()
+              if tags == List("a", "b") then Exit.Ok else Exit.Fail(1)
 
-          invoke(app)(t"--tag", t"a", t"--tag", t"b")(0)
+          invoke(app)("--tag", "a", "--tag", "b")(0)
         . check(_ == Exit.Ok)
 
         test(m"A list of optional Ints is unset if any operand is malformed"):
           def app(using cli: Cli): Execution =
             execute:
               val sizes: Optional[List[Optional[Int]]] =
-                Flag[List[Optional[Int]]](t"size", repeatable = true)()
+                Flag[List[Optional[Int]]]("size", repeatable = true)()
 
               if sizes.absent then Exit.Ok else Exit.Fail(1)
 
-          invoke(app)(t"--size", t"1", t"--size", t"x")(0)
+          invoke(app)("--size", "1", "--size", "x")(0)
         . check(_ == Exit.Ok)
 
         test(m"A flag applied in the pure section yields a prospective handle"):
           def app(using cli: Cli): Execution =
-            val count: Prospective[Text] = Flag[Text](t"count")()
-            execute(if count().let(_ == t"4").or(false) then Exit.Ok else Exit.Fail(1))
+            val count: Prospective[Text] = Flag[Text]("count")()
+            execute(if count().let(_ == "4").or(false) then Exit.Ok else Exit.Fail(1))
 
-          invoke(app)(t"--count", t"4")(0)
+          invoke(app)("--count", "4")(0)
         . check(_ == Exit.Ok)
 
         test(m"A prospective flag's presence is visible in the pure section"):
           def app(using cli: Cli): Execution =
-            val count = Flag[Text](t"count")()
+            val count = Flag[Text]("count")()
             if count.present then execute(Exit.Ok) else execute(Exit.Fail(1))
 
-          invoke(app)(t"--count", t"4")(0)
+          invoke(app)("--count", "4")(0)
         . check(_ == Exit.Ok)
 
         // Inside an `inline def`, `Flag#apply()` is not expanded when the body is typed, so
@@ -1205,14 +1205,14 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
         // for every handle (#2032). The plain `present` and `value` members read the flag
         // directly, so they are what inline code must use.
         inline def gated(using Cli): Execution =
-          if Flag[Text](t"count").present then execute(Exit.Ok) else execute(Exit.Fail(1))
+          if Flag[Text]("count").present then execute(Exit.Ok) else execute(Exit.Fail(1))
 
         inline def reading(using Cli): Execution =
-          execute(if Flag[Text](t"count").value == t"4" then Exit.Ok else Exit.Fail(1))
+          execute(if Flag[Text]("count").value == "4" then Exit.Ok else Exit.Fail(1))
 
         test(m"Flag#present in an inline body is true when the flag is given"):
           def app(using cli: Cli): Execution = gated
-          invoke(app)(t"--count", t"4")(0)
+          invoke(app)("--count", "4")(0)
         . check(_ == Exit.Ok)
 
         test(m"Flag#present in an inline body is false when the flag is absent"):
@@ -1222,29 +1222,29 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
 
         test(m"Flag#value in an inline body reads the operand inside execute"):
           def app(using cli: Cli): Execution = reading
-          invoke(app)(t"--count", t"4")(0)
+          invoke(app)("--count", "4")(0)
         . check(_ == Exit.Ok)
 
         test(m"A flag applied inside execute resolves directly to an optional value"):
           def app(using cli: Cli): Execution =
             execute:
-              val count: Optional[Text] = Flag[Text](t"count")()
-              if count == t"4" then Exit.Ok else Exit.Fail(1)
+              val count: Optional[Text] = Flag[Text]("count")()
+              if count == "4" then Exit.Ok else Exit.Fail(1)
 
-          invoke(app)(t"--count", t"4")(0)
+          invoke(app)("--count", "4")(0)
         . check(_ == Exit.Ok)
 
         test(m"A required flag which is present yields its value inside execute"):
           def app(using cli: Cli): Execution =
-            val count: Requisite[Text] = Flag[Text](t"count").require()
-            execute(if count() == t"4" then Exit.Ok else Exit.Fail(1))
+            val count: Requisite[Text] = Flag[Text]("count").require()
+            execute(if count() == "4" then Exit.Ok else Exit.Fail(1))
 
-          invoke(app)(t"--count", t"4")(0)
+          invoke(app)("--count", "4")(0)
         . check(_ == Exit.Ok)
 
         test(m"A missing required flag precludes execution with a usage error"):
           def app(using cli: Cli): Execution =
-            Flag[Text](t"count").require()
+            Flag[Text]("count").require()
             execute(Exit.Ok)
 
           invoke(app)()(0)
@@ -1252,34 +1252,34 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
 
         test(m"All missing required flags are accrued in order"):
           def app(using cli: Cli): Execution =
-            Flag[Text](t"alpha").require()
-            Flag[Text](t"beta").require()
+            Flag[Text]("alpha").require()
+            Flag[Text]("beta").require()
             execute(Exit.Ok)
 
           invoke(app)()(1).missingRequisites.map(_.name)
-        . check(_ == List(t"alpha", t"beta"))
+        . check(_ == List("alpha", "beta"))
 
         test(m"Requiring a present flag inside execute yields the value directly"):
           def app(using cli: Cli): Execution =
             execute:
-              val count: Text = Flag[Text](t"count").require()
-              if count == t"4" then Exit.Ok else Exit.Fail(1)
+              val count: Text = Flag[Text]("count").require()
+              if count == "4" then Exit.Ok else Exit.Fail(1)
 
-          invoke(app)(t"--count", t"4")(0)
+          invoke(app)("--count", "4")(0)
         . check(_ == Exit.Ok)
 
         test(m"Requiring a missing flag inside execute raises a missing Flag.Error"):
           def app(using cli: Cli): Execution =
-            execute(Flag[Text](t"count").require() yet Exit.Ok)
+            execute(Flag[Text]("count").require() yet Exit.Ok)
 
-          try invoke(app)() yet t"returned" catch case error: Flag.Error =>
-            if error.reason == Flag.Error.Reason.Missing then t"raised" else t"other"
-        . check(_ == t"raised")
+          try invoke(app)() yet "returned" catch case error: Flag.Error =>
+            if error.reason == Flag.Error.Reason.Missing then "raised" else "other"
+        . check(_ == "raised")
 
         class Wait(val text: Text)
 
         given Wait is Interpretable:
-          override def placeholder: Optional[Text] = t"seconds"
+          override def placeholder: Optional[Text] = "seconds"
 
           def interpret(arguments: List[Argument]): Optional[Wait] = arguments match
             case argument :: _ => Wait(argument())
@@ -1287,100 +1287,100 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
 
         val requiredTree: Help =
           helpTree
-           (t"reqtool",
+           ("reqtool",
             summon[Environment],
             summon[WorkingDirectory],
             summon[Stdio],
-            Login(t"tester", Unset)):
-            Flag[Text](t"home", description = t"the home directory").require()
-            Flag[Wait](t"wait", description = t"how long to wait").validate()
+            Login("tester", Unset)):
+            Flag[Text]("home", description = "the home directory").require()
+            Flag[Wait]("wait", description = "how long to wait").validate()
             execute(Exit.Ok)
 
         test(m"Required flags are marked in the help tree"):
-          requiredTree.parameters.filter(_.name == t"--home").map(_.required)
+          requiredTree.parameters.filter(_.name == "--home").map(_.required)
         . check(_ == List(true))
 
         test(m"Required flags are annotated in rendered help"):
           summon[Help is Printable].print(requiredTree, stdios.muteStdio.termcap)
-        . check(_.contains(t"the home directory (required)"))
+        . check(_.contains("the home directory (required)"))
 
         test(m"A validated flag's operand placeholder is taken from its Interpretable"):
-          requiredTree.parameters.filter(_.name == t"--wait").map(_.operand)
-        . check(_ == List(t"seconds"))
+          requiredTree.parameters.filter(_.name == "--wait").map(_.operand)
+        . check(_ == List("seconds"))
 
         test(m"A validated flag is marked required in the help tree"):
-          requiredTree.parameters.filter(_.name == t"--wait").map(_.required)
+          requiredTree.parameters.filter(_.name == "--wait").map(_.required)
         . check(_ == List(true))
 
         test(m"A validated flag with a well-formed value yields it inside execute"):
           def app(using cli: Cli): Execution =
-            val count: Requisite[Int] = Flag[Int](t"count").validate()
+            val count: Requisite[Int] = Flag[Int]("count").validate()
             execute(if count() == 42 then Exit.Ok else Exit.Fail(1))
 
-          invoke(app)(t"--count", t"42")(0)
+          invoke(app)("--count", "42")(0)
         . check(_ == Exit.Ok)
 
         test(m"A validated flag's decoded value is visible in the pure section"):
           def app(using cli: Cli): Execution =
-            val count = Flag[Int](t"count").validate()
+            val count = Flag[Int]("count").validate()
             if count.value == 42 then execute(Exit.Ok) else execute(Exit.Fail(1))
 
-          invoke(app)(t"--count", t"42")(0)
+          invoke(app)("--count", "42")(0)
         . check(_ == Exit.Ok)
 
         test(m"A malformed value precludes execution with a usage error"):
           def app(using cli: Cli): Execution =
-            Flag[Int](t"count").validate()
+            Flag[Int]("count").validate()
             execute(Exit.Ok)
 
-          invoke(app)(t"--count", t"4x")(0)
+          invoke(app)("--count", "4x")(0)
         . check(_ == Exit.Fail(2))
 
         test(m"A malformed value accrues a fault with the decoder's explanation"):
           def app(using cli: Cli): Execution =
-            Flag[Int](t"count").validate()
+            Flag[Int]("count").validate()
             execute(Exit.Ok)
 
-          invoke(app)(t"--count", t"4x")(1).faults.map(_(1))
-        . check(_.head.let(_.contains(t"not a valid int")).or(false))
+          invoke(app)("--count", "4x")(1).faults.map(_(1))
+        . check(_.head.let(_.contains("not a valid int")).or(false))
 
         test(m"A missing validated flag is accrued as missing, not as a fault"):
           def app(using cli: Cli): Execution =
-            Flag[Int](t"count").validate()
+            Flag[Int]("count").validate()
             execute(Exit.Ok)
 
           val (exit, invocation) = invoke(app)()
           (exit, invocation.missingRequisites.map(_.name), invocation.faults)
-        . check(_ == (Exit.Fail(2), List(t"count"), List()))
+        . check(_ == (Exit.Fail(2), List("count"), List()))
 
         test(m"Validating a well-formed flag inside execute yields the value directly"):
           def app(using cli: Cli): Execution =
             execute:
-              val count: Int = Flag[Int](t"count").validate()
+              val count: Int = Flag[Int]("count").validate()
               if count == 42 then Exit.Ok else Exit.Fail(1)
 
-          invoke(app)(t"--count", t"42")(0)
+          invoke(app)("--count", "42")(0)
         . check(_ == Exit.Ok)
 
         test(m"Validating a malformed flag inside execute raises an invalid Flag.Error"):
           def app(using cli: Cli): Execution =
-            execute(Flag[Int](t"count").validate() yet Exit.Ok)
+            execute(Flag[Int]("count").validate() yet Exit.Ok)
 
-          try invoke(app)(t"--count", t"4x") yet t"returned"
+          try invoke(app)("--count", "4x") yet "returned"
           catch case error: Flag.Error =>
             error.reason match
-              case Flag.Error.Reason.Invalid(_) => t"raised"
-              case _                           => t"other"
-        . check(_ == t"raised")
+              case Flag.Error.Reason.Invalid(_) => "raised"
+              case _                           => "other"
+        . check(_ == "raised")
 
         test(m"Validating a missing flag inside execute raises a missing Flag.Error"):
           def app(using cli: Cli): Execution =
-            execute(Flag[Int](t"count").validate() yet Exit.Ok)
+            execute(Flag[Int]("count").validate() yet Exit.Ok)
 
-          try invoke(app)() yet t"returned"
+          try invoke(app)() yet "returned"
           catch case error: Flag.Error =>
-            if error.reason == Flag.Error.Reason.Missing then t"raised" else t"other"
-        . check(_ == t"raised")
+            if error.reason == Flag.Error.Reason.Missing then "raised" else "other"
+        . check(_ == "raised")
 
       suite(m"Pathname operand completion"):
         import pathInterfaces.pathOnLinux
@@ -1394,32 +1394,32 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
             temporaryDirectory[Path on Linux]/t"exoskeleton-operand-${Uuid()(using capricious.Random.global)}"
 
           dir.create[Directory]()
-          (dir/t"one.txt").create[File]()
-          (dir/t"two.txt").create[File]()
-          (dir/t"src").create[Directory]()
-          (dir/t"src"/t"inner.txt").create[File]()
+          (dir/"one.txt").create[File]()
+          (dir/"two.txt").create[File]()
+          (dir/"src").create[Directory]()
+          (dir/"src"/"inner.txt").create[File]()
           dir
 
         given WorkingDirectory = () => fixture.encode
 
         test(m"An empty operand lists the working directory's visible entries"):
-          Pathname.complete(t"", Prim).map(_.core).sort
-        . check(_ == List(t"one.txt", t"src/", t"two.txt"))
+          Pathname.complete("", Prim).map(_.core).sort
+        . check(_ == List("one.txt", "src/", "two.txt"))
 
         test(m"A partial name narrows the candidates"):
-          Pathname.complete(t"on", Prim).map(_.core)
-        . check(_ == List(t"one.txt"))
+          Pathname.complete("on", Prim).map(_.core)
+        . check(_ == List("one.txt"))
 
         test(m"A directory operand descends into the directory"):
-          Pathname.complete(t"src/", Prim).map { s => t"${s.prefix}${s.core}" }
-        . check(_ == List(t"src/inner.txt"))
+          Pathname.complete("src/", Prim).map { s => t"${s.prefix}${s.core}" }
+        . check(_ == List("src/inner.txt"))
 
         test(m"The pathname Discoverable offers the extractor's candidates for a flag operand"):
-          pathnameDiscoverable.discover(t"src/", Prim).map(_.core)
-        . check(_ == List(t"inner.txt"))
+          pathnameDiscoverable.discover("src/", Prim).map(_.core)
+        . check(_ == List("inner.txt"))
 
         test(m"A flag operand's partial text reaches its Discoverable"):
-          val args = Cli.arguments(List(t"--hue", t"re"), 1, 2)
+          val args = Cli.arguments(List("--hue", "re"), 1, 2)
 
           val completion =
             Completion
@@ -1431,16 +1431,16 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
                1,
                2,
                summon[Stdio],
-               t"",
+               "",
                Prim,
-               Login(t"tester", Unset))
+               Login("tester", Unset))
 
           given Text is Discoverable = (operand, _) => List(Suggestion(t"[$operand]"))
 
-          def app(using cli: Cli): Unit = Flag[Text](t"hue")() yet ()
+          def app(using cli: Cli): Unit = Flag[Text]("hue")() yet ()
           app(using completion)
           completion.cursorSuggestions.map(_.core)
-        . check(_ == List(t"[re]"))
+        . check(_ == List("[re]"))
 
       // Completions constructed in-process, so the focus and the candidates offered for it can
       // be inspected directly rather than through a shell.
@@ -1464,9 +1464,9 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
                 focus,
                 position,
                 summon[Stdio],
-                t"",
+                "",
                 Prim,
-                Login(t"tester", Unset) )
+                Login("tester", Unset) )
 
           app(using completion)
           completion
@@ -1474,113 +1474,113 @@ object Tests extends Suite("cli", m"Exoskeleton Tests") uses soundness.threads:
         // An application which tries its subcommands before it reads its flags: the shape that
         // used to hide the flag list behind the subcommand names for a word typed as a flag
         // (#2035).
-        val Run = Subcommand(t"run", t"run it")
+        val Run = Subcommand("run", "run it")
 
         def tool(using cli: Cli): Unit = cli.arguments match
           case Run() :: _ => ()
-          case _          => Flag[Text](t"verbose")() yet Flag[Text](t"version")() yet ()
+          case _          => Flag[Text]("verbose")() yet Flag[Text]("version")() yet ()
 
         test(m"A word typed as a flag falls back to the flag list past subcommand candidates"):
-          completing(Shell.Bash, List(t"--ver"), 0, Unset)(tool).serialize.sort
-        . check(_ == List(t"--verbose", t"--version"))
+          completing(Shell.Bash, List("--ver"), 0, Unset)(tool).serialize.sort
+        . check(_ == List("--verbose", "--version"))
 
         test(m"A word not typed as a flag still offers the subcommand candidates"):
-          completing(Shell.Bash, List(t"r"), 0, Unset)(tool).serialize
-        . check(_ == List(t"run"))
+          completing(Shell.Bash, List("r"), 0, Unset)(tool).serialize
+        . check(_ == List("run"))
 
         // Two value-taking flags: the operand under the cursor must reach the Discoverable of
         // the flag it belongs to, wherever that flag stands on the line (#1964).
         given Text is Discoverable = (operand, _) => List(Suggestion(t"[$operand]"))
 
-        def suites(using cli: Cli): Unit = Flag[Text](t"suite")() yet Flag[Text]('c')() yet ()
+        def suites(using cli: Cli): Unit = Flag[Text]("suite")() yet Flag[Text]('c')() yet ()
 
         test(m"A flag's operand completes when another flag follows it"):
-          completing(Shell.Zsh, List(t"list", t"--suite", t"su", t"-c", t"x"), 2, 2)(suites)
+          completing(Shell.Zsh, List("list", "--suite", "su", "-c", "x"), 2, 2)(suites)
           . cursorSuggestions.map(_.core)
-        . check(_ == List(t"[su]"))
+        . check(_ == List("[su]"))
 
         test(m"A --flag=operand spelling completes when another flag follows it"):
-          completing(Shell.Zsh, List(t"list", t"--suite=su", t"-c", t"x"), 1, 10)(suites)
+          completing(Shell.Zsh, List("list", "--suite=su", "-c", "x"), 1, 10)(suites)
           . cursorSuggestions.map(_.core)
-        . check(_ == List(t"[su]"))
+        . check(_ == List("[su]"))
 
         test(m"A flag's operand completes when the flag is last"):
-          completing(Shell.Zsh, List(t"list", t"-c", t"x", t"--suite", t"su"), 4, 2)(suites)
+          completing(Shell.Zsh, List("list", "-c", "x", "--suite", "su"), 4, 2)(suites)
           . cursorSuggestions.map(_.core)
-        . check(_ == List(t"[su]"))
+        . check(_ == List("[su]"))
 
         test(m"A flag's operand completes without a cursor position, as bash reports it"):
-          completing(Shell.Bash, List(t"list", t"--suite", t"su", t"-c", t"x"), 2, Unset)(suites)
+          completing(Shell.Bash, List("list", "--suite", "su", "-c", "x"), 2, Unset)(suites)
           . cursorSuggestions.map(_.core)
-        . check(_ == List(t"[su]"))
+        . check(_ == List("[su]"))
 
         // A command which reads a switch and a flag, and offers the names of what it runs for
         // each of its operands: the words which are neither a flag nor a flag's value (#2955).
         def running(using cli: Cli): Unit =
-          Switch(t"fail-fast")() yet Flag[Text](t"suite")() yet ()
-          cli.arguments.operands.each(_.suggest(List(Suggestion(t"Suite.test"))))
+          Switch("fail-fast")() yet Flag[Text]("suite")() yet ()
+          cli.arguments.operands.each(_.suggest(List(Suggestion("Suite.test"))))
 
         test(m"A word after a switch is completed as an operand"):
-          completing(Shell.Bash, List(t"--fail-fast", t"Sui"), 1, Unset)(running).serialize
-        . check(_ == List(t"Suite.test"))
+          completing(Shell.Bash, List("--fail-fast", "Sui"), 1, Unset)(running).serialize
+        . check(_ == List("Suite.test"))
 
         test(m"A word after a flag's value is completed as an operand"):
-          completing(Shell.Bash, List(t"--suite", t"su", t"Sui"), 2, Unset)(running).serialize
-        . check(_ == List(t"Suite.test"))
+          completing(Shell.Bash, List("--suite", "su", "Sui"), 2, Unset)(running).serialize
+        . check(_ == List("Suite.test"))
 
         test(m"A flag's value is not completed as an operand"):
-          completing(Shell.Zsh, List(t"--suite", t"Sui"), 1, 3)(running)
+          completing(Shell.Zsh, List("--suite", "Sui"), 1, 3)(running)
           . cursorSuggestions.map(_.core)
-        . check(_ == List(t"[Sui]"))
+        . check(_ == List("[Sui]"))
 
         // Every word a variadic flag takes is one of its values, and is completed as one.
         given List[Text] is Discoverable = (operand, _) => List(Suggestion(t"<$operand>"))
 
         def gathering(using cli: Cli): Unit =
-          Flag[List[Text]](t"files", variadic = true)() yet ()
+          Flag[List[Text]]("files", variadic = true)() yet ()
 
         test(m"A variadic flag completes a value which is not its first"):
-          completing(Shell.Zsh, List(t"--files", t"a", t"b"), 2, 1)(gathering)
+          completing(Shell.Zsh, List("--files", "a", "b"), 2, 1)(gathering)
           . cursorSuggestions.map(_.core)
-        . check(_ == List(t"<b>"))
+        . check(_ == List("<b>"))
 
         // A subcommand which is accepted but not suggested, as an `upgrade` is until there is
         // something to upgrade to.
-        val Secret = Subcommand(t"secret", t"kept quiet", hidden = true)
+        val Secret = Subcommand("secret", "kept quiet", hidden = true)
 
         def hiding(using cli: Cli): Unit = cli.arguments match
           case Run() :: _    => ()
           case Secret() :: _ => ()
-          case _             => Flag[Text](t"verbose")() yet ()
+          case _             => Flag[Text]("verbose")() yet ()
 
         test(m"A hidden subcommand is omitted from bash completions"):
-          completing(Shell.Bash, List(t""), 0, Unset)(hiding).serialize
-        . check(_ == List(t"run"))
+          completing(Shell.Bash, List(""), 0, Unset)(hiding).serialize
+        . check(_ == List("run"))
 
         test(m"A hidden subcommand is omitted from fish completions"):
-          completing(Shell.Fish, List(t""), 0, Unset)(hiding).serialize
-        . check(_ == List(t"run\trun it"))
+          completing(Shell.Fish, List(""), 0, Unset)(hiding).serialize
+        . check(_ == List("run\trun it"))
 
         test(m"A hidden subcommand is omitted from PowerShell completions"):
-          completing(Shell.Powershell, List(t""), 0, Unset)(hiding).serialize
-        . check(_ == List(t"run\trun it"))
+          completing(Shell.Powershell, List(""), 0, Unset)(hiding).serialize
+        . check(_ == List("run\trun it"))
 
         test(m"A hidden subcommand is offered to zsh only to match, not to list"):
-          completing(Shell.Zsh, List(t""), 0, 0)(hiding).serialize
-          . filter(_.contains(t"secret"))
-          . map(_.cut(t"\u0000").has(t"-n"))
+          completing(Shell.Zsh, List(""), 0, 0)(hiding).serialize
+          . filter(_.contains("secret"))
+          . map(_.cut("\u0000").has("-n"))
         . check(_ == List(true))
 
         test(m"A hidden subcommand is not completed from a typed prefix in bash"):
-          completing(Shell.Bash, List(t"sec"), 0, Unset)(hiding).serialize
+          completing(Shell.Bash, List("sec"), 0, Unset)(hiding).serialize
         . check(_ == Nil)
 
         // Where every candidate is hidden, the flags are what is left to offer.
         def hidden(using cli: Cli): Unit = cli.arguments match
           case Secret() :: _ => ()
-          case _             => Flag[Text](t"verbose")() yet ()
+          case _             => Flag[Text]("verbose")() yet ()
 
         test(m"Flags are offered where every subcommand candidate is hidden"):
-          completing(Shell.Bash, List(t""), 0, Unset)(hidden).serialize
-        . check(_ == List(t"--verbose"))
+          completing(Shell.Bash, List(""), 0, Unset)(hidden).serialize
+        . check(_ == List("--verbose"))
 

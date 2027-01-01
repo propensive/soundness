@@ -41,7 +41,6 @@ object Attributive:
   sealed trait Textual
 
   given textTextual: Text is Attributive to Textual = (key, value) => (key, value)
-  given stringTextual: String is Attributive to Textual = (key, value) => (key, value.tt)
 
 trait Attributive extends Typeclass, Resultant:
   def attribute(key: Text, value: Self): Optional[(Text, Text)]

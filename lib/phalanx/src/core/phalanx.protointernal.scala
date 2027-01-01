@@ -431,7 +431,7 @@ object protointernal:
         halt(151, 4, message, term.position)
 
     // The kind which a conversion gives, if a method is one.
-    def conversion(name: Text): Optional[Kind] = name.s match
+    def conversion(name: Text): Optional[Kind] = name match
       case "byte"   => Kind.Bytes
       case "short"  => Kind.Shorts
       case "int"    => Kind.Ints
@@ -447,17 +447,17 @@ object protointernal:
         lane(ident).present
 
       case Term.Apply(Term.Select(receiver, name), _) =>
-        (name.s == "earlier" || name.s == "later" || name.s == "every") &&
+        (name == "earlier" || name == "later" || name == "every") &&
           lane(strip(receiver)).present
 
       case Term.Apply(Term.Select(receiver, name), _, _) =>
-        name.s == "every" && lane(strip(receiver)).present
+        name == "every" && lane(strip(receiver)).present
 
       case Term.Select(receiver, name) =>
-        name.s == "index" && lane(strip(receiver)).present
+        name == "index" && lane(strip(receiver)).present
 
       case Term.TypeApply(Term.Select(receiver, name), _*) =>
-        (name.s == "littleEndian" || name.s == "bigEndian") && lane(strip(receiver)).present
+        (name == "littleEndian" || name == "bigEndian") && lane(strip(receiver)).present
 
       case _ =>
         false
@@ -468,7 +468,7 @@ object protointernal:
     // of bytes, and is taken in groups of as many as one such element has.
     def reinterpreted(term: Term): Optional[(Int, Kind, Boolean, Boolean)] = term match
       case Term.TypeApply(Term.Select(receiver, name), _*)
-      if laned(receiver) && (name.s == "littleEndian" || name.s == "bigEndian") =>
+      if laned(receiver) && (name == "littleEndian" || name == "bigEndian") =>
         val source: Int = lane(strip(receiver)).or:
           val message =
             m"""
@@ -511,7 +511,7 @@ object protointernal:
             halt(151, 12, message, term.position)
 
         if striding(source).absent then strides = (source, size) :: strides
-        (source, form, order, name.s == "bigEndian")
+        (source, form, order, name == "bigEndian")
 
       case _ =>
         Unset
@@ -567,11 +567,11 @@ object protointernal:
 
       term match
         case Term.Apply(Term.Select(receiver, name), count)
-        if laned(receiver) && name.s == "every" =>
+        if laned(receiver) && name == "every" =>
           group(receiver, count, Unset)
 
         case Term.Apply(Term.Select(receiver, name), count, start)
-        if laned(receiver) && name.s == "every" =>
+        if laned(receiver) && name == "every" =>
           group(receiver, count, start)
 
         case _ =>
@@ -705,14 +705,14 @@ object protointernal:
     def read(stripped: Term): Value =
       stripped match
         case Term.Apply(Term.Select(receiver, name), argument)
-        if laned(receiver) && name.s == "filter" =>
+        if laned(receiver) && name == "filter" =>
           Value.Filtered(whole(receiver), condition(argument))
 
         case ident: Term.Ident if lane(ident).present =>
           lane(ident).lay(constant(ident))(Value.Element(_))
 
         case Term.Apply(Term.Select(receiver, name), distance)
-        if laned(receiver) && (name.s == "earlier" || name.s == "later") =>
+        if laned(receiver) && (name == "earlier" || name == "later") =>
           val source: Int = lane(strip(receiver)).or:
             val message =
               m"""
@@ -731,12 +731,12 @@ object protointernal:
             halt(151, 11, message, distance.position)
 
           val reach: Expr[Int] = distance.narrow[Int].expr
-          val shift: Expr[Int] = if name.s == "earlier" then '{-$reach} else reach
+          val shift: Expr[Int] = if name == "earlier" then '{-$reach} else reach
           extras = extras :+ Extra.Neighbor(source, shift)
           Value.Extra(extras.size - 1)
 
         case Term.TypeApply(Term.Select(receiver, name), _*)
-        if laned(receiver) && (name.s == "littleEndian" || name.s == "bigEndian") =>
+        if laned(receiver) && (name == "littleEndian" || name == "bigEndian") =>
           def unread: Nothing = halt(151, 12, m"these bytes cannot be read", stripped.position)
 
           reinterpreted(stripped).lay(unread): (source, form, order, big) =>
@@ -744,18 +744,18 @@ object protointernal:
             Value.Extra(extras.size - 1)
 
         case Term.Apply(Term.Select(receiver, name), _*)
-        if laned(receiver) && name.s == "every" =>
+        if laned(receiver) && name == "every" =>
           grouped(stripped).lay(halt(151, 12, m"this group cannot be read", stripped.position)):
             (source, place) =>
               extras = extras :+ Extra.Phase(source, place)
               Value.Extra(extras.size - 1)
 
         case Term.Apply(Term.Select(receiver, name), table)
-        if laned(receiver) && name.s == "lookup" =>
+        if laned(receiver) && name == "lookup" =>
           lookup(receiver, table, 4, stripped)
 
         case Term.Apply(Term.Select(receiver, name), table, bits)
-        if laned(receiver) && name.s == "lookup" =>
+        if laned(receiver) && name == "lookup" =>
           val size: Int = strip(bits) match
             case Term.Literal(value: Int) if value >= 1 && value <= 6 =>
               value
@@ -771,7 +771,7 @@ object protointernal:
 
           lookup(receiver, table, size, stripped)
 
-        case Term.Select(receiver, name) if laned(receiver) && name.s == "totals" =>
+        case Term.Select(receiver, name) if laned(receiver) && name == "totals" =>
           numeric(stripped)
           val operand: Value = whole(receiver)
 
@@ -783,8 +783,8 @@ object protointernal:
           Value.Extra(extras.size - 1)
 
         case Term.Apply(Term.Select(receiver, name), count)
-        if laned(receiver) && (name.s == "<<" || name.s == ">>" || name.s == ">>>" ||
-          name.s == "rotateLeft" || name.s == "rotateRight") =>
+        if laned(receiver) && (name == "<<" || name == ">>" || name == ">>>" ||
+          name == "rotateLeft" || name == "rotateRight") =>
           val operand: Value = whole(receiver)
 
           val sort: Kind = kind.or:
@@ -807,7 +807,7 @@ object protointernal:
 
               halt(151, 3, message, count.position)
 
-          val shift: Shift = name.s match
+          val shift: Shift = name match
             case "<<"          => Shift.Left
             case ">>"          => Shift.Right
             case "rotateLeft"  => Shift.RotateLeft
@@ -817,7 +817,7 @@ object protointernal:
           Value.Shifted(shift, operand, places)
 
         // Every lane of a loop is at the same position, so whose index it is does not matter.
-        case Term.Select(receiver, name) if laned(receiver) && name.s == "index" =>
+        case Term.Select(receiver, name) if laned(receiver) && name == "index" =>
           numeric(stripped)
           if lane(strip(receiver)).absent then whole(receiver)
 
@@ -836,7 +836,7 @@ object protointernal:
           // ordered, which chooses between the signed and unsigned forms below.
           val left: Value = whole(receiver)
 
-          val operator: Operator = name.s match
+          val operator: Operator = name match
             case "+"   => Operator.Add
             case "-"   => Operator.Subtract
             case "*"   => Operator.Multiply
@@ -885,11 +885,11 @@ object protointernal:
 
           Value.Binary(operator, left, whole(argument))
 
-        case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_-" =>
+        case Term.Select(receiver, name) if laned(receiver) && name == "unary_-" =>
           numeric(stripped)
           Value.Negation(whole(receiver))
 
-        case Term.Select(receiver, name) if laned(receiver) && name.s == "abs" =>
+        case Term.Select(receiver, name) if laned(receiver) && name == "abs" =>
           numeric(stripped)
           val operand: Value = whole(receiver)
 
@@ -901,7 +901,7 @@ object protointernal:
 
           Value.Absolute(operand)
 
-        case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_~" =>
+        case Term.Select(receiver, name) if laned(receiver) && name == "unary_~" =>
           if kind.lay(false)(floating(_)) then
             val message = m"lanes of floats and doubles have no bitwise operations"
             halt(151, 4, message, stripped.position)
@@ -927,7 +927,7 @@ object protointernal:
             halt(151, 1, m"this condition cannot be read", stripped.position)
 
         // The conversion which lets a mask be the condition of an `if`.
-        case Term.Apply(Term.Select(_, name), inner) if name.s == "apply" && masked(inner) =>
+        case Term.Apply(Term.Select(_, name), inner) if name == "apply" && masked(inner) =>
           condition(inner)
 
         case Term.Apply(Term.Select(receiver, name), argument) if laned(receiver) =>
@@ -935,9 +935,9 @@ object protointernal:
           // elements are ordered.
           val left: Value = whole(receiver)
 
-          if name.s != "==" && name.s != "!=" then numeric(strip(receiver))
+          if name != "==" && name != "!=" then numeric(strip(receiver))
 
-          val comparison: Comparison = name.s match
+          val comparison: Comparison = name match
             case "==" => Comparison.Equal
             case "!=" => Comparison.Unequal
             case "<"  => if unsigned then Comparison.Lower else Comparison.Less
@@ -951,14 +951,14 @@ object protointernal:
           Condition.Compare(comparison, left, whole(argument))
 
         case Term.Apply(Term.Select(receiver, name), argument) if masked(receiver) =>
-          name.s match
+          name match
             case "&&" => Condition.Conjunction(condition(receiver), condition(argument))
             case "||" => Condition.Disjunction(condition(receiver), condition(argument))
 
             case _ =>
               halt(151, 1, m"the operation $name cannot make a mask", stripped.position)
 
-        case Term.Select(receiver, name) if masked(receiver) && name.s == "unary_!" =>
+        case Term.Select(receiver, name) if masked(receiver) && name == "unary_!" =>
           Condition.Inversion(condition(receiver))
 
         case other =>
@@ -966,7 +966,7 @@ object protointernal:
 
     def reduction(term: Term): Optional[Reduction] = strip(term) match
       case Term.Select(receiver, name) if laned(receiver) =>
-        if name.s == "total" || name.s == "minimum" || name.s == "maximum"
+        if name == "total" || name == "minimum" || name == "maximum"
         then numeric(strip(receiver))
 
         // The receiver is read first, since reading it is what settles the loop's kind.
@@ -979,7 +979,7 @@ object protointernal:
 
           Reduction.Combined(operator, operand)
 
-        name.s match
+        name match
           case "total"       => Reduction.Sum(value(receiver))
           case "minimum"     => Reduction.Minimum(value(receiver))
           case "maximum"     => Reduction.Maximum(value(receiver))
@@ -988,7 +988,7 @@ object protointernal:
           case "exclusion"   => combined(Operator.Xor)
           case _             => Unset
 
-      case Term.Select(receiver, name) if masked(receiver) => name.s match
+      case Term.Select(receiver, name) if masked(receiver) => name match
         case "count"  => Reduction.Count(condition(receiver))
         case "exists" => Reduction.Exists(condition(receiver))
         case "all"    => Reduction.Forall(condition(receiver))
@@ -1053,7 +1053,7 @@ object protointernal:
 
       stripped match
         case Term.Apply(Term.Select(receiver, name), argument)
-        if name.s == "update" && storable(strip(receiver)) =>
+        if name == "update" && storable(strip(receiver)) =>
 
           val operand: Term = strip(argument)
 
@@ -1138,8 +1138,11 @@ object protointernal:
     def marker(term: Term): Optional[(Term, Term, Term)] = term match
       case applied@Term.Apply(Term.Apply(_, collection, instance), lambda) =>
         applied.symbol.let: method =>
-          val owned = method.owner.lay(false)(_.fullName.s.startsWith("phalanx.internal"))
-          if owned && method.name.s == "bound" then (collection, instance, lambda) else Unset
+          val owned =
+            method.owner.lay(false): owner =>
+              Primitive.startsWith(owner.fullName, "phalanx.internal")
+
+          if owned && method.name == "bound" then (collection, instance, lambda) else Unset
 
       case _ =>
         Unset
@@ -1167,7 +1170,7 @@ object protointernal:
 
         body(last)
 
-      case Term.Select(receiver, name) if laned(receiver) && name.s == "sweep" =>
+      case Term.Select(receiver, name) if laned(receiver) && name == "sweep" =>
         if sequential then
           val message = m"the elements of a source which arrives in parts cannot be swept"
           halt(151, 7, message, term.position)
@@ -1176,7 +1179,7 @@ object protointernal:
         swept = value(receiver)
         Unset
 
-      case Term.Select(receiver, name) if masked(receiver) && name.s == "positions" =>
+      case Term.Select(receiver, name) if masked(receiver) && name == "positions" =>
         if sequential then
           val message =
             m"the positions in a source which arrives in parts cannot be made into an array"
@@ -1187,7 +1190,7 @@ object protointernal:
         located = condition(receiver)
         Unset
 
-      case Term.Select(receiver, name) if masked(receiver) && name.s == "bitmap" =>
+      case Term.Select(receiver, name) if masked(receiver) && name == "bitmap" =>
         if sequential then
           val message =
             m"the bitmap of a source which arrives in parts cannot be made into an array"
@@ -1206,7 +1209,7 @@ object protointernal:
     // A tuple of reductions, or else a lane.
     def several(term: Term): Optional[Value] = term match
       case Term.Apply(Term.TypeApply(Term.Select(_, name), _*), elements*)
-      if name.s == "apply" && term.tpe <:< Type[Tuple] =>
+      if name == "apply" && term.tpe <:< Type[Tuple] =>
         var found: Sequence[Reduction] = Sequence()
 
         elements.foreach: element =>
@@ -1537,12 +1540,12 @@ object protointernal:
         term
 
   private def plural(kind: Kind): Text = kind match
-    case Kind.Bytes   => "bytes".tt
-    case Kind.Shorts  => "shorts".tt
-    case Kind.Ints    => "ints".tt
-    case Kind.Longs   => "longs".tt
-    case Kind.Floats  => "floats".tt
-    case Kind.Doubles => "doubles".tt
+    case Kind.Bytes   => "bytes"
+    case Kind.Shorts  => "shorts"
+    case Kind.Ints    => "ints"
+    case Kind.Longs   => "longs"
+    case Kind.Floats  => "floats"
+    case Kind.Doubles => "doubles"
 
   // A whole number as an element of a kind.
   def integral(kind: Kind, value: Long)(using Quotes): Term = kind match
@@ -2022,7 +2025,7 @@ object protointernal:
 
     values match
       case head :: tail =>
-        Definition.Val(s"lane$index".tt, Type[value], head.untyped) :: locally(tail, index + 1)
+        Definition.Val(s"lane$index", Type[value], head.untyped) :: locally(tail, index + 1)
 
       case _ =>
         List()
@@ -2210,9 +2213,9 @@ object protointernal:
 
   // The name of the method which a bitwise reduction combines two accumulated values with.
   def symbol(operator: Operator): Text = operator match
-    case Operator.And => "&".tt
-    case Operator.Or  => "|".tt
-    case _            => "^".tt
+    case Operator.And => "&"
+    case Operator.Or  => "|"
+    case _            => "^"
 
   // The lesser or the greater of two accumulated values, as `Math.min` and `Math.max` have
   // it, which is how the vector instructions have it too.
@@ -2371,13 +2374,13 @@ object protointernal:
         def called(name: Text): Expr[element] = narrowed[element](kind, left.call(name)(right))
 
         operator match
-          case Operator.Add      => called("+".tt)
-          case Operator.Subtract => called("-".tt)
-          case Operator.Multiply => called("*".tt)
-          case Operator.Divide   => called("/".tt)
-          case Operator.And      => called("&".tt)
-          case Operator.Or       => called("|".tt)
-          case Operator.Xor      => called("^".tt)
+          case Operator.Add      => called("+")
+          case Operator.Subtract => called("-")
+          case Operator.Multiply => called("*")
+          case Operator.Divide   => called("/")
+          case Operator.And      => called("&")
+          case Operator.Or       => called("|")
+          case Operator.Xor      => called("^")
 
           case Operator.Least | Operator.Greatest =>
             val greater = operator == Operator.Greatest
@@ -2436,16 +2439,16 @@ object protointernal:
           ranked(kind, true, left).call(name)(ranked(kind, true, right)).narrow[Boolean].expr
 
         comparison match
-          case Comparison.Equal          => signed("==".tt)
-          case Comparison.Unequal        => signed("!=".tt)
-          case Comparison.Less           => signed("<".tt)
-          case Comparison.LessOrEqual    => signed("<=".tt)
-          case Comparison.Greater        => signed(">".tt)
-          case Comparison.GreaterOrEqual => signed(">=".tt)
-          case Comparison.Lower          => ranking("<".tt)
-          case Comparison.LowerOrEqual   => ranking("<=".tt)
-          case Comparison.Higher         => ranking(">".tt)
-          case Comparison.HigherOrEqual  => ranking(">=".tt)
+          case Comparison.Equal          => signed("==")
+          case Comparison.Unequal        => signed("!=")
+          case Comparison.Less           => signed("<")
+          case Comparison.LessOrEqual    => signed("<=")
+          case Comparison.Greater        => signed(">")
+          case Comparison.GreaterOrEqual => signed(">=")
+          case Comparison.Lower          => ranking("<")
+          case Comparison.LowerOrEqual   => ranking("<=")
+          case Comparison.Higher         => ranking(">")
+          case Comparison.HigherOrEqual  => ranking(">=")
 
       case Condition.Conjunction(left, right) =>
         '{${test(kind, left, lanes, constants)} && ${test(kind, right, lanes, constants)}}
@@ -2485,7 +2488,7 @@ object protointernal:
         case '[source] =>
           val loaded: Term =
             if foreign(plan, lane)
-            then '{phalanx.internal.offheap}.untyped.call("load8".tt)(array, place.untyped)
+            then '{phalanx.internal.offheap}.untyped.call("load8")(array, place.untyped)
             else '{${array.narrow[scala.Array[source]].expr}($place)}.untyped
 
           converted(source, order, kind, loaded).narrow[element].expr
@@ -2534,15 +2537,15 @@ object protointernal:
 
         val loaded: Term = sort match
           case Kind.Shorts =>
-            val bits16: Expr[Short] = bits("load16".tt).narrow[Short].expr
+            val bits16: Expr[Short] = bits("load16").narrow[Short].expr
             (if big then '{java.lang.Short.reverseBytes($bits16)} else bits16).untyped
 
           case Kind.Ints =>
-            val bits32: Expr[Int] = bits("load32".tt).narrow[Int].expr
+            val bits32: Expr[Int] = bits("load32").narrow[Int].expr
             (if big then '{java.lang.Integer.reverseBytes($bits32)} else bits32).untyped
 
           case Kind.Floats =>
-            val bits32: Expr[Int] = bits("load32".tt).narrow[Int].expr
+            val bits32: Expr[Int] = bits("load32").narrow[Int].expr
 
             val ordered: Expr[Int] =
               if big then '{java.lang.Integer.reverseBytes($bits32)} else bits32
@@ -2550,7 +2553,7 @@ object protointernal:
             '{java.lang.Float.intBitsToFloat($ordered)}.untyped
 
           case Kind.Doubles =>
-            val bits64: Expr[Long] = bits("load64".tt).narrow[Long].expr
+            val bits64: Expr[Long] = bits("load64").narrow[Long].expr
 
             val ordered: Expr[Long] =
               if big then '{java.lang.Long.reverseBytes($bits64)} else bits64
@@ -2558,7 +2561,7 @@ object protointernal:
             '{java.lang.Double.longBitsToDouble($ordered)}.untyped
 
           case _ =>
-            val bits64: Expr[Long] = bits("load64".tt).narrow[Long].expr
+            val bits64: Expr[Long] = bits("load64").narrow[Long].expr
             (if big then '{java.lang.Long.reverseBytes($bits64)} else bits64).untyped
 
         converted(sort, order, kind, loaded).narrow[element].expr
@@ -2580,7 +2583,7 @@ object protointernal:
         val addend: Term = scalar(kind, value, lanes, constants).untyped
 
         ' {
-            val next: element = ${narrowed[element](kind, state.held.call("+".tt)(addend))}
+            val next: element = ${narrowed[element](kind, state.held.call("+")(addend))}
             ${state.hold('next.untyped)}
             next
           }
@@ -2610,7 +2613,7 @@ object protointernal:
         extras match
           case extra :: tail =>
             derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes, made)): value =>
-              val name: Text = s"derived$slot".tt
+              val name: Text = s"derived$slot"
               val local: Definition.Val = Definition.Val(name, Type[element], value.untyped)
               val place: Int = lanes.size - 1 - slot
               val read: Expr[element] = local.ref.narrow[element].expr
@@ -2651,8 +2654,8 @@ object protointernal:
 
                     val written: Term =
                       if !foreign(plan, store.lane)
-                      then target.call("update".tt)(place.untyped, suited)
-                      else reader(plan, store.lane).call("store8".tt)(target, place.untyped, suited)
+                      then target.call("update")(place.untyped, suited)
+                      else reader(plan, store.lane).call("store8")(target, place.untyped, suited)
 
                     written.narrow[Unit].expr
 
@@ -2688,9 +2691,9 @@ object protointernal:
                         long(suited.narrow[Long].expr)
 
                     val method: Text =
-                      if width(sort) == 16 then "store16".tt
-                      else if width(sort) == 32 then "store32".tt
-                      else "store64".tt
+                      if width(sort) == 16 then "store16"
+                      else if width(sort) == 32 then "store32"
+                      else "store64"
 
                     reader(plan, store.lane).call(method)(target, place.untyped, bits)
                     . narrow[Unit].expr
@@ -2744,7 +2747,7 @@ object protointernal:
 
                 val update: Expr[Unit] = reduction match
                   case Reduction.Sum(value) =>
-                    sifting(value, accumulator.hold(accumulator.held.call("+".tt)(wider(value))))
+                    sifting(value, accumulator.hold(accumulator.held.call("+")(wider(value))))
 
                   case Reduction.Combined(operator, value) =>
                     val combined = accumulator.held.call(symbol(operator))(wider(value))
@@ -3315,13 +3318,13 @@ object protointernal:
           // loop follows in the same block.
           def primitive(instance: Term, owner: Text): Boolean =
             binder.lane.absent && strip(instance).symbol.lay(false): symbol =>
-              symbol.name.s == "primitives" &&
-                symbol.owner.lay(false)(_.fullName.s.startsWith(owner.s))
+              symbol.name == "primitives" &&
+                symbol.owner.lay(false): value => Primitive.startsWith(value.fullName, owner)
 
           def direct(exclusive: Boolean): Expr[result] =
             protointernal.element(binder.kind).absolve match
               case '[form] =>
-                val method: Text = if exclusive then "writable".tt else "readable".tt
+                val method: Text = if exclusive then "writable" else "readable"
 
                 val taken: Term =
                   '{phalanx.internal}.untyped.call(method, Type[form])(binder.collection)
@@ -3347,9 +3350,11 @@ object protointernal:
           // directly too.
           def windowed: Boolean =
             strip(binder.instance).symbol.lay(false): symbol =>
-              symbol.name.s == "vectorizable" &&
+              symbol.name == "vectorizable" &&
                 symbol.owner.lay(false): owner =>
-                  owner.fullName.s.replace("$", "").nn.startsWith("phalanx.internal.Window.Reading")
+                  Primitive.startsWith
+                    ( Primitive.replace(owner.fullName, "$", ""),
+                      "phalanx.internal.Window.Reading" )
 
           def window: Expr[result] =
             // The window captures the region it reads, which cannot be named here: `open` binds
@@ -3365,19 +3370,19 @@ object protointernal:
                   }
 
           def reading: Expr[result] =
-            if primitive(binder.instance, "phalanx.Vectorizable".tt) then direct(false)
+            if primitive(binder.instance, "phalanx.Vectorizable") then direct(false)
             else if windowed then window
             else
               Term.Apply
-                ( binder.instance.call("lend".tt, Type[result])(binder.collection),
+                ( binder.instance.call("lend", Type[result])(binder.collection),
                   lending(false) )
 
               . narrow[result].expr
 
           def entrusted(updater: Term): Expr[result] =
-            if primitive(updater, "phalanx.Updatable".tt) then direct(true) else
+            if primitive(updater, "phalanx.Updatable") then direct(true) else
               Term.Apply
-                ( updater.call("entrust".tt, Type[result])(binder.collection), lending(true) )
+                ( updater.call("entrust", Type[result])(binder.collection), lending(true) )
 
               . narrow[result].expr
 
@@ -3400,7 +3405,7 @@ object protointernal:
 
             val lambda: Term = (if binder.updater.present then writing else reading).untyped
 
-            val method: Text = if binder.updater.present then "held".tt else "viewed".tt
+            val method: Text = if binder.updater.present then "held" else "viewed"
 
             Term.Apply
               ( '{phalanx.internal}.untyped.call(method, Type[result])(binder.collection), lambda )
@@ -3442,7 +3447,7 @@ object protointernal:
 
             val lender: Term =
               '{phalanx.internal}.untyped
-              . call("tabled".tt, lane, Type[result])
+              . call("tabled", lane, Type[result])
                 ( table.collection, tag.untyped, Expr(table.bits).untyped )
 
             Term.Apply(lender, lambda.untyped).narrow[result].expr
@@ -3675,7 +3680,7 @@ object protointernal:
             }
 
         val relayed: Expr[Unit] =
-          Term.Apply(binder.instance.call("relay".tt)(binder.collection), lambda.untyped)
+          Term.Apply(binder.instance.call("relay")(binder.collection), lambda.untyped)
           . narrow[Unit].expr
 
         ' {

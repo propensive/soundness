@@ -12,21 +12,21 @@ frame
   code
       import codepages.utf8Codepage
 
-      val scene = Tar.Entry(? / "act1" / "scene1.txt", t"Illyria".in[Data])
+      val scene = Tar.Entry(? / "act1" / "scene1.txt", "Illyria".in[Data])
 frame
   label A path which climbs out of it
   errors show
   code
       import codepages.utf8Codepage
 
-      val scene = Tar.Entry(? / ".." / "etc" / "passwd", t"Illyria".in[Data])
+      val scene = Tar.Entry(? / ".." / "etc" / "passwd", "Illyria".in[Data])
 frame
   label A separator, hidden in a name
   errors show
   code
       import codepages.utf8Codepage
 
-      val scene = Tar.Entry(? / "act1/../../etc", t"Illyria".in[Data])
+      val scene = Tar.Entry(? / "act1/../../etc", "Illyria".in[Data])
 ##
 ```
 

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0cfa0a155c78e3cc0eefb3fe4a3a4230
++   highlight "Illyria".show  the same method
+
+@ 3 1 0 1bcaa2aaae5486b20cfda3c91c234959
++       val setting: Text = "Illyria".show
+
+@ 3 1 0 0675be534d6e6cf303a82ceefa3d6480
++       val setting: Text = "Illyria".show

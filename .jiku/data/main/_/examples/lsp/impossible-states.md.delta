@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 15f678f00e8f27f60bbe60904f83f544
++   highlight complete(":"):  the trigger character belongs to the registration
+
+@ 0 2 0 0604d500d6335fd507f625e7c08e8a0c
++         complete(":"):
++           CompletionList(items = List(CompletionItem(label = "Exeunt")))

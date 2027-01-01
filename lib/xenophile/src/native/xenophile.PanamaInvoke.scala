@@ -40,7 +40,6 @@ import scala.quoted.{Expr, Quotes}
 import anticipation.*
 import fulminate.*
 import gigantism.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -89,27 +88,27 @@ object PanamaInvoke extends Materializer:
     // Panama API is quotable): the same mapping as `ForeignLibrary.layout`, resolved at compile
     // time from the header's own types.
     def layoutFor(tpe: Foreign.Type): Term of (? <: MemoryLayout) = tpe match
-      case Foreign.Type.Named(t"int")    => '{ValueLayout.JAVA_INT.nn}
-      case Foreign.Type.Named(t"long")   => '{ValueLayout.JAVA_LONG.nn}
-      case Foreign.Type.Named(t"short")  => '{ValueLayout.JAVA_SHORT.nn}
-      case Foreign.Type.Named(t"char")   => '{ValueLayout.JAVA_BYTE.nn}
-      case Foreign.Type.Named(t"double") => '{ValueLayout.JAVA_DOUBLE.nn}
-      case Foreign.Type.Named(t"float")  => '{ValueLayout.JAVA_FLOAT.nn}
-      case Foreign.Type.Named(t"bool")   => '{ValueLayout.JAVA_BOOLEAN.nn}
-      case _                             => '{ValueLayout.ADDRESS.nn}
+      case Foreign.Type.Named("int")    => '{ValueLayout.JAVA_INT.nn}
+      case Foreign.Type.Named("long")   => '{ValueLayout.JAVA_LONG.nn}
+      case Foreign.Type.Named("short")  => '{ValueLayout.JAVA_SHORT.nn}
+      case Foreign.Type.Named("char")   => '{ValueLayout.JAVA_BYTE.nn}
+      case Foreign.Type.Named("double") => '{ValueLayout.JAVA_DOUBLE.nn}
+      case Foreign.Type.Named("float")  => '{ValueLayout.JAVA_FLOAT.nn}
+      case Foreign.Type.Named("bool")   => '{ValueLayout.JAVA_BOOLEAN.nn}
+      case _                            => '{ValueLayout.ADDRESS.nn}
 
     // One `appendArgumentLayouts` per parameter rather than a varargs splice: the generated
     // splice's array cannot flow into the Java varargs formal under separation checking.
     val base: Term of FunctionDescriptor = prototype.result match
-      case Foreign.Type.Named(t"void") => '{FunctionDescriptor.ofVoid().nn}
-      case result                      => '{FunctionDescriptor.of(${layoutFor(result)}).nn}
+      case Foreign.Type.Named("void") => '{FunctionDescriptor.ofVoid().nn}
+      case result                     => '{FunctionDescriptor.of(${layoutFor(result)}).nn}
 
     val descriptor: Term of FunctionDescriptor =
       parameterTypes.fold(base): (acc, tpe) => '{$acc.appendArgumentLayouts(${layoutFor(tpe)}).nn}
 
     def isString(tpe: Foreign.Type): Boolean = tpe match
-      case Foreign.Type.Named(t"string") => true
-      case _                             => false
+      case Foreign.Type.Named("string") => true
+      case _                            => false
 
     val hasStringArg = parameterTypes.exists(isString)
 
@@ -123,12 +122,12 @@ object PanamaInvoke extends Materializer:
         val value = Xenophile.convertedValue(term).narrow[Any]
 
         paramType match
-          case Foreign.Type.Named(t"string") =>
+          case Foreign.Type.Named("string") =>
             val place = arena.or(halt(m"no arena for a string argument"))
             '{$place.allocateFrom(Universal.cast[String]($value)).nn}
 
-          case Foreign.Type.Named(t"int" | t"long" | t"short" | t"char" | t"double" | t"float"
-                                   | t"bool") =>
+          case Foreign.Type.Named("int" | "long" | "short" | "char" | "double" | "float"
+                                   | "bool") =>
             '{Universal.cast[AnyRef]($value)}
 
           case _ =>
@@ -142,7 +141,7 @@ object PanamaInvoke extends Materializer:
       // checking.
       ' {
           ForeignLibrary
-          . downcall(${Term(function.s)}.tt, $descriptor)
+          . downcall(${Term(function)}, $descriptor)
           . invokeWithArguments
               ( scala.jdk.javaapi.CollectionConverters.asJava(scala.List($arguments*)) ): Any
         }
@@ -159,14 +158,14 @@ object PanamaInvoke extends Materializer:
     // native memory as `Text`, a pointer becomes its raw address (an `Address`), a primitive is
     // simply unboxed by the cast, and `void` yields `Unit`.
     prototype.result match
-      case Foreign.Type.Named(t"void") =>
+      case Foreign.Type.Named("void") =>
         '{$invocation; ()}.term.narrow[result]
 
-      case Foreign.Type.Named(t"string") =>
+      case Foreign.Type.Named("string") =>
         '{Universal.cast[result](ForeignLibrary.text(Universal.cast[MemorySegment]($invocation)))}
 
-      case Foreign.Type.Named(t"int" | t"long" | t"short" | t"char" | t"double" | t"float"
-                               | t"bool") =>
+      case Foreign.Type.Named("int" | "long" | "short" | "char" | "double" | "float"
+                               | "bool") =>
         '{Universal.cast[result]($invocation)}
 
       case _ =>

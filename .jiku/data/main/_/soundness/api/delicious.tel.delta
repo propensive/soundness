@@ -1,0 +1,30 @@
+jiku 2 release
+
+@ 0 4 0 0dcc5f5420ee8214102eaabd9cdae2b4
++       Markup.parse("type mismatch")   // List(Markup.Textual("type mismatch"))
++       SemanticMessage.parse("Found: …").markup.map:
++         case Markup.Typed(tasty, placeholders, _, children) => "type"
++         case Markup.Code(_, _)                              => "code"
+
+@ 0 4 0 1732c6a57a6a2d1900b831669546dd92
++       Placeholder.decode("3|skolem|x|0|Test.scala:5|x.type")
++       // Placeholder(3, Placeholder.Kind.Skolem, "x", 0, "Test.scala:5", "x.type")
++       Placeholder.reference("⟨scala-diag:42⟩")          // 42
++       Placeholder.escaped("⟨scala-diag:esc:real text⟩")  // "real text"
+
+@ 0 3 0 1c3dbf74845db84f0abf6cc9b0ffdfc0
++       val placeholder = Placeholder(0, Placeholder.Kind.LocalType, "Local", 0, Unset, "Bad.Local")
++       val list = Syntax.Simple(Syntax.Designator("scala.collection.immutable.List"))
++       val syntax = Syntax.Application(list, List(Syntax.Primitive("\"⟨scala-diag:0⟩\"")), false)
+
+@ 0 1 0 0c569ad83d9a41ea14aa8667a33d4405
++       // Syntax.Application(list, List(Syntax.Symbolic("Bad.Local")), false)
+
+@ 0 1 0 12f3352715f0c0790d31af8d6ca8fec5
++       val scope = scala.collection.immutable.Set(Syntax.Designator("soundness"))
+
+@ 0 1 0 088d468453f64e5002a087776449d990
++       Syntax.Simple(Syntax.Designator("stenography#Syntax")).text   // "Syntax"
+
+@ 0 1 0 0352cae5b6e968b11237b360ea570d5b
++             given Syntax.Imports = reifier.imports(scala.collection.immutable.Set(Syntax.Designator("scala")), scala.collection.immutable.Set())

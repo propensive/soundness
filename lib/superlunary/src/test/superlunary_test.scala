@@ -68,16 +68,16 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
 
     suite(m"Dispatching to a compiled JVM"):
       test(m"a dispatched quote returns the value its body constructs"):
-        fn(Example(t"one", jl.System.currentTimeMillis)).count
+        fn(Example("one", jl.System.currentTimeMillis)).count
       . assert(_ == 9L)
 
       test(m"spliced values reach the staged body"):
-        fn(Example(t"one", jl.System.currentTimeMillis)).name
-      . assert(_.starts(t"Time: one "))
+        fn(Example("one", jl.System.currentTimeMillis)).name
+      . assert(_.starts("Time: one "))
 
       test(m"a second dispatch of the same quote splices its own values"):
-        fn(Example(t"two", jl.System.currentTimeMillis)).name
-      . assert(_.starts(t"Time: two "))
+        fn(Example("two", jl.System.currentTimeMillis)).name
+      . assert(_.starts("Time: two "))
 
     suite(m"Isolation"):
       test(m"a captured local is spliced into the isolated quote"):
@@ -98,17 +98,17 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
         ' {
             val name: Text = ${text}
             val number: Int = ${count}
-            val platform: Text = if jl.Double.toString(1.0) == "1" then t"script" else t"jvm"
+            val platform: Text = if jl.Double.toString(1.0) == "1" then "script" else "jvm"
             t"$name/${number + 1}/$platform"
           }
 
       test(m"a quote dispatched to Node returns the value its body constructs"):
-        describe(t"one", 1)
-      . assert(_ == t"one/2/script")
+        describe("one", 1)
+      . assert(_ == "one/2/script")
 
       test(m"a second dispatch of the same quote splices its own values"):
-        describe(t"two", 41)
-      . assert(_ == t"two/42/script")
+        describe("two", 41)
+      . assert(_ == "two/42/script")
 
       test(m"a quote whose body throws is a failure of its invocation"):
         capture[Rig.Error]:
@@ -119,12 +119,12 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
       // The build has made nothing of this file for Scala.js: what a quote names of it is
       // compiled there from its TASTy, as the quote is staged.
       test(m"a quote dispatched to Node may name an object of its own module"):
-        node.dispatch('{ Verse.couplet(t"so long lives this") })
-      . assert(_ == t"so long lives this, so long lives this")
+        node.dispatch('{ Verse.couplet("so long lives this") })
+      . assert(_ == "so long lives this, so long lives this")
 
       test(m"a quote dispatched to Node may name a class of its own module"):
         node.dispatch('{ Sonnet(18).title })
-      . assert(_ == t"Sonnet 18")
+      . assert(_ == "Sonnet 18")
 
       test(m"a quote dispatched to Node may name a member of its own suite"):
         node.dispatch('{ Tests.quatrains(18) })
@@ -157,12 +157,12 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
           }
 
       test(m"a quote dispatched to wasmtime returns the value its body constructs"):
-        lines(18, t"so long lives this")
-      . assert(_ == t"Sonnet 18: so long lives this, so long lives this (3)")
+        lines(18, "so long lives this")
+      . assert(_ == "Sonnet 18: so long lives this, so long lives this (3)")
 
       test(m"a second dispatch to wasmtime splices its own values"):
-        lines(126, t"o thou, my lovely boy")
-      . assert(_ == t"Sonnet 126: o thou, my lovely boy, o thou, my lovely boy (0)")
+        lines(126, "o thou, my lovely boy")
+      . assert(_ == "Sonnet 126: o thou, my lovely boy, o thou, my lovely boy (0)")
 
       test(m"what a quote prints under wasmtime is not taken for its result"):
         wasmtime.dispatch:
@@ -186,12 +186,12 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
           }
 
       test(m"a quote dispatched to an executable returns the value its body constructs"):
-        lines(18, t"so long lives this")
-      . assert(_ == t"Sonnet 18: so long lives this, so long lives this (3)")
+        lines(18, "so long lives this")
+      . assert(_ == "Sonnet 18: so long lives this, so long lives this (3)")
 
       test(m"a second dispatch to an executable splices its own values"):
-        lines(126, t"o thou, my lovely boy")
-      . assert(_ == t"Sonnet 126: o thou, my lovely boy, o thou, my lovely boy (0)")
+        lines(126, "o thou, my lovely boy")
+      . assert(_ == "Sonnet 126: o thou, my lovely boy, o thou, my lovely boy (0)")
 
       test(m"what a quote prints as an executable is not taken for its result"):
         native.dispatch:

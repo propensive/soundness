@@ -21,8 +21,8 @@ frame
 
       def failure(text: Text): Number.Error = capture[Number.Error](text.as[Byte])
 
-      val tooLarge = failure(t"300").reason
-      val nonsense = failure(t"hey nonny").reason
+      val tooLarge = failure("300").reason
+      val nonsense = failure("hey nonny").reason
 ##
 ```
 
@@ -33,7 +33,7 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 Out.println(tooLarge.inspect)
 Out.println(nonsense.inspect)
-Out.println(failure(t"300").message.show)
+Out.println(failure("300").message.show)
 ```
 
 [Decoding a value](../../soundness/modules/decoding.md#decoding-a-value) describes the error,

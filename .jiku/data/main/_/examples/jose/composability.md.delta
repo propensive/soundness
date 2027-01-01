@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 07c5c212f79c025d05c2f6a454b90d82
++   highlight Role("Hamlet",.."Hamlet")
+
+@ 10 1 0 12921ecd56b7cc051ef316271d59ab9b
++       val claims = Jwt.Claims(issuer = "globe", subject = "burbage", expiry = now() + 1*Hour)
+
+@ 0 1 0 140223cbc98bb24404c90eb2013eb682
++       val jwt: Jwt = Jwt(claims, Role("Hamlet", "Hamlet"))
+
+@ 10 1 0 140c1c7e461a992902527ee50d8764c1
++       val claims = Jwt.Claims(issuer = "globe", subject = "burbage", expiry = now() + 1*Hour)
+
+@ 12 1 0 0a3e474c6dfd878f1cac9650c6691862
++       val token: Text = Jwt(claims, Role("Hamlet", "Hamlet")).sign(key).in[Text]
+
+@ 10 1 0 12cbfd5ee18344bb07a3a7e8d8d1c347
++       val claims = Jwt.Claims(issuer = "globe", subject = "burbage", expiry = now() + 1*Hour)
+
+@ 12 1 0 1792248ea1871eab196ceaa036316435
++       val token: Text = Jwt(claims, Role("Hamlet", "Hamlet")).sign(key).in[Text]

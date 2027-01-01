@@ -16,7 +16,7 @@ frame
 
       def revise(): Unit = supervise:
         Acp.connect(Acp.Endpoint(sh"claude-code-acp")):
-          Acp.connection.prompt(t"globe", t"Cut the fifth act")
+          Acp.connection.prompt("globe", "Cut the fifth act")
 
         . apply(())
 frame
@@ -30,8 +30,8 @@ frame
       def revise(): Acp.StopReason = supervise:
         Acp.connect(Acp.Endpoint(sh"claude-code-acp"))(())
         . apply:
-            val session = Acp.connection.newSession(t"/globe")
-            Acp.connection.prompt(session.sessionId, t"Cut the fifth act")
+            val session = Acp.connection.newSession("/globe")
+            Acp.connection.prompt(session.sessionId, "Cut the fifth act")
 ##
 ```
 

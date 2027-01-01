@@ -20,10 +20,10 @@ frame
 frame
   label Or a thread which cannot be named is given a name
   highlight safely  an Optional result in place of the error
-  highlight or(t"exeunt")  what its absence means here
+  highlight or("exeunt")  what its absence means here
   code
       def title(thread: ThreadId)(using Debug): Text =
-        safely(debug.name(thread)).or(t"exeunt")
+        safely(debug.name(thread)).or("exeunt")
 ##
 ```
 

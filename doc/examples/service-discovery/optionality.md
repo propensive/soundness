@@ -12,19 +12,19 @@ frame
   code
       import strategies.throwUnsafely
 
-      val txt = Discovery.Txt(t"fingerprint" -> t"ab12", t"version" -> t"0.71")
+      val txt = Discovery.Txt("fingerprint" -> "ab12", "version" -> "0.71")
 
-      val version: Text = txt(t"version")
+      val version: Text = txt("version")
 frame
   label With a value for its absence
-  highlight or(t"unknown")
+  highlight or("unknown")
   code
       import strategies.throwUnsafely
 
-      val txt = Discovery.Txt(t"fingerprint" -> t"ab12", t"version" -> t"0.71")
+      val txt = Discovery.Txt("fingerprint" -> "ab12", "version" -> "0.71")
 
-      val version: Text = txt(t"version").or(t"unknown")
-      val license: Text = txt(t"license").or(t"unknown")
+      val version: Text = txt("version").or("unknown")
+      val license: Text = txt("license").or("unknown")
 ##
 ```
 

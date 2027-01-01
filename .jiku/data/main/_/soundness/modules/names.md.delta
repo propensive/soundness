@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 1 0 08cb510588404d7416941860bd5f751d
++ Out.println(Name[Tag]("release").show)
+
+@ 0 1 0 149257c0596e27c20f0af5420a41fd08
++ Name[Tag]("0hello")
+
+@ 0 1 0 08960fa7ee4060011b2f5cc1e6f20e84
++ Out.println(capture[Name.Error](Name[Tag]("v1.0")).message.show)
+
+@ 0 2 0 1eaeefa275c1da07100453ea92a3d129
++ Out.println(Name[CssClass]("main-nav").show)
++ Out.println(capture[Name.Error](Name[DomId]("a b")).message.show)

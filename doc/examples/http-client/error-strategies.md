@@ -20,7 +20,7 @@ alternative An empty page for a bad status
 
       def scene(page: HttpUrl): Text raises Connect.Error raises Truncation.Error =
         recover:
-          case error: Http.Error => t""
+          case error: Http.Error => ""
         . protect(page.fetch().receive[Text])
 alternative The caller's decision
   highlight raises..Truncation.Error

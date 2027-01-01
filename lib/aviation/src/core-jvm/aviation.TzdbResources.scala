@@ -44,12 +44,12 @@ import vacuous.*
 private[aviation] object TzdbResources:
   // A file of the database, by its name there, if there is one.
   def read(name: Text): Optional[Text] =
-    Optional(runtimeClass(this).getResourceAsStream("/aviation/tzdb/"+name.s)).let: stream =>
-      try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString.tt
+    Optional(runtimeClass(this).getResourceAsStream("/aviation/tzdb/"+name)).let: stream =>
+      try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString
       finally stream.close()
 
   // The name of the zone the platform is set to, read each time, since a program can change it.
-  def system(): Optional[Text] = jt.ZoneId.systemDefault.nn.getId.nn.tt
+  def system(): Optional[Text] = jt.ZoneId.systemDefault.nn.getId.nn
 
   // How far the machine's clocks are ahead of UT now, in seconds.
   def offset(): Int =

@@ -12,7 +12,7 @@ frame
       import Lsp.*, errorDiagnostics.stackTracesDiagnostics
 
       def features()(using Lsp.Registry): Unit =
-        command(t"globe.raiseCurtain"):
+        command("globe.raiseCurtain"):
           Unset
 frame
   label And one which refuses
@@ -22,8 +22,8 @@ frame
       import Lsp.*, errorDiagnostics.stackTracesDiagnostics
 
       def features()(using Lsp.Registry): Unit =
-        command(t"globe.raiseCurtain"):
-          raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, t"the theatre is closed"))
+        command("globe.raiseCurtain"):
+          raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, "the theatre is closed"))
           Unset
 ##
 ```

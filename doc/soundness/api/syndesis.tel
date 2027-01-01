@@ -30,11 +30,11 @@ detail
     import socketBackends.javaBaseSockets
     import discoveryBackends.mdnsSockets
 
-    val fury = Discovery.Service(t"fury", Tcp)
-    val txt = Discovery.Txt(t"fingerprint" -> t"ab12")
+    val fury = Discovery.Service("fury", Tcp)
+    val txt = Discovery.Txt("fingerprint" -> "ab12")
 
     supervise:
-      fury.advertise(Discovery.Description(t"Elsinore", tcp"8443", txt)):
+      fury.advertise(Discovery.Description("Elsinore", tcp"8443", txt)):
         fury.browse:
           summon[Discovery.Browser].events.each:
             case Discovery.Event.Found(instance) => instance.resolve(5000L).endpoints
@@ -76,11 +76,11 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
       import soundness.*
       import strategies.throwUnsafely
 
-      val fury = Discovery.Service(t"fury", Tcp)
-      val elsinore = Discovery.Instance(t"Elsinore", fury)
+      val fury = Discovery.Service("fury", Tcp)
+      val elsinore = Discovery.Instance("Elsinore", fury)
       fury.dnsName                         // dns"_fury._tcp.local"
-      elsinore.show                          // t"Elsinore._fury._tcp.local"
-      Discovery.Txt(t"fp" -> t"abc").strings   // List(t"fp=abc")
+      elsinore.show                          // "Elsinore._fury._tcp.local"
+      Discovery.Txt("fp" -> "abc").strings   // List("fp=abc")
       ```
 
       Every name is computed when its value is constructed, under validation, so a name over
@@ -104,11 +104,11 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         import soundness.*
         import strategies.throwUnsafely
 
-        val fury = Discovery.Service(t"fury", Tcp)
+        val fury = Discovery.Service("fury", Tcp)
         fury.dnsName                         // dns"_fury._tcp.local"
-        fury.show                            // t"_fury._tcp"
-        fury.subtypeName(t"printer")         // dns"_printer._sub._fury._tcp.local"
-        Discovery.Service(t"sip", Udp).dnsName   // dns"_sip._udp.local"
+        fury.show                            // "_fury._tcp"
+        fury.subtypeName("printer")         // dns"_printer._sub._fury._tcp.local"
+        Discovery.Service("sip", Udp).dnsName   // dns"_sip._udp.local"
         ```
 
         A name which is empty, longer than fifteen characters or begins with `_` is rejected
@@ -139,7 +139,7 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
     detail
         An instance is a single DNS label of UTF-8 (RFC 6763 §4.1.1) — spaces and dots
         included, no escaping, up to 63 bytes — prefixed to its service's name, so
-        `Instance(t"Hamlet's Printer. Upstairs", fury)` has the labels `Hamlet's Printer. Upstairs`,
+        `Instance("Hamlet's Printer. Upstairs", fury)` has the labels `Hamlet's Printer. Upstairs`,
         `_fury`, `_tcp`, `local`. It shows in the presentation form of §4.3, with the label's
         dots escaped: `Hamlet's Printer\. Upstairs._fury._tcp.local`.
 
@@ -147,9 +147,9 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         import soundness.*
         import strategies.throwUnsafely
 
-        val fury = Discovery.Service(t"fury", Tcp)
-        val elsinore = Discovery.Instance(t"Elsinore", fury)
-        elsinore.renamed.label                   // t"Elsinore (2)"
+        val fury = Discovery.Service("fury", Tcp)
+        val elsinore = Discovery.Instance("Elsinore", fury)
+        elsinore.renamed.label                   // "Elsinore (2)"
         Discovery.Instance.parse(dns"Elsinore._fury._tcp.local") == elsinore
         ```
 
@@ -184,11 +184,11 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         import soundness.*
         import strategies.throwUnsafely
 
-        val txt = Discovery.Txt(t"fp" -> t"abc", t"flag" -> Unset)
-        txt(t"FP")           // t"abc"
-        txt(t"flag")         // Unset, though present
-        txt.has(t"flag")     // true
-        txt.strings          // List(t"fp=abc", t"flag")
+        val txt = Discovery.Txt("fp" -> "abc", "flag" -> Unset)
+        txt("FP")           // "abc"
+        txt("flag")         // Unset, though present
+        txt.has("flag")     // true
+        txt.strings          // List("fp=abc", "flag")
         ```
 
         A `Txt` travels in a `Description` when advertising and comes back in a `Resolution`.
@@ -221,8 +221,8 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         import soundness.*
         import strategies.throwUnsafely
 
-        val txt = Discovery.Txt(t"fp" -> t"abc")
-        Discovery.Description(t"Elsinore", tcp"8443", txt)
+        val txt = Discovery.Txt("fp" -> "abc")
+        Discovery.Description("Elsinore", tcp"8443", txt)
         ```
     entry #instance   the label asked for; the name claimed may differ after a conflict
     entry #port   the port the instance serves on
@@ -240,14 +240,14 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         import soundness.*
         import strategies.throwUnsafely
 
-        val fury = Discovery.Service(t"fury", Tcp)
-        val elsinore = Discovery.Instance(t"Elsinore", fury)
+        val fury = Discovery.Service("fury", Tcp)
+        val elsinore = Discovery.Instance("Elsinore", fury)
 
         val resolution =
           Discovery.Resolution
             (elsinore, dns"elsinore.local", tcp"8443", Discovery.Txt.empty, List(ip"192.168.1.2", ip"fe80::1"))
 
-        resolution.endpoints.map(_.remote)   // List(t"192.168.1.2", t"fe80::1")
+        resolution.endpoints.map(_.remote)   // List("192.168.1.2", "fe80::1")
         ```
     entry #instance   the instance which was resolved
     entry #host   the DNS name of the host serving the instance, from its SRV record
@@ -334,11 +334,11 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         import socketBackends.javaBaseSockets
         import discoveryBackends.mdnsSockets
 
-        val fury = Discovery.Service(t"fury", Tcp)
+        val fury = Discovery.Service("fury", Tcp)
 
         supervise:
-          fury.advertise(Discovery.Description(t"Elsinore", tcp"8443")):
-            summon[Discovery.Advertisement].instance.label   // t"Elsinore", or t"Elsinore (2)"
+          fury.advertise(Discovery.Description("Elsinore", tcp"8443")):
+            summon[Discovery.Advertisement].instance.label   // "Elsinore", or "Elsinore (2)"
         ```
     entry #instance   the instance currently claimed, which a conflict may have renamed
   entry .Browser   the handle a `browse` loan lends: events as they happen, and the instances known
@@ -358,7 +358,7 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         import socketBackends.javaBaseSockets
         import discoveryBackends.mdnsSockets
 
-        val fury = Discovery.Service(t"fury", Tcp)
+        val fury = Discovery.Service("fury", Tcp)
 
         supervise:
           fury.browse:
@@ -387,8 +387,8 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         ```scala
         import soundness.*
 
-        capture[Discovery.Error](Discovery.Service(t"_fury", Tcp)).reason
-        // Discovery.Error.Reason.InvalidService(t"_fury")
+        capture[Discovery.Error](Discovery.Service("_fury", Tcp)).reason
+        // Discovery.Error.Reason.InvalidService("_fury")
         ```
     entry .Reason   why discovery failed: `Conflict`, `Timeout`, `InvalidName`, `InvalidTxt`, `InvalidService` or `Unavailable`
       detail
@@ -417,8 +417,8 @@ entry .advertise   `service.advertise(description) { … }`: advertises an insta
       import socketBackends.javaBaseSockets
       import discoveryBackends.mdnsSockets
 
-      val fury = Discovery.Service(t"fury", Tcp)
-      val description = Discovery.Description(t"Elsinore", tcp"8443", Discovery.Txt(t"fp" -> t"abc"))
+      val fury = Discovery.Service("fury", Tcp)
+      val description = Discovery.Description("Elsinore", tcp"8443", Discovery.Txt("fp" -> "abc"))
 
       supervise:
         fury.advertise(description):
@@ -456,12 +456,12 @@ entry .browse   `service.browse { … }`: watches for instances of a service typ
       import socketBackends.javaBaseSockets
       import discoveryBackends.mdnsSockets
 
-      val fury = Discovery.Service(t"fury", Tcp)
+      val fury = Discovery.Service("fury", Tcp)
 
       supervise:
         fury.browse:
           summon[Discovery.Browser].events.each:
-            case Discovery.Event.Found(instance) => instance.resolve(5000L).txt(t"fp")
+            case Discovery.Event.Found(instance) => instance.resolve(5000L).txt("fp")
             case Discovery.Event.Lost(instance)  => ()
       ```
 
@@ -492,12 +492,12 @@ entry .resolve   `instance.resolve(timeout)`: the instance's host, port, TXT rec
       import socketBackends.javaBaseSockets
       import discoveryBackends.mdnsSockets
 
-      val fury = Discovery.Service(t"fury", Tcp)
-      val elsinore = Discovery.Instance(t"Elsinore", fury)
+      val fury = Discovery.Service("fury", Tcp)
+      val elsinore = Discovery.Instance("Elsinore", fury)
 
       supervise:
         val resolution = elsinore.resolve(5000L)
-        (resolution.port.number, resolution.txt(t"fp"), resolution.endpoints)
+        (resolution.port.number, resolution.txt("fp"), resolution.endpoints)
       ```
 
       Raises `Discovery.Error` reason `Timeout` if the records do not arrive in time, naming
@@ -554,8 +554,8 @@ entry .Mdns   the multicast DNS responder (RFC 6762) and its parts: transport, c
       import probates.awaitProbate
       import abstractables.millisecondsAbstractable
 
-      val fury = Discovery.Service(t"fury", Tcp)
-      val description = Discovery.Description(t"Elsinore", tcp"8443")
+      val fury = Discovery.Service("fury", Tcp)
+      val description = Discovery.Description("Elsinore", tcp"8443")
 
       supervise:
         val bus = Mdns.Transport.Bus()
@@ -703,8 +703,8 @@ entry .Mdns   the multicast DNS responder (RFC 6762) and its parts: transport, c
         import threads.platformThreads
         import probates.awaitProbate
 
-        val fury = Discovery.Service(t"fury", Tcp)
-        val description = Discovery.Description(t"Elsinore", tcp"8443")
+        val fury = Discovery.Service("fury", Tcp)
+        val description = Discovery.Description("Elsinore", tcp"8443")
 
         supervise:
           val bus = Mdns.Transport.Bus()
@@ -712,7 +712,7 @@ entry .Mdns   the multicast DNS responder (RFC 6762) and its parts: transport, c
 
           fury.advertise(description)(using a):
             fury.advertise(description.copy(port = tcp"8444"))(using a):
-              summon[Discovery.Advertisement].instance.label   // t"Elsinore (2)"
+              summon[Discovery.Advertisement].instance.label   // "Elsinore (2)"
         ```
     refer syndesis.Discovery.Backend
     refer syndesis.Mdns.Transport

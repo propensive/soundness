@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 1 1 0 1d286d520ec4b22e0e8ec1adcb460067
++       val name = "Hamlet"
+
+@ 1 1 0 01fdfa6fc571abc512d8abb8a69a68c3
++       val name = "Hamlet"
+
+@ 0 1 0 1eb62c6f6d02aa6f01a4dae00c66e6b4
++         case _                 => "anonymous"

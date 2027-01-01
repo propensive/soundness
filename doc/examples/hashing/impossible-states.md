@@ -11,14 +11,14 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage, alphabets.hexLowerCase
 
-      val digest: Digest in Sha2[256] = t"Hello world".digest
+      val digest: Digest in Sha2[256] = "Hello world".digest
 frame
   label A multihash of it
   highlight Multihash(digest)  the code comes from that type
   code
       import providers.javaBaseProvider, codepages.utf8Codepage, alphabets.hexLowerCase
 
-      val digest: Digest in Sha2[256] = t"Hello world".digest
+      val digest: Digest in Sha2[256] = "Hello world".digest
       val multihash = Multihash(digest)
 ##
 ```

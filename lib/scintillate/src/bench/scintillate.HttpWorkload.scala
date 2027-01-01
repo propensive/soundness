@@ -60,7 +60,7 @@ object HttpWorkload:
   val requestId: String = "42"
   val requestIdHeader: String = "X-Request-Id"
 
-  private def ascii(text: String): scala.Array[Byte] = text.getBytes("US-ASCII").nn
+  private def ascii(text: String): scala.Array[Byte] = Primitive.getBytes(text, "US-ASCII")
 
   // A non-repeating-looking but deterministic fill, so a server that truncated or reordered
   // the body could not pass verification by accident.

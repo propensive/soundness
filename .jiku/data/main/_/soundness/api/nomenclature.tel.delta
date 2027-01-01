@@ -1,0 +1,57 @@
+jiku 2 release
+
+@ 0 3 0 1813563b821487971e73bb46b6ffd5c4
++     val checked: Name[Tag] = Name[Tag]("v2")
++     capture[Name.Error](Name[Tag]("0hello")).message.show
++     // "the name 0hello is not valid because it must not start with 0"
+
+@ 0 2 0 0005c1d088828b3d0d480c66a5f175bf
++       val checked: Name[Branch] = Name[Branch]("feature/x")
++       val decoded: Name[Branch] = "hotfix".as[Name[Branch]]
+
+@ 0 1 0 1d2f7064bf5ee66b18c92ec1ac87da42
++       checked == "feature/x"
+
+@ 0 3 0 10f1194450d9b0591bb3bd8f4ac93d58
++     Name[Prefixed]("x-ray")
++     capture[Name.Error](Name[Prefixed]("ray")).message.show
++     // "the name ray is not valid because it must start with x-"
+
+@ 0 2 0 0a532b551d48e2960420a140205bd7db
++       capture[Name.Error](Name[CssClass]("1col")).message.show
++       // "the name 1col is not valid because it must be a valid CSS identifier"
+
+@ 0 2 0 0652fb1a8c56488b084ff203ee5f3ea1
++       capture[Name.Error](Name[DomId]("a b")).message.show
++       // "the name a b is not valid because it must be a valid DOM id"
+
+@ 0 2 0 1e90794e30b3964a0fcbf4ab4e07f712
++     capture[Name.Error](Name[Required]("")).message.show
++     // "the name “” is not valid because it must not be empty"
+
+@ 0 3 0 0a8a946790ea665b09987d3a5e2f364d
++         Name[CssClass]("main-nav")
++         capture[Name.Error](Name[CssClass]("1col")).message.show
++         // "the name 1col is not valid because it must be a valid CSS identifier"
+
+@ 0 1 0 02cc4f3ebd1f1bf80e5895f0b2c490d6
++         an instance of its own it would reach the `Text` instance and render as `"…"`, and a
+
+@ 0 1 0 072c67b39305446916a01b96ef308678
++         val id: Name[DomId] = "main-content".as[Name[DomId]]
+
+@ 0 2 0 0f653def97edb263027ac574a0cb75f5
++           capture[Name.Error](Name[Required]("")).message.show
++           // "the name “” is not valid because it must not be empty"
+
+@ 0 2 0 0ba07b7ebadfc61014e8b42303a45838
++       Moniker[Session](10351).encode                      // "brilliant-leopard"
++       "brilliant-leopard".as[Moniker over Session].ordinal   // 10351
+
+@ 0 2 0 0ed731e39f3312520b8fad80906163de
++       capture[Moniker.Error]("justoneword".as[Moniker over Session]).message.show
++       // "the moniker is not valid because justoneword is not of the form <adjective>-<animal>"
+
+@ 0 2 0 000dbaa2fac6084802b7aec287df066d
++       vocabulary.name(10351)            // "brilliant-leopard"
++       vocabulary.number("brilliant-leopard")   // 10351

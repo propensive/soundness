@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 7 2 0 16e0ac61ebe96d4805f33b997257ea3c
++       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
++       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+
+@ 7 2 0 0f2d60b90ef55f650f7721a57dfd1765
++       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
++       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))

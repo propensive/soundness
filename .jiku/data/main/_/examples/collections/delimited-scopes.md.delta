@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 0c5558ff7d33bd5b1602370a792f48f9
++       val court = Map("Lear" -> 80).define("Kent", 48).define("Gloucester", 60)
+
+@ 0 3 0 1def5e6897a1431c098a5f9fd1db7756
++         map("Lear") = 80
++         map("Kent") = 48
++         map("Gloucester") = 60
+
+@ 0 1 0 17c0b84e775bac0d0047726f658b7a14
++ Out.println(court.at("Kent").inspect)

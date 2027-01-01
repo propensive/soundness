@@ -106,7 +106,7 @@ object Presentation extends Derivation[Presentation]:
     value =>
       fields(value):
         [field] => field => t"$label=${contextual.present(field)}"
-      . join(t"${typeName[derivation]}(", t", ", t")")
+      . join(t"${typeName[derivation]}(", ", ", ")")
 
   inline def disjunction[derivation: SumReflection]: Presentation[derivation] =
     value =>
@@ -167,10 +167,10 @@ resolved automatically, or requested explicitly with a `derives` clause:
 ```scala
 case class Person(name: Text, age: Int) derives Presentation
 
-val presented: Text = Person(t"Hamlet", 30).present
+val presented: Text = Person("Hamlet", 30).present
 ```
 
-Here `presented` is `t"Person(name=Hamlet, age=30)"`. Nested structures derive recursively. A
+Here `presented` is `"Person(name=Hamlet, age=30)"`. Nested structures derive recursively. A
 case class of case classes needs nothing more.
 
 ### What a derivation can see
@@ -216,7 +216,7 @@ Labels.derived[Person].labels
 Labels.derived[Empty].labels
 ```
 
-`Labels.derived[Person].labels` is `List(t"name", t"age")`, and `Labels.derived[Empty].labels`
+`Labels.derived[Person].labels` is `List("name", "age")`, and `Labels.derived[Empty].labels`
 is the empty list. An empty product is a product with no fields, and a single-field product is
 not a special case. Both derive from the same rule, which is where hand-written instances
 usually go wrong.
@@ -237,20 +237,20 @@ trait Parsing[value]:
 
 object Parsing extends ProductDerivation[Parsing]:
   given Parsing[Text] = identity(_)
-  given Parsing[Int] = _.s.toInt
+  given Parsing[Int] = _.toInt
 
   inline def conjunction[derivation <: Product: ProductReflection]: Parsing[derivation] =
     text =>
-      val columns = text.cut(t",")
+      val columns = text.cut(",")
       build[derivation]:
-        [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(t""))
+        [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(""))
 
-Parsing.derived[Person].parse(t"Hamlet,30")
+Parsing.derived[Person].parse("Hamlet,30")
 ```
 
-`Parsing.derived[Person].parse(t"Hamlet,30")` is `Person(t"Hamlet", 30)`. `Parsing` is a
+`Parsing.derived[Person].parse("Hamlet,30")` is `Person("Hamlet", 30)`. `Parsing` is a
 typeclass of its own, and not the `Readable` which `read` looks for, so
-`t"Hamlet,30".read[Person]` does not compile. Its instances are reached through `derived`.
+`"Hamlet,30".read[Person]` does not compile. Its instances are reached through `derived`.
 
 The counterpart for sums is `delegate`, which takes the label of the variant to build, and
 dispatches to the instance of that variant. `variant` can read the answer off a value it was
@@ -264,7 +264,7 @@ object ParsingSums extends Derivation[Parsing]:
 
   inline def disjunction[derivation: SumReflection]: Parsing[derivation] =
     text =>
-      text.cut(t":") match
+      text.cut(":") match
         case List(prefix: Text, rest: Text) =>
           delegate[derivation](prefix):
             [variant <: derivation] => parsing => parsing.parse(rest)
@@ -311,10 +311,10 @@ object Equivalence extends Derivation[Equivalence]:
         [variant <: derivation] => leftValue =>
           complement(right).lay(false)(contextual.equal(leftValue, _))
 
-Equivalence.derived[Person].equal(Person(t"Hamlet", 30), Person(t"HAMLET", 30))
+Equivalence.derived[Person].equal(Person("Hamlet", 30), Person("HAMLET", 30))
 ```
 
-`Equivalence.derived[Person].equal(Person(t"Hamlet", 30), Person(t"HAMLET", 30))` is `true`,
+`Equivalence.derived[Person].equal(Person("Hamlet", 30), Person("HAMLET", 30))` is `true`,
 since the instance for `Text` ignores case. Different variants compare unequal. The same
 variant compares through the instance which both share.
 
@@ -342,7 +342,7 @@ object Naming extends Derivation[Naming]:
 Naming.derived[Month].name(Month.Mar)
 ```
 
-`Naming.derived[Month].name(Month.Mar)` is `t"Month.Mar"`. The `inline if` matters. It forces
+`Naming.derived[Month].name(Month.Mar)` is `"Month.Mar"`. The `inline if` matters. It forces
 `choice` to be evaluated as the code compiles, so the `scala.compiletime.error` branch is either
 eliminated or reached, and reaching it fails the build.
 
@@ -365,23 +365,23 @@ frame
   code
       object StrictParsing extends ProductDerivation[Parsing]:
         given Parsing[Text] = identity(_)
-        given Parsing[Int] = _.s.toInt
+        given Parsing[Int] = _.toInt
 
         inline def conjunction[derivation <: Product: ProductReflection]: Parsing[derivation] =
           text =>
-            val columns = text.cut(t",")
+            val columns = text.cut(",")
             build[derivation]:
-              [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(t""))
+              [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(""))
 frame
   label A missing column takes the field's default
   code
       object LenientParsing extends ProductDerivation[Parsing]:
         given Parsing[Text] = identity(_)
-        given Parsing[Int] = _.s.toInt
+        given Parsing[Int] = _.toInt
 
         inline def conjunction[derivation <: Product: ProductReflection]: Parsing[derivation] =
           text =>
-            val columns = text.cut(t",")
+            val columns = text.cut(",")
             build[derivation]:
               [field] => parsing =>
                 columns(Ordinal.zerary(index)).let(parsing.parse(_))
@@ -389,11 +389,11 @@ frame
 
       case class Settings(name: Text, retries: Int = 3)
 
-      LenientParsing.derived[Settings].parse(t"primary")
+      LenientParsing.derived[Settings].parse("primary")
 ##
 ```
 
-`LenientParsing.derived[Settings].parse(t"primary")` is `Settings(t"primary", 3)`.
+`LenientParsing.derived[Settings].parse("primary")` is `Settings("primary", 3)`.
 
 ### Deriving beyond codecs
 
@@ -406,10 +406,10 @@ import arithmetic.addable
 
 case class Pair(label: Text, count: Int)
 
-val sum: Pair = Pair(t"Rosen", 10) + Pair(t"crantz", 15)
+val sum: Pair = Pair("Rosen", 10) + Pair("crantz", 15)
 ```
 
-Here `sum` is `Pair(t"Rosencrantz", 25)`. Addition on `Pair` is addition on each field, so
+Here `sum` is `Pair("Rosencrantz", 25)`. Addition on `Pair` is addition on each field, so
 `Text` concatenates while `Int` sums, and no instance is written for `Pair` at all.
 `Subtractable`, `Multiplicable` and their siblings follow the same rule.
 
@@ -444,7 +444,7 @@ enum Tree derives Presentation:
 val tree: Text = Tree.Branch(Tree.Leaf, 1, Tree.Leaf).present
 ```
 
-Here `tree` is `t"Branch(left=Leaf, value=1, right=Leaf)"`.
+Here `tree` is `"Branch(left=Leaf, value=1, right=Leaf)"`.
 
 ### Choosing between candidate instances
 
@@ -466,14 +466,14 @@ object Rendering:
     scala.compiletime.summonFrom:
       case presentation: Presentation[Value] => presentation.present(item)
       case given (Value is Showable)         => item.show
-      case _                                 => Universal.toString(item).tt
+      case _                                 => Universal.toString(item)
 
 extension [value](value: value)
   def render(using rendering: Rendering[value]): Text = rendering.render(value)
 ```
 
 ```scala
-val person: Text = Person(t"Hamlet", 30).render
+val person: Text = Person("Hamlet", 30).render
 val number: Text = 3.14.render
 ```
 
@@ -507,7 +507,7 @@ given playSpecific: (Play is Specific over Json.Encodable) =
 
 import formatting.compactJsonFormatting
 
-val encoded: Text = Play(Person(t"Othello", 40), Person(t"Iago", 28)).in[Json].show
+val encoded: Text = Play(Person("Othello", 40), Person("Iago", 28)).in[Json].show
 ```
 
 Here `encoded` is `{"hero":{"name":"Othello","age":40},"villain":{"name":"IAGO","age":28}}`. A

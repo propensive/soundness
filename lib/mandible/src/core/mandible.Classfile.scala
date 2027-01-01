@@ -76,14 +76,14 @@ object Classfile:
   :   Optional[Classfile] raises Error =
 
     val cls = classtype.runtimeClass
-    val name = t"${cls.getName().nn.replace('.', '/').nn}.class"
+    val name = t"${Primitive.replace(cls.getName().nn, '.', '/')}.class"
     classloader(name).let: data => Classfile(data)
 
 class Classfile private (model: jlc.ClassModel):
   val sourceFile: Optional[Text] =
     model.attributes.nn.to[List].reap:
       case attribute: jlca.SourceFileAttribute =>
-        attribute.sourceFile().nn.stringValue.nn.tt
+        attribute.sourceFile().nn.stringValue.nn
 
   // The JSR-45 `SourceDebugExtension`, whose body is the text of an SMAP mapping the synthetic
   // line numbers the classfile records back to the source positions they stand for. The body is
@@ -91,10 +91,10 @@ class Classfile private (model: jlc.ClassModel):
   val sourceDebugExtension: Optional[Text] =
     model.attributes.nn.to[List].reap:
       case attribute: jlca.SourceDebugExtensionAttribute =>
-        String(attribute.contents.nn, StandardCharsets.UTF_8).tt
+        String(attribute.contents.nn, StandardCharsets.UTF_8)
 
   class Method(model: jlc.MethodModel):
-    def name: Text = model.methodName.nn.stringValue.nn.tt
+    def name: Text = model.methodName.nn.stringValue.nn
 
     // The JDK decodes a method's code only when it is asked for, so this is where a malformed
     // code attribute shows: as the JDK's `IllegalArgumentException`, or as one of the failures
@@ -178,7 +178,7 @@ class Classfile private (model: jlc.ClassModel):
                   recur(todo, line, done, resetStack, count)
 
                 case other =>
-                  panic(m"did not handle ${Universal.toString(other).tt}")
+                  panic(m"did not handle ${Universal.toString(other)}")
 
 
         val instructions = recur(elements, Unset, Nil, Nil, 0)

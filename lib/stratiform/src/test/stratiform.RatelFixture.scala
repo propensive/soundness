@@ -234,7 +234,7 @@ object LineageFixture:
         |""".stripMargin).read[Tel].as[Tels]
 
   val lineage: Tel =
-    t"tel 1.0\n\nhouse Lancaster\nheir\n  name Hal\n  heir\n    name Harry\n".read[Tel]
+    "tel 1.0\n\nhouse Lancaster\nheir\n  name Hal\n  heir\n    name Harry\n".read[Tel]
 
 object LineageRecords extends Ratel.Provider(LineageFixture.schema)
 object LineageTelRecords extends Tel.Provider(LineageFixture.schema)

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 4 1 0 005786ac7084d34b17c553e41c436250
++       val word: Text = "tomorrow".hyphenate(hyphen = '-')
+
+@ 4 2 0 1b6d00e4f2476d600d08534154ac2804
++       val word: Text = "tomorrow".hyphenate(hyphen = '-')
++       val line: Text = "Tomorrow, and tomorrow, and tomorrow!".hyphenate(hyphen = '-')
+
+@ 0 3 0 1e4b45104bd1f14d0a010150b77cb6df
++       val word: Text = "tomorrow".hyphenate(hyphen = '-')
++       val line: Text = "Tomorrow, and tomorrow, and tomorrow!".hyphenate(hyphen = '-')
++       val parts: List[Text] = "Tomorrow, and".syllables.to[List]

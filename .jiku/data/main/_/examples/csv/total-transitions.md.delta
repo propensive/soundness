@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 133b47d941e16df40bea1532151ec672
++       val row: Text = Weaver("Nick", "Bottom").in[Text over Dsv]
+
+@ 0 1 0 1d4a435ac83e56ea10a2dadb1a98f319
++   highlight "Bottom..weaver"  quoted when written
+
+@ 0 1 0 13c7147aff0f47a61a54747c61b5c423
++       val row: Text = Weaver("Nick", "Bottom, \"the weaver\"").in[Text over Dsv]

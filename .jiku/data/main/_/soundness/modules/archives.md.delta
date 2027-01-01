@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 1 0 1bc128afd88bb77b0cdc409553647a1f
++ val entry = Zip.Entry(% / "hello.txt", "Hello world".in[Data])
+
+@ 0 1 0 1f4a1d8aa407f512029028e5c9b73992
++ val manifest = Jar.manifest("Manifest-Version" -> "1.0")
+
+@ 0 1 0 16aae94ccb9929f3017b5f59e0df3c11
++ val readme = Tar.Entry(? / "README", "Read me first".in[Data])
+
+@ 0 2 0 132b6153f004d2911d9d52964c2f335f
++     user  = UnixUser(1000, "hamlet"),
++     group = UnixGroup(1000, "hamlet"),
+
+@ 0 1 0 1b1f09dce711822b0f9fb91f7f22e5dd
++     data  = Archive.Body("#!/bin/sh\necho hello\n".in[Data]) )
+
+@ 0 1 0 1a63f6a756f82a720fbd6eab0d924e05
++   Ar.Entry("control.tar.xz", Archive.Body("...".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)

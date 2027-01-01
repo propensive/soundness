@@ -12,7 +12,7 @@ frame
       import strategies.throwUnsafely
       import Svg.Lettering
 
-      val title = Lettering((10, 30), t"Elsinore")
+      val title = Lettering((10, 30), "Elsinore")
       val drawing = Svg(120, 40, figures = List(title))
 frame
   label Lettering in a typeface, with its provision
@@ -23,7 +23,7 @@ frame
 
       given menlo: ((Typeface of "Menlo") is Typesettable in Web) = Web.local()
 
-      val title = Lettering((10, 30), t"Elsinore", font = Font(Typeface["Menlo"].bold))
+      val title = Lettering((10, 30), "Elsinore", font = Font(Typeface["Menlo"].bold))
       val drawing = Svg(120, 40, figures = List(title))
 ##
 ```

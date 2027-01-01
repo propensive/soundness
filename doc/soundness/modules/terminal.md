@@ -214,8 +214,8 @@ import ultimatum.border
 
 supervise:
   interactive: terminal ?=>
-    val pages = List(t"Home", t"Settings", t"About")
-    val sidebar = border(Tui.BorderStyle.rounded)(menu(pages, pages.head.or(t""), maxWidth = 20))
+    val pages = List("Home", "Settings", "About")
+    val sidebar = border(Tui.BorderStyle.rounded)(menu(pages, pages.head.or(""), maxWidth = 20))
     val body = border(Tui.BorderStyle.heavy)(editor(LineEditor()))
 
     conduct(Tui.Occupancy.Inline)(strip(sidebar, body))

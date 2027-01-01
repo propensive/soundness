@@ -73,7 +73,7 @@ private[octogenarian] object Sequencer:
   // ─────────────────────────────────────────── State files ────────────────────────────────────
 
   private def stateFile(context: Context, name: Text)(using Tactic[Git.Error]): Path on Local =
-    Refstore.descend(context.gitDir, name.cut(t"/"))
+    Refstore.descend(context.gitDir, name.cut("/"))
 
   private def readState(context: Context, name: Text)
     ( using Tactic[Io.Error], Tactic[Git.Error] )
@@ -122,7 +122,7 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Io.Error], Tactic[Git.Error] )
   :   Optional[Git.Operation] =
 
-    val identity = Git.Identity(t"", t"")
+    val identity = Git.Identity("", "")
     val settings = Workspace.Settings(true, true)
     val context = Context(gitDir, gitDir, gitDir, gitDir, identity, false, settings)
     val rebaseMerge = gitDir / "rebase-merge"
@@ -130,27 +130,27 @@ private[octogenarian] object Sequencer:
 
     if rebaseMerge.existent() then
       Git.Operation.Rebasing
-        ( readHash(context, t"rebase-merge/onto").or(Git.Hash.zero),
-          readHash(context, t"rebase-merge/orig-head").or(Git.Hash.zero),
-          readNumber(context, t"rebase-merge/msgnum"),
-          readNumber(context, t"rebase-merge/end") - readNumber(context, t"rebase-merge/msgnum"),
+        ( readHash(context, "rebase-merge/onto").or(Git.Hash.zero),
+          readHash(context, "rebase-merge/orig-head").or(Git.Hash.zero),
+          readNumber(context, "rebase-merge/msgnum"),
+          readNumber(context, "rebase-merge/end") - readNumber(context, "rebase-merge/msgnum"),
           conflicting )
     else if rebaseApply.existent() then
       Git.Operation.Rebasing
-        ( readHash(context, t"rebase-apply/onto").or(Git.Hash.zero),
-          readHash(context, t"rebase-apply/orig-head").or(Git.Hash.zero),
-          readNumber(context, t"rebase-apply/next"),
-          readNumber(context, t"rebase-apply/last") - readNumber(context, t"rebase-apply/next"),
+        ( readHash(context, "rebase-apply/onto").or(Git.Hash.zero),
+          readHash(context, "rebase-apply/orig-head").or(Git.Hash.zero),
+          readNumber(context, "rebase-apply/next"),
+          readNumber(context, "rebase-apply/last") - readNumber(context, "rebase-apply/next"),
           conflicting )
     else
-      readHash(context, t"CHERRY_PICK_HEAD").let(Git.Operation.CherryPicking(_, conflicting))
-      . or(readHash(context, t"REVERT_HEAD").let(Git.Operation.Reverting(_, conflicting)))
-      . or(readState(context, t"MERGE_HEAD").let(mergeHeads(_))
+      readHash(context, "CHERRY_PICK_HEAD").let(Git.Operation.CherryPicking(_, conflicting))
+      . or(readHash(context, "REVERT_HEAD").let(Git.Operation.Reverting(_, conflicting)))
+      . or(readState(context, "MERGE_HEAD").let(mergeHeads(_))
       . let(Git.Operation.Merging(_, conflicting)))
-      . or(if present(context, t"BISECT_LOG") then Git.Operation.Bisecting else Unset)
+      . or(if present(context, "BISECT_LOG") then Git.Operation.Bisecting else Unset)
 
   private def mergeHeads(text: Text): List[Git.Hash] =
-    text.cut(t"\n").filter(_.length == 40).map(Git.Hash.unsafe(_))
+    text.cut("\n").filter(_.length == 40).map(Git.Hash.unsafe(_))
 
   private def ensureIdle(context: Context)(using Tactic[Git.Error], Tactic[Io.Error]): Unit =
     operation(context.gitDir, Nil).let: operation =>
@@ -159,8 +159,8 @@ private[octogenarian] object Sequencer:
   // ───────────────────────────────────────────── Commits ──────────────────────────────────────
 
   private def headCommit(context: Context)(using Tactic[Git.Error], Tactic[Io.Error]): Git.Hash =
-    Refstore.resolve(context.gitDir, context.commonDir, t"HEAD")
-    . or(abort(Git.Error(Reason.NoSuchRef(t"HEAD"))))
+    Refstore.resolve(context.gitDir, context.commonDir, "HEAD")
+    . or(abort(Git.Error(Reason.NoSuchRef("HEAD"))))
 
   private def treeOf
     ( context: Context, commit: Optional[Git.Hash] )
@@ -179,7 +179,7 @@ private[octogenarian] object Sequencer:
 
     Revwalk.peel(context.objects, hash)
 
-  private def subject(message: Text): Text = message.cut(t"\n").head
+  private def subject(message: Text): Text = message.cut("\n").head
 
   private def writeCommit
     ( context: Context,
@@ -202,7 +202,7 @@ private[octogenarian] object Sequencer:
     Refstore.update
       ( context.gitDir,
         context.commonDir,
-        t"HEAD",
+        "HEAD",
         to,
         Git.Backend.Expectation.Exactly(from),
         message,
@@ -211,11 +211,11 @@ private[octogenarian] object Sequencer:
 
   // The name of the branch HEAD is on, as git prints it, or `detached HEAD`.
   private def headName(context: Context)(using Tactic[Io.Error], Tactic[Git.Error]): Text =
-    Refstore.read(context.gitDir, context.commonDir, t"HEAD") match
+    Refstore.read(context.gitDir, context.commonDir, "HEAD") match
       case Git.Backend.Target.Symbolic(ref) => ref
-      case _                                => t"detached HEAD"
+      case _                                => "detached HEAD"
 
-  private def shortName(ref: Text): Text = if ref.starts(t"refs/heads/") then ref.skip(11) else ref
+  private def shortName(ref: Text): Text = if ref.starts("refs/heads/") then ref.skip(11) else ref
 
   // ──────────────────────────────────────── Index and files ───────────────────────────────────
 
@@ -303,7 +303,7 @@ private[octogenarian] object Sequencer:
   :   Git.Merge.Outcome =
 
     ensureIdle(context)
-    if sign then abort(Git.Error(Reason.Unsupported(t"signing a merge commit natively")))
+    if sign then abort(Git.Error(Reason.Unsupported("signing a merge commit natively")))
     val ours = headCommit(context)
     val theirs = resolve(context, revision)
 
@@ -329,20 +329,20 @@ private[octogenarian] object Sequencer:
       abort(Git.Error(Reason.NotFastForward))
     else
       val base = Revwalk.mergeBase(context.objects, ours, theirs)
-      val conflicts = mergeInto(context, base, ours, theirs, t"HEAD", revision)
+      val conflicts = mergeInto(context, base, ours, theirs, "HEAD", revision)
 
       val into =
-        if current == t"main" || current == t"master" || current == t"detached HEAD" then t""
+        if current == "main" || current == "master" || current == "detached HEAD" then ""
         else t" into $current"
 
       val text = message.or(t"Merge $described$into")
 
       if conflicts != Nil then
-        writeState(context, t"MERGE_HEAD", t"${theirs.text}\n")
-        writeState(context, t"MERGE_MODE", if ff == Git.FastForward.Never then t"no-ff" else t"")
+        writeState(context, "MERGE_HEAD", t"${theirs.text}\n")
+        writeState(context, "MERGE_MODE", if ff == Git.FastForward.Never then "no-ff" else "")
 
         val conflictText = conflicts.map(conflictLine(_)).join
-        writeState(context, t"MERGE_MSG", t"$text\n\n# Conflicts:\n$conflictText")
+        writeState(context, "MERGE_MSG", t"$text\n\n# Conflicts:\n$conflictText")
 
         Git.Merge.Outcome.Stopped(Git.Operation.Merging(List(theirs), conflicts))
       else
@@ -355,7 +355,7 @@ private[octogenarian] object Sequencer:
 
   // The message in `MERGE_MSG`, without the commented lines git adds.
   private def mergeMessage(context: Context)(using Tactic[Io.Error], Tactic[Git.Error]): Text =
-    readState(context, t"MERGE_MSG").or(t"").cut(t"\n").filter(!_.starts(t"#")).join(t"\n").trim
+    readState(context, "MERGE_MSG").or("").cut("\n").filter(!_.starts("#")).join("\n").trim
 
   private def mergeVerb
     ( context: Context, verb: Git.Sequence.Verb )
@@ -363,16 +363,16 @@ private[octogenarian] object Sequencer:
   :   Git.Sequence.Outcome =
 
     def clear(): Unit =
-      deleteState(context, t"MERGE_HEAD")
-      deleteState(context, t"MERGE_MSG")
-      deleteState(context, t"MERGE_MODE")
+      deleteState(context, "MERGE_HEAD")
+      deleteState(context, "MERGE_MSG")
+      deleteState(context, "MERGE_MODE")
 
     verb match
       case Git.Sequence.Verb.Continue =>
         val conflicts = Workspace.conflicts(context.gitDir)
         if conflicts != Nil then abort(Git.Error(Reason.Conflict(conflicts)))
         val ours = headCommit(context)
-        val heads = readState(context, t"MERGE_HEAD").let(mergeHeads(_)).or(Nil)
+        val heads = readState(context, "MERGE_HEAD").let(mergeHeads(_)).or(Nil)
         val tree = Workspace.writeTree(context.gitDir, context.objects)
         val message = mergeMessage(context)
         val commit = writeCommit(context, tree, ours :: heads, Unset, message)
@@ -381,7 +381,7 @@ private[octogenarian] object Sequencer:
         Git.Sequence.Outcome.Completed(commit)
 
       case Git.Sequence.Verb.Skip =>
-        abort(Git.Error(Reason.Unsupported(t"skipping")))
+        abort(Git.Error(Reason.Unsupported("skipping")))
 
       case Git.Sequence.Verb.Abort =>
         val head = headCommit(context)
@@ -420,19 +420,19 @@ private[octogenarian] object Sequencer:
     val conflicts =
       if revert then
         parent match
-          case parent: Git.Hash => mergeInto(context, commit, ours, parent, t"HEAD", label)
+          case parent: Git.Hash => mergeInto(context, commit, ours, parent, "HEAD", label)
 
           case _ =>
-            mergeInto(context, commit, ours, emptyCommit(context), t"HEAD", label)
+            mergeInto(context, commit, ours, emptyCommit(context), "HEAD", label)
       else
-        mergeInto(context, parent, ours, commit, t"HEAD", label)
+        mergeInto(context, parent, ours, commit, "HEAD", label)
 
     if conflicts != Nil then
       writeState
-        ( context, if revert then t"REVERT_HEAD" else t"CHERRY_PICK_HEAD", t"${commit.text}\n" )
+        ( context, if revert then "REVERT_HEAD" else "CHERRY_PICK_HEAD", t"${commit.text}\n" )
 
       val conflictText = conflicts.map(conflictLine(_)).join
-      writeState(context, t"MERGE_MSG", t"$signed\n\n# Conflicts:\n$conflictText")
+      writeState(context, "MERGE_MSG", t"$signed\n\n# Conflicts:\n$conflictText")
 
       Left(conflicts)
     else if noCommit then
@@ -444,14 +444,14 @@ private[octogenarian] object Sequencer:
       else
         val author: Optional[Git.Signature] = if revert then Unset else picked.author
         val created = writeCommit(context, tree, List(ours), author, signed)
-        val verb = if revert then t"revert" else t"cherry-pick"
+        val verb = if revert then "revert" else "cherry-pick"
         advance(context, ours, created, t"$verb: ${subject(signed)}")
         Right(created)
 
   // A commit with an empty tree, to revert a root commit against.
   private def emptyCommit(context: Context)(using Tactic[Git.Error], Tactic[Io.Error]): Git.Hash =
     val tree = Trees.write(context.objects, Nil)
-    writeCommit(context, tree, Nil, Unset, t"")
+    writeCommit(context, tree, Nil, Unset, "")
 
   private def withSignoff(context: Context, message: Text): Text =
     val line = t"Signed-off-by: ${context.identity.text}"
@@ -464,8 +464,8 @@ private[octogenarian] object Sequencer:
     t"pick ${hash.text} ${subject(Revwalk.commit(context.objects, hash).message)}"
 
   private def todoHashes(text: Text): List[Git.Hash] =
-    text.cut(t"\n").map(_.trim).filter(_.starts(t"pick ")).bind: line =>
-      Refstore.nth(line.cut(t" "), 1).let(Git.Hash.unsafe(_)).let(List(_)).or(Nil)
+    text.cut("\n").map(_.trim).filter(_.starts("pick ")).bind: line =>
+      Refstore.nth(line.cut(" "), 1).let(Git.Hash.unsafe(_)).let(List(_)).or(Nil)
 
   // Picks each of `commits` in turn, recording the rest in `sequencer/` when there are several,
   // so that a stop can be continued.
@@ -478,12 +478,12 @@ private[octogenarian] object Sequencer:
 
     commits match
       case _ :: _ :: _ if !noCommit =>
-        writeState(context, t"sequencer/head", t"${head.text}\n")
+        writeState(context, "sequencer/head", t"${head.text}\n")
 
         writeState
-          ( context, t"sequencer/todo", t"${commits.map(todoLine(context, _)).join(t"\n")}\n" )
+          ( context, "sequencer/todo", t"${commits.map(todoLine(context, _)).join("\n")}\n" )
 
-        if revert then writeState(context, t"sequencer/opts", t"") else ()
+        if revert then writeState(context, "sequencer/opts", "") else ()
 
       case _ => ()
 
@@ -507,9 +507,9 @@ private[octogenarian] object Sequencer:
           case Right(created) =>
             if created.absent && !noCommit then abort(Git.Error(Reason.NothingToCommit))
 
-            if present(context, t"sequencer") then
+            if present(context, "sequencer") then
               writeState
-                ( context, t"sequencer/todo", t"${rest.map(todoLine(context, _)).join(t"\n")}\n" )
+                ( context, "sequencer/todo", t"${rest.map(todoLine(context, _)).join("\n")}\n" )
 
             runPicks(context, rest, revert, noCommit)
 
@@ -518,9 +518,9 @@ private[octogenarian] object Sequencer:
         Git.Sequence.Outcome.Completed(headCommit(context))
 
   private def clearSequencer(context: Context)(using Tactic[Io.Error], Tactic[Git.Error]): Unit =
-    deleteState(context, t"CHERRY_PICK_HEAD")
-    deleteState(context, t"REVERT_HEAD")
-    deleteState(context, t"MERGE_MSG")
+    deleteState(context, "CHERRY_PICK_HEAD")
+    deleteState(context, "REVERT_HEAD")
+    deleteState(context, "MERGE_MSG")
     val sequencer = context.gitDir / "sequencer"
     if sequencer.existent() then sequencer.delete()
 
@@ -529,9 +529,9 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Git.Sequence.Outcome =
 
-    val revert = present(context, t"REVERT_HEAD")
-    val stopped = readHash(context, t"CHERRY_PICK_HEAD").or(readHash(context, t"REVERT_HEAD"))
-    val remaining = readState(context, t"sequencer/todo").let(todoHashes(_)).or(Nil)
+    val revert = present(context, "REVERT_HEAD")
+    val stopped = readHash(context, "CHERRY_PICK_HEAD").or(readHash(context, "REVERT_HEAD"))
+    val remaining = readState(context, "sequencer/todo").let(todoHashes(_)).or(Nil)
 
     // The picks still to do once the stopped one is dealt with: the todo list, less its head.
     val rest = remaining match
@@ -553,26 +553,26 @@ private[octogenarian] object Sequencer:
 
           val created = writeCommit(context, tree, List(ours), author, message)
 
-          val name = if revert then t"revert" else t"cherry-pick"
+          val name = if revert then "revert" else "cherry-pick"
           advance(context, ours, created, t"$name: ${subject(message)}")
 
-        deleteState(context, t"CHERRY_PICK_HEAD")
-        deleteState(context, t"REVERT_HEAD")
-        deleteState(context, t"MERGE_MSG")
+        deleteState(context, "CHERRY_PICK_HEAD")
+        deleteState(context, "REVERT_HEAD")
+        deleteState(context, "MERGE_MSG")
         runPicks(context, rest, revert, false)
 
       case Git.Sequence.Verb.Skip =>
         resetHard(context, headCommit(context))
-        deleteState(context, t"CHERRY_PICK_HEAD")
-        deleteState(context, t"REVERT_HEAD")
-        deleteState(context, t"MERGE_MSG")
+        deleteState(context, "CHERRY_PICK_HEAD")
+        deleteState(context, "REVERT_HEAD")
+        deleteState(context, "MERGE_MSG")
         runPicks(context, rest, revert, false)
 
       case Git.Sequence.Verb.Abort =>
         val head = headCommit(context)
-        val original = readHash(context, t"sequencer/head").or(head)
+        val original = readHash(context, "sequencer/head").or(head)
         resetHard(context, original)
-        if original != head then advance(context, head, original, t"cherry-pick: aborting")
+        if original != head then advance(context, head, original, "cherry-pick: aborting")
         clearSequencer(context)
         Git.Sequence.Outcome.Completed(original)
 
@@ -582,7 +582,7 @@ private[octogenarian] object Sequencer:
 
   // ───────────────────────────────────────────── Rebase ───────────────────────────────────────
 
-  private val rebaseDir: Text = t"rebase-merge"
+  private val rebaseDir: Text = "rebase-merge"
 
   def rebase
     ( context: Context, onto: Text, upstream: Optional[Text], options: List[Git.Rebase.Option] )
@@ -592,7 +592,7 @@ private[octogenarian] object Sequencer:
     ensureIdle(context)
 
     if options.has(Git.Rebase.Option.Autosquash)
-    then abort(Git.Error(Reason.Unsupported(t"rebase --autosquash")))
+    then abort(Git.Error(Reason.Unsupported("rebase --autosquash")))
 
     val ontoHash = resolve(context, onto)
     val upstreamHash = upstream.lay(ontoHash)(resolve(context, _))
@@ -626,23 +626,23 @@ private[octogenarian] object Sequencer:
         writeState(context, t"$rebaseDir/head-name", t"$name\n")
         writeState(context, t"$rebaseDir/onto", t"${ontoHash.text}\n")
         writeState(context, t"$rebaseDir/orig-head", t"${original.text}\n")
-        writeState(context, t"$rebaseDir/interactive", t"")
-        writeState(context, t"$rebaseDir/quiet", t"")
-        writeState(context, t"$rebaseDir/msgnum", t"0\n")
+        writeState(context, t"$rebaseDir/interactive", "")
+        writeState(context, t"$rebaseDir/quiet", "")
+        writeState(context, t"$rebaseDir/msgnum", "0\n")
         writeState(context, t"$rebaseDir/end", t"${count(commits)}\n")
 
         writeState
           ( context,
             t"$rebaseDir/git-rebase-todo",
-            t"${commits.map(todoLine(context, _)).join(t"\n")}\n" )
+            t"${commits.map(todoLine(context, _)).join("\n")}\n" )
 
-        writeState(context, t"$rebaseDir/done", t"")
+        writeState(context, t"$rebaseDir/done", "")
 
         if options.has(Git.Rebase.Option.KeepEmpty)
-        then writeState(context, t"$rebaseDir/keep_redundant_commits", t"")
+        then writeState(context, t"$rebaseDir/keep_redundant_commits", "")
 
         if options.has(Git.Rebase.Option.Signoff)
-        then writeState(context, t"$rebaseDir/signoff", t"")
+        then writeState(context, t"$rebaseDir/signoff", "")
 
         // Detach at `onto`, then replay.
         val from = treeOf(context, original)
@@ -674,8 +674,8 @@ private[octogenarian] object Sequencer:
     val onto = readHash(context, t"$rebaseDir/onto").or(Git.Hash.zero)
     val original = readHash(context, t"$rebaseDir/orig-head").or(Git.Hash.zero)
     val total = readNumber(context, t"$rebaseDir/end")
-    val keepEmpty = rebaseOptionSet(context, t"keep_redundant_commits")
-    val signoff = rebaseOptionSet(context, t"signoff")
+    val keepEmpty = rebaseOptionSet(context, "keep_redundant_commits")
+    val signoff = rebaseOptionSet(context, "signoff")
 
     todo match
       case commit :: rest =>
@@ -711,11 +711,11 @@ private[octogenarian] object Sequencer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Unit =
 
-    val done = readState(context, t"$rebaseDir/done").or(t"")
+    val done = readState(context, t"$rebaseDir/done").or("")
     writeState(context, t"$rebaseDir/done", t"$done${todoLine(context, commit)}\n")
 
     writeState
-      ( context, t"$rebaseDir/git-rebase-todo", t"${rest.map(todoLine(context, _)).join(t"\n")}\n" )
+      ( context, t"$rebaseDir/git-rebase-todo", t"${rest.map(todoLine(context, _)).join("\n")}\n" )
 
   private def authorScript(author: Git.Signature): Text =
     val name = t"GIT_AUTHOR_NAME='${author.identity.name}'"
@@ -729,16 +729,16 @@ private[octogenarian] object Sequencer:
   :   Git.Sequence.Outcome =
 
     val head = headCommit(context)
-    val name = readState(context, t"$rebaseDir/head-name").let(_.trim).or(t"detached HEAD")
+    val name = readState(context, t"$rebaseDir/head-name").let(_.trim).or("detached HEAD")
     val original = readHash(context, t"$rebaseDir/orig-head").or(head)
     val onto = readHash(context, t"$rebaseDir/onto").or(head)
 
-    if name.starts(t"refs/") then
+    if name.starts("refs/") then
       Refstore.update
         ( context.gitDir, context.commonDir, name, head, Git.Backend.Expectation.Exactly(original),
           t"rebase (finish): $name onto ${onto.text}", context.identity, context.logging )
 
-      Refstore.writeSymbolic(context.gitDir, context.commonDir, t"HEAD", name)
+      Refstore.writeSymbolic(context.gitDir, context.commonDir, "HEAD", name)
 
     clearRebase(context)
     Git.Sequence.Outcome.Completed(head)
@@ -785,11 +785,11 @@ private[octogenarian] object Sequencer:
       case Git.Sequence.Verb.Abort =>
         val head = headCommit(context)
         val original = readHash(context, t"$rebaseDir/orig-head").or(head)
-        val name = readState(context, t"$rebaseDir/head-name").let(_.trim).or(t"detached HEAD")
+        val name = readState(context, t"$rebaseDir/head-name").let(_.trim).or("detached HEAD")
         resetHard(context, original)
 
-        if name.starts(t"refs/")
-        then Refstore.writeSymbolic(context.gitDir, context.commonDir, t"HEAD", name)
+        if name.starts("refs/")
+        then Refstore.writeSymbolic(context.gitDir, context.commonDir, "HEAD", name)
         else
           Refstore.detach
             ( context.gitDir,
@@ -797,7 +797,7 @@ private[octogenarian] object Sequencer:
               original,
               head,
               context.identity,
-              t"rebase (abort): updating HEAD",
+              "rebase (abort): updating HEAD",
               context.logging )
 
         clearRebase(context)
@@ -812,19 +812,19 @@ private[octogenarian] object Sequencer:
   :   Git.Sequence.Outcome =
 
     val picking =
-      present(context, t"CHERRY_PICK_HEAD") || present(context, t"REVERT_HEAD") ||
-        present(context, t"sequencer")
+      present(context, "CHERRY_PICK_HEAD") || present(context, "REVERT_HEAD") ||
+        present(context, "sequencer")
 
     if present(context, rebaseDir) then rebaseVerb(context, verb)
-    else if present(context, t"rebase-apply")
-    then abort(Git.Error(Reason.Unsupported(t"continuing an `am`-style rebase")))
+    else if present(context, "rebase-apply")
+    then abort(Git.Error(Reason.Unsupported("continuing an `am`-style rebase")))
     else if picking then pickVerb(context, verb)
-    else if present(context, t"MERGE_HEAD") then mergeVerb(context, verb)
+    else if present(context, "MERGE_HEAD") then mergeVerb(context, verb)
     else abort(Git.Error(Reason.NoOperationInProgress))
 
   // ───────────────────────────────────────────── Stash ────────────────────────────────────────
 
-  private def stashRef: Text = t"refs/stash"
+  private def stashRef: Text = "refs/stash"
 
   // Records the index and working files as commits under `refs/stash` and resets them, as
   // `git stash push` does: none if there is nothing to save.
@@ -838,7 +838,7 @@ private[octogenarian] object Sequencer:
     val contents = Index.read(context.gitDir)
 
     if contents.entries.exists(_.stage > 0)
-    then abort(Git.Error(Reason.Unmerged(Git.Branch.unsafe(t"HEAD"), head)))
+    then abort(Git.Error(Reason.Unmerged(Git.Branch.unsafe("HEAD"), head)))
 
     val lines =
       Workspace.status
@@ -854,7 +854,7 @@ private[octogenarian] object Sequencer:
 
     if changed == Nil && untrackedPaths == Nil then Unset else
       val branch = shortName(headName(context))
-      val branchName = if branch == t"detached HEAD" then t"(no branch)" else branch
+      val branchName = if branch == "detached HEAD" then "(no branch)" else branch
       val headCommitObject = Revwalk.commit(context.objects, head)
       val description = t"$branchName: ${head.text.keep(7)} ${subject(headCommitObject.message)}"
       val indexTree = Workspace.writeTree(context.gitDir, context.objects)
@@ -946,7 +946,7 @@ private[octogenarian] object Sequencer:
 
     val result =
       Merging.trees
-        ( context.objects, baseTree, ours, theirs, t"Updated upstream", t"Stashed changes" )
+        ( context.objects, baseTree, ours, theirs, "Updated upstream", "Stashed changes" )
 
     val conflicted = result.conflicts.map: conflict => (conflict.path, (0, Git.Hash.zero))
 
@@ -989,11 +989,11 @@ private[octogenarian] object Sequencer:
 
   // Removes an entry from the stash's reflog, moving `refs/stash` to the newest that remains.
   def dropStash(context: Context, entry: Int)(using Tactic[Git.Error], Tactic[Io.Error]): Unit =
-    val file = Refstore.descend(context.commonDir, List(t"logs", t"refs", t"stash"))
+    val file = Refstore.descend(context.commonDir, List("logs", "refs", "stash"))
     val ref = Refstore.location(context.gitDir, context.commonDir, stashRef)
 
     val lines =
-      if file.existent() then Objects.text(file.read[Data]).cut(t"\n").filter(_.length > 0) else Nil
+      if file.existent() then Objects.text(file.read[Data]).cut("\n").filter(_.length > 0) else Nil
 
     val total = count(lines)
 
@@ -1015,10 +1015,10 @@ private[octogenarian] object Sequencer:
         if ref.existent() then ref.delete()
       else
         file.delete()
-        file.write(Objects.bytes(t"${kept.join(t"\n")}\n"))
+        file.write(Objects.bytes(t"${kept.join("\n")}\n"))
 
         val newest =
-          kept.reverse.head.let(_.cut(t" ")).let(Refstore.nth(_, 1)).or(Git.Hash.zero.text)
+          kept.reverse.head.let(_.cut(" ")).let(Refstore.nth(_, 1)).or(Git.Hash.zero.text)
 
         lockFile.write(Objects.bytes(t"$newest\n"))
 

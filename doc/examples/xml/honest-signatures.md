@@ -12,7 +12,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val line: Xml = t"<line>Exit, pursued by a bear</line>".read[Xml]
+      val line: Xml = "<line>Exit, pursued by a bear</line>".read[Xml]
 frame
   label The schema which admits anything
   highlight freeformXmlSchema  any element, any attribute
@@ -20,7 +20,7 @@ frame
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
 
-      val line: Xml = t"<line>Exit, pursued by a bear</line>".read[Xml]
+      val line: Xml = "<line>Exit, pursued by a bear</line>".read[Xml]
 ##
 ```
 

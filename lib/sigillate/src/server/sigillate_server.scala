@@ -50,7 +50,7 @@ import vacuous.*
 // scope, as `jwt`. A request with no token is challenged; one whose token does not check out
 // is told so, with the same challenge and `error="invalid_token"`, and never why.
 private def challenge(realm: Text, invalid: Boolean): Http.Response =
-  val error = if invalid then t""", error="invalid_token"""" else t""
+  val error = if invalid then """, error="invalid_token"""" else ""
   Http.Response(Http.Unauthorized, wwwAuthenticate = t"""Bearer realm="$realm"$error""")()
 
 // The token a `bearerAuth` handler was called with.
@@ -104,7 +104,7 @@ def bearerAuth[cipher <: Cipher]
         val chosen = token.as[Jws].header.keyId.lay(keys.sole)(keys(_))
 
         val key = chosen.or:
-          abort(Jose.Error(Jose.Error.Reason.BadKey(t"the token names no key in the set")))
+          abort(Jose.Error(Jose.Error.Reason.BadKey("the token names no key in the set")))
 
         Jwt.verify(token, key.publicKey[cipher]).validate(issuer, audience)
 

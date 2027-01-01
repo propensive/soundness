@@ -39,7 +39,6 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import galilei.*
-import gossamer.*
 import parasite.*
 import prepositional.*
 import serpentine.*
@@ -57,7 +56,7 @@ object javacEdges:
   private case class JavacTool(javac: Javac) extends Tool:
     type Settings = Unit
 
-    def name: Text = t"javac"
+    def name: Text = "javac"
     def initial: Unit = ()
 
     def run
@@ -70,13 +69,13 @@ object javacEdges:
     :   Deliverable =
 
       val (sources, classpath) = input.sources(Universe.Classfile)
-      jnf.Files.createDirectories(jnf.Paths.get(out.encode.s))
+      jnf.Files.createDirectories(jnf.Paths.get(out.encode))
 
       given compileEvents: (Compiler.Event is Loggable) = Compiler.Event.relay(using linkEvents)
 
       mitigate:
-        case Compiler.Error() => Link.Error(Link.Error.Reason.CompilerUnusable(t"javac"))
-        case Async.Error(_)   => Link.Error(Link.Error.Reason.CompilerUnusable(t"javac"))
+        case Compiler.Error() => Link.Error(Link.Error.Reason.CompilerUnusable("javac"))
+        case Async.Error(_)   => Link.Error(Link.Error.Reason.CompilerUnusable("javac"))
 
       . protect:
           val process = javac(classpath)(sources, out)

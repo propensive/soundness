@@ -1,0 +1,21 @@
+jiku 2 language
+
+!     val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
+@ 0 1 0 020353e1ecacc3090d9133994e726bea
++     val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
+
+!       summon[Toolchain.Universe.Emission[Toolchain.Universe.Nir]].flags   // List(t"-Xplugin:/home/user/.cache/nscplugin_3-0.5.12.jar")
+@ 0 1 0 0be51798db411c5219fa9daed4859ec3
++       summon[Toolchain.Universe.Emission[Toolchain.Universe.Nir]].flags   // List(t"-Xplugin:/home/user/.cache/nscplugin_3-0.5.12.jar")
+
+!       val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
+@ 0 1 0 1fa68399b80f8ac005332e37c27baab5
++       val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
+
+!           ( Deliverable.Sources(Map(t"hello.scala" -> source), classpath),
+@ 0 1 0 15e9b95d4cccbf5e154039eaea55552f
++           ( Deliverable.Sources(Map(t"hello.scala" -> source), classpath),
+
+!       val greeting = t"package demo\n\nfun greet(): String = \"hello\"\n"
+@ 0 1 0 05fe79d32058a44301504eef3b11f77c
++       val greeting = t"package demo\n\nfun greet(): String = \"hello\"\n"

@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 172454dbaaa5218d18cd8981151fe2ae
++   highlight or("anonymous")  what absence means here
+
+@ 0 1 0 191876b67384f90901feb4d452e07b4a
++         Uuid.extract(cookie).let(_.text).or("anonymous")
+
+@ 0 2 0 12ffccb8f220e1720c283414638434a7
++ Out.println(owner("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"))
++ Out.println(owner("Caliban"))

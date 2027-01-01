@@ -36,7 +36,6 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import denominative.*
-import gossamer.*
 import phoenicia.*
 import prepositional.*
 import quantitative.*
@@ -78,7 +77,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   def setContents(page: Pdf.Page^{pdf}, operators: List[Pdf.Operator])(using Tactic[Pdf.Error]): Unit =
     val stream = pdf.allocate(pdf.newBody(Map(), ContentWriter.write(operators)))
 
-    editPage(pdf, page): entries => entries.define(t"Contents", stream)
+    editPage(pdf, page): entries => entries.define("Contents", stream)
 
   // Sets a page's rotation.
   def setRotation(page: Pdf.Page^{pdf}, rotation: Pdf.Page.Rotation)(using Tactic[Pdf.Error]): Unit =
@@ -88,7 +87,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
       case Pdf.Page.Rotation.Half          => 180L
       case Pdf.Page.Rotation.ThreeQuarters => 270L
 
-    editPage(pdf, page)(_.define(t"Rotate", Cos.Integral(degrees)))
+    editPage(pdf, page)(_.define("Rotate", Cos.Integral(degrees)))
 
   // Sets a page box (`/MediaBox`, `/CropBox`, …) to a rectangle in points.
   def setBox(page: Pdf.Page^{pdf}, box: Text, rect: Pdf.Rect)(using Tactic[Pdf.Error]): Unit =
@@ -107,13 +106,13 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   def setInfo(info: Pdf.Info)(using Tactic[Pdf.Error]): Unit =
     val dict = Cos.Dictionary(Pdf.Info.dictionary(info))
 
-    pdf.trailer(t"Info") match
+    pdf.trailer("Info") match
       case ref: Cos.Ref =>
         pdf.put(ref.number, dict)
 
       case _ =>
         val ref = pdf.allocate(dict)
-        pdf.trailerOverrides(_(t"Info") = ref)
+        pdf.trailerOverrides(_("Info") = ref)
 
   // Embeds a font program as a simple WinAnsi TrueType font, returning a reference to the
   // `/Font` dictionary. The name defaults to the font's own PostScript name; with `subset`,
@@ -150,16 +149,16 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
         val entries: Map[Text, Cos] =
           Map
-            ( t"Type"     -> Cos.Name(t"Font"),
-              t"Subtype"  -> Cos.Name(t"Type1"),
-              t"BaseFont" -> Cos.Name(baseFont) )
+            ( "Type"     -> Cos.Name("Font"),
+              "Subtype"  -> Cos.Name("Type1"),
+              "BaseFont" -> Cos.Name(baseFont) )
 
         val encoded =
-          if symbolic then entries else entries.define(t"Encoding", Cos.Name(t"WinAnsiEncoding"))
+          if symbolic then entries else entries.define("Encoding", Cos.Name("WinAnsiEncoding"))
 
         pdf.allocate(Cos.Dictionary(encoded))
 
-    addResource(page, t"Font", name, ref)
+    addResource(page, "Font", name, ref)
 
   // Registers a resource (a font, XObject, …) in a page's `/Resources` under a category and
   // name — the name content operators refer to, e.g. `/F1` for a font used by `Tf`.
@@ -173,7 +172,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
     page.number.let: number =>
       val entries = pdf.dictionaryOf(number)
 
-      val resources = pdf.resolved(entries(t"Resources").or(Cos.Nil)).dictionary
+      val resources = pdf.resolved(entries("Resources").or(Cos.Nil)).dictionary
         . or(Map[Text, Cos]())
 
       val existing = pdf.resolved(resources(category).or(Cos.Nil)).dictionary
@@ -181,13 +180,13 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
       val category0 = Cos.Dictionary(existing.define(name, resource))
       val resources2 = Cos.Dictionary(resources.define(category, category0))
-      pdf.put(number, Cos.Dictionary(entries.define(t"Resources", resources2)))
+      pdf.put(number, Cos.Dictionary(entries.define("Resources", resources2)))
 
   // Sets a page's annotations from raw annotation dictionaries: each becomes an indirect
   // object, and the page's `/Annots` is set to the array of references.
   def setAnnotations(page: Pdf.Page^{pdf}, annotations: List[Cos])(using Tactic[Pdf.Error]): Unit =
     val refs = annotations.map(pdf.allocate(_))
-    editPage(pdf, page)(_.define(t"Annots", Cos.Sequence(refs)))
+    editPage(pdf, page)(_.define("Annots", Cos.Sequence(refs)))
 
   // Adds a link annotation over a rectangle, targeting either a URI or an in-document
   // destination, appending it to the page's existing annotations.
@@ -204,25 +203,25 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
     val target: Optional[Cos] = destination.let(destinationArray(pdf, _))
 
     val dict: Map[Text, Cos] = Map.build[Text, Cos]: dict =>
-      dict(t"Type") = Cos.Name(t"Annot")
-      dict(t"Subtype") = Cos.Name(t"Link")
-      dict(t"Rect") = box
+      dict("Type") = Cos.Name("Annot")
+      dict("Subtype") = Cos.Name("Link")
+      dict("Rect") = box
 
       uri.let: target =>
         val action =
-          Map[Text, Cos](t"S" -> Cos.Name(t"URI"), t"URI" -> Cos.Chars(Cos.encodeText(target)))
+          Map[Text, Cos]("S" -> Cos.Name("URI"), "URI" -> Cos.Chars(Cos.encodeText(target)))
 
-        dict(t"A") = Cos.Dictionary(action)
+        dict("A") = Cos.Dictionary(action)
 
-      target.let(dict(t"Dest") = _)
+      target.let(dict("Dest") = _)
 
     val ref = pdf.allocate(Cos.Dictionary(dict))
 
     // Read, then written: see `addResource`.
     page.number.let: number =>
       val entries = pdf.dictionaryOf(number)
-      val existing = entries(t"Annots").let(pdf.resolved(_).elements).or(Nil)
-      pdf.put(number, Cos.Dictionary(entries.define(t"Annots", Cos.Sequence(existing :+ ref))))
+      val existing = entries("Annots").let(pdf.resolved(_).elements).or(Nil)
+      pdf.put(number, Cos.Dictionary(entries.define("Annots", Cos.Sequence(existing :+ ref))))
 
   // Replaces the document outline (bookmarks). The tree is rebuilt as fresh objects with the
   // full `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` linkage, and the catalog's
@@ -232,14 +231,14 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
     val (first, last, total) = buildOutline(pdf, bookmarks, rootRef)
 
     val root: Map[Text, Cos] = Map.build[Text, Cos]: root =>
-      root(t"Type") = Cos.Name(t"Outlines")
-      root(t"Count") = Cos.Integral(total.toLong)
-      first.let(root(t"First") = _)
-      last.let(root(t"Last") = _)
+      root("Type") = Cos.Name("Outlines")
+      root("Count") = Cos.Integral(total.toLong)
+      first.let(root("First") = _)
+      last.let(root("Last") = _)
 
     pdf.put(rootRef.number, Cos.Dictionary(root))
 
-    pdf.editCatalog(_.define(t"Outlines", rootRef))
+    pdf.editCatalog(_.define("Outlines", rootRef))
 
   // Appends a new page of the given size to the end of the page tree, with optional content,
   // returning a reference to it. The page tree's single-level `/Kids` grows and `/Count`
@@ -250,11 +249,11 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   (using Tactic[Pdf.Error])
   :   Cos.Ref =
 
-    val root = pdf.catalog(t"Pages").or(abort(Pdf.Error(Pdf.Error.Reason.MissingEntry(t"Pages"))))
+    val root = pdf.catalog("Pages").or(abort(Pdf.Error(Pdf.Error.Reason.MissingEntry("Pages"))))
 
     val rootRef = root match
       case ref: Cos.Ref => ref
-      case _            => abort(Pdf.Error(Pdf.Error.Reason.TypeMismatch(t"Pages", t"a reference")))
+      case _            => abort(Pdf.Error(Pdf.Error.Reason.TypeMismatch("Pages", "a reference")))
 
     val box =
       Cos.Sequence:
@@ -266,24 +265,24 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
       else pdf.allocate(pdf.newBody(Map(), ContentWriter.write(operators)))
 
     val entries: Map[Text, Cos] = Map.build[Text, Cos]: entries =>
-      entries(t"Type") = Cos.Name(t"Page")
-      entries(t"Parent") = rootRef
-      entries(t"MediaBox") = box
-      resources.let(entries(t"Resources") = _)
-      contents.let(entries(t"Contents") = _)
+      entries("Type") = Cos.Name("Page")
+      entries("Parent") = rootRef
+      entries("MediaBox") = box
+      resources.let(entries("Resources") = _)
+      contents.let(entries("Contents") = _)
 
     val pageRef = pdf.allocate(Cos.Dictionary(entries))
 
     // Read, then written: see `addResource`.
     val tree = pdf.dictionaryOf(rootRef.number)
-    val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
-    val count = tree(t"Count").let(_.long).or(kids.size.toLong)
+    val kids = tree("Kids").let(pdf.resolved(_).elements).or(Nil)
+    val count = tree("Count").let(_.long).or(kids.size.toLong)
 
     pdf.put
       ( rootRef.number,
         Cos.Dictionary:
-          tree.define(t"Kids", Cos.Sequence(kids :+ pageRef))
-          . define(t"Count", Cos.Integral(count + 1)) )
+          tree.define("Kids", Cos.Sequence(kids :+ pageRef))
+          . define("Count", Cos.Integral(count + 1)) )
 
     pageRef
 
@@ -292,14 +291,14 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   // is left in place.
   def removePage(page: Pdf.Page^{pdf})(using Tactic[Pdf.Error]): Unit =
     page.number.let: pageNumber =>
-      val parent = page.entries(t"Parent")
+      val parent = page.entries("Parent")
 
       parent.let: parentRef =>
         parentRef match
           case ref: Cos.Ref =>
             // Read, then written: see `addResource`.
             val tree = pdf.dictionaryOf(ref.number)
-            val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
+            val kids = tree("Kids").let(pdf.resolved(_).elements).or(Nil)
 
             val remaining = kids.filter:
               case Cos.Ref(number, _) => number != pageNumber
@@ -308,8 +307,8 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
             pdf.put
               ( ref.number,
                 Cos.Dictionary:
-                  tree.define(t"Kids", Cos.Sequence(remaining))
-                  . define(t"Count", Cos.Integral(remaining.size.toLong)) )
+                  tree.define("Kids", Cos.Sequence(remaining))
+                  . define("Count", Cos.Integral(remaining.size.toLong)) )
 
             pdf.remove(pageNumber)
 
@@ -351,18 +350,18 @@ private def buildOutline
       val target: Optional[Cos] = bookmark.destination.let(destinationArray(pdf, _))
 
       val dict: Map[Text, Cos] = Map.build[Text, Cos]: dict =>
-        dict(t"Title") = Cos.Chars(Cos.encodeText(bookmark.title))
-        dict(t"Parent") = parent
+        dict("Title") = Cos.Chars(Cos.encodeText(bookmark.title))
+        dict("Parent") = parent
 
         // `at` is total: a sibling off either end of the list is simply `Unset`, so no bounds
         // guard is needed. (`(ordinal.n0 - 1).z` rather than `previous`, which clamps at
         // `Prim`.)
-        refs.at(ordinal - 1).let(dict(t"Prev") = _)
-        refs.at(ordinal.next).let(dict(t"Next") = _)
-        childFirst.let(dict(t"First") = _)
-        childLast.let(dict(t"Last") = _)
-        if childCount > 0 then dict(t"Count") = Cos.Integral(childCount.toLong)
-        target.let(dict(t"Dest") = _)
+        refs.at(ordinal - 1).let(dict("Prev") = _)
+        refs.at(ordinal.next).let(dict("Next") = _)
+        childFirst.let(dict("First") = _)
+        childLast.let(dict("Last") = _)
+        if childCount > 0 then dict("Count") = Cos.Integral(childCount.toLong)
+        target.let(dict("Dest") = _)
 
       pdf.put(ref.number, Cos.Dictionary(dict))
 
@@ -377,16 +376,16 @@ private def destinationArray(pdf: (Pdf & Granting[Grant.Write])^, dest: Pdf.Dest
   def opt(value: Optional[Double]): Cos = value.lay(Cos.Nil)(number(_))
 
   dest match
-    case Pdf.Destination.Fit(_)             => Cos.Sequence(List(page, Cos.Name(t"Fit")))
-    case Pdf.Destination.FitBox(_)          => Cos.Sequence(List(page, Cos.Name(t"FitB")))
-    case Pdf.Destination.FitWidth(_, t)     => Cos.Sequence(List(page, Cos.Name(t"FitH"), opt(t)))
-    case Pdf.Destination.FitHeight(_, l)    => Cos.Sequence(List(page, Cos.Name(t"FitV"), opt(l)))
-    case Pdf.Destination.FitBoxWidth(_, t)  => Cos.Sequence(List(page, Cos.Name(t"FitBH"), opt(t)))
-    case Pdf.Destination.FitBoxHeight(_, l) => Cos.Sequence(List(page, Cos.Name(t"FitBV"), opt(l)))
+    case Pdf.Destination.Fit(_)             => Cos.Sequence(List(page, Cos.Name("Fit")))
+    case Pdf.Destination.FitBox(_)          => Cos.Sequence(List(page, Cos.Name("FitB")))
+    case Pdf.Destination.FitWidth(_, t)     => Cos.Sequence(List(page, Cos.Name("FitH"), opt(t)))
+    case Pdf.Destination.FitHeight(_, l)    => Cos.Sequence(List(page, Cos.Name("FitV"), opt(l)))
+    case Pdf.Destination.FitBoxWidth(_, t)  => Cos.Sequence(List(page, Cos.Name("FitBH"), opt(t)))
+    case Pdf.Destination.FitBoxHeight(_, l) => Cos.Sequence(List(page, Cos.Name("FitBV"), opt(l)))
 
     case Pdf.Destination.Xyz(_, l, t, z) =>
-      Cos.Sequence(List(page, Cos.Name(t"XYZ"), opt(l), opt(t), opt(z)))
+      Cos.Sequence(List(page, Cos.Name("XYZ"), opt(l), opt(t), opt(z)))
 
     case Pdf.Destination.FitRect(_, rect) =>
-      Cos.Sequence(List(page, Cos.Name(t"FitR"), number(rect.left.value), number(rect.bottom.value),
+      Cos.Sequence(List(page, Cos.Name("FitR"), number(rect.left.value), number(rect.bottom.value),
           number(rect.right.value), number(rect.top.value)))

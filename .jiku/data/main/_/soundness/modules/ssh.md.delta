@@ -1,0 +1,78 @@
+jiku 2 release
+
+@ 0 2 0 17fb5f5ee96b59cf018b524c769996d0
++ val hosts = KnownHosts("""github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl""")
++ val key = "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl".deserialize[Base64]
+
+@ 0 1 0 04642050c03b7954038a416ee9531353
++ val config = SshConfig("""
+
+@ 0 1 0 07114e66baf1ba621e2178e968725f7d
++ config.resolve("work")
+
+@ 0 1 0 1b515121ebac80ed1c4a2528e885e8db
++ Out.println(config.resolve("work").inspect)
+
+@ 7 1 0 039d2ff10afe2ff11bf5340c0a79d44d
++ given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+
+@ 2 1 0 09e882d9b4532bbd1aa17c4d321b70b0
++ Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
+
+@ 0 1 0 1a45ced232a4378a0a7e472fee6925f5
++   transport.service("ssh-userauth")
+
+@ 0 1 0 1eacdb870c01ba960c28e12004cb54a2
++ `Transport.Negotiated("curve25519-sha256", "ssh-ed25519", "chacha20-poly1305@openssh.com")`.
+
+@ 3 1 0 19414ad2ab7a11d20c62d82be85b3105
++ given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+
+@ 0 1 0 100f79550f20aec51a2de2731c0f9d7f
++ val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
+
+@ 0 1 0 04f67e28f201d9f410933309e6e8de22
++   val result = ssh.exec("uname -a")
+
+@ 7 1 0 06f4f6338bcbefb20b68c39d8bccae99
++ given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+
+@ 0 2 0 19c76da6b0f9b1630469e197e66ae7d8
++ val branch = "feature/one two"
++ val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", Nil)
+
+@ 2 1 0 11c61b344712d3fc062061fbf9bd8204
++ given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+
+@ 0 2 0 016496ea43504d9012481823a4ef9fa2
++ val elsinore = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
++ val inverness = Ssh.Endpoint(host"inverness.example.com", Ssh.defaultPort, "macbeth", Nil)
+
+@ 0 1 0 00182cc55304d43007afd8a7c8f948df
++     val later: Text = manager.request(second)(_.exec("uptime").stdout.read[Text])
+
+@ 0 1 0 1b1013ce2057c69707d2d083ff12cb14
++     val earlier: Text = manager.request(first)(_.exec("uname -a").stdout.read[Text])
+
+@ 0 2 0 09b38b3fd1cc336f0290a796e67b9541
++ given Ssh.Credentials = Ssh.Credentials.agent("/tmp/ssh-agent.sock")
++ given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+
+@ 0 1 0 1b7e2e406578b7c40241d824b2098108
++ Git.clone("git@github.com:propensive/soundness.git", directory)
+
+@ 0 1 0 1b6418d7da7dd6990c270cb466c53413
++ val agent = Ssh.Agent("/tmp/ssh-agent.sock")
+
+@ 2 1 0 106b0b461101288d192cf1aa6c8e4333
++ Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
+
+@ 0 1 0 0df09a6399060dcc06680c9492d792b6
++   transport.authenticate("git", Ssh.Signer(key) :: agent.identities())
+
+@ 0 2 0 080d32783f6c56a806af144628fc9e7d
++ writer.text("ssh-userauth")
++ writer.names(List("curve25519-sha256", "ecdh-sha2-nistp256"))
+
+@ 0 1 0 0dcce94e8e9198d31340e522a12dc57d
++ The reader gives back `"ssh-userauth"`, the first field which was written.

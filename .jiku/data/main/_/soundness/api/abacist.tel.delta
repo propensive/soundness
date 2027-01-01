@@ -1,0 +1,31 @@
+jiku 2 release
+
+@ 0 1 0 0df82270baebe27805e37cf8220ce52b
++     weight.show                            // "1st 3lb 2oz"
+
+@ 0 1 0 012ed6338855b9310b1c16e16281c904
++             weight.show   // "12lb 9oz"
+
+@ 0 1 0 1679f8ed9bd6a4f90cc83f26e0535a3a
++             weight.show   // "13lb"
+
+@ 0 1 0 0833e37bbd83d290065236b38eeffce8
++             weight.show   // "1st 1lb"
+
+@ 0 1 0 1562e761b3ff6a7505b24d3b55538399
++             weight.collapse(1).show   // "15lb"
+
+@ 0 1 0 0636d85d8e14f6910b8a8260cab088ef
++     time.show       // "2h 45min"
+
+@ 0 1 0 11f17f78fa6b15d00bae712e1b0073ce
++       mass.quanta[Weight].show             // "3st 2lb 1oz"
+
+@ 0 1 0 0e4aec8990b8730100d4f2111adc0f0b
++       given UnitsNames[Height] = () => List("'", "\"")
+
+@ 0 1 0 064730a742a743741c54646d236fbc02
++       (Quanta(5, 9): Height).show   // "5' 9\""
+
+@ 0 1 0 039daf2288d5c06701a43c72546368ba
++         (weight*2.5).show   // "2st 3lb 7oz"

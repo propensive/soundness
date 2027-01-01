@@ -17,9 +17,9 @@ frame
       def microphone: Optional[Text] = Audio.Feed.list.head.let(_.name)
 frame
   label And a name for none
-  highlight or(t"silence")  what absence means here
+  highlight or("silence")  what absence means here
   code
-      def microphone: Text = Audio.Feed.list.head.let(_.name).or(t"silence")
+      def microphone: Text = Audio.Feed.list.head.let(_.name).or("silence")
 ##
 ```
 

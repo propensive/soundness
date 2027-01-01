@@ -46,7 +46,6 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
-import symbolism.*
 import telekinesis.*
 import turbulence.*
 import urticose.*
@@ -64,23 +63,23 @@ private[scintillate] object Connections:
 
     val uri = exchange.getRequestURI.nn
     val query = Optional(uri.getQuery)
-    val target = uri.getPath.nn.tt+query.let(t"?"+_.tt).or(t"")
+    val target = uri.getPath.nn+query.let("?"+_).or("")
     val method = exchange.getRequestMethod.nn.show.as[Http.Method]
 
     val headers: List[Http.Header] =
 
       exchange.getRequestHeaders.nn.asScala.view.mapValues(_.nn.asScala.toList).flatMap: pair =>
         pair.absolve match
-          case (key, values) => values.map: value => Http.Header(key, value.tt)
+          case (key, values) => values.map: value => Http.Header(key, value)
 
       . toList
       . to(List)
 
-    val version: Http.Version = Http.Version.parse(exchange.getProtocol.nn.tt)
+    val version: Http.Version = Http.Version.parse(exchange.getProtocol.nn)
 
     val host =
-      Optional(uri.getHost).let(_.tt).or:
-        exchange.getLocalAddress.nn.getAddress.nn.getCanonicalHostName.nn.tt
+      Optional(uri.getHost).or:
+        exchange.getLocalAddress.nn.getAddress.nn.getCanonicalHostName.nn
 
       . as[Hostname]
 
@@ -112,9 +111,9 @@ private[scintillate] object Connections:
 
         response.textHeaders.each:
           case Http.Header(key, value) =>
-            if key.lower == t"transfer-encoding" && value.lower == t"chunked" then chunked = true
+            if key.lower == "transfer-encoding" && value.lower == "chunked" then chunked = true
 
-            exchange.getResponseHeaders.nn.add(key.s, value.s)
+            exchange.getResponseHeaders.nn.add(key, value)
 
         val length = if chunked then 0 else response.body match
           case Http.Body.Empty        => -1

@@ -26,9 +26,9 @@ detail
 
     case class Person(name: Text, age: Int)
 
-    val percy: Person = t"{name: Percy, age: 30}".read[Yaml].as[Person]
-    val same: Person = t"name: Percy\nage: 30".read[Person in Yaml]
-    val text: Text = Person(t"Percy", 30).in[Yaml].show   // name: Percy\nage: 30\n
+    val percy: Person = "{name: Percy, age: 30}".read[Yaml].as[Person]
+    val same: Person = "name: Percy\nage: 30".read[Person in Yaml]
+    val text: Text = Person("Percy", 30).in[Yaml].show   // name: Percy\nage: 30\n
     ```
 
     Decoding is the derivation every other format uses (wisteria's, over `Decodable in Yaml`
@@ -86,9 +86,9 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
 
       case class Person(name: Text, age: Int)
 
-      val doc: Yaml = t"name: Percy\nage: 30".read[Yaml]
-      doc.as[Person]                 // Person(t"Percy", 30)
-      doc(t"age").as[Int]            // 30
+      val doc: Yaml = "name: Percy\nage: 30".read[Yaml]
+      doc.as[Person]                 // Person("Percy", 30)
+      doc("age").as[Int]            // 30
       doc.age.as[Int]                // 30, with `dynamicYaml` in scope
       (doc.age = 31).as[Person]      // a new document; `doc` is unchanged
       doc.show                       // name: Percy\nage: 30\n
@@ -155,13 +155,13 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
 
       case class Person(name: Text, age: Int, email: Text)
 
-      t"name: Percy\nage: 30\nemail: percy@example.com".read[Yaml].as[Person]
-      capture[Yaml.Error](t"name: Percy\nage: thirty".read[Yaml].as[Person]).reason
+      "name: Percy\nage: 30\nemail: percy@example.com".read[Yaml].as[Person]
+      capture[Yaml.Error]("name: Percy\nage: thirty".read[Yaml].as[Person]).reason
       // Yaml.Error.Reason.NotType(Yaml.Primitive.Str, Yaml.Primitive.Integer)
       ```
   entry #apply   `doc(index)` is a sequence item; `doc(field)` is a mapping value, or absent
       `doc(1)` is the second item of a sequence, raising `Yaml.Error` with
-      `Reason.NotType(found, Sequence)` when the root is not one. `doc(t"name")` is the value
+      `Reason.NotType(found, Sequence)` when the root is not one. `doc("name")` is the value
       under a string key, or an absent `Yaml` (one whose root `isAbsent`) when the key is
       missing or the root is not a mapping; decoding an absent document as an `Option` or
       `Optional` gives `None`/`Unset`, and as anything else raises `Reason.Absent`.
@@ -170,8 +170,8 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import soundness.*
       import strategies.throwUnsafely
 
-      t"[10, 20, 30]".read[Yaml](1).as[Int]            // 20
-      t"{name: Percy}".read[Yaml](t"age").as[Option[Int]]   // None
+      "[10, 20, 30]".read[Yaml](1).as[Int]            // 20
+      "{name: Percy}".read[Yaml]("age").as[Option[Int]]   // None
       ```
   entry #selectDynamic   `doc.field`: a mapping value by name, with dynamic access enabled
       `doc.name` desugars to `selectDynamic("name")` and is `#apply` with a text key, so a
@@ -179,7 +179,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       Dynamical` in scope: `import dynamicAccess.dynamicYaml`, or a `dynamically[Yaml]:`
       block.
   entry #applyDynamic   `doc.field(index)`: an item of a sequence-valued field
-      `doc.items(1)` is `doc(t"items")(1)`: the field by name, then the item by index,
+      `doc.items(1)` is `doc("items")(1)`: the field by name, then the item by index,
       raising `Yaml.Error` when the field is not a sequence. Needs a `Yaml is Dynamical`.
   entry #update   `doc(index) = value`: a new document with one sequence item replaced
       Encodes `value` through its `Encodable in Yaml` and returns a copy of the document with
@@ -197,9 +197,9 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import strategies.throwUnsafely
       import dynamicAccess.dynamicYaml
 
-      val doc = t"{name: Percy, age: 30}".read[Yaml]
-      (doc.age = 31)(t"age").as[Int]           // 31
-      (doc.age = Unset)(t"age").as[Option[Int]]   // None
+      val doc = "{name: Percy, age: 30}".read[Yaml]
+      (doc.age = 31)("age").as[Int]           // 31
+      (doc.age = Unset)("age").as[Option[Int]]   // None
       ```
   entry .apply   wraps a tree as a document: `Yaml(ast)` or `Yaml(ast, positions)`
       Builds a `Yaml` over a node, optionally with the `Yaml.PositionIndex` of a tracked
@@ -224,12 +224,12 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import soundness.*
       import strategies.throwUnsafely
 
-      Yaml.unseal(t"[1, 2, 3]".read[Yaml]) match
+      Yaml.unseal("[1, 2, 3]".read[Yaml]) match
         case Yaml.Ast.Sequence(items) => items.length
         case _                        => -1
       ```
   entry .applyDynamicNamed   `Yaml.make(field = yaml, …)`: a mapping document from named arguments
-      `Yaml.make(name = t"Kate".in[Yaml], age = 30.in[Yaml])` desugars to
+      `Yaml.make(name = "Kate".in[Yaml], age = 30.in[Yaml])` desugars to
       `applyDynamicNamed("make")(("name", …), ("age", …))` and builds a mapping with the
       entries in the order written; each argument is already a `Yaml`, so nest `Yaml.make`
       calls for nested mappings. The only method name accepted is `make`.
@@ -240,7 +240,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
 
       case class Person(name: Text, age: Int)
 
-      Yaml.make(name = t"Kate".in[Yaml], age = 30.in[Yaml]).as[Person]
+      Yaml.make(name = "Kate".in[Yaml], age = 30.in[Yaml]).as[Person]
       ```
   entry .showable   renders a document as block-style YAML text, given a `Yaml.Formatting`
       The `Showable` in `Yaml`'s companion, so `doc.show` works wherever a `Yaml.Formatting`
@@ -258,7 +258,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import strategies.throwUnsafely
       import formatting.blockYamlFormatting
 
-      t"{name: Percy, tags: [x, y], meta: {}}".read[Yaml].show
+      "{name: Percy, tags: [x, y], meta: {}}".read[Yaml].show
       // name: Percy
       // tags:
       //   - x
@@ -282,7 +282,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import strategies.throwUnsafely
       import formatting.blockYamlFormatting
 
-      val doc = t"items:\n  - 1\n  - nested:\n      deep: [1, 2]\n".read[Yaml]
+      val doc = "items:\n  - 1\n  - nested:\n      deep: [1, 2]\n".read[Yaml]
       Yaml.emit(doc).to[List].join == doc.show
       ```
   entry .streamable   a document as a `Stream[Text] over Credit`, rendered as it is pulled
@@ -317,7 +317,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import soundness.*
       import strategies.throwUnsafely
 
-      t"---\n1\n---\n2\n---\n3".read[List[Yaml]].map(_.as[Int])   // List(1, 2, 3)
+      "---\n1\n---\n2\n---\n3".read[List[Yaml]].map(_.as[Int])   // List(1, 2, 3)
       ```
   entry .aggregableDerived   `import codecs.derived`: the tree path even where a direct parser is in scope
       Outranks `.aggregableParsed` only under `Codecs.Derived`, and sends the read through
@@ -368,7 +368,6 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       A quoted scalar, a block scalar, a plain scalar which does not resolve as a number,
       boolean or null, or any scalar tagged `!!str`. A number is not coerced: `42` registers
       `Reason.NotType(Integer, Str)`; write `!!str 42` or `"42"` for the text.
-  entry .string   `String is Decodable in Yaml`: a string scalar, as a Java `String`
   entry .unit   `Unit is Decodable in Yaml`: a null scalar
       `null`, `~`, an empty value or anything tagged `!!null`; any other node registers
       `Reason.NotType(found, Null)`.
@@ -387,7 +386,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       its instances for Soundness's own collections.
   entry .map   `Map[Text, T] is Decodable in Yaml`: a mapping read with its keys as text
       Each key must be a scalar: a string is taken as is, a number or boolean key is
-      rendered as text, and a `null` key becomes `t"null"`; a collection key aborts with
+      rendered as text, and a `null` key becomes `"null"`; a collection key aborts with
       `Reason.NotType(found, Str)`. A node which is not a mapping registers
       `Reason.NotType(found, Mapping)` and continues with an empty map.
 
@@ -395,7 +394,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import soundness.*
       import strategies.throwUnsafely
 
-      t"a: 1\nb: 2".read[Yaml].as[Map[Text, Int]]   // Map(t"a" -> 1, t"b" -> 2)
+      "a: 1\nb: 2".read[Yaml].as[Map[Text, Int]]   // Map("a" -> 1, "b" -> 2)
       ```
   entry .option   `Option[T] is Decodable in Yaml`, under the `optionalityOptions` policies
       A missing key reads as `None` unless `strictYamlAbsence` is in scope (then
@@ -413,8 +412,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
   entry .booleanEncodable   `Boolean is Encodable in Yaml`: `true` or `false`
   entry .textEncodable   `Text is Encodable in Yaml`: a string scalar, quoted when rendering requires
       The tree holds the text as it is; `show` decides whether it can be a plain scalar or
-      must be double-quoted, so `t"42"` round-trips as the string `"42"` and not the number.
-  entry .stringEncodable   `String is Encodable in Yaml`: a string scalar
+      must be double-quoted, so `"42"` round-trips as the string `"42"` and not the number.
   entry .unitEncodable   `Unit is Encodable in Yaml`: a `null` scalar
   entry .listEncodable   `List[T] is Encodable in Yaml`: a sequence of the elements' encodings
   entry .setAliasEncodable   `Set[T] is Encodable in Yaml`: a sequence, in the set's iteration order
@@ -425,7 +423,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       values encode through their `Encodable in Yaml`. The entries follow the map's iteration
       order.
   entry .discriminatedUnion   a `Discriminable in Yaml` keyed on a mapping field of any name
-      `Yaml.discriminatedUnion[Shape](t"kind")` is how a sum type's variant is named on the
+      `Yaml.discriminatedUnion[Shape]("kind")` is how a sum type's variant is named on the
       wire: `discriminate` reads the string under `kind`, `rewrite` adds or replaces the field
       with the variant's name when encoding, and `variant` strips it before the variant's own
       decoder runs. The `discriminables` package holds the two common choices, `type` and
@@ -440,8 +438,8 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
         case Circle(radius: Double)
         case Square(side: Double)
 
-      given Shape is Discriminable in Yaml = Yaml.discriminatedUnion[Shape](t"shape")
-      t"{shape: Circle, radius: 2.5}".read[Yaml].as[Shape]   // Shape.Circle(2.5)
+      given Shape is Discriminable in Yaml = Yaml.discriminatedUnion[Shape]("shape")
+      "{shape: Circle, radius: 2.5}".read[Yaml].as[Shape]   // Shape.Circle(2.5)
       ```
   entry .positionable   `doc.locate(path)` and `doc.locateKey(path)`: a node's source position
       The `Yaml is Positionable by YamlPath to Yaml.Ast.Position` behind zephyrine's `locate`
@@ -455,9 +453,9 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import strategies.throwUnsafely
       import parsing.trackPositions
 
-      val doc = t"outer:\n  inner: 99\n".read[Yaml]
-      doc.locate(YamlPath()(t"outer")(t"inner"))      // line 2, column 10, length 2
-      doc.locateKey(YamlPath()(t"outer")(t"inner"))   // line 2, column 3, length 5
+      val doc = "outer:\n  inner: 99\n".read[Yaml]
+      doc.locate(YamlPath()("outer")("inner"))      // line 2, column 10, length 2
+      doc.locateKey(YamlPath()("outer")("inner"))   // line 2, column 3, length 5
       ```
   entry .interpolator   the given behind `y"…"`: a YAML literal parsed as the code compiles
       `Yaml is Interpolable`, with `Yaml` as its result. See `ypsiloid.y` for what the
@@ -482,9 +480,9 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       case class Inner(n: Int)
       case class Outer(name: Text, inner: Inner)
 
-      val doc = Outer(t"a", Inner(7)).in[Yaml]
-      doc.lens(_.inner.n = 99).as[Outer]            // Outer(t"a", Inner(99))
-      doc.lens(_.extra = 7)(t"extra").as[Int]       // 7: an absent field is inserted
+      val doc = Outer("a", Inner(7)).in[Yaml]
+      doc.lens(_.inner.n = 99).as[Outer]            // Outer("a", Inner(99))
+      doc.lens(_.extra = 7)("extra").as[Int]       // 7: an absent field is inserted
       ```
   entry .ordinalOptical   `Ordinal is Optical from Yaml onto Yaml`: one sequence item, by position
       Makes `doc.lens(_.items(Prim) = value)` update the first item of a sequence-valued
@@ -503,7 +501,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       import dynamicAccess.dynamicYaml
       import conversions.encodableToYaml
 
-      val doc = t"items: [10, 20, 30]".read[Yaml]
+      val doc = "items: [10, 20, 30]".read[Yaml]
       doc.lens(_.items(Filter[Yaml](_.as[Int] > 15)) = 0).items.as[List[Int]]   // List(10, 0, 0)
       ```
   entry .primitive   the `Yaml.Primitive` kind of a node: what an error reports as _found_
@@ -550,11 +548,11 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
         extends Error(m"${items.size} issues"):
           def +(focus: Text): Issues = Issues(items :+ focus)
 
-        val doc = t"name: Percy\nage: thirty\n".read[Yaml]
+        val doc = "name: Percy\nage: thirty\n".read[Yaml]
 
         validate[Yaml.Focus](Issues()):
-          case error: Yaml.Error => accrual + prior.let(_.pointer.encode).or(t"#")
-        . protect(doc.as[Person]).items   // List(t"#/age", t"#/email")
+          case error: Yaml.Error => accrual + prior.let(_.pointer.encode).or("#")
+        . protect(doc.as[Person]).items   // List("#/age", "#/email")
         ```
     entry #pointer   the path of the faulting node, root-first
     entry #position   the node's source position, or `Unset` for an untracked document
@@ -576,12 +574,12 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
         import soundness.*
         import strategies.throwUnsafely
 
-        val node: Yaml.Ast = Yaml.unseal(t"{name: Percy, tags: [a, b]}".read[Yaml])
+        val node: Yaml.Ast = Yaml.unseal("{name: Percy, tags: [a, b]}".read[Yaml])
 
         node.isObject                                    // true
         node.objectIndexOf("tags")                       // 1
         node.objectValue(1).arrayLength                  // 2
-        node.objectValue(1).arrayElement(0).string       // t"a"
+        node.objectValue(1).arrayElement(0).string       // "a"
 
         node match
           case Yaml.Ast.Mapping(entries) => entries.length
@@ -614,7 +612,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     entry .BcdValue   a high-precision number node, held as a `Bcd`; matches one in a pattern
         An integer beyond a `Long`'s range, or a decimal with more than 17 significant
         digits, parses to a `Bcd` rather than being rounded; this constructs or extracts one.
-    entry .Str   `Yaml.Ast.Str(t"x")` makes a string node; `case Yaml.Ast.Str(text)` matches one
+    entry .Str   `Yaml.Ast.Str("x")` makes a string node; `case Yaml.Ast.Str(text)` matches one
     entry .Sequence   `Yaml.Ast.Sequence(items)` makes a sequence from a frozen array of nodes; matches one
         The extractor yields the items as a frozen `Array[Yaml.Ast]`, without the padding
         sentinel the representation may carry; both the constructor and the extractor copy
@@ -703,8 +701,8 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
           import soundness.*
           import strategies.throwUnsafely
 
-          capture[Parse.Error](t"a: *missing".read[Yaml]).issue
-          // Yaml.Ast.Issue.UnknownAlias(t"missing")
+          capture[Parse.Error]("a: *missing".read[Yaml]).issue
+          // Yaml.Ast.Issue.UnknownAlias("missing")
           ```
       entry #describe   the issue's message, such as _the alias *name does not refer to a known anchor_
     entry .Byte   the ASCII byte constants the parser switches on
@@ -760,7 +758,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
 
         case class Config(port: Int, host: Text) derives Yaml.Direct
 
-        Config(8080, t"localhost").in[Text over Yaml].read[Config in Yaml]
+        Config(8080, "localhost").in[Text over Yaml].read[Config in Yaml]
         ```
     entry .derived   derives a `Direct` for a product: its parser and printer, field by field
     entry #parsable   the record's direct parser
@@ -810,7 +808,6 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     entry .float   `Float is Yaml.Field`
     entry .boolean   `Boolean is Yaml.Field`
     entry .text   `Text is Yaml.Field`: a string node
-    entry .string   `String is Yaml.Field`
     entry .unit   `Unit is Yaml.Field`: a null node
     entry .optional   `Optional[T] is Yaml.Field`, under the `optionalityOptions` policies
         As the tree decoder's `Yaml.optional`: absent and `null` read as `Unset` unless
@@ -861,7 +858,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
 
         case class Person(name: Text, age: Int) derives Yaml.Direct
 
-        Yaml.Printable.print(Person(t"Hal", 36))   // name: Hal\nage: 36\n
+        Yaml.Printable.print(Person("Hal", 36))   // name: Hal\nage: 36\n
         ```
     entry .emit   writes a value's text in blocks of the `Buffering` capacity, handing each to a function
         The push form for a large value: each completed line is handed to `deliver` once the
@@ -886,7 +883,6 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     entry .float   `Float is Yaml.Writable`
     entry .boolean   `Boolean is Yaml.Writable`
     entry .text   `Text is Yaml.Writable`: plain or double-quoted, as `show` decides
-    entry .string   `String is Yaml.Writable`
     entry .unit   `Unit is Yaml.Writable`: writes `null`
     entry .optional   `Optional[T] is Yaml.Writable`: `Unset` is absent, and omitted from a mapping
     entry .option   `Option[T] is Yaml.Writable`: `None` is absent
@@ -1020,7 +1016,7 @@ entry .Yaml2   the lowest priority layer of `object Yaml`: the tree codecs and t
       field's default for a key the mapping lacks and raising `Yaml.Error(Absent)` for one
       with no default; a sum type reads its variant from the discriminator field named by
       the `Discriminable in Yaml` in scope (`discriminables.yamlByTypeDiscriminable`). The
-      `@name[Yaml](t"full_name")` and bare `@name` annotations rename a field or variant on
+      `@name[Yaml]("full_name")` and bare `@name` annotations rename a field or variant on
       the wire.
   entry #encodable   any type's `Encodable in Yaml`, from its text encoder or by derivation
       Inline and lowest in priority: a type with an `Encodable in Text` encodes as a string
@@ -1053,11 +1049,11 @@ entry .Yaml2   the lowest priority layer of `object Yaml`: the tree codecs and t
 
       case class Member(name: Text, age: Optional[Int])
 
-      t"name: Nym\nage: null".read[Yaml].as[Member]   // Member(t"Nym", Unset)
+      "name: Nym\nage: null".read[Yaml].as[Member]   // Member("Nym", Unset)
 
       locally:
         import optionalityOptions.strictYamlNulls
-        capture[Yaml.Error](t"name: Nym\nage: null".read[Yaml].as[Member]).reason
+        capture[Yaml.Error]("name: Nym\nage: null".read[Yaml].as[Member]).reason
         // Yaml.Error.Reason.NotType(Yaml.Primitive.Null, Yaml.Primitive.Integer)
       ```
   entry #optionalEncodable   `Optional[T] is Encodable in Yaml`: `Unset` encodes as absent
@@ -1095,7 +1091,7 @@ entry .Yaml2   the lowest priority layer of `object Yaml`: the tree codecs and t
 entry .YamlPath   the address of a node in a document, written `#/a/0/b` with JSON Pointer escaping
   detail
       A `YamlPath` names a node by the keys and indices from the root: `YamlPath()` is the
-      whole document (`#`), and `YamlPath()(t"servers")(Prim)(t"port")` is the `port` of the
+      whole document (`#`), and `YamlPath()("servers")(Prim)("port")` is the `port` of the
       first server (`#/servers/0/port`). It is a serpentine path on its own plane, so it is
       built with `/` or the `apply` methods, written with the `yp"…"` interpolator (checked
       as the code compiles), decoded from text with `as[YamlPath]`, and encoded with `encode`.
@@ -1114,7 +1110,7 @@ entry .YamlPath   the address of a node in a document, written `#/a/0/b` with JS
             import strategies.throwUnsafely
             import parsing.trackPositions
 
-            val doc = t"servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
+            val doc = "servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
       frame
         label A path to the first server's port
         code
@@ -1122,9 +1118,9 @@ entry .YamlPath   the address of a node in a document, written `#/a/0/b` with JS
             import strategies.throwUnsafely
             import parsing.trackPositions
 
-            val doc = t"servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
+            val doc = "servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
             val path: YamlPath = yp"#/servers/0/port"
-            path.encode                                   // t"#/servers/0/port"
+            path.encode                                   // "#/servers/0/port"
       frame
         label Where that node sits in the source
         code
@@ -1132,9 +1128,9 @@ entry .YamlPath   the address of a node in a document, written `#/a/0/b` with JS
             import strategies.throwUnsafely
             import parsing.trackPositions
 
-            val doc = t"servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
+            val doc = "servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
             val path: YamlPath = yp"#/servers/0/port"
-            doc.locate(path).let(_.describe)              // t"line 3, column 11"
+            doc.locate(path).let(_.describe)              // "line 3, column 11"
       frame
         label The node itself, navigated and decoded
         code
@@ -1142,10 +1138,10 @@ entry .YamlPath   the address of a node in a document, written `#/a/0/b` with JS
             import strategies.throwUnsafely
             import parsing.trackPositions
 
-            val doc = t"servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
+            val doc = "servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
             val path: YamlPath = yp"#/servers/0/port"
-            doc.locate(path).let(_.describe)              // t"line 3, column 11"
-            doc(t"servers")(0)(t"port").as[Int]           // 8080
+            doc.locate(path).let(_.describe)              // "line 3, column 11"
+            doc("servers")(0)("port").as[Int]           // 8080
       ##
       ```
 
@@ -1165,7 +1161,7 @@ entry .YamlPath   the address of a node in a document, written `#/a/0/b` with JS
       it, so a key containing either character is addressable.
   entry .interpolable   the given behind `yp"…"`; see `ypsiloid.yp`
   entry .decodable   reads a path from text: `#`, `#/`, or `#/a/b`
-      `t"#/a/b".as[YamlPath]`, raising `YamlPath.Error` with the character offset of the
+      `"#/a/b".as[YamlPath]`, raising `YamlPath.Error` with the character offset of the
       fault: `ExpectedHash` at 0 for text not beginning with `#`, `ExpectedSlash` at 1 for a
       fragment not beginning with `/`, and `BadEscape` at the `~` for a malformed escape.
       Segments are unescaped as they are read, and empty segments are dropped. The path also
@@ -1174,7 +1170,7 @@ entry .YamlPath   the address of a node in a document, written `#/a/0/b` with JS
   entry .unsafeParse   decodes a path already proved valid, with no tactic
       For the `yp"…"` interpolator, which has parsed the literal while compiling: the
       `Unsafe` token asserts that the runtime re-parse cannot fail.
-  entry .divisible   `path / t"key"`: a path extended by a text segment
+  entry .divisible   `path / "key"`: a path extended by a text segment
   entry .divisible2   `path / ordinal`: a path extended by an index segment
   entry .Error   raised when text is not a valid YAML path
     detail
@@ -1190,8 +1186,8 @@ entry .YamlPath   the address of a node in a document, written `#/a/0/b` with JS
           '~' in a YAML path must be followed by '0' or '1'_.
     entry .communicable   renders a reason as its message
   entry #path   the underlying serpentine `Path on YamlPath`
-  entry #apply   `path(t"key")` or `path(ordinal)`: the path extended by one segment
-      The same as `/`, as a method: `YamlPath()(t"servers")(Prim)(t"port")`.
+  entry #apply   `path("key")` or `path(ordinal)`: the path extended by one segment
+      The same as `/`, as a method: `YamlPath()("servers")(Prim)("port")`.
 
 entry .y   the `y"…"` interpolator: a YAML literal, checked as the code compiles, with `$`-holes; also a pattern
     `y"name: $name\nage: $age"` is a `Yaml` document whose text is parsed while the code
@@ -1210,13 +1206,13 @@ entry .y   the `y"…"` interpolator: a YAML literal, checked as the code compil
 
     case class Person(name: Text, age: Int)
 
-    val name = t"Percy"
+    val name = "Percy"
     val age = 30
 
     y"""
       name: $name
       age: $age
-    """.as[Person]                        // Person(t"Percy", 30)
+    """.as[Person]                        // Person("Percy", 30)
 
     val more: List[Int] = List(2, 3)
     y"[$age, $more*]".as[List[Int]]       // List(30, 2, 3)
@@ -1230,9 +1226,9 @@ entry .y   the `y"…"` interpolator: a YAML literal, checked as the code compil
     import soundness.*
     import strategies.throwUnsafely
 
-    t"name: Percy".read[Yaml] match
-      case y"name: $n" => n.as[Text]   // t"Percy"
-      case _           => t""
+    "name: Percy".read[Yaml] match
+      case y"name: $n" => n.as[Text]   // "Percy"
+      case _           => ""
     ```
 
 entry .yp   the `yp"…"` interpolator: a `YamlPath` literal, checked as the code compiles
@@ -1244,8 +1240,8 @@ entry .yp   the `yp"…"` interpolator: a `YamlPath` literal, checked as the cod
     ```scala
     import soundness.*
 
-    yp"#/servers/0/port".encode   // t"#/servers/0/port"
-    yp"#".encode                  // t"#"
+    yp"#/servers/0/port".encode   // "#/servers/0/port"
+    yp"#".encode                  // "#"
     ```
 
 entry .formatting   how a document is rendered: one given, imported by name
@@ -1258,7 +1254,7 @@ entry .formatting   how a document is rendered: one given, imported by name
       import strategies.throwUnsafely
       import formatting.blockYamlFormatting
 
-      t"{a: [1, 2], b: {}}".read[Yaml].show   // a:\n  - 1\n  - 2\nb: {}\n
+      "{a: [1, 2], b: {}}".read[Yaml].show   // a:\n  - 1\n  - 2\nb: {}\n
       ```
 
       Block style is the only formatting at present; the package exists so that a flow-style
@@ -1286,9 +1282,9 @@ entry .optionalityOptions   how an `Optional` or `Option` field reads a missing 
 
             case class Member(name: Text, age: Optional[Int])
 
-            t"name: Nym\nage: null".read[Yaml].as[Member]        // Member(t"Nym", Unset)
-            t"name: Nym".read[Yaml].as[Member]                   // Member(t"Nym", Unset)
-            capture[Yaml.Error](t"name: Nym\nage: abc".read[Yaml].as[Member]).reason
+            "name: Nym\nage: null".read[Yaml].as[Member]        // Member("Nym", Unset)
+            "name: Nym".read[Yaml].as[Member]                   // Member("Nym", Unset)
+            capture[Yaml.Error]("name: Nym\nage: abc".read[Yaml].as[Member]).reason
             // Yaml.Error.Reason.NotType(Yaml.Primitive.Str, Yaml.Primitive.Integer)
       alternative Strict nulls
         code
@@ -1298,7 +1294,7 @@ entry .optionalityOptions   how an `Optional` or `Option` field reads a missing 
 
             case class Member(name: Text, age: Optional[Int])
 
-            capture[Yaml.Error](t"name: Nym\nage: null".read[Yaml].as[Member]).reason
+            capture[Yaml.Error]("name: Nym\nage: null".read[Yaml].as[Member]).reason
             // Yaml.Error.Reason.NotType(Yaml.Primitive.Null, Yaml.Primitive.Integer)
       alternative Strict absence
         code
@@ -1308,7 +1304,7 @@ entry .optionalityOptions   how an `Optional` or `Option` field reads a missing 
 
             case class Member(name: Text, age: Optional[Int])
 
-            capture[Yaml.Error](t"name: Nym".read[Yaml].as[Member]).reason
+            capture[Yaml.Error]("name: Nym".read[Yaml].as[Member]).reason
             // Yaml.Error.Reason.Absent
       alternative Lenient faults
         code
@@ -1318,7 +1314,7 @@ entry .optionalityOptions   how an `Optional` or `Option` field reads a missing 
 
             case class Member(name: Text, age: Optional[Int])
 
-            t"name: Nym\nage: abc".read[Yaml].as[Member]         // Member(t"Nym", Unset)
+            "name: Nym\nage: abc".read[Yaml].as[Member]         // Member("Nym", Unset)
       ##
       ```
   entry .strictYamlAbsence   a missing key is `Yaml.Error(Absent)`, even for an `Optional` field
@@ -1348,7 +1344,7 @@ entry .discriminables   how a sum type's variant is named on the wire: by a `typ
         case Circle(radius: Double)
         case Square(side: Double)
 
-      t"type: Square\nside: 7.0".read[Yaml].as[Shape]   // Shape.Square(7.0)
+      "type: Square\nside: 7.0".read[Yaml].as[Shape]   // Shape.Square(7.0)
       ```
   entry .yamlByTypeDiscriminable   the variant's name under a `type` field
   entry .yamlByKindDiscriminable   the variant's name under a `kind` field
@@ -1366,7 +1362,7 @@ entry .dynamicAccess   the given which enables `doc.field` reads and `doc.field 
       import strategies.throwUnsafely
       import dynamicAccess.dynamicYaml
 
-      val doc = t"outer: {inner: {n: 7}}".read[Yaml]
+      val doc = "outer: {inner: {n: 7}}".read[Yaml]
       doc.outer.inner.n.as[Int]   // 7
       ```
   entry .dynamicYaml   `Yaml is Dynamical`: dynamic member access on documents, for the scope it is imported into

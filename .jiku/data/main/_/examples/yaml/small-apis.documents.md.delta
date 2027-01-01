@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 108b7e42cbb8806d06f5038c9671f58b
++       val act: Yaml = "act: 1".read[Yaml]
+
+@ 0 2 0 0154c2e0511d5c93097e543e411a3841
++       val acts: List[Yaml] = "---\nact: 1\n---\nact: 2\n---\nact: 3".read[List[Yaml]]
++       val numbers: List[Int] = acts.map(_("act").as[Int])

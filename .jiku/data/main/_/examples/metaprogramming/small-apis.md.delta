@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 1 0 13b43a2fb984432602b4319ad4d81e83
++       val cast = List[Option[Text]](Some("Viola"), Some("Feste")).sequence
+
+@ 2 2 0 13b4af8599a82ddd1a596845798e1efb
++       val cast = List[Option[Text]](Some("Viola"), Some("Feste")).sequence
++       val short = List[Option[Text]](Some("Viola"), None).sequence
+
+@ 0 3 0 193bec9119bfa0c817ef420e76fe34fa
++       val cast = List[Option[Text]](Some("Viola"), Some("Feste")).sequence
++       val short = List[Option[Text]](Some("Viola"), None).sequence
++       val twins = Set[Option[Text]](Some("Viola"), Some("Sebastian")).sequence

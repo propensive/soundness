@@ -63,7 +63,7 @@ extends Watcher uses parasite.unsupervised:
     Optional(directory.toFile.nn.listFiles()).let: files =>
       Array.unsafeFrozen(files).to[List].bind: file =>
         val entry = file.nn
-        val name = entry.getName.nn.tt
+        val name = entry.getName.nn
 
         if filter(name)
         then List(name -> Entry(entry.isDirectory, entry.lastModified, entry.length))

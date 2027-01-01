@@ -11,21 +11,21 @@ alternative Lower-case hexadecimal
       import providers.javaBaseProvider, codepages.utf8Codepage
       import alphabets.hexLowerCase
 
-      val fingerprint: Text = t"Hello world".digest[Sha2[256]].serialize[Hex]
+      val fingerprint: Text = "Hello world".digest[Sha2[256]].serialize[Hex]
 alternative Upper-case hexadecimal
   highlight hexUpperCase  0-9 and A-F
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
       import alphabets.hexUpperCase
 
-      val fingerprint: Text = t"Hello world".digest[Sha2[256]].serialize[Hex]
+      val fingerprint: Text = "Hello world".digest[Sha2[256]].serialize[Hex]
 alternative Base64
   highlight base64Standard  compact, with + and /
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
       import alphabets.base64Standard
 
-      val fingerprint: Text = t"Hello world".digest[Sha2[256]].serialize[Base64]
+      val fingerprint: Text = "Hello world".digest[Sha2[256]].serialize[Base64]
 ##
 ```
 

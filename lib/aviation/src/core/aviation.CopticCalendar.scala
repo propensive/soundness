@@ -33,7 +33,6 @@
 package aviation
 
 import anticipation.*
-import gossamer.*
 
 // The Coptic (Alexandrian) calendar. Its epoch, 1 Thout 1 AM, is JDN 1825030 (29 August 284 CE in
 // the Julian calendar). Dates are stored as the same Julian-day-number as every other calendar;
@@ -43,4 +42,4 @@ extends AlexandrianCalendar, Enumerated[CopticMonth](CopticMonth.fromOrdinal):
   type MonthUnit = CopticMonth.type
 
   def epoch: Int = 1825030
-  val name: Text = t"Coptic"
+  val name: Text = "Coptic"

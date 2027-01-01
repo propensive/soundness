@@ -52,7 +52,7 @@ object DemoLspServer:
   def main(args: Array[Text]): Unit = cli:
     execute:
       supervise:
-        Lsp.listen(t"Exegesis Demo", t"0.1.0"):
+        Lsp.listen("Exegesis Demo", "0.1.0"):
           opened:
             client.publishDiagnostics
               ( document.uri,
@@ -60,7 +60,7 @@ object DemoLspServer:
                   ( Diagnostic
                       ( range    = document.fullRange,
                         severity = DiagnosticSeverity.Warning,
-                        message  = t"This is a demo diagnostic from the Exegesis LSP server." ) ) )
+                        message  = "This is a demo diagnostic from the Exegesis LSP server." ) ) )
 
           hover:
             document.word(position).let: word =>
@@ -69,12 +69,12 @@ object DemoLspServer:
           complete():
             CompletionList
               ( items = List
-                  ( CompletionItem(label = t"exegesis", kind = CompletionItemKind.Keyword),
-                    CompletionItem(label = t"soundness", kind = CompletionItemKind.Keyword) ) )
+                  ( CompletionItem(label = "exegesis", kind = CompletionItemKind.Keyword),
+                    CompletionItem(label = "soundness", kind = CompletionItemKind.Keyword) ) )
 
-          command(t"demo.reverse"):
+          command("demo.reverse"):
             arguments.let(_.head).let: argument =>
               val text: Text = argument.as[Text]
-              Text(Universal.toString(StringBuilder(text.s).reverse)).in[Json]
+              Text(Universal.toString(StringBuilder(text).reverse)).in[Json]
 
       Exit.Ok

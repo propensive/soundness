@@ -311,13 +311,13 @@ object Tests extends Suite("errors", m"Contingency"):
     suite(m"raise / abort / raises type"):
       test(m"Method with raises is callable under an in-scope Tactic"):
         recover:
-          case ErrorA(_) => t"unused"
-        . protect(succeed(t"hello"))
-      . assert(_ == t"hello")
+          case ErrorA(_) => "unused"
+        . protect(succeed("hello"))
+      . assert(_ == "hello")
 
       test(m"val without ascription gets the result type, not Tactic ?=> T"):
-        val s = succeed(t"present")
-        s == t"present"
+        val s = succeed("present")
+        s == "present"
       . assert(_ == true)
 
       test(m"abort terminates with Nothing return type"):
@@ -391,7 +391,7 @@ object Tests extends Suite("errors", m"Contingency"):
 
       test(m"a Disturbance names what was thrown"):
         capture[Disturbance](pacify(throw AssertionError("not so"))).message.text
-      . assert(_ == t"foreign code threw java.lang.AssertionError with the message, not so")
+      . assert(_ == "foreign code threw java.lang.AssertionError with the message, not so")
 
       test(m"safely gives Unset for a disturbed block"):
         safely(pacify[Int](throw AssertionError("not so")))
@@ -408,9 +408,9 @@ object Tests extends Suite("errors", m"Contingency"):
       test(m"pacify does not capture an exhausted heap"):
         try
           safely(pacify[Int](throw OutOfMemoryError("spent")))
-          t"captured"
-        catch case error: OutOfMemoryError => t"propagated"
-      . assert(_ == t"propagated")
+          "captured"
+        catch case error: OutOfMemoryError => "propagated"
+      . assert(_ == "propagated")
 
     suite(m"Survivable / harmlessly / rescind / insulate"):
       test(m"a linkage error is survivable"):
@@ -426,8 +426,8 @@ object Tests extends Suite("errors", m"Contingency"):
       . assert(_ == false)
 
       test(m"harmlessly returns the value when nothing is thrown"):
-        harmlessly(succeed(t"present"))
-      . assert(_ == t"present")
+        harmlessly(succeed("present"))
+      . assert(_ == "present")
 
       test(m"harmlessly gives Unset for a raised error"):
         harmlessly(failA(2))
@@ -440,9 +440,9 @@ object Tests extends Suite("errors", m"Contingency"):
       test(m"harmlessly does not capture an exhausted heap"):
         try
           harmlessly((throw OutOfMemoryError("spent")): Int)
-          t"captured"
-        catch case error: OutOfMemoryError => t"propagated"
-      . assert(_ == t"propagated")
+          "captured"
+        catch case error: OutOfMemoryError => "propagated"
+      . assert(_ == "propagated")
 
       test(m"rescind does not undo a block which completes"):
         var undone = false
@@ -477,31 +477,31 @@ object Tests extends Suite("errors", m"Contingency"):
       . assert(_ == 7)
 
       test(m"insulate passes a survivable throwable to its handler"):
-        insulate[Text](throw AssertionError("not so"))(_.getMessage.nn.tt)
-      . assert(_ == t"not so")
+        insulate[Text](throw AssertionError("not so"))(_.getMessage.nn)
+      . assert(_ == "not so")
 
       test(m"insulate lets an interrupt through"):
         try
-          insulate[Text](throw InterruptedException())(_ => t"handled")
-        catch case error: InterruptedException => t"propagated"
-      . assert(_ == t"propagated")
+          insulate[Text](throw InterruptedException())(_ => "handled")
+        catch case error: InterruptedException => "propagated"
+      . assert(_ == "propagated")
 
     suite(m"safely / unsafely"):
       test(m"safely returns the value when no error is raised"):
-        safely(succeed(t"present"))
-      . assert(_ == t"present")
+        safely(succeed("present"))
+      . assert(_ == "present")
 
       test(m"safely returns Unset on a raised error"):
         safely(failA(2))
       . assert(_ == Unset)
 
       test(m"unsafely yields the value when no error is raised"):
-        unsafely(succeed(t"plain"))
-      . assert(_ == t"plain")
+        unsafely(succeed("plain"))
+      . assert(_ == "plain")
 
       test(m"unsafely throws when an error is raised"):
-        try { unsafely(failA(5)); "no-throw".tt } catch case _: Exception => t"threw"
-      . assert(_ == t"threw")
+        try { unsafely(failA(5)); "no-throw" } catch case _: Exception => "threw"
+      . assert(_ == "threw")
 
     suite(m"capture / attempt / amalgamate"):
       test(m"capture returns the raised error"):
@@ -515,9 +515,9 @@ object Tests extends Suite("errors", m"Contingency"):
       . assert(_ == true)
 
       test(m"attempt yields Success on a clean body"):
-        attempt[ErrorA](succeed(t"x"))
+        attempt[ErrorA](succeed("x"))
       . assert:
-          case Attempt.Success(value) => value == t"x"
+          case Attempt.Success(value) => value == "x"
           case _                      => false
 
       test(m"attempt yields Failure on a raised error"):
@@ -657,15 +657,15 @@ object Tests extends Suite("errors", m"Contingency"):
     suite(m"Foci / Pointer / track / validate / focus"):
       test(m"Pointer.Self has empty text"):
         Pointer.Self.text
-      . assert(_ == t"")
+      . assert(_ == "")
 
       test(m"Pointer with single label encodes that label"):
-        Pointer(t"x").text
-      . assert(_ == t"x")
+        Pointer("x").text
+      . assert(_ == "x")
 
       test(m"Pointer chains labels with dots"):
-        Pointer(t"a")(t"b")(t"c").text
-      . assert(_ == t"a.b.c")
+        Pointer("a")("b")("c").text
+      . assert(_ == "a.b.c")
 
       test(m"Pointer.apply with no args is Self"):
         Pointer() == Pointer.Self
@@ -690,8 +690,8 @@ object Tests extends Suite("errors", m"Contingency"):
       . assert(_ == 0)
 
       test(m"Foci.default fold returns initial"):
-        summon[Foci[Pointer]].fold(t"start")((_, acc) => _ => acc)
-      . assert(_ == t"start")
+        summon[Foci[Pointer]].fold("start")((_, acc) => _ => acc)
+      . assert(_ == "start")
 
       test(m"TrackFoci records errors"):
         val foci = TrackFoci[Pointer]()
@@ -728,7 +728,7 @@ object Tests extends Suite("errors", m"Contingency"):
       test(m"focus supplements registered errors with a focus"):
         val foci = TrackFoci[Pointer]()
         given Foci[Pointer] = foci
-        focus[Pointer, Unit](prior.or(Pointer.Self)(t"field")):
+        focus[Pointer, Unit](prior.or(Pointer.Self)("field")):
           foci.register(ErrorA(0))
         foci.length
       . assert(_ == 1)
@@ -801,23 +801,23 @@ object Tests extends Suite("errors", m"Contingency"):
 
     suite(m"Errors / Validation / Expectation.Error"):
       test(m"Errors with no entries communicates the count"):
-        Errors().message.text.starts(t"0 accrued errors")
+        Errors().message.text.starts("0 accrued errors")
       . assert(_ == true)
 
       test(m"Errors with one entry includes focus and message"):
-        val errs = Errors(t"field" -> ErrorA(5))
-        errs(t"field").let { case e: Error => e.message.text.contains(t"error a") }.or(false)
+        val errs = Errors("field" -> ErrorA(5))
+        errs("field").let { case e: Error => e.message.text.contains("error a") }.or(false)
       . assert(_ == true)
 
       test(m"Errors lookup returns Unset for absent focus"):
-        val errs = Errors(t"x" -> ErrorA(1))
-        errs(t"missing")
+        val errs = Errors("x" -> ErrorA(1))
+        errs("missing")
       . assert(_.absent)
 
       test(m"Errors + adds a focus/error pair"):
-        val errs = Errors() + (t"field", ErrorA(7))
+        val errs = Errors() + ("field", ErrorA(7))
 
-        errs(t"field").lay(-1): error =>
+        errs("field").lay(-1): error =>
           (error: @unchecked) match
             case e: ErrorA => e.value
       . assert(_ == 7)
@@ -827,20 +827,20 @@ object Tests extends Suite("errors", m"Contingency"):
       . assert(_ == "no messages")
 
       test(m"Validation with one message renders 'one message'"):
-        (Validation() + (Pointer(t"f"), m"bad")).text.text.starts(t"one message")
+        (Validation() + (Pointer("f"), m"bad")).text.text.starts("one message")
       . assert(_ == true)
 
       test(m"Validation.apply returns Unset when pointer absent"):
-        Validation()(Pointer(t"x"))
+        Validation()(Pointer("x"))
       . assert(_ == Unset)
 
       test(m"Validation.apply returns the message when present"):
-        val v = Validation() + (Pointer(t"f"), m"bad")
-        v(Pointer(t"f")).let { case m: Message => m.text }.or(t"")
-      . assert(_ == t"bad")
+        val v = Validation() + (Pointer("f"), m"bad")
+        v(Pointer("f")).let { case m: Message => m.text }.or("")
+      . assert(_ == "bad")
 
       test(m"Expectation.Error communicates the result type"):
-        Expectation.Error("anything").message.text.contains(t"expected to fail")
+        Expectation.Error("anything").message.text.contains("expected to fail")
       . assert(_ == true)
 
     suite(m"Mitigable / Fatal / Unchecked / strategies"):
@@ -892,8 +892,8 @@ object Tests extends Suite("errors", m"Contingency"):
 
     suite(m"Recovery and Accrual internals"):
       test(m"Recovery.Escape carries a value and has no stack trace"):
-        val e = Recovery.Escape(t"payload")
-        e.value == t"payload" && Universal.eq(e.fillInStackTrace(), e)
+        val e = Recovery.Escape("payload")
+        e.value == "payload" && Universal.eq(e.fillInStackTrace(), e)
       . assert(_ == true)
 
       test(m"Accrual.AccrueTactic.changed is false before any record"):
@@ -959,12 +959,12 @@ object Tests extends Suite("errors", m"Contingency"):
           given Diagnostics = errorDiagnostics.stackTracesDiagnostics
           ErrorA(99)
         err.message.text
-      . assert(_ == t"error a: 99")
+      . assert(_ == "error a: 99")
 
       test(m"empty-trace error still serialises its message correctly"):
         val err: ErrorA =
           given Diagnostics = errorDiagnostics.emptyDiagnostics
           ErrorA(99)
         err.message.text
-      . assert(_ == t"error a: 99")
+      . assert(_ == "error a: 99")
 

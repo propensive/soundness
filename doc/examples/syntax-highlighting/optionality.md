@@ -9,14 +9,14 @@ compile
 frame
   label No caret, and so no completions
   code
-      val source = t"val cue = line mat"
+      val source = "val cue = line mat"
 
       val displayed = Scala.highlight(source).completions
 frame
   label A caret at the end
   highlight caret  an ordinal position in the source
   code
-      val source = t"val cue = line mat"
+      val source = "val cue = line mat"
 
       val displayed = Scala.highlight(source).completions
       val edited = Scala.highlight(source, caret = source.length.z).completions
@@ -24,7 +24,7 @@ frame
   label The names offered
   highlight lay(Nil)  no completions is not the same as an empty list
   code
-      val source = t"val cue = line mat"
+      val source = "val cue = line mat"
 
       val displayed = Scala.highlight(source).completions
       val edited = Scala.highlight(source, caret = source.length.z).completions

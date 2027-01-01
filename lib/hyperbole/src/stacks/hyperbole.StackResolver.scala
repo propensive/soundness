@@ -63,8 +63,8 @@ object StackResolver:
   // speaks for itself.
   def hint(method: Text): Optional[Kind] =
     StackTrace.Marker.all.seek: marker =>
-      marker.kind.present && method.s.contains(marker.jvm.s) &&
-        (marker != StackTrace.Marker.specialized || method.s.endsWith("$sp"))
+      marker.kind.present && method.contains(marker.jvm) &&
+        (marker != StackTrace.Marker.specialized || Primitive.endsWith(method, "$sp"))
 
     . let(_.kind)
 
@@ -74,7 +74,7 @@ object StackResolver:
   // which survived compilation unchanged identifies its definition outright.
   def matches(method: Text, hint: Optional[Kind], definition: Tasty.Definition): Boolean =
     hint match
-      case Kind.Constructor => definition.name == t"<init>"
+      case Kind.Constructor => definition.name == "<init>"
       case Kind.Lambda      => definition.kind == Kind.Lambda
       case _                => definition.name == method
 
@@ -84,7 +84,7 @@ object StackResolver:
   // vocabulary as an unresolved one. A module class's trailing `$` is dropped first: it says
   // nothing the frame does not say already.
   def display(name: Text): Text =
-    StackTrace.rewrite(if name.s.endsWith("$") then name.s.dropRight(1).nn else name.s)
+    StackTrace.rewrite(if Primitive.endsWith(name, "$") then name.stdlib.dropRight(1) else name)
 
 // Recovers the source definition behind each frame of a stack trace by reading the TASTy the
 // compiler wrote beside the classfile. TASTy records source names, not compiled ones, so the two
@@ -128,9 +128,9 @@ extends StackTrace.Resolver:
               val name = StackResolver.display(definition.name)
               // a definition has a handful of owners
               import proscenium.dysasymptotics.linearEdit
-              ((chain :+ name).join(t"."), frame.method.method)
+              ((chain :+ name).join("."), frame.method.method)
             else
-              (chain.join(t"."), StackResolver.display(definition.name))
+              (chain.join("."), StackResolver.display(definition.name))
 
         frame.copy(source = StackTrace.Frame.Source(path, owner, name, kind, code))
 
@@ -152,7 +152,7 @@ extends StackTrace.Resolver:
   // Unlike TASTy, a classfile is written per class, so the frame's own class names it directly.
   // Mandible does the reading.
   private def smap(name: Text): Optional[Smap] =
-    if name.s.isEmpty then Unset
+    if Primitive.isEmpty(name) then Unset
     else smapsMutex:
       if smaps(_.defines(name)) then smaps(_.fetch(name, Unset)) else
         val loaded = loadSmap(name)
@@ -160,7 +160,7 @@ extends StackTrace.Resolver:
         loaded
 
   private def loadSmap(name: Text): Optional[Smap] =
-    val resource = (name.s.replace('.', '/').nn+".class").tt
+    val resource = Primitive.replace(name, '.', '/')+".class"
     // A classfile which does not parse has no mapping to offer.
     safely(Classfile(resource)).let(_.sourceDebugExtension).let(Smap.parse(_))
 
@@ -180,16 +180,16 @@ extends StackTrace.Resolver:
   :   Optional[StackTrace.Frame.Source] =
 
     tasty.covering(line).head.let: definition =>
-      val owner = definition.owners.reverse.map(StackResolver.display).join(t".")
+      val owner = definition.owners.reverse.map(StackResolver.display).join(".")
       val name = StackResolver.display(definition.name)
 
       StackTrace.Frame.Source(path, owner, name, definition.kind, sourceLine(path, line))
 
   private def tastyFile(name: Text): Optional[Tasty.File] =
-    if name.s.isEmpty then Unset
+    if Primitive.isEmpty(name) then Unset
     else tastyFilesMutex:
       if tastyFiles(_.defines(name)) then tastyFiles(_.fetch(name, Unset)) else
-        val loaded = load(name.s)
+        val loaded = load(name)
         tastyFiles(_(name) = loaded)
         loaded
 
@@ -198,13 +198,13 @@ extends StackTrace.Resolver:
   // segments from the right arrives at. Top-level definitions live in a `<name>$package` class,
   // whose TASTy is found before any segment is stripped.
   private def load(name: String): Optional[Tasty.File] =
-    val resource = (name.replace('.', '/').nn+".tasty").tt
+    val resource = Primitive.replace(name, '.', '/')+".tasty"
     val loaded: Optional[Tasty.File] = classloader(resource).lay(Unset)(TastyFiles(_))
 
     loaded.or:
-      name.lastIndexOf('$') match
+      Primitive.lastIndexOf(name, '$') match
         case -1 | 0 => Unset
-        case index  => load(name.substring(0, index).nn)
+        case index  => load(Primitive.substring(name, 0, index))
 
   private def sourceLine(path: Text, line: Int): Optional[Text] =
     val content: Optional[Sequence[Text]] = lines(path)
@@ -217,7 +217,7 @@ extends StackTrace.Resolver:
   private def lines(path: Text): Optional[Sequence[Text]] =
     sourceFilesMutex:
       if sourceFiles(_.defines(path)) then sourceFiles(_.fetch(path, Unset)) else
-        val read = file(path).let: file => safely(file.read[Text].cut(t"\n").to[Sequence])
+        val read = file(path).let: file => safely(file.read[Text].cut("\n").to[Sequence])
 
         sourceFiles(_(path) = read)
         read

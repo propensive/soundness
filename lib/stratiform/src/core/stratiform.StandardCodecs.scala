@@ -50,7 +50,7 @@ private[stratiform] object StandardCodecs:
   import Tel.Codec.{Decoded, Encoded}
 
   // The fixed width, in bytes, of the standard codec of a name (§9), if it is one.
-  def width(name: Text): Optional[Int] = name.s match
+  def width(name: Text): Optional[Int] = name match
     case "u8" | "i8"           => 1
     case "u16" | "i16"         => 2
     case "u32" | "i32"         => 4
@@ -59,7 +59,7 @@ private[stratiform] object StandardCodecs:
     case "blake3-256"          => 32
     case _                     => Unset
 
-  def apply(name: Text): Optional[Tel.Codec] = name.s match
+  def apply(name: Text): Optional[Tel.Codec] = name match
     case "u8"         => u8
     case "u16"        => u16
     case "u32"        => u32
@@ -90,14 +90,15 @@ private[stratiform] object StandardCodecs:
 
   // `"0" | [1-9][0-9]*`: the one rendering of a natural number.
   private def natural(string: String): Boolean =
-    string == "0" || !string.isEmpty && !string.startsWith("0") && string.forall(digit)
+    string == "0" || !Primitive.isEmpty(string) && !Primitive.startsWith(string, "0") &&
+      string.stdlib.forall(digit)
 
   // The word whose unsigned value a natural number's digits give, if 64 bits hold it. No more
   // than twenty digits are ever read.
   private def word(digits: String): Optional[Long] =
     def recur(index: Int, value: Long): Optional[Long] =
       if index == digits.length then value else
-        val digit = digits(index) - '0'
+        val digit = Primitive.charAt(digits, index) - '0'
         val order = java.lang.Long.compareUnsigned(value, Tenth)
         if order > 0 || order == 0 && digit > 5 then Unset else recur(index + 1, value*10 + digit)
 
@@ -120,9 +121,9 @@ private[stratiform] object StandardCodecs:
     private val name: String = (if signed then "i" else "u")+bits
 
     def encode(text: Text): Encoded =
-      val string = text.s
-      val negative = signed && string.startsWith("-")
-      val magnitude = if negative then string.substring(1).nn else string
+      val string = text
+      val negative = signed && Primitive.startsWith(string, "-")
+      val magnitude = if negative then Primitive.substring(string, 1) else string
 
       // Twenty digits hold every 64-bit value, and bound the work done on a hostile text.
       if !natural(magnitude) || magnitude.length > 20 || negative && magnitude == "0"
@@ -144,7 +145,7 @@ private[stratiform] object StandardCodecs:
         val digits =
           if signed then java.lang.Long.toString(value) else java.lang.Long.toUnsignedString(value)
 
-        Decoded.Value(digits.nn.tt)
+        Decoded.Value(digits.nn)
 
   // §6: an IEEE 754 binary64, as its bit pattern with the sign bit inverted, and a negative
   // value's other bits inverted too, so that the bytes sort numerically.
@@ -153,7 +154,7 @@ private[stratiform] object StandardCodecs:
       digit(char) || char == '.' || char == '-' || char == '+' || char == 'e'
 
     def encode(text: Text): Encoded =
-      val string = text.s
+      val string = text
 
       val value: Optional[Double] = string match
         case "Infinity"  => Double.PositiveInfinity
@@ -162,8 +163,9 @@ private[stratiform] object StandardCodecs:
         case _ =>
           // A cheap filter for what `parseDouble` would accept and the grammar does not
           // (`NaN`, hexadecimal, a type suffix); the canonical rendering is the real test.
-          if string.isEmpty || string.length > 32 || !string.forall(pattern) then Unset
-          else Numerals.double(string.tt)(Unset)
+          if Primitive.isEmpty(string) || string.length > 32 || !string.stdlib.forall(pattern)
+          then Unset
+          else Numerals.double(string)(Unset)
 
       value.let: value =>
         if render(value) != string then Unset else
@@ -171,7 +173,7 @@ private[stratiform] object StandardCodecs:
           val ordered = if bits < 0L then ~bits else bits ^ Long.MinValue
           Encoded.Bytes(bigEndian(ordered, 8)): Encoded
 
-      . or(Encoded.Invalid(t"the text is not the canonical rendering of a binary64 value"))
+      . or(Encoded.Invalid("the text is not the canonical rendering of a binary64 value"))
 
     def decode(bytes: Data): Decoded =
       if bytes.length != 8 then Decoded.Failure(t"f64 is 8 bytes, not ${bytes.length}") else
@@ -179,8 +181,8 @@ private[stratiform] object StandardCodecs:
         val bits = if ordered < 0L then ordered ^ Long.MinValue else ~ordered
         val value = java.lang.Double.longBitsToDouble(bits)
 
-        if value.nan then Decoded.Failure(t"the bytes are a NaN, which has no text")
-        else Decoded.Value(render(value).tt)
+        if value.nan then Decoded.Failure("the bytes are a NaN, which has no text")
+        else Decoded.Value(render(value))
 
   // §6.2: the canonical rendering of a value which is not a NaN. The shortest digits which
   // round-trip are taken from the platform, whose own layout of them is discarded: only the
@@ -192,27 +194,31 @@ private[stratiform] object StandardCodecs:
     else if value.coincides(0.0) then (if 1.0/value < 0.0 then "-0" else "0")
     else if value < 0.0 then "-"+render(-value)
     else
-      val platform = Text(value).s.toLowerCase
-      val mark = platform.indexOf('e')
-      val mantissa = if mark < 0 then platform else platform.substring(0, mark)
-      val power = if mark < 0 then "0" else platform.substring(mark + 1).stripPrefix("+")
+      val platform = Primitive.toLowerCase(Text(value))
+      val mark = Primitive.indexOf(platform, 'e')
+      val mantissa = if mark < 0 then platform else Primitive.substring(platform, 0, mark)
+
+      val power =
+        if mark < 0 then "0" else Primitive.substring(platform, mark + 1).stdlib.stripPrefix("+")
+
       val exponent = Integer.parseInt(power)
-      val point = mantissa.indexOf('.')
-      val whole = if point < 0 then mantissa else mantissa.substring(0, point)
-      val fraction = if point < 0 then "" else mantissa.substring(point + 1)
+      val point = Primitive.indexOf(mantissa, '.')
+      val whole = if point < 0 then mantissa else Primitive.substring(mantissa, 0, point)
+      val fraction = if point < 0 then "" else Primitive.substring(mantissa, point + 1)
       val all = whole+fraction
-      val leading = all.indexWhere(_ != '0')
-      val significand = all.substring(leading).reverse.dropWhile(_ == '0').reverse
+      val leading = all.stdlib.indexWhere(_ != '0')
+      val significand = Primitive.substring(all, leading).reverse.stdlib.dropWhile(_ == '0').reverse
       val (digits, n) = shortest(value, significand, whole.length - leading + exponent)
       val k = digits.length
 
-      if k <= n && n <= 21 then digits+"0"*(n - k)
-      else if 0 < n && n <= 21 then digits.substring(0, n)+"."+digits.substring(n)
-      else if -6 < n && n <= 0 then "0."+"0"*(-n)+digits
+      if k <= n && n <= 21 then digits+Primitive.repeat("0", n - k)
+      else if 0 < n && n <= 21
+      then Primitive.substring(digits, 0, n)+"."+Primitive.substring(digits, n)
+      else if -6 < n && n <= 0 then "0."+Primitive.repeat("0", -n)+digits
       else
         val sign = if n >= 1 then "+" else "-"
-        val tail = if k > 1 then "."+digits.substring(1) else ""
-        digits.substring(0, 1)+tail+"e"+sign+(n - 1).abs
+        val tail = if k > 1 then "."+Primitive.substring(digits, 1) else ""
+        Primitive.substring(digits, 0, 1)+tail+"e"+sign+(n - 1).abs
 
   // A platform may never render fewer than two digits (the JVM writes the least positive value
   // as `4.9E-324`, though `5e-324` denotes it too), so a pair of digits is not yet known to be
@@ -220,11 +226,11 @@ private[stratiform] object StandardCodecs:
   // the value is chosen. Rounding `9` up carries into the exponent.
   private def shortest(value: Double, digits: String, n: Int): (String, Int) =
     if digits.length != 2 then (digits, n) else
-      val low = Integer.parseInt(digits.substring(0, 1))
+      val low = Integer.parseInt(Primitive.substring(digits, 0, 1))
 
       def candidate(digit: Int): Optional[(String, Int)] =
         val single: (String, Int) =
-          if digit == 10 then ("1", n + 1) else (digit.tt.s, n)
+          if digit == 10 then ("1", n + 1) else (digit.tt, n)
 
         val text = single(0)+"e"+(single(1) - 1)
         if java.lang.Double.parseDouble(text).coincides(value) then single else Unset
@@ -234,7 +240,7 @@ private[stratiform] object StandardCodecs:
       // `Double`s. The second digit, never a `5`, says which is the closer.
       candidate(low).lay(candidate(low + 1).or((digits, n))): lower =>
         candidate(low + 1).lay(lower): upper =>
-          if digits(1) < '5' then lower else upper
+          if Primitive.charAt(digits, 1) < '5' then lower else upper
 
   private def hexadecimal(char: Char): Boolean = digit(char) || char >= 'a' && char <= 'f'
 
@@ -242,21 +248,21 @@ private[stratiform] object StandardCodecs:
   // `hyphens`, as `count` bytes in the order they are written.
   private class Hexadecimal(name: String, count: Int, hyphens: Int => Boolean) extends Tel.Codec:
     def encode(text: Text): Encoded =
-      val string = text.s
+      val string = text
       val plain = string.filter(_ != '-')
 
       // The digits as they are written, a hyphen before each position which takes one.
       def placed: String =
-        plain.indices.map: index =>
-          (if hyphens(index) then "-" else "")+plain.substring(index, index + 1)
+        plain.stdlib.indices.map: index =>
+          (if hyphens(index) then "-" else "")+Primitive.substring(plain, index, index + 1)
 
         . mkString
 
-      if plain.length != 2*count || !plain.forall(hexadecimal) || placed != string
+      if plain.length != 2*count || !plain.stdlib.forall(hexadecimal) || placed != string
       then Encoded.Invalid(t"the text is not a canonical $name")
       else Encoded.Bytes:
         Array.tabulate[Byte](count): index =>
-          Integer.parseInt(plain.substring(2*index, 2*index + 2), 16).toByte
+          Integer.parseInt(Primitive.substring(plain, 2*index, 2*index + 2), 16).toByte
 
     def decode(bytes: Data): Decoded =
       if bytes.length != count
@@ -267,7 +273,7 @@ private[stratiform] object StandardCodecs:
         (0 until count).foreach: index =>
           if hyphens(2*index) then builder.append('-')
           val byte = bytes.u8(index)
-          builder.append(Integer.toHexString(byte | 0x100).substring(1).tt)
+          builder.append(Primitive.substring(Integer.toHexString(byte | 0x100), 1))
 
         Decoded.Value(builder())
 

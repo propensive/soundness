@@ -68,13 +68,13 @@ case class XMix(shape: DShape, name: Text) derives Discernible
 // site's implicit context.
 object DefaultPersonScope:
   given XmlSchema = XmlSchema.Freeform
-  given Default[DPerson] = () => DPerson(t"", 0, t"")
+  given Default[DPerson] = () => DPerson("", 0, "")
 
   def run(): Set[String] =
     val xml = x"<root><city>London</city></root>"
     validate[Xml.Focus](XmlIssues()):
-      case error: Xml.Error => accrual + (prior.let(_.path.encode).or(t"#"), error)
-    . protect(xml.as[DContact]).items.map(_(0).s).to[Set]
+      case error: Xml.Error => accrual + (prior.let(_.path.encode).or("#"), error)
+    . protect(xml.as[DContact]).items.map(_(0)).to[Set]
 
 case class DDrawing(shape: DShape, label: Text) derives Discernible
 
@@ -90,10 +90,10 @@ object DefaultShapeScope:
   def run(): (Set[String], Int) =
     val xml = x"<Triangle><hal>nym</hal></Triangle>"
     val accrued = validate[Xml.Focus](XmlIssues()):
-      case error: Xml.Error => accrual + (prior.let(_.path.encode).or(t"#"), error)
+      case error: Xml.Error => accrual + (prior.let(_.path.encode).or("#"), error)
     . protect(xml.as[DShape])
 
-    (accrued.items.map(_(0).s).to[Set], accrued.items.size)
+    (accrued.items.map(_(0)).to[Set], accrued.items.size)
 
 
 object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder tests"):
@@ -107,7 +107,7 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
   :   XmlIssues =
     Validate[XmlIssues, [r] =>> r raises Xml.Error, Xml.Focus]
       ( XmlIssues(),
-        { case error: Xml.Error => accrual + (prior.let(_.path.encode).or(t"#"), error) } )
+        { case error: Xml.Error => accrual + (prior.let(_.path.encode).or("#"), error) } )
     . protect(decode(xml))
 
   def run(): Unit =
@@ -116,11 +116,11 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
     suite(m"Simple product"):
       test(m"Decode a flat case class"):
         x"<root><name>Percy</name><age>30</age><email>a@b.c</email></root>".as[DPerson]
-      . assert(_ == DPerson(t"Percy", 30, t"a@b.c"))
+      . assert(_ == DPerson("Percy", 30, "a@b.c"))
 
       test(m"Field order doesn't matter"):
         x"<root><age>21</age><email>b@x</email><name>Nym</name></root>".as[DPerson]
-      . assert(_ == DPerson(t"Nym", 21, t"b@x"))
+      . assert(_ == DPerson("Nym", 21, "b@x"))
 
     suite(m"Nested product"):
       test(m"Decode a nested case class"):
@@ -128,36 +128,36 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
               <person><name>Poins</name><age>40</age><email>c@x</email></person>
               <city>London</city>
             </root>""".as[DContact]
-      . assert(_ == DContact(DPerson(t"Poins", 40, t"c@x"), t"London"))
+      . assert(_ == DContact(DPerson("Poins", 40, "c@x"), "London"))
 
     suite(m"Optional fields"):
       test(m"A missing Optional field decodes as Unset"):
         x"<root><name>Hal</name></root>".as[Profile]
-      . assert(_ == Profile(t"Hal", Unset, Unset))
+      . assert(_ == Profile("Hal", Unset, Unset))
 
       test(m"A present Optional field decodes as its inner type"):
         x"<root><name>Hal</name><nickname>harry</nickname><age>30</age></root>".as[Profile]
-      . assert(_ == Profile(t"Hal", t"harry", 30))
+      . assert(_ == Profile("Hal", "harry", 30))
 
       test(m"A missing Optional @attribute field decodes as Unset"):
         x"""<root id="x1"><body>hi</body></root>""".as[Tagged]
-      . assert(_ == Tagged(t"x1", Unset, t"hi"))
+      . assert(_ == Tagged("x1", Unset, "hi"))
 
       test(m"A present Optional @attribute field decodes the attribute"):
         x"""<root id="x1" lang="en"><body>hi</body></root>""".as[Tagged]
-      . assert(_ == Tagged(t"x1", t"en", t"hi"))
+      . assert(_ == Tagged("x1", "en", "hi"))
 
       test(m"A missing Optional nested product decodes as Unset"):
         x"<root><name>Lancaster</name></root>".as[Household]
-      . assert(_ == Household(t"Lancaster", Unset))
+      . assert(_ == Household("Lancaster", Unset))
 
       test(m"A present Optional nested product decodes"):
         x"<root><name>Lancaster</name><head><name>Hal</name><age>30</age><email>a@b.c</email></head></root>"
         . as[Household]
-      . assert(_ == Household(t"Lancaster", DPerson(t"Hal", 30, t"a@b.c")))
+      . assert(_ == Household("Lancaster", DPerson("Hal", 30, "a@b.c")))
 
       test(m"A malformed present Optional field is still an error"):
-        validateXml(x"<root><name>Hal</name><age>old</age></root>")(_.as[Profile]).items.map(_(0).s)
+        validateXml(x"<root><name>Hal</name><age>old</age></root>")(_.as[Profile]).items.map(_(0))
       . assert(_ == List("/age[1]"))
 
       test(m"Strict absence raises Missing for a missing Optional field"):
@@ -168,7 +168,7 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
       test(m"Lenient faults read a malformed Optional field as Unset"):
         import optionalityOptions.lenientXmlFaults
         x"<root><name>Hal</name><age>old</age></root>".as[Profile]
-      . assert(_ == Profile(t"Hal", Unset, Unset))
+      . assert(_ == Profile("Hal", Unset, Unset))
 
       test(m"Lenient faults accrue nothing for a malformed Optional field"):
         import optionalityOptions.lenientXmlFaults
@@ -181,21 +181,21 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
               <stock><key>apple</key><value>3</value></stock>
               <stock><key>pear</key><value>5</value></stock>
             </root>""".as[Inventory]
-      . assert(_ == Inventory(t"shop", Map(t"apple" -> 3, t"pear" -> 5)))
+      . assert(_ == Inventory("shop", Map("apple" -> 3, "pear" -> 5)))
 
       test(m"No entry elements decode as an empty Map"):
         x"<root><name>shop</name></root>".as[Inventory]
-      . assert(_ == Inventory(t"shop", Map()))
+      . assert(_ == Inventory("shop", Map()))
 
       test(m"Non-textual keys and product values decode"):
         x"""<root>
               <members><key>1</key><value><name>Hal</name><age>30</age><email>a@b.c</email></value></members>
             </root>""".as[Roster]
-      . assert(_ == Roster(Map(1 -> DPerson(t"Hal", 30, t"a@b.c"))))
+      . assert(_ == Roster(Map(1 -> DPerson("Hal", 30, "a@b.c"))))
 
       test(m"An entry missing its value registers an error"):
         validateXml(x"<root><name>shop</name><stock><key>apple</key></stock></root>")(_.as[Inventory])
-        . items.map(_(0).s)
+        . items.map(_(0))
       . assert(_ == List("/stock[1]"))
 
     suite(m"Gated construction"):
@@ -213,7 +213,7 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
 
       test(m"A failing sum field and a missing sibling both accrue"):
         validateXml(x"<root><shape><hal>nym</hal></shape></root>")(_.as[XMix])
-        . items.map(_(0).s).to[Set]
+        . items.map(_(0)).to[Set]
       . assert(_ == Set("/shape[1]", "/name[1]"))
 
     suite(m"Sum type by element label"):
@@ -238,7 +238,7 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
 
       test(m"Pointer identifies the missing field"):
         val xml = x"<root><name>Percy</name><age>30</age></root>"
-        validateXml(xml)(_.as[DPerson]).items.map(_(0).s).to[Set]
+        validateXml(xml)(_.as[DPerson]).items.map(_(0)).to[Set]
       . assert(_ == Set("/email[1]"))
 
       test(m"Two missing primitive fields accrue two errors"):
@@ -248,7 +248,7 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
 
       test(m"Pointers identify both missing primitive fields"):
         val xml = x"<root><name>Percy</name></root>"
-        validateXml(xml)(_.as[DPerson]).items.map(_(0).s).to[Set]
+        validateXml(xml)(_.as[DPerson]).items.map(_(0)).to[Set]
       . assert(_ == Set("/age[1]", "/email[1]"))
 
       test(m"Wrong-type primitive field accrues an error"):
@@ -258,12 +258,12 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
 
       test(m"Wrong-type primitive field reports the field's path"):
         val xml = x"<root><name>Percy</name><age>oldish</age><email>a@b.c</email></root>"
-        validateXml(xml)(_.as[DPerson]).items.map(_(0).s).to[Set]
+        validateXml(xml)(_.as[DPerson]).items.map(_(0)).to[Set]
       . assert(_ == Set("/age[1]"))
 
       test(m"Wrong-type and missing-field errors mix"):
         val xml = x"<root><name>Percy</name><age>oldish</age></root>"
-        validateXml(xml)(_.as[DPerson]).items.map(_(0).s).to[Set]
+        validateXml(xml)(_.as[DPerson]).items.map(_(0)).to[Set]
       . assert(_ == Set("/age[1]", "/email[1]"))
 
       test(m"Nested missing primitive field reports both segments"):
@@ -271,7 +271,7 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
                        <person><name>Peto</name><age>22</age></person>
                        <city>London</city>
                      </root>"""
-        validateXml(xml)(_.as[DContact]).items.map(_(0).s).to[Set]
+        validateXml(xml)(_.as[DContact]).items.map(_(0)).to[Set]
       . assert(_ == Set("/person[1]/email[1]"))
 
       test(m"Missing nested case-class field expands per sub-field"):
@@ -280,7 +280,7 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
         // missing-field raise at `/person[1]/<field>[1]` — the same
         // accrual rule that handles same-level missing fields.
         val xml = x"<root><city>London</city></root>"
-        validateXml(xml)(_.as[DContact]).items.map(_(0).s).to[Set]
+        validateXml(xml)(_.as[DContact]).items.map(_(0)).to[Set]
       . assert: paths =>
           paths == Set
             ( "/person[1]",
@@ -315,7 +315,7 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
         // Confirms the existing (no-Default) accrual semantics from the
         // previous PR are unchanged for users who don't opt in.
         val xml = x"<root><city>London</city></root>"
-        validateXml(xml)(_.as[DContact]).items.map(_(0).s).to[Set]
+        validateXml(xml)(_.as[DContact]).items.map(_(0)).to[Set]
       . assert: paths =>
           paths == Set
             ( "/person[1]",
@@ -338,16 +338,16 @@ object DecoderTests extends Suite("xml-decoder", m"Xylophone case-class decoder 
           ( Tagged(),
             { case error: Xml.Error =>
                 val position = prior.let(_.position)
-                accrual + ( prior.let(_.path.encode).or(t"#"),
+                accrual + ( prior.let(_.path.encode).or("#"),
                             position.let(_.line.n1),
                             position.let(_.column.n1) ) } )
         . protect(decode(document)).items
 
       test(m"Missing-field error on a tracked Xml reports the parent's position"):
-        val source = t"<root>\n  <name>Percy</name>\n  <age>30</age>\n</root>"
+        val source = "<root>\n  <name>Percy</name>\n  <age>30</age>\n</root>"
         val tracked = source.load[Xml]
         val results = validateWithPositions(tracked)(_.asTracked[DPerson])
-        results.seek(_(0) == t"/email[1]").let(_(1))
+        results.seek(_(0) == "/email[1]").let(_(1))
       . assert(_ == Unset)
 
       test(m"Non-tracked Xml has Unset positions"):

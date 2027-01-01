@@ -37,7 +37,6 @@ import scala.quoted.{Expr, Quotes, ToExpr}
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.{Contexts, Types}
 
-import anticipation.*
 import murmuration.*
 import prepositional.*
 import vacuous.*
@@ -87,10 +86,6 @@ object Quotable:
 
       def quote(option: Option[value])(using Quotes): Term of Option[value] =
         ToExpr.OptionToExpr[value](using lucid, lifting[value])(option).term
-
-  given text: Text is Quotable = new Quotable:
-    type Self = Text
-    def quote(text: Text)(using Quotes): Term of Text = '{Text(${Expr(text.s)})}.term
 
   given pair: [left: Quotable, right: Quotable]
   =>  ( leftLucid: Quotes ?-> Lucid[left], rightLucid: Quotes ?-> Lucid[right] )

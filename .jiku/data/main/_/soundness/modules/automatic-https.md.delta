@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 19165254f64e61c112824473fc7d944a
++   val store = Acme.Store.directory("/var/lib/globe/certificates")
+
+@ 0 1 0 05a113d69aea2d1f12671457eed9fbd4
++     Http.Response(Http.Ok)("Good night, sweet prince.")
+
+@ 0 1 0 0dc4dbd7032696890a5391c08fa27893
++   val account = authority.register(accountKey, Acme.Consent, List("mailto:burbage@globe.example"))
+
+@ 0 1 0 09b5bedd2aa114c21c7b7d01d6f1cbc0
++ names one with `account.order(names, profile = "shortlived")`.

@@ -117,7 +117,7 @@ object stagedInternal:
         full
 
       case Some(excluded) =>
-        val entries = full.split(separator).nn
+        val entries = Primitive.split(full, separator)
         val joined = TextBuilder()
         var index = 0
 
@@ -129,12 +129,12 @@ object stagedInternal:
             catch case _: java.io.IOException => true
 
           if retain then
-            if !joined.nil then joined.append(separator.tt)
-            joined.append(entry.tt)
+            if !joined.nil then joined.append(separator)
+            joined.append(entry)
 
           index += 1
 
-        joined().s
+        joined()
 
   // ── Type transport into the staging context ────────────────────────────
   // The outer macro's `Type` cannot cross into the inner compiler, so a type
@@ -268,7 +268,7 @@ object stagedInternal:
     val tpe = Type[field].dealias
 
     builtinFor(tpe).orElse:
-      cache.instances.establish(tpe.show.s)(summonViaStaging[field].map(unwrap))
+      cache.instances.establish(tpe.show)(summonViaStaging[field].map(unwrap))
       . orElse(structuralFor[field](cache))
       . orElse(runtimeFor[field])
 
@@ -312,7 +312,6 @@ object stagedInternal:
     else if tpe =:= Type[Boolean] then Some(Inlinable.boolean)
     else if tpe =:= Type[Double] then Some(Inlinable.double)
     else if tpe =:= Type[Text] then Some(Inlinable.text)
-    else if tpe =:= Type[String] then Some(Inlinable.string)
     else None
 
   // Whether two types refer to the same definition.
@@ -381,7 +380,7 @@ object stagedInternal:
         None
     // A recursive occurrence degrades to the runtime seam, whose
     // derivation is lazy.
-    else if cache.active.contains(tpe.show.s) then None
+    else if cache.active.contains(tpe.show) then None
     else if productSupported(tpe) then Some(Inlinable.ProductInlinable[field]())
     else sumFor[field](cache)
 
@@ -406,7 +405,7 @@ object stagedInternal:
 
       val variants = children.collect:
         case Symbol.Class(child) if child.caseClass && !hasRenames(child) =>
-          (child.name.s, child.tpe)
+          (child.name, child.tpe)
 
       val supported =
         !applied(tpe) && classSymbol.sealedClass && children.nonEmpty &&
@@ -429,16 +428,16 @@ object stagedInternal:
   // LSB-first, the same packing as `Tel.Reader.keywordWord`), or `None` when
   // it cannot pack.
   private def packedTelKeyword(name: String): Option[Long] =
-    val length = name.length
+    val length = Primitive.length(name)
 
-    val packs = length > 0 && length <= 8 && name.forall: char => char >= '!' && char <= '~'
+    val packs = length > 0 && length <= 8 && name.stdlib.forall: char => char >= '!' && char <= '~'
 
     if !packs then None else
       var word = 0L
       var position = 0
 
       while position < length do
-        word |= (name.charAt(position).toLong & 0xFF) << (position*8)
+        word |= (Primitive.charAt(name, position).toLong & 0xFF) << (position*8)
         position += 1
 
       Some(word)
@@ -503,7 +502,7 @@ object stagedInternal:
     ( reader: Term of (? <: Tel.Reader), indent: Term of Int, cache: Cache )
   :   Macro[product] =
 
-    val name = Type[product].dealias.show.s
+    val name = Type[product].dealias.show
     cache.active += name
 
     try productFields0[product](reader, indent, cache) finally cache.active -= name
@@ -548,9 +547,9 @@ object stagedInternal:
 
     val fields = caseFields(recordClass(tpe))
     val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name.s)
+    val fieldNames: List[String] = fields.map(_.name)
     val fieldTypes: List[Type] = fields.map: field => tpe.memberType(field).dealias
-    val wireNames: List[String] = fieldNames.map: name => Tel.camelToKebab(name).s
+    val wireNames: List[String] = fieldNames.map: name => Tel.camelToKebab(name)
 
     val plans: List[Plan] = fieldTypes.map: fieldType =>
       builtinFor(fieldType) match
@@ -588,20 +587,20 @@ object stagedInternal:
 
     // A slot, its definition and its reference are one value.
     val slots: List[Definition.Val] = List.range(0, arity).map: index =>
-      Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
+      Definition.Var(("slot"+index), fieldTypes(index), zero(fieldTypes(index)))
 
     val seens: List[Definition.Val] = List.range(0, arity).map: index =>
-      Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
+      Definition.Var(("seen"+index), Type[Boolean], Term(false))
 
     def keyText(index: Int): Term of Text =
       val key: Term of String = Term(wireNames(index))
-      '{$key.tt}
+      key
 
     def block(statements: Statement*)(result: Term): Term =
       Term.Block(statements, result)
 
     def method(name: String, result: Type)(body: Term): Definition.Method =
-      Definition.Method(name.tt, Nil.to(proscenium.List), result)(_ => body)
+      Definition.Method(name, Nil.to(proscenium.List), result)(_ => body)
 
     // The element type of a gathered field.
     def elementOf(index: Int): Type = fieldTypes(index) match
@@ -639,7 +638,7 @@ object stagedInternal:
 
                 val builder =
                   Definition.Val
-                    ( ("gather"+index).tt, Type[scm.Builder[element, fieldType]], made )
+                    ( ("gather"+index), Type[scm.Builder[element, fieldType]], made )
 
                 val parseElement =
                   method("parseElement"+index, Type[element])(instance.parse(reader, indent))
@@ -661,7 +660,7 @@ object stagedInternal:
             case '[fieldType] =>
               val instance =
                 Definition.Val
-                  ( ("instance"+index).tt,
+                  ( ("instance"+index),
                     Type[fieldType is Tel.Parsing],
                     '{stagedInternal.fieldInstance[fieldType]} )
 
@@ -669,10 +668,10 @@ object stagedInternal:
 
               val repeats =
                 Definition.Val
-                  ( ("repeats"+index).tt, Type[Boolean], '{Tel.Parsable.repeats($instanceRef)} )
+                  ( ("repeats"+index), Type[Boolean], '{Tel.Parsable.repeats($instanceRef)} )
 
               val buffer =
-                Definition.Var(("buffer"+index).tt, Type[scm.ListBuffer[Any] | Null], '{null})
+                Definition.Var(("buffer"+index), Type[scm.ListBuffer[Any] | Null], '{null})
 
               Some(SeamState(instance, repeats, buffer))
 
@@ -771,8 +770,8 @@ object stagedInternal:
     // ── The keyword loop: packed-word dispatch with a literal text step for
     // opaque keywords, mirroring the staged parser's single-step protocol. ──
 
-    val run = Definition.Var("run".tt, Type[Boolean], Term(true))
-    val word = Definition.Val("word".tt, Type[Long], '{$reader.keywordWord($indent)})
+    val run = Definition.Var("run", Type[Boolean], Term(true))
+    val word = Definition.Val("word", Type[Long], '{$reader.keywordWord($indent)})
     val wordRef = word.ref.narrow[Long]
 
     def packedChain(index: Int): Term =
@@ -784,7 +783,7 @@ object stagedInternal:
           Term.If('{$wordRef == ${Term(packed)}}, Term(index), packedChain(index + 1))
 
     val textStep: Term =
-      val name = Definition.Val("name".tt, Type[String], '{$reader.keywordText.s})
+      val name = Definition.Val("name", Type[String], '{$reader.keywordText})
       val nameRef = name.ref.narrow[String]
 
       def stringChain(index: Int): Term =
@@ -807,7 +806,7 @@ object stagedInternal:
     val resolveStep: Term =
       Term.If('{$wordRef == Tel.Reader.KeywordOpaque}, textStep, packedDispatch)
 
-    val found = Definition.Val("found".tt, Type[Int], resolveStep)
+    val found = Definition.Val("found", Type[Int], resolveStep)
 
     val step: Term =
       block(word):
@@ -918,7 +917,7 @@ object stagedInternal:
     ( using Quotes )
   :   Term of sum =
 
-    val name = Type[sum].dealias.show.s
+    val name = Type[sum].dealias.show
     cache.active += name
 
     try sumBody0[sum](reader, indent, cache) finally cache.active -= name
@@ -936,7 +935,7 @@ object stagedInternal:
         """
 
     val arity = variants.length
-    val wireNames: List[String] = variants.map: (name, _) => Tel.camelToKebab(name).s
+    val wireNames: List[String] = variants.map: (name, _) => Tel.camelToKebab(name)
 
     // An unknown keyword aborts: a quote of `Nothing`, which is a term of any type wanted.
     def dispatch(index: Int, word: Term of Long, indent1: Term of Int): Term of sum =
@@ -960,11 +959,11 @@ object stagedInternal:
               case Some(packed) =>
                 ' {
                     $word == ${Term(packed)} ||
-                      ($word == Tel.Reader.KeywordOpaque && $reader.keywordText.s == ${Term(name)})
+                      ($word == Tel.Reader.KeywordOpaque && $reader.keywordText == ${Term(name)})
                   }
 
               case None =>
-                '{$word == Tel.Reader.KeywordOpaque && $reader.keywordText.s == ${Term(name)}}
+                '{$word == Tel.Reader.KeywordOpaque && $reader.keywordText == ${Term(name)}}
 
             ' {
                 if $condition then

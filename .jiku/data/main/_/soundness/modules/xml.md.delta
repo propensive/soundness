@@ -1,0 +1,84 @@
+jiku 2 release
+
+@ 0 1 0 1d49a5ad6747e10b153f60e72b732adf
++ val message = "<message>hello world</message>".read[Xml]
+
+@ 0 1 0 17887aad19a36e5016e99fd0ac5ea123
++ "<message>hello world</mesage>".read[Xml]
+
+@ 0 1 0 14a88fe271d504aa113454919318b8a2
++   """<?xml version="1.0"?><root>content</root>""".load[Xml]
+
+@ 0 1 0 1512fe8ee27a4a4c0d550c6150eb7916
++ val hamlet = "<Person><age>30</age><name>Hamlet</name></Person>".read[Person in Xml]
+
+@ 0 1 0 10350ec34b7e6c450607fa7dfd077b31
++ Out.println(Person("Hamlet", 30).in[Xml].show)
+
+@ 0 1 0 14065b1992b5b3a90212788acc50a219
++ Out.println(Play("Hamlet", 1603).in[Xml].show)
+
+@ 0 2 0 0e0baa7f34873a720d5e86e881d79ecc
++   @name[Xml]("red") case Stop(seconds: Int)
++   @name("green") case Go(seconds: Int)
+
+@ 0 1 0 1df91123581eff95093a594356535eed
++ Out.println(Profile("Falstaff", Unset, Map("sack" -> 3)).in[Xml].show)
+
+@ 0 1 0 0fefefd3642a94451f16d5e447e8d973
++   "<root>hello<name>A</name><!--c--><?pi data?> <age>4</age>bye</root>".read[Person in Xml]
+
+@ 0 1 0 06f1511ac83bf1ee0f65eccc84a96391
++ "<Person><name>Hamlet</name></Person>".read[Person in Xml]
+
+@ 0 1 0 1a8b5d78ec8ed14c1c6038f705c9cca6
++ val name = "Hamlet"
+
+@ 0 2 0 0f8faf589470ee0512e8ba527d1545aa
++ val data = "<a><b><c>42</c></b></a>".read[Xml]
++ val list = "<r><x>1</x><x>2</x></r>".read[Xml]
+
+@ 0 1 0 0e1c25d0bea4b040162d8ae90c160f7e
++ val numbers = "<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
+
+@ 0 1 0 0a80e1960125e7bd142538df7069c82e
++ val court = "<court><Person><name>x</name><age>1</age></Person></court>".read[Xml]
+
+@ 0 1 0 1e56e6e52819f88c0c368c7bf724a7e1
++ Out.println(court.lens(_.Person = Person("Hamlet", 30)).show)
+
+@ 0 1 0 003bc0399a2fe18e0d360eb3110c2b13
++ val page = """<app><div id="main"><button data-test="submit">Submit</button>
+
+@ 0 1 0 1d49456734a8749410e7460b2553ecf7
++ val prefixed = """<r xmlns:a="urn:a"><a:x>1</a:x></r>""".read[Xml]
+
+@ 0 1 0 1b25857fcf8344420a61d33011b888ea
++ given svgScope: Xml.Scope = Xml.Scope("svg" -> "http://www.w3.org/2000/svg")
+
+@ 0 1 0 1dfe6b1d1355ef4913542b3ba0fbd486
++ val picture = """<svg xmlns="http://www.w3.org/2000/svg"><rect/><rect/></svg>""".read[Xml]
+
+@ 0 1 0 1488e22de93821de1b4700615e98159b
++ val byName = picture.elements(Xml.Name("http://www.w3.org/2000/svg", "rect"))
+
+@ 0 1 0 03bda57bcd72bdb714d9328d23201881
++ "<p:a/>".read[Xml]
+
+@ 0 1 0 17c58995ef1703d918137097d2083d8b
++ Out.println(Order(1, Item("a", 2)).in[Xml].show)
+
+@ 0 1 0 1a85d81d085608fd0b5da4076ee63b7d
++   Out.println(Person("Hamlet", 30).in[Xml].show)
+
+@ 0 1 0 1770c5a1ff31d7ae1b1094c0eed8b973
++       Person("Hamlet", 30).in[Text over Xml]
+
+@ 0 1 0 0910f13897ed9586093f85cbd70f3164
++         Person("Hamlet", 30).in[Text over Xml]
+
+@ 0 1 0 0418adbb928ee0ad056b0c782fc47067
++ the root is the one with complex content, or is chosen with `root = "Envelope"`.
+
+@ 0 1 0 038b184b531285f400bfa490ba8e76d1
++ val source = "<root><child/></root>"

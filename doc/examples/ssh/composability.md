@@ -15,8 +15,8 @@ frame
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
       import charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
       def subject(branch: Text): Text = endpoint.session: ssh ?=>
         ssh.exec(t"git log -1 --format=%s $branch").stdout.read[Text]
@@ -29,8 +29,8 @@ frame
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
       import charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
       def subject(branch: Text): Text = endpoint.session: ssh ?=>
         ssh.exec(sh"git log -1 --format=%s $branch").stdout.read[Text]

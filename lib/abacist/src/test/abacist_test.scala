@@ -203,42 +203,42 @@ object Tests extends Suite("count", m"Abacist Tests"):
       suite(m"Showing Quanta values"):
         test(m"Show a single-unit weight"):
           (Quanta(2): Weight).show
-        . assert(_ == t"2oz")
+        . assert(_ == "2oz")
 
         test(m"Show a more complex weight"):
           (Quanta(3, 2): Weight).show
-        . assert(_ == t"3lb 2oz")
+        . assert(_ == "3lb 2oz")
 
         test(m"Show a weight of three parts"):
           (Quanta(1, 3, 2): Weight).show
-        . assert(_ == t"1st 3lb 2oz")
+        . assert(_ == "1st 3lb 2oz")
 
         test(m"Show with custom unit rendering"):
-          given UnitsNames[Height] = () => List(t"'", t"\"")
+          given UnitsNames[Height] = () => List("'", "\"")
           (Quanta(5, 9): Height).show
-        . assert(_ == t"5' 9\"")
+        . assert(_ == "5' 9\"")
 
         test(m"A name stays with its own unit when a smaller unit is zero"):
-          given UnitsNames[Height] = () => List(t"'", t"\"")
+          given UnitsNames[Height] = () => List("'", "\"")
           (Quanta(5, 0): Height).show
-        . assert(_ == t"5'")
+        . assert(_ == "5'")
 
         test(m"A zero quantity is shown in its smallest named unit"):
-          given UnitsNames[Height] = () => List(t"'", t"\"")
+          given UnitsNames[Height] = () => List("'", "\"")
           (Quanta(0, 0): Height).show
-        . assert(_ == t"0\"")
+        . assert(_ == "0\"")
 
         test(m"A prefix precedes the named components"):
           given UnitsNames[Height]:
-            override def prefix: Text = t"height "
-            def units(): List[Text] = List(t"'", t"\"")
+            override def prefix: Text = "height "
+            def units(): List[Text] = List("'", "\"")
 
           (Quanta(5, 9): Height).show
-        . assert(_ == t"height 5' 9\"")
+        . assert(_ == "height 5' 9\"")
 
         test(m"A zero quantity is shown in its smallest unit"):
           (Quanta(0): Weight).show
-        . assert(_ == t"0oz")
+        . assert(_ == "0oz")
 
       suite(m"Aggregate tests"):
         test(m"Total of several values"):
@@ -258,4 +258,4 @@ object Tests extends Suite("count", m"Abacist Tests"):
 
       test(m"a quanta shows every component, including zeroes"):
         (Quanta(3, 2): Weight).inspect
-      . assert(_ == t"Quanta(0st 3lb 2oz)")
+      . assert(_ == "Quanta(0st 3lb 2oz)")

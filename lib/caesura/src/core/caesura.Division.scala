@@ -107,7 +107,7 @@ private[caesura] object Division:
   // outside quotes is: text with no quote in it is read by both without complaint, and is
   // hardly ever one long quoted cell.
   def cut(text: Text, from: Int, budget: Int, format: Dsv.Format): Int =
-    val length = text.s.length
+    val length = Primitive.length(text)
     val end = if budget >= length - from then length else from + budget
     val delimiter = format.delimiter
     val quote = format.quote
@@ -161,7 +161,7 @@ private[caesura] object Division:
   // Where to cut the rows of `text`, which begin at `origin`, into at most `parts` parts of
   // about the same length: the starts of every part but the first, in order.
   def cuts(text: Text, origin: Int, parts: Int, format: Dsv.Format): Scroll[Int] =
-    val extent = text.s.length - origin
+    val extent = Primitive.length(text) - origin
     val budget = ((extent/parts) >> 4).max(LeastBudget).min(MostBudget)
     val found: Scroll[Int] = Scroll()
     var last = origin
@@ -180,7 +180,7 @@ private[caesura] object Division:
 
   // As `cuts`, from boundaries which are given, each read for as long as it takes.
   def cuts(text: Text, origin: Int, boundaries: Scroll[Int], format: Dsv.Format): Scroll[Int] =
-    val length = text.s.length
+    val length = Primitive.length(text)
     val found: Scroll[Int] = Scroll()
     var last = origin
 

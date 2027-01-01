@@ -1,0 +1,128 @@
+jiku 2 release
+
+@ 0 2 0 140b6996b28207d807abaf6b565c40d2
++     "192.168.0.1".as[Ipv4].subnet(24)  // a subnet, masked to its prefix
++     "www..com".as[Hostname]            // raises Hostname.Error: a DNS label cannot be empty
+
+@ 0 3 0 0cb3313875000def0e48ec6ea89aa2c5
++       "www.example.com".as[Hostname] == Hostname(DnsLabel("www"), DnsLabel("example"), DnsLabel("com"))
++       site.show   // "www.example.com"
++       "www.-maybe.com".as[Hostname]   // raises Hostname.Error (InitialDash)
+
+@ 0 2 0 1adc2a5060a4e0a50d74e4f567357c26
++     "[::1]".as[Host]
++     "example.com".as[Host]
+
+@ 0 2 0 1a46f89d4b3475fb1fd328b0fc8f4fc8
++       address.subnet(24).show              // "192.168.0.0/24"
++       "100.300.200.0".as[Ipv4]           // raises IpAddress.Error (Ipv4ByteOutOfRange(300))
+
+@ 5 1 0 05bbbec1433e4e7f198a793a06edc44b
++             val address: Ipv6 = "2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
+
+@ 5 2 0 0af45de1b267ee061f6c372cba6f78f9
++             val address: Ipv6 = "2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
++             address.show   // "2001:db8::1"
+
+@ 0 4 0 0f79435619e20f7711381d342513b988
++             val address: Ipv6 = "2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
++             address.show   // "2001:db8::1"
++             Ipv6(0, 0, 0, 0, 0, 0, 0, 0).show   // "::"
++             Ipv6(8, 0, 0, 0, 0, 0, 0, 0).show   // "8::"
+
+@ 0 1 0 1e2d1b5eee8e0cd103a85c4f54113ba7
++     subnet"255.123.143.0/12".show   // "255.112.0.0/12"
+
+@ 0 4 0 0e3b2c43df0c4aae13837bf4265e1850
++       mac"01-23-45-ab-cd-ef".show                  // "01-23-45-ab-cd-ef"
++       MacAddress(1, 2, 3, 4, 5, 6).show            // "01-02-03-04-05-06"
++       "01-23-45-ab-cd-ef".as[MacAddress].long     // 1251004370415L
++       "01-23-45-6g-ab-cd".as[MacAddress]          // raises MacAddress.Error (NotHex(3, "6g"))
+
+@ 0 1 0 126848a6f7ec053615c06d5aaf144740
++         Http.Response(Http.Ok)("Hello, world!")
+
+@ 0 2 0 02730306e4eb9be01d3e3d52a4973962
++       endpoint.remote   // "example.com"
++       endpoint.show     // "example.com:80"
+
+@ 0 1 0 0bea0ec52aaced9e0ef3448f5491ed96
++   entry .inspectable   a debug rendering with both parts inspected: `Endpoint("example.com":⌗80)`
+
+@ 0 3 0 10e5723540b1e51703c98dcf7109cc9c
++       "postmaster@[IPv6:2001:db8::1]".as[EmailAddress]
++       address.text                           // "user.name+tag@example.com"
++       "not..allowed@example.com".as[EmailAddress]   // raises EmailAddress.Error (SuccessivePeriods)
+
+@ 0 1 0 032532c977e865800363802fd88f4db6
++       A decoded address has no display name; `EmailAddress("Hamlet", localPart, domain)` gives
+
+@ 0 1 0 1df1a2ab201475c21b70a8537b9c4dc7
++       NetworkInterface.byName("lo0").let(_.ipv4)
+
+@ 0 2 0 1d2b4a83648905fb15efa318bfca4fa7
++             val url: Url["https"] = Url(origin, "/path/to/location")
++             url.show   // "https://example.com:8080/path/to/location"
+
+@ 0 2 0 1d9c8a627f35fb3c19249c55292ccadf
++             val url: Url["https"] = Url(origin, "/path/to/location", "query=1", "top")
++             url.show   // "https://example.com:8080/path/to/location?query=1#top"
+
+@ 0 1 0 154a24af8eb393ee04045dcb084943af
++             url.requestTarget   // "/path/to/location?query=1"
+
+@ 0 1 0 1e396ee3ad92a76110c94fb987dfff32
++       parameter is not checked against the text: `"ftp://x".as[HttpUrl]` succeeds, so use
+
+@ 0 2 0 18935f85f4cf3887016fe2e54fc4ca83
++         val message: Text = "Hello world!"
++         url"http://example.com:$port/$message".show   // "http://example.com:1234/Hello+world%21"
+
+@ 0 1 0 018de5651a48a79b08097713674357ec
++     port, and `Text` or any `Encodable in Text` value is URL-encoded (`"Hello world!"`
+
+@ 0 1 0 0ea3728f4c36ef2616e63e894687dcd8
++       `Scheme.Http` and `Scheme.Https` are the two web schemes; `Scheme("ftp")` makes any
+
+@ 0 4 0 1f7a657d7d96a45503cb36a3e5491bbf
++       "user:pw@example.com:8080".as[Authority]
++         == Authority(host"example.com", "user:pw", 8080)
++       "[::1]:8080".as[Authority] == Authority(Ipv6(0, 0, 0, 0, 0, 0, 0, 1), Unset, 8080)
++       "example.com:no".as[Authority]   // raises Url.Error (Expected(Number))
+
+@ 0 1 0 075599a5d4eb9dca0378b73b581509de
+
+@ 0 1 0 0e158407a53e3b020358dd298c791d5b
++       reply.as[Dns.Message].answers.map(_.rdata.show)   // List("93.184.216.34")
+
+@ 0 1 0 039023c6e240caa8027741abbb96b8da
++         A `Name` is made with `Dns.Name("_fury", "_tcp", "local")` (labels taken verbatim,
+
+@ 0 4 0 1b25d078056082b3017e499e8b6ad300
++         dns"Example.COM".labels                        // List("Example", "COM"): the case is kept
++         Dns.Name.parse("Hamlet\\.Printer._ipp._tcp.local").labels.head   // "Hamlet.Printer"
++         (Dns.Name("_fury", "_tcp") + Dns.Name.local).show               // "_fury._tcp.local"
++         dns"Elsinore._fury._tcp.local".parent.let(_.show)                 // "_fury._tcp.local"
+
+@ 0 1 0 1db3cadd532048d01d29b7f6f715f77e
++         Dns.Rdata.Txt("txtvers=1", "path=/")
+
+@ 0 1 0 1585cb6b03c49e8805a8234be6b945de
++           Made with `Dns.Rdata.Txt("a=1", "b")` from texts (encoded as UTF-8) or from a list
+
+@ 0 1 0 0683171193bbc92618098c8d54c8cb76
++     dns"_fury._tcp.local" == Dns.Name("_fury", "_tcp", "local")
+
+@ 0 2 0 0c86b85a54886e130b5194acf95f2036
++     ip"192.0.2.1".reverseName.show   // "1.2.0.192.in-addr.arpa"
++     ip"2001:db8::1".reverseName.show // "1.0.0.…0.8.b.d.0.1.0.0.2.ip6.arpa"
+
+@ 0 2 0 1d2726b486f9e046073f89a973fdec1b
++             "10.0.0.0/8".as[Ipv4.Subnet].show   // "10.0.0.0/8"
++             "10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
+
+@ 0 1 0 1816c464f1152ee309fa24f2f6332514
++       entry .showable   renders a port of any refinement as its number, so `tcp"docker".show` is `"2375"`
+
+@ 0 1 0 1503d07de63339f71257c98adc24119c
++         "2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))

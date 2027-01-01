@@ -11,14 +11,14 @@ frame
   code
       import strategies.throwUnsafely
 
-      val court = Dag(t"Hamlet" -> Set(t"Gertrude"), t"Gertrude" -> Set())
+      val court = Dag("Hamlet" -> Set("Gertrude"), "Gertrude" -> Set())
 frame
   label The same graph, as DOT
   highlight court.dot  a DOT document, as a value
   code
       import strategies.throwUnsafely
 
-      val court = Dag(t"Hamlet" -> Set(t"Gertrude"), t"Gertrude" -> Set())
+      val court = Dag("Hamlet" -> Set("Gertrude"), "Gertrude" -> Set())
       val picture: Dot = court.dot
 ##
 ```

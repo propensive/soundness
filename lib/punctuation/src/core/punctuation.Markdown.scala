@@ -91,8 +91,8 @@ object Markdown:
     text.urlDecode.chars.each:
       case char if char >= 128          => builder.append(char.tt.urlEncode)
       case char if char.isLetterOrDigit => builder.append(char)
-      case ' '                          => builder.append(t"%20")
-      case '\\'                         => builder.append(t"%5C")
+      case ' '                          => builder.append("%20")
+      case '\\'                         => builder.append("%5C")
 
       case char
         @ ( '-' | '.' | '+' | ',' | '&' | '@' | '#' | '~' | '/' | '*' | '_' | '(' | ')' | '=' | ':'
@@ -157,23 +157,23 @@ object Markdown:
   // Hoisted out of the `map` lambda below: a `t"…"` interpolation as a combinator lambda's
   // direct body trips the compiler's `wildApprox` assertion.
   private def inspectLinkRef(linkRef: LinkRef): Text =
-    val title = linkRef.title.lay(t"○")(_.inspect)
+    val title = linkRef.title.lay("○")(_.inspect)
     t"LinkRef(${linkRef.label.inspect} ╱ $title ╱ ${linkRef.destination.inspect})"
 
   given inspectable: [markdown <: Markdown] => markdown is Inspectable = markdown =>
     val entries:  List[Text] = markdown.linkRefs.map(inspectLinkRef(_))
-    val linkRefs: Text       = entries.join(t"[", t", ", t"]")
+    val linkRefs: Text       = entries.join("[", ", ", "]")
 
     t"Markdown(linkRefs:$linkRefs ╱ children:${inspectNodes(markdown.children)})"
 
   private def inspectNodes[node <: Markdown.Node](nodes: List[node]): Text =
     val entries: List[Text] = nodes.map(inspectNode(_))
-    entries.join(t"[", t", ", t"]")
+    entries.join("[", ", ", "]")
 
   private def inspectNode(node: Markdown.Node): Text = node match
     case Prose.Textual(text)          => t"Textual(${text.inspect})"
-    case Prose.Softbreak              => t"Softbreak"
-    case Prose.Linebreak              => t"Linebreak"
+    case Prose.Softbreak              => "Softbreak"
+    case Prose.Linebreak              => "Linebreak"
     case Prose.Code(code)             => t"Code(${code.inspect})"
     case Prose.HtmlInline(html)       => t"HtmlInline(${html.inspect})"
     case Prose.Emphasis(prose*)       => t"Emphasis(${inspectNodes(prose)})"
@@ -183,11 +183,11 @@ object Markdown:
 
     case Prose.Link(destination, title, prose*) =>
       val nodes = inspectNodes(prose)
-      t"Link(${destination.inspect} ╱ ${title.lay(t"○")(_.inspect)} ╱ $nodes)"
+      t"Link(${destination.inspect} ╱ ${title.lay("○")(_.inspect)} ╱ $nodes)"
 
     case Prose.Image(destination, title, prose*) =>
       val nodes = inspectNodes(prose)
-      t"Image(${destination.inspect} ╱ ${title.lay(t"○")(_.inspect)} ╱ $nodes)"
+      t"Image(${destination.inspect} ╱ ${title.lay("○")(_.inspect)} ╱ $nodes)"
 
     case Layout.BlockQuote(line, layout*) =>
       t"BlockQuote(${line.inspect} ╱ ${inspectNodes(layout)})"
@@ -206,16 +206,16 @@ object Markdown:
 
     case Layout.OrderedList(line, start, tight, delimiter, items*) =>
       val head = t"${line.inspect} ╱ ${start.inspect} ╱ ${tight.inspect}"
-      val mark = delimiter.lay(t"○")(_.inspect)
+      val mark = delimiter.lay("○")(_.inspect)
       t"OrderedList($head ╱ $mark ╱ ${inspectItems(items)})"
 
     // `Markdown.Node` is an open trait, so a node which is neither a `Layout` nor a `Prose`
     // is marked as having no rendering of its own, exactly as spectacular's own fallback does.
     case node =>
-      t"“${Universal.toString(node).tt}”"
+      t"“${Universal.toString(node)}”"
 
   private def inspectItems(items: List[List[Layout]]): Text =
-    items.map(inspectNodes(_)).join(t"[", t", ", t"]")
+    items.map(inspectNodes(_)).join("[", ", ", "]")
 
   given prose: (Markdown of Prose) is Renderable:
     type Form = Phrasing

@@ -48,7 +48,7 @@ export Watch.Event.{NewFile, NewDirectory, Modify, Delete}
 // path is never resolved against the working directory (which is why this is not diuretic's
 // `generic`). It is the single call in surveillance which takes the `Universal.toString`
 // backdoor.
-private[surveillance] def pathText(path: jnf.Path): Text = Universal.toString(path).tt
+private[surveillance] def pathText(path: jnf.Path): Text = Universal.toString(path)
 
 // An object rather than a package, since its given is a capability.
 object watchers extends anticipation.Durable uses JavaBaseWatcher:

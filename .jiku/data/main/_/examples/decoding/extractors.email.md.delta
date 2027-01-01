@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 0b385b0c8c1708760eafb1fcb5522404
++ Out.println(recipient("hamlet@example.com").show)
++ Out.println(recipient("hamlet.example.com").show)

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 1 0 07598b11de1a24750d63af0b1cbf48e2
++       val titles = List("Othello", "Lear", "Hamlet", "Macbeth")
+
+@ 1 1 0 0c2f182f94c71e0b11ad9915f813b13e
++       val titles = List("Othello", "Lear", "Hamlet", "Macbeth")

@@ -66,45 +66,45 @@ object Tests extends Suite("forms", m"Legerdemain tests"):
   :   Issues =
     Validate[Issues, [r] =>> r raises Query.Error, Pointer]
       ( Issues(),
-        { case error: Query.Error => accrual + (prior.let(_.text).or(t"?"), error) } )
+        { case error: Query.Error => accrual + (prior.let(_.text).or("?"), error) } )
     . protect(decode(query))
 
   def run(): Unit =
     suite(m"Query decoding"):
       test(m"A complete query decodes"):
-        t"name=Hal&email=h%40b.c".as[Query].as[QPerson]
-      . assert(_ == QPerson(t"Hal", t"h@b.c"))
+        "name=Hal&email=h%40b.c".as[Query].as[QPerson]
+      . assert(_ == QPerson("Hal", "h@b.c"))
 
       test(m"A missing parameter aborts under a fail-fast strategy"):
-        capture[Query.Error](t"name=Hal".as[Query].as[QPerson]).reason
+        capture[Query.Error]("name=Hal".as[Query].as[QPerson]).reason
       . assert(_ == Query.Error.Reason.Missing)
 
     suite(m"Validation accrual"):
       test(m"Two missing parameters both accrue, with their pointers"):
-        validateQuery(t"".as[Query])(_.as[QPerson]).items.map(_(0).s).to[Set]
+        validateQuery("".as[Query])(_.as[QPerson]).items.map(_(0)).to[Set]
       . assert(_ == Set("name", "email"))
 
       test(m"One missing parameter accrues one error; the present one does not"):
-        validateQuery(t"name=Hal".as[Query])(_.as[QPerson]).items.map(_(0).s)
+        validateQuery("name=Hal".as[Query])(_.as[QPerson]).items.map(_(0))
       . assert(_ == List("email"))
 
       test(m"Nested parameters accrue with dotted pointers"):
-        validateQuery(t"place=Eastcheap".as[Query])(_.as[QScene]).items.map(_(0).s).to[Set]
+        validateQuery("place=Eastcheap".as[Query])(_.as[QScene]).items.map(_(0)).to[Set]
       . assert(_ == Set("speaker.name", "speaker.email"))
 
       test(m"A fully-valid query accrues nothing"):
-        validateQuery(t"name=Hal&email=h%40b.c".as[Query])(_.as[QPerson]).items.size
+        validateQuery("name=Hal&email=h%40b.c".as[Query])(_.as[QPerson]).items.size
       . assert(_ == 0)
 
     suite(m"Gated construction"):
       test(m"Constructor does not run when any parameter failed"):
         QProbe.constructions = 0
-        val issues = validateQuery(t"name=Nym".as[Query])(_.as[QChecked])
+        val issues = validateQuery("name=Nym".as[Query])(_.as[QChecked])
         (issues.items.size, QProbe.constructions)
       . assert(_ == (1, 0))
 
       test(m"Constructor runs exactly once when all parameters are present"):
         QProbe.constructions = 0
-        validateQuery(t"name=Nym&email=n%40y.x".as[Query])(_.as[QChecked])
+        validateQuery("name=Nym&email=n%40y.x".as[Query])(_.as[QChecked])
         QProbe.constructions
       . assert(_ == 1)

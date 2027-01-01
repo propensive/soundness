@@ -14,12 +14,12 @@ frame
         case root /: rest => rest
 frame
   label A name which must match
-  highlight t"home"  a literal, to be matched
+  highlight "home"  a literal, to be matched
   code
       val path: Path on Linux = % / "home" / "viola" / "letters"
 
       val found = path match
-        case root /: t"home" /: rest => rest
+        case root /: "home" /: rest => rest
         case _                       => path.relative
 frame
   label A name which is bound
@@ -28,7 +28,7 @@ frame
       val path: Path on Linux = % / "home" / "viola" / "letters"
 
       val found = path match
-        case root /: t"home" /: user /: rest => user
+        case root /: "home" /: user /: rest => user
         case _                               => path.relative
 ##
 ```

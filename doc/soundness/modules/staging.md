@@ -122,7 +122,7 @@ isolated classloader, which is cheap and contained:
 typecheck
 ##
 Isolation.dispatch:
-  '{ t"computed in an isolated classloader" }
+  '{ "computed in an isolated classloader" }
 ```
 
 A new environment plugs in by implementing `Rig`, which says how the compiled code is *staged*

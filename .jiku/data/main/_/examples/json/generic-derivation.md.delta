@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 189474770c9504e70e7ef7590637659c
++       val feste = """{"name": "Feste", "age": 30}""".read[Json].as[Player]
+
+@ 2 1 0 120617cb50198cb40246b58880d7e0cf
++       val feste = """{"name": "Feste", "age": 30}""".read[Json].as[Player]

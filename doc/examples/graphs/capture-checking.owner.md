@@ -18,9 +18,9 @@ frame
 
       def succession() =
         val court = Topology[Text]()
-        court.add(t"Duncan", t"Malcolm")
+        court.add("Duncan", "Malcolm")
         val dag = Dag(court)
-        court.add(t"Malcolm", t"Macbeth")
+        court.add("Malcolm", "Macbeth")
         dag
 frame
   label The edits finished before the transfer
@@ -30,8 +30,8 @@ frame
 
       def succession() =
         val court = Topology[Text]()
-        court.add(t"Duncan", t"Malcolm")
-        court.add(t"Malcolm", t"Macbeth")
+        court.add("Duncan", "Malcolm")
+        court.add("Malcolm", "Macbeth")
         Dag(court)
 ##
 ```

@@ -8,15 +8,15 @@ nested. The entries are laid out from the structure of the type, so nothing is w
 compile
 frame
   label A value, and a function of any field
-  highlight [field]..toString(field).tt  applied to every field, at any depth
+  highlight [field]..toString(field)  applied to every field, at any depth
   code
       case class Person(name: Text, age: Int)
       case class Play(hero: Person, villain: Person)
 
-      val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
+      val play = Play(Person("Othello", 40), Person("Iago", 28))
 
       val labels: Catalog[Play, Text] =
-        catalog(play)([field] => (field: field) => Universal.toString(field).tt)
+        catalog(play)([field] => (field: field) => Universal.toString(field))
 frame
   label An entry, by its path
   highlight proxy.villain.name  a path, not a key
@@ -24,10 +24,10 @@ frame
       case class Person(name: Text, age: Int)
       case class Play(hero: Person, villain: Person)
 
-      val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
+      val play = Play(Person("Othello", 40), Person("Iago", 28))
 
       val labels: Catalog[Play, Text] =
-        catalog(play)([field] => (field: field) => Universal.toString(field).tt)
+        catalog(play)([field] => (field: field) => Universal.toString(field))
 
       val villain: Text = labels(proxy ?=> proxy.villain.name)
 ##

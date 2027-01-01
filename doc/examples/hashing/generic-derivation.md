@@ -12,7 +12,7 @@ frame
 
       case class Role(name: Text, lines: Int)
 
-      val fool = Role(t"Feste", 318).digest[Sha2[256]]
+      val fool = Role("Feste", 318).digest[Sha2[256]]
 frame
   label A value which contains others
   highlight roles:..List[Role]  a list of case classes
@@ -22,8 +22,8 @@ frame
       case class Role(name: Text, lines: Int)
       case class Play(title: Text, roles: List[Role])
 
-      val before = Play(t"Twelfth Night", List(Role(t"Feste", 318))).digest[Sha2[256]]
-      val after = Play(t"Twelfth Night", List(Role(t"Feste", 319))).digest[Sha2[256]]
+      val before = Play("Twelfth Night", List(Role("Feste", 318))).digest[Sha2[256]]
+      val after = Play("Twelfth Night", List(Role("Feste", 319))).digest[Sha2[256]]
 ##
 ```
 

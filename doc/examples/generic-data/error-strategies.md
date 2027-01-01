@@ -18,7 +18,7 @@ alternative An understudy
 
       def receive(data: Pojo): Player =
         recover:
-          case error: Pojo.Error => Player(t"Snug", 30)
+          case error: Pojo.Error => Player("Snug", 30)
         . protect(data.as[Player])
 alternative The caller's decision
   highlight raises..Pojo.Error  a mismatch is the caller's

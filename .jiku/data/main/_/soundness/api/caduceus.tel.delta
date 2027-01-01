@@ -1,0 +1,30 @@
+jiku 2 release
+
+@ 0 1 0 0ae1e022b087dbfd0cce418b43b2112f
++       "Your order has shipped.".send(subject = "Shipping", to = email"customer@example.com")
+
+@ 0 2 0 0d3433fa14d0dbcd1d7eea08f9605db7
++     "Sales rose 4% in August.".send
++       ( subject = "Monthly report",
+
+@ 0 1 0 0d6ec7600c40e0b203ad68d7f5aab751
++             val email = Email("Sales rose 4% in August.")
+
+@ 4 1 0 0b4d23b2270dbd3e1198a9d536751188
++             val body = Email.Body("Sales rose 4%.", "<p>Sales rose <b>4%</b>.</p>")
+
+@ 0 2 0 0049b903cc787f820a8ad34b9254517f
++             val body = Email.Body("Sales rose 4%.", "<p>Sales rose <b>4%</b>.</p>")
++             val report = Asset("report.csv", media"text/csv", Chain("month,sales".in[Data]))
+
+@ 0 1 0 1a4e5705fbd9b5d80c4e20b1eec35092
++   entry .apply   an email made from any `Sendable` value: `Email("hello")`
+
+@ 0 3 0 0c8e2f099e7b139610e9d9caa6dedc88
++         Email.Body("hello").contentType                   // media"text/plain"
++         Email.Body.HtmlOnly("<p>hello</p>").contentType   // media"text/html"
++         Email.Body("hello", "<p>hello</p>").html         // "<p>hello</p>"
+
+@ 0 2 0 1df5ea6244cd444a0deb764df8760a1f
++       val report = Asset("report.csv", media"text/csv", Chain("month,sales".in[Data]))
++       Email("The report is attached.").attach(report).attachments.map(_.name)

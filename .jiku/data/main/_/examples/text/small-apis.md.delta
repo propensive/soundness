@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 0fb1a29118317dc30638b6103e94e0bc
++   highlight ",..")  taken literally
+
+@ 0 1 0 13a167e4843813260a4849ab2024d011
++       val cast = "Lear, Kent, Fool".cut(", ")
+
+@ 0 1 0 1bcde43da35a21b21e69b478d482406a
++       val cast = "Lear,Kent,Fool".cut(',')
+
+@ 0 1 0 0d9296cb27bc98600415dd027f2c126d
++       val cast = "Lear, Kent;Fool".cut(r"[,;] *")

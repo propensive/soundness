@@ -20,7 +20,7 @@ detail
     import htmlDoms.whatwg.*
     import formatting.indentedCssFormatting
 
-    class Welcome extends Archetype, Mainstay, Masthead, Colophon, Headline(t"Welcome"):
+    class Welcome extends Archetype, Mainstay, Masthead, Colophon, Headline("Welcome"):
       def content: Html of (? <: Flow) = P("Hello, world!")
       override def masthead: Html of (? <: Flow) = Strong("Example Site")
       override def colophon: Html of (? <: Flow) = P("Copyright 2026")
@@ -86,7 +86,7 @@ entry .Archetype   the base of every page: its content, title, direction, styles
             import soundness.*
             import htmlDoms.whatwg.*
 
-            class Guide extends Archetype, Headline(t"Guide"):
+            class Guide extends Archetype, Headline("Guide"):
               def content: Html of (? <: Flow) = P("The guide")
 
             Guide().html   // <title>Guide</title> … <h1 class="graffiti-headline">Guide</h1><p>The guide</p>
@@ -96,7 +96,7 @@ entry .Archetype   the base of every page: its content, title, direction, styles
             import soundness.*
             import htmlDoms.whatwg.*
 
-            class Guide extends Archetype, Headline(t"Guide"), Mainstay:
+            class Guide extends Archetype, Headline("Guide"), Mainstay:
               def content: Html of (? <: Flow) = P("The guide")
 
             Guide().html   // <main class="graffiti-mainstay"><h1 …>Guide</h1><p>The guide</p></main>
@@ -106,7 +106,7 @@ entry .Archetype   the base of every page: its content, title, direction, styles
             import soundness.*
             import htmlDoms.whatwg.*
 
-            class Guide extends Archetype, Headline(t"Guide"), Mainstay, Masthead:
+            class Guide extends Archetype, Headline("Guide"), Mainstay, Masthead:
               def content: Html of (? <: Flow) = P("The guide")
               override def masthead: Html of (? <: Flow) = Strong("Example Site")
 
@@ -117,10 +117,10 @@ entry .Archetype   the base of every page: its content, title, direction, styles
             import soundness.*
             import htmlDoms.whatwg.*
 
-            class Guide extends Archetype, Headline(t"Guide"), Mainstay, Masthead, Archetype.StandardMetadata(t"A guide"):
+            class Guide extends Archetype, Headline("Guide"), Mainstay, Masthead, Archetype.StandardMetadata("A guide"):
               def content: Html of (? <: Flow) = P("The guide")
               override def masthead: Html of (? <: Flow) = Strong("Example Site")
-              override def stylesheetUrl: Optional[Text] = t"/site.css"
+              override def stylesheetUrl: Optional[Text] = "/site.css"
 
             Guide().html   // <head><title>Guide</title><link rel="stylesheet" href="/site.css"><meta name="description" …><meta name="viewport" …></head>
             Guide().css    // the stylesheet to serve at /site.css
@@ -138,9 +138,9 @@ entry .Archetype   the base of every page: its content, title, direction, styles
       def site(): Unit = supervise:
         SocketServer(8080).handle:
           request.target match
-            case t"/"         => Http.Response(Http.Ok)(Guide())
-            case t"/site.css" => Http.Response(Http.Ok)(Guide().css)
-            case _            => Http.Response(Http.NotFound)(t"No such page")
+            case "/"         => Http.Response(Http.Ok)(Guide())
+            case "/site.css" => Http.Response(Http.Ok)(Guide().css)
+            case _            => Http.Response(Http.NotFound)("No such page")
       ```
   refer graffiti.Headline
   refer graffiti.Mainstay
@@ -190,7 +190,7 @@ entry .Archetype   the base of every page: its content, title, direction, styles
 
       class Linked extends Archetype, VersoPanel:
         def content: Html of (? <: Flow) = P("body")
-        override def stylesheetUrl: Optional[Text] = t"/site.css"
+        override def stylesheetUrl: Optional[Text] = "/site.css"
 
       Linked().html   // <link rel="stylesheet" href="/site.css"> in the head, and no <style>
       ```
@@ -212,22 +212,22 @@ entry .Archetype   the base of every page: its content, title, direction, styles
       import soundness.*
       import htmlDoms.whatwg.*
 
-      class Landing extends Archetype, Hero(t"Build pages from parts"),
-          Archetype.StandardMetadata(t"Pages composed from archetypes"), Archetype.Author(t"William Shakespeare"),
-          Archetype.Keywords(t"scala", t"html"), Archetype.Favicon(t"/icon.png"),
-          Archetype.Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
-        override def pageTitle: Text = t"Example"
+      class Landing extends Archetype, Hero("Build pages from parts"),
+          Archetype.StandardMetadata("Pages composed from archetypes"), Archetype.Author("William Shakespeare"),
+          Archetype.Keywords("scala", "html"), Archetype.Favicon("/icon.png"),
+          Archetype.Canonical("https://example.com/"), Archetype.ThemeColor("#336699"):
+        override def pageTitle: Text = "Example"
         def content: Html of (? <: Flow) = P("Welcome aboard")
 
       Landing().html
       ```
 
   entry .Favicon   adds a `<link rel="icon">` to the head
-      `Archetype.Favicon(href)` takes the icon's address as `Text` — a path such as `t"/icon.png"` as
+      `Archetype.Favicon(href)` takes the icon's address as `Text` — a path such as `"/icon.png"` as
       readily as a URL — through the `urlText` given.
 
   entry .ThemeColor   adds a `<meta name="theme-color">` to the head
-      `Archetype.ThemeColor(color)` takes the color as CSS color text, such as `t"#336699"`.
+      `Archetype.ThemeColor(color)` takes the color as CSS color text, such as `"#336699"`.
 
   entry .Viewport   adds a responsive `<meta name="viewport">` to the head
     detail
@@ -258,7 +258,7 @@ entry .Headline   sets the document title and prepends a top-level heading
       import soundness.*
       import htmlDoms.whatwg.*
 
-      class Welcome extends Archetype, Headline(t"Welcome"):
+      class Welcome extends Archetype, Headline("Welcome"):
         def content: Html of (? <: Flow) = P("Hello, world!")
 
       Welcome().html   // <title>Welcome</title> … <h1 class="graffiti-headline">Welcome</h1><p>Hello, world!</p>
@@ -277,7 +277,7 @@ entry .TopMenu   a horizontal navigation bar across the top of the page, reusabl
       import soundness.*
       import htmlDoms.whatwg.*
 
-      class Manual extends Archetype, VersoPanel, TopMenu, Headline(t"Manual"):
+      class Manual extends Archetype, VersoPanel, TopMenu, Headline("Manual"):
         def content: Html of (? <: Flow) = P("Chapter one")
         override def menuItems: List[Html of (? <: Phrasing)] = List(Strong("Home"), Strong("About"))
         override def verso: Html of (? <: Flow) = menu
@@ -355,7 +355,7 @@ entry .Breadcrumbs   a breadcrumb trail of path segments, before the content
       import soundness.*
       import htmlDoms.whatwg.*
 
-      class Guide extends Archetype, Breadcrumbs(t"home", t"docs"), Mainstay:
+      class Guide extends Archetype, Breadcrumbs("home", "docs"), Mainstay:
         def content: Html of (? <: Flow) = P("The guide")
 
       Guide().html   // <main><nav class="graffiti-breadcrumbs"><ol><li>home</li><li>docs</li></ol></nav><p>The guide</p></main>
@@ -375,7 +375,7 @@ entry .Logo   a phrasing-level mark, `logo`, for a page or another feature to pl
 
       class Branded extends Archetype, Masthead, Logo:
         def content: Html of (? <: Flow) = P("body")
-        override def logoText: Text = t"Example"
+        override def logoText: Text = "Example"
         override def masthead: Html of (? <: Flow) = logo
       ```
   entry .logoClass   the CSS class of the mark: `graffiti-logo`
@@ -444,7 +444,7 @@ entry .Mainstay   wraps the content so far in a `<main>` landmark
       import soundness.*
       import htmlDoms.whatwg.*
 
-      class Guide extends Archetype, Breadcrumbs(t"home", t"docs"), Mainstay, Masthead:
+      class Guide extends Archetype, Breadcrumbs("home", "docs"), Mainstay, Masthead:
         def content: Html of (? <: Flow) = P("The guide")
         override def masthead: Html of (? <: Flow) = Strong("Example Site")
 
@@ -462,7 +462,7 @@ entry .Hero   a prominent banner introducing the page, headed by the trait param
       import soundness.*
       import htmlDoms.whatwg.*
 
-      class Landing extends Archetype, Hero(t"Build pages from parts"):
+      class Landing extends Archetype, Hero("Build pages from parts"):
         def content: Html of (? <: Flow) = P("Welcome aboard")
         override def hero: Html of (? <: Flow) = P("Compose, don't template")
       ```
@@ -483,10 +483,10 @@ entry .Dashboard   a dashboard view: a brand in the masthead and cards in a resp
       import htmlDoms.whatwg.*
 
       class Admin extends Dashboard:
-        def brand: Text = t"Admin"
+        def brand: Text = "Admin"
 
         def cards: List[Dashboard.Card] =
-          List(Dashboard.Card(t"Users", P("128 active")), Dashboard.Card(t"Revenue", P("4200")))
+          List(Dashboard.Card("Users", P("128 active")), Dashboard.Card("Revenue", P("4200")))
 
       Admin().html
       ```

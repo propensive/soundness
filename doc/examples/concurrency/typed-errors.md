@@ -33,8 +33,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(port(t"8080").inspect)
-Out.println(port(t"eighty").inspect)
+Out.println(port("8080").inspect)
+Out.println(port("eighty").inspect)
 ```
 
 [Errors](../../soundness/modules/errors.md) describes how a failure is handled, and

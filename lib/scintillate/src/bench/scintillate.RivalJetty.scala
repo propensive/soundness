@@ -65,11 +65,11 @@ object RivalJetty:
         case "/echo" =>
           send(response, callback, "application/octet-stream", Content.Source.asByteBuffer(request))
 
-        case _ if path.startsWith(RivalJackson.userPrefix) =>
-          val id = path.substring(RivalJackson.userPrefix.length)
+        case _ if Primitive.startsWith(path, RivalJackson.userPrefix) =>
+          val id = Primitive.substring(path, Primitive.length(RivalJackson.userPrefix))
           val requestId = request.getHeaders.nn.get(HttpWorkload.requestIdHeader)
           val body = s"$id:${if requestId == null then "" else requestId}"
-          send(response, callback, "text/plain", ByteBuffer.wrap(body.getBytes("UTF-8")))
+          send(response, callback, "text/plain", ByteBuffer.wrap(Primitive.getBytes(body, "UTF-8")))
 
         case _ =>
           false

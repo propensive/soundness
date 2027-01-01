@@ -57,11 +57,11 @@ import vacuous.*
 // Only unencrypted private keys are read: a passphrase-protected key (cipher and KDF other than
 // `none`) needs bcrypt's KDF, which no provider offers, and is reported as `Encrypted`.
 object OpenSsh:
-  private val Magic: Text = t"openssh-key-v1\u0000"
+  private val Magic: Text = "openssh-key-v1\u0000"
 
-  private val Ed25519Name: Text = t"ssh-ed25519"
-  private val RsaName: Text = t"ssh-rsa"
-  private val EcdsaPrefix: Text = t"ecdsa-sha2-"
+  private val Ed25519Name: Text = "ssh-ed25519"
+  private val RsaName: Text = "ssh-rsa"
+  private val EcdsaPrefix: Text = "ecdsa-sha2-"
 
   // The PKCS#8 form of the one private key in an `openssh-key-v1` container.
   def privateKey(container: Data)(using Tactic[PrivateKey.Error], Diagnostics): Data =
@@ -71,27 +71,27 @@ object OpenSsh:
     val reader = Reader(container): detail => PrivateKey.Error(Reason.Malformed(detail))
 
     if reader.remaining < Magic.length || reader.text(Magic.length) != Magic
-    then malformed(t"the document is not an openssh-key-v1 container")
+    then malformed("the document is not an openssh-key-v1 container")
 
     val cipher = reader.text()
     val kdf = reader.text()
     reader.string() // KDF options
     val count = reader.uint32()
 
-    if cipher != t"none" || kdf != t"none" then abort(PrivateKey.Error(Reason.Encrypted))
+    if cipher != "none" || kdf != "none" then abort(PrivateKey.Error(Reason.Encrypted))
     if count != 1 then abort(PrivateKey.Error(Reason.Unsupported(t"container holding $count keys")))
 
     reader.string() // the public key, repeated in the private section
     val section = Reader(reader.string()): detail => PrivateKey.Error(Reason.Malformed(detail))
     val check = section.uint32()
-    if section.uint32() != check then malformed(t"the check integers differ")
+    if section.uint32() != check then malformed("the check integers differ")
 
     val keyType = section.text()
 
     if keyType == Ed25519Name then
       section.string() // the public key again
       val secret = section.string() // the 32-byte seed followed by the 32-byte public key
-      if secret.length != 64 then malformed(t"the Ed25519 key is not 64 bytes")
+      if secret.length != 64 then malformed("the Ed25519 key is not 64 bytes")
 
       // RFC 8410's `CurvePrivateKey`, an OCTET STRING of the seed, inside the PrivateKeyInfo's
       // own OCTET STRING, with the public key in the top-level `[1]` field in the explicit form
@@ -148,18 +148,18 @@ object OpenSsh:
 
     import PublicKey.Error.Reason
 
-    line.trim.cut(t" ").filter(_.length > 0) match
+    line.trim.cut(" ").filter(_.length > 0) match
       case keyType :: encoded :: _ =>
         val blob: Data =
           mitigate:
             case Serialization.Error(_, _) =>
-              PublicKey.Error(Reason.Malformed(t"the key is not base64"))
+              PublicKey.Error(Reason.Malformed("the key is not base64"))
 
           . protect[Data](encoded.deserialize[Base64])
 
         PublicKey.adopt[cipher](spki(blob))
 
-      case _ => abort(PublicKey.Error(Reason.Malformed(t"the line is not a public key")))
+      case _ => abort(PublicKey.Error(Reason.Malformed("the line is not a public key")))
 
   // The SubjectPublicKeyInfo form of a wire-encoded public key, as a line's blob or a container's
   // public section holds it.
@@ -217,10 +217,10 @@ object OpenSsh:
                 true
               else if arcs == KeyAlgorithm.Ec then
                 val curve = parameters match
-                  case Asn1.ObjectId(KeyAlgorithm.P256) => t"nistp256"
-                  case Asn1.ObjectId(KeyAlgorithm.P384) => t"nistp384"
-                  case Asn1.ObjectId(KeyAlgorithm.P521) => t"nistp521"
-                  case _                                => t""
+                  case Asn1.ObjectId(KeyAlgorithm.P256) => "nistp256"
+                  case Asn1.ObjectId(KeyAlgorithm.P384) => "nistp384"
+                  case Asn1.ObjectId(KeyAlgorithm.P521) => "nistp521"
+                  case _                                => ""
 
                 writer.text(curve)
                 writer.string(bits)
@@ -244,10 +244,10 @@ object OpenSsh:
     Asn1.Sequence(List(Asn1.ObjectId(KeyAlgorithm.Rsa), Asn1.Null))
 
   private def curveBits(name: Text): Optional[Int] = name match
-    case t"nistp256" => 256
-    case t"nistp384" => 384
-    case t"nistp521" => 521
-    case _           => Unset
+    case "nistp256" => 256
+    case "nistp384" => 384
+    case "nistp521" => 521
+    case _          => Unset
 
   // The big-endian unsigned bytes of a non-negative integer, left-padded to `length`, for an EC
   // scalar, whose SEC1 encoding is the curve order's width.
@@ -274,7 +274,7 @@ object OpenSsh:
     def remaining: Int = bytes.length - position
 
     private def need(count: Int)(using Tactic[error]): Unit =
-      if count < 0 || remaining < count then abort(malformed(t"the document is truncated"))
+      if count < 0 || remaining < count then abort(malformed("the document is truncated"))
 
     private update def next(): Int =
       val byte = bytes(position) & 0xff
@@ -307,7 +307,7 @@ object OpenSsh:
       if raw.length == 0 then BigInt(0) else BigInt(jm.BigInteger(raw))
 
     private def utf8(data: Data): Text =
-      String(Array.unsafeJvm(data), jnc.StandardCharsets.UTF_8).tt
+      String(Array.unsafeJvm(data), jnc.StandardCharsets.UTF_8)
 
   // The writing counterpart, for a public key's blob.
   private[enigmatic] class Writer() extends caps.Mutable:
@@ -325,7 +325,7 @@ object OpenSsh:
 
     update def text(text: Text): Unit =
       // [java-boundary] fresh array returned by the JDK, retained by nobody else
-      string(Array.unsafeFrozen(text.s.getBytes(jnc.StandardCharsets.UTF_8).nn))
+      string(Array.unsafeFrozen(Primitive.getBytes(text, jnc.StandardCharsets.UTF_8.nn)))
 
     // [java-boundary] fresh array returned by the JDK, retained by nobody else
     update def mpint(value: BigInt): Unit = string(Array.unsafeFrozen(value.toByteArray))

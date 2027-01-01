@@ -1,0 +1,7 @@
+jiku 2 language
+
+!             Out.println(t"Name?")
+!             In.readLine().or(t"")
+@ 0 2 0 00dfbaa60617ac0701755ecc29eb481e
++               Out.println(t"Name?")
++               In.readLine().or(t"")

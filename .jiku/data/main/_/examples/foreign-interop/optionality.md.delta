@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 2 1 0 1ca3c0c948d2173b1fa22465bd6b56f2
++       val number = make[kotlin.text.Regex]("[0-9]+")
+
+@ 0 1 0 16e20c536d054a7207f496a34d0f03f6
++       val act: Text = number.find("Act 3, Scene 1").value
+
+@ 0 1 0 13d6c13e629f032315a4b7f1886f0811
++   highlight or("none")  what Kotlin's null becomes here
+
+@ 2 1 0 1e017167ca742f4f16093f6a714ce8bc
++       val number = make[kotlin.text.Regex]("[0-9]+")
+
+@ 0 2 0 1273677c091141011bcc7d160aebbe74
++       val act: Text = number.find("Act 3, Scene 1").let(_.value).or("none")
++       val prologue: Text = number.find("Prologue").let(_.value).or("none")

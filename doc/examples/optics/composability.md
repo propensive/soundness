@@ -12,8 +12,8 @@ frame
       case class Scene(place: Text, number: Int)
       case class Act(name: Text, scenes: List[Scene])
 
-      val act = Act(t"Act I", List(Scene(t"A heath", 1), Scene(t"Forres", 2)))
-      val moved = act.lens(_.scenes(Each).place = t"Dunsinane")
+      val act = Act("Act I", List(Scene("A heath", 1), Scene("Forres", 2)))
+      val moved = act.lens(_.scenes(Each).place = "Dunsinane")
 frame
   label The same value, as JSON
   highlight in[Json]  a JSON value, not a case class
@@ -23,9 +23,9 @@ frame
       case class Scene(place: Text, number: Int)
       case class Act(name: Text, scenes: List[Scene])
 
-      val act = Act(t"Act I", List(Scene(t"A heath", 1), Scene(t"Forres", 2)))
+      val act = Act("Act I", List(Scene("A heath", 1), Scene("Forres", 2)))
       val json: Json = act.in[Json]
-      val moved = json.lens(_.scenes(Each).place = t"Dunsinane")
+      val moved = json.lens(_.scenes(Each).place = "Dunsinane")
 ##
 ```
 

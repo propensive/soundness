@@ -20,7 +20,7 @@ detail
     val weight: Weight = Quanta(1, 3, 2)   // 1 stone, 3 pounds, 2 ounces
     weight[Stones]                         // 1
     (weight + Quanta(15))[Pounds]          // 4
-    weight.show                            // t"1st 3lb 2oz"
+    weight.show                            // "1st 3lb 2oz"
     weight.quantity.convert[Pounds]        // 17.125 pounds
     ```
 
@@ -87,7 +87,7 @@ entry .Quanta   a value in a cascade of units, as a whole number of each: feet a
             type Weight = Quanta[Ounces[1]] in (Pounds[1], Stones[1])
 
             val weight: Weight = Quanta(12, 9)
-            weight.show   // t"12lb 9oz"
+            weight.show   // "12lb 9oz"
       frame
         label Plus seven ounces carries into the pounds
         code
@@ -96,7 +96,7 @@ entry .Quanta   a value in a cascade of units, as a whole number of each: feet a
             type Weight = Quanta[Ounces[1]] in (Pounds[1], Stones[1])
 
             val weight: Weight = Quanta(12, 9) + Quanta(7)
-            weight.show   // t"13lb"
+            weight.show   // "13lb"
       frame
         label Plus two more pounds carries into the stones
         code
@@ -105,7 +105,7 @@ entry .Quanta   a value in a cascade of units, as a whole number of each: feet a
             type Weight = Quanta[Ounces[1]] in (Pounds[1], Stones[1])
 
             val weight: Weight = Quanta(12, 9) + Quanta(7) + Quanta(2, 0)
-            weight.show   // t"1st 1lb"
+            weight.show   // "1st 1lb"
       frame
         label Collapsed, so the stones become pounds
         code
@@ -114,7 +114,7 @@ entry .Quanta   a value in a cascade of units, as a whole number of each: feet a
             type Weight = Quanta[Ounces[1]] in (Pounds[1], Stones[1])
 
             val weight: Weight = Quanta(12, 9) + Quanta(7) + Quanta(2, 0)
-            weight.collapse(1).show   // t"15lb"
+            weight.collapse(1).show   // "15lb"
       ##
       ```
 
@@ -149,7 +149,7 @@ entry .TimeMinutes   a duration in hours and minutes: `Quanta[Minutes[1]] in (Ho
 
     val time: TimeMinutes = Quanta(2, 45)
     time[Hours]     // 2
-    time.show       // t"2h 45min"
+    time.show       // "2h 45min"
     ```
 
     The hours are unbounded, so a duration of more than a day is still in hours.
@@ -182,7 +182,7 @@ entry .quanta   converts a `Quantity` to a `Quanta` of a chosen cascade, roundin
       val height = length.quanta[Height]   // 6 feet, 9 inches
 
       val mass: Quantity[Kilograms[1]] = 20.0*Kilo(Gram)
-      mass.quanta[Weight].show             // t"3st 2lb 1oz"
+      mass.quanta[Weight].show             // "3st 2lb 1oz"
       ```
 
       `Quanta#quantity` is the conversion back.
@@ -199,9 +199,9 @@ entry .UnitsNames   how a `Quanta` type's components are labeled when shown, in 
 
       type Height = Quanta[Inches[1]] in (Feet[1])
 
-      given UnitsNames[Height] = () => List(t"'", t"\"")
+      given UnitsNames[Height] = () => List("'", "\"")
 
-      (Quanta(5, 9): Height).show   // t"5' 9\""
+      (Quanta(5, 9): Height).show   // "5' 9\""
       ```
 
       Each shown component is its number followed by its name, and the components are joined
@@ -270,7 +270,7 @@ entry .protointernal   the home of the opaque `Quanta` type, and of the extensio
         type Weight = Quanta[Ounces[1]] in (Pounds[1], Stones[1])
 
         val weight: Weight = Quanta(12, 9)
-        (weight*2.5).show   // t"2st 3lb 7oz"
+        (weight*2.5).show   // "2st 3lb 7oz"
         ```
     entry .divisible   `/` by a `Double`, rounding half up to the nearest base unit
     entry .negatable   unary `-` on a `Quanta`, negating every component

@@ -58,7 +58,7 @@ object internal:
         case _ =>
           false
 
-    companion.methods.filter { method => method.name == "apply".tt && lifts(method) } match
+    companion.methods.filter { method => method.name == "apply" && lifts(method) } match
       case apply :: Nil =>
         ' {
             new Identity[typeConstructor]:
@@ -81,7 +81,7 @@ object internal:
     val identity = Term.summon[Identity[functor]].or:
       halt(17, 8, m"could not find Identity value for $name")
 
-    Type[functor].methods.filter(_.name == "map".tt) match
+    Type[functor].methods.filter(_.name == "map") match
       case mapMethod :: Nil =>
         ' {
             new Functor[functor]:
@@ -99,8 +99,8 @@ object internal:
                 // would put `lambda` back in the method's own body.
                 Universal.cast[(functor[value], value => value2) => functor[value2]]:
                   $ {
-                      val v: (Text, Type) = "v".tt -> Type[functor[value]]
-                      val l: (Text, Type) = "l".tt -> Type.untyped[value => value2]
+                      val v: (Text, Type) = "v" -> Type[functor[value]]
+                      val l: (Text, Type) = "l" -> Type.untyped[value => value2]
 
                       val function = Term.lambda(v, l)(Type[functor[value2]]): (v, l) =>
                         Term.Apply(Term.TypeApply(v.select(mapMethod), Type[value2]), l)
@@ -123,7 +123,7 @@ object internal:
     val functor = Term.summon[Functor[monad]].or:
       halt(17, 5, m"could not find Functor value for $name")
 
-    Type[monad].methods.filter(_.name == "flatMap".tt) match
+    Type[monad].methods.filter(_.name == "flatMap") match
       case flatMapMethod :: Nil =>
         ' {
             new Monad[monad]:
@@ -142,8 +142,8 @@ object internal:
                 // boxed `Expr` hole (which capture checking rejects).
                 Universal.cast[(monad[value], value => monad[value2]) => monad[value2]]:
                   $ {
-                      val v: (Text, Type) = "v".tt -> Type[monad[value]]
-                      val l: (Text, Type) = "l".tt -> Type.untyped[value => monad[value2]]
+                      val v: (Text, Type) = "v" -> Type[monad[value]]
+                      val l: (Text, Type) = "l" -> Type.untyped[value => monad[value2]]
 
                       val function = Term.lambda(v, l)(Type[monad[value2]]): (v, l) =>
                         Term.Apply(Term.TypeApply(v.select(flatMapMethod), Type[value2]), l)

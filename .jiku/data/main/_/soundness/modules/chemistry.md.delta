@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 10e20375a826d6b416b8aac9599e86fb
++ Out.println(PeriodicTable(6).let(_.show).or("none"))
++ Out.println(PeriodicTable(119).let(_.show).or("none"))

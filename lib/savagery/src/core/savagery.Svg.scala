@@ -73,7 +73,7 @@ object Svg:
 
     private[savagery] def hex2(n: Int): Text =
       val hex = Integer.toHexString(n & 0xff).nn
-      if hex.length == 1 then t"0${hex.tt}" else hex.tt
+      if hex.length == 1 then t"0${hex}" else hex
 
     // A `<stop>` element, as `stop.in[Xml]`, with its colour as six hexadecimal digits. Bounded
     // rather than `Stop[color]`: an instance over a bare type parameter ties with xylophone's
@@ -141,7 +141,7 @@ object Svg:
 
   given showable: [doc <: Document[Svg]] => doc is Showable =
     document =>
-      val header = Xml.Header(t"1.0", document.metadata.name, Unset)
+      val header = Xml.Header("1.0", document.metadata.name, Unset)
 
       val full: Xml = document.root.in[Xml].absolve match
         case node: Xml.Node       => Xml.Fragment(header, node)
@@ -172,15 +172,15 @@ object Svg:
   // The units an `<svg>` element's `width` and `height` may carry; a bare number is user units.
   // (`Units`, not `Unit`, which would shadow `scala.Unit` throughout this object.)
   enum Units(val suffix: Text) derives Discernible:
-    case Em      extends Units(t"em")
-    case Ex      extends Units(t"ex")
-    case Px      extends Units(t"px")
-    case In      extends Units(t"in")
-    case Cm      extends Units(t"cm")
-    case Mm      extends Units(t"mm")
-    case Pt      extends Units(t"pt")
-    case Pc      extends Units(t"pc")
-    case Percent extends Units(t"%")
+    case Em      extends Units("em")
+    case Ex      extends Units("ex")
+    case Px      extends Units("px")
+    case In      extends Units("in")
+    case Cm      extends Units("cm")
+    case Mm      extends Units("mm")
+    case Pt      extends Units("pt")
+    case Pc      extends Units("pc")
+    case Percent extends Units("%")
 
   // The `viewBox` attribute: the user-space rectangle the viewport shows.
   object ViewBox:
@@ -196,15 +196,15 @@ object Svg:
   object Parser:
     def labelOf(xml: Xml): Text = xml match
       case e: Xml.Element => e.label
-      case _              => t"<unknown>"
+      case _              => "<unknown>"
 
     def findSvg(nodes: List[Xml.Node])(using Tactic[Svg.Error]): Xml.Element =
-      nodes.reap { case e: Xml.Element if e.label == t"svg" => e }.or:
-        abort(Svg.Error(Svg.Error.Reason.NotAnSvg(t"<missing>")))
+      nodes.reap { case e: Xml.Element if e.label == "svg" => e }.or:
+        abort(Svg.Error(Svg.Error.Reason.NotAnSvg("<missing>")))
 
     def rootElement(xml: Xml)(using Tactic[Svg.Error]): Xml.Element = xml match
-      case e: Xml.Element if e.label == t"svg" => e
-      case Xml.Fragment(nodes*)                => findSvg(nodes)
+      case e: Xml.Element if e.label == "svg" => e
+      case Xml.Fragment(nodes*)               => findSvg(nodes)
 
       case other =>
         abort(Svg.Error(Svg.Error.Reason.NotAnSvg(labelOf(other))))
@@ -231,7 +231,7 @@ object Svg:
 
     // Four numbers, separated by whitespace and/or a comma.
     private def viewBoxAttr(elem: Xml.Element)(using Tactic[Svg.Error]): Optional[ViewBox] =
-      elem.attributes(t"viewBox").let: text =>
+      elem.attributes("viewBox").let: text =>
         def number(part: Text): Float =
           safely(part.as[Double].toFloat).or:
             abort(Svg.Error(Svg.Error.Reason.MalformedViewBox(text)))
@@ -244,19 +244,19 @@ object Svg:
             abort(Svg.Error(Svg.Error.Reason.MalformedViewBox(text)))
 
     def decodeSvg(elem: Xml.Element)(using Tactic[Svg.Error]): Svg =
-      val (width, widthUnit) = lengthAttr(elem, t"width")
-      val (height, heightUnit) = lengthAttr(elem, t"height")
+      val (width, widthUnit) = lengthAttr(elem, "width")
+      val (height, heightUnit) = lengthAttr(elem, "height")
 
       // One unit serves both dimensions; a viewport that mixes them is not representable.
       val unit: Optional[Units] =
         if widthUnit == heightUnit then widthUnit
-        else if elem.attributes(t"width").absent then heightUnit
-        else if elem.attributes(t"height").absent then widthUnit
+        else if elem.attributes("width").absent then heightUnit
+        else if elem.attributes("height").absent then widthUnit
         else
           abort:
             Svg.Error:
               Svg.Error.Reason.MismatchedUnits
-                ( elem.attributes(t"width").or(t""), elem.attributes(t"height").or(t"") )
+                ( elem.attributes("width").or(""), elem.attributes("height").or("") )
 
       val viewBox = viewBoxAttr(elem)
 
@@ -265,7 +265,7 @@ object Svg:
 
       elem.children.each:
         case child: Xml.Element => child.label match
-          case t"defs" => child.children.each:
+          case "defs" => child.children.each:
             case dd: Xml.Element => decodeSvgDef(dd).let: svgDef => defs.add(svgDef)
             case _               => ()
 
@@ -285,31 +285,31 @@ object Svg:
 
     private def decodeFigure(elem: Xml.Element)(using Tactic[Svg.Error]): Optional[Figure] =
       elem.label.switch:
-        case t"rect"     => decodeRectangle(elem)
-        case t"circle"   => decodeCircle(elem)
-        case t"ellipse"  => decodeEllipse(elem)
-        case t"path"     => decodePath(elem)
-        case t"g"        => decodeGroup(elem)
-        case t"polyline" => decodePolyline(elem, false)
-        case t"polygon"  => decodePolyline(elem, true)
-        case t"text"     => decodeLettering(elem)
-        case _           => Unset
+        case "rect"     => decodeRectangle(elem)
+        case "circle"   => decodeCircle(elem)
+        case "ellipse"  => decodeEllipse(elem)
+        case "path"     => decodePath(elem)
+        case "g"        => decodeGroup(elem)
+        case "polyline" => decodePolyline(elem, false)
+        case "polygon"  => decodePolyline(elem, true)
+        case "text"     => decodeLettering(elem)
+        case _          => Unset
 
     // The attributes any figure may carry: read by every decoder, so that a figure's identifier,
     // transform list and inline style survive a round trip whatever its shape.
-    private def idAttr(elem: Xml.Element): Optional[Id] = elem.attributes(t"id").let(Id(_))
+    private def idAttr(elem: Xml.Element): Optional[Id] = elem.attributes("id").let(Id(_))
 
     private def transformsAttr(elem: Xml.Element): List[Transform] =
-      elem.attributes(t"transform").let(parseTransforms).or(Nil)
+      elem.attributes("transform").let(parseTransforms).or(Nil)
 
     // An inline `style` attribute is `name: value` declarations separated by semicolons; each is
     // split at its first colon, and a declaration without one is dropped.
     private def styleAttr(elem: Xml.Element): Optional[Css.Style] =
-      elem.attributes(t"style").let: text =>
+      elem.attributes("style").let: text =>
         val declarations: Buffer[(Text, Text)]^ = Buffer()
 
-        text.cut(t";").each: declaration =>
-          declaration.offsetOf(t":").let: colon =>
+        text.cut(";").each: declaration =>
+          declaration.offsetOf(":").let: colon =>
             if colon != Prim then
               val name = declaration.before(colon).trim
               if !name.nil then declarations.add((name, declaration.after(colon).trim))
@@ -319,30 +319,30 @@ object Svg:
 
     private def decodeRectangle(elem: Xml.Element): Rectangle =
       Rectangle
-        ( Point(numAttr(elem, t"x"), numAttr(elem, t"y")),
-          numAttr(elem, t"width"),
-          numAttr(elem, t"height"),
+        ( Point(numAttr(elem, "x"), numAttr(elem, "y")),
+          numAttr(elem, "width"),
+          numAttr(elem, "height"),
           transformsAttr(elem),
           styleAttr(elem),
           idAttr(elem) )
 
     private def decodeCircle(elem: Xml.Element): Ellipse =
-      val cx = numAttr(elem, t"cx")
-      val cy = numAttr(elem, t"cy")
-      val r = numAttr(elem, t"r")
+      val cx = numAttr(elem, "cx")
+      val cy = numAttr(elem, "cy")
+      val r = numAttr(elem, "r")
       Ellipse(Point(cx, cy), r, r, Angle(0), transformsAttr(elem), styleAttr(elem), idAttr(elem))
 
     private def decodeEllipse(elem: Xml.Element): Ellipse =
-      val cx = numAttr(elem, t"cx")
-      val cy = numAttr(elem, t"cy")
-      val rx = numAttr(elem, t"rx")
-      val ry = numAttr(elem, t"ry")
+      val cx = numAttr(elem, "cx")
+      val cy = numAttr(elem, "cy")
+      val rx = numAttr(elem, "rx")
+      val ry = numAttr(elem, "ry")
 
       Ellipse
         ( Point(cx, cy), rx, ry, Angle(0), transformsAttr(elem), styleAttr(elem), idAttr(elem) )
 
     private def decodePath(elem: Xml.Element)(using Tactic[Svg.Error]): Outline =
-      val d = elem.attributes(t"d").or(t"")
+      val d = elem.attributes("d").or("")
       val ops = parsePathData(d)
       Outline(ops.reverse, styleAttr(elem), idAttr(elem), transformsAttr(elem))
 
@@ -360,8 +360,10 @@ object Svg:
     private def decodePolyline(elem: Xml.Element, closed: Boolean): Polyline =
       val numbers: Buffer[Float]^ = Buffer()
 
-      elem.attributes(t"points").or(t"").s.split("[\\s,]+").nn.iterator.map(_.nn).foreach: number =>
-        Numerals.float(number.tt)(Unset).let(numbers.add(_))
+      val coordinates = elem.attributes("points").or("")
+
+      Primitive.split(coordinates, "[\\s,]+").iterator.map(_.nn).foreach: number =>
+        Numerals.float(number)(Unset).let(numbers.add(_))
 
       val points: Buffer[Point]^ = Buffer()
       var index = 0
@@ -381,19 +383,19 @@ object Svg:
       val text: Text = elem.children.to[List].sweep { case Xml.Text(text) => text }
         . join
 
-      val anchor: Lettering.Anchor = elem.attributes(t"text-anchor") match
-        case t"middle" => Lettering.Anchor.Middle
-        case t"end"    => Lettering.Anchor.End
-        case _         => Lettering.Anchor.Start
+      val anchor: Lettering.Anchor = elem.attributes("text-anchor") match
+        case "middle" => Lettering.Anchor.Middle
+        case "end"    => Lettering.Anchor.End
+        case _        => Lettering.Anchor.Start
 
-      val baseline: Optional[Lettering.Baseline] = elem.attributes(t"dominant-baseline") match
-        case t"alphabetic" => Lettering.Baseline.Alphabetic
-        case t"middle"     => Lettering.Baseline.Middle
-        case t"hanging"    => Lettering.Baseline.Hanging
-        case _             => Unset
+      val baseline: Optional[Lettering.Baseline] = elem.attributes("dominant-baseline") match
+        case "alphabetic" => Lettering.Baseline.Alphabetic
+        case "middle"     => Lettering.Baseline.Middle
+        case "hanging"    => Lettering.Baseline.Hanging
+        case _            => Unset
 
       Lettering
-        ( Point(numAttr(elem, t"x"), numAttr(elem, t"y")),
+        ( Point(numAttr(elem, "x"), numAttr(elem, "y")),
           text,
           anchor,
           baseline,
@@ -407,32 +409,32 @@ object Svg:
     :   Optional[Def] =
 
       elem.label match
-        case t"linearGradient" => decodeLinearGradient(elem)
-        case _                 => Unset
+        case "linearGradient" => decodeLinearGradient(elem)
+        case _                => Unset
 
 
     private def decodeLinearGradient(elem: Xml.Element)
       ( using Tactic[Svg.Error] )
     :   LinearGradient[Color in Srgb] =
 
-      val id = elem.attributes(t"id").let(Id(_)).or(Id(t""))
+      val id = elem.attributes("id").let(Id(_)).or(Id(""))
 
       val stops: List[Stop[Color in Srgb]] =
 
         elem.children.to[List].sweep:
-          case e: Xml.Element if e.label == t"stop" => decodeStop(e)
+          case e: Xml.Element if e.label == "stop" => decodeStop(e)
 
       LinearGradient(id, stops*)
 
 
     private def decodeStop(elem: Xml.Element)(using Tactic[Svg.Error]): Stop[Color in Srgb] =
-      val rawOffset = elem.attributes(t"offset")
+      val rawOffset = elem.attributes("offset")
         . let: text => safely(text.as[Double]).or(0.0)
         . or(0.0)
 
       val clamped = rawOffset.max(0.0).min(1.0)
       val offset: 0.0 ~ 1.0 = NumericRange.apply[0.0, 1.0](clamped)
-      val colorText = elem.attributes(t"stop-color").or(t"#000000")
+      val colorText = elem.attributes("stop-color").or("#000000")
       Stop(offset, parseColor(colorText))
 
     // SVG path-data tokeniser + dispatcher. Supports M/m, L/l, H/h, V/v, C/c, Q/q, Z/z.
@@ -441,20 +443,20 @@ object Svg:
     private def parsePathData(d: Text)(using Tactic[Svg.Error]): List[Stroke] =
       if d.blank then return Nil
 
-      val s = d.s
+      val s = d
       var pos = 0
       val ops: Buffer[Stroke]^ = Buffer()
 
-      def peek: Char = if pos < s.length then s.charAt(pos) else 0.toChar
+      def peek: Char = if pos < s.length then Primitive.charAt(s, pos) else 0.toChar
 
       def skipWs(): Unit =
         while pos < s.length && {
-          val c = s.charAt(pos)
+          val c = Primitive.charAt(s, pos)
           c == ' ' || c == ',' || c == '\t' || c == '\n' || c == '\r'
         }
         do pos += 1
 
-      def isCommand(c: Char): Boolean = "MmLlHhVvCcQqZzAaSsTt".indexOf(c.toInt) >= 0
+      def isCommand(c: Char): Boolean = Primitive.indexOf("MmLlHhVvCcQqZzAaSsTt", c.toInt) >= 0
 
       def isNumberStart(c: Char): Boolean =
         c == '-' || c == '+' || c == '.' || (c >= '0' && c <= '9')
@@ -462,11 +464,13 @@ object Svg:
       def parseNum(): Float =
         skipWs()
         val start = pos
-        if pos < s.length && (s.charAt(pos) == '-' || s.charAt(pos) == '+') then pos += 1
+
+        if pos < s.length && (Primitive.charAt(s, pos) == '-' || Primitive.charAt(s, pos) == '+')
+        then pos += 1
 
         while pos < s.length && {
-          val c = s.charAt(pos)
-          val prev = if pos > 0 then s.charAt(pos - 1) else ' '
+          val c = Primitive.charAt(s, pos)
+          val prev = if pos > 0 then Primitive.charAt(s, pos - 1) else ' '
 
           (c >= '0' && c <= '9') || c == '.' || c == 'e' || c == 'E' ||
             ((c == '-' || c == '+') && pos > start && (prev == 'e' || prev == 'E'))
@@ -475,7 +479,7 @@ object Svg:
 
         if start == pos then abort(Svg.Error(Svg.Error.Reason.MalformedPathData(d)))
         else
-          Numerals.float(s.substring(start, pos).nn.tt):
+          Numerals.float(Primitive.substring(s, start, pos)):
             abort(Svg.Error(Svg.Error.Reason.MalformedPathData(d)))
 
       var lastCmd: Char = ' '
@@ -558,13 +562,13 @@ object Svg:
     // Transform list parser. Recognises translate/scale/rotate/skewX/skewY/matrix.
     // Unknown function names are silently skipped.
     private def parseTransforms(t: Text): List[Transform] =
-      val s = t.s
+      val s = t
       var pos = 0
       val xs: Buffer[Transform]^ = Buffer()
 
       def skipWs(): Unit =
         while pos < s.length && {
-          val c = s.charAt(pos)
+          val c = Primitive.charAt(s, pos)
           c == ' ' || c == ',' || c == '\t' || c == '\n' || c == '\r'
         }
         do pos += 1
@@ -572,17 +576,21 @@ object Svg:
       def parseNum(): Optional[Float] =
         skipWs()
         val start = pos
-        if pos < s.length && (s.charAt(pos) == '-' || s.charAt(pos) == '+') then pos += 1
+
+        if pos < s.length && (Primitive.charAt(s, pos) == '-' || Primitive.charAt(s, pos) == '+')
+        then pos += 1
 
         while pos < s.length && {
-          val c = s.charAt(pos)
+          val c = Primitive.charAt(s, pos)
           (c >= '0' && c <= '9') || c == '.' || c == 'e' || c == 'E'
         }
         do pos += 1
 
-        if start == pos || (pos == start + 1 && (s.charAt(start) == '-' || s.charAt(start) == '+'))
+        if start == pos ||
+          ( pos == start + 1 &&
+            (Primitive.charAt(s, start) == '-' || Primitive.charAt(s, start) == '+') )
         then Unset
-        else Numerals.float(s.substring(start, pos).nn.tt)(Unset)
+        else Numerals.float(Primitive.substring(s, start, pos))(Unset)
 
       while pos < s.length do
         skipWs()
@@ -591,20 +599,20 @@ object Svg:
           val nameStart = pos
 
           while pos < s.length && {
-            val c = s.charAt(pos)
+            val c = Primitive.charAt(s, pos)
             (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
           }
           do pos += 1
 
-          val name = s.substring(nameStart, pos).nn
+          val name = Primitive.substring(s, nameStart, pos)
           skipWs()
 
-          if pos < s.length && s.charAt(pos) == '(' then
+          if pos < s.length && Primitive.charAt(s, pos) == '(' then
             pos += 1
             val args: List[Float] = List.build: args =>
               skipWs()
 
-              while pos < s.length && s.charAt(pos) != ')' do
+              while pos < s.length && Primitive.charAt(s, pos) != ')' do
                 parseNum().let: num => args.add(num)
                 skipWs()
 
@@ -636,37 +644,39 @@ object Svg:
 
     // Color parser: handles #rgb, #rrggbb, rgb(r,g,b), and a few named colours.
     private def parseColor(c: Text)(using Tactic[Svg.Error]): Color in Srgb =
-      val s = c.s.trim.nn
+      val s = Primitive.trim(c)
 
       def malformed: Nothing = abort(Svg.Error(Svg.Error.Reason.MalformedColor(c)))
 
       def hex2(off: Int): Double =
-        Numerals.int(s.substring(off, off + 2).nn.tt, 16)(malformed)/255.0
+        Numerals.int(Primitive.substring(s, off, off + 2), 16)(malformed)/255.0
 
       def hex1(off: Int): Double =
-        val n = Numerals.int(s.substring(off, off + 1).nn.tt, 16)(malformed)
+        val n = Numerals.int(Primitive.substring(s, off, off + 1), 16)(malformed)
         (n*16 + n)/255.0
 
-      if s.startsWith("#") then
-        val hex = s.substring(1).nn
+      if Primitive.startsWith(s, "#") then
+        val hex = Primitive.substring(s, 1)
 
         if hex.length == 3 then Srgb(hex1(1), hex1(2), hex1(3))
         else if hex.length == 6 then Srgb(hex2(1), hex2(3), hex2(5))
         else malformed
-      else if s.startsWith("rgb(") && s.endsWith(")") then
-        val inner = s.substring(4, s.length - 1).nn
-        val parts = inner.split(",").nn.iterator.map(_.nn.trim.nn).toList
+      else if Primitive.startsWith(s, "rgb(") && Primitive.endsWith(s, ")") then
+        val inner = Primitive.substring(s, 4, s.length - 1)
+
+        val parts =
+          Primitive.split(inner, ",").iterator.map { value => Primitive.trim(value.nn) }.toList
 
         def parseChannel(part: String): Double =
-          if part.endsWith("%")
-          then Numerals.double(part.substring(0, part.length - 1).nn.tt)(malformed)/100.0
-          else Numerals.double(part.tt)(malformed)/255.0
+          if Primitive.endsWith(part, "%")
+          then Numerals.double(Primitive.substring(part, 0, part.length - 1))(malformed)/100.0
+          else Numerals.double(part)(malformed)/255.0
 
         if parts.length == 3
         then Srgb(parseChannel(parts(0)), parseChannel(parts(1)), parseChannel(parts(2)))
         else malformed
       else
-        (s.toLowerCase.nn: @unchecked) match
+        (Primitive.toLowerCase(s): @unchecked) match
           case "red"     => Srgb(1.0, 0.0, 0.0)
           case "green"   => Srgb(0.0, 0.502, 0.0)
           case "blue"    => Srgb(0.0, 0.0, 1.0)
@@ -708,7 +718,7 @@ object Svg:
   case class LinearGradient[color](id: Id, stops: Stop[color]*) extends Def:
     private[savagery] def markup: Xml =
       val nodes = List.from(stops.map(_.in[Xml])).nodes
-      Xml.Element(t"linearGradient", Attributes(t"id" -> Id.text(id)), nodes)
+      Xml.Element("linearGradient", Attributes("id" -> Id.text(id)), nodes)
 
   object Figure:
     import anticipation.*
@@ -725,10 +735,10 @@ object Svg:
     import xylophone.*
 
     private def fields(pairs: (Text, Text)*): Text =
-      pairs.map { (label, value) => t"$label:$value" }.join(t" ╱ ")
+      pairs.map { (label, value) => t"$label:$value" }.join(" ╱ ")
 
     private def optional[value: Inspectable](value: Optional[value]): Text =
-      value.lay(t"○"): value => t"｢${value.inspect}｣"
+      value.lay("○"): value => t"｢${value.inspect}｣"
 
     // The attributes any figure may carry besides its geometry — identifier, transform list and
     // inline style — appended in that order, and only when present, so a figure without them
@@ -740,9 +750,9 @@ object Svg:
         style:      Optional[Css.Style] )
     :   Unit =
 
-      id.let: svgId => attrs.add(t"id" -> svgId.text)
-      if !transforms.nil then attrs.add(t"transform" -> transforms.map(_.encode).join(t" "))
-      style.let: css => attrs.add(t"style" -> css.text)
+      id.let: svgId => attrs.add("id" -> svgId.text)
+      if !transforms.nil then attrs.add("transform" -> transforms.map(_.encode).join(" "))
+      style.let: css => attrs.add("style" -> css.text)
 
     // A figure's SVG element, as `figure.in[Xml]`. Bounded by `Figure`: `is` fixes `Self`
     // exactly, so an unbounded instance would not apply to a `Rectangle`.
@@ -760,70 +770,70 @@ object Svg:
         case Rectangle(position, width, height, transforms, style, id) =>
           val body =
             fields
-              ( t"position"   -> position.inspect,
-                t"width"      -> width.inspect,
-                t"height"     -> height.inspect,
-                t"transforms" -> transforms.inspect,
-                t"style"      -> optional(style),
-                t"id"         -> optional(id)(using Id.inspectable) )
+              ( "position"   -> position.inspect,
+                "width"      -> width.inspect,
+                "height"     -> height.inspect,
+                "transforms" -> transforms.inspect,
+                "style"      -> optional(style),
+                "id"         -> optional(id)(using Id.inspectable) )
 
           t"Rectangle($body)"
 
         case Outline(ops, style, id, transforms) =>
           val body =
             fields
-              ( t"ops"        -> ops.inspect,
-                t"style"      -> optional(style),
-                t"id"         -> optional(id)(using Id.inspectable),
-                t"transforms" -> transforms.inspect )
+              ( "ops"        -> ops.inspect,
+                "style"      -> optional(style),
+                "id"         -> optional(id)(using Id.inspectable),
+                "transforms" -> transforms.inspect )
 
           t"Outline($body)"
 
         case Ellipse(center, xRadius, yRadius, angle, transforms, style, id) =>
           val body =
             fields
-              ( t"center"     -> center.inspect,
-                t"xRadius"    -> xRadius.inspect,
-                t"yRadius"    -> yRadius.inspect,
-                t"angle"      -> angle.inspect,
-                t"transforms" -> transforms.inspect,
-                t"style"      -> optional(style),
-                t"id"         -> optional(id)(using Id.inspectable) )
+              ( "center"     -> center.inspect,
+                "xRadius"    -> xRadius.inspect,
+                "yRadius"    -> yRadius.inspect,
+                "angle"      -> angle.inspect,
+                "transforms" -> transforms.inspect,
+                "style"      -> optional(style),
+                "id"         -> optional(id)(using Id.inspectable) )
 
           t"Ellipse($body)"
 
         case Group(figures, id, style, transforms) =>
           val body =
             fields
-              ( t"figures"    -> figures.inspect,
-                t"id"         -> optional(id)(using Id.inspectable),
-                t"style"      -> optional(style),
-                t"transforms" -> transforms.inspect )
+              ( "figures"    -> figures.inspect,
+                "id"         -> optional(id)(using Id.inspectable),
+                "style"      -> optional(style),
+                "transforms" -> transforms.inspect )
 
           t"Group($body)"
 
         case Polyline(points, closed, id, style, transforms) =>
           val body =
             fields
-              ( t"points"     -> points.inspect,
-                t"closed"     -> closed.inspect,
-                t"id"         -> optional(id)(using Id.inspectable),
-                t"style"      -> optional(style),
-                t"transforms" -> transforms.inspect )
+              ( "points"     -> points.inspect,
+                "closed"     -> closed.inspect,
+                "id"         -> optional(id)(using Id.inspectable),
+                "style"      -> optional(style),
+                "transforms" -> transforms.inspect )
 
           t"Polyline($body)"
 
         case Lettering(position, text, anchor, baseline, id, style, font, transforms) =>
           val body =
             fields
-              ( t"position"   -> position.inspect,
-                t"text"       -> text.inspect,
-                t"anchor"     -> anchor.inspect,
-                t"baseline"   -> optional(baseline),
-                t"id"         -> optional(id)(using Id.inspectable),
-                t"style"      -> optional(style),
-                t"font"       -> optional(font),
-                t"transforms" -> transforms.inspect )
+              ( "position"   -> position.inspect,
+                "text"       -> text.inspect,
+                "anchor"     -> anchor.inspect,
+                "baseline"   -> optional(baseline),
+                "id"         -> optional(id)(using Id.inspectable),
+                "style"      -> optional(style),
+                "font"       -> optional(font),
+                "transforms" -> transforms.inspect )
 
           t"Lettering($body)"
 
@@ -853,20 +863,19 @@ object Svg:
       id:         Optional[Svg.Id]    = Unset )
   extends Figure derives Discernible:
     import anticipation.*
-    import gossamer.*
     import spectacular.*
     import vacuous.*
     import xylophone.*
 
     private[savagery] def markup: Xml =
       val attrs: Buffer[(Text, Text)]^ = Buffer()
-      attrs.add(t"x" -> position.x.show)
-      attrs.add(t"y" -> position.y.show)
-      attrs.add(t"width" -> width.show)
-      attrs.add(t"height" -> height.show)
+      attrs.add("x" -> position.x.show)
+      attrs.add("y" -> position.y.show)
+      attrs.add("width" -> width.show)
+      attrs.add("height" -> height.show)
       Figure.decorate(attrs, id, transforms, style)
 
-      Xml.Element(t"rect", Attributes(Sequence.freeze(attrs)*), Array())
+      Xml.Element("rect", Attributes(Sequence.freeze(attrs)*), Array())
 
   case class Outline
     ( ops:        List[Stroke]        = Nil,
@@ -883,12 +892,12 @@ object Svg:
     import Stroke.*
 
     private[savagery] def markup: Xml =
-      val d: Text = ops.reverse.map(_.encode).join(t" ")
+      val d: Text = ops.reverse.map(_.encode).join(" ")
       val attrs: Buffer[(Text, Text)]^ = Buffer()
-      attrs.add(t"d" -> d)
+      attrs.add("d" -> d)
       Figure.decorate(attrs, id, transforms, style)
 
-      Xml.Element(t"path", Attributes(Sequence.freeze(attrs)*), Array())
+      Xml.Element("path", Attributes(Sequence.freeze(attrs)*), Array())
 
     def moveTo(point: Point): Outline = copy(ops = MoveTo(point) :: ops)
     def lineTo(point: Point): Outline = copy(ops = DrawTo(point) :: ops)
@@ -935,7 +944,6 @@ object Svg:
   extends Figure:
     import anticipation.*
     import geodesy.*
-    import gossamer.*
     import spectacular.*
     import vacuous.*
     import xylophone.*
@@ -944,17 +952,17 @@ object Svg:
 
     private[savagery] def markup: Xml =
       val attrs: Buffer[(Text, Text)]^ = Buffer()
-      attrs.add(t"cx" -> center.x.show)
-      attrs.add(t"cy" -> center.y.show)
+      attrs.add("cx" -> center.x.show)
+      attrs.add("cy" -> center.y.show)
 
-      if circle then attrs.add(t"r" -> xRadius.show)
+      if circle then attrs.add("r" -> xRadius.show)
       else
-        attrs.add(t"rx" -> xRadius.show)
-        attrs.add(t"ry" -> yRadius.show)
+        attrs.add("rx" -> xRadius.show)
+        attrs.add("ry" -> yRadius.show)
 
       Figure.decorate(attrs, id, transforms, style)
 
-      val label = if circle then t"circle" else t"ellipse"
+      val label = if circle then "circle" else "ellipse"
       Xml.Element(label, Attributes(Sequence.freeze(attrs)*), Array())
 
   // A `<g>` element: figures that move, style and identify together. A chart's axes or one of its
@@ -967,7 +975,6 @@ object Svg:
   extends Figure:
     import anticipation.*
     import cataclysm.Web
-    import gossamer.*
     import phoenicia.Font
     import prepositional.*
     import rudiments.*
@@ -980,7 +987,7 @@ object Svg:
       val attrs: Buffer[(Text, Text)]^ = Buffer()
       Figure.decorate(attrs, id, transforms, style)
 
-      Xml.Element(t"g", Attributes(Sequence.freeze(attrs)*), figures.map(_.markup).nodes)
+      Xml.Element("g", Attributes(Sequence.freeze(attrs)*), figures.map(_.markup).nodes)
 
   // A `<polyline>` through absolute points, or a `<polygon>` when `closed`: the shape of a plotted
   // line, an area under it, or a bar's outline, without a path operation per vertex.
@@ -1000,15 +1007,14 @@ object Svg:
     private[savagery] def markup: Xml =
       val attrs: Buffer[(Text, Text)]^ = Buffer()
       def pair(point: Point): Text = t"${Text(point.x)},${Text(point.y)}"
-      attrs.add(t"points" -> points.map(pair).join(t" "))
+      attrs.add("points" -> points.map(pair).join(" "))
       Figure.decorate(attrs, id, transforms, style)
-      val label = if closed then t"polygon" else t"polyline"
+      val label = if closed then "polygon" else "polyline"
 
       Xml.Element(label, Attributes(Sequence.freeze(attrs)*), Array())
 
   object Lettering:
     import anticipation.*
-    import gossamer.*
     import vacuous.*
 
     // Where the text sits relative to its position: `text-anchor`.
@@ -1016,9 +1022,9 @@ object Svg:
       case Start, Middle, End
 
       def text: Text = this match
-        case Start  => t"start"
-        case Middle => t"middle"
-        case End    => t"end"
+        case Start  => "start"
+        case Middle => "middle"
+        case End    => "end"
 
     // Which line of the text the position lies on: `dominant-baseline`. Unset leaves it to the
     // renderer, which is the alphabetic baseline.
@@ -1026,9 +1032,9 @@ object Svg:
       case Alphabetic, Middle, Hanging
 
       def text: Text = this match
-        case Alphabetic => t"alphabetic"
-        case Middle     => t"middle"
-        case Hanging    => t"hanging"
+        case Alphabetic => "alphabetic"
+        case Middle     => "middle"
+        case Hanging    => "hanging"
 
   // A `<text>` element: a run of characters set at a position, anchored at its start, middle or
   // end. Named for what it is in a drawing — lettering — since `Text` is the string type. The font
@@ -1047,7 +1053,6 @@ object Svg:
   extends Figure:
     import anticipation.*
     import cataclysm.{Css, Web, style}
-    import gossamer.*
     import phoenicia.Font
     import prepositional.*
     import spectacular.*
@@ -1059,17 +1064,17 @@ object Svg:
 
     private[savagery] def markup: Xml =
       val attrs: Buffer[(Text, Text)]^ = Buffer()
-      attrs.add(t"x" -> position.x.show)
-      attrs.add(t"y" -> position.y.show)
-      if anchor != Lettering.Anchor.Start then attrs.add(t"text-anchor" -> anchor.text)
-      baseline.let: baseline => attrs.add(t"dominant-baseline" -> baseline.text)
+      attrs.add("x" -> position.x.show)
+      attrs.add("y" -> position.y.show)
+      if anchor != Lettering.Anchor.Start then attrs.add("text-anchor" -> anchor.text)
+      baseline.let: baseline => attrs.add("dominant-baseline" -> baseline.text)
 
       val styled: Optional[Css.Style] =
         font.lay(style): font => style.lay(font.style)(font.style + _)
 
       Figure.decorate(attrs, id, transforms, styled)
 
-      Xml.Element(t"text", Attributes(Sequence.freeze(attrs)*), List[Xml](Xml.Text(text)).nodes)
+      Xml.Element("text", Attributes(Sequence.freeze(attrs)*), List[Xml](Xml.Text(text)).nodes)
 
 // `width` and `height` are the viewport's size in `unit`, or in user units when it is unset;
 // `viewBox` is the user-space rectangle the viewport shows, which defaults to the viewport's
@@ -1090,36 +1095,36 @@ derives Discernible:
   type Metadata = Encoding
 
   private[savagery] def markup: Xml =
-    val suffix: Text = unit.lay(t"")(_.suffix)
+    val suffix: Text = unit.lay("")(_.suffix)
 
     val box: Svg.ViewBox = viewBox.or(Svg.ViewBox(0, 0, width, height))
 
     val attrs: Ledger[Text, Text] =
       Ledger
-        ( t"xmlns"   -> t"http://www.w3.org/2000/svg",
-          t"viewBox" -> box.show,
-          t"width"   -> t"${width.show}$suffix",
-          t"height"  -> t"${height.show}$suffix" )
+        ( "xmlns"   -> "http://www.w3.org/2000/svg",
+          "viewBox" -> box.show,
+          "width"   -> t"${width.show}$suffix",
+          "height"  -> t"${height.show}$suffix" )
 
     // The `@font-face` rules for every typeface the lettering names, as a `<style>` among the
     // definitions, so the SVG carries the fonts it uses and renders alike wherever it is shown.
     val css: Text = FontFace.stylesheet(Figure.fonts(figures)).show
 
     val styleElement: List[Xml] =
-      if css == t"" then Nil
-      else List(Xml.Element(t"style", Attributes.empty, List[Xml](Xml.Text(css)).nodes))
+      if css == "" then Nil
+      else List(Xml.Element("style", Attributes.empty, List[Xml](Xml.Text(css)).nodes))
 
     val defsElement: List[Xml] =
       if defs.nil && styleElement.nil then Nil
-      else List(Xml.Element(t"defs", Attributes.empty, (styleElement + defs.map(_.markup)).nodes))
+      else List(Xml.Element("defs", Attributes.empty, (styleElement + defs.map(_.markup)).nodes))
 
     val figureNodes: List[Xml] =
       if transforms.nil then figures.map(_.markup)
       else
         val groupAttrs =
-          Ledger(t"transform" -> transforms.map(_.encode).join(t" "))
+          Ledger("transform" -> transforms.map(_.encode).join(" "))
 
-        List(Xml.Element(t"g", Attributes.from(groupAttrs.to[Map]), figures.map(_.markup).nodes))
+        List(Xml.Element("g", Attributes.from(groupAttrs.to[Map]), figures.map(_.markup).nodes))
 
     val children: Array[Xml.Node]^{} = (defsElement + figureNodes).nodes
-    Xml.Element(t"svg", Attributes.from(attrs.to[Map]), children)
+    Xml.Element("svg", Attributes.from(attrs.to[Map]), children)

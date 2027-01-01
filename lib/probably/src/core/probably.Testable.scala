@@ -96,7 +96,7 @@ class Testable private[probably]
 
   // The sum of the `String#hashCode`s of the texts of this name and of its ancestors' names:
   // `Test.Id#id` is specified in terms of it.
-  def digest: Int = Universal.hashCode(name.text.s) + parent.lay(0)(_.digest)
+  def digest: Int = Universal.hashCode(name.text) + parent.lay(0)(_.digest)
 
   // The texts of this name and of its ancestors' names, from this one up.
   private[probably] def lineage: List[Text] = name.text :: parent.lay(Nil)(_.lineage)

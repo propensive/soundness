@@ -1,0 +1,75 @@
+jiku 2 release
+
+@ 0 1 0 010665a457d299ee1483d2a88ce7bbe2
++         val chrome: WebDriver.Local = WebDriver.Chrome.headless.on(4450).arguing("--window-size=1280,800")
+
+@ 0 1 0 01a0f3515d2c507d0f1213741ba6656e
++         `WebDriver.Chrome.arguing("--window-size=1280,800", "--lang=en")` appends the arguments
+
+@ 0 1 0 17ed5ec8d5925ada14ad3651efaea00c
++       one, and `"{}".read[Json]` is enough for a driver that needs none.
+
+@ 0 1 0 1ca5903ed5be0b6f0dc7bd6b55ee3e78
++               capture[WebDriver.Error](browser.element(Name[DomId]("absent"))).reason
+
+@ 0 1 0 11199e623d377f5c069ad3137bb3e6d9
++           WebDriver.Error.Reason("stale element reference") == WebDriver.Error.Reason.StaleElement
+
+@ 0 1 0 1e8aae6d9dd6b3451c8e57d4272f5d87
++             val menu: WebDriver.Element = browser.element(Name[DomId]("menu"))
+
+@ 0 1 0 175ade4fc2a4b52c17d82d4ee555460a
++         `element \ Name[DomId]("menu") \ Li \ cls"item"`. The protocol has no batch find, so the
+
+@ 0 1 0 0314158a1abfe6de1df50dd39e1ae058
++             val root: WebDriver.ShadowRoot = browser.element(Name[DomId]("widget")).shadowRoot()
+
+@ 0 3 0 12d06d4145480411016a4b92a675ec66
++                   val field = browser.element(Name[DomId]("query"))
++                   field.value("spiders")
++                   field.property("value")
+
+@ 0 1 0 03e189da4e1c43071f7de124362b014e
++                   browser.element(Name[DomId]("query")).value("spiders")
+
+@ 0 2 0 027823cf05fc6ca104e4dbd66efe3d15
++           every page. `pageRanges` is the protocol's own textual form, such as `List("1-3",
++           "5")`, since a range there may be open-ended.
+
+@ 0 1 0 1add21a3c6b5671e0d998231e61694e9
++               val target = browser.element(Name[DomId]("menu"))
+
+@ 0 1 0 1a567eaebd33c0e51b3ea30a5949c86f
++             browser.element(Name[DomId]("query")).click()
+
+@ 0 1 0 0f01ae1311bd2e171b44c2e3ffea5a66
++             browser.execute("return arguments[0].offsetHeight", List(heading.in[Json])).as[Int]
+
+@ 0 2 0 01461ba52ff79197057c9a0383eac66a
++             browser.element(Name[DomId]("greeting")).innerText()
++             browser.element(unsafely(SelectorList.parse("nav li.active")))
+
+@ 0 1 0 1c3a641e6e3c560c094a7e9006f3495b
++             browser.awaitUntil(browser.title() == "Done")
+
+@ 0 1 0 18289402170727981995525ca7f58c1f
++         Usually written through the `value` extension: `field.value("search terms")`. Text is
+
+@ 0 1 0 1f69de3b552f5104021066310e4953e9
++         browser.element(H1).cssValue("font-size")
+
+@ 0 1 0 134843b65074c1af1ecad3d29b595c43
++         val field = browser.element(Name[DomId]("query"))
+
+@ 0 2 0 041ac7f54bc3c39500038c8395ac3616
++         field.value("search terms")
++         field.property("value")
+
+@ 0 1 0 0cea0ffeede83aef0b02b4aa50832888
++         val box = browser.element(Name[DomId]("agree"))
+
+@ 0 1 0 1f928ea03d265c3a0c8c18e9c3c1cc35
++         (box.attribute("checked"), box.property("checked"))
+
+@ 0 1 0 1fc704690165685e1cc3f4c92e43e2a3
++         form.element(Name[DomId]("submit")).click()

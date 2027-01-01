@@ -13,8 +13,8 @@ frame
       import codepages.utf8Codepage
 
       def invite()(using courier: Email.Courier, sender: Email.Sender): courier.Result =
-        t"Pray come to the feast.".send
-          ( subject = t"A feast at the Capulets'",
+        "Pray come to the feast.".send
+          ( subject = "A feast at the Capulets'",
             to      = email"romeo.montague.example" )
 frame
   label A well-formed address
@@ -23,8 +23,8 @@ frame
       import codepages.utf8Codepage
 
       def invite()(using courier: Email.Courier, sender: Email.Sender): courier.Result =
-        t"Pray come to the feast.".send
-          ( subject = t"A feast at the Capulets'",
+        "Pray come to the feast.".send
+          ( subject = "A feast at the Capulets'",
             to      = email"romeo@montague.example" )
 ##
 ```

@@ -66,8 +66,8 @@ A diff applied to the original sequence gives the target. A difference computed 
 therefore be sent elsewhere and replayed:
 
 ```scala
-val original = Sequence(t"Macbeth", t"Duncan", t"Banquo")
-val revised = Sequence(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
+val original = Sequence("Macbeth", "Duncan", "Banquo")
+val revised = Sequence("Macbeth", "Malcolm", "Macduff", "Banquo")
 
 val changes = diff(original, revised)
 ```
@@ -102,8 +102,8 @@ modification of the old.
 import proximities.levenshteinProximity
 import caseSensitivity.caseSensitive
 
-val italian = Sequence(t"zero", t"uno", t"due", t"tre")
-val spanish = Sequence(t"cero", t"uno", t"dos", t"tres")
+val italian = Sequence("zero", "uno", "due", "tre")
+val spanish = Sequence("cero", "uno", "dos", "tres")
 ```
 
 ```scala fuel
@@ -171,13 +171,13 @@ A *redraft* is the forgiving form. It states only the lines to remove and the li
 Unchanged lines are left out, and the redraft finds where its lines belong:
 
 ```scala
-val source = Sequence(t"line1", t"line2", t"line3")
+val source = Sequence("line1", "line2", "line3")
 ```
 
 ```scala fuel
 run
 ##
-Redraft.parse(Chain(t"- line2", t"+ new line 2a")).patch(source).each(Out.println(_))
+Redraft.parse(Chain("- line2", "+ new line 2a")).patch(source).each(Out.println(_))
 ```
 
 An addition with no context goes at the start:
@@ -185,7 +185,7 @@ An addition with no context goes at the start:
 ```scala fuel
 run
 ##
-Redraft.parse(Chain(t"+ line0")).patch(source).each(Out.println(_))
+Redraft.parse(Chain("+ line0")).patch(source).each(Out.println(_))
 ```
 
 A redraft may name a line which is not in the source at all. That is reported as an error, and
@@ -195,7 +195,7 @@ the edit is not applied by guesswork:
 run
 errors show
 ##
-Redraft.parse(Chain(t"- line9", t"+ line10")).patch(source)
+Redraft.parse(Chain("- line9", "+ line10")).patch(source)
 ```
 
 ### Evolution

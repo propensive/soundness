@@ -263,20 +263,6 @@ object Inlinable:
       ( using Quotes, Lucid[Text] )
     :   Term of Unit =
 
-      '{Cbor.Printable.writeText($out, $value.s)}
-
-  given string: (String is Inlinable) = new Inlinable:
-    type Self = String
-
-    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[String]): Term of String =
-      '{$reader.string()}
-
-    override def prints: Boolean = true
-
-    override def write(value: Term of String, out: Term of (? <: zephyrine.Producer.Bytes))
-      ( using Quotes, Lucid[String] )
-    :   Term of Unit =
-
       '{Cbor.Printable.writeText($out, $value)}
 
   given byteString: ((Data) is Inlinable) = new Inlinable:

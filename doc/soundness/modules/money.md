@@ -119,7 +119,7 @@ gets wrong: three equal shares of €3.01 would lose a cent.
 ```scala fuel
 run
 ##
-Out.println(Eur(3.01).share(3).map(_.show).join(t", "))
+Out.println(Eur(3.01).share(3).map(_.show).join(", "))
 ```
 
 ### Prices and tax

@@ -70,7 +70,7 @@ object Unpickler:
     val names = readNames(reader)
     val sections = readSections(reader, names)
 
-    sections.at(TastyFormat.ASTsSection.tt).lay(File(List(), Map(), Map())): section =>
+    sections.at(TastyFormat.ASTsSection).lay(File(List(), Map(), Map())): section =>
       Trees(section, names).readFile()
 
   // The name table, decoded into structured names; entries may refer back to earlier entries.
@@ -99,7 +99,7 @@ object Unpickler:
       val result = tag match
         case UTF8 =>
           goto(end)
-          Name.Simple(String(bytes, start.index, length, StandardCharsets.UTF_8).tt)
+          Name.Simple(String(bytes, start.index, length, StandardCharsets.UTF_8))
 
         case QUALIFIED    => Name.Qualified(name(), text())
         case EXPANDED     => Name.Expanded(name(), text())

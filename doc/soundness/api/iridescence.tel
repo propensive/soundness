@@ -1141,7 +1141,7 @@ entry .Rgb12   a color in twelve bits, four per channel: the `#rgb` of CSS short
     import soundness.*
 
     val violet: Rgb12 = Rgb12(15, 0, 15)
-    violet.inspect   // t"#f0f"
+    violet.inspect   // "#f0f"
     violet.chroma    // Chroma(255, 0, 255)
     violet.color     // Srgb(1, 0, 1)
     ```
@@ -1180,7 +1180,7 @@ entry .Rgb32   a color in thirty-two bits: ten of red, twelve of green, ten of b
     import soundness.*
 
     val colour: Rgb32 = Rgb32(1023, 4095, 0)
-    colour.inspect          // t"rgb32(1023, 4095, 0)"
+    colour.inspect          // "rgb32(1023, 4095, 0)"
     colour.chroma           // Chroma(255, 255, 0)
     colour.packed.rgb32     // the same Rgb32, through a 10/12/10 Pixel
     ```

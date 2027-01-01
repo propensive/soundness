@@ -1,0 +1,64 @@
+jiku 2 release
+
+@ 0 1 0 1794f0b61af2d47707268eb6293b34d7
++ Out.println("hello,world".read[Sheet].rows(Prim).inspect)
+
+@ 0 1 0 0a8f559917582d8003bbf73b0e1a8d36
++ Out.println("1,\"Bottom, Nick\",36".read[Sheet].rows(Prim).inspect)
+
+@ 0 1 0 0a6a401cf5c3b1af1e3cdd6f09ad3e4a
++   "name,age\nalpha,1\nbeta,2".source[Text].rows.map(_[Text]("name").or("?")).to[List]
+
+@ 0 1 0 0fc3d74f45cc42450ae6d2bda9f2ae67
++ val bottom = "1,Nick,Bottom,36".read[Sheet].rows(Prim).let(_.as[Person])
+
+@ 0 1 0 06c46a7452df822c131a926e4a4954cc
++ Out.println("hello,world".read[FullName in Dsv].inspect)
+
+@ 0 1 0 03ebc4f59728c8a300bb56e1356046e9
++ "one,Nick,Bottom,36".read[Person in Dsv]
+
+@ 0 2 0 0366ddcb4d7dba4e1a84c6f62adcd5ca
++ Out.println(FullName("Nick", "Bottom").dsv.inspect)
++ Out.println(List(FullName("Nick", "Bottom"), FullName("Francis", "Flute")).dsv.show)
+
+@ 0 1 0 1f5baa85984b2d43128af2fce696cae1
++ val record: Text = FullName("hello", "world").in[Text over Dsv]
+
+@ 0 1 0 0baed302752a5b6517ab3c30b37e9ff9
++ val quoted: Text = FullName("Nick", "Bottom, the weaver").in[Text over Dsv]
+
+@ 0 1 0 07569edf6486822207edf74c263708c7
++   Out.println("last,first\nBottom,Nick".read[FullName in Dsv].inspect)
+
+@ 0 1 0 090cb315c3b779731c11d0c9486a42cd
++   Out.println(List(FullName("Nick", "Bottom")).dsv.show.inspect)
+
+@ 0 2 0 09b7a6d22bad73b6094df075c8f1665a
++ Out.println("hello,world".read[Greeting in Dsv].inspect)
++ Out.println("hello".read[Greeting in Dsv].inspect)
+
+@ 0 1 0 0c8ea8c4dbc9703d08e249584714582d
++   "hello,many".read[Tally in Dsv]
+
+@ 0 1 0 1a4b1af0cfcc365708c75c7c3b009aca
++   "greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])
+
+@ 0 1 0 08bd95f71d0e0a3111fb196a1a1d06bb
++   "Personal Greeting,Target Person\nHello,World".read[Sheet].rows(Prim).let(_.targetPerson[Text])
+
+@ 0 1 0 1a7943dd627c3c3518a2025aebdffb13
++ "greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])
+
+@ 0 1 0 0dfe854eaee6ff300ce52bc585f547f1
++   "name,age,height\nHamlet,thirty,tall".read[Sheet].rows(Prim)
+
+@ 0 1 0 02a42cb4274e0f040dfa9e47606ae606
++       { case error: Dsv.Error => accrual + (prior.let(_.column).or("#"), error) } )
+
+@ 0 2 0 113193533f68dce3027d129b7bff35b1
++ Out.println("z,9,note".read[Stat in Dsv].inspect)
++ Out.println("a,1\nb,2".read[List[Stat] in Dsv].map(_.name).inspect)
+
+@ 0 1 0 116ce2b3acbf019714ded8f41209e97d
++ Out.println("x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to[List].inspect)

@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 0d79fe74281d020a044f4c07c5a7a43a
++ Out.println(safely(hint("globe/hamlet")).let(_.show).inspect)
++ Out.println(safely(hint("globe")).let(_.show).inspect)

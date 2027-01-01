@@ -34,8 +34,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(first(t"Nick,Bottom\nFrancis,Flute".read[Sheet]).inspect)
-Out.println(first(t"".read[Sheet]).inspect)
+Out.println(first("Nick,Bottom\nFrancis,Flute".read[Sheet]).inspect)
+Out.println(first("".read[Sheet]).inspect)
 ```
 
 [Decoding to a case class](../../soundness/modules/csv.md#decoding-to-a-case-class) has the

@@ -106,13 +106,15 @@ object decimalInternal:
     // The grammar `[+|-] digits [. digits] [(e|E) [+|-] digits]`, with digits required on at
     // least one side of the point; `Unset` for anything else.
     private def parsed(text: Text): Optional[Decimal] =
-      val input: String = text.s
-      val length = input.length
+      val input: String = text
+      val length = Primitive.length(input)
       var index = 0
       var signum = 1
 
-      if index < length && (input.charAt(index) == '+' || input.charAt(index) == '-') then
-        if input.charAt(index) == '-' then signum = -1
+      if index < length &&
+        (Primitive.charAt(input, index) == '+' || Primitive.charAt(input, index) == '-')
+      then
+        if Primitive.charAt(input, index) == '-' then signum = -1
         index += 1
 
       val digits = TextBuilder()
@@ -120,11 +122,13 @@ object decimalInternal:
       var point = false
       var bad = false
 
-      while index < length && !bad && (input.charAt(index).isDigit || input.charAt(index) == '.') do
-        if input.charAt(index) == '.' then
+      while index < length && !bad &&
+        (Primitive.charAt(input, index).isDigit || Primitive.charAt(input, index) == '.')
+      do
+        if Primitive.charAt(input, index) == '.' then
           if point then bad = true else point = true
         else
-          digits.append(input.charAt(index))
+          digits.append(Primitive.charAt(input, index))
           if point then fraction += 1
 
         index += 1
@@ -132,18 +136,22 @@ object decimalInternal:
       if bad || digits.nil then Unset else
         var exponent = 0L
 
-        if index < length && (input.charAt(index) == 'e' || input.charAt(index) == 'E') then
+        if index < length &&
+          (Primitive.charAt(input, index) == 'e' || Primitive.charAt(input, index) == 'E')
+        then
           index += 1
           var exponentSign = 1
 
-          if index < length && (input.charAt(index) == '+' || input.charAt(index) == '-') then
-            if input.charAt(index) == '-' then exponentSign = -1
+          if index < length &&
+            (Primitive.charAt(input, index) == '+' || Primitive.charAt(input, index) == '-')
+          then
+            if Primitive.charAt(input, index) == '-' then exponentSign = -1
             index += 1
 
-          if index >= length || !input.charAt(index).isDigit then bad = true
+          if index >= length || !Primitive.charAt(input, index).isDigit then bad = true
 
-          while index < length && input.charAt(index).isDigit do
-            exponent = math.min(exponent*10 + (input.charAt(index) - '0'), 2000000000L)
+          while index < length && Primitive.charAt(input, index).isDigit do
+            exponent = math.min(exponent*10 + (Primitive.charAt(input, index) - '0'), 2000000000L)
             index += 1
 
           exponent *= exponentSign
@@ -553,7 +561,7 @@ object decimalInternal:
     // `val price: Decimal = 12.99` under `genericNumberLiterals`. Literal digits are
     // compiler-validated, so parsing cannot fail for them.
     given fromDigits: FromDigits.Decimal[Decimal] = digits =>
-      parsed(digits.tt).or(throw FromDigits.MalformedNumber(digits))
+      parsed(digits).or(throw FromDigits.MalformedNumber(digits))
 
     def negation(value: Decimal): Decimal =
       if value.readUnchecked(0) == 0 then value else
@@ -688,7 +696,7 @@ object decimalInternal:
       // Plain decimal notation — no exponent, no trailing zeros — with `BigDecimal`'s
       // `stripTrailingZeros.toPlainString` semantics built into the canonical form.
       def text: Text =
-        if left.readUnchecked(0) == 0 then "0".tt else
+        if left.readUnchecked(0) == 0 then "0" else
           val digits = TextBuilder()
           if left.readUnchecked(0) < 0 then digits.append('-')
           val start = digits.length
@@ -697,14 +705,14 @@ object decimalInternal:
           i -= 1
 
           while i >= 2 do
-            val group = left.readUnchecked(i).tt.s
-            var pad = 9 - group.length
+            val group = left.readUnchecked(i).tt
+            var pad = 9 - Primitive.length(group)
 
             while pad > 0 do
               digits.append('0')
               pad -= 1
 
-            digits.append(group.tt)
+            digits.append(group)
             i -= 1
 
           val scale = left.readUnchecked(1)
@@ -720,7 +728,7 @@ object decimalInternal:
             digits.insert(digits.length - scale, '.')
           else
             val prefix = TextBuilder()
-            prefix.append("0.".tt)
+            prefix.append("0.")
             var zeros = scale - count
 
             while zeros > 0 do
@@ -733,7 +741,7 @@ object decimalInternal:
 
       // The nearest `Double`, by way of the decimal text — correctly rounded, since parsing
       // decimal text is itself correctly rounded.
-      def double: Double = java.lang.Double.parseDouble(text.s)
+      def double: Double = java.lang.Double.parseDouble(text)
 
       def whole: Boolean = left.readUnchecked(1) <= 0
 

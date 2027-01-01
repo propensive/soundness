@@ -1,0 +1,40 @@
+jiku 2 release
+
+@ 0 1 0 04a3bf68e5ce6a97116f7347c995934c
++ Out.println(Img(src = "image.jpg").show)
+
+@ 0 1 0 1654c0d56f991d6b0a9164ad9dc1a48a
++ Out.println(Textarea(name = "details", rows = 5)("Details go here").show)
+
+@ 0 1 0 087a5cf548bf08af0e2c7bfd437614f0
++ val content = "important"
+
+@ 0 1 0 1e06ac5948ffcec417415724d6690529
++ lets `src = "image.jpg"` stand where a URL is expected.
+
+@ 0 1 0 18d7353b0fb1417118a0ee3d496eb20e
++ val items = List("one", "two", "three")
+
+@ 0 2 0 021499f51e8d25421b3350075bb9cff6
++ val image: Html.Element of "img" in Whatwg = Img(src = "puppy.jpg")
++ val described = image.alt = "An image of a young dog"
+
+@ 0 1 0 1a4c915b66b51be51a740e35de69bbd1
++ val document = "<html><head><title>Hello</title></head><body><p>Hello</p></body></html>".load[Html]
+
+@ 0 1 0 1b4b55dacbe12e4c1a06fb362a93be1c
++ val text = "This is some <em>important</em> text"
+
+@ 0 2 0 1b376d373e16448c17e05dbd83db18b4
++ val tracked = "<html>\n  <body>\n    <p class=\"x\">Hi</p>\n  </body>\n</html>".load[Html]
++ val paragraph = Html.Path().element("html").element("body").element("p")
+
+@ 0 1 0 1e06246bab099dbd1ad815762cd5d280
++ Out.println(tracked.locate(paragraph.attribute("class")).let(_.column).inspect)
+
+@ 0 1 0 06ebe69ee391c6c31bc560b0dabbf54b
++ and later children with that label, its position, so `element("p", 2)` is the second
+
+@ 0 2 0 0da23b6fa303e04d0931362d17bde8b1
++ extends Archetype, Masthead, Hero("Welcome"), Archetype.StandardMetadata("A home page"):
++   override def pageTitle = "Welcome"

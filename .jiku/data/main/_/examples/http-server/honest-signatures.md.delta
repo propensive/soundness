@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 1 2 0 06b5d730dc183f961867c50e977628e9
++         case "/exit" => Http.Response(Http.Ok)("Pursued by a bear")
++         case _        => Http.Response(Http.NotFound)("No such scene")
+
+@ 1 2 0 0737030b6b3ff521136f42ffc62b9898
++         case "/exit" => Http.Response(Http.Ok)("Pursued by a bear")
++         case _        => Http.Response(Http.NotFound)("No such scene")

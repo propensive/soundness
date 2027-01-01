@@ -57,26 +57,26 @@ object Textual:
     def single(operand: Char): Text = operand.tt
     def fromChar(char: Char): Char = char
     def text(text: Text): Text = text
-    def length(text: Text): Int = text.s.length
+    def length(text: Text): Int = Primitive.length(text)
     def apply(text: Text): Text = text
-    def map(text: Text)(lambda: Char => Char): Text = Text(text.s.map(lambda))
+    def map(text: Text)(lambda: Char => Char): Text = Text(text.stdlib.map(lambda))
 
     def segment(text: Text, interval: Interval): Text =
       val limit = length(text)
       val start = interval.start.n0.max(0).min(limit)
       val end = interval.limit.n0.max(start).min(limit)
 
-      text.s.substring(start, end).nn.tt
+      Primitive.substring(text, start, end)
 
     def empty: Text = Text("")
-    def concat(left: Text, right: Text): Text = Text(left.s+right.s)
-    def access(text: Text, index: Ordinal): Char = text.s.charAt(index.n0)
+    def concat(left: Text, right: Text): Text = Text(left+right)
+    def access(text: Text, index: Ordinal): Char = Primitive.charAt(text, index.n0)
 
     def indexOf(text: Text, sub: Text, start: Ordinal): Optional[Ordinal] =
-      text.s.indexOf(sub.s, start.n0).puncture(-1).let(_.z)
+      Primitive.indexOf(text, sub, start.n0).puncture(-1).let(_.z)
 
     override def lastIndexOf(text: Text, sub: Text): Optional[Ordinal] =
-      text.s.lastIndexOf(sub.s).puncture(-1).let(_.z)
+      Primitive.lastIndexOf(text, sub).puncture(-1).let(_.z)
 
     def builder(size: Optional[Int]): Draft[Text]^ =
       size.lay(TextBuilder())(TextBuilder(_))
@@ -87,43 +87,43 @@ object Textual:
       java.lang.Character.isWhitespace(access(text, index))
 
     override def trim(text: Text, bidi: Optional[Bidi]): Text = bidi match
-      case Ltr => text.s.stripLeading.nn.tt
-      case Rtl => text.s.stripTrailing.nn.tt
-      case _   => text.s.strip.nn.tt
+      case Ltr => Primitive.stripLeading(text)
+      case Rtl => Primitive.stripTrailing(text)
+      case _   => Primitive.strip(text)
 
     override def pad(text: Text, count: Int, char: Char, bidi: Bidi): Text =
-      val filling = String.valueOf(char).nn.repeat(count).nn
+      val filling = Primitive.repeat(String.valueOf(char).nn, count)
 
       bidi match
-        case Ltr => (text.s+filling).tt
-        case Rtl => (filling+text.s).tt
+        case Ltr => text+filling
+        case Rtl => filling+text
 
     // A few characters are erased one at a time, since searching a string for one character is
     // far faster than testing each of its characters against a set; many are erased in a
     // single pass, which looks each character up in a string of those to drop.
     override def erase(text: Text, elements: Set[Char]): Text =
       if elements.size <= 4
-      then elements.fuse(text.s)(state.replace(String.valueOf(next), "").nn).tt
+      then elements.fuse(text)(Primitive.replace(state, next.tt, ""))
       else
         val dropped = java.lang.StringBuilder()
         elements.each(dropped.append(_))
         val unwanted = String(dropped)
-        val string = text.s
+        val string = text
         val kept = java.lang.StringBuilder(string.length)
 
         @tailrec
         def recur(index: Int): Unit = if index < string.length then
           val char = access(text, index.z)
-          if unwanted.indexOf(char) < 0 then kept.append(char)
+          if Primitive.indexOf(unwanted, char) < 0 then kept.append(char)
           recur(index + 1)
 
         recur(0)
-        String(kept).tt
+        String(kept)
 
-    override def join(parts: Iterator[Text]^): Text = join(parts, "".tt)
+    override def join(parts: Iterator[Text]^): Text = join(parts, "")
 
     override def join(parts: Iterator[Text]^, separator: Text): Text =
-      val joiner = java.util.StringJoiner(separator.s)
+      val joiner = java.util.StringJoiner(separator)
 
       // A loop of its own, and not `each`: the virtual machine specializes this call to the
       // one kind of iterator that reaches it, where `each`, which every traversal in a
@@ -134,11 +134,11 @@ object Textual:
 
         if next != Iterator.Exhausted then
           // The element, separated from the sentinel the union carries
-          joiner.add(Universal.cast[Text](next).s)
+          joiner.add(Universal.cast[Text](next))
           recur()
 
       recur()
-      String.valueOf(joiner).nn.tt
+      String.valueOf(joiner).nn
 
     def size(text: Self): Int = text.length
 
@@ -163,7 +163,7 @@ trait Textual extends Typeclass.Pure, Countable, Segmentable, Zeroic, Applicable
   def indexOf(text: Self, sub: Text, start: Ordinal = Prim): Optional[Ordinal]
 
   def lastIndexOf(text: Self, sub: Text): Optional[Ordinal] =
-    if sub.s.isEmpty then Unset else
+    if Primitive.isEmpty(sub) then Unset else
       def recur(start: Ordinal, last: Optional[Ordinal]): Optional[Ordinal] =
         indexOf(text, sub, start).lay(last): found => recur(found + 1, found)
 
@@ -178,7 +178,7 @@ trait Textual extends Typeclass.Pure, Countable, Segmentable, Zeroic, Applicable
 
   // Whether the element at `index` is whitespace
   def blank(text: Self, index: Ordinal): Boolean =
-    this.text(single(access(text, index))).s.isBlank
+    Primitive.isBlank(this.text(single(access(text, index))))
 
   // The text without the whitespace at its start (`Ltr`), at its end (`Rtl`), or at both ends
   // when no direction is given.

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0d5d63e3e361ec8f1968a9965240f42e
++         compiler(classpath)(Map("hello.scala" -> source), out).complete()
+
+@ 0 1 0 182865ea359852bc16876473f8240b98
++           compiler(classpath)(Map("hello.scala" -> source), out).complete()

@@ -28,10 +28,10 @@ detail
     import hyphenations.englishHyphenation
     import textMetrics.wideCharacterWidthMetric
 
-    Flow.wrap(t"the quick brown fox", 10)          // the quick, brown fox
-    Flow.fit(t"hello world", 8)                    // t"hello w…"
-    Flow.fit(t"abc", 6, Alignment.Right)           // t"   abc"
-    Flow.metrics(t"the quick brown\nfox")          // Metrics(5, 15)
+    Flow.wrap("the quick brown fox", 10)          // the quick, brown fox
+    Flow.fit("hello world", 8)                    // "hello w…"
+    Flow.fit("abc", 6, Alignment.Right)           // "   abc"
+    Flow.metrics("the quick brown\nfox")          // Metrics(5, 15)
     ```
 
     Every measuring method needs a `Text is Measurable` in scope, which comes from a
@@ -68,10 +68,10 @@ entry .Flow   wraps, fits, truncates, chops and measures textual content within 
       import hyphenations.englishHyphenation
       import textMetrics.wideCharacterWidthMetric
 
-      Flow.wrap(t"hyphenation", 7)         // t"hyphen-", t"ation"
-      Flow.wrap(t"日本語 テスト", 6)        // t"日本語", t"テスト"
-      Flow.fit(t"日本語abc", 5)            // t"日本…"
-      Flow.chop(t"abcdefgh", 3)            // t"abc", t"def", t"gh"
+      Flow.wrap("hyphenation", 7)         // "hyphen-", "ation"
+      Flow.wrap("日本語 テスト", 6)        // "日本語", "テスト"
+      Flow.fit("日本語abc", 5)            // "日本…"
+      Flow.chop("abcdefgh", 3)            // "abc", "def", "gh"
       ```
   refer tessellate.Alignment
   refer tessellate.Metrics
@@ -80,7 +80,7 @@ entry .Flow   wraps, fits, truncates, chops and measures textual content within 
         `Flow.wrap(content, width)` returns a `Sequence` of lines. A hard break (`\n` or `\r\n`)
         always starts a new line, and consecutive hard breaks keep the empty line between them.
         Where a soft break is needed, the latest hyphenation point of the overflowing word which
-        still fits with `hyphen` (by default `t"-"`) appended is preferred; failing that, the line
+        still fits with `hyphen` (by default `"-"`) appended is preferred; failing that, the line
         breaks at its last space; failing that, the over-long word runs on beyond the width. A
         width below 1 returns the content as a single line. With no hyphenation in scope, the
         companion's fallback is used; English hyphenation is imported by name:
@@ -91,14 +91,14 @@ entry .Flow   wraps, fits, truncates, chops and measures textual content within 
               import soundness.*
               import textMetrics.uniformMetric
 
-              Flow.wrap(t"a hyphenation", 9)   // t"a", t"hyphenation"
+              Flow.wrap("a hyphenation", 9)   // "a", "hyphenation"
         alternative English
           code
               import soundness.*
               import hyphenations.englishHyphenation
               import textMetrics.uniformMetric
 
-              Flow.wrap(t"a hyphenation", 9)   // t"a hyphen-", t"ation"
+              Flow.wrap("a hyphenation", 9)   // "a hyphen-", "ation"
         ##
         ```
 
@@ -119,8 +119,8 @@ entry .Flow   wraps, fits, truncates, chops and measures textual content within 
         import hyphenations.englishHyphenation
         import textMetrics.uniformMetric
 
-        Flow.wrap(t"see hal nym sly here", 12, unbreakable = List(4.z thru 14.u))
-        // t"see", t"hal nym sly", t"here"
+        Flow.wrap("see hal nym sly here", 12, unbreakable = List(4.z thru 14.u))
+        // "see", "hal nym sly", "here"
         ```
 
         It needs a `Text is Measurable` and a `Hyphenation` in scope.
@@ -134,9 +134,9 @@ entry .Flow   wraps, fits, truncates, chops and measures textual content within 
       import soundness.*
       import textMetrics.uniformMetric
 
-      Flow.fit(t"abc", 6)                       // t"abc   "
-      Flow.fit(t"ab", 6, Alignment.Center)      // t"  ab  "
-      Flow.fit(t"hello world", 8)               // t"hello w…"
+      Flow.fit("abc", 6)                       // "abc   "
+      Flow.fit("ab", 6, Alignment.Center)      // "  ab  "
+      Flow.fit("hello world", 8)               // "hello w…"
       ```
   entry .shorten   truncates content wider than a width, marking the cut with an ellipsis
       Content which already fits is returned unchanged. Otherwise as many whole grapheme
@@ -155,8 +155,8 @@ entry .Flow   wraps, fits, truncates, chops and measures textual content within 
       import soundness.*
       import textMetrics.wideCharacterWidthMetric
 
-      Flow.metrics(t"the quick brown\nfox")   // Metrics(5, 15)
-      Flow.metrics(t"👨‍👩‍👧 ab")              // Metrics(2, 5)
+      Flow.metrics("the quick brown\nfox")   // Metrics(5, 15)
+      Flow.metrics("👨‍👩‍👧 ab")              // Metrics(2, 5)
       ```
 
 entry .Alignment   horizontal placement of a line within a wider extent: left, right, center or justified
@@ -170,25 +170,25 @@ entry .Alignment   horizontal placement of a line within a wider extent: left, r
             import soundness.*
             import textMetrics.uniformMetric
 
-            Alignment.Left.pad(t"a b c", 9)   // t"a b c    "
+            Alignment.Left.pad("a b c", 9)   // "a b c    "
       alternative Right
         code
             import soundness.*
             import textMetrics.uniformMetric
 
-            Alignment.Right.pad(t"a b c", 9)   // t"    a b c"
+            Alignment.Right.pad("a b c", 9)   // "    a b c"
       alternative Center
         code
             import soundness.*
             import textMetrics.uniformMetric
 
-            Alignment.Center.pad(t"a b c", 9)   // t"  a b c  "
+            Alignment.Center.pad("a b c", 9)   // "  a b c  "
       alternative Justify
         code
             import soundness.*
             import textMetrics.uniformMetric
 
-            Alignment.Justify.pad(t"a b c", 9, last = false)   // t"a   b   c"
+            Alignment.Justify.pad("a b c", 9, last = false)   // "a   b   c"
       ##
       ```
   refer tessellate.Flow
@@ -297,9 +297,9 @@ entry .Reflowable   content which negotiates with a rectangular layout: its widt
       import hyphenations.englishHyphenation
       import textMetrics.uniformMetric
 
-      summon[Text is Reflowable].metrics(t"one two")   // Metrics(3, 7)
-      summon[Text is Reflowable].flow(t"the quick brown fox", 10, Alignment.Left)
-      // t"the quick ", t"brown fox "
+      summon[Text is Reflowable].metrics("one two")   // Metrics(3, 7)
+      summon[Text is Reflowable].flow("the quick brown fox", 10, Alignment.Left)
+      // "the quick ", "brown fox "
       ```
 
       escritoire's table cells and ultimatum's panes take their content through this

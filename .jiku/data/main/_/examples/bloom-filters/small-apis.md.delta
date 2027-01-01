@@ -1,0 +1,18 @@
+jiku 2 release
+
+@ 6 1 0 13c5e980454046ca1e547f1d20b7a48d
++       val lovers = empty ++ List("Hermia", "Lysander")
+
+@ 6 2 0 002872ea7933f5d71be4d881d355ccbe
++       val lovers = empty ++ List("Hermia", "Lysander")
++       val fairies = lovers ++ Set("Oberon", "Titania")
+
+@ 0 3 0 1352d97c0bf01bd1165592b1f4abd170
++       val lovers = empty ++ List("Hermia", "Lysander")
++       val fairies = lovers ++ Set("Oberon", "Titania")
++       val everyone = fairies ++ Chain("Bottom", "Quince")
+
+@ 0 3 0 194c97573441751b16e082d51171a2b4
++ Out.println(everyone.hits("Titania").inspect)
++ Out.println(everyone.hits("Quince").inspect)
++ Out.println(lovers.hits("Quince").inspect)

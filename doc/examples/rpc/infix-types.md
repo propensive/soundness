@@ -41,7 +41,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-actor.send(Cue(1, t"Who's there?"))
+actor.send(Cue(1, "Who's there?"))
 
 prompter.messages.next() match
   case cue: Cue => prompter.send(Reply(cue.line, cue.text.length))

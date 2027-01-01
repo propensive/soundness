@@ -12,14 +12,14 @@ frame
   code
       def files(script: Text)(using Acp.Registry): Unit =
         Acp.readFile:
-          if Acp.path == t"/globe/hamlet.txt" then Acp.content else t""
+          if Acp.path == "/globe/hamlet.txt" then Acp.content else ""
 frame
   label A read answers with the text
   highlight Acp.path  lent to this handler, with the line and the limit
   code
       def files(script: Text)(using Acp.Registry): Unit =
         Acp.readFile:
-          if Acp.path == t"/globe/hamlet.txt" then script else t""
+          if Acp.path == "/globe/hamlet.txt" then script else ""
 ##
 ```
 

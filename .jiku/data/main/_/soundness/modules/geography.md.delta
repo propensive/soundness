@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1e7348613aea8898049d11d66a5bc69d
++ val place = "geo:51.5,0.1".as[Geolocation].location
+
+@ 0 1 0 0ab818b831970cfe1797e9e9f05cdcd4
++ "geo:north".as[Geolocation]

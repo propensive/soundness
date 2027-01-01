@@ -13,7 +13,7 @@ frame
 
       case class Part(player: Text, lines: Int)
 
-      val sheet = t"player,lines\nBottom,261\nQuince,121".read[Sheet]
+      val sheet = "player,lines\nBottom,261\nQuince,121".read[Sheet]
       val parts = sheet.rows.to[List].map(_.as[Part])
 frame
   label The same values, as a JSON array
@@ -24,7 +24,7 @@ frame
 
       case class Part(player: Text, lines: Int)
 
-      val sheet = t"player,lines\nBottom,261\nQuince,121".read[Sheet]
+      val sheet = "player,lines\nBottom,261\nQuince,121".read[Sheet]
       val parts = sheet.rows.to[List].map(_.as[Part])
       val json = parts.in[Json]
 ##

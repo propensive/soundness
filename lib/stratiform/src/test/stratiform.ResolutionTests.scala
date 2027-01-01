@@ -74,7 +74,7 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
   // The composed document's field keywords, sorted, as one Text.
   private def memberKeywords(schema: Tels): Text =
     Text(schema.document.members.to[List].stdlib
-    . collect { case f: Tels.Field => f.keyword.s }.sorted.mkString(","))
+    . collect { case f: Tels.Field => f.keyword }.sorted.mkString(","))
 
   // The composed signature for a selection: the base hash followed by
   // the selected layers' hashes, in declaration order.
@@ -118,35 +118,35 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
     suite(m"Layer-selective composition"):
       test(m"an empty selection composes the base alone"):
         memberKeywords(Tels.Layers.compose(layeredSchema, List()))
-      . assert(_ == t"name")
+      . assert(_ == "name")
 
       test(m"a single selection composes only that layer"):
-        memberKeywords(Tels.Layers.compose(layeredSchema, List(t"alpha")))
-      . assert(_ == t"email,name")
+        memberKeywords(Tels.Layers.compose(layeredSchema, List("alpha")))
+      . assert(_ == "email,name")
 
       test(m"a sparse selection skips unselected layers"):
-        memberKeywords(Tels.Layers.compose(layeredSchema, List(t"alpha", t"gamma")))
-      . assert(_ == t"email,fax,name")
+        memberKeywords(Tels.Layers.compose(layeredSchema, List("alpha", "gamma")))
+      . assert(_ == "email,fax,name")
 
       test(m"selecting every layer matches compose-all"):
-        memberKeywords(Tels.Layers.compose(layeredSchema, List(t"alpha", t"beta", t"gamma")))
+        memberKeywords(Tels.Layers.compose(layeredSchema, List("alpha", "beta", "gamma")))
         == memberKeywords(Tels.Layers.compose(layeredSchema))
       . assert(_ == true)
 
       test(m"an out-of-order selection is E124"):
-        capture[Tel.Error](Tels.Layers.compose(layeredSchema, List(t"gamma", t"alpha")))
+        capture[Tel.Error](Tels.Layers.compose(layeredSchema, List("gamma", "alpha")))
         . reason.number
       . assert(_ == 124)
 
       test(m"a duplicate selection is E124"):
-        capture[Tel.Error](Tels.Layers.compose(layeredSchema, List(t"alpha", t"alpha")))
+        capture[Tel.Error](Tels.Layers.compose(layeredSchema, List("alpha", "alpha")))
         . reason.number
       . assert(_ == 124)
 
       test(m"an unknown layer name is a resolution error"):
         capture[Tels.Resolution.Error]
-         (Tels.Layers.compose(layeredSchema, List(t"delta"))).reason
-      . assert(_ == Tels.Resolution.Error.Reason.UnknownLayer(t"delta"))
+         (Tels.Layers.compose(layeredSchema, List("delta"))).reason
+      . assert(_ == Tels.Resolution.Error.Reason.UnknownLayer("delta"))
 
     suite(m"Signature decomposition under a layer selection (§8.1)"):
       test(m"the base-only signature verifies with an empty selection"):
@@ -157,15 +157,15 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
 
       test(m"a selected signature verifies against its selection"):
         SchemaSignature.verifySelection
-         ( layeredDoc, layeredSchema, Tels.Axiom.tels, List(t"alpha", t"gamma"),
-           signatureFor(List(t"alpha", t"gamma")) )
+         ( layeredDoc, layeredSchema, Tels.Axiom.tels, List("alpha", "gamma"),
+           signatureFor(List("alpha", "gamma")) )
         true
       . assert(_ == true)
 
       test(m"a component-count mismatch is reported distinctly"):
         capture[Tels.Resolution.Error]:
           SchemaSignature.verifySelection
-           ( layeredDoc, layeredSchema, Tels.Axiom.tels, List(t"alpha"), signatureFor(List()) )
+           ( layeredDoc, layeredSchema, Tels.Axiom.tels, List("alpha"), signatureFor(List()) )
         . reason
       . assert(_ == Tels.Resolution.Error.Reason.ComponentCount(2, 1))
 
@@ -173,23 +173,23 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
         val (base, layerHashes) = SchemaSignature.componentHashes(layeredDoc, Tels.Axiom.tels)
         val hashes = layeredSchema.layers.to[List].map(_.name).stdlib.zip(layerHashes.stdlib).toMap
         val swapped =
-          SchemaSignature.encode(List.from(base :: scala.List(hashes(t"gamma"), hashes(t"alpha"))))
+          SchemaSignature.encode(List.from(base :: scala.List(hashes("gamma"), hashes("alpha"))))
 
         capture[Tels.Resolution.Error]:
           SchemaSignature.verifySelection
-           ( layeredDoc, layeredSchema, Tels.Axiom.tels, List(t"alpha", t"gamma"), swapped )
+           ( layeredDoc, layeredSchema, Tels.Axiom.tels, List("alpha", "gamma"), swapped )
         . reason
-      . assert(_ == Tels.Resolution.Error.Reason.LayerMismatch(t"alpha"))
+      . assert(_ == Tels.Resolution.Error.Reason.LayerMismatch("alpha"))
 
       test(m"a layer hash in base position is a base mismatch"):
         val (base, layerHashes) = SchemaSignature.componentHashes(layeredDoc, Tels.Axiom.tels)
         val hashes = layeredSchema.layers.to[List].map(_.name).stdlib.zip(layerHashes.stdlib).toMap
         val wrongBase =
-          SchemaSignature.encode(List.from(hashes(t"gamma") :: scala.List(hashes(t"alpha"))))
+          SchemaSignature.encode(List.from(hashes("gamma") :: scala.List(hashes("alpha"))))
 
         capture[Tels.Resolution.Error]:
           SchemaSignature.verifySelection
-           ( layeredDoc, layeredSchema, Tels.Axiom.tels, List(t"alpha"), wrongBase )
+           ( layeredDoc, layeredSchema, Tels.Axiom.tels, List("alpha"), wrongBase )
         . reason
       . assert(_ == Tels.Resolution.Error.Reason.BaseMismatch)
 
@@ -203,7 +203,7 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
       . assert(_ == Tels.Resolution.Step.Builtin)
 
       test(m"the unpinned tels coordinate answers at the built-in step"):
-        val reference = Tel.Pragma.Reference(t"specification.tel", t"tels", Unset)
+        val reference = Tel.Pragma.Reference("specification.tel", "tels", Unset)
         SchemaResolver.resolve(pragma(reference = reference)).step
       . assert(_ == Tels.Resolution.Step.Builtin)
 
@@ -221,12 +221,12 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
 
       test(m"the earlier tels pin resolves to the current axiom"):
         val resolved = SchemaResolver.resolve(pragma(reference = Tel.Pragma.Reference.telsEarlier))
-        resolved.schema.records.exists(_.name == t"Index")
+        resolved.schema.records.exists(_.name == "Index")
       . assert(_ == true)
 
       test(m"a mismatched tels version pin does not answer as built-in"):
         val reference = Tel.Pragma.Reference
-         ( t"specification.tel", t"tels", Tel.Pragma.Reference.Selector.Version(3, 0, 0) )
+         ( "specification.tel", "tels", Tel.Pragma.Reference.Selector.Version(3, 0, 0) )
 
         capture[Tels.Resolution.Error](SchemaResolver.resolve(pragma(reference = reference)))
         . reason
@@ -262,37 +262,37 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
       . assert(_ == true)
 
       test(m"a library document answers through decomposition hints"):
-        val signature = signatureFor(List(t"alpha"))
+        val signature = signatureFor(List("alpha"))
 
         val resolved = SchemaResolver.resolve
-         ( pragma(layers = List(t"alpha"), signature = Base256.encode(signature)),
+         ( pragma(layers = List("alpha"), signature = Base256.encode(signature)),
            library = List(layeredDoc) )
 
         (resolved.step, memberKeywords(resolved.schema))
-      . assert(_ == (Tels.Resolution.Step.Library, t"email,name"))
+      . assert(_ == (Tels.Resolution.Step.Library, "email,name"))
 
       test(m"a library document answers past a non-matching one"):
         val decoy = Text("tel 1.0\n\nname other\n\ndocument\n  field other String\n").read[Tel]
-        val signature = signatureFor(List(t"alpha"))
+        val signature = signatureFor(List("alpha"))
         val library = List(decoy, layeredDoc)
 
         def resolved: SchemaResolver.Resolved = SchemaResolver.resolve
-         ( pragma(layers = List(t"alpha"), signature = Base256.encode(signature)),
+         ( pragma(layers = List("alpha"), signature = Base256.encode(signature)),
            library = library )
 
         val first = resolved
         val second = resolved
 
         (first.step, memberKeywords(first.schema), memberKeywords(second.schema))
-      . assert(_ == (Tels.Resolution.Step.Library, t"email,name", t"email,name"))
+      . assert(_ == (Tels.Resolution.Step.Library, "email,name", "email,name"))
 
       test(m"a bare reference resolves from the local store only"):
         val store = Tels.Resolution.Store.Memory()
-        store.install(t"example.com", t"layered", layeredBytes)
+        store.install("example.com", "layered", layeredBytes)
         val delegate = RecordingDelegate(Unset)
 
         val resolved = SchemaResolver.resolve
-         ( pragma(reference = Tel.Pragma.Reference(t"example.com", t"layered", Unset)),
+         ( pragma(reference = Tel.Pragma.Reference("example.com", "layered", Unset)),
            stores = List(store), delegate = delegate )
 
         (resolved.step, delegate.signatureCalls + delegate.selectorCalls)
@@ -304,20 +304,20 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
         val reason =
           capture[Tels.Resolution.Error]:
             SchemaResolver.resolve
-             ( pragma(reference = Tel.Pragma.Reference(t"example.com", t"absent", Unset)),
+             ( pragma(reference = Tel.Pragma.Reference("example.com", "absent", Unset)),
                delegate = delegate )
           . reason
 
         (reason, delegate.signatureCalls + delegate.selectorCalls)
       . assert(_ == (Tels.Resolution.Error.Reason.Unresolved
-          (Tels.Resolution.Step.Cache, t"example.com/absent"), 0))
+          (Tels.Resolution.Step.Cache, "example.com/absent"), 0))
 
       test(m"a selector-form reference resolves through the delegate and is cached"):
         val store = Tels.Resolution.Store.Memory()
         val delegate = RecordingDelegate(layeredBytes)
 
         val reference = Tel.Pragma.Reference
-         ( t"example.com", t"layered", Tel.Pragma.Reference.Selector.Version(1, 0, 0) )
+         ( "example.com", "layered", Tel.Pragma.Reference.Selector.Version(1, 0, 0) )
 
         val first = SchemaResolver.resolve
          ( pragma(reference = reference), stores = List(store), delegate = delegate )
@@ -330,7 +330,7 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
 
       test(m"a signature unresolved without a delegate names the library step"):
         capture[Tels.Resolution.Error]:
-          SchemaResolver.resolve(pragma(signature = Base256.encode(signatureFor(List(t"alpha")))))
+          SchemaResolver.resolve(pragma(signature = Base256.encode(signatureFor(List("alpha")))))
         . reason
         match
           case Tels.Resolution.Error.Reason.Unresolved(step, _) => step

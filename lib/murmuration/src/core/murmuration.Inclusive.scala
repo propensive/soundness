@@ -80,6 +80,9 @@ object Inclusive extends Inclusive.Fallback:
     (sequence, value) => Sequence.has(sequence, value)
 
   // Opaque `Set` likewise.
+  given string: [string <: String] => string is Inclusive by Char =
+    (string, char) => Primitive.indexOf(string, char.toInt) >= 0
+
   given set: [element, set <: Set[element]] => set is Inclusive by element =
     (set, value) => Set.has(set, value)
 

@@ -8,20 +8,20 @@ patterns can be given a word of its own.
 compile
 alternative No patterns
   code
-      val word: Text = t"presentation".hyphenate(hyphen = '-')
+      val word: Text = "presentation".hyphenate(hyphen = '-')
 alternative English
   highlight englishHyphenation  the patterns which TeX uses
   code
       import hyphenations.englishHyphenation
 
-      val word: Text = t"presentation".hyphenate(hyphen = '-')
+      val word: Text = "presentation".hyphenate(hyphen = '-')
 alternative English, with an exception
   highlight extending  the same patterns, and one word
   code
       given theatrical: Hyphenation =
-        hyphenations.englishHyphenation.extending(exceptions = List(t"present-ation"))
+        hyphenations.englishHyphenation.extending(exceptions = List("present-ation"))
 
-      val word: Text = t"presentation".hyphenate(hyphen = '-')
+      val word: Text = "presentation".hyphenate(hyphen = '-')
 ##
 ```
 

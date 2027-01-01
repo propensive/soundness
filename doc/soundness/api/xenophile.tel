@@ -34,7 +34,7 @@ detail
     val point: Foreign of "Point" from Native = Foreign["Point", Native]
     val x: Foreign of "int" from Native = point.x
 
-    library.abs(t"five")      // does not compile: abs expects an argument of foreign type int
+    library.abs("five")      // does not compile: abs expects an argument of foreign type int
     library.missing(1)        // does not compile: the foreign type library has no member missing
     ```
 
@@ -80,7 +80,7 @@ detail
       backend shared by both.
     - `xenophile.kotlin` — the `Kotlin` ecosystem, whose `Kotlin.Dialect` reads declarations from
       classfiles on the compile classpath rather than from a file, `Kotlin.Invoke`, and the
-      `Facade` which wraps a live Kotlin or Java value so that `make[kotlin.text.Regex](t"[0-9]+")`
+      `Facade` which wraps a live Kotlin or Java value so that `make[kotlin.text.Regex]("[0-9]+")`
       navigates with direct, statically-typed JVM calls: `companion`, `singleton` and
       `enumEntry` reach the other kinds of Kotlin declaration.
 
@@ -103,7 +103,7 @@ entry .Foreign   a value of a foreign type, navigated against its language's own
       `Foreign of "Play" from Typescript` — and, when an `Interface` was in scope where the
       navigation began, the definitions path as `Locus`. A root is made with
       `Foreign["Play", Typescript]`; from there, member selection (`play.scene`), function
-      application (`play.greet(t"hello")`) and array indexing (`play.tags(0)`) are each a macro
+      application (`play.greet("hello")`) and array indexing (`play.tags(0)`) are each a macro
       which looks the member up in the parsed definitions and refines the result's type by
       what the declarations say.
 
@@ -117,7 +117,7 @@ entry .Foreign   a value of a foreign type, navigated against its language's own
 
       val play: Foreign of "Play" from Typescript = Foreign["Play", Typescript]
       val scene: Foreign of "Scene" from Typescript = play.scene
-      val greeting: Foreign of "string" from Typescript = play.greet(t"hello")
+      val greeting: Foreign of "string" from Typescript = play.greet("hello")
       val tags: Foreign of ("Array" over "string") from Typescript = play.tags
       val tag: Foreign of "string" from Typescript = tags(0)
       val nickname: Foreign of ("string" | "undefined") from Typescript = play.nickname
@@ -175,7 +175,7 @@ entry .Foreign   a value of a foreign type, navigated against its language's own
       its signature (`(string): Play`) rendered symbolically. A receiver with a compound topic,
       or whose root recorded no `Locus`, offers nothing.
   entry .converter   a Scala value with an `Interoperable` instance converts to a `Foreign` literal
-      The `Conversion[value, Foreign of Topic from Ecosystem]` which lets `t"hello"` be passed
+      The `Conversion[value, Foreign of Topic from Ecosystem]` which lets `"hello"` be passed
       where a `Foreign from Typescript` of topic `string` is expected, or a `Wasm.Handle of
       "tcp-socket"` be bound as a `Foreign of "tcp-socket" from Wit` and then navigated. The
       value is carried verbatim inside `Foreign.Expression.Literal`, and the foreign type is
@@ -198,8 +198,8 @@ entry .Foreign   a value of a foreign type, navigated against its language's own
       import soundness.*
 
       val select =
-        Foreign.Expression.Select(Foreign.Expression.Reference(t"Play"), t"scene", t"Play")
-      val literal = Foreign.Expression.Literal(t"hi")
+        Foreign.Expression.Select(Foreign.Expression.Reference("Play"), "scene", "Play")
+      val literal = Foreign.Expression.Literal("hi")
       val call = Foreign.Expression.Apply(select, scala.collection.immutable.List(literal))
       ```
 
@@ -368,9 +368,9 @@ entry .Dialect   a grammar for a foreign type system: parses definitions into ea
       import soundness.*
 
       val members: Map[Text, Map[Text, Prototype]] =
-        CHeader.Dialect.parse(t"int add(int a, int b); const char* version(void);")
+        CHeader.Dialect.parse("int add(int a, int b); const char* version(void);")
 
-      members(t"library").let(_(t"add")).let(_.parameters)
+      members("library").let(_("add")).let(_.parameters)
       ```
 
       `parse` is total in every provided dialect: a source which does not parse defines
@@ -402,8 +402,8 @@ entry .Prototype   the signature of one member of a foreign type: its parameters
       ```scala
       import soundness.*
 
-      val add = Prototype(List(Foreign.Type.Named(t"int"), Foreign.Type.Named(t"int")), Foreign.Type.Named(t"int"))
-      val field = Prototype(Unset, Foreign.Type.Named(t"string"))
+      val add = Prototype(List(Foreign.Type.Named("int"), Foreign.Type.Named("int")), Foreign.Type.Named("int"))
+      val field = Prototype(Unset, Foreign.Type.Named("string"))
       ```
   refer xenophile.Dialect
   entry #parameters   the parameter types, in order, or `Unset` for a field
@@ -461,8 +461,8 @@ entry .Constructible   records that a foreign value is made of a Scala value, by
 
       given (Cue is Constructible in Browser of "Event" by Text) = Constructible(_.name)
 
-      Javascript.serialize(window.dispatchEvent(Cue(t"exit")).expr)
-      // t"window.dispatchEvent(new Event('exit'))"
+      Javascript.serialize(window.dispatchEvent(Cue("exit")).expr)
+      // "window.dispatchEvent(new Event('exit'))"
       ```
 
       A value which has an `Interoperable` instance that fits the parameter is passed
@@ -510,7 +510,7 @@ entry .call   `navigation.call[Result]()`: executes a fully-applied foreign call
 
     val library: Foreign of "library" from Native = Foreign["library", Native]
     val five: Int = library.abs(-5).call[Int]()
-    val length: Long = library.strlen(t"hello, world").call[Long]()
+    val length: Long = library.strlen("hello, world").call[Long]()
     val version: Text = library.version().call[Text]()
     ```
 
@@ -641,7 +641,7 @@ entry .Native   the C ecosystem: a header's declarations as foreign types, calle
 
       val library: Foreign of "library" from Native = Foreign["library", Native]
       val five: Int = library.abs(-5).call[Int]()
-      val twelve: Long = library.strlen(t"hello, world").call[Long]()
+      val twelve: Long = library.strlen("hello, world").call[Long]()
       ```
 
       What `call` becomes on the JVM, with `xenophile.native` on the classpath, and on Scala
@@ -654,13 +654,13 @@ entry .Native   the C ecosystem: a header's declarations as foreign types, calle
             import java.lang.foreign.*
 
             val five: Int =
-              ForeignLibrary.downcall(t"abs", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT))
+              ForeignLibrary.downcall("abs", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT))
               . invokeWithArguments(java.util.List.of(-5: Integer)).asInstanceOf[Int]
 
             val twelve: Long =
               val arena = Arena.ofConfined().nn
               try
-                ForeignLibrary.downcall(t"strlen", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS))
+                ForeignLibrary.downcall("strlen", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS))
                 . invokeWithArguments(java.util.List.of(arena.allocateFrom("hello, world"))).asInstanceOf[Long]
               finally arena.close()
       alternative Scala Native
@@ -744,8 +744,8 @@ entry .CHeader   the C header front end: its declaration model, parser, the `Dia
 
       val declared: List[CHeader.Declaration] = CHeader.Parser.parse(header)
       val projected: Map[Text, Map[Text, Prototype]] = CHeader.Dialect.parse(header)
-      projected(t"library").let(_(t"increment")).let(_.result)   // Foreign.Type.Named(t"int")
-      projected(t"Point").let(_(t"x"))                           // a field: parameters Unset
+      projected("library").let(_("increment")).let(_.result)   // Foreign.Type.Named("int")
+      projected("Point").let(_("x"))                           // a field: parameters Unset
       ```
 
       Preprocessor lines (`#include`, `#define`, include guards) and comments are skipped:
@@ -791,7 +791,7 @@ entry .CHeader   the C header front end: its declaration model, parser, the `Dia
         `parse` is total: a header which does not parse defines nothing, and the navigation
         macro reports _xenophile: the foreign type library is not defined_ from the empty
         result rather than surfacing the parse error. Run `CHeader.Parser.parse` to see it.
-    entry .library   `t"library"`: the synthetic foreign type which holds a header's top-level functions
+    entry .library   `"library"`: the synthetic foreign type which holds a header's top-level functions
         `Foreign["library", Native]` is the root every C function is called through.
     entry .parse   the projected definitions of a header: `library` plus one type per struct and union
   entry .Error   raised when a C header could not be read as declarations
@@ -865,9 +865,9 @@ entry .ForeignLibrary   loads native libraries and resolves C symbols, on the JV
       import soundness.*
 
       ForeignLibrary.register
-        ( t"/opt/homebrew/opt/openssl@3/lib/libcrypto.dylib",
-          t"libcrypto.so.3",
-          t"libcrypto.dylib" )
+        ( "/opt/homebrew/opt/openssl@3/lib/libcrypto.dylib",
+          "libcrypto.so.3",
+          "libcrypto.dylib" )
       ```
 
       Registration belongs in the initializer of the object which makes the calls, before any
@@ -885,9 +885,9 @@ entry .ForeignLibrary   loads native libraries and resolves C symbols, on the JV
       import soundness.*
 
       val arena = java.lang.foreign.Arena.global().nn
-      val libc = ForeignLibrary.system(t"long strlen(const char* s);")
+      val libc = ForeignLibrary.system("long strlen(const char* s);")
       val text = arena.allocateFrom("hello, world").nn
-      libc.handle(t"strlen").invokeWithArguments(text).nn.asInstanceOf[Long]   // 12L
+      libc.handle("strlen").invokeWithArguments(text).nn.asInstanceOf[Long]   // 12L
       ```
   refer xenophile.Native
   refer xenophile.PanamaInvoke
@@ -996,7 +996,7 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
       ```scala
       import soundness.*
 
-      val encoded: Js = summon[Text is Encodable in Js].encoded(t"hello")
+      val encoded: Js = summon[Text is Encodable in Js].encoded("hello")
       encoded.as[String]
       summon[U16 is Decodable in Js].decoded(Js(7.toShort))
       ```
@@ -1151,7 +1151,7 @@ entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the c
 
         def attempt[result](block: => result): Optional[result] =
           try block catch case error: Wasm.Error =>
-            val failure: Text = error.name   // t"not-permitted", t"dns-timeout", …
+            val failure: Text = error.name   // "not-permitted", "dns-timeout", …
             Unset
         ```
     entry #value   the WIT error value, untyped
@@ -1173,7 +1173,7 @@ entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the c
         import soundness.*
 
         val family: Wasm.Case of "ip-address-family" = Wasm.Case["ip-address-family"]("ipv4")
-        val method: Wasm.Case of "method" = Wasm.Case["method"](t"get")
+        val method: Wasm.Case of "method" = Wasm.Case["method"]("get")
         family.name
         ```
     refer xenophile.Wasm.Variant
@@ -1308,11 +1308,11 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
       ```scala
       import soundness.*
 
-      val pair = make[kotlin.Pair[Text, Text]](t"a", t"b")
+      val pair = make[kotlin.Pair[Text, Text]]("a", "b")
       val first: Text = pair.first
-      val regex = make[kotlin.text.Regex](t"[0-9]+")
-      val matched: Boolean = regex.matches(t"123")
-      val found: Optional[Facade over kotlin.text.MatchResult] = regex.find(t"a1b2", 0)
+      val regex = make[kotlin.text.Regex]("[0-9]+")
+      val matched: Boolean = regex.matches("123")
+      val found: Optional[Facade over kotlin.text.MatchResult] = regex.find("a1b2", 0)
       ```
 
       What the metadata contributes is exactly what a Java signature cannot say. A Kotlin
@@ -1321,7 +1321,7 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
       the `Optional`; a primitive, `Unit` or substituted type-parameter result passes through as
       itself; and any other Kotlin-typed result wraps as a further facade, so navigation
       continues. A property reads as a member (`regex.pattern`), a `var` property accepts
-      assignment through its setter (`parameter.name = t"y"`), and assigning to a `val` is a
+      assignment through its setter (`parameter.name = "y"`), and assigning to a `val` is a
       compile error. A `const` or `@JvmField` property is read as the bare field it compiles to.
 
       Arguments are adapted to the parameter Kotlin declares: a `Text` satisfies a `String` or
@@ -1330,8 +1330,8 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
       `Set` or `Map` (or a stdlib `Seq`) satisfies a `java.util.Collection`, `Set` or `Map`
       parameter through a constant-time `asJava` view; a Scala array satisfies a Java array
       parameter whose element type it is assignable to. Omitted trailing parameters which
-      declare Kotlin defaults fall back to them (`regex.find(t"a7b")`), and arguments may be
-      named (`regex.find(startIndex = 2, input = t"1a2b")`), in any order, with the missing
+      declare Kotlin defaults fall back to them (`regex.find("a7b")`), and arguments may be
+      named (`regex.find(startIndex = 2, input = "1a2b")`), in any order, with the missing
       positions again taking their defaults. Surplus arguments collect into a `vararg` tail.
 
       A Scala lambda satisfies a Kotlin function-type parameter, implementing the
@@ -1347,11 +1347,11 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
       ```scala
       import soundness.*
 
-      val regex = make[kotlin.text.Regex](t"[0-9]+")
+      val regex = make[kotlin.text.Regex]("[0-9]+")
       val replaced: Text =
-        regex.replace(t"a1b2", (m: Facade over kotlin.text.MatchResult) => t"<${m.value}>")
+        regex.replace("a1b2", (m: Facade over kotlin.text.MatchResult) => t"<${m.value}>")
 
-      val list = make[java.util.ArrayList[Text]](List(t"a", t"bb", t"ccc").stdlib)
+      val list = make[java.util.ArrayList[Text]](List("a", "bb", "ccc").stdlib)
       list.removeIf(text => text.length > 1)
       val size: Int = list.size()
       ```
@@ -1416,7 +1416,7 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
       A missing member, an unsatisfiable argument list or an ambiguous overload is a compile
       error quoting the member as Kotlin declares it.
   entry #applyDynamicNamed   calls a function with named (or mixed) arguments
-      `regex.find(startIndex = 2, input = t"1a2b")`: each named value is assigned to its
+      `regex.find(startIndex = 2, input = "1a2b")`: each named value is assigned to its
       declared parameter's position and positional values fill the earliest unassigned ones;
       a position left unfilled must declare a Kotlin default. An unknown parameter name is a
       compile error listing the declared names, and a missing one without a default names it.
@@ -1426,12 +1426,12 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
       overload the value fits exactly wins over one reached by a conversion. Assigning to a
       `val`, or to a name with no setter, is a compile error.
   entry #tuple   a data class's components as a Scala tuple
-      `make[kotlin.Pair[Text, Text]](t"a", t"b").tuple` is `(t"a", t"b")`: the `componentN`
+      `make[kotlin.Pair[Text, Text]]("a", "b").tuple` is `("a", "b")`: the `componentN`
       functions in order, each with its facade-refined type. A class declaring no components is
       a compile error.
   entry #scala   an explicit copy of a Kotlin or Java collection into the Soundness equivalent
       A `java.util.List` copies to a `List`, a `java.util.Set` to a `Set` and a `java.util.Map`
-      to a `Map`, with `String` elements reading as `Text` (`regex.split(t"a1b2").scala` is a
+      to a `Map`, with `String` elements reading as `Text` (`regex.split("a1b2").scala` is a
       `List[Text]`). The copy is explicit because a facade is otherwise a zero-cost view; a
       facade over any other type is a compile error.
   entry #apply   `facade(key)`: Kotlin's `operator fun get`
@@ -1441,7 +1441,7 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
       Reaches the class's `set` method, discarding its result.
 
 entry .make   constructs a Kotlin or Java class through its facade: `make[T](arguments)`
-    `make[kotlin.Pair[Text, Text]](t"a", t"b")` resolves the class on the compile classpath,
+    `make[kotlin.Pair[Text, Text]]("a", "b")` resolves the class on the compile classpath,
     chooses the constructor every argument satisfies — with the same adaptations a method call
     makes: `Text` for `String`, lambdas for function types and functional interfaces,
     collections through `asJava` views, numeric widening, in-scope `Conversion`s — and returns
@@ -1451,8 +1451,8 @@ entry .make   constructs a Kotlin or Java class through its facade: `make[T](arg
     ```scala
     import soundness.*
 
-    val regex = make[kotlin.text.Regex](t"[0-9]+")
-    val relaxed = make[kotlin.text.Regex](t"[a-z]+", enumEntry[kotlin.text.RegexOption]("IGNORE_CASE"))
+    val regex = make[kotlin.text.Regex]("[0-9]+")
+    val relaxed = make[kotlin.text.Regex]("[a-z]+", enumEntry[kotlin.text.RegexOption]("IGNORE_CASE"))
     val thread = make[java.lang.Thread](() => ())
     ```
 
@@ -1463,7 +1463,7 @@ entry .make   constructs a Kotlin or Java class through its facade: `make[T](arg
     untyped lambda passed to one of them infers its parameter types.
 
 entry .companion   the facade of a Kotlin class's companion object: `companion[T]`
-    `companion[kotlin.text.Regex].escape(t"a.b")` reaches the members of `Regex.Companion`
+    `companion[kotlin.text.Regex].escape("a.b")` reaches the members of `Regex.Companion`
     through its static field. The class must declare a companion object — a class without one
     is a compile error, _xenophile: kotlin.Pair has no companion object_ — and the companion's
     members resolve from its own metadata, so a member of a value class (whose JVM names are
@@ -1585,7 +1585,7 @@ entry .Kotlin   the Kotlin/JVM ecosystem: Scala types mapped to Kotlin's, resolv
         returns an empty `Map` and `#resolve` does the work.
     entry .resolves   `true`: the dialect answers `resolve` on demand, per type name
     entry .resolve   the members of a Kotlin or Java class by its fully-qualified name, or `Unset` if none is loadable
-        `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` is a `Map` from member name to
+        `Kotlin.Dialect.resolve("kotlin.text.Regex")` is a `Map` from member name to
         `Prototype` (the first declaration wins where a name is overloaded), or `Unset` when no
         class of that name is on the compile classpath.
     entry .JvmMember   a member's JVM-level identity: owner, name, descriptor, kind and defaults
@@ -1653,7 +1653,7 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
 
       val play: Foreign of "Play" from Typescript = Foreign["Play", Typescript]
       val scene: Foreign of "Scene" from Typescript = play.scene
-      val greeting: Foreign of "string" from Typescript = play.greet(t"hello")
+      val greeting: Foreign of "string" from Typescript = play.greet("hello")
       val tags: Foreign of ("Array" over "string") from Typescript = play.tags
       val tag: Foreign of "string" from Typescript = tags(0)
       val nickname: Foreign of ("string" | "undefined") from Typescript = play.nickname
@@ -1733,13 +1733,13 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
         import strategies.throwUnsafely
 
         val declarations: List[Typescript.Declaration] =
-          Typescript.Parser.parse(t"interface Box<T> { value: T; }\ntype Id = string | number;")
+          Typescript.Parser.parse("interface Box<T> { value: T; }\ntype Id = string | number;")
 
-        declarations.map(_.key)   // List(t"Box", t"Id")
+        declarations.map(_.key)   // List("Box", "Id")
         ```
     entry .Scope   a declaration's namespace path, outermost first, as a `List[Text]`
         `declare namespace a { namespace b { interface X {} } }` gives `X` the scope
-        `List(t"a", t"b")`. Two declarations of one name in different namespaces are different
+        `List("a", "b")`. Two declarations of one name in different namespaces are different
         contracts, so the scope is part of every `key`.
     entry .qualify   an extension on a `Scope`: a name qualified by the scope, `a.b.X`
         The empty scope leaves the name as it is.
@@ -1820,8 +1820,8 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
         import soundness.*
 
         val reason: Optional[Typescript.Error.Reason] =
-          capture[Typescript.Error](Typescript.Parser.parse(t"type T<A> = A extends string ? number : boolean;")).reason
-        // Typescript.Error.Reason.Unsupported(t"a conditional type")
+          capture[Typescript.Error](Typescript.Parser.parse("type T<A> = A extends string ? number : boolean;")).reason
+        // Typescript.Error.Reason.Unsupported("a conditional type")
         ```
     entry .Reason   why the source could not be read: `Syntax`, `Unsupported` or `Duplicate`
         Each case carries its error sub-number:
@@ -1855,8 +1855,8 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
         import soundness.*
         import strategies.throwUnsafely
 
-        val source = t"export interface A { x: number; f(x: number): string; f(x: string): number; }"
-        Typescript.Parser.parse(source).bind(_.declaredMembers).map(_.selector)   // List(t"x", t"f")
+        val source = "export interface A { x: number; f(x: number): string; f(x: string): number; }"
+        Typescript.Parser.parse(source).bind(_.declaredMembers).map(_.selector)   // List("x", "f")
         ```
 
         The parser needs a `Tactic[Typescript.Error]` in scope: `strategies.throwUnsafely`, or
@@ -1896,8 +1896,8 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
         ```scala
         import soundness.*
 
-        val members = Typescript.Dialect.parse(t"interface A { x: number; }\ninterface B extends A { y: number; }")
-        members.at(t"B").let(_.keys)   // x and y
+        val members = Typescript.Dialect.parse("interface A { x: number; }\ninterface B extends A { y: number; }")
+        members.at("B").let(_.keys)   // x and y
         ```
 
         `parse` is total: a source that does not parse defines nothing (an empty `Map`) rather
@@ -2061,8 +2061,8 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
         import soundness.*
         import strategies.throwUnsafely
 
-        val source = t"interface Circle : Shape { readonly attribute double radius; };"
-        WebIdl.Parser.parse(source).map(_.named)   // List(t"Circle")
+        val source = "interface Circle : Shape { readonly attribute double radius; };"
+        WebIdl.Parser.parse(source).map(_.named)   // List("Circle")
         ```
 
         The parser needs a `Tactic[WebIdl.Error]` in scope: `strategies.throwUnsafely`, or
@@ -2092,8 +2092,8 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
         ```scala
         import soundness.*
 
-        val source = t"interface Shape { readonly attribute octet sides; };\ninterface Circle : Shape { readonly attribute double radius; };"
-        WebIdl.Dialect.parse(source).at(t"Circle").let(_.keys)   // sides and radius
+        val source = "interface Shape { readonly attribute octet sides; };\ninterface Circle : Shape { readonly attribute double radius; };"
+        WebIdl.Dialect.parse(source).at("Circle").let(_.keys)   // sides and radius
         ```
 
         `parse` is total: a fragment that does not parse defines nothing (an empty `Map`)
@@ -2129,7 +2129,7 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
             val api: Foreign of "api" from Wit = Foreign["api", Wit]
 
             // greet: func(name: string) -> string;
-            val greeting: Foreign of "string" from Wit = api.greet(t"hi")
+            val greeting: Foreign of "string" from Wit = api.greet("hi")
       frame
         label A record's field keeps its sized type
         code
@@ -2162,7 +2162,7 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
 
             // tags: func() -> list<string>;    lookup: func(key: string) -> option<string>;
             val tags: Foreign of ("list" over "string") from Wit = api.tags()
-            val found: Foreign of ("string" | "none") from Wit = api.lookup(t"k")
+            val found: Foreign of ("string" | "none") from Wit = api.lookup("k")
       ##
       ```
 
@@ -2311,8 +2311,8 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
         import soundness.*
         import strategies.throwUnsafely
 
-        val source = t"package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
-        Wit.Parser.parse(source).map(_.packageName)   // List(t"wasi:random")
+        val source = "package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
+        Wit.Parser.parse(source).map(_.packageName)   // List("wasi:random")
         ```
 
         The parser needs a `Tactic[Wit.Error]` in scope: `strategies.throwUnsafely`, or
@@ -2342,9 +2342,9 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
         ```scala
         import soundness.*
 
-        val wit = t"package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
-        Wit.Dialect.parse(wit).at(t"random").let(_.at(t"get-random-u64")).let(_.module)
-        // t"wasi:random/random@0.2.0"
+        val wit = "package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
+        Wit.Dialect.parse(wit).at("random").let(_.at("get-random-u64")).let(_.module)
+        // "wasi:random/random@0.2.0"
         ```
 
         `parse` is total: a source that does not parse defines nothing (an empty `Map`) rather
@@ -2375,8 +2375,8 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
             export wasi:http/incoming-handler@0.2.0;
           }"""
 
-        Wit.Dialect.worlds(source).at(t"service").let(_.imports)
-        // List(t"wasi:io/streams@0.2.0", t"test:demo/helper@1.0.0")
+        Wit.Dialect.worlds(source).at("service").let(_.imports)
+        // List("wasi:io/streams@0.2.0", "test:demo/helper@1.0.0")
         ```
     entry .World   a world's name, imports and exports, as Component Model interface ids
       detail

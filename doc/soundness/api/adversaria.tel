@@ -145,10 +145,10 @@ entry .Annotated   a typeclass whose instances hold the static annotations on a 
 
         case class Person(name: Text, @ident email: Text)
 
-        val person = Person(t"Romeo", t"romeo@example.com")
+        val person = Person("Romeo", "romeo@example.com")
         summon[Person is Annotated by ident].field                                   // "email"
-        summon[Person is Annotated by ident].lens(person)                            // t"romeo@example.com"
-        summon[Person is Annotated by ident].lens.update(person, t"montague@example.com")
+        summon[Person is Annotated by ident].lens(person)                            // "romeo@example.com"
+        summon[Person is Annotated by ident].lens.update(person, "montague@example.com")
         ```
 
         If several fields carry the annotation, the instance is only an `Annotated.Fields`,
@@ -207,9 +207,9 @@ entry .Dereferenceable   a typeclass for reaching a record's fields by name, as 
       val letters = Letters(1, 2, 3)
       val fields = summon[Letters is Dereferenceable to Int]
 
-      fields.names(letters)                 // List(t"alpha", t"beta", t"gamma")
-      fields.select(letters, t"beta")       // 2
-      fields.update(letters, t"beta", 20)   // Letters(1, 20, 3)
+      fields.names(letters)                 // List("alpha", "beta", "gamma")
+      fields.select(letters, "beta")       // 2
+      fields.update(letters, "beta", 20)   // Letters(1, 20, 3)
       ```
 
       Reading covers every field member of the right type, including an object's `val`s.
@@ -233,7 +233,7 @@ entry .Dereferenceable   a typeclass for reaching a record's fields by name, as 
       `update(entity, name, value)` is `lens(name)` applied, so it is `Unset` in the same
       cases as `#lens`.
   entry #modify   a copy of the record with a function applied to the field named, or `Unset`
-      `modify(entity, name)(lambda)`: `fields.modify(letters, t"gamma")(_*10)`. `Unset` in
+      `modify(entity, name)(lambda)`: `fields.modify(letters, "gamma")(_*10)`. `Unset` in
       the same cases as `#lens`.
   entry #members   every such field, as a map from its name to its value
       ```scala
@@ -241,8 +241,8 @@ entry .Dereferenceable   a typeclass for reaching a record's fields by name, as 
 
       case class Play(title: Text, year: Long)
 
-      summon[Play is Dereferenceable to Any].members(Play(t"Hamlet", 1603L))
-      // Map(t"title" -> t"Hamlet", t"year" -> 1603L)
+      summon[Play is Dereferenceable to Any].members(Play("Hamlet", 1603L))
+      // Map("title" -> "Hamlet", "year" -> 1603L)
       ```
 
 entry .membersOfType   the values of every field of a record which have the type asked for
@@ -255,7 +255,7 @@ entry .membersOfType   the values of every field of a record which have the type
 
     object Settings:
       val width: Int = 80
-      val name: Text = t"main"
+      val name: Text = "main"
       val height: Int = 24
 
     Settings.membersOfType[Int]   // List(80, 24)
@@ -273,8 +273,8 @@ entry .fieldAnnotations   the annotations of one type on each field of a type, o
 
     case class Tagged(@marker(1) bare: Int, @marker[Text](2) specific: Int, plain: Int)
 
-    fieldAnnotations[Tagged, marker[Any]]    // Map(t"bare" -> Set(marker(1)))
-    fieldAnnotations[Tagged, marker[Text]]   // Map(t"specific" -> Set(marker[Text](2)))
+    fieldAnnotations[Tagged, marker[Any]]    // Map("bare" -> Set(marker(1)))
+    fieldAnnotations[Tagged, marker[Text]]   // Map("specific" -> Set(marker[Text](2)))
     ```
 
     A bare annotation infers its type argument as `Any`, so a `marker[Any]` query sees it and
@@ -289,11 +289,11 @@ entry .subtypeAnnotations   the annotations of one type on each variant of a sea
     import soundness.*
 
     sealed trait Decision
-    @name[Json](t"yes") case object Accept extends Decision
-    @name(t"no") case object Reject extends Decision
+    @name[Json]("yes") case object Accept extends Decision
+    @name("no") case object Reject extends Decision
     case object Defer extends Decision
 
-    subtypeAnnotations[Decision, name[Json]]   // Map(t"Accept" -> Set(name[Json](t"yes")))
+    subtypeAnnotations[Decision, name[Json]]   // Map("Accept" -> Set(name[Json]("yes")))
     ```
 
 entry .relabelling   the serialized names of a type's fields for one format, from its `@name` annotations
@@ -303,7 +303,7 @@ entry .relabelling   the serialized names of a type's fields for one format, fro
     derivation reads it, so one annotation serves JSON, XML, YAML and the rest alike.
 
     ```scala
-    case class Record(@name[Json](t"first_name") firstName: Text, @name(t"yob") year: Int)
+    case class Record(@name[Json]("first_name") firstName: Text, @name("yob") year: Int)
     ```
 
     Under JSON the JSON-specific rename and the bare one both apply; under XML, only the bare
@@ -312,10 +312,10 @@ entry .relabelling   the serialized names of a type's fields for one format, fro
     ```scala fuel
     alternative JSON
       code
-          relabelling[Record, Json]   // Map(t"firstName" -> t"first_name", t"year" -> t"yob")
+          relabelling[Record, Json]   // Map("firstName" -> "first_name", "year" -> "yob")
     alternative XML
       code
-          relabelling[Record, Xml]    // Map(t"year" -> t"yob")
+          relabelling[Record, Xml]    // Map("year" -> "yob")
     ##
     ```
 
@@ -328,11 +328,11 @@ entry .variantRelabelling   the serialized names of a sum type's variants for on
     import soundness.*
 
     sealed trait Decision
-    @name[Json](t"yes") case object Accept extends Decision
-    @name(t"no") case object Reject extends Decision
+    @name[Json]("yes") case object Accept extends Decision
+    @name("no") case object Reject extends Decision
     case object Defer extends Decision
 
-    variantRelabelling[Decision, Json]   // Map(t"Accept" -> t"yes", t"Reject" -> t"no")
+    variantRelabelling[Decision, Json]   // Map("Accept" -> "yes", "Reject" -> "no")
     ```
 
 entry .annotatedFields   the names of the fields of a type which carry one annotation
@@ -348,7 +348,7 @@ entry .annotatedFields   the names of the fields of a type which carry one annot
 
     case class Book(title: Text, @Xml.attribute isbn: Text)
 
-    annotatedFields[Book, Xml.attribute]   // Set(t"isbn")
+    annotatedFields[Book, Xml.attribute]   // Set("isbn")
     ```
 
 entry .typeAnnotation   the annotation of one type on a type itself, if it has one
@@ -360,15 +360,15 @@ entry .typeAnnotation   the annotation of one type on a type itself, if it has o
     import soundness.*
     import adversaria.typeAnnotation
 
-    @Xml.xmlns(t"urn:example") case class Order(id: Int)
+    @Xml.xmlns("urn:example") case class Order(id: Int)
 
-    typeAnnotation[Order, Xml.xmlns].let(_.uri)   // t"urn:example"
+    typeAnnotation[Order, Xml.xmlns].let(_.uri)   // "urn:example"
     ```
 
 entry .name   `@name(t"…")`: renames a field or variant in serialization, for every format or for one
   detail
-      A static annotation. `@name(t"first_name")` (inferred as `name[Any]`) renames the field
-      or variant in every serialization format; `@name[Json](t"first_name")` only in JSON.
+      A static annotation. `@name("first_name")` (inferred as `name[Any]`) renames the field
+      or variant in every serialization format; `@name[Json]("first_name")` only in JSON.
       Several `@name`s with different formats may sit on one field, and a format-specific one
       overrides the bare one for its format. Derivations read them through `relabelling` and
       `variantRelabelling`.
@@ -376,7 +376,7 @@ entry .name   `@name(t"…")`: renames a field or variant in serialization, for 
       ```scala
       import soundness.*
 
-      case class Book(@name[Xml](t"Title") title: Text, @name(t"pub") published: Int)
+      case class Book(@name[Xml]("Title") title: Text, @name("pub") published: Int)
       ```
   entry #name   the name the field or variant takes in serialization
 

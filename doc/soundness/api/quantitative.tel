@@ -25,8 +25,8 @@ detail
     val duration = 2*Second                // Quantity[Seconds[1]]
     val speed = distance/duration          // Quantity[Metres[1] & Seconds[-1]]
     val mixed = 2*Metre + 2*Foot           // 2.61 m: the foot is converted to meters
-    speed.show                             // t"2.50 m·s¯¹"
-    speed.dimension                        // t"velocity"
+    speed.show                             // "2.50 m·s¯¹"
+    speed.dimension                        // "velocity"
     distance + duration                    // does not compile
     ```
 
@@ -93,9 +93,9 @@ entry .Quantity   a number with its units in its type: an opaque `Double` with c
       given Decimalizer = Decimalizer(3)
 
       val area: Quantity[Metres[2]] = 2*Metre*3*Foot      // 1.83 m²: the foot converts
-      (area/(2*Metre)).show                               // t"0.914 m"
-      area.dimension                                      // t"area"
-      area.units                                          // Map(t"m" -> 2)
+      (area/(2*Metre)).show                               // "0.914 m"
+      area.dimension                                      // "area"
+      area.units                                          // Map("m" -> 2)
       (3*Metre).convert[Feet]                             // 9.84 ft
       (20*Metre*Second)/(Metre*Second)                    // 20.0: a Double, the units cancel
       ```
@@ -108,20 +108,20 @@ entry .Quantity   a number with its units in its type: an opaque `Double` with c
         label A distance
         code
             val distance = 100*Metre            // Quantity[Metres[1]]
-            distance.dimension                  // t"distance"
+            distance.dimension                  // "distance"
       frame
         label Divided by a time: a velocity
         code
             val distance = 100*Metre
             val velocity = distance/(9.58*Second)    // Quantity[Metres[1] & Seconds[-1]]
-            velocity.dimension                       // t"velocity"
+            velocity.dimension                       // "velocity"
       frame
         label Divided by a time again: an acceleration
         code
             val distance = 100*Metre
             val velocity = distance/(9.58*Second)
             val acceleration = velocity/(2*Second)   // Quantity[Metres[1] & Seconds[-2]]
-            acceleration.dimension                   // t"acceleration"
+            acceleration.dimension                   // "acceleration"
       frame
         label Multiplied by a mass: a force
         code
@@ -129,8 +129,8 @@ entry .Quantity   a number with its units in its type: an opaque `Double` with c
             val velocity = distance/(9.58*Second)
             val acceleration = velocity/(2*Second)
             val force = 80*Kilo(Gram)*acceleration   // Quantity[Kilograms[1] & Metres[1] & Seconds[-2]]
-            force.dimension                          // t"force"
-            force.show                               // t"418 N"
+            force.dimension                          // "force"
+            force.show                               // "418 N"
       frame
         label And a sum of two dimensions does not compile
         code
@@ -197,7 +197,7 @@ entry .MetricUnit   a unit value the metric prefixes apply to: `Kilo(Metre)`, `M
     sealed trait Information extends Dimension
     sealed trait Bits[power <: Nat] extends Units[power, Information]
     val Bit: MetricUnit[Bits[1]] = MetricUnit(1.0)
-    given Designation[Bits[1]] = () => t"bit"
+    given Designation[Bits[1]] = () => "bit"
 
     5000*Kilo(Bit)
     ```
@@ -224,13 +224,13 @@ entry .Temperature   an absolute temperature, measured from absolute zero, shown
 
       locally:
         import temperatureScales.celsiusScale
-        Fahrenheit(100).show                          // t"37.8 °C"
+        Fahrenheit(100).show                          // "37.8 °C"
 
       locally:
         import temperatureScales.fahrenheitScale
-        (zero[Temperature] + 300*Kelvin).show         // t"80.3 °F"
+        (zero[Temperature] + 300*Kelvin).show         // "80.3 °F"
 
-      (Fahrenheit(100) - zero[Temperature]).convert[Rankines].show   // t"560 °R"
+      (Fahrenheit(100) - zero[Temperature]).convert[Rankines].show   // "560 °R"
       ```
 
       A `Temperature` adds and subtracts a `Quantity[Kelvins[1]]` or a `Quantity[Rankines[1]]`
@@ -273,7 +273,7 @@ entry .Units   one unit raised to a power, `Units[power, dimension]`: `Metres[1]
       trait Flops[power <: Nat] extends Units[power, CpuPerformance]
 
       val Flop: MetricUnit[Flops[1]] = MetricUnit(1)
-      given Designation[Flops[1]] = () => t"FLOPS"
+      given Designation[Flops[1]] = () => "FLOPS"
 
       Mega(Flop)*Second   // Quantity[Flops[1] & Seconds[1]]
       ```
@@ -368,7 +368,7 @@ entry .Ratio   the conversion rate between two units of one dimension, as a sing
 
     sealed trait Cubits[power <: Nat] extends Units[power, Distance]
     val Cubit: Quantity[Cubits[1]] = Quantity(1.0)
-    given Designation[Cubits[1]] = () => t"cbt"
+    given Designation[Cubits[1]] = () => "cbt"
     inline given Ratio[Metres[1] & Cubits[-1], 0.4572] = !!
 
     2*Cubit + Metre   // 1.91 m
@@ -385,7 +385,7 @@ entry .Designation   the symbol a unit renders with: `m`, `kg`, `ft`
       ```scala
       import soundness.*
 
-      given Designation[Flops[1]] = () => t"FLOPS"
+      given Designation[Flops[1]] = () => "FLOPS"
       ```
   entry .metres   `m`
   entry .kilograms   `kg`: the symbol `g` with the `Kilo` prefix
@@ -405,7 +405,7 @@ entry .Redesignation   a single symbol for a whole derived measure: `J` for kg·
       with `Redesignation.joules` in scope, `(45*Joule).show` is `45.0 J` rather than
       `45.0 kg·m²·s¯²`. The lookup is by the exact measure, so a force in newtons shows as `N`
       and an energy as `J`, but a pressure (`Pascal`) still shows in base units. A derived
-      unit of your own takes one as `given Redesignation[Metres[2] & Seconds[-1]](t"St")`.
+      unit of your own takes one as `given Redesignation[Metres[2] & Seconds[-1]]("St")`.
   entry .joules   `J` for `Kilograms[1] & Metres[2] & Seconds[-2]`
   entry .newtons   `N` for `Kilograms[1] & Metres[1] & Seconds[-2]`
   entry #name   the symbol
@@ -726,21 +726,21 @@ entry .Prefixes   the metric prefixes `show` may scale a quantity to, as a given
       sealed trait Information extends Dimension
       sealed trait Bytes[power <: Nat] extends Units[power, Information]
       val Byte: MetricUnit[Bytes[1]] = MetricUnit(1.0)
-      given Designation[Bytes[1]] = () => t"B"
+      given Designation[Bytes[1]] = () => "B"
 
       locally:
         given Prefixes on Bytes[1] = Prefixes(List(Kilo, Mega, Giga, Tera))
-        (5000*Byte).show            // t"5.00 kB"
-        (1.5e9*Byte).show           // t"1.50 GB"
-        (500*Byte).show             // t"500 B"
+        (5000*Byte).show            // "5.00 kB"
+        (1.5e9*Byte).show           // "1.50 GB"
+        (500*Byte).show             // "500 B"
 
       locally:
         given Prefixes on Bytes[1] = Prefixes(List(Kibi, Mebi, Gibi))
-        (5_000_000*Byte).show       // t"4.77 MiB"
+        (5_000_000*Byte).show       // "4.77 MiB"
 
       locally:
         given Prefixes on Bytes[1] = Prefixes(List(Kilo, Mega), 0.1)
-        (100*Byte).show             // t"0.100 kB"
+        (100*Byte).show             // "0.100 kB"
       ```
 
       The prefix is chosen by the value's magnitude, so a negative value scales as its
@@ -790,22 +790,22 @@ entry .temperatureScales   the scale a `Temperature` shows on, each a given to i
         code
             locally:
               import temperatureScales.celsiusScale
-              Fahrenheit(100).show   // t"37.8 °C"
+              Fahrenheit(100).show   // "37.8 °C"
       alternative Fahrenheit
         code
             locally:
               import temperatureScales.fahrenheitScale
-              Fahrenheit(100).show   // t"100 °F"
+              Fahrenheit(100).show   // "100 °F"
       alternative Kelvin
         code
             locally:
               import temperatureScales.kelvinScale
-              Fahrenheit(100).show   // t"311 K"
+              Fahrenheit(100).show   // "311 K"
       alternative Rankine
         code
             locally:
               import temperatureScales.rankineScale
-              Fahrenheit(100).show   // t"560 °R"
+              Fahrenheit(100).show   // "560 °R"
       ##
       ```
   entry .kelvinScale   readings in kelvins, suffix `K`
@@ -1052,7 +1052,7 @@ entry .constants   the physical constants, as quantities with their units
       given Decimalizer = Decimalizer(3)
 
       val mass = 2*Kilo(Gram)
-      (mass*constants.SpeedOfLightInVacuum*constants.SpeedOfLightInVacuum).show   // t"1.80×10¹⁷ J"
+      (mass*constants.SpeedOfLightInVacuum*constants.SpeedOfLightInVacuum).show   // "1.80×10¹⁷ J"
       ```
   entry .SpeedOfLightInVacuum   c, 299792458 m·s⁻¹
   entry .MagneticConstant   μ₀, the vacuum permeability, 1.25663706127×10⁻⁶ N·A⁻²
@@ -1259,7 +1259,7 @@ entry .internal2   the trait of extension methods the `Quantity` companion inher
         multiples of 3 can have cube roots calculated_.
     entry #units   the symbol-to-power map behind a quantity, as `Map[Text, Int]`
         `quantity.units` on an instance is the `Map[Text, Int]` from symbol to power behind it,
-        `Map(t"m" -> 1, t"s" -> -2)`. A macro, resolved as the code compiles; the text form of
+        `Map("m" -> 1, "s" -> -2)`. A macro, resolved as the code compiles; the text form of
         a measure's units is `Quantity.units[units]`.
     entry #dimension   the physical name of a quantity's measure: `velocity`, `area`, `chemical potential`
         `quantity.dimension` on an instance is the `Text`, a compile error — _quantitative:
@@ -1270,9 +1270,9 @@ entry .internal2   the trait of extension methods the `Quantity` companion inher
         ```scala
         import soundness.*
 
-        Metre.dimension                                         // t"distance"
-        (Metre/Second).dimension                                // t"velocity"
-        (Foot*Foot*Kilo(Gram)/(Second*Second*Mole)).dimension   // t"chemical potential"
+        Metre.dimension                                         // "distance"
+        (Metre/Second).dimension                                // "velocity"
+        (Foot*Foot*Kilo(Gram)/(Second*Second*Mole)).dimension   // "chemical potential"
         ```
 
 entry .protointernal   the compiletime unit algebra behind every quantity operation

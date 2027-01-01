@@ -1,0 +1,225 @@
+jiku 2 release
+
+@ 0 1 0 1d8ea7af46f9e199071ea0e07b51d961
++     `Subcommand` is an extractor matched against an argument, a `Flag[Int]("jobs")` reads an
+
+@ 0 1 0 1321d62978713c880d4a931791c4ae29
++     val Build = Subcommand("build", e"compile the project")
+
+@ 0 1 0 10d0d2ddd9a71910015401a973eb6ac4
++           val jobs: Optional[Int] = Flag[Int]("jobs", aliases = List('j'))()
+
+@ 0 1 0 1190e056a655f1590ba14ecb4bdec7db
++               Out.println("Hello, world!")
+
+@ 0 1 0 02efc6ff9d734d051c1132f80c61665f
++                 Out.println("Hello, world!")
+
+@ 0 1 0 0a764f1f217cf51e0790cb37c8a99324
++           Out.println("Hello, world!")
+
+@ 0 1 0 08bb5597cb673cc01e6b7e5b71ed521f
++       `Environment[Text]("HOME")`, path resolution and printing need no further givens; and
+
+@ 0 1 0 06a3b03993f4e7350f52044217f59c72
++         cli.environment.variable("HOME")
+
+@ 0 2 0 11770936c35fe631031cf85fb997ca05
++       Cli.arguments(List("build", "--jobs", "4")).map(_())
++       Cli.arguments(List("build", "--j"), focus = 1).map(_.cursor)
+
+@ 0 1 0 190dd21be9647527191f67482320f9e3
++           ( Cli.arguments(List("--port", "3")),
+
+@ 0 1 0 0131335eb1a929150c042e92861410fd
++             Login("tester", Unset) )
+
+@ 0 1 0 1fee03e6ccf9f73112d2cbc1d4d71392
++       effectful(Flag[Int]("port").value)
+
+@ 0 1 0 0acdc9680488fec4178165d7b3f826b5
++         val verbose = Switch("verbose", aliases = List('v'))()
+
+@ 0 1 0 0f50f363425af8930da59458a8f1dc18
++           if verbose.present then Out.println("verbose")
+
+@ 0 1 0 040ff15ab43ab94a1ad3322917c9d7c6
++       `Argument.unapply` extracts the applied text, so `case Argument("--") => …` matches
+
+@ 0 1 0 1f9108ec7fc2a5f01709df2e69f5eff6
++       val args: List[Argument] = Cli.arguments(List("build", "--jobs=4"))
+
+@ 0 1 0 117200c2aac680131376a61d784b607c
++         argument.suggest(Suggestion("debug") :: Suggestion("release") :: prior)
+
+@ 0 3 0 15a2e6f6f635293205c64c8b103a2009
++       val Run = Subcommand("run")
++       val FailFast = Switch("fail-fast")
++       val Limit = Flag[Optional[Int]]("limit")
+
+@ 0 1 0 02c79688e708d2d4193315ea7d3a80f1
++         interpreters.posixInterpreter.interpret(Cli.arguments(List("--tag", "a", "--tag", "b")))
+
+@ 0 2 0 00cd3913ff28602717c1c7ed6a9d6fe5
++       commandline.locate(Flag("tag", repeatable = true)).let(_.map(_()))
++       commandline.at(Flag("tag"))
+
+@ 0 2 0 0bc736501eaba1850faeff4cfe20b15d
++       val admin = CommandGroup("Admin commands", "Commands for user administration.")
++       val UserAdd = Subcommand("useradd", e"add a user account", group = admin)
+
+@ 0 1 0 1e89eefa630d35710d7e9b0f075a8ad1
++         (_, _) => List(Suggestion("debug"), Suggestion("release"))
+
+@ 0 1 0 120d7dac8186894710bb29d6faef697a
++       `Flag[Int]("jobs", aliases = List('j'))` declares a flag; applying it reads the flag
+
+@ 5 1 0 04597c6b718d1c82110ff8bbddf32ea7
++                 val verbose = Switch("verbose", aliases = List('v'))()
+
+@ 5 2 0 1b8ecc57e30437c00b95352786f7bca2
++                 val verbose = Switch("verbose", aliases = List('v'))()
++                 val level = if verbose.present then Flag[Int]("level")() else Unset
+
+@ 0 3 0 10d667550e517e841dd28f85a9d489fa
++                 val verbose = Switch("verbose", aliases = List('v'))()
++                 val level = if verbose.present then Flag[Int]("level")() else Unset
++                 val home = Flag[Text]("home", description = "the home directory").require()
+
+@ 0 1 0 0d7eb023d77952021a4ca1df1f6c0793
++   entry .apply   declares a flag: `Flag[Int]("jobs", repeatable, aliases, description, secret, variadic)`
+
+@ 0 3 0 12d17d4f0b9f3a070279a61514e812ca
++       val jobs: Flag of Int = Flag[Int]("jobs", aliases = List('j'), description = "parallel jobs")
++       val tags: Flag of List[Text] = Flag[List[Text]]("tag", repeatable = true)
++       val port: Flag of Optional[Int] = Flag[Optional[Int]]("port")
+
+@ 0 1 0 105ae498fd192ae31bdf8280aa7e94bb
++       The `List[Text]` topic reads `--tag a --tag b` as `List("a", "b")`; the
+
+@ 0 1 0 1df4f95ebdab6524028867d104020c9d
++       val verbose: Flag of Unit = Switch("verbose", aliases = List('v'), description = "print detail")
+
+@ 0 1 0 0e1f114160fc5f7808497dce6a1a0aed
++       given prefix: Configurator.Prefix = Configurator.Prefix("myapp")
+
+@ 0 2 0 17926058c56e23bc14378dc940410310
++       val LogLevel = Setting[Text]("logLevel", description = "logging verbosity")
++       val Home = Setting[Text]("home", variable = "MYAPP_HOME")
+
+@ 0 1 0 14f9dfb25c73f17e17c895b3535dba79
++       def level(using Cli): Text = LogLevel().or("info")
+
+@ 0 1 0 02da056225be22800102d6049db8b88e
++   entry .apply   declares a setting: `Setting[Int]("port", description, aliases, variable, secret)`
+
+@ 0 2 0 0503e25d8e9faefc1e48c1921041c328
++       val Build = Subcommand("build", e"compile the project")
++       val Test = Subcommand("test", e"run the tests")
+
+@ 0 3 0 02f801bf10af688e0029e5946e51f94f
++           case Build() :: _ => Out.println("building");  Exit.Ok
++           case Test() :: _  => Out.println("testing");   Exit.Ok
++           case _            => Out.println("unknown command"); Exit.Fail(1)
+
+@ 0 2 0 13534e233d5031ae16877c749fb16252
++       object CannotConnect extends Status(1, "the server could not be reached")
++       object BadConfig extends Status(2, "the configuration file was invalid")
+
+@ 0 1 0 074341edcaab98e1173683b985cd4a6c
++         val jobs: Prospective[Int] = Flag[Int]("jobs")()
+
+@ 0 2 0 00b4c0bfe126ed890099dd78b326b2a4
++         val home: Requisite[Text] = Flag[Text]("home").require()
++         val jobs: Requisite[Int] = Flag[Int]("jobs").validate()
+
+@ 0 2 0 132a3d2916bcf15c0cc74bc12b381bbc
++       `Flag[List[Text]]("tag", repeatable = true)()` reads `--tag a --tag b` as `List("a",
++       "b")`; one malformed operand makes the whole `Unset`. As pure as its element's
+
+@ 0 1 0 0fd0081ac8fe40ad039b777631615126
++       val args: List[Argument] = Cli.arguments(List("-abc", "x"))
+
+@ 0 1 0 1c2f9978a86d706b152653759acc907d
++       daemon's launcher may supply the id. Tests construct one directly, `Login("tester",
+
+@ 0 2 0 12d3d7b282306a3e15da04d0d2f6ab06
++       UserId("501").unix
++       UserId("S-1-5-21-1").sid
+
+@ 0 2 0 0d09de7d189aab9a07d7cdccf43389ab
++       Suggestion("release", "an optimized build")
++       Suggestion("src/", incomplete = true)
+
+@ 0 4 0 17d891988e489cb60eea1b52a2fda89f
++           ( "mytool",
++             "a build tool",
++             List(Help.Param("--verbose", List("-v"), "print detail", false, global = true)),
++             List(Help("build", "compile the project", Nil, Nil)) )
+
+@ 0 1 0 0f6677f8b193694e0a88a4ec873db120
++       help.local(List("build")).let(_.teletype(80))
+
+@ 0 1 0 0aff2e8d809322bc005108c26a6f0805
++       `help.local(List("distribution", "ubuntu"))` selects that node, names it by the full
+
+@ 0 1 0 16170e95ccf7d0200697080740f410ae
++       Completions.script(Shell.Zsh, "mytool")
+
+@ 4 1 0 00644311813b3a5303c327b71fe1c909
++       val Build = Subcommand("build", e"compile the project")
+
+@ 0 1 0 13670c781a260ac3031c72d774f4efeb
++             val jobs = Flag[Int]("jobs", aliases = List('j'))()
+
+@ 2 1 0 1acbcb75fbc96d7d0bdbe1c65a4e8dc6
++       val Build = Subcommand("build", e"compile the project")
+
+@ 0 1 0 14bb7e5d4f35a80e118b91b7d5dea994
++         Flag("verbose", description = "verbose output")()
+
+@ 0 1 0 0d62f3217bfe4ff71b7dfbda54467b3d
++             Flag[Int]("jobs", description = "parallel jobs")()
+
+@ 0 1 0 030d895b2b5fe7a01124d6dbe430eae1
++         helpTree("mytool", summon[Environment], summon[WorkingDirectory], summon[Stdio], Login("me", Unset))(app)
+
+@ 0 1 0 1c5a66d65e35ef3f0dd3456bfd789fd5
++     def file(using Cli): Boolean = Flag[Path on Local]("file").present
+
+@ 0 2 0 03cd65e5c6b006b318f91aa6f5b47d57
++       val help: Help = Help("mytool", "a build tool", Nil, List(Help("build", "compile", Nil, Nil)))
++       help.roff(using Manpages.Manual(authors = List("William Shakespeare"))).serialize
+
+@ 0 1 0 003bd173824c4137035914da32fab2e0
++       val help: Help = Help("mytool", "a build tool", Nil, Nil)
+
+@ 0 4 0 0609f5fa2f557ac6169495b2b7546395
++           ( prose       = "mytool builds the project.",
++             examples    = List(Manpages.Manual.Example("build with four jobs", "mytool build --jobs 4")),
++             environment = List(Manpages.Manual.EnvironmentVariable("MYTOOL_HOME", "the home directory")),
++             seeAlso     = List(Manpages.Manual.Reference("make")) )
+
+@ 2 1 0 12bd936e577353e3076854156cf8588f
++       val Build = Subcommand("build", e"compile the project")
+
+@ 0 1 0 1e88a1614314a79213cdeac14967404b
++         Enclave("mytool").dispatch:
+
+@ 0 1 0 050c47311edb16b90e7d262b8e343207
++               "finished"
+
+@ 0 1 0 073cc3ae0c4bda3918a311d8c9950129
++             Shell.Zsh.pane()(Pane.completions(""))
+
+@ 0 1 0 197b6b4607eaa90d1f1df3049cccef1d
++         Shell.Bash.pane()(Pane.completions("build "))
+
+@ 0 1 0 13bfbaec48712d671bdd33da2fcc13f0
++       `Pane.completions("distribution ")` with a bash pane and the test's tool returns the
+
+@ 0 1 0 17c147346ce5586308fd3123fef03337
++         `screenshot.currentLine(_ => "^")` is what `Pane.progress` reads.
+
+@ 0 1 0 13cded583e94b36e1745e0becfefaa11
++         Shell.Fish.pane(width = 120)(Pane.completions("build "))

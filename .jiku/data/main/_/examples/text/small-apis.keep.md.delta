@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 12ebda429d0ad1051f4dfc9b4a9e5810
++       val kept = "KINGlear".keep(4)
+
+@ 0 1 0 1ce007e843fe31b31c4561b50c8d2e6a
++       val kept = "KINGlear".keep(4, Rtl)
+
+@ 0 1 0 01867c935939216a0698dd7c5b6d6e19
++       val kept = "KINGlear".keep(_.isUpper)

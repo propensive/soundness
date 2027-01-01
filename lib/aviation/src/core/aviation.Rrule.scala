@@ -98,10 +98,10 @@ object Rrule:
   // A `Sequence`, not a `List`: `code` reads it positionally, which `Sequence` does in O(1) and
   // without a dysasymptotic acknowledgement; `weekdayOf` searches the same value for the inverse.
   private val weekdayCodes: Sequence[Text] =
-    Sequence(t"MO", t"TU", t"WE", t"TH", t"FR", t"SA", t"SU")
+    Sequence("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 
   // The fallback is unreachable: `Weekday` has exactly the seven ordinals indexed here.
-  private def code(weekday: Weekday): Text = weekdayCodes.at(weekday.ordinal.z).or(t"MO")
+  private def code(weekday: Weekday): Text = weekdayCodes.at(weekday.ordinal.z).or("MO")
 
   private def renderDay(entry: WeekdayOrdinal): Text =
     entry.ordinal.lay(code(entry.weekday)): ordinal => t"$ordinal${code(entry.weekday)}"
@@ -119,18 +119,18 @@ object Rrule:
         part(rule.interval != 1, t"INTERVAL=${rule.interval}") +
         partOf(rule.count) { count => t"COUNT=$count" } +
         partOf(rule.until) { until => t"UNTIL=${render(until)}" } +
-        part(!rule.byMonth.nil, t"BYMONTH=${rule.byMonth.map(_.numerical.show).join(t",")}") +
-        part(!rule.byWeekNo.nil, t"BYWEEKNO=${rule.byWeekNo.map(_.show).join(t",")}") +
-        part(!rule.byYearDay.nil, t"BYYEARDAY=${rule.byYearDay.map(_.show).join(t",")}") +
-        part(!rule.byMonthDay.nil, t"BYMONTHDAY=${rule.byMonthDay.map(_.show).join(t",")}") +
-        part(!rule.byDay.nil, t"BYDAY=${rule.byDay.map(renderDay).join(t",")}") +
-        part(!rule.byHour.nil, t"BYHOUR=${rule.byHour.map(_.show).join(t",")}") +
-        part(!rule.byMinute.nil, t"BYMINUTE=${rule.byMinute.map(_.show).join(t",")}") +
-        part(!rule.bySecond.nil, t"BYSECOND=${rule.bySecond.map(_.show).join(t",")}") +
-        part(!rule.bySetPos.nil, t"BYSETPOS=${rule.bySetPos.map(_.show).join(t",")}") +
+        part(!rule.byMonth.nil, t"BYMONTH=${rule.byMonth.map(_.numerical.show).join(",")}") +
+        part(!rule.byWeekNo.nil, t"BYWEEKNO=${rule.byWeekNo.map(_.show).join(",")}") +
+        part(!rule.byYearDay.nil, t"BYYEARDAY=${rule.byYearDay.map(_.show).join(",")}") +
+        part(!rule.byMonthDay.nil, t"BYMONTHDAY=${rule.byMonthDay.map(_.show).join(",")}") +
+        part(!rule.byDay.nil, t"BYDAY=${rule.byDay.map(renderDay).join(",")}") +
+        part(!rule.byHour.nil, t"BYHOUR=${rule.byHour.map(_.show).join(",")}") +
+        part(!rule.byMinute.nil, t"BYMINUTE=${rule.byMinute.map(_.show).join(",")}") +
+        part(!rule.bySecond.nil, t"BYSECOND=${rule.bySecond.map(_.show).join(",")}") +
+        part(!rule.bySetPos.nil, t"BYSETPOS=${rule.bySetPos.map(_.show).join(",")}") +
         part(rule.weekStart != Weekday.Mon, t"WKST=${code(rule.weekStart)}")
 
-    parts.join(t";")
+    parts.join(";")
 
   given encodable: [point: Encodable in Text] => Rrule[point] is Encodable in Text =
     rfc5545(_, _.encode)
@@ -146,7 +146,7 @@ object Rrule:
   :   Rrule[point] =
 
     val pairs: List[(Text, Text)] =
-      text.cut(t";").map(_.cut(t"=")).sweep:
+      text.cut(";").map(_.cut("=")).sweep:
         case List(key, value) => key.upper -> value
 
     val fields: Map[Text, Text] = pairs.to[Map]
@@ -155,50 +155,57 @@ object Rrule:
 
     Rrule
       ( start,
-        field(t"FREQ").lay(abort(Rrule.Error(text)))(frequencyOf(_, text)),
-        field(t"INTERVAL").lay(1)(intOf(_, text)),
-        field(t"COUNT").lay(Unset)(intOf(_, text)),
-        field(t"UNTIL").lay(Unset)(_.as[point]),
-        field(t"BYMONTH").lay(Nil)(ints(_, text).map { n => Month.fromOrdinal(n - 1) }),
-        field(t"BYMONTHDAY").lay(Nil)(ints(_, text)),
-        field(t"BYDAY").lay(Nil) { value => value.cut(t",").map(dayOf(_, text)) },
-        field(t"BYYEARDAY").lay(Nil)(ints(_, text)),
-        field(t"BYWEEKNO").lay(Nil)(ints(_, text)),
-        field(t"BYHOUR").lay(Nil)(ints(_, text)),
-        field(t"BYMINUTE").lay(Nil)(ints(_, text)),
-        field(t"BYSECOND").lay(Nil)(ints(_, text)),
-        field(t"BYSETPOS").lay(Nil)(ints(_, text)),
-        field(t"WKST").lay(Weekday.Mon)(weekdayOf(_, text)) )
+        field("FREQ").lay(abort(Rrule.Error(text)))(frequencyOf(_, text)),
+        field("INTERVAL").lay(1)(intOf(_, text)),
+        field("COUNT").lay(Unset)(intOf(_, text)),
+        field("UNTIL").lay(Unset)(_.as[point]),
+        field("BYMONTH").lay(Nil)(ints(_, text).map { n => Month.fromOrdinal(n - 1) }),
+        field("BYMONTHDAY").lay(Nil)(ints(_, text)),
+        field("BYDAY").lay(Nil) { value => value.cut(",").map(dayOf(_, text)) },
+        field("BYYEARDAY").lay(Nil)(ints(_, text)),
+        field("BYWEEKNO").lay(Nil)(ints(_, text)),
+        field("BYHOUR").lay(Nil)(ints(_, text)),
+        field("BYMINUTE").lay(Nil)(ints(_, text)),
+        field("BYSECOND").lay(Nil)(ints(_, text)),
+        field("BYSETPOS").lay(Nil)(ints(_, text)),
+        field("WKST").lay(Weekday.Mon)(weekdayOf(_, text)) )
 
   private def frequencyOf(text: Text, context: Text)(using Tactic[Rrule.Error]): Frequency =
     text.upper match
-      case t"SECONDLY" => Frequency.Secondly
-      case t"MINUTELY" => Frequency.Minutely
-      case t"HOURLY"   => Frequency.Hourly
-      case t"DAILY"    => Frequency.Daily
-      case t"WEEKLY"   => Frequency.Weekly
-      case t"MONTHLY"  => Frequency.Monthly
-      case t"YEARLY"   => Frequency.Yearly
-      case _           => abort(Rrule.Error(context))
+      case "SECONDLY" => Frequency.Secondly
+      case "MINUTELY" => Frequency.Minutely
+      case "HOURLY"   => Frequency.Hourly
+      case "DAILY"    => Frequency.Daily
+      case "WEEKLY"   => Frequency.Weekly
+      case "MONTHLY"  => Frequency.Monthly
+      case "YEARLY"   => Frequency.Yearly
+      case _          => abort(Rrule.Error(context))
 
   private def intOf(text: Text, context: Text)(using Tactic[Rrule.Error]): Int =
-    val string = text.s
-    val body = if string.startsWith("-") || string.startsWith("+") then string.drop(1) else string
-    if body.nonEmpty && body.forall(_.isDigit) then string.toInt else abort(Rrule.Error(context))
+    val string = text
+
+    val body =
+      if Primitive.startsWith(string, "-") || Primitive.startsWith(string, "+")
+      then string.stdlib.drop(1)
+      else string
+
+    if !Primitive.isEmpty(body) && body.stdlib.forall(_.isDigit)
+    then Integer.parseInt(string)
+    else abort(Rrule.Error(context))
 
   private def ints(text: Text, context: Text)(using Tactic[Rrule.Error]): List[Int] =
-    text.cut(t",").map(intOf(_, context))
+    text.cut(",").map(intOf(_, context))
 
   private def weekdayOf(text: Text, context: Text)(using Tactic[Rrule.Error]): Weekday =
     weekdayCodes.where(_ == text.upper).lay(abort(Rrule.Error(context))): index =>
       Weekday.fromOrdinal(index.n0)
 
   private def dayOf(text: Text, context: Text)(using Tactic[Rrule.Error]): WeekdayOrdinal =
-    val string = text.s
+    val string = text
     if string.length < 2 then abort(Rrule.Error(context))
-    val weekday = weekdayOf(string.takeRight(2).tt, context)
-    val prefix = string.dropRight(2)
-    WeekdayOrdinal(weekday, if prefix.isEmpty then Unset else intOf(prefix.tt, context))
+    val weekday = weekdayOf(string.stdlib.takeRight(2), context)
+    val prefix = string.stdlib.dropRight(2)
+    WeekdayOrdinal(weekday, if Primitive.isEmpty(prefix) then Unset else intOf(prefix, context))
 
   // ── natural-language description ─────────────────────────────────────────────────────────────
   // `.encode` is the RFC 5545 wire form; `.show` describes the rule in prose, e.g. "every month on

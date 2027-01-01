@@ -25,15 +25,15 @@ detail
     import strategies.throwUnsafely
     import codepages.utf8Codepage
 
-    val claude = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…").prompted(t"Be terse.").limit(1024)
+    val claude = Anthropic("claude-sonnet-4-5", "sk-ant-…").prompted("Be terse.").limit(1024)
     ```
 
     ```scala fuel
     typecheck
     ##
     val reply: Llm.Reply = claude.session:
-      llm.ask(t"What is the tallest mountain in Estonia?")
-      llm.ask(t"And how tall is it?")
+      llm.ask("What is the tallest mountain in Estonia?")
+      llm.ask("And how tall is it?")
 
     reply.text
     reply.stop
@@ -90,7 +90,7 @@ entry .llm   the session a `provider.session:` block lends, as a contextual acce
     typecheck
     ##
     claude.session:
-      llm.ask(t"Hello.")
+      llm.ask("Hello.")
       llm.usage
     ```
 
@@ -114,7 +114,7 @@ entry .solicit   a structured answer of a named type, decoded from the document 
     typecheck
     ##
     claude.session:
-      llm.solicit[Appraisal](t"Summarize your recommendation for AAPL.")
+      llm.solicit[Appraisal]("Summarize your recommendation for AAPL.")
     ```
 
     A reply which ignores the forced tool, which is not JSON, or whose document does not decode
@@ -136,8 +136,8 @@ entry .ability   marks a method as a tool the model may call, for `Toolkit(…)`
 
     object Broker:
       @ability
-      @about(t"Look up the current price of a stock ticker")
-      def price(ticker: Text): Double = if ticker == t"AAPL" then 211.5 else 100.0
+      @about("Look up the current price of a stock ticker")
+      def price(ticker: Text): Double = if ticker == "AAPL" then 211.5 else 100.0
 
     Toolkit(Broker).specs.map(_.name)
     ```
@@ -160,12 +160,12 @@ entry .Toolkit   the tools a conversation offers its model: their specifications
 
       object Broker:
         @ability
-        @about(t"Look up the current price of a stock ticker")
-        def price(ticker: Text): Double = if ticker == t"AAPL" then 211.5 else 100.0
+        @about("Look up the current price of a stock ticker")
+        def price(ticker: Text): Double = if ticker == "AAPL" then 211.5 else 100.0
 
       val broker: Toolkit = Toolkit(Broker)
-      broker.specs.map(_.name)                                // List(t"price")
-      broker.invoke(t"price", j"""{"ticker": "AAPL"}""")   // j"211.5"
+      broker.specs.map(_.name)                                // List("price")
+      broker.invoke("price", j"""{"ticker": "AAPL"}""")   // j"211.5"
       ```
 
       ```scala fuel
@@ -173,7 +173,7 @@ entry .Toolkit   the tools a conversation offers its model: their specifications
       ##
       claude.session:
         given Toolkit = broker
-        llm.ask(t"Compare AAPL and MSFT.")   // calls price twice, then answers in text
+        llm.ask("Compare AAPL and MSFT.")   // calls price twice, then answers in text
       ```
 
       A failure inside `invoke` — an unknown tool, a missing or malformed argument, or an
@@ -210,8 +210,8 @@ entry .Toolkit   the tools a conversation offers its model: their specifications
         @ability
         def shout(message: Text)(using suffix: Text): Text = t"$message$suffix"
 
-      given suffix: Text = t"!"
-      Toolkit(Greeter).invoke(t"shout", j"""{"message": "hello"}""")   // j""""hello!""""
+      given suffix: Text = "!"
+      Toolkit(Greeter).invoke("shout", j"""{"message": "hello"}""")   // j""""hello!""""
       ```
 
       Each is a compile error: a target with no `@ability` method, a parameter with no JSON
@@ -245,12 +245,12 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
       import soundness.*
       import strategies.throwUnsafely
 
-      val question = Llm.Message(Llm.Role.User, t"How many bones are in the human hand?")
+      val question = Llm.Message(Llm.Role.User, "How many bones are in the human hand?")
 
       val illustrated = Llm.Message
         ( Llm.Role.User,
           List
-            ( Llm.Content.Textual(t"What is in this picture?"),
+            ( Llm.Content.Textual("What is in this picture?"),
               Llm.Content.Graphic(Llm.Content.Source.Remote(url"https://example.com/hand.png")) ) )
       ```
 
@@ -280,9 +280,9 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         import strategies.throwUnsafely
         import errorDiagnostics.stackTracesDiagnostics
 
-        val id: Llm.Id[Llm.Request] = Llm.Id.request(t"aapl")
-        id.text == t"aapl"
-        val batch: Llm.Id[Anthropic.Batch[?]] = t"msgbatch_1".as[Llm.Id[Anthropic.Batch[?]]]
+        val id: Llm.Id[Llm.Request] = Llm.Id.request("aapl")
+        id.text == "aapl"
+        val batch: Llm.Id[Anthropic.Batch[?]] = "msgbatch_1".as[Llm.Id[Anthropic.Batch[?]]]
         ```
 
         An `Id` is `Showable` (as its text), encodable and decodable in `Text` and therefore
@@ -293,7 +293,7 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         raises `Llm.Error` with reason `Invalid`, _the request identifier `text` is not
         permitted_, for anything else, so a bad identifier fails before a batch is sent.
     entry .text   the identifier's text
-        An extension on any `Id[subject]`: `reply.id.let(_.text) == t"msg_1"`.
+        An extension on any `Id[subject]`: `reply.id.let(_.text) == "msg_1"`.
     entry .showable   shows an identifier as its text
     entry .encodable   encodes an identifier as text, and so as a JSON string
     entry .decodable   decodes any text as an identifier, unchecked
@@ -312,8 +312,8 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         import errorDiagnostics.stackTracesDiagnostics
 
         val requests = List
-          ( Llm.Request(Llm.Id.request(t"aapl"), t"Summarize your recommendation for AAPL."),
-            Llm.Request(Llm.Id.request(t"msft"), t"Summarize your recommendation for MSFT.") )
+          ( Llm.Request(Llm.Id.request("aapl"), "Summarize your recommendation for AAPL."),
+            Llm.Request(Llm.Id.request("msft"), "Summarize your recommendation for MSFT.") )
         ```
     entry #id   the identifier its outcome will carry, made with `Llm.Id.request`
     entry #prompt   the user turn of the request's exchange
@@ -353,9 +353,9 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         import soundness.*
         import strategies.throwUnsafely
 
-        val call = Llm.Content.ToolUse(t"toolu_1", t"price", j"""{"ticker": "AAPL"}""")
-        val answer = Llm.Content.ToolResult(t"toolu_1", List(Llm.Content.Textual(t"211.5")))
-        val failed = Llm.Content.ToolResult(t"toolu_1", List(Llm.Content.Textual(t"no such ticker")), failure = true)
+        val call = Llm.Content.ToolUse("toolu_1", "price", j"""{"ticker": "AAPL"}""")
+        val answer = Llm.Content.ToolResult("toolu_1", List(Llm.Content.Textual("211.5")))
+        val failed = Llm.Content.ToolResult("toolu_1", List(Llm.Content.Textual("no such ticker")), failure = true)
         ```
 
         Not every block has a form on every wire: OpenAI's Chat Completions drops a
@@ -384,12 +384,12 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         import soundness.*
         import strategies.throwUnsafely
 
-        val plain = Llm.Message(Llm.Role.User, t"Tallest mountain in Estonia?")
+        val plain = Llm.Message(Llm.Role.User, "Tallest mountain in Estonia?")
 
         val illustrated = Llm.Message
           ( Llm.Role.User,
             List
-              ( Llm.Content.Textual(t"What is in this picture?"),
+              ( Llm.Content.Textual("What is in this picture?"),
                 Llm.Content.Graphic(Llm.Content.Source.Remote(url"https://example.com/hand.png")) ) )
         ```
     refer sibylline.Llm.Content
@@ -437,7 +437,7 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         ```scala fuel
         typecheck
         ##
-        val reply: Llm.Reply = claude.session(llm.ask(t"Tallest mountain in Estonia?"))
+        val reply: Llm.Reply = claude.session(llm.ask("Tallest mountain in Estonia?"))
         reply.text
         reply.stop == Llm.Stop.Ended
         reply.usage.output
@@ -514,7 +514,7 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         val events: List[Llm.Event] =
           List
             ( Llm.Event.Started(Unset, Unset),
-              Llm.Event.Opened(0, Llm.Content.ToolUse(t"id1", t"price", j"{}")),
+              Llm.Event.Opened(0, Llm.Content.ToolUse("id1", "price", j"{}")),
               Llm.Event.Delta(0, Llm.Event.Increment.Arguments(t"""{"tick""")),
               Llm.Event.Delta(0, Llm.Event.Increment.Arguments(t"""er": "AAPL"}""")),
               Llm.Event.Closed(0),
@@ -545,7 +545,7 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
 
         class Scripted(answers: List[Llm.Reply]) extends Llm.Dialect:
           private val replies = scala.collection.mutable.Queue(answers.stdlib*)
-          def name: Text = t"scripted"
+          def name: Text = "scripted"
           def exchange(turn: Llm.Exchange): Llm.Reply = replies.dequeue()
 
           def stream(turn: Llm.Exchange): Iterator[Llm.Event]^{this, scala.caps.any} =
@@ -581,11 +581,11 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         ##
         recover:
           case error: Llm.Error => error.reason match
-            case Llm.Error.Reason.Unauthorized => Out.println(t"check the API key")
-            case Llm.Error.Reason.TooLarge     => Out.println(t"shorten the conversation")
+            case Llm.Error.Reason.Unauthorized => Out.println("check the API key")
+            case Llm.Error.Reason.TooLarge     => Out.println("shorten the conversation")
             case other                         => Out.println(error.message)
         . protect:
-            val reply = claude.session(llm.ask(t"Hello"))
+            val reply = claude.session(llm.ask("Hello"))
             Out.println(reply.text)
         ```
 
@@ -630,7 +630,7 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         typecheck
         ##
         claude.session:
-          val response = llm.stream(t"Write a limerick about Tallinn.")
+          val response = llm.stream("Write a limerick about Tallinn.")
           response.text.each(Out.print(_))
           response.reply()
         ```
@@ -668,18 +668,18 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
           code
               import soundness.*
 
-              val asked = Llm.Message(Llm.Role.User, t"Price AAPL?")
+              val asked = Llm.Message(Llm.Role.User, "Price AAPL?")
               val history: List[Llm.Message] = List(asked)
         frame
           label The model stops to call a tool
           code
               import soundness.*
 
-              val asked = Llm.Message(Llm.Role.User, t"Price AAPL?")
+              val asked = Llm.Message(Llm.Role.User, "Price AAPL?")
 
               val called = Llm.Message
                 ( Llm.Role.Assistant,
-                  List(Llm.Content.ToolUse(t"toolu_1", t"price", j"""{"ticker": "AAPL"}""")) )
+                  List(Llm.Content.ToolUse("toolu_1", "price", j"""{"ticker": "AAPL"}""")) )
 
               val history: List[Llm.Message] = List(asked, called)
         frame
@@ -687,15 +687,15 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
           code
               import soundness.*
 
-              val asked = Llm.Message(Llm.Role.User, t"Price AAPL?")
+              val asked = Llm.Message(Llm.Role.User, "Price AAPL?")
 
               val called = Llm.Message
                 ( Llm.Role.Assistant,
-                  List(Llm.Content.ToolUse(t"toolu_1", t"price", j"""{"ticker": "AAPL"}""")) )
+                  List(Llm.Content.ToolUse("toolu_1", "price", j"""{"ticker": "AAPL"}""")) )
 
               val reported = Llm.Message
                 ( Llm.Role.User,
-                  List(Llm.Content.ToolResult(t"toolu_1", List(Llm.Content.Textual(t"211.5")))) )
+                  List(Llm.Content.ToolResult("toolu_1", List(Llm.Content.Textual("211.5")))) )
 
               val history: List[Llm.Message] = List(asked, called, reported)
         frame
@@ -703,17 +703,17 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
           code
               import soundness.*
 
-              val asked = Llm.Message(Llm.Role.User, t"Price AAPL?")
+              val asked = Llm.Message(Llm.Role.User, "Price AAPL?")
 
               val called = Llm.Message
                 ( Llm.Role.Assistant,
-                  List(Llm.Content.ToolUse(t"toolu_1", t"price", j"""{"ticker": "AAPL"}""")) )
+                  List(Llm.Content.ToolUse("toolu_1", "price", j"""{"ticker": "AAPL"}""")) )
 
               val reported = Llm.Message
                 ( Llm.Role.User,
-                  List(Llm.Content.ToolResult(t"toolu_1", List(Llm.Content.Textual(t"211.5")))) )
+                  List(Llm.Content.ToolResult("toolu_1", List(Llm.Content.Textual("211.5")))) )
 
-              val answered = Llm.Message(Llm.Role.Assistant, t"AAPL is trading at 211.50 dollars.")
+              val answered = Llm.Message(Llm.Role.Assistant, "AAPL is trading at 211.50 dollars.")
               val history: List[Llm.Message] = List(asked, called, reported, answered)
         ##
         ```
@@ -753,7 +753,7 @@ entry .Llm   the provider-neutral vocabulary: messages, replies, sessions, strea
         ##
         claude.session:
           given Toolkit = broker
-          llm.ask(t"Compare AAPL and MSFT.")
+          llm.ask("Compare AAPL and MSFT.")
         ```
     entry #stream   sends a turn and returns a `Response` to read as it arrives
         `stream(text)` or `stream(message)`. Nothing is committed until the response's
@@ -778,22 +778,22 @@ entry .Anthropic   a Claude model on Anthropic's Messages API: a pure, reusable 
         code
             import soundness.*
 
-            val claude = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+            val claude = Anthropic("claude-sonnet-4-5", "sk-ant-…")
       frame
         label A system prompt and an output limit
         code
             import soundness.*
 
-            val claude = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
-              . prompted(t"Be terse.")
+            val claude = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+              . prompted("Be terse.")
               . limit(1024)
       frame
         label The prompt cached at the provider, and a bounded tool loop
         code
             import soundness.*
 
-            val claude = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
-              . prompted(t"Be terse.")
+            val claude = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+              . prompted("Be terse.")
               . limit(1024)
               . caching
               . iterating(4)
@@ -804,7 +804,7 @@ entry .Anthropic   a Claude model on Anthropic's Messages API: a pure, reusable 
       typecheck
       ##
       claude.session:
-        llm.ask(t"What is the tallest mountain in Estonia?")
+        llm.ask("What is the tallest mountain in Estonia?")
       ```
 
       Opening a session needs an `Online`, an `Http.Backend`, an `Http.Event is Loggable` and
@@ -855,8 +855,8 @@ entry .Anthropic   a Claude model on Anthropic's Messages API: a pure, reusable 
         typecheck
         ##
         val requests = List
-          ( Llm.Request(Llm.Id.request(t"aapl"), t"Summarize your recommendation for AAPL."),
-            Llm.Request(Llm.Id.request(t"msft"), t"Summarize your recommendation for MSFT.") )
+          ( Llm.Request(Llm.Id.request("aapl"), "Summarize your recommendation for AAPL."),
+            Llm.Request(Llm.Id.request("msft"), "Summarize your recommendation for MSFT.") )
 
         val batch: Anthropic.Batch[Appraisal] = claude.elicitAll[Appraisal](requests)
         val ended = batch.await()
@@ -942,7 +942,7 @@ entry .Anthropic   a Claude model on Anthropic's Messages API: a pure, reusable 
       ```scala fuel
       typecheck
       ##
-      val batch = claude.prompted(t"Be terse.").elicitAll[Appraisal](requests)
+      val batch = claude.prompted("Be terse.").elicitAll[Appraisal](requests)
       batch.id.text   // keep this to resume the batch later
       ```
   entry #batch   a batch submitted earlier, in this process or another, found again by its identifier
@@ -953,7 +953,7 @@ entry .Anthropic   a Claude model on Anthropic's Messages API: a pure, reusable 
       ```scala fuel
       typecheck
       ##
-      val resumed = claude.batch[Appraisal](t"msgbatch_1".as[Llm.Id[Anthropic.Batch[?]]])
+      val resumed = claude.batch[Appraisal]("msgbatch_1".as[Llm.Id[Anthropic.Batch[?]]])
       resumed.status
       ```
   entry #countTokens   the input tokens a prospective conversation would cost, without running it
@@ -965,7 +965,7 @@ entry .Anthropic   a Claude model on Anthropic's Messages API: a pure, reusable 
       ```scala fuel
       typecheck
       ##
-      claude.countTokens(List(question), system = t"Be terse.")
+      claude.countTokens(List(question), system = "Be terse.")
       ```
 
 entry .OpenAI   a model on OpenAI's Chat Completions API, or any compatible server: a pure, reusable value
@@ -980,15 +980,15 @@ entry .OpenAI   a model on OpenAI's Chat Completions API, or any compatible serv
       ```scala
       import soundness.*
 
-      val gpt = OpenAI(t"gpt-5", t"sk-…").warmth(0.2)
-      val local = OpenAI.compatible(url"http://localhost:11434/v1", t"llama3")
+      val gpt = OpenAI("gpt-5", "sk-…").warmth(0.2)
+      val local = OpenAI.compatible(url"http://localhost:11434/v1", "llama3")
       ```
 
       ```scala fuel
       typecheck
       ##
       local.session:
-        llm.ask(t"What is the tallest mountain in Estonia?")
+        llm.ask("What is the tallest mountain in Estonia?")
       ```
 
       The key, when there is one, is sent as a bearer token; the system prompt becomes a
@@ -1000,7 +1000,7 @@ entry .OpenAI   a model on OpenAI's Chat Completions API, or any compatible serv
   refer sibylline.OpenAI.Responses
   entry .apply   `OpenAI(model, key)`: a model on `api.openai.com/v1`, nothing else set
   entry .compatible   `OpenAI.compatible(base, model, key)`: the same wire on another server, the key optional
-      `OpenAI.compatible(url"http://localhost:11434/v1", t"llama3")` for a keyless local
+      `OpenAI.compatible(url"http://localhost:11434/v1", "llama3")` for a keyless local
       server; with a key, it is sent as a bearer token. Endpoints are addressed beneath the
       base, so it includes the `/v1` where the server expects one.
   entry .Sessional   the `Sessional` instance which opens an `Llm.Session` on an `OpenAI` value
@@ -1031,7 +1031,7 @@ entry .OpenAI   a model on OpenAI's Chat Completions API, or any compatible serv
         typecheck
         ##
         gpt.responses.session:
-          llm.ask(t"What is the tallest mountain in Estonia?")
+          llm.ask("What is the tallest mountain in Estonia?")
         ```
 
         The value has no tuning methods of its own: configure the `OpenAI` value first, then
@@ -1072,14 +1072,14 @@ entry .Gemini   a model on Google's Gemini API: a pure, reusable value which ope
       ```scala
       import soundness.*
 
-      val gemini = Gemini(t"gemini-2.5-pro", t"AIza…").prompted(t"Be terse.").limit(256)
+      val gemini = Gemini("gemini-2.5-pro", "AIza…").prompted("Be terse.").limit(256)
       ```
 
       ```scala fuel
       typecheck
       ##
       gemini.session:
-        llm.ask(t"What is the tallest mountain in Estonia?")
+        llm.ask("What is the tallest mountain in Estonia?")
       ```
 
       The wire's conventions are translated: the system prompt becomes the system instruction,

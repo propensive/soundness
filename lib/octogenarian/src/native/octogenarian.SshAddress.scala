@@ -44,29 +44,29 @@ import vacuous.*
 object SshAddress:
   def parse(url: Text): Optional[SshAddress] =
     def userHost(text: Text): (Optional[Text], Text) =
-      val at = text.s.lastIndexOf('@')
+      val at = Primitive.lastIndexOf(text, '@')
       if at < 0 then (Unset, text) else (text.keep(at), text.skip(at + 1))
 
-    if url.starts(t"ssh://") then
+    if url.starts("ssh://") then
       val rest = url.skip(6)
-      val slash = rest.s.indexOf('/')
+      val slash = Primitive.indexOf(rest, '/')
 
       if slash < 0 then Unset else
         val authority = rest.keep(slash)
         val path = rest.skip(slash)
         val (user, hostPort) = userHost(authority)
-        val colon = hostPort.s.lastIndexOf(':')
+        val colon = Primitive.lastIndexOf(hostPort, ':')
 
         if colon < 0 then SshAddress(user, hostPort, Unset, path)
         else
-          safely(hostPort.skip(colon + 1).s.toInt) match
+          safely(Integer.parseInt(hostPort.skip(colon + 1))) match
             case port: Int => SshAddress(user, hostPort.keep(colon), port, path)
             case _         => Unset
-    else if url.s.contains("://") then
+    else if url.contains("://") then
       Unset
     else
-      val colon = url.s.indexOf(':')
-      val slash = url.s.indexOf('/')
+      val colon = Primitive.indexOf(url, ':')
+      val slash = Primitive.indexOf(url, '/')
 
       if colon <= 0 || (slash >= 0 && slash < colon) then Unset
       else

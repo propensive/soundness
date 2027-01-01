@@ -1,0 +1,52 @@
+jiku 2 release
+
+@ 0 1 0 1ef74efacb78b1c013799128df22164f
++ val key = "sk-ant-…"
+
+@ 0 4 0 1815d817c0dbc5040886d14107775879
++ val claude = Anthropic("claude-sonnet-4-5", key).prompted("Be terse.").limit(1024)
++ val gpt = OpenAI("gpt-5", "sk-…").warmth(0.2)
++ val gemini = Gemini("gemini-2.5-pro", "AIza…")
++ val local = OpenAI.compatible(url"http://localhost:11434/v1", "llama3")
+
+@ 0 2 0 068bb0d51aeccfef0243877b92a6f0d9
++   llm.ask("What is the tallest mountain in Estonia?")
++   llm.ask("And how tall is it?")
+
+@ 0 1 0 1155e6856e83824e1c862d7a330cd4ed
++   val response = llm.stream("Write a limerick about Tallinn.")
+
+@ 0 1 0 1c73cc5e4d3db1071f4899d10b3528b9
++   val quotes = Map("AAPL" -> 189.3, "MSFT" -> 412.7)
+
+@ 0 1 0 14d59c7f651f332a006549a1f374df47
++   @about("Look up the current price of a stock ticker")
+
+@ 0 1 0 00ab1c97d0f6606c0db28725f1e995c5
++   llm.ask("Compare AAPL and MSFT.")
+
+@ 0 1 0 0190b1db6ca33909169625b157215d76
++   llm.solicit[Verdict]("Summarize your recommendation for AAPL.")
+
+@ 0 2 0 054ba2f0cc1d048d0f72e1b8133f0013
++   ( Llm.Request(Llm.Id.request("aapl"), "Summarize your recommendation for AAPL."),
++     Llm.Request(Llm.Id.request("msft"), "Summarize your recommendation for MSFT.") )
+
+@ 0 1 0 0df4ec850d3a6125065dae6b43b9c43c
++ val batch = claude.prompted("Be terse.").elicitAll[Verdict](requests)
+
+@ 0 1 0 056baf6426ec501817dd578bd3a97705
++ val question = Llm.Message(Llm.Role.User, "How many bones are in the human hand?")
+
+@ 0 1 0 0194d3ec276a89f7162951a63e2e43d3
++       ( Llm.Content.Textual("What is in this picture?"),
+
+@ 0 2 0 01ad0b0abd5075dd076d0b6a6daa546c
++     case Llm.Error.Reason.Unauthorized => Out.println("check the API key")
++     case Llm.Error.Reason.TooLarge     => Out.println("shorten the conversation")
+
+@ 0 1 0 03a659303f86a8630a3ab72d79c9c27b
++     claude.session(llm.ask("Hello"))
+
+@ 0 1 0 1234eb3151e6c35606ec7834516ed1c2
++ val tokens: Int = claude.countTokens(List(question), system = "Be terse.")

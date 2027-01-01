@@ -32,8 +32,6 @@
                                                                                                   */
 package probably
 
-import anticipation.*
-import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
@@ -81,8 +79,8 @@ object Strain:
       // axis, so a sweep's steps accumulate as cells of one entry. If the producer already
       // supplied an `N` coordinate, it is respected.
       val coordinates2 =
-        if coordinates.exists(_(0).label == t"N") then coordinates else
-          val axis = Axis.Spec(t"N", Axis.Domain.Integral, emergent = true)
+        if coordinates.exists(_(0).label == "N") then coordinates else
+          val axis = Axis.Spec("N", Axis.Domain.Integral, emergent = true)
           // one coordinate joins the few a strain has
           import proscenium.dysasymptotics.linearEdit
           coordinates :+ (axis -> Axis.Value.Integral(strain.concurrency))

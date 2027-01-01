@@ -43,10 +43,10 @@ import spectacular.*
 
 package logFormats:
   given textLevelLogFormat: Log.Level is Showable =
-    case Log.Level.Fine => t"FINE"
-    case Log.Level.Info => t"INFO"
-    case Log.Level.Warn => t"WARN"
-    case Log.Level.Fail => t"FAIL"
+    case Log.Level.Fine => "FINE"
+    case Log.Level.Info => "INFO"
+    case Log.Level.Warn => "WARN"
+    case Log.Level.Fail => "FAIL"
 
   given timestampedLogFormat: [event: Communicable] => event is Inscribable in Text =
     (event, level, timestamp) => t"${timestampText(timestamp)} [$level] ${event.communicate}\n"

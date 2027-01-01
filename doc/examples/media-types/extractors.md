@@ -12,8 +12,8 @@ frame
       import detectables.{gifDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png"](png) => t"a PNG"
-        case _                       => t"something else"
+        case Media["image/png"](png) => "a PNG"
+        case _                       => "something else"
 frame
   label Another
   highlight Media["image/gif"](gif)  tried when the first does not match
@@ -21,9 +21,9 @@ frame
       import detectables.{gifDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png"](png) => t"a PNG"
-        case Media["image/gif"](gif) => t"a GIF"
-        case _                       => t"something else"
+        case Media["image/png"](png) => "a PNG"
+        case Media["image/gif"](gif) => "a GIF"
+        case _                       => "something else"
 frame
   label A media type which does not exist
   errors show
@@ -31,9 +31,9 @@ frame
       import detectables.{gifDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png"](png) => t"a PNG"
-        case Media["image/gip"](gif) => t"a GIF"
-        case _                       => t"something else"
+        case Media["image/png"](png) => "a PNG"
+        case Media["image/gip"](gif) => "a GIF"
+        case _                       => "something else"
 ##
 ```
 

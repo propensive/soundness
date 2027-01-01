@@ -9,21 +9,21 @@ frame
   label A lookup, assumed to succeed
   errors show
   code
-      val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
-      val age: Int = ages.at(t"Edgar")
+      val ages = Map("Lear" -> 80, "Kent" -> 48)
+      val age: Int = ages.at("Edgar")
 frame
   label A lookup which may find nothing
   highlight Optional[Int]  Unset for a key which is not there
   code
-      val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
-      val age: Optional[Int] = ages.at(t"Edgar")
+      val ages = Map("Lear" -> 80, "Kent" -> 48)
+      val age: Optional[Int] = ages.at("Edgar")
 frame
   label A sentence for either case
   highlight lay  a fallback, then a function
   code
-      val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
-      val age: Optional[Int] = ages.at(t"Edgar")
-      val line: Text = age.lay(t"Edgar's age is not known")(t"Edgar is " + _.show)
+      val ages = Map("Lear" -> 80, "Kent" -> 48)
+      val age: Optional[Int] = ages.at("Edgar")
+      val line: Text = age.lay("Edgar's age is not known")("Edgar is " + _.show)
 ##
 ```
 

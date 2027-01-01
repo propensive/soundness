@@ -12,7 +12,7 @@ frame
   code
       class Player(val name: Text)
 
-      val feste = Player(t"Feste")
+      val feste = Player("Feste")
       val entrance = t"Enter $feste"
 frame
   label A way of being shown, declared
@@ -22,7 +22,7 @@ frame
       class Player(val name: Text)
       given Player is Showable = _.name
 
-      val feste = Player(t"Feste")
+      val feste = Player("Feste")
       val entrance = t"Enter $feste"
 ##
 ```

@@ -65,6 +65,7 @@ import strategies.throwUnsafely
 import codepages.utf8Codepage
 
 import denominative.*
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import proscenium.dysasymptotics.linearSize
 import murmuration.to
 
@@ -108,7 +109,7 @@ object Conformance:
 
   def suitePath: String =
     val sysProp = System.getProperty("ypsiloid.yaml-test-suite.path")
-    if sysProp != null && sysProp.nonEmpty then sysProp
+    if sysProp != null && !Primitive.isEmpty(sysProp) then sysProp
     else "/tmp/yaml-test-suite"
 
   def available(rootStr: String = suitePath): Boolean =
@@ -132,7 +133,7 @@ object Conformance:
         if !Files.isReadable(inYaml) then None
         else
           val description =
-            try new String(Files.readAllBytes(dir.resolve("===")).nn).trim.nn
+            try Primitive.trim(new String(Files.readAllBytes(dir.resolve("===")).nn))
             catch case _: IOException => "?"
 
           val isError = Files.isReadable(dir.resolve("error"))
@@ -171,7 +172,7 @@ object Conformance:
           val docs = Yaml.Parser.parseAll(Text(testCase.yamlText))
           testCase.expectedJson match
             case None => Outcome.Passed
-            case Some(expectedText) if expectedText.trim.nn.isEmpty =>
+            case Some(expectedText) if Primitive.isEmpty(Primitive.trim(expectedText)) =>
               // Empty in.json: no comparison, pass if YAML parsed without error.
               Outcome.Passed
             case Some(expectedText) =>
@@ -187,7 +188,7 @@ object Conformance:
               then Outcome.Passed
               else Outcome.Mismatch(actualStr, expectedStr)
         catch case e: Throwable =>
-          Outcome.UnexpectedError(Universal.toString(e).takeWhile(_ != '\n'))
+          Outcome.UnexpectedError(Universal.toString(e).stdlib.takeWhile(_ != '\n'))
 
     Result(testCase, outcome)
 
@@ -198,14 +199,14 @@ object Conformance:
   private def parseJsonStream(text: String): scala.collection.immutable.List[Json] =
     val results = scala.collection.mutable.ArrayBuffer[Json]()
     var i = 0
-    val n = text.length
+    val n = Primitive.length(text)
 
     while i < n do
-      while i < n && isJsonWhitespace(text.charAt(i)) do i += 1
+      while i < n && isJsonWhitespace(Primitive.charAt(text, i)) do i += 1
       if i >= n then return results.toList
 
       val start = i
-      val c = text.charAt(i)
+      val c = Primitive.charAt(text, i)
       if c == '{' || c == '[' then
         val close: Char = if c == '{' then '}' else ']'
         var depth = 1
@@ -213,7 +214,7 @@ object Conformance:
         var escaped = false
         i += 1
         while i < n && depth > 0 do
-          val ch = text.charAt(i)
+          val ch = Primitive.charAt(text, i)
           if escaped then escaped = false
           else if inString then
             if ch == '\\' then escaped = true
@@ -225,15 +226,15 @@ object Conformance:
       else if c == '"' then
         i += 1
         var escaped = false
-        while i < n && (escaped || text.charAt(i) != '"') do
+        while i < n && (escaped || Primitive.charAt(text, i) != '"') do
           if escaped then escaped = false
-          else if text.charAt(i) == '\\' then escaped = true
+          else if Primitive.charAt(text, i) == '\\' then escaped = true
           i += 1
         if i < n then i += 1
       else
-        while i < n && !isJsonWhitespace(text.charAt(i)) do i += 1
+        while i < n && !isJsonWhitespace(Primitive.charAt(text, i)) do i += 1
 
-      val valueText = text.substring(start, i).nn
+      val valueText = Primitive.substring(text, start, i)
       results += Text(valueText).read[Json]
 
     results.toList
@@ -242,7 +243,7 @@ object Conformance:
     c == ' ' || c == '\n' || c == '\t' || c == '\r'
 
   def main(args: scala.Array[String]): Unit =
-    val suiteRoot = args.headOption.filterNot(_.startsWith("--")).getOrElse(suitePath)
+    val suiteRoot = args.headOption.filterNot(Primitive.startsWith(_, "--")).getOrElse(suitePath)
     val verbose = args.contains("--verbose")
     val maxFailuresShown = if verbose then Int.MaxValue else 30
 
@@ -254,7 +255,7 @@ object Conformance:
     val overallPassed = inScopePassed + outOfScopePassed
     val overallTotal = results.length
 
-    val divider = "=".repeat(80)
+    val divider = Primitive.repeat("=", 80)
     Predef.println()
     Predef.println(divider)
     Predef.println("YAML Test Suite Conformance")
@@ -282,17 +283,17 @@ object Conformance:
           Predef.println()
           Predef.println(t"== Out-of-scope tag '$tag' (${matching.length} failing):")
           matching.each: r =>
-            val descShort = r.testCase.description.linesIterator.next().take(60)
+            val descShort = r.testCase.description.stdlib.linesIterator.next().stdlib.take(60)
             val tagsShort = r.testCase.tags.toList.sorted.mkString("{", ",", "}")
             Predef.println(t"  ${r.testCase.id} $tagsShort  $descShort")
             r.outcome match
               case Outcome.Mismatch(actual, expected) =>
-                Predef.println(t"    expected: ${expected.take(120)}")
-                Predef.println(t"    actual:   ${actual.take(120)}")
+                Predef.println(t"    expected: ${expected.stdlib.take(120)}")
+                Predef.println(t"    actual:   ${actual.stdlib.take(120)}")
               case Outcome.ShouldHaveErrored =>
-                Predef.println(t"    (should have errored)")
+                Predef.println("    (should have errored)")
               case Outcome.UnexpectedError(msg) =>
-                Predef.println(t"    error: ${msg.take(120)}")
+                Predef.println(t"    error: ${msg.stdlib.take(120)}")
               case Outcome.Passed => ()
 
     if inScopeFailures.nonEmpty then System.exit(1)
@@ -301,14 +302,14 @@ object Conformance:
     if total == 0 then 0.0 else n.toDouble / total * 100
 
   private def printFailure(result: Result): Unit =
-    val descShort = result.testCase.description.linesIterator.next().take(60)
+    val descShort = result.testCase.description.stdlib.linesIterator.next().stdlib.take(60)
     val tagsShort = if result.testCase.tags.isEmpty then ""
                     else result.testCase.tags.toList.sorted.mkString(" {", ",", "}")
     result.outcome match
       case Outcome.Mismatch(actual, expected) =>
         Predef.println(t"  ${result.testCase.id} [$descShort]$tagsShort")
-        Predef.println(t"    expected: ${expected.take(120)}")
-        Predef.println(t"    actual:   ${actual.take(120)}")
+        Predef.println(t"    expected: ${expected.stdlib.take(120)}")
+        Predef.println(t"    actual:   ${actual.stdlib.take(120)}")
 
       case Outcome.ShouldHaveErrored =>
         Predef.println(t"  ${result.testCase.id} [$descShort]$tagsShort: should have errored")
@@ -319,11 +320,11 @@ object Conformance:
       case Outcome.Passed => ()
 
   private def yamlAstToJson(yaml: Yaml.Ast): Json = (yaml: @unchecked) match
-    case Yaml.Ast.Null         => Json.ast(Json.Ast(Json.JsonNull))
-    case Yaml.Ast.Bool(b)      => Json.ast(Json.Ast(b))
-    case Yaml.Ast.Integer(n)   => Json.ast(Json.Ast(n))
-    case Yaml.Ast.Decimal(d)   => Json.ast(Json.Ast(d))
-    case Yaml.Ast.Str(s)       => Json.ast(Json.Ast(s.s))
+    case Yaml.Ast.Null       => Json.ast(Json.Ast(Json.JsonNull))
+    case Yaml.Ast.Bool(b)    => Json.ast(Json.Ast(b))
+    case Yaml.Ast.Integer(n) => Json.ast(Json.Ast(n))
+    case Yaml.Ast.Decimal(d) => Json.ast(Json.Ast(d))
+    case Yaml.Ast.Str(s)     => Json.ast(Json.Ast(s))
 
     case Yaml.Ast.Sequence(items) =>
       val converted: Array[Any] =
@@ -332,7 +333,7 @@ object Conformance:
 
     case Yaml.Ast.Mapping(entries) =>
       val pairs = entries.sweep:
-        case (Yaml.Ast.Str(s), v) => (s.s, Json.unseal(yamlAstToJson(v)))
+        case (Yaml.Ast.Str(s), v) => (s, Json.unseal(yamlAstToJson(v)))
 
       val keys: Array[String] = pairs.map(_._1).to[Array]
       val values: Array[Any] = pairs.map(value => Universal.cast[Any](value._2)).to[Array]
@@ -351,7 +352,7 @@ object Conformance:
       // canonical JSON the test fixtures produce.
       if !d.nan && !d.isInfinity && d.coincides(d.toLong.toDouble)
       then String.valueOf(d.toLong).nn
-      else Text(d).s
+      else Text(d)
     case s: String         => "\"" + s + "\""
 
     case nums: scala.Array[Double] @unchecked =>

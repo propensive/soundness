@@ -75,7 +75,7 @@ object Web:
   inline def local[family <: Label](coverage: Font.Coverage = Font.Coverage.Unknown)
   :   Typeface of family is Typesettable in Web =
 
-    Provision[family](List(Typesettable.Source.Local(constValue[family].tt)), coverage)
+    Provision[family](List(Typesettable.Source.Local(constValue[family])), coverage)
 
   // A stylesheet, such as a font service's, that declares the typeface's `@font-face` rules
   // itself; the page imports it.

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 0720eeb0355b753917daea39118fa4a1
++       val globe = "name: Globe\naddress: 10.0.16.3\nversion: 1.5.99".read[Playhouse in Yaml]
+
+@ 2 1 0 0efbc5e106f46e3a034b915200e58363
++       val globe = "name: Globe\naddress: 10.0.16.3\nversion: 1.5.99".read[Playhouse in Yaml]

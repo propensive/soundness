@@ -101,7 +101,7 @@ extends Cli:
     currentArgument == argument.position && argument.format.match
       case Argument.Format.Full              => true
       case Argument.Format.EqualityPrefix    => false
-      case Argument.Format.EqualitySuffix    => argument.value.contains(t"=")
+      case Argument.Format.EqualitySuffix    => argument.value.contains("=")
       case Argument.Format.CharFlag(ordinal) => false
       case Argument.Format.FlagSuffix        => focusPosition.let(_.z > Sec).or(true)
 
@@ -126,7 +126,7 @@ extends Cli:
       val distance: Int = currentArgument - argument.position
 
       if flag.matches(argument) && distance >= 1 && reach.lay(true)(distance <= _) then
-        val operand = operands.seek(_.position == currentArgument).let(_()).or(t"")
+        val operand = operands.seek(_.position == currentArgument).let(_()).or("")
         val allSuggestions = discoverable.discover(operand, tab)
         if !allSuggestions.nil then cursorSuggestions0() = allSuggestions
 
@@ -196,7 +196,7 @@ extends Cli:
           flag.aliases.map(Flag.serialize(_))))
 
   def focusText: Text =
-    arguments.seek(_.position == currentArgument).lay(t"")(_.value)
+    arguments.seek(_.position == currentArgument).lay("")(_.value)
 
   def serialize: List[Text] =
     val focus = interpreter.focus(parameters)
@@ -211,13 +211,13 @@ extends Cli:
     // offered at that position (an application may well try its subcommands before it reads
     // its flags) cannot match it, and would otherwise hide the flag list (#2035).
     val extending =
-      if typed.starts(t"-") then cursorSuggestions.filter(_.core.starts(t"-"))
+      if typed.starts("-") then cursorSuggestions.filter(_.core.starts("-"))
       else cursorSuggestions
 
     // Hidden candidates still go to zsh, which matches but does not list them; but where they
     // are all there is, the flags are offered too, or no shell would list anything.
     val items0 =
-      if extending.all(_.hidden) then flagSuggestions(typed.starts(t"--")) + extending
+      if extending.all(_.hidden) then flagSuggestions(typed.starts("--")) + extending
       else extending
 
     // Wrapping reshapes a candidate for the piece of the *focused word* it extends; a focus on
@@ -237,18 +237,18 @@ extends Cli:
         lazy val width =
           items.map { item => item.display.or(item.core).length }.maximize(identity).or(0)
 
-        lazy val aliasesWidth = items.map(_.aliases.join(t" ").length).maximize(identity).or(0) + 1
+        lazy val aliasesWidth = items.map(_.aliases.join(" ").length).maximize(identity).or(0) + 1
 
         val itemLines: List[Command] = items.bind:
           case Suggestion(core0, description, hidden, incomplete, aliases, prefix, suffix, _, _, _,
                           display) =>
             val hiddenParam = if hidden then sh"-n" else sh""
-            val shortFlag = focusText.starts(t"-") && !focusText.starts(t"--")
+            val shortFlag = focusText.starts("-") && !focusText.starts("--")
             // The short-flag menu names the flag, then its long form. A clustered candidate has
             // already been named in full by `display`, so repeating the bare character there
             // would just print it twice.
             val aliasText =
-              if shortFlag && display.absent then core0 else aliases.join(t" ").fit(aliasesWidth)
+              if shortFlag && display.absent then core0 else aliases.join(" ").fit(aliasesWidth)
 
             val prefix2 = if prefix.nil then sh"" else sh"-p $prefix"
             val suffix2 = if suffix.nil then sh"" else sh"-s $suffix"
@@ -281,7 +281,7 @@ extends Cli:
             (List(mainLine): List[Command]) + duplicateLine
 
         val lines: List[Command] = title + itemLines
-        lines.map(_.arguments.join(t"\u0000"))
+        lines.map(_.arguments.join("\u0000"))
 
       case Shell.Bash =>
         items.filter(!_.hidden).bind: suggestion =>
@@ -315,7 +315,7 @@ extends Cli:
 
               val mainLines: List[Text] = (suggestion.text :: aliases).map(line)
 
-              if !incomplete || !sole || suggestion.text.ends(t"/") then mainLines
+              if !incomplete || !sole || suggestion.text.ends("/") then mainLines
               else mainLines + (suggestion.text :: aliases).map(spaced)
 
       case Shell.Powershell =>

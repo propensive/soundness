@@ -19,7 +19,7 @@ frame
   label A value substituted, in block style
   highlight $name  encoded as a YAML string
   code
-      val name = t"Hamlet"
+      val name = "Hamlet"
 
       val prince = y"""
         name: $name

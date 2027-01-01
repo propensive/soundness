@@ -25,7 +25,7 @@ frame
 
       val directions = summon[Direction is Enumerable]
 
-      val upward: Optional[Direction] = directions.value(t"Up")
+      val upward: Optional[Direction] = directions.value("Up")
       val first: Optional[Direction] = directions.value(Prim)
 frame
   label A default for a miss
@@ -36,7 +36,7 @@ frame
 
       val directions = summon[Direction is Enumerable]
 
-      val upward: Direction = directions.value(t"Up").or(Direction.North)
+      val upward: Direction = directions.value("Up").or(Direction.North)
       val first: Optional[Direction] = directions.value(Prim)
 ##
 ```

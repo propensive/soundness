@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 5 1 0 0dc44b453f8e5b7110f024763284b95c
++         capture[Geolocation.Error]("geo:56.04,12.62,10?".as[Geolocation])
+
+@ 5 1 0 0152c2475924c874113100e6288b6d59
++         capture[Geolocation.Error]("geo:56.04,12.62,10?".as[Geolocation])

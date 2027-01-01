@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1c19a01a568ca0c7195ee4c666866a05
++   highlight play.greet("Viola")  takes a string, and returns one
+
+@ 0 1 0 068a5b4db65e1a1b007b306313d0ea7d
++       val greeting = play.greet("Viola")

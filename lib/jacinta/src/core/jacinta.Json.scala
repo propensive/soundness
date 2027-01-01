@@ -323,7 +323,7 @@ trait Json2 extends Json3:
 
   inline given encodable: [value] => value is Json.Encodable = summonFrom:
     case given (`value` is anticipation.Encodable in Text) =>
-      Json.Encodable({ () => Morphology.Str }): value => Json.ast(Json.Ast(value.encode.s))
+      Json.Encodable({ () => Morphology.Str }): value => Json.ast(Json.Ast(value.encode))
 
     case given Reflection[`value`] =>
       EncodableDerivation.derived
@@ -357,7 +357,7 @@ trait Json2 extends Json3:
           contexts[derivation]():
             [field] => context =>
               ( label,
-                renames(label).or(label).s,
+                renames(label).or(label),
                 context: Json.Decodable,
                 // `summon`, not `infer`: the field's default is a context argument of this
                 // lambda, in scope only while it is typed. Once it is inlined, a search finds
@@ -428,7 +428,7 @@ trait Json2 extends Json3:
 
           contexts[derivation]():
             [field] => context =>
-              ( renames(label).or(label).s,
+              ( renames(label).or(label),
                 context: Json.Parsing,
                 default[Optional[field]]: Any )
         },
@@ -508,7 +508,7 @@ trait Json2 extends Json3:
                       val key = reader.key()
 
                       if key.absent then continue = false
-                      else if key.or(t"") == envelope.valueField && result.absent then
+                      else if key.or("") == envelope.valueField && result.absent then
                         result = delegate(name):
                           [variant <: derivation] => context => context.parse(reader)
                       else
@@ -561,7 +561,7 @@ trait Json2 extends Json3:
                 }):
                   contextual.encode(field).root.tap: encoded =>
                     if !encoded.isAbsent then
-                      labels(count) = key.s
+                      labels(count) = key
                       values(count) = encoded
                       count += 1
 
@@ -1091,7 +1091,7 @@ object Json extends Json1, Dynamic:
 
           if !focused then values(index.n0) = decodeField(entry, root, position)
           else
-            focus(Json.Parsable.descend(prior, entry(1).tt)):
+            focus(Json.Parsable.descend(prior, entry(1))):
               val before = foci.length
               values(index.n0) = decodeField(entry, root, position)
               if foci.length > before then failed = true
@@ -1153,7 +1153,7 @@ object Json extends Json1, Dynamic:
     def writeAscii(out: AnyRef, value: String): Unit = of(out).ascii(value)
     def writeString(out: AnyRef, value: String): Unit = of(out).string(value)
     def writeLong(out: AnyRef, value: Long): Unit = of(out).long(value)
-    def writeDouble(out: AnyRef, value: Double): Unit = of(out).ascii(Text(value).s)
+    def writeDouble(out: AnyRef, value: Double): Unit = of(out).ascii(Text(value))
     def writeAst(out: AnyRef, value: Json.Ast): Unit = Json.Ast.write(of(out), compact, value)
 
     def writeBoolean(out: AnyRef, value: Boolean): Unit =
@@ -1452,7 +1452,7 @@ object Json extends Json1, Dynamic:
               var name: String | Null = reader.keyName()
 
               while name != null do
-                entries(name.nn.tt.as[key]) = parser.parse(reader)
+                entries(name.nn.as[key]) = parser.parse(reader)
                 name = reader.keyName()
 
     // Support points for staged parsers, which are generated into user
@@ -1460,7 +1460,7 @@ object Json extends Json1, Dynamic:
 
     // The wire keys of a product's fields, `@name` renames applied.
     def wireKeys(names: Array[String]^{}, renames: Map[Text, Text]): Array[String]^{} =
-      names.remap: name => renames(name.tt).or(name.tt).s
+      names.remap: name => renames(name).or(name)
 
     // A required field whose key was absent from the object.
     def missing[value]()(using Tactic[Json.Error]): value = abort(Json.Error(Reason.Absent))
@@ -1496,7 +1496,6 @@ object Json extends Json1, Dynamic:
     private[jacinta] inline final val KindDouble = 3
     private[jacinta] inline final val KindFloat = 4
     private[jacinta] inline final val KindText = 5
-    private[jacinta] inline final val KindString = 6
     private[jacinta] inline final val KindBoolean = 7
 
     private[jacinta] def kindOf(parsing: Json.Parsing): Byte =
@@ -1509,7 +1508,6 @@ object Json extends Json1, Dynamic:
       else if Universal.eq(actual, Json.doubleParsable) then KindDouble
       else if Universal.eq(actual, Json.floatParsable) then KindFloat
       else if Universal.eq(actual, Json.textParsable) then KindText
-      else if Universal.eq(actual, Json.stringParsable) then KindString
       else if Universal.eq(actual, Json.booleanParsable) then KindBoolean
       else KindOther
 
@@ -1557,7 +1555,7 @@ object Json extends Json1, Dynamic:
 
         def shape(): Morphology =
           val entries: List[(Text, Morphology)] =
-            fields.map { (key, parser, _) => (key.tt, parser.shape()) }.to[List]
+            fields.map { (key, parser, _) => (key, parser.shape()) }.to[List]
 
           Morphology.Obj
             ( entries, entries.sweep { case (key, shape) if !shape.optional => key } )
@@ -1604,7 +1602,7 @@ object Json extends Json1, Dynamic:
             else values(found) =
               if focused
               then
-                focus(descend(prior, keys.readUnchecked(found).tt))
+                focus(descend(prior, keys.readUnchecked(found)))
                   ( entries.readUnchecked(found)(1).parse(reader) )
               else
                 (fieldKinds.readUnchecked(found): @scala.annotation.switch) match
@@ -1613,7 +1611,6 @@ object Json extends Json1, Dynamic:
                   case KindDouble  => reader.double()
                   case KindFloat   => reader.double().toFloat
                   case KindText    => reader.string()
-                  case KindString  => reader.string().s
                   case KindBoolean => reader.boolean()
                   case _           => entries.readUnchecked(found)(1).parse(reader)
 
@@ -1634,7 +1631,7 @@ object Json extends Json1, Dynamic:
                 // after the object is fully consumed, so EVERY missing field can accrue: the
                 // venture delimits `absent()`'s abort (the `Tactic` is a call-time parameter,
                 // not resolution-captured), records it at this field's focus, and continues.
-                focus(descend(prior, keys.readUnchecked(index).tt)):
+                focus(descend(prior, keys.readUnchecked(index))):
                   val ventured = venture(entries.readUnchecked(index)(1).absent())
                   if ventured.ready then values(index) = ventured.vouch else failed = true
               else
@@ -1708,7 +1705,7 @@ object Json extends Json1, Dynamic:
         var position = 0
 
         while fits && position < length do
-          val char = key.charAt(position)
+          val char = scala.Primitive.charAt(key, position)
           if char < ' ' || char >= 127 then fits = false
           position += 1
 
@@ -1718,7 +1715,7 @@ object Json extends Json1, Dynamic:
           position = 0
 
           while position < length do
-            val byte = key.charAt(position).toLong & 0xFF
+            val byte = scala.Primitive.charAt(key, position).toLong & 0xFF
 
             if position < 8 then low |= byte << (position*8) else high |= byte << ((position - 8)*8)
 
@@ -1949,7 +1946,7 @@ object Json extends Json1, Dynamic:
     // result `ᵃˢᵗ` so that a bare node is distinguishable from the `Json` document wrapping it.
     given inspectable: [ast <: Json.Ast] => ast is Inspectable = ast =>
       given formatting: Json.Formatting = Json.Formatting(Unset, trailingNewline = false)
-      ((ast: Json.Ast).show.s+"ᵃˢᵗ").tt
+      ((ast: Json.Ast).show+"ᵃˢᵗ")
 
     // Renders a `Json.Ast` node to its serialized text. The whole serialization fold lives in this
     // instance so that `ast.show` is the single route to JSON text; the producer is driven
@@ -1970,7 +1967,7 @@ object Json extends Json1, Dynamic:
       // sixth of the writer's time under compact formatting.
       val indentation: Optional[Text] = formatting.indent
       val indented: Boolean = indentation.present
-      val unit: String = indentation.or(t"").s
+      val unit: String = indentation.or("")
 
       def newlineIndent(level: Int): Unit = if indented then
         out.ascii("\n")
@@ -2075,7 +2072,7 @@ object Json extends Json1, Dynamic:
           out.ascii(if boolean then "true" else "false")
 
         case double: Double =>
-          out.ascii(Text(double).s)
+          out.ascii(Text(double))
 
         case bcd: scala.Array[Double] @unchecked =>
           // High-precision number — emit the canonical JSON-number text from the
@@ -2120,7 +2117,7 @@ object Json extends Json1, Dynamic:
         table('\\') = '\\'.toByte
         Array.freeze(table)
 
-      private[jacinta] val hexDigits: Array[Byte]^{} = Array.from("0123456789abcdef".map(_.toByte))
+      private[jacinta] val hexDigits: Array[Byte]^{} = "0123456789abcdef".chars.map(_.toByte)
 
     // The leaf operations of the serializer, per output medium; the traversal in `write` is
     // shared. `Textual` puts text into a `Producer[Text]`, so `show` and the pull form of `emit`
@@ -2149,12 +2146,12 @@ object Json extends Json1, Dynamic:
 
     private[jacinta] final class Textual(producer: (Producer[Text] { type Operand = Char })^)
     extends Out:
-      update def ascii(text: String): Unit = producer.put(text.tt)
-      update def raw(text: String): Unit = producer.put(text.tt)
+      update def ascii(text: String): Unit = producer.put(text)
+      update def raw(text: String): Unit = producer.put(text)
       update def long(value: Long): Unit = producer.put(value.show)
-      update def bcdInt(value: Int): Unit = producer.put(Bcd.bcdIntText(value).tt)
-      update def bcdLong(value: Long): Unit = producer.put(Bcd.bcdLongText(value).tt)
-      update def bcd(value: Bcd): Unit = producer.put(value.text.tt)
+      update def bcdInt(value: Int): Unit = producer.put(Bcd.bcdIntText(value))
+      update def bcdLong(value: Long): Unit = producer.put(Bcd.bcdLongText(value))
+      update def bcd(value: Bcd): Unit = producer.put(value.text)
 
       // JSON string escaping: the quote and backslash, the named control escapes, and any other
       // U+0000-001F control character as a `\uXXXX` reference.
@@ -2165,25 +2162,25 @@ object Json extends Json1, Dynamic:
         var index = 0
 
         inline def escape(entity: Text): Unit =
-          if index > start then producer.put(string.tt, start.z, index - start)
+          if index > start then producer.put(string, start.z, index - start)
           producer.put(entity)
           start = index + 1
 
         while index < length do
-          string.charAt(index) match
-            case '"'          => escape(t"\\\"")
-            case '\\'         => escape(t"\\\\")
-            case '\b'         => escape(t"\\b")
-            case '\f'         => escape(t"\\f")
-            case '\n'         => escape(t"\\n")
-            case '\r'         => escape(t"\\r")
-            case '\t'         => escape(t"\\t")
+          scala.Primitive.charAt(string, index) match
+            case '"'          => escape("\\\"")
+            case '\\'         => escape("\\\\")
+            case '\b'         => escape("\\b")
+            case '\f'         => escape("\\f")
+            case '\n'         => escape("\\n")
+            case '\r'         => escape("\\r")
+            case '\t'         => escape("\\t")
             case c if c < ' ' => escape(Out.unicode(c))
             case _            => ()
 
           index += 1
 
-        if length > start then producer.put(string.tt, start.z, length - start)
+        if length > start then producer.put(string, start.z, length - start)
         producer.put("\"")
 
     // The block classes keying the shared `Blockpool`: the cast erases the allocation's fresh
@@ -2289,7 +2286,7 @@ object Json extends Json1, Dynamic:
         var at = index
 
         while k < end do
-          val char = if chars == null then text.charAt(k) else chars(k)
+          val char = if chars == null then scala.Primitive.charAt(text, k) else chars(k)
 
           if char < 0x80 && pending == 0 then
             val code: Byte = if escaping then table.readUnchecked(char) else 0
@@ -2326,7 +2323,7 @@ object Json extends Json1, Dynamic:
           // a time, so every step makes progress.
           while from < end do
             val count = (end - from).min(scratch.length)
-            text.getChars(from, from + count, scratch, 0)
+            scala.Primitive.getChars(text, from, from + count, scratch, 0)
             encodeRange(text, scratch, 0, count, escaping)
             from += count
 
@@ -2341,7 +2338,7 @@ object Json extends Json1, Dynamic:
 
         // Shape 2: `k` runs over `text`, whose length is at most a block (a literal).
         while k < length do
-          current(index) = text.charAt(k).toByte
+          current(index) = scala.Primitive.charAt(text, k).toByte
           index += 1
           k += 1
 
@@ -2460,7 +2457,7 @@ object Json extends Json1, Dynamic:
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
     extends Parse.Format.Position derives Discernible:
-      def describe: Text = ("line "+line+", column "+column).tt
+      def describe: Text = "line "+line+", column "+column
 
       // `line`/`column` are 1-based here; the public span is 0-based.
       override def span: Span =
@@ -2714,7 +2711,7 @@ object Json extends Json1, Dynamic:
           val v = bcds.readUnchecked(index)
           val text = Bcd.bcdLongText(v)
 
-          Json.Ast(Numerals.long(text.tt)(return Json.Ast(java.lang.Double.parseDouble(text))))
+          Json.Ast(Numerals.long(text)(return Json.Ast(java.lang.Double.parseDouble(text))))
 
         case smalls: (Array[Int]^{}) @unchecked =>
           Json.Ast(smalls.readUnchecked(index))
@@ -2852,7 +2849,7 @@ object Json extends Json1, Dynamic:
         case value: Double                         => Bcd(BigDecimal(value))
 
         case value: Int =>
-          Bcd.fromString(Bcd.bcdIntText(value).stripPrefix("-"), value < 0)
+          Bcd.fromString(Bcd.bcdIntText(value).stdlib.stripPrefix("-"), value < 0)
 
         case _ =>
           expected(Json.Primitive.Number) yet Bcd(BigDecimal(0L))
@@ -2873,7 +2870,7 @@ object Json extends Json1, Dynamic:
         else Json.Primitive.Null
 
       def string: Text raises Json.Error =
-        if isString then Universal.cast[Text](json) else expected(Json.Primitive.String) yet t""
+        if isString then Universal.cast[Text](json) else expected(Json.Primitive.String) yet ""
 
       def boolean: Boolean raises Json.Error =
         if isBoolean then Universal.cast[Boolean](json)
@@ -3161,7 +3158,7 @@ object Json extends Json1, Dynamic:
             length = data.readUnchecked(offset + 3) )
 
       case segment :: rest =>
-        val seg = segment.s
+        val seg = segment
 
         if ast.isObject then
           val k = ast.objectIndexOf(seg)
@@ -3177,7 +3174,7 @@ object Json extends Json1, Dynamic:
             else
               walkIndex(ast.objectValue(k), data, offset + entryOff + 3, rest, keyMode)
         else if ast.isArray then
-          val k = Numerals.int(seg.tt)(-1)
+          val k = Numerals.int(seg)(-1)
 
           if k < 0 || k >= ast.arrayLength then Unset
           else
@@ -3248,10 +3245,6 @@ object Json extends Json1, Dynamic:
   =>  ( (Text is Json.Decodable)^{tactic} ) =
     Json.Decodable(Morphology.Str)(_.root.string)
 
-  given string: (tactic: Tactic[Json.Error])
-  =>  ( (String is Json.Decodable)^{tactic} ) =
-    Json.Decodable(Morphology.Str)(_.root.string.s)
-
   given unit: (tactic: Tactic[Json.Error])
   =>  ( (Unit is Json.Decodable)^{tactic} ) =
     Json.Decodable(Morphology.Empty): value =>
@@ -3282,9 +3275,6 @@ object Json extends Json1, Dynamic:
 
   given textParsable: Text is Json.Parsable =
     Json.Parsable(Morphology.Str)(_.string())
-
-  given stringParsable: String is Json.Parsable =
-    Json.Parsable(Morphology.Str)(_.string().s)
 
   given jsonParsable: Json is Json.Parsable =
     Json.Parsable(Morphology.Any)(_.value())
@@ -3384,10 +3374,7 @@ object Json extends Json1, Dynamic:
     Json.Encodable({ () => Morphology.Whole }): int => Json.ast(Json.Ast(integral.toLong(int)))
 
   given textEncodableInJson: Text is Json.Encodable =
-    Json.Encodable({ () => Morphology.Str }): text => Json.ast(Json.Ast(text.s))
-
-  given stringEncodable: String is Json.Encodable =
-    Json.Encodable({ () => Morphology.Str }): string => Json.ast(Json.Ast(string))
+    Json.Encodable({ () => Morphology.Str }): text => Json.ast(Json.Ast(text))
 
   given doubleEncodable: Double is Json.Encodable =
     Json.Encodable({ () => Morphology.Real }): double => Json.ast(Json.Ast(double))
@@ -3540,7 +3527,7 @@ object Json extends Json1, Dynamic:
           var i = 0
 
           while i < n do
-            entries(root.objectKey(i).tt.as) = decodable.decoded(Json.ast(root.objectValue(i)))
+            entries(root.objectKey(i).as) = decodable.decoded(Json.ast(root.objectValue(i)))
             i += 1
 
   given mapEncodable: [key: anticipation.Encodable in Text, element]
@@ -3557,7 +3544,7 @@ object Json extends Json1, Dynamic:
       val keys: List[key] = map.keys.to[List]
       // `Array.from` takes an `IterableOnce`, so the mappings stay on the stdlib view.
       val values = keys.map(map(_).encode.root).to[Array]
-      val keysArr = keys.map(_.encode.s).to[Array]
+      val keysArr = keys.map(_.encode).to[Array]
 
       Json.ast
         ( Json.Ast.obj
@@ -3726,7 +3713,7 @@ object Json extends Json1, Dynamic:
     type Self = value
 
     private[jacinta] def field: Text = label
-    protected def key: String = label.s
+    protected def key: String = label
 
     import dynamicAccess.dynamicJson
 
@@ -3744,10 +3731,10 @@ object Json extends Json1, Dynamic:
     type Self = value
 
     def rewrite(kind: Text, json: Json): Json =
-      Json.ast(Json.Ast.obj(Array(kind.s), Array(json.root)))
+      Json.ast(Json.Ast.obj(Array(kind), Array(json.root)))
 
     def discriminate(json: Json): Optional[Text] =
-      if json.root.isObject && json.root.objectSize == 1 then json.root.objectKey(0).tt else Unset
+      if json.root.isObject && json.root.objectSize == 1 then json.root.objectKey(0) else Unset
 
     def variant(json: Json): Json = Json.ast(json.root.objectValue(0))
 
@@ -3761,12 +3748,12 @@ object Json extends Json1, Dynamic:
     private[jacinta] def valueField: Text = valueLabel
 
     def rewrite(kind: Text, json: Json): Json =
-      Json.ast(Json.Ast.obj(Array(tagLabel.s, valueLabel.s), Array(kind.s, json.root)))
+      Json.ast(Json.Ast.obj(Array(tagLabel, valueLabel), Array(kind, json.root)))
 
     def discriminate(json: Json): Optional[Text] =
-      safely(json.selectField(tagLabel.s).root.string)
+      safely(json.selectField(tagLabel).root.string)
 
-    def variant(json: Json): Json = json.selectField(valueLabel.s)
+    def variant(json: Json): Json = json.selectField(valueLabel)
 
   // JsonError → Json.Error
   object Error:
@@ -3950,7 +3937,7 @@ object Json extends Json1, Dynamic:
 
     // ── Scalars: one JSON value each. Numbers coerce exactly as the
     // `Json.Ast` accessors do, so direct and AST reads yield equal values. ──
-    inline update def string(): Text = parser.directString()(using tactic).tt
+    inline update def string(): Text = parser.directString()(using tactic)
     inline update def boolean(): Boolean = parser.directBoolean()(using tactic)
     inline update def long(): Long = parser.directLong()(using tactic)
     inline update def int(): Int = parser.directLong()(using tactic).toInt
@@ -3976,7 +3963,7 @@ object Json extends Json1, Dynamic:
 
     update def key(): Optional[Text] = parser.directKey()(using tactic) match
       case null        => Unset
-      case key: String => key.tt
+      case key: String => key
 
     // As `key()`, but exposing the tokenizer's interned `String` (repeated keys
     // return the same reference), so the derived product parser's key lookup is
@@ -4031,9 +4018,9 @@ object Json extends Json1, Dynamic:
     // an internal discriminator field that may appear anywhere in the object.
     // `Unset` when the object has no such key or its value is not a string.
     update def discriminant(key: Text): Optional[Text] =
-      parser.directDiscriminant(key.s)(using tactic) match
+      parser.directDiscriminant(key)(using tactic) match
         case null        => Unset
-        case tag: String => tag.tt
+        case tag: String => tag
 
     // Abort through the reader's tactic, positioned at the current input
     // offset — for leaf instances that reject a well-formed token's content.
@@ -4149,7 +4136,7 @@ extends Dynamic, Topical, Original:
 
   def apply(field: Text): Json raises Json.Error =
     if root.isAbsent then Json.ast(Json.Ast(Unset))
-    else root.objectIndexOf(field.s) match
+    else root.objectIndexOf(field) match
       case -1    => Json.ast(Json.Ast(Unset))
       case index => Json(root.objectValue(index))
 

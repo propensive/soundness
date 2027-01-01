@@ -1,0 +1,75 @@
+jiku 2 release
+
+@ 0 1 0 0d5301e227c50d560b0d0d0d00096a1f
++     message.render(termcapDefinitions.basicTermcap)   // "Warning: disk full"
+
+@ 0 1 0 17a87fef7c9b4e91192008ae6019cd99
++             line.render(xtermTrueColorTermcap)   // "disk full"
+
+@ 0 2 0 19c70493480f83a20c739a1d3a710d36
++             val line = e"${Hyperlink("https://example.com/disk")}[$Bold(Warning: ${Fg(WebColors.Red)}(disk full))]"
++             line.plain                             // "Warning: disk full"
+
+@ 0 1 0 19cfbd9dc5eabb6c0b43ec8d7a1efaf7
++             line.render(termcapDefinitions.basicTermcap)   // "Warning: disk full"
+
+@ 0 1 0 0c1551ac465edf4207a3648a0e76e8ee
++       number of pieces. `e"a,b,c".cut(",")` is three styled pieces, and `e"".cut(",")` is a
+
+@ 0 1 0 164de14e795e71560582a7f13d6e4cd9
++       Teletype.styled("all bold")(_.copy(bold = true)).render(xtermTrueColorTermcap)
+
+@ 0 1 0 156bfe37f1b522870286e45096cd108e
++           append("two ")
+
+@ 0 1 0 06e0e45c04ad73ba0b9ecb9af58210eb
++         built.plain   // "one two 3"
+
+@ 0 1 0 0dee0ca9c78f97e112939cba4504db84
++       `e"hi ${Hyperlink("https://x.test")}[click]".hyperlinks(3)` is `"https://x.test"`.
+
+@ 0 3 0 016200c850d3310a07f99ca68e6e3c3d
++       e"${Fg(WebColors.Red)}(x)".render(termcapDefinitions.xtermTrueColorTermcap).contains("38;2;255;0;0")
++       e"${Fg(WebColors.Red)}(x)".render(termcapDefinitions.xterm256Termcap).contains("38;5;")
++       e"$Bold(x)".render(termcapDefinitions.basicTermcap)   // "x"
+
+@ 0 1 0 11709ea418d1b11a1169b1811043f6a1
++       Teletype.styled("ALERT")(_ => alert)
+
+@ 0 1 0 0d32f6f6f81de5941047d510255467f9
++       val bold: Escape = Escape("[1m", "[22m")
+
+@ 0 2 0 056fefcb06e67943046115e4ba3845b9
++       val link = e"see ${Hyperlink("https://example.com")}[the documentation] for more"
++       link.plain   // "see the documentation for more"
+
+@ 0 1 0 1eade990dcff982216cd7d7bf112154c
++       Ansi.Runtime.advance(state, "plain ")
+
+@ 0 2 0 0add6de942d8625f009c0d02c75fe5f3
++       Ansi.Runtime.advance(state, "(bold) tail")
++       Ansi.Runtime.complete(state).plain   // "plain bold tail"
+
+@ 0 4 0 0e5d1a451216ac65167bff04a17d22df
++         Ansi.Runtime.parse(state, "a ")
++         Ansi.Runtime.insert(state, Ansi.Input.Hyperlink("https://x.test"))
++         Ansi.Runtime.parse(state, "[link] b")
++         Ansi.Runtime.complete(state).hyperlinks(2)   // "https://x.test"
+
+@ 0 1 0 1bab3445d010e19700c2e4f824f174b8
++       e"build: ${Status(true, "passed")}"
+
+@ 0 1 0 1ef47a8fa92bede6137c137d331540ee
++       Fruit("cherry").teletype   // cherry, in red
+
+@ 0 2 0 0416176ecceb697803f304fd4ec58554
++       `escapes.title("build")` is an `Escape` with no reset, so it is substituted without a
++       bracket: `e"${escapes.title("build")}"`.
+
+@ 0 3 0 08a851ebf7c9d59901ab82e2765d2ded
++     t"\e[1mbold\e[0m text".unstyled      // "bold text"
++     t"a\e[2Kb\e[10;20Hc".unstyled         // "abc"
++     "xs[0m1]".unstyled                   // "xs[0m1]": a bare bracket is not an escape
+
+@ 0 1 0 0dfe9b66f52db7881f5bf338debde06f
++       Out.println(m"the file ${"build.mill"} was not found")

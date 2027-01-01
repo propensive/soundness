@@ -106,7 +106,7 @@ object Multipart:
     // cursor at the `\r` which ends the first delimiter line.
     val marker: Data = boundary.lay(inferred(cursor)): declared =>
       val marker: Data =
-        Strings.utf8Bytes(t"--$declared".s)
+        Strings.utf8Bytes(t"--$declared")
 
       // The bulk search which ends each part's body also finds the first delimiter: what it
       // lends is the preamble, which is skipped. It leaves the cursor after the delimiter, or
@@ -126,7 +126,7 @@ object Multipart:
     :   Text =
 
       cursor.slice(start, end): (bytes, offset, length) =>
-        Strings.ascii(Universal.cast[scala.Array[Byte]](bytes), offset, length).tt
+        Strings.ascii(Universal.cast[scala.Array[Byte]](bytes), offset, length)
 
     def headers(list: List[(Text, Text)]): Map[Text, Text] =
       if cursor.peek == '\r' then
@@ -193,51 +193,56 @@ object Multipart:
         // `form-data; name="field"; filename="f.bin"`: the token, then `key=value`
         // parameters, read in place rather than cut, trimmed and mapped. A quoted value loses
         // its quotes only when it has both, so a lone `"` is left as it is.
-        val text: String = disposition.s
-        val first = text.indexOf(';')
-        val token = Text((if first < 0 then text else text.substring(0, first).nn).trim.nn)
+        val text: String = disposition
+        val first = Primitive.indexOf(text, ';')
+
+        val token =
+          Text(Primitive.trim(if first < 0 then text else Primitive.substring(text, 0, first)))
 
         def params(from: Int, list: List[(Text, Text)]): Map[Text, Text] =
           if from < 0 then list.to[Map] else
-            val next = text.indexOf(';', from)
+            val next = Primitive.indexOf(text, ';', from)
 
             val param =
-              (if next < 0 then text.substring(from).nn else text.substring(from, next).nn).trim.nn
+              Primitive.trim
+                ( if next < 0 then Primitive.substring(text, from)
+                  else Primitive.substring(text, from, next) )
 
-            val equals = param.indexOf('=')
+            val equals = Primitive.indexOf(param, '=')
             if equals < 0 then abort(Multipart.Error(Multipart.Error.Reason.BadDisposition))
-            val value = param.substring(equals + 1).nn
+            val value = Primitive.substring(param, equals + 1)
 
             val unquoted =
-              if value.length >= 2 && value.startsWith("\"") && value.endsWith("\"")
-              then value.substring(1, value.length - 1).nn
+              if value.length >= 2 && Primitive.startsWith(value, "\"") &&
+                Primitive.endsWith(value, "\"")
+              then Primitive.substring(value, 1, value.length - 1)
               else value
 
             params
               ( if next < 0 then -1 else next + 1,
-                (param.substring(0, equals).nn.tt, unquoted.tt) :: list )
+                (Primitive.substring(param, 0, equals), unquoted) :: list )
 
         val dispositionValue = token match
-          case t"inline"     => Multipart.Disposition.Inline
-          case t"form-data"  => Multipart.Disposition.FormData
-          case t"attachment" => Multipart.Disposition.Attachment
+          case "inline"     => Multipart.Disposition.Inline
+          case "form-data"  => Multipart.Disposition.FormData
+          case "attachment" => Multipart.Disposition.Attachment
 
           case _ =>
             abort(Multipart.Error(Multipart.Error.Reason.BadDisposition))
 
         val parameters = params(if first < 0 then -1 else first + 1, Nil)
-        val filename = parameters.at(t"filename")
-        val name = parameters.at(t"name")
+        val filename = parameters.at("filename")
+        val name = parameters.at("name")
 
         Part[{streamable, tactic}](dispositionValue, headers, name, filename, stream)
 
       // Not `….let(disposed(_)).or(…)`: a part's type names what it reads, so a part and a
       // thunk which makes another would be two arguments which reach the same input.
-      val disposition: Optional[Text] = headers.at(t"Content-Disposition")
+      val disposition: Optional[Text] = headers.at("Content-Disposition")
 
       if disposition.absent
       then Part[{streamable, tactic}](Multipart.Disposition.FormData, Map(), Unset, Unset, stream)
-      else disposed(disposition.or(t""))
+      else disposed(disposition.or(""))
 
     def parts(): Chain[Part[{streamable, tactic}]] =
       val body: Body^ = Body()

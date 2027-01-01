@@ -47,10 +47,10 @@ import vacuous.*
 
 object SelectorList:
   given showable: SelectorList is Showable =
-    selectorList => selectorList.selectors.map(_.show).join(t", ")
+    selectorList => selectorList.selectors.map(_.show).join(", ")
 
   given focusable: SelectorList is Focusable:
-    def strategy: Text = t"css selector"
+    def strategy: Text = "css selector"
     def focus(selectorList: SelectorList): Text = selectorList.show
 
   def parse(text: Text)(using Tactic[Css.Error]): SelectorList = SelectorParser.parse(text)
@@ -63,8 +63,8 @@ case class SelectorList(selectors: List[Selector]) derives Discernible
 
 object Selector:
   given showable: Selector is Showable = selector =>
-    val lead = selector.lead.lay(t""):
-      case Combinator.Descendant => t""
+    val lead = selector.lead.lay(""):
+      case Combinator.Descendant => ""
       case other                 => t"$other "
 
     // `step` is a named method rather than a lambda: an interpolation inside a lambda passed to
@@ -91,11 +91,11 @@ object Selector:
 
   object Combinator:
     given showable: Combinator is Showable =
-      case Descendant        => t" "
-      case Child             => t">"
-      case NextSibling       => t"+"
-      case SubsequentSibling => t"~"
-      case Column            => t"||"
+      case Descendant        => " "
+      case Child             => ">"
+      case NextSibling       => "+"
+      case SubsequentSibling => "~"
+      case Column            => "||"
 
   enum Combinator derives Discernible:
     case Descendant         //
@@ -123,46 +123,46 @@ object Selector:
       case Type(namespace, name)         => t"${prefix(namespace)}$name"
       case Id(name)                      => t"#$name"
       case Class(name)                   => t".$name"
-      case Nesting                       => t"&"
+      case Nesting                       => "&"
       case Attribute(namespace, name, t) => t"[${prefix(namespace)}$name${attributeTest(t)}]"
       case PseudoClass(name, argument)   => t":$name${pseudoArgument(argument)}"
       case PseudoElement(name, argument) => t"::$name${pseudoArgument(argument)}"
 
     // Render the optional namespace prefix of a type, universal or attribute selector.
-    private def prefix(namespace: Optional[Prefix]): Text = namespace.lay(t""):
-      case Prefix.Any         => t"*|"
-      case Prefix.Default     => t"|"
+    private def prefix(namespace: Optional[Prefix]): Text = namespace.lay(""):
+      case Prefix.Any         => "*|"
+      case Prefix.Default     => "|"
       case Prefix.Named(name) => t"$name|"
 
-    private def attributeTest(test: Optional[AttributeTest]): Text = test.lay(t""): test =>
-      val modifier = test.modifier.lay(t""): char => t" $char"
+    private def attributeTest(test: Optional[AttributeTest]): Text = test.lay(""): test =>
+      val modifier = test.modifier.lay(""): char => t" $char"
       t"${matcherSymbol(test.matcher)}${test.value}$modifier"
 
     private def matcherSymbol(matcher: AttributeMatcher): Text = matcher match
-      case AttributeMatcher.Exact     => t"="
-      case AttributeMatcher.Includes  => t"~="
-      case AttributeMatcher.DashMatch => t"|="
-      case AttributeMatcher.Prefix    => t"^="
-      case AttributeMatcher.Suffix    => t"$$="
-      case AttributeMatcher.Substring => t"*="
+      case AttributeMatcher.Exact     => "="
+      case AttributeMatcher.Includes  => "~="
+      case AttributeMatcher.DashMatch => "|="
+      case AttributeMatcher.Prefix    => "^="
+      case AttributeMatcher.Suffix    => "$="
+      case AttributeMatcher.Substring => "*="
 
-    private def pseudoArgument(argument: Optional[PseudoArgument]): Text = argument.lay(t""):
+    private def pseudoArgument(argument: Optional[PseudoArgument]): Text = argument.lay(""):
       case PseudoArgument.Selectors(list) => t"($list)"
       case PseudoArgument.Nth(a, b, of)   => t"(${nth(a, b)}${ofClause(of)})"
       case PseudoArgument.Raw(text)       => t"($text)"
 
-    private def ofClause(of: Optional[SelectorList]): Text = of.lay(t""): list => t" of $list"
+    private def ofClause(of: Optional[SelectorList]): Text = of.lay(""): list => t" of $list"
 
     // Render an `An+B` micro-syntax, canonicalising `1n`→`n`, `-1n`→`-n` and `a==0`→`b`.
     private def nth(a: Int, b: Int): Text =
       if a == 0 then b.show else
         val coefficient = a match
-          case 1  => t"n"
-          case -1 => t"-n"
+          case 1  => "n"
+          case -1 => "-n"
           case _  => t"${a}n"
 
         val offset =
-          if b == 0 then t"" else if b > 0 then t"+$b" else t"-${-b}"
+          if b == 0 then "" else if b > 0 then t"+$b" else t"-${-b}"
 
         t"$coefficient$offset"
 

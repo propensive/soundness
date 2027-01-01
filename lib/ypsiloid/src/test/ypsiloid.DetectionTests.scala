@@ -46,26 +46,26 @@ object DetectionTests extends Suite("yaml-detection", m"Ypsiloid detection tests
 
   def run(): Unit =
     test(m"a document-start marker is plausibly YAML"):
-      detect(t"---\nkey: value\n")
+      detect("---\nkey: value\n")
     . assert(_ == true)
 
     test(m"a YAML directive is plausibly YAML"):
-      detect(t"%YAML 1.2\n---\n")
+      detect("%YAML 1.2\n---\n")
     . assert(_ == true)
 
     test(m"a YAML directive has one argument, which is a version"):
       List
-        ( t"%YAML 1.2 \n---\na\n", t"%YAML 1.2 3\n---\na\n", t"%YAML 12\n---\na\n",
-          t"%YAML 1.\n---\na\n" )
+        ( "%YAML 1.2 \n---\na\n", "%YAML 1.2 3\n---\na\n", "%YAML 12\n---\na\n",
+          "%YAML 1.\n---\na\n" )
 
       . map: text => safely(text.read[Yaml]).present
     . assert(_ == List(true, false, false, false))
 
     test(m"a TAG directive has a handle and a prefix"):
-      List(t"%TAG  !e!   tag:e,1:\n---\na\n", t"%TAG !e!\n---\na\n", t"%TAG !e! a b\n---\na\n")
+      List("%TAG  !e!   tag:e,1:\n---\na\n", "%TAG !e!\n---\na\n", "%TAG !e! a b\n---\na\n")
       . map: text => safely(text.read[Yaml]).present
     . assert(_ == List(true, false, false))
 
     test(m"a bare mapping is not recognised as YAML"):
-      detect(t"key: value\n")
+      detect("key: value\n")
     . assert(_ == false)

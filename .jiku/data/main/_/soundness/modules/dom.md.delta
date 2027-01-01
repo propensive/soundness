@@ -1,0 +1,102 @@
+jiku 2 release
+
+@ 0 3 0 0b2edbbeeb7578f814a8524e0d062a0a
++ val paragraph: Foreign of "Element" from Browser = document.createElement("p")
++ val marked = paragraph.setAttribute("lang", "da")
++ val removed = window.document.createElement("p").remove()
+
+@ 0 1 0 0c0a58052422079b10fb8980a27b0d57
++ document.getElementByld("heading")
+
+@ 0 1 0 0eea0de51d76097c00ad71246834bd9f
++ document.getElementById("heading").remove()
+
+@ 0 2 0 037de4752b7230260dec5c5acfb35a4a
++ val heading: Foreign of Optional["Element"] from Browser = document.getElementById("heading")
++ val title: Foreign of "Element" from Browser = heading.or(document.createElement("h1"))
+
+@ 0 1 0 118d041dac34a8810285b7dd634c102b
++ val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(".btn")(0)
+
+@ 0 1 0 00d6a92fa0f1c77415c300943a6284fc
++ val prompted = window.localStorage.getItem("cue")
+
+@ 0 1 0 187ca5a53938bf4c097327a2c6f68d7c
++ val exit = window.dispatchEvent(Cue("exit"))
+
+@ 0 1 0 0e9e133d6f34e209160a9c9219d17e7d
++ Out.println(Javascript.serialize(window.alert("it's done").expr))
+
+@ 0 1 0 08f1a5c1d6f0fac9044110bbe0a13a29
++ Button(onclick = "document.getElementById('heading').focus()")
+
+@ 0 1 0 1ad600b0f78b3a2f1486578c09a5a0dc
++     val name: Text = "Horatio"
+
+@ 0 2 0 0332570453cf239c1d1e376970337f27
++   case "/census.js" => Http.Response(Http.Ok)(census)
++   case _             => Http.Response(Http.NotFound)("No such page")
+
+@ 0 3 0 0acaeca6815a08da023e57ad9b0d1297
++     val stage = document.getElementById("stage").or(document.createElement("div"))
++     val line = document.createElement("p")
++     line.setAttribute("lang", "da")
+
+@ 0 1 0 0e3cc2f9f71c66560e34bd16a72c29a0
++     stage.narrow["HTMLElement"].title = "Elsinore"
+
+@ 2 1 0 1c0b676dd6ea8a561224d890212c25d7
++     val stage = document.getElementById("stage").or(document.createElement("div"))
+
+@ 0 1 0 11fcc1c3cb86451f07ad4cec863dbe1f
++     val lit: Boolean = stage.hasAttribute("lang").call()
+
+@ 0 1 0 1c7dd4c2d1a49e8113a1a92cdf3264f8
++       document.getElementById("ghost").call()
+
+@ 0 1 0 0be1159251c298b001fad96709b87125
++     if ghost.absent then window.alert("It is not here")
+
+@ 0 1 0 17c15153606730ea097095ccee3b1fdd
++     val door = document.getElementById("door").or(document.createElement("p"))
+
+@ 0 1 0 1f3f124d9c46f1fd00b357fdda8602e3
++       ( "click",
+
+@ 0 1 0 0a799253788c14ef0de7edf877754727
++           if across > 100 then window.alert("Knock, knock")
+
+@ 0 1 0 0951d4b95ecf7d5f09e975f697bae597
++     window.fetch("/hamlet")
+
+@ 0 1 0 1cfee1de108022da1c35c2d7b4df6523
++     . recover((error: Foreign of "any" from Browser) => "The rest is silence")
+
+@ 0 1 0 12a9e9b9fcbcc7c506c25599ca776b5d
++       val response = window.fetch("/hamlet").await()
+
+@ 3 1 0 1381f76ce85a5f22044c3daed5d3b2cf
++       ( "fetch",
+
+@ 0 1 0 0c55feb8639cf0fb105e529bf8c01795
++     val play = Browser.URL("/hamlet?act=3", "https://globe.example")
+
+@ 0 1 0 15d08a68e7990f46020c072b55dfe86a
++     val exit = Browser.Event("exit", (bubbles = true, cancelable = false))
+
+@ 0 1 0 1771ef769cb39ace1f20f750c941b194
++     window.fetch("/hamlet", (method = "POST", keepalive = true))
+
+@ 3 1 0 057fd391053671cd096336659e8e679b
++       ( "fetch",
+
+@ 0 2 0 03d838c24a5cdf2118921d88f8d0cc37
++     ( name    = "The Globe",
++       short   = "Globe",
+
+@ 0 2 0 1855cfe272a3700b1e7e5019299cbb64
++     case "/" => Http.Response(Http.Ok)(page)
++     case _    => Http.Response(Http.NotFound)("No such page")
+
+@ 0 1 0 1924151beacd84bc080133ce8550ddc2
++     ( name       = "The Globe",

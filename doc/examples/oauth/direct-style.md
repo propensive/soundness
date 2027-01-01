@@ -12,7 +12,7 @@ frame
       import strategies.throwUnsafely, internetAccess.online, httpBackends.javaNetHttp
       import logging.silentLogging, errorDiagnostics.stackTracesDiagnostics
 
-      val issuer = Issuer(url"https://issuer.example/token", t"globe", t"s3cret")
+      val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret")
 frame
   label A token for two scopes
   highlight clientCredentials
@@ -20,8 +20,8 @@ frame
       import strategies.throwUnsafely, internetAccess.online, httpBackends.javaNetHttp
       import logging.silentLogging, errorDiagnostics.stackTracesDiagnostics
 
-      val issuer = Issuer(url"https://issuer.example/token", t"globe", t"s3cret")
-      val token: Authorization = issuer.clientCredentials(t"read", t"prompt")
+      val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret")
+      val token: Authorization = issuer.clientCredentials("read", "prompt")
 frame
   label What it allows
   highlight grants
@@ -29,9 +29,9 @@ frame
       import strategies.throwUnsafely, internetAccess.online, httpBackends.javaNetHttp
       import logging.silentLogging, errorDiagnostics.stackTracesDiagnostics
 
-      val issuer = Issuer(url"https://issuer.example/token", t"globe", t"s3cret")
-      val token: Authorization = issuer.clientCredentials(t"read", t"prompt")
-      val mayPrompt: Boolean = token.grants(List(t"prompt"))
+      val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret")
+      val token: Authorization = issuer.clientCredentials("read", "prompt")
+      val mayPrompt: Boolean = token.grants(List("prompt"))
 frame
   label And a new one, when it expires
   highlight refresh
@@ -39,9 +39,9 @@ frame
       import strategies.throwUnsafely, internetAccess.online, httpBackends.javaNetHttp
       import logging.silentLogging, errorDiagnostics.stackTracesDiagnostics
 
-      val issuer = Issuer(url"https://issuer.example/token", t"globe", t"s3cret")
-      val token: Authorization = issuer.clientCredentials(t"read", t"prompt")
-      val mayPrompt: Boolean = token.grants(List(t"prompt"))
+      val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret")
+      val token: Authorization = issuer.clientCredentials("read", "prompt")
+      val mayPrompt: Boolean = token.grants(List("prompt"))
       val fresh: Authorization = issuer.refresh(token)
 ##
 ```

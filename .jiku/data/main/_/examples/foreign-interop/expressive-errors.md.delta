@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0a4940894545696c177584bddea9178d
++   highlight "Viola"  a Scala Text, passed as a TypeScript string
+
+@ 0 1 0 068a5b4db65e1a1b007b306313d0ea7d
++       val greeting = play.greet("Viola")

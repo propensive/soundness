@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 0 1 0 1013711093c130e411806b0d8d9c8f9a
++             val pty = Pty(10, 3).consume("hello\r\nworld")
+
+@ 0 1 0 0012197edcef19c2054905081e0d1115
++             val pty = Pty(10, 3).consume("hello\r\nworld").consume(t"$esc[H$esc[1mX")
+
+@ 0 1 0 00fd699ca4b0c6061beccf85be3b670c
++             val pty = Pty(10, 3).consume("hello\r\nworld").consume(t"$esc[H$esc[1mX$esc[2;1H$esc[2K")
+
+@ 0 1 0 0658854e4fa3d264173e3945ceb8b8d8
++         pty.state.title        // "Build"
+
+@ 0 1 0 11580f37eed22f610064131fb9f70731
++       val second = first.consume("1mB")     // the sequence completes: B is red
+
+@ 0 1 0 0296336ea26d6d680c57aa144c2e1fc2
++               val style = Pty(10, 1).consume("A").buffer.style(Prim, Prim)
+
+@ 0 1 0 0237bb7147ee0aa50cabece1c0d030ac
++       screen.link(Prim, Prim)          // "https://example.com/"
+
+@ 0 1 0 1fa95221e0ca385f126e1d84ea63d9f6
++         screen.find("FAILED").let(_.style(Prim, Prim).bold)   // true

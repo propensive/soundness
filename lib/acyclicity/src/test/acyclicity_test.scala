@@ -126,53 +126,53 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       . assert(_ == Set(4, 6))
 
     // A diamond: `a` depends on `b` and `c`, both of which depend on `d`.
-    val diamond = Dag(Set(t"a", t"b", t"c", t"d")):
-      case t"a" => Set(t"b", t"c")
-      case t"b" => Set(t"d")
-      case t"c" => Set(t"d")
+    val diamond = Dag(Set("a", "b", "c", "d")):
+      case "a" => Set("b", "c")
+      case "b" => Set("d")
+      case "c" => Set("d")
       case _    => Set()
 
     // A graph that cannot be a `Dag`: it has a cycle, so it stays a `Digraph`.
-    val cyclic = Digraph(Set(t"x", t"y", t"z")):
-      case t"x" => Set(t"y")
-      case t"y" => Set(t"z")
-      case _    => Set(t"x")
+    val cyclic = Digraph(Set("x", "y", "z")):
+      case "x" => Set("y")
+      case "y" => Set("z")
+      case _    => Set("x")
 
     suite(m"Dag structure"):
       test(m"the nodes are every node given"):
         diamond.nodes
-      . assert(_ == Set(t"a", t"b", t"c", t"d"))
+      . assert(_ == Set("a", "b", "c", "d"))
 
       test(m"a node's successors are its dependencies"):
-        diamond.successors(t"a")
-      . assert(_ == Set(t"b", t"c"))
+        diamond.successors("a")
+      . assert(_ == Set("b", "c"))
 
       test(m"an absent node has no successors"):
-        diamond.successors(t"zz")
+        diamond.successors("zz")
       . assert(_.nil)
 
       test(m"a present node is reported present"):
-        diamond.has(t"b")
+        diamond.has("b")
       . assert(_ == true)
 
       test(m"an absent node is reported absent"):
-        diamond.has(t"zz")
+        diamond.has("zz")
       . assert(_ == false)
 
       test(m"the edges are one pair per dependency"):
         diamond.edges
-      . assert(_ == Set((t"a", t"b"), (t"a", t"c"), (t"b", t"d"), (t"c", t"d")))
+      . assert(_ == Set(("a", "b"), ("a", "c"), ("b", "d"), ("c", "d")))
 
       test(m"the sources are the nodes depending on nothing"):
         diamond.sources
-      . assert(_ == Set(t"d"))
+      . assert(_ == Set("d"))
 
       test(m"the sinks are the nodes nothing depends on"):
         diamond.sinks
-      . assert(_ == Set(t"a"))
+      . assert(_ == Set("a"))
 
       test(m"two graphs with the same adjacency are equal"):
-        Dag(t"a" -> t"b", t"a" -> t"c", t"b" -> t"d", t"c" -> t"d")
+        Dag("a" -> "b", "a" -> "c", "b" -> "d", "c" -> "d")
       . assert(_ == diamond)
 
     suite(m"Linearization"):
@@ -190,11 +190,11 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
       test(m"the only source comes first"):
         diamond.linearized.head
-      . assert(_ == t"d")
+      . assert(_ == "d")
 
       test(m"the only sink comes last"):
         diamond.linearized.last
-      . assert(_ == t"a")
+      . assert(_ == "a")
 
       test(m"the order is the order nodes were given, where that is valid"):
         Dag(1 -> 0, 2 -> 0, 3 -> 0).linearized
@@ -238,37 +238,37 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
     suite(m"Reachability"):
       test(m"a node reaches itself and everything below it"):
-        diamond.reachable(t"a")
-      . assert(_ == Set(t"a", t"b", t"c", t"d"))
+        diamond.reachable("a")
+      . assert(_ == Set("a", "b", "c", "d"))
 
       test(m"reachability follows only the dependency direction"):
-        diamond.reachable(t"b")
-      . assert(_ == Set(t"b", t"d"))
+        diamond.reachable("b")
+      . assert(_ == Set("b", "d"))
 
       test(m"a source reaches only itself"):
-        diamond.reachable(t"d")
-      . assert(_ == Set(t"d"))
+        diamond.reachable("d")
+      . assert(_ == Set("d"))
 
       test(m"an absent node is not reachable"):
-        capture[Dag.Error](diamond.reachable(t"zz")).reason
-      . assert(_ == Dag.Error.Reason.NodeMissing(t"zz"))
+        capture[Dag.Error](diamond.reachable("zz")).reason
+      . assert(_ == Dag.Error.Reason.NodeMissing("zz"))
 
       // Reachability is well defined on a cyclic graph, so it terminates rather than recursing.
       test(m"reachability on a cyclic graph is total"):
-        cyclic.reachable(t"x")
-      . assert(_ == Set(t"x", t"y", t"z"))
+        cyclic.reachable("x")
+      . assert(_ == Set("x", "y", "z"))
 
       test(m"descendants keep the reachable subgraph"):
-        diamond.descendants(t"b").nodes
-      . assert(_ == Set(t"b", t"d"))
+        diamond.descendants("b").nodes
+      . assert(_ == Set("b", "d"))
 
       test(m"ancestors keep the subgraph that reaches the node"):
-        diamond.ancestors(t"d").nodes
-      . assert(_ == Set(t"a", t"b", t"c", t"d"))
+        diamond.ancestors("d").nodes
+      . assert(_ == Set("a", "b", "c", "d"))
 
       test(m"lineage keeps both directions"):
-        diamond.lineage(t"b").nodes
-      . assert(_ == Set(t"a", t"b", t"d"))
+        diamond.lineage("b").nodes
+      . assert(_ == Set("a", "b", "d"))
 
       test(m"a deep chain does not overflow the stack"):
         val chain = Dag(Set.from(0 until 100000))(n => if n == 0 then Set() else Set(n - 1))
@@ -278,11 +278,11 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
     suite(m"Inversion"):
       test(m"inverting reverses every edge"):
         diamond.invert.edges
-      . assert(_ == Set((t"b", t"a"), (t"c", t"a"), (t"d", t"b"), (t"d", t"c")))
+      . assert(_ == Set(("b", "a"), ("c", "a"), ("d", "b"), ("d", "c")))
 
       test(m"a source becomes a node with successors"):
-        diamond.invert.successors(t"d")
-      . assert(_ == Set(t"b", t"c"))
+        diamond.invert.successors("d")
+      . assert(_ == Set("b", "c"))
 
       test(m"inverting twice restores the edges"):
         diamond.invert.invert
@@ -298,19 +298,19 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
     suite(m"Closure and reduction"):
       // A transitive triangle: `a -> c` is implied by `a -> b -> c`.
-      val triangle = Dag(t"a" -> t"b", t"a" -> t"c", t"b" -> t"c")
+      val triangle = Dag("a" -> "b", "a" -> "c", "b" -> "c")
 
       test(m"the closure of a node is everything below it, excluding itself"):
-        triangle.closure.successors(t"a")
-      . assert(_ == Set(t"b", t"c"))
+        triangle.closure.successors("a")
+      . assert(_ == Set("b", "c"))
 
       test(m"the closure adds the implied edges of a diamond"):
-        diamond.closure.successors(t"a")
-      . assert(_ == Set(t"b", t"c", t"d"))
+        diamond.closure.successors("a")
+      . assert(_ == Set("b", "c", "d"))
 
       test(m"the reduction drops the transitive edge"):
         triangle.reduction.edges
-      . assert(_ == Set((t"a", t"b"), (t"b", t"c")))
+      . assert(_ == Set(("a", "b"), ("b", "c")))
 
       test(m"the reduction of a diamond changes nothing"):
         diamond.reduction
@@ -322,8 +322,8 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       . assert(_ == Set((1, 2), (2, 3), (3, 4)))
 
       test(m"the closure of a cyclic graph is total"):
-        cyclic.closure.successors(t"x")
-      . assert(_ == Set(t"y", t"z"))
+        cyclic.closure.successors("x")
+      . assert(_ == Set("y", "z"))
 
       // Generated graphs: node `i` depends on two or three of the nodes below it.
       def generated(seed: Int): Dag[Int] =
@@ -362,11 +362,11 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       . assert(_ == diamond.edges)
 
       test(m"a frozen graph knows its predecessors"):
-        frozen.predecessors(t"d")
-      . assert(_ == Set(t"b", t"c"))
+        frozen.predecessors("d")
+      . assert(_ == Set("b", "c"))
 
       test(m"a frozen graph answers reachability in O(1)"):
-        (frozen.reaches(t"a", t"d"), frozen.reaches(t"d", t"a"))
+        (frozen.reaches("a", "d"), frozen.reaches("d", "a"))
       . assert(_ == (true, false))
 
       test(m"a frozen graph's sources and sinks agree"):
@@ -397,20 +397,20 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
     suite(m"Editing"):
       test(m"removing a node drops its incident edges"):
-        (diamond - t"b").edges
-      . assert(_ == Set((t"a", t"c"), (t"c", t"d")))
+        (diamond - "b").edges
+      . assert(_ == Set(("a", "c"), ("c", "d")))
 
       test(m"removing a node leaves a graph that linearizes"):
-        (diamond - t"b").linearized.size
+        (diamond - "b").linearized.size
       . assert(_ == 3)
 
       test(m"bypassing a node reroutes its dependants to its dependencies"):
-        diamond.bypass(t"b").successors(t"a")
-      . assert(_ == Set(t"c", t"d"))
+        diamond.bypass("b").successors("a")
+      . assert(_ == Set("c", "d"))
 
       test(m"bypassing a node drops it"):
-        diamond.bypass(t"b").nodes
-      . assert(_ == Set(t"a", t"c", t"d"))
+        diamond.bypass("b").nodes
+      . assert(_ == Set("a", "c", "d"))
 
       // Two adjacent nodes dropped: the path through both must survive.
       test(m"bypassing adjacent nodes preserves the path through them"):
@@ -459,53 +459,53 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       . assert(_ == true)
 
       test(m"removing a single edge leaves the node in place"):
-        diamond.remove(t"a", t"b").successors(t"a")
-      . assert(_ == Set(t"c"))
+        diamond.remove("a", "b").successors("a")
+      . assert(_ == Set("c"))
 
       test(m"adding an edge extends the dependencies"):
-        diamond.add(t"d", t"e").successors(t"d")
-      . assert(_ == Set(t"e"))
+        diamond.add("d", "e").successors("d")
+      . assert(_ == Set("e"))
 
       test(m"adding an edge makes its target a node"):
-        diamond.add(t"d", t"e").linearized.head
-      . assert(_ == t"e")
+        diamond.add("d", "e").linearized.head
+      . assert(_ == "e")
 
       test(m"adding an edge that would close a cycle is refused"):
-        capture[Dag.Error](diamond.add(t"d", t"a")).reason
+        capture[Dag.Error](diamond.add("d", "a")).reason
       . assert(_ == Dag.Error.Reason.Cyclic)
 
       test(m"an edge that may close a cycle gives a Digraph"):
-        (diamond + (t"d" -> t"a")).cycle.present
+        (diamond + ("d" -> "a")).cycle.present
       . assert(_ == true)
 
       test(m"a subgraph keeps only the nodes asked for"):
-        diamond.subgraph(Set(t"a", t"b")).edges
-      . assert(_ == Set((t"a", t"b")))
+        diamond.subgraph(Set("a", "b")).edges
+      . assert(_ == Set(("a", "b")))
 
       test(m"mapping renames both ends of every edge"):
         diamond.map(_.upper).edges
-      . assert(_ == Set((t"A", t"B"), (t"A", t"C"), (t"B", t"D"), (t"C", t"D")))
+      . assert(_ == Set(("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")))
 
       test(m"a non-injective map unites the edges of merged nodes"):
-        Dag(1 -> 3, 2 -> 4).map(n => if n < 3 then t"lo" else t"hi").edges
-      . assert(_ == Set((t"lo", t"hi")))
+        Dag(1 -> 3, 2 -> 4).map(n => if n < 3 then "lo" else "hi").edges
+      . assert(_ == Set(("lo", "hi")))
 
       test(m"joining two graphs unions their edges"):
-        (diamond ++ Dag(t"a" -> t"d")).successors(t"a")
-      . assert(_ == Set(t"b", t"c", t"d"))
+        (diamond ++ Dag("a" -> "d")).successors("a")
+      . assert(_ == Set("b", "c", "d"))
 
     suite(m"Traversal"):
       test(m"a traversal sees each node's dependencies already computed"):
         val depth = diamond.traversal[Int]: (below, node) =>
           below.maximize(identity(_)).lay(0)(_ + 1)
 
-        (depth(t"d"), depth(t"b"), depth(t"a"))
+        (depth("d"), depth("b"), depth("a"))
       . assert(_ == (0, 1, 2))
 
     suite(m"Edge targets"):
       test(m"an edge target is made a node"):
-        Dag(t"a" -> t"b").nodes
-      . assert(_ == Set(t"a", t"b"))
+        Dag("a" -> "b").nodes
+      . assert(_ == Set("a", "b"))
 
       test(m"a target with no edges of its own is a source"):
         Dag(8 -> 4, 4 -> 2).sources
@@ -516,8 +516,8 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       . assert(_ == List(2, 4, 8))
 
       test(m"a successor outside the node set is made a node"):
-        Dag(Set(t"a"))(_ => Set(t"b")).nodes
-      . assert(_ == Set(t"a", t"b"))
+        Dag(Set("a"))(_ => Set("b")).nodes
+      . assert(_ == Set("a", "b"))
 
       test(m"a Map is a graph, and its targets become nodes"):
         Map(1 -> Set(2)).digraph.nodes
@@ -614,40 +614,40 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
     suite(m"Dot serialization"):
       test(m"a single directed edge serializes to a digraph"):
-        Dag(t"a" -> t"b").dot.serialize
-      . assert(_ == t"\ndigraph {\n  \"a\" -> \"b\"\n}")
+        Dag("a" -> "b").dot.serialize
+      . assert(_ == "\ndigraph {\n  \"a\" -> \"b\"\n}")
 
       test(m"an undirected edge uses the undirected operator"):
-        unsafely(Dot.graph(Name[Dot.Id](t"g"), Name[Dot.Id](t"a") -- Name[Dot.Id](t"b"))).serialize
-      . assert(_ == t"\ngraph g {\n  \"a\" -- \"b\"\n}")
+        unsafely(Dot.graph(Name[Dot.Id]("g"), Name[Dot.Id]("a") -- Name[Dot.Id]("b"))).serialize
+      . assert(_ == "\ngraph g {\n  \"a\" -- \"b\"\n}")
 
       test(m"a strict graph is marked strict"):
-        unsafely(Dot.strictDigraph(Name[Dot.Id](t"g"), Name[Dot.Id](t"a") --> Name[Dot.Id](t"b"))).serialize
-      . assert(_ == t"\nstrict digraph g {\n  \"a\" -> \"b\"\n}")
+        unsafely(Dot.strictDigraph(Name[Dot.Id]("g"), Name[Dot.Id]("a") --> Name[Dot.Id]("b"))).serialize
+      . assert(_ == "\nstrict digraph g {\n  \"a\" -> \"b\"\n}")
 
       test(m"node attributes are emitted in brackets"):
-        unsafely(Dot.digraph(Name[Dot.Id](t"a")(t"color" -> t"red"))).serialize
-      . assert(_ == t"\ndigraph {\n  \"a\" [ color=\"red\" ]\n}")
+        unsafely(Dot.digraph(Name[Dot.Id]("a")("color" -> "red"))).serialize
+      . assert(_ == "\ndigraph {\n  \"a\" [ color=\"red\" ]\n}")
 
       test(m"an assignment serializes as a quoted pair"):
-        unsafely(Dot.digraph(Name[Dot.Id](t"a") := Name[Dot.Id](t"b"))).serialize
-      . assert(_ == t"\ndigraph {\n  \"a\" = \"b\"\n}")
+        unsafely(Dot.digraph(Name[Dot.Id]("a") := Name[Dot.Id]("b"))).serialize
+      . assert(_ == "\ndigraph {\n  \"a\" = \"b\"\n}")
 
       test(m"adding a statement extends the graph"):
         val graph = unsafely:
-          Dot.digraph(Name[Dot.Id](t"a") --> Name[Dot.Id](t"b"))
-          . add(Name[Dot.Id](t"b") --> Name[Dot.Id](t"c"))
+          Dot.digraph(Name[Dot.Id]("a") --> Name[Dot.Id]("b"))
+          . add(Name[Dot.Id]("b") --> Name[Dot.Id]("c"))
 
         graph.serialize
-      . assert(_ == t"\ndigraph {\n  \"a\" -> \"b\"\n  \"b\" -> \"c\"\n}")
+      . assert(_ == "\ndigraph {\n  \"a\" -> \"b\"\n  \"b\" -> \"c\"\n}")
 
       test(m"a subgraph nests its statements"):
-        unsafely(Dot.digraph(Dot.subgraph(Name[Dot.Id](t"a") --> Name[Dot.Id](t"b")))).serialize
-      . assert(_ == t"\ndigraph {\n  subgraph {\n    \"a\" -> \"b\"\n  }\n}")
+        unsafely(Dot.digraph(Dot.subgraph(Name[Dot.Id]("a") --> Name[Dot.Id]("b")))).serialize
+      . assert(_ == "\ndigraph {\n  subgraph {\n    \"a\" -> \"b\"\n  }\n}")
 
       test(m"an identifier containing a quote is not a valid DOT id"):
-        capture[Name.Error](Name[Dot.Id](t"a\"b")).message.show
-      . assert(_ == t"the name a\"b is not valid because it must be a valid DOT identifier")
+        capture[Name.Error](Name[Dot.Id]("a\"b")).message.show
+      . assert(_ == "the name a\"b is not valid because it must be a valid DOT identifier")
 
       test(m"an empty identifier is not a valid DOT id"):
         demilitarize:
@@ -657,11 +657,11 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
     suite(m"Layering"):
       test(m"a chain has one node per layer"):
-        val dag = Dag(t"a" -> Set(), t"b" -> Set(t"a"), t"c" -> Set(t"b"))
+        val dag = Dag("a" -> Set(), "b" -> Set("a"), "c" -> Set("b"))
         dag.layered.layers
       . assert: layers =>
           import Layering.Vertex.Real
-          layers == Sequence(Sequence(Real(t"a")), Sequence(Real(t"b")), Sequence(Real(t"c")))
+          layers == Sequence(Sequence(Real("a")), Sequence(Real("b")), Sequence(Real("c")))
 
       test(m"the diamond's middle layer holds both siblings"):
         diamond.layered.layers.map(_.size)
@@ -669,40 +669,40 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
       test(m"ranks are the longest path from a source"):
         diamond.layered.rank
-      . assert(_ == Map(t"d" -> 0, t"b" -> 1, t"c" -> 1, t"a" -> 2))
+      . assert(_ == Map("d" -> 0, "b" -> 1, "c" -> 1, "a" -> 2))
 
       // In first-reach order `c` precedes `d`, which crosses `a → d` over `b → c`; swapping
       // them is planar.
       test(m"a crossing in the initial order is removed"):
-        val dag = Dag(t"a" -> Set(), t"b" -> Set(), t"c" -> Set(t"a", t"b"), t"d" -> Set(t"a"))
+        val dag = Dag("a" -> Set(), "b" -> Set(), "c" -> Set("a", "b"), "d" -> Set("a"))
         val layering = dag.layered
-        (layering.crossings, layering.position.at(t"d"), layering.position.at(t"c"))
+        (layering.crossings, layering.position.at("d"), layering.position.at("c"))
       . assert(_ == (0, 0, 1))
 
       test(m"an edge spanning two layers passes through a virtual vertex"):
-        val dag = Dag(t"a" -> Set(), t"b" -> Set(t"a"), t"c" -> Set(t"a", t"b"))
-        dag.layered.layers.at(Sec).let(_.has(Layering.Vertex.Virtual(t"a", t"c")))
+        val dag = Dag("a" -> Set(), "b" -> Set("a"), "c" -> Set("a", "b"))
+        dag.layered.layers.at(Sec).let(_.has(Layering.Vertex.Virtual("a", "c")))
       . assert(_ == true)
 
       test(m"links join every adjacent pair of layers"):
-        val dag = Dag(t"a" -> Set(), t"b" -> Set(t"a"), t"c" -> Set(t"a", t"b"))
+        val dag = Dag("a" -> Set(), "b" -> Set("a"), "c" -> Set("a", "b"))
         dag.layered.links.map(_.size)
       . assert(_ == Sequence(2, 2))
 
       // `b` feeds only `d`, two layers down: `Balanced` sinks it to the layer above `d`.
       test(m"balanced ranking pulls a source toward its dependent"):
         val dag =
-          Dag(t"a" -> Set(), t"b" -> Set(), t"c" -> Set(t"a"), t"d" -> Set(t"b", t"c"))
+          Dag("a" -> Set(), "b" -> Set(), "c" -> Set("a"), "d" -> Set("b", "c"))
 
         import rankings.balancedRanking
-        dag.layered.rank.at(t"b")
+        dag.layered.rank.at("b")
       . assert(_ == 1)
 
       test(m"longest-path ranking keeps every source in the first layer"):
         val dag =
-          Dag(t"a" -> Set(), t"b" -> Set(), t"c" -> Set(t"a"), t"d" -> Set(t"b", t"c"))
+          Dag("a" -> Set(), "b" -> Set(), "c" -> Set("a"), "d" -> Set("b", "c"))
 
-        dag.layered.rank.at(t"b")
+        dag.layered.rank.at("b")
       . assert(_ == 0)
 
       test(m"an empty graph has no layers"):
@@ -710,7 +710,7 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       . assert(_ == Sequence())
 
       test(m"a node which is not in the graph has no rank"):
-        diamond.layered.rank.at(t"z")
+        diamond.layered.rank.at("z")
       . assert(_ == Unset)
 
       test(m"a layer's links are pairs of positions in the two layers"):
@@ -718,21 +718,21 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       . assert(_ == List((0, 0), (0, 1)))
 
     suite(m"Graphs searched in the table of their nodes"):
-      def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn.tt
+      def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn
 
       // Each scene depends on the two before it.
       val scenes: Dag[Int] =
         Dag((3 to 40).flatMap { scene => scala.Seq(scene -> (scene - 1), scene -> (scene - 2)) }*)
-      val parts: Dag[Text] = Dag(t"Lear" -> t"Kent", t"Kent" -> t"Edgar", t"Lear" -> t"Edgar")
+      val parts: Dag[Text] = Dag("Lear" -> "Kent", "Kent" -> "Edgar", "Lear" -> "Edgar")
 
       test(m"what an integer node reaches is an unboxed set"):
         val reached = scenes.reachable(20)
         (table(reached), reached.size, reached.has(1), reached.has(21))
-      . assert(_ == (t"IntRoster", 20, true, false))
+      . assert(_ == ("IntRoster", 20, true, false))
 
       test(m"what a text node reaches is the generic set"):
-        val reached = parts.reachable(t"Kent")
-        (table(reached) == t"IntRoster", reached.size, reached.has(t"Edgar"))
+        val reached = parts.reachable("Kent")
+        (table(reached) == "IntRoster", reached.size, reached.has("Edgar"))
       . assert(_ == (false, 2, true))
 
       test(m"a graph of integers is ordered with dependencies first"):
@@ -758,33 +758,33 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       test(m"a graph of integers keeps its table when frozen and thawed"):
         val reached = scenes.freeze.snapshot.reachable(5)
         (table(reached), reached.size)
-      . assert(_ == (t"IntRoster", 5))
+      . assert(_ == ("IntRoster", 5))
 
       test(m"a graph keeps its table when a node is added or bypassed"):
         import dysasymptotics.linearScan
         val reached = scenes.including(41).bypass(3).reachable(5)
         (table(reached), reached.has(3), reached.has(2))
-      . assert(_ == (t"IntRoster", false, true))
+      . assert(_ == ("IntRoster", false, true))
 
       test(m"a graph of texts mapped to integers is searched unboxed"):
         val lengths = parts.map(_.length)
         val reached = unsafely(lengths.reachable(4))
         (table(reached), reached.has(5), lengths.size)
-      . assert(_ == (t"IntRoster", true, 2))
+      . assert(_ == ("IntRoster", true, 2))
 
       test(m"a graph of integers mapped to texts is searched in the generic table"):
-        val named = Dag(2 -> 1, 3 -> 2).map { scene => if scene < 3 then t"early" else t"late" }
-        val reached = unsafely(named.reachable(t"late"))
-        (table(reached) == t"IntRoster", reached.size)
+        val named = Dag(2 -> 1, 3 -> 2).map { scene => if scene < 3 then "early" else "late" }
+        val reached = unsafely(named.reachable("late"))
+        (table(reached) == "IntRoster", reached.size)
       . assert(_ == (false, 2))
 
       test(m"a graph whose nodes are replaced by graphs of integers is unboxed"):
         val expanded = parts.flatMap { part => Dag(part.length -> part.length*10) }
         val reached = unsafely(expanded.reachable(4))
         (table(reached), reached.has(40), reached.has(50))
-      . assert(_ == (t"IntRoster", true, true))
+      . assert(_ == ("IntRoster", true, true))
 
       test(m"a graph made for a wider node type takes that type"):
         val wider: Dag[Int | Text] = Dag(2 -> 1, 3 -> 2)
-        table(wider.reachable(3)) == t"IntRoster"
+        table(wider.reachable(3)) == "IntRoster"
       . assert(_ == false)

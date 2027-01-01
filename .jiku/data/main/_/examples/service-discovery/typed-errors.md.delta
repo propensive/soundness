@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1bba54a265553adf1d71b88a3922d0d6
++ Out.println(service("fury").let(_.dnsName.show).or("refused"))
++ Out.println(service("a-very-long-service-name").let(_.dnsName.show).or("refused"))

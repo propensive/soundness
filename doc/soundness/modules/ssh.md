@@ -40,8 +40,8 @@ A `known_hosts` file records the key which each host has presented before. Readi
 writes after the key type, and answers with a `KnownHosts.Verdict`:
 
 ```scala
-val hosts = KnownHosts(t"""github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl""")
-val key = t"AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl".deserialize[Base64]
+val hosts = KnownHosts("""github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl""")
+val key = "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl".deserialize[Base64]
 ```
 
 ```scala fuel
@@ -83,7 +83,7 @@ hostname, user, port and identity files for a destination. As in OpenSSH, the fi
 wins:
 
 ```scala
-val config = SshConfig(t"""
+val config = SshConfig("""
 Host work
   HostName git.example.com
   User hamlet
@@ -91,13 +91,13 @@ Host work
   IdentityFile ~/.ssh/id_work
 """)
 
-config.resolve(t"work")
+config.resolve("work")
 ```
 
 ```scala fuel
 run
 ##
-Out.println(config.resolve(t"work").inspect)
+Out.println(config.resolve("work").inspect)
 ```
 
 ### The transport
@@ -113,17 +113,17 @@ typecheck
 ##
 import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
-Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
   val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
   transport.connect()
-  transport.service(t"ssh-userauth")
+  transport.service("ssh-userauth")
   val negotiated = transport.negotiated
 ```
 
 Against GitHub, `negotiated` would be
-`Transport.Negotiated(t"curve25519-sha256", t"ssh-ed25519", t"chacha20-poly1305@openssh.com")`.
+`Transport.Negotiated("curve25519-sha256", "ssh-ed25519", "chacha20-poly1305@openssh.com")`.
 
 ### Running commands
 
@@ -138,13 +138,13 @@ typecheck
 import cloaks.heapCloak
 import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
 val key = keyText.read[PrivateKey[Ed25519] in Pem]
-val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
 
 endpoint.session: ssh ?=>
-  val result = ssh.exec(t"uname -a")
+  val result = ssh.exec("uname -a")
   val output: Text = result.stdout.read[Text]
   val status: Optional[Int] = result.status
 ```
@@ -159,10 +159,10 @@ typecheck
 ##
 import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
-val branch = t"feature/one two"
-val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", Nil)
+val branch = "feature/one two"
+val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", Nil)
 
 endpoint.session: ssh ?=>
   ssh.exec(sh"git log -1 --format=%s $branch").stdout.read[Text]
@@ -187,18 +187,18 @@ typecheck
 import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 import threads.virtualThreads, probates.awaitProbate
 
-given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
-val elsinore = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
-val inverness = Ssh.Endpoint(host"inverness.example.com", Ssh.defaultPort, t"macbeth", Nil)
+val elsinore = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
+val inverness = Ssh.Endpoint(host"inverness.example.com", Ssh.defaultPort, "macbeth", Nil)
 
 supervise:
   Manager[Ssh.Endpoint].scope: manager ?=>
     val first = manager.open(elsinore)
     val second = manager.open(inverness)
-    val later: Text = manager.request(second)(_.exec(t"uptime").stdout.read[Text])
+    val later: Text = manager.request(second)(_.exec("uptime").stdout.read[Text])
     manager.close(second)
-    val earlier: Text = manager.request(first)(_.exec(t"uname -a").stdout.read[Text])
+    val earlier: Text = manager.request(first)(_.exec("uname -a").stdout.read[Text])
     (earlier, later)
 ```
 
@@ -221,11 +221,11 @@ typecheck
 import gitBackends.soundnessGit, gitTransports.soundnessSsh
 import pathInterfaces.pathOnLocal, temporaryDirectories.javaBaseTemporaryDirectory
 
-given Ssh.Credentials = Ssh.Credentials.agent(t"/tmp/ssh-agent.sock")
-given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+given Ssh.Credentials = Ssh.Credentials.agent("/tmp/ssh-agent.sock")
+given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
 val directory = temporaryDirectory[Path on Local] / "soundness"
-Git.clone(t"git@github.com:propensive/soundness.git", directory)
+Git.clone("git@github.com:propensive/soundness.git", directory)
 ```
 
 ### Authentication
@@ -240,12 +240,12 @@ typecheck
 import cloaks.heapCloak
 
 val key = keyText.read[PrivateKey[Ed25519] in Pem]
-val agent = Ssh.Agent(t"/tmp/ssh-agent.sock")
+val agent = Ssh.Agent("/tmp/ssh-agent.sock")
 
-Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
   val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
   transport.connect()
-  transport.authenticate(t"git", Ssh.Signer(key) :: agent.identities())
+  transport.authenticate("git", Ssh.Signer(key) :: agent.identities())
 ```
 
 ### The wire encoding
@@ -257,13 +257,13 @@ with `Wire.Reader` and `Wire.Writer`:
 compile
 ##
 val writer = Wire.Writer()
-writer.text(t"ssh-userauth")
-writer.names(List(t"curve25519-sha256", t"ecdh-sha2-nistp256"))
+writer.text("ssh-userauth")
+writer.names(List("curve25519-sha256", "ecdh-sha2-nistp256"))
 
 val name: Text = Wire.Reader(writer.data).text()
 ```
 
-The reader gives back `t"ssh-userauth"`, the first field which was written.
+The reader gives back `"ssh-userauth"`, the first field which was written.
 
 ### Related
 

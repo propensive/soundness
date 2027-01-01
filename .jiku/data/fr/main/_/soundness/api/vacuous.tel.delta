@@ -1,0 +1,5 @@
+jiku 2 language
+
+!     val name: Optional[Text] = t"Hamlet"
+@ 5 1 0 1f93039d0693934708431197d2ccdfe0
++       val name: Optional[Text] = t"Hamlet"

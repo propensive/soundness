@@ -30,7 +30,7 @@ frame
       given (Performance transcribes Cue) = Performance.Scene(_)
 
       def perform(): Unit logs Performance =
-        enter(t"Viola")
+        enter("Viola")
         Log.info(Performance.Interval)
 ##
 ```

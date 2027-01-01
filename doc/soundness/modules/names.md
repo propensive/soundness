@@ -81,14 +81,14 @@ names the rule that was violated:
 ```scala fuel
 run
 ##
-Out.println(Name[Tag](t"release").show)
+Out.println(Name[Tag]("release").show)
 ```
 
 ```scala fuel
 run
 errors show
 ##
-Name[Tag](t"0hello")
+Name[Tag]("0hello")
 ```
 
 The precision of the error matters. A user who is told *which* rule their input broke can fix
@@ -99,7 +99,7 @@ gives the error itself:
 ```scala fuel
 run
 ##
-Out.println(capture[Name.Error](Name[Tag](t"v1.0")).message.show)
+Out.println(capture[Name.Error](Name[Tag]("v1.0")).message.show)
 ```
 
 ### Built-in planes
@@ -117,8 +117,8 @@ row  `Required`  not empty, for the common case where that is the whole rule
 ```scala fuel
 run
 ##
-Out.println(Name[CssClass](t"main-nav").show)
-Out.println(capture[Name.Error](Name[DomId](t"a b")).message.show)
+Out.println(Name[CssClass]("main-nav").show)
+Out.println(capture[Name.Error](Name[DomId]("a b")).message.show)
 ```
 
 The filesystem [paths](paths.md) of each platform define the rules for their elements in the

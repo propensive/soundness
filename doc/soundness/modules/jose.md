@@ -50,7 +50,7 @@ three parts joined by periods, is the object's `Text` form:
 
 ```scala
 val key = PrivateKey.generate[Ecdsa[256]]()
-val signed: Jws = Jws(t"Shall I compare thee to a summer's day?", key)
+val signed: Jws = Jws("Shall I compare thee to a summer's day?", key)
 val compact: Text = signed.in[Text]
 ```
 
@@ -59,7 +59,7 @@ The header names the algorithm of the key:
 ```scala fuel
 run
 ##
-Out.println(signed.header.algorithm.or(t"none"))
+Out.println(signed.header.algorithm.or("none"))
 ```
 
 A `Jws` which has been read from text is a claim, and nothing more. Its payload is reached
@@ -108,14 +108,14 @@ key's curve fixes its digest, as the standard requires.
 Other header parameters are passed as a `Jose.Header`, whose `alg` is always the key's:
 
 ```scala
-val identified = Jws(t"Good night, sweet prince", key, Jose.Header(keyId = t"globe-1599"))
+val identified = Jws("Good night, sweet prince", key, Jose.Header(keyId = "globe-1599"))
 ```
 
 An unsecured object, whose algorithm is `none`, never verifies. Its payload can be read only
 by saying so, with the `Jose.Unsecured` token:
 
 ```scala
-val unsecured: Jws = Jws.unsecured(t"The rest is silence")
+val unsecured: Jws = Jws.unsecured("The rest is silence")
 val unvouched: Text = unsecured.payload(Jose.Unsecured).read[Text]
 ```
 
@@ -157,8 +157,8 @@ A `Jwks` is a set of keys, such as an identity provider publishes, in which a ke
 its identifier:
 
 ```scala
-val keys = Jwks(List(published.copy(keyId = t"globe-1599")))
-val found: Optional[Jwk] = keys(t"globe-1599")
+val keys = Jwks(List(published.copy(keyId = "globe-1599")))
+val found: Optional[Jwk] = keys("globe-1599")
 ```
 
 `Jwks.retrieve` fetches a set from the URL its owner publishes it at. That is an
@@ -173,15 +173,15 @@ recipient's key decides:
 
 ```scala
 val recipient = PrivateKey.generate[Ecdh[256]]()
-val sealedLine: Jwe = Jwe[AesGcm[256]](t"Speak the speech, I pray you", recipient.public)
+val sealedLine: Jwe = Jwe[AesGcm[256]]("Speak the speech, I pray you", recipient.public)
 val opened: Text = sealedLine.in[Text].as[Jwe].decrypt[AesGcm[256]](recipient).read[Text]
 ```
 
 ```scala fuel
 run
 ##
-Out.println(sealedLine.header.algorithm.or(t"none"))
-Out.println(sealedLine.header.encryption.or(t"none"))
+Out.println(sealedLine.header.algorithm.or("none"))
+Out.println(sealedLine.header.encryption.or("none"))
 Out.println(opened)
 ```
 
@@ -219,9 +219,9 @@ A member other than the first is chosen in the header:
 ```scala
 val wrapped: Jwe =
   Jwe[AesGcm[256]]
-    ( t"Speak the speech, I pray you",
+    ( "Speak the speech, I pray you",
       recipient.public,
-      Jose.Header(algorithm = t"ECDH-ES+A256KW") )
+      Jose.Header(algorithm = "ECDH-ES+A256KW") )
 ```
 
 `RSA1_5` is provided because it is still met, but it should not be chosen for anything new.
@@ -244,12 +244,12 @@ case class Role(part: Text, play: Text)
 
 val claims =
   Jwt.Claims
-    ( issuer   = t"globe",
-      subject  = t"burbage",
-      audience = List(t"groundlings"),
+    ( issuer   = "globe",
+      subject  = "burbage",
+      audience = List("groundlings"),
       expiry   = now() + 1*Hour )
 
-val token: Text = Jwt(claims, Role(t"Hamlet", t"Hamlet")).sign(key).in[Text]
+val token: Text = Jwt(claims, Role("Hamlet", "Hamlet")).sign(key).in[Text]
 ```
 
 `Jwt.verify` is the whole of what a server does with a token it has been sent. It checks the
@@ -264,7 +264,7 @@ val role: Role = jwt.json.as[Role]
 ```scala fuel
 run
 ##
-Out.println(jwt.claims.subject.or(t"nobody"))
+Out.println(jwt.claims.subject.or("nobody"))
 Out.println(role.part)
 ```
 
@@ -272,7 +272,7 @@ Out.println(role.part)
 `leeway` for the difference between two machines' clocks:
 
 ```scala
-val accepted: Jwt = jwt.validate(issuer = t"globe", audience = t"groundlings", leeway = 30)
+val accepted: Jwt = jwt.validate(issuer = "globe", audience = "groundlings", leeway = 30)
 ```
 
 There is no way to read a token's claims without verifying it.
@@ -288,8 +288,8 @@ verifies, and which names the issuer and audience expected of it. The token is i
 typecheck
 ##
 def handler(using Http.Connection): Http.Response =
-  bearerAuth(key.public, t"globe", audience = t"groundlings"):
-    Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or(t"stranger")}")
+  bearerAuth(key.public, "globe", audience = "groundlings"):
+    Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or("stranger")}")
 ```
 
 A request with no token is answered `401`, with a challenge. One whose token does not check

@@ -1,0 +1,257 @@
+jiku 2 release
+
+@ 0 1 0 03f708f800ea32e8020a1b9ce814a2dc
++     val reply = url"https://example.com/submit".submit(Http.Post)("Hello world")
+
+@ 0 1 0 0f8b54f9c99da4271c2c6a936b93f28c
++     (`Http.Response(Http.Ok)("hello")`, or any `Servable` value), `Cookie`, `Parameter` and
+
+@ 0 1 0 191c9c42efc03a9b09ea8b6a3456f8ab
++       val response = Http.Response(Http.Ok, contentType = media"text/plain")("hello")
+
+@ 0 1 0 06e07b5c713d9820062f05bf82a0b360
++         `Http.Header.repeatable("set-cookie")` is `true`; `repeatable("content-type")` is
+
+@ 0 2 0 1610fcec06ac6e0b1cc0f29e9546bfa3
++         val method: Http.Method = "post".as[Http.Method]
++         method.show        // "POST"
+
+@ 0 1 0 02f6f69479410ad518ed2a360391ab38
++         Http.NotFound.description             // "Not Found"
+
+@ 0 1 0 07b340ffed11e0b2107ba1c403141c91
++       val request = Http.Request(Http.Get, 1.1, "example.com".as[Host], "/", Nil, empty)
+
+@ 0 2 0 0881a381e28b82cf1c22316b63ab80e7
++         val fixed = Http.Body.Fixed("hello".in[Data])
++         fixed.stream.memoize.utf8          // "hello"
+
+@ 0 1 0 12b383ea45a182ae0439a19ef42285c0
++         val wire = "GET /path?q=1 HTTP/1.1\r\nHost: example.com\r\nUser-Agent: test\r\n\r\n"
+
+@ 0 5 0 05e13fc69ff6e69f00d3991f5d61720c
++         request.target          // "/path?q=1"
++         request.location        // "/path"
++         request.query           // Query(List("q" -> "1"))
++         request.host.show       // "example.com"
++         request.headers.userAgent   // List("test")
+
+@ 0 1 0 1ede485b5a7d1dd90cca7c3c447eb40e
++         val response = backend.request("http://127.0.0.1:8080/", Http.Get, Nil, empty)
+
+@ 0 3 0 09125470669926ec183a4b85526d1d2e
++         val a = Http.Response(Http.Ok)("hello")
++         val b = Http.Response(Http.Found, location = "/elsewhere")()
++         val image: Data = "...".in[Data]
+
+@ 0 1 0 0c7747ab52f92d3116219d1fe2e8ce28
++         val d = Http.Response(Http.Ok, contentType = media"text/plain")("hello") + Cookie.Value("id", "42")
+
+@ 0 1 0 10d5a6d9ae51cf1b1b038bdbec13e2fd
++         it is that value served (`Http.Response("hello")`). Otherwise it collects an
+
+@ 0 1 0 194b14fb5ac274dc0a6bcaa6eaf0a001
++         // "HTTP/1.1 404 Not Found\r\ncontent-length: 0\r\n\r\n"
+
+@ 0 1 0 11da24db47b475c31c13f253bedd88b4
++         val wire = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nbody"
+
+@ 0 1 0 08d9fb93cf35edc31ac6c8b95f138719
++         response.body.stream.memoize.utf8  // "body"
+
+@ 0 1 0 13c9e7c7c1a558ee13852df3b232b254
++         A dynamic setter: `response.location = "/next"` returns a new response (the
+
+@ 0 1 0 0ba8ce81765264ae11903c0d94672480
++           session.submit(url"https://example.com/dagger", "Is this a dagger?").status
+
+@ 0 3 0 176ed4ef9ee119fa1823fa6a63497b29
++       Auth.Basic("user", "pass").show         // "Basic dXNlcjpwYXNz"
++       "Bearer abc.def".as[Auth]                // Auth.Bearer("abc.def")
++       Auth.Basic("user", "p:a:ss").show.as[Auth]
+
+@ 0 1 0 16e5ec7a9c0b8b931e4b29fc859a9b76
++       url"https://example.com/api".fetch(authorization = Auth.Bearer("token")).status
+
+@ 0 3 0 0c635b96579980f90040779b33ea5072
++       given Session = Session("a3f1")
++       baskets() = Basket(List("apple"))
++       baskets()                              // Basket(List("apple"))
+
+@ 0 1 0 1b1880c01032ff4a053639d0405f5267
++       into: `Cookie[Text]("theme")` names a cookie and its domain, expiry, `Secure`,
+
+@ 0 3 0 026e91243a7fbe6a06e1938bec409573
++       val theme = new Cookie[Text]("theme", Unset, Unset, true, true, Unset)
++       val response = Http.Response(Http.Ok)("hello") + theme("dark")
++       response.headers.setCookie      // List("theme=dark; Secure; HttpOnly")
+
+@ 0 1 0 102cd11f802a7ec91e1f18e407594bdb
++       template inspects as `Cookie("theme" ╱ secure ╱ httpOnly)`, showing only the
+
+@ 0 2 0 191f3950e170adf20c9ca34676470830
++         Cookie.Value("id", "42", path = "/", secure = true).show
++         // "id=42; Path=/; Secure"
+
+@ 0 1 0 185db210b192411d1ad2c40ffe3c33c9
++       url"https://example.com/".fetch(accept = media"application/json", userAgent = "soundness").status
+
+@ 0 1 0 0b515bbe4e520eae1c8a682e0bfa0a33
++       `Parameter[Int]("page")` names a field and the type it decodes to and encodes from.
+
+@ 0 2 0 04c622d3af6cbd0b115eb8d5a9e6bbbd
++       val page = Parameter[Int]("page")
++       page(3).show                       // "page=3"
+
+@ 0 1 0 0ed41a1191ac14ab1f882fe5f971730e
++       given Http.Request = Http.Request.parse(Chain("GET /?page=7 HTTP/1.1\r\nHost: x\r\n\r\n".in[Data]))
+
+@ 0 2 0 140706af2a99d3fe0631e6b4f67e7dab
++       url"https://example.com/submit".submit(Http.Post)("Hello world")
++       url"https://example.com/form".submit()(Query(List("name" -> "Romeo")))
+
+@ 0 1 0 16935585091732ef01d9242c06db6ec8
++       val response: Http.Response = Http.Response("hello")
+
+@ 0 1 0 0daa46a0407f9cdb1c0c6e8199d9da02
++       inspects as `Session("a3f1")`, so the two are told apart. It is summoned as a
+
+@ 0 1 0 01c553b5aafbb95018f0a6a0346706e6
++   entry .inspectable   renders as `Session("key")`
+
+@ 0 1 0 1787be7b2bdb6bae046e8da33a008b43
++             url"https://example.com/".fetch(accept = media"application/json", authorization = Auth.Bearer("token")).status
+
+@ 0 1 0 1656066d2e2448940fdd343b96257b9a
++             url"https://example.com/".fetch(Http.Head, accept = media"application/json", authorization = Auth.Bearer("token")).status
+
+@ 0 1 0 0e50798e48dc9152165c562311f1e671
++             url"https://example.com/".fetch(accept = media"application/json", authorization = Auth.Bearer("token")).receive[Text]
+
+@ 0 3 0 0d5c07ab48ea05140f9b08433b743d72
++       url"https://example.com/submit".submit(Http.Post, accept = media"application/json")("Hello world")
++       url"https://example.com/items".submit(Http.Put)("Hello world")
++       url"https://example.com/submit".submit()("Hello world")
+
+@ 0 4 0 06f1f5a9eeaa504b07de1041e1e6d05c
++     Person("Romeo", 16).query.show
++     // "name=Romeo&age=16"
++     Couple(Person("Romeo", 16), Person("Juliet", 13)).query.show
++     // "first.name=Romeo&first.age=16&second.name=Juliet&second.age=13"
+
+@ 0 1 0 0fd40c4c106c79051f278e920a7bd088
++     url"https://example.com/search".query(Query(List("q" -> "soundness"))).show
+
+@ 0 2 0 001de967448d4bbe149a667719a6120a
++       Query.make(person = Person("Iago", 28)).show
++       // "person.name=Iago&person.age=28"
+
+@ 0 1 0 18ed8fb2df1d71ce04077e4976cc56ca
++           value.lay(Http.Response(form("Sign up"))): signup =>
+
+@ 0 2 0 0c63af9e13676aa60cd2bc5881702ff4
++     val docker = Uds("/var/run/docker.sock")
++     docker.at("/version").fetch().receive[Text]
+
+@ 6 1 0 00545ae8ee458153039863d75481421b
++               Http.Request(Http.Get, 2.0, "example.com".as[Host], "/", Nil, () => Http.emptyBody())
+
+@ 8 1 0 125b6140f1404f0001e7683070f10cbf
++             val entries: List[Hpack.Entry] = PseudoHeaders.request(request, "https", "example.com")
+
+@ 6 1 0 1ff515fc236398b50de5cd71febb9618
++               Http.Request(Http.Get, 2.0, "example.com".as[Host], "/", Nil, () => Http.emptyBody())
+
+@ 8 1 0 1a1ba99cd68de17b120d2c9205bc31c4
++             val entries: List[Hpack.Entry] = PseudoHeaders.request(request, "https", "example.com")
+
+@ 6 1 0 1cc6463fd89585bd10ddb0457d41f7aa
++               Http.Request(Http.Get, 2.0, "example.com".as[Host], "/", Nil, () => Http.emptyBody())
+
+@ 8 1 0 18fff18afd5a1bb1008601d2de2d1a3c
++             val entries: List[Hpack.Entry] = PseudoHeaders.request(request, "https", "example.com")
+
+@ 6 1 0 08964eda4220a86d01375928772a5b63
++               Http.Request(Http.Get, 2.0, "example.com".as[Host], "/", Nil, () => Http.emptyBody())
+
+@ 8 1 0 023774a23ad23f2b143f2b9813cdbf86
++             val entries: List[Hpack.Entry] = PseudoHeaders.request(request, "https", "example.com")
+
+@ 0 1 0 1f4077f9f135c8790e035380737fe6ab
++             val (stream, response) = connection.fetch(request, "http", "example.com")
+
+@ 0 1 0 0970d7fff54b6a2510be0e2fb30bbfd7
++                 val head = List(Hpack.Entry(":status", "204"))
+
+@ 6 1 0 0f57c65f11fcbc3a1e2ea7179c5cab76
++                 val head = List(Hpack.Entry(":status", "200"))
+
+@ 0 1 0 1a4bf774ce1b2d0f085651f732e390af
++                 server.sendData(stream.id, "Hello over h2!".in[Data], endStream = true)
+
+@ 6 1 0 0292354f979590041fe3f3be0f3dc0b6
++                 val head = List(Hpack.Entry(":status", "200"))
+
+@ 0 2 0 1a7812b3b98af9ec147ae91120651388
++                 server.sendData(stream.id, "Hello over h2!".in[Data], endStream = false)
++                 server.sendTrailers(stream.id, List(Hpack.Entry("grpc-status", "0")))
+
+@ 0 1 0 076f4d666b34d7c514b426523b23b7ca
++           stream.trailers.await().seek(_.name == "grpc-status").let(_.value)
+
+@ 0 1 0 0c4809ceeab50ae11a2d49c014ebb97f
++           val endpoint = Http2.Endpoint(Endpoint("localhost", Port[Tcp](50051)), "localhost")
+
+@ 0 1 0 0b1c1c039deb5ee60bf4e7d436cedc7b
++               Http.Request(Http.Get, 2.0, "localhost".as[Host], "/", Nil, () => Http.emptyBody())
+
+@ 0 1 0 150e798b565e04751357f1d3069a5a72
++             val (stream, response) = connection.fetch(request, "http", "localhost")
+
+@ 0 1 0 0e1b50a751a96a6e1bc84d9e340dd4a4
++             Http.Request(Http.Get, 2.0, "localhost".as[Host], "/", Nil, () => Http.emptyBody())
+
+@ 0 1 0 03d8dea1e822ceb70f7cf287fc3b0bd2
++           client.request(request, Http2.Endpoint(Endpoint("localhost", Port[Tcp](8080)), "localhost"))
+
+@ 0 1 0 1c5cf8d26ffd993b0aad6848424ffb33
++         codec.encode(List(Hpack.Entry(":method", "GET"), Hpack.Entry(":path", "/")))
+
+@ 0 1 0 1d71b89d742a990404ce765b8440d51d
++       Hpack().decode(block).map(_.name)   // List(":method", ":path")
+
+@ 8 1 0 06739ae4fe0d44da1eb52ae21a4d7cc4
++             val first = decoder.decode(hex("828684410f7777772e6578616d706c652e636f6d"))
+
+@ 8 2 0 0409f67cc8b84aba11be1717fe1cdfda
++             val first = decoder.decode(hex("828684410f7777772e6578616d706c652e636f6d"))
++             val second = decoder.decode(hex("828684be58086e6f2d6361636865"))
+
+@ 0 3 0 04ca269215163bc6098194cdc015e527
++             val first = decoder.decode(hex("828684410f7777772e6578616d706c652e636f6d"))
++             val second = decoder.decode(hex("828684be58086e6f2d6361636865"))
++             val third = decoder.decode(hex("828785bf400a637573746f6d2d6b65790c637573746f6d2d76616c7565"))
+
+@ 0 1 0 075a831481a8cc971fcdff861b27339e
++         `Hpack.Entry(":status", "200")`. Names are lowercase on the wire, and pseudo-headers
+
+@ 0 1 0 09f9cdd63a162fe0048f743b59a299e7
++         Hpack.Entry("content-type", "application/grpc").size   // 12 + 16 + 32
+
+@ 0 2 0 1469079b36953fe01f4a968373fb14a7
++         table.lookup(2)    // Hpack.Entry(":method", "GET")
++         table.add(Hpack.Entry("x-trace", "abc"))
+
+@ 0 2 0 183004e02bf3c5030854872235253ba4
++         val coded: Data = Hpack.Huffman.encode("www.example.com".in[Data])  // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                       // "www.example.com"
+
+@ 0 1 0 036a6ba7e4583c6e0433209985fb5c87
++         Http.Request(Http.Get, 2.0, "example.com".as[Host], "/index.html", Nil, () => Http.emptyBody())
+
+@ 0 2 0 1919710d201eda6e138a25464cec1fba
++       PseudoHeaders.request(request, "https", "example.com").map(_.name)
++       // List(":method", ":scheme", ":authority", ":path")
+
+@ 0 1 0 1a835caa65b166990a2493b2981e50d0
++       Http.Request(Http.Get, 1.1, "example.com".as[Host], "/", Nil, () => Http.emptyBody())

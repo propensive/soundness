@@ -41,6 +41,7 @@ import rudiments.*
 import symbolism.*
 import vacuous.*
 
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import sortingAlgorithms.timsort
 
 // The serialized forms of git's objects. Parsing is shared by both backends; serialization is
@@ -48,8 +49,8 @@ import sortingAlgorithms.timsort
 private[octogenarian] object Objects:
   import Git.Error.Reason as Reason
 
-  def bytes(text: Text): Data = Strings.utf8Bytes(text.s)
-  def text(data: Data): Text = Strings.utf8(Universal.cast[scala.Array[Byte]](data)).tt
+  def bytes(text: Text): Data = Strings.utf8Bytes(text)
+  def text(data: Data): Text = Strings.utf8(Universal.cast[scala.Array[Byte]](data))
 
   def parse(hash: Git.Hash, content: (Git.Object.Kind, Data))(using Tactic[Git.Error]): Git.Object =
     content match
@@ -62,10 +63,10 @@ private[octogenarian] object Objects:
   // previous header (the `gpgsig` block). The rest is the message.
   private def split(data: Data): (List[(Text, Text)], Text) =
     val whole = text(data)
-    val boundary = whole.s.indexOf("\n\n")
+    val boundary = Primitive.indexOf(whole, "\n\n")
 
     val (headerText, message) =
-      if boundary < 0 then (whole, t"") else (whole.keep(boundary), whole.skip(boundary + 2))
+      if boundary < 0 then (whole, "") else (whole.keep(boundary), whole.skip(boundary + 2))
 
     val headers: Buffer[(Text, Text)]^ = Buffer()
 
@@ -74,11 +75,11 @@ private[octogenarian] object Objects:
       headers(headers.size - 1) = (key, t"$value\n${line.skip(1)}")
 
     def start(line: Text): Unit =
-      val space = line.s.indexOf(' ')
+      val space = Primitive.indexOf(line, ' ')
       if space > 0 then headers.add((line.keep(space), line.skip(space + 1)))
 
-    headerText.cut(t"\n").each: line =>
-      if line.starts(t" ") && headers.size > 0 then continue(line) else start(line)
+    headerText.cut("\n").each: line =>
+      if line.starts(" ") && headers.size > 0 then continue(line) else start(line)
 
     (List.build[(Text, Text)] { list => headers.each(list.add(_)) }, message)
 
@@ -91,11 +92,11 @@ private[octogenarian] object Objects:
 
     Git.Commit
       ( hash,
-        Git.Hash.unsafe(header(t"tree").or(abort(Git.Error(Reason.NoSuchObject(hash.text))))),
-        headers.sweep { case (t"parent", value) => Git.Hash.unsafe(value) },
-        signature(t"author"),
-        signature(t"committer"),
-        header(t"gpgsig"),
+        Git.Hash.unsafe(header("tree").or(abort(Git.Error(Reason.NoSuchObject(hash.text))))),
+        headers.sweep { case ("parent", value) => Git.Hash.unsafe(value) },
+        signature("author"),
+        signature("committer"),
+        header("gpgsig"),
         trimMessage(message) )
 
   def parseTag(data: Data)(using Tactic[Git.Error]): Git.Tag.Annotation =
@@ -104,19 +105,19 @@ private[octogenarian] object Objects:
     val (message, signature) = splitTagSignature(body)
 
     Git.Tag.Annotation
-      ( Git.Hash.unsafe(header(t"object").or(t"")),
-        header(t"type").let(Git.Object.Kind.parse(_)).or(Git.Object.Kind.Commit),
-        Git.Tag.unsafe(header(t"tag").or(t"")),
-        header(t"tagger").let(Git.Signature.parse(_)),
+      ( Git.Hash.unsafe(header("object").or("")),
+        header("type").let(Git.Object.Kind.parse(_)).or(Git.Object.Kind.Commit),
+        Git.Tag.unsafe(header("tag").or("")),
+        header("tagger").let(Git.Signature.parse(_)),
         trimMessage(message),
         signature )
 
   private def splitTagSignature(body: Text): (Text, Optional[Text]) =
-    val marker = body.s.indexOf("-----BEGIN ")
+    val marker = Primitive.indexOf(body, "-----BEGIN ")
     if marker < 0 then (body, Unset) else (body.keep(marker), body.skip(marker))
 
   private def trimMessage(message: Text): Text =
-    if message.ends(t"\n") then message.skip(1, Rtl) else message
+    if message.ends("\n") then message.skip(1, Rtl) else message
 
   // `<mode> <name>\0<20 raw bytes>`, repeated. Read positionally through a byte buffer.
   def parseTree(data: Data): List[Git.Object.Tree.Entry] =
@@ -128,7 +129,7 @@ private[octogenarian] object Objects:
       if from >= length || buffer.get(from) == byte then from else indexOf(byte, from + 1)
 
     def slice(from: Int, until: Int): Text =
-      Strings.utf8(array, from, until - from).tt
+      Strings.utf8(array, from, until - from)
 
     def recur(index: Int, entries: List[Git.Object.Tree.Entry]): List[Git.Object.Tree.Entry] =
       if index >= length then entries.reverse else
@@ -155,31 +156,31 @@ private[octogenarian] object Objects:
       List(t"tree ${tree.text}") + parents.map(parentLine(_)) +
         List(t"author ${author.text}", t"committer ${committer.text}")
 
-    bytes(t"${headers.join(t"\n")}\n\n$message\n")
+    bytes(t"${headers.join("\n")}\n\n$message\n")
 
   // Inserts an armoured signature as the `gpgsig` header, its continuation lines indented by
   // one space, immediately before the blank line that ends the headers.
   def signCommit(payload: Data, signature: Text): Data =
     val whole = text(payload)
-    val boundary = whole.s.indexOf("\n\n")
-    val lines = signature.trim.cut(t"\n")
-    val block = t"gpgsig ${lines.join(t"\n ")}\n"
+    val boundary = Primitive.indexOf(whole, "\n\n")
+    val lines = signature.trim.cut("\n")
+    val block = t"gpgsig ${lines.join("\n ")}\n"
     bytes(t"${whole.keep(boundary + 1)}$block${whole.skip(boundary + 1)}")
 
   // The signed payload and the signature of a signed commit: the object with its `gpgsig`
   // header removed, and that header's content.
   def commitSignature(data: Data): Optional[(Data, Text)] =
     val whole = text(data)
-    val boundary = whole.s.indexOf("\n\n")
+    val boundary = Primitive.indexOf(whole, "\n\n")
 
     if boundary < 0 then Unset else
-      val headerLines = whole.keep(boundary).cut(t"\n")
+      val headerLines = whole.keep(boundary).cut("\n")
       val signature: Buffer[Text]^ = Buffer()
       val kept: Buffer[Text]^ = Buffer()
       var inSignature = false
 
-      val gpgsig = t"gpgsig "
-      val space = t" "
+      val gpgsig = "gpgsig "
+      val space = " "
 
       def consider(line: Text): Unit =
         if line.starts(gpgsig) then
@@ -195,8 +196,8 @@ private[octogenarian] object Objects:
 
       if signature.size == 0 then Unset
       else
-        val payload = bytes(t"${Sequence.freeze(kept).join(t"\n")}${whole.skip(boundary)}")
-        (payload, Sequence.freeze(signature).join(t"\n"))
+        val payload = bytes(t"${Sequence.freeze(kept).join("\n")}${whole.skip(boundary)}")
+        (payload, Sequence.freeze(signature).join("\n"))
 
   def serializeTag
     ( target: Git.Hash, kind: Git.Object.Kind, name: Git.Tag, tagger: Git.Signature, message: Text )
@@ -209,7 +210,7 @@ private[octogenarian] object Objects:
           t"tag ${name.text}",
           t"tagger ${tagger.text}" )
 
-    bytes(t"${headers.join(t"\n")}\n\n$message\n")
+    bytes(t"${headers.join("\n")}\n\n$message\n")
 
   // Entries sorted as git sorts them — by name, a directory's name compared as if it ended in a
   // slash — each `<mode> <name>\0` followed by the twenty raw bytes of the hash.
@@ -221,7 +222,7 @@ private[octogenarian] object Objects:
       Universal.cast[scala.Array[Byte]](bytes(t"${entry.mode.octal} ${entry.name}\u0000"))
 
     val out = java.io.ByteArrayOutputStream()
-    val sorted = entries.order(sortKey(_).s)
+    val sorted = entries.order(sortKey(_))
 
     sorted.each: entry =>
       out.write(prefix(entry))
@@ -229,15 +230,15 @@ private[octogenarian] object Objects:
 
     Array.unsafeFrozen(out.toByteArray.nn)
 
-  def unhex(text: Text): scala.Array[Byte] = java.util.HexFormat.of().nn.parseHex(text.s).nn
+  def unhex(text: Text): scala.Array[Byte] = java.util.HexFormat.of().nn.parseHex(text).nn
 
   def hex(array: scala.Array[Byte], from: Int, length: Int): Text =
-    java.util.HexFormat.of().nn.formatHex(array, from, from + length).nn.tt
+    java.util.HexFormat.of().nn.formatHex(array, from, from + length).nn
 
   def signTag(payload: Data, signature: Text): Data =
     bytes(t"${text(payload)}${signature.trim}\n")
 
   def tagSignature(data: Data): Optional[(Data, Text)] =
     val whole = text(data)
-    val marker = whole.s.indexOf("-----BEGIN ")
+    val marker = Primitive.indexOf(whole, "-----BEGIN ")
     if marker < 0 then Unset else (bytes(whole.keep(marker)), whole.skip(marker))

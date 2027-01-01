@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1cdfddbf28ff31d7080ea3c1fe58bf41
++ Out.println(Eur(3.01).share(3).map(_.show).join(", "))

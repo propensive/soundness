@@ -59,10 +59,10 @@ object DaemonEnvironment extends Environment:
 
     val content: Optional[Text] =
       if !sent then Unset
-      else safely(String(jl.System.in.nn.readAllBytes().nn, jnc.StandardCharsets.UTF_8).tt)
+      else safely(String(jl.System.in.nn.readAllBytes().nn, jnc.StandardCharsets.UTF_8))
 
     content.lay(environments.javaBaseEnvironment.entries.or(Map())): content =>
-      content.cut(t"\u0000").map(_.cut(t"=", 2)).sweep:
+      content.cut("\u0000").map(_.cut("=", 2)).sweep:
         case List(name, value) => (name, value)
 
       . to[Map]

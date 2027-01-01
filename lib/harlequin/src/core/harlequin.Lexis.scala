@@ -58,7 +58,7 @@ object Lexis:
   // completion caret — and a recovery tree's span can land exactly on a punctuation token,
   // re-accenting a `:` as a type. A glyph's identity must not depend on that.
   private def glyphic(text: Text): Boolean =
-    text.length > 0 && text.s.forall: char =>
+    text.length > 0 && text.stdlib.forall: char =>
       !char.isLetterOrDigit && char != '_' && char != '`' && char != '"' && char != '\''
 
   // The lexeme of a single token, or `Unset` for tokens (whitespace) that contribute nothing.
@@ -68,13 +68,13 @@ object Lexis:
     case _ if glyphic(token.text) && token.accent != Accent.String &&
       token.accent != Accent.Error =>
       token.text match
-        case t"(" => Lexeme.Open(Lexeme.Bracket.Round)
-        case t")" => Lexeme.Close(Lexeme.Bracket.Round)
-        case t"[" => Lexeme.Open(Lexeme.Bracket.Square)
-        case t"]" => Lexeme.Close(Lexeme.Bracket.Square)
-        case t"{" => Lexeme.Open(Lexeme.Bracket.Brace)
-        case t"}" => Lexeme.Close(Lexeme.Bracket.Brace)
-        case _    => Lexeme.Symbol(token.text)
+        case "(" => Lexeme.Open(Lexeme.Bracket.Round)
+        case ")" => Lexeme.Close(Lexeme.Bracket.Round)
+        case "[" => Lexeme.Open(Lexeme.Bracket.Square)
+        case "]" => Lexeme.Close(Lexeme.Bracket.Square)
+        case "{" => Lexeme.Open(Lexeme.Bracket.Brace)
+        case "}" => Lexeme.Close(Lexeme.Bracket.Brace)
+        case _   => Lexeme.Symbol(token.text)
 
     case Accent.Keyword | Accent.Modifier =>
       Lexeme.Keyword(token.text)
@@ -135,17 +135,17 @@ object Lexis:
     // If the caret's line holds nothing but whitespace before the prefix, `lexemes` saw no
     // significant line to attach a boundary to; emit the `Break` here when that line's indent
     // is at-or-below the last significant line's.
-    val lastNewline = truncated.s.lastIndexOf('\n')
+    val lastNewline = Primitive.lastIndexOf(truncated, '\n')
 
     val breakAtCaret =
       lastNewline >= 0 && {
-        val caretLine = truncated.s.substring(lastNewline + 1).nn
+        val caretLine = Primitive.substring(truncated, lastNewline + 1)
 
-        caretLine.forall(_.isWhitespace) && {
-          val before = truncated.s.substring(0, lastNewline).nn.split('\n').nn
+        caretLine.stdlib.forall(_.isWhitespace) && {
+          val before = Primitive.split(Primitive.substring(truncated, 0, lastNewline), "\n")
 
-          before.reverse.find(!_.nn.forall(_.isWhitespace)) match
-            case Some(line) => caretLine.length <= line.nn.takeWhile(_.isWhitespace).nn.length
+          before.reverse.find { value => !value.stdlib.forall(_.isWhitespace) } match
+            case Some(line) => caretLine.length <= line.stdlib.takeWhile(_.isWhitespace).length
             case None       => false
         }
       }

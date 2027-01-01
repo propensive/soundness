@@ -1,0 +1,5 @@
+jiku 2 language
+
+! val numbers = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
+@ 0 1 0 0d5d13b4ccdb645a02ba5c955ce11d7a
++ val numbers = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]

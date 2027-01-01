@@ -12,7 +12,7 @@ alternative ECDSA
       import cloaks.heapCloak, providers.javaBaseProvider, codepages.utf8Codepage
       import signatureDigests.sha256Signature
 
-      val will = t"I give unto my wife my second best bed"
+      val will = "I give unto my wife my second best bed"
 
       val signer = PrivateKey.generate[Ecdsa[256]]()
       val signature = signer.sign(will)
@@ -23,7 +23,7 @@ alternative RSA-PSS
       import cloaks.heapCloak, providers.javaBaseProvider, codepages.utf8Codepage
       import signatureDigests.sha256Signature
 
-      val will = t"I give unto my wife my second best bed"
+      val will = "I give unto my wife my second best bed"
 
       val signer = PrivateKey.generate[RsaPss[2048]]()
       val signature = signer.sign(will)
@@ -34,7 +34,7 @@ alternative ML-DSA
       import cloaks.heapCloak, providers.javaBaseProvider, codepages.utf8Codepage
       import signatureDigests.sha256Signature
 
-      val will = t"I give unto my wife my second best bed"
+      val will = "I give unto my wife my second best bed"
 
       val signer = PrivateKey.generate[MlDsa[65]]()
       val signature = signer.sign(will)

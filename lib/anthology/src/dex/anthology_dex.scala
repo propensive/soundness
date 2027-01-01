@@ -45,7 +45,6 @@ import anticipation.*
 import contingency.*
 import digression.*
 import galilei.*
-import gossamer.*
 import hellenism.*
 import parasite.*
 import prepositional.*
@@ -99,7 +98,7 @@ object dexEdges:
   private object DexTool extends Tool:
     type Settings = DexConfiguration
 
-    def name: Text = t"dex"
+    def name: Text = "dex"
     def initial: DexConfiguration = configuration
 
     def run
@@ -125,11 +124,11 @@ object dexEdges:
   :   Path on Local logs Link.Event raises Link.Error =
 
     val classpathRoots: List[jnf.Path] = classpath.entries.bind:
-      case Classpath.Entry.Directory(directory) => List(jnf.Paths.get(directory.s).nn)
-      case Classpath.Entry.Jar(jar)             => List(jnf.Paths.get(jar.s).nn)
+      case Classpath.Entry.Directory(directory) => List(jnf.Paths.get(directory).nn)
+      case Classpath.Entry.Jar(jar)             => List(jnf.Paths.get(jar).nn)
       case _                                    => Nil
 
-    val roots: List[jnf.Path] = jnf.Paths.get(directory.encode.s).nn :: classpathRoots
+    val roots: List[jnf.Path] = jnf.Paths.get(directory.encode).nn :: classpathRoots
 
     val (archives, directories) = roots.partition(jnf.Files.isRegularFile(_))
 
@@ -142,21 +141,21 @@ object dexEdges:
         List.from:
           walk.iterator.nn.asScala.filter: path =>
             val name: String = Universal.toString(path)
-            name.endsWith(".class") && !name.endsWith("module-info.class")
+            Primitive.endsWith(name, ".class") && !Primitive.endsWith(name, "module-info.class")
       finally walk.close()
 
     object handler extends DiagnosticsHandler:
       override def error(diagnostic: Diagnostic | Null): Unit =
-        Log.warn(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
+        Log.warn(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn))
 
       override def warning(diagnostic: Diagnostic | Null): Unit =
-        Log.warn(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
+        Log.warn(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn))
 
       override def info(diagnostic: Diagnostic | Null): Unit =
-        Log.info(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
+        Log.info(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn))
 
     try
-      val outPath = jnf.Paths.get(out.encode.s).nn
+      val outPath = jnf.Paths.get(out.encode).nn
       jnf.Files.createDirectories(outPath)
 
       val builder = D8Command.builder(handler).nn
@@ -165,7 +164,7 @@ object dexEdges:
       builder.setMode(form.mode)
       builder.setOutput(outPath.resolve("main.dex.jar").nn, OutputMode.DexIndexed)
 
-      form.platform.let: platform => builder.addLibraryFiles(jnf.Paths.get(platform.encode.s))
+      form.platform.let: platform => builder.addLibraryFiles(jnf.Paths.get(platform.encode))
 
       D8.run(builder.build().nn)
       out / "main.dex.jar"

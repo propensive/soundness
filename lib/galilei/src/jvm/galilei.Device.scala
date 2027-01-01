@@ -36,7 +36,6 @@ import scala.language.experimental.pureFunctions
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import prepositional.*
 import serpentine.*
 
@@ -46,8 +45,8 @@ object Device:
     case Char
 
     def flag: Text = this match
-      case Block => t"b"
-      case Char  => t"c"
+      case Block => "b"
+      case Char  => "c"
 
   def create[plane <: Posix: Filesystem]
     ( path: Path on plane, kind: Kind, major: Int, minor: Int )
@@ -62,10 +61,10 @@ object Device:
         // depend on the process library for this one call.
         val command = java.util.ArrayList[String]()
         command.add("mknod")
-        command.add(Path.encodable.encode(path).s)
-        command.add(kind.flag.s)
-        command.add(major.tt.s)
-        command.add(minor.tt.s)
+        command.add(Path.encodable.encode(path))
+        command.add(kind.flag)
+        command.add(major.tt)
+        command.add(minor.tt)
         val process = new ProcessBuilder(command).start().nn
 
         if process.waitFor() != 0

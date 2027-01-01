@@ -34,7 +34,6 @@ package jacinta
 
 import scala.annotation.*
 
-import anticipation.*
 import contingency.*
 import murmuration.{exists, foreach}
 import prepositional.*
@@ -79,7 +78,7 @@ private def conform(schema: JsonSchema, ast: Json.Ast): Unit raises Json.Error =
           val absent = Json.Ast(Unset)
 
           for (key, property) <- obj.properties do
-            val index = ast.objectIndexOf(key.s)
+            val index = ast.objectIndexOf(key)
             conform(property, if index < 0 then absent else ast.objectValue(index))
 
     case array: JsonSchema.Array =>

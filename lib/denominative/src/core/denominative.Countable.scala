@@ -127,8 +127,8 @@ object Countable:
     override def nil(self: sequence): Boolean = Sequence.nil(self)
 
   given text: Text is Countable:
-    def size(self: Text): Int = self.s.length
-    override def nil(self: Text): Boolean = self.s.isEmpty
+    def size(self: Text): Int = Primitive.length(self)
+    override def nil(self: Text): Boolean = Primitive.isEmpty(self)
 
 trait Countable extends Vacuiscible:
   def size(self: Self): Int

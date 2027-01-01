@@ -11,14 +11,14 @@ frame
   code
       case class Play(title: Text, firstFolio: Int)
 
-      val json: Json = Play(t"Twelfth Night", 1623).in[Json]
+      val json: Json = Play("Twelfth Night", 1623).in[Json]
 frame
   label One key, renamed for JSON
-  highlight @name[Json](t"first_folio")  in JSON alone
+  highlight @name[Json]("first_folio")  in JSON alone
   code
-      case class Play(title: Text, @name[Json](t"first_folio") firstFolio: Int)
+      case class Play(title: Text, @name[Json]("first_folio") firstFolio: Int)
 
-      val json: Json = Play(t"Twelfth Night", 1623).in[Json]
+      val json: Json = Play("Twelfth Night", 1623).in[Json]
 ##
 ```
 

@@ -7,7 +7,7 @@ above it by hand, with nested calls to `copy` which grow with the depth of the d
 [lens](https://en.wikipedia.org/wiki/Bidirectional_transformation) does the rebuilding instead.
 
 The `lens` method takes an update written as a plain assignment to a path, such as
-`_.opening.name = t"Act One"`, and returns the new structure. Optics such as `Each` and
+`_.opening.name = "Act One"`, and returns the new structure. Optics such as `Each` and
 `Filter` carry a path through the elements of a collection, so one assignment can update many
 values.
 
@@ -45,7 +45,7 @@ case class Scene(place: Text, number: Int)
 case class Act(name: Text, scenes: List[Scene])
 case class Play(opening: Act, title: Text)
 
-val play = Play(Act(t"Act I", List(Scene(t"A heath", 1), Scene(t"Forres", 2))), t"Macbeth")
+val play = Play(Act("Act I", List(Scene("A heath", 1), Scene("Forres", 2))), "Macbeth")
 ```
 
 `lens` applies an update to a value. The update is a path which ends in an assignment. The
@@ -54,7 +54,7 @@ result is a new `Play`, in which only the name of the opening act is different:
 ```scala fuel
 run
 ##
-Out.println(play.lens(_.opening.name = t"Act One").inspect)
+Out.println(play.lens(_.opening.name = "Act One").inspect)
 ```
 
 The original is untouched:
@@ -72,8 +72,8 @@ only once:
 run
 ##
 val renamed = play.lens
-  ( _.opening.name = t"Act One",
-    _.title = t"The Tragedy of Macbeth" )
+  ( _.opening.name = "Act One",
+    _.title = "The Tragedy of Macbeth" )
 
 Out.println(renamed.inspect)
 ```
@@ -85,7 +85,7 @@ compile error:
 compile
 errors show
 ##
-play.lens(_.opening.epilogue = t"Exeunt")
+play.lens(_.opening.epilogue = "Exeunt")
 ```
 
 ### Reaching into collections
@@ -107,7 +107,7 @@ An ordinal such as `Prim` selects one element:
 ```scala fuel
 run
 ##
-Out.println(play.lens(_.opening.scenes(Prim).place = t"A desert place").opening.scenes.inspect)
+Out.println(play.lens(_.opening.scenes(Prim).place = "A desert place").opening.scenes.inspect)
 ```
 
 `Each` selects every element:
@@ -153,8 +153,8 @@ val json = play.in[Json]
 ```scala fuel
 run
 ##
-Out.println(json.lens(_.opening.name = t"Act One").show)
-Out.println(json.lens(_.opening.scenes(Each).place = t"Dunsinane").show)
+Out.println(json.lens(_.opening.name = "Act One").show)
+Out.println(json.lens(_.opening.scenes(Each).place = "Dunsinane").show)
 ```
 
 The import is a permission, not a choice: reaching into a document by a member's name is

@@ -39,7 +39,7 @@ import soundness.*
 given testClassloader: Classloader = Classloader[Tests.type]
 // The JVM's environment, with `XEK` naming the builder this checkout pins: under fume, the suite
 // runs in a daemon whose environment is sanitized and whose working directory is `/`.
-given testEnvironment: Environment = Enclave.environment(Workspace.xek.tt)
+given testEnvironment: Environment = Enclave.environment(Workspace.xek)
 import systems.javaBaseSystem
 import temporaryDirectories.systemTemporaryDirectory
 import workingDirectories.javaBaseWorkingDirectory
@@ -56,7 +56,7 @@ import proscenium.dysasymptotics.linearSize
 object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.threads:
   def run(): Unit =
     supervise:
-      val launcher = Enclave(t"profanity-fixture").dispatch:
+      val launcher = Enclave("profanity-fixture").dispatch:
         ' {
             import executives.completionsExecutive
             import interpreters.posixInterpreter
@@ -67,7 +67,7 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
                 case Argument("echo") :: Nil =>
                   execute:
                     interactive: terminal ?=>
-                      Out.println(t"READY")
+                      Out.println("READY")
                       val iter = terminal.eventIterator()
                       var done = false
                       while !done do iter.next() match
@@ -81,7 +81,7 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
                 case Argument("line-editor") :: Nil =>
                   execute:
                     interactive: terminal ?=>
-                      Out.println(t"READY")
+                      Out.println("READY")
                       LineEditor().ask: result =>
                         Out.println(t"RESULT:$result")
                       Exit.Ok
@@ -91,7 +91,7 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
                     interactive: terminal ?=>
                       terminal.columns = w.as[Int]
                       terminal.rows = h.as[Int]
-                      Out.println(t"READY")
+                      Out.println("READY")
                       LineEditor().ask: result =>
                         Out.println(t"RESULT:$result")
                       Exit.Ok
@@ -99,8 +99,8 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
                 case Argument("select-menu") :: Nil =>
                   execute:
                     interactive: terminal ?=>
-                      Out.println(t"READY")
-                      SelectMenu(List(t"alpha", t"beta", t"gamma"), t"alpha").ask: result =>
+                      Out.println("READY")
+                      SelectMenu(List("alpha", "beta", "gamma"), "alpha").ask: result =>
                         Out.println(t"RESULT:$result")
                       Exit.Ok
 
@@ -109,22 +109,22 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
                     interactive: terminal ?=>
                       terminal.columns = w.as[Int]
                       terminal.rows = h.as[Int]
-                      Out.println(t"READY")
-                      val opts = List(t"first", t"averyverylongoptionnamethatwraps", t"third")
-                      SelectMenu(opts, t"first").ask: result =>
+                      Out.println("READY")
+                      val opts = List("first", "averyverylongoptionnamethatwraps", "third")
+                      SelectMenu(opts, "first").ask: result =>
                         Out.println(t"RESULT:$result")
                       Exit.Ok
 
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       def waitFor(text: Text, ms: Int = 5000)(using Pane, Monitor): Boolean =
         Pane.waitFor(_.contains(text), ms.toLong)
 
-      def runFixture(arg: Text, marker: Text = t"RESULT:")(input: Pane ?=> Unit)
+      def runFixture(arg: Text, marker: Text = "RESULT:")(input: Pane ?=> Unit)
         ( using Enclave.Tool, Monitor, WorkingDirectory, TemporaryDirectory )
       :   Text =
 
@@ -132,24 +132,24 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
           val tool = summon[Enclave.Tool].command
           Pane.enter(tool, ' ', arg)
           Pane.enter('\r')
-          if !waitFor(t"READY") then panic(m"profanity fixture did not become ready")
+          if !waitFor("READY") then panic(m"profanity fixture did not become ready")
           input
           // Wait only for the marker this fixture actually prints. The `echo`
           // fixture emits `GOT:` and never `RESULT:`, so the old `RESULT:`-first
           // probe always burnt the full timeout before falling back to `GOT:`.
           waitFor(marker)
-          Pane.screenshot().screen.join(t"\n")
+          Pane.screenshot().screen.join("\n")
 
       launcher.sandbox:
         // Warmup run to spawn the daemon and avoid timing flake on the first real test
-        runFixture(t"echo", marker = t"GOT:"):
+        runFixture("echo", marker = "GOT:"):
           Pane.enter('a')
 
         suite(m"Line buffering"):
           test(m"a single keypress reaches the app before Enter is pressed"):
-            runFixture(t"echo", marker = t"GOT:"):
+            runFixture("echo", marker = "GOT:"):
               Pane.enter('a')
-          . check(_.contains(t"GOT:a"))
+          . check(_.contains("GOT:a"))
 
         // The teardown closes the invocation's stdin under the keyboard pump and waits for
         // the pump to end; under the launcher that stdin is the session's, not the JVM's.
@@ -159,28 +159,28 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
               val tool = summon[Enclave.Tool].command
               // The shell prints the status only when the command has returned; the typed
               // line shows `$?`, not a digit, so only the shell's output can match.
-              Pane.enter(tool, ' ', t"echo; echo EXIT-$$?")
+              Pane.enter(tool, ' ', "echo; echo EXIT-$?")
               Pane.enter('\r')
-              if !waitFor(t"READY") then panic(m"profanity fixture did not become ready")
+              if !waitFor("READY") then panic(m"profanity fixture did not become ready")
               Pane.enter('a')
-              waitFor(t"GOT:a")
-              waitFor(t"EXIT-0")
+              waitFor("GOT:a")
+              waitFor("EXIT-0")
           . check(_ == true)
 
         suite(m"LineEditor"):
           test(m"submits accumulated text on Enter"):
-            runFixture(t"line-editor"):
+            runFixture("line-editor"):
               Pane.enter("hello")
               Pane.enter('\r')
-          . check(_.contains(t"RESULT:hello"))
+          . check(_.contains("RESULT:hello"))
 
           test(m"backspace removes characters"):
-            runFixture(t"line-editor"):
+            runFixture("line-editor"):
               Pane.enter("helXX")
               Pane.enter('', '')
               Pane.enter("lo")
               Pane.enter('\r')
-          . check(_.contains(t"RESULT:hello"))
+          . check(_.contains("RESULT:hello"))
 
           // Under Ethereal's daemon model, a gap between the bytes of `\e[D` longer than
           // Profanity's 30 ms ESC timeout in `Keyboard.process` would dismiss the widget before
@@ -188,12 +188,12 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
           // as a terminal does, so the launcher reads it in one piece; under tmux this was
           // aspirational.
           test(m"Left arrow moves the cursor"):
-            runFixture(t"line-editor"):
+            runFixture("line-editor"):
               Pane.enter("helo")
-              Pane.enter(t"Left")
+              Pane.enter("Left")
               Pane.enter("l")
               Pane.enter('\r')
-          . check(_.contains(t"RESULT:hello"))
+          . check(_.contains("RESULT:hello"))
 
           // Wrap-aware redraw: typing past the terminal width and then backspacing back
           // across the wrap boundary must clear the wrapped row and reposition the cursor.
@@ -201,27 +201,27 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
           test(m"submits correct text after wrap and backspace"):
             Bash.pane(width = 20, height = 10):
               val tool = summon[Enclave.Tool].command
-              Pane.enter(tool, ' ', t"line-editor-sized 20 10")
+              Pane.enter(tool, ' ', "line-editor-sized 20 10")
               Pane.enter('\r')
-              if !waitFor(t"READY") then panic(m"profanity fixture did not become ready")
-              Pane.enter(t"X"*25)
+              if !waitFor("READY") then panic(m"profanity fixture did not become ready")
+              Pane.enter("X"*25)
               Pane.enter('', '', '', '', '')
               Pane.enter('\r')
-              waitFor(t"RESULT:")
+              waitFor("RESULT:")
               Pane.screenshot().screen.to[List].join
-          . check(_.contains(t"RESULT:${t"X"*20}"))
+          . check(_.contains(t"RESULT:${"X"*20}"))
 
           test(m"backspace clears characters wrapped onto the next visual line"):
             Bash.pane(width = 20, height = 10):
               val tool = summon[Enclave.Tool].command
-              Pane.enter(tool, ' ', t"line-editor-sized 20 10")
+              Pane.enter(tool, ' ', "line-editor-sized 20 10")
               Pane.enter('\r')
-              if !waitFor(t"READY") then panic(m"profanity fixture did not become ready")
-              Pane.attend(t"X"*25)
+              if !waitFor("READY") then panic(m"profanity fixture did not become ready")
+              Pane.attend("X"*25)
               Pane.attend('\u007f', '\u007f', '\u007f', '\u007f', '\u007f')
               val mid = Pane.screenshot()
               Pane.enter('\r')
-              waitFor(t"RESULT:")
+              waitFor("RESULT:")
               mid.screen.to[List].map(_.count(_ == 'X')).total
           . check(_ == 20)
 
@@ -233,18 +233,18 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
           test(m"select-menu draws a wrapping option without ghost rows"):
             Bash.pane(width = 20, height = 12):
               val tool = summon[Enclave.Tool].command
-              Pane.enter(tool, ' ', t"select-menu-long-sized 20 12")
+              Pane.enter(tool, ' ', "select-menu-long-sized 20 12")
               Pane.enter('\r')
-              if !waitFor(t"READY") then panic(m"profanity fixture did not become ready")
-              waitFor(t"third")
+              if !waitFor("READY") then panic(m"profanity fixture did not become ready")
+              waitFor("third")
               Pane.settle()
               val mid = Pane.screenshot()
               Pane.enter('\r')
-              waitFor(t"RESULT:")
+              waitFor("RESULT:")
               // The third option ("third") must appear exactly once. If the renderer
               // miscounts visual rows for the wrapped second option, the menu drifts
               // on subsequent re-renders and stale copies of "third" pile up.
-              mid.screen.to[List].count(_.contains(t"third"))
+              mid.screen.to[List].count(_.contains("third"))
           . check(_ == 1)
 
       // Pure state-transition tests, bypassing terminal IO. These exercise the
@@ -261,7 +261,7 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
         def result(editor: LineEditor): Text = editor.value
 
       def selected(events: Terminal.Event*): Optional[Text] =
-        val menu = SelectMenu(List(t"alpha", t"beta", t"gamma"), t"alpha")
+        val menu = SelectMenu(List("alpha", "beta", "gamma"), "alpha")
         noopMenu(events.iterator, menu)(_(_))
 
       def edited(events: Terminal.Event*): Optional[Text] =
@@ -283,31 +283,31 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
       suite(m"SelectMenu state transitions"):
         test(m"Enter selects the current item"):
           selected(Keypress.Enter)
-        . assert(_ == t"alpha")
+        . assert(_ == "alpha")
 
         test(m"Down then Enter selects the next item"):
           selected(Keypress.Down, Keypress.Enter)
-        . assert(_ == t"beta")
+        . assert(_ == "beta")
 
         test(m"Down twice then Enter selects gamma"):
           selected(Keypress.Down, Keypress.Down, Keypress.Enter)
-        . assert(_ == t"gamma")
+        . assert(_ == "gamma")
 
         test(m"Down past the end clamps at gamma"):
           selected(Keypress.Down, Keypress.Down, Keypress.Down, Keypress.Down, Keypress.Enter)
-        . assert(_ == t"gamma")
+        . assert(_ == "gamma")
 
         test(m"Up before alpha clamps at alpha"):
           selected(Keypress.Up, Keypress.Enter)
-        . assert(_ == t"alpha")
+        . assert(_ == "alpha")
 
         test(m"End jumps to the last item"):
           selected(Keypress.End, Keypress.Enter)
-        . assert(_ == t"gamma")
+        . assert(_ == "gamma")
 
         test(m"Home returns to the first item"):
           selected(Keypress.End, Keypress.Home, Keypress.Enter)
-        . assert(_ == t"alpha")
+        . assert(_ == "alpha")
 
         test(m"Escape dismisses without a result"):
           selected(Keypress.Escape).absent
@@ -320,68 +320,68 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
       suite(m"LineEditor state transitions"):
         test(m"Typed characters accumulate"):
           edited(Keypress.CharKey('h'), Keypress.CharKey('i'), Keypress.Enter)
-        . assert(_ == t"hi")
+        . assert(_ == "hi")
 
         test(m"cursorPosition counts a wide grapheme as two columns"):
-          LineEditor.cursorPosition(t"中b", 2, 10)
+          LineEditor.cursorPosition("中b", 2, 10)
         . assert(_ == (0, 3))
 
         test(m"cursorPosition wraps a wide grapheme that would straddle the edge"):
-          LineEditor.cursorPosition(t"ab中", 3, 3)
+          LineEditor.cursorPosition("ab中", 3, 3)
         . assert(_ == (1, 2))
 
         test(m"Backspace removes the previous character"):
           edited
             ( Keypress.CharKey('h'), Keypress.CharKey('i'), Keypress.CharKey('x'),
               Keypress.Backspace, Keypress.Enter )
-        . assert(_ == t"hi")
+        . assert(_ == "hi")
 
         test(m"Left arrow then a character inserts at the cursor"):
           edited
             ( Keypress.CharKey('h'), Keypress.CharKey('i'), Keypress.Left,
               Keypress.CharKey('e'), Keypress.Enter )
-        . assert(_ == t"hei")
+        . assert(_ == "hei")
 
         test(m"Home then Delete removes the first character"):
           edited
             ( Keypress.CharKey('h'), Keypress.CharKey('i'), Keypress.Home, Keypress.Delete,
               Keypress.Enter )
-        . assert(_ == t"i")
+        . assert(_ == "i")
 
         test(m"End jumps to the end of the line"):
           edited
             ( Keypress.CharKey('a'), Keypress.CharKey('b'), Keypress.Home, Keypress.End,
               Keypress.CharKey('c'), Keypress.Enter )
-        . assert(_ == t"abc")
+        . assert(_ == "abc")
 
         test(m"Ctrl+U deletes from cursor to start of line"):
           edited
             ( Keypress.CharKey('h'), Keypress.CharKey('i'), Keypress.Ctrl('U'), Keypress.Enter )
-        . assert(_ == t"")
+        . assert(_ == "")
 
         test(m"Enter inserts a newline and Shift+Enter submits"):
           editedWith(shiftSubmit)
             ( Keypress.CharKey('a'), Keypress.Enter, Keypress.CharKey('b'),
               clavichord.Keypress.Shift(clavichord.Keypress.Enter) )
-        . assert(_ == t"a\nb")
+        . assert(_ == "a\nb")
 
         test(m"the up arrow moves the cursor to the previous line"):
           editedWith(shiftSubmit)
             ( Keypress.CharKey('a'), Keypress.Enter, Keypress.CharKey('b'), Keypress.Up,
               Keypress.CharKey('X'), clavichord.Keypress.Shift(clavichord.Keypress.Enter) )
-        . assert(_ == t"aX\nb")
+        . assert(_ == "aX\nb")
 
         test(m"the down arrow moves the cursor to the next line"):
           editedWith(shiftSubmit)
             ( Keypress.CharKey('a'), Keypress.Enter, Keypress.CharKey('b'), Keypress.Home,
               Keypress.Up, Keypress.Down, Keypress.CharKey('Y'),
               clavichord.Keypress.Shift(clavichord.Keypress.Enter) )
-        . assert(_ == t"a\nYb")
+        . assert(_ == "a\nYb")
 
         test(m"a content predicate decides whether Enter submits or inserts a newline"):
-          editedWith(LineEditor(mode = LineEditor.Mode.Multiline(_.contains(t"!"))))
+          editedWith(LineEditor(mode = LineEditor.Mode.Multiline(_.contains("!"))))
             ( Keypress.CharKey('a'), Keypress.Enter, Keypress.CharKey('!'), Keypress.Enter )
-        . assert(_ == t"a\n!")
+        . assert(_ == "a\n!")
 
         test(m"react can transform the editor state (e.g. completing on Tab)"):
           val completingEditor = new Interaction[Text, LineEditor]:
@@ -398,7 +398,7 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
                     Keypress.Enter),
              LineEditor() )
            (_(_))
-        . assert(_ == t"geography")
+        . assert(_ == "geography")
 
     suite(m"Keyboard decoding"):
       test(m"Shift+Enter is decoded from its CSI-u sequence"):
@@ -479,7 +479,7 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
 
         test(m"a query feature has an empty disable sequence"):
           terminalFeatures.backgroundColorFeature.disable
-        . assert(_ == t"")
+        . assert(_ == "")
 
         test(m"a by-name imported feature is collected by Every"):
           import terminalFeatures.kittyKeyboardFeature
@@ -491,19 +491,19 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
 
         test(m"a modifier and a special key render with bracketed symbols"):
           rendered(clavichord.Keypress.Shift(clavichord.Keypress.Enter))
-        . assert(_ == t"[⇧]+[↵]")
+        . assert(_ == "[⇧]+[↵]")
 
         test(m"a control-letter brackets the letter"):
           rendered(clavichord.Keypress.Ctrl('C'))
-        . assert(_ == t"[⌃]+[C]")
+        . assert(_ == "[⌃]+[C]")
 
         test(m"an ordinary character is bracketed"):
           rendered(clavichord.Keypress.CharKey('a'))
-        . assert(_ == t"[a]")
+        . assert(_ == "[a]")
 
         test(m"nested modifiers are joined with plus"):
           rendered(clavichord.Keypress.Ctrl(clavichord.Keypress.Shift(clavichord.Keypress.Enter)))
-        . assert(_ == t"[⌃]+[⇧]+[↵]")
+        . assert(_ == "[⌃]+[⇧]+[↵]")
 
       suite(m"Windows console events"):
         test(m"every event decodes from its short name"):
@@ -513,7 +513,7 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
 
         test(m"the close event is named as the launcher names it"):
           WindowsSignal.Close.shortName
-        . assert(_ == t"CTRL_CLOSE")
+        . assert(_ == "CTRL_CLOSE")
 
       suite(m"Signals with payloads"):
         test(m"a signal with both dimensions has a size"):
@@ -526,7 +526,7 @@ object Tests extends Suite("terminal", m"Profanity Tests") uses soundness.thread
 
         test(m"a plain signal shows as its short name"):
           Signal(WindowsSignal.Logoff).show
-        . assert(_ == t"CTRL_LOGOFF")
+        . assert(_ == "CTRL_LOGOFF")
 
       suite(m"Interrupt POSIX numbering"):
         test(m"SIGHUP is 1")  (Interrupt.Hup.id)   .assert(_ == 1)

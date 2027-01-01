@@ -38,7 +38,6 @@ import scala.caps
 import anticipation.*
 import contingency.*
 import distillate.*
-import gossamer.*
 import hellenism.*
 import hypotenuse.*
 import prepositional.*
@@ -305,7 +304,7 @@ package socketBackends:
     def dialTcpPort(port: Tcp.Port, interface: Optional[MacAddress], options: List[Socket.Option])
     :   WasiExchange raises Socket.Error =
 
-      connect(t"127.0.0.1", port.number)
+      connect("127.0.0.1", port.number)
 
     def dialDomain(address: Uds, options: List[Socket.Option])
     :   WasiExchange raises Socket.Error =

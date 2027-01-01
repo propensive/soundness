@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0d2cd9ead2668b911bdf2b5c64331c4d
++       val upward: Optional[Direction] = directions.value("Up")
+
+@ 0 1 0 1d0c056fe8649f630b5103eaf15b6caf
++       val upward: Direction = directions.value("Up").or(Direction.North)

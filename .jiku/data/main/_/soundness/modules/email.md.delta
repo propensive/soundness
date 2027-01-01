@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 2 0 11bf02dbdcf9c4d20ebb4a16c614dbdf
++   "Your order has shipped.".send
++     ( subject = "Shipping confirmation",
+
+@ 0 3 0 059a15e8a0d95b1a1ff172ff3b53e49d
++ val textVersion = "Sales rose 4% in August."
++ val htmlVersion = "<p>Sales rose <b>4%</b> in August.</p>"
++ val report = Asset("report.csv", media"text/csv", Chain("month,sales\nAugust,104".in[Data]))
+
+@ 0 1 0 0ab6b68fd70721fa1387962a2e06fbd8
++   message.send(subject = "Monthly report", to = recipients)
+
+@ 0 1 0 019d500fbbc2517515f8039d0eabc16e
++ Plain text is itself sendable, so `Email("hello")` is the form in one line. An email reports

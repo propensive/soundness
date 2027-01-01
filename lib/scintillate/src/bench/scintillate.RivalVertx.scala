@@ -85,7 +85,7 @@ object RivalVertx:
     val vertx = Vertx.vertx().nn
     val options = io.vertx.core.http.HttpServerOptions()
 
-    if !keystore.isEmpty then
+    if !Primitive.isEmpty(keystore) then
       options.setSsl(true).setUseAlpn(true).setKeyCertOptions:
         io.vertx.core.net.PfxOptions().setPath(keystore).setPassword(password)
 

@@ -179,7 +179,7 @@ entry .Subcompiler   what a sub-compilation reported, as the values a test reads
 
           test(m"a missing member is reported by its reason"):
             demilitarize:
-              t"text".noSuchMember
+              "text".noSuchMember
             . map(_.reason)
           . assert(_ == List(Subcompiler.Diagnostic.Reason.NotAMember))
           ```

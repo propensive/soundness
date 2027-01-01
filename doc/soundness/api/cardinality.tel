@@ -131,7 +131,7 @@ entry .NumericRange   the home of the bounded-number type `~` and its operations
 
         def unit(value: Double): Text = value match
           case fraction: (0.0 ~ 1.0) => t"in range: ${fraction.double}"
-          case _                     => t"out of range"
+          case _                     => "out of range"
         ```
     entry .RangeParser   the `FromDigits.Decimal` class behind bounded-number literals
       detail

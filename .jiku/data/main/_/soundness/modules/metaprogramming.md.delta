@@ -1,0 +1,34 @@
+jiku 2 release
+
+@ 0 1 0 1f5caa4d904bbee81f3c688fd6d493e0
++ def textTerm(text: Text)(using Quotes): Term of Text = '{${Term(text)}}
+
+@ 0 1 0 1c04cbc95f2bdc1b15c0232f521fbb8b
++   Term.Apply(cue.select("length")).narrow[Int]
+
+@ 0 1 0 160e451c76ac00ab1a5584182a850656
++     case _                                            => "something else"
+
+@ 0 1 0 1dcb0279770189481e77510be743538f
++     case Type.Constant(name: String)      => name
+
+@ 0 2 0 114343c1e192c66a16ee1de1e765446e
++     case Kind.Proper(_, _)           => "has values"
++     case _                           => "is not known"
+
+@ 0 1 0 0154c1044e6c58101e433d395c97b5f2
++   val description: Text = Type[role].symbol.lay("nothing"):
+
+@ 0 1 0 19181efe98ca563300edf35a2c859fd2
++   val once = Definition.Val("once", Type[Int], verse)
+
+@ 0 1 0 167db7b4aab8d88703c9e1105093b7cf
++   val found: List[Text] = term.sweep { case Term.Literal(text: String) => text }
+
+@ 0 2 0 108538b7cc4734f913d0e7557e34bbd3
++ given alpha: Plugin = Plugin("alpha")
++ given beta: Plugin = Plugin("beta")
+
+@ 0 2 0 145429f3726129db15f66b8aac0f9145
++ Out.println(List("1", "2", "3").traverse(parseNumber).inspect)
++ Out.println(List("1", "2", "x").traverse(parseNumber).inspect)

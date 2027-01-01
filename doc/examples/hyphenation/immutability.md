@@ -10,30 +10,30 @@ frame
   code
       import hyphenations.englishHyphenation
 
-      val standard: Text = t"tomorrow".hyphenate(hyphen = '-')
+      val standard: Text = "tomorrow".hyphenate(hyphen = '-')
 frame
   label A new set, which knows one word more
   highlight extending  gives a new set of patterns
   code
       import hyphenations.englishHyphenation
 
-      val standard: Text = t"tomorrow".hyphenate(hyphen = '-')
+      val standard: Text = "tomorrow".hyphenate(hyphen = '-')
 
       val players: Hyphenation =
-        englishHyphenation.extending(exceptions = List(t"to-morrow"))
+        englishHyphenation.extending(exceptions = List("to-morrow"))
 frame
   label The same word, under each
   highlight (using..players)  the new set, passed by hand
   code
       import hyphenations.englishHyphenation
 
-      val standard: Text = t"tomorrow".hyphenate(hyphen = '-')
+      val standard: Text = "tomorrow".hyphenate(hyphen = '-')
 
       val players: Hyphenation =
-        englishHyphenation.extending(exceptions = List(t"to-morrow"))
+        englishHyphenation.extending(exceptions = List("to-morrow"))
 
-      val taught: Text = t"tomorrow".hyphenate(hyphen = '-')(using players)
-      val after: Text = t"tomorrow".hyphenate(hyphen = '-')
+      val taught: Text = "tomorrow".hyphenate(hyphen = '-')(using players)
+      val after: Text = "tomorrow".hyphenate(hyphen = '-')
 ##
 ```
 

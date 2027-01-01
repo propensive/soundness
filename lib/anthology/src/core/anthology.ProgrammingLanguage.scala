@@ -33,13 +33,12 @@
 package anthology
 
 import anticipation.*
-import gossamer.*
 
 // The source languages: the roots of a toolchain. Each language's compile edges into the
 // universes its compiler can emit are provided by that compiler's component.
 // The `id` is a parameter rather than a match on the case: matching a case compares formats with
 // `equals`, which compares their `id`s.
 enum ProgrammingLanguage(val id: Text) extends Artifact.Source:
-  case Scala extends ProgrammingLanguage(t"scala")
-  case Java extends ProgrammingLanguage(t"java")
-  case Kotlin extends ProgrammingLanguage(t"kotlin")
+  case Scala extends ProgrammingLanguage("scala")
+  case Java extends ProgrammingLanguage("java")
+  case Kotlin extends ProgrammingLanguage("kotlin")

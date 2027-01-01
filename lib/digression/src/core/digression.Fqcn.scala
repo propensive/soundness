@@ -63,28 +63,28 @@ object Fqcn:
   // it leaves out the empty parts at the end, and since a single call to it links the whole of
   // `java.util.regex` into a Scala.js or Scala Native program.
   private[digression] def parts(name: Text): List[Text] =
-    val string = name.s
+    val string = name
 
     def recur(end: Int, parts: List[Text]): List[Text] =
-      val index = string.lastIndexOf('.', end - 1)
-      val parts2 = string.substring(index + 1, end).nn.tt :: parts
+      val index = Primitive.lastIndexOf(string, '.', end - 1)
+      val parts2 = Primitive.substring(string, index + 1, end) :: parts
       if index < 0 then parts2 else recur(index, parts2)
 
-    recur(string.length, Nil)
+    recur(Primitive.length(string), Nil)
 
   def apply(name: Text): Fqcn raises Fqcn.Error =
     val parts = Fqcn.parts(name)
 
     parts.each: part =>
-      if part.s.length == 0 then raise(Fqcn.Error(name, Fqcn.Error.Reason.EmptyName)) else
-        if digression.internal.javaKeywords.has(part.s)
+      if Primitive.length(part) == 0 then raise(Fqcn.Error(name, Fqcn.Error.Reason.EmptyName)) else
+        if digression.internal.javaKeywords.has(part)
         then raise(Fqcn.Error(name, Fqcn.Error.Reason.JavaKeyword(part)))
 
-        part.s.foreach: char =>
+        part.foreach: char =>
           if !valid(char) then raise(Fqcn.Error(name, Fqcn.Error.Reason.InvalidChar(char)))
 
-        if part.s.head >= '0' && part.s.head <= '9'
-        then raise(Fqcn.Error(name, Fqcn.Error.Reason.InvalidStart(part.s.head)))
+        if Primitive.charAt(part, 0) >= '0' && Primitive.charAt(part, 0) <= '9'
+        then raise(Fqcn.Error(name, Fqcn.Error.Reason.InvalidStart(Primitive.charAt(part, 0))))
 
     // A name has at least one part, if only an empty one, so this only guards the type; the
     // `Populated` proof it records is what makes `className` and `packageName` total.

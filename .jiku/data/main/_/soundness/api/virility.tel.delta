@@ -1,0 +1,32 @@
+jiku 2 release
+
+@ 0 1 0 1971fb6fdff5c85c0b46d3f40555a9a2
++       ( "greet", 1, "2026-08-17", "greet 1.0", "User Commands",
+
+@ 0 1 0 17bdfbae78c37db113c8deb4c82feda9
++               ( "Name", List(Roff.Block.Paragraph(Roff.Inline.plain("greet - say hello"))) ),
+
+@ 0 1 0 1dc09c07682b520516f528a29c19fe11
++               ( "Options",
+
+@ 0 2 0 013a69ec314b64330c2aea8fbbe3c554
++                       ( List(Roff.Inline.bold("--loud")),
++                         Roff.Inline.plain("Greet in capital letters.") ) ) ) ) )
+
+@ 0 2 0 00498cb23476105114eaea2d77be4328
++       Roff("grep", 1).serialize                                  // .TH "GREP" "1"
++       Roff("grep", 1, Unset, Unset, "User Commands").serialize
+
+@ 0 1 0 0d17328f2083b1da06fed240c2a9b5fc
++       Roff.escape("list-files")   // "list\\-files"
+
+@ 0 1 0 017ad8c0894f64df14fcd7038f0fddae
++       Roff.quote("2026-08-17")   // "\"2026-08-17\""
+
+@ 0 2 0 027f77d39b0142820d4870a1e48acff7
++         val runs = List(Roff.Inline.bold("ls"), Roff.Inline.Plain(" "), Roff.Inline.italic("file"))
++         runs.map(_.serialize).join   // "\\fBls\\fP \\fIfile\\fP"
+
+@ 0 2 0 13b1f7cfd8ddf2a901f73c54880461d3
++         Roff.Block.Example(List("grep -r pattern .", ".hidden")).serialize
++         // List(".EX", "grep \\-r pattern .", "\\&.hidden", ".EE")

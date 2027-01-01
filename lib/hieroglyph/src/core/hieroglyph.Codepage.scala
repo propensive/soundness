@@ -41,10 +41,10 @@ import rudiments.*
 import vacuous.*
 
 object Codepage:
-  def system: Codepage = unapply(jnc.Charset.defaultCharset.nn.displayName.nn.tt).get
+  def system: Codepage = unapply(jnc.Charset.defaultCharset.nn.displayName.nn).get
 
   def unapply(name: Text): Option[Codepage] =
-    Encoding.codecs.at(name.s.toLowerCase.nn.tt).let(Codepage(_)).option
+    Encoding.codecs.at(Primitive.toLowerCase(name)).let(Codepage(_)).option
 
   // CodepageError → Codepage.Error
   case class Error(char: Char, encoding: Encoding)(using Diagnostics)
@@ -66,7 +66,7 @@ extends Encodable:
   // A sanitizer which wants to hear of unmappable characters takes the reporting path below.
   def encoded(text: Text): Data =
     if sanitizer.substitutes then encoding.bytes(text) else
-      val out = java.io.ByteArrayOutputStream(text.s.length)
+      val out = java.io.ByteArrayOutputStream(Primitive.length(text))
       // [java-boundary] read by the stream
       encoded(Chain(text)).each: block => out.write(Array.unsafeJvm(block), 0, block.length)
       Array.unsafeFrozen(out.toByteArray.nn)
@@ -97,15 +97,15 @@ extends Encodable:
       // The stream is taken apart once for each round: what is left of its first text is how
       // far a full round would go.
       val head: String = todo match
-        case head #:: _ => head.s
+        case head #:: _ => head
         case _          => ""
 
-      val left = head.length - offset
-      val taken = left.min(block - held.length)
-      val end = held.length + taken
+      val left = Primitive.length(head) - offset
+      val taken = left.min(block - Primitive.length(held))
+      val end = Primitive.length(held) + taken
       val in = new scala.Array[Char](end)
-      held.getChars(0, held.length, in, 0)
-      head.getChars(offset, offset + taken, in, held.length)
+      Primitive.getChars(held, 0, Primitive.length(held), in, 0)
+      Primitive.getChars(head, offset, offset + taken, in, Primitive.length(held))
 
       // The output is left with room for a replacement wherever the encoder may stop for one,
       // which is the only thing to be written beyond `limit`.

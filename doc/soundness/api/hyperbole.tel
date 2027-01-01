@@ -24,8 +24,8 @@ detail
     val tree: Tasty.Tree = Introspect.syntax(true):
       println("hello world")
 
-    tree.name    // t"Apply"
-    tree.nodes.map(_.name)   // List(t"Ident", t"Literal")
+    tree.name    // "Apply"
+    tree.nodes.map(_.name)   // List("Ident", "Literal")
     ```
 
     The second is **stack-frame resolution**. A JVM stack frame names a compiled class and
@@ -251,8 +251,8 @@ entry .Tasty   the TASTy data model: trees, symbols, definitions and files, read
           println("hello world")
 
         tree == Tasty.Tree
-          ( ' ', t"Unit", t"Apply", t"scala.Predef.println(\"hello world\")",
-            t"println(\"hello world\")", tree.nodes, Unset, true, false )
+          ( ' ', "Unit", "Apply", "scala.Predef.println(\"hello world\")",
+            "println(\"hello world\")", tree.nodes, Unset, true, false )
         ```
     entry #tag   a one-character marker for the node's role in its parent; `' '` for none
     entry #typeName   the node's type, as text; empty where the node has none
@@ -331,8 +331,8 @@ entry .StackResolver   recovers the source definition behind each frame of a sta
                 panic(m"the fixture did not throw")
               catch case error: Throwable => error.stackTrace
 
-            val frame = capture(Fixture.run()).frames.seek(_.jvmClass.starts(t"Fixture"))
-            frame.let(_.displayMethod)   // t"λ₁": a lambda ran, but which?
+            val frame = capture(Fixture.run()).frames.seek(_.jvmClass.starts("Fixture"))
+            frame.let(_.displayMethod)   // "λ₁": a lambda ran, but which?
             frame.let(_.source)          // Unset
       alternative Imported
         code
@@ -351,11 +351,11 @@ entry .StackResolver   recovers the source definition behind each frame of a sta
                 panic(m"the fixture did not throw")
               catch case error: Throwable => error.stackTrace
 
-            val frame = capture(Fixture.run()).frames.seek(_.jvmClass.starts(t"Fixture"))
-            frame.let(_.displayClass)              // t"Fixture.run"
-            frame.let(_.displayMethod)             // t"λ"
+            val frame = capture(Fixture.run()).frames.seek(_.jvmClass.starts("Fixture"))
+            frame.let(_.displayClass)              // "Fixture.run"
+            frame.let(_.displayMethod)             // "λ"
             frame.let(_.source.let(_.kind))        // Kind.Lambda
-            frame.let(_.source.let(_.code))        // t"throw Exception(\"boom\")"
+            frame.let(_.source.let(_.code))        // "throw Exception(\"boom\")"
       alternative Explicit
         code
             import soundness.*
@@ -373,8 +373,8 @@ entry .StackResolver   recovers the source definition behind each frame of a sta
               catch case error: Throwable => error.stackTrace
 
             val trace: StackTrace = capture(Fixture.run()).resolved
-            trace.frames.seek(_.jvmClass.starts(t"Fixture")).let(_.source.let(_.definition))
-            // t"Fixture.run.λ"
+            trace.frames.seek(_.jvmClass.starts("Fixture")).let(_.source.let(_.definition))
+            // "Fixture.run.λ"
       ##
       ```
 

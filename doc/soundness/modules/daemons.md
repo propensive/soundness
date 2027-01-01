@@ -62,7 +62,7 @@ structure for [completions](cli.md#tab-completions), and runs resident:
 @main
 def mytool(): Unit = cli:
   execute:
-    Out.println(t"Hello world")
+    Out.println("Hello world")
     Exit.Ok
 ```
 
@@ -121,9 +121,9 @@ import dysasymptotics.linearSize
 
 def multicall(): Unit = cli:
   execute:
-    resident.invokedAs.let(_.cut(t"/").last) match
-      case t"gunzip" => Out.println(t"decompressing")
-      case _         => Out.println(t"compressing")
+    resident.invokedAs.let(_.cut("/").last) match
+      case "gunzip" => Out.println("decompressing")
+      case _         => Out.println("compressing")
     Exit.Ok
 ```
 
@@ -191,8 +191,8 @@ for canonical mode for the duration of a block, and raw mode is restored afterwa
 def ask(): Unit = cli:
   execute:
     val name = resident.cooked:
-      Out.println(t"Name?")
-      In.readLine().or(t"")
+      Out.println("Name?")
+      In.readLine().or("")
     Out.println(t"Hello, $name")
     Exit.Ok
 ```
@@ -215,7 +215,7 @@ def configure(): Unit = cli[Notice]:
   execute:
     resident.broadcast(Notice.ConfigChanged)
     resident.bus.each:
-      case Notice.ConfigChanged => Out.println(t"another invocation changed the configuration")
+      case Notice.ConfigChanged => Out.println("another invocation changed the configuration")
     Exit.Ok
 ```
 
@@ -322,11 +322,11 @@ import httpBackends.javaNetHttp
 import strategies.throwUnsafely
 
 def upgrade(): Text raises Upgrade.Error =
-  if !Upgrade.enabled then t"this build cannot be upgraded"
-  else if Upgrade.pending then t"the upgrade will be applied the next time the command is run"
+  if !Upgrade.enabled then "this build cannot be upgraded"
+  else if Upgrade.pending then "the upgrade will be applied the next time the command is run"
   else
     Upgrade.stage(url"https://releases.example.com/myapp.signed".fetch())
-    t"the upgrade will be applied the next time the command is run"
+    "the upgrade will be applied the next time the command is run"
 ```
 
 `Upgrade.enabled` is false in a build with no key, or no application identifier, whose

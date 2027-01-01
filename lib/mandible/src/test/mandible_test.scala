@@ -44,19 +44,19 @@ object Tests extends Suite("bytecode", m"Mandible tests"):
 
   def run(): Unit =
     test(m"Locate a known method on a classfile"):
-      Classfile[StackTrace].let(_.methods.seek(_.name == t"rewrite")).present
+      Classfile[StackTrace].let(_.methods.seek(_.name == "rewrite")).present
     . assert(_ == true)
 
     test(m"Disassemble a known method's bytecode"):
       Classfile[StackTrace]
-      . let(_.methods.seek(_.name == t"rewrite"))
+      . let(_.methods.seek(_.name == "rewrite"))
       . let(_.bytecode)
       . lay(0)(_.instructions.size)
     . assert(_ > 0)
 
     test(m"Bytecode carries declared maxStack and maxLocals"):
       Classfile[StackTrace]
-      . let(_.methods.seek(_.name == t"rewrite"))
+      . let(_.methods.seek(_.name == "rewrite"))
       . let(_.bytecode)
       . lay((-1, -1))(bytecode => (bytecode.maxStack, bytecode.maxLocals))
     . assert((s, l) => s >= 0 && l >= 0)
@@ -66,7 +66,7 @@ object Tests extends Suite("bytecode", m"Mandible tests"):
     . assert(identity)
 
     test(m"An abstract method has no bytecode"):
-      Classfile[Runnable].let(_.methods.seek(_.name == t"run")).let(_.bytecode)
+      Classfile[Runnable].let(_.methods.seek(_.name == "run")).let(_.bytecode)
     . assert(_ == Unset)
 
     test(m"Dup on an empty stack leaves the stack unchanged"):
@@ -74,28 +74,28 @@ object Tests extends Suite("bytecode", m"Mandible tests"):
     . assert(_ == Nil)
 
     test(m"Method descriptor parser handles primitives and references"):
-      Bytecode.Descriptor.parse(t"(Ljava/lang/String;I)V")
+      Bytecode.Descriptor.parse("(Ljava/lang/String;I)V")
     . assert: parsed =>
         parsed.args.size == 2 && parsed.result.absent
 
     test(m"Method descriptor parser handles array types and return"):
-      Bytecode.Descriptor.parse(t"([[Ljava/lang/Object;J)Z")
+      Bytecode.Descriptor.parse("([[Ljava/lang/Object;J)Z")
     . assert: parsed =>
         parsed.args.size == 2 && parsed.result == Bytecode.Frame.Z
 
     test(m"Detect virtual call as effectively static when receiver is a singleton"):
       // Construct: GETSTATIC Play$.MODULE$:LPlay$;  followed by  INVOKEVIRTUAL Play$.doIt()V
-      val moduleFrame = Bytecode.Frame.L(t"Play$$")
+      val moduleFrame = Bytecode.Frame.L("Play$")
       val getstatic =
         Bytecode.Instruction
-          ( Bytecode.Opcode.Getstatic(t"Play$$", t"MODULE$$", t"LPlay$$;"),
+          ( Bytecode.Opcode.Getstatic("Play$", "MODULE$", "LPlay$;"),
             Unset,
             proscenium.List(moduleFrame),
             0 )
 
       val invoke =
         Bytecode.Instruction
-          ( Bytecode.Opcode.Invokevirtual(t"Play$$", t"doIt", t"()V"),
+          ( Bytecode.Opcode.Invokevirtual("Play$", "doIt", "()V"),
             Unset,
             Nil,
             3 )
@@ -104,17 +104,17 @@ object Tests extends Suite("bytecode", m"Mandible tests"):
     . assert(_ == Set(3))
 
     test(m"A virtual call on an opaque receiver is not flagged as static"):
-      val opaqueFrame = Bytecode.Frame.L(t"?")
+      val opaqueFrame = Bytecode.Frame.L("?")
       val getstatic =
         Bytecode.Instruction
-          ( Bytecode.Opcode.Getstatic(t"Stage", t"thing", t"Ljava/lang/Object;"),
+          ( Bytecode.Opcode.Getstatic("Stage", "thing", "Ljava/lang/Object;"),
             Unset,
             proscenium.List(opaqueFrame),
             0 )
 
       val invoke =
         Bytecode.Instruction
-          ( Bytecode.Opcode.Invokevirtual(t"Play$$", t"doIt", t"()V"),
+          ( Bytecode.Opcode.Invokevirtual("Play$", "doIt", "()V"),
             Unset,
             Nil,
             3 )
@@ -123,17 +123,17 @@ object Tests extends Suite("bytecode", m"Mandible tests"):
     . assert(_.nil)
 
     test(m"Linearizer inlines a resolvable static-dispatchable call"):
-      val moduleFrame = Bytecode.Frame.L(t"Play$$")
+      val moduleFrame = Bytecode.Frame.L("Play$")
       val getstatic =
         Bytecode.Instruction
-          ( Bytecode.Opcode.Getstatic(t"Play$$", t"MODULE$$", t"LPlay$$;"),
+          ( Bytecode.Opcode.Getstatic("Play$", "MODULE$", "LPlay$;"),
             Unset,
             proscenium.List(moduleFrame),
             0 )
 
       val invoke =
         Bytecode.Instruction
-          ( Bytecode.Opcode.Invokevirtual(t"Play$$", t"doIt", t"()V"),
+          ( Bytecode.Opcode.Invokevirtual("Play$", "doIt", "()V"),
             Unset,
             Nil,
             3 )
@@ -146,7 +146,7 @@ object Tests extends Suite("bytecode", m"Mandible tests"):
       val callee = Bytecode(Unset, calleeBody, 1, 0)
 
       val resolver: (Text, Text, Text) => Optional[Bytecode] =
-        (o, n, d) => if o == t"Play$$" && n == t"doIt" then callee else Unset
+        (o, n, d) => if o == "Play$" && n == "doIt" then callee else Unset
 
       caller.linearize(resolver, maxDepth = 2).map(_.depth)
     . assert(_ == List(0, 0, 1, 1))

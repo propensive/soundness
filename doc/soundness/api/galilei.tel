@@ -30,10 +30,10 @@ detail
     directory.create[Directory](CreateFlag.Parents)
 
     val file: Path on Linux = directory / "notes.txt"
-    file.write(t"Hello, world")
-    file.read[Text]                          // t"Hello, world"
+    file.write("Hello, world")
+    file.read[Text]                          // "Hello, world"
     file.moveTo(directory / "renamed.txt")
-    directory.children.map(_.name)           // Chain(t"renamed.txt")
+    directory.children.map(_.name)           // Chain("renamed.txt")
     directory.wipe()
     ```
 
@@ -44,7 +44,7 @@ detail
     `Filesystem` instance (name, separator, `.` and `..`), and the `Radical`/`Eradicable`
     pair which read its root — `%` for POSIX, a `Drive` for Windows — from text and back. A
     path is bound to a platform with `on[Linux]`, decoded from text with
-    `t"/tmp/x".as[Path on Linux]`, or written as a literal with `p"/tmp/x"`, which the
+    `"/tmp/x".as[Path on Linux]`, or written as a literal with `p"/tmp/x"`, which the
     compiler checks and types as a `Path on Posix` (or `Path on Windows` by its shape).
 
     **The backend.** Nothing in the public API names a platform API. The primitive operations
@@ -153,10 +153,10 @@ entry .Platform   the common base of the OS platform types, and the home of ever
       import strategies.throwUnsafely
 
       val file: Path on Linux = (% / "tmp" / "platform.txt").on[Linux]
-      file.write(t"one")
+      file.write("one")
       file.read[Text]
       file.open[File](Read & Write): handle ?=>
-        handle.write(Chain(t"two".in[Data]))
+        handle.write(Chain("two".in[Data]))
       ```
   refer galilei.Posix
   refer galilei.Linux
@@ -238,7 +238,7 @@ entry .Platform   the common base of the OS platform types, and the home of ever
 
       val log: Path on Linux = (% / "tmp" / "events.log").on[Linux]
       Eof(log).open(Write): handle ?=>
-        handle.write(Chain(t"another line\n".in[Data]))
+        handle.write(Chain("another line\n".in[Data]))
       ```
 
 entry .Posix   the POSIX platform: `/`-rooted paths whose names may not contain `/` or `:`
@@ -282,7 +282,7 @@ entry .Linux   the Linux platform: POSIX paths with the plain POSIX naming rules
       import strategies.throwUnsafely
 
       val path: Path on Linux = (% / "home" / "user").on[Linux]
-      path.encode   // t"/home/user"
+      path.encode   // "/home/user"
       ```
   refer galilei.Posix
   entry .Rules   no `/`; not `.`, `..` or the empty name
@@ -326,8 +326,8 @@ entry .Windows   the Windows platform: drive-rooted, `\`-separated paths with Wi
       import strategies.throwUnsafely
 
       val path: Path on Windows = (Drive('C') / "Windows" / "System32").on[Windows]
-      path.encode                                   // t"C:\\Windows\\System32"
-      t"D:\\Data\\file.txt".as[Path on Windows]
+      path.encode                                   // "C:\\Windows\\System32"
+      "D:\\Data\\file.txt".as[Path on Windows]
       p"""C:\Windows\notepad.exe"""                 // a Path on Windows, by its shape
       ```
   refer galilei.Drive
@@ -355,7 +355,7 @@ entry .Local   the platform of the running machine, whichever it is
       import systems.javaBaseSystem
 
       val path: Path on Local = p"/tmp/data"
-      val other: Path on Local = t"C:\\Data".as[Path on Local]
+      val other: Path on Local = "C:\\Data".as[Path on Local]
       ```
   entry .Rules   `Windows.Rules & MacOs.Rules`: a name valid on every platform
   entry .nominative   the given which holds local paths to `.Rules`
@@ -746,8 +746,8 @@ entry .filesystemOptions   the policies for the awkward cases, each a given to i
             val dir: Path on Linux = (% / "tmp" / "options").on[Linux]
             val file: Path on Linux = dir / "notes.txt"
             dir.create[Directory](CreateFlag.Parents)
-            file.write(t"draft")
-            file.read[Text]                        // t"draft"
+            file.write("draft")
+            file.read[Text]                        // "draft"
       frame
         label Moving needs an answer for a collision, a missing parent, a symlink and atomicity
         code
@@ -919,7 +919,7 @@ entry .filesystemTraversal   the order a directory tree is walked in, each a giv
             import strategies.throwUnsafely
 
             val root: Path on Linux = (% / "tmp" / "walk").on[Linux]
-            root.descendants.map(_.name).to[List]   // List(t"sub", t"inner.txt", t"top.txt")
+            root.descendants.map(_.name).to[List]   // List("sub", "inner.txt", "top.txt")
       alternative Post-order
         code
             import soundness.*
@@ -929,7 +929,7 @@ entry .filesystemTraversal   the order a directory tree is walked in, each a giv
             import strategies.throwUnsafely
 
             val root: Path on Linux = (% / "tmp" / "walk").on[Linux]
-            root.descendants.map(_.name).to[List]   // List(t"inner.txt", t"sub", t"top.txt")
+            root.descendants.map(_.name).to[List]   // List("inner.txt", "sub", "top.txt")
       ##
       ```
 
@@ -1051,7 +1051,7 @@ entry .descendants   `path.descendants`: every entry beneath a directory, in the
     import strategies.throwUnsafely
 
     val root: Path on Linux = (% / "tmp" / "project").on[Linux]
-    root.descendants.filter(_.name.ends(t".scala")).to[List]
+    root.descendants.filter(_.name.ends(".scala")).to[List]
     ```
 
 entry .glob   `path.glob(pattern)`: the entries beneath a directory which a `Glob` matches
@@ -1073,9 +1073,9 @@ entry .glob   `path.glob(pattern)`: the entries beneath a directory which a `Glo
     import strategies.throwUnsafely
 
     val root: Path on Linux = (% / "tmp" / "project").on[Linux]
-    root.glob(Glob.parse(t"*.jar"))          // the root's own jars
-    root.glob(Glob.parse(t"**/*.jar"))       // every jar at any depth
-    root.glob(Glob.parse(t"lib/[ab]*.jar"))  // jars under lib whose name starts with a or b
+    root.glob(Glob.parse("*.jar"))          // the root's own jars
+    root.glob(Glob.parse("**/*.jar"))       // every jar at any depth
+    root.glob(Glob.parse("lib/[ab]*.jar"))  // jars under lib whose name starts with a or b
     ```
 
 entry .write   `path.write(content)`: replaces the file's whole content, in one direct operation
@@ -1094,8 +1094,8 @@ entry .write   `path.write(content)`: replaces the file's whole content, in one 
     import strategies.throwUnsafely
 
     val file: Path on Linux = (% / "tmp" / "notes.txt").on[Linux]
-    file.write(t"Hello world")
-    file.read[Text]   // t"Hello world"
+    file.write("Hello world")
+    file.read[Text]   // "Hello world"
     ```
 
 entry .expanse   `path.expanse(lambda)`: positional reads of a file within a scope, without mapping it
@@ -1192,10 +1192,10 @@ entry .entry   `path.entry()`: what kind of entry the path names
     val path: Path on Linux = (% / "tmp").on[Linux]
 
     path.entry() match
-      case Directory => t"a directory"
-      case File      => t"a file"
-      case Symlink   => t"a symbolic link"
-      case _         => t"something else"
+      case Directory => "a directory"
+      case File      => "a file"
+      case Symlink   => "a symbolic link"
+      case _         => "something else"
     ```
 
 entry .copyTo   `path.copyTo(destination)`: copies an entry to a path, consulting the policies in scope
@@ -1410,11 +1410,11 @@ entry .attribute   `path.attribute[Data](name)` reads an extended attribute; `pa
 
     file match
       case Ext4(path) =>
-        path.attribute(t"origin", t"soundness".in[Data])
-        path.attribute[Data](t"origin").let(_.utf8)   // t"soundness"
+        path.attribute("origin", "soundness".in[Data])
+        path.attribute[Data]("origin").let(_.utf8)   // "soundness"
       case Apfs(path) =>
-        path.attribute(t"origin", t"soundness".in[Data])
-        path.attribute[Data](t"origin").let(_.utf8)
+        path.attribute("origin", "soundness".in[Data])
+        path.attribute[Data]("origin").let(_.utf8)
       case _ => Unset
     ```
 
@@ -1486,10 +1486,10 @@ entry .File   a regular file, as an entry kind and as the form opened or created
       val path: Path on Linux = (% / "tmp" / "notes.txt").on[Linux]
 
       path.create[File](): handle ?=>
-        handle.write(Chain(t"payload".in[Data]))
+        handle.write(Chain("payload".in[Data]))
 
       path.open[File](Read & Write): handle ?=>
-        handle.write(Chain(t"more".in[Data]))
+        handle.write(Chain("more".in[Data]))
 
       locally:
         import filesystemOptions.dereferenceSymlinks
@@ -1521,7 +1521,7 @@ entry .Directory   a directory, as an entry kind and as the form opened for scop
       val project: Path on Linux = (% / "tmp" / "project").on[Linux]
 
       project.open[Directory](Read & Write): dir ?=>
-        (dir / "greeting.txt").overwrite(t"Hello directory")
+        (dir / "greeting.txt").overwrite("Hello directory")
         (dir / "greeting.txt").contents[Text]
         dir.base.entries.map(_.name)
       ```
@@ -1669,8 +1669,8 @@ entry .Btrfs   the btrfs storage filesystem: an extractor which types a path as 
 
       path match
         case Btrfs(path) => path.subvolume().root.encode
-        case Ext4(path)  => t"ext4, no subvolumes"
-        case _           => t"something else"
+        case Ext4(path)  => "ext4, no subvolumes"
+        case _           => "something else"
       ```
   refer galilei.subvolume
   refer galilei.Ext4
@@ -1749,10 +1749,10 @@ entry .Handle   an open file's endpoints, held for the scope of an `open[File]` 
       val path: Path on Linux = (% / "tmp" / "notes.txt").on[Linux]
 
       path.open[File](Read & Write, OpenFlag.Create): handle ?=>
-        handle.write(Chain(t"Hello".in[Data]))
+        handle.write(Chain("Hello".in[Data]))
 
       path.open[File](): handle ?=>
-        handle.stream.read[Data].utf8   // t"Hello"
+        handle.stream.read[Data].utf8   // "Hello"
       ```
 
       A read or write the file cuts short raises `Truncation.Error`, taken as a tactic at
@@ -1886,10 +1886,10 @@ entry .Creation   the `Creatable` instances behind `path.create[Directory]`, `cr
       val target: Path on Linux = (% / "tmp" / "payload.bin").on[Linux]
 
       target.create[File](CreateFlag.Replace): handle ?=>
-        handle.write(Chain(t"payload".in[Data]))
+        handle.write(Chain("payload".in[Data]))
 
       (% / "tmp" / "inner").on[Linux].create[Directory](): dir ?=>
-        (dir / "inner.txt").overwrite(t"hello")
+        (dir / "inner.txt").overwrite("hello")
       ```
 
       The instances are instantiated by `Platform.fileCreatable`, `directoryCreatable` and
@@ -1958,12 +1958,12 @@ entry .Scratch   the forms for transient working directories and files, created 
       val base: Path on Linux = (% / "tmp").on[Linux]
 
       base.open[Scratch](Read & Write): scratch ?=>
-        (scratch / "work.txt").overwrite(t"data")
+        (scratch / "work.txt").overwrite("data")
         (scratch / "work.txt").contents[Text]
 
       base.open[Scratch.File](Read & Write): file ?=>
-        file.write(Chain(t"data".in[Data]))
-        file.path.read[Text]   // t"data", until the scope ends
+        file.write(Chain("data".in[Data]))
+        file.path.read[Text]   // "data", until the scope ends
       ```
 
       A scratch directory needs no `AccessRegister` arbitration: no other scope can denote
@@ -2016,7 +2016,7 @@ entry .Slice   a byte range of a file, opened as a windowed view and optionally 
       val path: Path on Linux = (% / "tmp" / "records.dat").on[Linux]
 
       Slice(path, 4L, 6L).open[File](Read & Write & Exclusive): window ?=>
-        window.write(2L, t"XY".in[Data])   // 2: stored at offset 6 of the file
+        window.write(2L, "XY".in[Data])   // 2: stored at offset 6 of the file
         window.read(0L, 6)
       ```
 
@@ -2072,10 +2072,10 @@ entry .Subtree   the common upper bound of every `Directory.Handle`'s fresh plan
 
       project.open[Directory](Read & Write): dir ?=>
         val note = dir / "note.txt"
-        note.overwrite(t"hello")
-        note.contents[Text]            // t"hello"
+        note.overwrite("hello")
+        note.contents[Text]            // "hello"
         note.extant()                  // true
-        dir.base.entries.map(_.name)   // Chain(t"note.txt", …)
+        dir.base.entries.map(_.name)   // Chain("note.txt", …)
         note.remove()
       ```
 
@@ -2155,9 +2155,9 @@ entry .Umask   a file-creation mask, as POSIX `umask(2)` defines it, applied to 
       locally:
         given Umask = Umask(0x3f)   // 077: the owner alone
         secret.create[File](): handle ?=>
-          handle.write(Chain(t"payload".in[Data]))
+          handle.write(Chain("payload".in[Data]))
 
-      Umask.parse(t"022").let(_.octal)   // t"022"
+      Umask.parse("022").let(_.octal)   // "022"
       ```
 
       `Umask` is an opaque `Int`; it shows, encodes and decodes as the octal form `umask`
@@ -2217,12 +2217,12 @@ entry .Fdtable   a process's file-descriptor table as paths name it, consulted b
 
       val descriptor: Fdtable.Descriptor = new Fdtable.Descriptor:
         def open[result](flags: List[OpenFlag])(lambda: Handle => result): result =
-          lambda(Handle.whole(() => Chain(t"from the table".in[Data]), _ => ()))
+          lambda(Handle.whole(() => Chain("from the table".in[Data]), _ => ()))
 
-      given table: Fdtable = path => if path == t"/virtual/input" then descriptor else Unset
+      given table: Fdtable = path => if path == "/virtual/input" then descriptor else Unset
 
       virtual.existent()   // true, without any filesystem entry
-      virtual.read[Text]   // t"from the table"
+      virtual.read[Text]   // "from the table"
       ```
   refer galilei.Umask
   refer galilei.Handle
@@ -2269,9 +2269,9 @@ entry .Cas   a content-addressed store: one blob per digest of its bytes, under 
       import strategies.throwUnsafely
 
       val root: Path on Linux = (% / "tmp" / "blobs").on[Linux]
-      val store: Cas in Sha2[256] on (Path on Linux) = Cas[Sha2[256]](root, t".blob")
+      val store: Cas in Sha2[256] on (Path on Linux) = Cas[Sha2[256]](root, ".blob")
 
-      val digest: Digest in Sha2[256] = store() = t"some bytes".in[Data]
+      val digest: Digest in Sha2[256] = store() = "some bytes".in[Data]
       store(digest)                    // the bytes, or Unset
       store.has(digest)                // true
       store.missing(List(digest))      // Nil
@@ -2453,12 +2453,12 @@ entry .Ram   the form for random access to a file's bytes through memory mapping
         ram(2, 3)                         // three bytes from offset 2
 
       file.open[Ram](Read & Write): ram ?=>
-        ram(3L) = t"XYZ".in[Data]
+        ram(3L) = "XYZ".in[Data]
         ram.grow(13L)
-        ram(10L) = t"abc".in[Data]
+        ram(10L) = "abc".in[Data]
 
       file.create[Ram](Ram.Flag.Size(16L)): ram ?=>
-        ram(0L) = t"ABCD".in[Data]
+        ram(0L) = "ABCD".in[Data]
       ```
 
       `path.create[Ram](Ram.Flag.Size(n))` creates a new file of exactly that size, mapped

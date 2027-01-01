@@ -64,128 +64,128 @@ object Benchmarks extends Suite("mathml-bench", m"Archimedes benchmarks"):
   val names: Array[Text]^{} =
     Array
       (
-        t"mi", t"mn", t"mo", t"mtext", t"ms", t"mspace", t"mglyph", t"mrow", t"msqrt",
-        t"mstyle", t"merror", t"mpadded", t"mphantom", t"menclose", t"mfenced", t"mfrac",
-        t"mroot", t"msub", t"msup", t"msubsup", t"munder", t"mover", t"munderover",
-        t"mmultiscripts", t"mprescripts", t"mnone", t"mtable", t"mtr", t"mlabeledtr", t"mtd",
-        t"maligngroup", t"malignmark", t"mstack", t"mlongdiv", t"msgroup", t"msrow",
-        t"mscarries", t"mscarry", t"msline", t"maction", t"semantics", t"annotation",
-        t"annotation-xml" )
+        "mi", "mn", "mo", "mtext", "ms", "mspace", "mglyph", "mrow", "msqrt",
+        "mstyle", "merror", "mpadded", "mphantom", "menclose", "mfenced", "mfrac",
+        "mroot", "msub", "msup", "msubsup", "munder", "mover", "munderover",
+        "mmultiscripts", "mprescripts", "mnone", "mtable", "mtr", "mlabeledtr", "mtd",
+        "maligngroup", "malignmark", "mstack", "mlongdiv", "msgroup", "msrow",
+        "mscarries", "mscarry", "msline", "maction", "semantics", "annotation",
+        "annotation-xml" )
 
   // A hundred elements in the proportions a page of mathematics has them.
   val common: Array[Text]^{} =
     Array
       (
-        t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi",
-        t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi", t"mi",
-        t"mi", t"mi", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo",
-        t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo", t"mo",
-        t"mo", t"mo", t"mn", t"mn", t"mn", t"mn", t"mn", t"mn", t"mn", t"mn", t"mn", t"mn",
-        t"mn", t"mn", t"mn", t"mn", t"mrow", t"mrow", t"mrow", t"mrow", t"mrow", t"mrow",
-        t"mrow", t"mrow", t"mrow", t"mrow", t"mrow", t"mrow", t"mrow", t"mrow", t"msup",
-        t"msup", t"msup", t"msup", t"msup", t"msup", t"mfrac", t"mfrac", t"mfrac", t"mfrac",
-        t"mfrac", t"msub", t"msub", t"msub", t"msub", t"msqrt", t"msqrt", t"msqrt", t"mtext",
-        t"mtext", t"mtd", t"mtr" )
+        "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi",
+        "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi", "mi",
+        "mi", "mi", "mo", "mo", "mo", "mo", "mo", "mo", "mo", "mo", "mo", "mo",
+        "mo", "mo", "mo", "mo", "mo", "mo", "mo", "mo", "mo", "mo", "mo", "mo",
+        "mo", "mo", "mn", "mn", "mn", "mn", "mn", "mn", "mn", "mn", "mn", "mn",
+        "mn", "mn", "mn", "mn", "mrow", "mrow", "mrow", "mrow", "mrow", "mrow",
+        "mrow", "mrow", "mrow", "mrow", "mrow", "mrow", "mrow", "mrow", "msup",
+        "msup", "msup", "msup", "msup", "msup", "mfrac", "mfrac", "mfrac", "mfrac",
+        "mfrac", "msub", "msub", "msub", "msub", "msqrt", "msqrt", "msqrt", "mtext",
+        "mtext", "mtd", "mtr" )
 
   // A fresh text for each subject, equal to a name and never the name itself, so that a
   // comparison of references settles nothing.
   private def subjects(from: Array[Text]^{}): Array[Text]^{} =
     val random = new java.util.Random(2718281828L)
-    Array.tabulate(size) { index => new String(from(random.nextInt(from.length)).s).tt }
+    Array.tabulate(size) { index => new String(from(random.nextInt(from.length))) }
 
   val even: Array[Text]^{} = subjects(names)
   val usual: Array[Text]^{} = subjects(common)
 
   def switched(label: Text): Int = label.switch:
-    case t"mi" => 1
-    case t"mn" => 2
-    case t"mo" => 3
-    case t"mtext" => 4
-    case t"ms" => 5
-    case t"mspace" => 6
-    case t"mglyph" => 7
-    case t"mrow" => 8
-    case t"msqrt" => 9
-    case t"mstyle" => 10
-    case t"merror" => 11
-    case t"mpadded" => 12
-    case t"mphantom" => 13
-    case t"menclose" => 14
-    case t"mfenced" => 15
-    case t"mfrac" => 16
-    case t"mroot" => 17
-    case t"msub" => 18
-    case t"msup" => 19
-    case t"msubsup" => 20
-    case t"munder" => 21
-    case t"mover" => 22
-    case t"munderover" => 23
-    case t"mmultiscripts" => 24
-    case t"mprescripts" => 25
-    case t"mnone" => 26
-    case t"mtable" => 27
-    case t"mtr" => 28
-    case t"mlabeledtr" => 29
-    case t"mtd" => 30
-    case t"maligngroup" => 31
-    case t"malignmark" => 32
-    case t"mstack" => 33
-    case t"mlongdiv" => 34
-    case t"msgroup" => 35
-    case t"msrow" => 36
-    case t"mscarries" => 37
-    case t"mscarry" => 38
-    case t"msline" => 39
-    case t"maction" => 40
-    case t"semantics" => 41
-    case t"annotation" => 42
-    case t"annotation-xml" => 43
+    case "mi" => 1
+    case "mn" => 2
+    case "mo" => 3
+    case "mtext" => 4
+    case "ms" => 5
+    case "mspace" => 6
+    case "mglyph" => 7
+    case "mrow" => 8
+    case "msqrt" => 9
+    case "mstyle" => 10
+    case "merror" => 11
+    case "mpadded" => 12
+    case "mphantom" => 13
+    case "menclose" => 14
+    case "mfenced" => 15
+    case "mfrac" => 16
+    case "mroot" => 17
+    case "msub" => 18
+    case "msup" => 19
+    case "msubsup" => 20
+    case "munder" => 21
+    case "mover" => 22
+    case "munderover" => 23
+    case "mmultiscripts" => 24
+    case "mprescripts" => 25
+    case "mnone" => 26
+    case "mtable" => 27
+    case "mtr" => 28
+    case "mlabeledtr" => 29
+    case "mtd" => 30
+    case "maligngroup" => 31
+    case "malignmark" => 32
+    case "mstack" => 33
+    case "mlongdiv" => 34
+    case "msgroup" => 35
+    case "msrow" => 36
+    case "mscarries" => 37
+    case "mscarry" => 38
+    case "msline" => 39
+    case "maction" => 40
+    case "semantics" => 41
+    case "annotation" => 42
+    case "annotation-xml" => 43
     case _ => 0
 
   def matched(label: Text): Int = label match
-    case t"mi" => 1
-    case t"mn" => 2
-    case t"mo" => 3
-    case t"mtext" => 4
-    case t"ms" => 5
-    case t"mspace" => 6
-    case t"mglyph" => 7
-    case t"mrow" => 8
-    case t"msqrt" => 9
-    case t"mstyle" => 10
-    case t"merror" => 11
-    case t"mpadded" => 12
-    case t"mphantom" => 13
-    case t"menclose" => 14
-    case t"mfenced" => 15
-    case t"mfrac" => 16
-    case t"mroot" => 17
-    case t"msub" => 18
-    case t"msup" => 19
-    case t"msubsup" => 20
-    case t"munder" => 21
-    case t"mover" => 22
-    case t"munderover" => 23
-    case t"mmultiscripts" => 24
-    case t"mprescripts" => 25
-    case t"mnone" => 26
-    case t"mtable" => 27
-    case t"mtr" => 28
-    case t"mlabeledtr" => 29
-    case t"mtd" => 30
-    case t"maligngroup" => 31
-    case t"malignmark" => 32
-    case t"mstack" => 33
-    case t"mlongdiv" => 34
-    case t"msgroup" => 35
-    case t"msrow" => 36
-    case t"mscarries" => 37
-    case t"mscarry" => 38
-    case t"msline" => 39
-    case t"maction" => 40
-    case t"semantics" => 41
-    case t"annotation" => 42
-    case t"annotation-xml" => 43
+    case "mi" => 1
+    case "mn" => 2
+    case "mo" => 3
+    case "mtext" => 4
+    case "ms" => 5
+    case "mspace" => 6
+    case "mglyph" => 7
+    case "mrow" => 8
+    case "msqrt" => 9
+    case "mstyle" => 10
+    case "merror" => 11
+    case "mpadded" => 12
+    case "mphantom" => 13
+    case "menclose" => 14
+    case "mfenced" => 15
+    case "mfrac" => 16
+    case "mroot" => 17
+    case "msub" => 18
+    case "msup" => 19
+    case "msubsup" => 20
+    case "munder" => 21
+    case "mover" => 22
+    case "munderover" => 23
+    case "mmultiscripts" => 24
+    case "mprescripts" => 25
+    case "mnone" => 26
+    case "mtable" => 27
+    case "mtr" => 28
+    case "mlabeledtr" => 29
+    case "mtd" => 30
+    case "maligngroup" => 31
+    case "malignmark" => 32
+    case "mstack" => 33
+    case "mlongdiv" => 34
+    case "msgroup" => 35
+    case "msrow" => 36
+    case "mscarries" => 37
+    case "mscarry" => 38
+    case "msline" => 39
+    case "maction" => 40
+    case "semantics" => 41
+    case "annotation" => 42
+    case "annotation-xml" => 43
     case _ => 0
 
   def evenSwitched(): Int =

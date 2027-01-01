@@ -33,11 +33,10 @@
 package quantitative
 
 import anticipation.*
-import gossamer.*
 
 package temperatureScales:
   given kelvinScale: Temperature.Scale:
-    def suffix: Text = t"K"
+    def suffix: Text = "K"
     def apply(value: Double): Temperature = Temperature(value)
     def reading(value: Temperature): Double = value.kelvin
 

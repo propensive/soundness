@@ -11,7 +11,7 @@ frame
   highlight Text  not optional: the list is known to be populated
     line 2
   code
-      val cast = List(t"Lear", t"Kent", t"Fool")
+      val cast = List("Lear", "Kent", "Fool")
       val lead: Text = cast.head
 frame
   label A list which may be empty
@@ -22,7 +22,7 @@ frame
   label An answer for the empty one
   highlight or  the answer for an empty list
   code
-      def lead(cast: List[Text]): Text = cast.head.or(t"nobody")
+      def lead(cast: List[Text]): Text = cast.head.or("nobody")
 ##
 ```
 

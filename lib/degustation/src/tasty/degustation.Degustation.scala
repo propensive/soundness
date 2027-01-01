@@ -44,6 +44,7 @@ import vacuous.*
 
 import Pickled.*
 import denominative.{nil, size}
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import murmuration.to
 import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
@@ -63,7 +64,7 @@ import rudiments.{Scribe, all, at, collect, each, head, reap, seek, sort}
 // encoding. A construct outside the encoder's vocabulary is a hard error, so vocabulary drift in
 // the toolchain is detected rather than silently absorbed.
 object Degustation:
-  class Unencodable(val construct: Text) extends RuntimeException(construct.s)
+  class Unencodable(val construct: Text) extends RuntimeException(construct)
 
   // Atomizes the `.tasty` files of one module — each named by its classpath-relative path — against
   // the classpath `dependencies`, which must carry everything the files reference, including the
@@ -103,9 +104,9 @@ object Degustation:
       def read(path: Text): Optional[Data] = own.at(path)
 
       def list(directory: Text): List[Text] =
-        paths.filter(_.s.startsWith(if directory == t"" then "" else directory.s + "/"))
-          . map(_.s.substring(if directory == t"" then 0 else directory.s.length + 1).nn.tt)
-          . filter(_.s.indexOf('/') < 0)
+        paths.filter(Primitive.startsWith(_, if directory == "" then "" else directory + "/"))
+          . map(Primitive.substring(_, if directory == "" then 0 else directory.length + 1))
+          . filter(Primitive.indexOf(_, '/') < 0)
 
     val universe = Universe(Universe.Source(module, dependencies))
     (universe, Session(universe))
@@ -128,18 +129,19 @@ object Degustation:
     // sanitizes `<` and `>` to `$` across the whole string (`scala.<:<$` is `scala.$:$$`); a
     // member of a module class carries the sanitized owner. Other qualified names are untouched.
     private def spelled(name: String): String =
-      val cut = name.lastIndexOf("$.") match
-        case -1    => if name.endsWith("$") then name.length else -1
+      val cut = Primitive.lastIndexOf(name, "$.") match
+        case -1    => if Primitive.endsWith(name, "$") then name.length else -1
         case index => index + 1
 
       if cut < 0 then
         name
       else
-        val prefix = name.substring(0, cut).nn.replace('<', '$').nn.replace('>', '$').nn
-        prefix + name.substring(cut).nn
+        val opened = Primitive.replace(Primitive.substring(name, 0, cut), '<', '$')
+        val prefix = Primitive.replace(opened, '>', '$')
+        prefix + Primitive.substring(name, cut)
 
     private def utf8(out: Scribe[Byte], text: String): Unit =
-      val bytes = text.getBytes("UTF-8").nn
+      val bytes = Primitive.getBytes(text, "UTF-8")
       uvarint(out, bytes.length.toLong)
 
       val data = Data.build(bytes.length): array =>
@@ -167,24 +169,24 @@ object Degustation:
 
     // A package as a symbol: the compiler gives every package the signature of a non-method.
     private def packageSymbol(path: Text): Symbol =
-      Symbol(path, path, false, false, t"()", Unset, Unset, isPackage = true)
+      Symbol(path, path, false, false, "()", Unset, Unset, isPackage = true)
 
     private def symbolOf(tree: Tree, scope: Scope): Symbol = tree match
       case Tree.Ident(name, tpe) =>
         try symbolOfType(tpe, name.unsigned.text, scope)
         catch case error: Unencodable =>
-          val detail = Universal.toString(tpe).take(240).nn
+          val detail = Universal.toString(tpe).stdlib.take(240)
           throw Unencodable(t"${error.getMessage.nn} [identifier ${name.text}: $detail]")
 
       case Tree.IdentTpt(name, tpe) => symbolOfType(tpe, name, scope)
-      case Tree.Path(tpe)           => symbolOfType(tpe, t"", scope)
+      case Tree.Path(tpe)           => symbolOfType(tpe, "", scope)
 
       case Tree.Select(name, qualifier) =>
         val prefix = Universe.termType(qualifier)
 
         try select(name, prefix, scope)
         catch case error: Unencodable =>
-          val detail = Universal.toString(prefix).take(900).nn
+          val detail = Universal.toString(prefix).stdlib.take(900)
           throw Unencodable(t"${error.getMessage.nn} [selection ${name.text} on $detail]")
 
       case Tree.SelectTpt(name, qualifier) =>
@@ -231,8 +233,8 @@ object Degustation:
 
     // The method a `throw` applies, which the compiler defines in no file.
     private val throwSymbol: Symbol =
-      val signature = t"(java.lang.Throwable)scala.Nothing"
-      Symbol(t"<special-ops>.throw", t"<special-ops>", false, false, signature, Unset, Unset)
+      val signature = "(java.lang.Throwable)scala.Nothing"
+      Symbol("<special-ops>.throw", "<special-ops>", false, false, signature, Unset, Unset)
 
     // A definition in one of the module's files, by address.
     private def local(address: Int, scope: Scope): Symbol =
@@ -247,12 +249,12 @@ object Degustation:
           case Tree.TypeParam(_, name, _, _)    => name
           case Tree.Param(_, name, _, _)        => name.text
           case Tree.Bind(_, name, _, _, _)      => name
-          case _                                => t"<local>"
+          case _                                => "<local>"
 
       val ownerKey = scope.enclosingClass(address).let(ownerKeyOf(_, scope)).or:
         scope.owners.at(address) match
           case pkg: Text => pkg
-          case _         => t""
+          case _         => ""
 
       val (isType, inline) = tree match
         case Tree.TypeDef(_, _, _, _) | Tree.TypeParam(_, _, _, _) => (true, false)
@@ -266,7 +268,7 @@ object Degustation:
         case _ => (false, false)
 
       val owner = scope.enclosingClass(address).let(classAt(_, scope))
-      val signature = if isType then t"()" else signatureText(tree, scope, owner)
+      val signature = if isType then "()" else signatureText(tree, scope, owner)
       Symbol(fullName, ownerKey, isType, inline, signature, address, scope)
 
     private def classAt(address: Int, scope: Scope): Optional[Universe.ClassInfo] =
@@ -275,7 +277,7 @@ object Degustation:
     // The owner key of the class at `address`: the package for a top-level-definition carrier,
     // the class's full name otherwise.
     private def ownerKeyOf(address: Int, scope: Scope): Text =
-      val name = scope.names.at(address).or(t"")
+      val name = scope.names.at(address).or("")
 
       if isCarrier(name) then
         scope.owners.at(address) match
@@ -291,7 +293,7 @@ object Degustation:
     // A top-level-definition carrier, by its own name: a class nested in one (an opaque type's
     // companion) is not one.
     private def isCarrier(fullName: Text): Boolean =
-      fullName.s.endsWith("$package") || fullName.s.endsWith("$package$")
+      Primitive.endsWith(fullName, "$package") || Primitive.endsWith(fullName, "$package$")
 
     // A term member selected from a prefix: the declaring class, by name and signature. A member
     // of a refinement — a polymorphic function's `apply` — belongs to the refined class, with the
@@ -305,7 +307,7 @@ object Degustation:
           throw Unencodable(t"refined class of $refined")
 
         if universe.termsIn(owner, refined).nil
-        then Symbol(t"<none>", t"", false, false, t"()", Unset, Unset)
+        then Symbol("<none>", "", false, false, "()", Unset, Unset)
         else memberSymbol(owner, name)
 
       case Type.Annotated(underlying, _) => select(name, underlying, scope)
@@ -355,11 +357,11 @@ object Degustation:
 
           universe.classOf(t"$fullName$$") match
             case module: Universe.ClassInfo =>
-              Symbol(fullName, path, false, false, t"()", Unset, Unset)
+              Symbol(fullName, path, false, false, "()", Unset, Unset)
 
             // A Java class named as a term holds its statics.
             case _ if universe.classOf(fullName).lay(false)(_.java) =>
-              Symbol(fullName, path, false, false, t"()", Unset, Unset)
+              Symbol(fullName, path, false, false, "()", Unset, Unset)
 
             case _ =>
               val carried: Optional[(Universe.ClassInfo, Member)] =
@@ -399,9 +401,9 @@ object Degustation:
     private def selectType(name: Text, prefix: Type, scope: Scope): Symbol =
       def typeMember(owner: Universe.ClassInfo, member: Member): Symbol =
         val fullName = qualifiedMember(owner, name)
-        Symbol(fullName, ownerKeyOf(owner), true, false, t"()", Unset, owner.scope)
+        Symbol(fullName, ownerKeyOf(owner), true, false, "()", Unset, owner.scope)
 
-      def noSymbol: Symbol = Symbol(t"<none>", t"", true, false, t"()", Unset, Unset)
+      def noSymbol: Symbol = Symbol("<none>", "", true, false, "()", Unset, Unset)
 
       def general(): Symbol = universe.parts(prefix, scope) match
         // A member of an intersection comes from whichever part has it.
@@ -456,7 +458,7 @@ object Degustation:
     private def selectType0(name: Text, prefix: Type, scope: Scope): Symbol =
       def typeMember(owner: Universe.ClassInfo, member: Member): Symbol =
         val fullName = qualifiedMember(owner, name)
-        Symbol(fullName, ownerKeyOf(owner), true, false, t"()", Unset, owner.scope)
+        Symbol(fullName, ownerKeyOf(owner), true, false, "()", Unset, owner.scope)
 
       universe.owner(prefix, scope) match
         case Resolution.Class(info, _, _) =>
@@ -464,10 +466,10 @@ object Degustation:
           def javaNested: Optional[Symbol] =
             if !info.java then Unset
             else universe.classOf(t"${info.fullName}$$$name").let: nested =>
-              Symbol(nested.fullName, ownerKeyOf(nested), true, false, t"()", Unset, Unset)
+              Symbol(nested.fullName, ownerKeyOf(nested), true, false, "()", Unset, Unset)
 
           def missing: Symbol =
-            val detail = Universal.toString(prefix).take(200).nn
+            val detail = Universal.toString(prefix).stdlib.take(200)
             throw Unencodable(t"no type $name in ${info.fullName} [prefix $detail]")
 
           universe.memberIn(info, name, Set(Kind.Type, Kind.Class))
@@ -480,15 +482,15 @@ object Degustation:
 
           // `scala.AnyRef` is the compiler's own alias of `java.lang.Object`, in no file; a
           // reference to it names the alias.
-          if fullName == t"scala.AnyRef" || fullName == Universe.fromJavaObject ||
+          if fullName == "scala.AnyRef" || fullName == Universe.fromJavaObject ||
             Universe.impureFunction(fullName).present
           then
-            Symbol(fullName, path, true, false, t"()", Unset, Unset)
+            Symbol(fullName, path, true, false, "()", Unset, Unset)
 
           else
             universe.classOf(fullName) match
               case info: Universe.ClassInfo =>
-                Symbol(info.fullName, ownerKeyOf(info), true, false, t"()", Unset, info.scope)
+                Symbol(info.fullName, ownerKeyOf(info), true, false, "()", Unset, info.scope)
 
               case _ =>
                 val carried: Optional[(Universe.ClassInfo, Member)] =
@@ -521,16 +523,17 @@ object Degustation:
 
     private def denylisted(fullName: Text): Boolean =
       val diagnostic = Set(
-        t"scala.deprecated", t"scala.deprecatedInheritance", t"scala.deprecatedOverriding",
-        t"scala.annotation.deprecatedName", t"scala.annotation.implicitNotFound",
-        t"scala.annotation.implicitAmbiguous", t"scala.annotation.migration",
-        t"scala.annotation.nowarn", t"scala.annotation.unused")
+        "scala.deprecated", "scala.deprecatedInheritance", "scala.deprecatedOverriding",
+        "scala.annotation.deprecatedName", "scala.annotation.implicitNotFound",
+        "scala.annotation.implicitAmbiguous", "scala.annotation.migration",
+        "scala.annotation.nowarn", "scala.annotation.unused")
 
       val interop = List(
         "scala.scalajs.js.annotation.", "scala.scalanative.unsafe.",
         "scala.annotation.internal.", "scala.annotation.unchecked.")
 
-      diagnostic.contains(fullName) || interop.exists: prefix => fullName.s.startsWith(prefix)
+      diagnostic.contains(fullName) || interop.exists: prefix =>
+        Primitive.startsWith(fullName, prefix)
 
     // Capture annotations are capture checking's, and no atom holds one: `encodeType` leaves them
     // out wherever they stand, so a type is encoded as it was pickled but for what it captures.
@@ -542,8 +545,8 @@ object Degustation:
     private def retainsLike(annotation: Tree, scope: Scope): Boolean =
       val name = annotationName(annotation, scope)
 
-      name == t"scala.annotation.retains" || name == t"scala.annotation.retainsCap" ||
-        name == t"scala.annotation.retainsByName"
+      name == "scala.annotation.retains" || name == "scala.annotation.retainsCap" ||
+        name == "scala.annotation.retainsByName"
 
     // The compiler's `dealiasKeepAnnotsAndOpaques`: the full expansion of an alias reference or
     // application, through annotations, or `Unset` when there is nothing to expand.
@@ -639,9 +642,9 @@ object Degustation:
       // synthetic member's parameter — is `into[T]` again, by its external name.
       def reveal(tpe: Type): Type = tpe match
         case Type.Annotated(underlying, annotation)
-          if annotationName(annotation, scope) == t"scala.annotation.internal.$$into" =>
-          val conversion = Type.TermRef(Name.Simple(t"Conversion"), Type.TermRefPkg(t"scala"))
-          val into = Type.TypeRef(t"into", conversion)
+          if annotationName(annotation, scope) == "scala.annotation.internal.$into" =>
+          val conversion = Type.TermRef(Name.Simple("Conversion"), Type.TermRefPkg("scala"))
+          val into = Type.TypeRef("into", conversion)
           Type.Applied(into, List(reveal(underlying)))
 
         case Type.Annotated(underlying, annotation) =>
@@ -652,8 +655,8 @@ object Degustation:
 
       val repeated = reveal(declared) match
         case Type.Annotated(Type.Applied(_, arguments), annotation)
-          if annotationName(annotation, scope) == t"scala.annotation.internal.Repeated" =>
-          Type.Applied(Type.TypeRef(t"<repeated>", Type.TermRefPkg(t"scala")), arguments)
+          if annotationName(annotation, scope) == "scala.annotation.internal.Repeated" =>
+          Type.Applied(Type.TypeRef("<repeated>", Type.TermRefPkg("scala")), arguments)
 
         case other => other
 
@@ -663,7 +666,7 @@ object Degustation:
 
       param.modifiers.annotations
         . seek: annotation =>
-            annotationName(annotation.tree, scope) == t"scala.caps.internal$$.consume"
+            annotationName(annotation.tree, scope) == "scala.caps.internal$.consume"
 
         . lay(repeated): consume => annotate(repeated, consume.tree)
 
@@ -680,7 +683,7 @@ object Degustation:
             classOf(apply(List()), aliasScope.or(scope))
 
           case Resolution.Class(info, _, _) => info.fullName
-          case _                            => symbolOfType(head, t"", scope).fullName
+          case _                            => symbolOfType(head, "", scope).fullName
 
       classOf(Universe.annotationType(annotation), scope)
 
@@ -710,7 +713,7 @@ object Degustation:
       // The class's self type with a declared one is `givenSelf & C`
       // (`Universe.ClassInfo.selfType`), an intersection whatever is declared, and an intersection
       // names no symbol.
-      self.lay(symbolOfType(cls, t"", scope).fullName): _ => t"<none>"
+      self.lay(symbolOfType(cls, "", scope).fullName): _ => "<none>"
 
     // Structural type encoding. `binders` tracks enclosing lambda-like binders outermost-last,
     // so parameter references encode as (de Bruijn depth, index) and binder names vanish.
@@ -758,7 +761,7 @@ object Degustation:
 
             case None =>
               tag(out, 'R')
-              utf8(out, spelled(symbolOfType(tpe, t"", scope).fullName.s))
+              utf8(out, spelled(symbolOfType(tpe, "", scope).fullName))
 
         case Type.TypeRefLocal(address, _) =>
           paramOf(address) match
@@ -769,7 +772,7 @@ object Degustation:
 
             case None =>
               tag(out, 'R')
-              utf8(out, spelled(symbolOfType(tpe, t"", scope).fullName.s))
+              utf8(out, spelled(symbolOfType(tpe, "", scope).fullName))
 
         case Type.TermRefDirect(address) =>
           paramOf(address) match
@@ -780,16 +783,16 @@ object Degustation:
 
             case None =>
               tag(out, 'S')
-              utf8(out, spelled(termTypeSymbol(tpe, scope).s))
+              utf8(out, spelled(termTypeSymbol(tpe, scope)))
 
         case Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_) =>
           tag(out, 'R')
-          utf8(out, spelled(symbolOfType(tpe, t"", scope).fullName.s))
+          utf8(out, spelled(symbolOfType(tpe, "", scope).fullName))
 
         case Type.TermRef(_, _) | Type.TermRefIn(_, _, _) | Type.TermRefLocal(_, _)
           | Type.TermRefPkg(_) =>
           tag(out, 'S')
-          utf8(out, spelled(termTypeSymbol(tpe, scope).s))
+          utf8(out, spelled(termTypeSymbol(tpe, scope)))
 
         case Type.Applied(constructor, arguments) =>
           reduceApplication(tpe, scope) match
@@ -823,7 +826,7 @@ object Degustation:
 
           if denylisted(name) || retainsLike(annotation, scope) then recur(underlying) else
             tag(out, '@')
-            utf8(out, name.s)
+            utf8(out, name)
             recur(underlying)
 
         case Type.Literal(constant) =>
@@ -871,7 +874,7 @@ object Degustation:
 
         case Type.This(cls) =>
           tag(out, 'H')
-          utf8(out, spelled(thisSymbol(cls, scope).s))
+          utf8(out, spelled(thisSymbol(cls, scope)))
 
         case Type.Super(thisType, underlying) =>
           tag(out, 'U')
@@ -881,7 +884,7 @@ object Degustation:
         case Type.Refined(parent, name, info) =>
           tag(out, 'F')
           recur(parent)
-          utf8(out, name.s)
+          utf8(out, name)
           recur(info)
 
         case Type.Bounds(low, high, _) =>
@@ -902,7 +905,7 @@ object Degustation:
         case Type.Flexible(underlying) => recur(underlying)
 
         // A term application stands in for a type only while a selection on it is resolved.
-        case Type.AppliedTerms(_, _) => throw Unencodable(t"a term application as a type")
+        case Type.AppliedTerms(_, _) => throw Unencodable("a term application as a type")
 
         case Type.Match(bound, scrutinee, cases) =>
           tag(out, 'X')
@@ -972,8 +975,8 @@ object Degustation:
 
         arguments match
           case List(left, right) =>
-            if name == t"scala.&" then Type.And(left, right)
-            else if name == t"scala.|" then Type.Or(left, right)
+            if name == "scala.&" then Type.And(left, right)
+            else if name == "scala.|" then Type.Or(left, right)
             else expansion
 
           case _ => expansion
@@ -1029,7 +1032,7 @@ object Degustation:
 
     private def compiletimeApplication(body: Optional[Type], scope: Scope): Boolean =
       def compiletime(head: Type): Boolean =
-        Universe.className(head).lay(false)(_.s.startsWith("scala.compiletime.ops."))
+        Universe.className(head).lay(false)(Primitive.startsWith(_, "scala.compiletime.ops."))
 
       body match
         case Type.Lambda(_, _, _, Type.Applied(head, _))      => compiletime(head)
@@ -1066,7 +1069,7 @@ object Degustation:
       def symbol(tpe: Type, scope: Scope): Text = tpe match
         case Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_)
           | Type.TypeRefDirect(_) | Type.TypeRefLocal(_, _) =>
-          symbolOfType(tpe, t"", scope).fullName
+          symbolOfType(tpe, "", scope).fullName
 
         case Type.Applied(constructor, _) =>
           reduceApplication(tpe, scope) match
@@ -1077,7 +1080,7 @@ object Degustation:
                 case Resolution.Class(info, _, _) => info.fullName
                 case _                            => symbol(constructor, scope)
 
-        case Type.And(_, _) | Type.Or(_, _) => t"<none>"
+        case Type.And(_, _) | Type.Or(_, _) => "<none>"
         case Type.Annotated(underlying, _)  => symbol(underlying, scope)
         case Type.Flexible(underlying)      => symbol(underlying, scope)
         case Type.ByName(underlying)        => symbol(underlying, scope)
@@ -1125,14 +1128,14 @@ object Degustation:
       case Constant.NullValue          => "null"
       case Constant.TrueValue          => "true"
       case Constant.FalseValue         => "false"
-      case Constant.ByteValue(value)   => value.tt.s
-      case Constant.ShortValue(value)  => value.tt.s
-      case Constant.IntValue(value)    => value.tt.s
-      case Constant.LongValue(value)   => value.tt.s + "L"
-      case Constant.FloatValue(value)  => Text(value).s + "f"
-      case Constant.DoubleValue(value) => Text(value).s + "d"
+      case Constant.ByteValue(value)   => value.tt
+      case Constant.ShortValue(value)  => value.tt
+      case Constant.IntValue(value)    => value.tt
+      case Constant.LongValue(value)   => value.tt + "L"
+      case Constant.FloatValue(value)  => Text(value) + "f"
+      case Constant.DoubleValue(value) => Text(value) + "d"
       case Constant.CharValue(value)   => escapedChar(value)
-      case Constant.StringValue(value) => escapedString(value.s)
+      case Constant.StringValue(value) => escapedString(value)
       case Constant.ClassValue(_)      => "classOf"
 
     private def requiresFormat(char: Char): Boolean = char match
@@ -1151,24 +1154,24 @@ object Degustation:
         case '"'                       => "\\\""
         case '\''                      => "\\'"
         case '\\'                      => "\\\\"
-        case _ if requiresFormat(char) => "\\u%04x".format(char.toInt)
-        case _                         => char.tt.s
+        case _ if requiresFormat(char) => "\\u%04x".stdlib.format(char.toInt)
+        case _                         => char.tt
 
-      builder.append(replacement.tt)
+      builder.append(replacement)
 
     private def escapedChar(char: Char): String =
       val builder = TextBuilder()
       builder.append('\'')
       escaped(builder, char)
       builder.append('\'')
-      builder().s
+      builder()
 
     private def escapedString(text: String): String =
       val builder = TextBuilder()
       builder.append('"')
       text.foreach(escaped(builder, _))
       builder.append('"')
-      builder().s
+      builder()
 
     // --- flags and keys -----------------------------------------------------------------------
 
@@ -1211,7 +1214,7 @@ object Degustation:
       case Tree.ValDef(_, _, _, rhs, modifiers) => rhs.absent && !modifiers.has(Flag.ParamSetter)
 
       case Tree.DefDef(_, name, _, _, rhs, modifiers) =>
-        rhs.absent && name.text != t"<init>" && !modifiers.has(Flag.ParamSetter)
+        rhs.absent && name.text != "<init>" && !modifiers.has(Flag.ParamSetter)
 
       case Tree.TypeDef(_, _, rhs, modifiers) =>
         // An opaque type is abstract to everything outside its scope, the TASTy's readers
@@ -1235,7 +1238,7 @@ object Degustation:
       case Tree.TypeDef(_, name, _, _)      => name
       case Tree.TypeParam(_, name, _, _)    => name
       case Tree.Param(_, name, _, _)        => name.text
-      case _                                => t""
+      case _                                => ""
 
     private def addressOf(tree: Tree): Int = tree match
       case Tree.ValDef(address, _, _, _, _)    => address
@@ -1255,7 +1258,7 @@ object Degustation:
       t"$target${erasure.signature(tree, scope, owner)}"
 
     private def targeted(target: Optional[Text], name: Text): Text =
-      target.lay(t""): target => if target == name then t"" else t"[$target]"
+      target.lay(""): target => if target == name then "" else t"[$target]"
 
     // The erased signature a method's atom has as a field: a method's alone.
     private def signatureOf(tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo])
@@ -1268,7 +1271,7 @@ object Degustation:
     private def keyOf(ownerKey: Text, tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo])
     :   String =
 
-      s"${spelled(ownerKey.s)}.${nameOf(tree)}${signatureText(tree, scope, owner)}"
+      s"${spelled(ownerKey)}.${nameOf(tree)}${signatureText(tree, scope, owner)}"
 
     private def excluded(tree: Tree): Boolean =
       val modifiers = modifiersOf(tree)
@@ -1292,8 +1295,8 @@ object Degustation:
 
       if atoms(_.defines(key)) then throw Unencodable(t"duplicate key $key")
 
-      val listed = references.map: reference => ScalaReference.Own(reference.tt)
-      val atom = ScalaAtom(key.tt, replaceable, data, listed, signature)
+      val listed = references.map: reference => ScalaReference.Own(reference)
+      val atom = ScalaAtom(key, replaceable, data, listed, signature)
       atoms(_(key) = atom)
 
     // --- members ------------------------------------------------------------------------------
@@ -1319,30 +1322,30 @@ object Degustation:
         case Type.Opaque(_, bounds)             => bounds
 
         case Type.Abstraction(params, names, bounds, Type.Opaque(_, Type.Bounds(_, high, _))) =>
-          val any = Type.TypeRef(t"Any", Type.TermRefPkg(t"scala"))
+          val any = Type.TypeRef("Any", Type.TermRefPkg("scala"))
 
-          Type.Bounds(Type.TypeRef(t"Nothing", Type.TermRefPkg(t"scala")),
+          Type.Bounds(Type.TypeRef("Nothing", Type.TermRefPkg("scala")),
               Type.Abstraction(params, names, bounds, high.or(any)), List())
 
         case Type.Abstraction(params, names, bounds, _) if modifiers.has(Flag.Opaque) =>
-          val any = Type.TypeRef(t"Any", Type.TermRefPkg(t"scala"))
+          val any = Type.TypeRef("Any", Type.TermRefPkg("scala"))
 
-          Type.Bounds(Type.TypeRef(t"Nothing", Type.TermRefPkg(t"scala")),
+          Type.Bounds(Type.TypeRef("Nothing", Type.TermRefPkg("scala")),
               Type.Abstraction(params, names, bounds, any), List())
 
         case _ if modifiers.has(Flag.Opaque) => unbounded
         case alias                           => Type.Bounds(alias, alias, List())
 
-      case _                              => throw Unencodable(t"info of a non-member")
+      case _                              => throw Unencodable("info of a non-member")
 
     private val unbounded: Type =
-      Type.Bounds(Type.TypeRef(t"Nothing", Type.TermRefPkg(t"scala")),
-          Type.TypeRef(t"Any", Type.TermRefPkg(t"scala")), List())
+      Type.Bounds(Type.TypeRef("Nothing", Type.TermRefPkg("scala")),
+          Type.TypeRef("Any", Type.TermRefPkg("scala")), List())
 
     // A constructor's clauses as the compiler normalizes them: an empty clause is prepended
     // before a leading `implicit` clause, and appended after clauses that are all `using`.
     private def normalizedClauses(tree: Tree): List[List[Tree]] = tree match
-      case Tree.DefDef(_, name, clauses, _, _, _) if name.text == t"<init>" =>
+      case Tree.DefDef(_, name, clauses, _, _, _) if name.text == "<init>" =>
         def isTypeClause(clause: List[Tree]): Boolean = clause.head match
           case Tree.TypeParam(_, _, _, _) => true
           case _                          => false
@@ -1390,7 +1393,7 @@ object Degustation:
         // default getters, which are ordinary (synthetic) members.
         normalizedClauses(tree).each: clause =>
           uvarint(out, clause.size.toLong)
-          clause.each: param => utf8(out, nameOf(param).s)
+          clause.each: param => utf8(out, nameOf(param))
 
         encodeInfo(out, tree, scope)
         annotations(out, modifiers, scope)
@@ -1545,7 +1548,8 @@ object Degustation:
                 def module(cls: Type): Boolean = cls match
                   case Type.TypeRefDirect(address)   => moduleAt(address, declared)
                   case Type.TypeRefLocal(address, _) => moduleAt(address, declared)
-                  case other => Universe.className(other).lay(false)(_.s.endsWith("$"))
+                  case other =>
+                    Universe.className(other).lay(false)(Primitive.endsWith(_, "$"))
 
                 def seen(tpe: Type): Type = tpe match
                   case Type.This(cls) if !module(cls) => Type.Foreign(home.path, prefix)
@@ -1621,8 +1625,8 @@ object Degustation:
         // its singleton type.
         def resultType: Type =
           val plain =
-            if name.text == t"<init>" then
-              val cls = scope.enclosingClass(address).or(throw Unencodable(t"constructor's class"))
+            if name.text == "<init>" then
+              val cls = scope.enclosingClass(address).or(throw Unencodable("constructor's class"))
 
               val typeParams: List[Type] = clauses.head.lay(Nil): clause =>
                 clause.sweep:
@@ -1637,7 +1641,7 @@ object Degustation:
           // A given method's tracked parameters would refine its result too, but only when the
           // reader has the modularity feature enabled, which the atomizer's compiler never did.
           val tracked: List[(Text, Int)] =
-            if name.text != t"<init>" then Nil
+            if name.text != "<init>" then Nil
             else clauses.bind(identity(_)).sweep:
               case Tree.Param(address, paramName, _, modifiers) if modifiers.has(Flag.Tracked) =>
                 (paramName.text, address)
@@ -1676,23 +1680,24 @@ object Degustation:
         def localIndex(address: Int): Int = locals.establish(address)(locals.size)
 
         def reference(symbol: Symbol): Unit =
-          if symbol.isPackage || symbol.fullName == t"<none>" then ()
-          else if symbol.isType then references += spelled(symbol.fullName.s)
+          if symbol.isPackage || symbol.fullName == "<none>" then ()
+          else if symbol.isType then references += spelled(symbol.fullName)
           else
             // The symbol's own name is what follows its owner's key, which is not the last dotted
             // segment when the symbol is a carrier of a dotted file name.
-            val full = symbol.fullName.s
-            val prefix = symbol.ownerKey.s + "."
+            val full = symbol.fullName
+            val prefix = symbol.ownerKey + "."
 
             val simple =
-              if isCarrier(symbol.fullName) && symbol.ownerKey.s.nonEmpty && full.startsWith(prefix)
-              then full.substring(prefix.length).nn
-              else full.substring(full.lastIndexOf('.') + 1).nn
+              if isCarrier(symbol.fullName) && !Primitive.isEmpty(symbol.ownerKey) &&
+                Primitive.startsWith(full, prefix)
+              then Primitive.substring(full, prefix.length)
+              else Primitive.substring(full, Primitive.lastIndexOf(full, '.') + 1)
 
             // A reference is keyed as the atom it refers to is: a constructor's default getter by
             // its member name, not by its `fullName` spelling.
-            val keyed = simple.replace("<init>$default$", "$lessinit$greater$default$").nn
-            val key = s"${spelled(symbol.ownerKey.s)}.$keyed${symbol.signature}"
+            val keyed = Primitive.replace(simple, "<init>$default$", "$lessinit$greater$default$")
+            val key = s"${spelled(symbol.ownerKey)}.$keyed${symbol.signature}"
             references += key
 
             // Closure through nested inlining: using an inline member copies its body too.
@@ -1706,7 +1711,7 @@ object Degustation:
 
             case _ =>
               tag(out, 'g')
-              utf8(out, spelled(symbol.fullName.s) + symbol.signature.s)
+              utf8(out, spelled(symbol.fullName) + symbol.signature)
               reference(symbol)
 
         def encodeTypeHere(tpe: Type): Unit = encodeType(out, tpe, Nil, scope)
@@ -1724,7 +1729,7 @@ object Degustation:
 
           // A wildcard pattern is an identifier to the compiler's reflection, whose symbol is
           // whatever its type names — a term, or the type it is ascribed — or none at all.
-          case Tree.Ident(wildcard, tpe) if wildcard.unsigned.text == t"_" =>
+          case Tree.Ident(wildcard, tpe) if wildcard.unsigned.text == "_" =>
             tag(out, 'x')
 
             // Only a named type (or a `this`) has a denotation to take a symbol from; the
@@ -1747,7 +1752,7 @@ object Degustation:
             val symbol =
               if !named then Unset
               else
-                try symbolOfType(stripped, t"_", scope)
+                try symbolOfType(stripped, "_", scope)
                 catch case _: Unencodable => Unset
 
             symbol.lay({ tag(out, 'g'); utf8(out, "<none>()") })(name(_))
@@ -1880,7 +1885,7 @@ object Degustation:
 
           case Tree.NamedArg(argName, argument) =>
             tag(out, '$')
-            utf8(out, argName.s)
+            utf8(out, argName)
             term(argument)
 
           case Tree.ValDef(address, _, tpt, rhs, _) =>
@@ -1908,14 +1913,14 @@ object Degustation:
           // primary constructor apart from the body, and counts the class's parameters in it.
           case Tree.TypeDef(address, _, template: Tree.Template, _) =>
             tag(out, 'c')
-            utf8(out, spelled(local(address, scope).fullName.s))
+            utf8(out, spelled(local(address, scope).fullName))
 
             def primary(tree: Tree): Boolean = tree match
-              case Tree.DefDef(_, name, _, _, _, _) => name.text == t"<init>"
+              case Tree.DefDef(_, name, _, _, _, _) => name.text == "<init>"
               case _                                => false
 
             val constructor = template.body.seek(primary).or:
-              throw Unencodable(t"a local class without a constructor")
+              throw Unencodable("a local class without a constructor")
 
             term(constructor)
             uvarint(out, template.parents.size.toLong)
@@ -1937,12 +1942,12 @@ object Degustation:
 
           case Tree.TypeDef(address, _, _, _) =>
             tag(out, 't')
-            utf8(out, spelled(local(address, scope).fullName.s))
+            utf8(out, spelled(local(address, scope).fullName))
             encodeTypeHere(infoOf(tree))
 
           case Tree.TypeParam(address, _, _, _) =>
             tag(out, 't')
-            utf8(out, spelled(local(address, scope).fullName.s))
+            utf8(out, spelled(local(address, scope).fullName))
             encodeTypeHere(infoOf(tree))
 
           // A class parameter is a value of the class's body to the compiler.
@@ -1954,7 +1959,7 @@ object Degustation:
 
           case Tree.QualifiedThis(qualifier) =>
             tag(out, 'z')
-            utf8(out, spelled(symbolOf(qualifier, scope).fullName.s))
+            utf8(out, spelled(symbolOf(qualifier, scope).fullName))
 
           case Tree.Elided(tpe) =>
             tag(out, 'T')
@@ -1964,10 +1969,10 @@ object Degustation:
           // quotation runtime's `quote`/`splice` to its body, with the quoted type as type
           // argument; this encoding keeps that shape.
           case Tree.Quote(body, tpe) =>
-            quotation(t"quote", tpe, body)
+            quotation("quote", tpe, body)
 
           case Tree.Splice(expression, tpe) =>
-            quotation(t"splice", tpe, expression)
+            quotation("splice", tpe, expression)
 
           case Tree.SplicePattern(pattern, tpe, typeArguments, arguments) =>
             tag(out, 'Y')
@@ -2012,7 +2017,7 @@ object Degustation:
           tag(out, 'a')
           tag(out, 'y')
           tag(out, 'x')
-          val runtime = Type.TermRef(Name.Simple(t"Expr"), Type.TermRefPkg(t"scala.quoted.runtime"))
+          val runtime = Type.TermRef(Name.Simple("Expr"), Type.TermRefPkg("scala.quoted.runtime"))
           name(select(Name.Simple(method), runtime, scope))
           uvarint(out, 1L)
           encodeTypeHere(tpe)
@@ -2027,10 +2032,10 @@ object Degustation:
 
           case Type.This(cls) =>
             tag(out, 'z')
-            utf8(out, spelled(symbolOfType(cls, t"", scope).fullName.s))
+            utf8(out, spelled(symbolOfType(cls, "", scope).fullName))
 
           case Type.TermRef(_, prefix) =>
-            val symbol = symbolOfType(tpe, t"", scope)
+            val symbol = symbolOfType(tpe, "", scope)
 
             if isStatic(symbol) || elidable(prefix, symbol) then
               tag(out, 'x')
@@ -2042,7 +2047,7 @@ object Degustation:
               name(symbol)
 
           case Type.TermRefIn(_, prefix, _) =>
-            val symbol = symbolOfType(tpe, t"", scope)
+            val symbol = symbolOfType(tpe, "", scope)
 
             if isStatic(symbol) || elidable(prefix, symbol) then
               tag(out, 'x')
@@ -2055,10 +2060,10 @@ object Degustation:
 
           case Type.TermRefDirect(_) | Type.TermRefPkg(_) =>
             tag(out, 'x')
-            name(symbolOfType(tpe, t"", scope))
+            name(symbolOfType(tpe, "", scope))
 
           case Type.TermRefLocal(_, prefix) =>
-            val symbol = symbolOfType(tpe, t"", scope)
+            val symbol = symbolOfType(tpe, "", scope)
 
             val local = isWithin(symbol, definitionAddress, scope)
 
@@ -2085,7 +2090,8 @@ object Degustation:
         def elidable(prefix: Type, symbol: Symbol): Boolean = prefix match
           case Type.This(cls) =>
             universe.classOf(cls, scope).lay(false): info =>
-              val member = symbol.fullName.s.substring(symbol.fullName.s.lastIndexOf('.') + 1).nn.tt
+              val dot = Primitive.lastIndexOf(symbol.fullName, '.')
+              val member = Primitive.substring(symbol.fullName, dot + 1)
 
               val accessor = info.members.exists: m =>
                 m.name == member && m.flags.contains(Flag.ParamAccessor)
@@ -2097,7 +2103,7 @@ object Degustation:
           case Type.TermRef(_, _) | Type.TermRefIn(_, _, _) | Type.TermRefLocal(_, _)
             | Type.TermRefDirect(_) =>
             val module =
-              try symbolOfType(prefix, t"", scope).fullName catch case _: Unencodable => t""
+              try symbolOfType(prefix, "", scope).fullName catch case _: Unencodable => ""
 
             universe.classOf(t"$module$$").lay(false)(isStaticOwner)
 
@@ -2105,14 +2111,16 @@ object Degustation:
 
         def isStaticOwner(info: Universe.ClassInfo): Boolean =
           info.isObject && {
-            val full = info.fullName.s
-            val index = full.lastIndexOf('.')
-            index < 0 || universe.classOf(full.substring(0, index).nn.tt).lay(true)(isStaticOwner)
+            val full = info.fullName
+            val index = Primitive.lastIndexOf(full, '.')
+
+            index < 0 ||
+              universe.classOf(Primitive.substring(full, 0, index)).lay(true)(isStaticOwner)
 
           }
 
         def isStatic(symbol: Symbol): Boolean =
-          symbol.ownerKey == t"" || symbol.ownerKey.s.indexOf('.') < 0 ||
+          symbol.ownerKey == "" || Primitive.indexOf(symbol.ownerKey, '.') < 0 ||
             universe.classOf(symbol.ownerKey).lay(true)(_.isObject) ||
             universe.classOf(t"${symbol.ownerKey}$$").present &&
             universe.classOf(symbol.ownerKey).absent
@@ -2137,7 +2145,7 @@ object Degustation:
             case Tree.Ident(name, _)       => spuriousName(name.unsigned.text) && parameterless
             case _                         => false
 
-        def spuriousName(name: Text): Boolean = name == t"toString" || name == t"hashCode"
+        def spuriousName(name: Text): Boolean = name == "toString" || name == "hashCode"
 
         tree match
           case Tree.DefDef(_, _, clauses, _, rhs, _) =>
@@ -2163,13 +2171,13 @@ object Degustation:
         encodeType(out, infoOf(tree), Nil, scope)
         annotations(out, modifiers, scope)
 
-      record(s"${spelled(ownerKey.s)}.${nameOf(tree)}", replaceable = false, encoded)
+      record(s"${spelled(ownerKey)}.${nameOf(tree)}", replaceable = false, encoded)
 
     private def annotations(out: Scribe[Byte], modifiers: Modifiers, scope: Scope): Unit =
       val listed: List[Text] = modifiers.annotations.map: annotation =>
         annotationName(annotation.tree, scope)
 
-      val names: List[String] = listed.filter(!denylisted(_)).map(_.s).sort
+      val names: List[String] = listed.filter(!denylisted(_)).sort
 
       uvarint(out, names.size.toLong)
       names.each: name => utf8(out, name)
@@ -2177,7 +2185,7 @@ object Degustation:
     // --- templates ----------------------------------------------------------------------------
     private def classAtoms(tree: Tree.TypeDef, template: Tree.Template, scope: Scope): Unit =
       if !excluded(tree) then
-        val fullName = scope.names.at(tree.address).or(throw Unencodable(t"unnamed class"))
+        val fullName = scope.names.at(tree.address).or(throw Unencodable("unnamed class"))
         val isCarrier = this.isCarrier(tree.name)
         val ownerKey = ownerKeyOf(tree.address, scope)
         val info = universe.classOf(fullName)
@@ -2301,8 +2309,8 @@ object Degustation:
           val listed: List[String] = modifiers.annotations.bind: annotation =>
             Universe.annotationType(annotation.tree) match
               case Type.Applied(constructor, child :: Nil)
-                if Universe.className(constructor).or(t"") == t"scala.annotation.internal.Child" =>
-                List(symbolOfType(child, t"", scope).fullName.s)
+                if Universe.className(constructor).or("") == "scala.annotation.internal.Child" =>
+                List(symbolOfType(child, "", scope).fullName)
 
               case _ => Nil
 
@@ -2316,7 +2324,7 @@ object Degustation:
 
         annotations(out, modifiers, scope)
 
-      record(spelled(fullName.s), replaceable = false, encoded)
+      record(spelled(fullName), replaceable = false, encoded)
 
     // A constructor call's type carries a refinement for each tracked parameter of the
     // constructor (`effectiveResultType`), binding it to the argument passed.
@@ -2331,14 +2339,14 @@ object Degustation:
       val (head, argumentClauses) = unwind(call, Nil)
 
       val tracked: List[(Text, Type)] = head match
-        case Tree.SelectIn(name, Tree.New(_), owner) if name.unsigned.text == t"<init>" =>
+        case Tree.SelectIn(name, Tree.New(_), owner) if name.unsigned.text == "<init>" =>
           universe.classOf(owner, scope).lay(Nil): info =>
             val constructors: List[Tree.DefDef] =
               info.scope.let(_.definition(info.address)).lay(Nil):
                 case Tree.TypeDef(_, _, Tree.Template(_, _, _, _, body), _) =>
                   body.sweep:
                     case constructor @ Tree.DefDef(_, name, _, _, _, _)
-                      if name.text == t"<init>" =>
+                      if name.text == "<init>" =>
                       constructor
 
                 case _ => Nil
@@ -2393,7 +2401,7 @@ object Degustation:
       def inClass(tree: Tree.TypeDef, template: Tree.Template, outer: Optional[Text])
       :   List[ScalaMethod] =
 
-        val fullName = scope.names.at(tree.address).or(throw Unencodable(t"unnamed class"))
+        val fullName = scope.names.at(tree.address).or(throw Unencodable("unnamed class"))
         val ownerKey = ownerKeyOf(tree.address, scope)
         val info = universe.classOf(fullName)
         val binary = info.let(universe.binaryName(_)).or(fullName)
@@ -2401,26 +2409,26 @@ object Degustation:
         // An inline method which implements another is compiled after all, from the copy of
         // its body the compiler keeps beside it under this name.
         val retained: List[Text] = template.body.sweep:
-          case Tree.DefDef(_, name, _, _, _, _) if name.text.s.endsWith("$retainedBody") =>
-            name.text.s.stripSuffix("$retainedBody").nn.tt
+          case Tree.DefDef(_, name, _, _, _, _) if Primitive.endsWith(name.text, "$retainedBody") =>
+            name.text.stdlib.stripSuffix("$retainedBody")
         val isTrait = tree.modifiers.has(Flag.Trait)
         val static = outer.absent && tree.modifiers.has(Flag.Object)
         val within: Optional[Text] = if static then Unset else binary
 
         def instantiated(descriptor: Text): Text = outer.lay(descriptor): outer =>
-          t"(L${outer.s.replace('.', '/').nn};${descriptor.s.substring(1).nn}"
+          t"(L${Primitive.replace(outer, '.', '/')};${Primitive.substring(descriptor, 1)}"
 
         template.body.bind:
           case nested @ Tree.TypeDef(_, _, inner: Tree.Template, _) =>
             inClass(nested, inner, within)
 
           case method @ Tree.DefDef(_, name, _, _, _, modifiers) =>
-            val constructor = name.text == t"<init>"
+            val constructor = name.text == "<init>"
 
             val kept = modifiers.has(Flag.Inline) && !modifiers.has(Flag.Macro)
               && retained.has(name.text)
 
-            val copy = name.text.s.endsWith("$retainedBody")
+            val copy = Primitive.endsWith(name.text, "$retainedBody")
 
             if copy || !(compiled(modifiers) || kept) || constructor && isTrait then Nil else
               // A method is compiled under its `@targetName`, if it has one.
@@ -2435,7 +2443,7 @@ object Degustation:
                   ( binary,
                     compiledName,
                     if constructor then instantiated(descriptor) else descriptor,
-                    keyOf(ownerKey, method, scope, info).tt,
+                    keyOf(ownerKey, method, scope, info),
                     signatureText(method, scope, info) )
 
           case _ => Nil
@@ -2455,7 +2463,7 @@ object Degustation:
     def result: List[ScalaAtom] =
       atoms(_.values).map: atom =>
         val classified = atom.references.map:
-          case ScalaReference.Own(key) if !atoms(_.defines(key.s)) => ScalaReference.Foreign(key)
-          case reference                                           => reference
+          case ScalaReference.Own(key) if !atoms(_.defines(key)) => ScalaReference.Foreign(key)
+          case reference                                         => reference
 
         atom.copy(references = classified)

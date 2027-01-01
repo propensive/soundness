@@ -15,8 +15,8 @@ frame
       def burn(library: Text)(using erased effectful: Effectful): Unit = ()
 
       def prospero(args: List[Text]): Unit = application(args):
-        val library = Flag[Text](t"library").require()
-        burn(t"books")
+        val library = Flag[Text]("library").require()
+        burn("books")
         execute(Exit.Ok)
 frame
   label The effect inside `execute`, which runs only on a real invocation
@@ -27,7 +27,7 @@ frame
       def burn(library: Text)(using erased effectful: Effectful): Unit = ()
 
       def prospero(args: List[Text]): Unit = application(args):
-        val library = Flag[Text](t"library").require()
+        val library = Flag[Text]("library").require()
 
         execute:
           burn(library())

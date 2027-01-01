@@ -51,7 +51,7 @@ extension (text: Text)
   def bind(lambda: Char => Text): Text =
     val builder: TextBuilder^ = TextBuilder()
 
-    text.s.toCharArray.nn.foreach: char => builder.append(lambda(char))
+    Primitive.toCharArray(text).foreach: char => builder.append(lambda(char))
 
     builder()
 

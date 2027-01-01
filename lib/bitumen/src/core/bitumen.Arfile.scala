@@ -98,13 +98,13 @@ object Arfile:
           Ar.Header.verifyTerminator(header)
 
           val rawName = Ar.Header.decodeName(header.name)
-          val size = Ar.Header.decodeDecimal(header.size, t"size")
-          val mtime = Ar.Header.decodeDecimal(header.mtime, t"mtime")
-          val user = UnixUser(Ar.Header.decodeDecimal(header.uid, t"uid").toInt)
-          val group = UnixGroup(Ar.Header.decodeDecimal(header.gid, t"gid").toInt)
-          val mode = Ar.Header.decodeOctal(header.mode, t"mode").toInt
+          val size = Ar.Header.decodeDecimal(header.size, "size")
+          val mtime = Ar.Header.decodeDecimal(header.mtime, "mtime")
+          val user = UnixUser(Ar.Header.decodeDecimal(header.uid, "uid").toInt)
+          val group = UnixGroup(Ar.Header.decodeDecimal(header.gid, "gid").toInt)
+          val mode = Ar.Header.decodeOctal(header.mode, "mode").toInt
 
-          if rawName == t"//" then
+          if rawName == "//" then
             // Every later long name resolves against this member, so it is read here rather than
             // lent to the consumer, who might never force it.
             val table = takeWhole(size)
@@ -127,15 +127,15 @@ object Arfile:
       // trailing spaces. BSD's `#1/<length>` form, which puts the name in the payload, does not
       // occur in Debian archives.
       private def resolveName(raw: Text): Text =
-        val text: String = raw.s
+        val text: String = raw
 
         // `/`, `//` and the 64-bit symbol table `/SYM64/` name themselves; everything else
         // beginning with a slash is an offset into the name table.
         if text == "/" || text == "//" || text == "/SYM64/" then raw
-        else if text.startsWith("#1/")
+        else if Primitive.startsWith(text, "#1/")
         then abort(Ar.Error(Ar.Error.Reason.UnsupportedNameFormat(raw)))
-        else if text.startsWith("/") then longName(raw, text.substring(1).nn)
-        else if text.endsWith("/") then text.substring(0, text.length - 1).nn.tt
+        else if Primitive.startsWith(text, "/") then longName(raw, Primitive.substring(text, 1))
+        else if Primitive.endsWith(text, "/") then Primitive.substring(text, 0, text.length - 1)
         else raw
 
       private def longName(raw: Text, reference: String): Text =
@@ -143,7 +143,7 @@ object Arfile:
           nameTable.lay(abort(Ar.Error(Ar.Error.Reason.BadLongNameRef(raw))))(identity)
 
         val offset: Int =
-          Numerals.int(reference.tt)(abort(Ar.Error(Ar.Error.Reason.BadLongNameRef(raw))))
+          Numerals.int(reference)(abort(Ar.Error(Ar.Error.Reason.BadLongNameRef(raw))))
 
         if offset < 0 || offset >= table.length
         then abort(Ar.Error(Ar.Error.Reason.BadLongNameRef(raw)))

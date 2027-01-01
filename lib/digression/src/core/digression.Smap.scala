@@ -86,26 +86,26 @@ object Smap:
 
   // A number, or `Unset` for anything else: the parser's only failure mode for a field.
   private def number(text: String): Optional[Int] =
-    Numerals.int(text.tt)(Unset)
+    Numerals.int(text)(Unset)
 
   // An `*L` line: `InputStartLine[#FileId][,RepeatCount]:OutputStartLine[,OutputLineIncrement]`,
   // where an omitted file id inherits the previous entry's.
   private def entry(line: String, lastFile: Int): Optional[Entry] =
-    val colon = line.indexOf(':')
+    val colon = Primitive.indexOf(line, ':')
 
     if colon < 0 then Unset else
-      val left = line.substring(0, colon).nn
-      val right = line.substring(colon + 1).nn
+      val left = Primitive.substring(line, 0, colon)
+      val right = Primitive.substring(line, colon + 1)
 
       def split(text: String, char: Char, absent: String): (String, String) =
-        text.indexOf(char.toInt) match
+        Primitive.indexOf(text, char.toInt) match
           case -1    => (text, absent)
-          case index => (text.substring(0, index).nn, text.substring(index + 1).nn)
+          case index => (Primitive.substring(text, 0, index), Primitive.substring(text, index + 1))
 
       val (input, fileAndRepeat) = split(left, '#', "")
 
       val (fileId, repeat) =
-        if fileAndRepeat.isEmpty then (lastFile.tt.s, split(input, ',', "1")(1))
+        if Primitive.isEmpty(fileAndRepeat) then (lastFile.tt, split(input, ',', "1")(1))
         else split(fileAndRepeat, ',', "1")
 
       val input2 = split(input, ',', "1")(0)
@@ -121,7 +121,7 @@ object Smap:
   // make the header unreadable is `Unset`; anything malformed within a section is skipped, since
   // an SMAP is only ever a source of extra detail.
   def parse(text: Text): Optional[Smap] =
-    List.from(text.s.split("\r?\n").nn.iterator.map(_.nn)) match
+    List.from(Primitive.split(text, "\r?\n").iterator.map(_.nn)) match
       case first :: generated :: default :: body if first == "SMAP" =>
         val strata: Registry.Shared[Text, Stratum] = Registry.Shared()
         var stratum: String = ""
@@ -132,7 +132,7 @@ object Smap:
         def close(): Unit =
           if stratum != "" then
             val made = Stratum(files(_.snapshot()), entries.reverse)
-            strata(_(stratum.tt) = made)
+            strata(_(stratum) = made)
 
           files(_.clear())
           entries = Nil
@@ -143,9 +143,9 @@ object Smap:
         def scan(lines: List[String]): Unit = lines match
           case line :: rest =>
             val remaining: List[String] =
-              if line.startsWith("*S ") then
+              if Primitive.startsWith(line, "*S ") then
                 close()
-                stratum = line.substring(3).nn.trim.nn
+                stratum = Primitive.trim(Primitive.substring(line, 3))
                 section = ' '
                 rest
               else if line == "*F" then
@@ -154,27 +154,28 @@ object Smap:
               else if line == "*L" then
                 section = 'L'
                 rest
-              else if line.startsWith("*") then
+              else if Primitive.startsWith(line, "*") then
                 section = ' '
                 rest
               else if section == 'F' then
                 // `+ id name` announces a path on the following line; `id name` stands alone.
-                val plus = line.startsWith("+ ")
-                val fields = (if plus then line.substring(2).nn else line).trim.nn.split(" ", 2).nn
+                val plus = Primitive.startsWith(line, "+ ")
+                val entry = if plus then Primitive.substring(line, 2) else line
+                val fields = Primitive.split(Primitive.trim(entry), " ", 2)
 
                 if fields.length != 2 then rest else number(fields(0).nn).lay(rest): id =>
-                  val name = fields(1).nn.trim.nn.tt
+                  val name = Primitive.trim(fields(1).nn)
 
                   rest match
                     case path :: following if plus =>
-                      files(_(id) = File(name, path.trim.nn.tt))
+                      files(_(id) = File(name, Primitive.trim(path)))
                       following
 
                     case _ =>
                       files(_(id) = File(name, name))
                       rest
               else if section == 'L' then
-                entry(line.trim.nn, entries.head.lay(0)(_.fileId)).let: entry =>
+                entry(Primitive.trim(line), entries.head.lay(0)(_.fileId)).let: entry =>
                   entries = entry :: entries
 
                 rest
@@ -188,7 +189,7 @@ object Smap:
 
         scan(body)
         close()
-        Smap(generated.tt, default.tt, strata(_.snapshot()))
+        Smap(generated, default, strata(_.snapshot()))
 
       case _ =>
         Unset
@@ -201,8 +202,8 @@ object Smap:
 case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum])
 derives Discernible:
   private lazy val stratum: Optional[Smap.Stratum] = strata.at(default)
-  private lazy val debug: Optional[Smap.Stratum] = strata.at((default.s+"Debug").tt)
-  private lazy val classes: Optional[Smap.Stratum] = strata.at((default.s+"Class").tt)
+  private lazy val debug: Optional[Smap.Stratum] = strata.at((default+"Debug"))
+  private lazy val classes: Optional[Smap.Stratum] = strata.at((default+"Class"))
 
   // The file id the generated file itself appears under in the default stratum, against which
   // identity mappings are recognized.

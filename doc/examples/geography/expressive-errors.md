@@ -12,7 +12,7 @@ frame
       import strategies.throwUnsafely, errorDiagnostics.emptyDiagnostics
 
       val error: Geolocation.Error =
-        capture[Geolocation.Error](t"geo:56.04,12.62,10?".as[Geolocation])
+        capture[Geolocation.Error]("geo:56.04,12.62,10?".as[Geolocation])
 frame
   label Its reason
   highlight error.reason  a case of an enumeration
@@ -20,7 +20,7 @@ frame
       import strategies.throwUnsafely, errorDiagnostics.emptyDiagnostics
 
       val error: Geolocation.Error =
-        capture[Geolocation.Error](t"geo:56.04,12.62,10?".as[Geolocation])
+        capture[Geolocation.Error]("geo:56.04,12.62,10?".as[Geolocation])
 
       val reason: Geolocation.Error.Reason = error.reason
 ##

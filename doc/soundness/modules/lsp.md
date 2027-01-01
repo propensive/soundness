@@ -82,7 +82,7 @@ object DemoServer:
   def main(args: Array[Text]): Unit = cli:
     execute:
       supervise:
-        Lsp.listen(t"Demo", t"0.1.0"):
+        Lsp.listen("Demo", "0.1.0"):
           hover:
             document.word(position).let: word =>
               Hover(MarkupContent(value = t"**$word**"))
@@ -90,8 +90,8 @@ object DemoServer:
           complete():
             CompletionList
               ( items = List
-                  ( CompletionItem(label = t"alpha", kind = CompletionItemKind.Keyword),
-                    CompletionItem(label = t"beta",  kind = CompletionItemKind.Keyword) ) )
+                  ( CompletionItem(label = "alpha", kind = CompletionItemKind.Keyword),
+                    CompletionItem(label = "beta",  kind = CompletionItemKind.Keyword) ) )
 
           opened:
             client.publishDiagnostics
@@ -100,10 +100,10 @@ object DemoServer:
                   ( Diagnostic
                       ( range    = document.fullRange,
                         severity = DiagnosticSeverity.Warning,
-                        message  = t"a diagnostic for the whole document" ) ) )
+                        message  = "a diagnostic for the whole document" ) ) )
 
-          command(t"demo.run"):
-            raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, t"nothing to run"))
+          command("demo.run"):
+            raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, "nothing to run"))
             Unset
       Exit.Ok
 ```
@@ -136,7 +136,7 @@ object DiagnosingServer:
   import Lsp.*
 
   def serve(): Unit = supervise:
-    Lsp.listen(t"Diagnosing", t"0.1.0"):
+    Lsp.listen("Diagnosing", "0.1.0"):
       opened:
         client.publishDiagnostics
           ( document.uri,
@@ -144,7 +144,7 @@ object DiagnosingServer:
               ( Diagnostic
                   ( range    = document.fullRange,
                     severity = DiagnosticSeverity.Warning,
-                    message  = t"a diagnostic for the whole document" ) ) )
+                    message  = "a diagnostic for the whole document" ) ) )
 ```
 
 `client` also carries `showMessage` and `logMessage`, for notices shown to the user and lines
@@ -163,7 +163,7 @@ val observer = new Lsp.Observer:
   def sent(message: Text): Unit = Err.println(t"send $message")
 ```
 
-Passing it as `Lsp.listen(t"Demo", t"0.1.0", observer)` traces the exchange on standard error.
+Passing it as `Lsp.listen("Demo", "0.1.0", observer)` traces the exchange on standard error.
 
 What the observer does with a message is the server's own concern. It might stream it to a
 second process, write it to a trace file, or do nothing at all. Omitting the parameter observes
@@ -172,7 +172,7 @@ nothing.
 ### Reporting errors
 
 A handler which cannot answer raises a typed fault, and continues, as the `demo.run` command
-above does with `Lsp.Error(Lsp.Error.Reason.RequestFailed, t"nothing to run")`.
+above does with `Lsp.Error(Lsp.Error.Reason.RequestFailed, "nothing to run")`.
 
 A raised fault pre-empts the result of the handler. For a request, it becomes a JSON-RPC error
 response, with the wire code of the reason and the id of the request. For a notification,
@@ -190,10 +190,10 @@ answers it:
 ```scala
 def query(source: Text): Optional[Lsp.Hover] = supervise:
   Lsp.Server(sh"rust-analyzer").session: server ?=>
-    server.initialize(root = t"file:///project")
+    server.initialize(root = "file:///project")
     server.initialized()
-    server.open(t"file:///project/src/main.rs", t"rust", source)
-    server.hover(t"file:///project/src/main.rs", Lsp.Position(10, 4))
+    server.open("file:///project/src/main.rs", "rust", source)
+    server.hover("file:///project/src/main.rs", Lsp.Position(10, 4))
 ```
 
 Requests return the same types which the handlers of a server return: `Optional[Hover]`,
@@ -276,7 +276,7 @@ object QuietProxy:
   def serve(): Unit = supervise:
     Lsp.proxy(Lsp.Server(sh"rust-analyzer")):
       rewrite.outbound: (method, message) =>
-        if method == t"textDocument/inlineValue" then Transit.Drop else Transit.Forward
+        if method == "textDocument/inlineValue" then Transit.Drop else Transit.Forward
 ```
 
 A hook answers with one of four `Transit` values:
@@ -307,11 +307,11 @@ object ClasspathProxy:
       val classpath: Promise[Json] = Promise()
 
       rewrite.connected:
-        val paths: Optional[Json] = safely(upstream.execute(t"java.project.getClasspaths"))
+        val paths: Optional[Json] = safely(upstream.execute("java.project.getClasspaths"))
         classpath.offer(paths.or(List[Text]().in[Json]))
 
       rewrite.inbound: (method, message) =>
-        if method == t"language/status"
+        if method == "language/status"
         then async(Err.println(t"classpath: ${classpath.await()}"))
 
         Transit.Forward

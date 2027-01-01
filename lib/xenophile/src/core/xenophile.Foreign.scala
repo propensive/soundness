@@ -43,6 +43,7 @@ import rudiments.*
 import stenography.*
 import vacuous.*
 
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import murmuration.to
 import rudiments.sortingAlgorithms.timsort
 
@@ -73,8 +74,8 @@ object Foreign extends prophesy.Completable:
 
     def text: Text = this match
       case Named(name)         => name
-      case Union(members)      => members.map(_.text).join(t"|")
-      case Applied(name, args) => t"$name<${args.map(_.text).join(t", ")}>"
+      case Union(members)      => members.map(_.text).join("|")
+      case Applied(name, args) => t"$name<${args.map(_.text).join(", ")}>"
 
   def make(tree: Expression): Foreign = new Foreign:
     def expr: Expression = tree
@@ -92,13 +93,13 @@ object Foreign extends prophesy.Completable:
     // A completion engine gives the receiver as the stock API has it.
     val members = Xenophile.refinements(gigantism.Type(receiver)).to(Map)
 
-    members(t"Topic").lay(Nil): topicRepr =>
-      members(t"Origin").lay(Nil): originRepr =>
-        members(t"Locus").lay(Nil): locusRepr =>
+    members("Topic").lay(Nil): topicRepr =>
+      members("Origin").lay(Nil): originRepr =>
+        members("Locus").lay(Nil): locusRepr =>
           (topicRepr.dealias, locusRepr.dealias) match
             case (gigantism.Type.Constant(topic: String), gigantism.Type.Constant(locus: String)) =>
-              Xenophile.definitions(originRepr, locus.tt)(topic.tt).lay(Nil): prototypes =>
-                prototypes.to[List].order(_(0).s).map: (name, prototype) =>
+              Xenophile.definitions(originRepr, locus)(topic).lay(Nil): prototypes =>
+                prototypes.to[List].order(_(0)).map: (name, prototype) =>
                   // The `Optional` parameter list is bound to a typed local before it is read
                   // (`wildApprox`).
                   val declared: Optional[List[Foreign.Type]] = prototype.parameters
@@ -109,7 +110,7 @@ object Foreign extends prophesy.Completable:
                   val result: Text = prototype.result.text
 
                   val signature = declared.lay(result): parameters =>
-                    val rendered: Text = parameters.map(_.text).join(t", ")
+                    val rendered: Text = parameters.map(_.text).join(", ")
                     t"($rendered): $result"
 
                   prophesy.Completion(name, kind, Syntax.Symbolic(signature))

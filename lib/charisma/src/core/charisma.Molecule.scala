@@ -73,16 +73,16 @@ object Molecule:
 
     val suffix =
       val polarity =
-        if molecule.charge == 0 then t"" else if molecule.charge < 0 then t"⁻" else t"⁺"
+        if molecule.charge == 0 then "" else if molecule.charge < 0 then "⁻" else "⁺"
 
-      val magnitude = if molecule.charge.abs < 2 then t"" else
+      val magnitude = if molecule.charge.abs < 2 then "" else
         t"${molecule.charge.abs.show.chars.map(_.superscript).sift[Char].map(_.show).join}"
 
-      t"$magnitude$polarity${molecule.state.let(_.show).or(t"")}"
+      t"$magnitude$polarity${molecule.state.let(_.show).or("")}"
 
     orderedElements.map: (element, count) =>
       val number =
-        if count == 1 then t"" else count.show.chars.map(_.subscript).sift[Char].map(_.show).join
+        if count == 1 then "" else count.show.chars.map(_.subscript).sift[Char].map(_.show).join
 
       t"${element.symbol}$number"
 

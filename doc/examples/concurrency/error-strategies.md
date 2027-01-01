@@ -25,7 +25,7 @@ alternative A replacement
 
       def porter()(using Monitor): Text =
         recover:
-          case error: Tenacity.Error => t"nobody came"
+          case error: Tenacity.Error => "nobody came"
         . protect:
             retry: (surrender, persevere) ?=>
               knock().or(persevere())

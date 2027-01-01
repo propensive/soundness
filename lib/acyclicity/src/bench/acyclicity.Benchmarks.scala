@@ -648,7 +648,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
     val failures = scm.ListBuffer[Text]()
 
     def check(name: String)(condition: => Boolean): Unit =
-      if !condition then failures += name.tt
+      if !condition then failures += name
 
     val reference = dag(shape, size)
     check("dag: order")(validOrder(data, plain(reference.linearized)))
@@ -805,8 +805,8 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
     val failures = agreement()
 
     turbulence.Out.println:
-      if failures.isEmpty then t"engines agree on the sample graph"
-      else ("engines disagree: " + failures.map(_.s).mkString(", ")).tt
+      if failures.isEmpty then "engines agree on the sample graph"
+      else "engines disagree: " + failures.mkString(", ")
 
     val bench = Bench()
 
@@ -817,7 +817,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
       val shape0 = shape.ordinal
 
       bench(name)(target = 250*Milli(Second), baseline = Engine.Dag)
-      . over(Axis(Engine), Axis(t"size")(sizes*)):
+      . over(Axis(Engine), Axis("size")(sizes*)):
           case (engine, size) if defined(engine, size) && (shape != Shape.Dense || size <= denseLimit) =>
             val engine0 = engine.ordinal
             '{ acyclicity.Benchmarks.measure($operation0, $engine0, $shape0, $size) }
@@ -829,7 +829,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
 
     def shapes(operation: Operation, name: Message)(defined: (Engine, Int) -> Boolean): Unit =
       Shape.values.foreach: shape =>
-        sweep(operation, shape, m"$name, ${scala.Universal.toString(shape).tt}")(defined)
+        sweep(operation, shape, m"$name, ${scala.Universal.toString(shape)}")(defined)
 
     suite(m"Construction"):
       shapes(Operation.Construct, m"from edge arrays")(every)

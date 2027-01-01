@@ -120,7 +120,7 @@ extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
   update def directEncodedScalar(encoding: String)(using Tactic[Bintel.Error]): String =
     val bytes = directScalarBytes()
 
-    val codec = codecs.let(_(encoding.tt))
+    val codec = codecs.let(_(encoding))
     . or(abort(Bintel.Error(Bintel.Error.Reason.CodecUnresolved)))
 
     val frozen = Universal.cast[Data](bytes)
@@ -138,7 +138,7 @@ extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
           case Tel.Codec.Encoded.Invalid(_) =>
             abort(Bintel.Error(Bintel.Error.Reason.CodecNoncanonical))
 
-        text.s
+        text
 
   // One scalar payload's raw bytes, without UTF-8 decoding: the leaf
   // `directEncodedScalar` reads before applying its codec. Framing is

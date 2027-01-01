@@ -54,18 +54,18 @@ object TestMcpServer extends Mcp.Server():
     ( @about("whom to greet") name: Text, greeting: Optional[Text], punctuation: Text = "!" )
   :   Text =
 
-    t"${greeting.or(t"Hello")}, $name$punctuation"
+    t"${greeting.or("Hello")}, $name$punctuation"
 
   @tool
   def explode(reason: Text): Text =
     import unsafeExceptions.canThrowAny
-    throw Exception(reason.s)
+    throw Exception(reason)
 
-  @resource("doc://schema", mimeType = t"application/schema+json")
-  def schema: Text = t"{}"
+  @resource("doc://schema", mimeType = "application/schema+json")
+  def schema: Text = "{}"
 
   @resource("doc://notes")
-  def notes: Text = t"# Notes"
+  def notes: Text = "# Notes"
 
   @tool
   @ui("ui://html/content")
@@ -75,13 +75,13 @@ object TestMcpServer extends Mcp.Server():
     Thread.sleep(1500)
 
     case class WebsiteUrl(url: Text)
-    client.elicit[WebsiteUrl](t"Please provide the URL for your favourite website.")
+    client.elicit[WebsiteUrl]("Please provide the URL for your favourite website.")
 
-    client.log(t"Found it in the magic book")
+    client.log("Found it in the magic book")
     Thread.sleep(1500)
-    client.log(t"Cross-referencing magic recipe")
+    client.log("Cross-referencing magic recipe")
     Thread.sleep(1500)
-    client.log(t"Studying the recipe")
+    client.log("Studying the recipe")
     Thread.sleep(1500)
     client.log(t"Applying the recipe to $text")
     Thread.sleep(1500)

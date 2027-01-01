@@ -44,10 +44,10 @@ import vacuous.*
 // The membership test for the `Dot.Identifier` rule: a DOT identifier is any
 // non-empty text containing neither a double-quote nor a newline.
 private[acyclicity] def dotIdentifierValid(name: Text): Boolean =
-  val text = name.s
+  val text = name
 
-  text.length > 0 && (0 until text.length).forall: index =>
-    val char = text.charAt(index)
+  Primitive.length(text) > 0 && (0 until Primitive.length(text)).forall: index =>
+    val char = Primitive.charAt(text, index)
     char != '"' && char != '\n'
 
 // Materialises a successor function, which has no finite node set of its own, into a graph by
@@ -128,7 +128,7 @@ extension [self, node](graph: self)
   :   Set[node] raises Dag.Error =
 
     if !nodal.has(graph, node)
-    then abort(Dag.Error(Dag.Error.Reason.NodeMissing(Universal.toString(node).tt)))
+    then abort(Dag.Error(Dag.Error.Reason.NodeMissing(Universal.toString(node))))
     else reach.reachable(graph, node)
 
   // Every implied edge made explicit, for any graph: one search per node.

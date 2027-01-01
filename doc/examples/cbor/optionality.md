@@ -12,7 +12,7 @@ frame
 
       case class Reading(sensor: Text, value: Optional[Int])
 
-      val full: Data = Reading(t"Dunsinane", 12).in[Data over Cbor]
+      val full: Data = Reading("Dunsinane", 12).in[Data over Cbor]
 frame
   label A reading without one
   highlight Unset  the key is not written
@@ -21,8 +21,8 @@ frame
 
       case class Reading(sensor: Text, value: Optional[Int])
 
-      val full: Data = Reading(t"Dunsinane", 12).in[Data over Cbor]
-      val bare: Data = Reading(t"Dunsinane", Unset).in[Data over Cbor]
+      val full: Data = Reading("Dunsinane", 12).in[Data over Cbor]
+      val bare: Data = Reading("Dunsinane", Unset).in[Data over Cbor]
       val read: Reading = bare.read[Reading in Cbor]
 ##
 ```

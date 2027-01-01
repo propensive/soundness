@@ -39,30 +39,30 @@ detail
 
           locally:
             import strategies.throwUnsafely
-            t"abc".as[Int]                          // throws Number.Error
+            "abc".as[Int]                          // throws Number.Error
     alternative `safely`
       code
           import errorDiagnostics.stackTracesDiagnostics
 
-          safely(t"abc".as[Int])                    // Unset
+          safely("abc".as[Int])                    // Unset
     alternative `attempt`
       code
           import errorDiagnostics.stackTracesDiagnostics
 
-          attempt[Number.Error](t"abc".as[Int])     // Attempt.Failure(Number.Error(…))
+          attempt[Number.Error]("abc".as[Int])     // Attempt.Failure(Number.Error(…))
     alternative `capture`
       code
           import errorDiagnostics.stackTracesDiagnostics
           import strategies.throwUnsafely
 
-          capture[Number.Error](t"abc".as[Int])     // Number.Error(t"abc", Int, Unparseable)
+          capture[Number.Error]("abc".as[Int])     // Number.Error("abc", Int, Unparseable)
     alternative `recover`
       code
           import errorDiagnostics.stackTracesDiagnostics
 
           recover:
             case Number.Error(text, _, _) => 0
-          . protect(t"abc".as[Int])                 // 0
+          . protect("abc".as[Int])                 // 0
     ##
     ```
 
@@ -356,7 +356,7 @@ entry .strategies   the broad, importable tactics: throw, throw under `CanThrow`
       import soundness.*
       import strategies.throwUnsafely
 
-      t"abc".as[Int]   // throws Number.Error
+      "abc".as[Int]   // throws Number.Error
       ```
 
       The ambient strategies are for a program's entry points and for prototyping — the
@@ -421,7 +421,7 @@ entry .strategies   the broad, importable tactics: throw, throw under `CanThrow`
 
       erased given Number.Error is Unchecked = new Unchecked { type Self = Number.Error }
 
-      t"abc".as[Int]   // throws Number.Error, with no other tactic in scope
+      "abc".as[Int]   // throws Number.Error, with no other tactic in scope
       ```
 
 entry .raises   `success raises error`: the return type of a method which may raise `error`
@@ -438,8 +438,8 @@ entry .raises   `success raises error`: the return type of a method which may ra
 
     def half(text: Text): Int raises Number.Error = text.as[Int] / 2
 
-    safely(half(t"42"))   // 21
-    safely(half(t"x"))    // Unset
+    safely(half("42"))   // 21
+    safely(half("x"))    // Unset
     ```
 
     A `val` initialized by a `raises` call gets the result type, not the context function
@@ -523,9 +523,9 @@ entry .safely   runs a block and makes its failure absent: the value, or `Unset`
     ```scala
     import soundness.*
 
-    safely(t"42".as[Int])            // 42
-    safely(t"abc".as[Int])           // Unset
-    safely(t"abc".as[Int]).or(0)     // 0
+    safely("42".as[Int])            // 42
+    safely("abc".as[Int])           // Unset
+    safely("abc".as[Int]).or(0)     // 0
     ```
 
     The error type is inferred from the block's requirement; `safely[Number.Error](…)` names
@@ -546,8 +546,8 @@ entry .unsafely   runs a block whose error is asserted not to happen: the value,
     ```scala
     import soundness.*
 
-    unsafely(t"42".as[Int])   // 42
-    unsafely(t"abc".as[Int])  // throws Number.Error
+    unsafely("42".as[Int])   // 42
+    unsafely("abc".as[Int])  // throws Number.Error
     ```
 
     Prefer a total API carrying its proof in the type, then `mitigate` into a named error,
@@ -566,7 +566,7 @@ entry .harmlessly   runs a best-effort block: the value, or `Unset` on any failu
     ```scala
     import soundness.*
 
-    harmlessly(t"42".as[Int])                                   // 42
+    harmlessly("42".as[Int])                                   // 42
     harmlessly((throw NoClassDefFoundError("Dogberry")): Int)   // Unset
     ```
 
@@ -613,7 +613,7 @@ entry .capture   runs a block which is expected to fail, and returns the error i
     ```scala
     import soundness.*
 
-    capture[Number.Error](t"abc".as[Int]).reason   // Number.Error.Reason.Unparseable
+    capture[Number.Error]("abc".as[Int]).reason   // Number.Error.Reason.Unparseable
     ```
 
     The error type must be given explicitly (`ClassTag` is needed to catch it), which is also
@@ -633,10 +633,10 @@ entry .attempt   runs a block and returns an `Attempt`: its value, or the error 
     import soundness.*
     import errorDiagnostics.stackTracesDiagnostics
 
-    attempt[Number.Error](t"42".as[Int])    // Attempt.Success(42)
-    attempt[Number.Error](t"abc".as[Int]) match
-      case Attempt.Failure(error) => error.text   // t"abc"
-      case Attempt.Success(value) => t""
+    attempt[Number.Error]("42".as[Int])    // Attempt.Success(42)
+    attempt[Number.Error]("abc".as[Int]) match
+      case Attempt.Failure(error) => error.text   // "abc"
+      case Attempt.Success(value) => ""
     ```
 
 entry .amalgamate   runs a block and returns its value or its error, as a union
@@ -648,8 +648,8 @@ entry .amalgamate   runs a block and returns its value or its error, as a union
     import soundness.*
     import errorDiagnostics.stackTracesDiagnostics
 
-    amalgamate[Number.Error](t"abc".as[Int]) match
-      case error: Number.Error => t"not a number"
+    amalgamate[Number.Error]("abc".as[Int]) match
+      case error: Number.Error => "not a number"
       case value: Int          => t"$value"
     ```
 
@@ -670,7 +670,7 @@ entry .Attempt   the outcome of `attempt`: a success carrying a value, or a fail
       import soundness.*
       import errorDiagnostics.stackTracesDiagnostics
 
-      val outcome: Attempt[Int, Number.Error] = attempt[Number.Error](t"abc".as[Int])
+      val outcome: Attempt[Int, Number.Error] = attempt[Number.Error]("abc".as[Int])
 
       outcome.success                   // false
       outcome.map(_ * 2)                // Attempt.Failure(…)
@@ -708,7 +708,7 @@ entry .recover   handles chosen errors by supplying a replacement value, with `p
 
     recover:
       case Number.Error(text, _, _) => 0
-    . protect(t"abc".as[Int])   // 0
+    . protect("abc".as[Int])   // 0
     ```
 
     A case matching a union of error types (`case error: (Io.Error | Number.Error)`), or an
@@ -764,7 +764,7 @@ entry .mitigate   translates chosen errors into another error, which then propag
         case Number.Error(text, _, _) => InputError(text)
       . protect(text.as[Int])
 
-    capture[InputError](age(t"abc")).text   // t"abc"
+    capture[InputError](age("abc")).text   // "abc"
     ```
 
     Mitigations chain: a `mitigate` inside another turns A into B and then B into C. Taint
@@ -812,9 +812,9 @@ entry .accrue   collects every chosen error into one accumulated error, with `pr
     capture[Invalid]:
       accrue(Invalid(Nil))(combine) { case _: Number.Error => () }
       . protect:
-          raise(Number.Error(t"a", Int, Number.Error.Reason.Unparseable))
-          raise(Number.Error(t"b", Int, Number.Error.Reason.Unparseable))
-    . problems   // List(t"a", t"b")
+          raise(Number.Error("a", Int, Number.Error.Reason.Unparseable))
+          raise(Number.Error("b", Int, Number.Error.Reason.Unparseable))
+    . problems   // List("a", "b")
     ```
 
     The accrual type must be a `Hazard`, because it is raised; `validate` is the twin whose
@@ -869,8 +869,8 @@ entry .handle   runs chosen errors' case bodies as side-effects and continues, w
     handle:
       case Number.Error(text, _, _) => seen += 1
     . protect:
-        raise(Number.Error(t"a", Int, Number.Error.Reason.Unparseable))
-        raise(Number.Error(t"b", Int, Number.Error.Reason.Unparseable))
+        raise(Number.Error("a", Int, Number.Error.Reason.Unparseable))
+        raise(Number.Error("b", Int, Number.Error.Reason.Unparseable))
 
     seen   // 2
     ```
@@ -911,13 +911,13 @@ entry .track   collects chosen errors, each with the focus it was raised at, int
     . protect:
         track[Pointer](Invalid(Nil)):
           case error: Number.Error =>
-            val where = prior.let(_.text).or(t"?")
+            val where = prior.let(_.text).or("?")
             Invalid(accrual.problems :+ t"$where: ${error.text}")
         . protect:
-            focus(prior.or(Pointer.Self)(t"age")):
-              raise(Number.Error(t"abc", Int, Number.Error.Reason.Unparseable))
+            focus(prior.or(Pointer.Self)("age")):
+              raise(Number.Error("abc", Int, Number.Error.Reason.Unparseable))
             List()
-    // List(t"age: abc")
+    // List("age: abc")
     ```
 
     The focus type is chosen by the structure being traversed — a `JsonPointer` for JSON, a
@@ -956,10 +956,10 @@ entry .validate   collects chosen errors with their foci into a value which is r
       validate[Pointer](Problems(Nil)):
         case error: Number.Error => Problems(accrual.texts :+ error.text)
       . protect:
-          raise(Number.Error(t"a", Int, Number.Error.Reason.Unparseable))
-          raise(Number.Error(t"b", Int, Number.Error.Reason.Unparseable))
+          raise(Number.Error("a", Int, Number.Error.Reason.Unparseable))
+          raise(Number.Error("b", Int, Number.Error.Reason.Unparseable))
 
-    problems.texts   // List(t"a", t"b")
+    problems.texts   // List("a", "b")
     ```
 
     Nested validations are fully delimited: an inner `validate` keeps its own errors, and the
@@ -987,7 +987,7 @@ entry .focus   runs a block, and tags each error registered within it with a foc
     every error the `Foci[focus]` in scope registered during it with the focus `transform`
     produces. The transform receives `prior`, the `Optional[focus]` already attached (by an
     inner `focus`), so a traversal descending a structure composes positions from the inside
-    out: `focus(prior.or(Pointer.Self)(t"name"))`. The inert `Foci.default` registers
+    out: `focus(prior.or(Pointer.Self)("name"))`. The inert `Foci.default` registers
     nothing, and `Foci#active` lets a hot loop skip the wrapping entirely.
 
     ```scala
@@ -997,8 +997,8 @@ entry .focus   runs a block, and tags each error registered within it with a foc
     val foci = TrackFoci[Pointer]()
     given Foci[Pointer] = foci
 
-    focus[Pointer, Unit](prior.or(Pointer.Self)(t"field")):
-      foci.register(Number.Error(t"abc", Int, Number.Error.Reason.Unparseable))
+    focus[Pointer, Unit](prior.or(Pointer.Self)("field")):
+      foci.register(Number.Error("abc", Int, Number.Error.Reason.Unparseable))
 
     foci.length   // 1
     ```
@@ -1042,7 +1042,7 @@ entry .TrackFoci   the recording `Foci`: keeps every registered error with its f
 entry .Pointer   a dotted path into a structure, as the focus of an error
   detail
       The simplest focus type: `Pointer.Self` is the root, and `Pointer.Child(parent, label)`
-      one step down. `Pointer(t"a")(t"b")(t"c")` builds a path, which renders as `a.b.c`, and
+      one step down. `Pointer("a")("b")("c")` builds a path, which renders as `a.b.c`, and
       is the focus type the `validate` examples use where the structure has no pointer type
       of its own. It is `Encodable in Text` and `Communicable`, so it interpolates into a
       message as its dotted text.
@@ -1050,8 +1050,8 @@ entry .Pointer   a dotted path into a structure, as the focus of an error
       ```scala
       import soundness.*
 
-      Pointer().text                      // t""
-      Pointer(t"a")(t"b")(t"c").text      // t"a.b.c"
+      Pointer().text                      // ""
+      Pointer("a")("b")("c").text      // "a.b.c"
       ```
   entry .apply   `Pointer()` is the root; `Pointer(label)` a child of the root
   entry .encodable   renders a pointer as its dotted text
@@ -1069,9 +1069,9 @@ entry .Errors   several errors reported together, each keyed by the text of its 
       import soundness.*
       import errorDiagnostics.stackTracesDiagnostics
 
-      val errors = Errors() + (t"age", Number.Error(t"abc", Int, Number.Error.Reason.Unparseable))
-      errors(t"age")       // the Number.Error
-      errors(t"missing")   // Unset
+      val errors = Errors() + ("age", Number.Error("abc", Int, Number.Error.Reason.Unparseable))
+      errors("age")       // the Number.Error
+      errors("missing")   // Unset
       ```
   entry #errors   the `(focus, error)` pairs, most recent first
   entry #+   `errors + (focus, error)`: a new `Errors` with one more pair
@@ -1089,9 +1089,9 @@ entry .Validation   several messages reported together, each at a `Pointer`
       import soundness.*
       import errorDiagnostics.stackTracesDiagnostics
 
-      val validation = Validation() + (Pointer(t"name"), m"the value was not set")
-      validation(Pointer(t"name"))   // m"the value was not set"
-      validation.text.text           // t"one message: the value was not set at name"
+      val validation = Validation() + (Pointer("name"), m"the value was not set")
+      validation(Pointer("name"))   // m"the value was not set"
+      validation.text.text           // "one message: the value was not set at name"
       ```
   entry .text   the message for a list of `(Pointer, Message)` pairs: a count, then each message at its pointer
   entry #messages   the pairs, most recent first
@@ -1129,7 +1129,7 @@ entry .venture   evaluates a block eagerly, remembering whether it recorded any 
 
     def person(name: Text, age: Text): Person raises Number.Error =
       val checkedName = venture:
-        if name == t"" then abort(Number.Error(name, Int, Number.Error.Reason.Unparseable))
+        if name == "" then abort(Number.Error(name, Int, Number.Error.Reason.Unparseable))
         else name
 
       val checkedAge = venture(age.as[Int])
@@ -1159,7 +1159,7 @@ entry .guard   runs a block only if nothing has been recorded so far; otherwise 
     import errorDiagnostics.stackTracesDiagnostics
 
     safely[Number.Error]:
-      val n = venture(t"abc".as[Int])
+      val n = venture("abc".as[Int])
       guard(n() * 2)
     // Unset: under `safely` the failing venture escapes before any guard
     ```
@@ -1194,7 +1194,7 @@ entry .Venture   the outcome of a `venture`: the value, or the marker that error
       import errorDiagnostics.stackTracesDiagnostics
 
       safely[Number.Error]:
-        val n: Venture[Int] = venture(t"42".as[Int])
+        val n: Venture[Int] = venture("42".as[Int])
         n.ready   // true
         guard(n() + 1)
       // 43
@@ -1278,7 +1278,7 @@ entry .lest   `optional.lest(error)`: the value, or aborts with the error if `Un
     import strategies.throwUnsafely
 
     val port: Optional[Int] = Unset
-    port.lest(Number.Error(t"", Int, Number.Error.Reason.Unparseable))   // throws
+    port.lest(Number.Error("", Int, Number.Error.Reason.Unparseable))   // throws
     ```
 
 entry .dare   `optional.dare(block)`: applies a fallible block to a present value, absent on failure
@@ -1289,7 +1289,7 @@ entry .dare   `optional.dare(block)`: applies a fallible block to a present valu
     ```scala
     import soundness.*
 
-    val text: Optional[Text] = t"42"
+    val text: Optional[Text] = "42"
     text.dare[Number.Error](_.as[Int])   // 42
     ```
 
@@ -1302,7 +1302,7 @@ entry .survive   the results of a fallible lambda over a collection, with the fa
     ```scala
     import soundness.*
 
-    List(t"1", t"x", t"3").survive[Int][Number.Error](_.as[Int])   // List(1, 3)
+    List("1", "x", "3").survive[Int][Number.Error](_.as[Int])   // List(1, 3)
     ```
 
 entry .internal   the macro implementations behind `recover`, `mitigate`, `accrue`, `handle`, `track` and `validate`

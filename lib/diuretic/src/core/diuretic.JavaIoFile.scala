@@ -45,8 +45,8 @@ object JavaIoFile extends Abstractable, Instantiable:
   type Origin = Text
   type Result = Text
 
-  def apply(path: Text): ji.File = ji.File(path.s)
-  def genericize(value: ji.File): Text = value.getAbsolutePath.nn.tt
+  def apply(path: Text): ji.File = ji.File(path)
+  def genericize(value: ji.File): Text = value.getAbsolutePath.nn
 
 // `java.io.File` can stand in for a soundness path abstraction (moved here from `anticipation.path`
 // to keep that module Scala.js-portable).

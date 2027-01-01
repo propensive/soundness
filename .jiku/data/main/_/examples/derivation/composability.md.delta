@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 3 2 0 13c00734eb4a80c203b78803d5a7df01
++       val first = Tally("Ham", 1500)
++       val second = Tally("let", 2500)
+
+@ 6 2 0 177efd829d1a19e50e84a9c9f44d17f0
++       val first = Tally("Ham", 1500)
++       val second = Tally("let", 2500)
+
+@ 6 2 0 0938a10184c2949a068e70b5888cb1b7
++       val first = Tally("Ham", 1500)
++       val second = Tally("let", 2500)

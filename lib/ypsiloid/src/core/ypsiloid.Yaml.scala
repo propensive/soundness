@@ -34,7 +34,6 @@ package ypsiloid
 
 import scala.caps
 import scala.collection.Factory
-import scala.collection.immutable.Vector
 import scala.collection.mutable as scm
 import scala.compiletime.*
 import scala.language.dynamics
@@ -112,7 +111,7 @@ trait Yaml2:
   :   value =
 
     (yaml.root: Any).asMatchable match
-      case s: String => s.tt.as[value]
+      case s: String => s.as[value]
 
       case _ =>
         abort(Yaml.Error(Reason.NotType(Yaml.primitive(yaml.root), Yaml.Primitive.Str)))
@@ -131,7 +130,7 @@ trait Yaml2:
         ( "a `Decodable in Text` instance would also serve" )
 
   inline given encodable: [value] => value is Encodable in Yaml = summonFrom:
-    case given (`value` is Encodable in Text) => value => Yaml.ast(Yaml.Ast(value.encode.s))
+    case given (`value` is Encodable in Text) => value => Yaml.ast(Yaml.Ast(value.encode))
     case given Reflection[`value`]            => EncodableDerivation.derived
 
     case _ =>
@@ -320,7 +319,7 @@ trait Yaml2:
         contexts[derivation]()[Venture[Any]]: [field] =>
           context =>
             val key: Text = renames(label).or(label)
-            val found = fieldAst(arr, key.s)
+            val found = fieldAst(arr, key)
 
             // Missing field: try the case-class declared default
             // (Wisteria's `default`); if absent, hand the
@@ -517,7 +516,8 @@ object Yaml extends Yaml1, Dynamic:
   private def number(digits: String): Form =
     val value = new java.math.BigDecimal(digits)
 
-    if digits.indexOf('.') >= 0 || digits.indexOf('e') >= 0 || digits.indexOf('E') >= 0
+    if scala.Primitive.indexOf(digits, '.') >= 0 || scala.Primitive.indexOf(digits, 'e') >= 0 ||
+      scala.Primitive.indexOf(digits, 'E') >= 0
     then Form.Fraction(Universal.toString(value.stripTrailingZeros.nn))
     else Form.Integer(Universal.toString(value.toBigInteger.nn))
 
@@ -579,7 +579,7 @@ object Yaml extends Yaml1, Dynamic:
     new Iterator[Text]:
       private val builder: TextBuilder^ = TextBuilder()
       private var pending: List[YamlEmitter.Frame] = YamlEmitter.start(builder, unseal(yaml))
-      private var block0: Text = "".tt
+      private var block0: Text = ""
 
       // The builder holds whatever has been written and not yet handed out: at first, a value
       // that fits on one line.
@@ -608,7 +608,7 @@ object Yaml extends Yaml1, Dynamic:
     val builder: TextBuilder^ = TextBuilder()
     unseal(yaml: Yaml).show.each: char => builder.append(Inspectable.escape(char))
 
-    ("yaml\""+builder().s+"\"").tt
+    ("yaml\""+builder()+"\"")
 
   // Controls how a `Yaml` value is serialized. YAML's block style is fixed and round-trip-
   // constrained, so this currently carries no options; importing `formatting.blockYamlFormatting`
@@ -693,7 +693,7 @@ object Yaml extends Yaml1, Dynamic:
       val builder: TextBuilder^ = TextBuilder()
       renderAst(ast: Ast).each: char => builder.append(Inspectable.escape(char))
 
-      ("yaml\""+builder().s+"\"ᵃˢᵗ").tt
+      ("yaml\""+builder()+"\"ᵃˢᵗ")
 
     def name: Text = "YAML"
 
@@ -703,7 +703,7 @@ object Yaml extends Yaml1, Dynamic:
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
     extends Parse.Format.Position derives Discernible:
-      def describe: Text = ("line "+line+", column "+column).tt
+      def describe: Text = "line "+line+", column "+column
 
       // `line`/`column` are 1-based here; the public span is 0-based.
       override def span: Span =
@@ -1005,7 +1005,7 @@ object Yaml extends Yaml1, Dynamic:
     inline def Integer(value: Long): Yaml.Ast = make(value)
     inline def Decimal(value: Double): Yaml.Ast = make(value)
     inline def BcdValue(value: Bcd): Yaml.Ast = make(value)
-    inline def Str(value: Text): Yaml.Ast = make(value.s)
+    inline def Str(value: Text): Yaml.Ast = make(value)
 
     // Wrap an `Array[Yaml.Ast]^{}` of items as a sequence node. If the count
     // is even, append the `arrayPad` sentinel so the final node has odd
@@ -1120,7 +1120,7 @@ object Yaml extends Yaml1, Dynamic:
 
     object Str:
       def unapply(ast: Yaml.Ast): Option[Text] = (ast: Any).asMatchable match
-        case s: String => Some(s.tt)
+        case s: String => Some(s)
         case _         => None
 
     object Sequence:
@@ -1293,7 +1293,7 @@ object Yaml extends Yaml1, Dynamic:
           expected(Yaml.Primitive.Decimal) yet Bcd(BigDecimal(0))
 
       def string(using Tactic[Yaml.Error]): Text =
-        if isString then Universal.cast[String](yaml).tt else expected(Yaml.Primitive.Str) yet t""
+        if isString then Universal.cast[String](yaml) else expected(Yaml.Primitive.Str) yet ""
 
       def boolean(using Tactic[Yaml.Error]): Boolean =
         if isBoolean then Universal.cast[Boolean](yaml) else expected(Yaml.Primitive.Bool) yet false
@@ -1351,7 +1351,7 @@ object Yaml extends Yaml1, Dynamic:
       // `YamlPath.path.descent` is stored leaf-first (Serpentine's `/`
       // prepends), so iterate it in reverse to walk root-to-leaf.
       segments.at((segments.size - 1 - i).z).let: segment =>
-        val seg = segment.s
+        val seg = segment
 
         if ast.isObject then
           val k = ast.objectIndexOf(seg)
@@ -1370,7 +1370,7 @@ object Yaml extends Yaml1, Dynamic:
               walkIndex
                 ( ast.objectValue(k), data, offset + entryOff + 3, segments, i + 1, keyMode )
         else if ast.isArray then
-          val k = Numerals.int(seg.tt)(-1)
+          val k = Numerals.int(seg)(-1)
 
           if k < 0 || k >= ast.arrayLength then Unset
           else
@@ -1405,7 +1405,7 @@ object Yaml extends Yaml1, Dynamic:
     var i = 0
 
     elements.each: element =>
-      arr(i*2)     = Universal.cast[Any](Yaml.Ast.Str(element(0).tt))
+      arr(i*2)     = Universal.cast[Any](Yaml.Ast.Str(element(0)))
       arr(i*2 + 1) = Universal.cast[Any](element(1).root)
       i += 1
 
@@ -1551,12 +1551,6 @@ object Yaml extends Yaml1, Dynamic:
   given text: (tactic: Tactic[Yaml.Error])
   =>  ( (Text is Decodable in Yaml)^{tactic} ) = yaml =>
     (yaml.root: Any).asMatchable match
-      case s: String => s.tt
-      case _         => primitiveFault(yaml, Yaml.Primitive.Str, t"")
-
-  given string: (tactic: Tactic[Yaml.Error])
-  =>  ( (String is Decodable in Yaml)^{tactic} ) = yaml =>
-    (yaml.root: Any).asMatchable match
       case s: String => s
       case _         => primitiveFault(yaml, Yaml.Primitive.Str, "")
 
@@ -1659,12 +1653,12 @@ object Yaml extends Yaml1, Dynamic:
               val rawValue = Universal.cast[Yaml.Ast](xs(i*2 + 1))
 
               val keyText: Text =
-                if rawKey.isNull then t"null"
+                if rawKey.isNull then "null"
                 else (rawKey: Any).asMatchable match
-                  case s: String                    => s.tt
-                  case k: Long                      => k.tt
-                  case k: Double                    => Text(k)
-                  case k: Boolean                   => k.tt
+                  case s: String  => s
+                  case k: Long    => k.tt
+                  case k: Double  => Text(k)
+                  case k: Boolean => k.tt
 
                   case other =>
                     abort(Yaml.Error(Reason.NotType(primitive(Universal.cast[Yaml.Ast](other)),
@@ -1713,8 +1707,7 @@ object Yaml extends Yaml1, Dynamic:
   given integralEncodable: [integral: Integral] => integral is Encodable in Yaml =
     int => Yaml.ast(Yaml.Ast(integral.toLong(int)))
 
-  given textEncodable: Text is Encodable in Yaml = text => Yaml.ast(Yaml.Ast(text.s))
-  given stringEncodable: String is Encodable in Yaml = string => Yaml.ast(Yaml.Ast(string))
+  given textEncodable: Text is Encodable in Yaml = text => Yaml.ast(Yaml.Ast(text))
   given doubleEncodable: Double is Encodable in Yaml = double => Yaml.ast(Yaml.Ast(double))
   given floatEncodable: Float is Encodable in Yaml = float => Yaml.ast(Yaml.Ast(float.toDouble))
   given intEncodable: Int is Encodable in Yaml = int => Yaml.ast(Yaml.Ast(int.toLong))
@@ -1791,9 +1784,9 @@ object Yaml extends Yaml1, Dynamic:
 
             while i < xs.length && result.absent do
               xs(i).asMatchable match
-                case s: String if s == label.s =>
+                case s: String if s == label =>
                   xs(i + 1).asMatchable match
-                    case v: String => result = v.tt
+                    case v: String => result = v
                     case _         => ()
 
                 case _ => ()
@@ -1813,8 +1806,8 @@ object Yaml extends Yaml1, Dynamic:
 
             while i < xs.length && existing < 0 do
               xs(i).asMatchable match
-                case s: String if s == label.s => existing = i
-                case _                         => ()
+                case s: String if s == label => existing = i
+                case _                       => ()
 
               i += 2
 
@@ -1848,8 +1841,8 @@ object Yaml extends Yaml1, Dynamic:
 
             while i < xs.length && existing < 0 do
               xs(i).asMatchable match
-                case s: String if s == label.s => existing = i
-                case _                         => ()
+                case s: String if s == label => existing = i
+                case _                       => ()
 
               i += 2
 
@@ -2234,8 +2227,8 @@ object Yaml extends Yaml1, Dynamic:
     // Out-parameters for `consumeNodePrefixes` and `readPlainScalarText` —
     // overwritten on each call and consumed immediately by the caller, so
     // no Tuple2/Tuple3 allocation per node.
-    private var prefixAnchor:   Text    = t""
-    private var prefixTag:      Text    = t""
+    private var prefixAnchor:   Text    = ""
+    private var prefixTag:      Text    = ""
     private var prefixHeadByte: Int     = -1
     private var sawMappingColon: Boolean = false
 
@@ -2288,8 +2281,8 @@ object Yaml extends Yaml1, Dynamic:
       blockParentIndent = -1
       flowParentIndent = -1
       sawMappingColon = false
-      prefixAnchor = t""
-      prefixTag = t""
+      prefixAnchor = ""
+      prefixTag = ""
       prefixHeadByte = -1
       prefixesConsumed = false
       lastScalarSpannedLines = false
@@ -2405,7 +2398,7 @@ object Yaml extends Yaml1, Dynamic:
       System.arraycopy(chars, 0, newArr, 0, stringCursor)
       chars = newArr
 
-    private inline def getStringText(): Text = String(chars, 0, stringCursor).tt
+    private inline def getStringText(): Text = String(chars, 0, stringCursor)
 
     // ── Array pool for sequences/mappings ──────────────────────────────────
 
@@ -2687,17 +2680,18 @@ object Yaml extends Yaml1, Dynamic:
     // `java.util.regex` into every Scala.js program which reads YAML, and matching upon a list
     // of them would link the standard library's `Seq` (#2815).
     private def boundary(text: String, start: Int, space: Boolean): Int =
-      val index = text.indexWhere(blank(_) == space, start)
-      if index < 0 then text.length else index
+      val index = text.stdlib.indexWhere(blank(_) == space, start)
+      if index < 0 then scala.Primitive.length(text) else index
 
     private def blank(char: Char): Boolean = char == ' ' || char >= '\t' && char <= '\r'
     private def digit(char: Char): Boolean = char >= '0' && char <= '9'
 
     private def versioned(word: String): Boolean =
-      val dot = word.indexOf('.')
+      val dot = scala.Primitive.indexOf(word, '.')
 
-      dot > 0 && dot < word.length - 1 && word.substring(0, dot).nn.forall(digit) &&
-        word.substring(dot + 1).nn.forall(digit)
+      dot > 0 && dot < scala.Primitive.length(word) - 1 &&
+        scala.Primitive.substring(word, 0, dot).stdlib.forall(digit) &&
+        scala.Primitive.substring(word, dot + 1).stdlib.forall(digit)
 
     // Parse any %-prefixed directive lines at the current position. Per
     // spec only `%YAML <version>` and `%TAG <handle> <prefix>` are
@@ -2716,10 +2710,11 @@ object Yaml extends Yaml1, Dynamic:
         val argStart = pos
         while more && peek != Newline do advance()
         val rawArgs = Strings.utf8(cells, argStart, pos - argStart)
-        val hashIdx = rawArgs.indexOf(" #")
+        val hashIdx = scala.Primitive.indexOf(rawArgs, " #")
 
         val argText =
-          (if hashIdx >= 0 then rawArgs.substring(0, hashIdx).nn else rawArgs).trim.nn
+          scala.Primitive.trim
+            ( if hashIdx >= 0 then scala.Primitive.substring(rawArgs, 0, hashIdx) else rawArgs )
 
         if more then advance() // newline
         sawAny = true
@@ -2728,9 +2723,9 @@ object Yaml extends Yaml1, Dynamic:
           case "YAML" =>
             if sawYaml then errorAt(Issue.DuplicateYamlDirective)
             sawYaml = true
-            if argText.isEmpty then errorAt(Issue.YamlDirectiveRequiresVersion)
+            if scala.Primitive.isEmpty(argText) then errorAt(Issue.YamlDirectiveRequiresVersion)
 
-            if boundary(argText, 0, true) < argText.length
+            if boundary(argText, 0, true) < scala.Primitive.length(argText)
             then errorAt(Issue.YamlDirectiveTooManyArguments)
 
             if !versioned(argText) then errorAt(Issue.YamlDirectiveInvalidVersion)
@@ -2739,10 +2734,12 @@ object Yaml extends Yaml1, Dynamic:
             val end = boundary(argText, 0, true)
             val prefix = boundary(argText, end, false)
 
-            if prefix == argText.length || boundary(argText, prefix, true) < argText.length
+            if prefix == scala.Primitive.length(argText) ||
+              boundary(argText, prefix, true) < scala.Primitive.length(argText)
             then errorAt(Issue.TagDirectiveRequiresHandleAndPrefix)
 
-            tagHandles(argText.substring(0, end).nn) = argText.substring(prefix).nn
+            val handle = scala.Primitive.substring(argText, 0, end)
+            tagHandles(handle) = scala.Primitive.substring(argText, prefix)
 
           case _ => () // reserved/unknown directive — silently accept
 
@@ -2968,7 +2965,7 @@ object Yaml extends Yaml1, Dynamic:
           lastNodeHadAnchor = savedLastNodeHadAnchor
           tagged
         else
-          anchors.update(anchorName.s, tagged)
+          anchors.update(anchorName, tagged)
           // Outer call sees lastNodeHadAnchor=true so the "two anchors"
           // check on its prefix-with-newline branch can fire.
           lastNodeHadAnchor = true
@@ -2979,8 +2976,8 @@ object Yaml extends Yaml1, Dynamic:
     // can detect a bare-prefix-with-block). Writes results to `prefixAnchor`,
     // `prefixTag`, `prefixHeadByte` to avoid per-call Tuple3 allocation.
     private update def consumeNodePrefixes()(using Tactic[Parse.Error]): Unit =
-      var anchorName = t""
-      var tagText = t""
+      var anchorName = ""
+      var tagText = ""
       var done = false
 
       while !done do
@@ -3018,7 +3015,6 @@ object Yaml extends Yaml1, Dynamic:
                     peek != CloseBrace
                 do advance()
 
-            . tt
 
             validateTagHandle(tagText)
             skipSpaces()
@@ -3051,12 +3047,11 @@ object Yaml extends Yaml1, Dynamic:
             peek != Comma
         do advance()
 
-      . tt
 
     private update def parseAlias()(using Tactic[Parse.Error]): Yaml.Ast =
       val name = readWord()
 
-      anchors.get(name.s) match
+      anchors.get(name) match
         case Some(value) => value
         case None        => errorAt(Issue.UnknownAlias(name))
 
@@ -3127,7 +3122,7 @@ object Yaml extends Yaml1, Dynamic:
             val keyAst =
               if headAnchor.nil then tagged
               else
-                anchors.update(headAnchor.s, tagged)
+                anchors.update(headAnchor, tagged)
                 tagged
 
             if !headTag.nil || !headAnchor.nil then prefixesConsumed = true
@@ -3182,7 +3177,7 @@ object Yaml extends Yaml1, Dynamic:
       docStartLineEnd >= 0 && pos <= docStartLineEnd
 
     private update def parsePlainOrBlockMapping
-      ( indent: Int, headTag: Text = t"", headAnchor: Text = t"" )
+      ( indent: Int, headTag: Text = "", headAnchor: Text = "" )
       ( using Tactic[Parse.Error] )
     :   Yaml.Ast =
 
@@ -3203,7 +3198,7 @@ object Yaml extends Yaml1, Dynamic:
         val keyAst =
           if headAnchor.nil then tagged
           else
-            anchors.update(headAnchor.s, tagged)
+            anchors.update(headAnchor, tagged)
             tagged
 
         if !headTag.nil || !headAnchor.nil then prefixesConsumed = true
@@ -3428,16 +3423,18 @@ object Yaml extends Yaml1, Dynamic:
 
     // Trim trailing space/tab from the produced text.
     private update def trimEndWhitespace(text: Text): Text =
-      val s = text.s
-      var n = s.length
-      while n > 0 && (s.charAt(n - 1) == ' ' || s.charAt(n - 1) == '\t') do n -= 1
-      if n == s.length then text else s.substring(0, n).nn.tt
+      val s = text
+      var n = scala.Primitive.length(s)
+      while n > 0 &&
+        (scala.Primitive.charAt(s, n - 1) == ' ' || scala.Primitive.charAt(s, n - 1) == '\t')
+      do n -= 1
+      if n == scala.Primitive.length(s) then text else scala.Primitive.substring(s, 0, n)
 
     // Resolve a plain-scalar string into a Yaml.Ast primitive.
     private update def resolvePlainScalar(text: Text): Yaml.Ast =
-      val s = text.s
+      val s = text
 
-      if s.isEmpty then Yaml.Ast.Null
+      if scala.Primitive.isEmpty(s) then Yaml.Ast.Null
       else s match
         case "null" | "Null" | "NULL" | "~"   => Yaml.Ast.Null
         case "true" | "True" | "TRUE"         => Yaml.Ast.Bool(true)
@@ -3462,12 +3459,12 @@ object Yaml extends Yaml1, Dynamic:
     // we want to recognise (avoids `Option`/exception overhead on the
     // common reject path during plain-scalar resolution).
     private update def parsePlainIntegerOrNull(s: String): Yaml.Ast | Null =
-      val len = s.length
+      val len = scala.Primitive.length(s)
       if len == 0 then return null
       var i = 0
       var negative = false
 
-      s.charAt(0) match
+      scala.Primitive.charAt(s, 0) match
         case '-' => negative = true; i = 1
         case '+' => i = 1
         case _   => ()
@@ -3475,15 +3472,15 @@ object Yaml extends Yaml1, Dynamic:
       if i >= len then return null
 
       // Hex / octal prefixes (after optional sign).
-      if i + 1 < len && s.charAt(i) == '0' then
-        val p = s.charAt(i + 1)
+      if i + 1 < len && scala.Primitive.charAt(s, i) == '0' then
+        val p = scala.Primitive.charAt(s, i + 1)
 
         if p == 'x' || p == 'X' then return parseRadix(s, i + 2, 16, negative)
 
         if p == 'o' || p == 'O' then return parseRadix(s, i + 2, 8, negative)
 
       // Decimal: pure digits only (no leading zeroes except "0").
-      val first = s.charAt(i)
+      val first = scala.Primitive.charAt(s, i)
       if first < '0' || first > '9' then return null
       if first == '0' && i + 1 < len then return null  // "01" is not a YAML int
 
@@ -3494,23 +3491,23 @@ object Yaml extends Yaml1, Dynamic:
       val digitCount = len - i
 
       if digitCount > 19 then
-        val digits = s.substring(i, len).nn
+        val digits = scala.Primitive.substring(s, i, len)
         // All-digit string already validated by the caller's branching
         // (fall-through on non-digit). Build a BCD from the magnitude.
         var k = 0
 
-        while k < digits.length do
-          val c = digits.charAt(k)
+        while k < scala.Primitive.length(digits) do
+          val c = scala.Primitive.charAt(digits, k)
           if c < '0' || c > '9' then return null
           k += 1
 
         return Yaml.Ast.BcdValue(Bcd.fromString(digits, negative))
 
       if digitCount == 19 then
-        val v = Numerals.long(s.tt):
+        val v = Numerals.long(s):
           // 19-digit boundary that overflows `Long` (e.g. `10000000000000000000`):
           // preserve precision in BCD instead of dropping the value.
-          val digits = s.substring(i, len).nn
+          val digits = scala.Primitive.substring(s, i, len)
           return Yaml.Ast.BcdValue(Bcd.fromString(digits, negative))
 
         return Yaml.Ast.Integer(v)
@@ -3518,7 +3515,7 @@ object Yaml extends Yaml1, Dynamic:
       var acc: Long = 0L
 
       while i < len do
-        val c = s.charAt(i)
+        val c = scala.Primitive.charAt(s, i)
         if c < '0' || c > '9' then return null
         acc = acc*10L + (c - '0')
         i += 1
@@ -3528,13 +3525,13 @@ object Yaml extends Yaml1, Dynamic:
     private update def parseRadix(s: String, start: Int, radix: Int, negative: Boolean)
     :   Yaml.Ast | Null =
 
-      val len = s.length
+      val len = scala.Primitive.length(s)
       if start >= len then return null
       var acc: Long = 0L
       var i = start
 
       while i < len do
-        val c = s.charAt(i)
+        val c = scala.Primitive.charAt(s, i)
 
         val d =
           if c >= '0' && c <= '9' then c - '0'
@@ -3553,12 +3550,12 @@ object Yaml extends Yaml1, Dynamic:
     // `.`, ≤1 `e`/`E`, and the `e`/`E` (if present) must be followed by
     // an optional sign and at least one digit.
     private update def parsePlainDecimalOrNull(s: String): Yaml.Ast | Null =
-      val len = s.length
+      val len = scala.Primitive.length(s)
       if len == 0 then return null
 
       var i = 0
 
-      s.charAt(0) match
+      scala.Primitive.charAt(s, 0) match
         case '-' | '+' => i = 1
         case _         => ()
 
@@ -3568,7 +3565,7 @@ object Yaml extends Yaml1, Dynamic:
       var expHasDigit = false
 
       while i < len do
-        val c = s.charAt(i)
+        val c = scala.Primitive.charAt(s, i)
 
         if c >= '0' && c <= '9' then
           if expSeen then expHasDigit = true else hasDigit = true
@@ -3580,7 +3577,7 @@ object Yaml extends Yaml1, Dynamic:
           expSeen = true
 
           if i + 1 < len then
-            val nx = s.charAt(i + 1)
+            val nx = scala.Primitive.charAt(s, i + 1)
             if nx == '+' || nx == '-' then i += 1
         else
           return null
@@ -3593,15 +3590,16 @@ object Yaml extends Yaml1, Dynamic:
       // Try `Double.parseDouble` first; if the round-tripped value
       // differs from the source (precision loss) or the source has more
       // significant digits than `Double`'s ~17, fall back to BCD.
-      val d = Numerals.double(s.tt)(return null)
+      val d = Numerals.double(s)(return null)
       val significantDigits = countSignificantDigits(s)
 
       if significantDigits > 17 then
-        val negative = s.length > 0 && s.charAt(0) == '-'
+        val negative = scala.Primitive.length(s) > 0 && scala.Primitive.charAt(s, 0) == '-'
 
         val unsigned =
-          if s.length > 0 && (s.charAt(0) == '-' || s.charAt(0) == '+')
-          then s.substring(1).nn
+          if scala.Primitive.length(s) > 0 &&
+            (scala.Primitive.charAt(s, 0) == '-' || scala.Primitive.charAt(s, 0) == '+')
+          then scala.Primitive.substring(s, 1)
           else s
 
         Yaml.Ast.BcdValue(Bcd.fromString(unsigned, negative))
@@ -3613,8 +3611,8 @@ object Yaml extends Yaml1, Dynamic:
       var seenNonZero = false
       var i = 0
 
-      while i < s.length do
-        val c = s.charAt(i)
+      while i < scala.Primitive.length(s) do
+        val c = scala.Primitive.charAt(s, i)
 
         if c >= '0' && c <= '9' then
           if c != '0' then seenNonZero = true
@@ -4099,7 +4097,7 @@ object Yaml extends Yaml1, Dynamic:
 
         if anchorName.nil then tagged
         else
-          anchors.update(anchorName.s, tagged)
+          anchors.update(anchorName, tagged)
           tagged
 
     // Plain scalar within a flow context: terminates on `,`, `]`, `}`,
@@ -4316,7 +4314,7 @@ object Yaml extends Yaml1, Dynamic:
           val keyAst =
             if keyAnchor.nil then tagged
             else
-              anchors.update(keyAnchor.s, tagged)
+              anchors.update(keyAnchor, tagged)
               tagged
 
           skipSpaces()
@@ -4843,26 +4841,28 @@ object Yaml extends Yaml1, Dynamic:
     // (`!`) and secondary (`!!`) handles are built-in. Verbatim tags
     // (`!<URI>`) skip resolution entirely.
     private update def validateTagHandle(tagText: Text)(using Tactic[Parse.Error]): Unit =
-      val s = tagText.s
+      val s = tagText
 
-      if s.length >= 2 && s.charAt(0) == '!' && s.charAt(1) != '<' then
-        val secondBang = s.indexOf('!', 1)
+      if scala.Primitive.length(s) >= 2 && scala.Primitive.charAt(s, 0) == '!' &&
+        scala.Primitive.charAt(s, 1) != '<'
+      then
+        val secondBang = scala.Primitive.indexOf(s, '!', 1)
 
         if secondBang > 1 then
-          val handle = s.substring(0, secondBang + 1).nn
+          val handle = scala.Primitive.substring(s, 0, secondBang + 1)
 
           if handle != "!!" && !tagHandles.defines(handle) then
-            errorAt(Issue.UndefinedTagHandle(handle.tt))
+            errorAt(Issue.UndefinedTagHandle(handle))
 
     private update def applyTag(tag: Text, value: Yaml.Ast)(using Tactic[Parse.Error])
     :   Yaml.Ast =
 
-      tag.s match
+      tag match
         case "!" | "!!" | "!!str" =>
           // Non-specific tags, and `!!str`, force the string type for plain scalars (preventing
           // implicit type resolution into int/bool/etc). A bare tag with no scalar content is the
           // empty string, not the literal text "null".
-          if value == null then Yaml.Ast.Str(t"")
+          if value == null then Yaml.Ast.Str("")
           else Universal.cast[Matchable](value) match
             case scalar: Long    => Yaml.Ast.Str(scalar.tt)
             case scalar: Double  => Yaml.Ast.Str(Text(scalar))
@@ -5148,7 +5148,7 @@ object Yaml extends Yaml1, Dynamic:
           lastNodeHadAnchor = savedLastNodeHadAnchor
           tagged
         else
-          anchors.update(anchorName.s, tagged)
+          anchors.update(anchorName, tagged)
           lastNodeHadAnchor = true
           tagged
 
@@ -5220,7 +5220,7 @@ object Yaml extends Yaml1, Dynamic:
               val keyAst =
                 if headAnchor.nil then tagged
                 else
-                  anchors.update(headAnchor.s, tagged)
+                  anchors.update(headAnchor, tagged)
                   tagged
 
               if !headTag.nil || !headAnchor.nil then prefixesConsumed = true
@@ -5267,7 +5267,7 @@ object Yaml extends Yaml1, Dynamic:
         val keyAst =
           if headAnchor.nil then tagged
           else
-            anchors.update(headAnchor.s, tagged)
+            anchors.update(headAnchor, tagged)
             tagged
 
         if !headTag.nil || !headAnchor.nil then prefixesConsumed = true
@@ -5498,7 +5498,7 @@ object Yaml extends Yaml1, Dynamic:
           val keyAst =
             if keyAnchor.nil then tagged
             else
-              anchors.update(keyAnchor.s, tagged)
+              anchors.update(keyAnchor, tagged)
               tagged
 
           skipSpaces()
@@ -5855,7 +5855,7 @@ object Yaml extends Yaml1, Dynamic:
 
         if anchorName.nil then tagged
         else
-          anchors.update(anchorName.s, tagged)
+          anchors.update(anchorName, tagged)
           tagged
 
     // Tracked variant of `parseQuestion`. Either parses an explicit-key
@@ -5889,7 +5889,7 @@ object Yaml extends Yaml1, Dynamic:
         result
       else
         parsePlainOrBlockMappingTracked
-          ( indent, t"", t"", indexOut, startLine, startColumn, startMark )
+          ( indent, "", "", indexOut, startLine, startColumn, startMark )
 
     // Tracked variant of `parseMinus`. Either parses a block sequence
     // (emitting a composite descriptor) or delegates to
@@ -5919,7 +5919,7 @@ object Yaml extends Yaml1, Dynamic:
           ( currentColumn(), indexOut, startLine, startColumn, startMark )
       else
         parsePlainOrBlockMappingTracked
-          ( indent, t"", t"", indexOut, startLine, startColumn, startMark )
+          ( indent, "", "", indexOut, startLine, startColumn, startMark )
 
     // Tracked variant of `readExplicitPair`. Appends the key's position
     // descriptor (3 ints) plus the value's descriptor to `scratch`.
@@ -6229,8 +6229,7 @@ object Yaml extends Yaml1, Dynamic:
     given double: Double is Yaml.Field = (reader, node) => reader.double(node)
     given float: Float is Yaml.Field = (reader, node) => reader.float(node)
     given boolean: Boolean is Yaml.Field = (reader, node) => reader.boolean(node)
-    given text: Text is Yaml.Field = (reader, node) => reader.string(node).tt
-    given string: String is Yaml.Field = (reader, node) => reader.string(node)
+    given text: Text is Yaml.Field = (reader, node) => reader.string(node)
     given unit: Unit is Yaml.Field = (reader, node) => reader.unit(node)
 
     // The `optionalityOptions` policies, as the tree decoder's `optional`: an absent key and a
@@ -6346,12 +6345,12 @@ object Yaml extends Yaml1, Dynamic:
                 val rawKey = Universal.cast[Yaml.Ast](entries.stdlib(ordinal.n0*2))
 
                 val key: Text =
-                  if rawKey.isNull then t"null"
+                  if rawKey.isNull then "null"
                   else (rawKey: Any).asMatchable match
-                    case s: String                    => s.tt
-                    case k: Long                      => k.tt
-                    case k: Double                    => Text(k)
-                    case k: Boolean                   => k.tt
+                    case s: String  => s
+                    case k: Long    => k.tt
+                    case k: Double  => Text(k)
+                    case k: Boolean => k.tt
 
                     case other =>
                       reader.tactic.abort:
@@ -6494,7 +6493,7 @@ object Yaml extends Yaml1, Dynamic:
           contexts[derivation]()[Venture[Any]]: [field] =>
             context =>
               val key: Text = renames(label).or(label)
-              val found = Yaml.Field.lookup(mapping, key.s)
+              val found = Yaml.Field.lookup(mapping, key)
 
               def parseNow(): field =
                 if found != null then contextual.parse(reader, found)
@@ -6575,16 +6574,16 @@ object Yaml extends Yaml1, Dynamic:
     update def double(value: Double): Unit =
       lead()
 
-      if value.nan then builder.append(t".nan")
-      else if value.coincides(Double.PositiveInfinity) then builder.append(t".inf")
-      else if value.coincides(Double.NegativeInfinity) then builder.append(t"-.inf")
+      if value.nan then builder.append(".nan")
+      else if value.coincides(Double.PositiveInfinity) then builder.append(".inf")
+      else if value.coincides(Double.NegativeInfinity) then builder.append("-.inf")
       else builder.append(Text(value))
 
       line()
 
     update def boolean(value: Boolean): Unit =
       lead()
-      builder.append(if value then t"true" else t"false")
+      builder.append(if value then "true" else "false")
       line()
 
     update def string(value: String): Unit =
@@ -6594,13 +6593,13 @@ object Yaml extends Yaml1, Dynamic:
 
     update def nullValue(): Unit =
       lead()
-      builder.append(t"null")
+      builder.append("null")
       line()
 
     // An empty mapping or sequence, on one line.
     update def empty(mapping: Boolean): Unit =
       lead()
-      builder.append(if mapping then t"{}" else t"[]")
+      builder.append(if mapping then "{}" else "[]")
       line()
 
     // The `key:` marker of a mapping entry.
@@ -6649,8 +6648,7 @@ object Yaml extends Yaml1, Dynamic:
     given double: Double is Yaml.Writable = (value, out) => out.double(value)
     given float: Float is Yaml.Writable = (value, out) => out.double(value.toDouble)
     given boolean: Boolean is Yaml.Writable = (value, out) => out.boolean(value)
-    given text: Text is Yaml.Writable = (value, out) => out.string(value.s)
-    given string: String is Yaml.Writable = (value, out) => out.string(value)
+    given text: Text is Yaml.Writable = (value, out) => out.string(value)
     given unit: Unit is Yaml.Writable = (value, out) => out.nullValue()
 
     given optional: [inner <: value, value >: Unset.type: Mandatable to inner]
@@ -6742,7 +6740,7 @@ object Yaml extends Yaml1, Dynamic:
             val outer = out.open()
 
             value.each: (key, element) =>
-              out.key(key.encode.s)
+              out.key(key.encode)
               writable.write(element, out)
 
             out.close(outer)
@@ -6844,7 +6842,7 @@ object Yaml extends Yaml1, Dynamic:
           fields(value): [field] =>
             field =>
               if !contextual.absent(field) then
-                out.key(renames(label).or(label).s)
+                out.key(renames(label).or(label))
                 contextual.write(field, out))
 
   // `import codecs.derived`: the tree codecs, even for a type with a direct instance in
@@ -6943,7 +6941,7 @@ extends Dynamic:
   // when the field is absent. Mirrors Jacinta's `Json.apply(field)`.
   def apply(field: Text): Yaml =
     if root.isAbsent then new Yaml(Yaml.Ast(Unset))
-    else root.objectIndexOf(field.s) match
+    else root.objectIndexOf(field) match
       case -1    => new Yaml(Yaml.Ast(Unset))
       case index => new Yaml(root.objectValue(index))
 
@@ -6951,12 +6949,12 @@ extends Dynamic:
   // Gated on an erased `Yaml is Dynamical` so the feature is opt-in via
   // `import dynamicAccess.dynamicYaml` or a `dynamically` block.
   def selectDynamic(field: String)(using erased dynamical: (? >: Yaml) is Dynamical): Yaml =
-    apply(field.tt)
+    apply(field)
 
   def applyDynamic(field: String)(index: Int)(using erased dynamical: (? >: Yaml) is Dynamical)
   :   Yaml raises Yaml.Error =
 
-    apply(field.tt)(index)
+    apply(field)(index)
 
   // Immutable update: `yaml(0) = newValue` desugars to `update(0, newValue)`.
   def update[value: Encodable in Yaml](index: Int, value: value)

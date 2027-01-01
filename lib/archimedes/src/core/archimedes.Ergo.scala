@@ -89,58 +89,58 @@ object Ergo:
     case Fixed(name: Text, value: Text) extends Directive(name)
 
   private val directives: List[(Char, Directive)] = List(
-    '⧆' -> Directive.Fixed(t"displaystyle", t"true"),
-    '⧄' -> Directive.Fixed(t"displaystyle", t"false"),
-    '⌄' -> Directive.Param(t"scriptlevel"),
-    '◻' -> Directive.Fixed(t"display", t"block"),
-    '▭' -> Directive.Fixed(t"display", t"inline"),
-    '●' -> Directive.Param(t"mathcolor"),
-    '▨' -> Directive.Param(t"mathbackground"),
-    '⟑' -> Directive.Param(t"mathsize"),
-    '⦱' -> Directive.Fixed(t"mathvariant", t"normal"),
-    '⊩' -> Directive.Fixed(t"dir", t"ltr"),
-    '⫣' -> Directive.Fixed(t"dir", t"rtl"),
-    '⊰' -> Directive.Fixed(t"form", t"prefix"),
-    '⊹' -> Directive.Fixed(t"form", t"infix"),
-    '⊱' -> Directive.Fixed(t"form", t"postfix"),
-    '∥' -> Directive.Fixed(t"fence", t"true"),
-    '∤' -> Directive.Fixed(t"fence", t"false"),
-    '▮' -> Directive.Fixed(t"separator", t"true"),
-    '▯' -> Directive.Fixed(t"separator", t"false"),
-    '⇿' -> Directive.Fixed(t"stretchy", t"true"),
-    '↮' -> Directive.Fixed(t"stretchy", t"false"),
-    '⋈' -> Directive.Fixed(t"symmetric", t"true"),
-    '⋊' -> Directive.Fixed(t"symmetric", t"false"),
-    '◆' -> Directive.Fixed(t"largeop", t"true"),
-    '◇' -> Directive.Fixed(t"largeop", t"false"),
-    '⧳' -> Directive.Fixed(t"movablelimits", t"true"),
-    '⧯' -> Directive.Fixed(t"movablelimits", t"false"),
-    '⧔' -> Directive.Param(t"lspace"),
-    '⧕' -> Directive.Param(t"rspace"),
-    '⟰' -> Directive.Param(t"maxsize"),
-    '⟱' -> Directive.Param(t"minsize"),
-    '↔' -> Directive.Param(t"width"),
-    '⍏' -> Directive.Param(t"height"),
-    '⍖' -> Directive.Param(t"depth"),
-    '↕' -> Directive.Param(t"voffset"),
-    '═' -> Directive.Param(t"linethickness"),
-    '◠' -> Directive.Fixed(t"accent", t"true"),
-    '⌢' -> Directive.Fixed(t"accent", t"false"),
-    '◡' -> Directive.Fixed(t"accentunder", t"true"),
-    '⌣' -> Directive.Fixed(t"accentunder", t"false"),
-    '⚙' -> Directive.Param(t"actiontype"))
+    '⧆' -> Directive.Fixed("displaystyle", "true"),
+    '⧄' -> Directive.Fixed("displaystyle", "false"),
+    '⌄' -> Directive.Param("scriptlevel"),
+    '◻' -> Directive.Fixed("display", "block"),
+    '▭' -> Directive.Fixed("display", "inline"),
+    '●' -> Directive.Param("mathcolor"),
+    '▨' -> Directive.Param("mathbackground"),
+    '⟑' -> Directive.Param("mathsize"),
+    '⦱' -> Directive.Fixed("mathvariant", "normal"),
+    '⊩' -> Directive.Fixed("dir", "ltr"),
+    '⫣' -> Directive.Fixed("dir", "rtl"),
+    '⊰' -> Directive.Fixed("form", "prefix"),
+    '⊹' -> Directive.Fixed("form", "infix"),
+    '⊱' -> Directive.Fixed("form", "postfix"),
+    '∥' -> Directive.Fixed("fence", "true"),
+    '∤' -> Directive.Fixed("fence", "false"),
+    '▮' -> Directive.Fixed("separator", "true"),
+    '▯' -> Directive.Fixed("separator", "false"),
+    '⇿' -> Directive.Fixed("stretchy", "true"),
+    '↮' -> Directive.Fixed("stretchy", "false"),
+    '⋈' -> Directive.Fixed("symmetric", "true"),
+    '⋊' -> Directive.Fixed("symmetric", "false"),
+    '◆' -> Directive.Fixed("largeop", "true"),
+    '◇' -> Directive.Fixed("largeop", "false"),
+    '⧳' -> Directive.Fixed("movablelimits", "true"),
+    '⧯' -> Directive.Fixed("movablelimits", "false"),
+    '⧔' -> Directive.Param("lspace"),
+    '⧕' -> Directive.Param("rspace"),
+    '⟰' -> Directive.Param("maxsize"),
+    '⟱' -> Directive.Param("minsize"),
+    '↔' -> Directive.Param("width"),
+    '⍏' -> Directive.Param("height"),
+    '⍖' -> Directive.Param("depth"),
+    '↕' -> Directive.Param("voffset"),
+    '═' -> Directive.Param("linethickness"),
+    '◠' -> Directive.Fixed("accent", "true"),
+    '⌢' -> Directive.Fixed("accent", "false"),
+    '◡' -> Directive.Fixed("accentunder", "true"),
+    '⌣' -> Directive.Fixed("accentunder", "false"),
+    '⚙' -> Directive.Param("actiontype"))
 
   private def directive(char: Char): Optional[Directive] =
     directives.reap { case (glyph, entry) if glyph == char => entry }
 
   def parse(input: Text)(using Tactic[Ergo.Error]): Math =
-    Parser(input.s, Iterator.empty).parseTop()
+    Parser(input, Iterator.empty).parseTop()
 
   // Parses an interpolated `ergo""` literal: the `parts` are joined with a hole
   // sentinel, and each hole yields the corresponding already-encoded `atoms` node
   // as a single atom, in left-to-right order.
   def interpolate(parts: Seq[Text], atoms: Seq[Mathml])(using Tactic[Ergo.Error]): Math =
-    Parser(parts.map(_.s).mkString(Hole.tt.s), Iterator.from(atoms.iterator))
+    Parser(parts.mkString(Hole.tt), Iterator.from(atoms.iterator))
     . parseTop()
 
   // Parse-or-throw, gated by `Unsafe`, for the `ergo""` interpolator's generated code, which
@@ -174,9 +174,10 @@ object Ergo:
   private def sequence(nodes: List[Mathml])(using Tactic[Ergo.Error]): Text =
     val parts: List[Text] = nodes.map(emit(_, false)).filter(!_.nil)
 
-    parts.fold[Text](t""): (acc: Text, next: Text) =>
+    parts.fold[Text](""): (acc: Text, next: Text) =>
       if acc.nil then next
-      else if merges(acc.s.charAt(acc.length - 1), next.s.charAt(0)) then t"$acc $next"
+      else if merges(Primitive.charAt(acc, acc.length - 1), Primitive.charAt(next, 0))
+      then t"$acc $next"
       else t"$acc$next"
 
   private def merges(left: Char, right: Char): Boolean =
@@ -192,7 +193,7 @@ object Ergo:
     else core
 
   private def emit(node: Mathml, asOperand: Boolean)(using Tactic[Ergo.Error]): Text = node match
-    case Mo(value, attributes) if value.length == 1 && special(value.s.charAt(0)) =>
+    case Mo(value, attributes) if value.length == 1 && special(Primitive.charAt(value, 0)) =>
       t"${group(value)}${directivesFor(attributes)}"
 
     case Mi(value, attributes) => t"$value${directivesFor(attributes)}"
@@ -222,15 +223,15 @@ object Ergo:
       finish(t"${operand(base)}↘${operand(sub)}↗${operand(sup)}", attributes, asOperand, false)
 
     case Munder(base, under, attributes) =>
-      val kept = accentless(attributes, under, t"accentunder")
+      val kept = accentless(attributes, under, "accentunder")
       finish(t"${operand(base)}↓${operand(under)}", kept, asOperand, false)
 
     case Mover(base, over, attributes) =>
-      val kept = accentless(attributes, over, t"accent")
+      val kept = accentless(attributes, over, "accent")
       finish(t"${operand(base)}↑${operand(over)}", kept, asOperand, false)
 
     case Munderover(base, under, over, attributes) =>
-      val kept = accentless(accentless(attributes, under, t"accentunder"), over, t"accent")
+      val kept = accentless(accentless(attributes, under, "accentunder"), over, "accent")
       finish(t"${operand(base)}↓${operand(under)}↑${operand(over)}", kept, asOperand, false)
 
     case other => abort(Ergo.Error(Ergo.Error.Reason.Unsupported(other.label)))
@@ -241,7 +242,7 @@ object Ergo:
   :   List[(Text, Text)] =
 
     script match
-      case _: Mo => attributes.filter(_ != (name, t"true"))
+      case _: Mo => attributes.filter(_ != (name, "true"))
       case _     => attributes
 
   private def serializeTable(table: Mtable)(using Tactic[Ergo.Error]): Text =
@@ -251,11 +252,11 @@ object Ergo:
 
     if rows.size == 1 then
       // The guard makes the row present; the default is unreachable.
-      val row = rows.head.lay(t"")(_.join)
+      val row = rows.head.lay("")(_.join)
       t"$RowVec($row)"
     else if rows.all(_.size == 1) then
       // Likewise, each row is known to hold exactly one cell.
-      val column = rows.map(_.head.or(t"")).join
+      val column = rows.map(_.head.or("")).join
       t"$ColVec($column)"
     else
       val body = rows.map { cells => group(cells.join) }.join
@@ -282,17 +283,18 @@ object Ergo:
     private var open = '('
     private var close = ')'
 
-    private def peek: Char = if pos < s.length then s.charAt(pos) else '\u0000'
+    private def peek: Char = if pos < s.length then Primitive.charAt(s, pos) else '\u0000'
 
     private def peekAt(offset: Int): Char =
-      if pos + offset < s.length then s.charAt(pos + offset) else ' '
+      if pos + offset < s.length then Primitive.charAt(s, pos + offset) else ' '
 
     private update def advance(): Char =
       val c = peek
       pos += 1
       c
 
-    private update def skipSpaces(): Unit = while pos < s.length && s.charAt(pos) == ' ' do pos += 1
+    private update def skipSpaces(): Unit =
+      while pos < s.length && Primitive.charAt(s, pos) == ' ' do pos += 1
 
     private def fail(reason: Ergo.Error.Reason): Nothing =
       abort(Ergo.Error(reason, pos))
@@ -308,8 +310,8 @@ object Ergo:
       advance()
 
     update def parseTop(): Math =
-      if s.isEmpty then fail(Ergo.Error.Reason.Empty)
-      open = s.charAt(0)
+      if Primitive.isEmpty(s) then fail(Ergo.Error.Reason.Empty)
+      open = Primitive.charAt(s, 0)
       if !pairs.contains(open) then fail(Ergo.Error.Reason.BadOpener(open))
 
       close = pairs(open)
@@ -368,7 +370,7 @@ object Ergo:
       // An `↑`/`↓` script that is a single `Mo` (a bar/hat/vec-style mark) is an
       // accent; an identifier or group is an ordinary limit.
       def accent(script: Mathml, name: Text): List[(Text, Text)] = script match
-        case _: Mo => List(name -> t"true")
+        case _: Mo => List(name -> "true")
         case _     => Nil
 
       val limited = (under, over) match
@@ -376,18 +378,18 @@ object Ergo:
 
         case (u, Unset) =>
           val script = u.or(base)
-          Munder(base, script, accent(script, t"accentunder"))
+          Munder(base, script, accent(script, "accentunder"))
 
         case (Unset, o) =>
           val script = o.or(base)
-          Mover(base, script, accent(script, t"accent"))
+          Mover(base, script, accent(script, "accent"))
 
         case (u, o) =>
           val below = u.or(base)
           val above = o.or(base)
 
           Munderover(base, below, above,
-            accent(below, t"accentunder") + accent(above, t"accent"))
+            accent(below, "accentunder") + accent(above, "accent"))
 
       (sub, sup) match
         case (Unset, Unset) => limited
@@ -405,11 +407,11 @@ object Ergo:
       var depth = 1
 
       while pos < s.length && depth > 0 do
-        val ch = s.charAt(pos)
+        val ch = Primitive.charAt(s, pos)
         if ch == open then depth += 1 else if ch == close then depth -= 1
         if depth > 0 then pos += 1
 
-      val raw = s.substring(start, pos).nn.tt
+      val raw = Primitive.substring(s, start, pos)
       closeGroup()
       raw
 
@@ -470,16 +472,17 @@ object Ergo:
         parseVector(row = false)
       else if c.letter then
         val start = pos
-        while pos < s.length && s.charAt(pos).letter do pos += 1
-        rooted(Mi(s.substring(start, pos).nn.tt))
+        while pos < s.length && Primitive.charAt(s, pos).letter do pos += 1
+        rooted(Mi(Primitive.substring(s, start, pos)))
       else if c.digit then
         val start = pos
 
-        while pos < s.length && (s.charAt(pos).digit ||
-          s.charAt(pos) == '.' && pos + 1 < s.length && s.charAt(pos + 1).digit)
+        while pos < s.length && (Primitive.charAt(s, pos).digit ||
+          Primitive.charAt(s, pos) == '.' && pos + 1 < s.length &&
+          Primitive.charAt(s, pos + 1).digit)
         do pos += 1
 
-        rooted(Mn(s.substring(start, pos).nn.tt))
+        rooted(Mn(Primitive.substring(s, start, pos)))
       else if c == '\u0000' then
         fail(Ergo.Error.Reason.UnexpectedEnd)
       else

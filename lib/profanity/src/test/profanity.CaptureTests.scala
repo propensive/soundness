@@ -77,7 +77,7 @@ object CaptureTests extends Suite("terminal-capture", m"Terminal confinement tes
             val events = terminal.eventIterator()
             events.next()
             ()
-      . map(_.message.tt)
+      . map(_.message)
     . assert(_ == Nil)
 
     test(m"the event iterator cannot be returned from interactive"):
@@ -85,13 +85,13 @@ object CaptureTests extends Suite("terminal-capture", m"Terminal confinement tes
         def attempt(using Console, Monitor, Probate, Environment, Every[Terminal.Feature])
         :   murmuration.Iterator[Terminal.Event] =
           interactive(summon[Terminal].eventIterator())
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"outlives its scope")))
+      . map(_.message)
+    . assert(_.exists(_.contains("outlives its scope")))
 
     test(m"the event iterator cannot be asked of a read-only Terminal"):
       demilitarize:
         def attempt(terminal: Terminal): Unit =
           terminal.eventIterator()
           ()
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"read-only")))
+      . map(_.message)
+    . assert(_.exists(_.contains("read-only")))

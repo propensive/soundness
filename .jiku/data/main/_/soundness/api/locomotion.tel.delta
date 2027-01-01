@@ -1,0 +1,43 @@
+jiku 2 release
+
+@ 0 2 0 124eb537e22fae810d6a1034b4f9a7ea
++     val bytes: Data = Person("Percy", 30).in[Protobuf].encode   // the wire bytes
++     Chain(bytes).read[Person in Protobuf]                        // Person("Percy", 30)
+
+@ 0 1 0 0fd23290a6aad717112ae40e3b72a8d3
++             Person("AB", 0).in[Protobuf].encode.to[List]   // List(0x0a, 0x02, 0x41, 0x42, 0x10, 0x00)
+
+@ 0 1 0 115be6d153a53da41a41506bf2702d27
++             Wrapper(Point(3, 4), "o").in[Protobuf].encode.to[List]   // List(0x0a, 0x04, 0x08, 0x03, 0x10, 0x04, 0x12, 0x01, 0x6f)
+
+@ 0 1 0 1aeb59c411d45b241b411878be1d0fc2
++             Chain(Wrapper(Point(3, 4), "o").in[Protobuf].encode).read[Wrapper in Protobuf]   // Wrapper(Point(3, 4), "o")
+
+@ 0 2 0 1469c1424f95e01b029160119cc3eaf1
++       val wrapper: Protobuf = Wrapper(Point(3, 4), "origin").in[Protobuf]
++       wrapper.lens(_(Prim) = Point(7, 8)).as[Wrapper]   // Wrapper(Point(7, 8), "origin")
+
+@ 0 1 0 0f426416628e0b070b043c936ee3d601
++       Labels(Map("a" -> "b")).in[Protobuf].encode.to[List]   // List(0x0a, 0x06, 0x0a, 0x01, 0x61, 0x12, 0x01, 0x62)
+
+@ 0 1 0 02cb33949b3032f211c13fe2ade87402
++         Declared(5, "five").in[Data over Protobuf].read[Declared in Protobuf]
+
+@ 0 1 0 1970e307cc4061901a2a6a297460fabf
++         val bytes = Person("Hal", 36).in[Protobuf].encode
+
+@ 0 2 0 0dcc63e7868da57e00179cdc7f2a04a8
++         Person("Hal", 36).in[Protobuf].encode              // written once, directly
++         Protobuf.Printable.print(Person("Hal", 36))        // the same bytes
+
+@ 0 1 0 1ea9d714e0bd161519c5a5b7b88ba570
++         Protobuf.Printable.emit(Person("Hal", 36), blocks += _)
+
+@ 0 1 0 038550b06f592ca7140359d1409c3545
++       Sparse(1, "").in[Protobuf].encode.keep(2)   // the tag 0x18: field 3, varint
+
+@ 0 1 0 0d68a3b3294b6e5d18a38e9ddb3da6e1
++       Person("Hal", 36).in[Data over Protobuf].read[Person in Protobuf]
+
+@ 0 1 0 0d470ab025ca02e5163777fdb35b8a76
++       val body: Protobuf = Person("Percy", 30).in[Protobuf]

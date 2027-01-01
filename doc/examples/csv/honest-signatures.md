@@ -11,7 +11,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val sheet: Sheet = t"Bottom,261\nQuince,121".read[Sheet]
+      val sheet: Sheet = "Bottom,261\nQuince,121".read[Sheet]
 frame
   label Comma-separated values
   highlight csvFormat  commas, and quoting with "
@@ -19,7 +19,7 @@ frame
       import strategies.throwUnsafely
       import dsvFormats.csvFormat
 
-      val sheet: Sheet = t"Bottom,261\nQuince,121".read[Sheet]
+      val sheet: Sheet = "Bottom,261\nQuince,121".read[Sheet]
 ##
 ```
 

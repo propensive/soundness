@@ -30,7 +30,7 @@ frame
 run
 errors show
 ##
-player(t"name=Quince&email=nobody")
+player("name=Quince&email=nobody")
 ```
 
 [Submissions](../../soundness/modules/forms.md#submissions) describes how a failure points at

@@ -19,9 +19,9 @@ frame
 
       def cast() =
         val fairies = BloomFilter[Text](10_000, 0.01)
-        fairies.add(t"Oberon")
+        fairies.add("Oberon")
         val frozen = BloomFilter.freeze(fairies)
-        fairies.add(t"Titania")
+        fairies.add("Titania")
         frozen
 frame
   label Every element added first
@@ -31,8 +31,8 @@ frame
 
       def cast() =
         val fairies = BloomFilter[Text](10_000, 0.01)
-        fairies.add(t"Oberon")
-        fairies.add(t"Titania")
+        fairies.add("Oberon")
+        fairies.add("Titania")
         BloomFilter.freeze(fairies)
 ##
 ```

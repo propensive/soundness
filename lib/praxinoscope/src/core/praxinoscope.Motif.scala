@@ -76,7 +76,7 @@ object Motif:
   // constructor: its program is made once for a pattern, and its node is not written at all.
   given quotable: Motif is Quotable:
     def quote(motif: Motif)(using Quotes): Term of Motif =
-      '{Motif.staged(${Term(motif.pattern.s)}.tt, ${Term(motif.captures)}, ${Term(motif.program)})}
+      '{Motif.staged(${Term(motif.pattern)}, ${Term(motif.captures)}, ${Term(motif.program)})}
 
   // Reconstructs a compile-time-staged Motif. A `case r"…" =>` expansion runs its extractor
   // construction on EVERY match, so the program (by-name) is materialized only on the first
@@ -85,7 +85,7 @@ object Motif:
   // structural node plays no part in matching once compiled, so it is not staged and a staged
   // Motif's `node` is `Empty`.
   def staged(pattern: Text, captures: Int, program: => Program): Motif =
-    val key = pattern.s
+    val key = pattern
 
     stagedMotifs(_.at(key)).or:
       val made = Motif(pattern, Node.Empty, captures, program)
@@ -102,8 +102,8 @@ object Motif:
   // `^ $ \A \z \b \B`. Everything RE2 rejects by design is rejected here with a positioned
   // error: backreferences, lookaround, possessive quantifiers and atomic groups.
   def parse(text: Text): Motif raises Motif.Error =
-    val input: String = text.s
-    val length: Int = input.length
+    val input: String = text
+    val length: Int = Primitive.length(input)
     var index: Int = 0
     var captures: Int = 0
 
@@ -114,15 +114,15 @@ object Motif:
     var multiline: Boolean = false
     var ungreedy: Boolean = false
 
-    def current: Char = if index >= length then '\u0000' else input.charAt(index)
+    def current: Char = if index >= length then '\u0000' else Primitive.charAt(input, index)
 
     def lookahead(offset: Int = 1): Char =
-      if index + offset >= length then '\u0000' else input.charAt(index + offset)
+      if index + offset >= length then '\u0000' else Primitive.charAt(input, index + offset)
 
     extension [value](value: value) def adv(count: Int = 1): value = value.also { index += count }
 
     def codepoint(): Int =
-      val result = input.codePointAt(index)
+      val result = Primitive.codePointAt(input, index)
       result.adv(Character.charCount(result))
 
     def alternation(): Node =
@@ -278,7 +278,7 @@ object Motif:
           // `(?<name>…)` is a named capture: the name plays no part in the language, so the
           // group is captured positionally as if unnamed, exactly as RE2 numbers it.
           case _ =>
-            val close = input.indexOf('>', index + 2)
+            val close = Primitive.indexOf(input, '>', index + 2)
             if close < 0 then abort(Motif.Error(index - 1, UnclosedGroup))
             index = close + 1
             captures += 1
@@ -291,7 +291,7 @@ object Motif:
         // `(?P<name>…)` is the same thing under RE2's older spelling.
         case 'P' =>
           if lookahead(2) != '<' then abort(Motif.Error(index - 1, UnsupportedGroup))
-          val close = input.indexOf('>', index + 3)
+          val close = Primitive.indexOf(input, '>', index + 3)
           if close < 0 then abort(Motif.Error(index - 1, UnclosedGroup))
           index = close + 1
           captures += 1
@@ -331,7 +331,7 @@ object Motif:
         restore()
         Node.Group(child, capture)
 
-    def perlClass(char: Char): Boolean = "dDwWsS".indexOf(char) >= 0
+    def perlClass(char: Char): Boolean = Primitive.indexOf("dDwWsS", char) >= 0
 
     def perlRanges(): Ranges = current match
       case 'd' => Ranges.digit.adv()
@@ -349,19 +349,19 @@ object Motif:
 
       val name =
         if current != '{' then
-          val single = current.tt.s
+          val single = current.tt
           index += 1
           single
         else
-          val close = input.indexOf('}', index)
+          val close = Primitive.indexOf(input, '}', index)
           if close < 0 then abort(Motif.Error(index, UnclosedClass))
-          val braced = input.substring(index + 1, close).nn
+          val braced = Primitive.substring(input, index + 1, close)
           index = close + 1
           braced
 
       // A `\\p{^Name}` is RE2's other spelling of negation.
-      val inverted = name.startsWith("^")
-      val plain = if inverted then name.substring(1).nn else name
+      val inverted = Primitive.startsWith(name, "^")
+      val plain = if inverted then Primitive.substring(name, 1) else name
 
       Ranges.unicode(plain).lay(abort(Motif.Error(index, UnknownUnicodeClass))): ranges =>
         if negated != inverted then ranges.negate() else ranges
@@ -384,12 +384,12 @@ object Motif:
     // `[:` that does not close with `:]` as ordinary characters, so this only commits once the
     // whole form is present.
     def posixClass(): Optional[Ranges] =
-      val close = input.indexOf(":]", index + 2)
+      val close = Primitive.indexOf(input, ":]", index + 2)
 
       if current != '[' || lookahead() != ':' || close < 0 then Unset else
         val negated = lookahead(2) == '^'
         val from = index + (if negated then 3 else 2)
-        val name = input.substring(from, close).nn
+        val name = Primitive.substring(input, from, close)
 
         Ranges.posix.at(name) match
           case ranges: Ranges =>
@@ -451,17 +451,17 @@ object Motif:
         // unterminated `\\Q` runs to the end of the pattern, as RE2 allows.
         case 'Q' =>
           index += 1
-          val close = input.indexOf("\\E", index)
+          val close = Primitive.indexOf(input, "\\E", index)
           val end = if close < 0 then length else close
-          val literal = input.substring(index, end).nn
+          val literal = Primitive.substring(input, index, end)
           index = if close < 0 then length else close + 2
 
-          if literal.isEmpty then Node.Empty else
+          if Primitive.isEmpty(literal) then Node.Empty else
             var nodes: List[Node] = Nil
             var at = 0
 
-            while at < literal.length do
-              val symbol = literal.codePointAt(at)
+            while at < Primitive.length(literal) do
+              val symbol = Primitive.codePointAt(literal, at)
               nodes = Node.Literal(symbol) :: nodes
               at += Character.charCount(symbol)
 
@@ -896,7 +896,7 @@ object Motif:
       if name == "Any" then anySymbol
       else if categories.has(name) then where: symbol => categoryName(symbol) == name
       else if categoryGroups.has(name)
-      then where: symbol => categoryName(symbol).startsWith(name)
+      then where: symbol => Primitive.startsWith(categoryName(symbol), name)
       else script(name)
 
     // The index of the script called `name` among `Scripts.names`, by its name or its four-letter
@@ -907,12 +907,12 @@ object Motif:
       // Each entry is a four-letter code, a space and a name, and a comma parts it from the
       // next. They are walked by hand: a `split` would link `java.util.regex` (#2815).
       def recur(start: Int, index: Int): Int =
-        if start >= names.length then -1 else
-          val comma = names.indexOf(',', start)
-          val end = if comma < 0 then names.length else comma
+        if start >= Primitive.length(names) then -1 else
+          val comma = Primitive.indexOf(names, ',', start)
+          val end = if comma < 0 then Primitive.length(names) else comma
 
-          if names.substring(start, start + 4).nn.equalsIgnoreCase(name) ||
-            names.substring(start + 5, end).nn.equalsIgnoreCase(name)
+          if Primitive.equalsIgnoreCase(Primitive.substring(names, start, start + 4), name) ||
+            Primitive.equalsIgnoreCase(Primitive.substring(names, start + 5, end), name)
           then index
           else recur(end + 1, index + 1)
 
@@ -929,7 +929,7 @@ object Motif:
 
       def number(): Int =
         def recur(shift: Int, total: Int): Int =
-          val char = table.codePointAt(position)
+          val char = Primitive.codePointAt(table, position)
           val digit = char - 48 - (if char > 92 then 1 else 0)
           position += 1
 
@@ -938,7 +938,7 @@ object Motif:
 
         recur(0, 0)
 
-      def recur(last: Int): Unit = if position < table.length then
+      def recur(last: Int): Unit = if position < Primitive.length(table) then
         val start = last + 1 + number()
         val end = start + number()
         val index = number()

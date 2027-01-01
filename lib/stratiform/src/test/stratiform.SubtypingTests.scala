@@ -131,23 +131,23 @@ object SubtypingTests extends Suite("tel-subtyping", m"Stratiform subtyping test
       val flat = Bintel.flattenKeywords(struct, schema)
 
       children.to[List].map:
-        case Tel.Element.Node(index, _, _)  => flat.at(index.or(0).z).lay(t"")(_(0))
-        case Tel.Element.Value(index, _, _) => flat.at(index.z).lay(t"")(_(0))
+        case Tel.Element.Node(index, _, _)  => flat.at(index.or(0).z).lay("")(_(0))
+        case Tel.Element.Value(index, _, _) => flat.at(index.z).lay("")(_(0))
 
     case _ => List()
 
   def run(): Unit =
     suite(m"Records are subtyped by extension"):
       test(m"a layer adding a required field produces a subtype"):
-        Tels.Subtyping.subtype(composed(noteSource, List(t"strict")), composed(noteSource, List()))
+        Tels.Subtyping.subtype(composed(noteSource, List("strict")), composed(noteSource, List()))
       . assert(identity)
 
       test(m"the base is not a subtype of a composition requiring more"):
-        Tels.Subtyping.check(composed(noteSource, List()), composed(noteSource, List(t"strict")))
-      . assert(_ == Tels.Subtyping.Failure.MissingRequired(List(), t"note"))
+        Tels.Subtyping.check(composed(noteSource, List()), composed(noteSource, List("strict")))
+      . assert(_ == Tels.Subtyping.Failure.MissingRequired(List(), "note"))
 
       test(m"the base is a subtype of a composition adding only optional members"):
-        Tels.Subtyping.subtype(contact, Tels.Layers.compose(contact, List(t"with-address")))
+        Tels.Subtyping.subtype(contact, Tels.Layers.compose(contact, List("with-address")))
       . assert(identity)
 
       test(m"the fully composed contact schema is a subtype of its base"):
@@ -155,25 +155,25 @@ object SubtypingTests extends Suite("tel-subtyping", m"Stratiform subtyping test
       . assert(identity)
 
       test(m"§24.4's remark: extending a composition is not a subsequence property"):
-        val longer = composed(noteSource, List(t"loose", t"strict"))
-        val shorter = composed(noteSource, List(t"strict"))
+        val longer = composed(noteSource, List("loose", "strict"))
+        val shorter = composed(noteSource, List("strict"))
         (Tels.Subtyping.check(longer, shorter), Tels.Subtyping.subtype(shorter, longer))
-      . assert(_ == (Tels.Subtyping.Failure.Required(List(), t"note"), true))
+      . assert(_ == (Tels.Subtyping.Failure.Required(List(), "note"), true))
 
       test(m"every schema is a subtype of itself"):
         Tels.Subtyping.subtype(Tels.Layers.compose(contact), Tels.Layers.compose(contact))
       . assert(identity)
 
       test(m"a reordered supertype fails the order premise"):
-        val reordered = schema(t"tel 1.0\n\nname contact\n\ndocument\n  field email String optional\n  field name String\n")
+        val reordered = schema("tel 1.0\n\nname contact\n\ndocument\n  field email String optional\n  field name String\n")
         Tels.Subtyping.check(contact, reordered)
-      . assert(_ == Tels.Subtyping.Failure.MemberOrder(List(), t"name"))
+      . assert(_ == Tels.Subtyping.Failure.MemberOrder(List(), "name"))
 
       test(m"a keyed supertype member must be keyed in the subtype"):
-        val keyed = composed(recursiveSource, List(t"labelled"))
+        val keyed = composed(recursiveSource, List("labelled"))
         val plain = composed(recursiveSource, List())
         (Tels.Subtyping.subtype(keyed, plain), Tels.Subtyping.check(plain, keyed))
-      . assert(_ == (true, Tels.Subtyping.Failure.Key(List(t"root"), t"label")))
+      . assert(_ == (true, Tels.Subtyping.Failure.Key(List("root"), "label")))
 
       test(m"recursive definitions are decided coinductively"):
         val plain = composed(recursiveSource, List())
@@ -182,46 +182,46 @@ object SubtypingTests extends Suite("tel-subtyping", m"Stratiform subtyping test
 
     suite(m"Selects are subtyped by narrowing"):
       test(m"excluding a variant produces a subtype"):
-        val narrowed = Tels.Layers.compose(contact, List(t"with-status", t"read-only-status"))
-        val wide = Tels.Layers.compose(contact, List(t"with-status"))
+        val narrowed = Tels.Layers.compose(contact, List("with-status", "read-only-status"))
+        val wide = Tels.Layers.compose(contact, List("with-status"))
         (Tels.Subtyping.subtype(narrowed, wide), Tels.Subtyping.check(wide, narrowed))
-      . assert(_ == (true, Tels.Subtyping.Failure.VariantMissing(List(t"Status"), t"archived")))
+      . assert(_ == (true, Tels.Subtyping.Failure.VariantMissing(List("Status"), "archived")))
 
     suite(m"Scalars are subtyped by tightening"):
       test(m"a narrower pattern produces a subtype"):
-        val narrow = composed(patternSource, List(t"narrow"))
+        val narrow = composed(patternSource, List("narrow"))
         val wide = composed(patternSource, List())
         (Tels.Subtyping.subtype(narrow, wide), Tels.Subtyping.check(wide, narrow))
-      . assert(_ == (true, Tels.Subtyping.Failure.Patterns(List(t"code"))))
+      . assert(_ == (true, Tels.Subtyping.Failure.Patterns(List("code"))))
 
       test(m"adding an encoding produces a subtype, and dropping one does not"):
-        val encoded = composed(patternSource, List(t"encoded"))
+        val encoded = composed(patternSource, List("encoded"))
         val plain = composed(patternSource, List())
         (Tels.Subtyping.subtype(encoded, plain), Tels.Subtyping.check(plain, encoded))
-      . assert(_ == (true, Tels.Subtyping.Failure.Encoding(List(t"code"))))
+      . assert(_ == (true, Tels.Subtyping.Failure.Encoding(List("code"))))
 
       test(m"a derived schema and its hand-written equivalent are subtypes of each other"):
-        val derived = Tels.tels[Flat](t"flat")
+        val derived = Tels.tels[Flat]("flat")
         val written = schema(flatSource)
         (Tels.Subtyping.subtype(derived, written), Tels.Subtyping.subtype(written, derived))
       . assert(_ == (true, true))
 
       test(m"a supertype validator the subtype lacks fails"):
-        val identifier = schema(t"tel 1.0\n\nname ids\n\ndocument\n  field id Identifier\n")
-        val string = schema(t"tel 1.0\n\nname ids\n\ndocument\n  field id String\n")
+        val identifier = schema("tel 1.0\n\nname ids\n\ndocument\n  field id Identifier\n")
+        val string = schema("tel 1.0\n\nname ids\n\ndocument\n  field id String\n")
         (Tels.Subtyping.subtype(identifier, string), Tels.Subtyping.check(string, identifier))
-      . assert(_ == (true, Tels.Subtyping.Failure.Validators(List(t"id"))))
+      . assert(_ == (true, Tels.Subtyping.Failure.Validators(List("id"))))
 
       test(m"a failure renders its position"):
-        (Tels.Subtyping.Failure.Key(List(t"Node", t"root"), t"label"): Tels.Subtyping.Failure).communicate.text
-      . assert(_ == t"root/Node does not key the member label")
+        (Tels.Subtyping.Failure.Key(List("Node", "root"), "label"): Tels.Subtyping.Failure).communicate.text
+      . assert(_ == "root/Node does not key the member label")
 
     suite(m"Projection"):
-      val fromSource = t"tel 1.0\n\nname wide\n\ndocument\n  field extra String optional\n  field name String\n  field flagged Flag optional\n"
-      val toSource = t"tel 1.0\n\nname narrow\n\ndocument\n  field name String\n  field flagged Flag optional\n"
+      val fromSource = "tel 1.0\n\nname wide\n\ndocument\n  field extra String optional\n  field name String\n  field flagged Flag optional\n"
+      val toSource = "tel 1.0\n\nname narrow\n\ndocument\n  field name String\n  field flagged Flag optional\n"
       lazy val from = schema(fromSource)
       lazy val to = schema(toSource)
-      lazy val document = t"tel 1.0\n\nextra yes\nname Nym\nflagged\n".read[Tel]
+      lazy val document = "tel 1.0\n\nextra yes\nname Nym\nflagged\n".read[Tel]
       lazy val element = Tel.Type.assign(document, from)
 
       test(m"the wide schema is a subtype of the narrow one"):
@@ -230,7 +230,7 @@ object SubtypingTests extends Suite("tel-subtyping", m"Stratiform subtyping test
 
       test(m"projection drops the members the supertype cannot address"):
         keywords(Tels.Projection.project(element, from, to), to)
-      . assert(_ == List(t"name", t"flagged"))
+      . assert(_ == List("name", "flagged"))
 
       test(m"projection re-indexes the surviving members"):
         Tels.Projection.project(element, from, to) match
@@ -245,12 +245,12 @@ object SubtypingTests extends Suite("tel-subtyping", m"Stratiform subtyping test
         val projected = Tels.Projection.project(element, from, to)
         val bytes = Bintel.encode(projected, to)
         keywords(Bintel.decode(bytes, to), to)
-      . assert(_ == List(t"name", t"flagged"))
+      . assert(_ == List("name", "flagged"))
 
       test(m"projection recurses into nested records"):
-        val composedContact = Tels.Layers.compose(contact, List(t"with-address", t"extended-address"))
-        val base = Tels.Layers.compose(contact, List(t"with-address"))
-        val source = t"tel 1.0\n\nname Nym\naddress\n  street High\n  city Town\n  country Land\n  postcode X1\n"
+        val composedContact = Tels.Layers.compose(contact, List("with-address", "extended-address"))
+        val base = Tels.Layers.compose(contact, List("with-address"))
+        val source = "tel 1.0\n\nname Nym\naddress\n  street High\n  city Town\n  country Land\n  postcode X1\n"
         val projected = Tels.Projection.project(Tel.Type.assign(source.read[Tel], composedContact), composedContact, base)
 
         projected match

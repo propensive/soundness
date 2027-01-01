@@ -143,12 +143,12 @@ object Whatwg:
   :   self is Attribute on plane of topic in Whatwg =
 
     Universal.cast[self is Attribute on plane of topic in Whatwg]:
-      new Attribute(valueOf[self].tt, plane.reify.pipe{ x => x.map(_.tt).to[Set] }, false)
+      new Attribute(valueOf[self], plane.reify.pipe{ x => x.to[Set] }, false)
 
 
   def globalAttribute[self  <: Label: ValueOf, topic](): self is Attribute of topic in Whatwg =
     Universal.cast[self is Attribute of topic in Whatwg]:
-      new Attribute(valueOf[self].tt, Set(), true)
+      new Attribute(valueOf[self], Set(), true)
 
   given abbr: ("abbr" is Attribute on "th" of Textual) = attribute()
   given accept: ("accept" is Attribute on "input" of MimeList) = attribute()
@@ -425,10 +425,10 @@ class Whatwg() extends Dom:
     enum Shape:
       case Circle, Default, Poly, Rect
 
-    val Default = Tag.void["area", Whatwg](presets = proscenium.Map(t"shape" -> t"default"))
-    val Rect = Tag.void["area", Whatwg](presets = proscenium.Map(t"shape" -> t"rect"))
-    val Circle = Tag.void["area", Whatwg](presets = proscenium.Map(t"shape" -> t"circle"))
-    val Poly = Tag.void["area", Whatwg](presets = proscenium.Map(t"shape" -> t"poly"))
+    val Default = Tag.void["area", Whatwg](presets = proscenium.Map("shape" -> "default"))
+    val Rect = Tag.void["area", Whatwg](presets = proscenium.Map("shape" -> "rect"))
+    val Circle = Tag.void["area", Whatwg](presets = proscenium.Map("shape" -> "circle"))
+    val Poly = Tag.void["area", Whatwg](presets = proscenium.Map("shape" -> "poly"))
 
   val Article = Tag.container["article", Flow, Whatwg]()
   val Aside = Tag.container["aside", Flow, Whatwg]()
@@ -480,7 +480,7 @@ class Whatwg() extends Dom:
   val Figure = Tag.container["figure", "figcaption" | Flow, Whatwg]()
   val Footer = Tag.container["footer", Flow, Whatwg]()
 
-  object Form extends Tag.Container(t"form", admissible = Tag.admissible[Flow]):
+  object Form extends Tag.Container("form", admissible = Tag.admissible[Flow]):
     type Topic = "form"
     type Transport = Flow
     type Form = Whatwg
@@ -511,7 +511,7 @@ class Whatwg() extends Dom:
   // An `iframe` has no content, but it is not a void element: it must be written with an end
   // tag, or a browser reads the rest of the document as its fallback text.
 
-  object Iframe extends Tag.Container(t"iframe", admissible = Tag.admissible[""]):
+  object Iframe extends Tag.Container("iframe", admissible = Tag.admissible[""]):
     type Topic = "iframe"
     type Transport = ""
     type Form = Whatwg
@@ -539,30 +539,30 @@ class Whatwg() extends Dom:
     enum Capture:
       case Environment, User
 
-    val Hidden = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"hidden"))
-    val Text = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"text"))
-    val Search = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"search"))
-    val Tel = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"tel"))
-    val Url = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"url"))
-    val Email = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"email"))
-    val Password = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"password"))
-    val Date = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"date"))
-    val Month = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"month"))
-    val Week = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"week"))
-    val Time = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"time"))
+    val Hidden = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "hidden"))
+    val Text = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "text"))
+    val Search = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "search"))
+    val Tel = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "tel"))
+    val Url = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "url"))
+    val Email = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "email"))
+    val Password = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "password"))
+    val Date = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "date"))
+    val Month = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "month"))
+    val Week = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "week"))
+    val Time = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "time"))
 
     val DatetimeLocal =
-      Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"datetime-local"))
+      Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "datetime-local"))
 
-    val Number = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"number"))
-    val Range = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"range"))
-    val Color = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"color"))
-    val Checkbox = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"checkbox"))
-    val Radio = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"radio"))
-    val Submit = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"submit"))
-    val Image = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"image"))
-    val Reset = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"reset"))
-    val Button = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"button"))
+    val Number = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "number"))
+    val Range = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "range"))
+    val Color = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "color"))
+    val Checkbox = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "checkbox"))
+    val Radio = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "radio"))
+    val Submit = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "submit"))
+    val Image = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "image"))
+    val Reset = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "reset"))
+    val Button = Tag.void["input", Whatwg](presets = proscenium.Map("type" -> "button"))
 
   val Ins = Tag.transparent["ins", "", Whatwg]()
   val Kbd = Tag.container["kbd", Phrasing, Whatwg]()
@@ -578,34 +578,34 @@ class Whatwg() extends Dom:
     type Transport = ""
     type Form = Whatwg
 
-    val Alternate = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"alternate"))
-    val Canonical = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"canonical"))
-    val Author = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"author"))
-    val DnsPrefetch = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"dns-prefetch"))
-    val Expect = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"expect"))
-    val Help = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"help"))
-    val Icon = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"icon"))
-    val Manifest = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"manifest"))
+    val Alternate = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "alternate"))
+    val Canonical = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "canonical"))
+    val Author = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "author"))
+    val DnsPrefetch = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "dns-prefetch"))
+    val Expect = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "expect"))
+    val Help = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "help"))
+    val Icon = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "icon"))
+    val Manifest = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "manifest"))
 
     val Modulepreload =
-      Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"modulepreload"))
+      Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "modulepreload"))
 
-    val License = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"license"))
-    val Next = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"next"))
-    val Pingback = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"pingback"))
-    val Preconnect = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"preconnect"))
-    val Prefetch = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"prefetch"))
-    val Preload = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"preload"))
-    val Prev = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"prev"))
+    val License = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "license"))
+    val Next = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "next"))
+    val Pingback = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "pingback"))
+    val Preconnect = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "preconnect"))
+    val Prefetch = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "prefetch"))
+    val Preload = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "preload"))
+    val Prev = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "prev"))
 
     val PrivacyPolicy =
-      Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"privacy-policy"))
+      Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "privacy-policy"))
 
-    val Search = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"search"))
-    val Stylesheet = Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"stylesheet"))
+    val Search = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "search"))
+    val Stylesheet = Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "stylesheet"))
 
     val TermsOfService =
-      Tag.void["link", Whatwg](presets = proscenium.Map(t"rel" -> t"terms-of-service"))
+      Tag.void["link", Whatwg](presets = proscenium.Map("rel" -> "terms-of-service"))
 
   val Main = Tag.container["main", Flow, Whatwg]()
   val Map = Tag.transparent["map", "area", Whatwg]()
@@ -626,16 +626,16 @@ class Whatwg() extends Dom:
       case ContentSecurityPolicy, ContentType, DefaultStyle, Refresh
 
     val ApplicationName =
-      Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"application-name"))
+      Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "application-name"))
 
-    val Author = Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"author"))
-    val Description = Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"description"))
-    val Generator = Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"generator"))
-    val Keywords = Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"keywords"))
-    val Referrer = Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"referrer"))
-    val Viewport = Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"viewport"))
-    val ThemeColor = Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"theme-color"))
-    val ColorScheme = Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"color-scheme"))
+    val Author = Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "author"))
+    val Description = Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "description"))
+    val Generator = Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "generator"))
+    val Keywords = Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "keywords"))
+    val Referrer = Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "referrer"))
+    val Viewport = Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "viewport"))
+    val ThemeColor = Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "theme-color"))
+    val ColorScheme = Tag.void["meta", Whatwg](presets = proscenium.Map("name" -> "color-scheme"))
 
   val Meter = Tag.container["meter", Phrasing, Whatwg]()
   val Nav = Tag.container["nav", Flow, Whatwg]()
@@ -712,7 +712,7 @@ class Whatwg() extends Dom:
       ( boundary = true )
 
   object Textarea
-  extends Tag.Container(t"textarea", mode = Html.Mode.Rcdata, admissible = Tag.admissible["#text"]):
+  extends Tag.Container("textarea", mode = Html.Mode.Rcdata, admissible = Tag.admissible["#text"]):
     type Topic = "textarea"
     type Transport = "#text"
     type Form = Whatwg
@@ -743,14 +743,14 @@ class Whatwg() extends Dom:
     type Transport = ""
     type Form = Whatwg
 
-    val Captions = Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"captions"))
-    val Chapters = Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"chapters"))
+    val Captions = Tag.void["track", Whatwg](presets = proscenium.Map("kind" -> "captions"))
+    val Chapters = Tag.void["track", Whatwg](presets = proscenium.Map("kind" -> "chapters"))
 
     val Descriptions =
-      Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"descriptions"))
+      Tag.void["track", Whatwg](presets = proscenium.Map("kind" -> "descriptions"))
 
-    val Metadata = Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"metadata"))
-    val Subtitles = Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"subtitles"))
+    val Metadata = Tag.void["track", Whatwg](presets = proscenium.Map("kind" -> "metadata"))
+    val Subtitles = Tag.void["track", Whatwg](presets = proscenium.Map("kind" -> "subtitles"))
 
     // The values of a track's `kind`, each of which is also a preset tag above.
     object Kind:

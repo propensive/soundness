@@ -11,19 +11,19 @@ frame
   code
       import Diff.{Del, Ins, Par}
 
-      val cast = diff(Sequence(t"Lear", t"Kent"), Sequence(t"Lear", t"Fool", t"Kent"))
+      val cast = diff(Sequence("Lear", "Kent"), Sequence("Lear", "Fool", "Kent"))
 frame
   label Each kind of edit, by its shape
   highlight Ins(right..name)  the position and the element, bound
   code
       import Diff.{Del, Ins, Par}
 
-      val cast = diff(Sequence(t"Lear", t"Kent"), Sequence(t"Lear", t"Fool", t"Kent"))
+      val cast = diff(Sequence("Lear", "Kent"), Sequence("Lear", "Fool", "Kent"))
 
       def describe(edit: Diff.Edit[Text]): Text = edit match
         case Ins(right, name) => t"$name enters at position $right"
         case Del(left, _)     => t"an exit from position $left"
-        case Par(_, _, _)     => t"no change"
+        case Par(_, _, _)     => "no change"
 ##
 ```
 

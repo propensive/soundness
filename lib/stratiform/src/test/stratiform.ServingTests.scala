@@ -49,7 +49,7 @@ object ServingTests extends Suite("tel-serving", m"Stratiform acceptance serving
     try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
   private def resourceText(name: String): Text =
-    Text(String(Array.unsafeJvm(resource(name)), "UTF-8").trim.nn)
+    Text(Primitive.trim(String(Array.unsafeJvm(resource(name)), "UTF-8")))
 
   private lazy val contactDoc: Tel = resource("contact-layered-schema.tel").read[Tel]
   private lazy val contact: SchemaSignature.Lineage = SchemaSignature.Lineage.of(contactDoc)
@@ -93,8 +93,8 @@ object ServingTests extends Suite("tel-serving", m"Stratiform acceptance serving
       val flat = Bintel.flattenKeywords(struct, schema)
 
       children.to[List].map:
-        case Tel.Element.Node(index, _, _)  => flat.at(index.or(0).z).lay(t"")(_(0))
-        case Tel.Element.Value(index, _, _) => flat.at(index.z).lay(t"")(_(0))
+        case Tel.Element.Node(index, _, _)  => flat.at(index.or(0).z).lay("")(_(0))
+        case Tel.Element.Value(index, _, _) => flat.at(index.z).lay("")(_(0))
 
     case _ => List()
 
@@ -108,10 +108,10 @@ object ServingTests extends Suite("tel-serving", m"Stratiform acceptance serving
 
   def run(): Unit =
     suite(m"Serving the worked request"):
-      lazy val composition = List(contact.base, hashOf(contact, t"with-address"), hashOf(contact, t"with-phone"))
+      lazy val composition = List(contact.base, hashOf(contact, "with-address"), hashOf(contact, "with-phone"))
 
       lazy val held = element(contact, composition,
-          t"name Nym\nemail nym@example.com\naddress\n  street High\n  city Town\n  country Land\nphone\n  country-code 44\n  number 123\n")
+          "name Nym\nemail nym@example.com\naddress\n  street High\n  city Town\n  country Land\nphone\n  country-code 44\n  number 123\n")
 
       lazy val served = Tel.Acceptance.serve(request, contact, composition, held)
 
@@ -129,7 +129,7 @@ object ServingTests extends Suite("tel-serving", m"Stratiform acceptance serving
         served.let: served =>
           Tel.Acceptance.receive(request, library, served.document).let: (reading, element) =>
             (reading.alternative == first, keywords(element, reading.invocation))
-      . assert(_ == (true, List(t"name", t"email", t"address")))
+      . assert(_ == (true, List("name", "email", "address")))
 
       test(m"the phone layer's members are decodable before projection"):
         served.let: served =>
@@ -139,23 +139,23 @@ object ServingTests extends Suite("tel-serving", m"Stratiform acceptance serving
 
       test(m"a writer holding only the base serves the requirement itself"):
         val base = List(contact.base)
-        val plain = element(contact, base, t"name Nym\n")
+        val plain = element(contact, base, "name Nym\n")
         Tel.Acceptance.serve(request, contact, base, plain).let(_.hashes.size)
       . assert(_ == 2)
 
     suite(m"Alternatives and permissions"):
       lazy val base = List(people.base)
-      lazy val withAlpha = List(people.base, hashOf(people, t"alpha"))
-      lazy val plain = element(people, base, t"name Nym\n")
-      lazy val emailed = element(people, withAlpha, t"name Nym\nemail nym@example.com\n")
+      lazy val withAlpha = List(people.base, hashOf(people, "alpha"))
+      lazy val plain = element(people, base, "name Nym\n")
+      lazy val emailed = element(people, withAlpha, "name Nym\nemail nym@example.com\n")
 
       test(m"a writer unable to meet a required layer falls back to the next alternative"):
-        val acceptance = Tel.Acceptance(alternative(people, List(t"strict")), alternative(people, List(), selfContained = true))
+        val acceptance = Tel.Acceptance(alternative(people, List("strict")), alternative(people, List(), selfContained = true))
         Tel.Acceptance.serve(acceptance, people, base, plain).let { served => (served.alternative.selfContained, served.hashes.size) }
       . assert(_ == (true, 1))
 
       test(m"no servable alternative yields nothing"):
-        Tel.Acceptance.serve(Tel.Acceptance(alternative(people, List(t"strict"))), people, base, plain).present
+        Tel.Acceptance.serve(Tel.Acceptance(alternative(people, List("strict"))), people, base, plain).present
       . assert(_ == false)
 
       test(m"an unnamed layer is left out when no flag permits it"):
@@ -173,28 +173,28 @@ object ServingTests extends Suite("tel-serving", m"Stratiform acceptance serving
         Tel.Acceptance.serve(acceptance, people, withAlpha, emailed).let: served =>
           val document = Bintel.decodeDocumentSelfContained(served.document)
           (served.hashes.size, document.signature.length, keywords(document.root, served.schema))
-      . assert(_ == (2, 37, List(t"name", t"email")))
+      . assert(_ == (2, 37, List("name", "email")))
 
       test(m"a named component the writer holds is included"):
-        val components = List(Tel.Acceptance.Component(people.prefix(t"alpha")))
+        val components = List(Tel.Acceptance.Component(people.prefix("alpha")))
         val acceptance = Tel.Acceptance(alternative(people, List(), components = components))
         Tel.Acceptance.serve(acceptance, people, withAlpha, emailed).let(_.hashes.size)
       . assert(_ == 2)
 
       test(m"a named component of another lineage is ignored"):
-        val components = List(Tel.Acceptance.Component(contact.prefix(t"with-phone")))
+        val components = List(Tel.Acceptance.Component(contact.prefix("with-phone")))
         val acceptance = Tel.Acceptance(alternative(people, List(), components = components))
         Tel.Acceptance.serve(acceptance, people, withAlpha, emailed).let(_.hashes.size)
       . assert(_ == 1)
 
       test(m"a document served under the emailed layer is left unread by a reader requiring strict"):
-        val strict = Tel.Acceptance(alternative(people, List(t"strict")))
-        val signature = people.signature(List(t"alpha"))
+        val strict = Tel.Acceptance(alternative(people, List("strict")))
+        val signature = people.signature(List("alpha"))
         Tel.Acceptance.served(strict, SchemaSignature.Library(List(people)), signature).present
       . assert(_ == false)
 
       test(m"a reader takes the first alternative the document satisfies"):
-        val acceptance = Tel.Acceptance(alternative(people, List(t"strict")), alternative(people, List()))
-        val signature = people.signature(List(t"alpha"))
+        val acceptance = Tel.Acceptance(alternative(people, List("strict")), alternative(people, List()))
+        val signature = people.signature(List("alpha"))
         Tel.Acceptance.served(acceptance, SchemaSignature.Library(List(people)), signature).let(_.alternative.schema.count)
       . assert(_ == 1)

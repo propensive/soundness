@@ -47,7 +47,7 @@ private[aviation] object TzdbResources:
     val name: Any = js.Dynamic.global.Intl.DateTimeFormat().resolvedOptions().timeZone
 
     name match
-      case name: String => name.tt
+      case name: String => name
       case _            => Unset
 
   // How far the machine's clocks are ahead of UT now, in seconds.

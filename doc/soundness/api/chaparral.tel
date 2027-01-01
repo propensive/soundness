@@ -43,7 +43,7 @@ detail
         acmeChallenge(certified)(Redirect(secure))
 
       SocketServer(443, local = false, tls = certified.tls).handle:
-        Http.Response(Http.Ok)(t"Good night, sweet prince.")
+        Http.Response(Http.Ok)("Good night, sweet prince.")
     ```
 
     The library has three source sets:

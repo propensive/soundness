@@ -38,7 +38,6 @@ import ambience.*
 import anthology.*
 import anticipation.*
 import contingency.*
-import fulminate.*
 import galilei.*
 import gossamer.*
 import hellenism.*
@@ -48,7 +47,6 @@ import serpentine.*
 import symbolism.*
 import vacuous.*
 
-import pathInterfaces.pathOnLocal
 import systems.javaBaseSystem
 
 object Node:
@@ -67,11 +65,11 @@ object Node:
   def release: Optional[Int] =
     try
       val process = ProcessBuilder("node", "--version").redirectErrorStream(true).nn.start().nn
-      val said = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").nn.trim.nn
-      val point = said.indexOf('.')
+      val said = Primitive.trim(String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").nn)
+      val point = Primitive.indexOf(said, '.')
 
-      if process.waitFor() != 0 || !said.startsWith("v") || point < 2 then Unset
-      else Integer.parseInt(said.substring(1, point))
+      if process.waitFor() != 0 || !Primitive.startsWith(said, "v") || point < 2 then Unset
+      else Integer.parseInt(Primitive.substring(said, 1, point))
 
     catch
       case _: java.io.IOException   => Unset
@@ -86,8 +84,8 @@ object Node:
       val known = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").nn
       process.waitFor()
 
-      List(t"--experimental-wasm-exnref", t"--experimental-wasm-imported-strings").filter: flag =>
-        known.contains(flag.s+" ")
+      List("--experimental-wasm-exnref", "--experimental-wasm-imported-strings").filter: flag =>
+        known.contains(flag+" ")
 
     catch case _: java.io.IOException => Nil
 
@@ -96,17 +94,17 @@ object Node:
   // and writes the form the result crosses in to another, since what the staged code prints is
   // on standard output.
   private val entry: Text =
-    t"""|object SuperlunaryMain:
+    """|object SuperlunaryMain:
         |  def main(arguments: scala.Array[String]): Unit =
         |    val fs = scala.scalajs.js.Dynamic.global.process.getBuiltinModule("fs")
         |    val files = scala.scalajs.js.Dynamic.global.process.argv
         |    val input = files.selectDynamic("2")
         |    val output = files.selectDynamic("3")
         |    val form = fs.readFileSync(input, "utf8").asInstanceOf[String]
-        |    val staged = new `Generated$$Code$$From$$Quoted`()
+        |    val staged = new `Generated$Code$From$Quoted`()
         |    val function = staged.apply().asInstanceOf[String => String]
         |    fs.writeFileSync(output, function.apply(form))
-        |""".s.stripMargin.tt
+        |""".stripMargin
 
 // A rig whose staged code runs under Node, in a process of its own for each dispatch. `flags`
 // are given to `node` before the script: those of its engine, where a version of Node needs
@@ -129,7 +127,7 @@ extends SjsirRig:
     stage.remote: input =>
       // A module is loaded by the script the linker writes beside it, which is an ES module:
       // Node reads it as one where the directory's `package.json` says so.
-      val linked = jnf.Path.of(stage.target.encode.s).nn
+      val linked = jnf.Path.of(stage.target.encode).nn
       val wasm: Boolean = engine == Node.Engine.WebAssembly
       val script: String = Universal.toString(if wasm then linked.resolveSibling("main.js").nn else linked)
 
@@ -138,5 +136,5 @@ extends SjsirRig:
 
       val proposals: List[Text] = if wasm then Node.proposals else Nil
 
-      exchange(input, t"node"): (sent, returned) =>
-        List(t"node") + proposals + flags + List(script.tt, sent, returned)
+      exchange(input, "node"): (sent, returned) =>
+        List("node") + proposals + flags + List(script, sent, returned)

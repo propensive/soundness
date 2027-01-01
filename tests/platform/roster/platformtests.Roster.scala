@@ -26,9 +26,9 @@ object Roster:
       val stream = resources.nextElement().nn.openStream().nn
 
       try
-        String(stream.readAllBytes(), "UTF-8").split("\n").nn.foreach: line =>
-          val name: String = line.nn.trim.nn
-          if !name.isEmpty && !name.startsWith("#") then names += name
+        Primitive.split(String(stream.readAllBytes(), "UTF-8"), "\n").foreach: line =>
+          val name: String = Primitive.trim(line.nn)
+          if !name.isEmpty && !Primitive.startsWith(name, "#") then names += name
       finally stream.close()
 
     val suites: sci.List[Expr[Suite[?]]] =

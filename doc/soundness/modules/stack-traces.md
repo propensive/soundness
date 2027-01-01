@@ -112,8 +112,8 @@ trace:
 ```scala fuel
 run
 ##
-Out.println(StackTrace.legend.at(t"λ").inspect)
-Out.println(StackTrace.legend.at(t"⊢").inspect)
+Out.println(StackTrace.legend.at("λ").inspect)
+Out.println(StackTrace.legend.at("⊢").inspect)
 ```
 
 The result is a trace which reads as the program was written, and not as it was compiled.
@@ -195,7 +195,7 @@ def note(message: Text)(using codepoint: Codepoint): Text =
   t"${codepoint.text}: $message"
 ```
 
-A call such as `note(t"checkpoint")` gives a text such as `app.scala:42: checkpoint`, with the
+A call such as `note("checkpoint")` gives a text such as `app.scala:42: checkpoint`, with the
 position of the call and not of the definition. This is how [logs](logging.md) and
 [tests](testing.md) know where they were called from, and no caller
 passes a location by hand.

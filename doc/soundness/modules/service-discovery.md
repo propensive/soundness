@@ -37,14 +37,14 @@ they are constructed, under validation, so a name over the DNS limits is reporte
 on the wire:
 
 ```scala
-val fury = Discovery.Service(t"fury", Tcp)
+val fury = Discovery.Service("fury", Tcp)
 ```
 
 ```scala fuel
 run
 ##
 Out.println(fury.dnsName.show)
-Out.println(Discovery.Instance(t"Hamlet's Build Daemon", fury).dnsName.show)
+Out.println(Discovery.Instance("Hamlet's Build Daemon", fury).dnsName.show)
 ```
 
 A service name over fifteen characters is rejected:
@@ -53,21 +53,21 @@ A service name over fifteen characters is rejected:
 run
 errors show
 ##
-Discovery.Service(t"a-very-long-service-name", Tcp)
+Discovery.Service("a-very-long-service-name", Tcp)
 ```
 
 An instance says more about itself in a TXT record: `key=value` pairs, read without regard to
 case, with the first occurrence of a key winning:
 
 ```scala
-val txt = Discovery.Txt(t"fingerprint" -> t"ab12", t"version" -> t"0.71")
+val txt = Discovery.Txt("fingerprint" -> "ab12", "version" -> "0.71")
 ```
 
 ```scala fuel
 run
 ##
-Out.println(txt(t"Fingerprint").inspect)
-Out.println(txt(t"missing").inspect)
+Out.println(txt("Fingerprint").inspect)
+Out.println(txt("missing").inspect)
 ```
 
 ### Advertising
@@ -86,7 +86,7 @@ import probates.awaitProbate
 import logging.silentLogging
 
 supervise:
-  val description = Discovery.Description(t"Elsinore", tcp"8443", txt)
+  val description = Discovery.Description("Elsinore", tcp"8443", txt)
 
   fury.advertise(description):
     summon[Discovery.Advertisement].instance.dnsName
@@ -114,7 +114,7 @@ supervise:
     summon[Discovery.Browser].events.each:
       case Discovery.Event.Found(instance) =>
         val resolution = instance.resolve(5000L)
-        if resolution.txt(t"fingerprint") == t"ab12" then found.offer(resolution.endpoints)
+        if resolution.txt("fingerprint") == "ab12" then found.offer(resolution.endpoints)
 
       case Discovery.Event.Lost(instance) => ()
 ```

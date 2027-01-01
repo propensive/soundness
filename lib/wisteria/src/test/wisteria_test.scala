@@ -49,20 +49,20 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
   object Presentation extends Derivation[Presentation]:
     given Presentation[Text] = identity(_)
     given Presentation[Double] = Text(_)
-    given Presentation[Boolean] = boolean => if boolean then t"yes" else t"no"
+    given Presentation[Boolean] = boolean => if boolean then "yes" else "no"
     given Presentation[Int] = _.show
 
     inline def conjunction[derivation <: Product: ProductReflection]: Presentation[derivation] = value =>
       inline if singleton[derivation] then typeName[derivation] else
-        val prefix = inline if tuple[derivation] then t"" else typeName[derivation]
+        val prefix = inline if tuple[derivation] then "" else typeName[derivation]
         fields(value):
-          [field] => field => s"$index:$label=${contextual.present(field)}".tt
-        .join(t"$prefix(", t", ", t")")
+          [field] => field => s"$index:$label=${contextual.present(field)}"
+        .join(t"$prefix(", ", ", ")")
 
     inline def disjunction[derivation: SumReflection]: Presentation[derivation] = value =>
       variant(value):
         [variant <: derivation] =>
-          variant => (typeName[derivation].s+"."+contextual.present(variant)).tt
+          variant => typeName[derivation]+"."+contextual.present(variant)
 
   extension [value](value: value)
     def present(using presentation: Presentation[value]): Text = presentation.present(value)
@@ -74,19 +74,19 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   object Readable extends Derivation[Readable]:
     given text: Readable[Text] = identity(_)
-    given int: Readable[Int] = _.s.toInt
-    given boolean: Readable[Boolean] = _ == t"yes"
+    given int: Readable[Int] = Integer.parseInt(_)
+    given boolean: Readable[Boolean] = _ == "yes"
 
     inline def conjunction[derivation <: Product: ProductReflection]: Readable[derivation] = text =>
-      Array.unsafeFrozen(text.s.split(",").nn).to[List].map(_.nn).pipe:
+      Array.unsafeFrozen(Primitive.split(text, ",")).to[List].map(_.nn).pipe:
         array =>
           build[derivation]:
             [field] =>
               readable =>
-                if index < array.size then readable.read(array.stdlib(index).tt) else default.or(???)
+                if index < array.size then readable.read(array.stdlib(index)) else default.or(???)
 
     inline def disjunction[derivation: SumReflection]: Readable[derivation] = text =>
-      Array.unsafeFrozen(text.s.split(":").nn).to[List].map(_.nn.tt).absolve match
+      Array.unsafeFrozen(Primitive.split(text, ":")).to[List].map(_.nn).absolve match
         case List(variant, text2) =>
           // Seal the variant-dispatch tactic inside the instance (the austronesian/jacinta
           // pattern): without it the derived instance captures the enclosing scope's
@@ -106,7 +106,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   object Eq extends Derivation[Eq]:
     given int: Eq[Int] = _ == _
-    given text: Eq[Text] = _.s.toLowerCase == _.s.toLowerCase
+    given text: Eq[Text] = Primitive.toLowerCase(_) == Primitive.toLowerCase(_)
     given boolean: Eq[Boolean] = _ == _
     given double: Eq[Double] = (left, right) => math.abs(left - right) < 0.1
 
@@ -131,13 +131,13 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   object Parser extends ProductDerivation[Parser]:
     given Parser[Int]:
-      def parse(s: String): Option[Int] = s.toIntOption
+      def parse(s: String): Option[Int] = s.stdlib.toIntOption
 
     given Parser[Boolean] with
-      def parse(s: String): Option[Boolean] = s.toBooleanOption
+      def parse(s: String): Option[Boolean] = s.stdlib.toBooleanOption
 
     inline def conjunction[derivation <: Product: ProductReflection]: Parser[derivation] = input =>
-      Array.unsafeFrozen(input.split(',')).pipe: inputArr =>
+      Array.unsafeFrozen(Primitive.split(input, ",")).pipe: inputArr =>
         construct[Option, derivation](
           [in, out] => _.flatMap,
           [monadic] => Some(_),
@@ -155,13 +155,13 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   object Show extends Derivation[Show]:
     inline def conjunction[derivation <: Product: ProductReflection]: Show[derivation] = value =>
-      typeName[derivation].s
+      typeName[derivation]
 
     inline def disjunction[derivation: SumReflection]: Show[derivation] = value =>
       inline if choice[derivation] then
         variant(value):
           [variant <: derivation] =>
-            arm => typeName[derivation].s+"."+contextual.show(arm)
+            arm => typeName[derivation]+"."+contextual.show(arm)
       else
         compiletime.error("cannot derive Show for adt")
 
@@ -219,8 +219,8 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
     case Leaf
     case Branch(value: Int, left: Tree, right: Tree)
 
-  case class Person(name: Text = t"Lear", age: Int = 80, male: Boolean = true) derives Discernible
-  case class User(person: Person, email: Text = t"lear@example.com")
+  case class Person(name: Text = "Lear", age: Int = 80, male: Boolean = true) derives Discernible
+  case class User(person: Person, email: Text = "lear@example.com")
 
   enum SumOnlyEnum:
     case Alpha(n: Int)
@@ -313,7 +313,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
     inline def conjunction[derivation <: Product: ProductReflection]: derivation is Display = value =>
       fields(value):
         [field] => field => contextual.display(field)
-      .join(t",")
+      .join(",")
 
     inline def disjunction[derivation: SumReflection]: derivation is Display = value =>
       variant(value):
@@ -332,14 +332,14 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
     given text: Text is Outline = identity(_)
 
     given list: [element] => (outline: element is Outline) => List[element] is Outline =
-      _.map(outline.outline(_)).join(t"[", t" ", t"]")
+      _.map(outline.outline(_)).join("[", " ", "]")
 
     object Derivation extends Derivable[Outline]:
       inline def conjunction[derivation <: Product: ProductReflection]: derivation is Outline =
         value =>
           fields(value):
             [field] => field => contextual.outline(field)
-          .join(t",")
+          .join(",")
 
       inline def disjunction[derivation: SumReflection]: derivation is Outline = value =>
         variant(value):
@@ -391,47 +391,47 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
       test(m"Present a product with default arguments"):
         Person().present
-      . assert(_ == t"Person(0:name=Lear, 1:age=80, 2:male=yes)")
+      . assert(_ == "Person(0:name=Lear, 1:age=80, 2:male=yes)")
 
       test(m"Present a nested product"):
         User(person = Person()).present
-      . assert(_ == t"User(0:person=Person(0:name=Lear, 1:age=80, 2:male=yes), 1:email=lear@example.com)")
+      . assert(_ == "User(0:person=Person(0:name=Lear, 1:age=80, 2:male=yes), 1:email=lear@example.com)")
 
       test(m"Present an empty product"):
         Empty().present
-      . assert(_ == t"Empty()")
+      . assert(_ == "Empty()")
 
       test(m"Present a single-field product"):
         Wrap(7).present
-      . assert(_ == t"Wrap(0:n=7)")
+      . assert(_ == "Wrap(0:n=7)")
 
       test(m"Present a tuple"):
-        val pair: (Int, Text) = (5, t"hi")
+        val pair: (Int, Text) = (5, "hi")
         pair.present
-      . assert(_ == t"(0:_1=5, 1:_2=hi)")
+      . assert(_ == "(0:_1=5, 1:_2=hi)")
 
       test(m"Read a product by comma-separated text"):
-        t"kent,48,yes".read[Person]
-      . assert(_ == Person(t"kent", 48, true))
+        "kent,48,yes".read[Person]
+      . assert(_ == Person("kent", 48, true))
 
       test(m"Read a product falling back to defaults for missing tail"):
-        t"kent".read[Person]
-      . assert(_ == Person(t"kent"))
+        "kent".read[Person]
+      . assert(_ == Person("kent"))
 
       test(m"Read a product partially with defaults"):
-        t"kent,42".read[Person]
-      . assert(_ == Person(t"kent", 42, true))
+        "kent,42".read[Person]
+      . assert(_ == Person("kent", 42, true))
 
       test(m"Compare equal products"):
         Eq.derived[Person].equal(Person(), Person())
       . assert(_ == true)
 
       test(m"Compare unequal products"):
-        Eq.derived[Person].equal(Person(t"kent"), Person(t"edgar"))
+        Eq.derived[Person].equal(Person("kent"), Person("edgar"))
       . assert(_ == false)
 
       test(m"Equality is case-insensitive (per Eq[Text] given)"):
-        Eq.derived[Person].equal(Person(t"KENT"), Person(t"kent"))
+        Eq.derived[Person].equal(Person("KENT"), Person("kent"))
       . assert(_ == true)
 
       test(m"Equality of two empty products"):
@@ -450,20 +450,20 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
       test(m"Present a singleton variant"):
         val tree: Tree = Tree.Leaf
         tree.present
-      . assert(_ == t"Tree.Leaf")
+      . assert(_ == "Tree.Leaf")
 
       test(m"Present a recursive product variant"):
         val tree: Tree = Tree.Branch(1, Tree.Leaf, Tree.Leaf)
         tree.present
-      . assert(_ == t"Tree.Branch(0:value=1, 1:left=Tree.Leaf, 2:right=Tree.Leaf)")
+      . assert(_ == "Tree.Branch(0:value=1, 1:left=Tree.Leaf, 2:right=Tree.Leaf)")
 
       test(m"Present a deeply-nested recursive value"):
         val tree: Tree = Tree.Branch(1, Tree.Branch(2, Tree.Leaf, Tree.Leaf), Tree.Leaf)
         tree.present
-      . assert(_ == t"Tree.Branch(0:value=1, 1:left=Tree.Branch(0:value=2, 1:left=Tree.Leaf, 2:right=Tree.Leaf), 2:right=Tree.Leaf)")
+      . assert(_ == "Tree.Branch(0:value=1, 1:left=Tree.Branch(0:value=2, 1:left=Tree.Leaf, 2:right=Tree.Leaf), 2:right=Tree.Leaf)")
 
       test(m"Read a product with multiple Int fields"):
-        Readable.derived[Time].read(t"1,30,45")
+        Readable.derived[Time].read("1,30,45")
       . assert(_ == Time(1, 30, 45))
 
       test(m"Equal sum variants compare equal"):
@@ -502,10 +502,10 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
         case class WrappedBool(value: Boolean) extends Wrapped
 
         try
-          Readable.derived[Wrapped].read(t"Unknown:42")
-          t""
+          Readable.derived[Wrapped].read("Unknown:42")
+          ""
         catch case error: Variant.Error => error.inputLabel
-      . assert(_ == t"Unknown")
+      . assert(_ == "Unknown")
 
       test(m"Variant.Error reports the parent sum type"):
         sealed trait Wrapped
@@ -513,10 +513,10 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
         case class WrappedBool(value: Boolean) extends Wrapped
 
         try
-          Readable.derived[Wrapped].read(t"Unknown:42")
-          t""
+          Readable.derived[Wrapped].read("Unknown:42")
+          ""
         catch case error: Variant.Error => error.sum
-      . assert(_ == t"Wrapped")
+      . assert(_ == "Wrapped")
 
       test(m"Variant.Error lists the valid variants"):
         sealed trait Wrapped
@@ -524,10 +524,10 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
         case class WrappedBool(value: Boolean) extends Wrapped
 
         try
-          Readable.derived[Wrapped].read(t"Unknown:42")
+          Readable.derived[Wrapped].read("Unknown:42")
           List.empty[Text]
         catch case error: Variant.Error => error.validVariants
-      . assert(_ == List(t"WrappedInt", t"WrappedBool"))
+      . assert(_ == List("WrappedInt", "WrappedBool"))
 
       test(m"SumOnly applies to a manually-given variant"):
         val sumOnly = summon[SumOnly[SumOnlyEnum]]
@@ -538,11 +538,11 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
     suite(m"Field labels and variant labels"):
       test(m"Labels for a multi-field product"):
         Labels.derived[Person].labels
-      . assert(_ == List(t"name", t"age", t"male"))
+      . assert(_ == List("name", "age", "male"))
 
       test(m"Labels for a nested product"):
         Labels.derived[User].labels
-      . assert(_ == List(t"person", t"email"))
+      . assert(_ == List("person", "email"))
 
       test(m"Labels for an empty product"):
         Labels.derived[Empty].labels
@@ -550,15 +550,15 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
       test(m"Labels for a single-field product"):
         Labels.derived[Wrap].labels
-      . assert(_ == List(t"n"))
+      . assert(_ == List("n"))
 
       test(m"Labels for a sum type"):
         Labels.derived[Temporal].labels
-      . assert(_ == List(t"Date", t"Time"))
+      . assert(_ == List("Date", "Time"))
 
       test(m"Labels for a sealed trait hierarchy"):
         Labels.derived[Shape].labels
-      . assert(_ == List(t"Circle", t"Square"))
+      . assert(_ == List("Circle", "Square"))
 
     suite(m"Arithmetic derivation"):
       case class Pair(name: Text, age: Int) derives Discernible
@@ -566,8 +566,8 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
       test(m"Addable composes products field-wise"):
         import arithmetic.addable
-        Pair(t"Rosen", 10) + Pair(t"crantz", 15)
-      . assert(_ == Pair(t"Rosencrantz", 25))
+        Pair("Rosen", 10) + Pair("crantz", 15)
+      . assert(_ == Pair("Rosencrantz", 25))
 
       test(m"Subtractable composes products field-wise"):
         import arithmetic.subtractable
@@ -612,7 +612,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
           Eq.derived[HasUnknown]
       . assert(!_.nil)
 
-      val reason = t"`Opaque` is not a case class, an enum or a sealed trait; or so"
+      val reason = "`Opaque` is not a case class, an enum or a sealed trait; or so"
 
       def wanted(site: Text): Text =
         t"the $site needs a `Tests.Outline` instance for `Opaque`, but none could be "
@@ -622,37 +622,37 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
         demilitarize:
           summon[Casket is Outline]
         . map(_.message)
-      . assert(_ == List(wanted(t"field `contents` of `Casket`")))
+      . assert(_ == List(wanted("field `contents` of `Casket`")))
 
       test(m"An underivable field of a nested product is named in that product"):
         demilitarize:
           summon[Suitor is Outline]
         . map(_.message)
-      . assert(_ == List(wanted(t"field `contents` of `Casket`")))
+      . assert(_ == List(wanted("field `contents` of `Casket`")))
 
       test(m"An underivable element of a collection is named by its field"):
         demilitarize:
           summon[Lottery is Outline]
         . map(_.message)
-      . assert(_ == List(wanted(t"field `caskets` of `Lottery`")))
+      . assert(_ == List(wanted("field `caskets` of `Lottery`")))
 
       test(m"An underivable field of a variant is named in the variant"):
         demilitarize:
           summon[Bond is Outline]
         . map(_.message)
-      . assert(_ == List(wanted(t"field `pound` of `Flesh`")))
+      . assert(_ == List(wanted("field `pound` of `Flesh`")))
 
       test(m"An underivable type wanted directly names no field"):
         demilitarize:
           summon[Opaque is Outline]
         . map(_.message)
       . assert:
-          _ == List(t"no `Tests.Outline` instance for `Opaque` could be found or "+
+          _ == List("no `Tests.Outline` instance for `Opaque` could be found or "+
               t"derived: $reason")
 
       test(m"A derivable product with a fallback given still derives"):
-        summon[Ducats is Outline].outline(Ducats(t"three thousand"))
-      . assert(_ == t"three thousand")
+        summon[Ducats is Outline].outline(Ducats("three thousand"))
+      . assert(_ == "three thousand")
 
       test(m"Derivation fails on an unsupported parameter type"):
         demilitarize:
@@ -680,7 +680,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
             case root.challenger.age() => ageCodec
 
         wisteria.internal.overridePaths[CodecJson, Duel].to[Set]
-      . assert(_ == Set(t"opponent.name", t"challenger.age"))
+      . assert(_ == Set("opponent.name", "challenger.age"))
 
       test(m"A Specific for a different typeclass is ignored"):
         given (Duel is Specific over (Codec in Json)) =
@@ -695,20 +695,20 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
       test(m"A sum whose variant refers to it through `@uncheckedVariance` is derived"):
         Display.derived[Trail[Int]].display(trail)
-      . assert(_ == t"1,2,")
+      . assert(_ == "1,2,")
 
       test(m"A variant is derived once where its own field reaches it again"):
         Display.derived[Step[Int]].display(Step(1, Step(2, Halt)))
-      . assert(_ == t"1,2,")
+      . assert(_ == "1,2,")
 
     suite(m"Specific override in derivation"):
-      val duel = Duel(Fencer(t"laertes", 25), Fencer(t"hamlet", 30))
+      val duel = Duel(Fencer("laertes", 25), Fencer("hamlet", 30))
       val shout: Text is Display = _.upper
       val doubled: Int is Display = n => (n*2).show
 
       test(m"Without a Specific, all fields use default instances"):
         Display.derived[Duel].display(duel)
-      . assert(_ == t"laertes,25,hamlet,30")
+      . assert(_ == "laertes,25,hamlet,30")
 
       test(m"A Specific overrides one field path along its spine only"):
         given (Duel is Specific over Display) =
@@ -716,7 +716,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
             case root.opponent.name() => shout
 
         Display.derived[Duel].display(duel)
-      . assert(_ == t"laertes,25,HAMLET,30")
+      . assert(_ == "laertes,25,HAMLET,30")
 
       test(m"Overrides at distinct spines stay independent"):
         given (Duel is Specific over Display) =
@@ -725,7 +725,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
             case root.opponent.age()    => doubled
 
         Display.derived[Duel].display(duel)
-      . assert(_ == t"LAERTES,25,hamlet,60")
+      . assert(_ == "LAERTES,25,hamlet,60")
 
       test(m"A whole non-leaf field can be overridden with a custom instance"):
         val terse: Fencer is Display = e => t"<${e.name}>"
@@ -735,32 +735,32 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
             case root.opponent() => terse
 
         Display.derived[Duel].display(duel)
-      . assert(_ == t"laertes,25,<hamlet>")
+      . assert(_ == "laertes,25,<hamlet>")
 
       test(m"A Specific which is a member overrides one field path"):
         MemberLeaf.displayed(duel)
-      . assert(_ == t"laertes,25,HAMLET,30")
+      . assert(_ == "laertes,25,HAMLET,30")
 
       test(m"A Specific which is a member keeps distinct spines independent"):
         MemberSpines.displayed(duel)
-      . assert(_ == t"LAERTES,25,hamlet,60")
+      . assert(_ == "LAERTES,25,hamlet,60")
 
       test(m"A Specific which is a member overrides a whole non-leaf field"):
         MemberWhole.displayed(duel)
-      . assert(_ == t"laertes,25,<hamlet>")
+      . assert(_ == "laertes,25,<hamlet>")
 
       test(m"A member's override beneath a field with its own instance is refused"):
-        try MemberBeneath.displayed(duel) catch case error: IllegalStateException => t"refused"
-      . assert(_ == t"refused")
+        try MemberBeneath.displayed(duel) catch case error: IllegalStateException => "refused"
+      . assert(_ == "refused")
 
       test(m"A local element given is picked up by re-derivation"):
         given Fencer is Display = e => t"E(${e.name})"
         Display.derived[Duel].display(duel)
-      . assert(_ == t"E(laertes),E(hamlet)")
+      . assert(_ == "E(laertes),E(hamlet)")
 
       test(m"a sum field's variant is overridden via a local given + re-derive"):
-        val maskedEmail: Email is Display = e => t"<hidden>"
-        val account = Account(t"viola", Email(t"viola@example.com"))
+        val maskedEmail: Email is Display = e => "<hidden>"
+        val account = Account("viola", Email("viola@example.com"))
 
         given (Account is Specific over Display) =
           specifically:
@@ -769,11 +769,11 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
               Display.derived[Contact]
 
         Display.derived[Account].display(account)
-      . assert(_ == t"viola,<hidden>")
+      . assert(_ == "viola,<hidden>")
 
       test(m"the same override leaves other variants on their defaults"):
-        val maskedEmail: Email is Display = e => t"<hidden>"
-        val account = Account(t"feste", Phone(t"555-1234"))
+        val maskedEmail: Email is Display = e => "<hidden>"
+        val account = Account("feste", Phone("555-1234"))
 
         given (Account is Specific over Display) =
           specifically:
@@ -782,13 +782,13 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
               Display.derived[Contact]
 
         Display.derived[Account].display(account)
-      . assert(_ == t"feste,555-1234")
+      . assert(_ == "feste,555-1234")
 
       test(m"a nested Specific specialises one branch of a component"):
         // `Account.contact` uses a `Contact` whose `Email` variant has its `address` masked, while
         // a top-level `Account` derivation leaves other `Contact`s alone.
-        val masked: Text is Display = _ => t"***"
-        val account = Account(t"viola", Email(t"viola@example.com"))
+        val masked: Text is Display = _ => "***"
+        val account = Account("viola", Email("viola@example.com"))
 
         given (Account is Specific over Display) =
           specifically:
@@ -801,4 +801,4 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
               Display.derived[Contact]
 
         Display.derived[Account].display(account)
-      . assert(_ == t"viola,***")
+      . assert(_ == "viola,***")

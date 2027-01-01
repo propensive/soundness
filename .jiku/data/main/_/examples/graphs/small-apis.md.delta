@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 1 3 0 0cf60d4b582473ea0f67030a9667950a
++         ( "Henry V" -> Set("Henry IV"),
++           "Henry IV" -> Set("Richard II"),
++           "Richard II" -> Set() )
+
+@ 6 1 0 1463c7323a54f51601d8c47a7b6cbe01
++       val before: Set[Text] = histories.reachable("Henry V")
+
+@ 1 3 0 1cb8e330cc112a1205c4e37125242957
++         ( "Henry V" -> Set("Henry IV"),
++           "Henry IV" -> Set("Richard II"),
++           "Richard II" -> Set() )
+
+@ 6 1 0 02598abc79df18d015a8e88b335667fc
++       val before: Set[Text] = histories.reachable("Henry V")
+
+@ 1 3 0 199c49d5d1f0c41a156d6972ae90ac32
++         ( "Henry V" -> Set("Henry IV"),
++           "Henry IV" -> Set("Richard II"),
++           "Richard II" -> Set() )
+
+@ 6 1 0 0e4414f8b22bbb84053acc8f99a7db31
++       val before: Set[Text] = histories.reachable("Henry V")

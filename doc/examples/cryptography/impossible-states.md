@@ -14,7 +14,7 @@ frame
       import signatureDigests.sha256Signature
 
       val romeo = PrivateKey.generate[X25519]()
-      val vow = romeo.sign(t"My bounty is as boundless as the sea")
+      val vow = romeo.sign("My bounty is as boundless as the sea")
 frame
   label A key for signing
   highlight Ecdsa[256]  a cipher which can sign
@@ -23,7 +23,7 @@ frame
       import signatureDigests.sha256Signature
 
       val romeo = PrivateKey.generate[Ecdsa[256]]()
-      val vow = romeo.sign(t"My bounty is as boundless as the sea")
+      val vow = romeo.sign("My bounty is as boundless as the sea")
 frame
   label Its signature, checked with a key of another size
   errors show
@@ -33,8 +33,8 @@ frame
 
       val romeo = PrivateKey.generate[Ecdsa[256]]()
       val paris = PrivateKey.generate[Ecdsa[384]]()
-      val vow = romeo.sign(t"My bounty is as boundless as the sea")
-      val forged = paris.public.verify(t"My bounty is as boundless as the sea", vow)
+      val vow = romeo.sign("My bounty is as boundless as the sea")
+      val forged = paris.public.verify("My bounty is as boundless as the sea", vow)
 ##
 ```
 

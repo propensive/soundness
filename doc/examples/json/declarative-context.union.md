@@ -14,7 +14,7 @@ alternative A field beside the others
         case Pursued(by: Text)
         case Alone
 
-      val exit: Json = (Exit.Pursued(t"a bear"): Exit).in[Json]
+      val exit: Json = (Exit.Pursued("a bear"): Exit).in[Json]
 alternative A wrapper
   highlight Json.DiscriminantWrapper()  an object with one key
   code
@@ -24,7 +24,7 @@ alternative A wrapper
 
       given Exit is Discriminable in Json = Json.DiscriminantWrapper()
 
-      val exit: Json = (Exit.Pursued(t"a bear"): Exit).in[Json]
+      val exit: Json = (Exit.Pursued("a bear"): Exit).in[Json]
 alternative An envelope
   highlight Json.DiscriminantEnvelope..)  one field for the tag, one for the value
   code
@@ -32,9 +32,9 @@ alternative An envelope
         case Pursued(by: Text)
         case Alone
 
-      given Exit is Discriminable in Json = Json.DiscriminantEnvelope(t"type", t"value")
+      given Exit is Discriminable in Json = Json.DiscriminantEnvelope("type", "value")
 
-      val exit: Json = (Exit.Pursued(t"a bear"): Exit).in[Json]
+      val exit: Json = (Exit.Pursued("a bear"): Exit).in[Json]
 ##
 ```
 

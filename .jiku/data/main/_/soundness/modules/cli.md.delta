@@ -1,0 +1,84 @@
+jiku 2 release
+
+@ 0 1 0 1c9ee16211be36a006455bd51638ba39
++         Out.println("Hello, world!")
+
+@ 0 1 0 0a764f1f217cf51e0790cb37c8a99324
++           Out.println("Hello, world!")
+
+@ 0 2 0 18b924c861ff528b1e85d2899718ac4c
++ val Build = Subcommand("build", e"compile the project")
++ val Test = Subcommand("test", e"run the tests")
+
+@ 0 3 0 0d0bcf4c01c9ae0309c484f5d210d468
++     case Build() :: _ => Out.println("building");  Exit.Ok
++     case Test() :: _  => Out.println("testing");   Exit.Ok
++     case _            => Out.println("unknown command"); Exit.Fail(1)
+
+@ 0 2 0 0dec052314edf73a03e7d2494f5797b8
++ val admin = CommandGroup("Admin commands", "Commands for user administration.")
++ val UserAdd = Subcommand("useradd", e"add a user account", group = admin)
+
+@ 0 1 0 02501c5eac4b40b8148a279c3218bf15
++       val jobs: Optional[Int] = Flag[Int]("jobs", aliases = List('j'))()
+
+@ 0 1 0 0dbc5561e53274ca0b45984e65bcc16f
++ --tag b` is read as `List("a", "b")`, with each operand interpreted as the type of the
+
+@ 0 2 0 11012f3dc00cf6eb0f8959af5dfd3bb9
++   val tags: Optional[List[Text]] = Flag[List[Text]]("tag", repeatable = true)()
++   val port: Optional[Int] = Flag[Optional[Int]]("port")()
+
+@ 0 1 0 0b57ee3de01a99930d37b5bb38fceb38
++ val verbose = Switch("verbose", aliases = List('v'), description = "print detail")
+
+@ 0 3 0 0f75f2f6961581e6185822c980a8e4b8
++ val Run = Subcommand("run", e"run the tests")
++ val FailFast = Switch("fail-fast", description = "stop at the first failure")
++ val Limit = Flag[Optional[Int]]("limit", description = "how many tests to run")
+
+@ 0 1 0 0e8962dc31401b7c0d45d78be664c164
++       Out.println(t"running ${plays.join(", ")}")
+
+@ 0 1 0 181c1770d819efa91a91871f68b53acd
++ given prefix: Configurator.Prefix = Configurator.Prefix("myapp")
+
+@ 0 2 0 13bcdb7d2e12a54e09d8bb1a9ba39f19
++ val LogLevel = Setting[Text]("logLevel", description = "logging verbosity")
++ val Home = Setting[Text]("home", variable = "MYAPP_HOME")
+
+@ 0 1 0 0594d3a9fd0417d905f37225ef7f8864
++ `LogLevel().or("info")`. `variable` is for a setting whose environment variable does not
+
+@ 0 2 0 132789f0f0217cf0010ba4b79275beb8
++ object CannotConnect extends Status(1, "the server could not be reached")
++ object BadConfig extends Status(2, "the configuration file was invalid")
+
+@ 0 3 0 10f9eba5265cf78e185bf9b7108d0584
++             case Build() :: _ => Out.println("building");  Exit.Ok
++             case Test() :: _  => Out.println("testing");   Exit.Ok
++             case _            => Out.println("unknown command"); Exit.Fail(1)
+
+@ 0 1 0 0b34716f8834fc8c1705fe0b47cdb20a
++               val jobs: Optional[Int] = Flag[Int]("jobs", aliases = List('j'))()
+
+@ 0 1 0 19d7b3f16223fc120a52186265eb5796
++               val jobs = Flag[Int]("jobs", aliases = List('j'))()
+
+@ 0 2 0 0727fffceccc4a450fd02e4a2b28d012
++     val verbose = Switch("verbose", aliases = List('v'))()
++     val verbosity = if verbose.present then Flag[Verbosity]("verbosity")() else Unset
+
+@ 0 2 0 0d92a107c04d42b81eae25cccb7803c0
++     val home = Flag[Text]("home", description = "the home directory").require()
++     val jobs = Flag[Int]("jobs", description = "parallel jobs").validate()
+
+@ 0 1 0 0d3086bf5abaef020695a60125d868d1
++ given modeDiscoverable: (Mode is Discoverable) = (_, _) => List(Suggestion("debug"), Suggestion("release"))
+
+@ 0 1 0 1b3d55208702f6931c7355d8b55bdc76
++     val mode = Flag[Mode]("mode", description = "build mode")()
+
+@ 0 2 0 18f63ab9a236ee6f0c4dd29786815028
++   ( environment  = List(Manpages.Manual.EnvironmentVariable("MYAPP_HOME", "the home directory")),
++     examples     = List(Manpages.Manual.Example("build with four jobs", "mytool build --jobs 4")) )

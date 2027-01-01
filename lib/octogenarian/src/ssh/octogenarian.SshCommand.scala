@@ -56,8 +56,8 @@ object SshCommand:
             loggable:    (Exec.Event is Loggable)^ )
   extends octogenarian.Channel:
 
-    private val protocolVariable: Text = t"GIT_PROTOCOL"
-    private val protocolVersion: Text = t"version=2"
+    private val protocolVariable: Text = "GIT_PROTOCOL"
+    private val protocolVersion: Text = "version=2"
 
     // The given environment, with `GIT_PROTOCOL` added.
     private object childEnvironment extends Environment:
@@ -70,10 +70,10 @@ object SshCommand:
 
     private def command(service: Text): Command =
       val destination = address.user.lay(address.host): user => t"$user@${address.host}"
-      val portArguments = address.port.let { port => List(t"-p", port.tt) }.or(Nil)
+      val portArguments = address.port.let { port => List("-p", port.tt) }.or(Nil)
       val remote = t"$service '${address.path}'"
-      val options = List(t"-o", t"SendEnv=$protocolVariable", destination, remote)
-      Command((List(t"ssh") + portArguments + options)*)
+      val options = List("-o", t"SendEnv=$protocolVariable", destination, remote)
+      Command((List("ssh") + portArguments + options)*)
 
     // Starts the service, writes `request` (if any) to it and returns its output.
     private def start(service: Text, request: Optional[Data])

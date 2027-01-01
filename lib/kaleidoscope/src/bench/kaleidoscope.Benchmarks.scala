@@ -72,34 +72,34 @@ object Benchmarks extends Suite("regex-bench", m"Kaleidoscope regex benchmarks")
   // RE2-safe, so the same pattern text drives all four arms. The pathological input does NOT
   // match, which is what forces a backtracker to explore every path.
   val patterns: Array[Text]^{} = Array
-    ( t"\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} (?:INFO|WARN|ERROR) [a-z.]+ - .*",
-      t"(?:(?:alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel|india|juliett|kilo|lima|mike|november|oscar|papa|quebec|romeo|sierra|tango) ?)+",
-      t"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
-      t"(?:a|a)*c" )
+    ( "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} (?:INFO|WARN|ERROR) [a-z.]+ - .*",
+      "(?:(?:alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel|india|juliett|kilo|lima|mike|november|oscar|papa|quebec|romeo|sierra|tango) ?)+",
+      "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+      "(?:a|a)*c" )
 
   val inputs: Array[Text]^{} = Array
-    ( t"2026-08-23 14:31:07 INFO server.dispatch - accepted connection from 10.0.0.7",
-      t"alpha bravo charlie delta echo foxtrot golf hotel india juliett kilo lima mike november oscar papa quebec romeo sierra tango alpha bravo charlie delta",
-      t"f81d4fae-7dec-41d0-a765-00a0c91e6bf6",
-      ("a".repeat(22).nn).tt )
+    ( "2026-08-23 14:31:07 INFO server.dispatch - accepted connection from 10.0.0.7",
+      "alpha bravo charlie delta echo foxtrot golf hotel india juliett kilo lima mike november oscar papa quebec romeo sierra tango alpha bravo charlie delta",
+      "f81d4fae-7dec-41d0-a765-00a0c91e6bf6",
+      (Primitive.repeat("a", 22)) )
 
   val jurPatterns: Array[java.util.regex.Pattern]^{} =
-    patterns.map { pattern => java.util.regex.Pattern.compile(pattern.s).nn }
+    patterns.map { pattern => java.util.regex.Pattern.compile(pattern).nn }
 
   val motifs: Array[Motif]^{} =
     patterns.map { pattern => Motif.parse(pattern) }
 
   // The rival: Google's re2j, written as its own users would use it.
   val re2jPatterns: Array[com.google.re2j.Pattern]^{} =
-    patterns.map { pattern => com.google.re2j.Pattern.compile(pattern.s).nn }
+    patterns.map { pattern => com.google.re2j.Pattern.compile(pattern).nn }
 
   def jurMatches(corpus: Int): Boolean =
-    jurPatterns(corpus).matcher(inputs(corpus).s).nn.matches
+    jurPatterns(corpus).matcher(inputs(corpus)).nn.matches
 
   def pikeMatches(corpus: Int): Boolean = motifs(corpus).matches(inputs(corpus))
 
   def re2jMatches(corpus: Int): Boolean =
-    re2jPatterns(corpus).matcher(inputs(corpus).s).nn.matches
+    re2jPatterns(corpus).matcher(inputs(corpus)).nn.matches
 
   // The statically-compiled arm: each literal below was compiled during THIS file's
   // compilation — under `regexBackends.re2`, the macro validated it as RE2, compiled it to a
@@ -132,28 +132,28 @@ object Benchmarks extends Suite("regex-bench", m"Kaleidoscope regex benchmarks")
   // There is no static-FSA arm: the generated matcher is a whole-input test, and seeking runs
   // the Pike VM with the literal-prefix (memchr-style, via the `String.indexOf` intrinsic) or
   // first-symbol-class jump.
-  val seekFiller: String = "to be or not to be that is ".repeat(150).nn
+  val seekFiller: String = Primitive.repeat("to be or not to be that is ", 150)
 
   val seekPatterns: Array[Text]^{} = Array
-    ( t"ERROR [a-z.]+",
-      t"\\d{4}-\\d{2}-\\d{2}" )
+    ( "ERROR [a-z.]+",
+      "\\d{4}-\\d{2}-\\d{2}" )
 
   val seekInputs: Array[Text]^{} = Array
-    ( (seekFiller + "ERROR server.overload").tt,
-      (seekFiller + "2026-08-24 etc").tt )
+    ( (seekFiller + "ERROR server.overload"),
+      (seekFiller + "2026-08-24 etc") )
 
   val seekJur: Array[java.util.regex.Pattern]^{} =
-    seekPatterns.map { pattern => java.util.regex.Pattern.compile(pattern.s).nn }
+    seekPatterns.map { pattern => java.util.regex.Pattern.compile(pattern).nn }
 
   val seekMotifs: Array[Motif]^{} =
     seekPatterns.map { pattern => Motif.parse(pattern) }
 
   val seekRe2j: Array[com.google.re2j.Pattern]^{} =
-    seekPatterns.map { pattern => com.google.re2j.Pattern.compile(pattern.s).nn }
+    seekPatterns.map { pattern => com.google.re2j.Pattern.compile(pattern).nn }
 
-  def jurSeek(corpus: Int): Boolean = seekJur(corpus).matcher(seekInputs(corpus).s).nn.find()
+  def jurSeek(corpus: Int): Boolean = seekJur(corpus).matcher(seekInputs(corpus)).nn.find()
   def pikeSeek(corpus: Int): Boolean = seekMotifs(corpus).seek(seekInputs(corpus)).present
-  def re2jSeek(corpus: Int): Boolean = seekRe2j(corpus).matcher(seekInputs(corpus).s).nn.find()
+  def re2jSeek(corpus: Int): Boolean = seekRe2j(corpus).matcher(seekInputs(corpus)).nn.find()
 
   def fsaMatches(corpus: Int): Boolean = corpus match
     case 0 => staticFsa.timestamp(inputs(0))

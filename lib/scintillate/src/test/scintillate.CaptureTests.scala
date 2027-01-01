@@ -49,8 +49,8 @@ object CaptureTests extends Suite("httpd-capture", m"Connection confinement test
           var stash: () => Unit = () => ()
 
           server.handle:
-            stash = () => summon[Http.Connection].respond(Http.Response(Http.Ok)(t""))
-            Http.Response(Http.Ok)(t"")
+            stash = () => summon[Http.Connection].respond(Http.Response(Http.Ok)(""))
+            Http.Response(Http.Ok)("")
 
           ()
     . assert(!_.nil)

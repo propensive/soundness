@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 7 2 0 0bb4a4d90105aecf07057e881cc9ae58
++         def name: Text = "almanac"
++         def description: Text = "The plays and their casts"
+
+@ 13 1 0 1eff8cfc691ab46e1d555259d63b585f
++         @about("List the scenes of a play")
+
+@ 7 2 0 07fa80e392f81fb403eacec3c240aa3a
++         def name: Text = "almanac"
++         def description: Text = "The plays and their casts"
+
+@ 13 1 0 012ba09f77d6acbd04f4f8173de4dc28
++         @about("List the scenes of a play")

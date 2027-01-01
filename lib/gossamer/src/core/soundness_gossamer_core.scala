@@ -41,7 +41,7 @@ export
       fuzzy, Grapheme, init, join, Joinable, kebab, length, lines, lower,
       Ltr, Numerous, ossify, pad, pascal, plain, Proximity, proximity, Pue, pue, punycode,
       Range, reversibleTextual, traversableTextual, affixableTextual, Rtl, search, offsetOf,
-      SimpleTExtractor, slices, snake, dotted,
+      slices, snake, dotted,
       spaced, sub, subscripts, superscripts, sysData, t, text,
       Textual, tr, trim, txt, uncamel, uncapitalize, unkebab, unsnake, upper, urlDecode,
       urlEncode, utf16, utf8, pinpoint, words, Writing, a, justify, punch }

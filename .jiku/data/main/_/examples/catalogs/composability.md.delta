@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 0ba5668826197f360ba1eac3025b58ab
++       val play = Play(Person("Othello", 40), Person("Iago", 28))
+
+@ 2 1 0 1b24f8d65bfb558217336f44e2e4fc39
++       val play = Play(Person("Othello", 40), Person("Iago", 28))

@@ -1,0 +1,67 @@
+jiku 2 release
+
+@ 0 1 0 192d35e344030f0f1c7b448bebd54b85
++     val scope: degustation.Scope = degustation.Universe.index("scala/Option.tasty", file)
+
+@ 0 2 0 0e98b5c254a41b7d062262f4b6e1b80d
++           Pickled.Type.TypeRef("Option", Pickled.Type.TermRefPkg("scala")),
++           List(Pickled.Type.TypeRef("Int", Pickled.Type.TermRefPkg("scala"))))
+
+@ 0 1 0 1bfdb582e889d22215525138d4f63116
++       degustation.Universe.className(tpe)   // "scala.Option"
+
+@ 0 1 0 1df9b591de1cdba2110cdf91ac38e0f0
++         degustation.Universe.index("scala/Option.tasty", Unpickler(cp"/scala/Option.tasty".read[Data]))
+
+@ 0 1 0 107c43ed5f30eb4518bd09724004a660
++             val scope: degustation.Scope = degustation.Universe.index("scala/Option.tasty", file)
+
+@ 0 1 0 0d88321f36bae3161f1aae8a1205f91b
++             val option: Optional[Universe.ClassInfo] = universe.classOf("scala.Option")
+
+@ 0 1 0 029ad34bc3a4c5a20284872a58ee9087
++             universe.classOf("scala.Option").let: info =>
+
+@ 0 2 0 1e3566fea7d6bc97165df6c533848a49
++               universe.memberIn(info, "map", kinds).let: (owner, member) =>
++                 universe.erasure.signature(owner, member)   // "(1,scala.Function1)scala.Option"
+
+@ 0 1 0 169fa46d4514d7c4135aba6cf453dffb
++       `Universe.marker("Repeated")` is the `New` of the named class in
+
+@ 0 1 0 118dfbcb73052e661cf27cd7c6728280
++       `Universe.classRef("scala.Option")` is `TypeRef("Option", TermRefPkg("scala"))`;
+
+@ 0 1 0 1bbc4e0f98668eaf17b0af773af9e22b
++         source.read("scala/Option.tasty").present
+
+@ 0 1 0 0c122516fe5284741a110ade25f554ae
++     entry #list   the simple names of the entries directly in a directory (`""` for the root)
+
+@ 0 1 0 065854090bf7a1dd0e6ffac951061b79
++         universe.classOf("scala.Option").let: info =>
+
+@ 0 3 0 0564a835f8e3832606a30e5aac3224a5
++       erasure.sigName(degustation.Universe.classRef("scala.Int"), Unset)      // "scala.Int"
++       erasure.sigName(degustation.Universe.classRef("scala.Any"), Unset)      // "java.lang.Object"
++       erasure.resultSigName(degustation.Universe.classRef("scala.Unit"), Unset)   // "scala.Unit"
+
+@ 0 1 0 09f0072768ed79311e1346bb467d0915
++       cls.methods.filter(_.name == "charAt").map(_.descriptor)   // List("(I)C")
+
+@ 0 1 0 18e10f7efcc5863c16a443e5dcc11dc7
++         List(("scala/Option.tasty", cp"/scala/Option.tasty".read[Data]))
+
+@ 0 1 0 12b67dba1554ec480041613270691c2f
++       val atom = ScalaAtom("fixture.Tops.value", false, Data())
+
+@ 0 2 0 07957e131cb89de508e5f4fef6d14ac5
++         ( t"verona.Feud$$Duel", "strike", "(I)Z", "verona.Feud.Duel.strike(scala.Int)scala.Boolean",
++           "(scala.Int)scala.Boolean" )
+
+@ 0 1 0 1d35d8713d0d80d81d8832c8ff9a5f14
++     val reference: ScalaReference = ScalaReference.Foreign("scala.Option.map(1,scala.Function1)scala.Option")
+
+@ 0 2 0 1e94087f50b193e60636a0cfbfb529bc
++           List("/build/classes/fixture/Overloads.tasty"),
++           List("/build/classes", "/lib/scala3-library.jar", "/lib/scala-library.jar"))

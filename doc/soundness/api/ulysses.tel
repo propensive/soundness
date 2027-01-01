@@ -20,11 +20,11 @@ detail
     import providers.soundnessProvider
     import Blake3.hash
 
-    val bloom = BloomFilter[Text](100, 0.001) + t"Hello world"
-    val fuller = bloom ++ List(t"hello", t"world")
+    val bloom = BloomFilter[Text](100, 0.001) + "Hello world"
+    val fuller = bloom ++ List("hello", "world")
 
-    fuller.hits(t"hello")     // true: it was added
-    fuller.hits(t"goodbye")   // false, almost certainly
+    fuller.hits("hello")     // true: it was added
+    fuller.hits("goodbye")   // false, almost certainly
     ```
 
     A filter fresh from `BloomFilter(…)` is *exclusive*: the code that made it fills it in place
@@ -92,8 +92,8 @@ entry .BloomFilter   a probabilistic set: a `false` from `hits` is definitive, a
             import Blake3.hash
 
             val filter = BloomFilter[Text](10_000, 0.01)
-            filter.add(t"first")
-            filter.addAll(List(t"second", t"third"))
+            filter.add("first")
+            filter.addAll(List("second", "third"))
       frame
         label Frozen: shareable, queryable, and no longer writable
         code
@@ -102,10 +102,10 @@ entry .BloomFilter   a probabilistic set: a `false` from `hits` is definitive, a
             import Blake3.hash
 
             val filter = BloomFilter[Text](10_000, 0.01)
-            filter.add(t"first")
-            filter.addAll(List(t"second", t"third"))
+            filter.add("first")
+            filter.addAll(List("second", "third"))
             val frozen = BloomFilter.freeze(filter)
-            frozen.hits(t"second")   // true
+            frozen.hits("second")   // true
       frame
         label Grown by copying, into a new frozen filter
         code
@@ -114,10 +114,10 @@ entry .BloomFilter   a probabilistic set: a `false` from `hits` is definitive, a
             import Blake3.hash
 
             val filter = BloomFilter[Text](10_000, 0.01)
-            filter.add(t"first")
-            filter.addAll(List(t"second", t"third"))
+            filter.add("first")
+            filter.addAll(List("second", "third"))
             val frozen = BloomFilter.freeze(filter)
-            val grown = frozen + t"fourth"
+            val grown = frozen + "fourth"
       ##
       ```
 
@@ -254,7 +254,7 @@ entry .Bibliography   the library of known hashes a palimpsest is decoded agains
       import soundness.*
       import providers.soundnessProvider
 
-      val letters = List(t"alpha", t"beta", t"gamma", t"delta").map(_.digest[Blake3].data)
+      val letters = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)
 
       given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)
       given bibliography: Bibliography = Bibliography(letters)
@@ -302,7 +302,7 @@ entry .Palimpsest   an ordered sequence of hashes from a shared library, layered
             import soundness.*
             import providers.soundnessProvider
 
-            val library = List(t"alpha", t"beta", t"gamma", t"delta").map(_.digest[Blake3].data)
+            val library = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)
             given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)
       frame
         label Layered into one palimpsest: 32 + 4 + 2·2 + 1 = 41 bytes, not 128
@@ -310,7 +310,7 @@ entry .Palimpsest   an ordered sequence of hashes from a shared library, layered
             import soundness.*
             import providers.soundnessProvider
 
-            val library = List(t"alpha", t"beta", t"gamma", t"delta").map(_.digest[Blake3].data)
+            val library = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)
             given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)
 
             val palimpsest = Palimpsest(library.to[Sequence])
@@ -321,7 +321,7 @@ entry .Palimpsest   an ordered sequence of hashes from a shared library, layered
             import soundness.*
             import providers.soundnessProvider
 
-            val library = List(t"alpha", t"beta", t"gamma", t"delta").map(_.digest[Blake3].data)
+            val library = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)
             given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)
 
             val palimpsest = Palimpsest(library.to[Sequence])

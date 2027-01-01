@@ -46,17 +46,17 @@ object DetectionTests extends Suite("xml-detection", m"Xylophone detection tests
 
   def run(): Unit =
     test(m"a document with a declaration is plausibly XML"):
-      detect(t"<?xml version=\"1.0\"?><root/>")
+      detect("<?xml version=\"1.0\"?><root/>")
     . assert(_ == true)
 
     test(m"an element after whitespace is plausibly XML"):
-      detect(t"\n  <root/>")
+      detect("\n  <root/>")
     . assert(_ == true)
 
     test(m"an element after a byte-order mark is plausibly XML"):
-      detect(t"\ufeff<root/>")
+      detect("\ufeff<root/>")
     . assert(_ == true)
 
     test(m"an object is not plausibly XML"):
-      detect(t"{\"key\": 1}")
+      detect("{\"key\": 1}")
     . assert(_ == false)

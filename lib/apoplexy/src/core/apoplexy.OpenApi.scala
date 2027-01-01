@@ -96,13 +96,13 @@ object OpenApi:
   :   Referable[value] is Json.Decodable =
 
     Json.Decodable(Morphology.Any): json =>
-      json("$ref".tt).as[Optional[Text]].lay(inner.decoded(json)): reference =>
+      json("$ref").as[Optional[Text]].lay(inner.decoded(json)): reference =>
         Ref(reference.as[JsonPointer])
 
   object Componental:
-    given parameter: Parameter is Componental = Componental(t"parameters", _.parameters)
-    given response: Response is Componental = Componental(t"responses", _.responses)
-    given requestBody: RequestBody is Componental = Componental(t"requestBodies", _.requestBodies)
+    given parameter: Parameter is Componental = Componental("parameters", _.parameters)
+    given response: Response is Componental = Componental("responses", _.responses)
+    given requestBody: RequestBody is Componental = Componental("requestBodies", _.requestBodies)
 
     def apply[value](kind0: Text, map: Components => Map[Text, Referable[value]])
     :   value is Componental =
@@ -145,11 +145,11 @@ object OpenApi:
   object Parameter:
     object In:
       given decodable: Tactic[OpenApi.Error] => In is Decodable in Text = _.lower match
-        case t"path"   => In.Path
-        case t"query"  => In.Query
-        case t"header" => In.Header
-        case t"cookie" => In.Cookie
-        case other     => abort(OpenApi.Error(OpenApi.Error.Reason.BadParameterLocation(other)))
+        case "path"   => In.Path
+        case "query"  => In.Query
+        case "header" => In.Header
+        case "cookie" => In.Cookie
+        case other    => abort(OpenApi.Error(OpenApi.Error.Reason.BadParameterLocation(other)))
 
     // Anchored (rather than derived inline at each use) so that `PathItem` and
     // `Operation`, which both embed `Parameter`, reference one cached instance.
@@ -314,12 +314,12 @@ object OpenApi:
   derives Discernible:
 
     def kind: SecurityScheme.Kind = `type` match
-      case t"apiKey"        => SecurityScheme.Kind.ApiKey
-      case t"http"          => SecurityScheme.Kind.Http
-      case t"oauth2"        => SecurityScheme.Kind.OAuth2
-      case t"openIdConnect" => SecurityScheme.Kind.OpenIdConnect
-      case t"mutualTLS"     => SecurityScheme.Kind.MutualTls
-      case _                => SecurityScheme.Kind.Unknown
+      case "apiKey"        => SecurityScheme.Kind.ApiKey
+      case "http"          => SecurityScheme.Kind.Http
+      case "oauth2"        => SecurityScheme.Kind.OAuth2
+      case "openIdConnect" => SecurityScheme.Kind.OpenIdConnect
+      case "mutualTLS"     => SecurityScheme.Kind.MutualTls
+      case _               => SecurityScheme.Kind.Unknown
 
   // A security requirement (§4.8.30): the schemes which must all be satisfied, each with the
   // scopes it needs; an operation's (or the document's) `security` lists alternatives, any one of
@@ -333,7 +333,7 @@ object OpenApi:
     def response(status: Http.Status): Optional[Referable[Response]] =
       operation.responses.at(status.code.show)
       . or(operation.responses.at(t"${status.code/100}XX"))
-      . or(operation.responses.at(t"default"))
+      . or(operation.responses.at("default"))
 
   // Resolve a single `$ref` hop against the document's component schemas, via
   // `ref()`. Resolving one hop at a time (never inlining recursively) keeps
@@ -343,7 +343,7 @@ object OpenApi:
     def apply()(using doc: OpenApi): JsonSchema raises OpenApi.Error = schema match
       case JsonSchema.Ref(pointer, _, _) =>
         val reference = pointer.encode
-        val prefix = t"#/components/schemas/"
+        val prefix = "#/components/schemas/"
 
         if reference.starts(prefix) then
           val name = reference.skip(prefix.length)
@@ -379,9 +379,9 @@ object OpenApi:
 
       def key(index: Int): String = (entries.readUnchecked(index*2): Matchable) match
         case string: String   => string
-        case long: Long       => long.tt.s
-        case double: Double   => Text(double).s
-        case boolean: Boolean => boolean.tt.s
+        case long: Long       => long.tt
+        case double: Double   => Text(double)
+        case boolean: Boolean => boolean.tt
         case _                => "null"
 
       Json.Ast.obj
@@ -393,7 +393,7 @@ object OpenApi:
     ( using Tactic[Parse.Error], Tactic[Yaml.Error], PositionTracking )
   :   Json =
 
-    if text.trim.starts(t"{") then text.as[Json] else text.as[Yaml].in[Json]
+    if text.trim.starts("{") then text.as[Json] else text.as[Yaml].in[Json]
 
   // Anchor the top-level model so `as[OpenApi]` (below) materialises its decoder
   // once — with each nested type resolving to its own anchor — rather than inlining
@@ -416,7 +416,7 @@ object OpenApi:
 
         . protect(sourceJson(text).as[OpenApi])
 
-      if document.openapi.starts(t"3.") then document
+      if document.openapi.starts("3.") then document
       else abort(OpenApi.Error(OpenApi.Error.Reason.UnsupportedVersion(document.openapi)))
 
   // OpenApiError → OpenApi.Error

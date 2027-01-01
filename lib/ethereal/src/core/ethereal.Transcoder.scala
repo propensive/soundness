@@ -60,7 +60,9 @@ class Transcoder(in: ji.InputStream, charset: jnc.Charset) extends ji.InputStrea
             case low => String(scala.Array(char.toChar, low.toChar))
           else String.valueOf(char.toChar).nn
 
-        text.getBytes(jnc.StandardCharsets.UTF_8).nn.foreach: byte => pending.add(byte & 0xff)
+        Primitive.getBytes(text, jnc.StandardCharsets.UTF_8.nn).foreach: byte =>
+          pending.add(byte & 0xff)
+
         read()
 
   override def available(): Int = pending.size

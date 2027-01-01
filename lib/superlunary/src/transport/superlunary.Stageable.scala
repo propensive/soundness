@@ -37,7 +37,6 @@ import austronesian.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gossamer.*
 import jacinta.*
 import prepositional.*
 import spectacular.*
@@ -56,8 +55,8 @@ object Stageable:
       case Value extends Reason(2)
 
     given Reason is Showable =
-      case Reason.Form  => t"the form it crossed in could not be read"
-      case Reason.Value => t"a value could not be read out of its transport"
+      case Reason.Form  => "the form it crossed in could not be read"
+      case Reason.Value => "a value could not be read out of its transport"
 
   case class Error(reason: Error.Reason)(using Diagnostics)
   extends fulminate.Error(121, 2, reason.number)

@@ -36,7 +36,6 @@ import scala.caps
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import jacinta.*
 import vacuous.*
 
@@ -62,7 +61,7 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.result(t"initialize"):
+    proxy.result("initialize"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           val result = json.as[InitializeResult]
@@ -72,7 +71,7 @@ object rewrite:
   // is the `null` a server sends when it has none, and is passed on as it stands, so a rewriter
   // never has to spell out the empty case.
   transparent inline def hover(inline lambda: Hover -> Hover)(using proxy: Lsp.Proxy^): Unit =
-    proxy.result(t"textDocument/hover"):
+    proxy.result("textDocument/hover"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           lambda(json.as[Hover]).in[Json]
@@ -81,7 +80,7 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.result(t"textDocument/completion"):
+    proxy.result("textDocument/completion"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           lambda(json.as[CompletionList]).in[Json]
@@ -90,7 +89,7 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.result(t"textDocument/definition"):
+    proxy.result("textDocument/definition"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           // Locations are rewritten; an answer which has a link in it says more than a
@@ -101,7 +100,7 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.result(t"textDocument/documentSymbol"):
+    proxy.result("textDocument/documentSymbol"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           lambda(json.as[List[DocumentSymbol]]).in[Json]
@@ -110,7 +109,7 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.result(t"textDocument/codeAction"):
+    proxy.result("textDocument/codeAction"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           lambda(json.as[List[CodeAction]]).in[Json]
@@ -119,7 +118,7 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.result(t"textDocument/codeLens"):
+    proxy.result("textDocument/codeLens"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           lambda(json.as[List[CodeLens]]).in[Json]
@@ -128,7 +127,7 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.result(t"textDocument/inlayHint"):
+    proxy.result("textDocument/inlayHint"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           lambda(json.as[List[InlayHint]]).in[Json]
@@ -137,7 +136,7 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.result(t"textDocument/signatureHelp"):
+    proxy.result("textDocument/signatureHelp"):
       new Lsp.Proxy.Rewriter:
         def rewrite(json: Json)(using Tactic[Json.Error]): Json =
           lambda(json.as[SignatureHelp]).in[Json]
@@ -149,15 +148,15 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.notice(t"textDocument/publishDiagnostics"):
+    proxy.notice("textDocument/publishDiagnostics"):
       new Lsp.Proxy.Rewriter:
         def rewrite(params: Json)(using Tactic[Json.Error]): Json =
           import dynamicAccess.dynamicJson
 
           Map
-            ( t"uri"         -> params.uri,
-              t"version"     -> params.version,
-              t"diagnostics" -> lambda(params.diagnostics.as[List[Diagnostic]]).in[Json] )
+            ( "uri"         -> params.uri,
+              "version"     -> params.version,
+              "diagnostics" -> lambda(params.diagnostics.as[List[Diagnostic]]).in[Json] )
 
           . in[Json]
 

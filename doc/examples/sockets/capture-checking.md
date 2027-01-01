@@ -16,8 +16,8 @@ frame
       import socketBackends.javaBaseSockets, strategies.throwUnsafely, logging.silentLogging
       import codepages.utf8Codepage
 
-      val reply = Uds(t"/run/elsinore.sock").session: connection ?=>
-        connection.send(Stream(t"Who's there?".in[Data]))
+      val reply = Uds("/run/elsinore.sock").session: connection ?=>
+        connection.send(Stream("Who's there?".in[Data]))
         connection.source
 frame
   label The reply, read into memory inside the block
@@ -26,8 +26,8 @@ frame
       import socketBackends.javaBaseSockets, strategies.throwUnsafely, logging.silentLogging
       import codepages.utf8Codepage
 
-      val reply: Data = Uds(t"/run/elsinore.sock").session: connection ?=>
-        connection.send(Stream(t"Who's there?".in[Data]))
+      val reply: Data = Uds("/run/elsinore.sock").session: connection ?=>
+        connection.send(Stream("Who's there?".in[Data]))
         connection.source.memoize
 ##
 ```

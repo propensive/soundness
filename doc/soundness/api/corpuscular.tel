@@ -23,11 +23,11 @@ detail
     import cryptoPermits.permitNonCryptographicHashes
     import providers.javaBaseProvider
 
-    t"123456789".digest[Crc32].serialize[Hex]   // t"cbf43926"
+    "123456789".digest[Crc32].serialize[Hex]   // "cbf43926"
 
     val crc = Crc32()
-    crc.append(t"1234".in[Data])
-    crc.append(t"56789".in[Data])
+    crc.append("1234".in[Data])
+    crc.append("56789".in[Data])
     crc.value                                   // 0xcbf43926L
     ```
 
@@ -44,17 +44,17 @@ detail
       code
           locally:
             import providers.soundnessProvider
-            t"123456789".digest[Crc32].serialize[Hex]     // t"cbf43926"
+            "123456789".digest[Crc32].serialize[Hex]     // "cbf43926"
     alternative Adler-32
       code
           locally:
             import providers.soundnessProvider
-            t"123456789".digest[Adler32].serialize[Hex]   // t"091e01de"
+            "123456789".digest[Adler32].serialize[Hex]   // "091e01de"
     alternative CRC-64
       code
           locally:
             import providers.soundnessProvider
-            t"123456789".digest[Crc64].serialize[Hex]     // t"995dc9bbdf1939fa"
+            "123456789".digest[Crc64].serialize[Hex]     // "995dc9bbdf1939fa"
     ##
     ```
 
@@ -88,8 +88,8 @@ entry .Digestion   an incremental hash or checksum computation: append bytes, th
       import soundness.*
 
       val digestion: Digestion^ = Crc32()
-      digestion.append(t"1234".in[Data])
-      digestion.append(t"56789".in[Data])
+      digestion.append("1234".in[Data])
+      digestion.append("56789".in[Data])
       digestion.digest()   // the four big-endian bytes cb f4 39 26
       ```
 
@@ -119,10 +119,10 @@ entry .Crc32   the standard CRC-32 checksum, as used by gzip, PNG, ZIP and XZ
       ```scala
       import soundness.*
 
-      Crc32.checksum(t"1234".in[Data], t"56789".in[Data])   // 0xcbf43926, as an Int
+      Crc32.checksum("1234".in[Data], "56789".in[Data])   // 0xcbf43926, as an Int
 
       val crc = Crc32()
-      crc.append(t"123456789".in[Data])
+      crc.append("123456789".in[Data])
       crc.value                                             // 0xcbf43926L
       ```
 
@@ -150,8 +150,8 @@ entry .Crc32   the standard CRC-32 checksum, as used by gzip, PNG, ZIP and XZ
         import soundness.*
 
         val crc = Crc32()
-        crc.append(t"1234".in[Data])
-        crc.append(t"56789".in[Data])
+        crc.append("1234".in[Data])
+        crc.append("56789".in[Data])
         crc.value   // 0xcbf43926L
         crc.reset()
         crc.value   // 0L
@@ -176,7 +176,7 @@ entry .Crc64   the CRC-64 checksum in the ECMA-182 form XZ uses
       import soundness.*
 
       val crc = Crc64()
-      crc.append(t"123456789".in[Data])
+      crc.append("123456789".in[Data])
       crc.value   // 0x995dc9bbdf1939faL
       ```
 
@@ -216,7 +216,7 @@ entry .Adler32   the Adler-32 checksum, as used by the zlib wrapper
       import soundness.*
 
       val adler = Adler32()
-      adler.append(t"123456789".in[Data])
+      adler.append("123456789".in[Data])
       adler.value   // 0x091e01deL
       ```
   refer corpuscular.Crc32

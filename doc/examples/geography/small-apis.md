@@ -11,14 +11,14 @@ frame
   code
       import strategies.throwUnsafely
 
-      val castle = t"geo:56.04,12.62,10".as[Geolocation]
+      val castle = "geo:56.04,12.62,10".as[Geolocation]
 frame
   label Its parts
   highlight altitude  optional in the format, and in the type
   code
       import strategies.throwUnsafely
 
-      val castle = t"geo:56.04,12.62,10".as[Geolocation]
+      val castle = "geo:56.04,12.62,10".as[Geolocation]
       val height: Optional[Double] = castle.altitude
 frame
   label And text again
@@ -26,7 +26,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val castle = t"geo:56.04,12.62,10".as[Geolocation]
+      val castle = "geo:56.04,12.62,10".as[Geolocation]
       val height: Optional[Double] = castle.altitude
       val uri: Text = castle.encode
 ##

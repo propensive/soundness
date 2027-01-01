@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 6 2 0 077ccd2a71f7512515fb7bdfdc6c2064
++       val schema: Tels = Tels.tels[Player]("player")
++       val plain = "name Viola\nage 20\n".read[Tel].valueHash(schema)
+
+@ 0 3 0 017be7856075fda01c5f1f1b74c5d8ad
++       val schema: Tels = Tels.tels[Player]("player")
++       val plain = "name Viola\nage 20\n".read[Tel].valueHash(schema)
++       val noted = "# Of Illyria\nname Viola\n\nage 20\n".read[Tel].valueHash(schema)

@@ -57,7 +57,7 @@ import murmuration.to
 class Native(transports: List[Transport] = Nil) extends Git.Backend:
   import Git.Error.Reason as Reason
 
-  private val dot: Text = t"."
+  private val dot: Text = "."
 
   // Filesystem failures are reported as `Unexpected`, with the failure's own message as detail.
   private def io[result](block: Tactic[Io.Error] ?=> result)(using Tactic[Git.Error]): result =
@@ -86,7 +86,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
       val target = Objects.text(file.read[Data]).trim
 
       Refstore.absolute(target).or:
-        Refstore.descend(gitDir, target.cut(t"/").filter(_ != dot))
+        Refstore.descend(gitDir, target.cut("/").filter(_ != dot))
 
   private def config(gitDir: Path on Local)(using Tactic[Git.Error]): List[(Git.Config.Key, Text)] =
     io(Gitconfig.effective(gitDir, commonDir(gitDir)))
@@ -96,21 +96,21 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
 
   private def identity(gitDir: Path on Local)(using Tactic[Git.Error]): Git.Identity =
     Git.Identity
-      ( setting(gitDir, t"user.name").or(t"unknown"), setting(gitDir, t"user.email")
-      . or(t"unknown") )
+      ( setting(gitDir, "user.name").or("unknown"), setting(gitDir, "user.email")
+      . or("unknown") )
 
   // `core.fileMode` and `core.symlinks`, each true unless it is set to a false value (#2528).
   private def settings(gitDir: Path on Local)(using Tactic[Git.Error]): Workspace.Settings =
     def enabled(key: Text): Boolean = setting(gitDir, key).lay(true): value =>
-      !List(t"false", t"no", t"off", t"0").has(value.lower)
+      !List("false", "no", "off", "0").has(value.lower)
 
-    Workspace.Settings(enabled(t"core.filemode"), enabled(t"core.symlinks"))
+    Workspace.Settings(enabled("core.filemode"), enabled("core.symlinks"))
 
   private def bare(gitDir: Path on Local)(using Tactic[Git.Error]): Boolean =
-    setting(gitDir, t"core.bare").lay(false)(_.lower == t"true")
+    setting(gitDir, "core.bare").lay(false)(_.lower == "true")
 
   private def logging(gitDir: Path on Local)(using Tactic[Git.Error]): Boolean =
-    setting(gitDir, t"core.logallrefupdates").lay(!bare(gitDir))(_.lower != t"false")
+    setting(gitDir, "core.logallrefupdates").lay(!bare(gitDir))(_.lower != "false")
 
   private def isGitDir(path: Path on Local)(using Tactic[Io.Error]): Boolean =
     (path / "HEAD").existent() && (path / "objects").existent() && (path / "refs").existent()
@@ -130,18 +130,18 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
           // A linked worktree: `.git` is a file naming the worktree's git directory.
           val content = Objects.text(dotGit.read[Data]).trim
 
-          if !content.starts(t"gitdir: ") then Unset else
+          if !content.starts("gitdir: ") then Unset else
             val target = content.skip(8).trim
 
             val gitDir =
               Refstore.absolute(target).or:
-                Refstore.descend(path, target.cut(t"/").filter(_ != dot))
+                Refstore.descend(path, target.cut("/").filter(_ != dot))
 
             Git.Backend.Location(gitDir, commonDir(gitDir), path)
 
     else if isGitDir(path) then
       val worktree: Optional[Path on Local] =
-        if bare(path) then Unset else if path.name == t".git" then path.parent else Unset
+        if bare(path) then Unset else if path.name == ".git" then path.parent else Unset
 
       Git.Backend.Location(path, commonDir(path), worktree)
 
@@ -153,8 +153,8 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
   // (#2528). On Windows the JDK reports every file executable, and a link needs privilege.
   private def probe(gitDir: Path on Local)(using Tactic[Io.Error]): (Boolean, Boolean) =
     val file = gitDir / "probe"
-    val link = java.nio.file.Path.of((gitDir / "probe-link").encode.s).nn
-    file.write(Objects.bytes(t""))
+    val link = java.nio.file.Path.of((gitDir / "probe-link").encode).nn
+    file.write(Objects.bytes(""))
 
     val fileMode =
       try
@@ -166,7 +166,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
 
         . or(false)
 
-      finally java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(file.encode.s).nn)
+      finally java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(file.encode).nn)
 
     val symlinks =
       try
@@ -187,40 +187,40 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
       Refstore.ensureDirectory(gitDir)
 
       def ensure(name: Text): Unit =
-        val directory = Refstore.descend(gitDir, name.cut(t"/"))
+        val directory = Refstore.descend(gitDir, name.cut("/"))
         Refstore.ensureDirectory(directory)
 
       List
-        ( t"objects", t"objects/info", t"objects/pack", t"refs", t"refs/heads", t"refs/tags",
-          t"info" )
+        ( "objects", "objects/info", "objects/pack", "refs", "refs/heads", "refs/tags",
+          "info" )
 
       . each(ensure(_))
 
-      val branch = initialBranch.lay(t"main")(_.text)
-      val bareText = if bare then t"true" else t"false"
+      val branch = initialBranch.lay("main")(_.text)
+      val bareText = if bare then "true" else "false"
 
       if !(gitDir / "HEAD").existent()
       then (gitDir / "HEAD").write(Objects.bytes(t"ref: refs/heads/$branch\n"))
 
       def entry(name: Text, value: Text): Gitconfig.Line =
-        Gitconfig.Line.Entry(Git.Config.Key(t"core", Unset, name), value, t"\t$name = $value")
+        Gitconfig.Line.Entry(Git.Config.Key("core", Unset, name), value, t"\t$name = $value")
 
       val (fileMode, symlinks) = probe(gitDir)
 
       val lines =
         List
-          ( Gitconfig.Line.Section(t"core", Unset, t"[core]"),
-            entry(t"repositoryformatversion", t"0"),
-            entry(t"filemode", if fileMode then t"true" else t"false"),
-            entry(t"bare", bareText) ) +
-          (if bare then Nil else List(entry(t"logallrefupdates", t"true"))) +
-          (if symlinks then Nil else List(entry(t"symlinks", t"false")))
+          ( Gitconfig.Line.Section("core", Unset, "[core]"),
+            entry("repositoryformatversion", "0"),
+            entry("filemode", if fileMode then "true" else "false"),
+            entry("bare", bareText) ) +
+          (if bare then Nil else List(entry("logallrefupdates", "true"))) +
+          (if symlinks then Nil else List(entry("symlinks", "false")))
 
       if !(gitDir / "config").existent()
       then (gitDir / "config").write(Objects.bytes(Gitconfig.render(lines)))
 
       if !(gitDir / "description").existent() then
-        val text = t"Unnamed repository; edit this file 'description' to name the repository.\n"
+        val text = "Unnamed repository; edit this file 'description' to name the repository.\n"
         (gitDir / "description").write(Objects.bytes(text))
 
   def clone
@@ -229,30 +229,30 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( using Internet, Tactic[Git.Error] )
   :   Unit =
 
-    if recursive then unsupported(t"cloning submodules recursively")
-    val peer = Transfer.connect(source, transports, locate(_), Git.Identity(t"unknown", t"unknown"))
+    if recursive then unsupported("cloning submodules recursively")
+    val peer = Transfer.connect(source, transports, locate(_), Git.Identity("unknown", "unknown"))
     val remoteHead = peer.symbolicHead()
-    val chosen = branch.let(_.text).or(remoteHead.let(_.skip(11))).or(t"main")
+    val chosen = branch.let(_.text).or(remoteHead.let(_.skip(11))).or("main")
     init(target, Git.Branch.unsafe(chosen), bare)
     val location = locate(target).or(abort(Git.Error(Reason.NoRepository(target.encode))))
     val gitDir = location.gitDir
 
     io:
       val file = gitDir / "config"
-      val origin: Optional[Text] = t"origin"
+      val origin: Optional[Text] = "origin"
       val lines = Gitconfig.readFile(file)
-      val withUrl = Gitconfig.set(lines, Git.Config.Key(t"remote", origin, t"url"), source, true)
+      val withUrl = Gitconfig.set(lines, Git.Config.Key("remote", origin, "url"), source, true)
 
       val fetchSpec =
-        if bare then t"+refs/heads/*:refs/heads/*" else t"+refs/heads/*:refs/remotes/origin/*"
+        if bare then "+refs/heads/*:refs/heads/*" else "+refs/heads/*:refs/remotes/origin/*"
 
       val withFetch =
-        Gitconfig.set(withUrl, Git.Config.Key(t"remote", origin, t"fetch"), fetchSpec, true)
+        Gitconfig.set(withUrl, Git.Config.Key("remote", origin, "fetch"), fetchSpec, true)
 
       Gitconfig.writeFile(file, withFetch)
 
     val context = transferContext(gitDir)
-    io(Transfer.fetch(context, t"origin", peer, source, Nil, depth, false, true, activity))
+    io(Transfer.fetch(context, "origin", peer, source, Nil, depth, false, true, activity))
 
     io:
       val tracking = if bare then t"refs/heads/$chosen" else t"refs/remotes/origin/$chosen"
@@ -268,9 +268,9 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
           val lines = Gitconfig.readFile(file)
 
           val withRemote =
-            Gitconfig.set(lines, Git.Config.Key(t"branch", chosen, t"remote"), t"origin", true)
+            Gitconfig.set(lines, Git.Config.Key("branch", chosen, "remote"), "origin", true)
 
-          val mergeKey = Git.Config.Key(t"branch", chosen, t"merge")
+          val mergeKey = Git.Config.Key("branch", chosen, "merge")
           val withMerge = Gitconfig.set(withRemote, mergeKey, t"refs/heads/$chosen", true)
           Gitconfig.writeFile(file, withMerge)
 
@@ -293,13 +293,13 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
   def head(gitDir: Path on Local)(using Tactic[Git.Error]): Git.Head = io:
     val common = commonDir(gitDir)
 
-    Refstore.read(gitDir, common, t"HEAD") match
+    Refstore.read(gitDir, common, "HEAD") match
       case Git.Backend.Target.Symbolic(ref) =>
-        val name = if ref.starts(t"refs/heads/") then ref.skip(11) else ref
+        val name = if ref.starts("refs/heads/") then ref.skip(11) else ref
         Git.Head.Attached(Git.Branch.unsafe(name), Refstore.resolve(gitDir, common, ref))
 
       case Git.Backend.Target.Direct(hash) => Git.Head.Detached(hash)
-      case _                               => abort(Git.Error(Reason.NoSuchRef(t"HEAD")))
+      case _                               => abort(Git.Error(Reason.NoSuchRef("HEAD")))
 
   def readRef(gitDir: Path on Local, ref: Text)
     ( using Tactic[Git.Error] )
@@ -356,7 +356,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( using Tactic[Git.Error] )
   :   List[Git.Reflog.Entry] =
 
-    io(Refstore.reflog(gitDir, commonDir(gitDir), ref.or(t"HEAD")))
+    io(Refstore.reflog(gitDir, commonDir(gitDir), ref.or("HEAD")))
 
   def mergeBase(gitDir: Path on Local, left: Git.Hash, right: Git.Hash)
     ( using Tactic[Git.Error] )
@@ -613,7 +613,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
 
         case _             => acc.reverse
 
-    recur(Refstore.reflog(gitDir, commonDir(gitDir), t"refs/stash"), 0, Nil)
+    recur(Refstore.reflog(gitDir, commonDir(gitDir), "refs/stash"), 0, Nil)
 
   def applyStash
     ( gitDir: Path on Local, worktree: Path on Local, entry: Int, index: Boolean, drop: Boolean )
@@ -662,7 +662,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
         commonDir(gitDir) / "config"
 
       case Git.Config.Source.Repository(_, Git.Config.Scope.Global) =>
-        absolute(System.getProperty("user.home").nn.tt) / ".gitconfig"
+        absolute(System.getProperty("user.home").nn) / ".gitconfig"
 
       case Git.Config.Source.Repository(_, Git.Config.Scope.System) =>
         Gitconfig.system
@@ -758,10 +758,10 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
       val common = commonDir(gitDir)
 
       def entry(dir: Path on Local, worktree: Optional[Path on Local]): Git.Backend.WorktreeEntry =
-        val head = Refstore.read(dir, common, t"HEAD")
+        val head = Refstore.read(dir, common, "HEAD")
 
         val branch = head match
-          case Git.Backend.Target.Symbolic(ref) if ref.starts(t"refs/heads/") =>
+          case Git.Backend.Target.Symbolic(ref) if ref.starts("refs/heads/") =>
             Git.Branch.unsafe(ref.skip(11))
 
           case _                                                              => Unset
@@ -774,10 +774,10 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
         val path = worktree.or(common)
 
         val missing = worktree.lay(false)(!_.existent())
-        val prunable = if missing then t"gitdir file points to non-existent location" else Unset
+        val prunable = if missing then "gitdir file points to non-existent location" else Unset
 
         Git.Backend.WorktreeEntry
-          ( path, Refstore.resolve(dir, common, t"HEAD"), branch, worktree.absent, reason,
+          ( path, Refstore.resolve(dir, common, "HEAD"), branch, worktree.absent, reason,
             prunable )
 
       val main = entry(common, if bare(common) then Unset else common.parent)

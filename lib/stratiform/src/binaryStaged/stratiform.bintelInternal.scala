@@ -43,7 +43,6 @@ import contingency.*
 import distillate.*
 import fulminate.*
 import gigantism.*
-import gossamer.*
 import prepositional.*
 import vacuous.*
 
@@ -109,7 +108,7 @@ object bintelInternal:
         full
 
       case Some(excluded) =>
-        val entries = full.split(separator).nn
+        val entries = Primitive.split(full, separator)
         val joined = TextBuilder()
         var index = 0
 
@@ -121,12 +120,12 @@ object bintelInternal:
             catch case _: java.io.IOException => true
 
           if retain then
-            if !joined.nil then joined.append(separator.tt)
-            joined.append(entry.tt)
+            if !joined.nil then joined.append(separator)
+            joined.append(entry)
 
           index += 1
 
-        joined().s
+        joined()
 
   // ── Type transport into the staging context ────────────────────────────
 
@@ -249,7 +248,6 @@ object bintelInternal:
   private inline val KBoolean = 2
   private inline val KDouble = 3
   private inline val KText = 4
-  private inline val KString = 5
 
   private def builtinKind(tpe: Type)(using Quotes): Option[Int] =
     if tpe =:= Type[Int] then Some(KInt)
@@ -257,7 +255,6 @@ object bintelInternal:
     else if tpe =:= Type[Boolean] then Some(KBoolean)
     else if tpe =:= Type[Double] then Some(KDouble)
     else if tpe =:= Type[Text] then Some(KText)
-    else if tpe =:= Type[String] then Some(KString)
     else None
 
   private enum Elem:
@@ -275,7 +272,7 @@ object bintelInternal:
 
   private def resolve[field: Lucid](cache: Cache)(using Quotes): Option[BintelInlinable] =
     val tpe = Type[field].dealias
-    val name = tpe.show.s
+    val name = tpe.show
 
     if builtinKind(tpe).isDefined then None else
       cache.instances.establish(name)(summonViaStaging[field].map(unwrap))
@@ -328,7 +325,7 @@ object bintelInternal:
     val classSymbol = recordClass(Type[product].dealias)
 
     val named: List[Symbol] =
-      (parameters(classSymbol) ::: caseFields(classSymbol)).filter(_.name.s == fieldName)
+      (parameters(classSymbol) ::: caseFields(classSymbol)).filter(_.name == fieldName)
 
     def literal(annotation: Term): Option[String] =
       proscenium.List.iterator(annotation.sweep { case Term.Literal(string: String) => string })
@@ -485,7 +482,7 @@ object bintelInternal:
                       Plan.SeamText(decoder, annotated.orElse(staticEncoding[field]))
 
                     case None =>
-                      if cache.active.contains(tpe.show.s) then reject("recursive")
+                      if cache.active.contains(tpe.show) then reject("recursive")
                       else reject("of an unsupported type")
 
   private def sumVariants(tpe: Type)(using Quotes): Option[List[(String, Type)]] =
@@ -493,7 +490,7 @@ object bintelInternal:
       val children = proscenium.List.iterator(classSymbol.children).toList
 
       val variants = children.collect:
-        case Symbol.Class(child) if child.caseClass => (child.name.s, child.tpe)
+        case Symbol.Class(child) if child.caseClass => (child.name, child.tpe)
 
       val supported =
         !applied(tpe) && classSymbol.sealedClass && children.nonEmpty &&
@@ -541,7 +538,7 @@ object bintelInternal:
     ( using Quotes )
   :   Term of product =
 
-    val name = Type[product].dealias.show.s
+    val name = Type[product].dealias.show
     cache.active += name
 
     try productBody0[product](reader, cache) finally cache.active -= name
@@ -562,7 +559,7 @@ object bintelInternal:
 
     val fields = caseFields(recordClass(tpe))
     val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name.s)
+    val fieldNames: List[String] = fields.map(_.name)
     val fieldTypes: List[Type] = fields.map: field => tpe.memberType(field).dealias
 
     val plans: List[Plan] =
@@ -571,7 +568,7 @@ object bintelInternal:
     // The wire keyword of each field, for foci paths — kebab-cased as the
     // schema derivation names it.
     val keywords: List[String] =
-      fieldNames.map: name => Tel.camelToKebab(name).s
+      fieldNames.map: name => Tel.camelToKebab(name)
 
     def body
       ( tactic:  Term of (? <: Tactic[Tel.Error]),
@@ -591,10 +588,10 @@ object bintelInternal:
 
       // A slot, its definition and its reference are one value.
       val slots: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
+        Definition.Var(("slot"+index), fieldTypes(index), zero(fieldTypes(index)))
 
       val seens: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
+        Definition.Var(("seen"+index), Type[Boolean], Term(false))
 
       val unit: Term = '{()}
 
@@ -609,7 +606,7 @@ object bintelInternal:
               val atom = Text($parser.directScalar()(using $btactic))
 
               Numerals.int(atom):
-                raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Int")))(using $tactic)
+                raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, "Int")))(using $tactic)
                 0
             }
 
@@ -618,7 +615,7 @@ object bintelInternal:
               val atom = Text($parser.directScalar()(using $btactic))
 
               Numerals.long(atom):
-                raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Long")))(using $tactic)
+                raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, "Long")))(using $tactic)
                 0L
             }
 
@@ -626,12 +623,12 @@ object bintelInternal:
           ' {
               val atom = Text($parser.directScalar()(using $btactic))
 
-              atom.s match
+              atom match
                 case "true"  => true
                 case "false" => false
 
                 case _ =>
-                  raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Boolean")))(using $tactic)
+                  raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, "Boolean")))(using $tactic)
                   false
             }
 
@@ -640,20 +637,18 @@ object bintelInternal:
               val atom = Text($parser.directScalar()(using $btactic))
 
               Numerals.double(atom):
-                raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Double")))(using $tactic)
+                raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, "Double")))(using $tactic)
                 0.0
             }
 
         case KText   => '{Text($parser.directScalar()(using $btactic))}
-        case KString => '{$parser.directScalar()(using $btactic)}
 
       def leafSentinel(kind: Int): Term = kind.absolve match
         case KInt     => Term(0)
         case KLong    => Term(0L)
         case KBoolean => Term(false)
         case KDouble  => Term(0.0)
-        case KText    => '{t""}
-        case KString  => Term("")
+        case KText    => '{""}
 
       def seamRead(decoder: Term, encoding: Option[String]): Term =
         // An encoded leaf (§21.7) reads codec bytes; the decoded semantic
@@ -688,7 +683,7 @@ object bintelInternal:
 
                     val builder =
                       Definition.Val
-                        ( ("builder"+index).tt, Type[scm.Builder[element, fieldType]], made )
+                        ( ("builder"+index), Type[scm.Builder[element, fieldType]], made )
 
                     Some(index -> builder)
 
@@ -703,7 +698,7 @@ object bintelInternal:
       // per-field foci bookkeeping as the presented-`Tel` decode.
       val readDefs: List[Definition.Method] = List.range(0, arity).map: index =>
         val key: Term of String = Term(keywords(index))
-        val keyword: Term of Text = '{$key.tt}
+        val keyword: Term of Text = key
 
         def focusedOver[result: Lucid](raw: Term of result): Term of result =
           ' {
@@ -711,7 +706,7 @@ object bintelInternal:
             }
 
         def method(result: Type)(body: Term): Definition.Method =
-          Definition.Method(("readField"+index).tt, Nil.to(proscenium.List), result)(_ => body)
+          Definition.Method(("readField"+index), Nil.to(proscenium.List), result)(_ => body)
 
         plans(index) match
           case Plan.Leaf(kind) =>
@@ -804,14 +799,14 @@ object bintelInternal:
           ( Pattern.Wildcard(),
             '{abort(Bintel.Error(Bintel.Error.Reason.BadKeywordIndex))(using $btactic)} )
 
-      val total = Definition.Val("total".tt, Type[Int], '{$parser.directCount()(using $btactic)})
-      val i = Definition.Var("i".tt, Type[Int], Term(0))
+      val total = Definition.Val("total", Type[Int], '{$parser.directCount()(using $btactic)})
+      val i = Definition.Var("i", Type[Int], Term(0))
       val totalRef = total.ref.narrow[Int]
       val iRef = i.ref.narrow[Int]
 
       val step: Term =
         val kidx =
-          Definition.Val("kidx".tt, Type[Int], '{$parser.directCount()(using $btactic)})
+          Definition.Val("kidx", Type[Int], '{$parser.directCount()(using $btactic)})
 
         block(kidx, Term.Match(kidx.ref, (arms ::: List(badIndex)).to(proscenium.List)))
           ( Term.Assign(i.ref, '{$iRef + 1}) )
@@ -822,7 +817,7 @@ object bintelInternal:
       // semantics under the field's focus.
       val absents: List[Term] = List.range(0, arity).map: index =>
         val key: Term of String = Term(keywords(index))
-        val keyword: Term of Text = '{$key.tt}
+        val keyword: Term of Text = key
         val position: Term of Int = Term(index)
 
         fieldTypes(index).absolve match
@@ -897,7 +892,7 @@ object bintelInternal:
   private def sumBody[sum: Lucid](reader: Term of (? <: BintelReader), cache: Cache)(using Quotes)
   :   Term of sum =
 
-    val name = Type[sum].dealias.show.s
+    val name = Type[sum].dealias.show
     cache.active += name
 
     try sumBody0[sum](reader, cache) finally cache.active -= name

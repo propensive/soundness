@@ -39,7 +39,6 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import galilei.*
-import gossamer.*
 import parasite.*
 import prepositional.*
 import serpentine.*
@@ -59,7 +58,7 @@ object kotlincEdges:
   extends Tool:
     type Settings = Unit
 
-    def name: Text = t"kotlinc"
+    def name: Text = "kotlinc"
     def initial: Unit = ()
 
     def run
@@ -72,13 +71,13 @@ object kotlincEdges:
     :   Deliverable =
 
       val (sources, classpath) = input.sources(Universe.Classfile)
-      jnf.Files.createDirectories(jnf.Paths.get(out.encode.s))
+      jnf.Files.createDirectories(jnf.Paths.get(out.encode))
 
       given compileEvents: (Compiler.Event is Loggable) = Compiler.Event.relay(using linkEvents)
 
       mitigate:
-        case Compiler.Error() => Link.Error(Link.Error.Reason.CompilerUnusable(t"kotlinc"))
-        case Async.Error(_)   => Link.Error(Link.Error.Reason.CompilerUnusable(t"kotlinc"))
+        case Compiler.Error() => Link.Error(Link.Error.Reason.CompilerUnusable("kotlinc"))
+        case Async.Error(_)   => Link.Error(Link.Error.Reason.CompilerUnusable("kotlinc"))
 
       . protect:
           val process = kotlinc(classpath)(sources, out)

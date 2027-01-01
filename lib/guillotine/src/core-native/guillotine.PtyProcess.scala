@@ -72,7 +72,7 @@ private[guillotine] object PtyProcess:
   private val Patience: Int = 100
   private val Readable: Short = 1 // `POLLIN`
 
-  private val macOs: Boolean = System.getProperty("os.name").nn.startsWith("Mac")
+  private val macOs: Boolean = Primitive.startsWith(System.getProperty("os.name").nn, "Mac")
 
   private val ReadWrite: Int = 2
   private val NoControllingTerminal: Int = if macOs then 0x20000 else 0x100
@@ -411,11 +411,11 @@ private[guillotine] object PtyProcess:
       val file = ji.File(path)
       file.isFile && file.canExecute
 
-    if name.contains("/") then
+    if Primitive.contains(name, "/") then
       if runnable(name) then name else throw ji.IOException("cannot execute "+name)
     else
       val search = builder.environment().nn.get("PATH")
-      val directories = (if search == null then "" else search).split(":").nn
+      val directories = Primitive.split(if search == null then "" else search, ":")
 
       @tailrec
       def recur(index: Int): String =
@@ -423,7 +423,10 @@ private[guillotine] object PtyProcess:
         else
           val directory = directories(index).nn
           val candidate = directory+"/"+name
-          if directory.nonEmpty && runnable(candidate) then candidate else recur(index + 1)
+
+          if !Primitive.isEmpty(directory) && runnable(candidate)
+          then candidate
+          else recur(index + 1)
 
       recur(0)
 

@@ -140,12 +140,12 @@ case class Shrink
 
     val request: Shrinker.Request =
       Shrinker.Request
-        ( entries.map(_.s).stdlib,
-          out.encode.s,
-          options.map(_.s).stdlib,
-          entryPoints.map(_.text.s).stdlib,
-          keep.map(_.s).stdlib,
-          pin.map(_.s).stdlib,
+        ( entries.stdlib,
+          out.encode,
+          options.stdlib,
+          entryPoints.map(_.text).stdlib,
+          keep.stdlib,
+          pin.stdlib,
           services,
           fine )
 
@@ -154,10 +154,10 @@ case class Shrink
         abort(Shrink.Error(Shrink.Error.Reason.Failed(error.stackTrace)))
 
     if !report.problems.isEmpty then
-      abort(Shrink.Error(Shrink.Error.Reason.Unsound(report.problems.to(List).map(_.tt))))
+      abort(Shrink.Error(Shrink.Error.Reason.Unsound(report.problems.to(List))))
 
     val packages: List[Shrink.Package] =
-      report.packages.to(List).map: (name, classes, kept) => Shrink.Package(name.tt, classes, kept)
+      report.packages.to(List).map: (name, classes, kept) => Shrink.Package(name, classes, kept)
 
     Shrink.Report
       ( report.units,
@@ -171,7 +171,7 @@ case class Shrink
         report.copied,
         report.members,
         report.removed,
-        report.pinned.to(List).map { name => safely(Fqcn(name.tt)) }.compact,
-        report.notes.to(List).map(_.tt),
+        report.pinned.to(List).map { name => safely(Fqcn(name)) }.compact,
+        report.notes.to(List),
         packages,
-        report.reasons.to(List).map { (name, referrer) => name.tt -> referrer.tt }.to[Map] )
+        report.reasons.to(List).map { (name, referrer) => name -> referrer }.to[Map] )

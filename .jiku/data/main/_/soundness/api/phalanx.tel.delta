@@ -1,0 +1,33 @@
+jiku 2 release
+
+@ 0 1 0 1379f4dbe3e7bbaf16da8223808ce162
++     val speech: Data = "To be, or not to be".in[Data]
+
+@ 0 1 0 08bac152d6e7ec3202170ba456f2c035
++     val lines: Data = "To be, or not to be,\nthat is the question:\n".in[Data]
+
+@ 0 2 0 11d6ed8c6ccbedb713d007f5d88fdc0e
++       val quarto: Data = "too too sallied flesh".in[Data]
++       val folio: Data = "too too solid flesh".in[Data]
+
+@ 0 1 0 0410ac9da8fe24de09c6359616afb979
++       val cursor = Cursor("To be,\nor not to be".in[Data])
+
+@ 0 1 0 03491fd0f66d6f820f3b59c57c7526fe
++       val speech: Data = "To be, or not to be".in[Data]
+
+@ 0 1 0 131140bd30c9f0d41e7f7392a0a2ad38
++       val written: Data = "546f206265".in[Data]
+
+@ 0 2 0 06a94c7e1a18cf881cf768a3c42dcf60
++       val digits: Data = "0123456789abcdef".in[Data]
++       val speech: Data = "To be".in[Data]
+
+@ 0 1 0 02101b1f0eb577910f1f273b8ab97585
++         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
+
+@ 0 1 0 12f0bc4177b1cd9e067955431d995bc1
++       val speech: Data = "To be, or not to be, that is the question".in[Data]
+
+@ 0 1 0 0fbc741e9b94df740aef0e8488755670
++         val speech: Data = "To be, or not to be".in[Data]

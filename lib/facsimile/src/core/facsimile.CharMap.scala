@@ -66,13 +66,13 @@ private[facsimile] object CharMap:
 
     def increment(text: Text, by: Int): Text =
       if text.nil then text
-      else (text.s.substring(0, text.length - 1).nn +
-        (text.s.charAt(text.length - 1) + by).toChar).tt
+      else (Primitive.substring(text, 0, text.length - 1) +
+        (Primitive.charAt(text, text.length - 1) + by).toChar)
 
     val entries = Map.build[Int, Text]: entries =>
       while !done do
         parser.instruction().let: (operands, operator) =>
-          operator.s match
+          operator match
             case "endcodespacerange" => operands match
               case low :: _ =>
                 low.chars.let: bytes => codeBytes = bytes.length.max(1)

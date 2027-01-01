@@ -32,7 +32,6 @@
                                                                                                   */
 package urticose
 
-import anticipation.*
 import contingency.*
 
 private[urticose] object dnsMacros:
@@ -43,5 +42,5 @@ private[urticose] object dnsMacros:
   import vacuous.*
 
   def name(context: Term of StringContext): Macro[Dns.Name] = abortive:
-    val text = context.value.or(halt(m"the interpolated string is not a literal")).parts.head.tt
+    val text = context.value.or(halt(m"the interpolated string is not a literal")).parts.head
     Term(Dns.Name.parse(text))

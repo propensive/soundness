@@ -16,8 +16,8 @@ frame
 
       given db: Database of (Shelf -< Box, Box -< Text) = Database()
 
-      val shelf = Shelf(t"top").store()
-      val box = Box(t"alpha").store()
+      val shelf = Shelf("top").store()
+      val box = Box("alpha").store()
 
       val assigned = box.assign(shelf)
 frame
@@ -31,8 +31,8 @@ frame
 
       given db: Database of (Shelf -< Box, Box -< Text) = Database()
 
-      val shelf = Shelf(t"top").store()
-      val box = Box(t"alpha").store()
+      val shelf = Shelf("top").store()
+      val box = Box("alpha").store()
 
       val assigned = shelf.assign(box)
 ##

@@ -40,7 +40,7 @@ filled in from an existing value:
 case class Person(name: Text, email: EmailAddress)
 case class Troupe(leader: Person, name: Text)
 
-val form = elicit[Troupe](validation = Validation(), submit = t"Save")
+val form = elicit[Troupe](validation = Validation(), submit = "Save")
 ```
 
 ```scala fuel
@@ -72,7 +72,7 @@ A submission arrives as a `Query`: the pairs of keys and values of a form post, 
 nested fields are dotted, as in `leader.name`. `as` decodes it to the type:
 
 ```scala
-val query = t"leader.name=Quince&leader.email=quince%40example.com&name=Mechanicals".as[Query]
+val query = "leader.name=Quince&leader.email=quince%40example.com&name=Mechanicals".as[Query]
 ```
 
 ```scala fuel
@@ -91,7 +91,7 @@ failure carries a pointer to the field at fault:
 run
 errors show
 ##
-t"leader.name=Quince&leader.email=nobody&name=Mechanicals".as[Query].as[Troupe]
+"leader.name=Quince&leader.email=nobody&name=Mechanicals".as[Query].as[Troupe]
 ```
 
 [Decoding](decoding.md#requiring-a-value) explains how a field's type decides whether the

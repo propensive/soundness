@@ -59,35 +59,38 @@ object Redraft:
     case Fixed(lines: Int)
 
   private def marker(text: Text): Boolean =
-    val s = text.s
-    s == "+" || s == "-" || s == "<" || s == ">" || s.startsWith("+ ") || s.startsWith("- ") ||
-      s.startsWith("< ") || s.startsWith("> ")
+    val s = text
 
-  private def needsEscape(text: Text): Boolean = marker(text) || text.s.startsWith("\\")
+    s == "+" || s == "-" || s == "<" || s == ">" || Primitive.startsWith(s, "+ ") ||
+      Primitive.startsWith(s, "- ") ||
+      Primitive.startsWith(s, "< ") || Primitive.startsWith(s, "> ")
+
+  private def needsEscape(text: Text): Boolean = marker(text) || Primitive.startsWith(text, "\\")
 
   private def payload(text: Text): Text =
-    (if text.s.length >= 2 then text.s.substring(2).nn else "").tt
+    (if Primitive.length(text) >= 2 then Primitive.substring(text, 2) else "")
 
   def parse(lines: Chain[Text]): Redraft =
     val directives = lines.map: line =>
-      val s = line.s
+      val s = line
 
-      if s == "+" || s.startsWith("+ ") then Directive.Mark(payload(line), insert = true)
-      else if s == "-" || s.startsWith("- ") then Directive.Mark(payload(line), insert = false)
-      else if s == ">" || s.startsWith("> ") then Directive.Add(payload(line))
-      else if s == "<" || s.startsWith("< ") then Directive.Cut(payload(line))
-      else if s.startsWith("\\") then Directive.Keep(s.substring(1).nn.tt)
+      if s == "+" || Primitive.startsWith(s, "+ ") then Directive.Mark(payload(line), insert = true)
+      else if s == "-" || Primitive.startsWith(s, "- ")
+      then Directive.Mark(payload(line), insert = false)
+      else if s == ">" || Primitive.startsWith(s, "> ") then Directive.Add(payload(line))
+      else if s == "<" || Primitive.startsWith(s, "< ") then Directive.Cut(payload(line))
+      else if Primitive.startsWith(s, "\\") then Directive.Keep(Primitive.substring(s, 1))
       else Directive.Keep(line)
 
     // `Redraft` is a varargs case class, so its constructor takes a stdlib `Seq`.
     Redraft(directives*)
 
   private def render1(directive: Directive): Text = directive match
-    case Directive.Keep(line)        => if needsEscape(line) then ("\\"+line.s).tt else line
-    case Directive.Add(line)         => ("> "+line.s).tt
-    case Directive.Cut(line)         => ("< "+line.s).tt
-    case Directive.Mark(line, true)  => ("+ "+line.s).tt
-    case Directive.Mark(line, false) => ("- "+line.s).tt
+    case Directive.Keep(line)        => if needsEscape(line) then ("\\"+line) else line
+    case Directive.Add(line)         => "> "+line
+    case Directive.Cut(line)         => "< "+line
+    case Directive.Mark(line, true)  => "+ "+line
+    case Directive.Mark(line, false) => "- "+line
 
   private case class Matcher(text: Text, index: Int, line: Int)
 
@@ -164,7 +167,7 @@ object Redraft:
           else cut(index, text, line)
 
         case Directive.Mark(load, insert) =>
-          val literal = ((if insert then "+ " else "- ")+load.s).tt
+          val literal = (if insert then "+ " else "- ")+load
           val contextIndex = seek(cursor, literal)
           val editIndex = if insert then cursor else seek(cursor, load)
           val contextViable = contextIndex >= 0

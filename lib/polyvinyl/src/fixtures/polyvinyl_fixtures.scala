@@ -40,57 +40,57 @@ import polyvinyl.Specification.Member
 // `record` macro can evaluate it while the call sites are being compiled.
 
 object PersonRecords extends TreeProvider(List(
-  t"name"   -> Member.Value(t"text"),
-  t"size"   -> Member.Value(t"length"),
-  t"active" -> Member.Value(t"flag"),
-  t"raw"    -> Member.Value(t"tree"),
-  t"extras" -> Member.Value(t"params", List(t"alpha", t"beta")),
-  t"count"  -> Member.Value(t"counted")))
+  "name"   -> Member.Value("text"),
+  "size"   -> Member.Value("length"),
+  "active" -> Member.Value("flag"),
+  "raw"    -> Member.Value("tree"),
+  "extras" -> Member.Value("params", List("alpha", "beta")),
+  "count"  -> Member.Value("counted")))
 
 object NestedRecords extends TreeProvider(List(
-  t"owner" -> Member.Record(List(
-    t"name"    -> Member.Value(t"text"),
-    t"address" -> Member.Record(List(t"city" -> Member.Value(t"text"))))),
-  t"tags"  -> Member.Record(List(t"label" -> Member.Value(t"text"))).many))
+  "owner" -> Member.Record(List(
+    "name"    -> Member.Value("text"),
+    "address" -> Member.Record(List("city" -> Member.Value("text"))))),
+  "tags"  -> Member.Record(List("label" -> Member.Value("text"))).many))
 
-object TitleRecords extends TreeProvider(List(t"title" -> Member.Value(t"text")))
+object TitleRecords extends TreeProvider(List("title" -> Member.Value("text")))
 
 // Unions chosen by the value's kind, and keyed members read as maps
 object ShapeRecords extends TreeProvider(List(
-  t"id"     -> Member.Union(List(
-    t"leaf" -> Member.Value(t"text"),
-    t"node" -> Member.Record(List(t"name" -> Member.Value(t"text"))))),
-  t"tags"   -> Member.Union(List(
-    t"leaf"  -> Member.Value(t"text"),
-    t"items" -> Member.Value(t"text").many)),
-  t"sizes"  -> Member.Union(List(
-    t"leaf"  -> Member.Value(t"length"),
-    t"items" -> Member.Value(t"length").many)).optional,
-  t"labels" -> Member.Value(t"text").keyed,
-  t"owners" -> Member.Record(List(t"name" -> Member.Value(t"text"))).keyed,
-  t"rows"   -> Member.Union(List(t"items" -> Member.Value(t"text").many)).many))
+  "id"     -> Member.Union(List(
+    "leaf" -> Member.Value("text"),
+    "node" -> Member.Record(List("name" -> Member.Value("text"))))),
+  "tags"   -> Member.Union(List(
+    "leaf"  -> Member.Value("text"),
+    "items" -> Member.Value("text").many)),
+  "sizes"  -> Member.Union(List(
+    "leaf"  -> Member.Value("length"),
+    "items" -> Member.Value("length").many)).optional,
+  "labels" -> Member.Value("text").keyed,
+  "owners" -> Member.Record(List("name" -> Member.Value("text"))).keyed,
+  "rows"   -> Member.Union(List("items" -> Member.Value("text").many)).many))
 
 // Fields which fail as they are read, through the reader's `Tactic`
 object CountRecords extends TreeProvider(List(
-  t"first"  -> Member.Value(t"number"),
-  t"second" -> Member.Value(t"number"),
-  t"third"  -> Member.Value(t"number").many,
-  t"kind"   -> Member.Union(List(t"leaf" -> Member.Value(t"number")))))
+  "first"  -> Member.Value("number"),
+  "second" -> Member.Value("number"),
+  "third"  -> Member.Value("number").many,
+  "kind"   -> Member.Union(List("leaf" -> Member.Value("number")))))
 
 // The remaining specifications are ill-formed: each compiles, but expanding its `record` macro
 // fails, which the compiletime tests check.
 
-object UnknownValueRecords extends TreeProvider(List(t"mystery" -> Member.Value(t"mystery")))
+object UnknownValueRecords extends TreeProvider(List("mystery" -> Member.Value("mystery")))
 
 // A member under each multiplicity, scalar and record
 object MultiplicityRecords extends TreeProvider(List(
-  t"nickname" -> Member.Value(t"text").optional,
-  t"aliases"  -> Member.Value(t"text").many,
-  t"partner"  -> Member.Record(List(t"name" -> Member.Value(t"text"))).optional,
-  t"pets"     -> Member.Record(List(t"name" -> Member.Value(t"text"))).many))
+  "nickname" -> Member.Value("text").optional,
+  "aliases"  -> Member.Value("text").many,
+  "partner"  -> Member.Record(List("name" -> Member.Value("text"))).optional,
+  "pets"     -> Member.Record(List("name" -> Member.Value("text"))).many))
 
 // Instances are keyed by the exact label: `"Text"` is not `"text"`
-object MiscasedRecords extends TreeProvider(List(t"name" -> Member.Value(t"Text")))
+object MiscasedRecords extends TreeProvider(List("name" -> Member.Value("Text")))
 
 // A field read by an instance raising an error which is not the specification's `Failure`
-object MismatchedRecords extends TreeProvider(List(t"odd" -> Member.Value(t"mismatched")))
+object MismatchedRecords extends TreeProvider(List("odd" -> Member.Value("mismatched")))

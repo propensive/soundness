@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 1 0 0a9d721800c0303a1124f1a6a61fafe4
++     val group = Group(List(Person("Hamlet", 30), Person("Ophelia", 25)), 2)
+
+@ 0 1 0 06abab8ecfa0276c147810ce479657ab
++           Person("Hamlet", 30).pojo         // Array("Hamlet", 30)
+
+@ 0 1 0 09ef87b5a43b6db4076ed5d3e8262699
++           List(Person("Hamlet", 30)).pojo   // Array(Array("Hamlet", 30))
+
+@ 0 1 0 198e3f863f2dc39113e463a46e16bca9
++     val pojo: Pojo = Person("Hamlet", 30).pojo
+
+@ 0 1 0 09158d9ff4ad2d600fc2032c3130fff5
++     Group(List(Person("Hamlet", 30)), 1).pojo
+
+@ 0 1 0 17ed104b82221a65027f1580fde9a91a
+
+@ 0 1 0 12f05892364cb9d51b29ee62663ac556

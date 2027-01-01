@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0c3489b466c996d71f56ef2eb3e26587
++ A `Locale` is decoded as one of the languages in its type: `"fr".as[Locale[en & fr]]` is

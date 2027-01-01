@@ -62,7 +62,7 @@ import zephyrine.*
 // `Tls.keyed(identities)` chooses one for each handshake by the name its client asks for.
 object SocketServer:
   private val preface: Data =
-    Array.unsafeFrozen("PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".getBytes("US-ASCII").nn)
+    Array.unsafeFrozen(Primitive.getBytes("PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n", "US-ASCII"))
 
   // Whether a connection begins with the HTTP/2 preface. Its first bytes are read — no more
   // than the preface is long, and no further than they agree with it — and are put back.
@@ -97,7 +97,9 @@ object SocketServer:
     var found = false
 
     while !found && index <= max do
-      if value.regionMatches(true, index, token, 0, token.length) then found = true else index += 1
+      if Primitive.regionMatches(value, true, index, token, 0, token.length)
+      then found = true
+      else index += 1
 
     found
 
@@ -121,24 +123,24 @@ object SocketServer:
     val facts = HeadFacts()
 
     head.headers.each: header =>
-      val key = header.key.s
+      val key = header.key
 
-      if key.equalsIgnoreCase("connection") then
-        val value = header.value.s
+      if Primitive.equalsIgnoreCase(key, "connection") then
+        val value = header.value
         if containsIgnoreCase(value, "close") then facts.connectionClose = true
         if containsIgnoreCase(value, "keep-alive") then facts.connectionKeepAlive = true
         if containsIgnoreCase(value, "upgrade") then facts.connectionUpgrade = true
-      else if key.equalsIgnoreCase("upgrade") then
+      else if Primitive.equalsIgnoreCase(key, "upgrade") then
         facts.upgradePresent = true
-        if containsIgnoreCase(header.value.s, "h2c") then facts.upgradeH2c = true
-      else if key.equalsIgnoreCase("expect") then
-        if containsIgnoreCase(header.value.s, "100-continue") then facts.expectContinue = true
-      else if key.equalsIgnoreCase("transfer-encoding") then
-        if containsIgnoreCase(header.value.s, "chunked") then facts.chunked = true
-      else if key.equalsIgnoreCase("content-length") then
+        if containsIgnoreCase(header.value, "h2c") then facts.upgradeH2c = true
+      else if Primitive.equalsIgnoreCase(key, "expect") then
+        if containsIgnoreCase(header.value, "100-continue") then facts.expectContinue = true
+      else if Primitive.equalsIgnoreCase(key, "transfer-encoding") then
+        if containsIgnoreCase(header.value, "chunked") then facts.chunked = true
+      else if Primitive.equalsIgnoreCase(key, "content-length") then
         // The first such header governs, as the former `.head` selection did.
         if facts.contentLength.absent
-        then facts.contentLength = safely(Integer.parseInt(header.value.s.trim.nn))
+        then facts.contentLength = safely(Integer.parseInt(Primitive.trim(header.value)))
 
     facts
 
@@ -186,7 +188,7 @@ extends RequestServable:
   // connection is closed rather than read in full to reach the next request.
   private val drainLimit: Int = 65536
 
-  private val continueResponse: Data = t"HTTP/1.1 100 Continue\r\n\r\n".in[Data]
+  private val continueResponse: Data = "HTTP/1.1 100 Continue\r\n\r\n".in[Data]
 
   // With `flushEach` (the default), the stream is flushed after every block: a streaming
   // body (chunked response, SSE, or an upgraded WebSocket) may never end, so its bytes
@@ -271,7 +273,7 @@ extends RequestServable:
     // writes.
     val out: ji.BufferedOutputStream = ji.BufferedOutputStream(sink, 8192)
 
-    val closeHeader: Http.Header = Http.Header(t"connection", t"close")
+    val closeHeader: Http.Header = Http.Header("connection", "close")
 
     // Handle one request off the cursor; return whether to keep the connection
     // alive for a further request.
@@ -527,19 +529,19 @@ extends RequestServable:
               val protocol: Text = socket1 match
                 case tls: jns.SSLSocket =>
                   safely(tls.startHandshake())
-                  Optional(tls.getApplicationProtocol).let(_.tt).or(t"")
+                  Optional(tls.getApplicationProtocol).or("")
 
                 case _ =>
                   in match
                     case pushback: ji.PushbackInputStream =>
-                      if SocketServer.prefaced(pushback) then t"h2" else t""
+                      if SocketServer.prefaced(pushback) then "h2" else ""
 
                     case _ =>
-                      t""
+                      ""
 
               given Httpd.ErrorPage = self1.errorPage0
 
-              if protocol == t"h2"
+              if protocol == "h2"
               then Http2Serve.serveSession(scope0, in, out, self1.port, secure)
               else
                 // An HTTP/1.1 keep-alive connection is also a per-connection

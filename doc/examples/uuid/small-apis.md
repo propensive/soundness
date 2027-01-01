@@ -12,14 +12,14 @@ frame
   code
       import strategies.throwUnsafely
 
-      val ariel = t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]
+      val ariel = "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]
 frame
   label Its sixteen bytes
   highlight in[Data]  the type wanted, in brackets
   code
       import strategies.throwUnsafely
 
-      val ariel = t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]
+      val ariel = "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]
       val bytes: Data = ariel.in[Data]
 frame
   label Its text
@@ -27,7 +27,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val ariel = t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]
+      val ariel = "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]
       val bytes: Data = ariel.in[Data]
       val text: Text = ariel.show
 ##

@@ -50,7 +50,7 @@ object Rgb12Opaque:
     given inspectable: [rgb12 <: Rgb12] => rgb12 is Inspectable = rgb12 =>
       val color: Rgb12 = rgb12
       ( "#"+Integer.toHexString(color.red).nn+Integer.toHexString(color.green).nn +
-        Integer.toHexString(color.blue).nn ).tt
+        Integer.toHexString(color.blue).nn )
 
     given chromatic: Rgb12 is Chromatic = _.chroma
 

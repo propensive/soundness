@@ -37,11 +37,11 @@ import praxinoscope.Motif.Ranges
 
 object Symbolizer:
   given text: Text is Symbolizer:
-    def length(input: Text): Int = input.s.length
-    def symbol(input: Text, index: Int): Int = input.s.codePointAt(index)
+    def length(input: Text): Int = Primitive.length(input)
+    def symbol(input: Text, index: Int): Int = Primitive.codePointAt(input, index)
     def next(input: Text, index: Int): Int = index + Character.charCount(symbol(input, index))
-    def before(input: Text, index: Int): Int = input.s.codePointBefore(index)
-    def find(input: Text, literal: Text, from: Int): Int = input.s.indexOf(literal.s, from)
+    def before(input: Text, index: Int): Int = Primitive.codePointBefore(input, index)
+    def find(input: Text, literal: Text, from: Int): Int = Primitive.indexOf(input, literal, from)
     def word(symbol: Int): Boolean = Ranges.word.contains(symbol)
 
 // The symbol domain over which a compiled program runs: how an input is decoded into successive

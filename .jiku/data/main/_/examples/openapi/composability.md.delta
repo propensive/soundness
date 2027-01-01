@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 16a7ada95123d0de196d45ed6dde8682
++         Credential(Auth.Basic("feste", "hey-ho"))
+
+@ 0 1 0 00a2e6b6ea0ed38205cc63b6edd6a285
++       val ticket: Raster in Png = museum.tickets("a1").qr.get.call()

@@ -40,7 +40,6 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import fulminate.*
-import gossamer.*
 import rudiments.*
 import vacuous.*
 
@@ -121,7 +120,7 @@ extends caps.Stateful, caps.ExclusiveCapability:
   // An environment variable for the process; the server applies it only if its `AcceptEnv`
   // allows the name, and says nothing either way.
   update def env(name: Text, value: Text)(using Tactic[Ssh.Error], Diagnostics): Unit =
-    request(t"env", false): writer =>
+    request("env", false): writer =>
       writer.text(name)
       writer.text(value)
 
@@ -131,8 +130,8 @@ extends caps.Stateful, caps.ExclusiveCapability:
     ( using Tactic[Ssh.Error], Diagnostics )
   :   Unit =
 
-    if !request(t"exec", true)(_.text(invocable.line(command)))
-    then abort(Ssh.Error(Reason.RequestRefused(t"exec")))
+    if !request("exec", true)(_.text(invocable.line(command)))
+    then abort(Ssh.Error(Reason.RequestRefused("exec")))
 
   // Writes to the process's standard input, in packets the server's window and packet size
   // allow, waiting for window when there is none.
@@ -224,7 +223,7 @@ extends caps.Stateful, caps.ExclusiveCapability:
 
     def recipient(): Unit =
       val id = reader.uint32()
-      if id != local then abort(Ssh.Error(Reason.Malformed(t"a message for an unknown channel")))
+      if id != local then abort(Ssh.Error(Reason.Malformed("a message for an unknown channel")))
 
     kind match
       case Ssh.Message.ChannelData =>
@@ -266,12 +265,12 @@ extends caps.Stateful, caps.ExclusiveCapability:
         val wantReply = reader.boolean()
 
         request match
-          case t"exit-status" =>
+          case "exit-status" =>
             val status = reader.uint32()
             exit0 = status
             pending.add(Event.Exit(status))
 
-          case t"exit-signal" =>
+          case "exit-signal" =>
             pending.add(Event.Signal(reader.text()))
 
           case _ =>

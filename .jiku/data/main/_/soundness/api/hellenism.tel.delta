@@ -1,0 +1,41 @@
+jiku 2 release
+
+@ 0 1 0 0b415d569d4779fb0f3a1087069acf93
++       loader.on("scala.Option")
+
+@ 0 2 0 11ffb481bb1fab421e420f32c9f4e68f
++         val contract = LocalClasspath(Classpath.Entry.Jar("/lib/contract.jar"))
++         val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/plugin.jar"))
+
+@ 0 1 0 08c4c259677d36be104649b59756b7b7
++       safely(threadContextClassloader.resource("scala/Option.class")).let(_.length)
+
+@ 0 1 0 00bf10769997155f1df5ff3d44805085
++       val same: Path on Classpath = "/scala/Option.class".as[Path on Classpath]
+
+@ 0 1 0 15a9d989353d5fe51f9ad5aa2e61ba04
++           List(Classpath.Entry.Jar("/lib/app.jar"), Classpath.Entry.Directory("/classes/"))
+
+@ 0 1 0 0577f2b041fd13b7008b98295ccf87c0
++           case Classpath.Entry.JavaRuntime     => "the Java runtime"
+
+@ 0 1 0 0e560b0daaa3c5db004b606224db1c99
++     ClassRef[scala.Option].getName.nn.tt == "scala.Option"
+
+@ 0 1 0 0f8da0b4a2121878007054832a54155d
++       A JVM-only extension on `Classloader`. `loader.transplant(List("verona"), parent)` gives
+
+@ 0 1 0 1171c0e1b3cf7f8f02dc484c025579a6
++       val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/plugin.jar"))
+
+@ 0 1 0 1ad369b6f0ba69ee0324b9f42bf7d9b8
++         classes.classloader(Classloader.Delegation.Preferential, parent).on("verona.Juliet")
+
+@ 0 1 0 13917fe114a9f5db066cb7d44e85bf95
++         case Classpath.Entry.JavaRuntime     => "the Java runtime"
+
+@ 0 1 0 1b16a5c24256e68609a3a312dddf9cc6
++       "/classes/:/lib/app.jar".as[LocalClasspath]
+
+@ 0 1 0 1e1787fbe203dbc50653bc6511d8af56
++       LocalClasspath(Classpath.Entry.Jar("/x.jar"), Classpath.Entry.Directory("/a/b/"))

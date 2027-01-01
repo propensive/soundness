@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 1 0 18c381e28ea4b5a21c18de5e5a48dc50
++       val judge = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 1 0 0208498e462092431a15aa990df6a336
++         llm.ask("Did Claudius murder the king?").text
+
+@ 2 1 0 0b3bfba0eddaea161c040244911517df
++       val judge = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 1 0 0a921fbaf2e1ae441d426eade1e17931
++         llm.solicit[Verdict]("Did Claudius murder the king?")

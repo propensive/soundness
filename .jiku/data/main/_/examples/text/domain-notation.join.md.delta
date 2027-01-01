@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 0d4270d51e23961902ceaea90c3f5fd4
++   highlight join(",..")  between every pair
+
+@ 0 2 0 187a0437a28060460d24416bb54d89a1
++       val witches = List("Hecate", "Graymalkin", "Paddock")
++       val line = witches.join(", ")
+
+@ 0 2 0 1945193296940cf01ff5b5b5e4a1d69b
++       val witches = List("Hecate", "Graymalkin", "Paddock")
++       val line = witches.join(", ", " and ")

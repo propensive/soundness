@@ -17,7 +17,7 @@ frame
 
       val recipient = PrivateKey.generate[Ecdh[256]]()
 
-      val message: Jwe = Jwe[AesGcm[256]](t"Speak the speech, I pray you", recipient.public)
+      val message: Jwe = Jwe[AesGcm[256]]("Speak the speech, I pray you", recipient.public)
 frame
   label Decrypted with the same cipher
   highlight decrypt[AesGcm[256]]
@@ -28,7 +28,7 @@ frame
 
       val recipient = PrivateKey.generate[Ecdh[256]]()
 
-      val message: Jwe = Jwe[AesGcm[256]](t"Speak the speech, I pray you", recipient.public)
+      val message: Jwe = Jwe[AesGcm[256]]("Speak the speech, I pray you", recipient.public)
       val opened: Text = message.in[Text].as[Jwe].decrypt[AesGcm[256]](recipient).read[Text]
 ##
 ```
@@ -38,8 +38,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(message.header.encryption.or(t"none"))
-Out.println(message.header.algorithm.or(t"none"))
+Out.println(message.header.encryption.or("none"))
+Out.println(message.header.algorithm.or("none"))
 Out.println(opened)
 ```
 

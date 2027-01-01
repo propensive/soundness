@@ -74,7 +74,7 @@ package stylesheets:
   given uncheckedClasses: [classname <: Label: ValueOf] => NotGiven[classname =:= "apply"]
   =>  Attribution of classname =
 
-    new Attribution(t"class"):
+    new Attribution("class"):
       type Topic = classname
 
 package recoveries:
@@ -92,4 +92,4 @@ package detectables:
     Detectable: probe =>
       probe.skipWhitespace()
       val opening = probe.take(14).ascii.lower
-      opening == t"<!doctype html" || opening.starts(t"<html")
+      opening == "<!doctype html" || opening.starts("<html")

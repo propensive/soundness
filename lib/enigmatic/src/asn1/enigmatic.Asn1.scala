@@ -190,7 +190,7 @@ object Asn1:
 
   private def utf8(text: Text): Data =
     // [java-boundary] fresh array returned by the JDK, retained by nobody else
-    Strings.utf8Bytes(text.s)
+    Strings.utf8Bytes(text)
 
   private def identifier
     ( out: (Producer.Bytes)^, tagClass: Int, constructed: scala.Boolean, tag: Int )
@@ -491,7 +491,7 @@ object Asn1:
       val result = Strings.utf8(Array.unsafeJvm(data), offset, size)
       offset = end
 
-      result.tt
+      result
 
     private update def readTag(limit: Int)(using Tactic[Asn1.Error]): Int =
       val start = offset

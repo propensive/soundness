@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 07f29fcb906413671e50a7f1bc096817
++       val ages = "13\n16\n80".source[Text]
+
+@ 0 1 0 05b5826f0944a73a140730d6da69b4c6
++       val ages = "13\n16\n80".source[Text].delineate.records
+
+@ 0 1 0 1552ca84a44a5ab01bba75b526ab0cc2
++       val ages = "13\n16\n80".source[Text].delineate.records.map(_.as[Int]).to[List]

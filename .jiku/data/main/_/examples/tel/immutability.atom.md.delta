@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 2 1 0 031df93f8187e1fb123c84fc32ba24f5
++       val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
+
+@ 0 1 0 1772070d5747711c01f76044cb6cec30
++   highlight UpdateAtom(holder.."Horatio")  the first atom of that line
+
+@ 0 3 0 0898632e5e59736d1889e934495f7593
++       val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
++       val holder = Tel.Pointer.of("name")
++       val edited = Tel.Mutation(account, List(UpdateAtom(holder, 0, "Horatio")))

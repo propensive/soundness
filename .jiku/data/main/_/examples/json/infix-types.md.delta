@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 09318b8b00f72247119fb21115f744b8
++       val json: Json = """{"name": "Viola", "age": 20}""".read[Json]
+
+@ 4 1 0 0d2fd845bf46a3521f8748bf79c7f488
++       val viola: Player = """{"name": "Viola", "age": 20}""".read[Player in Json]
+
+@ 4 1 0 125aa7728e5530510905eaa1163db3e9
++       val viola: Player = """{"name": "Viola", "age": 20}""".read[Player in Json]

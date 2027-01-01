@@ -20,7 +20,7 @@ alternative A lazy chain
 alternative Text
   highlight Text  characters give text
   code
-      val odd: Text = t"12345".filter(_.toInt%2 == 1)
+      val odd: Text = "12345".filter(_.toInt%2 == 1)
 ##
 ```
 

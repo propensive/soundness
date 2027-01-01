@@ -34,9 +34,9 @@ object Main extends Run:
     val io = summon[Stdio]
     val buffer = new scala.Array[Byte](256)
     val count = io.in.read(buffer, 0, buffer.length)
-    val received = if count <= 0 then "<no input>" else new String(buffer, 0, count, "UTF-8").trim.nn
-    io.print(("echo: " + received + "\n").tt)
-    io.printErr(("stderr: " + received + "\n").tt)
+    val received = if count <= 0 then "<no input>" else Primitive.trim(new String(buffer, 0, count, "UTF-8"))
+    io.print("echo: " + received + "\n")
+    io.printErr("stderr: " + received + "\n")
 
   private def clock(): Unit =
     import aviation.monotonic, aviation.wasiApis.wasiClockApi
@@ -67,11 +67,11 @@ object Main extends Run:
     // parameter is received through is named here.
     import proscenium.listGatherable
 
-    def path(parts: Text*): Path on Linux = Path[Linux, Text, Tuple](t"/", parts.reverse)
+    def path(parts: Text*): Path on Linux = Path[Linux, Text, Tuple]("/", parts.reverse)
 
-    backend.createDirectory(path(t"work", t"sub"), Unset)
-    val file = path(t"work", t"sub", t"probe.txt")
-    val payload: Data = proscenium.Array.unsafeFrozen("wasm e2e probe".getBytes("UTF-8").nn)
+    backend.createDirectory(path("work", "sub"), Unset)
+    val file = path("work", "sub", "probe.txt")
+    val payload: Data = proscenium.Array.unsafeFrozen(Primitive.getBytes("wasm e2e probe", "UTF-8"))
 
     backend.open(file, proscenium.List(OpenFlag.Write, OpenFlag.Create), Unset): handle =>
       handle.writer(proscenium.Chain(payload))
@@ -79,16 +79,16 @@ object Main extends Run:
     val content: Text = backend.open(file, proscenium.List(OpenFlag.Read), Unset): handle =>
       handle.reader().map(_.utf8).join
 
-    System.out.nn.println("fs: " + content.s)
+    System.out.nn.println("fs: " + content)
 
   private def tcp(environment: ambience.Environment): Unit =
     import coaxial.Socket, coaxial.wasiApis.wasiSocketsApi
     import coaxial.socketBackends.wasiSockets
     import urticose.{Endpoint, Port, Tcp}
 
-    val port = environment.variable(t"PORT").or(t"9099").s.toInt
+    val port = environment.variable("PORT").or("9099")
     val backend = summon[Socket.Backend]
-    val endpoint = Endpoint("127.0.0.1".tt, Port.unsafe[Tcp](port))
+    val endpoint = Endpoint("127.0.0.1", Port.unsafe[Tcp](Integer.parseInt(port)))
 
     val exchange = backend.dialTcp(endpoint, Unset, proscenium.Nil)
     System.out.nn.println("tcp: connected")
@@ -99,7 +99,7 @@ object Main extends Run:
     import telekinesis.httpBackends.wasiHttp
     import zephyrine.Stream
 
-    val url = environment.variable(t"URL").or(t"http://example.com/")
+    val url = environment.variable("URL").or("http://example.com/")
     val backend = summon[Http.Backend]
     val empty: zephyrine.Stream.Source[anticipation.Data] = new zephyrine.Stream.Source[anticipation.Data]:
       def apply()(using contingency.Tactic[zephyrine.Truncation.Error])
@@ -114,9 +114,9 @@ object Main extends Run:
   def run(): wit.Result[Unit, Unit] =
     try
       val environment = scenarioEnv()
-      val scenario = environment.variable(t"SCENARIO").or(t"none")
+      val scenario = environment.variable("SCENARIO").or("none")
 
-      scenario.s match
+      scenario match
         case "stdio"  => stdio(scenario)
         case "clock"  => clock()
         case "random" => random()

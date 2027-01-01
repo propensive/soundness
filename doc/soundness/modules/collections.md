@@ -68,9 +68,9 @@ Each is constructed by applying its companion, and `Nil` is the empty list:
 
 ```scala
 val numbers: List[Int] = List(3, 1, 2)
-val letters = Sequence(t"a", t"b", t"c")
+val letters = Sequence("a", "b", "c")
 val primes = Set(2, 3, 5, 7)
-val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
+val ages = Map("Lear" -> 80, "Kent" -> 48)
 val naturals: Chain[Int] = Chain.iterate(0)(_ + 1)
 ```
 
@@ -276,7 +276,7 @@ run
 Out.println(List(1, 2, 1, 3, 2).distinct.inspect)
 Out.println(List(10, 43, 22, 71, 52).deduplicate(_%10).inspect)
 Out.println(numbers.reverse.inspect)
-Out.println(t"stressed".reverse)
+Out.println("stressed".reverse)
 ```
 
 A `Set` has no order, so it cannot be reversed, sorted, excerpted or deduplicated. Those
@@ -336,10 +336,10 @@ run
 ##
 Out.println(numbers.sort.inspect)
 Out.println(numbers.order(-_).inspect)
-Out.println(List(t"ccc", t"a", t"bb", t"d").order(_.length).inspect)
+Out.println(List("ccc", "a", "bb", "d").order(_.length).inspect)
 ```
 
-Timsort is stable, so `t"a"` and `t"d"`, which have the same length, keep their original order.
+Timsort is stable, so `"a"` and `"d"`, which have the same length, keep their original order.
 
 #### Searching what is sorted
 
@@ -353,7 +353,7 @@ run
 ##
 case class Player(name: Text, age: Int)
 
-val players = List(Player(t"Orsino", 31), Player(t"Viola", 19), Player(t"Feste", 44))
+val players = List(Player("Orsino", 31), Player("Viola", 19), Player("Feste", 44))
 val cast = Sorting(players)(_.age)
 
 Out.println(cast.find(31).let(_.name).inspect)
@@ -449,11 +449,11 @@ with a repeated element counted once for each extra occurrence:
 ```scala fuel
 run
 ##
-val before = List(t"warn", t"warn", t"note")
-val after = List(t"warn", t"warn", t"warn", t"note", t"halt")
+val before = List("warn", "warn", "note")
+val after = List("warn", "warn", "warn", "note", "halt")
 
 Out.println(after.except(before).inspect)
-Out.println(after.intersect(List(t"warn", t"halt", t"halt")).inspect)
+Out.println(after.intersect(List("warn", "halt", "halt")).inspect)
 ```
 
 Looking up a key which is not in a map gives `Unset`. It does not throw:
@@ -461,11 +461,11 @@ Looking up a key which is not in a map gives `Unset`. It does not throw:
 ```scala fuel
 run
 ##
-Out.println(ages.at(t"Lear").inspect)
-Out.println(ages.at(t"Edgar").inspect)
-Out.println(ages.defines(t"Lear").inspect)
-Out.println(ages.define(t"Edgar", 29).inspect)
-Out.println(ages.omit(t"Kent").inspect)
+Out.println(ages.at("Lear").inspect)
+Out.println(ages.at("Edgar").inspect)
+Out.println(ages.defines("Lear").inspect)
+Out.println(ages.define("Edgar", 29).inspect)
+Out.println(ages.omit("Kent").inspect)
 Out.println(ages.keys.inspect)
 ```
 
@@ -481,12 +481,12 @@ block ends:
 run
 ##
 val court = Map.build[Text, Int]: map =>
-  map(t"Lear") = 80
-  map(t"Kent") = 48
-  map(t"Gloucester") = 60
+  map("Lear") = 80
+  map("Kent") = 48
+  map("Gloucester") = 60
 
-Out.println(court.at(t"Kent").inspect)
-Out.println((court == ages.define(t"Gloucester", 60)).inspect)
+Out.println(court.at("Kent").inspect)
+Out.println((court == ages.define("Gloucester", 60)).inspect)
 ```
 
 Only the builder can write to the map, and the builder cannot leave its block: keeping a
@@ -527,8 +527,8 @@ val lines = Map.build[Scene, Int]: map =>
 
 Out.println(lines.at(Scene(1, 2)).inspect)
 
-val anyCase = Discernible.by[Text](_.lower.s)
-Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
+val anyCase = Discernible.by[Text](_.lower)
+Out.println(anyCase.equal("Lear", "LEAR").inspect)
 ```
 
 A type with no instance of its own is compared by `==` and hashed by the ordinary hash.
@@ -543,8 +543,8 @@ run
 ##
 case class Node(label: Text)
 
-val first = Node(t"leaf")
-val second = Node(t"leaf")
+val first = Node("leaf")
+val second = Node("leaf")
 
 val depths =
   import equalities.identityEquality
@@ -555,7 +555,7 @@ val depths =
 
 Out.println(depths.at(first).inspect)
 Out.println(depths.at(second).inspect)
-Out.println(depths.at(Node(t"leaf")).inspect)
+Out.println(depths.at(Node("leaf")).inspect)
 ```
 
 The map keeps the policy it was built with. A key added to it with `define`, or removed with
@@ -573,11 +573,11 @@ key is there:
 ```scala fuel
 run
 ##
-val cast = Map.fixed(t"Lear" -> 80, t"Kent" -> 48, t"Gloucester" -> 60, t"Edgar" -> 28)
+val cast = Map.fixed("Lear" -> 80, "Kent" -> 48, "Gloucester" -> 60, "Edgar" -> 28)
 
-Out.println(cast.at(t"Edgar").inspect)
-Out.println(cast.at(t"Fool").inspect)
-Out.println((cast == court.define(t"Edgar", 28)).inspect)
+Out.println(cast.at("Edgar").inspect)
+Out.println(cast.at("Fool").inspect)
+Out.println((cast == court.define("Edgar", 28)).inspect)
 ```
 
 The keys must be literals: texts, numbers or characters, each given once. The values can be any
@@ -594,7 +594,7 @@ in disguise. Giving a key twice, or two keys which the instance holds equal, is 
 compile
 errors show
 ##
-Map.fixed(t"Lear" -> 80, t"Kent" -> 48, t"Lear" -> 81)
+Map.fixed("Lear" -> 80, "Kent" -> 48, "Lear" -> 81)
 ```
 
 A key which is not a literal is another. A map of more than 1,024 entries is too large to write
@@ -659,17 +659,17 @@ subject could fit:
 run
 ##
 def setting(play: Text, act: Char): Text = (play, act).switch:
-  case (t"Hamlet", 'i')  => t"Elsinore"
-  case (t"Hamlet", 'v')  => t"a churchyard"
-  case (t"Macbeth", 'i') => t"a heath"
-  case (t"Macbeth", 'v') => t"Dunsinane"
-  case (t"Othello", 'i') => t"Venice"
-  case (t"Othello", 'v') => t"Cyprus"
+  case ("Hamlet", 'i')  => "Elsinore"
+  case ("Hamlet", 'v')  => "a churchyard"
+  case ("Macbeth", 'i') => "a heath"
+  case ("Macbeth", 'v') => "Dunsinane"
+  case ("Othello", 'i') => "Venice"
+  case ("Othello", 'v') => "Cyprus"
   case (play, _)         => t"somewhere in $play"
 
-Out.println(setting(t"Macbeth", 'i'))
-Out.println(setting(t"Othello", 'v'))
-Out.println(setting(t"Othello", 'x'))
+Out.println(setting("Macbeth", 'i'))
+Out.println(setting("Othello", 'v'))
+Out.println(setting("Othello", 'x'))
 ```
 
 Each case is still the pattern it was written as. The names it binds, its guard and its
@@ -677,8 +677,8 @@ alternatives all work as they do in a `match`; the hash decides only which case 
 subject which reaches a case and does not fit it goes to the last case, when that case matches
 everything, as `case (play, _)` does here. With no such case it fails as a `match` would.
 
-The constants which are hashed are literal numbers, characters, booleans and strings, `t"…"`
-texts and the cases of an enumeration, whether they stand alone or inside tuples and case
+The constants which are hashed are literal numbers, characters, booleans and strings,
+and the cases of an enumeration, whether they stand alone or inside tuples and case
 classes, nested to any depth. A position which is `_` or a name in any case is left out of the
 hash for every case, and is tested only once a case has been reached.
 
@@ -690,22 +690,20 @@ compile
 errors show
 ##
 def genre(play: Text): Text = play.switch:
-  case t"Hamlet"   => t"tragedy"
-  case other       => t"unknown"
-  case t"Pericles" => t"romance"
+  case "Hamlet"   => "tragedy"
+  case other       => "unknown"
+  case "Pericles" => "romance"
 ```
 
 A type test such as `case text: Text`, a floating-point constant, and a set of cases with no
 position which is a constant in all of them are the others. Each is better written as a
 `match`.
 
-A `switch` does not hash where a hash would cost more than the tests it saves. Fewer than six
+A `switch` does not hash where a hash would cost more than the tests it saves. Fewer than eight
 texts, or fewer than thirty-two numbers, are matched in turn, exactly as a `match` would match
-them, so a `switch` of few cases costs nothing. It gains most among many texts, since every
-`t"…"` pattern a `match` tests is put together before it is compared, and among tuples and
-case classes. Choosing among the 43 element names of MathML takes a twelfth of the time, and
-among 128 pairs of a text and a character an eighth. It gains nothing on a single `String`,
-which the compiler already finds by its hash code. Measure before relying on it.
+them, so a `switch` of few cases costs nothing. It gains most among tuples and case
+classes: choosing among 128 pairs of a text and a character takes an eighth of the time. It
+gains nothing on a single text, which the compiler already finds by its hash code. Measure before relying on it.
 
 Two things are lost. The compiler does not warn that the cases of a `switch` leave a value
 out, or that one of them can never be reached. And because `switch` is offered on every value,
@@ -726,10 +724,10 @@ an ordinary `Sequence` when the block ends:
 run
 ##
 val entrances = Sequence.build[Text]: buffer =>
-  buffer.add(t"Kent")
-  buffer.add(t"Gloucester")
-  buffer.prepend(t"Lear")
-  buffer(1) = t"Cordelia"
+  buffer.add("Kent")
+  buffer.add("Gloucester")
+  buffer.prepend("Lear")
+  buffer(1) = "Cordelia"
 
 Out.println(entrances.inspect)
 ```
@@ -750,12 +748,12 @@ algorithm in scope, and return nothing:
 run
 ##
 val troupe = Buffer[Text]()
-troupe.extend(Sequence(t"Cordelia", t"Kent", t"Oswald", t"Lear"))
+troupe.extend(Sequence("Cordelia", "Kent", "Oswald", "Lear"))
 troupe.order(_.length)
 
-Out.println(troupe.where(_ == t"Oswald").inspect)
+Out.println(troupe.where(_ == "Oswald").inspect)
 Out.println(troupe.last.inspect)
-Out.println(troupe.has(t"Regan").inspect)
+Out.println(troupe.has("Regan").inspect)
 Out.println(Sequence.freeze(troupe).inspect)
 ```
 
@@ -774,11 +772,11 @@ same time whatever the size, because the buffer's tree simply becomes the sequen
 run
 ##
 val daughters = Buffer[Text]()
-daughters.add(t"Regan")
-daughters.add(t"Goneril")
+daughters.add("Regan")
+daughters.add("Goneril")
 
 val early: Sequence[Text] = daughters.snapshot()
-daughters.add(t"Cordelia")
+daughters.add("Cordelia")
 val sisters: Sequence[Text] = Sequence.freeze(daughters)
 
 Out.println(early.inspect)
@@ -807,16 +805,16 @@ in a pattern, which matches a sequence that has an element:
 ```scala fuel
 run
 ##
-val retinue = t"Lear" +: Sequence(t"Kent", t"Edgar")
-val later = retinue :+ t"Oswald"
+val retinue = "Lear" +: Sequence("Kent", "Edgar")
+val later = retinue :+ "Oswald"
 
 later match
   case first +: rest => Out.println(rest.inspect)
-  case _             => Out.println(t"nobody")
+  case _             => Out.println("nobody")
 
 later match
   case most :+ last => Out.println(last)
-  case _            => Out.println(t"nobody")
+  case _            => Out.println("nobody")
 ```
 
 ### A queue
@@ -830,9 +828,9 @@ element type is known.
 run
 ##
 val watch = Queue[Text]()
-watch.add(t"Francisco")
-watch.add(t"Bernardo")
-watch.add(t"Marcellus")
+watch.add("Francisco")
+watch.add("Bernardo")
+watch.add("Marcellus")
 
 Out.println(watch.take())
 Out.println(watch.head.inspect)
@@ -891,10 +889,10 @@ operation whose result is characters gives text back:
 ```scala fuel
 run
 ##
-Out.println(t"hello".has('e').inspect)
-Out.println(t"hello".count(_ == 'l').show)
-Out.println(t"hello".filter(_ != 'l'))
-Out.println(t"hello world".subsumes(t"lo wo").inspect)
+Out.println("hello".has('e').inspect)
+Out.println("hello".count(_ == 'l').show)
+Out.println("hello".filter(_ != 'l'))
+Out.println("hello world".subsumes("lo wo").inspect)
 ```
 
 [Text](text.md) describes the operations which are particular to text.

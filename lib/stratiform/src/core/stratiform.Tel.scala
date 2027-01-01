@@ -34,7 +34,6 @@ package stratiform
 
 import scala.caps
 import scala.collection.Factory
-import scala.collection.immutable.Vector
 import scala.compiletime.{erasedValue, summonInline}
 import scala.language.dynamics
 
@@ -160,7 +159,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     update def primaryText: Optional[Text] =
       val text = parser.directPrimaryText
-      if text == null then Unset else Optional(text.tt)
+      if text == null then Unset else Optional(text)
 
     // Consumes only the entry's own line (and any source/literal
     // continuation), leaving its children for the caller to parse one level
@@ -521,7 +520,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // A positional atom becomes a synthetic one-atom compound, exactly
           // the element form `gathered` re-assembles into its document.
           def parseAtomElement(text: Text)(using Tactic[Tel.Error]): Any =
-            Tel.make(Tel.Compound(t"", Array(Tel.Atom.Inline(text, 1)), Unset, Array.empty))
+            Tel.make(Tel.Compound("", Array(Tel.Atom.Inline(text, 1)), Unset, Array.empty))
 
           def gathered(elements: List[Any]): value =
             val gathering: List[Tel.Compound] =
@@ -547,7 +546,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // one-atom compound, as the derived decoder hands one over.
           override def parseAtom(text: Text)(using Tactic[Tel.Error]): value =
             decodable.decoded:
-              Tel.make(Tel.Compound(t"", Array(Tel.Atom.Inline(text, 1)), Unset, Array.empty))
+              Tel.make(Tel.Compound("", Array(Tel.Atom.Inline(text, 1)), Unset, Array.empty))
 
     // The one-line opt-in to direct parsing for a structural type:
     // `given MyType is Tel.Parsable = Tel.Parsable.derived` — a
@@ -737,7 +736,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // The wire keywords of a product's fields: `@name` renames applied
     // verbatim, camel→kebab otherwise — the same mapping as the derivations.
     def wireKeywords(names: Array[String]^{}, renames: Map[Text, Text]): Array[String]^{} =
-      names.remap: name => renames(name.tt).or(camelToKebab(name)).s
+      names.remap: name => renames(name).or(camelToKebab(name))
 
     // A required primitive field whose keyword never arrived: the primitives'
     // `absent()` semantics — raise and continue with the sentinel. It carries no
@@ -752,7 +751,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     def scalarFault[value](reader: Tel.Reader^, expected: Text, sentinel: value): value =
       if reader.primaryPresent
       then
-        reader.fault(Tel.Error.Reason.NotScalar(reader.primaryText.or(t""), expected))
+        reader.fault(Tel.Error.Reason.NotScalar(reader.primaryText.or(""), expected))
         sentinel
       else
         reader.fault(Tel.Error.Reason.Absent) yet sentinel
@@ -797,7 +796,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // Linear keyword dispatch for the general step — an unpackable wire
     // keyword, or any keyword of a `@name`-annotated record.
     def keywordIndex(keys: Array[String]^{}, keyword: Text): Int =
-      val name: String = keyword.s
+      val name: String = keyword
 
       keys.spot{ index => keys(index) == name }.lay(-1): ordinal => ordinal.n0
 
@@ -857,7 +856,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         // absence reads `false`), so the skip rule may pass over it.
         profiles(index) =
           Positional.Profile
-            ( keys.readUnchecked(index).tt,
+            ( keys.readUnchecked(index),
               nature,
               repeatable,
               required =
@@ -912,15 +911,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // `NotScalar` with the offending text, as on both other paths.
     def atomInt(text: Text)(using Tactic[Tel.Error]): Int =
       val parsed = safely(text.as[Int])
-      parsed.or(raise(Tel.Error(Tel.Error.Reason.NotScalar(text, t"Int"))) yet 0)
+      parsed.or(raise(Tel.Error(Tel.Error.Reason.NotScalar(text, "Int"))) yet 0)
 
     def atomLong(text: Text)(using Tactic[Tel.Error]): Long =
       val parsed = safely(text.as[Long])
-      parsed.or(raise(Tel.Error(Tel.Error.Reason.NotScalar(text, t"Long"))) yet 0L)
+      parsed.or(raise(Tel.Error(Tel.Error.Reason.NotScalar(text, "Long"))) yet 0L)
 
     def atomBoolean(text: Text)(using Tactic[Tel.Error]): Boolean =
-      if text == t"true" then true else if text == t"false" then false
-      else raise(Tel.Error(Tel.Error.Reason.NotScalar(text, t"Boolean"))) yet false
+      if text == "true" then true else if text == "false" then false
+      else raise(Tel.Error(Tel.Error.Reason.NotScalar(text, "Boolean"))) yet false
 
     // The derived product parser's engine. `fields0` is an explicit thunk
     // (nameable in the capture set, unlike a by-name) evaluated lazily, so
@@ -950,7 +949,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
             val actual = parsing.underlying
 
             Positional.Profile
-              ( key.tt,
+              ( key,
                 actual.nature,
                 actual.repeatable,
                 required = actual.nature != Tel.Nature.Flag &&
@@ -958,14 +957,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         def shape(): Morphology =
           val entries: List[(Text, Morphology)] =
-            fields.remap { (key, parser, _) => (key.tt, parser.shape()) }.to[List]
+            fields.remap { (key, parser, _) => (key, parser.shape()) }.to[List]
 
           Morphology.Obj
             ( entries, entries.sweep { case (key, shape) if !shape.optional => key } )
 
         private def indexOf(keyword: Text): Int =
           val named = keys
-          val name: String = keyword.s
+          val name: String = keyword
 
           named.spot{ index => named(index) == name }.lay(-1):
             ordinal => ordinal.n0
@@ -1014,7 +1013,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                   val parsing = entries.readUnchecked(slot)(1).underlying
 
                   inline def positioned[result](inline block: => result): result =
-                    focusing(foci, reader, keys.readUnchecked(slot).tt)(block)
+                    focusing(foci, reader, keys.readUnchecked(slot))(block)
 
                   parsing match
                     case gathering: Gathering if parsing.repeatable =>
@@ -1069,7 +1068,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
                     buffer +=
                       ( if focused
-                        then focusing(foci, reader, keys.readUnchecked(found).tt):
+                        then focusing(foci, reader, keys.readUnchecked(found)):
                           gathering.parseElement(reader, indent)
                         else gathering.parseElement(reader, indent) )
 
@@ -1088,7 +1087,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                     else
                       values(found) =
                         if focused
-                        then focusing(foci, reader, keys.readUnchecked(found).tt):
+                        then focusing(foci, reader, keys.readUnchecked(found)):
                           entries.readUnchecked(found)(1).parse(reader, indent)
                         else entries.readUnchecked(found)(1).parse(reader, indent)
 
@@ -1110,7 +1109,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                   // derivation decodes an empty synthetic document.
                   values(index) =
                     if focused then
-                      focus(descend(prior, keys.readUnchecked(index).tt))
+                      focus(descend(prior, keys.readUnchecked(index)))
                         ( gathering.gathered(elements) )
                     else
                       gathering.gathered(elements)
@@ -1126,7 +1125,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                 // consumed, so EVERY missing field can accrue: the venture delimits
                 // `absent()`'s abort (the `Tactic` is a call-time parameter, not
                 // resolution-captured), records it at this field's focus, and continues.
-                focus(descend(prior, keys.readUnchecked(index).tt)):
+                focus(descend(prior, keys.readUnchecked(index))):
                   val ventured = venture(entries.readUnchecked(index)(1).absent())
                   if ventured.ready then values(index) = ventured.vouch else failedSlots = true
               else
@@ -1771,9 +1770,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
             if idx - flatStart < definition.variants.length
             then definition.variants.readUnchecked(idx - flatStart).keyword
-            else t""
+            else ""
 
-          case _: Tels.Exclude => t""
+          case _: Tels.Exclude => ""
 
         if repeatable then results.foreach: element =>
           val idx = indexOf(element)
@@ -1855,7 +1854,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           if compound.children.exists(!_.compounds.nil)
           then recoverNode(Reason.NonStructCompound)(())
 
-          val text = compound.atoms.head.lay(t""):
+          val text = compound.atoms.head.lay(""):
             case Tel.Atom.Inline(t, _)  => t
             case Tel.Atom.Source(t)     => t
             case Tel.Atom.Literal(_, t) => t
@@ -1896,7 +1895,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     object Registry:
       val builtins: Registry = new Registry:
         override def apply(request: Request): Response = request match
-          case Request.Scalar(method, value) => method.s match
+          case Request.Scalar(method, value) => method match
             case "string"     => Response.Valid
             case "identifier" => identifier(value)
             case "type-name"  => typeName(value)
@@ -1915,23 +1914,24 @@ object Tel extends Tel2, TelMutation, TelRevision:
             case other                                                => other
 
       private def isUnknown(d: Diagnostic): Boolean = d match
-        case Diagnostic.Scalar(m, _) => m.starts(t"unknown validator")
+        case Diagnostic.Scalar(m, _) => m.starts("unknown validator")
         case _                       => false
 
       private def identifier(value: Text): Response =
-        val s = value.s
+        val s = value
 
-        if s.isEmpty then fail(t"the identifier must not be empty", (0, 0))
-        else if s.startsWith("-") then fail(t"the identifier must not begin with a hyphen", (0, 1))
-        else if s.endsWith("-") then fail(t"the identifier must not end with a hyphen",
+        if Primitive.isEmpty(s) then fail("the identifier must not be empty", (0, 0))
+        else if Primitive.startsWith(s, "-")
+        then fail("the identifier must not begin with a hyphen", (0, 1))
+        else if Primitive.endsWith(s, "-") then fail("the identifier must not end with a hyphen",
           (s.length - 1, s.length))
-        else if s.contains("--") then fail(t"the identifier must not contain consecutive hyphens",
-          (s.indexOf("--"), s.indexOf("--") + 2))
+        else if s.contains("--") then fail("the identifier must not contain consecutive hyphens",
+          (Primitive.indexOf(s, "--"), Primitive.indexOf(s, "--") + 2))
         else
           var i = 0
 
           while i < s.length do
-            val c = s.charAt(i)
+            val c = Primitive.charAt(s, i)
 
             if !(c == '-' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) then
               return fail
@@ -1943,19 +1943,19 @@ object Tel extends Tel2, TelMutation, TelRevision:
           Response.Valid
 
       private def typeName(value: Text): Response =
-        val s = value.s
+        val s = value
 
-        if s.isEmpty then fail(t"the type name must not be empty", (0, 0))
+        if Primitive.isEmpty(s) then fail("the type name must not be empty", (0, 0))
         else
-          val first = s.charAt(0)
+          val first = Primitive.charAt(s, 0)
 
           if !(first >= 'A' && first <= 'Z') then
-            fail(t"the type name must start with an uppercase ASCII letter", (0, 1))
+            fail("the type name must start with an uppercase ASCII letter", (0, 1))
           else
             var i = 1
 
             while i < s.length do
-              val c = s.charAt(i)
+              val c = Primitive.charAt(s, i)
 
               if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) then
                 return fail(t"type-name character '$c' must be ASCII alphanumeric", (i, i + 1))
@@ -1965,20 +1965,20 @@ object Tel extends Tel2, TelMutation, TelRevision:
             Response.Valid
 
       private def sigilCheck(value: Text): Response =
-        val s = value.s
+        val s = value
 
-        if s.length != 1 then fail(t"the sigil must be a single character", (0, s.length))
+        if s.length != 1 then fail("the sigil must be a single character", (0, s.length))
         else
-          val c = s.charAt(0)
+          val c = Primitive.charAt(s, 0)
 
           if c == ' ' || c == '\n' || c == '\r' || c == '\t' then
-            fail(t"the sigil must not be whitespace", (0, 1))
+            fail("the sigil must not be whitespace", (0, 1))
           else if (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') then
-            fail(t"the sigil must not be a letter or digit", (0, 1))
-          else if "()[]{}<>".indexOf(c.toInt) >= 0 then
-            fail(t"the sigil must not be a parenthetical symbol", (0, 1))
+            fail("the sigil must not be a letter or digit", (0, 1))
+          else if Primitive.indexOf("()[]{}<>", c.toInt) >= 0 then
+            fail("the sigil must not be a parenthetical symbol", (0, 1))
           else if c == '+' then
-            fail(t"the sigil must not be the layer-selection marker '+'", (0, 1))
+            fail("the sigil must not be the layer-selection marker '+'", (0, 1))
           else
             Response.Valid
 
@@ -2014,7 +2014,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // The two codecs BinTEL §8.4 defines, which an implementation that
       // supports acceptances binds by these names. Other schemas MAY use
       // them too; compose with application codecs through `orElse`.
-      val builtins: Bindings = name => name.s match
+      val builtins: Bindings = name => name match
         case "base-256"         => base256
         case "schema-signature" => schemaSignature
         case _                  => Unset
@@ -2075,7 +2075,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def encode(text: Text): Encoded = base256.encode(text) match
         case Encoded.Bytes(data) =>
           if signatureComponents(data).present then Encoded.Bytes(data)
-          else Encoded.Invalid(t"the bytes are not structurally a schema signature")
+          else Encoded.Invalid("the bytes are not structurally a schema signature")
 
         case invalid => invalid
 
@@ -2126,7 +2126,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // signature: the BASE-256 palimpsest of the value hash of the canonical
     // `acceptance.tel`, which `SchemaResolver` recognises at step 1.
     val reference: Tel.Pragma.Reference = Tel.Pragma.Reference.acceptance
-    val signature: Text = t"íΎẘĜϗpҷϗPgàѝǽẇῘεÃžẗv8rþοQļĒZᾱƨβEX"
+    val signature: Text = "íΎẘĜϗpҷϗPgàѝǽẇῘεÃžẗv8rþοQļĒZᾱƨβEX"
     val signatureData: Data = Base256.decode(signature)
 
     // Reads a binary form: a framed §6.1 document, recognised by its magic
@@ -2450,7 +2450,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case _            => Unset
 
     // The name a type's derived schema carries: the type's name in kebab case.
-    inline def nameOf[value]: Text = Tel.camelToKebab(wisteria.internal.sumName[value].s)
+    inline def nameOf[value]: Text = Tel.camelToKebab(wisteria.internal.sumName[value])
 
     // The lineage a type's derived schema forms for acceptances (`Tels.Atoms.split`): the
     // base is its required members, and its optional members are atoms of the lineage.
@@ -2556,14 +2556,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // component and rejected by its codec.
       def compound: Tel.Compound =
         val named: List[Text] = components.map(_.text)
-        val withAny: List[Text] = if anyPublished then t"any-published" :: named else named
-        val withSelf: List[Text] = if selfContained then t"self-contained" :: withAny else withAny
+        val withAny: List[Text] = if anyPublished then "any-published" :: named else named
+        val withSelf: List[Text] = if selfContained then "self-contained" :: withAny else withAny
         val texts: List[Text] = schema.text :: withSelf
 
         val atoms: Array[Tel.Atom]^{} =
           texts.map { text => (Tel.Atom.Inline(text, 1): Tel.Atom) }.to[Array]
 
-        Tel.Compound(t"accept", atoms, Unset, Array.empty)
+        Tel.Compound("accept", atoms, Unset, Array.empty)
 
     // A schema signature (§8.2): a palimpsest of component hashes at the
     // BinTEL-pinned parameters, held as bytes that are structurally a
@@ -2755,19 +2755,19 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // meta-schema, recognised at resolution step 1 without network
       // access.
       val tels: Reference =
-        Reference(t"specification.tel", t"tels", Selector.Version(2, 1, 0))
+        Reference("specification.tel", "tels", Selector.Version(2, 1, 0))
 
       // The earlier pin of `tels` (§8.1), which still names the built-in: 2.1.0 extends 2.0.0
       // only by appended optional members, so every 2.0.0 schema is a 2.1.0 schema, and
       // encodes identically.
       val telsEarlier: Reference =
-        Reference(t"specification.tel", t"tels", Selector.Version(2, 0, 0))
+        Reference("specification.tel", "tels", Selector.Version(2, 0, 0))
 
       // The canonical, version-pinned coordinate of the built-in `acceptance`
       // schema (BinTEL §8.4), recognised at resolution step 1 exactly as
       // `tels` is (§8.2 of the TEL specification).
       val acceptance: Reference =
-        Reference(t"specification.tel", t"acceptance", Selector.Version(1, 0, 0))
+        Reference("specification.tel", "acceptance", Selector.Version(1, 0, 0))
 
       // Total form check: `Unset` for any grammar violation, so the
       // pragma parser (and later re-classification) chooses the error
@@ -2777,66 +2777,69 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // with a digit is exactly `x.y.z` with no superfluous leading
       // zeros, and one beginning with a letter is a tag name.
       def parse(text: Text): Optional[Reference] =
-        val s = text.s
+        val s = text
 
         def domainValid(domain: String): Boolean =
           def label(l: String): Boolean =
-            l.nonEmpty &&
-              l.forall { ch => ch.isLetterOrDigit && ch <= 'z' || ch == '-' } &&
-              !l.startsWith("-") && !l.endsWith("-")
+            !Primitive.isEmpty(l) &&
+              l.stdlib.forall { ch => ch.isLetterOrDigit && ch <= 'z' || ch == '-' } &&
+              !Primitive.startsWith(l, "-") && !Primitive.endsWith(l, "-")
 
-          domain.nonEmpty && pieces(domain)(_ == '.').all(label)
+          !Primitive.isEmpty(domain) && pieces(domain)(_ == '.').all(label)
 
         def nameValid(name: String): Boolean =
           def kebab(segment: String): Boolean =
-            segment.nonEmpty && segment.charAt(0).isLower &&
-              segment.forall { ch => ch.isLower || ch.isDigit || ch == '-' } &&
-              !segment.endsWith("-") && !segment.contains("--")
+            !Primitive.isEmpty(segment) && Primitive.charAt(segment, 0).isLower &&
+              segment.stdlib.forall { ch => ch.isLower || ch.isDigit || ch == '-' } &&
+              !Primitive.endsWith(segment, "-") && !segment.contains("--")
 
-          name.nonEmpty && pieces(name)(char => char == '/' || char == '.').all(kebab)
+          !Primitive.isEmpty(name) && pieces(name) { char => char == '/' || char == '.' }.all(kebab)
 
         def natural(part: String): Boolean =
-          part.nonEmpty && part.forall(_.isDigit) && (part == "0" || !part.startsWith("0"))
+          !Primitive.isEmpty(part) && part.stdlib.forall(_.isDigit) &&
+            (part == "0" || !Primitive.startsWith(part, "0"))
 
         def tagged(part: String): Boolean =
-          part.forall: char => char.isLetterOrDigit || char == '-' || char == '.'
+          part.stdlib.forall: char => char.isLetterOrDigit || char == '-' || char == '.'
 
         def selectorOf(selector: String): Optional[Selector] =
-          if selector.isEmpty then Unset
-          else if selector.charAt(0).isDigit then
+          if Primitive.isEmpty(selector) then Unset
+          else if Primitive.charAt(selector, 0).isDigit then
             pieces(selector)(_ == '.') match
               case major :: minor :: patch :: Nil
                 if natural(major) && natural(minor) && natural(patch) =>
-                Selector.Version(major.toInt, minor.toInt, patch.toInt)
+
+                Selector.Version
+                  ( Integer.parseInt(major), Integer.parseInt(minor), Integer.parseInt(patch) )
 
               case _ =>
                 Unset
-          else if selector.charAt(0).isLetter && tagged(selector) then
-            Selector.Tag(selector.tt)
+          else if Primitive.charAt(selector, 0).isLetter && tagged(selector) then
+            Selector.Tag(selector)
           else
             Unset
 
-        val colon = s.indexOf(':')
+        val colon = Primitive.indexOf(s, ':')
 
-        if colon >= 0 && s.indexOf(':', colon + 1) >= 0 then Unset else
-          val base = if colon >= 0 then s.substring(0, colon).nn else s
-          val slash = base.indexOf('/')
+        if colon >= 0 && Primitive.indexOf(s, ':', colon + 1) >= 0 then Unset else
+          val base = if colon >= 0 then Primitive.substring(s, 0, colon) else s
+          val slash = Primitive.indexOf(base, '/')
 
           if slash <= 0 then Unset else
-            val domain = base.substring(0, slash).nn
-            val name = base.substring(slash + 1).nn
+            val domain = Primitive.substring(base, 0, slash)
+            val name = Primitive.substring(base, slash + 1)
 
             if !domainValid(domain) || !nameValid(name) then Unset
-            else if colon < 0 then Reference(domain.tt, name.tt, Unset)
-            else selectorOf(s.substring(colon + 1).nn).let: selector =>
-              Reference(domain.tt, name.tt, selector)
+            else if colon < 0 then Reference(domain, name, Unset)
+            else selectorOf(Primitive.substring(s, colon + 1)).let: selector =>
+              Reference(domain, name, selector)
 
     // A LIRA schema reference (§8.1): `domain/name[:selector]`, where a
     // selector names a published release by version or tag and a bare
     // reference is a local-only development handle.
     case class Reference(domain: Text, name: Text, selector: Optional[Reference.Selector])
     derives Discernible:
-      def text: Text = t"$domain/$name${selector.lay(t"") { s => t":${s.text}" }}"
+      def text: Text = t"$domain/$name${selector.lay("") { s => t":${s.text}" }}"
 
       // Whether this is the built-in `tels` meta-schema's coordinate,
       // with or without its version pin.
@@ -2949,7 +2952,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       given showable: Inline is Showable = atom => t"Inline(${atom.text},${atom.precedingSpaces})"
 
       def apply(text: Text, precedingSpaces: Int): Inline =
-        new Inline(null, 0, 0, text.s, precedingSpaces)
+        new Inline(null, 0, 0, text, precedingSpaces)
 
       // Parser entry: references a slice of the per-parse atom arena. The
       // arena array is shared with sibling atoms committed before the
@@ -2999,9 +3002,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
           val b = bytes.nn
           val s = Strings.utf8(b, byteOff, byteLen)
           _text = s
-          s.tt
+          s
         else
-          t.tt
+          t
 
       // The parser's UTF-8 slice, so a byte-level serializer can copy it without decoding it:
       // the arena (null for an atom built from text), and the slice's offset and length in it.
@@ -3017,7 +3020,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // Whether the atom is empty, without decoding it.
       private[stratiform] def vacant: Boolean =
         val t = _text
-        if t == null then byteLen == 0 else t.isEmpty
+        if t == null then byteLen == 0 else Primitive.isEmpty(t)
 
     case class Source(text: Text)                       extends Atom
     case class Literal(delimiter: Text, text: Text)     extends Atom
@@ -3118,9 +3121,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // them, as `split` with a limit of -1 gives; but a `split` links `java.util.regex` into a
   // Scala.js program (#2815).
   private[stratiform] def pieces(string: String)(separator: Char => Boolean): List[String] =
-    val end = string.indexWhere(separator)
+    val end = string.stdlib.indexWhere(separator)
     if end < 0 then List(string)
-    else string.substring(0, end).nn :: pieces(string.substring(end + 1).nn)(separator)
+    else
+      Primitive.substring(string, 0, end) :: pieces(Primitive.substring(string, end + 1))(separator)
 
   // Parse `bytes` honouring the in-scope `Tracking` toggle (`parsing.trackPositions`).
   private[stratiform] def parseTracking(bytes: Data)(using PositionTracking): Tel raises Tel.Error =
@@ -3450,7 +3454,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         aggregable.accept(utf8(stream))
 
   private[stratiform] def utf8(text: Text): Data =
-    Strings.utf8Bytes(text.s)
+    Strings.utf8Bytes(text)
 
   // A stream of text as the UTF-8 which the parser reads, transcoded through the encoder duct
   // as it arrives. A non-consuming `accept` or `load` crosses to the duct as a neutral
@@ -3581,10 +3585,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           raise(Tel.Error(Tel.Error.Reason.NotScalar(text, expected))) yet sentinel
 
   given textParsable: Text is Tel.Parsable =
-    primitiveParsable(Morphology.Str, t"Text", t""): atom => atom
-
-  given stringParsable: String is Tel.Parsable =
-    primitiveParsable(Morphology.Str, t"String", ""): atom => atom.s
+    primitiveParsable(Morphology.Str, "Text", ""): atom => atom
 
   // `Int`/`Long`/`Boolean` distinguish the two ways a byte-parsed primitive
   // can be `Unset` through `Parsable.scalarFault`: a missing atom raises
@@ -3605,14 +3606,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
       override def nature: Tel.Nature = Tel.Nature.Scalar
 
       def parse(reader: Tel.Reader^, indent: Int): Int =
-        reader.int().lay(Parsable.scalarFault(reader, t"Int", 0))(identity)
+        reader.int().lay(Parsable.scalarFault(reader, "Int", 0))(identity)
 
       override def absent()(using Tactic[Tel.Error]): Int =
         raise(Tel.Error(Tel.Error.Reason.Absent)) yet 0
 
       override def parseAtom(text: Text)(using Tactic[Tel.Error]): Int =
         val parsed = safely(text.as[Int])
-        parsed.or(raise(Tel.Error(Tel.Error.Reason.NotScalar(text, t"Int"))) yet 0)
+        parsed.or(raise(Tel.Error(Tel.Error.Reason.NotScalar(text, "Int"))) yet 0)
 
   given longParsable: Long is Tel.Parsable =
     new Tel.Parsable:
@@ -3621,17 +3622,17 @@ object Tel extends Tel2, TelMutation, TelRevision:
       override def nature: Tel.Nature = Tel.Nature.Scalar
 
       def parse(reader: Tel.Reader^, indent: Int): Long =
-        reader.long().lay(Parsable.scalarFault(reader, t"Long", 0L))(identity)
+        reader.long().lay(Parsable.scalarFault(reader, "Long", 0L))(identity)
 
       override def absent()(using Tactic[Tel.Error]): Long =
         raise(Tel.Error(Tel.Error.Reason.Absent)) yet 0L
 
       override def parseAtom(text: Text)(using Tactic[Tel.Error]): Long =
         val parsed = safely(text.as[Long])
-        parsed.or(raise(Tel.Error(Tel.Error.Reason.NotScalar(text, t"Long"))) yet 0L)
+        parsed.or(raise(Tel.Error(Tel.Error.Reason.NotScalar(text, "Long"))) yet 0L)
 
   given doubleParsable: Double is Tel.Parsable =
-    primitiveParsable(Morphology.Real, t"Double", 0.0): atom => safely(atom.as[Double])
+    primitiveParsable(Morphology.Real, "Double", 0.0): atom => safely(atom.as[Double])
 
   given booleanParsable: Boolean is Tel.Parsable =
     new Tel.Parsable:
@@ -3640,7 +3641,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       override def nature: Tel.Nature = Tel.Nature.Scalar
 
       def parse(reader: Tel.Reader^, indent: Int): Boolean =
-        reader.boolean().lay(Parsable.scalarFault(reader, t"Boolean", false))(identity)
+        reader.boolean().lay(Parsable.scalarFault(reader, "Boolean", false))(identity)
 
       override def absent()(using Tactic[Tel.Error]): Boolean =
         raise(Tel.Error(Tel.Error.Reason.Absent)) yet false
@@ -3696,9 +3697,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
       type Self = value
       def shape(): Morphology = Morphology.Str
       override def nature: Tel.Nature = Tel.Nature.Scalar
-      def parse(reader: Tel.Reader^, indent: Int): value = codec.decoded(reader.atom().or(t""))
-      override def parse(reader: Tel.Reader^): value = codec.decoded(t"")
-      override def absent()(using Tactic[Tel.Error]): value = codec.decoded(t"")
+      def parse(reader: Tel.Reader^, indent: Int): value = codec.decoded(reader.atom().or(""))
+      override def parse(reader: Tel.Reader^): value = codec.decoded("")
+      override def absent()(using Tactic[Tel.Error]): value = codec.decoded("")
       override def parseAtom(text: Text)(using Tactic[Tel.Error]): value = codec.decoded(text)
 
   // `source.read[List[Tel]]` / `read[Chain[Tel]]` for a multi-document source
@@ -3776,9 +3777,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     update def atom(atom: Tel.Atom.Inline): Unit
 
   private[stratiform] final class Textual(producer: (Producer[Text])^) extends Out:
-    update def ascii(text: String): Unit = producer.put(text.tt)
-    update def keyword(text: String): Unit = producer.put(text.tt)
-    update def text(text: String): Unit = producer.put(text.tt)
+    update def ascii(text: String): Unit = producer.put(text)
+    update def keyword(text: String): Unit = producer.put(text)
+    update def text(text: String): Unit = producer.put(text)
     update def atom(atom: Tel.Atom.Inline): Unit = producer.put(atom.text)
 
   private[stratiform] final class Bytes(writer: Producer.Utf8Writer^) extends Out:
@@ -3789,7 +3790,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     update def atom(atom: Tel.Atom.Inline): Unit =
       val arena = atom.arena
 
-      if arena == null then writer.text(atom.text.s)
+      if arena == null then writer.text(atom.text)
       else
         val offset = atom.arenaOffset
         // [live-view:2] the slice, read as frozen while the arena is live (#2904)
@@ -3798,11 +3799,11 @@ object Tel extends Tel2, TelMutation, TelRevision:
   private object Serializer:
     // Runs of spaces for indentation and atom spacing, so that none is built per line.
     // The array is frozen: one which could be written to would make this object a capability.
-    private val runs: Array[String]^{} = Array.tabulate[String](65)(" "*_)
+    private val runs: Array[String]^{} = Array.tabulate[String](65)(Primitive.repeat(" ", _))
 
     // `count` is at most 64, the array's last index.
     def spaces(count: Int): String =
-      if count <= 64 then runs.readUnchecked(count) else " "*count
+      if count <= 64 then runs.readUnchecked(count) else Primitive.repeat(" ", count)
 
   // The single TEL serializer: `documentShowable` collects it into one `Text`, `Tel.emit`
   // streams it from a fiber or pushes it as it fills, and `Tel.lend` writes it as UTF-8. Each
@@ -3828,7 +3829,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       if end > start then
         out.ascii(pad)
-        out.text(text.substring(start, end).nn)
+        out.text(Primitive.substring(text, start, end))
 
     // The LF-separated lines of `text`, each after `pad` (§14 "Convention A": no trailing LF,
     // and an empty segment is a blank line with no indentation).
@@ -3837,7 +3838,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       // Shape 1: `start` moves past each LF found, and beyond the end after the last segment.
       while start <= text.length do
-        val newline = text.indexOf('\n', start)
+        val newline = Primitive.indexOf(text, '\n', start)
         val end = if newline < 0 then text.length else newline
         segment(text, start, end, pad)
         start = if newline < 0 then text.length + 1 else newline + 1
@@ -3846,31 +3847,31 @@ object Tel extends Tel2, TelMutation, TelRevision:
       document.interpreterDirective.let: payload =>
         line()
         out.ascii("#!")
-        out.text(payload.s)
+        out.text(payload)
 
       document.pragma.let: pragma =>
         val parts: List[Text] = List.build[Text]: parts =>
-          parts.add(t"tel")
-          parts.add(s"${pragma.version._1}.${pragma.version._2}".tt)
+          parts.add("tel")
+          parts.add(s"${pragma.version._1}.${pragma.version._2}")
           pragma.reference.let: reference => parts.add(reference.text)
-          pragma.layers.each: layer => parts.add(s"+$layer".tt)
+          pragma.layers.each: layer => parts.add(s"+$layer")
           pragma.signature.let: signature => parts.add(signature)
           pragma.sigil.let: sigil => parts.add(sigil.tt)
 
         line()
         out.ascii(margin)
-        out.text(parts.join(t" ").s)
+        out.text(parts.join(" "))
 
         // The pragma's children (§8.4), under the sigil they were read with (§8.3).
         val body = pragma.children
-        val bodySigil = document.bodySigil.tt.s
+        val bodySigil = document.bodySigil.tt
         body.iterate: index => block(body(index), 1, bodySigil)
 
         // A line apart from what follows, unless the pragma's children end in one.
         if !spaced(body) then line()
 
       val children = document.children
-      val sigil = document.sigil.tt.s
+      val sigil = document.sigil.tt
       children.iterate: index => block(children(index), 0, sigil)
 
       // The final line ending which a source atom took as its own separator (§14).
@@ -3892,13 +3893,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
       val comments = block.comments
 
       comments.iterate: index =>
-        val text = comments(index).text.s
+        val text = comments(index).text
         line()
         out.ascii(margin)
         out.ascii(pad)
         out.text(sigil)
 
-        if !text.isEmpty then
+        if !Primitive.isEmpty(text) then
           out.ascii(" ")
           out.text(text)
 
@@ -3918,18 +3919,18 @@ object Tel extends Tel2, TelMutation, TelRevision:
             builder.append(' ')
             width += 1
 
-          builder.append(sigil.tt)
-          width += sigil.codePointCount(0, sigil.length)
+          builder.append(sigil)
+          width += Primitive.codePointCount(sigil, 0, sigil.length)
           // The parser records a heading for every marker, so the two arrays have one length.
-          val heading = headings(index).or(t"").s
+          val heading = headings(index).or("")
 
-          if heading.nonEmpty then
+          if !Primitive.isEmpty(heading) then
             builder.append(' ')
-            builder.append(heading.tt)
-            width += 1 + heading.codePointCount(0, heading.length)
+            builder.append(heading)
+            width += 1 + Primitive.codePointCount(heading, 0, heading.length)
 
         line()
-        out.text(builder().s)
+        out.text(builder())
 
       val compounds = block.compounds
       compounds.iterate: index => compound(compounds(index), indent, sigil)
@@ -3941,7 +3942,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       line()
       out.ascii(margin)
       out.ascii(Serializer.spaces(indent*2))
-      out.keyword(compound.keyword.s)
+      out.keyword(compound.keyword)
 
       // A source or literal atom is written after the line, on its own lines; only the last
       // counts.
@@ -3969,18 +3970,18 @@ object Tel extends Tel2, TelMutation, TelRevision:
         out.ascii("  ")
         out.text(sigil)
         out.ascii(" ")
-        out.text(remark.s)
+        out.text(remark)
 
       trailing match
         case Tel.Atom.Source(text) =>
-          segments(text.s, margin + Serializer.spaces((indent + 2)*2))
+          segments(text, margin + Serializer.spaces((indent + 2)*2))
 
         case Tel.Atom.Literal(delimiter, text) =>
-          val delimiterLine = margin + Serializer.spaces((indent + 3)*2) + delimiter.s
+          val delimiterLine = margin + Serializer.spaces((indent + 3)*2) + delimiter
           line()
           out.text(delimiterLine)
           // The payload is verbatim (§15): its lines are exempt from the margin.
-          segments(text.s, "")
+          segments(text, "")
           line()
           out.text(delimiterLine)
 
@@ -4063,7 +4064,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     val builder: TextBuilder^ = TextBuilder()
     showable.text(tel: Tel).each: char => builder.append(Inspectable.escape(char))
 
-    ("tel\""+builder().s+"\"").tt
+    ("tel\""+builder()+"\"")
 
   // Macro-friendly factory: bypasses the private constructor so generated
   // code from the `tel"…"` interpolator can produce Tel values without
@@ -4078,7 +4079,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     var i = 0
 
     while i < s.length do
-      val c = s.charAt(i)
+      val c = Primitive.charAt(s, i)
 
       if c >= 'A' && c <= 'Z' then
         if i > 0 then sb.append('-')
@@ -4743,7 +4744,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // This eliminates the prior `parsed.copy(atoms = finalAtoms, children = ...)`
     // double-allocation: Tel.Compound is built exactly once with its final
     // atoms and children set.
-    var compoundLineKeyword: Text = t""
+    var compoundLineKeyword: Text = ""
     var compoundLineRemark:  Optional[Text] = Unset
 
     // ── Keyword interning cache ───────────────────────────────────────────────
@@ -5084,7 +5085,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       compoundScratchIx = 0
       java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchBlocks), null)
       blockScratchIx = 0
-      compoundLineKeyword = t""
+      compoundLineKeyword = ""
       compoundLineRemark  = Unset
 
     // Soft reset between documents in a stream (§6.1). Re-initialises only
@@ -5121,7 +5122,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       compoundScratchIx = 0
       java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchBlocks), null)
       blockScratchIx = 0
-      compoundLineKeyword = t""
+      compoundLineKeyword = ""
       compoundLineRemark  = Unset
 
     // ── Top-level parse ───────────────────────────────────────────────────────
@@ -5316,7 +5317,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
             consumeLineEnding()
             prevLineWasBoundary = true
             hasConsumedNonBlankLine = true
-            payload.tt
+            payload
 
     // What follows the interpreter directive in a document's prologue: the
     // pragma with its children, and the determination of the margin (§9).
@@ -5672,9 +5673,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
       var stage = 0
 
       def kebab(t: String): Boolean =
-        t.nonEmpty && t.charAt(0).isLower &&
-          t.forall { ch => ch.isLower || ch.isDigit || ch == '-' } &&
-          !t.endsWith("-") && !t.contains("--")
+        !Primitive.isEmpty(t) && Primitive.charAt(t, 0).isLower &&
+          t.stdlib.forall { ch => ch.isLower || ch.isDigit || ch == '-' } &&
+          !Primitive.endsWith(t, "-") && !t.contains("--")
 
       var index = 2
 
@@ -5700,10 +5701,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val column = indent + offsets(index) + 1
         val isFinal = index == parts.size - 1
 
-        if s.startsWith("+") then
+        if Primitive.startsWith(s, "+") then
           // Layer selection: `+` followed by a declared layer's
           // kebab-case name. A bare `+` matches no form (E121).
-          if !kebab(s.substring(1).nn)
+          if !kebab(Primitive.substring(s, 1))
           then bad(column, s.length)
           else if stage > 2
           then misplaced(column, s.length)
@@ -5712,15 +5713,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
               firstLayerColumn = column
               firstLayerLength = s.length
 
-            layerBuffer.add(s.substring(1).nn.tt)
+            layerBuffer.add(Primitive.substring(s, 1))
             pragmaLayerSpans.append((column << 16 | s.length.min(0xFFFF)))
             stage = 2
 
-        else if s.indexOf('/') >= 0 then
+        else if Primitive.indexOf(s, '/') >= 0 then
           // Schema reference: any `/`-carrying phrase is of the
           // reference family; one that fails the reference grammar —
           // including the deleted URL form — matches no form (E121).
-          Tel.Pragma.Reference.parse(s.tt) match
+          Tel.Pragma.Reference.parse(s) match
             case parsed: Tel.Pragma.Reference =>
               if stage >= 1
               then misplaced(column, s.length)
@@ -5734,20 +5735,20 @@ object Tel extends Tel2, TelMutation, TelRevision:
               bad(column, s.length)
 
         else if (s.length == 33 || s.length >= 37 && (s.length - 37) % 2 == 0) &&
-          s.forall(Base256.valid(_)) then
+          s.stdlib.forall(Base256.valid(_)) then
           // Schema signature: a valid BASE-256 palimpsest of one
           // component (33 characters) or `37 + 2·(n − 2)` for n ≥ 2.
           // Decodability is checked at resolution, not at parse time.
           if stage >= 3
           then misplaced(column, s.length)
           else
-            signatureText = s.tt
+            signatureText = s
             pragmaSignatureColumn = column
             pragmaSignatureLength = s.length
             stage = 3
 
         else if s.length == 1 then
-          val c = s.charAt(0)
+          val c = Primitive.charAt(s, 0)
           // §6 sigil validity: not a letter or digit, and not one of the
           // eight parenthetical symbols. (`+` never reaches here: it is
           // classified as a layer selection above.)
@@ -5755,7 +5756,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // The sigil form is a *final* single character; a non-final one
           // matches no form (E121), whatever the character.
           if !isFinal then bad(column, 1)
-          else if c.isLetterOrDigit || "()[]{}<>".indexOf(c.toInt) >= 0
+          else if c.isLetterOrDigit || Primitive.indexOf("()[]{}<>", c.toInt) >= 0
           then recoverAt(Reason.BadSigil, line, column, 1)(())
           else
             sigil = c.toByte
@@ -5785,14 +5786,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // §19.5 IgnoreVersion: a malformed version falls back to the latest version
       // known here, 1.0, so the rest of the document is still parsed (and its
       // defects accrued).
-      val dot = s.indexOf('.')
+      val dot = Primitive.indexOf(s, '.')
 
       if dot <= 0 || dot == s.length - 1
       then recoverAt(Reason.BadVersion, line, column, s.length)((1, 0))
       else
         // An unparseable part reads as -1, which the range check below rejects.
-        val major = Numerals.int(s.substring(0, dot).nn.tt)(-1)
-        val minor = Numerals.int(s.substring(dot + 1).nn.tt)(-1)
+        val major = Numerals.int(Primitive.substring(s, 0, dot))(-1)
+        val minor = Numerals.int(Primitive.substring(s, dot + 1))(-1)
 
         if major < 0 || minor < 0
         then recoverAt(Reason.BadVersion, line, column, s.length)((1, 0))
@@ -5813,7 +5814,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       val parts: Buffer[String]^ = Buffer()
       val offsets: Buffer[Int]^ = Buffer()
-      val text = content.substring(0, content.lastIndexWhere(_ != ' ') + 1).nn
+      val text = Primitive.substring(content, 0, content.stdlib.lastIndexWhere(_ != ' ') + 1)
       val trailing = content.length - text.length
 
       if trailing > 0
@@ -5825,7 +5826,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       var run = 0
 
       List.iterator(pieces(text)(_ == ' ')).foreach: piece =>
-        if piece.isEmpty then run += 1 else
+        if Primitive.isEmpty(piece) then run += 1 else
           if run > 0
           then recoverAt(Reason.PragmaHardSpace, line, indent + offset - run, run + 1)(())
 
@@ -6480,7 +6481,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       if !more || peek == LF || peek == CR then
         consumeLineEnding()
-        t""
+        ""
       else if peek == SP then
         // Skip the introducer space.
         advance()
@@ -6488,7 +6489,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         while more && peek != LF && peek != CR do advance()
         val payload = sliceText(mk)
         consumeLineEnding()
-        payload.tt
+        payload
       else
         // `#song` — but we already classified this as a comment, so this
         // shouldn't happen. Treat as bare-content.
@@ -6496,7 +6497,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         while more && peek != LF && peek != CR do advance()
         val payload = sliceText(mk)
         consumeLineEnding()
-        payload.tt
+        payload
 
     // ── Tabulation line parsing ──────────────────────────────────────────────
 
@@ -6524,7 +6525,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // §16 / E120: non-space immediately after marker is malformed; >1
           // leading space is malformed (unless empty heading).
           if !more || peek == LF || peek == CR then
-            headings += t""
+            headings += ""
             done = true
           else if peek != SP then
             errorAt(Reason.BadTabulationHeading, head.startLine, lineCol + 1)
@@ -6546,11 +6547,11 @@ object Tel extends Tel2, TelMutation, TelRevision:
                 // Empty heading; new marker.
                 markers += lineCol
                 advance(); lineCol += 1
-                headings += t""
+                headings += ""
                 // continue outer loop for next column
               else if !more || peek == LF || peek == CR then
                 // Empty heading at line end.
-                headings += t""
+                headings += ""
                 done = true
               else
                 // E120: more spaces or non-sigil content after empty.
@@ -6582,7 +6583,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                   if !continues(peek) then lineCol += 1
                   advance()
 
-              headings += sliceText(mk).tt
+              headings += sliceText(mk)
               // Now we're either at LF/CR/EOF or at a hard-space run before a
               // marker.
               if !more || peek == LF || peek == CR then done = true
@@ -6840,7 +6841,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           done = true
 
-      Tel.Atom.Source(Strings.utf8(sourceBytes, 0, sourceLength).tt)
+      Tel.Atom.Source(Strings.utf8(sourceBytes, 0, sourceLength))
 
     // ── Literal atom ─────────────────────────────────────────────────────────
 
@@ -6866,12 +6867,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
         // spaces have already been removed from the delimiter — so a
         // closing line MUST NOT reproduce them.
         var end = raw.length
-        while end > 0 && raw.charAt(end - 1) == ' ' do end -= 1
+        while end > 0 && Primitive.charAt(raw, end - 1) == ' ' do end -= 1
         // The opening line is now consumed up to but not including the LF.
         consumeLineEnding()
-        raw.substring(0, end)
+        Primitive.substring(raw, 0, end)
 
-      val closingLine = (" "*literalIndent)+delimiter
+      val closingLine = Primitive.repeat(" ", literalIndent)+delimiter
       sb.clear()
       var done = false
 
@@ -6904,8 +6905,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // delimiter line; the payload itself preserves every byte between
           // structural LFs, including CR (§15).
           val line =
-            if raw.length > 0 && raw.charAt(raw.length - 1) == '\r'
-            then raw.substring(0, raw.length - 1)
+            if raw.length > 0 && Primitive.charAt(raw, raw.length - 1) == '\r'
+            then Primitive.substring(raw, 0, raw.length - 1)
             else raw
           if line == closingLine then
             // Closing delimiter — the LF *before* the closing delimiter is the
@@ -6924,7 +6925,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
             // Payload line — must have an LF terminator; EOF here is E115. §19.5
             // PayloadToEof: an unterminated final line ends the payload at EOF.
             if !more then
-              sb.append(raw.tt)
+              sb.append(raw)
 
               recoverAt(Reason.UnclosedLiteral, openingLine, literalIndent + 1, delimiter.length)
                 ( true )
@@ -6932,14 +6933,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
               advance()  // consume LF
               lineNo += 1
               if !more then documentEndsWithLf = true
-              sb.append(raw.tt)
+              sb.append(raw)
               sb.append('\n')
               false
 
       fillHead()
       // §15: the payload is the verbatim bytes between structural LFs — CR is
       // preserved (only the LF before the closing delimiter is dropped, above).
-      Tel.Atom.Literal(delimiter.tt, sb())
+      Tel.Atom.Literal(delimiter, sb())
 
     // The length, in the UTF-16 units a `Text` counts, of an arena byte range.
     // Every lead byte contributes one unit, except a four-byte sequence, which
@@ -6983,7 +6984,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         // `Recovery.RestartFromPragma` says. The line is recorded as misplaced
         // and stays an ordinary compound, with its children (the keyword is
         // already read; the rest follows). The offending text is the keyword.
-        if mayBeMisplacedPragma && keyword == t"tel" then
+        if mayBeMisplacedPragma && keyword == "tel" then
           recoverAt(Reason.PragmaNotFirst, lineNumber, head.leadingSpaces + 1, keyword.length)(())
 
         hasConsumedNonBlankLine = true
@@ -7118,7 +7119,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                 advance()  // space
                 val mk = beginMark()
                 while more && peek != LF && peek != CR do advance()
-                remark = sliceText(mk).tt
+                remark = sliceText(mk)
               else
                 beginInFlightAtom()
                 appendToArena(ch)
@@ -7220,9 +7221,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
       directKeywordHigh = high
       directKeywordLen = len
 
-      if len == 0 then t""
+      if len == 0 then ""
       else if len > 8 then
-        sliceText(startMark).tt
+        sliceText(startMark)
       else
         val hash = ((low ^ (low >>> 32)) ^ (high ^ (high >>> 17))).toInt
         var slot = hash & 0x3F
@@ -7244,7 +7245,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
             slot = (slot + 1) & 0x3F
             probes += 1
 
-        if result != null then result.tt else sliceText(startMark).tt
+        if result != null then result else sliceText(startMark)
 
     // As `readKeyword`, but for the packed-dispatch step: the keyword is
     // *not* interned or sliced when it packs — the fingerprint the scan
@@ -7329,7 +7330,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           directKeywordPacked = Tel.Reader.KeywordOpaque
           directEntryKeywordLazy = false
-          directEntryKeyword = if len == 0 then t"" else sliceText(startMark).tt
+          directEntryKeyword = if len == 0 then "" else sliceText(startMark)
 
     // The lazily-materialized text of a fast-stepped keyword: rebuilt from
     // the fingerprint (byte-exact — the packed bytes are printable ASCII)
@@ -7358,7 +7359,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           probes += 1
 
       if result == null then result = fingerprintString()
-      result.tt
+      result
 
     private update def fingerprintString(): String =
       val len = directKeywordLen
@@ -7395,7 +7396,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     var directEntrySpaces:  Int = 0
     var directEntryIndent:  Int = 0
     var directEntryLine:    Int = 1
-    var directEntryKeyword: Text = t""
+    var directEntryKeyword: Text = ""
 
     // The stepped-to keyword's length in characters, recorded when it is read
     // (`directKeywordLen` is a byte length, and is only meaningful for the
@@ -7532,7 +7533,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               val keyword = readKeyword()
 
               // E102, as in `parseCompoundLine`.
-              if mayBeMisplacedPragma && keyword == t"tel" then
+              if mayBeMisplacedPragma && keyword == "tel" then
                 recoverAt
                   ( Reason.PragmaNotFirst, directEntryLine, directEntrySpaces + 1, keyword.length )
                   ( () )
@@ -7688,8 +7689,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // line itself carried no inline atom, it is the entry's first atom and
       // supplies the primary.
       if !directPrimaryPresent then extraAtom match
-        case Tel.Atom.Source(text)     => capturePrimaryFromText(text.s)
-        case Tel.Atom.Literal(_, text) => capturePrimaryFromText(text.s)
+        case Tel.Atom.Source(text)     => capturePrimaryFromText(text)
+        case Tel.Atom.Literal(_, text) => capturePrimaryFromText(text)
         case _                         => ()
 
       // Mirror `directCompound`: children are parsed (and here discarded) only
@@ -7702,7 +7703,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // Parses an optional `-` and one to eighteen digits — exactly the
     // spellings `parseArenaLong` accepts — or Unset.
     private def parsedTextLong(text: String): Optional[Long] =
-      val negative = text.startsWith("-")
+      val negative = Primitive.startsWith(text, "-")
       val start = if negative then 1 else 0
       val digits = text.length - start
 
@@ -7712,7 +7713,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         var ok = true
 
         while ok && index < text.length do
-          val ch = text.charAt(index)
+          val ch = Primitive.charAt(text, index)
 
           if ch < '0' || ch > '9' then ok = false else
             accumulator = accumulator*10 + (ch - '0')
@@ -7915,7 +7916,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private[stratiform] update def directAtomText()(using Tactic[Tel.Error]): Optional[Text] =
       consumeDirectEntry(PrimaryText)
       val captured = directPrimaryText
-      if captured == null then Unset else Optional(captured.tt)
+      if captured == null then Unset else Optional(captured)
 
     // The entry's primary atom parsed straight from its bytes as an integer, or
     // Unset for a missing / non-integer atom — the `Int`/`Long` readers, saving
@@ -8819,8 +8820,8 @@ extends scala.Dynamic, Documentary, Topical, Original:
   // Keyword of this node — empty for the document root, otherwise the
   // compound's keyword text.
   def keyword: Text = subtree match
-    case c: Tel.Compound  => c.keyword
-    case _: Tel.Document  => t""
+    case c: Tel.Compound => c.keyword
+    case _: Tel.Document => ""
 
   // Flat list of atom texts attached to this node, in atom order: inline
   // atoms first, then the source or literal atom if one follows the line
@@ -8845,7 +8846,7 @@ extends scala.Dynamic, Documentary, Topical, Original:
   // Used by primitive Decodable instances which interpret a compound's
   // first atom as its scalar value.
   def primaryAtom: Text =
-    atomTexts.at(denominative.Prim).or(t"")
+    atomTexts.at(denominative.Prim).or("")
 
   // All child compounds, flattened across the node's blocks (presentation-
   // level comments and tabulations are dropped from this view).
@@ -8901,7 +8902,7 @@ extends scala.Dynamic, Documentary, Topical, Original:
   // The field is named by a value, and nothing is selected dynamically from the result, so
   // this needs no `Dynamical` permission: only reading a field back by name does.
   def modify(fieldName: Text, value: Tel): Tel =
-    val name = Tel.camelToKebab(fieldName.s)
+    val name = Tel.camelToKebab(fieldName)
 
     val newCompound = value.subtree match
       case c: Tel.Compound => c.copy(keyword = name)

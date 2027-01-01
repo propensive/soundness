@@ -50,7 +50,7 @@ object Enumerable:
   extends fulminate.Error(25, 3, 0)
     ( m"""
         the specified variant ($inputLabel) is not one of the valid variants
-        (${validVariants.stdlib.mkString(", ").tt}) of the enumeration $sum
+        (${validVariants.stdlib.mkString(", ")}) of the enumeration $sum
       """ )
 
 trait Enumerable:

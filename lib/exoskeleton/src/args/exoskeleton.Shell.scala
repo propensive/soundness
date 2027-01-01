@@ -39,7 +39,7 @@ import prepositional.*
 import spectacular.*
 
 object Shell:
-  given decoder: Shell is Decodable in Text = text => valueOf(text.lower.capitalize.s)
+  given decoder: Shell is Decodable in Text = text => valueOf(text.lower.capitalize)
   given encodable: Shell is Encodable in Text = _.identifier.lower
   given showable: Shell is Showable = _.identifier.lower
 

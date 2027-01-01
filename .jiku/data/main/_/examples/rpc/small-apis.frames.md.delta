@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 4 1 0 01d094319d64ef2503502796b3bd497e
++       val chunks = Chain("Who's there?\nNay, ans", "wer me\n")
+
+@ 4 1 0 01f945c176f4665c0b173cabb3112e4a
++       val chunks = Chain("Who's there?\nNay, ans", "wer me\n")
+
+@ 4 1 0 0b9bc8d2826915d502fa668551e8aa35
++       val chunks = Chain("Who's there?\nNay, ans", "wer me\n")
+
+@ 0 1 0 087adb6e4499eb1909cd7add5edb7ac1
++       val headed = Chain("Content-Length: 4\r\n\r\nExit".in[Data])

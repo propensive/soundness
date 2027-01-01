@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 08f8b4086947e48d0fa2e1f428c3cc54
++       val seen = BloomFilter[Text](100, 0.001) + "Exit, pursued by a bear"
+
+@ 0 1 0 1a19ef4a73755d901f50ef470de39b7d
++       val seen = BloomFilter[Exit](100, 0.001) + Exit(3, 3, "Antigonus")
+
+@ 0 2 0 1bfa1df16cdc4f5b0f25c209036a2ecc
++ Out.println(seen.hits(Exit(3, 3, "Antigonus")).inspect)
++ Out.println(seen.hits(Exit(3, 3, "Bear")).inspect)

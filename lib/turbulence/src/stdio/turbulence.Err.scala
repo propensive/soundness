@@ -56,6 +56,6 @@ object Err extends Stdio.Channel:
     mutex:
       List.iterator(lines).foreach: line =>
         stdio.printErr(printable.print(line(using stdio.errTermcap), stdio.errTermcap))
-        stdio.printErr("\n".tt)
+        stdio.printErr("\n")
 
-  def println()(using Stdio^): Unit = print("\n".tt)
+  def println()(using Stdio^): Unit = print("\n")

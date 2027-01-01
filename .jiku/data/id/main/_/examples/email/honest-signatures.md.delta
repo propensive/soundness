@@ -1,0 +1,5 @@
+jiku 2 language
+
+!         t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
+@ 1 1 0 073e3b84bfdc1ce802d02c5912b1f658
++         t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)

@@ -39,7 +39,6 @@ import anticipation.*
 import denominative.*
 import fulminate.*
 import gigantism.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -65,14 +64,14 @@ object Stratiform:
 
   // A selection from a `Tel`, as the `Tel of <position> from <root>` which it is.
   private def located(selection: Term of Tel, position: Type, root: Type): Macro[Tel] =
-    Type.Refinement(Type.Refinement(Type[Tel], t"Topic", position), t"Origin", root)
+    Type.Refinement(Type.Refinement(Type[Tel], "Topic", position), "Origin", root)
     . absolve match
       case '[type result <: Tel; result] => '{Universal.cast[result]($selection)}
 
   // The single ordered-collection element type of `tpe`, if it is one.
   private def elementType(tpe: Type)(using Quotes): Optional[Type] =
     def array(constructor: Type): Boolean =
-      Symbol.Class.named(t"scala.Array").lay(false): array =>
+      Symbol.Class.named("scala.Array").lay(false): array =>
         constructor.symbol.lay(false)(_ == array)
 
     // The opaque prelude `List`/`Sequence` don't conform to `Seq`, so match their
@@ -91,11 +90,11 @@ object Stratiform:
   private def receiver(self: Term of Tel)(using Quotes): Optional[(Type, Type)] =
     val members = refinements(self.tpe.widen).to(Map)
 
-    members.at(t"Topic").let: position => (position, members.at(t"Origin").or(position))
+    members.at("Topic").let: position => (position, members.at("Origin").or(position))
 
   // The type of a field of the record at a schema position.
   private def fieldType(position: Type, name: String)(using Quotes): Type =
-    position.classSymbol.let(_.fields.seek(_.name.s == name))
+    position.classSymbol.let(_.fields.seek(_.name == name))
     . let(position.memberType(_))
     . or(halt(m"the schema position ${position.show} has no field $name"))
 

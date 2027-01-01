@@ -385,8 +385,8 @@ private[hallucination] object JpegParser:
     reader.readExact(buffer)
 
     def matches(prefix: String): Boolean =
-      prefix.length <= length && (0 until prefix.length).forall: index =>
-        (buffer(index) & 0xff) == prefix.charAt(index).toInt
+      Primitive.length(prefix) <= length && (0 until Primitive.length(prefix)).forall: index =>
+        (buffer(index) & 0xff) == Primitive.charAt(prefix, index).toInt
 
     if code == 0xe0 && matches("JFIF\u0000") then JpegApp.Jfif
     else if code == 0xe0 && matches("AVI1\u0000") then JpegApp.Avi1

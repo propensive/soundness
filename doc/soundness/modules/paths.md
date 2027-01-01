@@ -144,7 +144,7 @@ apply:
 run
 ##
 Out.println((Drive('D') / "Verona").encode)
-Out.println(t"/home/work".as[Path on Linux].encode)
+Out.println("/home/work".as[Path on Linux].encode)
 ```
 
 A path which is read from text is as valid as one which is written in code. Its root must be
@@ -157,7 +157,7 @@ Text which breaks the platform's rules is not a path, and does not
 run
 errors show
 ##
-t"home/work".as[Path on Linux]
+"home/work".as[Path on Linux]
 ```
 
 ### Deconstructing
@@ -169,7 +169,7 @@ path can therefore be taken apart as readily as it is built:
 val path: Path on Linux = % / "home" / "work"
 
 val remainder = path match
-  case root /: t"home" /: rest => rest
+  case root /: "home" /: rest => rest
   case _                       => path.relative
 ```
 

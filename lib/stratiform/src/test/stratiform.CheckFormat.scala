@@ -59,12 +59,12 @@ object CheckFormat:
   case class CheckFile(tree: CheckTree, errors: List[ExpectedError])
 
   def parse(source: Text): CheckFile =
-    val cursor = Cursor(source.s, 0)
+    val cursor = Cursor(source, 0)
     val tree = parseValue(cursor)
     cursor.skipWhitespace()
     val errors =
       if cursor.matchesLiteral("errors:") then
-        cursor.advance("errors:".length)
+        cursor.advance(Primitive.length("errors:"))
         parseErrors(cursor)
       else Nil
 
@@ -76,8 +76,8 @@ object CheckFormat:
   // independently with `parse`.
   def parseStream(source: Text): List[CheckFile] =
     val sections = scala.collection.mutable.ListBuffer.empty[StringBuilder]
-    source.s.split('\n').foreach: line =>
-      if line.startsWith("=== document ") then sections += new StringBuilder()
+    Primitive.split(source, "\n").foreach: line =>
+      if Primitive.startsWith(line, "=== document ") then sections += new StringBuilder()
       else if sections.nonEmpty then sections.last.append(line).append('\n')
 
     List.from((sections.toList.map(section => parse(Text(Universal.toString(section))))))
@@ -225,20 +225,20 @@ object CheckFormat:
 
     cursor.expect('\'')
 
-    Text(ch.tt.s)
+    Text(ch.tt)
 
   private def parseInt(cursor: Cursor): Int =
     val start = cursor.position
     if cursor.peek() == '-' then cursor.advance(1)
     while isDigit(cursor.peek()) do cursor.advance(1)
 
-    cursor.input.substring(start, cursor.position).toInt
+    Integer.parseInt(Primitive.substring(cursor.input, start, cursor.position))
 
   private def parseErrors(cursor: Cursor): List[ExpectedError] =
     val builder = scala.collection.mutable.ListBuffer.empty[ExpectedError]
     cursor.skipLineWhitespace()
 
-    while cursor.position < cursor.input.length do
+    while cursor.position < Primitive.length(cursor.input) do
       cursor.skipLineWhitespace()
 
       // An entry starts with its code; anything else is a continuation of the
@@ -281,15 +281,18 @@ object CheckFormat:
   private def isHexDigit(c: Char): Boolean = isDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
 
   private final class Cursor(val input: String, var position: Int):
-    def peek(): Char = if position < input.length then input.charAt(position) else '\u0000'
+    def peek(): Char =
+      if position < Primitive.length(input) then Primitive.charAt(input, position) else '\u0000'
 
     def peekAhead(offset: Int): Char =
-      if position + offset < input.length then input.charAt(position + offset) else '\u0000'
+      if position + offset < Primitive.length(input)
+      then Primitive.charAt(input, position + offset)
+      else '\u0000'
 
     def advance(n: Int): Unit = position += n
 
     def matchesLiteral(literal: String): Boolean =
-      position + literal.length <= input.length && input.regionMatches(position, literal, 0, literal.length)
+      position + Primitive.length(literal) <= Primitive.length(input) && Primitive.regionMatches(input, position, literal, 0, Primitive.length(literal))
 
     def expect(c: Char): Unit =
       if peek() != c then sys.error
@@ -298,30 +301,34 @@ object CheckFormat:
 
     def readIdentifier(): Text =
       val start = position
-      while position < input.length && isIdentifierChar(input.charAt(position)) do position += 1
+      while position < Primitive.length(input) && isIdentifierChar(Primitive.charAt(input, position)) do position += 1
 
-      Text(input.substring(start, position))
+      Text(Primitive.substring(input, start, position))
 
     def takeWhile(predicate: Char => Boolean): String =
       val start = position
-      while position < input.length && predicate(input.charAt(position)) do position += 1
 
-      input.substring(start, position)
+      while position < Primitive.length(input) && predicate(Primitive.charAt(input, position))
+      do position += 1
+
+      Primitive.substring(input, start, position)
 
     def takeUntil(predicate: Char => Boolean): String =
       val start = position
-      while position < input.length && !predicate(input.charAt(position)) do position += 1
 
-      input.substring(start, position)
+      while position < Primitive.length(input) && !predicate(Primitive.charAt(input, position))
+      do position += 1
+
+      Primitive.substring(input, start, position)
 
     def skipInlineWhitespace(): Unit =
-      while position < input.length
-        && { val c = input.charAt(position); c == ' ' || c == '\t' }
+      while position < Primitive.length(input)
+        && { val c = Primitive.charAt(input, position); c == ' ' || c == '\t' }
       do position += 1
 
     def skipLineWhitespace(): Unit =
-      while position < input.length
-        && { val c = input.charAt(position); c == ' ' || c == '\t' || c == '\n' || c == '\r' }
+      while position < Primitive.length(input)
+        && { val c = Primitive.charAt(input, position); c == ' ' || c == '\t' || c == '\n' || c == '\r' }
       do position += 1
 
     def skipWhitespace(): Unit = skipLineWhitespace()

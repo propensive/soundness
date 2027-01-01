@@ -63,7 +63,7 @@ object Path:
   // galilei; the generic `Path` algebra stays here.
 
   @targetName("Root")
-  object % extends Path(t"/"):
+  object % extends Path("/"):
     type Topic = EmptyTuple
     type Limit = %.type
 
@@ -98,7 +98,7 @@ object Path:
 
     val root = radical.encode(eradicable.decode(text))
     val parts = text.skip(eradicable.length(text)).cut(filesystem.separator).stdlib
-    val parts2 = if parts.last == t"" then parts.init else parts
+    val parts2 = if parts.last == "" then parts.init else parts
     val names = parts2.map(filesystem.unescape(_))
     names.foreach(admissible.check(_))
 
@@ -144,7 +144,7 @@ object Path:
 
   given encodable: [filesystem: Filesystem] => Path on filesystem is Encodable in Text =
     path =>
-      path.descent.map(filesystem.escape(_)).reverse.join(path.root, filesystem.separator, t"")
+      path.descent.map(filesystem.escape(_)).reverse.join(path.root, filesystem.separator, "")
 
   given showable: [filesystem: Filesystem] => Path on filesystem is Showable = _.encode
 
@@ -154,7 +154,7 @@ object Path:
   // the filesystem's own notation, `/` or `C:\` — and the descent is joined with `/`, without
   // escaping, so that the segments are shown exactly as they are held.
   given inspectable: [path <: Path] => path is Inspectable = path =>
-    path.descent.reverse.join(path.root, t"/", t"")
+    path.descent.reverse.join(path.root, "/", "")
 
   given communicable: [filesystem: Filesystem] => Path on filesystem is Communicable =
     path => Message(path.encode)
@@ -393,6 +393,12 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
   @targetName("slash")
   transparent inline infix def / (child: Any): Path of (child.type *: Topic) under Limit =
     summonFrom:
+      // The child's own type is tried first, since a literal is only verified as the code compiles
+      // while its type is still its value: sought by a wider type, it is no more than a `Text`.
+      case given (child.type is Admissible on Plane) =>
+        Path[Plane, Limit, child.type *: Topic]
+          ( root, (infer[child.type is Navigable on Plane].follow(child) +: descent).to(List) )
+
       case given ((? >: child.type) is Admissible on Plane) =>
         Path[Plane, Limit, child.type *: Topic]
           ( root, (infer[child.type is Navigable on Plane].follow(child) +: descent).to(List) )

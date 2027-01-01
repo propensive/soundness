@@ -15,5 +15,5 @@ object Main:
   case class Player(name: Text, age: Int)
 
   def main(args: scala.Array[String]): Unit =
-    val player = t"name: Yorick\nage: 23\n".read[Yaml].as[Player]
-    java.lang.System.out.nn.println(player.name.s)
+    val player = "name: Yorick\nage: 23\n".read[Yaml].as[Player]
+    java.lang.System.out.nn.println(player.name)

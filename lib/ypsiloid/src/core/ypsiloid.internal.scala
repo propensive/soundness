@@ -74,7 +74,7 @@ object internal:
   // hole produced by the macro's part-joining step.
   private final val MarkerString: String = "__YPHOLE__"
 
-  private def hasMarker(s: String): Boolean = s.contains(MarkerString)
+  private def hasMarker(s: String): Boolean = Primitive.contains(s, MarkerString)
 
   private def stripPad(arr: Array[Any]^{}): Array[Any]^{} =
     val n = arr.length
@@ -87,9 +87,9 @@ object internal:
     val spreads = Pool[Int]()
 
     val cleaned: List[String] = parts.indexed.map: (part, idx) =>
-      if idx.n0 > 0 && part.startsWith("*") then
+      if idx.n0 > 0 && Primitive.startsWith(part, "*") then
         spreads.put(idx.n0 - 1)
-        part.substring(1).nn
+        Primitive.substring(part, 1)
       else
         part
 
@@ -115,20 +115,24 @@ object internal:
       case error: YamlPath.Error =>
         val expansion = Position.expansion
 
-        val position = expansion.content.let(_.s).lay(expansion): content =>
-          if start > 0 && start < content.length then
-            val upper = (start + raw.length*6 + 16).min(content.length)
-            val mapping = Interpolation.buildMapping(content.substring(start, upper).nn, raw)
-            val at = (start + mapping(error.offset.min(raw.length))).min(content.length - 1)
-            expansion.span(at, (at + 1).min(content.length))
+        val position = expansion.content.lay(expansion): content =>
+          if start > 0 && start < Primitive.length(content) then
+            val upper = (start + Primitive.length(raw)*6 + 16).min(Primitive.length(content))
+
+            val mapping =
+              Interpolation.buildMapping(Primitive.substring(content, start, upper), raw)
+
+            val offset = mapping(error.offset.min(Primitive.length(raw)))
+            val at = (start + offset).min(Primitive.length(content) - 1)
+            expansion.span(at, (at + 1).min(Primitive.length(content)))
           else
             expansion
 
         halt(error, position)
 
-    . protect(raw.tt.as[YamlPath])
+    . protect(raw.as[YamlPath])
 
-    '{YamlPath.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
+    '{YamlPath.unsafeParse(${Term(raw)})(using Unsafe)}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( insertions0: Term of Variadic[Any] )
@@ -145,18 +149,19 @@ object internal:
     val source: String = parts2.stdlib.mkString(MarkerString)
 
     val macroPos = Position.expansion
-    val sourceContent: Optional[String] = macroPos.content.let(_.s)
+    val sourceContent: Optional[String] = macroPos.content
 
     val perPart: IndexedSeq[((String, Int, Int), Int -> Int)] =
       parts.stdlib.zip(parts2.stdlib).zip(partOrigins.stdlib).map: pair =>
         val ((origPart, parserPart), (srcStart, _)) = pair
-        val srcSkip = origPart.length - parserPart.length
+        val srcSkip = Primitive.length(origPart) - Primitive.length(parserPart)
         val effectiveStart = srcStart + srcSkip
 
         val mapping: Int -> Int = sourceContent.lay(identity[Int]): content =>
-          if effectiveStart > 0 && effectiveStart < content.length then
-            val upper = (effectiveStart + parserPart.length * 6 + 16).min(content.length)
-            val sourceText = content.substring(effectiveStart, upper).nn
+          if effectiveStart > 0 && effectiveStart < Primitive.length(content) then
+            val limit = effectiveStart + Primitive.length(parserPart) * 6 + 16
+            val upper = limit.min(Primitive.length(content))
+            val sourceText = Primitive.substring(content, effectiveStart, upper)
             Interpolation.buildMapping(sourceText, parserPart)
           else
             (i: Int) => i
@@ -171,16 +176,16 @@ object internal:
 
       while i < perPart.length do
         val ((parserPart, effectiveStart, _), mapping) = perPart(i)
-        val partLen = parserPart.length
+        val partLen = Primitive.length(parserPart)
 
         if parserOff < acc + partLen && effectiveStart > 0 then
           val inPart = parserOff - acc
-          val endIn = (inPart + len.max(1)).min(parserPart.length)
+          val endIn = (inPart + len.max(1)).min(Primitive.length(parserPart))
           val rawStart = (effectiveStart + mapping(inPart)).max(effectiveStart)
           val rawEnd = (effectiveStart + mapping(endIn)).max(rawStart + 1)
           return macroPos.span(rawStart, rawEnd)
 
-        acc += partLen + MarkerString.length
+        acc += partLen + Primitive.length(MarkerString)
         i += 1
 
       macroPos
@@ -195,14 +200,14 @@ object internal:
 
             // A fault found at the end of the text, such as a mapping which is never closed, is
             // marked at the last character: there is nothing after it to mark.
-            val off = pe.position.offset.or(0).min((source.length - 1).max(0))
+            val off = pe.position.offset.or(0).min((Primitive.length(source) - 1).max(0))
             val length = pe.position.length.or(0)
 
             // The mark says where the fault is, so the message does not: the parser's own line
             // and column are of the literal's text, not of the source, and say nothing here.
             halt(pe, pe.unlocated, translateOffset(off, length))
 
-      Yaml.Parser.parse(source.tt)
+      Yaml.Parser.parse(source)
 
     abortive:
 
@@ -231,7 +236,7 @@ object internal:
                 ( m"a value of ${Type[tpe].show} is not Encodable in Text",
                   term.underlying.position )
 
-          '{$encodable.encode($value).s}
+          '{$encodable.encode($value)}
 
       def encodeArraySpread(term: Term of Any): Term of (? <: Iterable[Yaml.Ast]) =
         term.absolve match
@@ -261,7 +266,7 @@ object internal:
               ' {
                   // Staged code: the spliced expression must produce a stdlib `Iterable`.
                   Universal.cast[Map[Text, Yaml]]($value).stdlib.iterator.map: (key, yaml) =>
-                    (key.s, Yaml.unseal(yaml))
+                    (key, Yaml.unseal(yaml))
 
                   . toList
                 }
@@ -277,7 +282,7 @@ object internal:
       def serializeString(s: String): Term of Yaml.Ast =
         if !hasMarker(s) then '{Yaml.Ast(${Term(s)})}
         else
-          val parts: scala.Array[String | Null] = s.split(MarkerString, -1).nn
+          val parts = Primitive.split(s, MarkerString, -1)
           var resultExpr: Term of String = Term(parts(0).nn)
           var i = 1
 
@@ -354,7 +359,7 @@ object internal:
             var k = 0
 
             all.each: pair =>
-              arr(k*2)     = Universal.cast[Any](Yaml.Ast.Str(pair(0).tt))
+              arr(k*2)     = Universal.cast[Any](Yaml.Ast.Str(pair(0)))
               arr(k*2 + 1) = Universal.cast[Any](pair(1))
               k += 1
 
@@ -387,7 +392,7 @@ object internal:
           if (arr.length & 1) == 0 then serializeObject(arr) else serializeArray(stripPad(arr))
 
         case other =>
-          halt(m"unexpected YAML AST node ${Universal.toString(other).tt}")
+          halt(m"unexpected YAML AST node ${Universal.toString(other)}")
 
       val ofAst: Term of Yaml.Ast = serialize(ast)
 
@@ -406,7 +411,7 @@ object internal:
 
       val ast: Yaml.Ast =
         given diagnostics: Diagnostics = Diagnostics.omit
-        Yaml.Parser.parse(source.tt)
+        Yaml.Parser.parse(source)
 
       var nextHole: Int = 0
       var types: List[Type] = Nil
@@ -464,7 +469,7 @@ object internal:
             else descendArray(array, stripPad(arr), scrutinee, accept)
 
           case other =>
-            halt(m"unexpected YAML AST node ${Universal.toString(other).tt}")
+            halt(m"unexpected YAML AST node ${Universal.toString(other)}")
 
       def descendArray
         ( array: Term of (? <: scala.Array[Any]),
@@ -541,10 +546,10 @@ object internal:
         case s: String =>
           var c = 0
           var idx = 0
-          val mlen = MarkerString.length
+          val mlen = Primitive.length(MarkerString)
 
-          while idx + mlen <= s.length do
-            if s.regionMatches(idx, MarkerString, 0, mlen) then
+          while idx + mlen <= Primitive.length(s) do
+            if Primitive.regionMatches(s, idx, MarkerString, 0, mlen) then
               c += 1
               idx += mlen
             else
@@ -670,7 +675,7 @@ object internal:
                     var m = 0
 
                     while m < keysBuf.length do
-                      arr(m*2)     = Universal.cast[Any](Yaml.Ast.Str(keysBuf(m).tt))
+                      arr(m*2)     = Universal.cast[Any](Yaml.Ast.Str(keysBuf(m)))
                       arr(m*2 + 1) = valsBuf(m)
                       m += 1
 

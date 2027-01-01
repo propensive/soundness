@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 2 1 0 0ec153e7d8b9ede91490a6a2371fbfde
++       val heading = Layout.Heading(Prim, 2, Prose.Textual("Dramatis Personae"))
+
+@ 0 1 0 104051ae29cf02b30ae126e6e7cf5cc8
++       val heading = Layout.Heading(Prim, 7, Prose.Textual("Dramatis Personae"))
+
+@ 0 2 0 1106ed00423d87be0fc53f6358a72235
++       val heading = Layout.Heading(Prim, 2, Prose.Textual("Dramatis Personae"))
++       val link = Prose.Link("https://example.com/cast", Unset, heading)

@@ -64,12 +64,12 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
     // `load` resolves its `Loadable` when the staged body is compiled, which sees none of this
     // file's imports, so each Honeycomb body imports the DOM it parses into.
 
-    val size1 = htmlText1.getBytes("UTF-8").nn.length*Byte
-    val size2 = htmlText2.getBytes("UTF-8").nn.length*Byte
-    val size3 = htmlText3.getBytes("UTF-8").nn.length*Byte
-    val size4 = htmlText4.getBytes("UTF-8").nn.length*Byte
-    val size5 = htmlText5.getBytes("UTF-8").nn.length*Byte
-    val size6 = htmlText6.getBytes("UTF-8").nn.length*Byte
+    val size1 = Primitive.getBytes(htmlText1, "UTF-8").length*Byte
+    val size2 = Primitive.getBytes(htmlText2, "UTF-8").length*Byte
+    val size3 = Primitive.getBytes(htmlText3, "UTF-8").length*Byte
+    val size4 = Primitive.getBytes(htmlText4, "UTF-8").length*Byte
+    val size5 = Primitive.getBytes(htmlText5, "UTF-8").length*Byte
+    val size6 = Primitive.getBytes(htmlText6, "UTF-8").length*Byte
 
     suite(m"Parse example 1 (small page)"):
       bench(m"Parse file with Honeycomb")
@@ -132,12 +132,12 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
       bench(m"Parse file with jsoup")(target = 1*Second, operationSize = size6):
         '{ org.jsoup.Jsoup.parse(honeycomb.Benchmarks.htmlText6).nn }
 
-  lazy val html1: Text = htmlExample1.trim
-  lazy val html2: Text = htmlExample2.trim
-  lazy val html3: Text = htmlExample3.trim
-  lazy val htmlText1: String = html1.s
-  lazy val htmlText2: String = html2.s
-  lazy val htmlText3: String = html3.s
+  lazy val html1: Text = Primitive.trim(htmlExample1)
+  lazy val html2: Text = Primitive.trim(htmlExample2)
+  lazy val html3: Text = Primitive.trim(htmlExample3)
+  lazy val htmlText1: String = html1
+  lazy val htmlText2: String = html2
+  lazy val htmlText3: String = html3
 
   // Example 4: 100 product cards — a typical "list of records" layout with a
   // small fixed structure repeated across all elements.
@@ -167,7 +167,7 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
     sb.append("</ul></main></body></html>")
     Universal.toString(sb)
 
-  lazy val html4: Text = htmlText4.tt
+  lazy val html4: Text = htmlText4
 
   // Example 5: a longer table with 500 rows; 6 cells per row, exercising the
   // table foster-parenting and per-cell tokenization paths.
@@ -204,7 +204,7 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
     sb.append("</tbody></table></body></html>")
     Universal.toString(sb)
 
-  lazy val html5: Text = htmlText5.tt
+  lazy val html5: Text = htmlText5
 
   // Example 6: a form of 100 rows, whose elements have six to ten attributes each.
   lazy val htmlText6: String =
@@ -225,11 +225,11 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
     sb.append("</form></body></html>")
     Universal.toString(sb)
 
-  lazy val html6: Text = htmlText6.tt
+  lazy val html6: Text = htmlText6
 
   // Example 1: a small, self-contained page — the "hello world" of HTML with
   // a title, a heading and a short paragraph.
-  val htmlExample1: Text = t"""<!doctype html>
+  val htmlExample1: Text = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -245,7 +245,7 @@ parser. It contains a single heading and one short paragraph.</p>
 
   // Example 2: a typical structured page with a nav, header, sidebar and
   // footer — broadly the shape of a marketing or documentation page.
-  val htmlExample2: Text = t"""<!doctype html>
+  val htmlExample2: Text = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -302,7 +302,7 @@ parser. It contains a single heading and one short paragraph.</p>
   // Example 3: a longer article with a richer mix of inline elements, lists,
   // blockquotes, code blocks and a small table. Exercises text and entity
   // handling across many small text nodes.
-  val htmlExample3: Text = t"""<!doctype html>
+  val htmlExample3: Text = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">

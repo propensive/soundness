@@ -1,0 +1,149 @@
+jiku 2 release
+
+@ 0 1 0 1a9bdcbbbc188cc81380fdfcd489236a
++     val colors = Map("sky" -> "blue", "grass" -> "green")
+
+@ 0 2 0 123ebc6e30b8f31402293e2a224a7bed
++       def name: Text = "assistant-tools"
++       def description: Text = "Utilities for the assistant"
+
+@ 0 1 0 185853b07828eaea1b10efe98223a665
++       def color(name: Text): Text = colors.at(name).or("unknown")
+
+@ 0 2 0 031c9d56f2bda0780b375a27f8626f79
++         def name: Text = "Pyrus"
++         def description: Text = "A simple server"
+
+@ 0 1 0 09556d69eb2ccec4056c4e90688aa046
++         def color(name: Text): Text = "purple"
+
+@ 0 1 0 1b29db89623cdd980dff4c7efd565a26
++       spec.tools().map(_.name)   // List("color")
+
+@ 0 1 0 04f2062e9a0f13991007dd3bdf6618c0
++         `TextInt(id:42)` for an integer and `TextInt(id:"abc")` for text. Needed because the
+
+@ 0 1 0 15a3366135fcf9e008bf77a2b0db945a
++         Mcp.CallTool(List(Mcp.TextContent("boom")), isError = true)
+
+@ 9 2 0 1b7b997f53f5cf36132ab59e73b37181
++           def name: Text = "Pyrus"
++           def description: Text = "A simple server"
+
+@ 0 1 0 1a665e4d3d5b8ae5076be13b00351e8d
++           def greet(name: Text, greeting: Optional[Text]): Text = t"${greeting.or("Hello")}, $name"
+
+@ 0 2 0 01e5cecccbfc082815e2d387d7b67cef
++         val interface = Mcp.Interface("session-1", Pyrus)
++         interface.`tools/call`("greet", t"""{"name": "Hamlet"}""".read[Json], Unset).structuredContent
+
+@ 0 2 0 03683e77bd1af7a51c0be5fd3d66a267
++           def name: Text = "deployer"
++           def description: Text = "Deploys the application"
+
+@ 0 1 0 1814028b61b63b3b122f11acd303ee72
++             client.elicit[Confirmation]("Deploy to production?")
+
+@ 9 2 0 064050774e956ec91fd16811a919616f
++           def name: Text = "Pyrus"
++           def description: Text = "A simple server"
+
+@ 0 1 0 0ce8e7b630757972037a50e342f7e339
++             t"${greeting.or("Hello")}, $name$punctuation"
+
+@ 0 1 0 0b827d74707f77b1038d5bf21665ab12
++         spec.tools().head.inputSchema   // required: List("name"); `greeting` and `punctuation` optional
+
+@ 8 2 0 128fcd09b89c5f14151f895e410bf7ce
++                 def name: Text = "library"
++                 def description: Text = "The Globe's library"
+
+@ 8 2 0 10b2b89012fe0faa16af112ce3a6c46c
++                 def name: Text = "library"
++                 def description: Text = "The Globe's library"
+
+@ 0 1 0 1a69ba6182d5180c18e3a78b8e2e5d30
++                 def byAuthor(author: Text): List[Text] = List("Hamlet")
+
+@ 8 2 0 1acb1347af613d230e18377e69e2d83f
++                 def name: Text = "library"
++                 def description: Text = "The Globe's library"
+
+@ 17 1 0 1c0016a8fc5a25a21a004d666a26042f
++                   List("Hamlet")
+
+@ 8 2 0 0bd39a10052b11b6080fbc023647c086
++                 def name: Text = "library"
++                 def description: Text = "The Globe's library"
+
+@ 17 1 0 1cb1cc98f533a39604bb2f1532bb518d
++                   List("Hamlet")
+
+@ 19 1 0 1f27a84772c4611b1d2d9113b24c3a21
++                 @resource("library://rules", mimeType = "text/markdown")
+
+@ 21 1 0 1154163ac815d49407d7d55ea961486c
++                 def rules: Text = "# Rules\n\nReturn books within three weeks."
+
+@ 8 2 0 1fdb31cc7cdd827d08e5e0ed1b093973
++                 def name: Text = "library"
++                 def description: Text = "The Globe's library"
+
+@ 17 1 0 1a80ce33ad9ebc33149368978e74ecb8
++                   List("Hamlet")
+
+@ 19 1 0 05430db6634900581f55edc133aa062c
++                 @resource("library://rules", mimeType = "text/markdown")
+
+@ 21 1 0 00dc9c43d87457110af174da5aa95335
++                 def rules: Text = "# Rules\n\nReturn books within three weeks."
+
+@ 0 2 0 0dfaaa72c0eac0661d0e93876065d8ed
++               case % /: "mcp" => Library.serve
++               case _           => Http.Response(Http.NotFound)("Not found")
+
+@ 0 1 0 02b309a8834413030e24f8d330e947f4
++       val block: Content.ContentBlock = Content.TextContent("Hello")
+
+@ 0 1 0 077ceb38517fbc6d1a9e19aa1bb01fcb
++           List(Content.TextContent("Hello"), Content.ResourceLink("readme", "docs://readme"))
+
+@ 0 1 0 01c4a8e2864400231f3ec7612f681aae
++           case Content.EmbeddedResource(_, _, _) => "an embedded resource"
+
+@ 0 2 0 10d5f651e764e72d135d48e7fd00d1ab
++       def name: Text = "greeter"
++       def description: Text = "Greets people"
+
+@ 0 2 0 0e86aaa9b31911e8080a3daf64316a2e
++       def name: Text = "runs"
++       def description: Text = "Lists runs"
+
+@ 0 2 0 15ec1d0678d03d1302ddb2d450bcc966
++       @about("Lists recent runs")
++       def runs(@about("only runs in this workspace") workspace: Optional[Text], limit: Int = 20)
+
+@ 0 2 0 13274db49b846e870b6cbd8418c537cc
++       def name: Text = "documentation"
++       def description: Text = "The project's documentation"
+
+@ 0 1 0 154cc31d607bc18f1513e41a0c727032
++       @resource("docs://readme", mimeType = "text/markdown")
+
+@ 0 1 0 1e89a5dbf4113f620343ea153e0ceec1
++       def readme: Text = "# Readme\n\nStart with `make build`."
+
+@ 0 2 0 010b04616d3457eb0f64d0cd15aaac09
++       def name: Text = "reviews"
++       def description: Text = "Review prompts"
+
+@ 0 2 0 17bf06adbc62068301083d564ca3401f
++       def name: Text = "app"
++       def description: Text = "An MCP app"
+
+@ 0 1 0 0d1fd477d100431d000ef2cd3a96872a
++       `Human(message:"hello")`.
+
+@ 0 2 0 0062aba746c0e9151b409094659cc238
++     val topic = "parser"
++     human"Please review the $topic."   // Discourse.Human("Please review the parser.")

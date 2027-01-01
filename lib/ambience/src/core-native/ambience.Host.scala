@@ -58,7 +58,7 @@ private[ambience] object Host:
 
     if libc.gethostname(buffer, NameSize.toCSize) != 0 then Unset else
       buffer(NameSize - 1) = 0.toByte
-      fromCString(buffer).tt
+      fromCString(buffer)
 
   // The load average of the last minute: the first of the three the kernel keeps, which
   // `getloadavg` answers as many of as it could.

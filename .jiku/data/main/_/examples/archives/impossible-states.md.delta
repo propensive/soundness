@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0570cd6ed1da36d1012390b90a3ed669
++       val scene = Tar.Entry(? / "act1" / "scene1.txt", "Illyria".in[Data])
+
+@ 0 1 0 0405ca82316a42821b790ad5a9ae9178
++       val scene = Tar.Entry(? / ".." / "etc" / "passwd", "Illyria".in[Data])
+
+@ 0 1 0 1b1a87e9728e0a9d1bbd716d7ad026bf
++       val scene = Tar.Entry(? / "act1/../../etc", "Illyria".in[Data])

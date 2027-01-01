@@ -1,0 +1,35 @@
+jiku 2 release
+
+@ 2 2 0 0645dbdbfe12e6d20ebca4a10cfc68db
++     val shelf = Shelf("top").store()
++     val box = Box("alpha").store()
+
+@ 0 1 0 171ebf761203b6521edc24b79cb72efa
++     shelf.lookup[Box].map(_())   // Set(Box("alpha"))
+
+@ 0 2 0 1da9089495cc2edc151ecd4a3c2ae195
++       val alpha: Ref of Box in db.type = Box("alpha").store()
++       val red = Pencil("red").store()
+
+@ 0 1 0 16a5a288d7f65593181b2583b5ae8f43
++         safely(Box("missing").reference())   // Unset
+
+@ 0 2 0 197a43bd844bb07d15da768332c4a48d
++     val box: Ref of Box in db.type = Box("alpha").store()
++     box()   // Box("alpha")
+
+@ 0 2 0 0362649bd360fb891e57ac9f004f1b16
++     Box("alpha").store()
++     Box("alpha").reference()
+
+@ 2 2 0 0fbc3020753cf01e17344b5e6a12a351
++     val shelf = Shelf("top").store()
++     val box = Box("alpha").store()
+
+@ 0 3 0 14bb3b23d9e625e61bb3d2718884d35f
++     val shelf = Shelf("top").store()
++     shelf.assign(Box("alpha").store())
++     shelf.lookup[Box].filter(_().name.starts("a"))
+
+@ 1 1 0 05a5323c7d1c942b01bbb756c8ca6f65
++     val box = Box("alpha").store()

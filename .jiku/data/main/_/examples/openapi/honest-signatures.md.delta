@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 130884eec99d035c1b8a2d70cc585136
++       given apiKey: ("api_key" is Credential to Text) = Credential("speak-friend")

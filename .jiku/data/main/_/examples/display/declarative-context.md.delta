@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 039f9a2db9749be1093c5580ff112cd2
++   highlight Affirmation("aye",.."nay")  any two words
+
+@ 0 1 0 09bdaede791545d6146cb300e78a7a78
++       given affirmation: Affirmation = Affirmation("aye", "nay")

@@ -44,7 +44,6 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
-import symbolism.*
 import vacuous.*
 
 object Flag:
@@ -82,8 +81,8 @@ object Flag:
   // is the help text, so it is shown as an inspected `Text`.
   given inspectable: [flag <: Flag] => flag is Inspectable = flag =>
     val names: List[Text] = flag.aliases.map(serialize(_))
-    val aliases: Text = t"[${names.join(t", ")}]"
-    val description = flag.description.lay(t"○")(_.inspect)
+    val aliases: Text = t"[${names.join(", ")}]"
+    val description = flag.description.lay("○")(_.inspect)
 
     val fields =
       t"aliases:$aliases ╱ repeatable:${flag.repeatable.inspect} ╱ " +
@@ -128,7 +127,7 @@ extends Topical derives Discernible:
 
   def matches(key: Argument): Boolean =
     val flag: Optional[Text | Char] =
-      if key().starts(t"--") then key().skip(2) else if key().starts(t"-")
+      if key().starts("--") then key().skip(2) else if key().starts("-")
       then key()(Sec) else Unset
 
     flag.let { flag => flag == name || aliases.has(flag) }.or(false)
@@ -245,8 +244,8 @@ extends Topical derives Discernible:
     // generic explanation, distinguishing an operand which was never given from one which
     // could not be interpreted.
     val bland =
-      if located.or(Nil).nil then t"a value is required but none was given"
-      else t"the value is not valid"
+      if located.or(Nil).nil then "a value is required but none was given"
+      else "the value is not valid"
 
     // The plain conditionals below (rather than `let`/`or` chains) are deliberate: an `or`
     // default which touches the `cli` would be a by-name closure capturing a capability, which

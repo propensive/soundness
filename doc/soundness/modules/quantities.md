@@ -368,7 +368,7 @@ the number readable:
 sealed trait Information extends Dimension
 sealed trait Bits[Power <: Nat] extends Units[Power, Information]
 val Bit: MetricUnit[Bits[1]] = MetricUnit(1.0)
-given bitDesignation: Designation[Bits[1]] = () => t"bit"
+given bitDesignation: Designation[Bits[1]] = () => "bit"
 
 given bitPrefixes: (Prefixes on Bits[1]) = Prefixes(List(Kilo, Mega, Giga, Tera))
 ```
@@ -417,7 +417,7 @@ frame
 
       val Flop: MetricUnit[Flops[1]] = MetricUnit(1)
 
-      given Designation[Flops[1]] = () => t"FLOPS"
+      given Designation[Flops[1]] = () => "FLOPS"
 
       Mega(Flop)*Second
 ##
@@ -602,9 +602,9 @@ val samples = List(1*Second, 2*Second, 3*Second)
 ```scala fuel
 run
 ##
-Out.println(samples.total.let(_.show).or(t"none"))
-Out.println(samples.mean.let(_.show).or(t"none"))
-Out.println(samples.std.let(_.show).or(t"none"))
+Out.println(samples.total.let(_.show).or("none"))
+Out.println(samples.mean.let(_.show).or("none"))
+Out.println(samples.std.let(_.show).or("none"))
 ```
 
 [Mathematics](mathematics.md#elements-that-are-not-numbers) builds vectors and matrices of

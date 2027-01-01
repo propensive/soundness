@@ -66,27 +66,27 @@ object internal:
     Optional(runtimeClass(this).getResourceAsStream("/gesticulate/media.types"))
     . lay(Set()): stream =>
         val registry: Text =
-          try String(stream.readAllBytes(), "UTF-8").tt finally stream.close()
+          try String(stream.readAllBytes(), "UTF-8") finally stream.close()
 
-        registry.cut(t"\n").map(_.cut(t"\t").head.trim.lower).filter(_ != t"").to[Set]
+        registry.cut("\n").map(_.cut("\t").head.trim.lower).filter(_ != "").to[Set]
 
   private val validGroups: Set[Text] =
     Set
-      ( t"application", t"audio", t"image", t"message", t"multipart",
-        t"text", t"video", t"font", t"example", t"model", t"haptics" )
+      ( "application", "audio", "image", "message", "multipart",
+        "text", "video", "font", "example", "model", "haptics" )
 
   private val specials: Set[Char] =
     Set('(', ')', '<', '>', '@', ',', ';', ':', '\\', '"', '/', '[', ']', '?', '=', '+')
 
   def validateLiteral(text: Text): Optional[Message] =
-    val parts: List[Text] = text.cut(t";").map(_.trim)
+    val parts: List[Text] = text.cut(";").map(_.trim)
 
     parts match
       case Nil          => m"empty media type"
       case basic :: _   => validateBasic(basic)
 
   private def validateBasic(basic: Text): Optional[Message] =
-    basic.cut(t"/").absolve match
+    basic.cut("/").absolve match
       case List(group, subtype) =>
         val groupLower = group.lower
 
@@ -100,7 +100,7 @@ object internal:
     // The full subtype may be a `main+suffix` (e.g. `svg+xml`); the
     // character check applies to each segment individually since `+`
     // is itself a separator, not a body character.
-    val segments: List[Text] = subtype.cut(t"+")
+    val segments: List[Text] = subtype.cut("+")
 
     // `or` is by-name, so the scan stops at the first segment with an offending character.
     val badChar: Optional[Char] = segments.fuse(Unset: Optional[Char]):
@@ -114,8 +114,8 @@ object internal:
         val main: Text = segments.absolve match
           case segment :: _ => segment
         val isStandard =
-          !main.starts(t"vnd.") && !main.starts(t"prs.") &&
-            !main.starts(t"x.") && !main.starts(t"x-")
+          !main.starts("vnd.") && !main.starts("prs.") &&
+            !main.starts("x.") && !main.starts("x-")
 
         if !isStandard then Unset
         else
@@ -140,7 +140,7 @@ object internal:
     // annotation, which is passed through before the constant is read.
     def literal(tpe: Type): Text = tpe.dealias match
       case Type.Annotated(underlying)   => literal(underlying)
-      case Type.Constant(value: String) => value.tt
+      case Type.Constant(value: String) => value
       case _                            => halt(m"the media type must be a string literal")
 
     literal(Type[label])
@@ -157,8 +157,8 @@ object internal:
     val floor: Text = Type[floor].symbol.lay(Type[floor].show)(_.name)
 
     val content: Text =
-      if Type[access].symbol.lay(false)(_.name == t"Probe") then t"a stream"
-      else t"random-access content"
+      if Type[access].symbol.lay(false)(_.name == "Probe") then "a stream"
+      else "random-access content"
 
     halt:
       m"""
@@ -185,13 +185,13 @@ object internal:
     val raw: String = parts.absolve match
       case part :: _ => part
 
-    internal.validateLiteral(raw.tt).let(halt(_))
+    internal.validateLiteral(raw).let(halt(_))
 
     // `validateLiteral` checks the group, the subtype and the registry; the suffixes and the
     // parameters are checked only by the parser, so a literal it would reject halts here too.
     recover:
       case error: MediaType.Error => halt(error)
 
-    . protect(Media.parse(raw.tt))
+    . protect(Media.parse(raw))
 
-    '{Media.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
+    '{Media.unsafeParse(${Term(raw)})(using Unsafe)}

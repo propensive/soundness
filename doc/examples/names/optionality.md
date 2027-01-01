@@ -31,8 +31,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(tag(t"release").show)
-Out.println(tag(t"v1.0").show)
+Out.println(tag("release").show)
+Out.println(tag("v1.0").show)
 ```
 
 [Validating at runtime](../../soundness/modules/names.md#validating-at-runtime) shows the error

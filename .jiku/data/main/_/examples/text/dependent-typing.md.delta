@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1829c3b0d810f29b10c60ec1d83112d8
++       val closeness: Int = "Rosalind".proximity("Rosaline")
+
+@ 0 1 0 10c99c2156d038a0166ce2611d916f5f
++       val closeness: Double = "Rosalind".proximity("Rosaline")

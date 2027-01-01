@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 2 1 0 0f470653444ef67b003122eb7d8d95ad
++       val answer: Text = ""
+
+@ 0 1 0 1c566ab71974975f001981dbae6ca6c9
++   highlight puncture("")  empty text becomes Unset
+
+@ 0 3 0 011b4ef49e960f2c12f468b4bd16e09c
++       val answer: Text = ""
++       val name: Optional[Text] = answer.puncture("")
++       val greeting: Text = t"Good morrow, ${name.or("stranger")}"

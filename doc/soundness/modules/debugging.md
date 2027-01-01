@@ -101,11 +101,11 @@ the handler returns:
 
 ```scala
 def watch()(using Debug): Unit =
-  debug.breakpoint(t"Main.scala", Ordinal.uniary(42)): stop ?=>
+  debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
     stop.variables().each: variable =>
       Out.println(t"${variable.name}: ${variable.erased}")
 
-  debug.breakpoint(t"com.example.Ledger", t"deposit"): stop ?=>
+  debug.breakpoint("com.example.Ledger", "deposit"): stop ?=>
     stop.remain()
 ```
 

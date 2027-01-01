@@ -83,36 +83,36 @@ object Unicode:
       case _                                              => Unassigned
 
   enum Category(val abbreviation: Text) derives Discernible:
-    case Unassigned           extends Category("Cn".tt)
-    case UppercaseLetter      extends Category("Lu".tt)
-    case LowercaseLetter      extends Category("Ll".tt)
-    case TitlecaseLetter      extends Category("Lt".tt)
-    case ModifierLetter       extends Category("Lm".tt)
-    case OtherLetter          extends Category("Lo".tt)
-    case NonspacingMark       extends Category("Mn".tt)
-    case SpacingMark          extends Category("Mc".tt)
-    case EnclosingMark        extends Category("Me".tt)
-    case DecimalNumber        extends Category("Nd".tt)
-    case LetterNumber         extends Category("Nl".tt)
-    case OtherNumber          extends Category("No".tt)
-    case ConnectorPunctuation extends Category("Pc".tt)
-    case DashPunctuation      extends Category("Pd".tt)
-    case OpenPunctuation      extends Category("Ps".tt)
-    case ClosePunctuation     extends Category("Pe".tt)
-    case InitialPunctuation   extends Category("Pi".tt)
-    case FinalPunctuation     extends Category("Pf".tt)
-    case OtherPunctuation     extends Category("Po".tt)
-    case MathSymbol           extends Category("Sm".tt)
-    case CurrencySymbol       extends Category("Sc".tt)
-    case ModifierSymbol       extends Category("Sk".tt)
-    case OtherSymbol          extends Category("So".tt)
-    case SpaceSeparator       extends Category("Zs".tt)
-    case LineSeparator        extends Category("Zl".tt)
-    case ParagraphSeparator   extends Category("Zp".tt)
-    case Control              extends Category("Cc".tt)
-    case Format               extends Category("Cf".tt)
-    case Surrogate            extends Category("Cs".tt)
-    case PrivateUse           extends Category("Co".tt)
+    case Unassigned           extends Category("Cn")
+    case UppercaseLetter      extends Category("Lu")
+    case LowercaseLetter      extends Category("Ll")
+    case TitlecaseLetter      extends Category("Lt")
+    case ModifierLetter       extends Category("Lm")
+    case OtherLetter          extends Category("Lo")
+    case NonspacingMark       extends Category("Mn")
+    case SpacingMark          extends Category("Mc")
+    case EnclosingMark        extends Category("Me")
+    case DecimalNumber        extends Category("Nd")
+    case LetterNumber         extends Category("Nl")
+    case OtherNumber          extends Category("No")
+    case ConnectorPunctuation extends Category("Pc")
+    case DashPunctuation      extends Category("Pd")
+    case OpenPunctuation      extends Category("Ps")
+    case ClosePunctuation     extends Category("Pe")
+    case InitialPunctuation   extends Category("Pi")
+    case FinalPunctuation     extends Category("Pf")
+    case OtherPunctuation     extends Category("Po")
+    case MathSymbol           extends Category("Sm")
+    case CurrencySymbol       extends Category("Sc")
+    case ModifierSymbol       extends Category("Sk")
+    case OtherSymbol          extends Category("So")
+    case SpaceSeparator       extends Category("Zs")
+    case LineSeparator        extends Category("Zl")
+    case ParagraphSeparator   extends Category("Zp")
+    case Control              extends Category("Cc")
+    case Format               extends Category("Cf")
+    case Surrogate            extends Category("Cs")
+    case PrivateUse           extends Category("Co")
 
     // The cases are grouped by the first letter of their abbreviations, so each major class is
     // a range of ordinals.
@@ -131,17 +131,16 @@ object Unicode:
   private val smallCapsAlphabet: String = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ"
 
   def smallCaps(text: Text): Text =
-    text.s.map:
-      case char if char >= 'a' && char <= 'z' => smallCapsAlphabet.charAt(char - 'a')
+    text.stdlib.map:
+      case char if char >= 'a' && char <= 'z' => Primitive.charAt(smallCapsAlphabet, char - 'a')
       case char                               => char
 
-    . tt
 
   object EaWidth:
     def unapply(code: Text): Option[EaWidth] =
       // Explicit match rather than `only {…}.option`: `only` takes a partial function,
       // which is capture-tracked under capture checking.
-      code.s match
+      code match
         case "N"  => Some(Neutral)
         case "W"  => Some(Wide)
         case "A"  => Some(Ambiguous)
@@ -181,28 +180,31 @@ object Unicode:
   lazy val unicodeData: Map[Text, Char | Text] =
     val in: ji.InputStream =
       Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/UnicodeData.txt"))
-      . or(remoteUnicodeData("UNIDATA/UnicodeData.txt".tt))
+      . or(remoteUnicodeData("UNIDATA/UnicodeData.txt"))
       . or(panic(m"could not find hieroglyph/UnicodeData.txt on the classpath"))
 
     val entries =
       Iterator.from(scala.io.Source.fromInputStream(in).getLines())
-      . map(_.split(";").nn.iterator.to(List))
+      . map(Primitive.split(_, ";").iterator.to(List))
       . sweep:
-          case hex :: name :: _ if !name.nn.startsWith("<") =>
+          case hex :: name :: _ if !Primitive.startsWith(name.nn, "<") =>
             val hexInt = Integer.parseInt(hex, 16)
 
             val value: Char | Text =
               if hexInt < 65536 then hexInt.toChar
-              else new String(java.lang.Character.toChars(hexInt)).tt
+              else new String(java.lang.Character.toChars(hexInt))
 
-            (name.nn.tt, value)
+            (name.nn, value)
 
     Map.build[Text, Char | Text]: names =>
       entries.each: entry => names(entry(0)) = entry(1)
 
   lazy val unicodeNames: Map[Char | Text, Text] =
     unicodeData.remap: (key, value) =>
-      value -> key.s.split(" ").nn.iterator.map(_.nn.toLowerCase.nn.capitalize).mkString(" ").tt
+      val words = Primitive.split(key, " ").iterator.map: word =>
+        Primitive.toLowerCase(word.nn).stdlib.capitalize
+
+      value -> words.mkString(" ")
 
   lazy val eastAsianWidths: TreeMap[CharRange, EaWidth] =
     // A `TreeMap` orders its keys with a stdlib `Ordering`, so the `Comparable` is adapted here
@@ -237,7 +239,7 @@ object Unicode:
 
     val in: ji.InputStream =
       Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/EastAsianWidth.txt"))
-      . or(remoteUnicodeData("UNIDATA/EastAsianWidth.txt".tt))
+      . or(remoteUnicodeData("UNIDATA/EastAsianWidth.txt"))
       . or(panic(m"could not find hieroglyph/EastAsianWidth.txt on the classpath"))
 
     val stream = scala.io.Source.fromInputStream(in).getLines().map(Text(_)).to(Chain)

@@ -31,14 +31,14 @@ detail
     import socketBackends.javaBaseSockets
     import logging.silentLogging
 
-    val keyText: Text = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…"
+    val keyText: Text = "-----BEGIN OPENSSH PRIVATE KEY-----\n…"
     val key = keyText.read[PrivateKey[Ed25519] in Pem]
-    given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+    given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
-    val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+    val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
 
     endpoint.session: ssh ?=>
-      val result = ssh.exec(t"uname -a")
+      val result = ssh.exec("uname -a")
       result.stdout.read[Text]
       result.status   // 0
     ```
@@ -53,33 +53,33 @@ detail
     frame
       label The transport: identification and key exchange over a connected duplex
       code
-          Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+          Endpoint("example.com", Port[Tcp](22)).duplex: duplex =>
             val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
             transport.connect()
-            transport.negotiated   // Ssh.Transport.Negotiated(t"curve25519-sha256", t"ssh-ed25519", t"chacha20-poly1305@openssh.com")
+            transport.negotiated   // Ssh.Transport.Negotiated("curve25519-sha256", "ssh-ed25519", "chacha20-poly1305@openssh.com")
     frame
       label Authentication: the first signer the server accepts wins
       code
-          Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+          Endpoint("example.com", Port[Tcp](22)).duplex: duplex =>
             val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
             transport.connect()
-            transport.authenticate(t"hamlet", List(Ssh.Signer(key)))
+            transport.authenticate("hamlet", List(Ssh.Signer(key)))
     frame
       label A session over the authenticated transport runs a command
       code
-          Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+          Endpoint("example.com", Port[Tcp](22)).duplex: duplex =>
             val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
             transport.connect()
-            transport.authenticate(t"hamlet", List(Ssh.Signer(key)))
+            transport.authenticate("hamlet", List(Ssh.Signer(key)))
             val session = Ssh.Session(transport)
-            val result = session.exec(t"uname -a")
+            val result = session.exec("uname -a")
             session.close()
             result.stdout.read[Text]
     frame
       label An endpoint's session does all of it, and closes the connection afterwards
       code
-          Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key))).session: ssh ?=>
-            ssh.exec(t"uname -a").stdout.read[Text]
+          Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key))).session: ssh ?=>
+            ssh.exec("uname -a").stdout.read[Text]
     ##
     ```
 
@@ -135,13 +135,13 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
       import logging.silentLogging
 
       given Ssh.HostKeys = Ssh.HostKeys.insecurelyAcceptAll
-      given Ssh.Algorithms = Ssh.Algorithms(cipher = List(t"aes256-gcm@openssh.com"))
+      given Ssh.Algorithms = Ssh.Algorithms(cipher = List("aes256-gcm@openssh.com"))
 
-      Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+      Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
         val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
         transport.connect()
-        transport.service(t"ssh-userauth")
-        transport.negotiated.let(_.cipher)   // t"aes256-gcm@openssh.com"
+        transport.service("ssh-userauth")
+        transport.negotiated.let(_.cipher)   // "aes256-gcm@openssh.com"
       ```
 
       From the `soundness` umbrella, the library's classes are members of `Ssh` —
@@ -198,7 +198,7 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
 
         val writer = Wire.Writer()
         writer.byte(Ssh.Message.ServiceRequest)
-        writer.text(t"ssh-userauth")
+        writer.text("ssh-userauth")
         writer.data
         ```
     entry .Disconnect   `SSH_MSG_DISCONNECT`, 1
@@ -251,9 +251,9 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
         import soundness.*
 
         val fips = Ssh.Algorithms
-          ( kex = List(t"ecdh-sha2-nistp256"),
-            hostKey = List(t"ecdsa-sha2-nistp256", t"rsa-sha2-256"),
-            cipher = List(t"aes256-gcm@openssh.com", t"aes128-gcm@openssh.com") )
+          ( kex = List("ecdh-sha2-nistp256"),
+            hostKey = List("ecdsa-sha2-nistp256", "rsa-sha2-256"),
+            cipher = List("aes256-gcm@openssh.com", "aes128-gcm@openssh.com") )
         ```
 
         The fields: `kex`, the key-exchange methods (`curve25519-sha256`,
@@ -263,7 +263,7 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
         `aes256-gcm@openssh.com`, `aes128-gcm@openssh.com`); `mac` (`hmac-sha2-256`), which the
         AEAD ciphers never use but the protocol requires to be named; and `compression`
         (`none`). A name not in these defaults is sent to the server as written but not
-        implemented by the transport, so `Ssh.Algorithms(cipher = List(t"none"))` is refused
+        implemented by the transport, so `Ssh.Algorithms(cipher = List("none"))` is refused
         by every server rather than agreed.
     entry .default   the given which offers the default lists: Curve25519, Ed25519 and ChaCha20-Poly1305 first
         In implicit scope through the companion, so a `Transport` needs no import to use
@@ -298,7 +298,7 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
         import soundness.*
         import providers.javaBaseProvider
 
-        val known = KnownHosts(t"github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl")
+        val known = KnownHosts("github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl")
 
         val strict: Ssh.HostKeys = Ssh.HostKeys.knownHosts(using known, summon)
         val lenient: Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(known)
@@ -338,7 +338,7 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
         import errorDiagnostics.stackTracesDiagnostics
         import socketBackends.javaBaseSockets
 
-        given Ssh.Credentials = Ssh.Credentials.agent(t"/tmp/ssh-agent.sock")
+        given Ssh.Credentials = Ssh.Credentials.agent("/tmp/ssh-agent.sock")
         ```
 
         `Ssh.Credentials(signers*)` offers the same signers to every host and has no opinion
@@ -374,13 +374,13 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
         import socketBackends.javaBaseSockets
         import logging.silentLogging
 
-        given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
-        val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-        val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+        given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+        val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
+        val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
 
         endpoint.session: ssh ?=>
-          ssh.exec(t"echo one").stdout.read[Text]   // t"one\n"
-          ssh.exec(t"echo two").stdout.read[Text]   // t"two\n"
+          ssh.exec("echo one").stdout.read[Text]   // "one\n"
+          ssh.exec("echo two").stdout.read[Text]   // "two\n"
         ```
 
         The session needs `Online`, a `Socket.Backend`, an `Every[Socket.Option.Tcp]`, an
@@ -414,9 +414,9 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
         import soundness.*
         import errorDiagnostics.stackTracesDiagnostics, strategies.throwUnsafely
 
-        val config = SshConfig(t"Host work\n  HostName git.example.com\n  User hamlet\n  Port 2222")
-        Ssh.Endpoint(host"work", Ssh.defaultPort, t"me", Nil).resolved(config)
-        // Ssh.Endpoint(host"git.example.com", Port[Tcp](2222), t"hamlet", Nil)
+        val config = SshConfig("Host work\n  HostName git.example.com\n  User hamlet\n  Port 2222")
+        Ssh.Endpoint(host"work", Ssh.defaultPort, "me", Nil).resolved(config)
+        // Ssh.Endpoint(host"git.example.com", Port[Tcp](2222), "hamlet", Nil)
         ```
   entry .EndpointSessional   the `Sessional` instance behind `Ssh.Endpoint#session`
     detail
@@ -435,8 +435,8 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
         import soundness.*
         import errorDiagnostics.stackTracesDiagnostics
 
-        val error = Ssh.Error(Ssh.Error.Reason.NoCommonAlgorithm(t"cipher"))
-        error.reason   // Ssh.Error.Reason.NoCommonAlgorithm(t"cipher")
+        val error = Ssh.Error(Ssh.Error.Reason.NoCommonAlgorithm("cipher"))
+        error.reason   // Ssh.Error.Reason.NoCommonAlgorithm("cipher")
         ```
     entry .communicable   renders each `Reason` as its message
     entry .Reason   the ways a connection fails, each with its number and message
@@ -484,14 +484,14 @@ entry .Transport   the SSH transport layer over a connected `Duplex`: key exchan
       import socketBackends.javaBaseSockets
       import logging.silentLogging
 
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
-      Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+      Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
         val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
         transport.connect()
-        transport.serverVersion   // t"SSH-2.0-babeld-…"
-        transport.service(t"ssh-userauth")
-        transport.negotiated      // Ssh.Transport.Negotiated(t"curve25519-sha256", t"ssh-ed25519", t"chacha20-poly1305@openssh.com")
+        transport.serverVersion   // "SSH-2.0-babeld-…"
+        transport.service("ssh-userauth")
+        transport.negotiated      // Ssh.Transport.Negotiated("curve25519-sha256", "ssh-ed25519", "chacha20-poly1305@openssh.com")
         transport.disconnect()
       ```
 
@@ -521,7 +521,7 @@ entry .Transport   the SSH transport layer over a connected `Duplex`: key exchan
         ```scala
         import soundness.*
 
-        Ssh.Transport.Negotiated(t"curve25519-sha256", t"ssh-ed25519", t"chacha20-poly1305@openssh.com")
+        Ssh.Transport.Negotiated("curve25519-sha256", "ssh-ed25519", "chacha20-poly1305@openssh.com")
         ```
     entry #kex   the key-exchange method agreed: `curve25519-sha256`, `curve25519-sha256@libssh.org` or `ecdh-sha2-nistp256`
     entry #hostKey   the host-key algorithm agreed: `ssh-ed25519`, `ecdsa-sha2-nistp256`, `rsa-sha2-512` or `rsa-sha2-256`
@@ -585,14 +585,14 @@ entry .Transport   the SSH transport layer over a connected `Duplex`: key exchan
       import socketBackends.javaBaseSockets
       import logging.silentLogging
 
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
-      val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val agent = Ssh.Agent(t"/tmp/ssh-agent.sock")
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+      val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
+      val agent = Ssh.Agent("/tmp/ssh-agent.sock")
 
-      Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+      Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
         val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
         transport.connect()
-        transport.authenticate(t"git", Ssh.Signer(key) :: agent.identities())
+        transport.authenticate("git", Ssh.Signer(key) :: agent.identities())
       ```
   entry #disconnect   ends the connection politely with `SSH_MSG_DISCONNECT` (by application), and closes the duplex
       RFC 4253 §11.1. `Session#close` calls this, and an `Ssh.Endpoint`'s session does so
@@ -619,19 +619,19 @@ entry .Session   an authenticated connection which runs commands on the server
       import socketBackends.javaBaseSockets
       import logging.silentLogging
 
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
-      val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+      val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
+      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
 
       endpoint.session: ssh ?=>
-        val upper = ssh.exec(t"tr a-z A-Z", t"whisper".bytestream)
-        upper.stdout.read[Text]   // t"WHISPER"
+        val upper = ssh.exec("tr a-z A-Z", "whisper".bytestream)
+        upper.stdout.read[Text]   // "WHISPER"
 
-        val failed = ssh.exec(t"exit 3")
+        val failed = ssh.exec("exit 3")
         failed.status             // 3
 
         ssh.channel: channel =>
-          channel.exec(t"seq 1 200000")
+          channel.exec("seq 1 200000")
           channel.eof()
           channel.stdout().to[List].length   // more than one chunk
           channel.exitStatus                 // 0
@@ -661,7 +661,7 @@ entry .Session   an authenticated connection which runs commands on the server
   entry #exec   runs a command with the given standard input and environment, and collects its output and status
       `ssh.exec(command, input = Data(), environment = Nil)` opens a channel, sets each
       environment variable (which the server applies only if its `AcceptEnv` allows the
-      name, saying nothing either way), starts the command (`RequestRefused(t"exec")` if the
+      name, saying nothing either way), starts the command (`RequestRefused("exec")` if the
       server will not), writes the input, closes the input, reads both output streams to
       the end, and closes the channel. The command may be a `Text` the remote shell
       interprets, or a guillotine `Command` from `sh"…"`, whose arguments are quoted one by
@@ -680,14 +680,14 @@ entry .Session   an authenticated connection which runs commands on the server
       import socketBackends.javaBaseSockets
       import logging.silentLogging
 
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
-      val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
-      val branch = t"feature/one two"
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+      val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
+      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
+      val branch = "feature/one two"
 
       endpoint.session: ssh ?=>
         ssh.exec(sh"git log -1 --format=%s $branch").stdout.read[Text]
-        ssh.exec(t"echo $$GREETING", Data(), List((t"GREETING", t"hello"))).stdout.read[Text]
+        ssh.exec(t"echo $$GREETING", Data(), List(("GREETING", "hello"))).stdout.read[Text]
       ```
 
       Megabytes pass in each direction, across the window adjustments of flow control; the
@@ -723,15 +723,15 @@ entry .Channel   a session channel: a remote process, its standard streams, its 
       import socketBackends.javaBaseSockets
       import logging.silentLogging
 
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
-      val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+      val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
+      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
 
       endpoint.session: ssh ?=>
         ssh.channel: channel =>
-          channel.env(t"LANG", t"C")
-          channel.exec(t"sort")
-          channel.write(t"pear\napple\n".bytestream)
+          channel.env("LANG", "C")
+          channel.exec("sort")
+          channel.write("pear\napple\n".bytestream)
           channel.eof()
           channel.stdout().to[List]   // the sorted lines, in chunks
           channel.exitStatus          // 0
@@ -778,13 +778,13 @@ entry .Channel   a session channel: a remote process, its standard streams, its 
       import socketBackends.javaBaseSockets
       import logging.silentLogging
 
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
-      val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+      val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
+      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
 
       endpoint.session: ssh ?=>
         ssh.channel: channel =>
-          channel.request(t"nonsense", true)(_ => ())   // false
+          channel.request("nonsense", true)(_ => ())   // false
       ```
   entry #env   sets an environment variable for the process, which the server applies only if its `AcceptEnv` allows
       An `env` request without a reply, so the server says nothing either way: a variable
@@ -792,7 +792,7 @@ entry .Channel   a session channel: a remote process, its standard streams, its 
   entry #exec   starts a command, which the server must accept
       An `exec` request with a reply: a `Text` is run as written by the user's shell, and a
       guillotine `Command` is quoted argument by argument (`Invocable`). Raises `Ssh.Error`
-      with `RequestRefused(t"exec")` if the server declines, which an `sshd` with
+      with `RequestRefused("exec")` if the server declines, which an `sshd` with
       `ForceCommand` or a restricted key does.
   entry #write   writes to the process's standard input, waiting for window when there is none
       Sent in packets no larger than the server's window and maximum packet size, pumping
@@ -838,9 +838,9 @@ entry .Signer   a proof of identity: a loaded private key, or a key an `ssh-agen
       import cloaks.heapCloak
       import alphabets.base64Standard
 
-      val keyText: Text = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…"
+      val keyText: Text = "-----BEGIN OPENSSH PRIVATE KEY-----\n…"
       val signer = Ssh.Signer(keyText.read[PrivateKey[Ed25519] in Pem])
-      signer.algorithm                 // t"ssh-ed25519"
+      signer.algorithm                 // "ssh-ed25519"
       signer.blob.serialize[Base64]    // the second field of the key's .pub line
       ```
   refer susurration.Identity
@@ -895,8 +895,8 @@ entry .Agent   an `ssh-agent` client: lists the keys the agent holds, and signs 
       import errorDiagnostics.stackTracesDiagnostics
       import socketBackends.javaBaseSockets
 
-      val signers: List[Ssh.Signer] = Ssh.Agent(t"/tmp/ssh-agent.sock").identities()
-      signers.map(_.algorithm)   // List(t"ssh-ed25519", t"ecdsa-sha2-nistp256")
+      val signers: List[Ssh.Signer] = Ssh.Agent("/tmp/ssh-agent.sock").identities()
+      signers.map(_.algorithm)   // List("ssh-ed25519", "ecdsa-sha2-nistp256")
       ```
 
       An agent that cannot be reached, does not list its keys, closes the connection or
@@ -922,7 +922,7 @@ entry .Invocable   how a value becomes the command line an SSH server's shell ru
       import soundness.*
 
       val argument = t"two words, a 'quote' and a $$sign"
-      summon[Text is Ssh.Invocable].line(t"printf %s hello")
+      summon[Text is Ssh.Invocable].line("printf %s hello")
       sh"printf %s $argument".escape   // what the server's shell receives, one argument intact
       ```
 
@@ -960,8 +960,8 @@ entry .KnownHosts   OpenSSH's `known_hosts` file: the key each host has presente
         @revoked old.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS
         """)
 
-      val github = t"AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl".deserialize[Base64]
-      val other = t"AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
+      val github = "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl".deserialize[Base64]
+      val other = "AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
 
       hosts.verify(host"github.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, github)        // KnownHosts.Verdict.Known
       hosts.verify(host"GH", Ssh.defaultPort, Ssh.KeyType.Ed25519, github)                // KnownHosts.Verdict.Known
@@ -1016,7 +1016,7 @@ entry .KnownHosts   OpenSSH's `known_hosts` file: the key each host has presente
       base64 follow, and anything after is the comment. A hashed host with a salt or hash
       that does not decode is `Unset`.
   entry .glob   a shell-style glob with `*` and `?`, matched case-insensitively as OpenSSH matches hostnames
-      `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")` is `true`. The same matcher
+      `KnownHosts.glob("*.example.com", "Git.Example.COM")` is `true`. The same matcher
       serves `SshConfig`'s `Host` patterns.
   entry .line   a `known_hosts` line for a host and its key, as `ssh-keyscan` writes it
       `KnownHosts.line(host, port, keyType, key)`: the host bare for port 22 and
@@ -1027,9 +1027,9 @@ entry .KnownHosts   OpenSSH's `known_hosts` file: the key each host has presente
       import alphabets.base64Standard
       import strategies.throwUnsafely
 
-      val key = t"AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
+      val key = "AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
       KnownHosts.line(host"example.com", Port[Tcp](2222), Ssh.KeyType.Ed25519, key)
-      // t"[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"
+      // "[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"
       ```
   entry #entries   the file's entries, in file order
   entry #lookup   the entries naming a host and port (22 by default), revoked or not, in file order
@@ -1071,12 +1071,12 @@ entry .SshConfig   the part of `~/.ssh/config` a client needs to reach a host as
           HostName %h.lan
         """)
 
-      config.resolve(t"work")
-      // SshConfig.Resolution(t"git.example.com", t"hamlet", Port[Tcp](2222), List(t"~/.ssh/id_work", t"~/.ssh/id_ed25519"))
-      config.resolve(t"dev.example.com").user   // t"horatio"
-      config.resolve(t"git.example.com").user   // t"ophelia": the negation excludes it from the second block
-      config.resolve(t"other").hostName         // t"other.lan"
-      SshConfig(t"").resolve(t"example.com")    // SshConfig.Resolution(t"example.com", Unset, Ssh.defaultPort, Nil)
+      config.resolve("work")
+      // SshConfig.Resolution("git.example.com", "hamlet", Port[Tcp](2222), List("~/.ssh/id_work", "~/.ssh/id_ed25519"))
+      config.resolve("dev.example.com").user   // "horatio"
+      config.resolve("git.example.com").user   // "ophelia": the negation excludes it from the second block
+      config.resolve("other").hostName         // "other.lan"
+      SshConfig("").resolve("example.com")    // SshConfig.Resolution("example.com", Unset, Ssh.defaultPort, Nil)
       ```
 
       `Match` blocks, `Include` and every other keyword are not interpreted: a `Match`
@@ -1106,7 +1106,7 @@ entry .SshConfig   the part of `~/.ssh/config` a client needs to reach a host as
       nothing matches, so its contents are ignored.
   entry #blocks   the `Host` blocks, in file order, beginning with the implicit `*` block for settings before any `Host`
   entry #values   every value of a keyword for a host, in the order obtained
-      `config.values(t"work", t"IdentityFile")`: the keyword is matched case-insensitively,
+      `config.values("work", "IdentityFile")`: the keyword is matched case-insensitively,
       across every block whose patterns match the host, in file order. The first is what
       `#resolve` takes for `HostName`, `User` and `Port`; all of them for `IdentityFile`.
   entry #resolve   the hostname, user, port and identity files for a host
@@ -1130,14 +1130,14 @@ entry .Wire   the SSH wire encoding of RFC 4251 §5: a `Reader` and a `Writer` o
 
       val writer = Wire.Writer()
       writer.byte(Ssh.Message.ServiceRequest)
-      writer.text(t"ssh-userauth")
-      writer.names(List(t"curve25519-sha256", t"ecdh-sha2-nistp256"))
+      writer.text("ssh-userauth")
+      writer.names(List("curve25519-sha256", "ecdh-sha2-nistp256"))
       writer.mpint(BigInt("123456789012345678901234567890"))
 
       val reader = Wire.Reader(writer.data)
       reader.byte()      // 5
-      reader.text()      // t"ssh-userauth"
-      reader.names()     // List(t"curve25519-sha256", t"ecdh-sha2-nistp256")
+      reader.text()      // "ssh-userauth"
+      reader.names()     // List("curve25519-sha256", "ecdh-sha2-nistp256")
       reader.mpint()     // BigInt("123456789012345678901234567890")
       reader.end()
       ```
@@ -1230,7 +1230,7 @@ entry .Wire   the SSH wire encoding of RFC 4251 §5: a `Reader` and a `Writer` o
         writer.mpint(BigInt("9a378f9b2e332a7", 16))
         writer.mpint(BigInt(0x80))
         writer.mpint(BigInt(-0x1234))
-        writer.data.serialize[Hex]   // t"0000000809A378F9B2E332A7" + t"000000020080" + t"00000002EDCC"
+        writer.data.serialize[Hex]   // "0000000809A378F9B2E332A7" + "000000020080" + "00000002EDCC"
         ```
     entry #length   the bytes written so far
     entry #byte   one byte

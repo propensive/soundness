@@ -9,20 +9,20 @@ frame
   label A search treated as a position
   errors show
   code
-      val line = t"To be, or not to be"
-      val comma: Ordinal = line.offsetOf(t",")
+      val line = "To be, or not to be"
+      val comma: Ordinal = line.offsetOf(",")
 frame
   label A search which may find nothing
   highlight Optional[Ordinal]  a position, or nothing
   code
-      val line = t"To be, or not to be"
-      val comma: Optional[Ordinal] = line.offsetOf(t",")
+      val line = "To be, or not to be"
+      val comma: Optional[Ordinal] = line.offsetOf(",")
 frame
   label What absence means, decided
   highlight .or(line)  the whole line, if there is no comma
   code
-      val line = t"To be, or not to be"
-      val comma: Optional[Ordinal] = line.offsetOf(t",")
+      val line = "To be, or not to be"
+      val comma: Optional[Ordinal] = line.offsetOf(",")
       val clause = comma.let { end => line.segment(Prim thru end) }.or(line)
 ##
 ```

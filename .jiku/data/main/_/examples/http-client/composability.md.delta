@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1834bec12c24d4d107235ccd8c7ffca6
++   highlight "Hamlet"
+
+@ 0 1 0 0d934a4be34df9151eceadeb9f430be1
++       val response = url"https://globe.example.com/plays".submit(Http.Post)("Hamlet")
+
+@ 0 1 0 12bf45cbbce022c20022264e660b28cf
++         url"https://globe.example.com/plays".submit(Http.Post)(Play("Hamlet", 5).in[Json])

@@ -43,8 +43,8 @@ case class Verdict(ticker: Text, rating: Text) derives Discernible
 
 object Broker:
   @ability
-  @about(t"Look up the current price of a stock ticker")
-  def price(ticker: Text): Double = if ticker == t"AAPL" then 211.5 else 100.0
+  @about("Look up the current price of a stock ticker")
+  def price(ticker: Text): Double = if ticker == "AAPL" then 211.5 else 100.0
 
   @ability
   def shout(message: Text)(using suffix: Text): Text = t"$message$suffix"
@@ -52,7 +52,7 @@ object Broker:
 object ToolkitTests extends Suite("llm-tools", m"Toolkit and tool-loop tests"):
   import Llm.{Content, Message, Role, Settings, Stop, Usage}
 
-  given suffix: Text = t"!"
+  given suffix: Text = "!"
   val kit: Toolkit = Toolkit(Broker)
 
   def session(consume dialect: Llm.Dialect^, settings: Settings = Settings()): Llm.Session^ =
@@ -70,54 +70,54 @@ object ToolkitTests extends Suite("llm-tools", m"Toolkit and tool-loop tests"):
       val properties = spec.parameters.in[Json].properties
 
       (spec.name, spec.description, properties.ticker.`type`.as[Text])
-    . assert(_ == (t"price", t"Look up the current price of a stock ticker", t"string"))
+    . assert(_ == ("price", "Look up the current price of a stock ticker", "string"))
 
     test(m"invoking a tool decodes arguments and encodes the result"):
-      kit.invoke(t"price", j"""{"ticker": "AAPL"}""")
+      kit.invoke("price", j"""{"ticker": "AAPL"}""")
     . assert(_ == j"211.5")
 
     test(m"a contextual parameter is summoned at the construction site"):
-      kit.invoke(t"shout", j"""{"message": "hello"}""")
+      kit.invoke("shout", j"""{"message": "hello"}""")
     . assert(_ == j""""hello!"""")
 
     test(m"an unknown tool raises Invalid"):
-      capture[Llm.Error](kit.invoke(t"missing", j"{}")).reason
+      capture[Llm.Error](kit.invoke("missing", j"{}")).reason
     . assert(_ == Llm.Error.Reason.Invalid)
 
     test(m"the ambient toolkit's specs are offered to the model"):
       given Toolkit = kit
-      val dialect = Scripted(List(Scripted.reply(t"fine")))
-      session(dialect).ask(t"Ready?")
+      val dialect = Scripted(List(Scripted.reply("fine")))
+      session(dialect).ask("Ready?")
       dialect.calls.head.tools.map(_.name)
-    . assert(_ == List(t"price", t"shout"))
+    . assert(_ == List("price", "shout"))
 
     test(m"the loop runs a called tool and reports its result"):
       given Toolkit = kit
 
       val dialect = Scripted:
         List
-          ( calling(t"c1", t"price", j"""{"ticker": "AAPL"}"""),
-            Scripted.reply(t"It costs quite a lot.") )
+          ( calling("c1", "price", j"""{"ticker": "AAPL"}"""),
+            Scripted.reply("It costs quite a lot.") )
 
       val handle = session(dialect)
-      val reply = handle.ask(t"Price AAPL?")
+      val reply = handle.ask("Price AAPL?")
       val followup = dialect.calls.last.history.last.let(_.content).or(List())
 
       (reply.text, dialect.calls.size, followup)
     . assert:
-        _ == ( t"It costs quite a lot.", 2,
-               List(Content.ToolResult(t"c1", List(Content.Textual(t"211.5")))) )
+        _ == ( "It costs quite a lot.", 2,
+               List(Content.ToolResult("c1", List(Content.Textual("211.5")))) )
 
     test(m"the loop commits every turn to history"):
       given Toolkit = kit
 
       val dialect = Scripted:
         List
-          ( calling(t"c1", t"price", j"""{"ticker": "AAPL"}"""),
-            Scripted.reply(t"Done.") )
+          ( calling("c1", "price", j"""{"ticker": "AAPL"}"""),
+            Scripted.reply("Done.") )
 
       val handle = session(dialect)
-      handle.ask(t"Price AAPL?")
+      handle.ask("Price AAPL?")
       handle.history.size
     . assert(_ == 4)
 
@@ -126,58 +126,58 @@ object ToolkitTests extends Suite("llm-tools", m"Toolkit and tool-loop tests"):
 
       val dialect = Scripted:
         List
-          ( calling(t"c1", t"price", j"""{"wrong": true}"""),
-            Scripted.reply(t"Sorry.") )
+          ( calling("c1", "price", j"""{"wrong": true}"""),
+            Scripted.reply("Sorry.") )
 
       val handle = session(dialect)
-      handle.ask(t"Price AAPL?")
+      handle.ask("Price AAPL?")
 
       dialect.calls.last.history.last.let(_.content.head) match
         case Content.ToolResult(id, _, failure) => (id, failure)
-        case other                              => (t"?", false)
-    . assert(_ == (t"c1", true))
+        case other                              => ("?", false)
+    . assert(_ == ("c1", true))
 
     test(m"an unanswerable loop raises ToolLoopExceeded"):
       given Toolkit = kit
 
       val dialect = Scripted:
         List
-          ( calling(t"c1", t"price", j"""{"ticker": "AAPL"}"""),
-            calling(t"c2", t"price", j"""{"ticker": "AAPL"}""") )
+          ( calling("c1", "price", j"""{"ticker": "AAPL"}"""),
+            calling("c2", "price", j"""{"ticker": "AAPL"}""") )
 
       val handle = session(dialect, Settings(iterations = 1))
-      capture[Llm.Error](handle.ask(t"Price AAPL?")).reason
+      capture[Llm.Error](handle.ask("Price AAPL?")).reason
     . assert(_ == Llm.Error.Reason.ToolLoopExceeded)
 
     test(m"solicit decodes the forced tool call's arguments"):
       val dialect =
-        Scripted(List(calling(t"a1", t"answer", j"""{"ticker": "AAPL", "rating": "buy"}""")))
+        Scripted(List(calling("a1", "answer", j"""{"ticker": "AAPL", "rating": "buy"}""")))
 
-      session(dialect).solicit[Verdict](t"Summarise your recommendation.")
-    . assert(_ == Verdict(t"AAPL", t"buy"))
+      session(dialect).solicit[Verdict]("Summarise your recommendation.")
+    . assert(_ == Verdict("AAPL", "buy"))
 
     test(m"solicit forces the synthetic answer tool"):
       val dialect =
-        Scripted(List(calling(t"a1", t"answer", j"""{"ticker": "AAPL", "rating": "buy"}""")))
+        Scripted(List(calling("a1", "answer", j"""{"ticker": "AAPL", "rating": "buy"}""")))
 
       val handle = session(dialect)
-      handle.solicit[Verdict](t"Summarise.")
+      handle.solicit[Verdict]("Summarise.")
       val turn = dialect.calls.head
       (turn.tools.map(_.name), turn.settings.toolChoice)
-    . assert(_ == (List(t"answer"), Llm.ToolChoice.Named(t"answer")))
+    . assert(_ == (List("answer"), Llm.ToolChoice.Named("answer")))
 
     test(m"solicit uses the native format on a structured dialect"):
       val dialect =
-        new Scripted(List(Scripted.reply(t"""{"ticker": "AAPL", "rating": "sell"}"""))):
+        new Scripted(List(Scripted.reply("""{"ticker": "AAPL", "rating": "sell"}"""))):
           override def structured: Boolean = true
 
       val handle = session(dialect)
-      val verdict = handle.solicit[Verdict](t"Summarise.")
+      val verdict = handle.solicit[Verdict]("Summarise.")
       val turn = dialect.calls.head
       (verdict, turn.tools.map(_.name), turn.format.present, turn.settings.toolChoice)
-    . assert(_ == (Verdict(t"AAPL", t"sell"), List(), true, Unset))
+    . assert(_ == (Verdict("AAPL", "sell"), List(), true, Unset))
 
     test(m"a reply that ignores the forced tool raises Malformed"):
-      val dialect = Scripted(List(Scripted.reply(t"I refuse to be structured.")))
-      capture[Llm.Error](session(dialect).solicit[Verdict](t"Summarise.")).reason
+      val dialect = Scripted(List(Scripted.reply("I refuse to be structured.")))
+      capture[Llm.Error](session(dialect).solicit[Verdict]("Summarise.")).reason
     . assert(_ == Llm.Error.Reason.Malformed)

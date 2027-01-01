@@ -119,38 +119,38 @@ abstract class Authenticator(origin: Text):
 
   // The answer to `navigator.credentials.create`.
   def create(options: Json, conveyance: Conveyance = Conveyance.None): Json =
-    val client = clientData(t"webauthn.create", options(t"challenge").as[Text])
-    val data = authenticatorData(options(t"rp")(t"id").as[Text], true)
+    val client = clientData("webauthn.create", options("challenge").as[Text])
+    val data = authenticatorData(options("rp")("id").as[Text], true)
     val signed = Wire.join(data, client.digest[Sha2[256]].data)
 
     val (format, statement) = conveyance match
       case Conveyance.None =>
-        (t"none", Wire.map())
+        ("none", Wire.map())
 
       case Conveyance.Unknown =>
-        (t"fido-u2f", Wire.map())
+        ("fido-u2f", Wire.map())
 
       case Conveyance.Self =>
         val entries = Wire.map
-          ( Wire.text(t"alg") -> Wire.integer(algorithm),
-            Wire.text(t"sig") -> Wire.bytes(sign(signed)) )
+          ( Wire.text("alg") -> Wire.integer(algorithm),
+            Wire.text("sig") -> Wire.bytes(sign(signed)) )
 
-        (t"packed", entries)
+        ("packed", entries)
 
       case Conveyance.Certified =>
         val certificates = chain.map(certificate => Wire.bytes(certificate.asn1.in[Der].data))
 
         val entries = Wire.map
-          ( Wire.text(t"alg") -> Wire.integer(-7L),
-            Wire.text(t"sig") -> Wire.bytes(attest(signed)),
-            Wire.text(t"x5c") -> Wire.array(certificates) )
+          ( Wire.text("alg") -> Wire.integer(-7L),
+            Wire.text("sig") -> Wire.bytes(attest(signed)),
+            Wire.text("x5c") -> Wire.array(certificates) )
 
-        (t"packed", entries)
+        ("packed", entries)
 
     val attestation = Wire.map
-      ( Wire.text(t"fmt")      -> Wire.text(format),
-        Wire.text(t"attStmt")  -> statement,
-        Wire.text(t"authData") -> Wire.bytes(data) )
+      ( Wire.text("fmt")      -> Wire.text(format),
+        Wire.text("attStmt")  -> statement,
+        Wire.text("authData") -> Wire.bytes(data) )
 
     t"""{"id":"${encode(credential)}","rawId":"${encode(credential)}","type":"public-key",
          "response":{"clientDataJSON":"${encode(client)}",
@@ -159,8 +159,8 @@ abstract class Authenticator(origin: Text):
 
   // The answer to `navigator.credentials.get`.
   def get(options: Json): Json =
-    val client = clientData(t"webauthn.get", options(t"challenge").as[Text])
-    val data = authenticatorData(options(t"rpId").as[Text], false)
+    val client = clientData("webauthn.get", options("challenge").as[Text])
+    val data = authenticatorData(options("rpId").as[Text], false)
     val signature = sign(Wire.join(data, client.digest[Sha2[256]].data))
 
     t"""{"id":"${encode(credential)}","rawId":"${encode(credential)}","type":"public-key",

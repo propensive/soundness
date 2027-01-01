@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 6 1 0 006a430e2745bbd002976619db92451e
++       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
+
+@ 3 1 0 106eb972ee6482b000a4dd4abb533966
++           ssh.exec("uptime").status
+
+@ 6 1 0 18113a1134474a5913e12a2d545b3358
++       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
+
+@ 3 1 0 0a87eabf0822a62915ca8f88d4469a7a
++           ssh.exec("uptime").status
+
+@ 6 1 0 094b709ae7d645de1064855eb429f239
++       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
+
+@ 3 1 0 0bd5a65ea393ccd513118dd5e3a63d96
++           ssh.exec("uptime").status

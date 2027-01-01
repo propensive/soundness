@@ -38,7 +38,6 @@ import javax.sound.sampled as jss
 import anticipation.*
 import contingency.*
 import fulminate.*
-import gossamer.*
 import prepositional.*
 import quantitative.*
 import symbolism.*
@@ -115,8 +114,8 @@ object Audio:
 
     val fileTypes = jss.AudioSystem.getAudioFileTypes.nn
 
-    val fileType = fileTypes.find(Universal.toString(_) == formatName.s).getOrElse:
-      throw RuntimeException(s"unregistered audio file format: ${formatName.s}")
+    val fileType = fileTypes.find(Universal.toString(_) == formatName).getOrElse:
+      throw RuntimeException(s"unregistered audio file format: ${formatName}")
 
     val out = StreamOutputStream()
     jss.AudioSystem.write(ais, fileType, out)
@@ -155,7 +154,7 @@ object Audio:
 
   case class Error(audible: Optional[Audible])(using Diagnostics)
   extends
-    fulminate.Error(m"unable to read the audio in ${audible.lay(t"unspecified")(_.name)} format")
+    fulminate.Error(m"unable to read the audio in ${audible.lay("unspecified")(_.name)} format")
 
   case class Configuration
     ( channels:      Int,
@@ -176,9 +175,9 @@ object Audio:
     private[cacophony] val mixerInfo: jss.Mixer.Info
     protected def lineClass: Class[? <: jss.DataLine]
 
-    def name:        Text = mixerInfo.getName.nn.tt
-    def vendor:      Text = mixerInfo.getVendor.nn.tt
-    def description: Text = mixerInfo.getDescription.nn.tt
+    def name:        Text = mixerInfo.getName.nn
+    def vendor:      Text = mixerInfo.getVendor.nn
+    def description: Text = mixerInfo.getDescription.nn
 
     private def lineInfos(mixer: jss.Mixer): scala.Array[jss.Line.Info | Null] =
       if lineClass == classOf[jss.TargetDataLine] then mixer.getTargetLineInfo.nn

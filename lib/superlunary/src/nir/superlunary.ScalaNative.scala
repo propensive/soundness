@@ -46,13 +46,10 @@ import galilei.*
 import gossamer.*
 import hellenism.*
 import prepositional.*
-import rudiments.*
 import serpentine.*
-import symbolism.*
 import vacuous.*
 
 import environments.javaBaseEnvironment
-import pathInterfaces.pathOnLocal
 import systems.javaBaseSystem
 import workingDirectories.javaBaseWorkingDirectory
 
@@ -69,37 +66,37 @@ object ScalaNative:
   // says what kind of definition is unknown, and then its name, which for a member is the
   // class's, a dot and the member's.
   private def absent(line: String): Optional[String] =
-    val start = line.indexOf(unknown)
+    val start = Primitive.indexOf(line, unknown)
 
     if start < 0 then Unset else
-      val words = line.substring(start + unknown.length).nn.trim.nn
-      val space = words.indexOf(' ')
+      val words = Primitive.trim(Primitive.substring(line, start + unknown.length))
+      val space = Primitive.indexOf(words, ' ')
 
       if space < 0 then Unset else
-        val kind = words.substring(0, space).nn
-        val rest = words.substring(space + 1).nn.trim.nn
-        val comma = rest.indexOf(',')
-        val named = if comma < 0 then rest else rest.substring(0, comma).nn
-        val signature = named.indexOf('(')
-        val name = if signature < 0 then named else named.substring(0, signature).nn
+        val kind = Primitive.substring(words, 0, space)
+        val rest = Primitive.trim(Primitive.substring(words, space + 1))
+        val comma = Primitive.indexOf(rest, ',')
+        val named = if comma < 0 then rest else Primitive.substring(rest, 0, comma)
+        val signature = Primitive.indexOf(named, '(')
+        val name = if signature < 0 then named else Primitive.substring(named, 0, signature)
 
         if kind == "type" then name else
-          val member = name.lastIndexOf('.')
-          if member < 0 then Unset else name.substring(0, member).nn
+          val member = Primitive.lastIndexOf(name, '.')
+          if member < 0 then Unset else Primitive.substring(name, 0, member)
 
   // The program is given two files: it reads the form the values cross in from the first, and
   // writes the form the result crosses in to the second, since what the staged code prints is
   // on standard output.
   private val entry: Text =
-    t"""|object SuperlunaryMain:
+    """|object SuperlunaryMain:
         |  def main(arguments: scala.Array[String]): Unit =
         |    val input = java.nio.file.Paths.get(arguments(0))
         |    val output = java.nio.file.Paths.get(arguments(1))
         |    val form = new String(java.nio.file.Files.readAllBytes(input), "UTF-8")
-        |    val staged = new `Generated$$Code$$From$$Quoted`()
+        |    val staged = new `Generated$Code$From$Quoted`()
         |    val function = staged.apply().asInstanceOf[String => String]
         |    java.nio.file.Files.write(output, function.apply(form).getBytes("UTF-8"))
-        |""".s.stripMargin.tt
+        |""".stripMargin
 
   // A phase which does nothing, with the name of one a compiler reading TASTy does not have:
   // the plugin's own phases are placed by the phases they follow, and it names this one. It
@@ -125,7 +122,7 @@ case class ScalaNative(linking: List[Toolchain.Setting] = Nil)
 extends LinkedRig:
   protected type Emitted = Toolchain.Universe.Nir
   protected def universe: Toolchain.Universe.Nir = Toolchain.Universe.Nir
-  protected def platform: Text = "Scala Native".tt
+  protected def platform: Text = "Scala Native"
   protected def entry: Text = ScalaNative.entry
   protected def absent(line: String): Optional[String] = ScalaNative.absent(line)
   protected override def recompiler: dotc.Driver = ScalaNative.recompiler
@@ -134,7 +131,7 @@ extends LinkedRig:
   // Scala Native is written by a plugin of the compiler's, which the build has, and names in
   // its manifest.
   protected def emitter(using Tactic[Rig.Error]): Toolchain.Universe.Emission[Emitted] =
-    val jar: Text = counterparts.plugin(t"nir").or:
+    val jar: Text = counterparts.plugin("nir").or:
       abort:
         Rig.Error
           ( Rig.Error.Reason.Staging,
@@ -164,5 +161,5 @@ extends LinkedRig:
   protected def invoke[output](stage: Stage[output, Form, Target])(using Tactic[Rig.Error])
   :   output =
     stage.remote: input =>
-      exchange(input, t"the executable"): (sent, returned) =>
+      exchange(input, "the executable"): (sent, returned) =>
         List(stage.target.encode, sent, returned)

@@ -32,7 +32,6 @@
                                                                                                   */
 package probably
 
-import anticipation.*
 import denominative.*
 import rudiments.each
 import vacuous.*
@@ -93,12 +92,12 @@ object Spread:
             coordinates,
             true,
             false,
-            "".tt,
+            "",
             -1,
             -1,
-            "".tt,
-            "".tt,
-            "".tt,
+            "",
+            "",
+            "",
             Unset )
 
 // A test spread over the domain of one axis: its body runs once per axis value, and each
@@ -173,12 +172,12 @@ object Spread2:
               coordinates,
               true,
               false,
-              "".tt,
+              "",
               -1,
               -1,
-              "".tt,
-              "".tt,
-              "".tt,
+              "",
+              "",
+              "",
               Unset )
 
 // A test spread over the domains of two axes: one cell per combination the body defines,

@@ -35,7 +35,6 @@ package ambience
 import scala.annotation.nowarn
 
 import anticipation.*
-import gossamer.*
 import hellenism.*
 import prepositional.*
 import rudiments.*
@@ -70,4 +69,4 @@ package workingDirectories:
   @nowarn("msg=New anonymous class definition will be duplicated at each inline site")
   inline given wasiWorkingDirectory: WorkingDirectory = new WorkingDirectory:
     def directory(): Text =
-      Foreign["environment", Wit].`initial-cwd`.call[Optional[Text]]().or(t"/")
+      Foreign["environment", Wit].`initial-cwd`.call[Optional[Text]]().or("/")

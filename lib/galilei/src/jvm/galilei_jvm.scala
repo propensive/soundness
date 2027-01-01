@@ -54,7 +54,7 @@ package filesystemBackends:
       type Plane = plane
 
       private def javaPath(path: Path on Plane): jnf.Path =
-        jnf.Path.of(Path.encodable.encode(path).s).nn
+        jnf.Path.of(Path.encodable.encode(path)).nn
 
       // The text of a file's real path: it is absolute, so its generic text is the path as it
       // stands.
@@ -74,19 +74,19 @@ package filesystemBackends:
         import Reason.*
 
         def filesystemReason(error: jnf.FileSystemException): Reason =
-          val message = Optional(error.getReason).let(_.tt.lower).or(t"")
+          val message = Optional(error.getReason).let { text => text.lower }.or("")
 
-          if message.contains(t"not a directory") then IsNotDirectory
-          else if message.contains(t"is a directory") then IsDirectory
-          else if message.contains(t"cross-device") || message.contains(t"different disk")
+          if message.contains("not a directory") then IsNotDirectory
+          else if message.contains("is a directory") then IsDirectory
+          else if message.contains("cross-device") || message.contains("different disk")
           then NotSameVolume
-          else if message.contains(t"too many links") then TooManyLinks
-          else if message.contains(t"name too long") then NameTooLong
-          else if message.contains(t"quota") then QuotaExceeded
-          else if message.contains(t"no space") then StorageFull
-          else if message.contains(t"read-only") then ReadOnly
-          else if message.contains(t"busy") then Busy
-          else if message.contains(t"operation not permitted") then PermissionDenied
+          else if message.contains("too many links") then TooManyLinks
+          else if message.contains("name too long") then NameTooLong
+          else if message.contains("quota") then QuotaExceeded
+          else if message.contains("no space") then StorageFull
+          else if message.contains("read-only") then ReadOnly
+          else if message.contains("busy") then Busy
+          else if message.contains("operation not permitted") then PermissionDenied
           else Unsupported
 
         def fail(reason: Reason): Nothing = abort(Io.Error(path, operation, reason))
@@ -242,7 +242,7 @@ package filesystemBackends:
             command.add("-m")
             command.add(Integer.toOctalString(mode).nn)
 
-          command.add(Path.encodable.encode(path).s)
+          command.add(Path.encodable.encode(path))
           val process = new ProcessBuilder(command).start().nn
 
           if process.waitFor() != 0 then abort(Io.Error(path, Operation.Create, Reason.Unsupported))
@@ -295,7 +295,7 @@ package filesystemBackends:
       def volume(path: Path on Plane)(using Tactic[Io.Error]): Volume =
         protect(path, Operation.Metadata):
           val fileStore = jnf.Files.getFileStore(javaPath(path)).nn
-          Volume(fileStore.name.nn.tt, fileStore.`type`.nn.tt)
+          Volume(fileStore.name.nn, fileStore.`type`.nn)
 
       def hardLinkCount(path: Path on Plane, dereference: Boolean)(using Tactic[Io.Error]): Int =
         protect(path, Operation.Metadata):
@@ -377,7 +377,7 @@ package filesystemBackends:
 
         protect(path, Operation.Open):
           val file = javaPath(path)
-          val key = realText(file).s
+          val key = realText(file)
 
           SharedLocks.acquire(key, file) match
             case None =>
@@ -439,15 +439,15 @@ package filesystemBackends:
       def attributes(path: Path on Plane)(using Tactic[Io.Error]): List[Text] =
         protect(path, Operation.Metadata):
           val view = attributeView(path)
-          scala.List.from(view.list().nn.iterator().nn.asScala).map(_.nn.tt).to(List)
+          scala.List.from(view.list().nn.iterator().nn.asScala).map(_.nn).to(List)
 
       def attribute(path: Path on Plane, name: Text)(using Tactic[Io.Error]): Optional[Data] =
         protect(path, Operation.Metadata):
           val view = attributeView(path)
 
-          if !view.list().nn.contains(name.s) then Unset else
-            val buffer = java.nio.ByteBuffer.allocate(view.size(name.s)).nn
-            view.read(name.s, buffer)
+          if !view.list().nn.contains(name) then Unset else
+            val buffer = java.nio.ByteBuffer.allocate(view.size(name)).nn
+            view.read(name, buffer)
             buffer.flip()
             val array = Array.allocate[Byte](buffer.remaining)
             buffer.get(array.raw, 0, buffer.remaining)
@@ -455,7 +455,7 @@ package filesystemBackends:
 
       def attribute(path: Path on Plane, name: Text, value: Data)(using Tactic[Io.Error]): Unit =
         protect(path, Operation.Metadata):
-          attributeView(path).write(name.s, java.nio.ByteBuffer.wrap(Array.unsafeJvm(value)))
+          attributeView(path).write(name, java.nio.ByteBuffer.wrap(Array.unsafeJvm(value)))
           ()
 
       // Read through the `unix` attribute view rather than `BasicFileAttributes#fileKey`, whose

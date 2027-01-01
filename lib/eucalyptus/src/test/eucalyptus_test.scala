@@ -64,7 +64,7 @@ object Tests extends Suite("logging", m"Eucalyptus tests") uses soundness.thread
     given writable: Failing is Writable by Text =
       (failing, stream) =>
         handle:
-          case Truncation.Error(_) => failing.errors.put(t"cut")
+          case Truncation.Error(_) => failing.errors.put("cut")
         . protect:
             zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
             . each(_ => raise(Truncation.Error(0.b)))
@@ -92,7 +92,7 @@ object Tests extends Suite("logging", m"Eucalyptus tests") uses soundness.thread
         Log.fail(m"delta")
         List(capture.queue.take(), capture.queue.take())
 
-    . check(_ == List(t"[WARN] gamma\n", t"[FAIL] delta\n"))
+    . check(_ == List("[WARN] gamma\n", "[FAIL] delta\n"))
 
     def timestamped(millis: Long): Text =
       logFormats.timestampedLogFormat[Message].formatter(m"hello", Log.Level.Info, millis)
@@ -112,7 +112,7 @@ object Tests extends Suite("logging", m"Eucalyptus tests") uses soundness.thread
         Log.info(m"hello")
         List(first.queue.take(), second.queue.take())
 
-    . check(_ == List(t"[INFO] hello\n", t"[INFO] hello\n"))
+    . check(_ == List("[INFO] hello\n", "[INFO] hello\n"))
 
     // The old shape of the test below: a writer which raises through a handler of its
     // caller's. The logger's daemon would keep that handler for the rest of the program.
@@ -125,8 +125,8 @@ object Tests extends Suite("logging", m"Eucalyptus tests") uses soundness.thread
 
         def attempt(using Emit[Truncation.Error], Monitor, Probate): Logger[Any, Message] =
           Logger(Leaky())
-      . map(_.message.tt)
-    . assert(_.exists(_.contains(t"Durable")))
+      . map(_.message)
+    . assert(_.exists(_.contains("Durable")))
 
     test(m"A write failure is handled by the writer's own handler"):
       supervise:
@@ -135,24 +135,24 @@ object Tests extends Suite("logging", m"Eucalyptus tests") uses soundness.thread
         Log.info(m"trigger")
         errors.take()
 
-    . check(_ == t"cut")
+    . check(_ == "cut")
 
     test(m"A category-filtered logger records only events in its categories"):
       supervise:
         val capture = Capture()
         given Logger[Any, Message] = (Logger(capture, categories = Set(Log.Network)))
-        Log.info(Signal.Net(t"a"))
-        Log.info(Signal.Fs(t"b"))
+        Log.info(Signal.Net("a"))
+        Log.info(Signal.Fs("b"))
         capture.queue.take()
 
-    . check(_ == t"[INFO] net: a\n")
+    . check(_ == "[INFO] net: a\n")
 
     test(m"A logger with no categories records events of every category"):
       supervise:
         val capture = Capture()
         given Logger[Any, Message] = (Logger(capture))
-        Log.info(Signal.Net(t"a"))
-        Log.info(Signal.Fs(t"b"))
+        Log.info(Signal.Net("a"))
+        Log.info(Signal.Fs("b"))
         List(capture.queue.take(), capture.queue.take())
 
-    . check(_ == List(t"[INFO] net: a\n", t"[INFO] fs: b\n"))
+    . check(_ == List("[INFO] net: a\n", "[INFO] fs: b\n"))

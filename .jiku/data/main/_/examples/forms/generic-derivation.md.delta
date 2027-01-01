@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 19734b01fb445f680dc041cde19e75a3
++       val form = elicit[Troupe](validation = Validation(), submit = "Save")
+
+@ 2 1 0 08e78d41c956ef5f1615e6a3f65b7b24
++       val form = elicit[Troupe](validation = Validation(), submit = "Save")

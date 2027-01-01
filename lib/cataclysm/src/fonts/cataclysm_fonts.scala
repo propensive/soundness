@@ -46,8 +46,8 @@ import phoenicia.Face.{Slant, Stretch, Variation}
 // The CSS generic family keywords, which `font-family` takes unquoted; any other name is quoted.
 private val genericFamilies: List[Text] =
   List
-    ( t"serif", t"sans-serif", t"monospace", t"cursive", t"fantasy", t"system-ui", t"ui-serif",
-      t"ui-sans-serif", t"ui-monospace", t"ui-rounded", t"math", t"emoji", t"fangsong" )
+    ( "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif",
+      "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji", "fangsong" )
 
 extension (face: Face)
   // The declarations that select this face: `font-family`, `font-weight`, and — only when they
@@ -60,11 +60,11 @@ extension (face: Face)
 
     val slant: List[(Text, Text)] = face.slant match
       case Slant.Upright        => Nil
-      case Slant.Italic         => List(t"font-style" -> t"italic")
-      case Slant.Oblique(angle) => List(t"font-style" -> t"oblique ${Text(angle)}deg")
+      case Slant.Italic         => List("font-style" -> "italic")
+      case Slant.Oblique(angle) => List("font-style" -> t"oblique ${Text(angle)}deg")
 
     val stretch: List[(Text, Text)] =
-      if face.stretch == Stretch.Normal then Nil else List(t"font-stretch" -> face.stretch.show)
+      if face.stretch == Stretch.Normal then Nil else List("font-stretch" -> face.stretch.show)
 
     val variations: List[(Text, Text)] =
       if face.variations.nil then Nil
@@ -72,7 +72,7 @@ extension (face: Face)
         def variation(variation: Variation): Text =
           t"\"${variation.axis.tag}\" ${Text(variation.value)}"
 
-        List(t"font-variation-settings" -> face.variations.map(variation).join(t", "))
+        List("font-variation-settings" -> face.variations.map(variation).join(", "))
 
     val features: List[(Text, Text)] =
       if face.features.nil then Nil
@@ -80,10 +80,10 @@ extension (face: Face)
         def setting(setting: Face.Feature.Setting): Text =
           t"\"${setting.feature.tag}\" ${setting.value.show}"
 
-        List(t"font-feature-settings" -> face.features.map(setting).join(t", "))
+        List("font-feature-settings" -> face.features.map(setting).join(", "))
 
     Css.Style.of
-      ( List(t"font-family" -> family, t"font-weight" -> face.weight.show) + slant + stretch +
+      ( List("font-family" -> family, "font-weight" -> face.weight.show) + slant + stretch +
         variations + features )
 
 extension (font: Font) def style: Css.Style = font.face.style

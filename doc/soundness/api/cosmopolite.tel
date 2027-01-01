@@ -17,10 +17,10 @@ detail
     import soundness.*
     import languages.{en, fr}
 
-    val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+    val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
 
     given Locale[en & fr] = Locale(fr)
-    greeting()   // t"Bonjour"
+    greeting()   // "Bonjour"
     ```
 
     A `Locale` usually arrives at runtime, from a header or a setting: a language code decodes
@@ -44,7 +44,7 @@ detail
     import languages.es
 
     given Locale[es] = Locale(es)
-    List(t"año", t"anzuelo", t"ano").sort   // List(t"ano", t"anzuelo", t"año")
+    List("año", "anzuelo", "ano").sort   // List("ano", "anzuelo", "año")
     ```
 
     The library has one source set, `cosmopolite.core`, which compiles for every platform.
@@ -67,8 +67,8 @@ entry .Language   a natural language, which lifts a translation into a single-la
       import soundness.*
       import languages.{en, fr}
 
-      val hello: Polyglot[Text, en] = en(t"Hello")
-      val greeting: Polyglot[Text, en & fr] = hello | fr(t"Bonjour")
+      val hello: Polyglot[Text, en] = en("Hello")
+      val greeting: Polyglot[Text, en & fr] = hello | fr("Bonjour")
       ```
 
       The translation is a context function of a `Locale` of the language, so code computing
@@ -77,12 +77,12 @@ entry .Language   a natural language, which lifts a translation into a single-la
       `collation`, beside a type of the same name to stand for it.
   refer cosmopolite.Polyglot
   refer cosmopolite.languages
-  entry #code   the language's ISO 639-1 code, such as `t"fr"`
-  entry #name   the language's name in English, such as `t"French"`
+  entry #code   the language's ISO 639-1 code, such as `"fr"`
+  entry #name   the language's name in English, such as `"French"`
   entry #Code   the type which stands for this language, such as `fr`
   entry #collation   how the language sorts text
   entry #apply   a translation in this language, as a single-language `Polyglot`
-      `fr(t"Bonjour")` is a `Polyglot[Text, fr]`. The argument is evaluated with a `Locale` of
+      `fr("Bonjour")` is a `Polyglot[Text, fr]`. The argument is evaluated with a `Locale` of
       this language in scope, so a translation which sorts or formats text does so in its own
       language.
 
@@ -96,11 +96,11 @@ entry .Polyglot   a value in several languages, its type recording exactly which
       import soundness.*
       import languages.{en, fr}
 
-      val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
-      val partial: Polyglot[Text, en & fr] = en(t"Hello")   // does not compile
+      val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
+      val partial: Polyglot[Text, en & fr] = en("Hello")   // does not compile
 
       given Locale[en & fr] = Locale(fr)
-      greeting()   // t"Bonjour"
+      greeting()   // "Bonjour"
       ```
 
       `#apply()` reads the value in the language of the `Locale` in scope, which must be a
@@ -127,20 +127,20 @@ entry .Locale   the language a program is speaking, as a contextual value
       import soundness.*
       import languages.{en, fr}
 
-      given Locale[en & fr] = safely(t"fr".as[Locale[en & fr]]).or(Locale(en))
+      given Locale[en & fr] = safely("fr".as[Locale[en & fr]]).or(Locale(en))
       ```
 
       A `Locale` in scope also selects its language's sort order through `localeCollation`.
   refer cosmopolite.Polyglot
   refer cosmopolite.localeCollation
-  entry .encodable   writes a locale as its language's code, such as `t"fr"`
+  entry .encodable   writes a locale as its language's code, such as `"fr"`
   entry .inspectable   a debug rendering of a locale, as `Locale(fr)`
       The constructor form, so it is not mistaken for the bare code `.encodable` writes.
   entry .decodable   reads a locale of any set of languages from a language code
       Decodes to a `Locale` of any languages, each written as a type in `languages`, or as any
       type which has a language of the same name beside it; the languages are found from the
       type as the code compiles. The text is read in any case and with any region subtag
-      ignored, so `t"FR"`, `t"fr-CA"` and `t"fr_CA"` are all French. A code which is not one
+      ignored, so `"FR"`, `"fr-CA"` and `"fr_CA"` are all French. A code which is not one
       of the languages raises a `Locale.Error`, so decoding needs a `Tactic` for it.
   entry .decoder   the decoder for a first language and a list of more
       What `.decodable` makes, from the languages it finds in the type. A code which is none
@@ -183,9 +183,9 @@ entry .languages   every language which has a two-letter code, each a value and 
       import languages.is as icelandic
 
       val greeting: Polyglot[Text, en & cy & icelandic] =
-        en(t"Hello") | cy(t"Helo") | icelandic(t"Halló")
+        en("Hello") | cy("Helo") | icelandic("Halló")
 
-      cy.name   // t"Welsh"
+      cy.name   // "Welsh"
       ```
   refer cosmopolite.Language
   entry .collatable   the root Unicode collation, for a language with no sort order of its own
@@ -221,10 +221,10 @@ entry .via   a value computed in a locale: `Text via pl` is `Locale[pl] ?=> Text
     import soundness.localeCollation
     import languages.pl
 
-    def first: Text via pl = List(t"ó", t"oz").minimum.or(t"")
+    def first: Text via pl = List("ó", "oz").minimum.or("")
 
     given Locale[pl] = Locale(pl)
-    first   // t"oz"
+    first   // "oz"
     ```
 
 entry .localeCollation   the `Collation` of the `Locale` in scope's language, for sorting and comparing text
@@ -243,5 +243,5 @@ entry .localeCollation   the `Collation` of the `Locale` in scope's language, fo
     import languages.pl
 
     given Locale[pl] = Locale(pl)
-    List(t"pod", t"ó", t"oz").sort   // List(t"oz", t"ó", t"pod")
+    List("pod", "ó", "oz").sort   // List("oz", "ó", "pod")
     ```

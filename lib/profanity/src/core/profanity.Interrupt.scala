@@ -39,7 +39,7 @@ import prepositional.*
 import spectacular.*
 
 object Interrupt:
-  given decoder: Interrupt is Decodable in Text = text => Interrupt.valueOf(text.lower.capitalize.s)
+  given decoder: Interrupt is Decodable in Text = text => Interrupt.valueOf(text.lower.capitalize)
   given encodable: Interrupt is Encodable in Text = _.shortName
   given showable: Interrupt is Showable = _.shortName
 
@@ -65,11 +65,11 @@ enum WindowsSignal derives Discernible:
   case CtrlC, CtrlBreak, Close, Logoff, Shutdown
 
   def shortName: Text = this match
-    case CtrlC     => t"CTRL_C"
-    case CtrlBreak => t"CTRL_BREAK"
-    case Close     => t"CTRL_CLOSE"
-    case Logoff    => t"CTRL_LOGOFF"
-    case Shutdown  => t"CTRL_SHUTDOWN"
+    case CtrlC     => "CTRL_C"
+    case CtrlBreak => "CTRL_BREAK"
+    case Close     => "CTRL_CLOSE"
+    case Logoff    => "CTRL_LOGOFF"
+    case Shutdown  => "CTRL_SHUTDOWN"
 
 object CtrlChar:
   def unapply(code: Char)

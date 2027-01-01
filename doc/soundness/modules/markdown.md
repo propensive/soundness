@@ -42,7 +42,7 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 `Parser.parse` reads Markdown text into a document, which is a `Markdown of Layout`:
 
 ```scala
-val document = Parser.parse(t"# Title\n\nSome **bold** text.")
+val document = Parser.parse("# Title\n\nSome **bold** text.")
 ```
 
 Markdown is also parsed incrementally, from a [stream](streams.md), reading lines as they
@@ -53,7 +53,7 @@ held whole:
 ```scala
 import dysasymptotics.linearSize
 
-val readme = t"# Readme\n\nThe first paragraph.\n\nThe second."
+val readme = "# Readme\n\nThe first paragraph.\n\nThe second."
 ```
 
 ```scala fuel
@@ -86,7 +86,7 @@ A document can therefore be inspected, or transformed, by matching on the tree:
 ```scala
 val heading = document.children.head match
   case Layout.Heading(_, level, Prose.Textual(text)) => (level, text)
-  case _                                             => (0, t"")
+  case _                                             => (0, "")
 ```
 
 ```scala fuel

@@ -16,7 +16,7 @@ frame
 
       def record(folio: Path on Local): Unit =
         folio.open[Git.Worktree](Read & Write): worktree ?=>
-          (worktree / "prologue.txt").overwrite(t"Two households, both alike in dignity")
+          (worktree / "prologue.txt").overwrite("Two households, both alike in dignity")
 frame
   label Staged and committed
   highlight worktree.add  a Git operation, on the same path
@@ -28,9 +28,9 @@ frame
       def record(folio: Path on Local): Git.Hash =
         folio.open[Git.Worktree](Read & Write): worktree ?=>
           val head = worktree.head()
-          (worktree / "prologue.txt").overwrite(t"Two households, both alike in dignity")
+          (worktree / "prologue.txt").overwrite("Two households, both alike in dignity")
           worktree.add(worktree / "prologue.txt")
-          worktree.commit(t"Add the prologue", head)
+          worktree.commit("Add the prologue", head)
 ##
 ```
 

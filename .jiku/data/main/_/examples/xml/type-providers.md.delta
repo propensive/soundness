@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1368aeaeef3b4f2a04bddedfe1629a26
++ substitute """<xs:schema..schema>"""  schema
+
+@ 0 1 0 1c8822869ea05aef19af106734d9d8ec
++       object Plays extends Xml.Provider("""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">

@@ -34,8 +34,6 @@ package enigmatic
 
 import scala.reflect.Selectable.reflectiveSelectable
 
-import anticipation.*
-import gossamer.*
 import prepositional.*
 
 object Blowfish:
@@ -50,6 +48,6 @@ object Blowfish:
 
 class Blowfish[bits <: 128 | 256 | 448: ValueOf]
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )
-extends BlockCipher(t"Blowfish", mode, padding, cipher):
+extends BlockCipher("Blowfish", mode, padding, cipher):
   type Size = bits
   def keySize: bits = valueOf[bits]

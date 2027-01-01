@@ -60,12 +60,12 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
 
   // A 10 KB single-block string of `'a'`s. Used to measure linear-iteration
   // throughput when the cursor never crosses a block boundary.
-  lazy val text10k: Text = Text("a".repeat(10000).nn)
+  lazy val text10k: Text = Text(Primitive.repeat("a", 10000))
 
   // The same 10 KB total, split into 100 blocks of 100 chars. Forces the
   // cursor's slow path (`forward`) to fire 99 times per pass.
   lazy val text10kFragments: List[Text] =
-    List.tabulate(100)(_ => Text("a".repeat(100).nn))
+    List.tabulate(100)(_ => Text(Primitive.repeat("a", 100)))
 
   // A 10 KB block of bytes (all 'A') for `Cursor[Data]` linear iteration.
   lazy val data10k: Data =
@@ -122,11 +122,11 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"java.lang.String charAt loop (baseline)")
         ( target = 1*Second, operationSize = text10kSize ):
         '{
-            val s = zephyrine.Benchmarks.text10k.s
-            val n = s.length
+            val s = zephyrine.Benchmarks.text10k
+            val n = Primitive.length(s)
             var i = 0
             var acc = 0
-            while i < n do { acc ^= s.charAt(i); i += 1 }
+            while i < n do { acc ^= Primitive.charAt(s, i); i += 1 }
             acc
         }
 
@@ -200,7 +200,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
                 val mk = c.mark
                 var k = 0
                 while k < 16 do { c.next(); k += 1 }
-                acc = acc ^ c.grab(mk, c.mark).s.length
+                acc = acc ^ Primitive.length(c.grab(mk, c.mark))
 
               i += 1
 
@@ -216,7 +216,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
               val mk = c.mark
               var k = 0
               while k < 350 do { c.next(); k += 1 }
-              c.grab(mk, c.mark).s.length
+              Primitive.length(c.grab(mk, c.mark))
         }
 
     suite(m"Primitives"):
@@ -239,7 +239,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"take(64)")(target = 1*Second):
         '{
             val c = Cursor(Iterator(zephyrine.Benchmarks.text10k))
-            c.take(t"")(64).s.length
+            Primitive.length(c.take("")(64))
         }
 
     // Every delimiter in 64 KiB of bytes, found one call at a time, at four distances apart, by

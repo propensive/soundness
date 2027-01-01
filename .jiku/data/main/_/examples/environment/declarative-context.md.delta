@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 19d57f9b0582e79b066d21050480e571
++       given globe: Environment = name => if name == "SHELL" then "/bin/zsh" else Unset

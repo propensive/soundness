@@ -249,7 +249,7 @@ object Transcoding:
     recur(offset, 0)
 
   def utf8Bytes(string: String): Array[Byte]^{} =
-    val chars = string.toCharArray.nn
+    val chars = Primitive.toCharArray(string)
     val bytes = new scala.Array[Byte](chars.length*3)
 
     @tailrec
@@ -265,7 +265,7 @@ object Transcoding:
     recur(0, 0)
 
   def byteBytes(string: String, greatest: Int): Array[Byte]^{} =
-    val chars = string.toCharArray.nn
+    val chars = Primitive.toCharArray(string)
     val bytes = new scala.Array[Byte](chars.length)
 
     @tailrec

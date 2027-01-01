@@ -276,7 +276,7 @@ sign, a magnitude of any size, and a decimal scale:
 ```scala
 val large = Decimal(1234567890123L)
 val scaled = Decimal(-1234567, 4)
-val parsed = Decimal.parse(t"-12.34e+2")
+val parsed = Decimal.parse("-12.34e+2")
 ```
 
 `text` writes a decimal exactly, with nothing lost:

@@ -61,11 +61,11 @@ object Benchmarks extends Suite("optics-bench", m"Panopticon benchmarks"):
   case class Troupe(name: Text, lead: Player, players: List[Player])
   case class Theatre(name: Text, home: Address, troupes: List[Troupe])
 
-  lazy val addr:    Address = Address(t"The Wood", t"Athens", t"AT1")
-  lazy val part:    Part    = Part(t"Pyramus", 100)
-  lazy val player:  Player  = Player(t"Bottom", 30, addr, part)
-  lazy val troupe:  Troupe  = Troupe(t"Mechanicals", player, List(player, player, player))
-  lazy val theatre: Theatre = Theatre(t"Palace", addr, List(troupe, troupe, troupe))
+  lazy val addr:    Address = Address("The Wood", "Athens", "AT1")
+  lazy val part:    Part    = Part("Pyramus", 100)
+  lazy val player:  Player  = Player("Bottom", 30, addr, part)
+  lazy val troupe:  Troupe  = Troupe("Mechanicals", player, List(player, player, player))
+  lazy val theatre: Theatre = Theatre("Palace", addr, List(troupe, troupe, troupe))
 
   // ─── optic applications ───────────────────────────────────────────────────
 
@@ -74,48 +74,48 @@ object Benchmarks extends Suite("optics-bench", m"Panopticon benchmarks"):
   // which a quote cannot expand.
 
   def singleDepth4(o: Theatre): Theatre =
-    o.lens(_.troupes(Prim).lead.addr.city = t"X")
+    o.lens(_.troupes(Prim).lead.addr.city = "X")
 
   def twoSharedDepth3(o: Theatre): Theatre =
     o.lens
-      ( _.troupes(Prim).lead.addr.city     = t"X",
-        _.troupes(Prim).lead.addr.postcode = t"Y" )
+      ( _.troupes(Prim).lead.addr.city     = "X",
+        _.troupes(Prim).lead.addr.postcode = "Y" )
 
   def fourSharedDepth2(o: Theatre): Theatre =
     o.lens
-      ( _.troupes(Prim).lead.addr.city     = t"X",
-        _.troupes(Prim).lead.addr.postcode = t"Y",
-        _.troupes(Prim).lead.part.name     = t"Z",
+      ( _.troupes(Prim).lead.addr.city     = "X",
+        _.troupes(Prim).lead.addr.postcode = "Y",
+        _.troupes(Prim).lead.part.name     = "Z",
         _.troupes(Prim).lead.part.lines    = 99 )
 
   def fourDisjoint(o: Theatre): Theatre =
     o.lens
-      ( _.name                            = t"A",
-        _.home.city                       = t"B",
-        _.troupes(Prim).name              = t"C",
+      ( _.name                            = "A",
+        _.home.city                       = "B",
+        _.troupes(Prim).name              = "C",
         _.troupes(Prim).lead.part.lines   = 99 )
 
   def eightMixed(o: Theatre): Theatre =
     o.lens
-      ( _.troupes(Prim).lead.addr.city     = t"X",
-        _.troupes(Prim).lead.addr.postcode = t"Y",
-        _.troupes(Prim).lead.part.name     = t"Z",
+      ( _.troupes(Prim).lead.addr.city     = "X",
+        _.troupes(Prim).lead.addr.postcode = "Y",
+        _.troupes(Prim).lead.part.name     = "Z",
         _.troupes(Prim).lead.part.lines    = 99,
-        _.home.street                      = t"S",
-        _.home.city                        = t"C",
-        _.home.postcode                    = t"P",
-        _.name                             = t"N" )
+        _.home.street                      = "S",
+        _.home.city                        = "C",
+        _.home.postcode                    = "P",
+        _.name                             = "N" )
 
   def eachTwoLeaves(o: Theatre): Theatre =
     o.lens
-      ( _.troupes(Each).lead.part.name  = t"Wall",
+      ( _.troupes(Each).lead.part.name  = "Wall",
         _.troupes(Each).lead.part.lines = 0 )
 
   // Same updates routed through the pre-fusion `lensFold` (the original `def lens`
   // body). Used to measure the speedup of singleton-traversal fusion.
   def eachTwoLeavesFold(o: Theatre): Theatre =
     o.lensFold
-      ( _.troupes(Each).lead.part.name  = t"Wall",
+      ( _.troupes(Each).lead.part.name  = "Wall",
         _.troupes(Each).lead.part.lines = 0 )
 
   // ─── field-only fusion targets (no traversals) ────────────────────────────
@@ -123,21 +123,21 @@ object Benchmarks extends Suite("optics-bench", m"Panopticon benchmarks"):
   // Single field-only update at depth 2 — this exercises the macro on the simplest
   // shape (one path, no fusion to perform but the same code emission as fusion).
   def singleFieldDepth2(o: Theatre): Theatre =
-    o.lens(_.home.city = t"X")
+    o.lens(_.home.city = "X")
 
   // Three updates sharing a depth-1 prefix (`home`). Foldleft rebuilds Address and Theatre
   // three times; fusion rebuilds each once.
   def threeSharedHome(o: Theatre): Theatre =
     o.lens
-      ( _.home.street   = t"S",
-        _.home.city     = t"C",
-        _.home.postcode = t"P" )
+      ( _.home.street   = "S",
+        _.home.city     = "C",
+        _.home.postcode = "P" )
 
   // Three top-level disjoint updates. Foldleft rebuilds Theatre three times; fusion
   // rebuilds it once.
   def threeDisjointTop(o: Theatre): Theatre =
     o.lens
-      ( _.name    = t"N",
+      ( _.name    = "N",
         _.home    = addr,
         _.troupes = Nil )
 
@@ -145,17 +145,17 @@ object Benchmarks extends Suite("optics-bench", m"Panopticon benchmarks"):
   // bypassing the macro entirely. Single-call multi-lambda foldLeft semantics.
 
   def singleFieldDepth2Fold(o: Theatre): Theatre =
-    o.lensFold(_.home.city = t"X")
+    o.lensFold(_.home.city = "X")
 
   def threeSharedHomeFold(o: Theatre): Theatre =
     o.lensFold
-      ( _.home.street   = t"S",
-        _.home.city     = t"C",
-        _.home.postcode = t"P" )
+      ( _.home.street   = "S",
+        _.home.city     = "C",
+        _.home.postcode = "P" )
 
   def threeDisjointTopFold(o: Theatre): Theatre =
     o.lensFold
-      ( _.name    = t"N",
+      ( _.name    = "N",
         _.home    = addr,
         _.troupes = Nil )
 
@@ -198,7 +198,7 @@ object Benchmarks extends Suite("optics-bench", m"Panopticon benchmarks"):
             theatre.copy(troupes = theatre.troupes.map { troupe =>
               val part = troupe.lead.part
               val lead = troupe.lead
-              troupe.copy(lead = lead.copy(part = part.copy(name = t"Wall", lines = 0)))
+              troupe.copy(lead = lead.copy(part = part.copy(name = "Wall", lines = 0)))
             })
         }
 
@@ -212,7 +212,7 @@ object Benchmarks extends Suite("optics-bench", m"Panopticon benchmarks"):
       bench(m"single update — manual .copy (optimum)")(target = 1*Second):
         '{
             val theatre = panopticon.Benchmarks.theatre
-            theatre.copy(home = theatre.home.copy(city = t"X"))
+            theatre.copy(home = theatre.home.copy(city = "X"))
         }
 
       bench(m"3 shared-prefix — fused")(target = 1*Second):
@@ -224,7 +224,7 @@ object Benchmarks extends Suite("optics-bench", m"Panopticon benchmarks"):
       bench(m"3 shared-prefix — manual .copy (optimum)")(target = 1*Second):
         '{
             val theatre = panopticon.Benchmarks.theatre
-            theatre.copy(home = theatre.home.copy(street = t"S", city = t"C", postcode = t"P"))
+            theatre.copy(home = theatre.home.copy(street = "S", city = "C", postcode = "P"))
         }
 
       bench(m"3 disjoint — fused")(target = 1*Second):
@@ -236,5 +236,5 @@ object Benchmarks extends Suite("optics-bench", m"Panopticon benchmarks"):
       bench(m"3 disjoint — manual .copy (optimum)")(target = 1*Second):
         '{
             val theatre = panopticon.Benchmarks.theatre
-            theatre.copy(name = t"N", home = panopticon.Benchmarks.addr, troupes = Nil)
+            theatre.copy(name = "N", home = panopticon.Benchmarks.addr, troupes = Nil)
         }

@@ -11,21 +11,21 @@ frame
   code
       case class Player(firstName: Text, year: Int)
 
-      val json: Json = Player(t"Rosalind", 1599).in[Json]
+      val json: Json = Player("Rosalind", 1599).in[Json]
 frame
   label A key for every format
-  highlight @name(t"yob")  in every format
+  highlight @name("yob")  in every format
   code
-      case class Player(firstName: Text, @name(t"yob") year: Int)
+      case class Player(firstName: Text, @name("yob") year: Int)
 
-      val json: Json = Player(t"Rosalind", 1599).in[Json]
+      val json: Json = Player("Rosalind", 1599).in[Json]
 frame
   label A key for JSON alone
-  highlight @name[Json](t"first_name")  in JSON only
+  highlight @name[Json]("first_name")  in JSON only
   code
-      case class Player(@name[Json](t"first_name") firstName: Text, @name(t"yob") year: Int)
+      case class Player(@name[Json]("first_name") firstName: Text, @name("yob") year: Int)
 
-      val json: Json = Player(t"Rosalind", 1599).in[Json]
+      val json: Json = Player("Rosalind", 1599).in[Json]
 ##
 ```
 

@@ -52,27 +52,27 @@ import vacuous.*
 // and signed—bound to the Android runtime: the application node reached from `Classfile`
 // through `Dex`.
 object Apk extends Artifact.Application:
-  def id: Text = t"apk"
+  def id: Text = "apk"
 
   // ApkConfiguration → Apk.Configuration
   object Configuration:
     // The conventional Android debug keystore (shared with Android Studio), a PKCS#12 store with a
     // well-known alias and password. The defaults produce a debuggable, emulator-installable APK.
     def default: Apk.Configuration =
-      val home = java.lang.System.getProperty("user.home").nn.tt
+      val home = java.lang.System.getProperty("user.home").nn
 
       Apk.Configuration
         ( minApi      = 26,
           targetApi   = 34,
-          packageName = t"dev.soundness.app",
+          packageName = "dev.soundness.app",
           versionCode = 1,
-          versionName = t"1.0",
-          label       = t"Soundness App",
+          versionName = "1.0",
+          label       = "Soundness App",
           permissions = Nil,
           keystore    = t"$home/.android/debug.keystore",
-          storePass   = t"android",
-          alias       = t"androiddebugkey",
-          keyPass     = t"android" )
+          storePass   = "android",
+          alias       = "androiddebugkey",
+          keyPass     = "android" )
 
   // What an Android application package needs beyond its compiled code: the Android API level it
   // targets, the package name and human label, the requested runtime permissions, and the keystore
@@ -122,54 +122,54 @@ object Apk extends Artifact.Application:
       val permissionElements: List[Axml.Element] =
         permissions.map: permission =>
           Axml.Element
-            ( t"uses-permission",
-              List(android(t"name", nameAttr, Axml.Value.Str(permission))),
+            ( "uses-permission",
+              List(android("name", nameAttr, Axml.Value.Str(permission))),
               Nil )
 
       val launcher =
         Axml.Element
-          ( t"intent-filter",
+          ( "intent-filter",
             Nil,
             List
               ( Axml.Element
-                  ( t"action",
-                    List(android(t"name", nameAttr,
-                        Axml.Value.Str(t"android.intent.action.MAIN"))),
+                  ( "action",
+                    List(android("name", nameAttr,
+                        Axml.Value.Str("android.intent.action.MAIN"))),
                     Nil ),
                 Axml.Element
-                  ( t"category",
-                    List(android(t"name", nameAttr,
-                        Axml.Value.Str(t"android.intent.category.LAUNCHER"))),
+                  ( "category",
+                    List(android("name", nameAttr,
+                        Axml.Value.Str("android.intent.category.LAUNCHER"))),
                     Nil ) ) )
 
       val activityElement =
         Axml.Element
-          ( t"activity",
+          ( "activity",
             List
-              ( android(t"name", nameAttr, Axml.Value.Str(activity)),
-                android(t"exported", exportedAttr, Axml.Value.Bool(true)) ),
+              ( android("name", nameAttr, Axml.Value.Str(activity)),
+                android("exported", exportedAttr, Axml.Value.Bool(true)) ),
             List(launcher) )
 
       val application =
         Axml.Element
-          ( t"application",
-            List(android(t"label", labelAttr, Axml.Value.Str(label))),
+          ( "application",
+            List(android("label", labelAttr, Axml.Value.Str(label))),
             List(activityElement) )
 
       val usesSdk =
         Axml.Element
-          ( t"uses-sdk",
+          ( "uses-sdk",
             List
-              ( android(t"minSdkVersion", minSdkVersion, Axml.Value.Num(minSdk)),
-                android(t"targetSdkVersion", targetSdkVersion, Axml.Value.Num(targetSdk)) ),
+              ( android("minSdkVersion", minSdkVersion, Axml.Value.Num(minSdk)),
+                android("targetSdkVersion", targetSdkVersion, Axml.Value.Num(targetSdk)) ),
             Nil )
 
       Axml.Element
-        ( t"manifest",
+        ( "manifest",
           List
-            ( Axml.Attribute(Unset, t"package", Unset, Axml.Value.Str(packageName)),
-              android(t"versionCode", Apk.Manifest.versionCode, Axml.Value.Num(versionCode)),
-              android(t"versionName", Apk.Manifest.versionName, Axml.Value.Str(versionName)) ),
+            ( Axml.Attribute(Unset, "package", Unset, Axml.Value.Str(packageName)),
+              android("versionCode", Apk.Manifest.versionCode, Axml.Value.Num(versionCode)),
+              android("versionName", Apk.Manifest.versionName, Axml.Value.Str(versionName)) ),
           usesSdk :: permissionElements + List(application) )
 
   // ApkSigner → Apk.Signer
@@ -184,7 +184,7 @@ object Apk extends Artifact.Application:
     private val chunkSize:         Int  = 1048576
     private val signAlgorithm:     Long = 0x0103L        // RSASSA-PKCS1-v1.5 with SHA2-256
     private val v2BlockId:         Long = 0x7109871aL
-    private val magic:             Text = t"APK Sig Block 42"
+    private val magic:             Text = "APK Sig Block 42"
 
     private def u32(value: Long): Data =
       Array((value & 0xff).toByte, ((value >> 8) & 0xff).toByte, ((value >> 16) & 0xff).toByte,
@@ -245,13 +245,13 @@ object Apk extends Artifact.Application:
 
       val store = js.KeyStore.getInstance("PKCS12").nn
 
-      val stream = ji.FileInputStream(keystore.s)
-      try store.load(stream, storePass.s.toCharArray) finally stream.close()
+      val stream = ji.FileInputStream(keystore)
+      try store.load(stream, Primitive.toCharArray(storePass)) finally stream.close()
 
       val privateKey =
-        Universal.cast[js.PrivateKey](store.getKey(alias.s, keyPass.s.toCharArray).nn)
+        Universal.cast[js.PrivateKey](store.getKey(alias, Primitive.toCharArray(keyPass)).nn)
 
-      val certificate = Universal.cast[jsc.X509Certificate](store.getCertificate(alias.s).nn)
+      val certificate = Universal.cast[jsc.X509Certificate](store.getCertificate(alias).nn)
       val certificateDer = Array.unsafeFrozen(certificate.getEncoded.nn)
       val publicKeyDer = Array.unsafeFrozen(certificate.getPublicKey.nn.getEncoded.nn)
 
@@ -296,7 +296,7 @@ object Apk extends Artifact.Application:
       // The ID-value pair, then the signing block framing (size, pair, size again, magic).
       val pair = concat(u64((4 + v2Block.length).toLong), u32(v2BlockId), v2Block)
       val blockLength = pair.length + 8 + 16
-      val magicBytes = Array.unsafeFrozen(magic.s.getBytes("US-ASCII").nn)
+      val magicBytes = Array.unsafeFrozen(Primitive.getBytes(magic, "US-ASCII"))
       val signingBlock = concat(u64(blockLength.toLong), pair, u64(blockLength.toLong), magicBytes)
 
       // The final file: entries, signing block, central directory, and the EOCD with its

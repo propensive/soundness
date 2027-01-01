@@ -24,7 +24,7 @@ frame
         case Enter(player: Text)
         case Exit(player: Text, pursued: Boolean)
 
-      val bytes: Data = (Cue.Exit(t"Antigonus", true): Cue).in[Protobuf].encode
+      val bytes: Data = (Cue.Exit("Antigonus", true): Cue).in[Protobuf].encode
       val cue: Cue = bytes.read[Cue in Protobuf]
 ##
 ```

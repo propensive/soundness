@@ -21,10 +21,10 @@ detail
     import soundness.*
     import strategies.throwUnsafely
 
-    val original = Sequence(t"Lear", t"Fool", t"Kent")
-    val changes = diff(Sequence(t"Lear", t"Fool", t"Kent"), Sequence(t"Lear", t"Edgar", t"Kent"))
+    val original = Sequence("Lear", "Fool", "Kent")
+    val changes = diff(Sequence("Lear", "Fool", "Kent"), Sequence("Lear", "Edgar", "Kent"))
 
-    changes.patch(original)                      // t"Lear", t"Edgar", t"Kent"
+    changes.patch(original)                      // "Lear", "Edgar", "Kent"
     changes.serialize.read[Diff[Text]].patch(original)
     ```
 
@@ -54,7 +54,7 @@ entry .diff   the minimal edit script turning one sequence into another, by Myer
     diff(Sequence('A', 'C'), Sequence('A', 'B', 'C'))
     // Diff(Diff.Par(0, 0, 'A'), Diff.Ins(1, 'B'), Diff.Par(1, 2, 'C'))
 
-    diff(Sequence(t"Lear", t"Kent"), Sequence(t"lear", t"Kent"), _.lower == _.lower).size  // 0
+    diff(Sequence("Lear", "Kent"), Sequence("lear", "Kent"), _.lower == _.lower).size  // 0
     ```
 
     Every edit the algorithm makes holds its element, so the result is a `Diff[element] &
@@ -71,12 +71,12 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
       ```scala
       import soundness.*
 
-      val changes = diff(Sequence(t"A", t"B"), Sequence(t"B", t"C", t"D"))
-      // Diff(Diff.Del(0, t"A"), Diff.Par(1, 0, t"B"), Diff.Ins(1, t"C"), Diff.Ins(2, t"D"))
+      val changes = diff(Sequence("A", "B"), Sequence("B", "C", "D"))
+      // Diff(Diff.Del(0, "A"), Diff.Par(1, 0, "B"), Diff.Ins(1, "C"), Diff.Ins(2, "D"))
 
       changes.size                           // 3
-      changes.patch(Sequence(t"A", t"B"))     // t"B", t"C", t"D"
-      changes.flip.patch(Sequence(t"B", t"C", t"D"))   // t"A", t"B"
+      changes.patch(Sequence("A", "B"))     // "B", "C", "D"
+      changes.flip.patch(Sequence("B", "C", "D"))   // "A", "B"
       ```
 
       A diff of `Text` lines serializes to the unix `diff` format with `.serialize`, and that
@@ -95,8 +95,8 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
       import soundness.*
       import strategies.throwUnsafely
 
-      Chain(t"2c2,3", t"< Fool", t"---", t"> Edgar", t"> Regan").read[Diff[Text]]
-      // Diff(Diff.Par(0, 0), Diff.Del(1, t"Fool"), Diff.Ins(1, t"Edgar"), Diff.Ins(2, t"Regan"))
+      Chain("2c2,3", "< Fool", "---", "> Edgar", "> Regan").read[Diff[Text]]
+      // Diff(Diff.Par(0, 0), Diff.Del(1, "Fool"), Diff.Ins(1, "Edgar"), Diff.Ins(2, "Regan"))
       ```
 
       The format does not repeat the unchanged lines, so the `Par`s of a parsed diff carry no
@@ -112,8 +112,8 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
       ```scala
       import soundness.*
 
-      diff(Sequence(t"a", t"b", t"c", t"d"), Sequence(t"a", t"d")).serialize
-      // t"2,3d1", t"< b", t"< c"
+      diff(Sequence("a", "b", "c", "d"), Sequence("a", "d")).serialize
+      // "2,3d1", "< b", "< c"
       ```
   entry .redraft   renders a retained diff of text as a `Redraft`, with as much context as asked for
       An extension on `Diff[Text] & Retained`, such as the result of `diff`. The context is a
@@ -125,25 +125,25 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
       ```scala fuel
       alternative Minimal
         code
-            val source = Sequence(t"a", t"b", t"c", t"d", t"e")
-            val target = Sequence(t"a", t"b", t"C", t"d", t"e")
+            val source = Sequence("a", "b", "c", "d", "e")
+            val target = Sequence("a", "b", "C", "d", "e")
 
             diff(source, target).redraft().serialize
-            // t"- c", t"+ C"
+            // "- c", "+ C"
       alternative Fixed
         code
-            val source = Sequence(t"a", t"b", t"c", t"d", t"e")
-            val target = Sequence(t"a", t"b", t"C", t"d", t"e")
+            val source = Sequence("a", "b", "c", "d", "e")
+            val target = Sequence("a", "b", "C", "d", "e")
 
             diff(source, target).redraft(Redraft.Context.Fixed(1)).serialize
-            // t"b", t"- c", t"+ C", t"d"
+            // "b", "- c", "+ C", "d"
       alternative Full
         code
-            val source = Sequence(t"a", t"b", t"c", t"d", t"e")
-            val target = Sequence(t"a", t"b", t"C", t"d", t"e")
+            val source = Sequence("a", "b", "c", "d", "e")
+            val target = Sequence("a", "b", "C", "d", "e")
 
             diff(source, target).redraft(Redraft.Context.Full).serialize
-            // t"a", t"b", t"- c", t"+ C", t"d", t"e"
+            // "a", "b", "- c", "+ C", "d", "e"
       ##
       ```
 
@@ -183,8 +183,8 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
         import soundness.*
 
         val changes =
-          diff(Sequence(t"Lear", t"Fool", t"Kent"), Sequence(t"Lear", t"Edgar", t"Kent"))
-        changes.patch(Sequence(t"Lear", t"Fool", t"Kent"))   // t"Lear", t"Edgar", t"Kent"
+          diff(Sequence("Lear", "Fool", "Kent"), Sequence("Lear", "Edgar", "Kent"))
+        changes.patch(Sequence("Lear", "Fool", "Kent"))   // "Lear", "Edgar", "Kent"
         ```
 
         A diff which deletes or keeps beyond the end of the sequence it is applied to panics:
@@ -202,12 +202,12 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
         import proximities.levenshteinProximity
         import caseSensitivity.caseSensitive
 
-        val italian = Sequence(t"zero", t"uno", t"due", t"tre")
-        val spanish = Sequence(t"cero", t"uno", t"dos", t"tres")
+        val italian = Sequence("zero", "uno", "due", "tre")
+        val spanish = Sequence("cero", "uno", "dos", "tres")
 
         diff(italian, spanish).rdiff(_.proximity(_) < 4)
-        // RDiff(Diff.Sub(0, 0, t"zero", t"cero"), Diff.Par(1, 1, t"uno"),
-        //       Diff.Sub(2, 2, t"due", t"dos"), Diff.Sub(3, 3, t"tre", t"tres"))
+        // RDiff(Diff.Sub(0, 0, "zero", "cero"), Diff.Par(1, 1, "uno"),
+        //       Diff.Sub(2, 2, "due", "dos"), Diff.Sub(3, 3, "tre", "tres"))
         ```
 
         The second parameter, `subSize` (default `1`), pairs a region outright, without
@@ -234,10 +234,10 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
         import soundness.*
 
         def describe(change: Diff.Change[Text]): Text = change match
-          case Diff.Par(_, _, _)       => t"keep"
-          case Diff.Del(_, _)          => t"remove"
+          case Diff.Par(_, _, _)       => "keep"
+          case Diff.Del(_, _)          => "remove"
           case Diff.Ins(_, value)      => t"add $value"
-          case Diff.Sub(_, _, _, _)    => t"change"
+          case Diff.Sub(_, _, _, _)    => "change"
         ```
     refer dissonance.Diff.Edit
     refer dissonance.RDiff
@@ -306,8 +306,8 @@ entry .RDiff   an aligned diff, in which a similar deletion and insertion are pa
       ```scala
       import soundness.*
 
-      val aligned = diff(Sequence(t"a", t"b"), Sequence(t"a", t"c")).rdiff(_ == _)
-      // RDiff(Diff.Par(0, 0, t"a"), Diff.Sub(1, 1, t"b", t"c"))
+      val aligned = diff(Sequence("a", "b"), Sequence("a", "c")).rdiff(_ == _)
+      // RDiff(Diff.Par(0, 0, "a"), Diff.Sub(1, 1, "b", "c"))
       ```
   refer dissonance.Diff
   refer dissonance.Diff.Change
@@ -366,8 +366,8 @@ entry .retained   marks an edit or a diff as `Retained`, where every value is kn
     ```scala
     import soundness.*
 
-    val changes = Diff(Diff.Par(0, 0, t"a"), Diff.Ins(1, t"b")).retained
-    changes.redraft().serialize   // t"a", t"+ b": the context places the insertion
+    val changes = Diff(Diff.Par(0, 0, "a"), Diff.Ins(1, "b")).retained
+    changes.redraft().serialize   // "a", "+ b": the context places the insertion
     ```
 
     `Diff.Edit#map` and `Diff#map` drop the mark, which must be re-applied with `retained` when the
@@ -382,7 +382,7 @@ entry .kept   an edit's value: a bare element on a `Retained` edit, and `Optiona
     ```scala
     import soundness.*
 
-    val edit = Diff.Del(0, t"gone").retained
+    val edit = Diff.Del(0, "gone").retained
     val text: Text = edit.kept
     ```
 
@@ -411,10 +411,10 @@ entry .Redraft   a forgiving patch of text lines: only the changes, located by s
       import soundness.*
       import strategies.throwUnsafely
 
-      val source = Sequence(t"line1", t"line2", t"line3")
+      val source = Sequence("line1", "line2", "line3")
 
-      Redraft.parse(Chain(t"- line2", t"+ new line 2a")).patch(source)
-      // t"line1", t"new line 2a", t"line3"
+      Redraft.parse(Chain("- line2", "+ new line 2a")).patch(source)
+      // "line1", "new line 2a", "line3"
       ```
 
       Context and removed lines are matched in order, each against the first matching line
@@ -440,8 +440,8 @@ entry .Redraft   a forgiving patch of text lines: only the changes, located by s
       ```scala
       import soundness.*
 
-      Redraft.parse(Chain(t"< forced", t"> add", t"\\- escaped"))
-      // Redraft(Cut(t"forced"), Add(t"add"), Keep(t"- escaped"))
+      Redraft.parse(Chain("< forced", "> add", "\\- escaped"))
+      // Redraft(Cut("forced"), Add("add"), Keep("- escaped"))
       ```
   entry .render   renders a retained diff of text as a redraft with the given context
       The implementation of `Diff.redraft`, which is the usual way to call it. `Minimal`
@@ -472,8 +472,8 @@ entry .Redraft   a forgiving patch of text lines: only the changes, located by s
       ```scala
       import soundness.*
 
-      Redraft.parse(Chain(t"- a")).verify(Sequence(t"a", t"b", t"a"))
-      // List(Redraft.Anomaly(0, t"a", Redraft.Error.Reason.Unanchored))
+      Redraft.parse(Chain("- a")).verify(Sequence("a", "b", "a"))
+      // List(Redraft.Anomaly(0, "a", Redraft.Error.Reason.Unanchored))
       ```
   entry .Context   how much unchanged context a rendered redraft keeps
     detail
@@ -491,8 +491,8 @@ entry .Redraft   a forgiving patch of text lines: only the changes, located by s
         ```scala
         import soundness.*
 
-        val source = Sequence(t"line1", t"line2")
-        capture[Redraft.Error](Redraft.parse(Chain(t"absent", t"- line2")).patch(source))
+        val source = Sequence("line1", "line2")
+        capture[Redraft.Error](Redraft.parse(Chain("absent", "- line2")).patch(source))
         . reason   // Redraft.Error.Reason.NoMatch
         ```
     entry .Reason   why a directive of a redraft could not be applied
@@ -526,7 +526,7 @@ entry .Redraft   a forgiving patch of text lines: only the changes, located by s
       import soundness.*
       import strategies.throwUnsafely
 
-      Redraft.parse(Chain(t"b", t"- a")).patch(Sequence(t"a", t"b", t"a"))   // t"a", t"b"
+      Redraft.parse(Chain("b", "- a")).patch(Sequence("a", "b", "a"))   // "a", "b"
       ```
 
 entry .evolve   tracks elements through a series of versions, identifying each across them all

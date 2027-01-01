@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 4 1 0 0f165adedcf7b4820a357053fcee1376
++       val line = "Lord, what <em>fools</em> these mortals be".read[Html]
+
+@ 0 2 0 0ef6c7d2e3be2b1909967148ecc937f5
++       val line = "Lord, what <em>fools</em> these mortals be".read[Html]
++       val cast = "<ul><li>Puck<li>Oberon</ul>".read[Html of "ul"]

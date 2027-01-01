@@ -15,7 +15,6 @@ representation with a different name for the compiler's purposes only:
 ```scala fuel
 parse
 ##
-into opaque type Text <: Matchable & caps.Pure = String & caps.Pure
 opaque type Quantity[units <: Measure] = Double
 opaque type Unset <: Matchable & caps.Pure = Null & caps.Pure
 opaque type Location = Long          // latitude and longitude, packed
@@ -62,7 +61,7 @@ boxing appears:
 parse
 ##
 def callsTypeclassOp(bytecode: Bytecode): Boolean =
-  val ops = Set(t"negate", t"add", t"subtract", t"multiply", t"divide", t"root", t"op")
+  val ops = Set("negate", "add", "subtract", "multiply", "divide", "root", "op")
   bytecode.instructions.exists: instruction =>
     instruction.opcode match
       case Bytecode.Opcode.Invokevirtual(_, name, _)      => ops.has(name)

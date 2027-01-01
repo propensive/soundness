@@ -168,17 +168,17 @@ private[anthology] object ScalacChannel:
     case scala.Array(label: String, scala.Array(level: Integer, file: String, message: String,
         span: scala.Array[Object] @unchecked, markup: scala.Array[Object] @unchecked,
         code: scala.Array[Object] @unchecked, related: scala.Array[Object] @unchecked,
-        fixes: scala.Array[Object] @unchecked)) if label.tt == t"Noticed" =>
+        fixes: scala.Array[Object] @unchecked)) if label == "Noticed" =>
 
       Signal.Noticed
-        ( level.intValue, file.tt, message.tt, optional(span)(extent), optional(markup)(text),
+        ( level.intValue, file, message, optional(span)(extent), optional(markup)(text),
           optional(code)(text), several(related)(place), several(fixes)(patch) )
 
     case scala.Array(label: String, scala.Array(percentage: Integer, stage: String))
-    if label.tt == t"Progressed" =>
-      Signal.Progressed(percentage.intValue, stage.tt)
+    if label == "Progressed" =>
+      Signal.Progressed(percentage.intValue, stage)
 
-    case scala.Array(label: String, _) if label.tt == t"Polled" =>
+    case scala.Array(label: String, _) if label == "Polled" =>
       Signal.Polled
 
     case _ =>
@@ -197,7 +197,7 @@ private[anthology] object ScalacChannel:
 
   private def place(pojo: Object | Null): Place = pojo match
     case scala.Array(file: String, span: scala.Array[Object] @unchecked, message: String) =>
-      Place(file.tt, optional(span)(extent), message.tt)
+      Place(file, optional(span)(extent), message)
 
     case _ =>
       fault
@@ -205,7 +205,7 @@ private[anthology] object ScalacChannel:
   private def patch(pojo: Object | Null): Patch = pojo match
     case scala.Array(fix: Integer, title: String, file: String,
         span: scala.Array[Object] @unchecked, replacement: String) =>
-      Patch(fix.intValue, title.tt, file.tt, extent(span), replacement.tt)
+      Patch(fix.intValue, title, file, extent(span), replacement)
 
     case _ =>
       fault
@@ -223,7 +223,7 @@ private[anthology] object ScalacChannel:
       List.build: list =>
         entries.foreach:
           case scala.Array(path: String, content: scala.Array[Byte]) =>
-            list.add(Classfile(path.tt, bytes(content)))
+            list.add(Classfile(path, bytes(content)))
 
           case _ =>
             fault
@@ -235,7 +235,7 @@ private[anthology] object ScalacChannel:
     safely[Pojo.Error](Pojo(content).as[Data]).or(fault)
 
   def text(pojo: Object | Null): Text = pojo match
-    case string: String => string.tt
+    case string: String => string
     case _              => fault
 
   def affirmed(pojo: Object | Null): Boolean = pojo match

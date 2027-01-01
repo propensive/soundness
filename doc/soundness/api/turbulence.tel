@@ -27,10 +27,10 @@ detail
     import strategies.throwUnsafely
     import lineSeparation.adaptiveLinefeedLineSeparation
 
-    val text: Text = t"The quick brown fox\njumps over the lazy dog"
+    val text: Text = "The quick brown fox\njumps over the lazy dog"
     val bytes: Data = text.read[Data]              // the UTF-8 bytes
     bytes.read[Text]                               // the text again
-    bytes.source[Data].delineate.records.to[List]  // List(t"The quick brown fox", t"jumps over the lazy dog")
+    bytes.source[Data].delineate.records.to[List]  // List("The quick brown fox", "jumps over the lazy dog")
     ```
 
     A `Stream` is a pull endpoint over a buffer, not a lazy list of chunks: a consumer calls
@@ -98,8 +98,8 @@ entry .Streamable   a value which opens as a pull endpoint: a `Stream` of `Data`
         given streamable: Row is Streamable by Text over Credit =
           row => Stream(t"${row.name},${row.count}")
 
-      Row(t"apples", 3).source[Text]
-      Row(t"apples", 3).read[Text]   // t"apples,3"
+      Row("apples", 3).source[Text]
+      Row("apples", 3).read[Text]   // "apples,3"
       ```
 
       Values which are streamable without any instance of their own: `Data` and `Text`
@@ -165,8 +165,8 @@ entry .Streamable   a value which opens as a pull endpoint: a `Stream` of `Data`
       import soundness.*
       import strategies.throwUnsafely
 
-      val input = java.io.ByteArrayInputStream(Array.unsafeJvm(t"hello".read[Data]))
-      input.read[Text]   // t"hello"
+      val input = java.io.ByteArrayInputStream(Array.unsafeJvm("hello".read[Data]))
+      input.read[Text]   // "hello"
       ```
   entry .channel   any `java.nio.channels.ReadableByteChannel` is a byte source
       As `.inputStream`, reading each block with `channel.read(buffer)`; needs a
@@ -208,8 +208,8 @@ entry .Readable   a source which can be read whole as a result type: the composi
       import charsets.utf8Charset
       import codepages.utf8Codepage
 
-      val text = t"The quick brown fox"
-      text.read[Text]          // t"The quick brown fox"
+      val text = "The quick brown fox"
+      text.read[Text]          // "The quick brown fox"
       text.read[Data]          // the UTF-8 bytes
       text.read[Chain[Text]]   // the text as a lazy chain of chunks
       text.read[Data].read[Text]
@@ -284,7 +284,7 @@ entry .Aggregable   a result type which can be built from a stream of `Data` or 
           summon[Text is Aggregable by Text].map: text =>
             Shout(text.upper)
 
-      t"the quick brown fox".read[Shout]   // Shout(t"THE QUICK BROWN FOX")
+      "the quick brown fox".read[Shout]   // Shout("THE QUICK BROWN FOX")
       ```
   refer turbulence.Readable
   refer turbulence.read
@@ -329,8 +329,8 @@ entry .Writable   a destination which drains a whole stream of `Data` or `Text` 
             region => range => store.buffer.append(region.materialize(range).s)
 
       val store = Store()
-      t"hello".writeTo(store)
-      t"hello".read[Data].writeTo(store)   // bytes, through the decoding adapter
+      "hello".writeTo(store)
+      "hello".read[Data].writeTo(store)   // bytes, through the decoding adapter
       ```
 
       A write failure is reported, not thrown: the JDK givens take an `Emit[Truncation.Error]`
@@ -357,7 +357,7 @@ entry .Writable   a destination which drains a whole stream of `Data` or `Text` 
       import strategies.throwUnsafely
 
       val output = java.io.ByteArrayOutputStream()
-      t"hello".read[Data].writeTo(output)
+      "hello".read[Data].writeTo(output)
       output.toByteArray.nn.length   // 5
       ```
   entry .outputStreamText   a `java.io.OutputStream` is writable by `Text`, encoded through the `Codepage` in scope
@@ -393,7 +393,7 @@ entry .Sink   a destination which opens as a push endpoint: an `Intake` of `Data
 
       val output = java.io.ByteArrayOutputStream()
       val sink = summon[(java.io.ByteArrayOutputStream is Sink by Data over Credit)^]
-      t"hello".read[Data].source[Data].pump(sink.intake(output))
+      "hello".read[Data].source[Data].pump(sink.intake(output))
       output.toByteArray.nn.length   // 5
       ```
 
@@ -447,7 +447,7 @@ entry .Loadable   a document type which parses from a stream of `Data` or `Text`
       import strategies.throwUnsafely
       import charsets.utf8Charset
 
-      val document: Document[Xml] = t"<doc><a/></doc>".load[Xml]
+      val document: Document[Xml] = "<doc><a/></doc>".load[Xml]
       document()         // the parsed Xml root
       document.metadata
       ```
@@ -530,22 +530,22 @@ entry .LineSeparation   a line-ending policy: which of CR, LF, CRLF and LFCR end
         code
             locally:
               import lineSeparation.adaptiveLinefeedLineSeparation
-              t"a\r\nb\rc\nd".delineate.to[List]   // List(t"a", t"b", t"c", t"d")
+              "a\r\nb\rc\nd".delineate.to[List]   // List("a", "b", "c", "d")
       alternative Linefeed
         code
             locally:
               import lineSeparation.linefeedLineSeparation
-              t"a\r\nb\rc\nd".delineate.to[List]   // List(t"a", t"bc", t"d")
+              "a\r\nb\rc\nd".delineate.to[List]   // List("a", "bc", "d")
       alternative Carriage return
         code
             locally:
               import lineSeparation.carriageReturnLineSeparation
-              t"a\r\nb\rc\nd".delineate.to[List]   // List(t"a", t"b", t"cd")
+              "a\r\nb\rc\nd".delineate.to[List]   // List("a", "b", "cd")
       alternative CRLF
         code
             locally:
               import lineSeparation.carriageReturnLinefeedLineSeparation
-              t"a\r\nb\rc\nd".delineate.to[List]   // List(t"a", t"bc\nd")
+              "a\r\nb\rc\nd".delineate.to[List]   // List("a", "bc\nd")
       ##
       ```
 
@@ -607,7 +607,7 @@ entry .lineSeparation   the standard line-ending policies, each a given to impor
       import soundness.*
       import lineSeparation.adaptiveLinefeedLineSeparation
 
-      t"one two\nthree four\r\nfive".delineate.to[List]   // List(t"one two", t"three four", t"five")
+      "one two\nthree four\r\nfive".delineate.to[List]   // List("one two", "three four", "five")
       ```
 
       `adaptiveLinefeedLineSeparation` suits input of unknown provenance; the strict
@@ -646,8 +646,8 @@ entry .source   opens a value as a pull endpoint, naming the element type: `valu
       import soundness.*
       import codepages.utf8Codepage
 
-      t"The quick brown fox".source[Text].memoize
-      t"The quick brown fox".source[Data].memoize
+      "The quick brown fox".source[Text].memoize
+      "The quick brown fox".source[Data].memoize
       ```
   refer turbulence.Streamable
 
@@ -665,7 +665,7 @@ entry .read   reads a value whole as the type named: `value.read[Text]`, `value.
       import codepages.utf8Codepage
       import strategies.throwUnsafely
 
-      t"The quick brown fox".read[Data].read[Text]   // t"The quick brown fox"
+      "The quick brown fox".read[Data].read[Text]   // "The quick brown fox"
       ```
 
       A JDK source raises `Truncation.Error` through the `Tactic` its `Streamable` given
@@ -686,7 +686,7 @@ entry .writeTo   drains a value into a destination: `value.writeTo(target)`
       import strategies.throwUnsafely
 
       val output = java.io.ByteArrayOutputStream()
-      t"The quick brown fox".read[Data].writeTo(output)
+      "The quick brown fox".read[Data].writeTo(output)
       ```
   refer turbulence.Writable
   refer turbulence.Streamable
@@ -707,7 +707,7 @@ entry .load   parses a value as a document type, keeping the metadata: `value.lo
       import strategies.throwUnsafely
       import charsets.utf8Charset
 
-      t"<doc><a/></doc>".load[Xml]()
+      "<doc><a/></doc>".load[Xml]()
       ```
   refer turbulence.Loadable
   refer turbulence.Document
@@ -734,7 +734,7 @@ entry .delineate   splits text or bytes into lines under the `LineSeparation` in
             import strategies.throwUnsafely
             import lineSeparation.adaptiveLinefeedLineSeparation
 
-            val bytes: Data = t"first\nsecond\r\nthird".read[Data]
+            val bytes: Data = "first\nsecond\r\nthird".read[Data]
             bytes.source[Data]
       frame
         label Split into lines, as a record stream
@@ -744,7 +744,7 @@ entry .delineate   splits text or bytes into lines under the `LineSeparation` in
             import strategies.throwUnsafely
             import lineSeparation.adaptiveLinefeedLineSeparation
 
-            val bytes: Data = t"first\nsecond\r\nthird".read[Data]
+            val bytes: Data = "first\nsecond\r\nthird".read[Data]
             bytes.source[Data].delineate
       frame
         label Drained as records
@@ -754,8 +754,8 @@ entry .delineate   splits text or bytes into lines under the `LineSeparation` in
             import strategies.throwUnsafely
             import lineSeparation.adaptiveLinefeedLineSeparation
 
-            val bytes: Data = t"first\nsecond\r\nthird".read[Data]
-            bytes.source[Data].delineate.records.to[List]   // List(t"first", t"second", t"third")
+            val bytes: Data = "first\nsecond\r\nthird".read[Data]
+            bytes.source[Data].delineate.records.to[List]   // List("first", "second", "third")
       frame
         label Or written out, one line per record
         code
@@ -765,9 +765,9 @@ entry .delineate   splits text or bytes into lines under the `LineSeparation` in
             import strategies.throwUnsafely
             import lineSeparation.adaptiveLinefeedLineSeparation
 
-            val bytes: Data = t"first\nsecond\r\nthird".read[Data]
+            val bytes: Data = "first\nsecond\r\nthird".read[Data]
             val output = java.io.ByteArrayOutputStream()
-            bytes.source[Data].delineate.records.map(_ + t"\n").to[Chain].writeTo(output)
+            bytes.source[Data].delineate.records.map(_ + "\n").to[Chain].writeTo(output)
       ##
       ```
 
@@ -789,7 +789,7 @@ entry .inputStream   a byte stream as a `java.io.InputStream`, for handing to JD
     import soundness.*
     import codepages.utf8Codepage
 
-    val input: java.io.InputStream = t"hello".source[Data].inputStream
+    val input: java.io.InputStream = "hello".source[Data].inputStream
     input.read()   // 104
     ```
 
@@ -877,10 +877,10 @@ entry .Relay   a bus from any number of producer threads to one reader of record
       import soundness.*
 
       val relay = Relay[Text]()
-      relay.put(t"one")
-      relay.put(t"two")
+      relay.put("one")
+      relay.put("two")
       relay.stop()
-      relay.stream.records.to[List]   // List(t"one", t"two")
+      relay.stream.records.to[List]   // List("one", "two")
       ```
 
       The reader blocks for the first record and then takes whatever else has already
@@ -916,10 +916,10 @@ entry .Relay   a bus from any number of producer threads to one reader of record
       import abstractables.millisecondsAbstractable
 
       val relay = Relay[Text]()
-      relay.put(t"a")
-      relay.put(t"b")
+      relay.put("a")
+      relay.put("b")
       relay.stop()
-      relay.batches(50L).to[List]   // List(List(t"a", t"b"))
+      relay.batches(50L).to[List]   // List(List("a", "b"))
       ```
 
 entry .StreamOutputStream   a `java.io.OutputStream` whose writes become a lazy `Chain[Data]`
@@ -974,8 +974,8 @@ entry .Stdio   the standard streams as a value: `out`, `err`, `in` and the termi
       import stdios.javaLangSystemStdio
       import termcapDefinitions.basicTermcap
 
-      Out.println(t"started")
-      Err.println(t"a warning")
+      Out.println("started")
+      Err.println("a warning")
       summon[Stdio].platform   // true
       ```
 
@@ -1044,7 +1044,7 @@ entry .Stdio   the standard streams as a value: `out`, `err`, `in` and the termi
       Stdio.divert(guest):
         java.lang.System.out.nn.print("routed")
 
-      buffer.toString("UTF-8").nn.tt   // t"routed"
+      buffer.toString("UTF-8").nn.tt   // "routed"
       ```
   entry .capture   runs a block with its `System.out` and `System.err` output collected as text
       `Stdio.capture(block)` is `.divert` into a pair of in-memory UTF-8 streams, returning a
@@ -1058,7 +1058,7 @@ entry .Stdio   the standard streams as a value: `out`, `err`, `in` and the termi
       Stdio.capture:
         java.lang.System.out.nn.print("shown")
         7
-      // Stdio.Capture(7, t"shown", t"")
+      // Stdio.Capture(7, "shown", "")
       ```
   entry #termcap   what the terminal at the other end of standard output can render
   entry #errTermcap   what standard error can render: standard output's `termcap`, unless the `Stdio` says otherwise
@@ -1101,10 +1101,10 @@ entry .Out   standard output, through the `Stdio` in scope
       import stdios.javaLangSystemStdio
       import termcapDefinitions.basicTermcap
 
-      Out.println(t"Hello world")
-      Out.print(t"no newline")
+      Out.println("Hello world")
+      Out.print("no newline")
       Out.println()
-      Out.write(t"raw\n".read[Data])
+      Out.write("raw\n".read[Data])
       ```
 
       In a daemon or a CLI the `Stdio` is the client's, so this is the only output which
@@ -1130,7 +1130,7 @@ entry .Err   standard error, through the `Stdio` in scope
       import stdios.javaLangSystemStdio
       import termcapDefinitions.basicTermcap
 
-      Err.println(t"a warning")
+      Err.println("a warning")
       ```
   refer turbulence.Stdio
   refer turbulence.Out
@@ -1216,9 +1216,9 @@ entry .Confluence   merges several pull endpoints into one, in arrival order
 
       supervise:
         Confluence
-          ( Stream.Source(Stream(t"one")),
-            Stream.Source(Stream(t"two")),
-            Stream.Source(Stream(t"three")) )
+          ( Stream.Source(Stream("one")),
+            Stream.Source(Stream("two")),
+            Stream.Source(Stream("three")) )
         . memoize
       ```
 
@@ -1249,7 +1249,7 @@ entry .Divergence   delivers one pull endpoint to several subscribers, each chun
       import probates.cancelProbate
 
       supervise:
-        val subscribers = Divergence(Stream(t"shared"), 2)
+        val subscribers = Divergence(Stream("shared"), 2)
         subscribers(0).memoize
       ```
 
@@ -1276,7 +1276,7 @@ entry .convey   pumps a stream into an intake on its own task
       supervise:
         val output = java.io.ByteArrayOutputStream()
         val sink = summon[(java.io.ByteArrayOutputStream is Sink by Data over Credit)^]
-        t"hello".read[Data].source[Data].convey(sink.intake(output)).await()
+        "hello".read[Data].source[Data].convey(sink.intake(output)).await()
       ```
   refer turbulence.Sink
   refer turbulence.Confluence

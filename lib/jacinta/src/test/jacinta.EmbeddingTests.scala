@@ -57,20 +57,20 @@ object EmbeddingTests extends Suite("json-embedding", m"Jacinta embedding tests"
     test(m"an object is a map of its members"):
       plays.keys.to[Set]
 
-    . assert(_ == Set(t"Hamlet", t"Twelfth Night", t"The Tempest"))
+    . assert(_ == Set("Hamlet", "Twelfth Night", "The Tempest"))
 
     test(m"a case class is made from the members which are its fields"):
-      plays.at(t"Twelfth Night").let(_ == Play(t"comedy", 5, List(Role(t"Viola", 335, false)), 1602.0, Unset))
+      plays.at("Twelfth Night").let(_ == Play("comedy", 5, List(Role("Viola", 335, false)), 1602.0, Unset))
 
     . assert(_ == true)
 
     test(m"a member which is in the document is the value of an optional field"):
-      plays.at(t"Hamlet").let(_.source)
+      plays.at("Hamlet").let(_.source)
 
-    . assert(_ == t"Saxo Grammaticus")
+    . assert(_ == "Saxo Grammaticus")
 
     test(m"a list which the document does not have is empty"):
-      plays.at(t"The Tempest").let(_.roles.nil)
+      plays.at("The Tempest").let(_.roles.nil)
 
     . assert(_ == true)
 

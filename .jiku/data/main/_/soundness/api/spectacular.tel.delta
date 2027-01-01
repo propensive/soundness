@@ -1,0 +1,64 @@
+jiku 2 release
+
+@ 0 4 0 0ed5ea42c886f9631b42f0b3a47b5dc5
++     "Lear".show                      // "Lear"
++     "Lear".inspect                   // "t\"Lear\""
++     Person("Lear", 80).inspect       // "Person(name:t\"Lear\" ╱ age:80)"
++     t"adult: ${true}"                 // "adult: yes"
+
+@ 0 1 0 05f2039bb245223a18a194f4d7064049
++     row  text  `"…"`
+
+@ 0 2 0 13ae915d09419d7f1f7bfce8dfad5ad8
++     43.show                   // "43"
++     List(1, 2, 3).show        // "[1, 2, 3]"
+
+@ 0 3 0 09d4051c4785b2751350c789aa03e81f
++     "Hello\nworld".inspect            // "t\"Hello\\nworld\""
++     (5: Optional[Int]).inspect         // "｢5｣"
++     Map(1 -> 2, 3 -> 4).inspect        // "{1 → 2, 3 → 4}"
+
+@ 0 1 0 1a513ea61155c70f1495dca709b281f6
++       Money(1099).show   // "£10.99"
+
+@ 0 1 0 0b339f8c9f1b1c5b075a17c2ad209693
+
+@ 0 1 0 0c22667d13e53e261853f5c8672cf960
++       true.show   // "on"
+
+@ 0 3 0 178bfec55d7d9aa417549f0cd14adaec
++       (Shape.Circle(5): Shape).inspect   // "Circle(radius:5)"
++       ("Lear", 80).inspect              // "(t\"Lear\" ╱ 80)"
++       (name = "Lear", age = 80).inspect   // "(name:t\"Lear\" ╱ age:80)"
+
+@ 0 1 0 1b369ff7f99f8f98150f049ea1ef87e5
++       - text: `"…"` with escapes, `'x'` a character
+
+@ 0 1 0 1d71d747992e8e1e1ba35accae1a5a78
++       Inspectable.fallbacks("text".inspect, 'x'.inspect, Set(1, 2).inspect)   // Nil
+
+@ 0 2 0 1154f5b7a03aa4b41426b6da3275aaf9
++   entry .text   renders a `Text` as an escaped literal, `"…"`
+
+@ 0 1 0 1bd75c1ead17a81d06f656e4fab62950
++       character as `\u001b`, so a text containing a newline is distinguishable from one containing `\` and `n`
+
+@ 0 2 0 0166c8ea1b398e3d0382834898c8bf02
++       given Exception is Showable = _ => "<exception>"
++       Exception("error message").inspect   // "⸢<exception>⸣"
+
+@ 0 2 0 05d926c567435ada1e4800dbfcd2bb2d
++       given Affirmation = Affirmation("+", "-")
++       t"${true}${false}"   // "+-"
+
+@ 0 1 0 0b45b0bec2b48f970b162d49ca17450a
++             t"${true} ${false}"   // "yes no"
+
+@ 0 1 0 1d794d1c13653bee10212b344721eab9
++             t"${true} ${false}"   // "on off"
+
+@ 0 1 0 08148be00d3bedb1126f4e778f34fe7b
++             t"${true} ${false}"   // "true false"
+
+@ 0 1 0 0c81ff4a29a91fb91ccb297b2c9152d8
++             t"${true} ${false}"   // "1 0"

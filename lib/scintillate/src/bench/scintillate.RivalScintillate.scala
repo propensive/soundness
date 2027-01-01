@@ -51,21 +51,21 @@ object RivalScintillate:
   case class Greeting(message: Text)
 
   val large: Data = HttpWorkload.largeBody.snapshot
-  val requestId: Text = HttpWorkload.requestIdHeader.tt.lower
+  val requestId: Text = HttpWorkload.requestIdHeader.lower
 
   val handler: Http.Connection ?=> Http.Response =
     request.location match
-      case t"/bench" => Http.Response(Http.Ok)(t"Hello, World!")
-      case t"/json"  => Http.Response(Http.Ok)(Greeting(t"Hello, World!").in[Json])
-      case t"/large" => Http.Response(Http.Ok)(large)
-      case t"/echo"  => Http.Response(Http.Ok)(request.body().memoize)
+      case "/bench" => Http.Response(Http.Ok)("Hello, World!")
+      case "/json"  => Http.Response(Http.Ok)(Greeting("Hello, World!").in[Json])
+      case "/large" => Http.Response(Http.Ok)(large)
+      case "/echo"  => Http.Response(Http.Ok)(request.body().memoize)
 
-      case location if location.starts(t"/user/") =>
-        val value = request.textHeaders.filter(_.key.lower == requestId).head.lay(t"")(_.value)
+      case location if location.starts("/user/") =>
+        val value = request.textHeaders.filter(_.key.lower == requestId).head.lay("")(_.value)
         Http.Response(Http.Ok)(t"${location.skip(6)}:$value")
 
       case _ =>
-        Http.Response(Http.NotFound)(t"")
+        Http.Response(Http.NotFound)("")
 
   // The `Threading` in force here selects the kind of thread `SocketServer`'s
   // per-connection daemons run on — independent of the harness workers' threading.

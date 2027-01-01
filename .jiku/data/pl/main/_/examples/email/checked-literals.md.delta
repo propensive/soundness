@@ -1,0 +1,13 @@
+jiku 2 language
+
+!         t"Pray come to the feast.".send
+!           ( subject = t"A feast at the Capulets'",
+@ 5 2 0 06287176e701af9512e13124fdf9ee99
++         t"Pray come to the feast.".send
++           ( subject = t"A feast at the Capulets'",
+
+!         t"Pray come to the feast.".send
+!           ( subject = t"A feast at the Capulets'",
+@ 5 2 0 1950fcfd960afc750e982a85a7afe8ed
++         t"Pray come to the feast.".send
++           ( subject = t"A feast at the Capulets'",

@@ -64,7 +64,7 @@ case class BenchAuthor(name: Text, born: Int)
 case class BenchBook
   ( @Xml.attribute isbn:        Text,
     title:                      Text,
-    @name[Xml](t"pageCount") pages: Int,
+    @name[Xml]("pageCount") pages: Int,
     author:                     BenchAuthor,
     tags:                       List[Text] )
 
@@ -117,7 +117,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
   def parseDom(text: String): org.w3c.dom.Document =
     val factory = javax.xml.parsers.DocumentBuilderFactory.newDefaultInstance().nn
     factory.setNamespaceAware(true)
-    val input = java.io.ByteArrayInputStream(text.getBytes("UTF-8").nn)
+    val input = java.io.ByteArrayInputStream(Primitive.getBytes(text, "UTF-8"))
     factory.newDocumentBuilder().nn.parse(input).nn
 
   // Walks the DOM, writing each node through the StAX writer; attributes are written with
@@ -158,12 +158,12 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
   lazy val document3: Document[Xml] = unsafely(xml3.load[Xml])
   lazy val document4: Document[Xml] = unsafely(xml4.load[Xml])
   lazy val document5: Document[Xml] = unsafely(xml5.load[Xml])
-  lazy val xmlBytes1: Data = Array.unsafeFrozen(xmlText1.getBytes("UTF-8").nn)
-  lazy val xmlBytes2: Data = Array.unsafeFrozen(xmlText2.getBytes("UTF-8").nn)
-  lazy val xmlBytes3: Data = Array.unsafeFrozen(xmlText3.getBytes("UTF-8").nn)
-  lazy val xmlBytes4: Data = Array.unsafeFrozen(xmlText4.getBytes("UTF-8").nn)
-  lazy val xmlBytes5: Data = Array.unsafeFrozen(xmlText5.getBytes("UTF-8").nn)
-  lazy val xmlBytes6: Data = Array.unsafeFrozen(xmlText6.getBytes("UTF-8").nn)
+  lazy val xmlBytes1: Data = Array.unsafeFrozen(Primitive.getBytes(xmlText1, "UTF-8"))
+  lazy val xmlBytes2: Data = Array.unsafeFrozen(Primitive.getBytes(xmlText2, "UTF-8"))
+  lazy val xmlBytes3: Data = Array.unsafeFrozen(Primitive.getBytes(xmlText3, "UTF-8"))
+  lazy val xmlBytes4: Data = Array.unsafeFrozen(Primitive.getBytes(xmlText4, "UTF-8"))
+  lazy val xmlBytes5: Data = Array.unsafeFrozen(Primitive.getBytes(xmlText5, "UTF-8"))
+  lazy val xmlBytes6: Data = Array.unsafeFrozen(Primitive.getBytes(xmlText6, "UTF-8"))
   lazy val dom3: org.w3c.dom.Document = parseDom(xmlText3)
   lazy val dom4: org.w3c.dom.Document = parseDom(xmlText4)
   lazy val dom5: org.w3c.dom.Document = parseDom(xmlText5)
@@ -177,9 +177,9 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
   val bookEncodable: BenchBook is Encodable in Xml = summon[BenchBook is Encodable in Xml]
 
   val bookText: Text =
-    t"""<BenchBook isbn="978-0-00-000000-1"><title>A field guide to XML entities</title>"""
-    + t"""<pageCount>312</pageCount><author><name>A. Writer</name><born>1970</born></author>"""
-    + t"""<tags>xml</tags><tags>benchmark</tags><tags>codec</tags></BenchBook>"""
+    """<BenchBook isbn="978-0-00-000000-1"><title>A field guide to XML entities</title>"""
+    + """<pageCount>312</pageCount><author><name>A. Writer</name><born>1970</born></author>"""
+    + """<tags>xml</tags><tags>benchmark</tags><tags>codec</tags></BenchBook>"""
 
   lazy val bookXml: Xml = unsafely(bookText.read[Xml])
   lazy val book: BenchBook =
@@ -189,12 +189,12 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
   def run(): Unit =
     val bench = Bench()
 
-    val size1 = xmlText1.getBytes("UTF-8").nn.length*Byte
-    val size2 = xmlText2.getBytes("UTF-8").nn.length*Byte
-    val size3 = xmlText3.getBytes("UTF-8").nn.length*Byte
-    val size4 = xmlText4.getBytes("UTF-8").nn.length*Byte
-    val size6 = xmlText6.getBytes("UTF-8").nn.length*Byte
-    val size5 = xmlText5.getBytes("UTF-8").nn.length*Byte
+    val size1 = Primitive.getBytes(xmlText1, "UTF-8").length*Byte
+    val size2 = Primitive.getBytes(xmlText2, "UTF-8").length*Byte
+    val size3 = Primitive.getBytes(xmlText3, "UTF-8").length*Byte
+    val size4 = Primitive.getBytes(xmlText4, "UTF-8").length*Byte
+    val size6 = Primitive.getBytes(xmlText6, "UTF-8").length*Byte
+    val size5 = Primitive.getBytes(xmlText5, "UTF-8").length*Byte
 
     suite(m"Parse example 1 (RSS feed)"):
       bench(m"Parse file with Xylophone")
@@ -483,7 +483,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
             supervise:
               Xml.emit(xylophone.Benchmarks.document3).each: chunk =>
-                out.write(chunk.s.getBytes(utf8).nn)
+                out.write(Primitive.getBytes(chunk, utf8))
         }
 
       bench(m"Xylophone: emit, pushed synchronously")
@@ -493,7 +493,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             val out = java.io.OutputStream.nullOutputStream().nn
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val document = xylophone.Benchmarks.document3
-            Xml.emit[Text](document, chunk => out.write(chunk.s.getBytes(utf8).nn))
+            Xml.emit[Text](document, chunk => out.write(Primitive.getBytes(chunk, utf8)))
         }
 
       bench(m"Xylophone: emit, pushed as UTF-8 bytes")
@@ -523,8 +523,8 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         '{
             given Xml.Formatting = Xml.Formatting(Unset, false)
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.document3.root.show.s
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            val text = xylophone.Benchmarks.document3.root.show
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
       bench(m"Aalto: StAX writer over a DOM, streamed")
@@ -564,7 +564,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val text = Universal.toString(xylophone.Benchmarks.elem3)
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
     suite(m"Stream example 4 (100 book records) to an output stream"):
@@ -577,7 +577,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
             supervise:
               Xml.emit(xylophone.Benchmarks.document4).each: chunk =>
-                out.write(chunk.s.getBytes(utf8).nn)
+                out.write(Primitive.getBytes(chunk, utf8))
         }
 
       bench(m"Xylophone: emit, pushed synchronously")
@@ -587,7 +587,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             val out = java.io.OutputStream.nullOutputStream().nn
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val document = xylophone.Benchmarks.document4
-            Xml.emit[Text](document, chunk => out.write(chunk.s.getBytes(utf8).nn))
+            Xml.emit[Text](document, chunk => out.write(Primitive.getBytes(chunk, utf8)))
         }
 
       bench(m"Xylophone: emit, pushed as UTF-8 bytes")
@@ -617,8 +617,8 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         '{
             given Xml.Formatting = Xml.Formatting(Unset, false)
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.document4.root.show.s
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            val text = xylophone.Benchmarks.document4.root.show
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
       bench(m"Aalto: StAX writer over a DOM, streamed")
@@ -658,7 +658,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val text = Universal.toString(xylophone.Benchmarks.elem4)
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
     suite(m"Stream example 5 (500 log entries) to an output stream"):
@@ -671,7 +671,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
             supervise:
               Xml.emit(xylophone.Benchmarks.document5).each: chunk =>
-                out.write(chunk.s.getBytes(utf8).nn)
+                out.write(Primitive.getBytes(chunk, utf8))
         }
 
       bench(m"Xylophone: emit, pushed synchronously")
@@ -681,7 +681,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             val out = java.io.OutputStream.nullOutputStream().nn
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val document = xylophone.Benchmarks.document5
-            Xml.emit[Text](document, chunk => out.write(chunk.s.getBytes(utf8).nn))
+            Xml.emit[Text](document, chunk => out.write(Primitive.getBytes(chunk, utf8)))
         }
 
       bench(m"Xylophone: emit, pushed as UTF-8 bytes")
@@ -711,8 +711,8 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         '{
             given Xml.Formatting = Xml.Formatting(Unset, false)
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.document5.root.show.s
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            val text = xylophone.Benchmarks.document5.root.show
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
       bench(m"Aalto: StAX writer over a DOM, streamed")
@@ -752,13 +752,13 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
             val text = Universal.toString(xylophone.Benchmarks.elem5)
-            java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
+            java.io.OutputStream.nullOutputStream().nn.write(Primitive.getBytes(text, utf8))
         }
 
     // The derived codecs on an already-parsed element: the per-field code a derivation expands
     // to, isolated from parsing and printing. The instances are built once, above.
     suite(m"Derived codecs (a book record)"):
-      val bookSize = xylophone.Benchmarks.bookText.s.getBytes("UTF-8").nn.length*Byte
+      val bookSize = Primitive.getBytes(xylophone.Benchmarks.bookText, "UTF-8").length*Byte
 
       bench(m"Decode a parsed element into a record")(target = 1*Second, operationSize = bookSize):
         '{
@@ -772,9 +772,9 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             xylophone.Benchmarks.book.in[Xml]
         }
 
-  lazy val xmlText1: String = xmlExample1.s
-  lazy val xmlText2: String = xmlExample2.s
-  lazy val xmlText3: String = xmlExample3.s
+  lazy val xmlText1: String = xmlExample1
+  lazy val xmlText2: String = xmlExample2
+  lazy val xmlText3: String = xmlExample3
   lazy val xml1: Text = xmlExample1
   lazy val xml2: Text = xmlExample2
   lazy val xml3: Text = xmlExample3
@@ -804,7 +804,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
     sb.append("</catalog>")
     Universal.toString(sb)
 
-  lazy val xml4: Text = xmlText4.tt
+  lazy val xml4: Text = xmlText4
 
   // Example 5: a longer log document with 500 entries; 6 elements per entry,
   // all repeating across entries. Stresses the per-element tokenization path
@@ -838,7 +838,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
     sb.append("</logs>")
     Universal.toString(sb)
 
-  lazy val xml5: Text = xmlText5.tt
+  lazy val xml5: Text = xmlText5
 
   // Example 6: a drawing of 300 shapes, each with six, ten or sixteen attributes.
   lazy val xmlText6: String =
@@ -864,10 +864,10 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
     sb.append("</svg>")
     Universal.toString(sb)
 
-  lazy val xml6: Text = xmlText6.tt
+  lazy val xml6: Text = xmlText6
 
   // Example 1: a small, self-contained RSS 2.0 feed with two items.
-  val xmlExample1: Text = t"""<?xml version="1.0" encoding="UTF-8"?>
+  val xmlExample1: Text = """<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
     <title>Example Channel</title>
@@ -894,7 +894,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 """
 
   // Example 2: a SOAP 1.1 request envelope with a moderately nested body.
-  val xmlExample2: Text = t"""<?xml version="1.0" encoding="UTF-8"?>
+  val xmlExample2: Text = """<?xml version="1.0" encoding="UTF-8"?>
 <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
                xmlns:ord="http://example.com/orders">
   <soap:Header>
@@ -938,7 +938,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
   // Example 3: an Atom 1.0 feed with several entries — exercises text-heavy
   // content and a richer mix of attributes and elements.
-  val xmlExample3: Text = t"""<?xml version="1.0" encoding="UTF-8"?>
+  val xmlExample3: Text = """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Example Atom Feed</title>
   <link href="http://example.org/" rel="alternate" type="text/html"/>

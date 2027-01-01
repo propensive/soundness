@@ -53,7 +53,7 @@ object protointernal:
       variant(sum): [variant <: derivation] => value =>
         Universal.cast[Pojo]:
           Array.build[Pojo](2): array =>
-            array(0) = Universal.cast[Pojo](label.s)
+            array(0) = Universal.cast[Pojo](label)
             array(1) = contextual.encoded(value)
 
   object DecodableDerivation extends Derivable[Decodable in Pojo]:

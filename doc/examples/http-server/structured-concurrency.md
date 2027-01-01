@@ -16,7 +16,7 @@ frame
 
       def serve(): Unit =
         SocketServer(8080).handle:
-          Http.Response(Http.Ok)(t"All the world's a stage")
+          Http.Response(Http.Ok)("All the world's a stage")
 frame
   label A server in a supervised scope
   highlight supervise  does not end while the server is running
@@ -27,7 +27,7 @@ frame
 
       def serve(): Unit = supervise:
         SocketServer(8080).handle:
-          Http.Response(Http.Ok)(t"All the world's a stage")
+          Http.Response(Http.Ok)("All the world's a stage")
 ##
 ```
 

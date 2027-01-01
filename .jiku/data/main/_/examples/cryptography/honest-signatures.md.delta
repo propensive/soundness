@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 1 0 094efe437d34dfbe19df1f91d1d82acb
++       val password = Password("hunter2")
+
+@ 1 1 0 0e248b6133e1d9541e29099cad2c9327
++       val password = Password("hunter2")

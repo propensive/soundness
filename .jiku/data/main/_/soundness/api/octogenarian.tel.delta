@@ -1,0 +1,229 @@
+jiku 2 release
+
+@ 0 1 0 11fb91e46d2dd1070df32d3daafcbb0b
++     Git.init(directory, initialBranch = Git.Branch("main"))
+
+@ 0 1 0 15980cd0c5582e7f00a974b8a4e3c932
++       (worktree / "notes.txt").overwrite("Remember the milk")
+
+@ 0 2 0 04753f902f5973e407c64c53390d9979
++       worktree.commit("Add notes", head)
++       worktree.log().value.map(_.message)   // List("Add notes")
+
+@ 4 1 0 0e81232918f0b14005395f9d4be137e9
++               worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+
+@ 4 1 0 1c189485186381601c3025a5370a3d62
++               worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+
+@ 12 1 0 0b9b87d3fa90dd4d07845af0021a22f2
++       Git.init(directory, initialBranch = Git.Branch("main"))
+
+@ 0 3 0 1ea9ce39eb7d621d13d03f9839629d3e
++           worktree.commit("First", seen, allowEmpty = true)
++           capture[Git.Error](worktree.commit("Second", seen, allowEmpty = true)).reason
++           // Git.Error.Reason.Moved("HEAD", …, …): HEAD moved since `seen` was read
+
+@ 0 2 0 13602ff88db8031011774a5a906fcd32
++         safely(Git.Branch.parse("feature.lock"))   // Unset: `.lock` is a reserved suffix
++         safely(Git.Hash("0123456789abcdef"))        // Unset: not forty hexadecimal digits
+
+@ 0 4 0 1805a631d2058af30b3e8ff3e90ec32d
++         val main: Git.Ref = Git.Refs.heads("main")
++         val notes: Git.Ref = Git.Refs.notes("attestations")
++         Git.Refs.parse("refs/remotes/origin/main") == Git.Refs.remotes("origin", "main")
++         main.encode   // "refs/heads/main"
+
+@ 0 1 0 132ce7513c946ecd1ca1541a692c9af1
++         enforces, so it is a revision as it stands, and `repo.resolve(Git.Refs.heads("main"))`
+
+@ 0 1 0 10087810748da1eb00a0225d2ec1cb49
++           List(Git.Revision.head(1), Git.Branch("main"), Git.Revision.unsafe("main..feature"))
+
+@ 0 1 0 15ee941edc42654e03e9d9e0406090c3
++         revisions.map(_.text)   // List("HEAD~1", "main", "main..feature")
+
+@ 0 2 0 132a19829a6aad8c1a915f1e4863dfb1
++         Git.Refspec.parse("+refs/heads/*:refs/remotes/origin/*")
++         // Git.Refspec("refs/heads/*", "refs/remotes/origin/*", true)
+
+@ 0 2 0 06e611a9f08ff08016276402e47a4277
++         Git.Refspec.parse(":refs/heads/gone")   // deletes `refs/heads/gone` on push
++         Git.Refspec(Git.Refs.heads("main")).text   // "refs/heads/main:refs/heads/main"
+
+@ 0 1 0 16c90d387f5abb01047556caa1a92b73
++         `Git.Tag("v1.0")` is a tag name; it is a `Git.Revision`, so it resolves wherever a
+
+@ 0 4 0 1172c685b4a6a90c00483be6828f3045
++           val hash = worktree.commit("Release", worktree.head(), allowEmpty = true)
++           worktree.makeTag(Git.Tag("v1"), hash)
++           worktree.annotatedTag(Git.Tag("v1-annotated"), hash, "Release one")
++           worktree.tag(Git.Tag("v1")).value   // Git.Tag.Target.Lightweight(hash)
+
+@ 0 1 0 192ff9e4266fb1ca069aa037358a3df4
++         A `Git.Tag is Decodable in Text`, so `"v1".as[Git.Tag]` works where a
+
+@ 0 1 0 0356306123ae7ad319d71e1d01bd9aa1
++         `Git.Branch("main")` is a branch name; it is a `Git.Revision`, so it resolves wherever
+
+@ 0 3 0 14b8c56643b7cb090323088b04e0cf97
++         val feature: Git.Branch = Git.Branch.parse("feature/login")
++         feature.ref.encode   // "refs/heads/feature/login"
++         "main".as[Git.Branch] == Git.Branch("main")
+
+@ 0 1 0 02a5d239f88cadb8001abaddd492c3be
++         A `Git.Branch is Decodable in Text`, so `"main".as[Git.Branch]` works where a
+
+@ 0 1 0 04491231326f4e691d9d671e2f942482
++         serpentine `Root`, on the `Notes` plane: `hash / "attestations"` is a `NoteRef`, the
+
+@ 0 1 0 14415dddefd634d60805cb2b374b76c9
++         val hash: Git.Hash = Git.Hash("5c1d2b7e3a4f60918273645566778899aabbccdd")
+
+@ 0 2 0 083baca53b1b11600c6c407cd9b379a3
++         hash == Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd")
++         (hash / "attestations").namespace.encode   // "refs/notes/attestations"
+
+@ 0 1 0 11662d5b6f1ccaf7052319c46432397a
++         `Git.Identity("Hamlet", "hamlet@example.com")` is the `user.name` and `user.email`
+
+@ 0 1 0 1b6a7c6821420e9c0fda38371e37d010
++           Git.clone("https://github.com/propensive/soundness", directory, activity = activity)
+
+@ 0 1 0 010cf579cb94b70219a9a0538bbbe877
++         val key = Git.Config.Key.parse("octogenarian.answer")
+
+@ 0 1 0 0a1a7ddfdbfc400d1af1ccbac17acd9d
++           `Git.Config.Key("remote", "origin", "url")` is `remote.origin.url`; `.parse` reads
+
+@ 0 1 0 1c215324fda9ca44192e59d5d44f0da5
++           worktree.rebase(Git.Branch("main"), worktree.head()) match
+
+@ 0 1 0 141a7012da559443175af4cd418b2dbe
++               t"conflicts in ${operation.conflicts.join(", ")}"
+
+@ 0 1 0 1f74c685849f332819c760a6e93b651b
++         val main = Git.Refs.heads("main")
+
+@ 0 1 0 01fb63c96e95303f0963c9748105adc0
++           val seen = worktree.remoteRefs("origin").let(_.at(main))
+
+@ 0 1 0 0172fcadcec9f90c0e6cf604eeb43ea2
++           worktree.push("origin", List(Git.Refspec(main)), force = lease).value.at(main)
+
+@ 0 1 0 1b84da3ddf8194510c337295b1b304ef
++           repo.makeBranch(Git.Branch("release"), tip)
+
+@ 3 1 0 170f8c90936aea5310cb825fa36608f5
++                   val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads("main"))
+
+@ 3 3 0 1b8dd1029e0929050d1805131af64972
++                   val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads("main"))
++                   val tip = repo.resolve(Git.Branch("feature")).value
++                   repo.updateRef(Git.Refs.heads("main"), tip, seen, "advance to feature")
+
+@ 3 3 0 1e276a64fdd347c7098f21b34c2c6ea2
++                   val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads("main"))
++                   val tip = repo.resolve(Git.Branch("feature")).value
++                   repo.updateRef(Git.Refs.heads("main"), tip, seen, "advance to feature")
+
+@ 0 2 0 05781e359c3267701a1b0e404ba6a541
++                   capture[Git.Error](repo.updateRef(Git.Refs.heads("main"), tip, seen)).reason
++                   // Moved("refs/heads/main", …, …): `seen` is no longer what the ref holds
+
+@ 0 2 0 114c4a7e97d6412119539d666ba39ad6
++             worktree.addNote(hash, "a note body", notes)
++             worktree.note(hash).value   // "a note body"
+
+@ 0 1 0 09ecbb5f6b48b1181499281129f18a44
++           (worktree / "notes.txt").overwrite("Remember the milk")
+
+@ 0 1 0 03c6a4bfba37bcad134c8850354188b3
++           worktree.commit("Add notes", head)
+
+@ 12 1 0 157a2f50b3a6ef861ed565542080588a
++       Git.init(directory, initialBranch = Git.Branch("main"))
+
+@ 0 1 0 1ed924f57d0896c10ce8757ca36105cd
++         cloned.remotes().value.map(_.name)   // List("origin")
+
+@ 0 6 0 0f73d67261fd3c1c091eb27a3e0bae38
++           ( "diff --git a/notes.txt b/notes.txt",
++             "--- a/notes.txt",
++             "+++ b/notes.txt",
++             "@@ -1 +1 @@",
++             "-Remember the milk",
++             "+Remember the milk and the eggs" )
+
+@ 0 1 0 1a66aabda1067439182577afebbf9d23
++           (worktree / "notes.txt").overwrite("Remember the milk and the eggs")
+
+@ 0 1 0 057c0aead9ec1a77070ff80457fcb6d4
++             t"${file.newPath.or("?")}: ${file.status}, ${file.hunks.size} hunks"
+
+@ 0 1 0 189303351a7709cc05e47c43e44bbc02
++       `hash / "attestations"` build a `NoteRef` with the path operator itself, and the
+
+@ 0 3 0 1ff448145ff54bd6183413359891e9ae
++       val hash = Git.Hash("5c1d2b7e3a4f60918273645566778899aabbccdd")
++       val ref: NoteRef = hash / "attestations" / "build"
++       ref.encode              // "5c1d…ccdd/attestations/build"
+
+@ 0 1 0 0c44f3097c40f0d811ab54834c1390d9
++       ref.namespace.encode    // "refs/notes/attestations/build"
+
+@ 0 2 0 1bc561a0c7da8ca308e4422b12f08eaf
++     A `NoteRef` is built as `hash / "namespace"` (and may descend further: `hash / "ci" /
++     "attest"`). Its root is the commit the note is attached to (`target`), its descent is
+
+@ 0 3 0 0bed05ca805341da00a6ab2b81000bb4
++       val ref = Git.Refs.notes("greeting")
++       worktree.addNote(hash, "hello", worktree.ref(ref), ref = ref)
++       (hash / "greeting").content[Text].value   // "hello"
+
+@ 0 1 0 078a2b86e3156dce012ec71da06414c2
++     An extension on `NoteRef`: `(hash / "ns").content[Text]` is the note's body as a
+
+@ 0 1 0 1fbc797e25e6dc6f08149504afa9d302
++       val backend: Git.Backend^ = Commandline(Commandline.Command("/usr/bin/git"))
+
+@ 0 1 0 12f6d9e768fd60c615832e15af32692a
++         its own git names it explicitly, `Commandline.Command("/opt/git/bin/git")`.
+
+@ 0 1 0 1b1cf511db38e1170bba41d4d08f7781
++         val hash = worktree.commit("Signed", worktree.head(), signer = Gpg.Signer(), allowEmpty = true)
+
+@ 0 1 0 16874e5cd7b1e28f026d6709c430824f
++       Git.clone("https://github.com/propensive/soundness", directory, depth = 1)
+
+@ 0 1 0 1ced413c07d290500fae5fa378695234
++       Git.clone("git@github.com:propensive/soundness.git", directory, depth = 1)
+
+@ 0 1 0 0351ec26c48fef0312fe9bc15c867704
++         val hash = worktree.commit("Signed", worktree.head(), signer = SshKeygen.Signer(key), allowEmpty = true)
+
+@ 0 1 0 0b3fe5d339b67f2816491fd1acd1578c
++       Git.clone("ssh://git@github.com/propensive/soundness.git", directory, depth = 1)
+
+@ 0 1 0 007ad0c975872d6602f48ff19e8e1887
++       binds `given Commandline.Command = Commandline.Command("/opt/git/bin/git")` instead.
+
+@ 12 1 0 12093c89dc18ac4608333730ee950d67
++       Git.init(directory, initialBranch = Git.Branch("main"))
+
+@ 12 1 0 0c939d7d885dac1c129246de3977675f
++       Git.init(directory, initialBranch = Git.Branch("main"))
+
+@ 0 1 0 00beaae14ec758c81223558941cc6cc7
++         worktree.head().value   // Git.Head.Attached(Git.Branch("main"), Unset)
+
+@ 0 2 0 16b9c428ed9e3e1c0895088b553d8fbb
++       SshAddress.parse("ssh://git@example.com:2222/srv/repo.git")
++       // SshAddress("git", "example.com", 2222, "/srv/repo.git")
+
+@ 0 2 0 0c84966634fdf02a0a7844c3a3494fe9
++       SshAddress.parse("git@example.com:propensive/soundness.git")
++       // SshAddress("git", "example.com", Unset, "propensive/soundness.git")
+
+@ 0 1 0 0a7decd2c9e4c6f11667773900884df6
++       SshAddress.parse("https://example.com/repo.git")   // Unset

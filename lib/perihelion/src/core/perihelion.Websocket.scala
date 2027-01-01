@@ -59,7 +59,7 @@ import cryptoPermits.permitDeprecatedCrypto
 import providers.javaBaseProvider
 
 object Websocket:
-  val magic: Text = t"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+  val magic: Text = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
   // A scoped WebSocket session: the connection — handshake completed, frame pump running —
   // is lent to the lambda for free-form `send`/`messages` use, and closed (with a `1000`
@@ -98,8 +98,8 @@ object Websocket:
         ( Http.SwitchingProtocols,
           secWebsocketAccept  = acceptKey,
           secWebsocketVersion = 13,
-          connection          = t"Upgrade",
-          upgrade             = t"websocket" )
+          connection          = "Upgrade",
+          upgrade             = "websocket" )
         // The channel's reader endpoint is a singleton: the upgrade body is
         // materialized exactly once, by the server's response writer.
         ( Http.Body.Flowing:
@@ -113,9 +113,9 @@ object Websocket:
   def key(request: Http.Request): Text raises Websocket.Error =
     given key0: ("secWebsocketKey" is Directive of Text) = identity(_)
 
-    request.headers.secWebsocketKey.head.let(_.trim).or(t"") match
-      case t"" =>
-        abort(Error(Error.Reason.Handshake(t"the request had no Sec-WebSocket-Key")))
+    request.headers.secWebsocketKey.head.let(_.trim).or("") match
+      case "" =>
+        abort(Error(Error.Reason.Handshake("the request had no Sec-WebSocket-Key")))
 
       case key: Text =>
         key

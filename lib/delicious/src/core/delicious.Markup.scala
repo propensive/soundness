@@ -47,7 +47,7 @@ object Markup:
   private final val TextSep  = '\uE003'
   private final val AttrSep  = '\u001F'
 
-  def marked(text: Text): Boolean = text.s.exists: char => char >= Start && char <= TextSep
+  def marked(text: Text): Boolean = text.exists: char => char >= Start && char <= TextSep
 
   private[delicious] def decode(text: Text): Text =
     if !text.contains('%') then text else
@@ -55,10 +55,10 @@ object Markup:
       var index = 0
 
       while index < text.length do
-        val char = text.s.charAt(index)
+        val char = Primitive.charAt(text, index)
 
         if char == '%' && index + 4 < text.length then
-          val code = Numerals.int(text.s.substring(index + 1, index + 5).nn.tt, 16)(-1)
+          val code = Numerals.int(Primitive.substring(text, index + 1, index + 5), 16)(-1)
 
           if code < 0 then
             builder.append(char)
@@ -76,12 +76,12 @@ object Markup:
     char == '%' || (char >= Start && char <= TextSep) || char < ' '
 
   private def encode(text: Text): Text =
-    if !text.s.exists(reserved) then text else
+    if !text.exists(reserved) then text else
       val builder = TextBuilder()
 
-      text.s.foreach: char =>
+      text.foreach: char =>
         if reserved(char)
-        then builder.append(String.format("%%%04x", Integer.valueOf(char.toInt)).nn.tt)
+        then builder.append(String.format("%%%04x", Integer.valueOf(char.toInt)).nn)
         else builder.append(char)
 
       builder()
@@ -101,12 +101,12 @@ object Markup:
 
   // The part a node plays in the tree which explains a failed contextual resolution.
   enum Role(val glyph: Text) derives Discernible:
-    case Resolving extends Role(t"■")
-    case Candidate extends Role(t"▪")
-    case Requires  extends Role(t"✗")
-    case Propose   extends Role(t"▸")
-    case Prohibits extends Role(t"⊘")
-    case Found     extends Role(t"✓")
+    case Resolving extends Role("■")
+    case Candidate extends Role("▪")
+    case Requires  extends Role("✗")
+    case Propose   extends Role("▸")
+    case Prohibits extends Role("⊘")
+    case Found     extends Role("✓")
 
     def word: Text = this.identifier.lower
 
@@ -114,11 +114,11 @@ object Markup:
     def attr(name: Text): Optional[Text] =
       attrs.seek(_(0) == name).let(_(1))
 
-    val rendition = Rendition(attr(t"style"))
+    val rendition = Rendition(attr("style"))
 
-    kind.s match
+    kind match
       case "type" =>
-        val marked: List[(Text, Text)] = attrs.filter(_(0) == t"p")
+        val marked: List[(Text, Text)] = attrs.filter(_(0) == "p")
 
         val decoded: List[Optional[Placeholder]] =
           marked.map: (_, value) => Placeholder.decode(value)
@@ -126,20 +126,20 @@ object Markup:
         val placeholders: List[Placeholder] =
           decoded.sweep { case placeholder: Placeholder => placeholder }
 
-        Typed(attr(t"tasty"), placeholders, rendition, children)
+        Typed(attr("tasty"), placeholders, rendition, children)
 
-      case "sym"  => Symbolic(attr(t"name").or(t""), attr(t"full").or(t""), rendition, children)
-      case "name" => Named(attr(t"isType").let(_ == t"true").or(false), rendition, children)
+      case "sym"  => Symbolic(attr("name").or(""), attr("full").or(""), rendition, children)
+      case "name" => Named(attr("isType").let(_ == "true").or(false), rendition, children)
       case "code" => Code(rendition, children)
 
       case "tree" =>
-        val omitted: Int = attr(t"omitted").lay(0)(Numerals.int(_)(0))
+        val omitted: Int = attr("omitted").lay(0)(Numerals.int(_)(0))
 
         Tree(omitted, children)
 
       case "node" =>
-        attr(t"role").let(Role(_)).lay(Spanned(kind, rendition, children)): role =>
-          Node(role, attr(t"name").or(t""), attr(t"note"), attr(t"repeated") == t"true", children)
+        attr("role").let(Role(_)).lay(Spanned(kind, rendition, children)): role =>
+          Node(role, attr("name").or(""), attr("note"), attr("repeated") == "true", children)
 
       case _      => Spanned(kind, rendition, children)
 
@@ -148,7 +148,7 @@ object Markup:
   // complete marker is dropped and the surrounding content treated as plain
   // text; the children of an unterminated marker are spliced into its parent.
   def parse(text: Text): List[Markup] =
-    val input: String = text.s
+    val input: String = text
 
     final class Frame(val kind: Text, val attrs: List[(Text, Text)]):
       val children = mutable.ListBuffer[Markup]()
@@ -163,7 +163,7 @@ object Markup:
         frame.children += Textual(pending())
         pending.clear()
 
-    val root = Frame(t"", Nil)
+    val root = Frame("", Nil)
     var stack: List[Frame^] = List(root)
 
     // How many frames are on the stack: the root, and one for each marker which is open.
@@ -171,30 +171,31 @@ object Markup:
     var index = 0
 
     while index < input.length do
-      val char = input.charAt(index)
+      val char = Primitive.charAt(input, index)
 
       if char == Start then
-        val kindEnd = input.indexOf(AttrsSep, index + 1)
-        val attrsEnd = if kindEnd < 0 then -1 else input.indexOf(TextSep, kindEnd + 1)
+        val kindEnd = Primitive.indexOf(input, AttrsSep, index + 1)
+        val attrsEnd = if kindEnd < 0 then -1 else Primitive.indexOf(input, TextSep, kindEnd + 1)
 
         val headerOk = kindEnd > 0 && attrsEnd > 0 &&
-          !input.substring(index + 1, attrsEnd).nn.exists: char => char == Start || char == End
+          !Primitive.substring(input, index + 1, attrsEnd).exists: char =>
+            char == Start || char == End
 
         if !headerOk then index += 1 else
           stack match
             case top :: _ => flush(top)
             case _        => ()
 
-          val attrs = input.substring(kindEnd + 1, attrsEnd).nn.absolve match
+          val attrs = Primitive.substring(input, kindEnd + 1, attrsEnd).absolve match
             case ""         => Nil
 
             case attributes =>
-              attributes.tt.cut(AttrSep).map: keyValue =>
-                keyValue.cut(t"=", 2) match
+              attributes.cut(AttrSep).map: keyValue =>
+                keyValue.cut("=", 2) match
                   case List(key, value) => (key, decode(value))
-                  case _                => (keyValue, t"")
+                  case _                => (keyValue, "")
 
-          stack = Frame(input.substring(index + 1, kindEnd).nn.tt, attrs) :: stack
+          stack = Frame(Primitive.substring(input, index + 1, kindEnd), attrs) :: stack
           depth += 1
           index = attrsEnd + 1
 

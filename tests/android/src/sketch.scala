@@ -48,38 +48,38 @@ import android.widget.{Button, LinearLayout, TextView, Toast}
 // against a raw Java signature — every Android call goes through the facade layer.
 class SketchActivity extends Activity:
   private val palette: scala.List[(Text, Int)] =
-    scala.List(t"Black" -> Color.BLACK, t"Red" -> Color.RED, t"Green" -> Color.GREEN,
-        t"Blue" -> Color.BLUE, t"Magenta" -> Color.MAGENTA)
+    scala.List("Black" -> Color.BLACK, "Red" -> Color.RED, "Green" -> Color.GREEN,
+        "Blue" -> Color.BLUE, "Magenta" -> Color.MAGENTA)
 
   override def onCreate(saved: android.os.Bundle): Unit =
     super.onCreate(saved)
     val activity = Facade(this: Activity)
 
-    val prefs = Facade(getSharedPreferences(t"sketch".s, Context.MODE_PRIVATE))
-    val savedColor: Int = prefs.getInt(t"color", Color.BLACK)
+    val prefs = Facade(getSharedPreferences("sketch", Context.MODE_PRIVATE))
+    val savedColor: Int = prefs.getInt("color", Color.BLACK)
 
     val canvas = SketchView(this)
     canvas.color(savedColor)
 
     val clear = make[Button](this)
-    clear.setText(t"Clear")
+    clear.setText("Clear")
     clear.onClickListener = (view => canvas.clear())
 
     val color = make[Button](this)
-    color.setText(t"Colour")
+    color.setText("Colour")
 
     color.setOnClickListener: view =>
       // A Scala `Array[Text]` now bridges to the `CharSequence[]` parameter.
       val names: scala.Array[Text] = palette.map(_(0)).toArray
       make[AlertDialog.Builder](this)
-      . setTitle(t"Choose a colour")
+      . setTitle("Choose a colour")
       . setItems(names, (dialog: android.content.DialogInterface, which: Int) => {
           val chosen = palette(which)(1)
           canvas.color(chosen)
           // `Editor.apply()` collides with the facade's index-access operator (`facade(args)`
           // desugars to `facade.apply(args)`), so it is reached on the unwrapped value.
-          Facade(prefs.k.edit()).putInt(t"color", chosen).k.apply()
-          Toast.makeText(this, t"Colour set".s, Toast.LENGTH_SHORT).show()
+          Facade(prefs.k.edit()).putInt("color", chosen).k.apply()
+          Toast.makeText(this, "Colour set", Toast.LENGTH_SHORT).show()
         })
       . show()
 

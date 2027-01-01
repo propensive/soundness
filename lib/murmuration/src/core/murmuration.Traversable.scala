@@ -127,6 +127,10 @@ object Traversable extends Traversable2:
   // Opaque `Set` likewise. A set, a map and a ledger are walked by their own tables where the
   // whole of one is visited, with no iterator made: `traverse` is for the operations which
   // stop part of the way through, or which hand the elements on.
+  // A string is traversed by its characters, each a UTF-16 code unit.
+  given string: [string <: String] => string is Traversable by Char =
+    string => Iterator.range(0, Primitive.length(string)).map(Primitive.charAt(string, _))
+
   given set: [element, set <: Set[element]] => set is Traversable by element =
     new Traversable:
       type Self = set

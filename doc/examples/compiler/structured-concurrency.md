@@ -16,7 +16,7 @@ frame
       val compiler = Scalac[3.8](List(scalacOptions.newSyntax))
 
       def build(classpath: LocalClasspath, source: Text, out: Path on Local): Compiler.Result =
-        compiler(classpath)(Map(t"hello.scala" -> source), out).complete()
+        compiler(classpath)(Map("hello.scala" -> source), out).complete()
 frame
   label Supervised
   highlight supervise  the compilation cannot outlive this block
@@ -28,7 +28,7 @@ frame
 
       def build(classpath: LocalClasspath, source: Text, out: Path on Local): Compiler.Result =
         supervise:
-          compiler(classpath)(Map(t"hello.scala" -> source), out).complete()
+          compiler(classpath)(Map("hello.scala" -> source), out).complete()
 ##
 ```
 

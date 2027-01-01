@@ -153,15 +153,15 @@ object Digraph:
   // Each node with its successors, in the order the nodes were given: `Digraph(a -> Set(b), b ->
   // Set())`.
   given showable: [node: Showable] => Digraph[node] is Showable =
-    digraph => render("Digraph(".tt, digraph.adjacency)
+    digraph => render("Digraph(", digraph.adjacency)
 
   private[acyclicity] def render[node: Showable](prefix: Text, adjacency: Search.Adjacency[node])
   :   Text =
 
     val rows = adjacency.to[List].map: (source, targets) =>
-      targets.to[List].map(_.show).join(t"${source.show} -> Set(", t", ", t")")
+      targets.to[List].map(_.show).join(t"${source.show} -> Set(", ", ", ")")
 
-    rows.join(prefix, t", ", t")")
+    rows.join(prefix, ", ", ")")
 
   given countable: [node] => Digraph[node] is Countable:
     def size(self: Digraph[node]): Int = self.adjacency.size
@@ -274,7 +274,7 @@ final class Digraph[node] private[acyclicity]
 
     new Digraph(Ledger.freeze(register))
 
-  private def missing(node: node): Text = Universal.toString(node).tt
+  private def missing(node: node): Text = Universal.toString(node)
 
   def reachable(node: node): Set[node] raises Dag.Error =
     if !adjacency.defines(node)

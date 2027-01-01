@@ -111,6 +111,8 @@ row  `make doccheck DOC=json`  the same, for one tutorial
 
 A few conventions make that possible:
 
+- Write text as a plain `"…"`, in patterns too. `t"…"` is for a literal with a substitution in
+  it, or with the escape `\e`.
 - A sample must introduce every name it uses, in a fence of the same tutorial, so the fences
   form one continuous session. Where a tutorial needs a value it cannot sensibly construct
   in prose — a path that must exist, a running service — put the binding in

@@ -93,8 +93,8 @@ package syntaxHighlighting:
         val foreground = Fg(palette.scalaError)
 
         if startColumn == endColumn
-        then e"\n${t" "*(startColumn + indent + 2)}$foreground(╱╲)"
-        else e"\n${t" "*(startColumn + indent + 3)}$foreground(${t"‾"*(endColumn - startColumn)})"
+        then e"\n${" "*(startColumn + indent + 2)}$foreground(╱╲)"
+        else e"\n${" "*(startColumn + indent + 3)}$foreground(${"‾"*(endColumn - startColumn)})"
 
     (source.offset to source.lastLine).map: lineNo =>
       val content = source(lineNo).map(_.teletype).join

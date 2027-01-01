@@ -10,20 +10,20 @@ frame
   label The first two characters
   highlight keep(2)  two characters, from the left
   code
-      val name = t"Lear"
+      val name = "Lear"
       val short = name.keep(2)
 frame
   label The first ten, of four
   highlight keep(10)  all four, and no exception
   code
-      val name = t"Lear"
+      val name = "Lear"
       val short = name.keep(2)
       val whole = name.keep(10)
 frame
   label The last two
   highlight Rtl  counted from the right
   code
-      val name = t"Lear"
+      val name = "Lear"
       val short = name.keep(2)
       val whole = name.keep(10)
       val ending = name.keep(2, Rtl)

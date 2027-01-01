@@ -59,7 +59,7 @@ import zephyrine.Credit
 // is not diuretic's `generic`, and `core`, being cross-platform, cannot depend on diuretic). A
 // path's text is its `toString` and nothing else gives it, so this is the single call in galilei
 // which takes the `Universal.toString` backdoor.
-private[galilei] def pathText(path: jnf.Path): Text = Universal.toString(path).tt
+private[galilei] def pathText(path: jnf.Path): Text = Universal.toString(path)
 
 extension (inline context: StringContext)
   transparent inline def p(): Path = ${galilei.internal.path('context)}
@@ -140,7 +140,7 @@ extension [plane: Filesystem](path: Path on plane)
   // Internal only: the public `java.nio` interop lives in `galilei.jvm`, whose `javaPath` and
   // `javaFile` are the ones users reach for. This one exists because `core`'s own operations
   // call `jnf.Files` directly and cannot depend on `jvm`.
-  private[galilei] def nioPath: jnf.Path = jnf.Path.of(Path.encodable.encode(path).s).nn
+  private[galilei] def nioPath: jnf.Path = jnf.Path.of(Path.encodable.encode(path)).nn
 
   // Scoped positional (random-access) reading (issue #1608): passes a `zephyrine.Expanse`
   // view of the file — `size` plus pread-style `read(offset, length)` — valid for the scope
@@ -444,7 +444,7 @@ extension [plane: Filesystem](path: Path on plane)
     if !real.starts(path.root) then abort(Io.Error(path, Operation.Metadata, Reason.Unsupported))
 
     val names: List[Text] =
-      real.skip(path.root.length).cut(filesystem.separator).filter(_ != t"")
+      real.skip(path.root.length).cut(filesystem.separator).filter(_ != "")
       . map(filesystem.unescape(_))
 
     Path[plane, path.Limit, Tuple](path.root, names.reverse)

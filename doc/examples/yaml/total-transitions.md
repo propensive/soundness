@@ -10,24 +10,24 @@ frame
   code
       import strategies.throwUnsafely
 
-      val plain: Optional[Int] = safely(t"age: 42".read[Yaml](t"age").as[Int])
+      val plain: Optional[Int] = safely("age: 42".read[Yaml]("age").as[Int])
 frame
   label A quoted scalar, which is text
   highlight \"42\"  a string, whatever it holds
   code
       import strategies.throwUnsafely
 
-      val plain: Optional[Int] = safely(t"age: 42".read[Yaml](t"age").as[Int])
-      val quoted: Optional[Int] = safely(t"age: \"42\"".read[Yaml](t"age").as[Int])
+      val plain: Optional[Int] = safely("age: 42".read[Yaml]("age").as[Int])
+      val quoted: Optional[Int] = safely("age: \"42\"".read[Yaml]("age").as[Int])
 frame
   label A tag, which says otherwise
   highlight !!int  the document's own conversion
   code
       import strategies.throwUnsafely
 
-      val plain: Optional[Int] = safely(t"age: 42".read[Yaml](t"age").as[Int])
-      val quoted: Optional[Int] = safely(t"age: \"42\"".read[Yaml](t"age").as[Int])
-      val tagged: Optional[Int] = safely(t"age: !!int \"42\"".read[Yaml](t"age").as[Int])
+      val plain: Optional[Int] = safely("age: 42".read[Yaml]("age").as[Int])
+      val quoted: Optional[Int] = safely("age: \"42\"".read[Yaml]("age").as[Int])
+      val tagged: Optional[Int] = safely("age: !!int \"42\"".read[Yaml]("age").as[Int])
 ##
 ```
 

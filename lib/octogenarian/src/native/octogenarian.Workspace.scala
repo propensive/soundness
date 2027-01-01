@@ -51,6 +51,7 @@ import filesystemOptions.deleteRecursively
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import filesystemOptions.preserveSymlinks
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import murmuration.to
 import sortingAlgorithms.timsort
 
@@ -95,7 +96,7 @@ private[octogenarian] object Workspace:
     else Git.Object.Tree.Mode.Regular
 
   def file(worktree: Path on Local, path: Text)(using Tactic[Git.Error]): Path on Local =
-    Refstore.descend(worktree, path.cut(t"/"))
+    Refstore.descend(worktree, path.cut("/"))
 
   // Every blob in a tree, by path.
   def treeSnapshot
@@ -125,13 +126,13 @@ private[octogenarian] object Workspace:
 
         visit(Trees.entries(objects, tree), acc)
 
-      recur(tree, t"", Nil).to[Map]
+      recur(tree, "", Nil).to[Map]
 
   def headTree(gitDir: Path on Local, commonDir: Path on Local, objects: Path on Local)
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Optional[Git.Hash] =
 
-    Refstore.resolve(gitDir, commonDir, t"HEAD").let(Revwalk.commit(objects, _).tree)
+    Refstore.resolve(gitDir, commonDir, "HEAD").let(Revwalk.commit(objects, _).tree)
 
   def indexSnapshot(contents: Index.Contents): Snapshot =
     contents.staged.map { entry => (entry.path, (entry.mode, entry.hash)) }.to[Map]
@@ -179,7 +180,7 @@ private[octogenarian] object Workspace:
           case child :: rest =>
             val path = t"$prefix${child.name}"
 
-            if child.name == t".git" then visit(rest, acc) else
+            if child.name == ".git" then visit(rest, acc) else
               backend.stat(child, false).entry match
                 case Directory => visit(rest, recur(child, t"$path/", acc))
                 case Symlink   => visit(rest, (path, Index.symlink) :: acc)
@@ -196,7 +197,7 @@ private[octogenarian] object Workspace:
 
       visit(directory.children.to[List], acc)
 
-    recur(worktree, t"", Nil)
+    recur(worktree, "", Nil)
 
   // A working file's content as git would store it: a symbolic link is the text of its target,
   // and so is a plain file which stands for a link where the filesystem has none.
@@ -315,7 +316,7 @@ private[octogenarian] object Workspace:
 
     val knownPaths = (head.keys.to[List] + staged.keys.to[List] + conflicted.to[List]).distinct
     val lines = collect(knownPaths)(tracked(_)) + collect(present)(untracked(_))
-    lines.order(_.path.s)
+    lines.order(_.path)
 
   // ─────────────────────────────────────────── Index edits ────────────────────────────────────
 
@@ -324,7 +325,7 @@ private[octogenarian] object Workspace:
 
   // Whether `candidate` is `path` or lies beneath it.
   private def under(candidate: Text, path: Text): Boolean =
-    path == t"." || candidate == path || candidate.starts(t"$path/")
+    path == "." || candidate == path || candidate.starts(t"$path/")
 
   // The working files under a worktree-relative path, which may name a file or a directory.
   private def expand(worktree: Path on Local, path: Text, recorded: Snapshot)
@@ -334,7 +335,7 @@ private[octogenarian] object Workspace:
     val all = files(worktree, recorded)
     val prefix = t"$path/"
 
-    if path == t"." || path.length == 0 then all
+    if path == "." || path.length == 0 then all
     else all.filter: entry => entry(0) == path || entry(0).starts(prefix)
 
   def add
@@ -364,7 +365,7 @@ private[octogenarian] object Workspace:
       found.filter(wanted(_, path))
 
     val requested: List[(Text, Int)] =
-      if all then files(worktree, staged).filter(wanted(_, t"")) else paths.bind(requestedFor(_))
+      if all then files(worktree, staged).filter(wanted(_, "")) else paths.bind(requestedFor(_))
 
     // Tracked files which no longer exist are removed from the index, as `git add` does.
     val present = files(worktree, staged).map(_(0))
@@ -508,7 +509,7 @@ private[octogenarian] object Workspace:
 
     if mode == Index.symlink && settings.symlinks then
       java.nio.file.Files.createSymbolicLink
-        ( java.nio.file.Path.of(target.encode.s), java.nio.file.Path.of(Objects.text(data).s) )
+        ( java.nio.file.Path.of(target.encode), java.nio.file.Path.of(Objects.text(data)) )
     else
       target.write(data)
 
@@ -559,7 +560,7 @@ private[octogenarian] object Workspace:
 
       case _ => acc
 
-    recur(path.cut(t"/"), t"", Nil)
+    recur(path.cut("/"), "", Nil)
 
   // ──────────────────────────────────────────── Trees ─────────────────────────────────────────
 
@@ -581,11 +582,12 @@ private[octogenarian] object Workspace:
       val under = snapshot.keys.to[List].filter: path => prefix.length == 0 || path.starts(prefix)
 
       val names = under.map: path => path.skip(prefix.length)
-      val slash = t"/"
+      val slash = "/"
       val direct = names.filter(!_.contains(slash))
 
       val directories =
-        names.filter(_.contains(slash)).map { name => name.keep(name.s.indexOf('/')) }.distinct
+        val nested = names.filter(_.contains(slash))
+        nested.map { name => name.keep(Primitive.indexOf(name, '/')) }.distinct
 
       def fileEntry(name: Text): Git.Object.Tree.Entry =
         val (mode, hash) = snapshot.at(t"$prefix$name").or(abort(Git.Error(Reason.Unexpected)))
@@ -599,7 +601,7 @@ private[octogenarian] object Workspace:
 
       Trees.write(objects, fileEntries + directoryEntries)
 
-    build(t"")
+    build("")
 
   // Brings the working files from one snapshot to another: files absent from `to` are deleted,
   // files whose entry differs are rewritten. Returns the index entries for `to`.
@@ -703,23 +705,23 @@ private[octogenarian] object Workspace:
     val entries = checkoutFiles(objects, worktree, indexSnapshot(contents), to)
     Index.write(gitDir, Index.Contents(contents.version, entries, contents.extensions))
 
-    val previous = Refstore.resolve(gitDir, commonDir, t"HEAD")
+    val previous = Refstore.resolve(gitDir, commonDir, "HEAD")
     val message = t"checkout: moving from ${describeHead(gitDir, commonDir)} to $revision"
 
-    if branch.present then Refstore.writeSymbolic(gitDir, commonDir, t"HEAD", branchRef)
+    if branch.present then Refstore.writeSymbolic(gitDir, commonDir, "HEAD", branchRef)
     else Refstore.detach(gitDir, commonDir, commit, previous, identity, message, logging)
 
   def describeHead(gitDir: Path on Local, commonDir: Path on Local)
     ( using Tactic[Io.Error], Tactic[Git.Error] )
   :   Text =
 
-    Refstore.read(gitDir, commonDir, t"HEAD") match
+    Refstore.read(gitDir, commonDir, "HEAD") match
       case Git.Backend.Target.Symbolic(ref) =>
-        if ref.starts(t"refs/heads/") then ref.skip(11) else ref
+        if ref.starts("refs/heads/") then ref.skip(11) else ref
 
       case Git.Backend.Target.Direct(hash)  => hash.text
 
-      case _                                => t"HEAD"
+      case _                                => "HEAD"
 
   def switch
     ( gitDir: Path on Local,
@@ -737,7 +739,7 @@ private[octogenarian] object Workspace:
 
     if create then
       val head =
-        Refstore.resolve(gitDir, commonDir, t"HEAD").or(abort(Git.Error(Reason.NoSuchRef(t"HEAD"))))
+        Refstore.resolve(gitDir, commonDir, "HEAD").or(abort(Git.Error(Reason.NoSuchRef("HEAD"))))
 
       Refstore.update
         ( gitDir,
@@ -745,11 +747,11 @@ private[octogenarian] object Workspace:
           ref,
           head,
           Git.Backend.Expectation.Absent,
-          t"branch: Created from HEAD",
+          "branch: Created from HEAD",
           identity,
           logging )
 
-      Refstore.writeSymbolic(gitDir, commonDir, t"HEAD", ref)
+      Refstore.writeSymbolic(gitDir, commonDir, "HEAD", ref)
     else
       if Refstore.resolve(gitDir, commonDir, ref).absent
       then abort(Git.Error(Reason.NoSuchRef(ref)))
@@ -760,9 +762,9 @@ private[octogenarian] object Workspace:
 
   private def lines(data: Data): List[Text] =
     val text = Objects.text(data)
-    val split = text.cut(t"\n")
+    val split = text.cut("\n")
 
-    if text.ends(t"\n") then split.reverse match
+    if text.ends("\n") then split.reverse match
       case _ :: rest => rest.reverse
       case _         => Nil
     else split
@@ -809,7 +811,7 @@ private[octogenarian] object Workspace:
             oldLines,
             if newLines == 0 then newStart else newStart + 1,
             newLines,
-            t"",
+            "",
             collected.map(convert(_)) )
 
       // The hunk being built: where it began on each side, and its edits, newest first.
@@ -885,7 +887,7 @@ private[octogenarian] object Workspace:
     ( rightContent: (Text, Int, Git.Hash) => Data )
   :   List[Git.Delta] =
 
-    val paths = (left.keys.to[List] + right.keys.to[List]).distinct.order(_.s)
+    val paths = (left.keys.to[List] + right.keys.to[List]).distinct.sort
 
     def describe(path: Text): Optional[Git.Delta] = left.at(path) match
       case (leftMode: Int, leftHash: Git.Hash) =>
@@ -996,7 +998,7 @@ private[octogenarian] object Workspace:
     fileDiffs(leftTree, rightTree)(stored(objects))(stored(objects))
 
   def tracked(gitDir: Path on Local)(using Tactic[Git.Error], Tactic[Io.Error]): List[Text] =
-    Index.read(gitDir).staged.map(_.path).order(_.s)
+    Index.read(gitDir).staged.map(_.path).sort
 
   def conflicts(gitDir: Path on Local)(using Tactic[Git.Error], Tactic[Io.Error]): List[Text] =
-    Index.read(gitDir).entries.filter(_.stage > 0).map(_.path).distinct.order(_.s)
+    Index.read(gitDir).entries.filter(_.stage > 0).map(_.path).distinct.sort

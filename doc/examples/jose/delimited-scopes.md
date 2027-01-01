@@ -15,18 +15,18 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
       def greet(key: PublicKey[Ecdsa[256]])(using Http.Connection): Http.Response =
-        Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or(t"stranger")}")
+        Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or("stranger")}")
 frame
   label Claims, within the guard
-  highlight bearerAuth..t"groundlings")
+  highlight bearerAuth.."groundlings")
   code
       import cloaks.heapCloak, providers.javaBaseProvider, strategies.throwUnsafely
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
       def greet(key: PublicKey[Ecdsa[256]])(using Http.Connection): Http.Response =
-        bearerAuth(key, t"globe", audience = t"groundlings"):
-          Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or(t"stranger")}")
+        bearerAuth(key, "globe", audience = "groundlings"):
+          Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or("stranger")}")
 ##
 ```
 

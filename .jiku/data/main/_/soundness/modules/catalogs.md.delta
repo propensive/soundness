@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 099437c2d06a90d7054e1f0509d00afa
++ val play = Play(Person("Othello", 40), Person("Iago", 28))
+
+@ 0 1 0 13e0165752ff2a2503f0caf0c9ff14b2
++   catalog(play)([field] => (field: field) => Universal.toString(field))

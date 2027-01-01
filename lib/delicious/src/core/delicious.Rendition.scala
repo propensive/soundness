@@ -37,7 +37,7 @@ import vacuous.*
 
 object Rendition:
   def apply(text: Optional[Text]): Rendition = text.lay(Rendition.Default): text =>
-    text.s match
+    text match
       case "dcl"     => Declaration
       case "located" => Located
       case "full"    => Full

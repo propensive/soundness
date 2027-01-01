@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 6 1 0 12d71e4fce6f287d1ed1574d68a0dc74
++           ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
+
+@ 6 1 0 144ad13693ace2a11614ae7b97d1deca
++           ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
+
+@ 6 1 0 088ac1fc61f8c34e059f196e48ddcab9
++           ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )

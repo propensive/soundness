@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 09e61600337a618e1bcc9cbd58db0701
++       val bytes: Text = Sample(150, "Puck").in[Protobuf].encode.serialize[Hex]

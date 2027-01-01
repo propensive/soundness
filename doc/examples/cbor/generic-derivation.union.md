@@ -8,7 +8,7 @@ it.
 compile
 frame
   label The key which names the case
-  highlight Cbor.discriminatedUnion(t"kind")  declared once
+  highlight Cbor.discriminatedUnion("kind")  declared once
   code
       import strategies.throwUnsafely
 
@@ -16,7 +16,7 @@ frame
         case Active(since: Int)
         case Retired
 
-      given statusUnion: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")
+      given statusUnion: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")
 frame
   label A case, written and read back
   highlight as[Status]  the key chooses the case
@@ -27,7 +27,7 @@ frame
         case Active(since: Int)
         case Retired
 
-      given statusUnion: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")
+      given statusUnion: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")
 
       val sent: Cbor = (Status.Active(1599): Status).in[Cbor]
       val received: Status = sent.as[Status]

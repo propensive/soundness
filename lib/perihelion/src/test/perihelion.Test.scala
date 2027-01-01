@@ -62,10 +62,10 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
       val key = PrivateKey.generate[Ecdsa[256]]()
       val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
-      val subject = Distinguished(commonName = t"localhost")
+      val subject = Distinguished(commonName = "localhost")
 
       val certificate =
-        Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List(t"localhost"))
+        Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List("localhost"))
 
       val serverTls = Tls.keyed(Tls.Identity.certified(key, List(certificate)))
 
@@ -115,10 +115,13 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
     def readHead(in: java.io.InputStream): Text =
       val builder = StringBuilder()
-      while !Universal.toString(builder).endsWith("\r\n\r\n") do builder.append(in.read.toChar)
-      Universal.toString(builder).tt
 
-    def octets(text: String): scala.Array[Byte] = text.getBytes("UTF-8").nn
+      while !Primitive.endsWith(Universal.toString(builder), "\r\n\r\n")
+      do builder.append(in.read.toChar)
+
+      Universal.toString(builder)
+
+    def octets(text: String): scala.Array[Byte] = Primitive.getBytes(text, "UTF-8")
 
     // Build a frame (masked by default, as a client must); `fin` and `masked`
     // are configurable for protocol tests, with a fixed mask key.
@@ -167,7 +170,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
     def texts(messages: List[perihelion.Websocket.Message]): List[Text] = messages.map:
       case perihelion.Websocket.Message.Text(text) => text
-      case perihelion.Websocket.Message.Binary(_)  => t"<binary>"
+      case perihelion.Websocket.Message.Binary(_)  => "<binary>"
 
     // The pure-codec tests below read frames as a server does (inbound frames are the
     // client's, and masked); the client direction is exercised in "Client masking".
@@ -177,14 +180,14 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
       test(m"A masked text frame decodes to its payload"):
         parseFrame(frame(0x1, octets("hi"))) match
           case Websocket.Frame.Text(fin, data) => (fin, data.utf8)
-          case _                     => (false, t"")
-      . assert(_ == (true, t"hi"))
+          case _                     => (false, "")
+      . assert(_ == (true, "hi"))
 
       test(m"A masked binary frame decodes to Binary"):
         parseFrame(frame(0x2, octets("xy"))) match
           case Websocket.Frame.Binary(fin, data) => (fin, data.utf8)
-          case _                       => (false, t"")
-      . assert(_ == (true, t"xy"))
+          case _                       => (false, "")
+      . assert(_ == (true, "xy"))
 
       test(m"An unmasked client frame is rejected"):
         capture[Websocket.Error](parseFrame(frame(0x1, octets("x"), masked = false))).reason
@@ -218,8 +221,8 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
       test(m"A close frame carries its code and reason"):
         parseFrame(frame(0x8, closeBytes(1000, "bye"))) match
           case Websocket.Frame.Close(code, reason) => (code, reason.utf8)
-          case _                         => (0, t"")
-      . assert(_ == (1000, t"bye"))
+          case _                         => (0, "")
+      . assert(_ == (1000, "bye"))
 
       test(m"A close frame with no payload yields the 1005 sentinel"):
         parseFrame(frame(0x8, scala.Array[Byte]())) match
@@ -260,11 +263,11 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
     suite(m"Message reassembly"):
       test(m"A single text frame yields one message"):
         texts(readMessages(frame(0x1, octets("hello"))))
-      . assert(_ == List(t"hello"))
+      . assert(_ == List("hello"))
 
       test(m"A fragmented text message is reassembled"):
         texts(readMessages(frame(0x1, octets("he"), fin = false), frame(0x0, octets("llo"))))
-      . assert(_ == List(t"hello"))
+      . assert(_ == List("hello"))
 
       test(m"A ping may interleave between fragments"):
         val start = frame(0x1, octets("he"), fin = false)
@@ -272,7 +275,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
         val rest = frame(0x0, octets("llo"))
 
         texts(readMessages(start, ping, rest))
-      . assert(_ == List(t"hello"))
+      . assert(_ == List("hello"))
 
       test(m"A new data frame mid-message is rejected"):
         capture[Websocket.Error]:
@@ -328,15 +331,15 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
         Websocket.Frame.parse(Cursor(Chain(bytes)))(using masking)
 
       test(m"A client-masked frame is readable by the server"):
-        val masked: Data = Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode)
+        val masked: Data = Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, "hi".in[Data]).encode)
         parseAs(Websocket.Masking.Server, masked) match
           case Websocket.Frame.Text(_, data) => data.utf8
-          case _                   => t"?"
-      . assert(_ == t"hi")
+          case _                   => "?"
+      . assert(_ == "hi")
 
       test(m"A client masks with a fresh key each time"):
         val client = Websocket.Masking.Client()
-        val frame = Websocket.Frame.Text(true, t"hello".in[Data]).encode
+        val frame = Websocket.Frame.Text(true, "hello".in[Data]).encode
         client.outbound(frame) != client.outbound(frame)
       . assert(_ == true)
 
@@ -352,13 +355,13 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
       . assert(_ == 0)
 
       test(m"A client accepts an unmasked server frame"):
-        parseAs(Websocket.Masking.Client(), Websocket.Frame.Text(true, t"hi".in[Data]).encode) match
+        parseAs(Websocket.Masking.Client(), Websocket.Frame.Text(true, "hi".in[Data]).encode) match
           case Websocket.Frame.Text(_, data) => data.utf8
-          case _                   => t"?"
-      . assert(_ == t"hi")
+          case _                   => "?"
+      . assert(_ == "hi")
 
       test(m"A client rejects a masked server frame"):
-        val masked: Data = Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode)
+        val masked: Data = Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, "hi".in[Data]).encode)
         capture[Websocket.Error](parseAs(Websocket.Masking.Client(), masked)).reason
       . assert(_ == Websocket.Error.Reason.Masked)
 
@@ -376,48 +379,48 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
           val out = socket.getOutputStream.nn
           val in = socket.getInputStream.nn
 
-          val key = t"dGhlIHNhbXBsZSBub25jZQ=="
+          val key = "dGhlIHNhbXBsZSBub25jZQ=="
 
           val upgrade =
-            t"GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
+            "GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
             + t"Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\n\r\n"
 
-          out.write(upgrade.s.getBytes("US-ASCII").nn)
+          out.write(Primitive.getBytes(upgrade, "US-ASCII"))
           out.flush()
 
           val head = readHead(in)
 
-          out.write(clientFrame(0x1, "hello".getBytes("US-ASCII").nn))
+          out.write(clientFrame(0x1, Primitive.getBytes("hello", "US-ASCII")))
           out.flush()
 
           val (opcode, payload) = serverFrame(in)
-          val echoed = String(payload, "US-ASCII").tt
+          val echoed = String(payload, "US-ASCII")
 
           socket.close()
           server.cancel()
 
-          (head.contains(t"101"), opcode, echoed)
+          (head.contains("101"), opcode, echoed)
 
-        . assert(_ == (true, 0x1, t"hello"))
+        . assert(_ == (true, 0x1, "hello"))
 
       // The key is the client's to send, so a request without one is bad input: the handler is
       // told through its strategy, and the server carries on.
       suite(m"WebSocket handshake errors"):
         val keyless: Text =
-          t"GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
-          + t"Sec-WebSocket-Version: 13\r\n\r\n"
+          "GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
+          + "Sec-WebSocket-Version: 13\r\n\r\n"
 
         def statusLine(port: Int, request: Text): Text =
           val socket = java.net.Socket("localhost", port)
           socket.setSoTimeout(5000)
-          socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+          socket.getOutputStream.nn.write(Primitive.getBytes(request, "US-ASCII"))
           socket.getOutputStream.nn.flush()
           val head = readHead(socket.getInputStream.nn)
           socket.close()
-          head.cut(t"\r\n").head
+          head.cut("\r\n").head
 
         def request(headers: List[Http.Header]): Http.Request =
-          Http.Request(Http.Get, 1.1, t"localhost".as[Host], t"/", headers,
+          Http.Request(Http.Get, 1.1, "localhost".as[Host], "/", headers,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit =
                   Http.emptyBody())
@@ -425,20 +428,20 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
         test(m"A request with no key raises a handshake error"):
           capture[Websocket.Error](Websocket.key(request(Nil))).reason
 
-        . assert(_ == Websocket.Error.Reason.Handshake(t"the request had no Sec-WebSocket-Key"))
+        . assert(_ == Websocket.Error.Reason.Handshake("the request had no Sec-WebSocket-Key"))
 
         test(m"A request with an empty key raises a handshake error"):
           capture[Websocket.Error]:
-            Websocket.key(request(List(Http.Header(t"Sec-WebSocket-Key", t""))))
+            Websocket.key(request(List(Http.Header("Sec-WebSocket-Key", ""))))
 
           . reason
 
-        . assert(_ == Websocket.Error.Reason.Handshake(t"the request had no Sec-WebSocket-Key"))
+        . assert(_ == Websocket.Error.Reason.Handshake("the request had no Sec-WebSocket-Key"))
 
         test(m"A request's key is read"):
-          Websocket.key(request(List(Http.Header(t"Sec-WebSocket-Key", t"dGhlIHNhbXBsZSBub25jZQ=="))))
+          Websocket.key(request(List(Http.Header("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ=="))))
 
-        . assert(_ == t"dGhlIHNhbXBsZSBub25jZQ==")
+        . assert(_ == "dGhlIHNhbXBsZSBub25jZQ==")
 
         test(m"An upgrade handler needs a strategy for the handshake error"):
           demilitarize:
@@ -464,7 +467,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
           server.cancel()
           line
 
-        . assert(_.contains(t"400"))
+        . assert(_.contains("400"))
 
         test(m"A server survives an upgrade with no key, and serves the next"):
           val server = SocketServer(0).handle:
@@ -474,11 +477,11 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
           val second = statusLine
             ( server.port,
-              t"GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
-              + t"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n" )
+              "GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
+              + "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n" )
 
           server.cancel()
-          (first.contains(t"101"), second.contains(t"101"))
+          (first.contains("101"), second.contains("101"))
 
         . assert(_ == (false, true))
 
@@ -495,26 +498,26 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
           val out = socket.getOutputStream.nn
           val in = socket.getInputStream.nn
 
-          val key = t"dGhlIHNhbXBsZSBub25jZQ=="
+          val key = "dGhlIHNhbXBsZSBub25jZQ=="
 
           val upgrade =
-            t"GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
+            "GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n"
             + t"Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\n\r\n"
 
-          out.write(upgrade.s.getBytes("US-ASCII").nn)
+          out.write(Primitive.getBytes(upgrade, "US-ASCII"))
           out.flush()
           val head = readHead(in)
 
-          out.write(clientFrame(0x1, Ping(7).in[Json].show.s.getBytes("UTF-8").nn))
+          out.write(clientFrame(0x1, Primitive.getBytes(Ping(7).in[Json].show, "UTF-8")))
           out.flush()
 
           val (opcode, replyBytes) = serverFrame(in)
-          val reply = String(replyBytes, "UTF-8").tt.read[Json].as[Ping]
+          val reply = String(replyBytes, "UTF-8").read[Json].as[Ping]
 
           socket.close()
           server.cancel()
 
-          (head.contains(t"101"), opcode, reply.value)
+          (head.contains("101"), opcode, reply.value)
 
         . assert(_ == (true, 0x1, 8))
 

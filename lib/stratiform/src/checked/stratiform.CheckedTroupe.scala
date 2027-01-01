@@ -40,7 +40,7 @@ import strategies.throwUnsafely
 // since an object a macro consults is compiled before whatever uses it.
 object CheckedTroupeFixture:
   val schema: Tels =
-    val player = t"record Player\n  field name String key\n  field part String optional\n"
+    val player = "record Player\n  field name String key\n  field part String optional\n"
     t"name troupe\n\n$player\ndocument\n  field player Player repeatable\n".read[Tel].as[Tels]
 
 object CheckedTroupe extends Ratel.Provider(CheckedTroupeFixture.schema)

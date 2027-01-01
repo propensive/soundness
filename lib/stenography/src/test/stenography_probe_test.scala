@@ -49,7 +49,7 @@ object Probe:
   def appliedToNestedName: Text = Syntax.name[Tactic[zephyrine.Parse.Error]]
 
   // `anticipation.Text` is not the type `soundness.Text` forwards to, but a second forwarder to
-  // the same `anticipation.internal.Text`: a sibling, which is written the same way (#2596).
+  // the same `String`: a sibling, which is written the same way (#2596).
   def siblingForwarderName: Text = Syntax.name[anticipation.Text]
 
   // `on` reaches this scope only through `soundness`'s re-export of `prepositional.on`, so

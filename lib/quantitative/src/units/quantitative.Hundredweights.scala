@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object Hundredweights:
-  given designation: Designation[Hundredweights[1]] = () => "cwt".tt
+  given designation: Designation[Hundredweights[1]] = () => "cwt"
 
   erased given ratio: Ratio[Kilograms[1] & Hundredweights[-1], 50.80234544] =
     Ratio.Evidence[Kilograms[1] & Hundredweights[-1], 50.80234544]()

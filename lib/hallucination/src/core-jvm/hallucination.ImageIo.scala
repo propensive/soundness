@@ -59,7 +59,7 @@ private[hallucination] object ImageIo:
 
   def decode(format: Rasterizable, data: Data): Raster raises Raster.Error =
     val reader: ji.ImageReader =
-      ji.ImageIO.getImageReadersByFormatName(format.name.s).nn.next().nn
+      ji.ImageIO.getImageReadersByFormatName(format.name).nn.next().nn
 
     reader.setInput(ji.ImageIO.createImageInputStream(data.javaInputStream).nn)
     val image = try reader.read(0).nn catch case _: ji.IIOException => abort(Raster.Error(format))
@@ -84,7 +84,7 @@ private[hallucination] object ImageIo:
     // A genuine `OutputStream` sink: `ImageIO.write` writes INTO the stream it is given, as
     // `java.util.jar.Manifest.write` does. `Scribe` cannot stand in for either.
     val out = ji2.ByteArrayOutputStream()
-    ji.ImageIO.write(image, format.name.s, out)
+    ji.ImageIO.write(image, format.name, out)
 
     Array.unsafeFrozen(out.toByteArray.nn)
 

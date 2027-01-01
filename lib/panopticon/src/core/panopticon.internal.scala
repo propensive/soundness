@@ -56,11 +56,11 @@ object internal:
     val symbol = Type[origin].classSymbol.or(halt(m"${Type[origin].short} is not a class"))
 
     val field =
-      proscenium.List.iterator(symbol.fields).find(_.name.s == name)
-      . getOrElse(missing(symbol, name.tt))
+      proscenium.List.iterator(symbol.fields).find(_.name == name)
+      . getOrElse(missing(symbol, name))
 
     val companion = symbol.companion.or(halt(m"${symbol.name} has no companion object"))
-    val make = companion.method("apply".tt).or(halt(m"${symbol.name} has no apply method"))
+    val make = companion.method("apply").or(halt(m"${symbol.name} has no apply method"))
 
     field.info.absolve match
       case '[target] =>
@@ -70,14 +70,14 @@ object internal:
                 (origin, value) =>
                   $ {
                       val arguments = symbol.fields.map[Term]: field =>
-                        if field.name.s == name then 'value.term else 'origin.term.select(field)
+                        if field.name == name then 'value.term else 'origin.term.select(field)
 
                       Term.Apply(companion.ref.select(make), arguments*).narrow[origin]
                     } )
           }
 
   private def missing(symbol: Symbol.Class, field: Text)(using Quotes): Nothing =
-    val fields: Text = proscenium.List.iterator(symbol.fields).map(_.name.s).mkString(", ").tt
+    val fields: Text = proscenium.List.iterator(symbol.fields).map(_.name).mkString(", ")
     halt(m"${symbol.name} has no field $field; its fields are $fields")
 
   // A type written `optic.Target`, the type an earlier step of a lens reaches, as the type which
@@ -85,7 +85,7 @@ object internal:
   private def reached(tpe: Type)(using Quotes): Type =
     def member(tpe: Type): Optional[Type] = tpe.dealias match
       case Type.Refinement(parent, name, target) =>
-        if name.s == "Target" then target else member(parent)
+        if name == "Target" then target else member(parent)
 
       case Type.Intersection(left, right) =>
         val found = member(left)
@@ -95,7 +95,7 @@ object internal:
         Unset
 
     tpe.dealias match
-      case reference @ Type.Ref(name) if name.s == "Target" => reference.symbol match
+      case reference @ Type.Ref(name) if name == "Target" => reference.symbol match
         case Symbol.Abstract(_) => reference.prefix.let { prefix => member(prefix.widen) }.or(tpe)
         case _                  => reference
 
@@ -108,19 +108,19 @@ object internal:
   // is never the lens which is found, only the account of there being none.
   def absent[name: Lucid, origin: Lucid]: Macro[name is Optic from origin] =
     val field: Text = Type[name] match
-      case Type.Constant(field: String) => field.tt
-      case _                            => "?".tt
+      case Type.Constant(field: String) => field
+      case _                            => "?"
 
     val origin = reached(Type[origin]).widen.dealias
     val symbol = origin.symbol
-    val owner: Text = symbol.lay("?".tt)(_.name)
+    val owner: Text = symbol.lay("?")(_.name)
 
     // The type by itself, without whatever a literal's type says more of it.
     val plain: Type = symbol.let(_.reference).or(origin)
 
     def lens(origin: Type): Boolean =
-      val self = Type.Refinement(Type[Lens], "Self".tt, Type[name])
-      Term.summon(Type.Refinement(self, "Origin".tt, origin)).present
+      val self = Type.Refinement(Type[Lens], "Self", Type[name])
+      Term.summon(Type.Refinement(self, "Origin", origin)).present
 
     symbol match
       case Symbol.Class(symbol) if symbol.caseClass && !symbol.fields.nil =>
@@ -149,7 +149,7 @@ object internal:
 
   // Why a value of type `origin` cannot be reached into with a `self`. It always aborts.
   def untraversable[self: Lucid, origin: Lucid]: Macro[self is Optical from origin] =
-    val traversal: Text = named(Type[self]).s.stripSuffix(".type").nn.tt
+    val traversal: Text = named(Type[self]).stdlib.stripSuffix(".type")
     val origin = named(reached(Type[origin]))
     halt(m"a value of type $origin cannot be reached into with $traversal")
 
@@ -191,16 +191,16 @@ object internal:
 
     // The application of a function which is held as a term to its arguments.
     def applied(function: Term, arguments: Term*): Term =
-      Term.Apply(function.select("apply".tt), arguments*)
+      Term.Apply(function.select("apply"), arguments*)
 
     def matchSelectDynamic(term: Term): Option[(Term, String)] = term match
       case Term.Apply
         ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), _* )
-      if method.s == "selectDynamic" =>
+      if method == "selectDynamic" =>
         Some((receiver, name))
 
       case Term.Apply(Term.Select(receiver, method), Term.Literal(name: String))
-      if method.s == "selectDynamic" =>
+      if method == "selectDynamic" =>
         Some((receiver, name))
 
       case _ => None
@@ -210,12 +210,12 @@ object internal:
         ( Term.Apply
            ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), _* ),
           value )
-      if method.s == "updateDynamic" =>
+      if method == "updateDynamic" =>
         Some((receiver, name, value))
 
       case Term.Apply
         ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), value )
-      if method.s == "updateDynamic" =>
+      if method == "updateDynamic" =>
         Some((receiver, name, value))
 
       case _ => None
@@ -241,7 +241,7 @@ object internal:
       val (core, clauses) = stripApplyLayers(term)
 
       core match
-        case Term.Select(receiver, method) if method.s == "applyDynamic" && clauses.length >= 3 =>
+        case Term.Select(receiver, method) if method == "applyDynamic" && clauses.length >= 3 =>
           (clauses(0), clauses(2)) match
             case (Arguments(Term.Literal(name: String)), Arguments(traversal)) =>
               Some((receiver, name, traversal))
@@ -254,7 +254,7 @@ object internal:
       val (core, clauses) = stripApplyLayers(term)
 
       core match
-        case Term.Select(receiver, method) if method.s == "update" && clauses.nonEmpty =>
+        case Term.Select(receiver, method) if method == "update" && clauses.nonEmpty =>
           clauses.head match
             case Arguments(traversal, value) => Some((receiver, traversal, value))
             case _                           => None
@@ -265,7 +265,7 @@ object internal:
       val (core, clauses) = stripApplyLayers(term)
 
       core match
-        case Term.Select(receiver, method) if method.s == "apply" && clauses.nonEmpty =>
+        case Term.Select(receiver, method) if method == "apply" && clauses.nonEmpty =>
           clauses.head match
             case Arguments(traversal) => Some((receiver, traversal))
             case _                    => None
@@ -352,13 +352,13 @@ object internal:
           b :: rest
 
     def summonLens(name: String, origin: Type): Option[Term] =
-      val self = Type.Refinement(Type[Lens], "Self".tt, Type.Constant(name))
-      Term.summon(Type.Refinement(self, "Origin".tt, origin)).option
+      val self = Type.Refinement(Type[Lens], "Self", Type.Constant(name))
+      Term.summon(Type.Refinement(self, "Origin", origin)).option
 
     def extractTarget(lens: Term): Option[Type] =
       def walk(tpe: Type): Option[Type] = tpe.dealias match
         case Type.Refinement(parent, name, target) =>
-          if name.s == "Target" then Some(target) else walk(parent)
+          if name == "Target" then Some(target) else walk(parent)
 
         case _ =>
           None
@@ -366,8 +366,8 @@ object internal:
       walk(lens.tpe)
 
     def summonOptical(operand: Type, origin: Type): Option[Term] =
-      val self = Type.Refinement(Type[Optical], "Self".tt, Type.Bounds(operand, Type[Any]))
-      Term.summon(Type.Refinement(self, "Origin".tt, origin)).option
+      val self = Type.Refinement(Type[Optical], "Self", Type.Bounds(operand, Type[Any]))
+      Term.summon(Type.Refinement(self, "Origin", origin)).option
 
     def resolveAll(branches: List[Branch], origin: Type): Option[List[Resolved]] =
       val opts: List[Option[Resolved]] = branches.map:
@@ -428,7 +428,7 @@ object internal:
                 emitTraversalUpdate[subject](accumulated, operand, optical, target, children)
 
             if index < last then
-              val definition = Definition.Val(s"v$$$index".tt, Type[subject], next)
+              val definition = Definition.Val(s"v$$$index", Type[subject], next)
               definitions.add(definition)
               accumulated = definition.ref.narrow[subject]
             else
@@ -438,10 +438,10 @@ object internal:
         else Term.Block(definitions, accumulated).narrow[subject]
 
     def lensConstructorLambdas(lens: Term): Option[(Term, Term)] =
-      val lensObject: Optional[Symbol] = Symbol.Module.named("panopticon.Lens".tt)
+      val lensObject: Optional[Symbol] = Symbol.Module.named("panopticon.Lens")
 
       def constructor(symbol: Symbol): Boolean =
-        symbol.name.s == "apply" && symbol.owner.present && symbol.owner == lensObject
+        symbol.name == "apply" && symbol.owner.present && symbol.owner == lensObject
 
       strip(lens) match
         case Term.Apply(function, get, set) if function.symbol.lay(false)(constructor(_)) =>
@@ -470,16 +470,16 @@ object internal:
               (Nil, get, set)
 
             case None =>
-              val definition = Definition.Val(s"l$$$name".tt, lens.tpe, lens)
+              val definition = Definition.Val(s"l$$$name", lens.tpe, lens)
               val held = definition.ref.narrow[Lens from source onto target]
               val get: Term = '{$held($origin)}
               val set: Term => Term = value => '{$held.update($origin, ${value.narrow[target]})}
 
               (List(definition), get, set)
 
-          val incoming = Definition.Val(s"v$$$name".tt, target, get)
+          val incoming = Definition.Val(s"v$$$name", target, get)
           val updated = emit[target](incoming.ref.narrow[target], children)
-          val outgoing = Definition.Val(s"v$$$name'".tt, target, updated)
+          val outgoing = Definition.Val(s"v$$$name'", target, updated)
           val statements: List[Statement] = prelude ++ List(incoming, outgoing)
 
           Term.Block(statements.to(proscenium.List), set(outgoing.ref)).narrow[source]
@@ -494,12 +494,12 @@ object internal:
 
       target.absolve match
         case '[target] =>
-          val made = Term.Apply(optical.select("optic".tt), operand)
-          val definition = Definition.Val("o$trav".tt, made.tpe, made)
+          val made = Term.Apply(optical.select("optic"), operand)
+          val definition = Definition.Val("o$trav", made.tpe, made)
           val optic = definition.ref.narrow[Optic from subject onto target]
 
           val inner =
-            Term.Lambda(proscenium.List("inner".tt -> target), target): arguments =>
+            Term.Lambda(proscenium.List("inner" -> target), target): arguments =>
               emit[target](proscenium.List.head(arguments).narrow[target], children)
 
           val modified: Term = '{$optic.modify($origin)(${inner.narrow[target => target]})}
@@ -507,7 +507,7 @@ object internal:
           Term.Block(proscenium.List(definition), modified).narrow[subject]
 
     def emitTop(branches: List[Resolved]): Term of value =
-      val root = Definition.Val("v$root".tt, Type[value], valueExpr)
+      val root = Definition.Val("v$root", Type[value], valueExpr)
       val result = emit[value](root.ref.narrow[value], branches)
       Term.Block(proscenium.List(root), result).narrow[value]
 

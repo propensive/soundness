@@ -73,23 +73,23 @@ object Timespan:
   // ISO-8601 duration text, e.g. `P1Y2M3DT4H5M6S`. Zero components are omitted; the all-zero span
   // is `PT0S`. Fractional seconds render with a decimal point.
   private def renderDuration(span: Timespan): Text =
-    def part(value: Int, unit: Text): Text = if value == 0 then t"" else t"$value$unit"
+    def part(value: Int, unit: Text): Text = if value == 0 then "" else t"$value$unit"
 
     val seconds = span.seconds.value
 
     val secondsText =
-      if seconds.coincides(0.0) then t""
+      if seconds.coincides(0.0) then ""
       else if seconds.coincides(seconds.toLong.toDouble) then t"${seconds.toLong}S"
       else t"${Text(seconds)}S"
 
     val date =
-      List(part(span.years, t"Y"), part(span.months, t"M"), part(span.weeks, t"W"),
-          part(span.days, t"D")).join
+      List(part(span.years, "Y"), part(span.months, "M"), part(span.weeks, "W"),
+          part(span.days, "D")).join
 
-    val time = List(part(span.hours, t"H"), part(span.minutes, t"M"), secondsText).join
+    val time = List(part(span.hours, "H"), part(span.minutes, "M"), secondsText).join
 
-    if date == t"" && time == t"" then t"PT0S"
-    else if time == t"" then t"P$date"
+    if date == "" && time == "" then "PT0S"
+    else if time == "" then t"P$date"
     else t"P${date}T$time"
 
   // The ISO-8601 duration is also the inspection form: it is self-identifying, complete (a
@@ -109,7 +109,7 @@ object Timespan:
   extends fulminate.Error(73, 4, 0)(m"$text is not a recognized duration") derives Discernible
 
   given decodable: Tactic[Timespan.Error] => Timespan is Decodable in Text = text =>
-    aviation.internal.parseDuration(text.s) match
+    aviation.internal.parseDuration(text) match
       case Right((years, months, weeks, days, hours, minutes, seconds)) =>
         Timespan(years, months, weeks, days, hours, minutes, Quantity(seconds))
 

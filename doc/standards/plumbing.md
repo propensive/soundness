@@ -2,7 +2,7 @@
 
 Soundness converts by abstraction, not by hand. A value changes type or shape through a
 typeclass (`Showable`, `Encodable`, `Decodable`, `Convertible`), a bridge that names the boundary
-it crosses (`.tt`, `.s`, `List.stdlib`, `Array.unsafeFrozen`), or a method on the type itself. A
+it crosses (`.tt`, `List.stdlib`, `Array.unsafeFrozen`), or a method on the type itself. A
 *coercion helper* is a small `def` — private, or local to a method — whose whole job is to get one
 value into the type the next line wants. It is not a solution; it is evidence that an abstraction
 is missing, insufficient, or present but unused, and it is where a simplistic or wrong conversion
@@ -23,11 +23,11 @@ runs it; `flare assess plumbing --show HEAD` prints the ranking recorded for a c
 ```tabular
 column  Hand-rolled
 column  Use instead
-row  `x.toString.tt`, a `render(x): Text` or `name(x): Text` helper  `x.show` (`Showable`), or `x.in[Text]`
-row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` at the call site
-row  `text.s.replace(…).nn.tt`, any `.s … .tt` round trip  a `Text` operation from gossamer, or add one
-row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, or `text.as[Int]` (`Decodable`)
-row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` with a `Codepage` in scope
+row  `x.toString`, a `render(x): Text` or `name(x): Text` helper  `x.show` (`Showable`), or `x.in[Text]`
+row  `private inline def kebab(s: String): Text = Text(s)`  nothing: a `String` is a `Text`
+row  `Primitive.replace(text, …)`, any call of a Java method on a text  a `Text` operation from gossamer, or add one
+row  `Integer.parseInt(hex, 16)`  `hex.deserialize[Hex]`, or `text.as[Int]` (`Decodable`)
+row  `Array.unsafeFrozen(Primitive.getBytes(text, UTF_8))`  `text.in[Data]` with a `Codepage` in scope
 row  a hand-written `toList`/`toMap` on a container  a `Convertible` instance, then `.to[List]`/`.to[Map]`
 row  a `match` mapping each constructor of one enum to one of another  `Enumerable`/`Extractable`, or a method on the source type
 row  `if x == sentinel then Unset else x`  `x.puncture(sentinel)`
@@ -52,7 +52,7 @@ its argument. Four shapes are legitimate.
    is a `Decodable`/`Parsable` instance is doing the work the abstraction exists for.
 2. **Computation.** `toJulianDay`, `convertBitDepthsToSymbols`, a CRC, a bit-field extraction:
    arithmetic on the value, not re-wrapping of it.
-3. **A boundary crossed once.** A single `.tt`, `.s`, `.nn`, `List.stdlib` or `Array.unsafeJvm`
+3. **A boundary crossed once.** A single `.tt`, `.nn`, `List.stdlib` or `Array.unsafeJvm`
    where Soundness meets the JDK, WASI or Scala.js, inline at the call that needs it. A helper
    that exists only to *name* that crossing is the smell; the crossing itself is not.
 4. **A hoist with a proof.** A local `def` pulled out of a lambda to dodge a compiler crash
@@ -75,7 +75,7 @@ total. The **adapter list** referred to by S2 and S3 is exactly these, and any b
 call `Name(…)` / `new Name(…)`:
 
 ```
-.tt .s .nn .toString .toInt .toLong .toDouble .toByte .toChar .toList
+.tt .nn .toString .toInt .toLong .toDouble .toByte .toChar .toList
 .toMap .toSeq .toArray .getBytes .stdlib Text(…) Array.unsafeFrozen(…)
 Array.unsafeJvm(…) Universal.cast[…]
 ```
@@ -87,7 +87,7 @@ column  answer `true` when
 column  points
 row  S1  single expression  the body is one expression: no `val`, `if`, `match`, `{…}` block, loop or second statement  +2
 row  S2  adapters only  every call in the body is on the adapter list or is a field access, with no arithmetic and no literals other than a charset or algorithm name (`"UTF-8"`, `"SHA-256"`)  +3
-row  S3  round trip  one chain both leaves and re-enters a representation: `.s … .tt`, `.toString … .tt`, `.stdlib … .to[…]`, `Array.unsafeJvm … Array.unsafeFrozen`, `.s … .nn.tt` around a Java call  +3
+row  S3  round trip  one chain both leaves and re-enters a representation: `.stdlib … .to[…]`, `Array.unsafeJvm … Array.unsafeFrozen`  +3
 row  S4  coercion verb  the name starts with `to`, `from`, `as`, `make`, `mk`, `convert`, `lift`, `wrap` or `unwrap` followed by a capital letter, or is exactly `text`, `string`, `bytes`, `number`, `decimal`, `hex`, `key` or `node`  +1
 row  S5  synonym of an existing operation  the name is `toList`, `toMap`, `toSeq`, `toArray`, `text`, `show`, `render`, `str`, `string`, `bytes`, `optional`, `orNull`, or the return type's name in lower case  +2
 row  S6  pure forwarder  the body is a single call to one method or constructor passing the parameters through unchanged, in order, possibly with one adapter applied to one of them  +3
@@ -106,7 +106,7 @@ use instead — or `none` if you cannot tell. Entries are separated by spaces, e
 `inline at call site` is a single entry:
 
 ```
-.tt .s .show .as[T] .in[Text] .in[Data] .to[List] .to[Map] .stdlib
+.tt .show .as[T] .in[Text] .in[Data] .to[List] .to[Map] .stdlib
 .puncture .optional safely Enumerable Extractable Conversion→method extension
 inline at call site
 none
@@ -124,7 +124,7 @@ Return a JSON array, one object per candidate, in the order given, and nothing e
             "S7": false, "S8": true, "S9": true, "S10": false,
             "X1": false, "X2": false, "X3": false, "X4": false},
   "replacement": ".show",
-  "reason": "`month.toString.tt` renders through toString where Showable exists"}]
+  "reason": "`month.toString` renders through toString where Showable exists"}]
 ```
 <!-- rubric:end -->
 
@@ -164,11 +164,11 @@ column  Signs
 column  Model
 column  Driver
 column  Total
-row  local `def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  S1 S2 S3 S5 S8 S9  12  local, one call, one line  17
+row  local `def bytes(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, UTF_8))`  S1 S2 S3 S5 S8 S9  12  local, one call, one line  17
 row  `private def tag(out: Scribe[Byte], char: Char): Unit = out.append(char.toByte)`, in six files  S1 S2 S6 S8  9  private, duplicated, one line  14
 row  `private inline def kebab(s: String): Text = Text(s)`  S1 S2 S6 S8 S9  10  private, two calls, one line  13
-row  `private def normalise(text: Text): Text = text.s.replace("proscenium.", "").nn.tt`  S1 S3 S8 S9  7  private, one call, one line  11
-row  `def monthName(month: Mensual): Text = month.toString.tt`  S1 S2 S3 S8 S9  10  public, one call  12
+row  `private def normalise(text: Text): Text = Primitive.replace(text, "proscenium.", "")`  S1 S3 S8 S9  7  private, one call, one line  11
+row  `def monthName(month: Mensual): Text = month.toString`  S1 S2 S3 S8 S9  10  public, one call  12
 row  `given Conversion[Int, Expression] = int => Expression.Number(int.toDouble)`  S1 S2 S9 S10  9  —  9
 row  `private def typeKindToFrame(kind: jlc.TypeKind): Frame = kind match …`  S4 S7 S9  4  private, one call  7
 row  `def toJulianDay(date: Date): Int = … arithmetic …`  S4 S9 X2  −1  three calls  −1

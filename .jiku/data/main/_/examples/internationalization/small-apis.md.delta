@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 5 1 0 1afa209fb25ce2e70f2e77b98e0ded5d
++         en("Hello") | pl("Cześć") | fr("Bonjour") | de("Hallo") | es("Hola")
+
+@ 5 1 0 1abfd898cd60124e0fa15f47bb3f837f
++         en("Hello") | pl("Cześć") | fr("Bonjour") | de("Hallo") | es("Hola")
+
+@ 0 3 0 107d55cc09633d21143beb8491567394
++ Out.println(welcome("es-MX"))
++ Out.println(welcome("pl"))
++ Out.println(welcome("tlh"))

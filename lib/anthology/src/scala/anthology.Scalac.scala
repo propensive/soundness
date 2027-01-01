@@ -49,7 +49,6 @@ import aperture.*
 import contingency.*
 import digression.*
 import distillate.*
-import gossamer.*
 import hellenism.*
 import nomenclature.n
 import parasite.*, Async.nominative
@@ -72,7 +71,7 @@ object Scalac:
   def compiler(): dtd.Compiler = anthology.driver.Driver.shared
 
   // The version of the embedded compiler, as it reports itself: `3.9.0-p16` for the fork.
-  def version: Text = anthology.driver.Driver.version.tt
+  def version: Text = anthology.driver.Driver.version
 
   // Which classloader the compiler runs in. The compiler finds the macros a compilation
   // expands, and the plugins it is given, through a classloader whose parent is its own, and a
@@ -113,10 +112,10 @@ object Scalac:
     // built on, the interface sbt drives it through, and ASM. A program's classes need not be
     // in jars which tell these apart, so they are chosen by name.
     private val packages: List[Text] =
-      List(t"anthology.driver", t"scala", t"dotty", t"xsbti", t"org.objectweb.asm")
+      List("anthology.driver", "scala", "dotty", "xsbti", "org.objectweb.asm")
 
     // Where the compiler and the library read their versions.
-    private val resources: List[Text] = List(t"compiler.properties", t"library.properties")
+    private val resources: List[Text] = List("compiler.properties", "library.properties")
 
     private def constructor(classloader: Classloader): jlr.Constructor[?] =
       val driver: Class[?] = classloader.java.loadClass("anthology.driver.Driver").nn
@@ -157,7 +156,7 @@ object Scalac:
         val driver =
           constructor
             ( Classloader[anthology.driver.Driver]
-              . transplant(List(t"anthology.driver"), classloader) )
+              . transplant(List("anthology.driver"), classloader) )
 
         new Supplied(driver, instantiate(driver).version)
 
@@ -177,7 +176,7 @@ object Scalac:
         val beneath: Classloader =
           analysis.classloader(Classloader.Delegation.Deferential, Own.classloader)
 
-        val reader: Class[?] = beneath.java.loadClass(entry.s).nn
+        val reader: Class[?] = beneath.java.loadClass(entry).nn
 
         if !classOf[juf.BiFunction[?, ?, ?]].isAssignableFrom(reader) then abort(Compiler.Error())
         new Layered(reader.getDeclaredConstructor().nn)
@@ -326,12 +325,12 @@ object Scalac:
         . to[Map]
 
       def save[path: Abstractable across Paths to Text](directory: path): Unit =
-        val root = jnf.Paths.get(directory.generic.s).nn
+        val root = jnf.Paths.get(directory.generic).nn
 
         classfiles.each: (path, data) =>
           // The classpath root renders as empty text, so `encode` is already the
           // `directory`-relative form, `pkg/Name.class`.
-          val target = root.resolve(path.encode.s).nn
+          val target = root.resolve(path.encode).nn
           jnf.Files.createDirectories(target.getParent.nn)
           // `Files.write` only reads its array argument.
           jnf.Files.write(target, Array.unsafeJvm(data))
@@ -356,7 +355,7 @@ object Scalac:
 
     // The trailing empty argument stops the driver from treating an argument list with no
     // source files as a request to print usage and bail out.
-    private val arguments: List[Text] = List(t"-classpath", classpath) + options + List(t"")
+    private val arguments: List[Text] = List("-classpath", classpath) + options + List("")
 
     // The warm state, a compiler and the base context its runs add to, is the driver's own,
     // and the driver rebuilds the two together after a crash.
@@ -490,7 +489,7 @@ object Scalac:
             loading:  Loading )
   extends caps.ExclusiveCapability, caps.Stateful:
 
-    private val arguments: List[Text] = List(t"-classpath", classpath) + options
+    private val arguments: List[Text] = List("-classpath", classpath) + options
     private val channel: InteractiveChannel = loading.interactive()
 
     Log.info(Compiler.Event.Running(arguments))
@@ -592,9 +591,9 @@ case class Scalac[release <: Scalac.Versions, universe <: Universe] private
 
     val arguments: List[Text] =
       summon[Universe.Emission[universe]].flags +
-        List(t"-d", out.generic, t"-classpath", classpath()) +
+        List("-d", out.generic, "-classpath", classpath()) +
         commandLineArguments +
-        List(t"")
+        List("")
 
     // The arguments are processed here, on the caller's thread, so that a compiler which will
     // not accept them is an error of this call.

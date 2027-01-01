@@ -38,7 +38,6 @@ import java.util.regex as jur
 
 import scala.compiletime
 import scala.language.experimental.pureFunctions
-import scala.reflect
 import scala.reflect.*
 
 import anticipation.*
@@ -95,13 +94,13 @@ extension (module: Text.type)
     block(using builder)
     builder()
 
-  def ascii(bytes: Data): Text = Strings.ascii(Array.unsafeJvm(bytes)).tt
+  def ascii(bytes: Data): Text = Strings.ascii(Array.unsafeJvm(bytes))
 
   def fill(length: Int)(lambda: Int => Char): Text =
     val buffer = Array.scribe[Char](length): scribe =>
       extent => extent.each: index => scribe(index) = lambda(index.n0)
 
-    String(Array.unsafeJvm(buffer)).tt
+    String(Array.unsafeJvm(buffer))
 
 extension (inline context: StringContext)
   transparent inline def txt(inline parts: Any*): Text =
@@ -110,13 +109,10 @@ extension (inline context: StringContext)
   transparent inline def t(inline parts: Any*): Text =
     ${gossamer.internal.t('context, 'parts)}
 
-extension (context: StringContext)
-  def t = SimpleTExtractor(context.parts.head.tt)
-
 extension (bytes: Data)
-  def utf8: Text = Strings.utf8(Array.unsafeJvm(bytes)).tt
-  def utf16: Text = String(Array.unsafeJvm(bytes), java.nio.charset.StandardCharsets.UTF_16).tt
-  def ascii: Text = Strings.ascii(Array.unsafeJvm(bytes)).tt
+  def utf8: Text = Strings.utf8(Array.unsafeJvm(bytes))
+  def utf16: Text = String(Array.unsafeJvm(bytes), java.nio.charset.StandardCharsets.UTF_16)
+  def ascii: Text = Strings.ascii(Array.unsafeJvm(bytes))
 
   // Printable Unicode Encoding
   def pue: Text =
@@ -124,7 +120,7 @@ extension (bytes: Data)
       val i = b&0xff
       (if i%0x80 <= 0x20 || i == 0x7f then i + 0x100 else i).toChar
 
-    . stdlib.mkString.tt
+    . stdlib.mkString
 
 extension [textual](text: textual)
   // Cutting yields at least one piece — the text after the last delimiter, or the whole text
@@ -155,10 +151,10 @@ extension [self, textual](words: self)
   ( using instance: textual is Textual { type Result = Char } )
   def pascal: textual = traversable.traverse(words).map(_.lower.capitalize).to[List].join
   def camel: textual = words.pascal.uncapitalize
-  def snake: textual = words.join(instance.apply("_".tt))
-  def kebab: textual = words.join(instance.apply("-".tt))
-  def dotted: textual = words.join(instance.apply(".".tt))
-  def spaced: textual = words.join(instance.apply(" ".tt))
+  def snake: textual = words.join(instance.apply("_"))
+  def kebab: textual = words.join(instance.apply("-"))
+  def dotted: textual = words.join(instance.apply("."))
+  def spaced: textual = words.join(instance.apply(" "))
 
 // The ordinal-bounded `before`/`upto`/`from`/`after` now live in `rudiments`, alongside the
 // other generic positional operations over `Segmentable` and `Countable`.
@@ -170,8 +166,11 @@ def affixableTextual[textual](using textual0: textual is Textual): textual is Af
   new Affixable:
     type Self = textual
     type Operand = Text
-    def starts(text: textual, prefix: Text): Boolean = textual0.text(text).s.startsWith(prefix.s)
-    def ends(text: textual, suffix: Text): Boolean = textual0.text(text).s.endsWith(suffix.s)
+
+    def starts(text: textual, prefix: Text): Boolean =
+      Primitive.startsWith(textual0.text(text), prefix)
+
+    def ends(text: textual, suffix: Text): Boolean = Primitive.endsWith(textual0.text(text), suffix)
 
 // A textual value reverses to its own type. Exposed as a factory rather than a blanket given
 // because `Reversible`'s companion (in `rudiments`) cannot reference `Textual`, so a generic given
@@ -235,7 +234,7 @@ extension [textual: Textual as instance](text: textual)
     def recur(todo: List[textual], gap: Int, result: textual): textual = todo match
       case word :: more =>
         val spaces = gap*spare/gaps - (gap - 1)*spare/gaps
-        recur(more, gap + 1, result+instance.apply(t" "*spaces)+word)
+        recur(more, gap + 1, result+instance.apply(" "*spaces)+word)
 
       case _ =>
         result
@@ -255,7 +254,7 @@ extension [textual: Textual as instance](text: textual)
   // through the instances `Textual` extends.
   inline def init: textual = text.skip(1, Rtl)
 
-  def chars: Array[Char]^{} = Array.unsafeFrozen(textual.text(text).s.toCharArray.nn)
+  def chars: Array[Char]^{} = Array.unsafeFrozen(Primitive.toCharArray(textual.text(text)))
 
   def punch(n: Ordinal): (textual, textual) =
     (text.segment(Prim till n), text.segment((n + 1) till text.limit))
@@ -298,10 +297,10 @@ extension [textual: Textual as instance](text: textual)
 
       recur(Prim, 0)
 
-  def words: List[textual] = text.cut(" ".tt)
-  def lines: List[textual] = text.cut("\n".tt)
-  def unkebab: List[textual] = text.cut("-".tt)
-  def unsnake: List[textual] = text.cut("_".tt)
+  def words: List[textual] = text.cut(" ")
+  def lines: List[textual] = text.cut("\n")
+  def unkebab: List[textual] = text.cut("-")
+  def unsnake: List[textual] = text.cut("_")
 
   // `starts` and `ends` are murmuration's, through `Affixable`: a textual type's instance is
   // `affixableTextual`, published in its companion.
@@ -400,13 +399,13 @@ extension [textual: Textual { type Result = Char } as instance](text: textual)
 
 package proximities:
   given jaroProximity: (sensitivity: CaseSensitivity) => Proximity by Double =
-    (left, right) => Jaro.similarity(left.s, right.s, sensitivity)
+    (left, right) => Jaro.similarity(left, right, sensitivity)
 
   given prefixProximity: (sensitivity: CaseSensitivity) => Proximity by Int = (left, right) =>
     val limit = left.length.min(right.length)
 
     def recur(index: Int = 0): Int = if index >= limit then index else
-      if sensitivity.compare(left.s.charAt(index), right.s.charAt(index))
+      if sensitivity.compare(Primitive.charAt(left, index), Primitive.charAt(right, index))
       then recur(index + 1)
       else index
 
@@ -420,7 +419,7 @@ package proximities:
   given levenshteinProximity: (sensitivity: CaseSensitivity)
   =>  (Proximity { type Triangulable = true }) by Int =
 
-    (left, right) => Levenshtein.distance(left.s, right.s, sensitivity)
+    (left, right) => Levenshtein.distance(left, right, sensitivity)
 
   given normalizedLevenshteinProximity: CaseSensitivity => Proximity by Double =
     (left, right) =>
@@ -429,24 +428,24 @@ package proximities:
 
 extension (text: Text)
   // Every occurrence of a literal is `String#replace`, which needs no pattern compiled.
-  def sub(from: Text, to: Text): Text = text.s.replace(from.s, to.s).nn.tt
+  def sub(from: Text, to: Text): Text = Primitive.replace(text, from, to)
 
   def sub(from: Text, to: Text, count: Int): Text =
-    text.subPattern(jur.Pattern.compile(jur.Pattern.quote(from.s)).nn, to, count, true)
+    text.subPattern(jur.Pattern.compile(jur.Pattern.quote(from)).nn, to, count, true)
 
   def sub(from: Regex, to: Text): Text =
-    text.subPattern(jur.Pattern.compile(from.pattern.s).nn, to, Int.MaxValue, false)
+    text.subPattern(jur.Pattern.compile(from.pattern).nn, to, Int.MaxValue, false)
 
   def sub(from: Regex, to: Text, count: Int): Text =
-    text.subPattern(jur.Pattern.compile(from.pattern.s).nn, to, count, false)
+    text.subPattern(jur.Pattern.compile(from.pattern).nn, to, count, false)
 
   // A literal replacement is quoted so that `\` and `$` are inserted verbatim; a regex
   // substitution keeps them, so that `$1` refers to the first group.
   private def subPattern(pattern: jur.Pattern, to: Text, count: Int, literal: Boolean): Text =
     if count <= 0 then text else
-      val matcher = pattern.matcher(text.s).nn
+      val matcher = pattern.matcher(text).nn
       val builder = jl.StringBuilder()
-      val replacement = if literal then jur.Matcher.quoteReplacement(to.s).nn else to.s
+      val replacement = if literal then jur.Matcher.quoteReplacement(to).nn else to
       var n = 0
 
       while n < count && matcher.find() do
@@ -454,11 +453,11 @@ extension (text: Text)
         n += 1
 
       matcher.appendTail(builder)
-      String(builder).tt
+      String(builder)
 
-  inline def urlEncode: Text = URLEncoder.encode(text.s, "UTF-8").nn.tt
-  inline def urlDecode: Text = URLDecoder.decode(text.s, "UTF-8").nn.tt
-  inline def punycode: Text = java.net.IDN.toASCII(text.s).nn.tt
+  inline def urlEncode: Text = URLEncoder.encode(text, "UTF-8").nn
+  inline def urlDecode: Text = URLDecoder.decode(text, "UTF-8").nn
+  inline def punycode: Text = java.net.IDN.toASCII(text).nn
   inline def sysData: Array[Byte]^{} = Codepage.system.encode(text)
 
   inline def fuzzy[result]
@@ -477,7 +476,7 @@ extension (text: Text)
   def proximity(other: Text)(using proximity: Proximity): proximity.Operand =
     proximity.distance(text, other)
 
-extension (iarray: Array[Char]^{}) def text: Text = String(Array.unsafeJvm(iarray)).tt
+extension (iarray: Array[Char]^{}) def text: Text = String(Array.unsafeJvm(iarray))
 
 // One `Joinable.Source`-driven block serves every receiver: the native shapes (`List`,
 // `Chain`, `Sequence`, `Set`, the frozen array, …) and external `Iterable`s through
@@ -586,8 +585,8 @@ package collations:
   // supplementary characters before U+E000..U+FFFF.
   given codepointCollation: Collation:
     def compare(left: Text, right: Text): Comparison =
-      val leftString = left.s
-      val rightString = right.s
+      val leftString = left
+      val rightString = right
       var leftIndex = 0
       var rightIndex = 0
       var result = 0
@@ -608,7 +607,7 @@ package collations:
       else Comparison.Same
 
     def key(text: Text): Array[Int]^{} =
-      val string = text.s
+      val string = text
       val buffer = Array.scratch[Int](string.length)
       var size = 0
       var index = 0

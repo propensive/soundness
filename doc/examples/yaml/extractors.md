@@ -14,7 +14,7 @@ frame
 
       def name(player: Yaml): Text = player match
         case y"{name: $name}" => name.as[Text]
-        case _                => t"anonymous"
+        case _                => "anonymous"
 ##
 ```
 
@@ -23,8 +23,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(name(t"name: Viola".read[Yaml]))
-Out.println(name(t"[Viola, Feste]".read[Yaml]))
+Out.println(name("name: Viola".read[Yaml]))
+Out.println(name("[Viola, Feste]".read[Yaml]))
 ```
 
 [Writing YAML literally](../../soundness/modules/yaml.md#writing-yaml-literally) describes the

@@ -34,8 +34,6 @@ package enigmatic
 
 import scala.reflect.Selectable.reflectiveSelectable
 
-import anticipation.*
-import gossamer.*
 import prepositional.*
 
 object Des:
@@ -49,6 +47,6 @@ object Des:
 
 class Des
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )
-extends BlockCipher(t"DES", mode, padding, cipher):
+extends BlockCipher("DES", mode, padding, cipher):
   type Size = 56
   def keySize: 56 = 56

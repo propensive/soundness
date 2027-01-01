@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 08326531df5ab5261dcf19eaa680848b
++         Out.println("Enter Viola")
++         Err.println("Thunder")
+
+@ 0 2 0 0c151fa413581c350aab436079246f75
++           Out.println("Enter Viola")
++           Err.println("Thunder")

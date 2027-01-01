@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 1 1 0 0c96a97f65b793fa07e2b78190d2de0d
++       val vow = romeo.sign("My bounty is as boundless as the sea")
+
+@ 1 1 0 0e83b54c24c693cd1cecefbd68c3460a
++       val vow = romeo.sign("My bounty is as boundless as the sea")
+
+@ 0 2 0 19856974971077d21fe32f7a7f8bb9a7
++       val vow = romeo.sign("My bounty is as boundless as the sea")
++       val forged = paris.public.verify("My bounty is as boundless as the sea", vow)

@@ -31,14 +31,14 @@ alternative UDP
           Port[Udp]().listen[Data](packet => UdpResponse.Reply(packet.data)):
             ()
 alternative Unix domain
-  highlight Uds(t"/run/elsinore.sock")
+  highlight Uds("/run/elsinore.sock")
   code
       import socketBackends.javaBaseSockets, strategies.throwUnsafely, logging.silentLogging
       import threads.platformThreads, probates.awaitProbate
 
       def serve(): Unit =
         supervise:
-          Uds(t"/run/elsinore.sock").listen[Data](connection => connection.source.memoize):
+          Uds("/run/elsinore.sock").listen[Data](connection => connection.source.memoize):
             ()
 ##
 ```

@@ -111,8 +111,8 @@ object sjsEdges:
     . withESFeatures(_.withESVersion(ESVersion.ES2022).withUseWebAssembly(true))
     . withWasmFeatures: features =>
         features
-        . withWitDirectory(Some(world.directory.encode.s))
-        . withWitWorld(Some(world.world.s))
+        . withWitDirectory(Some(world.directory.encode))
+        . withWitWorld(Some(world.world))
 
   private def edge
     ( node:     Artifact.Application,
@@ -156,26 +156,26 @@ object sjsEdges:
   :   Path on Local logs Link.Event raises Link.Error =
 
     val entries: List[jnf.Path] =
-      jnf.Paths.get(directory.encode.s).nn ::
+      jnf.Paths.get(directory.encode).nn ::
         classpath.entries.bind:
-          case Classpath.Entry.Directory(directory) => List(jnf.Paths.get(directory.s).nn)
-          case Classpath.Entry.Jar(jar)             => List(jnf.Paths.get(jar.s).nn)
+          case Classpath.Entry.Directory(directory) => List(jnf.Paths.get(directory).nn)
+          case Classpath.Entry.Jar(jar)             => List(jnf.Paths.get(jar).nn)
           case _                                    => Nil
 
     val initializers: List[ModuleInitializer] = entryPoints.map: entry =>
-      ModuleInitializer.mainMethodWithArgs(entry.mainClass.text.s, "main")
+      ModuleInitializer.mainMethodWithArgs(entry.mainClass.text, "main")
 
     object logger extends Logger:
       def log(level: Level, message: => String): Unit =
         if Universal.eq(level, Level.Error) || Universal.eq(level, Level.Warn)
-        then Log.warn(Link.Event.Message(message.tt))
-        else if Universal.eq(level, Level.Info) then Log.info(Link.Event.Message(message.tt))
-        else Log.fine(Link.Event.Message(message.tt))
+        then Log.warn(Link.Event.Message(message))
+        else if Universal.eq(level, Level.Info) then Log.info(Link.Event.Message(message))
+        else Log.fine(Link.Event.Message(message))
 
       def trace(error: => Throwable): Unit = Log.warn(Link.Event.Message(error.gist))
 
     try
-      val outPath = jnf.Paths.get(out.encode.s).nn
+      val outPath = jnf.Paths.get(out.encode).nn
       jnf.Files.createDirectories(outPath)
       val linker = StandardImpl.linker(form)
       val cache = StandardImpl.irFileCache().newCache

@@ -19,12 +19,12 @@ detail
       def run(): Unit =
         suite(m"Numbers"):
           test(m"a decimal integer parses"):
-            safely(t"42".as[Int])
+            safely("42".as[Int])
           . assert(_ == 42)
 
         aspirationally:
           test(m"a hexadecimal integer parses"):
-            safely(t"0x2a".as[Int])
+            safely("0x2a".as[Int])
           . assert(_ == 42)
     ```
 
@@ -159,7 +159,7 @@ entry .impromptu   admits tests which no `Suite` declares statically
       given runner: Runner[Report] = Runner()
 
       impromptu:
-        List(t"1", t"22", t"333").each: digits =>
+        List("1", "22", "333").each: digits =>
           test(m"$digits parses")(safely(digits.as[Int])).assert(_.present)
       ```
 
@@ -185,7 +185,7 @@ entry .aspirationally   records every assertion in the block as an aspiration, n
 
       aspirationally:
         test(m"a hexadecimal integer parses"):
-          safely(t"0x2a".as[Int])
+          safely("0x2a".as[Int])
         . assert(_ == 42)
       ```
   refer probably.Verdict
@@ -207,7 +207,7 @@ entry .Suite   a suite of tests: an object with a title, an id and a `run()` bod
         def run(): Unit =
           suite(m"Numbers"):
             test(m"a decimal integer parses"):
-              safely(t"42".as[Int])
+              safely("42".as[Int])
             . assert(_ == 42)
       ```
 
@@ -239,8 +239,8 @@ entry .Suite   a suite of tests: an object with a title, an id and a `run()` bod
   entry .derivation   the given `Derivation[Derived]`, in implicit scope
   entry .derive   the id derived from a title: lower-case letters and digits, with `-` between runs
       Each run of anything other than a letter or digit becomes one `-`, with none at either
-      end, and `suite` if that leaves nothing: `Suite.derive(t"Honeycomb Tests")` is
-      `honeycomb-tests`, and `Suite.derive(t"  y\"…\" interpolator (v2) ")` is
+      end, and `suite` if that leaves nothing: `Suite.derive("Honeycomb Tests")` is
+      `honeycomb-tests`, and `Suite.derive("  y\"…\" interpolator (v2) ")` is
       `y-interpolator-v2`.
   entry .run   runs suites with a plain text report on the `Stdio` in scope, answering their status
       `Suite.run(arguments, suites*)` invokes each suite with the arguments (selection terms,
@@ -257,7 +257,7 @@ entry .Suite   a suite of tests: an object with a title, an id and a `run()` bod
       object Probe extends Suite(m"probe"):
         def run(): Unit = test(m"one")(1).assert(_ == 1)
 
-      Suite.run(t"", Probe)
+      Suite.run("", Probe)
       ```
   entry .main   the `java` entry point for a test object: runs the suites, then exits with their status
       `Suite.main(arguments, Tests)` is `.run` over the standard `Stdio`, followed by
@@ -322,7 +322,7 @@ entry .Suite   a suite of tests: an object with a title, an id and a `run()` bod
           test(m"two")(2).assert(_ == 3)
 
       val events: scala.collection.mutable.ListBuffer[TestEvent] = scala.collection.mutable.ListBuffer()
-      val status: Int = Probe.invoke(t"", event => events.append(event))
+      val status: Int = Probe.invoke("", event => events.append(event))
       ```
 
       The sink is a pure function (`TestEvent -> Unit`) and may be called from a worker
@@ -416,7 +416,7 @@ entry .Test   a declared test with its body, ready to be asserted, checked or ma
 
             case class Person(name: Text, age: Int)
 
-            val probe: Test[Person] = test(m"the oldest person")(Person(t"Lear", 82))
+            val probe: Test[Person] = test(m"the oldest person")(Person("Lear", 82))
       frame
         label An assertion records a verdict and returns nothing
         substitute given..Runner()  ...
@@ -428,7 +428,7 @@ entry .Test   a declared test with its body, ready to be asserted, checked or ma
 
             case class Person(name: Text, age: Int)
 
-            test(m"the oldest person")(Person(t"Lear", 82)).assert(_.age > 40)
+            test(m"the oldest person")(Person("Lear", 82)).assert(_.age > 40)
       frame
         label A check returns the value for a later test to build on
         substitute given..Runner()  ...
@@ -440,8 +440,8 @@ entry .Test   a declared test with its body, ready to be asserted, checked or ma
 
             case class Person(name: Text, age: Int)
 
-            val oldest: Person = test(m"the oldest person")(Person(t"Lear", 82)).check(_.age > 40)
-            test(m"the oldest person is named")(oldest.name).assert(_ == t"Lear")
+            val oldest: Person = test(m"the oldest person")(Person("Lear", 82)).check(_.age > 40)
+            test(m"the oldest person is named")(oldest.name).assert(_ == "Lear")
       frame
         label A failed equality is reported as a contrast, field by field
         substitute given..Runner()  ...
@@ -453,8 +453,8 @@ entry .Test   a declared test with its body, ready to be asserted, checked or ma
 
             case class Person(name: Text, age: Int)
 
-            test(m"the oldest person")(Person(t"Lear", 82)).assert(_ == Person(t"Lear", 80))
-            // reported as Juxtaposition.Collation(t"Person", List(t"name" -> Same(t"Lear"), t"age" -> Different(t"80", t"82", t"+2")), …)
+            test(m"the oldest person")(Person("Lear", 82)).assert(_ == Person("Lear", 80))
+            // reported as Juxtaposition.Collation("Person", List("name" -> Same("Lear"), "age" -> Different("80", "82", "+2")), …)
       ##
       ```
 
@@ -537,11 +537,11 @@ entry .Test   a declared test with its body, ready to be asserted, checked or ma
         given tutorial: (Testable of Impromptu) = Testable.detached
         given runner: Runner[Report] = Runner()
 
-        test(m"double every value").over(Axis(t"n")(1, 2, 3, 4)): n =>
+        test(m"double every value").over(Axis("n")(1, 2, 3, 4)): n =>
           n*2
         . assert((n, result) => result == n*2)
 
-        test(m"biaxial spread with a gap").over(Axis(t"x")(1, 2, 3), Axis(t"y")(10, 20)):
+        test(m"biaxial spread with a gap").over(Axis("x")(1, 2, 3), Axis("y")(10, 20)):
           case (x, y) if x + y != 23 => x*y
         . assert((x, y, result) => result == x*y)
         ```
@@ -634,8 +634,8 @@ entry .Harness   what a test body runs under: a place to capture named values fo
       given runner: Runner[Report] = Runner()
 
       test(m"a captured intermediate"):
-        val parsed: Optional[Int] = safely(t"42".as[Int])
-        summon[Harness].capture(t"parsed", parsed)
+        val parsed: Optional[Int] = safely("42".as[Int])
+        summon[Harness].capture("parsed", parsed)
         parsed.or(0)*2
       . assert(_ == 84)
       ```
@@ -762,10 +762,10 @@ entry .Runner   runs tests under a selection, reporting through a `Reporter`
       import probably.Selection
 
       given tutorial: (Testable of Impromptu) = Testable.detached
-      given runner: Runner[Report] = Runner(Selection.parse(List(t"--list")))
+      given runner: Runner[Report] = Runner(Selection.parse(List("--list")))
 
       impromptu:
-        test(m"spread", n"axial").over(Axis(t"n")(1, 2, 3)) { n => n }.assert(_ > 0)
+        test(m"spread", n"axial").over(Axis("n")(1, 2, 3)) { n => n }.assert(_ > 0)
 
       runner.listed.map(_.id.name.text)
       ```
@@ -857,7 +857,7 @@ entry .Reporter   how a runner declares, brackets and settles the results it rec
         def declare(report: Unit, suite: Testable): Unit = ()
         def complete(report: Unit): Unit = ()
 
-      val listing: Runner[Unit] = Runner(Selection.parse(List(t"--list")))
+      val listing: Runner[Unit] = Runner(Selection.parse(List("--list")))
       ```
   refer probably.Runner
   refer probably.Report
@@ -1003,8 +1003,8 @@ entry .Axis   one input variable of a test: a labeled domain of values, each a c
       Most tests have no axes. Given one, `Test.Id#over` runs the body once per value and
       records each verdict at that value's coordinate of a single named test; a comparative
       benchmark has a discrete axis of implementations, and input data of different sizes
-      forms a numeric axis. An axis is built from a label and values, `Axis(t"n")(1, 2, 3)`,
-      from a label and a range, `Axis(t"n")(1 to 64)`, or from an enum's companion object,
+      forms a numeric axis. An axis is built from a label and values, `Axis("n")(1, 2, 3)`,
+      from a label and a range, `Axis("n")(1 to 64)`, or from an enum's companion object,
       `Axis(Codec)`, whose label is the lower-cased enum name and whose values are its cases.
       `Axis` is an `into` type, so an enum companion is accepted directly wherever a concrete
       axis is expected (`.companion`).
@@ -1015,7 +1015,7 @@ entry .Axis   one input variable of a test: a labeled domain of values, each a c
       enum Codec:
         case Zip, Tar, Cpio
 
-      val sizes: Axis[Int] = Axis(t"n")(1, 2, 4, 8)
+      val sizes: Axis[Int] = Axis("n")(1, 2, 4, 8)
       val codecs: Axis[Codec] = Axis(Codec)
       sizes.coordinate(4)
       codecs.spec
@@ -1050,7 +1050,7 @@ entry .Axis   one input variable of a test: a labeled domain of values, each a c
       an `Axis[Int]`; `Axis(companion)` takes an enum's companion (anything with `valueOf`)
       with an `Enumerable`, labeled with the enum's simple name in lower case.
   entry .emergent   an axis with no declared values, which the run populates
-      `Axis.emergent[Int](t"N")`: the spec is marked emergent, and `Entry#cell` extends the
+      `Axis.emergent[Int]("N")`: the spec is marked emergent, and `Entry#cell` extends the
       axis's values as coordinates arrive.
   entry .companion   the `Conversion` which lets an enum's companion object stand for an axis
       Generic positions such as `over` cannot drive this conversion, so they take explicit
@@ -1230,7 +1230,7 @@ entry .Selection   which tests, and which of their cells, a run admits, parsed f
 
       given tutorial: (Testable of Impromptu) = Testable.detached
 
-      val selection: Selection = Selection.parse(List(t"**", t"not:tag:slow", t"N=4.."))
+      val selection: Selection = Selection.parse(List("**", "not:tag:slow", "N=4.."))
       val slow: Test.Id = impromptu(test(m"slow one", n"slow"))
       val quick: Test.Id = impromptu(test(m"quick one"))
       selection.admits(slow, Entry.Kind.Check, Nil, slow.tags)    // false
@@ -1343,9 +1343,9 @@ entry .TestEvent   the typed event stream a run produces, for a host which rende
 
       val failures: scala.collection.mutable.ListBuffer[Text] = scala.collection.mutable.ListBuffer()
 
-      Probe.invoke(t"", {
-        case TestEvent.TestCompleted(test, _, _, outcome, _, _) if outcome.outcome == t"fail" =>
-          failures.append(test.path.join(t"/"))
+      Probe.invoke("", {
+        case TestEvent.TestCompleted(test, _, _, outcome, _, _) if outcome.outcome == "fail" =>
+          failures.append(test.path.join("/"))
         case _ => () })
       ```
 
@@ -1462,7 +1462,7 @@ entry .Streamer   writes a run's `TestEvent`s as length-prefixed BinTEL frames t
       typecheck
       ##
       val output: java.io.OutputStream = java.io.ByteArrayOutputStream()
-      val status: Int = Streamer.stream(t"parser.Tests", t"--list", output)
+      val status: Int = Streamer.stream("parser.Tests", "--list", output)
       ```
   refer probably.TestEvent
   refer probably.Suite

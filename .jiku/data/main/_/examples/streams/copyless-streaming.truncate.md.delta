@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 05a9052e3d8cc4481c20b11ab7614cf8
++       val speech = "Friends, Romans, countrymen, lend me your ears".in[Data]
+
+@ 4 1 0 19b1e45829abb38e077805386fee8180
++       val speech = "Friends, Romans, countrymen, lend me your ears".in[Data]

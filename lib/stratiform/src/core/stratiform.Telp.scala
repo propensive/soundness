@@ -110,9 +110,9 @@ object Telp:
   def unsafeParse(text: Text)(using erased unsafe: Unsafe): Telp = unsafely(parse(text))
 
   def parse(text: Text): Telp raises Telp.Error =
-    val s = text.s
-    if s.isEmpty then abort(Telp.Error(Error.Reason.Syntax, 0))
-    val delimiter = s.charAt(0)
+    val s = text
+    if Primitive.isEmpty(s) then abort(Telp.Error(Error.Reason.Syntax, 0))
+    val delimiter = Primitive.charAt(s, 0)
     if !delimiters.contains(delimiter) then abort(Telp.Error(Error.Reason.Syntax, 0))
 
     if s.length == 1 then Root else
@@ -121,14 +121,14 @@ object Telp:
       var i = 1
 
       while i <= s.length do
-        if i == s.length || s.charAt(i) == delimiter then
+        if i == s.length || Primitive.charAt(s, i) == delimiter then
           if i == start then abort(Telp.Error(Error.Reason.Syntax, components.size))
-          val component = s.substring(start, i).nn
+          val component = Primitive.substring(s, start, i)
 
           if component.contains("\n") || component.contains("\r")
           then abort(Telp.Error(Error.Reason.Syntax, components.size))
 
-          components.add(component.tt)
+          components.add(component)
           start = i + 1
 
         i += 1
@@ -157,7 +157,7 @@ object Telp:
   given encodable: Telp is Encodable in Text = path =>
     def free(delimiter: Char): Boolean = !path.components.exists(_.contains(delimiter))
     // `/` and `.` are preferred; failing both, any other free delimiter
-    val delimiter: Char = t"/.".seek(free).or(delimiters.seek(free)).or('/')
+    val delimiter: Char = "/.".seek(free).or(delimiters.seek(free)).or('/')
     t"$delimiter${path.components.join(t"$delimiter")}"
 
   // A member keyword's slot in the flat keyword order of a Struct: for
@@ -268,7 +268,7 @@ object Telp:
       case _ => false
 
   private[stratiform] def allDigits(component: Text): Boolean =
-    component.s.forall: ch => ch >= '0' && ch <= '9'
+    component.stdlib.forall: ch => ch >= '0' && ch <= '9'
 
   // The occurrence an all-digit component selects, saturating on a run of digits
   // too long for an `Int`: no occurrence sequence is that long, so the selection

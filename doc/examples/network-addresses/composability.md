@@ -13,7 +13,7 @@ frame
 
       case class Stage(host: Text, address: Text, card: Text)
 
-      val json = t"""{"host": "globe.example.com", "address": "10.0.16.4",
+      val json = """{"host": "globe.example.com", "address": "10.0.16.4",
                       "card": "01-23-45-ab-cd-ef"}"""
 
       val stage = json.read[Json].as[Stage]
@@ -25,7 +25,7 @@ frame
 
       case class Stage(host: Hostname, address: Ipv4, card: MacAddress)
 
-      val json = t"""{"host": "globe.example.com", "address": "10.0.16.4",
+      val json = """{"host": "globe.example.com", "address": "10.0.16.4",
                       "card": "01-23-45-ab-cd-ef"}"""
 
       val stage = json.read[Json].as[Stage]

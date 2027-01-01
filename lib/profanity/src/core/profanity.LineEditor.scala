@@ -60,7 +60,7 @@ object LineEditor:
   // for plain single-width text with no newlines.
   def cursorPosition(text: Text, position: Int, cols: Int): (Int, Int) =
     val metric:     Grapheme is Measurable = summon[Grapheme is Measurable]
-    val string:     String                 = text.s
+    val string:     String                 = text
     val limit:      Int                    = position.min(string.length)
     val boundaries: Array[Int]^{}            = Writing(text).boundaries
     var row:        Int                    = 0
@@ -71,11 +71,11 @@ object LineEditor:
       val start = boundaries.readUnchecked(index)
       val end   = boundaries.readUnchecked(index + 1)
 
-      if end - start == 1 && string.charAt(start) == '\n' then
+      if end - start == 1 && Primitive.charAt(string, start) == '\n' then
         row += 1
         column = 0
       else
-        val cellWidth = metric.width(Grapheme(string.substring(start, end).nn))
+        val cellWidth = metric.width(Grapheme(Primitive.substring(string, start, end)))
 
         if cols > 0 && column + cellWidth > cols then
           row += 1
@@ -94,7 +94,7 @@ object LineEditor:
     (row, column)
 
 case class LineEditor
-  ( value:     Text            = t"",
+  ( value:     Text            = "",
     position0: Optional[Int]   = Unset,
     mode:      LineEditor.Mode = LineEditor.Mode.SingleLine )
 extends Question[Text]:
@@ -123,7 +123,7 @@ extends Question[Text]:
   // The logical lines, their start offsets, and the index of the cursor's line. Both are
   // `Sequence`s rather than `List`s because every use of them is a positional read.
   private def layout: (Sequence[Text], Sequence[Int], Int) =
-    val lines:   Sequence[Text] = value.cut(t"\n").to[Sequence]
+    val lines:   Sequence[Text] = value.cut("\n").to[Sequence]
     val offsets: Sequence[Int]  = lines.trace(0)(_ + _.length + 1)
     val starts:  Sequence[Int]  = offsets.occupied.lay(offsets)(_.lead)
 
@@ -135,7 +135,7 @@ extends Question[Text]:
     val (lines, starts, current) = layout
     val column = position - starts.at(current.z).or(0)
     val target = (current + rows).max(0).min(lines.size - 1)
-    copy(position0 = starts.at(target.z).or(0) + column.min(lines.at(target.z).or(t"").length))
+    copy(position0 = starts.at(target.z).or(0) + column.min(lines.at(target.z).or("").length))
 
   def apply(keypress: Terminal.Event): LineEditor =
     try
@@ -154,7 +154,7 @@ extends Question[Text]:
 
         case End if multiline =>
           val (lines, starts, current) = layout
-          copy(position0 = starts.at(current.z).or(0) + lines.at(current.z).or(t"").length)
+          copy(position0 = starts.at(current.z).or(0) + lines.at(current.z).or("").length)
 
         case Home  => copy(position0 = 0)
         case End   => copy(position0 = value.length)

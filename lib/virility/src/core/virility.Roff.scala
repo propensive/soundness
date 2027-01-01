@@ -58,11 +58,11 @@ object Roff:
   private def escape(text: Text, quotable: Boolean): Text =
     val builder = TextBuilder()
 
-    text.s.foreach:
-      case '\\'             => builder.append(t"\\[rs]")
-      case '-' if !quotable => builder.append(t"\\-")
+    text.foreach:
+      case '\\'             => builder.append("\\[rs]")
+      case '-' if !quotable => builder.append("\\-")
       case '\n'             => builder.append(' ')
-      case '"' if quotable  => builder.append(t"\\[dq]")
+      case '"' if quotable  => builder.append("\\[dq]")
       case other            => builder.append(other)
 
     builder()
@@ -70,7 +70,7 @@ object Roff:
   def quote(text: Text): Text = t"\"${escape(text, quotable = true)}\""
 
   private def line(text: Text): Text =
-    if text.starts(t".") || text.starts(t"'") then t"\\&$text" else text
+    if text.starts(".") || text.starts("'") then t"\\&$text" else text
 
   // A `.P` directly after `.SH`/`.SS` is redundant (mandoc lints it), so a section's leading
   // paragraph contributes only its text line.
@@ -110,20 +110,20 @@ object Roff:
       case Subsection(title, blocks) =>
         t".SS ${quote(title)}" :: sectionBody(blocks)
 
-      case Paragraph(prose) => List(t".P", line(prose.map(_.serialize).join))
+      case Paragraph(prose) => List(".P", line(prose.map(_.serialize).join))
 
       case Example(lines) =>
-        t".EX" :: (lines.map { text => line(escape(text)) } + List(t".EE"))
+        ".EX" :: (lines.map { text => line(escape(text)) } + List(".EE"))
 
       // A tagged paragraph with nothing to say still names its subject; emitting an empty body
       // line would leave a stray blank line in the rendered page.
       case Tagged(tag, body) =>
         val label = line(tag.map(_.serialize).join)
 
-        if body.nil then List(t".TP", label)
-        else List(t".TP", label, line(body.map(_.serialize).join))
+        if body.nil then List(".TP", label)
+        else List(".TP", label, line(body.map(_.serialize).join))
 
-      case Indented(blocks) => t".RS" :: (blocks.flatMap(_.serialize) + List(t".RE"))
+      case Indented(blocks) => ".RS" :: (blocks.flatMap(_.serialize) + List(".RE"))
 
 case class Roff
   ( title:   Text,
@@ -135,9 +135,9 @@ case class Roff
 
   def serialize: Text =
     val arguments =
-      List(title.upper, section.show, date.or(t""), source.or(t""), manual.or(t""))
-      . stdlib.reverse.dropWhile(_ == t"").reverse
+      List(title.upper, section.show, date.or(""), source.or(""), manual.or(""))
+      . stdlib.reverse.dropWhile(_ == "").reverse
 
-    val header = (t".TH" :: arguments.to(List).map(Roff.quote)).join(t" ")
+    val header = (".TH" :: arguments.to(List).map(Roff.quote)).join(" ")
 
-    (header :: blocks.flatMap(_.serialize)).join(t"", t"\n", t"\n")
+    (header :: blocks.flatMap(_.serialize)).join("", "\n", "\n")

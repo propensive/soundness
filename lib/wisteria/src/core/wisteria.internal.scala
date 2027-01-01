@@ -82,7 +82,7 @@ object internal:
     ${underivableMacro[instance]('hint)}
 
   def underivableMacro[instance: Lucid](hint: Term of String): Macro[Nothing] =
-    def code(tpe: Type): String = "`"+tpe.short.s+"`"
+    def code(tpe: Type): String = "`"+tpe.short+"`"
 
     // `Decodable { type Self = value; type Form = Json }` is written `Decodable in Json`, and a
     // typeclass nested in an object, such as `Json.Decodable`, keeps the object's name. The
@@ -91,7 +91,7 @@ object internal:
     :   (String, Optional[Type]) =
 
       tpe.dealias match
-        case Type.Refinement(parent, name, member) => name.s match
+        case Type.Refinement(parent, name, member) => name match
           case "Self" => describe(parent, member, form)
           case "Form" => describe(parent, self, member)
           case _      => describe(parent, self, form)
@@ -99,10 +99,10 @@ object internal:
         case other =>
           val name: String = other.symbol.lay("<none>"): symbol =>
             symbol.owner match
-              case Symbol.Module(owner) => owner.name.s+"."+symbol.name.s
-              case _                    => symbol.name.s
+              case Symbol.Module(owner) => owner.name+"."+symbol.name
+              case _                    => symbol.name
 
-          val suffix: String = form.lay("")(" in "+_.short.s)
+          val suffix: String = form.lay("")(" in "+_.short)
 
           val argument: Optional[Type] = other.arguments match
             case head :: _ => head
@@ -112,7 +112,10 @@ object internal:
 
     val (instance, self) = describe(Type[instance], Unset, Unset)
     val subject: String = self.lay("this type")(code)
-    val more: String = hint.value.lay(""): text => if text.nonEmpty then "; "+text else ""
+
+    val more: String =
+      hint.value.lay(""): text => if !Primitive.isEmpty(text) then "; "+text else ""
+
     val reason = s"$subject is not a case class, an enum or a sealed trait$more"
 
     // Each message is a single line whose words are already chosen: it is reported as it is.
@@ -124,12 +127,12 @@ object internal:
           halt:
             Message:
               ( s"$site needs a $instance instance for $subject, but none could be found " +
-                s"or derived: $reason" ).tt
+                s"or derived: $reason" )
 
         case _ =>
           ()
 
-    halt(Message(s"no $instance instance for $subject could be found or derived: $reason".tt))
+    halt(Message(s"no $instance instance for $subject could be found or derived: $reason"))
 
   // ---- vicarious.Specific integration ----
 
@@ -142,18 +145,18 @@ object internal:
     val paths: List[String] =
       specificOverrides(Type[typeclass], Type[derivation]).let(_(1)).let(_.to[List]).or(Nil)
 
-    Term.list[Text](paths.map { path => text(path.tt) })
+    Term.list[Text](paths.map { path => text(path) })
 
   // The term for a name, as a `Text`. It is a method, and not a quote in the lambda of a `map`,
   // which risks the `wildApprox` crash.
   private def text(name: Text): Macro[Text] =
-    val string: Term of String = Term(name.s)
-    '{$string.tt}
+    val string: Term of String = Term(name)
+    string
 
   // The compiler's own account of a search which found nothing is reported as it is: a
   // `Message` would lay it out again.
   private def abort(explanation: Text)(using Quotes): Nothing =
-    quotes.reflect.report.errorAndAbort(explanation.s)
+    quotes.reflect.report.errorAndAbort(explanation)
 
   // What an in-scope `Specific` overrides, for one type being derived: the `root` type the
   // `Specific` is of, the dotted `path` from it to the type being derived, the `specific` given,
@@ -161,7 +164,7 @@ object internal:
   private case class Override
     ( root: Type, path: String, specific: Term, keys: Optional[Set[String]] ):
 
-    def child(name: String): String = if path.isEmpty then name else path+"."+name
+    def child(name: String): String = if Primitive.isEmpty(path) then name else path+"."+name
 
   // The override set for `root` and the typeclass `typeclassConstructor`: a reference to the
   // in-scope `root is Specific over typeclass` given and the dotted paths it overrides — or
@@ -178,7 +181,7 @@ object internal:
   private def specificOverrides(typeclassConstructor: Type, root: Type)(using Quotes)
   :   Optional[(Term, Optional[Set[String]])] =
 
-    Term.summon(Type.Refinement(Type[vicarious.Specific], "Self".tt, root)).let: specific =>
+    Term.summon(Type.Refinement(Type[vicarious.Specific], "Self", root)).let: specific =>
       if transportMatches(typeclassConstructor, specific.tpe) then (specific, readKeys(specific))
       else Unset
 
@@ -186,7 +189,7 @@ object internal:
   private def refinementMember(tpe: Type, name: String)(using Quotes): Optional[Type] =
     tpe match
       case Type.Refinement(parent, member, value) =>
-        if member.s == name then value else refinementMember(parent, name)
+        if member == name then value else refinementMember(parent, name)
 
       case Type.Intersection(left, right) =>
         refinementMember(left, name).or(refinementMember(right, name))
@@ -209,7 +212,7 @@ object internal:
     val sample = Type[Any]
 
     refinementMember(specific.widen.dealias, "Transport").lay(false): transport =>
-      Type.Refinement(transport, "Self".tt, sample) =:= Type.Applied(typeclassConstructor, sample)
+      Type.Refinement(transport, "Self", sample) =:= Type.Applied(typeclassConstructor, sample)
 
   // ---- Path-specialised field resolution (the "spine") ----
 
@@ -217,7 +220,7 @@ object internal:
   // threading the override root and dotted path down the derivation so type-keyed field resolution
   // can distinguish, say, the `hero` person from the `villain` person.
   private def carrierType(field: Type, root: Type, path: String)(using Quotes): Type =
-    Type.Refinement(Type.Refinement(field, "VRoot".tt, root), "VPath".tt, Type.Constant(path))
+    Type.Refinement(Type.Refinement(field, "VRoot", root), "VPath", Type.Constant(path))
 
   // The override context for deriving `derivation`: the root type, the dotted path so far, a
   // reference to the in-scope `Specific` given, and the overridden paths — from a `VRoot`/`VPath`
@@ -296,7 +299,7 @@ object internal:
       isProductType(product) && !fields(product).nil &&
         !resolvableNonStructural(typeclassConstructor, product)
 
-    keys.lay(derived)(_.exists(_.startsWith(path+".")))
+    keys.lay(derived)(_.exists(Primitive.startsWith(_, path+".")))
 
   // The instance for the field at `path`, where the paths a `Specific` overrides were not known
   // as the code compiled: its own instance for that path, if it has one, and otherwise the one
@@ -314,7 +317,7 @@ object internal:
 
     val prefix = path+"."
 
-    if specific.paths.exists(_.startsWith(prefix)) then
+    if specific.paths.exists(Primitive.startsWith(_, prefix)) then
       throw IllegalStateException
         ( "wisteria: the override beneath "+path+" cannot be applied, because the type of "+path +
           " has an instance of its own; define the `Specific` given in the method or block " +
@@ -560,7 +563,7 @@ object internal:
     case other                        => other.symbol
 
   private def sentinel(using Quotes): Symbol.Method =
-    Symbol.Method.named("wisteria.internal.reentrySentinel".tt)
+    Symbol.Method.named("wisteria.internal.reentrySentinel")
     . or(halt(m"wisteria.internal.reentrySentinel is not defined"))
 
   // Whether `term` (the result of an implicit search) is the re-entry sentinel — i.e. the search
@@ -601,7 +604,7 @@ object internal:
   :   Macro[typeclass[derivation]] =
 
     val derivedOne: Symbol.Method =
-      self.tpe.methods.find(_.name.s == "derivedOne")
+      self.tpe.methods.find(_.name == "derivedOne")
       . or(halt(m"the derivation defines no `derivedOne`"))
 
     val typeclassConstructor = Type[typeclass]
@@ -704,7 +707,7 @@ object internal:
                 context.let: context =>
                   // Spine field → specialised carrier sibling; overridden leaf → no sibling (the
                   // value comes from the given's runtime map); else a shared default sibling.
-                  val childPath = context.child(field.name.s)
+                  val childPath = context.child(field.name)
 
                   // With the paths not known, an overridden leaf cannot be told from any
                   // other, so each has its default sibling, which the override displaces as
@@ -751,7 +754,7 @@ object internal:
 
         reachable.each: (key, tpe) =>
           val body = Term.TypeApply(self.select(derivedOne), tpe)
-          builder += ((key, tpe, Definition.Given(("wisteria$"+index).tt, instanceOf(tpe), body)))
+          builder += ((key, tpe, Definition.Given(("wisteria$"+index), instanceOf(tpe), body)))
           index += 1
 
         builder.result().to(List)
@@ -783,7 +786,7 @@ object internal:
             abort(explanation)
 
           case codec =>
-            Term.Apply(codec.select("apply".tt), rootArguments.map(elementInstance)*)
+            Term.Apply(codec.select("apply"), rootArguments.map(elementInstance)*)
 
       val root: Term = sibling(rootType).lay(unshared)(_.ref)
 
@@ -876,28 +879,28 @@ object internal:
   private def castConstructed[derivation: Lucid](constructed: Term): Macro[derivation] =
     if productType(Type[derivation]) =:= Type[derivation] then constructed.narrow[derivation]
     else
-      Term.TypeApply(constructed.select("asInstanceOf".tt), Type[derivation]).narrow[derivation]
+      Term.TypeApply(constructed.select("asInstanceOf"), Type[derivation]).narrow[derivation]
 
   // The declared name of the resolved variant/product — the term symbol for a singleton case
   // object or parameterless enum case, otherwise the type symbol.
   private def caseName(tpe: Type)(using Quotes): Text =
     val resolved = productType(tpe)
-    resolved.termSymbol.or(resolved.symbol).lay("<none>".tt)(_.name)
+    resolved.termSymbol.or(resolved.symbol).lay("<none>")(_.name)
 
   private def fullCaseName(tpe: Type)(using Quotes): Text =
     val resolved = productType(tpe)
-    resolved.termSymbol.or(resolved.symbol).lay("<none>".tt)(_.fullName)
+    resolved.termSymbol.or(resolved.symbol).lay("<none>")(_.fullName)
 
   // `function.apply[types]`, ready to be applied to the term arguments. Up to Scala 3.10.1 the
   // `apply` of a polymorphic function type is a polymorphic *method* taking the term parameters;
   // from 3.10.2 it is a polymorphic method returning a function value, whose own `apply` takes
   // them. Either way the result of this method takes the term arguments directly.
   private def polyApply(function: Term, types: Type*)(using Quotes): Term =
-    val typeApplied = Term.TypeApply(function.select("apply".tt), types*)
+    val typeApplied = Term.TypeApply(function.select("apply"), types*)
 
     typeApplied.tpe.widen match
       case Type.Method(_, _) => typeApplied
-      case _                 => typeApplied.select("apply".tt)
+      case _                 => typeApplied.select("apply")
 
   // Applies the polymorphic-function `lambda` at type `field`, passing `value` as the value
   // argument and `contextArguments` as the trailing context-function arguments. The applications
@@ -909,7 +912,7 @@ object internal:
   :   Term =
 
     val applied = Term.Apply(polyApply(lambda, field), value).betaReduce
-    Term.Apply(applied.select("apply".tt), contextArguments*).betaReduce
+    Term.Apply(applied.select("apply"), contextArguments*).betaReduce
 
   // Produces the tuple of field values (each = `lambda` applied to that field with its instance,
   // default, label and index). This macro is mirror-free and does NOT construct — `build` does the
@@ -923,14 +926,14 @@ object internal:
     val context = overrideContext(Type[typeclass], Type[derivation])
 
     val arguments = fields(tpe).indexed.map[Term]: (field, ordinal) =>
-      val fieldName = field.name.s
+      val fieldName = field.name
 
       bindField[Term](tpe, field): [field] => binding =>
         given Lucid[field] = binding
         val index: Term of Int = Term(ordinal.n0)
         val name: Term of String = Term(fieldName)
         val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
-        val label: Term = '{$name.tt.aka["label"]}
+        val label: Term = '{$name.aka["label"]}
         val fieldIndex: Term = '{Universal.cast[Int & FieldIndex[field]]($index).aka["index"]}
         val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
 
@@ -947,14 +950,14 @@ object internal:
     val context = overrideContext(Type[typeclass], Type[derivation])
 
     val results = fields(tpe).indexed.map[Term of result]: (field, ordinal) =>
-      val fieldName = field.name.s
+      val fieldName = field.name
 
       bindField[Term of result](tpe, field): [field] => binding =>
         given Lucid[field] = binding
         val index: Term of Int = Term(ordinal.n0)
         val name: Term of String = Term(fieldName)
         val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
-        val label: Term = '{$name.tt.aka["label"]}
+        val label: Term = '{$name.aka["label"]}
 
         val accessor: Term of (? <: derivation -> field) =
           ' {
@@ -983,7 +986,7 @@ object internal:
     val context = overrideContext(Type[typeclass], Type[derivation])
 
     val results = fields(tpe).indexed.map[Term of result]: (field, ordinal) =>
-      val fieldName = field.name.s
+      val fieldName = field.name
 
       bindField[Term of result](tpe, field): [field] => binding =>
         given Lucid[field] = binding
@@ -996,7 +999,7 @@ object internal:
         val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
         val contextual: Term = '{$instance.aka["contextual"]}
         val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
-        val label: Term = '{$name.tt.aka["label"]}
+        val label: Term = '{$name.aka["label"]}
         val fieldIndex: Term = '{Universal.cast[Int & FieldIndex[field]]($index).aka["index"]}
         val arguments = List(contextual, default, label, fieldIndex)
 
@@ -1021,14 +1024,14 @@ object internal:
     // `bind.apply[input, output](monad)(function)` — the poly `apply` is curried, so the function
     // argument is applied to the returned `Function1` via its own `apply`.
     def applyBind(input: Type, output: Type, monad: Term, function: Term): Term =
-      Term.Apply(Term.Apply(polyApply(bind, input, output), monad).select("apply".tt), function)
+      Term.Apply(Term.Apply(polyApply(bind, input, output), monad).select("apply"), function)
 
     // Accumulate each field monadically into a (reversed) tuple, threading through `bind`:
     //   bind(acc) { tuple => bind(lambda[field](ctx)) { value => pure(value *: tuple) } }
     var accumulator: Term = applyPure(tupleType, '{EmptyTuple})
 
     fields(tpe).indexed.each: (field, ordinal) =>
-      val fieldName = field.name.s
+      val fieldName = field.name
 
       bindField[Unit](tpe, field): [field] => binding =>
         given Lucid[field] = binding
@@ -1036,16 +1039,16 @@ object internal:
         val name: Term of String = Term(fieldName)
         val fieldType = Type[field]
 
-        val outer = Term.lambda(("tuple".tt, tupleType))(constructorTuple): tuple =>
+        val outer = Term.lambda(("tuple", tupleType))(constructorTuple): tuple =>
           val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
           val contextual: Term = '{$instance.aka["contextual"]}
           val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
-          val label: Term = '{$name.tt.aka["label"]}
+          val label: Term = '{$name.aka["label"]}
           val fieldIndex: Term = '{Universal.cast[Int & FieldIndex[field]]($index).aka["index"]}
           val arguments = List(contextual, default, label, fieldIndex)
           val monad = applyLambda(fieldType, lambda, instance, arguments)
 
-          val inner = Term.lambda(("value".tt, fieldType))(constructorTuple): value =>
+          val inner = Term.lambda(("value", fieldType))(constructorTuple): value =>
             applyPure(tupleType, '{${value.narrow[field]} *: ${tuple.narrow[Tuple]}})
 
           applyBind(fieldType, tupleType, monad, inner)
@@ -1055,7 +1058,7 @@ object internal:
     // Finally reverse the accumulated tuple and construct the product from its elements.
     val product = productType(derivationType)
 
-    val finalize = Term.lambda(("tuple".tt, tupleType))(Type[constructor[derivation]]): tuple =>
+    val finalize = Term.lambda(("tuple", tupleType))(Type[constructor[derivation]]): tuple =>
       val reversed = '{${tuple.narrow[Tuple]}.reverse}
 
       // Extract each field from the (reversed) accumulated tuple and pass it to the constructor.
@@ -1142,7 +1145,7 @@ object internal:
   :   Term =
 
     val definition =
-      Definition.Val(("wisteria$field$"+index).tt, Type[typeclass[field]], instance)
+      Definition.Val(("wisteria$field$"+index), Type[typeclass[field]], instance)
 
     val reference = definition.ref.narrow[typeclass[field]]
 
@@ -1157,7 +1160,7 @@ object internal:
     // partially-applied getter, so it is treated as having no default.
     val getter: Optional[Term] = Type[product].classSymbol.let: symbol =>
       symbol.companion.let: companion =>
-        companion.method(methodName.tt).let: method =>
+        companion.method(methodName).let: method =>
           val selection = companion.ref.select(method)
 
           if symbol.typeParameters.nil then selection

@@ -62,12 +62,12 @@ object Compression:
 
 private[pneumatic] object Corruption:
   def corrupt(detail: String): Nothing =
-    throw Corruption(Compression.Error.Reason.Corrupt(detail.tt))
+    throw Corruption(Compression.Error.Reason.Corrupt(detail))
 
   def truncated(): Nothing = throw Corruption(Compression.Error.Reason.Truncated)
 
   def unsupported(detail: String): Nothing =
-    throw Corruption(Compression.Error.Reason.Unsupported(detail.tt))
+    throw Corruption(Compression.Error.Reason.Unsupported(detail))
 
   inline def guard[result](tactic: Tactic[Compression.Error])(inline body: result): result =
     try body catch case error: Corruption => tactic.abort(Compression.Error(error.reason))

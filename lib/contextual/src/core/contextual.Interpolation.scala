@@ -35,7 +35,6 @@ package contextual
 import scala.language.dynamics
 import scala.quoted.{Expr, Quotes}
 
-import anticipation.*
 import fulminate.*
 import gigantism.*
 import murmuration.*
@@ -44,25 +43,30 @@ import vacuous.*
 
 object Interpolation:
   def buildMapping(sourceText: String, value: String): Int -> Int =
-    val arr = Array.allocate[Int](value.length + 1)
+    val arr = Array.allocate[Int](Primitive.length(value) + 1)
     var srcIdx = 0
     var valIdx = 0
 
-    while valIdx < value.length do
+    while valIdx < Primitive.length(value) do
       arr(valIdx) = srcIdx
-      val srcChar = if srcIdx < sourceText.length then sourceText.charAt(srcIdx) else '\u0000'
-      val valChar = value.charAt(valIdx)
+
+      val srcChar =
+        if srcIdx < Primitive.length(sourceText)
+        then Primitive.charAt(sourceText, srcIdx)
+        else '\u0000'
+
+      val valChar = Primitive.charAt(value, valIdx)
 
       val isDollarEscape =
         srcChar == '$' &&
-          srcIdx + 1 < sourceText.length &&
-          sourceText.charAt(srcIdx + 1) == '$' &&
+          srcIdx + 1 < Primitive.length(sourceText) &&
+          Primitive.charAt(sourceText, srcIdx + 1) == '$' &&
           valChar == '$'
 
       val isUnicodeEscape =
         srcChar == '\\' &&
-          srcIdx + 5 < sourceText.length &&
-          sourceText.charAt(srcIdx + 1) == 'u' &&
+          srcIdx + 5 < Primitive.length(sourceText) &&
+          Primitive.charAt(sourceText, srcIdx + 1) == 'u' &&
           valChar != '\\'
 
       if isDollarEscape then srcIdx += 2
@@ -71,7 +75,7 @@ object Interpolation:
 
       valIdx += 1
 
-    arr(value.length) = srcIdx
+    arr(Primitive.length(value)) = srcIdx
     val mapping: Array[Int]^{} = Array.freeze(arr)
 
     i =>
@@ -136,7 +140,7 @@ object Interpolation:
   :   Position =
 
     val expansion = Position.expansion
-    val content: String | Null = expansion.content.lay[String | Null](null)(_.s)
+    val content: String | Null = expansion.content.lay[String | Null](null): text => text
     val partVector = List.iterator(parts).toVector
     val originVector = List.iterator(origins).toVector
 
@@ -147,16 +151,16 @@ object Interpolation:
       val part = partVector(i)
       val start = originVector(i)(0)
 
-      if offset >= acc && offset < acc + part.length && start > 0 && content != null then
-        val upper = (start + part.length*6 + 16).min(content.length)
-        val mapping = buildMapping(content.substring(start, upper).nn, part)
+      if offset >= acc && offset < acc + Primitive.length(part) && start > 0 && content != null then
+        val upper = (start + Primitive.length(part)*6 + 16).min(Primitive.length(content))
+        val mapping = buildMapping(Primitive.substring(content, start, upper), part)
         val inPart = offset - acc
-        val endIn = (inPart + length.max(1)).min(part.length)
+        val endIn = (inPart + length.max(1)).min(Primitive.length(part))
         val rawStart = (start + mapping(inPart)).max(start)
         val rawEnd = (start + mapping(endIn)).max(rawStart + 1)
         return expansion.span(rawStart, rawEnd)
 
-      acc += part.length + substitutionWidth
+      acc += Primitive.length(part) + substitutionWidth
       i += 1
 
     expansion

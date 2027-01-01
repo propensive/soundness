@@ -11,14 +11,14 @@ frame
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val chunks = Chain(t"When shall we ".in[Data], t"three meet again?".in[Data])
+      val chunks = Chain("When shall we ".in[Data], "three meet again?".in[Data])
 frame
   label A stage which compresses them
   highlight compress[Gzip]  chunk by chunk
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val chunks = Chain(t"When shall we ".in[Data], t"three meet again?".in[Data])
+      val chunks = Chain("When shall we ".in[Data], "three meet again?".in[Data])
       val wire = chunks.compress[Gzip]
 frame
   label The whole of it, decompressed as one value
@@ -27,7 +27,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val chunks = Chain(t"When shall we ".in[Data], t"three meet again?".in[Data])
+      val chunks = Chain("When shall we ".in[Data], "three meet again?".in[Data])
       val wire = chunks.compress[Gzip]
       val question = wire.read[Data].decompress[Gzip].utf8
 ##

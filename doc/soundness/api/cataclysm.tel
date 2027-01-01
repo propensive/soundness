@@ -36,7 +36,7 @@ detail
     val inline: Css.Style = Css.Style(color = red, borderWidth = 2.0*Px)
 
     sheet.show                                  // a {\n  color: #ff0000;\n  width: 4px;\n}\n
-    t"a { color: red }".read[Css] + sheet       // one stylesheet of both rules
+    "a { color: red }".read[Css] + sheet       // one stylesheet of both rules
     inline.text                                 // color: #ff0000; border-width: 2px
     ```
 
@@ -91,9 +91,9 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
       import errorDiagnostics.stackTracesDiagnostics
       import formatting.compactCssFormatting
 
-      val css: Css = t"a { color: red } @media screen { a { width: 4px } }".read[Css]
+      val css: Css = "a { color: red } @media screen { a { width: 4px } }".read[Css]
       css.rules.size              // 2
-      css.show                    // t"a{color:red;}@media screen{a{width:4px;}}"
+      css.show                    // "a{color:red;}@media screen{a{width:4px;}}"
       css.classes                 // the class names its selectors mention
       ```
 
@@ -126,9 +126,9 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
       import strategies.throwUnsafely
       import errorDiagnostics.stackTracesDiagnostics
 
-      t"a { color: red }".read[Css]
-      capture[Css.Errors](t"a { colour: red; width: wide }".read[Css]).errors.map(_.reason)
-      // List(Css.Error.Reason.UnknownProperty(t"colour"), Css.Error.Reason.BadValue(t"width", t"wide"))
+      "a { color: red }".read[Css]
+      capture[Css.Errors]("a { colour: red; width: wide }".read[Css]).errors.map(_.reason)
+      // List(Css.Error.Reason.UnknownProperty("colour"), Css.Error.Reason.BadValue("width", "wide"))
       ```
 
       Custom properties (`--name`) are accepted without a definition. A value whose grammar
@@ -149,15 +149,15 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         import strategies.throwUnsafely
         import errorDiagnostics.stackTracesDiagnostics
 
-        val css = t"a { color: red }".read[Css]
+        val css = "a { color: red }".read[Css]
 
         locally:
           import formatting.indentedCssFormatting
-          css.show                 // t"a {\n  color: red;\n}\n"
+          css.show                 // "a {\n  color: red;\n}\n"
 
         locally:
           given Css.Formatting = Css.Formatting(newlines = true, spaces = false)
-          css.show                 // t"a{\n  color:red;\n}\n"
+          css.show                 // "a{\n  color:red;\n}\n"
         ```
     refer cataclysm.formatting
     entry .apply   a formatting with the given newline and spacing choices
@@ -176,9 +176,9 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
       import soundness.*
 
       val sheet = Css(List(
-        Css.Node.Rule(SelectorList(List(Selector(Unset, Selector.Compound(List(Selector.Simple.Type(Unset, t"a"))), Nil))),
-          List(Css.Node.Declaration(t"color", t"red"))),
-        Css.Node.At(t"import", t"url(\"x.css\")", Unset)))
+        Css.Node.Rule(SelectorList(List(Selector(Unset, Selector.Compound(List(Selector.Simple.Type(Unset, "a"))), Nil))),
+          List(Css.Node.Declaration("color", "red"))),
+        Css.Node.At("import", "url(\"x.css\")", Unset)))
       ```
 
       Nodes built directly are not validated; `read[Css]` and `css"…"` are the checked
@@ -218,10 +218,10 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
 
         val red = Srgb(1.0, 0.0, 0.0)
 
-        Css.Style(color = red, width = 4.0*Px).text           // t"color: #ff0000; width: 4px"
-        Css.Style(borderWidth = 2.0*Px).text                  // t"border-width: 2px"
+        Css.Style(color = red, width = 4.0*Px).text           // "color: #ff0000; width: 4px"
+        Css.Style(borderWidth = 2.0*Px).text                  // "border-width: 2px"
         Css.Style(color = Css.inherit, width = Css.unset).text
-        Css.Style(transitionDuration = 200.0*Ms).text         // t"transition-duration: 200ms"
+        Css.Style(transitionDuration = 200.0*Ms).text         // "transition-duration: 200ms"
         Css.Style(color = 4.0*Px)                             // does not compile
         Css.Style(notARealProperty = 4.0*Px)                  // does not compile
         ```
@@ -236,7 +236,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
     refer cataclysm.css
     refer cataclysm.inlineStyle
     entry .of   a style from already-rendered property–value pairs, unchecked
-        `Css.Style.of(List(t"font-family" -> t"\"Inter\""))` builds a style from text pairs
+        `Css.Style.of(List("font-family" -> "\"Inter\""))` builds a style from text pairs
         with no checking; it is the factory the `Css.Style(…)` macro and the font `style`
         extension emit, and the way to carry a declaration the dataset cannot check.
     entry .applyDynamic   `Css.Style()`: the empty style
@@ -295,7 +295,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         import strategies.throwUnsafely
         import errorDiagnostics.stackTracesDiagnostics
 
-        capture[Css.Error](SelectorList.parse(t"a!")).reason
+        capture[Css.Error](SelectorList.parse("a!")).reason
         // Css.Error.Reason.UnexpectedChar('!')
         ```
     refer cataclysm.Css.Errors
@@ -337,7 +337,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         import strategies.throwUnsafely
         import errorDiagnostics.stackTracesDiagnostics
 
-        capture[Css.Errors](t"a { colour: red; bogus: 1px }".read[Css]).errors.size   // 2
+        capture[Css.Errors]("a { colour: red; bogus: 1px }".read[Css]).errors.size   // 2
         ```
     entry #errors   the faults, in document order
     entry #+   this aggregate with one more error appended
@@ -366,7 +366,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         given Swatch is Css.Convertible of "color" = swatch =>
           t"hsl(${swatch.hue}deg ${swatch.saturation}% ${swatch.lightness}%)"
 
-        Css.Style(color = Swatch(200, 50, 50)).text    // t"color: hsl(200deg 50% 50%)"
+        Css.Style(color = Swatch(200, 50, 50)).text    // "color: hsl(200deg 50% 50%)"
         ```
 
         A user-defined instance's topic must be one the property's grammar names:
@@ -433,7 +433,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         ```scala
         import soundness.*
 
-        val grammar = Css.Syntax.OneOf(List(Css.Syntax.Keyword(t"auto"), Css.Syntax.Type(t"length", Unset)))
+        val grammar = Css.Syntax.OneOf(List(Css.Syntax.Keyword("auto"), Css.Syntax.Type("length", Unset)))
         ```
 
         It lives under `Css` rather than at the top level so that it does not clash with
@@ -464,9 +464,9 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
           import strategies.throwUnsafely
           import errorDiagnostics.stackTracesDiagnostics
 
-          val grammar = Css.Syntax.Repeated(Css.Syntax.Type(t"length", Unset), 1, Unset, true)
-          Css.Syntax.Matcher.check(grammar, t"1px, 2px, 3px")     // Css.Outcome.Valid
-          Css.Syntax.Matcher.check(grammar, t"1px 2px")           // Css.Outcome.Invalid
+          val grammar = Css.Syntax.Repeated(Css.Syntax.Type("length", Unset), 1, Unset, true)
+          Css.Syntax.Matcher.check(grammar, "1px, 2px, 3px")     // Css.Outcome.Valid
+          Css.Syntax.Matcher.check(grammar, "1px 2px")           // Css.Outcome.Invalid
           ```
       refer cataclysm.Css.Property
       refer cataclysm.Css.Outcome
@@ -490,11 +490,11 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         import strategies.throwUnsafely
         import errorDiagnostics.stackTracesDiagnostics
 
-        val width: Css.Property = Css.Property.of(t"width").or(halt(t"unknown"))
+        val width: Css.Property = Css.Property.of("width").or(halt("unknown"))
         width.syntax                                      // the dataset's grammar text
-        Css.Syntax.Matcher.check(width, t"4px")                // Css.Outcome.Valid
-        Css.Syntax.Matcher.check(width, t"wide")               // Css.Outcome.Invalid
-        Css.Property.of(t"colour")                         // Unset
+        Css.Syntax.Matcher.check(width, "4px")                // Css.Outcome.Valid
+        Css.Syntax.Matcher.check(width, "wide")               // Css.Outcome.Invalid
+        Css.Property.of("colour")                         // Unset
         ```
 
         Custom properties (`--name`) are valid without a definition and are the caller's
@@ -562,7 +562,7 @@ entry .css   the `css"…"` interpolator: a stylesheet or inline style, checked 
 
           val red = Srgb(1.0, 0.0, 0.0)
           val width = 4.0*Px
-          val button = Name[CssClass](t"button")
+          val button = Name[CssClass]("button")
 
           css"div$button { color: $red; width: $width }"   // div.button { color: #ff0000; width: 4px }
     frame
@@ -572,7 +572,7 @@ entry .css   the `css"…"` interpolator: a stylesheet or inline style, checked 
 
           val red = Srgb(1.0, 0.0, 0.0)
           val width = 4.0*Px
-          val button = Name[CssClass](t"button")
+          val button = Name[CssClass]("button")
 
           css"div$button { color: $red; width: $width }"
           css"a { color: $width }"                     // does not compile
@@ -581,7 +581,7 @@ entry .css   the `css"…"` interpolator: a stylesheet or inline style, checked 
 
     The result is a `Css` built from the parsed nodes, with each substitution rendered
     through its `Css.Convertible` at runtime, so `css"a { color: $red }"` is equal to
-    `t"a { color: #ff0000 }".read[Css]`. Stylesheets join with `+`, as do inline styles.
+    `"a { color: #ff0000 }".read[Css]`. Stylesheets join with `+`, as do inline styles.
 
 entry .classes   the class names a stylesheet's selectors mention, as a `Set[Name[CssClass]]`
     An extension on `Css`. Walks every rule, including rules nested in other rules and in
@@ -595,7 +595,7 @@ entry .classes   the class names a stylesheet's selectors mention, as a `Set[Nam
     import strategies.throwUnsafely
     import errorDiagnostics.stackTracesDiagnostics
 
-    t".a #b { color: red } @media screen { .c:not(.d) e#f { color: blue } }".read[Css].classes
+    ".a #b { color: red } @media screen { .c:not(.d) e#f { color: blue } }".read[Css].classes
     // the names a, c and d
     ```
 
@@ -616,22 +616,22 @@ entry .formatting   the two standard renderings of a stylesheet, each a given to
             import strategies.throwUnsafely
             import errorDiagnostics.stackTracesDiagnostics
 
-            val css = t"a { color: red; width: 4px }".read[Css]
+            val css = "a { color: red; width: 4px }".read[Css]
 
             locally:
               import formatting.indentedCssFormatting
-              css.show        // t"a {\n  color: red;\n  width: 4px;\n}\n"
+              css.show        // "a {\n  color: red;\n  width: 4px;\n}\n"
       alternative Compact
         code
             import soundness.*
             import strategies.throwUnsafely
             import errorDiagnostics.stackTracesDiagnostics
 
-            val css = t"a { color: red; width: 4px }".read[Css]
+            val css = "a { color: red; width: 4px }".read[Css]
 
             locally:
               import formatting.compactCssFormatting
-              css.show        // t"a{color:red;width:4px;}"
+              css.show        // "a{color:red;width:4px;}"
       ##
       ```
   entry .indentedCssFormatting   one rule per block, declarations on indented lines, a trailing newline
@@ -663,9 +663,9 @@ entry .SelectorList   a comma-separated list of selectors, the prelude of a rule
       import strategies.throwUnsafely
       import errorDiagnostics.stackTracesDiagnostics
 
-      val list: SelectorList = SelectorList.parse(t"ul > li.item:nth-child(2n+1), a[href^=\"http\" i]")
+      val list: SelectorList = SelectorList.parse("ul > li.item:nth-child(2n+1), a[href^=\"http\" i]")
       list.selectors.size     // 2
-      list.show               // t"ul > li.item:nth-child(2n+1), a[href^=http i]"
+      list.show               // "ul > li.item:nth-child(2n+1), a[href^=http i]"
       ```
 
       The parser follows Selectors Level 4: all five combinators including the column
@@ -701,10 +701,10 @@ entry .Selector   a complex selector: a head compound and the combinator–compo
       ```scala
       import soundness.*
 
-      val ul = Selector.Compound(List(Selector.Simple.Type(Unset, t"ul")))
-      val li = Selector.Compound(List(Selector.Simple.Type(Unset, t"li"), Selector.Simple.Class(Name[CssClass](t"item"))))
+      val ul = Selector.Compound(List(Selector.Simple.Type(Unset, "ul")))
+      val li = Selector.Compound(List(Selector.Simple.Type(Unset, "li"), Selector.Simple.Class(Name[CssClass]("item"))))
       val selector = Selector(Unset, ul, List((Selector.Combinator.Child, li)))
-      selector.show     // t"ul > li.item"
+      selector.show     // "ul > li.item"
       ```
   refer cataclysm.SelectorList
   refer cataclysm.Selector.Combinator
@@ -717,8 +717,8 @@ entry .Selector   a complex selector: a head compound and the combinator–compo
     detail
         A run of `Simple` parts bound together with no combinator and no whitespace: a type
         or universal selector, if any, followed by ids, classes, attribute selectors,
-        pseudo-classes and pseudo-elements. `Compound(List(Simple.Type(Unset, t"a"),
-        Simple.PseudoClass(t"hover", Unset)))` is `a:hover`.
+        pseudo-classes and pseudo-elements. `Compound(List(Simple.Type(Unset, "a"),
+        Simple.PseudoClass("hover", Unset)))` is `a:hover`.
     entry .showable   renders the parts concatenated
     entry #parts   the simple selectors, in order
   entry .Simple   one simple selector: a type, class, id, attribute, pseudo-class, pseudo-element, `*` or `&`
@@ -734,9 +734,9 @@ entry .Selector   a complex selector: a head compound and the combinator–compo
         ```scala
         import soundness.*
 
-        Selector.Simple.Class(Name[CssClass](t"button")).show                         // t".button"
-        Selector.Simple.Attribute(Unset, t"href", Selector.AttributeTest(Selector.AttributeMatcher.Prefix, t"https", 'i')).show
-        // t"[href^=https i]"
+        Selector.Simple.Class(Name[CssClass]("button")).show                         // ".button"
+        Selector.Simple.Attribute(Unset, "href", Selector.AttributeTest(Selector.AttributeMatcher.Prefix, "https", 'i')).show
+        // "[href^=https i]"
         ```
 
         Class and id names are `Name`s, so a name which is not a valid CSS identifier is
@@ -1143,7 +1143,7 @@ entry .Styles   a stylesheet on the classpath, bound so that HTML class and id n
       given (Styles at "/site.css") = Styles(cp"/site.css")
       import cssBindings.checkedBinding
 
-      Div.button(t"Save")        // class="button", if .button is in the stylesheet
+      Div.button("Save")        // class="button", if .button is in the stylesheet
       Section.main(Div.button)   // id="main", if #main is
       ```
 
@@ -1161,7 +1161,7 @@ entry .Styles   a stylesheet on the classpath, bound so that HTML class and id n
       is a compile error.
 
 entry .attributeFor   the attribute, `class` or `id`, a name denotes in the `Styles` stylesheet in scope
-    `attributeFor["button"]` expands to `t"class"` or `t"id"` according to which the
+    `attributeFor["button"]` expands to `"class"` or `"id"` according to which the
     in-scope `Styles` stylesheet declares, and fails to compile if the name is neither
     (_cataclysm: `name` is not a class or id in the stylesheet_), both (_… is both a class
     and an id in the stylesheet; rename one_), or no `Styles` given is in scope

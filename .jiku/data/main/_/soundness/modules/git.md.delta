@@ -1,0 +1,32 @@
+jiku 2 release
+
+@ 0 1 0 04ff1591ae4fa3e011a49e3d2b18c83b
++ Git.init(directory, initialBranch = Git.Branch("main"))
+
+@ 0 1 0 15a4d9272114c10505fffc200c3c482c
++   (worktree / "notes.txt").overwrite("Remember the milk")
+
+@ 0 1 0 1412e1f31c321b1f031b0c88e134966c
++   val hash = worktree.commit("Add notes", head)
+
+@ 0 2 0 1d463ee6cc40c8e00eef911404a6a463
++   worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
++   worktree.switch(Git.Branch("main"), worktree.head())
+
+@ 0 1 0 1a7882a18b541f9e079ac917ada89e7a
++   worktree.switch(Git.Tag("v1"), worktree.head())
+
+@ 0 1 0 11f9b2cd256315bc19c6c991592af1d1
++ Git.Branch.parse("feature..old")
+
+@ 0 1 0 02cb0ee0e901ee370d36d9536c51a629
++   (worktree / "notes.txt").overwrite("Remember the milk and the eggs")
+
+@ 0 1 0 121393594c97df22190214b83e6ef500
++   Out.println(worktree.merge(Git.Branch("feature"), worktree.head(), ff = Git.FastForward.Only).inspect)
+
+@ 0 1 0 1391bb0fe9a30ec31dc77bcd6484d84d
++   worktree.addRemote("origin", "git@example.com:globe/hamlet.git")
+
+@ 0 1 0 1b0620a14f0d679c1bc7f0d0a724c212
++   worktree.addNote(hash, "a note body", notes)

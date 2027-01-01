@@ -1,0 +1,63 @@
+jiku 2 release
+
+@ 0 1 0 1f193ff683528bd5130d83fb33cdd69e
++     val form: Html of Flow = elicit[Scene](validation = Validation(), submit = "Save")
+
+@ 0 2 0 171ef9186a36a0801a3a7a9e8d8deda8
++     val query = "speaker.name=Macbeth&speaker.crowned=on&place=Dunsinane".as[Query]
++     query.as[Scene]   // Scene(Person("Macbeth", true), "Dunsinane")
+
+@ 0 1 0 07a95ab6c9d9b4430b2fa306fa272985
++     val blank = elicit[Person](validation = Validation(), submit = "Register")
+
+@ 0 2 0 04d6dc341ebdab381cbbbb64a6301d31
++     val submitted = "name=Hamlet".as[Query]
++     val again = elicit[Person](submitted, Validation(), "Register")
+
+@ 0 1 0 1c27a48ee6ceffbf017c4b15fbfcf9a8
++     Person("Bottom", "bottom@example.com").edit(Validation(), "Update")
+
+@ 0 1 0 10f2f08127a2b95a06de001a69d8dd56
++           Form(method = "post")(Html.Fragment(content*), Input.Submit(value = submit.or("Go")))
+
+@ 0 1 0 06905ce725fd03b80b21ad458f2bd17d
++             query.show   // ""
+
+@ 0 2 0 10547045be9a8f7f050bc4bfed858795
++             val query = Query(List("name" -> "Nick Bottom"))
++             query.show   // "name=Nick+Bottom"
+
+@ 0 2 0 10b710628787d93f1dee13259737af2f
++             val query = Query(List("name" -> "Nick Bottom")) + Query(List("email" -> "bottom@example.com"))
++             query.show   // "name=Nick+Bottom&email=bottom%40example.com"
+
+@ 0 2 0 14147576063c22270eb2d06005c38307
++               (Query(List("name" -> "Nick Bottom")) + Query(List("email" -> "bottom@example.com")))
++               . prefix("speaker") + Query(List("place" -> "Athens"))
+
+@ 0 2 0 09fc6ae0911c03f10e8a8ecc658c84ef
++             query.show       // "speaker.name=Nick+Bottom&speaker.email=bottom%40example.com&place=Athens"
++             query.as[Scene]  // Scene(Person("Nick Bottom", "bottom@example.com"), "Athens")
+
+@ 0 1 0 08659b3d3fcf27d70c388bc3af27a2a8
++       summon[Person is Encodable in Query].encoded(Person("Juliet", 13)).show   // "name=Juliet&age=13"
+
+@ 0 1 0 01b2b051011e6cec09418ebf69486153
++       "name=Hamlet&email=a%40b.c".as[Query].as[Person]   // Person("Hamlet", "a@b.c")
+
+@ 0 1 0 1990392abd9337a20f2b72c048e42865
++       Query.make(key = "hello world", count = 24).show   // "key=hello+world&count=24"
+
+@ 0 1 0 189f17deb544cc2610dffbeffc3157b9
++         capture[Query.Error]("name=Hamlet".as[Query].as[Person]).reason   // Query.Error.Reason.Missing
+
+@ 0 1 0 0e55e802ec872dc519f32dba960bd235
++       `query.at[Int]("page")` is the value of the parameter `page` as an `Int`, or `Unset`
+
+@ 0 1 0 1bf4eba44f14dbe01a67c606aacdc043
++       `Unset` otherwise. `query("speaker")` is the sub-query under `speaker`: the pair keyed
+
+@ 0 3 0 0e12881cffce45f30d41088294a77760
++       val query = "speaker.name=Hamlet&speaker.email=a%40b.c&place=Elsinore".as[Query]
++       query("speaker")             // the query name=Hamlet&email=a%40b.c
++       query("speaker")("name")()  // "Hamlet"

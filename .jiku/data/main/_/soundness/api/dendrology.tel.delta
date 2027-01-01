@@ -1,0 +1,42 @@
+jiku 2 release
+
+@ 0 2 0 07d5bba565289e341a87921910fbafd7
++       ( "animalia",
++         List(Taxon("chordata", List(Taxon("mammalia"))), Taxon("arthropoda")) )
+
+@ 0 1 0 07fbbbde4f9068d6129148ee9ed805b3
++     val history = Dag("C" -> Set("B"), "B" -> Set("A"), "A" -> Set())
+
+@ 0 1 0 072495fb837d7e6c0789c1f7965bf4e5
++       TreeDiagram(Taxon("a", List(Taxon("b")))).nodes.to[List].map(_.name)   // List(a, b)
+
+@ 0 1 0 192fe055434ef8531e65551e898946a8
++       TreeDiagram.by[Taxon](_.children)(Taxon("the quick brown fox"), Taxon("leaf"))
+
+@ 0 1 0 08026cfc0bf8fe2d0efb1d1495635dad
++         given TreeDiagram.Style[Text] = TreeDiagram.TextualStyle("  ", "└─", "├─", "│ ")
+
+@ 0 6 0 0eed4fb695dd07aa131da59a04ab28f1
++         ( "Any"       -> Set(),
++           "Matchable" -> Set("Any"),
++           "AnyVal"    -> Set("Matchable"),
++           "AnyRef"    -> Set("Matchable"),
++           "Int"       -> Set("AnyVal"),
++           "String"    -> Set("AnyRef") )
+
+@ 0 1 0 14f158ff6e096c380c8099438cbd56c6
++           DagDiagram.TextualStyle("  ", "└─", "│ ", "├─", "──", "┴─", "│─", "┼─")
+
+@ 8 1 0 19f94674433d89d11483d9525de5098e
++       val diamond = Dag("A" -> Set(), "B" -> Set("A"), "C" -> Set("A"), "D" -> Set("B", "C"))
+
+@ 0 2 0 071b239ef6900bb617e2a4ed9f8154d4
++       val dag = Dag("A" -> Set(), "B" -> Set("A"))
++       val glyph = (node: Text) => if node == "A" then "★ " else "● "
+
+@ 0 2 0 13515def709bd20700a22057c6ade3a7
++           ( "  ", "│ ", "──", "╰─", "╯ ", "╭─", "╮ ",
++             "┴─", "┬─", "├─", "┤ ", "┼─", "──", "● " )
+
+@ 8 1 0 18c637a6e71c786517badd2b68b84476
++       val diamond = Dag("A" -> Set(), "B" -> Set("A"), "C" -> Set("A"), "D" -> Set("B", "C"))

@@ -14,7 +14,7 @@ frame
 
       case class Ticket(play: Text, seat: Int)
 
-      val bytes: Data = Ticket(t"Pericles", 12).in[Data over Protobuf]
+      val bytes: Data = Ticket("Pericles", 12).in[Data over Protobuf]
 frame
   label Directly, by a generated codec
   highlight derives..Direct  a parser and a printer for this shape
@@ -25,7 +25,7 @@ frame
 
       case class Ticket(play: Text, seat: Int) derives Protobuf.Direct
 
-      val bytes: Data = Ticket(t"Pericles", 12).in[Data over Protobuf]
+      val bytes: Data = Ticket("Pericles", 12).in[Data over Protobuf]
       val ticket: Ticket = bytes.read[Ticket in Protobuf]
 ##
 ```

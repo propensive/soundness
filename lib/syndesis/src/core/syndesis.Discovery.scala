@@ -80,28 +80,28 @@ object Discovery:
     def apply(name: Text, protocol: Tcp.type | Udp.type, subtypes: List[Text] = Nil)
     :   Service raises Discovery.Error =
 
-      if name.nil || name.length > 15 || name.starts(t"_")
+      if name.nil || Primitive.length(name) > 15 || name.starts("_")
       then abort(Discovery.Error(InvalidService(name)))
 
-      val dnsName = named(name, List(t"_$name", protocolLabel(protocol), t"local"))
+      val dnsName = named(name, List(t"_$name", protocolLabel(protocol), "local"))
       new Service(name, protocol, subtypes)(dnsName)
 
     // The inverse of `dnsName`: `_fury._tcp.local` is the fury service over TCP.
     def parse(name: Dns.Name): Optional[Service] = name.labels match
-      case service :: protocol :: domain :: Nil if Dns.Name.fold(domain) == t"local" =>
+      case service :: protocol :: domain :: Nil if Dns.Name.fold(domain) == "local" =>
         val protocol2: Optional[Tcp.type | Udp.type] = Dns.Name.fold(protocol) match
-          case t"_tcp" => Tcp
-          case t"_udp" => Udp
-          case _       => Unset
+          case "_tcp" => Tcp
+          case "_udp" => Udp
+          case _      => Unset
 
-        if !service.starts(t"_") then Unset
+        if !service.starts("_") then Unset
         else protocol2.let: protocol => safely(Service(service.skip(1), protocol))
 
       case _ => Unset
 
     private def protocolLabel(protocol: Tcp.type | Udp.type): Text = protocol match
-      case Tcp => t"_tcp"
-      case Udp => t"_udp"
+      case Tcp => "_tcp"
+      case Udp => "_udp"
 
     given showable: Service is Showable = service =>
       t"_${service.name}.${protocolLabel(service.protocol)}"
@@ -111,7 +111,7 @@ object Discovery:
 
     // `_printer._sub._fury._tcp.local`: the name a subtype's instances are browsed under.
     def subtypeName(subtype: Text): Dns.Name raises Discovery.Error =
-      named(subtype, t"_$subtype" :: t"_sub" :: dnsName.labels)
+      named(subtype, t"_$subtype" :: "_sub" :: dnsName.labels)
 
     // A port of this service's transport, from the bare number an SRV record carries.
     private[syndesis] def port(number: Int): Port raises Port.Error = protocol match
@@ -135,11 +135,11 @@ object Discovery:
 
     // The next name to try after a conflict (RFC 6762 §9): `Hamlet` → `Hamlet (2)` → `Hamlet (3)`.
     private[syndesis] def next(label: Text): Text =
-      val open: Optional[Ordinal] = label.offsetOf(t" (", Rtl)
+      val open: Optional[Ordinal] = label.offsetOf(" (", Rtl)
 
       val counted: Optional[Int] =
         open.let: open =>
-          if label.ends(t")") then safely(label.skip(open.n0 + 2).skip(1, Rtl).as[Int]) else Unset
+          if label.ends(")") then safely(label.skip(open.n0 + 2).skip(1, Rtl).as[Int]) else Unset
 
       val base: Text = open.lay(label)(label.before(_))
       counted.let { count => t"$base (${(count + 1).show})" }.or(t"$label (2)")
@@ -172,7 +172,7 @@ object Discovery:
     // a value (`Unset`); an empty string, the placeholder of an empty record, is skipped.
     def parse(strings: List[Text]): Txt =
       val entries = strings.filter(!_.nil).map: string =>
-        string.cut(t"=", 2) match
+        string.cut("=", 2) match
           case key :: value :: Nil => (key, value)
           case _                   => (string, Unset)
 
@@ -182,7 +182,7 @@ object Discovery:
       value.let { value => t"$key=$value" }.or(key)
 
     private def quoted(string: Text): Text = t"\"$string\""
-    given showable: Txt is Showable = txt => txt.strings.map(quoted).join(t" ")
+    given showable: Txt is Showable = txt => txt.strings.map(quoted).join(" ")
 
   case class Txt private (entries: List[(Text, Optional[Text])]):
     // The value of a key, if present (or `Unset` for a key present without a value, which
@@ -196,7 +196,7 @@ object Discovery:
     // The strings of the TXT record: one per entry, or a single empty string for none (RFC
     // 6763 §6.1).
     def strings: List[Text] = entries match
-      case Nil => List(t"")
+      case Nil => List("")
       case _   => entries.map(Txt.string)
 
   // ── Advertising and resolving ───────────────────────────────────────────────────────────────

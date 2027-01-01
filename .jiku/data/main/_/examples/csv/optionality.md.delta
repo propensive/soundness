@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 17e1ff46d908a5a4108700d17ca06011
++ Out.println(first("Nick,Bottom\nFrancis,Flute".read[Sheet]).inspect)
++ Out.println(first("".read[Sheet]).inspect)

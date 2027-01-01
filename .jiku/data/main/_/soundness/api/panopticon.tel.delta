@@ -1,0 +1,76 @@
+jiku 2 release
+
+@ 0 1 0 05ffa59d7b99439a1599e6e309604fc0
++     written as plain path assignments — `_.troupe.name = "Athenians"` — and returns the new
+
+@ 9 2 0 025c619a058ed0130b524c17e07c20b9
++     val players = List(Person("Quince", 40), Person("Bottom", 30))
++     val play = Play(Troupe("Mechanicals", players), "Pyramus")
+
+@ 0 2 0 1881cfe056ec005112521a524037e9ed
++     play.lens(_.troupe.name = "Athenians")
++     play.lens(_.troupe.players(Each).age = 0, _.title = "Pyramus and Thisbe")
+
+@ 0 2 0 0dea193947a1f31e062bcc6f113e22de
++     val json = Play(Troupe("Mechanicals", List(Person("Quince")))).in[Json]
++     json.lens(_.troupe.name = "Athenians", _.troupe.players(Each).name = "player")
+
+@ 9 2 0 1651029ff2d96e971a4235634bf430e9
++     val players = List(Person("Quince", 40), Person("Bottom", 30))
++     val play = Play(Troupe("Mechanicals", players), "Pyramus")
+
+@ 0 2 0 11d894b56f28c37c1af63e7bf4589f53
++     play.lens(_.troupe.name = "Athenians")                  // one field
++     play.lens(_.troupe.players(Prim).name = "Prologue")     // the first player
+
+@ 0 1 0 12ceb033656c76b719bc6cbd390fa021
++     play.lens(_.troupe.name = "Athenians", _.title = "Pyramus and Thisbe")
+
+@ 7 1 0 04b98e1c917c71671987fab91e698f43
++           val play = Play(Person("Lear", 80), "King Lear")
+
+@ 0 1 0 1aca6f1b2d6d193816da1616a2c0c595
++           hero(play)   // Person("Lear", 80)
+
+@ 7 1 0 0f6e48d08f4e5a791ff0b955794820f4
++           val play = Play(Person("Lear", 80), "King Lear")
+
+@ 0 1 0 0314bc0e5e8b63f41a7e0ad886c06cd6
++           heroName(play)   // "Lear"
+
+@ 7 1 0 10ad9922d37a4f6c025937416edbe247
++           val play = Play(Person("Lear", 80), "King Lear")
+
+@ 0 1 0 17c0af4c733bc8c908cac2b6533add3a
++           heroName(play) = "Kent"   // Play(Person("Kent", 80), "King Lear")
+
+@ 7 1 0 1f0680e9e55d2397021acd2d08bd0ef0
++           val play = Play(Person("Lear", 80), "King Lear")
+
+@ 0 1 0 0e126c14797129c3148eeb490cebe85d
++           heroName.modify(play)(_.upper)   // Play(Person("LEAR", 80), "King Lear")
+
+@ 0 1 0 01f7a216fc32c0c81e82539f11d75186
++       val person = Person("Hamlet", 30)
+
+@ 0 3 0 01635a7e4c51d195002766e6203e45ec
++       name(person)                 // "Hamlet"
++       name(person) = "Horatio"    // Person("Horatio", 30)
++       name.modify(person)(_.upper)   // Person("HAMLET", 30)
+
+@ 0 4 0 00763bca8a9c3b2804a7ce36d23a4c31
++       val cast = Map("hero" -> Person("Othello", 40), "villain" -> Person("Iago", 28))
++       val play = Play("Othello", cast)
++       play.lens(_.cast("villain").age = 29)
++       play.lens(_.cast(Filter[Text](_ != "hero")).name = t"honest $prior")
+
+@ 0 1 0 03578db38129445c0f1fb4900c395215
++       satisfy the predicate; `Filter[Text](_ == "villain")` over a `Map` focuses on the values
+
+@ 0 2 0 04c9582d7e8e534d10947883231a9cad
++       val players = List(Person("Flute", 20), Person("Bottom", 30), Person("Quince", 40))
++       val troupe = Troupe("Mechanicals", players)
+
+@ 0 2 0 0025880f9231bdd40065d9b7dc15bd96
++       // Troupe("Mechanicals",
++       //   List(Person("Flute", 20), Person("Bottom", 0), Person("Quince", 0)))

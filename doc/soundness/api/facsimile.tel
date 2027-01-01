@@ -190,7 +190,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
 
         val outcome: Optional[Int] =
           safely:
-            PdfFile(t"not a pdf".in[Data]).open():
+            PdfFile("not a pdf".in[Data]).open():
               pdf.pageCount
         ```
 
@@ -310,7 +310,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
 
         def decodeFirst(data: Data): Optional[Text] =
           PdfFile(data).open():
-            pdf.page(Prim).fonts(t"F1").let(_.decode(t"Hello".in[Data]))
+            pdf.page(Prim).fonts("F1").let(_.decode("Hello".in[Data]))
         ```
   entry .Info   the document information dictionary, fully materialized
     detail
@@ -323,7 +323,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
         import soundness.*
         import strategies.throwUnsafely
 
-        val info = Pdf.Info(t"A Title", t"An Author", Unset, Unset, Unset, Unset, Unset, Unset)
+        val info = Pdf.Info("A Title", "An Author", Unset, Unset, Unset, Unset, Unset, Unset)
 
         def title(data: Data): Optional[Text] =
           PdfFile(data).open():
@@ -393,7 +393,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
 
               val operators = List
                 ( Pdf.Operator.BeginText,
-                  Pdf.Operator.SetFont(t"F1", 12) )
+                  Pdf.Operator.SetFont("F1", 12) )
         frame
           label Position the text and show it
           code
@@ -401,9 +401,9 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
 
               val operators = List
                 ( Pdf.Operator.BeginText,
-                  Pdf.Operator.SetFont(t"F1", 12),
+                  Pdf.Operator.SetFont("F1", 12),
                   Pdf.Operator.Offset(72, 720),
-                  Pdf.Operator.ShowText(winAnsi(t"Hello, world")),
+                  Pdf.Operator.ShowText(winAnsi("Hello, world")),
                   Pdf.Operator.EndText )
         frame
           label Fill a rectangle beneath it, in a saved graphics state
@@ -417,9 +417,9 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
                   Pdf.Operator.Fill(Pdf.Operator.FillRule.NonZero),
                   Pdf.Operator.Restore,
                   Pdf.Operator.BeginText,
-                  Pdf.Operator.SetFont(t"F1", 12),
+                  Pdf.Operator.SetFont("F1", 12),
                   Pdf.Operator.Offset(72, 720),
-                  Pdf.Operator.ShowText(winAnsi(t"Hello, world")),
+                  Pdf.Operator.ShowText(winAnsi("Hello, world")),
                   Pdf.Operator.EndText )
         frame
           label Draw an image XObject named in the page's resources
@@ -433,13 +433,13 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
                   Pdf.Operator.Fill(Pdf.Operator.FillRule.NonZero),
                   Pdf.Operator.Restore,
                   Pdf.Operator.BeginText,
-                  Pdf.Operator.SetFont(t"F1", 12),
+                  Pdf.Operator.SetFont("F1", 12),
                   Pdf.Operator.Offset(72, 720),
-                  Pdf.Operator.ShowText(winAnsi(t"Hello, world")),
+                  Pdf.Operator.ShowText(winAnsi("Hello, world")),
                   Pdf.Operator.EndText,
                   Pdf.Operator.Save,
                   Pdf.Operator.Concat(Pdf.Matrix(200, 0, 0, 100, 72, 500)),
-                  Pdf.Operator.Draw(t"Im1"),
+                  Pdf.Operator.Draw("Im1"),
                   Pdf.Operator.Restore )
         ##
         ```
@@ -564,7 +564,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
 
       def intro(data: Data): Optional[Pdf.Destination] =
         PdfFile(data).open():
-          pdf.destinations(t"intro")
+          pdf.destinations("intro")
       ```
   entry #bookmarks   the document outline as a tree of `Pdf.Bookmark`s
       Walks the `/Outlines` tree through `/First` and `/Next`, materializing each item's
@@ -603,7 +603,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
 
       def catalogType(data: Data): Optional[Text] =
         PdfFile(data).open():
-          pdf(1, 0)(t"Type").let(_.name)
+          pdf(1, 0)("Type").let(_.name)
       ```
 
       Strings in an encrypted document are decrypted as the object loads; a stream's payload
@@ -611,7 +611,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
   entry #resolved   a value with one level of indirection removed
       A `Cos.Ref` is looked up with `#apply`; any other `Cos` is returned as it is. The
       usual way to read a dictionary entry which may be direct or indirect:
-      `pdf.resolved(dictionary(t"Pages").or(Cos.Nil))`.
+      `pdf.resolved(dictionary("Pages").or(Cos.Nil))`.
   entry #payload   a stream's decoded bytes, whole
       Reads the raw bytes between `stream` and `endstream` — trusting `/Length` when the
       bytes it points at are followed by `endstream`, and otherwise searching for the
@@ -732,10 +732,10 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
         import soundness.*
 
         val outline = List
-          ( Pdf.Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
+          ( Pdf.Bookmark("Introduction", Pdf.Destination.Fit(Prim), Nil),
             Pdf.Bookmark
-              ( t"Chapters", Unset,
-                List(Pdf.Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
+              ( "Chapters", Unset,
+                List(Pdf.Bookmark("One", Pdf.Destination.Fit(Sec), Nil)) ) )
         ```
     refer facsimile.Pdf.Destination
     refer facsimile.setBookmarks
@@ -805,7 +805,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
 
         def baseFont(data: Data): Optional[Text] =
           PdfFile(data).open():
-            pdf.page(Prim).fonts(t"F1").let(_.baseFont)
+            pdf.page(Prim).fonts("F1").let(_.baseFont)
         ```
     entry #content   the page's content stream, decoded
         The page's `/Contents` — one stream, or an array of streams which the format requires
@@ -872,8 +872,8 @@ entry .Cos   the COS object model: the values a PDF file is made of
 
       def kids(data: Data): List[Cos] =
         PdfFile(data).open():
-          val pages = pdf.resolved(pdf.catalog(t"Pages").or(Cos.Nil))
-          pages(t"Kids").let(pdf.resolved(_).elements).or(Nil)
+          val pages = pdf.resolved(pdf.catalog("Pages").or(Cos.Nil))
+          pages("Kids").let(pdf.resolved(_).elements).or(Nil)
       ```
 
       Writing uses the same values: `set`, `allocate` and `newStream` take a `Cos`, and
@@ -884,7 +884,7 @@ entry .Cos   the COS object model: the values a PDF file is made of
       An extension on `Cos`. A `Body` answers with its dictionary, since a stream is its
       dictionary for lookup purposes.
   entry .apply   a dictionary entry by key, with a `Nil` value read as absent
-      An extension on `Cos`: `cos(t"Type")` is `Unset` when the value is not a dictionary
+      An extension on `Cos`: `cos("Type")` is `Unset` when the value is not a dictionary
       or stream, has no such key, or has the key with the `null` object as its value (ISO
       32000-2 §7.3.9). The result may be a `Ref`, which `Pdf#resolved` follows.
   entry .long   an `Integral` value, or `Unset`
@@ -1056,7 +1056,7 @@ entry .set   replaces, or defines, an object by reference
 
     def retitle(path: Path on Linux): Unit =
       PdfFile(path).open(Read & Write): doc ?=>
-        doc.set(Cos.Ref(2, 0), Cos.Dictionary(Map(t"Value" -> Cos.Chars(t"edited".in[Data]))))
+        doc.set(Cos.Ref(2, 0), Cos.Dictionary(Map("Value" -> Cos.Chars("edited".in[Data]))))
     ```
 
 entry .allocate   adds a new object, returning a reference to it
@@ -1078,11 +1078,11 @@ entry .newStream   a new stream object carrying the given bytes, uncompressed
 
     def addXmp(path: Path on Linux, xml: Data): Unit =
       PdfFile(path).open(Read & Write): doc ?=>
-        val entries = Map(t"Type" -> Cos.Name(t"Metadata"), t"Subtype" -> Cos.Name(t"XML"))
+        val entries = Map("Type" -> Cos.Name("Metadata"), "Subtype" -> Cos.Name("XML"))
         val metadata = doc.allocate(doc.newStream(xml, entries))
 
-        doc.trailer(t"Root") match
-          case root: Cos.Ref => doc.set(root, Cos.Dictionary(doc.catalog.define(t"Metadata", metadata)))
+        doc.trailer("Root") match
+          case root: Cos.Ref => doc.set(root, Cos.Dictionary(doc.catalog.define("Metadata", metadata)))
           case _             => ()
     ```
 
@@ -1106,13 +1106,13 @@ entry .setContents   replaces a page's content with the given operators
       PdfFile(path).open(Read & Write): doc ?=>
         val font = Print.font(Print.Helvetica.face)
         val page = doc.page(Prim)
-        doc.useFont(page, t"F1", font)
+        doc.useFont(page, "F1", font)
 
         doc.setContents
           ( page,
             List
-              ( Pdf.Operator.BeginText, Pdf.Operator.SetFont(t"F1", 12),
-                Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi(t"Written")),
+              ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 12),
+                Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Written")),
                 Pdf.Operator.EndText ) )
     ```
 
@@ -1121,13 +1121,13 @@ entry .setRotation   sets a page's rotation
     270 for `Pdf.Page.Rotation.None`, `Quarter`, `Half` and `ThreeQuarters`.
 
 entry .setBox   sets a page box, by name, to a rectangle in points
-    An extension on the write-granted handle. `doc.setBox(page, t"CropBox", rect)` writes
+    An extension on the write-granted handle. `doc.setBox(page, "CropBox", rect)` writes
     the named box — `MediaBox`, `CropBox`, `BleedBox`, `TrimBox` or `ArtBox` — as
     `[left bottom right top]` on the page's own dictionary. The rectangle is written in
     points as given; a page with a `/UserUnit` other than 1 will read it back scaled.
 
 entry .setPageEntry   sets any entry in a page's dictionary
-    An extension on the write-granted handle: `doc.setPageEntry(page, t"UserUnit",
+    An extension on the write-granted handle: `doc.setPageEntry(page, "UserUnit",
     Cos.Real(2.0))`. The escape hatch for a page attribute the typed operations do not
     cover.
 
@@ -1144,7 +1144,7 @@ entry .setInfo   replaces the document information dictionary
 
     def describe(path: Path on Linux): Unit =
       PdfFile(path).open(Read & Write): doc ?=>
-        doc.setInfo(Pdf.Info(t"A Title", t"An Author", Unset, Unset, Unset, Unset, Unset, Unset))
+        doc.setInfo(Pdf.Info("A Title", "An Author", Unset, Unset, Unset, Unset, Unset, Unset))
     ```
 
 entry .embedFont   embeds a font program as a simple WinAnsi TrueType font, returning its `/Font` reference
@@ -1167,13 +1167,13 @@ entry .embedFont   embeds a font program as a simple WinAnsi TrueType font, retu
 
     def embed(path: Path on Linux, program: Truetype): Unit =
       PdfFile(path).open(Read & Write): doc ?=>
-        val font = doc.embedFont(program, t"MyFont", subset = t"Hello")
-        doc.addResource(doc.page(Prim), t"Font", t"F1", font)
+        val font = doc.embedFont(program, "MyFont", subset = "Hello")
+        doc.addResource(doc.page(Prim), "Font", "F1", font)
     ```
 
 entry .useFont   makes a `Font in Print` available to a page's content under a resource name
     An extension on the write-granted handle. A `Font in Print` exists only for a typeface
-    with a provision for print, so `doc.useFont(page, t"F1", font)` always has something a
+    with a provision for print, so `doc.useFont(page, "F1", font)` always has something a
     reader can show: a font from an embedded provision is embedded with `embedFont` (subset
     to `subset` if given), and a standard typeface is declared by its `Pdf.Font.Standard`
     name as a `Type1` font — with `WinAnsiEncoding` for the text fonts, and the built-in
@@ -1188,18 +1188,18 @@ entry .useFont   makes a `Font in Print` available to a page's content under a r
     def heading(path: Path on Linux): Unit =
       PdfFile(path).open(Read & Write): doc ?=>
         val page = doc.page(Prim)
-        doc.useFont(page, t"F1", Print.font(Print.Helvetica.bold))
+        doc.useFont(page, "F1", Print.font(Print.Helvetica.bold))
 
         doc.setContents
           ( page,
             List
-              ( Pdf.Operator.BeginText, Pdf.Operator.SetFont(t"F1", 24),
-                Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi(t"Heading")),
+              ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 24),
+                Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Heading")),
                 Pdf.Operator.EndText ) )
     ```
 
 entry .addResource   registers a resource on a page under a category and name
-    An extension on the write-granted handle. `doc.addResource(page, t"Font", t"F1", ref)`
+    An extension on the write-granted handle. `doc.addResource(page, "Font", "F1", ref)`
     puts `ref` into the page's `/Resources` under the category dictionary (`Font`, `XObject`,
     `ExtGState`, …) as `name`, creating the resources and category dictionaries as needed
     and keeping the other entries. The name is what a content operator refers to: `/F1` for
@@ -1211,7 +1211,7 @@ entry .setAnnotations   replaces a page's annotations with raw annotation dictio
     `addLink` adds one typed link without disturbing the rest.
 
 entry .addLink   adds a link annotation over a rectangle, to a URI or an in-document destination
-    An extension on the write-granted handle. `doc.addLink(page, rect, uri = t"https://…")`
+    An extension on the write-granted handle. `doc.addLink(page, rect, uri = "https://…")`
     writes a `/Link` annotation with a `/URI` action, and `doc.addLink(page, rect,
     destination = Destination.Fit(Sec))` one with an explicit `/Dest` array; both may be
     given. The annotation is appended to the page's existing `/Annots`.
@@ -1222,7 +1222,7 @@ entry .addLink   adds a link annotation over a rectangle, to a URI or an in-docu
 
     def link(path: Path on Linux, box: Pdf.Rect): Unit =
       PdfFile(path).open(Read & Write): doc ?=>
-        doc.addLink(doc.page(Prim), box, uri = t"https://soundness.dev/")
+        doc.addLink(doc.page(Prim), box, uri = "https://soundness.dev/")
     ```
 
 entry .setBookmarks   replaces the document outline with a tree of `Pdf.Bookmark`s
@@ -1237,7 +1237,7 @@ entry .setBookmarks   replaces the document outline with a tree of `Pdf.Bookmark
 
     def outline(path: Path on Linux): Unit =
       PdfFile(path).open(Read & Write): doc ?=>
-        doc.setBookmarks(List(Pdf.Bookmark(t"Start", Pdf.Destination.Fit(Prim), Nil)))
+        doc.setBookmarks(List(Pdf.Bookmark("Start", Pdf.Destination.Fit(Prim), Nil)))
     ```
 
 entry .appendPage   appends a page of the given size, with optional content and resources, returning its reference
@@ -1275,11 +1275,11 @@ entry .appendPage   appends a page of the given size, with optional content and 
 
           val helvetica = Cos.Dictionary
             ( Map
-                ( t"Type"     -> Cos.Name(t"Font"),
-                  t"Subtype"  -> Cos.Name(t"Type1"),
-                  t"BaseFont" -> Cos.Name(t"Helvetica") ) )
+                ( "Type"     -> Cos.Name("Font"),
+                  "Subtype"  -> Cos.Name("Type1"),
+                  "BaseFont" -> Cos.Name("Helvetica") ) )
 
-          val resources = Cos.Dictionary(Map(t"Font" -> Cos.Dictionary(Map(t"F1" -> helvetica))))
+          val resources = Cos.Dictionary(Map("Font" -> Cos.Dictionary(Map("F1" -> helvetica))))
 
           def extend(path: Path on Linux): Unit =
             PdfFile(path).open(Read & Write): doc ?=>
@@ -1296,15 +1296,15 @@ entry .appendPage   appends a page of the given size, with optional content and 
 
           val helvetica = Cos.Dictionary
             ( Map
-                ( t"Type"     -> Cos.Name(t"Font"),
-                  t"Subtype"  -> Cos.Name(t"Type1"),
-                  t"BaseFont" -> Cos.Name(t"Helvetica") ) )
+                ( "Type"     -> Cos.Name("Font"),
+                  "Subtype"  -> Cos.Name("Type1"),
+                  "BaseFont" -> Cos.Name("Helvetica") ) )
 
-          val resources = Cos.Dictionary(Map(t"Font" -> Cos.Dictionary(Map(t"F1" -> helvetica))))
+          val resources = Cos.Dictionary(Map("Font" -> Cos.Dictionary(Map("F1" -> helvetica))))
 
           val operators = List
-            ( Pdf.Operator.BeginText, Pdf.Operator.SetFont(t"F1", 12),
-              Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi(t"Second page")),
+            ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 12),
+              Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Second page")),
               Pdf.Operator.EndText )
 
           def extend(path: Path on Linux): Unit =
@@ -1322,15 +1322,15 @@ entry .appendPage   appends a page of the given size, with optional content and 
 
           val helvetica = Cos.Dictionary
             ( Map
-                ( t"Type"     -> Cos.Name(t"Font"),
-                  t"Subtype"  -> Cos.Name(t"Type1"),
-                  t"BaseFont" -> Cos.Name(t"Helvetica") ) )
+                ( "Type"     -> Cos.Name("Font"),
+                  "Subtype"  -> Cos.Name("Type1"),
+                  "BaseFont" -> Cos.Name("Helvetica") ) )
 
-          val resources = Cos.Dictionary(Map(t"Font" -> Cos.Dictionary(Map(t"F1" -> helvetica))))
+          val resources = Cos.Dictionary(Map("Font" -> Cos.Dictionary(Map("F1" -> helvetica))))
 
           val operators = List
-            ( Pdf.Operator.BeginText, Pdf.Operator.SetFont(t"F1", 12),
-              Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi(t"Second page")),
+            ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 12),
+              Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Second page")),
               Pdf.Operator.EndText )
 
           def extend(path: Path on Linux): Text =
@@ -1338,7 +1338,7 @@ entry .appendPage   appends a page of the given size, with optional content and 
               doc.appendPage(a4, operators, resources)
 
             PdfFile(path).open():
-              pdf.page(Sec).text   // t"Second page"
+              pdf.page(Sec).text   // "Second page"
     ##
     ```
 
@@ -1350,7 +1350,7 @@ entry .removePage   removes a page from its parent's `/Kids` and frees its objec
     left in place. The page's content streams and resources are not freed.
 
 entry .winAnsi   encodes text for a simple WinAnsi font, as a `ShowText` operand
-    `winAnsi(t"Hello")` is the `Data` a `Pdf.Operator.ShowText` takes for a font declared
+    `winAnsi("Hello")` is the `Data` a `Pdf.Operator.ShowText` takes for a font declared
     with `WinAnsiEncoding` — the fonts `useFont` and `embedFont` produce. Each character is
     its WinAnsi (Windows-1252) code; a character outside the encoding has no code and is
     written as `?`.
@@ -1358,7 +1358,7 @@ entry .winAnsi   encodes text for a simple WinAnsi font, as a `ShowText` operand
     ```scala
     import soundness.*
 
-    val show = Pdf.Operator.ShowText(winAnsi(t"Hello, world"))
+    val show = Pdf.Operator.ShowText(winAnsi("Hello, world"))
     ```
 
 entry .PdfFile   an unopened PDF: a locator for a path or for bytes in memory, opened in a scope
@@ -1415,7 +1415,7 @@ entry .PdfFile   an unopened PDF: a locator for a path or for bytes in memory, o
       import cloaks.heapCloak
 
       def title(path: Path on Linux): Optional[Text] =
-        PdfFile(path).open(Password(t"open sesame")):
+        PdfFile(path).open(Password("open sesame")):
           pdf.info.title
       ```
 
@@ -1526,5 +1526,5 @@ entry .pdfCreatable   lets a path be created as `Pdf`: `path.create[Pdf^{}](): d
     def blank(path: Path on Linux): Unit =
       path.create[Pdf^{}](CreateFlag.Replace): doc ?=>
         doc.appendPage(a4)
-        doc.setInfo(Pdf.Info(t"Blank", Unset, Unset, Unset, Unset, Unset, Unset, Unset))
+        doc.setInfo(Pdf.Info("Blank", Unset, Unset, Unset, Unset, Unset, Unset, Unset))
     ```

@@ -63,7 +63,7 @@ and completes with a result:
 
 ```scala
 supervise:
-  val process = compiler(classpath)(Map(t"hello.scala" -> source), outputPath)
+  val process = compiler(classpath)(Map("hello.scala" -> source), outputPath)
   val result = process.complete()
 
   process.notices.each: notice =>
@@ -122,7 +122,7 @@ val loading: Scalac.Loading =
 
 supervise:
   given Scalac.Loading = loading
-  compiler(classpath)(Map(t"hello.scala" -> source), outputPath).complete()
+  compiler(classpath)(Map("hello.scala" -> source), outputPath).complete()
 ```
 
 `Scalac.Loading.Shared` is the compiler in the tool's own classloader, for a tool which works
@@ -138,12 +138,12 @@ it defines. The module's sources are named when the session is opened, each with
 it is open in the editor, and otherwise read from disk.
 
 ```scala
-val lear = t"class Lear:\n  def daughters: Int = 3\n"
-val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
-val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
+val lear = "class Lear:\n  def daughters: Int = 3\n"
+val fool = "object Fool:\n  def counts: Int = Lear().daughters\n"
+val play: Map[Text, Optional[Text]] = Map("lear.scala" -> lear, "fool.scala" -> fool)
 
 compiler.on(classpath).interactive(play).session:
-  interaction.typecheck(t"fool.scala", fool)
+  interaction.typecheck("fool.scala", fool)
 ```
 
 `typecheck` gives a `Scalac.Interactive.Outcome`: `Finished`, with the compiler's notices of
@@ -172,8 +172,8 @@ the binary name of each top-level class it defines:
 
 ```scala
 compiler.on(classpath).interactive(play).pickled.session:
-  interaction.typecheck(t"fool.scala", fool)
-  interaction.tasty(t"fool.scala").let(_.at(t"Fool"))
+  interaction.typecheck("fool.scala", fool)
+  interaction.tasty("fool.scala").let(_.at("Fool"))
 ```
 
 It is what a compilation of the module would write to `Fool.tasty`, so what a source defines
@@ -225,7 +225,7 @@ supervise:
       Toolchain.Universe.Classfile,
       Artifact.Jar,
       destination,
-      List(jarOptions.name(t"app.jar")),
+      List(jarOptions.name("app.jar")),
       List(EntryPoint(fqcn"com.example.Main")) )
 ```
 
@@ -277,12 +277,12 @@ runtime declares one:
 ```scala fuel
 typecheck
 ##
-val proto = Artifact.source(t"proto")
-val descriptor = Artifact(Artifact.Kind.Ir, t"descriptor")
+val proto = Artifact.source("proto")
+val descriptor = Artifact(Artifact.Kind.Ir, "descriptor")
 ```
 
 A declared format is the same node as the built-in format of its kind and name, so
-`Artifact.ir(t"classfile")` reaches every edge registered for `Toolchain.Universe.Classfile`.
+`Artifact.ir("classfile")` reaches every edge registered for `Toolchain.Universe.Classfile`.
 
 ### Deliverables and paths
 
@@ -304,7 +304,7 @@ The path itself can be asked for directly, which is how a tool reports what it i
 val steps = Toolchain(jarEdges(), dexEdges(), apkEdges()).path(Toolchain.Universe.Classfile, Apk).map(_.target.id)
 ```
 
-Here `steps` is `List(t"dex", t"apk")`. The path is the *unique shortest* one. Where none
+Here `steps` is `List("dex", "apk")`. The path is the *unique shortest* one. Where none
 exists, `path` raises `NoPath`. Where two are equally short, it raises `AmbiguousPath`, which is
 resolved by producing an intermediate format explicitly in a separate step, and not by a
 tie-break the caller cannot see. Assembly is checked as strictly. `Toolchain` rejects a
@@ -381,7 +381,7 @@ supervise:
       Toolchain.Universe.Classfile,
       Shrunk.Jar,
       destination,
-      List(shrinkOptions.name(t"app.jar")),
+      List(shrinkOptions.name("app.jar")),
       List(EntryPoint(fqcn"com.example.Main")) )
 ```
 
@@ -431,7 +431,7 @@ called through a structural type, by its name.
 Outside a toolchain, a `Shrink` does the same to any classpath, and reports what it did:
 
 ```scala
-val report = Shrink(keep = List(t"com.example.plugins.**"))(classpath, List(fqcn"com.example.Main"), destination)
+val report = Shrink(keep = List("com.example.plugins.**"))(classpath, List(fqcn"com.example.Main"), destination)
 ```
 
 Here `report.kept` is the number of classes in the closed world and `report.classes` the number
@@ -471,7 +471,7 @@ against:
 def component(witDirectory: Path on Local, emission: Deliverable, destination: Path on Local)
 :   Path on Local =
   given WasiToolchain = WasiToolchain()
-  given Wasi.World = Wasi.World(witDirectory, t"my-world")
+  given Wasi.World = Wasi.World(witDirectory, "my-world")
 
   supervise:
     Toolchain(sjsEdges(), List(sjsEdges.wasi()), ociEdges())
@@ -530,7 +530,7 @@ and checked against the version in the same way:
 ```scala
 def kotlin(kotlinSource: Text, out: Path on Local): Compiler.Result = supervise:
   val kotlinc = Kotlinc[2.4](List(kotlincOptions.warnings.asErrors, kotlincOptions.jvmTarget(17)))
-  val process = kotlinc(classpath)(Map(t"demo/Greeting.kt" -> kotlinSource), out)
+  val process = kotlinc(classpath)(Map("demo/Greeting.kt" -> kotlinSource), out)
   process.complete()
 ```
 

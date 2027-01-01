@@ -35,7 +35,6 @@ package stratiform
 import anticipation.*
 import contingency.*
 import distillate.*
-import gossamer.*
 import turbulence.*
 import vacuous.*
 
@@ -69,12 +68,12 @@ object SchemaResolver:
   // palimpsest of `SchemaSignature.fromDocument` over the canonical
   // tels.tel source. Pinned as a golden value, and recomputed from the
   // corpus by the test suite.
-  val telsSignature: Text = t"şῩưȉιȈrίvỳқȧ7sƨşįḡẙƝVΩЗẅĥṽӫΊſlҚæơ"
+  val telsSignature: Text = "şῩưȉιȈrίvỳқȧ7sƨşįḡẙƝVΩЗẅĥṽӫΊſlҚæơ"
 
   // The signature of the earlier revision, `tels:2.0.0` (§8.2): a document which pins it, by
   // coordinate or by signature, is still answered by the built-in, which extends that
   // revision only by appended optional members.
-  val telsEarlierSignature: Text = t"ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ"
+  val telsEarlierSignature: Text = "ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ"
 
   // The built-in `acceptance` schema's signature (BinTEL §8.4), pinned
   // the same way over the canonical acceptance.tel; recognised at step 1
@@ -155,7 +154,7 @@ object SchemaResolver:
 
     val selection = pragma.layers
     val claimed: Optional[Data] = pragma.signature.let(Base256.decode(_))
-    val identifier = pragma.reference.let(_.text).or(pragma.signature).or(t"<unidentified>")
+    val identifier = pragma.reference.let(_.text).or(pragma.signature).or("<unidentified>")
 
     // Compose, verify and identify a candidate schema document. The
     // recomputed signature over the base plus the selected layers is
@@ -192,7 +191,7 @@ object SchemaResolver:
 
       claimed.let: signature =>
         if !bytesEqual(signature, resolved.signature) then
-          val detail = t"the pragma's signature is not that of the inline schema beneath it"
+          val detail = "the pragma's signature is not that of the inline schema beneath it"
           abort(ResolutionError(Reason.Unverified(detail)))
 
       result = resolved

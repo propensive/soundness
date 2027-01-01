@@ -49,9 +49,9 @@ A filter is created for a type of element, an expected size and an error rate. `
 element, and `++` adds many:
 
 ```scala
-val bloom = BloomFilter[Text](100, 0.001) + t"Hello world"
+val bloom = BloomFilter[Text](100, 0.001) + "Hello world"
 
-val fuller = bloom ++ List(t"hello", t"world")
+val fuller = bloom ++ List("hello", "world")
 ```
 
 Anything with a `Discernible` instance can be an element. Text and numbers have one, and a
@@ -75,9 +75,9 @@ was built for:
 ```scala fuel
 run
 ##
-Out.println(fuller.hits(t"hello").inspect)
-Out.println(fuller.hits(t"goodbye").inspect)
-Out.println(bloom.hits(t"hello").inspect)
+Out.println(fuller.hits("hello").inspect)
+Out.println(fuller.hits("goodbye").inspect)
+Out.println(bloom.hits("hello").inspect)
 ```
 
 The last line shows that `bloom` itself was not changed when `fuller` was made from it.
@@ -136,16 +136,16 @@ then freezes it:
 
 ```scala
 val filter = BloomFilter[Text](10_000, 0.01)
-filter.add(t"first")
-filter.addAll(List(t"second", t"third"))
+filter.add("first")
+filter.addAll(List("second", "third"))
 val frozen = BloomFilter.freeze(filter)
 ```
 
 ```scala fuel
 run
 ##
-Out.println(frozen.hits(t"second").inspect)
-Out.println(frozen.hits(t"fourth").inspect)
+Out.println(frozen.hits("second").inspect)
+Out.println(frozen.hits("fourth").inspect)
 ```
 
 `freeze` consumes the exclusive filter, and the compiler's separation checking rejects any

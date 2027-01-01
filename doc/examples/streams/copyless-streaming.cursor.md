@@ -9,14 +9,14 @@ block and ended in the next.
 compile
 frame
   label A cursor over two blocks
-  highlight t"Exit..bear"
+  highlight "Exit..bear"
   code
-      val cursor = Cursor(Iterator(t"Exit, pur", t"sued by a bear"))
+      val cursor = Cursor(Iterator("Exit, pur", "sued by a bear"))
 frame
   label A mark where the word starts
   highlight cursor.mark
   code
-      val cursor = Cursor(Iterator(t"Exit, pur", t"sued by a bear"))
+      val cursor = Cursor(Iterator("Exit, pur", "sued by a bear"))
 
       val word = cursor.hold:
         for i <- 1 to 6 do cursor.next()
@@ -26,7 +26,7 @@ frame
   label Everything between two marks
   highlight cursor.grab..mark)
   code
-      val cursor = Cursor(Iterator(t"Exit, pur", t"sued by a bear"))
+      val cursor = Cursor(Iterator("Exit, pur", "sued by a bear"))
 
       val word = cursor.hold:
         for i <- 1 to 6 do cursor.next()

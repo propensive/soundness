@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 18e3c62796f938f41afa0b32af94ad7e
++   if form.name == "" then raise(PortError(1))
+
+@ 0 1 0 055874be1870943907e3b85c22383aa3
++ val form = Form("", "nobody", -1)
+
+@ 0 1 0 1af3d05160f94dfd12f31d911506e105
++   case Disturbance(throwable) => runtimeClass(throwable).getName.nn
+
+@ 0 1 0 1afcb32f34d396850e22825df57f2359
++ Out.println(Pointer("a")("b")("c").text)

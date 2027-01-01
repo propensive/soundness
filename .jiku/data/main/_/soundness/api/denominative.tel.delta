@@ -1,0 +1,44 @@
+jiku 2 release
+
+@ 0 1 0 0b296445d076e13d0ec3a9f2035b4461
++     val text = "hello"
+
+@ 0 1 0 14025024d404c8ab1cb89da7cb029776
++     val text = "  42;"
+
+@ 0 1 0 0504d1f24970953613a1a045c254cb55
++               Ter.textual   // "3rd"
+
+@ 0 1 0 12dda54915b58c8b0c984e6b1afec7a3
++               Ter.textual   // "ter"
+
+@ 0 1 0 01995c974e9741dc0e07ccb0079570e4
++               Ter.textual   // "2♯"
+
+@ 0 1 0 061adc2cbd86a9cb140a4eec62fb739f
++               Ter.textual   // "⌞2⌟|⌞3⌟"
+
+@ 0 1 0 04bf20f433268a170a93629761fc256b
++       "hello".size              // 5
+
+@ 0 1 0 05f269bbc6ee4889048099094e5b9313
++       val names: List[Text] = List("Hamlet")
+
+@ 0 1 0 05517cde37325f791a2a72919be8fe0a
++       val ages = Map("Hamlet" -> 30)
+
+@ 0 2 0 044185b7c8bc09a618d2d7d2fdffce77
++       ages.at("Hamlet")         // 30
++       ages.defines("Yorick")    // false
+
+@ 0 1 0 02abf72de2fd00bb0be7aff61231917b
++       Map("a" -> 1).define("b", 2)           // Map("a" -> 1, "b" -> 2)
+
+@ 0 1 0 02df009b8cf2873d1a4e4512a194500d
++       Map("a" -> 1, "b" -> 2).omit("a")   // Map("b" -> 2)
+
+@ 0 1 0 0a7c92c53206b3ff115b10a5892ac91b
++       "hello".last            // 'o'
+
+@ 0 1 0 043bf8b3cc9ae57b16682c1b008f2887
++       "hello".lead            // "hell"

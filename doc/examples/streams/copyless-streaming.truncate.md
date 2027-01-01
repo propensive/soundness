@@ -11,7 +11,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      val speech = t"Friends, Romans, countrymen, lend me your ears".in[Data]
+      val speech = "Friends, Romans, countrymen, lend me your ears".in[Data]
 
       def opening(): Data = speech.stream.memoize
 frame
@@ -20,7 +20,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      val speech = t"Friends, Romans, countrymen, lend me your ears".in[Data]
+      val speech = "Friends, Romans, countrymen, lend me your ears".in[Data]
 
       def opening(): Data = speech.stream.truncate(7).memoize
 ##

@@ -67,20 +67,20 @@ object sizedMacros:
     // are known here by symbol rather than by value.
     val ordinalLiterals: Map[Text, Int] =
       Map
-        ( "Prim".tt -> 0,
-          "Sec".tt  -> 1,
-          "Ter".tt  -> 2,
-          "Quat".tt -> 3,
-          "Quin".tt -> 4,
-          "Sen".tt  -> 5,
-          "Sept".tt -> 6 )
+        ( "Prim" -> 0,
+          "Sec"  -> 1,
+          "Ter"  -> 2,
+          "Quat" -> 3,
+          "Quin" -> 4,
+          "Sen"  -> 5,
+          "Sept" -> 6 )
 
     // The literal may be named through the umbrella's export forwarder (`soundness.Quat`) as
     // well as directly (`denominative.Quat`): a separate compiler run — larceny's, or a
     // consumer's — sees the forwarder's symbol, whose owner is the umbrella package.
     def named(symbol: Symbol): Optional[Int] =
-      symbol.owner.let(_.fullName.s).let: owner =>
-        if owner.startsWith("denominative") || owner.startsWith("soundness")
+      symbol.owner.let(_.fullName).let: owner =>
+        if Primitive.startsWith(owner, "denominative") || Primitive.startsWith(owner, "soundness")
         then ordinalLiterals.at(symbol.name)
         else Unset
     // Inlining binds an inline parameter to a proxy `val` (`Inlined`'s bindings, or a `Block`'s
@@ -99,7 +99,7 @@ object sizedMacros:
       // Inside a lambda the argument arrives before its own inline calls are expanded, as
       // `z(156)` or `Ordinal.zerary(156)`; both pass their integer through unchanged.
       def passes(function: Term): Boolean = function.symbol.lay(false): symbol =>
-        symbol.inline && (symbol.name == "z".tt || symbol.name == "zerary".tt)
+        symbol.inline && (symbol.name == "z" || symbol.name == "zerary")
 
       term match
         case Term.Inlined(inner, expansion) => literal(expansion, extend(inner))

@@ -101,7 +101,7 @@ def outcome(): Text =
           snooze(0.01*Second)
           written += 1
 
-      t"complete"
+      "complete"
 
     parent.await()
 ```
@@ -205,7 +205,7 @@ val interrupted = supervise:
     relent(expensiveComputation())
 
   task.cancel()
-  t"canceled without waiting ten seconds"
+  "canceled without waiting ten seconds"
 ```
 
 ```scala fuel
@@ -334,7 +334,7 @@ run
 ##
 supervise:
   snooze(200L)
-  Out.println(t"paused for 200 milliseconds")
+  Out.println("paused for 200 milliseconds")
 ```
 
 The three readings as a duration share a type, so exactly one of them may be imported into
@@ -362,7 +362,7 @@ var attempts = 0
 
 def fetchRemoteValue(): Optional[Text] =
   attempts += 1
-  if attempts < 3 then Unset else t"payload"
+  if attempts < 3 then Unset else "payload"
 
 val fetched = supervise:
   retry: (surrender, persevere) ?=>
@@ -531,11 +531,11 @@ submitted it:
 ```scala fuel
 run
 ##
-val lane = Lane(t"compiler")
+val lane = Lane("compiler")
 
 val names = supervise:
-  val first = lane.submit(() => Thread.currentThread.nn.getName.nn.tt)
-  val second = lane.submit(() => Thread.currentThread.nn.getName.nn.tt)
+  val first = lane.submit(() => Thread.currentThread.nn.getName.nn)
+  val second = lane.submit(() => Thread.currentThread.nn.getName.nn)
   (first.await(), second.await())
 
 lane.close()
@@ -543,7 +543,7 @@ Out.println(names(0))
 Out.println((names(0) == names(1)).inspect)
 ```
 
-A lane can be given a stack size too, as `Lane(t"compiler", 512.mib)`. Its thread is a daemon,
+A lane can be given a stack size too, as `Lane("compiler", 512.mib)`. Its thread is a daemon,
 so an open lane does not keep the program alive, and `close` ends it once the work already
 submitted is done. A lane needs a real thread, so it is not for Scala.js.
 
@@ -558,7 +558,7 @@ the `Hook` which is returned is canceled:
 typecheck
 ##
 val hook = Vm.intercept[Fault]:
-  Out.println(t"A thread died")
+  Out.println("A thread died")
 
 hook.cancel()
 ```
@@ -574,7 +574,7 @@ others from running:
 typecheck
 ##
 Vm.intercept[Shutdown]:
-  Out.println(t"Exiting")
+  Out.println("Exiting")
 ```
 
 [Environment](environment.md#the-machine) describes the other facts about the machine.

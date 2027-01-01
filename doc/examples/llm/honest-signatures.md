@@ -26,10 +26,10 @@ frame
 
       def soothsay(question: Text)(using Llm.Session): Text = llm.ask(question).text
 
-      val seer = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val seer = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def warning(): Text = seer.session:
-        soothsay(t"What should Caesar beware?")
+        soothsay("What should Caesar beware?")
 ##
 ```
 

@@ -40,7 +40,6 @@ import scala.language.experimental.pureFunctions
 import anticipation.*
 import exoskeleton.*
 import galilei.*
-import gossamer.*
 import guillotine.*
 import prepositional.*
 import rudiments.*
@@ -117,14 +116,14 @@ extends Entrypoint, Umask.Provider, Fdtable.Provider, caps.ExclusiveCapability:
   // The bytes of the argument at `index`, as the operating system gave them, where its text
   // (`arguments`) could not carry them: a name that is not valid UTF-8, say. `Unset` for an
   // argument its text carries exactly — the ordinary case — so a caller falls back to the text.
-  def rawArgument(index: Int): Optional[anticipation.Data] = raw(t"argument", index)
+  def rawArgument(index: Int): Optional[anticipation.Data] = raw("argument", index)
 
   // As `rawArgument`, for the environment entry at `index` (`NAME=value`).
-  def rawEnvironment(index: Int): Optional[anticipation.Data] = raw(t"environment", index)
+  def rawEnvironment(index: Int): Optional[anticipation.Data] = raw("environment", index)
 
   // The working directory's bytes, where its text could not carry them.
   def rawWorkingDirectory: Optional[anticipation.Data] =
-    raws.seek(_.kind == t"pwd").let(_.bytes)
+    raws.seek(_.kind == "pwd").let(_.bytes)
 
   private def raw(kind: Text, index: Int): Optional[anticipation.Data] =
     raws.seek: raw =>

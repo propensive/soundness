@@ -1,0 +1,37 @@
+jiku 2 release
+
+@ 8 1 0 10b102ee5e4686091d0fa183f8334a41
++     val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
+
+@ 0 1 0 1f98fc376d93d26407b211694cd470ef
++     labels(proxy ?=> proxy.opponent.name)    // "Hamlet"
+
+@ 8 1 0 11459718a47ea6f618f5b7020f8ca339
++     val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
+
+@ 7 1 0 19364089144447960bf7a51143444db7
++             val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
+
+@ 0 1 0 16087901fc7780a11caff7f97772c4dc
++             labels(proxy ?=> proxy.opponent.name)   // "Hamlet"
+
+@ 7 1 0 14eb899416168e8e1e399b40eedb113f
++             val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
+
+@ 7 1 0 1b50283bd7682527055d079cae4a5092
++             val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
+
+@ 0 1 0 1a4eeee82407baca06928eeea9720351
++             cells(proxy ?=> proxy.opponent.name)   // "Hamlet (6)"
+
+@ 8 1 0 1cc36380dc457f95125461057d939016
++       val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
+
+@ 0 1 0 194a622562029f0c1f041e159addef5f
++       val redacted = labels.brush(proxy ?=> { case proxy.opponent.name() => "(withheld)" })
+
+@ 8 1 0 0cf513a96ce8d84f018942a901d89466
++       val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
+
+@ 0 1 0 0e9de0781ffa769b0ba933873ba65e95
++       Duel(Person("Laertes", 25), Person("Hamlet", 30)).in[Json].show

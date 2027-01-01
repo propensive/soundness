@@ -209,7 +209,7 @@ object internal:
 
     val parameters = errors.keys.toList.map: error => Type.Applied(wrapper, nominal(error))
 
-    Type.Lambda("result".tt): arguments =>
+    Type.Lambda("result"): arguments =>
       Type.contextual(parameters.to(proscenium.List), proscenium.List.iterator(arguments).next())
 
 
@@ -267,7 +267,7 @@ object internal:
 
         val result: Option[result] = boundary[Option[result]]: label ?=>
           $ {
-              val tactics: List[Term] = within("track".tt, track).toList.map: _ =>
+              val tactics: List[Term] = within("track", track).toList.map: _ =>
                 '{Tactic.Track(label, $track.initial, foci)(using $diagnostics)}.untyped
 
               val value = applyTactics[context, result]('{$lambda(using foci)}.term, tactics)
@@ -300,7 +300,7 @@ object internal:
 
         boundary[Any]: label ?=>
           $ {
-              val tactics: List[Term] = within("validate".tt, validate).toList.map: _ =>
+              val tactics: List[Term] = within("validate", validate).toList.map: _ =>
                 '{Tactic.Track(label, $validate.initial, foci)(using $diagnostics)}.untyped
 
               applyTactics[context, Any]('{$lambda(using foci)}.term, tactics)
@@ -343,7 +343,7 @@ object internal:
   // The `apply` method of the context function which a `.protect` body is.
   private def contextMethod[context[_]: Lucid, result: Lucid](using Quotes): Symbol.Method =
     def unusable(): Nothing = halt(m"the body of `protect` is not a context function")
-    Type[context[result]].dealias.classSymbol.or(unusable()).method("apply".tt).or(unusable())
+    Type[context[result]].dealias.classSymbol.or(unusable()).method("apply").or(unusable())
 
   // The error types a `.protect` body's context function takes, one per `Tactic[…]`/`Emit[…]`
   // parameter of `context[result]`'s `apply`: the transparent forms give one parameter per handler
@@ -397,7 +397,7 @@ object internal:
 
     val function = matches.narrow[PartialFunction[Exception, Unit]]
     val errors = contextErrors[context, result]
-    checkCoverage("handle".tt, mapping(matches, Type[Exception]), errors)
+    checkCoverage("handle", mapping(matches, Type[Exception]), errors)
 
     val emits: List[Term] = errors.map: error =>
       error.absolve match
@@ -418,7 +418,7 @@ object internal:
     val function = matches.narrow[PartialFunction[Exception, Any]]
     val cases = mapping(matches, Type[Exception])
     val errors = contextErrors[context, result]
-    checkCoverage("mitigate".tt, cases, errors)
+    checkCoverage("mitigate", cases, errors)
 
     // Each context parameter's tactic is the outer tactic for what its cases map *to*: the
     // transparent form pairs each parameter with its own case; the typed form's single
@@ -458,7 +458,7 @@ object internal:
 
               val function = matches.narrow[PartialFunction[Exception, Any]]
               val errors = contextErrors[context, result]
-              checkCoverage("recover".tt, mapping(matches, Type[Exception]), errors)
+              checkCoverage("recover", mapping(matches, Type[Exception]), errors)
 
               val tactics: List[Term] = errors.map: _ =>
                 ' {
@@ -487,7 +487,7 @@ object internal:
       halt(24, 4, m"argument to `accrue` should be a partial function implemented as match cases")
 
     val errors = contextErrors[context, result]
-    checkCoverage("accrue".tt, mapping(matches, Type[Exception]), errors)
+    checkCoverage("accrue", mapping(matches, Type[Exception]), errors)
 
     ' {
         val acc: Accrual.AccrueTactic[Hazard, accrual] =

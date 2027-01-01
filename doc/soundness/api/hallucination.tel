@@ -374,7 +374,7 @@ entry .Rasterizable   a raster image format and its codec: name, media type, dec
       import soundness.*
 
       val format: Rasterizable = Png()
-      format.name        // t"PNG"
+      format.name        // "PNG"
       format.mediaType   // media"image/png"
       format.alpha       // true
       ```
@@ -428,7 +428,7 @@ entry .Descriptor   the runtime mirror of a pixel layout: each channel's label a
       val descriptor: Descriptor = Descriptor.of[Rgba]
       descriptor.totalBits    // 32
       descriptor.hasAlpha     // true
-      descriptor.locate(t"blue")   // (8, 8): shifted eight bits, eight bits deep
+      descriptor.locate("blue")   // (8, 8): shifted eight bits, eight bits deep
       ```
 
       `Descriptor` is not exported to the `soundness` umbrella, because embarcadero's OCI
@@ -453,7 +453,7 @@ entry .Descriptor   the runtime mirror of a pixel layout: each channel's label a
       The smallest of a byte, a short, an int and a long which holds `#totalBits`; a raster
       of this layout is a flat array of that primitive.
   entry #locate   the shift and depth of a labeled channel, or `Unset` if the layout lacks it
-      `locate(t"green")` on `Rgba` is `(16, 8)`: the channel starts sixteen bits up from the
+      `locate("green")` on `Rgba` is `(16, 8)`: the channel starts sixteen bits up from the
       least significant bit and is eight bits wide, so `(word >>> 16) & 0xff` is its value.
   entry #has   whether the layout has a channel with the given label
   entry #hasAlpha   whether the layout has an `alpha` channel

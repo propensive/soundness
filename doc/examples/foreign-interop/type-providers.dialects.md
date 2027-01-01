@@ -13,7 +13,7 @@ alternative TypeScript
         Interface[Typescript](cp"/xenophile/definitions.ts")
 
       val play: Foreign of "Play" from Typescript = Foreign["Play", Typescript]
-      val greeting: Foreign of "string" from Typescript = play.greet(t"Viola")
+      val greeting: Foreign of "string" from Typescript = play.greet("Viola")
 alternative A C header
   highlight Native  int abs(int n);
   code
@@ -29,7 +29,7 @@ alternative WIT
         Interface[Wit](cp"/xenophile/api.wit")
 
       val api: Foreign of "api" from Wit = Foreign["api", Wit]
-      val greeting: Foreign of "string" from Wit = api.greet(t"Viola")
+      val greeting: Foreign of "string" from Wit = api.greet("Viola")
 ##
 ```
 

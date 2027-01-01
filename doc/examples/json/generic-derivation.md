@@ -12,7 +12,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val feste = t"""{"name": "Feste", "age": 30}""".read[Json].as[Player]
+      val feste = """{"name": "Feste", "age": 30}""".read[Json].as[Player]
 frame
   label A third field, which may be absent
   highlight Optional[Text]
@@ -21,7 +21,7 @@ frame
 
       case class Player(name: Text, age: Int, patron: Optional[Text])
 
-      val feste = t"""{"name": "Feste", "age": 30}""".read[Json].as[Player]
+      val feste = """{"name": "Feste", "age": 30}""".read[Json].as[Player]
 ##
 ```
 

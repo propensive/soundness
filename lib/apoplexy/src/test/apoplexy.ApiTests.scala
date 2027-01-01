@@ -89,8 +89,8 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
     val api = Api(cp"/openapi/local/petstore.json")
 
-    val petJson  = t"""{"id": 42, "name": "Graymalkin", "tag": "cat"}"""
-    val petsJson = t"""[{"id": 1, "name": "Tray"}, {"id": 2, "name": "Blanch"}]"""
+    val petJson  = """{"id": 42, "name": "Graymalkin", "tag": "cat"}"""
+    val petsJson = """[{"id": 1, "name": "Tray"}, {"id": 2, "name": "Blanch"}]"""
 
     def ok(body: Text): Http.Response =
       Http.Response(Http.Ok, contentType = media"application/json")(body)
@@ -99,65 +99,65 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       test(m"a literal segment refines Locus"):
         val pets: Api at "/pets" = api.pets
         pets.request.path
-      . assert(_ == t"/pets")
+      . assert(_ == "/pets")
 
       test(m"a positional arg fills the following path template"):
         val one: Api at "/pets/{petId}" = api.pets(42)
         one.request.substitutions
-      . assert(_ == Map(t"petId" -> t"42"))
+      . assert(_ == Map("petId" -> "42"))
 
       test(m"nested templated navigation"):
         val photos: Api at "/pets/{petId}/photos" = api.pets(42).photos
         photos.request.path
-      . assert(_ == t"/pets/{petId}/photos")
+      . assert(_ == "/pets/{petId}/photos")
 
     suite(m"the apply shortcut invokes the sole non-DELETE method"):
       test(m"GET sole method with query params (the user's example shape)"):
         api.pets(42).photos(width = 10, height = 20).request
       . assert: request =>
-          request.method == Http.Get && request.path == t"/pets/{petId}/photos"
-          && request.substitutions == Map(t"petId" -> t"42")
-          && request.query.values == List(t"width" -> t"10", t"height" -> t"20")
+          request.method == Http.Get && request.path == "/pets/{petId}/photos"
+          && request.substitutions == Map("petId" -> "42")
+          && request.query.values == List("width" -> "10", "height" -> "20")
 
       test(m"POST sole method with a positional body"):
-        api.login(Credentials(t"hamlet", t"pw")).request
+        api.login(Credentials("hamlet", "pw")).request
 
       . assert: request =>
-          request.method == Http.Post && request.path == t"/login"
+          request.method == Http.Post && request.path == "/login"
           && request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"PUT sole method with a positional body (verb omitted)"):
-        api.profile(NewPet(t"Crab")).request
+        api.profile(NewPet("Crab")).request
 
       . assert: request =>
-          request.method == Http.Put && request.path == t"/profile" &&
+          request.method == Http.Put && request.path == "/profile" &&
             request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"the verb is still explicitly usable on a sole-method endpoint"):
-        api.profile.put(NewPet(t"Crab")).request.method
+        api.profile.put(NewPet("Crab")).request.method
       . assert(_ == Http.Put)
 
       test(m"an optional query parameter may be omitted"):
         api.pets(42).photos(width = 10).request.query.values
-      . assert(_ == List(t"width" -> t"10"))
+      . assert(_ == List("width" -> "10"))
 
     suite(m"explicit terminals for multi-method endpoints"):
       test(m"GET /pets via explicit .get with a query parameter"):
         api.pets.get(limit = 10).request
       . assert: request =>
-          request.method == Http.Get && request.query.values == List(t"limit" -> t"10")
+          request.method == Http.Get && request.query.values == List("limit" -> "10")
 
       test(m"POST /pets via explicit .post with a body"):
-        api.pets.post(NewPet(t"Graymalkin", tag = t"cat")).request
+        api.pets.post(NewPet("Graymalkin", tag = "cat")).request
       . assert: request =>
           request.method == Http.Post && request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"GET /pets/{petId} via explicit .get with no arguments"):
         api.pets(42).get.request
-      . assert(request => request.method == Http.Get && request.path == t"/pets/{petId}")
+      . assert(request => request.method == Http.Get && request.path == "/pets/{petId}")
 
       test(m"PUT /pets/{petId} via explicit .put with a body"):
-        api.pets(42).put(NewPet(t"Crab")).request.method
+        api.pets(42).put(NewPet("Crab")).request.method
       . assert(_ == Http.Put)
 
     suite(m"delete is always explicit"):
@@ -166,10 +166,10 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       . assert(_ == Http.Delete)
 
       test(m"a DELETE-only endpoint with a path parameter"):
-        api.sessions(t"abc").delete.request
+        api.sessions("abc").delete.request
 
       . assert: request =>
-          request.method == Http.Delete && request.substitutions == Map(t"token" -> t"abc")
+          request.method == Http.Delete && request.substitutions == Map("token" -> "abc")
 
       test(m"a DELETE-only endpoint reached by a bare segment"):
         api.logout.delete.request.method
@@ -185,7 +185,7 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       . assert(_ == false)
 
       test(m"a path parameter of the wrong type is rejected"):
-        demilitarize(api.pets(t"notAnInt")).nil
+        demilitarize(api.pets("notAnInt")).nil
       . assert(_ == false)
 
       test(m"the apply shortcut is rejected on a multi-method endpoint"):
@@ -197,7 +197,7 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       . assert(_ == false)
 
       test(m"a query parameter of the wrong type is rejected"):
-        demilitarize(api.pets(42).photos(width = t"big")).nil
+        demilitarize(api.pets(42).photos(width = "big")).nil
       . assert(_ == false)
 
       test(m"omitting a required query parameter is rejected"):
@@ -208,17 +208,17 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       test(m".call[Pet]() decodes a single pet"):
         given Http.Backend = Recorder(() => ok(petJson))
         api.pets(42).get.call[Pet]()
-      . assert(_ == Pet(42, t"Graymalkin", t"cat"))
+      . assert(_ == Pet(42, "Graymalkin", "cat"))
 
       test(m".call[List[Pet]]() decodes a list of pets"):
         given Http.Backend = Recorder(() => ok(petsJson))
         api.pets.get(limit = 10).call[List[Pet]]()
-      . assert(_ == List(Pet(1, t"Tray"), Pet(2, t"Blanch")))
+      . assert(_ == List(Pet(1, "Tray"), Pet(2, "Blanch")))
 
       test(m".call[Json]() returns the raw body"):
         given Http.Backend = Recorder(() => ok(petJson))
         api.pets(42).get.call[Json]()
-      . assert(_.as[Pet] == Pet(42, t"Graymalkin", t"cat"))
+      . assert(_.as[Pet] == Pet(42, "Graymalkin", "cat"))
 
       test(m".call[Http.Response]() returns the raw response"):
         given Http.Backend = Recorder(() => ok(petJson))
@@ -227,7 +227,7 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
       test(m".call[Unit]() on a DELETE checks success and discards the body"):
         given Http.Backend = Recorder(() => Http.Response(Http.NoContent)())
-        api.sessions(t"abc").delete.call[Unit]()
+        api.sessions("abc").delete.call[Unit]()
       . assert(_ == ())
 
       test(m"a bare .call() defaults to Unit"):
@@ -242,17 +242,17 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
         given Http.Backend = recorder
         api.pets(42).get.call[Pet]()
         (recorder.lastUrl, recorder.lastMethod)
-      . assert(_ == (t"https://api.example.com/v1/pets/42", Http.Get))
+      . assert(_ == ("https://api.example.com/v1/pets/42", Http.Get))
 
       test(m"a POST sends its body"):
         val recorder = Recorder(() => ok(petJson))
         given Http.Backend = recorder
-        api.pets.post(NewPet(t"Graymalkin", tag = t"cat")).call[Pet]()
+        api.pets.post(NewPet("Graymalkin", tag = "cat")).call[Pet]()
         (recorder.lastMethod, recorder.lastBody.present)
       . assert(_ == (Http.Post, true))
 
       test(m"a status the spec does not declare raises Api.Violation"):
-        given Http.Backend = Recorder(() => Http.Response(Http.NotFound)(t"gone"))
+        given Http.Backend = Recorder(() => Http.Response(Http.NotFound)("gone"))
         capture[Api.Violation](api.pets(42).get.call[Pet]()).status
       . assert(_ == Http.NotFound)
 
@@ -265,52 +265,52 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
     // The refstore spec requires `queryKey` (an API key in the query) for every operation but
     // `GET /items`, and `cookieKey` for `/items/{itemId}/notes`
-    given queryKey: ("queryKey" is Credential to Text) = Credential(t"q-1")
-    given cookieKey: ("cookieKey" is Credential to Text) = Credential(t"s-1")
+    given queryKey: ("queryKey" is Credential to Text) = Credential("q-1")
+    given cookieKey: ("cookieKey" is Credential to Text) = Credential("s-1")
 
     suite(m"references, path-level parameters, headers and servers"):
       val refs = Api(cp"/openapi/local/refstore.json", base = url"https://ref.example.com")
-      val itemJson = t"""{"id": 7, "name": "spoon"}"""
+      val itemJson = """{"id": 7, "name": "spoon"}"""
 
       test(m"a relative server URL, with its variable at its default, extends the base"):
         refs.request.base.show
-      . assert(_ == t"https://ref.example.com/v2")
+      . assert(_ == "https://ref.example.com/v2")
 
       test(m"a path-level int64 parameter accepts a Long"):
         refs.items(7L).request.substitutions
-      . assert(_ == Map(t"itemId" -> t"7"))
+      . assert(_ == Map("itemId" -> "7"))
 
       test(m"a path-level int64 parameter accepts an Int"):
         refs.items(7).request.substitutions
-      . assert(_ == Map(t"itemId" -> t"7"))
+      . assert(_ == Map("itemId" -> "7"))
 
       test(m"a referenced query parameter is recognised"):
-        refs.items.get(limit = 5, `X-Request-Id` = t"r1").request.query.values
-      . assert(_ == List(t"limit" -> t"5"))
+        refs.items.get(limit = 5, `X-Request-Id` = "r1").request.query.values
+      . assert(_ == List("limit" -> "5"))
 
       test(m"a path-level header parameter is sent as a header"):
-        refs.items.get(`X-Request-Id` = t"r1").request.headers
-      . assert(_ == List(Http.Header(t"X-Request-Id", t"r1")))
+        refs.items.get(`X-Request-Id` = "r1").request.headers
+      . assert(_ == List(Http.Header("X-Request-Id", "r1")))
 
       test(m"omitting a required header parameter is rejected"):
         demilitarize(refs.items.get(limit = 5)).nil
       . assert(_ == false)
 
       test(m"HEAD is a verb"):
-        refs.items.head(`X-Request-Id` = t"r1").request.method
+        refs.items.head(`X-Request-Id` = "r1").request.method
       . assert(_ == Http.Head)
 
       test(m"a referenced response schema types the call"):
         given Http.Backend = Recorder(() => ok(itemJson))
         refs.items(7).get.call[Item]()
-      . assert(_ == Item(7L, t"spoon"))
+      . assert(_ == Item(7L, "spoon"))
 
       test(m"a referenced request body is accepted, and 201 is preferred to 202"):
         val recorder = Recorder(() => Http.Response(Http.Created, contentType = media"application/json")(itemJson))
         given Http.Backend = recorder
-        refs.items.post(NewItem(t"spoon"), `X-Request-Id` = t"r1").call[Item]()
-        recorder.lastHeaders.filter(_.key.lower == t"x-request-id").map(_.value)
-      . assert(_ == List(t"r1"))
+        refs.items.post(NewItem("spoon"), `X-Request-Id` = "r1").call[Item]()
+        recorder.lastHeaders.filter(_.key.lower == "x-request-id").map(_.value)
+      . assert(_ == List("r1"))
 
       test(m"a type that does not conform to a referenced schema is rejected"):
         demilitarize:
@@ -321,9 +321,9 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
     suite(m"media types construe their carriers"):
       val refs = Api(cp"/openapi/local/refstore.json", base = url"https://ref.example.com")
-      val itemJson = t"""{"id": 7, "name": "spoon"}"""
+      val itemJson = """{"id": 7, "name": "spoon"}"""
 
-      val problemJson = t"""{"message": "no spoon"}"""
+      val problemJson = """{"message": "no spoon"}"""
 
       def problem(status: Http.Status): Http.Response =
         Http.Response(status, contentType = media"application/json")(problemJson)
@@ -333,16 +333,16 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
         refs.items(7).get.attempt[Item]() match
           case Attempt.Failure(Api.NotFound(problem)) => problem.message
-          case _                                      => t"?"
-      . assert(_ == t"no spoon")
+          case _                                      => "?"
+      . assert(_ == "no spoon")
 
       test(m"a status the default response covers raises Api.OtherError with the status"):
         given Http.Backend = Recorder(() => problem(Http.InternalServerError))
 
         refs.items(7).get.attempt[Item]() match
           case Attempt.Failure(Api.OtherError(status, problem)) => (status, problem.message)
-          case _                                                => (Http.Ok, t"?")
-      . assert(_ == (Http.InternalServerError, t"no spoon"))
+          case _                                                => (Http.Ok, "?")
+      . assert(_ == (Http.InternalServerError, "no spoon"))
 
       test(m"the declared errors are matched exhaustively as a union"):
         given Http.Backend = Recorder(() => problem(Http.NotFound))
@@ -351,10 +351,10 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
         outcome.recover:
           case Api.NotFound(problem)      => Item(0L, problem.message)
           case Api.OtherError(_, problem) => Item(1L, problem.message)
-      . assert(_ == Item(0L, t"no spoon"))
+      . assert(_ == Item(0L, "no spoon"))
 
       test(m"an operation declaring no errors raises only Api.Violation"):
-        given Http.Backend = Recorder(() => Http.Response(Http.Conflict)(t"busy"))
+        given Http.Backend = Recorder(() => Http.Response(Http.Conflict)("busy"))
         capture[Api.Violation](refs.items(7).label.get.call()).status
       . assert(_ == Http.Conflict)
 
@@ -363,29 +363,29 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
           given Http.Backend = Recorder(() => problem(Http.NotFound))
 
           refs.items(7).get.attempt[Item]() match
-            case Attempt.Failure(Api.Conflict(problem)) => t"?"
-            case _                                      => t"?"
+            case Attempt.Failure(Api.Conflict(problem)) => "?"
+            case _                                      => "?"
         . nil
       . assert(_ == false)
 
       test(m"a path substitution is percent-encoded"):
-        val recorder = Recorder(() => Http.Response(Http.Ok, contentType = media"text/plain")(t"x"))
+        val recorder = Recorder(() => Http.Response(Http.Ok, contentType = media"text/plain")("x"))
         given Http.Backend = recorder
         refs.items(7).label.get.call()
         recorder.lastUrl
-      . assert(_ == t"https://ref.example.com/v2/items/7/label?token=q-1")
+      . assert(_ == "https://ref.example.com/v2/items/7/label?token=q-1")
 
       test(m"a bare call() on a JSON endpoint yields the Json"):
         given Http.Backend = Recorder(() => ok(itemJson))
         refs.items(7).get.call().as[Item]
-      . assert(_ == Item(7L, t"spoon"))
+      . assert(_ == Item(7L, "spoon"))
 
       test(m"a text/plain response is construed as Text"):
-        val recorder = Recorder(() => Http.Response(Http.Ok, contentType = media"text/plain")(t"Spoon"))
+        val recorder = Recorder(() => Http.Response(Http.Ok, contentType = media"text/plain")("Spoon"))
         given Http.Backend = recorder
         val label: Text = refs.items(7).label.get.call()
-        (label, recorder.lastHeaders.filter(_.key == t"accept").map(_.value))
-      . assert(_ == (t"Spoon", List(t"text/plain")))
+        (label, recorder.lastHeaders.filter(_.key == "accept").map(_.value))
+      . assert(_ == ("Spoon", List("text/plain")))
 
       test(m"an image/png response is construed as a Raster in Png"):
         val png = cp"/openapi/local/pixel.png".read[Data]
@@ -395,28 +395,28 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       . assert(_ == 1)
 
       test(m"a response nothing construes is the raw Http.Response"):
-        given Http.Backend = Recorder(() => Http.Response(Http.Ok)(t"a: 1"))
+        given Http.Backend = Recorder(() => Http.Response(Http.Ok)("a: 1"))
         val raw: Http.Response = refs.items(7).notes.get.call()
         raw.status
       . assert(_ == Http.Ok)
 
       test(m"a form-encoded request body takes a Query"):
-        val recorder = Recorder(() => ok(t"[]"))
+        val recorder = Recorder(() => ok("[]"))
         given Http.Backend = recorder
-        refs.lookup(Query(List(t"q" -> t"spoon"))).call[List[Item]]()
-        (recorder.lastHeaders.filter(_.key == t"content-type").map(_.value), recorder.lastBody.present)
-      . assert(_ == (List(t"application/x-www-form-urlencoded"), true))
+        refs.lookup(Query(List("q" -> "spoon"))).call[List[Item]]()
+        (recorder.lastHeaders.filter(_.key == "content-type").map(_.value), recorder.lastBody.present)
+      . assert(_ == (List("application/x-www-form-urlencoded"), true))
 
       test(m"record() reads a JSON object response as a schema-typed record"):
         given Http.Backend = Recorder(() => ok(petJson))
         val pet = api.pets(42).get.record()
         (pet.id, pet.name, pet.tag)
-      . assert(_ == (42, t"Graymalkin", t"cat"))
+      . assert(_ == (42, "Graymalkin", "cat"))
 
       test(m"record() reads an array response as a list of records"):
         given Http.Backend = Recorder(() => ok(petsJson))
         api.pets.get(limit = 10).record().map(_.name)
-      . assert(_ == List(t"Tray", t"Blanch"))
+      . assert(_ == List("Tray", "Blanch"))
 
       test(m"record() reads an int64 property as a Long"):
         given Http.Backend = Recorder(() => ok(itemJson))
@@ -427,11 +427,11 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       test(m"tuple() reads the response as a named tuple"):
         given Http.Backend = Recorder(() => ok(petJson))
         api.pets(42).get.tuple().name
-      . assert(_ == t"Graymalkin")
+      . assert(_ == "Graymalkin")
 
       test(m"record() is refused for a response that is not JSON"):
         demilitarize:
-          given Http.Backend = Recorder(() => Http.Response(Http.Ok)(t"Spoon"))
+          given Http.Backend = Recorder(() => Http.Response(Http.Ok)("Spoon"))
           refs.items(7).label.get.record()
         . nil
       . assert(_ == false)
@@ -441,18 +441,18 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
       test(m"an API key in the query is sent as a query parameter"):
         refs.items(7).get.request.query.values
-      . assert(_ == List(t"token" -> t"q-1"))
+      . assert(_ == List("token" -> "q-1"))
 
       test(m"an operation whose security is empty needs no credential"):
-        refs.items.get(`X-Request-Id` = t"r1").request.query.values
+        refs.items.get(`X-Request-Id` = "r1").request.query.values
       . assert(_ == List())
 
       test(m"an API key in a cookie is sent in the cookie header"):
-        val recorder = Recorder(() => Http.Response(Http.Ok)(t"a: 1"))
+        val recorder = Recorder(() => Http.Response(Http.Ok)("a: 1"))
         given Http.Backend = recorder
         refs.items(7).notes.get.call()
-        recorder.lastHeaders.filter(_.key == t"cookie").map(_.value)
-      . assert(_ == List(t"session=s-1"))
+        recorder.lastHeaders.filter(_.key == "cookie").map(_.value)
+      . assert(_ == List("session=s-1"))
 
     suite(m"construables"):
       test(m"a JSON endpoint cannot be read as a Raster"):
@@ -464,7 +464,7 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
     suite(m"the spec decides the wire format (Api over Json / over Xml)"):
       val xmlApi = Api(cp"/openapi/local/xmlstore.json")
-      val noteXml = t"<Note><id>1</id><text>hello</text></Note>"
+      val noteXml = "<Note><id>1</id><text>hello</text></Note>"
 
       def okXml(body: Text): Http.Response =
         Http.Response(Http.Ok, contentType = media"application/xml")(body)
@@ -472,12 +472,12 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       test(m"a uniform JSON spec is tracked as `Api over Json`"):
         val typed: Api over Json = api
         typed.request.path
-      . assert(_ == t"/")
+      . assert(_ == "/")
 
       test(m"a uniform XML spec is tracked as `Api over Xml`"):
         val typed: Api over Xml = xmlApi
         typed.request.path
-      . assert(_ == t"/")
+      . assert(_ == "/")
 
       test(m"an XML endpoint's response is `Api.Response over Xml`"):
         given Http.Backend = Recorder(() => okXml(noteXml))
@@ -488,17 +488,17 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       test(m".call[Note]() decodes an XML response body"):
         given Http.Backend = Recorder(() => okXml(noteXml))
         xmlApi.notes(1).get.call[Note]()
-      . assert(_ == Note(1, t"hello"))
+      . assert(_ == Note(1, "hello"))
 
       test(m"an XML GET sends `Accept: application/xml`"):
         val recorder = Recorder(() => okXml(noteXml))
         given Http.Backend = recorder
         xmlApi.notes(1).get.call[Note]()
-        recorder.lastHeaders.filter(_.key == t"accept").map(_.value)
-      . assert(_ == List(t"application/xml"))
+        recorder.lastHeaders.filter(_.key == "accept").map(_.value)
+      . assert(_ == List("application/xml"))
 
       test(m"the request body is encoded as XML"):
-        xmlApi.notes.post(NewNote(t"hi")).request.body match
+        xmlApi.notes.post(NewNote("hi")).request.body match
           case Api.Body.Content(media, _) => media == media"application/xml"
           case _                          => false
       . assert(_ == true)
@@ -506,6 +506,6 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
       test(m"an XML POST sends an XML body and content-type"):
         val recorder = Recorder(() => Http.Response(Http.Created, contentType = media"application/xml")(noteXml))
         given Http.Backend = recorder
-        xmlApi.notes.post(NewNote(t"hi")).call[Note]()
-        (recorder.lastHeaders.filter(_.key == t"content-type").map(_.value), recorder.lastBody.present)
-      . assert(_ == (List(t"application/xml"), true))
+        xmlApi.notes.post(NewNote("hi")).call[Note]()
+        (recorder.lastHeaders.filter(_.key == "content-type").map(_.value), recorder.lastBody.present)
+      . assert(_ == (List("application/xml"), true))

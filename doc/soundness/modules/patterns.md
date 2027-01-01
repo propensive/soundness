@@ -47,9 +47,9 @@ expression matches the whole text exactly:
 ```scala fuel
 run
 ##
-t"hello world" match
-  case r"hello world" => Out.println(t"matched")
-  case _              => Out.println(t"no match")
+"hello world" match
+  case r"hello world" => Out.println("matched")
+  case _              => Out.println("no match")
 ```
 
 The pattern must match all of the text, not just a part of it:
@@ -57,9 +57,9 @@ The pattern must match all of the text, not just a part of it:
 ```scala fuel
 run
 ##
-t"hello world!" match
-  case r"hello world" => Out.println(t"matched")
-  case _              => Out.println(t"no match")
+"hello world!" match
+  case r"hello world" => Out.println("matched")
+  case _              => Out.println("no match")
 ```
 
 Sometimes one pattern is expected to match, and no fallback makes sense. `absolve` states that
@@ -69,8 +69,8 @@ match is a thrown error:
 ```scala fuel
 run
 ##
-t"hello world".absolve match
-  case r"hello world" => Out.println(t"matched")
+"hello world".absolve match
+  case r"hello world" => Out.println("matched")
 ```
 
 ### Capturing
@@ -82,19 +82,19 @@ several variables:
 frame
   label A literal pattern, matched or not
   code
-      t"hello world" match
+      "hello world" match
         case r"hello world" => true
         case _              => false
 frame
   label One group, bound to `first`
   code
-      t"hello world" match
+      "hello world" match
         case r"$first(hello) world" => first
-        case _                      => t""
+        case _                      => ""
 frame
   label Two groups, bound to `first` and `second`
   code
-      t"hello world" match
+      "hello world" match
         case r"$first(hello) $second(world)" => List(first, second)
         case _                               => Nil
 ##
@@ -105,9 +105,9 @@ Each bound name is a `Text`:
 ```scala fuel
 run
 ##
-t"hello world" match
+"hello world" match
   case r"$first(hello) $second(world)" => Out.println(t"$second, $first")
-  case _                               => Out.println(t"no match")
+  case _                               => Out.println("no match")
 ```
 
 Groups nest:
@@ -115,9 +115,9 @@ Groups nest:
 ```scala fuel
 run
 ##
-t"hello world" match
+"hello world" match
   case r"(($first(hello)) world)" => Out.println(first)
-  case _                          => Out.println(t"no match")
+  case _                          => Out.println("no match")
 ```
 
 A group without a `$name` is matched but not bound. A pattern can therefore require structure
@@ -126,9 +126,9 @@ which it does not capture:
 ```scala fuel
 run
 ##
-t"hello world" match
+"hello world" match
   case r"(hello) $second(world)" => Out.println(second)
-  case _                         => Out.println(t"no match")
+  case _                         => Out.println("no match")
 ```
 
 ### Characters and quantifiers
@@ -138,9 +138,9 @@ A character class binds a single `Char`, not a `Text`:
 ```scala fuel
 run
 ##
-t"hello" match
+"hello" match
   case r"h$vowel[aeiou]llo" => Out.println(vowel.inspect)
-  case _                    => Out.println(t"no match")
+  case _                    => Out.println("no match")
 ```
 
 The usual shorthands are available: `\d` for a digit, `\w` for a word character, `\s` for
@@ -149,9 +149,9 @@ whitespace and `.` for any character. Each binds a `Char`:
 ```scala fuel
 run
 ##
-t"act5scene" match
+"act5scene" match
   case r"act$digit\dscene" => Out.println(digit.inspect)
-  case _                   => Out.println(t"no match")
+  case _                   => Out.println("no match")
 ```
 
 A quantifier changes the shape of the binding, and its type changes to suit. One or more (`+`)
@@ -160,9 +160,9 @@ and zero or more (`*`) bind a `List`:
 ```scala fuel
 run
 ##
-t"act123scene" match
+"act123scene" match
   case r"act$digits\d+scene" => Out.println(digits.inspect)
-  case _                     => Out.println(t"no match")
+  case _                     => Out.println("no match")
 ```
 
 The list is empty when the element matches nothing:
@@ -170,9 +170,9 @@ The list is empty when the element matches nothing:
 ```scala fuel
 run
 ##
-t"actscene" match
+"actscene" match
   case r"act$digits\d*scene" => Out.println(digits.inspect)
-  case _                     => Out.println(t"no match")
+  case _                     => Out.println("no match")
 ```
 
 An optional element (`?`) binds an `Optional`, which is `Unset` when the element is absent:
@@ -186,8 +186,8 @@ def digit(text: Text): Optional[Char] = text match
 ```scala fuel
 run
 ##
-Out.println(digit(t"act5scene").inspect)
-Out.println(digit(t"actscene").inspect)
+Out.println(digit("act5scene").inspect)
+Out.println(digit("actscene").inspect)
 ```
 
 A bounded repetition follows the same rule, and binds a `List`:
@@ -195,9 +195,9 @@ A bounded repetition follows the same rule, and binds a `List`:
 ```scala fuel
 run
 ##
-t"act!?#scene" match
+"act!?#scene" match
   case r"act$chars.{2,4}scene" => Out.println(chars.inspect)
-  case _                       => Out.println(t"no match")
+  case _                       => Out.println("no match")
 ```
 
 The type of a binding is read directly from the pattern. The way a capture is written and the
@@ -221,7 +221,7 @@ code asserts will succeed. This takes several captures out of one expression at 
 
 ```scala
 val r"$prefix([a-z0-9._%+-]+)@$domain([a-z0-9.-]+)\.$tld([a-z]{2,6})" =
-  t"test@example.com": @unchecked
+  "test@example.com": @unchecked
 ```
 
 ```scala fuel
@@ -261,14 +261,14 @@ literally. APIs typed with strings leave that distinction to their documentation
 Substitution in [text](text.md) is overloaded on exactly this basis:
 
 ```scala
-val spaced = t"too   many    spaces"
+val spaced = "too   many    spaces"
 ```
 
 ```scala fuel
 run
 ##
-Out.println(spaced.sub(r"\s+", t" "))
-Out.println(spaced.sub(t"\\s+", t" "))
+Out.println(spaced.sub(r"\s+", " "))
+Out.println(spaced.sub("\\s+", " "))
 ```
 
 The first call collapses each run of whitespace. The second looks for three literal characters,
@@ -296,20 +296,20 @@ bracket is caught at [compiletime]:
 compile
 errors show
 ##
-t"" match { case r"hello(world" => () }
+"" match { case r"hello(world" => () }
 ```
 
 So is an interpolated variable which does not stand in front of a group to capture:
 
 ```scala
-val space = t" "
+val space = " "
 ```
 
 ```scala fuel
 compile
 errors show
 ##
-t"" match { case r"hello${space}world" => () }
+"" match { case r"hello${space}world" => () }
 ```
 
 The same parser is available at runtime, for a pattern built from dynamic text. It raises a
@@ -320,7 +320,7 @@ run
 errors show
 ##
 import strategies.throwUnsafely
-Regex(t"hello(world")
+Regex("hello(world")
 ```
 
 These are the reasons. A capture inside a repeating group could not bind a fixed set of
@@ -368,9 +368,9 @@ run
 locally:
   import regexBackends.re2
 
-  t"hello world" match
+  "hello world" match
     case r"hello $name(.*)" => Out.println(name)
-    case _                  => Out.println(t"no match")
+    case _                  => Out.println("no match")
 ```
 
 A literal pattern which uses a construct the engine does not support is rejected as the code
@@ -398,9 +398,9 @@ A `$name` captures one segment of a path:
 ```scala fuel
 run
 ##
-t"/home/work/docs" match
+"/home/work/docs" match
   case g"/$home/work/docs" => Out.println(home)
-  case _                   => Out.println(t"no match")
+  case _                   => Out.println("no match")
 ```
 
 `*` stands for one segment, and `**` for any number:
@@ -408,17 +408,17 @@ t"/home/work/docs" match
 ```scala fuel
 run
 ##
-t"/home/work/docs" match
+"/home/work/docs" match
   case g"/$home/*/docs" => Out.println(home)
-  case _                => Out.println(t"no match")
+  case _                => Out.println("no match")
 ```
 
 ```scala fuel
 run
 ##
-t"/home/work/docs" match
+"/home/work/docs" match
   case g"/$home/**" => Out.println(home)
-  case _            => Out.println(t"no match")
+  case _            => Out.println("no match")
 ```
 
 Several segments are captured at once:
@@ -426,9 +426,9 @@ Several segments are captured at once:
 ```scala fuel
 run
 ##
-t"/home/work/docs" match
+"/home/work/docs" match
   case g"/$home/$work/docs" => Out.println(t"$home and $work")
-  case _                    => Out.println(t"no match")
+  case _                    => Out.println("no match")
 ```
 
 The translation of a glob to a regular expression can be seen directly. The wildcards become
@@ -437,8 +437,8 @@ their equivalents, and character ranges carry across, with `!` meaning negation:
 ```scala fuel
 run
 ##
-Out.println(Glob.parse(t"hello*world").regex)
-Out.println(Glob.parse(t"hello[!a-z]world").regex)
+Out.println(Glob.parse("hello*world").regex)
+Out.println(Glob.parse("hello[!a-z]world").regex)
 ```
 
 ### Related

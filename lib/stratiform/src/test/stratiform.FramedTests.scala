@@ -55,34 +55,34 @@ object FramedTests extends Suite("tel-framed", m"Stratiform framed duplex tests"
       val client = near.framed[Reply, Request]
       val server = far.framed[Request, Reply]
 
-      client.send(Request(1, t"hello"))
+      client.send(Request(1, "hello"))
       val request = receive(server.messages)
       server.send(Reply(request.id, request.text.length))
       (request, receive(client.messages))
-    . assert(_ == (Request(1, t"hello"), Reply(1, 5)))
+    . assert(_ == (Request(1, "hello"), Reply(1, 5)))
 
     test(m"messages sent before any is read arrive in order"):
       val (near, far) = Duplex.pair()
       val client = near.framed[Reply, Request]
       val server = far.framed[Request, Reply]
 
-      client.send(Request(1, t"one"))
-      client.send(Request(2, t"two"))
-      client.send(Request(3, t"three"))
+      client.send(Request(1, "one"))
+      client.send(Request(2, "two"))
+      client.send(Request(3, "three"))
       client.close()
 
       server.messages.to[List]
-    . assert(_ == List(Request(1, t"one"), Request(2, t"two"), Request(3, t"three")))
+    . assert(_ == List(Request(1, "one"), Request(2, "two"), Request(3, "three")))
 
     test(m"a symmetric protocol frames the same type both ways"):
       val (near, far) = Duplex.pair()
       val left = near.framed[Request, Request]
       val right = far.framed[Request, Request]
 
-      left.send(Request(1, t"ping"))
-      right.send(receive(right.messages).copy(text = t"pong"))
+      left.send(Request(1, "ping"))
+      right.send(receive(right.messages).copy(text = "pong"))
       receive(left.messages)
-    . assert(_ == Request(1, t"pong"))
+    . assert(_ == Request(1, "pong"))
 
     test(m"a truncated record raises a framing error"):
       val (near, far) = Duplex.pair()
@@ -105,8 +105,8 @@ object FramedTests extends Suite("tel-framed", m"Stratiform framed duplex tests"
 
       try
         receive(server.messages)
-        t"decoded"
+        "decoded"
       catch
-        case error: Bintel.Error => t"bintel"
-        case error: Tel.Error    => t"tel"
-    . assert(_ != t"decoded")
+        case error: Bintel.Error => "bintel"
+        case error: Tel.Error    => "tel"
+    . assert(_ != "decoded")

@@ -65,7 +65,7 @@ entry .BaseLayout   a directory in a standard layout, resolved to any path type 
       import systems.javaBaseSystem
 
       Base.Usr.Share.Doc[Path on Linux]()   // /usr/share/doc
-      Base.Proc(Pid(1)).absolutePath        // t"/proc/1"
+      Base.Proc(Pid(1)).absolutePath        // "/proc/1"
       ```
 
       A new layout nested in an existing one is an object extending `BaseLayout` inside it,

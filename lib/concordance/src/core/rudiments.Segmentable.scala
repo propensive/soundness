@@ -70,8 +70,8 @@ object Segmentable:
 
   given text: (Text is Segmentable { type Segment = Text }) = (text, interval) =>
     val min = interval.start.n0.max(0)
-    val max = interval.limit.n0.min(text.s.length)
-    text.s.substring(min, max).nn.tt
+    val max = interval.limit.n0.min(Primitive.length(text))
+    Primitive.substring(text, min, max)
 
 trait Segmentable extends Typeclass.Pure:
   // The output shape: `Self` for the shape-preserving textual instances (fixed once in

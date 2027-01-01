@@ -44,7 +44,7 @@ private[ambience] object Host:
   // The name the machine goes by, as its resolver gives it; a machine whose own name cannot be
   // resolved has none.
   def name: Optional[Text] =
-    try jn.InetAddress.getLocalHost.nn.getHostName.nn.tt
+    try jn.InetAddress.getLocalHost.nn.getHostName.nn
     catch case _: jn.UnknownHostException => Unset
 
   // The load average of the last minute. The JVM answers a negative number where the platform

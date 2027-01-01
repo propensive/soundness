@@ -33,7 +33,6 @@
 package aviation
 
 import anticipation.*
-import gossamer.*
 import spectacular.*
 
 // The tabular (arithmetical) Islamic (Hijri) calendar: twelve months alternating 30 and 29 days,
@@ -44,7 +43,7 @@ class IslamicCalendar() extends Enumerated[IslamicMonth](IslamicMonth.fromOrdina
   type MonthUnit = IslamicMonth.type
 
   private val epoch: Int = 1948440 // JDN of 1 Muharram 1 AH (civil)
-  val name: Text = t"Islamic"
+  val name: Text = "Islamic"
   def monthsInYear(year: Year): Int = 12
 
   def leapYear(year: Year): Boolean = (11*year() + 14)%30 < 11

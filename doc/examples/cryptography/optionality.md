@@ -18,10 +18,10 @@ frame
         certificate.subject.let(_.commonName)
 frame
   label And what to say when there is none
-  highlight or(t"nobody")  the meaning of absence, here
+  highlight or("nobody")  the meaning of absence, here
   code
       def owner(certificate: Certificate): Text =
-        certificate.subject.let(_.commonName).or(t"nobody")
+        certificate.subject.let(_.commonName).or("nobody")
 ##
 ```
 

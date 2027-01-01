@@ -11,10 +11,10 @@ frame
       case class Person(name: Text, age: Int)
       case class Play(hero: Person, villain: Person)
 
-      val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
+      val play = Play(Person("Othello", 40), Person("Iago", 28))
 
       val labels: Catalog[Play, Text] =
-        catalog(play)([field] => (field: field) => Universal.toString(field).tt)
+        catalog(play)([field] => (field: field) => Universal.toString(field))
 frame
   label A catalog of their widths
   highlight map(_.length)  the labels are untouched
@@ -22,10 +22,10 @@ frame
       case class Person(name: Text, age: Int)
       case class Play(hero: Person, villain: Person)
 
-      val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
+      val play = Play(Person("Othello", 40), Person("Iago", 28))
 
       val labels: Catalog[Play, Text] =
-        catalog(play)([field] => (field: field) => Universal.toString(field).tt)
+        catalog(play)([field] => (field: field) => Universal.toString(field))
 
       val widths: Catalog[Play, Int] = labels.map(_.length)
       val label: Text = labels(proxy ?=> proxy.hero.name)

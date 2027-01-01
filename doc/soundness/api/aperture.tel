@@ -37,7 +37,7 @@ detail
     val file: Path on Linux = temporaryDirectory[Path on Linux] / "notes.txt"
 
     file.open[File](Write, OpenFlag.Create): handle ?=>
-      handle.write(Chain(t"Hello, world".in[Data]))
+      handle.write(Chain("Hello, world".in[Data]))
 
     file.open[File]()(file.read[Text])
     ```
@@ -90,7 +90,7 @@ entry .Openable   a typeclass for targets which can be opened in a form, lending
       val directory: Path on Linux = temporaryDirectory[Path on Linux] / "work"
 
       directory.open[Directory](Read & Write): dir ?=>
-        (dir / "greeting.txt").overwrite(t"Hello directory")
+        (dir / "greeting.txt").overwrite("Hello directory")
       ```
 
       An instance's operations on the handle are extension methods gated on the grants, such
@@ -132,7 +132,7 @@ entry .Opener   the applier `open[Form]` returns, which takes an optional mode, 
       val file: Path on Linux = temporaryDirectory[Path on Linux] / "notes.txt"
 
       file.open[File]() { handle ?=> handle.read[Text] }
-      file.open[File](Read & Write) { handle ?=> handle.write(Chain(t"more".in[Data])) }
+      file.open[File](Read & Write) { handle ?=> handle.write(Chain("more".in[Data])) }
       ```
 
       The `#openable` field is `tracked`, so the instance's `Self`, `Operand` and `Result`
@@ -162,19 +162,19 @@ entry .open   opens a value in a form: `path.open[File](Read & Write) { handle ?
         code
             file.open[File](): handle ?=>
               handle.read[Text]
-              handle.write(Chain(t"more".in[Data]))   // does not compile
+              handle.write(Chain("more".in[Data]))   // does not compile
       frame
         label `Read & Write`: both kinds of operation compile
         code
             file.open[File](Read & Write): handle ?=>
               handle.read[Text]
-              handle.write(Chain(t"more".in[Data]))
+              handle.write(Chain("more".in[Data]))
       frame
         label `Read & Write & Exclusive`: and no other handle may overlap it
         code
             file.open[File](Read & Write & Exclusive): handle ?=>
               handle.read[Text]
-              handle.write(Chain(t"more".in[Data]))
+              handle.write(Chain("more".in[Data]))
       ##
       ```
 
@@ -247,7 +247,7 @@ entry .Granting   mixed into a handle to attach the grants its mode selected
     import soundness.*
 
     class Notebook extends caps.ExclusiveCapability:
-      def text: Text = t"notes"
+      def text: Text = "notes"
 
     extension (notebook: (Notebook & Granting[Grant.Read])^)
       def contents: Text = notebook.text
@@ -279,7 +279,7 @@ entry .Write   the mode which grants writing, without reading
     val file: Path on Linux = temporaryDirectory[Path on Linux] / "log.txt"
 
     file.open[File](Write, OpenFlag.Create): handle ?=>
-      handle.write(Chain(t"entry".in[Data]))
+      handle.write(Chain("entry".in[Data]))
     ```
 
 entry .Exclusive   the mode which grants exclusivity: no other handle on the entity may be open meanwhile
@@ -318,7 +318,7 @@ entry .Creatable   a typeclass for targets which can be brought into existence, 
       val target: Path on Linux = temporaryDirectory[Path on Linux] / "payload.bin"
 
       target.create[File](): handle ?=>
-        handle.write(Chain(t"payload".in[Data]))
+        handle.write(Chain("payload".in[Data]))
       ```
 
       There is no `Mode`: what a creation scope may do is not the caller's choice, and the
@@ -377,7 +377,7 @@ entry .create   creates a value in a form: `path.create[Directory]()`, or `path.
       directory.create[Directory]()
 
       (directory / "inner").create[Directory](): dir ?=>
-        (dir / "inner.txt").overwrite(t"hello")
+        (dir / "inner.txt").overwrite("hello")
       ```
 
       Flags are of the instance's `Operand` type; galilei's are `CreateFlag`s such as
@@ -498,7 +498,7 @@ entry .session   opens a session on a value and lends its handle to a block: `ur
     import soundness.httpUrlSessional
     import socketBackends.javaBaseSockets
 
-    val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil, () => Http.emptyBody())
+    val request = Http.Request(Http.Get, 1.1, "example.com".as[Host], "/", Nil, () => Http.emptyBody())
 
     url"https://example.com".session: session ?=>
       session.fetch(request).status
@@ -533,9 +533,9 @@ entry .Stale   a value as a handle saw it, over state other processes may have c
 
       directory.open[Git.Worktree](Read & Write): worktree ?=>
         val head: Stale[Git.Head] = worktree.head()
-        (worktree / "notes.txt").overwrite(t"Remember the milk")
+        (worktree / "notes.txt").overwrite("Remember the milk")
         worktree.add(worktree / "notes.txt")
-        worktree.commit(t"Add notes", head)
+        worktree.commit("Add notes", head)
       ```
 
       If another process moved HEAD between the read and the commit, the commit fails with

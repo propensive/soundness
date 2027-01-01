@@ -62,7 +62,7 @@ object Sh:
   case class Parameters(params: Text*)
 
   case class Error(detail: Message, offset: Int)
-  extends Exception(detail.text.s)
+  extends Exception(detail.text)
 
   object Runtime:
     import unsafeExceptions.canThrowAny
@@ -90,7 +90,7 @@ object Sh:
     // so only the parameters which are substituted remain to be put in their places.
 
     // The parameters of a substitution within a quotation, which are a single piece of text.
-    def quoted(parameters: Parameters): Text = parameters.params.to(List).join(t" ")
+    def quoted(parameters: Parameters): Text = parameters.params.to(List).join(" ")
 
     // The arguments which a word makes: its pieces are joined end to end, the last of one to
     // the first of the next, so that a substitution of several parameters makes several
@@ -102,7 +102,7 @@ object Sh:
         else word.init ++ (t"${word.last}${piece.head}" :: piece.tail)
 
     def command(words: sci.List[sci.List[Text]]): Command = Command(words.flatten*)
-    def skip(state: State): State = insert(state, Parameters(t"x"))
+    def skip(state: State): State = insert(state, Parameters("x"))
 
     def insert(state: State, value: Parameters): State = value.params.toList match
       case head :: tail =>
@@ -119,10 +119,10 @@ object Sh:
             State(Unquoted, false, arguments ++ ((t"$last$head" :: tail): sci.List[Text]))
 
           case State(Quotes1, false, arguments :+ last, _, _) =>
-            State(Quotes1, false, arguments :+ ((t"$last$head" :: tail): sci.List[Text]).join(t" "))
+            State(Quotes1, false, arguments :+ ((t"$last$head" :: tail): sci.List[Text]).join(" "))
 
           case State(Quotes2, false, arguments :+ last, _, _) =>
-            State(Quotes2, false, arguments :+ ((t"$last$head" :: tail): sci.List[Text]).join(t" "))
+            State(Quotes2, false, arguments :+ ((t"$last$head" :: tail): sci.List[Text]).join(" "))
 
         state2.copy(offset = state.offset + 1, quoteStart = state.quoteStart)
 
@@ -158,10 +158,10 @@ object Sh:
           State(Quotes1, false, arguments)
 
         case (State(Awaiting, false, arguments, _, _), '"') =>
-          State(Quotes2, false, arguments :+ t"")
+          State(Quotes2, false, arguments :+ "")
 
         case (State(Awaiting, false, arguments, _, _), '\'') =>
-          State(Quotes1, false, arguments :+ t"")
+          State(Quotes1, false, arguments :+ "")
 
         case (State(Awaiting, _, arguments, _, _), char) =>
           State(Unquoted, false, arguments :+ char.show)
@@ -179,7 +179,7 @@ object Sh:
         ( offset = state.offset + 1,
           quoteStart = if entering then state.offset else state.quoteStart )
 
-  given nothing: Insertion[Parameters, Nothing] = value => Parameters(t"")
+  given nothing: Insertion[Parameters, Nothing] = value => Parameters("")
   given text: Insertion[Parameters, Text] = value => Parameters(value)
   given list: Insertion[Parameters, List[Text]] = xs => Parameters(xs*)
   given command: Insertion[Parameters, Command] = command => Parameters(command.arguments*)

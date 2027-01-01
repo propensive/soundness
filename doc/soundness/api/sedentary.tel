@@ -42,7 +42,7 @@ detail
     object Benchmarks extends Suite(m"Arithmetic benchmarks"):
       def run(): Unit =
         val bench = Bench()
-        val stress = Stress(heap = t"256m")
+        val stress = Stress(heap = "256m")
         val profile = Profile()
 
         bench(m"sum by formula")(target = 1*Second):
@@ -148,11 +148,11 @@ entry .Bench   a benchmark harness: times a quoted operation in its own JVM, sin
       `OperationSize`, the size and rate of an operation.
 
       The constructor's parameters pin the measurement JVM. `heap` sets both `-Xms` and `-Xmx`
-      (in `-Xmx` syntax, `t"256m"`; the default is a fixed `1g`); `cpus` limits it to that many
+      (in `-Xmx` syntax, `"256m"`; the default is a fixed `1g`); `cpus` limits it to that many
       processors (see `BenchmarkDevice#invoke` for what that does on each platform); and `gc`
-      names the collector in `-XX:+Use<gc>GC` syntax (`t"G1"`, `t"Z"`; the default is
+      names the collector in `-XX:+Use<gc>GC` syntax (`"G1"`, `"Z"`; the default is
       `Serial`, whose single-threaded, deterministic pauses suit microbenchmarks). A body which
-      runs a fiber runtime or many virtual threads should ask for `gc = t"G1"` and a heap sized
+      runs a fiber runtime or many virtual threads should ask for `gc = "G1"` and a heap sized
       to what a rival's own harness used.
 
       A `Bench` needs a `Classloader`, an `Environment` and a `BenchmarkDevice` where it is
@@ -270,7 +270,7 @@ entry .Bench   a benchmark harness: times a quoted operation in its own JVM, sin
         function answers `Unset` uses the plan's `operationSize`. The lambda's parameter types
         must be written, so that the overload is chosen.
     entry #over   one measurement per defined value of an axis, or per combination of two
-        `plan.over(axis)(body)` takes an `Axis` (`Axis(t"limit")(1000, 4000)`) and a partial
+        `plan.over(axis)(body)` takes an `Axis` (`Axis("limit")(1000, 4000)`) and a partial
         function from each of its values to a quoted body; `plan.over(first, second)(body)`
         takes two axes and a partial function of pairs, and renders a crosstab. An enumeration's
         companion may stand for an axis of all its cases — `plan.over(Summation)` — in either
@@ -281,7 +281,7 @@ entry .Bench   a benchmark harness: times a quoted operation in its own JVM, sin
         typecheck
         ##
         bench(m"count up to a limit")(target = 50*Milli(Second))
-        . over(Axis(t"limit")(1000, 4000)): limit =>
+        . over(Axis("limit")(1000, 4000)): limit =>
             ' {
                 var i = 0
                 while i < $limit do i += 1
@@ -364,7 +364,7 @@ entry .Stress   a stress test: a quoted operation run concurrently for a window,
       object Benchmarks extends Suite(m"Hand-off benchmarks"):
         def run(): Unit =
           val stress = Stress()
-          val constrained = Stress(heap = t"128m")
+          val constrained = Stress(heap = "128m")
 
           stress(m"cross-thread hand-off")(target = 2*Second, concurrency = 16):
             '{ Pipeline.handOff() }
@@ -398,7 +398,7 @@ entry .Stress   a stress test: a quoted operation run concurrently for a window,
       on the standard error, rather than printing a trace per worker.
 
       The constructor's `heap`, `cpus` and `gc` pin the measurement JVM as for `Bench`; a
-      saturated multi-threaded workload measuring tail latency should select `gc = t"G1"`, so
+      saturated multi-threaded workload measuring tail latency should select `gc = "G1"`, so
       that the Serial collector's stop-the-world pauses do not dominate the 99th percentile.
       Stress rows are selected with fume's `--stress` switch, not `--bench`.
   refer sedentary.Stress.Search
@@ -593,7 +593,7 @@ entry .BenchmarkDevice   where a measurement JVM runs: the local machine, or a h
       `invoke(path, input, heap, cpus, gc)` raises `Bench.Error` if the JVM cannot be launched
       or exits with a nonzero status.
 
-      - `heap` overrides the fixed heap size, in `-Xmx` syntax (`t"256m"`), for both `-Xms`
+      - `heap` overrides the fixed heap size, in `-Xmx` syntax (`"256m"`), for both `-Xms`
         and `-Xmx`; unset, it is `1g`. A constrained heap shows what a workload sustains in a
         small, pinned amount of memory.
       - `cpus` limits the JVM to that many processors with `-XX:ActiveProcessorCount`, which
@@ -601,7 +601,7 @@ entry .BenchmarkDevice   where a measurement JVM runs: the local machine, or a h
         count. On a Linux `NetworkDevice` the process is additionally pinned to that many
         cores with `taskset`; elsewhere, including on a macOS `LocalhostDevice`, platform
         threads still schedule across every core, so the limit is advisory.
-      - `gc` names the collector in `-XX:+Use<gc>GC` syntax (`t"G1"`, `t"Parallel"`, `t"Z"`);
+      - `gc` names the collector in `-XX:+Use<gc>GC` syntax (`"G1"`, `"Parallel"`, `"Z"`);
         unset, it is `Serial`.
   entry #undeploy   removes a staged JAR from the device
       Raises `Bench.Error` if the JAR cannot be removed.
@@ -648,7 +648,7 @@ entry .NetworkDevice   a benchmark device on a remote host, reached as a user ov
       import soundness.*
       import strategies.throwUnsafely
 
-      val device = NetworkDevice(t"bench", host"bench.example.com")
+      val device = NetworkDevice("bench", host"bench.example.com")
 
       device.session: session ?=>
         given BenchmarkDevice = session

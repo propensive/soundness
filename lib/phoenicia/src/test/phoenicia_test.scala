@@ -57,8 +57,8 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       List((value >> 24).toByte, (value >> 16).toByte, (value >> 8).toByte, value.toByte)
     . to[Array]
 
-  def ascii(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("US-ASCII").nn)
-  def utf16(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("UTF-16BE").nn)
+  def ascii(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, "US-ASCII"))
+  def utf16(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, "UTF-16BE"))
 
   // Assembles tables into an sfnt container: the header, a table directory, then the tables
   // themselves, four-byte aligned. Checksums are left zero: the parser does not verify them.
@@ -74,7 +74,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
 
     tables.each: (tag, table) =>
       val padding = if table.length%4 == 0 then 0 else 4 - table.length%4
-      val tagBytes = Array.unsafeFrozen(tag.s.getBytes("US-ASCII").nn)
+      val tagBytes = Array.unsafeFrozen(Primitive.getBytes(tag, "US-ASCII"))
       directory += tagBytes ++ u32(0L, offset.toLong, table.length.toLong)
       body += table ++ Array.fill[Byte](padding)(0)
       offset += table.length + padding
@@ -117,7 +117,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
     ++ u16(0)                            // family class
     ++ u16(0, 0, 0, 0, 0)                // panose
     ++ u32(0L, 0L, 0L, 0L)               // unicode ranges
-    ++ ascii(t"TEST")                    // vendor id
+    ++ ascii("TEST")                    // vendor id
     ++ u16(0x40, 0x41, 0x7a)             // selection and first/last character index
     ++ u16(750, -250, 100)               // typographic ascent, descent and line gap
     ++ u16(820, 220)                     // Windows ascent and descent
@@ -129,7 +129,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
     ++ u16(3, 1, 0x409, 1, 18, 0)  // Windows family name
     ++ u16(3, 1, 0x409, 6, 16, 18) // Windows PostScript name
     ++ u16(1, 0, 0, 6, 7, 34)      // Macintosh PostScript name
-    ++ utf16(t"Test Sans") ++ utf16(t"TestSans") ++ ascii(t"MacName")
+    ++ utf16("Test Sans") ++ utf16("TestSans") ++ ascii("MacName")
 
   // Glyphs 1 and 2 are simple single-contour glyphs; glyph 3 is a composite of both, its
   // second component using byte-sized args and a single scale.
@@ -180,9 +180,9 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
     ++ u16(12, 0) ++ u32(28L, 0L, 1L) ++ u32(0x41L, 0x41L, 5L)
 
   def font(cmap: Data = cmapFormat4, head: Data = headTable, extra: (Text, Data)*): Truetype =
-    val base = List(t"cmap" -> cmap, t"head" -> head, t"hhea" -> hheaTable,
-        t"hmtx" -> hmtxTable, t"maxp" -> maxpTable, t"post" -> postTable, t"OS/2" -> os2Table,
-        t"name" -> nameTable, t"loca" -> locaTable, t"glyf" -> glyfTable)
+    val base = List("cmap" -> cmap, "head" -> head, "hhea" -> hheaTable,
+        "hmtx" -> hmtxTable, "maxp" -> maxpTable, "post" -> postTable, "OS/2" -> os2Table,
+        "name" -> nameTable, "loca" -> locaTable, "glyf" -> glyfTable)
 
     sfnt(base + extra*)
 
@@ -234,7 +234,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       . assert(_ == 25)
 
       test(m"Text width scales advances by the em size"):
-        ttf.width(t"AB")
+        ttf.width("AB")
       . assert(_ == 0.9*Em)
 
     suite(m"Font tables"):
@@ -270,11 +270,11 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
 
       test(m"Windows names are preferred to Macintosh names"):
         ttf.fontName
-      . assert(_ == t"TestSans")
+      . assert(_ == "TestSans")
 
       test(m"The family name is decoded from UTF-16"):
         ttf.familyName
-      . assert(_ == t"Test Sans")
+      . assert(_ == "Test Sans")
 
     suite(m"Glyph outlines"):
       val ttf = font()
@@ -296,7 +296,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       . assert(_ == Set(1, 2, 3))
 
       test(m"Long-format loca offsets are read unhalved"):
-        font(head = headTableWith(1), extra = t"loca" -> locaTableLong).glyf(3).bytes.length
+        font(head = headTableWith(1), extra = "loca" -> locaTableLong).glyf(3).bytes.length
       . assert(_ == 26)
 
     suite(m"Typefaces, faces and provisions"):
@@ -316,11 +316,11 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       // A one-axis `fvar` table: weights from 100 to 900, defaulting to 400.
       val fvarTable: Data =
         u16(1, 0, 16, 2, 1, 20, 0, 0)
-        ++ ascii(t"wght") ++ u32(100L << 16, 400L << 16, 900L << 16) ++ u16(0, 256)
+        ++ ascii("wght") ++ u32(100L << 16, 400L << 16, 900L << 16) ++ u16(0, 256)
 
       // A `GSUB` table whose feature list names two features; nothing else is read.
       val gsubTable: Data =
-        u16(1, 0, 10, 10, 10) ++ u16(2) ++ ascii(t"liga") ++ u16(0) ++ ascii(t"onum") ++ u16(0)
+        u16(1, 0, 10, 10, 10) ++ u16(2) ++ ascii("liga") ++ u16(0) ++ ascii("onum") ++ u16(0)
 
       def refusal(block: => Font in Paper): Int =
         try
@@ -334,7 +334,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
 
       test(m"A face shows its typeface, weight and slant"):
         sans.bold.italic.show
-      . assert(_ == t"Test Sans 700 italic")
+      . assert(_ == "Test Sans 700 italic")
 
       test(m"A file's coverage reads the OS/2 weight and the post italic angle"):
         Font.Coverage.of(font())
@@ -366,22 +366,22 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       . assert(_ == 8)
 
       test(m"The GSUB feature list names the font's features"):
-        font(extra = t"GSUB" -> gsubTable).features.map(_.tag).join(t",")
-      . assert(_ == t"liga,onum")
+        font(extra = "GSUB" -> gsubTable).features.map(_.tag).join(",")
+      . assert(_ == "liga,onum")
 
       test(m"A variable font's weight axis spans its weights"):
-        Font.Coverage.of(font(extra = t"fvar" -> fvarTable)).complaint(sans.light.italic).absent
+        Font.Coverage.of(font(extra = "fvar" -> fvarTable)).complaint(sans.light.italic).absent
       . assert(_ == true)
 
       test(m"A value beyond an axis's range is refused"):
         val face = sans.italic.varying(Face.Variation.Axis.Weight, 950.0)
-        Font.Coverage.of(font(extra = t"fvar" -> fvarTable)).complaint(face).let(_.number)
+        Font.Coverage.of(font(extra = "fvar" -> fvarTable)).complaint(face).let(_.number)
       . assert(_ == 9)
 
       test(m"A provision in Medium serves a medium named by an optional expected type"):
         val font: Optional[Font in Paper] = Font(sans.bold.italic)
         font.let(_.typeface.name)
-      . assert(_ == t"Test Sans")
+      . assert(_ == "Test Sans")
 
       test(m"A provision for one medium does not serve another"):
         demilitarize:
@@ -452,7 +452,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       test(m"the error names the file and the missing feature"):
         demilitarize:
           Font.of[Paper](boldItalicFace.bold.italic.enabling(Face.Feature.OldstyleNumerals))
-        . map(_.message.tt).join(t" ").s
+        . map(_.message).join(" ")
       . assert { text => text.contains("/phoenicia/bold.ttf") && text.contains("onum") }
 
       test(m"a variable font's weight axis admits any weight statically"):
@@ -525,12 +525,12 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       . assert(_ == (false, false, true))
 
       test(m"Character mapping survives subsetting"):
-        ttf.subset(t"A").glyph('A').id
+        ttf.subset("A").glyph('A').id
       . assert(_ == 1)
 
       test(m"Metrics and names are carried over"):
-        (ttf.subset(t"A").advanceWidth('A'), ttf.subset(t"A").fontName)
-      . assert(_ == (500, t"TestSans"))
+        (ttf.subset("A").advanceWidth('A'), ttf.subset("A").fontName)
+      . assert(_ == (500, "TestSans"))
 
       test(m"The subset head switches to long loca offsets"):
         ttf.subset(Set('A')).head.indexToLocFormat.int

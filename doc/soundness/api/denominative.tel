@@ -146,7 +146,7 @@ entry .extent   `xs.extent`: the whole range of a value as an interval confined 
     ```scala
     import soundness.*
 
-    val text = t"hello"
+    val text = "hello"
     var count = 0
 
     text.extent.each: ordinal =>
@@ -186,7 +186,7 @@ entry .prefix   `xs.prefix(p)`: the longest leading run of indexes satisfying a 
     ```scala
     import soundness.*
 
-    val text = t"  42;"
+    val text = "  42;"
     val spaces = text.prefix(text(_) == ' ')               // Interval in text.type: positions 0 and 1
     val digits = text.prefix(spaces)(text(_).isDigit)     // positions 0 to 3, cumulatively
     digits.limit.n0                                        // 4: where the terminator starts
@@ -561,22 +561,22 @@ entry .ordinalTextualizables   the renderings of an `Ordinal` as text, each a gi
         code
             locally:
               import ordinalTextualizables.englishOrdinal
-              Ter.textual   // t"3rd"
+              Ter.textual   // "3rd"
       alternative Nominal
         code
             locally:
               import ordinalTextualizables.nominalOrdinal
-              Ter.textual   // t"ter"
+              Ter.textual   // "ter"
       alternative Zero-based
         code
             locally:
               import ordinalTextualizables.zeraryOrdinal
-              Ter.textual   // t"2♯"
+              Ter.textual   // "2♯"
       alternative Both indexes
         code
             locally:
               import ordinalTextualizables.intermediateOrdinal
-              Ter.textual   // t"⌞2⌟|⌞3⌟"
+              Ter.textual   // "⌞2⌟|⌞3⌟"
       ##
       ```
   entry .nominalOrdinal   the ordinal's name — `prim`, `sec`, … `sept` — and `7.z` beyond the seventh
@@ -603,7 +603,7 @@ entry .Countable   a value with a size, and so a range of ordinals: `Self is Cou
       ```scala
       import soundness.*
 
-      t"hello".size              // 5
+      "hello".size              // 5
       Set(1, 2, 3).size          // 3
       Sequence(1, 2).limit       // Ter
       ```
@@ -663,7 +663,7 @@ entry .Vacuiscible   a value which can be tested for emptiness, in O(1) for ever
       ```scala
       import soundness.*
 
-      val names: List[Text] = List(t"Hamlet")
+      val names: List[Text] = List("Hamlet")
       names.nil                 // false, with no dysasymptotics import
       Chain.from(List(1)).nil   // false: forces only the first cell
       ```
@@ -690,11 +690,11 @@ entry .Applicable   a value which can be read at an index or key: `Self is Appli
       import soundness.*
 
       val numbers = Sequence(10, 20, 30)
-      val ages = Map(t"Hamlet" -> 30)
+      val ages = Map("Hamlet" -> 30)
       numbers.at(Sec)            // 20
       numbers.at(Sept)           // Unset
-      ages.at(t"Hamlet")         // 30
-      ages.defines(t"Yorick")    // false
+      ages.at("Hamlet")         // 30
+      ages.defines("Yorick")    // false
       ```
 
       Instances: the frozen array and its `Sized` form, `Sequence`, the stdlib `IndexedSeq`
@@ -730,7 +730,7 @@ entry .Definable   copy-on-write update at an index or key: `Self is Definable b
 
       Sequence(1, 2, 3).define(Sec, 20)        // Sequence(1, 20, 3)
       Sequence(1, 2, 3).define(Sept, 20)       // Sequence(1, 2, 3)
-      Map(t"a" -> 1).define(t"b", 2)           // Map(t"a" -> 1, t"b" -> 2)
+      Map("a" -> 1).define("b", 2)           // Map("a" -> 1, "b" -> 2)
       ```
 
       Instances exist for `Sequence` and the stdlib `IndexedSeq`, ungated; for `List` behind
@@ -761,7 +761,7 @@ entry .Omissible   copy-on-write removal at an index or key: `Self is Omissible 
       ```scala
       import soundness.*
 
-      Map(t"a" -> 1, t"b" -> 2).omit(t"a")   // Map(t"b" -> 2)
+      Map("a" -> 1, "b" -> 2).omit("a")   // Map("b" -> 2)
       ```
   refer denominative.Definable
   entry #omit   the value without the element at `index`
@@ -780,7 +780,7 @@ entry .Terminable   a value whose last element can be read: `Self is Terminable 
       import soundness.*
 
       Sequence(1, 2, 3).last   // 3
-      t"hello".last            // 'o'
+      "hello".last            // 'o'
       ```
 
       Instances: `Sequence`, the frozen array and its `Sized` form, `Text` (by `Char`) and the
@@ -808,7 +808,7 @@ entry .Truncable   a value which can drop its last element: `Self is Truncable t
       import soundness.*
 
       Sequence(1, 2, 3).lead   // Sequence(1, 2)
-      t"hello".lead            // t"hell"
+      "hello".lead            // "hell"
       ```
 
       Instances: `Sequence` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;

@@ -11,15 +11,15 @@ frame
   code
       import strategies.throwUnsafely
 
-      val act: Yaml = t"act: 1".read[Yaml]
+      val act: Yaml = "act: 1".read[Yaml]
 frame
   label Every document of a stream
   highlight read[List[Yaml]]  each document between the markers
   code
       import strategies.throwUnsafely
 
-      val acts: List[Yaml] = t"---\nact: 1\n---\nact: 2\n---\nact: 3".read[List[Yaml]]
-      val numbers: List[Int] = acts.map(_(t"act").as[Int])
+      val acts: List[Yaml] = "---\nact: 1\n---\nact: 2\n---\nact: 3".read[List[Yaml]]
+      val numbers: List[Int] = acts.map(_("act").as[Int])
 ##
 ```
 

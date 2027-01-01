@@ -12,11 +12,11 @@ frame
       import codepages.utf8Codepage, strategies.throwUnsafely
 
       val body =
-        t"--xyz\r\n" +
-        t"Content-Disposition: form-data; name=\"portrait\"; filename=\"droeshout.png\"\r\n" +
-        t"\r\n" +
-        t"pixels\r\n" +
-        t"--xyz--\r\n"
+        "--xyz\r\n" +
+        "Content-Disposition: form-data; name=\"portrait\"; filename=\"droeshout.png\"\r\n" +
+        "\r\n" +
+        "pixels\r\n" +
+        "--xyz--\r\n"
 frame
   label Its parts
   highlight Multipart.parse  from a chain of chunks
@@ -24,14 +24,14 @@ frame
       import codepages.utf8Codepage, strategies.throwUnsafely
 
       val body =
-        t"--xyz\r\n" +
-        t"Content-Disposition: form-data; name=\"portrait\"; filename=\"droeshout.png\"\r\n" +
-        t"\r\n" +
-        t"pixels\r\n" +
-        t"--xyz--\r\n"
+        "--xyz\r\n" +
+        "Content-Disposition: form-data; name=\"portrait\"; filename=\"droeshout.png\"\r\n" +
+        "\r\n" +
+        "pixels\r\n" +
+        "--xyz--\r\n"
 
       val upload = Multipart.parse(Chain(body.in[Data]))
-      val filename = upload.at(t"portrait").let(_.filename)
+      val filename = upload.at("portrait").let(_.filename)
 ##
 ```
 

@@ -74,15 +74,19 @@ object Kotlin:
 
       // The parameter segment of a JVM method descriptor, split into one entry per parameter.
       def descriptorParameters(descriptor: Text): List[Text] =
-        val inner = descriptor.s.substring(1, descriptor.s.indexOf(')')).nn
+        val inner = Primitive.substring(descriptor, 1, Primitive.indexOf(descriptor, ')'))
         var index = 0
         var result: List[Text] = Nil
 
         while index < inner.length do
           val start = index
-          while inner(index) == '[' do index += 1
-          if inner(index) == 'L' then index = inner.indexOf(';', index) + 1 else index += 1
-          result = inner.substring(start, index).nn.tt :: result
+          while Primitive.charAt(inner, index) == '[' do index += 1
+
+          if Primitive.charAt(inner, index) == 'L'
+          then index = Primitive.indexOf(inner, ';', index) + 1
+          else index += 1
+
+          result = Primitive.substring(inner, start, index) :: result
 
         result.reverse
 
@@ -90,7 +94,7 @@ object Kotlin:
       // exactly (so `Int` arguments select the `(III)I` overload, not `(JJJ)J`); reference
       // parameters accept any non-primitive argument, since the emission casts.
       def satisfies(argument: Type, parameter: Text): Boolean =
-        parameter.s match
+        parameter match
           case "I" => argument <:< Type[Int]
           case "J" => argument <:< Type[Long]
           case "Z" => argument <:< Type[Boolean]
@@ -147,11 +151,11 @@ object Kotlin:
       // conform to the parameter (e.g. an opaque `Text` against `String`) is cast, which is free
       // at runtime.
       val arguments: List[Term] = argumentValues.zip(parameterTypes).map: (term, tpe) =>
-        if term.tpe <:< tpe then term else Term.TypeApply(term.select("asInstanceOf".tt), tpe)
+        if term.tpe <:< tpe then term else Term.TypeApply(term.select("asInstanceOf"), tpe)
 
       val call = Term.Apply(module.ref.select(method), arguments.to(proscenium.List)*)
 
-      Term.TypeApply(call.select("asInstanceOf".tt), Type[result]).narrow[result]
+      Term.TypeApply(call.select("asInstanceOf"), Type[result]).narrow[result]
 
   // The macro engine behind `Facade`: resolves member accesses against `Kotlin.Dialect`'s
   // metadata, and materializes each access immediately as a direct JVM call on the unwrapped
@@ -163,8 +167,9 @@ object Kotlin:
   // wrap as further facades.
   object Facade:
     import scala.collection.immutable.{::, List, Nil, Seq}
-    
+
     import proscenium.dysasymptotics.linearAccess
+    import gossamer.collationComparable, gossamer.collations.codepointCollation
     import rudiments.sortingAlgorithms.timsort
 
     // A method's signature in a value of a given type: its parameters' names and their types, with
@@ -205,7 +210,7 @@ object Kotlin:
       classSymbol.companion.let: module => module.value(name).let(module.ref.select(_))
 
     private def cast(term: Term, tpe: Type)(using Quotes): Term =
-      Term.TypeApply(term.select(t"asInstanceOf"), tpe)
+      Term.TypeApply(term.select("asInstanceOf"), tpe)
 
     // The JVM class which a facade's underlying type is an instance of.
     private def jvmClass(tpe: Type)(using Quotes): Symbol.Class =
@@ -218,11 +223,11 @@ object Kotlin:
         case _                    => halt(m"the arguments must be passed directly")
 
     private def literal(name: Term of String)(using Quotes): Text =
-      name.value.or(halt(m"the member's name must be a literal")).tt
+      name.value.or(halt(m"the member's name must be a literal"))
 
     // The full applied Scala type of the facade's underlying value, from its `Transport`.
     private def transport(self: Term)(using Quotes): Type =
-      val recorded = Xenophile.refinements(self.tpe.widen).to(Map)(t"Transport").or:
+      val recorded = Xenophile.refinements(self.tpe.widen).to(Map)("Transport").or:
         halt(m"the facade does not record its underlying type")
 
       // The companion of a Kotlin class, a nested Java class reached through a static field, can
@@ -239,7 +244,7 @@ object Kotlin:
     private def classNameOf(tpe: Type)(using Quotes): Text =
       // A nested Java class's owner may surface as the module class (`Regex$.Companion`);
       // normalizing to plain dots leaves `Kotlin.Dialect` to derive the `$`-separated binary name.
-      tpe.dealias.classSymbol.let(_.fullName.s.replace("$.", ".").nn.tt).or:
+      tpe.dealias.classSymbol.let { value => Primitive.replace(value.fullName, "$.", ".") }.or:
         halt(m"${tpe.show} does not name a class")
 
     // Renders a foreign type in Kotlin syntax — simple names, `?` for nullability — for
@@ -248,37 +253,41 @@ object Kotlin:
       case Foreign.Type.Union(members) =>
         // `filter` stays on the `stdlib` view because the `List(…)` extractor in scope here is
         // the stdlib's (this file slices and zips argument lists by position).
-        members.stdlib.filter(_ != Foreign.Type.Named(t"null")) match
+        members.stdlib.filter(_ != Foreign.Type.Named("null")) match
           case List(inner) if members.size == 2 => t"${kotlinType(inner)}?"
-          case _                                => members.map(kotlinType).join(t" | ")
+          case _                                => members.map(kotlinType).join(" | ")
 
       case Foreign.Type.Named(name) =>
         simple(name)
 
       case Foreign.Type.Applied(name, arguments) =>
-        t"${simple(name)}<${arguments.map(kotlinType).join(t", ")}>"
+        t"${simple(name)}<${arguments.map(kotlinType).join(", ")}>"
 
     private def simple(name: Text): Text =
-      if name.s.startsWith("#") then t"T" else name.s.substring(name.s.lastIndexOf('.') + 1).nn.tt
+      if Primitive.startsWith(name, "#")
+      then "T"
+      else Primitive.substring(name, Primitive.lastIndexOf(name, '.') + 1)
 
     private[xenophile] def rendered(name: Text, prototype: Prototype): Text =
       prototype.parameters.lay(t"val $name: ${kotlinType(prototype.result)}"): parameters =>
-        t"fun $name(${parameters.map(kotlinType).join(t", ")}): ${kotlinType(prototype.result)}"
+        t"fun $name(${parameters.map(kotlinType).join(", ")}): ${kotlinType(prototype.result)}"
 
     // Near misses among the type's members, rendered in Kotlin syntax, for `did you mean`.
     private def similar(className: Text, name: Text): proscenium.List[Text] =
       Kotlin.Dialect.resolve(className).lay(proscenium.Nil): members =>
         members.to[proscenium.List].filter: (memberName, _) =>
-          val left = memberName.s.toLowerCase.nn
-          val right = name.s.toLowerCase.nn
-          left.startsWith(right.take(3)) || right.startsWith(left.take(3))
+          val left = Primitive.toLowerCase(memberName)
+          val right = Primitive.toLowerCase(name)
 
-        . order(_(0).s).keep(4).map(rendered)
+          Primitive.startsWith(left, right.stdlib.take(3)) ||
+            Primitive.startsWith(right, left.stdlib.take(3))
+
+        . order(_(0)).keep(4).map(rendered)
 
     // Kotlin value classes mangle their members' JVM names (`-impl` hashes); such members are
     // not yet callable, and say so rather than failing obscurely downstream.
     private def mangled(className: Text, member: Kotlin.Dialect.JvmMember)(using Quotes): Unit =
-      if member.jvmName.s.contains("-") then
+      if member.jvmName.contains("-") then
         val jvmName = member.jvmName
         halt(m"$jvmName of $className involves an unsupported Kotlin value class")
 
@@ -287,15 +296,15 @@ object Kotlin:
 
       if candidates.nil then halt(m"$className has no member $name")
       else
-        val listed = candidates.join(t"; ")
+        val listed = candidates.join("; ")
         halt(m"$className has no member $name; did you mean: $listed")
 
     // Whether the Kotlin-level result type is nullable, and its non-null form.
     private def denull(km: Foreign.Type): (Foreign.Type, Boolean) = km match
       case Foreign.Type.Union(members) =>
         // As `kotlinType` above: the `List(…)` extractor in scope is the stdlib's.
-        members.stdlib.filter(_ != Foreign.Type.Named(t"null")) match
-          case List(inner) => (inner, members.has(Foreign.Type.Named(t"null")))
+        members.stdlib.filter(_ != Foreign.Type.Named("null")) match
+          case List(inner) => (inner, members.has(Foreign.Type.Named("null")))
           case _           => (km, false)
 
       case _ =>
@@ -345,40 +354,40 @@ object Kotlin:
       val (inner, nullable) = denull(km)
 
       def passthrough(name: Text): Boolean =
-        name.s.startsWith("#") || Set(
-            t"kotlin.Int", t"kotlin.Long", t"kotlin.Short", t"kotlin.Byte", t"kotlin.Boolean",
-            t"kotlin.Double", t"kotlin.Float", t"kotlin.Char", t"kotlin.Unit", t"kotlin.Any",
-            t"kotlin.Nothing").has(name)
+        Primitive.startsWith(name, "#") || Set(
+            "kotlin.Int", "kotlin.Long", "kotlin.Short", "kotlin.Byte", "kotlin.Boolean",
+            "kotlin.Double", "kotlin.Float", "kotlin.Char", "kotlin.Unit", "kotlin.Any",
+            "kotlin.Nothing").has(name)
 
       val underlying = solid(call.tpe)
 
       if nullable then inner match
-        case Foreign.Type.Named(t"kotlin.String" | t"kotlin.CharSequence") =>
+        case Foreign.Type.Named("kotlin.String" | "kotlin.CharSequence") =>
           '{Optional(Universal.cast[Text | Null]($call))}
 
         // A nullable primitive arrives boxed; absence maps to `Unset` and presence unboxes.
-        case Foreign.Type.Named(t"kotlin.Int") =>
+        case Foreign.Type.Named("kotlin.Int") =>
           '{Optional(Universal.cast[java.lang.Integer | Null]($call)).let(_.intValue)}
 
-        case Foreign.Type.Named(t"kotlin.Long") =>
+        case Foreign.Type.Named("kotlin.Long") =>
           '{Optional(Universal.cast[java.lang.Long | Null]($call)).let(_.longValue)}
 
-        case Foreign.Type.Named(t"kotlin.Short") =>
+        case Foreign.Type.Named("kotlin.Short") =>
           '{Optional(Universal.cast[java.lang.Short | Null]($call)).let(_.shortValue)}
 
-        case Foreign.Type.Named(t"kotlin.Byte") =>
+        case Foreign.Type.Named("kotlin.Byte") =>
           '{Optional(Universal.cast[java.lang.Byte | Null]($call)).let(_.byteValue)}
 
-        case Foreign.Type.Named(t"kotlin.Boolean") =>
+        case Foreign.Type.Named("kotlin.Boolean") =>
           '{Optional(Universal.cast[java.lang.Boolean | Null]($call)).let(_.booleanValue)}
 
-        case Foreign.Type.Named(t"kotlin.Double") =>
+        case Foreign.Type.Named("kotlin.Double") =>
           '{Optional(Universal.cast[java.lang.Double | Null]($call)).let(_.doubleValue)}
 
-        case Foreign.Type.Named(t"kotlin.Float") =>
+        case Foreign.Type.Named("kotlin.Float") =>
           '{Optional(Universal.cast[java.lang.Float | Null]($call)).let(_.floatValue)}
 
-        case Foreign.Type.Named(t"kotlin.Char") =>
+        case Foreign.Type.Named("kotlin.Char") =>
           '{Optional(Universal.cast[java.lang.Character | Null]($call)).let(_.charValue)}
 
         // A substituted type parameter is already the user's own Scala type: no facade wrapping.
@@ -390,7 +399,7 @@ object Kotlin:
             '{Optional(Universal.cast[u | Null]($call)).let { value => xenophile.Facade[u](value) }}
 
       else inner match
-        case Foreign.Type.Named(t"kotlin.String" | t"kotlin.CharSequence") =>
+        case Foreign.Type.Named("kotlin.String" | "kotlin.CharSequence") =>
           '{Universal.cast[Text]($call)}
 
         // Cast to the definite (null-stripped) type: Kotlin declares the result non-nullable,
@@ -417,7 +426,7 @@ object Kotlin:
       val stringy = Type[String] <:< target || target =:= Type[CharSequence]
 
       val transported =
-        Xenophile.refinements(argument.tpe.widen).to(Map)(t"Transport").lay(false)(_ <:< target)
+        Xenophile.refinements(argument.tpe.widen).to(Map)("Transport").lay(false)(_ <:< target)
 
       val direct = argument.tpe.widen <:< target || (textual && stringy) || transported
 
@@ -470,7 +479,8 @@ object Kotlin:
     // one (`Runnable`, `View.OnClickListener`, `java.util.function.*`, …). Kotlin's `FunctionN`
     // types are handled separately, since their adaptation implements a known interface directly.
     private def isJavaFunctionalInterface(symbol: Symbol.Class)(using Quotes): Boolean =
-      symbol.interface && symbol.foreign && !symbol.fullName.s.startsWith("kotlin.jvm.functions.")
+      symbol.interface && symbol.foreign &&
+        !Primitive.startsWith(symbol.fullName, "kotlin.jvm.functions.")
 
     private def javaSam(target: Type)(using Quotes): Optional[(Symbol.Method, Int)] =
       // A Java method's parameter arrives as a flexible/nullable type (`Predicate[…] | Null`)
@@ -479,7 +489,7 @@ object Kotlin:
         case Symbol.Class(symbol) if isJavaFunctionalInterface(symbol) =>
           // A functional interface has one abstract method — but, as Java's own rule allows, not
           // counting public `Object` methods it redeclares (`Comparator` redeclares `equals`).
-          val objectMethods = Set(t"equals", t"hashCode", t"toString")
+          val objectMethods = Set("equals", "hashCode", "toString")
 
           val abstractMethods = proscenium.List.iterator(symbol.methods).filter: method =>
             method.deferred && !method.synthetic && !objectMethods.has(method.name)
@@ -582,7 +592,7 @@ object Kotlin:
     // while runtime dispatch stays with `applyDynamic`, which adapts the function to the interface.
     // Overloaded names are skipped (a refinement cannot express two members of one name).
     private def functionRefinement(tpe: Type)(using Quotes): Type =
-      val base: Type = Type.Refinement(Type[xenophile.Facade], t"Transport", tpe)
+      val base: Type = Type.Refinement(Type[xenophile.Facade], "Transport", tpe)
 
       tpe.classSymbol.lay(base): classSymbol =>
         // The refinement's declared result type must equal what `applyDynamic` returns at runtime,
@@ -647,23 +657,23 @@ object Kotlin:
 
         val setters =
           methods.filter: method =>
-            val named = method.name.s.length > 3 && method.name.s.startsWith("set")
+            val named = method.name.length > 3 && Primitive.startsWith(method.name, "set")
             accessible(method) && named && assigned(method).present
 
           . groupBy(_.name).values.map(_.head).to(List)
 
         setters.foldLeft(withMethods): (accumulated, method) =>
-          val property = decapitalize(method.name.s.substring(3).nn.tt)
+          val property = decapitalize(Primitive.substring(method.name, 3))
 
           // Skip a property whose name a refined method already occupies.
           if propertyNames.contains(property) then accumulated else
             assigned(method).lay(accumulated): function =>
               val getter = Type.Refinement.value(accumulated, property, function)
-              val setter = Type.Method(proscenium.List((t"value", function)), Type[Unit])
+              val setter = Type.Method(proscenium.List(("value", function)), Type[Unit])
               Type.Refinement.value(getter, t"${property}_=", setter)
 
     private def samArity(target: Type)(using Quotes): Optional[Int] =
-      target.classSymbol.let(_.fullName.s).or("") match
+      target.classSymbol.let(_.fullName).or("") match
         case "kotlin.jvm.functions.Function0" => 0
         case "kotlin.jvm.functions.Function1" => 1
         case "kotlin.jvm.functions.Function2" => 2
@@ -775,11 +785,11 @@ object Kotlin:
         else Unset
 
       def conversionMethod(tpe: Type): Optional[Text] =
-        if tpe =:= Type[Short] then t"toShort"
-        else if tpe =:= Type[Int] then t"toInt"
-        else if tpe =:= Type[Long] then t"toLong"
-        else if tpe =:= Type[Float] then t"toFloat"
-        else if tpe =:= Type[Double] then t"toDouble"
+        if tpe =:= Type[Short] then "toShort"
+        else if tpe =:= Type[Int] then "toInt"
+        else if tpe =:= Type[Long] then "toLong"
+        else if tpe =:= Type[Float] then "toFloat"
+        else if tpe =:= Type[Double] then "toDouble"
         else Unset
 
       val widened: Optional[Term] =
@@ -797,13 +807,15 @@ object Kotlin:
 
     // The first letter uppercased (`color` -> `Color`), for bean getter/setter synthesis.
     private def capitalize(text: Text): Text =
-      if text.s.isEmpty then text
-      else t"${text.s.substring(0, 1).nn.toUpperCase.nn}${text.s.substring(1).nn}"
+      if Primitive.isEmpty(text) then text
+      else
+        t"${Primitive.toUpperCase(Primitive.substring(text, 0, 1))}${Primitive.substring(text, 1)}"
 
     // The first letter lowercased (`OnClickListener` -> `onClickListener`).
     private def decapitalize(text: Text): Text =
-      if text.s.isEmpty then text
-      else t"${text.s.substring(0, 1).nn.toLowerCase.nn}${text.s.substring(1).nn}"
+      if Primitive.isEmpty(text) then text
+      else
+        t"${Primitive.toLowerCase(Primitive.substring(text, 0, 1))}${Primitive.substring(text, 1)}"
 
     // The element type of a JVM array type (`Array[E]`), when the type is one.
     private def arrayElement(tpe: Type)(using Quotes): Optional[Type] = tpe.dealias match
@@ -927,8 +939,8 @@ object Kotlin:
       ( using Quotes )
     :   Term =
 
-      val suffix = if field.s.endsWith("_$eq") then 4 else 2
-      val property = field.s.substring(0, field.s.length - suffix).nn.tt
+      val suffix = if Primitive.endsWith(field, "_$eq") then 4 else 2
+      val property = Primitive.substring(field, 0, field.length - suffix)
       val setterName = t"set${capitalize(property)}"
       val tpe = transport(self)
       val className = classNameOf(tpe)
@@ -966,7 +978,7 @@ object Kotlin:
 
       val field = literal(name)
 
-      if field.s.endsWith("_$eq") || field.s.endsWith("_=")
+      if Primitive.endsWith(field, "_$eq") || Primitive.endsWith(field, "_=")
       then return setterCall(self, field, arguments)
 
       val tpe = transport(self)
@@ -1075,7 +1087,7 @@ object Kotlin:
 
         case Nil =>
           val declared = rendered(field, prototype)
-          val supplied = args.map(_.tpe.widen.show).join(t", ")
+          val supplied = args.map(_.tpe.widen.show).join(", ")
           halt(m"$className declares $declared, which cannot accept ($supplied)")
 
         case _ =>
@@ -1219,7 +1231,7 @@ object Kotlin:
         ' {
             Kotlin.Runtime.invokeDefault
               ( $ownerClass,
-                ${Term(bridgeName.s)},
+                ${Term(bridgeName)},
                 scala.Array[Any | Null]($arguments*) )
           }
 
@@ -1241,7 +1253,7 @@ object Kotlin:
         val setter = Kotlin.Dialect.members(className, t"set$capital").seek: member =>
           !member.property && member.arity == 1
 
-        setter.let(_.jvmName.s.tt).or:
+        setter.let(_.jvmName).or:
           halt(m"$className has no mutable property $field")
 
       // A setter may be overloaded (`Paint.setColor(int)` and `setColor(long)`); choose the one
@@ -1278,7 +1290,7 @@ object Kotlin:
       if Kotlin.Dialect.resolve(className).absent
       then halt(m"$className is not a Kotlin class on the compile classpath")
 
-      val term = static(jvmClass(tpe), t"INSTANCE").or(halt(m"$className is not a Kotlin object"))
+      val term = static(jvmClass(tpe), "INSTANCE").or(halt(m"$className is not a Kotlin object"))
 
       '{xenophile.Facade[kotlinType](Universal.cast[kotlinType]($term))}
 
@@ -1300,7 +1312,7 @@ object Kotlin:
       val pairs: List[(Text, Term)] = arguments match
         case Term.Variadic(terms) => proscenium.List.iterator(terms).toList.map:
           case '{($key: String, $value: v)} => (literal(key), value.untyped)
-          case other                        => (t"", other)
+          case other                        => ("", other)
 
         case _ =>
           halt(m"the arguments must be passed directly")
@@ -1321,12 +1333,12 @@ object Kotlin:
 
         pairs.each: (key, term) =>
           val index =
-            if key == t"" then
+            if key == "" then
               (0 until member.arity).find(!assigned.holds(_)).getOrElse:
                 halt(m"too many arguments for $className.$field")
             else
               positions(key).or:
-                val declared = member.parameters.join(t", ")
+                val declared = member.parameters.join(", ")
                 halt(m"$className.$field has no parameter $key; it declares: $declared")
 
           assigned(index) = term
@@ -1348,9 +1360,9 @@ object Kotlin:
             // Likewise; the candidate filter above admits only Kotlin members, whose `parameters`
             // has `arity` entries, so every index below `arity` is present.
             val parameter: Optional[Text] = member.parameters.at(index.z)
-            parameter.or(t"")
+            parameter.or("")
 
-          . join(t", ")
+          . join(", ")
           halt(m"$className.$field requires arguments for: $names")
 
         bridgeCall(self, tpe, className, member, provided, prototype)
@@ -1369,7 +1381,7 @@ object Kotlin:
       val entries = Kotlin.Dialect.enumEntries(className)
 
       if !entries.nil && !entries.has(entryName) then
-        val listed = entries.join(t", ")
+        val listed = entries.join(", ")
         halt(m"$className has no entry $entryName; its entries are: $listed")
 
       val term = static(jvmClass(tpe), entryName).or(halt(m"$className has no entry $entryName"))
@@ -1386,7 +1398,7 @@ object Kotlin:
 
         if Kotlin.Dialect.members(className, name).exists(!_.property) then
           val component =
-            applied(self, Term[String, String](name.s), Term.variadic[Any](proscenium.Nil))
+            applied(self, Term[String, String](name), Term.variadic[Any](proscenium.Nil))
 
           components(index + 1, component :: acc)
         else
@@ -1443,7 +1455,7 @@ object Kotlin:
     def unwrapped(self: Term of xenophile.Facade)(using Quotes): Term =
       // A concrete-scrutinee match rather than an Optional combinator: an inline lambda
       // whose arms are quote literals crashes pickleQuotes (the aviation.internal caveat).
-      Xenophile.refinements(self.tpe.widen).get(t"Transport") match
+      Xenophile.refinements(self.tpe.widen).get("Transport") match
         case scala.None => '{$self.raw}
 
         case scala.Some(transport) =>
@@ -1534,14 +1546,15 @@ object Kotlin:
       def attempt(name: Text): Optional[Class[?]] =
         harmlessly:
           val loader = runtimeClass(Kotlin.Dialect).getClassLoader
-          if loader == null then Unset else Optional(Class.forName(name.s, false, loader))
+          if loader == null then Unset else Optional(Class.forName(name, false, loader))
 
       def nested(name: Text): Optional[Class[?]] =
         attempt(name).or:
-          val index = name.s.lastIndexOf('.')
+          val index = Primitive.lastIndexOf(name, '.')
 
           if index < 0 then Unset else
-            nested(t"${name.s.substring(0, index).nn}$$${name.s.substring(index + 1).nn}")
+            nested
+              ( t"${Primitive.substring(name, 0, index)}$$${Primitive.substring(name, index + 1)}" )
 
       nested(name)
 
@@ -1553,7 +1566,7 @@ object Kotlin:
               case metadata: KotlinClassMetadata.Class =>
                 val kmClass = metadata.getKmClass.nn
                 val identifiers = kmClass.getTypeParameters.nn.asScala.to(List).map(_.getId)
-                val companion = Optional(kmClass.getCompanionObject).let(_.tt)
+                val companion = Optional(kmClass.getCompanionObject)
 
                 val declared = functions(typeName, kmClass.getFunctions.nn.asScala.to(List), false)
                 val fields = properties(typeName, kmClass.getProperties.nn.asScala.to(List))
@@ -1562,7 +1575,7 @@ object Kotlin:
                 val setters = propertySetters(typeName, kmClass.getProperties.nn.asScala.to(List))
 
                 val enumeration =
-                  kmClass.getKmEnumEntries.nn.asScala.to(List).map(_.nn.getName.nn.tt)
+                  kmClass.getKmEnumEntries.nn.asScala.to(List).map(_.nn.getName.nn)
 
                 collate(entries, setters, identifiers, companion, enumeration)
 
@@ -1576,10 +1589,10 @@ object Kotlin:
 
               case metadata: KotlinClassMetadata.MultiFileClassFacade =>
                 // Members live in the part classes; each records its *own* class as the JVM owner.
-                val parts = metadata.getPartClassNames.nn.asScala.to(List).map(_.nn.tt)
+                val parts = metadata.getPartClassNames.nn.asScala.to(List).map(_.nn)
 
                 val entries = parts.flatMap: part =>
-                  val binary = part.s.replace("/", ".").nn.tt
+                  val binary = Primitive.replace(part, "/", ".")
 
                   loadable(binary).let(metadataOf(_)).let:
                     case metadata: KotlinClassMetadata.MultiFileClassPart =>
@@ -1620,9 +1633,9 @@ object Kotlin:
           val static = java.lang.reflect.Modifier.isStatic(method.getModifiers)
 
           Entry
-            ( method.getName.nn.tt,
+            ( method.getName.nn,
               JvmMember
-                ( typeName, method.getName.nn.tt, descriptorOf(method), static, false, false,
+                ( typeName, method.getName.nn, descriptorOf(method), static, false, false,
                   parameters.size, Nil, Nil, method.isVarArgs ),
               Prototype(parameters.map(javaType), javaType(method.getReturnType.nn)) )
 
@@ -1630,18 +1643,18 @@ object Kotlin:
 
         val fieldEntries = fields.map: field =>
           Entry
-            ( field.getName.nn.tt,
+            ( field.getName.nn,
               JvmMember
-                ( typeName, field.getName.nn.tt, t"", false, true, true, 0, Nil, Nil ),
+                ( typeName, field.getName.nn, "", false, true, true, 0, Nil, Nil ),
               Prototype(Unset, javaType(field.getType.nn)) )
 
         val constructorEntries = listOf(cls.getConstructors).map: constructor =>
           val parameters = listOf(constructor.getParameterTypes)
 
           Entry
-            ( t"<init>",
+            ( "<init>",
               JvmMember
-                ( typeName, t"<init>", t"", false, false, false, parameters.size, Nil, Nil,
+                ( typeName, "<init>", "", false, false, false, parameters.size, Nil, Nil,
                   constructor.isVarArgs ),
               Prototype(parameters.map(javaType), Foreign.Type.Named(typeName)) )
 
@@ -1659,7 +1672,7 @@ object Kotlin:
         else if cls == java.lang.Byte.TYPE then "B"
         else if cls == java.lang.Character.TYPE then "C"
         else if cls.isArray then s"[${encode(cls.getComponentType.nn)}"
-        else s"L${cls.getName.nn.replace('.', '/')};"
+        else s"L${Primitive.replace(cls.getName.nn, '.', '/')};"
 
       val parameters: List[Text] = listOf(method.getParameterTypes).map(encode)
       val encoded: Text = parameters.join
@@ -1668,17 +1681,17 @@ object Kotlin:
     // Java types read through the same Kotlin-named model, so the rest of the machinery (`Text`
     // for strings, primitives, facade wrapping) applies uniformly.
     private def javaType(cls: Class[?]): Foreign.Type =
-      if cls == java.lang.Void.TYPE then Foreign.Type.Named(t"kotlin.Unit")
-      else if cls == java.lang.Integer.TYPE then Foreign.Type.Named(t"kotlin.Int")
-      else if cls == java.lang.Long.TYPE then Foreign.Type.Named(t"kotlin.Long")
-      else if cls == java.lang.Boolean.TYPE then Foreign.Type.Named(t"kotlin.Boolean")
-      else if cls == java.lang.Double.TYPE then Foreign.Type.Named(t"kotlin.Double")
-      else if cls == java.lang.Float.TYPE then Foreign.Type.Named(t"kotlin.Float")
-      else if cls == java.lang.Short.TYPE then Foreign.Type.Named(t"kotlin.Short")
-      else if cls == java.lang.Byte.TYPE then Foreign.Type.Named(t"kotlin.Byte")
-      else if cls == java.lang.Character.TYPE then Foreign.Type.Named(t"kotlin.Char")
-      else if cls == classOf[String] then Foreign.Type.Named(t"kotlin.String")
-      else Foreign.Type.Named(cls.getName.nn.replace('$', '.').nn.tt)
+      if cls == java.lang.Void.TYPE then Foreign.Type.Named("kotlin.Unit")
+      else if cls == java.lang.Integer.TYPE then Foreign.Type.Named("kotlin.Int")
+      else if cls == java.lang.Long.TYPE then Foreign.Type.Named("kotlin.Long")
+      else if cls == java.lang.Boolean.TYPE then Foreign.Type.Named("kotlin.Boolean")
+      else if cls == java.lang.Double.TYPE then Foreign.Type.Named("kotlin.Double")
+      else if cls == java.lang.Float.TYPE then Foreign.Type.Named("kotlin.Float")
+      else if cls == java.lang.Short.TYPE then Foreign.Type.Named("kotlin.Short")
+      else if cls == java.lang.Byte.TYPE then Foreign.Type.Named("kotlin.Byte")
+      else if cls == java.lang.Character.TYPE then Foreign.Type.Named("kotlin.Char")
+      else if cls == classOf[String] then Foreign.Type.Named("kotlin.String")
+      else Foreign.Type.Named(Primitive.replace(cls.getName.nn, '$', '.'))
 
     private def metadataOf(cls: Class[?]): Optional[KotlinClassMetadata] =
       // Plain Java classes (android.jar et al.) carry no `@Metadata`; a reflection-based fallback
@@ -1697,7 +1710,7 @@ object Kotlin:
             val types = parameters.map: parameter => foreignType(parameter.getType.nn)
 
             val defaults = parameters.map(Attributes.getDeclaresDefaultValue(_))
-            val names = parameters.map(_.getName.nn.tt)
+            val names = parameters.map(_.getName.nn)
             // The `Optional` final parameter is bound to a typed local before it is read
             // (`wildApprox`).
             val trailing: Optional[KmValueParameter] = parameters.last
@@ -1705,9 +1718,9 @@ object Kotlin:
 
             List:
               Entry
-                ( function.getName.nn.tt,
+                ( function.getName.nn,
                   JvmMember
-                    ( owner, signature.getName.nn.tt, signature.getDescriptor.nn.tt, static,
+                    ( owner, signature.getName.nn, signature.getDescriptor.nn, static,
                       false, false, parameters.size, defaults, names, vararg ),
                   Prototype(types, foreignType(function.getReturnType.nn)) )
 
@@ -1722,9 +1735,9 @@ object Kotlin:
         Optional(JvmExtensionsKt.getGetterSignature(property)).let: signature =>
           List:
             Entry
-              ( property.getName.nn.tt,
+              ( property.getName.nn,
                 JvmMember
-                  ( owner, signature.getName.nn.tt, signature.getDescriptor.nn.tt, false, true,
+                  ( owner, signature.getName.nn, signature.getDescriptor.nn, false, true,
                     false, 0, Nil, Nil ),
                 Prototype(Unset, result) )
 
@@ -1732,9 +1745,9 @@ object Kotlin:
             Optional(JvmExtensionsKt.getFieldSignature(property)).let: signature =>
               List:
                 Entry
-                  ( property.getName.nn.tt,
+                  ( property.getName.nn,
                     JvmMember
-                      ( owner, signature.getName.nn.tt, signature.getDescriptor.nn.tt, false, true,
+                      ( owner, signature.getName.nn, signature.getDescriptor.nn, false, true,
                         true, 0, Nil, Nil ),
                     Prototype(Unset, result) )
 
@@ -1746,9 +1759,9 @@ object Kotlin:
       properties.flatMap: property =>
         Optional(JvmExtensionsKt.getSetterSignature(property)).let: signature =>
           List:
-            property.getName.nn.tt ->
+            property.getName.nn ->
               JvmMember
-                ( owner, signature.getName.nn.tt, signature.getDescriptor.nn.tt, false, true,
+                ( owner, signature.getName.nn, signature.getDescriptor.nn, false, true,
                   false, 1, Nil, Nil )
 
         . or(Nil)
@@ -1763,7 +1776,7 @@ object Kotlin:
           val types = parameters.map: parameter => foreignType(parameter.getType.nn)
 
           val defaults = parameters.map(Attributes.getDeclaresDefaultValue(_))
-          val names = parameters.map(_.getName.nn.tt)
+          val names = parameters.map(_.getName.nn)
           // The `Optional` final parameter is bound to a typed local before it is read
           // (`wildApprox`).
           val trailing: Optional[KmValueParameter] = parameters.last
@@ -1771,9 +1784,9 @@ object Kotlin:
 
           List:
             Entry
-              ( t"<init>",
+              ( "<init>",
                 JvmMember
-                  ( owner, signature.getName.nn.tt, signature.getDescriptor.nn.tt, false, false,
+                  ( owner, signature.getName.nn, signature.getDescriptor.nn, false, false,
                     false, parameters.size, defaults, names, vararg ),
                 Prototype(types, Foreign.Type.Named(owner)) )
 
@@ -1809,7 +1822,7 @@ object Kotlin:
     private def foreignType(tpe: KmType): Foreign.Type =
       val base: Foreign.Type = tpe.classifier match
         case classifier: KmClassifier.Class =>
-          val name = classifier.getName.nn.replace("/", ".").nn.tt
+          val name = Primitive.replace(classifier.getName.nn, "/", ".")
 
           val arguments = tpe.getArguments.nn.asScala.to(List).flatMap: projection =>
             Optional(projection.getType).let { tpe => List(foreignType(tpe)) }.or(Nil)
@@ -1817,16 +1830,16 @@ object Kotlin:
           if arguments.nil then Foreign.Type.Named(name) else Foreign.Type.Applied(name, arguments)
 
         case classifier: KmClassifier.TypeAlias =>
-          Foreign.Type.Named(classifier.getName.nn.replace("/", ".").nn.tt)
+          Foreign.Type.Named(Primitive.replace(classifier.getName.nn, "/", "."))
 
         case classifier: KmClassifier.TypeParameter =>
           Foreign.Type.Named(t"#${classifier.getId}")
 
         case _ =>
-          Foreign.Type.Named(t"*")
+          Foreign.Type.Named("*")
 
       if Attributes.isNullable(tpe)
-      then Foreign.Type.Union(List(base, Foreign.Type.Named(t"null")))
+      then Foreign.Type.Union(List(base, Foreign.Type.Named("null")))
       else base
 
   given int: (Int is Interoperable in Kotlin of "kotlin.Int") =

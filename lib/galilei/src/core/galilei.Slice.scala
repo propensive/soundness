@@ -36,7 +36,6 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import denominative.nil
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
@@ -89,7 +88,7 @@ object Slice:
       val locking = !lockFlags.nil
       val range: (Long, Long) = (value.offset, value.extent)
 
-      val real: Text = if locking then AccessRegister.key(value.path.nioPath) else t""
+      val real: Text = if locking then AccessRegister.key(value.path.nioPath) else ""
 
       val awaiting = flags.has(OpenFlag.Await)
 

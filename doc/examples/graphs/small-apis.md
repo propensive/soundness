@@ -13,36 +13,36 @@ alternative A `Dag`
       import strategies.throwUnsafely
 
       val histories = Dag
-        ( t"Henry V" -> Set(t"Henry IV"),
-          t"Henry IV" -> Set(t"Richard II"),
-          t"Richard II" -> Set() )
+        ( "Henry V" -> Set("Henry IV"),
+          "Henry IV" -> Set("Richard II"),
+          "Richard II" -> Set() )
 
       val first: Set[Text] = histories.sources
-      val before: Set[Text] = histories.reachable(t"Henry V")
+      val before: Set[Text] = histories.reachable("Henry V")
 alternative A `Digraph`
   highlight Digraph  cycles allowed
   code
       import strategies.throwUnsafely
 
       val histories = Digraph
-        ( t"Henry V" -> Set(t"Henry IV"),
-          t"Henry IV" -> Set(t"Richard II"),
-          t"Richard II" -> Set() )
+        ( "Henry V" -> Set("Henry IV"),
+          "Henry IV" -> Set("Richard II"),
+          "Richard II" -> Set() )
 
       val first: Set[Text] = histories.sources
-      val before: Set[Text] = histories.reachable(t"Henry V")
+      val before: Set[Text] = histories.reachable("Henry V")
 alternative A `Map`
   highlight Map  an ordinary collection
   code
       import strategies.throwUnsafely
 
       val histories = Map
-        ( t"Henry V" -> Set(t"Henry IV"),
-          t"Henry IV" -> Set(t"Richard II"),
-          t"Richard II" -> Set() )
+        ( "Henry V" -> Set("Henry IV"),
+          "Henry IV" -> Set("Richard II"),
+          "Richard II" -> Set() )
 
       val first: Set[Text] = histories.sources
-      val before: Set[Text] = histories.reachable(t"Henry V")
+      val before: Set[Text] = histories.reachable("Henry V")
 ##
 ```
 

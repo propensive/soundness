@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 2 1 0 07f506f815052a540b4b1a30557d32ed
++       val config = SshConfig("""
+
+@ 8 1 0 1c32171f72368ab914ee47930bd2464e
++       val court = config.resolve("court")
+
+@ 0 1 0 06e54cbcde080e630dc3ccd24cd38378
++   highlight or("hamlet")  the default, chosen here
+
+@ 2 1 0 1d63a1f683fbb7fb03fbe2f20c779ec5
++       val config = SshConfig("""
+
+@ 0 2 0 0c5878357800ddb504a22966098652dc
++       val court = config.resolve("court")
++       val user: Text = court.user.or("hamlet")

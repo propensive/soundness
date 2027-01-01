@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 1 0 0c02291d1d8f9ce9044d9909f8d08ccf
++         case truetype: Truetype => truetype.subset("Hello")
+
+@ 0 1 0 1a335216f558fc410addc81ce8e31847
++       def measure(font: Sfnt): Quantity[Ems[1]] = font.width("Hello world")
+
+@ 0 1 0 077c48afc0af67250d86dbb258b608c3
++           and `Vmtx`. The companion extracts a case from its text (`Sfnt.Table.Ttf("cmap")`),
+
+@ 0 1 0 138b1e0b0b5938a8129834342c3a6bb3
++           (`Sfnt.Table.Otf("OS/2")`), with `OS/2` and `CFF ` spelled as the file spells them.
+
+@ 0 1 0 080d990923bb95ff1e2cdabed7295ca8
++       def measure(font: Sfnt): Quantity[Ems[1]] = font.width("AB")
+
+@ 0 1 0 085ef5989bf2586711352803bcfe1585
++       def reduce(font: Truetype): Truetype = font.subset("Hello world")

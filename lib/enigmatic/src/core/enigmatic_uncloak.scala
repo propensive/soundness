@@ -109,7 +109,7 @@ extension (data: Data)
 
     def detail(error: Throwable): Optional[Text] = error.getMessage match
       case null         => Unset
-      case text: String => text.tt
+      case text: String => text
 
     val plaintext =
       // Matched by class name (see `securityException`): `javax.crypto`/`java.security` types

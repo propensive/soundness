@@ -36,7 +36,6 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gossamer.*
 import rudiments.*
 import vacuous.*
 
@@ -56,7 +55,7 @@ object Pkcs8:
       case Asn1.Sequence(Asn1.Integer(version) :: identifier :: Asn1.OctetString(octets) :: rest) =>
         Pkcs8(version, identifier, octets, rest)
 
-      case _ => abort(PrivateKey.Error(Reason.Malformed(t"the document is not a PrivateKeyInfo")))
+      case _ => abort(PrivateKey.Error(Reason.Malformed("the document is not a PrivateKeyInfo")))
 
   def wrap(identifier: Asn1, octets: Data): Data =
     val info: Asn1 = Asn1.Sequence(List(Version, identifier, Asn1.OctetString(octets)))
@@ -69,7 +68,7 @@ object Pkcs8:
       case Asn1.Sequence(Asn1.Integer(_) :: Asn1.Integer(_) :: _) =>
         wrap(Asn1.Sequence(List(Asn1.ObjectId(KeyAlgorithm.Rsa), Asn1.Null)), data)
 
-      case _ => abort(PrivateKey.Error(Reason.Malformed(t"the document is not an RSAPrivateKey")))
+      case _ => abort(PrivateKey.Error(Reason.Malformed("the document is not an RSAPrivateKey")))
 
   // A SEC1 `ECPrivateKey` (RFC 5915) is the key material of a PKCS#8 EC key, whose identifier
   // names the curve in its parameters — taken from the SEC1 document's own `[0]` field, which
@@ -80,10 +79,10 @@ object Pkcs8:
         val curve = rest.reap:
           case Asn1.Tagged(0, true, curve: Asn1.ObjectId) => curve
 
-        curve.lay(abort(PrivateKey.Error(Reason.Malformed(t"the EC key names no curve")))): curve =>
+        curve.lay(abort(PrivateKey.Error(Reason.Malformed("the EC key names no curve")))): curve =>
           wrap(Asn1.Sequence(List(Asn1.ObjectId(KeyAlgorithm.Ec), curve)), data)
 
-      case _ => abort(PrivateKey.Error(Reason.Malformed(t"the document is not an ECPrivateKey")))
+      case _ => abort(PrivateKey.Error(Reason.Malformed("the document is not an ECPrivateKey")))
 
   // Whether `public` can be answered for the key: an RSA or DSA public key is computed from the
   // private one, but an EC, Ed25519 or ML-DSA public key is `d·G`, which no provider recomputes,
@@ -221,7 +220,7 @@ object Pkcs8:
 
   private def asn1(data: Data)(using Tactic[PrivateKey.Error], Diagnostics): Asn1 =
     safely(Der(data).as[Asn1]).or:
-      abort(PrivateKey.Error(Reason.Malformed(t"the document is not DER")))
+      abort(PrivateKey.Error(Reason.Malformed("the document is not DER")))
 
 case class Pkcs8(version: BigInt, identifier: Asn1, octets: Data, rest: List[Asn1])
 
@@ -233,7 +232,7 @@ object Spki:
       case Asn1.Sequence(List(identifier, Asn1.BitString(bits, 0))) => Spki(identifier, bits)
 
       case _ =>
-        val reason = PublicKey.Error.Reason.Malformed(t"the document is not a SubjectPublicKeyInfo")
+        val reason = PublicKey.Error.Reason.Malformed("the document is not a SubjectPublicKeyInfo")
         abort(PublicKey.Error(reason))
 
   def wrap(identifier: Asn1, bits: Data): Data =
@@ -268,6 +267,6 @@ object Spki:
 
       case _ =>
         abort:
-          PublicKey.Error(PublicKey.Error.Reason.Malformed(t"the document is not an RSAPublicKey"))
+          PublicKey.Error(PublicKey.Error.Reason.Malformed("the document is not an RSAPublicKey"))
 
 case class Spki(identifier: Asn1, bits: Data)

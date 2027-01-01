@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 0a0ead53d6d011811618db51cd062bb3
++       val fingerprint = "Hello world".digest[Md5]
+
+@ 2 1 0 0a4017bee89bd2081c385e2fe52709a3
++       val fingerprint = "Hello world".digest[Md5]
+
+@ 0 1 0 023f48aeb1b22fd304c83927718deddd
++       val fingerprint = "Hello world".digest[Sha2[256]]

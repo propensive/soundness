@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 0d65e7a5f91ebc7611287c46db29b323
++       val hamlet = Play("Hamlet", 5)
+
+@ 4 1 0 15268423547f345f19475f861247fe05
++       val hamlet = Play("Hamlet", 5)

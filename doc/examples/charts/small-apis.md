@@ -8,19 +8,19 @@ compile
 alternative Bars
   highlight Bars()
   code
-      val deaths = Dataset(t"deaths")((t"Hamlet", 8.0), (t"Macbeth", 7.0), (t"Lear", 10.0))
+      val deaths = Dataset("deaths")(("Hamlet", 8.0), ("Macbeth", 7.0), ("Lear", 10.0))
 
       val drawing: Svg = deaths.chart(Bars()).in[Svg]
 alternative A pie
   highlight Pie()
   code
-      val deaths = Dataset(t"deaths")((t"Hamlet", 8.0), (t"Macbeth", 7.0), (t"Lear", 10.0))
+      val deaths = Dataset("deaths")(("Hamlet", 8.0), ("Macbeth", 7.0), ("Lear", 10.0))
 
       val drawing: Svg = deaths.chart(Pie()).in[Svg]
 alternative A histogram
   highlight Histogram()  a kind which draws samples, not points
   code
-      val deaths = Samples(t"deaths")(8.0, 7.0, 10.0, 6.0, 5.0)
+      val deaths = Samples("deaths")(8.0, 7.0, 10.0, 6.0, 5.0)
 
       val drawing: Svg = deaths.chart(Histogram()).in[Svg]
 ##

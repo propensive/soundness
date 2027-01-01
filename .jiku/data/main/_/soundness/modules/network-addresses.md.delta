@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 1caebe0a3b65a3b214dec52d5adb8f9e
++ Out.println("https://example.com/".as[HttpUrl].show)
+
+@ 0 1 0 0a3c4f66b3fea5ef0498fb9eab82540c
++ Out.println("simple@example.com".as[EmailAddress].show)
+
+@ 0 1 0 06c33167c17ab9321605f61195404390
++ "not an address".as[EmailAddress]
+
+@ 0 1 0 15988ddd96f65a1c0d5d3c99e3723703
++ "256.1.1.1".as[Ipv4]

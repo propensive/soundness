@@ -50,40 +50,40 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
     . protect(body)
 
   val counts: Tree = Tree.Node(Map(
-    t"first"  -> Tree.Leaf(t"one"),
-    t"second" -> Tree.Leaf(t"2"),
-    t"third"  -> Tree.Items(List(Tree.Leaf(t"3"), Tree.Leaf(t"four"))),
-    t"kind"   -> Tree.Node(Map())))
+    "first"  -> Tree.Leaf("one"),
+    "second" -> Tree.Leaf("2"),
+    "third"  -> Tree.Items(List(Tree.Leaf("3"), Tree.Leaf("four"))),
+    "kind"   -> Tree.Node(Map())))
   val percy: Tree = Tree.Node(Map(
-    t"name"   -> Tree.Leaf(t"Percy"),
-    t"size"   -> Tree.Leaf(t"12345"),
-    t"active" -> Tree.Leaf(t"yes"),
-    t"raw"    -> Tree.Leaf(t"x"),
-    t"extras" -> Tree.Leaf(t"")))
+    "name"   -> Tree.Leaf("Percy"),
+    "size"   -> Tree.Leaf("12345"),
+    "active" -> Tree.Leaf("yes"),
+    "raw"    -> Tree.Leaf("x"),
+    "extras" -> Tree.Leaf("")))
 
-  val hal: Tree = Tree.Node(Map(t"name" -> Tree.Leaf(t"Hal")))
+  val hal: Tree = Tree.Node(Map("name" -> Tree.Leaf("Hal")))
 
   val lear: Tree = Tree.Node(Map(
-    t"nickname" -> Tree.Leaf(t"Nuncle"),
-    t"aliases"  -> Tree.Items(List(Tree.Leaf(t"Lear"), Tree.Leaf(t"King"))),
-    t"partner"  -> Tree.Node(Map(t"name" -> Tree.Leaf(t"Cordelia"))),
-    t"pets"     -> Tree.Items(List(
-      Tree.Node(Map(t"name" -> Tree.Leaf(t"Tray"))),
-      Tree.Node(Map(t"name" -> Tree.Leaf(t"Blanch")))))))
+    "nickname" -> Tree.Leaf("Nuncle"),
+    "aliases"  -> Tree.Items(List(Tree.Leaf("Lear"), Tree.Leaf("King"))),
+    "partner"  -> Tree.Node(Map("name" -> Tree.Leaf("Cordelia"))),
+    "pets"     -> Tree.Items(List(
+      Tree.Node(Map("name" -> Tree.Leaf("Tray"))),
+      Tree.Node(Map("name" -> Tree.Leaf("Blanch")))))))
 
   val estate: Tree = Tree.Node(Map(
-    t"owner" -> Tree.Node(Map(
-      t"name"    -> Tree.Leaf(t"Poins"),
-      t"address" -> Tree.Node(Map(t"city" -> Tree.Leaf(t"Messina"))))),
-    t"tags"  -> Tree.Items(List(
-      Tree.Node(Map(t"label" -> Tree.Leaf(t"old"))),
-      Tree.Node(Map(t"label" -> Tree.Leaf(t"large")))))))
+    "owner" -> Tree.Node(Map(
+      "name"    -> Tree.Leaf("Poins"),
+      "address" -> Tree.Node(Map("city" -> Tree.Leaf("Messina"))))),
+    "tags"  -> Tree.Items(List(
+      Tree.Node(Map("label" -> Tree.Leaf("old"))),
+      Tree.Node(Map("label" -> Tree.Leaf("large")))))))
 
   def run(): Unit =
     suite(m"Scalar fields"):
       test(m"a text field is read with its declared Text type"):
         PersonRecords.record(percy).name
-      . assert(_ == t"Percy")
+      . assert(_ == "Percy")
 
       test(m"a field's result type may differ from its origin type"):
         val size: Int = PersonRecords.record(percy).size
@@ -100,7 +100,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"a field may return the raw origin value"):
         PersonRecords.record(percy).raw
-      . assert(_ == Tree.Leaf(t"x"))
+      . assert(_ == Tree.Leaf("x"))
 
       test(m"a record retains its underlying data"):
         PersonRecords.record(percy).data
@@ -108,12 +108,12 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"selectDynamic dispatches on the field name"):
         Universal.cast[Text raises TreeError](PersonRecords.record(percy).selectDynamic("name"))
-      . assert(_ == t"Percy")
+      . assert(_ == "Percy")
 
     suite(m"Member parameters"):
       test(m"a member's parameters reach the Intensional instance verbatim"):
         PersonRecords.record(percy).extras
-      . assert(_ == List(t"alpha", t"beta"))
+      . assert(_ == List("alpha", "beta"))
 
       test(m"a record evaluates a field on every access"):
         val record = PersonRecords.record(percy)
@@ -126,15 +126,15 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
     suite(m"Nested records"):
       test(m"a nested member yields a nested record"):
         NestedRecords.record(estate).owner.name
-      . assert(_ == t"Poins")
+      . assert(_ == "Poins")
 
       test(m"nested records nest again"):
         NestedRecords.record(estate).owner.address.city
-      . assert(_ == t"Messina")
+      . assert(_ == "Messina")
 
       test(m"a repeated record member yields a list of records"):
         NestedRecords.record(estate).tags.map(_.label)
-      . assert(_ == List(t"old", t"large"))
+      . assert(_ == List("old", "large"))
 
       test(m"an absent list member yields an empty list"):
         NestedRecords.record(Tree.Node(Map())).tags
@@ -147,16 +147,16 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an optional field is present when supplied"):
         MultiplicityRecords.record(lear).nickname
-      . assert(_ == t"Nuncle")
+      . assert(_ == "Nuncle")
 
       test(m"an optional field has an Optional type"):
         val nickname: Optional[Text] = MultiplicityRecords.record(lear).nickname
         nickname
-      . assert(_ == t"Nuncle")
+      . assert(_ == "Nuncle")
 
       test(m"a repeated scalar field is a list"):
         MultiplicityRecords.record(lear).aliases
-      . assert(_ == List(t"Lear", t"King"))
+      . assert(_ == List("Lear", "King"))
 
       test(m"an absent repeated field is an empty list"):
         MultiplicityRecords.record(hal).aliases
@@ -168,56 +168,56 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an optional record is read when present"):
         MultiplicityRecords.record(lear).partner.let(_.name)
-      . assert(_ == t"Cordelia")
+      . assert(_ == "Cordelia")
 
       test(m"a repeated record is a list of records"):
         MultiplicityRecords.record(lear).pets.map(_.name)
-      . assert(_ == List(t"Tray", t"Blanch"))
+      . assert(_ == List("Tray", "Blanch"))
 
       test(m"a tuple carries optional and repeated elements"):
         val tuple = MultiplicityRecords.tuple(lear)
         (tuple.nickname, tuple.aliases, tuple.partner.let(_.name), tuple.pets.map(_.name))
-      . assert(_ == (t"Nuncle", List(t"Lear", t"King"), t"Cordelia", List(t"Tray", t"Blanch")))
+      . assert(_ == ("Nuncle", List("Lear", "King"), "Cordelia", List("Tray", "Blanch")))
 
     suite(m"Unions and keyed members"):
       val shapes: Tree = Tree.Node(Map(
-        t"id"     -> Tree.Leaf(t"x1"),
-        t"tags"   -> Tree.Items(List(Tree.Leaf(t"a"), Tree.Leaf(t"b"))),
-        t"sizes"  -> Tree.Leaf(t"four"),
-        t"labels" -> Tree.Node(Map(t"k" -> Tree.Leaf(t"v"))),
-        t"owners" -> Tree.Node(Map(t"o" -> Tree.Node(Map(t"name" -> Tree.Leaf(t"Olga"))))),
-        t"rows"   -> Tree.Items(List(Tree.Items(List(Tree.Leaf(t"r1"))), Tree.Items(List())))))
+        "id"     -> Tree.Leaf("x1"),
+        "tags"   -> Tree.Items(List(Tree.Leaf("a"), Tree.Leaf("b"))),
+        "sizes"  -> Tree.Leaf("four"),
+        "labels" -> Tree.Node(Map("k" -> Tree.Leaf("v"))),
+        "owners" -> Tree.Node(Map("o" -> Tree.Node(Map("name" -> Tree.Leaf("Olga"))))),
+        "rows"   -> Tree.Items(List(Tree.Items(List(Tree.Leaf("r1"))), Tree.Items(List())))))
 
       val shapes2: Tree = Tree.Node(Map(
-        t"id"   -> Tree.Node(Map(t"name" -> Tree.Leaf(t"n1"))),
-        t"tags" -> Tree.Leaf(t"solo")))
+        "id"   -> Tree.Node(Map("name" -> Tree.Leaf("n1"))),
+        "tags" -> Tree.Leaf("solo")))
 
       test(m"a union reads the alternative matching the value's kind"):
         ShapeRecords.record(shapes).id match
           case text: Text => text
-          case _: Record  => t""
-      . assert(_ == t"x1")
+          case _: Record  => ""
+      . assert(_ == "x1")
 
       test(m"a union's other alternative is a nested record"):
         ShapeRecords.record(shapes2).id match
           case text: Text => text
           case record: Record => Universal.cast[Text raises TreeError](record.selectDynamic("name"))
-      . assert(_ == t"n1")
+      . assert(_ == "n1")
 
       test(m"a union has the union of its alternatives' types"):
         val id: Text | Record = ShapeRecords.record(shapes).id
         id match
           case text: Text => text
-          case _: Record  => t""
-      . assert(_ == t"x1")
+          case _: Record  => ""
+      . assert(_ == "x1")
 
       test(m"a repeated alternative reads as a list"):
         ShapeRecords.record(shapes).tags
-      . assert(_ == List(t"a", t"b"))
+      . assert(_ == List("a", "b"))
 
       test(m"a single alternative reads as one value"):
         ShapeRecords.record(shapes2).tags
-      . assert(_ == t"solo")
+      . assert(_ == "solo")
 
       test(m"an optional union reads Unset when absent"):
         ShapeRecords.record(shapes2).sizes
@@ -229,39 +229,39 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"a keyed value member reads as a map"):
         ShapeRecords.record(shapes).labels
-      . assert(_ == Map(t"k" -> t"v"))
+      . assert(_ == Map("k" -> "v"))
 
       test(m"a keyed record member reads as a map of records"):
         ShapeRecords.record(shapes).owners.stdlib.map { (key, owner) => (key, owner.name) }
-      . assert(_ == scala.collection.immutable.Map(t"o" -> t"Olga"))
+      . assert(_ == scala.collection.immutable.Map("o" -> "Olga"))
 
       test(m"an absent keyed member reads as an empty map"):
         ShapeRecords.record(shapes2).labels
       . assert(_.nil)
 
       test(m"a single-alternative union nests a multiplicity"):
-        ShapeRecords.record(shapes).rows.map(_.join(t","))
-      . assert(_ == List(t"r1", t""))
+        ShapeRecords.record(shapes).rows.map(_.join(","))
+      . assert(_ == List("r1", ""))
 
       test(m"a tuple reads unions and maps too"):
         val tuple = ShapeRecords.tuple(shapes)
         val id = tuple.id match
           case text: Text => text
-          case _          => t""
+          case _          => ""
         (id, tuple.tags, tuple.labels)
-      . assert(_ == (t"x1", List(t"a", t"b"), Map(t"k" -> t"v")))
+      . assert(_ == ("x1", List("a", "b"), Map("k" -> "v")))
 
     suite(m"Independence"):
       test(m"records from the same specification are independent"):
         val a = PersonRecords.record(percy)
         val b = PersonRecords.record(hal)
         (a.name, b.name)
-      . assert(_ == (t"Percy", t"Hal"))
+      . assert(_ == ("Percy", "Hal"))
 
       test(m"specifications coexist with distinct fields"):
-        val title = TitleRecords.record(Tree.Node(Map(t"title" -> Tree.Leaf(t"Dr"))))
+        val title = TitleRecords.record(Tree.Node(Map("title" -> Tree.Leaf("Dr"))))
         (title.title, PersonRecords.record(percy).name)
-      . assert(_ == (t"Dr", t"Percy"))
+      . assert(_ == ("Dr", "Percy"))
 
     suite(m"Named tuples"):
       test(m"a tuple has the specification's names and types, in order"):
@@ -270,7 +270,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
           PersonRecords.tuple(percy)
 
         tuple.name
-      . assert(_ == t"Percy")
+      . assert(_ == "Percy")
 
       test(m"a tuple's elements are accessed by name"):
         PersonRecords.tuple(percy).size
@@ -279,19 +279,19 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
       test(m"a tuple destructures positionally"):
         val (name, size, active, _, _, _) = PersonRecords.tuple(percy)
         (name, size, active)
-      . assert(_ == (t"Percy", 5, true))
+      . assert(_ == ("Percy", 5, true))
 
       test(m"a tuple's underlying tuple is plain"):
-        TitleRecords.tuple(Tree.Node(Map(t"title" -> Tree.Leaf(t"Dr")))).toTuple
-      . assert(_ == Tuple1(t"Dr"))
+        TitleRecords.tuple(Tree.Node(Map("title" -> Tree.Leaf("Dr")))).toTuple
+      . assert(_ == Tuple1("Dr"))
 
       test(m"a nested node becomes a nested tuple"):
         NestedRecords.tuple(estate).owner.address.city
-      . assert(_ == t"Messina")
+      . assert(_ == "Messina")
 
       test(m"a list member becomes a list of tuples"):
         NestedRecords.tuple(estate).tags.map(_.label)
-      . assert(_ == List(t"old", t"large"))
+      . assert(_ == List("old", "large"))
 
       test(m"a tuple evaluates each field once, when it is built"):
         val before = TreeProvider.evaluations.get
@@ -309,8 +309,8 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
       test(m"a failing field raises through attempt, not by throwing"):
         attempt[TreeError](CountRecords.record(counts).first) match
           case Attempt.Failure(error) => error.reason
-          case Attempt.Success(_)     => t"read"
-      . assert(_ == t"not a number")
+          case Attempt.Success(_)     => "read"
+      . assert(_ == "not a number")
 
       test(m"a field which reads cleanly succeeds under attempt"):
         attempt[TreeError](CountRecords.record(counts).second) match
@@ -321,8 +321,8 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
       test(m"a union's unoffered kind raises through the tactic"):
         attempt[TreeError](CountRecords.record(counts).kind) match
           case Attempt.Failure(error) => error.reason
-          case Attempt.Success(_)     => t"read"
-      . assert(_ == t"its kind, node, is not one the union offers")
+          case Attempt.Success(_)     => "read"
+      . assert(_ == "its kind, node, is not one the union offers")
 
       test(m"every failing field of a record is collected"):
         val record = CountRecords.record(counts)
@@ -336,15 +336,15 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
         . reasons
       . assert:
           _ == List
-                ( t"not a number",
-                  t"not a number",
-                  t"its kind, node, is not one the union offers" )
+                ( "not a number",
+                  "not a number",
+                  "its kind, node, is not one the union offers" )
 
       test(m"a tuple's failing field raises through the tactic where it is built"):
         attempt[TreeError](CountRecords.tuple(counts)) match
           case Attempt.Failure(error) => error.reason
-          case Attempt.Success(_)     => t"built"
-      . assert(_ == t"not a number")
+          case Attempt.Success(_)     => "built"
+      . assert(_ == "not a number")
 
     suite(m"Compiletime checks"):
       test(m"an undeclared field does not compile"):

@@ -20,7 +20,7 @@ detail
     case class PortError(port: Int)(using Diagnostics)
     extends Error(m"the port $port is not available")
 
-    PortError(80).message.text   // t"the port 80 is not available"
+    PortError(80).message.text   // "the port 80 is not available"
     ```
 
     An error type has a bolt code — `Error(25, 1, 0)`, the first error of the twenty-fifth
@@ -48,7 +48,7 @@ detail
           case class PortError(port: Int)(using Diagnostics)
           extends Error(900, 1, 0)(m"the port $port is not available")
 
-          PortError(80).errorCode    // t"↯/s.900.1"
+          PortError(80).errorCode    // "↯/s.900.1"
           PortError(80).getMessage   // "↯/s.900.1 the port 80 is not available"
     frame
       label With a reason, numbered within it
@@ -68,9 +68,9 @@ detail
           case class PortError(port: Int, reason: PortError.Reason)(using Diagnostics)
           extends Error(900, 1, reason.number)(m"the port $port is not available because $reason")
 
-          PortError(80, PortError.Reason.Privileged).errorCode   // t"↯/s.900.1.2"
+          PortError(80, PortError.Reason.Privileged).errorCode   // "↯/s.900.1.2"
           PortError(80, PortError.Reason.Privileged).message.text
-          // t"the port 80 is not available because it is below 1024 and needs privilege"
+          // "the port 80 is not available because it is below 1024 and needs privilege"
     ##
     ```
 
@@ -120,7 +120,7 @@ entry .Error   the base of every Soundness error: a number, a structured message
       extends Error(m"the port $port is not available")
 
       val error = PortError(80)
-      error.message.text      // t"the port 80 is not available"
+      error.message.text      // "the port 80 is not available"
       error.component         // the package the error class is in
       error.getStackTrace.nn.length > 0   // true, under stackTracesDiagnostics
       ```
@@ -210,9 +210,9 @@ entry .Bolt   a bolt code: the name of a diagnostic, such as `↯/s.25.1.2` or `
 
       ```scala
       val code = Bolt('s', 118, 1).carrying(Bolt('t', 1, 7))
-      code.text           // t"↯/s.118.1/t.1.7"
-      code.cause.nn.text  // t"↯/t.1.7"
-      Bolt.parse(t"↯/s.25.1.2").variant   // 2
+      code.text           // "↯/s.118.1/t.1.7"
+      code.cause.nn.text  // "↯/t.1.7"
+      Bolt.parse("↯/s.25.1.2").variant   // 2
       ```
 
       The record of what each of Soundness's codes means is `bolt.tel` in `doc/errors`,
@@ -256,13 +256,13 @@ entry .Message   a structured message: fixed text with typed, distinguishable pa
       ```scala
       import soundness.*
 
-      val name = t"world"
+      val name = "world"
       val message = m"hello $name"
 
-      message.texts      // List(t"hello ", t"")
-      message.messages   // List(Message(t"world"))
-      message.text       // t"hello world"
-      (message + m"!").text   // t"hello world!"
+      message.texts      // List("hello ", "")
+      message.messages   // List(Message("world"))
+      message.text       // "hello world"
+      (message + m"!").text   // "hello world!"
       ```
 
       A message's parts may be nested to any depth: an embedded `Message` keeps its own
@@ -316,9 +316,9 @@ entry .m   the `m"…"` interpolator: a `Message` from literal text and `Communi
     val reason = m"it needs privilege"
 
     m"the port $port is not available: $reason".text
-    // t"the port 80 is not available: it needs privilege"
+    // "the port 80 is not available: it needs privilege"
 
-    m"the field `name` is absent".messages   // List(Message(t"name"))
+    m"the field `name` is absent".messages   // List(Message("name"))
     ```
 
     Text between a pair of backticks becomes an embedded part — a message of its own,
@@ -354,7 +354,7 @@ entry .Communicable   the typeclass of values which can read in prose: a value t
           case Monday  => m"the first day of the week"
           case Tuesday => m"the second day of the week"
 
-      m"today is ${Weekday.Monday}".text   // t"today is the first day of the week"
+      m"today is ${Weekday.Monday}".text   // "today is the first day of the week"
       ```
 
       A `Communicable` is a `Transcribable to Message`: converting a value to a message is
@@ -365,7 +365,6 @@ entry .Communicable   the typeclass of values which can read in prose: a value t
   refer fulminate.Message
   refer fulminate.communicate
   entry .text   `Text` as itself, quoted with `“ ”` if it is empty or begins or ends with a space
-  entry .string   `String` as its text
   entry .char   a `Char` as the character
   entry .int   an `Int` in decimal
   entry .long   a `Long` in decimal
@@ -526,7 +525,7 @@ entry .TextEscapes   decodes the standard escape sequences in text: `\n`, `\t`, 
       import soundness.*
       import unsafeExceptions.canThrowAny
 
-      TextEscapes.escape(t"a\\tb")   // t"a\tb", with a real tab
+      TextEscapes.escape("a\\tb")   // "a\tb", with a real tab
       ```
   entry .standardEscape   decodes one character at a position: the character (or -1), the next position, and whether an escape is open
       `standardEscape(text, cursor, escaping)` reads the character at `cursor` in the state
@@ -554,7 +553,7 @@ entry .printables   the `Printable` instance for `Message`, as a given to import
       import printables.messagePrintable
 
       val message: Message = m"the port `80` is not available"
-      message.print   // t"the port 80 is not available"
+      message.print   // "the port 80 is not available"
       ```
   entry .messagePrintable   prints a `Message` as its plain `text`, whatever the terminal
 

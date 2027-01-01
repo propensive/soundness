@@ -11,7 +11,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      given globe: Environment = name => if name == t"COLUMNS" then t"80" else Unset
+      given globe: Environment = name => if name == "COLUMNS" then "80" else Unset
 
       val columns = Environment.columns
 frame
@@ -20,7 +20,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      given globe: Environment = name => if name == t"COLUMNS" then t"80" else Unset
+      given globe: Environment = name => if name == "COLUMNS" then "80" else Unset
 
       val columns = Environment.columns
       val margin: Int = (columns - 66)/2
@@ -30,7 +30,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      given globe: Environment = name => if name == t"COLUMNS" then t"80" else Unset
+      given globe: Environment = name => if name == "COLUMNS" then "80" else Unset
 
       val columns = Environment.columns
       val margin: Text = columns

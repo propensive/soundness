@@ -1,0 +1,89 @@
+jiku 2 release
+
+@ 0 1 0 1b5299c6f5b45fe7181aaa20df35d6ef
++     generic form is its text, `"/home/work"`, and that text becomes a `java.nio.file.Path` or
+
+@ 2 1 0 0496f50e3fbf8fe30e289447299b8435
++       def home[path: Instantiable across Paths from Text]: path = path("/home/work")
+
+@ 0 1 0 17b8e6705c33e0fa17e9c86d655a64b5
++         ("text/plain", HttpStreams.Body(Data(72, 105)))
+
+@ 2 1 0 1a7191ec1956d476027634f2bfee8794
++       def home[path: Instantiable across Paths from Text]: path = path("/home/work")
+
+@ 0 1 0 071773aef5c8017f1229706341233e7d
++       def site[url: Instantiable across Urls from Text]: url = url("https://example.com/")
+
+@ 0 1 0 0a86def87391224d0c7dbc8b07089086
++       parse[Uuid]("e3b0c442-98fc-1c14-9afb-f4c8996fb924")
+
+@ 0 6 0 04fdfe7503fdba361235695841b82881
++ entry .Text   the string type every Soundness library exchanges text as
++     `Text` is a type alias of `String`: one type with two names. Code which uses Soundness is
++     compiled with `-Zbare-string`, which hides the methods `java.lang.String` declares, so that
++     `length`, `contains` or `trim` on a text is Soundness's operation of that name, from
++     gossamer and the collection typeclasses, and not Java's. What Java's `String` offers is
++     still to be had from `Primitive`, as in `Primitive.codePointAt(text, 0)`, and needs no
++     null-check.
+
+@ 0 4 0 083329900fd3eeee1fd769dd973d9c7e
++     val greeting: Text = "Hello"
++     val joined: Text = greeting+", "+"world"
++     val string: String = joined   // the same type
+
+@ 0 6 0 005118516223a713083934f4e4619d25
++     The instances which make it a first-class text type are in the companions of their
++     typeclasses, where they need no import: `+` and `*`, the empty text as `Zeroic`, the
++     collection typeclasses (`Traversable by Char`, `Reshapable`, `Inclusive`, `Reversible`) and
++     `Discernible`. There is none for `Comparable`, since text has more than one order: a
++     collation must be chosen.
+
+@ 0 4 0 0664ee9a8b56f2e9034ea1e8eceb60ae
++     The object `Text` makes a text of something else: an array of characters, an array of ASCII
++     bytes, or a primitive value.
+
+@ 0 2 0 0eed214d96c22eaf1c03c2026fb97e5c
++ entry .tt   the text of a primitive value, such as `42.tt`, or of a `StringBuilder`
+
+@ 0 3 0 1667ff3b949e719b1a14bede687f1476
+
+@ 0 1 0 10848401093d2b7307cfa4cecdf9e8c6
++     `text.subsumes("lo")` is substring containment through `String.indexOf`, with no
+
+@ 0 1 0 18a43e30661feb3017aa8e23ac1273b3
++     "Hello".subsumes("ell")   // true
+
+@ 0 1 0 1ed767404f0384bf07a23c666d65840b
++       builder.append("Hello")
+
+@ 0 1 0 1c0c48629355f9290ec50376dd987e04
++       builder.append(" world")
+
+@ 0 1 0 0546b71de2ac6c011374116ba8e2e581
++       builder()        // "Hello, world"
+
+@ 0 1 0 1779fb2cede8b54610df664515ca31de
++     "filename.txt".keep(3, Bidi.Rtl)   // "txt"
+
+@ 0 25 0 0aee5e838fd8cbc205ed67799f755985
+
+@ 0 1 0 1b69ba22b3ef24d8002e5c0b8b4ee701
++       42.in[Text]   // "42"
+
+@ 0 1 0 10d0e7a66fc060a70a918c48782faeb7
+
+@ 0 2 0 03fe884113c716aa0958e6f5407afd07
++       val person = Morphology.Obj(List("name" -> Morphology.Str, "age" -> Morphology.Whole),
++           List("name", "age"))
+
+@ 0 1 0 11130178611d4045061ce2bf7fde3d82
++       Out.println("Hello")
+
+@ 0 1 0 1adc3ea24f3fa49606986b68ccacb9bc
++       The companion makes `Text` and `Char` printable as themselves; escapade
+
+@ 0 1 0 1c7d8e88d6040f7810b444223211e0bd
+
+@ 0 1 0 1853c678d7166431185ef35eaf226c7b
++       given TestId is Focusable = Focusable("css selector", id => t"[data-testid='${id.name}']")

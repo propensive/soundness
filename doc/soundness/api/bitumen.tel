@@ -27,19 +27,19 @@ detail
     import codepages.utf8Codepage
     import strategies.throwUnsafely
 
-    val readme = Tar.Entry(t"README".as[Tar.Ref], t"Read me first".in[Data])
+    val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
 
     val script = Tar.Entry.File
-      ( path  = t"bin/run".as[Tar.Ref],
+      ( path  = "bin/run".as[Tar.Ref],
         mode  = UnixMode(ownerExec = true, groupExec = true, otherExec = true),
-        user  = UnixUser(1000, t"hamlet"),
-        group = UnixGroup(1000, t"hamlet"),
+        user  = UnixUser(1000, "hamlet"),
+        group = UnixGroup(1000, "hamlet"),
         mtime = 0.bits.u32,
-        data  = Archive.Body(t"#!/bin/sh\necho hello\n".in[Data]) )
+        data  = Archive.Body("#!/bin/sh\necho hello\n".in[Data]) )
 
     val tarball = Tarfile(List(readme, script))
     tarball.gzip                                                   // a .tar.gz byte stream
-    Tarfile.read(tarball.source[Data]).map(_.entryName).to[List]   // List(t"README", t"bin/run")
+    Tarfile.read(tarball.source[Data]).map(_.entryName).to[List]   // List("README", "bin/run")
     ```
 
     Reading runs the other way: `Tarfile.read` and `Arfile.read` parse entries lazily
@@ -100,10 +100,10 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
       import codepages.utf8Codepage
       import strategies.throwUnsafely
 
-      val tarball = Tarfile(List(Tar.Entry(t"hello.txt".as[Tar.Ref], t"hello".in[Data])))
+      val tarball = Tarfile(List(Tar.Entry("hello.txt".as[Tar.Ref], "hello".in[Data])))
 
       tarball.source[Data].memoize.open[Tar]():
-        tar.entries.to[List].map(_.entryName)   // List(t"hello.txt")
+        tar.entries.to[List].map(_.entryName)   // List("hello.txt")
 
       tarball.gzip.memoize.open[Tar](Tar.Flag.Gzip):
         tar.entries.to[List].map(_.entryName)
@@ -118,7 +118,7 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
   refer bitumen.tarPathOpenable
   refer bitumen.tar
   entry .Ref   the type of an entry's name: `Relative on Tar`
-      A relative path on the `Tar` plane, decoded from text with `t"bin/run".as[Tar.Ref]`
+      A relative path on the `Tar` plane, decoded from text with `"bin/run".as[Tar.Ref]`
       (or `as[Relative on Tar]`). Being relative, it cannot name an absolute path, and its
       segments are held to `.Rules`, so neither `.` nor `..` can appear: an entry cannot
       escape the directory it is extracted into. A directory entry's name carries no trailing
@@ -179,7 +179,7 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
         val tarball: Tarfile =
           source.archive[Tar](LongNameFormat.Gnu, Archive.Flag.Owner(UnixUser(0), UnixGroup(0)))
 
-        tarball.entries.map(_.entryName)   // List(t"a.txt", t"b.txt", t"sub/", t"sub/c.txt")
+        tarball.entries.map(_.entryName)   // List("a.txt", "b.txt", "sub/", "sub/c.txt")
         ```
 
         The flags are a `LongNameFormat` — `Pax` unless `Gnu` is given — and any number of
@@ -207,10 +207,10 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
         import codepages.utf8Codepage
         import strategies.throwUnsafely
 
-        val bytes: Data = Tarfile(List(Tar.Entry(t"a".as[Tar.Ref], t"A".in[Data]))).gzip.memoize
+        val bytes: Data = Tarfile(List(Tar.Entry("a".as[Tar.Ref], "A".in[Data]))).gzip.memoize
 
         bytes.open[Tar](Tar.Flag.Gzip):
-          tar.entries.to[List].map(_.entryName)   // List(t"a")
+          tar.entries.to[List].map(_.entryName)   // List("a")
         ```
     entry #Self   the receiver: `Data`
     entry #Form   the format selected: `Tar`
@@ -299,20 +299,20 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
         import strategies.throwUnsafely
 
         val script = Tar.Entry.File
-          ( path  = t"bin/run".as[Tar.Ref],
+          ( path  = "bin/run".as[Tar.Ref],
             mode  = UnixMode(ownerExec = true, groupExec = true, otherExec = true),
-            user  = UnixUser(1000, t"hamlet"),
-            group = UnixGroup(1000, t"hamlet"),
+            user  = UnixUser(1000, "hamlet"),
+            group = UnixGroup(1000, "hamlet"),
             mtime = 0.bits.u32,
-            data  = Archive.Body(t"#!/bin/sh\necho hello\n".in[Data]) )
+            data  = Archive.Body("#!/bin/sh\necho hello\n".in[Data]) )
 
         val link = Tar.Entry.Symlink
-          ( path   = t"bin/start".as[Tar.Ref],
+          ( path   = "bin/start".as[Tar.Ref],
             mode   = UnixMode(),
             user   = UnixUser(0),
             group  = UnixGroup(0),
             mtime  = 0.bits.u32,
-            target = t"run" )
+            target = "run" )
 
         Tarfile(List(script, link)).entries.map(_.typeFlag)   // List(TypeFlag.File, TypeFlag.Symlink)
         ```
@@ -324,7 +324,7 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
         import codepages.utf8Codepage
         import strategies.throwUnsafely
 
-        val tarball = Tarfile(List(Tar.Entry(t"hello.txt".as[Tar.Ref], t"hello".in[Data])))
+        val tarball = Tarfile(List(Tar.Entry("hello.txt".as[Tar.Ref], "hello".in[Data])))
 
         Tarfile.read(tarball.source[Data]).to[List].map:
           case file: Tar.Entry.File       => t"${file.entryName}: ${file.data.size} bytes"
@@ -353,7 +353,7 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
         import codepages.utf8Codepage
         import strategies.throwUnsafely
 
-        Tar.Entry(t"README".as[Tar.Ref], t"Read me first".in[Data])
+        Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
         ```
     entry .at   a file entry at an explicit modification time, given as any instant type
         As `.apply`, with the timestamp as its third parameter: any type `Abstractable across
@@ -368,7 +368,7 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
         import codepages.utf8Codepage
         import strategies.throwUnsafely
 
-        Tar.Entry.at(t"README".as[Tar.Ref], t"Read me first".in[Data], 86400000L)
+        Tar.Entry.at("README".as[Tar.Ref], "Read me first".in[Data], 86400000L)
         ```
     entry #size   the payload's length in bytes, as recorded in the header
         A file's body length, a `Pax` entry's records, a `GnuLong` entry's content plus its
@@ -451,7 +451,7 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
       import codepages.utf8Codepage
       import strategies.throwUnsafely
 
-      val tarball = Tarfile(List(Tar.Entry(t"a".as[Tar.Ref], t"A".in[Data])))
+      val tarball = Tarfile(List(Tar.Entry("a".as[Tar.Ref], "A".in[Data])))
 
       tarball.zlib.memoize.open[Tar](Tar.Flag.Zlib):
         tar.entries.to[List].map(_.entryName)
@@ -505,7 +505,7 @@ entry .SparseSegment   one data-holding run of a GNU sparse file: its offset and
       import strategies.throwUnsafely
 
       val sparse = Tar.Entry.Sparse
-        ( path     = t"sparse.bin".as[Tar.Ref],
+        ( path     = "sparse.bin".as[Tar.Ref],
           mode     = UnixMode(),
           user     = UnixUser(0),
           group    = UnixGroup(0),
@@ -540,7 +540,7 @@ entry .Tarfile   a tar archive as a value: a list of entries which streams as bl
             import codepages.utf8Codepage
             import strategies.throwUnsafely
 
-            val readme = Tar.Entry(t"README".as[Tar.Ref], t"Read me first".in[Data])
+            val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
             val tarball = Tarfile(List(readme))
       frame
         label Its bytes, as tar blocks
@@ -549,7 +549,7 @@ entry .Tarfile   a tar archive as a value: a list of entries which streams as bl
             import codepages.utf8Codepage
             import strategies.throwUnsafely
 
-            val readme = Tar.Entry(t"README".as[Tar.Ref], t"Read me first".in[Data])
+            val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
             val tarball = Tarfile(List(readme))
             tarball.source[Data].memoize.length   // 2048: a header, a data block, two zero blocks
       frame
@@ -559,7 +559,7 @@ entry .Tarfile   a tar archive as a value: a list of entries which streams as bl
             import codepages.utf8Codepage
             import strategies.throwUnsafely
 
-            val readme = Tar.Entry(t"README".as[Tar.Ref], t"Read me first".in[Data])
+            val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
             val tarball = Tarfile(List(readme))
             val gzipped: Data = tarball.gzip.memoize
       frame
@@ -569,10 +569,10 @@ entry .Tarfile   a tar archive as a value: a list of entries which streams as bl
             import codepages.utf8Codepage
             import strategies.throwUnsafely
 
-            val readme = Tar.Entry(t"README".as[Tar.Ref], t"Read me first".in[Data])
+            val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
             val tarball = Tarfile(List(readme))
             val gzipped: Data = tarball.gzip.memoize
-            Tarfile.read(gzipped.stream.decompress[Gzip]).map(_.entryName).to[List]   // List(t"README")
+            Tarfile.read(gzipped.stream.decompress[Gzip]).map(_.entryName).to[List]   // List("README")
       ##
       ```
 
@@ -604,10 +604,10 @@ entry .Tarfile   a tar archive as a value: a list of entries which streams as bl
       import codepages.utf8Codepage
       import strategies.throwUnsafely
 
-      val tarball = Tarfile(List(Tar.Entry(t"hello.txt".as[Tar.Ref], t"hello".in[Data])))
+      val tarball = Tarfile(List(Tar.Entry("hello.txt".as[Tar.Ref], "hello".in[Data])))
 
       Tarfile.read(tarball.source[Data]).to[List].map:
-        case file: Tar.Entry.File => file.data.memoize.utf8   // t"hello"
+        case file: Tar.Entry.File => file.data.memoize.utf8   // "hello"
         case other                => other.entryName
       ```
 
@@ -708,9 +708,9 @@ entry .Archive   what the sequential formats share: the memoizing entry body and
         import codepages.utf8Codepage
         import strategies.throwUnsafely
 
-        val body = Archive.Body(t"hello, ".in[Data], t"world".in[Data])
+        val body = Archive.Body("hello, ".in[Data], "world".in[Data])
         body.size             // 12
-        body.memoize.utf8     // t"hello, world"
+        body.memoize.utf8     // "hello, world"
         body.chunks.to[List].size   // 2
         ```
 
@@ -747,10 +747,10 @@ entry .tar   the open archive's handle inside an `open[Tar]` block
     import codepages.utf8Codepage
     import strategies.throwUnsafely
 
-    val bytes: Data = Tarfile(List(Tar.Entry(t"a".as[Tar.Ref], t"A".in[Data]))).source[Data].memoize
+    val bytes: Data = Tarfile(List(Tar.Entry("a".as[Tar.Ref], "A".in[Data]))).source[Data].memoize
 
     bytes.open[Tar]():
-      tar.entries.to[List].map(_.entryName)   // List(t"a")
+      tar.entries.to[List].map(_.entryName)   // List("a")
     ```
 
 entry .ar   the open archive's handle inside an `open[Ar]` block
@@ -762,11 +762,11 @@ entry .ar   the open archive's handle inside an `open[Ar]` block
     import codepages.utf8Codepage
     import strategies.throwUnsafely
 
-    val member = Ar.Entry(t"debian-binary", Archive.Body(t"2.0\n".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
+    val member = Ar.Entry("debian-binary", Archive.Body("2.0\n".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
     val bytes: Data = Arfile(List(member)).source[Data].memoize
 
     bytes.open[Ar]():
-      ar.entries.to[List].map(_.name)   // List(t"debian-binary")
+      ar.entries.to[List].map(_.name)   // List("debian-binary")
     ```
 
 entry .Ar   the ar format: a marker type and the home of `Ar.Entry`, `Ar.Error`, `Ar.Header` and `Ar.Handle`
@@ -791,10 +791,10 @@ entry .Ar   the ar format: a marker type and the home of `Ar.Entry`, `Ar.Error`,
       import strategies.throwUnsafely
 
       val control =
-        Ar.Entry(t"control.tar.xz", Archive.Body(t"...".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
+        Ar.Entry("control.tar.xz", Archive.Body("...".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
 
       val deb = Arfile(List(control))
-      Arfile.read(deb.source[Data]).map(_.name).to[List]   // List(t"control.tar.xz")
+      Arfile.read(deb.source[Data]).map(_.name).to[List]   // List("control.tar.xz")
 
       deb.source[Data].memoize.open[Ar]():
         ar.entries.to[List].map(_.name)
@@ -842,7 +842,7 @@ entry .Ar   the ar format: a marker type and the home of `Ar.Entry`, `Ar.Error`,
         import temporaryDirectories.javaBaseTemporaryDirectory
 
         val source: Path on Linux = temporaryDirectory[Path on Linux] / "project"
-        source.archive[Ar]().entries.map(_.name)   // List(t"a.txt", t"b.txt", t"sub/c.txt")
+        source.archive[Ar]().entries.map(_.name)   // List("a.txt", "b.txt", "sub/c.txt")
         ```
     refer bitumen.Archive
     refer bitumen.Arfile
@@ -864,7 +864,7 @@ entry .Ar   the ar format: a marker type and the home of `Ar.Entry`, `Ar.Error`,
       import codepages.utf8Codepage
       import strategies.throwUnsafely
 
-      val member = Ar.Entry(t"a.txt", Archive.Body(t"aa".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
+      val member = Ar.Entry("a.txt", Archive.Body("aa".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
 
       Arfile.read(Arfile(List(member)).source[Data]).to[List]
       . filter(_.role == Ar.Role.Regular)
@@ -918,11 +918,11 @@ entry .Ar   the ar format: a marker type and the home of `Ar.Entry`, `Ar.Error`,
         import strategies.throwUnsafely
 
         val control =
-          Ar.Entry(t"control.tar.xz", Archive.Body(t"...".in[Data]), 1716989111L, UnixUser(0), UnixGroup(0), 33188)
+          Ar.Entry("control.tar.xz", Archive.Body("...".in[Data]), 1716989111L, UnixUser(0), UnixGroup(0), 33188)
 
         control.role         // Ar.Role.Regular
         control.size         // 3
-        control.rawName      // t"control.tar.xz/"
+        control.rawName      // "control.tar.xz/"
         ```
 
         The `mode` is the raw octal field — `33188`, which is `100644` — rather than a
@@ -972,10 +972,10 @@ entry .Ar   the ar format: a marker type and the home of `Ar.Entry`, `Ar.Error`,
         import codepages.utf8Codepage
         import strategies.throwUnsafely
 
-        Ar.Header.decodeDecimal(t"1716989111  ".in[Data], t"mtime")   // 1716989111L
-        Ar.Header.decodeOctal(t"100644  ".in[Data], t"mode")          // 33188L
-        Ar.Header.decodeName(t"SAX.o/          ".in[Data])            // t"SAX.o/"
-        Ar.Header.format(t"a.txt/", 1716989111L, 0, 0, 33188, 3L).length   // 60
+        Ar.Header.decodeDecimal("1716989111  ".in[Data], "mtime")   // 1716989111L
+        Ar.Header.decodeOctal("100644  ".in[Data], "mode")          // 33188L
+        Ar.Header.decodeName("SAX.o/          ".in[Data])            // "SAX.o/"
+        Ar.Header.format("a.txt/", 1716989111L, 0, 0, 33188, 3L).length   // 60
         ```
     entry .headerSize   the length of a header: 60 bytes
     entry .terminator   the two bytes which end every header: a backquote and a newline
@@ -1039,7 +1039,7 @@ entry .Ar   the ar format: a marker type and the home of `Ar.Entry`, `Ar.Error`,
         val path: Path on Linux = temporaryDirectory[Path on Linux] / "hello.deb"
 
         path.open[Ar]():
-          ar.entries.to[List].map(_.name)   // List(t"debian-binary", t"control.tar.xz", t"data.tar.xz")
+          ar.entries.to[List].map(_.name)   // List("debian-binary", "control.tar.xz", "data.tar.xz")
         ```
 
         The iterator is single-pass: a member passed over stays readable, since its body
@@ -1067,10 +1067,10 @@ entry .Arfile   an ar archive as a value: a list of members which streams as byt
       def member(name: Text, content: Text): Ar.Entry =
         Ar.Entry(name, Archive.Body(content.in[Data]), 1716989111L, UnixUser(0), UnixGroup(0), 33188)
 
-      val deb = Arfile(List(member(t"debian-binary", t"2.0\n"), member(t"control.tar", t"cc")))
+      val deb = Arfile(List(member("debian-binary", "2.0\n"), member("control.tar", "cc")))
       val bytes: Data = deb.source[Data].memoize
 
-      Arfile.read(bytes.stream).map(_.name).to[List]        // List(t"debian-binary", t"control.tar")
+      Arfile.read(bytes.stream).map(_.name).to[List]        // List("debian-binary", "control.tar")
       Arfile.from(bytes.stream).source[Data].memoize.to[List] == bytes.to[List]   // byte for byte
       ```
   refer bitumen.Ar
@@ -1107,8 +1107,8 @@ entry .Pax   the POSIX pax extended-header record format: `length key=value` lin
       import codepages.utf8Codepage
       import strategies.throwUnsafely
 
-      Pax.record(t"path", t"a/very/long/name").utf8   // t"25 path=a/very/long/name\n"
-      Pax.parse(Pax.records(List(t"atime" -> t"1700000000.5", t"comment" -> t"test")))
+      Pax.record("path", "a/very/long/name").utf8   // "25 path=a/very/long/name\n"
+      Pax.parse(Pax.records(List("atime" -> "1700000000.5", "comment" -> "test")))
       ```
   refer bitumen.Tar
   refer bitumen.LongNameFormat
@@ -1173,14 +1173,14 @@ entry .UnixMode   a Unix permission mode as eleven named bits
 
 entry .UnixUser   the owner of an entry: a numeric id and, if known, a name
   detail
-      `UnixUser(1000, t"hamlet")` or `UnixUser(0)`. Tar stores both, the name in the 32-byte
+      `UnixUser(1000, "hamlet")` or `UnixUser(0)`. Tar stores both, the name in the 32-byte
       `uname` field or a pax `uname` record when longer; `ar` stores the id alone. A name read
       from an archive which is blank is `Unset`.
 
       ```scala
       import soundness.*
 
-      UnixUser(1000, t"hamlet").name   // t"hamlet"
+      UnixUser(1000, "hamlet").name   // "hamlet"
       UnixUser(0).name                // Unset
       ```
   entry #value   the numeric user id
@@ -1188,7 +1188,7 @@ entry .UnixUser   the owner of an entry: a numeric id and, if known, a name
 
 entry .UnixGroup   the group of an entry: a numeric id and, if known, a name
   detail
-      `UnixGroup(1000, t"staff")` or `UnixGroup(0)`, the counterpart of `UnixUser`. Tar stores
+      `UnixGroup(1000, "staff")` or `UnixGroup(0)`, the counterpart of `UnixUser`. Tar stores
       the name in the 32-byte `gname` field or a pax `gname` record when longer; `ar` stores
       the id alone.
   entry #value   the numeric group id
@@ -1222,13 +1222,13 @@ entry .TarBuilder   the authoring handle of `path.create[Tar](flags*)`: entries 
       val target: Path on Linux = temporaryDirectory[Path on Linux] / "made.tar"
 
       target.create[Tar](CreateFlag.Replace): builder ?=>
-        builder.insert(t"first.txt".as[Tar.Ref], t"one".in[Data])
-        builder.file(t"log.bin".as[Tar.Ref]): entry ?=>
+        builder.insert("first.txt".as[Tar.Ref], "one".in[Data])
+        builder.file("log.bin".as[Tar.Ref]): entry ?=>
           for i <- 1 to 5 do entry.put(Array.fill[Byte](1000)(i.toByte))
-        builder.insert(t"third.txt".as[Tar.Ref], t"three".in[Data])
+        builder.insert("third.txt".as[Tar.Ref], "three".in[Data])
 
       target.open[Tar]():
-        tar.entries.to[List].map(_.entryName)   // List(t"first.txt", t"log.bin", t"third.txt")
+        tar.entries.to[List].map(_.entryName)   // List("first.txt", "log.bin", "third.txt")
       ```
 
       The flags are `CreateFlag`s (`Replace` to overwrite an existing file, which otherwise
@@ -1282,9 +1282,9 @@ entry .TarBuilder   the authoring handle of `path.create[Tar](flags*)`: entries 
       val target: Path on Linux = temporaryDirectory[Path on Linux] / "streamed.tar"
 
       target.create[Tar](CreateFlag.Replace): builder ?=>
-        builder.file(t"chunks.bin".as[Tar.Ref], mode = UnixMode(ownerExec = true)): entry ?=>
-          entry.put(t"first chunk\n".in[Data])
-          entry.put(t"second chunk\n".in[Data])
+        builder.file("chunks.bin".as[Tar.Ref], mode = UnixMode(ownerExec = true)): entry ?=>
+          entry.put("first chunk\n".in[Data])
+          entry.put("second chunk\n".in[Data])
       ```
 
 entry .TarEntryWriter   the writer lent by `TarBuilder#file`: appends chunks to one entry's body
@@ -1403,7 +1403,7 @@ entry .tarPathCreatable   creates a tar archive on disk, authored by a block: `p
     val target: Path on Linux = temporaryDirectory[Path on Linux] / "made.tar.gz"
 
     target.create[Tar](Tar.Flag.Gzip, CreateFlag.Replace): builder ?=>
-      builder.insert(t"data.txt".as[Tar.Ref], t"payload".in[Data])
+      builder.insert("data.txt".as[Tar.Ref], "payload".in[Data])
     ```
 
 entry .extractTo   unpacks a `Tarfile` onto a filesystem, beneath a root directory

@@ -17,7 +17,7 @@ detail
     import soundness.*
 
     val trace: StackTrace = Exception("boom").stackTrace
-    trace.className                              // t"Exception"
+    trace.className                              // "Exception"
     trace.frames.head.let(_.displayMethod)       // the topmost method, demangled
     trace.cause                                  // Unset: no cause
     trace.show                                   // the whole trace, as aligned text
@@ -82,7 +82,7 @@ entry .fqcn   the `fqcn"…"` interpolator: a fully-qualified class name, valida
     ```scala
     import soundness.*
 
-    fqcn"com.example.Main".className   // t"Main"
+    fqcn"com.example.Main".className   // "Main"
     fqcn"com.example.class"            // does not compile
     ```
 
@@ -114,7 +114,7 @@ entry .Codepoint   the source file and line of a call site, captured automatical
       def note(message: Text)(using codepoint: Codepoint): Text =
         t"${codepoint.text}: $message"
 
-      note(t"checkpoint")   // e.g. t"app.scala:42: checkpoint"
+      note("checkpoint")   // e.g. "app.scala:42: checkpoint"
       ```
 
       A `Codepoint` is a case class, so two are equal when they name the same file and line,
@@ -136,11 +136,11 @@ entry .Fqcn   a fully-qualified JVM class name: dot-separated segments, each val
       import soundness.*
       import strategies.throwUnsafely
 
-      val main = Fqcn(t"com.example.Main")
-      main.className       // t"Main"
-      main.packageName     // t"com.example"
-      main.encode          // t"com.example.Main"
-      t"org.Main".as[Fqcn].parts
+      val main = Fqcn("com.example.Main")
+      main.className       // "Main"
+      main.packageName     // "com.example"
+      main.encode          // "com.example.Main"
+      "org.Main".as[Fqcn].parts
       ```
 
       Anywhere a class name travels — a manifest's `Main-Class`, a reflective lookup, a
@@ -169,8 +169,8 @@ entry .Fqcn   a fully-qualified JVM class name: dot-separated segments, each val
         ```scala
         import soundness.*
 
-        capture[Fqcn.Error](Fqcn(t"com.example.class")).reason
-        // Fqcn.Error.Reason.JavaKeyword(t"class")
+        capture[Fqcn.Error](Fqcn("com.example.class")).reason
+        // Fqcn.Error.Reason.JavaKeyword("class")
         ```
     entry .Reason   why a class name is invalid: `InvalidChar`, `InvalidStart`, `EmptyName` or `JavaKeyword`
       detail
@@ -207,7 +207,7 @@ entry .StackTrace   a captured stack trace as a value: exception class, message,
       import soundness.*
 
       val trace = Exception("boom", Exception("cause")).stackTrace
-      trace.component                      // t"java.lang"
+      trace.component                      // "java.lang"
       trace.message                        // m"boom"
       trace.cause.let(_.message)           // m"cause"
       trace.drop(1).frames                 // all but the topmost frame
@@ -230,7 +230,7 @@ entry .StackTrace   a captured stack trace as a value: exception class, message,
             import soundness.*
 
             val frame = Exception("boom").stackTrace.frames.head
-            frame.let(_.displayMethod)   // the demangled JVM name, such as t"run.λ₃()"
+            frame.let(_.displayMethod)   // the demangled JVM name, such as "run.λ₃()"
             frame.let(_.source)          // Unset
       frame
         label Resolved through TASTy
@@ -241,7 +241,7 @@ entry .StackTrace   a captured stack trace as a value: exception class, message,
             import stackResolutions.tastyStackResolution
 
             val frame = Exception("boom").stackTrace.frames.head
-            frame.let(_.displayMethod)   // the definition's source name, such as t"λ"
+            frame.let(_.displayMethod)   // the definition's source name, such as "λ"
             frame.let(_.source)          // a Frame.Source, with its owner, name and Kind.Lambda
       ##
       ```
@@ -269,10 +269,10 @@ entry .StackTrace   a captured stack trace as a value: exception class, message,
       ```scala
       import soundness.*
 
-      StackTrace.rewrite("$plus$plus", method = true)        // t"++()"
-      StackTrace.rewrite("Play$$anonfun$3", method = true)   // t"Play.λ₃()"
-      StackTrace.rewrite("apply$mcJII$sp", method = true)    // t"applyΣ((Int, Int) -> Long)()"
-      StackTrace.rewrite("globe.Play$")                      // t"globe.ΞPlay"
+      StackTrace.rewrite("$plus$plus", method = true)        // "++()"
+      StackTrace.rewrite("Play$$anonfun$3", method = true)   // "Play.λ₃()"
+      StackTrace.rewrite("apply$mcJII$sp", method = true)    // "applyΣ((Int, Int) -> Long)()"
+      StackTrace.rewrite("globe.Play$")                      // "globe.ΞPlay"
       ```
   entry .Marker   a name the compiler mints after a program's own names are fixed, and its glyph
       Each `Marker` has the `jvm` text the compiler writes (`$anonfun`, `<init>`, `$lzyINIT`),
@@ -317,15 +317,15 @@ entry .StackTrace   a captured stack trace as a value: exception class, message,
 
         val source =
           StackTrace.Frame.Source
-            ( t"/src/Play.scala", t"globe.Play.stage", t"λ", StackTrace.Frame.Kind.Lambda )
+            ( "/src/Play.scala", "globe.Play.stage", "λ", StackTrace.Frame.Kind.Lambda )
 
         val frame =
           StackTrace.Frame
-            ( StackTrace.Method(t"globe.ΞPlay", t"stage.λ₁()"), t"Play.scala", 12, false,
+            ( StackTrace.Method("globe.ΞPlay", "stage.λ₁()"), "Play.scala", 12, false,
               t"globe.Play$$", t"stage$$anonfun$$1", source )
 
-        (frame.displayClass, frame.displayMethod)     // (t"globe.Play.stage", t"λ")
-        (frame.displayPrefix, frame.displaySegment)   // (t"globe.Play", t"stage")
+        (frame.displayClass, frame.displayMethod)     // ("globe.Play.stage", "λ")
+        (frame.displayPrefix, frame.displaySegment)   // ("globe.Play", "stage")
         ```
     entry .Kind   what a frame turned out to be once resolved: a method, a lambda, … or compiler plumbing
       detail
@@ -412,17 +412,17 @@ entry .Smap   a parsed JSR-45 source map: where a classfile's synthetic line num
 
       val lines: List[Text] =
         List
-          ( t"SMAP", t"Main.scala", t"Scala",
-            t"*S Scala",
-            t"*F", t"+ 1 Main.scala", t"Main.scala", t"+ 2 Util.scala", t"globe/Util.scala",
-            t"*L", t"1#1,120:1", t"3#2,2:121",
-            t"*S ScalaDebug",
-            t"*F", t"+ 1 Main.scala", t"Main.scala",
-            t"*L", t"3#1:121", t"3#1:122",
-            t"*E" )
+          ( "SMAP", "Main.scala", "Scala",
+            "*S Scala",
+            "*F", "+ 1 Main.scala", "Main.scala", "+ 2 Util.scala", "globe/Util.scala",
+            "*L", "1#1,120:1", "3#2,2:121",
+            "*S ScalaDebug",
+            "*F", "+ 1 Main.scala", "Main.scala",
+            "*L", "3#1:121", "3#1:122",
+            "*E" )
 
-      val smap = Smap.parse(lines.join(t"\n"))
-      smap.let(_.expand(121))   // Smap.Expansion(List(Smap.Origin(t"Util.scala", t"globe/Util.scala", 3)), 3)
+      val smap = Smap.parse(lines.join("\n"))
+      smap.let(_.expand(121))   // Smap.Expansion(List(Smap.Origin("Util.scala", "globe/Util.scala", 3)), 3)
       smap.let(_.expand(100))   // Unset: a real line
       ```
 

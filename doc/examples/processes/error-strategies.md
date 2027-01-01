@@ -20,7 +20,7 @@ alternative A replacement
 
       def version(): Text =
         recover:
-          case error: Exec.Error => t"not installed"
+          case error: Exec.Error => "not installed"
         . protect(sh"prospero --version".exec[Text]())
 alternative The caller's decision
   highlight raises..Error

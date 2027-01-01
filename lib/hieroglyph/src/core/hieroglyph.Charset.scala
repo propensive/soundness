@@ -46,7 +46,7 @@ object Charset:
   case class Focus(position: Int) derives Discernible
 
   def system(using sanitizer: TextSanitizer): Charset =
-    unapply(jnc.Charset.defaultCharset.nn.displayName.nn.tt).get
+    unapply(jnc.Charset.defaultCharset.nn.displayName.nn).get
 
   def unapply(name: Text)(using sanitizer: TextSanitizer): Option[Charset] =
     Encoding.unapply(name).map(Charset(_))
@@ -112,7 +112,7 @@ class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer):
           decode(step.read + step.status, next)
 
       val step = decode(start, 0)
-      val text = String(out, 0, step.written).tt
+      val text = String(out, 0, step.written)
       val rest: Data = Array.unsafeFrozen(java.util.Arrays.copyOfRange(in, step.read, end).nn)
       val total2 = total + step.read - start
       val finished = step.status == Transcoding.Underflow

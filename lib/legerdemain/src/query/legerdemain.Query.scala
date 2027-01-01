@@ -50,18 +50,18 @@ import wisteria.*
 
 object Query extends Dynamic:
   def apply(): Query = new Query(Nil)
-  def apply(parameter: Text): Query = new Query(List(t"" -> parameter))
+  def apply(parameter: Text): Query = new Query(List("" -> parameter))
 
   given encodable: Query is Encodable in Text =
     _.values.map: (key, value) => t"${key.urlEncode}=${value.urlEncode}"
-    . join(t"&")
+    . join("&")
 
   given decodable: Query is Decodable in Text = text => Query:
-    text.cut(t"&").map: next =>
-      next.cut(t"=", 2) match
+    text.cut("&").map: next =>
+      next.cut("=", 2) match
         case List(key, value) => (key.urlDecode, value.urlDecode)
-        case List(key)        => (key.urlDecode, t"")
-        case _                => (t"", t"")
+        case List(key)        => (key.urlDecode, "")
+        case _                => ("", "")
 
   object EncodableDerivation extends ProductDerivation[[Type] =>> Type is Encodable in Query]:
     inline def conjunction[derivation <: Product: ProductReflection]
@@ -149,7 +149,7 @@ object Query extends Dynamic:
         gate[derivation](infer[ProductReflection[derivation]], slots, active)
 
   given booleanEncodable: Boolean is Encodable in Query =
-    boolean => if boolean then Query(t"on") else Query()
+    boolean => if boolean then Query("on") else Query()
 
   given booleanDecodable: Boolean is Decodable in Query = _().present
 
@@ -166,7 +166,7 @@ object Query extends Dynamic:
   // Declared explicitly because `Inspectable`'s derivation prefers `Encodable in Text`
   // over `Showable`, which would otherwise render `.inspect` URL-encoded too.
   given inspectable: Query is Inspectable =
-    _.values.map { case (key, value) => t"$key = \"${value}\"" }.join(t", ")
+    _.values.map { case (key, value) => t"$key = \"${value}\"" }.join(", ")
 
   inline given decodable: [value] => value is Decodable in Query =
     summonFrom:
@@ -231,7 +231,7 @@ case class Query private (values: List[(Text, Text)]) extends Dynamic:
     ( using decodable: result is Decodable in Query )
   :   result =
 
-    decodable.decoded(apply(label.tt))
+    decodable.decoded(apply(label))
 
 
   def updateDynamic(label: String)[result: Encodable in Query]
@@ -242,8 +242,8 @@ case class Query private (values: List[(Text, Text)]) extends Dynamic:
     val updates: List[(Text, Text)] = value.encode.values
 
     val values2 = updates match
-      case List((t"", only)) =>
-        (label.tt, only) :: values
+      case List(("", only)) =>
+        (label, only) :: values
 
       case _ =>
         val prefixed: List[(Text, Text)] = updates.map: (key, value) => (t"$label.$key", value)
@@ -257,15 +257,15 @@ case class Query private (values: List[(Text, Text)]) extends Dynamic:
   def as[value: Decodable in Query]: value tracks Pointer = value.decoded(this)
 
   def apply(): Optional[Text] = values match
-    case List((t"", value)) => value
-    case other              => Unset
+    case List(("", value)) => value
+    case other             => Unset
 
   def apply(label: Text): Query =
-    val prefix = label+t"."
+    val prefix = label+"."
 
     Query:
       values.sweep:
-        case (`label`, value)                   => (t"", value)
+        case (`label`, value)                   => ("", value)
         case (key, value) if key.starts(prefix) => (key.skip(prefix.length), value)
 
   def prefix(string: Text): Query = Query:
@@ -276,4 +276,4 @@ case class Query private (values: List[(Text, Text)]) extends Dynamic:
     values.map: (key, value) =>
       if key.length == 0 then value.urlEncode else t"${key.urlEncode}=${value.urlEncode}"
 
-    . join(t"&")
+    . join("&")

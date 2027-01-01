@@ -70,14 +70,14 @@ object Manpages:
       def number: Int = ordinal + 1
 
       def title: Text = this match
-        case UserCommands         => t"User Commands"
-        case SystemCalls          => t"System Calls"
-        case LibraryFunctions     => t"Library Functions"
-        case Devices              => t"Devices"
-        case FileFormats          => t"File Formats"
-        case Games                => t"Games"
-        case Miscellanea          => t"Miscellanea"
-        case SystemAdministration => t"System Administration"
+        case UserCommands         => "User Commands"
+        case SystemCalls          => "System Calls"
+        case LibraryFunctions     => "Library Functions"
+        case Devices              => "Devices"
+        case FileFormats          => "File Formats"
+        case Games                => "Games"
+        case Miscellanea          => "Miscellanea"
+        case SystemAdministration => "System Administration"
 
     case class Reference(name: Text, section: Int = 1)
     case class ExitStatus(code: Int, description: Text)
@@ -133,7 +133,7 @@ object Manpages:
     . protect:
         safely:
           val dir: Path on Linux =
-            Xdg.dataHome[Path on Linux]/Name[Linux](t"man")/Name[Linux](t"man${page.section}")
+            Xdg.dataHome[Path on Linux]/Name[Linux]("man")/Name[Linux](t"man${page.section}")
 
           if !dir.existent() then dir.create[Directory](CreateFlag.Parents)
 

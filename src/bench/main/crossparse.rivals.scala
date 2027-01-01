@@ -92,42 +92,42 @@ object mirrors:
       ( MWebApp
           ( value.webApp.servlets.map: servlet =>
               MServlet
-                ( servlet.servletName.s, servlet.servletClass.s,
-                  servlet.params.map { param => MParam(param.key.s, param.value.s) }.stdlib )
+                ( servlet.servletName, servlet.servletClass,
+                  servlet.params.map { param => MParam(param.key, param.value) }.stdlib )
             . stdlib,
-            value.webApp.mappings.map { mapping => MMapping(mapping.servletName.s, mapping.url.s) }
+            value.webApp.mappings.map { mapping => MMapping(mapping.servletName, mapping.url) }
             . stdlib,
-            MTaglib(value.webApp.taglib.uri.s, value.webApp.taglib.location.s) ) )
+            MTaglib(value.webApp.taglib.uri, value.webApp.taglib.location) ) )
 
   def menu(value: MenuDoc): MMenuDoc =
     MMenuDoc
       ( MMenu
-          ( value.menu.id.s, value.menu.value.s,
+          ( value.menu.id, value.menu.value,
             MPopup
               ( value.menu.popup.menuitems.map: item =>
-                  MMenuItem(item.value.s, item.onclick.s)
+                  MMenuItem(item.value, item.onclick)
                 . stdlib ) ) )
 
   def users(value: Users): MUsers =
     MUsers
       ( value.users.map: user =>
-          MUser(user.id, user.username.s, user.email.s, user.active, user.role.s)
+          MUser(user.id, user.username, user.email, user.active, user.role)
         . stdlib )
 
   def logs(value: Logs): MLogs =
     MLogs
       ( value.logs.map: entry =>
           MLogEntry
-            ( entry.timestamp, entry.level.s, entry.service.s, entry.requestId.s,
-              entry.userId, entry.message.s )
+            ( entry.timestamp, entry.level, entry.service, entry.requestId,
+              entry.userId, entry.message )
         . stdlib )
 
   def transactions(value: Transactions): MTransactions =
     MTransactions
       ( value.transactions.map: transaction =>
           MTransaction
-            ( transaction.from.s, transaction.to.s, transaction.valueWei.s,
-              transaction.valueEth.s, transaction.gasPriceWei.s, transaction.gasUsed,
+            ( transaction.from, transaction.to, transaction.valueWei,
+              transaction.valueEth, transaction.gasPriceWei, transaction.gasUsed,
               transaction.blockNumber, transaction.nonce, transaction.temperatureDelta )
         . stdlib )
 
@@ -708,10 +708,10 @@ object aaltoWalks:
 
     while in.nextTag() == START_ELEMENT do
       in.getLocalName match
-        case "id"       => id = text(in).toInt
+        case "id"       => id = Integer.parseInt(text(in))
         case "username" => username = text(in)
         case "email"    => email = text(in)
-        case "active"   => active = text(in).toBoolean
+        case "active"   => active = text(in).stdlib.toBoolean
         case "role"     => role = text(in)
         case other      => sys.error("unexpected element: "+other)
 
@@ -739,11 +739,11 @@ object aaltoWalks:
 
     while in.nextTag() == START_ELEMENT do
       in.getLocalName match
-        case "timestamp" => timestamp = text(in).toLong
+        case "timestamp" => timestamp = java.lang.Long.parseLong(text(in))
         case "level"     => level = text(in)
         case "service"   => service = text(in)
         case "requestId" => requestId = text(in)
-        case "userId"    => userId = text(in).toInt
+        case "userId"    => userId = Integer.parseInt(text(in))
         case "message"   => message = text(in)
         case other       => sys.error("unexpected element: "+other)
 
@@ -779,10 +779,10 @@ object aaltoWalks:
         case "valueWei"         => valueWei = text(in)
         case "valueEth"         => valueEth = text(in)
         case "gasPriceWei"      => gasPriceWei = text(in)
-        case "gasUsed"          => gasUsed = text(in).toInt
-        case "blockNumber"      => blockNumber = text(in).toLong
-        case "nonce"            => nonce = text(in).toInt
-        case "temperatureDelta" => temperatureDelta = text(in).toDouble
+        case "gasUsed"          => gasUsed = Integer.parseInt(text(in))
+        case "blockNumber"      => blockNumber = java.lang.Long.parseLong(text(in))
+        case "nonce"            => nonce = Integer.parseInt(text(in))
+        case "temperatureDelta" => temperatureDelta = java.lang.Double.parseDouble(text(in))
         case other              => sys.error("unexpected element: "+other)
 
     MTransaction
@@ -808,7 +808,7 @@ object aaltoWalks:
 
     while in.nextTag() == START_ELEMENT do
       in.getLocalName match
-        case "values" => values += text(in).toInt
+        case "values" => values += Integer.parseInt(text(in))
         case other    => sys.error("unexpected element: "+other)
 
     MInts(values.result())
@@ -820,7 +820,7 @@ object aaltoWalks:
 
     while in.nextTag() == START_ELEMENT do
       in.getLocalName match
-        case "values" => values += text(in).toDouble
+        case "values" => values += java.lang.Double.parseDouble(text(in))
         case other    => sys.error("unexpected element: "+other)
 
     MDecimals(values.result())

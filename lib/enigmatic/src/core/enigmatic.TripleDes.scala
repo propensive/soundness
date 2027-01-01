@@ -34,8 +34,6 @@ package enigmatic
 
 import scala.reflect.Selectable.reflectiveSelectable
 
-import anticipation.*
-import gossamer.*
 import prepositional.*
 
 object TripleDes:
@@ -50,6 +48,6 @@ object TripleDes:
 
 class TripleDes[bits <: 112 | 168: ValueOf]
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )
-extends BlockCipher(t"DESede", mode, padding, cipher):
+extends BlockCipher("DESede", mode, padding, cipher):
   type Size = bits
   def keySize: bits = valueOf[bits]

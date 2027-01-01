@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 5 0 1fdf47246092b1810f8296ec77acb6d4
++         case Connect.Error.Reason.Dns        => "check the hostname"
++         case Connect.Error.Reason.Refused    => "check the port"
++         case Connect.Error.Reason.Ssl(stage) => "check the certificate"
++         case Connect.Error.Reason.Timeout    => "try again later"
++         case Connect.Error.Reason.Unknown    => "ask the Ghost"

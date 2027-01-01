@@ -29,28 +29,28 @@ import turbulence.*
 // point's to say: `frames` is asked for the writer once, and only for this.
 object Runner:
   private def name(suite: Suite[?]): Text =
-    val name: Text = runtimeClass(suite).getName.nn.tt
-    if name.ends(t"$$") then name.skip(1, Rtl) else name
+    val name: Text = runtimeClass(suite).getName.nn
+    if name.ends("$") then name.skip(1, Rtl) else name
 
   def apply(arguments: List[Text], suites: List[Suite[?]], frames: () => (Data => Unit)): Int =
     import stdios.javaLangSystemStdio, termcapDefinitions.basicTermcap
 
     arguments match
-      case t"--suites" :: Nil =>
+      case "--suites" :: Nil =>
         suites.each { suite => Out.println(name(suite)) }
         0
 
-      case t"--suite" :: chosen :: terms =>
+      case "--suite" :: chosen :: terms =>
         suites.filter(name(_) == chosen) match
-          case suite :: _ => Suite.run(terms.join(t"\n"), suite)
+          case suite :: _ => Suite.run(terms.join("\n"), suite)
           case _ =>
             Out.println(t"no suite named $chosen is linked into this program")
             2
 
-      case t"--frames" :: chosen :: terms =>
+      case "--frames" :: chosen :: terms =>
         suites.filter(name(_) == chosen) match
-          case suite :: _ => Streamer.stream(suite, terms.join(t"\n"), frames())
+          case suite :: _ => Streamer.stream(suite, terms.join("\n"), frames())
           case _          => 2
 
       case terms =>
-        Suite.run(terms.join(t"\n"), suites*)
+        Suite.run(terms.join("\n"), suites*)

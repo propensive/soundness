@@ -58,8 +58,8 @@ object build:
   def runtime(classpathFile: String): List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
     Files.readAllLines(Paths.get(classpathFile)).nn.toArray.nn.to[List].map(_.toString).map:
       entry =>
-        if entry.endsWith(".jar") then Classpath.Entry.Jar(entry.tt)
-        else Classpath.Entry.Directory(entry.tt)
+        if Primitive.endsWith(entry, ".jar") then Classpath.Entry.Jar(entry)
+        else Classpath.Entry.Directory(entry)
 
   // Compiles every `.scala` source in `sourceDir` and returns the compilation to link. The
   // platform stubs join the compile classpath but must not be dexed: on the device, the
@@ -70,19 +70,19 @@ object build:
 
     val sources: Map[Text, Text] =
       Files.list(Paths.get(sourceDir)).nn.toArray.nn.to[List].map(_.toString)
-      . filter(_.endsWith(".scala")).map: path =>
-          val name = Paths.get(path).nn.getFileName.nn.toString.tt
-          name -> Files.readString(Paths.get(path)).nn.tt
+      . filter(Primitive.endsWith(_, ".scala")).map: path =>
+          val name = Paths.get(path).nn.getFileName.nn.toString
+          name -> Files.readString(Paths.get(path)).nn
 
       . to[Map]
 
     val entries = runtime(classpathFile)
-    val platform: Classpath.Entry.Jar = Classpath.Entry.Jar(androidJar.tt)
+    val platform: Classpath.Entry.Jar = Classpath.Entry.Jar(androidJar)
     val compileClasspath = LocalClasspath((platform :: entries)*)
 
     val classes = Paths.get(outDir, "classes").nn
     Files.createDirectories(classes)
-    val classesPath: Path on Local = unsafely(scala.Universal.toString(classes).tt.as[Path on Local])
+    val classesPath: Path on Local = unsafely(scala.Universal.toString(classes).as[Path on Local])
 
     supervise:
       val process =
@@ -105,7 +105,7 @@ def buildDice(androidJar: String, outDir: String, sourceDir: String, classpathFi
 :   Unit =
 
   val compiled = build.compilation(androidJar, outDir, sourceDir, classpathFile)
-  val out: Path on Local = unsafely(outDir.tt.as[Path on Local])
+  val out: Path on Local = unsafely(outDir.as[Path on Local])
 
   val artifact = supervise:
     Toolchain(dexEdges()).produce
@@ -124,7 +124,7 @@ def buildApk(androidJar: String, outDir: String, sourceDir: String, classpathFil
 :   Unit =
 
   val compiled = build.compilation(androidJar, outDir, sourceDir, classpathFile)
-  val out: Path on Local = unsafely(outDir.tt.as[Path on Local])
+  val out: Path on Local = unsafely(outDir.as[Path on Local])
 
   val artifact = supervise:
     Toolchain(dexEdges(), apkEdges()).produce
@@ -136,11 +136,11 @@ def buildApk(androidJar: String, outDir: String, sourceDir: String, classpathFil
           ( apkOptions.minApi(26),
             dexOptions.mode.release,
             apkOptions.targetApi(36),
-            apkOptions.packageName(t"dev.soundness.dice"),
-            apkOptions.label(t"Dice Roller"),
-            apkOptions.version(1, t"1.0"),
-            apkOptions.permission(t"android.permission.VIBRATE") ),
-        List(EntryPoint(Fqcn(t"dice.DiceActivity"))) )
+            apkOptions.packageName("dev.soundness.dice"),
+            apkOptions.label("Dice Roller"),
+            apkOptions.version(1, "1.0"),
+            apkOptions.permission("android.permission.VIBRATE") ),
+        List(EntryPoint(Fqcn("dice.DiceActivity"))) )
 
   Out.println(t"linked $artifact")
 
@@ -151,7 +151,7 @@ def buildSketch(androidJar: String, outDir: String, sourceDir: String, classpath
 :   Unit =
 
   val compiled = build.compilation(androidJar, outDir, sourceDir, classpathFile)
-  val out: Path on Local = unsafely(outDir.tt.as[Path on Local])
+  val out: Path on Local = unsafely(outDir.as[Path on Local])
 
   val artifact = supervise:
     Toolchain(dexEdges(), apkEdges()).produce
@@ -163,9 +163,9 @@ def buildSketch(androidJar: String, outDir: String, sourceDir: String, classpath
           ( apkOptions.minApi(26),
             dexOptions.mode.release,
             apkOptions.targetApi(36),
-            apkOptions.packageName(t"dev.soundness.sketch"),
-            apkOptions.label(t"Sketch"),
-            apkOptions.version(1, t"1.0") ),
-        List(EntryPoint(Fqcn(t"sketch.SketchActivity"))) )
+            apkOptions.packageName("dev.soundness.sketch"),
+            apkOptions.label("Sketch"),
+            apkOptions.version(1, "1.0") ),
+        List(EntryPoint(Fqcn("sketch.SketchActivity"))) )
 
   Out.println(t"linked $artifact")

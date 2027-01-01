@@ -22,8 +22,8 @@ detail
 
     val plus = Svg.Outline().moveTo((0, 0)).lineTo((3, 4)).closed
     val drawing = Svg(50, 50, figures = List(plus, Svg.Circle((25, 25), 10).translate(Delta(3, 4))))
-    drawing.in[Xml].show.keep(4)                                       // t"<svg"
-    Document(drawing, enc"UTF-8").show.keep(5)                         // t"<?xml"
+    drawing.in[Xml].show.keep(4)                                       // "<svg"
+    Document(drawing, enc"UTF-8").show.keep(5)                         // "<?xml"
     ```
 
     The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
@@ -73,7 +73,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
       Svg(100, 100).in[Xml].show
       // <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 0.0 100.0 100.0" width="100.0" height="100.0"/>
 
-      val fade = Svg.LinearGradient(Svg.Id(t"fade"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue))
+      val fade = Svg.LinearGradient(Svg.Id("fade"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue))
       Svg(100, 100, defs = List(fade), figures = List(Svg.Rectangle((0, 0), 50, 50))).in[Xml].show
       ```
 
@@ -124,7 +124,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         import soundness.*
         import strategies.throwUnsafely
 
-        safely(t"""<html/>""".read[Svg])   // Unset: Svg.Error(NotAnSvg(t"html"))
+        safely(t"""<html/>""".read[Svg])   // Unset: Svg.Error(NotAnSvg("html"))
         ```
     entry .Reason   why the SVG could not be read, each with a number
         ```tabular
@@ -179,17 +179,17 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         What a gradient reference, an animation target, a `<use>` element or a chart revision
         needs to name a figure or definition. An `Svg.Id` is `Text` underneath, but a distinct
         opaque type, so an identifier is never confused with the text it labels. It inspects
-        as `Svg.Id(t"logo")`.
+        as `Svg.Id("logo")`.
 
         ```scala
         import soundness.*
 
-        Svg.Outline(id = Svg.Id(t"plus")).moveTo((0, 0)).closed.in[Xml].show
+        Svg.Outline(id = Svg.Id("plus")).moveTo((0, 0)).closed.in[Xml].show
         // <path d="M 0.0 0.0 Z" id="plus"/>
         ```
     entry .apply   `Svg.Id(text)`: an identifier from its text
     entry .text   an identifier's text, as `id.text`
-    entry .inspectable   renders an identifier as `Svg.Id(t"…")`, naming its type
+    entry .inspectable   renders an identifier as `Svg.Id("…")`, naming its type
   entry .Def   an entry of the `<defs>` element; `LinearGradient` is the only kind
     detail
         A sealed trait: its subtypes are pinned to savagery's own source. A definition is
@@ -203,7 +203,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         ```scala
         import soundness.*
 
-        Svg.LinearGradient(Svg.Id(t"grad2"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue)).in[Xml].show
+        Svg.LinearGradient(Svg.Id("grad2"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue)).in[Xml].show
         // <linearGradient id="grad2"><stop offset="0.0" stop-color="#ff0000"/><stop offset="1.0" stop-color="#0000ff"/></linearGradient>
         ```
     entry #id   the gradient's identifier, which a figure's `fill` refers to
@@ -232,9 +232,9 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
 
         val figures: List[Svg.Figure] =
           List
-            ( Svg.Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id(t"box")),
+            ( Svg.Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id("box")),
               Svg.Circle((5, 5), 3),
-              Svg.Lettering((1, 2), t"label", Svg.Lettering.Anchor.End, Svg.Lettering.Baseline.Middle) )
+              Svg.Lettering((1, 2), "label", Svg.Lettering.Anchor.End, Svg.Lettering.Baseline.Middle) )
 
         figures.map(_.in[Xml].show)
         ```
@@ -268,7 +268,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         Svg.Rectangle((2, 3), 8, 4).in[Xml].show
         // <rect x="2.0" y="3.0" width="8.0" height="4.0"/>
 
-        Svg.Rectangle((0, 0), 1, 1, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id(t"box")).in[Xml].show
+        Svg.Rectangle((0, 0), 1, 1, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id("box")).in[Xml].show
         // <rect x="0.0" y="0.0" width="1.0" height="1.0" id="box" style="fill: #ff0000"/>
         ```
 
@@ -385,7 +385,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         ```scala
         import soundness.*
 
-        Svg.Group(List(Svg.Rectangle((0, 0), 1, 1), Svg.Circle((0, 0), 1)), id = Svg.Id(t"pair")).in[Xml].show
+        Svg.Group(List(Svg.Rectangle((0, 0), 1, 1), Svg.Circle((0, 0), 1)), id = Svg.Id("pair")).in[Xml].show
         // <g id="pair"><rect x="0.0" y="0.0" width="1.0" height="1.0"/><circle cx="0.0" cy="0.0" r="1.0"/></g>
 
         Svg.Group(Nil).translate(Delta(1, 2)).in[Xml].show   // <g transform="translate(1.0,2.0)"/>
@@ -428,7 +428,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         ```scala
         import soundness.*
 
-        Svg.Lettering((1, 2), t"Hi", Svg.Lettering.Anchor.Middle, Svg.Lettering.Baseline.Hanging).in[Xml].show
+        Svg.Lettering((1, 2), "Hi", Svg.Lettering.Anchor.Middle, Svg.Lettering.Baseline.Hanging).in[Xml].show
         // <text x="1.0" y="2.0" text-anchor="middle" dominant-baseline="hanging">Hi</text>
         ```
 
@@ -444,8 +444,8 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
 
         given (Typeface of "Menlo") is Typesettable in Web = Web.local()
 
-        Svg.Lettering((0, 0), t"x", font = Font(Typeface["Menlo"].bold)).font.let(_.face.weight)   // Face.Weight.Bold
-        Svg.Lettering((1, 2), t"Hi", font = Web.sansSerifFont).in[Xml].show
+        Svg.Lettering((0, 0), "x", font = Font(Typeface["Menlo"].bold)).font.let(_.face.weight)   // Face.Weight.Bold
+        Svg.Lettering((1, 2), "Hi", font = Web.sansSerifFont).in[Xml].show
         // <text x="1.0" y="2.0" style="font-family: sans-serif; font-weight: 400">Hi</text>
         ```
 
@@ -559,12 +559,12 @@ entry .Transform   one entry of a `transform` attribute: translate, scale, rotat
       ```scala
       import soundness.*
 
-      (Transform.Translate(Delta(10, 20)): Transform).encode            // t"translate(10.0,20.0)"
-      (Transform.Scale(2.0f, Unset): Transform).encode                   // t"scale(2.0)"
-      (Transform.Rotate(Angle.degrees(45)): Transform).encode            // t"rotate(45.0)"
-      (Transform.Skew(Angle.degrees(45), Orientation.Vertical): Transform).encode   // t"skewY(45.0)"
+      (Transform.Translate(Delta(10, 20)): Transform).encode            // "translate(10.0,20.0)"
+      (Transform.Scale(2.0f, Unset): Transform).encode                   // "scale(2.0)"
+      (Transform.Rotate(Angle.degrees(45)): Transform).encode            // "rotate(45.0)"
+      (Transform.Skew(Angle.degrees(45), Orientation.Vertical): Transform).encode   // "skewY(45.0)"
       (Transform.Matrix(Affine(1.0f, 0.0f, 0.0f, 1.0f, 5.0f, 10.0f)): Transform).encode
-      // t"matrix(1.0,0.0,0.0,1.0,5.0,10.0)"
+      // "matrix(1.0,0.0,0.0,1.0,5.0,10.0)"
       ```
   refer savagery.Transformable
   refer savagery.Affine
@@ -642,8 +642,8 @@ entry .Point   a position: an `x` and a `y`, as `Float`s
       Point(1, 2) + Delta(3, 4)      // Point(4, 6)
       Point(5, 7) - Point(2, 3)      // Delta(3, 4)
       Point(5, 7) - Delta(2, 3)      // Point(3, 4)
-      Point(3, 4).show               // t"3.0 4.0", the path-data form
-      Point(3, 4).inspect            // t"Point(x:3.0F ╱ y:4.0F)"
+      Point(3, 4).show               // "3.0 4.0", the path-data form
+      Point(3, 4).inspect            // "Point(x:3.0F ╱ y:4.0F)"
       ```
   refer savagery.Delta
   entry .apply   `Point(x, y)` from two `Float`s
@@ -670,7 +670,7 @@ entry .Delta   a displacement: a `dx` and a `dy`, as `Float`s
       val step: Delta = 7*Delta.Up + 3*Delta.Right   // Delta(3.0, -7.0): SVG's y-axis points down
       -Delta(3, 4)                       // Delta(-3.0, -4.0)
       Delta(1, 2) + Delta(3, 4)          // Delta(4.0, 6.0)
-      Delta(1, -2).inspect               // t"Delta(dx:1.0F ╱ dy:-2.0F)"
+      Delta(1, -2).inspect               // "Delta(dx:1.0F ╱ dy:-2.0F)"
       ```
   refer savagery.Point
   refer savagery.Delta.Up

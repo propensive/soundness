@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 6 1 0 129ff458617273fb011693ba8bb40f20
++       val romeo = Person("Romeo", "romeo@example.com")
+
+@ 6 1 0 1ec8b89ec934e24d0cc19ec2807c7c71
++       val romeo = Person("Romeo", "romeo@example.com")
+
+@ 0 1 0 02dff3a946d93316015ecb5cdd7dd55a
++       val moved: Person = identity.lens.update(romeo, "romeo@mantua.example")

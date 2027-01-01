@@ -113,7 +113,7 @@ which encodes to text.
 ```scala fuel
 typecheck
 ##
-val reply: Stream[Data] over Credit = Uds(t"/run/service.sock").transmit(t"request")
+val reply: Stream[Data] over Credit = Uds("/run/service.sock").transmit("request")
 ```
 
 `duplex` opens a persistent connection in both directions, sending and receiving
@@ -122,8 +122,8 @@ independently. It is the transport beneath [HTTP/2](http-server.md#http2):
 ```scala fuel
 typecheck
 ##
-Uds(t"/run/service.sock").duplex: duplex =>
-  duplex.send(Stream(t"request".in[Data]))
+Uds("/run/service.sock").duplex: duplex =>
+  duplex.send(Stream("request".in[Data]))
   duplex.source
 ```
 
@@ -143,7 +143,7 @@ import internetAccess.online
 val endpoint = ip"127.0.0.1" on Port[Tcp](8080)
 
 val greeting: Data = endpoint.session: connection ?=>
-  connection.send(Stream(t"hello".in[Data]))
+  connection.send(Stream("hello".in[Data]))
   connection.source.memoize
 ```
 
@@ -161,7 +161,7 @@ none, to leave it unchanged. `Terminate` ends the conversation:
 typecheck
 ##
 val received: Int = endpoint.react(0)[Text]: state ?=> message =>
-  if message == t"bye" then Control.Terminate else Control.Continue(state + 1)
+  if message == "bye" then Control.Terminate else Control.Continue(state + 1)
 ```
 
 Writing a protocol in this way keeps its states explicit. They are not implied by where
@@ -201,7 +201,7 @@ supervise:
   val group = Multicast(ip"224.0.0.251", udp"mdns")
 
   group.subscribe(packet => Multicast.Reply.Group(packet.data)):
-    summon[Multicast.Subscription].send(t"hello, group".in[Data])
+    summon[Multicast.Subscription].send("hello, group".in[Data])
 ```
 
 The option `multicastLoopSocketOption` lets the program see its own announcements too.

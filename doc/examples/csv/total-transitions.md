@@ -14,17 +14,17 @@ frame
 
       case class Weaver(first: Text, last: Text)
 
-      val row: Text = Weaver(t"Nick", t"Bottom").in[Text over Dsv]
+      val row: Text = Weaver("Nick", "Bottom").in[Text over Dsv]
 frame
   label A cell with a comma and a quote
-  highlight t"Bottom..weaver"  quoted when written
+  highlight "Bottom..weaver"  quoted when written
   code
       import strategies.throwUnsafely
       import dsvFormats.csvFormat
 
       case class Weaver(first: Text, last: Text)
 
-      val row: Text = Weaver(t"Nick", t"Bottom, \"the weaver\"").in[Text over Dsv]
+      val row: Text = Weaver("Nick", "Bottom, \"the weaver\"").in[Text over Dsv]
       val back: Weaver = row.read[Weaver in Dsv]
 ##
 ```

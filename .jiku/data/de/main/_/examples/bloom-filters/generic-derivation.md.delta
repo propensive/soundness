@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       val seen = BloomFilter[Text](100, 0.001) + t"Exit, pursued by a bear"
+@ 0 1 0 004d5de11af01c841ef49f84d8b71c95
++       val seen = BloomFilter[Text](100, 0.001) + t"Exit, pursued by a bear"
+
+!       val seen = BloomFilter[Exit](100, 0.001) + Exit(3, 3, t"Antigonus")
+@ 0 1 0 0650562aa44886441c42b67193c61e3f
++       val seen = BloomFilter[Exit](100, 0.001) + Exit(3, 3, t"Antigonus")

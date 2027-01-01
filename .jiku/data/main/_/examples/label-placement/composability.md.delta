@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 0b8e1e1d7a91eb7d1e4878eadc809634
++           ( Lettering((verona.x, verona.y), "Verona"),
++             Lettering((mantua.x, mantua.y), "Mantua", Lettering.Anchor.End) )

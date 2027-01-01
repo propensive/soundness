@@ -42,7 +42,6 @@ import denominative.*
 import distillate.*
 import fulminate.*
 import gigantism.*
-import gossamer.*
 import jacinta.*
 import monotonous.*
 import prepositional.*
@@ -87,7 +86,7 @@ object internal:
     val result = parts.absolve match
       case head :: tail => concatenate(insertions, tail, Term(head))
 
-    if human then '{Discourse.Human($result.tt)} else '{Discourse.Agent($result.tt)}
+    if human then '{Discourse.Human($result)} else '{Discourse.Agent($result)}
 
 
   def spec[interface: Lucid]: Macro[interface is Mcp.Specification] =
@@ -136,13 +135,13 @@ object internal:
     :   Optional[Symbol.Method] =
 
       if !parameter.defaulted then Unset else
-        val name: Text = (method.name.s+"$default$"+(index + 1)).tt
+        val name: Text = method.name+"$default$"+(index + 1)
 
         interfaceClass.methods.filter(_.name == name) match
           case getter :: _ => getter
           case _           => Unset
 
-    def text(name: Text): Term of Text = '{${Term(name.s)}.tt}
+    def text(name: Text): Term of Text = Term(name)
 
     // What a method is said to be about, and its title, by its annotations.
     def described(annotations: List[Term]): Term of (? <: Optional[Text]) =
@@ -234,12 +233,12 @@ object internal:
                           ' {
                               val output =
                                 Map
-                                  ( t"result" -> $encoder.encode(${application.narrow[result]}) )
+                                  ( "result" -> $encoder.encode(${application.narrow[result]}) )
 
                               output.in[Json]
                             }
 
-                      Term.Case(Pattern.Value(Term(method.name.s)), rhs)
+                      Term.Case(Pattern.Value(Term(method.name)), rhs)
 
                     val wildcard: Term.Case =
                       Term.Case
@@ -308,7 +307,7 @@ object internal:
                             return `List[Discourse]`
                           """
 
-                      Term.Case(Pattern.Value(Term(method.name.s)), application)
+                      Term.Case(Pattern.Value(Term(method.name)), application)
 
                     val wildcard: Term.Case =
                       Term.Case
@@ -348,7 +347,7 @@ object internal:
                             ' {
                                 ($annotation.mimeType: Optional[Text]).or:
                                   if List(${Term.variadic[Text](uiUris)}*).exists(_ == $uri)
-                                  then t"text/html;profile=mcp-app"
+                                  then "text/html;profile=mcp-app"
                                   else $plain
                               }
 
@@ -366,7 +365,7 @@ object internal:
                                 Mcp.Contents:
                                   Mcp.TextResourceContents
                                     ( $uri,
-                                      mimeType = ${mimeType('{t"text/plain"})},
+                                      mimeType = ${mimeType('{"text/plain"})},
                                       text     = $aggregable.accept($streamable.stream($value)) )
                               }
 
@@ -383,7 +382,7 @@ object internal:
                                 Mcp.Contents:
                                   Mcp.BlobResourceContents
                                     ( $uri,
-                                      mimeType = ${mimeType('{t"application/octet-stream"})},
+                                      mimeType = ${mimeType('{"application/octet-stream"})},
                                       blob     =
                                         $aggregable.accept($streamable.stream($value))
                                         . serialize[Base64] )
@@ -427,10 +426,10 @@ object internal:
           ' {
               val ui =
                 Map
-                  ( t"visibility"  -> (List(t"model", t"app"): List[Text]).in[Json],
-                    t"resourceUri" -> $annotation.uri.in[Json] )
+                  ( "visibility"  -> (List("model", "app"): List[Text]).in[Json],
+                    "resourceUri" -> $annotation.uri.in[Json] )
 
-              Map(t"ui" -> ui.in[Json]).in[Json]
+              Map("ui" -> ui.in[Json]).in[Json]
             }
 
       val required: List[Term of Text] =
@@ -472,8 +471,8 @@ object internal:
 
                 val outputSchema =
                   JsonSchema.Object
-                    ( properties = Map(t"result" -> $schematic.schema()),
-                      required   = List(t"result") )
+                    ( properties = Map("result" -> $schematic.schema()),
+                      required   = List("result") )
 
                 Mcp.Tool
                   ( name         = ${text(method.name)},
@@ -537,15 +536,15 @@ object internal:
                 mimeType    =
                   ($annotation.mimeType: Optional[Text]).or:
                     if List(${Term.variadic[Text](uiUris)}*).exists(_ == $uri)
-                    then t"text/html;profile=mcp-app"
+                    then "text/html;profile=mcp-app"
                     else $plain )
           }
 
       method.info.widen.absolve match
         case '[result] =>
-          if Term.summon[result is Streamable by Text].present then entry('{t"text/plain"})
+          if Term.summon[result is Streamable by Text].present then entry('{"text/plain"})
           else if Term.summon[result is Streamable by Data].present
-          then entry('{t"application/octet-stream"})
+          then entry('{"application/octet-stream"})
           else halt:
             m"""
               there was no contextual ${Type[result is Streamable].show} instance for the

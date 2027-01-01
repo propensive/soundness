@@ -40,7 +40,7 @@ import prepositional.*
 import vacuous.*
 
 object Unattributive:
-  given textTextual: Whatwg.Textual is Unattributive to Text = _.or(t"")
+  given textTextual: Whatwg.Textual is Unattributive to Text = _.or("")
 
   // given boolean: Boolean is Attributive to Presence = (key, value) =>
   //   if value then (key, Unset) else Unset
@@ -58,7 +58,7 @@ object Unattributive:
     _.lay(Unset): text => safely(text.as[Int])
 
   given cssClassList: Whatwg.CssClassList is Unattributive to List[Text] =
-    _.let(_.cut(t" ")).or(Nil)
+    _.let(_.cut(" ")).or(Nil)
 
   // given posInt: Int is Attributive to PositiveInt = _ -> _.show
   // given double: Double is Attributive to Decimal = _ -> _.toString.tt

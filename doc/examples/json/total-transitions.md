@@ -8,21 +8,21 @@ type. Asked for an optional type, absence is an answer.
 compile
 frame
   label Two steps into a document
-  highlight (t"patron")(t"title")  each step is safe
+  highlight ("patron")("title")  each step is safe
   code
       import strategies.throwUnsafely
 
       val feste: Json = j"""{"name": "Feste", "patron": {"title": "Countess"}}"""
-      val title: Optional[Text] = feste(t"patron")(t"title").as[Optional[Text]]
+      val title: Optional[Text] = feste("patron")("title").as[Optional[Text]]
 frame
   label The same steps, where nothing is
-  highlight (t"master")(t"title")  absent, and still safe
+  highlight ("master")("title")  absent, and still safe
   code
       import strategies.throwUnsafely
 
       val feste: Json = j"""{"name": "Feste", "patron": {"title": "Countess"}}"""
-      val title: Optional[Text] = feste(t"patron")(t"title").as[Optional[Text]]
-      val rank: Optional[Text] = feste(t"master")(t"title").as[Optional[Text]]
+      val title: Optional[Text] = feste("patron")("title").as[Optional[Text]]
+      val rank: Optional[Text] = feste("master")("title").as[Optional[Text]]
 ##
 ```
 

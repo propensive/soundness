@@ -14,8 +14,8 @@ frame
       def enter(name: Text): Unit logs Cue = Log.info(Cue.Enter(name))
 
       def rehearse(): Unit logs Cue =
-        enter(t"Viola")
-        enter(t"Feste")
+        enter("Viola")
+        enter("Feste")
 frame
   label A method which keeps them quiet
   highlight mute[Cue]  no cue leaves this block
@@ -27,8 +27,8 @@ frame
 
       def rehearse(): Unit =
         mute[Cue]:
-          enter(t"Viola")
-          enter(t"Feste")
+          enter("Viola")
+          enter("Feste")
 ##
 ```
 

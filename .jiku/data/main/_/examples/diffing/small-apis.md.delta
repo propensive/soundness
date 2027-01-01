@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 0e258a5fee7e3ac805fe9cdfa33aa0cf
++         ( Sequence("To be, or not to be,", "that is the question"),
++           Sequence("To be, or not to be,", "ay, there's the point") )
+
+@ 0 2 0 19b55c430dd34039012bfdb9317e9748
++         ( Sequence(Role("Hamlet", 1506), Role("Yorick", 0)),
++           Sequence(Role("Hamlet", 1506)) )

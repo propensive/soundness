@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0a7b6fdcbf8f04f10d55e75cab5482e7
++     ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
+
+@ 0 1 0 090dc34ab0567ede0ed4540516fd6e90
++ val burbage = WebAuthn.User("account-1567".in[Data], "burbage", "Richard Burbage")

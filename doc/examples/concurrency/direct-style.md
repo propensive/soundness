@@ -12,8 +12,8 @@ frame
       def count(play: Text): Int = play.length
 
       val total =
-        val first = count(t"Twelfth Night")
-        val second = count(t"King Lear")
+        val first = count("Twelfth Night")
+        val second = count("King Lear")
         first + second
 frame
   label Each in a task of its own
@@ -25,8 +25,8 @@ frame
       def count(play: Text): Int = play.length
 
       val total = supervise:
-        val first = async(count(t"Twelfth Night"))
-        val second = async(count(t"King Lear"))
+        val first = async(count("Twelfth Night"))
+        val second = async(count("King Lear"))
         first.await() + second.await()
 ##
 ```

@@ -228,12 +228,14 @@ object Complex:
   =>  complex is Inspectable =
 
     complex =>
-      val imaginary = complex.imaginary.inspect.s
+      val imaginary = complex.imaginary.inspect
 
       val body =
-        if imaginary.startsWith("-") then "-"+imaginary.substring(1).nn else "+"+imaginary
+        if Primitive.startsWith(imaginary, "-")
+        then "-"+Primitive.substring(imaginary, 1)
+        else "+"+imaginary
 
-      (complex.real.inspect.s+body+"i").tt
+      (complex.real.inspect+body+"i")
 
   // The arithmetic instances are inline, resolving the component's operations at the call
   // site (see `plus`), so the only cost of `c + d` on doubles is the result's allocation.

@@ -63,7 +63,7 @@ private[facsimile] object FontEmbedder:
         case ttf: Truetype => safely(ttf.subset(chars)).or(font)
         case font          => font
 
-    val baseName = name.or(postScriptName(font)).or(t"Embedded")
+    val baseName = name.or(postScriptName(font)).or("Embedded")
 
     val baseFont = subset.lay(baseName): chars => t"${tag(baseName, chars)}+$baseName"
 
@@ -73,7 +73,7 @@ private[facsimile] object FontEmbedder:
 
     val fontFile =
       pdf.allocate:
-        pdf.newBody(Map(t"Length1" -> Cos.Integral(program.data.length.toLong)), program.data)
+        pdf.newBody(Map("Length1" -> Cos.Integral(program.data.length.toLong)), program.data)
 
     val ascent = safely(scaled(program.hhea.ascender.int)).or(750L)
     val descent = safely(scaled(program.hhea.descender.int)).or(-250L)
@@ -98,16 +98,16 @@ private[facsimile] object FontEmbedder:
       pdf.allocate:
         Cos.Dictionary:
           Map
-            ( t"Type"        -> Cos.Name(t"FontDescriptor"),
-              t"FontName"    -> Cos.Name(baseFont),
-              t"Flags"       -> Cos.Integral(flags),
-              t"FontBBox"    -> boundingBox,
-              t"ItalicAngle" -> Cos.Real(italicAngle),
-              t"Ascent"      -> Cos.Integral(ascent),
-              t"Descent"     -> Cos.Integral(descent),
-              t"CapHeight"   -> Cos.Integral(capHeight),
-              t"StemV"       -> Cos.Integral(80),
-              t"FontFile2"   -> fontFile )
+            ( "Type"        -> Cos.Name("FontDescriptor"),
+              "FontName"    -> Cos.Name(baseFont),
+              "Flags"       -> Cos.Integral(flags),
+              "FontBBox"    -> boundingBox,
+              "ItalicAngle" -> Cos.Real(italicAngle),
+              "Ascent"      -> Cos.Integral(ascent),
+              "Descent"     -> Cos.Integral(descent),
+              "CapHeight"   -> Cos.Integral(capHeight),
+              "StemV"       -> Cos.Integral(80),
+              "FontFile2"   -> fontFile )
 
     // Widths for codes 32–255 under WinAnsi: each code's glyph advance, or 0 where the font
     // has no glyph for it.
@@ -120,14 +120,14 @@ private[facsimile] object FontEmbedder:
     pdf.allocate:
       Cos.Dictionary:
         Map
-          ( t"Type"           -> Cos.Name(t"Font"),
-            t"Subtype"        -> Cos.Name(t"TrueType"),
-            t"BaseFont"       -> Cos.Name(baseFont),
-            t"FirstChar"      -> Cos.Integral(32),
-            t"LastChar"       -> Cos.Integral(255),
-            t"Widths"         -> Cos.Sequence(widths),
-            t"Encoding"       -> Cos.Name(t"WinAnsiEncoding"),
-            t"FontDescriptor" -> descriptor )
+          ( "Type"           -> Cos.Name("Font"),
+            "Subtype"        -> Cos.Name("TrueType"),
+            "BaseFont"       -> Cos.Name(baseFont),
+            "FirstChar"      -> Cos.Integral(32),
+            "LastChar"       -> Cos.Integral(255),
+            "Widths"         -> Cos.Sequence(widths),
+            "Encoding"       -> Cos.Name("WinAnsiEncoding"),
+            "FontDescriptor" -> descriptor )
 
   // The font's advance for a character, in glyph space; zero for one it does not map.
   private def width(font: Sfnt, scaled: Int => Long, char: Char): Long =
@@ -139,7 +139,7 @@ private[facsimile] object FontEmbedder:
 
   // A PostScript name contains no spaces, though some fonts' naming tables do.
   private def postScriptName(font: Sfnt): Optional[Text] =
-    font.fontName.let(_.sub(t" ", t""))
+    font.fontName.let(_.sub(" ", ""))
 
   // The conventional six-uppercase-letter subset tag, derived deterministically from the
   // name and subset text, so identical subsets embed identically.
@@ -148,6 +148,6 @@ private[facsimile] object FontEmbedder:
 
     val letters = (0 until 6).map: index => ('A' + ((digest.readUnchecked(index) & 0xff)%26)).toChar
 
-    String(letters.toArray).tt
+    String(letters.toArray)
 
   private def integers(values: Long*): Cos = Cos.Sequence(values.map(Cos.Integral(_)))

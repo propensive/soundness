@@ -140,12 +140,12 @@ object OpenAI:
     text.as[Sse]
 
   private[sibylline] def stop(code: Text): Llm.Stop = code match
-    case t"stop"           => Llm.Stop.Ended
-    case t"length"         => Llm.Stop.Exhausted
-    case t"tool_calls"     => Llm.Stop.ToolCall
-    case t"function_call"  => Llm.Stop.ToolCall
-    case t"content_filter" => Llm.Stop.Filtered(Unset)
-    case other             => Llm.Stop.Other(other)
+    case "stop"           => Llm.Stop.Ended
+    case "length"         => Llm.Stop.Exhausted
+    case "tool_calls"     => Llm.Stop.ToolCall
+    case "function_call"  => Llm.Stop.ToolCall
+    case "content_filter" => Llm.Stop.Filtered(Unset)
+    case other            => Llm.Stop.Other(other)
 
   private[sibylline] def usage(json: Json)(using Diagnostics): Optional[Llm.Usage] =
     safely:
@@ -164,11 +164,11 @@ object OpenAI:
   // opaque blocks have no Chat form, and are dropped.
   private def part(content: Llm.Content): Optional[Json] = content match
     case Llm.Content.Textual(text) =>
-      Json.make(`type` = t"text".in[Json], text = text.in[Json])
+      Json.make(`type` = "text".in[Json], text = text.in[Json])
 
     case Llm.Content.Graphic(source) =>
       Json.make
-        ( `type`    = t"image_url".in[Json],
+        ( `type`    = "image_url".in[Json],
           image_url = Json.make(url = address(source).in[Json]) )
 
     case _ => Unset
@@ -183,7 +183,7 @@ object OpenAI:
           List:
             Json.make
               ( id       = id.in[Json],
-                `type`   = t"function".in[Json],
+                `type`   = "function".in[Json],
                 function = Json.make
                              ( name      = tool.in[Json],
                                arguments = arguments.encode.in[Json] ) )
@@ -198,8 +198,8 @@ object OpenAI:
 
       List:
         Json.make
-          ( role       = t"assistant".in[Json],
-            content    = (if body == t"" then Unset else body).in[Json],
+          ( role       = "assistant".in[Json],
+            content    = (if body == "" then Unset else body).in[Json],
             tool_calls = (if calls.nil then Unset else calls).in[Json] )
 
     case Llm.Role.User =>
@@ -213,7 +213,7 @@ object OpenAI:
 
           List:
             Json.make
-              ( role         = t"tool".in[Json],
+              ( role         = "tool".in[Json],
                 tool_call_id = id.in[Json],
                 content      = body.in[Json] )
 
@@ -228,27 +228,27 @@ object OpenAI:
           if parts.nil then Unset else parts.in[Json]
 
       val turn: List[Json] = plain match
-        case content: Json => List(Json.make(role = t"user".in[Json], content = content))
+        case content: Json => List(Json.make(role = "user".in[Json], content = content))
         case _             => List()
 
       results + turn
 
   private[sibylline] def tool(tool: Llm.Tool): Json =
     Json.make
-      ( `type`   = t"function".in[Json],
+      ( `type`   = "function".in[Json],
         function = Json.make
                      ( name        = tool.name.in[Json],
                        description = tool.description.in[Json],
                        parameters  = tool.parameters.in[Json] ) )
 
   private[sibylline] def choice(choice: Llm.ToolChoice): Json = choice match
-    case Llm.ToolChoice.Auto      => t"auto".in[Json]
-    case Llm.ToolChoice.Forbidden => t"none".in[Json]
-    case Llm.ToolChoice.Required  => t"required".in[Json]
+    case Llm.ToolChoice.Auto      => "auto".in[Json]
+    case Llm.ToolChoice.Forbidden => "none".in[Json]
+    case Llm.ToolChoice.Required  => "required".in[Json]
 
     case Llm.ToolChoice.Named(tool) =>
       Json.make
-        ( `type`   = t"function".in[Json],
+        ( `type`   = "function".in[Json],
           function = Json.make(name = tool.in[Json]) )
 
   // The non-streamed Chat reply: `choices[0].message`, its tool calls (arguments arrive as a
@@ -280,11 +280,11 @@ object OpenAI:
   :   List[Llm.Event] =
 
     given jsonTactic: (Tactic[Json.Error]^) = summon[Tactic[Llm.Error]].contramap: _ =>
-      Llm.Error(Llm.Error.Reason.Malformed, t"a stream chunk had an unexpected shape")
+      Llm.Error(Llm.Error.Reason.Malformed, "a stream chunk had an unexpected shape")
 
-    val data: Text = sse.data.head.or(t"")
+    val data: Text = sse.data.head.or("")
 
-    if data == t"[DONE]" then List() else
+    if data == "[DONE]" then List() else
       val json: Json = Llm.parsed(data)
 
       val started: List[Llm.Event] =
@@ -300,7 +300,7 @@ object OpenAI:
       val texts: List[Llm.Event] = delta.let: delta =>
         safely(text(delta.content)).let: content =>
           val opened: List[Llm.Event] =
-            if progress.open(0) then List(Llm.Event.Opened(0, Llm.Content.Textual(t""))) else List()
+            if progress.open(0) then List(Llm.Event.Opened(0, Llm.Content.Textual(""))) else List()
 
           opened + List(Llm.Event.Delta(0, Llm.Event.Increment.Textual(content)))
 
@@ -316,9 +316,9 @@ object OpenAI:
                 Llm.Event.Opened
                   ( index,
                     Llm.Content.ToolUse
-                      ( safely(text(call.id)).or(t""),
-                        safely(text(call.function.name)).or(t""),
-                        Llm.parsed(t"{}") ) )
+                      ( safely(text(call.id)).or(""),
+                        safely(text(call.function.name)).or(""),
+                        Llm.parsed("{}") ) )
             else
               List()
 
@@ -340,7 +340,7 @@ object OpenAI:
   :   Llm.Error =
 
     val detail: Text =
-      json.let { json => safely(text(json.error.message)) }.or(t"the request failed")
+      json.let { json => safely(text(json.error.message)) }.or("the request failed")
 
     val code: Optional[Text] = json.let: json => safely(text(json.error.code))
 
@@ -352,7 +352,7 @@ object OpenAI:
       case 503       => Llm.Error.Reason.Overloaded
 
       case _ =>
-        if code == t"context_length_exceeded" then Llm.Error.Reason.TooLarge
+        if code == "context_length_exceeded" then Llm.Error.Reason.TooLarge
         else code.let(Llm.Error.Reason.Provider(_)).or(Llm.Error.Reason.Invalid)
 
     Llm.Error(reason, detail, status.code)
@@ -402,13 +402,13 @@ class OpenAI private
   :   Http.Response^ =
 
     if key.absent then endpoint.submit(Http.Post)(body)
-    else endpoint.submit(Http.Post, authorization = Auth.Bearer(key.or(t"")))(body)
+    else endpoint.submit(Http.Post, authorization = Auth.Bearer(key.or("")))(body)
 
   // The Chat Completions request body. The system prompt is a leading `system` message, and
   // streamed requests ask for the final usage chunk.
   private[sibylline] def payload(turn: Llm.Exchange, streaming: Boolean): Json =
     val system: List[Json] = turn.system.let: system =>
-      List(Json.make(role = t"system".in[Json], content = system.in[Json]))
+      List(Json.make(role = "system".in[Json], content = system.in[Json]))
 
     . or(List())
 
@@ -440,18 +440,18 @@ private[sibylline] class ChatDialect(target: OpenAI)
           diagnostics: Diagnostics )
 extends Llm.Dialect, caps.ExclusiveCapability:
 
-  def name: Text = t"openai"
+  def name: Text = "openai"
 
-  private def endpoint: HttpUrl = target.address(t"chat/completions")
+  private def endpoint: HttpUrl = target.address("chat/completions")
 
   private given connectTactic: (Tactic[Connect.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Unreachable, t"the provider could not be reached")
+    Llm.Error(Llm.Error.Reason.Unreachable, "the provider could not be reached")
 
   private given jsonTactic: (Tactic[Json.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Malformed, t"the reply had an unexpected shape")
+    Llm.Error(Llm.Error.Reason.Malformed, "the reply had an unexpected shape")
 
   private given sseTactic: (Tactic[Sse.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Malformed, t"a server-sent event was not valid")
+    Llm.Error(Llm.Error.Reason.Malformed, "a server-sent event was not valid")
 
   def exchange(turn: Llm.Exchange): Llm.Reply =
     // The send thunk captures the tactic `fetch` raises through, as in `AnthropicDialect`.
@@ -500,7 +500,7 @@ private[sibylline] object ResponsesDialect:
         case Llm.Content.ToolUse(id, tool, arguments) =>
           List:
             Json.make
-              ( `type`    = t"function_call".in[Json],
+              ( `type`    = "function_call".in[Json],
                 call_id   = id.in[Json],
                 name      = tool.in[Json],
                 arguments = arguments.encode.in[Json] )
@@ -514,14 +514,14 @@ private[sibylline] object ResponsesDialect:
       . join
 
       val turn: List[Json] =
-        if body == t"" then List()
+        if body == "" then List()
         else
-          val part = Json.make(`type` = t"output_text".in[Json], text = body.in[Json])
+          val part = Json.make(`type` = "output_text".in[Json], text = body.in[Json])
 
           List:
             Json.make
-              ( `type`  = t"message".in[Json],
-                role    = t"assistant".in[Json],
+              ( `type`  = "message".in[Json],
+                role    = "assistant".in[Json],
                 content = (List(part): List[Json]).in[Json] )
 
       turn + calls
@@ -537,7 +537,7 @@ private[sibylline] object ResponsesDialect:
 
           List:
             Json.make
-              ( `type`  = t"function_call_output".in[Json],
+              ( `type`  = "function_call_output".in[Json],
                 call_id = id.in[Json],
                 output  = body.in[Json] )
 
@@ -545,11 +545,11 @@ private[sibylline] object ResponsesDialect:
 
       val parts: List[Json] = message.content.bind:
         case Llm.Content.Textual(text) =>
-          List(Json.make(`type` = t"input_text".in[Json], text = text.in[Json]))
+          List(Json.make(`type` = "input_text".in[Json], text = text.in[Json]))
 
         case Llm.Content.Graphic(Llm.Content.Source.Remote(url)) =>
           List:
-            Json.make(`type` = t"input_image".in[Json], image_url = url.show.in[Json])
+            Json.make(`type` = "input_image".in[Json], image_url = url.show.in[Json])
 
         case _ => List()
 
@@ -558,15 +558,15 @@ private[sibylline] object ResponsesDialect:
         else
           List:
             Json.make
-              ( `type`  = t"message".in[Json],
-                role    = t"user".in[Json],
+              ( `type`  = "message".in[Json],
+                role    = "user".in[Json],
                 content = parts.in[Json] )
 
       results + turn
 
   private def tool(tool: Llm.Tool): Json =
     Json.make
-      ( `type`      = t"function".in[Json],
+      ( `type`      = "function".in[Json],
         name        = tool.name.in[Json],
         description = tool.description.in[Json],
         parameters  = tool.parameters.in[Json] )
@@ -590,7 +590,7 @@ private[sibylline] object ResponsesDialect:
   // Unlike Chat Completions, a named Responses tool choice is flat, not nested.
   private def choice(choice: Llm.ToolChoice): Json = choice match
     case Llm.ToolChoice.Named(tool) =>
-      Json.make(`type` = t"function".in[Json], name = tool.in[Json])
+      Json.make(`type` = "function".in[Json], name = tool.in[Json])
 
     case other => OpenAI.choice(other)
 
@@ -598,21 +598,21 @@ private[sibylline] object ResponsesDialect:
   private def blocks(item: Json)(using Diagnostics)
   :   List[Llm.Content] raises Json.Error raises Llm.Error =
 
-    safely(text(item.`type`)).or(t"") match
-      case t"message" =>
+    safely(text(item.`type`)).or("") match
+      case "message" =>
         list(item.content).bind: part =>
-          safely(text(part.`type`)).or(t"") match
-            case t"output_text" => List(Llm.Content.Textual(text(part.text)))
-            case t"refusal"     => List(Llm.Content.Textual(text(part.refusal)))
-            case _              => List(Llm.Content.Opaque(t"openai-responses", part))
+          safely(text(part.`type`)).or("") match
+            case "output_text" => List(Llm.Content.Textual(text(part.text)))
+            case "refusal"     => List(Llm.Content.Textual(text(part.refusal)))
+            case _             => List(Llm.Content.Opaque("openai-responses", part))
 
-      case t"function_call" =>
+      case "function_call" =>
         List:
           Llm.Content.ToolUse
             ( text(item.call_id), text(item.name), Llm.parsed(text(item.arguments)) )
 
-      case t"reasoning" => List()
-      case _            => List(Llm.Content.Opaque(t"openai-responses", item))
+      case "reasoning" => List()
+      case _           => List(Llm.Content.Opaque("openai-responses", item))
 
   private[sibylline] def reply(json: Json)(using Diagnostics)
   :   Llm.Reply raises Json.Error raises Llm.Error =
@@ -625,14 +625,14 @@ private[sibylline] object ResponsesDialect:
 
     val stop: Llm.Stop =
       if called then Llm.Stop.ToolCall
-      else safely(text(json.status)).or(t"completed") match
-        case t"completed"  => Llm.Stop.Ended
+      else safely(text(json.status)).or("completed") match
+        case "completed" => Llm.Stop.Ended
 
-        case t"incomplete" =>
-          safely(text(json.incomplete_details.reason)).or(t"") match
-            case t"max_output_tokens" => Llm.Stop.Exhausted
-            case t"content_filter"    => Llm.Stop.Filtered(Unset)
-            case other                => Llm.Stop.Other(other)
+        case "incomplete" =>
+          safely(text(json.incomplete_details.reason)).or("") match
+            case "max_output_tokens" => Llm.Stop.Exhausted
+            case "content_filter"    => Llm.Stop.Filtered(Unset)
+            case other               => Llm.Stop.Other(other)
 
         case other => Llm.Stop.Other(other)
 
@@ -649,12 +649,12 @@ private[sibylline] object ResponsesDialect:
   :   List[Llm.Event] =
 
     given jsonTactic: (Tactic[Json.Error]^) = summon[Tactic[Llm.Error]].contramap: _ =>
-      Llm.Error(Llm.Error.Reason.Malformed, t"a stream event had an unexpected shape")
+      Llm.Error(Llm.Error.Reason.Malformed, "a stream event had an unexpected shape")
 
-    val json: Json = Llm.parsed(sse.data.head.or(t"{}"))
+    val json: Json = Llm.parsed(sse.data.head.or("{}"))
 
     sse.event match
-      case t"response.created" =>
+      case "response.created" =>
         progress.begun = true
 
         List:
@@ -662,54 +662,54 @@ private[sibylline] object ResponsesDialect:
             ( safely(text(json.response.id)).let(Llm.Id(_)),
               safely(text(json.response.model)) )
 
-      case t"response.output_item.added" =>
+      case "response.output_item.added" =>
         val index = integer(json.output_index)
         progress.open(index)
 
-        safely(text(json.item.`type`)).or(t"") match
-          case t"message" =>
-            List(Llm.Event.Opened(index, Llm.Content.Textual(t"")))
+        safely(text(json.item.`type`)).or("") match
+          case "message" =>
+            List(Llm.Event.Opened(index, Llm.Content.Textual("")))
 
-          case t"function_call" =>
+          case "function_call" =>
             List:
               Llm.Event.Opened
                 ( index,
                   Llm.Content.ToolUse
-                    ( safely(text(json.item.call_id)).or(t""),
-                      safely(text(json.item.name)).or(t""),
-                      Llm.parsed(t"{}") ) )
+                    ( safely(text(json.item.call_id)).or(""),
+                      safely(text(json.item.name)).or(""),
+                      Llm.parsed("{}") ) )
 
           case _ =>
             List:
-              Llm.Event.Opened(index, Llm.Content.Opaque(t"openai-responses", json.item))
+              Llm.Event.Opened(index, Llm.Content.Opaque("openai-responses", json.item))
 
-      case t"response.output_text.delta" =>
+      case "response.output_text.delta" =>
         List:
           Llm.Event.Delta
             ( integer(json.output_index), Llm.Event.Increment.Textual(text(json.delta)) )
 
-      case t"response.function_call_arguments.delta" =>
+      case "response.function_call_arguments.delta" =>
         List:
           Llm.Event.Delta
             ( integer(json.output_index), Llm.Event.Increment.Arguments(text(json.delta)) )
 
-      case t"response.output_item.done" =>
+      case "response.output_item.done" =>
         val index = integer(json.output_index)
         progress.opened.remove(index)
 
-        val called = safely(text(json.item.`type`)) == t"function_call"
+        val called = safely(text(json.item.`type`)) == "function_call"
         if called then progress.stop = Llm.Stop.ToolCall
         List(Llm.Event.Closed(index))
 
-      case t"response.completed" =>
+      case "response.completed" =>
         usage(json.response.usage).let(progress.usage = _)
         List()
 
-      case t"error" =>
+      case "error" =>
         abort:
           Llm.Error
-            ( Llm.Error.Reason.Provider(safely(text(json.code)).or(t"error")),
-              safely(text(json.message)).or(t"the stream reported an error") )
+            ( Llm.Error.Reason.Provider(safely(text(json.code)).or("error")),
+              safely(text(json.message)).or("the stream reported an error") )
 
       case _ => List()
 
@@ -724,18 +724,18 @@ private[sibylline] class ResponsesDialect(target: OpenAI)
           diagnostics: Diagnostics )
 extends Llm.Dialect, caps.ExclusiveCapability:
 
-  def name: Text = t"openai-responses"
+  def name: Text = "openai-responses"
 
-  private def endpoint: HttpUrl = target.address(t"responses")
+  private def endpoint: HttpUrl = target.address("responses")
 
   private given connectTactic: (Tactic[Connect.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Unreachable, t"the provider could not be reached")
+    Llm.Error(Llm.Error.Reason.Unreachable, "the provider could not be reached")
 
   private given jsonTactic: (Tactic[Json.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Malformed, t"the reply had an unexpected shape")
+    Llm.Error(Llm.Error.Reason.Malformed, "the reply had an unexpected shape")
 
   private given sseTactic: (Tactic[Sse.Error]^) = tactic.contramap: _ =>
-    Llm.Error(Llm.Error.Reason.Malformed, t"a server-sent event was not valid")
+    Llm.Error(Llm.Error.Reason.Malformed, "a server-sent event was not valid")
 
   def exchange(turn: Llm.Exchange): Llm.Reply =
     val response =

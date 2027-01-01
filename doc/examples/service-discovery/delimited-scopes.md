@@ -12,8 +12,8 @@ frame
       import socketBackends.javaBaseSockets, discoveryBackends.mdnsSockets, strategies.throwUnsafely
       import threads.virtualThreads, probates.awaitProbate, logging.silentLogging
 
-      val fury = Discovery.Service(t"fury", Tcp)
-      val elsinore = Discovery.Description(t"Elsinore", tcp"8443")
+      val fury = Discovery.Service("fury", Tcp)
+      val elsinore = Discovery.Description("Elsinore", tcp"8443")
 frame
   label The block for which it is advertised
   highlight fury.advertise(elsinore):  claimed here, and withdrawn where the block ends
@@ -21,12 +21,12 @@ frame
       import socketBackends.javaBaseSockets, discoveryBackends.mdnsSockets, strategies.throwUnsafely
       import threads.virtualThreads, probates.awaitProbate, logging.silentLogging
 
-      val fury = Discovery.Service(t"fury", Tcp)
-      val elsinore = Discovery.Description(t"Elsinore", tcp"8443")
+      val fury = Discovery.Service("fury", Tcp)
+      val elsinore = Discovery.Description("Elsinore", tcp"8443")
 
       def serve(): Text = supervise:
         fury.advertise(elsinore):
-          t"serving"
+          "serving"
 frame
   label The name it was claimed with
   highlight summon[Discovery.Advertisement]  exists only inside the block
@@ -34,8 +34,8 @@ frame
       import socketBackends.javaBaseSockets, discoveryBackends.mdnsSockets, strategies.throwUnsafely
       import threads.virtualThreads, probates.awaitProbate, logging.silentLogging
 
-      val fury = Discovery.Service(t"fury", Tcp)
-      val elsinore = Discovery.Description(t"Elsinore", tcp"8443")
+      val fury = Discovery.Service("fury", Tcp)
+      val elsinore = Discovery.Description("Elsinore", tcp"8443")
 
       def serve(): Text = supervise:
         fury.advertise(elsinore):

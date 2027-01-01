@@ -25,8 +25,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(endings(Digraph(t"Romeo" -> t"Juliet", t"Paris" -> t"Juliet")).inspect)
-Out.println(endings(Map(t"Viola" -> Set(t"Orsino"), t"Orsino" -> Set())).inspect)
+Out.println(endings(Digraph("Romeo" -> "Juliet", "Paris" -> "Juliet")).inspect)
+Out.println(endings(Map("Viola" -> Set("Orsino"), "Orsino" -> Set())).inspect)
 ```
 
 [Graphs](../../soundness/modules/graphs.md#about) introduces `Nodal`, and

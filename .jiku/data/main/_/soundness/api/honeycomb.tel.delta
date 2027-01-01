@@ -1,0 +1,197 @@
+jiku 2 release
+
+@ 0 2 0 05b5d34e89cf10b60045bfa2ed78868a
++     val page = Html(Head(Title("Hello")), Body(P("Hello world"), Img(src = "dog.jpg")))
++     page.show                                   // "<html><head>…</head><body>…</body></html>"
+
+@ 0 2 0 1de027a191c32a6d084c3ce319e7ba09
++     "<p>Hello <em>world</em></p>".read[Html of "p"]
++     "<html><body><p>Hi</p></body></html>".load[Html]
+
+@ 0 1 0 160cab87c6cf0a9102ff41442d85a47e
++             val image = Img(src = "puppy.jpg")                 // Html.Element of "img"
+
+@ 0 1 0 1dc9498d168a3666062a1bdfe451d05d
++             val described = image.alt = "A young dog"          // <img src="puppy.jpg" alt="A young dog">
+
+@ 0 1 0 1f69e1146031b6721186d3adf819a975
++   entry .doctype   the `<!DOCTYPE html>` header, as `Html.Doctype("html")`
+
+@ 0 2 0 1791940b25b414a00accc6fc87835f0e
++       "<ul><li>First<li>Second</ul>".read[Html of Flow] == Ul(Li("First"), Li("Second"))
++       "<div>a</div><p>b</p>".read[Html of Flow] == Html.Fragment(Div("a"), P("b"))
+
+@ 0 1 0 086f9e81bceaf12706ab4b7cfdfed5c9
++       val document: Document[Html] = "<title>Hi</title><p>Hello</p>".load[Html]
+
+@ 8 1 0 13f392db8217fb2c1c0dd39ecd761a41
++       "<p>unclosed".read[Html of Flow] == P("unclosed")
+
+@ 0 3 0 19a4f01d723038940518cbef20eac3bd
++       Ol(Li("Alpha"), Li("Beta")).show == "<ol><li>Alpha</li><li>Beta</li></ol>"
++       Html.Comment("hello").show == "<!--hello-->"
++       Br.show == "<br>"
+
+@ 0 1 0 039d4fa8026113cb1510ca344b4b503d
++       `Div(style = "color: red")("hello")` inspects as
+
+@ 0 1 0 0bcd3cd85e4a8cd804acb8c1d8fa1589
++         A `Tag.Container` applied to attributes alone, as `Div(style = "color: red")`,
+
+@ 0 1 0 066474e9eed3f84f175e7f1b2d32d530
++         second argument list: `Div(style = "color: red")("hello")`. Each child must be `Html`
+
+@ 0 1 0 0194cb38c2f97e251a71a49e1b94ec5a
++       The `Conversion` which lets `P("Hello")` and `h"<p>$name</p>"` take a `Text` where a
+
+@ 0 2 0 1d823746924e887218ac131ee67cf89a
+
+@ 0 3 0 1885db449565b2dd17cb80dbd3122fb0
+
+@ 0 1 0 1ae7fd36758db37d059e155fd72bd785
++           "<ul><li>First item</li>".read[Html of Flow]
+
+@ 0 1 0 0bb83a7501ba065b03bf979e2afb0ded
++             tag == "ul"
+
+@ 0 1 0 12aa7d1d1e56bd3c17037699541f3071
++         itself, so a path into an ordinary document begins `element("html")`.
+
+@ 0 1 0 0c19256ec35d05c204eef2ded64bad01
++         val source = "<html>\n  <body>\n    <p class=\"x\">Hi</p>\n  </body>\n</html>"
+
+@ 0 1 0 1bcc4fd152543bcb1731cb16e5fb9b89
++         val paragraph = Html.Path().element("html").element("body").element("p")
+
+@ 0 2 0 184a1771cd2786a81f0c1e5ef2d9e7f8
++         document.locate(paragraph.attribute("class")).let(_.column.n1)  // 8
++         document.locate(paragraph.element("missing"))                   // Unset
+
+@ 0 1 0 1086b9a4c3e69a3d0599314979e1d249
++     entry #element   the path extended by a child element: `element("p")`, or `element("p", 2)` for the second
+
+@ 0 1 0 119ee44c7ba9738b1db227f4af486ac6
++         `Html.Comment("note")` renders as `<!--note-->`, and reads back from a comment in
+
+@ 0 1 0 015841e0cea460881023294a355e34af
++         `Html.Text("Hello")` is what a `Text` or a string literal becomes as a child, through
+
+@ 0 1 0 1882e718a3fb6072105ca780633364aa
++         entities decoded: `"to &amp; fro".read[Html of Flow] == Html.Text("to & fro")`. Its
+
+@ 0 1 0 0576bea4ed71f7031186ea0063bea677
++         `Html.Text.foreign("π")` is a text node admitted inside an `Html.Element.foreign`
+
+@ 0 1 0 1d2c562c87da98b008807a34143ca3da
++         builds — `Div(id = "x")("hi")` is `Html.Element("div", Attributes("id" -> "x"),
+
+@ 0 3 0 1388589a09821b56099b7d939b959e95
++         val image: Html.Element of "img" in Whatwg = Img(src = "puppy.jpg")
++         val described = image.alt = "A young dog"       // <img src="puppy.jpg" alt="A young dog">
++         described.alt                                    // "A young dog"
+
+@ 0 2 0 113af02750b0acda0e6360785ca50b86
++         `"<svg><circle r=\"1\"/></svg>".read[Html of Flow]` is
++         `Svg(Html.Element.foreign("circle", Map[Text, Optional[Text]]("r" -> "1")))`.
+
+@ 0 1 0 1ddef6a256acbc3f024bbaf9cb708f1b
++         `Html.Doctype("html")` is the HTML5 header, which `Html.doctype` and
+
+@ 0 2 0 13d31dfba6794ab609bc3274ad91bf03
++     val content = "important"
++     val location = "https://example.com/dog.jpg"
+
+@ 0 6 0 1b69cf670ee77f231249cda71873a51b
++       val attributes: Attributes = Attributes("class" -> "a", "hidden" -> Unset)
++       attributes("class")                 // "a"
++       attributes("hidden")                // Unset: present, with no value
++       attributes.contains("hidden")       // true
++       attributes.updated("id", "x").to[List]
++       Html.Element("div", attributes, Array(), false)
+
+@ 0 1 0 123db55865e2c0a809db1adf9608655f
++       acceptable for every attribute, so `Img(src = "image.jpg")` stands where a URL is
+
+@ 0 2 0 1a852b30194d2f2518179c77bac43f3b
++       unchanged, whatever the attribute's declared type. With it in scope, `src = "x.jpg"`,
++       `width = "64"` and `colspan = "2"` all compile; without it, each needs a value of the
+
+@ 0 1 0 046b5b060496208a1c2827689581a8b1
++       Img(src = "image.jpg", width = "64")
+
+@ 0 2 0 0327bfa03cbae9a2142df935d98e0a06
++       "<p>unclosed".read[Html of Flow] == P("unclosed")
++       "<html><body><p>a</b></p></body></html>".load[Html]
+
+@ 0 1 0 066a18b08c95b21d0bfc432e4000b8ee
++         The value is `Optional`: `updated("disabled", Unset)` sets a presence attribute.
+
+@ 0 2 0 1de0c448746ce3621d84593f3414a16d
++       Div(id = "main")(H1("Title"), P("Hello ", Em("world")))
++       Img(src = "puppy.jpg", width = 320, alt = "A puppy")
+
+@ 0 1 0 044d64ccc28f6ee01d3cc54cf9cafcba
++             val scores = List("Puck" -> 3, "Snug" -> 1)
+
+@ 0 1 0 15ca88184893468013954d5ff2c6b223
++       `attributives.textAttributive` in scope, `hidden = ""` writes the bare attribute.
+
+@ 0 1 0 025220e43d442d4d00d78f5ae0b25466
++       val image: Html.Element of "img" in Whatwg = Img(src = "puppy.jpg", width = 50)
+
+@ 0 1 0 01898fb9bb95434911151e17825cff23
++       (image.alt = "A puppy").show             // <img src="puppy.jpg" width="50" alt="A puppy">
+
+@ 0 1 0 0df168f465f248a90ba071cc270f3775
++         (a text field); each member presets `type`, so `Input.Email(name = "email")` is
+
+@ 0 5 0 1d6fc42f1f2226481f46de07fbef725b
++         Form(action = "/signup")
++           ( Input.Email(name = "email", required = true),
++             Input.Password(name = "password"),
++             Input.Checkbox(name = "terms", checked = true),
++             Input.Submit(value = "Sign up") )
+
+@ 0 1 0 1e00a0da5f2b1c051a14e08c041de40a
++         presets `rel`, so `Link.Stylesheet(href = "/style.css")` is
+
+@ 0 1 0 0a8023fcdb2beeb01fc76ff166c7fb31
++         presets `name`, so `Meta.Viewport(content = "width=device-width")` is
+
+@ 0 1 0 194d3a0ab756de130c196e4774c03d82
++       // Svg(Html.Element.foreign("circle", Map("r" -> "1")))
+
+@ 0 1 0 0fc194d34cfa9fa616ee65c9fa14f2c6
++       Html(Head(Title("Legacy")), Body(bgcolor = "#ffffff")(Center(Font(color = "red")("Hi"))))
+
+@ 0 1 0 1c13094844c8217e00af6f910cf26ede
++         `Input.Checkbox(name = "terms", checked = true)` is
+
+@ 0 1 0 0368718e8d0287a70d80e412c601295e
++       Img(src = "image.jpg")                      // <img src="image.jpg">
+
+@ 0 1 0 12d20e35dee37c7915d06ba067a2bd14
++       Textarea(name = "details", rows = 5)("Details go here")
+
+@ 0 1 0 16cfce0d6cb3055c123d4cbfdaf26256
++       `Tag.root(Set("html"))` is the invisible parent the parser reads into when the
+
+@ 0 1 0 17c749df52ee1aef10d4e109ee804c85
++         children may still be supplied in a second argument list, `Div(id = "x")(P("y"))`.
+
+@ 0 1 0 1c5e0714acac0f6c0e9b539e8e3b025d
++             Img(src = "a.png")   // does not compile
+
+@ 0 1 0 17093402a196e9d50d5b842d4dc03239
++               Img(src = "a.png").show   // <img src="a.png">
+
+@ 0 1 0 0632e3d015e3a70d19f32bfab8d56431
+
+@ 0 1 0 1e533e5d512b5167187c983c94e95373
++       and `Img(alt = "x").alt` a `Text`. Only four givens exist, so an attribute of any other
+
+@ 0 1 0 04e0bd217b410f6c1336be68e7e62498
++       Img(alt = "hello world").alt   // "hello world"
+
+@ 0 1 0 1e5bf1f9d3a439051e3f52f2a42042da
++       val items = List("one", "two", "three")

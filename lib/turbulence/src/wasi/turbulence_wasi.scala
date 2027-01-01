@@ -106,7 +106,8 @@ package stdios:
           catch case error: Wasm.Error => -1
           finally handle.dispose()
 
-    def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(StandardCharsets.UTF_8).nn)
+    def bytes(text: Text): Data =
+      Array.unsafeFrozen(Primitive.getBytes(text, StandardCharsets.UTF_8.nn))
 
     new Stdio:
       val termcap: Termcap = termcap0

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 0ae4c40079f3a4de091c72da6a950083
++       val whole = "All the world's a stage".in[Data].serialize[Base64]
+
+@ 4 1 0 133a02a8bbadf17b18d1793501b9a9cb
++       val whole = "All the world's a stage".in[Data].serialize[Base64]
+
+@ 0 1 0 00c7aa12eedd58e51c4a437491b9a1e0
++       val chunks = Chain("All the wor".in[Data], "ld's a stage".in[Data])

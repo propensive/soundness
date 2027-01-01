@@ -12,7 +12,7 @@ frame
       import httpBackends.javaNetHttp, logging.silentLogging, internetAccess.online
       import strategies.throwUnsafely
 
-      val response = url"https://example.com/".fetch(accept = t"application/json")
+      val response = url"https://example.com/".fetch(accept = "application/json")
 frame
   label A media type
   highlight media"application/json"

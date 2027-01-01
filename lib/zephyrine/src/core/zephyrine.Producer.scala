@@ -305,10 +305,10 @@ object Producer:
       current(index) = value.toByte
       index += 1
 
-    update def put(source: Text): Unit = put(source, Prim, source.s.length)
+    update def put(source: Text): Unit = put(source, Prim, Primitive.length(source))
 
     update def put(source: Text, offset: Ordinal, size: Int): Unit =
-      val string = source.s
+      val string = source
       val end = offset.n0 + size
       var from = offset.n0
 
@@ -319,7 +319,7 @@ object Producer:
       while from < end do
         if filled == scratch.length then drain(false)
         val count = (end - from).min(scratch.length - filled)
-        string.getChars(from, from + count, scratch, filled)
+        Primitive.getChars(string, from, from + count, scratch, filled)
         filled += count
         from += count
 
@@ -425,11 +425,11 @@ object Producer:
     // directly.
     @scala.annotation.nowarn("cat=deprecation")
     private update def copyAscii(text: String, from: Int, end: Int): Unit =
-      text.getBytes(from, end, current, index)
+      Primitive.getBytes(text, from, end, current, index)
 
     // Text known to be ASCII, such as markup: each character is one byte.
     update def ascii(text: String): Unit =
-      val length = text.length
+      val length = Primitive.length(text)
 
       if index + length <= block then
         copyAscii(text, 0, length)
@@ -612,7 +612,7 @@ object Producer:
       var at = index
 
       while k < end do
-        val char = if chars == null then text.charAt(k) else chars(k)
+        val char = if chars == null then Primitive.charAt(text, k) else chars(k)
 
         if char < 0x80 && pending == 0 then
           val code = if codes == null then 0 else codes(char)
@@ -639,7 +639,7 @@ object Producer:
       index = at
 
     private update def chars(text: String, escapes: Utf8Writer.Escapes | Null): Unit =
-      val end = text.length
+      val end = Primitive.length(text)
 
       if end <= 64 then encodeRange(text, null, 0, end, escapes)
       else
@@ -649,7 +649,7 @@ object Producer:
         // time, so every step makes progress.
         while from < end do
           val count = (end - from).min(scratch.length)
-          text.getChars(from, from + count, scratch, 0)
+          Primitive.getChars(text, from, from + count, scratch, 0)
           encodeRange(text, scratch, 0, count, escapes)
           from += count
 

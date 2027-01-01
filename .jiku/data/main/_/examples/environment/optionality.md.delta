@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 09ba61eea3bcaef9141852219a949cd6
++   highlight or("vi")  what absence means here
+
+@ 0 1 0 05a82965110671780130c224f0a4bcf1
++         safely(Environment.editor[Text]).or("vi")
+
+@ 0 1 0 19736bda5e34f59704076ffcad879bb2
++         . or("vi")
+
+@ 0 1 0 0385083abe5fb1320d6eda162d568bcf
++   given quarto: Environment = name => if name == "EDITOR" then "quill" else Unset

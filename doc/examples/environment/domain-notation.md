@@ -13,8 +13,8 @@ frame
       import strategies.throwUnsafely
 
       given globe: Environment =
-        case t"EDITOR"          => t"quill"
-        case t"XDG_CONFIG_HOME" => t"/etc/illyria"
+        case "EDITOR"          => "quill"
+        case "XDG_CONFIG_HOME" => "/etc/illyria"
         case _                  => Unset
 
       val editor: Text = Environment.editor[Text]
@@ -25,8 +25,8 @@ frame
       import strategies.throwUnsafely
 
       given globe: Environment =
-        case t"EDITOR"          => t"quill"
-        case t"XDG_CONFIG_HOME" => t"/etc/illyria"
+        case "EDITOR"          => "quill"
+        case "XDG_CONFIG_HOME" => "/etc/illyria"
         case _                  => Unset
 
       val editor: Text = Environment.editor[Text]

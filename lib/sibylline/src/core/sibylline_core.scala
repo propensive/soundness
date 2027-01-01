@@ -34,7 +34,6 @@ package sibylline
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import jacinta.*
 import prepositional.*
 import vacuous.*
@@ -62,7 +61,7 @@ extension (session: Llm.Session^)
     val document: Json =
       if session.structured then session.structure(session.shaped(message, schema))
       else
-        val answer = Llm.Tool(t"answer", t"The structured answer to the question.", schema)
+        val answer = Llm.Tool("answer", "The structured answer to the question.", schema)
         session.arguments(session.forced(message, answer))
 
     safely(document.as[value]).or(session.malformed())

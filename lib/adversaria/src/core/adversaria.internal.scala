@@ -80,20 +80,20 @@ object internal:
       // Without a plane, a field is listed only if it carries one of them.
       val annotated: List[Symbol.Field] = Type[plane] match
         case Type.Constant(name: String) =>
-          List(parameters.seek(_.name.s == name).or(halt(missing(Type[self], name.tt))))
+          List(parameters.seek(_.name == name).or(halt(missing(Type[self], name))))
 
         case _ =>
           parameters.filter(carries)
 
       val entries: List[Term of (Text, Set[operand])] = annotated.map: parameter =>
-        '{(${Term(parameter.name.s)}.tt, ${matching[operand](parameter.annotations)})}
+        '{(${Term(parameter.name)}, ${matching[operand](parameter.annotations)})}
 
       val fields: Term of Map[Text, Set[operand]] =
         '{Map(${Term.variadic[(Text, Set[operand])](entries)}*)}
 
       annotated match
         case field :: more if more.nil =>
-          (field.info, Type.Constant(field.name.s)).absolve match
+          (field.info, Type.Constant(field.name)).absolve match
             case ('[topic], '[type target <: Label; target]) =>
               ' {
                   Annotated.AnnotatedField[operand, self, plane, limit, topic, target]
@@ -109,7 +109,7 @@ object internal:
         case _                   => Unset
 
       val subtypes: List[Term of (Text, Set[operand])] = children.or(List()).map: subtype =>
-        '{(${Term(subtype.name.s)}.tt, ${matching[operand](subtype.annotations)})}
+        '{(${Term(subtype.name)}, ${matching[operand](subtype.annotations)})}
 
       ' {
           Annotated.AnnotatedSubtypes[operand, self, plane, limit]
@@ -119,10 +119,10 @@ object internal:
 
   // Why a type has no field `name`, with the fields it does have.
   private def missing(self: Type, name: Text)(using Quotes): Message =
-    val names: Text = List.iterator(fieldSymbols(self)).map(_.name.s).mkString(", ").tt
+    val names: Text = List.iterator(fieldSymbols(self)).map(_.name).mkString(", ")
     val typeName: Text = classOf(self).lay(self.show)(_.name)
 
-    if names.s.isEmpty then m"$typeName has no field $name; it has no fields"
+    if Primitive.isEmpty(names) then m"$typeName has no field $name; it has no fields"
     else m"$typeName has no field $name; its fields are $names"
 
   // The reason there is no `Annotated` instance, for the diagnostic given; it always aborts.
@@ -131,8 +131,8 @@ object internal:
 
     Type[plane] match
       case Type.Constant(name: String) =>
-        if !fieldSymbols(Type[self]).exists(_.name.s == name)
-        then halt(missing(Type[self], name.tt))
+        if !fieldSymbols(Type[self]).exists(_.name == name)
+        then halt(missing(Type[self], name))
 
       case _ =>
         ()
@@ -151,7 +151,7 @@ object internal:
       symbol.constructor.parameters.seek(!_.nil).or(List())
 
   // The string an annotation argument denotes when it is written as a literal — a bare `"…"`,
-  // or a `t"…"` with no insertions, which gossamer expands to `"…".tt`, or `Text("…")`. A
+  // or a `t"…"` with no insertions, which gossamer expands to `"…"`, or `Text("…")`. A
   // derivation then bakes the string into its code as a constant, where it would otherwise
   // rebuild the annotation and read it back at runtime. Anything else is `Unset`, and the
   // caller falls back to rebuilding.
@@ -163,9 +163,12 @@ object internal:
 
     case Term.Apply(function, argument) =>
       function.symbol.let: symbol =>
-        val wrapper = symbol.name.s == "tt" || symbol.name.s == "apply"
-        val owner = symbol.owner.lay("")(_.fullName.s)
-        if wrapper && owner.startsWith("anticipation.") then literalText(argument) else Unset
+        val wrapper = symbol.name == "tt" || symbol.name == "apply"
+        val owner = symbol.owner.lay("")(_.fullName)
+
+        if wrapper && Primitive.startsWith(owner, "anticipation.")
+        then literalText(argument)
+        else Unset
 
     case _ =>
       Unset
@@ -183,7 +186,7 @@ object internal:
         case annotation :: _ =>
           val literal: Optional[Term of Text] = annotation match
             case Term.Apply(_, argument) =>
-              literalText(argument).let: string => '{${Term(string)}.tt}
+              literalText(argument).let: string => Term(string)
 
             case _ =>
               Unset
@@ -198,12 +201,12 @@ object internal:
           Unset
 
     val pairs = symbols.bind: symbol =>
-      val label: Term of String = Term(symbol.name.s)
+      val label: Term of String = Term(symbol.name)
       val general = rename(symbol, Type[name[Any]])
       val specific = rename(symbol, Type[name[format]])
 
       specific.or(general).lay(List[Term of (Text, Text)]()): text =>
-        val pair: Term of (Text, Text) = '{($label.tt, $text)}
+        val pair: Term of (Text, Text) = '{($label, $text)}
         List(pair)
 
     '{Map(${Term.variadic[(Text, Text)](pairs)}*)}
@@ -219,7 +222,7 @@ object internal:
     val annotated =
       fieldSymbols(Type[self]).filter(_.annotations.exists(_.tpe <:< Type[annotation]))
 
-    val names: List[Term of Text] = annotated.map: field => '{${Term(field.name.s)}.tt}
+    val names: List[Term of Text] = annotated.map: field => Term(field.name)
 
     '{Set(${Term.variadic[Text](names)}*)}
 
@@ -260,7 +263,7 @@ object internal:
 
       List(declared, own, inherited).bind(identity(_))
 
-    def label(field: Symbol): Term of Text = '{${Term(field.name.s)}.tt}
+    def label(field: Symbol): Term of Text = Term(field.name)
 
     val readers: List[Term of (? <: (Text, entity => value))] = readable.map: field =>
       '{(${label(field)}, (value: entity) => ${'value.term.select(field).narrow[value]})}
@@ -278,7 +281,7 @@ object internal:
         parameters.exists(_.name == field.name)
 
     val writers: List[Term of (? <: (Text, Lens from entity onto value))] = writable.map: field =>
-      Type.Constant(field.name.s).absolve match
+      Type.Constant(field.name).absolve match
         case '[type label; label] =>
           ' {
               ( ${label(field)},

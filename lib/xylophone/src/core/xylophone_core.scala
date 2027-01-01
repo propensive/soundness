@@ -35,10 +35,8 @@ package xylophone
 import scala.annotation.*
 import scala.language.dynamics
 
-import anticipation.*
 import contextual.*
 import denominative.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import vacuous.{Unset, or}
@@ -73,7 +71,7 @@ private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(usi
     val replaced: Array[Xml.Node]^{} = Array.gather[Xml.Node]: buffer =>
       children.iterate: index =>
         children.at(index) match
-          case element: Xml.Element if !done && parent.selects(element, name.tt) =>
+          case element: Xml.Element if !done && parent.selects(element, name) =>
             replacement.each(buffer.add(_))
             done = true
 
@@ -144,4 +142,4 @@ package formatting:
   given compactXmlFormatting: Xml.Formatting = Xml.Formatting(Unset, trailingNewline = false)
 
   given indentedXmlFormatting: Xml.Formatting =
-    Xml.Formatting(t"  ", trailingNewline = true)
+    Xml.Formatting("  ", trailingNewline = true)

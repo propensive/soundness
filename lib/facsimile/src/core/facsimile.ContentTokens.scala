@@ -34,7 +34,6 @@ package facsimile
 
 import anticipation.*
 import contingency.*
-import gossamer.*
 import rudiments.*
 import vacuous.*
 import murmuration.to
@@ -54,7 +53,7 @@ private[facsimile] object ContentTokens:
 
     while !done do
       parser.instruction().let: (operands, operator) =>
-        if operator.s == "BI" then instructions += inlineImage(parser)
+        if operator == "BI" then instructions += inlineImage(parser)
         else instructions += Instruction(operands, operator)
 
       . or:
@@ -66,7 +65,7 @@ private[facsimile] object ContentTokens:
   // operator, the payload is consumed at the byte level, and the closing `EI` is checked.
   private def inlineImage(parser: CosParser^)(using Tactic[Pdf.Error]): Instruction =
     val entries = parser.instruction().let: (operands, operator) =>
-      if operator.s != "ID" then abort(Pdf.Error(Pdf.Error.Reason.MalformedOperator(t"BI")))
+      if operator != "ID" then abort(Pdf.Error(Pdf.Error.Reason.MalformedOperator("BI")))
 
       operands.batched(2).flatMap:
         case List(Cos.Name(key), value)   => List(key -> value)
@@ -74,12 +73,12 @@ private[facsimile] object ContentTokens:
 
       . to[Map]
 
-    . or(abort(Pdf.Error(Pdf.Error.Reason.MalformedOperator(t"BI"))))
+    . or(abort(Pdf.Error(Pdf.Error.Reason.MalformedOperator("BI"))))
 
-    val length = entries.at(t"L").or(entries.at(t"Length"))
+    val length = entries.at("L").or(entries.at("Length"))
     . let(_.long).let(_.toInt)
     val data = parser.imageData(length)
 
-    val closed = parser.instruction().let(_(1).s == "EI").or(false)
-    if !closed then abort(Pdf.Error(Pdf.Error.Reason.MalformedOperator(t"BI")))
-    Instruction(List(Cos.Dictionary(entries), Cos.Chars(data)), t"BI")
+    val closed = parser.instruction().let(_(1) == "EI").or(false)
+    if !closed then abort(Pdf.Error(Pdf.Error.Reason.MalformedOperator("BI")))
+    Instruction(List(Cos.Dictionary(entries), Cos.Chars(data)), "BI")

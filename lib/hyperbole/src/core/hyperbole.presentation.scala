@@ -39,7 +39,6 @@ import escapade.*
 import escritoire.*, columnAttenuation.ignoreAttenuation
 import gossamer.*
 import hieroglyph.*, textMetrics.uniformMetric
-import iridescence.*
 import rudiments.*
 import vacuous.*
 
@@ -77,15 +76,15 @@ given tastySymbolTeletypeable: (palette: TastyPalette) => Tasty.Symbol is Telety
             key -> e"${Fg(palette.outline)}($value)"
 
           case (key, items: List[Text] @unchecked) =>
-            key -> e"${Fg(palette.outline)}(${items.join(t", ")})"
+            key -> e"${Fg(palette.outline)}(${items.join(", ")})"
 
-    val name = (t"Name", e"$Bold(${symbol.prefix}${Fg(palette.foreground)}(${symbol.name}))")
+    val name = ("Name", e"$Bold(${symbol.prefix}${Fg(palette.foreground)}(${symbol.name}))")
 
     Scaffold[(Text, Teletype)]
       ( Column(e"$Bold(Property)", textAlign = TextAlignment.Right)(_(0)),
         Column(e"$Bold(Value)", sizing = columnar.ParagraphOrBreak)(_(1)) )
 
-    . tabulate(name :: (t"Flags", flags) :: (t"Properties", properties) :: details)
+    . tabulate(name :: ("Flags", flags) :: ("Properties", properties) :: details)
     . grid(120)
     . render
     . join(e"\n")
@@ -106,7 +105,7 @@ private def expandTastyTree(tree: Tasty.Tree)(using palette: TastyPalette)
         case (false, false) => palette.typeReference
 
       val text = e"$color(${node.name})"
-      val tag2: Text = if node.tag == ' ' then t"▪" else "⟨"+node.tag+"⟩"
+      val tag2: Text = if node.tag == ' ' then "▪" else "⟨"+node.tag+"⟩"
 
       // The root tile is dropped: it prefixes the tree's own line, which is drawn separately.
       val rest: List[TreeDiagram.Tile] = tiles match
@@ -142,7 +141,7 @@ given tastyTreeTeletypeable: (palette: TastyPalette) => Tasty.Tree is Teletypeab
 
           e"${node.text} $param",
         Column(e"Type"): node =>
-          val name = StackTrace.rewrite(node.typeName.s, false)
+          val name = StackTrace.rewrite(node.typeName, false)
           if node.typeName.nil then e"" else e"${Fg(palette.outline)}(: $Italic(${name}))",
         Column(e"Source")(_.source.skip(crop)) )
 

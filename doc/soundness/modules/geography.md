@@ -152,14 +152,14 @@ raises a typed error which names the fault:
 ```scala
 import strategies.throwUnsafely
 
-val place = t"geo:51.5,0.1".as[Geolocation].location
+val place = "geo:51.5,0.1".as[Geolocation].location
 ```
 
 ```scala fuel
 run
 errors show
 ##
-t"geo:north".as[Geolocation]
+"geo:north".as[Geolocation]
 ```
 
 ### Related

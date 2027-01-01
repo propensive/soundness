@@ -20,16 +20,16 @@ detail
     import soundness.*
 
     val page = Roff
-      ( t"greet", 1, t"2026-08-17", t"greet 1.0", t"User Commands",
+      ( "greet", 1, "2026-08-17", "greet 1.0", "User Commands",
         List
           ( Roff.Block.Section
-              ( t"Name", List(Roff.Block.Paragraph(Roff.Inline.plain(t"greet - say hello"))) ),
+              ( "Name", List(Roff.Block.Paragraph(Roff.Inline.plain("greet - say hello"))) ),
             Roff.Block.Section
-              ( t"Options",
+              ( "Options",
                 List
                   ( Roff.Block.Tagged
-                      ( List(Roff.Inline.bold(t"--loud")),
-                        Roff.Inline.plain(t"Greet in capital letters.") ) ) ) ) )
+                      ( List(Roff.Inline.bold("--loud")),
+                        Roff.Inline.plain("Greet in capital letters.") ) ) ) ) )
 
     page.serialize
     // .TH "GREET" "1" "2026-08-17" "greet 1.0" "User Commands"
@@ -59,8 +59,8 @@ entry .Roff   a Unix manual page: its `.TH` title line and a list of blocks, ser
       ```scala
       import soundness.*
 
-      Roff(t"grep", 1).serialize                                  // .TH "GREP" "1"
-      Roff(t"grep", 1, Unset, Unset, t"User Commands").serialize
+      Roff("grep", 1).serialize                                  // .TH "GREP" "1"
+      Roff("grep", 1, Unset, Unset, "User Commands").serialize
       // .TH "GREP" "1" "" "" "User Commands"
       ```
 
@@ -79,7 +79,7 @@ entry .Roff   a Unix manual page: its `.TH` title line and a list of blocks, ser
       ```scala
       import soundness.*
 
-      Roff.escape(t"list-files")   // t"list\\-files"
+      Roff.escape("list-files")   // "list\\-files"
       ```
   entry .quote   escapes and double-quotes text as a macro argument
       For the arguments of `.TH`, `.SH` and `.SS`. Inside the quotes, `"` becomes `\[dq]` and
@@ -89,7 +89,7 @@ entry .Roff   a Unix manual page: its `.TH` title line and a list of blocks, ser
       ```scala
       import soundness.*
 
-      Roff.quote(t"2026-08-17")   // t"\"2026-08-17\""
+      Roff.quote("2026-08-17")   // "\"2026-08-17\""
       ```
   entry .Inline   a run of text within a line: plain, bold or italic
     detail
@@ -101,8 +101,8 @@ entry .Roff   a Unix manual page: its `.TH` title line and a list of blocks, ser
         ```scala
         import soundness.*
 
-        val runs = List(Roff.Inline.bold(t"ls"), Roff.Inline.Plain(t" "), Roff.Inline.italic(t"file"))
-        runs.map(_.serialize).join   // t"\\fBls\\fP \\fIfile\\fP"
+        val runs = List(Roff.Inline.bold("ls"), Roff.Inline.Plain(" "), Roff.Inline.italic("file"))
+        runs.map(_.serialize).join   // "\\fBls\\fP \\fIfile\\fP"
         ```
     entry .plain   a list of one plain run of text, the form a paragraph's prose takes
     entry .bold   one bold run of plain text
@@ -127,8 +127,8 @@ entry .Roff   a Unix manual page: its `.TH` title line and a list of blocks, ser
         ```scala
         import soundness.*
 
-        Roff.Block.Example(List(t"grep -r pattern .", t".hidden")).serialize
-        // List(t".EX", t"grep \\-r pattern .", t"\\&.hidden", t".EE")
+        Roff.Block.Example(List("grep -r pattern .", ".hidden")).serialize
+        // List(".EX", "grep \\-r pattern .", "\\&.hidden", ".EE")
         ```
     entry #serialize   the block as lines of roff source
         Each text line which begins with `.` or `'` is protected with `\&`, so prose can

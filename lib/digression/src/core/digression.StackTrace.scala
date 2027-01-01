@@ -37,7 +37,6 @@ import denominative.*
 import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import hypotenuse.*
-import prepositional.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
@@ -45,10 +44,10 @@ import vacuous.*
 
 object StackTrace:
   case class Method(className: Text, method: Text) derives Discernible:
-    private lazy val pivot = className.s.lastIndexOf(".")
+    private lazy val pivot = Primitive.lastIndexOf(className, ".")
 
-    lazy val cls: Text = if pivot >= 0 then className.s.substring(pivot + 1).nn.tt else className.s
-    lazy val prefix: Text = if pivot >= 0 then className.s.substring(0, pivot).nn.tt else "".tt
+    lazy val cls: Text = if pivot >= 0 then Primitive.substring(className, pivot + 1) else className
+    lazy val prefix: Text = if pivot >= 0 then Primitive.substring(className, 0, pivot) else ""
 
   object Frame:
     // What a frame turned out to be, once resolved against the definitions the compiler recorded.
@@ -70,7 +69,7 @@ object StackTrace:
       ( path: Text, owner: Text, name: Text, kind: Kind, code: Optional[Text] = Unset )
     derives Discernible:
 
-      def definition: Text = if owner.s.isEmpty then name else (owner.s+"."+name.s).tt
+      def definition: Text = if Primitive.isEmpty(owner) then name else owner+"."+name
 
     // Where a frame's code was written, when the classfile's SMAP (the JSR-45
     // `SourceDebugExtension` attribute) records that it was inlined from another source file: one
@@ -86,8 +85,8 @@ object StackTrace:
       file:      Text,
       line:      Optional[Int],
       native:    Boolean,
-      jvmClass:  Text = "".tt,
-      jvmMethod: Text = "".tt,
+      jvmClass:  Text = "",
+      jvmMethod: Text = "",
       source:    Optional[Frame.Source] = Unset,
       inlined:   List[Frame.Inlined] = Nil )
   derives Discernible:
@@ -100,15 +99,15 @@ object StackTrace:
     // demangled method name.
     def displayMethod: Text = source.lay(method.method)(_.name)
 
-    private def pivot: Int = displayClass.s.lastIndexOf(".")
+    private def pivot: Int = Primitive.lastIndexOf(displayClass, ".")
 
     // `displayClass` without its last segment.
     def displayPrefix: Text =
-      if pivot >= 0 then displayClass.s.substring(0, pivot).nn.tt else "".tt
+      if pivot >= 0 then Primitive.substring(displayClass, 0, pivot) else ""
 
     // The last segment of `displayClass`.
     def displaySegment: Text =
-      if pivot >= 0 then displayClass.s.substring(pivot + 1).nn.tt else displayClass
+      if pivot >= 0 then Primitive.substring(displayClass, pivot + 1) else displayClass
 
   object Resolver:
     given none: Resolver = frame => frame
@@ -122,24 +121,24 @@ object StackTrace:
   // In `StackTrace`'s own companion rather than `Showable`'s, so that `spectacular` need not
   // depend on `digression`; being companion-to-companion, the implicit scope is unchanged.
   given showable: StackTrace is Showable = stack =>
-    val methodWidth = stack.frames.map(_.displayMethod.s.length).maximum.or(0)
-    val classWidth = stack.frames.map(_.displayClass.s.length).maximum.or(0)
-    val fileWidth = stack.frames.map(_.file.s.length).maximum.or(0)
-    val fullClass = s"${stack.component}.${stack.className}".tt
-    val init = s"$fullClass: ${stack.message.text}".tt
+    val methodWidth = stack.frames.map(value => Primitive.length(value.displayMethod)).maximum.or(0)
+    val classWidth = stack.frames.map(value => Primitive.length(value.displayClass)).maximum.or(0)
+    val fileWidth = stack.frames.map { value => Primitive.length(value.file) }.maximum.or(0)
+    val fullClass = s"${stack.component}.${stack.className}"
+    val init = s"$fullClass: ${stack.message.text}"
 
     val root = stack.frames.fold(init):
       case (msg, frame) =>
-        val obj = frame.method.className.s.endsWith("#")
+        val obj = Primitive.endsWith(frame.method.className, "#")
         val drop = if frame.source.absent && obj then 1 else 0
-        val file = " ".repeat(fileWidth - frame.file.s.length).nn+frame.file
-        val dot = if frame.source.present || obj then ".".tt else "#".tt
-        val className = frame.displayClass.s.dropRight(drop)
-        val classPad = " ".repeat(classWidth - className.length).nn.tt
+        val file = Primitive.repeat(" ", fileWidth - Primitive.length(frame.file))+frame.file
+        val dot = if frame.source.present || obj then "." else "#"
+        val className = frame.displayClass.stdlib.dropRight(drop)
+        val classPad = Primitive.repeat(" ", classWidth - Primitive.length(className))
         val method = frame.displayMethod
-        val methodPad = " ".repeat(methodWidth - method.s.length).nn.tt
-        val line = frame.line.let(_.show).or("?".tt)
-        val code = frame.source.let(_.code).lay("".tt): code => s"\n       $code".tt
+        val methodPad = Primitive.repeat(" ", methodWidth - Primitive.length(method))
+        val line = frame.line.let(_.show).or("?")
+        val code = frame.source.let(_.code).lay(""): code => s"\n       $code"
 
         // Each level of inlining the SMAP recorded, innermost first: extra detail about the same
         // frame, so it is indented beneath it like a quoted line of source. When the position
@@ -151,9 +150,9 @@ object StackTrace:
 
             s"$text\n       ↳ inlined from $where"
 
-        s"$msg\n  at $classPad$className$dot$method$methodPad $file:$line$code$inlined".tt
+        s"$msg\n  at $classPad$className$dot$method$methodPad $file:$line$code$inlined"
 
-    stack.cause.lay(root): cause => s"$root\ncaused by:\n$cause".tt
+    stack.cause.lay(root): cause => s"$root\ncaused by:\n$cause"
 
   // A name the compiler mints after the program's own names are fixed, as `NameKinds` and
   // `StdNames` in the Scala compiler define them, and the glyph it is shown as. The table is the
@@ -161,60 +160,60 @@ object StackTrace:
   // hyperbole's `StackResolver.hint` classifies a frame by it. `kind` is what a method name
   // carrying the marker is known to be, for the markers which settle that.
   object Marker:
-    val adapted: Marker = Marker("$adapted".tt, "Λ".tt, "adapted lambda".tt, Frame.Kind.Bridge)
-    val lambda: Marker = Marker("$anonfun".tt, "λ".tt, "lambda".tt, Frame.Kind.Lambda)
-    val anonymous: Marker = Marker("$anon".tt, "α".tt, "anonymous class".tt)
+    val adapted: Marker = Marker("$adapted", "Λ", "adapted lambda", Frame.Kind.Bridge)
+    val lambda: Marker = Marker("$anonfun", "λ", "lambda", Frame.Kind.Lambda)
+    val anonymous: Marker = Marker("$anon", "α", "anonymous class")
 
     val constructor: Marker =
-      Marker("<init>".tt, "ⲛ".tt, "constructor".tt, Frame.Kind.Constructor)
+      Marker("<init>", "ⲛ", "constructor", Frame.Kind.Constructor)
 
     val staticInitializer: Marker =
-      Marker("<clinit>".tt, "ι".tt, "initializer".tt, Frame.Kind.Initializer)
+      Marker("<clinit>", "ι", "initializer", Frame.Kind.Initializer)
 
     val traitInitializer: Marker =
-      Marker("$init$".tt, "ι".tt, "initializer".tt, Frame.Kind.Initializer)
+      Marker("$init$", "ι", "initializer", Frame.Kind.Initializer)
 
     val lazyInitializer: Marker =
-      Marker("$lzyINIT".tt, "ℓ".tt, "lazy value".tt, Frame.Kind.Initializer)
+      Marker("$lzyINIT", "ℓ", "lazy value", Frame.Kind.Initializer)
 
-    val lazyHandle: Marker = Marker("$lzyHandle".tt, "ℓ".tt, "lazy value".tt)
-    val lazyField: Marker = Marker("$lzy".tt, "ℓ".tt, "lazy value".tt)
+    val lazyHandle: Marker = Marker("$lzyHandle", "ℓ", "lazy value")
+    val lazyField: Marker = Marker("$lzy", "ℓ", "lazy value")
 
     val superAccessor: Marker =
-      Marker("super$".tt, "↑".tt, "super accessor".tt, Frame.Kind.Forwarder)
+      Marker("super$", "↑", "super accessor", Frame.Kind.Forwarder)
 
     val protectedAccessor: Marker =
-      Marker("protected$".tt, "⇢".tt, "accessor".tt, Frame.Kind.Forwarder)
+      Marker("protected$", "⇢", "accessor", Frame.Kind.Forwarder)
 
-    val inlineAccessor: Marker = Marker("inline$".tt, "⇢".tt, "accessor".tt, Frame.Kind.Forwarder)
+    val inlineAccessor: Marker = Marker("inline$", "⇢", "accessor", Frame.Kind.Forwarder)
 
     val parameterAccessor: Marker =
-      Marker("$accessor".tt, "⇢".tt, "accessor".tt, Frame.Kind.Forwarder)
+      Marker("$accessor", "⇢", "accessor", Frame.Kind.Forwarder)
 
-    val setter: Marker = Marker("$_setter_$".tt, "≔".tt, "trait setter".tt, Frame.Kind.Synthetic)
+    val setter: Marker = Marker("$_setter_$", "≔", "trait setter", Frame.Kind.Synthetic)
 
     val extension: Marker =
-      Marker("$extension".tt, "⊢".tt, "extension method".tt, Frame.Kind.Extension)
+      Marker("$extension", "⊢", "extension method", Frame.Kind.Extension)
 
-    val direct: Marker = Marker("$direct".tt, "∂".tt, "direct method".tt)
-    val default: Marker = Marker("$default".tt, "δ".tt, "default argument".tt, Frame.Kind.Default)
+    val direct: Marker = Marker("$direct", "∂", "direct method")
+    val default: Marker = Marker("$default", "δ", "default argument", Frame.Kind.Default)
 
     val retained: Marker =
-      Marker("$retainedBody".tt, "⊡".tt, "retained inline body".tt, Frame.Kind.Synthetic)
+      Marker("$retainedBody", "⊡", "retained inline body", Frame.Kind.Synthetic)
 
-    val outer: Marker = Marker("$outer".tt, "⊙".tt, "outer reference".tt)
-    val packageFile: Marker = Marker("$package".tt, "⁆".tt, "package file".tt)
+    val outer: Marker = Marker("$outer", "⊙", "outer reference")
+    val packageFile: Marker = Marker("$package", "⁆", "package file")
 
     val specialized: Marker =
-      Marker("$mc".tt, "Σ".tt, "specialized method, with its signature".tt, Frame.Kind.Specialized)
+      Marker("$mc", "Σ", "specialized method, with its signature", Frame.Kind.Specialized)
 
     // The JVM's own class for a lambda, `Outer$$Lambda/0x…`, is not the compiler's work but is
     // shown as a lambda all the same.
-    val hiddenLambda: Marker = Marker("$$Lambda".tt, "λ".tt, "lambda".tt)
+    val hiddenLambda: Marker = Marker("$$Lambda", "λ", "lambda")
 
     // A module class, `Foo$`, is shown as `ΞFoo`; the glyph is applied by `rewrite` after the
     // name is rewritten, so the marker here is only for the legend.
-    val module: Marker = Marker("$".tt, "Ξ".tt, "object".tt)
+    val module: Marker = Marker("$", "Ξ", "object")
 
     // In the order `rewrite` tries them, so a marker precedes any other it begins with, and
     // `hint` reads them, so `$adapted` is seen before the `$anonfun` it always follows.
@@ -228,11 +227,11 @@ object StackTrace:
     // The operator characters and their encodings, as `scala.reflect.NameTransformer` has them.
     val operators: List[(Text, Char)] =
       List
-        ( ("$tilde".tt, '~'), ("$eq".tt, '='), ("$less".tt, '<'), ("$greater".tt, '>'),
-          ("$bang".tt, '!'), ("$hash".tt, '#'), ("$percent".tt, '%'), ("$up".tt, '^'),
-          ("$amp".tt, '&'), ("$bar".tt, '|'), ("$times".tt, '*'), ("$div".tt, '/'),
-          ("$plus".tt, '+'), ("$minus".tt, '-'), ("$colon".tt, ':'), ("$bslash".tt, '\\'),
-          ("$qmark".tt, '?'), ("$at".tt, '@') )
+        ( ("$tilde", '~'), ("$eq", '='), ("$less", '<'), ("$greater", '>'),
+          ("$bang", '!'), ("$hash", '#'), ("$percent", '%'), ("$up", '^'),
+          ("$amp", '&'), ("$bar", '|'), ("$times", '*'), ("$div", '/'),
+          ("$plus", '+'), ("$minus", '-'), ("$colon", ':'), ("$bslash", '\\'),
+          ("$qmark", '?'), ("$at", '@') )
 
   case class Marker(jvm: Text, glyph: Text, meaning: Text, kind: Optional[Frame.Kind] = Unset)
   derives Discernible
@@ -243,13 +242,13 @@ object StackTrace:
     Marker.all.each: marker =>
       if !legend.defines(marker.glyph) then legend(marker.glyph) = marker.meaning
 
-    legend("⁅⁆".tt) = "package file".tt
+    legend("⁅⁆") = "package file"
 
   def rewrite(name: String, method: Boolean = false): Text =
     val buffer: StringBuilder = StringBuilder()
     val separator: String = if method then "." else "#"
 
-    def char(index: Int): Char = name.charAt(index)
+    def char(index: Int): Char = Primitive.charAt(name, index)
 
     def primitive(char: Char) = char match
       case 'Z' => "Boolean"
@@ -265,7 +264,7 @@ object StackTrace:
 
     def subscript(char: Char): Char = (char - '0' + '₀').toChar
 
-    def at(index: Int, string: Text): Boolean = name.startsWith(string.s, index)
+    def at(index: Int, string: Text): Boolean = Primitive.startsWith(name, string, index)
 
     // A marker beginning with a letter starts a name, so matches only where a name can start.
     def marker(index: Int): Optional[Marker] =
@@ -273,19 +272,20 @@ object StackTrace:
 
       Marker.all.seek: marker =>
         marker != Marker.module && at(index, marker.jvm) &&
-          (startable || marker.jvm.s.startsWith("$") || marker.jvm.s.startsWith("<"))
+          ( startable || Primitive.startsWith(marker.jvm, "$") ||
+            Primitive.startsWith(marker.jvm, "<") )
 
     // The signature a specialized name encodes: `$mcII$sp` is a method whose type arguments,
     // in the order the compiler sorts them, are `Int` and `Int`. For the function classes
     // which are all the compiler specializes, the first is the result and the rest the
     // parameters.
     def specialized(index: Int): Optional[(String, Int)] =
-      val end = name.indexOf("$sp", index + 3)
-      val tags = if end < 0 then "" else name.substring(index + 3, end).nn
+      val end = Primitive.indexOf(name, "$sp", index + 3)
+      val tags = if end < 0 then "" else Primitive.substring(name, index + 3, end)
 
-      if end < 0 || tags.isEmpty || tags.exists(primitive(_) == "?") then Unset else
+      if end < 0 || Primitive.isEmpty(tags) || tags.exists(primitive(_) == "?") then Unset else
         val result = primitive(char(index + 3))
-        val params = tags.drop(1).map(primitive(_))
+        val params = tags.stdlib.drop(1).stdlib.map(primitive(_))
 
         val rendered = params.length match
           case 0 => s"Σ(() -> $result)"
@@ -296,14 +296,16 @@ object StackTrace:
 
     // A `$uXXXX` escape, as `NameTransformer` encodes a character the JVM disallows.
     def unicode(index: Int): Optional[Char] =
-      if name.length < index + 6 || char(index + 1) != 'u' then Unset else
-        val hex = name.substring(index + 2, index + 6).nn
+      if Primitive.length(name) < index + 6 || char(index + 1) != 'u' then Unset else
+        val hex = Primitive.substring(name, index + 2, index + 6)
 
-        if hex.forall(Character.digit(_, 16) >= 0) then Integer.parseInt(hex, 16).toChar else Unset
+        if hex.stdlib.forall(Character.digit(_, 16) >= 0)
+        then Integer.parseInt(hex, 16).toChar
+        else Unset
 
     @tailrec
     def digits(index: Int): Int =
-      if index < name.length && char(index).isDigit then
+      if index < Primitive.length(name) && char(index).isDigit then
         buffer.append(subscript(char(index)))
         digits(index + 1)
       else
@@ -317,34 +319,34 @@ object StackTrace:
         if lambda < 0 then buffer.append("Λ") else buffer.setCharAt(lambda, 'Λ')
 
       case Marker.hiddenLambda => buffer.append(separator).append("λ")
-      case other               => buffer.append(other.glyph.s)
+      case other               => buffer.append(other.glyph)
 
     @tailrec
-    def recur(index: Int): Unit = if index < name.length then
+    def recur(index: Int): Unit = if index < Primitive.length(name) then
       marker(index) match
         case Marker.specialized => specialized(index) match
           case (rendered: String, next: Int) => buffer.append(rendered) yet recur(digits(next))
           case _                             => buffer.append(separator) yet recur(index + 1)
 
-        case marker: Marker => glyph(marker) yet recur(digits(index + marker.jvm.s.length))
+        case marker: Marker => glyph(marker) yet recur(digits(index + Primitive.length(marker.jvm)))
 
         case _ => char(index) match
           case '$' =>
             Marker.operators.seek { (code, _) => at(index, code) } match
               case (code: Text, operator: Char) =>
-                buffer.append(operator) yet recur(index + code.s.length)
+                buffer.append(operator) yet recur(index + Primitive.length(code))
 
               case _ => unicode(index) match
                 case char: Char => buffer.append(char) yet recur(index + 6)
 
                 // The compiler's numbering, `$1`, is shown in subscript with no separator.
-                case _ if index + 1 < name.length && char(index + 1).isDigit =>
+                case _ if index + 1 < Primitive.length(name) && char(index + 1).isDigit =>
                   recur(digits(index + 1))
 
                 case _ =>
                   // An expanded name joins its owner and member with `$$`: one separator,
                   // unless a marker follows the second `$`.
-                  val expanded = at(index + 1, "$".tt) && marker(index + 1).absent
+                  val expanded = at(index + 1, "$") && marker(index + 1).absent
                   buffer.append(separator)
                   recur(if expanded then index + 2 else index + 1)
 
@@ -355,35 +357,37 @@ object StackTrace:
 
     // The JVM's specialized function interfaces read better as the function types they stand
     // for: `scala.runtime.java8.JFunction1$mcII$sp` is `(Int => Int)`.
-    if name.startsWith("scala.runtime.java8.JFunction") && name.endsWith("$sp") then
-      specialized(name.indexOf("$mc")) match
+    if Primitive.startsWith(name, "scala.runtime.java8.JFunction") &&
+      Primitive.endsWith(name, "$sp")
+    then
+      specialized(Primitive.indexOf(name, "$mc")) match
         case (rendered: String, _) =>
-          rendered.drop(1).replace(" -> ", " => ").nn.tt
+          Primitive.replace(Primitive.substring(rendered, 1), " -> ", " => ")
 
-        case _ => rewritten.tt
+        case _ => rewritten
 
-    else if name.startsWith("scala.runtime.function.JProcedure") then
-      val n = try name.drop(33).toInt catch case error: Exception => 0
+    else if Primitive.startsWith(name, "scala.runtime.function.JProcedure") then
+      val n = try Integer.parseInt(name.stdlib.drop(33)) catch case error: Exception => 0
 
       val args =
         if n < 2 then s"Any" else List.iterator(List.fill(n)("Any")).mkString("(", ", ", ")")
 
-      "("+args+" => Unit)".tt
+      "("+args+" => Unit)"
 
-    else if rewritten.endsWith("#") then
-      val pivot = rewritten.lastIndexOf(".")
+    else if Primitive.endsWith(rewritten, "#") then
+      val pivot = Primitive.lastIndexOf(rewritten, ".")
 
       // With no `.` to split on (`pivot == -1`), `substring(0, pivot)` would throw, so leave the
       // name unchanged rather than out-of-bounds.
-      if pivot < 0 then rewritten.tt
+      if pivot < 0 then rewritten
       else
-        val sub = if rewritten.endsWith("⁆#") then "⁅" else "Ξ"
-        val head = rewritten.substring(0, pivot).nn
-        val tail = rewritten.substring(pivot + 1).nn.dropRight(1)
+        val sub = if Primitive.endsWith(rewritten, "⁆#") then "⁅" else "Ξ"
+        val head = Primitive.substring(rewritten, 0, pivot)
+        val tail = Primitive.substring(rewritten, pivot + 1).stdlib.dropRight(1)
 
-        (head+"."+sub+tail).tt
+        (head+"."+sub+tail)
     else
-      rewritten.tt
+      rewritten
 
   def apply(exception: Throwable)(using resolver: Resolver): StackTrace =
     val frames = exception.getStackTrace.nn.iterator.map(_.nn).to(List).map: frame =>
@@ -396,8 +400,8 @@ object StackTrace:
           Text(Option(frame.getFileName).map(_.nn).getOrElse("———")),
           if frame.getLineNumber < 0 then Unset else frame.getLineNumber,
           frame.isNativeMethod,
-          jvmClass.tt,
-          jvmMethod.tt
+          jvmClass,
+          jvmMethod
         )
 
     val cause = Option(exception.getCause)
@@ -405,12 +409,12 @@ object StackTrace:
 
     // The class name is the last part of the name which is not empty.
     val className: Text =
-      Fqcn.parts(fullClassName).fold("".tt): (last, part) =>
-        if part.s.isEmpty then last else part
+      Fqcn.parts(fullClassName).fold(""): (last, part) =>
+        if Primitive.isEmpty(part) then last else part
 
     val component: Text =
-      val length = fullClassName.s.length - className.s.length - 1
-      Text(fullClassName.s.substring(0, 0.max(length)).nn)
+      val length = Primitive.length(fullClassName) - Primitive.length(className) - 1
+      Text(Primitive.substring(fullClassName, 0, 0.max(length)))
 
     val message: Message = exception match
       case error: Error => error.message
@@ -419,24 +423,24 @@ object StackTrace:
     StackTrace(component, className, message, frames, cause.map(_.nn).map(StackTrace(_)).optional)
 
   given communicable: StackTrace is Communicable = stack =>
-    val methodWidth = stack.frames.map(_.displayMethod.s.length).maximum.or(0)
-    val classWidth = stack.frames.map(_.displayClass.s.length).maximum.or(0)
-    val fileWidth = stack.frames.map(_.file.s.length).maximum.or(0)
-    val fullClass = s"${stack.component}.${stack.className}".tt
-    val init = s"$fullClass: ${stack.message.text}".tt
-    val nbsp = "\u00a0".tt
+    val methodWidth = stack.frames.map(value => Primitive.length(value.displayMethod)).maximum.or(0)
+    val classWidth = stack.frames.map(value => Primitive.length(value.displayClass)).maximum.or(0)
+    val fileWidth = stack.frames.map { value => Primitive.length(value.file) }.maximum.or(0)
+    val fullClass = s"${stack.component}.${stack.className}"
+    val init = s"$fullClass: ${stack.message.text}"
+    val nbsp = "\u00a0"
 
     val root = stack.frames.fuse(init):
-      val obj = next.method.className.s.endsWith("#")
+      val obj = Primitive.endsWith(next.method.className, "#")
       val drop = if next.source.absent && obj then 1 else 0
-      val file = (nbsp*(fileWidth - next.file.s.length))+next.file
-      val dot = if next.source.present || obj then ".".tt else "#".tt
-      val className = next.displayClass.s.dropRight(drop)
-      val classPad = (nbsp*(classWidth - className.length))
+      val file = (nbsp*(fileWidth - Primitive.length(next.file)))+next.file
+      val dot = if next.source.present || obj then "." else "#"
+      val className = next.displayClass.stdlib.dropRight(drop)
+      val classPad = nbsp*(classWidth - Primitive.length(className))
       val method = next.displayMethod
-      val methodPad = (nbsp*(methodWidth - method.s.length))
+      val methodPad = nbsp*(methodWidth - Primitive.length(method))
 
-      val line = next.line.let(_.tt).or("?".tt)
+      val line = next.line.let(_.tt).or("?")
 
       val inlined = next.inlined.fold(""):
         case (text, origin) =>
@@ -446,10 +450,9 @@ object StackTrace:
           s"$text\n${nbsp*7}↳$nbsp"+s"inlined$nbsp"+s"from$nbsp$where"
 
       s"$state\n\n${nbsp*2}at$nbsp$classPad$className$dot$method$methodPad$nbsp$file:$line$inlined"
-      . tt
 
     Message:
-      stack.cause.lay(root): cause => s"$root\ncaused by:\n\n$cause".tt
+      stack.cause.lay(root): cause => s"$root\ncaused by:\n\n$cause"
 
 case class StackTrace
   ( component: Text,

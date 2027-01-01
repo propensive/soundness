@@ -50,12 +50,12 @@ each return a new value, so a configured model is a plain [immutable] value whic
 and reused:
 
 ```scala
-val key = t"sk-ant-…"
+val key = "sk-ant-…"
 
-val claude = Anthropic(t"claude-sonnet-4-5", key).prompted(t"Be terse.").limit(1024)
-val gpt = OpenAI(t"gpt-5", t"sk-…").warmth(0.2)
-val gemini = Gemini(t"gemini-2.5-pro", t"AIza…")
-val local = OpenAI.compatible(url"http://localhost:11434/v1", t"llama3")
+val claude = Anthropic("claude-sonnet-4-5", key).prompted("Be terse.").limit(1024)
+val gpt = OpenAI("gpt-5", "sk-…").warmth(0.2)
+val gemini = Gemini("gemini-2.5-pro", "AIza…")
+val local = OpenAI.compatible(url"http://localhost:11434/v1", "llama3")
 ```
 
 Each method sets one knob:
@@ -87,8 +87,8 @@ it. `ask` sends a message and returns the model's `Reply`. The session records b
 typecheck
 ##
 val reply: Llm.Reply = claude.session:
-  llm.ask(t"What is the tallest mountain in Estonia?")
-  llm.ask(t"And how tall is it?")
+  llm.ask("What is the tallest mountain in Estonia?")
+  llm.ask("And how tall is it?")
 
 val answer: Text = reply.text
 val stop: Llm.Stop = reply.stop
@@ -117,7 +117,7 @@ simply retried:
 typecheck
 ##
 claude.session:
-  val response = llm.stream(t"Write a limerick about Tallinn.")
+  val response = llm.stream("Write a limerick about Tallinn.")
   response.text.each(Out.print(_))
   response.reply()
 ```
@@ -135,10 +135,10 @@ exposed to the model:
 
 ```scala
 object Broker:
-  val quotes = Map(t"AAPL" -> 189.3, t"MSFT" -> 412.7)
+  val quotes = Map("AAPL" -> 189.3, "MSFT" -> 412.7)
 
   @ability
-  @about(t"Look up the current price of a stock ticker")
+  @about("Look up the current price of a stock ticker")
   def price(ticker: Text): Double = quotes.at(ticker).or(0.0)
 
 val broker = Toolkit(Broker)
@@ -161,7 +161,7 @@ typecheck
 ##
 claude.session:
   given Toolkit = broker
-  llm.ask(t"Compare AAPL and MSFT.")
+  llm.ask("Compare AAPL and MSFT.")
 ```
 
 Here the model would call `price` twice, and then answer. Every turn which the loop makes is
@@ -187,7 +187,7 @@ case class Verdict(ticker: Text, rating: Text, confidence: Double)
 typecheck
 ##
 local.session:
-  llm.solicit[Verdict](t"Summarize your recommendation for AAPL.")
+  llm.solicit[Verdict]("Summarize your recommendation for AAPL.")
 ```
 
 A reply which ignores the forced tool, or a document which does not decode, raises `Llm.Error`
@@ -206,10 +206,10 @@ the named type once it has ended:
 typecheck
 ##
 val requests = List
-  ( Llm.Request(Llm.Id.request(t"aapl"), t"Summarize your recommendation for AAPL."),
-    Llm.Request(Llm.Id.request(t"msft"), t"Summarize your recommendation for MSFT.") )
+  ( Llm.Request(Llm.Id.request("aapl"), "Summarize your recommendation for AAPL."),
+    Llm.Request(Llm.Id.request("msft"), "Summarize your recommendation for MSFT.") )
 
-val batch = claude.prompted(t"Be terse.").elicitAll[Verdict](requests)
+val batch = claude.prompted("Be terse.").elicitAll[Verdict](requests)
 
 batch.await().outcomes().each: outcome =>
   outcome.result match
@@ -250,12 +250,12 @@ An image or a document comes from an `Llm.Content.Source`: `Inline` bytes with a
 a `Remote` URL:
 
 ```scala
-val question = Llm.Message(Llm.Role.User, t"How many bones are in the human hand?")
+val question = Llm.Message(Llm.Role.User, "How many bones are in the human hand?")
 
 val illustrated = Llm.Message
   ( Llm.Role.User,
     List
-      ( Llm.Content.Textual(t"What is in this picture?"),
+      ( Llm.Content.Textual("What is in this picture?"),
         Llm.Content.Graphic(Llm.Content.Source.Remote(url"https://example.com/hand.png")) ) )
 ```
 
@@ -292,11 +292,11 @@ typecheck
 ##
 recover:
   case error: Llm.Error => error.reason match
-    case Llm.Error.Reason.Unauthorized => Out.println(t"check the API key")
-    case Llm.Error.Reason.TooLarge     => Out.println(t"shorten the conversation")
+    case Llm.Error.Reason.Unauthorized => Out.println("check the API key")
+    case Llm.Error.Reason.TooLarge     => Out.println("shorten the conversation")
     case _                             => Out.println(error.detail)
 . protect:
-    claude.session(llm.ask(t"Hello"))
+    claude.session(llm.ask("Hello"))
 ```
 
 ### Counting tokens
@@ -307,7 +307,7 @@ a program decides whether a document fits before sending it:
 ```scala fuel
 typecheck
 ##
-val tokens: Int = claude.countTokens(List(question), system = t"Be terse.")
+val tokens: Int = claude.countTokens(List(question), system = "Be terse.")
 ```
 
 ### Testing without a provider

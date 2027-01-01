@@ -67,7 +67,7 @@ object BlockCipher:
     def blockAligned: Boolean
 
   object Cbc:
-    given mode: Cbc is Mode = Mode(t"CBC", true, true)
+    given mode: Cbc is Mode = Mode("CBC", true, true)
 
   sealed trait Cbc
 
@@ -75,22 +75,22 @@ object BlockCipher:
     // ECB reveals plaintext structure and is gated as a "disallowed" mode: summoning
     // its mode evidence (for either direction, or even key generation) needs a permit.
     given mode: (erased permit: Permit[Concession.Ecb]) => (Ecb is Mode) =
-      Mode(t"ECB", false, true)
+      Mode("ECB", false, true)
 
   sealed trait Ecb
 
   object Ctr:
-    given mode: Ctr is Mode = Mode(t"CTR", true, false)
+    given mode: Ctr is Mode = Mode("CTR", true, false)
 
   sealed trait Ctr
 
   object Cfb:
-    given mode: Cfb is Mode = Mode(t"CFB", true, false)
+    given mode: Cfb is Mode = Mode("CFB", true, false)
 
   sealed trait Cfb
 
   object Ofb:
-    given mode: Ofb is Mode = Mode(t"OFB", true, false)
+    given mode: Ofb is Mode = Mode("OFB", true, false)
 
   sealed trait Ofb
 
@@ -112,12 +112,12 @@ object BlockCipher:
 
   object Pkcs7:
     // The JDK calls PKCS#7 padding "PKCS5Padding" for historical reasons.
-    given padding: Pkcs7 is Padding = Padding(t"PKCS5Padding")
+    given padding: Pkcs7 is Padding = Padding("PKCS5Padding")
 
   sealed trait Pkcs7
 
   object Iso10126:
-    given padding: Iso10126 is Padding = Padding(t"ISO10126Padding")
+    given padding: Iso10126 is Padding = Padding("ISO10126Padding")
 
   sealed trait Iso10126
 
@@ -125,7 +125,7 @@ object BlockCipher:
     given padding: (tactic: Tactic[Crypto.Error]) => ((NoPadding is Padding)^{tactic}) =
       new Padding:
         type Self = NoPadding
-        val name: Text = t"NoPadding"
+        val name: Text = "NoPadding"
 
         override def verify(length: Int, blockSize: Int, blockAligned: Boolean): Unit =
           if blockAligned && length%blockSize != 0
@@ -308,7 +308,7 @@ extends Duct[Data, Data]:
   // as the final window is pulled, rather than leaking the JCE exception.
   private def detail(error: Throwable): Optional[Text] = error.getMessage match
     case null         => Unset
-    case text: String => text.tt
+    case text: String => text
 
   private val header: scala.Array[Byte] = new scala.Array[Byte](ivSize)
   private var headerFilled: Int = 0

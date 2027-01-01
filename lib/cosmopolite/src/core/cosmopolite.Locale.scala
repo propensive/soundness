@@ -46,12 +46,12 @@ object Locale:
   // The text named a language which is not one of those a `Locale` was to be decoded as.
   case class Error(code: Text, supported: List[Text])(using Diagnostics)
   extends fulminate.Error(45, 1, 0)
-    ( m"the language $code is not one of the supported languages: ${supported.join(t", ")}" )
+    ( m"the language $code is not one of the supported languages: ${supported.join(", ")}" )
 
   given encodable: [language] => Locale[language] is Encodable in Text = _.language.code
 
   given inspectable: [language, locale <: Locale[language]] => locale is Inspectable =
-    locale => ("Locale("+locale.language.code.s+")").tt
+    locale => "Locale("+locale.language.code+")"
 
   // A locale of any set of languages, each written as a type in `languages`, or as one which
   // has a value of the same name beside it. The languages are found from the type as the code
@@ -70,7 +70,7 @@ object Locale:
   :   (Locale[languages] is Decodable in Text)^{tactic} =
 
     text =>
-      val code = text.lower.s.replaceAll("[-_].*", "").nn.tt
+      val code = Primitive.replaceAll(text.lower, "[-_].*", "")
       val supported = first :: more
 
       def unsupported: Locale[languages] =

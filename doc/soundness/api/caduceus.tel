@@ -32,7 +32,7 @@ detail
     given Email.Sender = Email.Sender(email"noreply@example.com")
 
     val receipt: Text =
-      t"Your order has shipped.".send(subject = t"Shipping", to = email"customer@example.com")
+      "Your order has shipped.".send(subject = "Shipping", to = email"customer@example.com")
     ```
 
     The result of `send` is the courier's own `Result` type: this one returns `Text`, and
@@ -69,8 +69,8 @@ entry .send   sends any `Sendable` value as an email, with a subject and recipie
     given () => Herald = Herald()
     given Email.Sender = Email.Sender(email"reports@example.com")
 
-    t"Sales rose 4% in August.".send
-      ( subject = t"Monthly report",
+    "Sales rose 4% in August.".send
+      ( subject = "Monthly report",
         to      = List(email"romeo@example.com", email"juliet@example.com"),
         cc      = email"archive@example.com" )
     ```
@@ -92,14 +92,14 @@ entry .Email   an email message: headers, a body of text or HTML or both, inline
         code
             import soundness.*
 
-            val email = Email(t"Sales rose 4% in August.")
+            val email = Email("Sales rose 4% in August.")
             email.message.contentType   // media"text/plain"
       frame
         label Text with HTML
         code
             import soundness.*
 
-            val body = Email.Body(t"Sales rose 4%.", t"<p>Sales rose <b>4%</b>.</p>")
+            val body = Email.Body("Sales rose 4%.", "<p>Sales rose <b>4%</b>.</p>")
             val email = Email(Map(), Email.Message(Email.Content(body)))
             email.message.contentType   // media"multipart/alternative"
       frame
@@ -107,8 +107,8 @@ entry .Email   an email message: headers, a body of text or HTML or both, inline
         code
             import soundness.*
 
-            val body = Email.Body(t"Sales rose 4%.", t"<p>Sales rose <b>4%</b>.</p>")
-            val report = Asset(t"report.csv", media"text/csv", Chain(t"month,sales".in[Data]))
+            val body = Email.Body("Sales rose 4%.", "<p>Sales rose <b>4%</b>.</p>")
+            val report = Asset("report.csv", media"text/csv", Chain("month,sales".in[Data]))
             val email = Email(Map(), Email.Message(Email.Content(body))).attach(report)
             email.message.contentType   // media"multipart/mixed"
       ##
@@ -119,7 +119,7 @@ entry .Email   an email message: headers, a body of text or HTML or both, inline
   refer caduceus.Sendable
   refer caduceus.Attachable
   refer caduceus.Email.Envelope
-  entry .apply   an email made from any `Sendable` value: `Email(t"hello")`
+  entry .apply   an email made from any `Sendable` value: `Email("hello")`
       Uses the value's `Sendable`: text becomes a plain-text body, an HTML document an
       HTML-only body, and an `Email` is itself. The result has no headers, inlines or
       attachments.
@@ -133,9 +133,9 @@ entry .Email   an email message: headers, a body of text or HTML or both, inline
         ```scala
         import soundness.*
 
-        Email.Body(t"hello").contentType                   // media"text/plain"
-        Email.Body.HtmlOnly(t"<p>hello</p>").contentType   // media"text/html"
-        Email.Body(t"hello", t"<p>hello</p>").html         // t"<p>hello</p>"
+        Email.Body("hello").contentType                   // media"text/plain"
+        Email.Body.HtmlOnly("<p>hello</p>").contentType   // media"text/html"
+        Email.Body("hello", "<p>hello</p>").html         // "<p>hello</p>"
         ```
     entry .apply   a text body, or text and HTML alternatives: `Email.Body(text, html)`
     entry #html   the HTML version, or `Unset` for a text-only body
@@ -173,8 +173,8 @@ entry .Email   an email message: headers, a body of text or HTML or both, inline
       ```scala
       import soundness.*
 
-      val report = Asset(t"report.csv", media"text/csv", Chain(t"month,sales".in[Data]))
-      Email(t"The report is attached.").attach(report).attachments.map(_.name)
+      val report = Asset("report.csv", media"text/csv", Chain("month,sales".in[Data]))
+      Email("The report is attached.").attach(report).attachments.map(_.name)
       ```
 
   entry .Courier   a delivery service for email, chosen as a contextual value

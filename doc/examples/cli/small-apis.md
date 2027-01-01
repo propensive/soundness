@@ -12,7 +12,7 @@ frame
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
       def theatre(args: List[Text]): Unit = application(args):
-        val seats: Optional[Int] = Flag[Int](t"seats")()
+        val seats: Optional[Int] = Flag[Int]("seats")()
         Exit.Ok
 frame
   label An address
@@ -21,8 +21,8 @@ frame
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
       def theatre(args: List[Text]): Unit = application(args):
-        val seats: Optional[Int] = Flag[Int](t"seats")()
-        val host: Optional[Ipv4] = Flag[Ipv4](t"host")()
+        val seats: Optional[Int] = Flag[Int]("seats")()
+        val host: Optional[Ipv4] = Flag[Ipv4]("host")()
         Exit.Ok
 frame
   label Every occurrence of a repeated flag
@@ -31,9 +31,9 @@ frame
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
       def theatre(args: List[Text]): Unit = application(args):
-        val seats: Optional[Int] = Flag[Int](t"seats")()
-        val host: Optional[Ipv4] = Flag[Ipv4](t"host")()
-        val roles: Optional[List[Text]] = Flag[List[Text]](t"role", repeatable = true)()
+        val seats: Optional[Int] = Flag[Int]("seats")()
+        val host: Optional[Ipv4] = Flag[Ipv4]("host")()
+        val roles: Optional[List[Text]] = Flag[List[Text]]("role", repeatable = true)()
         Exit.Ok
 ##
 ```

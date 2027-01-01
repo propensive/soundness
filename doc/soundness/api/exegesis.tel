@@ -34,13 +34,13 @@ detail
       def main(args: Array[Text]): Unit = cli:
         execute:
           supervise:
-            Lsp.listen(t"Demo", t"0.1.0"):
+            Lsp.listen("Demo", "0.1.0"):
               hover:
                 document.word(position).let: word =>
                   Hover(MarkupContent(value = t"**$word**"))
 
               complete():
-                CompletionList(items = List(CompletionItem(label = t"alpha")))
+                CompletionList(items = List(CompletionItem(label = "alpha")))
 
           Exit.Ok
     ```
@@ -90,10 +90,10 @@ detail
 
     def query(source: Text): Optional[Lsp.Hover] = supervise:
       Lsp.Server(sh"rust-analyzer").session: server ?=>
-        server.initialize(root = t"file:///project")
+        server.initialize(root = "file:///project")
         server.initialized()
-        server.open(t"file:///project/src/main.rs", t"rust", source)
-        server.hover(t"file:///project/src/main.rs", Lsp.Position(10, 4))
+        server.open("file:///project/src/main.rs", "rust", source)
+        server.hover("file:///project/src/main.rs", Lsp.Position(10, 4))
     ```
 
     The library has two components:
@@ -156,7 +156,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
 
           definition(Nil)
 
-          command(t"demo.reverse"):
+          command("demo.reverse"):
             arguments.let(_.head).let: argument =>
               val text: Text = argument.as[Text]
               Text(StringBuilder(text.s).reverse.toString).in[Json]
@@ -444,7 +444,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         val capabilities: Lsp.ServerCapabilities =
           Lsp.ServerCapabilities(hoverProvider = true, definitionProvider = true)
 
-        capabilities.copy(completionProvider = Lsp.CompletionOptions(triggerCharacters = List(t".")))
+        capabilities.copy(completionProvider = Lsp.CompletionOptions(triggerCharacters = List(".")))
         ```
 
         Every field is optional and defaults to `Unset`, which the codec omits.
@@ -530,7 +530,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         ```scala
         import soundness.*
 
-        Lsp.CompletionItem(label = t"soundness", kind = Lsp.CompletionItemKind.Keyword)
+        Lsp.CompletionItem(label = "soundness", kind = Lsp.CompletionItemKind.Keyword)
         ```
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed item throws `Json.Error`
@@ -969,7 +969,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         Lsp.Diagnostic
           ( range    = Lsp.Range(Lsp.Position(0, 0), Lsp.Position(0, 5)),
             severity = Lsp.DiagnosticSeverity.Warning,
-            message  = t"unused import" )
+            message  = "unused import" )
         ```
     entry .encodable   the derived JSON encoder
     entry .decodable   the derived JSON decoder; a malformed diagnostic throws `Json.Error`
@@ -1078,7 +1078,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         ```scala
         import soundness.*
 
-        val storm: Lsp.Lines = Lsp.Lines(t"Blow, winds,\nand crack your cheeks!")
+        val storm: Lsp.Lines = Lsp.Lines("Blow, winds,\nand crack your cheeks!")
         val offset: Ordinal = storm.offset(Lsp.Position(1, 4))
         val position: Lsp.Position = storm.position(offset)
         ```
@@ -1169,7 +1169,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
           def register(using Lsp.Registry^): Unit =
             opened:
               val others: List[Text] = workspace.documents.filter(_ != document.uri)
-              client.logMessage(t"opened ${document.uri}; also open: ${others.join(t", ")}")
+              client.logMessage(t"opened ${document.uri}; also open: ${others.join(", ")}")
         ```
     refer exegesis.Lsp.Document
     refer exegesis.Lsp.Client
@@ -1375,7 +1375,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
                   ( Diagnostic
                       ( range    = document.fullRange,
                         severity = DiagnosticSeverity.Warning,
-                        message  = t"a diagnostic for the whole document" ) ) )
+                        message  = "a diagnostic for the whole document" ) ) )
       ```
   entry .changed   registers what runs after the editor's changes to a document are applied
       A `ChangedHandler`; `changes` is the batch the editor sent and `document.text` already
@@ -1415,8 +1415,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         import Lsp.*
 
         def register(using Lsp.Registry^): Unit =
-          complete(t"."):
-            CompletionList(items = List(CompletionItem(label = t"length")))
+          complete("."):
+            CompletionList(items = List(CompletionItem(label = "length")))
       ```
   entry .definition   registers the go-to-definition handler
       A `DefinitionHandler`: the `position` to a list of `Location`s, or of `LocationLink`s,
@@ -1493,7 +1493,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         import Lsp.*
 
         def register(using Lsp.Registry^): Unit =
-          command(t"demo.reverse"):
+          command("demo.reverse"):
             arguments.let(_.head).let: argument =>
               val text: Text = argument.as[Text]
               Text(StringBuilder(text.s).reverse.toString).in[Json]
@@ -1520,7 +1520,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         import Lsp.*
 
         def register(using Lsp.Registry^): Unit =
-          resolveCompletion(item[CompletionItem].copy(detail = t"resolved"))
+          resolveCompletion(item[CompletionItem].copy(detail = "resolved"))
       ```
   entry .resolveCodeAction   registers the handler which fills in a code action on demand
   entry .resolveCodeLens   registers the handler which fills in a code lens on demand
@@ -1648,7 +1648,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         typecheck
         ##
         rewrite.outbound: (method, message) =>
-          if method == t"textDocument/inlineValue" then Lsp.Transit.Drop else Lsp.Transit.Forward
+          if method == "textDocument/inlineValue" then Lsp.Transit.Drop else Lsp.Transit.Forward
         ```
   entry .Server   a language server this process can speak to: a command, or a pair of streams
     detail
@@ -1676,7 +1676,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
 
         supervise:
           Lsp.Server(sh"rust-analyzer").session: server ?=>
-            server.initialize(root = t"file:///project")
+            server.initialize(root = "file:///project")
             server.initialized()
             server.shutdown()
             server.exit()
@@ -1792,8 +1792,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
                     document.word(position).let: word =>
                       Hover(MarkupContent(value = t"**$word**"))
 
-                  complete(t"."):
-                    CompletionList(items = List(CompletionItem(label = t"length")))
+                  complete("."):
+                    CompletionList(items = List(CompletionItem(label = "length")))
         frame
           label An opened handler publishes diagnostics as each document arrives
           code
@@ -1807,8 +1807,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
                     document.word(position).let: word =>
                       Hover(MarkupContent(value = t"**$word**"))
 
-                  complete(t"."):
-                    CompletionList(items = List(CompletionItem(label = t"length")))
+                  complete("."):
+                    CompletionList(items = List(CompletionItem(label = "length")))
 
                   opened:
                     client.publishDiagnostics
@@ -1817,7 +1817,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
                           ( Diagnostic
                               ( range    = document.fullRange,
                                 severity = DiagnosticSeverity.Warning,
-                                message  = t"a diagnostic for the whole document" ) ) )
+                                message  = "a diagnostic for the whole document" ) ) )
         ##
         ```
 
@@ -1831,7 +1831,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
           def main(args: Array[Text]): Unit = cli:
             execute:
               supervise:
-                Lsp.listen(t"Demo", t"0.1.0"):
+                Lsp.listen("Demo", "0.1.0"):
                   Features.register
               Exit.Ok
         ```
@@ -1938,10 +1938,10 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
 
         def labels(source: Text): List[Text] = supervise:
           Lsp.Server(sh"rust-analyzer").session: server ?=>
-            server.initialize(root = t"file:///project")
+            server.initialize(root = "file:///project")
             server.initialized()
-            server.open(t"file:///project/src/main.rs", t"rust", source)
-            server.complete(t"file:///project/src/main.rs", Lsp.Position(0, 0)).items.map(_.label)
+            server.open("file:///project/src/main.rs", "rust", source)
+            server.complete("file:///project/src/main.rs", Lsp.Position(0, 0)).items.map(_.label)
         ```
 
         Every request needs a `Tactic[Lsp.Error]`: an error response from the server is
@@ -2048,8 +2048,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
           import Lsp.*
 
           def register(using Lsp.Registry^): Unit =
-            command(t"demo.run"):
-              raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, t"nothing to run"))
+            command("demo.run"):
+              raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, "nothing to run"))
               Unset
         ```
 
@@ -2360,7 +2360,7 @@ entry .rewrite   the proxy's registration combinators: amend what a server upstr
         rewrite.diagnostics(_.map { report => report.copy(message = t"[proxy] ${report.message}") })
 
         rewrite.outbound: (method, message) =>
-          if method == t"textDocument/inlineValue" then Lsp.Transit.Drop else Lsp.Transit.Forward
+          if method == "textDocument/inlineValue" then Lsp.Transit.Drop else Lsp.Transit.Forward
       ```
 
       `.result` and `.notification` are the escape hatches for a method with no combinator,
@@ -2421,7 +2421,7 @@ entry .rewrite   the proxy's registration combinators: amend what a server upstr
         val classpath: Promise[Json] = Promise()
 
         rewrite.connected:
-          classpath.offer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))
+          classpath.offer(safely(upstream.execute("java.project.getClasspaths")).or(Json()))
       ```
 
 entry .upstream   the proxy's session with the server upstream, for questions of its own
@@ -2445,7 +2445,7 @@ entry .upstream   the proxy's session with the server upstream, for questions of
     ##
     Lsp.proxy(Lsp.Server(sh"jdtls")):
       rewrite.outbound: (method, message) =>
-        if method == t"workspace/executeCommand"
-        then Lsp.Transit.Answer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))
+        if method == "workspace/executeCommand"
+        then Lsp.Transit.Answer(safely(upstream.execute("java.project.getClasspaths")).or(Json()))
         else Lsp.Transit.Forward
     ```

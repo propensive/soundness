@@ -44,7 +44,6 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
-import symbolism.*
 import telekinesis.*
 import turbulence.*
 import urticose.*
@@ -73,13 +72,13 @@ open class JavaServlet(handle: Http.Connection => Http.Response) extends jsh.Htt
     ( using streamError: Tactic[Truncation.Error], hostnameError: Tactic[Hostname.Error] )
   :   Http.Connection^ =
 
-    val uri = request.getRequestURI.nn.tt
-    val query = Optional(request.getQueryString).let(_.tt)
-    val target = uri+query.let(t"?"+_).or(t"")
+    val uri = request.getRequestURI.nn
+    val query = Optional(request.getQueryString)
+    val target = uri+query.let("?"+_).or("")
 
     val headers: List[Http.Header] =
       request.getHeaderNames.nn.to[List].map: key =>
-        key.tt.lower -> request.getHeaders(key).nn.to[List].map(_.tt)
+        key.lower -> request.getHeaders(key).nn.to[List]
 
       . flatMap:
           case (key, values) => values.map(Http.Header(key, _))
@@ -95,8 +94,8 @@ open class JavaServlet(handle: Http.Connection => Http.Response) extends jsh.Htt
     val httpRequest =
       Http.Request
         ( method      = request.getMethod.nn.show.as[Http.Method],
-          version     = Http.Version.parse(request.getProtocol.nn.tt),
-          host        = request.getServerName.nn.tt.as[Hostname],
+          version     = Http.Version.parse(request.getProtocol.nn),
+          host        = request.getServerName.nn.as[Hostname],
           target      = target,
           body        =
             new Stream.Source[Data]:
@@ -111,13 +110,13 @@ open class JavaServlet(handle: Http.Connection => Http.Response) extends jsh.Htt
 
         response.textHeaders.each:
           case Http.Header(key, value) =>
-            servletResponse1.addHeader(key.s, value.s)
+            servletResponse1.addHeader(key, value)
 
         val out = servletResponse1.getOutputStream.nn
 
         response.body match
           case Http.Body.Fixed(data) =>
-            servletResponse.addHeader("content-length", data.length.show.s)
+            servletResponse.addHeader("content-length", data.length.show)
             out.write(Array.unsafeJvm(data))
 
           case Http.Body.Empty =>

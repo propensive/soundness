@@ -61,32 +61,32 @@ object Tests extends Suite("geo", m"Geodesy tests"):
         val angle = 45.deg
         angle.show
 
-      . assert(_ == t"45.0°")
+      . assert(_ == "45.0°")
 
       test(m"render a simple angle"):
         val angle = Angle.degrees(45)
         angle.show
 
-      . assert(_ == t"45.0°")
+      . assert(_ == "45.0°")
 
       test(m"render an angle to 1 decimal place"):
         val angle = Angle.degrees(7.25)
         angle.show
 
-      . assert(_ == t"7.3°")
+      . assert(_ == "7.3°")
 
       test(m"render zero degrees"):
         val angle = Angle.degrees(0)
         angle.show
 
-      . assert(_ == t"0.0°")
+      . assert(_ == "0.0°")
 
       // Inspection keeps the precision which `show` rounds away.
       test(m"inspect an angle at full precision"):
         val angle = Angle.degrees(7.25)
         angle.inspect
 
-      . assert(_ == t"7.25°")
+      . assert(_ == "7.25°")
 
       // A missing `Inspectable` never fails to compile — `derived` substitutes a marked
       // `toString`, `Showable` or `Encodable` rendering — so coverage is held in place by
@@ -138,21 +138,21 @@ object Tests extends Suite("geo", m"Geodesy tests"):
         val angle = Angle.degrees(375)
         angle.principal.show
 
-      . assert(_ == t"15.0°")
+      . assert(_ == "15.0°")
 
       test(m"the principal value of a negative angle is positive"):
         Angle.degrees(-30).principal.show
-      . assert(_ == t"330.0°")
+      . assert(_ == "330.0°")
 
       test(m"render canonical angle"):
         val angle = Angle.degrees(355)
         angle.canonical.show
 
-      . assert(_ == t"-5.0°")
+      . assert(_ == "-5.0°")
 
       test(m"the canonical value of 190 degrees is -170 degrees"):
         Angle.degrees(190).canonical.show
-      . assert(_ == t"-170.0°")
+      . assert(_ == "-170.0°")
 
     suite(m"Angle arithmetic"):
       test(m"addition wraps past a full turn"):
@@ -161,43 +161,43 @@ object Tests extends Suite("geo", m"Geodesy tests"):
 
       test(m"subtraction wraps below zero"):
         (10.deg - 20.deg).show
-      . assert(_ == t"350.0°")
+      . assert(_ == "350.0°")
 
       test(m"multiplication by a scalar wraps"):
         (Angle.degrees(100)*4.0).show
-      . assert(_ == t"40.0°")
+      . assert(_ == "40.0°")
 
       test(m"a scalar may multiply an angle from the left"):
         (2.0*Angle.degrees(90)).show
-      . assert(_ == t"180.0°")
+      . assert(_ == "180.0°")
 
       test(m"division by a scalar"):
         (Angle.degrees(90)/2.0).show
-      . assert(_ == t"45.0°")
+      . assert(_ == "45.0°")
 
     suite(m"Winds"):
       test(m"cardinal winds render as their abbreviations"):
         List(North, East, South, West).map(_.show)
-      . assert(_ == List(t"N", t"E", t"S", t"W"))
+      . assert(_ == List("N", "E", "S", "W"))
 
       test(m"intercardinal winds render as their abbreviations"):
         List(Northeast, Southeast, Southwest, Northwest).map(_.show)
-      . assert(_ == List(t"NE", t"SE", t"SW", t"NW"))
+      . assert(_ == List("NE", "SE", "SW", "NW"))
 
       test(m"half-winds render as their abbreviations"):
         List(NorthNortheast, EastSoutheast, SouthSouthwest, WestNorthwest).map(_.show)
-      . assert(_ == List(t"NNE", t"ESE", t"SSW", t"WNW"))
+      . assert(_ == List("NNE", "ESE", "SSW", "WNW"))
 
       test(m"a bearing of eight points is shown whichever point it lands on"):
         List(0, 45, 90).map { degrees => Compass[8](Angle.degrees(degrees)).show }
-      . assert(_ == List(t"N", t"NE", t"E"))
+      . assert(_ == List("N", "NE", "E"))
 
       test(m"a bearing of sixteen points is shown whichever point it lands on"):
         Compass.points16.to[List].map { wind => (wind: Compass[16]).show }
       . assert: winds =>
           winds == List
-            ( t"N", t"NNE", t"NE", t"ENE", t"E", t"ESE", t"SE", t"SSE", t"S", t"SSW", t"SW", t"WSW",
-              t"W", t"WNW", t"NW", t"NNW" )
+            ( "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW",
+              "W", "WNW", "NW", "NNW" )
 
     suite(m"Compass.points4"):
       test(m"lists the cardinal winds clockwise from north"):
@@ -306,34 +306,34 @@ object Tests extends Suite("geo", m"Geodesy tests"):
 
       test(m"a location encodes as latitude and longitude"):
         Location(51.5.deg, 0.25.deg).encode
-      . assert(_ == t"51.500000,0.250000")
+      . assert(_ == "51.500000,0.250000")
 
       test(m"inspect a location as a pair of angles"):
         Location(Angle.degrees(51.5), Angle.degrees(0.126)).inspect
 
-      . assert(_ == t"⌖51.4999999718275°,0.12599995365645733°")
+      . assert(_ == "⌖51.4999999718275°,0.12599995365645733°")
 
     // Expected hashes are from the reference algorithm (Niemeyer's geohash.org).
     suite(m"Geohashing"):
       test(m"the origin hashes to s0000"):
         Location(0.deg, 0.deg).geohash(5)
-      . assert(_ == t"s0000")
+      . assert(_ == "s0000")
 
       test(m"the canonical geohash.org example"):
         aalborg.geohash(11)
-      . assert(_ == t"u4pruydqqvj")
+      . assert(_ == "u4pruydqqvj")
 
       test(m"a location in the southern hemisphere"):
         sydney.geohash(8)
-      . assert(_ == t"r3gx2f77")
+      . assert(_ == "r3gx2f77")
 
       test(m"a location with a western longitude"):
         Location(42.6.deg, Angle.degrees(-5.6)).geohash(5)
-      . assert(_ == t"ezs42")
+      . assert(_ == "ezs42")
 
       test(m"New York hashes to dr5regw"):
         newYork.geohash(7)
-      . assert(_ == t"dr5regw")
+      . assert(_ == "dr5regw")
 
       test(m"a shorter geohash is a prefix of a longer one"):
         (aalborg.geohash(4), aalborg.geohash(9))
@@ -404,90 +404,90 @@ object Tests extends Suite("geo", m"Geodesy tests"):
 
     suite(m"Geo URI decoding"):
       test(m"decode a latitude and longitude"):
-        t"geo:13.4125,103.8667".as[Geolocation]
+        "geo:13.4125,103.8667".as[Geolocation]
       . assert(_ == Geolocation(Location(13.4125.deg, 103.8667.deg)))
 
       test(m"decode negative coordinates"):
-        t"geo:-33.8688,151.2093".as[Geolocation].location.latitude
+        "geo:-33.8688,151.2093".as[Geolocation].location.latitude
       . assert(nearDegrees(_, -33.8688))
 
       test(m"decode integer coordinates"):
-        t"geo:48,16".as[Geolocation]
+        "geo:48,16".as[Geolocation]
       . assert(_ == Geolocation(Location(48.0.deg, 16.0.deg)))
 
       test(m"decode an altitude"):
-        t"geo:48.2010,16.3695,183".as[Geolocation].altitude
+        "geo:48.2010,16.3695,183".as[Geolocation].altitude
       . assert(_ == 183.0)
 
       test(m"a URI without an altitude has none"):
-        t"geo:48.2010,16.3695".as[Geolocation].altitude
+        "geo:48.2010,16.3695".as[Geolocation].altitude
       . assert(_ == Unset)
 
       test(m"decode an uncertainty"):
-        t"geo:48.2010,16.3695,183;u=35".as[Geolocation].uncertainty
+        "geo:48.2010,16.3695,183;u=35".as[Geolocation].uncertainty
       . assert(_ == 35.0)
 
       test(m"decode a coordinate reference system"):
-        t"geo:48.2010,16.3695,183;crs=wgs84;u=35".as[Geolocation]
+        "geo:48.2010,16.3695,183;crs=wgs84;u=35".as[Geolocation]
       . assert: geolocation =>
-          geolocation.crs == t"wgs84" && geolocation.uncertainty == 35.0
+          geolocation.crs == "wgs84" && geolocation.uncertainty == 35.0
 
       test(m"further parameters are kept"):
-        t"geo:48.2010,16.3695,183;u=35;name=Vienna".as[Geolocation].parameters
-      . assert(_ == Map(t"name" -> t"Vienna"))
+        "geo:48.2010,16.3695,183;u=35;name=Vienna".as[Geolocation].parameters
+      . assert(_ == Map("name" -> "Vienna"))
 
       // RFC 5870: `geo-uri = "geo:" coordinates p` with the altitude optional in `coordinates`
       test(m"parameters may follow coordinates without an altitude"):
-        t"geo:48.2010,16.3695;u=35".as[Geolocation].uncertainty
+        "geo:48.2010,16.3695;u=35".as[Geolocation].uncertainty
       . assert(_ == 35.0)
 
     suite(m"Geo URI errors"):
       import Geolocation.Error.Reason
 
       test(m"a different scheme is rejected"):
-        capture[Geolocation.Error](t"http://example.com/".as[Geolocation]).reason
+        capture[Geolocation.Error]("http://example.com/".as[Geolocation]).reason
       . assert(_ == Reason.BadScheme)
 
       test(m"a geo URI needs coordinates"):
-        capture[Geolocation.Error](t"geo:here".as[Geolocation]).reason
+        capture[Geolocation.Error]("geo:here".as[Geolocation]).reason
       . assert(_ == Reason.ExpectedCoordinates)
 
       test(m"junk after the longitude is rejected"):
-        capture[Geolocation.Error](t"geo:1,2x".as[Geolocation]).reason
+        capture[Geolocation.Error]("geo:1,2x".as[Geolocation]).reason
       . assert(_ == Reason.UnexpectedSuffix)
 
       test(m"a non-numeric altitude is rejected"):
-        capture[Geolocation.Error](t"geo:1,2,high".as[Geolocation]).reason
+        capture[Geolocation.Error]("geo:1,2,high".as[Geolocation]).reason
       . assert(_ == Reason.UnexpectedSuffix)
 
       test(m"junk after the altitude is rejected"):
-        capture[Geolocation.Error](t"geo:1,2,3x".as[Geolocation]).reason
+        capture[Geolocation.Error]("geo:1,2,3x".as[Geolocation]).reason
       . assert(_ == Reason.ExpectedSemicolon)
 
       test(m"a parameter without a value is rejected"):
-        capture[Geolocation.Error](t"geo:1,2,3;u".as[Geolocation]).reason
+        capture[Geolocation.Error]("geo:1,2,3;u".as[Geolocation]).reason
       . assert(_ == Reason.MissingEquals)
 
       test(m"a parameter with two equals signs is rejected"):
-        capture[Geolocation.Error](t"geo:1,2,3;u=1=2".as[Geolocation]).reason
+        capture[Geolocation.Error]("geo:1,2,3;u=1=2".as[Geolocation]).reason
       . assert(_ == Reason.MultipleEquals)
 
       test(m"a non-numeric uncertainty is rejected"):
-        capture[Geolocation.Error](t"geo:1,2,3;u=far".as[Geolocation]).reason
+        capture[Geolocation.Error]("geo:1,2,3;u=far".as[Geolocation]).reason
       . assert(_ == Reason.BadUncertainty)
 
     suite(m"Geo URI encoding"):
       test(m"encode a location alone"):
         Geolocation(Location(51.5.deg, 0.25.deg)).encode
-      . assert(_ == t"geo:51.500000,0.250000")
+      . assert(_ == "geo:51.500000,0.250000")
 
       test(m"encode a location with altitude"):
         Geolocation(Location(51.5.deg, 0.25.deg), 12.5).encode
-      . assert(_ == t"geo:51.500000,0.250000,12.500000")
+      . assert(_ == "geo:51.500000,0.250000,12.500000")
 
       test(m"encode a location with altitude and uncertainty"):
         Geolocation(Location(51.5.deg, 0.25.deg), 12.5, uncertainty = 3.0).encode
-      . assert(_ == t"geo:51.500000,0.250000,12.500000;u=3.000000")
+      . assert(_ == "geo:51.500000,0.250000,12.500000;u=3.000000")
 
       test(m"an encoded geolocation decodes to the same values"):
         val geolocation = Geolocation(sydney, 58.0, uncertainty = 10.0)
@@ -499,5 +499,5 @@ object Tests extends Suite("geo", m"Geodesy tests"):
           && decoded.uncertainty == 10.0
 
       test(m"an encoded geolocation keeps its CRS"):
-        Geolocation(sydney, 58.0, crs = t"wgs84").encode.as[Geolocation].crs
-      . assert(_ == t"wgs84")
+        Geolocation(sydney, 58.0, crs = "wgs84").encode.as[Geolocation].crs
+      . assert(_ == "wgs84")

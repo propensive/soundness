@@ -102,7 +102,7 @@ object TarBuilder:
           // write through as they are inserted, headers backpatched; the
           // target still appears atomically, or not at all.
           val filename = value.generic
-          val target = jnf.Path.of(filename.s).nn
+          val target = jnf.Path.of(filename).nn
 
           if !createFlags.has(CreateFlag.Replace) && jnf.Files.exists(target)
           then abort(Tar.Error(Tar.Error.Reason.AlreadyExists))
@@ -112,7 +112,7 @@ object TarBuilder:
               Option(target.toAbsolutePath.nn.getParent).foreach(jnf.Files.createDirectories(_))
 
             val temporary =
-              target.resolveSibling(t".${filename.s.split('/').nn.last.nn}.part".s).nn
+              target.resolveSibling(t".${Primitive.split(filename, "/").last}.part").nn
 
             rescind(jnf.Files.deleteIfExists(temporary)):
               val out = ji.RandomAccessFile(temporary.toFile, "rw")
@@ -133,7 +133,7 @@ object TarBuilder:
               outcome
           catch
             case error: ji.IOException =>
-              abort(Tar.Error(Tar.Error.Reason.CannotWrite(error.getMessage.nn.tt)))
+              abort(Tar.Error(Tar.Error.Reason.CannotWrite(error.getMessage.nn)))
 
   // Serialize to a hidden temporary sibling, then move atomically onto the target.
   private def commit
@@ -141,7 +141,7 @@ object TarBuilder:
     ( using Tactic[Tar.Error] )
   :   Unit =
 
-    val target = jnf.Path.of(filename.s).nn
+    val target = jnf.Path.of(filename).nn
 
     if !flags.has(CreateFlag.Replace) && jnf.Files.exists(target)
     then abort(Tar.Error(Tar.Error.Reason.AlreadyExists))
@@ -150,7 +150,7 @@ object TarBuilder:
       if flags.has(CreateFlag.Parents) then
         Option(target.toAbsolutePath.nn.getParent).foreach(jnf.Files.createDirectories(_))
 
-      val temporary = target.resolveSibling(t".${filename.s.split('/').nn.last.nn}.part".s).nn
+      val temporary = target.resolveSibling(t".${Primitive.split(filename, "/").last}.part").nn
 
       // Not `rescind`: the stream is consumed here, and separation checking forbids consuming a
       // parameter inside the by-name block `rescind` would take.
@@ -172,7 +172,7 @@ object TarBuilder:
         throw throwable
     catch
       case error: ji.IOException =>
-        abort(Tar.Error(Tar.Error.Reason.CannotWrite(error.getMessage.nn.tt)))
+        abort(Tar.Error(Tar.Error.Reason.CannotWrite(error.getMessage.nn)))
 
 // The authoring handle provided by `path.create[Tar](flags*)`. TAR permits duplicate names
 // (later entries supersede on extraction), so nothing is checked at insert.
@@ -276,7 +276,7 @@ extends caps.ExclusiveCapability:
   private def write(out: ji.RandomAccessFile, chunk: Data): Unit =
     try out.write(Array.unsafeJvm(chunk))
     catch case error: ji.IOException =>
-      abort(Tar.Error(Tar.Error.Reason.CannotWrite(error.getMessage.nn.tt)))
+      abort(Tar.Error(Tar.Error.Reason.CannotWrite(error.getMessage.nn)))
 
   // The two terminating zero blocks, in streaming mode.
   private[bitumen] def finish(): Unit = sink.let: out =>

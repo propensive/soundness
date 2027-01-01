@@ -57,25 +57,25 @@ object EmbeddingTests extends Suite("xml-embedding", m"Xylophone embedding tests
     test(m"every play is embedded, in order"):
       plays.map(_.title)
 
-    . assert(_ == List(t"Hamlet", t"Othello", t"Tempest"))
+    . assert(_ == List("Hamlet", "Othello", "Tempest"))
 
     test(m"a case class is made from the parts which are its fields"):
-      plays.seek(_.title == t"Othello")
+      plays.seek(_.title == "Othello")
 
-    . assert(_ == Play(t"Othello", 5, t"tragedy", List(Role(t"Iago", 1088, false)), 1604.0, Unset))
+    . assert(_ == Play("Othello", 5, "tragedy", List(Role("Iago", 1088, false)), 1604.0, Unset))
 
     test(m"a field which is a list is every part of its name"):
-      plays.seek(_.title == t"Hamlet").let(_.role.map(_.name))
+      plays.seek(_.title == "Hamlet").let(_.role.map(_.name))
 
-    . assert(_ == List(t"Hamlet", t"Ophelia"))
+    . assert(_ == List("Hamlet", "Ophelia"))
 
     test(m"a part which is in the document is the value of an optional field"):
-      plays.seek(_.title == t"Hamlet").let(_.source)
+      plays.seek(_.title == "Hamlet").let(_.source)
 
-    . assert(_ == t"Saxo Grammaticus")
+    . assert(_ == "Saxo Grammaticus")
 
     test(m"a list which the document does not have is empty"):
-      plays.seek(_.title == t"Tempest").let(_.role.nil)
+      plays.seek(_.title == "Tempest").let(_.role.nil)
 
     . assert(_ == true)
 

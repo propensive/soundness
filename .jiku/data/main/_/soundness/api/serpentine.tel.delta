@@ -1,0 +1,79 @@
+jiku 2 release
+
+@ 0 1 0 0815b4f4e433ff7e0553305b6d540cec
++     "/home/work".as[Path on Linux].encode              // "/home/work"
+
+@ 0 1 0 1606fd9730a7599f163b03f6f4cea53a
++       is `Path("/", "work", "home")`. Its type members say what is known about it: the
+
+@ 0 3 0 14727dc39a2ca45218aaa2ab6f9f6911
++       linux.name                         // "capulet"
++       linux.encode                       // "/verona/capulet"
++       "/home/work/".as[Path on Linux]   // % / "home" / "work"
+
+@ 0 1 0 1f955b49403cbe55005f80413066151b
++         case root /: "home" /: rest => rest   // "work"
+
+@ 0 1 0 130e0b7f6212ef8615203ef8b361e482
++       An object extending `Path("/")` with an empty `Topic`, whose `Limit` is its own type.
+
+@ 0 1 0 0633d27dd7c282ae194663f196eb50d7
++       `Path("/", "capulet", "verona")` is the case-class constructor, the root text then the
+
+@ 0 1 0 179589beb967c3d208bcebdb3af0cbf8
++       Path("/", "capulet", "verona") == % / "verona" / "capulet"
+
+@ 0 1 0 0279424cbd771cc30b7114028f09fb1b
++       `(% / "verona" / "capulet").inspect` is `"/verona/capulet"`.
+
+@ 0 1 0 13db34982658c5cd18dfa07704806b28
++         capture[Path.Error]("C:\\Windows".as[Path on Linux]).reason   // Path.Error.Reason.InvalidRoot
+
+@ 0 1 0 08f4a8597759fd0509d852d610c98411
++         `Path.Error(_.InvalidRoot, "C:")`: the reason is a function of the `Reason` companion,
+
+@ 0 1 0 02de9d8a521b69f11ccd7529e9f72ee2
++       `(% / "home" / "work").descent` is `"work"`, `"home"`; `encode` reverses them. A path
+
+@ 6 1 0 0577569b3b6fcb420092ea11ad7a7b15
++       val dir: Text = "work"
+
+@ 0 2 0 1b051309d61cbd420b0695a8b0bd3966
++       base.resolve("../more")    // % / "home" / "more"
++       base.resolve("/etc")       // % / "etc"
+
+@ 0 2 0 01218734c443e5d2081ef60b1f4f9e04
++       relative.encode                              // "../../verona"
++       "../verona/capulet".as[Relative on Linux]   // ? / ^ / "verona" / "capulet"
+
+@ 0 1 0 18e53187e5d4953919794019d3d86e3d
++       `Relative(1, List("verona"))` is the case-class constructor, and equals `? / ^ / "verona"`.
+
+@ 0 1 0 1a1e39722e09816c03bf2f759f0eb327
++     `Classpath` (`Root("")`), `JsonPointer` and galilei's `Drive` (`Root(t"C:\")`) do. Two
+
+@ 0 1 0 0ca6af8d139f097a1de91963129f4af0
++     object Archive extends Root("/")
+
+@ 0 2 0 1b10642bf11ba0e916f316d544b9825c
++       summon[Linux is Filesystem].separator     // "/"
++       summon[Windows is Filesystem].separator   // "\\"
+
+@ 0 1 0 095247fc632352960956554e3cded602
++       summon[%.type is Radical on Linux].encode(%)   // "/"
+
+@ 0 2 0 16d6d3a4f0d3fa5f1ebf397ae3260a4b
++       eradicable.length("/home")    // 1
++       eradicable.decode("/home")    // %
+
+@ 6 1 0 0e65006ea68317f81690589e9248ac9e
++       val dir: Text = "work"
+
+@ 0 1 0 17ac0523a3834e9d0e5e499ed6cbeaa2
++       ((% / "tmp").on[Linux] / id).encode   // "/tmp/…", the UUID as a name
+
+@ 0 1 0 16254fa2bcff972814d6ce3f9e8d5648
+
+@ 0 2 0 1ff1300b9ce82d280d1d51e29ebe9cc9
++       Case.Preserving.equal("README", "readme")   // true
++       Case.Upper("readme")                         // "README"

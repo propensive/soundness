@@ -83,7 +83,7 @@ private[bitumen] object TarFilesystem:
         if jnf.Files.exists(path.javaPath, jnf.LinkOption.NOFOLLOW_LINKS) then
           jnf.Files.delete(path.javaPath)
 
-        jnf.Files.createSymbolicLink(path.javaPath, jnf.Path.of(s.target.s))
+        jnf.Files.createSymbolicLink(path.javaPath, jnf.Path.of(s.target))
 
       case l: Tar.Entry.Link =>
         val path = absolutize(root, l.path)
@@ -108,7 +108,7 @@ private[bitumen] object TarFilesystem:
     ( using Tactic[Tar.Error] )
   :   Path on plane =
 
-    decodeAbsolute(root.encode.s+"/"+ref.show.s, root)
+    decodeAbsolute(root.encode+"/"+ref.show, root)
 
   private def decodeAbsolute[plane <: Platform: Filesystem]
     ( text: String, base: Path on plane )
@@ -116,10 +116,10 @@ private[bitumen] object TarFilesystem:
   :   Path on plane =
 
     import errorDiagnostics.emptyDiagnostics
-    val rel = relativeFromPath(base.encode.s, text)
+    val rel = relativeFromPath(base.encode, text)
 
     mitigate:
-      case Path.Error(_, _) => Tar.Error(Tar.Error.Reason.BadName(text.tt))
+      case Path.Error(_, _) => Tar.Error(Tar.Error.Reason.BadName(text))
 
     . protect(base + rel)
 
@@ -128,10 +128,12 @@ private[bitumen] object TarFilesystem:
   :   Relative on Posix =
 
     import errorDiagnostics.emptyDiagnostics
-    val prefix = if rootText.endsWith("/") then rootText else rootText+"/"
+    val prefix = if Primitive.endsWith(rootText, "/") then rootText else rootText+"/"
 
     val relText: Text =
-      if fullText.startsWith(prefix) then fullText.substring(prefix.length).nn.tt else fullText.tt
+      if Primitive.startsWith(fullText, prefix)
+      then Primitive.substring(fullText, Primitive.length(prefix))
+      else fullText
 
     mitigate:
       case Path.Error(_, _) => Tar.Error(Tar.Error.Reason.BadName(relText))

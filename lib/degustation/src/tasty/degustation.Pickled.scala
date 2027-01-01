@@ -61,7 +61,7 @@ object Pickled:
       case TypeParams(count) => count.tt
 
   // A name from the name table, structured as the compiler's `NameKinds` structure it.
-  private val Dollar: Text = "$".tt
+  private val Dollar: Text = "$"
 
   enum Name derives Discernible:
     case Simple(value: Text)
@@ -79,7 +79,7 @@ object Pickled:
     // The name as the compiler's `fullName` spells it: `text`, except that a constructor's default
     // getter keeps `<init>` unmangled there (`<init>$default$1`).
     def spelled: Text = this match
-      case DefaultGetter(method, index) if method.text == t"<init>" =>
+      case DefaultGetter(method, index) if method.text == "<init>" =>
         t"<init>$Dollar${"default"}$Dollar${index + 1}"
 
       case Signed(original, _, _, _) => original.spelled
@@ -94,7 +94,7 @@ object Pickled:
     // spelling `degustation`'s member keys use — or `Unset` for an unsigned name.
     def signature: Optional[Text] = this match
       case Signed(_, _, result, params) =>
-        val parameters = params.map(_.text).join(t",")
+        val parameters = params.map(_.text).join(",")
         t"($parameters)$result"
 
       case _ => Unset
@@ -117,7 +117,7 @@ object Pickled:
       // the compiler's `fullName` spells it `<init>$default$1` (see `Universe.index`).
       case DefaultGetter(method, index) =>
         val prefix =
-          if method.text == t"<init>" then t"${Dollar}lessinit${Dollar}greater" else method.text
+          if method.text == "<init>" then t"${Dollar}lessinit${Dollar}greater" else method.text
 
         t"$prefix${Dollar}default$Dollar${index + 1}"
 
@@ -143,7 +143,7 @@ object Pickled:
       case ExpandPrefix(prefix, selector) => ExpandPrefix(prefix, last(selector))
 
       case Unique(separator, number, original) =>
-        Unique(separator, number, original.let(_.mapLast(last)).or(Simple(last(t""))))
+        Unique(separator, number, original.let(_.mapLast(last)).or(Simple(last(""))))
 
       case DefaultGetter(method, index)       => DefaultGetter(method.mapLast(last), index)
       case SuperAccessor(underlying)          => SuperAccessor(underlying.mapLast(last))
@@ -170,19 +170,19 @@ object Pickled:
 
     // The fully-qualified class the constant's type is a reference to.
     def className: Text = this match
-      case UnitValue      => t"scala.Unit"
-      case FalseValue     => t"scala.Boolean"
-      case TrueValue      => t"scala.Boolean"
-      case NullValue      => t"scala.Null"
-      case ByteValue(_)   => t"scala.Byte"
-      case ShortValue(_)  => t"scala.Short"
-      case CharValue(_)   => t"scala.Char"
-      case IntValue(_)    => t"scala.Int"
-      case LongValue(_)   => t"scala.Long"
-      case FloatValue(_)  => t"scala.Float"
-      case DoubleValue(_) => t"scala.Double"
-      case StringValue(_) => t"java.lang.String"
-      case ClassValue(_)  => t"java.lang.Class"
+      case UnitValue      => "scala.Unit"
+      case FalseValue     => "scala.Boolean"
+      case TrueValue      => "scala.Boolean"
+      case NullValue      => "scala.Null"
+      case ByteValue(_)   => "scala.Byte"
+      case ShortValue(_)  => "scala.Short"
+      case CharValue(_)   => "scala.Char"
+      case IntValue(_)    => "scala.Int"
+      case LongValue(_)   => "scala.Long"
+      case FloatValue(_)  => "scala.Float"
+      case DoubleValue(_) => "scala.Double"
+      case StringValue(_) => "java.lang.String"
+      case ClassValue(_)  => "java.lang.Class"
 
   enum Variance derives Discernible:
     case Invariant, Covariant, Contravariant

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0ccc988ea1dc341712c6397f195fc5fc
++       val scene = Http.Response(Http.Ok, contentType = "text/markdown")("*Exit*")
+
+@ 0 1 0 086d36ae3f3b9ea616e10d7d3ba6b616
++       val scene = Http.Response(Http.Ok, contentType = media"text/markdown")("*Exit*")

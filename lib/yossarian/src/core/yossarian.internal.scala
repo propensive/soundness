@@ -51,7 +51,7 @@ object internal:
         scala.Array.fill[Grapheme](width*height)(Grapheme(" "))
 
       val styles: scala.Array[styling]^ = scala.Array.fill[styling](width*height)(blank)
-      val links: scala.Array[Text]^ = scala.Array.fill[Text](width*height)(t"")
+      val links: scala.Array[Text]^ = scala.Array.fill[Text](width*height)("")
       new Screen(width, blank, styles, graphemes, links)
 
     // The terminal-emulator buffer: cells are `yossarian.Style` blanked to the
@@ -116,8 +116,8 @@ object internal:
         var x = 0
 
         while x < columns do
-          val s = graphemeBuffer(y*columns + x).text.s
-          if s.nonEmpty then sb.append(s.tt)
+          val s = graphemeBuffer(y*columns + x).text
+          if !Primitive.isEmpty(s) then sb.append(s)
           x += 1
 
         if y < rows - 1 then sb.append('\n')
@@ -163,7 +163,7 @@ object internal:
       while i < offset do
         styleBuffer(fillStart + i) = blank
         graphemeBuffer(fillStart + i) = Grapheme(" ")
-        linkBuffer(fillStart + i) = t""
+        linkBuffer(fillStart + i) = ""
         i += 1
 
     update def set(x: Ordinal, y: Ordinal, grapheme: Grapheme, style: styling, link: Text)
@@ -222,19 +222,19 @@ object internal:
 
     given inspectable: Style is Inspectable = style =>
       Map
-        ( t"Bo" -> Bit.Bold(style),
-          t"F"  -> Bit.Faint(style),
-          t"I"  -> Bit.Italic(style),
-          t"S"  -> Bit.Strike(style),
-          t"Bl" -> Bit.Blink(style),
-          t"U"  -> Bit.Underline(style),
-          t"C"  -> Bit.Conceal(style),
-          t"R"  -> Bit.Reverse(style),
-          t"DF" -> Bit.DefaultForeground(style),
-          t"DB" -> Bit.DefaultBackground(style) )
+        ( "Bo" -> Bit.Bold(style),
+          "F"  -> Bit.Faint(style),
+          "I"  -> Bit.Italic(style),
+          "S"  -> Bit.Strike(style),
+          "Bl" -> Bit.Blink(style),
+          "U"  -> Bit.Underline(style),
+          "C"  -> Bit.Conceal(style),
+          "R"  -> Bit.Reverse(style),
+          "DF" -> Bit.DefaultForeground(style),
+          "DB" -> Bit.DefaultBackground(style) )
 
       .   remap: (key, value) => if value then key else t"!$key"
-      .   join(t"[", t" ", t" ${Foreground(style).inspect} ${Background(style).inspect}]")
+      .   join("[", " ", t" ${Foreground(style).inspect} ${Background(style).inspect}]")
 
     enum Bit:
       case Bold, Faint, Italic, Strike, Blink, Underline, Conceal, Reverse

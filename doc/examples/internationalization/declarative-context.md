@@ -11,8 +11,8 @@ alternative In French
   code
       import languages.{en, fr}
 
-      val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
-      val parting: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
+      val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
+      val parting: Polyglot[Text, en & fr] = en("Farewell") | fr("Adieu")
 
       def scene(using Locale[en & fr]): Text = t"${greeting()}… ${parting()}"
 
@@ -24,8 +24,8 @@ alternative In English
   code
       import languages.{en, fr}
 
-      val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
-      val parting: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
+      val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
+      val parting: Polyglot[Text, en & fr] = en("Farewell") | fr("Adieu")
 
       def scene(using Locale[en & fr]): Text = t"${greeting()}… ${parting()}"
 

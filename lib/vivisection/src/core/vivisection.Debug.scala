@@ -78,35 +78,44 @@ object Debug:
   // classes of one from those of another.
   def enclosure(source: Text): Optional[Text] =
     def name(line: String): Text =
-      val rest = line.substring(8).nn.trim.nn
-      val end = rest.indexWhere { char => char == ':' || char == '{' || char == ';' || char == ' ' }
-      (if end < 0 then rest else rest.substring(0, end).nn).tt
+      val rest = Primitive.trim(Primitive.substring(line, 8))
+
+      val end =
+        rest.stdlib.indexWhere: char => char == ':' || char == '{' || char == ';' || char == ' '
+
+      (if end < 0 then rest else Primitive.substring(rest, 0, end))
 
     def recur(lines: List[Text], comment: Boolean, found: List[Text]): List[Text] = lines match
       case Nil =>
         found
 
       case head :: tail =>
-        val line = head.s.trim.nn
+        val line = Primitive.trim(head)
 
-        if comment then recur(tail, !line.contains("*/"), found)
-        else if line.isEmpty || line.startsWith("//") then recur(tail, false, found)
-        else if line.startsWith("/*") then recur(tail, !line.contains("*/"), found)
-        else if line.startsWith("package ") && !line.startsWith("package object ")
+        if comment then recur(tail, !Primitive.contains(line, "*/"), found)
+        else if Primitive.isEmpty(line) || Primitive.startsWith(line, "//")
+        then recur(tail, false, found)
+        else if Primitive.startsWith(line, "/*")
+        then recur(tail, !Primitive.contains(line, "*/"), found)
+        else if Primitive.startsWith(line, "package ") &&
+          !Primitive.startsWith(line, "package object ")
         then recur(tail, false, name(line) :: found)
         else found
 
-    recur(source.cut(t"\n"), false, Nil) match
+    recur(source.cut("\n"), false, Nil) match
       case Nil   => Unset
-      case found => found.reverse.join(t".")
+      case found => found.reverse.join(".")
 
   // Whether a class of this JNI signature (`Llear/Cordelia$;`) is in the package `enclosure`,
   // or in a package within it: a file may open further packages after its first clauses.
   def encloses(enclosure: Text, signature: Text): Boolean =
-    val body = signature.s.substring(1, signature.s.length - 1).nn
-    val slash = body.lastIndexOf('/')
-    val owner = if slash < 0 then "" else body.substring(0, slash).nn.replace('/', '.').nn
-    owner == enclosure.s || owner.startsWith(enclosure.s + ".")
+    val body = Primitive.substring(signature, 1, Primitive.length(signature) - 1)
+    val slash = Primitive.lastIndexOf(body, '/')
+
+    val owner =
+      if slash < 0 then "" else Primitive.replace(Primitive.substring(body, 0, slash), '/', '.')
+
+    owner == enclosure || Primitive.startsWith(owner, enclosure + ".")
 
   // A breakpoint handler: run on the dispatcher task when a hit is claimed, with a `Halt` lent for
   // the duration of the stop. The halt carries the tactic the dispatcher supplied, so the handler
@@ -237,7 +246,7 @@ extends caps.ExclusiveCapability:
   private def logical(location: Jdwp.Location)(using Tactic[Debugger.Error])
   :   ((Text, Int), Optional[(Text, Int)]) =
 
-    val source = safely(connection.sourceFile(location.cls)).or(t"")
+    val source = safely(connection.sourceFile(location.cls)).or("")
 
     val line = safely(connection.lineTable(location.cls, location.method)) match
       case table: Jdwp.LineTable =>
@@ -420,7 +429,7 @@ extends caps.ExclusiveCapability:
       else capabilities().canWatchFieldModification
 
     if !capable then Unset else
-      val signature = t"L${className.s.replace('.', '/').nn};"
+      val signature = t"L${Primitive.replace(className, '.', '/')};"
 
       connection.classesBySignature(signature).head match
         case info: Jdwp.ClassInfo =>
@@ -492,7 +501,7 @@ extends caps.ExclusiveCapability:
 
     connection.registerPrepare(prepare)(prepareHandler)
 
-    val signature = t"L${className.s.replace('.', '/').nn};"
+    val signature = t"L${Primitive.replace(className, '.', '/')};"
 
     connection.classesBySignature(signature).each: info => entries(info.tag, info.cls).each(bind(_))
 
@@ -563,12 +572,12 @@ extends caps.ExclusiveCapability:
       if capabilities().canUseSourceNameFilters
       then List(Jdwp.Modifier.SourceNameMatch(source))
       else List
-        ( Jdwp.Modifier.ClassExclude(t"java.*"),
-          Jdwp.Modifier.ClassExclude(t"javax.*"),
-          Jdwp.Modifier.ClassExclude(t"jdk.*"),
-          Jdwp.Modifier.ClassExclude(t"sun.*"),
-          Jdwp.Modifier.ClassExclude(t"com.sun.*"),
-          Jdwp.Modifier.ClassExclude(t"scala.*") )
+        ( Jdwp.Modifier.ClassExclude("java.*"),
+          Jdwp.Modifier.ClassExclude("javax.*"),
+          Jdwp.Modifier.ClassExclude("jdk.*"),
+          Jdwp.Modifier.ClassExclude("sun.*"),
+          Jdwp.Modifier.ClassExclude("com.sun.*"),
+          Jdwp.Modifier.ClassExclude("scala.*") )
 
     val policy = Jdwp.SuspendPolicy.EventThread
     val prepare = connection.eventRequestSet(Jdwp.EventKind.ClassPrepare, policy, modifiers)
@@ -613,8 +622,10 @@ extends caps.ExclusiveCapability:
   def locate(source: Text, line: Ordinal, within: Optional[Text])(using Tactic[Debugger.Error])
   :   List[Jdwp.Location] =
 
-    val base: Text = source.offsetOf(t".").lay(source)(source.before(_))
-    val (likely, rest) = connection.allClasses().partition(_.signature.contains(base))
+    val base: Text = source.offsetOf(".").lay(source)(source.before(_))
+
+    val (likely, rest) =
+      connection.allClasses().partition: value => Primitive.contains(value.signature, base)
 
     def resolve(info: Jdwp.ClassInfo): List[Jdwp.Location] =
       locateIn(info.tag, info.cls, source, line, within)
@@ -624,11 +635,11 @@ extends caps.ExclusiveCapability:
     // subject of a source breakpoint under a name which doesn't match its file. A platform class
     // whose name does match the file is still found by the fast pass above.
     def sweepable(info: Jdwp.ClassInfo): Boolean =
-      val signature = info.signature.s
+      val signature = info.signature
 
-      !signature.startsWith("[") && !signature.startsWith("Ljava/") &&
-        !signature.startsWith("Ljavax/") && !signature.startsWith("Ljdk/") &&
-        !signature.startsWith("Lsun/") && !signature.startsWith("Lcom/sun/")
+      !Primitive.startsWith(signature, "[") && !Primitive.startsWith(signature, "Ljava/") &&
+        !Primitive.startsWith(signature, "Ljavax/") && !Primitive.startsWith(signature, "Ljdk/") &&
+        !Primitive.startsWith(signature, "Lsun/") && !Primitive.startsWith(signature, "Lcom/sun/")
 
     val found = likely.flatMap(resolve(_))
     if found.nil then rest.filter(sweepable).flatMap(resolve(_)) else found

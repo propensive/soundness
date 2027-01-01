@@ -48,8 +48,8 @@ style give the same result:
 ```scala
 case class Person(name: Text, age: Int)
 
-val hamlet = t"{name: Hamlet, age: 30}".read[Yaml].as[Person]
-val horatio = t"name: Horatio\nage: 32".read[Person in Yaml]
+val hamlet = "{name: Hamlet, age: 30}".read[Yaml].as[Person]
+val horatio = "name: Horatio\nage: 32".read[Person in Yaml]
 ```
 
 ```scala fuel
@@ -66,14 +66,14 @@ and the error says why:
 run
 errors show
 ##
-t"name: Ophelia".read[Person in Yaml]
+"name: Ophelia".read[Person in Yaml]
 ```
 
 ```scala fuel
 run
 errors show
 ##
-t"{name: Yorick, age: unknown}".read[Person in Yaml]
+"{name: Yorick, age: unknown}".read[Person in Yaml]
 ```
 
 A stream of several documents, separated by `---`, reads as a list:
@@ -81,7 +81,7 @@ A stream of several documents, separated by `---`, reads as a list:
 ```scala fuel
 run
 ##
-Out.println(t"---\n1\n---\n2\n---\n3".read[List[Yaml]].map(_.as[Int]).inspect)
+Out.println("---\n1\n---\n2\n---\n3".read[List[Yaml]].map(_.as[Int]).inspect)
 ```
 
 A source need not be text held in memory. The parser reads straight from a
@@ -101,7 +101,7 @@ import formatting.blockYamlFormatting
 ```scala fuel
 run
 ##
-Out.println(Person(t"Hamlet", 30).in[Yaml].show)
+Out.println(Person("Hamlet", 30).in[Yaml].show)
 ```
 
 `in[Text over Yaml]` encodes a value straight to YAML text, in the `Yaml.Formatting` in scope,
@@ -129,11 +129,11 @@ row  present but rejected by the inner decoder  an error  `lenientYamlFaults` re
 ```scala
 case class Member(name: Text, age: Optional[Int])
 
-val fool = t"name: Fool\nage: null".read[Yaml].as[Member]
+val fool = "name: Fool\nage: null".read[Yaml].as[Member]
 
 val strict =
   import optionalityOptions.strictYamlNulls
-  capture[Yaml.Error](t"name: Fool\nage: null".read[Yaml].as[Member]).reason
+  capture[Yaml.Error]("name: Fool\nage: null".read[Yaml].as[Member]).reason
 ```
 
 ```scala fuel
@@ -163,7 +163,7 @@ A quoted scalar is always text, so `"42"` stays a string:
 run
 errors show
 ##
-t"""age: "42"""".read[Yaml].as[Map[Text, Int]]
+"""age: "42"""".read[Yaml].as[Map[Text, Int]]
 ```
 
 A block scalar carries its own handling of newlines. It has a style indicator, and an optional
@@ -182,9 +182,9 @@ row  `+`  keeps every trailing newline
 ```scala fuel
 run
 ##
-Out.println(t"text: |\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
-Out.println(t"text: >\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
-Out.println(t"text: |-\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
+Out.println("text: |\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
+Out.println("text: >\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
+Out.println("text: |-\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
 ```
 
 Comments are ignored wherever they may appear, whether after a scalar or on a line of their
@@ -209,9 +209,9 @@ row  `!!null`  a null
 ```scala fuel
 run
 ##
-Out.println(t"!!str 42".read[Yaml].as[Text])
-Out.println(t"!!int \"42\"".read[Yaml].as[Int].show)
-Out.println(t"!!float 7".read[Yaml].as[Double].inspect)
+Out.println("!!str 42".read[Yaml].as[Text])
+Out.println("!!int \"42\"".read[Yaml].as[Int].show)
+Out.println("!!float 7".read[Yaml].as[Double].inspect)
 ```
 
 ### Anchors and aliases
@@ -227,8 +227,8 @@ case class Inner(n: Int)
 ```scala fuel
 run
 ##
-Out.println(t"a: &x 1\nb: *x".read[Yaml].as[Map[Text, Int]].inspect)
-Out.println(t"defaults: &d\n  n: 7\nuse: *d".read[Yaml].as[Map[Text, Inner]].inspect)
+Out.println("a: &x 1\nb: *x".read[Yaml].as[Map[Text, Int]].inspect)
+Out.println("defaults: &d\n  n: 7\nuse: *d".read[Yaml].as[Map[Text, Inner]].inspect)
 ```
 
 This is what makes YAML configuration files terse, and what makes a naive parser get them
@@ -241,7 +241,7 @@ substituted into it. The same literal takes a document apart in a pattern, as
 [`j"…"`](json.md#matching-json) does:
 
 ```scala
-val name = t"Hamlet"
+val name = "Hamlet"
 
 val person = y"""
   name: $name
@@ -263,7 +263,7 @@ document. Assigning `Unset` removes a field:
 ```scala
 import dynamicAccess.dynamicYaml
 
-val doc = t"{name: Hamlet, age: 30}".read[Yaml]
+val doc = "{name: Hamlet, age: 30}".read[Yaml]
 ```
 
 ```scala fuel
@@ -294,8 +294,8 @@ failure can point into the source file. That is the difference between "field mi
 ```scala
 import parsing.trackPositions
 
-val tracked = t"{a: 1, b: 2}".read[Yaml]
-val position = tracked.locate(YamlPath()(t"a"))
+val tracked = "{a: 1, b: 2}".read[Yaml]
+val position = tracked.locate(YamlPath()("a"))
 ```
 
 Under a strategy which [accumulates failures](errors.md#accumulating-failures), decoding

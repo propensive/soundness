@@ -1,0 +1,222 @@
+jiku 2 release
+
+@ 0 1 0 1365544696e0382616d99992ebd6c6d1
++     val source = "object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
+
+@ 0 1 0 10b113be7e4c898e0a17cdce1b75f4f5
++       val process = compiler(classpath)(Map("hello.scala" -> source), out)
+
+@ 0 2 0 17bd2d7e2835cef9138dcf6eebea68b6
++           List(jarOptions.name("app.jar")),
++           List(EntryPoint(Fqcn("Main"))) )
+
+@ 0 1 0 194678915c6896d1178d0f43e2922dad
++         val process = Javac(Nil)(classpath)(Map("Hello.java" -> "class Hello {}"), out)
+
+@ 0 1 0 01ffb0e476b78c0a1090683d8b731f9c
++           val process = Scalac[3.8](Nil)(classpath)(Map("bad.scala" -> "class Bad:\n  def x: Int = \"nope\"\n"), out)
+
+@ 0 1 0 0d71d5e30a1ff6690e5b4cb98678329d
++             case Compiler.Result.Success      => "compiled"
+
+@ 0 1 0 10fc6d011bc04f991cff4889126b4d82
++           val process = Scalac[3.8](Nil)(classpath)(Map("a.scala" -> "class A"), out)
+
+@ 0 1 0 0dca64f4ef4317571acd6fa519039a70
++     `Artifact.source("scala")` is the same node as `ProgrammingLanguage.Scala`.
+
+@ 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
++     toolchain.path(ProgrammingLanguage.Scala, Artifact.Jar).map(_.tool.name)   // List("scalac", "jar")
+
+@ 0 1 0 01e83936a27cdc72155afe699cb38397
++       summon[Toolchain.Universe.Emission[Toolchain.Universe.Nir]].flags   // List("-Xplugin:/home/user/.cache/nscplugin_3-0.5.12.jar")
+
+@ 0 1 0 07d119d6763b6c61163a13ca4b207f92
++       built-in format of its kind and name, so `Artifact.ir("classfile")` reaches every edge
+
+@ 0 3 0 093f6be33be15ad103e4da4f41963bab
++       Artifact.ir("classfile") == Toolchain.Universe.Classfile                   // true
++       Artifact(Artifact.Kind.Application, "apk") == Apk                // true
++       Artifact.source("wasm") == Artifact.application("wasm")         // false: different kinds
+
+@ 0 1 0 0e2c6560c12aae01005b777deddb2633
++       `Artifact.source("proto")`, for a language no Soundness compiler knows but a registered
+
+@ 0 1 0 0eb4f4632a70887813ad83d11c50b8df
++       `Artifact.ir("descriptor")`, a universe with its own carrier. `Artifact.ir("classfile")`
+
+@ 0 2 0 17871248a6290c7701d501fddb50bbc1
++       `Artifact.application("bundle")`, a deliverable with its own host contract.
++       `Artifact.application("js-es")` is `anthology.Js(anthology.Js.Module.Es)`.
+
+@ 0 1 0 1da197e2b47ddf85135e4849c87502b8
++       val fromSource = Deliverable.Sources(Map("hello.scala" -> "object Main"), classpath)
+
+@ 0 1 0 030c599ba8c360131de08b1a3df07b19
++             toolchain.path(Toolchain.Universe.Classfile, Artifact.Jar).map(_.tool.name)   // List("jar")
+
+@ 0 1 0 09bee58fd0bdb2fc126a419e39741746
++             toolchain.path(Toolchain.Universe.Classfile, Dex).map(_.target.id)   // List("dex")
+
+@ 0 1 0 1fdb0c6cf3e3e5961a3bec3808227f9e
++             toolchain.path(Toolchain.Universe.Classfile, Apk).map(_.target.id)   // List("dex", "apk")
+
+@ 0 1 0 16005f14cd51f0dd063f4efa109edb98
++           Toolchain.Setting[Text](format => format == Artifact.Jar)(_ => "renamed.jar")
+
+@ 0 1 0 0ea40586311dbe7c064bd8199c8afac9
++       or more routes are equally short. A declared format (`Artifact.ir("classfile")`) routes
+
+@ 0 1 0 1459b5d0ca5ec0ad1f89ebaded0c728a
++       android.path(Toolchain.Universe.Classfile, Apk).map(_.tool.name)    // List("dex", "apk")
+
+@ 0 2 0 0138846a66c36db1039c8f32acaeb7f7
++             List(apkOptions.minApi(26), apkOptions.packageName("com.example.app")),
++             List(EntryPoint(Fqcn("com.example.MainActivity"))) )
+
+@ 0 1 0 0fd248cb658c1e3e18a229824bfe1a94
++         summon[Toolchain.Universe.Emission[Toolchain.Universe.Sjsir]].flags   // List("-scalajs")
+
+@ 0 1 0 18960e1aab2a5ca3040ac42567b2ae5a
++         Toolchain.Triple.Arm64MacOs.text                       // "arm64-apple-darwin"
+
+@ 0 2 0 102d2254b7af612315634342d58fed1e
++         val proto = Artifact.source("proto")
++         val descriptor = Artifact.ir("descriptor")
+
+@ 0 1 0 1af0cad87798cd9400e053801380cbdc
++       `EntryPoint(Fqcn("com.example.Main"))`. Entry points are passed to `Toolchain#produce`
+
+@ 0 1 0 10028864858006f40268069fd953fd67
++         val process = compiler(classpath)(Map("hello.scala" -> "object Main"), out)
+
+@ 0 1 0 1246eebebd3a8f520c3fcac65455e14e
++             compiler.commandLineArguments   // List("-new-syntax")
+
+@ 0 1 0 1a938c0521290933168283170d7c4555
++             compiler.commandLineArguments   // List("-new-syntax", "-experimental")
+
+@ 0 1 0 1a0c200d1fbf2c1811a38305dc88d004
++             forJs.commandLineArguments   // List("-new-syntax", "-experimental"); `-scalajs` is added by the emission
+
+@ 0 2 0 1b4d92ed72fbd80c10f92fe86b6b70ec
++         val color = Scalac.Option[Scalac.Versions]("-color", "never")
++         Scalac[3.8](List(color)).commandLineArguments   // List("-color", "never")
+
+@ 0 2 0 09aa0434ea66ec5e088155c6475e9ad4
++         val alpha = Map("alpha.scala" -> "class Alpha:\n  def x: Int = 42\n")
++         val beta = Map("beta.scala" -> "class Beta:\n  def alpha: Alpha = Alpha()\n")
+
+@ 0 1 0 19298100a9451d411fba2a48873684dd
++             val process = Map("alpha.scala" -> "class Alpha").compile()
+
+@ 0 3 0 0355596d369743f00b41c2ad5e5cd0af
++         val lear = "class Lear:\n  def daughters: Int = 3\n"
++         val fool = "object Fool:\n  def counts: Int = Lear().daughters\n"
++         val play: Map[Text, Optional[Text]] = Map("lear.scala" -> lear, "fool.scala" -> fool)
+
+@ 0 2 0 141bf38e32f7afb41c89534826a56659
++           interaction.typecheck("fool.scala", fool)   // Finished(Nil): `Lear` was found
++           interaction.parse("fool.scala", "object Fool:\n  def = 3\n")   // one notice
+
+@ 0 1 0 123839e576b32bfe057b6f4420be2ab6
++       val source = "object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
+
+@ 0 1 0 05e97918ca8c1c5b0f896aaec23b9635
++           ( Deliverable.Sources(Map("hello.scala" -> source), classpath),
+
+@ 0 2 0 1ec19ac0ac5459d61312a5e5acc4824e
++             List(jarOptions.name("whole.jar")),
++             List(EntryPoint(Fqcn("Main"))) )
+
+@ 0 1 0 03437e0cf88422f10be098241aedfd09
++       awaited `CompilerUnusable("scalac")`. The `Scalac` given is retargeted to the edge's
+
+@ 0 1 0 038ad3a8ffba26331c583a19314d3f7b
++       Map("a.scala" -> "class A").compile().complete()
+
+@ 0 1 0 17913ee37ad9a89c1c8d16321d01dcb4
++     among `scalacOptions`, and would be written as `Scalac.Option[Scalac.Versions]("-explain")`.
+
+@ 0 1 0 02f9f4713e77a39319bb6f93350a3dea
++     . flags   // List("-Wunused:privates,locals")
+
+@ 0 2 0 0125d6b5ac3321241ad58b314de8cce3
++         val javac = Javac(List(Javac.Option("-Xlint:all")))
++         val process = javac(classpath)(Map("Hello.java" -> "class Hello {}"), out)
+
+@ 0 2 0 0e7a0a37e3e6992f16c4e31598293a6d
++         whichever JDK is running. `Javac.Option("--release", "17")` or
++         `Javac.Option("-Xlint:all")`.
+
+@ 0 1 0 11023ff3b861b724018719634de405ed
++       to `CompilerUnusable("javac")`.
+
+@ 0 1 0 1b53222e55982cb60084d86e9f7ac4df
++       toolchain.path(ProgrammingLanguage.Java, Artifact.Jar).map(_.tool.name)   // List("javac", "jar")
+
+@ 0 1 0 152a1de7a14944b6058780800c557985
++       val greeting = "package demo\n\nfun greet(): String = \"hello\"\n"
+
+@ 0 1 0 076654d24676b62d16f6a8faa40d9b2f
++         val process = kotlinc(classpath)(Map("demo/Greeting.kt" -> greeting), out)
+
+@ 0 1 0 12b196b3fee60c5810eb37d603e6ec8f
++         `Kotlinc.Option[Kotlinc.Versions]("-Xcontext-receivers")`.
+
+@ 0 1 0 0b5aa0ee5abb0eda156c1b3cf9247940
++       . commandLineArguments   // List("-Werror", "-jvm-target", "17")
+
+@ 0 1 0 0e868e7fe1fcaa671bb503a434514ad5
++       to `CompilerUnusable("kotlinc")`, as `scalacEdges` does.
+
+@ 0 2 0 14eddc860f137a84035f2319e4a7febb
++       Toolchain(sjsEdges()).path(Toolchain.Universe.Sjsir, target).map(_.tool.name)   // List("js-es")
++       Artifact.application("js-es") == target                               // true
+
+@ 0 1 0 02ae12fccf72d1330b8f00a7da5f4519
++       given Wasi.World = Wasi.World(p"/home/user/project/wit", "my-world")
+
+@ 1 1 0 0bb531d181b1ba66043e393cfc170988
++             List(EntryPoint(Fqcn("Main"))) )
+
+@ 0 1 0 12afd83aa5bd02d617bd439a2e0be8da
++             List(jarOptions.name("staged.jar")),
+
+@ 0 1 0 008f52214ec4bb28010e16478a556a57
++       Only the filename: `jarOptions.name("app.jar")`, addressed to `Artifact.Jar` and
+
+@ 0 2 0 05a3e826af1d79fe0b42c9d513828341
++               List(jarOptions.name("app.jar")),
++               List(EntryPoint(Fqcn("Main"))) )
+
+@ 1 1 0 034079658edf94c315584e874fbd9b25
++             List(EntryPoint(Fqcn("Main"))) )
+
+@ 0 1 0 15bbf2d1b35f3bc21f41b918d05f6d1a
++       Raises `Toolchain.Error("clang")` for a missing compiler, and the same for a build host
+
+@ 0 5 0 0c016b94213c88931d85c46baf6081ab
++               ( apkOptions.packageName("com.example.app"),
++                 apkOptions.label("Example"),
++                 apkOptions.version(3, "1.2"),
++                 apkOptions.permission("android.permission.INTERNET") ),
++             List(EntryPoint(Fqcn("com.example.MainActivity"))) )
+
+@ 0 2 0 1b0fcd9f2bc02974168c765556cf256d
++           ( "manifest",
++             List(Axml.Attribute(Unset, "package", Unset, Axml.Value.Str("com.example.app"))),
+
+@ 0 2 0 147506a1ad8c7cfd0a5c676ccb757021
++             apkOptions.packageName("com.example.app"),
++             apkOptions.keystore("/keys/release.p12", "secret", "release", "secret") )
+
+@ 0 1 0 097ba3832ef71b5514782c3a03c7e633
++       (config.architecture, config.os)   // ("wasm", "wasip2")
+
+@ 0 2 0 16588fce4a9b4a94193bebc540c095f7
++           ( ociOptions.author("Example Ltd"),
++             ociOptions.annotation("org.opencontainers.image.version", "1.2.0") )
+
+@ 0 1 0 0828b4ed4954fd851bd161c78478fffa
++       given Wasi.World = Wasi.World(p"/home/user/project/wit", "main")

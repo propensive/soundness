@@ -111,6 +111,7 @@ toolchain base
     set alias-captures
     set bare-any
     set bare-equality  # `==`, `!=`, `hashCode` and `##` are members of no type
+    set bare-string  # Java's methods are not members of a `String`
     set declared-cases  # a companion's `Cases` says what its type consists of, for matches
     set diagnostic-givens
     set distinct-unions
@@ -164,10 +165,11 @@ toolchain base
       component scala-native 0.5.13
 
 # A component beneath Proscenium, which has no `Gatherable` to receive a repeated
-# parameter or the rest of a pattern with
+# parameter or the rest of a pattern with, and no operations on a `String` but Java's
 toolchain bare
   extend base
   tool scalac
+    unset bare-string
     unset gatherable-varargs
     unset gatherable-patterns
 

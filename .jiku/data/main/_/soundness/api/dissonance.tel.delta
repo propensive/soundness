@@ -1,0 +1,100 @@
+jiku 2 release
+
+@ 0 2 0 07c59ad16b99028d10439249a7a8a7d3
++     val original = Sequence("Lear", "Fool", "Kent")
++     val changes = diff(Sequence("Lear", "Fool", "Kent"), Sequence("Lear", "Edgar", "Kent"))
+
+@ 0 1 0 080da6aab21a4f8f0bba6bcffa750f5a
++     changes.patch(original)                      // "Lear", "Edgar", "Kent"
+
+@ 0 1 0 1cd07cbc74e1280a00fc828ccb176a7d
++     diff(Sequence("Lear", "Kent"), Sequence("lear", "Kent"), _.lower == _.lower).size  // 0
+
+@ 0 2 0 14ee5057ae7767d80cb75413923b693e
++       val changes = diff(Sequence("A", "B"), Sequence("B", "C", "D"))
++       // Diff(Diff.Del(0, "A"), Diff.Par(1, 0, "B"), Diff.Ins(1, "C"), Diff.Ins(2, "D"))
+
+@ 0 2 0 0f469184f8912c5f00f8065155b983f2
++       changes.patch(Sequence("A", "B"))     // "B", "C", "D"
++       changes.flip.patch(Sequence("B", "C", "D"))   // "A", "B"
+
+@ 0 2 0 0c47b2eda3904f140bc109e9f8cebe52
++       Chain("2c2,3", "< Fool", "---", "> Edgar", "> Regan").read[Diff[Text]]
++       // Diff(Diff.Par(0, 0), Diff.Del(1, "Fool"), Diff.Ins(1, "Edgar"), Diff.Ins(2, "Regan"))
+
+@ 0 2 0 1b2f0260b2a22c9117ec0879163dfc1c
++       diff(Sequence("a", "b", "c", "d"), Sequence("a", "d")).serialize
++       // "2,3d1", "< b", "< c"
+
+@ 2 2 0 16971d1a36d8cea81c7ab0b771a25c0b
++             val source = Sequence("a", "b", "c", "d", "e")
++             val target = Sequence("a", "b", "C", "d", "e")
+
+@ 0 1 0 0da7f9964ef259901510193a0f963478
++             // "- c", "+ C"
+
+@ 2 2 0 0d574ef8528062cd0613089c1cbc3b83
++             val source = Sequence("a", "b", "c", "d", "e")
++             val target = Sequence("a", "b", "C", "d", "e")
+
+@ 0 1 0 07c83c46cd00c6ec133a6e9150aac30b
++             // "b", "- c", "+ C", "d"
+
+@ 2 2 0 160fb7ce6fdf019b19a6039a7902b6e4
++             val source = Sequence("a", "b", "c", "d", "e")
++             val target = Sequence("a", "b", "C", "d", "e")
+
+@ 0 1 0 0d4a518880fd56ca09ecd25251a82940
++             // "a", "b", "- c", "+ C", "d", "e"
+
+@ 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb
++           diff(Sequence("Lear", "Fool", "Kent"), Sequence("Lear", "Edgar", "Kent"))
++         changes.patch(Sequence("Lear", "Fool", "Kent"))   // "Lear", "Edgar", "Kent"
+
+@ 0 2 0 0abb7f623fc6091612a972b7f0bb4b73
++         val italian = Sequence("zero", "uno", "due", "tre")
++         val spanish = Sequence("cero", "uno", "dos", "tres")
+
+@ 0 2 0 08892ad72d9eb3ed0bdf7e541c2f2773
++         // RDiff(Diff.Sub(0, 0, "zero", "cero"), Diff.Par(1, 1, "uno"),
++         //       Diff.Sub(2, 2, "due", "dos"), Diff.Sub(3, 3, "tre", "tres"))
+
+@ 0 2 0 1950e97bb19b623a121e8fb58966e044
++           case Diff.Par(_, _, _)       => "keep"
++           case Diff.Del(_, _)          => "remove"
+
+@ 0 1 0 056e4e0a175918f61af4d4d0005513b9
++           case Diff.Sub(_, _, _, _)    => "change"
+
+@ 0 2 0 0de19c8afcc0a8de1137cff8a74d32a7
++       val aligned = diff(Sequence("a", "b"), Sequence("a", "c")).rdiff(_ == _)
++       // RDiff(Diff.Par(0, 0, "a"), Diff.Sub(1, 1, "b", "c"))
+
+@ 0 2 0 0b5b476a1bd5afbc01eb2cc233d5ed61
++     val changes = Diff(Diff.Par(0, 0, "a"), Diff.Ins(1, "b")).retained
++     changes.redraft().serialize   // "a", "+ b": the context places the insertion
+
+@ 0 1 0 176ed9826aaf0da001ff6fb5ffc151cf
++     val edit = Diff.Del(0, "gone").retained
+
+@ 0 1 0 06bf6c1fc80760bf04c6639ac8036e72
++       val source = Sequence("line1", "line2", "line3")
+
+@ 0 2 0 015cac43710528d3107f1261b80325ee
++       Redraft.parse(Chain("- line2", "+ new line 2a")).patch(source)
++       // "line1", "new line 2a", "line3"
+
+@ 0 2 0 110fb370585290e50058e5873b179ce8
++       Redraft.parse(Chain("< forced", "> add", "\\- escaped"))
++       // Redraft(Cut("forced"), Add("add"), Keep("- escaped"))
+
+@ 0 2 0 1f25840c328d9398028a4a9040447e87
++       Redraft.parse(Chain("- a")).verify(Sequence("a", "b", "a"))
++       // List(Redraft.Anomaly(0, "a", Redraft.Error.Reason.Unanchored))
+
+@ 0 2 0 11adb33b4bd7062100cbd99b1513b915
++         val source = Sequence("line1", "line2")
++         capture[Redraft.Error](Redraft.parse(Chain("absent", "- line2")).patch(source))
+
+@ 0 1 0 069df5c5321100b81ec997af24be4295
++       Redraft.parse(Chain("b", "- a")).patch(Sequence("a", "b", "a"))   // "a", "b"

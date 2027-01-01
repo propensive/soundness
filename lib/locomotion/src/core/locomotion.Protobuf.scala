@@ -45,7 +45,6 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import distillate.*
-import gossamer.*
 import hypotenuse.*
 import panopticon.*
 import parasite.*
@@ -537,7 +536,7 @@ object Protobuf extends Protobuf1:
       type Result = HttpStreams.Content
 
       def genericize(value: Protobuf): HttpStreams.Content =
-        (t"application/protobuf", HttpStreams.Body(value.encode))
+        ("application/protobuf", HttpStreams.Body(value.encode))
 
   // `bytes.read[Protobuf]` aggregates the byte stream and wraps it as a message.
   given aggregable: Protobuf is Aggregable by Data = bytes => message(bytes.read[Data])
@@ -626,7 +625,7 @@ object Protobuf extends Protobuf1:
   private def zigzag(value: Long): Long = (value << 1) ^ (value >> 63)
   private def unzigzag(value: Long): Long = (value >>> 1) ^ -(value & 1)
 
-  private def utf8(text: Text): Data = Strings.utf8Bytes(text.s)
+  private def utf8(text: Text): Data = Strings.utf8Bytes(text)
 
   given intEncodable: Int is Encodable in Protobuf =
     int => Wire(WireType.Varint, ProtobufPrinter.varintData(int.toLong))
@@ -675,7 +674,7 @@ object Protobuf extends Protobuf1:
       else jl.Float.intBitsToFloat(ProtobufParser.fixed32Of(protobuf.payload))
 
   given textDecodable: Text is Decodable in Protobuf =
-    protobuf => Strings.utf8(Array.unsafeJvm(protobuf.payload)).tt
+    protobuf => Strings.utf8(Array.unsafeJvm(protobuf.payload))
 
   given dataDecodable: Data is Decodable in Protobuf = _.payload
 

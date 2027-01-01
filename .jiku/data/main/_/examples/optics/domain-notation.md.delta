@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 1436c05063bd570a0603e8ed5e1fb047
++         act.lens(_.scenes(Prim).place = "A desert place")
+
+@ 0 1 0 0a743bf4720067691665686c832b942e
++         act.lens(_.scenes(Each).place = "A desert place")
+
+@ 0 1 0 0945c6bf9ebea8c818588e14ddae80e8
++         act.lens(_.scenes(Filter[Scene](_.number > 1)).place = "A desert place")
+
+@ 0 1 0 0269d6a79c1259ff00227fb7900a7d9c
++ val act = Act("Act I", List(Scene("A heath", 1), Scene("Forres", 2)))

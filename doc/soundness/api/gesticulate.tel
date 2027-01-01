@@ -18,10 +18,10 @@ detail
     import strategies.throwUnsafely
 
     val json: MediaType = media"application/json"
-    val html: MediaType = media"text/html"(charset = t"UTF-8")
-    html.show                                            // t"text/html; charset=UTF-8"
-    t"image/svg+xml".as[MediaType].suffixes              // List(Media.Suffix.Xml)
-    t"application/json; charset=UTF-8".as[MediaType].at(t"charset")   // t"UTF-8"
+    val html: MediaType = media"text/html"(charset = "UTF-8")
+    html.show                                            // "text/html; charset=UTF-8"
+    "image/svg+xml".as[MediaType].suffixes              // List(Media.Suffix.Xml)
+    "application/json; charset=UTF-8".as[MediaType].at("charset")   // "UTF-8"
     ```
 
     Around the type are three further pieces. The `Media` typeclass gives a *type* its media
@@ -62,13 +62,13 @@ entry .MediaType   a media type as a value: its group, subtype, suffixes and par
       import soundness.*
       import strategies.throwUnsafely
 
-      val mediaType = t"application/json; charset=UTF-8".as[MediaType]
+      val mediaType = "application/json; charset=UTF-8".as[MediaType]
       mediaType.group               // Media.Group.Application
-      mediaType.subtype             // Media.Subtype.Standard(t"json")
-      mediaType.basic               // t"application/json"
+      mediaType.subtype             // Media.Subtype.Standard("json")
+      mediaType.basic               // "application/json"
       mediaType.base                // media"application/json"
-      mediaType.at(t"charset")      // t"UTF-8"
-      media"text/html"(charset = t"UTF-8").show   // t"text/html; charset=UTF-8"
+      mediaType.at("charset")      // "UTF-8"
+      media"text/html"(charset = "UTF-8").show   // "text/html; charset=UTF-8"
       ```
 
       A media type shows as it is written on the wire (`.showable`, `.encodable`), with each
@@ -94,7 +94,7 @@ entry .MediaType   a media type as a value: its group, subtype, suffixes and par
       separated by `;` with surrounding whitespace trimmed, and does not consult the registry:
       an unregistered standard subtype parses, where the `media"…"` literal would not compile.
   entry .unapply   matches text which parses as a media type, as an `Option`
-      `MediaType.unapply(t"text/plain")` is `Some(mediaType)`, and `None` for text which is
+      `MediaType.unapply("text/plain")` is `Some(mediaType)`, and `None` for text which is
       not a media type, so `case MediaType(mediaType) =>` matches a header's value without a
       tactic in scope.
   entry .interpolable   the given behind the `media"…"` interpolator
@@ -112,7 +112,7 @@ entry .MediaType   a media type as a value: its group, subtype, suffixes and par
         import soundness.*
         import errorDiagnostics.stackTracesDiagnostics
 
-        capture[MediaType.Error](t"applicationjson".as[MediaType]).reason
+        capture[MediaType.Error]("applicationjson".as[MediaType]).reason
         // MediaType.Error.Reason.NotOneSlash
         ```
     entry .Reason   why text was not a media type
@@ -138,8 +138,8 @@ entry .MediaType   a media type as a value: its group, subtype, suffixes and par
       Called `group` rather than `type` only because `type` is a Scala keyword.
   entry #subtype   the subtype, as `Media.Subtype.Standard`, `Vendor`, `Personal` or `X`
       Which of the four trees a subtype is in is part of the value, not a matter of reading
-      its prefix: `t"application/vnd.api+json".as[MediaType].subtype` is
-      `Media.Subtype.Vendor(t"api")`.
+      its prefix: `"application/vnd.api+json".as[MediaType].subtype` is
+      `Media.Subtype.Vendor("api")`.
   entry #suffixes   the structured syntax suffixes, in order, as `Media.Suffix`es
       `List(Media.Suffix.Xml)` for `image/svg+xml`; `Nil` for most media types. A suffix
       carries meaning — `svg+xml` is XML — which is why it is a typed part rather than a
@@ -154,10 +154,10 @@ entry .MediaType   a media type as a value: its group, subtype, suffixes and par
       `contentType.base == media"multipart/form-data"` is the comparison a request handler
       makes before reading the `boundary` parameter.
   entry #at   the value of a named parameter, or `Unset`
-      `mediaType.at(t"charset")`; the first parameter of that name if there are several.
-  entry #applyDynamicNamed   `mediaType(charset = t"UTF-8")`: the media type with parameters added
+      `mediaType.at("charset")`; the first parameter of that name if there are several.
+  entry #applyDynamicNamed   `mediaType(charset = "UTF-8")`: the media type with parameters added
       The `Dynamic` application which lets parameters be written as named arguments:
-      `media"text/html"(charset = t"UTF-8")`. Each argument's name is the parameter's key and
+      `media"text/html"(charset = "UTF-8")`. Each argument's name is the parameter's key and
       its `Text` value the parameter's value, appended after any existing parameters.
 
 entry .media   the `media"…"` interpolator: a media type literal, checked against the registry as the code compiles
@@ -175,7 +175,7 @@ entry .media   the `media"…"` interpolator: a media type literal, checked agai
     media"application/json"
     media"application/epub+zip"
     media"application/vnd.example.widget+json"   // vendor types are not looked up
-    media"text/html"(charset = t"UTF-8")
+    media"text/html"(charset = "UTF-8")
     media"application/jsom"                      // does not compile
     ```
 
@@ -196,7 +196,7 @@ entry .Media   a type's own media type, and the grammar of media types: groups, 
       ```scala
       import soundness.*
 
-      t"hello".mediaType   // media"text/plain"
+      "hello".mediaType   // media"text/plain"
 
       case class Upload(name: Text)
 
@@ -261,7 +261,7 @@ entry .Media   a type's own media type, and the grammar of media types: groups, 
       tolerant tactic the parse continues with a best guess (`text` as the group, the
       parameter dropped); the others abort.
   entry #mediaType   the media type of a value whose type `is Media`
-      The extension every `Media` instance provides: `t"hello".mediaType`,
+      The extension every `Media` instance provides: `"hello".mediaType`,
       `path.mediaType`, `json.mediaType`.
 
 entry .ascribe   `value.ascribe(mediaType)`: any byte source paired with an explicit media type, as a `Content`
@@ -274,10 +274,10 @@ entry .ascribe   `value.ascribe(mediaType)`: any byte source paired with an expl
     import soundness.*
     import codepages.utf8Codepage
 
-    val data: Data = t"raw bytes".in[Data]
+    val data: Data = "raw bytes".in[Data]
     val content: Content = data.ascribe(media"application/octet-stream")
     content.media             // media"application/octet-stream"
-    content.named(t"raw.bin")   // an Asset
+    content.named("raw.bin")   // an Asset
     ```
 
 entry .Content   bytes together with their media type
@@ -302,7 +302,7 @@ entry .Asset   a named stream of bytes with its media type: an attachment, a ser
       import soundness.*
       import codepages.utf8Codepage
 
-      val asset: Asset = Asset(t"notes.txt", t"some text")
+      val asset: Asset = Asset("notes.txt", "some text")
       asset.media   // media"text/plain", from `Media.text`
       ```
   refer gesticulate.Content
@@ -323,12 +323,12 @@ entry .Extensions   the media types of file extensions, for guessing from a file
       ```scala
       import soundness.*
 
-      Extensions.guess(t"png")      // media"image/png"
-      Extensions.guess(t"wobble")   // media"application/octet-stream"
+      Extensions.guess("png")      // media"image/png"
+      Extensions.guess("wobble")   // media"application/octet-stream"
       ```
   refer gesticulate.Media
   entry .guess   the media type for an extension, or `application/octet-stream` for an unknown one
-      The extension is given without its dot, in lower case: `t"svg"`, not `t".SVG"`.
+      The extension is given without its dot, in lower case: `"svg"`, not `".SVG"`.
   entry .mediaTypes   the table itself, from extension to media type
       A `Map[Text, MediaType]`, for a program which wants to add to it or enumerate it.
 
@@ -350,38 +350,38 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
             import strategies.throwUnsafely
 
             val body =
-              t"--xyz\r\n"
+              "--xyz\r\n"
       frame
         label A part has headers, a blank line and a body, and the boundary line follows it
         code
             val body =
-              t"--xyz\r\n" +
-              t"Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
-              t"Content-Type: image/png\r\n" +
-              t"\r\n" +
-              t"pixels\r\n" +
-              t"--xyz\r\n"
+              "--xyz\r\n" +
+              "Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
+              "Content-Type: image/png\r\n" +
+              "\r\n" +
+              "pixels\r\n" +
+              "--xyz\r\n"
       frame
         label A second part, and the closing boundary with its trailing `--`
         code
             val body =
-              t"--xyz\r\n" +
-              t"Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
-              t"Content-Type: image/png\r\n" +
-              t"\r\n" +
-              t"pixels\r\n" +
-              t"--xyz\r\n" +
-              t"Content-Disposition: form-data; name=\"caption\"\r\n" +
-              t"\r\n" +
-              t"Me, at the beach\r\n" +
-              t"--xyz--\r\n"
+              "--xyz\r\n" +
+              "Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
+              "Content-Type: image/png\r\n" +
+              "\r\n" +
+              "pixels\r\n" +
+              "--xyz\r\n" +
+              "Content-Disposition: form-data; name=\"caption\"\r\n" +
+              "\r\n" +
+              "Me, at the beach\r\n" +
+              "--xyz--\r\n"
       frame
         label Parsed, the parts are typed
         code
             val upload = Multipart.parse(Chain(body.in[Data]))
-            upload.at(t"avatar").let(_.filename)                 // t"me.png"
-            upload.at(t"avatar").let(_.headers.at(t"Content-Type"))   // t"image/png"
-            upload.parts.map(_.read[Data].utf8)                  // Chain(t"pixels", t"Me, at the beach")
+            upload.at("avatar").let(_.filename)                 // "me.png"
+            upload.at("avatar").let(_.headers.at("Content-Type"))   // "image/png"
+            upload.parts.map(_.read[Data].utf8)                  // Chain("pixels", "Me, at the beach")
       ##
       ```
 
@@ -452,7 +452,7 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
       closes the part's body. The chain memoizes, so it may be traversed more than once, but
       a body may be read only while its part is the latest forced.
   entry #at   the part with a field name, or `Unset`
-      `upload.at(t"avatar")` finds the first part whose `Content-Disposition` names the
+      `upload.at("avatar")` finds the first part whose `Content-Disposition` names the
       field. Finding it forces every part up to it, and so closes the bodies of the parts
       before it.
 
@@ -471,18 +471,18 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
         import strategies.throwUnsafely
 
         val body =
-          t"--xyz\r\n" +
-          t"Content-Disposition: form-data; name=\"file\"; filename=\"hello.txt\"\r\n" +
-          t"Content-Type: text/plain\r\n" +
-          t"\r\n" +
-          t"file content\r\n" +
-          t"--xyz--\r\n"
+          "--xyz\r\n" +
+          "Content-Disposition: form-data; name=\"file\"; filename=\"hello.txt\"\r\n" +
+          "Content-Type: text/plain\r\n" +
+          "\r\n" +
+          "file content\r\n" +
+          "--xyz--\r\n"
 
         val part: Optional[Multipart.Part] = Multipart.parse(Chain(body.in[Data])).parts.head
-        part.let(_.filename)                     // t"hello.txt"
+        part.let(_.filename)                     // "hello.txt"
         part.let(_.disposition)                  // Multipart.Disposition.FormData
-        part.let(_.headers.at(t"Content-Type"))  // t"text/plain"
-        part.let(_.read[Data].utf8)              // t"file content"
+        part.let(_.headers.at("Content-Type"))  // "text/plain"
+        part.let(_.read[Data].utf8)              // "file content"
         ```
 
         The body is zero-copy: it is readable until the next part is forced, which skips

@@ -46,13 +46,13 @@ object DetectionTests extends Suite("html-detection", m"Honeycomb detection test
 
   def run(): Unit =
     test(m"a document type declaration is plausibly HTML"):
-      detect(t"<!DOCTYPE html><html></html>")
+      detect("<!DOCTYPE html><html></html>")
     . assert(_ == true)
 
     test(m"an html element in any case is plausibly HTML"):
-      detect(t"  <HTML lang=\"en\">")
+      detect("  <HTML lang=\"en\">")
     . assert(_ == true)
 
     test(m"other markup is not plausibly HTML"):
-      detect(t"<root/>")
+      detect("<root/>")
     . assert(_ == false)

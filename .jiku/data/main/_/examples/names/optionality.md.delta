@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 18e13fddbc2eabb104ab6d368a8793d7
++ Out.println(tag("release").show)
++ Out.println(tag("v1.0").show)

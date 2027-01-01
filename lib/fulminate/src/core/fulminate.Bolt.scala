@@ -56,34 +56,44 @@ object Bolt:
   // characters it occupies, including a space which follows it; `Uncoded` and zero if the text
   // does not begin with a code.
   def prefix(text: Text): (Bolt, Int) =
-    val string = text.s
-    val bracketed = string.startsWith("[")
+    val string = text
+    val bracketed = Primitive.startsWith(string, "[")
     var index = if bracketed then 1 else 0
-    var valid = string.startsWith("↯", index)
+    var valid = Primitive.startsWith(string, "↯", index)
 
     if valid then index += 1
 
     def digits(): Int =
       val start = index
-      def digit: Boolean = string.charAt(index) >= '0' && string.charAt(index) <= '9'
-      while index < string.length && digit do index += 1
+
+      def digit: Boolean =
+        Primitive.charAt(string, index) >= '0' && Primitive.charAt(string, index) <= '9'
+
+      while index < Primitive.length(string) && digit do index += 1
 
       if index == start || index - start > 9 then
         valid = false
         0
       else
-        string.substring(start, index).nn.toInt
+        Integer.parseInt(Primitive.substring(string, start, index))
 
-    def more: Boolean = valid && index < string.length && string.charAt(index) == '.'
+    def more: Boolean =
+      valid && index < Primitive.length(string) && Primitive.charAt(string, index) == '.'
 
     // The groups from `index` on, the last of them innermost.
     def group(): Bolt | Null =
-      if !valid || index >= string.length || string.charAt(index) != '/' then null
+      if !valid || index >= Primitive.length(string) || Primitive.charAt(string, index) != '/'
+      then null
+
       else
-        val letter = if index + 1 < string.length then string.charAt(index + 1) else ' '
+        val letter =
+          if index + 1 < Primitive.length(string) then Primitive.charAt(string, index + 1) else ' '
+
         val lower = letter >= 'a' && letter <= 'z'
 
-        if !lower || index + 2 >= string.length || string.charAt(index + 2) != '.' then
+        if !lower || index + 2 >= Primitive.length(string) ||
+          Primitive.charAt(string, index + 2) != '.'
+        then
           valid = false
           null
         else
@@ -117,18 +127,19 @@ object Bolt:
     val bolt = group()
 
     if bracketed then
-      if valid && index < string.length && string.charAt(index) == ']' then index += 1
+      if valid && index < Primitive.length(string) && Primitive.charAt(string, index) == ']'
+      then index += 1
       else valid = false
 
     if !valid || bolt == null then (Uncoded, 0)
     else
-      if index < string.length && string.charAt(index) == ' ' then index += 1
+      if index < Primitive.length(string) && Primitive.charAt(string, index) == ' ' then index += 1
       (bolt, index)
 
   // The code a text consists of; `Uncoded` if it is not exactly a code.
   def parse(text: Text): Bolt =
     val (bolt, length) = prefix(text)
-    if length == text.s.length then bolt else Uncoded
+    if length == Primitive.length(text) then bolt else Uncoded
 
 // `variant` and `site` are zero where a code has none; a code with a site but no variant has the
 // site as its third number, and is written with `variant` as that number and `site` zero.
@@ -160,14 +171,14 @@ case class Bolt
     s"/$project.$subdivision.$error$third$fourth${if next == null then "" else next.group}"
 
   // The code as it is written, `↯/s.87.3.2`; empty if there is none.
-  def text: Text = if !coded then "".tt else ("↯"+group).tt
+  def text: Text = if !coded then "" else "↯"+group
 
   // The code as it is written before a message: the same as `text`, with no brackets about it.
   def label: Text = text
 
   // The code in colour, for a terminal.
   def colorLabel: Text =
-    if !coded then "".tt
+    if !coded then ""
     else
       val esc = 27.toChar
       val gray   = s"$esc[38;2;128;128;128m"
@@ -185,4 +196,4 @@ case class Bolt
         s"$gray/$orange${bolt.project}$gray.$cyan${bolt.subdivision}$gray.$cyan${bolt.error}" +
           third + fourth + rest
 
-      s"$orange↯${colored(this)}$reset".tt
+      s"$orange↯${colored(this)}$reset"

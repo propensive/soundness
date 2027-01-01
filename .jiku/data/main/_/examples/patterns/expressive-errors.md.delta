@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 09bb8635c35e9233019d0f8ef264d8d6
++       val error = capture[Regex.Error](pattern("hello( world"))

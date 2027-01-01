@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0b8f1d8ee16c26eb0c8e9a2f55250fa9
++       val stages = "globe: &thrust\n  width: 43\n  traps: 1\nrose: *thrust"

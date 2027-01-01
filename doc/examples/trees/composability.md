@@ -12,10 +12,10 @@ frame
       import strategies.throwUnsafely
 
       val drafts = Dag
-        ( t"First Folio" -> Set(t"Second Quarto", t"prompt book"),
-          t"Second Quarto" -> Set(t"foul papers"),
-          t"prompt book" -> Set(t"foul papers"),
-          t"foul papers" -> Set() )
+        ( "First Folio" -> Set("Second Quarto", "prompt book"),
+          "Second Quarto" -> Set("foul papers"),
+          "prompt book" -> Set("foul papers"),
+          "foul papers" -> Set() )
 frame
   label The same history, as a diagram
   highlight LaneDagDiagram(drafts)  the graph, as it is
@@ -24,10 +24,10 @@ frame
       import laneDagStyles.boxDrawingLaneDagStyle, textMetrics.uniformMetric
 
       val drafts = Dag
-        ( t"First Folio" -> Set(t"Second Quarto", t"prompt book"),
-          t"Second Quarto" -> Set(t"foul papers"),
-          t"prompt book" -> Set(t"foul papers"),
-          t"foul papers" -> Set() )
+        ( "First Folio" -> Set("Second Quarto", "prompt book"),
+          "Second Quarto" -> Set("foul papers"),
+          "prompt book" -> Set("foul papers"),
+          "foul papers" -> Set() )
 
       val lanes = LaneDagDiagram(drafts).render(draft => t" $draft")
 ##

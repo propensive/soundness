@@ -9,7 +9,7 @@ frame
   label No collation has been chosen
   errors show
   code
-      val earlier = t"café" < t"caff"
+      val earlier = "café" < "caff"
 frame
   label Code-point order
   highlight collations.codepointCollation  by code point
@@ -17,7 +17,7 @@ frame
       import soundness.collationComparable
       import collations.codepointCollation
 
-      val earlier = t"café" < t"caff"
+      val earlier = "café" < "caff"
 frame
   label Dictionary order
   highlight collations.unicodeCollation  as a dictionary would
@@ -25,7 +25,7 @@ frame
       import soundness.collationComparable
       import collations.unicodeCollation
 
-      val earlier = t"café" < t"caff"
+      val earlier = "café" < "caff"
 ##
 ```
 

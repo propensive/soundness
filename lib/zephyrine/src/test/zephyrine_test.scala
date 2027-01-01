@@ -167,7 +167,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . check(_ == List("1234", "5678", "9012", "3456", "78"))
 
       for i <- 0 to 30 do
-        val string = (0 to i).map(_.tt.s).foldLeft("")(_ + _)
+        val string = (0 to i).map(_.tt).foldLeft("")(_ + _)
         test(m"String length $i, sent whole, async puts"):
           supervise:
             val producer = Producer[Text](5, 2)
@@ -188,7 +188,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
             val reader = producer.iterator
 
             val fiber = producer.transfer: (producer, _, _) ?=>
-              string.tt.chars.each: char =>
+              string.chars.each: char =>
                 producer().put(Universal.toString(char))
               producer().finish()
 
@@ -217,7 +217,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
             val reader = producer.iterator
 
             val fiber = producer.transfer: (producer, _, _) ?=>
-              string.tt.chars.each: char =>
+              string.chars.each: char =>
                 producer().put(Universal.toString(char))
               producer().finish()
 
@@ -292,8 +292,8 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
 
 
     suite(m"Cursor tests"):
-      def hello = Cursor(t"Hello world!".chars.to[List].map(_.show).to[Chain])
-      def numbers = Cursor(t"0123456789abc".chars.to[List].map(_.show).to[Chain])
+      def hello = Cursor("Hello world!".chars.to[List].map(_.show).to[Chain])
+      def numbers = Cursor("0123456789abc".chars.to[List].map(_.show).to[Chain])
 
       test(m"Iterate over elements"):
         val cursor = hello
@@ -487,7 +487,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
               for i <- 0 until length do cursor.next()
               cursor.grab(start, cursor.mark)
 
-          . assert(_ == "Hello world!".substring(offset, offset + length).nn)
+          . assert(_ == Primitive.substring("Hello world!", offset, offset + length))
 
       test(m"Grab spanning multi-character blocks"):
         val cursor = Cursor(Iterator[Text]("hello", "world"))
@@ -658,7 +658,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(_ == 2500)
 
       test(m"scan finds a char target in text"):
-        val cursor = Cursor(Iterator(Text("a".repeat(700).nn+" b")))
+        val cursor = Cursor(Iterator(Text(Primitive.repeat("a", 700)+" b")))
         cursor.scan(Universal.cast[cursor.addressable.Operand](' '))
         cursor.position
       . assert(_ == 700.z)
@@ -702,7 +702,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(identity)
 
       test(m"Cursor[Text].peek returns Datum equal to next char"):
-        val cursor = Cursor(Iterator(t"xy"))
+        val cursor = Cursor(Iterator("xy"))
         cursor.peek == 'x'
       . assert(identity)
 
@@ -733,7 +733,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(identity)
 
       test(m"Cursor[Text].expect matching advances past the target"):
-        val cursor = Cursor(Iterator(t"ab"))
+        val cursor = Cursor(Iterator("ab"))
         cursor.expect('a')(Mismatch())
         cursor.peek == 'b'
       . assert(identity)
@@ -758,7 +758,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
 
     suite(m"lookahead tests"):
       test(m"lookahead returns result without advancing on success"):
-        val cursor = Cursor(Iterator(t"abcd"))
+        val cursor = Cursor(Iterator("abcd"))
         val ok = cursor.lookahead:
           cursor.next() && cursor.peek == 'b'
 
@@ -766,7 +766,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(_ == ((true, true)))
 
       test(m"lookahead returns result without advancing on failure"):
-        val cursor = Cursor(Iterator(t"abcd"))
+        val cursor = Cursor(Iterator("abcd"))
         val ok = cursor.lookahead:
           cursor.next() && cursor.peek == 'z'
 
@@ -774,14 +774,14 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(_ == ((false, true)))
 
       test(m"lookahead inside an outer hold preserves the outer marks"):
-        val cursor = Cursor(Iterator(t"abcd"))
+        val cursor = Cursor(Iterator("abcd"))
         cursor.hold:
           val outer = cursor.mark
           cursor.next()
           val inner = cursor.lookahead:
             cursor.next() && cursor.peek == 'c'
 
-          (inner, cursor.grab(outer, cursor.mark).s)
+          (inner, cursor.grab(outer, cursor.mark))
       . assert(_ == ((true, "a")))
 
     suite(m"Utf8 tests"):
@@ -841,15 +841,15 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
 
       test(m"decode widens ASCII"):
         zephyrine.Utf8.decode(bytes('a', 'b', 'c'), 0, 3)
-      . assert(_ == t"abc")
+      . assert(_ == "abc")
 
       test(m"decode of a sub-range"):
         zephyrine.Utf8.decode(bytes('x', 0xc3, 0xa9, 'y'), 1, 2)
-      . assert(_ == t"é")
+      . assert(_ == "é")
 
       test(m"decode makes a surrogate pair"):
         zephyrine.Utf8.decode(bytes('a', 0xf0, 0x9f, 0x98, 0x80, 'b'), 0, 6)
-      . assert(_ == t"a😀b")
+      . assert(_ == "a😀b")
 
       test(m"decode rejects malformed input"):
         zephyrine.Utf8.decode(bytes('a', 0xc3, '('), 0, 3)
@@ -862,14 +862,14 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       test(m"append adds the decoded text to a builder"):
         val builder = java.lang.StringBuilder("<")
         val ok = zephyrine.Utf8.append(bytes(0xc3, 0xa9, '!'), 0, 3, builder)
-        (ok, Universal.toString(builder).tt)
-      . assert(_ == (true, t"<é!"))
+        (ok, Universal.toString(builder))
+      . assert(_ == (true, "<é!"))
 
       test(m"append leaves the builder alone on malformed input"):
         val builder = java.lang.StringBuilder("<")
         val ok = zephyrine.Utf8.append(bytes(0xc3, '!'), 0, 2, builder)
-        (ok, Universal.toString(builder).tt)
-      . assert(_ == (false, t"<"))
+        (ok, Universal.toString(builder))
+      . assert(_ == (false, "<"))
 
       test(m"asciiEnd finds the first high byte beyond a word"):
         zephyrine.Utf8.asciiEnd(bytes('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 0xc3, 0xa9), 0, 11)
@@ -1063,19 +1063,19 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(_ == 0)
 
       test(m"a record which runs off the end of the data is an error"):
-        try Universal.toString(preamble.unpack[Envelope](0)).tt
+        try Universal.toString(preamble.unpack[Envelope](0))
         catch case error: Structural.Error => t"${error.offset}/${error.width}/${error.size}"
-      . assert(_ == t"0/12/7")
+      . assert(_ == "0/12/7")
 
       test(m"a negative offset is an error"):
-        try Universal.toString(preamble.unpack[Extent](-1)).tt
-        catch case error: Structural.Error => t"refused"
-      . assert(_ == t"refused")
+        try Universal.toString(preamble.unpack[Extent](-1))
+        catch case error: Structural.Error => "refused"
+      . assert(_ == "refused")
 
       test(m"a section longer than the data is an error"):
         try Data(0, 1, 0, 2).unpack[Extent](0, 3).length.show
-        catch case error: Structural.Error => t"refused"
-      . assert(_ == t"refused")
+        catch case error: Structural.Error => "refused"
+      . assert(_ == "refused")
 
       test(m"a record is packed into exactly its width"):
         network.Preamble(256, 3.toShort, 7.toByte).pack.to[List]
@@ -1103,9 +1103,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(_ == Extent(1.toShort, 2.toShort))
 
       test(m"a record beyond the end of a view is an error"):
-        try Universal.toString(Offheap(envelope).unpack[Extent](11L)).tt
-        catch case error: Structural.Error => t"refused"
-      . assert(_ == t"refused")
+        try Universal.toString(Offheap(envelope).unpack[Extent](11L))
+        catch case error: Structural.Error => "refused"
+      . assert(_ == "refused")
 
       test(m"a field with no layout is named in the record's own words"):
         demilitarize:
@@ -1116,8 +1116,8 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
         . map(_.message)
       . assert:
           _ == List:
-            t"the field name of Entry has no fixed layout: its type, Text, is not a sized integer "+
-              t"and is not Structural"
+            "the field name of Entry has no fixed layout: its type, Text, is not a sized integer "+
+              "and is not Structural"
 
     suite(m"Region tests"):
       def sample(size: Int): scala.Array[Byte]^ =
@@ -1356,7 +1356,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(_ == 3456L)
 
       test(m"cursor over a stream sees all elements across chunk boundaries"):
-        val cursor = Cursor(Stream[Text](Iterator(t"ab", t"cd")))
+        val cursor = Cursor(Stream[Text](Iterator("ab", "cd")))
         var out: String = ""
 
         while !cursor.finished do
@@ -1368,10 +1368,10 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
 
       import charsets.utf8Charset, codepages.utf8Codepage, textSanitizers.skipSanitizer
 
-      val exotic = t"héllo → 🎉 fin"
+      val exotic = "héllo → 🎉 fin"
 
       test(m"char decoder duct reassembles multi-byte characters split across refills"):
-        val chunks = exotic.s.getBytes("UTF-8").nn.toSeq.map { byte => Array[Byte](byte) }
+        val chunks = Primitive.getBytes(exotic, "UTF-8").toSeq.map { byte => Array[Byte](byte) }
         val stream = Iterator.from(chunks.iterator).stream.via(summon[Charset])
         val builder = StringBuilder()
 
@@ -1385,14 +1385,14 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
           case _ => ()
 
         recur(stream)
-        Universal.toString(builder).tt
+        Universal.toString(builder)
       . assert(_ == exotic)
 
       // Each ASCII run is tested eight bytes at a time: a multi-byte character at every offset
       // either side of a word, in chunks and windows of several sizes.
       test(m"char decoder duct decodes every offset of a multi-byte character"):
         def decoded(text: String, chunk: Int, credit: Int): String =
-          val bytes = text.getBytes("UTF-8").nn
+          val bytes = Primitive.getBytes(text, "UTF-8")
           val chunks = bytes.grouped(chunk).map(block => Array.from(block.iterator)).to(scala.List)
           val stream = Iterator.from(chunks.iterator).stream.via(summon[Charset])
           val builder = StringBuilder()
@@ -1412,7 +1412,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
 
         val texts = (0 to 40).to(scala.List).flatMap: offset =>
           scala.List("é", "→", "🎉").map: character =>
-            "a".repeat(offset).nn+character+"b".repeat(17).nn+character+"c".repeat(offset%9).nn
+            Primitive.repeat("a", offset)+character+Primitive.repeat("b", 17)+character+Primitive.repeat("c", offset%9)
 
         texts.flatMap: text =>
           scala.List((1, 8), (7, 64), (9, 3), (4096, 4096)).filter: (chunk, credit) =>
@@ -1430,17 +1430,17 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       // the malformed ones otherwise than the JDK's, for which the duct was written: what
       // the duct makes of malformed input there is not yet what the whole value decodes to
       // (#2918).
-      val icu: Boolean = java.lang.System.getProperty("java.vm.name", "").nn.tt == t"Dalvik"
+      val icu: Boolean = java.lang.System.getProperty("java.vm.name", "").nn == "Dalvik"
 
       test(m"char decoder duct decodes long ASCII runs of every length"):
         val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
         val latin1 = java.nio.charset.StandardCharsets.ISO_8859_1.nn
 
         // Each input is carried as a string with a character for each of its bytes.
-        def bytewise(text: String): String = String(text.getBytes(utf8).nn, latin1)
+        def bytewise(text: String): String = String(Primitive.getBytes(text, utf8), latin1)
 
         def decoded(input: String, chunk: Int, credit: Int): String =
-          val bytes = input.getBytes(latin1).nn
+          val bytes = Primitive.getBytes(input, latin1)
           val chunks = bytes.grouped(chunk).map(block => Array.from(block.iterator)).to(scala.List)
           val stream = Iterator.from(chunks.iterator).stream.via(summon[Charset])
           val builder = StringBuilder()
@@ -1461,7 +1461,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
         val lengths = scala.List(0, 7, 120, 127, 128, 129, 135, 136, 137, 255, 256, 257, 511, 640, 5000)
 
         val inputs: scala.List[String] = lengths.flatMap: length =>
-          val run = "a".repeat(length).nn
+          val run = Primitive.repeat("a", length)
 
           scala.List("é", "→", "🎉").flatMap: character =>
             scala.List
@@ -1474,7 +1474,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
           val expected =
             Universal.toString:
               utf8.newDecoder().nn.onMalformedInput(java.nio.charset.CodingErrorAction.IGNORE).nn
-              . decode(java.nio.ByteBuffer.wrap(input.getBytes(latin1).nn)).nn
+              . decode(java.nio.ByteBuffer.wrap(Primitive.getBytes(input, latin1))).nn
 
           scala.List((1, 8), (300, 200), (1000, 129), (4096, 4096), (65536, 65536)).filter:
             (chunk, credit) => !icu && decoded(input, chunk, credit) != expected
@@ -1484,7 +1484,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       test(m"char encoder duct emits UTF-8 for supplementary characters"):
         val gathered = Gather().ingest(exotic.stream.via(summon[Codepage]))
         gathered.data.to[List]
-      . assert(_ == Array.unsafeFrozen(exotic.s.getBytes("UTF-8").nn).to[List])
+      . assert(_ == Array.unsafeFrozen(Primitive.getBytes(exotic, "UTF-8")).to[List])
 
       // Malformed input — a stray continuation, an overlong lead, a
       // truncated sequence mid-stream and a bad continuation — must decode
@@ -1523,18 +1523,18 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
                 case _ => ()
 
             recur(stream)
-            Universal.toString(builder).tt == expected
+            Universal.toString(builder) == expected
 
         . forall(identity(_))
       . assert(icu || _)
 
       test(m"the portable encoder duct agrees with whole-value encoding"):
-        val lone = String(scala.Array('a', 0xd83c.toChar, 'b', 0xdf89.toChar, 0xd83c.toChar)).tt
+        val lone = String(scala.Array('a', 0xd83c.toChar, 'b', 0xdf89.toChar, 0xd83c.toChar))
         val whole = t"$exotic$lone"
         val expected = codepages.utf8Codepage.encoded(whole)
 
         (1 to 7).forall: chunk =>
-          val chunks = whole.s.grouped(chunk).map(_.tt).to(scala.List)
+          val chunks = whole.stdlib.grouped(chunk).to(scala.List)
           val codepage: Codepage = codepages.utf8Codepage
           val stream = Iterator.from(chunks.iterator).stream.viaDuct(Transduction.encoder(codepage))
           val out = java.io.ByteArrayOutputStream()
@@ -1567,7 +1567,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
           case _ => ()
 
         recur(stream)
-        Universal.toString(builder).tt
+        Universal.toString(builder)
       . assert(icu || _ == summon[Charset].decoded(malformed))
 
       test(m"charset ducts roundtrip through both directions"):
@@ -1585,7 +1585,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
           case _ => ()
 
         recur(decoded)
-        Universal.toString(builder).tt
+        Universal.toString(builder)
       . assert(_ == exotic)
 
       test(m"record streams carry heap objects with credit counted in records"):
@@ -1654,11 +1654,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
       . assert(_ == (50*1000 + 49*50/2, 0.toByte, 49.toByte))
 
       test(m"memoize of a boxed stream assembles through the default path"):
-        Stream(Iterator(Array[Text](t"a", t"b"), Array[Text](t"c"))).memoize.to[List]
-      . assert(_ == List(t"a", t"b", t"c"))
+        Stream(Iterator(Array[Text]("a", "b"), Array[Text]("c"))).memoize.to[List]
+      . assert(_ == List("a", "b", "c"))
 
       test(m"memoize drains a text stream into a single text value"):
-        Stream(Iterator(t"ab", t"cd", t"e")).memoize.s
+        Stream(Iterator("ab", "cd", "e")).memoize
       . assert(_ == "abcde")
 
       test(m"truncate limits a stream to its first elements"):
@@ -1737,7 +1737,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests") uses soundness.threads
 
       test(m"chain reassembles a transformed pipeline"):
         val text = Stream(Iterator(Array[Byte](104, 105))).via(summon[Charset]).chain
-        text.to[List].join.s
+        text.to[List].join
       . assert(_ == "hi")
 
       test(m"records iterates across chunks in order"):

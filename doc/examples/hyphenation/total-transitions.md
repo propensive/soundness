@@ -11,24 +11,24 @@ frame
   code
       import hyphenations.englishHyphenation
 
-      val word: Text = t"tomorrow".hyphenate(hyphen = '-')
+      val word: Text = "tomorrow".hyphenate(hyphen = '-')
 frame
   label A line
   highlight line:..hyphenate  each run of letters, on its own
   code
       import hyphenations.englishHyphenation
 
-      val word: Text = t"tomorrow".hyphenate(hyphen = '-')
-      val line: Text = t"Tomorrow, and tomorrow, and tomorrow!".hyphenate(hyphen = '-')
+      val word: Text = "tomorrow".hyphenate(hyphen = '-')
+      val line: Text = "Tomorrow, and tomorrow, and tomorrow!".hyphenate(hyphen = '-')
 frame
   label Its parts
   highlight syllables  the commas and spaces are parts too
   code
       import hyphenations.englishHyphenation
 
-      val word: Text = t"tomorrow".hyphenate(hyphen = '-')
-      val line: Text = t"Tomorrow, and tomorrow, and tomorrow!".hyphenate(hyphen = '-')
-      val parts: List[Text] = t"Tomorrow, and".syllables.to[List]
+      val word: Text = "tomorrow".hyphenate(hyphen = '-')
+      val line: Text = "Tomorrow, and tomorrow, and tomorrow!".hyphenate(hyphen = '-')
+      val parts: List[Text] = "Tomorrow, and".syllables.to[List]
 ##
 ```
 

@@ -1,0 +1,21 @@
+jiku 2 release
+
+@ 0 1 0 16673f91ad61ea77084fea8b67da137a
++     def home[path: Instantiable across Paths from Text]: path = path("/home/work")
+
+@ 0 1 0 1e8f943973a0501019f7716091956ca4
++     JavaNioPath.genericize(java.nio.file.Paths.get("/tmp//x").nn)   // "/tmp/x"
+
+@ 0 2 0 08cda4af2426c1ec07d3888e7a84ef21
++       val file: java.io.File = JavaIoFile("/tmp/example")
++       JavaIoFile.genericize(file)   // "/tmp/example"
+
+@ 0 1 0 0e4c6cca595d2141128bbbe41ada4e8b
++       def home[path: Instantiable across Paths from Text]: path = path("/home/work")
+
+@ 0 1 0 05e01478bd59a9d3012096233ef0f57f
++       JavaNioPath.genericize(path)   // "/home/work"
+
+@ 0 2 0 1782822e642d60f01faf20031f15a3c7
++       val url: java.net.URL = JavaNetUrl("http://localhost:8080/api?q=text")
++       JavaNetUrl.genericize(url)   // "http://localhost:8080/api?q=text"

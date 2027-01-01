@@ -1,0 +1,47 @@
+jiku 2 release
+
+@ 0 3 0 0d400883678b9b0916c5b7b0468b69f1
++     "hyphenation".hyphenate(hyphen = '-')   // "hy-phen-ation"
++     "the algorithm".syllables.to[List]      // List("the", " ", "al", "go", "rithm")
++     "hyphenation".breakPoints               // the offsets 2 and 6
+
+@ 0 1 0 07c696d2e895de0a14efca041998754e
++       given Hyphenation = englishHyphenation.extending(patterns = List("klm9nop"))
+
+@ 0 1 0 037638fb1d31757c075f669236486d27
++       "klmnop".hyphenate(hyphen = '-')   // "klm-nop"
+
+@ 0 2 0 0b8c9b551b23f24c1fe798dfde9c4cd6
++       Takes the `patterns` (such as `"hy3ph"`), optional `exceptions` (such as
++       `"as-so-ciate"`), and the minimum fragment lengths `leftMin`, by default 2, and
+
+@ 0 1 0 1a4eeb69da675b8a0e320c9fcbb32ac7
++       given Hyphenation = Hyphenation(Seq("a1b", "c1d"), Seq("ef-gh"), leftMin = 1, rightMin = 1)
+
+@ 0 2 0 0da257475812740819752c260f5ec9aa
++       "abcd".hyphenate(hyphen = '-')   // "a-bc-d"
++       "efgh".hyphenate(hyphen = '-')   // "ef-gh"
+
+@ 0 1 0 1dc528685ea6d0e012c0583ef67392d7
++       given Hyphenation = englishHyphenation.extending(exceptions = List("hy-phenation"))
+
+@ 0 1 0 1c5c3737470eb7e11b853a4918356142
++       "hyphenation".hyphenate(hyphen = '-')   // "hy-phenation"
+
+@ 0 1 0 1665b2d7fc541cb519a91faa32293826
++             "hyphenation".hyphenate(hyphen = '-')   // "hy-phen-ation"
+
+@ 0 1 0 125191af62511d8f0a499fff507a4889
++             "hyphenation".hyphenate(hyphen = '-', leftMin = 4)   // "hyphen-ation"
+
+@ 0 1 0 0e972117d9d7ce5e0687dc5a1a4f8b41
++             "hyphenation".hyphenate(hyphen = '-', rightMin = 6)   // "hy-phenation"
+
+@ 0 1 0 1a4908707c1b3c030b4682e50652e465
++             "the algorithm runs".hyphenate(hyphen = '-')   // "the al-go-rithm runs"
+
+@ 0 1 0 13d262b70fa3f1811d96c9b3865a44f1
++     "the algorithm".syllables.to[List]   // List("the", " ", "al", "go", "rithm")
+
+@ 0 1 0 189ca7324de5f65d1b1feb2adba09e4e
++     "hyphenation".breakPoints.to[List]   // List(2, 6)

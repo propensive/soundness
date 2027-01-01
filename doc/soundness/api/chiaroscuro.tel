@@ -18,9 +18,9 @@ detail
 
     case class Person(name: Text, age: Int)
 
-    Person(t"Lear", 80).decompose
-    Person(t"Lear", 80).contrast(Person(t"Lear", 82))
-    // Juxtaposition.Collation(t"Person", List(t"name" -> Same(t"Lear"), t"age" -> Different(t"80", t"82", t"+2")), t"Person(Lear,80)", t"Person(Lear,82)")
+    Person("Lear", 80).decompose
+    Person("Lear", 80).contrast(Person("Lear", 82))
+    // Juxtaposition.Collation("Person", List("name" -> Same("Lear"), "age" -> Different("80", "82", "+2")), "Person(Lear,80)", "Person(Lear,82)")
     ```
 
     Three typeclasses do the work. `Decomposable` turns a value into a `Decomposition` — a
@@ -57,14 +57,14 @@ refer probably.Test
 
 entry .decompose   `value.decompose`: the value as a `Decomposition`, through its `Decomposable`
     An extension on any value with a `Decomposable`, which is derived for nearly everything:
-    `24.decompose` is `Decomposition.Primitive(t"Int", t"24", 24)`, and a case class is a
+    `24.decompose` is `Decomposition.Primitive("Int", "24", 24)`, and a case class is a
     `Decomposition.Product` of its fields.
 
     ```scala
     import soundness.*
 
     val x: Optional[Int] = 12
-    x.decompose   // Decomposition.Sum(t"Optional", Decomposition.Primitive(t"Int", t"12", 12), 12)
+    x.decompose   // Decomposition.Sum("Optional", Decomposition.Primitive("Int", "12", 12), 12)
     List('a', 'b').decompose
     ```
 
@@ -78,7 +78,7 @@ entry .contrast   `left.contrast(right)`: the two values juxtaposed, through the
     import soundness.*
 
     24.contrast(24)
-    t"alpha".contrast(t"alphb")
+    "alpha".contrast("alphb")
     List(1, 2, 3).contrast(List(1, 3))
     ```
 
@@ -99,8 +99,8 @@ entry .Contrastable   how two values of a type are juxtaposed into a `Juxtaposit
       case class Person(name: Text, age: Int)
       case class Play(title: Text, hero: Person, cast: List[Person])
 
-      val expected = Play(t"Othello", Person(t"Othello", 49), List(Person(t"Iago", 28), Person(t"Æmilia", 32)))
-      val observed = Play(t"Othello", Person(t"Othello", 43), List(Person(t"Emilia", 32), Person(t"Iago", 28)))
+      val expected = Play("Othello", Person("Othello", 49), List(Person("Iago", 28), Person("Æmilia", 32)))
+      val observed = Play("Othello", Person("Othello", 43), List(Person("Emilia", 32), Person("Iago", 28)))
       expected.contrast(observed)
       ```
 
@@ -131,7 +131,7 @@ entry .Contrastable   how two values of a type are juxtaposed into a `Juxtaposit
         ```scala
         import soundness.*
 
-        3.contrast(5)        // Juxtaposition.Different(t"3", t"5", t"+2")
+        3.contrast(5)        // Juxtaposition.Different("3", "5", "+2")
         1.5.contrast(1.25)
         Set(1, 2, 3).contrast(Set(2, 3, 4))
         ```
@@ -148,7 +148,6 @@ entry .Contrastable   how two values of a type are juxtaposed into a `Juxtaposit
         The difference reads `+{4}` for elements only on the right, `-{1}` for those only on
         the left, or `-{1}╱+{4}` for both, with sets of more than five elements elided.
     entry .exception   two `Exception`s: the same when their classes and messages are
-    entry .string   two `String`s, as `.text`
     entry .text   two `Text`s, character by character
         The characters are aligned with dissonance's diff, so an insertion or deletion is
         shown as one rather than as every later character differing; the result is a
@@ -198,11 +197,11 @@ entry .Decomposable   how a value is taken apart into a `Decomposition` for disp
 
       case class Person(name: Text, age: Int)
 
-      Person(t"Iago", 28).decompose
-      // Decomposition.Product(t"Person", Map(t"name" -> Primitive(t"Text", t"Iago", t"Iago"), t"age" -> Primitive(t"Int", t"28", 28)), Person(t"Iago", 28))
+      Person("Iago", 28).decompose
+      // Decomposition.Product("Person", Map("name" -> Primitive("Text", "Iago", "Iago"), "age" -> Primitive("Int", "28", 28)), Person("Iago", 28))
 
       val x: Optional[Int] = Unset
-      x.decompose   // Decomposition.Sum(t"Optional", Decomposition.Primitive(t"Unset", t"∅", Unset), Unset)
+      x.decompose   // Decomposition.Sum("Optional", Decomposition.Primitive("Unset", "∅", Unset), Unset)
       ```
 
       Decomposition renders leaves through `Inspectable`, not `Showable`: a test failure is
@@ -217,7 +216,6 @@ entry .Decomposable   how a value is taken apart into a `Decomposition` for disp
         any derivation; as an **object** it holds the standard leaves.
     entry .text   `Text` as a `Primitive` named `Text`
     entry .int   `Int` as a `Primitive` named `Int`
-    entry .string   `String` as a `Primitive` named `String`
     entry .decomposition   a `Decomposition` as itself
     entry #decomposition   the decomposition of a value
   entry .list   any `List` of a decomposable element, as a `Sequence` named `List`
@@ -285,10 +283,10 @@ entry .Juxtaposition   the result of comparing two values: the same, different, 
       ```scala
       import soundness.*
 
-      t"alpha".contrast(t"alphb") match
+      "alpha".contrast("alphb") match
         case Juxtaposition.Collation(name, comparison, left, right) => name
-        case Juxtaposition.Different(left, right, _)                 => t"different"
-        case Juxtaposition.Same(_)                                   => t"same"
+        case Juxtaposition.Different(left, right, _)                 => "different"
+        case Juxtaposition.Same(_)                                   => "same"
       ```
 
       The probably framework flattens a juxtaposition to `TestEvent.CompareRow`s, pre-order
@@ -366,8 +364,8 @@ entry .teletypeables   the terminal rendering of a `Juxtaposition`, a given to i
         def positive: Color in Srgb    = WebColors.LimeGreen
         def negative: Color in Srgb    = WebColors.Red
 
-      24.contrast(24).teletype.plain                // t"The value 24 was expected"
-      t"alpha".contrast(t"alphb").teletype.plain
+      24.contrast(24).teletype.plain                // "The value 24 was expected"
+      "alpha".contrast("alphb").teletype.plain
       ```
   entry .juxtapositionTeletype   renders a `Juxtaposition` as styled terminal text
       Needs a `Text is Measurable` (for column widths) and a `JuxtapositionPalette`. A

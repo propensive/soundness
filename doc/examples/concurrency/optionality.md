@@ -12,7 +12,7 @@ frame
       import threads.virtualThreads, probates.cancelProbate, strategies.throwUnsafely
 
       def answer(): Text = supervise:
-        val oracle = async(t"Beware the ides of March")
+        val oracle = async("Beware the ides of March")
         oracle.await()
 frame
   label Waiting for a tenth of a second
@@ -21,17 +21,17 @@ frame
       import threads.virtualThreads, probates.cancelProbate, strategies.throwUnsafely
 
       def answer(): Optional[Text] = supervise:
-        val oracle = async(t"Beware the ides of March")
+        val oracle = async("Beware the ides of March")
         safely(oracle.await(0.1*Second))
 frame
   label What silence means
-  highlight or(t"The..silent")  the default, chosen where it is read
+  highlight or("The..silent")  the default, chosen where it is read
   code
       import threads.virtualThreads, probates.cancelProbate, strategies.throwUnsafely
 
       def answer(): Text = supervise:
-        val oracle = async(t"Beware the ides of March")
-        safely(oracle.await(0.1*Second)).or(t"The oracle is silent")
+        val oracle = async("Beware the ides of March")
+        safely(oracle.await(0.1*Second)).or("The oracle is silent")
 ##
 ```
 

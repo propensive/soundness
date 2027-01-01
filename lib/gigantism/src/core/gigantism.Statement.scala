@@ -64,14 +64,14 @@ object Definition extends scala.caps.Pure:
   // definitions within a body become the new definition's own when the body is given.
   private def value(name: Text, tpe: Type, body: Term, flags: Flags.FlagSet)(using Quotes): Val =
     given Contexts.Context = context
-    val symbol = Symbols.newSymbol(context.owner, Names.termName(name.s), flags, tpe.rawType)
+    val symbol = Symbols.newSymbol(context.owner, Names.termName(name), flags, tpe.rawType)
     positioned(tpd.ValDef(symbol.asTerm, body.tree.changeNonLocalOwners(symbol)))
 
   given test: TypeTest[Optional[Tree], Definition] = shapeTest(_.isInstanceOf[tpd.MemberDef])
 
   extension (definition: Definition)
     def name: Text =
-      scala.Universal.toString(Universal.cast[tpd.MemberDef](definition.statementTree).name).tt
+      scala.Universal.toString(Universal.cast[tpd.MemberDef](definition.statementTree).name)
 
   // The definition of a `val`, a `var` or a parameter.
   opaque type Val <: Definition = Definition

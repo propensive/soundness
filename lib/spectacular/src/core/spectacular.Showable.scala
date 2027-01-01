@@ -54,19 +54,18 @@ object Showable:
   :   Text =
 
     val builder = TextBuilder()
-    builder.append(left.tt)
+    builder.append(left)
     var first = true
 
     traversable.traverse(values).each: value =>
-      if first then first = false else builder.append(separator.tt)
-      builder.append(String.valueOf(value).nn.tt)
+      if first then first = false else builder.append(separator)
+      builder.append(String.valueOf(value).nn)
 
-    builder.append(right.tt)
+    builder.append(right)
     builder()
 
   given showable: [value: Textualizable] => value is Showable = value.textual(_)
   given text: [text <: Text] => text is Showable = identity(_)
-  given string: String is Showable = _.tt
   given char: Char is Showable = char => char.tt
   given long: Long is Showable = long => long.tt
   given int: Int is Showable = int => int.tt
@@ -80,7 +79,7 @@ object Showable:
   given boolean: [boolean <: Boolean] => (affirmation: Affirmation) => boolean is Showable =
     affirmation(_)
 
-  given option: [value: Showable] => Option[value] is Showable = _.fold("none".tt)(value.text(_))
+  given option: [value: Showable] => Option[value] is Showable = _.fold("none")(value.text(_))
   given memory: Memory is Showable = _.text
   given enumeration: [enumeration <: reflect.Enum] => enumeration is Showable = _.identifier
 
@@ -94,13 +93,15 @@ object Showable:
   given sequence: [element: Showable] => Sequence[element] is Showable =
     sequence => enclose(sequence.map(_.show), "[ ", " ", " ]")
 
-  given none: None.type is Showable = none => "none".tt
+  given none: None.type is Showable = none => "none"
 
   given specializable: Specializable is Showable = value =>
     val name = runtimeClass(value).nn.getName.nn
-    name.substring(name.lastIndexOf('.') + 1).nn.dropRight(1).toLowerCase.nn.tt
 
-  given zerary: Ordinal is Showable = ordinal => s"${ordinal.n0}.₀".tt
+    Primitive.toLowerCase
+      ( Primitive.substring(name, Primitive.lastIndexOf(name, '.') + 1).stdlib.dropRight(1) )
+
+  given zerary: Ordinal is Showable = ordinal => s"${ordinal.n0}.₀"
 
   given typeRepr: (quotes: Quotes) => quotes.reflect.TypeRepr is Showable = repr =>
     stenography.internal.name(using repr.asType)

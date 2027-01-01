@@ -60,66 +60,66 @@ object Tests extends Suite("dom", m"Querencia tests"):
   def run(): Unit =
     suite(m"DOM navigation and JavaScript rendering"):
       test(m"a navigated DOM call renders to JavaScript"):
-        Javascript.serialize(document.createElement(t"p").setAttribute(t"lang", t"da").expr)
-      . assert(_ == t"document.createElement('p').setAttribute('lang', 'da')")
+        Javascript.serialize(document.createElement("p").setAttribute("lang", "da").expr)
+      . assert(_ == "document.createElement('p').setAttribute('lang', 'da')")
 
       test(m"what is done with a value which may be absent renders as a test for it"):
         Javascript.serialize:
-          document.getElementById(t"lear").narrow["HTMLElement"].let((lear: Element) => lear.focus())
+          document.getElementById("lear").narrow["HTMLElement"].let((lear: Element) => lear.focus())
           . expr
       . assert:
-          _ == t"(function (it) { return it == null ? null : it.focus(); })(document.getElementById('lear'))"
+          _ == "(function (it) { return it == null ? null : it.focus(); })(document.getElementById('lear'))"
 
       test(m"a value in place of one which is absent renders as a choice"):
-        Javascript.serialize(document.getElementById(t"lear").or(document.createElement(t"p")).expr)
-      . assert(_ == t"(document.getElementById('lear') ?? document.createElement('p'))")
+        Javascript.serialize(document.getElementById("lear").or(document.createElement("p")).expr)
+      . assert(_ == "(document.getElementById('lear') ?? document.createElement('p'))")
 
       test(m"whether a value is present renders as a comparison"):
-        Javascript.serialize(document.getElementById(t"lear").present.expr)
-      . assert(_ == t"(document.getElementById('lear') != null)")
+        Javascript.serialize(document.getElementById("lear").present.expr)
+      . assert(_ == "(document.getElementById('lear') != null)")
 
       test(m"array indexing renders to a bracket access"):
-        Javascript.serialize(document.querySelectorAll(t".btn")(0).absent.expr)
-      . assert(_ == t"(document.querySelectorAll('.btn')[0] == null)")
+        Javascript.serialize(document.querySelectorAll(".btn")(0).absent.expr)
+      . assert(_ == "(document.querySelectorAll('.btn')[0] == null)")
 
       test(m"the `window` global renders a method call"):
-        Javascript.serialize(window.alert(t"hi").expr)
-      . assert(_ == t"window.alert('hi')")
+        Javascript.serialize(window.alert("hi").expr)
+      . assert(_ == "window.alert('hi')")
 
       test(m"navigating through `window.document` chains"):
-        Javascript.serialize(window.document.createElement(t"x").remove().expr)
-      . assert(_ == t"window.document.createElement('x').remove()")
+        Javascript.serialize(window.document.createElement("x").remove().expr)
+      . assert(_ == "window.document.createElement('x').remove()")
 
       test(m"the named getter, setter and deleter of `Storage` are called by name"):
         List
-          ( Javascript.serialize(window.localStorage.getItem(t"crown").expr),
-            Javascript.serialize(window.localStorage.setItem(t"crown", t"gold").expr),
-            Javascript.serialize(window.sessionStorage.removeItem(t"crown").expr) )
+          ( Javascript.serialize(window.localStorage.getItem("crown").expr),
+            Javascript.serialize(window.localStorage.setItem("crown", "gold").expr),
+            Javascript.serialize(window.sessionStorage.removeItem("crown").expr) )
       . assert:
           _ == List
-            ( t"window.localStorage.getItem('crown')",
-              t"window.localStorage.setItem('crown', 'gold')",
-              t"window.sessionStorage.removeItem('crown')" )
+            ( "window.localStorage.getItem('crown')",
+              "window.localStorage.setItem('crown', 'gold')",
+              "window.sessionStorage.removeItem('crown')" )
 
       test(m"a string argument is escaped for the JavaScript string literal"):
-        Javascript.serialize(document.getElementById(t"it's a \\ backslash").expr)
-      . assert(_ == t"document.getElementById('it\\'s a \\\\ backslash')")
+        Javascript.serialize(document.getElementById("it's a \\ backslash").expr)
+      . assert(_ == "document.getElementById('it\\'s a \\\\ backslash')")
 
       test(m"a member access has the precise refined foreign type"):
         val element: Foreign of Optional["HTMLElement"] from Browser =
-          document.getElementById(t"lear").narrow["HTMLElement"]
+          document.getElementById("lear").narrow["HTMLElement"]
 
         element.expr
       . assert:
           case Foreign.Expression.Apply(Foreign.Expression.Select(root, member, owner), arguments) =>
-            Javascript.serialize(root) == t"document" && member == t"getElementById"
-            && owner == t"Document" && arguments.map(Javascript.serialize(_)) == scala.List(t"'lear'")
+            Javascript.serialize(root) == "document" && member == "getElementById"
+            && owner == "Document" && arguments.map(Javascript.serialize(_)) == scala.List("'lear'")
 
           case _ =>
             false
 
       test(m"indexing yields the element's foreign type"):
-        val element: Foreign of Optional["Node"] from Browser = document.querySelectorAll(t".x")(0)
+        val element: Foreign of Optional["Node"] from Browser = document.querySelectorAll(".x")(0)
 
         element.expr
       . assert:
@@ -128,13 +128,13 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
     suite(m"Honeycomb integration"):
       test(m"a foreign DOM expression is accepted as an `onclick` handler"):
-        Button(onclick = document.createElement(t"p").remove()).show
-      . assert(_.contains(t"onclick=\"document.createElement('p').remove()\""))
+        Button(onclick = document.createElement("p").remove()).show
+      . assert(_.contains("onclick=\"document.createElement('p').remove()\""))
 
       test(m"a chained handler renders inside the rendered HTML"):
-        val found = document.querySelector(t".x").narrow["HTMLElement"]
+        val found = document.querySelector(".x").narrow["HTMLElement"]
         Button(onclick = found.let((found: Element) => found.click())).show
-      . assert(_.contains(t"it.click(); })(document.querySelector('.x'))"))
+      . assert(_.contains("it.click(); })(document.querySelector('.x'))"))
 
     // Each quote is compiled with Scala.js and linked as this suite is compiled, so what is
     // tested here is a constant of this class. The scripts are run when Node.js is installed,
@@ -145,29 +145,29 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val census: Javascript = Javascript.script:
         '{
-          val name: Text = t"Horatio"
-          java.lang.System.out.nn.println(t"$name has ${name.length} letters".s)
+          val name: Text = "Horatio"
+          java.lang.System.out.nn.println(t"$name has ${name.length} letters")
         }
 
       val answer: Javascript = Javascript.module:
         '{java.lang.System.out.nn.println("Nay, answer me")}
 
-      val ghost: Text = t"the \"King\" </script> walks \\ again"
+      val ghost: Text = "the \"King\" </script> walks \\ again"
       val hour: Int = 12
 
       def hail(name: Text): Javascript = Javascript.script:
-        '{java.lang.System.out.nn.println("Hail, "+${Javascript.embed(name)}.s)}
+        '{java.lang.System.out.nn.println("Hail, "+${Javascript.embed(name)})}
 
       val sighting: Javascript = Javascript.script:
         ' {
             val seen: Text = ${Javascript.embed(ghost)}
             val time: Int = ${Javascript.embed(hour)}
-            java.lang.System.out.nn.println(t"$seen at ${time + 1}".s)
+            java.lang.System.out.nn.println(t"$seen at ${time + 1}")
           }
 
       val vigil: Javascript =
         import embeddings.scriptEmbedding
-        Javascript.module('{java.lang.System.out.nn.println($ghost.s)})
+        Javascript.module('{java.lang.System.out.nn.println($ghost)})
 
       test(m"a quote compiles to a classic script"):
         challenge.kind
@@ -178,45 +178,45 @@ object Tests extends Suite("dom", m"Querencia tests"):
       . assert(_ == Javascript.Kind.Module)
 
       test(m"a compiled script includes its string literals"):
-        challenge.source.contains(t"Who's there?")
+        challenge.source.contains("Who's there?")
       . assert(_ == true)
 
       test(m"a script has the JavaScript media type"):
         challenge.mediaType.show
-      . assert(_ == t"text/javascript; charset=UTF-8")
+      . assert(_ == "text/javascript; charset=UTF-8")
 
       if safely(sh"node --version".exec[Exit]()) != Exit.Ok
-      then Out.println(t"Node.js is not installed; skipping the tests which run a script.")
+      then Out.println("Node.js is not installed; skipping the tests which run a script.")
       else
         test(m"a compiled script runs"):
           sh"node -e ${challenge.source}".exec[Text]().trim
-        . assert(_ == t"Who's there?")
+        . assert(_ == "Who's there?")
 
         test(m"a script which uses a Soundness library runs"):
           sh"node -e ${census.source}".exec[Text]().trim
-        . assert(_ == t"Horatio has 7 letters")
+        . assert(_ == "Horatio has 7 letters")
 
         test(m"a compiled module runs"):
           sh"node --input-type=module -e ${answer.source}".exec[Text]().trim
-        . assert(_ == t"Nay, answer me")
+        . assert(_ == "Nay, answer me")
 
         test(m"a script reads the values spliced into it"):
           sh"node -e ${sighting.source}".exec[Text]().trim
-        . assert(_ == t"the \"King\" </script> walks \\ again at 13")
+        . assert(_ == "the \"King\" </script> walks \\ again at 13")
 
         test(m"one compiled script takes different values"):
-          List(t"Marcellus", t"Bernardo").map: name =>
+          List("Marcellus", "Bernardo").map: name =>
             sh"node -e ${hail(name).source}".exec[Text]().trim
-        . assert(_ == List(t"Hail, Marcellus", t"Hail, Bernardo"))
+        . assert(_ == List("Hail, Marcellus", "Hail, Bernardo"))
 
         test(m"a module reads a value spliced by conversion"):
           sh"node --input-type=module -e ${vigil.source}".exec[Text]().trim
-        . assert(_ == t"the \"King\" </script> walks \\ again")
+        . assert(_ == "the \"King\" </script> walks \\ again")
 
       // A stage for the scripts which call the browser: Node.js has no DOM, so this stands in
       // for one, with the members of `dom.idl` which the scripts use.
       val stage: Text =
-        t"""
+        """
           const element = (id) => ({
             id, tagName: "P", nodeName: id.toUpperCase(), textContent: "words of " + id,
             dispatchEvent(event) { console.log(event.type + " to " + id); return true; },
@@ -293,35 +293,35 @@ object Tests extends Suite("dom", m"Querencia tests"):
       def staged(script: Javascript): Text = sh"node -e ${stage+script.source}".exec[Text]().trim
 
       val title: Javascript = Javascript.script:
-        '{java.lang.System.out.nn.println(document.title.call[Text]().s)}
+        '{java.lang.System.out.nn.println(document.title.call[Text]())}
 
       val words: Javascript = Javascript.script:
-        '{java.lang.System.out.nn.println(document.getElementById(t"ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.textContent).call[Text]().s)}
+        '{java.lang.System.out.nn.println(document.getElementById("ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.textContent).call[Text]())}
 
       val nested: Javascript = Javascript.script:
-        '{java.lang.System.out.nn.println(window.document.nodeName.call[Text]().s)}
+        '{java.lang.System.out.nn.println(window.document.nodeName.call[Text]())}
 
       val attribute: Javascript = Javascript.script:
         ' {
-            val value: Text = document.querySelector(t"p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.getAttribute(t"lang")).call[Text]()
-            java.lang.System.out.nn.println(value.s)
+            val value: Text = document.querySelector("p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.getAttribute("lang")).call[Text]()
+            java.lang.System.out.nn.println(value)
           }
 
       val flags: Javascript = Javascript.script:
         ' {
-            val lang: Boolean = document.querySelector(t"p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hasAttribute(t"lang")).call[Boolean]()
-            val dir: Boolean = document.querySelector(t"p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hasAttribute(t"dir")).call[Boolean]()
+            val lang: Boolean = document.querySelector("p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hasAttribute("lang")).call[Boolean]()
+            val dir: Boolean = document.querySelector("p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hasAttribute("dir")).call[Boolean]()
             java.lang.System.out.nn.println(java.lang.String.valueOf(lang).nn+" "+java.lang.String.valueOf(dir).nn)
           }
 
       val alert: Javascript = Javascript.script:
-        '{window.alert(t"Who's there?").call[Unit]()}
+        '{window.alert("Who's there?").call[Unit]()}
 
       val nullary: Javascript = Javascript.script:
-        '{document.getElementById(t"lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click()).call[Unit]()}
+        '{document.getElementById("lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click()).call[Unit]()}
 
       val bare: Javascript = Javascript.script:
-        '{document.getElementById(t"fool").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click).call[Unit]()}
+        '{document.getElementById("fool").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click).call[Unit]()}
 
       val scroll: Javascript = Javascript.script:
         ' {
@@ -331,41 +331,41 @@ object Tests extends Suite("dom", m"Querencia tests"):
           }
 
       val indexed: Javascript = Javascript.script:
-        '{java.lang.System.out.nn.println(document.querySelectorAll(t"p")(1).narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.id).call[Text]().s)}
+        '{java.lang.System.out.nn.println(document.querySelectorAll("p")(1).narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.id).call[Text]())}
 
       val held: Javascript = Javascript.script:
         ' {
             val ghost: Foreign of "Element" from Browser =
-              document.getElementById(t"ghost").or(document.createElement(t"p"))
+              document.getElementById("ghost").or(document.createElement("p"))
               . call[Foreign of "Element" from Browser]()
 
-            java.lang.System.out.nn.println(ghost.textContent.call[Text]().s)
-            ghost.setAttribute(t"lang", t"da").call[Unit]()
+            java.lang.System.out.nn.println(ghost.textContent.call[Text]())
+            ghost.setAttribute("lang", "da").call[Unit]()
           }
 
       val passed: Javascript = Javascript.script:
         ' {
             val ghost: Foreign of "Element" from Browser =
-              document.getElementById(t"ghost").or(document.createElement(t"p"))
+              document.getElementById("ghost").or(document.createElement("p"))
               . call[Foreign of "Element" from Browser]()
 
-            val same: Boolean = document.getElementById(t"ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.contains(ghost)).call[Boolean]()
-            val other: Boolean = document.getElementById(t"lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.contains(ghost)).call[Boolean]()
+            val same: Boolean = document.getElementById("ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.contains(ghost)).call[Boolean]()
+            val other: Boolean = document.getElementById("lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.contains(ghost)).call[Boolean]()
             java.lang.System.out.nn.println(java.lang.String.valueOf(same).nn+" "+java.lang.String.valueOf(other).nn)
           }
 
       val composed: Javascript = Javascript.script:
         ' {
             val added: Text =
-              document.querySelector(t"p").let: (stage: Foreign of "Element" from Browser) =>
-                stage.appendChild(document.createElement(t"em")).nodeName
+              document.querySelector("p").let: (stage: Foreign of "Element" from Browser) =>
+                stage.appendChild(document.createElement("em")).nodeName
 
               . call[Text]()
 
-            java.lang.System.out.nn.println(added.s)
+            java.lang.System.out.nn.println(added)
           }
 
-      val greeting: Text = t"Stand, and unfold yourself"
+      val greeting: Text = "Stand, and unfold yourself"
 
       val spoken: Javascript = Javascript.script:
         '{window.alert(${Javascript.embed(greeting)}).call[Unit]()}
@@ -373,27 +373,27 @@ object Tests extends Suite("dom", m"Querencia tests"):
       val renamed: Javascript = Javascript.script:
         ' {
             val ghost: Foreign of "HTMLElement" from Browser =
-              document.getElementById(t"ghost").or(document.createElement(t"p")).narrow["HTMLElement"]
+              document.getElementById("ghost").or(document.createElement("p")).narrow["HTMLElement"]
               . call[Foreign of "HTMLElement" from Browser]()
 
-            ghost.title = t"Hamlet's father"
-            document.getElementById(t"lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hidden = true)
+            ghost.title = "Hamlet's father"
+            document.getElementById("lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hidden = true)
           }
 
       val listened: Javascript = Javascript.script:
         ' {
-            document.getElementById(t"bell").or(document.createElement(t"p")).addEventListener
-              ( t"toll",
+            document.getElementById("bell").or(document.createElement("p")).addEventListener
+              ( "toll",
                 (event: Foreign of "Event" from Browser) =>
-                  java.lang.System.out.nn.println(event.`type`.call[Text]().s)
+                  java.lang.System.out.nn.println(event.`type`.call[Text]())
                   event.preventDefault().call[Unit]() )
             . call[Unit]()
           }
 
       val narrowed: Javascript = Javascript.script:
         ' {
-            document.getElementById(t"door").or(document.createElement(t"p")).addEventListener
-              ( t"click",
+            document.getElementById("door").or(document.createElement("p")).addEventListener
+              ( "click",
                 (event: Foreign of "MouseEvent" from Browser) =>
                   val x: S32 = event.clientX.call[S32]()
                   val y: S32 = event.clientY.call[S32]()
@@ -403,7 +403,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val targeted: Javascript = Javascript.script:
         ' {
-            val door = document.getElementById(t"door").or(document.createElement(t"p"))
+            val door = document.getElementById("door").or(document.createElement("p"))
 
             door.narrow["HTMLElement"].onclick =
               (event: Foreign of "Event" from Browser) =>
@@ -436,21 +436,21 @@ object Tests extends Suite("dom", m"Querencia tests"):
                 ( document,
                   all,
                   (node: Foreign of "Node" from Browser) =>
-                    if node.nodeName.call[Text]() == t"THORN" then reject else accept )
+                    if node.nodeName.call[Text]() == "THORN" then reject else accept )
               . call[Foreign of "NodeIterator" from Browser]()
 
             def name(node: Foreign of "Node" from Browser): Text = node.nodeName.call[Text]()
             val first: Optional[Foreign of "Node" from Browser] = flowers.nextNode().call()
             val second: Optional[Foreign of "Node" from Browser] = flowers.nextNode().call()
-            java.lang.System.out.nn.println(first.lay(t"none")(name(_)).s)
-            java.lang.System.out.nn.println(second.lay(t"none")(name(_)).s)
+            java.lang.System.out.nn.println(first.lay("none")(name(_)))
+            java.lang.System.out.nn.println(second.lay("none")(name(_)))
           }
 
       val mapped: Javascript = Javascript.script:
         ' {
-            window.fetch(t"/hamlet")
+            window.fetch("/hamlet")
             . map((response: Foreign of "Response" from Browser) => response.text())
-            . map((body: Text) => java.lang.System.out.nn.println(body.s))
+            . map((body: Text) => java.lang.System.out.nn.println(body))
             . call[Unit]()
 
             java.lang.System.out.nn.println("first")
@@ -458,181 +458,181 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val recovered: Javascript = Javascript.script:
         ' {
-            window.fetch(t"/lost")
+            window.fetch("/lost")
             . map((response: Foreign of "Response" from Browser) => response.text())
-            . recover((error: Foreign of "any" from Browser) => t"the rest is silence")
-            . map((body: Text) => java.lang.System.out.nn.println(body.s))
+            . recover((error: Foreign of "any" from Browser) => "the rest is silence")
+            . map((body: Text) => java.lang.System.out.nn.println(body))
             . call[Unit]()
           }
 
       val awaited: Javascript = Javascript.script:
         ' {
             promise:
-              val response = window.fetch(t"/macbeth").await()
+              val response = window.fetch("/macbeth").await()
               val ok: Boolean = response.ok.call()
               val body: Text = response.text().await().call()
-              java.lang.System.out.nn.println(body.s+" "+java.lang.String.valueOf(ok))
+              java.lang.System.out.nn.println(body+" "+java.lang.String.valueOf(ok))
 
             java.lang.System.out.nn.println("first")
           }
 
       val promised: Javascript = Javascript.script:
         ' {
-            promise(window.fetch(t"/othello").await().text().await())
-            . map((body: Text) => java.lang.System.out.nn.println(body.s))
+            promise(window.fetch("/othello").await().text().await())
+            . map((body: Text) => java.lang.System.out.nn.println(body))
           }
 
       // The scripts which follow are written without `call`: a navigation is made where it is
       // written.
       val stated: Javascript = Javascript.script:
         ' {
-            window.alert(t"Who's there?")
-            document.getElementById(t"lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click())
-            document.getElementById(t"fool").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click()).call()
+            window.alert("Who's there?")
+            document.getElementById("lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click())
+            document.getElementById("fool").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click()).call()
           }
 
       val bound: Javascript = Javascript.script:
         ' {
-            document.getElementById(t"ghost").narrow["HTMLElement"].let:
+            document.getElementById("ghost").narrow["HTMLElement"].let:
               (ghost: Foreign of "HTMLElement" from Browser) =>
                 val words: Text = ghost.textContent.call()
-                java.lang.System.out.nn.println(words.s)
-                ghost.setAttribute(t"lang", t"da")
+                java.lang.System.out.nn.println(words)
+                ghost.setAttribute("lang", "da")
                 ghost.title = words
           }
 
       val once: Javascript = Javascript.script:
         ' {
-            val made = document.createElement(t"em")
-            val stage = document.querySelector(t"p").or(document.createElement(t"div"))
+            val made = document.createElement("em")
+            val stage = document.querySelector("p").or(document.createElement("div"))
             stage.appendChild(made)
             stage.appendChild(made)
           }
 
       val derived: Javascript = Javascript.script:
         ' {
-            val paragraphs = document.querySelectorAll(t"p")
+            val paragraphs = document.querySelectorAll("p")
             val second = paragraphs(1).narrow["Element"]
             val there: Boolean = second.present.call()
-            val name: Text = second.lay(t"nobody")((found: Foreign of "Element" from Browser) => found.id).call()
+            val name: Text = second.lay("nobody")((found: Foreign of "Element" from Browser) => found.id).call()
 
             val known: Boolean =
               second.lay(false): (found: Foreign of "Element" from Browser) =>
-                found.hasAttribute(t"lang")
+                found.hasAttribute("lang")
 
               . call()
 
-            java.lang.System.out.nn.println(name.s+" "+java.lang.String.valueOf(known).nn+" "+there)
+            java.lang.System.out.nn.println(name+" "+java.lang.String.valueOf(known).nn+" "+there)
           }
 
       val chosen: Javascript = Javascript.script:
         ' {
-            val door = document.getElementById(t"door").or(document.createElement(t"p"))
-            val open: Boolean = door.hasAttribute(t"lang").call()
-            if open then window.alert(t"Enter") else window.alert(t"Knock")
-            if !open then window.alert(t"Enter") else window.alert(t"Knock")
+            val door = document.getElementById("door").or(document.createElement("p"))
+            val open: Boolean = door.hasAttribute("lang").call()
+            if open then window.alert("Enter") else window.alert("Knock")
+            if !open then window.alert("Enter") else window.alert("Knock")
           }
 
       val heard: Javascript = Javascript.script:
         ' {
-            document.getElementById(t"bell").or(document.createElement(t"p")).addEventListener
-              ( t"toll",
+            document.getElementById("bell").or(document.createElement("p")).addEventListener
+              ( "toll",
                 (event: Foreign of "Event" from Browser) =>
                   val kind: Text = event.`type`.call()
-                  java.lang.System.out.nn.println(kind.s)
+                  java.lang.System.out.nn.println(kind)
                   event.preventDefault() )
           }
 
       val built: Javascript = Javascript.script:
         ' {
-            val play = Browser.URL(t"https://globe.example/hamlet?act=3")
+            val play = Browser.URL("https://globe.example/hamlet?act=3")
             val host: Text = play.hostname.call()
             val path: Text = play.pathname.call()
-            java.lang.System.out.nn.println(host.s+" "+path.s)
+            java.lang.System.out.nn.println(host+" "+path)
           }
 
       val based: Javascript = Javascript.script:
         ' {
-            val address: Text = Browser.URL(t"/lear", t"https://globe.example").href.call()
-            java.lang.System.out.nn.println(address.s)
+            val address: Text = Browser.URL("/lear", "https://globe.example").href.call()
+            java.lang.System.out.nn.println(address)
           }
 
       val announced: Javascript = Javascript.script:
-        '{document.getElementById(t"ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.dispatchEvent(Browser.Event(t"enter")))}
+        '{document.getElementById("ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.dispatchEvent(Browser.Event("enter")))}
 
       val recorded: Javascript = Javascript.script:
         ' {
-            val exit = Browser.Event(t"exit", (bubbles = true, cancelable = false))
+            val exit = Browser.Event("exit", (bubbles = true, cancelable = false))
             val rises: Boolean = exit.bubbles.call()
-            val entrance: Boolean = Browser.Event(t"enter").bubbles.call()
+            val entrance: Boolean = Browser.Event("enter").bubbles.call()
             java.lang.System.out.nn.println(java.lang.String.valueOf(rises).nn+" "+entrance)
           }
 
       val posted: Javascript = Javascript.script:
         ' {
             promise:
-              val response = window.fetch(t"/macbeth", (method = t"POST", keepalive = true)).await()
+              val response = window.fetch("/macbeth", (method = "POST", keepalive = true)).await()
               val body: Text = response.text().await().call()
-              java.lang.System.out.nn.println(body.s)
+              java.lang.System.out.nn.println(body)
           }
 
       val kept: Javascript = Javascript.script:
         ' {
-            val manner = (method = t"PUT")
-            val method: Text = Browser.Request(t"https://globe.example/lear", manner).method.call()
-            java.lang.System.out.nn.println(method.s)
+            val manner = (method = "PUT")
+            val method: Text = Browser.Request("https://globe.example/lear", manner).method.call()
+            java.lang.System.out.nn.println(method)
           }
 
       val shaded: Javascript = Javascript.script:
         ' {
-            val ghost = document.getElementById(t"ghost").or(document.createElement(t"p"))
-            val shade = ghost.attachShadow((mode = t"open"))
+            val ghost = document.getElementById("ghost").or(document.createElement("p"))
+            val shade = ghost.attachShadow((mode = "open"))
             val name: Text = shade.nodeName.call()
-            java.lang.System.out.nn.println(name.s)
+            java.lang.System.out.nn.println(name)
           }
 
       val serving: Javascript = Javascript.worker:
         ' {
             worker.addEventListener
-              ( t"fetch",
+              ( "fetch",
                 (event: Foreign of "FetchEvent" from Browser) =>
                   val address: Text = event.request.url.call()
-                  java.lang.System.out.nn.println(address.s)
-                  event.respondWith(promise(Browser.Response(t"words of Lear"))) )
+                  java.lang.System.out.nn.println(address)
+                  event.respondWith(promise(Browser.Response("words of Lear"))) )
           }
 
       val missed: Javascript = Javascript.script:
         ' {
-            val nobody = document.getElementById(t"nobody")
+            val nobody = document.getElementById("nobody")
             val missing: Boolean = nobody.absent.call()
             nobody.let((found: Foreign of "Element" from Browser) => found.remove())
 
             val name: Text =
-              nobody.lay(t"no one")((found: Foreign of "Element" from Browser) => found.id).call()
+              nobody.lay("no one")((found: Foreign of "Element" from Browser) => found.id).call()
 
-            val stand: Text = nobody.or(document.createElement(t"em")).tagName.call()
+            val stand: Text = nobody.or(document.createElement("em")).tagName.call()
 
             java.lang.System.out.nn.println:
-              java.lang.String.valueOf(missing).nn+" "+name.s+" "+stand.s
+              java.lang.String.valueOf(missing).nn+" "+name+" "+stand
           }
 
       val parsed: Javascript = Javascript.script:
         ' {
-            val sound: Boolean = Browser.URL.canParse(t"https://globe.example/lear").call()
-            val unsound: Boolean = Browser.URL.canParse(t"the globe").call()
+            val sound: Boolean = Browser.URL.canParse("https://globe.example/lear").call()
+            val unsound: Boolean = Browser.URL.canParse("the globe").call()
             java.lang.System.out.nn.println(java.lang.String.valueOf(sound).nn+" "+unsound)
           }
 
       val sought: Javascript = Javascript.script:
         ' {
             val nobody: Optional[Foreign of "Element" from Browser] =
-              document.getElementById(t"nobody").call()
+              document.getElementById("nobody").call()
 
             val ghost: Optional[Foreign of "Element" from Browser] =
-              document.getElementById(t"ghost").call()
+              document.getElementById("ghost").call()
 
-            val name: Text = ghost.lay(t"nobody"): ghost => ghost.id.call[Text]()
-            java.lang.System.out.nn.println(java.lang.String.valueOf(nobody.absent).nn+" "+name.s)
+            val name: Text = ghost.lay("nobody"): ghost => ghost.id.call[Text]()
+            java.lang.System.out.nn.println(java.lang.String.valueOf(nobody.absent).nn+" "+name)
           }
 
       val address: HttpUrl = url"https://globe.example/macbeth"
@@ -643,47 +643,47 @@ object Tests extends Suite("dom", m"Querencia tests"):
       val fetched: Javascript = Javascript.script:
         ' {
             given abstractable: (java.net.URI is Abstractable across Urls to Text) =
-              _.toASCIIString.nn.tt
+              _.toASCIIString.nn
 
             promise:
               val play: java.net.URI = java.net.URI("https://globe.example/macbeth")
               val body: Text = window.fetch(play).await().text().await().call()
-              java.lang.System.out.nn.println(body.s)
+              java.lang.System.out.nn.println(body)
           }
 
       val returned: Javascript = Javascript.script:
         ' {
             given instantiable: (java.net.URI is Instantiable across Urls from Text) =
-              text => java.net.URI(text.s)
+              text => java.net.URI(text)
 
-            val play: java.net.URI = Browser.URL(t"/lear", t"https://globe.example").call()
+            val play: java.net.URI = Browser.URL("/lear", "https://globe.example").call()
             java.lang.System.out.nn.println(play.getPath)
           }
 
       val enrolled: Javascript = Javascript.script:
         ' {
             promise:
-              val enrolment = window.navigator.serviceWorker.register(t"/worker.js").await()
+              val enrolment = window.navigator.serviceWorker.register("/worker.js").await()
               val reach: Text = enrolment.scope.call()
-              java.lang.System.out.nn.println(reach.s)
+              java.lang.System.out.nn.println(reach)
           }
 
       val stocked: Javascript = Javascript.worker:
         ' {
             worker.addEventListener
-              ( t"install",
+              ( "install",
                 (event: Foreign of "ExtendableEvent" from Browser) =>
                   event.waitUntil:
                     promise:
-                      val store = worker.caches.open(t"globe").await()
-                      store.addAll(List(t"/", t"/hamlet")).await()
+                      val store = worker.caches.open("globe").await()
+                      store.addAll(List("/", "/hamlet")).await()
                       worker.skipWaiting().await() )
           }
 
       val answered: Javascript = Javascript.worker:
         ' {
             worker.addEventListener
-              ( t"fetch",
+              ( "fetch",
                 (event: Foreign of "FetchEvent" from Browser) =>
                   event.respondWith:
                     promise:
@@ -692,7 +692,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
           }
 
       // A stage whose cache has an answer for everything, and whose network is down.
-      val severed: Text = t"""
+      val severed: Text = """
         globalThis.self.caches.match = (request) => Promise.resolve(new Response("kept " + request.url));
         globalThis.self.fetch = (request) => {
           console.log("asked the network");
@@ -716,8 +716,8 @@ object Tests extends Suite("dom", m"Querencia tests"):
             window.setTimeout
               ( () =>
                   promise:
-                    window.fetch(t"/lear", (method = t"PUT", keepalive = true)).await()
-                    window.fetch(t"/fool", (method = t"GET", keepalive = false)).await(),
+                    window.fetch("/lear", (method = "PUT", keepalive = true)).await()
+                    window.fetch("/fool", (method = "GET", keepalive = false)).await(),
                 1 )
           }
 
@@ -725,15 +725,15 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val globe: Pwa =
         Pwa
-          ( name    = t"Globe",
-            short   = t"Globe",
+          ( name    = "Globe",
+            short   = "Globe",
             theme   = Chroma(0x8b0000),
             icons   = List(icon(192), icon(512)),
             offline = List(%.on[Www], (% / "hamlet").on[Www]),
             version = v"3.1.0" )
 
       def asked(target: Text): Http.Request =
-        Http.Request(Http.Get, 1.1, t"localhost".as[Host], target, Nil,
+        Http.Request(Http.Get, 1.1, "localhost".as[Host], target, Nil,
             new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit =
                 Http.emptyBody())
@@ -743,7 +743,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
         globe.serve(Http.Response(Http.NotFound)())
 
       def kind(response: Http.Response): Optional[Text] =
-        response.textHeaders.filter(_.key.lower == t"content-type") match
+        response.textHeaders.filter(_.key.lower == "content-type") match
           case header :: _ => header.value
           case _           => Unset
 
@@ -752,212 +752,212 @@ object Tests extends Suite("dom", m"Querencia tests"):
             given entrance: (Message is Constructible in Browser of "Event" by Text) =
               Constructible(_.text)
 
-            document.createElement(t"p").dispatchEvent(m"enter")
+            document.createElement("p").dispatchEvent(m"enter")
           }
 
       if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
         suite(m"Values of Scala types given to the browser"):
           test(m"an address is passed as its text"):
             staged(fetched)
-          . assert(_ == t"words of https://globe.example/macbeth")
+          . assert(_ == "words of https://globe.example/macbeth")
 
           test(m"an address is read from a foreign value"):
             staged(returned)
-          . assert(_ == t"/lear")
+          . assert(_ == "/lear")
 
           test(m"a foreign value is made of a value given where one is wanted"):
             staged(entered)
-          . assert(_ == t"create p\nenter to p")
+          . assert(_ == "create p\nenter to p")
 
         suite(m"The scripts of an application which works offline"):
           test(m"a page registers its service worker"):
             staged(enrolled)
-          . assert(_ == t"register /worker.js\nhttps://globe.example/")
+          . assert(_ == "register /worker.js\nhttps://globe.example/")
 
           test(m"a service worker stocks its cache with a list of addresses"):
             staged(stocked)
-          . assert(_ == t"stock globe: / /hamlet\nskip waiting\ninstall done")
+          . assert(_ == "stock globe: / /hamlet\nskip waiting\ninstall done")
 
           test(m"a promise waited for in a function is made once"):
             staged(twice)
-          . assert(_ == t"in 1\nPUT true\nGET false")
+          . assert(_ == "in 1\nPUT true\nGET false")
 
           test(m"a service worker fetches what its cache does not have"):
             staged(answered)
-          . assert(_ == t"fetched https://globe.example/lear")
+          . assert(_ == "fetched https://globe.example/lear")
 
           // #2844: the network is asked only when the cache has no answer, so a page which
           // was kept is served with the network down.
           test(m"a service worker answers from its cache without the network"):
             cut(answered)
-          . assert(_ == t"kept https://globe.example/lear")
+          . assert(_ == "kept https://globe.example/lear")
 
         suite(m"Calling the browser from a compiled script"):
           test(m"a property of a global is read"):
             staged(title)
-          . assert(_ == t"Elsinore")
+          . assert(_ == "Elsinore")
 
           test(m"a property is read from the result of a method"):
             staged(words)
-          . assert(_ == t"words of ghost")
+          . assert(_ == "words of ghost")
 
           test(m"a property is read through another global"):
             staged(nested)
-          . assert(_ == t"#document")
+          . assert(_ == "#document")
 
           test(m"a method's result is read as text"):
             staged(attribute)
-          . assert(_ == t"lang@p")
+          . assert(_ == "lang@p")
 
           test(m"a method's result is read as a boolean"):
             staged(flags)
-          . assert(_ == t"true false")
+          . assert(_ == "true false")
 
           test(m"a method is called for its effect"):
             staged(alert)
-          . assert(_ == t"alert: Who's there?")
+          . assert(_ == "alert: Who's there?")
 
           test(m"a method with no parameters is called"):
             staged(nullary)
-          . assert(_ == t"click lear")
+          . assert(_ == "click lear")
 
           test(m"a method with no parameters is called without parentheses"):
             staged(bare)
-          . assert(_ == t"click fool")
+          . assert(_ == "click fool")
 
           test(m"numbers are passed as arguments"):
             staged(scroll)
-          . assert(_ == t"scroll 3,480")
+          . assert(_ == "scroll 3,480")
 
           test(m"an element of a sequence is read"):
             staged(indexed)
-          . assert(_ == t"p1")
+          . assert(_ == "p1")
 
           test(m"a foreign value which a call yielded is navigated later"):
             staged(held)
-          . assert(_ == t"words of ghost\nghost.lang=da")
+          . assert(_ == "words of ghost\nghost.lang=da")
 
           test(m"a foreign value which a call yielded is passed as an argument"):
             staged(passed)
-          . assert(_ == t"true false")
+          . assert(_ == "true false")
 
           test(m"a navigation is passed as an argument"):
             staged(composed)
-          . assert(_ == t"create em\nappend em\nEM")
+          . assert(_ == "create em\nappend em\nEM")
 
           test(m"a spliced value is passed to the browser"):
             staged(spoken)
-          . assert(_ == t"alert: Stand, and unfold yourself")
+          . assert(_ == "alert: Stand, and unfold yourself")
 
           test(m"attributes are assigned to"):
             staged(renamed)
-          . assert(_ == t"ghost.title:=Hamlet's father\nlear.hidden:=true")
+          . assert(_ == "ghost.title:=Hamlet's father\nlear.hidden:=true")
 
           test(m"a function is passed as an event listener"):
             staged(listened)
-          . assert(_ == t"listening for toll\ntoll\nprevented toll")
+          . assert(_ == "listening for toll\ntoll\nprevented toll")
 
           test(m"a listener declares the kind of event it is given"):
             staged(narrowed)
-          . assert(_ == t"listening for click\n19")
+          . assert(_ == "listening for click\n19")
 
           test(m"a function is assigned to an event handler attribute"):
             staged(targeted)
-          . assert(_ == t"click to door!\ntrue")
+          . assert(_ == "click to door!\ntrue")
 
           test(m"a function of no parameters is passed"):
             staged(delayed)
-          . assert(_ == t"in 250\nthe hour is come\n4")
+          . assert(_ == "in 250\nthe hour is come\n4")
 
           test(m"what a function yields is given to the browser"):
             staged(filtered)
-          . assert(_ == t"ROSE\nLILY")
+          . assert(_ == "ROSE\nLILY")
           test(m"functions are chained to a promise"):
             staged(mapped)
-          . assert(_ == t"first\nwords of /hamlet")
+          . assert(_ == "first\nwords of /hamlet")
 
           test(m"a failed promise is recovered"):
             staged(recovered)
-          . assert(_ == t"the rest is silence")
+          . assert(_ == "the rest is silence")
 
           test(m"promises are waited for in a promise block"):
             staged(awaited)
-          . assert(_ == t"first\nwords of /macbeth true")
+          . assert(_ == "first\nwords of /macbeth true")
 
           test(m"a promise block is a promise of its value"):
             staged(promised)
-          . assert(_ == t"words of /othello")
+          . assert(_ == "words of /othello")
 
         suite(m"Navigations made where they are written"):
           test(m"a navigation which is a statement is made"):
             staged(stated)
-          . assert(_ == t"alert: Who's there?\nclick lear\nclick fool")
+          . assert(_ == "alert: Who's there?\nclick lear\nclick fool")
 
           test(m"a bound navigation is read as the type wanted of it"):
             staged(bound)
-          . assert(_ == t"words of ghost\nghost.lang=da\nghost.title:=words of ghost")
+          . assert(_ == "words of ghost\nghost.lang=da\nghost.title:=words of ghost")
 
           test(m"a bound navigation is made once"):
             staged(once)
-          . assert(_ == t"create em\nappend em\nappend em")
+          . assert(_ == "create em\nappend em\nappend em")
 
           test(m"a value is bound to a navigation from another"):
             staged(derived)
-          . assert(_ == t"p1 true true")
+          . assert(_ == "p1 true true")
 
           test(m"each branch of a conditional statement is made"):
             staged(chosen)
-          . assert(_ == t"alert: Enter\nalert: Knock")
+          . assert(_ == "alert: Enter\nalert: Knock")
 
           test(m"the statements of a function are made"):
             staged(heard)
-          . assert(_ == t"listening for toll\ntoll\nprevented toll")
+          . assert(_ == "listening for toll\ntoll\nprevented toll")
 
         suite(m"New values and records made in a compiled script"):
           test(m"a new value is made by its type's constructor"):
             staged(built)
-          . assert(_ == t"globe.example /hamlet")
+          . assert(_ == "globe.example /hamlet")
 
           test(m"a constructor is given an argument it need not have"):
             staged(based)
-          . assert(_ == t"https://globe.example/lear")
+          . assert(_ == "https://globe.example/lear")
 
           test(m"a new value is passed to a method"):
             staged(announced)
-          . assert(_ == t"enter to ghost")
+          . assert(_ == "enter to ghost")
 
           test(m"a named tuple is passed to a constructor as a record"):
             staged(recorded)
-          . assert(_ == t"true false")
+          . assert(_ == "true false")
 
           test(m"a named tuple is passed to a method as a record"):
             staged(posted)
-          . assert(_ == t"POST true\nwords of /macbeth")
+          . assert(_ == "POST true\nwords of /macbeth")
 
           test(m"a record is passed by the name it is bound to"):
             staged(kept)
-          . assert(_ == t"PUT")
+          . assert(_ == "PUT")
 
           test(m"a record has the member its type requires"):
             staged(shaded)
-          . assert(_ == t"open shadow of ghost\nSHADE")
+          . assert(_ == "open shadow of ghost\nSHADE")
 
         suite(m"The platform as its specifications define it"):
           test(m"a service worker answers a request with a new response"):
             staged(serving)
-          . assert(_ == t"https://globe.example/lear\nwords of Lear")
+          . assert(_ == "https://globe.example/lear\nwords of Lear")
 
           test(m"a member of a type itself is called"):
             staged(parsed)
-          . assert(_ == t"true false")
+          . assert(_ == "true false")
 
           test(m"what is done with an absent value is what is said for one"):
             staged(missed)
-          . assert(_ == t"create em\ntrue no one P")
+          . assert(_ == "create em\ntrue no one P")
 
           test(m"a value which may be null is read as one which may be absent"):
             staged(sought)
-          . assert(_ == t"true ghost")
+          . assert(_ == "true ghost")
 
       suite(m"Calls to the browser which the definitions reject"):
         test(m"an attribute which can only be read is not assigned to"):
@@ -1073,8 +1073,8 @@ object Tests extends Suite("dom", m"Querencia tests"):
         . assert(_ == List("scrollTo is not given 3 arguments by any of its definitions"))
 
       test(m"a new value and a record are rendered as JavaScript writes them"):
-        Javascript.serialize(window.dispatchEvent(Browser.Event(t"toll", (bubbles = true))).expr)
-      . assert(_ == t"window.dispatchEvent(new Event('toll', {'bubbles': true}))")
+        Javascript.serialize(window.dispatchEvent(Browser.Event("toll", (bubbles = true))).expr)
+      . assert(_ == "window.dispatchEvent(new Event('toll', {'bubbles': true}))")
 
       suite(m"An application which is installed and works offline"):
         test(m"the manifest names the application and its icons"):
@@ -1082,49 +1082,49 @@ object Tests extends Suite("dom", m"Querencia tests"):
           globe.manifest.show
 
         . assert: manifest =>
-            manifest.contains(t""" "name":"Globe" """.trim)
-            && manifest.contains(t""" "short_name":"Globe" """.trim)
-            && manifest.contains(t""" "start_url":"/" """.trim)
-            && manifest.contains(t""" "display":"standalone" """.trim)
-            && manifest.contains(t""" "theme_color":"#8b0000" """.trim)
-            && manifest.contains(t""" "src":"/icon-512.png" """.trim)
-            && manifest.contains(t""" "sizes":"192x192" """.trim)
-            && !manifest.contains(t"description")
+            manifest.contains(""" "name":"Globe" """.trim)
+            && manifest.contains(""" "short_name":"Globe" """.trim)
+            && manifest.contains(""" "start_url":"/" """.trim)
+            && manifest.contains(""" "display":"standalone" """.trim)
+            && manifest.contains(""" "theme_color":"#8b0000" """.trim)
+            && manifest.contains(""" "src":"/icon-512.png" """.trim)
+            && manifest.contains(""" "sizes":"192x192" """.trim)
+            && !manifest.contains("description")
 
         test(m"a page's head links the manifest and the registration script"):
           import htmlDoms.whatwg
           globe.head.map(_.show).join
 
         . assert: head =>
-            head.contains(t"/manifest.webmanifest") && head.contains(t"/register.js")
+            head.contains("/manifest.webmanifest") && head.contains("/register.js")
 
         test(m"the manifest is served as one"):
-          kind(replied(t"/manifest.webmanifest"))
-        . assert(_ == t"application/manifest+json")
+          kind(replied("/manifest.webmanifest"))
+        . assert(_ == "application/manifest+json")
 
         test(m"the service worker is served as JavaScript from the root"):
-          kind(replied(t"/worker.js")).let(_.starts(t"text/javascript"))
+          kind(replied("/worker.js")).let(_.starts("text/javascript"))
         . assert(_ == true)
 
         test(m"an icon is served as an image"):
-          kind(replied(t"/icon-192.png"))
-        . assert(_ == t"image/png")
+          kind(replied("/icon-192.png"))
+        . assert(_ == "image/png")
 
         test(m"a request for anything else is left to the application"):
-          replied(t"/hamlet").status
+          replied("/hamlet").status
         . assert(_ == Http.NotFound)
 
         if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
           test(m"the registration script registers the worker"):
             staged(globe.registration)
-          . assert(_ == t"register /worker.js")
+          . assert(_ == "register /worker.js")
 
           // A stand-in for what a service worker is given: the stores it keeps, a network
           // which is up or down, and the events of its life, each of which is run to its
           // end before the next. `config` says what the stores hold, which paths cannot be
           // fetched to be kept, and which events happen; every call to the platform is a line
           // of what is printed.
-          val theatre: Text = t"""
+          val theatre: Text = """
             const origin = "https://globe.example";
             const log = (line) => console.log(line);
             const stores = new Map();
@@ -1209,7 +1209,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
           def performed(config: Text, pwa: Pwa): List[Text] =
             val script: Text = t"const config = $config;\n$theatre\n${pwa.worker.source}\nperform();"
-            sh"node -e $script".exec[Text]().trim.cut(t"\n")
+            sh"node -e $script".exec[Text]().trim.cut("\n")
 
           // An application which says how some of its paths are served.
           val playhouse: Pwa =
@@ -1221,138 +1221,138 @@ object Tests extends Suite("dom", m"Querencia tests"):
                       (% / "sonnets" / "new").on[Www] -> Pwa.Strategy.NetworkFirst ) )
 
           test(m"the worker keeps each address on its own, and one failure stops nothing"):
-            performed(t"""{ missing: ["/hamlet"], events: ["install"] }""", globe)
+            performed("""{ missing: ["/hamlet"], events: ["install"] }""", globe)
           . assert:
               _ == List
-                    ( t"add Globe-3.1.0 /icon-512.png",
-                      t"add Globe-3.1.0 /icon-192.png",
-                      t"add Globe-3.1.0 /manifest.webmanifest",
-                      t"add Globe-3.1.0 /",
-                      t"skip waiting",
-                      t"install done" )
+                    ( "add Globe-3.1.0 /icon-512.png",
+                      "add Globe-3.1.0 /icon-192.png",
+                      "add Globe-3.1.0 /manifest.webmanifest",
+                      "add Globe-3.1.0 /",
+                      "skip waiting",
+                      "install done" )
 
           test(m"the worker deletes the stores of its own earlier versions, and no others"):
             performed
-              ( t"""{ stores: { "Globe-3.0.0": {}, "Globe-3.1.0": {}, "Globe-Theatre-1.0.0": {},
+              ( """{ stores: { "Globe-3.0.0": {}, "Globe-3.1.0": {}, "Globe-Theatre-1.0.0": {},
                                "Globe-": {}, "sonnets": {} },
                       events: ["activate"] }""",
                 globe )
-          . assert(_ == List(t"delete Globe-3.0.0", t"claim", t"activate done"))
+          . assert(_ == List("delete Globe-3.0.0", "claim", "activate done"))
 
           test(m"a page is fetched from the network, and what is fetched is kept"):
-            performed(t"""{ events: [{ path: "/hamlet", mode: "navigate" }] }""", globe)
+            performed("""{ events: [{ path: "/hamlet", mode: "navigate" }] }""", globe)
           . assert:
               _ == List
-                    ( t"fetch https://globe.example/hamlet",
-                      t"put https://globe.example/hamlet = fresh https://globe.example/hamlet",
-                      t"answer fresh https://globe.example/hamlet" )
+                    ( "fetch https://globe.example/hamlet",
+                      "put https://globe.example/hamlet = fresh https://globe.example/hamlet",
+                      "answer fresh https://globe.example/hamlet" )
 
           test(m"a page which was kept is served when the network is down"):
             performed
-              ( t"""{ stores: { "Globe-3.1.0": { "https://globe.example/hamlet": "Hamlet" } },
+              ( """{ stores: { "Globe-3.1.0": { "https://globe.example/hamlet": "Hamlet" } },
                       down: true,
                       events: [{ path: "/hamlet", mode: "navigate" }] }""",
                 globe )
-          . assert(_ == List(t"network down", t"answer kept Hamlet"))
+          . assert(_ == List("network down", "answer kept Hamlet"))
 
           test(m"a page which was not kept fails when the network is down"):
-            performed(t"""{ down: true, events: [{ path: "/lear", mode: "navigate" }] }""", globe)
-          . assert(_ == List(t"network down", t"failed: the network is down"))
+            performed("""{ down: true, events: [{ path: "/lear", mode: "navigate" }] }""", globe)
+          . assert(_ == List("network down", "failed: the network is down"))
 
           test(m"what is kept and is not a page is served without the network"):
             performed
-              ( t"""{ stores: { "Globe-3.1.0": { "https://globe.example/icon-192.png": "icon" } },
+              ( """{ stores: { "Globe-3.1.0": { "https://globe.example/icon-192.png": "icon" } },
                       events: [{ path: "/icon-192.png" }] }""",
                 globe )
-          . assert(_ == List(t"answer kept icon"))
+          . assert(_ == List("answer kept icon"))
 
           test(m"what is not kept is fetched, and kept for the next time"):
-            performed(t"""{ events: [{ path: "/style.css" }, { path: "/style.css" }] }""", globe)
+            performed("""{ events: [{ path: "/style.css" }, { path: "/style.css" }] }""", globe)
           . assert:
               _ == List
-                    ( t"fetch https://globe.example/style.css",
-                      t"put https://globe.example/style.css = fresh https://globe.example/style.css",
-                      t"answer fresh https://globe.example/style.css",
-                      t"answer kept fresh https://globe.example/style.css" )
+                    ( "fetch https://globe.example/style.css",
+                      "put https://globe.example/style.css = fresh https://globe.example/style.css",
+                      "answer fresh https://globe.example/style.css",
+                      "answer kept fresh https://globe.example/style.css" )
 
           test(m"an answer which is not a success is not kept"):
-            performed(t"""{ status: 404, events: [{ path: "/style.css" }] }""", globe)
+            performed("""{ status: 404, events: [{ path: "/style.css" }] }""", globe)
           . assert:
               _ == List
-                    ( t"fetch https://globe.example/style.css",
-                      t"answer fresh https://globe.example/style.css" )
+                    ( "fetch https://globe.example/style.css",
+                      "answer fresh https://globe.example/style.css" )
 
           test(m"a request which is not a GET is left to the browser"):
-            performed(t"""{ events: [{ path: "/hamlet", method: "POST" }] }""", globe)
-          . assert(_ == List(t"left to the browser"))
+            performed("""{ events: [{ path: "/hamlet", method: "POST" }] }""", globe)
+          . assert(_ == List("left to the browser"))
 
           test(m"a request for another origin is left to the browser"):
-            performed(t"""{ events: [{ url: "https://rose.example/hamlet" }] }""", globe)
-          . assert(_ == List(t"left to the browser"))
+            performed("""{ events: [{ url: "https://rose.example/hamlet" }] }""", globe)
+          . assert(_ == List("left to the browser"))
 
           test(m"a path whose strategy is the network alone is left to the browser"):
-            performed(t"""{ events: [{ path: "/live/now" }, { path: "/live" }] }""", playhouse)
-          . assert(_ == List(t"left to the browser", t"left to the browser"))
+            performed("""{ events: [{ path: "/live/now" }, { path: "/live" }] }""", playhouse)
+          . assert(_ == List("left to the browser", "left to the browser"))
 
           test(m"a path beneath one which is refreshed is served at once, and fetched again"):
             performed
-              ( t"""{ stores: { "Globe-3.1.0": { "https://globe.example/sonnets/18": "summer" } },
+              ( """{ stores: { "Globe-3.1.0": { "https://globe.example/sonnets/18": "summer" } },
                       events: [{ path: "/sonnets/18" }] }""",
                 playhouse )
           . assert: lines =>
-              lines.has(t"answer kept summer") && lines.has(t"fetch https://globe.example/sonnets/18")
-              && lines.has(t"put https://globe.example/sonnets/18 = fresh https://globe.example/sonnets/18")
-              && lines.has(t"refreshed") && !lines.has(t"left to the browser")
+              lines.has("answer kept summer") && lines.has("fetch https://globe.example/sonnets/18")
+              && lines.has("put https://globe.example/sonnets/18 = fresh https://globe.example/sonnets/18")
+              && lines.has("refreshed") && !lines.has("left to the browser")
 
           test(m"the strategy of the longest path a request is beneath is the one it has"):
             performed
-              ( t"""{ stores: { "Globe-3.1.0": { "https://globe.example/sonnets/new/1": "old" } },
+              ( """{ stores: { "Globe-3.1.0": { "https://globe.example/sonnets/new/1": "old" } },
                       events: [{ path: "/sonnets/new/1" }] }""",
                 playhouse )
           . assert:
               _ == List
-                    ( t"fetch https://globe.example/sonnets/new/1",
-                      t"put https://globe.example/sonnets/new/1 = fresh https://globe.example/sonnets/new/1",
-                      t"answer fresh https://globe.example/sonnets/new/1" )
+                    ( "fetch https://globe.example/sonnets/new/1",
+                      "put https://globe.example/sonnets/new/1 = fresh https://globe.example/sonnets/new/1",
+                      "answer fresh https://globe.example/sonnets/new/1" )
 
           test(m"a path which only begins as one with a strategy does is not beneath it"):
-            performed(t"""{ events: [{ path: "/livery" }] }""", playhouse)
+            performed("""{ events: [{ path: "/livery" }] }""", playhouse)
           . assert:
               _ == List
-                    ( t"fetch https://globe.example/livery",
-                      t"put https://globe.example/livery = fresh https://globe.example/livery",
-                      t"answer fresh https://globe.example/livery" )
+                    ( "fetch https://globe.example/livery",
+                      "put https://globe.example/livery = fresh https://globe.example/livery",
+                      "answer fresh https://globe.example/livery" )
 
       test(m"an address is rendered as its text"):
         Javascript.serialize(window.fetch(address).expr)
-      . assert(_ == t"window.fetch('https://globe.example/macbeth')")
+      . assert(_ == "window.fetch('https://globe.example/macbeth')")
 
       test(m"an address crosses into JavaScript as its text"):
-        Universal.cast[String](summon[HttpUrl is Encodable in Js].encoded(address).value).tt
-      . assert(_ == t"https://globe.example/macbeth")
+        Universal.cast[String](summon[HttpUrl is Encodable in Js].encoded(address).value)
+      . assert(_ == "https://globe.example/macbeth")
 
       test(m"an address is read from the text of a JavaScript value"):
         summon[HttpUrl is Decodable in Js].decoded(Js("https://globe.example/lear")).show
-      . assert(_ == t"https://globe.example/lear")
+      . assert(_ == "https://globe.example/lear")
 
       test(m"a value a foreign value is made of is rendered as a new one"):
-        Javascript.serialize(window.dispatchEvent(Cue(t"exit")).expr)
-      . assert(_ == t"window.dispatchEvent(new Event('exit'))")
+        Javascript.serialize(window.dispatchEvent(Cue("exit")).expr)
+      . assert(_ == "window.dispatchEvent(new Event('exit'))")
 
       test(m"a value is made only into what a parameter wants"):
         BrowserErrors.unmade.map(_.message)
       . assert(_ == List("appendChild expects an argument of foreign type Node"))
 
       test(m"a value is passed as what makes a foreign value where that is wanted"):
-        Javascript.serialize(window.alert(Cue(t"exit")).expr)
-      . assert(_ == t"window.alert('exit')")
+        Javascript.serialize(window.alert(Cue("exit")).expr)
+      . assert(_ == "window.alert('exit')")
 
       test(m"what a foreign value is made of is checked against its constructor"):
         BrowserErrors.misbuilt.map(_.message)
       . assert(_ == List("Event expects an argument of foreign type string"))
 
       test(m"a spliced string cannot close a script element"):
-        sighting.source.contains(t"</script>")
+        sighting.source.contains("</script>")
       . assert(_ == false)
 
       test(m"a splice of anything but a value is rejected"):

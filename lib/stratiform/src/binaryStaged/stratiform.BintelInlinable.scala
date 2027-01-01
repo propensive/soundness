@@ -39,7 +39,6 @@ import contingency.*
 import distillate.*
 import fulminate.*
 import gigantism.*
-import gossamer.*
 import prepositional.*
 
 object BintelInlinable:
@@ -126,7 +125,7 @@ object BintelInlinable:
           val atom = $reader.scalar()
 
           Numerals.int(atom):
-            raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Int")))
+            raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, "Int")))
               ( using infer[Tactic[Tel.Error]] )
 
             0
@@ -145,7 +144,7 @@ object BintelInlinable:
           val atom = $reader.scalar()
 
           Numerals.long(atom):
-            raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Long")))
+            raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, "Long")))
               ( using infer[Tactic[Tel.Error]] )
 
             0L
@@ -163,12 +162,12 @@ object BintelInlinable:
       ' {
           val atom = $reader.scalar()
 
-          atom.s match
+          atom match
             case "true"  => true
             case "false" => false
 
             case _ =>
-              raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Boolean")))
+              raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, "Boolean")))
                 ( using infer[Tactic[Tel.Error]] )
 
               false
@@ -187,7 +186,7 @@ object BintelInlinable:
           val atom = $reader.scalar()
 
           Numerals.double(atom):
-            raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, t"Double")))
+            raise(Tel.Error(Tel.Error.Reason.NotScalar(atom, "Double")))
               ( using infer[Tactic[Tel.Error]] )
 
             0.0
@@ -207,18 +206,7 @@ object BintelInlinable:
     override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Text])
     :   Term of Text =
 
-      '{Tel.Parsable.missing[Text](t"")(using $tactic)}
-
-  given string: (String is BintelInlinable) = new BintelInlinable:
-    type Self = String
-
-    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[String]): Term of String =
-      '{$reader.scalar().s}
-
-    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[String])
-    :   Term of String =
-
-      '{Tel.Parsable.missing[String]("")(using $tactic)}
+      '{Tel.Parsable.missing[Text]("")(using $tactic)}
 
   given iterable: [collection <: Iterable, element]
   =>  ( element0: element is BintelInlinable )

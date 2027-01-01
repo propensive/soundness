@@ -19,7 +19,7 @@ frame
       import htmlDoms.whatwg, htmlDoms.whatwg.*
 
       val body: List[Html of Flow] = List(Hr, P("Enter Puck"), Br)
-      val image: Html.Element of "img" in Whatwg = Img(alt = t"Puck")
+      val image: Html.Element of "img" in Whatwg = Img(alt = "Puck")
 ##
 ```
 

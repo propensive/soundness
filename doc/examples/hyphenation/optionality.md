@@ -11,15 +11,15 @@ frame
   code
       import hyphenations.englishHyphenation
 
-      val word: Text = t"presentation".hyphenate(hyphen = '-')
+      val word: Text = "presentation".hyphenate(hyphen = '-')
 frame
   label A minimum of one's own
   highlight leftMin..4  four letters before the first break
   code
       import hyphenations.englishHyphenation
 
-      val word: Text = t"presentation".hyphenate(hyphen = '-')
-      val wider: Text = t"presentation".hyphenate(hyphen = '-', leftMin = 4)
+      val word: Text = "presentation".hyphenate(hyphen = '-')
+      val wider: Text = "presentation".hyphenate(hyphen = '-', leftMin = 4)
 ##
 ```
 

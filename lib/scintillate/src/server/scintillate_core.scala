@@ -132,7 +132,7 @@ extension (request: Http.Request)
 package webserverErrorPages:
   given minimalErrorPage: Httpd.ErrorPage = (request, throwable) =>
     import hieroglyph.codepages.utf8Codepage
-    Http.Response(Unfulfilled(t"An error occurred which prevented the request from completing."))
+    Http.Response(Unfulfilled("An error occurred which prevented the request from completing."))
 
   // Bundled in scintillate's own jar; their absence is a packaging error.
   private def prefix(using Classloader): Data = unsafely(cp"/scintillate/error.pre.html".read[Data])

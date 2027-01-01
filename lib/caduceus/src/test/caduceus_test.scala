@@ -55,114 +55,114 @@ case class Report(title: Text, body: Text)
 
 object Tests extends Suite("email", m"Caduceus tests"):
   def run(): Unit =
-    val romeo = unsafely(EmailAddress.parse(t"romeo@example.com"))
-    val juliet = unsafely(EmailAddress.parse(t"juliet@example.com"))
-    val tybalt = unsafely(EmailAddress.parse(t"tybalt@example.com"))
+    val romeo = unsafely(EmailAddress.parse("romeo@example.com"))
+    val juliet = unsafely(EmailAddress.parse("juliet@example.com"))
+    val tybalt = unsafely(EmailAddress.parse("tybalt@example.com"))
 
     suite(m"Email body tests"):
       test(m"A text-only body has text but no HTML"):
-        val body = Email.Body(t"hello")
+        val body = Email.Body("hello")
         (body.text, body.html)
-      . assert(_ == (t"hello", Unset))
+      . assert(_ == ("hello", Unset))
 
       test(m"An HTML-only body has HTML but no text"):
-        val body = Email.Body.HtmlOnly(t"<p>hello</p>")
+        val body = Email.Body.HtmlOnly("<p>hello</p>")
         (body.text, body.html)
-      . assert(_ == (Unset, t"<p>hello</p>"))
+      . assert(_ == (Unset, "<p>hello</p>"))
 
       test(m"An alternatives body has both text and HTML"):
-        val body = Email.Body(t"hello", t"<p>hello</p>")
+        val body = Email.Body("hello", "<p>hello</p>")
         (body.text, body.html)
-      . assert(_ == (t"hello", t"<p>hello</p>"))
+      . assert(_ == ("hello", "<p>hello</p>"))
 
       test(m"A text-only body is plain text"):
-        Email.Body(t"hello").contentType
+        Email.Body("hello").contentType
       . assert(_ == media"text/plain")
 
       test(m"An HTML-only body is HTML"):
-        Email.Body.HtmlOnly(t"<p>hello</p>").contentType
+        Email.Body.HtmlOnly("<p>hello</p>").contentType
       . assert(_ == media"text/html")
 
       test(m"An alternatives body is multipart"):
-        Email.Body(t"hello", t"<p>hello</p>").contentType
+        Email.Body("hello", "<p>hello</p>").contentType
       . assert(_ == media"multipart/alternative")
 
     suite(m"Email content tests"):
       test(m"Content without inlines has the body's content type"):
-        Email.Content(Email.Body(t"hello")).contentType
+        Email.Content(Email.Body("hello")).contentType
       . assert(_ == media"text/plain")
 
       test(m"Content with an inline is related multipart"):
-        val inline = Email.Inline(t"cid1", media"image/png", Chain())
-        Email.Content(Email.Body(t"hello"), inline).contentType
+        val inline = Email.Inline("cid1", media"image/png", Chain())
+        Email.Content(Email.Body("hello"), inline).contentType
       . assert(_ == media"multipart/related")
 
       test(m"A message without attachments has the content's type"):
-        Email.Message(Email.Content(Email.Body(t"hello"))).contentType
+        Email.Message(Email.Content(Email.Body("hello"))).contentType
       . assert(_ == media"text/plain")
 
       test(m"A message with an attachment is mixed multipart"):
-        val asset = Asset(t"report.txt", media"text/plain", Chain())
-        Email.Message(Email.Content(Email.Body(t"hello")), List(asset)).contentType
+        val asset = Asset("report.txt", media"text/plain", Chain())
+        Email.Message(Email.Content(Email.Body("hello")), List(asset)).contentType
       . assert(_ == media"multipart/mixed")
 
     suite(m"Sendable tests"):
       test(m"Text becomes a plain-text email"):
-        Email(t"hello").text
-      . assert(_ == t"hello")
+        Email("hello").text
+      . assert(_ == "hello")
 
       test(m"Text becomes an email with no HTML"):
-        Email(t"hello").html
+        Email("hello").html
       . assert(_ == Unset)
 
       test(m"An email is sendable as itself"):
-        val email = Email(t"hello")
+        val email = Email("hello")
         Email(email).text
-      . assert(_ == Email(t"hello").text)
+      . assert(_ == Email("hello").text)
 
       test(m"An email starts with no headers"):
-        Email(t"hello").headers
+        Email("hello").headers
       . assert(_.nil)
 
       test(m"An email starts with no attachments"):
-        Email(t"hello").attachments
+        Email("hello").attachments
       . assert(_.nil)
 
       test(m"An email starts with no inlines"):
-        Email(t"hello").inlines
+        Email("hello").inlines
       . assert(_.nil)
 
       test(m"Contramap a Sendable onto another type"):
         val sendable = Sendable.text.contramap[Report](_.body)
-        sendable.email(Report(t"Q3", t"all good")).text
-      . assert(_ == t"all good")
+        sendable.email(Report("Q3", "all good")).text
+      . assert(_ == "all good")
 
     suite(m"Attachment tests"):
-      val asset = Asset(t"report.txt", media"text/plain", Chain())
+      val asset = Asset("report.txt", media"text/plain", Chain())
 
       test(m"An Asset attaches as itself"):
         Attachable.asset.attachment(asset).name
       . assert(_ == asset.name)
 
       test(m"Attaching adds the asset to the email"):
-        Email(t"hello").attach(asset).attachments.map(_.name)
+        Email("hello").attach(asset).attachments.map(_.name)
       . assert(_ == List(asset.name))
 
       test(m"Attaching twice keeps both assets in order"):
-        val other = Asset(t"data.csv", media"text/csv", Chain())
-        Email(t"hello").attach(asset).attach(other).attachments.map(_.name)
-      . assert(_ == List(t"report.txt", t"data.csv"))
+        val other = Asset("data.csv", media"text/csv", Chain())
+        Email("hello").attach(asset).attach(other).attachments.map(_.name)
+      . assert(_ == List("report.txt", "data.csv"))
 
       test(m"Attaching does not change the body"):
-        Email(t"hello").attach(asset).text
-      . assert(_ == t"hello")
+        Email("hello").attach(asset).text
+      . assert(_ == "hello")
 
       test(m"Contramap an Attachable onto another type"):
         val attachable = Attachable.asset.contramap[Report]: report =>
           Asset(report.title, media"text/plain", Chain())
 
-        attachable.attachment(Report(t"Q3", t"all good")).name
-      . assert(_ == t"Q3")
+        attachable.attachment(Report("Q3", "all good")).name
+      . assert(_ == "Q3")
 
     suite(m"Email.Envelope tests"):
       test(m"A single recipient becomes a one-element list"):
@@ -181,55 +181,55 @@ object Tests extends Suite("email", m"Caduceus tests"):
       test(m"Sending records the subject"):
         given courier: TestCourier = TestCourier()
         given sender: Email.Sender = Email.Sender(romeo)
-        t"hello".send(subject = t"Greetings", to = juliet)
+        "hello".send(subject = "Greetings", to = juliet)
         courier.envelopes.head.let(_.subject)
-      . assert(_ == t"Greetings")
+      . assert(_ == "Greetings")
 
       test(m"Sending records the sender"):
         given courier: TestCourier = TestCourier()
         given sender: Email.Sender = Email.Sender(romeo)
-        t"hello".send(subject = t"Greetings", to = juliet)
+        "hello".send(subject = "Greetings", to = juliet)
         courier.envelopes.head.let(_.from)
       . assert(_ == romeo)
 
       test(m"Sending records a single recipient"):
         given courier: TestCourier = TestCourier()
         given sender: Email.Sender = Email.Sender(romeo)
-        t"hello".send(subject = t"Greetings", to = juliet)
+        "hello".send(subject = "Greetings", to = juliet)
         courier.envelopes.head.let(_.to)
       . assert(_ == List(juliet))
 
       test(m"Sending records several recipients"):
         given courier: TestCourier = TestCourier()
         given sender: Email.Sender = Email.Sender(romeo)
-        t"hello".send(subject = t"Greetings", to = Universal.cast[soundness.List[soundness.EmailAddress]](soundness.List(juliet, tybalt)))
+        "hello".send(subject = "Greetings", to = Universal.cast[soundness.List[soundness.EmailAddress]](soundness.List(juliet, tybalt)))
         courier.envelopes.head.let(_.to)
       . assert(_ == List(juliet, tybalt))
 
       test(m"Copied and blind-copied recipients are recorded"):
         given courier: TestCourier = TestCourier()
         given sender: Email.Sender = Email.Sender(romeo)
-        t"hello".send(subject = t"Greetings", to = juliet, cc = tybalt, bcc = romeo)
+        "hello".send(subject = "Greetings", to = juliet, cc = tybalt, bcc = romeo)
         courier.envelopes.head.lay((List[EmailAddress](), List[EmailAddress]())) { envelope => (envelope.cc, envelope.bcc) }
       . assert(_ == (List(tybalt), List(romeo)))
 
       test(m"Recipients default to empty lists"):
         given courier: TestCourier = TestCourier()
         given sender: Email.Sender = Email.Sender(romeo)
-        t"hello".send(subject = t"Greetings", to = juliet)
+        "hello".send(subject = "Greetings", to = juliet)
         courier.envelopes.head.lay((List[EmailAddress](), List[EmailAddress](), List[EmailAddress]())) { envelope => (envelope.cc, envelope.bcc, envelope.replyTo) }
       . assert(_ == (List(), List(), List()))
 
       test(m"The sent email carries the body"):
         given courier: TestCourier = TestCourier()
         given sender: Email.Sender = Email.Sender(romeo)
-        t"hello".send(subject = t"Greetings", to = juliet)
+        "hello".send(subject = "Greetings", to = juliet)
         courier.emails.head.let(_.text)
-      . assert(_ == t"hello")
+      . assert(_ == "hello")
 
     suite(m"Error message tests"):
       test(m"A courier error names both parties and the subject"):
-        val error = Email.Courier.Error(romeo, juliet, t"Greetings")
+        val error = Email.Courier.Error(romeo, juliet, "Greetings")
         error.message.text
-      . assert(_ == t"unable to send email from romeo@example.com to juliet@example.com with "+
-          t"subject Greetings")
+      . assert(_ == "unable to send email from romeo@example.com to juliet@example.com with "+
+          "subject Greetings")

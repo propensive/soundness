@@ -14,7 +14,7 @@ frame
 
       def trace()(using Debug): Unit =
         debug.events.each: composite =>
-          Out.println(t"the VM reported")
+          Out.println("the VM reported")
 frame
   label A breakpoint among them
   highlight Jdwp.Event.Breakpoint(request,..location)  a typed value, taken apart

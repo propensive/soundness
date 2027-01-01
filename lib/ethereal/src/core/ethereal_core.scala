@@ -66,7 +66,6 @@ import rudiments.*
 import serpentine.*
 import spectacular.*
 import surveillance.*
-import symbolism.*
 import turbulence.*
 import vacuous.*
 
@@ -86,15 +85,15 @@ private[ethereal] def launcherBuildId(): Long =
 // names, so these are resolved first, as written and without following symbolic links: a tool
 // is named by its launcher's file, which would take a symbolic link's target's name (#2740).
 private[ethereal] def launcherPath(script: Text)(using Tactic[Path.Error]): Path on Local =
-  val names = script.cut(t"/").fold(List[Text]()): (names, name) =>
-    if name == t"" || name == t"." then names
-    else if name != t".." then name :: names
+  val names = script.cut("/").fold(List[Text]()): (names, name) =>
+    if name == "" || name == "." then names
+    else if name != ".." then name :: names
     else names match
-      case last :: rest if last != t".." => rest
-      case _                             => if script.starts(t"/") then names else name :: names
+      case last :: rest if last != ".." => rest
+      case _                            => if script.starts("/") then names else name :: names
 
-  val resolved = names.reverse.join(t"/")
-  (if script.starts(t"/") then t"/$resolved" else resolved).as[Path on Local]
+  val resolved = names.reverse.join("/")
+  (if script.starts("/") then t"/$resolved" else resolved).as[Path on Local]
 
 def resident[bus <: Matchable](using resident: Resident over bus)
 :   (Resident over bus)^{resident} =
@@ -181,7 +180,7 @@ def cli[bus <: Matchable](using executive: Executive)
 
   // The user who owns the socket — this daemon's user — which every connecting peer must be.
   lazy val socketOwner: Optional[Text] =
-    safely(jnf.Files.getOwner(jnf.Path.of(socketFile.encode.s)).nn.getName().nn.tt)
+    safely(jnf.Files.getOwner(jnf.Path.of(socketFile.encode)).nn.getName().nn)
 
   def client(pid: Pid): Client of bus = clients(_.establish(pid)(Client[bus](pid)))
 
@@ -308,7 +307,7 @@ def cli[bus <: Matchable](using executive: Executive)
       case Unset =>
         // A document that framed but carried another schema's signature is a launcher
         // built against a different contract; anything else is not BinTEL at all.
-        if peerRefused then Log.warn(DaemonLogEvent.PeerRefused(connection.peer.or(t"")))
+        if peerRefused then Log.warn(DaemonLogEvent.PeerRefused(connection.peer.or("")))
         else if document.present then Log.warn(DaemonLogEvent.ProtocolMismatch)
         else Log.warn(DaemonLogEvent.UnrecognizedMessage)
 
@@ -436,7 +435,7 @@ def cli[bus <: Matchable](using executive: Executive)
           lazy val color: ColorDepth =
             import workingDirectories.systemWorkingDirectory
 
-            if safely(Environment.colorterm[Text]) == t"truecolor" then ColorDepth.TrueColor
+            if safely(Environment.colorterm[Text]) == "truecolor" then ColorDepth.TrueColor
             else
               ColorDepth
                 ( safely(mute[Exec.Event](sh"tput colors".exec[Text]().as[Int])).or(-1) )
@@ -448,8 +447,8 @@ def cli[bus <: Matchable](using executive: Executive)
           if page == 65001 then jnc.StandardCharsets.UTF_8.nn
           else Encoding.unapply(t"cp$page").map(_.charset).optional
 
-        val stdout: ji.OutputStream = Egress(t"stdout", session.stdout, session.stdout.severed)
-        val stderr: ji.OutputStream = Egress(t"stderr", session.stderr, session.stderr.severed)
+        val stdout: ji.OutputStream = Egress("stdout", session.stdout, session.stdout.severed)
+        val stderr: ji.OutputStream = Egress("stderr", session.stderr, session.stderr.severed)
 
         def printStream(out: ji.OutputStream, page: Optional[Int]): ji.PrintStream =
           charset(page).lay(ji.PrintStream(out, true)): charset =>
@@ -573,7 +572,7 @@ def cli[bus <: Matchable](using executive: Executive)
 
     supervise:
       import logFormats.timestampedLogFormat
-      given syslog: Logger[DaemonLogEvent, Message] = Logger(Syslog(t"ethereal"))
+      given syslog: Logger[DaemonLogEvent, Message] = Logger(Syslog("ethereal"))
 
       safely(socketFile.wipe())
 

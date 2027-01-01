@@ -1,0 +1,106 @@
+jiku 2 release
+
+@ 0 1 0 1cfd4d01eab56c010506e2970721145a
++     val document: Markdown of Layout = Parser.parse("# Title\n\nSome **bold** text.")
+
+@ 0 2 0 04ac178d0d9861171b7d8002dcb56717
++       case Layout.Heading(_, level, Prose.Textual(text)) => (level, text)   // (1, "Title")
++       case _                                             => (0, "")
+
+@ 0 1 0 10c1d7dd9c7e4c100ebd8d5fde93a249
++     document.html.show   // "<h1>Title</h1>\n<p>Some <strong>bold</strong> text.</p>\n"
+
+@ 5 1 0 11c8141074f6ece81f007fdd32edcad0
++           val source = "# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
+
+@ 0 4 0 03bd812b2fcc7bac0ebacbe813d4ee42
++           // Markdown(linkRefs:[] ╱ children:[Heading(1ˢᵗ ╱ 1 ╱ [Textual("Title")]),
++           //   Paragraph(3ʳᵈ ╱ [Textual("A "), Emphasis([Textual("word")]), Textual(" and a "),
++           //   Link("https://example.org/" ╱ ○ ╱ [Textual("link")]), Textual(".")]),
++           //   BulletList(5ᵗʰ ╱ true ╱ [[Paragraph(5ᵗʰ ╱ [Textual("one")])], [Paragraph(6ᵗʰ ╱ [Textual("two")])]])])
+
+@ 5 1 0 143fa81993e538f90bf123c05b32ad9e
++           val source = "# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
+
+@ 2 1 0 0002b31e18584b1201c4729854f4f672
++           val source = "# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
+
+@ 0 2 0 015771a1ec581eeb1333985bdad4b391
++       val document: Markdown of Layout = Parser.parse("# Title\n\nHello, *world*.\n")
++       val prose: Markdown of Prose = Markdown(Prose.Textual("Hello, "), Prose.Emphasis(Prose.Textual("world")))
+
+@ 0 4 0 1b17eebf1f7932ad0316ea6903ba4171
++       document.html.show   // "<h1>Title</h1>\n<p>Hello, <em>world</em>.</p>\n"
++       prose.html.show      // "Hello, <em>world</em>"
++       document.show        // "# Title\n\nHello, *world*.\n"
++       prose.show           // "Hello, *world*"
+
+@ 0 1 0 0c873eaf7edd697d1e942ce792459d64
++         val document = Parser.parse("alpha beta gamma delta epsilon zeta eta theta iota kappa\n")
+
+@ 0 1 0 108e06a0979d85d607629d1580942cb9
++       val readme = "# Readme\n\nThe first paragraph.\n\nThe second."
+
+@ 0 1 0 150bb481b124852e06a037589abe908a
++       alone, so `Markdown(Prose.Strong(Prose.Textual("x"))).show` is `"**x**"`.
+
+@ 0 2 0 09df09882dd85de10dde055b37f9128f
++       Parser.parse("# Title\n").inspect
++       // "Markdown(linkRefs:[] ╱ children:[Heading(1ˢᵗ ╱ 1 ╱ [Textual(t\"Title\")])])"
+
+@ 0 1 0 0c86e896cba480360250fe8439b61ed7
++       Parser.parse("```scala\nval x = 1\n```\n").html.show   // highlighted, as spans in a `pre`
+
+@ 0 2 0 12a6803d41f3d6d41adf938e26b1990e
++       val document = Markdown(Nil, Layout.Heading(Prim, 1, Prose.Textual("Title")))
++       document.show   // "# Title\n"
+
+@ 0 1 0 072838831ece8513061deec45499cdce
++       Parser.parse("one\n\n---\n\ntwo\n").sections.size   // 2
+
+@ 0 1 0 147db4a53a428023199ac237a7f69992
++       row  `CodeBlock(line, info, content)`  a fenced or indented code block  `info` is the fence's info string cut at whitespace (`List("scala")` for a `scala` fence, `Nil` for an indented block); `content` is the raw code, with a trailing newline
+
+@ 0 1 0 06c60a3ad9cd56ab1fc89af16fc6882d
++       Parser.parse("1. one\n2. two\n").children.head match
+
+@ 0 1 0 0db3f4bd5dc4c2b11a625272e9287a7e
++       Parser.parse("See [docs](https://example.org \"Docs\").\n").children.head match
+
+@ 0 2 0 1b44397b7300ccd5014428b09ea873cb
++         case _                                                              => ("", Unset)
++       // ("https://example.org", "Docs")
+
+@ 0 2 0 06c8935c311d95151133c59039dff406
++       val document = Parser.parse("# Title\n\nSome **bold** text.")
++       Parser.parse("# Readme\n\nThe first paragraph.\n\nThe second.".stream).children.size   // 3
+
+@ 0 1 0 1ed9b93ad6fa3f2f05d351571bcb609e
++           if language.head != "mermaid" then Unset else Pre(`class` = "mermaid")(content)
+
+@ 0 1 0 177fe56212f9d4020751ddd2952c9948
++       ` ```scala title ` gives `List("scala", "title")` and an indented block `Nil`;
+
+@ 0 1 0 15255cea8bdc7495133393d528ae15ae
++       val document = Parser.parse("# Hello\n\nsupercalifragilisticexpialidocious is a word.\n")
+
+@ 0 1 0 0a55c2087e3bdd1e009c5ca6ae741001
++       val document = Parser.parse("See [home](https://example.org/) here.\n")
+
+@ 0 1 0 0bb62fce2de1c3eb09ac1c2807aac532
++       document.terminal().plain                                      // "See home here."
+
+@ 0 1 0 0cdfa7ed1df6857e0042f95ab0f97fad
++       Out.println(Parser.parse("# Title\n\nHello, *world*.\n"))
+
+@ 0 1 0 0930f99c70c3258612192ff5ea4e657c
++       Parser.parse("# Red\n").terminal(width = 20)
+
+@ 0 1 0 15a061065a82fced1ea81a383369951a
++           if language.head != "text" then Unset else e"$Italic($content)"
+
+@ 0 1 0 19056e698e8cab351aaa2049f98ccc10
++       Parser.parse("```scala\nval x = 1\n```\n").terminal(width = 60)
+
+@ 0 1 0 1bd5a9fed498d08d13bb343f54211fed
++       Parser.parse("```scala\nval x = 1\n```\n").html.show

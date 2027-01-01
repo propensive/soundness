@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 5 1 0 1f85f83a4d9dca4a1c9294cbcc2431c0
++       val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy("Soundness"))
+
+@ 5 1 0 0e5e8255b358d5881734097d9117cf09
++       val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy("Soundness"))
+
+@ 5 1 0 057daeb481892b6817a0d1ce07ff9376
++       val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy("Soundness"))

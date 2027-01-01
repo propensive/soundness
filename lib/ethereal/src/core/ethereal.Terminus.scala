@@ -39,7 +39,7 @@ import prepositional.*
 import spectacular.*
 
 object Terminus:
-  given decoder: Terminus is Decodable in Text = text => valueOf(text.lower.capitalize.s)
+  given decoder: Terminus is Decodable in Text = text => valueOf(text.lower.capitalize)
   given encodable: Terminus is Encodable in Text = _.show.lower
 
 // What one of the invocation's standard streams is attached to. The daemon cannot tell:

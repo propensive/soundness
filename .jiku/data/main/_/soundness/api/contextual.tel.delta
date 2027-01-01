@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 1e0e58a963f7737f13f6bceae20def45
++     slug"hello"   // Slug("hello")
+
+@ 0 1 0 02827dc973bf7bb11cc6706472ba4042
++             slug"hello"   // Slug("hello")
+
+@ 0 3 0 15f8b7c79cb049df06a36f4ddb822594
++       Slug("hello") match
++         case slug"hello" => "matched"
++         case _           => "unmatched"
+
+@ 0 2 0 167e6f2104c1e0000fd61c82e3e65813
++       Tag.insertable.embed(Tag("widget"))   // "widget"
++       summon[Substitution[Text, Tag, "x"]].embed(Tag("widget"))   // "widget"

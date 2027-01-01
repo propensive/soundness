@@ -56,7 +56,7 @@ object Standalone:
     val status: Int =
       if arguments.length == 0 then 2 else
         val rest = java.util.Arrays.asList(arguments*).nn.subList(1, arguments.length)
-        val terms: Text = jl.String.join("\n", rest).nn.tt
-        scala.Console.withOut(jl.System.err.nn)(Streamer.stream(arguments(0).tt, terms, frames))
+        val terms: Text = jl.String.join("\n", rest).nn
+        scala.Console.withOut(jl.System.err.nn)(Streamer.stream(arguments(0), terms, frames))
 
     jl.System.exit(status)

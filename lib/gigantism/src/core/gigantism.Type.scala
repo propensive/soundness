@@ -105,14 +105,14 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     // alike are the same type.
     def show(using quotes: Quotes): Text =
       import quotes.reflect.*
-      Universal.cast[TypeRepr](tpe.rawType).show.tt
+      Universal.cast[TypeRepr](tpe.rawType).show
 
     // The type as it would be written where every name in it is in scope: with no name in
     // full, so two types which are shown alike in short need not be the same type.
     def short(using quotes: Quotes): Text =
       import quotes.reflect.*
       val repr = Universal.cast[TypeRepr](unmarked(tpe.rawType)(using context))
-      repr.show(using Printer.TypeReprShortCode).tt
+      repr.show(using Printer.TypeReprShortCode)
 
     def dealias(using Quotes): Type = wrapType(tpe.rawType.dealias(using context))
     def widen(using Quotes): Type = wrapType(tpe.rawType.widen(using context))
@@ -189,7 +189,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     // `specification.Sequence`, for the type of `specification`.
     def typeMember(name: Text)(using Quotes): Optional[Type] =
       given Contexts.Context = context
-      val member = Names.typeName(name.s)
+      val member = Names.typeName(name)
       if tpe.rawType.member(member).exists then wrapType(tpe.rawType.select(member)) else Unset
 
     // The term a singleton type is the type of, where it can be referred to: a stable path, or
@@ -253,7 +253,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     extension (tpe: Ref)
       def name(using Quotes): Text =
-        scala.Universal.toString(Universal.cast[Types.TypeRef](tpe.rawType).name(using context)).tt
+        scala.Universal.toString(Universal.cast[Types.TypeRef](tpe.rawType).name(using context))
 
       // The type the name is a member of: the type of the object or the package it is in, or
       // of the `this` of an enclosing class. A local type, or a type parameter, has none.
@@ -315,10 +315,10 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     given test: TypeTest[Type, Lambda] = typeShapeTest(_.isInstanceOf[Types.HKTypeLambda])
 
     // A type constructor of the given parameters, each unbounded, whose body is made from the
-    // types which refer to them: `Type.Lambda("element".tt)(_ => …)` is `[element] =>> …`.
+    // types which refer to them: `Type.Lambda("element")(_ => …)` is `[element] =>> …`.
     def apply(names: Text*)(body: List[Type] => Type)(using Quotes): Lambda =
       given Contexts.Context = context
-      val parameters = lowered(names): name => Names.typeName(name.s)
+      val parameters = lowered(names): name => Names.typeName(name)
 
       wrapType:
         Types.HKTypeLambda(parameters)
@@ -421,7 +421,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
         case bounds: Types.TypeBounds => bounds
         case alias                    => Types.TypeAlias(alias)
 
-      wrapType(Types.RefinedType(parent.rawType, Names.typeName(name.s), info))
+      wrapType(Types.RefinedType(parent.rawType, Names.typeName(name), info))
 
     // A type which is its parent's, with a value member of the given name and type.
     def value(parent: Type, name: Text, member: Type)(using Quotes): Refinement =
@@ -429,7 +429,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
       wrapType:
         Types.RefinedType
-          ( parent.rawType, Names.termName(name.s), member.rawType )
+          ( parent.rawType, Names.termName(name), member.rawType )
 
     def unapply(tpe: Refinement)(using Quotes): (Type, Text, Type) =
       (tpe.parent, tpe.name, tpe.member)
@@ -437,7 +437,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     extension (tpe: Refinement)
       def parent: Type = wrapType(Universal.cast[Types.RefinedType](tpe.rawType).parent)
       def name: Text =
-        scala.Universal.toString(Universal.cast[Types.RefinedType](tpe.rawType).refinedName).tt
+        scala.Universal.toString(Universal.cast[Types.RefinedType](tpe.rawType).refinedName)
 
       // What the member is declared as: for a type member, its `Type.Bounds`, which are the
       // same type twice for an alias.
@@ -486,7 +486,9 @@ private[gigantism] def typeTree(tpe: Types.Type)(using Contexts.Context): tpd.Tr
 private def unmarked(tpe: Types.Type)(using Contexts.Context): Types.Type = tpe match
   case Types.AnnotatedType(parent, annotation) =>
     val symbol = annotation.symbol
-    val internal = scala.Universal.toString(symbol.owner.fullName).startsWith("scala.caps.internal")
+
+    val internal =
+      Primitive.startsWith(scala.Universal.toString(symbol.owner.fullName), "scala.caps.internal")
 
     if scala.Universal.toString(symbol.name) == "inferred" && internal then unmarked(parent)
     else tpe

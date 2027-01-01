@@ -56,7 +56,7 @@ import murmuration.to
 @unexported
 object Diagnostic:
   given treeStyle: [text: Textual] => TreeDiagram.TextualStyle[text] =
-    TreeDiagram.TextualStyle(t"   ", t" └─", t" ├─", t" │ ")
+    TreeDiagram.TextualStyle("   ", " └─", " ├─", " │ ")
 
   given expandable: Diagnostic is Expandable = _.children
 
@@ -71,7 +71,7 @@ object Diagnostic:
   // otherwise run to many thousands of lines, which nobody can read (#2318).
   def render
     ( diagnostic: Diagnostic,
-      headline:   Text = t"contextual value not found",
+      headline:   Text = "contextual value not found",
       limit:      Int  = 100 )
   :   Text =
 
@@ -102,7 +102,7 @@ object Diagnostic:
   // has the tree itself, and need not read it back out of the box-drawing.
   def markup
     ( diagnostic: Diagnostic,
-      headline:   Text = t"contextual value not found",
+      headline:   Text = "contextual value not found",
       limit:      Int  = 100 )
   :   Text =
 
@@ -118,12 +118,12 @@ object Diagnostic:
 
           val attributes =
             List
-              ( t"role"     -> node.role.word,
-                t"name"     -> node.name,
-                t"note"     -> note.or(t""),
-                t"repeated" -> (if shown.repeats.contains(node) then t"true" else t"") )
+              ( "role"     -> node.role.word,
+                "name"     -> node.name,
+                "note"     -> note.or(""),
+                "repeated" -> (if shown.repeats.contains(node) then "true" else "") )
 
-          Markup.wrap(t"node", attributes.filter(_(1) != t""), t"${unstyled(line(node))}$inner")
+          Markup.wrap("node", attributes.filter(_(1) != ""), t"${unstyled(line(node))}$inner")
 
         // Takes from `lines`, which are in depth-first order, the nodes at `depth` and
         // everything beneath them, each drawn on a line of its parent's text.
@@ -131,18 +131,18 @@ object Diagnostic:
           case (tiles, node) :: rest if tiles.size == depth =>
             val (inner, after) = nest(rest, depth + 1)
             val (siblings, remainder) = nest(after, depth)
-            (t"\n${style.serialize(tiles, t"")}${marked(node, inner)}$siblings", remainder)
+            (t"\n${style.serialize(tiles, "")}${marked(node, inner)}$siblings", remainder)
 
           case _ =>
-            (t"", lines)
+            ("", lines)
 
         val lines = TreeDiagram[Diagnostic](shown.nodes*).lines.keep(limit).to[List]
         val body = marked(root, nest(lines, 1)(0))
-        val gap = if lines.nil then t"\n" else t""
+        val gap = if lines.nil then "\n" else ""
 
-        if omitted <= 0 then t"$headline\n\n${Markup.wrap(t"tree", Nil, t"$body$gap")}\n" else
+        if omitted <= 0 then t"$headline\n\n${Markup.wrap("tree", Nil, t"$body$gap")}\n" else
           val more = t"$body\n … $omitted more"
-          t"$headline\n\n${Markup.wrap(t"tree", List(t"omitted" -> omitted.show), more)}\n"
+          t"$headline\n\n${Markup.wrap("tree", List("omitted" -> omitted.show), more)}\n"
 
       case other =>
         markup(Diagnostic.Resolving(other.name, Unset, List(other)), headline, limit)
@@ -157,7 +157,7 @@ object Diagnostic:
     private def collapse(node: Diagnostic): Diagnostic =
       if node.children.nil then node
       else if !seen.add(node) then
-        val repeat = node.rebuild(node.label.lay(t"as above") { label => t"$label, as above" }, Nil)
+        val repeat = node.rebuild(node.label.lay("as above") { label => t"$label, as above" }, Nil)
         cut.put(repeat, node)
         repeat
       else
@@ -177,7 +177,7 @@ object Diagnostic:
 
   // A line's text alone: its colours are written into it as escapes, which are not text.
   private def unstyled(line: Teletype): Text =
-    line.plain.s.replaceAll("\u001B\\[[;\\d]*m", "").nn.tt
+    Primitive.replaceAll(line.plain, "\u001B\\[[;\\d]*m", "")
 
   private def labelled(label: Optional[Text]): Teletype =
     label.lay(e""): text => e" \e[38;5;243m($Italic($text))\e[0m"

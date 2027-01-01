@@ -10,22 +10,22 @@ frame
   code
       import languages.en
 
-      val farewell: Polyglot[Text, en] = en(t"Farewell")
+      val farewell: Polyglot[Text, en] = en("Farewell")
 frame
   label And French
-  highlight fr(t"Adieu")  adds fr to the type
+  highlight fr("Adieu")  adds fr to the type
   code
       import languages.{en, fr}
 
-      val farewell: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
+      val farewell: Polyglot[Text, en & fr] = en("Farewell") | fr("Adieu")
 frame
   label And German
-  highlight de(t"Lebewohl")  adds de to the type
+  highlight de("Lebewohl")  adds de to the type
   code
       import languages.{de, en, fr}
 
       val farewell: Polyglot[Text, en & fr & de] =
-        en(t"Farewell") | fr(t"Adieu") | de(t"Lebewohl")
+        en("Farewell") | fr("Adieu") | de("Lebewohl")
 ##
 ```
 

@@ -11,7 +11,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      val line = t"To be, or not to be, that is the question"
+      val line = "To be, or not to be, that is the question"
       val bytes = line.in[Data]
 frame
   label Compressed
@@ -19,7 +19,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      val line = t"To be, or not to be, that is the question"
+      val line = "To be, or not to be, that is the question"
       val bytes = line.in[Data].compress[Gzip]
 frame
   label And back again
@@ -27,7 +27,7 @@ frame
   code
       import codepages.utf8Codepage, strategies.throwUnsafely
 
-      val line = t"To be, or not to be, that is the question"
+      val line = "To be, or not to be, that is the question"
       val bytes = line.in[Data].compress[Gzip]
       val again = bytes.decompress[Gzip].utf8
 ##

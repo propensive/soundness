@@ -90,12 +90,12 @@ object internal:
         '{$encoder.encoded(${argument.narrow[param]})}
 
   def methodNames[interface: Lucid]: Macro[List[Text]] =
-    val names: List[Term of String] = rpcMethods[interface].map: method => Term(method.name.s)
+    val names: List[Term of String] = rpcMethods[interface].map: method => Term(method.name)
 
     // The names are quoted as plain strings and converted at runtime: quoting `Text` values
     // directly gives the expansion a result type whose opaque `Text` freshens against a
     // capture-checked expansion site.
-    '{List(${Term.variadic[String](names)}*).map(_.tt)}
+    '{List(${Term.variadic[String](names)}*)}
 
   // The dispatcher is a function, whose type captures, so it is a term known by a bound; its
   // quote gives the type of its parameter, which is not inferred from a bound.
@@ -136,7 +136,7 @@ object internal:
                         case '[param] =>
                           val source =
                             if bare then '{request.params}
-                            else '{request.params(${Term(parameter.name.s)})}
+                            else '{request.params(${Term(parameter.name)})}
 
                           val argument: Term =
                             ' {
@@ -169,7 +169,7 @@ object internal:
                             . in[Json]
                           }
 
-                    Term.Case(Pattern.Value(Term(method.name.s)), rhs)
+                    Term.Case(Pattern.Value(Term(method.name)), rhs)
 
                   // An unknown method is a fault the serving loop reports as an error response;
                   // the tactic is minted here, as the decoders' is, since the dispatcher may
@@ -195,7 +195,7 @@ object internal:
         val entries: List[Term of (String, Json)] =
           arguments.zip(parameters).map: (argument, parameter) =>
             val entry: Term of (String, Json) =
-              '{${Term(parameter.name.s)} -> ${encoded(method, parameter, argument)}}
+              '{${Term(parameter.name)} -> ${encoded(method, parameter, argument)}}
 
             entry
 
@@ -274,7 +274,7 @@ object internal:
             val entries: List[Term of (String, Json)] =
               arguments.zip(parameters).map: (argument, parameter) =>
                 val entry: Term of (String, Json) =
-                  '{${Term(parameter.name.s)} -> ${encoded(method, parameter, argument)}}
+                  '{${Term(parameter.name)} -> ${encoded(method, parameter, argument)}}
 
                 entry
 

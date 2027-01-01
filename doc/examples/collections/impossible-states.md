@@ -9,13 +9,13 @@ frame
   label A set, reversed
   errors show
   code
-      val witches = Set(t"First", t"Second", t"Third")
+      val witches = Set("First", "Second", "Third")
       val backwards = witches.reverse
 frame
   label A list, reversed
   highlight List  has an order
   code
-      val witches = List(t"First", t"Second", t"Third")
+      val witches = List("First", "Second", "Third")
       val backwards = witches.reverse
 ##
 ```

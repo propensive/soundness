@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1758f13867cb09f30e86ebe2962be4b2
++ def readConfiguration(): Text raises Io.Error = "verbose = true"
++ val fallback: Text = ""

@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 7 2 0 1d29c249c86d1aa307efed825601b2a0
++           ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
++       val burbage = WebAuthn.User("account-1567".in[Data], "burbage", "Richard Burbage")
+
+@ 7 2 0 036cd586b73d4f4b025c3d124273f1ca
++           ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
++       val burbage = WebAuthn.User("account-1567".in[Data], "burbage", "Richard Burbage")

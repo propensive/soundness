@@ -1,0 +1,335 @@
+jiku 2 release
+
+@ 0 1 0 0a7efdd276a7ddf1133a077d1e7590ca
++             ( panel(minHeight = 1, maxHeight = 1)(Out.print("  Name")),
+
+@ 0 1 0 001cc10748a14d3708bbca5d868d31a8
++               menu(List("Save", "Discard"), "Save") )
+
+@ 0 1 0 1ba40ceb1342387514ad87f14bd9c413
++               ( panel(minHeight = 1, maxHeight = 1)(Out.print("  Compose")),
+
+@ 0 1 0 16b077e10f20365c0b4d0183050cb575
++                   ( menu(List("Inbox", "Sent", "Drafts"), "Inbox", minWidth = 12, maxWidth = 12),
+
+@ 0 1 0 17ac9c75a6f095af07fda8954cabb0ae
++                 panel(minHeight = 1, maxHeight = 1)(Out.print("  [Tab] focus   [Esc] quit")) )
+
+@ 0 1 0 040244bb0a60e96e02c072f97d726db1
++           strip(panel()(Out.print("left")), panel()(Out.print("right")))
+
+@ 0 2 0 1b3c86ba68de6c2e0296468b9c3dc829
++     paint(root, stack(panel()(Out.print("top")), panel()(Out.print("bottom"))))
++     root.render   // "top     \nbottom  \n        "
+
+@ 0 1 0 046275e2ba7ceb11161d4a0fd3dfb98c
++     val title: Tui.Pane = panel(minHeight = 1, maxHeight = 1)(Out.print("  Activity"))
+
+@ 0 1 0 0e4b7ea78ead79320be4600efea8cb63
++       extent.put("─"*extent.width)
+
+@ 0 1 0 1ee3ee6561bc392404466406d0a05a1f
++     field.value   // "hi"
+
+@ 0 1 0 1a4bb66e24abea8b0c9d06ae8ae5a19b
++       menu(List("Overview", "Compose", "Settings"), "Overview", minWidth = 20, maxWidth = 20)
+
+@ 0 1 0 0a4649aa9e7ab28d1af31137035dd46f
++           val boxed: Tui.Pane = ultimatum.border()(panel()(Out.print("hi")))
+
+@ 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
++           val boxed: Tui.Pane = ultimatum.border(Tui.BorderStyle.rounded)(panel()(Out.print("hi")))
+
+@ 0 1 0 143c9f4785281bda0741a046fdf4abeb
++           val boxed: Tui.Pane = ultimatum.border(top = false, bottom = false)(panel()(Out.print("hi")))
+
+@ 0 1 0 14b31537000be47b1dfcad1538a8fc4f
++             ultimatum.border(top = false, left = false, right = false)(panel()(Out.print("hi")))
+
+@ 0 1 0 17dfdae0d0fcc5b71d80fa20888fd075
++         val tree: Tui.Pane = stack(panel()(Out.print("a")), strip(panel()(()), editor()))
+
+@ 2 1 0 0ecae94a4010d0ba05e3ebe0d2791d42
++               val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print("started")))
+
+@ 2 1 0 0251b4f05cb1626c0c2a7488e1616664
++               val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print("started")))
+
+@ 0 1 0 185b51ebe17e775600f0d66e12d6c762
++               lines.append(panel(minHeight = 1, maxHeight = 1)(Out.print("compiling")))
+
+@ 2 1 0 05230c92cb5b76d9158a795ad9e6889c
++               val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print("started")))
+
+@ 0 1 0 1e0de061d9b901800eec0a7ec71ac4dc
++               val compiling = panel(minHeight = 1, maxHeight = 1)(Out.print("compiling"))
+
+@ 0 1 0 1af9f05933f8b44710a01786c8c4e05c
++               lines.insertBefore(compiling, panel(minHeight = 1, maxHeight = 1)(Out.print("resolving")))
+
+@ 0 1 0 0ed9ca72542ad92c0cbb8001949c6ba7
++         root.put("ab\ncd")
+
+@ 3 1 0 1a7a1cf3ed8826cd08d898a57c9fae75
++                   root.reframe(3, 2); root.move(Prim, Prim); root.put("ab\ncd"); root.flush()
+
+@ 3 1 0 18722e8f711476f316bcc4c07eb12fc0
++                   root.reframe(3, 2); root.move(Prim, Prim); root.put("ab\ncd"); root.flush()
+
+@ 3 1 0 02bdaac5da1ebb5e192711a6affc5ac2
++                   root.reframe(3, 2); root.move(Prim, Prim); root.put("ab\ncd"); root.flush()
+
+@ 3 1 0 1908a0b36fdb624f07642d213d46f58f
++                   root.reframe(3, 2); root.move(Prim, Prim); root.put("ab\ncd"); root.flush()
+
+@ 0 1 0 1ba48d211e0eafa21ca0e5e7b6aea7e0
++         root.put("ab")
+
+@ 0 1 0 005faff356c651b40fb74b2cb6e0b629
++         root.put("X")
+
+@ 0 1 0 0daee7da8868bef31a1e2758c83b5907
++         root.render                 // "aX \n   "
+
+@ 0 1 0 15d6626f17f1969f02ffe34b03728653
++           Tui.Bar.Filled(Tui.Bar.Glyphs("#", "", ".", "<", ">"), 30, false).gaugeable
+
+@ 0 1 0 000ef00ff4a44cd403f92a6905ba878f
++         gaugeLine(Tui.Fraction(0.5), 10).plain   // "<####....>"
+
+@ 0 1 0 08e91e05e8fa00770fe14144683a81db
++         gaugeLine(Tui.Captioned(Tui.Fraction(0.5), "copying"), 12).plain   // "██░░░ copyi…"
+
+@ 0 1 0 108fcb8f5d0cc4ab1fc2de120be85769
++           gaugeLine(Tui.Captioned(Tui.Fraction(0.5), "go"), 8).plain      // "go ██░░░"
+
+@ 0 2 0 0c16fbe10b928b0d125042b4f8943b58
++         val resolving: Tui.Pane = gauge(Tui.Reading(Tui.Captioned(Tui.Fraction.indeterminate, "resolving dependencies")))
++         gaugeLine(Tui.Captioned(Tui.Fraction(0.5), "copying"), 12).plain   // "⠋ copying   "
+
+@ 0 1 0 1de8bcddaf54ecfa197a12565f139d7e
++         (`Captioned(Fraction(0.5), "copying")` at eight cells is `50% cop…`).
+
+@ 0 2 0 02cf964f3dfe04490cd5c8cef9c81862
++         gaugeLine(Tui.Meter(0.5), 1)(using meters.columnMeter).plain                // "▅"
++         gaugeLine(Tui.Meter(50.0, 0.0, 100.0), 10)(using meters.asciiMeter).plain   // "[####----]"
+
+@ 0 3 0 07ecc97fc7958b1c0338d60972b0ad9d
++                 ( Tui.Facet.fixed(2, Teletype("compiling")),
++                   Tui.Facet.flexible(4)(w => Teletype("="*w)),
++                   Tui.Facet.fixed(1, Teletype("42%")) ),
+
+@ 0 4 0 002421ac6d5b58e119f27c412767203a
++         row(24)   // "compiling ========== 42%"
++         row(12)   // "======== 42%"
++         row(4)    // "===="
++         row(2)    // "  "
+
+@ 0 5 0 05018b68447cd2370a593116d6e30171
++         Tui.Magnitude.interval(161.0)          // "2m41s"
++         Tui.Magnitude.count(1200L)             // "1.2k"
++         Tui.Magnitude.percentage(Tui.Fraction(0.07))   // "  7%"
++         Tui.Magnitude.bytes(4200000.0, true)   // "4.00 MiB"
++         Tui.Magnitude.rate(1500.0, false)      // "1.50 kB/s"
+
+@ 0 3 0 11fbd7cec26524250f6880dc61b0c7eb
++         gaugeLine(Tui.Reckoning(17, 120), 7).plain                                  // "17/120 "
++         gaugeLine(Tui.Reckoning(17), 2).plain                                       // "17"
++         gaugeLine(Tui.Reckoning(1200, 8400), 9)(using counters.scaledCounter).plain // "1.2k/8.4k"
+
+@ 0 4 0 154521a132a2a8501f56b6b6f0ad03db
++         gaugeLine(Sequence(0.0, 0.5, 1.0), 3).plain                          // "▁▅█"
++         gaugeLine(Sequence(10.0, 20.0), 2).plain                             // "▁█", auto-scaled
++         gaugeLine(Sequence(0.0, 1.0, 0.0, 0.0), 2).plain                     // "█▁", decimated
++         gaugeLine(Sequence(0.0, 5.0), 2)(using Tui.Sparkline.Blocks.scaled(0.0, 10.0)).plain   // "▁▅"
+
+@ 0 1 0 0eafb3c6469a48241c80fb5a5a0a5c95
++         given blink: (Tui.Fraction is Gaugeable) = Tui.Spinner.each("oO", 300).gaugeable
+
+@ 0 1 0 134f238d43522c040947356afe8c9bcb
++         gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(300, 300)).plain   // "O"
+
+@ 0 1 0 0ba11ef1ad468bbc0cbd22e5f7d19774
++         `Spinner.each("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", interval = 80, repertoire = Unicode, narrower = Unset)`.
+
+@ 0 1 0 04b0dcb8a5944aaf051a80da0ac88a80
++         gaugeLine(Tui.Standing.Failed, 4)(using standings.wordStanding).plain   // "FAIL"
+
+@ 0 1 0 04b212bf4fe5ea291b35c3e8ed18788c
++             Tui.Standing.Marks("[x]", "[!]", "[?]", "[-]", "[>]", "[ ]", 3).gaugeable
+
+@ 0 1 0 0097c2fafddc3e1d123fbee29cfcda73
++           gaugeLine(Tui.Standing.Running, 3).plain   // "[>]"
+
+@ 4 3 0 0c0d7d5f38561c5319f0ed31f8f8dc14
++           ( Tui.Step("resolve", Tui.Standing.Succeeded),
++             Tui.Step("compile", Tui.Standing.Running),
++             Tui.Step("publish", Tui.Standing.Pending) )
+
+@ 0 1 0 1ffbaa68a376af8512eba550e03e7511
++       gaugeLine(steps, 5).plain   // "●━◐━○"
+
+@ 0 3 0 182940a39b0f54780dffb76fa2c2f39c
++         gaugeLine(161.0*Second, 5)(using timers.compactElapsed).plain    // "2m41s"
++         gaugeLine(3661.0*Second, 7)(using timers.digitalElapsed).plain   // "1:01:01"
++         gaugeLine(161.0*Second, 3)(using timers.compactElapsed).plain    // "41s": the seconds survive
+
+@ 0 1 0 16e684a6e8dab9c00207b9e075626c56
++         gaugeLine(Tui.Fraction(0.0), 1, Tui.Tick.at(2*80, 80))(using spinners.brailleDotsSpinner).plain   // "⠹"
+
+@ 0 2 0 0e83a7af7ec8e80f0b2339e044acabd9
++         gaugeLine(Tui.Fraction(0.42), 3).plain                    // "42%"
++         gaugeLine(Tui.Fraction.of(3, 4), 8).plain                 // "██████  "
+
+@ 0 2 0 1fe126396fbda1d908192ddcc1b282bc
++         gaugeLine(Tui.Countdown(161.0*Second), 5).plain   // "2m41s"
++         gaugeLine(Tui.Countdown(-5.0*Second), 2).plain    // "0s"
+
+@ 0 5 0 0221d2c62486280c13eea8eeec5a9bff
++         Tui.BorderStyle.light.topLeft     // "┌"
++         Tui.BorderStyle.rounded.topLeft   // "╭"
++         Tui.BorderStyle.heavy.horizontal  // "━"
++         Tui.BorderStyle.double.vertical   // "║"
++         Tui.BorderStyle.ascii.topLeft     // "+"
+
+@ 0 1 0 0d86a4a55f2575ef0d0c7e204a518774
++           extent.put("·"*extent.width)
+
+@ 0 2 0 182292fb5a0b43c61d2235751d0bb2e4
++         flow.put("abcdefghi")
++         flow.render   // "def\nghi": the grid scrolled
+
+@ 0 1 0 1e0a3bb596697abf0bfe5ac1e38e3546
++         Out.print("hi")
+
+@ 0 1 0 1a79843c11841b1900520c9243cc7e4a
++             canvas.put("tick")
+
+@ 0 1 0 0cd0fb091d6d1d6c02549d3c3fa92d54
++         val field = Tui.EditorField(LineEditor("ab\ncd", mode = LineEditor.Mode.Multiline(_ => false)))
+
+@ 0 2 0 150b4fa49f3fe82d10120c7ee2497cb2
++         field.value                             // "abX\ncd"
++         Tui.EditorField(LineEditor("aaaaa")).measure(3)   // (0, 2)
+
+@ 0 1 0 151fa3fd852db35b1e6ae30a39a4d8a9
++         val field = Tui.MenuField(SelectMenu(List("a", "b", "c"), "a"))
+
+@ 0 1 0 13966c5886f737920f1638d8b4c8fd49
++         field.value   // "b"
+
+@ 0 1 0 02c354c660c15add043aeefe70df44dd
++         root.render   // "hi        \n          \nyo        \n          "
+
+@ 0 1 0 0761580ce4d9b16e17cb90acf518f7f0
++       val entries = List(Entry("alpha", 1), Entry("beta", 22))
+
+@ 4 1 0 1bdd6870e03124810afa2f5d624c3ac4
++             val pane: Tui.Pane = tabular(List(Entry("alpha", 1), Entry("beta", 22)).tabulation[Teletype])
+
+@ 4 1 0 1c7351222cc7bcd2133c398523e93051
++             val pane: Tui.Pane = tabular(List(Entry("alpha", 1), Entry("beta", 22)).tabulation[Teletype])
+
+@ 4 1 0 11f1b4c7cc8a17241d4d3e0f1d7b7e6e
++             val pane: Tui.Pane = tabular(List(Entry("alpha", 1), Entry("beta", 22)).tabulation[Teletype])
+
+@ 0 1 0 14ca1592f63c56200552db502cf5400b
++       gaugeLine(Tui.Fraction(0.5), 10).plain                            // "█████     "
+
+@ 0 1 0 0ca765ec723804a1186221e1d488275e
++         gaugeLine(Tui.Fraction(0.5), 10).plain                          // "[===>    ]"
+
+@ 0 2 0 19cda5b471ed126616299fff6fb0d0a6
++       gaugeLine(Tui.Fraction.indeterminate, 10).plain                   // "██░░░░░░░░", sweeping
++       gaugeLine(Tui.Fraction.indeterminate, 10, Tui.Tick.at(240, 80)).plain // "░░░██░░░░░"
+
+@ 0 1 0 023a867dbc0353f31e3f612cbd09e632
++       context.cells("compiling")                 // 9
+
+@ 4 3 0 0835f0790b16b933104bf545b653ae98
++           ( Tui.Step("resolve", Tui.Standing.Succeeded),
++             Tui.Step("compile", Tui.Standing.Running),
++             Tui.Step("publish", Tui.Standing.Pending) )
+
+@ 0 1 0 11eaab39189e583516c943559226aef7
++       Sequence(Tui.Step("resolve", Tui.Standing.Succeeded), Tui.Step("publish", Tui.Standing.Pending))
+
+@ 0 1 0 198063ea866204720a1b629af3631fec
++     gaugeRows(steps, 9).map(_.plain)   // List("✓ resolve", "· publish")
+
+@ 0 1 0 0d810a45936cd8150a42c8ced13483ae
++             gaugeLine(Tui.Fraction(0.55), 10).plain   // "█████▌    "
+
+@ 0 1 0 1f97873c9a929b2818e4f4610c70e949
++               gaugeLine(Tui.Fraction(0.55), 10).plain   // "█████░░░░░"
+
+@ 0 1 0 0fd8d5b0396f989b1e7cdca9b3417bdb
++               gaugeLine(Tui.Fraction(0.55), 10).plain   // "[====>   ]"
+
+@ 0 1 0 190da1be8e89cb0e0d71930e0a3e32ab
++               gaugeLine(Tui.Fraction(0.55), 10).plain   // "▰▰▰▰▰▱▱▱▱▱"
+
+@ 0 1 0 08052e88d1d40aa2142a5928e543d960
++               gaugeLine(Tui.Fraction(0.55), 10).plain   // "────◆─────"
+
+@ 0 1 0 14dc968a9a871f991dc9732f4d46436a
++               gaugeLine(Tui.Fraction(0.55), 10).plain   // "       55%", seven spaces
+
+@ 0 3 0 1a460782a272e6bf065ea04a9c256488
++             gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(0, 80)).plain     // "⠋"
++             gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(80, 80)).plain    // "⠙"
++             gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(160, 80)).plain   // "⠹"
+
+@ 0 1 0 058590d6f8022ef210f39638006eceb0
++               gaugeLine(Tui.Fraction.indeterminate, 6, Tui.Tick.at(80, 80)).plain   // "[=   ]"
+
+@ 0 1 0 08cd5b3b5324fb4e028dae8a7f153a7d
++               gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(80, 80)).plain   // "\\"
+
+@ 0 1 0 164056af0cae5fea03385850fe1a71ee
++               gaugeLine(Tui.Fraction.indeterminate, 2, Tui.Tick.zero).plain   // "🌑"
+
+@ 0 1 0 0bc196be6d829be01a1de0e12189fdf7
++               gaugeLine(Tui.Fraction.indeterminate, 2, Tui.Tick.zero).plain   // "◌ "
+
+@ 0 1 0 189efb33babf56390df2270c3cfa168e
++       gaugeLine(Sequence(1.0, 3.0, 2.0, 5.0, 4.0), 5).plain   // "▁▅▃█▇"
+
+@ 0 1 0 128737e06de60ac81d2782d6be6b9ae3
++       gaugeLine(Tui.Reckoning(7, 120), 7).plain   // "  7/120"
+
+@ 0 2 0 0e6dccfb8f9e3fac0b4983dad208c617
++       gaugeLine(Tui.Standing.Succeeded, 1).plain   // "✔"
++       gaugeLine(Tui.Standing.Warned, 1).plain      // "⚠"
+
+@ 0 3 0 10ec34000b1c4e0c1f7c120a173c2213
++                 ( Tui.Step("resolve", Tui.Standing.Succeeded),
++                   Tui.Step("compile", Tui.Standing.Running),
++                   Tui.Step("publish", Tui.Standing.Pending) )
+
+@ 0 1 0 1d4e8a7114100bec1b61960dd06835ab
++               gaugeRows(steps, 9).map(_.plain)   // List("✓ resolve", "⠋ compile", "· publish")
+
+@ 0 1 0 03d7e4858f8378d207bec54609e85801
++               gaugeLine(steps, 14).plain   // "[2/3] compile "
+
+@ 0 1 0 14097ea9a74baf6e01e51618d5e28f98
++               gaugeLine(steps, 5).plain   // "●━◐━○"
+
+@ 0 1 0 0ff775e802f05adb0bdb94154a5f8b74
++               gaugeLine(steps, 29).plain   // "resolve › compile › publish  "
+
+@ 0 2 0 1776d492edc34e2914f545c925e8e3bd
++       gaugeLine(61.0*Second, 5).plain              // "01:01"
++       gaugeLine(Tui.Countdown(45.0*Second), 3).plain   // "45s", reddening
+
+@ 0 1 0 0feeb40d1f683b1b0f73598786009b8b
++       gaugeLine(Tui.Captioned(Tui.Fraction(0.5), "go"), 8).plain   // "go ██░░░"
+
+@ 0 2 0 1ee81c26e757494a0c06268c011cbd42
++             gaugeLine(Tui.Fraction.indeterminate, 1).plain   // "⠋"
++             gaugeLine(Tui.Standing.Succeeded, 1).plain       // "✓"
+
+@ 0 2 0 0bd9ae13e62d88cd150ca3c413587d32
++               gaugeLine(Tui.Fraction.indeterminate, 1).plain   // "-"
++               gaugeLine(Tui.Standing.Succeeded, 1).plain       // "+"

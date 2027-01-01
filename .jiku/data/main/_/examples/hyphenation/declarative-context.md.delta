@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 1 1 0 02e437e55167fd9f0479bdbf0cae732f
++       val word: Text = "presentation".hyphenate(hyphen = '-')
+
+@ 2 1 0 0a7a3c73c6c895151069718f4bb0699e
++       val word: Text = "presentation".hyphenate(hyphen = '-')
+
+@ 0 1 0 1291aa752e9916431494e4675be810a9
++         hyphenations.englishHyphenation.extending(exceptions = List("present-ation"))
+
+@ 2 1 0 14bb085bbdf9d97019af697952e3bed1
++       val word: Text = "presentation".hyphenate(hyphen = '-')

@@ -1,0 +1,104 @@
+jiku 2 release
+
+@ 0 2 0 0932c421859773ad0b359821f49ec8cb
++         val reply: Stream[Data] over Credit = port.transmit("hello")
++         reply.memoize.utf8   // "hello"
+
+@ 0 1 0 0c11d9a9e63d755713f33fabd7912f7b
++           summon[Multicast.Subscription].send("hello, group".in[Data])
+
+@ 0 1 0 1e1b911b4606b36a0cf462e20106cd26
++       val reply: Stream[Data] over Credit = Uds("/run/service.sock").transmit("request")
+
+@ 0 1 0 10158fdbdcd914c70a907fe712ce1513
++         if line == "END" then Conclude("BYE", count) else Continue(count + 1)
+
+@ 0 2 0 194c9b1556569bfa1b14b7885287c3d1
++           if line == "END" then Terminate else Continue(count + 1)
++         } { transmitter => transmitter.send("HELLO") }
+
+@ 0 2 0 06c92793c131edd10f9c3ff354aedcc5
++       Uds("/run/service.sock").duplex: duplex =>
++         duplex.send(Stream("request".in[Data]))
+
+@ 0 1 0 119bffa9f98b641d18fbd651be399d22
++       connection.send(Stream("ping".in[Data]))
+
+@ 0 1 0 144088bacc956d8a1cccbd3ba414f960
++         val reason = capture[Socket.Error](Uds("/nowhere.sock").duplex(_ => ())).reason
+
+@ 0 1 0 09f4ff6263a789ff0a16a5f18c49299f
++         // "the socket could not be bound because another process is already bound to the port"
+
+@ 0 1 0 0b7b87fd7acd4f3017ec2c9b0fd07a55
++       val response: Stream[Data] over Credit = endpoint.transmit("request")
+
+@ 0 2 0 1ca7aadf2098dd0300f871a750e810db
++       Uds("/run/service.sock").duplex: duplex =>
++         duplex.send(Stream("ping".in[Data]))
+
+@ 0 1 0 163dcfec7644ed761f00188fffae35e4
++       left.send(Stream("hello".in[Data]))
+
+@ 0 1 0 12ea56a6a5dcebc00f3ab8517994cec7
++       val step: Control[Int] = Reply("ack", 2)
+
+@ 0 1 0 1fd363964ad5e6e0083da6609f4946df
++       val last: Control[Int] = Conclude("bye")
+
+@ 0 1 0 1976a8e4cb42557e01d134a556648b1d
++       ints.serialize(42).memoize   // the bytes of "42"
+
+@ 0 2 0 0b372ff98856073f005b62f24c373147
++       Ingressive.text.deserialize("hello".in[Data])              // "hello"
++       Ingressive.decoder[Port].deserialize("443".in[Data]).number // 443
+
+@ 0 1 0 17c2f3c7b5e910970c98215685dc7706
++       val packet = Packet("ping".in[Data], ip"10.0.0.1", udp"domain")
+
+@ 0 4 0 07e03a0141db83aa17f56c0386f5ae11
++       val docker = Uds("/var/run/docker.sock")
++       docker.show                 // "/var/run/docker.sock"
++       docker.inspect              // "⇄/var/run/docker.sock"
++       docker.at("/info")         // a Uds.Endpoint
+
+@ 0 1 0 02030cc03afc0753096d048372988875
++       mdns.show   // "224.0.0.251:5353"
+
+@ 0 1 0 01369e1f28e789a01a9b2b99267355f5
++           summon[Multicast.Subscription].send("announcement".in[Data])
+
+@ 0 2 0 0ef61e9abd14e7750f4697e3276aaf65
++       val http: Tls = Tls(protocols = List("h2", "http/1.1"))
++       val modern: Tls = Tls(versions = List("TLSv1.3"))
+
+@ 0 1 0 0a7d123af5b4e4b3102f653f5cd27ae6
++       val server: Tls = Tls.keyed(keystore, "secret")
+
+@ 0 1 0 02caddaa0ea679ac0647df9f5a5e63fa
++       `List("h2", "http/1.1")`, say. Empty offers no ALPN. The peer's selection is read
+
+@ 0 1 0 187166d9662d1e071a2b9ceb622e09e1
++       val tls: Tls = lenient.tls(protocols = List("h2"))
+
+@ 0 1 0 1e361c9803ebd20204067f6521289950
++         TlsAcceptance().pinning(clientFingerprint).keyed(serverStore, "secret", mutual = true)
+
+@ 2 1 0 1ed04b63de7deea01fbc40a7e21a1e9b
++               SecureEndpoint("example.com", 443).duplex: duplex =>
+
+@ 0 1 0 10bbfa0d09a5302613c081d5cf7062e9
++               given Tls = Tls(protocols = List("h2", "http/1.1"))
+
+@ 0 2 0 1fa07409b3fa4274037086a5bd388988
++               SecureEndpoint("example.com", 443).duplex: duplex =>
++                 duplex.alpnProtocol   // "h2", if the peer speaks HTTP/2; else "http/1.1"
+
+@ 0 1 0 069c19d3ae61fdfd0d0fdcecee5dc9ba
++       given Tls = Tls.keyed(keystore, "secret")
+
+@ 0 1 0 14bb9ef4be22cc050279c87a7f18b97c
++         connection.peer == "root"
+
+@ 0 1 0 1de4415735c4583a1e4c9b9184626dbe
++         Uds("/tmp/daemon.sock").listenConnections(_.close(), ownerOnly = true):

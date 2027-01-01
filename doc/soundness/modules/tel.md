@@ -65,8 +65,8 @@ once:
 ```scala
 case class Person(name: Text, age: Int)
 
-val hamlet = t"name Hamlet\nage 30\n".read[Tel].as[Person]
-val horatio = t"name Horatio\nage 32\n".read[Person in Tel]
+val hamlet = "name Hamlet\nage 30\n".read[Tel].as[Person]
+val horatio = "name Horatio\nage 32\n".read[Person in Tel]
 ```
 
 ```scala fuel
@@ -82,14 +82,14 @@ A document which lacks a field, or holds a value of the wrong type, does not dec
 run
 errors show
 ##
-t"name Ophelia\n".read[Person in Tel]
+"name Ophelia\n".read[Person in Tel]
 ```
 
 ```scala fuel
 run
 errors show
 ##
-t"name Yorick\nage unknown\n".read[Person in Tel]
+"name Yorick\nage unknown\n".read[Person in Tel]
 ```
 
 A single source may hold several documents in sequence, and is read as a list of them with
@@ -103,7 +103,7 @@ out or embedded in a larger document. `show` writes a `Tel` as text:
 ```scala fuel
 run
 ##
-Out.println(Person(t"Hamlet", 30).in[Tel].show)
+Out.println(Person("Hamlet", 30).in[Tel].show)
 ```
 
 `in[Text over Tel]` encodes a value straight to its TEL text, and `in[Data over Tel]` writes
@@ -132,7 +132,7 @@ typecheck
 ##
 import probates.cancelProbate
 
-val outgoing = Person(t"Hamlet", 30).in[Tel]
+val outgoing = Person("Hamlet", 30).in[Tel]
 
 Tel.emit[Data](outgoing, chunk => socket.write(chunk))
 
@@ -167,7 +167,7 @@ case class Flags(active: Boolean, verbose: Optional[Boolean])
 
 val tolerant =
   import optionalityOptions.lenientTelFaults
-  t"active false\nverbose maybe\n".read[Tel].as[Flags]
+  "active false\nverbose maybe\n".read[Tel].as[Flags]
 ```
 
 ```scala fuel
@@ -182,7 +182,7 @@ The `tel"…"` [interpolator] writes a literal document. It is parsed at compile
 substitution is encoded through its own static type:
 
 ```scala
-val name = t"Hamlet"
+val name = "Hamlet"
 val contact = tel"name $name"
 ```
 
@@ -191,7 +191,7 @@ The same syntax is a pattern, which binds the values it names:
 ```scala
 val matched = contact match
   case tel"name $name" => name.as[Text]
-  case _               => t"anonymous"
+  case _               => "anonymous"
 ```
 
 ```scala fuel
@@ -213,7 +213,7 @@ then navigated with full compiletime checking:
 case class Castle(name: Text, city: Text)
 case class Residence(prince: Person, castle: Castle)
 
-val doc = Residence(Person(t"Hamlet", 30), Castle(t"Kronborg", t"Elsinore")).in[Tel]
+val doc = Residence(Person("Hamlet", 30), Castle("Kronborg", "Elsinore")).in[Tel]
 ```
 
 ```scala fuel
@@ -242,7 +242,7 @@ A keyword may legitimately repeat, which an accessor for a single value cannot e
 ```scala fuel
 run
 ##
-Out.println(t"item 1\nitem 2\nitem 3\n".read[Tel].fields(t"item").map(_.primaryAtom).to[List].inspect)
+Out.println("item 1\nitem 2\nitem 3\n".read[Tel].fields("item").map(_.primaryAtom).to[List].inspect)
 ```
 
 ### Paths
@@ -277,8 +277,8 @@ value and write the file back, without reformatting everything a person wrote.
 `modify` replaces a field's compound, or appends it where the field is absent:
 
 ```scala
-val document = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
-val renamed = document.modify(t"name", Tel.scalar(t"Horatio"))
+val document = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
+val renamed = document.modify("name", Tel.scalar("Horatio"))
 ```
 
 ```scala fuel
@@ -292,8 +292,8 @@ and leaves the surrounding presentation alone. It may rewrite a single atom of a
 remark to a compound, or insert or remove a child:
 
 ```scala
-val pointer = Tel.Pointer.of(t"name")
-val mutated = Tel.Mutation(document, List(Tel.Mutation.Op.UpdateAtom(pointer, 0, t"Horatio")))
+val pointer = Tel.Pointer.of("name")
+val mutated = Tel.Mutation(document, List(Tel.Mutation.Op.UpdateAtom(pointer, 0, "Horatio")))
 ```
 
 ```scala fuel
@@ -339,7 +339,7 @@ records, scalars and selects, which compose in layers. A schema is derived from 
 or is itself read from a TEL document, since the schema language is TEL:
 
 ```scala
-val schema = Tels.tels[Person](t"person")
+val schema = Tels.tels[Person]("person")
 ```
 
 Each record or select in a derived schema is named after its type's simple name. Where two
@@ -431,13 +431,13 @@ A provider, and a record read through it:
 ```scala fuel
 typecheck
 ##
-object ContactRecords extends Tel.Provider(Tels.tels[Person](t"person"))
+object ContactRecords extends Tel.Provider(Tels.tels[Person]("person"))
 ```
 
 ```scala fuel
 typecheck
 ##
-val record = ContactRecords.record(t"name Hamlet\nage 30\n".read[Tel])
+val record = ContactRecords.record("name Hamlet\nage 30\n".read[Tel])
 val recordName: Text = record.name
 val recordAge: Int = record.age
 ```
@@ -467,8 +467,8 @@ A *self-contained* BinTEL frame carries its schema with it, so a document can tr
 reader which has never seen its schema, and still be decoded:
 
 ```scala
-val greeting = t"name Hamlet\n".read[Tel]
-val greetingSchema = t"name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+val greeting = "name Hamlet\n".read[Tel]
+val greetingSchema = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
 
 val frame = Bintel.selfContained(greeting, greetingSchema)
 ```
@@ -506,7 +506,7 @@ or more paths into each record. A scalar with a standard encoding, such as `u32`
 its row at a fixed width, and one marked `intern` has each distinct value stored once:
 
 ```scala
-val castSchema = t"""
+val castSchema = """
   tel 1.0 specification.tel/tels:2.1.0
 
   name cast
@@ -524,7 +524,7 @@ val castSchema = t"""
       index /play
 """.read[Tel].as[Tels]
 
-val cast = t"role Hamlet\n  play Hamlet\n  lines 1506\nrole Viola\n  play Twelfth Night\n".read[Tel]
+val cast = "role Hamlet\n  play Hamlet\n  lines 1506\nrole Viola\n  play Twelfth Night\n".read[Tel]
 ```
 
 The examples which follow publish to a file of their own:
@@ -561,10 +561,10 @@ gives those with a value at an indexed path:
 
 ```scala
 file.open[Ratel]():
-  val roles = ratel.root / t"role"
-  val hamlet = roles.find(t"Hamlet")
-  val lines = hamlet.let(_.text(t"lines"))
-  val twelfth = roles.where(t"/play", t"Twelfth Night")
+  val roles = ratel.root / "role"
+  val hamlet = roles.find("Hamlet")
+  val lines = hamlet.let(_.text("lines"))
+  val twelfth = roles.where("/play", "Twelfth Night")
 ```
 
 An image in memory, and an `Offheap` view which is already in hand, such as the one an
@@ -604,7 +604,7 @@ typeclasses as a TEL document:
 case class Role(name: Text, play: Text, lines: Optional[Int])
 
 val role = file.open[Ratel]():
-  (ratel.root / t"role").find(t"Hamlet").let(_.as[Role])
+  (ratel.root / "role").find("Hamlet").let(_.as[Role])
 ```
 
 An object which extends `Ratel.Provider` with a schema reads the records of an image without
@@ -618,10 +618,10 @@ object Cast extends Ratel.Provider(castSchema)
 
 file.open[Ratel]():
   val cast = Cast()
-  val hamlet = cast.role(t"Hamlet")            // an optional record, by its key
+  val hamlet = cast.role("Hamlet")            // an optional record, by its key
   val play: Optional[Text] = hamlet.let(_.play)
   val lines: Optional[Long] = hamlet.let(_.lines)
-  val comedy = cast.role.where(_.play = t"Twelfth Night")
+  val comedy = cast.role.where(_.play = "Twelfth Night")
 ```
 
 A `Ratel.Provider` is a [specification](records.md#defining-a-specification), as
@@ -634,7 +634,7 @@ it occurs. A struct is a nested record, a repeatable scalar a `List`, and a repe
 a `Ratel.Table`, which has the `size`, `each` and `sorted` of a `Ratel.Rows`, and is
 applied to a key or a position. Its `where` finds records by a secondary index, and names the
 indexed scalar as a [lens](optics.md) names what it updates, by a path which ends in an
-assignment, such as `_.play = t"Twelfth Night"` or `_.author.born = 1564L`: the path is
+assignment, such as `_.play = "Twelfth Night"` or `_.author.born = 1564L`: the path is
 checked against the record, and the value against the type its member is read as. Each variant of a select is a member which is absent unless
 it is the one chosen, and a member which is optional is an `Optional`. A member the schema
 does not declare is not a member of the record, and does not compile. The provider's object
@@ -674,11 +674,11 @@ row  `@intern`  that each distinct value of a scalar is stored once
 ```
 
 ```scala
-case class Part(@key name: Text, play: Text, @encoding(t"u32") lines: Optional[Int])
-case class Playbill(@index(t"/play") part: List[Part])
+case class Part(@key name: Text, play: Text, @encoding("u32") lines: Optional[Int])
+case class Playbill(@index("/play") part: List[Part])
 
 val playbill =
-  Playbill(List(Part(t"Hamlet", t"Hamlet", 1506), Part(t"Viola", t"Twelfth Night", 337)))
+  Playbill(List(Part("Hamlet", "Hamlet", 1506), Part("Viola", "Twelfth Night", 337)))
 ```
 
 The `ratel` of a value, with no schema given, is its image under the schema of its type, and
@@ -696,7 +696,7 @@ file.claim[Ratel of Playbill](_.publish(playbill.ratel))
 
 file.observe[Ratel of Playbill]: observer =>
   val viola = observer.open():
-    (ratel.root / t"part").find(t"Viola").let(_.as[Part])
+    (ratel.root / "part").find("Viola").let(_.as[Part])
 
   Out.println(viola.inspect)
 ```
@@ -715,10 +715,10 @@ val work = folder / "playbill.work"
 work.claim[Ratel of Playbill](_.publish(playbill.ratel))
 
 work.open[Ratel of Playbill](Read & Write):
-  val parts = ratel.root / t"part"
-  parts.insert(Part(t"Feste", t"Twelfth Night", 328))
-  parts.find(t"Hamlet").let(_.lines = t"1507")
-  parts.find(t"Viola").let(_.delete())
+  val parts = ratel.root / "part"
+  parts.insert(Part("Feste", "Twelfth Night", 328))
+  parts.find("Hamlet").let(_.lines = "1507")
+  parts.find("Viola").let(_.delete())
   file.claim[Ratel of Playbill](_.publish(ratel.sealAs[Playbill]))
 
 Out.println(file.open[Ratel of Playbill]()(ratel.root.as[Playbill]).inspect)
@@ -826,8 +826,8 @@ parse
 ##
 val acceptance = Tel.Acceptance
   ( Tel.Acceptance.Alternative
-      ( Tel.Acceptance.Signature(contact.signature(List(t"with-address"))),
-        components = List(Tel.Acceptance.Component(contact.prefix(t"with-phone"))) ),
+      ( Tel.Acceptance.Signature(contact.signature(List("with-address"))),
+        components = List(Tel.Acceptance.Component(contact.prefix("with-phone"))) ),
     Tel.Acceptance.Alternative(Tel.Acceptance.Signature(contact.signature(List())), selfContained = true) )
 
 val asText = acceptance.encode

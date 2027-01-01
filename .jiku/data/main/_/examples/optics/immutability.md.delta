@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 051fb9c77636dfcc0755d4090df5fc77
++         play.copy(opening = play.opening.copy(name = "A desert place"))
+
+@ 0 1 0 1f33bb933ef6a9d40ea6638e21483ede
++         play.lens(_.opening.name = "A desert place")
+
+@ 0 1 0 15a10205d4c1ea651c3c2c7b9e3eea18
++         play.lens(_.opening.setting = "A desert place")

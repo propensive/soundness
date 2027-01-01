@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 0b8c4434eb1265301663b4babeb199aa
++   highlight "Exit..bear"
+
+@ 2 1 0 192b8ca7c66bed420694a9e571605b2c
++       val cursor = Cursor(Iterator("Exit, pur", "sued by a bear"))
+
+@ 2 1 0 0e683c6074fdf1181c507a274dc918aa
++       val cursor = Cursor(Iterator("Exit, pur", "sued by a bear"))
+
+@ 2 1 0 05e338ef5fa278db031d965fd5a848c7
++       val cursor = Cursor(Iterator("Exit, pur", "sued by a bear"))

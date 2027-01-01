@@ -12,18 +12,18 @@ frame
   code
       import strategies.throwUnsafely
 
-      val tragedy = Dag(t"duel" -> t"play", t"play" -> t"ghost", t"duel" -> t"voyage")
+      val tragedy = Dag("duel" -> "play", "play" -> "ghost", "duel" -> "voyage")
 frame
   label One arrow for each node
-  highlight Set(t"play"..t"voyage")  everything the duel depends on
+  highlight Set("play".."voyage")  everything the duel depends on
   code
       import strategies.throwUnsafely
 
       val tragedy = Dag
-        ( t"duel" -> Set(t"play", t"voyage"),
-          t"play" -> Set(t"ghost"),
-          t"voyage" -> Set(),
-          t"ghost" -> Set() )
+        ( "duel" -> Set("play", "voyage"),
+          "play" -> Set("ghost"),
+          "voyage" -> Set(),
+          "ghost" -> Set() )
 ##
 ```
 
@@ -33,7 +33,7 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 Out.println(tragedy.linearized.inspect)
-Out.println(tragedy.successors(t"duel").inspect)
+Out.println(tragedy.successors("duel").inspect)
 ```
 
 [Building a graph](../../soundness/modules/graphs.md#building-a-graph) has the third form, which

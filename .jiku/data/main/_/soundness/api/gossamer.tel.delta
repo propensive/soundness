@@ -1,0 +1,405 @@
+jiku 2 release
+
+@ 0 2 0 0600801e9745f67d0f56b194fc622222
++     _Gossamer_ is the text library: the operations on `Text` — Soundness's name for the
++     JVM's `String`, whose own methods are hidden in favor of these — and the typeclasses which
+
+@ 0 3 0 02c019453fa0a05710d30c4969fb8954
++     A `Text` is written as a literal, `"…"`; with the `t"…"` interpolator, which substitutes
++     any value that is `Showable` and processes escapes while the code compiles; or with
++     `txt"…"`, which also folds a paragraph written across several source lines into one. Its operations are plain
+
+@ 0 6 0 1ab7d6d0209d7a80132b91ea160bde7f
++     val name = "Nick Bottom"
++     name.words.map(_.keep(1)).join            // "NB"
++     name.cut(" ").head.upper                 // "NICK"
++     name.offsetOf("Bott")                    // an Optional ordinal, present here
++     name.pad(15, Rtl, '.')                    // "....Nick Bottom"
++     "one,two".cut(",").join("(", ", ", ")")   // "(one, two)"
+
+@ 0 1 0 088afddc33f4d8c205629ac12e14b93e
++ entry .t   the `t"…"` interpolator: a `Text` from a literal, with `Showable` substitutions
+
+@ 0 1 0 01c0b130d6213e7c056f92fb631a7b81
++       Showable_, rather than a silent `toString`. The result is a `Text`.
+
+@ 0 1 0 1df4c24d9bd279f40aa9b11fba4bfc3a
++       val name = "Hamlet"
+
+@ 0 2 0 15ee2faa008c8b610ae073e3d458fc85
++       t"Hello, $name! You have $count messages."   // "Hello, Hamlet! You have 3 messages."
++       "tab\there"                                  // a real tab between the words
+
+@ 0 3 0 0cb51fc098eccfae1d763f455714c9e7
++       A text with nothing to substitute needs no prefix: `"quit"` is a `Text`, as an expression
++       and as a pattern. Write `t"…"` for its substitutions.
+
+@ 0 2 0 0fa16d2cd1b6e7e8081ac02e4ffdf90c
++         case "quit" => "goodbye"
++         case other  => t"unknown command: $other"
+
+@ 0 1 0 02ac02ecd19cf9ef0bfdb2fffe2487d3
+
+@ 0 1 0 0911935cc7c035d303c0bb6da6e38e07
++           across several lines."""      // "This message is written across several lines."
+
+@ 0 1 0 1940dea9d14323a21b0d7e92578989b9
++           le monde"""                   // "Hello world\nBonjour le monde"
+
+@ 0 8 0 1c490b5ed4db110514ef3cf434c3a593
+
+@ 0 1 0 0b583a965e56bbf9096ec257d8c02156
++       initials("nick bottom")   // "NB"
+
+@ 0 1 0 0219de7e7bb3ef8e15d7ae19941d5767
++       The explicit form of `#apply`: `Textual[Teletype]("plain")` wraps plain text as a styled
+
+@ 0 1 0 1a8e7e04f32789fd046468bc18fb9444
++       append("x = ")
+
+@ 0 1 0 064f2efd1a6c438000e7ca53f7f2af7d
++     // "x = 42!"
+
+@ 0 1 0 1f9d884b80893f6902c69409d4f2d7bb
++         append("row ")
+
+@ 0 2 0 076ec7bee944950602caae53d4098409
++     The index is zero-based (`Int`), so `Text.fill(3)(_ => '-')` is `"---"` and
++     `Text.fill(3)(i => ('a' + i).toChar)` is `"abc"`.
+
+@ 0 1 0 198cf0fc0960389c19f48140f0d4085b
++     "Adélaïde".in[Data].utf8   // "Adélaïde"
+
+@ 0 5 0 0090400758f1786e0347b06c782062cc
++     "one,two,three".cut(",")        // List("one", "two", "three")
++     ",one,two".cut(',')              // List("", "one", "two")
++     "a1b22c".cut(r"[0-9]+")          // List("a", "b", "c")
++     "k=v=w".cut("=", 2)             // List("k", "v=w")
++     "no commas".cut(",").head       // "no commas"
+
+@ 0 1 0 13162a723d5860f4037971224a191fee
++     with a positive limit, so `"a,".cut(",")` is `List("a", "")`. `words`, `lines`,
+
+@ 0 1 0 05f736021837aa020de31d14598a0e0d
++       from a type's `Cuttable by Text` instance, so `cut(',')` works wherever `cut(",")` does.
+
+@ 0 1 0 18b19f0d811c32e61d8a9f8105123e31
++     `text.words` is `text.cut(" ")`: consecutive spaces yield empty pieces, and no other
+
+@ 0 1 0 0d292e5b56f1f4a8052a4678f54b918e
++     `text.lines` is `text.cut("\n")`; a `\r` before the newline stays on its line.
+
+@ 0 1 0 095869332820162c08c70883d548ef9a
++     `"one-two-three".unkebab` is `List("one", "two", "three")`. The inverse of `kebab`.
+
+@ 0 1 0 02451bc66ebc6d600846be87f7bde83d
++     `"one_two_three".unsnake` is `List("one", "two", "three")`. The inverse of `snake`.
+
+@ 0 2 0 1d8448c3764f5921106633a689794246
++     `"oneTwoThree".uncamel` and `"OneTwoThree".uncamel` are both `List("one", "two",
++     "three")`. A run of capitals is one word per letter (`"parseXML"` gives `parse`, `x`,
+
+@ 0 4 0 1111badaa2a375f010745cc664d41713
++     "oneTwoThree".uncamel.kebab    // "one-two-three"
++     "oneTwoThree".uncamel.snake    // "one_two_three"
++     "oneTwoThree".uncamel.dotted   // "one.two.three"
++     "one-two-three".unkebab.camel  // "oneTwoThree"
+
+@ 0 5 0 0c4dba7713e300a31a5d70ab661a7229
++     List("one", "two", "three").join                      // "onetwothree"
++     List("one", "two", "three").join(", ")               // "one, two, three"
++     List("one", "two", "three").join(", ", " and ")     // "one, two and three"
++     List("one", "two").join("(", ", ", ")")             // "(one, two)"
++     List("a", "b", "c").join("[", ", ", " and ", "]") // "[a, b and c]"
+
+@ 0 1 0 049ba8f099e14d150c601c0e44992eac
++     prose; and all four. Two elements with a penultimate separator give `"a and b"`.
+
+@ 0 1 0 08077abef6f056a014dc3bdb294b79d5
++         `List("a", "b").join(",")` is `"a,b"`. The element may be widened to a joinable
+
+@ 0 2 0 0bd777bef786cc6d029b8a81a117bdc4
++     `List("one", "two").pascal` is `"OneTwo"`. Each word is lowercased and then
++     capitalized, so `List("ONE", "two").pascal` is also `"OneTwo"`.
+
+@ 0 1 0 1fb38ead0f401b140d36a60c3742629a
++     `List("one", "two", "three").camel` is `"oneTwoThree"`. `uncamel` is its inverse.
+
+@ 0 1 0 16b6a94c680511a015dcb680d995d47a
++     `List("one", "two").snake` is `"one_two"`; the words are not recased. `unsnake` is its
+
+@ 0 1 0 154adc9c3fa3709c149a5550c764a035
++     `List("one", "two").kebab` is `"one-two"`; the words are not recased. `unkebab` is its
+
+@ 0 1 0 138577694d783583048addd29078f559
++     `List("one", "two").dotted` is `"one.two"`.
+
+@ 0 1 0 0ec2a07e2a639a12093a98671e8ede6a
++     `List("one", "two").spaced` is `"one two"`, the inverse of `words`.
+
+@ 0 1 0 051b2b283eab449c1bc2921bfd56d4c2
++     `"hello".length` is `5`; `Writing("👨‍👩‍👧").length` is `1`, one grapheme. An inline
+
+@ 0 1 0 017dadbd25d32e681618065d9eab2341
++     `"Hello".init` is `"Hell"`, and the empty text's `init` is empty. The same as
+
+@ 0 1 0 1033572bab0bcf13162ec9a53f5f07f8
++     `"Hello".chars.to[List]` is `List('H', 'e', 'l', 'l', 'o')`. The array is of the plain
+
+@ 0 1 0 1b059b5bad47d1e612ab5cad094ccd78
++     `"abcdefg".slices(3)` is `List("abc", "def", "g")`: every piece but the last has
+
+@ 0 1 0 1fc411941a6de91602a796ed3b0ddd4a
++     `"key=value".punch(Quat)` is `("key", "value")`: everything before the ordinal, and
+
+@ 0 1 0 0cbaf40e31c5af220eb505945af1c3e8
++     the line, so `"a b c d".justify(12)` is `"a  b   c   d"`. A gap is never narrower
+
+@ 0 1 0 1945d14edd3faa0a00d486630d767e8b
++     `"hello world".contains("ello")` and `"hello".contains('e')` are `true`; every text
+
+@ 0 2 0 105d480b009826e40f771fa6599a4099
++     `"Sir Toby".chomp("Sir ")` is `"Toby"`, and `"file.txt".chomp(".txt", Rtl)` is
++     `"file"`; a text without the affix is returned unchanged, so `chomp` is safe to apply
+
+@ 0 1 0 039737689552096c0c7bc8beb284c3cf
++     `"hello world".offsetOf("o")` is the ordinal `Quin`, and `offsetOf("o", Rtl)` the
+
+@ 0 2 0 155fb4856f3fd5cf0cb00100d14f582d
++           val header = "Content-Type: text/html; charset=utf-8"
++           val colon = header.offsetOf(":")              // an Optional[Ordinal], present
+
+@ 0 2 0 0a05175b4e22f7390f638c0628ef60b9
++           val header = "Content-Type: text/html; charset=utf-8"
++           val name = header.offsetOf(":").let(header.before(_))    // "Content-Type"
+
+@ 0 3 0 00617750701b3e651560c6514f62ad67
++           val header = "Content-Type: text/html; charset=utf-8"
++           val value = header.offsetOf(":").let(header.after(_).trim)
++           // "text/html; charset=utf-8"
+
+@ 0 3 0 14cbed7e8c5b83431befcf48e0b1a5aa
++           val header = "Content-Type: text/html; charset=utf-8"
++           val value = header.offsetOf(":").let(header.after(_).trim)
++           val media = value.let { v => v.offsetOf(";").lay(v)(v.before(_)) }   // "text/html"
+
+@ 0 1 0 05dd553cc2f8ae2b0622a02861ac0020
++     `"banana".tally("an")` is `2`, and `"aaaa".tally("aa")` is `2`, since each
+
+@ 0 1 0 0e2ab84466b3b07a1fcf897cc5ac235d
++     This is the substring form; `count(predicate)` on a text — `"banana".count(_ == 'a')`
+
+@ 0 1 0 0dce049275037c7801b4264e14162eb7
++     `"a1b22c".search(r"[0-9]+")` is a `Chain` of `"1"` and `"22"`, each a slice of the
+
+@ 0 1 0 0556d061636198d00069be3b657a96f4
++     "x=1, y=22".extract:
+
+@ 0 1 0 084a9e4a3b20fe930d2d623b28c32ef8
++     `"Hello World".lower` is `"hello world"`, mapping each character with `Char#toLower`.
+
+@ 0 1 0 09bb52e35b37740c1697a7ba768ffc6b
++     `"Hello World".upper` is `"HELLO WORLD"`, mapping each character with `Char#toUpper`;
+
+@ 0 1 0 12e88e8ebd4f90a110ed08eb01696c1d
++     `"hello".capitalize` is `"Hello"` and `"kingLear".capitalize` is `"KingLear"`; the rest
+
+@ 0 1 0 1a12319242b2abd4056ee2b9f8958ae9
++     `"Hello".uncapitalize` is `"hello"`; `camel` is `pascal` followed by this.
+
+@ 0 1 0 186db3c45794884a00b700c3de0f87e6
++     `"  Hello \n".trim` is `"Hello"`, and `trim(Ltr)` or `trim(Rtl)` strips one side only.
+
+@ 0 1 0 1d8e4ee39b87a4961d7eca4ef65002b2
++     `"  \t".blank` and `"".blank` are `true`; for emptiness alone, use the collections'
+
+@ 0 1 0 18ee23490d44067b01a339e50aac4a1a
++     `"oh, Hello World".pinpoint(_.isUpper)` is `Quin`, the position of `H`;
+
+@ 0 1 0 09bd2598096c973911f92c4262eb1ee1
++     `"ABC".tr(_.toLower)` is `"abc"`, and `"one,two".tr(',', ';')` is `"one;two"`. A
+
+@ 0 1 0 0be3ae2e4a6d8dae0c4c40c85e543f67
++     `"a-b_c".erase('-', '_')` is `"abc"`.
+
+@ 0 1 0 03e9af0d578f82690d932ae18b229133
++     identifier can be given soft break points for wrapping: `"camelCaseName".broken((a, b)
+
+@ 0 1 0 14c39e0fe6750ffb0da990c2a8d9c31e
++     `"123".pad(5)` is `"123  "` and `"123".pad(5, Rtl, '0')` is `"00123"`; text already
+
+@ 0 1 0 0c78fd810adfe1ca132c46af44e98a75
++     "123".pad(5, Rtl)   // "  123"
+
+@ 0 1 0 12899d74977e1bf10886acaa0fe9015a
++     `"ab".center(6)` is `"  ab  "`, with the odd column, when there is one, on the left.
+
+@ 0 3 0 1205533e0792788b1cddd2ee2821b289
++     `"123".fit(5)` is `"123  "`, `"12345".fit(3)` is `"123"`, and with `Rtl` the padding
++     goes on the left and the truncation keeps the right: `"12345".fit(3, Rtl)` is `"345"`
++     and `"123".fit(5, Rtl, '.')` is `"..123"`. Measured through the `Text is Measurable`
+
+@ 0 1 0 1a335ba160d831b3104cef96931f8604
++     `"a b".ossify` has U+00A0 between the letters, so a line-wrapping layout keeps the
+
+@ 0 1 0 0f2805823741fd870e7069fe16784fe4
++     `"2".subscripts` is `"₂"`; a character with no Unicode subscript becomes a space.
+
+@ 0 1 0 1c43c92946489b7f14b7d4077a383cfc
++     `"23".superscripts` is `"²³"`; a character with no Unicode superscript becomes a space.
+
+@ 0 3 0 1f3b8dbf3b8bf3d011911e76d272b891
++     `"naive".sub("i", "ï")` is `"naïve"`, and every occurrence is replaced unless a
++     `count` is given: `"aaa".sub("a", "b", 2)` is `"bba"`. A literal replacement is
++     inserted verbatim — `\` and `$` in it are not escapes — so `"a.b".sub(".", "\\.")`
+
+@ 0 2 0 09b42d2465d12f1404bcbd61f53acc00
++     first group: `"ab".sub(r"(a)b", t"$$1c")` is `"ac"`. Matches do not overlap:
++     `"fofofoo".sub("fofo", "momo")` is `"momofoo"`.
+
+@ 0 1 0 02c62cc2d47e969506ef57e810ae7866
++     `"hello world".urlEncode` is `"hello+world"` and `"é".urlEncode` is `"%C3%A9"`: the
+
+@ 0 1 0 02f8a81a5a00c1530e05bbeeec57952c
++     `"%2B".urlDecode` is `"+"` and `"+".urlDecode` is `" "`.
+
+@ 0 1 0 0c3be79e2013f5b112eed9592d3b609c
++     `"www.äpfel.com".punycode` is `"www.xn--pfel-koa.com"`, through `java.net.IDN`.
+
+@ 0 1 0 06e92dba1f9b7e7a1e845175565502cc
++     `"hello".sysData` is the bytes `104, 101, 108, 108, 111`. For a chosen encoding, use
+
+@ 0 1 0 07de990b91582bd60d9373c62668f3b8
++     `"Hello world".proximity("Hello orld")` is `1` under `proximities.levenshteinProximity`
+
+@ 0 1 0 1e7c4b1d183ff3c004413e3583df4967
++     "kitten".proximity("sitting")   // 3
+
+@ 0 1 0 006a52415101c89e0596984a08a27511
++     `text.fuzzy() { case "hello" => … }` evaluates the case whose literal is nearest the
+
+@ 0 3 0 0b151a65f4cc3b781a87d28a6a8cd717
++     "hlelo".fuzzy(0.5):
++       case "hello"   => "english"
++       case "bonjour" => "french"
+
+@ 0 1 0 18c219d20bfef2a50e95f0725d8cc70e
++     // "english"
+
+@ 0 1 0 15b3b599e5ba8b4d1bb3e400b397604b
++       "Hello".proximity("hello")   // 0
+
+@ 0 1 0 19db33a11c9e0707093b2b873ace6c07
++       "martha".proximity("marhta")   // about 0.96
+
+@ 0 1 0 145adf449e9349e7150ebcfe08ce7b15
++       `"kitten".proximity("sitting")` is `3`. The distance between a text and the empty
+
+@ 0 1 0 10835fb3ecdd5b051ec6ea65f57a3ecc
++       `"interview".proximity("internal")` is `5`. A larger number means *more* alike; it
+
+@ 0 1 0 1f2494ad0a6cd9f6130d3519750a63f5
++               "Hello".proximity("hello")   // 1: `H` and `h` differ
+
+@ 0 1 0 1988865f09e6fcc7092575f36e3b1925
++               "Hello".proximity("hello")   // 0: they are the same
+
+@ 0 1 0 111dea5d4be1402c1e67d459489d3ba8
++               ("hello".proximity("Hello"), "Hello".proximity("hello"))   // (0, 1)
+
+@ 0 1 0 030a9676ada297f30f4244d6e66ea78f
++       `"a" < "b"`, needs a `Collation` in scope, and does not compile without one. A
+
+@ 0 2 0 005484533fd381f51a50315c0163c238
++       List("caff", "café", "cafe").sort   // List("cafe", "café", "caff")
++       "apple" < "banana"                    // true
+
+@ 0 1 0 074f2d88bda64d9219f64ea3eebd4777
++     "b" < "a"   // false
+
+@ 0 1 0 17b40f81e1f842790280b0aa82e382cb
++               List("B", "a", "café", "cafe").sort   // List("a", "B", "cafe", "café")
+
+@ 0 1 0 0001b5d1a6354b0c08c163a90a02c449
++               List("B", "a", "café", "cafe").sort   // List("B", "a", "cafe", "café")
+
+@ 0 6 0 1f3517a3e57857b70783e7c3b3ccb387
++       Decimalizer(3).decimalize(-3.14159)                  // "-3.14"
++       Decimalizer(5).decimalize(6.0221408e23)              // "6.0221×10²³"
++       Decimalizer(decimalPlaces = 1).decimalize(9.96)      // "10.0"
++       Decimalizer(2).decimalize(9.99)                      // "10"
++       Decimalizer(4).decimalize(999.96)                    // "1.000×10³"
++       Decimalizer(7, exponentMultiple = 3).decimalize(6.0221408e23)   // "602.2141×10²¹"
+
+@ 0 1 0 185b9cca3ca8b87408ad55dbbbd510a1
++       `Decimalizer(7, decimalPoint = '·').decimalize(6.626070e-34)` is `"6·626070×10¯³⁴"`.
+
+@ 0 1 0 185ef5247e4800ba1e995096d195beb8
++       `Numerous("item")(3)` is `"items"` and `Numerous("item")(1)` is `"item"`. The
+
+@ 0 1 0 18f7b3f4511447081b12ff6973e00c14
++       `Numerous("quer", "ies", "y")`. A collection may be passed in place of a count.
+
+@ 0 1 0 1124e97b083af06611282880540fe23e
++       val files = Numerous("file")
+
+@ 0 2 0 1756ca0b1e058a65101649a76626d708
++       report(1)   // "1 file changed"
++       report(2)   // "2 files changed"
+
+@ 0 1 0 18b0f5da4f60430e161f3e3157c2640b
++     them work from the end: `"Hello".keep(2, Rtl)` is `"lo"`.
+
+@ 0 2 0 1c3f498f0856ba3a0dd032ee8c1df2ca
++     `Bidi.Ltr`, re-exported so it can be written bare: `"123".pad(5, Ltr, '.')` is
++     `"123.."`.
+
+@ 0 2 0 0315a8e2089260030cff3436b2f510f7
++     `Bidi.Rtl`, re-exported so it can be written bare: `"123".pad(5, Rtl, '.')` is
++     `"..123"`, and `"Hello".skip(1, Rtl)` is `"Hell"`.
+
+@ 0 1 0 17cf5a2661de60a3157c36fcb6e7e50a
++       Writing("abc").graphemeCount           // 3
+
+@ 0 2 0 110fd48a1e497d891740408ddffc796b
++       Writing("").boundaries.length          // 1: the single boundary at position 0
++       Writing("héllo").keep(2).text          // "hé", whatever `é` is made of
+
+@ 0 1 0 0ee2945f3457941a0c27351774236f81
++       `Writing("a\r\nb").inspect` is `w"a·\r\n·b"`: the segmentation is what distinguishes
+
+@ 0 2 0 0d4711b9c00575a805850f5c1f4276bf
++       (greeting + a", world").plain  // "hello, world"
++       greeting.inspect               // "ascii\"hello\""
+
+@ 0 1 0 14ad7791959ecbd2182874a17e7ce744
++     bytes.as[Text]   // "AB"
+
+@ 0 2 0 06639875436d1cd41d6d2cdb0f73d76b
++       summon[Verbosity is Identifiable].encode("VeryLoud")   // "very-loud"
++       summon[Verbosity is Identifiable].decode("very-loud")  // "VeryLoud"
+
+@ 0 3 0 15f38bda6796887308c709bc44279a3c
++       val lexicon = Lexicon(List("book", "boot", "cook", "look", "bake"))
++       lexicon.search("book", 0)   // Set("book"): exact matches only
++       lexicon.search("booq", 1)   // Set("book", "boot"): within one edit
+
+@ 0 1 0 1552a7dca94a5bf0136e99f22d99c78e
++       A lexicon may map each term to a value (`Lexicon(Map("colour" -> Color.Blue))`),
+
+@ 0 1 0 05ae02be51bfff5c03ae3e7373f582d6
++       `lexicon("term") = value`, and the structure is not safe to share between threads
+
+@ 0 3 0 12ca7ae330279357145c17ed7d41570a
++       val dictionary = Dictionary("color" -> 0, "colour" -> 1)
++       dictionary("color")    // 0
++       dictionary("colo")     // Unset
+
+@ 0 1 0 04b9b8785f52174d0bec81760c0eb00e
++         outside it. `Alphabet.of("abc…")` numbers the characters of a string in order; the
+
+@ 0 1 0 09dc7a6f2803bef70f3cd40cbe37f24a
++       `dictionary("key")` is the exact-key form. `dictionary(buffer, offset, length)` looks
+
+@ 0 1 0 0503be7ba8a5668917e9788c0cea7f69
++       `dictionary + ("key" -> value)`. The value type widens to a common supertype.

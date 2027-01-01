@@ -93,7 +93,7 @@ private[stratiform] object RatelBytes:
   def pad(out: Scribe[Byte]^, multiple: Int): Unit =
     zeros(out, (multiple - out.mark%multiple)%multiple)
 
-  def utf8(text: Text): Data = Array.collect[Byte](text.s.length + 8)(_.appendUtf8(text.s))
+  def utf8(text: Text): Data = Array.collect[Byte](Primitive.length(text) + 8)(_.appendUtf8(text))
 
   // A value item of a region (§5.3, §5.4): its length, its bytes, and zero bytes to a
   // multiple of four.

@@ -34,7 +34,6 @@ package prescience
 
 import scala.quoted.{Quotes, quotes}
 
-import anticipation.*
 import fulminate.*
 import gigantism.*
 import prepositional.*
@@ -77,8 +76,8 @@ object internal:
         case _: LinkageError                 => Unset
 
     def moduleBinaryName(symbol: Symbol): String =
-      val name = symbol.fullName.s
-      if name.endsWith("$") then name else name+"$"
+      val name = symbol.fullName
+      if Primitive.endsWith(name, "$") then name else name+"$"
 
     def eval(term: Term): Optional[AnyRef] = term match
       case Term.Inlined(bindings, inner) if List.nil(bindings)   => eval(inner)
@@ -88,7 +87,7 @@ object internal:
       case select @ Term.Select(qualifier, name) =>
         if select.symbol.lay(false)(definedInCurrentRun(_)) then Unset else select.symbol match
           case Symbol.Module(module) => loadModule(moduleBinaryName(module))
-          case _                     => eval(qualifier).let(invokeMember(_, name.s))
+          case _                     => eval(qualifier).let(invokeMember(_, name))
 
       case ident: Term.Ident =>
         ident.symbol.let: symbol =>
@@ -98,7 +97,7 @@ object internal:
 
             case _ => symbol.owner match
               case Symbol.Module(owner) =>
-                loadModule(moduleBinaryName(owner)).let(invokeMember(_, symbol.name.s))
+                loadModule(moduleBinaryName(owner)).let(invokeMember(_, symbol.name))
 
               case _ =>
                 Unset
@@ -137,7 +136,7 @@ object internal:
 
       if run == null then false else
         val sources = run.nn.units.map(_.source.path).toSet
-        symbol.position.lay(false): position => sources.contains(position.path.s)
+        symbol.position.lay(false): position => sources.contains(position.path)
     catch case _: Exception => false
 
   // The macro classpath minus the current output directory, so the staging
@@ -152,7 +151,7 @@ object internal:
         full
 
       case Some(excluded) =>
-        val entries = full.split(separator).nn
+        val entries = Primitive.split(full, separator)
         val joined = StringBuilder()
         var index = 0
 
@@ -189,8 +188,9 @@ object internal:
     try walk.forEach: file =>
       val relative = scala.Universal.toString(root.relativize(file).nn)
 
-      if relative.endsWith(".class") then
-        loader.loadClass(relative.dropRight(6).replace(java.io.File.separatorChar, '.'))
+      if Primitive.endsWith(relative, ".class") then
+        loader.loadClass
+          ( Primitive.replace(relative.stdlib.dropRight(6), java.io.File.separatorChar, '.') )
     finally walk.close()
 
   // Deletes `root` and everything beneath it, depth-first; failing to is not an error.
@@ -210,7 +210,7 @@ object internal:
       if definedInCurrentRun(classSymbol) then Unset else
         try
           val className = classSymbol.fullName
-          Class.forName(className.s, false, macroClassloader).nn
+          Class.forName(className, false, macroClassloader).nn
 
           // The compiled snippet lands in a real directory, and the inner
           // compiler's classpath excludes the current output directory, so a
@@ -235,9 +235,9 @@ object internal:
             val result: Any = staging.run:
               // The class is looked up again by name, under the inner compiler's `Quotes`.
               val fieldType =
-                Symbol.Class.named(className).or(throw ClassNotFoundException(className.s)).tpe
+                Symbol.Class.named(className).or(throw ClassNotFoundException(className)).tpe
 
-              val target = Type.Refinement(Type[Inlinable], "Self".tt, fieldType)
+              val target = Type.Refinement(Type[Inlinable], "Self", fieldType)
 
               // The summon is embedded in the snippet rather than performed here
               // eagerly: the run's expression builder executes post-typer (phase
@@ -275,7 +275,7 @@ object internal:
 
             // Gigantism and Fulminate have errors and warnings, but nothing which only informs.
             quotes.reflect.report.info
-              ( s"staged summon for ${className.s} took ${duration}ms" )
+              ( s"staged summon for ${className} took ${duration}ms" )
 
             reloaded match
               case instance: Inlinable => instance
@@ -332,6 +332,6 @@ object internal:
       Term.construct(tpe, readFields(0, classSymbol.fields, parts)*).narrow[value]
 
     ' {
-        val parts: scala.Array[String] = $input.split(",").nn.map(_.nn)
+        val parts: scala.Array[String] = Primitive.split($input, ",").map(_.nn)
         ${construct('parts)}
       }

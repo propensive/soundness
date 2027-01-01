@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 1ee360b9b37074ef16ede97b97bee2a4
++       Acp.connection.prompt(session.sessionId, "Fix the failing test")
+
+@ 0 2 0 157339c5c843a5b800b77e332accd5e8
++     case call: Acp.ToolCall              => Out.println(t"${call.title} (${call.kind.let(_.show).or("unknown")})")
++     case update: Acp.ToolCallUpdate      => Out.println(t"${update.toolCallId}: ${update.status.let(_.show).or("unknown")}")

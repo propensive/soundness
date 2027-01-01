@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 2 0 1ba612ab053001b01c3f634254196077
++       val act = Act("Act I", List(Scene("A heath", 1), Scene("Forres", 2)))
++       val moved = act.lens(_.scenes(Each).place = "Dunsinane")
+
+@ 4 1 0 198c8964890bddc904e0f22094e5cda4
++       val act = Act("Act I", List(Scene("A heath", 1), Scene("Forres", 2)))
+
+@ 0 1 0 1101df45e74e6e1807ce2fbef17ba638
++       val moved = json.lens(_.scenes(Each).place = "Dunsinane")

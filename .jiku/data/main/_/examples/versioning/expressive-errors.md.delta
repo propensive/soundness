@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 04860281f5bc59a31c05c33318f734fc
++           case Semver.Error(_, _) => "not a version"
+
+@ 0 2 0 17bc443c821c6c0d0d5cdee66bba0d50
++             case Semver.Error.Reason.LeadingZero => "remove the zero"
++             case _                               => "not a version"
+
+@ 0 3 0 0686002b5b3ae7a91ce2c892b686ec5b
++ Out.println(verdict("1.4.2"))
++ Out.println(verdict("1.04.2"))
++ Out.println(verdict("first folio"))

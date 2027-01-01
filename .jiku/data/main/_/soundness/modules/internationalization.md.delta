@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 17420e3da1b7f6f11a72c3466d1eeb91
++ val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
+
+@ 0 1 0 1f86d30b359f813f045298d894ff2cbf
++ val incomplete: Polyglot[Text, en & fr] = en("Hello")
+
+@ 0 1 0 0e23c97a88a8b77b0507ddf7488d0f4e
++ val locale: Locale[en & fr] = safely("fr-CA".as[Locale[en & fr]]).or(Locale(en))

@@ -15,7 +15,7 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val compact: Text = Jws(t"Brevity is the soul of wit", key).in[Text]
+      val compact: Text = Jws("Brevity is the soul of wit", key).in[Text]
 
       val line: Text = compact.as[Jws].payload.read[Text]
 frame
@@ -27,7 +27,7 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val compact: Text = Jws(t"Brevity is the soul of wit", key).in[Text]
+      val compact: Text = Jws("Brevity is the soul of wit", key).in[Text]
 
       val line: Text = compact.as[Jws].verify(key.public).read[Text]
 ##

@@ -12,7 +12,7 @@ frame
   code
       def sonnet(id: Uuid): Text = t"the sonnet ${id.lsb}"
 
-      val first = sonnet(t"00000000-0000-0000-0000-000000000012")
+      val first = sonnet("00000000-0000-0000-0000-000000000012")
 frame
   label An identifier, checked as the code compiles
   highlight uuid  one word, and the compiler reads the digits

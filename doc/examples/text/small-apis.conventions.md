@@ -10,17 +10,17 @@ frame
   label The words of an identifier
   highlight uncamel  taken apart at each capital
   code
-      val words = t"twelfthNight".uncamel
+      val words = "twelfthNight".uncamel
 frame
   label Joined with hyphens
   highlight kebab  joined with hyphens
   code
-      val words = t"twelfthNight".uncamel
+      val words = "twelfthNight".uncamel
       val file = words.kebab
 frame
   label Joined in two more styles
   code
-      val words = t"twelfthNight".uncamel
+      val words = "twelfthNight".uncamel
       val file = words.kebab
       val column = words.snake
       val title = words.pascal

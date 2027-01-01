@@ -12,7 +12,7 @@ frame
 
       def describe(key: Keypress): Text = key match
         case CharKey(char) => t"typed $char"
-        case _             => t"ignored"
+        case _             => "ignored"
 frame
   label A control character
   highlight Ctrl('C')  a literal, matched exactly
@@ -21,8 +21,8 @@ frame
 
       def describe(key: Keypress): Text = key match
         case CharKey(char) => t"typed $char"
-        case Ctrl('C')     => t"interrupted"
-        case _             => t"ignored"
+        case Ctrl('C')     => "interrupted"
+        case _             => "ignored"
 frame
   label Two modifiers and an arrow
   highlight Ctrl(Alt(Left))  nesting outwards from the key
@@ -31,9 +31,9 @@ frame
 
       def describe(key: Keypress): Text = key match
         case CharKey(char)   => t"typed $char"
-        case Ctrl('C')       => t"interrupted"
-        case Ctrl(Alt(Left)) => t"back a word"
-        case _               => t"ignored"
+        case Ctrl('C')       => "interrupted"
+        case Ctrl(Alt(Left)) => "back a word"
+        case _               => "ignored"
 ##
 ```
 

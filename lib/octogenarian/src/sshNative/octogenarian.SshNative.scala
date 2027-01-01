@@ -45,7 +45,6 @@ import proscenium.*
 import susurration.*
 import urticose.*
 import vacuous.*
-import zephyrine.*
 
 import Git.Error.Reason
 
@@ -70,7 +69,7 @@ object SshNative:
         Git.Error(Reason.Unreachable(address.host), error.message.text)(using Diagnostics.omit)
 
       session.channel: channel =>
-        channel.env(t"GIT_PROTOCOL", t"version=2")
+        channel.env("GIT_PROTOCOL", "version=2")
         channel.exec(t"$service '${address.path}'")
         request.let(channel.write(_))
         channel.eof()
@@ -125,7 +124,7 @@ extends octogenarian.Transport:
       Git.Error(Reason.Unreachable(address.host), error.message.text)(using Diagnostics.omit)
 
     val number = address.port.or(22)
-    val user = address.user.or(credentials.user(address.host)).or(t"git")
+    val user = address.user.or(credentials.user(address.host)).or("git")
 
     val port: Tcp.Port =
       safely(Port[Tcp](number)).or(abort(Git.Error(Reason.Unsupported(t"the port $number"))))

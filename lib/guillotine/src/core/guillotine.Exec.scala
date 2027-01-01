@@ -50,7 +50,7 @@ object Exec:
   object Event:
     given communicable: Event is Communicable =
       case AbortProcess(pid)       => m"aborted the process with PID $pid"
-      case PipelineStart(commands) => m"starting the pipeline ${commands.map(_.show).join(t" ")}"
+      case PipelineStart(commands) => m"starting the pipeline ${commands.map(_.show).join(" ")}"
       case KillProcess(pid)        => m"killed the process with PID $pid"
       case ProcessStart(command)   => m"starting the process $command"
       case ProcessExit(pid, code)  => m"the process with PID $pid exited with code $code"

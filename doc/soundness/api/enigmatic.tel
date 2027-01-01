@@ -41,10 +41,10 @@ detail
     val key = SymmetricKey.generate[Aes[256]]()
 
     key.uncloak:
-      t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]   // t"Hello world"
+      "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]   // "Hello world"
 
     val signer = PrivateKey.generate[Ed25519]()
-    signer.public.verify(t"document", signer.sign(t"document"))              // true
+    signer.public.verify("document", signer.sign("document"))              // true
     ```
 
     The library's surface, by kind:
@@ -143,7 +143,7 @@ entry .Crypto   a pluggable cryptographic provider: the algorithms the typed API
         def rsaSignature(digest: Text): Crypto.SignatureScheme = JavaBaseCrypto.rsaSignature(digest)
 
       val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7]()
-      key.uncloak(t"Hello world".encrypt(InitializationVector.random))
+      key.uncloak("Hello world".encrypt(InitializationVector.random))
       ```
   refer enigmatic.JavaBaseCrypto
   refer enigmatic.SoundnessCrypto
@@ -233,7 +233,7 @@ entry .Crypto   a pluggable cryptographic provider: the algorithms the typed API
 
         val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.NoPadding]()
 
-        capture[Crypto.Error](key.uncloak(t"Hello world".encrypt(InitializationVector.random))).reason
+        capture[Crypto.Error](key.uncloak("Hello world".encrypt(InitializationVector.random))).reason
         // Crypto.Error.Reason.IllegalBlockSize
         ```
     entry .communicable   renders each reason as a message
@@ -326,7 +326,7 @@ entry .SoundnessCrypto   the pure-Scala `Crypto` provider: cryptography wherever
 
       val key = SymmetricKey.generate[AesGcm[256]]()
       val nonce: Data = Array.fill[Byte](12)(1)
-      key.unseal(nonce, Data(), key.seal(nonce, Data(), t"message".bytestream)).read[Text]
+      key.unseal(nonce, Data(), key.seal(nonce, Data(), "message".bytestream)).read[Text]
       ```
 
       Caveat: this is portable, reviewable code, not a hardened library. It has had no
@@ -391,7 +391,7 @@ entry .Cloak   where secret material is stored while it is not in use
       import cloaks.heapCloak
       import providers.javaBaseProvider
 
-      val password = Password(t"hunter2")
+      val password = Password("hunter2")
       password.uncloak(cleartext.length)   // 7
       ```
 
@@ -435,9 +435,9 @@ entry .Password   a password held opaquely by a `Cloak`, readable only inside `u
       import soundness.*
       import cloaks.heapCloak
 
-      val password = Password(t"hunter2")
+      val password = Password("hunter2")
       password.uncloak(cleartext.length)   // 7
-      password.show                        // t"Password(•••)"
+      password.show                        // "Password(•••)"
       ```
   refer enigmatic.Cleartext
   refer enigmatic.Cloak
@@ -481,7 +481,7 @@ entry .Divulgence   the token which must be passed to reveal a private key's mat
     import providers.javaBaseProvider
 
     val key = PrivateKey.generate[Ed25519]()
-    key.pem(Divulgence).serialize   // t"-----BEGIN PRIVATE KEY-----…"
+    key.pem(Divulgence).serialize   // "-----BEGIN PRIVATE KEY-----…"
     ```
 
 entry .Symmetric   the marker of a cipher whose key is both halves: `SymmetricKey.generate` requires it
@@ -556,10 +556,10 @@ entry .InitializationVector   how the IV of a symmetric encryption is produced, 
       import alphabets.hexUpperCase
 
       val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7]()
-      val iv = InitializationVector.fixed(t"0123456789abcdef".in[Data])
+      val iv = InitializationVector.fixed("0123456789abcdef".in[Data])
 
       key.uncloak:
-        t"Hello world".encrypt(iv).serialize[Hex] == t"Hello world".encrypt(iv).serialize[Hex]
+        "Hello world".encrypt(iv).serialize[Hex] == "Hello world".encrypt(iv).serialize[Hex]
       // true: a fixed IV makes CBC deterministic, where `random` would differ run to run
       ```
   entry .random   a fresh random IV from the `Crypto` provider in scope, for every encryption
@@ -633,7 +633,7 @@ entry .SymmetricKey   a cipher's key, held by a `Cloak`, lent to a block as both
       val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7]()
 
       key.uncloak:
-        t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]   // t"Hello world"
+        "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]   // "Hello world"
       ```
 
       The cipher's mode and padding may be left out of the type when givens for them are
@@ -674,9 +674,9 @@ entry .PrivateKey   a private key held by a `Cloak`: signs, decrypts, agrees, an
       import strategies.throwUnsafely
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val signature: Signature[Ecdsa[256]] = key.sign(t"an important document")
-      key.public.verify(t"an important document", signature)   // true
-      key.public.verify(t"a forged document", signature)       // false
+      val signature: Signature[Ecdsa[256]] = key.sign("an important document")
+      key.public.verify("an important document", signature)   // true
+      key.public.verify("a forged document", signature)       // false
       ```
 
       A key which already exists — in `~/.ssh`, or written by `openssl` — reads into a
@@ -707,19 +707,19 @@ entry .PrivateKey   a private key held by a `Cloak`: signs, decrypts, agrees, an
         label The key signs a message
         code
             val sshKey = keyText.read[PrivateKey[Ed25519] in Pem]
-            val signature = sshKey.sign(t"message")
+            val signature = sshKey.sign("message")
       frame
         label Its public half verifies the signature
         code
             val sshKey = keyText.read[PrivateKey[Ed25519] in Pem]
-            val signature = sshKey.sign(t"message")
-            sshKey.public.verify(t"message", signature)   // true
+            val signature = sshKey.sign("message")
+            sshKey.public.verify("message", signature)   // true
       frame
         label The public half is the line `id_ed25519.pub` holds
         code
             val sshKey = keyText.read[PrivateKey[Ed25519] in Pem]
-            OpenSsh.line(sshKey.public, t"test@example")
-            // t"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
+            OpenSsh.line(sshKey.public, "test@example")
+            // "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
       frame
         label Reading it as another cipher is a mismatch, not a lie
         code
@@ -812,10 +812,10 @@ entry .PublicKey   the public half of a key pair: verifies signatures, encrypts 
       val key = PrivateKey.generate[Rsa[2048]]()
 
       val message: Data = key.public.uncloak:
-        t"secret".encrypt(InitializationVector.random)
+        "secret".encrypt(InitializationVector.random)
 
-      key.uncloak(message.decrypt.as[Text])   // t"secret"
-      key.public.pem.serialize                // t"-----BEGIN PUBLIC KEY-----…"
+      key.uncloak(message.decrypt.as[Text])   // "secret"
+      key.public.pem.serialize                // "-----BEGIN PUBLIC KEY-----…"
       ```
   refer enigmatic.PrivateKey
   refer enigmatic.Signature
@@ -840,7 +840,7 @@ entry .PublicKey   the public half of a key pair: verifies signatures, encrypts 
       import providers.javaBaseProvider
       import alphabets.hexUpperCase
 
-      val point = t"8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A".deserialize[Hex]
+      val point = "8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A".deserialize[Hex]
       PublicKey.raw[X25519](point).let(_.raw).let(_.serialize[Hex])   // the same hex
       ```
   entry .showable   renders a public key as `PublicKey(<lowercase hex of its bytes>)`
@@ -952,7 +952,7 @@ entry .signatureDigests   the digest an RSA or ECDSA signature is taken over, ea
       import signatureDigests.sha512Signature
 
       val key = PrivateKey.generate[Rsa[2048]]()
-      key.public.verify(t"document", key.sign(t"document"))   // SHA512withRSA
+      key.public.verify("document", key.sign("document"))   // SHA512withRSA
       ```
   entry .sha256Signature   SHA-256, the same as the default
   entry .sha384Signature   SHA-384
@@ -985,23 +985,23 @@ entry .BlockCipher   the base of every block cipher: a mode, a padding, and the 
         code
             locally:
               val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7]()
-              key.uncloak(t"Hello world".encrypt(InitializationVector.zero).length)   // 32: an IV block and a padded block
+              key.uncloak("Hello world".encrypt(InitializationVector.zero).length)   // 32: an IV block and a padded block
       alternative Imported
         code
             locally:
               import blockCipherModes.cbc, blockCipherPaddings.pkcs7
               val key = SymmetricKey.generate[Aes[256]]()
-              key.uncloak(t"Hello world".encrypt(InitializationVector.zero).length)   // 32
+              key.uncloak("Hello world".encrypt(InitializationVector.zero).length)   // 32
       alternative CTR
         code
             locally:
               val key = SymmetricKey.generate[Aes[256] over BlockCipher.Ctr against BlockCipher.NoPadding]()
-              key.uncloak(t"Hello world".encrypt(InitializationVector.zero).length)   // 27: an IV block and eleven bytes
+              key.uncloak("Hello world".encrypt(InitializationVector.zero).length)   // 27: an IV block and eleven bytes
       alternative CBC, no padding
         code
             locally:
               val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.NoPadding]()
-              key.uncloak(t"Hello world".encrypt(InitializationVector.zero))   // raises Crypto.Error: IllegalBlockSize
+              key.uncloak("Hello world".encrypt(InitializationVector.zero))   // raises Crypto.Error: IllegalBlockSize
       ##
       ```
 
@@ -1133,7 +1133,7 @@ entry .Aes   AES with a 128-, 192- or 256-bit key, in a block-cipher mode with a
       import cryptoPermits.permitUnauthenticatedCrypto
 
       val key = SymmetricKey.generate[Aes[128] over BlockCipher.Ctr against BlockCipher.NoPadding]()
-      key.uncloak(t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
+      key.uncloak("Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
       ```
   refer enigmatic.BlockCipher
   refer enigmatic.AesGcm
@@ -1159,8 +1159,8 @@ entry .AesGcm   AES in Galois/Counter Mode: authenticated encryption with a 96-b
 
       val key = SymmetricKey.generate[AesGcm[256]]()
       val nonce: Data = Array.fill[Byte](12)(0)
-      val box = key.seal(nonce, t"header".bytestream, t"message".bytestream)
-      key.unseal(nonce, t"header".bytestream, box).read[Text]   // t"message"
+      val box = key.seal(nonce, "header".bytestream, "message".bytestream)
+      key.unseal(nonce, "header".bytestream, box).read[Text]   // "message"
       ```
   refer enigmatic.seal
   refer enigmatic.Authenticated
@@ -1226,7 +1226,7 @@ entry .ChaCha20   the ChaCha20 keystream of RFC 8439: a 256-bit key, a 96-bit no
 
       val key = SymmetricKey.generate[ChaCha20]()
       val nonce: Data = Array.fill[Byte](12)(7)
-      key.xor(nonce, 1, key.xor(nonce, 1, t"message".bytestream)).read[Text]   // t"message"
+      key.xor(nonce, 1, key.xor(nonce, 1, "message".bytestream)).read[Text]   // "message"
       ```
   refer enigmatic.xor
   refer enigmatic.Keystream
@@ -1273,9 +1273,9 @@ entry .Rsa   RSA with a 1024-, 2048-, 3072- or 4096-bit key: encrypts toward the
       import strategies.throwUnsafely
 
       val key = PrivateKey.generate[Rsa[2048]]()
-      val message: Data = key.public.uncloak(t"secret".encrypt(InitializationVector.random))
-      key.uncloak(message.decrypt.as[Text])                   // t"secret"
-      key.public.verify(t"document", key.sign(t"document"))   // true
+      val message: Data = key.public.uncloak("secret".encrypt(InitializationVector.random))
+      key.uncloak(message.decrypt.as[Text])                   // "secret"
+      key.public.verify("document", key.sign("document"))   // true
       ```
 
       Its keys read from `PRIVATE KEY`, `RSA PRIVATE KEY` (PKCS#1), `PUBLIC KEY` and `RSA
@@ -1326,7 +1326,7 @@ entry .Ecdsa   ECDSA over a NIST prime curve chosen by key size: P-256, P-384 or
       import strategies.throwUnsafely
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      key.public.verify(t"document", key.sign(t"document"))   // true
+      key.public.verify("document", key.sign("document"))   // true
       ```
   refer enigmatic.Ecdh
   refer enigmatic.Signature
@@ -1374,7 +1374,7 @@ entry .Ed25519   Ed25519 (RFC 8032): OpenSSH's default key type, one of TLS 1.3'
       import strategies.throwUnsafely
 
       val key = PrivateKey.generate[Ed25519]()
-      key.public.verify(t"document", key.sign(t"document"))   // true
+      key.public.verify("document", key.sign("document"))   // true
       ```
   refer enigmatic.OpenSsh
   refer enigmatic.X25519
@@ -1407,7 +1407,7 @@ entry .MlDsa   ML-DSA (FIPS 204), the post-quantum lattice signature, at level 4
       import strategies.throwUnsafely
 
       val key = PrivateKey.generate[MlDsa[65]]()
-      key.public.verify(t"document", key.sign(t"document"))   // true
+      key.public.verify("document", key.sign("document"))   // true
       ```
   refer enigmatic.Certificate
   refer enigmatic.SignatureAlgorithm
@@ -1462,8 +1462,8 @@ entry .Hmac   an HMAC over a hash algorithm, as a value
       import providers.javaBaseProvider
       import alphabets.hexLowerCase
 
-      val secret = t"shared secret".in[Data]
-      t"an important document".hmac[Sha2[256]](secret).serialize[Hex]
+      val secret = "shared secret".in[Data]
+      "an important document".hmac[Sha2[256]](secret).serialize[Hex]
       ```
   refer enigmatic.hmac
   entry .apply   wraps authentication-code bytes as an `Hmac in scheme`
@@ -1486,7 +1486,7 @@ entry .hmac   `value.hmac[Sha2[256]](key)`: the HMAC of any encodable value unde
     import providers.javaBaseProvider
     import alphabets.hexLowerCase
 
-    t"message".hmac[Sha2[256]](t"secret".in[Data]).serialize[Hex]
+    "message".hmac[Sha2[256]]("secret".in[Data]).serialize[Hex]
     ```
 
 entry .encrypt   encrypts a value, a `Chain[Data]` or a `Stream[Data]` with the `Encryptor` lent by `uncloak`
@@ -1516,7 +1516,7 @@ entry .encrypt   encrypts a value, a `Chain[Data]` or a `Stream[Data]` with the 
       val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7]()
 
       key.uncloak:
-        t"Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize.decrypt.as[Text]
+        "Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize.decrypt.as[Text]
       ```
 
       Drain a lazy stream inside the `uncloak` block which made it. The ciphertext `Chain` is
@@ -1552,8 +1552,8 @@ entry .decrypt   decrypts `Data` or a `Stream[Data]` with the `Decryptor` lent b
       import cryptoPermits.permitUnauthenticatedCrypto
 
       val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7]()
-      val ciphertext = key.uncloak(t"Hello world".encrypt(InitializationVector.random))
-      key.uncloak(ciphertext.decrypt.as[Text])   // t"Hello world"
+      val ciphertext = key.uncloak("Hello world".encrypt(InitializationVector.random))
+      key.uncloak(ciphertext.decrypt.as[Text])   // "Hello world"
       ```
   refer enigmatic.encrypt
   refer enigmatic.Crypto
@@ -1578,8 +1578,8 @@ entry .uncloak   lends a key to a block as `Encryptor` and `Decryptor` capabilit
       import strategies.throwUnsafely
 
       val key = PrivateKey.generate[Rsa[2048]]()
-      val message = key.public.uncloak(t"secret".encrypt(InitializationVector.random))
-      key.uncloak(message.decrypt.as[Text])   // t"secret"
+      val message = key.public.uncloak("secret".encrypt(InitializationVector.random))
+      key.uncloak(message.decrypt.as[Text])   // "secret"
 
       val later = key.uncloak(() => message.decrypt.as[Text])   // does not compile
       ```
@@ -1624,8 +1624,8 @@ entry .seal   `key.seal(nonce, associated, plaintext)`: authenticated encryption
 
     val key = SymmetricKey.generate[AesGcm[256]]()
     val nonce: Data = Array.fill[Byte](12)(0)
-    val box = key.seal(nonce, t"header".bytestream, t"message".bytestream)
-    box.length - t"message".bytestream.length   // 16: the tag
+    val box = key.seal(nonce, "header".bytestream, "message".bytestream)
+    box.length - "message".bytestream.length   // 16: the tag
     ```
 
 entry .unseal   `key.unseal(nonce, associated, ciphertext)`: the plaintext, or `Crypto.Error` if the tag fails
@@ -1643,9 +1643,9 @@ entry .unseal   `key.unseal(nonce, associated, ciphertext)`: the plaintext, or `
 
     val key = SymmetricKey.generate[AesGcm[256]]()
     val nonce: Data = Array.fill[Byte](12)(0)
-    val box = key.seal(nonce, t"header".bytestream, t"message".bytestream)
-    key.unseal(nonce, t"header".bytestream, box).read[Text]                           // t"message"
-    capture[Crypto.Error](key.unseal(nonce, t"other".bytestream, box)).reason         // BadTag
+    val box = key.seal(nonce, "header".bytestream, "message".bytestream)
+    key.unseal(nonce, "header".bytestream, box).read[Text]                           // "message"
+    capture[Crypto.Error](key.unseal(nonce, "other".bytestream, box)).reason         // BadTag
     ```
 
 entry .xor   `key.xor(nonce, counter, data)`: applies a keystream, encrypting and decrypting alike
@@ -1717,9 +1717,9 @@ entry .OpenSsh   OpenSSH's two key formats: the `openssh-key-v1` container and t
       import providers.javaBaseProvider
       import strategies.throwUnsafely
 
-      val line = t"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
+      val line = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
       val key: PublicKey[Ed25519] = OpenSsh.publicKey[Ed25519](line)
-      OpenSsh.line(key, t"test@example") == line   // true
+      OpenSsh.line(key, "test@example") == line   // true
       ```
 
       Only unencrypted private keys are read: a passphrase-protected container (a cipher and
@@ -1764,9 +1764,9 @@ entry .Poly1305   the one-time authenticator of RFC 8439, in Scala
       import soundness.*
       import alphabets.hexUpperCase
 
-      val key = t"85D6BE7857556D337F4452FE42D506A80103808AFB0DB2FD4ABFF6AF4149F51B".deserialize[Hex]
-      Poly1305.mac(key, t"Cryptographic Forum Research Group".bytestream).serialize[Hex]
-      // t"A8061DC1305136C6C22B8BAF0C0127A9"
+      val key = "85D6BE7857556D337F4452FE42D506A80103808AFB0DB2FD4ABFF6AF4149F51B".deserialize[Hex]
+      Poly1305.mac(key, "Cryptographic Forum Research Group".bytestream).serialize[Hex]
+      // "A8061DC1305136C6C22B8BAF0C0127A9"
       ```
   entry .mac   the 16-byte tag over `message` under a 32-byte one-time `key`
 
@@ -1904,8 +1904,8 @@ entry .Keystore   a PKCS#12 keystore, opened for the duration of a scope with a 
 
       val storePath = temporaryDirectory[Path on Linux] / "cryptography" / "store.p12"
 
-      storePath.open[Keystore](Password(t"sesame")):
-        keystore.certificate(t"server")   // Unset, unless the store holds that alias
+      storePath.open[Keystore](Password("sesame")):
+        keystore.certificate("server")   // Unset, unless the store holds that alias
         keystore.aliases
       ```
 
@@ -1963,7 +1963,7 @@ entry .Asn1   an ASN.1 value, in the universal types PKIX uses, with a strict DE
       import soundness.*
       import strategies.throwUnsafely
 
-      val value: Asn1 = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String(t"hello")))
+      val value: Asn1 = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String("hello")))
       val der: Der = value.in[Der]
       der.as[Asn1] == value
       ```
@@ -2050,7 +2050,7 @@ entry .Asn1   an ASN.1 value, in the universal types PKIX uses, with a strict DE
       import soundness.*
       import strategies.throwUnsafely
 
-      t"A003020102".deserialize[Hex].read[Asn1 in Der]   // Asn1.Tagged(0, true, Asn1.Integer(BigInt(2)))
+      "A003020102".deserialize[Hex].read[Asn1 in Der]   // Asn1.Tagged(0, true, Asn1.Integer(BigInt(2)))
       ```
   entry .Parser   the strict DER reader behind `.decodable`
     hidden
@@ -2079,7 +2079,7 @@ entry .Asn1   an ASN.1 value, in the universal types PKIX uses, with a strict DE
         import soundness.*
         import strategies.throwUnsafely
 
-        capture[Asn1.Error](Der(t"0480".deserialize[Hex]).as[Asn1]).reason
+        capture[Asn1.Error](Der("0480".deserialize[Hex]).as[Asn1]).reason
         // Asn1.Error.Reason.IndefiniteLength(1)
         ```
     entry .Reason   what was wrong with the bytes, and at which offset
@@ -2169,7 +2169,7 @@ entry .Pem   a PEM block: a label and the bytes its base64 armor carries
       -----END EXAMPLE-----"""
 
       val pem: Pem = armored.read[Pem]
-      pem.label                 // Pem.Label.Proprietary(t"EXAMPLE")
+      pem.label                 // Pem.Label.Proprietary("EXAMPLE")
       pem.serialize == armored  // true
       ```
 
@@ -2222,9 +2222,9 @@ entry .Pem   a PEM block: a label and the bytes its base64 armor carries
       import soundness.*
       import strategies.throwUnsafely
 
-      val block: Text = t"-----BEGIN EXAMPLE-----\nAAAA\n-----END EXAMPLE-----\n"
+      val block: Text = "-----BEGIN EXAMPLE-----\nAAAA\n-----END EXAMPLE-----\n"
       val chain: Text = t"subject=/CN=example\n$block\nissuer comment\n$block$block"
-      chain.read[Chain[Pem]].map(_.label).to[List]   // three Proprietary(t"EXAMPLE") labels
+      chain.read[Chain[Pem]].map(_.label).to[List]   // three Proprietary("EXAMPLE") labels
       ```
   entry .inspectable   a debug rendering: `Pem(LABEL:…)` with the payload as lowercase hex
       The armored form is multi-line, so it is not what an inspection shows: the label
@@ -2267,9 +2267,9 @@ entry .Pem   a PEM block: a label and the bytes its base64 armor carries
         ```scala
         import soundness.*
 
-        Pem.Label.OpensshPrivateKey.show   // t"OPENSSH PRIVATE KEY"
+        Pem.Label.OpensshPrivateKey.show   // "OPENSSH PRIVATE KEY"
 
-        t"CERTIFICATE REQUEST" match
+        "CERTIFICATE REQUEST" match
           case Pem.Label(label) => label   // Pem.Label.CertificateRequest
         ```
     entry .index   every known label, keyed by its wire spelling
@@ -2323,7 +2323,7 @@ entry .Cose   a COSE message (RFC 9052): a payload signed or MACed under a key, 
             import cloaks.heapCloak
 
             val key: SymmetricKey[HmacCipher[Sha2[256]]] =
-              SymmetricKey(t"a-32-byte-key-for-hmac-sha256!!!".in[Data])
+              SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
       frame
         label The message, authenticated under it
         code
@@ -2333,9 +2333,9 @@ entry .Cose   a COSE message (RFC 9052): a payload signed or MACed under a key, 
             import cloaks.heapCloak
 
             val key: SymmetricKey[HmacCipher[Sha2[256]]] =
-              SymmetricKey(t"a-32-byte-key-for-hmac-sha256!!!".in[Data])
+              SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
 
-            val message = Cose(t"hello".in[Data], key)   // a Cose in Cose.Mac0 by HmacCipher[Sha2[256]]
+            val message = Cose("hello".in[Data], key)   // a Cose in Cose.Mac0 by HmacCipher[Sha2[256]]
       frame
         label Its wire form: CBOR tag 17
         code
@@ -2345,9 +2345,9 @@ entry .Cose   a COSE message (RFC 9052): a payload signed or MACed under a key, 
             import cloaks.heapCloak
 
             val key: SymmetricKey[HmacCipher[Sha2[256]]] =
-              SymmetricKey(t"a-32-byte-key-for-hmac-sha256!!!".in[Data])
+              SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
 
-            val message = Cose(t"hello".in[Data], key)
+            val message = Cose("hello".in[Data], key)
             val wire: Data = message.in[Data]            // begins 0xD1: major type 6, tag 17
       frame
         label Verified by the receiver
@@ -2358,9 +2358,9 @@ entry .Cose   a COSE message (RFC 9052): a payload signed or MACed under a key, 
             import cloaks.heapCloak
 
             val key: SymmetricKey[HmacCipher[Sha2[256]]] =
-              SymmetricKey(t"a-32-byte-key-for-hmac-sha256!!!".in[Data])
+              SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
 
-            val message = Cose(t"hello".in[Data], key)
+            val message = Cose("hello".in[Data], key)
             val wire: Data = message.in[Data]
             wire.authenticate[Cose](key)                 // true; false under another key, or after tampering
       ##
@@ -2565,9 +2565,9 @@ entry .Cose   a COSE message (RFC 9052): a payload signed or MACed under a key, 
       import cloaks.heapCloak
 
       val key: SymmetricKey[HmacCipher[Sha2[256]]] =
-        SymmetricKey(t"a-32-byte-key-for-hmac-sha256!!!".in[Data])
+        SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
 
-      Cose.parse(Cose(t"hello".in[Data], key).in[Data]).verifyWith(key)   // true
+      Cose.parse(Cose("hello".in[Data], key).in[Data]).verifyWith(key)   // true
       ```
 
 entry .CoseVerify   the carrier of `bytes.authenticate[Cose]`, waiting for its key
@@ -2599,13 +2599,13 @@ entry .authenticate   `bytes.authenticate[Cose](key)`: parses a COSE message and
     import cloaks.heapCloak
 
     val key: SymmetricKey[HmacCipher[Sha2[256]]] =
-      SymmetricKey(t"a-32-byte-key-for-hmac-sha256!!!".in[Data])
+      SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
 
-    val wire: Data = Cose(t"hello".in[Data], key).in[Data]
+    val wire: Data = Cose("hello".in[Data], key).in[Data]
     wire.authenticate[Cose](key)   // true
 
     val other: SymmetricKey[HmacCipher[Sha2[256]]] =
-      SymmetricKey(t"this-is-a-different-key-bytes!!!".in[Data])
+      SymmetricKey("this-is-a-different-key-bytes!!!".in[Data])
 
     wire.authenticate[Cose](other)   // false
     ```
@@ -2626,7 +2626,7 @@ entry .HmacCipher   HMAC over a hash, as a symmetric signing cipher: `SymmetricK
       import cloaks.heapCloak
 
       val key: SymmetricKey[HmacCipher[Sha2[256]]] =
-        SymmetricKey(t"a-32-byte-key-for-hmac-sha256!!!".in[Data])
+        SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
       ```
 
       An instance for any hash `algorithm` is given by `.value`, which needs a `Hash in
@@ -2667,7 +2667,7 @@ entry .OpensslCrypto   the `Crypto` provider backed by OpenSSL's `libcrypto`, on
       import cloaks.heapCloak
 
       val key = SymmetricKey.generate[Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7]()
-      key.uncloak(t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
+      key.uncloak("Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
       ```
 
       What it implements natively: `#random` (`RAND_bytes`), `#hmac` (one-shot `HMAC` over
@@ -2727,7 +2727,7 @@ entry .Certificate   an X.509 certificate, held as the ASN.1 value it is
             import cloaks.heapCloak
             import chronometries.unixChronometry
 
-            val subject = Distinguished(commonName = t"example.com", organization = t"Example", country = t"GB")
+            val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
             val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
       frame
         label A self-signed root, marked as an authority
@@ -2738,11 +2738,11 @@ entry .Certificate   an X.509 certificate, held as the ASN.1 value it is
             import cloaks.heapCloak
             import chronometries.unixChronometry
 
-            val subject = Distinguished(commonName = t"example.com", organization = t"Example", country = t"GB")
+            val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
             val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
 
             val rootKey = PrivateKey.generate[MlDsa[65]]()
-            val identity = Distinguished(commonName = t"root.example.com")
+            val identity = Distinguished(commonName = "root.example.com")
             val root = Certificate.selfSigned(identity, rootKey, validity, BigInt(1), authority = true)
       frame
         label A leaf over a classical key, issued by the root
@@ -2753,17 +2753,17 @@ entry .Certificate   an X.509 certificate, held as the ASN.1 value it is
             import cloaks.heapCloak
             import chronometries.unixChronometry
 
-            val subject = Distinguished(commonName = t"example.com", organization = t"Example", country = t"GB")
+            val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
             val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
 
             val rootKey = PrivateKey.generate[MlDsa[65]]()
-            val identity = Distinguished(commonName = t"root.example.com")
+            val identity = Distinguished(commonName = "root.example.com")
             val root = Certificate.selfSigned(identity, rootKey, validity, BigInt(1), authority = true)
 
             val tlsKey = PrivateKey.generate[Ecdsa[256]]()
 
             val leaf =
-              Certificate.issued(subject, tlsKey.public, identity, rootKey, validity, BigInt(2), alternatives = List(t"example.com"))
+              Certificate.issued(subject, tlsKey.public, identity, rootKey, validity, BigInt(2), alternatives = List("example.com"))
       frame
         label Both verify against the root's key, and travel as PEM
         code
@@ -2773,17 +2773,17 @@ entry .Certificate   an X.509 certificate, held as the ASN.1 value it is
             import cloaks.heapCloak
             import chronometries.unixChronometry
 
-            val subject = Distinguished(commonName = t"example.com", organization = t"Example", country = t"GB")
+            val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
             val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
 
             val rootKey = PrivateKey.generate[MlDsa[65]]()
-            val identity = Distinguished(commonName = t"root.example.com")
+            val identity = Distinguished(commonName = "root.example.com")
             val root = Certificate.selfSigned(identity, rootKey, validity, BigInt(1), authority = true)
 
             val tlsKey = PrivateKey.generate[Ecdsa[256]]()
 
             val leaf =
-              Certificate.issued(subject, tlsKey.public, identity, rootKey, validity, BigInt(2), alternatives = List(t"example.com"))
+              Certificate.issued(subject, tlsKey.public, identity, rootKey, validity, BigInt(2), alternatives = List("example.com"))
 
             leaf.verify(rootKey.public)   // true
             root.verify(rootKey.public)   // true
@@ -2847,14 +2847,14 @@ entry .Certificate   an X.509 certificate, held as the ASN.1 value it is
       import cloaks.heapCloak
       import chronometries.unixChronometry
 
-      val subject = Distinguished(commonName = t"example.com", organization = t"Example", country = t"GB")
+      val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
       val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
       val key = PrivateKey.generate[Rsa[2048]]()
 
       val certificate =
-        Certificate.selfSigned(subject, key, validity, BigInt(1), alternatives = List(t"example.com"))
+        Certificate.selfSigned(subject, key, validity, BigInt(1), alternatives = List("example.com"))
 
-      certificate.pem.serialize   // t"-----BEGIN CERTIFICATE-----…"
+      certificate.pem.serialize   // "-----BEGIN CERTIFICATE-----…"
       ```
   entry .issued   a certificate over one key, signed by another: what an authority does
       `Certificate.issued(subject, key, issuer, issuerKey, validity, serial, authority =
@@ -2913,7 +2913,7 @@ entry .Distinguished   an X.501 distinguished name: the subject or issuer of a c
       ```scala
       import soundness.*
 
-      val subject = Distinguished(commonName = t"example.com", organization = t"Example", country = t"GB")
+      val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
       ```
 
       It encodes (`.encodable`, `name.in[Der]`) as a `SEQUENCE OF RelativeDistinguishedName`

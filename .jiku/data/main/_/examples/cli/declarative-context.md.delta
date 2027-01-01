@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 3 2 0 1ae239a1218aefaa13a6ece5061c6884
++         val verbose = Switch("verbose", aliases = List('v'))()
++         val quiet = Switch("quiet", aliases = List('q'))()
+
+@ 3 2 0 01b87abe9b97e196068591de6db3edd1
++         val verbose = Switch("verbose", aliases = List('v'))()
++         val quiet = Switch("quiet", aliases = List('q'))()

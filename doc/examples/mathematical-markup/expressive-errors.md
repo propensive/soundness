@@ -11,7 +11,7 @@ frame
   code
       case class Play(title: Text, acts: Int)
 
-      val hamlet = Play(t"Hamlet", 5)
+      val hamlet = Play("Hamlet", 5)
       val length = ergo"(n = $hamlet)"
 frame
   label Its number of acts
@@ -19,7 +19,7 @@ frame
   code
       case class Play(title: Text, acts: Int)
 
-      val hamlet = Play(t"Hamlet", 5)
+      val hamlet = Play("Hamlet", 5)
       val length = ergo"(n = ${hamlet.acts})"
 ##
 ```

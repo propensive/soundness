@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 7 1 0 0d01a522122669d10176ca3c7c5ece53
++       val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 10 1 0 171f5f6acce9d56901c39272521eaf1e
++         llm.ask("Who is the heroine of Twelfth Night?")
+
+@ 7 1 0 0bbe5378ddd4d3b31a4e57466ea7d8fe
++       val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 10 2 0 133117141c47d16d19c0b1610ec3811e
++         llm.ask("Who is the heroine of Twelfth Night?")
++         llm.ask("And who is her brother?")
+
+@ 7 1 0 02613754c472710f07f96271dfffd660
++       val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 3 0 0174f48cb949c7f70bed718b386b9be9
++         llm.ask("Who is the heroine of Twelfth Night?")
++         llm.ask("And who is her brother?")
++         val response = llm.stream("Tell their story in a sonnet.")

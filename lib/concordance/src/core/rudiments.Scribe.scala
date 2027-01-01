@@ -116,13 +116,13 @@ object Scribe:
 
   @scala.annotation.tailrec
   private def utf8Length(string: String, index: Int, total: Int): Int =
-    if index >= string.length then total else
-      val char = string.charAt(index)
+    if index >= Primitive.length(string) then total else
+      val char = Primitive.charAt(string, index)
 
       if char < 0x80 then utf8Length(string, index + 1, total + 1)
       else if char < 0x800 then utf8Length(string, index + 1, total + 2)
-      else if Character.isHighSurrogate(char) && index + 1 < string.length &&
-        Character.isLowSurrogate(string.charAt(index + 1))
+      else if Character.isHighSurrogate(char) && index + 1 < Primitive.length(string) &&
+        Character.isLowSurrogate(Primitive.charAt(string, index + 1))
       then utf8Length(string, index + 2, total + 4)
       else if Character.isSurrogate(char) then utf8Length(string, index + 1, total + 1)
       else utf8Length(string, index + 1, total + 3)
@@ -134,8 +134,8 @@ object Scribe:
   // first other char.
   @scala.annotation.tailrec
   def utf8Into(target: scala.Array[Byte]^, from: Int, string: String, index: Int): Int =
-    if index >= string.length then from else
-      val char = string.charAt(index)
+    if index >= Primitive.length(string) then from else
+      val char = Primitive.charAt(string, index)
 
       if char < 0x80 then
         target(from) = char.toByte
@@ -147,8 +147,8 @@ object Scribe:
   private def utf8IntoGeneral(target: scala.Array[Byte]^, from: Int, string: String, index: Int)
   :   Int =
 
-    if index >= string.length then from else
-      val char = string.charAt(index)
+    if index >= Primitive.length(string) then from else
+      val char = Primitive.charAt(string, index)
 
       if char < 0x80 then
         target(from) = char.toByte
@@ -157,10 +157,10 @@ object Scribe:
         target(from) = (0xc0 | (char >> 6)).toByte
         target(from + 1) = (0x80 | (char & 0x3f)).toByte
         utf8IntoGeneral(target, from + 2, string, index + 1)
-      else if Character.isHighSurrogate(char) && index + 1 < string.length &&
-        Character.isLowSurrogate(string.charAt(index + 1))
+      else if Character.isHighSurrogate(char) && index + 1 < Primitive.length(string) &&
+        Character.isLowSurrogate(Primitive.charAt(string, index + 1))
       then
-        val codepoint = Character.toCodePoint(char, string.charAt(index + 1))
+        val codepoint = Character.toCodePoint(char, Primitive.charAt(string, index + 1))
         target(from) = (0xf0 | (codepoint >> 18)).toByte
         target(from + 1) = (0x80 | ((codepoint >> 12) & 0x3f)).toByte
         target(from + 2) = (0x80 | ((codepoint >> 6) & 0x3f)).toByte

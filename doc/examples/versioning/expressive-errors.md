@@ -11,7 +11,7 @@ frame
   code
       def verdict(tag: Text): Text =
         recover:
-          case Semver.Error(_, _) => t"not a version"
+          case Semver.Error(_, _) => "not a version"
         . protect(t"version ${tag.as[Semver]}")
 frame
   label One failure in particular
@@ -20,8 +20,8 @@ frame
       def verdict(tag: Text): Text =
         recover:
           case Semver.Error(_, reason) => reason match
-            case Semver.Error.Reason.LeadingZero => t"remove the zero"
-            case _                               => t"not a version"
+            case Semver.Error.Reason.LeadingZero => "remove the zero"
+            case _                               => "not a version"
         . protect(t"version ${tag.as[Semver]}")
 ##
 ```
@@ -31,9 +31,9 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(verdict(t"1.4.2"))
-Out.println(verdict(t"1.04.2"))
-Out.println(verdict(t"first folio"))
+Out.println(verdict("1.4.2"))
+Out.println(verdict("1.04.2"))
+Out.println(verdict("first folio"))
 ```
 
 [Versions](../../soundness/modules/versioning.md#versions) shows the error as a message, and

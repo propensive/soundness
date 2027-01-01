@@ -13,8 +13,8 @@ frame
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 frame
   label A session, and what it returns
   highlight session:  connected and authenticated until the block ends
@@ -23,11 +23,11 @@ frame
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
-      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
+      given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
 
       def uptime(): Optional[Int] = endpoint.session: ssh ?=>
-        ssh.exec(t"uptime").status
+        ssh.exec("uptime").status
 ##
 ```
 

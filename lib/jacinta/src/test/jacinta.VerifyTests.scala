@@ -55,12 +55,12 @@ enum Hue derives Discernible:
   case Crimson, Viridian
 
 object Hue:
-  given encodable: Hue is Encodable in Text = Universal.toString(_).tt.lower
+  given encodable: Hue is Encodable in Text = Universal.toString(_).lower
 
 object VerifyTests extends Suite("json-verify", m"Jacinta verify tests"):
   def run(): Unit =
     suite(m"Encodable & Schematic fusion"):
-      val person = Contact(t"Percy", 30, t"a@b.c")
+      val person = Contact("Percy", 30, "a@b.c")
 
       test(m"A fused encoder encodes (and round-trips) as Json"):
         jsonSchematics.encodable[Contact].encoded(person).as[Contact]
@@ -73,7 +73,7 @@ object VerifyTests extends Suite("json-verify", m"Jacinta verify tests"):
           case _                    => false
 
       test(m"A fused decoder decodes from Json"):
-        val json = t"""{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json]
+        val json = """{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json]
         jsonSchematics.decodable[Contact].decoded(json)
       . assert(_ == person)
 
@@ -116,93 +116,93 @@ object VerifyTests extends Suite("json-verify", m"Jacinta verify tests"):
 
     suite(m"Runtime verification"):
       test(m"A conformant object verifies and still decodes"):
-        val json = t"""{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json]
+        val json = """{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json]
         json.verify[Contact].as[Contact]
-      . assert(_ == Contact(t"Percy", 30, t"a@b.c"))
+      . assert(_ == Contact("Percy", 30, "a@b.c"))
 
       test(m"A nonconformant object fails to verify"):
-        val json = t"""{"name": "Hal"}""".read[Json]
+        val json = """{"name": "Hal"}""".read[Json]
         safely(json.verify[Contact]).absent
       . assert(_ == true)
 
       test(m"A conformant object verifies successfully"):
-        val json = t"""{"name": "Hal", "age": 4, "email": "b@c.d"}""".read[Json]
+        val json = """{"name": "Hal", "age": 4, "email": "b@c.d"}""".read[Json]
         safely(json.verify[Contact]).present
       . assert(_ == true)
 
       test(m"A wrong-typed field fails to verify"):
-        val json = t"""{"name": "Hal", "age": "old", "email": "b@c.d"}""".read[Json]
+        val json = """{"name": "Hal", "age": "old", "email": "b@c.d"}""".read[Json]
         safely(json.verify[Contact]).absent
       . assert(_ == true)
 
       test(m"A wrong-typed nested array element fails to verify"):
-        val json = t"""{"name": "Z", "players": [{"name": "A", "age": "x", "email": "a@a"}]}"""
+        val json = """{"name": "Z", "players": [{"name": "A", "age": "x", "email": "a@a"}]}"""
                      .read[Json]
         safely(json.verify[VTroupe]).absent
       . assert(_ == true)
 
     suite(m"Typed navigation (no enabler import)"):
       test(m"Access a verified field"):
-        val json = t"""{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json]
+        val json = """{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json]
         json.verify[Contact].name.as[Text]
-      . assert(_ == t"Percy")
+      . assert(_ == "Percy")
 
       test(m"Access a verified Int field"):
-        val json = t"""{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json]
+        val json = """{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json]
         json.verify[Contact].age.as[Int]
       . assert(_ == 30)
 
       test(m"Access a nested verified field"):
-        val json = t"""{"guest": {"name": "Hal", "age": 2, "email": "b@c.d"},
+        val json = """{"guest": {"name": "Hal", "age": 2, "email": "b@c.d"},
                         "address": {"street": "Eastcheap", "city": "London"}}""".read[Json]
         json.verify[Lodging].address.city.as[Text]
-      . assert(_ == t"London")
+      . assert(_ == "London")
 
       test(m"Index into a verified array field"):
-        val json = t"""{"name": "Z",
+        val json = """{"name": "Z",
                         "players": [{"name": "A", "age": 1, "email": "a@a"},
                                     {"name": "B", "age": 2, "email": "b@b"}]}""".read[Json]
         json.verify[VTroupe].players(1).name.as[Text]
-      . assert(_ == t"B")
+      . assert(_ == "B")
 
     suite(m"Compile-time schema checks"):
       test(m"An unknown field is rejected"):
         demilitarize:
-          t"""{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json].verify[Contact].nope
+          """{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json].verify[Contact].nope
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("has no field")))
 
       test(m"Indexing a non-array field is rejected"):
         demilitarize:
-          t"""{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json].verify[Contact].name(0)
+          """{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json].verify[Contact].name(0)
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("not an indexable array")))
 
       test(m"Field access on a scalar position is rejected"):
         demilitarize:
-          t"""{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json].verify[Contact].name.deeper
+          """{"name": "Percy", "age": 30, "email": "a@b.c"}""".read[Json].verify[Contact].name.deeper
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("has no field")))
 
       test(m"Plain (unverified) field access requires the enabler"):
         demilitarize:
-          t"""{"name": "Percy"}""".read[Json].name
+          """{"name": "Percy"}""".read[Json].name
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("dynamicAccess.dynamicJson")))
 
       test(m"Plain field access is permitted in a dynamically[Json] block"):
         dynamically[Json]:
-          t"""{"name": "Percy"}""".read[Json].name.as[Text]
-      . assert(_ == t"Percy")
+          """{"name": "Percy"}""".read[Json].name.as[Text]
+      . assert(_ == "Percy")
 
       test(m"Plain field access is permitted in a dynamically block"):
         dynamically:
-          t"""{"items": [1, 2, 3]}""".read[Json].items(1).as[Int]
+          """{"items": [1, 2, 3]}""".read[Json].items(1).as[Int]
       . assert(_ == 2)
 
       test(m"A dynamically block for another type does not permit access"):
         demilitarize:
           dynamically[Text]:
-            t"""{"name": "Percy"}""".read[Json].name
+            """{"name": "Percy"}""".read[Json].name
         . head.let(_.message)
       . assert(_.lay(false)(_.contains("dynamically[Json]")))

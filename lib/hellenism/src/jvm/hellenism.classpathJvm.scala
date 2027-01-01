@@ -48,7 +48,7 @@ import vacuous.*
 // both of which are JVM-only.
 
 given classpathSubstantiable: (classloader: Classloader) => (Path on Classpath) is Substantiable =
-  path => classloader.java.getResource(path.encode.s) != null
+  path => classloader.java.getResource(path.encode) != null
 
 extension (classloader: Classloader)
   def classpath: Optional[Classpath] = classloader.urlClassloader.let(Classpath.of(_))
@@ -103,7 +103,7 @@ extension (classpath: Classpath.type)
   // permits) are scanned backwards for the end-of-central-directory signature, `PK\u0005\u0006`.
   private[hellenism] def archive(path: Text): Boolean =
     try
-      val channel = java.nio.channels.FileChannel.open(java.nio.file.Path.of(path.s)).nn
+      val channel = java.nio.channels.FileChannel.open(java.nio.file.Path.of(path)).nn
 
       try
         val size: Long = channel.size

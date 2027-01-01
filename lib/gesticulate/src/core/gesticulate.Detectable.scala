@@ -186,7 +186,7 @@ object Detectable:
   inline def detection[label <: Label](detectable: Detectable)(matched: Boolean)
   :   Option[Detection of detectable.Self under detectable.Limit to detectable.Result] =
 
-    if matched then Some(detectable.detection(scala.compiletime.constValue[label].tt)) else None
+    if matched then Some(detectable.detection(scala.compiletime.constValue[label])) else None
 
   // Data in memory, as content with random access. Public, because the inlined `unapply` calls
   // it wherever it is expanded, and an accessor synthesized for a private method cannot take

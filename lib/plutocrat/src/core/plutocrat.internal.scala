@@ -63,18 +63,18 @@ object internal:
     def apply(isin: Text): Isin raises Isin.Error =
       if isin.length != 12 then abort(Isin.Error(Isin.Error.WrongLength(isin.length))) else
         var result: Long = 0L
-        val cc0 = isin.s.charAt(0)
+        val cc0 = Primitive.charAt(isin, 0)
 
         if 'A' <= cc0 <= 'Z' then result |= ((cc0.toLong - 'A') & 0b11111) << 59
         else raise(Isin.Error(Isin.Error.BadCountryCode(isin.keep(2))))
 
-        val cc1 = isin.s.charAt(1)
+        val cc1 = Primitive.charAt(isin, 1)
 
         if 'A' <= cc1 <= 'Z' then result |= ((cc1.toLong - 'A') & 0b11111) << 54
         else raise(Isin.Error(Isin.Error.BadCountryCode(isin.keep(2))))
 
         for index <- 2 until 11 do
-          val char = isin.s.charAt(index)
+          val char = Primitive.charAt(isin, index)
 
           if '0' <= char <= '9' || 'A' <= char <= 'Z'
           then result |= ((char.toLong - '0') & 0b111111) << (60 - index*6)
@@ -88,7 +88,7 @@ object internal:
     // `isin"…"` interpolator which produces it. The `Isin` is widened before its accessor is
     // called: the extension unseals the underlying `Long`, and is unavailable through a subtype.
     given inspectable: [isin <: Isin] => isin is Inspectable = isin =>
-      ("isin\""+(isin: Isin).isin.s+"\"").tt
+      ("isin\""+(isin: Isin).isin+"\"")
 
     // IsinError → Isin.Error
     object Error:
@@ -129,15 +129,15 @@ object internal:
         chars(index - 2) = (char + '0').toChar
         index += 1
 
-      String(chars).tt
+      String(chars)
 
     def countryCode: Text =
       t"${((isin >>> 59) + 'A').toChar}${(((isin >>> 54) & 0b11111) + 'A').toChar}"
 
     def nsin: Text =
-      val data = t"$countryCode$payload".s.flatMap:
-        case char if char.isDigit => char.tt.s
-        case letter               => (letter - 55).tt.s
+      val data = t"$countryCode$payload".flatMap:
+        case char if char.isDigit => char.tt
+        case letter               => (letter - 55).tt
 
       t"$payload${Luhn.digit(data)}"
 
@@ -165,7 +165,7 @@ object internal:
           case _ =>
             halt(error)
 
-      . protect(Isin(text.tt))
+      . protect(Isin(text))
 
     // A call to a method outside `internal`, not a cast: a tree typed in here has the type
     // `internal.this.Isin`, which capture checking reads as `Long` at the call site.
@@ -181,9 +181,9 @@ object internal:
     protected[plutocrat] def apply[currency <: Label](currency: Text, value: Long)
     :   Money in currency =
 
-      val c1 = ((currency.s.charAt(0) - 'A') & 0b11111L) << 59
-      val c2 = ((currency.s.charAt(1) - 'A') & 0b11111L) << 54
-      val c3 = ((currency.s.charAt(2) - 'A') & 0b11111L) << 49
+      val c1 = ((Primitive.charAt(currency, 0) - 'A') & 0b11111L) << 59
+      val c2 = ((Primitive.charAt(currency, 1) - 'A') & 0b11111L) << 54
+      val c3 = ((Primitive.charAt(currency, 2) - 'A') & 0b11111L) << 49
 
       Universal.cast[Money in currency](value & ((1L << 49) - 1L) | c1 | c2 | c3)
 
@@ -219,7 +219,7 @@ object internal:
     // called: they are extensions on an opaque type, whose expansion is unavailable through a
     // subtype.
     given inspectable: [money <: Money] => money is Inspectable = money =>
-      ("¤"+(money: Money).currency.s+((money: Money).value).tt.s+"ₘ").tt
+      ("¤"+(money: Money).currency+((money: Money).value).tt+"ₘ")
 
     given addable: [currency <: Label]
     =>  (Money in currency) is Addable by (Money in currency) to (Money in currency) =
@@ -289,7 +289,7 @@ object internal:
       val c2: Char = (((money >> 54) & 0b00011111) + 'A').toChar
       val c3: Char = (((money >> 49) & 0b00011111) + 'A').toChar
 
-      new String(scala.Array(c1, c2, c3)).tt
+      new String(scala.Array(c1, c2, c3))
 
     def value: Long = (money << 15) >> 15
 

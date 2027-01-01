@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 1d5f389996a267ea040880196424e825
++       def revise(play: Play): Play = play.lens(_.opening.name = "Act One")
+
+@ 0 1 0 0c86a3f12c1895d100dc9f025a6754fc
++         ( _.opening.name = "Act One",
+
+@ 0 1 0 19145e4f7f6a692e0d99169fcd7de1b2
++           _.title = "The Tragedy of Macbeth" )
+
+@ 0 1 0 1436c845f07e35d31c8ad2603fecbd36
++ val play = Play(Act("Act I", 5), "Macbeth")

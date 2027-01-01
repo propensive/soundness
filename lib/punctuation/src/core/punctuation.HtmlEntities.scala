@@ -32,7 +32,6 @@
                                                                                                   */
 package punctuation
 
-import anticipation.*
 import rudiments.at
 import vacuous.*
 
@@ -42,8 +41,10 @@ import vacuous.*
 private[punctuation] object HtmlEntities:
   private lazy val table: Map[String, String] = Map.build[String, String]: table =>
     honeycomb.htmlDoms.whatwg.entities.entries.foreach: (name, value) =>
-      val string = name.s
-      if string.endsWith(";") then table(string.substring(0, string.length - 1).nn) = value.s
+      val string = name
+
+      if Primitive.endsWith(string, ";")
+      then table(Primitive.substring(string, 0, Primitive.length(string) - 1)) = value
 
   // Returns the decoded text for a named entity (without `&` or `;`), or
   // `Unset` if no such entity exists.

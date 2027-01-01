@@ -39,7 +39,7 @@ import detectables.tarDetectable
 object DetectionTests extends Suite("tar-detection", m"Bitumen detection tests"):
   def run(): Unit =
     test(m"a header block with the ustar magic is likely TAR"):
-      Cursor(Data.fill(512) { index => if index >= 257 && index < 262 then t"ustar".s.getBytes.nn(index - 257) else 0.toByte }: Data) match
+      Cursor(Data.fill(512) { index => if index >= 257 && index < 262 then Primitive.getBytes("ustar")(index - 257) else 0.toByte }: Data) match
         case Media["application/x-tar", Likely](detection) => true
         case _                                            => false
 

@@ -47,7 +47,6 @@ import enigmatic.*
 import fulminate.*
 import gastronomy.*
 import gigantism.*
-import gossamer.*
 import prepositional.*
 import spectacular.*
 import urticose.*
@@ -75,7 +74,7 @@ object Ssh:
   val Invocable: susurration.Invocable.type = susurration.Invocable
 
   // The identification string this client sends (RFC 4253 §4.2).
-  val Version: Text = t"SSH-2.0-susurration_0.72"
+  val Version: Text = "SSH-2.0-susurration_0.72"
 
   // Message numbers (RFC 4250 §4.1.2).
   object Message:
@@ -125,14 +124,14 @@ object Ssh:
     given default: Algorithms = Algorithms()
 
   case class Algorithms
-    ( kex:         List[Text] = List(t"curve25519-sha256", t"curve25519-sha256@libssh.org",
-                                     t"ecdh-sha2-nistp256"),
-      hostKey:     List[Text] = List(t"ssh-ed25519", t"ecdsa-sha2-nistp256", t"rsa-sha2-512",
-                                     t"rsa-sha2-256"),
-      cipher:      List[Text] = List(t"chacha20-poly1305@openssh.com", t"aes256-gcm@openssh.com",
-                                     t"aes128-gcm@openssh.com"),
-      mac:         List[Text] = List(t"hmac-sha2-256"),
-      compression: List[Text] = List(t"none") )
+    ( kex:         List[Text] = List("curve25519-sha256", "curve25519-sha256@libssh.org",
+                                     "ecdh-sha2-nistp256"),
+      hostKey:     List[Text] = List("ssh-ed25519", "ecdsa-sha2-nistp256", "rsa-sha2-512",
+                                     "rsa-sha2-256"),
+      cipher:      List[Text] = List("chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com",
+                                     "aes128-gcm@openssh.com"),
+      mac:         List[Text] = List("hmac-sha2-256"),
+      compression: List[Text] = List("none") )
 
   // The port an SSH server listens on unless it is told another.
   val defaultPort: Tcp.Port = Port.unsafe[Tcp](22)
@@ -151,25 +150,25 @@ object Ssh:
     given showable: KeyType is Showable = _.name
 
     def apply(name: Text): Optional[KeyType] = name match
-      case t"ssh-ed25519"                        => Ed25519
-      case t"ssh-rsa"                            => Rsa
-      case t"ecdsa-sha2-nistp256"                => EcdsaP256
-      case t"ecdsa-sha2-nistp384"                => EcdsaP384
-      case t"ecdsa-sha2-nistp521"                => EcdsaP521
-      case t"ssh-dss"                            => Dsa
-      case t"sk-ssh-ed25519@openssh.com"         => SecurityKeyEd25519
-      case t"sk-ecdsa-sha2-nistp256@openssh.com" => SecurityKeyEcdsaP256
-      case _                                     => Unset
+      case "ssh-ed25519"                        => Ed25519
+      case "ssh-rsa"                            => Rsa
+      case "ecdsa-sha2-nistp256"                => EcdsaP256
+      case "ecdsa-sha2-nistp384"                => EcdsaP384
+      case "ecdsa-sha2-nistp521"                => EcdsaP521
+      case "ssh-dss"                            => Dsa
+      case "sk-ssh-ed25519@openssh.com"         => SecurityKeyEd25519
+      case "sk-ecdsa-sha2-nistp256@openssh.com" => SecurityKeyEcdsaP256
+      case _                                    => Unset
 
   enum KeyType(val name: Text) derives Discernible:
-    case Ed25519              extends KeyType(t"ssh-ed25519")
-    case Rsa                  extends KeyType(t"ssh-rsa")
-    case EcdsaP256            extends KeyType(t"ecdsa-sha2-nistp256")
-    case EcdsaP384            extends KeyType(t"ecdsa-sha2-nistp384")
-    case EcdsaP521            extends KeyType(t"ecdsa-sha2-nistp521")
-    case Dsa                  extends KeyType(t"ssh-dss")
-    case SecurityKeyEd25519   extends KeyType(t"sk-ssh-ed25519@openssh.com")
-    case SecurityKeyEcdsaP256 extends KeyType(t"sk-ecdsa-sha2-nistp256@openssh.com")
+    case Ed25519              extends KeyType("ssh-ed25519")
+    case Rsa                  extends KeyType("ssh-rsa")
+    case EcdsaP256            extends KeyType("ecdsa-sha2-nistp256")
+    case EcdsaP384            extends KeyType("ecdsa-sha2-nistp384")
+    case EcdsaP521            extends KeyType("ecdsa-sha2-nistp521")
+    case Dsa                  extends KeyType("ssh-dss")
+    case SecurityKeyEd25519   extends KeyType("sk-ssh-ed25519@openssh.com")
+    case SecurityKeyEcdsaP256 extends KeyType("sk-ecdsa-sha2-nistp256@openssh.com")
 
   // The decision on a host's key, made before anything is trusted: given the host, port, the
   // key's type and OpenSSH's blob for it, whether to continue. A `KnownHosts` file is the usual

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 020eec8a3f4be6f8067f7cb39751df1a
++       val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
+
+@ 4 1 0 050b640d0273a5a00d997b18a5d93fd9
++       val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")

@@ -26,12 +26,12 @@ detail
 
     case class Person(name: Text, age: Int)
 
-    val encoded: Cbor = Person(t"Hal", 36).in[Cbor]
-    encoded.as[Person]                                     // Person(t"Hal", 36)
+    val encoded: Cbor = Person("Hal", 36).in[Cbor]
+    encoded.as[Person]                                     // Person("Hal", 36)
 
-    val bytes: Data = Person(t"Hal", 36).in[Data over Cbor]
-    bytes.read[Person in Cbor]                             // Person(t"Hal", 36)
-    Cbor.unseal(encoded).show                              // t"{\"name\": \"Hal\", \"age\": 36}"
+    val bytes: Data = Person("Hal", 36).in[Data over Cbor]
+    bytes.read[Person in Cbor]                             // Person("Hal", 36)
+    Cbor.unseal(encoded).show                              // "{\"name\": \"Hal\", \"age\": 36}"
     ```
 
     Reading is streaming: `read[Cbor]`, `read[Cbor.Ast]` and `read[T in Cbor]` over a
@@ -94,10 +94,10 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
 
       case class Person(name: Text, age: Int)
 
-      val person: Cbor = Person(t"Hal", 36).in[Cbor]
-      person.name.as[Text]                  // t"Hal"
-      (person.age = 40).as[Person]          // Person(t"Hal", 40)
-      Cbor.make(name = t"Kate".in[Cbor], age = 30.in[Cbor]).as[Person]
+      val person: Cbor = Person("Hal", 36).in[Cbor]
+      person.name.as[Text]                  // "Hal"
+      (person.age = 40).as[Person]          // Person("Hal", 40)
+      Cbor.make(name = "Kate".in[Cbor], age = 30.in[Cbor]).as[Person]
       ```
 
       The companion holds everything a `Cbor` can do: the `Encodable in Cbor` and
@@ -125,7 +125,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
   refer breviloquence.Inlinable
   refer breviloquence.dynamicAccess
   entry #apply   a map's field by name, or an array's element by index
-      `cbor(t"name")` is the value under the key `name`, as a `Cbor`, or a `Cbor` whose root
+      `cbor("name")` is the value under the key `name`, as a `Cbor`, or a `Cbor` whose root
       is `undefined` if the map has no such key (so a chain of lookups into missing fields
       yields `undefined` rather than failing); looking a field up on a non-map raises
       `Cbor.Error` with `NotType(found, Map)`. `cbor(2)` is the third element of an array,
@@ -155,9 +155,9 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
       case class Person(name: Text, age: Int)
       case class Named(name: Text, age: Optional[Int])
 
-      val person: Cbor = Person(t"Hal", 36).in[Cbor]
-      (person.age = 40).as[Person]       // Person(t"Hal", 40)
-      (person.age = Unset).as[Named]     // Named(t"Hal", Unset)
+      val person: Cbor = Person("Hal", 36).in[Cbor]
+      (person.age = 40).as[Person]       // Person("Hal", 40)
+      (person.age = Unset).as[Named]     // Named("Hal", Unset)
       ```
   entry #as   decodes the document as a type, through its `Decodable in Cbor`
       `cbor.as[Person]` runs the type's decoder over the tree and needs a
@@ -185,7 +185,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
       `Cbor.Ast.encodable.encoded`, which gives the document's bytes.
   entry .applyDynamicNamed   `Cbor.make(key = value, …)`: a map built from named arguments
       The companion is `Dynamic` with the single method name `make`, so
-      `Cbor.make(name = t"Kate".in[Cbor], age = 30.in[Cbor])` is a map with those entries in
+      `Cbor.make(name = "Kate".in[Cbor], age = 30.in[Cbor])` is a map with those entries in
       that order, each argument already a `Cbor`. This is how a map is assembled where no case
       class fits.
   entry .emit   a document's bytes a block at a time, pulled as an iterator or pushed to a function
@@ -206,7 +206,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
         def capacity(substrate: Substrate): Int = 8
         def depth: Int = 2
 
-      val cbor: Cbor = Wrapper(List(1, 2, 300, 70000), t"hello, world").in[Cbor]
+      val cbor: Cbor = Wrapper(List(1, 2, 300, 70000), "hello, world").in[Cbor]
       Cbor.emit(cbor).to[List].length                  // several blocks
       Cbor.emit(cbor, block => ())
       ```
@@ -256,13 +256,11 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
       rather than failing.
   entry .text   decodes a CBOR text string as `Text`
       Any other node raises `Cbor.Error(NotType(found, TextString))`.
-  entry .string   decodes a CBOR text string as `String`
   entry .byteString   decodes a CBOR byte string as frozen `Array[Byte]`, that is, `Data`
       Any other node raises `Cbor.Error(NotType(found, ByteString))`.
   entry .cbor   decodes a `Cbor` as itself, so a field may keep its subtree as a document
   entry .integralEncodable   encodes any `Integral` number as a CBOR integer, through `toLong`
   entry .textEncodable   encodes `Text` as a CBOR text string
-  entry .stringEncodable   encodes `String` as a CBOR text string
   entry .doubleEncodable   encodes `Double` as a 64-bit CBOR float
       Floats are always written at 64 bits; the shorter encodings are parsed but never
       produced.
@@ -299,7 +297,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
   entry .lens   `cbor.lens(_.field = value)`: a `Lens` from a document onto one of its map entries
       Each name becomes a `name is Lens from Cbor onto Cbor` which reads the entry with
       `#selectDynamic` and writes it with an immutable update, so `play.lens(_.hero.name =
-      t"Kent")` rebuilds the path from the root. It needs a `(? >: Cbor) is Dynamical`
+      "Kent")` rebuilds the path from the root. It needs a `(? >: Cbor) is Dynamical`
       (`dynamicAccess.dynamicCbor`) and a `Tactic[Cbor.Error]`; with
       `conversions.encodableToCbor` imported, the assigned value may be any `Encodable in
       Cbor` rather than a `Cbor`.
@@ -313,9 +311,9 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
       case class Person(name: Text, age: Int)
       case class Play(hero: Person, year: Int)
 
-      val play: Cbor = Play(Person(t"Lear", 80), 1606).in[Cbor]
-      play.lens(_.year = 1608).as[Play]            // Play(Person(t"Lear", 80), 1608)
-      play.lens(_.hero.name = t"Kent").as[Play]    // Play(Person(t"Kent", 80), 1606)
+      val play: Cbor = Play(Person("Lear", 80), 1606).in[Cbor]
+      play.lens(_.year = 1608).as[Play]            // Play(Person("Lear", 80), 1608)
+      play.lens(_.hero.name = "Kent").as[Play]    // Play(Person("Kent", 80), 1606)
       summon["year" is Lens from Cbor onto Cbor](play).as[Int]   // 1606
       ```
   entry .ordinalOptical   `cbor.lens(_.values(Sec) = x)`: an optic onto one element of an array by ordinal
@@ -334,11 +332,11 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
       import conversions.encodableToCbor
 
       case class Wrapper(values: List[Int], label: Text)
-      val list: Cbor = Wrapper(List(1, 2, 3), t"hi").in[Cbor]
+      val list: Cbor = Wrapper(List(1, 2, 3), "hi").in[Cbor]
 
-      list.lens(_.values(Sec) = 9).as[Wrapper]                          // Wrapper(List(1, 9, 3), t"hi")
-      list.lens(_.values(Each) = 0).as[Wrapper]                         // Wrapper(List(0, 0, 0), t"hi")
-      list.lens(_.values(Filter[Cbor](_.as[Int] > 1)) = 0).as[Wrapper]  // Wrapper(List(1, 0, 0), t"hi")
+      list.lens(_.values(Sec) = 9).as[Wrapper]                          // Wrapper(List(1, 9, 3), "hi")
+      list.lens(_.values(Each) = 0).as[Wrapper]                         // Wrapper(List(0, 0, 0), "hi")
+      list.lens(_.values(Filter[Cbor](_.as[Int] > 1)) = 0).as[Wrapper]  // Wrapper(List(1, 0, 0), "hi")
       ```
   entry .abstractable   a `Cbor` as an HTTP body: `application/cbor` and the encoded bytes
       The `Abstractable across HttpStreams` given from which telekinesis derives a request or
@@ -347,7 +345,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
       are the named forms for a client's `post` and a server's response, and a body parses
       back through `.aggregable`.
   entry .discriminatedUnion   a `Discriminable in Cbor` for a sealed hierarchy, by a named map key
-      `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")` declares,
+      `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")` declares,
       once, that a `Status` encodes as its variant's map with an extra `kind` entry holding
       the variant's name (renamed by `@name[Cbor]` on the case), and decodes by reading the
       same entry back. The result is a `.DiscriminantKey`, the one shape the direct-codec
@@ -362,7 +360,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
         case Active(since: Int)
         case Retired
 
-      given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")
+      given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")
 
       (Status.Active(2020): Status).in[Cbor].as[Status]   // Status.Active(2020)
       ```
@@ -402,7 +400,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
         ast.isMap && ast.entries == 2                 // true
         ast.key(0).string                             // "a"
         ast.value(1).element(1).long                  // 3L
-        ast.show                                      // t"{\"a\": 1, \"b\": [2, 3]}"
+        ast.show                                      // "{\"a\": 1, \"b\": [2, 3]}"
         Cbor.Ast.encodable.encoded(ast).length        // 9
         ```
 
@@ -461,16 +459,16 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
               import strategies.throwUnsafely
 
               case class Person(name: Text, age: Int)
-              val bytes: Data = Person(t"Hal", 36).in[Data over Cbor]
+              val bytes: Data = Person("Hal", 36).in[Data over Cbor]
               bytes.length   // 16
         frame
           label The bytes, in diagnostic notation
           code
-              Cbor.Ast.parse(bytes).show   // t"{\"name\": \"Hal\", \"age\": 36}"
+              Cbor.Ast.parse(bytes).show   // "{\"name\": \"Hal\", \"age\": 36}"
         frame
           label And decoded back
           code
-              bytes.read[Person in Cbor]   // Person(t"Hal", 36)
+              bytes.read[Person in Cbor]   // Person("Hal", 36)
         ##
         ```
     entry .unset   whether a node is `undefined` (or absent): it is `Unset`
@@ -711,7 +709,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
         case class Person(name: Text, age: Int)
         given (Person is Cbor.Parsable) = Inlinable.parsable[Person]
 
-        val bytes: Data = Person(t"Hal", 36).in[Data over Cbor]
+        val bytes: Data = Person("Hal", 36).in[Data over Cbor]
         bytes.read[Person in Cbor]          // parsed without building a tree
         Chain(bytes).read[Person in Cbor]   // and over chunks, as they are pulled
         ```
@@ -758,8 +756,8 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
         case class Person(name: Text, age: Int)
         given (Person is Cbor.Printable) = Inlinable.printable[Person]
 
-        Person(t"Hal", 36).in[Data over Cbor]   // the same bytes, written directly
-        Cbor.Printable.print(Person(t"Hal", 36))
+        Person("Hal", 36).in[Data over Cbor]   // the same bytes, written directly
+        Cbor.Printable.print(Person("Hal", 36))
         ```
 
         `.print` gives the bytes whole and `.emit` hands them on a block at a time, so a
@@ -824,7 +822,7 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
 
         case class Declared(id: Int, name: Text) derives Cbor.Direct
 
-        Declared(5, t"five").in[Data over Cbor].read[Declared in Cbor]   // Declared(5, t"five")
+        Declared(5, "five").in[Data over Cbor].read[Declared in Cbor]   // Declared(5, "five")
         ```
     refer breviloquence.Cbor.Parsable
     refer breviloquence.Cbor.Printable
@@ -888,7 +886,7 @@ entry .Cbor2   the trait which holds the derived-path givens of `object Cbor`, a
       import strategies.throwUnsafely
 
       case class Person(name: Text, age: Int)
-      Person(t"Hal", 36).in[Data over Cbor].read[Person in Cbor]   // Person(t"Hal", 36)
+      Person("Hal", 36).in[Data over Cbor].read[Person in Cbor]   // Person("Hal", 36)
       ```
   entry #decodable   derives a `Decodable in Cbor` for any case class, sealed hierarchy or text-decodable type
       An inline given, at the lowest priority, which takes the first of two routes: a type
@@ -926,7 +924,7 @@ entry .Cbor2   the trait which holds the derived-path givens of `object Cbor`, a
             // {"sensor": "a", "value": "x"}
             val textValue: Data = hex"a2 6673656e736f72 6161 6576616c7565 6178"
 
-            Cbor.ast(Cbor.Ast.parse(nullValue)).as[Reading]           // Reading(t"a", Unset)
+            Cbor.ast(Cbor.Ast.parse(nullValue)).as[Reading]           // Reading("a", Unset)
             safely(Cbor.ast(Cbor.Ast.parse(textValue)).as[Reading])   // Unset: a NotType error
       alternative Strict nulls
         code
@@ -951,7 +949,7 @@ entry .Cbor2   the trait which holds the derived-path givens of `object Cbor`, a
             // {"sensor": "a", "value": "x"}
             val textValue: Data = hex"a2 6673656e736f72 6161 6576616c7565 6178"
 
-            Cbor.ast(Cbor.Ast.parse(textValue)).as[Reading]   // Reading(t"a", Unset)
+            Cbor.ast(Cbor.Ast.parse(textValue)).as[Reading]   // Reading("a", Unset)
       ##
       ```
   entry #optionalEncodable   encodes an `Optional[T]`: the value's encoding, or `undefined` when unset
@@ -971,7 +969,7 @@ entry .Cbor2   the trait which holds the derived-path givens of `object Cbor`, a
         and the constructor runs only when every field was clean. A non-map decodes as a map
         with no entries.
     entry .disjunction   decodes a sum: the discriminator picks the variant, which decodes the same map
-        Needs a `Discriminable in Cbor` for the type, such as `Cbor.discriminatedUnion(t"kind")`;
+        Needs a `Discriminable in Cbor` for the type, such as `Cbor.discriminatedUnion("kind")`;
         a missing discriminator raises `Cbor.Error(Absent)`. `@name[Cbor]` on a case renames
         its discriminator value.
   entry #EncodableDerivation   the wisteria derivation behind `Cbor.encodable`
@@ -1081,7 +1079,7 @@ entry .Inlinable   the compiletime code generator for direct codecs: `Inlinable.
       given (Play is Cbor.Parsable) = Inlinable.parsable[Play]
       given (Play is Cbor.Printable) = Inlinable.printable[Play]
 
-      Play(Person(t"Lear", 80), 1606).in[Data over Cbor].read[Play in Cbor]
+      Play(Person("Lear", 80), 1606).in[Data over Cbor].read[Play in Cbor]
       ```
 
       A generated parser compares map keys against the field names compiled to immediates
@@ -1186,7 +1184,6 @@ entry .Inlinable   the compiletime code generator for direct codecs: `Inlinable.
   entry .float   the leaf generator for `Float`: `reader.double().toFloat`
   entry .boolean   the leaf generator for `Boolean`: `reader.boolean()`
   entry .text   the leaf generator for `Text`: `reader.text()`
-  entry .string   the leaf generator for `String`: `reader.string()`
   entry .byteString   the leaf generator for `Data`: `reader.byteString()`
   entry .cbor   the leaf generator for a `Cbor` field: one whole item kept as a document
   entry .iterable   the generator for any `Iterable` collection of an inlinable element
@@ -1246,8 +1243,8 @@ entry .parse   `Cbor.Ast.parse(bytes)`: parses exactly one data item, rejecting 
     import soundness.*
     import strategies.throwUnsafely
 
-    Cbor.Ast.parse(hex"83010203").show               // t"[1, 2, 3]"
-    Cbor.ast(Cbor.Ast.parse(hex"a1616101")).as[Map[Text, Int]]   // Map(t"a" -> 1)
+    Cbor.Ast.parse(hex"83010203").show               // "[1, 2, 3]"
+    Cbor.ast(Cbor.Ast.parse(hex"a1616101")).as[Map[Text, Int]]   // Map("a" -> 1)
     ```
 
 entry .optionalityOptions   how an `Optional` or `Option` field reads absence, `null` and a faulty value: six givens to import by name
@@ -1273,8 +1270,8 @@ entry .optionalityOptions   how an `Optional` or `Option` field reads absence, `
             val nullValue: Data = hex"a2 6673656e736f72 6161 6576616c7565 f6"   // {"sensor": "a", "value": null}
             val textValue: Data = hex"a2 6673656e736f72 6161 6576616c7565 6178" // {"sensor": "a", "value": "x"}
 
-            Cbor.ast(Cbor.Ast.parse(noValue)).as[Reading]             // Reading(t"a", Unset)
-            Cbor.ast(Cbor.Ast.parse(nullValue)).as[Reading]           // Reading(t"a", Unset)
+            Cbor.ast(Cbor.Ast.parse(noValue)).as[Reading]             // Reading("a", Unset)
+            Cbor.ast(Cbor.Ast.parse(nullValue)).as[Reading]           // Reading("a", Unset)
             safely(Cbor.ast(Cbor.Ast.parse(textValue)).as[Reading])   // Unset: NotType(TextString, Integer)
       alternative Strict absence
         code
@@ -1308,7 +1305,7 @@ entry .optionalityOptions   how an `Optional` or `Option` field reads absence, `
 
             val textValue: Data = hex"a2 6673656e736f72 6161 6576616c7565 6178" // {"sensor": "a", "value": "x"}
 
-            Cbor.ast(Cbor.Ast.parse(textValue)).as[Reading]   // Reading(t"a", Unset)
+            Cbor.ast(Cbor.Ast.parse(textValue)).as[Reading]   // Reading("a", Unset)
       ##
       ```
 
@@ -1340,9 +1337,9 @@ entry .dynamicAccess   the given which enables `cbor.field`, `cbor.field(i)` and
       import dynamicAccess.dynamicCbor
 
       case class Person(name: Text, age: Int)
-      val person: Cbor = Person(t"Hal", 36).in[Cbor]
-      person.name.as[Text]            // t"Hal"
-      (person.age = 40).as[Person]    // Person(t"Hal", 40)
+      val person: Cbor = Person("Hal", 36).in[Cbor]
+      person.name.as[Text]            // "Hal"
+      (person.age = 40).as[Person]    // Person("Hal", 40)
       ```
   entry .dynamicCbor   `Cbor is Dynamical`: an erased given which unlocks `selectDynamic`, `applyDynamic` and `updateDynamic`
 

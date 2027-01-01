@@ -48,7 +48,7 @@ class Shader(options: List[String]) extends PluginPhase:
 
     val prefixes: List[(String, String)] =
       options.flatMap: opt =>
-        opt.split(":").nn.to(List).map(_.nn) match
+        Primitive.split(opt, ":").to(List).map(_.nn) match
           case List(from, to) => List((from, to))
 
           case other =>
@@ -71,7 +71,7 @@ class Shader(options: List[String]) extends PluginPhase:
             (nameToSegments(name), stats)
 
       def splitDots(prefix: String): List[String] =
-        prefix.split("\\.").nn.map(_.nn).toList
+        Primitive.split(prefix, "\\.").map(_.nn).toList
 
       def segmentsToTree(segments: List[String]): RefTree = segments match
         case Nil          => Ident(StdNames.nme.EMPTY_PACKAGE)
@@ -84,8 +84,8 @@ class Shader(options: List[String]) extends PluginPhase:
         val fqn = segments.mkString(".")
 
         prefixes
-        . filter: (k, _) => fqn == k || fqn.startsWith(k+".")
-        . sortBy(_(0).length)
+        . filter: (k, _) => fqn == k || Primitive.startsWith(fqn, k+".")
+        . sortBy: value => Primitive.length(value(0))
         . lastOption
 
       def rewriteRootRef(tree: Tree): Option[Tree] =

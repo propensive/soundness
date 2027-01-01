@@ -195,10 +195,13 @@ final class QueueData(val size: Int):
 object QueueTiming:
   def main(arguments: scala.Array[String]): Unit =
     val sizes =
-      if arguments.length > 0 then arguments(0).split(",").nn.map(_.nn.toInt).toList
+      if arguments.length > 0
+      then Primitive.split(arguments(0), ",").map(value => Integer.parseInt(value.nn)).toList
       else scala.List(8, 1024, 1 << 20)
 
-    val budget = (if arguments.length > 1 then arguments(1).toLong else 1500L)*1000000L
+    val budget =
+      (if arguments.length > 1 then java.lang.Long.parseLong(arguments(1)) else 1500L)*1000000L
+
     val only = if arguments.length > 2 then arguments(2) else ""
 
     sizes.foreach: size =>
@@ -206,7 +209,7 @@ object QueueTiming:
       val unsound = if only == "" then data.unsound else scala.Nil
       java.lang.System.out.nn.println("size "+size+" unsound "+unsound)
 
-      data.rows.filter { row => only == "" || only.split(",").nn.contains(row(0)) }.foreach:
+      data.rows.filter { row => only == "" || Primitive.split(only, ",").contains(row(0)) }.foreach:
         (name, unboxed, boxed, deque) =>
 
         // Each warmed, in turn, before any is measured.

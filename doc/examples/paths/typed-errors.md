@@ -25,7 +25,7 @@ frame
       def locate(text: Text): Path on Linux raises Path.Error =
         text.as[Path on Linux]
 
-      val error: Path.Error = capture[Path.Error](locate(t"home/viola"))
+      val error: Path.Error = capture[Path.Error](locate("home/viola"))
 ##
 ```
 

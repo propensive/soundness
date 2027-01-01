@@ -13,7 +13,7 @@ frame
 
       case class Part(player: Text, lines: Int)
 
-      val row: Dsv = Part(t"Bottom", 261).dsv
+      val row: Dsv = Part("Bottom", 261).dsv
 frame
   label A sheet
   highlight dsv  a Sheet
@@ -23,8 +23,8 @@ frame
 
       case class Part(player: Text, lines: Int)
 
-      val row: Dsv = Part(t"Bottom", 261).dsv
-      val parts = List(Part(t"Bottom", 261), Part(t"Quince", 121), Part(t"Flute", 58))
+      val row: Dsv = Part("Bottom", 261).dsv
+      val parts = List(Part("Bottom", 261), Part("Quince", 121), Part("Flute", 58))
       val sheet: Sheet = parts.dsv
 ##
 ```

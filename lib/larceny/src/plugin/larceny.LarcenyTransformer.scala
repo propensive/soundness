@@ -221,7 +221,7 @@ class LarcenyTransformer() extends PluginPhase:
     object transformer extends UntypedTreeMap:
       override def transform(tree: Tree)(using Context): Tree = tree match
         case Apply(Ident(name), List(content)) if Universal.toString(name) == "procrastinate" =>
-          val source2 = source.substring(content.span.start, content.span.end).nn
+          val source2 = Primitive.substring(source, content.span.start, content.span.end)
           val javaClasspath = System.getProperty("java.class.path").nn
 
           Apply

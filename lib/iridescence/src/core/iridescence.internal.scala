@@ -96,19 +96,21 @@ object internal:
     val raw: String = parts.head
 
     val hex: String =
-      if raw.length == 7 && raw.startsWith("#") then raw.substring(1).nn else raw
+      if Primitive.length(raw) == 7 && Primitive.startsWith(raw, "#")
+      then Primitive.substring(raw, 1)
+      else raw
 
     def isHex(ch: Char): Boolean =
       ch.isDigit || ((ch | 32) >= 'a' && (ch | 32) <= 'f')
 
-    if hex.length != 6 || !hex.forall(isHex) then halt:
+    if Primitive.length(hex) != 6 || !hex.stdlib.forall(isHex) then halt:
       m"""
-        the color must be in the form ${"rgb\"#rrggbb\"".tt} or ${"rgb\"rrggbb\"".tt} where
+        the color must be in the form ${"rgb\"#rrggbb\""} or ${"rgb\"rrggbb\""} where
         rr, gg and bb are 2-digit hex values
       """
 
-    val red = Integer.parseInt(hex.substring(0, 2), 16)
-    val green = Integer.parseInt(hex.substring(2, 4), 16)
-    val blue = Integer.parseInt(hex.substring(4, 6), 16)
+    val red = Integer.parseInt(Primitive.substring(hex, 0, 2), 16)
+    val green = Integer.parseInt(Primitive.substring(hex, 2, 4), 16)
+    val blue = Integer.parseInt(Primitive.substring(hex, 4, 6), 16)
 
     '{Chroma(${Term(red)}, ${Term(green)}, ${Term(blue)})}

@@ -17,13 +17,13 @@ frame
           pdf.info.title
 frame
   label The author in its place, and a word for neither
-  highlight or(pdf.info.author).or(t"Anonymous")  each absence is answered in turn
+  highlight or(pdf.info.author).or("Anonymous")  each absence is answered in turn
   code
       import strategies.throwUnsafely, systems.javaBaseSystem
 
       def title(folio: Path on Local): Text =
         PdfFile(folio).open():
-          pdf.info.title.or(pdf.info.author).or(t"Anonymous")
+          pdf.info.title.or(pdf.info.author).or("Anonymous")
 ##
 ```
 

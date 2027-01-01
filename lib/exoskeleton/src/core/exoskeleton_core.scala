@@ -49,7 +49,6 @@ import digression.teletypeables.stackTraceTeletype
 import distillate.*
 import escapade.*
 import fulminate.*
-import gossamer.*
 import hieroglyph.*, textMetrics.uniformMetric
 import prepositional.*
 import profanity.*
@@ -67,7 +66,7 @@ package backstops:
   given stackTraceBackstop: Backstop = Backstop: error => Out.println(StackTrace(error).teletype)
 
   given genericErrorMessageBackstop: Backstop =
-    Backstop(_ => Out.println(t"An unexpected error occurred."))
+    Backstop(_ => Out.println("An unexpected error occurred."))
 
 package executives:
   given directExecutive: (backstop: Backstop) => Executive:
@@ -91,7 +90,7 @@ package executives:
           environments.javaBaseEnvironment,
           workingDirectories.javaBaseWorkingDirectory,
           stdio,
-          arguments.head.let(_ != t"{admin}").or(true),
+          arguments.head.let(_ != "{admin}").or(true),
           login )
 
 
@@ -108,7 +107,7 @@ def application(using executive: Executive, interpreter: Interpreter, system: Sy
 
   val entrypoint = new Entrypoint:
     def executable: Path on Local =
-      safely(ProcessHandle.current.nn.info.nn.command.nn.get.nn.tt.as[Path on Local])
+      safely(ProcessHandle.current.nn.info.nn.command.nn.get.nn.as[Path on Local])
       . or(panic(m"cannot determine java invocation"))
 
     def script: Text = executable.name
@@ -122,10 +121,10 @@ def application(using executive: Executive, interpreter: Interpreter, system: Sy
         workingDirectories.javaBaseWorkingDirectory,
         stdios.fileDescriptorStdio,
         entrypoint,
-        Login(ProcessHandle.current().nn.info().nn.user().nn.get().nn.tt, Unset) )
+        Login(ProcessHandle.current().nn.info().nn.user().nn.get().nn, Unset) )
 
   signals.each: signal =>
-    sm.Signal.handle(sm.Signal(signal.shortName.s), _ => cli.dispatchSignal(Signal(signal)))
+    sm.Signal.handle(sm.Signal(signal.shortName), _ => cli.dispatchSignal(Signal(signal)))
 
   // [erased-evidence] the executive's `Permit` is a marker with no runtime content.
   jl.System.exit(executive.process(cli)(block(using !![executive.Permit]))())

@@ -43,10 +43,10 @@ trait TestService:
   def name: Text
 
 class TestServiceA extends TestService:
-  def name: Text = t"A"
+  def name: Text = "A"
 
 class TestServiceB extends TestService:
-  def name: Text = t"B"
+  def name: Text = "B"
 
 object Outer:
   class Nested
@@ -62,12 +62,12 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
 
     test(m"Decode a classpath"):
       unsafely:
-        t"/scala/Option.class".as[Path on Classpath]
+        "/scala/Option.class".as[Path on Classpath]
     . assert(_ == Classpath / "scala" / "Option.class")
 
     test(m"a classpath resource is named by its last path segment"):
       Resource.nominable[Resource].name(cp"/scala/Option.class")
-    . assert(_ == t"Option.class")
+    . assert(_ == "Option.class")
 
     test(m"check that a classpath file is streamable"):
       unsafely(cp"/scala/Option.class".read[Data])
@@ -85,41 +85,41 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
 
     test(m"check that a nonexistent classpath file is an error"):
       demilitarize(cp"/missing.txt").map(_.message)
-    . assert(_ == List(t"the path /missing.txt is not on the classpath"))
+    . assert(_ == List("the path /missing.txt is not on the classpath"))
 
     test(m"check that an invalid classpath path is an error"):
       demilitarize(cp"elsinore").map(_.message)
-    . assert(_ == List(t"the path elsinore is not a valid classpath path"))
+    . assert(_ == List("the path elsinore is not a valid classpath path"))
 
     test(m"load services from META-INF/services"):
       import systems.javaBaseSystem
       val classpath = LocalClasspath.of(Classloader[Tests.type])
       classpath.services[TestService].map(_.name).to[Set]
-    . assert(_ == Set(t"A", t"B"))
+    . assert(_ == Set("A", "B"))
 
     suite(m"Resource reads"):
       // The result of `Classloader#apply` retains nothing, so the read may sit inside a
       // `safely` block, as a host such as fume reads a suite index (#2071).
       test(m"read a resource's bytes inside safely"):
-        safely(threadContextClassloader(t"scala/Option.class")).let(_.length)
+        safely(threadContextClassloader("scala/Option.class")).let(_.length)
       . assert(_.let(_ > 0) == true)
 
       test(m"a missing resource reads as Unset"):
-        threadContextClassloader(t"missing/resource.txt")
+        threadContextClassloader("missing/resource.txt")
       . assert(_ == Unset)
 
     suite(m"Building classloaders"):
       import systems.javaBaseSystem
       val own = Classloader[Tests.type]
       val classpath = LocalClasspath.of(own)
-      val name = t"hellenism.TestServiceA"
+      val name = "hellenism.TestServiceA"
       // The bytes of a class this suite defines, as a compiler would hand them over, and a
       // resource of five bytes.
       val classfile: Data = 
-        own.resource(t"hellenism/TestServiceA.class").or(panic(m"the suite's own class is read"))
+        own.resource("hellenism/TestServiceA.class").or(panic(m"the suite's own class is read"))
       val letter: Data =
         import codepages.utf8Codepage
-        t"Romeo".in[Data]
+        "Romeo".in[Data]
 
       test(m"a preferential loader defines the class afresh"):
         val loader = classpath.classloader(Classloader.Delegation.Preferential, parent = own)
@@ -146,49 +146,49 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       . assert(_ == true)
 
       test(m"a transplanted package's class is defined afresh"):
-        val loader = own.transplant(List(t"hellenism"), parent = own)
+        val loader = own.transplant(List("hellenism"), parent = own)
         loader.on(name).let(_ != classOf[TestServiceA])
       . assert(_ == true)
 
       test(m"a transplanted class is defined once"):
-        val loader = own.transplant(List(t"hellenism"), parent = own)
+        val loader = own.transplant(List("hellenism"), parent = own)
         loader.on(name) == loader.on(name)
       . assert(_ == true)
 
       test(m"a class outside a transplanted package is its parent's"):
-        val loader = own.transplant(List(t"hellenism"), parent = own)
-        loader.on(t"scala.Option").let(_ == classOf[scala.Option[?]])
+        val loader = own.transplant(List("hellenism"), parent = own)
+        loader.on("scala.Option").let(_ == classOf[scala.Option[?]])
       . assert(_ == true)
 
       test(m"a package is transplanted by its whole name"):
-        val loader = own.transplant(List(t"hellen"), parent = own)
+        val loader = own.transplant(List("hellen"), parent = own)
         loader.on(name).let(_ == classOf[TestServiceA])
       . assert(_ == true)
 
       test(m"several packages are transplanted together"):
-        val loader = own.transplant(List(t"verona", t"hellenism"), parent = own)
+        val loader = own.transplant(List("verona", "hellenism"), parent = own)
         loader.on(name).let(_ != classOf[TestServiceA])
       . assert(_ == true)
 
       test(m"a transplanted package's resource comes with it"):
-        val loader = own.transplant(List(t"hellenism"), classloaders.platformClassloader)
-        loader.resource(t"hellenism/TestServiceA.class").let(_.length > 0)
+        val loader = own.transplant(List("hellenism"), classloaders.platformClassloader)
+        loader.resource("hellenism/TestServiceA.class").let(_.length > 0)
       . assert(_ == true)
 
       test(m"a resource outside the transplanted packages is not visible"):
-        val loader = own.transplant(List(t"hellenism"), classloaders.platformClassloader)
-        loader.resource(t"scala/Option.class")
+        val loader = own.transplant(List("hellenism"), classloaders.platformClassloader)
+        loader.resource("scala/Option.class")
       . assert(_ == Unset)
 
       test(m"a named resource is visible beside the transplanted packages"):
-        val resources = List(t"scala/Option.class")
-        val loader = own.transplant(List(t"hellenism"), classloaders.platformClassloader, resources)
-        loader.resource(t"scala/Option.class").let(_.length > 0)
+        val resources = List("scala/Option.class")
+        val loader = own.transplant(List("hellenism"), classloaders.platformClassloader, resources)
+        loader.resource("scala/Option.class").let(_.length > 0)
       . assert(_ == true)
 
       test(m"a transplanted class sees only what its new parent has"):
-        val loader = own.transplant(List(t"hellenism"), parent = classloaders.platformClassloader)
-        val cls = loader.java.loadClass(name.s).nn
+        val loader = own.transplant(List("hellenism"), parent = classloaders.platformClassloader)
+        val cls = loader.java.loadClass(name).nn
         // The Scala library is on the suite's classpath, and the platform does not have it.
         try cls.getClassLoader.nn.loadClass("scala.Option") yet false
         catch case error: ClassNotFoundException => true
@@ -203,7 +203,7 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       test(m"a loader over memory reads an entry as a resource"):
         val entries = Map(Classpath / "verona" / "juliet.txt" -> letter)
         val loader = entries.classloader(Classloader.Delegation.Deferential, own)
-        loader.resource(t"verona/juliet.txt").let(_.length)
+        loader.resource("verona/juliet.txt").let(_.length)
       . assert(_ == 5)
 
       test(m"a resource in memory is read through its URL"):
@@ -218,13 +218,13 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       test(m"a preferential loader over memory prefers its own resource"):
         val entries = Map(Classpath / "hellenism" / "TestServiceA.class" -> letter)
         val loader = entries.classloader(Classloader.Delegation.Preferential, own)
-        loader.resource(t"hellenism/TestServiceA.class").let(_.length)
+        loader.resource("hellenism/TestServiceA.class").let(_.length)
       . assert(_ == 5)
 
       test(m"a deferential loader over memory prefers its parent's resource"):
         val entries = Map(Classpath / "hellenism" / "TestServiceA.class" -> letter)
         val loader = entries.classloader(Classloader.Delegation.Deferential, own)
-        loader.resource(t"hellenism/TestServiceA.class").let(_.length) == classfile.length
+        loader.resource("hellenism/TestServiceA.class").let(_.length) == classfile.length
       . assert(_ == true)
 
       test(m"a built loader's parent is the chosen one"):
@@ -241,20 +241,20 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       . assert(_ == true)
 
       test(m"an object is referenced by its module class"):
-        ClassRef[Outer.type].getName.nn.tt
-      . assert(_ == t"hellenism.Outer$$")
+        ClassRef[Outer.type].getName.nn
+      . assert(_ == "hellenism.Outer$")
 
       test(m"a class nested in an object is referenced by its binary name"):
-        ClassRef[Outer.Nested].getName.nn.tt
-      . assert(_ == t"hellenism.Outer$$Nested")
+        ClassRef[Outer.Nested].getName.nn
+      . assert(_ == "hellenism.Outer$Nested")
 
       test(m"a class nested in a class is referenced by its binary name"):
-        ClassRef[Enclosing#Inner].getName.nn.tt
-      . assert(_ == t"hellenism.Enclosing$$Inner")
+        ClassRef[Enclosing#Inner].getName.nn
+      . assert(_ == "hellenism.Enclosing$Inner")
 
       test(m"a type constructor is referenced by its binary name"):
-        ClassRef[scala.Option].getName.nn.tt
-      . assert(_ == t"scala.Option")
+        ClassRef[scala.Option].getName.nn
+      . assert(_ == "scala.Option")
 
       test(m"a nested type's classloader is the one that loaded it"):
         Classloader[Outer.Nested].java
@@ -273,7 +273,7 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       // scratch directory, and `check` always runs inline, within it.
       temporaryDirectory[Path on Local].open[Scratch](Read & Write): handle ?=>
         val directory: Path on Local = handle.stem
-        (directory / "notes.txt").write(t"not an archive")
+        (directory / "notes.txt").write("not an archive")
 
         test(m"A directory is a Directory entry"):
           unsafely(Classpath.Entry.classify(directory))
@@ -285,7 +285,7 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
 
         test(m"A jar is a Jar entry, by its content"):
           val jar: Optional[Text] =
-            own.entries.seek(_.path.let(_.ends(t".jar")).or(false)).let(_.path)
+            own.entries.seek(_.path.let(_.ends(".jar")).or(false)).let(_.path)
 
           jar.let: path =>
             unsafely(Classpath.Entry.classify(path.as[Path on Local])) == Classpath.Entry.Jar(path)
@@ -297,51 +297,52 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
         . check(_ == Io.Error.Reason.InvalidData)
 
       test(m"An entry's path is its directory's or its jar's"):
-        (Classpath.Entry.Jar(t"/x.jar").path, Classpath.Entry.Directory(t"/a/").path,
+        (Classpath.Entry.Jar("/x.jar").path, Classpath.Entry.Directory("/a/").path,
             Classpath.Entry.JavaRuntime.path)
-      . assert(_ == (t"/x.jar", t"/a/", Unset))
+      . assert(_ == ("/x.jar", "/a/", Unset))
 
       suite(m"The Java runtime's modules"):
         test(m"The runtime's modules include the base module"):
-          Classpath.Entry.JavaRuntime.modules.has(t"java.base")
+          Classpath.Entry.JavaRuntime.modules.has("java.base")
         . assert(_ == true)
 
         test(m"The runtime's modules are in alphabetical order"):
+          import gossamer.collationComparable, gossamer.collations.codepointCollation
           import sortingAlgorithms.timsort
-          val modules = Classpath.Entry.JavaRuntime.modules.map(_.s)
+          val modules = Classpath.Entry.JavaRuntime.modules
           modules == modules.sort
         . assert(_ == true)
 
         test(m"The base module exports java.lang"):
-          Classpath.Entry.JavaRuntime.exports(t"java.base").has(t"java.lang")
+          Classpath.Entry.JavaRuntime.exports("java.base").has("java.lang")
         . assert(_ == true)
 
         test(m"A package exported only to named modules is not listed"):
-          Classpath.Entry.JavaRuntime.exports(t"java.base").has(t"jdk.internal.misc")
+          Classpath.Entry.JavaRuntime.exports("java.base").has("jdk.internal.misc")
         . assert(_ == false)
 
         test(m"A module which does not exist exports nothing"):
-          Classpath.Entry.JavaRuntime.exports(t"illyria.base")
+          Classpath.Entry.JavaRuntime.exports("illyria.base")
         . assert(_ == Nil)
 
         test(m"The classes of a package are named in full"):
-          Classpath.Entry.JavaRuntime.classes(t"java.base", t"java.lang").has(t"java.lang.String")
+          Classpath.Entry.JavaRuntime.classes("java.base", "java.lang").has("java.lang.String")
         . assert(_ == true)
 
         test(m"A nested class is named as the runtime names it"):
-          Classpath.Entry.JavaRuntime.classes(t"java.base", t"java.util").has(t"java.util.Map$$Entry")
+          Classpath.Entry.JavaRuntime.classes("java.base", "java.util").has("java.util.Map$Entry")
         . assert(_ == true)
 
         test(m"A package's descriptor is not one of its classes"):
-          Classpath.Entry.JavaRuntime.classes(t"java.base", t"java.lang").has(t"java.lang.package-info")
+          Classpath.Entry.JavaRuntime.classes("java.base", "java.lang").has("java.lang.package-info")
         . assert(_ == false)
 
         test(m"A package the module does not have has no classes"):
-          Classpath.Entry.JavaRuntime.classes(t"java.base", t"illyria.court")
+          Classpath.Entry.JavaRuntime.classes("java.base", "illyria.court")
         . assert(_ == Nil)
 
         test(m"Every listed class is in the package asked for"):
-          Classpath.Entry.JavaRuntime.classes(t"java.base", t"java.lang").all(_.starts(t"java.lang."))
+          Classpath.Entry.JavaRuntime.classes("java.base", "java.lang").all(_.starts("java.lang."))
         . assert(_ == true)
 
       test(m"The running classpath names the entries this suite was loaded from"):
@@ -350,8 +351,8 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       . assert(_ == true)
 
     suite(m"Native-rendering coverage"):
-      val classpath = LocalClasspath(Classpath.Entry.Jar(t"/x.jar"),
-                                     Classpath.Entry.Directory(t"/a/b/"))
+      val classpath = LocalClasspath(Classpath.Entry.Jar("/x.jar"),
+                                     Classpath.Entry.Directory("/a/b/"))
 
       test(m"hellenism's types inspect natively"):
         Inspectable.fallbacks(classpath.inspect, ClassRef(classOf[String]).inspect)
@@ -359,8 +360,8 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
 
       test(m"A classpath shows its entries, separated by colons"):
         classpath.inspect
-      . assert(_ == t"classpath⟨/x.jar:/a/b/⟩")
+      . assert(_ == "classpath⟨/x.jar:/a/b/⟩")
 
       test(m"A class reference shows the source which produces it"):
         ClassRef(classOf[String]).inspect
-      . assert(_ == t"classOf[java.lang.String]")
+      . assert(_ == "classOf[java.lang.String]")

@@ -35,7 +35,6 @@ package facsimile
 import anticipation.*
 import contingency.*
 import denominative.*
-import gossamer.*
 import rudiments.*
 
 // ASCII85Decode (ISO 32000-2 §7.4.3): groups of five characters from `!`–`u` encode four
@@ -82,9 +81,9 @@ private[facsimile] object Ascii85:
               emit(5)
               members = 0
           else if !CosLexer.whitespace(byte) then
-            abort(Pdf.Error(Pdf.Error.Reason.CorruptStream(t"ASCII85Decode")))
+            abort(Pdf.Error(Pdf.Error.Reason.CorruptStream("ASCII85Decode")))
 
-    if members == 1 then abort(Pdf.Error(Pdf.Error.Reason.CorruptStream(t"ASCII85Decode")))
+    if members == 1 then abort(Pdf.Error(Pdf.Error.Reason.CorruptStream("ASCII85Decode")))
     if members > 1 then emit(members)
 
     bytes.result()

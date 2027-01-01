@@ -33,7 +33,6 @@
 package punctuation
 
 import anticipation.*
-import gossamer.*
 import harlequin.*
 import honeycomb.*
 import prepositional.*
@@ -47,10 +46,10 @@ package formattables:
     type Self = "scala"
 
     def format(meta: List[Text], content: Text): Optional[Html of Flow] =
-      postprocess(Scala.highlight(content)).unless(_ => meta.head != t"scala")
+      postprocess(Scala.highlight(content)).unless(_ => meta.head != "scala")
 
   given javaFormattable: ("java" is CommonFormattable) = new CommonFormattable:
     type Self = "java"
 
     def format(meta: List[Text], content: Text): Optional[Html of Flow] =
-      postprocess(Java.highlight(content)).unless(_ => meta.head != t"java")
+      postprocess(Java.highlight(content)).unless(_ => meta.head != "java")

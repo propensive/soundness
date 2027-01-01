@@ -96,7 +96,7 @@ object BenchmarkDevice:
   private[sedentary] def run(command: Command, merged: Boolean): Text raises Bench.Error =
     val name: Text = command.arguments.head
     val arguments = java.util.ArrayList[String]()
-    command.arguments.ss.foreach(arguments.add(_))
+    command.arguments.foreach(arguments.add(_))
 
     val builder =
       if merged then ProcessBuilder(arguments).redirectErrorStream(true).nn
@@ -104,9 +104,9 @@ object BenchmarkDevice:
 
     val process =
       try builder.start().nn catch case error: java.io.IOException =>
-        abort(Bench.Error(Reason.Launch(name, Optional(error.getMessage).or("").tt)))
+        abort(Bench.Error(Reason.Launch(name, Optional(error.getMessage).or(""))))
 
-    val output = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").nn.tt
+    val output = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").nn
     val status = process.waitFor()
 
     if status == 0 then output
@@ -117,14 +117,14 @@ object BenchmarkDevice:
   private[sedentary] def options(heap: Optional[Text], cpus: Optional[Int], gc: Optional[Text])
   :   List[Text] =
 
-    val size = heap.or(t"1g")
-    val collector = gc.or(t"Serial")
+    val size = heap.or("1g")
+    val collector = gc.or("Serial")
     val processors = cpus.lay(List[Text]()): n => List(t"-XX:ActiveProcessorCount=$n")
 
-    t"-XX:+AlwaysPreTouch" ::
+    "-XX:+AlwaysPreTouch" ::
       t"-Xms$size" ::
       t"-Xmx$size" ::
-      t"-XX:CICompilerCount=2" ::
+      "-XX:CICompilerCount=2" ::
       t"-XX:+Use${collector}GC" ::
       processors
 
@@ -168,7 +168,7 @@ object NetworkDevice:
 
     val jar: Text = path.name
     val file: Text = t"$jar.${Uuid()(using capricious.Random.secure)}.input"
-    val pin = cpus.lay(List[Text]()): n => List(t"taskset", t"-c", t"0-${n - 1}")
+    val pin = cpus.lay(List[Text]()): n => List("taskset", "-c", t"0-${n - 1}")
     val jvm = BenchmarkDevice.options(heap, cpus, gc)
     val command = sh"$pin java $jvm -jar $jar ${Executor.InputFile} $file"
 
@@ -185,7 +185,7 @@ object NetworkDevice:
   // SSH handshake the plain `NetworkDevice` pays.
   class Session private[sedentary] (device: NetworkDevice, socket: Text)
   extends BenchmarkDevice:
-    private val options: List[Text] = List(t"-o", t"ControlPath=$socket")
+    private val options: List[Text] = List("-o", t"ControlPath=$socket")
 
     def deploy(path: Path on Local, uuid: Uuid): Unit raises Bench.Error =
       val user = device.user
@@ -242,8 +242,8 @@ class NetworkDeviceSessional(using error: Tactic[Bench.Error]) extends Sessional
     // pipes of the `ssh` which started it, so its output never ends.
     safely(sh"ssh -M -N -f -o ControlPath=$socket $user@$host".exec[Exit]()) match
       case Exit.Ok           => ()
-      case Exit.Fail(status) => abort(Bench.Error(Reason.Exit(t"ssh", status, t"")))
-      case _                 => abort(Bench.Error(Reason.Launch(t"ssh", t"it is not on the path")))
+      case Exit.Fail(status) => abort(Bench.Error(Reason.Exit("ssh", status, "")))
+      case _                 => abort(Bench.Error(Reason.Launch("ssh", "it is not on the path")))
 
     try lambda(using NetworkDevice.Session(target, socket))
     finally safely(sh"ssh -O exit -o ControlPath=$socket $user@$host".exec[Exit]()).let(_ => ())

@@ -33,7 +33,6 @@
 package ambience
 
 import anticipation.*
-import gossamer.*
 import nomenclature.*
 import prepositional.*
 import rudiments.*
@@ -54,7 +53,7 @@ object Searchpath:
     new Radical:
       type Self = %.type
       type Plane = plane
-      def encode(root: %.type): Text = t""
+      def encode(root: %.type): Text = ""
 
   // A searchpath's root is implicit in every entry's text, so reading it cannot fail.
   given eradicable: [plane <: Searchpath] => (%.type is Eradicable on plane) =

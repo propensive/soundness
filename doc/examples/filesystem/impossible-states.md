@@ -15,7 +15,7 @@ frame
 
       def conclude(script: Path on Local): Unit =
         script.open[File](): handle ?=>
-          handle.write(Chain(t"Exeunt".in[Data]))
+          handle.write(Chain("Exeunt".in[Data]))
 frame
   label Opened to write
   highlight Write  the grant which writing needs
@@ -25,7 +25,7 @@ frame
 
       def conclude(script: Path on Local): Unit =
         script.open[File](Write): handle ?=>
-          handle.write(Chain(t"Exeunt".in[Data]))
+          handle.write(Chain("Exeunt".in[Data]))
 ##
 ```
 

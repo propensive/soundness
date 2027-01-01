@@ -14,7 +14,7 @@ frame
 
       def features()(using Lsp.Registry): Unit =
         opened:
-          client.logMessage(MessageType.Info, document.word(position).or(t"nothing"))
+          client.logMessage(MessageType.Info, document.word(position).or("nothing"))
 frame
   label A hover request has one
   highlight position  lent by hover, with the document

@@ -20,8 +20,8 @@ detail
 
     case class Person(@field(1) name: Text, @field(2) age: Int)
 
-    val bytes: Data = Person(t"Percy", 30).in[Protobuf].encode   // the wire bytes
-    Chain(bytes).read[Person in Protobuf]                        // Person(t"Percy", 30)
+    val bytes: Data = Person("Percy", 30).in[Protobuf].encode   // the wire bytes
+    Chain(bytes).read[Person in Protobuf]                        // Person("Percy", 30)
     bytes.read[Protobuf].as[Person]                              // the same, in two steps
     ```
 
@@ -155,17 +155,17 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
         label A string field is its tag, a length and the UTF-8 bytes
         code
             case class Person(@field(1) name: Text, @field(2) age: Int)
-            Person(t"AB", 0).in[Protobuf].encode.to[List]   // List(0x0a, 0x02, 0x41, 0x42, 0x10, 0x00)
+            Person("AB", 0).in[Protobuf].encode.to[List]   // List(0x0a, 0x02, 0x41, 0x42, 0x10, 0x00)
       frame
         label A nested message is length-delimited, and its field numbers are its own
         code
             case class Point(@field(1) x: Int, @field(2) y: Int)
             case class Wrapper(@field(1) point: Point, @field(2) label: Text)
-            Wrapper(Point(3, 4), t"o").in[Protobuf].encode.to[List]   // List(0x0a, 0x04, 0x08, 0x03, 0x10, 0x04, 0x12, 0x01, 0x6f)
+            Wrapper(Point(3, 4), "o").in[Protobuf].encode.to[List]   // List(0x0a, 0x04, 0x08, 0x03, 0x10, 0x04, 0x12, 0x01, 0x6f)
       frame
         label And back: the same bytes read as the type, through whichever path is in scope
         code
-            Chain(Wrapper(Point(3, 4), t"o").in[Protobuf].encode).read[Wrapper in Protobuf]   // Wrapper(Point(3, 4), t"o")
+            Chain(Wrapper(Point(3, 4), "o").in[Protobuf].encode).read[Wrapper in Protobuf]   // Wrapper(Point(3, 4), "o")
       ##
       ```
 
@@ -240,8 +240,8 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
       case class Point(@field(1) x: Int, @field(2) y: Int)
       case class Wrapper(@field(1) point: Point, @field(2) label: Text)
 
-      val wrapper: Protobuf = Wrapper(Point(3, 4), t"origin").in[Protobuf]
-      wrapper.lens(_(Prim) = Point(7, 8)).as[Wrapper]   // Wrapper(Point(7, 8), t"origin")
+      val wrapper: Protobuf = Wrapper(Point(3, 4), "origin").in[Protobuf]
+      wrapper.lens(_(Prim) = Point(7, 8)).as[Wrapper]   // Wrapper(Point(7, 8), "origin")
       wrapper.lens(_(Sen) = Point(7, 8)).as[Wrapper]    // unchanged: there is no field 6
       ```
   entry .intEncodable   an `Int` as an `int32` varint
@@ -329,7 +329,7 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
       import strategies.throwUnsafely
 
       case class Labels(@field(1) labels: Map[Text, Text])
-      Labels(Map(t"a" -> t"b")).in[Protobuf].encode.to[List]   // List(0x0a, 0x06, 0x0a, 0x01, 0x61, 0x12, 0x01, 0x62)
+      Labels(Map("a" -> "b")).in[Protobuf].encode.to[List]   // List(0x0a, 0x06, 0x0a, 0x01, 0x61, 0x12, 0x01, 0x62)
       ```
   entry .mapDecodable   repeated entry messages as a `Map[K, V]`
       Each occurrence is scanned for its fields 1 and 2; an entry missing either decodes it
@@ -362,7 +362,7 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
 
         case class Declared(@field(1) id: Int, @field(2) name: Text) derives Protobuf.Direct
 
-        Declared(5, t"five").in[Data over Protobuf].read[Declared in Protobuf]
+        Declared(5, "five").in[Data over Protobuf].read[Declared in Protobuf]
         ```
 
         The instances serve every read and write of the type with no import, and under
@@ -394,7 +394,7 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
         case class Person(@field(1) name: Text, @field(2) age: Int)
 
         given (Person is Protobuf.Parsable) = Inlinable.parsable[Person]   // generated, by hand
-        val bytes = Person(t"Hal", 36).in[Protobuf].encode
+        val bytes = Person("Hal", 36).in[Protobuf].encode
         Chain(bytes).read[Person in Protobuf]                                // parsed without a tree
         ```
 
@@ -469,8 +469,8 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
         case class Person(@field(1) name: Text, @field(2) age: Int)
         given (Person is Protobuf.Printable) = Inlinable.printable[Person]
 
-        Person(t"Hal", 36).in[Protobuf].encode              // written once, directly
-        Protobuf.Printable.print(Person(t"Hal", 36))        // the same bytes
+        Person("Hal", 36).in[Protobuf].encode              // written once, directly
+        Protobuf.Printable.print(Person("Hal", 36))        // the same bytes
         ```
 
         The bytes are exactly those the derived `Encodable` writes — every scalar kind, text
@@ -509,7 +509,7 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
         given (Person is Protobuf.Printable) = Inlinable.printable[Person]
 
         val blocks = scala.collection.mutable.ListBuffer[Data]()
-        Protobuf.Printable.emit(Person(t"Hal", 36), blocks += _)
+        Protobuf.Printable.emit(Person("Hal", 36), blocks += _)
         ```
     entry .apply   a `Printable` from a measuring function and a writing function
         `Protobuf.Printable[T]((value, sizes) => …, (value, printer, sizes) => …)`; the
@@ -732,7 +732,7 @@ entry .field   the `@field(n)` annotation: a case-class field's Protocol Buffers
       case class Sparse(@field(3) a: Int, @field(7) b: Text)
       case class Unnumbered(first: Int, second: Int)   // fields 1 and 2
 
-      Sparse(1, t"").in[Protobuf].encode.keep(2)   // the tag 0x18: field 3, varint
+      Sparse(1, "").in[Protobuf].encode.keep(2)   // the tag 0x18: field 3, varint
       ```
 
       Field numbers on a `oneof`'s variants are positional: the first case of the enum or
@@ -772,7 +772,7 @@ entry .Inlinable   the compiletime code generator behind direct parsers and prin
       given (Person is Protobuf.Parsable) = Inlinable.parsable[Person]
       given (Person is Protobuf.Printable) = Inlinable.printable[Person]
 
-      Person(t"Hal", 36).in[Data over Protobuf].read[Person in Protobuf]
+      Person("Hal", 36).in[Data over Protobuf].read[Person in Protobuf]
       ```
 
       Each generates a monomorphic instance for a case-class message or a sealed-sum
@@ -1201,7 +1201,7 @@ entry .postables   the given which posts a `Protobuf` message as an HTTP request
       import postables.protobufPostable
 
       case class Person(@field(1) name: Text, @field(2) age: Int)
-      val body: Protobuf = Person(t"Percy", 30).in[Protobuf]
+      val body: Protobuf = Person("Percy", 30).in[Protobuf]
       ```
 
 entry .servables   the given which serves a `Protobuf` message as an HTTP response body

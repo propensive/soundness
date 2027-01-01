@@ -27,7 +27,7 @@ detail
     import columnAttenuation.ignoreAttenuation
 
     case class Person(name: Text, age: Int)
-    val people: List[Person] = List(Person(t"Poins", 30), Person(t"Hal", 16))
+    val people: List[Person] = List(Person("Poins", 30), Person("Hal", 16))
 
     people.tabulation.grid(40).render.to[List]
     // ╭───────┬─────╮
@@ -89,10 +89,10 @@ entry .Scaffold   how a row type is put into columns: a table definition which h
 
       val scaffold: Scaffold[Person, Text] =
         Scaffold[Person]
-          ( Column(t"Name")(_.name),
-            Column(t"Age")(_.age) )
+          ( Column("Name")(_.name),
+            Column("Age")(_.age) )
 
-      scaffold.tabulate(List(Person(t"Poins", 30), Person(t"Hal", 16))).grid(40).render.to[List]
+      scaffold.tabulate(List(Person("Poins", 30), Person("Hal", 16))).grid(40).render.to[List]
       ```
 
       A `Tabulable` instance for a type is a function returning its scaffold, so a type whose
@@ -134,10 +134,10 @@ entry .Scaffold   how a row type is put into columns: a table definition which h
       import columnAttenuation.ignoreAttenuation
 
       case class Person(name: Text, age: Int)
-      val scaffold = Scaffold[Person](Column(t"Name")(_.name), Column(t"Age")(_.age))
+      val scaffold = Scaffold[Person](Column("Name")(_.name), Column("Age")(_.age))
 
       val titles = scaffold.layout(40)
-      val row = scaffold.cells(Person(t"Cleopatra", 38))
+      val row = scaffold.cells(Person("Cleopatra", 38))
       titles.accommodates(row)           // false: the name is wider than the title
       val layout = titles.extend(row)    // re-solved with the wider claim
       layout.lines(row, Nil)             // the row's lines at the settled widths
@@ -159,10 +159,10 @@ entry .Column   one column of a table: its title, how it reads a cell from a row
 
       case class Person(name: Text, age: Int)
 
-      val name: Column[Person, Text] = Column(t"Name")(_.name)
-      val age: Column[Person, Text] = Column(t"Age", sizing = columnar.Collapsible(0.5))(_.age)
+      val name: Column[Person, Text] = Column("Name")(_.name)
+      val age: Column[Person, Text] = Column("Age", sizing = columnar.Collapsible(0.5))(_.age)
       val note: Column[Person, Text] =
-        Column(t"Note", textAlign = TextAlignment.Justify, sizing = columnar.Paragraph): person =>
+        Column("Note", textAlign = TextAlignment.Justify, sizing = columnar.Paragraph): person =>
           t"${person.name} is ${person.age}"
       ```
 
@@ -197,7 +197,7 @@ entry .Column   one column of a table: its title, how it reads a cell from a row
       ```
 
       The row type is inferred from the lambda or given explicitly as
-      `Column[Person, Text, Text](t"Name")(_.name)`, whose three type arguments are the row,
+      `Column[Person, Text, Text]("Name")(_.name)`, whose three type arguments are the row,
       the cell value and the text type.
   entry .Alignment   the default text and vertical alignment for a cell type
     detail
@@ -213,8 +213,8 @@ entry .Column   one column of a table: its title, how it reads a cell from a row
 
         case class Person(name: Text, age: Int)
 
-        Column[Person, Int, Text](t"Age")(_.age).textAlign    // TextAlignment.Right
-        Column[Person, Text, Text](t"Name")(_.name).textAlign // TextAlignment.Left
+        Column[Person, Int, Text]("Age")(_.age).textAlign    // TextAlignment.Right
+        Column[Person, Text, Text]("Name")(_.name).textAlign // TextAlignment.Left
         ```
     entry .topLeft   left-aligned, at the top: the default for a type with no alignment of its own
     entry .byte   `Byte` cells align right
@@ -247,7 +247,7 @@ entry .Column   one column of a table: its title, how it reads a cell from a row
 
       case class Person(name: Text, age: Int)
 
-      val nameColumn: Column[Text, Text] = Column[Text, Text, Text](t"Name")(identity)
+      val nameColumn: Column[Text, Text] = Column[Text, Text, Text]("Name")(identity)
       val personName: Column[Person, Text] = nameColumn.contramap[Person](_.name)
       ```
   entry #retitle   the same column with another title
@@ -319,14 +319,14 @@ entry .columnar   the sizing strategies, each a `Columnar` to name in a `Column`
             case class Codebase(name: Text, id: Text, lines: Int, description: Text)
 
             val codebases = List
-              ( Codebase(t"Gossamer", t"gossamer", 4200, t"Statically-checked text operations"),
-                Codebase(t"Escritoire", t"escritoire", 1900, t"Tabular layout for the terminal") )
+              ( Codebase("Gossamer", "gossamer", 4200, "Statically-checked text operations"),
+                Codebase("Escritoire", "escritoire", 1900, "Tabular layout for the terminal") )
 
             val scaffold = Scaffold[Codebase]
-              ( Column(t"Name")(_.name),
-                Column(t"Identifier", sizing = columnar.Collapsible(0.9))(_.id),
-                Column(t"Lines", sizing = columnar.Collapsible(0.3))(_.lines),
-                Column(t"Description", sizing = columnar.Paragraph)(_.description) )
+              ( Column("Name")(_.name),
+                Column("Identifier", sizing = columnar.Collapsible(0.9))(_.id),
+                Column("Lines", sizing = columnar.Collapsible(0.3))(_.lines),
+                Column("Description", sizing = columnar.Paragraph)(_.description) )
 
             scaffold.tabulate(codebases).grid(80).render.to[List]
       frame
@@ -370,8 +370,8 @@ entry .columnar   the sizing strategies, each a `Columnar` to name in a `Column`
         import textMetrics.uniformMetric
         import columnAttenuation.ignoreAttenuation
 
-        val fixed = Scaffold[Text](Column[Text, Text, Text](t"Fixed", sizing = columnar.Fixed(6))(identity))
-        fixed.tabulate(List(t"abcdefghij")).grid(40).render.to[List]   // the cell shows as `abcde…`
+        val fixed = Scaffold[Text](Column[Text, Text, Text]("Fixed", sizing = columnar.Fixed(6))(identity))
+        fixed.tabulate(List("abcdefghij")).grid(40).render.to[List]   // the cell shows as `abcde…`
         ```
     entry #fixedWidth   the width, in cells
     entry #ellipsis   the text which ends a shortened cell: `…` by default
@@ -400,10 +400,10 @@ entry .columnar   the sizing strategies, each a `Columnar` to name in a `Column`
         case class Person(name: Text, age: Int)
 
         val collapsing = Scaffold[Person]
-          ( Column(t"Name")(_.name),
-            Column(t"Note", sizing = columnar.Collapsible(0.5))(_ => t"annotation") )
+          ( Column("Name")(_.name),
+            Column("Note", sizing = columnar.Collapsible(0.5))(_ => "annotation") )
 
-        val people = List(Person(t"Poins", 30), Person(t"Hal", 16))
+        val people = List(Person("Poins", 30), Person("Hal", 16))
         collapsing.tabulate(people).grid(30).render.to[List]   // both columns
         collapsing.tabulate(people).grid(14).render.to[List]   // the name alone
         ```
@@ -424,7 +424,7 @@ entry .Tabulation   data arranged by a scaffold: the cells' text, ready to be la
       import columnAttenuation.ignoreAttenuation
 
       case class Person(name: Text, age: Int)
-      val people = List(Person(t"Poins", 30), Person(t"Hal", 16))
+      val people = List(Person("Poins", 30), Person("Hal", 16))
 
       val tabulation: Tabulation[Text] = people.tabulation
       tabulation.grid(40).render.to[List]
@@ -476,7 +476,7 @@ entry .Grid   a table fitted to a width: sections of rows at settled column widt
       import columnAttenuation.ignoreAttenuation
 
       case class Person(name: Text, age: Int)
-      val grid: Grid[Text] = List(Person(t"Poins", 30)).tabulation.grid(40)
+      val grid: Grid[Text] = List(Person("Poins", 30)).tabulation.grid(40)
       grid.render.to[List]
       grid.sections.head.let(_.widths.to[List])   // the settled widths
       ```
@@ -531,8 +531,8 @@ entry .Layout   a table's settled column widths, and the claims they were solved
       import columnAttenuation.ignoreAttenuation
 
       case class Person(name: Text, age: Int)
-      val scaffold = Scaffold[Person](Column(t"Name")(_.name), Column(t"Age")(_.age))
-      val people = List(Person(t"Poins", 30), Person(t"Hal", 16))
+      val scaffold = Scaffold[Person](Column("Name")(_.name), Column("Age")(_.age))
+      val people = List(Person("Poins", 30), Person("Hal", 16))
 
       val cells = people.map(scaffold.cells(_))
       val layout = cells.fold(scaffold.layout(40)) { (layout, cells) => layout.extend(cells) }
@@ -625,8 +625,8 @@ entry .Columnation   a flat list arranged in columns, as `ls` lists a directory
       import soundness.*
       import textMetrics.uniformMetric
 
-      Columnation.layout(List(t"apple", t"fig", t"kiwi", t"lime", t"pear", t"plum"), 24)
-      // List(t"apple  fig    kiwi  lime", t"pear   plum")
+      Columnation.layout(List("apple", "fig", "kiwi", "lime", "pear", "plum"), 24)
+      // List("apple  fig    kiwi  lime", "pear   plum")
       ```
   refer escritoire.columnate
   entry .layout   the items in as many columns as fit a width, one line per row
@@ -651,10 +651,10 @@ entry .columnate   `items.columnate(width)`: a list of text in as many columns a
     import soundness.*
     import textMetrics.uniformMetric
 
-    List(t"a", t"bb", t"c", t"dd", t"e").columnate(11)                       // List(t"a   bb  c", t"dd  e")
-    List(t"aaaa", t"b", t"c", t"d").columnate(12, uniform = true)           // List(t"aaaa  b", t"c     d")
-    List(t"a", t"b", t"c", t"d", t"e").columnate(7, downward = true)        // List(t"a  c  e", t"b  d")
-    List(t"a", t"bb").columnate(10, align = TextAlignment.Right)            // List(t" a  bb")
+    List("a", "bb", "c", "dd", "e").columnate(11)                       // List("a   bb  c", "dd  e")
+    List("aaaa", "b", "c", "d").columnate(12, uniform = true)           // List("aaaa  b", "c     d")
+    List("a", "b", "c", "d", "e").columnate(7, downward = true)        // List("a  c  e", "b  d")
+    List("a", "bb").columnate(10, align = TextAlignment.Right)            // List(" a  bb")
     ```
 
 entry .tabulation   `rows.tabulation`: a list tabulated by its element type's `Tabulable`, or a value by its `Tabular`
@@ -673,7 +673,7 @@ entry .tabulation   `rows.tabulation`: a list tabulated by its element type's `T
 
     case class Person(name: Text, age: Int)
 
-    List(Person(t"Poins", 30), Person(t"Hal", 16)).tabulation.grid(40).render.to[List]
+    List(Person("Poins", 30), Person("Hal", 16)).tabulation.grid(40).render.to[List]
     List(1, 22, 333).tabulation.grid(20).render.to[List]   // one untitled, right-aligned column
     ```
 
@@ -696,7 +696,7 @@ entry .Tabulable   a typeclass: how a type is put into columns, so a list of it 
 
       case class Person(name: Text, age: Int)
 
-      summon[Person is Tabulable[Text]].tabulate(List(Person(t"Poins", 30))).grid(40).render.to[List]
+      summon[Person is Tabulable[Text]].tabulate(List(Person("Poins", 30))).grid(40).render.to[List]
       ```
 
       An instance of one's own is the seam for a type whose columns are not its fields:
@@ -707,7 +707,7 @@ entry .Tabulable   a typeclass: how a type is put into columns, so a list of it 
       case class Person(name: Text, age: Int)
 
       given Person is Tabulable[Text] = () =>
-        Scaffold[Person](Column(t"Who")(_.name), Column(t"Adult?")(person => if person.age >= 18 then t"yes" else t"no"))
+        Scaffold[Person](Column("Who")(_.name), Column("Adult?")(person => if person.age >= 18 then "yes" else "no"))
       ```
 
       Only `Text`-celled instances are derived: a `Teletype` table is written as a `Scaffold`
@@ -775,12 +775,12 @@ entry .Table   the namespace of a rendered table: its cells, rows, sections and 
         import textMetrics.uniformMetric
         import columnAttenuation.failAttenuation
 
-        val wide = Scaffold[Text](Column[Text, Text, Text](t"Name", sizing = columnar.Fixed(20))(identity))
+        val wide = Scaffold[Text](Column[Text, Text, Text]("Name", sizing = columnar.Fixed(20))(identity))
 
         recover:
           case Table.Error(minimum, available) => List(t"needs $minimum, had $available")
         . protect:
-            wide.tabulate(List(t"Poins")).grid(5).render.to[List]
+            wide.tabulate(List("Poins")).grid(5).render.to[List]
         ```
     entry #minimumWidth   the narrowest width at which the table's columns could all fit
     entry #availableWidth   the width the table was asked to fit
@@ -867,9 +867,9 @@ entry .Table   the namespace of a rendered table: its cells, rows, sections and 
         import columnAttenuation.ignoreAttenuation
 
         case class Person(name: Text, age: Int)
-        given Table.Relabelling[Person] = () => Map(t"name" -> t"Full Name")
+        given Table.Relabelling[Person] = () => Map("name" -> "Full Name")
 
-        List(Person(t"Poins", 30)).tabulation.grid(40).render.to[List].head   // the title is `Full Name`
+        List(Person("Poins", 30)).tabulation.grid(40).render.to[List].head   // the title is `Full Name`
         ```
     refer escritoire.Tabulable
     entry #relabelling   the map from field names to titles
@@ -923,7 +923,7 @@ entry .tableStyles   six ready-made table styles, each a given to import by name
       import columnAttenuation.ignoreAttenuation
 
       case class Person(name: Text, age: Int)
-      val people = List(Person(t"Poins", 30), Person(t"Hal", 16))
+      val people = List(Person("Poins", 30), Person("Hal", 16))
       ```
 
       ```scala fuel
@@ -1012,10 +1012,10 @@ entry .TextAlignment   how a cell's lines sit within a column's width: tessellat
     import soundness.*
     import textMetrics.uniformMetric
 
-    TextAlignment.Left.pad(t"hi", 6, true)        // t"hi    "
-    TextAlignment.Right.pad(t"hi", 6, true)       // t"    hi"
-    TextAlignment.Center.pad(t"hi", 7, true)      // t"  hi   "
-    TextAlignment.Justify.pad(t"a b c", 9, false) // t"a   b   c"
+    TextAlignment.Left.pad("hi", 6, true)        // "hi    "
+    TextAlignment.Right.pad("hi", 6, true)       // "    hi"
+    TextAlignment.Center.pad("hi", 7, true)      // "  hi   "
+    TextAlignment.Justify.pad("a b c", 9, false) // "a   b   c"
     ```
 
 entry .VerticalAlignment   where a cell sits in a row that another cell has made taller: tessellate's `Alignment.Vertical`

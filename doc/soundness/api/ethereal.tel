@@ -25,7 +25,7 @@ detail
     @main
     def mytool(): Unit = cli:
       execute:
-        Out.println(t"Hello world")
+        Out.println("Hello world")
         Exit.Ok
     ```
 
@@ -104,7 +104,7 @@ entry .cli   runs the body as a daemon: one resident JVM, serving each launcher 
       arguments, environment, working directory, standard streams, terminal size and signals —
       and the block runs once per client connection, with the invocation's `Resident over bus`,
       the executive's `Interface` (the `Cli`), its `Environment` and a `Monitor` as contextual
-      values, so `resident`, `arguments`, `execute`, `Environment[Text](t"HOME")` and `task` all
+      values, so `resident`, `arguments`, `execute`, `Environment[Text]("HOME")` and `task` all
       resolve inside it.
 
       ```scala fuel
@@ -122,7 +122,7 @@ entry .cli   runs the body as a daemon: one resident JVM, serving each launcher 
             @main
             def mytool(): Unit = application:
               execute:
-                Out.println(t"Hello world")
+                Out.println("Hello world")
                 Exit.Ok
       frame
         label The same body, resident: `cli` in place of `application`
@@ -137,7 +137,7 @@ entry .cli   runs the body as a daemon: one resident JVM, serving each launcher 
             @main
             def mytool(): Unit = cli:
               execute:
-                Out.println(t"Hello world")
+                Out.println("Hello world")
                 Exit.Ok
       frame
         label What the invocation knows about its client, through `resident`
@@ -153,8 +153,8 @@ entry .cli   runs the body as a daemon: one resident JVM, serving each launcher 
             def mytool(): Unit = cli:
               execute:
                 if resident.cliOutput == Terminus.Terminal
-                then Out.println(t"Hello, ${resident.invokedAs.or(t"world")}")
-                else Out.println(t"Hello world")
+                then Out.println(t"Hello, ${resident.invokedAs.or("world")}")
+                else Out.println("Hello world")
                 Exit.Ok
       frame
         label A typed bus between the daemon's concurrent invocations
@@ -173,7 +173,7 @@ entry .cli   runs the body as a daemon: one resident JVM, serving each launcher 
             def mytool(): Unit = cli[Message]:
               execute:
                 resident.broadcast(Message.ConfigChanged)
-                Out.println(t"Hello world")
+                Out.println("Hello world")
                 Exit.Ok
       ##
       ```
@@ -272,9 +272,9 @@ entry .Resident   an invocation's handle on the daemon: what the launcher told i
       @main
       def mytool(): Unit = cli:
         execute:
-          resident.invokedAs.let(_.cut(t"/").last) match
-            case t"gunzip" => Out.println(t"decompressing")
-            case _         => Out.println(t"compressing")
+          resident.invokedAs.let(_.cut("/").last) match
+            case "gunzip" => Out.println("decompressing")
+            case _         => Out.println("compressing")
 
           resident.windowSize.let:
             case (columns, rows) =>
@@ -324,7 +324,7 @@ entry .Resident   an invocation's handle on the daemon: what the launcher told i
       def watch(): Unit = cli[Message]:
         execute:
           resident.bus.each:
-            case Message.ConfigChanged => Out.println(t"another invocation changed the configuration")
+            case Message.ConfigChanged => Out.println("another invocation changed the configuration")
 
           Exit.Ok
       ```
@@ -417,8 +417,8 @@ entry .Resident   an invocation's handle on the daemon: what the launcher told i
       def ask(): Unit = cli:
         execute:
           val name = resident.cooked:
-            Out.println(t"Name?")
-            In.readLine().or(t"")
+            Out.println("Name?")
+            In.readLine().or("")
 
           Out.println(t"Hello, $name")
           Exit.Ok
@@ -450,7 +450,7 @@ entry .Resident   an invocation's handle on the daemon: what the launcher told i
       @main
       def edit(): Unit = cli:
         execute:
-          val status: Int = resident.terminal(t"vi", List(t"-R", t"notes.txt"))
+          val status: Int = resident.terminal("vi", List("-R", "notes.txt"))
           if status == 0 then Exit.Ok else Exit.Fail(status)
       ```
   entry #rawArgument   the operating system's own bytes of the argument at an index, where its text lost something
@@ -592,9 +592,9 @@ entry .Launcher   the launcher-to-daemon protocol: the `ethereal-launcher` TEL s
 
         val messages: List[Launcher.Message] =
           List
-            ( Launcher.Message.Data(t"stdout", t"hello".in[Data]),
-              Launcher.Message.Credit(t"stdin", 65536L),
-              Launcher.Message.Signal(t"WINCH", 80, 24),
+            ( Launcher.Message.Data("stdout", "hello".in[Data]),
+              Launcher.Message.Credit("stdin", 65536L),
+              Launcher.Message.Signal("WINCH", 80, 24),
               Launcher.Message.Mode(canonical = true, echo = false),
               Launcher.Message.ExitStatus(0) )
 
@@ -847,8 +847,8 @@ entry .LazyEnvironment   an `Environment` over a list of `NAME=value` entries, p
       ```scala
       import soundness.*
 
-      val environment: Environment = LazyEnvironment(List(t"HOME=/home/hamlet", t"SHELL=/bin/zsh"))
-      environment.variable(t"HOME")   // t"/home/hamlet"
+      val environment: Environment = LazyEnvironment(List("HOME=/home/hamlet", "SHELL=/bin/zsh"))
+      environment.variable("HOME")   // "/home/hamlet"
       ```
   entry #variable   the value of one variable, or `Unset`
   entry #entries   every variable, as a `Map`
@@ -1023,11 +1023,11 @@ entry .Upgrade   stages a signed replacement executable for the launcher to veri
       import strategies.throwUnsafely
 
       def upgrade(): Text raises Upgrade.Error =
-        if !Upgrade.enabled then t"this build cannot be upgraded"
-        else if Upgrade.pending then t"the upgrade will be applied the next time the command is run"
+        if !Upgrade.enabled then "this build cannot be upgraded"
+        else if Upgrade.pending then "the upgrade will be applied the next time the command is run"
         else
           Upgrade.stage(url"https://releases.example.com/myapp.signed".fetch())
-          t"the upgrade will be applied the next time the command is run"
+          "the upgrade will be applied the next time the command is run"
       ```
 
       Every method needs an `Environment` and a `System` (the invocation's environment,
@@ -1142,7 +1142,7 @@ entry .Terminus   what one of the client's standard streams is attached to: a te
         execute:
           resident.cliOutput match
             case Terminus.Terminal => Out.println(e"$Bold(a terminal)")
-            case Terminus.Pipe     => Out.println(t"a pipe")
+            case Terminus.Pipe     => Out.println("a pipe")
 
           Exit.Ok
       ```

@@ -60,14 +60,14 @@ def entry(name: Text, content: Text): Tar.Entry =
      mtime = 0.bits.u32,
      data  = Archive.Body(content.in[Data]) )
 
-val layer = Oci.Layer(Tarfile(List(entry(t"hello.txt", t"hello world\n"))))
+val layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
 ```
 
 An `Oci.Image` assembles one or more layers with a configuration, which holds the command to
 run, the environment and the working directory:
 
 ```scala
-val image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List(t"/bin/sh")))
+val image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
 ```
 
 ### What an image contains
@@ -122,9 +122,9 @@ val component: Data = hex"0061736d01000000"
 val artifact =
   Oci.Image.wasm
    ( component,
-     exports = List(t"wasi:http/incoming-handler@0.2.0"),
-     imports = List(t"wasi:io/streams@0.2.0"),
-     target  = t"wasi:http/proxy@0.2.0" )
+     exports = List("wasi:http/incoming-handler@0.2.0"),
+     imports = List("wasi:io/streams@0.2.0"),
+     target  = "wasi:http/proxy@0.2.0" )
 ```
 
 The manifest, index and archive are the ordinary ones, so the same registries and tools carry
@@ -156,14 +156,14 @@ They are usually not written by hand, but read from the WIT world which the comp
 against, which is the authoritative statement of the same contract:
 
 ```scala
-val wit = t"""package example:service;
+val wit = """package example:service;
 
 world http {
   import wasi:io/streams@0.2.0;
   export wasi:http/incoming-handler@0.2.0;
 }"""
 
-Wit.Dialect.worlds(wit)(t"http").let: world =>
+Wit.Dialect.worlds(wit)("http").let: world =>
   Oci.Image.wasm(component, exports = world.exports, imports = world.imports)
 ```
 
@@ -228,7 +228,7 @@ import probates.awaitProbate
 import threads.virtualThreads
 
 def report[endpoint](endpoint: Http2.Endpoint[endpoint]): Unit = supervise:
-  val client = Containerd(endpoint, t"default")
+  val client = Containerd(endpoint, "default")
   client.version()
 ```
 
@@ -245,7 +245,7 @@ a typed record:
 ```scala
 def inspect(client: Containerd)(using Monitor): Unit =
   val containers = client.containers()
-  val one = client.container(t"web")
+  val one = client.container("web")
   (one.id, one.image, one.labels)
 
   client.images()
@@ -283,15 +283,15 @@ container with the root filesystem to mount, then started, waited on and killed:
 
 ```scala
 def run(client: Containerd)(using Monitor): Unit =
-  val rootfs = List(Containerd.Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/a")))
+  val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/a")))
 
-  client.createTask(t"web", rootfs)
-  val pid = client.startTask(t"web")
-  client.waitTask(t"web")
-  client.killTask(t"web", signal = 15)
+  client.createTask("web", rootfs)
+  val pid = client.startTask("web")
+  client.waitTask("web")
+  client.killTask("web", signal = 15)
 ```
 
-`client.task(t"web")` returns the current `Workload` of the task, whose `state` reports whether
+`client.task("web")` returns the current `Workload` of the task, whose `state` reports whether
 it is created, running, stopped or paused.
 
 ### Related

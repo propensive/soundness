@@ -13,7 +13,7 @@ frame
       import codepages.utf8Codepage
 
       def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
-        t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
+        "Pray come to the feast.".send(subject = "A feast at the Capulets'", to = guest)
 frame
   label Many recipients
   highlight List[EmailAddress]
@@ -22,7 +22,7 @@ frame
 
       def invite(guests: List[EmailAddress])(using courier: Email.Courier, sender: Email.Sender)
       :   courier.Result =
-        t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guests)
+        "Pray come to the feast.".send(subject = "A feast at the Capulets'", to = guests)
 frame
   label And one in copy
   highlight cc..example"
@@ -31,8 +31,8 @@ frame
 
       def invite(guests: List[EmailAddress])(using courier: Email.Courier, sender: Email.Sender)
       :   courier.Result =
-        t"Pray come to the feast.".send
-          ( subject = t"A feast at the Capulets'",
+        "Pray come to the feast.".send
+          ( subject = "A feast at the Capulets'",
             to      = guests,
             cc      = email"nurse@capulet.example" )
 ##

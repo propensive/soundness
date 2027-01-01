@@ -10,13 +10,13 @@ frame
   label A key given twice
   errors show
   code
-      val ages = Map.fixed(t"Lear" -> 80, t"Kent" -> 48, t"Lear" -> 81)
+      val ages = Map.fixed("Lear" -> 80, "Kent" -> 48, "Lear" -> 81)
 frame
   label Each key once
   highlight Map.fixed  hashed as the code compiles
   code
-      val ages = Map.fixed(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28)
-      val age = ages.at(t"Edgar")
+      val ages = Map.fixed("Lear" -> 80, "Kent" -> 48, "Edgar" -> 28)
+      val age = ages.at("Edgar")
 ##
 ```
 

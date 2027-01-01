@@ -78,11 +78,14 @@ object internal:
         val expansion = Position.expansion
 
         val position = expansion.content.lay(expansion): text =>
-          val content = text.s
+          val content = text
 
           if start > 0 && start < content.length then
             val upper = (start + raw.length*6 + 16).min(content.length)
-            val mapping = Interpolation.buildMapping(content.substring(start, upper).nn, raw)
+
+            val mapping =
+              Interpolation.buildMapping(Primitive.substring(content, start, upper), raw)
+
             val at = (start + mapping(error.offset.min(raw.length))).min(content.length - 1)
             expansion.span(at, (at + 1).min(content.length))
           else
@@ -90,9 +93,9 @@ object internal:
 
         halt(error, position)
 
-    . protect(raw.tt.as[JsonPointer])
+    . protect(raw.as[JsonPointer])
 
-    '{JsonPointer.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
+    '{JsonPointer.unsafeParse(${Term(raw)})(using Unsafe)}
 
   // Compile-time navigation for schema-typed `Json` values. A `Json of P from R`
   // carries a phantom *position* (`Topic = P`, a Scala model type) within a *root
@@ -115,7 +118,7 @@ object internal:
 
   // A selection from a `Json`, as the `Json of <position> from <root>` which it is.
   private def located(selection: Term of Json, position: Type, root: Type): Macro[Json] =
-    Type.Refinement(Type.Refinement(Type[Json], t"Topic", position), t"Origin", root)
+    Type.Refinement(Type.Refinement(Type[Json], "Topic", position), "Origin", root)
     . absolve match
       case '[type result <: Json; result] => '{Universal.cast[result]($selection)}
 
@@ -124,7 +127,7 @@ object internal:
   // no positional index.
   private def elementType(tpe: Type)(using Quotes): Optional[Type] =
     def array(constructor: Type): Boolean =
-      Symbol.Class.named(t"scala.Array").lay(false): array =>
+      Symbol.Class.named("scala.Array").lay(false): array =>
         constructor.symbol.lay(false)(_ == array)
 
     // The opaque prelude `List`/`Sequence` don't conform to `Seq`, so match their
@@ -143,11 +146,11 @@ object internal:
   private def receiver(self: Term of Json)(using Quotes): Optional[(Type, Type)] =
     val members = refinements(self.tpe.widen).to(Map)
 
-    members.at(t"Topic").let: position => (position, members.at(t"Origin").or(position))
+    members.at("Topic").let: position => (position, members.at("Origin").or(position))
 
   // The type of a field of the record at a schema position.
   private def fieldType(position: Type, name: String)(using Quotes): Type =
-    position.classSymbol.let(_.fields.seek(_.name.s == name))
+    position.classSymbol.let(_.fields.seek(_.name == name))
     . let(position.memberType(_))
     . or(halt(m"the schema position ${position.show} has no field $name"))
 
@@ -231,9 +234,9 @@ object internal:
     val spreads = Pool[Int]()
 
     val cleaned: List[String] = parts.indexed.map: (part, idx) =>
-      if idx.n0 > 0 && part.startsWith("*") then
+      if idx.n0 > 0 && Primitive.startsWith(part, "*") then
         spreads.put(idx.n0 - 1)
-        part.substring(1).nn
+        Primitive.substring(part, 1)
       else
         part
 
@@ -255,9 +258,9 @@ object internal:
 
     val (parts2, spreads) = preprocess(parts)
     // The parts are `String`s, so `join` (which is `Text`-only) does not apply.
-    val source: String = parts2.map(_.tt).join(MarkerString.tt).s
+    val source: String = parts2.join(MarkerString)
     import hieroglyph.codepages.utf8Codepage
-    val data: Array[Byte]^{} = source.tt.in[Data]
+    val data: Array[Byte]^{} = source.in[Data]
 
     // Map a parser char-offset (within the joined input) back to a source-file
     // Position. The cleaned parts (parts2) are what the parser sees; the
@@ -267,7 +270,7 @@ object internal:
     // trust the compiler-supplied lit.pos.end (it's unreliable for parts
     // containing $$); the walker discovers the true source-end itself.
     val macroPos = Position.expansion
-    val sourceContent: Optional[String] = macroPos.content.let(_.s)
+    val sourceContent: Optional[String] = macroPos.content
 
     val perPart: List[((String, Int, Int), Int -> Int)] =
       parts.zip(parts2).zip(partOrigins).map: pair =>
@@ -278,7 +281,7 @@ object internal:
         val mapping: Int -> Int = sourceContent.lay[Int -> Int](identity): content =>
           if effectiveStart > 0 && effectiveStart < content.length then
             val upper = (effectiveStart + parserPart.length * 6 + 16).min(content.length)
-            val sourceText = content.substring(effectiveStart, upper).nn
+            val sourceText = Primitive.substring(content, effectiveStart, upper)
             Interpolation.buildMapping(sourceText, parserPart)
           else
             (i: Int) => i
@@ -323,7 +326,7 @@ object internal:
               var index = 0
 
               while index < source.length && count < bytes do
-                val char = source.charAt(index)
+                val char = Primitive.charAt(source, index)
 
                 count +=
                   (if char < 0x80 then 1 else if char < 0x800 || char.surrogate then 2 else 3)
@@ -376,7 +379,7 @@ object internal:
               ( m"a value of ${Type[tpe].show} is not Encodable in Text",
                 expr.underlying.position )
 
-          '{$encodable.encode($value).s}
+          '{$encodable.encode($value)}
 
       def spreadIterable[t: Lucid](value: Term of Iterable[t], tpe: Type, pos: Position)
       :   Term of Iterable[Json.Ast] =
@@ -434,7 +437,7 @@ object internal:
               ' {
                   // Staged code: the spliced expression must produce a stdlib `Iterable`.
                   Universal.cast[Map[Text, Json]]($value).stdlib.iterator.map: (key, json) =>
-                    (key.s, json.root)
+                    (key, json.root)
 
                   . toList
                 }
@@ -448,9 +451,9 @@ object internal:
                   expr.underlying.position )
 
       def serializeString(s: String): Term of Json.Ast =
-        if !hasMarker(s.tt) then '{Json.Ast(${Term(s)})}
+        if !hasMarker(s) then '{Json.Ast(${Term(s)})}
         else
-          val parts: scala.Array[String | Null] = s.split(MarkerString, -1).nn
+          val parts = Primitive.split(s, MarkerString, -1)
           var resultExpr: Term of String = Term(parts(0).nn)
           var i = 1
 
@@ -595,7 +598,7 @@ object internal:
           val negative = b.negative
 
           val unsigned: String =
-            if negative then full.substring(1).nn else full
+            if negative then Primitive.substring(full, 1) else full
 
           '{Json.Ast(Bcd.fromString(${Term(unsigned)}, ${Term(negative)}))}
 
@@ -619,7 +622,7 @@ object internal:
           if (arr.length & 1) == 0 then serializeObject(arr) else serializeArray(arrayElements(arr))
 
         case other =>
-          halt(m"unexpected JSON AST node ${Universal.toString(other).tt}")
+          halt(m"unexpected JSON AST node ${Universal.toString(other)}")
 
       val ofAst: Term of Json.Ast = serialize(ast)
 
@@ -635,9 +638,9 @@ object internal:
     abortive:
       val (parts2, spreads) = preprocess(parts)
       // The parts are `String`s, so `join` (which is `Text`-only) does not apply.
-      val source: String = parts2.map(_.tt).join(MarkerString.tt).s
+      val source: String = parts2.join(MarkerString)
       import hieroglyph.codepages.utf8Codepage
-      val data: Array[Byte]^{} = source.tt.in[Data]
+      val data: Array[Byte]^{} = source.in[Data]
       val ast: Json.Ast = Json.Ast.parse(data, true)
 
       var nextHole: Int = 0
@@ -662,7 +665,7 @@ object internal:
             types ::= Type[Json]
             '{$accept && {$array(${Term(idx)}) = Json.ast($scrutinee); true}}
 
-          case s: String if hasMarker(s.tt) =>
+          case s: String if hasMarker(s) =>
             // String-interior holes are not supported in extractors
             halt:
               m"""
@@ -730,7 +733,7 @@ object internal:
             else descendArray(array, arrayElements(arr), scrutinee, accept)
 
           case other =>
-            halt(m"unexpected JSON AST node ${Universal.toString(other).tt}")
+            halt(m"unexpected JSON AST node ${Universal.toString(other)}")
 
       def descendArray
         ( array: Term of (? <: scala.Array[Any]),
@@ -812,7 +815,7 @@ object internal:
           var k = 0
 
           while k < s.length do
-            if s.charAt(k) == Marker then c += 1
+            if Primitive.charAt(s, k) == Marker then c += 1
             k += 1
 
           c
@@ -1017,7 +1020,7 @@ object internal:
   // are unpicklable.
 
   private enum StagedKind derives Discernible:
-    case IntK, LongK, DoubleK, FloatK, BooleanK, TextK, StringK, InstanceK
+    case IntK, LongK, DoubleK, FloatK, BooleanK, TextK, InstanceK
 
   def stagedParsable[value: Lucid](renames: Term of Map[Text, Text])
   :   Macro[value is Json.Parsable] =
@@ -1059,7 +1062,6 @@ object internal:
       else if fieldType =:= Type[Float] then FloatK
       else if fieldType =:= Type[Boolean] then BooleanK
       else if fieldType =:= Type[Text] then TextK
-      else if fieldType =:= Type[String] then StringK
       else InstanceK
 
     // Keys compile to literal packed-word comparisons when no `@name`
@@ -1078,7 +1080,8 @@ object internal:
     def packedName(name: String): Option[(Long, Long)] =
       val length = name.length
 
-      val packs = length > 0 && length <= 16 && name.forall: char => char >= ' ' && char < 127
+      val packs =
+        length > 0 && length <= 16 && name.stdlib.forall: char => char >= ' ' && char < 127
 
       if !packs then None else
         var low = 0L
@@ -1086,7 +1089,7 @@ object internal:
         var position = 0
 
         while position < length do
-          val byte = name.charAt(position).toLong & 0xFF
+          val byte = Primitive.charAt(name, position).toLong & 0xFF
           if position < 8 then low |= byte << (position*8) else high |= byte << ((position - 8)*8)
           position += 1
 
@@ -1104,7 +1107,7 @@ object internal:
 
     val fields: List[Field] = classSymbol.fields.indexed.map: (symbol, ordinal) =>
       val fieldType = tpe.memberType(symbol).dealias
-      val name = symbol.name.s
+      val name = symbol.name
       Field(ordinal.n0, name, fieldType, kindOf(fieldType), packedName(name))
 
     def summonField(field: Field): Term of (? <: Json.Field | Null) =
@@ -1152,8 +1155,8 @@ object internal:
       val locals: List[Local] = fields.map: field =>
         Local
           ( field,
-            Definition.Var(("slot"+field.index).tt, field.fieldType, zero(field.fieldType)),
-            Definition.Var(("seen"+field.index).tt, Type[Boolean], Term(false)) )
+            Definition.Var(("slot"+field.index), field.fieldType, zero(field.fieldType)),
+            Definition.Var(("seen"+field.index), Type[Boolean], Term(false)) )
 
       val unit: Term = '{()}
 
@@ -1171,7 +1174,6 @@ object internal:
               case FloatK   => '{$reader.double().toFloat}
               case BooleanK => '{$reader.boolean()}
               case TextK    => '{$reader.string()}
-              case StringK  => '{$reader.string().s}
 
               case InstanceK =>
                 ' {
@@ -1180,7 +1182,7 @@ object internal:
                   }
 
             val typed = raw.narrow[fieldType]
-            '{Json.Parsable.focusing($foci, $keys.readUnchecked($index).tt)($typed)}
+            '{Json.Parsable.focusing($foci, $keys.readUnchecked($index))($typed)}
 
         val rhs =
           Term.Block
@@ -1199,9 +1201,9 @@ object internal:
       // general step resolves the key through the table.
       val loop: List[Statement] =
         if literalKeys then
-          val run = Definition.Var(t"run", Type[Boolean], Term(true))
-          val word = Definition.Val(t"word", Type[Long], '{$reader.keyWord()})
-          val high = Definition.Val(t"high", Type[Long], '{$reader.keyWordHigh})
+          val run = Definition.Var("run", Type[Boolean], Term(true))
+          val word = Definition.Val("word", Type[Long], '{$reader.keyWord()})
+          val high = Definition.Val("high", Type[Long], '{$reader.keyWordHigh})
           val wordRef = word.ref.narrow[Long]
           val highRef = high.ref.narrow[Long]
 
@@ -1245,7 +1247,7 @@ object internal:
                 '{$reader.keyIndex($table)},
                 Term.Block(List[Statement](high), dispatch) )
 
-          val found = Definition.Val(t"found", Type[Int], resolve)
+          val found = Definition.Val("found", Type[Int], resolve)
           val foundRef = found.ref.narrow[Int]
 
           val step: Term =
@@ -1264,7 +1266,7 @@ object internal:
           List[Statement](run, Term.While(run.ref, step))
         else
           val next: Term = '{$reader.keyIndex($table)}
-          val cursor = Definition.Var(t"index", Type[Int], next)
+          val cursor = Definition.Var("index", Type[Int], next)
           val cursorRef = cursor.ref.narrow[Int]
 
           List[Statement]
@@ -1299,7 +1301,7 @@ object internal:
 
                   if !declared.absent then Universal.cast[fieldType](declared)
                   else
-                    Json.Parsable.focusing($foci, $keys.readUnchecked($index).tt)
+                    Json.Parsable.focusing($foci, $keys.readUnchecked($index))
                       ( $onAbsent )
                 }
 
@@ -1391,7 +1393,7 @@ object internal:
     val alternatives: List[Alternative] = children.indexed.map: (child, ordinal) =>
       child match
         case Symbol.Class(variant) if variant.caseClass =>
-          Alternative(ordinal.n0, variant.name.s, variant.tpe)
+          Alternative(ordinal.n0, variant.name, variant.tpe)
 
         case _ =>
           halt:
@@ -1479,7 +1481,7 @@ object internal:
                 val wire: Text = reader.discriminant(tagField).or:
                   abort(Json.Error(Json.Error.Reason.Absent))
 
-                val wireString: String = wire.s
+                val wireString: String = wire
 
                 $ {
                     dispatch

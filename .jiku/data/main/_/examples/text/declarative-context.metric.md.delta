@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 1055f569845ef82b1b0b1e2725971ffe
++       val title = "ハムレット".pad(12, Rtl, '.')
+
+@ 2 1 0 084e1c51263e3657155b2740fd158894
++       val title = "ハムレット".pad(12, Rtl, '.')

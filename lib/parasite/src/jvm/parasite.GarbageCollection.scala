@@ -50,7 +50,7 @@ import murmuration.to
 
 object GarbageCollection:
   object Collector:
-    def unapply(name: Text): Some[Collector] = name.s match
+    def unapply(name: Text): Some[Collector] = name match
       case "G1 Young Generation" => Some(G1YoungGeneration)
       case "G1 Old Generation"   => Some(G1OldGeneration)
       case "G1 Concurrent GC"    => Some(G1Concurrent)
@@ -75,7 +75,7 @@ object GarbageCollection:
     case Other(name: Text)
 
   object Cause:
-    def unapply(text: Text): Some[Cause] = text.s match
+    def unapply(text: Text): Some[Cause] = text match
       case "Allocation Failure"           => Some(AllocationFailure)
       case "System.gc()"                  => Some(SystemGc)
       case "GCLocker Initiated GC"        => Some(GcLocker)
@@ -105,15 +105,15 @@ object GarbageCollection:
                 notification.nn.getUserData.nn match
                   case info: jmo.CompositeData =>
                     val gc = csm.GarbageCollectionNotificationInfo.from(info).nn
-                    val Cause(cause) = gc.getGcCause().nn.tt
-                    val Collector(collector) = gc.getGcName().nn.tt
+                    val Cause(cause) = gc.getGcCause().nn
+                    val Collector(collector) = gc.getGcName().nn
                     val gcInfo = gc.getGcInfo().nn
                     val preMemory = gcInfo.getMemoryUsageBeforeGc().nn
                     val postMemory = gcInfo.getMemoryUsageAfterGc().nn
 
                     val memory: Map[Text, (Memory, Memory)] =
                       preMemory.keySet.nn.iterator.nn.to[List].map: key =>
-                        key.tt ->
+                        key ->
                           (preMemory.get(key).nn.getUsed.b, postMemory.get(key).nn.getUsed.b)
 
                       .to[Map]

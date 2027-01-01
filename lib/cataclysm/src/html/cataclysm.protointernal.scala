@@ -38,7 +38,6 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import gigantism.*
-import gossamer.*
 import hellenism.*
 import prepositional.*
 import rudiments.*
@@ -66,8 +65,8 @@ private[cataclysm] object protointernal:
     val styles = Term.summon[Styles].or:
       halt(m"no stylesheet is in scope; add a `given Styles at \"/path\"`")
 
-    members(styles).at(t"Locus").or(halt(m"the stylesheet carries no path")) match
-      case Type.Constant(path: String) => path.tt
+    members(styles).at("Locus").or(halt(m"the stylesheet carries no path")) match
+      case Type.Constant(path: String) => path
       case _                           => halt(m"the stylesheet path is not a string literal")
 
   private def references(path: Text)(using Quotes): (Set[Text], Set[Text]) =
@@ -77,10 +76,10 @@ private[cataclysm] object protointernal:
       parsed
 
   private def parseResource(path: Text)(using Quotes): (Set[Text], Set[Text]) =
-    val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
+    val stream = Optional(runtimeClass(this).getResourceAsStream(path)).or:
       halt(m"could not read the stylesheet at $path on the classpath")
 
-    val content = scala.io.Source.fromInputStream(stream).mkString.tt
+    val content = scala.io.Source.fromInputStream(stream).mkString
 
     val css = safely(CssParser.parse(Chain(content), true)).or:
       halt(m"could not parse the stylesheet at $path")
@@ -97,7 +96,7 @@ private[cataclysm] object protointernal:
       case other                  => other
 
     val target = strip(Type[name]) match
-      case Type.Constant(value: String) => value.tt
+      case Type.Constant(value: String) => value
       case _                            => halt(m"the class or id name must be a string literal")
 
     val (classes, ids) = references(stylesPath)
@@ -109,12 +108,12 @@ private[cataclysm] object protointernal:
       else if ids.has(target) then "id"
       else halt(m"$target is not a class or id in the stylesheet")
 
-    '{${Term(attribute)}.tt}
+    Term(attribute)
 
   // Lift a `cp"…"` resource's `Locus` path into a `Styles` marker carrying it.
   def styles(resource: Term of Resource): Macro[Styles] =
-    val locus = members(resource).at(t"Locus").or:
+    val locus = members(resource).at("Locus").or:
       halt(m"the resource carries no path (it has no `Locus`)")
 
-    Type.Refinement(Type[Styles], "Locus".tt, locus).absolve match
+    Type.Refinement(Type[Styles], "Locus", locus).absolve match
       case '[type result <: Styles; result] => '{Universal.cast[result](new Styles {})}

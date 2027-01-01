@@ -33,7 +33,6 @@
 package urticose
 
 import anticipation.*
-import gossamer.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
@@ -52,14 +51,14 @@ extension (address: Ipv4 | Ipv6)
   def reverseName: Dns.Name = address.absolve match
     case ipv4: (Ipv4 @unchecked) =>
       val octets = List(ipv4.byte3.show, ipv4.byte2.show, ipv4.byte1.show, ipv4.byte0.show)
-      Dns.Name.unchecked(octets + List(t"in-addr", t"arpa"))
+      Dns.Name.unchecked(octets + List("in-addr", "arpa"))
 
     case ipv6: Ipv6 =>
       def nibble(long: Long, index: Int): Text =
-        Integer.toHexString(((long >>> (60 - index*4)) & 0xf).toInt).nn.tt
+        Integer.toHexString(((long >>> (60 - index*4)) & 0xf).toInt).nn
 
       def nibbles(long: Long): List[Text] = List.from((0 until 16).map(nibble(long, _)))
 
       val reversed = (nibbles(ipv6.highBits) + nibbles(ipv6.lowBits)).reverse
       // Thirty-two single-character labels and two short ones: within the limits by construction.
-      Dns.Name.unchecked(reversed + List(t"ip6", t"arpa"))
+      Dns.Name.unchecked(reversed + List("ip6", "arpa"))

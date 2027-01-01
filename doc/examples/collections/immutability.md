@@ -8,24 +8,24 @@ compile
 frame
   label A map
   code
-      val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
+      val ages = Map("Lear" -> 80, "Kent" -> 48)
 frame
   label A new map, with a key added
   highlight define  gives a new map
   code
       import dysasymptotics.linearEdit
 
-      val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
-      val more = ages.define(t"Edgar", 29)
+      val ages = Map("Lear" -> 80, "Kent" -> 48)
+      val more = ages.define("Edgar", 29)
 frame
   label And another, with a key removed
   highlight omit  gives another
   code
       import dysasymptotics.linearEdit
 
-      val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
-      val more = ages.define(t"Edgar", 29)
-      val fewer = ages.omit(t"Kent")
+      val ages = Map("Lear" -> 80, "Kent" -> 48)
+      val more = ages.define("Edgar", 29)
+      val fewer = ages.omit("Kent")
 ##
 ```
 

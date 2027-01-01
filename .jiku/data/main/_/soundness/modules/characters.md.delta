@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1c15639119888586004000cf32b556da
++ "café".in[Data]
+
+@ 0 1 0 0e0095cd476a27a814342e0fc9a1374d
++ val bytes = "café".in[Data]
+
+@ 0 1 0 0d61de059d81b28e04b2698bbddfd99a
++ Out.println(GraphemeBreak.boundaries("🇬🇧🇫🇷").to[List].inspect)

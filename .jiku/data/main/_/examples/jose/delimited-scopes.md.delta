@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 0a5bf00054c496a0177a531fce5e0de8
++         Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or("stranger")}")
+
+@ 0 1 0 0de4958ef1d881271a8139b56059c771
++   highlight bearerAuth.."groundlings")
+
+@ 0 2 0 07b36cd92c5890441b3cc2c8df47cbe6
++         bearerAuth(key, "globe", audience = "groundlings"):
++           Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or("stranger")}")

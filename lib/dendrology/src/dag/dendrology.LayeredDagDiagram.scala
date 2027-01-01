@@ -205,7 +205,7 @@ object LayeredDagDiagram:
 
   given printable: [node: Showable] => (style: LaneDagDiagram.Style[Text])
   =>  LayeredDagDiagram[node] is Printable =
-    (diagram, termcap) => diagram.render[Text]{ node => t"● $node  " }.join(t"\n")
+    (diagram, termcap) => diagram.render[Text]{ node => t"● $node  " }.join("\n")
 
 case class LayeredDagDiagram[node](rows: List[(List[DagDiagram.Tile], Map[Int, node])]):
   val size: Int = rows.fold(0): (count, _) => count + 1

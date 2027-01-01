@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 6 1 0 1021ff87203ec7ba15015aea70951460
++       val viola: Tel = Player("Viola", 20).in[Tel]
+
+@ 6 2 0 1201cbd574a962b00d537a5de4f6377d
++       val viola: Tel = Player("Viola", 20).in[Tel]
++       val schema: Tels = Tels.tels[Player]("player")
+
+@ 6 2 0 19369f1e4a1e44b91f6cc39f83ae32e1
++       val viola: Tel = Player("Viola", 20).in[Tel]
++       val schema: Tels = Tels.tels[Player]("player")

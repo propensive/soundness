@@ -1,0 +1,56 @@
+jiku 2 release
+
+@ 0 1 0 1c2485f011b348c116fb386fabb80d65
++     (flags << 2).hex               // "000003c0"
+
+@ 0 1 0 13bd9831f7a1cf5e0908cd44c74a53e2
++     Decimal(1).divide(Decimal(3), 10, Decimal.Rounding.HalfEven).text   // "0.3333333333"
+
+@ 0 1 0 1e24a1a015bd49410fa3e478d9aade03
++       count.text                // "41"
+
+@ 0 2 0 1e74f94eb8add69e0a660578832a2997
++       flags.hex             // "000000f0"
++       (flags >>> 4).hex     // "0000000f", rotated
+
+@ 0 1 0 0047e7d5eebcca770857e77b6062919f
++       (byte <<< 2).hex      // "3c"
+
+@ 0 1 0 13459642b920470e1d7a69a140e47abb
++       Person("Cordelia", 25) < Person("Lear", 80)   // true
+
+@ 0 4 0 1603b7aab785f45003ebda81df9d584d
++       Decimal(1234567890123L).text        // "1234567890123"
++       Decimal(-1234567, 4).text           // "-123.4567": an unscaled value and a scale
++       Decimal(0.1).text                   // "0.1": by the Double's shortest representation
++       Decimal.parse("-12.34e+2").text    // "-1234"
+
+@ 0 1 0 0b20c6da2855604708f581dc242d3a64
++             Decimal(1).divide(Decimal(8), 2, Decimal.Rounding.Down).text       // "0.12"
+
+@ 0 1 0 09d073204a7da1e6023a1c96dc2ecf55
++             Decimal(1).divide(Decimal(8), 2, Decimal.Rounding.HalfUp).text     // "0.13"
+
+@ 0 1 0 0c88f678df2bc2851663c00576dd5c0c
++             Decimal(1).divide(Decimal(8), 2, Decimal.Rounding.HalfEven).text   // "0.12"
+
+@ 0 1 0 1d8e19a5f1b674de064230eba2edbcdf
++             Decimal(1).divide(Decimal(8), 10, Decimal.Rounding.HalfEven).text  // "0.125"
+
+@ 0 1 0 12b36630ba4606cc1e0225eb20246c2a
++         Decimal(1).divide(Decimal(3), 10, Decimal.Rounding.HalfEven).text   // "0.3333333333"
+
+@ 0 1 0 003f2af69b97e9061da786eee7862345
++       Q64(5, -3).text                  // "-5/3"
+
+@ 0 1 0 0c9831f627f334e31a98ad96bc669eae
++     (`(-1: Byte).hex` is `"ff"`), an `Int` or `Long` as two's complement — without
+
+@ 0 1 0 014fb2e5084016b9054faece4a98d0bb
++     1.0.bits.hex            // "3ff0000000000000"
+
+@ 0 1 0 1b0be0cfe48de3000985a2d0dbd213aa
++     Byte).octal` is `"377"`. The `B*` types pad to their width, and the `U*` and `S*` types
+
+@ 0 1 0 08fbba636d59e5e20aebe5ad5b4d0166
++       "Hello" === "hello"       // true

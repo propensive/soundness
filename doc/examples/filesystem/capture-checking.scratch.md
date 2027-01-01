@@ -35,7 +35,7 @@ frame
       val wings = temporaryDirectory[Path on Local] / "globe"
 
       def rehearse(): Unit = wings.open[Scratch](Read & Write): scratch ?=>
-        (scratch / "cues.txt").overwrite(t"Exit, pursued by a bear")
+        (scratch / "cues.txt").overwrite("Exit, pursued by a bear")
 ##
 ```
 

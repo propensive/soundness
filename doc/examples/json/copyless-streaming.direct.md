@@ -14,7 +14,7 @@ frame
 
       case class Player(name: Text, parts: Int)
 
-      val blocks = Chain(t"""{"name": "Bur""", t"""bage", "parts": 12}""")
+      val blocks = Chain("""{"name": "Bur""", """bage", "parts": 12}""")
 frame
   label A parser made for the type
   highlight Json.Parsable.derived
@@ -25,7 +25,7 @@ frame
 
       given playerParsable: (Player is Json.Parsable) = Json.Parsable.derived
 
-      val blocks = Chain(t"""{"name": "Bur""", t"""bage", "parts": 12}""")
+      val blocks = Chain("""{"name": "Bur""", """bage", "parts": 12}""")
 frame
   label The record, with no tree between
   highlight read[Player..Json]
@@ -36,7 +36,7 @@ frame
 
       given playerParsable: (Player is Json.Parsable) = Json.Parsable.derived
 
-      val blocks = Chain(t"""{"name": "Bur""", t"""bage", "parts": 12}""")
+      val blocks = Chain("""{"name": "Bur""", """bage", "parts": 12}""")
       val player = blocks.read[Player in Json]
 ##
 ```

@@ -39,7 +39,6 @@ import anticipation.*
 import corpuscular.*
 import denominative.*
 import fulminate.*
-import gossamer.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -443,8 +442,8 @@ object Blake3:
   given hash: (hashing: Hashing { def blake3: Hashing.Function }, tuning: Tuning)
   =>  Hash in Blake3 =
 
-    if tuning == Tuning.Simd then Hash(t"BLAKE3", t"HMAC-BLAKE3", lanes)
-    else Hash(t"BLAKE3", t"HMAC-BLAKE3", hashing.blake3)
+    if tuning == Tuning.Simd then Hash("BLAKE3", "HMAC-BLAKE3", lanes)
+    else Hash("BLAKE3", "HMAC-BLAKE3", hashing.blake3)
 
   private val lanes: Hashing.Function = new Hashing.Function:
     def digestion(): Digestion^ = Blake3.digestion()(using Tuning.Simd)
@@ -484,7 +483,7 @@ object Blake3:
     ( using tuning: Tuning )
   :   Array[Byte]^{} =
 
-    val ctxBytes = Strings.utf8Bytes(context.s)
+    val ctxBytes = Strings.utf8Bytes(context)
     val ctxHasher: Hasher^ = Hasher(Iv, DeriveKeyContext, false)
     ctxHasher.update(ctxBytes)
 

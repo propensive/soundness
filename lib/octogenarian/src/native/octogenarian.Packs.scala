@@ -98,7 +98,7 @@ private[octogenarian] object Packs:
   :   Data =
 
     val output = java.io.ByteArrayOutputStream()
-    output.write(Universal.cast[scala.Array[Byte]](Objects.bytes(t"PACK")))
+    output.write(Universal.cast[scala.Array[Byte]](Objects.bytes("PACK")))
     int(output, 2)
     int(output, Transfer.count(hashes))
 
@@ -127,8 +127,8 @@ private[octogenarian] object Packs:
 
     val array = Universal.cast[scala.Array[Byte]](pack)
 
-    if array.length < 32 || Objects.text(Universal.cast[Data](array.slice(0, 4))) != t"PACK"
-    then abort(Git.Error(Reason.Unexpected, t"the data received is not a packfile"))
+    if array.length < 32 || Objects.text(Universal.cast[Data](array.slice(0, 4))) != "PACK"
+    then abort(Git.Error(Reason.Unexpected, "the data received is not a packfile"))
 
     val buffer = java.nio.ByteBuffer.wrap(array).nn
     val version = buffer.getInt(4)
@@ -145,7 +145,7 @@ private[octogenarian] object Packs:
     val checksumBytes = Universal.cast[scala.Array[Byte]](checksum)
 
     if !java.util.Arrays.equals(trailerBytes, checksumBytes)
-    then abort(Git.Error(Reason.Unexpected, t"the packfile's checksum does not match"))
+    then abort(Git.Error(Reason.Unexpected, "the packfile's checksum does not match"))
 
     activity.begin(Git.Activity.Phase.Unpacking)
     activity.measure(count.toLong)
@@ -210,7 +210,7 @@ private[octogenarian] object Packs:
         val result: (Git.Object.Kind, Data) = entry.code match
           case 6 =>
             val base = byOffset(_.at(entry.offset - entry.baseOffset)).or:
-              abort(Git.Error(Reason.Unexpected, t"a delta base offset outside the pack"))
+              abort(Git.Error(Reason.Unexpected, "a delta base offset outside the pack"))
 
             val (kind, baseData) = resolve(base)
 

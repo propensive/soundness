@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 10f3a5e7e339122316454a85dc374bf2
++       val sum: Pair = Pair("Rosen", 10) + Pair("crantz", 15)

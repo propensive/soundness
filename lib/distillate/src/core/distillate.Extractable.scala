@@ -70,13 +70,13 @@ object Extractable extends Extractable2:
   given irrefutable: [result] => (irrefutable: Text is Irrefutable to result)
   =>  String is Irrefutable to result =
 
-    value => irrefutable.unapply(value.tt)
+    value => irrefutable.unapply(value)
 
   given textChar: [text <: Text] => text is Extractable to Char =
   // The `(x: Text)` ascriptions below widen the singleton-bounded parameter to `Text`:
   // under capture checking the singleton otherwise boxes as a pure-value capture (the
   // case-2 class); one note here covers every occurrence in this file.
-    text => if (text: Text).s.length == 1 then (text: Text).s.head else Unset
+    text => if Primitive.length(text: Text) == 1 then (text: Text).stdlib.head else Unset
 
   given textByte: [text <: Text] => text is Extractable to Byte =
     text => Numerals.byte(text)(Unset)
@@ -97,7 +97,7 @@ object Extractable extends Extractable2:
     Numerals.double(text)(Unset)
 
   given textBoolean: [text <: Text] => text is Extractable to Boolean = v =>
-    if (v: Text).s == "true" then true else if (v: Text).s == "false" then false else Unset
+    if (v: Text) == "true" then true else if (v: Text) == "false" then false else Unset
 
   given shortByte: [short <: Short] => short is Extractable to Byte =
     short => short.toByte.unless(_.toInt != short)
@@ -161,7 +161,7 @@ object Extractable extends Extractable2:
 
       mirror.absolve match
         case mirror: { def valueOf(name: String): enumeration } @unchecked =>
-          try mirror.valueOf((text: Text).s) catch case error: Exception => Unset
+          try mirror.valueOf((text: Text)) catch case error: Exception => Unset
 
   given fromOrdinal: [enumeration <: Enum: Mirror.SumOf as mirror, int <: Int]
   =>  int is Extractable to enumeration =

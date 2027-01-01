@@ -1,0 +1,5 @@
+jiku 2 language
+
+!       Data(-5, -1).serialize[Hex]   // t"FBFF"
+@ 1 1 0 1acc0a81306d1ef10aea28efb7d5cd85
++       Data(-5, -1).serialize[Hex]   // t"FBFF"

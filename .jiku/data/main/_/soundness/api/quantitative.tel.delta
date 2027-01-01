@@ -1,0 +1,84 @@
+jiku 2 release
+
+@ 0 2 0 0be848ae9f8a73220a42837fff348861
++     speed.show                             // "2.50 m·s¯¹"
++     speed.dimension                        // "velocity"
+
+@ 0 3 0 111ab8175e167a91155d1f35b33a7147
++       (area/(2*Metre)).show                               // "0.914 m"
++       area.dimension                                      // "area"
++       area.units                                          // Map("m" -> 2)
+
+@ 0 1 0 0355140fba15aec614f02b63b3843689
++             distance.dimension                  // "distance"
+
+@ 0 1 0 0eb647c2b0f065161697c0d1218ba272
++             velocity.dimension                       // "velocity"
+
+@ 0 1 0 0d96e693929810ec1460ee18da9adbbb
++             acceleration.dimension                   // "acceleration"
+
+@ 0 2 0 0d3076bd4043281f16cc948772f9d3f4
++             force.dimension                          // "force"
++             force.show                               // "418 N"
+
+@ 0 1 0 14c49a0f8bbc3d36130128135ed7216b
++     given Designation[Bits[1]] = () => "bit"
+
+@ 0 1 0 068204b8b48959d91112f731a121fc8f
++         Fahrenheit(100).show                          // "37.8 °C"
+
+@ 0 1 0 0afc5dd19e197b450cdd380c4bdf3c01
++         (zero[Temperature] + 300*Kelvin).show         // "80.3 °F"
+
+@ 0 1 0 1d8bbedbb88b60e5000de37d80ee448a
++       (Fahrenheit(100) - zero[Temperature]).convert[Rankines].show   // "560 °R"
+
+@ 1 1 0 140cd52892c71ef81cb6a072185983d5
++       given Designation[Flops[1]] = () => "FLOPS"
+
+@ 0 1 0 021852b80ec6fa3c12eb741c29160c24
++     given Designation[Cubits[1]] = () => "cbt"
+
+@ 1 1 0 01d4baa87096dff81add10cffab8a7b5
++       given Designation[Flops[1]] = () => "FLOPS"
+
+@ 0 1 0 011a4d23235452281d4244f3c3f1643a
++       unit of your own takes one as `given Redesignation[Metres[2] & Seconds[-1]]("St")`.
+
+@ 0 1 0 09873c18e073fc471056cf6283b7e935
++       given Designation[Bytes[1]] = () => "B"
+
+@ 0 3 0 1526aea170e5f8690d8a14ec9cf83c87
++         (5000*Byte).show            // "5.00 kB"
++         (1.5e9*Byte).show           // "1.50 GB"
++         (500*Byte).show             // "500 B"
+
+@ 0 1 0 1fe8414673f8a0b302ed22e3c8d060fa
++         (5_000_000*Byte).show       // "4.77 MiB"
+
+@ 0 1 0 0b4cb5be17cbf0410deb7fbd3d0c80ea
++         (100*Byte).show             // "0.100 kB"
+
+@ 0 1 0 19c541d25bb6df89165c915066ad45ab
++               Fahrenheit(100).show   // "37.8 °C"
+
+@ 0 1 0 149b30f45d311a7014c08385e27cc2f1
++               Fahrenheit(100).show   // "100 °F"
+
+@ 0 1 0 0bcb2051dfcd3573148f0f1887b92303
++               Fahrenheit(100).show   // "311 K"
+
+@ 0 1 0 1a6ac554173d7fdd01da9c9580440a60
++               Fahrenheit(100).show   // "560 °R"
+
+@ 0 1 0 0281cb772c876a54020d401523391fdb
++       (mass*constants.SpeedOfLightInVacuum*constants.SpeedOfLightInVacuum).show   // "1.80×10¹⁷ J"
+
+@ 0 1 0 0d6b304aad42a12602ba743f492da564
++         `Map("m" -> 1, "s" -> -2)`. A macro, resolved as the code compiles; the text form of
+
+@ 0 3 0 110a110e383e00e31a9db2cb1055f8b1
++         Metre.dimension                                         // "distance"
++         (Metre/Second).dimension                                // "velocity"
++         (Foot*Foot*Kilo(Gram)/(Second*Second*Mole)).dimension   // "chemical potential"

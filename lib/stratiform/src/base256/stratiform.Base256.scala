@@ -64,7 +64,7 @@ object Base256:
     var i = 0
 
     while i < 256 do
-      arr(i) = alphabetString.charAt(i)
+      arr(i) = Primitive.charAt(alphabetString, i)
       i += 1
 
     Array.freeze(arr)
@@ -88,8 +88,8 @@ object Base256:
   // MUST verify it per §4. We do it at module load so a transcription
   // error fails fast rather than surfacing as silent decode corruption.
   locally:
-    if alphabetString.length != 256 then
-      sys.error(s"BASE-256 alphabet has ${alphabetString.length} chars, expected 256")
+    if Primitive.length(alphabetString) != 256 then
+      sys.error(s"BASE-256 alphabet has ${Primitive.length(alphabetString)} chars, expected 256")
 
     var i = 0
 
@@ -129,13 +129,16 @@ object Base256:
   // mapped to `codepoint(c) mod 256`. Characters outside the alphabet are
   // not rejected; their residue is taken as-is.
   def decode(text: Text): Data =
-    val s = text.s
-    val out: Array[Byte]^ = Array.allocate[Byte](s.codePointCount(0, s.length))
+    val s = text
+
+    val out: Array[Byte]^ =
+      Array.allocate[Byte](Primitive.codePointCount(s, 0, Primitive.length(s)))
+
     var i = 0
     var n = 0
 
-    while i < s.length do
-      val c = s.codePointAt(i)
+    while i < Primitive.length(s) do
+      val c = Primitive.codePointAt(s, i)
       out(n) = (c % 256).toByte
       n += 1
       i += Character.charCount(c)
@@ -148,14 +151,17 @@ object Base256:
   // code point, so that an editor can locate each one. Successful decoding
   // behaves identically to `decode`.
   def decodeStrict(text: Text): Data raises Base256.Error =
-    val s = text.s
-    val out: Array[Byte]^ = Array.allocate[Byte](s.codePointCount(0, s.length))
+    val s = text
+
+    val out: Array[Byte]^ =
+      Array.allocate[Byte](Primitive.codePointCount(s, 0, Primitive.length(s)))
+
     var offenders = scala.collection.immutable.List.empty[Base256.Offender]
     var i = 0
     var n = 0
 
-    while i < s.length do
-      val c = s.codePointAt(i)
+    while i < Primitive.length(s) do
+      val c = Primitive.codePointAt(s, i)
 
       if c > 0xffff || !membership.readUnchecked(c)
       then offenders = Base256.Offender(n, c) :: offenders
@@ -172,8 +178,8 @@ object Base256:
   // A code point in hexadecimal, of four digits at least. `String.format` would link its
   // formatter into every Scala.js program which reads TEL (#2815).
   private def fourDigits(codepoint: Int): String =
-    val digits = Integer.toHexString(codepoint).nn.toUpperCase.nn
-    "0000".substring(digits.length.min(4)).nn+digits
+    val digits = Primitive.toUpperCase(Integer.toHexString(codepoint).nn)
+    Primitive.substring("0000", Primitive.length(digits).min(4))+digits
 
   // A character outside the alphabet: its zero-based code-point index in
   // the input, and its code point.
@@ -188,7 +194,7 @@ object Base256:
     object Reason:
       given communicable: Reason is Communicable =
         case NotInAlphabet(offenders) =>
-          val listed = Text(offenders.map(_.render.s).mkString(", "))
+          val listed = Text(offenders.map(_.render).mkString(", "))
           m"the characters $listed are not in the BASE-256 alphabet"
 
     enum Reason(val number: Int) extends Clarification:

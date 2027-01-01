@@ -10,7 +10,7 @@ frame
   label A function which always gives a value
   highlight let(_.upper)  as map would
   code
-      val name: Optional[Text] = t"Hamlet"
+      val name: Optional[Text] = "Hamlet"
       val shout: Optional[Text] = name.let(_.upper)
 frame
   label A function which may give none
@@ -18,7 +18,7 @@ frame
   code
       def initial(text: Text): Optional[Char] = text.chars.head
 
-      val name: Optional[Text] = t"Hamlet"
+      val name: Optional[Text] = "Hamlet"
       val shout: Optional[Text] = name.let(_.upper)
       val letter: Optional[Char] = name.let(initial)
 ##

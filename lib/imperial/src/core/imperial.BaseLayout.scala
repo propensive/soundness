@@ -50,10 +50,10 @@ object BaseLayout:
 
     def render(homeDir: Text): Text =
       // The filesystem root (`Base`): not home-relative and no path segments → `/`.
-      if !home && path.nil then t"/"
+      if !home && path.nil then "/"
       else
-        val slash = if path.nil then t"" else t"/"
-        t"${if home then homeDir else t""}$slash${path.reverse.join(t"/")}"
+        val slash = if path.nil then "" else "/"
+        t"${if home then homeDir else ""}$slash${path.reverse.join("/")}"
 
 // `caps.Pure`: a layout is pure path data (`part`, `readOnly`, `Dir`); the marker also keeps the
 // `Home.type`/`Base.type` members of nested layouts' `Topic` tuples pure, without which the
@@ -80,17 +80,17 @@ extends caps.Pure:
       // Only home-relative layouts need `$HOME`; the `/`-rooted `Base.*` layouts render
       // without it.
       val home2: Text =
-        if !dir.home then t"" else
+        if !dir.home then "" else
           val home: Text = Environment.home[Text]
-          if home.ends(t"/") then home.skip(1, Rtl) else home
+          if home.ends("/") then home.skip(1, Rtl) else home
 
       dir.render(home2)
 
   // Where `variable` puts the layout, if it is set to an absolute path.
   def relocation(using environment: Environment): Optional[Text] =
     variable.let(environment.variable(_)).let: path =>
-      if !path.starts(t"/") then Unset
-      else if path.length > 1 && path.ends(t"/") then path.skip(1, Rtl)
+      if !path.starts("/") then Unset
+      else if path.length > 1 && path.ends("/") then path.skip(1, Rtl)
       else path
 
   given dir: BaseLayout.Dir =

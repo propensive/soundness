@@ -32,9 +32,9 @@ detail
       interactive: terminal ?=>
         conduct(Tui.Occupancy.Inline):
           stack
-            ( panel(minHeight = 1, maxHeight = 1)(Out.print(t"  Name")),
+            ( panel(minHeight = 1, maxHeight = 1)(Out.print("  Name")),
               editor(),
-              menu(List(t"Save", t"Discard"), t"Save") )
+              menu(List("Save", "Discard"), "Save") )
     ```
 
     Tab cycles focus between the fields, Escape or Ctrl-C ends the form, and every other
@@ -123,11 +123,11 @@ entry .conduct   runs a pane layout interactively, fullscreen or inline, until t
         interactive: terminal ?=>
           conduct(Tui.Occupancy.Fullscreen):
             stack
-              ( panel(minHeight = 1, maxHeight = 1)(Out.print(t"  Compose")),
+              ( panel(minHeight = 1, maxHeight = 1)(Out.print("  Compose")),
                 strip
-                  ( menu(List(t"Inbox", t"Sent", t"Drafts"), t"Inbox", minWidth = 12, maxWidth = 12),
+                  ( menu(List("Inbox", "Sent", "Drafts"), "Inbox", minWidth = 12, maxWidth = 12),
                     editor(LineEditor(mode = LineEditor.Mode.Multiline(_ => false))) ),
-                panel(minHeight = 1, maxHeight = 1)(Out.print(t"  [Tab] focus   [Esc] quit")) )
+                panel(minHeight = 1, maxHeight = 1)(Out.print("  [Tab] focus   [Esc] quit")) )
       ```
 
       It needs a `Terminal` (from `interactive`), a `Monitor` (from `supervise`) and a
@@ -163,7 +163,7 @@ entry .layout   prints a pane layout once as a static block at the cursor
     supervise:
       interactive: terminal ?=>
         layout:
-          strip(panel()(Out.print(t"left")), panel()(Out.print(t"right")))
+          strip(panel()(Out.print("left")), panel()(Out.print("right")))
     ```
 
     A focusable fixture in the layout is painted unfocused, since nothing will ever
@@ -184,8 +184,8 @@ entry .paint   solves a pane tree against a `Board` once and paints every leaf i
     given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
     val root = Tui.FlowExtent(Board.Terminal(8, 3), Tui.Region(0, 0, 8, 3))
 
-    paint(root, stack(panel()(Out.print(t"top")), panel()(Out.print(t"bottom"))))
-    root.render   // t"top     \nbottom  \n        "
+    paint(root, stack(panel()(Out.print("top")), panel()(Out.print("bottom"))))
+    root.render   // "top     \nbottom  \n        "
     ```
 
     A `Tui.FlowExtent` used as the root is itself a `Board`, and its `render` reads back the
@@ -203,12 +203,12 @@ entry .panel   a leaf pane whose content is drawn into its solved rectangle
     ```scala
     import soundness.*
 
-    val title: Tui.Pane = panel(minHeight = 1, maxHeight = 1)(Out.print(t"  Activity"))
+    val title: Tui.Pane = panel(minHeight = 1, maxHeight = 1)(Out.print("  Activity"))
 
     val status: Tui.Pane = panel(fraction = 2.0):
       val extent = summon[Tui.Extent]
       extent.move(Prim, Prim)
-      extent.put(t"─"*extent.width)
+      extent.put("─"*extent.width)
     ```
 
     `fraction` is the panel's weight when its parent splits space (the default `1.0` is an
@@ -233,7 +233,7 @@ entry .editor   a focusable line-editor pane, whose height grows as its text wra
     val pane: Tui.Pane = Tui.Pane.Widget(Tui.Sizing(minHeight = 1), field)
     field.handle(Keypress.CharKey('h'))
     field.handle(Keypress.CharKey('i'))
-    field.value   // t"hi"
+    field.value   // "hi"
     ```
 
     `LineEditor(mode = LineEditor.Mode.Multiline(_ => false))` gives a multiline box in
@@ -251,7 +251,7 @@ entry .menu   a focusable selection-menu pane, one row per option
     import soundness.*
 
     val sidebar: Tui.Pane =
-      menu(List(t"Overview", t"Compose", t"Settings"), t"Overview", minWidth = 20, maxWidth = 20)
+      menu(List("Overview", "Compose", "Settings"), "Overview", minWidth = 20, maxWidth = 20)
     ```
 
 entry .scrolling   a viewport pane over a `Tui.ScrollFixture`, scrolled with Up and Down when focused
@@ -335,24 +335,24 @@ entry .border   wraps a pane in a box-drawing border, on whichever sides are ask
     ```scala fuel
     alternative Full
       code
-          val boxed: Tui.Pane = ultimatum.border()(panel()(Out.print(t"hi")))
+          val boxed: Tui.Pane = ultimatum.border()(panel()(Out.print("hi")))
           // ┌──┐
           // │hi│
           // └──┘
     alternative Rounded
       code
-          val boxed: Tui.Pane = ultimatum.border(Tui.BorderStyle.rounded)(panel()(Out.print(t"hi")))
+          val boxed: Tui.Pane = ultimatum.border(Tui.BorderStyle.rounded)(panel()(Out.print("hi")))
           // ╭──╮
           // │hi│
           // ╰──╯
     alternative Sides only
       code
-          val boxed: Tui.Pane = ultimatum.border(top = false, bottom = false)(panel()(Out.print(t"hi")))
+          val boxed: Tui.Pane = ultimatum.border(top = false, bottom = false)(panel()(Out.print("hi")))
           // │hi│
     alternative Rule beneath
       code
           val boxed: Tui.Pane =
-            ultimatum.border(top = false, left = false, right = false)(panel()(Out.print(t"hi")))
+            ultimatum.border(top = false, left = false, right = false)(panel()(Out.print("hi")))
           // hi
           // ──
     ##
@@ -402,7 +402,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         ```scala
         import soundness.*
 
-        val tree: Tui.Pane = stack(panel()(Out.print(t"a")), strip(panel()(()), editor()))
+        val tree: Tui.Pane = stack(panel()(Out.print("a")), strip(panel()(()), editor()))
         tree.leaves.size                                   // 3
         tree.frame.arrange(Tui.Region(0, 0, 10, 4)).cells.size   // 3
         tree.weight(2.0).sizing.fraction                   // 2.0
@@ -441,24 +441,24 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         frame
           label A log with one line
           code
-              val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print(t"started")))
+              val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print("started")))
               val log: Tui.Pane = stack(lines)
               lines.size   // 1
         frame
           label A line appended while the form runs
           code
-              val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print(t"started")))
+              val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print("started")))
               val log: Tui.Pane = stack(lines)
-              lines.append(panel(minHeight = 1, maxHeight = 1)(Out.print(t"compiling")))
+              lines.append(panel(minHeight = 1, maxHeight = 1)(Out.print("compiling")))
               lines.size   // 2; a running form re-tiles to show the new row
         frame
           label A line inserted before another
           code
-              val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print(t"started")))
+              val lines = Tui.Panes(panel(minHeight = 1, maxHeight = 1)(Out.print("started")))
               val log: Tui.Pane = stack(lines)
-              val compiling = panel(minHeight = 1, maxHeight = 1)(Out.print(t"compiling"))
+              val compiling = panel(minHeight = 1, maxHeight = 1)(Out.print("compiling"))
               lines.append(compiling)
-              lines.insertBefore(compiling, panel(minHeight = 1, maxHeight = 1)(Out.print(t"resolving")))
+              lines.insertBefore(compiling, panel(minHeight = 1, maxHeight = 1)(Out.print("resolving")))
               lines.size   // 3: started, resolving, compiling
         ##
         ```
@@ -628,7 +628,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         val root = Tui.Block(3, 4)
         root.reframe(3, 2)
         root.move(Prim, Prim)
-        root.put(t"ab\ncd")
+        root.put("ab\ncd")
         root.flush()
         root.finish()
         ```
@@ -702,7 +702,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
                 locally:
                   given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
                   val root = Tui.Block(3, 4)
-                  root.reframe(3, 2); root.move(Prim, Prim); root.put(t"ab\ncd"); root.flush()
+                  root.reframe(3, 2); root.move(Prim, Prim); root.put("ab\ncd"); root.flush()
                   // rows 3–4 of the 4-row terminal
           alternative Top-anchored
             code
@@ -710,7 +710,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
                   import inlineAnchoring.topAnchoring
                   given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
                   val root = Tui.Block(3, 4)
-                  root.reframe(3, 2); root.move(Prim, Prim); root.put(t"ab\ncd"); root.flush()
+                  root.reframe(3, 2); root.move(Prim, Prim); root.put("ab\ncd"); root.flush()
                   // rows 1–2
           alternative Bottom-docked
             code
@@ -718,7 +718,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
                   import inlineAnchoring.bottomDockedAnchoring
                   given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
                   val root = Tui.Block(3, 4)
-                  root.reframe(3, 2); root.move(Prim, Prim); root.put(t"ab\ncd"); root.flush()
+                  root.reframe(3, 2); root.move(Prim, Prim); root.put("ab\ncd"); root.flush()
                   // rows 3–4, and still rows 3–4 after a resize
           alternative Fullscreen
             code
@@ -726,7 +726,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
                   import inlineAnchoring.fullscreenAnchoring
                   given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
                   val root = Tui.Block(3, 4)
-                  root.reframe(3, 2); root.move(Prim, Prim); root.put(t"ab\ncd"); root.flush()
+                  root.reframe(3, 2); root.move(Prim, Prim); root.put("ab\ncd"); root.flush()
                   root.finish()   // leaves the alternate screen, restoring what was there
           ##
           ```
@@ -769,12 +769,12 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
 
         val root = Tui.Screen(3, 2)
         root.move(Prim, Prim)
-        root.put(t"ab")
+        root.put("ab")
         root.flush()                // draws both rows
         root.move(Sec, Prim)
-        root.put(t"X")
+        root.put("X")
         root.flush()                // overprints one cell
-        root.render                 // t"aX \n   "
+        root.render                 // "aX \n   "
         ```
 
         `Screen(terminal)` reads the terminal's size live and retains the terminal;
@@ -813,9 +813,9 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import palettes.emberGaugePalette
 
         given hashBar: (Tui.Fraction is Gaugeable) =
-          Tui.Bar.Filled(Tui.Bar.Glyphs(t"#", t"", t".", t"<", t">"), 30, false).gaugeable
+          Tui.Bar.Filled(Tui.Bar.Glyphs("#", "", ".", "<", ">"), 30, false).gaugeable
 
-        gaugeLine(Tui.Fraction(0.5), 10).plain   // t"<####....>"
+        gaugeLine(Tui.Fraction(0.5), 10).plain   // "<####....>"
         ```
 
         Degradation is implemented here once rather than in each design. A bar re-quantizes to
@@ -879,11 +879,11 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import palettes.emberGaugePalette
         import bars.blockBar
 
-        gaugeLine(Tui.Captioned(Tui.Fraction(0.5), t"copying"), 12).plain   // t"██░░░ copyi…"
+        gaugeLine(Tui.Captioned(Tui.Fraction(0.5), "copying"), 12).plain   // "██░░░ copyi…"
 
         locally:
           import captions.leadingCaption
-          gaugeLine(Tui.Captioned(Tui.Fraction(0.5), t"go"), 8).plain      // t"go ██░░░"
+          gaugeLine(Tui.Captioned(Tui.Fraction(0.5), "go"), 8).plain      // "go ██░░░"
         ```
     refer ultimatum.captions
     refer ultimatum.Tui.Captioned
@@ -912,8 +912,8 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import palettes.emberGaugePalette
         import spinners.brailleDotsSpinner
 
-        val resolving: Tui.Pane = gauge(Tui.Reading(Tui.Captioned(Tui.Fraction.indeterminate, t"resolving dependencies")))
-        gaugeLine(Tui.Captioned(Tui.Fraction(0.5), t"copying"), 12).plain   // t"⠋ copying   "
+        val resolving: Tui.Pane = gauge(Tui.Reading(Tui.Captioned(Tui.Fraction.indeterminate, "resolving dependencies")))
+        gaugeLine(Tui.Captioned(Tui.Fraction(0.5), "copying"), 12).plain   // "⠋ copying   "
         ```
 
         Only the first row carries the caption; a multi-row design keeps its shape below it.
@@ -922,7 +922,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     entry .gaugeable   derives `Captioned[T] is Gaugeable` from the `T is Gaugeable` and `CaptionLayout` in scope
         In implicit scope: the gauge is drawn at the width `CaptionLayout#gaugeWidth` leaves
         it, so a narrow captioned bar both elides its label and degrades its bar
-        (`Captioned(Fraction(0.5), t"copying")` at eight cells is `50% cop…`).
+        (`Captioned(Fraction(0.5), "copying")` at eight cells is `50% cop…`).
     entry #status   the status being labeled
     entry #caption   the label
   entry .Checklist   how a run of steps is drawn: `Rows`, `Breadcrumb`, `Beads`, `Numbered` or `Ribbon`
@@ -965,8 +965,8 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import textMetrics.uniformMetric
         import palettes.emberGaugePalette
 
-        gaugeLine(Tui.Meter(0.5), 1)(using meters.columnMeter).plain                // t"▅"
-        gaugeLine(Tui.Meter(50.0, 0.0, 100.0), 10)(using meters.asciiMeter).plain   // t"[####----]"
+        gaugeLine(Tui.Meter(0.5), 1)(using meters.columnMeter).plain                // "▅"
+        gaugeLine(Tui.Meter(50.0, 0.0, 100.0), 10)(using meters.asciiMeter).plain   // "[####----]"
         gaugeRows(Tui.Meter(1.0), 1)(using meters.thermometerMeter).size            // 5
         ```
     refer ultimatum.meters
@@ -993,16 +993,16 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         def row(width: Int): Text =
           Tui.Facet.solve
             ( List
-                ( Tui.Facet.fixed(2, Teletype(t"compiling")),
-                  Tui.Facet.flexible(4)(w => Teletype(t"="*w)),
-                  Tui.Facet.fixed(1, Teletype(t"42%")) ),
+                ( Tui.Facet.fixed(2, Teletype("compiling")),
+                  Tui.Facet.flexible(4)(w => Teletype("="*w)),
+                  Tui.Facet.fixed(1, Teletype("42%")) ),
               width )
           . plain
 
-        row(24)   // t"compiling ========== 42%"
-        row(12)   // t"======== 42%"
-        row(4)    // t"===="
-        row(2)    // t"  "
+        row(24)   // "compiling ========== 42%"
+        row(12)   // "======== 42%"
+        row(4)    // "===="
+        row(2)    // "  "
         ```
 
         This is the column-negotiation idea of a table — a declared minimum, a droppable part,
@@ -1067,11 +1067,11 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         ```scala
         import soundness.*
 
-        Tui.Magnitude.interval(161.0)          // t"2m41s"
-        Tui.Magnitude.count(1200L)             // t"1.2k"
-        Tui.Magnitude.percentage(Tui.Fraction(0.07))   // t"  7%"
-        Tui.Magnitude.bytes(4200000.0, true)   // t"4.00 MiB"
-        Tui.Magnitude.rate(1500.0, false)      // t"1.50 kB/s"
+        Tui.Magnitude.interval(161.0)          // "2m41s"
+        Tui.Magnitude.count(1200L)             // "1.2k"
+        Tui.Magnitude.percentage(Tui.Fraction(0.07))   // "  7%"
+        Tui.Magnitude.bytes(4200000.0, true)   // "4.00 MiB"
+        Tui.Magnitude.rate(1500.0, false)      // "1.50 kB/s"
         ```
     entry .interval   a duration in seconds as its two largest useful units: `41s`, `2m41s`, `1h04m`, `3d02h`
         Never more than two units and never a leading zero unit, so the field stays narrow
@@ -1170,9 +1170,9 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import textMetrics.uniformMetric
         import palettes.emberGaugePalette
 
-        gaugeLine(Tui.Reckoning(17, 120), 7).plain                                  // t"17/120 "
-        gaugeLine(Tui.Reckoning(17), 2).plain                                       // t"17"
-        gaugeLine(Tui.Reckoning(1200, 8400), 9)(using counters.scaledCounter).plain // t"1.2k/8.4k"
+        gaugeLine(Tui.Reckoning(17, 120), 7).plain                                  // "17/120 "
+        gaugeLine(Tui.Reckoning(17), 2).plain                                       // "17"
+        gaugeLine(Tui.Reckoning(1200, 8400), 9)(using counters.scaledCounter).plain // "1.2k/8.4k"
         ```
     refer ultimatum.counters
     entry .Counter   how a count is written: `Plain`, `Padded`, `Words`, `Percentage` or `Scaled`
@@ -1212,10 +1212,10 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import palettes.emberGaugePalette
         import sparklines.blockSparkline
 
-        gaugeLine(Sequence(0.0, 0.5, 1.0), 3).plain                          // t"▁▅█"
-        gaugeLine(Sequence(10.0, 20.0), 2).plain                             // t"▁█", auto-scaled
-        gaugeLine(Sequence(0.0, 1.0, 0.0, 0.0), 2).plain                     // t"█▁", decimated
-        gaugeLine(Sequence(0.0, 5.0), 2)(using Tui.Sparkline.Blocks.scaled(0.0, 10.0)).plain   // t"▁▅"
+        gaugeLine(Sequence(0.0, 0.5, 1.0), 3).plain                          // "▁▅█"
+        gaugeLine(Sequence(10.0, 20.0), 2).plain                             // "▁█", auto-scaled
+        gaugeLine(Sequence(0.0, 1.0, 0.0, 0.0), 2).plain                     // "█▁", decimated
+        gaugeLine(Sequence(0.0, 5.0), 2)(using Tui.Sparkline.Blocks.scaled(0.0, 10.0)).plain   // "▁▅"
         ```
     refer ultimatum.sparklines
     entry .decimate   reduces a series to exactly a width by taking the maximum of each group
@@ -1253,14 +1253,14 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import textMetrics.uniformMetric
         import palettes.emberGaugePalette
 
-        given blink: (Tui.Fraction is Gaugeable) = Tui.Spinner.each(t"oO", 300).gaugeable
+        given blink: (Tui.Fraction is Gaugeable) = Tui.Spinner.each("oO", 300).gaugeable
 
-        gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(300, 300)).plain   // t"O"
+        gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(300, 300)).plain   // "O"
         ```
     refer ultimatum.spinners
     refer ultimatum.Tui.Fraction
     entry .each   a spinner from single-cell frames written as one string, split by code point
-        `Spinner.each(t"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", interval = 80, repertoire = Unicode, narrower = Unset)`.
+        `Spinner.each("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", interval = 80, repertoire = Unicode, narrower = Unset)`.
         Splitting by code point rather than by `Char` keeps an astral frame (an emoji clock
         face) as one frame. Frames which are themselves multi-codepoint clusters, or wider
         than one cell, are given explicitly as a `Sequence[Text]` to the constructor.
@@ -1296,7 +1296,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import stdios.javaLangSystemStdio
 
         Out.println(e"${gaugeLine(Tui.Standing.Succeeded, 1)} built")
-        gaugeLine(Tui.Standing.Failed, 4)(using standings.wordStanding).plain   // t"FAIL"
+        gaugeLine(Tui.Standing.Failed, 4)(using standings.wordStanding).plain   // "FAIL"
         ```
     refer ultimatum.standings
     refer ultimatum.Tui.Step
@@ -1314,9 +1314,9 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
           import palettes.emberGaugePalette
 
           given boxes: (Tui.Standing is Gaugeable) =
-            Tui.Standing.Marks(t"[x]", t"[!]", t"[?]", t"[-]", t"[>]", t"[ ]", 3).gaugeable
+            Tui.Standing.Marks("[x]", "[!]", "[?]", "[-]", "[>]", "[ ]", 3).gaugeable
 
-          gaugeLine(Tui.Standing.Running, 3).plain   // t"[>]"
+          gaugeLine(Tui.Standing.Running, 3).plain   // "[>]"
           ```
       entry #succeeded   the glyph for `Standing.Succeeded`
       entry #failed   the glyph for `Standing.Failed`
@@ -1349,11 +1349,11 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
 
       val steps: Sequence[Tui.Step] =
         Sequence
-          ( Tui.Step(t"resolve", Tui.Standing.Succeeded),
-            Tui.Step(t"compile", Tui.Standing.Running),
-            Tui.Step(t"publish", Tui.Standing.Pending) )
+          ( Tui.Step("resolve", Tui.Standing.Succeeded),
+            Tui.Step("compile", Tui.Standing.Running),
+            Tui.Step("publish", Tui.Standing.Pending) )
 
-      gaugeLine(steps, 5).plain   // t"●━◐━○"
+      gaugeLine(steps, 5).plain   // "●━◐━○"
       ```
   entry .Stopwatch   how a duration is written: `Compact` (`2m41s`) or `Digital` (`02:41`)
     detail
@@ -1370,9 +1370,9 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import textMetrics.uniformMetric
         import palettes.emberGaugePalette
 
-        gaugeLine(161.0*Second, 5)(using timers.compactElapsed).plain    // t"2m41s"
-        gaugeLine(3661.0*Second, 7)(using timers.digitalElapsed).plain   // t"1:01:01"
-        gaugeLine(161.0*Second, 3)(using timers.compactElapsed).plain    // t"41s": the seconds survive
+        gaugeLine(161.0*Second, 5)(using timers.compactElapsed).plain    // "2m41s"
+        gaugeLine(3661.0*Second, 7)(using timers.digitalElapsed).plain   // "1:01:01"
+        gaugeLine(161.0*Second, 3)(using timers.compactElapsed).plain    // "41s": the seconds survive
         ```
 
         Neither timer animates: it changes only when its reading does. Too narrow for the
@@ -1439,7 +1439,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         Tui.Tick.at(240, 80).phase(80)   // 0.0
         Tui.Tick.at(100, 80).phase(80)   // 0.25
 
-        gaugeLine(Tui.Fraction(0.0), 1, Tui.Tick.at(2*80, 80))(using spinners.brailleDotsSpinner).plain   // t"⠹"
+        gaugeLine(Tui.Fraction(0.0), 1, Tui.Tick.at(2*80, 80))(using spinners.brailleDotsSpinner).plain   // "⠹"
         ```
     refer ultimatum.Gaugeable
     refer ultimatum.gaugeLine
@@ -1471,8 +1471,8 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import textMetrics.uniformMetric
         import palettes.emberGaugePalette
 
-        gaugeLine(Tui.Fraction(0.42), 3).plain                    // t"42%"
-        gaugeLine(Tui.Fraction.of(3, 4), 8).plain                 // t"██████  "
+        gaugeLine(Tui.Fraction(0.42), 3).plain                    // "42%"
+        gaugeLine(Tui.Fraction.of(3, 4), 8).plain                 // "██████  "
         Tui.Fraction(1.2).complete                                // true: clamped to 1.0
         ```
 
@@ -1501,8 +1501,8 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import textMetrics.uniformMetric
         import palettes.emberGaugePalette
 
-        gaugeLine(Tui.Countdown(161.0*Second), 5).plain   // t"2m41s"
-        gaugeLine(Tui.Countdown(-5.0*Second), 2).plain    // t"0s"
+        gaugeLine(Tui.Countdown(161.0*Second), 5).plain   // "2m41s"
+        gaugeLine(Tui.Countdown(-5.0*Second), 2).plain    // "0s"
         ```
     refer ultimatum.timers
     refer ultimatum.Tui.Stopwatch
@@ -1519,11 +1519,11 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         ```scala
         import soundness.*
 
-        Tui.BorderStyle.light.topLeft     // t"┌"
-        Tui.BorderStyle.rounded.topLeft   // t"╭"
-        Tui.BorderStyle.heavy.horizontal  // t"━"
-        Tui.BorderStyle.double.vertical   // t"║"
-        Tui.BorderStyle.ascii.topLeft     // t"+"
+        Tui.BorderStyle.light.topLeft     // "┌"
+        Tui.BorderStyle.rounded.topLeft   // "╭"
+        Tui.BorderStyle.heavy.horizontal  // "━"
+        Tui.BorderStyle.double.vertical   // "║"
+        Tui.BorderStyle.ascii.topLeft     // "+"
         ```
     refer ultimatum.border
     entry .apply   a style looked up from a tessellate `LineCharset` and `BoxLine` weight
@@ -1559,7 +1559,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
           val extent = summon[Tui.Extent]
           extent.move(Prim, Prim)
-          extent.put(t"·"*extent.width)
+          extent.put("·"*extent.width)
         ```
     refer ultimatum.Tui.FlowExtent
     refer ultimatum.panel
@@ -1582,11 +1582,11 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
 
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
         val flow = Tui.FlowExtent(Board.Terminal(3, 2), Tui.Region(0, 0, 3, 2))
-        flow.put(t"abcdefghi")
-        flow.render   // t"def\nghi": the grid scrolled
+        flow.put("abcdefghi")
+        flow.render   // "def\nghi": the grid scrolled
 
         given (Stdio^{flow}) = flow
-        Out.print(t"hi")
+        Out.print("hi")
         ```
 
         The grid-backed members it shares with the roots — `width`, `height`, `move`, `put`
@@ -1629,7 +1629,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         class Clock extends Tui.Fixture:
           def render(canvas: Board^, focused: Boolean): Unit =
             canvas.move(Prim, Prim)
-            canvas.put(t"tick")
+            canvas.put("tick")
 
           def measure(width: Int): (Int, Int) = (4, 1)
           override def period: Optional[Int] = 1000
@@ -1676,11 +1676,11 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         ```scala
         import soundness.*
 
-        val field = Tui.EditorField(LineEditor(t"ab\ncd", mode = LineEditor.Mode.Multiline(_ => false)))
+        val field = Tui.EditorField(LineEditor("ab\ncd", mode = LineEditor.Mode.Multiline(_ => false)))
         field.handle(Keypress.Up)
         field.handle(Keypress.CharKey('X'))
-        field.value                             // t"abX\ncd"
-        Tui.EditorField(LineEditor(t"aaaaa")).measure(3)   // (0, 2)
+        field.value                             // "abX\ncd"
+        Tui.EditorField(LineEditor("aaaaa")).measure(3)   // (0, 2)
         ```
     refer ultimatum.editor
     entry #value   the editor's current text
@@ -1698,9 +1698,9 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         ```scala
         import soundness.*
 
-        val field = Tui.MenuField(SelectMenu(List(t"a", t"b", t"c"), t"a"))
+        val field = Tui.MenuField(SelectMenu(List("a", "b", "c"), "a"))
         field.handle(Keypress.Down)
-        field.value   // t"b"
+        field.value   // "b"
         ```
     refer ultimatum.menu
     entry #value   the currently selected item
@@ -1778,7 +1778,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
             Keypress.Escape )
 
         Tui.Form(root, Tui.Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
-        root.render   // t"hi        \n          \nyo        \n          "
+        root.render   // "hi        \n          \nyo        \n          "
         ```
 
         The pane tree is re-derived from its live containers on every frame, so panes
@@ -1873,7 +1873,7 @@ entry .TableFixture   a live escritoire table as a pane, laid out afresh at ever
       import textMetrics.uniformMetric
 
       case class Entry(name: Text, total: Int)
-      val entries = List(Entry(t"alpha", 1), Entry(t"beta", 22))
+      val entries = List(Entry("alpha", 1), Entry("beta", 22))
 
       val fixture = TableFixture:
         Scaffold[Entry, Teletype]
@@ -1912,7 +1912,7 @@ entry .tabular   a pane hosting a live table, from by-name `Tabulation[Teletype]
             import hyphenations.englishHyphenation
             import textMetrics.uniformMetric
             case class Entry(name: Text, total: Int)
-            val pane: Tui.Pane = tabular(List(Entry(t"alpha", 1), Entry(t"beta", 22)).tabulation[Teletype])
+            val pane: Tui.Pane = tabular(List(Entry("alpha", 1), Entry("beta", 22)).tabulation[Teletype])
             // ┏━━━━━━━┯━━━━━━━┓
             // ┃ Name  │ Total ┃
             // ┠───────┼───────┨
@@ -1926,7 +1926,7 @@ entry .tabular   a pane hosting a live table, from by-name `Tabulation[Teletype]
             import hyphenations.englishHyphenation
             import textMetrics.uniformMetric
             case class Entry(name: Text, total: Int)
-            val pane: Tui.Pane = tabular(List(Entry(t"alpha", 1), Entry(t"beta", 22)).tabulation[Teletype])
+            val pane: Tui.Pane = tabular(List(Entry("alpha", 1), Entry("beta", 22)).tabulation[Teletype])
             // ╭───────┬───────╮
             // │ Name  │ Total │
             // ├───────┼───────┤
@@ -1940,7 +1940,7 @@ entry .tabular   a pane hosting a live table, from by-name `Tabulation[Teletype]
             import hyphenations.englishHyphenation
             import textMetrics.uniformMetric
             case class Entry(name: Text, total: Int)
-            val pane: Tui.Pane = tabular(List(Entry(t"alpha", 1), Entry(t"beta", 22)).tabulation[Teletype])
+            val pane: Tui.Pane = tabular(List(Entry("alpha", 1), Entry("beta", 22)).tabulation[Teletype])
             //   Name    Total
             // ╶───────────────╴
             //   alpha       1
@@ -1976,11 +1976,11 @@ entry .Gaugeable   a design for drawing a status type as a terminal gauge: a bar
       import textMetrics.uniformMetric
       import palettes.emberGaugePalette
 
-      gaugeLine(Tui.Fraction(0.5), 10).plain                            // t"█████     "
+      gaugeLine(Tui.Fraction(0.5), 10).plain                            // "█████     "
 
       locally:
         import bars.arrowheadBar
-        gaugeLine(Tui.Fraction(0.5), 10).plain                          // t"[===>    ]"
+        gaugeLine(Tui.Fraction(0.5), 10).plain                          // "[===>    ]"
       ```
 
       Every design given takes a `Gauging` — the palette, glyph repertoire and text metric in
@@ -2011,8 +2011,8 @@ entry .Gaugeable   a design for drawing a status type as a terminal gauge: a bar
       import textMetrics.uniformMetric
       import palettes.emberGaugePalette
 
-      gaugeLine(Tui.Fraction.indeterminate, 10).plain                   // t"██░░░░░░░░", sweeping
-      gaugeLine(Tui.Fraction.indeterminate, 10, Tui.Tick.at(240, 80)).plain // t"░░░██░░░░░"
+      gaugeLine(Tui.Fraction.indeterminate, 10).plain                   // "██░░░░░░░░", sweeping
+      gaugeLine(Tui.Fraction.indeterminate, 10, Tui.Tick.at(240, 80)).plain // "░░░██░░░░░"
       ```
   entry .Glyphs   how adventurous a design may be with its characters: `Ascii`, `Unicode`, `Braille` or `Emoji`
     detail
@@ -2155,7 +2155,7 @@ entry .Gauging   the rendering context a design captures: its palette, glyph rep
 
       val context: Gauging = summon[Gauging]
       context.permits(Gaugeable.Glyphs.Unicode)   // false
-      context.cells(t"compiling")                 // 9
+      context.cells("compiling")                 // 9
       ```
 
       A design never writes an escape sequence directly: every color goes through `#tint`
@@ -2203,9 +2203,9 @@ entry .gauge   a pane hosting a live gauge, drawn by the design in scope for the
 
       val steps: Sequence[Tui.Step] =
         Sequence
-          ( Tui.Step(t"resolve", Tui.Standing.Succeeded),
-            Tui.Step(t"compile", Tui.Standing.Running),
-            Tui.Step(t"publish", Tui.Standing.Pending) )
+          ( Tui.Step("resolve", Tui.Standing.Succeeded),
+            Tui.Step("compile", Tui.Standing.Running),
+            Tui.Step("publish", Tui.Standing.Pending) )
 
       val checklist: Tui.Pane = gauge(Tui.Reading(steps))
       ```
@@ -2230,9 +2230,9 @@ entry .gaugeRows   one frame of a status as styled rows, at a width and tick
     import processions.checklistProcession
 
     val steps: Sequence[Tui.Step] =
-      Sequence(Tui.Step(t"resolve", Tui.Standing.Succeeded), Tui.Step(t"publish", Tui.Standing.Pending))
+      Sequence(Tui.Step("resolve", Tui.Standing.Succeeded), Tui.Step("publish", Tui.Standing.Pending))
 
-    gaugeRows(steps, 9).map(_.plain)   // List(t"✓ resolve", t"· publish")
+    gaugeRows(steps, 9).map(_.plain)   // List("✓ resolve", "· publish")
     ```
 
 entry .gaugeLine   one frame of a status as a single line, at a width and tick
@@ -2335,32 +2335,32 @@ entry .bars   eighteen determinate progress bars for `Fraction`, each a given to
             import textMetrics.uniformMetric
             import palettes.emberGaugePalette
 
-            gaugeLine(Tui.Fraction(0.55), 10).plain   // t"█████▌    "
+            gaugeLine(Tui.Fraction(0.55), 10).plain   // "█████▌    "
       alternative Block
         code
             locally:
               import bars.blockBar
-              gaugeLine(Tui.Fraction(0.55), 10).plain   // t"█████░░░░░"
+              gaugeLine(Tui.Fraction(0.55), 10).plain   // "█████░░░░░"
       alternative Arrowhead
         code
             locally:
               import bars.arrowheadBar
-              gaugeLine(Tui.Fraction(0.55), 10).plain   // t"[====>   ]"
+              gaugeLine(Tui.Fraction(0.55), 10).plain   // "[====>   ]"
       alternative Segmented
         code
             locally:
               import bars.segmentedBar
-              gaugeLine(Tui.Fraction(0.55), 10).plain   // t"▰▰▰▰▰▱▱▱▱▱"
+              gaugeLine(Tui.Fraction(0.55), 10).plain   // "▰▰▰▰▰▱▱▱▱▱"
       alternative Marker
         code
             locally:
               import bars.markerBar
-              gaugeLine(Tui.Fraction(0.55), 10).plain   // t"────◆─────"
+              gaugeLine(Tui.Fraction(0.55), 10).plain   // "────◆─────"
       alternative Percentage
         code
             locally:
               import bars.percentageBar
-              gaugeLine(Tui.Fraction(0.55), 10).plain   // t"       55%", seven spaces
+              gaugeLine(Tui.Fraction(0.55), 10).plain   // "       55%", seven spaces
       ##
       ```
 
@@ -2442,32 +2442,32 @@ entry .spinners   some forty indeterminate activity indicators for `Fraction`, e
             import palettes.emberGaugePalette
             import spinners.brailleDotsSpinner
 
-            gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(0, 80)).plain     // t"⠋"
-            gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(80, 80)).plain    // t"⠙"
-            gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(160, 80)).plain   // t"⠹"
+            gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(0, 80)).plain     // "⠋"
+            gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(80, 80)).plain    // "⠙"
+            gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(160, 80)).plain   // "⠹"
       frame
         label A six-cell marquee at its full width
         code
             locally:
               import spinners.bouncingBarSpinner
-              gaugeLine(Tui.Fraction.indeterminate, 6, Tui.Tick.at(80, 80)).plain   // t"[=   ]"
+              gaugeLine(Tui.Fraction.indeterminate, 6, Tui.Tick.at(80, 80)).plain   // "[=   ]"
       frame
         label The same marquee in a one-cell column falls back to the line spinner
         code
             locally:
               import spinners.bouncingBarSpinner
-              gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(80, 80)).plain   // t"\\"
+              gaugeLine(Tui.Fraction.indeterminate, 1, Tui.Tick.at(80, 80)).plain   // "\\"
       frame
         label Moon phases where emoji are permitted, and circles where they are not
         code
             locally:
               import spinners.moonPhaseSpinner
               import gaugeGlyphs.emojiGlyphs
-              gaugeLine(Tui.Fraction.indeterminate, 2, Tui.Tick.zero).plain   // t"🌑"
+              gaugeLine(Tui.Fraction.indeterminate, 2, Tui.Tick.zero).plain   // "🌑"
 
             locally:
               import spinners.moonPhaseSpinner
-              gaugeLine(Tui.Fraction.indeterminate, 2, Tui.Tick.zero).plain   // t"◌ "
+              gaugeLine(Tui.Fraction.indeterminate, 2, Tui.Tick.zero).plain   // "◌ "
       ##
       ```
 
@@ -2581,7 +2581,7 @@ entry .sparklines   four designs for a `Sequence[Double]`, each a given to impor
       import palettes.emberGaugePalette
       import sparklines.blockSparkline
 
-      gaugeLine(Sequence(1.0, 3.0, 2.0, 5.0, 4.0), 5).plain   // t"▁▅▃█▇"
+      gaugeLine(Sequence(1.0, 3.0, 2.0, 5.0, 4.0), 5).plain   // "▁▅▃█▇"
       ```
   refer ultimatum.Tui.Sparkline
   entry .blockSparkline   eight levels in one row, `▁▂▃▄▅▆▇█`
@@ -2606,7 +2606,7 @@ entry .counters   figures rather than pictures: five counters for a `Reckoning` 
       import counters.paddedCounter
       import counters.transferCounter
 
-      gaugeLine(Tui.Reckoning(7, 120), 7).plain   // t"  7/120"
+      gaugeLine(Tui.Reckoning(7, 120), 7).plain   // "  7/120"
       gaugeLine(Tui.Transfer(14.2*Mebi(Byte), 512.0*Mebi(Byte), 4.6*Second), 44)
       ```
 
@@ -2645,8 +2645,8 @@ entry .standings   five one-cell (or one-word) markers for a `Standing`, each a 
       import palettes.emberGaugePalette
       import standings.heavyStanding
 
-      gaugeLine(Tui.Standing.Succeeded, 1).plain   // t"✔"
-      gaugeLine(Tui.Standing.Warned, 1).plain      // t"⚠"
+      gaugeLine(Tui.Standing.Succeeded, 1).plain   // "✔"
+      gaugeLine(Tui.Standing.Warned, 1).plain      // "⚠"
       ```
   refer ultimatum.Tui.Standing
   entry .tickStanding   `✓ ✗ ! ‑ ⠋ ·` for succeeded, failed, warned, skipped, running and pending: the default
@@ -2674,31 +2674,31 @@ entry .processions   five designs for a run of steps, a `Sequence[Step]`, each a
 
             val steps: Sequence[Tui.Step] =
               Sequence
-                ( Tui.Step(t"resolve", Tui.Standing.Succeeded),
-                  Tui.Step(t"compile", Tui.Standing.Running),
-                  Tui.Step(t"publish", Tui.Standing.Pending) )
+                ( Tui.Step("resolve", Tui.Standing.Succeeded),
+                  Tui.Step("compile", Tui.Standing.Running),
+                  Tui.Step("publish", Tui.Standing.Pending) )
 
             locally:
               import processions.checklistProcession
-              gaugeRows(steps, 9).map(_.plain)   // List(t"✓ resolve", t"⠋ compile", t"· publish")
+              gaugeRows(steps, 9).map(_.plain)   // List("✓ resolve", "⠋ compile", "· publish")
       frame
         label A numbered position: the running step's name and how many have started
         code
             locally:
               import processions.numberedProcession
-              gaugeLine(steps, 14).plain   // t"[2/3] compile "
+              gaugeLine(steps, 14).plain   // "[2/3] compile "
       frame
         label Beads: one per step, joined by a rule
         code
             locally:
               import processions.beadProcession
-              gaugeLine(steps, 5).plain   // t"●━◐━○"
+              gaugeLine(steps, 5).plain   // "●━◐━○"
       frame
         label A breadcrumb: every step's name on one row
         code
             locally:
               import processions.breadcrumbProcession
-              gaugeLine(steps, 29).plain   // t"resolve › compile › publish  "
+              gaugeLine(steps, 29).plain   // "resolve › compile › publish  "
       ##
       ```
   refer ultimatum.Tui.Checklist
@@ -2783,8 +2783,8 @@ entry .timers   durations written out: two designs for elapsed time and three fo
       import timers.digitalElapsed
       import timers.urgentCountdown
 
-      gaugeLine(61.0*Second, 5).plain              // t"01:01"
-      gaugeLine(Tui.Countdown(45.0*Second), 3).plain   // t"45s", reddening
+      gaugeLine(61.0*Second, 5).plain              // "01:01"
+      gaugeLine(Tui.Countdown(45.0*Second), 3).plain   // "45s", reddening
       ```
   refer ultimatum.Tui.Stopwatch
   refer ultimatum.Tui.Countdown
@@ -2810,7 +2810,7 @@ entry .captions   where a label sits relative to the gauge it labels, each a giv
       import bars.blockBar
       import captions.leadingCaption
 
-      gaugeLine(Tui.Captioned(Tui.Fraction(0.5), t"go"), 8).plain   // t"go ██░░░"
+      gaugeLine(Tui.Captioned(Tui.Fraction(0.5), "go"), 8).plain   // "go ██░░░"
       ```
   refer ultimatum.Tui.CaptionLayout
   refer ultimatum.Tui.Captioned
@@ -2836,14 +2836,14 @@ entry .gaugeGlyphs   which characters the designs may use, each a given to impor
             import palettes.emberGaugePalette
             import spinners.brailleDotsSpinner
 
-            gaugeLine(Tui.Fraction.indeterminate, 1).plain   // t"⠋"
-            gaugeLine(Tui.Standing.Succeeded, 1).plain       // t"✓"
+            gaugeLine(Tui.Fraction.indeterminate, 1).plain   // "⠋"
+            gaugeLine(Tui.Standing.Succeeded, 1).plain       // "✓"
       alternative ASCII
         code
             locally:
               import gaugeGlyphs.asciiGlyphs
-              gaugeLine(Tui.Fraction.indeterminate, 1).plain   // t"-"
-              gaugeLine(Tui.Standing.Succeeded, 1).plain       // t"+"
+              gaugeLine(Tui.Fraction.indeterminate, 1).plain   // "-"
+              gaugeLine(Tui.Standing.Succeeded, 1).plain       // "+"
       ##
       ```
   refer ultimatum.Gaugeable

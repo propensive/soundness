@@ -42,7 +42,7 @@ both taking a `Message`:
 ```scala
 suite(m"Measuring"):
   test(m"an empty text has no characters"):
-    t"".length
+    "".length
   . assert(_ == 0)
 ```
 

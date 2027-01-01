@@ -41,8 +41,7 @@ import vacuous.*
 
 // The opaque status types, and their companions.
 // They are declared *inside* an object rather than at the top level of the package, which is the
-// convention throughout Soundness (`anticipation.internal.Text`, `denominative.internal.Ordinal`,
-// …). A top-level opaque type is lifted into a synthesized `Xyz$package` wrapper — the compiler
+// convention throughout Soundness (`denominative.internal.Ordinal`, …). A top-level opaque type is lifted into a synthesized `Xyz$package` wrapper — the compiler
 // warns that this "can lead to undefined behaviour" — and in practice its abstraction leaks: a type
 // variable inferred from it widens to the underlying representation, so `Reading(Fraction(0.5))`
 // would infer `Reading[Double]` and no design could be found for it.

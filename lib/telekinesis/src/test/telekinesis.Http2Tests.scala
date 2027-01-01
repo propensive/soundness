@@ -41,56 +41,56 @@ import Http2.{Client, Connection, ErrorCode, Frame, Setting, SettingId}
 object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses soundness.threads:
   def run(): Unit =
     def bytes(hex: Text): Data =
-      Array.from(hex.s.grouped(2).map(Integer.parseInt(_, 16).toByte))
+      Array.from(hex.stdlib.grouped(2).map(Integer.parseInt(_, 16).toByte))
 
     def hex(data: Data): Text =
-      data.to[List].map(b => String.format("%02x", java.lang.Integer.valueOf(b & 0xff)).nn.tt).join
+      data.to[List].map(b => String.format("%02x", java.lang.Integer.valueOf(b & 0xff)).nn).join
 
-    def ascii(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("US-ASCII").nn)
+    def ascii(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, "US-ASCII"))
 
     suite(m"Huffman (RFC 7541 Appendix C)"):
       // C.4.1: "www.example.com" → Huffman
       test(m"encode www.example.com"):
-        hex(Hpack.Huffman.encode(ascii(t"www.example.com")))
-      . assert(_ == t"f1e3c2e5f23a6ba0ab90f4ff")
+        hex(Hpack.Huffman.encode(ascii("www.example.com")))
+      . assert(_ == "f1e3c2e5f23a6ba0ab90f4ff")
 
       test(m"decode www.example.com"):
-        Hpack.Huffman.decode(bytes(t"f1e3c2e5f23a6ba0ab90f4ff")).to[List]
-      . assert(_ == ascii(t"www.example.com").to[List])
+        Hpack.Huffman.decode(bytes("f1e3c2e5f23a6ba0ab90f4ff")).to[List]
+      . assert(_ == ascii("www.example.com").to[List])
 
       // C.4.2: "no-cache"
       test(m"encode no-cache"):
-        hex(Hpack.Huffman.encode(ascii(t"no-cache")))
-      . assert(_ == t"a8eb10649cbf")
+        hex(Hpack.Huffman.encode(ascii("no-cache")))
+      . assert(_ == "a8eb10649cbf")
 
       test(m"decode no-cache"):
-        Hpack.Huffman.decode(bytes(t"a8eb10649cbf")).to[List]
-      . assert(_ == ascii(t"no-cache").to[List])
+        Hpack.Huffman.decode(bytes("a8eb10649cbf")).to[List]
+      . assert(_ == ascii("no-cache").to[List])
 
       // C.4.3: "custom-key" and "custom-value"
       test(m"encode custom-key"):
-        hex(Hpack.Huffman.encode(ascii(t"custom-key")))
-      . assert(_ == t"25a849e95ba97d7f")
+        hex(Hpack.Huffman.encode(ascii("custom-key")))
+      . assert(_ == "25a849e95ba97d7f")
 
       test(m"encode custom-value"):
-        hex(Hpack.Huffman.encode(ascii(t"custom-value")))
-      . assert(_ == t"25a849e95bb8e8b4bf")
+        hex(Hpack.Huffman.encode(ascii("custom-value")))
+      . assert(_ == "25a849e95bb8e8b4bf")
 
       // C.6.1: "302" status, "private", a date, and a URL — exercises digits + EOS pad
       test(m"encode 302"):
-        hex(Hpack.Huffman.encode(ascii(t"302")))
-      . assert(_ == t"6402")
+        hex(Hpack.Huffman.encode(ascii("302")))
+      . assert(_ == "6402")
 
       test(m"encode private"):
-        hex(Hpack.Huffman.encode(ascii(t"private")))
-      . assert(_ == t"aec3771a4b")
+        hex(Hpack.Huffman.encode(ascii("private")))
+      . assert(_ == "aec3771a4b")
 
       test(m"decode private"):
-        Hpack.Huffman.decode(bytes(t"aec3771a4b")).to[List]
-      . assert(_ == ascii(t"private").to[List])
+        Hpack.Huffman.decode(bytes("aec3771a4b")).to[List]
+      . assert(_ == ascii("private").to[List])
 
       test(m"round-trip a long date string"):
-        val date = ascii(t"Mon, 21 Oct 2013 20:13:21 GMT")
+        val date = ascii("Mon, 21 Oct 2013 20:13:21 GMT")
         Hpack.Huffman.decode(Hpack.Huffman.encode(date)).to[List] == date.to[List]
       . assert(_ == true)
 
@@ -105,51 +105,51 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
       // Decoded in sequence here rather than inside the tests: the codec is an exclusive
       // capability, which a test's closure could only hold read-only.
       val hpack: Hpack^ = Hpack()
-      val first = hpack.decode(bytes(t"828684410f7777772e6578616d706c652e636f6d")).map(e => (e.name, e.value))
-      val second = hpack.decode(bytes(t"828684be58086e6f2d6361636865")).map(e => (e.name, e.value))
+      val first = hpack.decode(bytes("828684410f7777772e6578616d706c652e636f6d")).map(e => (e.name, e.value))
+      val second = hpack.decode(bytes("828684be58086e6f2d6361636865")).map(e => (e.name, e.value))
 
       val third =
-        hpack.decode(bytes(t"828785bf400a637573746f6d2d6b65790c637573746f6d2d76616c7565"))
+        hpack.decode(bytes("828785bf400a637573746f6d2d6b65790c637573746f6d2d76616c7565"))
         . map(e => (e.name, e.value))
 
       test(m"C.3.1 first request"):
         first
-      . assert(_ == List((t":method", t"GET"), (t":scheme", t"http"), (t":path", t"/"),
-          (t":authority", t"www.example.com")))
+      . assert(_ == List((":method", "GET"), (":scheme", "http"), (":path", "/"),
+          (":authority", "www.example.com")))
 
       test(m"C.3.2 second request (uses dynamic table + new header)"):
         second
-      . assert(_ == List((t":method", t"GET"), (t":scheme", t"http"), (t":path", t"/"),
-          (t":authority", t"www.example.com"), (t"cache-control", t"no-cache")))
+      . assert(_ == List((":method", "GET"), (":scheme", "http"), (":path", "/"),
+          (":authority", "www.example.com"), ("cache-control", "no-cache")))
 
       test(m"C.3.3 third request (custom header)"):
         third
-      . assert(_ == List((t":method", t"GET"), (t":scheme", t"https"), (t":path", t"/index.html"),
-          (t":authority", t"www.example.com"), (t"custom-key", t"custom-value")))
+      . assert(_ == List((":method", "GET"), (":scheme", "https"), (":path", "/index.html"),
+          (":authority", "www.example.com"), ("custom-key", "custom-value")))
 
     suite(m"HPACK decode (RFC 7541 Appendix C.4 — with Huffman)"):
       val hpack: Hpack^ = Hpack()
-      val first = hpack.decode(bytes(t"828684418cf1e3c2e5f23a6ba0ab90f4ff")).map(e => (e.name, e.value))
-      val second = hpack.decode(bytes(t"828684be5886a8eb10649cbf")).map(e => (e.name, e.value))
+      val first = hpack.decode(bytes("828684418cf1e3c2e5f23a6ba0ab90f4ff")).map(e => (e.name, e.value))
+      val second = hpack.decode(bytes("828684be5886a8eb10649cbf")).map(e => (e.name, e.value))
 
       test(m"C.4.1 first request, Huffman-coded authority"):
         first
-      . assert(_ == List((t":method", t"GET"), (t":scheme", t"http"), (t":path", t"/"),
-          (t":authority", t"www.example.com")))
+      . assert(_ == List((":method", "GET"), (":scheme", "http"), (":path", "/"),
+          (":authority", "www.example.com")))
 
       test(m"C.4.2 second request, Huffman-coded no-cache"):
         second
-      . assert(_ == List((t":method", t"GET"), (t":scheme", t"http"), (t":path", t"/"),
-          (t":authority", t"www.example.com"), (t"cache-control", t"no-cache")))
+      . assert(_ == List((":method", "GET"), (":scheme", "http"), (":path", "/"),
+          (":authority", "www.example.com"), ("cache-control", "no-cache")))
 
     suite(m"HPACK encode → decode round-trip"):
       val headers = List(
-        Hpack.Entry(t":method", t"POST"),
-        Hpack.Entry(t":scheme", t"http"),
-        Hpack.Entry(t":path", t"/verona/capulet"),
-        Hpack.Entry(t":authority", t"unix"),
-        Hpack.Entry(t"content-type", t"application/grpc"),
-        Hpack.Entry(t"te", t"trailers"))
+        Hpack.Entry(":method", "POST"),
+        Hpack.Entry(":scheme", "http"),
+        Hpack.Entry(":path", "/verona/capulet"),
+        Hpack.Entry(":authority", "unix"),
+        Hpack.Entry("content-type", "application/grpc"),
+        Hpack.Entry("te", "trailers"))
 
       test(m"a request's pseudo-headers + headers survive a round-trip"):
         val encoded = Hpack().encode(headers)
@@ -159,23 +159,23 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
     suite(m"Frame codec — golden bytes"):
       test(m"SETTINGS ack serialises to the canonical empty-ack frame"):
         hex(Frame.Settings(Nil, ack = true).serialize)
-      . assert(_ == t"000000040100000000")
+      . assert(_ == "000000040100000000")
 
       test(m"empty SETTINGS (non-ack) is a zero-length frame"):
         hex(Frame.Settings(Nil, ack = false).serialize)
-      . assert(_ == t"000000040000000000")
+      . assert(_ == "000000040000000000")
 
       test(m"WINDOW_UPDATE on stream 1 with increment 65535"):
         hex(Frame.WindowUpdate(1, 65535).serialize)
-      . assert(_ == t"0000040800000000010000ffff")
+      . assert(_ == "0000040800000000010000ffff")
 
       test(m"a DATA frame's 9-byte header carries length, type, flags and stream"):
-        hex(Frame.Data(3, ascii(t"hi"), endStream = true).serialize)
-      . assert(_ == t"00000200010000000368 69".sub(t" ", t""))
+        hex(Frame.Data(3, ascii("hi"), endStream = true).serialize)
+      . assert(_ == "00000200010000000368 69".sub(" ", ""))
 
       test(m"PING ack echoes its 8 opaque bytes"):
-        hex(Frame.Ping(bytes(t"0102030405060708"), ack = true).serialize)
-      . assert(_ == t"000008060100000000 0102030405060708".sub(t" ", t""))
+        hex(Frame.Ping(bytes("0102030405060708"), ack = true).serialize)
+      . assert(_ == "000008060100000000 0102030405060708".sub(" ", ""))
 
     suite(m"Frame codec — round-trips"):
       def roundTrip(frame: Frame): Frame raises Http2.Error =
@@ -188,20 +188,20 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
       . assert(_ == true)
 
       test(m"DATA round-trips with payload and END_STREAM"):
-        roundTrip(Frame.Data(7, ascii(t"hello"), endStream = true)) match
-          case Frame.Data(id, p, end) => (id, p.to[List], end) == (7, ascii(t"hello").to[List], true)
+        roundTrip(Frame.Data(7, ascii("hello"), endStream = true)) match
+          case Frame.Data(id, p, end) => (id, p.to[List], end) == (7, ascii("hello").to[List], true)
           case _                      => false
       . assert(_ == true)
 
       test(m"HEADERS round-trips its block + flags"):
-        roundTrip(Frame.Headers(1, ascii(t"block"), endStream = false, endHeaders = true)) match
+        roundTrip(Frame.Headers(1, ascii("block"), endStream = false, endHeaders = true)) match
           case Frame.Headers(id, b, es, eh) => (id, b.to[List], es, eh)
-              == (1, ascii(t"block").to[List], false, true)
+              == (1, ascii("block").to[List], false, true)
           case _                            => false
       . assert(_ == true)
 
       test(m"GOAWAY round-trips last-stream-id and error code"):
-        roundTrip(Frame.GoAway(5, ErrorCode.ProtocolError.code, ascii(t""))) match
+        roundTrip(Frame.GoAway(5, ErrorCode.ProtocolError.code, ascii(""))) match
           case Frame.GoAway(last, code, _) => (last, code) == (5, 0x1L)
           case _                           => false
       . assert(_ == true)
@@ -212,9 +212,9 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
 
       test(m"a padded DATA frame decodes to its unpadded payload"):
         // length=5: padLength byte (0x02) + "hi" + 2 pad bytes; PADDED flag = 0x08
-        val padded = bytes(t"0000050008000000030268690000")
+        val padded = bytes("0000050008000000030268690000")
         Frame.decode(padded, 0)(0) match
-          case Frame.Data(_, p, _) => p.to[List] == ascii(t"hi").to[List]
+          case Frame.Data(_, p, _) => p.to[List] == ascii("hi").to[List]
           case _                   => false
       . assert(_ == true)
 
@@ -262,12 +262,12 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
                 serverSide.send(zephyrine.Stream(Frame.Settings(Nil, ack = true).serialize))
 
               case Frame.Headers(id, _, _, _) =>
-                val respHeaders = hpack.encode(List(Hpack.Entry(t":status", t"200"),
-                    Hpack.Entry(t"content-type", t"application/grpc")))
+                val respHeaders = hpack.encode(List(Hpack.Entry(":status", "200"),
+                    Hpack.Entry("content-type", "application/grpc")))
 
-                val trailers = hpack.encode(List(Hpack.Entry(t"grpc-status", t"0")))
+                val trailers = hpack.encode(List(Hpack.Entry("grpc-status", "0")))
                 serverSide.send(zephyrine.Stream(Frame.Headers(id, respHeaders, false, true).serialize))
-                serverSide.send(zephyrine.Stream(Frame.Data(id, ascii(t"pong"), false).serialize))
+                serverSide.send(zephyrine.Stream(Frame.Data(id, ascii("pong"), false).serialize))
                 serverSide.send(zephyrine.Stream(Frame.Headers(id, trailers, true, true).serialize))
 
               case _ => ()
@@ -279,19 +279,19 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
           val connection = Http2.Connection(clientSide)
           connection.start()
 
-          val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]),
-              t"/echo.Service/Call", Nil,
+          val request = Http.Request(Http.Post, 2.0, unsafely("unix".as[Host]),
+              "/echo.Service/Call", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                  Stream(ascii(t"ping")))
+                  Stream(ascii("ping")))
 
-          val (stream, response) = connection.fetch(request, t"http", t"unix")
-          val bodyText = ascii(t"pong").to[List] == response.body.stream.memoize.to[List]
+          val (stream, response) = connection.fetch(request, "http", "unix")
+          val bodyText = ascii("pong").to[List] == response.body.stream.memoize.to[List]
           val statusCode = response.status.code
-          val grpcStatus = stream.trailers.await().seek(_.name == t"grpc-status").let(_.value)
+          val grpcStatus = stream.trailers.await().seek(_.name == "grpc-status").let(_.value)
           server.cancel()
-          (statusCode, bodyText, grpcStatus.or(t"?"))
-      . check(_ == (200, true, t"0"))
+          (statusCode, bodyText, grpcStatus.or("?"))
+      . check(_ == (200, true, "0"))
 
       test(m"the Http.Client given resolves and drives a request over h2c"):
         supervise:
@@ -306,16 +306,16 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
           // against the loopback without a socket.
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
           // Summon the HTTP/2 client given exactly as telekinesis's fetch machinery
           // would, and invoke its `request` — verifying it captures the ambient
           // Monitor/Probate and produces a telekinesis `Http.Response`.
           val client = summon[Http.Client onto Http2.Endpoint[Loopback]]
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"unix")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "unix")
 
-          val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]),
-              t"/echo.Service/Call", Nil,
+          val request = Http.Request(Http.Get, 2.0, unsafely("unix".as[Host]),
+              "/echo.Service/Call", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Iterator.empty[Data].stream)
@@ -360,12 +360,12 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
           client.start()
           serverStarted.await()
 
-          val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/hello", Nil,
+          val request = Http.Request(Http.Get, 2.0, unsafely("unix".as[Host]), "/hello", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
-          val (_, response) = client.fetch(request, t"http", t"unix")
+          val (_, response) = client.fetch(request, "http", "unix")
           val body = response.body.stream.memoize.utf8
           client.close()
           // Stop the server's reader/writer and the serve loop (via
@@ -373,7 +373,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
           server.close()
           body
 
-      . check(_ == t"echo:GET:/hello")
+      . check(_ == "echo:GET:/hello")
 
       test(m"the server role emits response trailers the client reads"):
         supervise:
@@ -390,29 +390,29 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
                   stream.headers.await()
                   // HEADERS + DATA left open, then a trailing HEADERS block
                   // (gRPC status) closes the stream.
-                  val head = List(Hpack.Entry(t":status", t"200"))
+                  val head = List(Hpack.Entry(":status", "200"))
                   server0.sendHeaders(stream.id, head, endStream = false)
-                  server0.sendData(stream.id, ascii(t"body"), endStream = false)
-                  server0.sendTrailers(stream.id, List(Hpack.Entry(t"grpc-status", t"0")))
+                  server0.sendData(stream.id, ascii("body"), endStream = false)
+                  server0.sendTrailers(stream.id, List(Hpack.Entry("grpc-status", "0")))
 
           val client = Http2.Connection(clientSide)
           val serverStarted = async(server.start())
           client.start()
           serverStarted.await()
 
-          val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]), t"/call", Nil,
+          val request = Http.Request(Http.Post, 2.0, unsafely("unix".as[Host]), "/call", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                  Stream(ascii(t"ping")))
+                  Stream(ascii("ping")))
 
-          val (stream, response) = client.fetch(request, t"http", t"unix")
+          val (stream, response) = client.fetch(request, "http", "unix")
           val body = response.body.stream.memoize.utf8
-          val grpcStatus = stream.trailers.await().seek(_.name == t"grpc-status").let(_.value)
+          val grpcStatus = stream.trailers.await().seek(_.name == "grpc-status").let(_.value)
           client.close()
           server.close()
-          (body, grpcStatus.or(t"?"))
+          (body, grpcStatus.or("?"))
 
-      . check(_ == (t"body", t"0"))
+      . check(_ == ("body", "0"))
 
       test(m"a flow window drains in bounded chunks and blocks until replenished"):
         supervise:
@@ -468,7 +468,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
               server0.accepted.stream.records.each: stream =>
                 unsafely:
                   stream.headers.await()
-                  server0.sendHeaders(stream.id, List(Hpack.Entry(t":status", t"200")), false)
+                  server0.sendHeaders(stream.id, List(Hpack.Entry(":status", "200")), false)
                   server0.sendData(stream.id, body, endStream = true)
 
           val client = Http2.Connection(clientSide)
@@ -476,12 +476,12 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
           client.start()
           serverStarted.await()
 
-          val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/big", Nil,
+          val request = Http.Request(Http.Get, 2.0, unsafely("unix".as[Host]), "/big", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
-          val (_, response) = client.fetch(request, t"http", t"unix")
+          val (_, response) = client.fetch(request, "http", "unix")
           val received = response.body.stream.memoize
           client.close()
           server.close()
@@ -508,7 +508,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
               server0.accepted.stream.records.each: stream =>
                 unsafely:
                   stream.headers.await()
-                  server0.sendHeaders(stream.id, List(Hpack.Entry(t":status", t"200")), false)
+                  server0.sendHeaders(stream.id, List(Hpack.Entry(":status", "200")), false)
                   var index = 0
 
                   while index < 20 do
@@ -522,12 +522,12 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
           client.start()
           serverStarted.await()
 
-          val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/slow", Nil,
+          val request = Http.Request(Http.Get, 2.0, unsafely("unix".as[Host]), "/slow", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
-          val (_, response) = client.fetch(request, t"http", t"unix")
+          val (_, response) = client.fetch(request, "http", "unix")
 
           // Bounded poll until the sender goes quiet: a too-early sample can
           // only under-read, and a correct implementation freezes at four.
@@ -596,7 +596,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
 
           val payload: Data = Array.tabulate(20000)(i => (i%256).toByte)
 
-          val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]), t"/upload",
+          val request = Http.Request(Http.Post, 2.0, unsafely("unix".as[Host]), "/upload",
               Nil,
                 new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
@@ -604,7 +604,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
 
           val fetched =
             async:
-              val (_, response) = client.fetch(request, t"http", t"unix")
+              val (_, response) = client.fetch(request, "http", "unix")
               response.status.code
 
           // Wait for the first DATA to land, then poll until the wire goes
@@ -637,7 +637,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
             drained += 1
 
           val hpack = Hpack()
-          val respHeaders = hpack.encode(List(Hpack.Entry(t":status", t"200")))
+          val respHeaders = hpack.encode(List(Hpack.Entry(":status", "200")))
 
           serverSide.send:
             zephyrine.Stream(Frame.Headers(streamId.get, respHeaders, true, true).serialize)
@@ -657,23 +657,23 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests") uses sound
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
-          given (Loopback is Showable) = _ => t"loopback"
+          given (Loopback is Showable) = _ => "loopback"
 
-          val endpoint = Http2.Endpoint(Loopback(clientSide), t"loopback")
+          val endpoint = Http2.Endpoint(Loopback(clientSide), "loopback")
 
           // Both fetches multiplex on the single connection the session lends;
           // the connection is torn down when the scope ends.
           endpoint.session: connection ?=>
-            val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]),
-                t"/echo.Service/Call", Nil,
+            val request = Http.Request(Http.Post, 2.0, unsafely("unix".as[Host]),
+                "/echo.Service/Call", Nil,
                 new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                    Stream(ascii(t"ping")))
+                    Stream(ascii("ping")))
 
-            val (_, first) = connection.fetch(request, t"http", t"loopback")
-            val (_, second) = connection.fetch(request, t"http", t"loopback")
+            val (_, first) = connection.fetch(request, "http", "loopback")
+            val (_, second) = connection.fetch(request, "http", "loopback")
 
             List(first, second).count: response =>
-              ascii(t"pong").to[List] == response.body.stream.memoize.to[List]
+              ascii("pong").to[List] == response.body.stream.memoize.to[List]
 
       . check(_ == 2)

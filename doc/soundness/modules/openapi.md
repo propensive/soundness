@@ -112,8 +112,8 @@ typecheck
 ##
 val one: Pet = api.pets(42).get.call[Pet]()
 val some: List[Pet] = api.pets.get(limit = 10).call[List[Pet]]()
-val created: Pet = api.pets.post(NewPet(t"Crab")).call[Pet]()
-val deleted: Unit = api.sessions(t"abc").delete.call()
+val created: Pet = api.pets.post(NewPet("Crab")).call[Pet]()
+val deleted: Unit = api.sessions("abc").delete.call()
 ```
 
 The first is `GET /pets/42`, decoded according to the schema. The third sends a typed request
@@ -135,18 +135,18 @@ operation which requires credentials which nobody has provided does not compile,
 names the givens which would satisfy each alternative:
 
 ```scala
-val issuer = Issuer(url"https://issuer.example/token", t"client-1", t"s3cret")
+val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
 
-given apiKey: ("api_key" is Credential to Text) = Credential(t"…")
+given apiKey: ("api_key" is Credential to Text) = Credential("…")
 given oauth: ("petstore_auth" is Credential to Authorization) =
-  Credential(issuer.clientCredentials(t"read:pets", t"write:pets"))
+  Credential(issuer.clientCredentials("read:pets", "write:pets"))
 ```
 
 ```scala fuel
 typecheck
 ##
 petstore.pet(42L).get.call()
-petstore.pet(42L).delete(api_key = t"…")
+petstore.pet(42L).delete(api_key = "…")
 ```
 
 The first call sends `api_key` as the specification dictates. In the second, `api_key` is a
@@ -203,13 +203,13 @@ typecheck
 ##
 petstore.pet(42L).get.attempt[Pet]() match
   case Attempt.Success(pet)                        => pet.name
-  case Attempt.Failure(Api.NotFound(()))           => t"no such pet"
-  case Attempt.Failure(Api.BadRequest(()))         => t"bad id"
+  case Attempt.Failure(Api.NotFound(()))           => "no such pet"
+  case Attempt.Failure(Api.BadRequest(()))         => "bad id"
 
-given basic: ("basicAuth" is Credential to Auth) = Credential(Auth.Basic(t"user", t"pass"))
+given basic: ("basicAuth" is Credential to Auth) = Credential(Auth.Basic("user", "pass"))
 val stripe = Api(cp"/openapi/stripe/spec3.json")
 
-stripe.v1.customers(t"cus_1").get.attempt[Json]() match
+stripe.v1.customers("cus_1").get.attempt[Json]() match
   case Attempt.Success(customer)                       => customer
   case Attempt.Failure(Api.OtherError(status, problem)) => problem.error.message
 ```
@@ -238,10 +238,10 @@ typecheck
 import construables.pngConstruable
 
 given museumAuth: ("MuseumPlaceholderAuth" is Credential to Auth) =
-  Credential(Auth.Basic(t"curator", t"…"))
+  Credential(Auth.Basic("curator", "…"))
 
 val museum = Api(cp"/openapi/redocly/museum.yaml")
-val ticket: Raster in Png = museum.tickets(t"a1").qr.get.call()
+val ticket: Raster in Png = museum.tickets("a1").qr.get.call()
 val inventory: Json = petstore.store.inventory.get.call()
 ```
 
@@ -307,7 +307,7 @@ typecheck
 val found = petstore.pet(42L).get.record()
 val name: Text = found.name
 val photos: List[Text] = found.photoUrls
-val sold = petstore.pet.findByStatus.get(status = t"sold").record().map(_.name)
+val sold = petstore.pet.findByStatus.get(status = "sold").record().map(_.name)
 ```
 
 `tuple()` reads the same schema as a named tuple, eagerly. Both need a JSON response whose

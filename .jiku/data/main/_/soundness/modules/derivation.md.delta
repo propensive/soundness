@@ -1,0 +1,82 @@
+jiku 2 release
+
+@ 0 1 0 1445d07492b5a8681287c34d7a3f28ca
++       . join(t"${typeName[derivation]}(", ", ", ")")
+
+@ 0 1 0 1bab9f09487bda041dccb37986adab09
++ val presented: Text = Person("Hamlet", 30).present
+
+@ 0 1 0 127856b3d19da304139640d2e58b38eb
++ Here `presented` is `"Person(name=Hamlet, age=30)"`. Nested structures derive recursively. A
+
+@ 0 1 0 16db5637ebf23141115fd059432a8e86
++ `Labels.derived[Person].labels` is `List("name", "age")`, and `Labels.derived[Empty].labels`
+
+@ 0 1 0 124c597ee9dbcf2917d60aab8c8896d4
++   given Parsing[Int] = _.toInt
+
+@ 0 1 0 13efe12eb3006853194e86f611fd98c9
++       val columns = text.cut(",")
+
+@ 0 1 0 059e4f9eb36325ef0485ed1e0cc0b975
++         [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(""))
+
+@ 0 1 0 19de638f40ca6efa01218be3aa34d0ce
++ Parsing.derived[Person].parse("Hamlet,30")
+
+@ 0 1 0 1235d1cd1ff6140f015c3d061ce79086
++ `Parsing.derived[Person].parse("Hamlet,30")` is `Person("Hamlet", 30)`. `Parsing` is a
+
+@ 0 1 0 1cb9b02c60d7140d001d87f9a624bc63
++ `"Hamlet,30".read[Person]` does not compile. Its instances are reached through `derived`.
+
+@ 0 1 0 1d6e03ed1cc391b1060bc9d2d7e186ae
++       text.cut(":") match
+
+@ 0 1 0 0159bc42ad913a540af8899dd8402431
++ Equivalence.derived[Person].equal(Person("Hamlet", 30), Person("HAMLET", 30))
+
+@ 0 1 0 1edba3a9203ed82318ce788b677be489
++ `Equivalence.derived[Person].equal(Person("Hamlet", 30), Person("HAMLET", 30))` is `true`,
+
+@ 0 1 0 1bfc6e0de19a7a6f0f5388b32e4c10d0
++ `Naming.derived[Month].name(Month.Mar)` is `"Month.Mar"`. The `inline if` matters. It forces
+
+@ 2 1 0 1627edef7985fc010f2914046a4a4ea0
++         given Parsing[Int] = _.toInt
+
+@ 6 1 0 157860b7844ca0840a4255edc6872fba
++             val columns = text.cut(",")
+
+@ 0 1 0 1cc4f93273b759961610bef56f39dc95
++               [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(""))
+
+@ 2 1 0 00ca732ffb1c9f281287a84e0adf2cf1
++         given Parsing[Int] = _.toInt
+
+@ 6 1 0 12c8980cab55bd9c02a74ec56acf07d4
++             val columns = text.cut(",")
+
+@ 0 1 0 1294acccdf035114113d954a59a4bf98
++       LenientParsing.derived[Settings].parse("primary")
+
+@ 0 1 0 1c9fffa602f48ffa0eb9d5d6dbe810b3
++ `LenientParsing.derived[Settings].parse("primary")` is `Settings("primary", 3)`.
+
+@ 0 1 0 048d1df099ce34b71fe81d2e378f9b7a
++ val sum: Pair = Pair("Rosen", 10) + Pair("crantz", 15)
+
+@ 0 1 0 0e2e7999a52c0dd504a8853ebbf2e269
++ Here `sum` is `Pair("Rosencrantz", 25)`. Addition on `Pair` is addition on each field, so
+
+@ 0 1 0 1b492aa0f8c9a8f30a66626144dcd146
++ Here `tree` is `"Branch(left=Leaf, value=1, right=Leaf)"`.
+
+@ 0 1 0 1956ae7de72e310f08240ae184f7bc4a
++       case _                                 => Universal.toString(item)
+
+@ 0 1 0 05dfb73c142fecf6123fe55fe1083e01
++ val person: Text = Person("Hamlet", 30).render
+
+@ 0 1 0 00d466240c5589fd07f18248d224d225
++ val encoded: Text = Play(Person("Othello", 40), Person("Iago", 28)).in[Json].show

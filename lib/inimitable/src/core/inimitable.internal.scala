@@ -51,8 +51,8 @@ object internal:
     var index = 0
     var found: (Int, Message) | Null = null
 
-    while found == null && index < text.length && index < 36 do
-      val char = text.charAt(index)
+    while found == null && index < Primitive.length(text) && index < 36 do
+      val char = Primitive.charAt(text, index)
       val hyphen = index == 8 || index == 13 || index == 18 || index == 23
 
       if hyphen && char != '-' then found = (index, m"a hyphen was expected here")
@@ -62,10 +62,11 @@ object internal:
       index += 1
 
     if found != null then found.nn
-    else if text.length < 36 then
-      ((text.length - 1).max(0), m"it has ${text.length} characters, and needs 36")
+    else if Primitive.length(text) < 36 then
+      val length = Primitive.length(text)
+      ((length - 1).max(0), m"it has $length characters, and needs 36")
     else
-      (36, m"it has ${text.length} characters, and needs 36")
+      (36, m"it has ${Primitive.length(text)} characters, and needs 36")
 
   def uuid(context: Term of StringContext): Macro[Uuid] =
     val text: String = context.value.or(halt(m"the UUID is not a literal")).parts.head
@@ -88,6 +89,6 @@ object internal:
             case _ =>
               halt(error, m"${error.message}: $reason")
 
-      . protect(Uuid.parse(text.tt))
+      . protect(Uuid.parse(text))
 
     '{Uuid(${Term(uuid.msb)}, ${Term(uuid.lsb)})}

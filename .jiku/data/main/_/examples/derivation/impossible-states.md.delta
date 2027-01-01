@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 01cdf8e74816c8250e4ccc5a6ca6b820
++       val json: Json = Player("Bottom", 35).in[Json]
+
+@ 0 1 0 169bb5fdf7825f3e14ec8a8f94604508
++       val json: Json = Player("Bottom", Costume()).in[Json]

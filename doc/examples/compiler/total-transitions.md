@@ -10,16 +10,16 @@ frame
   label Success and failure
   code
       def verdict(result: Compiler.Result): Text = result match
-        case Compiler.Result.Success => t"compiled"
-        case Compiler.Result.Failure => t"rejected"
-        case _                       => t"something else"
+        case Compiler.Result.Success => "compiled"
+        case Compiler.Result.Failure => "rejected"
+        case _                       => "something else"
 frame
   label And the third case
   highlight Crash(trace)  the compiler's own failure, with its stack trace
   code
       def verdict(result: Compiler.Result): Text = result match
-        case Compiler.Result.Success      => t"compiled"
-        case Compiler.Result.Failure      => t"rejected"
+        case Compiler.Result.Success      => "compiled"
+        case Compiler.Result.Failure      => "rejected"
         case Compiler.Result.Crash(trace) => t"the compiler crashed: ${trace.message}"
 ##
 ```

@@ -21,7 +21,7 @@ alternative No environment at all
 alternative One written for a test
   highlight given..Environment  a function from a name
   code
-      given globe: Environment = name => if name == t"SHELL" then t"/bin/zsh" else Unset
+      given globe: Environment = name => if name == "SHELL" then "/bin/zsh" else Unset
 
       val shell: Optional[Text] = safely(Environment.shell[Text])
 ##

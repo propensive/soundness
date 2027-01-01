@@ -28,7 +28,7 @@ frame
 
       def editor()(using Environment): Text = Environment.editor[Text]
 
-      given illyria: Environment = name => if name == t"EDITOR" then t"quill" else Unset
+      given illyria: Environment = name => if name == "EDITOR" then "quill" else Unset
 
       val choice: Text = editor()
 ##

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 1 0 1ed3cdcba35687301ed21d031cb5a572
++       val wire = "Double, double toil and trouble".in[Data].compress[Gzip]
+
+@ 5 1 0 08dfaac725da4323063c6da9d971ca8a
++       val wire = "Double, double toil and trouble".in[Data].compress[Gzip]
+
+@ 5 1 0 0ead47316e0ec8600ad3b9b1df12f221
++       val wire = "Double, double toil and trouble".in[Data].compress[Gzip]
+
+@ 5 1 0 1cdad2978e5a66ff0ab5af6e7350c9f7
++       val wire = "Double, double toil and trouble".in[Data].compress[Gzip]

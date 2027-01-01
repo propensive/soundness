@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 1fc88fc6e6b757e00e908f497a01209c
++       val stage = document.getElementById("stage")
+
+@ 2 1 0 07e11a811b90d0f71b4d8db2aaa7e487
++       val stage = document.getElementById("stage")

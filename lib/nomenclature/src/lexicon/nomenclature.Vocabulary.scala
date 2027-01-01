@@ -56,7 +56,7 @@ object Vocabulary:
     Universal.cast[Vocabulary over transport](new Vocabulary(load(adjectives), load(animals)))
 
   private def load[source: Streamable by Data over Credit](resource: source): List[Text] =
-    resource.read[Text].cut(t"\n").map(_.trim).filter(_ != t"")
+    resource.read[Text].cut("\n").map(_.trim).filter(_ != "")
 
 class Vocabulary private (adjectives: List[Text], animals: List[Text]):
   type Transport
@@ -82,7 +82,7 @@ class Vocabulary private (adjectives: List[Text], animals: List[Text]):
       t"$adjective-$animal"
 
   def number(moniker: Text)(using Tactic[Moniker.Error]): Int =
-    moniker.cut(t"-") match
+    moniker.cut("-") match
       case List(adjective, animal) =>
         val first = adjectiveIndex.at(adjective).or:
           abort(Moniker.Error(Moniker.Error.Reason.UnknownWord(adjective)))

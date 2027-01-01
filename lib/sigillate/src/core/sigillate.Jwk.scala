@@ -73,11 +73,11 @@ object Jwk:
       type Self = cipher
 
       def published(key: Data): Optional[Jwk] = Spki.rsa(key).let: (modulus, exponent) =>
-        Jwk(t"RSA", modulus = unsigned(modulus), exponent = unsigned(exponent))
+        Jwk("RSA", modulus = unsigned(modulus), exponent = unsigned(exponent))
 
       def divulged(key: Data, public: Data): Optional[Jwk] = Pkcs8.rsa(key).let: numbers =>
         Jwk
-          ( t"RSA",
+          ( "RSA",
             modulus     = unsigned(numbers.modulus),
             exponent    = unsigned(numbers.publicExponent),
             d           = unsigned(numbers.privateExponent),
@@ -88,22 +88,22 @@ object Jwk:
             coefficient = unsigned(numbers.coefficient) )
 
       def publicKey(jwk: Jwk)(using Tactic[Jose.Error], Diagnostics): Data =
-        jwk.expect(t"RSA")
-        Spki.rsa(number(jwk.modulus.or(absent(t"n"))), number(jwk.exponent.or(absent(t"e"))))
+        jwk.expect("RSA")
+        Spki.rsa(number(jwk.modulus.or(absent("n"))), number(jwk.exponent.or(absent("e"))))
 
       def privateKey(jwk: Jwk)(using Tactic[Jose.Error], Diagnostics): Data =
-        jwk.expect(t"RSA")
+        jwk.expect("RSA")
 
         Pkcs8.rsa:
           Pkcs8.Rsa
-            ( number(jwk.modulus.or(absent(t"n"))),
-              number(jwk.exponent.or(absent(t"e"))),
-              number(jwk.d.or(absent(t"d"))),
-              number(jwk.prime1.or(absent(t"p"))),
-              number(jwk.prime2.or(absent(t"q"))),
-              number(jwk.exponent1.or(absent(t"dp"))),
-              number(jwk.exponent2.or(absent(t"dq"))),
-              number(jwk.coefficient.or(absent(t"qi"))) )
+            ( number(jwk.modulus.or(absent("n"))),
+              number(jwk.exponent.or(absent("e"))),
+              number(jwk.d.or(absent("d"))),
+              number(jwk.prime1.or(absent("p"))),
+              number(jwk.prime2.or(absent("q"))),
+              number(jwk.exponent1.or(absent("dp"))),
+              number(jwk.exponent2.or(absent("dq"))),
+              number(jwk.coefficient.or(absent("qi"))) )
 
     given rsaForm: [bits <: 2048 | 3072 | 4096] => Rsa[bits] is Form = rsa[Rsa[bits]]
     given rsaPssForm: [bits <: 2048 | 3072 | 4096] => RsaPss[bits] is Form = rsa[RsaPss[bits]]
@@ -120,16 +120,16 @@ object Jwk:
       private val curve: Text = t"P-$bits"
 
       private def point(jwk: Jwk)(using Tactic[Jose.Error], Diagnostics): Data =
-        jwk.expect(t"EC")
+        jwk.expect("EC")
 
-        if jwk.curve.or(absent(t"crv")) != curve
+        if jwk.curve.or(absent("crv")) != curve
         then abort(Jose.Error(Jose.Error.Reason.BadKey(t"the key is not on the curve $curve")))
 
-        val x = Jose.decode(jwk.x.or(absent(t"x")))
-        val y = Jose.decode(jwk.y.or(absent(t"y")))
+        val x = Jose.decode(jwk.x.or(absent("x")))
+        val y = Jose.decode(jwk.y.or(absent("y")))
 
         if x.length != size || y.length != size
-        then abort(Jose.Error(Jose.Error.Reason.BadKey(t"a coordinate is of the wrong length")))
+        then abort(Jose.Error(Jose.Error.Reason.BadKey("a coordinate is of the wrong length")))
 
         val prefix: Data = Array.fill[Byte](1)(4)
         Array.concat(prefix, x, y)
@@ -137,7 +137,7 @@ object Jwk:
       private def coordinates(point: Data): Optional[Jwk] =
         if point.length != 2*size + 1 then Unset else
           Jwk
-            ( t"EC",
+            ( "EC",
               curve = curve,
               x     = Jose.encode(point.skip(1).keep(size)),
               y     = Jose.encode(point.skip(1 + size)) )
@@ -153,7 +153,7 @@ object Jwk:
         Spki.ec(bits, point(jwk))
 
       def privateKey(jwk: Jwk)(using Tactic[Jose.Error], Diagnostics): Data =
-        Pkcs8.ec(bits, Jose.decode(jwk.d.or(absent(t"d"))), point(jwk))
+        Pkcs8.ec(bits, Jose.decode(jwk.d.or(absent("d"))), point(jwk))
 
     given ecdsaForm: [bits <: 256 | 384 | 521: ValueOf] => Ecdsa[bits] is Form =
       ec[Ecdsa[bits]](valueOf[bits])
@@ -167,15 +167,15 @@ object Jwk:
         type Self = cipher
 
         private def x(jwk: Jwk)(using Tactic[Jose.Error], Diagnostics): Data =
-          jwk.expect(t"OKP")
+          jwk.expect("OKP")
 
-          if jwk.curve.or(absent(t"crv")) != curve
+          if jwk.curve.or(absent("crv")) != curve
           then abort(Jose.Error(Jose.Error.Reason.BadKey(t"the key is not on the curve $curve")))
 
-          Jose.decode(jwk.x.or(absent(t"x")))
+          Jose.decode(jwk.x.or(absent("x")))
 
         def published(key: Data): Optional[Jwk] = PublicKey[cipher](key).raw.let: bits =>
-          Jwk(t"OKP", curve = curve, x = Jose.encode(bits))
+          Jwk("OKP", curve = curve, x = Jose.encode(bits))
 
         def divulged(key: Data, public: Data): Optional[Jwk] = Pkcs8.seed(key).let: seed =>
           published(public).let(_.copy(d = Jose.encode(seed)))
@@ -184,10 +184,10 @@ object Jwk:
           Spki.wrap(Asn1.Sequence(List(Asn1.ObjectId(identifier))), x(jwk))
 
         def privateKey(jwk: Jwk)(using Tactic[Jose.Error], Diagnostics): Data =
-          Pkcs8.seeded(identifier, Jose.decode(jwk.d.or(absent(t"d"))), x(jwk))
+          Pkcs8.seeded(identifier, Jose.decode(jwk.d.or(absent("d"))), x(jwk))
 
-    given ed25519Form: Ed25519 is Form = okp[Ed25519](t"Ed25519", KeyAlgorithm.Ed25519)
-    given x25519Form: X25519 is Form = okp[X25519](t"X25519", KeyAlgorithm.X25519)
+    given ed25519Form: Ed25519 is Form = okp[Ed25519]("Ed25519", KeyAlgorithm.Ed25519)
+    given x25519Form: X25519 is Form = okp[X25519]("X25519", KeyAlgorithm.X25519)
 
   // How the keys of a cipher are written as a JWK: between the provider's documents — a
   // `SubjectPublicKeyInfo` and a PKCS#8 `PrivateKeyInfo` — and the JWK's members. Reading is
@@ -216,31 +216,31 @@ object Jwk:
   def apply[cipher <: Cipher & Symmetric](key: SymmetricKey[cipher]^, reveal: Divulgence.type)
   :   Jwk =
 
-    Jwk(t"oct", k = Jose.encode(key.data(reveal)))
+    Jwk("oct", k = Jose.encode(key.data(reveal)))
 
 // The members are named as the RFCs name them where the name is a word (`x`, `y`, `d`, `k`) and
 // spelt out where it is an abbreviation; each is written under its registered name.
 case class Jwk
-  ( @name[Json](t"kty")      keyType:          Text,
-    @name[Json](t"use")      use:              Optional[Text]       = Unset,
-    @name[Json](t"key_ops")  operations:       Optional[List[Text]] = Unset,
-    @name[Json](t"alg")      algorithm:        Optional[Text]       = Unset,
-    @name[Json](t"kid")      keyId:            Optional[Text]       = Unset,
-    @name[Json](t"x5u")      certificateUrl:   Optional[Text]       = Unset,
-    @name[Json](t"x5c")      certificates:     Optional[List[Text]] = Unset,
-    @name[Json](t"x5t")      certificateThumbprint: Optional[Text]  = Unset,
-    @name[Json](t"x5t#S256") certificateSha256:     Optional[Text] = Unset,
-    @name[Json](t"crv")      curve:            Optional[Text]       = Unset,
+  ( @name[Json]("kty")      keyType:          Text,
+    @name[Json]("use")      use:              Optional[Text]       = Unset,
+    @name[Json]("key_ops")  operations:       Optional[List[Text]] = Unset,
+    @name[Json]("alg")      algorithm:        Optional[Text]       = Unset,
+    @name[Json]("kid")      keyId:            Optional[Text]       = Unset,
+    @name[Json]("x5u")      certificateUrl:   Optional[Text]       = Unset,
+    @name[Json]("x5c")      certificates:     Optional[List[Text]] = Unset,
+    @name[Json]("x5t")      certificateThumbprint: Optional[Text]  = Unset,
+    @name[Json]("x5t#S256") certificateSha256:     Optional[Text] = Unset,
+    @name[Json]("crv")      curve:            Optional[Text]       = Unset,
     x:                                          Optional[Text]       = Unset,
     y:                                          Optional[Text]       = Unset,
     d:                                          Optional[Text]       = Unset,
-    @name[Json](t"n")        modulus:          Optional[Text]       = Unset,
-    @name[Json](t"e")        exponent:         Optional[Text]       = Unset,
-    @name[Json](t"p")        prime1:           Optional[Text]       = Unset,
-    @name[Json](t"q")        prime2:           Optional[Text]       = Unset,
-    @name[Json](t"dp")       exponent1:        Optional[Text]       = Unset,
-    @name[Json](t"dq")       exponent2:        Optional[Text]       = Unset,
-    @name[Json](t"qi")       coefficient:      Optional[Text]       = Unset,
+    @name[Json]("n")        modulus:          Optional[Text]       = Unset,
+    @name[Json]("e")        exponent:         Optional[Text]       = Unset,
+    @name[Json]("p")        prime1:           Optional[Text]       = Unset,
+    @name[Json]("q")        prime2:           Optional[Text]       = Unset,
+    @name[Json]("dp")       exponent1:        Optional[Text]       = Unset,
+    @name[Json]("dq")       exponent2:        Optional[Text]       = Unset,
+    @name[Json]("qi")       coefficient:      Optional[Text]       = Unset,
     k:                                          Optional[Text]       = Unset ) derives Discernible:
 
   private[sigillate] def expect(expected: Text)(using Tactic[Jose.Error], Diagnostics): Unit =
@@ -268,7 +268,7 @@ case class Jwk
 
     mitigate:
       case PublicKey.Error(reason) =>
-        Jose.Error(Jose.Error.Reason.BadKey(t"it is not a key of the cipher asked for"))
+        Jose.Error(Jose.Error.Reason.BadKey("it is not a key of the cipher asked for"))
 
     . protect(Der(document).as[PublicKey[cipher]])
 
@@ -284,7 +284,7 @@ case class Jwk
     // `PrivateKey[cipher]`, and the key captures the cloak that holds it.
     mitigate:
       case PrivateKey.Error(reason) =>
-        Jose.Error(Jose.Error.Reason.BadKey(t"it is not a key of the cipher asked for"))
+        Jose.Error(Jose.Error.Reason.BadKey("it is not a key of the cipher asked for"))
 
     . protect(PrivateKey.derDecodable[cipher].decoded(Der(document)))
 
@@ -294,10 +294,10 @@ case class Jwk
     ( using Tactic[Jose.Error], Diagnostics )
   :   SymmetricKey[cipher]^{cloak} =
 
-    expect(t"oct")
+    expect("oct")
 
     val material = Jose.decode:
-      k.or(abort(Jose.Error(Jose.Error.Reason.BadKey(t"the key has no k member"))))
+      k.or(abort(Jose.Error(Jose.Error.Reason.BadKey("the key has no k member"))))
 
     SymmetricKey[cipher](material)
 
@@ -315,14 +315,14 @@ case class Jwk
 
     // RFC 7638 §3.2: the required members only, in lexicographic order, with no white space.
     val canonical: Text =
-      if keyType == t"RSA" then
-        t"""{${member(t"e", exponent)},"kty":"RSA",${member(t"n", modulus)}}"""
-      else if keyType == t"EC" then
-        t"""{${member(t"crv", curve)},"kty":"EC",${member(t"x", x)},${member(t"y", y)}}"""
-      else if keyType == t"OKP" then
-        t"""{${member(t"crv", curve)},"kty":"OKP",${member(t"x", x)}}"""
-      else if keyType == t"oct" then
-        t"""{${member(t"k", k)},"kty":"oct"}"""
+      if keyType == "RSA" then
+        t"""{${member("e", exponent)},"kty":"RSA",${member("n", modulus)}}"""
+      else if keyType == "EC" then
+        t"""{${member("crv", curve)},"kty":"EC",${member("x", x)},${member("y", y)}}"""
+      else if keyType == "OKP" then
+        t"""{${member("crv", curve)},"kty":"OKP",${member("x", x)}}"""
+      else if keyType == "oct" then
+        t"""{${member("k", k)},"kty":"oct"}"""
       else
         abort(Jose.Error(Jose.Error.Reason.BadKey(t"keys of type $keyType have no thumbprint")))
 

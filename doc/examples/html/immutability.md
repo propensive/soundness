@@ -10,15 +10,15 @@ frame
   code
       import htmlDoms.whatwg, htmlDoms.whatwg.*, attributives.textAttributive
 
-      val image: Html.Element of "img" in Whatwg = Img(src = t"puck.jpg")
+      val image: Html.Element of "img" in Whatwg = Img(src = "puck.jpg")
 frame
   label The same image, described
   highlight image.alt  an assignment which gives a new element
   code
       import htmlDoms.whatwg, htmlDoms.whatwg.*, attributives.textAttributive
 
-      val image: Html.Element of "img" in Whatwg = Img(src = t"puck.jpg")
-      val described = image.alt = t"Puck, laughing"
+      val image: Html.Element of "img" in Whatwg = Img(src = "puck.jpg")
+      val described = image.alt = "Puck, laughing"
 ##
 ```
 

@@ -16,12 +16,12 @@ frame
       import formatting.compactJsonFormatting
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val token: Text = Jwt(Jwt.Claims(issuer = t"globe")).sign(key).in[Text]
+      val token: Text = Jwt(Jwt.Claims(issuer = "globe")).sign(key).in[Text]
 
       val name: Text = Jwt.verify(token, key.public).claims.subject
 frame
   label The subject, or a stranger
-  highlight or(t"stranger")
+  highlight or("stranger")
   code
       import cloaks.heapCloak, providers.javaBaseProvider, strategies.throwUnsafely
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
@@ -29,9 +29,9 @@ frame
       import formatting.compactJsonFormatting
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val token: Text = Jwt(Jwt.Claims(issuer = t"globe")).sign(key).in[Text]
+      val token: Text = Jwt(Jwt.Claims(issuer = "globe")).sign(key).in[Text]
 
-      val name: Text = Jwt.verify(token, key.public).claims.subject.or(t"stranger")
+      val name: Text = Jwt.verify(token, key.public).claims.subject.or("stranger")
 ##
 ```
 

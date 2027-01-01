@@ -33,7 +33,6 @@
 package aviation
 
 import anticipation.*
-import gossamer.*
 
 // The Ethiopian calendar — Alexandrian in structure (see `AlexandrianCalendar`), with its epoch,
 // 1 Mäskäräm 1 (Amete Mihret), at JDN 1724221 (29 August 8 CE in the Julian calendar), roughly
@@ -43,4 +42,4 @@ extends AlexandrianCalendar, Enumerated[EthiopianMonth](EthiopianMonth.fromOrdin
   type MonthUnit = EthiopianMonth.type
 
   def epoch: Int = 1724221
-  val name: Text = t"Ethiopian"
+  val name: Text = "Ethiopian"

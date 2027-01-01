@@ -11,14 +11,14 @@ frame
   code
       import codepages.utf8Codepage
 
-      val bytes = t"Orléans".in[Data]
+      val bytes = "Orléans".in[Data]
 frame
   label ISO-8859-1, where every letter is one
   highlight codepages.iso88591Codepage  seven bytes
   code
       import codepages.iso88591Codepage
 
-      val bytes = t"Orléans".in[Data]
+      val bytes = "Orléans".in[Data]
 ##
 ```
 

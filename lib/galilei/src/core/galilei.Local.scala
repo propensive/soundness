@@ -55,15 +55,15 @@ object Local:
 
     val name: Text = System.properties.os.name().show
     val separator: Text = System.properties.file.separator().show
-    val self: Text = t"."
-    val parent: Text = t".."
+    val self: Text = "."
+    val parent: Text = ".."
 
   given radical: (%.type | Drive) is Radical:
     type Plane = Local
 
     def encode(root: %.type | Drive): Text = root match
       case Drive(letter) => t"$letter:\\"
-      case %             => t"/"
+      case %             => "/"
 
   given eradicable: (tactic: Tactic[Path.Error])
   =>  ( ((%.type | Drive) is Eradicable on Local)^{tactic} ) =
@@ -72,18 +72,18 @@ object Local:
       type Plane = Local
 
       def length(text: Text): 1 | 3 =
-        if text.starts(t"/") then 1
+        if text.starts("/") then 1
         else if driven(text) then 3
         else abort(Path.Error(_.InvalidRoot, text))
 
       def decode(text: Text): %.type | Drive =
         length(text) match
           case 1 => %
-          case 3 => Drive(text.s.charAt(0).lest(Path.Error(_.InvalidRoot, text)))
+          case 3 => Drive(Primitive.charAt(text, 0).lest(Path.Error(_.InvalidRoot, text)))
 
   // Whether the text begins with a drive's root, such as `C:\`.
   private def driven(text: Text): Boolean =
-    text.length >= 3 && text.s.charAt(1) == ':' && text.s.charAt(2) == '\\'
+    text.length >= 3 && Primitive.charAt(text, 1) == ':' && Primitive.charAt(text, 2) == '\\'
 
   // A path rooted as some host roots its paths — at `/`, or at a drive — may be reinterpreted
   // on `Local`: `(% / "etc").on[Local]`, a `p"…"` literal, or a path on `Linux`, `MacOs` or
@@ -92,7 +92,7 @@ object Local:
   // received from elsewhere. As for a `Radical` root in `Path#on`, a root which is neither
   // cannot have come from a valid path on such a platform, and throws.
   given submissible: [root] => root is Submissible on Local = text =>
-    if text != t"/" && !(text.length == 3 && driven(text))
+    if text != "/" && !(text.length == 3 && driven(text))
     then unsafely(abort(Path.Error(_.InvalidRoot, text)))
 
 sealed trait Local extends Platform

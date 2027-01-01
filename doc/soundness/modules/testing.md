@@ -46,7 +46,7 @@ object Tests extends Suite(m"Parser tests"):
   def run(): Unit =
     suite(m"Numbers"):
       test(m"a decimal integer parses"):
-        t"42".as[Int]
+        "42".as[Int]
       . assert(_ == 42)
 ```
 
@@ -74,7 +74,7 @@ fails the build, nor is forgotten, and it is reported distinctly once it starts 
 ```scala
 aspirationally:
   test(m"a hexadecimal integer parses"):
-    t"0x2a".as[Int]
+    "0x2a".as[Int]
   . assert(_ == 42)
 ```
 
@@ -133,7 +133,7 @@ alternative Inline
         def run(): Unit =
           suite(m"Numbers"):
             test(m"a decimal integer parses"):
-              t"42".as[Int]
+              "42".as[Int]
             . assert(_ == 42)
 alternative In a method
   code
@@ -143,7 +143,7 @@ alternative In a method
 
         def numbers()(using Testable of "parser"): Unit =
           test(m"a decimal integer parses"):
-            t"42".as[Int]
+            "42".as[Int]
           . assert(_ == 42)
 ##
 ```
@@ -167,7 +167,7 @@ of them as they run.
 
 ```scala
 impromptu:
-  List(t"1", t"22", t"333").each: digits =>
+  List("1", "22", "333").each: digits =>
     test(m"$digits parses")(digits.as[Int]).assert(_ > 0)
 ```
 
@@ -181,7 +181,7 @@ and each verdict is recorded at that coordinate. One test therefore covers a fam
 cases, without becoming a loop whose failures all report the same name:
 
 ```scala
-test(m"double every value").over(Axis(t"n")(1, 2, 3, 4)): n =>
+test(m"double every value").over(Axis("n")(1, 2, 3, 4)): n =>
   n*2
 . assert((n, result) => result == n*2)
 ```
@@ -202,7 +202,7 @@ side. A body which is partial leaves gaps, which appear as empty positions, not 
 That is an honest way to say that a combination does not apply:
 
 ```scala
-test(m"biaxial spread with a gap").over(Axis(t"x")(1, 2, 3), Axis(t"y")(10, 20)):
+test(m"biaxial spread with a gap").over(Axis("x")(1, 2, 3), Axis("y")(10, 20)):
   case (x, y) if x + y != 23 => x*y
 . assert((x, y, result) => result == x*y)
 ```
@@ -350,7 +350,7 @@ typecheck
 import threads.virtualThreads
 
 val stress = Stress()
-val constrained = Stress(heap = t"128m")
+val constrained = Stress(heap = "128m")
 
 stress(m"cross-thread hand-off")(target = 2*Second, concurrency = 16):
   '{ Benchmarks.handOff() }

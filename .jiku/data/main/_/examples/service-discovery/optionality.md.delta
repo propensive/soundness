@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 4 1 0 02ddd8e97967639e0c30043c94c65804
++       val txt = Discovery.Txt("fingerprint" -> "ab12", "version" -> "0.71")
+
+@ 0 1 0 0d5311d1700227701f145630016e38a9
++       val version: Text = txt("version")
+
+@ 0 1 0 00852b80f07fccc6178a9c47850fe0a4
++   highlight or("unknown")
+
+@ 4 1 0 02ed71eecd33463b13ebbdf89e6ca13f
++       val txt = Discovery.Txt("fingerprint" -> "ab12", "version" -> "0.71")
+
+@ 0 2 0 0f24d8dc772164e6060a3bf1e761e1b5
++       val version: Text = txt("version").or("unknown")
++       val license: Text = txt("license").or("unknown")

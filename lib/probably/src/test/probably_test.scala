@@ -62,7 +62,7 @@ object Orphans:
   def refused: proscenium.List[Boolean] =
     demilitarize:
       def orphan()(using Testable): Test.Id = test(m"orphan")
-    . map(_.message.tt.contains(t"a test must be declared for a Suite"))
+    . map(_.message.contains("a test must be declared for a Suite"))
 
 object Tests extends Suite("testing", m"Probably Tests"):
   // The event sequence of a suite invoked with `terms`, as `label`s, with the exit status.
@@ -73,9 +73,9 @@ object Tests extends Suite("testing", m"Probably Tests"):
     case TestEvent.TestStarted(ref, _)              => t"started:${ref.name}"
     case TestEvent.TestEnded(ref, _)                => t"ended:${ref.name}"
     case TestEvent.TestCompleted(ref, _, _, outcome, _, _) => t"completed:${ref.name}:${outcome.outcome}"
-    case TestEvent.RunCompleted(passed, _)          => if passed then t"run-completed:true" else t"run-completed:false"
-    case TestEvent.RunTerminated(_, active, _)      => t"run-terminated:${active.map(_.name).join(t",")}"
-    case _                                          => t"other"
+    case TestEvent.RunCompleted(passed, _)          => if passed then "run-completed:true" else "run-completed:false"
+    case TestEvent.RunTerminated(_, active, _)      => t"run-terminated:${active.map(_.name).join(",")}"
+    case _                                          => "other"
 
   def invoked(suite: Suite[?], terms: Text): (Int, scala.List[Text]) =
     val events: juc.ConcurrentLinkedQueue[TestEvent] = juc.ConcurrentLinkedQueue()
@@ -85,7 +85,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
     (exit, labels.toList)
 
   def index(labels: scala.List[Text], label: Text): Int = labels.indexOf(label)
-  def verdicts(labels: scala.List[Text]): scala.collection.immutable.Set[Text] = labels.filter(_.starts(t"completed:")).toSet
+  def verdicts(labels: scala.List[Text]): scala.collection.immutable.Set[Text] = labels.filter(_.starts("completed:")).toSet
 
   // The lines the compiler plugin recorded for one of this module's source files, in
   // `META-INF/probably/tests/<source>-<hash>`: read from wherever this class was loaded from,
@@ -95,13 +95,13 @@ object Tests extends Suite("testing", m"Probably Tests"):
       java.io.File(runtimeClass(this).getProtectionDomain.nn.getCodeSource.nn.getLocation.nn.toURI)
 
     val directory = "META-INF/probably/tests/"
-    def lines(bytes: scala.Array[Byte]): List[Text] = String(bytes, "UTF-8").tt.cut(t"\n")
+    def lines(bytes: scala.Array[Byte]): List[Text] = String(bytes, "UTF-8").cut("\n")
 
     if location.isDirectory then
       val files: List[java.io.File] =
         List.from(java.io.File(location, directory).listFiles.nn.iterator.map(_.nn))
 
-      files.filter(_.getName.nn.startsWith(source.s + "-")).flatMap: file =>
+      files.filter(value => Primitive.startsWith(value.getName.nn, source + "-")).flatMap: file =>
         lines(java.nio.file.Files.readAllBytes(file.toPath).nn)
     else
       val zip = java.util.zip.ZipFile(location)
@@ -110,14 +110,14 @@ object Tests extends Suite("testing", m"Probably Tests"):
         val entries: List[java.util.zip.ZipEntry] =
           List.from(ju.Collections.list(zip.entries()).nn.asScala.iterator.map(_.nn))
 
-        entries.filter(_.getName.nn.startsWith(directory + source.s + "-")).flatMap: entry =>
+        entries.filter(value => Primitive.startsWith(value.getName.nn, directory + source + "-")).flatMap: entry =>
           lines(zip.getInputStream(entry).nn.readAllBytes().nn)
       finally zip.close()
 
   // A suite as it might be in an editor: a test at its root, and a group with a test which
   // has a moniker and a tag.
   val specimen: Text =
-    t"""|package specimen
+    """|package specimen
         |
         |import soundness.*
         |import soundness.taggingNominative
@@ -132,7 +132,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
         |      test(m"in a group", n"grouped", n"slow"):
         |        2 + 2
         |      . assert(_ == 4)
-        |""".s.stripMargin.tt
+        |""".stripMargin
 
   // What the index finds in a text which a compiler of its own has typed and has not
   // compiled, as a presentation compiler has the text of an editor: the errors of the typing,
@@ -155,11 +155,11 @@ object Tests extends Suite("testing", m"Probably Tests"):
         ( options, dotty.tools.dotc.interactive.CachedLogicalPackage.none )
 
     val uri = java.net.URI("file:///specimen/Specimen.scala")
-    val diagnostics = driver.run(uri, code.s)
+    val diagnostics = driver.run(uri, code)
     given dotty.tools.dotc.core.Contexts.Context = driver.currentCtx
 
     val errors: scala.List[Text] =
-      diagnostics.filter(_.level == dotty.tools.dotc.interfaces.Diagnostic.ERROR).map(_.message.tt)
+      diagnostics.filter(_.level == dotty.tools.dotc.interfaces.Diagnostic.ERROR).map(_.message)
 
     (errors.to(List), TestsIndex.records(driver.compilationUnits(uri)).to(List))
 
@@ -167,32 +167,32 @@ object Tests extends Suite("testing", m"Probably Tests"):
     suite(m"The index of tests"):
       // `Probe`, in `probably.QueuedSuites.scala`, has tests at its root, in a group and in an
       // `aspirationally` block: its index lines, as the name paths and the ids they imply.
-      def hashOf(text: Text): Int = Universal.hashCode(text.s)
+      def hashOf(text: Text): Int = Universal.hashCode(text)
 
-      def path(line: Text): List[(Text, Text)] = line.cut(t"\t") match
-        case t"test" :: t"probe" :: t"" :: groups :: _ :: name :: _ =>
-          val above: List[Text] = t"probe" :: groups.cut(t"/").filter(_ != t"")
+      def path(line: Text): List[(Text, Text)] = line.cut("\t") match
+        case "test" :: "probe" :: "" :: groups :: _ :: name :: _ =>
+          val above: List[Text] = "probe" :: groups.cut("/").filter(_ != "")
           val hash: Int = above.fold(0) { (sum, name) => sum + hashOf(name) } ^ hashOf(name)
 
           List
-            ( ( (above :+ name).join(t"/"),
-                String.format("%06x", Int.box(hash & 0xffffff)).nn.tt ) )
+            ( ( (above :+ name).join("/"),
+                String.format("%06x", Int.box(hash & 0xffffff)).nn ) )
 
         case _ =>
           Nil
 
-      def paths(): List[(Text, Text)] = indexed(t"probably.QueuedSuites.scala").flatMap(path)
+      def paths(): List[(Text, Text)] = indexed("probably.QueuedSuites.scala").flatMap(path)
 
       test(m"a suite's index agrees with a listing made by running it, ids included"):
         val events: juc.ConcurrentLinkedQueue[TestEvent] = juc.ConcurrentLinkedQueue()
-        Probe().invoke(t"--list", event => events.add(event))
+        Probe().invoke("--list", event => events.add(event))
         val listed = scala.collection.mutable.ListBuffer[(Text, Text)]()
         val index = paths()
 
         events.forEach: event =>
           event.nn match
             case TestEvent.TestScheduled(ref, _, _, _, _) =>
-              listed.append((ref.path.join(t"/"), ref.id))
+              listed.append((ref.path.join("/"), ref.id))
 
             case _ =>
               ()
@@ -201,26 +201,26 @@ object Tests extends Suite("testing", m"Probably Tests"):
       . assert(_ == (6, true))
 
       test(m"the index names a suite object, and leaves out what an impromptu block declares"):
-        val lines = indexed(t"probably_test.scala")
+        val lines = indexed("probably_test.scala")
 
-        ( lines.exists(_.starts(t"suite\tprobably.Tests\ttesting\tProbably Tests\t")),
-          lines.exists(_.starts(t"open\ttesting\t")),
-          lines.exists(_.contains(t"\tquick one\t")) )
+        ( lines.exists(_.starts("suite\tprobably.Tests\ttesting\tProbably Tests\t")),
+          lines.exists(_.starts("open\ttesting\t")),
+          lines.exists(_.contains("\tquick one\t")) )
       . assert(_ == (true, true, false))
 
       test(m"the index is headed by its version, its source and the source's digest"):
-        indexed(t"probably_test.scala").filter(_.starts(t"#")).map: line =>
-          line.cut(t": ") match
+        indexed("probably_test.scala").filter(_.starts("#")).map: line =>
+          line.cut(": ") match
             case key :: _ => key
-            case _        => t""
+            case _        => ""
 
-      . assert(_ == List(t"# probably tests 3", t"# source", t"# digest"))
+      . assert(_ == List("# probably tests 3", "# source", "# digest"))
 
       test(m"the digest in the header is 64 lower-case hex digits"):
-        indexed(t"probably_test.scala").filter(_.starts(t"# digest: ")).map(_.skip(10))
+        indexed("probably_test.scala").filter(_.starts("# digest: ")).map(_.skip(10))
       . assert: digests =>
           digests.size == 1 && digests.all: digest =>
-            digest.length == 64 && digest.s.forall { char => "0123456789abcdef".indexOf(char) >= 0 }
+            digest.length == 64 && digest.stdlib.forall { char => Primitive.indexOf("0123456789abcdef", char) >= 0 }
 
       test(m"a source's digest is the BLAKE3 of its text, whatever its length"):
         import providers.soundnessProvider
@@ -233,27 +233,27 @@ object Tests extends Suite("testing", m"Probably Tests"):
           val text: String =
             String(scala.Array.tabulate(length) { index => (32 + index%95).toChar })
 
-          SourceDigest(text).tt != text.tt.digest[Blake3].serialize[Hex]
+          SourceDigest(text) != text.digest[Blake3].serialize[Hex]
 
       . assert(_ == Nil)
 
       test(m"a text which is typed and not compiled has the lines of its index"):
         val (errors, records) = surveyed(specimen)
-        if errors.nil then records.map(_.line.tt) else errors
+        if errors.nil then records.map(_.line) else errors
       . assert: lines =>
           lines == List
-                    ( t"suite\tspecimen.Specimen\tspecimen-tests\tSpecimen tests\t6",
-                      t"test\tspecimen-tests\t\t\tcheck\tat the root\t\t\t8\t",
-                      t"group\tspecimen-tests\t\t\tNumbers\t\t12",
-                      t"test\tspecimen-tests\t\tNumbers\tcheck\tin a group\t\tgrouped,slow\t13\t" )
+                    ( "suite\tspecimen.Specimen\tspecimen-tests\tSpecimen tests\t6",
+                      "test\tspecimen-tests\t\t\tcheck\tat the root\t\t\t8\t",
+                      "group\tspecimen-tests\t\t\tNumbers\t\t12",
+                      "test\tspecimen-tests\t\tNumbers\tcheck\tin a group\t\tgrouped,slow\t13\t" )
 
       test(m"a record has its names from the suite's title, and the id they imply"):
-        def hex(hash: Int): Text = String.format("%06x", Int.box(hash & 0xffffff)).nn.tt
+        def hex(hash: Int): Text = String.format("%06x", Int.box(hash & 0xffffff)).nn
 
         def implied(names: List[Text], above: Int = 0): Text = names match
           case name :: Nil  => hex(above ^ hashOf(name))
           case name :: more => implied(more, above + hashOf(name))
-          case _            => t""
+          case _            => ""
 
         surveyed(specimen)(1).bind: record =>
           val named: scala.Option[(scala.List[String], scala.Option[String])] = record match
@@ -263,36 +263,36 @@ object Tests extends Suite("testing", m"Probably Tests"):
             case _                              => scala.None
 
           named.to(List).map: (names, id) =>
-            val path: List[Text] = names.to(List).map(_.tt)
-            (path.join(t"/"), id.map(_.tt).getOrElse(t"") == implied(path))
+            val path: List[Text] = names.to(List)
+            (path.join("/"), id.getOrElse("") == implied(path))
 
       . assert: result =>
           result == List
-                     ( (t"Specimen tests", true),
-                       (t"Specimen tests/at the root", true),
-                       (t"Specimen tests/Numbers", true),
-                       (t"Specimen tests/Numbers/in a group", true) )
+                     ( ("Specimen tests", true),
+                       ("Specimen tests/at the root", true),
+                       ("Specimen tests/Numbers", true),
+                       ("Specimen tests/Numbers/in a group", true) )
 
       test(m"a test's extent is its declaration, and a group's is its whole block"):
         surveyed(specimen)(1).bind: record =>
           val text: scala.Option[Text] = record.extent.map: extent =>
-            specimen.s.substring(extent.start, extent.end).nn.tt
+            Primitive.substring(specimen, extent.start, extent.end)
 
           record match
             case _: TestsIndex.Record.Test  => text.to(List)
             case _: TestsIndex.Record.Group =>
               text.to(List).map: text =>
-                text.cut(t"\n") match
+                text.cut("\n") match
                   case first :: _ => first
-                  case _          => t""
+                  case _          => ""
 
             case _                          => Nil
 
       . assert: result =>
           result == List
-                     ( t"test(m\"at the root\")",
-                       t"suite(m\"Numbers\"):",
-                       t"test(m\"in a group\", n\"grouped\", n\"slow\")" )
+                     ( "test(m\"at the root\")",
+                       "suite(m\"Numbers\"):",
+                       "test(m\"in a group\", n\"grouped\", n\"slow\")" )
 
       test(m"a test is refused where no Testable says which suite it is for"):
         Orphans.refused
@@ -309,23 +309,23 @@ object Tests extends Suite("testing", m"Probably Tests"):
       test(m"a suite's id is given, or derived from its title"):
         ( Tests.key,
           Probe().key,
-          Suite.derive(t"Honeycomb Tests"),
-          Suite.derive(t"  y\"…\" interpolator (v2) "),
-          Suite.derive(t"…") )
-      . assert(_ == (t"testing", t"probe", t"honeycomb-tests", t"y-interpolator-v2", t"suite"))
+          Suite.derive("Honeycomb Tests"),
+          Suite.derive("  y\"…\" interpolator (v2) "),
+          Suite.derive("…") )
+      . assert(_ == ("testing", "probe", "honeycomb-tests", "y-interpolator-v2", "suite"))
 
       test(m"a suite's id heads the paths of its tests, and its title is still its name"):
         val id = impromptu(test(m"probe"))
         val ref = TestEvent.Ref.of(id)
         (ref.path.head, TestEvent.Ref.of(Tests.id).name, TestEvent.Ref.of(Tests.id).moniker)
-      . assert(_ == (t"testing", t"Probably Tests", t"testing"))
+      . assert(_ == ("testing", "Probably Tests", "testing"))
 
       test(m"a suite's id selects its tests, with or without a hyphen in it"):
-        val hyphenated = Testable.of[Impromptu](m"Honeycomb Tests", Unset, Unset, t"html-5")
+        val hyphenated = Testable.of[Impromptu](m"Honeycomb Tests", Unset, Unset, "html-5")
         val inside = Test.Id(m"inside", hyphenated, summon[Codepoint])
         val outside = impromptu(test(m"outside"))
 
-        List(t"html-5", t"testing", t"html-5/**", t"html").map: term =>
+        List("html-5", "testing", "html-5/**", "html").map: term =>
           val selection = Selection.parse(List(term))
 
           ( selection.admits(inside, Entry.Kind.Check, Nil, Nil),
@@ -334,13 +334,13 @@ object Tests extends Suite("testing", m"Probably Tests"):
 
       test(m"a test is declared at its suite's position within an impromptu block"):
         impromptu(test(m"probe")).suite.let(_.name.text)
-      . assert(_ == t"The index of tests")
+      . assert(_ == "The index of tests")
 
       test(m"a test's id is the low 24 bits of its hash over the texts of the names"):
-        def hashOf(text: Text): Int = Universal.hashCode(text.s)
-        val hash = (hashOf(t"Probably Tests") + hashOf(t"group")) ^ hashOf(t"a quoted name")
+        def hashOf(text: Text): Int = Universal.hashCode(text)
+        val hash = (hashOf("Probably Tests") + hashOf("group")) ^ hashOf("a quoted name")
         val group = Testable.of[Impromptu](m"group", Testable.of[Impromptu](m"Probably Tests"))
-        val expected: Text = String.format("%06x", Int.box(hash & 0xffffff)).nn.tt
+        val expected: Text = String.format("%06x", Int.box(hash & 0xffffff)).nn
         Test.Id(m"a `quoted` name", group, summon[Codepoint]).id == expected
       . assert(_ == true)
 
@@ -352,20 +352,20 @@ object Tests extends Suite("testing", m"Probably Tests"):
       // it is a `check`, run where it stands, not an `assert`, which a parallel runner may
       // defer beyond the loan of the directory.
       temporaryDirectory[Path on Local].open[Scratch](Read & Write): handle ?=>
-        val probed: Probed = Probed(handle.stem.encode.s)
+        val probed: Probed = Probed(handle.stem.encode)
 
         test(m"a unit is recompiled from its TASTy without problems"):
-          probed.plan.problems.map(_.tt).to(List)
+          probed.plan.problems.to(List)
         . check(_ == Nil)
 
         test(m"a probe goes at each kind of branch"):
-          probed.kinds.map(_.tt).to(List)
+          probed.kinds.to(List)
         . check: kinds =>
-            kinds == List(t"and", t"case", t"catch", t"class", t"else", t"loop", t"method", t"then")
+            kinds == List("and", "case", "catch", "class", "else", "loop", "method", "then")
 
         test(m"a unit is found by the source file it was compiled from"):
-          probed.sourced.units.map(_.name.tt).to(List)
-        . check(_ == List(t"probably.Casket", t"probably.Lottery"))
+          probed.sourced.units.map(_.name).to(List)
+        . check(_ == List("probably.Casket", "probably.Lottery"))
 
         test(m"a second plan for the same units finds the same probes"):
           probed.sourced.units.flatMap(_.probes).map(Tuple.fromProductTyped(_))
@@ -373,8 +373,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
         . check(_ == true)
 
         test(m"a term which names nothing is a problem"):
-          probed.absent.problems.map(_.tt).to(List)
-        . check(_ == List(t"no class or source file on the classpath matches probably.Nerissa"))
+          probed.absent.problems.to(List)
+        . check(_ == List("no class or source file on the classpath matches probably.Nerissa"))
 
         // Coverage is on from here: the tests below read what they themselves reached, so they
         // open the collectors a host would leave to the runner, and drain first what anything
@@ -391,11 +391,11 @@ object Tests extends Suite("testing", m"Probably Tests"):
           casket.sum(2)
           Coverage.exit(bassanio)
           val reached = probed.drained()
-          (reached("portia").map(_.tt).to(List), reached("bassanio").map(_.tt).to(List))
+          (reached("portia").to(List), reached("bassanio").to(List))
         . check: reached =>
             reached ==
-              ( List(t"case:choose", t"else:choose", t"method:choose"),
-                List(t"catch:risky", t"loop:sum", t"method:risky", t"method:sum") )
+              ( List("case:choose", "else:choose", "method:choose"),
+                List("catch:risky", "loop:sum", "method:risky", "method:sum") )
 
         test(m"a thread started by a test is credited to the test"):
           val casket: Lottery = probed.make(5)
@@ -403,8 +403,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
           val nerissa = Coverage.enter("nerissa")
           casket.delegate(3)
           Coverage.exit(nerissa)
-          probed.drained()("nerissa").map(_.tt).to(List)
-        . check(_.has(t"case:choose"))
+          probed.drained()("nerissa").to(List)
+        . check(_.has("case:choose"))
 
         // Nothing a test does on its own thread is outside a test — this one's body is inside
         // the bracket of the runner which is running it — so what is credited to no test is
@@ -421,8 +421,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
           done.await()
           val reached = probed.drained()
 
-          ( reached("gratiano").map(_.tt).to(List).has(t"case:choose"),
-            reached("").map(_.tt).to(List).has(t"case:choose") )
+          ( reached("gratiano").to(List).has("case:choose"),
+            reached("").to(List).has("case:choose") )
         . check(_ == (false, true))
 
         test(m"a test run twice is credited with the union"):
@@ -434,10 +434,10 @@ object Tests extends Suite("testing", m"Probably Tests"):
             casket.choose(value)
             Coverage.exit(shylock)
 
-          probed.drained()("shylock").map(_.tt).to(List)
+          probed.drained()("shylock").to(List)
         . check: reached =>
             reached ==
-              List(t"and:choose", t"case:choose", t"else:choose", t"method:choose", t"then:choose")
+              List("and:choose", "case:choose", "else:choose", "method:choose", "then:choose")
 
         test(m"a probe counts each time it is reached"):
           val casket: Lottery = probed.make(5)
@@ -446,8 +446,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
           casket.sum(4)
           casket.sum(3)
           Coverage.exit(antonio)
-          probed.counted()("antonio").map { (probe, count) => (probe.tt, count) }.to(List)
-        . check(_ == List((t"loop:sum", 7L), (t"method:sum", 2L)))
+          probed.counted()("antonio").map { (probe, count) => (probe, count) }.to(List)
+        . check(_ == List(("loop:sum", 7L), ("method:sum", 2L)))
 
         test(m"what threads started by a test reach is counted for the test"):
           val casket: Lottery = probed.make(5)
@@ -475,21 +475,21 @@ object Tests extends Suite("testing", m"Probably Tests"):
         test(m"the runner credits a test's body to the test, by its key"):
           val casket: Lottery = probed.make(5)
           probed.drained()
-          Chooser(() => casket.choose(1)).invoke(t"", event => ())
+          Chooser(() => casket.choose(1)).invoke("", event => ())
 
-          probed.drained().toList.filter(_(0).startsWith("chooser/lead#"))
-          . map(_(1).map(_.tt).to(List)).to(List)
-        . check(_ == List(List(t"case:choose", t"else:choose", t"method:choose")))
+          probed.drained().toList.filter(value => Primitive.startsWith(value(0), "chooser/lead#"))
+          . map(_(1).to(List)).to(List)
+        . check(_ == List(List("case:choose", "else:choose", "method:choose")))
 
     suite(m"The plain runner"):
       // `Probe` fails two of its tests on purpose, so the status is 1.
       test(m"A suite's tests are printed one per line, with a summary, and the status answered"):
         val captured = Stdio.capture:
           import stdios.javaLangSystemStdio, termcapDefinitions.basicTermcap
-          Suite.run(t"", Probe())
+          Suite.run("", Probe())
 
         val out: Text = captured.out
-        (captured.result, out.contains(t"[pass] "), out.contains(t"[fail] "), out.contains(t" passed, "))
+        (captured.result, out.contains("[pass] "), out.contains("[fail] "), out.contains(" passed, "))
       . assert(_ == (1, true, true, true))
 
     suite(m"Diagnosis of failures"):
@@ -515,133 +515,133 @@ object Tests extends Suite("testing", m"Probably Tests"):
             Nil
 
       test(m"--diagnose parses, and defaults to nothing"):
-        scala.List(t"--diagnose=dissect,contrast", t"--diagnose=nonsense", t"**").map: term =>
+        scala.List("--diagnose=dissect,contrast", "--diagnose=nonsense", "**").map: term =>
           Selection.parse(List(term)).diagnosis.presentations.size
       . assert(_ == scala.List(2, 0, 0))
 
       test(m"without --diagnose a failure has no details"):
-        details(t"").isEmpty
+        details("").isEmpty
       . assert(_ == true)
 
       test(m"a failed predicate is dissected into its intermediate values"):
-        rows(t"--diagnose=dissect,inspect", t"arithmetic")
+        rows("--diagnose=dissect,inspect", "arithmetic")
       . assert: rows =>
           rows == List
-            ( (0, t"x*2 < 9 && x*y > 4", t"false"),
-              (1, t"x*2 < 9", t"true"),
-              (2, t"x*2", t"4"),
-              (3, t"x", t"2"),
-              (1, t"x*y > 4", t"false"),
-              (2, t"x*y", t"4"),
-              (3, t"x", t"2"),
-              (3, t"y", t"2") )
+            ( (0, "x*2 < 9 && x*y > 4", "false"),
+              (1, "x*2 < 9", "true"),
+              (2, "x*2", "4"),
+              (3, "x", "2"),
+              (1, "x*y > 4", "false"),
+              (2, "x*y", "4"),
+              (3, "x", "2"),
+              (3, "y", "2") )
 
       test(m"a failed equality is contrasted, with the expected side closed over"):
-        List.from(details(t"--diagnose=contrast,inspect").iterator).flatMap:
-          case (t"equality", TestEvent.DetailCompare(_, _, _, rows)) =>
-            rows.filter(_.kind == t"different").map: row => (row.label, row.left, row.right)
+        List.from(details("--diagnose=contrast,inspect").iterator).flatMap:
+          case ("equality", TestEvent.DetailCompare(_, _, _, rows)) =>
+            rows.filter(_.kind == "different").map: row => (row.label, row.left, row.right)
 
           case _ =>
             Nil
-      . assert(_ == List((t"age", t"30", t"31")))
+      . assert(_ == List(("age", "30", "31")))
 
       test(m"a failed coincidence of two numbers is contrasted too"):
-        details(t"--diagnose=contrast,inspect").collect:
-          case (t"coincidence", TestEvent.DetailCompare(_, left, right, _)) => (left, right)
-      . assert(_ == scala.List((t"2.5", t"1.5")))
+        details("--diagnose=contrast,inspect").collect:
+          case ("coincidence", TestEvent.DetailCompare(_, left, right, _)) => (left, right)
+      . assert(_ == scala.List(("2.5", "1.5")))
 
       test(m"a rendering supplied by a companion is found without the suite naming it"):
-        rows(t"--diagnose=dissect,inspect", t"companion").map(_(2))
-      . assert(_.has(t"the ghost of Hamlet's father"))
+        rows("--diagnose=dissect,inspect", "companion").map(_(2))
+      . assert(_.has("the ghost of Hamlet's father"))
 
       test(m"a rendering imported where the predicate is written is found"):
-        rows(t"--diagnose=dissect,inspect", t"imported").map(_(2))
-      . assert(_.has(t"the spectre of Caesar"))
+        rows("--diagnose=dissect,inspect", "imported").map(_(2))
+      . assert(_.has("the spectre of Caesar"))
 
       test(m"a rendering which is a member of the enclosing object is found"):
-        rows(t"--diagnose=dissect,inspect", t"member", Heath.Coven()).map(_(2))
-      . assert(_.has(t"the weird sister Hecate"))
+        rows("--diagnose=dissect,inspect", "member", Heath.Coven()).map(_(2))
+      . assert(_.has("the weird sister Hecate"))
 
       test(m"a predicate which uses a private member is diagnosed by its value alone"):
-        details(t"--diagnose=dissect,inspect", Heath.Coven()).collect:
-          case (t"private", TestEvent.DetailMessage(_, message)) => message
-      . assert(_ == scala.List(t"2"))
+        details("--diagnose=dissect,inspect", Heath.Coven()).collect:
+          case ("private", TestEvent.DetailMessage(_, message)) => message
+      . assert(_ == scala.List("2"))
 
       test(m"a predicate which does not fail again is reported as irreproducible"):
-        details(t"--diagnose=dissect,inspect").collect:
-          case (t"fickle", TestEvent.DetailDissection(_, _, _, reproducible)) => reproducible
+        details("--diagnose=dissect,inspect").collect:
+          case ("fickle", TestEvent.DetailDissection(_, _, _, reproducible)) => reproducible
       . assert(_ == scala.List(false))
 
       test(m"a predicate which throws is reported as far as it got"):
-        rows(t"--diagnose=dissect,inspect", t"throwing").map(_(1))
-      . assert(_.has(t"x"))
+        rows("--diagnose=dissect,inspect", "throwing").map(_(1))
+      . assert(_.has("x"))
 
       test(m"a site which fails repeatedly is diagnosed each time"):
-        scala.List(t"repeated 1", t"repeated 2", t"repeated 3").map: name =>
-          rows(t"--diagnose=dissect,inspect", name).keep(1).map(_(1))
-      . assert(_ == scala.List.fill(3)(List(t"x + y > 10")))
+        scala.List("repeated 1", "repeated 2", "repeated 3").map: name =>
+          rows("--diagnose=dissect,inspect", name).keep(1).map(_(1))
+      . assert(_ == scala.List.fill(3)(List("x + y > 10")))
 
     suite(m"Queued execution"):
       test(m"--workers parses, and defaults to none"):
-        scala.List(t"--workers=2", t"--workers=0", t"--workers=-1", t"--workers=many", t"**")
+        scala.List("--workers=2", "--workers=0", "--workers=-1", "--workers=many", "**")
         . map(term => Selection.parse(List(term)).workers)
       . assert(_ == scala.List(2, 0, 0, 0, 0))
 
       test(m"an inline run queues nothing"):
-        invoked(Probe(), t"")(1).filter(_.starts(t"scheduled:"))
+        invoked(Probe(), "")(1).filter(_.starts("scheduled:"))
       . assert(_ == scala.Nil)
 
       test(m"queued and inline runs reach the same verdicts and exit status"):
-        val direct = invoked(Probe(), t"")
-        val queued = invoked(Probe(), t"--workers=1")
+        val direct = invoked(Probe(), "")
+        val queued = invoked(Probe(), "--workers=1")
         (direct(0), queued(0), verdicts(direct(1)) == verdicts(queued(1)))
       . assert(_ == (1, 1, true))
 
       test(m"every queued assertion is announced before it starts"):
-        val labels = invoked(Probe(), t"--workers=1")(1)
-        scala.List(t"one", t"three", t"four", t"five").map: name =>
+        val labels = invoked(Probe(), "--workers=1")(1)
+        scala.List("one", "three", "four", "five").map: name =>
           index(labels, t"scheduled:$name") < index(labels, t"started:$name")
       . assert(_ == scala.List(true, true, true, true))
 
       test(m"an assertion within `aspirationally` records an aspiration"):
-        invoked(Probe(), t"")(1).filter(_.starts(t"completed:six"))
-      . assert(_ == scala.List(t"completed:six:aspire-fail"))
+        invoked(Probe(), "")(1).filter(_.starts("completed:six"))
+      . assert(_ == scala.List("completed:six:aspire-fail"))
 
       test(m"a pure aspiration is queued like any other assertion"):
-        invoked(Probe(), t"--workers=1")(1).filter(_.starts(t"scheduled:six"))
-      . assert(_ == scala.List(t"scheduled:six"))
+        invoked(Probe(), "--workers=1")(1).filter(_.starts("scheduled:six"))
+      . assert(_ == scala.List("scheduled:six"))
 
       test(m"a check runs inline and its value reaches a later assertion"):
-        invoked(Probe(), t"--workers=1")(1).filter(_.starts(t"completed:three"))
-      . assert(_ == scala.List(t"completed:three:pass"))
+        invoked(Probe(), "--workers=1")(1).filter(_.starts("completed:three"))
+      . assert(_ == scala.List("completed:three:pass"))
 
       test(m"a suite ends only after its last queued assertion, and the run after every suite"):
-        val labels = invoked(Probe(), t"--workers=1")(1)
-        ( index(labels, t"suite-ended:inner") > index(labels, t"completed:five:fail"),
-          labels.last == t"run-completed:false",
-          index(labels, t"suite-ended:probe") > index(labels, t"completed:six:aspire-fail") )
+        val labels = invoked(Probe(), "--workers=1")(1)
+        ( index(labels, "suite-ended:inner") > index(labels, "completed:five:fail"),
+          labels.last == "run-completed:false",
+          index(labels, "suite-ended:probe") > index(labels, "completed:six:aspire-fail") )
       . assert(_ == (true, true, true))
 
       test(m"several workers reach the same verdicts"):
-        verdicts(invoked(Probe(), t"--workers=4")(1))
-      . assert(_ == verdicts(invoked(Probe(), t"")(1)))
+        verdicts(invoked(Probe(), "--workers=4")(1))
+      . assert(_ == verdicts(invoked(Probe(), "")(1)))
 
       test(m"a suite asking for workers runs its assertions beside one another"):
-        verdicts(invoked(Parallel(), t"--workers=1")(1))
-      . assert(_ == scala.collection.immutable.Set(t"completed:first:pass", t"completed:second:pass"))
+        verdicts(invoked(Parallel(), "--workers=1")(1))
+      . assert(_ == scala.collection.immutable.Set("completed:first:pass", "completed:second:pass"))
 
       test(m"a suite's workers count for nothing when the host does not queue"):
-        verdicts(invoked(Parallel(), t"")(1))
-      . assert(_ == scala.collection.immutable.Set(t"completed:first:fail", t"completed:second:fail"))
+        verdicts(invoked(Parallel(), "")(1))
+      . assert(_ == scala.collection.immutable.Set("completed:first:fail", "completed:second:fail"))
 
       test(m"an error escaping a worker terminates the run, after the traversal"):
-        val (exit, labels) = invoked(Escaping(), t"--workers=1")
-        (exit, labels.exists(_.starts(t"run-terminated:")), labels.contains(t"scheduled:after"))
+        val (exit, labels) = invoked(Escaping(), "--workers=1")
+        (exit, labels.exists(_.starts("run-terminated:")), labels.contains("scheduled:after"))
       . assert(_ == (2, true, true))
 
     test(n"square", m"square a number", n"quick")(3*3).assert(_ == 9)
 
-    test(m"double every value").over(Axis(t"n")(1, 2, 3, 4)): n =>
+    test(m"double every value").over(Axis("n")(1, 2, 3, 4)): n =>
       n*2
     . assert((n, result) => result == n*2)
 
@@ -649,7 +649,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
       codec.ordinal
     . assert((codec, ordinal) => ordinal >= 0 && ordinal < 3)
 
-    test(m"biaxial spread with a gap").over(Axis(t"x")(1, 2, 3), Axis(t"y")(10, 20)):
+    test(m"biaxial spread with a gap").over(Axis("x")(1, 2, 3), Axis("y")(10, 20)):
       case (x, y) if x + y != 23 => x*y
     . assert((x, y, result) => result == x*y)
 
@@ -658,47 +658,47 @@ object Tests extends Suite("testing", m"Probably Tests"):
     . assert(_.coincides(1.0))
 
     test(m"--scale sets the duration multiplier"):
-      Selection.parse(List(t"--scale=2.5")).scale
+      Selection.parse(List("--scale=2.5")).scale
     . assert(_.coincides(2.5))
 
     test(m"--scale is not mistaken for a name term"):
-      Selection.parse(List(t"--scale=2")).terms
+      Selection.parse(List("--scale=2")).terms
     . assert(_ == Nil)
 
     test(m"a non-positive or unparseable scale leaves the default"):
-      List(t"--scale=0", t"--scale=-1", t"--scale=soon").map(term => Selection.parse(List(term)).scale)
+      List("--scale=0", "--scale=-1", "--scale=soon").map(term => Selection.parse(List(term)).scale)
     . assert(_ == List(1.0, 1.0, 1.0))
 
     test(m"tag: terms parse as sets of alternatives which intersect"):
-      Selection.parse(List(t"tag:slow,network", t"tag:nightly")).tags
-    . assert(_ == List(Set(t"slow", t"network"), Set(t"nightly")))
+      Selection.parse(List("tag:slow,network", "tag:nightly")).tags
+    . assert(_ == List(Set("slow", "network"), Set("nightly")))
 
     test(m"not: terms parse as exclusions; an empty one is ignored"):
-      Selection.parse(List(t"not:tag:slow", t"not:kind:bench", t"not:")).exclusions.map(_.trivial)
+      Selection.parse(List("not:tag:slow", "not:kind:bench", "not:")).exclusions.map(_.trivial)
     . assert(_ == List(false, false))
 
     test(m"an open-ended range is a one-sided inclusive bound"):
-      Selection.parse(List(t"N=4..", t"N=..64")).constraints
+      Selection.parse(List("N=4..", "N=..64")).constraints
     . assert:
         _ == List
-          ( Selection.Constraint.Least(t"N", 4.0, true),
-            Selection.Constraint.Most(t"N", 64.0, true) )
+          ( Selection.Constraint.Least("N", 4.0, true),
+            Selection.Constraint.Most("N", 64.0, true) )
 
     test(m"a tag literal is a tag, and a test carries its tags in order"):
       impromptu(test(m"probe", n"slow", n"no-network")).tags.map(_.text)
-    . assert(_ == List(t"slow", t"no-network"))
+    . assert(_ == List("slow", "no-network"))
 
     test(m"a tagged test is admitted by any of a tag: term's alternatives"):
       val id = impromptu(test(m"probe", n"slow", n"network"))
 
-      List(t"tag:slow", t"tag:network,fast", t"tag:fast").map: term =>
+      List("tag:slow", "tag:network,fast", "tag:fast").map: term =>
         Selection.parse(List(term)).admits(id, Entry.Kind.Check, Nil, id.tags)
     . assert(_ == List(true, true, false))
 
     test(m"repeated tag: terms intersect"):
       val both = impromptu(test(m"probe", n"slow", n"network"))
       val lone = impromptu(test(m"lone", n"slow"))
-      val selection = Selection.parse(List(t"tag:slow", t"tag:network"))
+      val selection = Selection.parse(List("tag:slow", "tag:network"))
 
       ( selection.admits(both, Entry.Kind.Check, Nil, both.tags),
         selection.admits(lone, Entry.Kind.Check, Nil, lone.tags) )
@@ -707,7 +707,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
     test(m"not:tag: excludes the tagged tests and keeps the rest"):
       val slow = impromptu(test(m"slow one", n"slow"))
       val quick = impromptu(test(m"quick one"))
-      val selection = Selection.parse(List(t"not:tag:slow"))
+      val selection = Selection.parse(List("not:tag:slow"))
 
       ( selection.admits(slow, Entry.Kind.Check, Nil, slow.tags),
         selection.admits(quick, Entry.Kind.Check, Nil, quick.tags) )
@@ -715,8 +715,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
 
     test(m"not: on an axis constraint removes only the matching cells"):
       val id = impromptu(test(m"probe"))
-      val axis = Axis(t"N")(4, 8)
-      val selection = Selection.parse(List(t"not:N=4"))
+      val axis = Axis("N")(4, 8)
+      val selection = Selection.parse(List("not:N=4"))
 
       ( selection.admits(id, Entry.Kind.Check, List(axis.coordinate(4)), Nil),
         selection.admits(id, Entry.Kind.Check, List(axis.coordinate(8)), Nil),
@@ -725,7 +725,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
 
     test(m"not: on a kind removes that kind alone"):
       val id = impromptu(test(m"probe"))
-      val selection = Selection.parse(List(t"not:kind:bench"))
+      val selection = Selection.parse(List("not:kind:bench"))
 
       ( selection.admits(id, Entry.Kind.Bench, Nil, Nil),
         selection.admits(id, Entry.Kind.Check, Nil, Nil) )
@@ -734,7 +734,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
     test(m"not: on an identity removes that test from a wider selection"):
       val kept = impromptu(test(n"kept", m"kept"))
       val dropped = impromptu(test(n"dropped", m"dropped"))
-      val selection = Selection.parse(List(t"**", t"not:dropped"))
+      val selection = Selection.parse(List("**", "not:dropped"))
 
       ( selection.admits(kept, Entry.Kind.Check, Nil, Nil),
         selection.admits(dropped, Entry.Kind.Check, Nil, Nil) )
@@ -742,9 +742,9 @@ object Tests extends Suite("testing", m"Probably Tests"):
 
     test(m"open ranges admit from, and up to, their bounds"):
       val id = impromptu(test(m"probe"))
-      val axis = Axis(t"N")(2, 4, 8)
-      val least = Selection.parse(List(t"N=4.."))
-      val most = Selection.parse(List(t"N=..4"))
+      val axis = Axis("N")(2, 4, 8)
+      val least = Selection.parse(List("N=4.."))
+      val most = Selection.parse(List("N=..4"))
 
       axis.values.map: n =>
         ( least.admits(id, Entry.Kind.Check, List(axis.coordinate(n)), Nil),
@@ -757,28 +757,28 @@ object Tests extends Suite("testing", m"Probably Tests"):
       given details: Inclusion[Unit, Verdict.Detail] = (_, _, _, _) => ()
 
       impromptu:
-        test(m"spread", n"axial").over(Axis(t"n")(1, 2, 3)) { n => n }.assert(_ > 0)
+        test(m"spread", n"axial").over(Axis("n")(1, 2, 3)) { n => n }.assert(_ > 0)
 
       runner.listed.map: row =>
         ( row.id.name.text,
           row.kind,
           row.tags.map(_.text),
           row.axes.map { axis => (axis.spec.label, axis.values.map(_.text)) } )
-    . assert(_ == List((t"spread", Entry.Kind.Check, List(t"axial"), List((t"n", List(t"1", t"2", t"3"))))))
+    . assert(_ == List(("spread", Entry.Kind.Check, List("axial"), List(("n", List("1", "2", "3"))))))
 
     test(m"a listing keeps only the cells the selection admits"):
-      given runner: Runner[Unit] = listing(List(t"n=2.."))
+      given runner: Runner[Unit] = listing(List("n=2.."))
       given verdicts: Inclusion[Unit, Verdict] = (_, _, _, _) => ()
       given details: Inclusion[Unit, Verdict.Detail] = (_, _, _, _) => ()
 
-      impromptu(test(m"spread").over(Axis(t"n")(1, 2, 3)) { n => n }.assert(_ > 0))
+      impromptu(test(m"spread").over(Axis("n")(1, 2, 3)) { n => n }.assert(_ > 0))
       runner.listed.map { row => row.axes.map { axis => axis.values.map(_.text) } }
-    . assert(_ == List(List(List(t"2", t"3"))))
+    . assert(_ == List(List(List("2", "3"))))
 
     test(m"a declared emergent axis is listed with its bounds and no values"):
       val runner = listing()
       val id = impromptu(test(m"stress"))
-      val spec = Axis.Spec(t"N", Axis.Domain.Integral, emergent = true)
+      val spec = Axis.Spec("N", Axis.Domain.Integral, emergent = true)
       runner.declare(id, Entry.Kind.Stress, spec, 1.0, 64.0)
       runner.skip(id, Entry.Kind.Stress, Nil, 100L)
 
@@ -787,12 +787,12 @@ object Tests extends Suite("testing", m"Probably Tests"):
           (axis.spec.label, axis.spec.emergent, axis.values, axis.least, axis.most)
 
         (row.expected, axes)
-    . assert(_ == List((100L, List((t"N", true, Nil, 1.0, 64.0)))))
+    . assert(_ == List((100L, List(("N", true, Nil, 1.0, 64.0)))))
 
     test(m"a declaration for an unlisted test is not reported"):
-      val runner = listing(List(t"kind:bench"))
+      val runner = listing(List("kind:bench"))
       val id = impromptu(test(m"stress"))
-      runner.declare(id, Entry.Kind.Stress, Axis.Spec(t"N", Axis.Domain.Integral, true), 1.0, 8.0)
+      runner.declare(id, Entry.Kind.Stress, Axis.Spec("N", Axis.Domain.Integral, true), 1.0, 8.0)
       runner.skip(id, Entry.Kind.Stress, Nil, 100L)
       runner.listed
     . assert(_ == Nil)

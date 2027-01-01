@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 042952acfebefeaf198bd5b74840952d
++         val genre: Optional[Text] = Flag[Text]("genre")()
+
+@ 0 1 0 1f8f1a77141d876a0adc22e605c2ec15
++         val genre: Optional[Genre] = Flag[Genre]("genre")()

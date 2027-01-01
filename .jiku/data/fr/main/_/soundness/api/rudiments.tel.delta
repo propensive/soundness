@@ -1,0 +1,11 @@
+jiku 2 language
+
+!     `typeName[List[Int]]` is `t"List[Int]"`, rendered by the compiler's own printer when the
+!     code compiles, with any capture-checking annotations stripped. Useful for messages and for
+!     generic code which names the type it was instantiated at.
+@ 0 3 0 102b76529d226cf407a3c09ba5dfe21c
++   detail
++       `typeName[List[Int]]` est `t"List[Int]"`, rendu par l'afficheur du compilateur lui-même
++       lors de la compilation du code, débarrassé de toute annotation de contrôle des captures.
++       Utile pour les messages et pour le code générique qui nomme le type avec lequel il a été
++       instancié.

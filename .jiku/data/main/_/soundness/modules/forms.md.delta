@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 056f45d0b43bf51c18c4106f79ba8dce
++ val form = elicit[Troupe](validation = Validation(), submit = "Save")
+
+@ 0 1 0 05b3aa41a0ab130d187cb0a15f3e4431
++ val query = "leader.name=Quince&leader.email=quince%40example.com&name=Mechanicals".as[Query]
+
+@ 0 1 0 013f911a420f94a7158aa0945de503f7
++ "leader.name=Quince&leader.email=nobody&name=Mechanicals".as[Query].as[Troupe]

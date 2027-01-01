@@ -16,7 +16,7 @@ detail
     import strategies.throwUnsafely
     import systems.javaBaseSystem
 
-    val greeting: Text = t"Hello, world".upper
+    val greeting: Text = "Hello, world".upper
     val xs: List[Int] = List(3, 1, 2)
     val user: Text = System.properties.user.name()
     ```
@@ -166,8 +166,8 @@ entry .Map   the opaque hash map `proscenium.Map`, with its companion as a stabl
     ```scala
     import soundness.*
 
-    val ages = Map(t"Hamlet" -> 30)
-    ages.confine(t"Hamlet").let(ages(_))   // 30
+    val ages = Map("Hamlet" -> 30)
+    ages.confine("Hamlet").let(ages(_))   // 30
     ```
 
 entry .Chain   the opaque lazy sequence `proscenium.Chain`, with its companion as a stable value
@@ -329,8 +329,8 @@ entry .confine   `xs.confine(index)`: checks an index against a value and return
     ```scala
     import soundness.*
 
-    val ages = Map(t"Hamlet" -> 30)
-    ages.confine(t"Hamlet").let(ages(_))   // 30
+    val ages = Map("Hamlet" -> 30)
+    ages.confine("Hamlet").let(ages(_))   // 30
     ```
 
 entry .pick   `xs.pick(index) { i => … }`: checks an index and runs a lambda with it confined, or gives `Unset`
@@ -374,7 +374,7 @@ entry .define   `xs.define(index, value)`: a copy of a container with one positi
     import soundness.*
     import dysasymptotics.linearEdit
 
-    Map(t"Hamlet" -> 30).define(t"Ophelia", 25)
+    Map("Hamlet" -> 30).define("Ophelia", 25)
     ```
 
 entry .omit   `xs.omit(index)`: a copy of a container without one key or position
@@ -393,8 +393,8 @@ entry .keep   the first (or, with `Bidi.Rtl`, the last) `count` elements, or the
     ```scala
     import soundness.*
 
-    t"Hello".keep(1, Bidi.Rtl)         // t"o"
-    t"HELLOworld".keep(_.isUpper)      // t"HELLO"
+    "Hello".keep(1, Bidi.Rtl)         // "o"
+    "HELLOworld".keep(_.isUpper)      // "HELLO"
     ```
 
 entry .skip   all but the first (or, with `Bidi.Rtl`, the last) `count` elements, or all after the leading matching run
@@ -415,7 +415,7 @@ entry .via   `stream.via(stage)`: a stream pulled through a stage with a `Ductil
     import codepages.utf8Codepage
     import charsets.utf8Charset
 
-    val bytes: Data = t"The quick brown fox".in[Data]
+    val bytes: Data = "The quick brown fox".in[Data]
     bytes.stream.via(summon[Charset]).memoize
     ```
 
@@ -467,7 +467,7 @@ entry .strategies   the error-handling strategies, merged from every library; `t
       import soundness.*
       import strategies.throwUnsafely
 
-      t"42".as[Int]
+      "42".as[Int]
       ```
   refer contingency.strategies
   entry .throwUnsafely   throws every error as an ordinary exception, with no capability required
@@ -500,7 +500,7 @@ entry .httpServers   the HTTP servers of scintillate, each a `Protocolic` given 
       import httpServers.soundnessHttpd
 
       def main(): Unit = supervise:
-        tcp"8080".serve[Http](Http.Response(Http.Ok)(t"served"))
+        tcp"8080".serve[Http](Http.Response(Http.Ok)("served"))
       ```
   refer scintillate.httpServers
   refer scintillate.Httpd

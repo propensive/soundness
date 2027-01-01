@@ -13,7 +13,7 @@ frame
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
       def prologue(args: List[Text]): Unit = application(args):
-        Out.println(t"Two households, both alike in dignity")
+        Out.println("Two households, both alike in dignity")
 frame
   label A body which says how it ended
   highlight Exit.Ok  the status which the shell receives
@@ -21,7 +21,7 @@ frame
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
       def prologue(args: List[Text]): Unit = application(args):
-        Out.println(t"Two households, both alike in dignity")
+        Out.println("Two households, both alike in dignity")
         Exit.Ok
 ##
 ```

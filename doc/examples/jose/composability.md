@@ -8,7 +8,7 @@ expiry is an instant from the time library, and the claims come back as the case
 compile
 frame
   label The claims
-  highlight Role(t"Hamlet",..t"Hamlet")
+  highlight Role("Hamlet",.."Hamlet")
   code
       import cloaks.heapCloak, providers.javaBaseProvider, strategies.throwUnsafely
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
@@ -18,9 +18,9 @@ frame
       case class Role(part: Text, play: Text)
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val claims = Jwt.Claims(issuer = t"globe", subject = t"burbage", expiry = now() + 1*Hour)
+      val claims = Jwt.Claims(issuer = "globe", subject = "burbage", expiry = now() + 1*Hour)
 
-      val jwt: Jwt = Jwt(claims, Role(t"Hamlet", t"Hamlet"))
+      val jwt: Jwt = Jwt(claims, Role("Hamlet", "Hamlet"))
 frame
   label Signed, as text
   highlight sign(key).in[Text]
@@ -33,9 +33,9 @@ frame
       case class Role(part: Text, play: Text)
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val claims = Jwt.Claims(issuer = t"globe", subject = t"burbage", expiry = now() + 1*Hour)
+      val claims = Jwt.Claims(issuer = "globe", subject = "burbage", expiry = now() + 1*Hour)
 
-      val token: Text = Jwt(claims, Role(t"Hamlet", t"Hamlet")).sign(key).in[Text]
+      val token: Text = Jwt(claims, Role("Hamlet", "Hamlet")).sign(key).in[Text]
 frame
   label Verified, and read back
   highlight json.as[Role]
@@ -48,9 +48,9 @@ frame
       case class Role(part: Text, play: Text)
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val claims = Jwt.Claims(issuer = t"globe", subject = t"burbage", expiry = now() + 1*Hour)
+      val claims = Jwt.Claims(issuer = "globe", subject = "burbage", expiry = now() + 1*Hour)
 
-      val token: Text = Jwt(claims, Role(t"Hamlet", t"Hamlet")).sign(key).in[Text]
+      val token: Text = Jwt(claims, Role("Hamlet", "Hamlet")).sign(key).in[Text]
       val role: Role = Jwt.verify(token, key.public).json.as[Role]
 ##
 ```

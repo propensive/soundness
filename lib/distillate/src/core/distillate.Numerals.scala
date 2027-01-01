@@ -75,12 +75,12 @@ object Numerals:
     if total > 0 then otherwise else if negative(text) then total.toByte else (-total).toByte
 
   inline def double[result >: Double](text: Text)(inline otherwise: => result): result =
-    if floating(text) then java.lang.Double.parseDouble(text.s) else otherwise
+    if floating(text) then java.lang.Double.parseDouble(text) else otherwise
 
   inline def float[result >: Float](text: Text)(inline otherwise: => result): result =
-    if floating(text) then java.lang.Float.parseFloat(text.s) else otherwise
+    if floating(text) then java.lang.Float.parseFloat(text) else otherwise
 
-  private[distillate] def negative(text: Text): Boolean = text.s.startsWith("-")
+  private[distillate] def negative(text: Text): Boolean = Primitive.startsWith(text, "-")
 
   // The value of `char` as a digit in `radix`, or -1 if it is not one.
   private def digit(char: Char, radix: Int): Int =
@@ -97,7 +97,7 @@ object Numerals:
   // `Long.parseLong` does, so that `Long.MinValue`, whose magnitude no `Long` holds, is
   // reachable; a positive result can therefore only mean failure.
   private[distillate] def negated(text: Text, radix: Int, minimum: Long, maximum: Long): Long =
-    val signed = text.s.startsWith("-") || text.s.startsWith("+")
+    val signed = Primitive.startsWith(text, "-") || Primitive.startsWith(text, "+")
     val limit = if negative(text) then minimum else -maximum
     val threshold = limit/radix
     var total = 0L
@@ -112,20 +112,20 @@ object Numerals:
         }
       }
 
-    val digits = if signed then text.s.length - 1 else text.s.length
+    val digits = if signed then Primitive.length(text) - 1 else Primitive.length(text)
     if stop.present || digits == 0 || radix < 2 || radix > 36 then 1L else total
 
   // Whether `Double.parseDouble` accepts `text`: surrounding whitespace, a sign, then `NaN`,
   // `Infinity`, a hexadecimal significand with a binary exponent, or a decimal significand with
   // an optional exponent, either of the last two with an optional `f`, `F`, `d` or `D`.
-  private[distillate] def floating(text: Text): Boolean = grammatical(text.s.trim.nn.tt)
+  private[distillate] def floating(text: Text): Boolean = grammatical(Primitive.trim(text))
 
   private val decimals: String = "0123456789"
   private val hexadecimals: String = "0123456789abcdefABCDEF"
 
   private def grammatical(trimmed: Text): Boolean =
-    val string = trimmed.s
-    val size = string.length
+    val string = trimmed
+    val size = Primitive.length(string)
 
     // Extends `after` by the next character if it is one of `chars`, or by the longest run of
     // them if `many`.
@@ -135,7 +135,7 @@ object Numerals:
       val start = (after: Interval).limit.n0
 
       trimmed.prefix(after): index =>
-        (many || index.n0 == start) && chars.indexOf(trimmed(index)) >= 0
+        (many || index.n0 == start) && Primitive.indexOf(chars, trimmed(index)) >= 0
 
     def at(interval: Interval in trimmed.type): Int = (interval: Interval).limit.n0
     def suffixed(interval: Interval in trimmed.type): Boolean = at(scan(interval, "fFdD")) == size
@@ -150,9 +150,11 @@ object Numerals:
     val sign = scan(trimmed.prefix(_ => false), "+-")
     val start = at(sign)
 
-    if string.startsWith("NaN", start) then start + 3 == size
-    else if string.startsWith("Infinity", start) then start + 8 == size
-    else if string.startsWith("0x", start) || string.startsWith("0X", start) then
+    if Primitive.startsWith(string, "NaN", start) then start + 3 == size
+    else if Primitive.startsWith(string, "Infinity", start) then start + 8 == size
+    else if Primitive.startsWith(string, "0x", start) ||
+      Primitive.startsWith(string, "0X", start)
+    then
       val prefix = scan(scan(sign, "0"), "xX")
       val whole = scan(prefix, hexadecimals, many = true)
       val point = scan(whole, ".")

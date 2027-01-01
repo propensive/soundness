@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       val password = Password(t"hunter2")
+@ 2 1 0 0309d945bf7d3c5b0ce7c0bf25d1cfbb
++       val password = Password(t"hunter2")
+
+!       val password = Password(t"hunter2")
+@ 2 1 0 1879592ba6a344be076e8eb92b37d5ee
++       val password = Password(t"hunter2")

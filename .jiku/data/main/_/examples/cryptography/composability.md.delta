@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 6 1 0 0b7f4104843987a10c1ce2fdb20c9454
++       val subject = Distinguished(commonName = "globe.example.com")
+
+@ 6 1 0 0013b314482007df155fae7d254a1f25
++       val subject = Distinguished(commonName = "globe.example.com")
+
+@ 6 1 0 162050119515dfe4126aabd9ca1acdbd
++       val subject = Distinguished(commonName = "globe.example.com")
+
+@ 0 1 0 1e05208695d11162105f21c1cbab3510
++ Out.println(certificate.subject.let(_.commonName).or("nobody"))

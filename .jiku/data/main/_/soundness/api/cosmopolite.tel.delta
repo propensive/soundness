@@ -1,0 +1,52 @@
+jiku 2 release
+
+@ 0 1 0 16c7199e38baff371def840df2225808
++     val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
+
+@ 0 1 0 102a84127e9686181fb1607f07d74f0a
++     greeting()   // "Bonjour"
+
+@ 0 1 0 16e46bff212645670657bbf5fb0ec2a7
++     List("año", "anzuelo", "ano").sort   // List("ano", "anzuelo", "año")
+
+@ 0 2 0 0a817b18241d972f09c272a1a40cb150
++       val hello: Polyglot[Text, en] = en("Hello")
++       val greeting: Polyglot[Text, en & fr] = hello | fr("Bonjour")
+
+@ 0 2 0 1d1399dceaaa07a101b95e918c48295e
++   entry #code   the language's ISO 639-1 code, such as `"fr"`
++   entry #name   the language's name in English, such as `"French"`
+
+@ 0 1 0 12e1dc0aa278cc090746c8089bfbdd0f
++       `fr("Bonjour")` is a `Polyglot[Text, fr]`. The argument is evaluated with a `Locale` of
+
+@ 0 2 0 12258e42a470a2341fd4ce1f6104d614
++       val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
++       val partial: Polyglot[Text, en & fr] = en("Hello")   // does not compile
+
+@ 0 1 0 1151969e1558da4211f2cca0e57a2fd1
++       greeting()   // "Bonjour"
+
+@ 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
++       given Locale[en & fr] = safely("fr".as[Locale[en & fr]]).or(Locale(en))
+
+@ 0 1 0 1b86579913c686561c6569f89e3f5092
++   entry .encodable   writes a locale as its language's code, such as `"fr"`
+
+@ 0 1 0 012fb804c5c5eb5e0290bbe948410cbb
++       ignored, so `"FR"`, `"fr-CA"` and `"fr_CA"` are all French. A code which is not one
+
+@ 0 1 0 08c158b4969362f50aa8a0cdc2da8ee4
++         en("Hello") | cy("Helo") | icelandic("Halló")
+
+@ 0 1 0 099fb8f88fe55ae80750e3b14de67d11
++       cy.name   // "Welsh"
+
+@ 0 1 0 1a0251f7ed8e312b1958ba0eb09ac074
++     def first: Text via pl = List("ó", "oz").minimum.or("")
+
+@ 0 1 0 17567a2451c351311104988208cd4159
++     first   // "oz"
+
+@ 0 1 0 0b6839bd9503dafe0b72f54dff52a6e1
++     List("pod", "ó", "oz").sort   // List("oz", "ó", "pod")

@@ -108,7 +108,7 @@ private[tasseomancy] object Framing:
 
   // Colour and style helpers: every figure's style is an inline declaration set, so an SVG is
   // self-contained.
-  private val hexDigits: Text = t"0123456789abcdef"
+  private val hexDigits: Text = "0123456789abcdef"
 
   def hexOf(color: Color in Srgb): Text =
     val srgb = color.to[Srgb]
@@ -123,14 +123,14 @@ private[tasseomancy] object Framing:
   def css(pairs: (Text, Text)*): Css.Style = Css.Style.of(pairs)
 
   def filled(color: Color in Srgb, opacity: Optional[Double] = Unset): Css.Style =
-    val base = List(t"fill" -> hexOf(color), t"stroke" -> t"none")
-    val alpha = opacity.lay(Nil): value => List(t"fill-opacity" -> Text(value))
+    val base = List("fill" -> hexOf(color), "stroke" -> "none")
+    val alpha = opacity.lay(Nil): value => List("fill-opacity" -> Text(value))
     Css.Style.of(base + alpha)
 
   def stroked(color: Color in Srgb, width: Double): Css.Style =
     css
-      ( t"fill" -> t"none", t"stroke" -> hexOf(color), t"stroke-width" -> px(width),
-        t"stroke-linejoin" -> t"round", t"stroke-linecap" -> t"round" )
+      ( "fill" -> "none", "stroke" -> hexOf(color), "stroke-width" -> px(width),
+        "stroke-linejoin" -> "round", "stroke-linecap" -> "round" )
 
   def textWidth(text: Text)(using metric: FontMetric, style: Chart.Style): Double =
     metric.width(text).value*style.fontSize
@@ -416,9 +416,9 @@ private[tasseomancy] object Framing:
       line + marks + titleFigures + ends(ordinate, Ordinate, point(frame.left, frame.top))
 
     List
-      ( Svg.Id(t"grid") -> Group(gridLines.reverse, id = Svg.Id(t"grid")),
-        Svg.Id(t"abscissa") -> Group(abscissaFigures, id = Svg.Id(t"abscissa")),
-        Svg.Id(t"ordinate") -> Group(ordinateFigures, id = Svg.Id(t"ordinate")) )
+      ( Svg.Id("grid") -> Group(gridLines.reverse, id = Svg.Id("grid")),
+        Svg.Id("abscissa") -> Group(abscissaFigures, id = Svg.Id("abscissa")),
+        Svg.Id("ordinate") -> Group(ordinateFigures, id = Svg.Id("ordinate")) )
 
   // The legend: a swatch and a name per series, stacked at the right or flowing along the bottom.
   def legend(frame: Frame, names: List[Text])
@@ -443,7 +443,7 @@ private[tasseomancy] object Framing:
       if !vertical then x += style.swatchSize + style.gap + textWidth(name) + style.gap*3
       index += 1
 
-    Svg.Id(t"legend") -> Group(figures.reverse, id = Svg.Id(t"legend"))
+    Svg.Id("legend") -> Group(figures.reverse, id = Svg.Id("legend"))
 
   // The parts of a chart whose legend, if any, occupies the given frame.
   def legendPart(frame: Optional[Frame], names: List[Text])
@@ -458,6 +458,6 @@ private[tasseomancy] object Framing:
   :   Chart.Drawing =
 
     val figures = style.backdrop(style.width, style.height, palette.background)
-    val backdrop = Group(figures, id = Svg.Id(t"backdrop"))
-    val all = (Svg.Id(t"backdrop") -> backdrop) :: parts
+    val backdrop = Group(figures, id = Svg.Id("backdrop"))
+    val all = (Svg.Id("backdrop") -> backdrop) :: parts
     Chart.Drawing(style.width, style.height, Nil, all.to[Ledger])

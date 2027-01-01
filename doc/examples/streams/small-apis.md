@@ -11,7 +11,7 @@ frame
   code
       import codepages.utf8Codepage, charsets.utf8Charset, strategies.throwUnsafely
 
-      val line = t"If music be the food of love, play on"
+      val line = "If music be the food of love, play on"
       val text = line.read[Text]
 frame
   label As bytes
@@ -19,7 +19,7 @@ frame
   code
       import codepages.utf8Codepage, charsets.utf8Charset, strategies.throwUnsafely
 
-      val line = t"If music be the food of love, play on"
+      val line = "If music be the food of love, play on"
       val text = line.read[Text]
       val bytes = line.read[Data]
 ##

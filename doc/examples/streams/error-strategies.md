@@ -13,7 +13,7 @@ frame
       import lineSeparation.adaptiveLinefeedLineSeparation
 
       def ages(): Optional[List[Int]] = safely:
-        t"13\nsweet\n80".source[Text].delineate.records.map(_.as[Int]).to[List]
+        "13\nsweet\n80".source[Text].delineate.records.map(_.as[Int]).to[List]
 frame
   label Each line, or nothing
   highlight safely(line.as[Int])  around the line
@@ -21,7 +21,7 @@ frame
       import lineSeparation.adaptiveLinefeedLineSeparation
 
       def ages(): List[Optional[Int]] =
-        t"13\nsweet\n80".source[Text].delineate.records.map: line =>
+        "13\nsweet\n80".source[Text].delineate.records.map: line =>
           safely(line.as[Int])
         . to[List]
 ##

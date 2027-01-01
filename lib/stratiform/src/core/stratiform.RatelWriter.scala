@@ -41,7 +41,6 @@ import contingency.*
 import denominative.*
 import fulminate.*
 import gastronomy.*
-import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
@@ -177,7 +176,7 @@ private[stratiform] object RatelWriter:
       val body = bytes(scalar, text)
 
       if !scalar.intern then vary(body) else
-        val key = scalar.encoding.or(t"").s+"\u0000"+text.s
+        val key = scalar.encoding.or("")+"\u0000"+text
 
         interned(_.at(key)).or:
           val ref = stringsSize

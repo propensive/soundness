@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 17971c970e1e0c6702c2ddbbe76dc893
++         givens("gossamer.Decimalizer").map(_.path)
+
+@ 0 1 0 1c4a4a57e004e4a918cce29059f2e1c0
++       Both are named by path: `givens("spectacular.Showable", "scala.Int")`. A class or an
+
+@ 0 1 0 0d53a53dd5f8fb131a76e5a899904904
++       `Text` is `java.lang.String`. A given whose `Self` is not a class, as a type
+
+@ 0 1 0 0c010ed7b57d2432034695f2df013319
++         ( "Holder",
+
+@ 0 1 0 0144d3b883890cf6199de2eb989393b7
++           List(frontier.Diagnostic.Requires("DecimalConverter", Unset, Nil)) )
+
+@ 0 2 0 1e4d02856ced909f0684f9e565b1db59
++       val shared = frontier.Diagnostic.Requires("Shared", Unset, Nil)
++       val first = frontier.Diagnostic.Candidate("First", Unset, List(shared))
+
+@ 0 1 0 172dc24bf11f412d152e2648b4ff9f32
++       frontier.Diagnostic.render(frontier.Diagnostic.Resolving("Root", Unset, List(first)))

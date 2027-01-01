@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 5 1 0 1ea847724a93a2d006dec9d01134fa5f
++       val blocks = Chain("Rosencrantz\nGuild".in[Data], "enstern\nOsric".in[Data])
+
+@ 5 1 0 19b0f6a75bfd5d3704bdf4888afc5ba5
++       val blocks = Chain("Rosencrantz\nGuild".in[Data], "enstern\nOsric".in[Data])

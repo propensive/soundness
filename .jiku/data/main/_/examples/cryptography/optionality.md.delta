@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1a7834e816acaa5f0d6d4837df155184
++   highlight or("nobody")  the meaning of absence, here
+
+@ 0 1 0 12f45e27bf083cc4025d07acf99ea343
++         certificate.subject.let(_.commonName).or("nobody")

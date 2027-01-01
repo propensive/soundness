@@ -82,16 +82,16 @@ object Benchmarks extends Suite("mime-bench", m"Gesticulate benchmarks"):
   private def encode(build: ByteArrayOutputStream => Unit): Workload =
     val out = ByteArrayOutputStream()
     build(out)
-    out.write(s"--$boundary--\r\n".getBytes(US_ASCII).nn)
+    out.write(Primitive.getBytes(s"--$boundary--\r\n", US_ASCII))
     Workload(out.toByteArray.nn)
 
   private def part(out: ByteArrayOutputStream, headers: String, body: scala.Array[Byte]): Unit =
-    out.write(s"--$boundary\r\n$headers\r\n".getBytes(US_ASCII).nn)
+    out.write(Primitive.getBytes(s"--$boundary\r\n$headers\r\n", US_ASCII))
     out.write(body)
-    out.write("\r\n".getBytes(US_ASCII).nn)
+    out.write(Primitive.getBytes("\r\n", US_ASCII))
 
   private def field(out: ByteArrayOutputStream, name: String, value: String): Unit =
-    part(out, s"Content-Disposition: form-data; name=\"$name\"\r\n", value.getBytes(US_ASCII).nn)
+    part(out, s"Content-Disposition: form-data; name=\"$name\"\r\n", Primitive.getBytes(value, US_ASCII))
 
   private def file(out: ByteArrayOutputStream, name: String, size: Int, seed: Int): Unit =
     val body = new scala.Array[Byte](size)
@@ -159,12 +159,12 @@ object Benchmarks extends Suite("mime-bench", m"Gesticulate benchmarks"):
   def run(): Unit =
     val bench = Bench()
 
-    agree(t"form, 64 KiB", form.large)
-    agree(t"form, 1 KiB", form.small)
-    agree(t"upload, 64 KiB", upload.large)
-    agree(t"upload, 1 KiB", upload.small)
-    agree(t"batch, 64 KiB", batch.large)
-    agree(t"batch, 1 KiB", batch.small)
+    agree("form, 64 KiB", form.large)
+    agree("form, 1 KiB", form.small)
+    agree("upload, 64 KiB", upload.large)
+    agree("upload, 1 KiB", upload.small)
+    agree("batch, 64 KiB", batch.large)
+    agree("batch, 1 KiB", batch.small)
 
     val formSize:   Quantity[Bytes[1]] = form.wire.length*Byte
     val uploadSize: Quantity[Bytes[1]] = upload.wire.length*Byte

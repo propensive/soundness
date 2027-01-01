@@ -75,9 +75,9 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       def name: Text
 
     object Choice:
-      given withPolicy: (Policy) => Choice = new Choice { def name = t"with" }
+      given withPolicy: (Policy) => Choice = new Choice { def name = "with" }
 
-      given withoutPolicy: Choice prohibits Policy = new Choice { def name = t"without" }
+      given withoutPolicy: Choice prohibits Policy = new Choice { def name = "without" }
 
     object WithPolicy:
       given policy: Policy = new Policy {}
@@ -90,7 +90,7 @@ object Tests extends Suite("givens", m"Frontier Tests"):
   // under the umbrella's catch-all, to the companion instance with `result`
   // inferred as `Text` (#2422).
   object Inlined:
-    inline def joined(xs: List[Text]): Text = xs.join(t", ")
+    inline def joined(xs: List[Text]): Text = xs.join(", ")
 
   def run(): Unit =
     suite(m"Rendering a diagnostic"):
@@ -98,31 +98,31 @@ object Tests extends Suite("givens", m"Frontier Tests"):
 
       test(m"a diagnostic longer than the limit ends with a count of the rest"):
         val leaves = List.tabulate(150)(index => found(t"Leaf$index"))
-        val text = Diagnostic.render(Diagnostic.Resolving(t"Root", Unset, leaves)).s
-        (text.split("✓").nn.length - 1, text.contains("… 50 more"))
+        val text = Diagnostic.render(Diagnostic.Resolving("Root", Unset, leaves))
+        (Primitive.split(text, "✓").length - 1, text.contains("… 50 more"))
       . assert(_ == (100, true))
 
       test(m"a diagnostic within the limit has no count of the rest"):
         val leaves = List.tabulate(100)(index => found(t"Leaf$index"))
-        Diagnostic.render(Diagnostic.Resolving(t"Root", Unset, leaves)).s.contains("more")
+        Diagnostic.render(Diagnostic.Resolving("Root", Unset, leaves)).contains("more")
       . assert(_ == false)
 
       test(m"a repeated subtree is written once, then as above"):
-        val shared = Diagnostic.Requires(t"Shared", Unset, List(found(t"Inner")))
-        val first = Diagnostic.Candidate(t"First", Unset, List(shared))
-        val second = Diagnostic.Candidate(t"Second", Unset, List(shared))
-        val text = Diagnostic.render(Diagnostic.Resolving(t"Root", Unset, List(first, second))).s
-        (text.split("Inner").nn.length - 1, text.split("as above").nn.length - 1)
+        val shared = Diagnostic.Requires("Shared", Unset, List(found("Inner")))
+        val first = Diagnostic.Candidate("First", Unset, List(shared))
+        val second = Diagnostic.Candidate("Second", Unset, List(shared))
+        val text = Diagnostic.render(Diagnostic.Resolving("Root", Unset, List(first, second)))
+        (Primitive.split(text, "Inner").length - 1, Primitive.split(text, "as above").length - 1)
       . assert(_ == (1, 1))
 
-      def unstyled(text: Text): Text = text.s.replaceAll("\u001B\\[[;\\d]*m", "").nn.tt
+      def unstyled(text: Text): Text = Primitive.replaceAll(text, "\u001B\\[[;\\d]*m", "")
 
       val quarrel: Diagnostic =
-        val shared = Diagnostic.Requires(t"Shared", Unset, List(found(t"Inner")))
-        val first = Diagnostic.Candidate(t"first", Unset, List(shared))
-        val second = Diagnostic.Candidate(t"second", t"a remark", List(shared))
-        val absent = Diagnostic.Prohibits(t"Absent", t"absent", Nil)
-        Diagnostic.Resolving(t"Root", Unset, List(first, second, absent))
+        val shared = Diagnostic.Requires("Shared", Unset, List(found("Inner")))
+        val first = Diagnostic.Candidate("first", Unset, List(shared))
+        val second = Diagnostic.Candidate("second", "a remark", List(shared))
+        val absent = Diagnostic.Prohibits("Absent", "absent", Nil)
+        Diagnostic.Resolving("Root", Unset, List(first, second, absent))
 
       test(m"the markup, stripped of its markers, is the terminal's text without its colours"):
         delicious.Markup.plain(Diagnostic.markup(quarrel))
@@ -130,28 +130,28 @@ object Tests extends Suite("givens", m"Frontier Tests"):
 
       test(m"markup stripped is the terminal's text when the tree is cut short"):
         val leaves = List.tabulate(150)(index => found(t"Leaf$index"))
-        val tree = Diagnostic.Resolving(t"Root", Unset, leaves)
+        val tree = Diagnostic.Resolving("Root", Unset, leaves)
         delicious.Markup.plain(Diagnostic.markup(tree)) == unstyled(Diagnostic.render(tree))
       . assert(_ == true)
 
       test(m"markup stripped is the terminal's text when the root has no children"):
-        val tree = Diagnostic.Resolving(t"Root", Unset, Nil)
+        val tree = Diagnostic.Resolving("Root", Unset, Nil)
         (delicious.Markup.plain(Diagnostic.markup(tree)), unstyled(Diagnostic.render(tree)))
       . assert { (markup, text) => markup == text }
 
       test(m"the markup parses to the tree, with a repeated subtree marked as one"):
         def outline(node: delicious.Markup.Node): Text =
-          val remark = node.note.lay(t"") { note => t"($note)" }
-          val repeat = if node.repeated then t"*" else t""
-          val inner = if node.nodes.nil then t"" else node.nodes.map(outline).join(t"[", t" ", t"]")
+          val remark = node.note.lay("") { note => t"($note)" }
+          val repeat = if node.repeated then "*" else ""
+          val inner = if node.nodes.nil then "" else node.nodes.map(outline).join("[", " ", "]")
           t"${node.role.word}:${node.name}$remark$repeat$inner"
 
         delicious.SemanticMessage.parse(Diagnostic.markup(quarrel)).trees.bind(_.nodes).map(outline)
-      . assert(_ == List(t"resolving:Root[candidate:first[requires:Shared[found:Inner]] candidate:second(a remark)[requires:Shared*] prohibits:Absent(absent)]"))
+      . assert(_ == List("resolving:Root[candidate:first[requires:Shared[found:Inner]] candidate:second(a remark)[requires:Shared*] prohibits:Absent(absent)]"))
 
       test(m"markup of a tree cut short says how much was left out"):
         val leaves = List.tabulate(150)(index => found(t"Leaf$index"))
-        val markup = Diagnostic.markup(Diagnostic.Resolving(t"Root", Unset, leaves))
+        val markup = Diagnostic.markup(Diagnostic.Resolving("Root", Unset, leaves))
         delicious.SemanticMessage.parse(markup).trees.map: tree =>
           (tree.omitted, tree.nodes.bind(_.nodes).fuse(0)(state + 1))
       . assert(_ == List((50, 100)))
@@ -217,17 +217,17 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       demilitarize:
         import soundness.*
         case class Scene(heading: Text, number: Int)
-        Scene(t"A heath", 1).lens(_.setting = t"A desert place")
+        Scene("A heath", 1).lens(_.setting = "A desert place")
       . map(_.message)
-    . assert(_ == List(t"Scene has no field setting; its fields are heading, number"))
+    . assert(_ == List("Scene has no field setting; its fields are heading, number"))
 
     test(m"a mismatched lens assignment is reported in the lens's words"):
       demilitarize:
         import soundness.*
         case class Scene(heading: Text, number: Int)
-        Scene(t"A heath", 1).lens(_.number = t"one")
+        Scene("A heath", 1).lens(_.number = "one")
       . map(_.message)
-    . assert(_ == List(t"a value of type Text was assigned where a value of type Int is wanted"))
+    . assert(_ == List("a value of type String was assigned where a value of type Int is wanted"))
 
     test(m"a lens with no permission for dynamic access names the import"):
       demilitarize:
@@ -469,20 +469,20 @@ object Tests extends Suite("givens", m"Frontier Tests"):
         trait Choice:
           def name: Text
         given policy: Policy = new Policy {}
-        given withPolicy: (Policy) => Choice = new Choice { def name = t"with" }
+        given withPolicy: (Policy) => Choice = new Choice { def name = "with" }
         given withoutPolicy: scala.util.NotGiven[Policy] => Choice =
-          new Choice { def name = t"without" }
+          new Choice { def name = "without" }
         val chosen: Choice = summon[Choice]
       . filter(_.error).map(_.message)
     . assert(_ == Nil)
 
     test(m"a NotGiven guard picks the guarded given when its subject is present"):
       Guarded.WithPolicy.chosen.name
-    . assert(_ == t"with")
+    . assert(_ == "with")
 
     test(m"a NotGiven guard picks the unguarded given when its subject is absent"):
       Guarded.WithoutPolicy.chosen.name
-    . assert(_ == t"without")
+    . assert(_ == "without")
 
     // A `NotGiven[X]` requirement is unwrapped in the tree: `⊘ prohibits X`,
     // with the `X` that violates it beneath, labelled with the given that
@@ -557,7 +557,7 @@ object Tests extends Suite("givens", m"Frontier Tests"):
     test(m"a bare join over mapped elements compiles under import soundness.*"):
       demilitarize:
         import soundness.*
-        val y = List(t"a", t"b").map(_.upper).join
+        val y = List("a", "b").map(_.upper).join
       . filter(_.error).map(_.message)
     . assert(_ == Nil)
 
@@ -570,48 +570,48 @@ object Tests extends Suite("givens", m"Frontier Tests"):
     test(m"a join inside an inline def resolves its companion given"):
       demilitarize:
         import soundness.*
-        inline def joined(xs: List[Text]): Text = xs.join(t", ")
-        val y: Text = joined(List(t"a", t"b"))
+        inline def joined(xs: List[Text]): Text = xs.join(", ")
+        val y: Text = joined(List("a", "b"))
       . filter(_.error).map(_.message)
     . assert(_ == Nil)
 
     test(m"a join inside an inline def's lambda resolves its companion given"):
       demilitarize:
         import soundness.*
-        inline def render(xs: List[Text]): Text => Text = prefix => prefix+xs.join(t", ")
-        val y: Text = render(List(t"a", t"b"))(t"> ")
+        inline def render(xs: List[Text]): Text => Text = prefix => prefix+xs.join(", ")
+        val y: Text = render(List("a", "b"))("> ")
       . filter(_.error).map(_.message)
     . assert(_ == Nil)
 
     test(m"a join inside an inline def infers its result from the companion given"):
-      Inlined.joined(List(t"a", t"b"))
-    . assert(_ == t"a, b")
+      Inlined.joined(List("a", "b"))
+    . assert(_ == "a, b")
 
     test(m"a bare join compiles with the frontier.context catch-all in scope"):
       demilitarize:
         import frontier.context.explainMissingContext
-        val y = List(t"a", t"b").map(_.upper).join
+        val y = List("a", "b").map(_.upper).join
       . filter(_.error).map(_.message)
     . assert(_ == Nil)
 
     test(m"join with a separator compiles with the catch-all in scope"):
       demilitarize:
         import frontier.context.explainMissingContext
-        val y = List(t"a", t"b").join(t", ")
+        val y = List("a", "b").join(", ")
       . filter(_.error).map(_.message)
     . assert(_ == Nil)
 
     test(m"a stdlib List joins with the catch-all in scope"):
       demilitarize:
         import frontier.context.explainMissingContext
-        val y = scala.collection.immutable.List(t"a", t"b").map(_.upper).join
+        val y = scala.collection.immutable.List("a", "b").map(_.upper).join
       . filter(_.error).map(_.message)
     . assert(_ == Nil)
 
     test(m"the catch-all does not change join's inferred type"):
       demilitarize:
         import frontier.context.explainMissingContext
-        val y = List(t"a", t"b").join
+        val y = List("a", "b").join
         val z: Text = y
       . filter(_.error).map(_.message)
     . assert(_ == Nil)
@@ -644,7 +644,7 @@ object Tests extends Suite("givens", m"Frontier Tests"):
         import frontier.context.explainMissingContext
         import turbulence.*
         trait Widget
-        t"data".read[Widget]
+        "data".read[Widget]
       . map(_.message)
     . assert: msgs =>
         msgs.exists: m =>
@@ -666,8 +666,8 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       . map(_.message)
     . assert: msgs =>
         msgs.exists: m =>
-          m.contains("contextual value not found: ") && m.linesIterator.next().contains("Closing")
-          && !m.linesIterator.next().contains("Opening") && m.contains("Opening")
+          m.contains("contextual value not found: ") && m.cut("\n").head.contains("Closing")
+          && !m.cut("\n").head.contains("Opening") && m.contains("Opening")
 
 
     // A type may say why it is not there with a `Solvable` instance, which is read only here,
@@ -677,7 +677,7 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       test(m"the size of a list says what it costs, and which import accepts that"):
         demilitarize:
           import frontier.context.explainMissingContext
-          val cast: List[Text] = List(t"Lear", t"Kent")
+          val cast: List[Text] = List("Lear", "Kent")
           cast.size
         . map(_.message)
       . assert: messages =>
@@ -689,8 +689,8 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       test(m"appending to a list says what it costs"):
         demilitarize:
           import frontier.context.explainMissingContext
-          val cast: List[Text] = List(t"Lear", t"Kent")
-          cast :+ t"Fool"
+          val cast: List[Text] = List("Lear", "Kent")
+          cast :+ "Fool"
         . map(_.message)
       . assert(_.exists(_.contains("import dysasymptotics.linearEdit")))
 
@@ -698,7 +698,7 @@ object Tests extends Suite("givens", m"Frontier Tests"):
         demilitarize:
           import frontier.context.explainMissingContext
           import dysasymptotics.linearSize
-          val cast: List[Text] = List(t"Lear", t"Kent")
+          val cast: List[Text] = List("Lear", "Kent")
           cast.size
         . filter(_.error).map(_.message)
       . assert(_ == Nil)
@@ -808,8 +808,8 @@ object Tests extends Suite("givens", m"Frontier Tests"):
         . map(_.message)
       . assert: messages =>
           messages.exists: message =>
-            message.linesIterator.next().contains("no play") &&
-              !message.linesIterator.next().contains("no prologue") &&
+            message.cut("\n").head.contains("no play") &&
+              !message.cut("\n").head.contains("no prologue") &&
               message.contains("requires")
 
       test(m"each thing a candidate lacks gives its own account"):
@@ -860,65 +860,65 @@ object Tests extends Suite("givens", m"Frontier Tests"):
 
       val location: Text =
         val source = runtimeClass(this).getProtectionDomain.nn.getCodeSource.nn
-        java.io.File(source.getLocation.nn.toURI).getPath.nn.tt
+        java.io.File(source.getLocation.nn.toURI).getPath.nn
 
       lazy val givens: Givens = Givens(List(location))
-      val rank: Text = t"frontier.Tests.Indexed.Rank"
+      val rank: Text = "frontier.Tests.Indexed.Rank"
 
       test(m"a typeclass's importable instances are found by its path"):
         givens(rank).map(_.name).to[Set]
-      . assert(_ == Set(t"intRank", t"textRank", t"anyRank"))
+      . assert(_ == Set("intRank", "textRank", "anyRank"))
 
       test(m"an instance for another type is left out when a type is named"):
-        givens(rank, t"scala.Int").map(_.name).to[Set]
-      . assert(_ == Set(t"intRank", t"anyRank"))
+        givens(rank, "scala.Int").map(_.name).to[Set]
+      . assert(_ == Set("intRank", "anyRank"))
 
       test(m"a type is named where it is defined, and not by an alias of it"):
-        givens(rank, t"anticipation.internal.Text").map(_.name).to[Set]
-      . assert(_ == Set(t"textRank", t"anyRank"))
+        givens(rank, "java.lang.String").map(_.name).to[Set]
+      . assert(_ == Set("textRank", "anyRank"))
 
       test(m"an instance has the path it is imported by"):
-        givens(rank, t"scala.Int").map(_.path).to[Set]
+        givens(rank, "scala.Int").map(_.path).to[Set]
       . assert: paths =>
-          paths == Set(t"frontier.Tests.Indexed.intRank", t"frontier.Tests.Indexed.anyRank")
+          paths == Set("frontier.Tests.Indexed.intRank", "frontier.Tests.Indexed.anyRank")
 
       test(m"an instance says which type it is for, if it is for one"):
         givens(rank).map { instance => instance.name -> instance.self }.to[Set]
       . assert: selves =>
           selves == Set
-                     ( t"intRank" -> t"scala.Int",
-                       t"textRank" -> t"anticipation.internal.Text",
-                       t"anyRank" -> Unset )
+                     ( "intRank" -> "scala.Int",
+                       "textRank" -> "java.lang.String",
+                       "anyRank" -> Unset )
 
       test(m"a given at the top level of a package is imported from the package"):
-        givens(t"murmuration.SortAlgorithm").map(_.path).to[Set]
-      . assert(_.has(t"murmuration.sortingAlgorithms.timsort"))
+        givens("murmuration.SortAlgorithm").map(_.path).to[Set]
+      . assert(_.has("murmuration.sortingAlgorithms.timsort"))
 
       test(m"every instance is listed, each under the classes it is an instance of"):
         givens.instances.filter(_.typeclasses.has(rank)).map(_.name).to[Set]
-      . assert(_ == Set(t"intRank", t"textRank", t"anyRank"))
+      . assert(_ == Set("intRank", "textRank", "anyRank"))
 
       // A compiler of its own, with the same classpath, as a tool which drives one has.
       lazy val compiler: dotty.tools.dotc.core.Contexts.Context =
         val base = dotty.tools.dotc.core.Contexts.ContextBase()
         val context = base.initialCtx.fresh
-        context.setSetting(context.settings.classpath, location.s)
+        context.setSetting(context.settings.classpath, location)
         base.initialize()(using context)
         context
 
       test(m"a compiler's type finds the instances of its class"):
         given dotty.tools.dotc.core.Contexts.Context = compiler
-        val target = dotty.tools.dotc.core.Symbols.requiredClass(rank.s).typeRef
+        val target = dotty.tools.dotc.core.Symbols.requiredClass(rank).typeRef
         Givens.of(compiler).lookup(target).map(_.name).to[Set]
-      . assert(_ == Set(t"intRank", t"textRank", t"anyRank"))
+      . assert(_ == Set("intRank", "textRank", "anyRank"))
 
       test(m"an instance is found again in a compiler, as a member of its object"):
         given dotty.tools.dotc.core.Contexts.Context = compiler
 
-        givens(rank, t"scala.Int").bind(_.references).map: reference =>
-          reference.show.tt
+        givens(rank, "scala.Int").bind(_.references).map: reference =>
+          reference.show
         . to[Set]
       . assert: references =>
           references == Set
-                         ( t"frontier.Tests.Indexed.intRank.type",
-                           t"frontier.Tests.Indexed.anyRank.type" )
+                         ( "frontier.Tests.Indexed.intRank.type",
+                           "frontier.Tests.Indexed.anyRank.type" )

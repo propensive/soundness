@@ -34,7 +34,6 @@ package sedentary
 
 import anthology.*
 import anticipation.*
-import gossamer.*
 import hellenism.*
 import jacinta.*
 import prepositional.*
@@ -91,7 +90,7 @@ object Backend:
         superlunary.ScalaNative(List(nativeOptions.mode.releaseFast))
 
       private lazy val hasNative: Boolean =
-        superlunary.ScalaNative.available && counterparts.plugin(t"nir").present
+        superlunary.ScalaNative.available && counterparts.plugin("nir").present
 
       def rig(platform: Backend): Optional[Venue.Measurer] = platform match
         case Backend.Jvm      => Unset

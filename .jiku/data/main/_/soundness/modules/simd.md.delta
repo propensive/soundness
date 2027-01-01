@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 1 0 074e34776adcae30091447954094816f
++ val speech: Data = "To be, or not to be, that is the question".in[Data]
+
+@ 0 2 0 1119014a4b9c58dd09015ecc462cee49
++ val quarto: Data = "O that this too too sallied flesh would melt".in[Data]
++ val folio: Data = "O that this too too solid flesh would melt".in[Data]
+
+@ 0 1 0 0e76cd58d5f515011f572589481ddaa9
++ val digits: Data = "0123456789abcdef".in[Data]
+
+@ 0 1 0 1ade52124132d7f604d839def247fad3
++   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
+
+@ 0 1 0 11ad273847469b371d5050c3a9318b29
++ val written: Data = "546f2062652c206f72206e6f7420746f206265".in[Data]
+
+@ 0 1 0 1a069177d314c50d17245165bae6c3d9
++ val lines: Data = "To be, or not to be,\nthat is the question:\n".in[Data]

@@ -90,7 +90,7 @@ trait TypeShapes:
 
     def apply(parameters: List[(Text, Type)], result: Type)(using Quotes): Method =
       given Contexts.Context = context
-      val names = lowered(parameters): (name, _) => Names.termName(name.s)
+      val names = lowered(parameters): (name, _) => Names.termName(name)
       val types = lowered(parameters)(_(1).rawType)
       Universal.cast[Method](wrapType(Types.MethodType(names)(_ => types, _ => result.rawType)))
 
@@ -103,7 +103,7 @@ trait TypeShapes:
       def names: List[Text] =
         List.from:
           Universal.cast[Types.MethodType](tpe.rawType).paramNames
-          . map(scala.Universal.toString(_).tt)
+          . map(scala.Universal.toString(_))
 
       def result: Type = wrapType(Universal.cast[Types.MethodType](tpe.rawType).resType)
 
@@ -139,7 +139,7 @@ trait TypeShapes:
       def names: List[Text] =
         List.from:
           Universal.cast[Types.PolyType](tpe.rawType).paramNames
-          . map(scala.Universal.toString(_).tt)
+          . map(scala.Universal.toString(_))
 
       // The types which stand for the type parameters in the rest of the method's type.
       def parameters: List[Type] =

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1043b8dac264f3de16164613fecfa758
++   highlight Uds("/run/elsinore.sock")
+
+@ 0 1 0 19888a55801ecac306136e2ce4eb2df9
++           Uds("/run/elsinore.sock").listen[Data](connection => connection.source.memoize):

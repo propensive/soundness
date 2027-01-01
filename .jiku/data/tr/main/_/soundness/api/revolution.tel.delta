@@ -1,0 +1,7 @@
+jiku 2 language
+
+!       val signed = manifest + CreatedBy(t"Soundness")
+!       signed(CreatedBy)                 // t"Soundness"
+@ 0 2 0 18580975466182d10c6cea21d0992bdb
++       val signed = manifest + CreatedBy(t"Soundness")
++       signed(CreatedBy)                 // t"Soundness"

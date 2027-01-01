@@ -1,0 +1,54 @@
+jiku 2 release
+
+@ 0 1 0 1135438ce87c7c5f098050a294733649
++         Out.println("Hello world")
+
+@ 0 1 0 05a7927fff57da0f1930fbcb2e0a9631
++       values, so `resident`, `arguments`, `execute`, `Environment[Text]("HOME")` and `task` all
+
+@ 2 1 0 16f9ded4702b3b7512bc117caaded41d
++                 Out.println("Hello world")
+
+@ 2 1 0 020c52e3298a905e1f508018ec71e9df
++                 Out.println("Hello world")
+
+@ 0 2 0 1e90b63feccc193905622f90e92fa578
++                 then Out.println(t"Hello, ${resident.invokedAs.or("world")}")
++                 else Out.println("Hello world")
+
+@ 1 1 0 0d322f2feeb557f91bd4d387397e80ad
++                 Out.println("Hello world")
+
+@ 0 3 0 0203e3e74668ac0d176be83803cebb51
++           resident.invokedAs.let(_.cut("/").last) match
++             case "gunzip" => Out.println("decompressing")
++             case _         => Out.println("compressing")
+
+@ 0 1 0 14aee964dc17e2cf1ca13474cf7a8c6c
++             case Message.ConfigChanged => Out.println("another invocation changed the configuration")
+
+@ 0 2 0 064cc246e32bf8a90d7160270608f1a6
++             Out.println("Name?")
++             In.readLine().or("")
+
+@ 0 1 0 1f3e4cbf24c0c8cc06dd2b892f716046
++           val status: Int = resident.terminal("vi", List("-R", "notes.txt"))
+
+@ 0 3 0 1a65caf0b26008e60a3c55e98198b9b1
++             ( Launcher.Message.Data("stdout", "hello".in[Data]),
++               Launcher.Message.Credit("stdin", 65536L),
++               Launcher.Message.Signal("WINCH", 80, 24),
+
+@ 0 2 0 01e62c050a7340a11df6e8b802415aff
++       val environment: Environment = LazyEnvironment(List("HOME=/home/hamlet", "SHELL=/bin/zsh"))
++       environment.variable("HOME")   // "/home/hamlet"
+
+@ 0 2 0 12e7adce5c84c129174c873911893833
++         if !Upgrade.enabled then "this build cannot be upgraded"
++         else if Upgrade.pending then "the upgrade will be applied the next time the command is run"
+
+@ 0 1 0 07c40df96ae514d2190cffa088d8f11b
++           "the upgrade will be applied the next time the command is run"
+
+@ 0 1 0 082d58cb682c34d1127d2f2059e657a0
++             case Terminus.Pipe     => Out.println("a pipe")

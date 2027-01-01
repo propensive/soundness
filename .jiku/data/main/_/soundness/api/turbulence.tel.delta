@@ -1,0 +1,127 @@
+jiku 2 release
+
+@ 0 1 0 1fc0bb8b20c423741a83bcb04e50ed69
++     val text: Text = "The quick brown fox\njumps over the lazy dog"
+
+@ 0 1 0 13183034c05be0ae0186f12f7474b3b0
++     bytes.source[Data].delineate.records.to[List]  // List("The quick brown fox", "jumps over the lazy dog")
+
+@ 0 2 0 098428b57c31333b0b635649c87438fd
++       Row("apples", 3).source[Text]
++       Row("apples", 3).read[Text]   // "apples,3"
+
+@ 0 2 0 12ad1d1ef97c66800041c671483aa9bc
++       val input = java.io.ByteArrayInputStream(Array.unsafeJvm("hello".read[Data]))
++       input.read[Text]   // "hello"
+
+@ 0 2 0 1196c96870b537380169260571b301e2
++       val text = "The quick brown fox"
++       text.read[Text]          // "The quick brown fox"
+
+@ 0 1 0 07dfcee996343e3000ae679055069fd2
++       "the quick brown fox".read[Shout]   // Shout("THE QUICK BROWN FOX")
+
+@ 0 2 0 089b1c1a36facc26089a336b3fb9f5ee
++       "hello".writeTo(store)
++       "hello".read[Data].writeTo(store)   // bytes, through the decoding adapter
+
+@ 0 1 0 125da97b319f5a5c03c2694811aa9d00
++       "hello".read[Data].writeTo(output)
+
+@ 0 1 0 0c9c6c0762ede4fd1b4578ab8aba0f8c
++       "hello".read[Data].source[Data].pump(sink.intake(output))
+
+@ 0 1 0 1da9f8897316952c0e0a6d6aadec2862
++       val document: Document[Xml] = "<doc><a/></doc>".load[Xml]
+
+@ 0 1 0 0dc863e331bfcd741e3cb939f6ab004a
++               "a\r\nb\rc\nd".delineate.to[List]   // List("a", "b", "c", "d")
+
+@ 0 1 0 044aeb9de90f97650f079eed562d0129
++               "a\r\nb\rc\nd".delineate.to[List]   // List("a", "bc", "d")
+
+@ 0 1 0 10c620b11916209e1167402dc85ad792
++               "a\r\nb\rc\nd".delineate.to[List]   // List("a", "b", "cd")
+
+@ 0 1 0 097f16b87f51425f19039e32ef0c91ed
++               "a\r\nb\rc\nd".delineate.to[List]   // List("a", "bc\nd")
+
+@ 0 1 0 1aa3ad1e7b7e854a086165608bc088e1
++       "one two\nthree four\r\nfive".delineate.to[List]   // List("one two", "three four", "five")
+
+@ 0 2 0 1b997c933b94e6f40aca906cc34d518b
++       "The quick brown fox".source[Text].memoize
++       "The quick brown fox".source[Data].memoize
+
+@ 0 1 0 0d146845a9deb0380f8987a1b4a28be5
++       "The quick brown fox".read[Data].read[Text]   // "The quick brown fox"
+
+@ 0 1 0 0ea2967142f2e75f1c0e48b7c123c19a
++       "The quick brown fox".read[Data].writeTo(output)
+
+@ 0 1 0 15bf2bbd2e012b230315aacd05019a46
++       "<doc><a/></doc>".load[Xml]()
+
+@ 7 1 0 05cb60ecce8190ce02cfa579b1966d0b
++             val bytes: Data = "first\nsecond\r\nthird".read[Data]
+
+@ 7 1 0 0088f2583d2e07b700978057db7ca2f0
++             val bytes: Data = "first\nsecond\r\nthird".read[Data]
+
+@ 0 2 0 0d881e440d9eb84b1c5df9908d4b4924
++             val bytes: Data = "first\nsecond\r\nthird".read[Data]
++             bytes.source[Data].delineate.records.to[List]   // List("first", "second", "third")
+
+@ 4 1 0 0963ee2cd78b6a8c05afcd45cab9786f
++             val bytes: Data = "first\nsecond\r\nthird".read[Data]
+
+@ 0 1 0 15c2d82ce68199d81e83b686225a25e5
++             bytes.source[Data].delineate.records.map(_ + "\n").to[Chain].writeTo(output)
+
+@ 0 1 0 149c7436bdaf7d790162cce5475d9e59
++     val input: java.io.InputStream = "hello".source[Data].inputStream
+
+@ 0 2 0 1eda1774948fd046065e2a52996a63c4
++       relay.put("one")
++       relay.put("two")
+
+@ 0 1 0 019a90d34fb9db980eec4a9a6345efec
++       relay.stream.records.to[List]   // List("one", "two")
+
+@ 0 2 0 1397f5d277adaa710ca251956106a842
++       relay.put("a")
++       relay.put("b")
+
+@ 0 1 0 089d83e071c3458f1c722eceb72d74dc
++       relay.batches(50L).to[List]   // List(List("a", "b"))
+
+@ 0 2 0 03d8f653d9ecbf5315f1c4010a7dea1b
++       Out.println("started")
++       Err.println("a warning")
+
+@ 0 1 0 16c0c3970bd4cf2d080d2cbcf4709b2d
++       buffer.toString("UTF-8").nn.tt   // "routed"
+
+@ 0 1 0 143a335e0bda2536119a3ffee6832fc0
++       // Stdio.Capture(7, "shown", "")
+
+@ 0 2 0 17f3b4a1bf6274be11d842ae117d9384
++       Out.println("Hello world")
++       Out.print("no newline")
+
+@ 0 1 0 04b1d4d9f6725a501ed0921217ca53a1
++       Out.write("raw\n".read[Data])
+
+@ 1 1 0 17a72aef9a1495200a5f9a771ce51292
++       Err.println("a warning")
+
+@ 0 3 0 0755895dfb32d887032d9594c864ec40
++           ( Stream.Source(Stream("one")),
++             Stream.Source(Stream("two")),
++             Stream.Source(Stream("three")) )
+
+@ 0 1 0 1ceb4fae5463ee310f076a7a28c95a96
++         val subscribers = Divergence(Stream("shared"), 2)
+
+@ 0 1 0 0f55794fa149e31d1361d214eba44fe1
++         "hello".read[Data].source[Data].convey(sink.intake(output)).await()

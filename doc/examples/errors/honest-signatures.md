@@ -18,7 +18,7 @@ frame
 
       def stage(port: Int, part: Text): Text raises PortError raises CastError =
         if port < 1024 then abort(PortError(port))
-        if part == t"Yorick" then abort(CastError(part)) else part
+        if part == "Yorick" then abort(CastError(part)) else part
 frame
   label One of them answered
   focus rehearse..part))
@@ -30,11 +30,11 @@ frame
 
       def stage(port: Int, part: Text): Text raises PortError raises CastError =
         if port < 1024 then abort(PortError(port))
-        if part == t"Yorick" then abort(CastError(part)) else part
+        if part == "Yorick" then abort(CastError(part)) else part
 
       def rehearse(part: Text): Text raises CastError =
         recover:
-          case PortError(port) => t"understudy"
+          case PortError(port) => "understudy"
         . protect(stage(80, part))
 ##
 ```

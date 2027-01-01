@@ -182,7 +182,7 @@ private[cataclysm] object ValueTokenizer:
           buf.append(peekChar)
           cursor.advance()
 
-      classify(buf().s)
+      classify(buf())
 
     private def exponentAhead(): Boolean =
       digit(peek2) || ((peek2 == '+' || peek2 == '-') && digit(peek3))
@@ -190,13 +190,13 @@ private[cataclysm] object ValueTokenizer:
     private def classify(raw: String): ValueToken =
       if cursor.peek == '%' then
         cursor.advance()
-        ValueToken.Percentage(raw.toDouble, (raw+"%").tt)
+        ValueToken.Percentage(java.lang.Double.parseDouble(raw), (raw+"%"))
       else if !cursor.peek.isEnd && identStart(peekChar) then
         val unit = readName()
-        ValueToken.Dimension(raw.toDouble, unit, (raw+unit.s).tt)
+        ValueToken.Dimension(java.lang.Double.parseDouble(raw), unit, (raw+unit))
       else
         val integer = !raw.contains(".") && !raw.contains("e") && !raw.contains("E")
-        ValueToken.Number(raw.toDouble, integer, raw.tt)
+        ValueToken.Number(java.lang.Double.parseDouble(raw), integer, raw)
 
     // ── identifiers, functions and urls ───────────────────────────────────────
 
@@ -213,7 +213,7 @@ private[cataclysm] object ValueTokenizer:
       val name = readName()
 
       if cursor.peek == '(' then
-        if name.lower == t"url" then url()
+        if name.lower == "url" then url()
         else
           cursor.advance()
           ValueToken.Function(name)
@@ -224,7 +224,7 @@ private[cataclysm] object ValueTokenizer:
       cursor.advance()
       skipSpaces()
 
-      if cursor.peek == '"' || cursor.peek == '\'' then ValueToken.Function(t"url")
+      if cursor.peek == '"' || cursor.peek == '\'' then ValueToken.Function("url")
       else
         val buf = TextBuilder()
 

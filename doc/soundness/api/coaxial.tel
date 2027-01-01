@@ -40,8 +40,8 @@ detail
 
       port.listen[Data](connection => connection.source.memoize):
         // the echo server runs for the duration of this block
-        val reply: Stream[Data] over Credit = port.transmit(t"hello")
-        reply.memoize.utf8   // t"hello"
+        val reply: Stream[Data] over Credit = port.transmit("hello")
+        reply.memoize.utf8   // "hello"
     ```
 
     Nothing in the API names a platform. The primitive operations each role needs — bind and
@@ -205,7 +205,7 @@ entry .subscribe   joins a multicast group for the duration of a block, with a h
         val group = Multicast(ip"224.0.0.251", udp"mdns")
 
         group.subscribe(packet => Multicast.Reply.Group(packet.data)):
-          summon[Multicast.Subscription].send(t"hello, group".in[Data])
+          summon[Multicast.Subscription].send("hello, group".in[Data])
       ```
 
       The handler's verdict is a `Multicast.Reply`: `Group(data)` answers to the whole group
@@ -243,7 +243,7 @@ entry .transmit   sends one message to an endpoint: a reply stream back for a `S
       import codepages.utf8Codepage
       import socketBackends.javaBaseSockets
 
-      val reply: Stream[Data] over Credit = Uds(t"/run/service.sock").transmit(t"request")
+      val reply: Stream[Data] over Credit = Uds("/run/service.sock").transmit("request")
       reply.memoize
       ```
 
@@ -283,7 +283,7 @@ entry .react   drives a client-side conversation as a state machine, one `Contro
       val endpoint = Endpoint(ip"127.0.0.1", tcp"8080")
 
       val lines: Int = endpoint.react(0)[Text]: count ?=> line =>
-        if line == t"END" then Conclude(t"BYE", count) else Continue(count + 1)
+        if line == "END" then Conclude("BYE", count) else Continue(count + 1)
       ```
 
       Writing a protocol this way keeps its states explicit rather than implied by where
@@ -316,8 +316,8 @@ entry .exchange   a full-duplex conversation: `react`'s state machine plus a `Tr
       :   Int =
 
         endpoint.exchange(0)[Text] { count ?=> line =>
-          if line == t"END" then Terminate else Continue(count + 1)
-        } { transmitter => transmitter.send(t"HELLO") }
+          if line == "END" then Terminate else Continue(count + 1)
+        } { transmitter => transmitter.send("HELLO") }
       ```
 
       Coaxial's own socket givens are `Serviceable`, not `Duplexable` (a plain request/response
@@ -344,8 +344,8 @@ entry .duplex   lends a persistent bidirectional `Duplex` connection to a block,
       import logging.silentLogging
       import socketBackends.javaBaseSockets
 
-      Uds(t"/run/service.sock").duplex: duplex =>
-        duplex.send(Stream(t"request".in[Data]))
+      Uds("/run/service.sock").duplex: duplex =>
+        duplex.send(Stream("request".in[Data]))
         duplex.source.memoize   // the read side, until the peer closes
       ```
 
@@ -379,7 +379,7 @@ entry .connectableSessional   the `Sessional` given: `endpoint.session` lends a 
     val endpoint = Endpoint(ip"127.0.0.1", tcp"8080")
 
     endpoint.session: connection ?=>
-      connection.send(Stream(t"ping".in[Data]))
+      connection.send(Stream("ping".in[Data]))
     ```
 
 entry .Sessional   the session typeclass, re-exported from `aperture` so `import coaxial.*` compiles unchanged
@@ -671,7 +671,7 @@ entry .Socket   the socket vocabulary: the platform backend, the options, the ev
         import logging.silentLogging
         import socketBackends.javaBaseSockets
 
-        val reason = capture[Socket.Error](Uds(t"/nowhere.sock").duplex(_ => ())).reason
+        val reason = capture[Socket.Error](Uds("/nowhere.sock").duplex(_ => ())).reason
         reason == Socket.Error.Reason.Connect
         ```
     entry .Reason   why a connection failed, numbered 1 to 9
@@ -716,7 +716,7 @@ entry .Bind   the error raised when a socket cannot be bound
         import soundness.*
 
         Bind.Error(Bind.Error.Reason.PortInUse).message.text
-        // t"the socket could not be bound because another process is already bound to the port"
+        // "the socket could not be bound because another process is already bound to the port"
         ```
     entry .Reason   why a bind failed, numbered 1 to 4
         ```tabular
@@ -846,7 +846,7 @@ entry .Serviceable   what `transmit` and `react` need of an endpoint: a request 
       import socketBackends.javaBaseSockets
 
       val endpoint = Endpoint(ip"127.0.0.1", tcp"8080")
-      val response: Stream[Data] over Credit = endpoint.transmit(t"request")
+      val response: Stream[Data] over Credit = endpoint.transmit("request")
       ```
 
       A `Serviceable` can only respond, never send first; a `Duplexable` is a `Serviceable`
@@ -916,8 +916,8 @@ entry .Duplex   a persistent bidirectional connection: independent reads and wri
       import logging.silentLogging
       import socketBackends.javaBaseSockets
 
-      Uds(t"/run/service.sock").duplex: duplex =>
-        duplex.send(Stream(t"ping".in[Data]))
+      Uds("/run/service.sock").duplex: duplex =>
+        duplex.send(Stream("ping".in[Data]))
         val source = duplex.source                  // open once: a single reader
         val count = source.refill(Credit(64)).or(0) // one refill window is one message
         source.lend { region => range => region.materialize(range.capped(count)) }
@@ -942,7 +942,7 @@ entry .Duplex   a persistent bidirectional connection: independent reads and wri
       import strategies.throwUnsafely
 
       val (left, right) = Duplex.pair()
-      left.send(Stream(t"hello".in[Data]))
+      left.send(Stream("hello".in[Data]))
       left.close()
       right.source.memoize.utf8
       ```
@@ -993,9 +993,9 @@ entry .Control   a conversation's next step, returned by a `react` or `exchange`
       import codepages.utf8Codepage
       import Control.*
 
-      val step: Control[Int] = Reply(t"ack", 2)
+      val step: Control[Int] = Reply("ack", 2)
       val quiet: Control[Int] = Continue()
-      val last: Control[Int] = Conclude(t"bye")
+      val last: Control[Int] = Conclude("bye")
       Terminate: Control[Int]
       ```
 
@@ -1038,7 +1038,7 @@ entry .Transmissible   how a message becomes bytes on the way out: `serialize` t
       import codepages.utf8Codepage
 
       val ints: Int is Transmissible = summon[Text is Transmissible].contramap[Int](_.show)
-      ints.serialize(42).memoize   // the bytes of t"42"
+      ints.serialize(42).memoize   // the bytes of "42"
       ```
 
       The typeclass is pure (it extends `Typeclass.Pure`), so an instance may be summoned
@@ -1071,8 +1071,8 @@ entry .Ingressive   how bytes become a message on the way in: `deserialize` one 
       import strategies.throwUnsafely
       import charsets.utf8Charset
 
-      Ingressive.text.deserialize(t"hello".in[Data])              // t"hello"
-      Ingressive.decoder[Port].deserialize(t"443".in[Data]).number // 443
+      Ingressive.text.deserialize("hello".in[Data])              // "hello"
+      Ingressive.decoder[Port].deserialize("443".in[Data]).number // 443
       ```
 
       An instance may capture (a `Charset`, a tactic), so `#map` returns one capturing this
@@ -1098,7 +1098,7 @@ entry .Packet   a received datagram: its bytes, and the sender's address and por
       ```scala
       import soundness.*
 
-      val packet = Packet(t"ping".in[Data], ip"10.0.0.1", udp"domain")
+      val packet = Packet("ping".in[Data], ip"10.0.0.1", udp"domain")
       packet.sender
       ```
   entry #data   the datagram's bytes, at most the `Socket.Option.DatagramSize` in effect
@@ -1136,10 +1136,10 @@ entry .Uds   a Unix-domain socket, by the path of its socket file; servable and 
       ```scala
       import soundness.*
 
-      val docker = Uds(t"/var/run/docker.sock")
-      docker.show                 // t"/var/run/docker.sock"
-      docker.inspect              // t"⇄/var/run/docker.sock"
-      docker.at(t"/info")         // a Uds.Endpoint
+      val docker = Uds("/var/run/docker.sock")
+      docker.show                 // "/var/run/docker.sock"
+      docker.inspect              // "⇄/var/run/docker.sock"
+      docker.at("/info")         // a Uds.Endpoint
       ```
 
       Unix-domain sockets exist on the JVM backend only: on Scala Native and WASI the
@@ -1186,11 +1186,11 @@ entry .Multicast   a multicast group and port, subscribed to with `subscribe` or
       import socketBackends.javaBaseSockets
 
       val mdns = Multicast(ip"224.0.0.251", udp"mdns")
-      mdns.show   // t"224.0.0.251:5353"
+      mdns.show   // "224.0.0.251:5353"
 
       supervise:
         mdns.subscribe(packet => Multicast.Reply.Ignore):
-          summon[Multicast.Subscription].send(t"announcement".in[Data])
+          summon[Multicast.Subscription].send("announcement".in[Data])
       ```
 
       The group's port is bound with address and port reuse, so several programs on one host
@@ -1348,8 +1348,8 @@ entry .Tls   the configuration of a TLS connection: trust and keys, verification
       ```scala
       import soundness.*
 
-      val http: Tls = Tls(protocols = List(t"h2", t"http/1.1"))
-      val modern: Tls = Tls(versions = List(t"TLSv1.3"))
+      val http: Tls = Tls(protocols = List("h2", "http/1.1"))
+      val modern: Tls = Tls(versions = List("TLSv1.3"))
       ```
 
       The JVM `Tls` has six fields: `#context` (an `SSLContext`, or `Unset` for the JVM
@@ -1377,7 +1377,7 @@ entry .Tls   the configuration of a TLS connection: trust and keys, verification
       import strategies.throwUnsafely
 
       def keystore: Data = ???   // PKCS#12 bytes, from wherever secrets live
-      val server: Tls = Tls.keyed(keystore, t"secret")
+      val server: Tls = Tls.keyed(keystore, "secret")
       ```
   entry .certificate   the DER encoding of the keystore's first certificate under a private key; JVM only
       The certificate a `SecurePort` bound with `.keyed(keystore, password)` presents, and so
@@ -1392,7 +1392,7 @@ entry .Tls   the configuration of a TLS connection: trust and keys, verification
       itself, since the pin names the peer. On Scala Native, off also disables certificate
       verification altogether.
   entry #protocols   the ALPN application protocols to offer, in preference order; JVM only
-      `List(t"h2", t"http/1.1")`, say. Empty offers no ALPN. The peer's selection is read
+      `List("h2", "http/1.1")`, say. Empty offers no ALPN. The peer's selection is read
       from `Duplex#alpnProtocol`.
   entry #versions   the TLS protocol versions to allow (`TLSv1.3`, …); empty for the context's defaults; JVM only
   entry #mutual   whether a `SecurePort` listening with this configuration demands a certificate of every client; JVM only
@@ -1414,7 +1414,7 @@ entry .TlsAcceptance   which peer configurations a TLS connection accepts: stric
       import cryptoPermits.permitUntrustedCertificates
 
       val lenient: TlsAcceptance = TlsAcceptance().permitSelfSigned.permitHostnameMismatch
-      val tls: Tls = lenient.tls(protocols = List(t"h2"))
+      val tls: Tls = lenient.tls(protocols = List("h2"))
       ```
 
       Certificate-level criteria — trust anchors, expiry, self-signature, hostname
@@ -1458,7 +1458,7 @@ entry .TlsAcceptance   which peer configurations a TLS connection accepts: stric
       def clientFingerprint: Data = ???
 
       val listener: Tls =
-        TlsAcceptance().pinning(clientFingerprint).keyed(serverStore, t"secret", mutual = true)
+        TlsAcceptance().pinning(clientFingerprint).keyed(serverStore, "secret", mutual = true)
       ```
   entry #versions   the TLS versions to allow, or `Nil` for the platform's default set
   entry #trust   the certificate criteria, a `Trust`
@@ -1555,7 +1555,7 @@ entry .SecureEndpoint   a `host:port` reached over TLS: the connectable counterp
               import internetAccess.online
               import socketBackends.javaBaseSockets
 
-              SecureEndpoint(t"example.com", 443).duplex: duplex =>
+              SecureEndpoint("example.com", 443).duplex: duplex =>
                 duplex.alpnProtocol   // Unset: the default configuration offers no ALPN
       alternative TLS with ALPN
         code
@@ -1565,10 +1565,10 @@ entry .SecureEndpoint   a `host:port` reached over TLS: the connectable counterp
               import internetAccess.online
               import socketBackends.javaBaseSockets
 
-              given Tls = Tls(protocols = List(t"h2", t"http/1.1"))
+              given Tls = Tls(protocols = List("h2", "http/1.1"))
 
-              SecureEndpoint(t"example.com", 443).duplex: duplex =>
-                duplex.alpnProtocol   // t"h2", if the peer speaks HTTP/2; else t"http/1.1"
+              SecureEndpoint("example.com", 443).duplex: duplex =>
+                duplex.alpnProtocol   // "h2", if the peer speaks HTTP/2; else "http/1.1"
       ##
       ```
 
@@ -1617,7 +1617,7 @@ entry .SecurePort   a TLS-secured listening TCP port: the server-side counterpar
 
       def keystore: Data = ???   // PKCS#12 bytes
 
-      given Tls = Tls.keyed(keystore, t"secret")
+      given Tls = Tls.keyed(keystore, "secret")
 
       supervise:
         SecurePort(tcp"8443").listen[Data](connection => connection.source.memoize):
@@ -1652,7 +1652,7 @@ entry .Connection   a raw Unix-domain connection: blocking Java streams and the 
       import soundness.*
 
       def check(connection: Connection): Boolean =
-        connection.peer == t"root"
+        connection.peer == "root"
       ```
   refer coaxial.listenConnections
   refer coaxial.Uds
@@ -1685,7 +1685,7 @@ entry .listenConnections   serves a Unix-domain socket with raw `Connection`s, f
       import coaxial.listenConnections
 
       supervise:
-        Uds(t"/tmp/daemon.sock").listenConnections(_.close(), ownerOnly = true):
+        Uds("/tmp/daemon.sock").listenConnections(_.close(), ownerOnly = true):
           ()
       ```
 

@@ -8,15 +8,15 @@ compile
 alternative A number of characters
   highlight keep(4)  the first four
   code
-      val kept = t"KINGlear".keep(4)
+      val kept = "KINGlear".keep(4)
 alternative From the right
   highlight Rtl  the last four
   code
-      val kept = t"KINGlear".keep(4, Rtl)
+      val kept = "KINGlear".keep(4, Rtl)
 alternative Those which match
   highlight _.isUpper  every capital letter
   code
-      val kept = t"KINGlear".keep(_.isUpper)
+      val kept = "KINGlear".keep(_.isUpper)
 ##
 ```
 

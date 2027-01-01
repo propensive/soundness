@@ -83,18 +83,18 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
     cursor = (cursor + 1) & (ring - 1)
     cursor
 
-  val present: Array[Text] = Array.tabulate(filled) { index => ("key-"+index).tt }
-  val absent: Array[Text] = Array.tabulate(ring) { index => ("absent-"+index).tt }
+  val present: Array[Text] = Array.tabulate(filled) { index => ("key-"+index) }
+  val absent: Array[Text] = Array.tabulate(ring) { index => ("absent-"+index) }
 
   // The rivals take `String`s or UTF-8 bytes; conversion happens once, outside the timing.
-  val presentStrings: Array[String] = present.map(_.s)
-  val absentStrings: Array[String] = absent.map(_.s)
+  val presentStrings: Array[String] = present
+  val absentStrings: Array[String] = absent
 
   val presentBytes: Array[scala.Array[Byte]] =
-    presentStrings.map(_.getBytes(StandardCharsets.UTF_8).nn)
+    presentStrings.map(Primitive.getBytes(_, StandardCharsets.UTF_8.nn))
 
   val absentBytes: Array[scala.Array[Byte]] =
-    absentStrings.map(_.getBytes(StandardCharsets.UTF_8).nn)
+    absentStrings.map(Primitive.getBytes(_, StandardCharsets.UTF_8.nn))
 
   // `readUnchecked` throughout: every index is a loop counter or ring cursor bounded by the
   // array it reads.
@@ -233,7 +233,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
         baseline = Engine.Guava,
         comparison = Baseline(compare = Min) )
 
-    . over(Engine, Axis(t"size")(1_000, 100_000)):
+    . over(Engine, Axis("size")(1_000, 100_000)):
         case (Engine.UlyssesBlake3, size) =>
           '{ ulysses.Benchmarks.buildUlyssesBlake3($size) }
 
@@ -286,7 +286,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
     // What growing a frozen filter costs: the same keys one at a time, in place through `add`
     // or at one copy of the bits per `+`.
     bench(m"Add elements one at a time")(target = 1*Second, baseline = Growth.InPlace)
-    . over(Growth, Axis(t"size")(1_000, 10_000)):
+    . over(Growth, Axis("size")(1_000, 10_000)):
         case (Growth.InPlace, size) =>
           '{
               val filter = BloomFilter[Text]($size, ulysses.Benchmarks.errorRate)[Blake3]

@@ -1,0 +1,24 @@
+jiku 2 release
+
+@ 0 1 0 0a716b981ac71955051178d323b04515
++ `_.opening.name = "Act One"`, and returns the new structure. Optics such as `Each` and
+
+@ 0 1 0 08a355cc3fcf249910f08e8af898a292
++ val play = Play(Act("Act I", List(Scene("A heath", 1), Scene("Forres", 2))), "Macbeth")
+
+@ 0 1 0 07ae937d275107df15455dec095e5ff0
++ Out.println(play.lens(_.opening.name = "Act One").inspect)
+
+@ 0 2 0 0ba40de79e56a8ce0531c111fcd90b36
++   ( _.opening.name = "Act One",
++     _.title = "The Tragedy of Macbeth" )
+
+@ 0 1 0 0ff82ef1521ab0ed17668a25ba500329
++ play.lens(_.opening.epilogue = "Exeunt")
+
+@ 0 1 0 0aad29bea6111a0f1ee3cb76c76d2abf
++ Out.println(play.lens(_.opening.scenes(Prim).place = "A desert place").opening.scenes.inspect)
+
+@ 0 2 0 0f250f4e41fd602218b24cc4a1366b70
++ Out.println(json.lens(_.opening.name = "Act One").show)
++ Out.println(json.lens(_.opening.scenes(Each).place = "Dunsinane").show)

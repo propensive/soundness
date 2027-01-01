@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 164a686cbdd7cd190096e1197898cd36
++       val bytes: Data = Player("Viola", 20).in[Data over Json]
+
+@ 0 1 0 1ce9d30f4a2cf76511980c5056f15e00
++       val bytes: Data = Player("Viola", 20).in[Data over Cbor]

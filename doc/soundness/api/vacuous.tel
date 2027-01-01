@@ -16,12 +16,12 @@ detail
     ```scala
     import soundness.*
 
-    val name: Optional[Text] = t"Hamlet"
+    val name: Optional[Text] = "Hamlet"
     val nickname: Optional[Text] = Unset
 
-    name.or(t"anonymous")          // t"Hamlet"
-    nickname.or(t"anonymous")      // t"anonymous"
-    name.let(_.upper)              // Optional[Text]: t"HAMLET"
+    name.or("anonymous")          // "Hamlet"
+    nickname.or("anonymous")      // "anonymous"
+    name.let(_.upper)              // Optional[Text]: "HAMLET"
     name.lay(0)(_.length)          // Int: 6
     name.present                   // true
     ```
@@ -58,15 +58,15 @@ detail
     ```scala fuel
     alternative `Option`
       code
-          val users: Map[Text, Option[Text]] = Map(t"hamlet" -> Some(t"Hamlet"))
-          def email(name: Text): Option[Text] = if name == t"Hamlet" then Some(t"hamlet@example.com") else None
-          val result: Option[Option[Text]] = users.stdlib.get(t"hamlet").map(_.flatMap(email))
+          val users: Map[Text, Option[Text]] = Map("hamlet" -> Some("Hamlet"))
+          def email(name: Text): Option[Text] = if name == "Hamlet" then Some("hamlet@example.com") else None
+          val result: Option[Option[Text]] = users.stdlib.get("hamlet").map(_.flatMap(email))
     alternative `Optional`
       code
-          val users: Map[Text, Optional[Text]] = Map(t"hamlet" -> t"Hamlet")
-          def email(name: Text): Optional[Text] = if name == t"Hamlet" then t"hamlet@example.com" else Unset
-          val result: Optional[Text] = users.at(t"hamlet").let(email)
-          val address: Text = result.or(t"nobody@example.com")
+          val users: Map[Text, Optional[Text]] = Map("hamlet" -> "Hamlet")
+          def email(name: Text): Optional[Text] = if name == "Hamlet" then "hamlet@example.com" else Unset
+          val result: Optional[Text] = users.at("hamlet").let(email)
+          val address: Text = result.or("nobody@example.com")
     ##
     ```
 
@@ -102,11 +102,11 @@ entry .Optional   a value which may be absent, as the flat union `Unset | value`
       ```scala
       import soundness.*
 
-      val name: Optional[Text] = t"Hamlet"
+      val name: Optional[Text] = "Hamlet"
       val missing: Optional[Text] = Unset
 
-      name.let(_.upper).or(t"ANONYMOUS")   // t"HAMLET"
-      missing.lay(t"nobody")(_.upper)      // t"nobody"
+      name.let(_.upper).or("ANONYMOUS")   // "HAMLET"
+      missing.lay("nobody")(_.upper)      // "nobody"
       missing.absent                       // true
       ```
 
@@ -194,7 +194,7 @@ entry .or   the value if present, or a fallback
     import soundness.*
 
     val nickname: Optional[Text] = Unset
-    nickname.or(t"anonymous")   // t"anonymous"
+    nickname.or("anonymous")   // "anonymous"
     ```
 
 entry .let   transforms a present value; passes `Unset` through
@@ -206,9 +206,9 @@ entry .let   transforms a present value; passes `Unset` through
     import soundness.*
 
     def initial(text: Text): Optional[Char] = text.chars.head
-    val name: Optional[Text] = t"Hamlet"
+    val name: Optional[Text] = "Hamlet"
 
-    name.let(_.upper)                 // Optional[Text]: t"HAMLET"
+    name.let(_.upper)                 // Optional[Text]: "HAMLET"
     name.let(_.keep(1)).let(initial)  // Optional[Char]: 'H', with no nesting
     ```
 
@@ -223,7 +223,7 @@ entry .lay   a fallback for absence and a function for presence, giving a plain 
     ```scala
     import soundness.*
 
-    val name: Optional[Text] = t"Hamlet"
+    val name: Optional[Text] = "Hamlet"
     name.lay(0)(_.length)   // 6
     ```
 
@@ -251,8 +251,8 @@ entry .mask   discards a present value which satisfies a predicate
     ```scala
     import soundness.*
 
-    val name: Optional[Text] = t"Hamlet"
-    name.mask(_.length > 64)   // t"Hamlet": unchanged, since it is not unreasonably long
+    val name: Optional[Text] = "Hamlet"
+    name.mask(_.length > 64)   // "Hamlet": unchanged, since it is not unreasonably long
     ```
 
 entry .assume   the value, or a thrown `Optional.Error` if it is absent
@@ -266,8 +266,8 @@ entry .assume   the value, or a thrown `Optional.Error` if it is absent
     import soundness.*
     import unsafeExceptions.canThrowAny
 
-    val name: Optional[Text] = t"Hamlet"
-    name.assume   // t"Hamlet"
+    val name: Optional[Text] = "Hamlet"
+    name.assume   // "Hamlet"
     ```
 
 entry .presume   the value, or the type's `Default` if it is absent
@@ -279,7 +279,7 @@ entry .presume   the value, or the type's `Default` if it is absent
     import soundness.*
 
     val nickname: Optional[Text] = Unset
-    nickname.presume   // t"": the default Text
+    nickname.presume   // "": the default Text
     ```
 
 entry .option   the value as an `Option`, for the boundary with code that speaks `Option`
@@ -300,7 +300,7 @@ entry .optional   an `Option` or a `java.util.Optional` as an `Optional`
     ```scala
     import soundness.*
 
-    Some(t"Hamlet").optional                  // t"Hamlet": Optional[Text]
+    Some("Hamlet").optional                  // "Hamlet": Optional[Text]
     java.util.Optional.empty[Text].optional   // Unset
     ```
 
@@ -324,7 +324,7 @@ entry .puncture   makes a value optional: `Unset` when it equals one particular 
     ```scala
     import soundness.*
 
-    t"".puncture(t"")   // Unset
+    "".puncture("")   // Unset
     ```
 
 entry .only   keeps a value only where a partial function is defined, applying it
@@ -355,7 +355,7 @@ entry .compact   the present elements of a collection or iterator of `Optional`s
     ```scala
     import soundness.*
 
-    List[Optional[Text]](t"a", Unset, t"c").compact   // List(t"a", t"c")
+    List[Optional[Text]]("a", Unset, "c").compact   // List("a", "c")
     ```
 
 entry .entire   the whole collection if every element is present, or `Unset`
@@ -363,7 +363,7 @@ entry .entire   the whole collection if every element is present, or `Unset`
     of every element when none is `Unset`, and `Unset` if any is. One presence sweep, with the
     answer recorded in the result's type, where `compact` would silently drop the gaps.
 
-entry .default   the `Default` value of a type, summoned: `default[Text]` is `t""`
+entry .default   the `Default` value of a type, summoned: `default[Text]` is `""`
     `default[value]` is `summon[Default[value]]()`, the value a type falls back to.
     `presume` uses the same instance for an absent `Optional`.
 
@@ -411,7 +411,6 @@ entry .Default   the value a type falls back to, used by `presume` and `default`
       The given for `Long`, named `default` rather than `long`.
   entry .singleton   `Default[value]` for any singleton type with a `ValueOf`: its value
   entry .text   `Default[Text]`: the empty text
-  entry .string   `Default[String]`: the empty string
   entry .list   `Default[List[element]]`: `Nil`
   entry .set   `Default[Set[element]]`: the empty set
   entry .sequence   `Default[Sequence[element]]`: the empty sequence
@@ -430,7 +429,7 @@ entry .Optionality   the proof that a type is an `Optional`, required by every c
       ```scala
       import soundness.*
 
-      val name: Text = t"Hamlet"
+      val name: Text = "Hamlet"
       name.let(_.upper)   // does not compile
       ```
   entry .default   the macro given: an `Optionality[value]` when `Unset <: value`

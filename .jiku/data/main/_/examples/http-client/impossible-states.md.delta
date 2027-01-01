@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 19e8998c582f2d4f175263b1afd1e429
++       val response = url"https://example.com/".fetch(accept = "application/json")

@@ -18,13 +18,13 @@ frame
       val exit: Exit = x"<Pursued><by>a bear</by></Pursued>".as[Exit]
 frame
   label A case renamed for XML
-  highlight @name[Xml](t"chased")  the name of the element
+  highlight @name[Xml]("chased")  the name of the element
   code
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
 
       enum Exit:
-        @name[Xml](t"chased") case Pursued(by: Text)
+        @name[Xml]("chased") case Pursued(by: Text)
         case Alone(lines: Int)
 
       val exit: Exit = x"<chased><by>a bear</by></chased>".as[Exit]

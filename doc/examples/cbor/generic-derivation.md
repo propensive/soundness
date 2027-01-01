@@ -13,7 +13,7 @@ frame
 
       case class Reading(sensor: Text, value: Int)
 
-      val bytes: Data = Reading(t"Dunsinane", 12).in[Data over Cbor]
+      val bytes: Data = Reading("Dunsinane", 12).in[Data over Cbor]
 frame
   label The same bytes, read by a newer type
   highlight unit..celsius"  takes its default
@@ -22,9 +22,9 @@ frame
       import strategies.throwUnsafely
 
       case class Reading(sensor: Text, value: Int)
-      case class Report(sensor: Text, value: Int, unit: Text = t"celsius", wind: Optional[Int])
+      case class Report(sensor: Text, value: Int, unit: Text = "celsius", wind: Optional[Int])
 
-      val bytes: Data = Reading(t"Dunsinane", 12).in[Data over Cbor]
+      val bytes: Data = Reading("Dunsinane", 12).in[Data over Cbor]
       val report: Report = bytes.read[Report in Cbor]
 ##
 ```

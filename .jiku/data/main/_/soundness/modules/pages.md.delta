@@ -1,0 +1,39 @@
+jiku 2 release
+
+@ 0 1 0 11560b19a19226731e0801eb5db5911b
++ class Welcome extends Archetype, Mainstay, Masthead, Colophon, Headline("Welcome"):
+
+@ 0 1 0 10fc25e9724a4f4a065621b1d16d4646
++ class Guide extends Archetype, Breadcrumbs("home", "docs"), Mainstay, Masthead:
+
+@ 1 1 0 04a658d34ea7aa6e0e2979ec7c467cb8
++   override def stylesheetUrl: Optional[Text] = "/site.css"
+
+@ 0 1 0 06f3948c3351e53503906d688255b436
++ class Manual extends Archetype, VersoPanel, TopMenu, Headline("Manual"):
+
+@ 0 7 0 1a56e5df084a8e2a05daad9380ad84d3
++ class Landing extends Archetype, Hero("Build pages from parts"),
++     Archetype.StandardMetadata("Pages composed from archetypes"),
++     Archetype.Author("Shakespeare"), Archetype.Keywords("scala", "html"),
++     Archetype.Favicon("/icon.png"), Archetype.Canonical("https://example.com/"),
++     Archetype.ThemeColor("#336699"):
++   override def pageTitle: Text = "Example"
++   override def stylesheetUrl: Optional[Text] = "/site.css"
+
+@ 1 1 0 13a39d66b73f73de1fdc2904462c5c6a
++   override def stylesheetUrl: Optional[Text] = "/site.css"
+
+@ 0 1 0 093615643a23785e0e65d416080c1a5f
++   def brand: Text = "Admin"
+
+@ 0 1 0 089b298caaae77130875421d5047a22b
++     List(Dashboard.Card("Users", P("128 active")), Dashboard.Card("Revenue", P("4200")))
+
+@ 1 1 0 1fc4084ec1fa866214344d93f806260c
++   override def stylesheetUrl: Optional[Text] = "/site.css"
+
+@ 0 3 0 1aec7aa20f381ce40c4fafc65eb375f9
++       case "/"         => Http.Response(Http.Ok)(Linked())
++       case "/site.css" => Http.Response(Http.Ok)(Linked().css)
++       case _            => Http.Response(Http.NotFound)("No such page")

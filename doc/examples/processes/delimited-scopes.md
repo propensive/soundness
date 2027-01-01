@@ -27,7 +27,7 @@ frame
 
       def size(): Text = shell.session: terminal ?=>
         terminal.resize(132, 50)
-        t"\r".writeTo(terminal)
+        "\r".writeTo(terminal)
         terminal.text().trim
 ##
 ```

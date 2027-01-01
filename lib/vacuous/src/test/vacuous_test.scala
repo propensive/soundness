@@ -47,7 +47,7 @@ object Tests extends Suite("optional", m"Vacuous Tests"):
         def abstractType[notConcrete]: Unit =
           summon[notConcrete is Concrete]
       . map(_.message)
-    . assert(_ == List(t"↯/s.20.5 type notConcrete is abstract"))
+    . assert(_ == List("↯/s.20.5 type notConcrete is abstract"))
 
     test(m"Unexpanded inlined abstract method type is not concrete"):
       demilitarize:

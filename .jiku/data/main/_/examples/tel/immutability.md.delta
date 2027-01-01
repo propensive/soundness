@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 4 1 0 1c6af76d219b6c811c15206af9bd97b6
++       val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
+
+@ 4 2 0 02571b8dce730a6802facd8dada9cc9f
++       val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
++       val edited = account.modify("name", Tel.scalar("Horatio"))
+
+@ 4 2 0 17d9fb3d5276720c07dd3ecc3dad8cd2
++       val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
++       val edited = account.modify("name", Tel.scalar("Horatio"))

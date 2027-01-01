@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 5 1 0 10b83388ed91713810ccb8a0fae72c57
++         command("globe.raiseCurtain"):
+
+@ 0 2 0 16d61b4c68b629e71105ac60dddd76b2
++         command("globe.raiseCurtain"):
++           raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, "the theatre is closed"))

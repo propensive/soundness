@@ -27,7 +27,7 @@ detail
     ```scala
     import soundness.*
 
-    val cursor = Cursor(Iterator(t"hello ", t"world"))
+    val cursor = Cursor(Iterator("hello ", "world"))
     cursor.peek == 'h'        // true: the current character, without consuming it
     cursor.advance()          // past it, never touching the source
     cursor.position           // Sec: the second character
@@ -35,7 +35,7 @@ detail
     val word: Text = cursor.hold:
       val start = cursor.mark
       while cursor.peek != ' ' do cursor.advance()
-      cursor.grab(start, cursor.mark)   // t"ello", materialized across the two chunks
+      cursor.grab(start, cursor.mark)   // "ello", materialized across the two chunks
     ```
 
     A `Cursor` is built over a whole value (`Cursor(data)`, zero-copy for `Data`), an
@@ -60,7 +60,7 @@ detail
     import codepages.utf8Codepage
     import charsets.utf8Charset
 
-    val bytes: Data = t"The quick brown fox".in[Data]
+    val bytes: Data = "The quick brown fox".in[Data]
     val text: Text = bytes.stream.via(summon[Charset]).memoize
     bytes.stream.gather(0L): region => (count, range) => count + (range: Interval).size
     ```
@@ -126,30 +126,30 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
         code
             import soundness.*
 
-            val cursor = Cursor(Iterator(t"name = ", t"Zephyrine"))
+            val cursor = Cursor(Iterator("name = ", "Zephyrine"))
             cursor.peek == 'n'   // true: the current character, without consuming it
       frame
         label Advance to the delimiter, materializing the key
         code
             import soundness.*
 
-            val cursor = Cursor(Iterator(t"name = ", t"Zephyrine"))
+            val cursor = Cursor(Iterator("name = ", "Zephyrine"))
 
             val key: Text = cursor.hold:
               val start = cursor.mark
               while cursor.peek != ' ' do cursor.advance()
-              cursor.grab(start, cursor.mark)   // t"name"
+              cursor.grab(start, cursor.mark)   // "name"
       frame
         label Take a snapshot, look ahead, and restore it
         code
             import soundness.*
 
-            val cursor = Cursor(Iterator(t"name = ", t"Zephyrine"))
+            val cursor = Cursor(Iterator("name = ", "Zephyrine"))
 
             val key: Text = cursor.hold:
               val start = cursor.mark
               while cursor.peek != ' ' do cursor.advance()
-              cursor.grab(start, cursor.mark)   // t"name"
+              cursor.grab(start, cursor.mark)   // "name"
 
             val assigned: Boolean = cursor.lookahead:
               cursor.next() && cursor.peek == '='   // true, and the cursor is cued back to the space
@@ -158,19 +158,19 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
         code
             import soundness.*
 
-            val cursor = Cursor(Iterator(t"name = ", t"Zephyrine"))
+            val cursor = Cursor(Iterator("name = ", "Zephyrine"))
 
             val key: Text = cursor.hold:
               val start = cursor.mark
               while cursor.peek != ' ' do cursor.advance()
-              cursor.grab(start, cursor.mark)   // t"name"
+              cursor.grab(start, cursor.mark)   // "name"
 
             val assigned: Boolean = cursor.lookahead:
               cursor.next() && cursor.peek == '='
 
             cursor.consume(())("= ")                 // steps over the separator, stopping on its last character
             cursor.advance()
-            val value: Text = cursor.take(t"")(9)   // t"Zephyrine", refilled from the second chunk
+            val value: Text = cursor.take("")(9)   // "Zephyrine", refilled from the second chunk
             cursor.finished                          // true
       ##
       ```
@@ -230,10 +230,10 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       import soundness.*
       import codepages.utf8Codepage
 
-      val bytes: Data = t"GET / HTTP/1.1\r\n".in[Data]
+      val bytes: Data = "GET / HTTP/1.1\r\n".in[Data]
       val direct = Cursor(bytes)
-      val chunked = Cursor(Iterator(t"one", t"two", t"three"))
-      val streamed = Cursor[Text](Stream(Iterator(t"ab", t"cd")))
+      val chunked = Cursor(Iterator("one", "two", "three"))
+      val streamed = Cursor[Text](Stream(Iterator("ab", "cd")))
       ```
 
       Every cursor pre-loads its first non-empty chunk, so `unsafeDatum` and `peek` are valid
@@ -307,8 +307,8 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
         import soundness.*
         import codepages.utf8Codepage
 
-        val boundary = Cursor.Delimiter(t"\r\n--frontier".in[Data])
-        val cursor = Cursor(t"part one\r\n--frontier\r\npart two".in[Data])
+        val boundary = Cursor.Delimiter("\r\n--frontier".in[Data])
+        val cursor = Cursor("part one\r\n--frontier\r\npart two".in[Data])
         cursor.distance(boundary)   // 8
         ```
     entry .apply   a delimiter over a byte sequence, building its skip table
@@ -383,7 +383,7 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       ```scala
       import soundness.*
 
-      val cursor = Cursor(t"{}")
+      val cursor = Cursor("{}")
       cursor.peek == '{'           // true
       cursor.advance()
       cursor.advance()
@@ -404,7 +404,7 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
 
       case class Mismatch()(using Diagnostics) extends Error(m"mismatch")
 
-      val cursor = Cursor(t"HTTP/1.1".in[Data])
+      val cursor = Cursor("HTTP/1.1".in[Data])
       cursor.expect('H')(Mismatch())
       cursor.expect('T')(Mismatch())
       cursor.peek == 'T'   // true
@@ -486,7 +486,7 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       ```scala
       import soundness.*
 
-      val cursor = Cursor(t"abc")
+      val cursor = Cursor("abc")
       val count: Int = cursor.lend: region => range => (range: Interval).size   // 3
       cursor.unsafeAdvanceBy(count)(using Unsafe)
       ```
@@ -516,7 +516,7 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       import soundness.*
       import codepages.utf8Codepage
 
-      val cursor = Cursor(t"key=value".in[Data])
+      val cursor = Cursor("key=value".in[Data])
       cursor.seek('='.toByte.asInstanceOf[cursor.addressable.Operand])   // true
       cursor.peek == '='                                                   // true: stopped on it
       ```
@@ -554,12 +554,12 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       ```scala
       import soundness.*
 
-      val cursor = Cursor(Iterator(t"one", t"two", t"three"))
+      val cursor = Cursor(Iterator("one", "two", "three"))
 
       cursor.hold:
         val start = cursor.mark
         for i <- 1 to 7 do cursor.next()
-        cursor.grab(start, cursor.mark)   // t"onetwot"
+        cursor.grab(start, cursor.mark)   // "onetwot"
       ```
   entry #lookahead   runs an action inside a hold and restores the cursor to where it was on entry
       A non-consuming lookahead. Marks may be taken inside the action, which is given the
@@ -570,7 +570,7 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       ```scala
       import soundness.*
 
-      val cursor = Cursor(t"abcd")
+      val cursor = Cursor("abcd")
       cursor.lookahead(cursor.next() && cursor.peek == 'b')   // true
       cursor.peek == 'a'                                      // still true
       ```
@@ -625,7 +625,7 @@ entry .Credit   fine-grained backpressure demand: how many more elements a consu
       ```scala
       import soundness.*
 
-      val stream = t"hello".stream
+      val stream = "hello".stream
       stream.refill(Credit(3))   // 3: three characters readable
       ```
   refer zephyrine.Regulation
@@ -761,7 +761,7 @@ entry .Lineation   the policy deciding which element ends a line, so a cursor ca
       import soundness.*
       import lineation.linefeedChar
 
-      val cursor = Cursor(t"one\ntwo")
+      val cursor = Cursor("one\ntwo")
       for i <- 1 to 4 do cursor.next()
       (cursor.line, cursor.column)   // (Sec, Prim)
       ```
@@ -782,7 +782,7 @@ entry .lineation   the line-tracking policies, each a given to import by name
       import codepages.utf8Codepage
       import lineation.linefeedByte
 
-      val cursor = Cursor(t"a\nb\nc".in[Data])
+      val cursor = Cursor("a\nb\nc".in[Data])
       while cursor.next() do ()
       cursor.line   // Ter
       ```
@@ -1065,7 +1065,7 @@ entry .Stream   the pull endpoint of a pipeline: a buffer whose readable region 
       ```scala
       import soundness.*
 
-      val stream = Stream(Iterator(t"ab", t"cd"))
+      val stream = Stream(Iterator("ab", "cd"))
 
       stream.refill(Credit(10))                              // 2: one chunk at a time
       val first: Text = stream.lend(region => range => region.materialize(range))
@@ -1133,7 +1133,7 @@ entry .Stream   the pull endpoint of a pipeline: a buffer whose readable region 
         import soundness.*
         import codepages.utf8Codepage
 
-        val payload: Data = t"body".in[Data]
+        val payload: Data = "body".in[Data]
 
         val source: Stream.Source[Data] = Stream.Source[Data](payload.stream)
         ```
@@ -1149,9 +1149,9 @@ entry .stream   `value.stream` or `iterator.stream`: an in-memory pull stream, f
     import soundness.*
     import codepages.utf8Codepage
 
-    val bytes: Data = t"hello".in[Data]
+    val bytes: Data = "hello".in[Data]
     bytes.stream.memoize                                // a copy of the bytes
-    Iterator(t"a", t"b").stream.memoize                 // t"ab"
+    Iterator("a", "b").stream.memoize                 // "ab"
     ```
 
 entry .Intake   the push endpoint of a pipeline: a buffer whose writable region is lent zero-copy to one producer
@@ -1176,7 +1176,7 @@ entry .Intake   the push endpoint of a pipeline: a buffer whose writable region 
 
       Conduit[Data]() match
         case (intake, stream) =>
-          intake.put(t"abc".in[Data])
+          intake.put("abc".in[Data])
           intake.finish()
           stream.memoize   // the three bytes
       ```
@@ -1227,7 +1227,7 @@ entry .Conduit   the asynchronous boundary: an intake for the writing thread and
       import probates.panicProbate
       import strategies.throwUnsafely
 
-      val payload: Data = t"a long body".in[Data]
+      val payload: Data = "a long body".in[Data]
 
       supervise:
         Conduit[Data]() match
@@ -1300,7 +1300,7 @@ entry .Duct   a synchronous transformation stage, attachable to a stream with `v
 
           Duct.Progress(count, written)
 
-      val doubled: Data = Duct.feed(t"ab".in[Data], Doubler())   // the bytes of "aabb"
+      val doubled: Data = Duct.feed("ab".in[Data], Doubler())   // the bytes of "aabb"
       ```
 
       A duct is single-owner mutable state (compressors, partial atoms), so it is a stateful
@@ -1365,7 +1365,7 @@ entry .Ductile   makes a stage descriptor — a charset, a codepage, a compressi
       import charsets.utf8Charset
       import codepages.utf8Codepage
 
-      val text: Text = t"résumé"
+      val text: Text = "résumé"
       val bytes: Data = text.stream.via(summon[Codepage]).memoize
       bytes.stream.via(summon[Charset]).memoize == text   // true
       ```
@@ -1440,8 +1440,8 @@ entry .via   `stream.via(stage)`: a differently-typed stream pulling through a s
       import codepages.utf8Codepage
       import charsets.utf8Charset
 
-      val bytes: Data = t"The quick brown fox".in[Data]
-      bytes.stream.via(summon[Charset]).memoize   // t"The quick brown fox"
+      val bytes: Data = "The quick brown fox".in[Data]
+      bytes.stream.via(summon[Charset]).memoize   // "The quick brown fox"
       ```
 
       The forwarder in the `soundness` umbrella is hand-written, since a synthesized export
@@ -1475,7 +1475,7 @@ entry .pump   `stream.pump(intake)`: drains a pull chain into a push chain on th
 
       Conduit[Data]() match
         case (intake, stream) =>
-          t"payload".in[Data].stream.pump(intake)
+          "payload".in[Data].stream.pump(intake)
           stream.memoize   // the bytes of "payload"
       ```
   refer zephyrine.ingest
@@ -1501,7 +1501,7 @@ entry .accepting   `intake.accepting(stage)`: a differently-typed intake pushing
       Conduit[Data]() match
         case (intake, stream) =>
           val text = intake.accepting(summon[Codepage])
-          text.put(t"résumé")
+          text.put("résumé")
           text.finish()
           stream.memoize   // the UTF-8 bytes
       ```
@@ -1525,7 +1525,7 @@ entry .drain   `stream.drain(operation)`: a terminal applying an operation to ea
 
       var count = 0
 
-      Stream(Iterator(t"ab", t"cde")).drain: region =>
+      Stream(Iterator("ab", "cde")).drain: region =>
         range => region.visit(range) { index => count += 1 }
 
       count   // 5
@@ -1545,7 +1545,7 @@ entry .memoize   `stream.memoize`: drains the stream into one immutable value of
       ```scala
       import soundness.*
 
-      Stream(Iterator(t"ab", t"cd", t"e")).memoize   // t"abcde"
+      Stream(Iterator("ab", "cd", "e")).memoize   // "abcde"
       ```
 
 entry .gather   `stream.gather(initial)(operation)`: a terminal threading an accumulator through each region
@@ -1663,13 +1663,13 @@ entry .Producer   the sink a serializer writes into, in pieces: driven synchrono
       import codepages.utf8Codepage
 
       val csv: Text = Producer.collect[Text](): producer =>
-        producer.put(t"name,count")
+        producer.put("name,count")
         producer.push('\n')
-        producer.put(t"apples,3")
+        producer.put("apples,3")
 
       val encoded: Data = Producer.collect[Data](): producer =>
         producer.push(0x01.toByte)
-        producer.put(t"payload".in[Data])
+        producer.put("payload".in[Data])
       ```
 
       A producer is a stateful capability: writing needs the exclusive `Producer[…]^` the
@@ -1701,10 +1701,10 @@ entry .Producer   the sink a serializer writes into, in pieces: driven synchrono
         val reader = producer.iterator
 
         producer.transfer: (producer, _, _) ?=>
-          producer().put(t"12345678901")
+          producer().put("12345678901")
           producer().finish()
 
-        reader.to[List]   // List(t"1234", t"5678", t"901")
+        reader.to[List]   // List("1234", "5678", "901")
       ```
   entry .collect   runs a body against a producer synchronously and returns the whole value
       `Producer.collect[Text](hint)(body)`: no concurrency, no chunk buffer, none of the
@@ -1716,7 +1716,7 @@ entry .Producer   the sink a serializer writes into, in pieces: driven synchrono
       import soundness.*
 
       Producer.collect[Text](): producer =>
-        producer.put(t"--hello--", 2.z, 5)   // t"hello"
+        producer.put("--hello--", 2.z, 5)   // "hello"
       ```
   entry .sink   runs a body against a producer which hands each filled block to a consumer, inline
       `Producer.sink[medium](deliver, block)(body)`: the synchronous streaming form, the
@@ -1732,9 +1732,9 @@ entry .Producer   the sink a serializer writes into, in pieces: driven synchrono
       var blocks: List[Text] = Nil
 
       Producer.sink[Text](text => blocks ::= text, 4): producer =>
-        producer.put(t"abcdefgh")
+        producer.put("abcdefgh")
 
-      blocks.reverse   // List(t"abcd", t"efgh")
+      blocks.reverse   // List("abcd", "efgh")
       ```
   entry .Staged   the staging shared by the streaming producers: a block of elements, published when full
     detail
@@ -1779,7 +1779,7 @@ entry .Producer   the sink a serializer writes into, in pieces: driven synchrono
       var blocks: List[Data] = Nil
 
       Producer.utf8(data => blocks ::= data): producer =>
-        producer.put(t"résumé")
+        producer.put("résumé")
 
       blocks.map(_.length)   // List(8): six characters, two of them two bytes
       ```
@@ -1957,7 +1957,7 @@ entry .Utf8   strict UTF-8 over a byte buffer, for parsers which scan bytes and 
       import soundness.*
 
       val bytes: scala.Array[Byte] = scala.Array('a'.toByte, 0xc3.toByte, 0xa9.toByte)
-      zephyrine.Utf8.decode(bytes, 0, 3)             // t"aé"
+      zephyrine.Utf8.decode(bytes, 0, 3)             // "aé"
       zephyrine.Utf8.point(bytes, 1, 3)              // 0xe9
       zephyrine.Utf8.decode(bytes, 0, 2)             // Unset: the sequence is cut short
       ```

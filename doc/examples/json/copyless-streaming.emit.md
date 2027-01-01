@@ -13,7 +13,7 @@ alternative One text
 
       case class Play(title: Text, acts: Int)
 
-      val json = Play(t"The Winter's Tale", 5).in[Json]
+      val json = Play("The Winter's Tale", 5).in[Json]
       val size = json.show.length
 alternative Blocks of text
   highlight emit[Text]
@@ -22,7 +22,7 @@ alternative Blocks of text
 
       case class Play(title: Text, acts: Int)
 
-      val json = Play(t"The Winter's Tale", 5).in[Json]
+      val json = Play("The Winter's Tale", 5).in[Json]
       var size = 0
       Json.emit[Text](json, block => size += block.length)
 alternative Blocks of bytes
@@ -32,7 +32,7 @@ alternative Blocks of bytes
 
       case class Play(title: Text, acts: Int)
 
-      val json = Play(t"The Winter's Tale", 5).in[Json]
+      val json = Play("The Winter's Tale", 5).in[Json]
       var size = 0
       Json.emit[Data](json, block => size += block.length)
 ##

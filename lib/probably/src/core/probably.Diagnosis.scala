@@ -67,12 +67,12 @@ object Diagnosis:
     // a word that names none is ignored.
     def parse(text: Text): Request =
       Request:
-        text.cut(t",").flatMap:
-          case t"inspect"  => List(Presentation.Inspect)
-          case t"show"     => List(Presentation.Show)
-          case t"contrast" => List(Presentation.Contrast)
-          case t"dissect"  => List(Presentation.Dissect)
-          case _           => Nil
+        text.cut(",").flatMap:
+          case "inspect"  => List(Presentation.Inspect)
+          case "show"     => List(Presentation.Show)
+          case "contrast" => List(Presentation.Contrast)
+          case "dissect"  => List(Presentation.Dissect)
+          case _          => Nil
 
   case class Request(presentations: List[Presentation]):
     def nil: Boolean = presentations.nil
@@ -84,7 +84,7 @@ object Diagnosis:
   // `options` are the compiler options it was compiled with which decide what code is
   // generated, which whoever compiles it again must give too.
   case class Site(owner: Text, start: Int, end: Int, source: Text, options: List[Text] = Nil):
-    def known: Boolean = start >= 0 && end > start && owner != t""
+    def known: Boolean = start >= 0 && end > start && owner != ""
 
 object Diagnostician:
   private val installed: juca.AtomicReference[Diagnostician | Null] = juca.AtomicReference(null)

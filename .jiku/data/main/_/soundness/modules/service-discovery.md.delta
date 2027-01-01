@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 15c5a7667918262011725fe0db47230c
++ val fury = Discovery.Service("fury", Tcp)
+
+@ 0 1 0 1c5aa0e1185595c60546f2f65f85e7d0
++ Out.println(Discovery.Instance("Hamlet's Build Daemon", fury).dnsName.show)
+
+@ 0 1 0 008cb1605a251b0b12738e162ec364d9
++ Discovery.Service("a-very-long-service-name", Tcp)
+
+@ 0 1 0 0e337bdcef747ded101863b93d136864
++ val txt = Discovery.Txt("fingerprint" -> "ab12", "version" -> "0.71")
+
+@ 0 2 0 0d503a6e23be94a21d4ff25fa64497b6
++ Out.println(txt("Fingerprint").inspect)
++ Out.println(txt("missing").inspect)
+
+@ 0 1 0 1b4b4aecb9edd0c21e4c8f2ac09a6827
++   val description = Discovery.Description("Elsinore", tcp"8443", txt)
+
+@ 0 1 0 041ac16a0eb598b80f89e569c38eb552
++         if resolution.txt("fingerprint") == "ab12" then found.offer(resolution.endpoints)

@@ -17,9 +17,9 @@ frame
 
       def succession() =
         val court = Topology[Text]()
-        court.add(t"Duncan", t"Malcolm")
+        court.add("Duncan", "Malcolm")
         val frozen = Topology.freeze(court)
-        frozen.add(t"Malcolm", t"Macbeth")
+        frozen.add("Malcolm", "Macbeth")
         frozen
 frame
   label Every edge added first
@@ -30,8 +30,8 @@ frame
 
       def succession() =
         val court = Topology[Text]()
-        court.add(t"Duncan", t"Malcolm")
-        court.add(t"Malcolm", t"Macbeth")
+        court.add("Duncan", "Malcolm")
+        court.add("Malcolm", "Macbeth")
         Topology.freeze(court)
 ##
 ```

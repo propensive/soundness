@@ -14,7 +14,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
-      val line = t"Brevity is the soul of wit"
+      val line = "Brevity is the soul of wit"
 
       val curve: Jws = Jws(line, PrivateKey.generate[Ecdsa[256]]())
 frame
@@ -25,7 +25,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
-      val line = t"Brevity is the soul of wit"
+      val line = "Brevity is the soul of wit"
 
       val curve: Jws = Jws(line, PrivateKey.generate[Ecdsa[256]]())
       val edwards: Jws = Jws(line, PrivateKey.generate[Ed25519]())
@@ -37,7 +37,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
-      val line = t"Brevity is the soul of wit"
+      val line = "Brevity is the soul of wit"
 
       val curve: Jws = Jws(line, PrivateKey.generate[Ecdsa[256]]())
       val edwards: Jws = Jws(line, PrivateKey.generate[Ed25519]())
@@ -50,9 +50,9 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(curve.header.algorithm.or(t"none"))
-Out.println(edwards.header.algorithm.or(t"none"))
-Out.println(secret.header.algorithm.or(t"none"))
+Out.println(curve.header.algorithm.or("none"))
+Out.println(edwards.header.algorithm.or("none"))
+Out.println(secret.header.algorithm.or("none"))
 ```
 
 [Signing](../../soundness/modules/jose.md#signing) has the table of keys and algorithms.

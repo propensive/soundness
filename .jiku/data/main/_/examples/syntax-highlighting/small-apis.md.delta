@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 5 1 0 0de004d709266cd5115c6aece9f54045
++       val scala = Scala.highlight("inline def inline = 1")
+
+@ 0 2 0 0619f6cecac89c82179f19911912b682
++       val scala = Scala.highlight("inline def inline = 1")
++       val java = Java.highlight("int inline = 1;")
+
+@ 0 2 0 183ab08414dbc5270f15dcff4bcad66e
++ Out.println(accents(scala).join(", "))
++ Out.println(accents(java).join(", "))

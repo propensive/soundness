@@ -77,11 +77,11 @@ column  Locator
 column  Written as
 column  Matches by
 row  an HTML tag  `H1`, `Button`  tag name
-row  a CSS selector list  `SelectorList.parse(t"nav li")`  CSS selector
-row  a validated DOM id  `Name[DomId](t"query")`  CSS selector, the id prefixed with `#`
+row  a CSS selector list  `SelectorList.parse("nav li")`  CSS selector
+row  a validated DOM id  `Name[DomId]("query")`  CSS selector, the id prefixed with `#`
 row  a class list  `ClassList["checkbox"]()`  CSS selector, each class prefixed with `.`
 row  an XPath  `xp"//li"`  XPath
-row  a `Text`  `t"Sign in"`  link text
+row  a `Text`  `"Sign in"`  link text
 ```
 
 Elements found within elements descend the tree, and each offers the operations which a test
@@ -96,14 +96,14 @@ import whatwg.*
 supervise:
   WebDriver.Chrome.headless.session:
     val heading = browser.element(H1)
-    val items = browser \ SelectorList.parse(t"nav li")
-    val field = browser.element(Name[DomId](t"query"))
+    val items = browser \ SelectorList.parse("nav li")
+    val field = browser.element(Name[DomId]("query"))
     val button = browser.element(Button)
 
     heading.click()
     val text: Text = heading.innerText()
-    field.value(t"search terms")
-    val live: Optional[Text] = field.property(t"value")
+    field.value("search terms")
+    val live: Optional[Text] = field.property("value")
     val picture: Raster in Png = button.screenshot()
 ```
 
@@ -164,8 +164,8 @@ import retryTenacities.exponentialTenTimesTenacity
 
 supervise:
   WebDriver.Chrome.headless.session:
-    browser.awaitElement(Name[DomId](t"result"))
-    browser.awaitUntil(browser.title() == t"Done")
+    browser.awaitElement(Name[DomId]("result"))
+    browser.awaitUntil(browser.title() == "Done")
 ```
 
 The policy is a `Tenacity`, which is the same [retry schedule](concurrency.md#retrying) used
@@ -193,7 +193,7 @@ import htmlDoms.html4Transitional
 type Stage = Foreign of "HTMLElement" from Browser
 
 val focused =
-  document.getElementById(t"stage").narrow["HTMLElement"].let((stage: Stage) => stage.focus())
+  document.getElementById("stage").narrow["HTMLElement"].let((stage: Stage) => stage.focus())
 
 Out.println(html4Transitional.Button(onclick = focused).show)
 ```
@@ -204,7 +204,7 @@ A method which the DOM does not define, or an argument of the wrong type, is a c
 compile
 errors show
 ##
-document.getElementByld(t"stage")
+document.getElementByld("stage")
 ```
 
 The JavaScript which reaches the page is known to be well-formed against the interfaces it

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0aa405681a39adc01fab92e296a2f5df
++         "13\nsweet\n80".source[Text].delineate.records.map(_.as[Int]).to[List]
+
+@ 0 1 0 0ed198a6a5777c580dbf4da5e8f9c87a
++         "13\nsweet\n80".source[Text].delineate.records.map: line =>

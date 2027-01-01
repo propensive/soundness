@@ -37,7 +37,16 @@ import contingency.*
 import nomenclature.*
 import prepositional.*
 
-object Admissible:
+// A literal which breaks a rule of its plane is refused by `Admissible.text`, which has precedence,
+// and is then found here. This given is expanded only once the search is over, so what is reported
+// is the rule which was broken, and not that there is no given.
+transparent trait Admissible2:
+  inline given admissible: [string <: Text, filesystem] => (nominative: filesystem is Nominative)
+  =>  string is Admissible on filesystem =
+
+    Admissible[string, filesystem]: void => Name.verifyLiteral[string, filesystem]
+
+object Admissible extends Admissible2:
   def unchecked[child, filesystem]: child is Admissible on filesystem = new Admissible:
     type Self = child
     type Plane = filesystem
@@ -57,7 +66,8 @@ object Admissible:
     case _ =>
       infer[name is Admissible on filesystem].check(text)
 
-  inline def apply[self, filesystem](fn: Text => Unit): self is Admissible on filesystem = fn(_)
+  inline def apply[self, filesystem](fn: Text -> Unit): self is Admissible on filesystem =
+    text => fn(text)
 
   // A text which is not known to be a name is checked against the plane's rules when the path
   // is made, and a name they forbid is raised as a `Path.Error` whose reason is `InvalidName`:
@@ -69,18 +79,19 @@ object Admissible:
         unchecked[text, filesystem]
 
       case _ =>
-        scala.compiletime.summonFrom:
-          case tactic: Tactic[Path.Error] =>
-            val admissible: (text is Admissible on filesystem)^{tactic} = name =>
-              if !Name.admits[filesystem](name)
-              then abort(Path.Error(_.InvalidName, name))(using tactic)
+        inline scala.compiletime.constValueOpt[text] match
+          case Some(_) =>
+            Name.verifyLiteral[text, filesystem]
+            unchecked[text, filesystem]
 
-            admissible
+          case _ =>
+            scala.compiletime.summonFrom:
+              case tactic: Tactic[Path.Error] =>
+                val admissible: (text is Admissible on filesystem)^{tactic} = name =>
+                  if !Name.admits[filesystem](name)
+                  then abort(Path.Error(_.InvalidName, name))(using tactic)
 
-  inline given admissible: [string <: Label, filesystem] => (nominative: filesystem is Nominative)
-  =>  string is Admissible on filesystem =
-
-    Admissible[string, filesystem]: void => Name.verify[string, filesystem]
+                admissible
 
   // The platform-specific `uuid` instance (a `Uuid` is an admissible name on any OS filesystem)
   // lives with the OS platform types in galilei's `object Os`.

@@ -28,8 +28,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(direction(t"North").inspect)
-Out.println(direction(t"Up").inspect)
+Out.println(direction("North").inspect)
+Out.println(direction("Up").inspect)
 ```
 
 [Enumerations by name and position](../../soundness/modules/decoding.md#enumerations-by-name-and-position)

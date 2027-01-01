@@ -1,0 +1,34 @@
+jiku 2 release
+
+@ 0 1 0 056f1ac8a1c9ad26123215ad85983717
++         val stress = Stress(heap = "256m")
+
+@ 0 1 0 1f05e9d1ee1f63fe145c16407b439621
++       (in `-Xmx` syntax, `"256m"`; the default is a fixed `1g`); `cpus` limits it to that many
+
+@ 0 1 0 05671abcf4b339cb1df82a8f65056ed0
++       names the collector in `-XX:+Use<gc>GC` syntax (`"G1"`, `"Z"`; the default is
+
+@ 0 1 0 12b52268c80de0d30f2193feebf50aca
++       runs a fiber runtime or many virtual threads should ask for `gc = "G1"` and a heap sized
+
+@ 0 1 0 162edc42744b58ba0791e54487226b12
++         `plan.over(axis)(body)` takes an `Axis` (`Axis("limit")(1000, 4000)`) and a partial
+
+@ 0 1 0 1d3d91ae096bea4e05d54415f7598fa6
++         . over(Axis("limit")(1000, 4000)): limit =>
+
+@ 0 1 0 1f662383de99f12915b87410a26dbeed
++           val constrained = Stress(heap = "128m")
+
+@ 0 1 0 154180ff6fd98d45126706f355501390
++       saturated multi-threaded workload measuring tail latency should select `gc = "G1"`, so
+
+@ 0 1 0 1e34e66248600600146796df58767e44
++       - `heap` overrides the fixed heap size, in `-Xmx` syntax (`"256m"`), for both `-Xms`
+
+@ 0 1 0 013f1bd2949eabe404e611ebac0dfca4
++       - `gc` names the collector in `-XX:+Use<gc>GC` syntax (`"G1"`, `"Parallel"`, `"Z"`);
+
+@ 0 1 0 08a5eb3653039a1f1945c53b0a78e4c9
++       val device = NetworkDevice("bench", host"bench.example.com")

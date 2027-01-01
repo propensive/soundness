@@ -101,19 +101,19 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       test(m"empty bytes round-trip to empty text"):
         Base256.encode(Array.empty[Byte])
-      . assert(_ == t"")
+      . assert(_ == "")
 
       test(m"empty text round-trips to empty bytes"):
-        Base256.decode(t"").length
+        Base256.decode("").length
       . assert(_ == 0)
 
       test(m"encoded length in characters equals input length in bytes"):
         val data: Data = Universal.cast[Array[Byte]]((0 to 255).map(_.toByte).toArray)
-        Base256.encode(data).s.length
+        Base256.encode(data).length
       . assert(_ == 256)
 
       test(m"permissive decode accepts non-alphabet chars by residue"):
-        Base256.decode(t"A ").stdlib
+        Base256.decode("A ").stdlib
       . assert(_ == Seq(0x41.toByte, 0x20.toByte))
 
       test(m"strict decode accepts the alphabet"):
@@ -146,7 +146,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       vectors.foreach: (bytes, encoded) =>
         test(m"§11 vector: ${Text(bytes.map(b => f"$b%02X").mkString(" "))} encodes to $encoded"):
-          Base256.encode(Universal.cast[Array[Byte]](bytes.map(_.toByte).toArray)).s
+          Base256.encode(Universal.cast[Array[Byte]](bytes.map(_.toByte).toArray))
         . assert(_ == encoded)
 
         test(m"§11 vector: $encoded decodes strictly"):
@@ -155,13 +155,13 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       test(m"§11 identity vector: encoding 00..FF yields the alphabet"):
         val data: Data = Universal.cast[Array[Byte]]((0 to 255).map(_.toByte).toArray)
-        Base256.encode(data).s == Base256.alphabet.stdlib.mkString
+        Base256.encode(data) == Base256.alphabet.stdlib.mkString
       . assert(_ == true)
 
       test(m"§11 shared vector: the tels value hash"):
         val hex = "5fe9b009b90872af76f39b273773a85f2f21999d56a91785257deb8a7f6c9ae6"
-        val bytes = hex.grouped(2).map(java.lang.Integer.parseInt(_, 16).toByte).toArray
-        Base256.encode(Universal.cast[Array[Byte]](bytes)).s
+        val bytes = hex.stdlib.grouped(2).map(java.lang.Integer.parseInt(_, 16).toByte).toArray
+        Base256.encode(Universal.cast[Array[Byte]](bytes))
       . assert(_ == "şῩưȉιȈrίvỳқȧ7sƨşįḡẙƝVΩЗẅĥṽӫΊſlҚæ")
 
     suite(m"BinTEL §4 varint"):
@@ -190,7 +190,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         . assert(_ == expected)
 
         test(m"decodes $expected back to $value"):
-          val parts = expected.split(" ").map(java.lang.Integer.parseInt(_, 16).toByte)
+          val parts = Primitive.split(expected, " ").map(java.lang.Integer.parseInt(_, 16).toByte)
           Varint.decode(Universal.cast[Array[Byte]](parts), 0).value
         . assert(_ == value)
 
@@ -240,11 +240,11 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(identity)
 
     val nameSchema = Tels(
-      name     = t"contact",
+      name     = "contact",
       document = Tels.Struct(
         members = Array(Tels.Field
          ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-           t"name", Tels.Scalar(Array(t"string")), Unset )),
+           "name", Tels.Scalar(Array("string")), Unset )),
         validators = Array.empty),
       layers   = Array.empty,
       sigil    = Unset,
@@ -265,7 +265,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       val arr = new scala.Array[Byte](s.length / 2)
       var i = 0
       while i < arr.length do
-        arr(i) = jl.Integer.parseInt(s.substring(i * 2, i * 2 + 2), 16).toByte
+        arr(i) = jl.Integer.parseInt(Primitive.substring(s, i * 2, i * 2 + 2), 16).toByte
         i += 1
       arr.toSeq
 
@@ -277,12 +277,12 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == "00")
 
       test(m"single scalar child via tel.bintel(schema)"):
-        hex(t"name Percy\n".read[Tel].bintel(nameSchema))
+        hex("name Percy\n".read[Tel].bintel(nameSchema))
       . assert(_ == "01 00 05 50 65 72 63 79")
 
       test(m"empty scalar value encodes as zero-length"):
         val scalar = Tels.Scalar(Array.empty)
-        val value = Tel.Element.Value(0, scalar, t"")
+        val value = Tel.Element.Value(0, scalar, "")
         val root = Tel.Element.Node(Unset, nameSchema.document, Array(value))
         hex(root.bintel(nameSchema))
       . assert(_ == "01 00 00")
@@ -290,7 +290,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       test(m"UTF-8 byte length is encoded, not character count"):
         // "café" = 0x63 0x61 0x66 0xC3 0xA9 = 5 bytes, 4 chars
         val scalar = Tels.Scalar(Array.empty)
-        val value = Tel.Element.Value(0, scalar, t"café")
+        val value = Tel.Element.Value(0, scalar, "café")
         val root = Tel.Element.Node(Unset, nameSchema.document, Array(value))
         hex(root.bintel(nameSchema))
       . assert(_ == "01 00 05 63 61 66 C3 A9")
@@ -298,11 +298,11 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       test(m"flag node encodes as just its keyword index"):
         val flagNode = Tel.Element.Node(0, Tels.Flag, Array.empty)
         val flagSchema = Tels(
-          name     = t"feature",
+          name     = "feature",
           document = Tels.Struct(
             members = Array(Tels.Field
              ( Tels.Polarity.Loose, Tels.Polarity.Implicit,
-               t"enabled", Tels.Flag, Unset )),
+               "enabled", Tels.Flag, Unset )),
             validators = Array.empty),
           layers   = Array.empty,
           sigil    = Unset,
@@ -318,17 +318,17 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         val innerStruct = Tels.Struct(
           members = Array(Tels.Field
            ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-             t"host", innerScalar, Unset )),
+             "host", innerScalar, Unset )),
           validators = Array.empty)
         val outerStruct = Tels.Struct(
           members = Array(Tels.Field
            ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-             t"config", innerStruct, Unset )),
+             "config", innerStruct, Unset )),
           validators = Array.empty)
 
         val configNode = Tel.Element.Node(
           0, innerStruct,
-          Array(Tel.Element.Value(0, innerScalar, t"example.com")))
+          Array(Tel.Element.Value(0, innerScalar, "example.com")))
 
         val root = Tel.Element.Node(Unset, outerStruct, Array(configNode))
         hex(root.bintel(nameSchema))
@@ -336,7 +336,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       test(m"large keyword index uses multi-byte varint"):
         val scalar = Tels.Scalar(Array.empty)
-        val value = Tel.Element.Value(128, scalar, t"x")
+        val value = Tel.Element.Value(128, scalar, "x")
         val root = Tel.Element.Node(Unset, nameSchema.document, Array(value))
         hex(root.bintel(nameSchema))
       . assert(_ == "01 80 01 01 78")
@@ -350,13 +350,13 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         val struct = Tels.Struct(
           members = Array(
             Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-                       t"first",  scalar, Unset),
+                       "first",  scalar, Unset),
             Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-                       t"second", scalar, Unset)),
+                       "second", scalar, Unset)),
           validators = Array.empty)
         val children = Array[Tel.Element](
-          Tel.Element.Value(1, scalar, t"B"),
-          Tel.Element.Value(0, scalar, t"A"))
+          Tel.Element.Value(1, scalar, "B"),
+          Tel.Element.Value(0, scalar, "A"))
         val root = Tel.Element.Node(Unset, struct, children)
         hex(root.bintel(nameSchema))
       . assert(_ == "02 00 01 41 01 01 42")
@@ -366,11 +366,11 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         val scalar = Tels.Scalar(Array.empty)
         val struct = Tels.Struct(
           members = Array(Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Loose,
-                                       t"item", scalar, Unset)),
+                                       "item", scalar, Unset)),
           validators = Array.empty)
         val children = Array[Tel.Element](
-          Tel.Element.Value(0, scalar, t"first"),
-          Tel.Element.Value(0, scalar, t"second"))
+          Tel.Element.Value(0, scalar, "first"),
+          Tel.Element.Value(0, scalar, "second"))
         val root = Tel.Element.Node(Unset, struct, children)
         // 2 children, then two Value(0, len, text)s.
         hex(root.bintel(nameSchema))
@@ -387,7 +387,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == 0)
 
       test(m"single scalar value round-trips"):
-        val original = t"name Percy\n".read[Tel]
+        val original = "name Percy\n".read[Tel]
         val bytes = original.bintel(nameSchema)
         val decoded = Bintel.decode(bytes, nameSchema)
         decoded match
@@ -395,18 +395,18 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
             children.to[List].sweep:
               case Tel.Element.Value(_, _, t) => t
           case _ => Nil
-      . assert(_ == List(t"Percy"))
+      . assert(_ == List("Percy"))
 
       test(m"a value derives its own schema and round-trips through BinTEL"):
         val shape: Tests.Shape2 = Tests.Shape2.Rectangle(3, 4)
-        val schema = Tels.tels[Tests.Shape2](t"shape")
+        val schema = Tels.tels[Tests.Shape2]("shape")
 
         def values(element: Tel.Element): List[Text] = element match
           case Tel.Element.Node(_, _, children) => children.to[List].bind(values)
           case Tel.Element.Value(_, _, text)    => List(text)
 
         values(Bintel.decode(shape.bintel, schema))
-      . assert(_ == List(t"3", t"4"))
+      . assert(_ == List("3", "4"))
 
       test(m"a sum round-trips bytes-to-typed-value through bintel/read"):
         val shape: Tests.Shape2 = Tests.Shape2.Rectangle(3, 4)
@@ -419,13 +419,13 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == Tests.Shape2.Dot)
 
       test(m"a product round-trips bytes-to-typed-value through bintel/read"):
-        Bintel.read[Tests.Person](Tests.Person(t"Percy", 30).bintel)
-      . assert(_ == Tests.Person(t"Percy", 30))
+        Bintel.read[Tests.Person](Tests.Person("Percy", 30).bintel)
+      . assert(_ == Tests.Person("Percy", 30))
 
       test(m"empty scalar value round-trips"):
         val scalar = Tels.Scalar(Array.empty)
         val root = Tel.Element.Node
-                    (Unset, nameSchema.document, Array(Tel.Element.Value(0, scalar, t"")))
+                    (Unset, nameSchema.document, Array(Tel.Element.Value(0, scalar, "")))
         val bytes = root.bintel(nameSchema)
         val decoded = Bintel.decode(bytes, nameSchema)
         decoded match
@@ -433,12 +433,12 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
             children.to[List].sweep:
               case Tel.Element.Value(_, _, t) => t
           case _ => Nil
-      . assert(_ == List(t""))
+      . assert(_ == List(""))
 
       test(m"UTF-8 multi-byte scalar round-trips"):
         val scalar = Tels.Scalar(Array.empty)
         val root = Tel.Element.Node
-                    (Unset, nameSchema.document, Array(Tel.Element.Value(0, scalar, t"café")))
+                    (Unset, nameSchema.document, Array(Tel.Element.Value(0, scalar, "café")))
         val bytes = root.bintel(nameSchema)
         val decoded = Bintel.decode(bytes, nameSchema)
         decoded match
@@ -446,15 +446,15 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
             children.to[List].sweep:
               case Tel.Element.Value(_, _, t) => t
           case _ => Nil
-      . assert(_ == List(t"café"))
+      . assert(_ == List("café"))
 
       test(m"flag element round-trips"):
         val flagSchema = Tels(
-          name     = t"feature",
+          name     = "feature",
           document = Tels.Struct(
             members = Array(Tels.Field
              ( Tels.Polarity.Loose, Tels.Polarity.Implicit,
-               t"enabled", Tels.Flag, Unset )),
+               "enabled", Tels.Flag, Unset )),
             validators = Array.empty),
           layers   = Array.empty,
           sigil    = Unset,
@@ -475,21 +475,21 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         val innerStruct = Tels.Struct(
           members = Array(Tels.Field
            ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-             t"host", innerScalar, Unset )),
+             "host", innerScalar, Unset )),
           validators = Array.empty)
         val outerStruct = Tels.Struct(
           members = Array(Tels.Field
            ( Tels.Polarity.Implicit, Tels.Polarity.Implicit,
-             t"config", innerStruct, Unset )),
+             "config", innerStruct, Unset )),
           validators = Array.empty)
         val outerSchema = Tels(
-          name = t"app", document = outerStruct, layers = Array.empty,
+          name = "app", document = outerStruct, layers = Array.empty,
           sigil = Unset, records = Array.empty, scalars = Array.empty,
           selects = Array.empty)
 
         val configNode = Tel.Element.Node(
           0, innerStruct,
-          Array(Tel.Element.Value(0, innerScalar, t"example.com")))
+          Array(Tel.Element.Value(0, innerScalar, "example.com")))
         val root = Tel.Element.Node(Unset, outerStruct, Array(configNode))
 
         val bytes = root.bintel(nameSchema)
@@ -499,17 +499,17 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
             inner.to[List].sweep:
               case Tel.Element.Value(_, _, t) => t
           case _ => Nil
-      . assert(_ == List(t"example.com"))
+      . assert(_ == List("example.com"))
 
       test(m"trailing bytes after document root raise Bintel.Error"):
-        val original = t"name Percy\n".read[Tel]
+        val original = "name Percy\n".read[Tel]
         val bytes = original.bintel(nameSchema)
         val padded = bytes :+ 0xff.toByte
         capture[Bintel.Error](Bintel.decode(padded, nameSchema)).reason
       . assert(_ == Bintel.Error.Reason.TrailingBytes)
 
       test(m"truncated input raises Bintel.Error"):
-        val original = t"name Percy\n".read[Tel]
+        val original = "name Percy\n".read[Tel]
         val bytes = original.bintel(nameSchema)
         val truncated = bytes.segment(0.z till (bytes.length - 1).z)
         // B02 (inside a varint), B06 (inside a value) or B09 (otherwise),
@@ -646,39 +646,39 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == true)
 
       test(m"tel.bintelDocument produces a file beginning with magic"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         bytes.segment(0.z till 4.z).to[List]
       . assert(_ == List(0xB2.toByte, 0xC4.toByte, 0xB5.toByte, 0xBB.toByte))
 
       test(m"decodeDocument round-trips through frame + decode"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         val doc = Bintel.decodeDocument(bytes, nameSchema)
         doc.root match
           case Tel.Element.Node(_, _, children) =>
             children.to[List].sweep:
               case Tel.Element.Value(_, _, t) => t
           case _ => Nil
-      . assert(_ == List(t"Percy"))
+      . assert(_ == List("Percy"))
 
       def firstName(document: Bintel.Document): Text = document.root match
         case Tel.Element.Node(_, _, children) =>
-          children.to[List].sweep { case Tel.Element.Value(_, _, t) => t }.head.or(t"?")
-        case _ => t"?"
+          children.to[List].sweep { case Tel.Element.Value(_, _, t) => t }.head.or("?")
+        case _ => "?"
 
       test(m"decodeDocument reports the continuation offset"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         Bintel.decodeDocument(bytes, nameSchema).continuation == bytes.length
       . assert(_ == true)
 
       test(m"single-document decoding ignores the continuation"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         val junk: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x7f, 0x7f))
         val doc = Bintel.decodeDocument(concat(bytes, junk), nameSchema)
         (firstName(doc), doc.continuation == bytes.length)
-      . assert(_ == (t"Percy", true))
+      . assert(_ == ("Percy", true))
 
       test(m"a declared length longer than the structure is B16"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         val forged = Array.allocate[Byte](bytes.length + 1)
         forged.place(bytes)
         forged(4) = (bytes.at(4.z).or(0.toByte) + 1).toByte
@@ -687,7 +687,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == Bintel.Error.Reason.DeclaredLengthMismatch)
 
       test(m"a declared length shorter than the structure fails inside the body"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         val forged = Array.thaw(bytes)
         forged(4) = (bytes.at(4.z).or(0.toByte) - 1).toByte
         capture[Bintel.Error](Bintel.decodeDocument(Array.freeze(forged), nameSchema))
@@ -695,24 +695,24 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == Bintel.Error.Reason.ValueTruncated)
 
       test(m"decodeWholeDocument accepts exactly one document"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         firstName(Bintel.decodeWholeDocument(bytes, nameSchema))
-      . assert(_ == t"Percy")
+      . assert(_ == "Percy")
 
       test(m"decodeWholeDocument rejects a continuation as B08"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         capture[Bintel.Error](Bintel.decodeWholeDocument(concat(bytes, bytes), nameSchema)).reason
       . assert(_ == Bintel.Error.Reason.TrailingBytes)
 
       test(m"decodeStream yields every document of a stream in order"):
-        val percy = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
-        val hal   = t"name Hal\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val percy = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val hal   = "name Hal\n".read[Tel].bintelDocument(nameSchema, sig32)
         Bintel.decodeStream(concat(percy, hal), nameSchema).map(firstName)
-      . assert(_ == List(t"Percy", t"Hal"))
+      . assert(_ == List("Percy", "Hal"))
 
       test(m"decodeStream reports each document's continuation"):
-        val percy = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
-        val hal   = t"name Hal\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val percy = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val hal   = "name Hal\n".read[Tel].bintelDocument(nameSchema, sig32)
         val docs = Bintel.decodeStream(concat(percy, hal), nameSchema).map(_.continuation)
         docs == List(percy.length, percy.length + hal.length)
       . assert(_ == true)
@@ -722,7 +722,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == List())
 
       test(m"a continuation that is not BinTEL is B01 at that position"):
-        val percy = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val percy = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         val junk: Data = Universal.cast[Array[Byte]]
           ( scala.Array[Byte](0x7f, 0x7f, 0x7f, 0x7f, 0x7f) )
         capture[Bintel.Error](Bintel.decodeStream(concat(percy, junk), nameSchema)).reason
@@ -732,12 +732,12 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       val sig32: Data = Universal.cast[Array[Byte]](scala.Array.fill[Byte](32)(0x55.toByte))
 
       test(m"text begins with βτελ (the four BASE-256 chars for the magic bytes)"):
-        val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
-        Bintel.text(bytes).s.substring(0, 4)
+        val bytes = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        Primitive.substring(Bintel.text(bytes), 0, 4)
       . assert(_ == "βτελ")
 
       test(m"text/fromText round-trip"):
-        val source = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
+        val source = "name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         val text = Bintel.text(source)
         val recovered = Bintel.fromText(text)
         recovered == source
@@ -849,7 +849,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
                     |
                     |layer ext
                     |  scalar Number identifier
-                    |""".stripMargin.tt
+                    |""".stripMargin
         val sig = SchemaSignature.fromDocument(src.read[Tel], Tels.Axiom.tels)
         sig.length
       . assert(_ == 37)
@@ -870,27 +870,27 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
                     |
                     |layer ext2
                     |  scalar Symbol identifier
-                    |""".stripMargin.tt
+                    |""".stripMargin
         val sig = SchemaSignature.fromDocument(src.read[Tel], Tels.Axiom.tels)
         sig.length
       . assert(_ == 39)
 
     suite(m"BinTEL §3 value hash"):
       test(m"valueHash is deterministic"):
-        val tel = t"name Percy\n".read[Tel]
+        val tel = "name Percy\n".read[Tel]
         val a = tel.valueHash(nameSchema).data
         val b = tel.valueHash(nameSchema).data
         a == b
       . assert(_ == true)
 
       test(m"valueHash differs when value differs"):
-        val a = t"name Percy\n".read[Tel].valueHash(nameSchema).data
-        val b = t"name Hal\n".read[Tel].valueHash(nameSchema).data
+        val a = "name Percy\n".read[Tel].valueHash(nameSchema).data
+        val b = "name Hal\n".read[Tel].valueHash(nameSchema).data
         a == b
       . assert(_ == false)
 
       test(m"valueHash output is 32 bytes"):
-        t"name Percy\n".read[Tel].valueHash(nameSchema).data.length
+        "name Percy\n".read[Tel].valueHash(nameSchema).data.length
       . assert(_ == 32)
 
       test(m"§3 canonical tels.tel value hash is deterministic"):
@@ -934,7 +934,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
           Array.unsafeFrozen(arr)
 
         val digest = Tel.Type.assign(telBytes.read[Tel], Tels.Axiom.tels).valueHash(Tels.Axiom.tels)
-        digest.data.map(b => f"${b & 0xff}%02x".tt).join
+        digest.data.map(b => f"${b & 0xff}%02x").join
       . assert(_ == "5fe9b009b90872af76f39b273773a85f2f21999d56a91785257deb8a7f6c9ae6")
 
     suite(m"BinTEL §6.2 self-contained mode"):
@@ -942,8 +942,8 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
                         |
                         |document
                         |  field name Identifier
-                        |""".stripMargin.tt
-      val dataDoc = t"name Percy\n"
+                        |""".stripMargin
+      val dataDoc = "name Percy\n"
 
       def selfContained(): Data =
         Bintel.selfContained(dataDoc.read[Tel], schemaDoc.read[Tel])
@@ -953,7 +953,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == List[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbc.toByte))
 
       test(m"self-contained text form begins with βτεμ"):
-        Bintel.text(selfContained()).s.substring(0, 4)
+        Primitive.substring(Bintel.text(selfContained()), 0, 4)
       . assert(_ == "βτεμ")
 
       test(m"round-trips: decode recovers the single document-root child"):
@@ -1046,36 +1046,36 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       given (Tests.BShape is Bintel.Parsable) = BintelInlinable.parsable[Tests.BShape]
 
       test(m"a flat struct reads directly from body bytes"):
-        Bintel.parse[Tests.Person](Tests.Person(t"Percy", 30).bintel)
-      . assert(_ == Tests.Person(t"Percy", 30))
+        Bintel.parse[Tests.Person](Tests.Person("Percy", 30).bintel)
+      . assert(_ == Tests.Person("Percy", 30))
 
       test(m"the direct read agrees with Bintel.read"):
-        val bytes = Tests.Person(t"Iris", 44).bintel
+        val bytes = Tests.Person("Iris", 44).bintel
         Bintel.parse[Tests.Person](bytes) == Bintel.read[Tests.Person](bytes)
       . assert(identity)
 
       test(m"a nested struct inlines through its own generated parser"):
-        val play = Tests.Play(t"Henry", Tests.Person(t"Hal", 50))
+        val play = Tests.Play("Henry", Tests.Person("Hal", 50))
         Bintel.parse[Tests.Play](play.bintel)
-      . assert(_ == Tests.Play(t"Henry", Tests.Person(t"Hal", 50)))
+      . assert(_ == Tests.Play("Henry", Tests.Person("Hal", 50)))
 
       test(m"a repeatable struct field gathers every occurrence in order"):
-        val troupe = Tests.Troupe(t"Athens", List(Tests.Person(t"A", 1), Tests.Person(t"B", 2)))
+        val troupe = Tests.Troupe("Athens", List(Tests.Person("A", 1), Tests.Person("B", 2)))
         Bintel.parse[Tests.Troupe](troupe.bintel)
-      . assert(_ == Tests.Troupe(t"Athens", List(Tests.Person(t"A", 1), Tests.Person(t"B", 2))))
+      . assert(_ == Tests.Troupe("Athens", List(Tests.Person("A", 1), Tests.Person("B", 2))))
 
       test(m"a repeatable scalar field gathers every occurrence in order"):
-        val readings = Tests.Readings(List(3, 1, 4, 1, 5), t"pi")
+        val readings = Tests.Readings(List(3, 1, 4, 1, 5), "pi")
         Bintel.parse[Tests.Readings](readings.bintel)
-      . assert(_ == Tests.Readings(List(3, 1, 4, 1, 5), t"pi"))
+      . assert(_ == Tests.Readings(List(3, 1, 4, 1, 5), "pi"))
 
       test(m"an empty repeatable field reads as empty"):
-        Bintel.parse[Tests.Readings](Tests.Readings(Nil, t"none").bintel)
-      . assert(_ == Tests.Readings(Nil, t"none"))
+        Bintel.parse[Tests.Readings](Tests.Readings(Nil, "none").bintel)
+      . assert(_ == Tests.Readings(Nil, "none"))
 
       test(m"an Optional field reads its value when present"):
-        Bintel.parse[Tests.OptField](Tests.OptField(7, t"note").bintel)
-      . assert(_ == Tests.OptField(7, t"note"))
+        Bintel.parse[Tests.OptField](Tests.OptField(7, "note").bintel)
+      . assert(_ == Tests.OptField(7, "note"))
 
       test(m"an unset Optional field round-trips as Unset through the encoder"):
         // The encoder omits an unset `Optional` field entirely (it contributes
@@ -1094,8 +1094,8 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == Tests.OptField(7, Unset))
 
       test(m"a present empty Optional field round-trips as empty text through BinTEL"):
-        Bintel.read[Tests.OptField](Tests.OptField(7, t"").bintel)
-      . assert(_ == Tests.OptField(7, t""))
+        Bintel.read[Tests.OptField](Tests.OptField(7, "").bintel)
+      . assert(_ == Tests.OptField(7, ""))
 
       test(m"a truly absent Optional field reads Unset"):
         // A hand-built body: one child, index 0 ("x"), scalar "7" — the
@@ -1108,7 +1108,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         // A hand-built body: one child, index 0 ("name"), scalar "Hal".
         val bytes = Array[Byte](0x01, 0x00, 0x03, 'H'.toByte, 'a'.toByte, 'l'.toByte)
         Bintel.parse[Tests.WithDefault](bytes)
-      . assert(_ == Tests.WithDefault(t"Hal", 18))
+      . assert(_ == Tests.WithDefault("Hal", 18))
 
       test(m"a missing required field raises Absent with its sentinel"):
         // One child, index 1 ("age"), scalar "9" — "name" is missing.
@@ -1122,7 +1122,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
           (0x02, 0x00, 0x01, 'x'.toByte, 0x01, 0x03, 'a'.toByte, 'b'.toByte, 'c'.toByte)
 
         capture[Tel.Error](Bintel.parse[Tests.Person](bytes)).reason match
-          case Tel.Error.Reason.NotScalar(atom, expected) => (atom.s, expected.s)
+          case Tel.Error.Reason.NotScalar(atom, expected) => (atom, expected)
           case other                                     => (Universal.toString(other), "")
       . assert(_ == ("abc", "Int"))
 
@@ -1143,7 +1143,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == Bintel.Error.Reason.BadKeywordIndex)
 
       test(m"trailing bytes are rejected"):
-        val good = Tests.Person(t"Percy", 30).bintel
+        val good = Tests.Person("Percy", 30).bintel
         val padded = Array.concat(good, Data(0.toByte))
         capture[Bintel.Error](Bintel.parse[Tests.Person](padded)).reason
       . assert(_ == Bintel.Error.Reason.TrailingBytes)
@@ -1151,25 +1151,25 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
     suite(m"TEL direct parsing recursion"):
       test(m"an inlined recursive type ties through its own nominal Parsable"):
         given (Tests.Tree is Tel.Parsable) = Inlinable.parsable[Tests.Tree]
-        val tree = Tests.Tree(t"root", List(Tests.Tree(t"a", Nil)))
-        val data: Data = Array.unsafeFrozen(tree.in[Tel].show.s.getBytes("UTF-8").nn)
+        val tree = Tests.Tree("root", List(Tests.Tree("a", Nil)))
+        val data: Data = Array.unsafeFrozen(Primitive.getBytes(tree.in[Tel].show, "UTF-8"))
         data.read[Tests.Tree in Tel]
-      . assert(_ == Tests.Tree(t"root", List(Tests.Tree(t"a", Nil))))
+      . assert(_ == Tests.Tree("root", List(Tests.Tree("a", Nil))))
 
       test(m"An inlined parser reads a wide record, skipping keywords nearly its fields"):
         given (Tests.Census is Tel.Parsable) = Inlinable.parsable[Tests.Census]
 
         val document =
-          t"fools 8\nfool 0\nghosts 7\nduels 6\ndeaths 5\nsongs 4\nlines 3\nscenes 2\nacts 1\n"
+          "fools 8\nfool 0\nghosts 7\nduels 6\ndeaths 5\nsongs 4\nlines 3\nscenes 2\nacts 1\n"
 
         document.read[Tests.Census in Tel]
       . assert(_ == Tests.Census(1, 2, 3, 4, 5, 6, 7, 8))
 
       test(m"`in[Text over Tel]` writes what `read[T in Tel]` reads"):
-        Tests.Person(t"Percy", 30).in[Text over Tel].read[Tests.Person in Tel]
-      . assert(_ == Tests.Person(t"Percy", 30))
+        Tests.Person("Percy", 30).in[Text over Tel].read[Tests.Person in Tel]
+      . assert(_ == Tests.Person("Percy", 30))
 
       test(m"`in[Data over Tel]` writes what `read[T in Tel]` reads"):
         import codepages.utf8Codepage
-        Tests.Person(t"Cæsar", 30).in[Data over Tel].read[Tests.Person in Tel]
-      . assert(_ == Tests.Person(t"Cæsar", 30))
+        Tests.Person("Cæsar", 30).in[Data over Tel].read[Tests.Person in Tel]
+      . assert(_ == Tests.Person("Cæsar", 30))

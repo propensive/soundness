@@ -217,7 +217,7 @@ private[cataclysm] object SyntaxParser:
         cursor.advance()
 
       if buf.length == 0 then unexpected()
-      buf().s.toInt
+      Integer.parseInt(buf())
 
     // ── primaries ────────────────────────────────────────────────────────────
 

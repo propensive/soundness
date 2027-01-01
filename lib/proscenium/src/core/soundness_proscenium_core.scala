@@ -76,13 +76,13 @@ export proscenium.TrieMap
 
 export
   Predef
-  . { $conforms, ArrowAssoc, assert, augmentString, booleanArrayOps, byteArrayOps,
+  . { $conforms, ArrowAssoc, assert, booleanArrayOps, byteArrayOps,
       byteWrapper, charArrayOps, charWrapper, doubleArrayOps, doubleWrapper,
       floatArrayOps, floatWrapper, genericArrayOps, identity, intArrayOps, intWrapper, is,
       locally, longArrayOps, longWrapper, nn, refArrayOps, shortArrayOps, shortWrapper,
       summon, unitArrayOps, valueOf, `???` }
 
-export proscenium.classOf
+export proscenium.{classOf, stdlib, stripMargin}
 
 export scala.util.control.NonFatal
 
@@ -136,7 +136,7 @@ export scala.{CanThrow, DummyImplicit, MatchError, NamedTuple, Specializable, Va
 export scala.NoSuchElementException
 export scala.Iterable
 export scala.StringBuilder
-export scala.Universal
+export scala.{Primitive, Universal}
 export proscenium.{runtimeClass, `->`}
 
 // The remaining collections: the opaque ones forwarded as a type and a stable path, as those

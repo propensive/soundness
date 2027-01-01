@@ -190,7 +190,7 @@ entry .mute   runs a block with logging of one event type suppressed, whatever l
     def backup(source: Text): Unit logs Backup.Event = Log.info(Backup.Event.Started(source))
 
     mute[Backup.Event]:
-      backup(t"/var")
+      backup("/var")
     ```
 
 entry .LogPalette   the colors `ansiTimestampedLogFormat` paints levels and dates with
@@ -228,7 +228,7 @@ entry .Syslog   the system log as a log destination, with an optional tag on eac
       import threads.virtualThreads
 
       supervise:
-        given Logger[Any, Message] = Logger(Syslog(t"myapp"), level = Log.Level.Warn)
+        given Logger[Any, Message] = Logger(Syslog("myapp"), level = Log.Level.Warn)
         Log.warn(m"disk nearly full")
       ```
 
@@ -258,7 +258,7 @@ entry .logFormats   the standard log formats, each a given to import by name
 
             val format = summon[Message is Inscribable in Text]
             format.formatter(m"server listening on 8080", Log.Level.Info, System.currentTimeMillis)
-            // t"2026-11-04 09:30:00.250 [INFO] server listening on 8080\n"
+            // "2026-11-04 09:30:00.250 [INFO] server listening on 8080\n"
       alternative Untimestamped
         code
             import soundness.*
@@ -266,7 +266,7 @@ entry .logFormats   the standard log formats, each a given to import by name
 
             val format = summon[Message is Inscribable in Text]
             format.formatter(m"server listening on 8080", Log.Level.Info, System.currentTimeMillis)
-            // t"[INFO] server listening on 8080\n"
+            // "[INFO] server listening on 8080\n"
       alternative Google Cloud
         code
             import soundness.*

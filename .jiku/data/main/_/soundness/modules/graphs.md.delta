@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 1d87031e8e8aa29f19067bbacde1aeda
++ topology.add("app", "lib")
++ topology.add("lib", "core")
+
+@ 0 1 0 1b016c6113aff7f01a3f1bae766e2ba7
++ topology.add("core", "app")

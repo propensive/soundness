@@ -1,0 +1,27 @@
+jiku 2 release
+
+@ 0 2 0 0593bbf7acfe69f2129b34c76b955039
++ Out.println("hyphenation".hyphenate(hyphen = '-'))
++ Out.println("presentation".hyphenate(hyphen = '-'))
+
+@ 0 2 0 1f47f2dd5177b006131e36cad9145412
++ Out.println("hyphenation".hyphenate(hyphen = '-', leftMin = 4))
++ Out.println("presentation".hyphenate(hyphen = '-', leftMin = 4))
+
+@ 0 1 0 0b0321678fc9221505804bf3af366266
++ Out.println("the algorithm".syllables.to[List].inspect)
+
+@ 0 1 0 06e3fa7c89ec9b571c2d2e857a3d81ab
++ Out.println("hyphenation".breakPoints.to[List].inspect)
+
+@ 0 2 0 1bdad6447190fc1601b397e19461ad97
++ Out.println("hello, world!".hyphenate(hyphen = '-'))
++ Out.println("the algorithm runs".hyphenate(hyphen = '-'))
+
+@ 0 2 0 1bbb58633102b6e6031da7668216c0ca
++   given hyphenation: Hyphenation = englishHyphenation.extending(patterns = List("klm9nop"))
++   Out.println("klmnop".hyphenate(hyphen = '-'))
+
+@ 0 2 0 0c4a5f907120b6b216af0fc25f7dc699
++   given hyphenation: Hyphenation = englishHyphenation.extending(exceptions = List("hy-phenation"))
++   Out.println("hyphenation".hyphenate(hyphen = '-'))

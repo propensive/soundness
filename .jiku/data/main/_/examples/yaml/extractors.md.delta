@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 12fc9fec1ccee878175ccdbe272f87a0
++         case _                => "anonymous"
+
+@ 0 2 0 140d7e9794b8e4b7065ca45dc382b550
++ Out.println(name("name: Viola".read[Yaml]))
++ Out.println(name("[Viola, Feste]".read[Yaml]))

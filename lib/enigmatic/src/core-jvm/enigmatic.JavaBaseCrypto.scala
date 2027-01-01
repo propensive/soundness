@@ -121,16 +121,16 @@ object JavaBaseCrypto extends Crypto:
       js.SecureRandom().nextBytes(output.raw)
       Array.freeze(output)
 
-  def aes:       Crypto.SymmetricCipher = symmetric(t"AES")
-  def des:       Crypto.SymmetricCipher = symmetric(t"DES")
-  def tripleDes: Crypto.SymmetricCipher = symmetric(t"DESede")
-  def blowfish:  Crypto.SymmetricCipher = symmetric(t"Blowfish")
-  def rc2:       Crypto.SymmetricCipher = symmetric(t"RC2")
+  def aes:       Crypto.SymmetricCipher = symmetric("AES")
+  def des:       Crypto.SymmetricCipher = symmetric("DES")
+  def tripleDes: Crypto.SymmetricCipher = symmetric("DESede")
+  def blowfish:  Crypto.SymmetricCipher = symmetric("Blowfish")
+  def rc2:       Crypto.SymmetricCipher = symmetric("RC2")
 
   def hmac(algorithm: Text): Crypto.Mac = new Crypto.Mac:
     def mac(key: Data, data: Data): Data =
-      val mac = jc.Mac.getInstance(algorithm.s).nn
-      mac.init(jca.secretKey(key, algorithm.s))
+      val mac = jc.Mac.getInstance(algorithm).nn
+      mac.init(jca.secretKey(key, algorithm))
       jca.finish(mac, data)
 
   def rsa: Crypto.PublicKeyCipher = new Crypto.PublicKeyCipher:
@@ -169,7 +169,7 @@ object JavaBaseCrypto extends Crypto:
       jca.encoded(keyFactory().generatePublic(spec).nn)
 
   def rsaSignature(digest: Text): Crypto.SignatureScheme =
-    new Signatory(t"${digest}withRSA", t"RSA"):
+    new Signatory(t"${digest}withRSA", "RSA"):
       def generateKeyPair(bits: Int): Data =
         val generator = js.KeyPairGenerator.getInstance("RSA").nn
         generator.initialize(bits)
@@ -183,8 +183,8 @@ object JavaBaseCrypto extends Crypto:
   // RFC 7518, TLS 1.3 and COSE all use. The JDK has a single `RSASSA-PSS` transformation whose
   // parameters are set explicitly, where PKCS#1 v1.5 has one transformation per digest.
   def rsaPss(digest: Text): Crypto.SignatureScheme = new Crypto.SignatureScheme:
-    private val name: String = "SHA-"+digest.s.substring(3).nn
-    private val saltLength: Int = Integer.parseInt(digest.s.substring(3).nn)/8
+    private val name: String = "SHA-"+Primitive.substring(digest, 3)
+    private val saltLength: Int = Integer.parseInt(Primitive.substring(digest, 3))/8
     private def keyFactory(): js.KeyFactory = js.KeyFactory.getInstance("RSA").nn
 
     private def instance(): js.Signature =
@@ -213,7 +213,7 @@ object JavaBaseCrypto extends Crypto:
   // named transformations do not mean what they say: `OAEPWithSHA-256AndMGF1Padding` uses
   // SHA-256 for the label hash but SHA-1 for MGF1.
   def rsaOaep(digest: Text): Crypto.PublicKeyCipher = new Crypto.PublicKeyCipher:
-    private val name: String = if digest == t"SHA1" then "SHA-1" else digest.s
+    private val name: String = if digest == "SHA1" then "SHA-1" else digest
     private def keyFactory(): js.KeyFactory = js.KeyFactory.getInstance("RSA").nn
 
     private def cipher(mode: Int, key: js.Key): jc.Cipher =
@@ -234,7 +234,7 @@ object JavaBaseCrypto extends Crypto:
   // ECDSA over a NIST prime curve. The curve is chosen by key size, since `KeyPairGenerator` needs
   // a curve name rather than a bit count for EC; P-521 really is 521 bits, not 512.
   def ecdsa(digest: Text): Crypto.SignatureScheme =
-    new Signatory(t"${digest}withECDSA", t"EC"):
+    new Signatory(t"${digest}withECDSA", "EC"):
       def generateKeyPair(bits: Int): Data =
         val curve = bits match
           case 256 => "secp256r1"
@@ -301,7 +301,7 @@ object JavaBaseCrypto extends Crypto:
   // Ed25519 (RFC 8032), provided by the JDK from 15 (JEP 339). The key size is fixed by the curve,
   // so `bits` is ignored. Like ML-DSA, the JDK offers no route from the private scalar to the
   // public key, so the public key is embedded at generation and stripped before any JCA call.
-  def ed25519: Crypto.SignatureScheme = new Signatory(t"Ed25519", t"Ed25519"):
+  def ed25519: Crypto.SignatureScheme = new Signatory("Ed25519", "Ed25519"):
     override def sign(data: Data, privateKey: Data): Data =
       super.sign(data, stripTopLevel(privateKey))
 
@@ -340,7 +340,7 @@ object JavaBaseCrypto extends Crypto:
   // the agreed point, as RFC 5656 and TLS both use it.
   def ecdh: Crypto.KeyAgreement = new Crypto.KeyAgreement:
     private def keyFactory(): js.KeyFactory = js.KeyFactory.getInstance("EC").nn
-    def generateKeyPair(bits: Int): Data = JavaBaseCrypto.ecdsa(t"SHA256").generateKeyPair(bits)
+    def generateKeyPair(bits: Int): Data = JavaBaseCrypto.ecdsa("SHA256").generateKeyPair(bits)
     def privateToPublic(privateKey: Data): Data = extractPublicKey(privateKey)
 
     def agree(privateKey: Data, publicKey: Data): Data =
@@ -512,8 +512,8 @@ object JavaBaseCrypto extends Crypto:
   // recovery differ per algorithm and are left abstract.
   private abstract class Signatory(transformation: Text, algorithm: Text)
   extends Crypto.SignatureScheme:
-    private def instance(): js.Signature = js.Signature.getInstance(transformation.s).nn
-    private def keyFactory(): js.KeyFactory = js.KeyFactory.getInstance(algorithm.s).nn
+    private def instance(): js.Signature = js.Signature.getInstance(transformation).nn
+    private def keyFactory(): js.KeyFactory = js.KeyFactory.getInstance(algorithm).nn
 
     def sign(data: Data, privateKey: Data): Data =
       val sig = instance()
@@ -576,18 +576,18 @@ object JavaBaseCrypto extends Crypto:
   // algorithm (e.g. `t"AES"`), used for `SecretKeySpec` and `KeyGenerator`, while
   // the full `transformation` (e.g. `t"AES/CBC/PKCS5Padding"`) drives the cipher.
   private def symmetric(algorithm: Text): Crypto.SymmetricCipher = new Crypto.SymmetricCipher:
-    private def makeKey(key: Data): SecretKeySpec = jca.secretKey(key, algorithm.s)
+    private def makeKey(key: Data): SecretKeySpec = jca.secretKey(key, algorithm)
 
     def blockSize(transformation: Text): Int =
-      jc.Cipher.getInstance(transformation.s).nn.getBlockSize
+      jc.Cipher.getInstance(transformation).nn.getBlockSize
 
     def generateKey(bits: Int): Data =
-      val keyGen = jc.KeyGenerator.getInstance(algorithm.s).nn
+      val keyGen = jc.KeyGenerator.getInstance(algorithm).nn
       keyGen.init(bits)
       jca.encoded(keyGen.generateKey().nn)
 
     def encrypt(transformation: Text, key: Data, iv: Optional[Data], data: Data): Data =
-      val cipher = jc.Cipher.getInstance(transformation.s).nn
+      val cipher = jc.Cipher.getInstance(transformation).nn
 
       iv.lay:
         cipher.init(jc.Cipher.ENCRYPT_MODE, makeKey(key))
@@ -598,7 +598,7 @@ object JavaBaseCrypto extends Crypto:
         Array.concat(iv, jca.finish(cipher, data))
 
     def decrypt(transformation: Text, key: Data, ivSize: Optional[Int], data: Data): Data =
-      val cipher = jc.Cipher.getInstance(transformation.s).nn
+      val cipher = jc.Cipher.getInstance(transformation).nn
 
       ivSize.lay:
         cipher.init(jc.Cipher.DECRYPT_MODE, makeKey(key))
@@ -617,7 +617,7 @@ object JavaBaseCrypto extends Crypto:
     private def session(transformation: Text, key: Data, iv: Optional[Data], opmode: Int)
     :   Cipher.Session =
 
-      val cipher = jc.Cipher.getInstance(transformation.s).nn
+      val cipher = jc.Cipher.getInstance(transformation).nn
 
       val secret = makeKey(key)
       iv.lay(cipher.init(opmode, secret)): iv => cipher.init(opmode, secret, jca.iv(iv))

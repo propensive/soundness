@@ -57,13 +57,13 @@ private[gossamer] object Jaro:
       var i = 0
 
       while i < m do
-        val char = left.charAt(i)
+        val char = Primitive.charAt(left, i)
         val end = if i + reach + 1 < n then i + reach + 1 else n
         var j = if i > reach then i - reach else 0
         var seeking = true
 
         while seeking && j < end do
-          if !rightFound(j) && same(char, right.charAt(j)) then
+          if !rightFound(j) && same(char, Primitive.charAt(right, j)) then
             leftFound(i) = true
             rightFound(j) = true
             matches += 1
@@ -84,7 +84,7 @@ private[gossamer] object Jaro:
         while i < m do
           if leftFound(i) then
             while !rightFound(j) do j += 1
-            if !same(left.charAt(i), right.charAt(j)) then count += 1
+            if !same(Primitive.charAt(left, i), Primitive.charAt(right, j)) then count += 1
             j += 1
 
           i += 1

@@ -70,13 +70,13 @@ object Examples:
   def oneFrame(done: Int, total: Int)(using Stdio): Unit =
     Out.print(e"\r${gaugeLine(Fraction.of(done, total), 40)} $done/$total${csi.el()}")
 
-  def captioned: Pane = gauge(Reading(Captioned(Fraction.indeterminate, t"resolving dependencies")))
+  def captioned: Pane = gauge(Reading(Captioned(Fraction.indeterminate, "resolving dependencies")))
 
   def procession: Pane =
     val steps =
       (Sequence
-        ( Step(t"resolve", Standing.Succeeded),
-          Step(t"compile", Standing.Running),
-          Step(t"publish", Standing.Pending) ): Sequence[Step])
+        ( Step("resolve", Standing.Succeeded),
+          Step("compile", Standing.Running),
+          Step("publish", Standing.Pending) ): Sequence[Step])
 
     gauge(Reading(steps))

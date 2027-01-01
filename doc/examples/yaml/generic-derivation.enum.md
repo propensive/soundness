@@ -16,7 +16,7 @@ frame
         case Pursued(by: Text)
         case Alone
 
-      val exit: Yaml = (Exit.Pursued(t"a bear"): Exit).in[Yaml]
+      val exit: Yaml = (Exit.Pursued("a bear"): Exit).in[Yaml]
 frame
   label A case, decoded
   highlight as[Exit]  the key chooses the case
@@ -28,8 +28,8 @@ frame
         case Pursued(by: Text)
         case Alone
 
-      val exit: Yaml = (Exit.Pursued(t"a bear"): Exit).in[Yaml]
-      val alone: Exit = t"kind: Alone".read[Yaml].as[Exit]
+      val exit: Yaml = (Exit.Pursued("a bear"): Exit).in[Yaml]
+      val alone: Exit = "kind: Alone".read[Yaml].as[Exit]
 ##
 ```
 

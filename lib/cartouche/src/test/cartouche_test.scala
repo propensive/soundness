@@ -234,8 +234,8 @@ object Tests extends Suite("captions", m"Cartouche tests"):
       test(m"The body's result is the arrangement's result"):
         arrange:
           position(10.0, 4.0, 50.0, 50.0)
-          t"done"
-      . assert(_ == t"done")
+          "done"
+      . assert(_ == "done")
 
     suite(m"Pass identity"):
       test(m"An extra call in the second pass is answered provisionally"):

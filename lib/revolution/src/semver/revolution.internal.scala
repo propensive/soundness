@@ -54,7 +54,8 @@ object internal:
     def digits(from: Int): Int =
       var index = from
 
-      while index < text.length && text.charAt(index) >= '0' && text.charAt(index) <= '9'
+      while index < Primitive.length(text) && Primitive.charAt(text, index) >= '0' &&
+        Primitive.charAt(text, index) <= '9'
       do index += 1
 
       index
@@ -65,7 +66,7 @@ object internal:
       var index = from
 
       while index <= to do
-        if index == to || text.charAt(index) == '.' then
+        if index == to || Primitive.charAt(text, index) == '.' then
           found = (start, index) :: found
           start = index + 1
 
@@ -92,32 +93,36 @@ object internal:
         count += 1
 
         if count < 3 then
-          if end < text.length && text.charAt(end) == '.' then index = end + 1 else broken = end
+          if end < Primitive.length(text) && Primitive.charAt(text, end) == '.'
+          then index = end + 1
+          else broken = end
         else
           index = end
 
     numbers = numbers.reverse
 
-    val plus = if broken >= 0 then -1 else text.indexOf('+', index)
+    val plus = if broken >= 0 then -1 else Primitive.indexOf(text, '+', index)
 
     val prerelease: scala.List[(Int, Int)] =
-      if broken >= 0 || index >= text.length || text.charAt(index) != '-' then scala.Nil
-      else identifiers(index + 1, if plus < 0 then text.length else plus)
+      if broken >= 0 || index >= Primitive.length(text) || Primitive.charAt(text, index) != '-'
+      then scala.Nil
+      else identifiers(index + 1, if plus < 0 then Primitive.length(text) else plus)
 
     val build: scala.List[(Int, Int)] =
-      if plus < 0 then scala.Nil else identifiers(plus + 1, text.length)
+      if plus < 0 then scala.Nil else identifiers(plus + 1, Primitive.length(text))
 
-    val whole = (0, text.length.max(1))
+    val whole = (0, Primitive.length(text).max(1))
 
     reason match
       case BadFormat =>
-        if broken >= 0 then (broken.min((text.length - 1).max(0)), 1)
-        else if index < text.length && text.charAt(index) != '-' && text.charAt(index) != '+'
+        if broken >= 0 then (broken.min((Primitive.length(text) - 1).max(0)), 1)
+        else if index < Primitive.length(text) && Primitive.charAt(text, index) != '-' &&
+          Primitive.charAt(text, index) != '+'
         then (index, 1)
-        else if index < text.length && text.charAt(index) == '-' &&
-          (index + 1 == text.length || text.charAt(index + 1) == '+')
+        else if index < Primitive.length(text) && Primitive.charAt(text, index) == '-' &&
+          (index + 1 == Primitive.length(text) || Primitive.charAt(text, index + 1) == '+')
         then (index, 1)
-        else if plus >= 0 && plus + 1 == text.length then (plus, 1)
+        else if plus >= 0 && plus + 1 == Primitive.length(text) then (plus, 1)
         else
           numbers.find { (start, end) => end - start > 18 }.map: (start, end) =>
             (start, end - start)
@@ -125,15 +130,16 @@ object internal:
           . getOrElse(whole)
 
       case EmptyIdentifier =>
-        if index < text.length then (index, 1) else whole
+        if index < Primitive.length(text) then (index, 1) else whole
 
       case LeadingZero =>
-        def zero(start: Int, end: Int): Boolean = end - start > 1 && text.charAt(start) == '0'
+        def zero(start: Int, end: Int): Boolean =
+          end - start > 1 && Primitive.charAt(text, start) == '0'
 
         (prerelease ++ build).find { (start, end) => zero(start, end) && digits(start) == end }
         . orElse:
             numbers.find: (start, end) =>
-              zero(start, end) && (start until end).exists(text.charAt(_) != '0')
+              zero(start, end) && (start until end).exists(Primitive.charAt(text, _) != '0')
 
         . map { (start, end) => (start, end - start) }
         . getOrElse(whole)
@@ -143,8 +149,10 @@ object internal:
           case (start, end) if start == end =>
             ((start - 1).max(0), 1)
 
-          case (start, end) if (start until end).exists { index => !valid(text.charAt(index)) } =>
-            ((start until end).find { index => !valid(text.charAt(index)) }.get, 1)
+          case (start, end)
+              if (start until end).exists { index => !valid(Primitive.charAt(text, index)) } =>
+
+            ((start until end).find { index => !valid(Primitive.charAt(text, index)) }.get, 1)
 
         . getOrElse(whole)
 
@@ -165,7 +173,7 @@ object internal:
     // it: nothing is read when it runs. A version which is not valid is reported for the
     // reason the decoder gives, at the place in the literal where that reason applies.
     val semver: Semver =
-      try throwErrors[Semver.Error](versionText.tt.as[Semver]) catch case error: Semver.Error =>
+      try throwErrors[Semver.Error](versionText.as[Semver]) catch case error: Semver.Error =>
         val (offset, length) = locate(versionText, error.reason)
 
         val position =
@@ -179,7 +187,7 @@ object internal:
         elements.map: element =>
           element.absolve match
             case number: Long => Term(number)
-            case text: Text   => '{${Term(text.s)}.tt}
+            case text: Text   => Term(text)
 
     ' {
         Semver.unchecked

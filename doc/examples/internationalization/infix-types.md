@@ -11,7 +11,7 @@ frame
   code
       import languages.{en, fr}
 
-      val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+      val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
 
       def welcome(using Locale[en & fr]): Text = greeting()
 frame
@@ -20,7 +20,7 @@ frame
   code
       import languages.{en, fr}
 
-      val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+      val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
 
       def welcome: Text via (en & fr) = greeting()
 ##

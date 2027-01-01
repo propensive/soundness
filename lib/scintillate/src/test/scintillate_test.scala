@@ -73,7 +73,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
   def identity(serial: Int, names: List[Text]): Tls.Identity =
     val key = PrivateKey.generate[Ecdsa[256]]()
     val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
-    val subject = Distinguished(commonName = names.head.or(t"localhost"))
+    val subject = Distinguished(commonName = names.head.or("localhost"))
 
     val certificate =
       Certificate.selfSigned(subject, key, period, BigInt(serial), alternatives = names)
@@ -83,25 +83,25 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
   def rsaIdentity(serial: Int, names: List[Text]): Tls.Identity =
     val key = PrivateKey.generate[Rsa[2048]]()
     val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
-    val subject = Distinguished(commonName = names.head.or(t"localhost"))
+    val subject = Distinguished(commonName = names.head.or("localhost"))
 
     val certificate =
       Certificate.selfSigned(subject, key, period, BigInt(serial), alternatives = names)
 
     Tls.Identity.certified(key, List(certificate))
 
-  def serverTls(): Tls = Tls.keyed(identity(1, List(t"localhost")))
+  def serverTls(): Tls = Tls.keyed(identity(1, List("localhost")))
 
   // A TLS client which accepts any certificate and records the serial number of the one it
   // was presented with. A full handshake consults the trust manager; a resumed session does
   // not, so each caller has a session cache of its own.
   class Caller():
     private type Chain = scala.Array[jsc.X509Certificate | Null] | Null
-    private val seen: juca.AtomicReference[Text] = juca.AtomicReference(t"")
+    private val seen: juca.AtomicReference[Text] = juca.AtomicReference("")
 
     private def record(chain: Chain): Unit =
       if chain != null && chain.length > 0 then
-        seen.set(Universal.toString(chain(0).nn.getSerialNumber.nn).tt)
+        seen.set(Universal.toString(chain(0).nn.getSerialNumber.nn))
 
     private val trustManager = new jns.X509ExtendedTrustManager:
       def getAcceptedIssuers: Chain = scala.Array.empty[jsc.X509Certificate | Null]
@@ -130,7 +130,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
     // The SSL parameter setters take Java arrays of nullable `String`.
     private def strings(values: List[Text]): scala.Array[String | Null] =
       val array = new scala.Array[String | Null](values.size)
-      values.indexed.each: (value, index) => array(index.n0) = value.s
+      values.indexed.each: (value, index) => array(index.n0) = value
       array
 
     // An unconnected socket which will ask for `name`, or for no name at all.
@@ -143,7 +143,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
 
       val names: ju.List[jns.SNIServerName] =
         name.lay(ju.List.of[jns.SNIServerName]().nn): name =>
-          ju.List.of(jns.SNIHostName(name.s)).nn
+          ju.List.of(jns.SNIHostName(name)).nn
 
       parameters.setServerNames(names)
       if !versions.nil then parameters.setProtocols(strings(versions))
@@ -160,7 +160,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
         suites:   List[Text] = Nil )
     :   Text =
 
-      seen.set(t"resumed")
+      seen.set("resumed")
       val secure = socket(port, name, versions, suites)
 
       try
@@ -173,26 +173,26 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
     def rawRequest(port: Int, request: Text): Text =
       val socket = java.net.Socket("localhost", port)
       val out = socket.getOutputStream.nn
-      out.write(request.s.getBytes("US-ASCII").nn)
+      out.write(Primitive.getBytes(request, "US-ASCII"))
       out.flush()
       // Half-close so a kept-alive server sees EOF once it has read our request(s)
       // and stops waiting for more; we can still read the response.
       socket.shutdownOutput()
       val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
       socket.close()
-      response.tt
+      response
 
     // The reactor front-end: the HTTP fast path over real sockets — accumulation,
     // end-of-head scanning, preset-cursor parsing, inline handlers and coalesced
     // writes, across lanes.
     suite(m"Reactor front-end"):
       test(m"A GET is served by the reactor"):
-        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"from the reactor"))
+        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)("from the reactor"))
         val port = reactor.port
-        try rawRequest(port, t"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        try rawRequest(port, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
         finally reactor.stop()
 
-      . assert(_.contains(t"from the reactor"))
+      . assert(_.contains("from the reactor"))
 
       test(m"A fixed POST body reaches an inline handler"):
         val reactor = Reactor(0, loops = 2):
@@ -201,21 +201,21 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
         val port = reactor.port
 
         try
-          rawRequest(port, t"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\nhello")
+          rawRequest(port, "POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\nhello")
         finally reactor.stop()
 
-      . assert(_.contains(t"hello"))
+      . assert(_.contains("hello"))
 
       test(m"Two pipelined requests get two responses on one connection"):
-        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"pong"))
+        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)("pong"))
         val port = reactor.port
 
         try
-          val request = t"GET /a HTTP/1.1\r\nHost: x\r\n\r\nGET /b HTTP/1.1\r\nHost: x\r\n\r\n"
+          val request = "GET /a HTTP/1.1\r\nHost: x\r\n\r\nGET /b HTTP/1.1\r\nHost: x\r\n\r\n"
           rawRequest(port, request)
         finally reactor.stop()
 
-      . assert(_.s.split("200 OK").nn.length == 3)
+      . assert(Primitive.split(_, "200 OK").length == 3)
 
       test(m"Many pipelined requests are answered in the order they were sent"):
         val reactor = Reactor(0, loops = 2):
@@ -228,9 +228,9 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           val requests = scala.List.tabulate(40): index =>
             s"GET /speech-$index HTTP/1.1\r\nHost: x\r\n\r\n"
 
-          val response = rawRequest(port, requests.mkString.tt)
-          val bodies = scala.List.tabulate(40)(index => response.s.indexOf(s"\r\n\r\n/speech-$index"))
-          (response.s.split("200 OK").nn.length, bodies.forall(_ >= 0), bodies == bodies.sorted)
+          val response = rawRequest(port, requests.mkString)
+          val bodies = scala.List.tabulate(40)(index => Primitive.indexOf(response, s"\r\n\r\n/speech-$index"))
+          (Primitive.split(response, "200 OK").length, bodies.forall(_ >= 0), bodies == bodies.sorted)
         finally reactor.stop()
 
       . assert(_ == (41, true, true))
@@ -247,18 +247,18 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
             + "POST /third HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n"
             + "5\r\nhello\r\n0\r\n\r\n"
 
-          val response = rawRequest(port, requests.tt)
+          val response = rawRequest(port, requests)
 
-          val first = response.s.indexOf("/first:")
-          val second = response.s.indexOf("/second:")
-          val third = response.s.indexOf("/third:hello")
+          val first = Primitive.indexOf(response, "/first:")
+          val second = Primitive.indexOf(response, "/second:")
+          val third = Primitive.indexOf(response, "/third:hello")
           first >= 0 && first < second && second < third
         finally reactor.stop()
 
       . assert(_ == true)
 
       test(m"The connection is closed once a Connection: close request is answered"):
-        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"farewell"))
+        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)("farewell"))
         val port = reactor.port
 
         // The request side stays open, so the read ends only if the server closes; a server
@@ -268,24 +268,24 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           socket.setSoTimeout(2000)
           val out = socket.getOutputStream.nn
           val request = "GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
-          out.write(request.getBytes("US-ASCII").nn)
+          out.write(Primitive.getBytes(request, "US-ASCII"))
           out.flush()
 
-          try String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
-          catch case _: java.net.SocketTimeoutException => t"left open"
+          try String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
+          catch case _: java.net.SocketTimeoutException => "left open"
           finally socket.close()
         finally reactor.stop()
 
-      . assert(_.contains(t"farewell"))
+      . assert(_.contains("farewell"))
 
       test(m"A request split across many tiny writes is accumulated and served"):
-        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"assembled"))
+        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)("assembled"))
         val port = reactor.port
 
         try
           val socket = java.net.Socket("localhost", port)
           val out = socket.getOutputStream.nn
-          val request = "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n".getBytes("US-ASCII").nn
+          val request = Primitive.getBytes("GET / HTTP/1.1\r\nHost: localhost\r\n\r\n", "US-ASCII")
 
           request.foreach: byte =>
             out.write(scala.Array(byte))
@@ -294,10 +294,10 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           socket.shutdownOutput()
           val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
           socket.close()
-          response.tt
+          response
         finally reactor.stop()
 
-      . assert(_.contains(t"assembled"))
+      . assert(_.contains("assembled"))
 
       test(m"Concurrent connections across lanes are served independently"):
         val reactor = Reactor(0, loops = 2):
@@ -324,10 +324,10 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
         try
           rawRequest
             ( port,
-              t"POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n" )
+              "POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n" )
         finally reactor.stop()
 
-      . assert(_.contains(t"hello"))
+      . assert(_.contains("hello"))
 
       test(m"A body above the inline limit escalates and reaches the handler"):
         val reactor = Reactor(0, loops = 2):
@@ -336,11 +336,11 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
         val port = reactor.port
 
         try
-          val body = String("x".repeat(100000).nn).tt
+          val body = String(Primitive.repeat("x", 100000))
           rawRequest(port, t"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 100000\r\n\r\n$body")
         finally reactor.stop()
 
-      . assert(_.contains(t"length:100000"))
+      . assert(_.contains("length:100000"))
 
       test(m"Expect: 100-continue escalates and gets an interim response"):
         val reactor = Reactor(0, loops = 2):
@@ -351,14 +351,14 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
         try
           rawRequest
             ( port,
-              t"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\nworld" )
+              "POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\nworld" )
         finally reactor.stop()
 
       . assert: response =>
-          response.contains(t"100 Continue") && response.contains(t"world")
+          response.contains("100 Continue") && response.contains("world")
 
       test(m"A slow reader is backpressured and still receives every response"):
-        val block = String("y".repeat(32768).nn).tt
+        val block = String(Primitive.repeat("y", 32768))
 
         val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(block))
         val port = reactor.port
@@ -369,7 +369,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           // interest is withdrawn, and service resumes only as we drain.
           val socket = java.net.Socket("localhost", port)
           val out = socket.getOutputStream.nn
-          val request = "GET / HTTP/1.1\r\nHost: x\r\n\r\n".getBytes("US-ASCII").nn
+          val request = Primitive.getBytes("GET / HTTP/1.1\r\nHost: x\r\n\r\n", "US-ASCII")
 
           var index = 0
           while index < 64 do
@@ -381,53 +381,53 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           socket.shutdownOutput()
           val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
           socket.close()
-          response.tt
+          response
 
         finally reactor.stop()
 
-      . assert(_.s.split("200 OK").nn.length == 65)
+      . assert(Primitive.split(_, "200 OK").length == 65)
 
       test(m"SocketServer.handle serves through the reactor when selected"):
         import frontends.reactiveFrontend
 
         supervise:
-          val service = SocketServer(0).handle(Http.Response(Http.Ok)(t"via frontend"))
-          try rawRequest(service.port, t"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+          val service = SocketServer(0).handle(Http.Response(Http.Ok)("via frontend"))
+          try rawRequest(service.port, "GET / HTTP/1.1\r\nHost: x\r\n\r\n")
           finally service.cancel()
 
-      . check(_.contains(t"via frontend"))
+      . check(_.contains("via frontend"))
 
       test(m"An oversized head is refused with 431"):
-        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"no"))
+        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)("no"))
         val port = reactor.port
 
         try
-          val padding = String("x".repeat(80000).nn)
-          rawRequest(port, t"GET / HTTP/1.1\r\nHost: x\r\nPad: ${padding.tt}\r\n\r\n")
+          val padding = String(Primitive.repeat("x", 80000))
+          rawRequest(port, t"GET / HTTP/1.1\r\nHost: x\r\nPad: ${padding}\r\n\r\n")
         finally reactor.stop()
 
-      . assert(_.contains(t"431"))
+      . assert(_.contains("431"))
 
     suite(m"Native socket server"):
       test(m"GET returns the handler's response body"):
         supervise:
-          val server = SocketServer(0).handle(Http.Response(Http.Ok)(t"hello from native"))
+          val server = SocketServer(0).handle(Http.Response(Http.Ok)("hello from native"))
           val port = server.port
-          val response = rawRequest(port, t"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
+          val response = rawRequest(port, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
           server.cancel()
           response
 
-      . check(_.contains(t"hello from native"))
+      . check(_.contains("hello from native"))
 
       test(m"Status line carries the handler's status"):
         supervise:
-          val server = SocketServer(0).handle(Http.Response(Http.NotFound)(t"nope"))
+          val server = SocketServer(0).handle(Http.Response(Http.NotFound)("nope"))
           val port = server.port
-          val response = rawRequest(port, t"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
+          val response = rawRequest(port, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
           server.cancel()
-          response.cut(t"\r\n").head
+          response.cut("\r\n").head
 
-      . check(_ == t"HTTP/1.1 404 Not Found")
+      . check(_ == "HTTP/1.1 404 Not Found")
 
       test(m"Request method and target reach the handler"):
         supervise:
@@ -436,11 +436,11 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
 
           val port = server.port
 
-          val response = rawRequest(port, t"GET /verona/romeo HTTP/1.1\r\nHost: localhost\r\n\r\n")
+          val response = rawRequest(port, "GET /verona/romeo HTTP/1.1\r\nHost: localhost\r\n\r\n")
           server.cancel()
           response
 
-      . check(_.contains(t"GET /verona/romeo"))
+      . check(_.contains("GET /verona/romeo"))
 
       // As a client leaves it: the connection stays open after the body, so a body framed as the
       // connection's remainder is never complete, and the read of the response times out.
@@ -448,7 +448,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
         val socket = java.net.Socket("localhost", port)
         socket.setSoTimeout(5000)
         val out = socket.getOutputStream.nn
-        out.write(request.s.getBytes("US-ASCII").nn)
+        out.write(Primitive.getBytes(request, "US-ASCII"))
         out.flush()
         val buffer = new scala.Array[Byte](4096)
 
@@ -457,7 +457,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           catch case _: java.net.SocketTimeoutException => -1
 
         socket.close()
-        if length <= 0 then t"" else String(buffer, 0, length, "US-ASCII").tt
+        if length <= 0 then "" else String(buffer, 0, length, "US-ASCII")
 
       test(m"An h2c upgrade offer does not change how a POST body is framed"):
         supervise:
@@ -466,13 +466,13 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
 
           val port = server.port
 
-          val response = openRequest(port, t"POST / HTTP/1.1\r\nHost: x\r\n"+
-              t"Connection: Upgrade, HTTP2-Settings\r\nUpgrade: h2c\r\n"+
-              t"HTTP2-Settings: AAMAAABkAAQAAP__\r\nContent-Length: 5\r\n\r\nhello")
+          val response = openRequest(port, "POST / HTTP/1.1\r\nHost: x\r\n"+
+              "Connection: Upgrade, HTTP2-Settings\r\nUpgrade: h2c\r\n"+
+              "HTTP2-Settings: AAMAAABkAAQAAP__\r\nContent-Length: 5\r\n\r\nhello")
 
           server.cancel()
           response
-      . check(_.contains(t"hello"))
+      . check(_.contains("hello"))
 
       test(m"A POST body is available to the handler"):
         supervise:
@@ -482,12 +482,12 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           val port = server.port
 
           val response =
-            rawRequest(port, t"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\nhello")
+            rawRequest(port, "POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\nhello")
 
           server.cancel()
           response
 
-      . check(_.contains(t"hello"))
+      . check(_.contains("hello"))
 
       test(m"A chunked request body is decoded for the handler"):
         supervise:
@@ -499,41 +499,41 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           val response =
             rawRequest
               ( port,
-                t"POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n"
-                + t"5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n" )
+                "POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n"
+                + "5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n" )
 
           server.cancel()
           response
 
-      . check(_.contains(t"hello world"))
+      . check(_.contains("hello world"))
 
       test(m"Two pipelined requests get two responses on one connection"):
         supervise:
-          val server = SocketServer(0).handle(Http.Response(Http.Ok)(t"ok"))
+          val server = SocketServer(0).handle(Http.Response(Http.Ok)("ok"))
           val port = server.port
 
           val response =
             rawRequest
               ( port,
-                t"GET /a HTTP/1.1\r\nHost: x\r\n\r\nGET /b HTTP/1.1\r\nHost: x\r\n\r\n" )
+                "GET /a HTTP/1.1\r\nHost: x\r\n\r\nGET /b HTTP/1.1\r\nHost: x\r\n\r\n" )
 
           server.cancel()
-          response.cut(t"HTTP/1.1 200 OK").size
+          response.cut("HTTP/1.1 200 OK").size
 
       . check(_ == 3)
 
       test(m"Connection: close stops after one response"):
         supervise:
-          val server = SocketServer(0).handle(Http.Response(Http.Ok)(t"bye"))
+          val server = SocketServer(0).handle(Http.Response(Http.Ok)("bye"))
           val port = server.port
 
           val response =
-            rawRequest(port, t"GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+            rawRequest(port, "GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
 
           server.cancel()
           response
 
-      . check(_.contains(t"connection: close"))
+      . check(_.contains("connection: close"))
 
       test(m"A 101 response upgrades to a raw bidirectional stream"):
         supervise:
@@ -554,12 +554,12 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           val response =
             rawRequest
               ( port,
-                t"GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\nPING" )
+                "GET / HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\nPING" )
 
           server.cancel()
           response
 
-      . check(r => r.contains(t"101 Switching Protocols") && r.ends(t"PING"))
+      . check(r => r.contains("101 Switching Protocols") && r.ends("PING"))
 
       test(m"A streaming Text body via the char-encoder is returned (#1629)"):
         supervise:
@@ -574,19 +574,19 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           val socket = java.net.Socket("localhost", port)
           socket.setSoTimeout(5000)
           val out = socket.getOutputStream.nn
-          out.write(t"GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n".s.getBytes("US-ASCII").nn)
+          out.write(Primitive.getBytes("GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n", "US-ASCII"))
           out.flush()
           socket.shutdownOutput()
 
           val response =
-            try String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
-            catch case _: java.net.SocketTimeoutException => t"<timed out>"
+            try String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
+            catch case _: java.net.SocketTimeoutException => "<timed out>"
 
           socket.close()
           server.cancel()
           response
 
-      . check(r => r.contains(t"line-0\n") && r.contains(t"line-3999\n"))
+      . check(r => r.contains("line-0\n") && r.contains("line-3999\n"))
 
       test(m"A streaming body from an async producer is fully returned"):
         supervise:
@@ -625,19 +625,19 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           val socket = java.net.Socket("localhost", port)
           socket.setSoTimeout(5000)
           val out = socket.getOutputStream.nn
-          out.write(t"GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n".s.getBytes("US-ASCII").nn)
+          out.write(Primitive.getBytes("GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n", "US-ASCII"))
           out.flush()
           socket.shutdownOutput()
 
           val response =
-            try String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
-            catch case _: java.net.SocketTimeoutException => t"<timed out>"
+            try String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
+            catch case _: java.net.SocketTimeoutException => "<timed out>"
 
           socket.close()
           server.cancel()
           response
 
-      . check(r => r.contains(t"line-0\n") && r.contains(t"line-3999\n"))
+      . check(r => r.contains("line-0\n") && r.contains("line-3999\n"))
 
     suite(m"Loopback load over real sockets"):
       val clients = 32
@@ -645,11 +645,11 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
 
       test(m"Concurrent clients pipelining keep-alive requests all succeed"):
         supervise:
-          val server = SocketServer(0).handle(Http.Response(Http.Ok)(t"pong"))
+          val server = SocketServer(0).handle(Http.Response(Http.Ok)("pong"))
           val port = server.port
           // Frozen, so the client tasks share it as a plain value.
           val payload: Data =
-            Array.unsafeFrozen((t"GET / HTTP/1.1\r\nHost: x\r\n\r\n"*perClient).s.getBytes("US-ASCII").nn)
+            Array.unsafeFrozen(Primitive.getBytes("GET / HTTP/1.1\r\nHost: x\r\n\r\n"*perClient, "US-ASCII"))
 
           val start = java.lang.System.nanoTime()
 
@@ -662,9 +662,9 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
               out.write(Array.unsafeJvm(payload))
               out.flush()
               socket.shutdownOutput()
-              val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+              val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
               socket.close()
-              response.cut(t"HTTP/1.1 200 OK").size - 1
+              response.cut("HTTP/1.1 200 OK").size - 1
 
           val total = tasks.map(_.await()).fold(0)(_ + _)
           val millis = (java.lang.System.nanoTime() - start)/1000000.0
@@ -686,7 +686,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
       test(m"The server serves a request over TLS"):
         supervise:
           val server =
-            SocketServer(0, tls = serverTls()).handle(Http.Response(Http.Ok)(t"secure"))
+            SocketServer(0, tls = serverTls()).handle(Http.Response(Http.Ok)("secure"))
 
           val port = server.port
 
@@ -704,26 +704,26 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           clientContext.init(null, scala.Array(trustManager), java.security.SecureRandom())
           val socket = clientContext.getSocketFactory.nn.createSocket("localhost", port).nn
           val out = socket.getOutputStream.nn
-          val request = t"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
-          out.write(request.s.getBytes("US-ASCII").nn)
+          val request = "GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+          out.write(Primitive.getBytes(request, "US-ASCII"))
           out.flush()
-          val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+          val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
           socket.close()
           server.cancel()
           response
 
-      . check(_.contains(t"secure"))
+      . check(_.contains("secure"))
 
     suite(m"Certificates chosen by server name"):
-      val elsinore = identity(11, List(t"elsinore.example"))
-      val dunsinane = identity(12, List(t"dunsinane.example"))
-      val verona = identity(13, List(t"*.verona.example"))
-      val fallback = identity(14, List(t"localhost"))
+      val elsinore = identity(11, List("elsinore.example"))
+      val dunsinane = identity(12, List("dunsinane.example"))
+      val verona = identity(13, List("*.verona.example"))
+      val fallback = identity(14, List("localhost"))
 
       // Runs `scope` against a server presenting the identities of `store`.
       def serving[result](store: Tls.Identities)(scope: Int => result): result =
         supervise:
-          val server = SocketServer(0, tls = Tls.keyed(store)).handle(Http.Response(Http.Ok)(t"served"))
+          val server = SocketServer(0, tls = Tls.keyed(store)).handle(Http.Response(Http.Ok)("served"))
           try scope(server.port) finally server.cancel()
 
       def store(fallback: Optional[Tls.Identity]): Tls.Identities =
@@ -735,148 +735,148 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
 
       test(m"Each name is given its own certificate"):
         serving(store(Unset)): port =>
-          List(Caller().call(port, t"elsinore.example"), Caller().call(port, t"dunsinane.example"))
-      . check(_ == List(t"11", t"12"))
+          List(Caller().call(port, "elsinore.example"), Caller().call(port, "dunsinane.example"))
+      . check(_ == List("11", "12"))
 
       test(m"A name is matched whatever its case"):
         serving(store(Unset)): port =>
-          Caller().call(port, t"ELSINORE.Example")
-      . check(_ == t"11")
+          Caller().call(port, "ELSINORE.Example")
+      . check(_ == "11")
 
       test(m"A wildcard certificate covers a name of one more label"):
         serving(store(Unset)): port =>
-          Caller().call(port, t"www.verona.example")
-      . check(_ == t"13")
+          Caller().call(port, "www.verona.example")
+      . check(_ == "13")
 
       test(m"A wildcard certificate does not cover the name beneath the wildcard"):
         serving(store(fallback)): port =>
-          Caller().call(port, t"verona.example")
-      . check(_ == t"14")
+          Caller().call(port, "verona.example")
+      . check(_ == "14")
 
       test(m"A wildcard certificate does not cover a name of two more labels"):
         serving(store(fallback)): port =>
-          Caller().call(port, t"juliet.capulet.verona.example")
-      . check(_ == t"14")
+          Caller().call(port, "juliet.capulet.verona.example")
+      . check(_ == "14")
 
       test(m"A name registered by hand outranks a wildcard which covers it"):
         val identities = store(Unset)
         identities(host"romeo.verona.example") = elsinore
-        serving(identities)(Caller().call(_, t"romeo.verona.example"))
-      . check(_ == t"11")
+        serving(identities)(Caller().call(_, "romeo.verona.example"))
+      . check(_ == "11")
 
       test(m"An identity serves a name its certificate covers without being registered under it"):
         val identities = Tls.Identities()
         identities.add(elsinore)
-        serving(identities)(Caller().call(_, t"elsinore.example"))
-      . check(_ == t"11")
+        serving(identities)(Caller().call(_, "elsinore.example"))
+      . check(_ == "11")
 
       test(m"A client which sends no name is given the fallback"):
         serving(store(fallback))(Caller().call(_, Unset))
-      . check(_ == t"14")
+      . check(_ == "14")
 
       test(m"A client which sends no name is refused when there is no fallback"):
         serving(store(Unset))(Caller().call(_, Unset))
-      . check(_.starts(t"refused"))
+      . check(_.starts("refused"))
 
       test(m"An unknown name is given the fallback"):
-        serving(store(fallback))(Caller().call(_, t"arden.example"))
-      . check(_ == t"14")
+        serving(store(fallback))(Caller().call(_, "arden.example"))
+      . check(_ == "14")
 
       test(m"An unknown name is refused as unrecognized when there is no fallback"):
-        serving(store(Unset))(Caller().call(_, t"arden.example"))
-      . check(_.contains(t"unrecognized_name"))
+        serving(store(Unset))(Caller().call(_, "arden.example"))
+      . check(_.contains("unrecognized_name"))
 
       test(m"A single identity is presented whatever name is asked for"):
         supervise:
-          val server = SocketServer(0, tls = Tls.keyed(elsinore)).handle(Http.Response(Http.Ok)(t"served"))
+          val server = SocketServer(0, tls = Tls.keyed(elsinore)).handle(Http.Response(Http.Ok)("served"))
 
           try
             List
-              ( Caller().call(server.port, t"elsinore.example"),
-                Caller().call(server.port, t"arden.example"),
+              ( Caller().call(server.port, "elsinore.example"),
+                Caller().call(server.port, "arden.example"),
                 Caller().call(server.port, Unset) )
           finally server.cancel()
-      . check(_ == List(t"11", t"11", t"11"))
+      . check(_ == List("11", "11", "11"))
 
       test(m"A replaced identity is presented to the next handshake"):
         val identities = store(Unset)
 
         serving(identities): port =>
-          val before = Caller().call(port, t"elsinore.example")
-          identities(host"elsinore.example") = identity(21, List(t"elsinore.example"))
-          (before, Caller().call(port, t"elsinore.example"))
-      . check(_ == (t"11", t"21"))
+          val before = Caller().call(port, "elsinore.example")
+          identities(host"elsinore.example") = identity(21, List("elsinore.example"))
+          (before, Caller().call(port, "elsinore.example"))
+      . check(_ == ("11", "21"))
 
       test(m"A replaced fallback is presented to the next handshake"):
         val identities = store(fallback)
 
         serving(identities): port =>
           val before = Caller().call(port, Unset)
-          identities.fallback = identity(22, List(t"localhost"))
+          identities.fallback = identity(22, List("localhost"))
           (before, Caller().call(port, Unset))
-      . check(_ == (t"14", t"22"))
+      . check(_ == ("14", "22"))
 
       test(m"A removed identity is no longer presented"):
         val identities = store(Unset)
 
         serving(identities): port =>
-          val before = Caller().call(port, t"elsinore.example")
+          val before = Caller().call(port, "elsinore.example")
           val removed = identities.remove(host"elsinore.example")
-          (before, removed.present, Caller().call(port, t"elsinore.example"))
+          (before, removed.present, Caller().call(port, "elsinore.example"))
       . check: (before, removed, after) =>
-          before == t"11" && removed && after.contains(t"unrecognized_name")
+          before == "11" && removed && after.contains("unrecognized_name")
 
       test(m"A connection open when its identity is replaced carries on"):
         val identities = store(Unset)
 
         serving(identities): port =>
           val caller = Caller()
-          val socket = caller.socket(port, t"elsinore.example", Nil, Nil)
+          val socket = caller.socket(port, "elsinore.example", Nil, Nil)
 
           try
             socket.startHandshake()
-            identities(host"elsinore.example") = identity(23, List(t"elsinore.example"))
-            val replaced = Caller().call(port, t"elsinore.example")
-            val request = t"GET / HTTP/1.1\r\nHost: elsinore.example\r\nConnection: close\r\n\r\n"
-            socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+            identities(host"elsinore.example") = identity(23, List("elsinore.example"))
+            val replaced = Caller().call(port, "elsinore.example")
+            val request = "GET / HTTP/1.1\r\nHost: elsinore.example\r\nConnection: close\r\n\r\n"
+            socket.getOutputStream.nn.write(Primitive.getBytes(request, "US-ASCII"))
             socket.getOutputStream.nn.flush()
-            val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+            val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
             val peer = socket.getSession.nn.getPeerCertificates.nn(0).nn
             val number = Universal.cast[jsc.X509Certificate](peer).getSerialNumber.nn
-            val serial = Universal.toString(number).tt
-            (replaced, serial, response.contains(t"served"))
+            val serial = Universal.toString(number)
+            (replaced, serial, response.contains("served"))
           finally socket.close()
-      . check(_ == (t"23", t"11", true))
+      . check(_ == ("23", "11", true))
 
       // JSSE asks the key manager once for each kind of key the client can verify. An identity
       // whose key is of another kind is passed over for one which fits.
-      val ecdsaOnly = List(t"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256")
-      val rsaOnly = List(t"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256")
+      val ecdsaOnly = List("TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256")
+      val rsaOnly = List("TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256")
 
       test(m"An identity whose key the handshake cannot use is not chosen"):
-        val identities = Tls.Identities(rsaIdentity(31, List(t"localhost")))
+        val identities = Tls.Identities(rsaIdentity(31, List("localhost")))
         identities(host"elsinore.example") = elsinore
 
         serving(identities): port =>
           List
-            ( Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), ecdsaOnly),
-              Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), rsaOnly) )
-      . check(_ == List(t"11", t"31"))
+            ( Caller().call(port, "elsinore.example", List("TLSv1.2"), ecdsaOnly),
+              Caller().call(port, "elsinore.example", List("TLSv1.2"), rsaOnly) )
+      . check(_ == List("11", "31"))
 
       test(m"A handshake no identity's key suits is refused"):
         serving(store(Unset)): port =>
-          Caller().call(port, t"elsinore.example", List(t"TLSv1.2"), rsaOnly)
-      . check(_.starts(t"refused"))
+          Caller().call(port, "elsinore.example", List("TLSv1.2"), rsaOnly)
+      . check(_.starts("refused"))
 
       test(m"An RSA identity is chosen by name"):
         val identities = Tls.Identities()
-        identities(host"elsinore.example") = rsaIdentity(32, List(t"elsinore.example"))
-        serving(identities)(Caller().call(_, t"elsinore.example"))
-      . check(_ == t"32")
+        identities(host"elsinore.example") = rsaIdentity(32, List("elsinore.example"))
+        serving(identities)(Caller().call(_, "elsinore.example"))
+      . check(_ == "32")
 
       test(m"Identities replaced while handshakes are made are each presented whole"):
         val identities = store(Unset)
-        val other = identity(41, List(t"elsinore.example"))
+        val other = identity(41, List("elsinore.example"))
 
         serving(identities): port =>
           val running = juca.AtomicBoolean(true)
@@ -894,51 +894,51 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
           val readers = List.range(0, 4).map: _ =>
             java.lang.Thread.ofVirtual.nn.start: () =>
               List.range(0, 25).each: _ =>
-                seen.add(Caller().call(port, t"elsinore.example"))
+                seen.add(Caller().call(port, "elsinore.example"))
 
           readers.each(_.nn.join())
           running.set(false)
           writer.nn.join()
           var others = 0
-          seen.forEach { serial => if serial != t"11" && serial != t"41" then others += 1 }
+          seen.forEach { serial => if serial != "11" && serial != "41" then others += 1 }
           (seen.size, others)
       . check(_ == (100, 0))
 
       test(m"The server's TLS versions are those its configuration allows"):
         supervise:
-          val tls = Tls.keyed(elsinore).copy(versions = List(t"TLSv1.3"))
-          val server = SocketServer(0, tls = tls).handle(Http.Response(Http.Ok)(t"served"))
+          val tls = Tls.keyed(elsinore).copy(versions = List("TLSv1.3"))
+          val server = SocketServer(0, tls = tls).handle(Http.Response(Http.Ok)("served"))
 
           try
-            ( Caller().call(server.port, t"elsinore.example", List(t"TLSv1.3")),
-              Caller().call(server.port, t"elsinore.example", List(t"TLSv1.2")).starts(t"refused") )
+            ( Caller().call(server.port, "elsinore.example", List("TLSv1.3")),
+              Caller().call(server.port, "elsinore.example", List("TLSv1.2")).starts("refused") )
           finally server.cancel()
-      . check(_ == (t"11", true))
+      . check(_ == ("11", true))
 
       test(m"HTTP/2 is negotiated on a connection whose certificate was chosen by name"):
         serving(store(Unset)): port =>
-          val socket = Caller().socket(port, t"dunsinane.example", Nil, Nil)
+          val socket = Caller().socket(port, "dunsinane.example", Nil, Nil)
 
           try
             val parameters = socket.getSSLParameters.nn
             parameters.setApplicationProtocols(scala.Array[String | Null]("h2", "http/1.1"))
             socket.setSSLParameters(parameters)
             socket.startHandshake()
-            socket.getApplicationProtocol.nn.tt
+            socket.getApplicationProtocol.nn
           finally socket.close()
-      . check(_ == t"h2")
+      . check(_ == "h2")
 
       test(m"A request is served over a connection whose certificate was chosen by name"):
         serving(store(Unset)): port =>
-          val socket = Caller().socket(port, t"dunsinane.example", Nil, Nil)
+          val socket = Caller().socket(port, "dunsinane.example", Nil, Nil)
 
           try
-            val request = t"GET / HTTP/1.1\r\nHost: dunsinane.example\r\nConnection: close\r\n\r\n"
-            socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+            val request = "GET / HTTP/1.1\r\nHost: dunsinane.example\r\nConnection: close\r\n\r\n"
+            socket.getOutputStream.nn.write(Primitive.getBytes(request, "US-ASCII"))
             socket.getOutputStream.nn.flush()
-            String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+            String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
           finally socket.close()
-      . check(_.contains(t"served"))
+      . check(_.contains("served"))
 
     suite(m"Native HTTP/2 server"):
       // A client SSL context that trusts any certificate.
@@ -958,7 +958,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
       test(m"serves an HTTP/2 request negotiated by ALPN"):
         supervise:
           val server =
-            SocketServer(0, tls = serverTls()).handle(Http.Response(Http.Ok)(t"h2-secure"))
+            SocketServer(0, tls = serverTls()).handle(Http.Response(Http.Ok)("h2-secure"))
 
           val port = server.port
 
@@ -973,14 +973,14 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
 
           val response = client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString.nn).nn
           server.cancel()
-          (Universal.toString(response.version.nn).nn.tt, response.body.nn.tt)
+          (Universal.toString(response.version.nn).nn, response.body.nn)
 
-      . check(_ == (t"HTTP_2", t"h2-secure"))
+      . check(_ == ("HTTP_2", "h2-secure"))
 
       test(m"serves several HTTP/2 requests on one multiplexed connection"):
         supervise:
           val server = SocketServer(0, tls = serverTls()).handle:
-            Http.Response(Http.Ok)(t"multiplexed")
+            Http.Response(Http.Ok)("multiplexed")
 
           val port = server.port
 
@@ -994,13 +994,13 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
               . uri(java.net.URI.create(s"https://localhost:$port/").nn).nn
               . build.nn
 
-            client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString.nn).nn.body.nn.tt
+            client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString.nn).nn.body.nn
 
           val results = List(fetch(), fetch(), fetch())
           server.cancel()
           results
 
-      . check(_ == List(t"multiplexed", t"multiplexed", t"multiplexed"))
+      . check(_ == List("multiplexed", "multiplexed", "multiplexed"))
 
       test(m"a session shares per-connection state across its streams"):
         supervise:
@@ -1025,7 +1025,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
               . uri(java.net.URI.create(s"https://localhost:$port/").nn).nn
               . build.nn
 
-            client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString.nn).nn.body.nn.toInt
+            Integer.parseInt(client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString.nn).nn.body)
 
           // Three requests reuse the one pooled HTTP/2 connection, so the shared
           // counter yields three distinct values.
@@ -1038,30 +1038,30 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
     // Drive the connection loop entirely in memory — no socket, no threads — by
     // feeding request bytes through `serveConnection` and capturing the response.
     def inProcess(handler: Http.Connection ?=> Http.Response, request: Text): Text =
-      val in = java.io.ByteArrayInputStream(request.s.getBytes("US-ASCII").nn)
+      val in = java.io.ByteArrayInputStream(Primitive.getBytes(request, "US-ASCII"))
       val out = java.io.ByteArrayOutputStream()
       SocketServer(0).serveConnection(handler)(in, out)
-      String(out.toByteArray.nn, "US-ASCII").tt
+      String(out.toByteArray.nn, "US-ASCII")
 
     suite(m"In-process connection loop"):
       test(m"A request is served entirely in-process with no socket"):
-        inProcess(Http.Response(Http.Ok)(t"in-process"), t"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+        inProcess(Http.Response(Http.Ok)("in-process"), "GET / HTTP/1.1\r\nHost: x\r\n\r\n")
 
-      . assert(_.contains(t"in-process"))
+      . assert(_.contains("in-process"))
 
       test(m"1000 pipelined requests produce 1000 responses"):
-        val many = t"GET / HTTP/1.1\r\nHost: x\r\n\r\n"*1000
-        inProcess(Http.Response(Http.Ok)(t"ok"), many).cut(t"HTTP/1.1 200 OK").size
+        val many = "GET / HTTP/1.1\r\nHost: x\r\n\r\n"*1000
+        inProcess(Http.Response(Http.Ok)("ok"), many).cut("HTTP/1.1 200 OK").size
 
       . assert(_ == 1001)
 
       test(m"Every truncation of a valid request is handled without hanging"):
-        val bytes = t"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\nhello".s.getBytes("US-ASCII").nn
+        val bytes = Primitive.getBytes("POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\nhello", "US-ASCII")
         var n = 0
 
         while n <= bytes.length do
           val in = java.io.ByteArrayInputStream(bytes, 0, n)
-          SocketServer(0).serveConnection(Http.Response(Http.Ok)(t"ok"))(in, java.io.ByteArrayOutputStream())
+          SocketServer(0).serveConnection(Http.Response(Http.Ok)("ok"))(in, java.io.ByteArrayOutputStream())
           n += 1
 
         true
@@ -1087,7 +1087,7 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
             i += 1
 
           val in = java.io.ByteArrayInputStream(bytes)
-          SocketServer(0).serveConnection(Http.Response(Http.Ok)(t"ok"))(in, java.io.ByteArrayOutputStream())
+          SocketServer(0).serveConnection(Http.Response(Http.Ok)("ok"))(in, java.io.ByteArrayOutputStream())
           iteration += 1
 
         true
@@ -1096,39 +1096,39 @@ object Tests extends Suite("httpd", m"Scintillate tests") uses soundness.threads
 
       test(m"Expect: 100-continue gets an interim 100 response"):
         val request =
-          t"POST / HTTP/1.1\r\nHost: x\r\nExpect: 100-continue\r\nContent-Length: 5\r\n\r\nhello"
+          "POST / HTTP/1.1\r\nHost: x\r\nExpect: 100-continue\r\nContent-Length: 5\r\n\r\nhello"
 
-        inProcess(Http.Response(Http.Ok)(t"done"), request)
+        inProcess(Http.Response(Http.Ok)("done"), request)
 
-      . assert(r => r.contains(t"100 Continue") && r.contains(t"done"))
+      . assert(r => r.contains("100 Continue") && r.contains("done"))
 
       test(m"An over-long request line is rejected with 414"):
-        inProcess(Http.Response(Http.Ok)(t"ok"), t"GET /${t"a"*9000} HTTP/1.1\r\nHost: x\r\n\r\n")
+        inProcess(Http.Response(Http.Ok)("ok"), t"GET /${"a"*9000} HTTP/1.1\r\nHost: x\r\n\r\n")
 
-      . assert(_.contains(t"414"))
+      . assert(_.contains("414"))
 
       test(m"Over-large headers are rejected with 431"):
-        inProcess(Http.Response(Http.Ok)(t"ok"), t"GET / HTTP/1.1\r\nHost: x\r\nX-Big: ${t"a"*70000}\r\n\r\n")
+        inProcess(Http.Response(Http.Ok)("ok"), t"GET / HTTP/1.1\r\nHost: x\r\nX-Big: ${"a"*70000}\r\n\r\n")
 
-      . assert(_.contains(t"431"))
+      . assert(_.contains("431"))
 
       test(m"A streaming response to HTTP/1.0 is close-delimited, not chunked"):
         val body = Http.Body.Flowing:
           new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-              Stream(Chain(t"Hello".in[Data], t"World".in[Data]))
-        inProcess(Http.Response(Http.Ok)(body), t"GET / HTTP/1.0\r\nHost: x\r\n\r\n")
+              Stream(Chain("Hello".in[Data], "World".in[Data]))
+        inProcess(Http.Response(Http.Ok)(body), "GET / HTTP/1.0\r\nHost: x\r\n\r\n")
 
       . assert: response =>
-          !response.contains(t"transfer-encoding: chunked")
-          && response.contains(t"connection: close")
-          && response.contains(t"HelloWorld")
+          !response.contains("transfer-encoding: chunked")
+          && response.contains("connection: close")
+          && response.contains("HelloWorld")
 
       test(m"A large unconsumed body closes the connection instead of draining"):
         val request =
-          t"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 70000\r\n\r\n${t"a"*70000}"
-          + t"GET /second HTTP/1.1\r\nHost: x\r\n\r\n"
+          t"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 70000\r\n\r\n${"a"*70000}"
+          + "GET /second HTTP/1.1\r\nHost: x\r\n\r\n"
 
-        inProcess(Http.Response(Http.Ok)(t"ok"), request).cut(t"HTTP/1.1 200 OK").size - 1
+        inProcess(Http.Response(Http.Ok)("ok"), request).cut("HTTP/1.1 200 OK").size - 1
 
       . assert(_ == 1)

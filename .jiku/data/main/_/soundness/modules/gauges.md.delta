@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 1 0 005903ca518683a30ff2d8a6ae661bf2
++ Out.println(gaugeLine(Captioned(Fraction(0.42), "resolving dependencies"), 60))
+
+@ 0 3 0 1eaf8c7e8325186318ae87aa676aaa28
++     ( Step("resolve", Standing.Succeeded),
++       Step("compile", Standing.Running),
++       Step("publish", Standing.Pending) )

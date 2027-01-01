@@ -63,7 +63,7 @@ object internal:
       proscenium.List.iterator(Interpolation.literalOrigins(context, parts.length)).toList
 
     val macroPos = Position.expansion
-    val sourceContent: Option[String] = macroPos.content.let(_.s).option
+    val sourceContent: Option[String] = macroPos.content.option
 
     // Per part, precompute the value→source offset mapping (accounting for `$$` and `\uHHHH`
     // escapes, whose source spelling is longer than their value).
@@ -72,9 +72,9 @@ object internal:
         val srcStart = origin(0)
 
         val mapping: Int -> Int = sourceContent match
-          case Some(content) if srcStart > 0 && srcStart < content.length =>
-            val upper = (srcStart + part.length*6 + 16).min(content.length)
-            Interpolation.buildMapping(content.substring(srcStart, upper).nn, part)
+          case Some(content) if srcStart > 0 && srcStart < Primitive.length(content) =>
+            val upper = (srcStart + Primitive.length(part)*6 + 16).min(Primitive.length(content))
+            Interpolation.buildMapping(Primitive.substring(content, srcStart, upper), part)
 
           case _ =>
             identity
@@ -92,14 +92,14 @@ object internal:
       while i < perPart.length do
         val ((part, srcStart), mapping) = perPart(i)
 
-        if offset < acc + part.length && srcStart > 0 then
+        if offset < acc + Primitive.length(part) && srcStart > 0 then
           val inPart = offset - acc
-          val endIn = (inPart + length.max(1)).min(part.length)
+          val endIn = (inPart + length.max(1)).min(Primitive.length(part))
           val rawStart = (srcStart + mapping(inPart)).max(srcStart)
           val rawEnd = (srcStart + mapping(endIn)).max(rawStart + 1)
           return macroPos.span(rawStart, rawEnd)
 
-        acc += part.length + 1
+        acc += Primitive.length(part) + 1
         i += 1
 
       macroPos
@@ -114,7 +114,7 @@ object internal:
     // tokenized when it runs.
     val marker: Char =
       scala.Iterator.range(0xe000, 0xf900).map(_.toChar).find: char =>
-        parts.forall(_.indexOf(char) < 0)
+        parts.forall(Primitive.indexOf(_, char) < 0)
 
       . getOrElse(halt(m"the command uses every private-use character"))
 
@@ -126,9 +126,9 @@ object internal:
       var current = state
       var index = 0
 
-      while index < part.length do
+      while index < Primitive.length(part) do
         val before = current.current
-        current = rethrow(Sh.Runtime.parse(current, part.charAt(index).tt))
+        current = rethrow(Sh.Runtime.parse(current, Primitive.charAt(part, index).tt))
 
         if current.current != before &&
           (current.current == Sh.Context.Quotes1 || current.current == Sh.Context.Quotes2)
@@ -153,16 +153,21 @@ object internal:
           val typeclass: Term of (? <: Insertion[Sh.Parameters, tpe]) =
             Term.summon[Insertion[Sh.Parameters, tpe]].or:
               // The type as it would be written, not the singleton type of the `val` it is.
-              val name: String = Type[tpe].widen.dealias.symbol.lay("")(_.name.s)
+              val name: String = Type[tpe].widen.dealias.symbol.lay("")(_.name)
 
               val shown: String =
-                if name.isEmpty || name.contains("$") then Type[tpe].widen.show.s else name
+                if Primitive.isEmpty(name) || Primitive.contains(name, "$")
+                then Type[tpe].widen.show
+                else name
 
-              val article = if "AEIOUaeiou".indexOf(shown.charAt(0)) >= 0 then "an" else "a"
+              val article =
+                if Primitive.indexOf("AEIOUaeiou", Primitive.charAt(shown, 0)) >= 0
+                then "an"
+                else "a"
 
               halt
                 ( m"""
-                    ${article.tt} ${shown.tt} cannot be substituted into a command: its type needs an
+                    ${article} ${shown} cannot be substituted into a command: its type needs an
                     instance of `Parameterizable`, which gives the text of a parameter
                   """,
                   head.position )
@@ -180,7 +185,7 @@ object internal:
 
       i += 1
 
-    val arguments: List[String] = rethrow(Sh.Runtime.complete(checkState)).arguments.toList.map(_.s)
+    val arguments: List[String] = rethrow(Sh.Runtime.complete(checkState)).arguments.toList
 
     // A word of the command: the literal text and the substitutions which make up one argument,
     // or, where a substitution outside a quotation gives several parameters, several.
@@ -194,11 +199,11 @@ object internal:
         var start = 0
 
         def literal(end: Int): Unit = if end > start then
-          val part = argument.substring(start, end).nn
+          val part = Primitive.substring(argument, start, end)
           text = '{$text+${Term(part)}}
-          pieces = pieces :+ '{sci.List(${Term(part)}.tt)}
+          pieces = pieces :+ '{sci.List(${Term(part)})}
 
-        var position = argument.indexOf(marker)
+        var position = Primitive.indexOf(argument, marker)
 
         while position >= 0 do
           literal(position)
@@ -206,20 +211,20 @@ object internal:
           next += 1
 
           if inQuotes then
-            text = '{$text+Sh.Runtime.quoted($parameters).s}
+            text = '{$text+Sh.Runtime.quoted($parameters)}
             pieces = pieces :+ '{sci.List(Sh.Runtime.quoted($parameters))}
           else
             spread = true
             pieces = pieces :+ '{$parameters.params.toList}
 
           start = position + 1
-          position = argument.indexOf(marker, start)
+          position = Primitive.indexOf(argument, marker, start)
 
-        literal(argument.length)
-        if quoted.contains(index) then pieces = pieces :+ '{sci.List("".tt)}
+        literal(Primitive.length(argument))
+        if quoted.contains(index) then pieces = pieces :+ '{sci.List("")}
 
         val word: Term of Text =
-          if argument.indexOf(marker) < 0 then '{${Term(argument)}.tt} else '{$text.tt}
+          if Primitive.indexOf(argument, marker) < 0 then Term(argument) else text
 
         val pieces2: Term of sci.List[Text] =
           '{Sh.Runtime.word(${Expr.ofList(pieces.map(_.expr))})}
@@ -230,8 +235,8 @@ object internal:
       if words.exists(_(0)) then '{Sh.Runtime.command(${Expr.ofList(words.map(_(2).expr))})}
       else '{Command(${Term.variadic(words.map(_(1)).to(proscenium.List))}*)}
 
-    val executable = Type.Constant(parts.head.split(" ").nn.head.nn)
+    val executable = Type.Constant(Primitive.split(parts.head, " ").head.nn)
 
-    Type.Refinement(Type[Command], "Exec".tt, executable).absolve match
+    Type.Refinement(Type[Command], "Exec", executable).absolve match
       case '[type commandType <: Command; commandType] =>
         '{Universal.cast[commandType]($command)}

@@ -46,7 +46,7 @@ import zephyrine.*
 import murmuration.to
 
 object Jar:
-  private val ManifestName: Text = t"META-INF/MANIFEST.MF"
+  private val ManifestName: Text = "META-INF/MANIFEST.MF"
 
   class JarHandle private[zeppelin] (zipfile: Zipfile) extends Zip.Handle(zipfile):
 
@@ -57,18 +57,19 @@ object Jar:
       zipfile.entries.seek(_.ref.encode == ManifestName).let: entry =>
         val bytes: Data = entry.contents.memoize
         val text: Text = bytes.utf8
-        val unfolded = text.s.split("\r\n|\r|\n", -1).nn.map(_.nn)
-        val main = unfolded.takeWhile(_.nonEmpty)
+        val unfolded = Primitive.split(text, "\r\n|\r|\n", -1).map(_.nn)
+        val main = unfolded.takeWhile(!Primitive.isEmpty(_))
 
         val rejoined = main.foldLeft(List.empty[String]): (acc, line) =>
           acc match
-            case head :: tail if line.startsWith(" ") => (head + line.drop(1)) :: tail
+            case head :: tail if Primitive.startsWith(line, " ") =>
+              (head + line.stdlib.drop(1)) :: tail
             case _                                    => line :: acc
 
         val attributes: List[(Text, Text)] = rejoined.reverse.bind: line =>
-          line.indexOf(": ") match
+          Primitive.indexOf(line, ": ") match
             case -1    => Nil
-            case index => List((line.take(index).tt, line.drop(index + 2).tt))
+            case index => List((line.stdlib.take(index), line.stdlib.drop(index + 2)))
 
         attributes.to[Map]
 
@@ -120,17 +121,17 @@ object Jar:
   given dataOpenable: Tactic[Zip.Error] => JarDataOpenable = JarDataOpenable()
 
   private val manifestRef: Path on Zip =
-    Path[Zip, Text, Tuple](t"", List(t"MANIFEST.MF", t"META-INF"))
+    Path[Zip, Text, Tuple]("", List("MANIFEST.MF", "META-INF"))
 
   // The `META-INF/MANIFEST.MF` entry for the given attributes, with values wrapped at 72 bytes
   // per the JAR specification. Put it first in the `Zipfile`, as convention prefers.
   def manifest(attributes: (Text, Text)*)(using Zip.Compression): Zip.Entry =
     val lines = attributes.map: (key, value) => wrap(t"$key: $value")
-    val text = lines.join(t"", t"\r\n", t"\r\n\r\n")
+    val text = lines.join("", "\r\n", "\r\n\r\n")
     Zip.Entry(manifestRef, text)
 
   private def wrap(line: Text): Text =
-    if line.length <= 70 then line else t"${line.s.take(70)}\r\n ${wrap(line.s.drop(70).tt)}"
+    if line.length <= 70 then line else t"${line.stdlib.take(70)}\r\n ${wrap(line.stdlib.drop(70))}"
 
 // The form for Java archives: `path.open[Jar]()`. A JAR is a ZIP, so a `JarHandle` is a
 // `Zip.Handle` refined with the archive's parsed manifest; entries and their content behave

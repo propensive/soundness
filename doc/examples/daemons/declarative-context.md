@@ -15,7 +15,7 @@ frame
       import strategies.throwUnsafely, threads.virtualThreads
 
       def herald(args: List[Text]): Unit = application(args):
-        Out.println(t"Enter Viola")
+        Out.println("Enter Viola")
         Exit.Ok
 frame
   label A program which stays running
@@ -26,7 +26,7 @@ frame
       import strategies.throwUnsafely, threads.virtualThreads
 
       def herald(): Unit = cli:
-        Out.println(t"Enter Viola")
+        Out.println("Enter Viola")
         Exit.Ok
 ##
 ```

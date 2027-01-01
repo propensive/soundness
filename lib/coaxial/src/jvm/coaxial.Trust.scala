@@ -70,10 +70,10 @@ object Trust:
     case Tls10, Tls11
 
     def id: Text = this match
-      case Tls10 => t"TLSv1"
-      case Tls11 => t"TLSv1.1"
-      case Tls12 => t"TLSv1.2"
-      case Tls13 => t"TLSv1.3"
+      case Tls10 => "TLSv1"
+      case Tls11 => "TLSv1.1"
+      case Tls12 => "TLSv1.2"
+      case Tls13 => "TLSv1.3"
 
   enum Revocation derives Discernible:
     case Required, SoftFail, Unchecked
@@ -92,8 +92,9 @@ object Trust:
         case null           => ""
         case value: String  => value
 
-    val retained = current.split(",").nn.map(_.nn.trim.nn).filter: entry =>
-      !versions.exists(_.id.s == entry)
+    val retained =
+      Primitive.split(current, ",").map { value => Primitive.trim(value.nn) }.filter: entry =>
+        !versions.exists(_.id == entry)
 
     // A manual join: a Java varargs splice of an array value is rejected under separation
     // checking (the formal is a pure array).
@@ -102,11 +103,11 @@ object Trust:
     var index = 0
 
     while index < retained.length do
-      if !joined.nil then joined.append(t", ")
-      joined.append(retained(index).tt)
+      if !joined.nil then joined.append(", ")
+      joined.append(retained(index))
       index += 1
 
-    js.Security.setProperty("jdk.tls.disabledAlgorithms", joined().s)
+    js.Security.setProperty("jdk.tls.disabledAlgorithms", joined())
 
 // Which certificate chains to trust beyond an intact, current chain to a
 // platform anchor.
@@ -137,7 +138,7 @@ object TlsAcceptance:
       val parameters = context.getDefaultSSLParameters().nn
 
       if acceptance.versions != Nil then
-        parameters.setProtocols(acceptance.versions.stdlib.map(_.id.s).toArray)
+        parameters.setProtocols(acceptance.versions.stdlib.map(_.id).toArray)
 
       if acceptance.trust.hostname
       then parameters.setEndpointIdentificationAlgorithm("HTTPS")
@@ -172,7 +173,7 @@ object TlsAcceptance:
       val factory =
         jns.KeyManagerFactory.getInstance(jns.KeyManagerFactory.getDefaultAlgorithm.nn).nn
 
-      factory.init(store, password.s.toCharArray)
+      factory.init(store, Primitive.toCharArray(password))
 
       Tls
         ( acceptance.context(factory.getKeyManagers),

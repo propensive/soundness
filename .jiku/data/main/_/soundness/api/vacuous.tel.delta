@@ -1,0 +1,67 @@
+jiku 2 release
+
+@ 5 1 0 09e723e51317da1a12c313158255c4bb
++     val name: Optional[Text] = "Hamlet"
+
+@ 0 3 0 1f799f83593f34a00ba82a85e231280d
++     name.or("anonymous")          // "Hamlet"
++     nickname.or("anonymous")      // "anonymous"
++     name.let(_.upper)              // Optional[Text]: "HAMLET"
+
+@ 0 3 0 0eb3507ff29fbe3c09437b02873b0977
++           val users: Map[Text, Option[Text]] = Map("hamlet" -> Some("Hamlet"))
++           def email(name: Text): Option[Text] = if name == "Hamlet" then Some("hamlet@example.com") else None
++           val result: Option[Option[Text]] = users.stdlib.get("hamlet").map(_.flatMap(email))
+
+@ 0 4 0 179934513cbbf0d91a2a397c28cafddd
++           val users: Map[Text, Optional[Text]] = Map("hamlet" -> "Hamlet")
++           def email(name: Text): Optional[Text] = if name == "Hamlet" then "hamlet@example.com" else Unset
++           val result: Optional[Text] = users.at("hamlet").let(email)
++           val address: Text = result.or("nobody@example.com")
+
+@ 0 1 0 0fd0c2aa4bf08bc112ea7bddb8a6cbfe
++       val name: Optional[Text] = "Hamlet"
+
+@ 0 2 0 121e000203fdebf51b3a7c8bad8601af
++       name.let(_.upper).or("ANONYMOUS")   // "HAMLET"
++       missing.lay("nobody")(_.upper)      // "nobody"
+
+@ 0 1 0 11b8ab6c837786d40ff8bb792f475633
++     nickname.or("anonymous")   // "anonymous"
+
+@ 1 1 0 1db41a627153b12d0d9332747339e72d
++     val name: Optional[Text] = "Hamlet"
+
+@ 0 1 0 0472b9fbebba9a8c12463abdf416e995
++     name.let(_.upper)                 // Optional[Text]: "HAMLET"
+
+@ 5 1 0 077e6267c6fb42d00aaa28e83d8a72ee
++     val name: Optional[Text] = "Hamlet"
+
+@ 0 2 0 1641bab3847494d3179e57da633bdaec
++     val name: Optional[Text] = "Hamlet"
++     name.mask(_.length > 64)   // "Hamlet": unchanged, since it is not unreasonably long
+
+@ 0 2 0 136f40fd949e42a81bd6f7548bb23000
++     val name: Optional[Text] = "Hamlet"
++     name.assume   // "Hamlet"
+
+@ 0 1 0 1699d8db09c995cc0b631868c525cee1
++     nickname.presume   // "": the default Text
+
+@ 0 1 0 0918ac854f2391ed1e4a76fb228686dc
++     Some("Hamlet").optional                  // "Hamlet": Optional[Text]
+
+@ 0 1 0 0ba500c57ef7f1290b4a4e487c162a92
++     "".puncture("")   // Unset
+
+@ 0 1 0 02e3dec0b60b162617c4b60051f091aa
++     List[Optional[Text]]("a", Unset, "c").compact   // List("a", "c")
+
+@ 0 1 0 07e9e9c1617e29b90cfe4b0a0f83e168
++ entry .default   the `Default` value of a type, summoned: `default[Text]` is `""`
+
+@ 0 1 0 1389685060c7cc4000368bbc49d11d42
+
+@ 0 1 0 0384f0978648ccf918ed6f4f3607eb74
++       val name: Text = "Hamlet"

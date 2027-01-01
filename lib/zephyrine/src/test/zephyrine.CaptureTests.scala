@@ -44,7 +44,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
     test(m"a lent region cannot be kept in a collection"):
       demilitarize:
         var kept: List[zephyrine.Region[Data]] = Nil
-        Producer.lendUtf8(region => interval => kept = region :: kept)(_.put(t"Exit"))
+        Producer.lendUtf8(region => interval => kept = region :: kept)(_.put("Exit"))
       . map(_.message)
     . assert(_.exists(_.contains("cannot flow into capture set")))
 
@@ -52,35 +52,35 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
       demilitarize:
         var kept: () => Data = () => Data()
         Producer.lendUtf8(region => interval => kept = () => region.materialize(interval)):
-          _.put(t"Exit")
+          _.put("Exit")
     . assert(!_.nil)
 
     test(m"what a consumer copies from a lent region may be kept"):
       demilitarize:
         var kept: List[Data] = Nil
         Producer.lendUtf8(region => interval => kept = region.materialize(interval) :: kept):
-          _.put(t"Exit")
+          _.put("Exit")
     . assert(_ == Nil)
 
     // A mark is a position in a buffer which only a hold keeps: outside one, a mark which was
     // carried out of its hold cannot be taken up again (#2565).
     test(m"a mark carried out of its hold cannot be grabbed"):
       demilitarize:
-        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val cursor = Cursor(Iterator("hello", "world"))
         val mark = cursor.hold(cursor.mark)
         cursor.grab(mark, mark)
     . assert(!_.nil)
 
     test(m"a mark carried out of its hold cannot be returned to"):
       demilitarize:
-        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val cursor = Cursor(Iterator("hello", "world"))
         val mark = cursor.hold(cursor.mark)
         cursor.cue(mark)
     . assert(!_.nil)
 
     test(m"marks are grabbed within the hold which took them"):
       demilitarize:
-        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val cursor = Cursor(Iterator("hello", "world"))
         val word: Text = cursor.hold:
           val start = cursor.mark
           cursor.next()
@@ -90,14 +90,14 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
     // A slice between two marks reads the buffer as a grab does, and so needs the hold (#2679).
     test(m"a slice between marks is lent only within a hold"):
       demilitarize:
-        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val cursor = Cursor(Iterator("hello", "world"))
         val mark = cursor.hold(cursor.mark)
         cursor.slice(mark, mark)((storage, offset, length) => length)
     . assert(!_.nil)
 
     test(m"a slice is lent within the hold which took its marks"):
       demilitarize:
-        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val cursor = Cursor(Iterator("hello", "world"))
         val length: Int = cursor.hold:
           val start = cursor.mark
           cursor.next()
@@ -108,7 +108,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
     suite(m"Marks are branded with their hold"):
       test(m"a mark kept from one hold cannot be grabbed in a later one"):
         demilitarize:
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
           val stale = cursor.hold(cursor.mark)
           cursor.hold(cursor.grab(stale, cursor.mark))
         . map(_.message)
@@ -116,7 +116,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
 
       test(m"a mark kept from one hold cannot be returned to in a later one"):
         demilitarize:
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
           val stale = cursor.hold(cursor.mark)
           cursor.hold(cursor.cue(stale))
         . map(_.message)
@@ -124,7 +124,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
 
       test(m"a mark kept from one hold cannot be sliced from in a later one"):
         demilitarize:
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
           val stale = cursor.hold(cursor.mark)
           cursor.hold(cursor.slice(stale, cursor.mark)((storage, offset, length) => length))
         . map(_.message)
@@ -132,7 +132,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
 
       test(m"a mark kept in a variable cannot be read in a later hold"):
         demilitarize:
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
           var kept: Cursor.Mark = Cursor.Mark.Initial
           cursor.hold { kept = cursor.mark }
           cursor.hold(cursor.cue(kept))
@@ -141,14 +141,14 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
 
       test(m"the first mark of a cursor is not a mark of any hold"):
         demilitarize:
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
           cursor.hold(cursor.cue(Cursor.Mark.Initial))
         . map(_.message)
       . assert(_.exists(_.contains("Found")))
 
       test(m"a mark of an outer hold is not a mark of a hold inside it"):
         demilitarize:
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
 
           cursor.hold:
             val outer = cursor.mark
@@ -163,7 +163,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
           :   Unit =
             cursor.cue(mark)
 
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
 
           cursor.hold:
             val start = cursor.mark
@@ -173,7 +173,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
 
       test(m"a mark may be kept in a variable of its hold"):
         demilitarize:
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
 
           val word: Text = cursor.hold:
             var start = cursor.mark
@@ -187,24 +187,24 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
       // it (`cursor.Held`), so a hold of one cursor is not a hold of another (#2887).
       test(m"a mark of one cursor is not accepted by another in the same hold"):
         demilitarize:
-          val first = Cursor(Iterator(t"hello", t"world"))
-          val second = Cursor(Iterator(t"other"))
+          val first = Cursor(Iterator("hello", "world"))
+          val second = Cursor(Iterator("other"))
           first.hold(second.cue(first.mark))
         . map(_.message)
       . assert(!_.nil)
 
       test(m"a cursor is not marked inside a hold of another cursor"):
         demilitarize:
-          val first = Cursor(Iterator(t"hello", t"world"))
-          val second = Cursor(Iterator(t"other"))
+          val first = Cursor(Iterator("hello", "world"))
+          val second = Cursor(Iterator("other"))
           first.hold(second.mark)
         . map(_.message)
       . assert(!_.nil)
 
       test(m"a mark of one cursor is not read by another which is also held"):
         demilitarize:
-          val first = Cursor(Iterator(t"hello", t"world"))
-          val second = Cursor(Iterator(t"other"))
+          val first = Cursor(Iterator("hello", "world"))
+          val second = Cursor(Iterator("other"))
 
           first.hold:
             val start = first.mark
@@ -214,8 +214,8 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
 
       test(m"two cursors may each be held, and each read its own marks"):
         demilitarize:
-          val first = Cursor(Iterator(t"hello", t"world"))
-          val second = Cursor(Iterator(t"other"))
+          val first = Cursor(Iterator("hello", "world"))
+          val second = Cursor(Iterator("other"))
 
           first.hold:
             val start = first.mark
@@ -232,7 +232,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
       // value which hides it.
       test(m"a closure which reads a mark may not leave its hold"):
         demilitarize:
-          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val cursor = Cursor(Iterator("hello", "world"))
 
           val later: () => Text = cursor.hold:
             val start = cursor.mark
@@ -248,15 +248,15 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
           def attempt(tactic: Tactic[Truncation.Error], source: Iterator[Text]^{tactic})
           :   Cursor[Text, {}]^ =
             Cursor(source)
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"cannot flow into capture set {}")))
+        . map(_.message)
+      . assert(_.exists(_.contains("cannot flow into capture set {}")))
 
       test(m"a cursor over a capturing iterator names what it captures"):
         demilitarize:
           def attempt(tactic: Tactic[Truncation.Error], source: Iterator[Text]^{tactic})
           :   Cursor[Text, {tactic}]^ =
             Cursor(source)
-        . map(_.message.tt)
+        . map(_.message)
       . assert(_ == Nil)
 
       test(m"a cursor over a capturing chain cannot be typed as pure"):
@@ -264,20 +264,20 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
           def attempt(tactic: Tactic[Truncation.Error])(consume source: Chain[Text]^{tactic})
           :   Cursor[Text, {}]^ =
             Cursor(source)
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"cannot flow into capture set {}")))
+        . map(_.message)
+      . assert(_.exists(_.contains("cannot flow into capture set {}")))
 
       test(m"a cursor over a consumed stream cannot be typed as pure"):
         demilitarize:
           def attempt(consume source: (Stream[Text] over Credit)^): Cursor[Text, {}]^ =
             Cursor(source)
-        . map(_.message.tt)
-      . assert(_.exists(_.contains(t"cannot flow into capture set {}")))
+        . map(_.message)
+      . assert(_.exists(_.contains("cannot flow into capture set {}")))
 
       test(m"a cursor over a consumed stream is read where it is made"):
         demilitarize:
           def attempt(consume source: (Stream[Text] over Credit)^): Unit =
             val cursor = Cursor(source)
             cursor.next()
-        . map(_.message.tt)
+        . map(_.message)
       . assert(_ == Nil)

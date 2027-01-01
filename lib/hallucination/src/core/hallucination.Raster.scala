@@ -191,7 +191,7 @@ object Raster:
     ( rasterizable: Optional[Rasterizable], reason: Optional[Raster.Error.Reason] = Unset )
     ( using Diagnostics )
   extends fulminate.Error
-    ( m"unable to read the raster image in ${rasterizable.lay("unspecified".tt)(_.name)} format" )
+    ( m"unable to read the raster image in ${rasterizable.lay("unspecified")(_.name)} format" )
 
   object Formats:
     def apply(formats: Rasterizable*): Raster.Formats =

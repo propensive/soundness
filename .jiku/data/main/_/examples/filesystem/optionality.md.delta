@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1c5476c495ca0cd908298aaac2568647
++   highlight or("missing")  what absence means here
+
+@ 0 1 0 198647017b2c01811880ef8b9d84fed7
++         store(digest).let(_.utf8).or("missing")

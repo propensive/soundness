@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 6 1 0 1dae64cec6e379fc01dbe2751b289dd1
++       val line = "Brevity is the soul of wit"
+
+@ 6 1 0 0ee22f48069737e20d5dd90fc53171ab
++       val line = "Brevity is the soul of wit"
+
+@ 6 1 0 0c21e31144588d1e193262bf32f6459d
++       val line = "Brevity is the soul of wit"
+
+@ 0 3 0 1fd2bc1b4548ea4d1b37432214e0f635
++ Out.println(curve.header.algorithm.or("none"))
++ Out.println(edwards.header.algorithm.or("none"))
++ Out.println(secret.header.algorithm.or("none"))

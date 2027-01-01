@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1ee4b4700485220d090630ab161466e7
++   highlight feste.patron.."Olivia"  a new document
+
+@ 5 1 0 1b2a28ffdcc83a110e8b9b3c1009b952
++       val kept: Json = feste.patron = "Olivia"
+
+@ 5 1 0 1da7a0751361ad39056cd7c8e5fcc986
++       val kept: Json = feste.patron = "Olivia"

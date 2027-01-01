@@ -33,7 +33,6 @@
 package anthology
 
 import anticipation.*
-import gossamer.*
 
 // The LIRA `wasm-object` universe: relocatable WebAssembly objects, composing by the symbols of
 // their linking sections — what `rustc --target wasm32` and clang emit, linked by `wasm-ld` into
@@ -42,4 +41,4 @@ import gossamer.*
 // produces or consumes it; the node exists so that foreign compilers and wasm linkers can
 // register theirs.
 object WasmObject extends Artifact.Ir:
-  def id: Text = t"wasm-object"
+  def id: Text = "wasm-object"

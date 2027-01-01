@@ -79,7 +79,7 @@ object Auth:
       val decoded: Optional[Text] = safely(encoded.deserialize[Base64].utf8)
 
       decoded.let: text =>
-        text.cut(t":", 2) match
+        text.cut(":", 2) match
           case List(user, password) => Basic(user, password)
           case _                    => Unset
 

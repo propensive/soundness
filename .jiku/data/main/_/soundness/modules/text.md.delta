@@ -1,0 +1,87 @@
+jiku 2 release
+
+@ 0 2 0 1b63f415ebee23b60f7d9efe0f6608c9
++ `Text` is the string type used throughout Soundness. It has a large and consistent set of operations: splitting and joining, slicing, changing case,
+
+@ 0 2 0 1b580d690ed3b7b6110c33009a506c27
++ `Text` is another name for the JVM's `String`, so it costs nothing at runtime and any string is
++ one. The methods which Java gives a `String` are hidden by a compiler option, `-Zbare-string`, and
++ the operations here take their place. Every operation is written against the `Textual` [typeclass], so the same methods work on `Text` and
+
+@ 0 1 0 15c56b3fa502e3e10f87e62d7976159c
++ A string literal is a `Text`. The `t"…"` [interpolator] builds one too, substituting any value
++ which can be shown:
+
+@ 0 1 0 1a8b5d78ec8ed14c1c6038f705c9cca6
++ val name = "Hamlet"
+
+@ 0 2 0 09fc26d0b41cc2560e3749450245ac13
++ Out.println("one,two,three".cut(",").inspect)
++ Out.println("a short sentence".words.inspect)
+
+@ 0 2 0 0d16ac62e3025c23140581eb379ea3a2
++ Out.println(List("one", "two", "three").join(", "))
++ Out.println(List("one", "two", "three").join(", ", " and "))
+
+@ 0 3 0 13b3463168061e3e0ae03f8383dfe0f7
++ Out.println("Hello".skip(1))
++ Out.println("Hello".keep(1, Rtl))
++ Out.println("Hello".snip(2).inspect)
+
+@ 0 1 0 13ffa9fa4222683a0d677b843b0c6f27
++ Out.println("Hello world".segment(Quin thru Sept).inspect)
+
+@ 0 4 0 0bdeb8462ee15bd70371854f2a8cd907
++ Out.println("  Hello  ".trim.inspect)
++ Out.println("hello".capitalize)
++ Out.println("LOUD".lower)
++ Out.println("naive".sub("i", "ï"))
+
+@ 0 1 0 10b2517292d64230024d2fcfb401efe2
++ Out.println("HELLOworld".keep(_.isUpper))
+
+@ 0 1 0 1a42a81112ad1a7b15260b9b53caed5a
++ "apple" < "banana"
+
+@ 0 2 0 16928637e33d38c900eb8bacd4310f25
++ Out.println(List("caff", "café", "cafe").sort.inspect)
++ Out.println(("apple" < "banana").inspect)
+
+@ 0 4 0 14b6771c7b92799b19ba9d1bfab6289d
++ Out.println("oneTwoThree".uncamel.kebab)
++ Out.println("oneTwoThree".uncamel.snake)
++ Out.println("one-two-three".unkebab.camel)
++ Out.println("one_two_three".unsnake.pascal)
+
+@ 0 3 0 0b940f025a6611a81043ab210d4571b4
++ Out.println("123".pad(5, Bidi.Rtl).inspect)
++ Out.println("123".fit(5, Bidi.Rtl, '.').inspect)
++ Out.println("123456789".fit(5).inspect)
+
+@ 0 4 0 1d69417cb13ff5ee01c40ac12934329f
++ Out.println("hello world".contains("ello").inspect)
++ Out.println("banana".count(_ == 'a').show)
++ Out.println("hello world".offsetOf("o").inspect)
++ Out.println("hello world".offsetOf("z").inspect)
+
+@ 0 1 0 19e9c61160fe48a01af426abb1877be3
++ val bytes = "Adélaïde".in[Data]
+
+@ 0 1 0 1680ec71cfbf7349152e21ea23e0164e
++ Out.println("Hello world".proximity("Hello orld").show)
+
+@ 0 1 0 1ceae6de57b6db8d03c1e93611d21927
++ val words = List("book", "boot", "cook", "look", "bake")
+
+@ 0 2 0 13a0aa6970a4a04f11ca92f48b61daef
++ Out.println(lexicon.search("book", 0).inspect)
++ Out.println(lexicon.search("booq", 1).inspect)
+
+@ 0 1 0 0697b9a043efaba50aa89bc0c350dd9f
++ val dictionary = Dictionary("color" -> 0, "colour" -> 1)
+
+@ 0 1 0 1cd8101a9090733e1aed7b50c197661b
++ Out.println(dictionary("colour").inspect)
+
+@ 0 1 0 06be53b33980567411c9621c43be8ccd
++ Out.println(Writing("abc").graphemeCount.show)

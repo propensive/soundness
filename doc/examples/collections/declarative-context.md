@@ -10,7 +10,7 @@ frame
   label No algorithm has been chosen
   errors show
   code
-      val titles = List(t"Othello", t"Lear", t"Hamlet", t"Macbeth")
+      val titles = List("Othello", "Lear", "Hamlet", "Macbeth")
       val byLength = titles.order(_.length)
 frame
   label A stable sort
@@ -18,7 +18,7 @@ frame
   code
       import sortingAlgorithms.timsort
 
-      val titles = List(t"Othello", t"Lear", t"Hamlet", t"Macbeth")
+      val titles = List("Othello", "Lear", "Hamlet", "Macbeth")
       val byLength = titles.order(_.length)
 ##
 ```

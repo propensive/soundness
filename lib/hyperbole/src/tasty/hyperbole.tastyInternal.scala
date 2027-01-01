@@ -68,7 +68,7 @@ private[hyperbole] object stacksInternal:
     def unpickle(reader: TastyReader, names: Names): result
 
   object Unpickler:
-    private val dollar: Text = t"$$"
+    private val dollar: Text = "$"
 
     // Reads the header and the name table, then indexes the sections, in the order the file lays
     // them out. Anything malformed — a file that is not TASTy, a version this reader cannot read,
@@ -101,7 +101,7 @@ private[hyperbole] object stacksInternal:
         val result = tag match
           case UTF8 =>
             goto(end)
-            String(bytes, start.index, length, StandardCharsets.UTF_8).tt
+            String(bytes, start.index, length, StandardCharsets.UTF_8)
 
           case QUALIFIED =>
             val prefix = name()
@@ -123,14 +123,14 @@ private[hyperbole] object stacksInternal:
             // A fresh name with nothing to derive from, `$3$`, is the one shape the compiler
             // renders differently from `original`, separator, number.
             if originals.isEmpty && separator == dollar then t"$dollar$number$dollar"
-            else t"${originals.headOption.getOrElse(t"")}$separator$number"
+            else t"${originals.headOption.getOrElse("")}$separator$number"
 
           case DEFAULTGETTER =>
             val method = name()
             val number = readNat()
 
             val prefix =
-              if method == t"<init>" then t"${dollar}lessinit${dollar}greater" else method
+              if method == "<init>" then t"${dollar}lessinit${dollar}greater" else method
 
             t"$prefix${dollar}default$dollar${number + 1}"
 
@@ -202,7 +202,7 @@ private[hyperbole] object stacksInternal:
 
   case class Positions(lines: Lines, spans: Map[Int, (Int, Int)])
 
-  class PositionSection extends Section[Positions](PositionsSection.tt):
+  class PositionSection extends Section[Positions](PositionsSection):
     def unpickle(reader: TastyReader, names: Names): Positions =
       import reader.*
       val count = readNat()
@@ -235,7 +235,7 @@ private[hyperbole] object stacksInternal:
 
       Positions(Lines(Array.freeze(sizes)), spans.snapshot())
 
-  class AttributeSection extends Section[Optional[Text]](AttributesSection.tt):
+  class AttributeSection extends Section[Optional[Text]](AttributesSection):
     def unpickle(reader: TastyReader, names: Names): Optional[Text] =
       import reader.*
       var path: Optional[Text] = Unset
@@ -254,7 +254,7 @@ private[hyperbole] object stacksInternal:
   // needs to understand only the handful that introduce a name or a nesting level. This mirrors
   // the traversal in the compiler's own `TastyPrinter`.
   class DefinitionSection(positions: Positions)
-  extends Section[List[Tasty.Definition]](ASTsSection.tt):
+  extends Section[List[Tasty.Definition]](ASTsSection):
 
     def unpickle(reader: TastyReader, names: Names): List[Tasty.Definition] =
       import reader.*
@@ -279,11 +279,11 @@ private[hyperbole] object stacksInternal:
 
         positions.spans.at(address).lay(()): (start, end) =>
           val kind = tag match
-            case TYPEDEF                   => Kind.Class
-            case VALDEF                    => Kind.Value
-            case _ if extension            => Kind.Extension
-            case _ if name == t"$$anonfun" => Kind.Lambda
-            case _                         => Kind.Method
+            case TYPEDEF                 => Kind.Class
+            case VALDEF                  => Kind.Value
+            case _ if extension          => Kind.Extension
+            case _ if name == "$anonfun" => Kind.Lambda
+            case _                       => Kind.Method
 
           val first = positions.lines.line(start)
           val last = positions.lines.line(end)
@@ -328,7 +328,7 @@ private[hyperbole] object stacksInternal:
                 then
                   readByte()
                   val name = label()
-                  if name == t"<empty>" then Nil else List(name)
+                  if name == "<empty>" then Nil else List(name)
                 else
                   owners
 

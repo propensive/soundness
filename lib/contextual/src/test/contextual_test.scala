@@ -46,10 +46,10 @@ object Slug:
   // does not survive separation checking here.
   def assemble(parts: List[Any], insertions: List[Any]): Text =
     val values = parts.stdlib
-    val head = Universal.toString(values.head).tt
+    val head = Universal.toString(values.head)
 
     val rest = values.tail.zip(insertions.stdlib).map: (part, insertion) =>
-      Universal.toString(insertion).tt+Universal.toString(part).tt
+      Universal.toString(insertion)+Universal.toString(part)
 
     (head :: rest).join
 
@@ -77,7 +77,7 @@ object Parts:
 
       Parts(Parts.texts(List.from(compiletime.constValueTuple[parts].toList)))
 
-  def texts(values: List[Any]): List[Text] = values.map(Universal.toString(_).tt)
+  def texts(values: List[Any]): List[Text] = values.map(Universal.toString(_))
 
 case class Tag(name: Text)
 
@@ -93,74 +93,74 @@ object Tests extends Suite("interpolation", m"Contextual Tests"):
     suite(m"Interpolation tests"):
       test(m"Interpolate a literal with no substitutions"):
         slug"hello"
-      . assert(_ == Slug(t"hello"))
+      . assert(_ == Slug("hello"))
 
       test(m"Interpolate an empty literal"):
         slug""
-      . assert(_ == Slug(t""))
+      . assert(_ == Slug(""))
 
       test(m"Interpolate a single substitution"):
-        val name = t"world"
+        val name = "world"
         slug"hello $name"
-      . assert(_ == Slug(t"hello world"))
+      . assert(_ == Slug("hello world"))
 
       test(m"Interpolate several substitutions"):
         val first = 1
         val second = 2
         slug"$first and $second"
-      . assert(_ == Slug(t"1 and 2"))
+      . assert(_ == Slug("1 and 2"))
 
       test(m"A substitution may start the literal"):
-        val prefix = t"pre"
+        val prefix = "pre"
         slug"${prefix}fix"
-      . assert(_ == Slug(t"prefix"))
+      . assert(_ == Slug("prefix"))
 
       test(m"A doubled dollar is a literal dollar"):
         slug"cost: $$5"
-      . assert(_ == Slug(t"cost: $$5"))
+      . assert(_ == Slug("cost: $5"))
 
       test(m"The transport tuple holds the parts in reverse order"):
         val hole = 1
         rawParts"a${hole}b${hole}c".values
-      . assert(_ == List(t"c", t"b", t"a"))
+      . assert(_ == List("c", "b", "a"))
 
       test(m"The transport tuple includes empty leading parts"):
         val hole = 1
         rawParts"$hole".values
-      . assert(_ == List(t"", t""))
+      . assert(_ == List("", ""))
 
     suite(m"Extrapolation tests"):
       test(m"A matching literal pattern succeeds"):
-        Slug(t"hello") match
-          case slug"hello" => t"matched"
-          case _           => t"unmatched"
-      . assert(_ == t"matched")
+        Slug("hello") match
+          case slug"hello" => "matched"
+          case _           => "unmatched"
+      . assert(_ == "matched")
 
       test(m"A non-matching literal pattern fails"):
-        Slug(t"goodbye") match
-          case slug"hello" => t"matched"
-          case _           => t"unmatched"
-      . assert(_ == t"unmatched")
+        Slug("goodbye") match
+          case slug"hello" => "matched"
+          case _           => "unmatched"
+      . assert(_ == "unmatched")
 
       test(m"An empty pattern matches only an empty value"):
-        Slug(t"") match
-          case slug"" => t"matched"
-          case _      => t"unmatched"
-      . assert(_ == t"matched")
+        Slug("") match
+          case slug"" => "matched"
+          case _      => "unmatched"
+      . assert(_ == "matched")
 
     suite(m"Insertable tests"):
       test(m"Embed a value into its operand type"):
-        Tag.insertable.embed(Tag(t"widget"))
-      . assert(_ == t"widget")
+        Tag.insertable.embed(Tag("widget"))
+      . assert(_ == "widget")
 
       test(m"Contramap an embedding onto another type"):
         val insertable = Tag.insertable.contramap[Int](count => Tag(count.show))
         insertable.embed(42)
-      . assert(_ == t"42")
+      . assert(_ == "42")
 
       test(m"An Insertable value provides a Substitution"):
-        summon[Substitution[Text, Tag, "x"]].embed(Tag(t"widget"))
-      . assert(_ == t"widget")
+        summon[Substitution[Text, Tag, "x"]].embed(Tag("widget"))
+      . assert(_ == "widget")
 
     suite(m"Source-position mapping tests"):
       test(m"Unescaped text maps to itself"):

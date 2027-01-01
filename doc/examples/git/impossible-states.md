@@ -16,10 +16,10 @@ frame
 
       def rehearse(folio: Path on Local): Unit =
         folio.open[Git.Worktree](Read & Write): worktree ?=>
-          worktree.switch(Git.Tag(t"first-folio"), worktree.head())
+          worktree.switch(Git.Tag("first-folio"), worktree.head())
 frame
   label Switching to a branch
-  highlight Git.Branch(t"second-quarto")  the only kind of reference which switch takes
+  highlight Git.Branch("second-quarto")  the only kind of reference which switch takes
   code
       import gitBackends.soundnessGit, strategies.throwUnsafely, codepages.utf8Codepage
       import pathInterfaces.pathOnLocal, systems.javaBaseSystem
@@ -27,7 +27,7 @@ frame
 
       def rehearse(folio: Path on Local): Unit =
         folio.open[Git.Worktree](Read & Write): worktree ?=>
-          worktree.switch(Git.Branch(t"second-quarto"), worktree.head())
+          worktree.switch(Git.Branch("second-quarto"), worktree.head())
 ##
 ```
 

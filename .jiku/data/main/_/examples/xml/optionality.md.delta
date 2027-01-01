@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1d505d4edcabde360db03cd1732762c6
++       val knight: Xml = Knight("Falstaff", "Jack").in[Xml]
+
+@ 0 1 0 082bba15201d5666047910e354f52627
++       val knight: Xml = Knight("Falstaff", Unset).in[Xml]

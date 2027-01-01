@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-1290e9d4f654750c-pro-1.13.2"
+  val scalaVersion = "3.11.0-ef3bb65484f59bd3-pro-1.14.0-local"
 
   // Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are members of no type: a
   // comparison is the extension method `==` which Proscenium gives, and is made by the
@@ -123,6 +123,10 @@ object settings:
     "-Zinline-source-maps",
     "-Zopaque-mutability",
     "-Zbare-any",
+    // The methods `java.lang.String` declares are members of no type either, nor are `Predef`'s
+    // views of a string as a collection of characters: `text.length` is the extension method of
+    // that name which is in scope, and Java's own is `Primitive.length(text)`.
+    "-Zbare-string",
     "-Zpure-iarrays",
     "-Zfrozen-pure",
     "-Zgatherable-varargs",
@@ -465,7 +469,8 @@ val mergeRules: Seq[mill.javalib.Assembly.Rule] =
 trait BaseScalaModule extends Fork:
   override def scalaVersion = settings.scalaVersion
   override def scalacOptions = Task:
-    settings.scalaOptions.filterNot(universalEquality && _ == "-Zbare-equality")
+    settings.scalaOptions.filterNot: option =>
+      universalEquality && option == "-Zbare-equality"
 
   def consoleScalacOptions = scalacOptions()
 
@@ -657,7 +662,8 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   // it is one which `settings.universalEquality` names, has it `-Zbare-equality`.
   override def scalacOptions = Task:
     settings.scalaOptions.filterNot: option =>
-      option == "-Zgatherable-varargs" || universalEquality && option == "-Zbare-equality"
+      option == "-Zgatherable-varargs" || option == "-Zbare-string" ||
+        universalEquality && option == "-Zbare-equality"
 
   override def patternOptions: T[Seq[String]] = Task(Nil)
 

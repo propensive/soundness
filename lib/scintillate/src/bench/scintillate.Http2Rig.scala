@@ -63,7 +63,7 @@ import webserverErrorPages.minimalErrorPage
 object Http2Rig:
   def main(arguments: scala.Array[String]): Unit =
     val server = if arguments.length > 0 then arguments(0) else "reactive"
-    val port = if arguments.length > 1 then arguments(1).toInt else 18443
+    val port = if arguments.length > 1 then Integer.parseInt(arguments(1)) else 18443
     val keystore = if arguments.length > 2 then arguments(2) else ""
     val password = if arguments.length > 3 then arguments(3) else ""
 
@@ -85,9 +85,9 @@ object Http2Rig:
     given Threading = threading
 
     val tls: Optional[Tls] =
-      if keystore.isEmpty then Unset else
+      if Primitive.isEmpty(keystore) then Unset else
         val bytes = java.nio.file.Files.readAllBytes(java.nio.file.Path.of(keystore))
-        Tls.keyed(bytes.snapshot, password.tt)
+        Tls.keyed(bytes.snapshot, password)
 
     Thread.ofPlatform.daemon(true).start: () =>
       supervise:

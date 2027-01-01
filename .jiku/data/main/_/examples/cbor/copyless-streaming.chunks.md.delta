@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 8 1 0 160e272d4b2d91ec006b2ce741e8be54
++       val bytes: Data = Player("Burbage", 12).in[Data over Cbor]
+
+@ 8 1 0 0d990bf9ff57c4e302c40813431d4aa9
++       val bytes: Data = Player("Burbage", 12).in[Data over Cbor]

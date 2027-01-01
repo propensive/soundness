@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 19f97627e60da8c1148006e7fd620659
++       val tide = Dataset("Dover")((0.0, 1.2), (6.0, 6.3), (12.0, 1.1))
+
+@ 0 1 0 18f96996b7c373d01ee079cf363c2ab0
++       val tide = Dataset("Dover")((0.0, 1.2*Metre), (6.0, 6.3*Metre), (12.0, 1.1*Metre))
+
+@ 0 1 0 090de78f248af60d03ccbdcc4989a123
++ Out.println(drawing.contains("distance / m").inspect)

@@ -32,7 +32,6 @@
                                                                                                   */
 package exoskeleton
 
-import anticipation.*
 import denominative.*
 import gossamer.*
 import rudiments.*
@@ -127,12 +126,12 @@ package interpreters:
           commandline.parameters.to[List].bind: (key, values) =>
             val flag = key.value
 
-            if flag.starts(t"--") && flag.contains(t"=")
+            if flag.starts("--") && flag.contains("=")
             then
               val key2 = key.copy(format = Argument.Format.EqualityPrefix)
               val value = key.copy(format = Argument.Format.EqualitySuffix)
               List(key2 -> (List(value) + values))
-            else if flag.starts(t"-") && !flag.starts(t"--") && flag.length > 2
+            else if flag.starts("-") && !flag.starts("--") && flag.length > 2
             then
               if clustering then
                 val init =
@@ -157,8 +156,8 @@ package interpreters:
         // (#1964). The focus is then the piece of that flag under the cursor, after reformatting:
         // the `=`-split part, or the clustered character, that `register` matches against.
         val anchor: Optional[Argument] = cursorArgument.absolve match
-          case argument: Argument if argument.value.starts(t"-") => argument
-          case _                                                 => commandline.focus
+          case argument: Argument if argument.value.starts("-") => argument
+          case _                                                => commandline.focus
 
         val focus2: Optional[Argument] = anchor.absolve match
           case anchor: Argument =>
@@ -175,8 +174,8 @@ package interpreters:
 
       todo match
         case head :: tail =>
-          if head.value == t"--" then push().copy(postpositional = tail)
-          else if head.value.starts(t"-") then recur(tail, Nil, head, push())
+          if head.value == "--" then push().copy(postpositional = tail)
+          else if head.value.starts("-") then recur(tail, Nil, head, push())
           else
             val commandline2 =
               if head.cursor.present then commandline.copy(focus = current) else commandline

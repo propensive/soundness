@@ -43,23 +43,23 @@ object Tests extends Suite("completions", m"Prophesy tests"):
     // A miniature tree exercising the lookup semantics; the real Scala tree is exercised
     // end-to-end from harlequin's tests. Reversed contexts read caret-outwards: the head is
     // the lexeme immediately before the caret.
-    val statement = Keywords(Set(t"val", t"var", t"def", t"if"))
-    val definition = Keywords(Set(t"def", t"given"))
-    val parameter = Keywords(Set(t"using"), Expectation.TermBinding)
+    val statement = Keywords(Set("val", "var", "def", "if"))
+    val definition = Keywords(Set("def", "given"))
+    val parameter = Keywords(Set("using"), Expectation.TermBinding)
 
     val tree = KeywordPattern
       ( Unset,
         List
          ( Element.Exact(Lexeme.Break) -> KeywordPattern(statement),
            Element.Exact(Lexeme.Start) -> KeywordPattern(statement),
-           Element.Exact(Lexeme.Symbol(t".")) -> KeywordPattern
+           Element.Exact(Lexeme.Symbol(".")) -> KeywordPattern
              ( Keywords(Set(), Expectation.Nothing) ),
-           Element.Exact(Lexeme.Keyword(t"inline")) -> KeywordPattern
+           Element.Exact(Lexeme.Keyword("inline")) -> KeywordPattern
              ( definition,
                List
-                ( Element.Exact(Lexeme.Keyword(t"transparent")) -> KeywordPattern(definition),
+                ( Element.Exact(Lexeme.Keyword("transparent")) -> KeywordPattern(definition),
                   Element.Exact(Lexeme.Open(Bracket.Round)) -> KeywordPattern(parameter) ) ),
-           Element.ValueEnd -> KeywordPattern(Keywords(Set(t"match"))) ) )
+           Element.ValueEnd -> KeywordPattern(Keywords(Set("match"))) ) )
 
     suite(m"Keyword sets"):
       test(m"hard and soft keywords are disjoint"):
@@ -71,7 +71,7 @@ object Tests extends Suite("completions", m"Prophesy tests"):
       . assert(_ == ScalaKeywords.hard + ScalaKeywords.soft)
 
       test(m"soft keywords are included"):
-        List(t"inline", t"using", t"extension", t"end").all { (word: Text) => ScalaKeywords.all.has(word) }
+        List("inline", "using", "extension", "end").all { (word: Text) => ScalaKeywords.all.has(word) }
       . assert(_ == true)
 
     suite(m"Pattern-tree lookup"):
@@ -88,39 +88,39 @@ object Tests extends Suite("completions", m"Prophesy tests"):
       . assert(_ == statement)
 
       test(m"after a dot, keywords are impossible but members remain valid"):
-        tree(List(Lexeme.Symbol(t".")))
+        tree(List(Lexeme.Symbol(".")))
       . assert(_ == Keywords(Set(), Expectation.Nothing))
 
       test(m"the issue's example: transparent inline unambiguously offers definitions"):
-        tree(List(Lexeme.Keyword(t"inline"), Lexeme.Keyword(t"transparent")))
+        tree(List(Lexeme.Keyword("inline"), Lexeme.Keyword("transparent")))
       . assert(_ == definition)
 
       test(m"the same last token in a parameter list resolves differently"):
         tree
           ( List
-             ( Lexeme.Keyword(t"inline"),
+             ( Lexeme.Keyword("inline"),
                Lexeme.Open(Bracket.Round),
                Lexeme.Term,
-               Lexeme.Keyword(t"def") ) )
+               Lexeme.Keyword("def") ) )
       . assert(_ == parameter)
 
       test(m"an unmatched deeper context falls back to the enclosing result"):
-        tree(List(Lexeme.Keyword(t"inline"), Lexeme.Literal))
+        tree(List(Lexeme.Keyword("inline"), Lexeme.Literal))
       . assert(_ == definition)
 
       test(m"a class element matches any of its members"):
         (tree(List(Lexeme.Term)), tree(List(Lexeme.Close(Bracket.Brace))))
-      . assert(_ == (Keywords(Set(t"match")), Keywords(Set(t"match"))))
+      . assert(_ == (Keywords(Set("match")), Keywords(Set("match"))))
 
       test(m"an exact branch takes precedence over a later class branch"):
         // `Term` also matches `ValueEnd`, but the keyword branch is listed first for the
         // `inline` lexeme, which is not a `Term`; conversely a `Term` never reaches the
         // keyword branches.
-        tree(List(Lexeme.Keyword(t"inline")))
+        tree(List(Lexeme.Keyword("inline")))
       . assert(_ == definition)
 
       test(m"lookup consumes no more context than the tree's depth"):
         val deep: proscenium.List[Lexeme] =
           List.from((scala.collection.immutable.List.fill(10)(Lexeme.Term) :+ Lexeme.Break))
-        tree(Lexeme.Symbol(t".") :: deep)
+        tree(Lexeme.Symbol(".") :: deep)
       . assert(_ == Keywords(Set(), Expectation.Nothing))

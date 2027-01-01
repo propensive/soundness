@@ -35,7 +35,6 @@ package ultimatum
 import anticipation.*
 import denominative.*
 import escapade.*
-import gossamer.*
 import iridescence.*
 import prepositional.*
 import profanity.*
@@ -239,7 +238,7 @@ trait Gaugeable extends Typeclass:
   // different claim from "no progress", so a bar sweeps here rather than sitting empty, and a
   // spinner draws its frames. The default is blank, which is right for a design with nothing to
   // say without a value.
-  def absent(tick: Tick, width: Int): List[Teletype] = List(Teletype(t" "*width.max(0)))
+  def absent(tick: Tick, width: Int): List[Teletype] = List(Teletype(" "*width.max(0)))
 
   // The width to claim when there is no status to measure.
   def absentColumns: Int = 1

@@ -13,7 +13,7 @@ frame
       import environments.emptyEnvironment, strategies.throwUnsafely
 
       val inside: Text =
-        variables(prompterCue = t"Enter Viola"):
+        variables(prompterCue = "Enter Viola"):
           Environment.prompterCue[Text]
 frame
   label Outside it
@@ -22,7 +22,7 @@ frame
       import environments.emptyEnvironment, strategies.throwUnsafely
 
       val inside: Text =
-        variables(prompterCue = t"Enter Viola"):
+        variables(prompterCue = "Enter Viola"):
           Environment.prompterCue[Text]
 
       val outside: Optional[Text] = safely(Environment.prompterCue[Text])

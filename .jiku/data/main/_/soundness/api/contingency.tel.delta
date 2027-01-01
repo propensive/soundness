@@ -1,0 +1,128 @@
+jiku 2 release
+
+@ 0 1 0 13662b8583c5baf10420d2a385c00dd0
++             "abc".as[Int]                          // throws Number.Error
+
+@ 0 1 0 190e0e8c923ff5ed1323d3b6abe45991
++           safely("abc".as[Int])                    // Unset
+
+@ 0 1 0 0edf383ea8ab5e691afc545124cdce1d
++           attempt[Number.Error]("abc".as[Int])     // Attempt.Failure(Number.Error(…))
+
+@ 0 1 0 19fce888477ff0201ab388293ee62f7a
++           capture[Number.Error]("abc".as[Int])     // Number.Error("abc", Int, Unparseable)
+
+@ 0 1 0 088a3562ed9bfb9b1880b5856d9b4c74
++           . protect("abc".as[Int])                 // 0
+
+@ 0 1 0 126fc90197f79c23172b7f966270cd2e
++       "abc".as[Int]   // throws Number.Error
+
+@ 0 1 0 1084480cb27fbc1a0970f0181a0902c7
++       "abc".as[Int]   // throws Number.Error, with no other tactic in scope
+
+@ 0 2 0 0d0a5209881eb5bd0edb5494b83be3f1
++     safely(half("42"))   // 21
++     safely(half("x"))    // Unset
+
+@ 0 3 0 1309696f6b023141191abbd51e5b3278
++     safely("42".as[Int])            // 42
++     safely("abc".as[Int])           // Unset
++     safely("abc".as[Int]).or(0)     // 0
+
+@ 0 2 0 126fdd819747ccc61e25f460d495f0f8
++     unsafely("42".as[Int])   // 42
++     unsafely("abc".as[Int])  // throws Number.Error
+
+@ 0 1 0 04de48d65c1391981c2d3af460ba5616
++     harmlessly("42".as[Int])                                   // 42
+
+@ 0 1 0 1db1ff8e0b2e1750193c4e09105dc141
++     capture[Number.Error]("abc".as[Int]).reason   // Number.Error.Reason.Unparseable
+
+@ 0 4 0 10678022afbb73880c2767bde01120e6
++     attempt[Number.Error]("42".as[Int])    // Attempt.Success(42)
++     attempt[Number.Error]("abc".as[Int]) match
++       case Attempt.Failure(error) => error.text   // "abc"
++       case Attempt.Success(value) => ""
+
+@ 0 2 0 1be100459a4408a00b011307b7dffcdd
++     amalgamate[Number.Error]("abc".as[Int]) match
++       case error: Number.Error => "not a number"
+
+@ 0 1 0 1de41422aa53ce3210b2b05184efdd75
++       val outcome: Attempt[Int, Number.Error] = attempt[Number.Error]("abc".as[Int])
+
+@ 0 1 0 1f6182a93c56764310c68e45473a3b4c
++     . protect("abc".as[Int])   // 0
+
+@ 0 1 0 0d9df0dbb90e72f30df8633733050711
++     capture[InputError](age("abc")).text   // "abc"
+
+@ 0 3 0 1c3acc391caeac3f01000233a2dabfa5
++           raise(Number.Error("a", Int, Number.Error.Reason.Unparseable))
++           raise(Number.Error("b", Int, Number.Error.Reason.Unparseable))
++     . problems   // List("a", "b")
+
+@ 0 2 0 1c67f71571ba1e3417d6b569ed26efe7
++         raise(Number.Error("a", Int, Number.Error.Reason.Unparseable))
++         raise(Number.Error("b", Int, Number.Error.Reason.Unparseable))
+
+@ 0 1 0 03b5db5ea2411d961fc9dbad3cee8b8a
++             val where = prior.let(_.text).or("?")
+
+@ 0 2 0 175c37573b45689e1ed5fd36ccd97318
++             focus(prior.or(Pointer.Self)("age")):
++               raise(Number.Error("abc", Int, Number.Error.Reason.Unparseable))
+
+@ 0 1 0 03cef629b9b235381a4f4a3f2268f40b
++     // List("age: abc")
+
+@ 2 2 0 058faa81b3c3f34817f7451536f22a5d
++           raise(Number.Error("a", Int, Number.Error.Reason.Unparseable))
++           raise(Number.Error("b", Int, Number.Error.Reason.Unparseable))
+
+@ 0 1 0 0a5a74c84cd16db71eedaf89e7a816fd
++     problems.texts   // List("a", "b")
+
+@ 0 1 0 13a316c6bb4a486c0006b918417a5d14
++     out: `focus(prior.or(Pointer.Self)("name"))`. The inert `Foci.default` registers
+
+@ 0 2 0 0a1eb50b25c95397058c373bba713f98
++     focus[Pointer, Unit](prior.or(Pointer.Self)("field")):
++       foci.register(Number.Error("abc", Int, Number.Error.Reason.Unparseable))
+
+@ 0 1 0 17c045171862d5290c8ee4b0354fad08
++       one step down. `Pointer("a")("b")("c")` builds a path, which renders as `a.b.c`, and
+
+@ 0 2 0 0c3317d53dfb637105c4398b6d076747
++       Pointer().text                      // ""
++       Pointer("a")("b")("c").text      // "a.b.c"
+
+@ 0 3 0 11f0e98dbdde2b140b77194af1baa03b
++       val errors = Errors() + ("age", Number.Error("abc", Int, Number.Error.Reason.Unparseable))
++       errors("age")       // the Number.Error
++       errors("missing")   // Unset
+
+@ 0 3 0 119796771a20db5d0a6634d5e41c8e97
++       val validation = Validation() + (Pointer("name"), m"the value was not set")
++       validation(Pointer("name"))   // m"the value was not set"
++       validation.text.text           // "one message: the value was not set at name"
+
+@ 0 1 0 0d94c8e28ede36be0c5dc1e9d4d80acb
++         if name == "" then abort(Number.Error(name, Int, Number.Error.Reason.Unparseable))
+
+@ 0 1 0 110cedfe59a75ec417c5cb58d99d918a
++       val n = venture("abc".as[Int])
+
+@ 0 1 0 0e876a2cebad134307fe00d7cdec3a21
++         val n: Venture[Int] = venture("42".as[Int])
+
+@ 0 1 0 0413ba56bdea1a9703853980da370a5e
++     port.lest(Number.Error("", Int, Number.Error.Reason.Unparseable))   // throws
+
+@ 0 1 0 03beb396cf5ab3071a0339d72084f0b6
++     val text: Optional[Text] = "42"
+
+@ 0 1 0 0083370ada7bf76c0acb13da1681912e
++     List("1", "x", "3").survive[Int][Number.Error](_.as[Int])   // List(1, 3)

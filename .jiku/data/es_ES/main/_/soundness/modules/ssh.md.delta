@@ -1,0 +1,13 @@
+jiku 2 language
+
+! Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 1b3263eca7aa3499015cbfad3f0eb1ed
++ Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+
+! Git.clone(t"git@github.com:propensive/soundness.git", directory)
+@ 0 1 0 04d2484b89ef89270d5cd270b9d46d5b
++ Git.clone(t"git@github.com:propensive/soundness.git", directory)
+
+! Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 124bd61e59732f89091dd7afaaa7f80f
++ Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>

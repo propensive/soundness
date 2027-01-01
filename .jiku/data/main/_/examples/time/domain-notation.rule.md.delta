@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 10ba01e94f7ec0db02ea5667d0538e59
++       val dates: Text = paydays.occurrences.map(_.show).to[List].join(", ")

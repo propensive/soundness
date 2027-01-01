@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 187e56c23294864b13bb83cc68448e52
++       welcome("Hamlet")   // "Hello, Hamlet"

@@ -13,7 +13,7 @@ frame
       import signatureDigests.sha256Signature, chronometries.unixChronometry
       import errorDiagnostics.stackTracesDiagnostics
 
-      val subject = Distinguished(commonName = t"globe.example.com")
+      val subject = Distinguished(commonName = "globe.example.com")
       val key = PrivateKey.generate[Ecdsa[256]]()
 frame
   label A period of validity
@@ -23,7 +23,7 @@ frame
       import signatureDigests.sha256Signature, chronometries.unixChronometry
       import errorDiagnostics.stackTracesDiagnostics
 
-      val subject = Distinguished(commonName = t"globe.example.com")
+      val subject = Distinguished(commonName = "globe.example.com")
       val key = PrivateKey.generate[Ecdsa[256]]()
       val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
 frame
@@ -34,7 +34,7 @@ frame
       import signatureDigests.sha256Signature, chronometries.unixChronometry
       import errorDiagnostics.stackTracesDiagnostics
 
-      val subject = Distinguished(commonName = t"globe.example.com")
+      val subject = Distinguished(commonName = "globe.example.com")
       val key = PrivateKey.generate[Ecdsa[256]]()
       val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
       val certificate = Certificate.selfSigned(subject, key, validity, BigInt(1))
@@ -47,7 +47,7 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 Out.println(certificate.verify(key.public).inspect)
-Out.println(certificate.subject.let(_.commonName).or(t"nobody"))
+Out.println(certificate.subject.let(_.commonName).or("nobody"))
 ```
 
 [Certificates](../../soundness/modules/cryptography.md#certificates) issues a certificate from

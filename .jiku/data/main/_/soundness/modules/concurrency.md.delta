@@ -1,0 +1,29 @@
+jiku 2 release
+
+@ 0 1 0 0c1d40e55f31223a19d144115bb0ba9f
++       "complete"
+
+@ 0 1 0 03c9b4547e2833481b1855a577fa82e5
++   "canceled without waiting ten seconds"
+
+@ 0 1 0 1f758951ad44e7c10009f2d9d7532662
++   Out.println("paused for 200 milliseconds")
+
+@ 0 1 0 1b9a9eedabe0709e08b863225c90138e
++   if attempts < 3 then Unset else "payload"
+
+@ 0 1 0 1fba0d6aac3935390cf530046ef20694
++ val lane = Lane("compiler")
+
+@ 0 2 0 1d88dec6b74ee8ee0423e26d0df60241
++   val first = lane.submit(() => Thread.currentThread.nn.getName.nn)
++   val second = lane.submit(() => Thread.currentThread.nn.getName.nn)
+
+@ 0 1 0 0f430005be6bf5ad051fafe690a081c2
++ A lane can be given a stack size too, as `Lane("compiler", 512.mib)`. Its thread is a daemon,
+
+@ 0 1 0 1656060f1572b1631fc9646f44908628
++   Out.println("A thread died")
+
+@ 0 1 0 1341b543162e06e91d66914643c1a6b1
++   Out.println("Exiting")

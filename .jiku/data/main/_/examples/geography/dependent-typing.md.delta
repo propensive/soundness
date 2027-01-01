@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 4 0 143e3f6b18e847671a3a4a39922e0134
++         case North => "up"
++         case East  => "right"
++         case South => "down"
++         case West  => "left"

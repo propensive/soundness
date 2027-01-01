@@ -32,10 +32,9 @@
                                                                                                   */
 package quantitative
 
-import anticipation.*
 
 object Inches:
-  given designation: Designation[Inches[1]] = () => "in".tt
+  given designation: Designation[Inches[1]] = () => "in"
 
   erased given ratio: Ratio[Inches[-1] & Metres[1], 0.0254] =
     Ratio.Evidence[Inches[-1] & Metres[1], 0.0254]()

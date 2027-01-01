@@ -1,0 +1,63 @@
+jiku 2 release
+
+@ 0 2 0 1478dd11ac74e6240bd53d26696f4cff
++     api.pets.post(NewPet("Graymalkin", tag = "cat")).call[Pet]()   // a JSON request body
++     api.sessions("abc").delete.call()                // 204, no body: Unit
+
+@ 0 1 0 08a402c6ed0ceb9401fb94ac02e87bb8
++       api.pets(42).photos.request.path          // "/pets/{petId}/photos"
+
+@ 0 1 0 0c62bb0574b802311903a0ff62f66bca
++       api.pets("notAnInt")                     // does not compile
+
+@ 0 1 0 0f31e28dda02ebe602ab5dc68f15802b
++       remote.request.base.show      // "https://ref.example.com/v2": the base plus the server /v{version}
+
+@ 0 1 0 035c8c2273da21ff19fff0f4b6220548
++       `Api.cookieKey(credential, name)` is `Http.Header("cookie", t"$name=${credential.value}")`,
+
+@ 0 1 0 0a63f58912fd5eef1fe73af79a1128e0
++       grant; otherwise it is `Http.Header("authorization", …)` with the token's `bearer`
+
+@ 0 1 0 0b2f61399237056703a8b86383d33e46
++         Credential(Authorization("tok-2", List("read:pets"), Unset, Unset))
+
+@ 0 2 0 149b03e8523afbf505a46056045ff41e
++       capture[OAuth.Error](api.pet.findByStatus.get(status = "sold")).reason
++       // OAuth.Error.Reason.InsufficientPrivileges("write:pets")
+
+@ 0 2 0 1da2c08afb22df490fd61982b736458b
++       val request = Api.Request(Http.Get, url"https://api.example.com/v1", "/pets/{petId}",
++           substitutions = Map("petId" -> "42"))
+
+@ 0 1 0 1377a07c80d9ad57123e02d286c5430e
++         api.notes.post(NewNote("hi")).request.body match
+
+@ 0 3 0 0ca0f4ffa8c49002117d3be54c47d620
++         request.path             // "/pets/{petId}/photos"
++         request.substitutions    // Map("petId" -> "42")
++         request.query.values     // List("width" -> "10", "height" -> "20")
+
+@ 4 1 0 18302b0276fa868c1190152358a95285
++         given queryKey: ("queryKey" is Credential to Text) = Credential("q-1")
+
+@ 11 1 0 0fb067539d1f7e0a1fd4d1640348ae67
++         given queryKey: ("queryKey" is Credential to Text) = Credential("q-1")
+
+@ 11 1 0 1cbf2879a6fb8ac7011cb0328224c825
++         given queryKey: ("queryKey" is Credential to Text) = Credential("q-1")
+
+@ 0 3 0 0b4e218fd22782cb13a73adf8c459616
++       document.openapi                                          // "3.0.3"
++       document.paths("/items").let(_.get).let(_.operationId)
++       document.servers.head.let(_.resolved)                     // "/v2"
+
+@ 0 2 0 144430800a7034520ffc3a134ba69044
++       document.paths("/items").let(_.get).let(_.parameters.head).let(_()).let(_.name)   // "limit"
++       JsonSchema.Ref("#/components/schemas/Item".as[JsonPointer])()                     // a JsonSchema.Object
+
+@ 0 1 0 054a59d8f222533a05042acb2c0652f4
++         `OpenApi.Error(Reason.BadParameterLocation("body"))`. A path parameter is always
+
+@ 0 1 0 1f1b7a04c57a8be31f537d543a5fe73e
++       summon[(Pet is Conformant) over Json].read(response)    // Pet(42, "Graymalkin")

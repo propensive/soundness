@@ -180,7 +180,7 @@ entry .Debugger   an attach target: a JVM already listening for a JDWP connectio
       import threads.virtualThreads
 
       def attached(): List[ThreadId] = supervise:
-        Debugger(Endpoint(t"localhost", Port[Tcp](5005))).session:
+        Debugger(Endpoint("localhost", Port[Tcp](5005))).session:
           debug.threads()
       ```
 
@@ -212,7 +212,7 @@ entry .Debugger   an attach target: a JVM already listening for a JDWP connectio
 
         def describe(error: Debugger.Error): Text = error.reason match
           case Debugger.Error.Reason.Disconnected => t"the debuggee went away: ${error.detail}"
-          case Debugger.Error.Reason.VmDead       => t"the VM has exited"
+          case Debugger.Error.Reason.VmDead       => "the VM has exited"
           case other                              => t"JDWP error ${other.number}"
         ```
 
@@ -311,7 +311,7 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
               target.session:
                 val stopped: Promise[ThreadId] = Promise()
 
-                debug.breakpoint(t"Main.scala", Ordinal.uniary(12)): stop ?=>
+                debug.breakpoint("Main.scala", Ordinal.uniary(12)): stop ?=>
                   stopped.offer(stop.thread)
                   stop.remain()
       frame
@@ -321,7 +321,7 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
               target.session:
                 val stopped: Promise[ThreadId] = Promise()
 
-                debug.breakpoint(t"Main.scala", Ordinal.uniary(12)): stop ?=>
+                debug.breakpoint("Main.scala", Ordinal.uniary(12)): stop ?=>
                   stopped.offer(stop.thread)
                   stop.remain()
 
@@ -335,14 +335,14 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
                 val stopped: Promise[ThreadId] = Promise()
                 val seen: Promise[List[Text]] = Promise()
 
-                debug.breakpoint(t"Main.scala", Ordinal.uniary(12)): stop ?=>
+                debug.breakpoint("Main.scala", Ordinal.uniary(12)): stop ?=>
                   stopped.offer(stop.thread)
                   seen.offer(stop.variables().map(_.inspect))
                   stop.remain()
 
                 debug.resume()
                 val thread: ThreadId = stopped.await()
-                seen.await()   // List(t"total:42", t"tag:\"answer\"", …)
+                seen.await()   // List("total:42", "tag:\"answer\"", …)
       frame
         label Step over the line, and see where the thread lands
         code
@@ -352,7 +352,7 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
                 val seen: Promise[List[Text]] = Promise()
                 val landed: Promise[(Text, Int)] = Promise()
 
-                debug.breakpoint(t"Main.scala", Ordinal.uniary(12)): stop ?=>
+                debug.breakpoint("Main.scala", Ordinal.uniary(12)): stop ?=>
                   stopped.offer(stop.thread)
                   seen.offer(stop.variables().map(_.inspect))
                   stop.remain()
@@ -366,7 +366,7 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
                   step.remain()
 
                 debug.resume()
-                landed.await()   // (t"com.example.Main.run", 13)
+                landed.await()   // ("com.example.Main.run", 13)
       ##
       ```
 
@@ -451,11 +451,11 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
         import soundness.{Variable as _, *}
 
         def watchpoints()(using Debug^, Tactic[Debugger.Error]): Unit =
-          val byLine: SourceBreakpoint^ = debug.breakpoint(t"Main.scala", Ordinal.uniary(42)): stop ?=>
+          val byLine: SourceBreakpoint^ = debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
             stop.variables().each: variable =>
               Out.println(variable.inspect)
 
-          val byMethod: SourceBreakpoint^ = debug.breakpoint(t"com.example.Ledger", t"deposit"): stop ?=>
+          val byMethod: SourceBreakpoint^ = debug.breakpoint("com.example.Ledger", "deposit"): stop ?=>
             stop.remain()
 
           byLine.clear()
@@ -537,9 +537,9 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
       import soundness.*
 
       def uncaught()(using Debug^, Tactic[Debugger.Error]): Breakpoint^ =
-        debug.exceptions(uncaught = true, caught = true, within = t"com.example.*"): stop ?=>
+        debug.exceptions(uncaught = true, caught = true, within = "com.example.*"): stop ?=>
           stop.exceptionInfo().let: info =>
-            Out.println(t"${info.className}: ${info.message.or(t"")}")
+            Out.println(t"${info.className}: ${info.message.or("")}")
       ```
   entry #watch   stops when a field of a loaded class is written, or with `access`, read
       `watch(className, field, access = false)(handler)` finds the field on the named runtime
@@ -555,7 +555,7 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
       import soundness.*
 
       def balance()(using Debug^, Tactic[Debugger.Error]): Optional[Breakpoint^] =
-        debug.watch(t"com.example.Ledger$$Account", t"balance"): stop ?=>
+        debug.watch(t"com.example.Ledger$$Account", "balance"): stop ?=>
           stop.cause match
             case Halt.Cause.Modification(_, _, _, incoming) => Out.println(incoming.inspect)
             case _                                          => ()
@@ -573,7 +573,7 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
       name of the file it was compiled from, so this is what tells the classes of one
       `Storm.scala` from those of another; `Debug#breakpoint` takes it as `within`.
   entry .encloses   whether a class of a JNI signature is in a package, or in a package within it
-      `Debug.encloses(t"lear.heath", t"Llear/heath/Storm$;")` is `true`, as it is for a class of
+      `Debug.encloses("lear.heath", t"Llear/heath/Storm$;")` is `true`, as it is for a class of
       `lear.heath.night`, since a file may open further packages after its first clauses.
   entry #locate   the executable locations a source line currently resolves to, across loaded classes
       Every method of every loaded class compiled from `source` whose line table covers `line`,
@@ -659,7 +659,7 @@ entry .Halt   a stopped thread, as the capability lent to a handler while the th
       import soundness.{Variable as _, *}
 
       def inspect()(using Debug^, Tactic[Debugger.Error]): Unit =
-        debug.breakpoint(t"Main.scala", Ordinal.uniary(42)): stop ?=>
+        debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
           stop.frames().each: (frame, location) =>
             val (name, line) = stop.describe(location)
             Out.println(t"$name:$line")
@@ -1029,7 +1029,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
         import soundness.*
 
         val sizes: Jdwp.IdSizes = Jdwp.IdSizes(8, 8, 8, 8, 8)
-        val payload: Data = Jdwp.Writer(sizes).int(3).string(t"main").data
+        val payload: Data = Jdwp.Writer(sizes).int(3).string("main").data
         val reader: Jdwp.Reader^ = Jdwp.Reader(payload, sizes)
         val count: Int = reader.int()
         val name: Text = reader.string()
@@ -1267,10 +1267,10 @@ entry .evaluator   opens a compiler session over the debuggee's classpath and le
     import systems.javaBaseSystem
 
     def total(classpath: LocalClasspath)(using Debug^, Monitor, Tactic[Debugger.Error]): Unit =
-      debug.breakpoint(t"Main.scala", Ordinal.uniary(42)): stop ?=>
+      debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
         stop.evaluator(classpath): eval ?=>
-          Out.println(eval.inspect(t"total"))
-          eval(t"total + 1")
+          Out.println(eval.inspect("total"))
+          eval("total + 1")
     ```
 
     The classpath must be the one the debuggee's classes were compiled on, TASTy included: the
@@ -1298,13 +1298,13 @@ entry .Evaluator   evaluates Scala expressions at a suspended frame, by compilin
       import systems.javaBaseSystem
 
       def evaluate(classpath: LocalClasspath)(using Debug^, Monitor, Tactic[Debugger.Error]): Unit =
-        debug.breakpoint(t"Main.scala", Ordinal.uniary(42)): stop ?=>
+        debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
           stop.evaluator(classpath): eval ?=>
-            eval(t"total + 1") match
+            eval("total + 1") match
               case vivisection.Variable.Snapshot.Str(_, text) => Out.println(text)
               case other                                      => Out.println(other.inspect)
 
-            eval.assign(t"total", t"total*2")
+            eval.assign("total", "total*2")
       ```
 
       Each local is typed at its *declared* type where `Purview` can recover it from TASTy —

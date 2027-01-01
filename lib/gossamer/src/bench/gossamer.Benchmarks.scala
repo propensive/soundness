@@ -106,7 +106,7 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
   val lengths: Array[Int]^{} = Array(8, 32, 64, 256, 2048)
 
   def excerpt(source: String, length: Int): String =
-    source.repeat(2048/source.length + 1).nn.substring(0, length).nn
+    Primitive.substring(Primitive.repeat(source, 2048/source.length + 1), 0, length)
 
   // A copy with a different character at one place in every thirteen and, where it is long
   // enough for that to leave something, without its middle character.
@@ -116,27 +116,27 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
 
     while index < source.length do
       if index%13 == 5 then builder.append('*')
-      else if index != source.length/2 || source.length < 32 then builder.append(source.charAt(index))
+      else if index != source.length/2 || source.length < 32 then builder.append(Primitive.charAt(source, index))
 
       index += 1
 
     new String(builder)
 
   // Text which the JVM stores as sixteen-bit characters.
-  def widen(source: String): String = source.replace('e', 'є').nn
+  def widen(source: String): String = Primitive.replace(source, 'e', 'є')
 
   // Fifteen pairs: for each `Pair`, one of each `Span`.
   val lefts: Array[Text]^{} = Array.tabulate(15): index =>
     val text = excerpt(soliloquy, lengths(index%5))
-    (if index/5 == 2 then widen(text) else text).tt
+    (if index/5 == 2 then widen(text) else text)
 
   val rights: Array[Text]^{} = Array.tabulate(15): index =>
     val length = lengths(index%5)
 
     index/5 match
-      case 0 => garble(excerpt(soliloquy, length)).tt
-      case 1 => excerpt(lament, length).tt
-      case _ => widen(excerpt(lament, length)).tt
+      case 0 => garble(excerpt(soliloquy, length))
+      case 1 => excerpt(lament, length)
+      case _ => widen(excerpt(lament, length))
 
   def gossamerDistance(index: Int): Int =
     import caseSensitivity.caseSensitive, proximities.levenshteinProximity
@@ -151,11 +151,11 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
     org.apache.commons.text.similarity.LevenshteinDistance.getDefaultInstance().nn
 
   def commonsDistance(index: Int): Int =
-    commonsText.apply(lefts(index).s, rights(index).s).nn.intValue
+    commonsText.apply(lefts(index), rights(index)).nn.intValue
 
-  def plainDistance(index: Int): Int = plain(lefts(index).s, rights(index).s, false)
-  def plainFolded(index: Int): Int = plain(lefts(index).s, rights(index).s, true)
-  def phalanxDistance(index: Int): Int = lanes(lefts(index).s, rights(index).s)
+  def plainDistance(index: Int): Int = plain(lefts(index), rights(index), false)
+  def plainFolded(index: Int): Int = plain(lefts(index), rights(index), true)
+  def phalanxDistance(index: Int): Int = lanes(lefts(index), rights(index))
 
   // The dynamic program over one row: `diagonal` is the cell above and to the left.
   def plain(left: String, right: String, fold: Boolean): Int =
@@ -170,13 +170,19 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
     var i = 0
 
     while i < left.length do
-      val char = if fold then Character.toUpperCase(left.charAt(i)) else left.charAt(i)
+      val char =
+        if fold then Character.toUpperCase(Primitive.charAt(left, i)) else Primitive.charAt(left, i)
+
       var diagonal = row(0)
       row(0) = i + 1
       j = 1
 
       while j <= n do
-        val other = if fold then Character.toUpperCase(right.charAt(j - 1)) else right.charAt(j - 1)
+        val other =
+          if fold
+          then Character.toUpperCase(Primitive.charAt(right, j - 1))
+          else Primitive.charAt(right, j - 1)
+
         val above = row(j)
         val substitution = if char == other then diagonal else diagonal + 1
         row(j) = math.min(substitution, math.min(above, row(j - 1)) + 1)
@@ -207,7 +213,7 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
 
   def lanes(left: String, right: String): Int =
     val n = right.length
-    val chars: Array[Int]^{} = Array.tabulate(n + 1)(j => if j == 0 then -1 else right.charAt(j - 1).toInt)
+    val chars: Array[Int]^{} = Array.tabulate(n + 1)(j => if j == 0 then -1 else Primitive.charAt(right, j - 1).toInt)
     val even: Array[Int]^ = Array.allocate[Int](n + 1)
     val odd: Array[Int]^ = Array.allocate[Int](n + 1)
     var j = 0
@@ -219,8 +225,8 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
     var i = 0
 
     while i < left.length do
-      if (i & 1) == 0 then row(even, chars, left.charAt(i).toInt, odd, i + 1)
-      else row(odd, chars, left.charAt(i).toInt, even, i + 1)
+      if (i & 1) == 0 then row(even, chars, Primitive.charAt(left, i).toInt, odd, i + 1)
+      else row(odd, chars, Primitive.charAt(left, i).toInt, even, i + 1)
 
       i += 1
 
@@ -234,38 +240,38 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
     new org.apache.commons.text.similarity.JaroWinklerSimilarity()
 
   def commonsJaroWinkler(index: Int): Double =
-    commonsJaroWinkler.apply(lefts(index).s, rights(index).s).nn.doubleValue
+    commonsJaroWinkler.apply(lefts(index), rights(index)).nn.doubleValue
 
   // The words of both speeches, without their punctuation, each once.
   val vocabulary: List[Text] =
-    (soliloquy+lament).replaceAll("[^A-Za-z']+", " ").nn.strip().nn.toLowerCase.nn.tt.cut(t" ")
+    Primitive.replaceAll(soliloquy+lament, "[^A-Za-z']+", " ").trim.lower.cut(" ")
 
   val lexicon: Lexicon[Text] =
     import caseSensitivity.caseSensitive, proximities.levenshteinProximity
     Lexicon(vocabulary)
 
-  def lexiconSearch(): Int = lexicon.search(t"fortunes", 2).size
+  def lexiconSearch(): Int = lexicon.search("fortunes", 2).size
 
-  val speech: Text = excerpt(soliloquy, 2048).tt
-  val speechWords: List[Text] = speech.cut(t" ")
+  val speech: Text = excerpt(soliloquy, 2048)
+  val speechWords: List[Text] = speech.cut(" ")
 
   val javaWords: java.util.List[String] =
     val words = new java.util.ArrayList[String]()
-    val tokens = new java.util.StringTokenizer(speech.s, " ")
+    val tokens = new java.util.StringTokenizer(speech, " ")
     while tokens.hasMoreTokens do words.add(tokens.nextToken().nn)
     words
 
   // The speech as ASCII, and the same text as the `String` a JVM user would hold it in. The
   // text sought is the speech's last sixteen characters, so a search reads all of it.
   val asciiSpeech: Ascii = Textual[Ascii](speech)
-  val asciiWords: List[Ascii] = asciiSpeech.cut(t" ")
-  val asciiSpace: Ascii = Textual[Ascii](t" ")
-  val lastWord: Text = speech.s.substring(speech.s.length - 16).nn.tt
+  val asciiWords: List[Ascii] = asciiSpeech.cut(" ")
+  val asciiSpace: Ascii = Textual[Ascii](" ")
+  val lastWord: Text = Primitive.substring(speech, speech.length - 16)
   val lastWordBytes: Data = Textual[Ascii](lastWord).bytes
-  val lastWordAt: Int = speech.s.indexOf(lastWord.s)
+  val lastWordAt: Int = Primitive.indexOf(speech, lastWord)
 
   def gossamerAsciiFind(): Int = asciiSpeech.offsetOf(lastWord).lay(-1)(_.n0)
-  def javaAsciiFind(): Int = speech.s.indexOf(lastWord.s)
+  def javaAsciiFind(): Int = Primitive.indexOf(speech, lastWord)
 
   // The candidate: lanes look for the needle's first byte, and each place they find is checked
   // against the rest of it.
@@ -297,41 +303,41 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
 
     found
 
-  def gossamerAsciiTally(): Int = asciiSpeech.tally(t"the")
+  def gossamerAsciiTally(): Int = asciiSpeech.tally("the")
 
   def javaAsciiTally(): Int =
     var count = 0
-    var index = speech.s.indexOf("the")
+    var index = Primitive.indexOf(speech, "the")
 
     while index >= 0 do
       count += 1
-      index = speech.s.indexOf("the", index + 3)
+      index = Primitive.indexOf(speech, "the", index + 3)
 
     count
 
-  def gossamerAsciiCut(): List[Ascii] = asciiSpeech.cut(t" ")
+  def gossamerAsciiCut(): List[Ascii] = asciiSpeech.cut(" ")
   def gossamerAsciiJoin(): Ascii = asciiWords.join(asciiSpace)
 
-  val margin: Text = (" ".repeat(24).nn+soliloquy+" ".repeat(24).nn).tt
+  val margin: Text = Primitive.repeat(" ", 24)+soliloquy+Primitive.repeat(" ", 24)
 
   def gossamerLower(): Text = speech.lower
-  def javaLower(): String = speech.s.toLowerCase(java.util.Locale.ROOT).nn
-  def gossamerSub(): Text = speech.sub(t"to", t"unto")
-  def javaSub(): String = speech.s.replace("to", "unto").nn
+  def javaLower(): String = Primitive.toLowerCase(speech, java.util.Locale.ROOT.nn)
+  def gossamerSub(): Text = speech.sub("to", "unto")
+  def javaSub(): String = Primitive.replace(speech, "to", "unto")
   def gossamerTr(): Text = speech.tr('e', 'a')
-  def javaTr(): String = speech.s.replace('e', 'a').nn
+  def javaTr(): String = Primitive.replace(speech, 'e', 'a')
   def gossamerErase(): Text = speech.erase(',', ';')
-  def javaErase(): String = speech.s.replace(",", "").nn.replace(";", "").nn
-  def gossamerCut(): List[Text] = speech.cut(t" ")
-  def javaCut(): Int = speech.s.split(" ").nn.length
-  def gossamerJoin(): Text = speechWords.join(t" ")
+  def javaErase(): String = Primitive.replace(Primitive.replace(speech, ",", ""), ";", "")
+  def gossamerCut(): List[Text] = speech.cut(" ")
+  def javaCut(): Int = Primitive.split(speech, " ").length
+  def gossamerJoin(): Text = speechWords.join(" ")
   def javaJoin(): String = String.join(" ", javaWords).nn
   def gossamerTrim(): Text = margin.trim
-  def javaTrim(): String = margin.s.strip().nn
-  def gossamerPad(): Text = t"Elsinore".pad(80)
-  def javaPad(): String = "Elsinore"+" ".repeat(72)
+  def javaTrim(): String = Primitive.strip(margin)
+  def gossamerPad(): Text = "Elsinore".pad(80)
+  def javaPad(): String = "Elsinore"+Primitive.repeat(" ", 72)
   def gossamerContains(): Boolean = speech.contains('?')
-  def javaContains(): Boolean = speech.s.indexOf('?') >= 0
+  def javaContains(): Boolean = Primitive.indexOf(speech, '?') >= 0
 
   def gossamerFlow(): Text =
     txt"""To be, or not to be, that is the question:
@@ -352,21 +358,21 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
       assert(plainFolded(index) == gossamerFolded(index), "the folded plain loop disagrees on pair "+index)
       index += 1
 
-    assert(gossamerLower().s == javaLower(), "lower disagrees")
-    assert(gossamerSub().s == javaSub(), "sub disagrees")
-    assert(gossamerTr().s == javaTr(), "tr disagrees")
-    assert(gossamerErase().s == javaErase(), "erase disagrees")
-    assert(gossamerCut().join(t" ") == speech, "cut disagrees")
-    assert(gossamerJoin().s == javaJoin(), "join disagrees")
-    assert(gossamerTrim().s == javaTrim(), "trim disagrees")
-    assert(gossamerPad().s == javaPad(), "pad disagrees")
+    assert(gossamerLower() == javaLower(), "lower disagrees")
+    assert(gossamerSub() == javaSub(), "sub disagrees")
+    assert(gossamerTr() == javaTr(), "tr disagrees")
+    assert(gossamerErase() == javaErase(), "erase disagrees")
+    assert(gossamerCut().join(" ") == speech, "cut disagrees")
+    assert(gossamerJoin() == javaJoin(), "join disagrees")
+    assert(gossamerTrim() == javaTrim(), "trim disagrees")
+    assert(gossamerPad() == javaPad(), "pad disagrees")
     assert(gossamerContains() == javaContains(), "contains disagrees")
     assert(gossamerAsciiFind() == lastWordAt, "the Ascii search disagrees: "+gossamerAsciiFind())
     assert(javaAsciiFind() == lastWordAt, "the String search disagrees")
     assert(phalanxAsciiFind() == lastWordAt, "the Phalanx search disagrees: "+phalanxAsciiFind())
     assert(gossamerAsciiTally() == javaAsciiTally(), "the Ascii tally disagrees")
     assert(gossamerAsciiCut().join(asciiSpace).plain == speech, "the Ascii cut disagrees")
-    assert(gossamerAsciiJoin().plain.s == javaJoin(), "the Ascii join disagrees")
+    assert(gossamerAsciiJoin().plain == javaJoin(), "the Ascii join disagrees")
 
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Gossamer: the Phalanx rows measure vector kernels."

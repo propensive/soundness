@@ -50,13 +50,14 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
 
   object DecimalVarint extends Tel.Codec:
     def encode(text: Text): Tel.Codec.Encoded =
-      val s = text.s
+      val s = text
       val canonical =
-        s.nonEmpty && s.forall(_.isDigit) && (s.length == 1 || !s.startsWith("0"))
+        !Primitive.isEmpty(s) && s.stdlib.forall(_.isDigit) &&
+          (s.length == 1 || !Primitive.startsWith(s, "0"))
 
       if !canonical
-      then Tel.Codec.Encoded.Invalid(t"not a canonical decimal integer")
-      else Tel.Codec.Encoded.Bytes(Varint.encode(s.toLong))
+      then Tel.Codec.Encoded.Invalid("not a canonical decimal integer")
+      else Tel.Codec.Encoded.Bytes(Varint.encode(java.lang.Long.parseLong(s)))
 
     // Deliberately lenient, like the reference's toy codec: an overlong
     // varint is accepted (so that B15 has something to catch), unlike the
@@ -74,12 +75,12 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
         i += 1
         if (b & 0x80) == 0 then done = true
 
-      if !done then Tel.Codec.Decoded.Failure(t"malformed varint")
-      else if i != bytes.length then Tel.Codec.Decoded.Failure(t"trailing bytes after varint")
+      if !done then Tel.Codec.Decoded.Failure("malformed varint")
+      else if i != bytes.length then Tel.Codec.Decoded.Failure("trailing bytes after varint")
       else Tel.Codec.Decoded.Value(value.show)
 
   val bindings: Tel.Codec.Bindings = name =>
-    if name == t"decimal-varint" then DecimalVarint else Unset
+    if name == "decimal-varint" then DecimalVarint else Unset
 
   private def schemaOf(text: Text): Tels =
     Tels.Validation.validate(text.read[Tel].as[Tels])
@@ -129,13 +130,13 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
   def run(): Unit =
     suite(m"Codec laws (C1–C3)"):
       test(m"C1: encoding is deterministic"):
-        (DecimalVarint.encode(t"300"), DecimalVarint.encode(t"300")).absolve match
+        (DecimalVarint.encode("300"), DecimalVarint.encode("300")).absolve match
           case (Tel.Codec.Encoded.Bytes(a), Tel.Codec.Encoded.Bytes(b)) =>
             a == b
       . assert(_ == true)
 
       test(m"C2: decode inverts encode over accepted texts"):
-        scala.List(t"0", t"127", t"128", t"300", t"18446744073709551", t"1")
+        scala.List("0", "127", "128", "300", "18446744073709551", "1")
         . forall: text =>
             DecimalVarint.encode(text).absolve match
               case Tel.Codec.Encoded.Bytes(bytes) => DecimalVarint.decode(bytes).absolve match
@@ -152,7 +153,7 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
       . assert(_ == true)
 
       test(m"non-canonical texts are rejected"):
-        scala.List(t"", t"007", t"12a", t"-1", t" 3")
+        scala.List("", "007", "12a", "-1", " 3")
         . forall: text =>
             DecimalVarint.encode(text) match
               case Tel.Codec.Encoded.Invalid(_) => true
@@ -161,11 +162,11 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
 
     suite(m"Validation-time encoding checks (E312/E313)"):
       test(m"a codec-rejected value accrues E312"):
-        validationCodes(amountSchema, t"tel 1.0\n\namount 007\n")
+        validationCodes(amountSchema, "tel 1.0\n\namount 007\n")
       . assert(_ == List(312))
 
       test(m"an accepted value is clean"):
-        validationCodes(amountSchema, t"tel 1.0\n\namount 300\n")
+        validationCodes(amountSchema, "tel 1.0\n\namount 300\n")
       . assert(_ == List())
 
       test(m"an unresolved encoding name accrues E313"):
@@ -181,12 +182,12 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
                          |  field amount Amount
                          |""".stripMargin)
 
-        validationCodes(schema, t"tel 1.0\n\namount 300\n")
+        validationCodes(schema, "tel 1.0\n\namount 300\n")
       . assert(_ == List(313))
 
       test(m"with no binding configured, encoding checks are skipped"):
         val schema = schemaOf(amountSchema)
-        val tel = t"tel 1.0\n\namount 007\n".read[Tel]
+        val tel = "tel 1.0\n\namount 007\n".read[Tel]
 
         validate[Tel.Focus](Collected()):
           case error: Tel.Error => accrual + error.reason.number
@@ -199,7 +200,7 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
     suite(m"BinTEL encoded scalars (§7.1)"):
       test(m"an encoded scalar produces exact codec bytes"):
         val schema = schemaOf(amountSchema)
-        val element = Tel.Type.assign(t"tel 1.0\n\namount 300\n".read[Tel], schema)
+        val element = Tel.Type.assign("tel 1.0\n\namount 300\n".read[Tel], schema)
         // child count 1, keyword index 0, byte length 2, varint(300) = AC 02.
         Bintel.encode(element, schema, bindings)
       . assert(_ == bytesOf(0x01, 0x00, 0x02, 0xAC, 0x02))
@@ -225,13 +226,13 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
                                   |  field item Item
                                   |""".stripMargin))
 
-        val element = Tel.Type.assign(t"tel 1.0\n\nitem 300\n".read[Tel], schema)
+        val element = Tel.Type.assign("tel 1.0\n\nitem 300\n".read[Tel], schema)
         Bintel.encode(element, schema, bindings)
       . assert(_ == bytesOf(0x01, 0x00, 0x02, 0x00, 0x02, 0xAC, 0x02, 0x01, 0x01, 0x07))
 
       test(m"the value hash is taken over the codec bytes"):
         val schema = schemaOf(amountSchema)
-        val element = Tel.Type.assign(t"tel 1.0\n\namount 300\n".read[Tel], schema)
+        val element = Tel.Type.assign("tel 1.0\n\namount 300\n".read[Tel], schema)
         val digest = Blake3.hashOf(Bintel.encode(element, schema, bindings), 32)
         val expected = Blake3.hashOf(bytesOf(0x01, 0x00, 0x02, 0xAC, 0x02), 32)
         digest == expected
@@ -239,19 +240,19 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
 
       test(m"encoding a codec-rejected value raises"):
         val schema = schemaOf(amountSchema)
-        val element = Tel.Type.assign(t"tel 1.0\n\namount 007\n".read[Tel], schema)
+        val element = Tel.Type.assign("tel 1.0\n\namount 007\n".read[Tel], schema)
         capture[Tel.Error](Bintel.encode(element, schema, bindings)).reason
       . assert(_ == Tel.Error.Reason.EncodingRejected)
 
       test(m"encoding with no binding raises B13"):
         val schema = schemaOf(amountSchema)
-        val element = Tel.Type.assign(t"tel 1.0\n\namount 300\n".read[Tel], schema)
+        val element = Tel.Type.assign("tel 1.0\n\namount 300\n".read[Tel], schema)
         capture[Bintel.Error](Bintel.encode(element, schema)).reason
       . assert(_ == Bintel.Error.Reason.CodecUnresolved)
 
       test(m"decoding codec bytes without a binding raises B13"):
         val schema = schemaOf(amountSchema)
-        val element = Tel.Type.assign(t"tel 1.0\n\namount 300\n".read[Tel], schema)
+        val element = Tel.Type.assign("tel 1.0\n\namount 300\n".read[Tel], schema)
         val body = Bintel.encode(element, schema, bindings)
         capture[Bintel.Error](Bintel.decode(body, schema)).reason
       . assert(_ == Bintel.Error.Reason.CodecUnresolved)
@@ -268,7 +269,7 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
         // Overlong varint for 300: AC 82 00.
         val body = bytesOf(0x01, 0x00, 0x03, 0xAC, 0x82, 0x00)
         firstValue(Bintel.decode(body, schema, bindings))
-      . assert(_ == t"300")
+      . assert(_ == "300")
 
       test(m"B15: the canonicality check rejects overlong bytes"):
         val schema = schemaOf(amountSchema)
@@ -279,10 +280,10 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
 
       test(m"an encoded document round-trips through body bytes"):
         val schema = schemaOf(amountSchema)
-        val element = Tel.Type.assign(t"tel 1.0\n\namount 300\n".read[Tel], schema)
+        val element = Tel.Type.assign("tel 1.0\n\namount 300\n".read[Tel], schema)
         val body = Bintel.encode(element, schema, bindings)
         firstValue(Bintel.decode(body, schema, bindings, checkCanonical = true))
-      . assert(_ == t"300")
+      . assert(_ == "300")
 
     suite(m"Schema round-trip preserves encodings"):
       test(m"a schema's declared encoding survives BinTEL and reconstruction"):
@@ -294,25 +295,25 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
         val body = schemaDoc.bintel(Tels.Axiom.tels)
         val element = Bintel.decode(body, Tels.Axiom.tels)
         val reconstructed = element.as[Tels]
-        reconstructed.scalars.seek(_.name == t"Amount").let(_.encoding)
-      . assert(_ == t"decimal-varint")
+        reconstructed.scalars.seek(_.name == "Amount").let(_.encoding)
+      . assert(_ == "decimal-varint")
 
     suite(m"Staged parser (Bintel.Parsable) encoded scalars"):
       given (Payment is Bintel.Parsable) = BintelInlinable.parsable[Payment]
 
       def paymentBytes: Data =
-        val schema = Tels.tels[Payment](t"payment")
-        val element = Tel.Type.assign(t"tel 1.0\n\namount 300\n".read[Tel], schema)
+        val schema = Tels.tels[Payment]("payment")
+        val element = Tel.Type.assign("tel 1.0\n\namount 300\n".read[Tel], schema)
         Bintel.encode(element, schema, bindings)
 
       test(m"the derived schema carries the declared encoding"):
-        val schema = Tels.tels[Payment](t"payment")
+        val schema = Tels.tels[Payment]("payment")
 
         val reference = schema.document.members.head.absolve match
           case field: Tels.Field => field.fieldType
 
         (reference, schema.scalars.head.let { scalar => (scalar.name, scalar.encoding) })
-      . assert(_ == (Tels.Reference(t"DecimalVarint"), (t"DecimalVarint", t"decimal-varint")))
+      . assert(_ == (Tels.Reference("DecimalVarint"), ("DecimalVarint", "decimal-varint")))
 
       test(m"an encoded scalar is written as codec bytes under the derived schema"):
         paymentBytes
@@ -343,75 +344,75 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
       . assert(_ == Bintel.Error.Reason.CodecNoncanonical)
 
       test(m"an unencoded sibling field still parses as UTF-8 text"):
-        val schema = Tels.tels[Invoice](t"invoice")
-        val element = Tel.Type.assign(t"tel 1.0\n\namount 300\nmemo lunch\n".read[Tel], schema)
+        val schema = Tels.tels[Invoice]("invoice")
+        val element = Tel.Type.assign("tel 1.0\n\namount 300\nmemo lunch\n".read[Tel], schema)
         val body = Bintel.encode(element, schema, bindings)
         given (Invoice is Bintel.Parsable) = BintelInlinable.parsable[Invoice]
         val invoice = Bintel.parse[Invoice](body, bindings)
         (invoice.amount.value, invoice.memo)
-      . assert(_ == (300L, t"lunch"))
+      . assert(_ == (300L, "lunch"))
 
     suite(m"Standard codecs"):
       def codec(name: Text): Tel.Codec =
-        Tel.Codec.Bindings.standard(name).or(throw IllegalArgumentException(name.s))
+        Tel.Codec.Bindings.standard(name).or(throw IllegalArgumentException(name))
 
 
       def hex(data: Data): Text =
-        data.fuse("")(state+"%02X".format(next & 0xff)).tt
+        data.fuse("")(state+"%02X".stdlib.format(next & 0xff))
 
       def encoded(name: Text, text: Text): Text = codec(name).encode(text) match
         case Tel.Codec.Encoded.Bytes(data)      => hex(data)
-        case Tel.Codec.Encoded.Invalid(message) => t"invalid"
+        case Tel.Codec.Encoded.Invalid(message) => "invalid"
 
       def decoded(name: Text, text: Text): Text = codec(name).encode(text) match
-        case Tel.Codec.Encoded.Invalid(message) => t"invalid"
+        case Tel.Codec.Encoded.Invalid(message) => "invalid"
 
         case Tel.Codec.Encoded.Bytes(data) => codec(name).decode(data) match
           case Tel.Codec.Decoded.Value(text)      => text
-          case Tel.Codec.Decoded.Failure(message) => t"failure"
+          case Tel.Codec.Decoded.Failure(message) => "failure"
 
       val vectors: List[(Text, Text, Text)] = List
-        ( (t"u8", t"0", t"00"),
-          (t"u8", t"255", t"FF"),
-          (t"u16", t"256", t"0100"),
-          (t"u32", t"4294967295", t"FFFFFFFF"),
-          (t"u64", t"1", t"0000000000000001"),
-          (t"u64", t"18446744073709551615", t"FFFFFFFFFFFFFFFF"),
-          (t"i8", t"-128", t"00"),
-          (t"i8", t"-1", t"7F"),
-          (t"i8", t"0", t"80"),
-          (t"i8", t"127", t"FF"),
-          (t"i16", t"-32768", t"0000"),
-          (t"i16", t"32767", t"FFFF"),
-          (t"i64", t"-9223372036854775808", t"0000000000000000"),
-          (t"i64", t"-1", t"7FFFFFFFFFFFFFFF"),
-          (t"i64", t"0", t"8000000000000000"),
-          (t"i64", t"9223372036854775807", t"FFFFFFFFFFFFFFFF"),
-          (t"f64", t"0", t"8000000000000000"),
-          (t"f64", t"-0", t"7FFFFFFFFFFFFFFF"),
-          (t"f64", t"1", t"BFF0000000000000"),
-          (t"f64", t"-1", t"400FFFFFFFFFFFFF"),
-          (t"f64", t"0.1", t"BFB999999999999A"),
-          (t"f64", t"0.5", t"BFE0000000000000"),
-          (t"f64", t"100", t"C059000000000000"),
-          (t"f64", t"0.000001", t"BEB0C6F7A0B5ED8D"),
-          (t"f64", t"1e-7", t"BE7AD7F29ABCAF48"),
-          (t"f64", t"1e+21", t"C44B1AE4D6E2EF50"),
-          (t"f64", t"123456789012345680000", t"C41AC53A7E04BCDA"),
-          (t"f64", t"3.141592653589793", t"C00921FB54442D18"),
-          (t"f64", t"5e-324", t"8000000000000001"),
-          (t"f64", t"1e-323", t"8000000000000002"),
-          (t"f64", t"1.5e-323", t"8000000000000003"),
-          (t"f64", t"2e-323", t"8000000000000004"),
-          (t"f64", t"1.7976931348623157e+308", t"FFEFFFFFFFFFFFFF"),
-          (t"f64", t"Infinity", t"FFF0000000000000"),
-          (t"f64", t"-Infinity", t"000FFFFFFFFFFFFF"),
-          (t"uuid", t"00000000-0000-0000-0000-000000000000", t"00000000000000000000000000000000"),
-          (t"uuid", t"0192b1c2-3d4e-7f5a-8b6c-9d0e1f2a3b4c", t"0192B1C23D4E7F5A8B6C9D0E1F2A3B4C"),
-          (t"uuid", t"ffffffff-ffff-ffff-ffff-ffffffffffff", t"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"),
-          ( t"blake3-256",
-            t"ed8e981cd770b7d75067e05dfd87d8b5c37e97763872febf513c125ab1a8b245",
-            t"ED8E981CD770B7D75067E05DFD87D8B5C37E97763872FEBF513C125AB1A8B245" ) )
+        ( ("u8", "0", "00"),
+          ("u8", "255", "FF"),
+          ("u16", "256", "0100"),
+          ("u32", "4294967295", "FFFFFFFF"),
+          ("u64", "1", "0000000000000001"),
+          ("u64", "18446744073709551615", "FFFFFFFFFFFFFFFF"),
+          ("i8", "-128", "00"),
+          ("i8", "-1", "7F"),
+          ("i8", "0", "80"),
+          ("i8", "127", "FF"),
+          ("i16", "-32768", "0000"),
+          ("i16", "32767", "FFFF"),
+          ("i64", "-9223372036854775808", "0000000000000000"),
+          ("i64", "-1", "7FFFFFFFFFFFFFFF"),
+          ("i64", "0", "8000000000000000"),
+          ("i64", "9223372036854775807", "FFFFFFFFFFFFFFFF"),
+          ("f64", "0", "8000000000000000"),
+          ("f64", "-0", "7FFFFFFFFFFFFFFF"),
+          ("f64", "1", "BFF0000000000000"),
+          ("f64", "-1", "400FFFFFFFFFFFFF"),
+          ("f64", "0.1", "BFB999999999999A"),
+          ("f64", "0.5", "BFE0000000000000"),
+          ("f64", "100", "C059000000000000"),
+          ("f64", "0.000001", "BEB0C6F7A0B5ED8D"),
+          ("f64", "1e-7", "BE7AD7F29ABCAF48"),
+          ("f64", "1e+21", "C44B1AE4D6E2EF50"),
+          ("f64", "123456789012345680000", "C41AC53A7E04BCDA"),
+          ("f64", "3.141592653589793", "C00921FB54442D18"),
+          ("f64", "5e-324", "8000000000000001"),
+          ("f64", "1e-323", "8000000000000002"),
+          ("f64", "1.5e-323", "8000000000000003"),
+          ("f64", "2e-323", "8000000000000004"),
+          ("f64", "1.7976931348623157e+308", "FFEFFFFFFFFFFFFF"),
+          ("f64", "Infinity", "FFF0000000000000"),
+          ("f64", "-Infinity", "000FFFFFFFFFFFFF"),
+          ("uuid", "00000000-0000-0000-0000-000000000000", "00000000000000000000000000000000"),
+          ("uuid", "0192b1c2-3d4e-7f5a-8b6c-9d0e1f2a3b4c", "0192B1C23D4E7F5A8B6C9D0E1F2A3B4C"),
+          ("uuid", "ffffffff-ffff-ffff-ffff-ffffffffffff", "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"),
+          ( "blake3-256",
+            "ed8e981cd770b7d75067e05dfd87d8b5c37e97763872febf513c125ab1a8b245",
+            "ED8E981CD770B7D75067E05DFD87D8B5C37E97763872FEBF513C125AB1A8B245" ) )
 
       test(m"every normative vector encodes to its bytes"):
         vectors.map { (name, text, bytes) => encoded(name, text) }
@@ -422,52 +423,52 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
       . assert(_ == vectors.map(_(1)))
 
       val rejected: List[(Text, Text)] = List
-        ( (t"u8", t"256"), (t"u8", t"007"), (t"u8", t"+1"), (t"u8", t"-0"), (t"u8", t"1 "),
-          (t"u8", t""), (t"u64", t"18446744073709551616"), (t"u64", t"99999999999999999999"),
-          (t"i8", t"-0"), (t"i64", t"9223372036854775808"), (t"i64", t"-9223372036854775809"),
-          (t"i64", t"-18446744073709551615"), (t"u64", t"-1"), (t"i8", t"128"),
-          (t"i8", t"-129"), (t"i16", t"--1"), (t"f64", t"1.0"), (t"f64", t"01"), (t"f64", t"1e5"),
-          (t"f64", t".5"), (t"f64", t"1E5"), (t"f64", t"+1"), (t"f64", t"1e+05"),
-          (t"f64", t"0.10"), (t"f64", t"100000.0"), (t"f64", t"NaN"), (t"f64", t"1e999"),
-          (t"uuid", t"0192B1C2-3D4E-7F5A-8B6C-9D0E1F2A3B4C"),
-          (t"uuid", t"0192b1c23d4e7f5a8b6c9d0e1f2a3b4c"),
-          (t"uuid", t"0192b1c2-3d4e7f5a-8b6c-9d0e-1f2a3b4c"),
-          ( t"blake3-256",
-            t"ED8E981CD770B7D75067E05DFD87D8B5C37E97763872FEBF513C125AB1A8B245" ),
-          (t"blake3-256", t"ed8e98") )
+        ( ("u8", "256"), ("u8", "007"), ("u8", "+1"), ("u8", "-0"), ("u8", "1 "),
+          ("u8", ""), ("u64", "18446744073709551616"), ("u64", "99999999999999999999"),
+          ("i8", "-0"), ("i64", "9223372036854775808"), ("i64", "-9223372036854775809"),
+          ("i64", "-18446744073709551615"), ("u64", "-1"), ("i8", "128"),
+          ("i8", "-129"), ("i16", "--1"), ("f64", "1.0"), ("f64", "01"), ("f64", "1e5"),
+          ("f64", ".5"), ("f64", "1E5"), ("f64", "+1"), ("f64", "1e+05"),
+          ("f64", "0.10"), ("f64", "100000.0"), ("f64", "NaN"), ("f64", "1e999"),
+          ("uuid", "0192B1C2-3D4E-7F5A-8B6C-9D0E1F2A3B4C"),
+          ("uuid", "0192b1c23d4e7f5a8b6c9d0e1f2a3b4c"),
+          ("uuid", "0192b1c2-3d4e7f5a-8b6c-9d0e-1f2a3b4c"),
+          ( "blake3-256",
+            "ED8E981CD770B7D75067E05DFD87D8B5C37E97763872FEBF513C125AB1A8B245" ),
+          ("blake3-256", "ed8e98") )
 
       test(m"a text which is not canonical is rejected"):
         rejected.map(encoded(_, _))
-      . assert(_ == rejected.map { pair => t"invalid" })
+      . assert(_ == rejected.map { pair => "invalid" })
 
       test(m"plain renderings of binary64 values are accepted"):
-        List(t"1", t"100000", t"0.5", t"0.1").map(decoded(t"f64", _))
-      . assert(_ == List(t"1", t"100000", t"0.5", t"0.1"))
+        List("1", "100000", "0.5", "0.1").map(decoded("f64", _))
+      . assert(_ == List("1", "100000", "0.5", "0.1"))
 
       test(m"a subnormal value rounds up into the next power of ten"):
-        decoded(t"f64", t"1e-323")
-      . assert(_ == t"1e-323")
+        decoded("f64", "1e-323")
+      . assert(_ == "1e-323")
 
       test(m"bytes of the wrong width are rejected"):
-        codec(t"u32").decode(bytesOf(0x00, 0x01)) match
+        codec("u32").decode(bytesOf(0x00, 0x01)) match
           case Tel.Codec.Decoded.Failure(message) => true
           case Tel.Codec.Decoded.Value(text)      => false
       . assert(_ == true)
 
       test(m"the bytes of a NaN are rejected"):
-        codec(t"f64").decode(bytesOf(0xff, 0xf8, 0, 0, 0, 0, 0, 0)) match
+        codec("f64").decode(bytesOf(0xff, 0xf8, 0, 0, 0, 0, 0, 0)) match
           case Tel.Codec.Decoded.Failure(message) => true
           case Tel.Codec.Decoded.Value(text)      => false
       . assert(_ == true)
 
       test(m"the bytes of integers sort as the integers do"):
-        val texts = List(t"-9223372036854775808", t"-300", t"-1", t"0", t"1", t"255", t"256")
-        val bytes = texts.map(encoded(t"i64", _))
-        bytes.fuse((t"", true))((next, state(1) && state(0).s.compareTo(next.s) < 0))(1)
+        val texts = List("-9223372036854775808", "-300", "-1", "0", "1", "255", "256")
+        val bytes = texts.map(encoded("i64", _))
+        bytes.fuse(("", true))((next, state(1) && Primitive.compareTo(state(0), next) < 0))(1)
       . assert(_ == true)
 
       test(m"a name which is not a standard codec does not resolve"):
-        Tel.Codec.Bindings.standard(t"u128").absent
+        Tel.Codec.Bindings.standard("u128").absent
       . assert(_ == true)
 
 // Fixtures for the staged encoded-scalar tests: a scalar type whose BinTEL
@@ -477,7 +478,7 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
 class Money(val value: Long)
 
 object Money:
-  given decodable: Money is Decodable in Text = text => Money(text.s.toLong)
+  given decodable: Money is Decodable in Text = text => Money(java.lang.Long.parseLong(text))
   given encoded: Money is Tel.Encoded["decimal-varint"] = Tel.Encoded()
 
 case class Payment(amount: Money)

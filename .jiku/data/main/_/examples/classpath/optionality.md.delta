@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 2 1 0 0834d4f7f3c666e107dab16bc7123cfd
++       val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
+
+@ 0 1 0 095e1e56092001f40f38578135244c71
++       val size: Int = loader("META-INF/plugin.version").length
+
+@ 2 1 0 158251d6d5055b050ae9cb3af51b0cbf
++       val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
+
+@ 0 1 0 0a155c22dd2c3e7903742271c1420225
++       val size: Optional[Int] = loader("META-INF/plugin.version").let(_.length)
+
+@ 2 1 0 1590cc27fb9725971481b305f42475e5
++       val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
+
+@ 0 1 0 06f9e0ea60a4afd20b92316fc9bb51f4
++       val size: Int = loader("META-INF/plugin.version").let(_.length).or(0)

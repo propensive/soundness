@@ -10,7 +10,7 @@ compile
 frame
   label A question in words
   code
-      val question = Llm.Message(Llm.Role.User, t"Whose skull is this?")
+      val question = Llm.Message(Llm.Role.User, "Whose skull is this?")
 frame
   label The same question, with a picture
   highlight url"https://example.com/yorick.png"  a checked URL, used as it is
@@ -19,7 +19,7 @@ frame
       val question = Llm.Message
         ( Llm.Role.User,
           List
-            ( Llm.Content.Textual(t"Whose skull is this?"),
+            ( Llm.Content.Textual("Whose skull is this?"),
               Llm.Content.Graphic
                 ( Llm.Content.Source.Remote(url"https://example.com/yorick.png") ) ) )
 ##

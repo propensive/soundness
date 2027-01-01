@@ -61,7 +61,7 @@ object Compiler:
       case Start              => m"starting compilation"
       case CompilerCrash      => m"the compiler crashed"
       case Notice(diagnostic) => m"the compiler emitted a diagnostic: $diagnostic"
-      case Running(arguments) => m"running the compiler with arguments ${arguments.join(t" ")}"
+      case Running(arguments) => m"running the compiler with arguments ${arguments.join(" ")}"
 
     // Relays a compiler's diagnostics onto the toolchain's own event channel, so a build watching
     // one path's events sees compilation and linking alike. Compile edges install this for the

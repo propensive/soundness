@@ -14,10 +14,10 @@ frame
         safely(Environment.editor[Text])
 frame
   label The editor, or a default
-  highlight or(t"vi")  what absence means here
+  highlight or("vi")  what absence means here
   code
       def editor()(using Environment): Text =
-        safely(Environment.editor[Text]).or(t"vi")
+        safely(Environment.editor[Text]).or("vi")
 frame
   label Another variable first
   highlight visual  tried before EDITOR
@@ -25,7 +25,7 @@ frame
       def editor()(using Environment): Text =
         safely(Environment.visual[Text])
         . or(safely(Environment.editor[Text]))
-        . or(t"vi")
+        . or("vi")
 ##
 ```
 
@@ -35,7 +35,7 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 locally:
-  given quarto: Environment = name => if name == t"EDITOR" then t"quill" else Unset
+  given quarto: Environment = name => if name == "EDITOR" then "quill" else Unset
   Out.println(editor())
 
 locally:

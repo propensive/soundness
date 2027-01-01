@@ -47,7 +47,7 @@ are checked but not run:
 ```scala fuel
 typecheck
 ##
-object Catalogue extends Json.Provider(t"""{
+object Catalogue extends Json.Provider("""{
   "type": "object",
   "required": ["name", "children"],
   "properties": {
@@ -64,7 +64,7 @@ object Catalogue extends Json.Provider(t"""{
   }
 }""".read[Json])
 
-val input = t"""{"name": "Bicycle", "children": [{"weight": 9.5}]}""".read[Json]
+val input = """{"name": "Bicycle", "children": [{"weight": 9.5}]}""".read[Json]
 ```
 
 The `record` method of the provider turns raw data into a typed record. Each field has the type

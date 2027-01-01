@@ -43,7 +43,7 @@ object Uds:
   // rendering prefixes it with `⇄`, marking it as the bidirectional endpoint it is — in the same
   // spirit as `⌗8080` for a port.
   given inspectable: [uds <: Uds] => uds is Inspectable =
-    uds => ("⇄"+uds.address.s).tt
+    uds => "⇄"+uds.address
 
   def apply[path: Abstractable across Paths to Text](path: path): Uds =
     Uds(path.generic)

@@ -81,14 +81,14 @@ object Classfile:
   // has no class bound, the colon before it.
   def typeParameters(signature: Optional[Text]): Int =
     def count(text: String, from: Int, total: Int): Int =
-      val colon = text.indexOf(':', from)
+      val colon = Primitive.indexOf(text, ':', from)
 
       if colon < 0 then total else
-        val before = text.codePointBefore(colon)
+        val before = Primitive.codePointBefore(text, colon)
         count(text, colon + 1, if before == ';' || before == ':' then total else total + 1)
 
     signature.lay(0): signature =>
-      if signature.s.startsWith("<") then count(signature.s, 0, 0) else 0
+      if Primitive.startsWith(signature, "<") then count(signature, 0, 0) else 0
 
   // Reads the constant pool, the class header and the member tables; of the attributes, only
   // `Signature` and the class's `InnerClasses` are read.
@@ -105,7 +105,7 @@ object Classfile:
     def u2(): Int = (u1() << 8) | u1()
     def u4(): Int = (u2() << 16) | u2()
 
-    if u4() != 0xcafebabe then throw Malformed(t"not a classfile")
+    if u4() != 0xcafebabe then throw Malformed("not a classfile")
     u2() // minor
     u2() // major
 
@@ -118,7 +118,7 @@ object Classfile:
       u1() match
         case 1 =>
           val length = u2()
-          utf8(index) = String(bytes, position, length, StandardCharsets.UTF_8).tt
+          utf8(index) = String(bytes, position, length, StandardCharsets.UTF_8)
           position += length
 
         case 3 | 4                      => position += 4
@@ -135,7 +135,7 @@ object Classfile:
 
     def className(reference: Int): Text =
       utf8.at(classes.fetch(reference, -1)).lay(throw Malformed(t"bad class reference $reference")):
-        name => name.s.replace('/', '.').nn.tt
+        name => Primitive.replace(name, '/', '.')
 
     val flags = u2()
     val name = className(u2())
@@ -153,10 +153,10 @@ object Classfile:
       // The length is read before `position` advances: `position += u4()` would read `position`
       // first and lose the four bytes `u4` consumes.
       while attribute < attributes do
-        val attributeName = utf8.fetch(u2(), t"")
+        val attributeName = utf8.fetch(u2(), "")
         val length = u4()
         val end = position + length
-        if attributeName == t"Signature" then signature = utf8.at(u2())
+        if attributeName == "Signature" then signature = utf8.at(u2())
         position = end
         attribute += 1
 
@@ -164,8 +164,8 @@ object Classfile:
 
     def member[result](make: (Text, Text, Int, Optional[Text]) => result): result =
       val memberFlags = u2()
-      val memberName = utf8.fetch(u2(), t"")
-      val descriptor = utf8.fetch(u2(), t"")
+      val memberName = utf8.fetch(u2(), "")
+      val descriptor = utf8.fetch(u2(), "")
       make(memberName, descriptor, memberFlags, signatureAttribute())
 
     val fields = List.fill(u2()):
@@ -185,11 +185,11 @@ object Classfile:
     var attribute = 0
 
     while attribute < attributes do
-      val attributeName = utf8.fetch(u2(), t"")
+      val attributeName = utf8.fetch(u2(), "")
       val length = u4()
       val end = position + length
 
-      if attributeName == t"InnerClasses" then
+      if attributeName == "InnerClasses" then
         val entries = u2()
         var entry = 0
 
@@ -209,7 +209,7 @@ object Classfile:
 
           entry += 1
 
-      else if attributeName == t"Signature" then signature = utf8.at(u2())
+      else if attributeName == "Signature" then signature = utf8.at(u2())
 
       position = end
       attribute += 1
@@ -224,15 +224,15 @@ object Classfile:
     def result(descriptor: Text): Type = parse(descriptor)(1)
 
     def field(descriptor: Text): Type =
-      val (parsed, _) = tpe(descriptor.s, 0)
+      val (parsed, _) = tpe(descriptor, 0)
       parsed
 
     private def parse(descriptor: Text): (List[Type], Type) =
-      val text = descriptor.s
+      val text = descriptor
       var position = 1
       var params: List[Type] = Nil
 
-      while text.charAt(position) != ')' do
+      while Primitive.charAt(text, position) != ')' do
         val (tpe, next) = this.tpe(text, position)
         params = tpe :: params
         position = next
@@ -240,28 +240,28 @@ object Classfile:
       val (result, _) = tpe(text, position + 1)
       (params.reverse, result)
 
-    private def tpe(text: String, start: Int): (Type, Int) = text.charAt(start) match
-      case 'B' => (scala(t"Byte"), start + 1)
-      case 'C' => (scala(t"Char"), start + 1)
-      case 'D' => (scala(t"Double"), start + 1)
-      case 'F' => (scala(t"Float"), start + 1)
-      case 'I' => (scala(t"Int"), start + 1)
-      case 'J' => (scala(t"Long"), start + 1)
-      case 'S' => (scala(t"Short"), start + 1)
-      case 'Z' => (scala(t"Boolean"), start + 1)
-      case 'V' => (scala(t"Unit"), start + 1)
+    private def tpe(text: String, start: Int): (Type, Int) = Primitive.charAt(text, start) match
+      case 'B' => (scala("Byte"), start + 1)
+      case 'C' => (scala("Char"), start + 1)
+      case 'D' => (scala("Double"), start + 1)
+      case 'F' => (scala("Float"), start + 1)
+      case 'I' => (scala("Int"), start + 1)
+      case 'J' => (scala("Long"), start + 1)
+      case 'S' => (scala("Short"), start + 1)
+      case 'Z' => (scala("Boolean"), start + 1)
+      case 'V' => (scala("Unit"), start + 1)
 
       case '[' =>
         val (element, next) = tpe(text, start + 1)
-        (Type.Applied(scala(t"Array"), List(element)), next)
+        (Type.Applied(scala("Array"), List(element)), next)
 
       case 'L' =>
-        val end = text.indexOf(';', start)
-        val name = text.substring(start + 1, end).nn.replace('/', '.').nn.tt
+        val end = Primitive.indexOf(text, ';', start)
+        val name = Primitive.replace(Primitive.substring(text, start + 1, end), '/', '.')
         (Universe.classRef(name), end + 1)
 
       case other => throw Malformed(t"bad descriptor $text")
 
-    private def scala(name: Text): Type = Type.TypeRef(name, Type.TermRefPkg(t"scala"))
+    private def scala(name: Text): Type = Type.TypeRef(name, Type.TermRefPkg("scala"))
 
-  case class Malformed(detail: Text) extends RuntimeException(detail.s)
+  case class Malformed(detail: Text) extends RuntimeException(detail)

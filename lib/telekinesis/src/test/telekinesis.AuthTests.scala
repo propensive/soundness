@@ -40,21 +40,21 @@ import strategies.throwUnsafely
 object AuthTests extends Suite("http-auth", m"Authorization header tests"):
   def run(): Unit =
     test(m"Basic credentials encode as one base64 text"):
-      Auth.Basic(t"user", t"pass").show
-    . assert(_ == t"Basic dXNlcjpwYXNz")
+      Auth.Basic("user", "pass").show
+    . assert(_ == "Basic dXNlcjpwYXNz")
 
     test(m"Basic credentials decode from one base64 text"):
-      t"Basic dXNlcjpwYXNz".as[Auth]
-    . assert(_ == Auth.Basic(t"user", t"pass"))
+      "Basic dXNlcjpwYXNz".as[Auth]
+    . assert(_ == Auth.Basic("user", "pass"))
 
     test(m"a password containing colons round-trips"):
-      Auth.Basic(t"user", t"p:a:ss").show.as[Auth]
-    . assert(_ == Auth.Basic(t"user", t"p:a:ss"))
+      Auth.Basic("user", "p:a:ss").show.as[Auth]
+    . assert(_ == Auth.Basic("user", "p:a:ss"))
 
     test(m"Basic credentials without a colon are invalid"):
-      capture[Auth.Error](t"Basic dXNlcg==".as[Auth]).value
-    . assert(_ == t"Basic dXNlcg==")
+      capture[Auth.Error]("Basic dXNlcg==".as[Auth]).value
+    . assert(_ == "Basic dXNlcg==")
 
     test(m"a Bearer token round-trips"):
-      Auth.Bearer(t"abc.def").show.as[Auth]
-    . assert(_ == Auth.Bearer(t"abc.def"))
+      Auth.Bearer("abc.def").show.as[Auth]
+    . assert(_ == Auth.Bearer("abc.def"))

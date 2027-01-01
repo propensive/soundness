@@ -30,8 +30,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(locate(t"geo:56.04,12.62").inspect)
-Out.println(locate(t"geo:elsinore").inspect)
+Out.println(locate("geo:56.04,12.62").inspect)
+Out.println(locate("geo:elsinore").inspect)
 ```
 
 [Geo URIs](../../soundness/modules/geography.md#geo-uris) describes the format.

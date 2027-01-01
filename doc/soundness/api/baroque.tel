@@ -13,7 +13,7 @@ detail
     ```scala
     import soundness.*
 
-    Complex(1, 3).show                     // t"1 + 3ℐ"
+    Complex(1, 3).show                     // "1 + 3ℐ"
     Complex(1, 3)*Complex(2, 4)            // Complex(-10, 10)
     Complex(0.8, 0.0) + i*1.8              // Complex(0.8, 1.8)
     Complex(1.0*Metre, 3.0*Metre)*2.0      // Complex(2.0*Metre, 6.0*Metre)
@@ -176,8 +176,8 @@ entry .Complex   a complex number of two components of any type, with arithmetic
       ```scala
       import soundness.*
 
-      Complex(1, -3).show                          // t"1 - 3ℐ"
-      Complex(Q64(1, 2), Q64(1, 3)).show           // t"1/2 + 1/3ℐ"
+      Complex(1, -3).show                          // "1 - 3ℐ"
+      Complex(Q64(1, 2), Q64(1, 3)).show           // "1/2 + 1/3ℐ"
       Complex(1.0*Metre/Second, 9.0*Metre/Second).show
       ```
   entry .inspectable   inspects a complex number as `1+3i`, each part as it inspects

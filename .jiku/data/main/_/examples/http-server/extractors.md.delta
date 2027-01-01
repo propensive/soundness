@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 1 0 180516f9ad5e882f0ff6c304cafaf0bd
++           Http.Response(Http.Ok)("All the world's a stage")
+
+@ 0 3 0 171c47d04247481c053af31bb21d6005
++             case "/"      => Http.Response(Http.Ok)("All the world's a stage")
++             case "/exit"  => Http.Response(Http.Ok)("Pursued by a bear")
++             case _         => Http.Response(Http.NotFound)("No such scene")
+
+@ 0 3 0 08d1ff73ba21b3b10e7ee54bdaa3ce18
++             case (Http.Get, "/")      => Http.Response(Http.Ok)("All the world's a stage")
++             case (Http.Post, "/exit") => Http.Response(Http.Ok)("Pursued by a bear")
++             case _                     => Http.Response(Http.NotFound)("No such scene")

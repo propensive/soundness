@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0c8e25be73d5af4a182b36270426bb69
++       val cast = List("Lear", "Kent", "Fool")
+
+@ 0 1 0 0aa3acb159f5fb7903ce0b930de2fccc
++       def lead(cast: List[Text]): Text = cast.head.or("nobody")

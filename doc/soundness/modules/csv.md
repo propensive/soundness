@@ -49,7 +49,7 @@ into cells according to the format:
 ```scala fuel
 run
 ##
-Out.println(t"hello,world".read[Sheet].rows(Prim).inspect)
+Out.println("hello,world".read[Sheet].rows(Prim).inspect)
 ```
 
 The delimiter inside a quoted cell is part of the cell, so this row has three cells, not four:
@@ -57,7 +57,7 @@ The delimiter inside a quoted cell is part of the cell, so this row has three ce
 ```scala fuel
 run
 ##
-Out.println(t"1,\"Bottom, Nick\",36".read[Sheet].rows(Prim).inspect)
+Out.println("1,\"Bottom, Nick\",36".read[Sheet].rows(Prim).inspect)
 ```
 
 A `Sheet` holds all its rows in memory, in an array, so they can be replayed, indexed and
@@ -68,7 +68,7 @@ it is in a sheet:
 
 ```scala
 val names =
-  t"name,age\nalpha,1\nbeta,2".source[Text].rows.map(_[Text](t"name").or(t"?")).to[List]
+  "name,age\nalpha,1\nbeta,2".source[Text].rows.map(_[Text]("name").or("?")).to[List]
 ```
 
 ### Decoding to a case class
@@ -80,7 +80,7 @@ consumes as many columns as it has fields:
 case class FullName(first: Text, last: Text)
 case class Person(id: Int, name: FullName, age: Int)
 
-val bottom = t"1,Nick,Bottom,36".read[Sheet].rows(Prim).let(_.as[Person])
+val bottom = "1,Nick,Bottom,36".read[Sheet].rows(Prim).let(_.as[Person])
 ```
 
 ```scala fuel
@@ -97,7 +97,7 @@ Reading straight to a type combines the two steps, and decodes a single record f
 ```scala fuel
 run
 ##
-Out.println(t"hello,world".read[FullName in Dsv].inspect)
+Out.println("hello,world".read[FullName in Dsv].inspect)
 ```
 
 A cell which cannot be decoded as its field's type is an error:
@@ -106,7 +106,7 @@ A cell which cannot be decoded as its field's type is an error:
 run
 errors show
 ##
-t"one,Nick,Bottom,36".read[Person in Dsv]
+"one,Nick,Bottom,36".read[Person in Dsv]
 ```
 
 ### Encoding
@@ -117,15 +117,15 @@ result as delimited text:
 ```scala fuel
 run
 ##
-Out.println(FullName(t"Nick", t"Bottom").dsv.inspect)
-Out.println(List(FullName(t"Nick", t"Bottom"), FullName(t"Francis", t"Flute")).dsv.show)
+Out.println(FullName("Nick", "Bottom").dsv.inspect)
+Out.println(List(FullName("Nick", "Bottom"), FullName("Francis", "Flute")).dsv.show)
 ```
 
 `in[Text over Dsv]` encodes a value as a single record in one step, and `in[Data over Dsv]`
 writes the same text as bytes, in the `Codepage` in scope:
 
 ```scala
-val record: Text = FullName(t"hello", t"world").in[Text over Dsv]
+val record: Text = FullName("hello", "world").in[Text over Dsv]
 ```
 
 ```scala fuel
@@ -138,7 +138,7 @@ A cell is quoted only when it contains the delimiter, a quote or a line break, a
 within a cell is doubled:
 
 ```scala
-val quoted: Text = FullName(t"Nick", t"Bottom, the weaver").in[Text over Dsv]
+val quoted: Text = FullName("Nick", "Bottom, the weaver").in[Text over Dsv]
 ```
 
 ```scala fuel
@@ -157,7 +157,7 @@ run
 ##
 locally:
   import dsvFormats.csvWithHeaderFormat
-  Out.println(t"last,first\nBottom,Nick".read[FullName in Dsv].inspect)
+  Out.println("last,first\nBottom,Nick".read[FullName in Dsv].inspect)
 ```
 
 A header row may name two columns the same, or leave several of them unnamed. A `Sheet` keeps
@@ -185,7 +185,7 @@ run
 ##
 locally:
   import dsvFormats.tsvFormat
-  Out.println(List(FullName(t"Nick", t"Bottom")).dsv.show.inspect)
+  Out.println(List(FullName("Nick", "Bottom")).dsv.show.inspect)
 ```
 
 ### Column spans
@@ -218,8 +218,8 @@ case class Greeting(word: Text, name: Optional[Text])
 ```scala fuel
 run
 ##
-Out.println(t"hello,world".read[Greeting in Dsv].inspect)
-Out.println(t"hello".read[Greeting in Dsv].inspect)
+Out.println("hello,world".read[Greeting in Dsv].inspect)
+Out.println("hello".read[Greeting in Dsv].inspect)
 ```
 
 Reading an `Optional` field follows the policies which
@@ -243,7 +243,7 @@ case class Tally(name: Text, count: Optional[Int])
 
 val tolerant =
   import optionalityOptions.lenientDsvFaults
-  t"hello,many".read[Tally in Dsv]
+  "hello,many".read[Tally in Dsv]
 ```
 
 ```scala fuel
@@ -265,7 +265,7 @@ val number =
   import dsvFormats.csvWithHeaderFormat
   import dsvRedesignations.unchangedRedesignation
 
-  t"greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])
+  "greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])
 ```
 
 The column names in a file rarely look like Scala's names. Another redesignation maps between
@@ -276,7 +276,7 @@ val target =
   import dsvFormats.csvWithHeaderFormat
   import dsvRedesignations.capitalizedWordsRedesignation
 
-  t"Personal Greeting,Target Person\nHello,World".read[Sheet].rows(Prim).let(_.targetPerson[Text])
+  "Personal Greeting,Target Person\nHello,World".read[Sheet].rows(Prim).let(_.targetPerson[Text])
 ```
 
 ```scala fuel
@@ -305,7 +305,7 @@ Without a redesignation in scope, a cell cannot be read by name:
 compile
 errors show
 ##
-t"greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])
+"greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])
 ```
 
 The import of `dynamicDsv` grants the permission `Dsv is Dynamical` to the rest of its scope.
@@ -337,12 +337,12 @@ case class Measurement(name: Text, age: Int, height: Int)
 
 val damaged =
   import dsvFormats.csvWithHeaderFormat
-  t"name,age,height\nHamlet,thirty,tall".read[Sheet].rows(Prim)
+  "name,age,height\nHamlet,thirty,tall".read[Sheet].rows(Prim)
 
 val problems =
   Validate[Issues, [r] =>> r raises Dsv.Error, Sheet.Cell]
     ( Issues(),
-      { case error: Dsv.Error => accrual + (prior.let(_.column).or(t"#"), error) } )
+      { case error: Dsv.Error => accrual + (prior.let(_.column).or("#"), error) } )
   . protect(damaged.let(_.as[Measurement]))
   . items
 ```
@@ -369,8 +369,8 @@ given statParsable: (Stat is Dsv.Parsable) = Dsv.Parsable.derived
 ```scala fuel
 run
 ##
-Out.println(t"z,9,note".read[Stat in Dsv].inspect)
-Out.println(t"a,1\nb,2".read[List[Stat] in Dsv].map(_.name).inspect)
+Out.println("z,9,note".read[Stat in Dsv].inspect)
+Out.println("a,1\nb,2".read[List[Stat] in Dsv].map(_.name).inspect)
 ```
 
 A stream gives records in the same way, through `rowsOf`:
@@ -378,7 +378,7 @@ A stream gives records in the same way, through `rowsOf`:
 ```scala fuel
 run
 ##
-Out.println(t"x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to[List].inspect)
+Out.println("x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to[List].inspect)
 ```
 
 Fields are matched by header name where the format has a header, and by position where it does

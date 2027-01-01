@@ -14,7 +14,7 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val compact: Text = Jws(t"Brevity is the soul of wit", key).in[Text]
+      val compact: Text = Jws("Brevity is the soul of wit", key).in[Text]
 frame
   label Verified with a secret
   highlight verify(secret)
@@ -24,7 +24,7 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, soundness.textDecodable
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val compact: Text = Jws(t"Brevity is the soul of wit", key).in[Text]
+      val compact: Text = Jws("Brevity is the soul of wit", key).in[Text]
 
       val secret = SymmetricKey.generate[HmacCipher[Sha2[256]]]()
       val refusal = capture[Jose.Error](compact.as[Jws].verify(secret))

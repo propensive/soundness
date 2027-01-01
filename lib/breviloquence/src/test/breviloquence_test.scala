@@ -64,8 +64,8 @@ case class Play(hero: Person, year: Int) derives Discernible
 case class OptPerson(name: Text, age: Optional[Int]) derives Discernible
 case class OptionPerson(name: Text, age: Option[Int]) derives Discernible
 case class Renamed
-   (@name[Cbor](t"data_files")  dataFiles:  List[Long],
-    @name[Cbor](t"index_files") indexFiles: List[Long])
+   (@name[Cbor]("data_files")  dataFiles:  List[Long],
+    @name[Cbor]("index_files") indexFiles: List[Long])
 derives Discernible
 
 enum Shape derives Discernible:
@@ -94,18 +94,18 @@ case class CPing(n: Int, pongs: List[CPong]) derives Discernible
 case class CPong(n: Int, pings: List[CPing]) derives Discernible
 
 enum CStatus derives Discernible:
-  @name[Cbor](t"ok") case Active(since: Int)
-  @name(t"gone")     case Removed(at: Int)
+  @name[Cbor]("ok") case Active(since: Int)
+  @name("gone")     case Removed(at: Int)
                      case Pending(at: Int)
 
-given (CStatus is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")
+given (CStatus is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")
 
 private def hex(s: String): Data =
   val clean = s.filter(c => !c.isWhitespace)
   val out = new scala.Array[Byte](clean.length/2)
   var index = 0
   while index < out.length do
-    out(index) = Integer.parseInt(clean.substring(index*2, index*2 + 2), 16).toByte
+    out(index) = Integer.parseInt(Primitive.substring(clean, index*2, index*2 + 2), 16).toByte
     index += 1
   Universal.cast[Data](out)
 
@@ -223,15 +223,15 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
     suite(m"Parsing strings"):
       test(m"Parse empty text string"):
         Cbor.ast(Cbor.Ast.parse(hex("60"))).as[Text]
-      . assert(_ == t"")
+      . assert(_ == "")
 
       test(m"Parse text 'a'"):
         Cbor.ast(Cbor.Ast.parse(hex("6161"))).as[Text]
-      . assert(_ == t"a")
+      . assert(_ == "a")
 
       test(m"Parse text 'IETF'"):
         Cbor.ast(Cbor.Ast.parse(hex("6449455446"))).as[Text]
-      . assert(_ == t"IETF")
+      . assert(_ == "IETF")
 
       test(m"Parse byte string [01 02 03 04]"):
         val bytes = Cbor.ast(Cbor.Ast.parse(hex("4401020304"))).as[Data]
@@ -258,11 +258,11 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"Parse {a: 1}"):
         Cbor.ast(Cbor.Ast.parse(hex("a1616101"))).as[Map[Text, Int]]
-      . assert(_ == Map(t"a" -> 1))
+      . assert(_ == Map("a" -> 1))
 
       test(m"Parse {a: 1, b: 2}"):
         Cbor.ast(Cbor.Ast.parse(hex("a26161016162 02"))).as[Map[Text, Int]]
-      . assert(_ == Map(t"a" -> 1, t"b" -> 2))
+      . assert(_ == Map("a" -> 1, "b" -> 2))
 
     suite(m"Tags"):
       test(m"Tag 1 (epoch time) preserves tag and inner value"):
@@ -297,19 +297,19 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
     suite(m"Diagnostic notation"):
       test(m"Render 42 as '42'"):
         Cbor.Ast.parse(hex("182a")).show
-      . assert(_ == t"42")
+      . assert(_ == "42")
 
       test(m"Render [1, 2, 3]"):
         Cbor.Ast.parse(hex("83010203")).show
-      . assert(_ == t"[1, 2, 3]")
+      . assert(_ == "[1, 2, 3]")
 
       test(m"Render a text string, escaping its quotes"):
         Cbor.Ast.parse(hex("6548616c2221")).show
-      . assert(_ == t"\"Hal\\\"!\"")
+      . assert(_ == "\"Hal\\\"!\"")
 
       test(m"Render byte string as hex"):
         Cbor.Ast.parse(hex("4401020304")).show
-      . assert(_ == t"h'01020304'")
+      . assert(_ == "h'01020304'")
 
     suite(m"Generic derivation"):
       test(m"Encode Point(1, 2)"):
@@ -325,19 +325,19 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == Point(3, 4))
 
       test(m"Round-trip Person(\"Hal\", 16)"):
-        val cbor = Person(t"Hal", 16).in[Cbor]
+        val cbor = Person("Hal", 16).in[Cbor]
         val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(cbor))
         Cbor.ast(Cbor.Ast.parse(bytes)).as[Person]
-      . assert(_ == Person(t"Hal", 16))
+      . assert(_ == Person("Hal", 16))
 
       test(m"Round-trip Wrapper with list"):
-        val original = Wrapper(List(1, 2, 3), t"hello")
+        val original = Wrapper(List(1, 2, 3), "hello")
         val cbor = original.in[Cbor]
         val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(cbor))
         Cbor.ast(Cbor.Ast.parse(bytes)).as[Wrapper] == original
       . assert(identity)
 
-      val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
+      val tree = Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil)))))
 
       test(m"Round-trip a type recursive through a List"):
         val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(tree.in[Cbor]))
@@ -357,17 +357,17 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == Point(3, 4))
 
       test(m"Aggregate split-chunk Chain[Data] to Cbor"):
-        val original = Person(t"Hal", 16)
+        val original = Person("Hal", 16)
         val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(original.in[Cbor]))
         val half = bytes.length/2
         proscenium.Chain(bytes.segment((0).z till (half).z), bytes.segment((half).z till (bytes.length).z)).read[Cbor].as[Person]
-      . assert(_ == Person(t"Hal", 16))
+      . assert(_ == Person("Hal", 16))
 
       test(m"Aggregate single-chunk Chain[Data] to Cbor.Ast"):
-        val original = Wrapper(List(1, 2, 3), t"hi")
+        val original = Wrapper(List(1, 2, 3), "hi")
         val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(original.in[Cbor]))
         Cbor.ast(proscenium.Chain(bytes).read[Cbor.Ast]).as[Wrapper]
-      . assert(_ == Wrapper(List(1, 2, 3), t"hi"))
+      . assert(_ == Wrapper(List(1, 2, 3), "hi"))
 
     // The parser reads chunks as they arrive, so an item split anywhere must
     // read as one that arrived whole, and every error offset is absolute.
@@ -376,8 +376,8 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
         Cbor.Ast.encodable.encoded(Cbor.unseal(value.in[Cbor]))
 
       test(m"a record split one byte per chunk reads as the AST path"):
-        chunked(encoded(Play(Person(t"Lear", 80), 1606)), 1).read[Cbor].as[Play]
-      . assert(_ == Play(Person(t"Lear", 80), 1606))
+        chunked(encoded(Play(Person("Lear", 80), 1606)), 1).read[Cbor].as[Play]
+      . assert(_ == Play(Person("Lear", 80), 1606))
 
       test(m"a 64-bit integer split mid-value reads whole"):
         chunked(hex("1b 00 00 00 01 00 00 00 00"), 3).read[Cbor].as[Long]
@@ -388,12 +388,12 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_.coincides(1.5))
 
       test(m"a long text string split across chunks reads whole"):
-        chunked(hex("79 012c " + "78".repeat(300).nn), 7).read[Cbor].as[Text]
-      . assert(_ == "x".repeat(300).nn.tt)
+        chunked(hex("79 012c " + Primitive.repeat("78", 300)), 7).read[Cbor].as[Text]
+      . assert(_ == Primitive.repeat("x", 300))
 
       test(m"an indefinite-length text string with a chunk head on a boundary reads whole"):
         chunked(hex("7f 63 616263 62 6465 ff"), 2).read[Cbor].as[Text]
-      . assert(_ == t"abcde")
+      . assert(_ == "abcde")
 
       test(m"a byte string split across chunks reads whole"):
         chunked(hex("54 000102030405060708090a0b0c0d0e0f10111213"), 5).read[Cbor].as[Data].to[List]
@@ -450,7 +450,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
         def capacity(substrate: Substrate): Int = 8
         def depth: Int = 2
 
-      val value = Wrapper(List(1, 2, 300, 70000), t"hello, world")
+      val value = Wrapper(List(1, 2, 300, 70000), "hello, world")
       val cbor = value.in[Cbor]
       val whole = Cbor.Ast.encodable.encoded(Cbor.unseal(cbor)).to[List]
 
@@ -489,10 +489,10 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == Cbor.Ast.encodable.encoded(Cbor.unseal(Point(3, 4).in[Cbor])).to[List])
 
       test(m"`read[T in Cbor]` works for nested case classes"):
-        val original = Wrapper(List(1, 2, 3), t"hi")
+        val original = Wrapper(List(1, 2, 3), "hi")
         val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(original.in[Cbor]))
         proscenium.Chain(bytes).read[Wrapper in Cbor]
-      . assert(_ == Wrapper(List(1, 2, 3), t"hi"))
+      . assert(_ == Wrapper(List(1, 2, 3), "hi"))
 
     suite(m"@name field renaming"):
       test(m"Encode renames fields to wire keys"):
@@ -509,7 +509,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == Renamed(List(10L, 20L, 30L), List(99L)))
 
       test(m"No relabelling uses original field names"):
-        val original = Wrapper(List(1, 2, 3), t"x")
+        val original = Wrapper(List(1, 2, 3), "x")
         val cbor = original.in[Cbor]
         val ast = Cbor.unseal(cbor)
         val keys = (0 until ast.entries).map(ast.key(_).string).toSet
@@ -531,19 +531,19 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
     suite(m"HTTP content-type integration"):
       test(m"serialises with the application/cbor media type"):
-        Person(t"Percy", 30).in[Cbor].generic(0)
-      . assert(_ == t"application/cbor")
+        Person("Percy", 30).in[Cbor].generic(0)
+      . assert(_ == "application/cbor")
 
       test(m"request/response body round-trips"):
-        val body = Person(t"Percy", 30).in[Cbor]
+        val body = Person("Percy", 30).in[Cbor]
         body.generic(1).read[Person in Cbor]
-      . assert(_ == Person(t"Percy", 30))
+      . assert(_ == Person("Percy", 30))
 
     suite(m"Optics"):
       import dynamicAccess.dynamicCbor, conversions.encodableToCbor
 
-      val play = Play(Person(t"Lear", 80), 1606).in[Cbor]
-      val list = Wrapper(List(1, 2, 3), t"hi").in[Cbor]
+      val play = Play(Person("Lear", 80), 1606).in[Cbor]
+      val list = Wrapper(List(1, 2, 3), "hi").in[Cbor]
 
       test(m"lens reads a field by name"):
         summon["year" is Lens from Cbor onto Cbor](play).as[Int]
@@ -551,28 +551,28 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"lens sets a top-level field"):
         play.lens(_.year = 1608.in[Cbor]).as[Play]
-      . assert(_ == Play(Person(t"Lear", 80), 1608))
+      . assert(_ == Play(Person("Lear", 80), 1608))
 
       test(m"lens sets a nested field"):
-        play.lens(_.hero.name = t"Kent").as[Play]
-      . assert(_ == Play(Person(t"Kent", 80), 1606))
+        play.lens(_.hero.name = "Kent").as[Play]
+      . assert(_ == Play(Person("Kent", 80), 1606))
 
       test(m"lens.modify transforms a field through a function"):
         val lens = summon["year" is Lens from Cbor onto Cbor]
         lens.modify(play)(cbor => (cbor.as[Int] + 1).in[Cbor]).as[Play]
-      . assert(_ == Play(Person(t"Lear", 80), 1607))
+      . assert(_ == Play(Person("Lear", 80), 1607))
 
       test(m"ordinal optic updates an array element"):
         list.lens(_.values(Sec) = 9).as[Wrapper]
-      . assert(_ == Wrapper(List(1, 9, 3), t"hi"))
+      . assert(_ == Wrapper(List(1, 9, 3), "hi"))
 
       test(m"each optic updates every array element"):
         list.lens(_.values(Each) = 0).as[Wrapper]
-      . assert(_ == Wrapper(List(0, 0, 0), t"hi"))
+      . assert(_ == Wrapper(List(0, 0, 0), "hi"))
 
       test(m"filter optic updates only matching elements"):
         list.lens(_.values(Filter[Cbor](_.as[Int] > 1)) = 0).as[Wrapper]
-      . assert(_ == Wrapper(List(1, 0, 0), t"hi"))
+      . assert(_ == Wrapper(List(1, 0, 0), "hi"))
 
       test(m"setting an absent field inserts it"):
         list.lens(_.extra = 7).selectDynamic("extra").as[Int]
@@ -611,31 +611,31 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       import dynamicAccess.dynamicCbor
 
       test(m"selectDynamic reads a map field by name"):
-        Person(t"Hal", 16).in[Cbor].selectDynamic("name").as[Text]
-      . assert(_ == t"Hal")
+        Person("Hal", 16).in[Cbor].selectDynamic("name").as[Text]
+      . assert(_ == "Hal")
 
       test(m"applyDynamic indexes into an array-valued field"):
-        Wrapper(List(10, 20, 30), t"hi").in[Cbor].applyDynamic("values")(1).as[Int]
+        Wrapper(List(10, 20, 30), "hi").in[Cbor].applyDynamic("values")(1).as[Int]
       . assert(_ == 20)
 
       test(m"updateDynamic replaces a field's value"):
-        Person(t"Hal", 16).in[Cbor].updateDynamic("age")(17).as[Person]
-      . assert(_ == Person(t"Hal", 17))
+        Person("Hal", 16).in[Cbor].updateDynamic("age")(17).as[Person]
+      . assert(_ == Person("Hal", 17))
 
       test(m"updateDynamic with Unset deletes a field"):
-        Person(t"Hal", 16).in[Cbor].updateDynamic("age")(Unset).as[OptPerson]
-      . assert(_ == OptPerson(t"Hal", Unset))
+        Person("Hal", 16).in[Cbor].updateDynamic("age")(Unset).as[OptPerson]
+      . assert(_ == OptPerson("Hal", Unset))
 
     suite(m"Optional fields"):
       test(m"an Optional field round-trips when present"):
-        val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(OptPerson(t"Hal", 16).in[Cbor]))
+        val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(OptPerson("Hal", 16).in[Cbor]))
         Cbor.ast(Cbor.Ast.parse(bytes)).as[OptPerson]
-      . assert(_ == OptPerson(t"Hal", 16))
+      . assert(_ == OptPerson("Hal", 16))
 
       test(m"an Optional field round-trips when unset"):
-        val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(OptPerson(t"Nym", Unset).in[Cbor]))
+        val bytes = Cbor.Ast.encodable.encoded(Cbor.unseal(OptPerson("Nym", Unset).in[Cbor]))
         Cbor.ast(Cbor.Ast.parse(bytes)).as[OptPerson]
-      . assert(_ == OptPerson(t"Nym", Unset))
+      . assert(_ == OptPerson("Nym", Unset))
 
     suite(m"Optionality policies"):
       // {"name": "Nym", "age": null}
@@ -647,11 +647,11 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"a null Optional field reads as Unset by default"):
         Cbor.ast(Cbor.Ast.parse(nullAge)).as[OptPerson]
-      . assert(_ == OptPerson(t"Nym", Unset))
+      . assert(_ == OptPerson("Nym", Unset))
 
       test(m"a null Option field reads as None by default"):
         Cbor.ast(Cbor.Ast.parse(nullAge)).as[OptionPerson]
-      . assert(_ == OptionPerson(t"Nym", None))
+      . assert(_ == OptionPerson("Nym", None))
 
       test(m"a wrong-typed Optional field raises NotType by default"):
         capture[Cbor.Error](Cbor.ast(Cbor.Ast.parse(textAge)).as[OptPerson]).reason
@@ -670,12 +670,12 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       test(m"lenient faults read a wrong-typed Optional field as Unset"):
         import optionalityOptions.lenientCborFaults
         Cbor.ast(Cbor.Ast.parse(textAge)).as[OptPerson]
-      . assert(_ == OptPerson(t"Nym", Unset))
+      . assert(_ == OptPerson("Nym", Unset))
 
       test(m"lenient faults read a wrong-typed Option field as None"):
         import optionalityOptions.lenientCborFaults
         Cbor.ast(Cbor.Ast.parse(textAge)).as[OptionPerson]
-      . assert(_ == OptionPerson(t"Nym", None))
+      . assert(_ == OptionPerson("Nym", None))
 
     suite(m"Direct parsing (Inlinable)"):
       given (Point is Cbor.Parsable) = Inlinable.parsable[Point]
@@ -702,16 +702,16 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == Census(1, 2, 3, 4, 5, 6, 7, 8))
 
       test(m"text and numeric scalars agree with the AST path"):
-        encoded(Mixed(2.5, true, t"hello")).read[Mixed in Cbor]
-      . assert(_ == Mixed(2.5, true, t"hello"))
+        encoded(Mixed(2.5, true, "hello")).read[Mixed in Cbor]
+      . assert(_ == Mixed(2.5, true, "hello"))
 
       test(m"a nested product inlines through its own generated parser"):
-        encoded(Play(Person(t"Lear", 80), 1606)).read[Play in Cbor]
-      . assert(_ == Play(Person(t"Lear", 80), 1606))
+        encoded(Play(Person("Lear", 80), 1606)).read[Play in Cbor]
+      . assert(_ == Play(Person("Lear", 80), 1606))
 
       test(m"a collection field loops over a definite-length array"):
-        encoded(Wrapper(List(1, 2, 3), t"hi")).read[Wrapper in Cbor]
-      . assert(_ == Wrapper(List(1, 2, 3), t"hi"))
+        encoded(Wrapper(List(1, 2, 3), "hi")).read[Wrapper in Cbor]
+      . assert(_ == Wrapper(List(1, 2, 3), "hi"))
 
       test(m"a byte-string field reads in place"):
         encoded(Blob(hex("01020304"))).read[Blob in Cbor].data.to[List]
@@ -755,15 +755,15 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"an Optional field bridges to Unset when absent"):
         hex("a1 646e616d65 634e796d").read[OptPerson in Cbor]
-      . assert(_ == OptPerson(t"Nym", Unset))
+      . assert(_ == OptPerson("Nym", Unset))
 
       test(m"an Optional field bridges to Unset from a wire undefined"):
         hex("a2 646e616d65 634e796d 63616765 f7").read[OptPerson in Cbor]
-      . assert(_ == OptPerson(t"Nym", Unset))
+      . assert(_ == OptPerson("Nym", Unset))
 
       test(m"an Optional field reads its value when present"):
-        encoded(OptPerson(t"Hal", 16)).read[OptPerson in Cbor]
-      . assert(_ == OptPerson(t"Hal", 16))
+        encoded(OptPerson("Hal", 16)).read[OptPerson in Cbor]
+      . assert(_ == OptPerson("Hal", 16))
 
       test(m"a non-map item reads as an empty record"):
         capture[Cbor.Error](hex("07").read[Point in Cbor]).reason
@@ -778,12 +778,12 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == 7L)
 
       test(m"a record split one byte per chunk reads directly"):
-        chunked(encoded(Play(Person(t"Lear", 80), 1606)), 1).read[Play in Cbor]
-      . assert(_ == Play(Person(t"Lear", 80), 1606))
+        chunked(encoded(Play(Person("Lear", 80), 1606)), 1).read[Play in Cbor]
+      . assert(_ == Play(Person("Lear", 80), 1606))
 
       test(m"a packed key split across chunks reads directly"):
-        chunked(encoded(Person(t"Hal", 16)), 2).read[Person in Cbor]
-      . assert(_ == Person(t"Hal", 16))
+        chunked(encoded(Person("Hal", 16)), 2).read[Person in Cbor]
+      . assert(_ == Person("Hal", 16))
 
       test(m"a key too long to pack split across chunks reads directly"):
         chunked(encoded(Wide(1, 2)), 3).read[Wide in Cbor]
@@ -804,15 +804,15 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == 6L)
 
       test(m"the aggregable trigger routes a stream through the direct parser"):
-        val bytes = encoded(Person(t"Hal", 16))
+        val bytes = encoded(Person("Hal", 16))
         proscenium.Chain(bytes).read[Person in Cbor]
-      . assert(_ == Person(t"Hal", 16))
+      . assert(_ == Person("Hal", 16))
 
       test(m"a recursive type degrades its recursive field to the seam"):
         given (Tree is Cbor.Parsable) = Inlinable.parsable[Tree]
-        val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
+        val tree = Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil)))))
         encoded(tree).read[Tree in Cbor]
-      . assert(_ == Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil))))))
+      . assert(_ == Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil))))))
 
     suite(m"Validation accrual"):
       case class CIssues(items: List[(Text, Cbor.Error)] = Nil)(using Diagnostics)
@@ -824,19 +824,19 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
         (inline decode: Cbor => result raises Cbor.Error tracks Pointer)
       :   CIssues =
         Validate[CIssues, [r] =>> r raises Cbor.Error, Pointer]
-          (CIssues(), { case error: Cbor.Error => accrual + (prior.let(_.text).or(t"?"), error) })
+          (CIssues(), { case error: Cbor.Error => accrual + (prior.let(_.text).or("?"), error) })
         . protect(decode(cbor))
 
       test(m"Two mistyped fields both accrue, with their pointers"):
-        collectCbor(BadPerson(1, t"x").in[Cbor])(_.as[Person]).items.map(_(0).s).to[Set]
+        collectCbor(BadPerson(1, "x").in[Cbor])(_.as[Person]).items.map(_(0)).to[Set]
       . assert(_ == Set("name", "age"))
 
       test(m"Two missing fields both accrue"):
-        collectCbor(Point(1, 2).in[Cbor])(_.as[Person]).items.map(_(0).s).to[Set]
+        collectCbor(Point(1, 2).in[Cbor])(_.as[Person]).items.map(_(0)).to[Set]
       . assert(_ == Set("name", "age"))
 
       test(m"A fully-valid record accrues nothing"):
-        collectCbor(Person(t"Hal", 16).in[Cbor])(_.as[Person]).items.size
+        collectCbor(Person("Hal", 16).in[Cbor])(_.as[Person]).items.size
       . assert(_ == 0)
 
       test(m"Constructor does not run when any field failed"):
@@ -847,7 +847,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == (2, 0))
 
       test(m"Constructor runs exactly once when all fields are clean"):
-        val cbor = BChecked(t"Hal", 16).in[Cbor]
+        val cbor = BChecked("Hal", 16).in[Cbor]
         BProbe.constructions = 0
         collectCbor(cbor)(_.as[BChecked])
         BProbe.constructions
@@ -860,14 +860,14 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       def derivedBytes[value: Encodable in Cbor](value: value): List[Int] =
         bytes(Cbor.Ast.encodable.encoded(Cbor.unseal(value.in[Cbor])))
 
-      val play = Play(Person(t"Lear", 80), 1606)
-      val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
+      val play = Play(Person("Lear", 80), 1606)
+      val tree = Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil)))))
       val ping = CPing(1, List(CPong(2, List(CPing(3, Nil))), CPong(4, Nil)))
-      val present = OptPerson(t"Hal", 16)
-      val absent = OptPerson(t"Nym", Unset)
-      val option = OptionPerson(t"Cy", None)
-      val mixed = Mixed(2.5, true, t"héllo 😀")
-      val wrapper = Wrapper(List(1, -1, 300, 70000), t"w")
+      val present = OptPerson("Hal", 16)
+      val absent = OptPerson("Nym", Unset)
+      val option = OptionPerson("Cy", None)
+      val mixed = Mixed(2.5, true, "héllo 😀")
+      val wrapper = Wrapper(List(1, -1, 300, 70000), "w")
 
       test(m"`codecs.direct` writes each record as the derivation does"):
         import codecs.direct
@@ -895,7 +895,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
           _ => panic(m"a generated printer encoded a nested record through its Encodable")
 
         bytes(play.in[Data over Cbor])
-      . assert(_ == derivedBytes(Play(Person(t"Lear", 80), 1606)))
+      . assert(_ == derivedBytes(Play(Person("Lear", 80), 1606)))
 
       test(m"`codecs.direct` reads a record with no instance of its own directly"):
         import codecs.direct
@@ -925,9 +925,9 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       test(m"`codecs.derived` decodes even where a direct parser is in scope"):
         import codecs.derived
         given (Play is Cbor.Parsable) = Inlinable.parsable[Play]
-        given (Play is Decodable in Cbor) = _ => Play(Person(t"derived", 0), 0)
+        given (Play is Decodable in Cbor) = _ => Play(Person("derived", 0), 0)
         Cbor.Ast.encodable.encoded(Cbor.unseal(play.in[Cbor])).read[Play in Cbor]
-      . assert(_ == Play(Person(t"derived", 0), 0))
+      . assert(_ == Play(Person("derived", 0), 0))
 
       test(m"`codecs.strict` writes and reads a record directly"):
         import codecs.strict
@@ -939,8 +939,8 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == play)
 
       test(m"`derives Cbor.Direct` writes and reads without an import"):
-        CDeclared(5, t"five").in[Data over Cbor].read[CDeclared in Cbor]
-      . assert(_ == CDeclared(5, t"five"))
+        CDeclared(5, "five").in[Data over Cbor].read[CDeclared in Cbor]
+      . assert(_ == CDeclared(5, "five"))
 
       test(m"a printed record is written in blocks as it is printed"):
         given Buffering:

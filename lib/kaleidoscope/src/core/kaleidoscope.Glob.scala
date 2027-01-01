@@ -47,14 +47,17 @@ object Glob:
 
   def parse(text: Text): Glob =
     def range(text: String): Glob.Token =
-      val inverse = text.startsWith("!")
-      val text2 = if inverse then text.drop(1) else text
+      val inverse = Primitive.startsWith(text, "!")
+      val text2 = if inverse then text.stdlib.drop(1) else text
 
-      if text2.length == 3 && text2(1) == '-' then Glob.Token.Range(text2(0), text2(2), inverse)
+      if Primitive.length(text2) == 3 && Primitive.charAt(text2, 1) == '-'
+      then Glob.Token.Range(Primitive.charAt(text2, 0), Primitive.charAt(text2, 2), inverse)
       else Glob.Token.Specific(text2, inverse)
 
     def recur(index: Int, tokens: List[Glob.Token]): Glob =
-      if index >= text.s.length then Glob(tokens.reverse*) else text.s(index) match
+      if index >= Primitive.length(text)
+      then Glob(tokens.reverse*)
+      else Primitive.charAt(text, index) match
         case '*' =>
           tokens match
             case Star :: tail => recur(index + 1, Globstar :: (tail: List[Glob.Token]))
@@ -64,8 +67,8 @@ object Glob:
           recur(index + 1, OneChar :: tokens)
 
         case '[' =>
-          val end = text.s.indexOf(']', index + 1)
-          recur(end + 1, range(text.s.substring(index + 1, end).nn) :: tokens)
+          val end = Primitive.indexOf(text, ']', index + 1)
+          recur(end + 1, range(Primitive.substring(text, index + 1, end)) :: tokens)
 
         case char =>
           recur(index + 1, Exact(char) :: tokens)
@@ -74,7 +77,7 @@ object Glob:
 
   // GlobToken → Glob.Token
   object Token:
-    private val needsEscaping: Set[Char] = ("\\.[]{}()<>*+-=!?^$|".iterator).to(Set)
+    private val needsEscaping: Set[Char] = "\\.[]{}()<>*+-=!?^$|".iterator.to[Set]
 
   enum Token derives Discernible:
     case Star, Globstar, OneChar
@@ -99,7 +102,7 @@ object Glob:
         s"[${if inverse then "^" else ""}${Exact(start).regex}-${Exact(end).regex}]"
 
       case Specific(chars, inverse) =>
-        chars.flatMap(Exact(_).regex).mkString(s"[${if inverse then "^" else ""}", "", "]")
+        chars.flatMap(Exact(_).regex).stdlib.mkString(s"[${if inverse then "^" else ""}", "", "]")
 
 case class Glob(tokens: Glob.Token*) derives Discernible:
   lazy val regex: Text = Text(tokens.map(_.regex).mkString)

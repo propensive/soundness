@@ -28,7 +28,7 @@ frame
       import filesystemBackends.javaBaseFilesystem, systems.javaBaseSystem
       import charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      def script(path: Path on Local): Text = safely(path.read[Text]).or(t"")
+      def script(path: Path on Local): Text = safely(path.read[Text]).or("")
 ##
 ```
 

@@ -63,7 +63,7 @@ object TimingMain uses Benchmarks:
 
   def main(args: scala.Array[String]): Unit =
     val iterations =
-      if args.length > 0 then args(0).toInt else 1_000_000
+      if args.length > 0 then Integer.parseInt(args(0)) else 1_000_000
 
     println(t"Timing $iterations iterations per benchmark.")
     println()

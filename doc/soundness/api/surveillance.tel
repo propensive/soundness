@@ -150,7 +150,7 @@ entry .Watch   a registration of watched paths, its events, and the `open[Watch]
         import soundness.*
         import surveillance.{NewFile, NewDirectory, Modify, Delete}
 
-        val event: Watch.Event = Watch.Event.NewFile(t"/x", t"a.txt")
+        val event: Watch.Event = Watch.Event.NewFile("/x", "a.txt")
 
         event match
           case NewFile(dir, file)          => t"created $file in $dir"
@@ -188,7 +188,7 @@ entry .Watch   a registration of watched paths, its events, and the `open[Watch]
         import soundness.*
         import surveillance.{NewFile, Modify}
 
-        val batch = Watch.Batch(List(NewFile(t"/x", t"a"), Modify(t"/x", t"a"), NewFile(t"/x", t"b")))
+        val batch = Watch.Batch(List(NewFile("/x", "a"), Modify("/x", "a"), NewFile("/x", "b")))
         batch.paths[Path on Local]   // List(/x/a, /x/b)
         ```
     entry #events   the batch's events, oldest first

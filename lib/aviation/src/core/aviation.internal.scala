@@ -173,12 +173,12 @@ object internal:
     // A fixed offset needs nothing more than its name. A zone is looked for in the release of
     // the database this compiler has, and the code which constructs it goes into the program,
     // so that it needs no database where it runs, and reads nothing.
-    if Timezone.offset(name).present then '{Timezone.unsafeFrom(${Term(name)}.tt)(using Unsafe)}
+    if Timezone.offset(name).present then '{Timezone.unsafeFrom(${Term(name)})(using Unsafe)}
     else
-      val zone: Tzdb.Zone = release.zone(name.tt).or:
-        halt(m"${name.tt} is not a valid timezone identifier")
+      val zone: Tzdb.Zone = release.zone(name).or:
+        halt(m"${name} is not a valid timezone identifier")
 
-      '{Timezone.unsafeEmbedded(${Term(name)}.tt)(${constructed(zone)})(using Unsafe)}
+      '{Timezone.unsafeEmbedded(${Term(name)})(${constructed(zone)})(using Unsafe)}
 
   // The code which constructs a zone. Each rule set is constructed once, and bound to a name
   // which every era that follows it refers to.
@@ -207,7 +207,7 @@ object internal:
               Tzdb.Reckoning.fromOrdinal(${Term(rule.reckoning.ordinal)}),
               ${Term(rule.save)},
               ${Term(rule.daylight)},
-              ${Term(rule.letters.s)}.tt )
+              ${Term(rule.letters)} )
         }
 
     def until(until: Optional[Tzdb.Until]): Term of Optional[Tzdb.Until] =
@@ -232,7 +232,7 @@ object internal:
       ' {
           Tzdb.Era
             ( ${Term(era.offset)},
-              ${Term(era.format.s)}.tt,
+              ${Term(era.format)},
               ${followed(Tzdb.signature(era.rules), bound)},
               ${Term(era.save)},
               ${Term(era.daylight)},
@@ -251,7 +251,7 @@ object internal:
 
         case _ =>
           val eras: Term of List[Tzdb.Era] = Term.list[Tzdb.Era](zone.eras.map(era(_, bound)))
-          '{Tzdb.Zone(${Term(zone.name.s)}.tt, $eras)}
+          '{Tzdb.Zone(${Term(zone.name)}, $eras)}
 
     recur(Tzdb.sets(zone), Nil)
 
@@ -261,8 +261,8 @@ object internal:
   // of a Scala.js program runs aviation as it was compiled for Scala.js, where `bundled` has
   // nothing, though the compiler it runs in has the files all the same.
   private def resource(name: Text): Optional[Text] =
-    Optional(runtimeClass(this).getResourceAsStream("/aviation/tzdb/"+name.s)).let: stream =>
-      try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString.tt
+    Optional(runtimeClass(this).getResourceAsStream("/aviation/tzdb/"+name)).let: stream =>
+      try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString
       finally stream.close()
 
   private lazy val release: Tzdb.Database = Tzdb.Database.load(resource(_))
@@ -272,9 +272,9 @@ object internal:
       halt(m"the Time Zone Database is not among this compiler's resources")
 
     val pieces: List[Term of Text] =
-      Tzdb.Database.condensed(resource(_), 40000).map[Term of Text]: piece => '{${Term(piece.s)}.tt}
+      Tzdb.Database.condensed(resource(_), 40000).map[Term of Text]: piece => Term(piece)
 
-    '{Tzdb.Database.unsafeRead(${Term(version.s)}.tt, ${Term.list[Text](pieces)})(using Unsafe)}
+    '{Tzdb.Database.unsafeRead(${Term(version)}, ${Term.list[Text](pieces)})(using Unsafe)}
 
   // A timestamp literal classified by its precision. The `ts"…"` macro maps each case to a
   // distinct result type: a bare year to `Year`, a year-month to `Monthstamp`, a date to
@@ -296,13 +296,13 @@ object internal:
   // `THH:MM` with optional `:SS` and fractional seconds, and an optional `Z`/offset zone.
   private lazy val IsoPattern =
     ("""(\d{4})(?:-(\d{2})(?:-(\d{2})(?:[T ](\d{2}):(\d{2})""" +
-      """(?::(\d{2})(?:[.,](\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2}|[+-]\d{2})?)?)?)?""").r
+      """(?::(\d{2})(?:[.,](\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2}|[+-]\d{2})?)?)?)?""").stdlib.r
 
   // RFC 1123, e.g. `Tue, 17 Jun 2024 14:30:45 GMT`.
   private lazy val RfcPattern =
     ("""(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\d{2}) """ +
       """(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) """ +
-      """(\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT""").r
+      """(\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT""").stdlib.r
 
   // Validate a date against the given calendar (rejecting e.g. month 13 or 31 February) and return
   // its Julian day number, which the macro emits directly via `Date.julianDay`.
@@ -334,10 +334,10 @@ object internal:
   private def normalizeZone(zone: String): Either[Message, String] =
     val normalized =
       if zone == "Z" then "Z" else
-        val sign = zone.charAt(0)
-        val rest = zone.drop(1).filter(_ != ':')
-        val hours = rest.take(2)
-        val minutes = if rest.length > 2 then rest.substring(2) else "00"
+        val sign = Primitive.charAt(zone, 0)
+        val rest = zone.stdlib.drop(1).filter(_ != ':')
+        val hours = rest.stdlib.take(2)
+        val minutes = if rest.length > 2 then Primitive.substring(rest, 2) else "00"
         s"$sign$hours:$minutes"
 
     if Timezone.offset(normalized).present then Right(normalized)
@@ -373,39 +373,58 @@ object internal:
 
   private def parseIso(text: String): Either[Message, TsParsed] = text match
     case IsoPattern(year, null, _, _, _, _, _, _) =>
-      Right(TsParsed.YearOnly(year.nn.toInt))
+      Right(TsParsed.YearOnly(Integer.parseInt(year.nn)))
 
     case IsoPattern(year, month, null, _, _, _, _, _) =>
-      val monthValue = month.nn.toInt
+      val monthValue = Integer.parseInt(month.nn)
 
       if monthValue < 1 || monthValue > 12 then Left(m"$monthValue is not a valid month number")
-      else Right(TsParsed.MonthOnly(year.nn.toInt, monthValue))
+      else Right(TsParsed.MonthOnly(Integer.parseInt(year.nn), monthValue))
 
     case IsoPattern(year, month, day, null, _, _, _, _) =>
-      jdnOf(calendars.gregorianCalendar, year.nn.toInt, month.nn.toInt, day.nn.toInt)
+      jdnOf
+        ( calendars.gregorianCalendar,
+          Integer.parseInt(year.nn),
+          Integer.parseInt(month.nn),
+          Integer.parseInt(day.nn) )
       . map(TsParsed.DateOnly(_))
 
     case IsoPattern(year, month, day, hour, minute, second, frac, zone) =>
-      val secondValue = if second == null then 0 else second.nn.toInt
-      val nanos = if frac == null then 0 else (frac.nn + "000000000").take(9).toInt
+      val secondValue = if second == null then 0 else Integer.parseInt(second.nn)
 
-      val parsed = jdnOf(calendars.gregorianCalendar, year.nn.toInt, month.nn.toInt, day.nn.toInt)
+      val nanos =
+        if frac == null then 0 else Integer.parseInt((frac.nn + "000000000").stdlib.take(9))
 
-      parsed.flatMap: jdn => isoTime(jdn, hour.nn.toInt, minute.nn.toInt, secondValue, nanos, zone)
+      val parsed =
+        jdnOf
+          ( calendars.gregorianCalendar,
+            Integer.parseInt(year.nn),
+            Integer.parseInt(month.nn),
+            Integer.parseInt(day.nn) )
+
+      parsed.flatMap: jdn =>
+        val hours = Integer.parseInt(hour.nn)
+        val minutes = Integer.parseInt(minute.nn)
+        isoTime(jdn, hours, minutes, secondValue, nanos, zone)
 
     case _ =>
       Left(m"$text is not a valid ISO 8601 timestamp")
 
   private def parseRfc(text: String): Either[Message, TsParsed] = text match
     case RfcPattern(_, day, month, year, hour, minute, second) =>
-      val hourValue = hour.nn.toInt
-      val minuteValue = minute.nn.toInt
-      val secondValue = second.nn.toInt
+      val hourValue = Integer.parseInt(hour.nn)
+      val minuteValue = Integer.parseInt(minute.nn)
+      val secondValue = Integer.parseInt(second.nn)
       val monthName = month.nn
       // As with `indexOf`, an unrecognised name yields `0`, which `jdnOf` rejects.
       val monthValue = monthNames.where(_ == monthName).let(_.n1).or(0)
 
-      val parsed = jdnOf(calendars.gregorianCalendar, year.nn.toInt, monthValue, day.nn.toInt)
+      val parsed =
+        jdnOf
+          ( calendars.gregorianCalendar,
+            Integer.parseInt(year.nn),
+            monthValue,
+            Integer.parseInt(day.nn) )
 
       parsed.flatMap: jdn =>
         checkTime(hourValue, minuteValue, secondValue).map: _ =>
@@ -415,9 +434,9 @@ object internal:
       Left(m"$text is not a valid RFC 1123 timestamp")
 
   private def parseTimestamp(text: String): Either[Message, TsParsed] =
-    if text.isEmpty then Left(m"a timestamp literal cannot be empty")
-    else if text.head.isDigit then parseIso(text)
-    else if text.head.isLetter then parseRfc(text)
+    if Primitive.isEmpty(text) then Left(m"a timestamp literal cannot be empty")
+    else if Primitive.charAt(text, 0).isDigit then parseIso(text)
+    else if Primitive.charAt(text, 0).isLetter then parseRfc(text)
     else Left(m"a timestamp must begin with a digit or a weekday name")
 
   // ISO-8601 duration. `M` is months before the `T`, minutes after it. The whole string must match,
@@ -429,30 +448,31 @@ object internal:
   def parseDuration(text: String): Either[Message, (Int, Int, Int, Int, Int, Int, Double)] =
     // Where the digits which begin at `from` end.
     def digits(from: Int): Int =
-      val end = text.indexWhere(char => char < '0' || char > '9', from)
+      val end = text.stdlib.indexWhere(char => char < '0' || char > '9', from)
       if end < 0 then text.length else end
 
     // The number at `from`, if it is one of the given unit, and where what follows it begins.
     def component(from: Int, unit: String): (Optional[String], Int) =
       val end = digits(from)
-      if end == from || !text.startsWith(unit, end) then (Unset, from)
-      else (text.substring(from, end).nn, end + 1)
+      if end == from || !Primitive.startsWith(text, unit, end) then (Unset, from)
+      else (Primitive.substring(text, from, end), end + 1)
 
     // Seconds alone may have a fraction, which has at least a digit.
     def seconds(from: Int): (Optional[String], Int) =
       val whole = digits(from)
-      val end = if text.startsWith(".", whole) then digits(whole + 1) else whole
+      val end = if Primitive.startsWith(text, ".", whole) then digits(whole + 1) else whole
 
-      if whole == from || end == whole + 1 || !text.startsWith("S", end) then (Unset, from)
-      else (text.substring(from, end).nn, end + 1)
+      if whole == from || end == whole + 1 || !Primitive.startsWith(text, "S", end)
+      then (Unset, from)
+      else (Primitive.substring(text, from, end), end + 1)
 
-    def int(digits: Optional[String]): Int = digits.lay(0)(_.toInt)
+    def int(digits: Optional[String]): Int = digits.lay(0)(Integer.parseInt(_))
 
     val (years, monthsFrom) = component(1, "Y")
     val (months, weeksFrom) = component(monthsFrom, "M")
     val (weeks, daysFrom) = component(weeksFrom, "W")
     val (days, dateEnd) = component(daysFrom, "D")
-    val timed = text.startsWith("T", dateEnd)
+    val timed = Primitive.startsWith(text, "T", dateEnd)
     val (hours, minutesFrom) = if timed then component(dateEnd + 1, "H") else (Unset, dateEnd)
     val (minutes, secondsFrom) = if timed then component(minutesFrom, "M") else (Unset, dateEnd)
     val (secs, end) = if timed then seconds(secondsFrom) else (Unset, dateEnd)
@@ -461,22 +481,22 @@ object internal:
       years.absent && months.absent && weeks.absent && days.absent && hours.absent &&
         minutes.absent && secs.absent
 
-    if !text.startsWith("P") || end != text.length || vacant
+    if !Primitive.startsWith(text, "P") || end != text.length || vacant
     then Left(m"$text is not a valid ISO 8601 duration")
     else
       Right
         ( ( int(years), int(months), int(weeks), int(days), int(hours), int(minutes),
-            secs.lay(0.0)(_.toDouble) ) )
+            secs.lay(0.0)(java.lang.Double.parseDouble(_)) ) )
 
   // English ordinal ("1st", "2nd", "3rd", "4th", …), used by the English `Vernacular`.
   def englishOrdinal(n: Int): Text =
     val suffix =
-      if (n%100)/10 == 1 then t"th"
+      if (n%100)/10 == 1 then "th"
       else n%10 match
-        case 1 => t"st"
-        case 2 => t"nd"
-        case 3 => t"rd"
-        case _ => t"th"
+        case 1 => "st"
+        case 2 => "nd"
+        case 3 => "rd"
+        case _ => "th"
 
     t"$n$suffix"
 
@@ -511,12 +531,12 @@ object internal:
             if second == 60 then
               '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
                   Base60(${Term(minute)}), Base60(59), ${Term(nanos)}))
-                  .in(Timezone.unsafeFrom(${Term(zone)}.tt)(using Unsafe))
+                  .in(Timezone.unsafeFrom(${Term(zone)})(using Unsafe))
                   .copy(leap = Leap.Inserted)}
             else
               '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
                   Base60(${Term(minute)}), Base60(${Term(second)}), ${Term(nanos)}))
-                  .in(Timezone.unsafeFrom(${Term(zone)}.tt)(using Unsafe))}
+                  .in(Timezone.unsafeFrom(${Term(zone)})(using Unsafe))}
 
         result
 
@@ -555,15 +575,16 @@ object internal:
       Interpolation.sourcePosition
         ( parts, Interpolation.decodeOrigins[origins], 1, offset, length.max(1) )
 
-    literal.tt.cut(t"/").map(_.s) match
+    literal.cut("/") match
       case List(repeats, start, period) =>
         val startOffset = repeats.length + 1
         val periodOffset = startOffset + start.length + 1
 
         val repetitions: Option[Int] =
           if repeats == "R" then None
-          else if repeats.startsWith("R") && repeats.length > 1 && repeats.drop(1).forall(_.isDigit)
-          then Some(repeats.drop(1).toInt)
+          else if Primitive.startsWith(repeats, "R") && repeats.length > 1 &&
+            repeats.skip(1).stdlib.forall(_.isDigit)
+          then Some(Integer.parseInt(repeats.stdlib.drop(1)))
           else
             halt
               ( m"$repeats is not a valid repetition count (expected `R` or `Rn`)",
@@ -608,13 +629,13 @@ object internal:
               build[Moment]:
                 '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
                     Base60(${Term(minute)}), Base60(59), ${Term(nanos)}))
-                    .in(Timezone.unsafeFrom(${Term(zone)}.tt)(using Unsafe))
+                    .in(Timezone.unsafeFrom(${Term(zone)})(using Unsafe))
                     .copy(leap = Leap.Inserted)}
             else
               build[Moment]:
                 '{Timestamp(Date.julianDay(${Term(jdn)}), Clockface(Base24(${Term(hour)}),
                     Base60(${Term(minute)}), Base60(${Term(second)}), ${Term(nanos)}))
-                    .in(Timezone.unsafeFrom(${Term(zone)}.tt)(using Unsafe))}
+                    .in(Timezone.unsafeFrom(${Term(zone)})(using Unsafe))}
 
           case Right(_) =>
             halt
@@ -657,7 +678,7 @@ object internal:
     object Cast:
       def unapply(term: Term): Option[Term] = term match
         case Term.TypeApply(Term.Select(body, name), _*)
-        if name == "asInstanceOf".tt || name == "$asInstanceOf$".tt =>
+        if name == "asInstanceOf" || name == "$asInstanceOf$" =>
           Some(body)
 
         case _ =>
@@ -678,13 +699,13 @@ object internal:
 
     // An `Int` constant, also peering through opaque wrappers like `Year(_)`/`Day(_)`.
     def constInt(term: Term): Optional[Int] = strip(term) match
-      case Term.Literal(value: Int)                                      => value
-      case Term.Apply(function, argument) if named(function, "apply".tt) => constInt(argument)
-      case _                                                             => Unset
+      case Term.Literal(value: Int)                                   => value
+      case Term.Apply(function, argument) if named(function, "apply") => constInt(argument)
+      case _                                                          => Unset
 
     // The zero-based ordinal of a `Month` enum-case reference (e.g. `Mar`).
     def monthOrdinal(term: Term): Optional[Int] =
-      strip(term).symbol.let(_.name.s).let: name => monthNames.where(_ == name).let(_.n0)
+      strip(term).symbol.let(_.name).let: name => monthNames.where(_ == name).let(_.n0)
 
     // The calendar contextually in scope, if any. Used at runtime for the deferred check, and at
     // compile time when we recognise it as one whose validation we can run here.
@@ -709,7 +730,7 @@ object internal:
     // right-hand side, which is available for a definition in the current compilation unit.
     // Anything else is `Unset`, and the expansion halts.
     def recognise(term: Term): Optional[RomanCalendar] = strip(term).symbol.let: symbol =>
-      if symbol.fullName.s.contains(".calendars.") then symbol.name.s match
+      if symbol.fullName.contains(".calendars.") then symbol.name match
         case "gregorianCalendar" => calendars.gregorianCalendar
         case "julianCalendar"    => calendars.julianCalendar
         case "papalCutover"      => calendars.papalCutover
@@ -729,7 +750,7 @@ object internal:
     // `Optional` combinators around quotes crashes the compiler in `pickleQuotes`.
     strip(left2) match
       case Term.Apply(function, yearArg, monthArg)
-      if named(function, "apply".tt, "<init>".tt) =>
+      if named(function, "apply", "<init>") =>
         (constInt(yearArg), monthOrdinal(monthArg), constInt(right2)) match
           case (year: Int, month: Int, day: Int) =>
             staticCalendar match
@@ -761,7 +782,7 @@ object internal:
 
         val Base24(hours: Base24) = (hour + (if pm^(hour == 12) then 12 else 0))%24: @unchecked
 
-        Position.expansion.source.or(t"") match
+        Position.expansion.source.or("") match
           case r"[0-9][0-9]?\.[0-9][0-9][^0-9]*" =>
 
           case other =>

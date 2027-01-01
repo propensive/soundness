@@ -1,0 +1,47 @@
+jiku 2 release
+
+@ 0 1 0 144efdc0424766891a05274f1b987c82
++     PortError(80).message.text   // "the port 80 is not available"
+
+@ 0 1 0 16b6f5bddc917a791598712c48679a21
++           PortError(80).errorCode    // "↯/s.900.1"
+
+@ 0 1 0 1953fc3e63191b981e019cb162594b10
++           PortError(80, PortError.Reason.Privileged).errorCode   // "↯/s.900.1.2"
+
+@ 0 1 0 1eccf6e29bf99c3a057fd856cc64c0fa
++           // "the port 80 is not available because it is below 1024 and needs privilege"
+
+@ 0 1 0 0aa90aad8bcdce76139490af670e2891
++       error.message.text      // "the port 80 is not available"
+
+@ 0 3 0 0c55aab617fbe3bf0f1c4f6017593183
++       code.text           // "↯/s.118.1/t.1.7"
++       code.cause.nn.text  // "↯/t.1.7"
++       Bolt.parse("↯/s.25.1.2").variant   // 2
+
+@ 0 1 0 0c89b7db98b1a0900b2b2275eb90ce1f
++       val name = "world"
+
+@ 0 4 0 1795f3617b9c42470bbaba54a460ee76
++       message.texts      // List("hello ", "")
++       message.messages   // List(Message("world"))
++       message.text       // "hello world"
++       (message + m"!").text   // "hello world!"
+
+@ 0 1 0 1b4ca5974a7ce9cb0bdce535e23e7a72
++     // "the port 80 is not available: it needs privilege"
+
+@ 0 1 0 01129071b6926718054f47e47f430891
++     m"the field `name` is absent".messages   // List(Message("name"))
+
+@ 0 1 0 02a4671c3b4336fa19b991f3f5441f27
++       m"today is ${Weekday.Monday}".text   // "today is the first day of the week"
+
+@ 0 1 0 13931ef24530172802a45db534512958
+
+@ 0 1 0 0bd017d0658991251a7f82e999e63b67
++       TextEscapes.escape("a\\tb")   // "a\tb", with a real tab
+
+@ 0 1 0 1ce570b588c2901109d732798d700c35
++       message.print   // "the port 80 is not available"

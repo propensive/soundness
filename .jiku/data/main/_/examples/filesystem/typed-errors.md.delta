@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1793c189f896e26305b5e6195a87012b
++       def script(path: Path on Local): Text = safely(path.read[Text]).or("")

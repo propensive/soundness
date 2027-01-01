@@ -19,8 +19,8 @@ frame
         Detectable.signature(0x53, 0x51, 0x4c, 0x69, 0x74, 0x65)
 
       def identify(content: Data): Text = content match
-        case Media["application/vnd.sqlite3"](database) => t"a database"
-        case _                                          => t"something else"
+        case Media["application/vnd.sqlite3"](database) => "a database"
+        case _                                          => "something else"
 ##
 ```
 

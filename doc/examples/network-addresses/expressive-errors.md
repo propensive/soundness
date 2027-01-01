@@ -12,14 +12,14 @@ frame
   code
       import strategies.throwUnsafely, errorDiagnostics.stackTracesDiagnostics
 
-      val error = capture[IpAddress.Error](t"192.168.256.1".as[Ipv4])
+      val error = capture[IpAddress.Error]("192.168.256.1".as[Ipv4])
 frame
   label Its reason, as a value
   highlight Ipv4ByteOutOfRange(byte)  the number which was out of range
   code
       import strategies.throwUnsafely, errorDiagnostics.stackTracesDiagnostics
 
-      val error = capture[IpAddress.Error](t"192.168.256.1".as[Ipv4])
+      val error = capture[IpAddress.Error]("192.168.256.1".as[Ipv4])
 
       val excess: Int = error.reason match
         case IpAddress.Error.Reason.Ipv4ByteOutOfRange(byte) => byte - 255

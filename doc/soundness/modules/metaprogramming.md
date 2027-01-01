@@ -84,7 +84,7 @@ def sonnetLength(quatrains: Term of Int): Macro[Int] =
   val general: Term of Int = '{$quatrains*4 + 2}
   quatrains.value.let(count => Term(count*4 + 2)).or(general)
 
-def textTerm(text: Text)(using Quotes): Term of Text = '{${Term(text.s)}.tt}
+def textTerm(text: Text)(using Quotes): Term of Text = '{${Term(text)}}
 ```
 
 `sonnet(3)` would then expand to the literal `14`, and `sonnet(stanzas)` to the arithmetic.
@@ -134,7 +134,7 @@ reported where it is expanded.
 typecheck
 ##
 def cueLength(cue: Term of String): Macro[Int] =
-  Term.Apply(cue.select(t"length")).narrow[Int]
+  Term.Apply(cue.select("length")).narrow[Int]
 ```
 
 ### Shapes and patterns
@@ -155,7 +155,7 @@ def anatomy(term: Term of Int): Macro[Text] =
     case Term.Select(_, name)                         => t"the member $name"
     case Term.Ident(name)                             => t"the name $name"
     case Term.Literal(value: Int)                     => t"the number $value"
-    case _                                            => t"something else"
+    case _                                            => "something else"
 
   textTerm(description)
 ```
@@ -191,7 +191,7 @@ typecheck
 ##
 def heading[title: Lucid]: Macro[Text] =
   val text: Text = Type[title].dealias match
-    case Type.Constant(name: String)      => name.tt
+    case Type.Constant(name: String)      => name
     case Type.Applied(Type.Ref(name), _*) => name
     case Type.Ref(name)                   => name
     case other                            => halt(m"${other.show} has no name")
@@ -215,8 +215,8 @@ typecheck
 def anatomy[topic <: AnyKind: Lucid]: Macro[Text] =
   val description: Text = Type[topic].kind match
     case kind@Kind.Constructor(_, _) => t"takes ${kind.arity} of ${kind.show}"
-    case Kind.Proper(_, _)           => t"has values"
-    case _                           => t"is not known"
+    case Kind.Proper(_, _)           => "has values"
+    case _                           => "is not known"
 
   textTerm(description)
 ```
@@ -246,7 +246,7 @@ definition it is, is a subtype, matched as a pattern, and the pattern is tested 
 typecheck
 ##
 def billing[role: Lucid]: Macro[Text] =
-  val description: Text = Type[role].symbol.lay(t"nothing"):
+  val description: Text = Type[role].symbol.lay("nothing"):
     case Symbol.Class(symbol) => t"the class ${symbol.name}"
     case Symbol.Alias(symbol) => t"the alias ${symbol.name}"
     case symbol               => t"the definition ${symbol.name}"
@@ -283,7 +283,7 @@ typecheck
 import gigantism.Definition
 
 def reprise(verse: Term of Int): Macro[Int] =
-  val once = Definition.Val(t"once", Type[Int], verse)
+  val once = Definition.Val("once", Type[Int], verse)
   val value: Term of Int = once.ref.narrow[Int]
   Term.Block(List(once), '{$value + $value}).narrow[Int]
 ```
@@ -301,7 +301,7 @@ every part, and `rewrite` replaces terms:
 typecheck
 ##
 def quotations(term: Term of Any): Macro[List[Text]] =
-  val found: List[Text] = term.sweep { case Term.Literal(text: String) => text.tt }
+  val found: List[Text] = term.sweep { case Term.Literal(text: String) => text }
   Term.list[Text](found.map(textTerm(_)))
 
 def entrances(term: Term of Any): Macro[Int] =
@@ -414,8 +414,8 @@ other:
 ```scala
 case class Plugin(name: Text)
 
-given alpha: Plugin = Plugin(t"alpha")
-given beta: Plugin = Plugin(t"beta")
+given alpha: Plugin = Plugin("alpha")
+given beta: Plugin = Plugin("beta")
 ```
 
 ```scala fuel
@@ -499,8 +499,8 @@ def parseNumber(text: Text): Option[Int] = safely(text.as[Int]).let(Some(_)).or(
 ```scala fuel
 run
 ##
-Out.println(List(t"1", t"2", t"3").traverse(parseNumber).inspect)
-Out.println(List(t"1", t"2", t"x").traverse(parseNumber).inspect)
+Out.println(List("1", "2", "3").traverse(parseNumber).inspect)
+Out.println(List("1", "2", "x").traverse(parseNumber).inspect)
 ```
 
 Both work on any collection, and the result keeps the shape of the collection. A `List` of

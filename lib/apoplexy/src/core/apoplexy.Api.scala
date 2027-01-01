@@ -70,7 +70,7 @@ object Api:
   // A relative server URL (`/api/v3`) appended to a caller's base; the server begins with the
   // one `/` that joins them, so a base which ends in its own gives that one up.
   def extend(base: HttpUrl, server: Text): HttpUrl =
-    val location = if base.location.ends(t"/") then base.location.skip(1, Rtl) else base.location
+    val location = if base.location.ends("/") then base.location.skip(1, Rtl) else base.location
     Url(base.origin, t"$location$server", base.query, base.fragment)
 
   def make(apiRequest: Api.Request): Api = new Api:
@@ -85,7 +85,7 @@ object Api:
     def list(json: Json, transform: Text => Json => Any)(using Tactic[Json.Provider.Error])
     :   List[Record] =
 
-      repeated(t"", json).map(build(_, transform))
+      repeated("", json).map(build(_, transform))
 
   // The presentations of credentials, as an operation's security schemes dictate (the `invoke`
   // macro summons each `Credential` and emits the call). An API key goes in the header, query
@@ -96,10 +96,10 @@ object Api:
     Http.Header(name, credential.value)
 
   def cookieKey(credential: Credential { type Result = Text }, name: Text): Http.Header =
-    Http.Header(t"cookie", t"$name=${credential.value}")
+    Http.Header("cookie", t"$name=${credential.value}")
 
   def httpAuth(credential: Credential { type Result <: Auth }): Http.Header =
-    Http.Header(t"authorization", (credential.value: Auth).show)
+    Http.Header("authorization", (credential.value: Auth).show)
 
   def tokenAuth(credential: Credential { type Result = Authorization }, scopes: List[Text])
     ( using Tactic[OAuth.Error], Diagnostics )
@@ -108,7 +108,7 @@ object Api:
     scopes.seek{ scope => !credential.value.grants(List(scope)) }.let: scope =>
       abort(OAuth.Error(OAuth.Error.Reason.InsufficientPrivileges(scope)))
 
-    Http.Header(t"authorization", credential.value.bearer.show)
+    Http.Header("authorization", credential.value.bearer.show)
 
   // A response body read as JSON, for `record()` and `tuple()`
   def jsonOf(response: Http.Response)(using Tactic[Parse.Error], Tactic[Truncation.Error]): Json =
@@ -133,7 +133,7 @@ object Api:
     // A substituted value is encoded as a path segment: percent-escaped, with a space as `%20`
     val substituted =
       request.substitutions.fold(request.path): (path, entry) =>
-        path.sub(t"{${entry(0)}}", entry(1).urlEncode.sub(t"+", t"%20"))
+        path.sub(t"{${entry(0)}}", entry(1).urlEncode.sub("+", "%20"))
 
     val query: Optional[Text] =
       if request.query.values.nil then request.base.query else request.query.queryString
@@ -150,19 +150,19 @@ object Api:
     val (contentType, body) = payload
 
     val contentTypeHeader: List[Http.Header] = contentType.lay(Nil): media =>
-      List(Http.Header(t"content-type", media.show))
+      List(Http.Header("content-type", media.show))
 
     val acceptHeader: List[Http.Header] = request.accept.lay(Nil): media =>
-      List(Http.Header(t"accept", media.show))
+      List(Http.Header("accept", media.show))
 
     // One `cookie` header carries every cookie (RFC 6265 §5.4); the API keys sent as cookies
     // arrive as separate headers and are joined here
-    val cookies = request.headers.filter(_.key == t"cookie").map(_.value)
+    val cookies = request.headers.filter(_.key == "cookie").map(_.value)
 
     val cookieHeader: List[Http.Header] =
-      if cookies.nil then Nil else List(Http.Header(t"cookie", cookies.join(t"; ")))
+      if cookies.nil then Nil else List(Http.Header("cookie", cookies.join("; ")))
 
-    val others = request.headers.filter(_.key != t"cookie")
+    val others = request.headers.filter(_.key != "cookie")
 
     val headers: List[Http.Header] =
       acceptHeader + (contentTypeHeader + (others + cookieHeader))

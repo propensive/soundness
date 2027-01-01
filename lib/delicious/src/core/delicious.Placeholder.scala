@@ -42,7 +42,7 @@ import vacuous.*
 
 object Placeholder:
   object Kind:
-    def apply(text: Text): Placeholder.Kind = text.s match
+    def apply(text: Text): Placeholder.Kind = text match
       case "local-type" => LocalType
       case "local-term" => LocalTerm
       case "error"      => Error
@@ -57,25 +57,25 @@ object Placeholder:
   // The reserved prefix of placeholder literal types. A genuine string
   // literal type starting with this prefix is escaped by the compiler with
   // the `esc:` form.
-  final val Prefix: Text = t"⟨scala-diag:"
+  final val Prefix: Text = "⟨scala-diag:"
 
   def text(id: Int): Text = t"$Prefix$id⟩"
 
   // The placeholder id, if the text is a placeholder reference.
   def reference(text: Text): Optional[Int] =
-    if text.starts(Prefix) && text.ends(t"⟩") then
+    if text.starts(Prefix) && text.ends("⟩") then
       val body: Text = text.skip(Prefix.length).skip(1, Rtl)
-      if !body.nil && body.s.forall(_.isDigit) then safely(body.as[Int]) else Unset
+      if !body.nil && body.stdlib.forall(_.isDigit) then safely(body.as[Int]) else Unset
     else
       Unset
 
   // The original string literal, if the text is an escaped genuine literal.
   def escaped(text: Text): Optional[Text] =
     val prefix = t"${Prefix}esc:"
-    if text.starts(prefix) && text.ends(t"⟩") then text.skip(prefix.length).skip(1, Rtl) else Unset
+    if text.starts(prefix) && text.ends("⟩") then text.skip(prefix.length).skip(1, Rtl) else Unset
 
   def decode(text: Text): Optional[Placeholder] =
-    text.cut(t"|") match
+    text.cut("|") match
       case List(id, kind, name, arity, definedAt, printed) =>
         def field(value: Text): Text = Markup.decode(value)
 

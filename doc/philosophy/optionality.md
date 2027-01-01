@@ -17,11 +17,11 @@ no `Some` to unwrap:
 ```scala fuel
 parse
 ##
-val name: Optional[Text] = t"Hal"
+val name: Optional[Text] = "Hal"
 val missing: Optional[Text] = Unset
 
-name.or(t"anonymous")     // t"Hal"
-missing.or(t"anonymous")  // t"anonymous"
+name.or("anonymous")     // "Hal"
+missing.or("anonymous")  // "anonymous"
 ```
 
 The operations read as the questions they answer:
@@ -44,7 +44,7 @@ an `Optional.Error` if that was wrong:
 parse
 ##
 name.let(_.upper)              // Optional[Text]
-name.lay(t"nobody")(_.upper)   // Text, either way
+name.lay("nobody")(_.upper)   // Text, either way
 name.present                   // true
 name.assume                    // Text, or an Optional.Error if that was wrong
 ```
@@ -115,8 +115,8 @@ conversion is explicit in both directions and confined to the boundary:
 ```scala fuel
 parse
 ##
-name.option              // Some(t"Hal"): Option[Text]
-Some(t"Hal").optional    // t"Hal": Optional[Text]
+name.option              // Some("Hal"): Option[Text]
+Some("Hal").optional    // "Hal": Optional[Text]
 ```
 
 Converting at the edge rather than adopting `Option` throughout is the same discipline

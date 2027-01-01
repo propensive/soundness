@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 01308d114406b82212131585828b8834
++       val file = "twelfth night.txt"
+
+@ 0 1 0 12bae5a235f908a412d98a3bdeb69277
++       val file = "lear.txt; rm -rf /"
+
+@ 0 1 0 062a3ec2384ae74e137cd9390463d25d
++       val files = List("twelfth night.txt", "lear.txt; rm -rf /")

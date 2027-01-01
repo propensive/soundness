@@ -35,7 +35,6 @@ package sigillate
 import adversaria.*
 import anticipation.*
 import contingency.*
-import distillate.*
 import enigmatic.*
 import fulminate.*
 import gastronomy.*
@@ -125,7 +124,7 @@ object Jose:
 
     mitigate:
       case Serialization.Error(_, _) =>
-        Jose.Error(Error.Reason.Malformed(t"a value was not base64url"))
+        Jose.Error(Error.Reason.Malformed("a value was not base64url"))
 
     . protect(text.deserialize[Base64])
 
@@ -134,7 +133,7 @@ object Jose:
   // JSON read from its UTF-8 bytes.
   private[sigillate] def parse(data: Data)(using Tactic[Jose.Error], Diagnostics): Json =
     mitigate:
-      case Parse.Error(_, _, _) => Jose.Error(Error.Reason.Malformed(t"a value was not JSON"))
+      case Parse.Error(_, _, _) => Jose.Error(Error.Reason.Malformed("a value was not JSON"))
 
     . protect(Chain(data).read[Json])
 
@@ -146,7 +145,7 @@ object Jose:
     private[sigillate] def of(json: Json)(using Tactic[Jose.Error], Diagnostics): Header =
       mitigate:
         case Json.Error(_) =>
-          Jose.Error(Error.Reason.Malformed(t"a header parameter was of the wrong type"))
+          Jose.Error(Error.Reason.Malformed("a header parameter was of the wrong type"))
 
       . protect(json.as[Header])
 
@@ -156,28 +155,28 @@ object Jose:
   // parameter this type does not name is ignored when a header is read — unless the header
   // lists it in `crit`, which makes it an error.
   case class Header
-    ( @name[Json](t"alg")      algorithm:        Optional[Text]       = Unset,
-      @name[Json](t"enc")      encryption:       Optional[Text]       = Unset,
-      @name[Json](t"zip")      compression:      Optional[Text]       = Unset,
-      @name[Json](t"kid")      keyId:            Optional[Text]       = Unset,
-      @name[Json](t"typ")      mediaType:        Optional[Text]       = Unset,
-      @name[Json](t"cty")      contentType:      Optional[Text]       = Unset,
-      @name[Json](t"crit")     critical:         Optional[List[Text]] = Unset,
-      @name[Json](t"jku")      keySetUrl:        Optional[Text]       = Unset,
-      @name[Json](t"jwk")      key:              Optional[Jwk]        = Unset,
-      @name[Json](t"x5u")      certificateUrl:   Optional[Text]       = Unset,
-      @name[Json](t"x5c")      certificates:     Optional[List[Text]] = Unset,
-      @name[Json](t"x5t")      certificateThumbprint: Optional[Text]  = Unset,
-      @name[Json](t"x5t#S256") certificateSha256:     Optional[Text] = Unset,
-      @name[Json](t"epk")      ephemeralKey:     Optional[Jwk]        = Unset,
-      @name[Json](t"apu")      producer:         Optional[Text]       = Unset,
-      @name[Json](t"apv")      recipient:        Optional[Text]       = Unset,
-      @name[Json](t"iv")       vector:           Optional[Text]       = Unset,
-      @name[Json](t"tag")      tag:              Optional[Text]       = Unset,
-      @name[Json](t"p2s")      salt:             Optional[Text]       = Unset,
-      @name[Json](t"p2c")      iterations:       Optional[Int]        = Unset,
-      @name[Json](t"nonce")    nonce:            Optional[Text]       = Unset,
-      @name[Json](t"url")      url:              Optional[Text]       = Unset ):
+    ( @name[Json]("alg")      algorithm:        Optional[Text]       = Unset,
+      @name[Json]("enc")      encryption:       Optional[Text]       = Unset,
+      @name[Json]("zip")      compression:      Optional[Text]       = Unset,
+      @name[Json]("kid")      keyId:            Optional[Text]       = Unset,
+      @name[Json]("typ")      mediaType:        Optional[Text]       = Unset,
+      @name[Json]("cty")      contentType:      Optional[Text]       = Unset,
+      @name[Json]("crit")     critical:         Optional[List[Text]] = Unset,
+      @name[Json]("jku")      keySetUrl:        Optional[Text]       = Unset,
+      @name[Json]("jwk")      key:              Optional[Jwk]        = Unset,
+      @name[Json]("x5u")      certificateUrl:   Optional[Text]       = Unset,
+      @name[Json]("x5c")      certificates:     Optional[List[Text]] = Unset,
+      @name[Json]("x5t")      certificateThumbprint: Optional[Text]  = Unset,
+      @name[Json]("x5t#S256") certificateSha256:     Optional[Text] = Unset,
+      @name[Json]("epk")      ephemeralKey:     Optional[Jwk]        = Unset,
+      @name[Json]("apu")      producer:         Optional[Text]       = Unset,
+      @name[Json]("apv")      recipient:        Optional[Text]       = Unset,
+      @name[Json]("iv")       vector:           Optional[Text]       = Unset,
+      @name[Json]("tag")      tag:              Optional[Text]       = Unset,
+      @name[Json]("p2s")      salt:             Optional[Text]       = Unset,
+      @name[Json]("p2c")      iterations:       Optional[Int]        = Unset,
+      @name[Json]("nonce")    nonce:            Optional[Text]       = Unset,
+      @name[Json]("url")      url:              Optional[Text]       = Unset ):
 
     // This header, with any parameter it lacks taken from another.
     private[sigillate] def merge(other: Header): Header =
@@ -290,19 +289,19 @@ object Jose:
     private type EcdsaCrypto = Crypto { def ecdsa(digest: Text): Crypto.SignatureScheme }
 
     given es256: (crypto: EcdsaCrypto) => Ecdsa[256] is Algorithm =
-      val cipher = Ecdsa.value[256](using summon, enigmatic.Signature.Digest(t"SHA256"), crypto)
-      Algorithm(t"ES256", cipher)(Ecdsa.concatenation[256](_), Ecdsa.signature[256](_))
+      val cipher = Ecdsa.value[256](using summon, enigmatic.Signature.Digest("SHA256"), crypto)
+      Algorithm("ES256", cipher)(Ecdsa.concatenation[256](_), Ecdsa.signature[256](_))
 
     given es384: (crypto: EcdsaCrypto) => Ecdsa[384] is Algorithm =
-      val cipher = Ecdsa.value[384](using summon, enigmatic.Signature.Digest(t"SHA384"), crypto)
-      Algorithm(t"ES384", cipher)(Ecdsa.concatenation[384](_), Ecdsa.signature[384](_))
+      val cipher = Ecdsa.value[384](using summon, enigmatic.Signature.Digest("SHA384"), crypto)
+      Algorithm("ES384", cipher)(Ecdsa.concatenation[384](_), Ecdsa.signature[384](_))
 
     given es512: (crypto: EcdsaCrypto) => Ecdsa[521] is Algorithm =
-      val cipher = Ecdsa.value[521](using summon, enigmatic.Signature.Digest(t"SHA512"), crypto)
-      Algorithm(t"ES512", cipher)(Ecdsa.concatenation[521](_), Ecdsa.signature[521](_))
+      val cipher = Ecdsa.value[521](using summon, enigmatic.Signature.Digest("SHA512"), crypto)
+      Algorithm("ES512", cipher)(Ecdsa.concatenation[521](_), Ecdsa.signature[521](_))
 
     // Ed25519 (RFC 8037): `EdDSA`.
-    given edDsa: (cipher: Ed25519) => Ed25519 is Algorithm = plain(t"EdDSA", cipher)
+    given edDsa: (cipher: Ed25519) => Ed25519 is Algorithm = plain("EdDSA", cipher)
 
   // The JWS `alg` a signing cipher stands for (RFC 7518 §3.1), with the cipher itself and the
   // conversions between a provider's signature and the form JOSE writes it in — the same

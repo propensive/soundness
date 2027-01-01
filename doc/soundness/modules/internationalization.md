@@ -52,7 +52,7 @@ is `is`, and is imported under another name, `import languages.is as icelandic`.
 Translations are combined with `|`, and the type records what has been provided:
 
 ```scala
-val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
 ```
 
 A `Polyglot[Text, en & fr]` is a text which is available in English *and* in French.
@@ -64,7 +64,7 @@ discovered by a French user.
 compile
 errors show
 ##
-val incomplete: Polyglot[Text, en & fr] = en(t"Hello")
+val incomplete: Polyglot[Text, en & fr] = en("Hello")
 ```
 
 ### Selecting a language
@@ -106,7 +106,7 @@ which names none of them is an error, a `Locale.Error` which names those which a
 so the program chooses what a reader of another language sees:
 
 ```scala
-val locale: Locale[en & fr] = safely(t"fr-CA".as[Locale[en & fr]]).or(Locale(en))
+val locale: Locale[en & fr] = safely("fr-CA".as[Locale[en & fr]]).or(Locale(en))
 ```
 
 With that locale in scope, every polyglot which covers those languages is read in the user's

@@ -88,15 +88,16 @@ package httpBackends:
 
       // The URL arrives fully resolved; split it into the scheme, authority and path-with-query
       // the `outgoing-request` setters take.
-      val (scheme: Text, afterScheme: Text) = url.cut(t"://", 2) match
+      val (scheme: Text, afterScheme: Text) = url.cut("://", 2) match
         case List(scheme, rest) => (scheme, rest)
-        case _                  => (t"http", url)
+        case _                  => ("http", url)
 
-      val (authority: Text, target: Text) = afterScheme.cut(t"/", 2) match
+      val (authority: Text, target: Text) = afterScheme.cut("/", 2) match
         case List(host, path) => (host, t"/$path")
-        case _                => (afterScheme, t"/")
+        case _                => (afterScheme, "/")
 
-      def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(StandardCharsets.UTF_8).nn)
+      def bytes(text: Text): Data =
+        Array.unsafeFrozen(Primitive.getBytes(text, StandardCharsets.UTF_8.nn))
 
       // Request headers travel in a `fields` resource, whose ownership passes into the
       // `outgoing-request`, whose ownership in turn passes into `handle` — so neither is
@@ -222,7 +223,8 @@ object WasiHttpServer:
     ( inline handler: Http.Request => Http.Response )
   :   Unit =
 
-    def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(StandardCharsets.UTF_8).nn)
+    def bytes(text: Text): Data =
+      Array.unsafeFrozen(Primitive.getBytes(text, StandardCharsets.UTF_8.nn))
 
     val requestHandle = Universal.cast[Wasm.Handle of "incoming-request"](new Wasm.Handle(request))
     val incoming: Foreign of "incoming-request" from Wit = requestHandle
@@ -230,7 +232,7 @@ object WasiHttpServer:
     val method: Http.Method =
       incoming.method.call[Wasm.Case of "method"]().name.upper.as[Http.Method]
 
-    val target: Text = incoming.`path-with-query`.call[Optional[Text]]().or(t"/")
+    val target: Text = incoming.`path-with-query`.call[Optional[Text]]().or("/")
 
     val headersHandle = incoming.headers.call[Wasm.Handle of "fields"]()
     val requestFields: Foreign of "fields" from Wit = headersHandle

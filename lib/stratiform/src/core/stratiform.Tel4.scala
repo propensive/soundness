@@ -87,7 +87,7 @@ trait Tel4:
       Intensional.Reading: (tel, _) =>
         val text = tel.primaryAtom
 
-        if text.length == 1 then text.s.charAt(0)
+        if text.length == 1 then Primitive.charAt(text, 0)
         else abort(Tel.Provider.Error(Tel.Provider.Error.Reason.NotSigil(text)))
 
     // A Flag field is satisfied when the schema declares the keyword *and* the parsed document
@@ -187,18 +187,18 @@ trait Tel4:
     :   Member =
 
       def scalar(validators: Array[Text]^{}): Member =
-        Member.Value(validators.head.or(t"string"), Nil, multiplicity)
+        Member.Value(validators.head.or("string"), Nil, multiplicity)
 
       fieldType match
         case s: Tels.Scalar => scalar(s.validators)
-        case Tels.Flag      => Member.Value(t"flag")
+        case Tels.Flag      => Member.Value("flag")
 
         case Tels.Reference(name) if within.has(name) =>
-          Member.Value(t"tel", Nil, multiplicity)
+          Member.Value("tel", Nil, multiplicity)
 
         case Tels.Reference(name) =>
           schema.scalars.seek(_.name == name).lay:
-            schema.records.seek(_.name == name).lay(Member.Value(t"tel", Nil, multiplicity)):
+            schema.records.seek(_.name == name).lay(Member.Value("tel", Nil, multiplicity)):
               rec =>
                 // The record as the base declares it, if it does: a record a layer introduced
                 // has every member optional, and one a layer refined has its additions optional.

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 0690b43cf24b1d55064f7f7c3ea63c51
++       val heading: Text = title.or("untitled")
+
+@ 0 1 0 0b9c767a2c1a4a2d117eb74d57e22f12
++       val heading: Text = title.let(_.upper).or("untitled")
+
+@ 0 1 0 0c6b9cca71d10c221df16161a8cfa022
++   highlight lay("untitled")(_.upper)  the fallback, then the function
+
+@ 0 1 0 10dcb349970276a112391534dc12ab61
++       val heading: Text = title.lay("untitled")(_.upper)

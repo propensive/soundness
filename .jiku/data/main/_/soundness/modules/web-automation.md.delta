@@ -1,0 +1,26 @@
+jiku 2 release
+
+@ 0 2 0 02301e2da3dd95b01873e04063322f96
++ row  a CSS selector list  `SelectorList.parse("nav li")`  CSS selector
++ row  a validated DOM id  `Name[DomId]("query")`  CSS selector, the id prefixed with `#`
+
+@ 0 1 0 174444ce50c81ec31151a3df3a873c7a
++ row  a `Text`  `"Sign in"`  link text
+
+@ 0 2 0 0c3a47268ca8f8af1a4a768d806eeb2b
++     val items = browser \ SelectorList.parse("nav li")
++     val field = browser.element(Name[DomId]("query"))
+
+@ 0 2 0 028df474d14ce1681c959dbc3ffcae60
++     field.value("search terms")
++     val live: Optional[Text] = field.property("value")
+
+@ 0 2 0 0dd18a3e6d2b974001c323f0118b9122
++     browser.awaitElement(Name[DomId]("result"))
++     browser.awaitUntil(browser.title() == "Done")
+
+@ 0 1 0 120b0952cd1338351ae10c57f32a82a9
++   document.getElementById("stage").narrow["HTMLElement"].let((stage: Stage) => stage.focus())
+
+@ 0 1 0 1825a32e774c34a00d9b21e4eb91a863
++ document.getElementByld("stage")

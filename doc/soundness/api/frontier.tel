@@ -140,7 +140,7 @@ entry .Givens   the givens of a classpath: every public given which can be impor
       :   List[Text] =
 
         val givens = Givens(classpath)
-        givens(t"gossamer.Decimalizer").map(_.path)
+        givens("gossamer.Decimalizer").map(_.path)
       ```
 
       The classpath is read by the Scala compiler, which must be on the classpath of the
@@ -160,9 +160,9 @@ entry .Givens   the givens of a classpath: every public given which can be impor
       Takes the compiler's `Context`, and reads the index once for each of its runs.
   entry #instances   every given of the classpath, in the order of its entries
   entry #apply   the givens which are instances of a typeclass, and are for a type, if one is named
-      Both are named by path: `givens(t"spectacular.Showable", t"scala.Int")`. A class or an
+      Both are named by path: `givens("spectacular.Showable", "scala.Int")`. A class or an
       opaque type is named where it is defined, and not by an alias or an export of it, so
-      `Text` is `anticipation.internal.Text`. A given whose `Self` is not a class, as a type
+      `Text` is `java.lang.String`. A given whose `Self` is not a class, as a type
       parameter is not, is for any type, and is among the instances whichever is named.
   entry #lookup   the givens which are for a type as a compiler has it
       The instances of the type's class which are for its `Self`, if it has one, with its
@@ -206,9 +206,9 @@ entry .Diagnostic   a pre-rendered tree describing a failed implicit search, and
       import soundness.*
 
       val tree = frontier.Diagnostic.Resolving
-        ( t"Holder",
+        ( "Holder",
           Unset,
-          List(frontier.Diagnostic.Requires(t"DecimalConverter", Unset, Nil)) )
+          List(frontier.Diagnostic.Requires("DecimalConverter", Unset, Nil)) )
 
       frontier.Diagnostic.render(tree)
       ```
@@ -227,10 +227,10 @@ entry .Diagnostic   a pre-rendered tree describing a failed implicit search, and
       ```scala
       import soundness.*
 
-      val shared = frontier.Diagnostic.Requires(t"Shared", Unset, Nil)
-      val first = frontier.Diagnostic.Candidate(t"First", Unset, List(shared))
+      val shared = frontier.Diagnostic.Requires("Shared", Unset, Nil)
+      val first = frontier.Diagnostic.Candidate("First", Unset, List(shared))
 
-      frontier.Diagnostic.render(frontier.Diagnostic.Resolving(t"Root", Unset, List(first)))
+      frontier.Diagnostic.render(frontier.Diagnostic.Resolving("Root", Unset, List(first)))
       ```
   entry .markup   renders a diagnostic tree as semantic markup: the text `.render` writes, without its colors, with its structure marked
       A `tree` marker goes around the tree, and a `node` marker around each node's line and

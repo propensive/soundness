@@ -52,7 +52,7 @@ comparison of that element gives a condition, and `count` is the number of eleme
 satisfy it:
 
 ```scala
-val speech: Data = t"To be, or not to be, that is the question".in[Data]
+val speech: Data = "To be, or not to be, that is the question".in[Data]
 
 val commas: Int = speech.simd(byte => (byte == ',').count)
 ```
@@ -142,8 +142,8 @@ A `simd` inside the lambda of another adds its collection to the same loop. The 
 loop body, in which each lambda names one element of its own collection, at the same position:
 
 ```scala
-val quarto: Data = t"O that this too too sallied flesh would melt".in[Data]
-val folio: Data = t"O that this too too solid flesh would melt".in[Data]
+val quarto: Data = "O that this too too sallied flesh would melt".in[Data]
+val folio: Data = "O that this too too solid flesh would melt".in[Data]
 
 val difference: Optional[Ordinal] =
   quarto.simd: left =>
@@ -425,7 +425,7 @@ transformations of bytes are made from it: here each byte is written as two hexa
 digits, one found from its upper half and one from its lower:
 
 ```scala
-val digits: Data = t"0123456789abcdef".in[Data]
+val digits: Data = "0123456789abcdef".in[Data]
 
 val uppers: Data = speech.simd(byte => (byte >>> 4).lookup(digits).sweep)
 val lowers: Data = speech.simd(byte => byte.lookup(digits).sweep)
@@ -447,7 +447,7 @@ sixty-four, such as the digits of Base64, takes six:
 
 ```scala
 val alphabet: Data =
-  t"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
 
 val sextets: Data = speech.simd(byte => byte.lookup(alphabet, 6).sweep)
 ```
@@ -484,7 +484,7 @@ the lane of the second. A loop which takes a collection so has one position for 
 group, so it gives fewer elements than it reads. Here two hexadecimal digits become one byte:
 
 ```scala
-val written: Data = t"546f2062652c206f72206e6f7420746f206265".in[Data]
+val written: Data = "546f2062652c206f72206e6f7420746f206265".in[Data]
 
 val decoded: Data = written.simd: digit =>
   val high = digit.every(2)
@@ -547,7 +547,7 @@ in parts. A loop over one runs across the parts as if they were one collection, 
 has accumulated is carried from each part to the next:
 
 ```scala
-val lines: Data = t"To be, or not to be,\nthat is the question:\n".in[Data]
+val lines: Data = "To be, or not to be,\nthat is the question:\n".in[Data]
 
 val newlines: Int = lines.stream.simd(byte => (byte == '\n').count)
 ```

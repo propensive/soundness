@@ -570,11 +570,11 @@ uses soundness.threads, parasite.Supervisor:
           val a = async:
             counter.incrementAndGet()
             gate.attend()
-            t"A"
+            "A"
           val b = async:
             counter.incrementAndGet()
             gate.attend()
-            t"B"
+            "B"
           while counter.get() < 2 do Thread.`yield`()
           gate.fulfill(())
           a.await(); b.await()
@@ -606,7 +606,7 @@ uses soundness.threads, parasite.Supervisor:
           // intersects the Optional union and the equality no longer sees an Optional.
           val current: Optional[Name[Async]] = captured.get().nn
           current
-      . check(_.lay(false)(_ == t"named"))
+      . check(_.lay(false)(_ == "named"))
 
     suite(m"Task error handling"):
       test(m"Awaiting a cancelled task raises Cancelled"):
@@ -723,13 +723,13 @@ uses soundness.threads, parasite.Supervisor:
                 written.incrementAndGet()
 
             started.attend()
-            t"complete"
+            "complete"
 
           val result = parent.await()
           val before = written.get()
           snooze(100.0*Milli(Second))
           (result, before < 11, written.get() == before)
-      . check(_ == (t"complete", true, true))
+      . check(_ == ("complete", true, true))
 
       test(m"Under the cancel probate a sleeping child finishes its loop"):
         supervise:
@@ -743,10 +743,10 @@ uses soundness.threads, parasite.Supervisor:
                 written.incrementAndGet()
 
             started.attend()
-            t"complete"
+            "complete"
 
           (parent.await(), written.get())
-      . check(_ == (t"complete", 11))
+      . check(_ == ("complete", 11))
 
       test(m"Cancelling a body which relents only at its end waits for it"):
         supervise:
@@ -931,15 +931,15 @@ uses soundness.threads, parasite.Supervisor:
           val gate = Promise[Unit]()
           val winner = Promise[Unit]()
           val tasks = Sequence(
-            async { winner.await(); t"first" },
-            async { gate.await(); t"second" },
-            async { gate.await(); t"third" } )
+            async { winner.await(); "first" },
+            async { gate.await(); "second" },
+            async { gate.await(); "third" } )
           val raceTask = async(tasks.race())
           winner.fulfill(())
           val result = raceTask.await()
           gate.fulfill(())
           result
-      . check(_ == t"first")
+      . check(_ == "first")
 
       test(m"Race with all tasks succeeding picks one"):
         supervise:
@@ -1698,15 +1698,15 @@ uses soundness.threads, parasite.Supervisor:
           val tasks = Sequence(
             async:
               snooze(200.0*Milli(Second))
-              t"slow",
+              "slow",
             async:
               gate.await()
-              t"fast" )
+              "fast" )
           val task = async(tasks.race())
           gate.fulfill(())
           val result = task.await()
           result
-      . check(_ == t"fast")
+      . check(_ == "fast")
 
       test(m"Race cancels losing tasks"):
         supervise:
@@ -1714,10 +1714,10 @@ uses soundness.threads, parasite.Supervisor:
           val winnerGate = Promise[Unit]()
           val loser = async:
             loserGate.await()
-            t"loser"
+            "loser"
           val winner = async:
             winnerGate.await()
-            t"winner"
+            "winner"
           val tasks = Sequence(winner, loser)
           val raceTask = async(tasks.race())
           winnerGate.fulfill(())
@@ -1754,9 +1754,9 @@ uses soundness.threads, parasite.Supervisor:
       test(m"the same recursion exhausts a thread with a small stack"):
         given Threading = threads.stackThreads(256.kib)
 
-        try supervise(async(descend(400000)).await()) yet t"completed"
-        catch case error: StackOverflowError => t"exhausted"
-      . check(_ == t"exhausted")
+        try supervise(async(descend(400000)).await()) yet "completed"
+        catch case error: StackOverflowError => "exhausted"
+      . check(_ == "exhausted")
 
       test(m"a task under stack threads runs on a platform thread"):
         given Threading = threads.stackThreads(1.mib)
@@ -1767,30 +1767,30 @@ uses soundness.threads, parasite.Supervisor:
       def descend(depth: Int): Int = if depth == 0 then 0 else 1 + descend(depth - 1)
 
       test(m"a submitted block's result is its task's"):
-        val lane = Lane(t"illyria")
+        val lane = Lane("illyria")
         import threads.virtualThreads
         supervise(lane.submit(() => 42).await()).also(lane.close())
       . check(_ == 42)
 
       test(m"every submission runs on the lane's one thread"):
-        val lane = Lane(t"illyria")
+        val lane = Lane("illyria")
         import threads.virtualThreads
 
         supervise:
           val first = lane.submit(() => Thread.currentThread.nn)
           val second = async(lane.submit(() => Thread.currentThread.nn).await())
-          (Universal.eq(first.await(), second.await()), first.await().getName.nn.tt)
+          (Universal.eq(first.await(), second.await()), first.await().getName.nn)
         . also(lane.close())
-      . check(_ == (true, t"illyria"))
+      . check(_ == (true, "illyria"))
 
       test(m"a lane's thread is not the submitter's"):
-        val lane = Lane(t"illyria")
+        val lane = Lane("illyria")
         import threads.virtualThreads
         supervise(lane.submit(() => lane.current).await() -> lane.current).also(lane.close())
       . check(_ == (true, false))
 
       test(m"blocks run in the order they were submitted"):
-        val lane = Lane(t"illyria")
+        val lane = Lane("illyria")
         val seen = java.util.concurrent.ConcurrentLinkedQueue[Int]()
         import threads.virtualThreads
 
@@ -1807,16 +1807,16 @@ uses soundness.threads, parasite.Supervisor:
       . check(_ == (1 to 20).toList)
 
       test(m"what a block throws is delivered when its task is awaited"):
-        val lane = Lane(t"illyria")
+        val lane = Lane("illyria")
         import threads.virtualThreads
 
         try supervise(lane.submit[Int](() => throw IllegalStateException("adrift")).await()).show
-        catch case error: IllegalStateException => error.getMessage.nn.tt
+        catch case error: IllegalStateException => error.getMessage.nn
         finally lane.close()
-      . check(_ == t"adrift")
+      . check(_ == "adrift")
 
       test(m"a lane goes on after a block has thrown"):
-        val lane = Lane(t"illyria")
+        val lane = Lane("illyria")
         import threads.virtualThreads
 
         supervise:
@@ -1828,13 +1828,13 @@ uses soundness.threads, parasite.Supervisor:
       . check(_ == 7)
 
       test(m"a lane's thread has the stack it was given"):
-        val lane = Lane(t"illyria", 512.mib)
+        val lane = Lane("illyria", 512.mib)
         import threads.virtualThreads
         supervise(lane.submit(() => descend(400000)).await()).also(lane.close())
       . check(_ == 400000)
 
       test(m"a closed lane's thread ends"):
-        val lane = Lane(t"illyria")
+        val lane = Lane("illyria")
         import threads.virtualThreads
         val thread = supervise(lane.submit(() => Thread.currentThread.nn).await())
         lane.close()
@@ -2001,14 +2001,14 @@ uses soundness.threads, parasite.Supervisor:
             inner.await()
           task.await()
           val current: Optional[Text] = captured.get().nn
-          current.lay(false)(_.contains(t"//"))
+          current.lay(false)(_.contains("//"))
       . check(_ == true)
 
     suite(m"Async names"):
       test(m"A valid name is accepted at compiletime"):
         val name: Name[Async] = worker
         name
-      . assert(_ == t"worker")
+      . assert(_ == "worker")
 
       test(m"A name containing a separator is not a valid Async name"):
         demilitarize:
@@ -2016,8 +2016,8 @@ uses soundness.threads, parasite.Supervisor:
       . assert(!_.nil)
 
       test(m"Constructing an invalid Async name raises Name.Error"):
-        capture[Name.Error](Name[Async](t"bad/name")).message.show
-      . assert(_ == t"the name bad/name is not valid because it must match [A-Za-z][A-Za-z0-9_-]*")
+        capture[Name.Error](Name[Async]("bad/name")).message.show
+      . assert(_ == "the name bad/name is not valid because it must match [A-Za-z][A-Za-z0-9_-]*")
 
     suite(m"Concurrent stream details"):
       test(m"Concurrent stream preserves head element with delays"):
@@ -2299,7 +2299,7 @@ uses soundness.threads, parasite.Supervisor:
       test(m"A task that raises one of two error types delivers the one that occurred"):
         supervise:
           def make(flag: Boolean) = async:
-            if flag then abort(CueError(1)) else abort(LineError(t"b"))
+            if flag then abort(CueError(1)) else abort(LineError("b"))
           capture[CueError](make(true).await()).value
       . check(_ == 1)
 

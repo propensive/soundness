@@ -77,7 +77,7 @@ object timestampInternal:
   // padded digits, so a year before the epoch is still legible.
   private def pad(value: Int, digits: Int): Text =
     import textMetrics.uniformMetric
-    val sign = if value < 0 then t"-" else t""
+    val sign = if value < 0 then "-" else ""
     t"$sign${Math.abs(value.toLong).show.pad(digits - sign.length, Rtl, '0')}"
 
   // The shape of a `Timestamp - Timestamp` difference: a regular span of days/hours/mins/seconds.
@@ -110,7 +110,7 @@ object timestampInternal:
       val day = calendar.diurnal(date)()
       val millis = time.nanos/1_000_000
 
-      val fraction = if millis == 0 then t"" else t".${pad(millis, 3)}"
+      val fraction = if millis == 0 then "" else t".${pad(millis, 3)}"
       val clock = t"${pad(time.hour, 2)}:${pad(time.minute, 2)}:${pad(time.second, 2)}"
 
       t"${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}T$clock$fraction"
@@ -209,7 +209,7 @@ object timestampInternal:
     given dateDecoder: Tactic[Moment.Error] => Date is Decodable in Text = value =>
       import calendars.gregorianCalendar
 
-      value.cut(t"-") match
+      value.cut("-") match
         case As[Int](year) :: As[Int](month) :: As[Int](day) :: Nil =>
           Date(Year(year), Month(month), Day(day))
 
@@ -224,7 +224,7 @@ object timestampInternal:
           date.month.numerical.show.pad(2, Rtl, '0'),
           date.day().show.pad(2, Rtl, '0') )
 
-      . join(t"-")
+      . join("-")
 
     inline given dateOrderable: Date is Orderable:
       inline def compare

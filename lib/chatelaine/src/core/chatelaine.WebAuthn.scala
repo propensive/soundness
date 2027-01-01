@@ -42,7 +42,6 @@ import distillate.*
 import enigmatic.*
 import fulminate.*
 import gastronomy.*
-import gossamer.*
 import hieroglyph.*
 import jacinta.*
 import monotonous.*
@@ -167,51 +166,51 @@ object WebAuthn:
   private def decode(text: Text)(using Tactic[WebAuthn.Error], Diagnostics): Data =
     mitigate:
       case Serialization.Error(_, _) =>
-        WebAuthn.Error(Error.Reason.Malformed(t"a value was not base64url"))
+        WebAuthn.Error(Error.Reason.Malformed("a value was not base64url"))
 
     . protect(text.deserialize[Base64])
 
   // The members of the options and responses, as the standard's JSON forms name them (§5.1).
   private case class Party(id: Text, name: Text)
   private case class Account(id: Text, name: Text, displayName: Text)
-  private case class Parameter(@name[Json](t"type") kind: Text, alg: Long)
-  private case class Descriptor(@name[Json](t"type") kind: Text, id: Text)
+  private case class Parameter(@name[Json]("type") kind: Text, alg: Long)
+  private case class Descriptor(@name[Json]("type") kind: Text, id: Text)
   private case class Selection(userVerification: Text)
 
   private case class Creation
-    ( @name[Json](t"rp")                 party:       Party,
+    ( @name[Json]("rp")                 party:       Party,
       user:                                           Account,
       challenge:                                      Text,
-      @name[Json](t"pubKeyCredParams")   parameters:  List[Parameter],
-      @name[Json](t"excludeCredentials") exclusions:  List[Descriptor],
+      @name[Json]("pubKeyCredParams")   parameters:  List[Parameter],
+      @name[Json]("excludeCredentials") exclusions:  List[Descriptor],
       authenticatorSelection:                         Selection,
       attestation:                                    Text )
 
   private case class Request
     ( challenge:                                    Text,
       rpId:                                         Text,
-      @name[Json](t"allowCredentials") permitted:   List[Descriptor],
+      @name[Json]("allowCredentials") permitted:   List[Descriptor],
       userVerification:                             Text )
 
   private case class Attested
-    ( @name[Json](t"clientDataJSON") clientData: Text, attestationObject: Text )
+    ( @name[Json]("clientDataJSON") clientData: Text, attestationObject: Text )
 
   private case class Asserted
-    ( @name[Json](t"clientDataJSON") clientData: Text,
+    ( @name[Json]("clientDataJSON") clientData: Text,
       authenticatorData:                         Text,
       signature:                                 Text )
 
-  private case class Registration(id: Text, @name[Json](t"type") kind: Text, response: Attested)
-  private case class Assertion(id: Text, @name[Json](t"type") kind: Text, response: Asserted)
+  private case class Registration(id: Text, @name[Json]("type") kind: Text, response: Attested)
+  private case class Assertion(id: Text, @name[Json]("type") kind: Text, response: Asserted)
 
   private case class ClientData
-    ( @name[Json](t"type") kind: Text,
+    ( @name[Json]("type") kind: Text,
       challenge:                Text,
       origin:                   Text,
       crossOrigin:              Optional[Boolean] )
 
   private def verification(required: Boolean): Text =
-    if required then t"required" else t"preferred"
+    if required then "required" else "preferred"
 
   // The options for registering a credential, to be given to the page and from there to
   // `navigator.credentials.create`. `existing` are the identifiers of credentials the account
@@ -225,15 +224,15 @@ object WebAuthn:
       existing:     List[Data] = Nil,
       algorithms:   List[Long] = Algorithms,
       verification: Boolean    = false,
-      attestation:  Text       = t"none" )
+      attestation:  Text       = "none" )
   :   Json =
 
     Creation
       ( Party(relyingParty.id.show, relyingParty.name),
         Account(encode(user.id), user.name, user.displayName),
         encode(challenge.bytes),
-        algorithms.map(Parameter(t"public-key", _)),
-        existing.map { id => Descriptor(t"public-key", encode(id)) },
+        algorithms.map(Parameter("public-key", _)),
+        existing.map { id => Descriptor("public-key", encode(id)) },
         Selection(WebAuthn.verification(verification)),
         attestation )
 
@@ -252,7 +251,7 @@ object WebAuthn:
     Request
       ( encode(challenge.bytes),
         relyingParty.id.show,
-        permitted.map { id => Descriptor(t"public-key", encode(id)) },
+        permitted.map { id => Descriptor("public-key", encode(id)) },
         WebAuthn.verification(verification) )
 
     . in[Json]
@@ -268,8 +267,8 @@ object WebAuthn:
 
     val data =
       mitigate:
-        case Parse.Error(_, _, _) => WebAuthn.Error(Error.Reason.Malformed(t"the client data"))
-        case Json.Error(_)        => WebAuthn.Error(Error.Reason.Malformed(t"the client data"))
+        case Parse.Error(_, _, _) => WebAuthn.Error(Error.Reason.Malformed("the client data"))
+        case Json.Error(_)        => WebAuthn.Error(Error.Reason.Malformed("the client data"))
 
       . protect(Chain(clientData).read[Json].as[ClientData])
 
@@ -349,17 +348,17 @@ object WebAuthn:
   private def authenticator(bytes: Data)(using Tactic[WebAuthn.Error], Diagnostics)
   :   Authenticator =
 
-    if bytes.length < 37 then malformed(t"the authenticator data is too short")
+    if bytes.length < 37 then malformed("the authenticator data is too short")
     val flags = Array.unsafeJvm(bytes)(32) & 0xff
     val counter = be(bytes, 33, 4)
 
     if (flags & 0x40) == 0 then Authenticator(bytes.keep(32), flags, counter, Unset, Unset, Unset)
     else
-      if bytes.length < 55 then malformed(t"the attested credential is too short")
+      if bytes.length < 55 then malformed("the attested credential is too short")
       val size = be(bytes, 53, 2).toInt
-      if bytes.length < 55 + size then malformed(t"the credential identifier is cut short")
+      if bytes.length < 55 + size then malformed("the credential identifier is cut short")
       val length = item(bytes, 55 + size)
-      if length < 0 then malformed(t"the credential public key is not well-formed CBOR")
+      if length < 0 then malformed("the credential public key is not well-formed CBOR")
 
       Authenticator
         ( bytes.keep(32),
@@ -382,7 +381,7 @@ object WebAuthn:
     if verification && !data.verified then abort(WebAuthn.Error(Error.Reason.Unverified))
 
     // A credential cannot be backed up without being eligible for it (§6.1).
-    if data.backedUp && !data.eligible then malformed(t"the backup flags contradict each other")
+    if data.backedUp && !data.eligible then malformed("the backup flags contradict each other")
 
   private def cbor[result](detail: Text)(block: Tactic[Cbor.Error] ?=> result)
     ( using Tactic[WebAuthn.Error], Diagnostics )
@@ -395,7 +394,7 @@ object WebAuthn:
 
   private def member(map: Cbor.Ast, name: Text): Optional[Cbor.Ast] =
     if !map.isMap then Unset else
-      val index = map.index(name.s)
+      val index = map.index(name)
       if index < 0 then Unset else map.value(index)
 
   // The object identifier of the extension in which a packed attestation certificate names
@@ -419,42 +418,42 @@ object WebAuthn:
 
     def refused(detail: Text): Nothing = abort(WebAuthn.Error(Error.Reason.Attestation(detail)))
 
-    val algorithm: Long = cbor(t"the attestation statement"):
-      member(statement, t"alg").lay(malformed(t"the attestation names no algorithm"))(_.long)
+    val algorithm: Long = cbor("the attestation statement"):
+      member(statement, "alg").lay(malformed("the attestation names no algorithm"))(_.long)
 
-    val signature: Data = cbor(t"the attestation statement"):
-      member(statement, t"sig").lay(malformed(t"the attestation has no signature"))(_.byteString)
+    val signature: Data = cbor("the attestation statement"):
+      member(statement, "sig").lay(malformed("the attestation has no signature"))(_.byteString)
 
-    member(statement, t"x5c").lay
+    member(statement, "x5c").lay
       ( // Self attestation: the algorithm must be the credential's own.
-        if algorithm != key.algorithm then refused(t"its algorithm is not the credential's")
-        else if !key.verify(signed, signature) then refused(t"its signature did not verify")
+        if algorithm != key.algorithm then refused("its algorithm is not the credential's")
+        else if !key.verify(signed, signature) then refused("its signature did not verify")
         else Attestation.Self ):
 
       chain =>
-        val certificates: List[Certificate] = cbor(t"the attestation's certificates"):
-          if !chain.isArray || chain.elements == 0 then malformed(t"the certificate chain is empty")
+        val certificates: List[Certificate] = cbor("the attestation's certificates"):
+          if !chain.isArray || chain.elements == 0 then malformed("the certificate chain is empty")
 
           List.range(0, chain.elements).map: index =>
             val document: Data = chain.element(index).byteString
 
             mitigate:
               case Asn1.Error(_) =>
-                WebAuthn.Error(Error.Reason.Malformed(t"an attestation certificate"))
+                WebAuthn.Error(Error.Reason.Malformed("an attestation certificate"))
 
             . protect(Der(document).as[Certificate])
 
-        val certificate = certificates.head.or(malformed(t"the certificate chain is empty"))
+        val certificate = certificates.head.or(malformed("the certificate chain is empty"))
 
         val certified = certificate.publicKey.or:
-          refused(t"the attestation certificate carries no key")
+          refused("the attestation certificate carries no key")
 
         if !Cose.Key(algorithm, certified).verify(signed, signature)
-        then refused(t"its signature did not verify")
+        then refused("its signature did not verify")
 
         // §8.2.1: an attestation certificate is not a certificate authority's, and where it
         // names the authenticator's model, that must be the model of this authenticator.
-        if certificate.authority then refused(t"the attestation certificate is an authority's")
+        if certificate.authority then refused("the attestation certificate is an authority's")
 
         certificate.extension(Aaguid).let: extension =>
           val named: Optional[Data] = safely(Der(extension).as[Asn1]) match
@@ -462,7 +461,7 @@ object WebAuthn:
             case _                       => Unset
 
           if !named.lay(false)(Crypto.constantTimeEquals(_, aaguid))
-          then refused(t"the attestation certificate is for another model of authenticator")
+          then refused("the attestation certificate is for another model of authenticator")
 
         if anchors.nil then Attestation.Certified(certificates, false) else
           mitigate:
@@ -499,45 +498,45 @@ object WebAuthn:
 
     val registration =
       mitigate:
-        case Json.Error(_) => WebAuthn.Error(Error.Reason.Malformed(t"the registration response"))
+        case Json.Error(_) => WebAuthn.Error(Error.Reason.Malformed("the registration response"))
 
       . protect(response.as[Registration])
 
     val clientData = decode(registration.response.clientData)
-    vet(clientData, t"webauthn.create", challenge, relyingParty)
+    vet(clientData, "webauthn.create", challenge, relyingParty)
 
     val document = decode(registration.response.attestationObject)
 
-    val attestation: Cbor.Ast = cbor(t"the attestation object")(Cbor.Ast.parse(document))
+    val attestation: Cbor.Ast = cbor("the attestation object")(Cbor.Ast.parse(document))
 
-    val format: Text = cbor(t"the attestation object"):
-      member(attestation, t"fmt").lay(malformed(t"the attestation names no format"))(_.string.tt)
+    val format: Text = cbor("the attestation object"):
+      member(attestation, "fmt").lay(malformed("the attestation names no format"))(_.string)
 
     val statement: Cbor.Ast =
-      member(attestation, t"attStmt").or(malformed(t"the attestation has no statement"))
+      member(attestation, "attStmt").or(malformed("the attestation has no statement"))
 
-    val authenticatorData: Data = cbor(t"the attestation object"):
-      member(attestation, t"authData")
-      . lay(malformed(t"there is no authenticator data"))(_.byteString)
+    val authenticatorData: Data = cbor("the attestation object"):
+      member(attestation, "authData")
+      . lay(malformed("there is no authenticator data"))(_.byteString)
 
     val data = authenticator(authenticatorData)
     vet(data, relyingParty, verification)
 
-    val id = data.id.or(malformed(t"no credential was attested"))
-    val aaguid = data.aaguid.or(malformed(t"no credential was attested"))
-    val encoded = data.key.or(malformed(t"no credential was attested"))
+    val id = data.id.or(malformed("no credential was attested"))
+    val aaguid = data.aaguid.or(malformed("no credential was attested"))
+    val encoded = data.key.or(malformed("no credential was attested"))
 
-    if id.length == 0 || id.length > 1023 then malformed(t"the credential identifier's length")
+    if id.length == 0 || id.length > 1023 then malformed("the credential identifier's length")
 
     if registration.id != encode(id) then abort(WebAuthn.Error(Error.Reason.Credential))
 
     val key: Cose.Key =
       mitigate:
         case error: Cbor.Error =>
-          WebAuthn.Error(Error.Reason.Malformed(t"the credential public key"))
+          WebAuthn.Error(Error.Reason.Malformed("the credential public key"))
 
         case Cose.Error(reason) =>
-          WebAuthn.Error(Error.Reason.Malformed(t"the credential public key"))
+          WebAuthn.Error(Error.Reason.Malformed("the credential public key"))
 
       . protect(Cose.Key.parse(encoded))
 
@@ -547,10 +546,10 @@ object WebAuthn:
     val signed: Data = Array.concat(authenticatorData, sha256(clientData))
 
     val established: Attestation =
-      if format == t"none" then
+      if format == "none" then
         if statement.isMap && statement.entries == 0 then Attestation.Unattested
-        else abort(WebAuthn.Error(Error.Reason.Attestation(t"a statement with the format none")))
-      else if format == t"packed" then
+        else abort(WebAuthn.Error(Error.Reason.Attestation("a statement with the format none")))
+      else if format == "packed" then
         packed(statement, signed, key, aaguid, anchors)
       else
         abort(WebAuthn.Error(Error.Reason.Format(format)))
@@ -581,7 +580,7 @@ object WebAuthn:
 
     val assertion =
       mitigate:
-        case Json.Error(_) => WebAuthn.Error(Error.Reason.Malformed(t"the assertion response"))
+        case Json.Error(_) => WebAuthn.Error(Error.Reason.Malformed("the assertion response"))
 
       . protect(response.as[Assertion])
 
@@ -589,7 +588,7 @@ object WebAuthn:
     then abort(WebAuthn.Error(Error.Reason.Credential))
 
     val clientData = decode(assertion.response.clientData)
-    vet(clientData, t"webauthn.get", challenge, relyingParty)
+    vet(clientData, "webauthn.get", challenge, relyingParty)
 
     val authenticatorData = decode(assertion.response.authenticatorData)
     val data = authenticator(authenticatorData)
@@ -610,8 +609,8 @@ object WebAuthn:
   def identifier(response: Json)(using Tactic[WebAuthn.Error], Diagnostics): Data =
     val id =
       mitigate:
-        case Json.Error(_) => WebAuthn.Error(Error.Reason.Malformed(t"the response has no id"))
+        case Json.Error(_) => WebAuthn.Error(Error.Reason.Malformed("the response has no id"))
 
-      . protect(response(t"id").as[Text])
+      . protect(response("id").as[Text])
 
     decode(id)

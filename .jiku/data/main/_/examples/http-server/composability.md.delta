@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1952672b0d5784490d6055dc0b64b41d
++           Http.Response(Http.Ok)("Hamlet")
+
+@ 0 1 0 1ef4a0814498a6e71ce4b287410f963f
++           Http.Response(Http.Ok)(Play("Hamlet", 5).in[Json])

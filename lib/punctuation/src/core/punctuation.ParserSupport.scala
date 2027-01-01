@@ -61,7 +61,7 @@ private[punctuation] object ParserSupport:
   // (first non-matching position, or end-of-string).
   private inline def walk(s: String, from: Int)(inline pred: Char => Boolean): Int =
     var j = from
-    while j < s.length && pred(s.charAt(j)) do j += 1
+    while j < s.length && pred(Primitive.charAt(s, j)) do j += 1
     j
 
   // As `walk` but consume at most `limit` chars.
@@ -71,7 +71,7 @@ private[punctuation] object ParserSupport:
   :   Int =
 
     var j = from
-    while j < s.length && (j - from) < limit && pred(s.charAt(j)) do j += 1
+    while j < s.length && (j - from) < limit && pred(Primitive.charAt(s, j)) do j += 1
     j
 
   // Walk backward from `to` (exclusive) while `pred` holds for the previous
@@ -82,7 +82,7 @@ private[punctuation] object ParserSupport:
   :   Int =
 
     var j = to
-    while j > floor && pred(s.charAt(j - 1)) do j -= 1
+    while j > floor && pred(Primitive.charAt(s, j - 1)) do j -= 1
     j
 
   // Skip up to 3 leading spaces (CommonMark indent gate). Returns the index
@@ -95,18 +95,18 @@ private[punctuation] object ParserSupport:
   // ─── line predicates and trims ────────────────────────────────────────────
 
   def isBlank(line: Text): Boolean =
-    val s = line.s
+    val s = line
     walk(s, 0)(isSpaceTab) == s.length
 
   // Number of leading-indent columns, expanding tabs to 4-column stops.
   def indentColumn(line: Text): Int =
-    val s = line.s
+    val s = line
     val n = s.length
     var i = 0
     var col = 0
 
     while i < n do
-      s.charAt(i) match
+      Primitive.charAt(s, i) match
         case ' '  => col += 1; i += 1
         case '\t' => col += 4 - (col & 3); i += 1
         case _    => return col
@@ -118,13 +118,13 @@ private[punctuation] object ParserSupport:
   // whitespace, the entire whitespace prefix is stripped and the rest returned.
   def stripIndent(line: Text, n: Int): Text =
     if n <= 0 then return line
-    val s = line.s
+    val s = line
     val len = s.length
     var i = 0
     var col = 0
 
     while i < len && col < n do
-      s.charAt(i) match
+      Primitive.charAt(s, i) match
         case ' ' =>
           col += 1; i += 1
 
@@ -138,13 +138,13 @@ private[punctuation] object ParserSupport:
             val builder = TextBuilder()
             var k = 0
             while k < leftover do { builder.append(' '); k += 1 }
-            builder.append(s.tt, i + 1, len)
+            builder.append(s, i + 1, len)
             return builder()
 
         case _ =>
-          return s.substring(i, len).nn.tt
+          return Primitive.substring(s, i, len)
 
-    if i == 0 then line else if i >= len then t"" else s.substring(i, len).nn.tt
+    if i == 0 then line else if i >= len then "" else Primitive.substring(s, i, len)
 
   // After stripping a container's marker and follow-space (which may have
   // partially consumed a tab character), build a self-contained residual:
@@ -158,8 +158,8 @@ private[punctuation] object ParserSupport:
     var i = 0
     val n = rest.length
 
-    while i < n && isSpaceTab(rest.charAt(i)) do
-      if rest.charAt(i) == ' ' then { sb.append(' '); col += 1 }
+    while i < n && isSpaceTab(Primitive.charAt(rest, i)) do
+      if Primitive.charAt(rest, i) == ' ' then { sb.append(' '); col += 1 }
       else
         val adv = 4 - (col & 3)
         var k2 = 0
@@ -167,12 +167,12 @@ private[punctuation] object ParserSupport:
 
       i += 1
 
-    if i < n then sb.append(rest.tt, i, n)
-    sb().s
+    if i < n then sb.append(rest, i, n)
+    sb()
 
   // Cut info string into whitespace-separated tokens (CommonMark spec).
   def cutInfo(info: Text): List[Text] =
-    val s = info.s
+    val s = info
     val n = s.length
     if n == 0 then return Nil
 
@@ -183,13 +183,13 @@ private[punctuation] object ParserSupport:
         i = walk(s, i)(isSpaceTab)
         val start = i
         i = walk(s, i): c => !isSpaceTab(c)
-        if i > start then result.add(s.substring(start, i).nn.tt)
+        if i > start then result.add(Primitive.substring(s, start, i))
 
   // ─── leaf classifiers ─────────────────────────────────────────────────────
 
   // ATX heading: ^ {0,3}#{1,6}( |\t|$).*?(#+)? *$
   def atxHeading(line: Text): Optional[(1 | 2 | 3 | 4 | 5 | 6, Text)] =
-    val s = line.s
+    val s = line
     val n = s.length
     val indent = leadingIndent(s)
     if indent < 0 then return Unset
@@ -197,7 +197,7 @@ private[punctuation] object ParserSupport:
     val hashEnd = walkUpTo(s, indent, 7)(_ == '#')
     val hashes = hashEnd - indent
     if hashes < 1 || hashes > 6 then return Unset
-    if hashEnd < n && !isSpaceTab(s.charAt(hashEnd)) then return Unset
+    if hashEnd < n && !isSpaceTab(Primitive.charAt(s, hashEnd)) then return Unset
 
     val contentStart = walk(s, hashEnd)(isSpaceTab)
     var contentEnd = walkBack(s, contentStart, n)(isSpaceTab)
@@ -206,13 +206,13 @@ private[punctuation] object ParserSupport:
     val hashesEnd = walkBack(s, contentStart, contentEnd)(_ == '#')
 
     val hashesPrecededBySpace =
-      hashesEnd == contentStart || isSpaceTab(s.charAt(hashesEnd - 1))
+      hashesEnd == contentStart || isSpaceTab(Primitive.charAt(s, hashesEnd - 1))
 
     if hashesEnd < contentEnd && hashesPrecededBySpace then
       contentEnd = walkBack(s, contentStart, hashesEnd)(isSpaceTab)
 
     val content =
-      if contentEnd > contentStart then s.substring(contentStart, contentEnd).nn.tt else t""
+      if contentEnd > contentStart then Primitive.substring(s, contentStart, contentEnd) else ""
 
     val level: 1 | 2 | 3 | 4 | 5 | 6 = (hashes: @unchecked) match
       case 1 => 1; case 2 => 2; case 3 => 3; case 4 => 4; case 5 => 5; case 6 => 6
@@ -221,12 +221,12 @@ private[punctuation] object ParserSupport:
 
   // Setext underline: ^ {0,3}(=+|-+) *$
   def setextUnderline(line: Text): Optional[1 | 2] =
-    val s = line.s
+    val s = line
     val n = s.length
     val indent = leadingIndent(s)
     if indent < 0 || indent >= n then return Unset
 
-    val ch = s.charAt(indent)
+    val ch = Primitive.charAt(s, indent)
     if ch != '=' && ch != '-' then return Unset
     val end = walk(s, indent)(_ == ch)
     if end == indent then return Unset
@@ -236,19 +236,19 @@ private[punctuation] object ParserSupport:
   // Thematic break: ≥3 of `-`/`*`/`_` (all the same char), spaces/tabs
   // allowed in between, no other chars.
   def isThematicBreak(line: Text): Boolean =
-    val s = line.s
+    val s = line
     val n = s.length
     val indent = leadingIndent(s)
     if indent < 0 || indent >= n then return false
 
-    val ch = s.charAt(indent)
+    val ch = Primitive.charAt(s, indent)
     if ch != '-' && ch != '*' && ch != '_' then return false
 
     var count = 0
     var i = indent
 
     while i < n do
-      val c = s.charAt(i)
+      val c = Primitive.charAt(s, i)
 
       if c == ch then count += 1 else if !isSpaceTab(c) then return false
 
@@ -259,24 +259,24 @@ private[punctuation] object ParserSupport:
   // Fence opener: ^ {0,3}(`{3,}|~{3,})(.*)$. Backtick fences cannot contain
   // backticks in the info string.
   def fenceOpener(line: Text): Optional[(Char, Int, Ordinal, Text)] =
-    val s = line.s
+    val s = line
     val n = s.length
     val indent = leadingIndent(s)
     if indent < 0 || indent >= n then return Unset
 
-    val ch = s.charAt(indent)
+    val ch = Primitive.charAt(s, indent)
     if ch != '`' && ch != '~' then return Unset
     val end = walk(s, indent)(_ == ch)
     val count = end - indent
     if count < 3 then return Unset
 
-    val info = s.substring(end, n).nn.tt.trim
+    val info = Primitive.substring(s, end, n).trim
     if ch == '`' && info.contains('`') then return Unset
     (ch, count, indent.z, info)
 
   // Fence closer: ^ {0,3}(`{minCount,}|~{minCount,}) *$
   def isFenceCloser(line: Text, fenceChar: Char, minCount: Int): Boolean =
-    val s = line.s
+    val s = line
     val n = s.length
     val indent = leadingIndent(s)
     if indent < 0 then return false
@@ -293,8 +293,10 @@ private[punctuation] object ParserSupport:
     var j = markerEnd
     var postCol = 0
 
-    while j < s.length && isSpaceTab(s.charAt(j)) && postCol < 5 do
-      if s.charAt(j) == ' ' then postCol += 1 else postCol += 4 - ((markerColEnd + postCol) & 3)
+    while j < s.length && isSpaceTab(Primitive.charAt(s, j)) && postCol < 5 do
+      if Primitive.charAt(s, j) == ' '
+      then postCol += 1
+      else postCol += 4 - ((markerColEnd + postCol) & 3)
 
       j += 1
 
@@ -312,34 +314,34 @@ private[punctuation] object ParserSupport:
       markerColEnd: Int )
   :   (Ordinal, Text) =
 
-    if markerEnd >= n || isBlank(s.substring(markerEnd, n).nn.tt) then
-      ((markerColEnd + 1).z, t"")
+    if markerEnd >= n || isBlank(Primitive.substring(s, markerEnd, n)) then
+      ((markerColEnd + 1).z, "")
     else if postCol >= 5 then
       // 5+ rule: consume only the first post-marker char as follow-space;
       // remaining post-marker whitespace becomes residual leading content.
-      val firstCh = s.charAt(markerEnd)
+      val firstCh = Primitive.charAt(s, markerEnd)
       val firstAdvance = if firstCh == ' ' then 1 else 4 - (markerColEnd & 3)
       val nextCol = markerColEnd + firstAdvance
-      val tail = if markerEnd + 1 >= n then "" else s.substring(markerEnd + 1, n).nn
-      ((markerColEnd + 1).z, buildResidual(tail, nextCol, firstAdvance - 1).tt)
+      val tail = if markerEnd + 1 >= n then "" else Primitive.substring(s, markerEnd + 1, n)
+      ((markerColEnd + 1).z, buildResidual(tail, nextCol, firstAdvance - 1))
     else
       // 1–4 cols of follow consume all post-marker whitespace.
-      val tail = if j >= n then "" else s.substring(j, n).nn
-      ((markerColEnd + postCol).z, buildResidual(tail, markerColEnd + postCol, 0).tt)
+      val tail = if j >= n then "" else Primitive.substring(s, j, n)
+      ((markerColEnd + postCol).z, buildResidual(tail, markerColEnd + postCol, 0))
 
   // Bullet list marker: ^ {0,3}([-*+])( +|\t|$)(.*)$. `contentIndent` is the
   // visual column at which the item's content begins (used by `ListItemBuilder`
   // to know how many columns to strip from continuation lines).
   def bulletMarker(line: Text): Optional[BulletMarker] =
-    val s = line.s
+    val s = line
     val n = s.length
     val indent = leadingIndent(s)
     if indent < 0 || indent >= n then return Unset
 
-    val ch = s.charAt(indent)
+    val ch = Primitive.charAt(s, indent)
     if ch != '-' && ch != '+' && ch != '*' then return Unset
     val markerEnd = indent + 1
-    if markerEnd < n && !isSpaceTab(s.charAt(markerEnd)) then return Unset
+    if markerEnd < n && !isSpaceTab(Primitive.charAt(s, markerEnd)) then return Unset
 
     val markerColEnd = indent + 1
     val (j, postCol) = postMarkerWhitespace(s, markerEnd, markerColEnd)
@@ -348,7 +350,7 @@ private[punctuation] object ParserSupport:
 
   // Ordered list marker: ^ {0,3}(\d{1,9})([.)])( +|\t|$)(.*)$
   def orderedMarker(line: Text): Optional[OrderedMarker] =
-    val s = line.s
+    val s = line
     val n = s.length
     val indent = leadingIndent(s)
     if indent < 0 || indent >= n then return Unset
@@ -357,13 +359,13 @@ private[punctuation] object ParserSupport:
     val digitCount = digitEnd - indent
     if digitCount < 1 || digitEnd >= n then return Unset
 
-    val delimChar = s.charAt(digitEnd)
+    val delimChar = Primitive.charAt(s, digitEnd)
     if delimChar != '.' && delimChar != ')' then return Unset
     val markerEnd = digitEnd + 1
-    if markerEnd < n && !isSpaceTab(s.charAt(markerEnd)) then return Unset
+    if markerEnd < n && !isSpaceTab(Primitive.charAt(s, markerEnd)) then return Unset
 
     val start =
-      Numerals.int(s.substring(indent, digitEnd).nn.tt)(return Unset)
+      Numerals.int(Primitive.substring(s, indent, digitEnd))(return Unset)
 
     val markerColEnd = indent + digitCount + 1
     val (j, postCol) = postMarkerWhitespace(s, markerEnd, markerColEnd)
@@ -399,6 +401,6 @@ private[punctuation] object ParserSupport:
 
   // True if the line starts a blockquote (`>` after 0–3 leading spaces).
   def startsBlockQuote(line: Text): Boolean =
-    val s = line.s
+    val s = line
     val indent = leadingIndent(s)
-    indent >= 0 && indent < s.length && s.charAt(indent) == '>'
+    indent >= 0 && indent < s.length && Primitive.charAt(s, indent) == '>'

@@ -70,9 +70,9 @@ an `Element` also offers everything which `Node` and `EventTarget` declare:
 ```scala fuel
 typecheck
 ##
-val paragraph: Foreign of "Element" from Browser = document.createElement(t"p")
-val marked = paragraph.setAttribute(t"lang", t"da")
-val removed = window.document.createElement(t"p").remove()
+val paragraph: Foreign of "Element" from Browser = document.createElement("p")
+val marked = paragraph.setAttribute("lang", "da")
+val removed = window.document.createElement("p").remove()
 ```
 
 `Window` declares a `document` attribute, so the same page can be reached by either route.
@@ -85,7 +85,7 @@ is written:
 compile
 errors show
 ##
-document.getElementByld(t"heading")
+document.getElementByld("heading")
 ```
 
 So is an argument of the wrong type:
@@ -113,7 +113,7 @@ compile:
 compile
 errors show
 ##
-document.getElementById(t"heading").remove()
+document.getElementById("heading").remove()
 ```
 
 A value which may be absent has instead the vocabulary of an
@@ -133,8 +133,8 @@ row  `lay(other)(function)`  what the function makes of the value, or another va
 ```scala fuel
 typecheck
 ##
-val heading: Foreign of Optional["Element"] from Browser = document.getElementById(t"heading")
-val title: Foreign of "Element" from Browser = heading.or(document.createElement(t"h1"))
+val heading: Foreign of Optional["Element"] from Browser = document.getElementById("heading")
+val title: Foreign of "Element" from Browser = heading.or(document.createElement("h1"))
 val cleared = heading.let((found: Foreign of "Element" from Browser) => found.remove())
 ```
 
@@ -161,7 +161,7 @@ may be beyond the end, so the element may be absent too:
 ```scala fuel
 typecheck
 ##
-val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(t".btn")(0)
+val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(".btn")(0)
 ```
 
 An array, which WebIDL calls a `sequence` or a `FrozenArray`, has a `length`, and is indexed
@@ -185,7 +185,7 @@ called by that name. `Storage` declares `getItem`, `setItem` and `removeItem` so
 ```scala fuel
 typecheck
 ##
-val prompted = window.localStorage.getItem(t"cue")
+val prompted = window.localStorage.getItem("cue")
 ```
 
 ### Values that cross the boundary
@@ -238,7 +238,7 @@ case class Cue(name: Text)
 
 given cue: (Cue is Constructible in Browser of "Event" by Text) = Constructible(_.name)
 
-val exit = window.dispatchEvent(Cue(t"exit"))
+val exit = window.dispatchEvent(Cue("exit"))
 ```
 
 `dispatchEvent` wants an `Event`, so the cue is passed as `new Event('exit')`. The
@@ -292,7 +292,7 @@ escaped:
 ```scala fuel
 run
 ##
-Out.println(Javascript.serialize(window.alert(t"it's done").expr))
+Out.println(Javascript.serialize(window.alert("it's done").expr))
 ```
 
 The expression itself is plain data, and can be inspected, or matched on. The first sample
@@ -325,7 +325,7 @@ and no unchecked text can take its place:
 compile
 errors show
 ##
-Button(onclick = t"document.getElementById('heading').focus()")
+Button(onclick = "document.getElementById('heading').focus()")
 ```
 
 Only a foreign value from the `Browser` ecosystem is accepted. A foreign expression from
@@ -345,7 +345,7 @@ parse
 ##
 val census: Javascript = Javascript.script:
   '{
-    val name: Text = t"Horatio"
+    val name: Text = "Horatio"
     window.alert(t"$name has ${name.length} letters")
   }
 ```
@@ -362,8 +362,8 @@ A `Javascript` value has the media type `text/javascript`, so an
 parse
 ##
 request.target match
-  case t"/census.js" => Http.Response(Http.Ok)(census)
-  case _             => Http.Response(Http.NotFound)(t"No such page")
+  case "/census.js" => Http.Response(Http.Ok)(census)
+  case _             => Http.Response(Http.NotFound)("No such page")
 ```
 
 The quote is compiled a second time, for another platform, and that limits what it may
@@ -423,11 +423,11 @@ parse
 ##
 val entrance: Javascript = Javascript.script:
   '{
-    val stage = document.getElementById(t"stage").or(document.createElement(t"div"))
-    val line = document.createElement(t"p")
-    line.setAttribute(t"lang", t"da")
+    val stage = document.getElementById("stage").or(document.createElement("div"))
+    val line = document.createElement("p")
+    line.setAttribute("lang", "da")
     stage.appendChild(line)
-    stage.narrow["HTMLElement"].title = t"Elsinore"
+    stage.narrow["HTMLElement"].title = "Elsinore"
   }
 ```
 
@@ -443,9 +443,9 @@ parse
 ##
 val survey: Javascript = Javascript.script:
   '{
-    val stage = document.getElementById(t"stage").or(document.createElement(t"div"))
+    val stage = document.getElementById("stage").or(document.createElement("div"))
     val name: Text = stage.tagName.call()
-    val lit: Boolean = stage.hasAttribute(t"lang").call()
+    val lit: Boolean = stage.hasAttribute("lang").call()
     if lit then window.alert(t"The stage is a $name")
   }
 ```
@@ -459,9 +459,9 @@ parse
 val haunting: Javascript = Javascript.script:
   '{
     val ghost: Optional[Foreign of "Element" from Browser] =
-      document.getElementById(t"ghost").call()
+      document.getElementById("ghost").call()
 
-    if ghost.absent then window.alert(t"It is not here")
+    if ghost.absent then window.alert("It is not here")
   }
 ```
 
@@ -477,13 +477,13 @@ parse
 ##
 val knocking: Javascript = Javascript.script:
   '{
-    val door = document.getElementById(t"door").or(document.createElement(t"p"))
+    val door = document.getElementById("door").or(document.createElement("p"))
 
     door.addEventListener
-      ( t"click",
+      ( "click",
         (event: Foreign of "MouseEvent" from Browser) =>
           val across: Int = event.clientX.call()
-          if across > 100 then window.alert(t"Knock, knock")
+          if across > 100 then window.alert("Knock, knock")
           event.preventDefault() )
   }
 ```
@@ -515,9 +515,9 @@ parse
 ##
 val reading: Javascript = Javascript.script:
   '{
-    window.fetch(t"/hamlet")
+    window.fetch("/hamlet")
     . map((response: Foreign of "Response" from Browser) => response.text())
-    . recover((error: Foreign of "any" from Browser) => t"The rest is silence")
+    . recover((error: Foreign of "any" from Browser) => "The rest is silence")
     . map((words: Text) => window.alert(words))
   }
 ```
@@ -532,7 +532,7 @@ parse
 val waiting: Javascript = Javascript.script:
   '{
     promise:
-      val response = window.fetch(t"/hamlet").await()
+      val response = window.fetch("/hamlet").await()
       val words: Text = response.text().await().call()
       window.alert(words)
   }
@@ -552,7 +552,7 @@ parse
 val hasty: Javascript = Javascript.worker:
   '{
     worker.addEventListener
-      ( t"fetch",
+      ( "fetch",
         (event: Foreign of "FetchEvent" from Browser) =>
           event.respondWith:
             promise:
@@ -575,7 +575,7 @@ parse
 ##
 val address: Javascript = Javascript.script:
   '{
-    val play = Browser.URL(t"/hamlet?act=3", t"https://globe.example")
+    val play = Browser.URL("/hamlet?act=3", "https://globe.example")
     val host: Text = play.hostname.call()
     window.alert(host)
   }
@@ -594,9 +594,9 @@ parse
 ##
 val exeunt: Javascript = Javascript.script:
   '{
-    val exit = Browser.Event(t"exit", (bubbles = true, cancelable = false))
+    val exit = Browser.Event("exit", (bubbles = true, cancelable = false))
     document.dispatchEvent(exit)
-    window.fetch(t"/hamlet", (method = t"POST", keepalive = true))
+    window.fetch("/hamlet", (method = "POST", keepalive = true))
   }
 ```
 
@@ -613,7 +613,7 @@ parse
 val prompter: Javascript = Javascript.worker:
   '{
     worker.addEventListener
-      ( t"fetch",
+      ( "fetch",
         (event: Foreign of "FetchEvent" from Browser) =>
           event.respondWith:
             promise:
@@ -648,8 +648,8 @@ def icon(size: Int): Raster in Png = Raster(size, size)((x, y) => Chroma(0x8b000
 
 val globe: Pwa =
   Pwa
-    ( name    = t"The Globe",
-      short   = t"Globe",
+    ( name    = "The Globe",
+      short   = "Globe",
       theme   = Chroma(0x8b0000),
       icons   = List(icon(192), icon(512)),
       offline = List(%.on[Www], (% / "hamlet").on[Www]),
@@ -669,8 +669,8 @@ parse
 ##
 globe.serve:
   request.target match
-    case t"/" => Http.Response(Http.Ok)(page)
-    case _    => Http.Response(Http.NotFound)(t"No such page")
+    case "/" => Http.Response(Http.Ok)(page)
+    case _    => Http.Response(Http.NotFound)("No such page")
 ```
 
 ```tabular
@@ -713,7 +713,7 @@ typecheck
 ##
 val stage: Pwa =
   Pwa
-    ( name       = t"The Globe",
+    ( name       = "The Globe",
       offline    = List(%.on[Www]),
       version    = v"3.2.0",
       assets     = Pwa.Strategy.Refreshing,

@@ -45,7 +45,7 @@ object Redirect:
 
 
   given redirect: Redirect is Servable = redirect =>
-    val headers = List(Http.Header(t"location", redirect.location))
+    val headers = List(Http.Header("location", redirect.location))
     val status = if redirect.permanent then Http.MovedPermanently else Http.Found
     Http.Response(status, location = redirect.location)()
 

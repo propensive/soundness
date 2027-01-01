@@ -1,0 +1,27 @@
+jiku 2 release
+
+@ 0 1 0 1e980b6a0a3dbd71080a01901e24976e
++ val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
+
+@ 0 1 0 1fb3cd4d956c01150b47de3432210573
++ val token: Authorization = issuer.clientCredentials("read", "write")
+
+@ 0 1 0 00287db35f27f7f11d378a4848ff0015
++ val mayRead: Boolean = token.grants(List("read"))
+
+@ 0 1 0 0e9eb7726cb1284e056f489a1121dd70
++ val flow = Issuer(url"https://issuer.example/token", "client-1", Unset,
+
+@ 0 2 0 1fa3892996f770f109931a073f2d44af
++ val state = "a7f3c9"
++ val destination = flow.authorizationUrl(List("read"), state, pkce)
+
+@ 0 1 0 02ce7f585e7323f517423dc7f4f475fb
++ given key: ("api_key" is Credential to Text) = Credential("…")
+
+@ 0 2 0 150f187d9a65a3ce15b4704ca433422b
++ val provider = Oidc.discover("https://accounts.example")
++ val login = provider.client("client-1", "s3cret", url"https://app.example/callback")
+
+@ 0 1 0 0e11bb161cac60b512fd6ab7618e844c
++   Oidc.identify[Rsa[2048]](authorization, keys, provider.issuer, "client-1", "n-0S6_WzA2Mj")

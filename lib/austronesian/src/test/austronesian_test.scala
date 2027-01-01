@@ -86,7 +86,7 @@ object Tests extends Suite("pojo", m"Austronesian tests"):
     . assert(_ == Color.Green)
 
     test(m"Encode a present optional field as an array of one"):
-      Sonnet(18, t"Mr. W. H.").pojo
+      Sonnet(18, "Mr. W. H.").pojo
     . assert(_ === Pojo(scala.Array[Object](java.lang.Integer.valueOf(18).nn, scala.Array[Object]("Mr. W. H."))))
 
     test(m"Encode an absent optional field as an empty array"):
@@ -94,8 +94,8 @@ object Tests extends Suite("pojo", m"Austronesian tests"):
     . assert(_ === Pojo(scala.Array[Object](java.lang.Integer.valueOf(18).nn, scala.Array[Object]())))
 
     test(m"Roundtrip a present optional field"):
-      unsafely(Sonnet(18, t"Mr. W. H.").pojo.as[Sonnet])
-    . assert(_ == Sonnet(18, t"Mr. W. H."))
+      unsafely(Sonnet(18, "Mr. W. H.").pojo.as[Sonnet])
+    . assert(_ == Sonnet(18, "Mr. W. H."))
 
     test(m"Roundtrip an absent optional field"):
       unsafely(Sonnet(130, Unset).pojo.as[Sonnet])
@@ -111,14 +111,14 @@ object Tests extends Suite("pojo", m"Austronesian tests"):
     . assert(_ == true)
 
     test(m"Roundtrip a case class holding bytes"):
-      unsafely(Scroll(t"Prospero's book", Data(1, 2, 3)).pojo.as[Scroll])
-    . assert(_ == Scroll(t"Prospero's book", Data(1, 2, 3)))
+      unsafely(Scroll("Prospero's book", Data(1, 2, 3)).pojo.as[Scroll])
+    . assert(_ == Scroll("Prospero's book", Data(1, 2, 3)))
 
     test(m"A text is not decoded as bytes"):
-      safely(t"Prospero's book".pojo.as[Data])
+      safely("Prospero's book".pojo.as[Data])
     . assert(_ == Unset)
 
-    val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
+    val tree = Tree("root", List(Tree("a", Nil), Tree("b", List(Tree("c", Nil)))))
 
     test(m"Roundtrip a type recursive through a List"):
       unsafely(tree.pojo.as[Tree])

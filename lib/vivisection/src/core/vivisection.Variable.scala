@@ -81,20 +81,20 @@ object Variable:
       case Arr(id, component, length, prefix) =>
         // `indexed` numbers from `Prim`, so the subscript reads the zero-based `n0`.
         val items: List[Text] = prefix.indexed.map: (element, index) =>
-          val subscript = index.n0.tt.s.map { digit => (digit + 8272).toChar }.mkString
-          (subscript+render(element).s).tt
+          val subscript = index.n0.tt.stdlib.map: digit => (digit + 8272).toChar
+          (subscript+render(element))
 
         // The prefix is bounded by `Halt.prefixLength`, so counting it is a handful of cells.
-        val ellipsis = if length > prefix.size then t"…" else t""
+        val ellipsis = if length > prefix.size then "…" else ""
 
-        items.join(t"⦋${letter(component).tt}", t"∣", t"$ellipsis⦌＠${id.long}")
+        items.join(t"⦋${letter(component)}", "∣", t"$ellipsis⦌＠${id.long}")
 
       case Obj(id, cls) =>
-        val simple: Text = cls.offsetOf(t".", Rtl).lay(cls)(cls.after(_))
+        val simple: Text = cls.offsetOf(".", Rtl).lay(cls)(cls.after(_))
         t"$simple＠${id.long}"
 
       case Null =>
-        t"null"
+        "null"
 
     private def letter(tag: Jdwp.Tag): String = tag match
       case Jdwp.Tag.ByteTag    => "🅱"
@@ -119,81 +119,87 @@ object Variable:
 
   given inspectable: Variable is Inspectable = variable =>
     val value = variable.state match
-      case State.Unforced => t"∿∿∿"
-      case State.Forced   => variable.value.let(_.inspect).or(t"○")
+      case State.Unforced => "∿∿∿"
+      case State.Forced   => variable.value.let(_.inspect).or("○")
 
     t"${variable.name}:$value"
 
   // Maps a JVM type signature to the wire tag with which to request a value of that type. Every
   // reference signature requests with the generic object tag; the VM's reply carries the precise
   // tag.
-  private[vivisection] def tag(signature: Text): Jdwp.Tag = Jdwp.Tag(signature.s.charAt(0))
+  private[vivisection] def tag(signature: Text): Jdwp.Tag =
+    Jdwp.Tag(scala.Primitive.charAt(signature, 0))
 
   // Renders a JVM type signature as the Scala type it erased from, as far as the signature alone
   // can say: primitives by name, `Lscala/collection/List;` as `scala.collection.List`, arrays
   // recursively. A module class's trailing `$` is dropped and inner-class `$`s read as dots.
-  private[vivisection] def demangle(signature: Text): Text = signature.s.charAt(0) match
-    case 'B' => t"Byte"
-    case 'C' => t"Char"
-    case 'D' => t"Double"
-    case 'F' => t"Float"
-    case 'I' => t"Int"
-    case 'J' => t"Long"
-    case 'S' => t"Short"
-    case 'Z' => t"Boolean"
-    case 'V' => t"Unit"
-    case '[' => t"Array[${demangle(signature.skip(1))}]"
+  private[vivisection] def demangle(signature: Text): Text =
+    scala.Primitive.charAt(signature, 0) match
+      case 'B' => "Byte"
+      case 'C' => "Char"
+      case 'D' => "Double"
+      case 'F' => "Float"
+      case 'I' => "Int"
+      case 'J' => "Long"
+      case 'S' => "Short"
+      case 'Z' => "Boolean"
+      case 'V' => "Unit"
+      case '[' => t"Array[${demangle(signature.skip(1))}]"
 
-    case 'L' =>
-      val name = signature.skip(1).skip(1, Rtl)
-      val stripped = if name.ends(t"$$") then name.skip(1, Rtl) else name
-      stripped.sub(t"/", t".").sub(t"$$", t".")
+      case 'L' =>
+        val name = signature.skip(1).skip(1, Rtl)
+        val stripped = if name.ends("$") then name.skip(1, Rtl) else name
+        stripped.sub("/", ".").sub("$", ".")
 
-    case _ =>
-      signature
+      case _ =>
+        signature
 
   // The name a wire tag implies, for values whose signature is not to hand (array elements).
   private[vivisection] def tagName(tag: Jdwp.Tag): Text = tag match
-    case Jdwp.Tag.ByteTag    => t"Byte"
-    case Jdwp.Tag.CharTag    => t"Char"
-    case Jdwp.Tag.DoubleTag  => t"Double"
-    case Jdwp.Tag.FloatTag   => t"Float"
-    case Jdwp.Tag.IntTag     => t"Int"
-    case Jdwp.Tag.LongTag    => t"Long"
-    case Jdwp.Tag.ShortTag   => t"Short"
-    case Jdwp.Tag.BooleanTag => t"Boolean"
-    case Jdwp.Tag.VoidTag    => t"Unit"
-    case Jdwp.Tag.StringTag  => t"String"
-    case Jdwp.Tag.ArrayTag   => t"Array"
-    case _                   => t"Object"
+    case Jdwp.Tag.ByteTag    => "Byte"
+    case Jdwp.Tag.CharTag    => "Char"
+    case Jdwp.Tag.DoubleTag  => "Double"
+    case Jdwp.Tag.FloatTag   => "Float"
+    case Jdwp.Tag.IntTag     => "Int"
+    case Jdwp.Tag.LongTag    => "Long"
+    case Jdwp.Tag.ShortTag   => "Short"
+    case Jdwp.Tag.BooleanTag => "Boolean"
+    case Jdwp.Tag.VoidTag    => "Unit"
+    case Jdwp.Tag.StringTag  => "String"
+    case Jdwp.Tag.ArrayTag   => "Array"
+    case _                   => "Object"
 
   // Strips the owner-qualified prefix from an outer-accessor field name: a class reaching an
   // enclosing instance's member `seed` sees it as a field named `pkg$Owner$$seed`, where the `$$`
   // separates the mangled owner path from the written name. Names without `$$` are returned as-is.
   private[vivisection] def fieldName(name: Text): Text =
-    val index = name.s.lastIndexOf("$$")
+    val index = scala.Primitive.lastIndexOf(name, "$$")
     if index < 0 then name else name.skip(index + 2)
 
   // Recovers the written name from a compiler-mangled capture field: `x$3` was `x`. `Unset` for
   // any name which does not carry a purely numeric suffix.
   private[vivisection] def captured(name: Text): Optional[Text] =
-    val string = name.s
-    val dollar = string.lastIndexOf('$')
+    val string = name
+    val dollar = scala.Primitive.lastIndexOf(string, '$')
 
     if dollar <= 0 then Unset else
-      val suffix = string.substring(dollar + 1).nn
+      val suffix = scala.Primitive.substring(string, dollar + 1)
 
-      if suffix.length > 0 && suffix.forall(_.isDigit) then name.keep(dollar) else Unset
+      if scala.Primitive.length(suffix) > 0 && suffix.stdlib.forall(_.isDigit)
+      then name.keep(dollar)
+      else Unset
 
   // Recovers the written name from a lazy val's backing field: `x$lzy2` was `x`.
   private[vivisection] def lazyField(name: Text): Optional[Text] =
-    val string = name.s
-    val index = string.lastIndexOf("$lzy")
+    val string = name
+    val index = scala.Primitive.lastIndexOf(string, "$lzy")
 
     if index <= 0 then Unset else
-      val suffix = string.substring(index + 4).nn
+      val suffix = scala.Primitive.substring(string, index + 4)
 
-      if suffix.length > 0 && suffix.forall(_.isDigit) then name.keep(index) else Unset
+      if scala.Primitive.length(suffix) > 0 && suffix.stdlib.forall(_.isDigit)
+      then name.keep(index)
+      else Unset
 
 // A logical variable visible at a suspended frame: the name and form the programmer wrote,
 // recovered from the JVM's storage form before anything downstream sees it — captures

@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 4 1 0 0d4c0205dfe84a6f0073d8f6e6203c0f
++       val word: Text = "presentation".hyphenate(hyphen = '-')
+
+@ 0 2 0 074f702ffb117caf04f918bb5159659b
++       val word: Text = "presentation".hyphenate(hyphen = '-')
++       val wider: Text = "presentation".hyphenate(hyphen = '-', leftMin = 4)

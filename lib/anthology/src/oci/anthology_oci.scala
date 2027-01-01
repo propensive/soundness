@@ -43,7 +43,6 @@ import denominative.*
 import digression.*
 import embarcadero.*
 import galilei.*
-import gossamer.*
 import parasite.*
 import prepositional.*
 import rudiments.*
@@ -79,8 +78,8 @@ object ociEdges:
   // The world a component exports `wasi:http/incoming-handler` from is, by construction, the
   // standard HTTP proxy world; naming it as the artifact's `target` is what lets a host know the
   // component is servable without inspecting its exports one by one.
-  private val incomingHandler = t"wasi:http/incoming-handler@0.2.0"
-  private val proxy = t"wasi:http/proxy@0.2.0"
+  private val incomingHandler = "wasi:http/incoming-handler@0.2.0"
+  private val proxy = "wasi:http/proxy@0.2.0"
 
   def apply()(using world: Wasi.World): List[Edge] =
     List(Edge(Wasi(Wasi.Version.Wasip2), OciImage, OciTool(world)))
@@ -88,7 +87,7 @@ object ociEdges:
   private case class OciTool(world: Wasi.World) extends Tool:
     type Settings = OciConfiguration
 
-    def name: Text = t"oci"
+    def name: Text = "oci"
     def initial: OciConfiguration = OciConfiguration()
 
     def run
@@ -115,7 +114,7 @@ object ociEdges:
 
     try
       val bytes: Data =
-        jnf.Files.readAllBytes(jnf.Paths.get(component.encode.s).nn).nn.pipe(Array.unsafeFrozen)
+        jnf.Files.readAllBytes(jnf.Paths.get(component.encode).nn).nn.pipe(Array.unsafeFrozen)
 
       val image =
         Oci.Image.wasm
@@ -128,10 +127,10 @@ object ociEdges:
             annotations  = if form.annotations.nil then Unset else form.annotations )
 
       val archive = out / "image.tar"
-      jnf.Files.createDirectories(jnf.Paths.get(out.encode.s))
+      jnf.Files.createDirectories(jnf.Paths.get(out.encode))
 
       jnf.Files.write
-        ( jnf.Paths.get(archive.encode.s).nn,
+        ( jnf.Paths.get(archive.encode).nn,
           Array.unsafeJvm(image.archive.source[Data].memoize) )
 
       archive
@@ -145,14 +144,14 @@ object ociEdges:
   // no interfaces rather than failing the link — the component is still valid, only less well
   // described.
   private def interfaces(world: Wasi.World): (List[Text], List[Text]) =
-    val files = jnf.Paths.get(world.directory.encode.s).nn.toFile.nn.listFiles.nn
+    val files = jnf.Paths.get(world.directory.encode).nn.toFile.nn.listFiles.nn
 
     def search(index: Int): Optional[Wit.Dialect.World] =
       if index >= files.length then Unset else
         val file = files(index).nn
 
-        if !file.getName.nn.endsWith(".wit") then search(index + 1) else
-          val text = String(jnf.Files.readAllBytes(file.toPath.nn).nn, "UTF-8").tt
+        if !Primitive.endsWith(file.getName.nn, ".wit") then search(index + 1) else
+          val text = String(jnf.Files.readAllBytes(file.toPath.nn).nn, "UTF-8")
 
           // A file that does not parse, like one without the world, contributes nothing.
           safely(Wit.Dialect.worlds(text).at(world.world)).or(search(index + 1))

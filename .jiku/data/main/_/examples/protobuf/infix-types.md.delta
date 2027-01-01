@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 00c4ea02555c9a85072c2a8551584c10
++       val message: Protobuf = Ticket("Pericles", 12).in[Protobuf]
+
+@ 6 1 0 1d2ef2e00e1dbe1801d14e5ec6294562
++       val bytes: Data = Ticket("Pericles", 12).in[Data over Protobuf]
+
+@ 6 1 0 18c807d2da5c39e91a0eff13c88df002
++       val bytes: Data = Ticket("Pericles", 12).in[Data over Protobuf]

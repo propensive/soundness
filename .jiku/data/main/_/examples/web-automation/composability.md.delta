@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 121807501fd2baed0c57d8c6045a3cc2
++   highlight Name[DomId]("query")  an identifier, checked as one
+
+@ 0 1 0 1f69a637258bc86b0ce63f8e986c28e9
++           browser.element(Name[DomId]("query")).value("Illyria")

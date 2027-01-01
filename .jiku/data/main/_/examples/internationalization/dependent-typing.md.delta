@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 00db9693b8f056e80c35de24ee6ab042
++       val farewell: Polyglot[Text, en] = en("Farewell")
+
+@ 0 1 0 11e3df0465b3cc931841c4bc5e1839b4
++   highlight fr("Adieu")  adds fr to the type
+
+@ 0 1 0 0d7c8db661830f2e021417a67644f3f0
++       val farewell: Polyglot[Text, en & fr] = en("Farewell") | fr("Adieu")
+
+@ 0 1 0 0c74ef918f85b5ef0592b0d8eef8b191
++   highlight de("Lebewohl")  adds de to the type
+
+@ 0 1 0 0427f7f671fa4af9071d75dee71f4aee
++         en("Farewell") | fr("Adieu") | de("Lebewohl")

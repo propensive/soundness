@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0c7952de6370096a11df1c27771b0f8f
++   highlight Axis("acts")(3,..5)
+
+@ 0 1 0 0116d1e1088a94b41b8486515dd9a839
++           test(m"a play has an interval").over(Axis("acts")(3, 5)): acts =>

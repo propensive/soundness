@@ -1,0 +1,39 @@
+jiku 2 release
+
+@ 0 1 0 184cbfa2d280e87b1fa895ad2d79299e
++     val payload: Data = "the quick brown fox jumps over the lazy dog".in[Data]
+
+@ 0 1 0 167dade96aafeb5203205969369327bc
++     compressed.decompress[Gzip].utf8   // "the quick brown fox jumps over the lazy dog"
+
+@ 2 1 0 0285c63f56c2dde311af26000f4d002c
++       val payload: Data = ("the quick brown fox " * 40).in[Data]
+
+@ 0 2 0 1b065d0121d25bcb00cf0a6489cfc798
++       val payload: Data = "the quick brown fox jumps over the lazy dog".in[Data]
++       payload.compress[Gzip].decompress[Gzip].utf8   // "the quick brown fox jumps over the lazy dog"
+
+@ 7 1 0 0423d624b8318c540b21aaf95d50b63e
++       val payload: Data = ("the quick brown fox " * 40).in[Data]
+
+@ 7 1 0 02d961dcdddd03bd0f302f2cd4819fa4
++       val payload: Data = ("the quick brown fox " * 40).in[Data]
+
+@ 7 1 0 104151894f3c6ba8155324efe10857db
++       val payload: Data = ("the quick brown fox " * 40).in[Data]
+
+@ 7 1 0 037e935b1b80b84e072fb7935294ae97
++       val payload: Data = ("the quick brown fox " * 40).in[Data]
+
+@ 7 1 0 12b4e8fda6263b640ffefcfd23b2cf92
++       val payload: Data = ("the quick brown fox " * 40).in[Data]
+
+@ 7 1 0 14f34a2a938667d105c58034a95c7fad
++       val payload: Data = ("the quick brown fox " * 40).in[Data]
+
+@ 7 1 0 14c04ea293fb4f2c0346176c7d2eb03d
++       val payload: Data = ("the quick brown fox " * 40).in[Data]
+
+@ 0 2 0 1a1f3721487f6edc0c7af0d2329a1fdb
++       val base: Data = "the quick brown fox jumps over the lazy dog".in[Data]
++       val next: Data = "the quick brown fox jumped over the lazy dog".in[Data]

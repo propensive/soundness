@@ -33,7 +33,6 @@
 package quantitative
 
 import scala.language.implicitConversions
-import scala.quoted.*
 
 import anticipation.*
 import gossamer.*
@@ -379,4 +378,4 @@ object internal extends protointernal:
 
           t"$unit$exponent"
 
-      . join(t"·")
+      . join("·")

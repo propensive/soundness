@@ -78,7 +78,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
             import strategies.throwUnsafely
 
             val esc = 0x1b.toChar
-            val pty = Pty(10, 3).consume(t"hello\r\nworld")
+            val pty = Pty(10, 3).consume("hello\r\nworld")
             pty.buffer.render   // "hello     \nworld     \n          "
       frame
         label The cursor sent home, and a bold X written over the h
@@ -87,7 +87,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
             import strategies.throwUnsafely
 
             val esc = 0x1b.toChar
-            val pty = Pty(10, 3).consume(t"hello\r\nworld").consume(t"$esc[H$esc[1mX")
+            val pty = Pty(10, 3).consume("hello\r\nworld").consume(t"$esc[H$esc[1mX")
             pty.buffer.render                   // "Xello     \nworld     \n          "
             pty.buffer.style(Prim, Prim).bold   // true
       frame
@@ -97,7 +97,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
             import strategies.throwUnsafely
 
             val esc = 0x1b.toChar
-            val pty = Pty(10, 3).consume(t"hello\r\nworld").consume(t"$esc[H$esc[1mX$esc[2;1H$esc[2K")
+            val pty = Pty(10, 3).consume("hello\r\nworld").consume(t"$esc[H$esc[1mX$esc[2;1H$esc[2K")
             pty.buffer.render   // "Xello     \n          \n          "
             pty.cursor          // row two, column one: cell 10 of a ten-column screen
       ##
@@ -169,7 +169,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
         val esc = 0x1b.toChar
         val pty = Pty(20, 5).consume(t"$esc]0;Build$esc\\$esc[?25l$esc[2;4r")
 
-        pty.state.title        // t"Build"
+        pty.state.title        // "Build"
         pty.state.hideCursor   // true
         pty.state.scrollTop    // Sec
         ```
@@ -246,7 +246,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
       val esc = 0x1b.toChar
       val pty = Pty(10, 4)
       val first = pty.consume(t"A$esc[3")    // ends partway through a sequence
-      val second = first.consume(t"1mB")     // the sequence completes: B is red
+      val second = first.consume("1mB")     // the sequence completes: B is red
       second.buffer.style(Sec, Prim).foreground   // Chroma(222, 56, 43)
       ```
 
@@ -278,7 +278,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
               import strategies.throwUnsafely
 
               val esc = 0x1b.toChar
-              val style = Pty(10, 1).consume(t"A").buffer.style(Prim, Prim)
+              val style = Pty(10, 1).consume("A").buffer.style(Prim, Prim)
               (style.defaultForeground, style.defaultBackground)   // (true, true)
         frame
           label SGR 31 sets a red foreground: only the background is still the default
@@ -330,7 +330,7 @@ entry .Screen   a grid of cells, each a grapheme with a style and a hyperlink, r
       val screen = Pty(12, 2).consume(t"$esc]8;;https://example.com/${esc}\\link$esc]8;;$esc\\ 日本").buffer
 
       screen.char(Prim, Prim)          // 'l'
-      screen.link(Prim, Prim)          // t"https://example.com/"
+      screen.link(Prim, Prim)          // "https://example.com/"
       screen.isWideTrailing(6.z, Prim) // true: 日 takes two cells
       screen.render                    // the two rows, joined by a newline
       ```
@@ -408,7 +408,7 @@ entry .internal   the declarations of `Screen` and `Style`, and the extensions w
 
         val esc = 0x1b.toChar
         val screen = Pty(20, 2).consume(t"ok $esc[1mFAILED$esc[0m").buffer
-        screen.find(t"FAILED").let(_.style(Prim, Prim).bold)   // true
+        screen.find("FAILED").let(_.style(Prim, Prim).bold)   // true
         ```
     entry #styles    a frozen copy of every cell's style, read row by row
     entry #scroll    moves the screen's rows, or a region's, up by a number of rows, or down if negative

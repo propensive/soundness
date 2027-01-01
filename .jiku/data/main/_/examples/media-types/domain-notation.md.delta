@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 039ef5656ba839a61661070811d13c12
++   highlight (charset.."UTF-8")  a parameter, by name
+
+@ 0 1 0 1a3f83773535561a165e02cc1dc535b3
++       val page = media"text/html"(charset = "UTF-8")
+
+@ 0 1 0 1f95217e8310b1e5085f53aa274c4a58
++ Out.println(page.at("charset").inspect)

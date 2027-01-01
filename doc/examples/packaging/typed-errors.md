@@ -25,8 +25,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(safely(hint(t"globe/hamlet")).let(_.show).inspect)
-Out.println(safely(hint(t"globe")).let(_.show).inspect)
+Out.println(safely(hint("globe/hamlet")).let(_.show).inspect)
+Out.println(safely(hint("globe")).let(_.show).inspect)
 ```
 
 [Errors](../../soundness/modules/packaging.md#errors) lists what else a `UserError` reports,

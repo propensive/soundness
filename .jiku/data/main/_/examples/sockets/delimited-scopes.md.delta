@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 1 1 0 0463552a793f82140947da2c5ab11887
++         val socket = Uds("/run/elsinore.sock")
+
+@ 1 1 0 1ebed835f38b07da012bb67184848c3a
++         val socket = Uds("/run/elsinore.sock")
+
+@ 0 1 0 175413737d5a798901741dad9dfcb240
++               connection.send(Stream("Who's there?".in[Data]))

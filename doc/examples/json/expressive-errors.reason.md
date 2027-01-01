@@ -11,7 +11,7 @@ frame
   code
       def age(json: Json): Text =
         recover:
-          case error: Json.Error => t"unreadable"
+          case error: Json.Error => "unreadable"
         . protect(json.as[Int].show)
 frame
   label The two kinds, taken from the reason
@@ -22,7 +22,7 @@ frame
       def age(json: Json): Text =
         recover:
           case Json.Error(NotType(found, wanted)) => t"${found.show}, not ${wanted.show}"
-          case error: Json.Error                  => t"unreadable"
+          case error: Json.Error                  => "unreadable"
         . protect(json.as[Int].show)
 ##
 ```

@@ -1,0 +1,15 @@
+jiku 2 language
+
+!       val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
+!       val more = ages.define(t"Edgar", 29)
+@ 4 2 0 0c22958bd730f0f9184f547853b4f9b7
++       val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
++       val more = ages.define(t"Edgar", 29)
+
+!       val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
+!       val more = ages.define(t"Edgar", 29)
+!       val fewer = ages.omit(t"Kent")
+@ 0 3 0 08728ad8308c50521b6814cbe3b78e91
++       val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
++       val more = ages.define(t"Edgar", 29)
++       val fewer = ages.omit(t"Kent")

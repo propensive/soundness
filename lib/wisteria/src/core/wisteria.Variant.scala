@@ -50,7 +50,7 @@ object Variant:
   extends fulminate.Error
     ( m"""
         the specified variant ($inputLabel) is not one of the valid variants
-        (${validVariants.stdlib.mkString(", ").tt}) of sum type $sum
+        (${validVariants.stdlib.mkString(", ")}) of sum type $sum
       """ )
 
   // VariantIndex → Variant.Index

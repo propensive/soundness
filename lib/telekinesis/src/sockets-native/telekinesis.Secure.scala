@@ -74,8 +74,8 @@ private[telekinesis] object Secure:
         . connect(SecureEndpoint(host.show, port), Unset)
 
     val headers2: List[Http.Header] =
-      if headers.exists(_.key.lower == t"connection") then headers
-      else Http.Header(t"connection", t"close") :: headers
+      if headers.exists(_.key.lower == "connection") then headers
+      else Http.Header("connection", "close") :: headers
 
     val httpRequest = Http.Request(method, 1.1, host, target, headers2, body)
 

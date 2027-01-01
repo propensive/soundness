@@ -105,7 +105,7 @@ object ProductDerivation:
 
 
     inline def typeName[derivation](using reflection: Reflection[derivation]): Text =
-      valueOf[reflection.MirroredLabel].tt
+      valueOf[reflection.MirroredLabel]
 
     // The name of the type with the names of everything it is within: `a.b.Outer.Inner`.
     inline def fullTypeName[derivation]: Text = ${wisteria.internal.fullTypeName[derivation]}

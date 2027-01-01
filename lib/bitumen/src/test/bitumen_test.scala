@@ -52,19 +52,19 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       import errorDiagnostics.stackTracesDiagnostics
 
       test(m"a name which climbs out of the archive is a bad name"):
-        capture[Tar.Error](Tarfile.decodePath(t"../escape.txt")).reason
-      . assert(_ == Tar.Error.Reason.BadName(t"../escape.txt"))
+        capture[Tar.Error](Tarfile.decodePath("../escape.txt")).reason
+      . assert(_ == Tar.Error.Reason.BadName("../escape.txt"))
 
       test(m"an absolute name is a bad name"):
-        capture[Tar.Error](Tarfile.decodePath(t"/etc/passwd")).reason
-      . assert(_ == Tar.Error.Reason.BadName(t"/etc/passwd"))
+        capture[Tar.Error](Tarfile.decodePath("/etc/passwd")).reason
+      . assert(_ == Tar.Error.Reason.BadName("/etc/passwd"))
 
       test(m"a name which climbs after a directory is a bad name"):
-        capture[Tar.Error](Tarfile.decodePath(t"bin/../../escape.txt")).reason
-      . assert(_ == Tar.Error.Reason.BadName(t"bin/../../escape.txt"))
+        capture[Tar.Error](Tarfile.decodePath("bin/../../escape.txt")).reason
+      . assert(_ == Tar.Error.Reason.BadName("bin/../../escape.txt"))
 
       test(m"a relative name decodes to the path its literal makes"):
-        Tarfile.decodePath(t"bin/run") == (? / "bin" / "run": Relative on Tar)
+        Tarfile.decodePath("bin/run") == (? / "bin" / "run": Relative on Tar)
       . assert(identity)
 
     val helloFile = Tar.Entry.File
@@ -73,7 +73,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
                        user  = UnixUser(0),
                        group = UnixGroup(0),
                        mtime = 0.bits.u32,
-                       data  = Archive.Body(t"hello".in[Data]) )
+                       data  = Archive.Body("hello".in[Data]) )
 
     val emptyDir = Tar.Entry.Directory
                     ( path  = ? / "data",
@@ -113,18 +113,18 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
     suite(m"Entry construction"):
       test(m"an entry without a timestamp is stamped by the timekeeper in scope"):
         given clock: Timekeeper = () => 86_400_000L
-        Tar.Entry(? / "README", t"Read me first".in[Data])
+        Tar.Entry(? / "README", "Read me first".in[Data])
       . matches:
           case file: Tar.Entry.File if file.mtime.long == 86_400L =>
 
       test(m"an entry without a timestamp is stamped with the current time"):
-        Tar.Entry(? / "README", t"Read me first".in[Data])
+        Tar.Entry(? / "README", "Read me first".in[Data])
       . matches:
           case file: Tar.Entry.File if file.mtime.long > 0L =>
 
       test(m"an entry at an explicit timestamp records it in seconds"):
         import abstractables.epochMillisecondsAbstractable
-        Tar.Entry.at(? / "README", t"Read me first".in[Data], 86400000L)
+        Tar.Entry.at(? / "README", "Read me first".in[Data], 86400000L)
       . matches:
           case file: Tar.Entry.File if file.mtime.long == 86400L =>
 
@@ -144,7 +144,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == List('d', 'a', 't', 'a', '/'))
 
     suite(m"PAX extended headers for long names"):
-      val longPath: Text = "a".repeat(150).nn.tt
+      val longPath: Text = Primitive.repeat("a", 150)
       val longFile = Tar.Entry.File
                       ( path  = longPath.as[Relative on Tar],
                         mode  = UnixMode(),
@@ -183,7 +183,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == ('a', 'a'))
 
     suite(m"PAX extended headers for long link targets"):
-      val longTarget: Text = "b".repeat(150).nn.tt
+      val longTarget: Text = Primitive.repeat("b", 150)
       val longSymlink = Tar.Entry.Symlink
                          ( path   = ? / "link",
                            mode   = UnixMode(),
@@ -223,7 +223,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
       test(m"streamed file data round-trips across odd chunk boundaries"):
         entries.head match
-          case f: Tar.Entry.File => f.data.memoize.ascii.s
+          case f: Tar.Entry.File => f.data.memoize.ascii
           case _                => ""
       . assert(_ == "hello")
 
@@ -264,11 +264,11 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
       test(m"file name round-trips"):
         entries.head.entryName
-      . assert(_ == t"hello.txt")
+      . assert(_ == "hello.txt")
 
       test(m"file data round-trips"):
         entries.head match
-          case f: Tar.Entry.File => f.data.memoize.ascii.s
+          case f: Tar.Entry.File => f.data.memoize.ascii
           case _                => ""
       . assert(_ == "hello")
 
@@ -291,11 +291,11 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       test(m"directory name has no trailing slash after read"):
         entries(1) match
           case d: Tar.Entry.Directory => d.path.show
-          case _                     => t""
-      . assert(_ == t"data")
+          case _                     => ""
+      . assert(_ == "data")
 
     suite(m"Reader: PAX long name round-trip"):
-      val longPath: Text = "a".repeat(150).nn.tt
+      val longPath: Text = Primitive.repeat("a", 150)
       val longFile = Tar.Entry.File
                       ( path  = longPath.as[Relative on Tar],
                         mode  = UnixMode(),
@@ -316,7 +316,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == longPath)
 
     suite(m"Reader: PAX long linkpath round-trip"):
-      val longTarget: Text = "b".repeat(150).nn.tt
+      val longTarget: Text = Primitive.repeat("b", 150)
       val longSymlink = Tar.Entry.Symlink
                          ( path   = ? / "link",
                            mode   = UnixMode(),
@@ -335,17 +335,17 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       test(m"linkpath is preserved via PAX override"):
         entries.head match
           case s: Tar.Entry.Symlink => s.target
-          case _                   => t""
+          case _                   => ""
       . assert(_ == longTarget)
 
     suite(m"Reader: mode, user, group round-trip"):
       val executable = Tar.Entry.File
                         ( path  = ? / "bin",
                           mode  = UnixMode(ownerExec = true, groupExec = true, otherExec = true),
-                          user  = UnixUser(1000, t"hamlet"),
-                          group = UnixGroup(1000, t"hamlet"),
+                          user  = UnixUser(1000, "hamlet"),
+                          group = UnixGroup(1000, "hamlet"),
                           mtime = 12345.bits.u32,
-                          data  = Archive.Body(t"#!/bin/sh\n".in[Data]) )
+                          data  = Archive.Body("#!/bin/sh\n".in[Data]) )
 
       val bytes = Tarfile(List(executable)).source[Data].chain
       val entries = Tarfile.read(Stream(bytes)).to[List].stdlib
@@ -364,9 +364,9 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
       test(m"uname round-trips"):
         entries.head match
-          case f: Tar.Entry.File => f.user.name.or(t"")
-          case _                => t""
-      . assert(_ == t"hamlet")
+          case f: Tar.Entry.File => f.user.name.or("")
+          case _                => ""
+      . assert(_ == "hamlet")
 
       test(m"mtime round-trips"):
         entries.head match
@@ -418,10 +418,10 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
               else block(i) & 0xff )
 
         val octal: String = java.lang.Long.toOctalString(sum).nn
-        val padded: String = "000000".substring(octal.length).nn + octal
+        val padded: String = Primitive.substring("000000", octal.length) + octal
         val patchedBlock = Array.thaw(block)
         patchedBlock(156) = 'q'.toByte
-        (0 until 6).each { i => patchedBlock(148 + i) = padded.charAt(i).toByte }
+        (0 until 6).each { i => patchedBlock(148 + i) = Primitive.charAt(padded, i).toByte }
         patchedBlock(154) = 0.toByte
         patchedBlock(155) = ' '.toByte
         val patched: List[Data] = List.prepend(good.tail, Array.freeze(patchedBlock))
@@ -437,8 +437,8 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == (1, true, Some(true)))
 
     suite(m"PAX: long uname / gname round-trip"):
-      val longName: Text = "u".repeat(40).nn.tt
-      val longGroup: Text = "g".repeat(40).nn.tt
+      val longName: Text = Primitive.repeat("u", 40)
+      val longGroup: Text = Primitive.repeat("g", 40)
 
       val file = Tar.Entry.File
                   ( path  = ? / "a",
@@ -455,29 +455,29 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == 5)
 
       test(m"PAX record contains uname keyword"):
-        blocks(1).segment(0.z till 80.z).utf8.s.contains("uname=")
+        blocks(1).segment(0.z till 80.z).utf8.contains("uname=")
       . assert(_ == true)
 
       test(m"PAX record contains gname keyword"):
-        blocks(1).segment(0.z till 256.z).utf8.s.contains("gname=")
+        blocks(1).segment(0.z till 256.z).utf8.contains("gname=")
       . assert(_ == true)
 
       test(m"long uname round-trips via reader"):
         val entries = Tarfile.read(Iterator.from(blocks.iterator).stream).to[List].stdlib
         entries.head match
-          case f: Tar.Entry.File => f.user.name.or(t"")
-          case _                => t""
+          case f: Tar.Entry.File => f.user.name.or("")
+          case _                => ""
       . assert(_ == longName)
 
       test(m"long gname round-trips via reader"):
         val entries = Tarfile.read(Iterator.from(blocks.iterator).stream).to[List].stdlib
         entries.head match
-          case f: Tar.Entry.File => f.group.name.or(t"")
-          case _                => t""
+          case f: Tar.Entry.File => f.group.name.or("")
+          case _                => ""
       . assert(_ == longGroup)
 
     suite(m"GNU long-name: writer emits 'L' block and round-trips"):
-      val longPath: Text = "a".repeat(150).nn.tt
+      val longPath: Text = Primitive.repeat("a", 150)
       val longFile = Tar.Entry.File
                       ( path  = longPath.as[Relative on Tar],
                         mode  = UnixMode(),
@@ -494,7 +494,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == 'L')
 
       test(m"first block has name '././@LongLink'"):
-        blocks(0).segment(0.z till 13.z).ascii.s
+        blocks(0).segment(0.z till 13.z).ascii
       . assert(_ == "././@LongLink")
 
       test(m"second block holds the long name (first byte 'a')"):
@@ -510,7 +510,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == longPath)
 
     suite(m"GNU long-name: 'K' block emitted for long link target"):
-      val longTarget: Text = "b".repeat(150).nn.tt
+      val longTarget: Text = Primitive.repeat("b", 150)
       val longSymlink = Tar.Entry.Symlink
                          ( path   = ? / "link",
                            mode   = UnixMode(),
@@ -529,7 +529,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       test(m"long link target round-trips via reader honouring 'K'"):
         Tarfile.read(Iterator.from(blocks.iterator).stream).to[List].stdlib.head match
           case s: Tar.Entry.Symlink => s.target
-          case _                   => t""
+          case _                   => ""
       . assert(_ == longTarget)
 
     suite(m"PAX: atime / ctime / sub-second mtime round-trip via .pax field"):
@@ -541,37 +541,37 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
                     mtime = 1234567890.bits.u32,
                     data  = Archive.Body(),
                     pax   = Map
-                             ( t"atime"   -> t"1700000000.500000000",
-                               t"ctime"   -> t"1700000001.250000000",
-                               t"mtime"   -> t"1234567890.987654321",
-                               t"comment" -> t"a test file" ) )
+                             ( "atime"   -> "1700000000.500000000",
+                               "ctime"   -> "1700000001.250000000",
+                               "mtime"   -> "1234567890.987654321",
+                               "comment" -> "a test file" ) )
 
       val bytes = Tarfile(List(file)).source[Data].chain
       val entries = Tarfile.read(Stream(bytes)).to[List].stdlib
 
       test(m"atime round-trips"):
         entries.head match
-          case f: Tar.Entry.File => f.pax.at(t"atime").or(t"")
-          case _                => t""
-      . assert(_ == t"1700000000.500000000")
+          case f: Tar.Entry.File => f.pax.at("atime").or("")
+          case _                => ""
+      . assert(_ == "1700000000.500000000")
 
       test(m"ctime round-trips"):
         entries.head match
-          case f: Tar.Entry.File => f.pax.at(t"ctime").or(t"")
-          case _                => t""
-      . assert(_ == t"1700000001.250000000")
+          case f: Tar.Entry.File => f.pax.at("ctime").or("")
+          case _                => ""
+      . assert(_ == "1700000001.250000000")
 
       test(m"mtime sub-second portion round-trips"):
         entries.head match
-          case f: Tar.Entry.File => f.pax.at(t"mtime").or(t"")
-          case _                => t""
-      . assert(_ == t"1234567890.987654321")
+          case f: Tar.Entry.File => f.pax.at("mtime").or("")
+          case _                => ""
+      . assert(_ == "1234567890.987654321")
 
       test(m"comment round-trips"):
         entries.head match
-          case f: Tar.Entry.File => f.pax.at(t"comment").or(t"")
-          case _                => t""
-      . assert(_ == t"a test file")
+          case f: Tar.Entry.File => f.pax.at("comment").or("")
+          case _                => ""
+      . assert(_ == "a test file")
 
     suite(m"External tar reads archives produced by Bitumen"):
       import systems.javaBaseSystem
@@ -596,24 +596,22 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           path
 
         def listing(path: Path on Local): List[Text] =
-          Array.unsafeFrozen(sh"tar -tf $path".exec[Text]().s.split('\n').nn).to[List]
-            .map(_.nn.tt)
-            .filter(!_.s.isEmpty)
+          sh"tar -tf $path".exec[Text]().cut("\n").filter(_ != "")
 
         test(m"single-file archive lists hello.txt"):
-          listing(writeArchive(Tarfile(List(helloFile)), t"hello.tar"))
-        . check(_ == List(t"hello.txt"))
+          listing(writeArchive(Tarfile(List(helloFile)), "hello.tar"))
+        . check(_ == List("hello.txt"))
 
         test(m"directory archive lists data/"):
-          listing(writeArchive(Tarfile(List(emptyDir)), t"dir.tar"))
-        . check(_ == List(t"data/"))
+          listing(writeArchive(Tarfile(List(emptyDir)), "dir.tar"))
+        . check(_ == List("data/"))
 
         test(m"file + directory archive lists both"):
-          listing(writeArchive(Tarfile(List(helloFile, emptyDir)), t"both.tar"))
-        . check(_ == List(t"hello.txt", t"data/"))
+          listing(writeArchive(Tarfile(List(helloFile, emptyDir)), "both.tar"))
+        . check(_ == List("hello.txt", "data/"))
 
-        val longPathA: Text = "a".repeat(150).nn.tt
-        val longPathB: Text = "b".repeat(150).nn.tt
+        val longPathA: Text = Primitive.repeat("a", 150)
+        val longPathB: Text = Primitive.repeat("b", 150)
 
         val longFileA = Tar.Entry.File
                          ( path  = longPathA.as[Relative on Tar],
@@ -632,11 +630,11 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
                            data  = Archive.Body() )
 
         test(m"long PAX path is readable by external tar"):
-          listing(writeArchive(Tarfile(List(longFileA)), t"longpax.tar"))
+          listing(writeArchive(Tarfile(List(longFileA)), "longpax.tar"))
         . check(_ == List(longPathA))
 
         test(m"long GNU 'L' path is readable by external tar"):
-          listing(writeArchive(Tarfile(List(longFileB), LongNameFormat.Gnu), t"longgnu.tar"))
+          listing(writeArchive(Tarfile(List(longFileB), LongNameFormat.Gnu), "longgnu.tar"))
         . check(_ == List(longPathB))
 
         val longSymlink = Tar.Entry.Symlink
@@ -645,15 +643,15 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
                              user   = UnixUser(0),
                              group  = UnixGroup(0),
                              mtime  = 0.bits.u32,
-                             target = "t".repeat(150).nn.tt )
+                             target = Primitive.repeat("t", 150) )
 
         test(m"long PAX linkpath is readable by external tar"):
-          listing(writeArchive(Tarfile(List(longSymlink)), t"linkpax.tar"))
-        . check(_ == List(t"link"))
+          listing(writeArchive(Tarfile(List(longSymlink)), "linkpax.tar"))
+        . check(_ == List("link"))
 
         test(m"long GNU 'K' linkpath is readable by external tar"):
-          listing(writeArchive(Tarfile(List(longSymlink), LongNameFormat.Gnu), t"linkgnu.tar"))
-        . check(_ == List(t"link"))
+          listing(writeArchive(Tarfile(List(longSymlink), LongNameFormat.Gnu), "linkgnu.tar"))
+        . check(_ == List("link"))
 
     suite(m"Filesystem integration: archive[Tar] / extractTo"):
       import systems.javaBaseSystem
@@ -675,7 +673,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val source = freshDir()
           val sourceFile = source / "hello.txt"
           sourceFile.create[File]()
-          sourceFile.open[File](Write): handle ?=> handle.write(t"hi there".in[Data])
+          sourceFile.open[File](Write): handle ?=> handle.write("hi there".in[Data])
 
           val tar = source.archive[Tar]()
           val dest = freshDir()
@@ -683,7 +681,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
           val readBackPath: Path on Local = dest / "hello.txt"
           val readBack = readBackPath.read[Data]
-          readBack.utf8.s
+          readBack.utf8
         . check(_ == "hi there")
 
         test(m"directory hierarchy round-trips"):
@@ -691,9 +689,9 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val sub = source / "sub"
           sub.create[Directory]()
           (sub / "a.txt").create[File]()
-          (sub / "a.txt").open[File](Write) { handle ?=> handle.write(t"A".in[Data]) }
+          (sub / "a.txt").open[File](Write) { handle ?=> handle.write("A".in[Data]) }
           (sub / "b.txt").create[File]()
-          (sub / "b.txt").open[File](Write) { handle ?=> handle.write(t"B".in[Data]) }
+          (sub / "b.txt").open[File](Write) { handle ?=> handle.write("B".in[Data]) }
 
           val tar = source.archive[Tar]()
           val dest = freshDir()
@@ -703,8 +701,8 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val bPath: Path on Local = dest / "sub" / "b.txt"
           val a = aPath.read[Data]
           val b = bPath.read[Data]
-          ( a.utf8.s,
-            b.utf8.s )
+          ( a.utf8,
+            b.utf8 )
         . check(_ == ("A", "B"))
 
         test(m"files sharing directories extract without directory entries"):
@@ -719,10 +717,10 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
           val tar = Tarfile
                      ( List
-                        ( file(t"deep/a.txt", t"A"),
-                          file(t"deep/b.txt", t"B"),
-                          file(t"deep/er/c.txt", t"C"),
-                          file(t"deep/d.txt", t"D") ) )
+                        ( file("deep/a.txt", "A"),
+                          file("deep/b.txt", "B"),
+                          file("deep/er/c.txt", "C"),
+                          file("deep/d.txt", "D") ) )
 
           val dest = freshDir()
           tar.extractTo(dest)
@@ -731,12 +729,12 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val paths: List[Path on Local] =
             List(deep/"a.txt", deep/"b.txt", deep/"er"/"c.txt", deep/"d.txt")
           paths.map(_.read[Data].utf8)
-        . check(_ == List(t"A", t"B", t"C", t"D"))
+        . check(_ == List("A", "B", "C", "D"))
 
         test(m"symlink round-trips"):
           val source = freshDir()
           (source / "real.txt").create[File]()
-          (source / "real.txt").open[File](Write) { handle ?=> handle.write(t"realdata".in[Data]) }
+          (source / "real.txt").open[File](Write) { handle ?=> handle.write("realdata".in[Data]) }
           (source / "real.txt").symlinkTo(source / "link.txt")
 
           val tar = source.archive[Tar]()
@@ -749,29 +747,29 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
         def tree(): Path on Local =
           val source = freshDir()
           (source / "b.txt").create[File]()
-          (source / "b.txt").open[File](Write) { handle ?=> handle.write(t"B".in[Data]) }
+          (source / "b.txt").open[File](Write) { handle ?=> handle.write("B".in[Data]) }
           (source / "a.txt").create[File]()
-          (source / "a.txt").open[File](Write) { handle ?=> handle.write(t"A".in[Data]) }
+          (source / "a.txt").open[File](Write) { handle ?=> handle.write("A".in[Data]) }
           (source / "sub").create[Directory]()
           (source / "sub" / "c.txt").create[File]()
-          (source / "sub" / "c.txt").open[File](Write) { handle ?=> handle.write(t"C".in[Data]) }
+          (source / "sub" / "c.txt").open[File](Write) { handle ?=> handle.write("C".in[Data]) }
           source
 
         test(m"entries are archived in sorted pre-order"):
           tree().archive[Tar]().entries.map(_.entryName)
-        . check(_ == List(t"a.txt", t"b.txt", t"sub/", t"sub/c.txt"))
+        . check(_ == List("a.txt", "b.txt", "sub/", "sub/c.txt"))
 
         test(m"a dereferenced symlink archives its target's contents"):
           import filesystemOptions.dereferenceSymlinks
           val source = freshDir()
           (source / "real.txt").create[File]()
-          (source / "real.txt").open[File](Write) { handle ?=> handle.write(t"realdata".in[Data]) }
+          (source / "real.txt").open[File](Write) { handle ?=> handle.write("realdata".in[Data]) }
           (source / "real.txt").symlinkTo(source / "link.txt")
 
           source.archive[Tar]().entries.map:
             case file: Tar.Entry.File => (file.entryName, file.data.memoize.utf8)
-            case other                => (other.entryName, t"")
-        . check(_ == List((t"link.txt", t"realdata"), (t"real.txt", t"realdata")))
+            case other                => (other.entryName, "")
+        . check(_ == List(("link.txt", "realdata"), ("real.txt", "realdata")))
 
         test(m"a preserved symlink archives as a Symlink entry with its target"):
           val source = freshDir()
@@ -783,7 +781,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           source.archive[Tar]().entries.map:
             case link: Tar.Entry.Symlink => (link.entryName, link.target == target)
             case other                   => (other.entryName, false)
-        . check(_ == List((t"link.txt", true), (t"real.txt", false)))
+        . check(_ == List(("link.txt", true), ("real.txt", false)))
 
         test(m"the Owner flag replaces the recorded user and group"):
           tree().archive[Tar](Archive.Flag.Owner(UnixUser(1000), UnixGroup(2000))).entries.map:
@@ -807,7 +805,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
         test(m"archive[Ar] flattens the tree to slash-joined member names"):
           tree().archive[Ar]().entries.map(_.name)
-        . check(_ == List(t"a.txt", t"b.txt", t"sub/c.txt"))
+        . check(_ == List("a.txt", "b.txt", "sub/c.txt"))
 
         test(m"archive[Ar] records the whole st_mode, type bits included"):
           tree().archive[Ar]().entries.map(_.mode & 61440).to[Set]
@@ -815,22 +813,22 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
         test(m"archive[Ar] member contents are the files' bytes"):
           tree().archive[Ar]().entries.map(_.data.memoize.utf8)
-        . check(_ == List(t"A", t"B", t"C"))
+        . check(_ == List("A", "B", "C"))
 
     suite(m"Compression: tar.gzip round-trip"):
       val tar = Tarfile(List(helloFile, emptyDir))
 
       test(m"gzip round-trips through Tarfile.fromGzip"):
         Tarfile.read(tar.gzip.decompress[Gzip]).map(_.entryName).to[List]
-      . assert(_ == List(t"hello.txt", t"data/"))
+      . assert(_ == List("hello.txt", "data/"))
 
       test(m"zlib round-trips through Tarfile.fromZlib"):
         Tarfile.read(tar.zlib.decompress[Zlib]).map(_.entryName).to[List]
-      . assert(_ == List(t"hello.txt", t"data/"))
+      . assert(_ == List("hello.txt", "data/"))
 
       test(m"deflate round-trips through Tarfile.fromDeflate"):
         Tarfile.read(tar.deflate.decompress[Deflate]).map(_.entryName).to[List]
-      . assert(_ == List(t"hello.txt", t"data/"))
+      . assert(_ == List("hello.txt", "data/"))
 
       test(m"gzipped stream is shorter than uncompressed (for small archive)"):
         val raw = tar.source[Data].chain.map(_.length).fold(0)(_ + _)
@@ -848,12 +846,12 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       test(m"in-memory data opens as Tar"):
         tar.source[Data].memoize.open[Tar]():
           bitumen.tar.entries.to[List].map(_.entryName)
-      . assert(_ == List(t"hello.txt", t"data/"))
+      . assert(_ == List("hello.txt", "data/"))
 
       test(m"gzipped data opens as Tar with the Gzip flag"):
         tar.gzip.memoize.open[Tar](Tar.Flag.Gzip):
           bitumen.tar.entries.to[List].map(_.entryName)
-      . assert(_ == List(t"hello.txt", t"data/"))
+      . assert(_ == List("hello.txt", "data/"))
 
       test(m"an archive file opens as Tar"):
         temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
@@ -862,7 +860,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
           path.open[Tar]():
             bitumen.tar.entries.to[List].map(_.entryName)
-      . assert(_ == List(t"hello.txt", t"data/"))
+      . assert(_ == List("hello.txt", "data/"))
 
       test(m"opening for writing is refused"):
         import errorDiagnostics.emptyDiagnostics
@@ -884,21 +882,21 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val target: Path on Local = createDir / "made.tar"
 
           target.create[Tar](): builder ?=>
-           builder.insert(? / "hello.txt", t"hello".in[Data])
+           builder.insert(? / "hello.txt", "hello".in[Data])
 
           target.open[Tar]():
             bitumen.tar.entries.to[List].map(_.entryName)
-        . check(_ == List(t"hello.txt"))
+        . check(_ == List("hello.txt"))
 
         test(m"A gzip-compressed creation round-trips with the Gzip flag"):
           val target: Path on Local = createDir / "made.tar.gz"
 
           target.create[Tar](Tar.Flag.Gzip): builder ?=>
-            builder.insert(? / "data.txt", t"payload".in[Data])
+            builder.insert(? / "data.txt", "payload".in[Data])
 
           target.open[Tar](Tar.Flag.Gzip):
             bitumen.tar.entries.to[List].map(_.entryName)
-        . check(_ == List(t"data.txt"))
+        . check(_ == List("data.txt"))
 
         test(m"A scoped entry writer streams an unknown-length body"):
           val target: Path on Local = createDir / "streamed.tar"
@@ -917,25 +915,25 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val target: Path on Local = createDir / "mixed.tar"
 
           target.create[Tar](): builder ?=>
-           builder.insert(? / "first.txt", t"one".in[Data])
+           builder.insert(? / "first.txt", "one".in[Data])
            builder.file(? / "second.bin"): entry ?=>
-             entry.put(t"two".in[Data])
-           builder.insert(? / "third.txt", t"three".in[Data])
+             entry.put("two".in[Data])
+           builder.insert(? / "third.txt", "three".in[Data])
 
           target.open[Tar]():
             bitumen.tar.entries.to[List].map(_.entryName)
-        . check(_ == List(t"first.txt", t"second.bin", t"third.txt"))
+        . check(_ == List("first.txt", "second.bin", "third.txt"))
 
         test(m"a scoped entry writer buffers under compression"):
           val target: Path on Local = createDir / "streamed.tar.gz"
 
           target.create[Tar](Tar.Flag.Gzip): builder ?=>
             builder.file(? / "z.bin"): entry ?=>
-              entry.put(t"zipped".in[Data])
+              entry.put("zipped".in[Data])
 
           target.open[Tar](Tar.Flag.Gzip):
             bitumen.tar.entries.to[List].head match
-              case f: Tar.Entry.File => f.data.memoize.ascii.s
+              case f: Tar.Entry.File => f.data.memoize.ascii
               case _                 => ""
         . check(_ == "zipped")
 
@@ -945,7 +943,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
           capture[Tar.Error]:
             target.create[Tar](): builder ?=>
-             builder.insert(? / "x", t"data".in[Data])
+             builder.insert(? / "x", "data".in[Data])
              abort(Tar.Error(Tar.Error.Reason.WriteUnsupported))
 
           target.existent()
@@ -972,22 +970,22 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       . assert(_ == 'S')
 
       test(m"realsize is recorded at offset 483-494"):
-        val realSize = blocks.head.segment(483.z till 494.z).ascii.s
-        java.lang.Long.parseLong(realSize.trim.nn, 8)
+        val realSize = blocks.head.segment(483.z till 494.z).ascii
+        java.lang.Long.parseLong(Primitive.trim(realSize), 8)
       . assert(_ == 10000L)
 
       test(m"first sparse segment offset+length recorded at 386-409"):
-        val ofs = blocks.head.segment(386.z till 397.z).ascii.s
-        val len = blocks.head.segment(398.z till 409.z).ascii.s
-        ( java.lang.Long.parseLong(ofs.trim.nn, 8),
-          java.lang.Long.parseLong(len.trim.nn, 8) )
+        val ofs = blocks.head.segment(386.z till 397.z).ascii
+        val len = blocks.head.segment(398.z till 409.z).ascii
+        ( java.lang.Long.parseLong(Primitive.trim(ofs), 8),
+          java.lang.Long.parseLong(Primitive.trim(len), 8) )
       . assert(_ == (0L, 100L))
 
       test(m"second sparse segment offset+length recorded at 410-433"):
-        val ofs = blocks.head.segment(410.z till 421.z).ascii.s
-        val len = blocks.head.segment(422.z till 433.z).ascii.s
-        ( java.lang.Long.parseLong(ofs.trim.nn, 8),
-          java.lang.Long.parseLong(len.trim.nn, 8) )
+        val ofs = blocks.head.segment(410.z till 421.z).ascii
+        val len = blocks.head.segment(422.z till 433.z).ascii
+        ( java.lang.Long.parseLong(Primitive.trim(ofs), 8),
+          java.lang.Long.parseLong(Primitive.trim(len), 8) )
       . assert(_ == (5000L, 200L))
 
       test(m"isExtended byte is 0 (fewer than 4 segments)"):
@@ -1055,114 +1053,114 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       import errorDiagnostics.emptyDiagnostics
 
       test(m"decimal field with trailing spaces decodes"):
-        Ar.Header.decodeDecimal(arBytes(t"1716989111  "), t"mtime")
+        Ar.Header.decodeDecimal(arBytes("1716989111  "), "mtime")
       . assert(_ == 1716989111L)
 
       test(m"an entirely blank field decodes as zero"):
-        Ar.Header.decodeDecimal(arBytes(t"      "), t"uid")
+        Ar.Header.decodeDecimal(arBytes("      "), "uid")
       . assert(_ == 0L)
 
       test(m"mode is octal, not decimal"):
-        Ar.Header.decodeOctal(arBytes(t"100644  "), t"mode")
+        Ar.Header.decodeOctal(arBytes("100644  "), "mode")
       . assert(_ == 33188L)
 
       // Compared by shape, not equality: the reason carries the offending `Data`, which is an
       // array and so compares by reference.
       test(m"a non-numeric field raises"):
-        capture[Ar.Error](Ar.Header.decodeDecimal(arBytes(t"12x4  "), t"size")).reason
+        capture[Ar.Error](Ar.Header.decodeDecimal(arBytes("12x4  "), "size")).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.BadDecimal])
 
       test(m"a digit resuming after padding raises"):
-        capture[Ar.Error](Ar.Header.decodeDecimal(arBytes(t"12 4  "), t"size")).reason
+        capture[Ar.Error](Ar.Header.decodeDecimal(arBytes("12 4  "), "size")).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.BadDecimal])
 
       test(m"trailing name padding is stripped but the SysV slash is kept"):
-        Ar.Header.decodeName(arBytes(t"SAX.o/          "))
-      . assert(_ == t"SAX.o/")
+        Ar.Header.decodeName(arBytes("SAX.o/          "))
+      . assert(_ == "SAX.o/")
 
       test(m"a formatted header is sixty bytes ending in the terminator"):
-        val header = Ar.Header.format(t"a.txt/", 1716989111L, 0, 0, 33188, 3L)
+        val header = Ar.Header.format("a.txt/", 1716989111L, 0, 0, 33188, 3L)
         (header.length, header.segment((58).z till (60).z).utf8)
-      . assert(_ == (60, t"`\n"))
+      . assert(_ == (60, "`\n"))
 
       test(m"a formatted header lays its fields out left-aligned"):
-        Ar.Header.format(t"a.txt/", 1716989111L, 0, 0, 33188, 3L).utf8
-      . assert(_ == t"a.txt/          1716989111  0     0     100644  3         `\n")
+        Ar.Header.format("a.txt/", 1716989111L, 0, 0, 33188, 3L).utf8
+      . assert(_ == "a.txt/          1716989111  0     0     100644  3         `\n")
 
     suite(m"AR: round-tripping"):
       test(m"an archive begins with the ar magic"):
-        arArchive(List(arEntry(t"hello.txt", t"hello"))).segment((0).z till (8).z).utf8
-      . assert(_ == t"!<arch>\n")
+        arArchive(List(arEntry("hello.txt", "hello"))).segment((0).z till (8).z).utf8
+      . assert(_ == "!<arch>\n")
 
       test(m"a single member round-trips its name"):
-        Arfile.read(arArchive(List(arEntry(t"hello.txt", t"hello"))).source[Data]).to[List]
+        Arfile.read(arArchive(List(arEntry("hello.txt", "hello"))).source[Data]).to[List]
         . map(_.name)
-      . assert(_ == List(t"hello.txt"))
+      . assert(_ == List("hello.txt"))
 
       test(m"a single member round-trips its body"):
-        Arfile.read(arArchive(List(arEntry(t"hello.txt", t"hello"))).source[Data]).to[List]
+        Arfile.read(arArchive(List(arEntry("hello.txt", "hello"))).source[Data]).to[List]
         . map(_.data.memoize.utf8)
-      . assert(_ == List(t"hello"))
+      . assert(_ == List("hello"))
 
       test(m"member metadata round-trips"):
-        val read = Arfile.read(arArchive(List(arEntry(t"a.txt", t"xy"))).source[Data]).to[List].stdlib.head
+        val read = Arfile.read(arArchive(List(arEntry("a.txt", "xy"))).source[Data]).to[List].stdlib.head
         (read.mtime, read.user, read.group, read.mode)
       . assert(_ == (1716989111L, UnixUser(0), UnixGroup(0), 33188))
 
       test(m"several members round-trip in order"):
         val original =
-          List(arEntry(t"a.txt", t"aaa"), arEntry(t"b.txt", t"bb"), arEntry(t"c.txt", t"c"))
+          List(arEntry("a.txt", "aaa"), arEntry("b.txt", "bb"), arEntry("c.txt", "c"))
 
         Arfile.read(arArchive(original).source[Data]).to[List].map(_.name)
-      . assert(_ == List(t"a.txt", t"b.txt", t"c.txt"))
+      . assert(_ == List("a.txt", "b.txt", "c.txt"))
 
       test(m"an odd-sized member is padded so the next header is even-aligned"):
         // "aaa" is three bytes, so a pad byte must follow: 8 magic + 60 + 4 + 60 + 2 = 134.
-        arArchive(List(arEntry(t"a.txt", t"aaa"), arEntry(t"b.txt", t"bb"))).length
+        arArchive(List(arEntry("a.txt", "aaa"), arEntry("b.txt", "bb"))).length
       . assert(_ == 134)
 
       test(m"re-serialising a parsed archive reproduces the original bytes"):
-        val original = arArchive(List(arEntry(t"a.txt", t"aaa"), arEntry(t"b.txt", t"bb")))
+        val original = arArchive(List(arEntry("a.txt", "aaa"), arEntry("b.txt", "bb")))
         Arfile.from(original.source[Data]).source[Data].memoize.to[List]
-      . assert(_ == arArchive(List(arEntry(t"a.txt", t"aaa"), arEntry(t"b.txt", t"bb"))).to[List])
+      . assert(_ == arArchive(List(arEntry("a.txt", "aaa"), arEntry("b.txt", "bb"))).to[List])
 
     suite(m"AR: chunk boundaries"):
       // The reader pulls off a shared cursor, so a chunking that splits headers and bodies at
       // arbitrary points must be absorbed rather than merely tolerated at the edges.
-      val original = arArchive(List(arEntry(t"a.txt", t"aaa"), arEntry(t"bee.txt", t"bbbb")))
+      val original = arArchive(List(arEntry("a.txt", "aaa"), arEntry("bee.txt", "bbbb")))
 
       for size <- List(1, 3, 7, 64) do
         test(m"members parse when the stream arrives in chunks of $size"):
           Arfile.read(Stream(original.batched(size).to[Chain])).to[List]
           . map(_.name)
-        . assert(_ == List(t"a.txt", t"bee.txt"))
+        . assert(_ == List("a.txt", "bee.txt"))
 
         test(m"bodies survive chunking by $size"):
           Arfile.read(Stream(original.batched(size).to[Chain])).to[List]
           . map(_.data.memoize.utf8)
-        . assert(_ == List(t"aaa", t"bbbb"))
+        . assert(_ == List("aaa", "bbbb"))
 
     suite(m"AR: malformed archives"):
       import errorDiagnostics.emptyDiagnostics
 
       test(m"a stream without the magic raises BadMagic"):
-        capture[Ar.Error](Arfile.read(arBytes(t"not an archive!!").source[Data]).to[List]).reason
+        capture[Ar.Error](Arfile.read(arBytes("not an archive!!").source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.BadMagic])
 
       test(m"a truncated header raises TruncatedStream"):
-        val original = arArchive(List(arEntry(t"a.txt", t"aaa")))
+        val original = arArchive(List(arEntry("a.txt", "aaa")))
         val short = original.segment((0).z till (40).z)
         capture[Ar.Error](Arfile.read(short.source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.TruncatedStream])
 
       test(m"a truncated body raises TruncatedStream"):
-        val original = arArchive(List(arEntry(t"a.txt", t"aaaaaaaa")))
+        val original = arArchive(List(arEntry("a.txt", "aaaaaaaa")))
         val short = original.segment((0).z till (original.length - 4).z)
         capture[Ar.Error](Arfile.read(short.source[Data]).to[List].map(_.data.memoize)).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.TruncatedStream])
 
       test(m"a corrupt header terminator raises BadTerminator"):
-        val original = arArchive(List(arEntry(t"a.txt", t"aaa")))
+        val original = arArchive(List(arEntry("a.txt", "aaa")))
         val corrupt = original.define((8 + 58).z, 'X'.toByte)
         capture[Ar.Error](Arfile.read(corrupt.source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.BadTerminator])
@@ -1173,25 +1171,25 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       // A name longer than fifteen characters is held in a `//` member and referred to by byte
       // offset. The table's own header leaves mtime, uid, gid and mode blank, which is why a
       // parsed entry keeps its verbatim header rather than reformatting one.
-      val table: Data = arBytes(t"parserInternals.o/\nxmlschemastypes.o/\n")
+      val table: Data = arBytes("parserInternals.o/\nxmlschemastypes.o/\n")
 
       val gnu: Data =
         val nameTable =
-          Ar.Entry(t"//", t"//", 0L, UnixUser(0), UnixGroup(0), 0, Archive.Body(table))
+          Ar.Entry("//", "//", 0L, UnixUser(0), UnixGroup(0), 0, Archive.Body(table))
 
         val first =
-          Ar.Entry(t"parserInternals.o", t"/0", 1L, UnixUser(0), UnixGroup(0), 33188,
-            Archive.Body(arBytes(t"aa")))
+          Ar.Entry("parserInternals.o", "/0", 1L, UnixUser(0), UnixGroup(0), 33188,
+            Archive.Body(arBytes("aa")))
 
         val second =
-          Ar.Entry(t"xmlschemastypes.o", t"/19", 1L, UnixUser(0), UnixGroup(0), 33188,
-            Archive.Body(arBytes(t"bb")))
+          Ar.Entry("xmlschemastypes.o", "/19", 1L, UnixUser(0), UnixGroup(0), 33188,
+            Archive.Body(arBytes("bb")))
 
         arArchive(List(nameTable, first, second))
 
       test(m"long names resolve through the name table"):
         Arfile.read(gnu.source[Data]).to[List].filter(_.role == Ar.Role.Regular).map(_.name)
-      . assert(_ == List(t"parserInternals.o", t"xmlschemastypes.o"))
+      . assert(_ == List("parserInternals.o", "xmlschemastypes.o"))
 
       test(m"the name table member is recognised by role"):
         Arfile.read(gnu.source[Data]).to[List].map(_.role)
@@ -1199,24 +1197,24 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
       test(m"the 64-bit symbol table is a symbol table, not a long-name reference"):
         val symbols =
-          Ar.Entry(t"/SYM64/", t"/SYM64/", 0L, UnixUser(0), UnixGroup(0), 0,
-            Archive.Body(arBytes(t"xy")))
+          Ar.Entry("/SYM64/", "/SYM64/", 0L, UnixUser(0), UnixGroup(0), 0,
+            Archive.Body(arBytes("xy")))
 
         Arfile.read(arArchive(List(symbols)).source[Data]).to[List].map(_.role)
       . assert(_ == List(Ar.Role.SymbolTable))
 
       test(m"an unresolvable long-name reference raises"):
         val orphan =
-          Ar.Entry(t"whatever", t"/7", 1L, UnixUser(0), UnixGroup(0), 33188,
-            Archive.Body(arBytes(t"zz")))
+          Ar.Entry("whatever", "/7", 1L, UnixUser(0), UnixGroup(0), 33188,
+            Archive.Body(arBytes("zz")))
 
         capture[Ar.Error](Arfile.read(arArchive(List(orphan)).source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.BadLongNameRef])
 
       test(m"the BSD length-prefixed name form is rejected as unsupported"):
         val bsd =
-          Ar.Entry(t"whatever", t"#1/9", 1L, UnixUser(0), UnixGroup(0), 33188,
-            Archive.Body(arBytes(t"zz")))
+          Ar.Entry("whatever", "#1/9", 1L, UnixUser(0), UnixGroup(0), 33188,
+            Archive.Body(arBytes("zz")))
 
         capture[Ar.Error](Arfile.read(arArchive(List(bsd)).source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.UnsupportedNameFormat])
@@ -1226,12 +1224,12 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       import temporaryDirectories.systemTemporaryDirectory
       import filesystemOptions.overwritePreexisting
 
-      val deb = Arfile(List(arEntry(t"debian-binary", t"2.0\n"), arEntry(t"control.tar", t"cc")))
+      val deb = Arfile(List(arEntry("debian-binary", "2.0\n"), arEntry("control.tar", "cc")))
 
       test(m"in-memory data opens as Ar"):
         deb.source[Data].memoize.open[Ar]():
           bitumen.ar.entries.to[List].map(_.name)
-      . assert(_ == List(t"debian-binary", t"control.tar"))
+      . assert(_ == List("debian-binary", "control.tar"))
 
       test(m"an archive file opens as Ar"):
         temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
@@ -1240,7 +1238,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
 
           path.open[Ar]():
             bitumen.ar.entries.to[List].map(_.name)
-      . assert(_ == List(t"debian-binary", t"control.tar"))
+      . assert(_ == List("debian-binary", "control.tar"))
 
       test(m"opening for writing is refused"):
         import errorDiagnostics.emptyDiagnostics

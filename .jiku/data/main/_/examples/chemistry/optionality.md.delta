@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0cb94235c8a4b74203468b9ff2736c5d
++   highlight or("undiscovered")  what absence means here
+
+@ 0 1 0 18d8cfb1871d74491b113125d0431dfc
++         PeriodicTable(number).let(_.name).or("undiscovered")

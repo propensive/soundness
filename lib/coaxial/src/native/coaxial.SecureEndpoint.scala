@@ -97,7 +97,7 @@ object SecureEndpoint:
             if ssl == null then throw ji.IOException("TLS: BIO_get_ssl failed: "+opensslError())
 
             Zone.acquire: zone =>
-              val host = toCString(endpoint.host.s)(using zone)
+              val host = toCString(endpoint.host)(using zone)
 
               // SNI lets the server select its certificate (OpenSSL copies the name)...
               libssl.SSL_ctrl
@@ -110,14 +110,14 @@ object SecureEndpoint:
               then throw ji.IOException("TLS: SSL_set1_host failed: "+opensslError())
 
               val target =
-                toCString(endpoint.host.s+":"+endpoint.port.tt.s)(using zone)
+                toCString(endpoint.host+":"+endpoint.port.tt)(using zone)
 
               libcrypto.BIO_ctrl(bio, BIO_C_SET_CONNECT, 0L, Universal.cast[Ptr[Byte]](target))
 
             // Resolve, connect and handshake in one step; with `SSL_VERIFY_PEER` set, an
             // untrusted or mismatched certificate fails here.
             if libcrypto.BIO_ctrl(bio, BIO_C_DO_STATE_MACHINE, 0L, nullPtr) <= 0 then
-              val where = endpoint.host.s+":"+endpoint.port.tt.s
+              val where = endpoint.host+":"+endpoint.port.tt
               throw ji.IOException("TLS: connection to "+where+" failed: "+opensslError())
 
             bioDuplex(bio, context)

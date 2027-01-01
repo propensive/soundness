@@ -1,0 +1,21 @@
+jiku 2 release
+
+@ 0 2 0 1b0fd56dbd57dcb60035706ea8dd496d
++ val shelf = Shelf("top").store()
++ val box = Box("alpha").store()
+
+@ 0 2 0 132ee384adc69c9c0b873d955f870607
++ val romeo = Person("romeo@example.com", "Romeo")
++ val juliet = Person("juliet@example.com", "Juliet")
+
+@ 0 1 0 05a3a48c08da48f61aabb34f9da39133
++ Reference[Person]("nobody@example.com")()
+
+@ 0 1 0 109f80e8cb91e34c1e8e6742477fa834
++ Out.println((Box("alpha").store() == box).inspect)
+
+@ 0 1 0 15880bda0b69364209186f5c2b658d8d
++ shelf.assign(Box("beta").store())
+
+@ 0 1 0 048e1a4544020cdf1d1cefad4ad04717
++ Out.println(shelf.lookup[Box].filter(_().name.starts("a")).map(_()).inspect)

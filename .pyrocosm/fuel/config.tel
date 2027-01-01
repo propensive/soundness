@@ -60,6 +60,7 @@ classpath out/larceny/plugin/jar.dest/out.jar
 scalac-option -Zalias-captures
 scalac-option -Zbare-any
 scalac-option -Zbare-equality
+scalac-option -Zbare-string
 scalac-option -Zbolt-codes
 scalac-option -Zdeclared-cases
 scalac-option -Zdiagnostic-givens

@@ -1,0 +1,73 @@
+jiku 2 release
+
+@ 2 1 0 0bb2d9e64ed9ba000955a1af65d3a482
++       val diamond = Dag("a" -> "b", "a" -> "c", "b" -> "d", "c" -> "d")
+
+@ 0 2 0 1e5525b222ff473f1dab427747983e7e
++       diamond.reachable("b")     // Set(b, d)
++       diamond.add("d", "a")     // raises Dag.Error: `a` already reaches `d`
+
+@ 0 1 0 12444ca0bfa953041d33ffc1015ae68a
++             val build = Dag("app" -> "lib")
+
+@ 2 1 0 0c9df9f4686045ed1104d512b4631e8b
++             val build = Dag("app" -> "lib").add("lib", "core")
+
+@ 0 2 0 0e2d1798e7d76ba60ba4a7b1a5a4fe2e
++             val build = Dag("app" -> "lib").add("lib", "core")
++             safely(build.add("core", "app"))   // Unset: `app` already reaches `core`
+
+@ 0 2 0 1c32a9168636e3040869723804db0ee6
++             val build = Dag("app" -> "lib").add("lib", "core")
++             (build + ("core" -> "app")).cycle   // List(core, app, lib, core)
+
+@ 0 1 0 079e9eb45aca5b6103eecb5ad85a41f7
++       Dag("a" -> "b").dot.serialize   // "\ndigraph {\n  \"a\" -> \"b\"\n}"
+
+@ 0 1 0 07163e601f85e5cb1bbef385cdfb273e
++         // Dag.Error.Reason.NodeMissing("9")
+
+@ 0 1 0 1c1a8f1546929eb51d0e8a3e0b688aae
++       Dag(1 -> 3, 2 -> 4).map(n => if n < 3 then "lo" else "hi").edges   // Set((lo, hi))
+
+@ 0 3 0 061e2d464e4d65ac1dbd4e2d3723b79f
++       val dag = Dag("a" -> "b")
++       dag.add("b", "c").linearized       // List(c, b, a)
++       safely(dag.add("b", "a"))          // Unset: refused
+
+@ 0 3 0 1e2619f34a2da1c4086abff60e51a3c0
++       val diamond = Dag("a" -> "b", "a" -> "c", "b" -> "d", "c" -> "d")
++       diamond.bypass("b").successors("a")   // Set(c, d)
++       (diamond - "b").successors("a")       // Set(c)
+
+@ 3 1 0 1b11212fd314cc201a5d06a25cbcd0d6
++             topology.add("app", "lib")
+
+@ 3 2 0 1c6f09908ec7165902f6e399faf51627
++             topology.add("app", "lib")
++             topology.add("lib", "core")
+
+@ 0 3 0 158f821682b2a72e0b008f8e024ffd69
++             topology.add("app", "lib")
++             topology.add("lib", "core")
++             safely(topology.add("core", "app"))
+
+@ 3 2 0 1262436c5e1714c508f73f3e3a291487
++             topology.add("app", "lib")
++             topology.add("lib", "core")
+
+@ 0 1 0 04aa7e576e3fb64d1b132b1c1b78a1eb
++             frozen.reaches("app", "core")   // true
+
+@ 0 2 0 121d1ddccb576af71f59a5002f4474bd
++       val a = Name[Dot.Id]("a")
++       val b = Name[Dot.Id]("b")
+
+@ 0 1 0 1c53e12de0a0215c1b99361dffa7f7d1
++       Dot.digraph(Name[Dot.Id]("g"), a --> b, a("color" -> "red")).serialize
+
+@ 0 1 0 076fae16a9508a001e31fc0925c9b40a
++       An extension on `Name[Dot.Id]`: `a("color" -> "red")` is emitted as `"a" [ color="red" ]`.
+
+@ 0 1 0 0e4d51bebee825df0a72f77b50dd2b28
++       `Dag("a" -> "b").dot.serialize` is `"\ndigraph {\n  \"a\" -> \"b\"\n}"`.

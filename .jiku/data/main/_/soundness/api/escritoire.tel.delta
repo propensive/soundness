@@ -1,0 +1,105 @@
+jiku 2 release
+
+@ 0 1 0 0a933c99969146971adbeaff0d952e13
++     val people: List[Person] = List(Person("Poins", 30), Person("Hal", 16))
+
+@ 0 2 0 1c33ed1afb4b33550518973b2290cb66
++           ( Column("Name")(_.name),
++             Column("Age")(_.age) )
+
+@ 0 1 0 1597df9ff60f7ac817ffe0247a785546
++       scaffold.tabulate(List(Person("Poins", 30), Person("Hal", 16))).grid(40).render.to[List]
+
+@ 9 1 0 12567b76eecab5b31ff61933855e6e54
++       val scaffold = Scaffold[Person](Column("Name")(_.name), Column("Age")(_.age))
+
+@ 0 1 0 065fc42d5e73752e10e305f0a46eb3b1
++       val row = scaffold.cells(Person("Cleopatra", 38))
+
+@ 0 2 0 034b707f78c321501ee61c5ba7c7b7ac
++       val name: Column[Person, Text] = Column("Name")(_.name)
++       val age: Column[Person, Text] = Column("Age", sizing = columnar.Collapsible(0.5))(_.age)
+
+@ 0 1 0 1d5583d6e492b43e1c71df13ab47ca38
++         Column("Note", textAlign = TextAlignment.Justify, sizing = columnar.Paragraph): person =>
+
+@ 0 1 0 11c9b531e1248ade06f5658fca3aff0b
++       `Column[Person, Text, Text]("Name")(_.name)`, whose three type arguments are the row,
+
+@ 0 2 0 05fda57729192e701e8cbfeb8aeb7797
++         Column[Person, Int, Text]("Age")(_.age).textAlign    // TextAlignment.Right
++         Column[Person, Text, Text]("Name")(_.name).textAlign // TextAlignment.Left
+
+@ 0 1 0 1710987aa763233a12f8ea48d417f67a
++       val nameColumn: Column[Text, Text] = Column[Text, Text, Text]("Name")(identity)
+
+@ 0 2 0 0e1127ccb579a40b1f0ee94c4d86dc61
++               ( Codebase("Gossamer", "gossamer", 4200, "Statically-checked text operations"),
++                 Codebase("Escritoire", "escritoire", 1900, "Tabular layout for the terminal") )
+
+@ 0 4 0 1485668303aee22a053d34bea7fd9174
++               ( Column("Name")(_.name),
++                 Column("Identifier", sizing = columnar.Collapsible(0.9))(_.id),
++                 Column("Lines", sizing = columnar.Collapsible(0.3))(_.lines),
++                 Column("Description", sizing = columnar.Paragraph)(_.description) )
+
+@ 0 2 0 187ca635080bb0bb1bdea34ab01259f8
++         val fixed = Scaffold[Text](Column[Text, Text, Text]("Fixed", sizing = columnar.Fixed(6))(identity))
++         fixed.tabulate(List("abcdefghij")).grid(40).render.to[List]   // the cell shows as `abcde…`
+
+@ 0 2 0 1e42ef1e510f2e54076ee4d9630c0262
++           ( Column("Name")(_.name),
++             Column("Note", sizing = columnar.Collapsible(0.5))(_ => "annotation") )
+
+@ 0 1 0 185172cd372f257405ccbaa6fd04a960
++         val people = List(Person("Poins", 30), Person("Hal", 16))
+
+@ 5 1 0 1f9bd3aaf70f887e0c99225205c32eda
++       val people = List(Person("Poins", 30), Person("Hal", 16))
+
+@ 0 1 0 1dee97abd17142e21f28c06cb952d17a
++       val grid: Grid[Text] = List(Person("Poins", 30)).tabulation.grid(40)
+
+@ 0 2 0 1e44b10e0876b88909392ddcb68bc7de
++       val scaffold = Scaffold[Person](Column("Name")(_.name), Column("Age")(_.age))
++       val people = List(Person("Poins", 30), Person("Hal", 16))
+
+@ 0 2 0 14d9cc339dd02f971e2c221d089e56fd
++       Columnation.layout(List("apple", "fig", "kiwi", "lime", "pear", "plum"), 24)
++       // List("apple  fig    kiwi  lime", "pear   plum")
+
+@ 0 4 0 141f20d04de54d6c1e8b4aef18cbcfdd
++     List("a", "bb", "c", "dd", "e").columnate(11)                       // List("a   bb  c", "dd  e")
++     List("aaaa", "b", "c", "d").columnate(12, uniform = true)           // List("aaaa  b", "c     d")
++     List("a", "b", "c", "d", "e").columnate(7, downward = true)        // List("a  c  e", "b  d")
++     List("a", "bb").columnate(10, align = TextAlignment.Right)            // List(" a  bb")
+
+@ 0 1 0 153366e790c43c4019b33ebfcf6570b1
++     List(Person("Poins", 30), Person("Hal", 16)).tabulation.grid(40).render.to[List]
+
+@ 0 1 0 0cb87fe46047e4c31f447933b7e952ab
++       summon[Person is Tabulable[Text]].tabulate(List(Person("Poins", 30))).grid(40).render.to[List]
+
+@ 0 1 0 18cd771cc8e8dfb30665a18088515510
++         Scaffold[Person](Column("Who")(_.name), Column("Adult?")(person => if person.age >= 18 then "yes" else "no"))
+
+@ 0 1 0 042c7f5eddbd6eb81fde4c13f24bb080
++         val wide = Scaffold[Text](Column[Text, Text, Text]("Name", sizing = columnar.Fixed(20))(identity))
+
+@ 0 1 0 1fe95e04628d69d902bfb9092fe2aa4b
++             wide.tabulate(List("Poins")).grid(5).render.to[List]
+
+@ 0 1 0 1ea399f97a94e0a215a7ed0446376a78
++         given Table.Relabelling[Person] = () => Map("name" -> "Full Name")
+
+@ 0 1 0 085f4f4bf3dd92bc0be6df7de671526f
++         List(Person("Poins", 30)).tabulation.grid(40).render.to[List].head   // the title is `Full Name`
+
+@ 5 1 0 13eb0ad9d87244530dc55918a7b95778
++       val people = List(Person("Poins", 30), Person("Hal", 16))
+
+@ 0 4 0 0dc4d7d00a0fa9fa0d4779620c7c1ef2
++     TextAlignment.Left.pad("hi", 6, true)        // "hi    "
++     TextAlignment.Right.pad("hi", 6, true)       // "    hi"
++     TextAlignment.Center.pad("hi", 7, true)      // "  hi   "
++     TextAlignment.Justify.pad("a b c", 9, false) // "a   b   c"

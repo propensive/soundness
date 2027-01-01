@@ -14,7 +14,7 @@ frame
 
       case class Player(id: Int, name: Text, age: Int)
 
-      val bottom = t"1,Nick Bottom,36".read[Player in Dsv]
+      val bottom = "1,Nick Bottom,36".read[Player in Dsv]
 frame
   label A field of two columns
   highlight name..Name  spans two columns
@@ -25,7 +25,7 @@ frame
       case class Name(first: Text, last: Text)
       case class Player(id: Int, name: Name, age: Int)
 
-      val bottom = t"1,Nick,Bottom,36".read[Player in Dsv]
+      val bottom = "1,Nick,Bottom,36".read[Player in Dsv]
       val spans = Spannable.derived[Player].spans().to[List]
 ##
 ```

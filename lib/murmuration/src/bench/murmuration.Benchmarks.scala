@@ -433,7 +433,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
     // Through the system stdio, so a host running this suite in-process can catch the line.
     import turbulence.stdios.javaLangSystemStdio
     import termcapDefinitions.basicTermcap
-    turbulence.Out.println(s"layouts agree with the library: $agree".tt)
+    turbulence.Out.println(s"layouts agree with the library: $agree")
 
     val bench = Bench()
 
@@ -445,7 +445,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       val kind = shape.ordinal
 
       bench(name)(target = 250*Milli(Second), baseline = Algorithm.Choice.Timsort)
-      . over(Axis(Algorithm.Choice), Axis(t"size")(sizes*)):
+      . over(Axis(Algorithm.Choice), Axis("size")(sizes*)):
           case (Algorithm.Choice.Timsort, size) =>
             '{
                 import sortingAlgorithms.timsort
@@ -492,11 +492,11 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
     val mapsAgree =
       missSizes.forall { size => MapBench.agree(0, size) && MapBench.agree(1, size) }
 
-    turbulence.Out.println(s"built maps agree with the standard library's: $mapsAgree".tt)
+    turbulence.Out.println(s"built maps agree with the standard library's: $mapsAgree")
 
     def lookups(name: Message, kind: Int, flag: Int, sizes: scala.Seq[Int]): Unit =
       bench(name)(target = 250*Milli(Second), baseline = MapBench.Lookup.Tree)
-      . over(Axis(MapBench.Lookup), Axis(t"size")(sizes*)):
+      . over(Axis(MapBench.Lookup), Axis("size")(sizes*)):
           case (MapBench.Lookup.Tree, size) =>
             '{ murmuration.MapBench.lookupTree($kind, $size, $flag == 1) }
 
@@ -520,7 +520,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
     def builds(name: Message, kind: Int): Unit =
       bench(name)(target = 250*Milli(Second), baseline = MapBench.Build.StdlibBuilder)
-      . over(Axis(MapBench.Build), Axis(t"size")(mapSizes*)):
+      . over(Axis(MapBench.Build), Axis("size")(mapSizes*)):
           case (MapBench.Build.DefineLoop, size) =>
             '{ murmuration.MapBench.buildDefineLoop($kind, $size) }
 
@@ -535,7 +535,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
     def derivations(name: Message, kind: Int): Unit =
       bench(name)(target = 250*Milli(Second), baseline = MapBench.Derive.Tree)
-      . over(Axis(MapBench.Derive), Axis(t"size")(mapSizes*)):
+      . over(Axis(MapBench.Derive), Axis("size")(mapSizes*)):
           case (MapBench.Derive.Tree, size) =>
             '{ murmuration.MapBench.deriveTree($kind, $size) }
 
@@ -565,29 +565,29 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
     // each suite down a column — one size — against the standard library's persistent map.
     val tableSizes = scala.Seq(4, 32, 1000, 100000)
     val editSizes = scala.Seq(4, 32, 1000)
-    val kinds = scala.List((0, t"Int"), (1, t"Text"), (2, t"record"))
+    val kinds = scala.List((0, "Int"), (1, "Text"), (2, "record"))
 
     val tablesAgree = scala.Seq(4, 32, 1000).forall(TableBench.agree(_))
-    turbulence.Out.println(s"tables agree with their rivals: $tablesAgree".tt)
+    turbulence.Out.println(s"tables agree with their rivals: $tablesAgree")
 
     val optimizable = tableSizes.filter(_ > 4).forall(TableBench.perfect(_).forall(identity))
-    turbulence.Out.println(s"optimized tables are perfect for every kind: $optimizable".tt)
+    turbulence.Out.println(s"optimized tables are perfect for every kind: $optimizable")
 
     // The benchmarks are made where each suite is, and not in a method which the suites
     // share: one made in a method has no name of its own to be selected by.
     val operations = scala.List
-      ( (2, t"lookup, found", tableSizes),
-        (3, t"lookup, absent", tableSizes),
-        (4, t"iterate", tableSizes),
-        (5, t"one edit", tableSizes),
-        (6, t"edits, one for each entry", editSizes),
-        (7, t"equality", tableSizes) )
+      ( (2, "lookup, found", tableSizes),
+        (3, "lookup, absent", tableSizes),
+        (4, "iterate", tableSizes),
+        (5, "one edit", tableSizes),
+        (6, "edits, one for each entry", editSizes),
+        (7, "equality", tableSizes) )
 
     suite(m"Table maps"):
       kinds.foreach: (kind, label) =>
         bench(m"Map build: $label keys")
           ( target = 250*Milli(Second), baseline = TableBench.Making.ImmutableBuilder )
-        . over(Axis(TableBench.Making), Axis(t"size")(tableSizes*)):
+        . over(Axis(TableBench.Making), Axis("size")(tableSizes*)):
             case (making, size) =>
               val operation: Int = making.ordinal%2
 
@@ -599,10 +599,10 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
               '{ murmuration.TableBench.map($kind, $operation, $rival, $size) }
 
-        scala.List((true, t"found"), (false, t"absent")).foreach: (hit, outcome) =>
+        scala.List((true, "found"), (false, "absent")).foreach: (hit, outcome) =>
           bench(m"Map lookup in an optimized map, $outcome: $label keys")
             ( target = 250*Milli(Second), baseline = TableBench.Read.Built )
-          . over(Axis(TableBench.Read), Axis(t"size")(tableSizes*)):
+          . over(Axis(TableBench.Read), Axis("size")(tableSizes*)):
               case (read, size) =>
                 val ordinal: Int = read.ordinal
                 '{ murmuration.TableBench.read($kind, $hit, $ordinal, $size) }
@@ -610,7 +610,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
         operations.foreach: (operation, verb, sizes) =>
           bench(m"Map $verb: $label keys")
             ( target = 250*Milli(Second), baseline = TableBench.Rival.Immutable )
-          . over(Axis(TableBench.Rival), Axis(t"size")(sizes*)):
+          . over(Axis(TableBench.Rival), Axis("size")(sizes*)):
               case (rival, size) if operation < 5 || operation == 7 || rival.ordinal < 2 =>
                 val ordinal: Int = rival.ordinal
                 '{ murmuration.TableBench.map($kind, $operation, $ordinal, $size) }
@@ -619,7 +619,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       kinds.foreach: (kind, label) =>
         bench(m"Set build: $label keys")
           ( target = 250*Milli(Second), baseline = TableBench.Making.ImmutableBuilder )
-        . over(Axis(TableBench.Making), Axis(t"size")(tableSizes*)):
+        . over(Axis(TableBench.Making), Axis("size")(tableSizes*)):
             case (making, size) =>
               val operation: Int = making.ordinal%2
 
@@ -634,26 +634,26 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
         operations.foreach: (operation, verb, sizes) =>
           bench(m"Set $verb: $label keys")
             ( target = 250*Milli(Second), baseline = TableBench.Rival.Immutable )
-          . over(Axis(TableBench.Rival), Axis(t"size")(sizes*)):
+          . over(Axis(TableBench.Rival), Axis("size")(sizes*)):
               case (rival, size) if operation < 5 || operation == 7 || rival.ordinal < 2 =>
                 val ordinal: Int = rival.ordinal
                 '{ murmuration.TableBench.set($kind, $operation, $ordinal, $size) }
 
     suite(m"Table ledgers"):
-      scala.List((0, t"Int"), (1, t"Text")).foreach: (kind, label) =>
-        scala.List((1, t"build"), (2, t"lookup"), (4, t"iterate")).foreach: (operation, verb) =>
+      scala.List((0, "Int"), (1, "Text")).foreach: (kind, label) =>
+        scala.List((1, "build"), (2, "lookup"), (4, "iterate")).foreach: (operation, verb) =>
           bench(m"Ledger $verb: $label keys")
             ( target = 250*Milli(Second), baseline = TableBench.Ordered.VectorMap )
-          . over(Axis(TableBench.Ordered), Axis(t"size")(tableSizes*)):
+          . over(Axis(TableBench.Ordered), Axis("size")(tableSizes*)):
               case (ordered, size) =>
                 val rival: Int = ordered.ordinal
                 '{ murmuration.TableBench.ledger($kind, $operation, $rival, $size) }
 
     suite(m"Table shared cells"):
-      scala.List((0, t"read"), (1, t"write")).foreach: (operation, verb) =>
+      scala.List((0, "read"), (1, "write")).foreach: (operation, verb) =>
         bench(m"Shared registry $verb, one thread")
           ( target = 250*Milli(Second), baseline = TableBench.Cell.ConcurrentHashMap )
-        . over(Axis(TableBench.Cell), Axis(t"size")(tableSizes*)):
+        . over(Axis(TableBench.Cell), Axis("size")(tableSizes*)):
             case (cell, size) =>
               val rival: Int = cell.ordinal
               '{ murmuration.TableBench.shared($operation, $rival, $size) }
@@ -672,14 +672,14 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
     // the one shape-specialized instance is worth.
     suite(m"Receiver shape"):
       bench(m"Timsort over a List")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               murmuration.Benchmarks.data(0, $size).sort
           }
 
       bench(m"Timsort over a Sequence")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               murmuration.Benchmarks.sequence(0, $size).sort
@@ -691,7 +691,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       // consumes its input: the next benchmark measures that copy alone, so the difference
       // between them is the sort.
       bench(m"Timsort over an array, in place")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               val list = murmuration.Benchmarks.data(0, $size)
@@ -708,7 +708,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           }
 
       bench(m"the copy that in-place sorting consumes")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               val list = murmuration.Benchmarks.data(0, $size)
               val array = Array.allocate[Int](list.stdlib.length)
@@ -725,14 +725,14 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       // The same three over elements that are references: here sorting in place really is the
       // algorithm and nothing else, with no boxing, no scratch array and no rebuild.
       bench(m"Timsort over a List of references")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               murmuration.Benchmarks.ticketData(0, $size).sort
           }
 
       bench(m"Timsort over an array of references, in place")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               val list = murmuration.Benchmarks.ticketData(0, $size)
@@ -749,7 +749,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           }
 
       bench(m"the copy that consumes, for references")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               val list = murmuration.Benchmarks.ticketData(0, $size)
               val array = Array.allocate[Ticket](list.stdlib.length)
@@ -771,7 +771,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
     // iterator reference itself, so none of the four should allocate beyond the walk's setup.
     suite(m"Iteration"):
       bench(m"stdlib while hasNext/next over a List")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               val iterator = murmuration.Benchmarks.data(0, $size).stdlib.iterator
               var total = 0
@@ -780,7 +780,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           }
 
       bench(m"Iterator.each over a List")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               var total = 0
               murmuration.Benchmarks.data(0, $size).iterator.each(total += _)
@@ -788,11 +788,11 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           }
 
       bench(m"Iterator.fold over a List")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{ murmuration.Benchmarks.data(0, $size).iterator.fold(0)(_ + _) }
 
       bench(m"pull loop over a List")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               def recur(pull: Iterator.Pull[Int], total: Int): Int = pull match
                 case Iterator.Exhausted             => total
@@ -804,7 +804,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           }
 
       bench(m"Iterator.each over a frozen array")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               val array: Array[Int] = murmuration.Benchmarks.data(0, $size).to[Array]
               var total = 0
@@ -813,7 +813,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           }
 
       bench(m"stdlib while over a frozen array's elements")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               val array: Array[Int] = murmuration.Benchmarks.data(0, $size).to[Array]
               val iterator = array.stdlib.iterator
@@ -824,7 +824,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
     suite(m"Against the standard library"):
       bench(m"Timsort through Sortable")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               murmuration.Benchmarks.data(0, $size).sort
@@ -834,7 +834,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       // `linearSize`, counting a list being a traversal of it — so the scratch array is
       // allocated once at the right size rather than grown by a builder.
       bench(m"Timsort through Sortable, counting first")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               murmuration.Benchmarks.data(0, $size).sort
@@ -843,7 +843,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       // The same algorithm as `Timsort` (the JDK's object sort), so the difference between
       // them is the cost of Soundness's typeclass machinery, not of sorting.
       bench(m"the standard library's own sort")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{ murmuration.Benchmarks.data(0, $size).stdlib.sorted }
 
       bench(m"ten thousand comparisons through the inline operator")(target = 250*Milli(Second)):
@@ -880,7 +880,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       // element type. The JDK's own primitive sort, called directly, is the bound for both — a
       // different algorithm (dual-pivot quicksort), so ours is the quicksort here too.
       bench(m"an Int array sorted in place")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.quicksort
               val list = murmuration.Benchmarks.data(0, $size)
@@ -898,7 +898,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
       bench(m"an Int array sorted in place in another order, boxing into scratch")
         ( target = 250*Milli(Second) )
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.quicksort
 
@@ -919,7 +919,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           }
 
       bench(m"the JDK's primitive sort, boxing nothing")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               val list = murmuration.Benchmarks.data(0, $size)
               val array = Array.allocate[Int](list.stdlib.length)
@@ -937,14 +937,14 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       // And what the decoration costs: `order` pairs each element with its key in an `Entry`,
       // which `sort` does not, since there an element is its own key.
       bench(m"sorting by the elements themselves")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               murmuration.Benchmarks.data(0, $size).sort
           }
 
       bench(m"ordering by a projection, which decorates")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
               murmuration.Benchmarks.data(0, $size).order(x => x)
@@ -952,29 +952,29 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
       // How `order` might carry its keys.
       bench(m"keys in an object beside each element")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{ murmuration.Benchmarks.orderByPairs(murmuration.Benchmarks.ticketData(0, $size)) }
 
       bench(m"keys interleaved with the elements")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               murmuration.Benchmarks.orderByInterleaving
                 ( murmuration.Benchmarks.ticketData(0, $size) )
           }
 
       bench(m"keys in a primitive array beside the elements")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{ murmuration.Benchmarks.orderByParallel(murmuration.Benchmarks.ticketData(0, $size)) }
 
       bench(m"no keys carried, the projection recomputed")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               murmuration.Benchmarks.orderByRecomputing
                 ( murmuration.Benchmarks.ticketData(0, $size) )
           }
 
       bench(m"the library's order, for scale")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{ murmuration.Benchmarks.orderByLibrary(murmuration.Benchmarks.ticketData(0, $size)) }
 
       // Everything but the sort, on each side, so that the sort can be had by subtraction:
@@ -983,7 +983,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       // makes one allocation of exactly the right size, filled by `copyToArray`, and tells
       // its builder the size.
       bench(m"the library's path without the sort")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               val array =
                 murmuration.Benchmarks.data(0, $size).stdlib.iterator.map(Universal.cast[AnyRef](_))
@@ -993,7 +993,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           }
 
       bench(m"the standard library's path without the sort")(target = 250*Milli(Second))
-      . over(Axis(t"size")(sizes*)): size =>
+      . over(Axis("size")(sizes*)): size =>
           '{
               val list = murmuration.Benchmarks.data(0, $size).stdlib
               val array = new scala.Array[AnyRef](list.length)

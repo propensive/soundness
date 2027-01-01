@@ -41,7 +41,6 @@ import contingency.*
 import distillate.*
 import fulminate.Hazard
 import rudiments.{head, reverse}
-import gossamer.*
 import prepositional.*
 import vacuous.*
 
@@ -105,7 +104,7 @@ trait Interpretable extends Typeclass:
   def placeholder: Optional[Text] = Unset
 
   // The name to display for the operand, or `Unset` if the type takes no operand at all.
-  def operandName: Optional[Text] = if operand then placeholder.or(t"value") else Unset
+  def operandName: Optional[Text] = if operand then placeholder.or("value") else Unset
 
   def interpret(arguments: List[Argument]): Optional[Self]
 

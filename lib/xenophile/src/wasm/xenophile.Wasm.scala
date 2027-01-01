@@ -75,7 +75,7 @@ object Wasm:
       proscenium.List.iterator(symbol.children).toList
 
     private def cast(term: Term, tpe: Type)(using Quotes): Term =
-      Term.TypeApply(term.select(t"asInstanceOf"), tpe)
+      Term.TypeApply(term.select("asInstanceOf"), tpe)
 
     def materialize[result: Lucid](navigated: Term of Foreign): Macro[result] =
       // The receiver carries the source language (`Origin`) in its refined type; the WIT function
@@ -123,16 +123,16 @@ object Wasm:
       //    module's own compilation.
       //  - -  Anything else is a leaf, derived from the requested Scala type's codec
       //    (`deriveResult`).
-      val optionClass = required(t"java.util.Optional")
+      val optionClass = required("java.util.Optional")
 
       // The payload type of an `option`, whichever way the dialect rendered it.
       def optionPayload(witType: Foreign.Type): Optional[Foreign.Type] = witType match
         case Foreign.Type.Union(proscenium.List(inner, Foreign.Type.Named(none)))
-          if none.s == "none" =>
+          if none == "none" =>
           inner
 
         case Foreign.Type.Applied(constructor, proscenium.List(inner))
-          if constructor.s == "option" =>
+          if constructor == "option" =>
           inner
 
         case _ =>
@@ -145,12 +145,12 @@ object Wasm:
         case _                                                => Unset
 
       def isHandle(scala: Type): Boolean = scala.dealias match
-        case Type.Refinement(base, t"Topic", _) => base =:= Type[Wasm.Handle]
-        case _                                  => false
+        case Type.Refinement(base, "Topic", _) => base =:= Type[Wasm.Handle]
+        case _                                 => false
 
       def isCase(scala: Type): Boolean = scala.dealias match
-        case Type.Refinement(base, t"Topic", _) => base =:= Type[Wasm.Case]
-        case _                                  => false
+        case Type.Refinement(base, "Topic", _) => base =:= Type[Wasm.Case]
+        case _                                 => false
 
       // Whether a type's own definition, unseen through any alias, is a given class.
       def defined(tpe: Type, symbol: Symbol): Boolean = tpe.symbol.lay(false)(_ == symbol)
@@ -169,12 +169,12 @@ object Wasm:
       // `case elements: List[Foreign.Type]`: the opaque `List` erases to the same class, so a type
       // test could not tell it from `Unset`'s alternative.
       def parameterTuple(parameter: Foreign.Type): Optional[List[Foreign.Type]] = parameter match
-        case Foreign.Type.Applied(constructor, elements) if constructor.s == "tuple" =>
+        case Foreign.Type.Applied(constructor, elements) if constructor == "tuple" =>
           elements.stdlib
 
         case _ => Unset
 
-      val listClass = required(t"scala.collection.immutable.List")
+      val listClass = required("scala.collection.immutable.List")
 
       // The opaque `proscenium.List` is not a standard-library list, and its type does not dealias
       // outside its defining module, so match its symbol too.
@@ -199,15 +199,15 @@ object Wasm:
 
       def decodeFor(witType: Foreign.Type, scala: Type): (Type, Term -> Term) =
         witType match
-          case Foreign.Type.Applied(constructor, arguments) if constructor.s == "result" =>
-            val resultClass = required(t"scala.scalajs.wit.Result")
-            val okType = Type.Applied(required(t"scala.scalajs.wit.Ok").tpe, Type.Bounds())
+          case Foreign.Type.Applied(constructor, arguments) if constructor == "result" =>
+            val resultClass = required("scala.scalajs.wit.Result")
+            val okType = Type.Applied(required("scala.scalajs.wit.Ok").tpe, Type.Bounds())
 
             def isOk(outcome: Term): Term of Boolean =
-              Term.TypeApply(outcome.select(t"isInstanceOf"), okType).narrow[Boolean]
+              Term.TypeApply(outcome.select("isInstanceOf"), okType).narrow[Boolean]
 
-            val errType = Type.Applied(required(t"scala.scalajs.wit.Err").tpe, Type.Bounds())
-            def payload(outcome: Term, tpe: Type): Term = cast(outcome, tpe).select(t"value")
+            val errType = Type.Applied(required("scala.scalajs.wit.Err").tpe, Type.Bounds())
+            def payload(outcome: Term, tpe: Type): Term = cast(outcome, tpe).select("value")
 
             // An `Err` raises a `Wasm.Error` carrying the error value (e.g. an `error-code` case),
             // so callers can recover which failure occurred (`Wasm.Error.name`) and translate it.
@@ -236,7 +236,7 @@ object Wasm:
           // A `tuple<…>` (or a record, whose ABI it shares) with the matching Scala tuple type:
           // element-wise recursion, carried as the scala-wasm `TupleN` of the element carriers.
           case Foreign.Type.Applied(constructor, elements)
-          if constructor.s == "tuple" && isTuple(scala, elements.size) =>
+          if constructor == "tuple" && isTuple(scala, elements.size) =>
             val fields = proscenium.List.iterator(scala.dealias.arguments).toList
             // Macro-time only: mapping with a lambda would let the decoders' minted quote
             // capabilities leak into the closure's capture set, so the traversal is an
@@ -272,26 +272,26 @@ object Wasm:
 
               val decoded = decodedBuffer.result()
 
-              Term.Apply(Term.TypeApply(scalaTuple.ref.select(t"apply"), fields*), decoded*)
+              Term.Apply(Term.TypeApply(scalaTuple.ref.select("apply"), fields*), decoded*)
 
             (tupleCarrier, decode)
 
           // A `list<T>` with a Scala `List[T]`: carried as an `Array` of `T`'s carrier, decoded
           // element-wise (reflectively, since the element carrier may not be nameable here).
           case Foreign.Type.Applied(constructor, proscenium.List(element))
-          if constructor.s == "list" && isList(scala) =>
+          if constructor == "list" && isList(scala) =>
             val elementType = proscenium.List.iterator(scala.dealias.arguments).next()
             val (elementCarrier, elementDecode) = decodeFor(element, elementType)
-            val arrayCarrier = Type.Applied(required(t"scala.Array").tpe, elementCarrier)
+            val arrayCarrier = Type.Applied(required("scala.Array").tpe, elementCarrier)
 
             val decode: Term -> Term = call =>
-              val mapper = Term.lambda((t"element", Type[Any]))(elementType)(elementDecode(_))
+              val mapper = Term.lambda(("element", Type[Any]))(elementType)(elementDecode(_))
               val elements = '{Universal.cast[_root_.scala.Array[Any]]($call)}
 
               val wrapped: Term =
                 '{_root_.scala.collection.immutable.ArraySeq.unsafeWrapArray($elements)}
 
-              val mapped: Term = wrapped.call(t"map", elementType)(mapper)
+              val mapped: Term = wrapped.call("map", elementType)(mapper)
 
               // A `proscenium.List` is made of its own cells, so it is built from the elements; a
               // standard-library list is what `toList` gives. Either is then cast to the target
@@ -308,7 +308,7 @@ object Wasm:
                   val typed = sequence.narrow[_root_.scala.collection.immutable.Seq[Any]]
                   '{proscenium.List.from[Any]($typed)}
                 else
-                  mapped.select(t"toList")
+                  mapped.select("toList")
 
               cast(list, scala)
 
@@ -334,7 +334,7 @@ object Wasm:
                 (facade.tpe, decode)
 
               // A genuinely void function (`block: func()`): nothing to check or decode.
-              case Foreign.Type.Named(name) if name.s == "unit" && scala =:= Type[Unit] =>
+              case Foreign.Type.Named(name) if name == "unit" && scala =:= Type[Unit] =>
                 val decode: Term -> Term = call => '{val _ = $call}
                 (Type[Unit], decode)
 
@@ -364,7 +364,7 @@ object Wasm:
       // Emit `<decode>(witImportCall(module, function, classOf[Carrier]))`. The import call is
       // built by looking up `witImportCall` in the *downstream* classpath (the scala-wasm library),
       // so this macro needs no dependency on it.
-      val witImportCall = marker(t"witImportCall")
+      val witImportCall = marker("witImportCall")
 
       // A raw class literal (not a quoted `classOf[T]`, which arrives at the backend wrapped in
       // adaptation nodes that its literal-`classOf` check rejects).
@@ -381,46 +381,46 @@ object Wasm:
             "string")
 
       def descriptor(witType: Foreign.Type): Term = witType match
-        case Foreign.Type.Named(name) if name.s == "unit" || name.s == "_" =>
-          marker(t"witUnit")
+        case Foreign.Type.Named(name) if name == "unit" || name == "_" =>
+          marker("witUnit")
 
-        case Foreign.Type.Named(name) if primitives.has(name.s) =>
-          Term.Apply(marker(t"witPrim"), Term(name.s))
+        case Foreign.Type.Named(name) if primitives.has(name) =>
+          Term.Apply(marker("witPrim"), Term(name))
 
         // A non-primitive name is a WIT resource, variant, record, flags or enum, conveyed by its
         // facade class, from which the backend derives the WIT type (via the class's annotations).
         case Foreign.Type.Named(name) =>
-          Term.Apply(marker(t"witNamed"), Term.classOf(facadeOf(name).tpe))
+          Term.Apply(marker("witNamed"), Term.classOf(facadeOf(name).tpe))
 
         case Foreign.Type.Union(proscenium.List(inner, Foreign.Type.Named(none)))
-          if none.s == "none" =>
-          Term.Apply(marker(t"witOption"), descriptor(inner))
+          if none == "none" =>
+          Term.Apply(marker("witOption"), descriptor(inner))
 
         case Foreign.Type.Applied(constructor, arguments) =>
           // One documented stdlib view for the whole group: every read below is positional at an
           // arity the WIT type constructor fixes.
           val args = arguments.stdlib
 
-          constructor.s match
+          constructor match
             case "list" =>
-              Term.Apply(marker(t"witList"), descriptor(args.head))
+              Term.Apply(marker("witList"), descriptor(args.head))
 
             case "option" =>
-              Term.Apply(marker(t"witOption"), descriptor(args.head))
+              Term.Apply(marker("witOption"), descriptor(args.head))
 
             // The argument is a repeated one, of the tree-level repeated type
             // (`scala.<repeated>[Any]` — not `Seq[Any]`, which reads as a single sequence value and
             // gets re-wrapped as one vararg element).
             case "tuple" =>
               val elements = args.map(descriptor).to(proscenium.List)
-              Term.Apply(marker(t"witTuple"), Term.variadic(Type[Any], elements))
+              Term.Apply(marker("witTuple"), Term.variadic(Type[Any], elements))
 
             case "result" =>
               def arm(tpe: Foreign.Type): Term = tpe match
-                case Foreign.Type.Named(name) if name.s == "_" => marker(t"witUnit")
-                case other                                     => descriptor(other)
+                case Foreign.Type.Named(name) if name == "_" => marker("witUnit")
+                case other                                   => descriptor(other)
 
-              Term.Apply(marker(t"witResult"), arm(args.head), arm(args(1)))
+              Term.Apply(marker("witResult"), arm(args.head), arm(args(1)))
 
             case other =>
               halt(m"the WIT type constructor $other cannot cross a WIT boundary yet")
@@ -434,7 +434,7 @@ object Wasm:
       // resource (`[constructor]resource`, `[static]resource.function`) but takes no receiver.
       val importName: Text = prototype.resource.lay(function): resource =>
         if prototype.static then
-          if function == t"constructor" then t"[constructor]$resource"
+          if function == "constructor" then t"[constructor]$resource"
           else t"[static]$resource.$function"
         else
           t"[method]$resource.$function"
@@ -472,17 +472,17 @@ object Wasm:
       // A facade child's WIT case name: its lower-kebab-case simple name (`DnsTimeout` matches
       // `dns-timeout`). Case objects loaded from Scala 2 classfiles (rather than Tasty) report
       // their module-class name, with a trailing `$` to strip.
-      def caseNameOf(child: Symbol): Text = child.name.s.stripSuffix("$").tt.uncamel.kebab
+      def caseNameOf(child: Symbol): Text = child.name.stdlib.stripSuffix("$").uncamel.kebab
 
       // A payload-less `variant` case argument (a `Wasm.Case of topic`): the facade case object,
       // selected by name at runtime from the sealed facade trait's children.
       def caseArgument(topic: Text, value: Term): (Type, Term) =
         val facade = facadeOf(topic)
-        val selector: Term = '{Universal.cast[Wasm.Case]($value).name.s}
+        val selector: Term = '{Universal.cast[Wasm.Case]($value).name}
 
         val named: List[Term.Case] = cases(facade).flatMap:
           case child @ Symbol.Module(module) =>
-            List(Term.Case(Pattern.Value(Term(caseNameOf(child).s)), module.ref))
+            List(Term.Case(Pattern.Value(Term(caseNameOf(child))), module.ref))
 
           case _ =>
             List()
@@ -490,7 +490,7 @@ object Wasm:
         val missing =
           Term.Case
             ( Pattern.Wildcard(),
-              '{throw new RuntimeException("not a case of " + ${Term(topic.s)})} )
+              '{throw new RuntimeException("not a case of " + ${Term(topic)})} )
 
         (facade.tpe, Term.Match(selector, (named :+ missing).to(proscenium.List)))
 
@@ -506,12 +506,12 @@ object Wasm:
         case other                         => other
 
       def refinedString(tpe: Type, name: Text): Optional[Text] = tpe.dealias match
-        case Type.Refinement(_, `name`, Type.Constant(text: String)) => text.tt
+        case Type.Refinement(_, `name`, Type.Constant(text: String)) => text
         case Type.Refinement(parent, _, _)                           => refinedString(parent, name)
         case _                                                       => Unset
 
-      val witVariantClass = required(t"xenophile.Wasm.Variant")
-      val witRecordAnnotation = required(t"scala.scalajs.wit.annotation.WitRecord")
+      val witVariantClass = required("xenophile.Wasm.Variant")
+      val witRecordAnnotation = required("scala.scalajs.wit.annotation.WitRecord")
 
       def record(symbol: Symbol): Boolean =
         proscenium.List.iterator(symbol.annotations).exists: annotation =>
@@ -525,9 +525,11 @@ object Wasm:
       // the boxed primitives). The facade classes are resolved here, downstream, so they never
       // appear in this module's own compilation.
       def buildFacade(target: Type, value: Term): Term = target.symbol match
-        case Symbol.Class(symbol) if symbol.fullName.s.startsWith("scala.scalajs.wit.Tuple") =>
+        case Symbol.Class(symbol)
+            if Primitive.startsWith(symbol.fullName, "scala.scalajs.wit.Tuple") =>
+
           val elements = proscenium.List.iterator(target.arguments).toList
-          val applier = companion(symbol).ref.select(t"apply")
+          val applier = companion(symbol).ref.select("apply")
 
           val built = elements.zipWithIndex.map: (element, index) =>
             buildFacade(element, value.select(t"_${index + 1}"))
@@ -548,7 +550,7 @@ object Wasm:
 
             buildFacade(target.memberType(field), value.select(t"_${index + 1}"))
 
-          Term.Apply(companion(symbol).ref.select(t"apply"), built*)
+          Term.Apply(companion(symbol).ref.select("apply"), built*)
 
         case _ =>
           value.tpe.widen.dealias.absolve match
@@ -590,7 +592,7 @@ object Wasm:
         val caseValueType = caseClass.tpe.memberType(valueField)
         val payload: Term = '{Universal.cast[Wasm.Variant[Any]]($value).payload}
         val built = buildFacade(caseValueType, cast(payload, payloadType))
-        (facade.tpe, Term.Apply(companion(caseClass).ref.select(t"apply"), built))
+        (facade.tpe, Term.Apply(companion(caseClass).ref.select("apply"), built))
 
       def encodedArgument(value: Term, parameter: Foreign.Type): (Type, Term) =
         // The non-tuple encodings, by the argument's Scala type.
@@ -604,14 +606,14 @@ object Wasm:
           // A resource argument (a `Wasm.Handle of topic`, e.g. the `fields` passed to
           // `outgoing-request`'s constructor) crosses as its facade class, unwrapped to the raw
           // handle.
-          case Type.Refinement(base, t"Topic", Type.Constant(topic: String))
+          case Type.Refinement(base, "Topic", Type.Constant(topic: String))
           if base =:= Type[Wasm.Handle] =>
             val encoded: Term = '{Universal.cast[Wasm.Handle]($value).value}
-            (facadeOf(topic.tt).tpe, encoded, false)
+            (facadeOf(topic).tpe, encoded, false)
 
-          case Type.Refinement(base, t"Topic", Type.Constant(topic: String))
+          case Type.Refinement(base, "Topic", Type.Constant(topic: String))
           if base =:= Type[Wasm.Case] =>
-            val (carrier, encoded) = caseArgument(topic.tt, value)
+            val (carrier, encoded) = caseArgument(topic, value)
             (carrier, encoded, false)
 
           // A payload-carrying `variant` case argument (a `Wasm.Variant`, e.g. the
@@ -619,8 +621,8 @@ object Wasm:
           // passed to `start-connect`): read its `Topic`/`Case` phantom members and payload type
           // argument, and build the named facade case around its payload.
           case tpe if defined(refinementBase(tpe), witVariantClass) =>
-            val topic = refinedString(tpe, t"Topic").or(halt(m"Wasm.Variant has no Topic"))
-            val caseName = refinedString(tpe, t"Case").or(halt(m"Wasm.Variant has no Case"))
+            val topic = refinedString(tpe, "Topic").or(halt(m"Wasm.Variant has no Topic"))
+            val caseName = refinedString(tpe, "Case").or(halt(m"Wasm.Variant has no Case"))
             val payloadType = proscenium.List.iterator(refinementBase(tpe).arguments).next()
             val (carrier, encoded) = variantArgument(topic, caseName, payloadType, value)
             (carrier, encoded, false)
@@ -676,7 +678,7 @@ object Wasm:
             val encodedElements = encodedBuffer.result()
             val carriers = encodedElements.map(_(0))
             val tupleClass = required(t"scala.scalajs.wit.Tuple${elements.length}")
-            val applier = Term.TypeApply(companion(tupleClass).ref.select(t"apply"), carriers*)
+            val applier = Term.TypeApply(companion(tupleClass).ref.select("apply"), carriers*)
             val constructed: Term = Term.Apply(applier, encodedElements.map(_(1))*)
 
             (Type.Applied(tupleClass.tpe, carriers*): Type, constructed, false)
@@ -692,9 +694,9 @@ object Wasm:
           (Type.Applied(optionClass.tpe, carrier), wrapped)
         else
           parameter match
-            case Foreign.Type.Applied(constructor, _) if constructor.s == "result" =>
-              val ok = Type.Applied(required(t"scala.scalajs.wit.Ok").tpe, Type[Any])
-              (required(t"scala.scalajs.wit.Result").tpe, Term.construct(ok, encoded))
+            case Foreign.Type.Applied(constructor, _) if constructor == "result" =>
+              val ok = Type.Applied(required("scala.scalajs.wit.Ok").tpe, Type[Any])
+              (required("scala.scalajs.wit.Result").tpe, Term.construct(ok, encoded))
 
             case _ =>
               (carrier, encoded)
@@ -705,7 +707,7 @@ object Wasm:
             encodedArgument(Xenophile.convertedValue(argument), parameter)
 
           val slot =
-            Term.Apply(marker(t"witParam"), Term.classOf(carrierType), descriptor(parameter))
+            Term.Apply(marker("witParam"), Term.classOf(carrierType), descriptor(parameter))
 
           List(slot, encoded)
 
@@ -715,7 +717,7 @@ object Wasm:
 
       val varargs = Term.variadic(Type[Any], operands.to(proscenium.List))
 
-      decode(Term.Apply(witImportCall, Term(module.s), Term(importName.s), varargs))
+      decode(Term.Apply(witImportCall, Term(module), Term(importName), varargs))
       . narrow[result]
 
     // A method of `scala.scalajs.wit`, the scala-wasm library's package, as the term which refers
@@ -730,7 +732,7 @@ object Wasm:
     // handle's resource type, passing the handle as its only parameter.
     def dispose(self: Term of (? <: Wasm.Handle)): Macro[Unit] =
       val topic: Text = self.tpe.widen.dealias match
-        case Type.Refinement(_, t"Topic", Type.Constant(name: String)) => name.tt
+        case Type.Refinement(_, "Topic", Type.Constant(name: String)) => name
 
         case _ =>
           halt(m"the handle does not have a known WIT resource type")
@@ -746,14 +748,14 @@ object Wasm:
       val operands =
         proscenium.List[Term]
           ( Term.classOf(Type[Unit]),
-            marker(t"witUnit"),
+            marker("witUnit"),
             Term.classOf(facade.tpe),
-            self.select(t"value") )
+            self.select("value") )
 
       val call =
         Term.Apply
-          ( marker(t"witImportCall"),
-            Term(module.s),
+          ( marker("witImportCall"),
+            Term(module),
             Term(s"[resource-drop]$topic"),
             Term.variadic(Type[Any], operands) )
 
@@ -766,20 +768,25 @@ object Wasm:
     // name → UpperCamelCase).
     private def facadeClass(definedIn: Text, name: Text)(using Quotes): Symbol.Class =
       def camel(part: String): String =
-        if part.isEmpty then part else part.substring(0, 1).nn.toUpperCase.nn + part.substring(1).nn
+        if Primitive.isEmpty(part)
+        then part
+        else Primitive.toUpperCase(Primitive.substring(part, 0, 1)) + Primitive.substring(part, 1)
 
-      val base = definedIn.s.split("@").nn.head.nn
-      val namespace = base.split(":").nn.head.nn
-      val path = base.split(":").nn.last.nn.replace("/", ".").nn.replace("-", "_").nn
-      val parts = name.s.split("-").nn
+      val base = Primitive.split(definedIn, "@").head.nn
+      val namespace = Primitive.split(base, ":").head.nn
+
+      val path =
+        Primitive.replace(Primitive.replace(Primitive.split(base, ":").last.nn, "/", "."), "-", "_")
+
+      val parts = Primitive.split(name, "-")
       val className = TextBuilder()
       var index = 0
 
       while index < parts.length do
-        className.append(camel(parts(index).nn).tt)
+        className.append(camel(parts(index).nn))
         index += 1
 
-      required(s"scala.scalajs.$namespace.$path.${className().s}".tt)
+      required(s"scala.scalajs.$namespace.$path.${className()}")
 
     // The WIT carrier a leaf result type crosses the boundary as, paired with a function decoding
     // that carrier (an `Any`, the erased `witImportCall` result) back to the result, using its
@@ -798,10 +805,10 @@ object Wasm:
     // `Carrier` refinement member of the codec's (precise) type.
     private def carrierType(codec: Term)(using Quotes): Type =
       def find(tpe: Type): Optional[Type] = tpe.dealias match
-        case Type.Refinement(_, t"Carrier", carrier) => carrier
-        case Type.Refinement(parent, _, _)           => find(parent)
-        case Type.Intersection(left, right)          => find(left).or(find(right))
-        case _                                       => Unset
+        case Type.Refinement(_, "Carrier", carrier) => carrier
+        case Type.Refinement(parent, _, _)          => find(parent)
+        case Type.Intersection(left, right)         => find(left).or(find(right))
+        case _                                      => Unset
 
       find(codec.tpe.widen).or:
         halt(m"the WIT codec does not expose a `Carrier` type")
@@ -853,8 +860,8 @@ object Wasm:
   given boolDecodable: ((Boolean is Decodable in Wasm) { type Carrier = Boolean }) = dec(identity)
   given charEncodable: ((Char is Encodable in Wasm) { type Carrier = Char }) = enc(identity)
   given charDecodable: ((Char is Decodable in Wasm) { type Carrier = Char }) = dec(identity)
-  given textEncodable: ((Text is Encodable in Wasm) { type Carrier = String }) = enc(_.s)
-  given textDecodable: ((Text is Decodable in Wasm) { type Carrier = String }) = dec(_.tt)
+  given textEncodable: ((Text is Encodable in Wasm) { type Carrier = String }) = enc: text => text
+  given textDecodable: ((Text is Decodable in Wasm) { type Carrier = String }) = dec: text => text
 
   // The carrier is `Array[Byte]^{}` (which `Data` already is): its erasure is the same `byte[]`
   // the WIT bridge passes, and unlike a mutable `Array[Byte]` carrier it is pure under capture
@@ -870,8 +877,8 @@ object Wasm:
     // The failing case's lower-kebab-case name (as a `Wasm.Case` would spell it), recovered from
     // the error value's class.
     private def nameOf(value: Any): Text =
-      val simple = runtimeClass(value).getSimpleName.nn.tt
-      val stripped = if simple.ends(t"$$") then simple.skip(1, Rtl) else simple
+      val simple = runtimeClass(value).getSimpleName.nn
+      val stripped = if simple.ends("$") then simple.skip(1, Rtl) else simple
       stripped.uncamel.kebab
 
   // The `err` arm of a WIT `result<…>`, raised by `invoke`'s decoder. The error value (e.g. a case
@@ -898,8 +905,8 @@ object Wasm:
     // The case's lower-kebab-case name, recovered from a facade case object's class (the same
     // spelling `apply` accepts, and the same derivation as `Wasm.Error.name`).
     def caseName(value: Any): Text =
-      val simple = runtimeClass(value).getSimpleName.nn.tt
-      val stripped = if simple.ends(t"$$") then simple.skip(1, Rtl) else simple
+      val simple = runtimeClass(value).getSimpleName.nn
+      val stripped = if simple.ends("$") then simple.skip(1, Rtl) else simple
       stripped.uncamel.kebab
 
     given interoperable: [topic <: Label]

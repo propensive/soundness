@@ -1,0 +1,100 @@
+jiku 2 release
+
+@ 0 1 0 043d0443a826aa590c585b4bb4438aa9
++     val file = "notes of the day.txt"
+
+@ 0 3 0 11afce7f12bebf801782e060004a2c2f
++     val file = "a file.txt"
++     sh"cat $file"                   // Command("cat", "a file.txt"): one argument
++     sh"""echo "quoted $file" x"""   // Command("echo", "quoted a file.txt", "x")
+
+@ 0 1 0 0ff1020db1caab7018da2a81c19f4055
++       sh"echo hi".exec[Text]()                    // waits; "hi\n"
+
+@ 0 1 0 0554d19e19fbca9d0c18868facc8de2f
++       job.await().trim   // "hi"
+
+@ 0 1 0 1f04638265358737135668d64f6a638b
++       val pid: Pid = sh"server --port 8080".detach("/var/log/server.log")
+
+@ 0 2 0 06d3319f94bfa6ff11f4ba4b05aea8f8
++       sh"echo hello".exec[Text]().trim            // "hello"
++       sh"printf 'a\nb\nc\n'".exec[List[Text]]()   // List("a", "b", "c")
+
+@ 0 1 0 0b69adbc2a1050431d022c4002cabb32
++       sh"sh -c 'echo oops 1>&2'".exec[Stderr]()   // Stderr("oops\n")
+
+@ 0 1 0 11487312d80a5a4b06a2c2dc584b6cc9
++       sh"echo hi"().trim                   // "hi"
+
+@ 0 1 0 029f00b022e382f40314f579e30fe0b8
++       run and combine it. `sh"…"` is the usual way to build one, and `Command("ls", "-la")`
+
+@ 0 2 0 092878ee5addfcea1a02f85066140f11
++             val file = "notes of the day.txt"
++             sh"cat $file"                         // Command("cat", "notes of the day.txt")
+
+@ 4 1 0 1dbe761a2171f5210491ba0ce6e88134
++             val file = "notes of the day.txt"
+
+@ 2 1 0 197483ac7fce9a6f163d0d216364dd1f
++             val file = "notes of the day.txt"
+
+@ 0 1 0 1901bbb1ded629960d29686cb3c999c7
++         sh"stty size".pty(100, 30).exec[Text]().trim   // "30 100"
+
+@ 0 2 0 1cfa488ffd0f342e17c1937e994caf8c
++           "\r".writeTo(terminal)    // press Return
++           terminal.text().trim       // "50 132"
+
+@ 0 1 0 1abfdeb6e2b4318e0997e21755efb780
++             "hi".writeTo(terminal)      // delivered at once, without a newline
+
+@ 0 1 0 1670524790192d65096afb052600c2b8
++             terminal.text()              // "hi", unechoed
+
+@ 0 1 0 13963cf131df5c911afae8967dc3189b
++       nothing is escapable inside single quotes. `Command("echo", "a b").escape` is
+
+@ 0 1 0 05662911af0b335605c4c5ef30e6ed3e
++       (sh"echo 'a b c'" | sh"tr ' ' '\n'" | sh"wc -l").exec[Text]().trim   // "3"
+
+@ 0 1 0 00839cff290a298f15445b6255a512e2
++       job.await().trim                       // "hi"
+
+@ 0 1 0 131b3e1b63a5b2f207ed603952d3e42c
++       `"hi\r".writeTo(terminal)` uses in a pseudo-terminal session.
+
+@ 0 1 0 10ad36c8a4ef3ef017e5870901b5b366
++       bytes.utf8.trim   // "err"
+
+@ 0 1 0 154285bd38e2411e1df7861324ad29f5
++       job.await().trim       // "hi\nbye"
+
+@ 0 1 0 172ed79bb6894c6311acdefad1152d77
+
+@ 0 1 0 070ae920d65f1c6b1cdd9dad3af9301e
++       sh"sh -c 'echo oops 1>&2'".exec[Stderr]().text.trim   // "oops"
+
+@ 0 1 0 1868ce2aa8867d390288b3b17f8431f2
++       me.parent.lay("none")(_.pid.show)
+
+@ 0 1 0 0933663a6663bced1ec66a666d1da84c
++       with `↯` (`Pid(1234L).show` is `↯1234`), decodes from a plain number (`"42".as[Pid]`),
+
+@ 0 3 0 0ad09377ddea29851b0f97164b410021
++       Pid(123L).show      // "↯123"
++       "42".as[Pid]       // Pid(42L)
++       "abc".as[Pid]      // raises Number.Error
+
+@ 0 1 0 11ef07f1a95b26231a226cf1f84ff63a
++       `"42".as[Pid]` is `Pid(42L)`; the text is parsed as a `Long`, and a malformed value
+
+@ 0 1 0 0dda2a621eb2650303c17e584647fb65
++         // "no-such-binary"
+
+@ 0 1 0 1a2e1d4fbae3b6cc150428cbfab687d4
++       sh"echo ${Tag(7)}"   // Command("echo", "<7>")
+
+@ 0 1 0 18d14fb02a5bccd812f3d5e1a6cb9e5a
++       Termios.raw.show                               // "-echo -icanon -isig -iexten -icrnl -ixon -opost"

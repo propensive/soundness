@@ -57,9 +57,9 @@ object Cos:
   // Encodes text as a PDF text string: Latin-1 (a subset of PDFDocEncoding) when every
   // character fits, otherwise UTF-16BE with a byte-order mark, matching `decodeText`.
   private[facsimile] def encodeText(text: Text): Data =
-    if text.s.forall(_ < 0x100) then
+    if text.stdlib.forall(_ < 0x100) then
       Array.scribe[Byte](text.length): scribe => extent =>
-        extent.each: i => scribe(i) = text.s.charAt(i.n0).toByte
+        extent.each: i => scribe(i) = Primitive.charAt(text, i.n0).toByte
     else
       val body = codepages.utf16BeCodepage.encoded(text)
       val bytes = Array.allocate[Byte](body.length + 2)
@@ -93,7 +93,7 @@ object Cos:
 
         i += 1
 
-      String(chars.raw).tt
+      String(chars.raw)
 
   extension (cos: Cos)
     def dictionary: Optional[Map[Text, Cos]] = cos match

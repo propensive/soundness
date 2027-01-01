@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 07b19b85e0271a440ef7a22b021759fb
++       val seer = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 1 0 037abf13285792c81075ac6a82b221d5
++         soothsay("What should Caesar beware?")

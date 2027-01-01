@@ -43,32 +43,32 @@ object BrowserErrors:
   type Element = Foreign of "HTMLElement" from Browser
 
   def unreadable: List[Subcompiler.Diagnostic] = demilitarize:
-    document.nodeName = t"Elsinore"
+    document.nodeName = "Elsinore"
 
   def uncallable: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"ghost").narrow["HTMLElement"].let((found: Element) => found.click = t"Elsinore")
+    document.getElementById("ghost").narrow["HTMLElement"].let((found: Element) => found.click = "Elsinore")
 
   def missing: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"ghost").narrow["HTMLElement"].let((found: Element) => found.crown = t"Elsinore")
+    document.getElementById("ghost").narrow["HTMLElement"].let((found: Element) => found.crown = "Elsinore")
 
   def mistyped: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"ghost").narrow["HTMLElement"].let((found: Element) => found.draggable = t"Elsinore")
+    document.getElementById("ghost").narrow["HTMLElement"].let((found: Element) => found.draggable = "Elsinore")
 
   def unwanted: List[Subcompiler.Diagnostic] = demilitarize:
     window.alert((event: Event) => ())
 
   def crowded: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"bell").or(document.createElement(t"p")).addEventListener(t"toll", (event: Event, again: Event) => ())
+    document.getElementById("bell").or(document.createElement("p")).addEventListener("toll", (event: Event, again: Event) => ())
 
   def unrelated: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"bell").or(document.createElement(t"p")).addEventListener(t"toll", (element: Element) => ())
+    document.getElementById("bell").or(document.createElement("p")).addEventListener("toll", (element: Element) => ())
 
   def untyped: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"bell").or(document.createElement(t"p")).addEventListener(t"toll", (event: Foreign) => ())
+    document.getElementById("bell").or(document.createElement("p")).addEventListener("toll", (event: Foreign) => ())
 
   def fruitless: List[Subcompiler.Diagnostic] = demilitarize:
     val all: U32 = 1
-    document.createNodeIterator(document, all, (node: Foreign of "Node" from Browser) => t"rose")
+    document.createNodeIterator(document, all, (node: Foreign of "Node" from Browser) => "rose")
 
   def inherited: List[Subcompiler.Diagnostic] = demilitarize:
     window.dispatchEvent(document)
@@ -80,37 +80,37 @@ object BrowserErrors:
     document.title.map((title: Text) => ())
 
   def mismatched: List[Subcompiler.Diagnostic] = demilitarize:
-    window.fetch(t"/hamlet").map((body: Text) => ())
+    window.fetch("/hamlet").map((body: Text) => ())
 
   def undefined: List[Subcompiler.Diagnostic] = demilitarize:
-    Browser.Macbeth(t"Thane of Cawdor")
+    Browser.Macbeth("Thane of Cawdor")
 
   def unmakeable: List[Subcompiler.Diagnostic] = demilitarize:
     Browser.Window()
 
   def overfull: List[Subcompiler.Diagnostic] = demilitarize:
-    Browser.URL(t"/lear", t"https://globe.example", t"/hamlet")
+    Browser.URL("/lear", "https://globe.example", "/hamlet")
 
   def stray: List[Subcompiler.Diagnostic] = demilitarize:
-    Browser.Request(t"/lear", (crown = t"gold"))
+    Browser.Request("/lear", (crown = "gold"))
 
   def misfiled: List[Subcompiler.Diagnostic] = demilitarize:
-    Browser.Request(t"/lear", (method = true))
+    Browser.Request("/lear", (method = true))
 
   def lacking: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"ghost").or(document.createElement(t"p")).attachShadow((delegatesFocus = true))
+    document.getElementById("ghost").or(document.createElement("p")).attachShadow((delegatesFocus = true))
 
   def unrecorded: List[Subcompiler.Diagnostic] = demilitarize:
-    window.alert((method = t"POST"))
+    window.alert((method = "POST"))
 
   def nullable: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"ghost").remove()
+    document.getElementById("ghost").remove()
 
   def certain: List[Subcompiler.Diagnostic] = demilitarize:
-    document.createElement(t"p").or(document.createElement(t"div"))
+    document.createElement("p").or(document.createElement("div"))
 
   def unfit: List[Subcompiler.Diagnostic] = demilitarize:
-    document.getElementById(t"ghost").let((event: Event) => event.preventDefault())
+    document.getElementById("ghost").let((event: Event) => event.preventDefault())
 
   def unlike: List[Subcompiler.Diagnostic] = demilitarize:
     document.title.narrow["Element"]
@@ -125,14 +125,14 @@ object BrowserErrors:
     window.scrollTo(1, 2, 3)
 
   def irrecoverable: List[Subcompiler.Diagnostic] = demilitarize:
-    window.fetch(t"/hamlet").recover((error: Foreign of "any" from Browser) => t"silence")
+    window.fetch("/hamlet").recover((error: Foreign of "any" from Browser) => "silence")
 
   def unmade: List[Subcompiler.Diagnostic] = demilitarize:
     case class Knell(name: Text)
 
     given knell: (Knell is Constructible in Browser of "Event" by Text) = Constructible(_.name)
 
-    document.createElement(t"p").appendChild(Knell(t"toll"))
+    document.createElement("p").appendChild(Knell("toll"))
 
   def misbuilt: List[Subcompiler.Diagnostic] = demilitarize:
     case class Knell(count: Int)

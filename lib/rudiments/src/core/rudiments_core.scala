@@ -677,7 +677,7 @@ extension [value](list: List[value])
 def unused(base: Text)(taken: Text => Boolean): Text =
   @tailrec
   def recur(n: Int): Text =
-    val candidate: Text = (base.s+n.tt.s).tt
+    val candidate: Text = base+n.tt
     if taken(candidate) then recur(n + 1) else candidate
 
   if taken(base) then recur(2) else base

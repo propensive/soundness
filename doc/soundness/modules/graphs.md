@@ -331,8 +331,8 @@ which do not produce new values:
 
 ```scala
 val topology: Topology[Text]^ = Topology[Text]()
-topology.add(t"app", t"lib")
-topology.add(t"lib", t"core")
+topology.add("app", "lib")
+topology.add("lib", "core")
 ```
 
 ```scala fuel
@@ -347,7 +347,7 @@ was:
 ```scala fuel
 typecheck
 ##
-topology.add(t"core", t"app")
+topology.add("core", "app")
 ```
 
 When the editing is done, the topology is given up. `Topology.freeze(topology)` and

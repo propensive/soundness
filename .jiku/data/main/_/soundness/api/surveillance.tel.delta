@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 030be54b7b55daab163c354cd82809c2
++         val event: Watch.Event = Watch.Event.NewFile("/x", "a.txt")
+
+@ 0 1 0 1944d60232be8ac216d9b36559c93d13
++         val batch = Watch.Batch(List(NewFile("/x", "a"), Modify("/x", "a"), NewFile("/x", "b")))

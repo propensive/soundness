@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 1 1 0 159bba056ff805d21827ed600ebc8f52
++       val acts = List("I", "II", "III", "IV", "V")
+
+@ 1 1 0 1a71472326a4ff681c71d76aea10f7ae
++       val acts = List("I", "II", "III", "IV", "V")
+
+@ 0 1 0 0b61b03049bd23321c5867eb9f81c73d
++       val acts = Sequence("I", "II", "III", "IV", "V")

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 07139f035677e6cb06600ac1ef943580
++   highlight Cbor.discriminatedUnion("kind")  declared once
+
+@ 8 1 0 08cac91506a8cecd1ea04e916ac080ec
++       given statusUnion: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")
+
+@ 8 1 0 0afff6228feb8aa00632b3c663637a07
++       given statusUnion: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")

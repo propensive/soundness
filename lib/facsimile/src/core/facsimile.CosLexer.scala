@@ -35,7 +35,6 @@ package facsimile
 import anticipation.*
 import contingency.*
 import distillate.*
-import gossamer.*
 import hieroglyph.*
 import vacuous.*
 
@@ -91,10 +90,10 @@ private[facsimile] class CosLexer(scan: Scan^) extends scala.caps.Mutable:
           scan.take()
           CosToken.DictEnd
         else
-          abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, t"a second '>'")))
+          abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, "a second '>'")))
 
       case ')' =>
-        abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, t"anything but an unmatched ')'")))
+        abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, "anything but an unmatched ')'")))
 
       case byte if numeric(byte) => number(byte, start)
       case byte                  => keyword(byte)
@@ -152,16 +151,18 @@ private[facsimile] class CosLexer(scan: Scan^) extends scala.caps.Mutable:
 
       text.append(scan.take().toChar)
 
-    val content = text().s
+    val content = text()
 
-    if content.indexOf('.') >= 0 || content.indexOf('e') >= 0 || content.indexOf('E') >= 0 then
-      val corrected: Text = if content == "." then t"0" else content.tt
+    if Primitive.indexOf(content, '.') >= 0 || Primitive.indexOf(content, 'e') >= 0 ||
+      Primitive.indexOf(content, 'E') >= 0
+    then
+      val corrected: Text = if content == "." then "0" else content
 
       safely(CosToken.Real(corrected.as[Double]))
-      . or(abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, t"a numeric object"))))
+      . or(abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, "a numeric object"))))
     else
-      safely(CosToken.Integral(content.tt.as[Long]))
-      . or(abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, t"a numeric object"))))
+      safely(CosToken.Integral(content.as[Long]))
+      . or(abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, "a numeric object"))))
 
   private update def name(): CosToken =
     val bytes = DataBuilder()
@@ -246,7 +247,7 @@ private[facsimile] class CosLexer(scan: Scan^) extends scala.caps.Mutable:
         val value = hexadecimal(byte)
 
         if value < 0
-        then abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, t"a hexadecimal digit")))
+        then abort(Pdf.Error(Pdf.Error.Reason.Unparseable(start, "a hexadecimal digit")))
         else if high < 0 then high = value
         else
           bytes += ((high << 4) + value).toByte

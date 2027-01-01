@@ -37,7 +37,6 @@ import anticipation.*
 import cartouche.*
 import cataclysm.{Css, Web}
 import geodesy.*
-import gossamer.*
 import iridescence.*
 import phoenicia.Font
 import prepositional.*
@@ -103,7 +102,7 @@ object Chart:
 
     // The size and colour of a run of text; the face itself is the lettering's `font`.
     def fontStyle(color: Color in Srgb): Css.Style =
-      css(t"font-size" -> px(fontSize), t"fill" -> hexOf(color))
+      css("font-size" -> px(fontSize), "fill" -> hexOf(color))
 
     // Every label, title and legend entry is set through this, unless a more specific method is
     // overridden.

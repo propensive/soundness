@@ -50,8 +50,8 @@ object Geolocation:
   private given decimalizer: Decimalizer = Decimalizer(decimalPlaces = 6)
 
   private def parseParams(text: Text): List[(Text, Text)] raises Geolocation.Error =
-    text.cut(t";").map: parameter =>
-      parameter.cut(t"=") match
+    text.cut(";").map: parameter =>
+      parameter.cut("=") match
         case List(key, value) => (key, value)
         case Nil | List(_)    => abort(Geolocation.Error(MissingEquals))
         case _                => abort(Geolocation.Error(MultipleEquals))
@@ -62,11 +62,11 @@ object Geolocation:
   :   Geolocation raises Geolocation.Error =
 
     val (crs, params0) = parseParams(text) match
-      case (t"crs", crs) :: params => (crs, params)
-      case params                  => (Unset, params)
+      case ("crs", crs) :: params => (crs, params)
+      case params                 => (Unset, params)
 
     val (uncertainty, params) = params0 match
-      case (t"u", u) :: params =>
+      case ("u", u) :: params =>
         val uncertainty = safely(u.as[Double]).or:
           raise(Geolocation.Error(BadUncertainty))
           Unset
@@ -87,7 +87,7 @@ object Geolocation:
         unsafely(Location(latitude.as[Double].deg, longitude.as[Double].deg))
 
       more match
-        case t""             => Geolocation(location)
+        case ""              => Geolocation(location)
         case r";$params(.*)" => withParameters(location, Unset, params)
 
         case r",$more(.*)" => more match
@@ -96,7 +96,7 @@ object Geolocation:
             val altitude = unsafely(altitude0.as[Double])
 
             more match
-              case t""             => Geolocation(location, altitude)
+              case ""              => Geolocation(location, altitude)
               case r";$params(.*)" => withParameters(location, altitude, params)
 
               case other =>
@@ -122,10 +122,10 @@ object Geolocation:
   given encodable: Geolocation is Encodable in Text = geolocation =>
     import geolocation.{location, altitude, crs, uncertainty, parameters}
 
-    val alt = altitude.lay(t""): a => t",$a"
-    val reference = crs.lay(t""): crs => t";crs=$crs"
-    val u = uncertainty.lay(t""): u => t";u=$u"
-    val rest = parameters.fold(t""): (text, parameter) => t"$text;${parameter(0)}=${parameter(1)}"
+    val alt = altitude.lay(""): a => t",$a"
+    val reference = crs.lay(""): crs => t";crs=$crs"
+    val u = uncertainty.lay(""): u => t";u=$u"
+    val rest = parameters.fold(""): (text, parameter) => t"$text;${parameter(0)}=${parameter(1)}"
 
     t"geo:${location.encode}$alt$reference$u$rest"
 

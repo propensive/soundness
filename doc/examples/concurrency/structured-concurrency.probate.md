@@ -15,7 +15,7 @@ alternative It is canceled
       val scene = supervise:
         val parent = async:
           async(snooze(0.5*Second))
-          t"Exeunt"
+          "Exeunt"
 
         parent.await()
 alternative It is waited for
@@ -27,7 +27,7 @@ alternative It is waited for
       val scene = supervise:
         val parent = async:
           async(snooze(0.5*Second))
-          t"Exeunt"
+          "Exeunt"
 
         parent.await()
 alternative It is a bug
@@ -39,7 +39,7 @@ alternative It is a bug
       val scene = supervise:
         val parent = async:
           async(snooze(0.5*Second))
-          t"Exeunt"
+          "Exeunt"
 
         parent.await()
 ##

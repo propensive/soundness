@@ -308,11 +308,11 @@ private[punctuation] object EmphasisProcessor:
       case ImageData(d, t, ch) => builder.add(Prose.Image(d, t, childProse(ch)*))
       case EmphasisData(ch)    => builder.add(Prose.Emphasis(childProse(ch)*))
       case StrongData(ch)      => builder.add(Prose.Strong(childProse(ch)*))
-      case b: BracketData      => builder.add(Prose.Textual(if b.isImage then t"![" else t"["))
+      case b: BracketData      => builder.add(Prose.Textual(if b.isImage then "![" else "["))
       case d: DelimData        => appendUnmatchedDelim(d, builder)
 
   private def appendUnmatchedDelim(d: DelimData, builder: List.Builder[Prose]^): Unit =
-    if d.length > 0 then builder.add(Prose.Textual(d.char.tt.s.repeat(d.length).nn.tt))
+    if d.length > 0 then builder.add(Prose.Textual(Primitive.repeat(d.char.tt, d.length)))
 
   private def childProse(children: List[InlineNode]): List[Prose] =
     List.build[Prose]: builder =>

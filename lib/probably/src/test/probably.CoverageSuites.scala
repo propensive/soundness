@@ -82,7 +82,7 @@ class Probed(cache: String):
     Instrumenter.drain(parent).map: reached =>
       val described: scala.List[(String, Long)] = reached.probes.flatMap: (unit, index, count) =>
         probes.filter { probe => unit == 0 && probe.index == index }.map: probe =>
-          (probe.kind+":"+probe.scope.substring(probe.scope.lastIndexOf('.') + 1).nn, count)
+          (probe.kind+":"+Primitive.substring(probe.scope, Primitive.lastIndexOf(probe.scope, '.') + 1), count)
 
       reached.test -> described.sortBy(_(0))
 

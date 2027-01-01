@@ -10,7 +10,7 @@ frame
   label A graph which may hold a cycle
   errors show
   code
-      val scenes = Digraph(t"duel" -> t"play", t"play" -> t"ghost")
+      val scenes = Digraph("duel" -> "play", "play" -> "ghost")
       val order: List[Text] = scenes.linearized
 frame
   label A graph which does not
@@ -18,7 +18,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val scenes = Digraph(t"duel" -> t"play", t"play" -> t"ghost")
+      val scenes = Digraph("duel" -> "play", "play" -> "ghost")
       val order: List[Text] = scenes.acyclic.linearized
 ##
 ```

@@ -9,14 +9,14 @@ frame
   label A secret with nowhere to rest
   errors show
   code
-      val password = Password(t"hunter2")
+      val password = Password("hunter2")
 frame
   label On the heap
   highlight heapCloak  cleartext, on the heap
   code
       import cloaks.heapCloak
 
-      val password = Password(t"hunter2")
+      val password = Password("hunter2")
 ##
 ```
 

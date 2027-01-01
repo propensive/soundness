@@ -2,13 +2,13 @@
 
 ### About
 
-`Text` is the string type used throughout Soundness, written with the `t"…"` [interpolator]. It
-has a large and consistent set of operations: splitting and joining, slicing, changing case,
+`Text` is the string type used throughout Soundness. It has a large and consistent set of operations: splitting and joining, slicing, changing case,
 trimming, padding, replacing, searching and fuzzy matching. Each is typed so that a mistake is
 caught at [compiletime], instead of surfacing as a wrong answer or an exception at [runtime].
 
-`Text` is an [opaque type] over the JVM's `String`, so it costs nothing at runtime. Every
-operation is written against the `Textual` [typeclass], so the same methods work on `Text` and
+`Text` is another name for the JVM's `String`, so it costs nothing at runtime and any string is
+one. The methods which Java gives a `String` are hidden by a compiler option, `-Zbare-string`, and
+the operations here take their place. Every operation is written against the `Textual` [typeclass], so the same methods work on `Text` and
 on other textual types alike.
 
 ### On text
@@ -49,10 +49,11 @@ an import. Nothing about text is assumed, which is
 
 ### Writing text
 
-The `t"…"` interpolator builds a `Text`, substituting any value which can be shown:
+A string literal is a `Text`. The `t"…"` [interpolator] builds one too, substituting any value
+which can be shown:
 
 ```scala
-val name = t"Hamlet"
+val name = "Hamlet"
 ```
 
 ```scala fuel
@@ -92,8 +93,8 @@ Out.println(txt"""This message is written
 ```scala fuel
 run
 ##
-Out.println(t"one,two,three".cut(t",").inspect)
-Out.println(t"a short sentence".words.inspect)
+Out.println("one,two,three".cut(",").inspect)
+Out.println("a short sentence".words.inspect)
 ```
 
 `join` combines a collection of text. It takes an optional separator, and an optional final
@@ -102,8 +103,8 @@ separator, for a list which reads naturally in English:
 ```scala fuel
 run
 ##
-Out.println(List(t"one", t"two", t"three").join(t", "))
-Out.println(List(t"one", t"two", t"three").join(t", ", t" and "))
+Out.println(List("one", "two", "three").join(", "))
+Out.println(List("one", "two", "three").join(", ", " and "))
 ```
 
 `join` does the job of the standard library's `mkString`, and differs in the way that matters.
@@ -121,9 +122,9 @@ and from the right with `Rtl`. `snip` splits the text at a position, into a pair
 ```scala fuel
 run
 ##
-Out.println(t"Hello".skip(1))
-Out.println(t"Hello".keep(1, Rtl))
-Out.println(t"Hello".snip(2).inspect)
+Out.println("Hello".skip(1))
+Out.println("Hello".keep(1, Rtl))
+Out.println("Hello".snip(2).inspect)
 ```
 
 `segment` takes a range of positions. The positions are
@@ -134,7 +135,7 @@ zero-based index to get wrong by one:
 ```scala fuel
 run
 ##
-Out.println(t"Hello world".segment(Quin thru Sept).inspect)
+Out.println("Hello world".segment(Quin thru Sept).inspect)
 ```
 
 [Collections](collections.md#positions-and-access) uses the same ordinals for positions in a
@@ -148,10 +149,10 @@ another:
 ```scala fuel
 run
 ##
-Out.println(t"  Hello  ".trim.inspect)
-Out.println(t"hello".capitalize)
-Out.println(t"LOUD".lower)
-Out.println(t"naive".sub(t"i", t"ï"))
+Out.println("  Hello  ".trim.inspect)
+Out.println("hello".capitalize)
+Out.println("LOUD".lower)
+Out.println("naive".sub("i", "ï"))
 ```
 
 `keep` also takes a predicate, and keeps the characters which satisfy it:
@@ -159,7 +160,7 @@ Out.println(t"naive".sub(t"i", t"ï"))
 ```scala fuel
 run
 ##
-Out.println(t"HELLOworld".keep(_.isUpper))
+Out.println("HELLOworld".keep(_.isUpper))
 ```
 
 [Characters](characters.md) describes what can be asked of a single character.
@@ -175,7 +176,7 @@ the comparison does not compile:
 compile
 errors show
 ##
-t"apple" < t"banana"
+"apple" < "banana"
 ```
 
 Two collations are provided:
@@ -196,8 +197,8 @@ import sortingAlgorithms.timsort
 ```scala fuel
 run
 ##
-Out.println(List(t"caff", t"café", t"cafe").sort.inspect)
-Out.println((t"apple" < t"banana").inspect)
+Out.println(List("caff", "café", "cafe").sort.inspect)
+Out.println(("apple" < "banana").inspect)
 ```
 
 [Collections](collections.md#sorting) explains `sort` and the choice of sorting algorithm.
@@ -220,10 +221,10 @@ row  `pascal`  capitalizing every word
 ```scala fuel
 run
 ##
-Out.println(t"oneTwoThree".uncamel.kebab)
-Out.println(t"oneTwoThree".uncamel.snake)
-Out.println(t"one-two-three".unkebab.camel)
-Out.println(t"one_two_three".unsnake.pascal)
+Out.println("oneTwoThree".uncamel.kebab)
+Out.println("oneTwoThree".uncamel.snake)
+Out.println("one-two-three".unkebab.camel)
+Out.println("one_two_three".unsnake.pascal)
 ```
 
 ### Padding and fitting
@@ -235,9 +236,9 @@ Here that is `uniformMetric`, which counts every character as one column:
 ```scala fuel
 run
 ##
-Out.println(t"123".pad(5, Bidi.Rtl).inspect)
-Out.println(t"123".fit(5, Bidi.Rtl, '.').inspect)
-Out.println(t"123456789".fit(5).inspect)
+Out.println("123".pad(5, Bidi.Rtl).inspect)
+Out.println("123".fit(5, Bidi.Rtl, '.').inspect)
+Out.println("123456789".fit(5).inspect)
 ```
 
 [Tables](tables.md) uses these to lay out columns of text.
@@ -262,10 +263,10 @@ which could be mistaken for a position:
 ```scala fuel
 run
 ##
-Out.println(t"hello world".contains(t"ello").inspect)
-Out.println(t"banana".count(_ == 'a').show)
-Out.println(t"hello world".offsetOf(t"o").inspect)
-Out.println(t"hello world".offsetOf(t"z").inspect)
+Out.println("hello world".contains("ello").inspect)
+Out.println("banana".count(_ == 'a').show)
+Out.println("hello world".offsetOf("o").inspect)
+Out.println("hello world".offsetOf("z").inspect)
 ```
 
 [Patterns](patterns.md) matches text against regular expressions and globs, and extracts parts
@@ -278,7 +279,7 @@ Text encodes to bytes through the character encoding in scope, and bytes decode 
 ```scala
 import codepages.utf8Codepage
 
-val bytes = t"Adélaïde".in[Data]
+val bytes = "Adélaïde".in[Data]
 ```
 
 ```scala fuel
@@ -306,7 +307,7 @@ import caseSensitivity.caseSensitive
 ```scala fuel
 run
 ##
-Out.println(t"Hello world".proximity(t"Hello orld").show)
+Out.println("Hello world".proximity("Hello orld").show)
 ```
 
 Comparing one word against a whole vocabulary in this way is slow, and a spelling suggestion
@@ -315,7 +316,7 @@ words. It uses the triangle inequality, which the distance obeys, to rule out mo
 vocabulary without measuring it:
 
 ```scala
-val words = List(t"book", t"boot", t"cook", t"look", t"bake")
+val words = List("book", "boot", "cook", "look", "bake")
 val lexicon = Lexicon(words)
 ```
 
@@ -325,8 +326,8 @@ candidates, which is how a "did you mean" suggestion is produced from a large wo
 ```scala fuel
 run
 ##
-Out.println(lexicon.search(t"book", 0).inspect)
-Out.println(lexicon.search(t"booq", 1).inspect)
+Out.println(lexicon.search("book", 0).inspect)
+Out.println(lexicon.search("booq", 1).inspect)
 ```
 
 ### Prefix dictionaries
@@ -336,13 +337,13 @@ Where lookup is by exact key, a `Dictionary` maps text to values through a
 the whole of it, and a query by prefix costs the length of the prefix:
 
 ```scala
-val dictionary = Dictionary(t"color" -> 0, t"colour" -> 1)
+val dictionary = Dictionary("color" -> 0, "colour" -> 1)
 ```
 
 ```scala fuel
 run
 ##
-Out.println(dictionary(t"colour").inspect)
+Out.println(dictionary("colour").inspect)
 Out.println(dictionary.size.show)
 ```
 
@@ -356,7 +357,7 @@ characters, and the boundaries between them:
 ```scala fuel
 run
 ##
-Out.println(Writing(t"abc").graphemeCount.show)
+Out.println(Writing("abc").graphemeCount.show)
 ```
 
 Nor is a grapheme always one column wide on a terminal. Under a metric in scope, `metrics` gives

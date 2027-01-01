@@ -7,7 +7,7 @@ info   typed references to entities, holding only their keys and resolved back t
 detail
     _Gnossienne_ represents a reference to an entity — a person, a product, a row — as a
     value which holds nothing but the entity's key, typed by what it refers to. A
-    `Reference to Person` built from `t"juliet@example.com"` is not a `Text`, and cannot be
+    `Reference to Person` built from `"juliet@example.com"` is not a `Text`, and cannot be
     confused with a reference to anything else.
 
     How a key finds its entity is a `Resolvable` typeclass instance. The usual one is built
@@ -22,15 +22,15 @@ detail
 
     case class Person(@primary email: Text, name: Text)
 
-    val romeo = Person(t"romeo@example.com", t"Romeo")
-    val juliet = Person(t"juliet@example.com", t"Juliet")
+    val romeo = Person("romeo@example.com", "Romeo")
+    val juliet = Person("juliet@example.com", "Juliet")
 
     given Person is Resolvable by Text = Resolvable(Set(romeo, juliet))
 
     val reference: Reference to Person = juliet.ref
-    reference.key                                   // t"juliet@example.com"
+    reference.key                                   // "juliet@example.com"
     reference()                                     // juliet
-    safely(Reference[Person](t"nobody@example.com")())   // Unset
+    safely(Reference[Person]("nobody@example.com")())   // Unset
     ```
 
     A reference encodes as its key and decodes from it, so it can be stored or sent as text
@@ -63,15 +63,15 @@ entry .Reference   a typed reference to an entity, holding its key and resolved 
 
       case class Product(@primary code: Int, description: Text)
 
-      val widget = Product(1001, t"Widget")
+      val widget = Product(1001, "Widget")
       given Product is Resolvable by Int = Resolvable(Set(widget))
 
       val reference = Reference[Product](1001)
-      reference().description   // t"Widget"
+      reference().description   // "Widget"
       ```
 
       A reference encodes as text through `.encodable` and decodes through `.decodable`,
-      each by way of the key's own codec, so `t"1001".as[Reference to Product]` reads one.
+      each by way of the key's own codec, so `"1001".as[Reference to Product]` reads one.
   refer gnossienne.Resolvable
   refer gnossienne.ref
   entry .apply   makes a reference from a key, as `Reference[Entity](key)`
@@ -91,9 +91,9 @@ entry .Reference   a typed reference to an entity, holding its key and resolved 
       import strategies.throwUnsafely
 
       case class Person(@primary email: Text, name: Text)
-      given Person is Resolvable by Text = Resolvable(Set(Person(t"juliet@example.com", t"Juliet")))
+      given Person is Resolvable by Text = Resolvable(Set(Person("juliet@example.com", "Juliet")))
 
-      t"juliet@example.com".as[Reference to Person]().name   // t"Juliet"
+      "juliet@example.com".as[Reference to Person]().name   // "Juliet"
       ```
   entry .Error   raised when a reference's key matches no entity in the store
     detail
@@ -128,11 +128,11 @@ entry .Resolvable   a typeclass saying how a key of type `Operand` resolves to a
 
       case class Person(@primary email: Text, name: Text)
 
-      val people = Set(Person(t"romeo@example.com", t"Romeo"), Person(t"juliet@example.com", t"Juliet"))
+      val people = Set(Person("romeo@example.com", "Romeo"), Person("juliet@example.com", "Juliet"))
       given resolvable: Person is Resolvable by Text = Resolvable(people)
 
-      resolvable.field                          // t"email"
-      resolvable.resolve(t"romeo@example.com")   // Person(t"romeo@example.com", t"Romeo")
+      resolvable.field                          // "email"
+      resolvable.resolve("romeo@example.com")   // Person("romeo@example.com", "Romeo")
       ```
 
       A store of another kind — a database table, a remote service — can implement the
@@ -172,8 +172,8 @@ entry .ref   the reference to a value: its key, typed as a `Reference` to the va
 
     case class Person(@primary email: Text, name: Text)
 
-    val juliet = Person(t"juliet@example.com", t"Juliet")
+    val juliet = Person("juliet@example.com", "Juliet")
     given Person is Resolvable by Text = unsafely(Resolvable(Set(juliet)))
 
-    juliet.ref.key   // t"juliet@example.com"
+    juliet.ref.key   // "juliet@example.com"
     ```

@@ -104,7 +104,7 @@ object inlining:
   // A recursive occurrence of the root type reads (or writes) through the instance being
   // generated.
   private def rootFor[fieldType: Lucid](using Quotes): Option[Term] =
-    val name = Type[fieldType].dealias.show.s
+    val name = Type[fieldType].dealias.show
 
     ongoing.value.flatMap(_.roots.get(name))
 
@@ -122,14 +122,14 @@ object inlining:
 
     case other =>
       other.symbol.lay(false): symbol =>
-        symbol.name.s == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
+        symbol.name == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
           alike(owner, Type[Json.Parsable2]) || alike(owner, Type[Json.Printable2])
 
   // A type with any `Form` refinement removed: a read of `Play in Json` infers the instance's
   // type as `Play { type Form = Json }`, whose codec is `Play`'s.
   private def formless(tpe: Type)(using Quotes): Type = tpe.dealias match
-    case Type.Refinement(parent, name, _) if name.s == "Form" => formless(parent)
-    case other                                                => other
+    case Type.Refinement(parent, name, _) if name == "Form" => formless(parent)
+    case other                                              => other
 
   // A record that encodes as text: the derived encoding writes it as a JSON string, ahead of
   // its structure, so it is never printed structurally.
@@ -141,7 +141,7 @@ object inlining:
     val tpe = Type[field].dealias
 
     builtinFor(tpe).orElse:
-      cache.instances.getOrElseUpdate(tpe.show.s, Inlinable.Stager.summon[field].map(unwrap))
+      cache.instances.getOrElseUpdate(tpe.show, Inlinable.Stager.summon[field].map(unwrap))
       . orElse(structuralFor[field](cache))
       . orElse(runtimeFor[field])
 
@@ -249,7 +249,6 @@ object inlining:
     else if tpe =:= Type[Float] then Some(Inlinable.float)
     else if tpe =:= Type[Boolean] then Some(Inlinable.boolean)
     else if tpe =:= Type[Text] then Some(Inlinable.text)
-    else if tpe =:= Type[String] then Some(Inlinable.string)
     else None
 
   private def structuralFor[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
@@ -278,7 +277,7 @@ object inlining:
         None
     // A recursive occurrence degrades to the runtime seam, whose
     // derivation is lazy.
-    else if cache.active.contains(tpe.show.s) then None
+    else if cache.active.contains(tpe.show) then None
     else if productSupported(tpe) then Some(Inlinable.ProductInlinable[field]())
     else None
 
@@ -401,7 +400,7 @@ object inlining:
     ( using Quotes )
   :   Term of product =
 
-    val name = Type[product].dealias.show.s
+    val name = Type[product].dealias.show
     cache.active += name
 
     try productBody0[product](reader, cache) finally cache.active -= name
@@ -423,14 +422,15 @@ object inlining:
     val classSymbol = tpe.classSymbol.or(halt(m"${tpe.show} is not a class"))
     val fields = caseFields(classSymbol)
     val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name.s)
+    val fieldNames: List[String] = fields.map(_.name)
     val fieldTypes: List[Type] = fields.map: field => tpe.memberType(field).dealias
 
     def packedName(index: Int): Option[(Long, Long)] =
       val name = fieldNames(index)
-      val length = name.length
+      val length = Primitive.length(name)
 
-      val packs = length > 0 && length <= 16 && name.forall: char => char >= ' ' && char < 127
+      val packs =
+        length > 0 && length <= 16 && name.stdlib.forall: char => char >= ' ' && char < 127
 
       if !packs then None else
         var low = 0L
@@ -438,7 +438,7 @@ object inlining:
         var position = 0
 
         while position < length do
-          val byte = name.charAt(position).toLong & 0xFF
+          val byte = Primitive.charAt(name, position).toLong & 0xFF
           if position < 8 then low |= byte << (position*8) else high |= byte << ((position - 8)*8)
           position += 1
 
@@ -465,10 +465,10 @@ object inlining:
 
       // A slot, its definition and its reference are one value.
       val slots: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
+        Definition.Var(("slot"+index), fieldTypes(index), zero(fieldTypes(index)))
 
       val seens: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
+        Definition.Var(("seen"+index), Type[Boolean], Term(false))
 
       val unit: Term = '{()}
 
@@ -482,8 +482,6 @@ object inlining:
         else if tpe =:= Type[Boolean] then
           Some('{$parser.directBoolean()(using $ptactic)})
         else if tpe =:= Type[Text] then
-          Some('{$parser.directString()(using $ptactic).tt})
-        else if tpe =:= Type[String] then
           Some('{$parser.directString()(using $ptactic)})
         else
           None
@@ -535,7 +533,7 @@ object inlining:
 
               def method(name: String)(body: Term): Definition.Method =
                 Definition.Method
-                  ( (name+index).tt, Nil.to(proscenium.List), fieldTypes(index) )
+                  ( (name+index), Nil.to(proscenium.List), fieldTypes(index) )
                   ( _ => body )
 
               // Non-builtin bodies are potentially large: emit once as a def
@@ -554,7 +552,7 @@ object inlining:
               val key: Term of String = Term(fieldNames(index))
 
               val slow = method("readFieldSlow"):
-                '{Json.Parsable.focusing($foci, $key.tt)(${hot()})}
+                '{Json.Parsable.focusing($foci, $key)(${hot()})}
 
               val read = method("readField"):
                 '{if $focused then ${call(slow)} else ${hot()}}
@@ -578,7 +576,7 @@ object inlining:
       def fallthrough: Term.Case =
         Term.Case(Pattern.Wildcard(), '{$parser.directSkipValue()(using $ptactic)})
 
-      val run = Definition.Var("run".tt, Type[Boolean], Term(true))
+      val run = Definition.Var("run", Type[Boolean], Term(true))
       val miss: Term of Int = Term(-1)
 
       def packedChainOver(wordRef: Term of Long, highRef: Term of Long)(index: Int): Term =
@@ -614,8 +612,8 @@ object inlining:
       // One key step: fresh definitions and arm trees per instantiation (trees
       // may not be shared between the unrolled first step and the loop).
       def step(wordStep: Term of Long): Term =
-        val word = Definition.Val("word".tt, Type[Long], wordStep)
-        val high = Definition.Val("high".tt, Type[Long], '{$parser.directKeyWordHigh})
+        val word = Definition.Val("word", Type[Long], wordStep)
+        val high = Definition.Val("high", Type[Long], '{$parser.directKeyWordHigh})
         val wordRef = word.ref.narrow[Long]
         val highRef = high.ref.narrow[Long]
 
@@ -635,7 +633,7 @@ object inlining:
               Term.Block
                 ( List[Statement](high).to(proscenium.List), packedDispatch(wordRef, highRef) ) )
 
-        val found = Definition.Val("found".tt, Type[Int], resolveStep)
+        val found = Definition.Val("found", Type[Int], resolveStep)
 
         // The refill-revealed close brace (-2) is one more dispatch case
         // rather than a comparison ahead of every dispatch.
@@ -677,7 +675,7 @@ object inlining:
                       val declared = wisteria.internal.default[product, fieldType]($position)
 
                       if !declared.absent then Universal.cast[fieldType](declared)
-                      else Json.Parsable.focusing($foci, $key.tt)($absent)
+                      else Json.Parsable.focusing($foci, $key)($absent)
                     } )
 
             val seen = seens(index).ref.narrow[Boolean]
@@ -728,7 +726,7 @@ object inlining:
 
     val cache = continued()
     val tpe = Type[product].dealias
-    val name = tpe.show.s
+    val name = tpe.show
     cache.active += name
 
     try
@@ -744,7 +742,7 @@ object inlining:
 
       // The separator before every field after the first written, and the key.
       def opening(index: Int, written: Term of Boolean): Term of Unit =
-        val key: Term of String = Term(fields(index).name.s)
+        val key: Term of String = Term(fields(index).name)
 
         ' {
             if $written then Json.Printable.writeAscii($out, ",")
@@ -853,7 +851,7 @@ object inlining:
       halt(m"${Type[value].show} has no generated printer; use its `Encodable in Json`")
 
     val instance = Universal.cast[Inlinable { type Self = value }](root)
-    val name = Type[value].dealias.show.s
+    val name = Type[value].dealias.show
 
     ' {
         lazy val self: Json.Printable.Direct[value] =
@@ -898,7 +896,7 @@ object inlining:
         """
 
     val instance = Universal.cast[Inlinable { type Self = value }](root)
-    val name = Type[value].dealias.show.s
+    val name = Type[value].dealias.show
 
     ' {
         lazy val self: Json.Parsable.Direct[value] =

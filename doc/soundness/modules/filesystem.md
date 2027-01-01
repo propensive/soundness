@@ -112,7 +112,7 @@ Where a whole small file is wanted, `read` and `write` act directly on the path:
 ```scala fuel
 run
 ##
-file.write(t"Hello world")
+file.write("Hello world")
 Out.println(file.read[Text])
 ```
 
@@ -128,7 +128,7 @@ open handle:
 run
 ##
 file.open[File](Write, OpenFlag.Create): handle ?=>
-  handle.write(Chain(t"Hello, world".in[Data]))
+  handle.write(Chain("Hello, world".in[Data]))
 
 Out.println(file.open[File]()(file.read[Text]))
 ```
@@ -148,7 +148,7 @@ compile
 errors show
 ##
 file.open[File](): handle ?=>
-  handle.write(Chain(t"Hello, world".in[Data]))
+  handle.write(Chain("Hello, world".in[Data]))
 ```
 
 A whole class of mistakes thereby becomes a compile error: writing through a read-only handle,
@@ -162,10 +162,10 @@ such a path, and a path obtained from one open directory cannot be written under
 run
 ##
 val names = directory.open[Directory](Read & Write): dir ?=>
-  (dir / "greeting.txt").overwrite(t"Hello directory")
+  (dir / "greeting.txt").overwrite("Hello directory")
   dir.base.entries.map(_.name)
 
-Out.println(names.to[List].has(t"greeting.txt").inspect)
+Out.println(names.to[List].has("greeting.txt").inspect)
 ```
 
 ### Exclusive and shared access
@@ -219,10 +219,10 @@ typecheck
 val target = directory / "payload.bin"
 
 target.create[File](): handle ?=>
-  handle.write(Chain(t"payload".in[Data]))
+  handle.write(Chain("payload".in[Data]))
 
 (directory / "inner").create[Directory](): dir ?=>
-  (dir / "inner.txt").overwrite(t"hello")
+  (dir / "inner.txt").overwrite("hello")
 ```
 
 A *scratch* directory is created and removed by its scope, whether the scope succeeds or
@@ -235,10 +235,10 @@ deleted:
 run
 ##
 directory.open[Scratch](Read & Write): scratch ?=>
-  (scratch / "file.txt").overwrite(t"data")
+  (scratch / "file.txt").overwrite("data")
 
 val content = directory.open[Scratch.File](Read & Write): file ?=>
-  file.write(Chain(t"data".in[Data]))
+  file.write(Chain("data".in[Data]))
   file.path.read[Text]
 
 Out.println(content)
@@ -261,12 +261,12 @@ def privately(): Unit =
   given umask: Umask = Umask(0x3f)
 
   (directory / "secret.txt").create[File](): handle ?=>
-    handle.write(Chain(t"payload".in[Data]))
+    handle.write(Chain("payload".in[Data]))
 ```
 
 `0x3f` is the mask written `077` in octal, which leaves a file readable and writable by its
 owner alone. A mask is parsed from the octal form which `umask` prints, with
-`Umask.parse(t"022")`, and `octal` writes it back in the same form. A daemon's service handle
+`Umask.parse("022")`, and `octal` writes it back in the same form. A daemon's service handle
 is a `Umask.Provider`, so within a `cli` block the invocation's mask is already in scope, with
 no further declaration.
 
@@ -325,13 +325,13 @@ else:
 ```scala fuel
 run
 ##
-file.write(t"Hello world")
+file.write("Hello world")
 
 val middle = file.open[Ram](): ram ?=>
   ram(2, 3)
 
 file.open[Ram](Read & Write): ram ?=>
-  ram(3L) = t"XYZ".in[Data]
+  ram(3L) = "XYZ".in[Data]
 
 Out.println(middle.utf8)
 Out.println(file.read[Text])
@@ -347,7 +347,7 @@ what makes a mapped file a way of sharing a large index between programs:
 ```scala fuel
 run
 ##
-file.write(t"0123456789ABCDEF")
+file.write("0123456789ABCDEF")
 
 val word = file.mapped(_.u32(0L))
 
@@ -445,7 +445,7 @@ instance gives, and returns the `Edition` it published:
 run
 ##
 val edition = file.claim[Text]: owner =>
-  owner.publish(t"first edition")
+  owner.publish("first edition")
 
 Out.println(file.read[Text])
 ```
@@ -457,10 +457,10 @@ name now leads to, and says whether there was one:
 ```scala fuel
 run
 ##
-file.claim[Text](_.publish(t"one"))
+file.claim[Text](_.publish("one"))
 
 file.observe[Text]: observer =>
-  file.claim[Text](_.publish(t"two"))
+  file.claim[Text](_.publish("two"))
   val before = observer.map(_.u8(0L))
   val moved = observer.refresh()
   val after = observer.map(_.u8(0L))
@@ -495,7 +495,7 @@ in place:
 ```scala fuel
 run
 ##
-file.write(t"Hello world")
+file.write("Hello world")
 file.copyTo(directory / "backup.txt")
 file.moveTo(directory / "renamed.txt")
 (directory / "backup.txt").delete()
@@ -565,12 +565,12 @@ directories:
 ```scala fuel
 run
 ##
-(directory / "renamed.txt").write(t"Hello world")
+(directory / "renamed.txt").write("Hello world")
 
 Out.println((directory / "renamed.txt").existent().inspect)
 Out.println((directory / "renamed.txt").filesize().inspect)
-Out.println(directory.children.map(_.name).to[List].has(t"renamed.txt").inspect)
-Out.println(directory.glob(Glob.parse(t"*.txt")).map(_.name).to[List].has(t"renamed.txt").inspect)
+Out.println(directory.children.map(_.name).to[List].has("renamed.txt").inspect)
+Out.println(directory.glob(Glob.parse("*.txt")).map(_.name).to[List].has("renamed.txt").inspect)
 ```
 
 Two paths can name one entry, through symbolic links, or through `/tmp` and `/private/tmp` on
@@ -595,15 +595,15 @@ type of every digest it accepts, so a SHA-256 store cannot be asked for a BLAKE3
 ```scala
 import providers.javaBaseProvider
 
-val store: Cas in Sha2[256] on (Path on Local) = Cas[Sha2[256]](directory, t".blob")
+val store: Cas in Sha2[256] on (Path on Local) = Cas[Sha2[256]](directory, ".blob")
 ```
 
 ```scala fuel
 run
 ##
-val digest: Digest in Sha2[256] = store() = t"some bytes".in[Data]
+val digest: Digest in Sha2[256] = store() = "some bytes".in[Data]
 
-Out.println(store(digest).let(_.utf8).or(t"missing"))
+Out.println(store(digest).let(_.utf8).or("missing"))
 Out.println(store.has(digest).inspect)
 Out.println(store.missing(List(digest)).inspect)
 ```
@@ -640,8 +640,8 @@ extended attributes lets a path carry named metadata beyond its contents:
 typecheck
 ##
 val attributes = file match
-  case Apfs(path) => path.attribute(t"origin", t"soundness".in[Data]) yet path.attributes()
-  case Ext4(path) => path.attribute(t"origin", t"soundness".in[Data]) yet path.attributes()
+  case Apfs(path) => path.attribute("origin", "soundness".in[Data]) yet path.attributes()
+  case Ext4(path) => path.attribute("origin", "soundness".in[Data]) yet path.attributes()
   case _          => Nil
 ```
 

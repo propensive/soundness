@@ -11,14 +11,14 @@ feature experimental.captureChecking
 frame
   label A function which would fail outside the block
   errors show
-  highlight t"thrice".as[Int]  would run later, with nothing to handle its error
+  highlight "thrice".as[Int]  would run later, with nothing to handle its error
   code
-      val count = safely(() => t"thrice".as[Int])
+      val count = safely(() => "thrice".as[Int])
 frame
   label The fallible code, run inside it
   highlight safely
   code
-      val count = safely(t"thrice".as[Int])
+      val count = safely("thrice".as[Int])
 ##
 ```
 

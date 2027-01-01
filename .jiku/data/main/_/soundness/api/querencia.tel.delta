@@ -1,0 +1,45 @@
+jiku 2 release
+
+@ 0 1 0 10010ee03f5b42cf1595bd57243a780e
++     val heading: Foreign of "Element" from Browser = document.createElement("h1")
+
+@ 0 1 0 17e5dd4a514a24b0111dc37073d098e7
++     // "document.createElement('h1').remove()"
+
+@ 0 2 0 028163981d81e6821b6a4fd45281d18f
++       val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(".btn")(0)
++       window.document.createElement("p").remove()
+
+@ 0 1 0 07521b156436a2980a26598cadc90de2
++       does: `Browser.Event("exit", (bubbles = true))` is `new Event('exit', {'bubbles': true})`,
+
+@ 0 1 0 0600744d474321a200eb43fc8224f557
++       object which has the type's static members: `Browser.URL.canParse("/lear")`.
+
+@ 0 2 0 0be315d3eac2e8471b9f92ad66c2c5de
++       Javascript.serialize(document.getElementById("stage").focus().expr)
++       // "document.getElementById('stage').focus()"
+
+@ 0 1 0 02cc72cd930025ae13856e66bff6faef
++       Javascript.serialize(window.alert("hi").expr)   // "window.alert('hi')"
+
+@ 0 1 0 0f1f3f235891049911dee7065417c54d
++         val response = window.fetch("/hamlet").await()
+
+@ 0 1 0 1e016bf50b55cd04002f7a815c7b00c4
++   entry .applyDynamic   `Browser.Event("exit")`: a new foreign value, made by its type's constructor
+
+@ 0 2 0 1a54a1e0416a4e97019b366f53aa7348
++       Javascript.serialize(document.querySelectorAll(".btn")(0).present.expr)
++       // "(document.querySelectorAll('.btn')[0] != null)"
+
+@ 0 2 0 1c219bda532a4a8a1623c631ebea30b3
++       Javascript.serialize(window.alert("it's done").expr)
++       // "window.alert('it\\'s done')"
+
+@ 0 1 0 10851959b5e1c8411bb6d3e9d15028c2
++           ( name    = "The Globe",
+
+@ 0 2 0 1569dd3eb6902b340cbecc2668e12929
++           case "/" => Http.Response(Http.Ok)(page)
++           case _    => Http.Response(Http.NotFound)("No such page")

@@ -41,7 +41,6 @@ import serpentine.*
 object Www:
   given submissible: (%.type is Submissible on Www) = void => ()
   given admissible: [text <: Text] => (text is Admissible on Www) = void => ()
-  given admissible2: [string <: String] => (string is Admissible on Www) = void => ()
 
   given radical: %.type is Radical:
     type Plane = Www
@@ -51,16 +50,16 @@ object Www:
   // on the web decodes with no tactic.
   given eradicable: %.type is Eradicable:
     type Plane = Www
-    def length(text: Text): Int = if text.starts(t"/") then 1 else 0
+    def length(text: Text): Int = if text.starts("/") then 1 else 0
     def decode(text: Text): %.type = %
 
   given filesystem: Www is Filesystem:
     type UniqueRoot = false
 
     val name: Text = "World Wide Web"
-    val separator: Text = t"/"
-    val self: Text = t"."
-    val parent: Text = t".."
+    val separator: Text = "/"
+    val self: Text = "."
+    val parent: Text = ".."
 
     override def escape(part: Text): Text = part.urlEncode
     override def unescape(part: Text): Text = part.urlDecode

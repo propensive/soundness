@@ -32,7 +32,7 @@ detail
         value =>
           fields(value):
             [field] => field => t"$label=${contextual.present(field)}"
-          . join(t"${typeName[derivation]}(", t", ", t")")
+          . join(t"${typeName[derivation]}(", ", ", ")")
 
       inline def disjunction[derivation: SumReflection]: Presentation[derivation] =
         value =>
@@ -44,7 +44,7 @@ detail
 
     case class Person(name: Text, age: Int) derives Presentation
 
-    Person(t"Hamlet", 30).present   // t"Person(name=Hamlet, age=30)"
+    Person("Hamlet", 30).present   // "Person(name=Hamlet, age=30)"
     ```
 
     Inside the polymorphic lambda each combinator takes, the field or variant is described by
@@ -131,7 +131,7 @@ entry .Derivation   the base of a typeclass companion which derives for both pro
 
       case class Person(name: Text, age: Int)
 
-      Equivalence.derived[Person].equal(Person(t"Hamlet", 30), Person(t"HAMLET", 30))   // true
+      Equivalence.derived[Person].equal(Person("Hamlet", 30), Person("HAMLET", 30))   // true
       ```
 
       Both rules are `inline`: they expand at the use site, once per type in the derived
@@ -199,13 +199,13 @@ entry .ProductDerivation   the base of a typeclass companion which derives for p
 
         inline def conjunction[derivation <: Product: ProductReflection]: Parsing[derivation] =
           text =>
-            val columns = text.cut(t",")
+            val columns = text.cut(",")
             build[derivation]:
-              [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(t""))
+              [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(""))
 
       case class Person(name: Text, age: Int)
 
-      Parsing.derived[Person].parse(t"Hamlet,30")   // Person(t"Hamlet", 30)
+      Parsing.derived[Person].parse("Hamlet,30")   // Person("Hamlet", 30)
       ```
   refer wisteria.Derivation
   refer wisteria.ProductDerivable
@@ -310,7 +310,7 @@ entry .SumDerivation   the base of a typeclass companion which derives for sums 
           value => variant(value):
             [variant <: derivation] => value => contextual.handle(value)
 
-      summon[Handling[Signal]].handle(Signal.Stop(t"done"))
+      summon[Handling[Signal]].handle(Signal.Stop("done"))
       ```
   refer wisteria.Derivation
   refer wisteria.Variant
@@ -394,7 +394,7 @@ entry .Derivable   `Derivation` for a typeclass written in the `Self` style: `va
                 value =>
                   fields(value):
                     [field] => field => contextual.display(field)
-                  . join(t",")
+                  . join(",")
 
             extension [value](value: value)
               def display(using display: value is Display): Text = display.display(value)
@@ -405,8 +405,8 @@ entry .Derivable   `Derivation` for a typeclass written in the `Self` style: `va
             case class Email(address: Text) extends Contact
             case class Phone(number: Text) extends Contact
 
-            Person(t"Juliet", 13).display                     // t"Juliet,13"
-            (Email(t"juliet@example.com"): Contact).display   // does not compile
+            Person("Juliet", 13).display                     // "Juliet,13"
+            (Email("juliet@example.com"): Contact).display   // does not compile
       frame
         label A sum rule as well: the variant's own instance displays it
         code
@@ -425,7 +425,7 @@ entry .Derivable   `Derivation` for a typeclass written in the `Self` style: `va
                 value =>
                   fields(value):
                     [field] => field => contextual.display(field)
-                  . join(t",")
+                  . join(",")
 
               inline def disjunction[derivation: SumReflection]: derivation is Display =
                 value =>
@@ -441,8 +441,8 @@ entry .Derivable   `Derivation` for a typeclass written in the `Self` style: `va
             case class Email(address: Text) extends Contact
             case class Phone(number: Text) extends Contact
 
-            Person(t"Juliet", 13).display                     // t"Juliet,13"
-            (Email(t"juliet@example.com"): Contact).display   // t"juliet@example.com"
+            Person("Juliet", 13).display                     // "Juliet,13"
+            (Email("juliet@example.com"): Contact).display   // "juliet@example.com"
       ##
       ```
 
@@ -530,7 +530,7 @@ entry .arithmetic   field-wise `+`, `-`, `*` and `/` for any product, as givens 
 
       case class Pair(label: Text, count: Int)
 
-      Pair(t"Mac", 10) + Pair(t"beth", 15)   // Pair(t"Macbeth", 25)
+      Pair("Mac", 10) + Pair("beth", 15)   // Pair("Macbeth", 25)
       ```
 
       The derivation objects (`AddableDerivation` and its siblings) are `ProductDerivation`s
@@ -600,14 +600,14 @@ entry .Variant   the vocabulary of sum derivation: a variant's `Index`, and the 
 
         object Parsing extends Derivation[Parsing]:
           given Parsing[Int] = _.s.toInt
-          given Parsing[Boolean] = _ == t"yes"
+          given Parsing[Boolean] = _ == "yes"
 
           inline def conjunction[derivation <: Product: ProductReflection]: Parsing[derivation] =
             text => build[derivation] { [field] => parsing => parsing.parse(text) }
 
           inline def disjunction[derivation: SumReflection]: Parsing[derivation] =
             text =>
-              text.cut(t":") match
+              text.cut(":") match
                 case List(prefix: Text, rest: Text) =>
                   provide[Tactic[Variant.Error]]:
                     delegate[derivation](prefix):
@@ -617,8 +617,8 @@ entry .Variant   the vocabulary of sum derivation: a variant's `Index`, and the 
         case class WrappedInt(value: Int) extends Wrapped
         case class WrappedBool(value: Boolean) extends Wrapped
 
-        try Parsing.derived[Wrapped].parse(t"Unknown:42").toString.tt
-        catch case error: Variant.Error => error.validVariants.join(t", ")   // t"WrappedInt, WrappedBool"
+        try Parsing.derived[Wrapped].parse("Unknown:42").toString.tt
+        catch case error: Variant.Error => error.validVariants.join(", ")   // "WrappedInt, WrappedBool"
         ```
 
         `Variant.Error[derivation](label)` builds the error for a sum type, filling in the

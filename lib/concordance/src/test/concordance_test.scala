@@ -52,42 +52,42 @@ import proscenium.dysasymptotics.{linearSize, linearAccess}
 object Tests extends Suite("concat", m"Concordance tests"):
   def run(): Unit =
     suite(m"Bijection"):
-      val bijection = Bijection(scala.collection.immutable.Map(1 -> t"one", 2 -> t"two"))
+      val bijection = Bijection(scala.collection.immutable.Map(1 -> "one", 2 -> "two"))
 
       test(m"a bijection looks up by key"):
         bijection.get(1)
-      . assert(_ == Some(t"one"))
+      . assert(_ == Some("one"))
 
       test(m"a bijection has no value for an absent key"):
         bijection.get(9)
       . assert(_ == None)
 
       test(m"flipping exchanges keys and values"):
-        bijection.flip.get(t"one")
+        bijection.flip.get("one")
       . assert(_ == Some(1))
 
       test(m"flipping twice restores the original"):
         bijection.flip.flip.get(1)
-      . assert(_ == Some(t"one"))
+      . assert(_ == Some("one"))
 
       test(m"a flipped bijection returns the same object when flipped back"):
         bijection.flip.flip.map
       . assert(_ == bijection.map)
 
       test(m"removing a key removes its transposition too"):
-        bijection.-(1).flip.get(t"one")
+        bijection.-(1).flip.get("one")
       . assert(_ == None)
 
       test(m"removing a key leaves the others"):
         bijection.-(1).get(2)
-      . assert(_ == Some(t"two"))
+      . assert(_ == Some("two"))
 
       test(m"a bijection iterates as pairs"):
         bijection.iterator.toSet
-      . assert(_ == scala.collection.immutable.Set((1, t"one"), (2, t"two")))
+      . assert(_ == scala.collection.immutable.Set((1, "one"), (2, "two")))
 
       test(m"a stdlib map converts to a bijection"):
-        scala.collection.immutable.Map(1 -> t"a").bijection.flip.get(t"a")
+        scala.collection.immutable.Map(1 -> "a").bijection.flip.get("a")
       . assert(_ == Some(1))
 
       test(m"a bijection is applicable by key"):
@@ -100,63 +100,63 @@ object Tests extends Suite("concat", m"Concordance tests"):
 
     suite(m"prim, sec and ter"):
       test(m"prim reads the first element"):
-        List(t"a", t"b", t"c").head
-      . assert(_ == t"a")
+        List("a", "b", "c").head
+      . assert(_ == "a")
 
       test(m"sec reads the second element"):
-        List(t"a", t"b", t"c").at(Sec)
-      . assert(_ == t"b")
+        List("a", "b", "c").at(Sec)
+      . assert(_ == "b")
 
       test(m"ter reads the third element"):
-        List(t"a", t"b", t"c").at(Ter)
-      . assert(_ == t"c")
+        List("a", "b", "c").at(Ter)
+      . assert(_ == "c")
 
       test(m"prim is Unset for an empty list"):
         List.empty[Text].head
       . assert(_ == Unset)
 
       test(m"sec is Unset for a one-element list"):
-        List(t"a").at(Sec)
+        List("a").at(Sec)
       . assert(_ == Unset)
 
       test(m"ter is Unset for a two-element list"):
-        List(t"a", t"b").at(Ter)
+        List("a", "b").at(Ter)
       . assert(_ == Unset)
 
     suite(m"Reading a buffer at an ordinal"):
       test(m"a buffer is read at an ordinal it has"):
         val buffer = Buffer[Text]()
-        buffer.add(t"Lear")
-        buffer.add(t"Kent")
+        buffer.add("Lear")
+        buffer.add("Kent")
         buffer.at(Sec)
-      . assert(_ == t"Kent")
+      . assert(_ == "Kent")
 
       test(m"a buffer gives Unset at an ordinal beyond its end"):
         val buffer = Buffer[Text]()
-        buffer.add(t"Lear")
+        buffer.add("Lear")
         buffer.at(Ter)
       . assert(_ == Unset)
 
     suite(m"Adding to a sequence, and taking it apart, at either end"):
       test(m"an element is added to the end of a sequence"):
-        Sequence(t"Lear", t"Kent") :+ t"Edgar"
-      . assert(_ == Sequence(t"Lear", t"Kent", t"Edgar"))
+        Sequence("Lear", "Kent") :+ "Edgar"
+      . assert(_ == Sequence("Lear", "Kent", "Edgar"))
 
       test(m"an element is added to the start of a sequence"):
-        t"Lear" +: Sequence(t"Kent", t"Edgar")
-      . assert(_ == Sequence(t"Lear", t"Kent", t"Edgar"))
+        "Lear" +: Sequence("Kent", "Edgar")
+      . assert(_ == Sequence("Lear", "Kent", "Edgar"))
 
       test(m"a sequence is taken apart as its first element and the rest"):
-        Sequence(t"Lear", t"Kent", t"Edgar") match
+        Sequence("Lear", "Kent", "Edgar") match
           case first +: rest => (first, rest)
-          case _             => (t"", Sequence())
-      . assert(_ == (t"Lear", Sequence(t"Kent", t"Edgar")))
+          case _             => ("", Sequence())
+      . assert(_ == ("Lear", Sequence("Kent", "Edgar")))
 
       test(m"a sequence is taken apart as its last element and the rest"):
-        Sequence(t"Lear", t"Kent", t"Edgar") match
+        Sequence("Lear", "Kent", "Edgar") match
           case most :+ last => (most, last)
-          case _            => (Sequence(), t"")
-      . assert(_ == (Sequence(t"Lear", t"Kent"), t"Edgar"))
+          case _            => (Sequence(), "")
+      . assert(_ == (Sequence("Lear", "Kent"), "Edgar"))
 
       test(m"an empty sequence matches neither pattern"):
         val start = Sequence[Text]() match
@@ -171,10 +171,10 @@ object Tests extends Suite("concat", m"Concordance tests"):
       . assert(_ == (false, false))
 
       test(m"a sequence of one element is its element and an empty sequence"):
-        Sequence(t"Lear") match
+        Sequence("Lear") match
           case first +: rest => (first, rest)
-          case _             => (t"", Sequence(t"nobody"))
-      . assert(_ == (t"Lear", Sequence[Text]()))
+          case _             => ("", Sequence("nobody"))
+      . assert(_ == ("Lear", Sequence[Text]()))
 
       test(m"the patterns nest from either end"):
         Sequence(1, 2, 3, 4) match

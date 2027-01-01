@@ -148,7 +148,7 @@ object Dag:
     (dag, node) => dag.adjacency.defines(node)
 
   given showable: [node: Showable] => Dag[node] is Showable =
-    dag => Digraph.render("Dag(".tt, dag.adjacency)
+    dag => Digraph.render("Dag(", dag.adjacency)
 
   given countable: [node] => Dag[node] is Countable:
     def size(self: Dag[node]): Int = self.adjacency.size
@@ -173,7 +173,7 @@ final class Dag[node] private[acyclicity]
     adjacency.to[Map]
 
   private[acyclicity] def origins(node: node): Set[node] = Search.targets(transpose, node)
-  private def missing(node: node): Text = Universal.toString(node).tt
+  private def missing(node: node): Text = Universal.toString(node)
 
   // The order every whole-graph operation shares, computed once per value: dependencies first.
   private lazy val order: sci.List[node] =

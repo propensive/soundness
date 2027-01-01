@@ -1,0 +1,37 @@
+jiku 2 release
+
+@ 0 1 0 1b0e879f71c09d2612d01a43a2162264
++     t"Received $total"          // "Received €3.03"
+
+@ 0 1 0 1d244150eb4d46d40759fa4159f8bf2b
++     money even where its type has been widened (`money.currency` gives `"EUR"`), and the
+
+@ 0 3 0 079c3e86e803992f122821ed3785e875
++     apple.countryCode    // "US"
++     apple.nsin           // "0378331005"
++     apple.isin           // "US0378331005"
+
+@ 0 1 0 0bee76bb669c391902e6b36372b1f539
++               t"Received ${Eur(3.01)}"   // "Received €3.01"
+
+@ 0 1 0 1f87a0ff687ace38186611d3e968db02
++               t"Received ${Eur(3.01)}"   // "Received 3.01 EUR"
+
+@ 0 2 0 09afabcd4d8eb0f31cc35e115e99b9fd
++       Luhn.check("79927398713") // true
++       Luhn.digit("7992739871")  // 3
+
+@ 0 1 0 03e4708d7d1498121d244820ce86f387
++         Eur(3.01).show   // "€3.01"
+
+@ 0 1 0 0f625644990da65c152ae19e0e5182f6
++         Isin("GB00BH4HKS39").countryCode   // "GB"
+
+@ 0 1 0 1d70b0fc729501c71dca20097da79ef8
++   entry .currency   the ISO code of an amount's currency, read from the amount itself: `"EUR"`
+
+@ 0 1 0 0bd347eeddd69a11088fe2d8d9e057ab
++   entry .countryCode   the two-letter country code of an ISIN: `"US"`
+
+@ 0 1 0 00554e91863116df0e503a58bf97ca0c
++   entry .isin   an ISIN as its twelve characters: `"US0378331005"`

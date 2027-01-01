@@ -62,12 +62,12 @@ object internal:
   def apply[left <: Double: Lucid, right <: Double: Lucid](digits: Term of String)
   :   Macro[left ~ right] =
 
-    digits.value.lay('{NumericRange($digits.toDouble)}): string =>
+    digits.value.lay('{NumericRange(java.lang.Double.parseDouble($digits))}): string =>
       Type[left] match
         case Type.Constant(lowerBound: Double) =>
           Type[right] match
             case Type.Constant(upperBound: Double) =>
-              val value = string.toDouble
+              val value = java.lang.Double.parseDouble(string)
 
               if value < lowerBound
               then halt

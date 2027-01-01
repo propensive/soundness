@@ -111,14 +111,14 @@ object Board:
       column = targetColumn
 
     update def put(text: Text): Unit =
-      val string = text.s
+      val string = text
       var i = 0
 
       while i < string.length do
-        val char = string.charAt(i)
+        val char = Primitive.charAt(string, i)
 
         if char == '\n' then
-          Out.print(t"\r\n")
+          Out.print("\r\n")
           row += 1
           column = 0
         else

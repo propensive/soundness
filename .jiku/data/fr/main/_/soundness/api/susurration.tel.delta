@@ -1,0 +1,59 @@
+jiku 2 language
+
+!           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 131c6299c9f744a11f925867c6f520e0
++           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+
+!           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 014af432b598b9c0073173f5e4d48505
++           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+
+!           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 173619fb57de85c215b1814a9837a7e8
++           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+
+!       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 066bb90aea3bf5c503ef6faedbe95b12
++       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+
+!         val config = SshConfig(t"Host work\n  HostName git.example.com\n  User hamlet\n  Port 2222")
+!         Ssh.Endpoint(host"work", Ssh.defaultPort, t"me", Nil).resolved(config)
+!         // Ssh.Endpoint(host"git.example.com", Port[Tcp](2222), t"hamlet", Nil)
+@ 0 3 0 138588da9305eabe034bfc9c1db67d7b
++           val config = SshConfig(t"Host work\n  HostName git.example.com\n  User hamlet\n  Port 2222")
++           Ssh.Endpoint(host"work", Ssh.defaultPort, t"me", Nil).resolved(config)
++           // Ssh.Endpoint(host"git.example.com", Port[Tcp](2222), t"hamlet", Nil)
+
+!       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 0357f8cf5854d9ce1b986f40f6d7f1c1
++       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+
+!       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 0b945a06e71d5a6c1f81cda251590c30
++         Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+
+!       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+!       val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
+!       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+!       val branch = t"feature/one two"
+@ 0 4 0 1e6a7ad0e354f1e71238867c84178da4
++         given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
++         val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
++         val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
++         val branch = t"feature/one two"
+
+!       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+!       val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
+!       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+@ 14 3 0 12faeb5b845a7276001157a175b21f5b
++         given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
++         val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
++         val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+!       val key = t"AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
+@ 0 1 0 004da2da2e8dd6751020a72bdfa8d455
++         val key = t"AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
+
+!       // t"[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"
+@ 0 1 0 1cfd0a7a897c04b105e18afacb9b833b
++         // t"[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"

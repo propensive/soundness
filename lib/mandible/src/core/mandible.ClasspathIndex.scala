@@ -38,6 +38,7 @@ import anticipation.*
 import gossamer.*
 import murmuration.to
 import rudiments.*
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import rudiments.sortingAlgorithms.timsort
 import symbolism.*
 import vacuous.*
@@ -51,7 +52,7 @@ object ClasspathIndex:
   // A directory entry's URL must end in `/` for `URLClassLoader` to treat it as a directory;
   // `File.toURI` appends one for a path that exists on disk, and a classpath entry that does not
   // exist resolves nothing either way.
-  private def url(entry: Text): jn.URL = java.io.File(entry.s).toURI.nn.toURL.nn
+  private def url(entry: Text): jn.URL = java.io.File(entry).toURI.nn.toURL.nn
 
   def apply(local: Map[Text, ClassSurface], classpath: List[Text]): ClasspathIndex =
     // stdlib bridge: `URLClassLoader`'s constructor takes a Java array, and `scala.Array.from` is
@@ -72,7 +73,7 @@ class ClasspathIndex private (local: Map[Text, ClassSurface], classloader: jn.UR
   // The classes carried by the release itself, which are the ones that get atomized. Held
   // separately from the cache so `local` is never shadowed by a same-named class that happens to
   // be earlier on the dependency classpath.
-  def own: List[Text] = local.keys.to[List].order(_.s)
+  def own: List[Text] = local.keys.to[List].sort
 
   def apply(name: Text): Optional[ClassSurface] =
     if cache(_.defines(name)) then cache(_.fetch(name, Unset)) else
@@ -84,7 +85,7 @@ class ClasspathIndex private (local: Map[Text, ClassSurface], classloader: jn.UR
     case surface: ClassSurface => surface
 
     case _ =>
-      Optional(classloader.getResourceAsStream(t"$name.class".s)).let: stream =>
+      Optional(classloader.getResourceAsStream(t"$name.class")).let: stream =>
         // Same erasure: the bytes are read and never retained, so no freezing capability is
         // needed to hand them to the parser.
         try ClassSurface(Array.unsafeFrozen(stream.readAllBytes().nn)) finally stream.close()

@@ -28,8 +28,8 @@ detail
 
     case class Person(name: Text, age: Int)
 
-    val xml: Xml = t"<Person><name>Percy</name><age>30</age></Person>".read[Xml]
-    val person: Person = xml.as[Person]                   // Person(t"Percy", 30)
+    val xml: Xml = "<Person><name>Percy</name><age>30</age></Person>".read[Xml]
+    val person: Person = xml.as[Person]                   // Person("Percy", 30)
     val back: Xml = person.in[Xml]                        // x"<Person><name>Percy</name><age>30</age></Person>"
     val text: Text = person.in[Text over Xml]
     val again: Person = text.read[Person in Xml]
@@ -112,7 +112,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       of nodes with no single parent, which is what a parse returns (the prolog plus the
       root) and what a selection of several children yields. Every `Xml` is immutable: an
       update returns a new value. A one-node `Fragment` equals its node, so
-      `t"<a/>".read[Xml] == Xml.Element(t"a", Attributes.empty, Array())`.
+      `"<a/>".read[Xml] == Xml.Element("a", Attributes.empty, Array())`.
 
       ```scala
       import soundness.*
@@ -120,10 +120,10 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       import xmlSchemas.freeformXmlSchema
       import dynamicAccess.dynamicXml
 
-      val doc: Xml = t"<library><book id=\"1\"><title>Hamlet</title></book></library>".read[Xml]
-      doc.book().title().as[Text]            // t"Hamlet"
-      doc.book(Prim).show                    // t"<book id=\"1\"><title>Hamlet</title></book>"
-      doc.selectText(xp"//book/@id")         // t"1"
+      val doc: Xml = "<library><book id=\"1\"><title>Hamlet</title></book></library>".read[Xml]
+      doc.book().title().as[Text]            // "Hamlet"
+      doc.book(Prim).show                    // "<book id=\"1\"><title>Hamlet</title></book>"
+      doc.selectText(xp"//book/@id")         // "1"
       x"<book><title>Hamlet</title></book>" == doc.book()
       ```
 
@@ -221,7 +221,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       case class Person(name: Text, age: Int)
 
       x"<message>42</message>".as[Int]                                       // 42
-      x"<Person><name>Percy</name><age>30</age></Person>".as[Person]         // Person(t"Percy", 30)
+      x"<Person><name>Percy</name><age>30</age></Person>".as[Person]         // Person("Percy", 30)
       x"<message>many</message>".as[Int]                                     // raises Xml.Error
       ```
 
@@ -229,9 +229,9 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       `parsing.trackPositions` through `asTracked` to have each focus carry its source
       line and column.
   entry #elements   every child element with a resolved name, as a `Fragment`
-      `xml.elements(Xml.Name(t"urn:a", t"x"))` is every child, of every element node here,
+      `xml.elements(Xml.Name("urn:a", "x"))` is every child, of every element node here,
       whose namespace URI and local part are the name's, whatever prefix the document binds
-      it with; `Xml.Name(t"x")` selects children in no namespace. Unlike `selectDynamic`,
+      it with; `Xml.Name("x")` selects children in no namespace. Unlike `selectDynamic`,
       this needs no `Dynamical` and no `Scope`.
   entry #element   the child element at an ordinal with a resolved name, as a one-node `Fragment`
       `xml.element(name)` is the first match and `xml.element(name, Sec)` the second; an
@@ -255,7 +255,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       import xmlSchemas.freeformXmlSchema
       import dynamicAccess.dynamicXml
 
-      val list = t"<r><x>1</x><x>2</x></r>".read[Xml]
+      val list = "<r><x>1</x><x>2</x></r>".read[Xml]
       list.x(Sec).as[Int]    // 2
       list.x.as[List[Int]]   // List(1, 2)
       ```
@@ -284,12 +284,12 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         import strategies.throwUnsafely
         import xmlSchemas.freeformXmlSchema
 
-        val built = Xml.Element(t"book", Attributes(t"id" -> t"1"), Array(Xml.Text(t"Hamlet")))
-        built == t"<book id=\"1\">Hamlet</book>".read[Xml]        // true
-        built.show                                                 // t"<book id=\"1\">Hamlet</book>"
+        val built = Xml.Element("book", Attributes("id" -> "1"), Array(Xml.Text("Hamlet")))
+        built == "<book id=\"1\">Hamlet</book>".read[Xml]        // true
+        built.show                                                 // "<book id=\"1\">Hamlet</book>"
 
-        Xml.Element(t"p:a", Attributes.empty, Array(), Xml.Scope(t"p" -> t"urn:p")).show
-        // t"<p:a xmlns:p=\"urn:p\"/>"
+        Xml.Element("p:a", Attributes.empty, Array(), Xml.Scope("p" -> "urn:p")).show
+        // "<p:a xmlns:p=\"urn:p\"/>"
         ```
 
         A typed tag's element (`Tag.Container#node`) is an `Element` with `Xml.Vacuiscible`
@@ -307,8 +307,8 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry #label   the element's name as written, prefix and all
     entry #attributes   the element's attributes, in document order
         An `Attributes`, including any `xmlns` declarations, which are kept as attributes so
-        the document writes back as it was read. `attributes(t"id")` is a value (throwing if
-        absent), `attributes.fetch(t"id")` an `Optional`.
+        the document writes back as it was read. `attributes("id")` is a value (throwing if
+        absent), `attributes.fetch("id")` an `Optional`.
     entry #children   the child nodes, in order
     entry #scope   the namespace bindings in force at this element, from its ancestors and itself
         The `Xml.Scope` the parser, literal or encoder filled in; empty for an element built
@@ -328,8 +328,8 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         are the same element name whatever prefixes they use; shown in Clark notation,
         `{urn:a}x`.
     entry #attribute   the value of the attribute with a resolved name, or `Unset`
-        `element.attribute(Xml.Name(t"urn:a", t"id"))` finds an attribute whose prefix
-        resolves to the URI and whose local part matches; `Xml.Name(t"id")` finds the
+        `element.attribute(Xml.Name("urn:a", "id"))` finds an attribute whose prefix
+        resolves to the URI and whose local part matches; `Xml.Name("id")` finds the
         unprefixed attribute `id`. An unprefixed attribute is in no namespace, whatever the
         default namespace is.
     entry #selectDynamic   `element.attr`: an attribute's value, checked against the tag's attribute givens
@@ -342,7 +342,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         with the attribute updated, checked against the tag's `Xml.XmlAttribute` givens.
   entry .Text   a run of character data
     detail
-        `Xml.Text(t"hello")` is a text node; its `Topic` is `"#text"`. Entities are resolved
+        `Xml.Text("hello")` is a text node; its `Topic` is `"#text"`. Entities are resolved
         on the way in (`&amp;` is the character `&` in `text`) and re-escaped on the way out;
         a carriage return is written as `&#xD;` so line-ending normalization cannot rewrite
         it. Text and `String` values convert to an `Xml.Text` implicitly in a typed tag's
@@ -389,7 +389,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
 
         supervise:
           t"""<?xml version="1.0" encoding="UTF-8"?><root/>""".load[Xml].metadata
-          // Xml.Header(t"1.0", t"UTF-8", Unset)
+          // Xml.Header("1.0", "UTF-8", Unset)
         ```
     entry #version   the XML version, usually `1.0`
     entry #encoding   the declared encoding, or `Unset`
@@ -406,8 +406,8 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         ```scala
         import soundness.*
 
-        val fragment: Xml = Xml.Fragment(Xml.Comment(t"note"), Xml.Element(t"a", Attributes.empty, Array()))
-        fragment.show   // t"<!--note--><a/>"
+        val fragment: Xml = Xml.Fragment(Xml.Comment("note"), Xml.Element("a", Attributes.empty, Array()))
+        fragment.show   // "<!--note--><a/>"
         ```
     entry .apply   a fragment of nodes, with the label of the whole as a type argument
         `Xml.Fragment[topic](nodes*)` accepts any `Xml` values whose `Topic` is within
@@ -416,7 +416,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry #nodes   the nodes, in order
   entry .Vacuiscible   lets a typed tag's element be applied to children
     detail
-        Mixed into the element a `Tag.Container` produces, so that `div(id = t"x")(p(t"hi"))`
+        Mixed into the element a `Tag.Container` produces, so that `div(id = "x")(p("hi"))`
         reads as a tag applied to attributes, then to children. Each child is an
         `Optional[Xml of (? <: node.Transport)]`, so an `Unset` child is dropped and a child
         of an inadmissible label is a compile error.
@@ -517,8 +517,8 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       import xmlSchemas.freeformXmlSchema
       import parsing.trackPositions
 
-      val tracked: Document[Xml] = t"<root><child/></root>".load[Xml]
-      tracked.locate(XPath().element(t"root", 1).element(t"child", 1)).let(_.column.n1)   // 7
+      val tracked: Document[Xml] = "<root><child/></root>".load[Xml]
+      tracked.locate(XPath().element("root", 1).element("child", 1)).let(_.column.n1)   // 7
       ```
   entry .asTracked   decodes a tracked document, giving every accrued focus its source position
       An extension on `Document[Xml]`. `document.asTracked[T]` decodes like `Xml#as`, then
@@ -543,7 +543,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
 
-      t"<message>hello world</message>".read[Xml]
+      "<message>hello world</message>".read[Xml]
       ```
   entry .aggregableText   `text.read[Xml of content]`: the text is encoded to UTF-8 and parsed as bytes
   entry .aggregableText2   `text.read[Xml]`: the text is encoded to UTF-8 and parsed as bytes
@@ -566,7 +566,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
 
       supervise:
         t"""<?xml version="1.0"?><root>content</root>""".load[Xml]
-        // Document(x"<root>content</root>", Xml.Header(t"1.0", Unset, Unset))
+        // Document(x"<root>content</root>", Xml.Header("1.0", Unset, Unset))
       ```
   entry .loadableData   `data.load[Xml]` or `path.load[Xml]`: a document from a byte source, parsed as it arrives
       As `.loadable`, from bytes: a file, a classpath resource or an HTTP body loads with no
@@ -594,15 +594,15 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       ```scala
       import soundness.*
 
-      val person = Xml.Element(t"Person", Attributes.empty, Array(Xml.Element(t"name", Attributes.empty, Array(Xml.Text(t"Percy")))))
+      val person = Xml.Element("Person", Attributes.empty, Array(Xml.Element("name", Attributes.empty, Array(Xml.Text("Percy")))))
 
       locally:
         import formatting.compactXmlFormatting
-        person.show   // t"<Person><name>Percy</name></Person>"
+        person.show   // "<Person><name>Percy</name></Person>"
 
       locally:
         import formatting.indentedXmlFormatting
-        person.show   // t"<Person>\n  <name>Percy</name>\n</Person>\n"
+        person.show   // "<Person>\n  <name>Percy</name>\n</Person>\n"
       ```
 
       An element with character data among its children is always written inline, so
@@ -694,10 +694,9 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       itself, so a list of children built from mixed values becomes the array an
       `Xml.Element` takes.
   entry .text   converts a `Text` to an `Xml.Text`, for a typed tag's children
-      A `Conversion[Text, Xml of label]` for any label admitting `"#text"`, so `p(t"hello")`
+      A `Conversion[Text, Xml of label]` for any label admitting `"#text"`, so `p("hello")`
       works on a typed tag. Not for general use: it is found through the companion only
       where an `Xml of label` is expected.
-  entry .string   converts a `String` to an `Xml.Text`, as `.text` does
   entry .conversion3   widens an `Xml of label` to an `Xml of content` where the label is within the content
   entry .comment   admits an `Xml.Comment` as the child of any typed tag
   entry .lens   a lens from an element to its first child element of a name, replacing it on update
@@ -714,7 +713,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       import xmlSchemas.freeformXmlSchema
       import dynamicAccess.dynamicXml
 
-      val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
+      val document = "<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
@@ -724,7 +723,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       ordinal.
   entry .eachOptical   an optic to every child element: `_(Each) = …`
   entry .xmlConversion   converts any `Encodable in Xml` value to `Xml`, where an `Xml` is expected
-      The coercion behind `document.lens(_.Person = Person(t"Percy", 30))`: the right-hand
+      The coercion behind `document.lens(_.Person = Person("Percy", 30))`: the right-hand
       side of a lens assignment, or any `Xml` parameter, accepts a case class, an `Int` or a
       `Text` and encodes it. It lives on the companion, so needs no import.
   entry .sequences   lifts a conversion over the elements of a `Seq`
@@ -763,8 +762,8 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       import xmlSchemas.freeformXmlSchema
 
       val page = t"""<app><div id="main"><button data-test="submit">Submit</button><ul><li>one</li><li>two</li></ul></div></app>""".read[Xml]
-      page.selectText(xp"//button[text()='Submit']/@data-test")   // t"submit"
-      page.selectText(xp"/app/div[1]/ul/li[2]")                    // t"two"
+      page.selectText(xp"//button[text()='Submit']/@data-test")   // "submit"
+      page.selectText(xp"/app/div[1]/ul/li[2]")                    // "two"
       page.evaluate(xp"count(//li)")                               // XPath.Value.Numeric(2)
       ```
   entry .evaluate   full XPath 1.0 evaluation: a number, boolean, string or node set, as an `XPath.Value`
@@ -793,7 +792,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         val doc = t"""<r xmlns:a="urn:a"><a:x>1</a:x></r>""".read[Xml]
 
         locally:
-          given Xml.Scope = Xml.Scope(t"q" -> t"urn:a")
+          given Xml.Scope = Xml.Scope("q" -> "urn:a")
           doc.`q:x`().as[Int]   // 1: q and a bind the same URI
         ```
 
@@ -806,8 +805,8 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
   entry .Name   a resolved name: the namespace URI, if any, and the local part
     detail
         The pair by which elements and attributes are identified once prefixes have been
-        resolved. `Xml.Name(t"urn:a", t"x")` is `x` in the namespace `urn:a` and
-        `Xml.Name(t"x")` is an unqualified `x`; `Element#qualified`, `Xml#elements`,
+        resolved. `Xml.Name("urn:a", "x")` is `x` in the namespace `urn:a` and
+        `Xml.Name("x")` is an unqualified `x`; `Element#qualified`, `Xml#elements`,
         `Xml#element`, `Element#attribute` and `Xml.Reader#name` all speak in these. A name
         shows in Clark notation, `{urn:a}x`, or as the bare local part.
     entry .apply   `Xml.Name(local)`: an unqualified name, in no namespace
@@ -829,7 +828,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry .default   `Strict`
   entry .Namespaced   the namespace of a derived codec's type, as a given, for a type which cannot be annotated
     detail
-        `given Rect is Xml.Namespaced = Xml.Namespaced(t"http://www.w3.org/2000/svg")` has
+        `given Rect is Xml.Namespaced = Xml.Namespaced("http://www.w3.org/2000/svg")` has
         `Rect`'s derived encoder write `<Rect xmlns="http://www.w3.org/2000/svg">` with its
         fields' elements in the same namespace, and its decoder match elements by that
         resolved name. It takes precedence over an `@xmlns` annotation on the type.
@@ -858,7 +857,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
               case class Item(sku: Text, quantity: Int)
               case class Order(id: Int, item: Item)
 
-              Order(1, Item(t"a", 2)).in[Xml].show
+              Order(1, Item("a", 2)).in[Xml].show
               // <Order><id>1</id><item><sku>a</sku><quantity>2</quantity></item></Order>
         frame
           label Annotated, the record's elements are in the namespace
@@ -868,7 +867,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
               @xmlns("urn:shop")
               case class Order(id: Int, item: Item)
 
-              Order(1, Item(t"a", 2)).in[Xml].show
+              Order(1, Item("a", 2)).in[Xml].show
               // <Order xmlns="urn:shop"><id>1</id><item><sku>a</sku><quantity>2</quantity></item></Order>
         frame
           label A document in the namespace reads back whatever its prefixes
@@ -880,7 +879,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
 
               t"""<s:Order xmlns:s="urn:shop"><s:id>1</s:id><s:item><s:sku>a</s:sku><s:quantity>2</s:quantity></s:item></s:Order>"""
               . read[Order in Xml]
-              // Order(1, Item(t"a", 2))
+              // Order(1, Item("a", 2))
         frame
           label One field kept out of the namespace
           code
@@ -889,7 +888,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
               @xmlns("urn:shop")
               case class Order(id: Int, item: Item, @unqualified reference: Text)
 
-              Order(1, Item(t"a", 2), t"R1").in[Xml].show
+              Order(1, Item("a", 2), "R1").in[Xml].show
               // <Order xmlns="urn:shop"><id>1</id><item>…</item><reference xmlns="">R1</reference></Order>
         ##
         ```
@@ -917,7 +916,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
 
       case class Play(title: Text, @attribute year: Int)
 
-      Play(t"Hamlet", 1603).in[Xml]
+      Play("Hamlet", 1603).in[Xml]
       // x"""<Play year="1603"><title>Hamlet</title></Play>"""
       ```
   entry .XmlAttribute   a typed tag's attribute: its label, the elements it applies to, or `global`
@@ -949,8 +948,8 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
   entry .int   reads an `Int` from an element's text, raising `Xml.Error` and continuing with `0` on failure
       One of the primitive decoders (`.int`, `.long`, `.short`, `.byte`, `.double`,
       `.float`, `.boolean`), each capturing the `Tactic[Xml.Error]` it raises through. Text
-      which is not a number raises `Malformed(text, t"Int")`; an element with no single
-      text run, or a missing field, raises `Untextual(t"Int")`; each continues with a zero
+      which is not a number raises `Malformed(text, "Int")`; an element with no single
+      text run, or a missing field, raises `Untextual("Int")`; each continues with a zero
       sentinel, so a record with several bad fields reports them all under
       `validate[Xml.Focus]`.
   entry .long   reads a `Long`, as `.int` reads an `Int`
@@ -1006,11 +1005,11 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
 
       case class Person(name: Text, age: Optional[Int])
 
-      x"<Person><name>Nym</name></Person>".as[Person]                       // Person(t"Nym", Unset)
+      x"<Person><name>Nym</name></Person>".as[Person]                       // Person("Nym", Unset)
 
       locally:
         import optionalityOptions.lenientXmlFaults
-        x"<Person><name>Nym</name><age>many</age></Person>".as[Person]      // Person(t"Nym", Unset)
+        x"<Person><name>Nym</name><age>many</age></Person>".as[Person]      // Person("Nym", Unset)
       ```
   entry .optionalEncodable   writes an `Optional[T]` field: no element at all when `Unset`
       `Unset` encodes to an empty `Fragment`, which the repeatable-aware product encoder
@@ -1025,7 +1024,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
 
       case class Profile(name: Text, stock: Map[Text, Int])
 
-      Profile(t"Nym", Map(t"apple" -> 3)).in[Xml]
+      Profile("Nym", Map("apple" -> 3)).in[Xml]
       // x"<Profile><name>Nym</name><stock><key>apple</key><value>3</value></stock></Profile>"
       ```
   entry .mapDecodable   reads a `Map[K, V]` from every entry element with the field's name
@@ -1036,11 +1035,11 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       A sealed trait with cases `Book` and `Magazine` decodes from `<book …/>` and
       `<magazine …/>` by their labels, with no discriminator field; `<s:Book>` is still the
       `Book` variant, since a prefix is lexical. A label naming no variant raises
-      `Xml.Error` with `UnknownVariant`. `@name[Xml](t"red")` on a variant renames its
+      `Xml.Error` with `UnknownVariant`. `@name[Xml]("red")` on a variant renames its
       element. An `Xml.DiscriminantAttribute` given replaces this with an attribute.
   entry .DiscriminantAttribute   a sum discriminator which reads and writes the variant as an attribute
     detail
-        `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape](t"kind")`
+        `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape]("kind")`
         makes the derived codec write a `kind="Circle"` attribute on the element and read
         the variant from it, in place of the default label-as-variant scheme
         (`.xmlDiscriminable`). The staged parser recognizes it too, through the staging
@@ -1128,7 +1127,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         given Person is Xml.Parsable = Xml.Parsable.derived
         given Play is Xml.Parsable = Xml.Parsable.derived
 
-        t"<Play><title>Henry IV</title><hero><name>Hal</name><age>30</age></hero></Play>".read[Play in Xml]
+        "<Play><title>Henry IV</title><hero><name>Hal</name><age>30</age></hero></Play>".read[Play in Xml]
         ```
 
         Semantics mirror the tree path exactly: wire names, `@attribute` fields,
@@ -1252,14 +1251,14 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
           code
               case class Person(name: Text, age: Int)
 
-              Person(t"Percy", 30).in[Text over Xml]
-              // t"<Person><name>Percy</name><age>30</age></Person>"
+              Person("Percy", 30).in[Text over Xml]
+              // "<Person><name>Percy</name><age>30</age></Person>"
         alternative Direct
           code
               case class Person(name: Text, age: Int)
               given Person is Xml.Printable = Inlinable.printable[Person]
 
-              Person(t"Percy", 30).in[Text over Xml]
+              Person("Percy", 30).in[Text over Xml]
               // the same text, written with no tree built
         alternative In blocks
           code
@@ -1267,7 +1266,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
               given Person is Xml.Printable = Inlinable.printable[Person]
 
               val blocks = scala.collection.mutable.ListBuffer[Text]()
-              Xml.Printable.emit(Person(t"Percy", 30), blocks += _)
+              Xml.Printable.emit(Person("Percy", 30), blocks += _)
         ##
         ```
 
@@ -1312,7 +1311,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
 
         case class Declared(id: Int, name: Text) derives Xml.Direct
 
-        Declared(5, t"five").in[Text over Xml].read[Declared in Xml]
+        Declared(5, "five").in[Text over Xml].read[Declared in Xml]
         ```
     entry .derived   generates the parser and printer with `Inlinable.parsable` and `Inlinable.printable`
     entry #parsable   the generated `Xml.Parsable`
@@ -1483,7 +1482,7 @@ entry .Xml4   the lowest layer of `Xml`'s companion, holding `Xml.Provider`
         from an `Xsd`, an `Xml` document, the schema's text, or anything readable as text
         such as a classpath resource; no `XmlSchema` need be in scope where the provider is
         declared. Where a schema declares several global elements the root is the one with
-        complex content, or is chosen with `root = t"Envelope"`.
+        complex content, or is chosen with `root = "Envelope"`.
 
         Child elements and attributes become fields by local name. A field is `Optional`
         when its element has `minOccurs="0"` or is `nillable`, and a `List` when
@@ -1620,13 +1619,13 @@ entry .x   the `x"…"` interpolator: an XML literal parsed and checked as the c
       ```scala
       import soundness.*
 
-      val name = t"Percy"
+      val name = "Percy"
       x"<user>$name</user>"
       x"<?stylesheet href='a.xsl'?><root/>"
       ```
 
       As a pattern, `x"…"` matches an `Xml` value against the literal's shape and binds
-      its holes: `$text` in content binds the node (`Xml.Text(t"hello")` or a child
+      its holes: `$text` in content binds the node (`Xml.Text("hello")` or a child
       element), `<$element>` binds a whole child element, `id=$value` binds an attribute's
       value as `Text`, `<!--$text-->` and `<![CDATA[$text]]>` bind their content, and a
       bare `$attrs` inside a start tag binds the remaining attributes as a
@@ -1639,8 +1638,8 @@ entry .x   the `x"…"` interpolator: an XML literal parsed and checked as the c
       val scrutinee: Xml = x"""<a id="5"><b>1</b></a>"""
 
       scrutinee match
-        case x"<a id=$value>$child</a>" => (value, child)   // (t"5", x"<b>1</b>")
-        case _                          => (t"", x"<none/>")
+        case x"<a id=$value>$child</a>" => (value, child)   // ("5", x"<b>1</b>")
+        case _                          => ("", x"<none/>")
       ```
 
       A hole inside CDATA or comment text, in a processing instruction, or a `DOCTYPE`
@@ -1662,8 +1661,8 @@ entry .xp   the `xp"…"` interpolator: an XPath expression checked as the code 
     ```scala
     import soundness.*
 
-    xp"/root[1]/child[2]".encode   // t"/root[1]/child[2]"
-    xp"/root/child".encode         // t"/root/child"
+    xp"/root[1]/child[2]".encode   // "/root[1]/child[2]"
+    xp"/root/child".encode         // "/root/child"
     ```
 
 entry .attribute   the `@attribute` annotation, as `xylophone.attribute`; see `Xml.attribute`
@@ -1757,11 +1756,11 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
       frame
         label The last of those, by position
         code
-            page.selectText(xp"//li[@n > 1][position() = last()]")   // t"three"
+            page.selectText(xp"//li[@n > 1][position() = last()]")   // "three"
       frame
         label Stepping up to the enclosing element's attribute
         code
-            page.selectText(xp"//li[@n > 1][position() = last()]/../../@id")   // t"main"
+            page.selectText(xp"//li[@n > 1][position() = last()]/../../@id")   // "main"
       ##
       ```
 
@@ -1770,7 +1769,7 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
       its predicates. The abbreviations `//`, `.`, `..` and `@` are desugared on parsing and
       restored on rendering, so `xp"//a/@href".encode` is `//a/@href`. Where a path is
       assembled rather than written, the companion's constructors read close to XPath
-      itself: `XPath / t"html" / t"body"` is `/html/body`, `XPath.deep(t"div")` is `//div`,
+      itself: `XPath / "html" / "body"` is `/html/body`, `XPath.deep("div")` is `//div`,
       and `#where` adds a predicate built from `XPath.attribute`, `XPath.textual` and the
       operators on `Expression`.
 
@@ -1778,10 +1777,10 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
       import soundness.*
 
       val locator: XPath =
-        XPath.deep(t"div").where(XPath.attribute(t"class").contains(t"button")
-          and XPath.textual === t"Submit")
+        XPath.deep("div").where(XPath.attribute("class").contains("button")
+          and XPath.textual === "Submit")
 
-      locator.encode   // t"//div[contains(@class,'button') and text()='Submit']"
+      locator.encode   // "//div[contains(@class,'button') and text()='Submit']"
       ```
 
       All thirteen axes but `namespace` are evaluated, as are the core function library
@@ -1847,7 +1846,7 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
         Steps are held root-first, in source order, with the abbreviations desugared: `//`
         is a `descendant-or-self::node()` step, `.` is `self::node()`, `..` is
         `parent::node()` and `@name` is `attribute::name`. A bare `Text` converts to a
-        `child::name` step through `XPath.stepConversion`, so `XPath / t"html"` needs no
+        `child::name` step through `XPath.stepConversion`, so `XPath / "html"` needs no
         `Step` written out.
     entry #axis   the step's axis
     entry #test   the step's node test
@@ -1876,9 +1875,9 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
         import soundness.*
 
         val predicate: XPath.Expression =
-          XPath.attribute(t"n") > 1 and XPath.position === XPath.last
+          XPath.attribute("n") > 1 and XPath.position === XPath.last
 
-        XPath.deep(t"li").where(predicate).encode   // t"//li[@n>1 and position()=last()]"
+        XPath.deep("li").where(predicate).encode   // "//li[@n>1 and position()=last()]"
         ```
 
         They are members rather than extensions because `import soundness.*` brings in
@@ -1904,37 +1903,37 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
       `parsing.trackPositions` can be resolved against, and which the derived decoders
       report an error's location as.
   entry .stepConversion   a `Text` as a `child::name` step
-      The `Conversion` which lets `XPath / t"html"` and `path.deep(t"a")` take a name
-      directly: `t"div"` is `Step(Axis.Child, NodeTest.Name(Unset, t"div"))`.
+      The `Conversion` which lets `XPath / "html"` and `path.deep("a")` take a name
+      directly: `"div"` is `Step(Axis.Child, NodeTest.Name(Unset, "div"))`.
   entry .literalConversion   a `Text` as a string literal in an expression
-      So that `XPath.textual === t"Submit"` is `text()='Submit'`. Which conversion applies
+      So that `XPath.textual === "Submit"` is `text()='Submit'`. Which conversion applies
       to a `Text` is decided by the expected type: a `Step` where a path takes a step, an
       `Expression` where a predicate takes one.
   entry .integerConversion   an `Int` as a number in an expression
   entry .decimalConversion   a `Double` as a number in an expression
   entry .pathConversion   an `XPath` as the expression it holds
-      So a path can stand in a predicate: `XPath.deep(t"li").where(XPath.relative(t"b"))`
+      So a path can stand in a predicate: `XPath.deep("li").where(XPath.relative("b"))`
       is `//li[b]`.
   entry ./   `XPath / step`: an absolute path, beginning at the root
-      `XPath / t"html" / t"body"` is `/html/body`: the companion's `/` starts the path at
+      `XPath / "html" / "body"` is `/html/body`: the companion's `/` starts the path at
       `Origin.Root`, and each further `/` on the result appends a `child::` step.
   entry .deep   `XPath.deep(step)`: a path beginning `//`
-      `XPath.deep(t"div")` is `//div`: a `descendant-or-self::node()` step from the root,
+      `XPath.deep("div")` is `//div`: a `descendant-or-self::node()` step from the root,
       then the step.
   entry .relative   `XPath.relative(step)`: a path from the context node
-      `XPath.relative(t"div")` is `div`, a relative path, as a predicate or a step from
+      `XPath.relative("div")` is `div`, a relative path, as a predicate or a step from
       wherever it is evaluated.
   entry .here   the context node, `.`
       Usable as a path, or through `pathConversion` in a predicate.
   entry .attribute   the predicate `@name`: an attribute of the context node
-      `XPath.attribute(t"class")` is `@class`, for predicates such as
-      `XPath.attribute(t"class").contains(t"active")`; the instance method `#attribute`
+      `XPath.attribute("class")` is `@class`, for predicates such as
+      `XPath.attribute("class").contains("active")`; the instance method `#attribute`
       is the path step `/@name` instead.
   entry .textual   the predicate `text()`: the context node's text children
-      `XPath.textual === t"Submit"` is `text()='Submit'`.
+      `XPath.textual === "Submit"` is `text()='Submit'`.
   entry .position   the call `position()`
   entry .last   the call `last()`
-  entry .function   a call of any function by name, `XPath.function(t"count")(…)`
+  entry .function   a call of any function by name, `XPath.function("count")(…)`
       The arguments take anything which converts to an `Expression`. An unknown function
       name parses and renders, and raises `XPath.Error` with `Reason.UnknownFunction` when
       evaluated.
@@ -1947,8 +1946,8 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
 
-      val doc = t"<r/>".read[Xml]
-      doc.evaluate(XPath(XPath.variable(t"n") + 1), Map(t"n" -> XPath.Value.Numeric(2)))
+      val doc = "<r/>".read[Xml]
+      doc.evaluate(XPath(XPath.variable("n") + 1), Map("n" -> XPath.Value.Numeric(2)))
       // XPath.Value.Numeric(3)
       ```
   entry .Locus   a node found by evaluation, with its place in the document
@@ -1980,9 +1979,9 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
         import strategies.throwUnsafely
         import xmlSchemas.freeformXmlSchema
 
-        val doc = t"<r><x>1</x><x>2</x></r>".read[Xml]
+        val doc = "<r><x>1</x><x>2</x></r>".read[Xml]
         doc.evaluate(xp"count(//x)") == XPath.Value.Numeric(2)
-        doc.evaluate(xp"//x").text      // t"1", the first node's string-value
+        doc.evaluate(xp"//x").text      // "1", the first node's string-value
         doc.evaluate(xp"//x").truth     // true: the node-set is not empty
         ```
     entry #truth   the value as a boolean: a non-empty node-set, a non-zero number, a non-empty string
@@ -2000,7 +1999,7 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
         import soundness.*
         import xmlSchemas.freeformXmlSchema
 
-        val doc = unsafely(t"<r/>".read[Xml])
+        val doc = unsafely("<r/>".read[Xml])
         safely(doc.evaluate(xp"frobnicate()"))   // Unset: an unknown function
         ```
     entry .Reason   why evaluation failed, with the number which distinguishes it
@@ -2034,7 +2033,7 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
       import soundness.*
       import strategies.throwUnsafely
 
-      t"//li[position()=last()]".as[XPath].encode
+      "//li[position()=last()]".as[XPath].encode
       ```
   entry .Issue   what was wrong with an XPath's text, in a `Parse.Error`
     detail
@@ -2055,28 +2054,28 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
       import xmlSchemas.freeformXmlSchema
 
       val doc = t"""<r xmlns:a="urn:a"><a:x>1</a:x><x>3</x></r>""".read[Xml]
-      doc.select(xp"//z:x".in(Xml.Scope(t"z" -> t"urn:a")))   // the one <a:x>
+      doc.select(xp"//z:x".in(Xml.Scope("z" -> "urn:a")))   // the one <a:x>
       ```
   entry #/   `path / step`: appends a `child::` step
-      `XPath / t"html" / t"body"` is `/html/body`. On an expression which is not a path, the
+      `XPath / "html" / "body"` is `/html/body`. On an expression which is not a path, the
       expression becomes the head of a filter path, as `(//a)[1]/b` has it.
   entry #deep   `path.deep(step)`: appends `//` and a step
-      `XPath.deep(t"div").deep(t"a")` is `//div//a`.
+      `XPath.deep("div").deep("a")` is `//div//a`.
   entry #on   appends a step on any axis with any node test
-      `path.on(XPath.Axis.FollowingSibling, XPath.NodeTest.Name(Unset, t"li"))` appends
+      `path.on(XPath.Axis.FollowingSibling, XPath.NodeTest.Name(Unset, "li"))` appends
       `following-sibling::li`, for the axes the abbreviated forms do not reach.
   entry #where   adds a predicate to the final step
-      `XPath.deep(t"div").where(XPath.attribute(t"id") === t"main")` is `//div[@id='main']`.
+      `XPath.deep("div").where(XPath.attribute("id") === "main")` is `//div[@id='main']`.
       The predicate is anything which converts to an `Expression`: a `Text` is a string
       literal, an `Int` a number, and an `XPath` a relative path. A path with no steps takes
       the predicate on its filter expression instead.
   entry #apply   `path(n)`: a positional predicate
-      `(XPath / t"li")(2)` is `/li[2]`.
+      `(XPath / "li")(2)` is `/li[2]`.
   entry #element   appends `name[ordinal]`, the ordinal defaulting to 1
-      The step the derived decoders build an error's location from: `path.element(t"child")`
+      The step the derived decoders build an error's location from: `path.element("child")`
       is `path/child[1]`.
   entry #attribute   appends `@name`, selecting an attribute
-      `(XPath / t"root").attribute(t"id")` is `/root/@id`. A path ending in an attribute
+      `(XPath / "root").attribute("id")` is `/root/@id`. A path ending in an attribute
       step is read with `Xml.selectText` or `Xml.evaluate`, since attributes are not tree
       nodes for `Xml.select` to return.
 
@@ -2099,9 +2098,9 @@ entry .Xsd   an XML Schema (XSD 1.0) as an immutable model of its declarations
       import xmlSchemas.freeformXmlSchema
 
       val schema: Xsd = Xsd.parse(cp"/xsd/po.xsd".read[Text])
-      Map.keys(schema.elements)                      // Set(t"purchaseOrder", t"comment")
-      schema.element(t"purchaseOrder").let(_.typeRef)
-      schema.resolve(Xml.Name(Xsd.namespace, t"int"))   // Xsd.SimpleType.Builtin(Xsd.Builtin.Int)
+      Map.keys(schema.elements)                      // Set("purchaseOrder", "comment")
+      schema.element("purchaseOrder").let(_.typeRef)
+      schema.resolve(Xml.Name(Xsd.namespace, "int"))   // Xsd.SimpleType.Builtin(Xsd.Builtin.Int)
       ```
 
       The model is what an `Xml.Provider` reads its typed records' fields from; it does not
@@ -2126,7 +2125,7 @@ entry .Xsd   an XML Schema (XSD 1.0) as an immutable model of its declarations
         through the date, time and duration types, the binary and URI types, the token, name
         and identifier types, the integer hierarchy (`Integer`, `Long`, `Int`, `Short`,
         `Byte`, the non-positive, negative, non-negative, positive and unsigned forms) to
-        `AnyType` and `AnySimpleType`. `Xsd.Builtin(t"positiveInteger")` finds one by its local
+        `AnyType` and `AnySimpleType`. `Xsd.Builtin("positiveInteger")` finds one by its local
         name, and `Xsd#builtin` by a resolved name in the XSD namespace.
     entry .apply   the builtin with a local name, or `Unset`
     entry #local   the type's local name in the XSD namespace, such as `nonNegativeInteger`
@@ -2202,8 +2201,8 @@ entry .Xsd   an XML Schema (XSD 1.0) as an immutable model of its declarations
         import strategies.throwUnsafely
         import xmlSchemas.freeformXmlSchema
 
-        capture[Xsd.Error](Xsd.parse(t"<root/>".read[Xml])).reason
-        // Xsd.Error.Reason.NotSchema(Xml.Name(t"root"))
+        capture[Xsd.Error](Xsd.parse("<root/>".read[Xml])).reason
+        // Xsd.Error.Reason.NotSchema(Xml.Name("root"))
         ```
     entry .Reason   why the schema could not be read
         ```tabular
@@ -2262,7 +2261,7 @@ entry .XmlSchema   the vocabulary a parse validates against: which elements, att
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
 
-      t"<message>hello &amp; goodbye</message>".read[Xml]
+      "<message>hello &amp; goodbye</message>".read[Xml]
       ```
 
       A vocabulary of its own is an object extending `XmlSchema` with its `#elements`, as
@@ -2316,7 +2315,7 @@ entry .Namespace   a prefix bound to a namespace URI, as a contextual value
       it is assigned to: `given k: ("k" is Namespace of "urn:a") = Namespace()`.
   entry .xml   the reserved `xml` prefix, bound to `http://www.w3.org/XML/1998/namespace`
       In implicit scope through the companion, so every document and literal has it.
-  entry .inspectable   renders a binding as `Namespace[t"svg" -> t"http://www.w3.org/2000/svg"]`
+  entry .inspectable   renders a binding as `Namespace["svg" -> "http://www.w3.org/2000/svg"]`
   entry #Self   the prefix, as a literal type
   entry #Topic   the namespace URI, as a literal type
   entry #prefix   the prefix, as text
@@ -2326,7 +2325,7 @@ entry .Tag   an element of a vocabulary: its name, its preset attributes, and wh
   detail
       A `Tag` is an `Xml.Element` with no children which knows what may go inside it: the
       `#admissible` child names and the `#presets` every instance starts with. Applying it
-      with named arguments, `tag(id = t"main")`, is checked by a macro against the
+      with named arguments, `tag(id = "main")`, is checked by a macro against the
       `Xml.XmlAttribute` givens of the vocabulary — an attribute the element does not take
       is a compile error, _the attribute `href` cannot be used on the element `<div>`_ — and
       each value is converted through an `Attributive` instance. `object Xml` is itself a
@@ -2345,7 +2344,7 @@ entry .Tag   an element of a vocabulary: its name, its preset attributes, and wh
   entry .Container   a tag whose instances are elements with children
     detail
         Applying a `Container` makes an `Xml.Element` which is also `Xml.Vacuiscible`, so it
-        can take its children in a second application: `div(id = t"x")(child, child)`.
+        can take its children in a second application: `div(id = "x")(child, child)`.
     entry #node   the element for a set of attributes, the presets merged beneath them
   entry #presets   the attributes every instance of the tag starts with
   entry #admissible   the names of the elements the tag admits as children
@@ -2369,7 +2368,6 @@ entry .Attributive   how a value becomes an attribute's text, when a tag is appl
   refer xylophone.Tag
   entry .Textual   the attribute type of a plain text attribute
   entry .textTextual   a `Text` as a textual attribute's value
-  entry .stringTextual   a `String` as a textual attribute's value
   entry #attribute   the `(key, value)` pair for a value, or `Unset` to omit the attribute
 
 entry .Renderable   a value which renders as `Xml` of a given form
@@ -2405,7 +2403,7 @@ entry .Inlinable   a compiletime code generator for reading a type from XML, com
       given Tree is Xml.Parsable = Inlinable.parsable[Tree]
       given Tree is Xml.Printable = Inlinable.printable[Tree]
 
-      val tree = Tree(t"root", List(Tree(t"leaf", Nil)))
+      val tree = Tree("root", List(Tree("leaf", Nil)))
       tree.in[Text over Xml].read[Tree in Xml] == tree
       ```
 
@@ -2470,7 +2468,6 @@ entry .Inlinable   a compiletime code generator for reading a type from XML, com
   entry .float   the generator for `Float`
   entry .boolean   the generator for `Boolean`
   entry .text   the generator for `Text`: the element's text, or `Xml.Error.Reason.Untextual`
-  entry .string   the generator for `String`
   entry .iterable   the generator for any `Iterable` of an inlinable element type
       In field position the record generator never calls it: it gathers each same-named
       child through the element's own generator. On its own it reads a single element as a
@@ -2512,7 +2509,7 @@ entry .dynamicAccess   the permission for the dynamic syntax `xml.book`, as a gi
       import xmlSchemas.freeformXmlSchema
       import dynamicAccess.dynamicXml
 
-      val data = t"<a><b><c>42</c></b></a>".read[Xml]
+      val data = "<a><b><c>42</c></b></a>".read[Xml]
       data.b().c().as[Int]   // 42
       ```
   entry .dynamicXml   grants `Xml is Dynamical` to the scope which imports it
@@ -2590,7 +2587,7 @@ entry .internal   the macros behind `x"…"`, `xp"…"`, the XML extractor, tag 
     entry .default   the given scope, `xml`, in implicit scope through the companion
     entry .inspectable   renders a scope as `xmlns{"" ="urn:d", p="urn:p"}`
     entry .apply   `Scope(pairs*)` from prefix–URI pairs; `Scope[prefixes]` from `Namespace` givens
-        `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")` binds the pairs in order, the
+        `Xml.Scope("svg" -> "http://www.w3.org/2000/svg")` binds the pairs in order, the
         empty text as the prefix of the default namespace. The type-level form takes a tuple
         type of prefixes and binds each through the `Namespace` given for it, over the
         reserved `xml` binding.
@@ -2623,7 +2620,7 @@ entry .optionalityOptions   how an `Optional` field reads a missing or faulty el
 
       val tolerant =
         import optionalityOptions.lenientXmlFaults
-        x"<root><name>Nym</name><age>many</age></root>".as[Person]   // Person(t"Nym", Unset)
+        x"<root><name>Nym</name><age>many</age></root>".as[Person]   // Person("Nym", Unset)
       ```
   entry .strictXmlAbsence   a missing element or attribute for an `Optional` field is an `Xml.Error`
   entry .lenientXmlAbsence   a missing element or attribute for an `Optional` field is `Unset`; the default
@@ -2644,7 +2641,7 @@ entry .namespaceOptions   whether a prefix with no binding is an error, or no na
       import xmlSchemas.freeformXmlSchema
       import namespaceOptions.lenientNamespaces
 
-      t"<p:a/>".read[Xml]
+      "<p:a/>".read[Xml]
       ```
   entry .strictNamespaces   an unbound prefix is an error; the default
   entry .lenientNamespaces   an unbound prefix resolves to no namespace
@@ -2660,7 +2657,7 @@ entry .xmlSchemas   the vocabulary a parse validates against, as a given to impo
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
 
-      t"<message>hello</message>".read[Xml]
+      "<message>hello</message>".read[Xml]
       ```
   entry .freeformXmlSchema   `XmlSchema.Freeform`: any element, any attribute, the predefined entities
 
@@ -2681,7 +2678,7 @@ entry .formatting   how XML is laid out when it is rendered, as a given to impor
 
       locally:
         import formatting.indentedXmlFormatting
-        Person(t"Percy", 30).in[Xml].show   // across several lines
+        Person("Percy", 30).in[Xml].show   // across several lines
       ```
   entry .compactXmlFormatting   no whitespace between elements, and no trailing newline
   entry .indentedXmlFormatting   each element on its own line, indented two spaces per level, with a trailing newline
@@ -2697,12 +2694,12 @@ entry .Attributes   an element's attributes: an ordered, immutable map from name
       ```scala
       import soundness.*
 
-      val attributes: Attributes = Attributes(t"id" -> t"x", t"class" -> t"y")
-      attributes(t"id")                  // t"x"; throws if absent
-      attributes.fetch(t"missing")       // Unset
-      attributes.at(t"class")            // Optional, through `Applicable`
-      attributes.updated(t"id", t"z").toMap
-      Xml.Element(t"a", attributes, Array())
+      val attributes: Attributes = Attributes("id" -> "x", "class" -> "y")
+      attributes("id")                  // "x"; throws if absent
+      attributes.fetch("missing")       // Unset
+      attributes.at("class")            // Optional, through `Applicable`
+      attributes.updated("id", "z").toMap
+      Xml.Element("a", attributes, Array())
       ```
 
       Two `Xml.Element`s are equal whatever order their attributes were written in;
@@ -2735,7 +2732,7 @@ entry .Scope   the namespace bindings in force at an element: prefixes paired wi
       val doc = t"""<r xmlns:a="urn:a"><a:x>1</a:x><b:x xmlns:b="urn:b">2</b:x></r>""".read[Xml]
 
       locally:
-        given Xml.Scope = Xml.Scope(t"q" -> t"urn:b")
+        given Xml.Scope = Xml.Scope("q" -> "urn:b")
         doc.`q:x`().as[Int]   // 2: the <b:x>, matched by namespace
       ```
 

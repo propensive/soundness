@@ -86,7 +86,7 @@ object MediaType:
 
         case InvalidGroup =>
           val list = Array.unsafeFrozen(Media.Group.values).to[List].map(_.name)
-          txt"the type must be one of: ${list.join(t", ", t" or ")}"
+          txt"the type must be one of: ${list.join(", ", " or ")}"
 
   case class Error(value: Text, reason: MediaType.Error.Reason)(using Diagnostics)
   extends fulminate.Error(81, 1, reason.number)

@@ -16,11 +16,11 @@ frame
 
       case class Play(title: Text, genre: Text)
 
-      val plays = List(Play(t"A Midsummer Night's Dream", t"Comedy"))
+      val plays = List(Play("A Midsummer Night's Dream", "Comedy"))
 
       def draw(width: Int): Text =
         import columnAttenuation.ignoreAttenuation
-        plays.tabulation.grid(width).render.join(t"\n")
+        plays.tabulation.grid(width).render.join("\n")
 frame
   label Refused, and not handled
   errors show
@@ -30,11 +30,11 @@ frame
 
       case class Play(title: Text, genre: Text)
 
-      val plays = List(Play(t"A Midsummer Night's Dream", t"Comedy"))
+      val plays = List(Play("A Midsummer Night's Dream", "Comedy"))
 
       def draw(width: Int): Text =
         import columnAttenuation.failAttenuation
-        plays.tabulation.grid(width).render.join(t"\n")
+        plays.tabulation.grid(width).render.join("\n")
 frame
   label Refused, with an answer
   highlight Table.Error(minimum,..available)  the two widths, as numbers
@@ -44,14 +44,14 @@ frame
 
       case class Play(title: Text, genre: Text)
 
-      val plays = List(Play(t"A Midsummer Night's Dream", t"Comedy"))
+      val plays = List(Play("A Midsummer Night's Dream", "Comedy"))
 
       def draw(width: Int): Text =
         import columnAttenuation.failAttenuation
 
         recover:
           case Table.Error(minimum, available) => t"$available is too narrow: $minimum is needed"
-        . protect(plays.tabulation.grid(width).render.join(t"\n"))
+        . protect(plays.tabulation.grid(width).render.join("\n"))
 ##
 ```
 

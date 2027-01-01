@@ -77,26 +77,26 @@ object Jws:
   :   Jws =
 
     val content = Jose.encode(encodable.encode(payload))
-    Jws(header.copy(algorithm = t"none").encoded, Unset, content, Data())
+    Jws(header.copy(algorithm = "none").encoded, Unset, content, Data())
 
   // The compact serialization (RFC 7515 §7.1): the protected header, payload and signature,
   // each base64url, joined with periods. It has no place for an unprotected header, which is
   // left out.
   given encodable: Jws is Encodable in Text = jws =>
-    t"${jws.protection.or(t"")}.${jws.content}.${Jose.encode(jws.signature)}"
+    t"${jws.protection.or("")}.${jws.content}.${Jose.encode(jws.signature)}"
 
   given decodable: (tactic: Tactic[Jose.Error], diagnostics: Diagnostics)
   =>  ( (Jws is Decodable in Text)^{tactic} ) =
-    text => text.cut(t".") match
+    text => text.cut(".") match
       case List(protection, content, signature) =>
         Jws(protection, Unset, content, Jose.decode(signature))
 
       case _ =>
-        abort(Jose.Error(Jose.Error.Reason.Malformed(t"a compact JWS has three parts")))
+        abort(Jose.Error(Jose.Error.Reason.Malformed("a compact JWS has three parts")))
 
   // The members of the JSON serializations (RFC 7515 §7.2).
   private case class Signatory
-    ( @name[Json](t"protected") protection: Optional[Text],
+    ( @name[Json]("protected") protection: Optional[Text],
       header:                              Optional[Jose.Header],
       signature:                           Text )
 
@@ -105,7 +105,7 @@ object Jws:
   // type, not `Jws`, which is posted as `application/jose+json`.
   case class Flattened
     ( payload:                             Text,
-      @name[Json](t"protected") protection: Optional[Text],
+      @name[Json]("protected") protection: Optional[Text],
       header:                              Optional[Jose.Header],
       signature:                           Text ):
 
@@ -118,10 +118,10 @@ object Jws:
   // The general JSON serialization of several signatures over one payload. Every `Jws` must
   // carry the same payload: they are the results of signing it with different keys.
   def general(signatures: List[Jws])(using Tactic[Jose.Error], Diagnostics): Json =
-    val content = signatures.head.lay(t"")(_.content)
+    val content = signatures.head.lay("")(_.content)
 
     if signatures.exists(_.content != content) then
-      val detail = t"the signatures are over different payloads"
+      val detail = "the signatures are over different payloads"
       abort(Jose.Error(Jose.Error.Reason.Malformed(detail)))
 
     General
@@ -135,10 +135,10 @@ object Jws:
   // several — as one `Jws` for each signature.
   def read(json: Json)(using Tactic[Jose.Error], Diagnostics): List[Jws] =
     mitigate:
-      case Json.Error(_) => Jose.Error(Jose.Error.Reason.Malformed(t"it is not a JWS in JSON"))
+      case Json.Error(_) => Jose.Error(Jose.Error.Reason.Malformed("it is not a JWS in JSON"))
 
     . protect:
-        if safely(json(t"signatures").as[List[Json]]).present then
+        if safely(json("signatures").as[List[Json]]).present then
           val general = json.as[General]
 
           general.signatures.map: signatory =>
@@ -175,11 +175,11 @@ case class Jws
 
     val found =
       parameters.algorithm.or(unprotected.let(_.algorithm)).or:
-        abort(Jose.Error(Jose.Error.Reason.Malformed(t"the header names no algorithm")))
+        abort(Jose.Error(Jose.Error.Reason.Malformed("the header names no algorithm")))
 
     if found != expected then abort(Jose.Error(Jose.Error.Reason.Mismatch(expected, found)))
 
-  private def input: Data = Jose.ascii(t"${protection.or(t"")}.$content")
+  private def input: Data = Jose.ascii(t"${protection.or("")}.$content")
 
   // Checks the signature against a public key, and gives the payload if it verifies.
   def verify[cipher <: Cipher](key: PublicKey[cipher])
@@ -227,7 +227,7 @@ case class Jws
     val parameters = header
     parameters.vet()
 
-    if parameters.algorithm.or(t"") != t"none" || signature.length != 0
+    if parameters.algorithm.or("") != "none" || signature.length != 0
     then abort(Jose.Error(Jose.Error.Reason.Secured))
 
     Jose.decode(content)

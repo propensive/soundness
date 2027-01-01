@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 9 2 0 0e74f517ae58f6aa0fa203e607b89e83
++       val shelf = Shelf("top").store()
++       val boxes = List("arden", "athens", "belmont").map(Box(_).store())
+
+@ 0 1 0 0639335170d4155218ce3526a3fac8d7
++   highlight filter(_().name.starts("a"))  a reference is applied to give its value
+
+@ 9 2 0 00b1e91ae359f9bb04d0933606b9093e
++       val shelf = Shelf("top").store()
++       val boxes = List("arden", "athens", "belmont").map(Box(_).store())
+
+@ 0 1 0 0b5b27ea722f2cae00660bfa8e35c4a0
++       val found = shelf.lookup[Box].filter(_().name.starts("a"))
+
+@ 9 2 0 036b28c55b5f501e1f0329feb4600110
++       val shelf = Shelf("top").store()
++       val boxes = List("arden", "athens", "belmont").map(Box(_).store())
+
+@ 0 1 0 1e0444bf7061a6ea12cea1c77bac118d
++       val found = shelf.lookup[Box].filter(_().name.starts("a")).map(_().name)

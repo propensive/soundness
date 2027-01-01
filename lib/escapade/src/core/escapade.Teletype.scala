@@ -126,7 +126,7 @@ object Teletype extends TextualDiscernible:
         _ => plain.iterate: index => scribe.append(lambda(plain(index)))
 
       Teletype
-        ( new String(Array.unsafeJvm(array)).tt,
+        ( new String(Array.unsafeJvm(array)),
           text.styles,
           text.hyperlinks,
           text.insertions,
@@ -138,20 +138,20 @@ object Teletype extends TextualDiscernible:
     val empty: Teletype = Teletype.empty
 
     def concat(left: Teletype, right: Teletype): Teletype = left.append(right)
-    def access(text: Teletype, index: Ordinal): Char = text.plain.s.charAt(index.n0)
+    def access(text: Teletype, index: Ordinal): Char = Primitive.charAt(text.plain, index.n0)
 
     override def blank(text: Teletype, index: Ordinal): Boolean =
       java.lang.Character.isWhitespace(access(text, index))
 
     def indexOf(text: Teletype, sub: Text, start: Ordinal): Optional[Ordinal] =
-      text.plain.s.indexOf(sub.s, start.n0).puncture(-1).let(_.z)
+      Primitive.indexOf(text.plain, sub, start.n0).puncture(-1).let(_.z)
 
     def show[value: Teletypeable](value: value) = value.teletype
     def builder(size: Optional[Int] = Unset): Teletype.Builder^ = Teletype.Builder(size)
 
   // Empty Teletype: dense form with no chars and one trailing entry.
   val empty: Teletype =
-    new Teletype(t"", Array(0L), Map.empty, TreeMap.empty, Array.empty[Int])
+    new Teletype("", Array(0L), Map.empty, TreeMap.empty, Array.empty[Int])
 
   // Each `append` copies both of its operands, so a left fold over n parts copies the
   // first part n times, which made joining a long diagnostic quadratic (#2318). Splitting the
@@ -173,13 +173,13 @@ object Teletype extends TextualDiscernible:
   given cuttable: Teletype is Cuttable by Text = (text, delimiter, limit) =>
     import java.util.regex.*
 
-    val pattern = Pattern.compile(t"(.*)${Pattern.quote(delimiter.s).nn}(.*)".s).nn
+    val pattern = Pattern.compile(t"(.*)${Pattern.quote(delimiter).nn}(.*)").nn
 
     @tailrec
     def recur(source: Teletype, limit: Int, acc: List[Teletype]): List[Teletype] =
       if limit <= 0 then acc
       else
-        val matcher = pattern.matcher(source.plain.s).nn
+        val matcher = pattern.matcher(source.plain).nn
 
         if !matcher.matches then source :: acc else
           val output = source.keep(matcher.group(2).nn.length, Rtl)
@@ -200,7 +200,7 @@ object Teletype extends TextualDiscernible:
     val styled: Long = transform(TextStyle()).styleWord
 
     if text.length == 0 then
-      new Teletype(t"", Array(styled, 0L), Map.empty, TreeMap.empty, Array(0))
+      new Teletype("", Array(styled, 0L), Map.empty, TreeMap.empty, Array(0))
     else
       new Teletype(text, Array(styled, 0L), Map.empty, TreeMap.empty, Array(0))
 
@@ -396,8 +396,8 @@ case class Teletype
       (newStyles, newBoundaries)
 
   def explicit: Text = Text:
-    render(termcapDefinitions.xtermTrueColorTermcap).s.flatMap: char =>
-      if char.toInt == 27 then "\\e" else char.tt.s
+    render(termcapDefinitions.xtermTrueColorTermcap).flatMap: char =>
+      if char.toInt == 27 then "\\e" else char.tt
 
   @targetName("add")
   def append(text: Text): Teletype =

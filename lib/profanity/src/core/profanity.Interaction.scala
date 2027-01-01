@@ -81,7 +81,7 @@ object Interaction:
       val cols = surface.width.max(1)
       val endRow = LineEditor.cursorPosition(editor.value, editor.value.length, cols)._1
       surface.move(Prim, endRow.z)
-      surface.put(t"\n")
+      surface.put("\n")
       surface.flush()
 
     override def submits(event: Terminal.Event, editor: LineEditor): Boolean =

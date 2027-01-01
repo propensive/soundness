@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 081a42279c0c53cf1dff238c4386cb29
++ Out.println("/home/work".as[Path on Linux].encode)
+
+@ 0 1 0 06d940afebd04dbf1b7bbdef6fadc932
++ "home/work".as[Path on Linux]
+
+@ 0 1 0 15d2043574d855d002de10af4ace8697
++   case root /: "home" /: rest => rest

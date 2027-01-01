@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 4 1 0 198a56d552fdaae01379de869ec52b2e
++       val whole = "Hello world".digest[Sha2[256]]
+
+@ 0 2 0 090ce92ed8b32e8714aaab5f2e636f61
++       val whole = "Hello world".digest[Sha2[256]]
++       val chunks = Chain("Hello ".in[Data], "wor".in[Data], "ld".in[Data])

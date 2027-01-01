@@ -14,5 +14,5 @@ import threads.javascriptThreads
 // Two tasks, whose results are gathered.
 object Main:
   def main(args: scala.Array[String]): Unit =
-    val names = supervise(List(async(t"Goneril"), async(t"Regan")).sequence.await())
-    names.each: name => java.lang.System.out.nn.println(name.s)
+    val names = supervise(List(async("Goneril"), async("Regan")).sequence.await())
+    names.each: name => java.lang.System.out.nn.println(name)

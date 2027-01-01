@@ -62,7 +62,7 @@ row  `stdios.javaLangSystemStdio`  where the samples print their results
 `read[Json]` parses any source of text into a `Json` value:
 
 ```scala
-val document = t"""{"name": "Hamlet", "age": 30}""".read[Json]
+val document = """{"name": "Hamlet", "age": 30}""".read[Json]
 ```
 
 `show` writes a `Json` value back out as text, in the formatting in scope:
@@ -80,7 +80,7 @@ Parsing fails on malformed input, and the failure goes to the [strategy] in scop
 run
 errors show
 ##
-t"""{"name": "Hamlet", "age": }""".read[Json]
+"""{"name": "Hamlet", "age": }""".read[Json]
 ```
 
 ### Reading values
@@ -91,12 +91,12 @@ directly:
 ```scala fuel
 run
 ##
-Out.println(t"42".read[Json].as[Int].show)
-Out.println(t"3.14".read[Json].as[Double].inspect)
-Out.println(t""""hello"""".read[Json].as[Text])
-Out.println(t"true".read[Json].as[Boolean].inspect)
-Out.println(t"[1, 2, 3]".read[Json].as[List[Int]].inspect)
-Out.println(t"""{"a": 1, "b": 2}""".read[Json].as[Map[Text, Int]].inspect)
+Out.println("42".read[Json].as[Int].show)
+Out.println("3.14".read[Json].as[Double].inspect)
+Out.println(""""hello"""".read[Json].as[Text])
+Out.println("true".read[Json].as[Boolean].inspect)
+Out.println("[1, 2, 3]".read[Json].as[List[Int]].inspect)
+Out.println("""{"a": 1, "b": 2}""".read[Json].as[Map[Text, Int]].inspect)
 ```
 
 JSON's `null` reads as `Unit`, and as the absent value of an [optional] type.
@@ -108,7 +108,7 @@ number:
 run
 errors show
 ##
-t""""hello"""".read[Json].as[Int]
+""""hello"""".read[Json].as[Int]
 ```
 
 ### Case classes and enumerations
@@ -119,7 +119,7 @@ object reads into a value:
 ```scala
 case class Person(name: Text, age: Int)
 
-val horatio = t"""{"name": "Horatio", "age": 32}""".read[Json].as[Person]
+val horatio = """{"name": "Horatio", "age": 32}""".read[Json].as[Person]
 ```
 
 ```scala fuel
@@ -133,7 +133,7 @@ Its encoder is derived in the same way. `in[Json]` encodes a value as `Json`:
 ```scala fuel
 run
 ##
-Out.println(Person(t"Hamlet", 30).in[Json].show)
+Out.println(Person("Hamlet", 30).in[Json].show)
 ```
 
 Nested case classes, and collections of them, derive in turn, so a whole structure converts in
@@ -143,7 +143,7 @@ one step:
 case class Troupe(players: List[Person], director: Person, prompter: Option[Person])
 
 val troupe =
-  t"""{"players":[{"name":"Bottom","age":35}],"director":{"name":"Quince","age":40}}"""
+  """{"players":[{"name":"Bottom","age":35}],"director":{"name":"Quince","age":40}}"""
   . read[Troupe in Json]
 ```
 
@@ -172,7 +172,7 @@ row  `value.in[Data over Json]`  encodes and renders as bytes  `Data`
 `in[Data over Json]` writes the same text as bytes in the `Codepage` in scope:
 
 ```scala
-val written: Text = Person(t"Hamlet", 30).in[Text over Json]
+val written: Text = Person("Hamlet", 30).in[Text over Json]
 ```
 
 ```scala fuel
@@ -209,8 +209,8 @@ case class Profile(name: Text, age: Optional[Int])
 ```scala fuel
 run
 ##
-Out.println(Profile(t"Fool", Unset).in[Json].show)
-Out.println(t"""{"name": "Fool"}""".read[Json].as[Profile].inspect)
+Out.println(Profile("Fool", Unset).in[Json].show)
+Out.println("""{"name": "Fool"}""".read[Json].as[Profile].inspect)
 ```
 
 A field with a default value takes that default when the document omits it:
@@ -222,7 +222,7 @@ case class Account(name: Text, age: Int = 18)
 ```scala fuel
 run
 ##
-Out.println(t"""{"name": "Fool"}""".read[Json].as[Account].inspect)
+Out.println("""{"name": "Fool"}""".read[Json].as[Account].inspect)
 ```
 
 A field which is neither optional nor defaulted is required. A document without it does not
@@ -232,7 +232,7 @@ decode:
 run
 errors show
 ##
-t"""{"age": 40}""".read[Json].as[Person]
+"""{"age": 40}""".read[Json].as[Person]
 ```
 
 [Optional values](optional-values.md) describes `Optional` and `Unset` in full.
@@ -258,11 +258,11 @@ a separate given, so one can be varied alone:
 ```scala
 val strict =
   import optionalityOptions.strictJsonAbsence
-  capture[Json.Error](t"""{"name": "Fool"}""".read[Json].as[Profile]).reason
+  capture[Json.Error]("""{"name": "Fool"}""".read[Json].as[Profile]).reason
 
 val lenient =
   import optionalityOptions.lenientJsonFaults
-  t"""{"name": "Fool", "age": "old"}""".read[Json].as[Profile].age
+  """{"name": "Fool", "age": "old"}""".read[Json].as[Profile].age
 ```
 
 ```scala fuel
@@ -287,13 +287,13 @@ A field's name in Scala need not match its key in JSON. The `@name` annotation g
 use. `@name[Json]` confines the rename to JSON, where another format may want a different key:
 
 ```scala
-case class Record(@name[Json](t"first_name") firstName: Text, @name(t"yob") year: Int)
+case class Record(@name[Json]("first_name") firstName: Text, @name("yob") year: Int)
 ```
 
 ```scala fuel
 run
 ##
-Out.println(Record(t"Juliet", 1582).in[Json].show)
+Out.println(Record("Juliet", 1582).in[Json].show)
 ```
 
 ### Tagged unions
@@ -323,7 +323,7 @@ Decoding reads the discriminator and builds the right case:
 ```scala fuel
 run
 ##
-Out.println(t"""{"side":2.0,"kind":"Square"}""".read[Json].as[Shape].inspect)
+Out.println("""{"side":2.0,"kind":"Square"}""".read[Json].as[Shape].inspect)
 ```
 
 `@name` renames a case's discriminator value just as it renames a field, so the name in the
@@ -345,7 +345,7 @@ alternative Wrapper
       circle.in[Json].show
 alternative Envelope
   code
-      given Shape is Discriminable in Json = Json.DiscriminantEnvelope(t"type", t"value")
+      given Shape is Discriminable in Json = Json.DiscriminantEnvelope("type", "value")
 
       circle.in[Json].show
 ##
@@ -376,7 +376,7 @@ object from named arguments, each of them a `Json`:
 ```scala fuel
 run
 ##
-Out.println(Json.make(a = 1.in[Json], b = t"two".in[Json], c = true.in[Json]).show)
+Out.println(Json.make(a = 1.in[Json], b = "two".in[Json], c = true.in[Json]).show)
 ```
 
 The `j"…"` [interpolator] writes JSON literally, and its syntax is checked at [compiletime]. A
@@ -386,7 +386,7 @@ into an array, and one in a field's place merges a map of fields into an object:
 ```scala
 val x = 42
 val xs = List(2, 3, 4)
-val rest: Map[Text, Json] = Map(t"b" -> 2.in[Json], t"c" -> 3.in[Json])
+val rest: Map[Text, Json] = Map("b" -> 2.in[Json], "c" -> 3.in[Json])
 ```
 
 ```scala fuel
@@ -414,7 +414,7 @@ substitution to the piece found in its place. A document of another shape falls 
 next case:
 
 ```scala
-val answer = t"""{"a": 42}""".read[Json] match
+val answer = """{"a": 42}""".read[Json] match
   case j"""{"a": $a}""" => a.as[Int]
   case _                => -1
 ```
@@ -422,7 +422,7 @@ val answer = t"""{"a": 42}""".read[Json] match
 An array pattern matches by length, and a trailing `*` captures the remaining elements:
 
 ```scala
-val split = t"""[1, 2, 3, 4]""".read[Json] match
+val split = """[1, 2, 3, 4]""".read[Json] match
   case j"""[$head, $tail*]""" => (head.as[Int], tail.as[List[Int]])
   case _                      => (0, Nil)
 ```
@@ -454,34 +454,34 @@ Applying a `Json` value to a key reaches a field, and applying it to an index re
 element. The steps chain:
 
 ```scala
-val data = t"""{"a": {"b": {"c": 42}}}""".read[Json]
+val data = """{"a": {"b": {"c": 42}}}""".read[Json]
 ```
 
 ```scala fuel
 run
 ##
-Out.println(data(t"a")(t"b")(t"c").as[Int].show)
-Out.println(t"[10, 20, 30]".read[Json](1).as[Int].show)
+Out.println(data("a")("b")("c").as[Int].show)
+Out.println("[10, 20, 30]".read[Json](1).as[Int].show)
 ```
 
 Reaching for a field that is not there is not itself an error. It gives an absent `Json`, which
 decodes to `Unset` when an optional type is asked for, and raises only when a value is required:
 
 ```scala
-val person = t"""{"name": "Hamlet"}""".read[Json]
+val person = """{"name": "Hamlet"}""".read[Json]
 ```
 
 ```scala fuel
 run
 ##
-Out.println(person(t"missing").as[Optional[Int]].inspect)
+Out.println(person("missing").as[Optional[Int]].inspect)
 ```
 
 ```scala fuel
 run
 errors show
 ##
-person(t"missing").as[Int]
+person("missing").as[Int]
 ```
 
 #### Fields as members
@@ -522,7 +522,7 @@ row  `dynamically`  every format with dynamic access
 ```
 
 ```scala
-val config = t"""{"server": {"port": 8080}}""".read[Json]
+val config = """{"server": {"port": 8080}}""".read[Json]
 
 val port = dynamically[Json]:
   config.server.port.as[Int]
@@ -538,7 +538,7 @@ since a `Json` value is immutable. Assigning a value adds or replaces a field, a
 `Unset` removes one:
 
 ```scala
-val base = t"""{"x": 1}""".read[Json]
+val base = """{"x": 1}""".read[Json]
 ```
 
 ```scala fuel
@@ -557,7 +557,7 @@ case class Scene(place: Text)
 case class Act(name: Text, number: Int, scenes: List[Scene])
 case class Play(title: Text, opening: Act)
 
-val play = Play(t"Macbeth", Act(t"Act I", 1, List(Scene(t"A heath")))).in[Json]
+val play = Play("Macbeth", Act("Act I", 1, List(Scene("A heath")))).in[Json]
 
 val renumbered = play.lens(_.opening.number = 2)
 ```
@@ -605,7 +605,7 @@ blocks are UTF-8 bytes, encoded straight from the serializer, which suits writin
 ```scala fuel
 typecheck
 ##
-val json = Person(t"Hamlet", 30).in[Json]
+val json = Person("Hamlet", 30).in[Json]
 
 Json.emit[Data](json, chunk => socket.write(chunk))
 ```
@@ -654,8 +654,8 @@ can be inspected:
 ```scala fuel
 run
 ##
-Out.println(capture[Json.Error](t""""abc"""".read[Json].as[Int]).reason.inspect)
-Out.println(capture[Json.Error](t"""{}""".read[Json].as[Person]).reason.inspect)
+Out.println(capture[Json.Error](""""abc"""".read[Json].as[Int]).reason.inspect)
+Out.println(capture[Json.Error]("""{}""".read[Json].as[Person]).reason.inspect)
 ```
 
 Throwing at the first error is one [strategy] among several. A method that should not throw
@@ -683,12 +683,12 @@ case class Issues(items: List[(Text, Json.Error)] = Nil)(using Diagnostics)
 extends Error(m"${items.size} problems"):
   def +(pointer: Text, error: Json.Error): Issues = Issues(items :+ (pointer, error))
 
-val damaged = t"""{"person": {"name": 1}, "address": {"street": 2}}""".read[Json]
+val damaged = """{"person": {"name": 1}, "address": {"street": 2}}""".read[Json]
 
 val problems =
   Validate[Issues, [r] =>> r raises Json.Error, Json.Focus]
     ( Issues(),
-      { case error: Json.Error => accrual + (prior.let(_.pointer.encode).or(t"#"), error) } )
+      { case error: Json.Error => accrual + (prior.let(_.pointer.encode).or("#"), error) } )
   . protect(damaged.as[Contact])
   . items
 ```
@@ -713,8 +713,8 @@ matter, and a whole number equals the same value written with a decimal point:
 ```scala fuel
 run
 ##
-Out.println((t"""{"x": 1, "y": 2}""".read[Json] == t"""{"y": 2, "x": 1}""".read[Json]).inspect)
-Out.println((t"5".read[Json] == t"5.0".read[Json]).inspect)
+Out.println(("""{"x": 1, "y": 2}""".read[Json] == """{"y": 2, "x": 1}""".read[Json]).inspect)
+Out.println(("5".read[Json] == "5.0".read[Json]).inspect)
 ```
 
 `Json.unseal` exposes the underlying tree where it is needed directly. The tree has a predicate
@@ -723,8 +723,8 @@ for each kind of value, and a `primitive` which names the kind:
 ```scala fuel
 run
 ##
-Out.println(Json.unseal(t"42".read[Json]).isLong.inspect)
-Out.println(Json.unseal(t""""x"""".read[Json]).primitive.inspect)
+Out.println(Json.unseal("42".read[Json]).isLong.inspect)
+Out.println(Json.unseal(""""x"""".read[Json]).primitive.inspect)
 ```
 
 The predicates are finer than the primitives. Code which cares how a number is represented can
@@ -838,7 +838,7 @@ independent documents, one on each line. It needs no type of its own. `delineate
 ```scala
 import lineSeparation.adaptiveLinefeedLineSeparation
 
-val numbers = t"1\n2\n3".source[Text].delineate.records.map(_.read[Json].as[Int]).to[List]
+val numbers = "1\n2\n3".source[Text].delineate.records.map(_.read[Json].as[Int]).to[List]
 ```
 
 ```scala fuel
@@ -860,7 +860,7 @@ be built a segment at a time:
 run
 ##
 Out.println(jp"#/verona/capulet".encode)
-Out.println(JsonPointer()(t"a")(t"b").encode)
+Out.println(JsonPointer()("a")("b").encode)
 ```
 
 Within a segment, the special characters `~` and `/` are escaped as `~0` and `~1`. A malformed
@@ -883,13 +883,13 @@ and column of the value a pointer names:
 ```scala
 import parsing.trackPositions
 
-val tracked = t"{\n  \"a\": 42\n}".read[Json]
+val tracked = "{\n  \"a\": 42\n}".read[Json]
 ```
 
 ```scala fuel
 run
 ##
-Out.println(tracked.locate(JsonPointer()(t"a")).let(_.line).inspect)
+Out.println(tracked.locate(JsonPointer()("a")).let(_.line).inspect)
 ```
 
 A position covers the whole of the value it names. A negative number's extent includes its
@@ -927,7 +927,7 @@ document, now carrying that type:
 ```scala
 case class Player(name: Text, age: Int, email: Text)
 
-val viola = t"""{"name": "Viola", "age": 20, "email": "viola@example.com"}""".read[Json]
+val viola = """{"name": "Viola", "age": 20, "email": "viola@example.com"}""".read[Json]
 val player = viola.verify[Player]
 ```
 
@@ -937,7 +937,7 @@ A document which does not conform raises a `Json.Error`:
 run
 errors show
 ##
-t"""{"name": "Feste"}""".read[Json].verify[Player]
+"""{"name": "Feste"}""".read[Json].verify[Player]
 ```
 
 The verified document carries the schema's structure in its type, so its fields are reached as
@@ -981,10 +981,10 @@ case class Venue(city: Text)
 case class Premiere(title: Text, venue: Venue)
 case class Court(members: List[Person])
 
-val premiere = t"""{"title": "Hamlet", "venue": {"city": "London"}}""".read[Json]
+val premiere = """{"title": "Hamlet", "venue": {"city": "London"}}""".read[Json]
 
 val court =
-  t"""{"members": [{"name": "Hamlet", "age": 30}, {"name": "Horatio", "age": 32}]}""".read[Json]
+  """{"members": [{"name": "Hamlet", "age": 30}, {"name": "Horatio", "age": 32}]}""".read[Json]
 ```
 
 ```scala fuel
@@ -1023,7 +1023,7 @@ locally:
     specifically:
       case root.opponent.name() => shout
 
-  Out.println(Duel(Fencer(t"hamlet", 30), Fencer(t"laertes", 25)).in[Json].show)
+  Out.println(Duel(Fencer("hamlet", 30), Fencer("laertes", 25)).in[Json].show)
 ```
 
 A path which ends at a collection takes an encoder for the collection. Deriving that encoder
@@ -1070,12 +1070,12 @@ tree. Both routes write the same text:
 ```scala fuel
 alternative Tree
   code
-      Person(t"Hamlet", 30).in[Text over Json]
+      Person("Hamlet", 30).in[Text over Json]
 alternative Direct
   code
       val direct =
         given Person is Json.Printable = Json.Direct.derived[Person].printable
-        Person(t"Hamlet", 30).in[Text over Json]
+        Person("Hamlet", 30).in[Text over Json]
 ##
 ```
 
@@ -1113,7 +1113,7 @@ schema does not describe is a compiletime error:
 ```scala fuel
 typecheck
 ##
-object Catalogue extends Json.Provider(t"""{
+object Catalogue extends Json.Provider("""{
   "type": "object",
   "required": ["name", "children"],
   "properties": {
@@ -1130,7 +1130,7 @@ object Catalogue extends Json.Provider(t"""{
   }
 }""".read[Json])
 
-val input = t"""{"name": "Bicycle", "children": [{"weight": 9.5}]}""".read[Json]
+val input = """{"name": "Bicycle", "children": [{"weight": 9.5}]}""".read[Json]
 
 val record = Catalogue.record(input)
 val name: Text = record.name
@@ -1242,7 +1242,7 @@ import decodables.durationJsonDecodable
 run
 ##
 Out.println(Instant(1700000000000L).in[Json].show)
-Out.println(t"5000".read[Json].as[Duration].value.inspect)
+Out.println("5000".read[Json].as[Duration].value.inspect)
 ```
 
 `encodables` and `decodables` each have an instance for both types, and `parsables` has the
@@ -1264,7 +1264,7 @@ import logging.silentLogging
 import postables.jsonPostable
 
 val reply: Json =
-  url"https://example.com/people".submit(Http.Post)(Person(t"Hamlet", 30).in[Json]).receive[Text].read[Json]
+  url"https://example.com/people".submit(Http.Post)(Person("Hamlet", 30).in[Json]).receive[Text].read[Json]
 ```
 
 With `servables.jsonServable` imported, an [HTTP server](http-server.md#responses) answers a

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 090fcb3e943d6f5b01aeb295d1736605
++       val schema = "name player\n\ndocument\n  field name String\n  field patron String optional\n"
+
+@ 0 1 0 1ce39c776b3babd71ffc6c6af9503acd
++       val record = Players.record("name Viola\n".read[Tel])

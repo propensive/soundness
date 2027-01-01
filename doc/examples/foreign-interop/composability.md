@@ -9,16 +9,16 @@ compile
 frame
   label A Kotlin regular expression
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
+      val number = make[kotlin.text.Regex]("[0-9]+")
 frame
   label A replacement computed by Scala
   highlight Facade..MatchResult  the lambda's parameter is Kotlin's own type
   highlight scene.value  a Kotlin property, read as Text
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
+      val number = make[kotlin.text.Regex]("[0-9]+")
 
       val cue: Text = number.replace
-        ( t"Act 3, Scene 1",
+        ( "Act 3, Scene 1",
           (scene: Facade over kotlin.text.MatchResult) => t"<${scene.value}>" )
 ##
 ```

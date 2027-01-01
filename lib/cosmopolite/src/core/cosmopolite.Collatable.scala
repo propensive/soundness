@@ -32,7 +32,6 @@
                                                                                                   */
 package cosmopolite
 
-import anticipation.*
 import gossamer.*
 import hieroglyph.*
 import prepositional.*
@@ -53,30 +52,30 @@ object Collatable:
   private[cosmopolite] lazy val polish: Collation = Collation:
     CollationTable.root.tailor:
       List
-        ( CollationRule(t"a", t"ą", CollationLevel.Primary),
-          CollationRule(t"ą", t"Ą", CollationLevel.Tertiary),
-          CollationRule(t"c", t"ć", CollationLevel.Primary),
-          CollationRule(t"ć", t"Ć", CollationLevel.Tertiary),
-          CollationRule(t"e", t"ę", CollationLevel.Primary),
-          CollationRule(t"ę", t"Ę", CollationLevel.Tertiary),
-          CollationRule(t"l", t"ł", CollationLevel.Primary),
-          CollationRule(t"ł", t"Ł", CollationLevel.Tertiary),
-          CollationRule(t"n", t"ń", CollationLevel.Primary),
-          CollationRule(t"ń", t"Ń", CollationLevel.Tertiary),
-          CollationRule(t"o", t"ó", CollationLevel.Primary),
-          CollationRule(t"ó", t"Ó", CollationLevel.Tertiary),
-          CollationRule(t"s", t"ś", CollationLevel.Primary),
-          CollationRule(t"ś", t"Ś", CollationLevel.Tertiary),
-          CollationRule(t"z", t"ź", CollationLevel.Primary),
-          CollationRule(t"ź", t"Ź", CollationLevel.Tertiary),
-          CollationRule(t"ź", t"ż", CollationLevel.Primary),
-          CollationRule(t"ż", t"Ż", CollationLevel.Tertiary) )
+        ( CollationRule("a", "ą", CollationLevel.Primary),
+          CollationRule("ą", "Ą", CollationLevel.Tertiary),
+          CollationRule("c", "ć", CollationLevel.Primary),
+          CollationRule("ć", "Ć", CollationLevel.Tertiary),
+          CollationRule("e", "ę", CollationLevel.Primary),
+          CollationRule("ę", "Ę", CollationLevel.Tertiary),
+          CollationRule("l", "ł", CollationLevel.Primary),
+          CollationRule("ł", "Ł", CollationLevel.Tertiary),
+          CollationRule("n", "ń", CollationLevel.Primary),
+          CollationRule("ń", "Ń", CollationLevel.Tertiary),
+          CollationRule("o", "ó", CollationLevel.Primary),
+          CollationRule("ó", "Ó", CollationLevel.Tertiary),
+          CollationRule("s", "ś", CollationLevel.Primary),
+          CollationRule("ś", "Ś", CollationLevel.Tertiary),
+          CollationRule("z", "ź", CollationLevel.Primary),
+          CollationRule("ź", "Ź", CollationLevel.Tertiary),
+          CollationRule("ź", "ż", CollationLevel.Primary),
+          CollationRule("ż", "Ż", CollationLevel.Tertiary) )
 
   private[cosmopolite] lazy val spanish: Collation = Collation:
     CollationTable.root.tailor:
       List
-        ( CollationRule(t"n", t"ñ", CollationLevel.Primary),
-          CollationRule(t"ñ", t"Ñ", CollationLevel.Tertiary) )
+        ( CollationRule("n", "ñ", CollationLevel.Primary),
+          CollationRule("ñ", "Ñ", CollationLevel.Tertiary) )
 
 // The sort order of a language (its subject is the type which stands for the language): a
 // language is made with it, and a `Locale` in scope confers its language's collation through

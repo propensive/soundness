@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 5 1 0 0aff069659359a7513501670783c5d57
++       val sonnet = Zip.Entry(% / "sonnets" / "18.txt", "Shall I compare thee".in[Data])
+
+@ 5 1 0 1f2a2870d045c896154ea5997666ed33
++       val sonnet = Zip.Entry(% / "sonnets" / "18.txt", "Shall I compare thee".in[Data])
+
+@ 5 1 0 1654a570c477f7591c34259b941c635f
++       val sonnet = Zip.Entry(% / "sonnets" / "18.txt", "Shall I compare thee".in[Data])

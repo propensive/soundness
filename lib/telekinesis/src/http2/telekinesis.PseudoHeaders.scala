@@ -59,10 +59,10 @@ object PseudoHeaders:
   def request(request: Http.Request^, scheme: Text, authority: Text): List[Hpack.Entry] =
     val pseudo =
       List
-        ( Hpack.Entry(t":method", request.method.show),
-          Hpack.Entry(t":scheme", scheme),
-          Hpack.Entry(t":authority", authority),
-          Hpack.Entry(t":path", request.target) )
+        ( Hpack.Entry(":method", request.method.show),
+          Hpack.Entry(":scheme", scheme),
+          Hpack.Entry(":authority", authority),
+          Hpack.Entry(":path", request.target) )
 
     val regular = request.textHeaders.map: header => Hpack.Entry(header.key.lower, header.value)
 
@@ -77,13 +77,13 @@ object PseudoHeaders:
 
     val headers: List[Http.Header] = List.build[Http.Header]: headers =>
       headerBlock.each: entry =>
-        if entry.name == t":status" then statusText = entry.value
-        else if !entry.name.starts(t":") then headers.add(Http.Header(entry.name, entry.value))
+        if entry.name == ":status" then statusText = entry.value
+        else if !entry.name.starts(":") then headers.add(Http.Header(entry.name, entry.value))
 
-    val code: Int = statusText.let { text => safely(Integer.parseInt(text.s)).or(0) }.or(0)
+    val code: Int = statusText.let { text => safely(Integer.parseInt(text)).or(0) }.or(0)
 
     val status: Http.Status =
-      Http.Status.unapply(code).optional.lest(Http2.Error(Reason.Protocol(t"missing :status")))
+      Http.Status.unapply(code).optional.lest(Http2.Error(Reason.Protocol("missing :status")))
 
     status(headers, Http.Body.Flowing(body))
 
@@ -104,21 +104,21 @@ object PseudoHeaders:
 
     val headers: List[Http.Header] = List.build[Http.Header]: headers =>
       headerBlock.each: entry =>
-        if entry.name == t":method" then methodText = entry.value
-        else if entry.name == t":path" then pathText = entry.value
-        else if entry.name == t":authority" then authorityText = entry.value
-        else if !entry.name.starts(t":") then headers.add(Http.Header(entry.name, entry.value))
+        if entry.name == ":method" then methodText = entry.value
+        else if entry.name == ":path" then pathText = entry.value
+        else if entry.name == ":authority" then authorityText = entry.value
+        else if !entry.name.starts(":") then headers.add(Http.Header(entry.name, entry.value))
 
     val authority: Text =
-      authorityText.lest(Http2.Error(Reason.Protocol(t"missing :authority")))
+      authorityText.lest(Http2.Error(Reason.Protocol("missing :authority")))
 
     val host: Host =
       safely(authority.as[Host]).or:
-        safely(authority.cut(t":").head.as[Host]).or:
-          abort(Http2.Error(Reason.Protocol(t"bad :authority")))
+        safely(authority.cut(":").head.as[Host]).or:
+          abort(Http2.Error(Reason.Protocol("bad :authority")))
 
-    val target: Text = pathText.lest(Http2.Error(Reason.Protocol(t"missing :path")))
-    val method: Http.Method = methodText.lest(Http2.Error(Reason.Protocol(t"missing :method"))).as
+    val target: Text = pathText.lest(Http2.Error(Reason.Protocol("missing :path")))
+    val method: Http.Method = methodText.lest(Http2.Error(Reason.Protocol("missing :method"))).as
 
     Http.Request(method, 2.0, host, target, headers, body)
 
@@ -127,9 +127,9 @@ object PseudoHeaders:
   // (RFC 7540 §8.1.2.2). The inverse of `response`, used by the server role.
   def entries(response: Http.Response^): List[Hpack.Entry] =
     val forbidden: List[Text] =
-      List(t"connection", t"keep-alive", t"transfer-encoding", t"upgrade", t"proxy-connection")
+      List("connection", "keep-alive", "transfer-encoding", "upgrade", "proxy-connection")
 
     val regular = response.textHeaders.map: header => Hpack.Entry(header.key.lower, header.value)
     . filter: entry => !forbidden.has(entry.name)
 
-    Hpack.Entry(t":status", response.status.code.show) :: regular
+    Hpack.Entry(":status", response.status.code.show) :: regular

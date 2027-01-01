@@ -62,7 +62,7 @@ object Timezone:
   // under Scala.js — all that is known of it is how far its clocks are from UT now, and the
   // zone is that offset, fixed, under the platform's name.
   def system()(using database: Tzdb.Database): Timezone =
-    val name: Text = TzdbResources.system().or(t"UTC")
+    val name: Text = TzdbResources.system().or("UTC")
 
     database.zone(name).lay(fixed(name, TzdbResources.offset()))(apply(_))
 
@@ -75,18 +75,18 @@ object Timezone:
   // `hhmm`, `hh:mm:ss` or `hhmmss`, of no more than eighteen hours.
   private[aviation] def offset(name: String): Optional[Int] =
     val start: Int =
-      if name.startsWith("UTC") || name.startsWith("GMT") then 3
-      else if name.startsWith("UT") then 2
+      if Primitive.startsWith(name, "UTC") || Primitive.startsWith(name, "GMT") then 3
+      else if Primitive.startsWith(name, "UT") then 2
       else 0
 
     def digit(index: Int): Int =
-      val value: Int = name.codePointAt(index) - '0'
+      val value: Int = Primitive.codePointAt(name, index) - '0'
       if value < 0 || value > 9 then -1 else value
 
     // The figures after the sign, with any colons between pairs of them left out.
     def figures(index: Int, count: Int, total: Int): Optional[(Int, Int)] =
       if index >= name.length then (count, total)
-      else if name.codePointAt(index) == ':' then
+      else if Primitive.codePointAt(name, index) == ':' then
         if count%2 == 0 && count > 0 && index + 1 < name.length
         then figures(index + 1, count, total)
         else Unset
@@ -97,7 +97,7 @@ object Timezone:
     if name == "Z" then 0
     else if start >= name.length then Unset
     else
-      val sign: Int = name.codePointAt(start)
+      val sign: Int = Primitive.codePointAt(name, start)
 
       if sign != '+' && sign != '-' then Unset else figures(start + 1, 0, 0).let: (count, total) =>
         val hours: Int = if count <= 2 then total else if count == 4 then total/100 else total/10000
@@ -113,7 +113,7 @@ object Timezone:
   // For the `ts"…"` macros, which have checked at expansion that the name is that of an
   // offset: the gate asserts that, and the generated code checks nothing again.
   def unsafeFrom(name: Text)(using erased unsafe: Unsafe): Timezone =
-    fixed(name, offset(name.s).or(0))
+    fixed(name, offset(name).or(0))
 
   // For the `tz"…"` macro, which has found the zone in the database at expansion, and passes
   // the code which constructs it: what it makes needs no database where it runs, and reads
@@ -135,7 +135,7 @@ object Timezone:
   given decodable: (tactic: Tactic[Timezone.Error], database: Tzdb.Database)
   =>  Timezone is Decodable in Text = name =>
 
-    offset(name.s).let(fixed(name, _)).or:
+    offset(name).let(fixed(name, _)).or:
       database.zone(name).let(apply(_)).or(abort(Timezone.Error(name)))
 
   given interpolable: Timezone is Interpolable:
@@ -155,4 +155,4 @@ final class Timezone private(val name: Text, specification: () => Tzdb.Zone):
   lazy val zone: Tzdb.Zone = specification()
 
   // The platform's own zone of this name, where the platform is one which has `java.time`.
-  def stdlib: jt.ZoneId = jt.ZoneId.of(name.s).nn
+  def stdlib: jt.ZoneId = jt.ZoneId.of(name).nn

@@ -1,0 +1,37 @@
+jiku 2 release
+
+@ 0 1 0 1e404fe2bff6e6610c0b85f4b2228256
++     "123456789".digest[Crc32].serialize[Hex]   // "cbf43926"
+
+@ 0 2 0 023e019b3f238a9f0611715e8479574a
++     crc.append("1234".in[Data])
++     crc.append("56789".in[Data])
+
+@ 0 1 0 0ae38e960889630b076b85581dec183b
++             "123456789".digest[Crc32].serialize[Hex]     // "cbf43926"
+
+@ 0 1 0 000d1240738cdbce0b563161f3a18a3a
++             "123456789".digest[Adler32].serialize[Hex]   // "091e01de"
+
+@ 0 1 0 0c1cb6fc07e9e90b1e4935aab37ceaeb
++             "123456789".digest[Crc64].serialize[Hex]     // "995dc9bbdf1939fa"
+
+@ 0 2 0 1c4570e37444995f1898c3c73f392587
++       digestion.append("1234".in[Data])
++       digestion.append("56789".in[Data])
+
+@ 0 1 0 09730c1324e280861b3abc366113ccb8
++       Crc32.checksum("1234".in[Data], "56789".in[Data])   // 0xcbf43926, as an Int
+
+@ 1 1 0 1eb818675efbec2511628e369b557482
++       crc.append("123456789".in[Data])
+
+@ 0 2 0 0ce24b3b357d4ce31cdc39667bb4a654
++         crc.append("1234".in[Data])
++         crc.append("56789".in[Data])
+
+@ 1 1 0 1deb6f14c17dfdc7049313dc3c1b5fc2
++       crc.append("123456789".in[Data])
+
+@ 0 1 0 026e5e79dff0956f16ec2c8dc1ef3659
++       adler.append("123456789".in[Data])

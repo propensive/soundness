@@ -1,0 +1,5 @@
+jiku 2 language
+
+! val person: Text = Person(t"Hamlet", 30).render
+@ 0 1 0 11e0287f604d83f00e525c814a9edf4d
++ val person: Text = Person(t"Hamlet", 30).render

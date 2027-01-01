@@ -11,7 +11,7 @@ frame
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val line = t"Double, double toil and trouble; "
+      val line = "Double, double toil and trouble; "
       val spell = (line + line + line + line).in[Data]
       val gzip = spell.compress[Gzip]
 frame
@@ -20,7 +20,7 @@ frame
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val line = t"Double, double toil and trouble; "
+      val line = "Double, double toil and trouble; "
       val spell = (line + line + line + line).in[Data]
       val gzip = spell.compress[Gzip]
       val deflate = spell.compress[Deflate]
@@ -31,7 +31,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val line = t"Double, double toil and trouble; "
+      val line = "Double, double toil and trouble; "
       val spell = (line + line + line + line).in[Data]
       val gzip = spell.compress[Gzip]
       val deflate = spell.compress[Deflate]

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 11a8e437f373e6d01f1599c36f3ae4c1
++       val fairies = Ul(List("Peaseblossom", "Cobweb", "Moth"))
+
+@ 0 1 0 0f7db6ac3ab8502503afed7a14fe0cc6
++       val fairies = Div(List("Peaseblossom", "Cobweb", "Moth"))

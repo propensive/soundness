@@ -67,18 +67,18 @@ object Notary:
 
   class Proof
     ( val id: Int, val member: Int, val name: Text, val wildcard: Boolean, val token: Text ):
-    val state: juca.AtomicReference[Text] = juca.AtomicReference(t"pending")
+    val state: juca.AtomicReference[Text] = juca.AtomicReference("pending")
     val waits: juca.AtomicInteger = juca.AtomicInteger(0)
-    val failure: juca.AtomicReference[Text] = juca.AtomicReference(t"")
+    val failure: juca.AtomicReference[Text] = juca.AtomicReference("")
     def status: Text = state.get().nn
     def polls: Int = waits.get()
-    def fault: Optional[Text] = if failure.get().nn == t"" then Unset else failure.get().nn
+    def fault: Optional[Text] = if failure.get().nn == "" then Unset else failure.get().nn
 
   class Ask(val id: Int, val member: Int, val names: List[Text], val proofs: List[Int]):
-    val state: juca.AtomicReference[Text] = juca.AtomicReference(t"pending")
+    val state: juca.AtomicReference[Text] = juca.AtomicReference("pending")
     val waits: juca.AtomicInteger = juca.AtomicInteger(0)
     val issue: juca.AtomicInteger = juca.AtomicInteger(-1)
-    val profile: juca.AtomicReference[Text] = juca.AtomicReference(t"")
+    val profile: juca.AtomicReference[Text] = juca.AtomicReference("")
     def status: Text = state.get().nn
     def polls: Int = waits.get()
     def certificate: Optional[Int] = if issue.get() < 0 then Unset else issue.get()
@@ -134,7 +134,7 @@ class Notary()(using Clock):
   val asks: juc.ConcurrentHashMap[Int, Ask] = juc.ConcurrentHashMap()
   val certificates: juc.ConcurrentHashMap[Int, Text] = juc.ConcurrentHashMap()
 
-  val rootName: Distinguished = Distinguished(commonName = t"Globe Test Authority")
+  val rootName: Distinguished = Distinguished(commonName = "Globe Test Authority")
   val rootKey = PrivateKey.generate[Ecdsa[256]]()
 
   val root: Certificate =
@@ -161,16 +161,16 @@ class Notary()(using Clock):
   private def next(): Int = counter.incrementAndGet()
 
   private def nonce(): Text =
-    val value = t"nonce-${next()}-${Universal.toString(java.util.UUID.randomUUID()).tt}"
+    val value = t"nonce-${next()}-${Universal.toString(java.util.UUID.randomUUID())}"
     nonces.put(value, value)
     value
 
   private def reply
-    ( status: Http.Status, body: Text, extra: List[Http.Header] = Nil, kind: Text = t"application/json" )
+    ( status: Http.Status, body: Text, extra: List[Http.Header] = Nil, kind: Text = "application/json" )
   :   Answer =
 
     val headers =
-      Http.Header(t"replay-nonce", nonce()) :: Http.Header(t"content-type", kind) :: extra
+      Http.Header("replay-nonce", nonce()) :: Http.Header("content-type", kind) :: extra
 
     Answer(status, headers, body)
 
@@ -179,15 +179,15 @@ class Notary()(using Clock):
   :   Answer =
 
     val document = Wire.Problem(t"urn:ietf:params:acme:error:$kind", detail).in[Json].show
-    val extra = retry.lay(Nil) { seconds => List(Http.Header(t"retry-after", seconds.show)) }
-    reply(status, document, extra, t"application/problem+json")
+    val extra = retry.lay(Nil) { seconds => List(Http.Header("retry-after", seconds.show)) }
+    reply(status, document, extra, "application/problem+json")
 
   private def waiting: List[Http.Header] =
-    if retryAfter.get() < 0 then Nil else List(Http.Header(t"retry-after", retryAfter.get().show))
+    if retryAfter.get() < 0 then Nil else List(Http.Header("retry-after", retryAfter.get().show))
 
   def route(method: Http.Method, path: Text, body: Text): Answer =
     try
-      if path == t"/directory" then
+      if path == "/directory" then
         fetches.incrementAndGet()
 
         val meta =
@@ -202,71 +202,71 @@ class Notary()(using Clock):
 
         Answer
           ( Http.Ok,
-            List(Http.Header(t"content-type", t"application/json")),
+            List(Http.Header("content-type", "application/json")),
             garbled.getOrDefault(path, directory.in[Json].show).nn )
 
-      else if path.starts(t"/renewal/") then
+      else if path.starts("/renewal/") then
         enquiries.add(path.skip(9))
-        val start = Universal.toString(java.time.Instant.ofEpochMilli(windowStart.get())).tt
-        val finish = Universal.toString(java.time.Instant.ofEpochMilli(windowFinish.get())).tt
+        val start = Universal.toString(java.time.Instant.ofEpochMilli(windowStart.get()))
+        val finish = Universal.toString(java.time.Instant.ofEpochMilli(windowFinish.get()))
         val window = Wire.Renewal(Wire.Span(start, finish)).in[Json].show
 
         Answer
           ( Http.Ok,
-            List(Http.Header(t"content-type", t"application/json")),
-            garbled.getOrDefault(t"/renewal", window).nn )
+            List(Http.Header("content-type", "application/json")),
+            garbled.getOrDefault("/renewal", window).nn )
 
-      else if path == t"/nonce" then
+      else if path == "/nonce" then
         issued.incrementAndGet()
-        reply(Http.Ok, t"")
-      else if method != Http.Post then problem(Http.MethodNotAllowed, t"malformed", t"not a POST")
+        reply(Http.Ok, "")
+      else if method != Http.Post then problem(Http.MethodNotAllowed, "malformed", "not a POST")
       else mutex(post(path, body))
     catch case error: Throwable =>
-      problem(Http.InternalServerError, t"serverInternal", Universal.toString(error).tt)
+      problem(Http.InternalServerError, "serverInternal", Universal.toString(error))
 
   // The public key a JWK holds verifies the signature, whichever of the three kinds it is.
   private def verified(jws: Jws, jwk: Jwk): Optional[Data] = jwk.keyType match
-    case t"EC"  => safely(jws.verify(jwk.publicKey[Ecdsa[256]]))
-    case t"OKP" => safely(jws.verify(jwk.publicKey[Ed25519]))
-    case t"RSA" => safely(jws.verify(jwk.publicKey[Rsa[2048]]))
+    case "EC"  => safely(jws.verify(jwk.publicKey[Ecdsa[256]]))
+    case "OKP" => safely(jws.verify(jwk.publicKey[Ed25519]))
+    case "RSA" => safely(jws.verify(jwk.publicKey[Rsa[2048]]))
     case _      => Unset
 
   private def decode(text: Text): Data =
     import alphabets.base64Url
     text.deserialize[Base64]
 
-  private def id(path: Text, prefix: Text): Int = path.skip(prefix.length).s.takeWhile(_.isDigit).toInt
+  private def id(path: Text, prefix: Text): Int = Integer.parseInt(path.stdlib.drop(prefix.length).stdlib.takeWhile(_.isDigit))
 
   private def post(path: Text, body: Text): Answer =
     val jws = Jws.read(body.read[Json]).head.or(throw IllegalStateException("no JWS"))
     val header = jws.header
     val live = header.nonce.lay(false) { nonce => nonces.remove(nonce) != null }
-    val payload = safely(decode(jws.content).utf8).or(t"")
+    val payload = safely(decode(jws.content).utf8).or("")
     calls.add(Call(path, header, payload, java.lang.System.currentTimeMillis))
     if !live then reused.incrementAndGet()
 
     val fault = Optional(faults.peek()).let { fault => if path.starts(fault.path) then fault else Unset }
 
     if !live || refusals.getAndUpdate { count => if count > 0 then count - 1 else 0 } > 0
-    then problem(Http.BadRequest, t"badNonce", t"the nonce was not one of this authority's")
+    then problem(Http.BadRequest, "badNonce", "the nonce was not one of this authority's")
     else if header.url != t"$base$path"
-    then problem(Http.BadRequest, t"unauthorized", t"the request was signed for another URL")
+    then problem(Http.BadRequest, "unauthorized", "the request was signed for another URL")
     else if fault.present then
       val found = faults.poll().nn
       problem(found.status, found.kind, found.detail, found.retry)
     else if header.key.present == header.keyId.present
-    then problem(Http.BadRequest, t"malformed", t"exactly one of jwk and kid is required")
-    else if path == t"/new-account" then
-      header.key.lay(problem(Http.BadRequest, t"malformed", t"a new account needs its jwk")): jwk =>
-        verified(jws, jwk).lay(problem(Http.BadRequest, t"unauthorized", t"bad signature")): data =>
+    then problem(Http.BadRequest, "malformed", "exactly one of jwk and kid is required")
+    else if path == "/new-account" then
+      header.key.lay(problem(Http.BadRequest, "malformed", "a new account needs its jwk")): jwk =>
+        verified(jws, jwk).lay(problem(Http.BadRequest, "unauthorized", "bad signature")): data =>
           enrol(jwk, data.utf8)
     else
       val member: Optional[Member] = header.keyId.let: kid =>
         if !kid.starts(t"$base/account/") then Unset
         else Optional(members.get(id(kid, t"$base/account/")))
 
-      member.lay(problem(Http.BadRequest, t"accountDoesNotExist", t"no such account")): member =>
-        verified(jws, member.jwk).lay(problem(Http.BadRequest, t"unauthorized", t"bad signature")):
+      member.lay(problem(Http.BadRequest, "accountDoesNotExist", "no such account")): member =>
+        verified(jws, member.jwk).lay(problem(Http.BadRequest, "unauthorized", "bad signature")):
           data => serve(member, path, data.utf8)
 
   private def enrol(jwk: Jwk, payload: Text): Answer =
@@ -280,19 +280,19 @@ class Notary()(using Clock):
 
     existing.lay
       ( if request.onlyReturnExisting.or(false)
-        then problem(Http.BadRequest, t"accountDoesNotExist", t"no account has this key")
+        then problem(Http.BadRequest, "accountDoesNotExist", "no account has this key")
         else if terms.get() && !request.termsOfServiceAgreed.or(false)
-        then problem(Http.Forbidden, t"userActionRequired", t"the terms of service must be agreed to")
+        then problem(Http.Forbidden, "userActionRequired", "the terms of service must be agreed to")
         else if binding.get() && !bound(jwk, request.externalAccountBinding)
-        then problem(Http.Forbidden, t"externalAccountRequired", t"an external account is required")
+        then problem(Http.Forbidden, "externalAccountRequired", "an external account is required")
         else
           val member = Member(next(), jwk, thumbprint, request.contact.or(Nil))
           members.put(member.id, member)
-          val location = Http.Header(t"location", t"$base/account/${member.id}")
-          reply(Http.Created, t"""{"status":"valid"}""", List(location)) ):
+          val location = Http.Header("location", t"$base/account/${member.id}")
+          reply(Http.Created, """{"status":"valid"}""", List(location)) ):
       member =>
-        val location = Http.Header(t"location", t"$base/account/${member.id}")
-        reply(Http.Ok, t"""{"status":"valid"}""", List(location))
+        val location = Http.Header("location", t"$base/account/${member.id}")
+        reply(Http.Ok, """{"status":"valid"}""", List(location))
 
   // An external account binding is a JWS over the account's JWK, under a MAC by a key this
   // authority issued, naming that key and the URL of `newAccount`, and carrying no nonce.
@@ -300,7 +300,7 @@ class Notary()(using Clock):
     safely:
       val jws = Jws.read(document).head.or(throw IllegalStateException("no JWS"))
       val header = jws.header
-      val key = Optional(bindings.get(header.keyId.or(t""))).or(throw IllegalStateException("no key"))
+      val key = Optional(bindings.get(header.keyId.or(""))).or(throw IllegalStateException("no key"))
       val inner = jws.verify(key).utf8.read[Json].as[Jwk]
 
       header.url == t"$base/new-account" && header.nonce.absent
@@ -310,7 +310,7 @@ class Notary()(using Clock):
   private def order(ask: Ask): Text =
     Wire.Order
       ( status         = ask.status,
-        identifiers    = ask.names.map(Wire.Identifier(t"dns", _)),
+        identifiers    = ask.names.map(Wire.Identifier("dns", _)),
         authorizations = ask.proofs.map { proof => t"$base/authz/$proof" },
         conclusion     = t"$base/finalize/${ask.id}",
         certificate    = ask.certificate.let { id => t"$base/certificate/$id" } )
@@ -321,15 +321,15 @@ class Notary()(using Clock):
       Wire.Challenge
         ( kind   = kind,
           url    = t"$base/challenge/${proof.id}/$kind",
-          status = if proof.status == t"valid" then t"valid" else if proof.fault.present then t"invalid" else t"pending",
+          status = if proof.status == "valid" then "valid" else if proof.fault.present then "invalid" else "pending",
           token  = proof.token,
-          error  = proof.fault.let(Wire.Problem(t"urn:ietf:params:acme:error:unauthorized", _)) )
+          error  = proof.fault.let(Wire.Problem("urn:ietf:params:acme:error:unauthorized", _)) )
 
-    val kinds = if proof.wildcard then List(t"dns-01") else List(t"http-01", t"dns-01")
+    val kinds = if proof.wildcard then List("dns-01") else List("http-01", "dns-01")
 
     Wire.Authorization
-      ( identifier = Wire.Identifier(t"dns", proof.name),
-        status     = if proof.polls > 0 then t"pending" else proof.status,
+      ( identifier = Wire.Identifier("dns", proof.name),
+        status     = if proof.polls > 0 then "pending" else proof.status,
         challenges = kinds.map(challenge(_)),
         wildcard   = if proof.wildcard then true else Unset )
     . in[Json].show
@@ -343,26 +343,26 @@ class Notary()(using Clock):
       val request =
         t"GET /.well-known/acme-challenge/$token HTTP/1.1\r\nHost: $name\r\nConnection: close\r\n\r\n"
 
-      socket.getOutputStream.nn.write(request.s.getBytes("US-ASCII").nn)
+      socket.getOutputStream.nn.write(Primitive.getBytes(request, "US-ASCII"))
       socket.getOutputStream.nn.flush()
-      String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+      String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
     finally socket.close()
 
   private def validate(member: Member, proof: Proof, kind: Text): Unit =
     val expected = t"${proof.token}.${member.thumbprint}"
 
     val shown: Boolean = kind match
-      case t"http-01" =>
-        val response = safely(fetch(proof.name, proof.token)).or(t"")
-        response.starts(t"HTTP/1.1 200") && response.ends(expected)
+      case "http-01" =>
+        val response = safely(fetch(proof.name, proof.token)).or("")
+        response.starts("HTTP/1.1 200") && response.ends(expected)
 
       case _ =>
         import alphabets.base64Url
         val record = expected.in[Data].digest[Sha2[256]].data.serialize[Base64]
         Optional(records.get(t"_acme-challenge.${proof.name}")) == record
 
-    if shown then proof.state.set(t"valid") else
-      proof.state.set(t"invalid")
+    if shown then proof.state.set("valid") else
+      proof.state.set("invalid")
       proof.failure.set(t"the $kind response for ${proof.name} was not the key authorization")
 
     proof.waits.set(validationPolls.get())
@@ -370,13 +370,13 @@ class Notary()(using Clock):
   private def settle(ask: Ask): Unit =
     val all = ask.proofs.map { id => proofs.get(id).nn }
 
-    if ask.status == t"pending" then
-      if all.exists(_.status == t"invalid") then ask.state.set(t"invalid")
-      else if all.all { proof => proof.status == t"valid" && proof.polls == 0 }
-      then ask.state.set(t"ready")
+    if ask.status == "pending" then
+      if all.exists(_.status == "invalid") then ask.state.set("invalid")
+      else if all.all { proof => proof.status == "valid" && proof.polls == 0 }
+      then ask.state.set("ready")
 
-    if ask.status == t"processing" then
-      if ask.polls > 0 then ask.waits.decrementAndGet() else ask.state.set(t"valid")
+    if ask.status == "processing" then
+      if ask.polls > 0 then ask.waits.decrementAndGet() else ask.state.set("valid")
 
   private def issue(member: Member, ask: Ask, payload: Text): Answer =
     import alphabets.base64Url
@@ -386,18 +386,18 @@ class Notary()(using Clock):
     val matching = wanted.all(asked.has(_)) && asked.all(wanted.has(_))
     val key = request.publicKey.or(Data())
     val held: Optional[Data] = member.jwk.keyType match
-      case t"EC"  => member.jwk.publicKey[Ecdsa[256]].bytes
-      case t"OKP" => member.jwk.publicKey[Ed25519].bytes
-      case t"RSA" => member.jwk.publicKey[Rsa[2048]].bytes
+      case "EC"  => member.jwk.publicKey[Ecdsa[256]].bytes
+      case "OKP" => member.jwk.publicKey[Ed25519].bytes
+      case "RSA" => member.jwk.publicKey[Rsa[2048]].bytes
       case _      => Unset
 
     val same = held.let(Der(_)) == Der(key)
 
-    if ask.status != t"ready" then problem(Http.Forbidden, t"orderNotReady", t"the order is ${ask.status}")
-    else if !request.proven then problem(Http.BadRequest, t"badCSR", t"the request does not prove its key")
+    if ask.status != "ready" then problem(Http.Forbidden, "orderNotReady", t"the order is ${ask.status}")
+    else if !request.proven then problem(Http.BadRequest, "badCSR", "the request does not prove its key")
     else if !matching
-    then problem(Http.BadRequest, t"badCSR", t"the request is not for the order's names")
-    else if same then problem(Http.BadRequest, t"badCSR", t"the request is for the account's key")
+    then problem(Http.BadRequest, "badCSR", "the request is not for the order's names")
+    else if same then problem(Http.BadRequest, "badCSR", "the request is for the account's key")
     else
       val start = clock().long
       val period = Instant(start - 1000L) ~ Instant(start + lifetime.get())
@@ -405,39 +405,39 @@ class Notary()(using Clock):
 
       val leaf =
         Certificate.issued
-          ( Distinguished(commonName = ask.names.head.or(t"")), PublicKey[Ecdsa[256]](key), rootName,
+          ( Distinguished(commonName = ask.names.head.or("")), PublicKey[Ecdsa[256]](key), rootName,
             rootKey, period, BigInt(serial + 100), alternatives = ask.names )
 
       certificates.put(serial, t"${leaf.pem.serialize}\n${root.pem.serialize}\n")
       ask.issue.set(serial)
-      ask.state.set(t"processing")
+      ask.state.set("processing")
       ask.waits.set(issuancePolls.get())
       settle(ask)
       reply(Http.Ok, order(ask), waiting)
 
   private def serve(member: Member, path: Text, payload: Text): Answer =
-    def missing: Answer = problem(Http.NotFound, t"malformed", t"there is nothing at $path")
+    def missing: Answer = problem(Http.NotFound, "malformed", t"there is nothing at $path")
 
     def owned[entity](entity: entity | Null, owner: entity => Int)(action: entity => Answer)
     :   Answer =
 
       Optional(entity).lay(missing): entity =>
         if owner(entity) != member.id
-        then problem(Http.Forbidden, t"unauthorized", t"it belongs to another account")
+        then problem(Http.Forbidden, "unauthorized", "it belongs to another account")
         else action(entity)
 
     if garbled.containsKey(path) then reply(Http.Ok, garbled.get(path).nn)
-    else if path == t"/new-order" then
+    else if path == "/new-order" then
       val request = payload.read[Json].as[Wire.Request]
       val names = request.identifiers.map(_.value)
 
       val refused = names.seek(forbidden.containsKey(_))
 
       if refused.present
-      then problem(Http.BadRequest, t"rejectedIdentifier", forbidden.get(refused.or(t"")).nn)
+      then problem(Http.BadRequest, "rejectedIdentifier", forbidden.get(refused.or("")).nn)
       else
         val made = names.map: name =>
-          val wildcard = name.starts(t"*.")
+          val wildcard = name.starts("*.")
           val plain = if wildcard then name.skip(2) else name
           var known: Optional[Proof] = Unset
 
@@ -445,7 +445,7 @@ class Notary()(using Clock):
             val proof = proof0.nn
 
             if proof.member == member.id && proof.name == plain && proof.wildcard == wildcard
-               && proof.status == t"valid"
+               && proof.status == "valid"
             then known = proof
 
           known.or:
@@ -454,34 +454,34 @@ class Notary()(using Clock):
             proof
 
         val ask = Ask(next(), member.id, names, made.map(_.id))
-        ask.profile.set(request.profile.or(t""))
+        ask.profile.set(request.profile.or(""))
         asks.put(ask.id, ask)
         settle(ask)
-        reply(Http.Created, order(ask), List(Http.Header(t"location", t"$base/order/${ask.id}")))
+        reply(Http.Created, order(ask), List(Http.Header("location", t"$base/order/${ask.id}")))
 
-    else if path.starts(t"/order/") then owned(asks.get(id(path, t"/order/")), _.member): ask =>
-      if payload != t"" then problem(Http.BadRequest, t"malformed", t"a read has an empty payload") else
+    else if path.starts("/order/") then owned(asks.get(id(path, "/order/")), _.member): ask =>
+      if payload != "" then problem(Http.BadRequest, "malformed", "a read has an empty payload") else
         settle(ask)
-        reply(Http.Ok, order(ask), if ask.status == t"valid" then Nil else waiting)
+        reply(Http.Ok, order(ask), if ask.status == "valid" then Nil else waiting)
 
-    else if path.starts(t"/authz/") then owned(proofs.get(id(path, t"/authz/")), _.member): proof =>
-      if payload != t"" then problem(Http.BadRequest, t"malformed", t"a read has an empty payload") else
+    else if path.starts("/authz/") then owned(proofs.get(id(path, "/authz/")), _.member): proof =>
+      if payload != "" then problem(Http.BadRequest, "malformed", "a read has an empty payload") else
         val document = authorization(proof)
         if proof.polls > 0 then proof.waits.decrementAndGet()
-        reply(Http.Ok, document, if proof.status == t"pending" || proof.polls > 0 then waiting else Nil)
+        reply(Http.Ok, document, if proof.status == "pending" || proof.polls > 0 then waiting else Nil)
 
-    else if path.starts(t"/challenge/") then owned(proofs.get(id(path, t"/challenge/")), _.member):
+    else if path.starts("/challenge/") then owned(proofs.get(id(path, "/challenge/")), _.member):
       proof =>
-        if payload != t"{}" then problem(Http.BadRequest, t"malformed", t"an answer is an empty object") else
-          if proof.status == t"pending" then validate(member, proof, path.cut(t"/").last)
-          reply(Http.Ok, t"""{"status":"processing"}""")
+        if payload != "{}" then problem(Http.BadRequest, "malformed", "an answer is an empty object") else
+          if proof.status == "pending" then validate(member, proof, path.cut("/").last)
+          reply(Http.Ok, """{"status":"processing"}""")
 
-    else if path.starts(t"/finalize/") then owned(asks.get(id(path, t"/finalize/")), _.member): ask =>
+    else if path.starts("/finalize/") then owned(asks.get(id(path, "/finalize/")), _.member): ask =>
       settle(ask)
       issue(member, ask, payload)
 
-    else if path.starts(t"/certificate/") then
-      Optional(certificates.get(id(path, t"/certificate/"))).lay(missing): chain =>
-        reply(Http.Ok, chain, Nil, t"application/pem-certificate-chain")
+    else if path.starts("/certificate/") then
+      Optional(certificates.get(id(path, "/certificate/"))).lay(missing): chain =>
+        reply(Http.Ok, chain, Nil, "application/pem-certificate-chain")
 
     else missing

@@ -65,8 +65,8 @@ private[octogenarian] object Annotations:
 
   // A notes tree entry read back to the hash it annotates, whichever fanout it was stored under.
   private def flat(path: Text): Optional[Git.Hash] =
-    val joined = path.s.replace("/", "").nn
-    if joined.length == 40 then Git.Hash.unsafe(joined.tt) else Unset
+    val joined = Primitive.replace(path, "/", "")
+    if joined.length == 40 then Git.Hash.unsafe(joined) else Unset
 
   private def noted(entry: (Text, Git.Hash)): List[(Git.Hash, Git.Hash)] =
     flat(entry(0)).lay(Nil): target => List((entry(1), target))
@@ -83,7 +83,7 @@ private[octogenarian] object Annotations:
     // Stored notes end with a newline which is not part of the note.
     def noteText(note: Git.Hash): Optional[Text] =
       Store.read(objects, note).let { (_, data) => Objects.text(data) }.let: text =>
-        if text.ends(t"\n") then text.skip(1, Rtl) else text
+        if text.ends("\n") then text.skip(1, Rtl) else text
 
     list(gitDir, commonDir, objects, ref).reap { case (note, `target`) => note }.let(noteText(_))
 
@@ -101,30 +101,30 @@ private[octogenarian] object Annotations:
       existing.reap { case (`target`, note) => note }
 
     def blob(text: Text): Git.Hash =
-      val body = if text.ends(t"\n") then text else t"$text\n"
+      val body = if text.ends("\n") then text else t"$text\n"
       Store.write(objects, Git.Object.Kind.Blob, Objects.bytes(body))
 
     val (updated: List[(Git.Hash, Git.Hash)], summary: Text) = edit match
       case Git.Backend.NoteEdit.Add(target, body, force) =>
         if noteOf(target).present && !force then abort(Git.Error(Reason.NoteExists(target)))
         val kept = existing.filter(_(0) != target)
-        (kept + List((target, blob(body))), t"Notes added by 'git notes add'")
+        (kept + List((target, blob(body))), "Notes added by 'git notes add'")
 
       case Git.Backend.NoteEdit.Append(target, body) =>
         val combined = noteOf(target).lay(body): note =>
           Store.read(objects, note).lay(body): (_, data) => t"${Objects.text(data)}\n$body"
 
         val kept = existing.filter(_(0) != target)
-        (kept + List((target, blob(combined))), t"Notes added by 'git notes append'")
+        (kept + List((target, blob(combined))), "Notes added by 'git notes append'")
 
       case Git.Backend.NoteEdit.Remove(target, ignoreMissing) =>
         if noteOf(target).absent && !ignoreMissing then abort(Git.Error(Reason.NoteNotFound))
-        (existing.filter(_(0) != target), t"Notes removed by 'git notes remove'")
+        (existing.filter(_(0) != target), "Notes removed by 'git notes remove'")
 
       case Git.Backend.NoteEdit.Copy(source, target, force) =>
         if noteOf(target).present && !force then abort(Git.Error(Reason.NoteExists(target)))
         val note = noteOf(source).or(abort(Git.Error(Reason.NoteNotFound)))
-        (existing.filter(_(0) != target) + List((target, note)), t"Notes added by 'git notes copy'")
+        (existing.filter(_(0) != target) + List((target, note)), "Notes added by 'git notes copy'")
 
     val entries = updated.map: (target, note) =>
       Git.Object.Tree.Entry(Git.Object.Tree.Mode.Regular, target.text, note)

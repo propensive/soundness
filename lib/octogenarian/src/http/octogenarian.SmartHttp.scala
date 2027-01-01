@@ -51,27 +51,27 @@ object SmartHttp:
 
   // The URL without its userinfo, and the userinfo if there was one.
   private def split(url: Text): (Text, Optional[Text]) =
-    val schemeEnd = url.s.indexOf("://")
+    val schemeEnd = Primitive.indexOf(url, "://")
 
     if schemeEnd < 0 then (url, Unset) else
       val authorityStart = schemeEnd + 3
-      val pathStart = url.s.indexOf('/', authorityStart)
+      val pathStart = Primitive.indexOf(url, '/', authorityStart)
       val authorityEnd = if pathStart < 0 then url.length else pathStart
-      val at = url.s.lastIndexOf('@', authorityEnd)
+      val at = Primitive.lastIndexOf(url, '@', authorityEnd)
 
       if at < authorityStart then (url, Unset)
       else
         val stripped = t"${url.keep(authorityStart)}${url.skip(at + 1)}"
-        (stripped, url.s.substring(authorityStart, at).nn.tt)
+        (stripped, Primitive.substring(url, authorityStart, at))
 
   class Channel(url: Text, backend: Http.Backend) extends octogenarian.Channel:
-    private val (base, userinfo) = split(if url.ends(t"/") then url.skip(1, Rtl) else url)
+    private val (base, userinfo) = split(if url.ends("/") then url.skip(1, Rtl) else url)
 
     private def headers(service: Text, extra: List[Http.Header]): List[Http.Header] =
       def basic(userinfo: Text): Http.Header =
-        Http.Header(t"authorization", t"Basic ${Objects.bytes(userinfo).serialize[Base64]}")
+        Http.Header("authorization", t"Basic ${Objects.bytes(userinfo).serialize[Base64]}")
 
-      val protocol = Http.Header(t"git-protocol", t"version=2")
+      val protocol = Http.Header("git-protocol", "version=2")
       List(protocol) + userinfo.let(List(_)).or(Nil).map(basic(_)) + extra
 
     private def request
@@ -97,7 +97,7 @@ object SmartHttp:
       // The response cut short is the server's unexpected answer.
       given Tactic[Truncation.Error] = summon[Tactic[Git.Error]].contramap: error =>
         given Diagnostics = error.diagnostics
-        Git.Error(Reason.Unexpected, t"the response was cut short")
+        Git.Error(Reason.Unexpected, "the response was cut short")
 
       Pktline.Reader.from(response.body.stream)
 
@@ -115,7 +115,7 @@ object SmartHttp:
       val probe = Pktline.Reader.Streamed(input)
 
       probe.next() match
-        case Pktline.Packet.Line(data) if Objects.text(data).starts(t"# service=") =>
+        case Pktline.Packet.Line(data) if Objects.text(data).starts("# service=") =>
           probe.next()
 
         case Pktline.Packet.Line(data) =>
@@ -133,8 +133,8 @@ object SmartHttp:
 
       val extra =
         List
-          ( Http.Header(t"content-type", t"application/x-$service-request"),
-            Http.Header(t"accept", t"application/x-$service-result") )
+          ( Http.Header("content-type", t"application/x-$service-request"),
+            Http.Header("accept", t"application/x-$service-result") )
 
       val body: Stream.Source[Data] = Stream.Source[Data, {}](request.stream)
 
@@ -148,5 +148,5 @@ object SmartHttp:
 // Basic authentication.
 
 class SmartHttp()(using backend: Http.Backend) extends Transport:
-  def accepts(url: Text): Boolean = url.starts(t"http://") || url.starts(t"https://")
+  def accepts(url: Text): Boolean = url.starts("http://") || url.starts("https://")
   def connect(url: Text)(using Tactic[Git.Error]): Peer^ = Protocol(SmartHttp.Channel(url, backend))

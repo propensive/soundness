@@ -44,14 +44,14 @@ object Os:
   given decodable: Os is Decodable in Text = name =>
     val lower = name.lower
 
-    if lower.starts(t"linux") then Linux
-    else if lower.starts(t"mac") || lower.starts(t"darwin") then MacOs
-    else if lower.starts(t"windows") then Windows
-    else if lower.starts(t"freebsd") then FreeBsd
-    else if lower.starts(t"openbsd") then OpenBsd
-    else if lower.starts(t"netbsd") then NetBsd
-    else if lower.starts(t"sunos") || lower.starts(t"solaris") then Solaris
-    else if lower.starts(t"aix") then Aix
+    if lower.starts("linux") then Linux
+    else if lower.starts("mac") || lower.starts("darwin") then MacOs
+    else if lower.starts("windows") then Windows
+    else if lower.starts("freebsd") then FreeBsd
+    else if lower.starts("openbsd") then OpenBsd
+    else if lower.starts("netbsd") then NetBsd
+    else if lower.starts("sunos") || lower.starts("solaris") then Solaris
+    else if lower.starts("aix") then Aix
     else Other(name)
 
 enum Os derives Discernible:

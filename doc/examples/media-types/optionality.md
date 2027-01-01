@@ -10,17 +10,17 @@ frame
   label The parameter, which may be absent
   highlight Optional[Text]  no wrapper, and no `null`
   code
-      def encoding(content: MediaType): Optional[Text] = content.at(t"charset")
+      def encoding(content: MediaType): Optional[Text] = content.at("charset")
 frame
   label Used as though it were present
   errors show
   code
-      def encoding(content: MediaType): Text = content.at(t"charset")
+      def encoding(content: MediaType): Text = content.at("charset")
 frame
   label With the default the protocol gives
-  highlight or(t"ISO-8859-1")  what absence means here
+  highlight or("ISO-8859-1")  what absence means here
   code
-      def encoding(content: MediaType): Text = content.at(t"charset").or(t"ISO-8859-1")
+      def encoding(content: MediaType): Text = content.at("charset").or("ISO-8859-1")
 ##
 ```
 
@@ -29,7 +29,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(encoding(media"text/html"(charset = t"UTF-8")))
+Out.println(encoding(media"text/html"(charset = "UTF-8")))
 Out.println(encoding(media"text/html"))
 ```
 

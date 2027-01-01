@@ -56,11 +56,11 @@ object RivalJdk:
         val body = exchange.getRequestBody.nn.readAllBytes().nn
         send(exchange, 200, "application/octet-stream", body)
 
-      case _ if path.startsWith(RivalJackson.userPrefix) =>
-        val id = path.substring(RivalJackson.userPrefix.length)
+      case _ if Primitive.startsWith(path, RivalJackson.userPrefix) =>
+        val id = Primitive.substring(path, Primitive.length(RivalJackson.userPrefix))
         val requestId = exchange.getRequestHeaders.nn.getFirst(HttpWorkload.requestIdHeader)
         val body = s"$id:${if requestId == null then "" else requestId}"
-        send(exchange, 200, "text/plain", body.getBytes("UTF-8").nn)
+        send(exchange, 200, "text/plain", Primitive.getBytes(body, "UTF-8"))
 
       case _ =>
         send(exchange, 404, "text/plain", Array.emptyByteArray)

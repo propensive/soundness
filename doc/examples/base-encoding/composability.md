@@ -26,7 +26,7 @@ frame
 
       val key: Data = hex"cafebabe0badf00d"
       val message: Json = j"""{"player": "Viola", "key": ${key.serialize[Base64]}}"""
-      val back: Text = message(t"key").as[Text].deserialize[Base64].serialize[Hex]
+      val back: Text = message("key").as[Text].deserialize[Base64].serialize[Hex]
 ##
 ```
 

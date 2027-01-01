@@ -14,14 +14,14 @@ frame
         case Classpath.Entry.Directory(path) => t"directory $path"
         case Classpath.Entry.Jar(path)       => t"archive $path"
         case Classpath.Entry.Url(url)        => t"remote $url"
-        case Classpath.Entry.JavaRuntime     => t"the Java runtime"
+        case Classpath.Entry.JavaRuntime     => "the Java runtime"
 frame
   label The three which can
   code
       def describe(classpath: LocalClasspath): List[Text] = classpath.entries.map:
         case Classpath.Entry.Directory(path) => t"directory $path"
         case Classpath.Entry.Jar(path)       => t"archive $path"
-        case Classpath.Entry.JavaRuntime     => t"the Java runtime"
+        case Classpath.Entry.JavaRuntime     => "the Java runtime"
 ##
 ```
 
@@ -30,7 +30,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-val tempest = Classpath.Entry.Jar(t"/lib/tempest.jar")
+val tempest = Classpath.Entry.Jar("/lib/tempest.jar")
 val classpath = LocalClasspath(tempest, Classpath.Entry.JavaRuntime)
 
 Out.println(describe(classpath).inspect)

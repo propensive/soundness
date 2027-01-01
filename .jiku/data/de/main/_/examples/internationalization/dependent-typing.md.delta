@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       val farewell: Polyglot[Text, en] = en(t"Farewell")
+@ 0 1 0 07f68487f42c5a691b17276ef0b3ad54
++       val farewell: Polyglot[Text, en] = en(t"Farewell")
+
+!       val farewell: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
+@ 0 1 0 0e365c2d9b90bf72175a8f17570a4176
++       val farewell: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")

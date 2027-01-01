@@ -59,7 +59,7 @@ object Formulaic extends ProductDerivable[Formulaic]:
     :   List[Html of Flow] =
 
       val message: Optional[Message] = validation(pointer)
-      val widget = renderable.render(elicitable.widget(pointer.text, legend, query().or(t"")))
+      val widget = renderable.render(elicitable.widget(pointer.text, legend, query().or("")))
       val required = false//safely(decodable.decoded(t"")).absent
 
       List(formulation.element(widget, legend, message, required))

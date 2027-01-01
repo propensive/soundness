@@ -48,7 +48,7 @@ object Tag:
   // Polymorphic in the tag type, not `Tag is Focusable`: every tag in a vocabulary has a singleton
   // type of its own (`H1` is a `Tag.Container of "h1" over Phrasing in Whatwg`), and a typeclass's
   // `Self` member is invariant, so an instance fixed at `Tag` matches no actual tag.
-  given focusable: [tag <: Tag] => tag is Focusable = Focusable(t"tag name", _.label)
+  given focusable: [tag <: Tag] => tag is Focusable = Focusable("tag name", _.label)
 
   given optical: [html <: Html] => Tag is Optical from html onto Html.Node = tag =>
     Optic: (origin, lambda) =>
@@ -75,7 +75,7 @@ object Tag:
     ( presets: Map[Text, Optional[Text]] = Map(), boundary: Boolean = false )
   :   Tag.Void of label in dom =
 
-    new Void(valueOf[label].tt, presets, boundary).of[label].in[dom]
+    new Void(valueOf[label], presets, boundary).of[label].in[dom]
 
 
   def foreign[dom <: Dom](label: Text, attributes0: Attributes)
@@ -89,7 +89,7 @@ object Tag:
 
   // The labels of the elements which a union of labels admits as children.
   def admissible[children <: Label: Reifiable to List[String]]: Set[Text] =
-    children.reify.pipe: x => x.map(_.tt).to[Set]
+    children.reify.pipe: x => x.to[Set]
 
 
   def container[label <: Label: ValueOf, children <: Label: Reifiable to List[String], dom <: Dom]
@@ -101,7 +101,7 @@ object Tag:
   :   Container of label over children in dom =
 
     Container
-      ( valueOf[label].tt, autoclose, mode, presets, admissible[children], insertable, false,
+      ( valueOf[label], autoclose, mode, presets, admissible[children], insertable, false,
         boundary )
 
     . of[label]
@@ -113,9 +113,9 @@ object Tag:
     ( presets: Map[Text, Optional[Text]] = Map(), boundary: Boolean = false )
   :   Transparent of label over children in dom =
 
-    val admissible: Set[Text] = children.reify.pipe: x => x.map(_.tt).to[Set]
+    val admissible: Set[Text] = children.reify.pipe: x => x.to[Set]
 
-    transparent(valueOf[label].tt, admissible, presets, boundary = boundary)
+    transparent(valueOf[label], admissible, presets, boundary = boundary)
     . of[label]
     . over[children]
 
@@ -154,13 +154,13 @@ object Tag:
       val nodes = children.compact.nodes
 
       val presets2 =
-        if attribution.attribute == t"" then presets
+        if attribution.attribute == "" then presets
         else
           val name: Text = valueOf[className]
 
           val value =
-            if attribution.attribute == t"class"
-            then presets(t"class").lay(name): preset => t"$preset $name"
+            if attribution.attribute == "class"
+            then presets("class").lay(name): preset => t"$preset $name"
             else name
 
           // one attribute is set among a tag's few presets
@@ -205,13 +205,13 @@ object Tag:
     :   Html.Element of labels in Form =
 
       val presets2 =
-        if attribution.attribute == t"" then presets
+        if attribution.attribute == "" then presets
         else
           val name: Text = valueOf[className]
 
           val value =
-            if attribution.attribute == t"class"
-            then presets(t"class").lay(name): preset => t"$preset $name"
+            if attribution.attribute == "class"
+            then presets("class").lay(name): preset => t"$preset $name"
             else name
 
           // one attribute is set among a tag's few presets
@@ -264,14 +264,14 @@ extends Html.Element(label, Attributes.from(presets), Array(), foreign),
   // `t` short-circuit avoids paying the comparison chain for the overwhelming
   // majority of (non-table) tags.
   val tableLike: Boolean =
-    label.s.charAt(0) == 't' &&
-      (label == t"tr" || label == t"table" || label == t"tbody" ||
-        label == t"thead" || label == t"tfoot")
+    Primitive.charAt(label, 0) == 't' &&
+      (label == "tr" || label == "table" || label == "tbody" ||
+        label == "thead" || label == "tfoot")
 
   // True iff the tag's label is exactly `"table"`. Used by the parser's
   // foster-parenting logic to detect "are we entering a table?" without
   // re-running `label == t"table"` on every descend.
-  val isTable: Boolean = label == t"table"
+  val isTable: Boolean = label == "table"
 
 
   inline def applyDynamicNamed[label <: Label: scala.Precise: ValueOf](inline method: label)

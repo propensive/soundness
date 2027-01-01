@@ -87,13 +87,13 @@ entry .*   multiplies two values through the `Multiplicable` instance for their 
     scope, and returns the instance's `Result`, which is how a length times a length can be an
     area while a length times a number is a length. A `MulOp` is preferred when one exists.
     Any type which is `Concatenable` with itself and `Zeroic` multiplies by an `Int` as
-    repetition, so `t"ab"*3` is `t"ababab"`.
+    repetition, so `"ab"*3` is `"ababab"`.
 
     ```scala
     import soundness.*
 
     6*7          // 42
-    t"ab"*3      // t"ababab"
+    "ab"*3      // "ababab"
     ```
 
 entry ./   divides one value by another through the `Divisible` instance for their types
@@ -360,8 +360,8 @@ entry .Multiplicable   a typeclass for `*`: a `Self` is multiplicable by an `Ope
       ```scala
       import soundness.*
 
-      t"ab"*3   // t"ababab"
-      t"ab"*0   // t""
+      "ab"*3   // "ababab"
+      "ab"*0   // ""
       ```
   entry #Multiplicand   the left operand's type: an alias of `Self`
   entry #Multiplier   the right operand's type: an alias of `Operand`
@@ -554,12 +554,13 @@ entry .Concatenable   a typeclass for joining two values, which also gives them 
 
       List(1, 2) + List(3)              // List(1, 2, 3)
       Set(1, 2) + Set(2, 3)             // Set(1, 2, 3)
-      Map(1 -> t"a") + Map(1 -> t"b")   // Map(1 -> t"b"): the right operand wins
+      Map(1 -> "a") + Map(1 -> "b")   // Map(1 -> "b"): the right operand wins
       ```
 
       The collections' instances live in this companion, since the collections are defined
       below symbolism and their own companions cannot host them.
   refer symbolism.Addable
+  entry .string   joins two `String`s
   entry .list   joins two `List`s, branded non-empty or not, to a plain `List`
       Both operands may be any subtype of `List[element]`, so a branded non-empty list matches
       on either side; the result is a plain `List[element]`, so no brand leaks into it.

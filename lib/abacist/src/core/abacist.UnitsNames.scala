@@ -33,9 +33,8 @@
 package abacist
 
 import anticipation.*
-import gossamer.*
 
 trait UnitsNames[quanta]:
-  def prefix: Text = t""
-  def separator: Text = t" "
+  def prefix: Text = ""
+  def separator: Text = " "
   def units(): List[Text]

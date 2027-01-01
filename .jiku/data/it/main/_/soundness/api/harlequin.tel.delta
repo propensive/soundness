@@ -1,0 +1,15 @@
+jiku 2 language
+
+!       code(2).map(_.text).join // t"  n * 2"
+@ 0 1 0 07386cf31085b2521d5f4426eae55bde
++       code(2).map(_.text).join // t"  n * 2"
+
+!         val token = SourceCode.Token(t"xs", SourceCode.Accent.Term, role = SourceCode.Token.Role.Binding)
+!         token.show      // t"xs"
+@ 0 2 0 159a9cf31957205b0f6524a460ed241c
++         val token = SourceCode.Token(t"xs", SourceCode.Accent.Term, role = SourceCode.Token.Role.Binding)
++         token.show      // t"xs"
+
+!           val tokens = Scala.highlight(t"def gg[TT](vv: TT) = vv").lines.to[List].flat
+@ 0 1 0 189be1895f3e22ea0cb32cd3fdd62625
++           val tokens = Scala.highlight(t"def gg[TT](vv: TT) = vv").lines.to[List].flat

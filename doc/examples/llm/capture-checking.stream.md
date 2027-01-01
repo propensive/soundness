@@ -17,10 +17,10 @@ frame
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val bard = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       val fragments = bard.session:
-        llm.stream(t"Write a sonnet about Verona.").text
+        llm.stream("Write a sonnet about Verona.").text
 frame
   label The complete reply, assembled inside the block
   highlight .reply()
@@ -29,10 +29,10 @@ frame
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val bard = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def sonnet(): Llm.Reply = bard.session:
-        llm.stream(t"Write a sonnet about Verona.").reply()
+        llm.stream("Write a sonnet about Verona.").reply()
 ##
 ```
 

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 1 0 089dd15fcd891c230c4abc309ae25e79
++       val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 2 2 0 162ca900bcfffd0910f3ccf2513723d1
++       val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
++       val messenger = bard.prompted("Answer in one line.").limit(256)
+
+@ 0 3 0 16c37df8a2d09f271fa418f1a26497ad
++       val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
++       val messenger = bard.prompted("Answer in one line.").limit(256)
++       val sonneteer = bard.prompted("Answer in iambic pentameter.").warmth(0.9)

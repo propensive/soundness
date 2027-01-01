@@ -65,31 +65,31 @@ object Peer:
       val config = Gitconfig.effective(location.gitDir, location.commonDir)
 
       val bare =
-        Operations.setting(config, Git.Config.Key(t"core", Unset, t"bare"))
-        . lay(false)(_.lower == t"true")
+        Operations.setting(config, Git.Config.Key("core", Unset, "bare"))
+        . lay(false)(_.lower == "true")
 
-      Operations.setting(config, Git.Config.Key(t"core", Unset, t"logallrefupdates"))
-      . lay(!bare)(_.lower != t"false")
+      Operations.setting(config, Git.Config.Key("core", Unset, "logallrefupdates"))
+      . lay(!bare)(_.lower != "false")
 
     // As `ls-remote` lists them: HEAD first, then every ref, an annotated tag followed by its
     // peeled target as `<name>^{}`.
     update def refs()(using Tactic[Git.Error]): List[(Text, Git.Hash)] = io:
-      def headEntry(hash: Git.Hash): List[(Text, Git.Hash)] = List((t"HEAD", hash))
+      def headEntry(hash: Git.Hash): List[(Text, Git.Hash)] = List(("HEAD", hash))
 
       val head =
-        Refstore.resolve(location.gitDir, location.commonDir, t"HEAD").let(headEntry(_)).or(Nil)
+        Refstore.resolve(location.gitDir, location.commonDir, "HEAD").let(headEntry(_)).or(Nil)
 
       def withPeeled(entry: (Text, Git.Hash)): List[(Text, Git.Hash)] =
         val (name, hash) = entry
 
-        if !name.starts(t"refs/tags/") then List(entry) else
+        if !name.starts("refs/tags/") then List(entry) else
           val peeled = Revwalk.peel(objects, hash)
           if peeled == hash then List(entry) else List(entry, (t"$name^{}", peeled))
 
       head + Refstore.list(location.commonDir, Unset).bind(withPeeled(_))
 
     update def symbolicHead()(using Tactic[Git.Error]): Optional[Text] = io:
-      Refstore.read(location.gitDir, location.commonDir, t"HEAD") match
+      Refstore.read(location.gitDir, location.commonDir, "HEAD") match
         case Git.Backend.Target.Symbolic(ref) => ref
         case _                                => Unset
 
@@ -129,7 +129,7 @@ object Peer:
       val logged = logging()
 
       def apply(update: RefUpdate): (Text, Optional[Text]) =
-        if checkedOut == Optional(update.ref) then (update.ref, t"branch is currently checked out")
+        if checkedOut == Optional(update.ref) then (update.ref, "branch is currently checked out")
         else
           val result: Optional[Text] =
             try
@@ -140,15 +140,15 @@ object Peer:
                     update.ref,
                     update.to,
                     update.expected,
-                    t"push",
+                    "push",
                     identity,
                     logged )
 
               Unset
             catch
               case error: Git.Error => error.reason match
-                case Reason.Moved(_, _, _) => t"failed to update ref"
-                case Reason.Locked(_)      => t"failed to lock"
+                case Reason.Moved(_, _, _) => "failed to update ref"
+                case Reason.Locked(_)      => "failed to lock"
                 case other                 => error.message.text
 
           (update.ref, result)

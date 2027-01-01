@@ -89,6 +89,12 @@ object Reshapable extends Reshapable.Fallback:
 
   // The one instance whose shape is the standard library's own, which a `Sequence` already is
   // behind its alias: it is built as one, and crosses the bridge.
+  given string: [string <: String] => string is Reshapable.Stable by Char to String =
+    chars =>
+      val builder = java.lang.StringBuilder()
+      chars.each(builder.append(_))
+      String(builder)
+
   given indexedSeq: [element, element2]
   =>  IndexedSeq[element] is Reshapable.Stable by element2 to IndexedSeq[element2] =
     elements => Sequence.build[element2] { buffer => elements.each(buffer.add(_)) }.stdlib

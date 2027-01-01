@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 2 0 11b258f97ef9ea4a154d9cee2b9b7e9c
++       val line = "To be, or not to be"
++       val comma: Ordinal = line.offsetOf(",")
+
+@ 2 2 0 02bc1eeb51bae52905063bbab03372ad
++       val line = "To be, or not to be"
++       val comma: Optional[Ordinal] = line.offsetOf(",")
+
+@ 2 2 0 0448b90ac2faa10c013262eb83a5e19b
++       val line = "To be, or not to be"
++       val comma: Optional[Ordinal] = line.offsetOf(",")

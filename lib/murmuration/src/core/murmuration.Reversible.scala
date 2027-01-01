@@ -43,6 +43,13 @@ import prepositional.*
 // export forwarder (#1411). Unordered shapes (`Set`, `Map`) have no instance: reversing them is
 // meaningless.
 object Reversible:
+  // `StringBuilder#reverse` is surrogate-pair-aware.
+  given string: [string <: String] => (string is Reversible { type Result = String }) =
+    new Reversible:
+      type Self = string
+      type Result = String
+      def reverse(self: string): String = String(java.lang.StringBuilder(self).reverse)
+
   given list: [element, container <: List[element]]
   =>  ( container is Reversible { type Result = List[element] } ) =
     new Reversible:

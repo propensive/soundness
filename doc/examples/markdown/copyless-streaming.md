@@ -10,7 +10,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val readme = t"# Readme\n\nThe first paragraph.\n\nThe second."
+      val readme = "# Readme\n\nThe first paragraph.\n\nThe second."
       val whole = Parser.parse(readme)
 frame
   label The same document, parsed from a stream
@@ -18,7 +18,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val readme = t"# Readme\n\nThe first paragraph.\n\nThe second."
+      val readme = "# Readme\n\nThe first paragraph.\n\nThe second."
       val whole = Parser.parse(readme)
       val streamed = Parser.parse(readme.stream)
 ##

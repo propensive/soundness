@@ -11,7 +11,7 @@ frame
   code
       object Tests extends Suite(m"Casting tests"):
         def run(): Unit =
-          test(m"parts shared among players").over(Axis(t"parts")(6, 12), Axis(t"players")(2, 3)):
+          test(m"parts shared among players").over(Axis("parts")(6, 12), Axis("players")(2, 3)):
             case (parts, players) => parts/players
           . assert((parts, players, share) => share*players == parts)
 frame
@@ -20,7 +20,7 @@ frame
   code
       object Tests extends Suite(m"Casting tests"):
         def run(): Unit =
-          test(m"parts shared among players").over(Axis(t"parts")(6, 12), Axis(t"players")(2, 3)):
+          test(m"parts shared among players").over(Axis("parts")(6, 12), Axis("players")(2, 3)):
             case (parts, players) if parts != 12 => parts/players
           . assert((parts, players, share) => share*players == parts)
 ##

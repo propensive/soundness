@@ -54,7 +54,6 @@ object Encodable:
   given float: Float is Encodable in Text = Text(_)
   given text: Text is Encodable in Text = identity(_)
   given char: Char is Encodable in Text = _.tt
-  given string: String is Encodable in Text = _.tt
 
 // A tracked typeclass, not `Typeclass.Pure`: an `Encodable` built from a `Tactic`
 // (field codecs summoned during derivation, tactic-raising encoders) retains it,

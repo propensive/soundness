@@ -43,14 +43,14 @@ object CodecModeTests extends Suite("xml-codecs", m"Xylophone codec mode tests")
     given XmlSchema = XmlSchema.Freeform
 
     suite(m"Codec modes"):
-      val troupe = PTroupe(t"Rome", List(PPerson(t"Cæsar <&> \"q\"", 55), PPerson(t"Brutus", 40)))
-      val tree = PTree(t"root", List(PTree(t"a", Nil), PTree(t"b", List(PTree(t"c", Nil)))))
+      val troupe = PTroupe("Rome", List(PPerson("Cæsar <&> \"q\"", 55), PPerson("Brutus", 40)))
+      val tree = PTree("root", List(PTree("a", Nil), PTree("b", List(PTree("c", Nil)))))
       val ping = XPing(1, List(XPong(2, List(XPing(3, Nil))), XPong(4, Nil)))
-      val opt = XOpt(t"a", Unset, PPerson(t"b", 2))
-      val holder = XHolder(t"h", XNick(Unset), XEmpty())
-      val mapped = XMapped(t"m", Map(t"x" -> 1, t"y" -> 2))
-      val mixed = XMixed(true, 2.5, 1L << 40, t"")
-      val playlist = PPlaylist(t"mix", List(t"one", t"two"))
+      val opt = XOpt("a", Unset, PPerson("b", 2))
+      val holder = XHolder("h", XNick(Unset), XEmpty())
+      val mapped = XMapped("m", Map("x" -> 1, "y" -> 2))
+      val mixed = XMixed(true, 2.5, 1L << 40, "")
+      val playlist = PPlaylist("mix", List("one", "two"))
 
       test(m"`codecs.direct` writes each record as `show` renders it"):
         import codecs.direct
@@ -74,10 +74,10 @@ object CodecModeTests extends Suite("xml-codecs", m"Xylophone codec mode tests")
         given personSeam: (PPerson is Encodable in Xml) =
           _ => panic(m"a generated printer encoded a nested record through its Encodable")
 
-        PTroupe(t"Rome", List(PPerson(t"Brutus", 40))).in[Text over Xml]
+        PTroupe("Rome", List(PPerson("Brutus", 40))).in[Text over Xml]
       . assert:
-          _ == t"<PTroupe><name>Rome</name><players><name>Brutus</name><age>40</age></players>"+
-            t"</PTroupe>"
+          _ == "<PTroupe><name>Rome</name><players><name>Brutus</name><age>40</age></players>"+
+            "</PTroupe>"
 
       test(m"`codecs.direct` leaves a generic record on the derived path"):
         PBoxed(7).in[Text over Xml]
@@ -89,8 +89,8 @@ object CodecModeTests extends Suite("xml-codecs", m"Xylophone codec mode tests")
         given (PPerson is Xml.Printable) =
           Xml.Printable.fromEncodable[PPerson](_ => panic(m"printed directly"))
 
-        PPerson(t"Hal", 36).in[Text over Xml]
-      . assert(_ == t"<PPerson><name>Hal</name><age>36</age></PPerson>")
+        PPerson("Hal", 36).in[Text over Xml]
+      . assert(_ == "<PPerson><name>Hal</name><age>36</age></PPerson>")
 
       test(m"`codecs.strict` writes and reads a record directly"):
         import codecs.strict
@@ -102,8 +102,8 @@ object CodecModeTests extends Suite("xml-codecs", m"Xylophone codec mode tests")
       . assert(_ == troupe)
 
       test(m"`derives Xml.Direct` writes and reads without an import"):
-        XDeclared(5, t"five").in[Text over Xml].read[XDeclared in Xml]
-      . assert(_ == XDeclared(5, t"five"))
+        XDeclared(5, "five").in[Text over Xml].read[XDeclared in Xml]
+      . assert(_ == XDeclared(5, "five"))
 
       test(m"a printed record is written in blocks as it is printed"):
         given Buffering:

@@ -14,11 +14,11 @@ frame
         def content: Html of (? <: Flow) = P("Tonight: Twelfth Night")
 frame
   label A headline, which is also the document's title
-  highlight Headline(t"Illyria")  one trait, an `<h1>` and a `<title>`
+  highlight Headline("Illyria")  one trait, an `<h1>` and a `<title>`
   code
       import htmlDoms.whatwg, htmlDoms.whatwg.*
 
-      class Playbill extends Archetype, Headline(t"Illyria"):
+      class Playbill extends Archetype, Headline("Illyria"):
         def content: Html of (? <: Flow) = P("Tonight: Twelfth Night")
 frame
   label A masthead, and the slot it introduces
@@ -27,7 +27,7 @@ frame
   code
       import htmlDoms.whatwg, htmlDoms.whatwg.*
 
-      class Playbill extends Archetype, Headline(t"Illyria"), Masthead:
+      class Playbill extends Archetype, Headline("Illyria"), Masthead:
         def content: Html of (? <: Flow) = P("Tonight: Twelfth Night")
         override def masthead: Html of (? <: Flow) = Strong("The Globe")
 ##

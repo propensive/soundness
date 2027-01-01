@@ -50,11 +50,11 @@ case class Role(part: Text, play: Text) derives Discernible
 
 object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
   // The claims RFC 7515's examples sign, line breaks and all.
-  val joe: Text = t"{\"iss\":\"joe\",\r\n \"exp\":1300819380,\r\n \"http://example.com/is_root\":true}"
+  val joe: Text = "{\"iss\":\"joe\",\r\n \"exp\":1300819380,\r\n \"http://example.com/is_root\":true}"
 
-  val wit: Text = t"The true sign of intelligence is not knowledge but imagination."
-  val farewell: Text = t"Live long and prosper."
-  val sonnet: Text = t"Shall I compare thee to a summer's day?"
+  val wit: Text = "The true sign of intelligence is not knowledge but imagination."
+  val farewell: Text = "Live long and prosper."
+  val sonnet: Text = "Shall I compare thee to a summer's day?"
 
   def jwk(text: Text): Jwk = text.read[Json].as[Jwk]
   def keys(text: Text): Jwks = text.read[Json].as[Jwks]
@@ -84,7 +84,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
       test(m"RFC 7515 A.4: the ES512 example verifies"):
         val key = jwk(Vectors.es512Key).publicKey[Ecdsa[521]]
         Vectors.es512Jws.as[Jws].verify(key).read[Text]
-      . assert(_ == t"Payload")
+      . assert(_ == "Payload")
 
       test(m"RFC 7515 A.5: an unsecured JWS gives its payload when asked"):
         Vectors.unsecuredJws.as[Jws].payload(Jose.Unsecured).read[Text]
@@ -93,7 +93,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
       test(m"RFC 7515 A.5: an unsecured JWS does not verify under a key"):
         val key = jwk(Vectors.hs256Key).symmetricKey[HmacCipher[Sha2[256]]]
         capture[Jose.Error](Vectors.unsecuredJws.as[Jws].verify(key)).reason
-      . assert(_ == Jose.Error.Reason.Mismatch(t"HS256", t"none"))
+      . assert(_ == Jose.Error.Reason.Mismatch("HS256", "none"))
 
       test(m"A signed JWS is not an unsecured one"):
         capture[Jose.Error](Vectors.hs256Jws.as[Jws].payload(Jose.Unsecured)).reason
@@ -124,34 +124,34 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
 
       test(m"RFC 7515 A.7: the flattened serialization keeps its unprotected header"):
         Jws.read(Vectors.flattenedJws.read[Json]).head.let(_.unprotected.let(_.keyId))
-      . assert(_ == t"e9bc097a-ce51-4036-9562-d2ade882db0d")
+      . assert(_ == "e9bc097a-ce51-4036-9562-d2ade882db0d")
 
       test(m"RFC 7515 E: a critical parameter that is not understood is refused"):
         val token =
-          t"eyJhbGciOiJub25lIiwNCiAiY3JpdCI6WyJodHRwOi8vZXhhbXBsZS5jb20vVU5ERUZJTkVEIl0sDQogImh0dHA6Ly9leGFtcGxlLmNvbS9VTkRFRklORUQiOnRydWV9.RkFJTA."
+          "eyJhbGciOiJub25lIiwNCiAiY3JpdCI6WyJodHRwOi8vZXhhbXBsZS5jb20vVU5ERUZJTkVEIl0sDQogImh0dHA6Ly9leGFtcGxlLmNvbS9VTkRFRklORUQiOnRydWV9.RkFJTA."
 
         capture[Jose.Error](token.as[Jws].payload(Jose.Unsecured)).reason
-      . assert(_ == Jose.Error.Reason.Critical(t"http://example.com/UNDEFINED"))
+      . assert(_ == Jose.Error.Reason.Critical("http://example.com/UNDEFINED"))
 
       test(m"RFC 8037 A.4: the EdDSA example verifies"):
         val key = jwk(Vectors.ed25519Key).publicKey[Ed25519]
         Vectors.ed25519Jws.as[Jws].verify(key).read[Text]
-      . assert(_ == t"Example of Ed25519 signing")
+      . assert(_ == "Example of Ed25519 signing")
 
       test(m"RFC 8037 A.4: signing reproduces the EdDSA example"):
         val key = jwk(Vectors.ed25519Key).privateKey[Ed25519]
-        Jws(t"Example of Ed25519 signing", key).in[Text]
+        Jws("Example of Ed25519 signing", key).in[Text]
       . assert(_ == Vectors.ed25519Jws)
 
       test(m"An RSA public key replayed as an HMAC secret is refused"):
         val secret = SymmetricKey[HmacCipher[Sha2[256]]](jwk(Vectors.rs256Key).publicKey[Rsa[2048]].bytes)
         capture[Jose.Error](Vectors.rs256Jws.as[Jws].verify(secret)).reason
-      . assert(_ == Jose.Error.Reason.Mismatch(t"HS256", t"RS256"))
+      . assert(_ == Jose.Error.Reason.Mismatch("HS256", "RS256"))
 
       test(m"A JWS with an altered payload does not verify"):
         val key = jwk(Vectors.hs256Key).symmetricKey[HmacCipher[Sha2[256]]]
         val jws = Vectors.hs256Jws.as[Jws]
-        capture[Jose.Error](jws.copy(content = t"eyJpc3MiOiJtYWxsb3J5In0").verify(key)).reason
+        capture[Jose.Error](jws.copy(content = "eyJpc3MiOiJtYWxsb3J5In0").verify(key)).reason
       . assert(_ == Jose.Error.Reason.BadSignature)
 
       test(m"A JWS does not verify under another key"):
@@ -160,8 +160,8 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
       . assert(_ == Jose.Error.Reason.BadSignature)
 
       test(m"Text that is not three parts is not a JWS"):
-        capture[Jose.Error](t"eyJhbGciOiJIUzI1NiJ9.e30".as[Jws]).reason
-      . assert(_ == Jose.Error.Reason.Malformed(t"a compact JWS has three parts"))
+        capture[Jose.Error]("eyJhbGciOiJIUzI1NiJ9.e30".as[Jws]).reason
+      . assert(_ == Jose.Error.Reason.Malformed("a compact JWS has three parts"))
 
       test(m"HS384 and HS512 sign and verify"):
         val key384 = SymmetricKey.generate[HmacCipher[Sha2[384]]]()
@@ -181,7 +181,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
               Jws(sonnet, PrivateKey.generate[Ed25519]()).header.algorithm )
 
         names
-      . assert(_ == List(t"HS384", t"ES384", t"PS256", t"EdDSA"))
+      . assert(_ == List("HS384", "ES384", "PS256", "EdDSA"))
 
       test(m"ES384 signs and verifies with a 96-byte signature"):
         val key = PrivateKey.generate[Ecdsa[384]]()
@@ -199,65 +199,65 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
         val key = PrivateKey.generate[Rsa[2048]]()
         val jws = Jws(sonnet, key)
         (jws.header.algorithm, jws.verify(key.public).read[Text])
-      . assert(_ == (t"RS512", sonnet))
+      . assert(_ == ("RS512", sonnet))
 
       test(m"A PS256 key does not verify an RS256 signature"):
         val key = jwk(Vectors.rs256Key).publicKey[RsaPss[2048]]
         capture[Jose.Error](Vectors.rs256Jws.as[Jws].verify(key)).reason
-      . assert(_ == Jose.Error.Reason.Mismatch(t"PS256", t"RS256"))
+      . assert(_ == Jose.Error.Reason.Mismatch("PS256", "RS256"))
 
       test(m"A header's other parameters are kept"):
         val key = SymmetricKey.generate[HmacCipher[Sha2[256]]]()
-        val jws = Jws(sonnet, key, Jose.Header(keyId = t"globe", contentType = t"text/plain"))
+        val jws = Jws(sonnet, key, Jose.Header(keyId = "globe", contentType = "text/plain"))
         val header = jws.in[Text].as[Jws].header
         (header.keyId, header.contentType)
-      . assert(_ == (t"globe", t"text/plain"))
+      . assert(_ == ("globe", "text/plain"))
 
-      val prompter = t"https://globe.example/orders/new"
+      val prompter = "https://globe.example/orders/new"
 
       test(m"A header's nonce and URL are kept in the protected header"):
         val key = PrivateKey.generate[Ecdsa[256]]()
-        val jws = Jws(sonnet, key, Jose.Header(nonce = t"oFvnlFP1wIhRlYS2jTaXbA", url = prompter))
+        val jws = Jws(sonnet, key, Jose.Header(nonce = "oFvnlFP1wIhRlYS2jTaXbA", url = prompter))
         val header = jws.in[Text].as[Jws].header
         (header.nonce, header.url)
-      . assert(_ == (t"oFvnlFP1wIhRlYS2jTaXbA", prompter))
+      . assert(_ == ("oFvnlFP1wIhRlYS2jTaXbA", prompter))
 
       test(m"A header's nonce and URL are written under their registered names"):
-        Jose.Header(nonce = t"oFvnlFP1wIhRlYS2jTaXbA", url = prompter).in[Json].show
+        Jose.Header(nonce = "oFvnlFP1wIhRlYS2jTaXbA", url = prompter).in[Json].show
       . assert(_ == t"""{"nonce":"oFvnlFP1wIhRlYS2jTaXbA","url":"$prompter"}""")
 
       test(m"A header without a nonce or URL writes neither"):
-        Jose.Header(keyId = t"globe").in[Json].show
-      . assert(_ == t"""{"kid":"globe"}""")
+        Jose.Header(keyId = "globe").in[Json].show
+      . assert(_ == """{"kid":"globe"}""")
 
       test(m"A nonce changed after signing fails verification"):
         val key = PrivateKey.generate[Ecdsa[256]]()
-        val jws = Jws(sonnet, key, Jose.Header(nonce = t"first", url = prompter))
-        val forged = Jws(sonnet, key, Jose.Header(nonce = t"second", url = prompter)).protection
+        val jws = Jws(sonnet, key, Jose.Header(nonce = "first", url = prompter))
+        val forged = Jws(sonnet, key, Jose.Header(nonce = "second", url = prompter)).protection
         capture[Jose.Error](jws.copy(protection = forged).verify(key.public)).reason
       . assert(_ == Jose.Error.Reason.BadSignature)
 
       test(m"Merging headers takes a nonce and URL from whichever has them"):
-        val other = Jose.Header(nonce = t"second", url = prompter)
-        val merged = Jose.Header(nonce = t"first").merge(other)
+        val other = Jose.Header(nonce = "second", url = prompter)
+        val merged = Jose.Header(nonce = "first").merge(other)
         (merged.nonce, merged.url)
-      . assert(_ == (t"first", prompter))
+      . assert(_ == ("first", prompter))
 
       test(m"An empty payload is signed and verified"):
         val key = PrivateKey.generate[Ecdsa[256]]()
-        val jws = Jws(t"", key, Jose.Header(keyId = t"globe"))
+        val jws = Jws("", key, Jose.Header(keyId = "globe"))
         (jws.content, jws.verify(key.public).length)
-      . assert(_ == (t"", 0))
+      . assert(_ == ("", 0))
 
       test(m"An empty payload survives the compact serialization"):
         val key = PrivateKey.generate[Ed25519]()
-        Jws(t"", key).in[Text].as[Jws].verify(key.public).length
+        Jws("", key).in[Text].as[Jws].verify(key.public).length
       . assert(_ == 0)
 
       test(m"An empty payload is an empty string in the flattened serialization"):
         val key = PrivateKey.generate[Ecdsa[256]]()
-        Jws(t"", key).flattened(t"payload").as[Text]
-      . assert(_ == t"")
+        Jws("", key).flattened("payload").as[Text]
+      . assert(_ == "")
 
       test(m"The flattened value and the flattened JSON agree"):
         val key = PrivateKey.generate[Ecdsa[256]]()
@@ -282,31 +282,31 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
       import internetAccess.online
 
       val key = PrivateKey.generate[Ecdsa[256]]()
-      val jws = Jws(sonnet, key, Jose.Header(nonce = t"oFvnlFP1wIhRlYS2jTaXbA", url = t"/sign"))
+      val jws = Jws(sonnet, key, Jose.Header(nonce = "oFvnlFP1wIhRlYS2jTaXbA", url = "/sign"))
 
       test(m"A flattened JWS is of the media type ACME requires"):
         summon[Jws.Flattened is Postable].mediaType(jws.flatten).show
-      . assert(_ == t"application/jose+json")
+      . assert(_ == "application/jose+json")
 
       // The server answers with the content type it was sent and the body it received.
       def post(): (Text, Text) =
         supervise:
           val server = SocketServer(0).handle:
             val kind: Text =
-              request.textHeaders.seek(_.key.lower == t"content-type").lay(t"")(_.value)
+              request.textHeaders.seek(_.key.lower == "content-type").lay("")(_.value)
 
             Http.Response(Http.Ok)(t"$kind\n${request.body().memoize.utf8}")
 
           try
             val url = t"http://localhost:${server.port}/sign".as[HttpUrl]
-            url.submit(Http.Post)(jws.flatten).receive[Text].cut(t"\n") match
+            url.submit(Http.Post)(jws.flatten).receive[Text].cut("\n") match
               case List(kind, body) => (kind, body)
-              case other            => (t"", other.join(t"\n"))
+              case other            => ("", other.join("\n"))
           finally server.cancel()
 
       test(m"A flattened JWS is posted as application/jose+json"):
         post()(0)
-      . check(_ == t"application/jose+json")
+      . check(_ == "application/jose+json")
 
       test(m"A posted JWS is received as the flattened JSON, and verifies"):
         Jws.read(post()(1).read[Json]).head.let(_.verify(key.public).read[Text])
@@ -315,7 +315,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
       test(m"A posted JWS keeps its nonce and URL"):
         Jws.read(post()(1).read[Json]).head.let(_.header).let: header =>
           (header.nonce, header.url)
-      . check(_ == (t"oFvnlFP1wIhRlYS2jTaXbA", t"/sign"))
+      . check(_ == ("oFvnlFP1wIhRlYS2jTaXbA", "/sign"))
 
     suite(m"JWE"):
       test(m"RFC 7516 A.1: the RSA-OAEP and A256GCM example decrypts"):
@@ -351,7 +351,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
         val key = jwk(Vectors.aesKwKey).symmetricKey[AesKeyWrap[128]]
         val first = Jwe.read(Vectors.generalJwe.read[Json]).head.or(panic(m"there are two"))
         capture[Jose.Error](first.decrypt[AesCbcHmac[256]](key)).reason
-      . assert(_ == Jose.Error.Reason.Mismatch(t"A128KW", t"RSA1_5"))
+      . assert(_ == Jose.Error.Reason.Mismatch("A128KW", "RSA1_5"))
 
       test(m"RFC 7516 A.4: the general serialization is written back unchanged"):
         Jwe.general(Jwe.read(Vectors.generalJwe.read[Json])).show
@@ -363,20 +363,20 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
       . assert(_ == farewell)
 
       test(m"RFC 7517 C: a key encrypted under a password decrypts"):
-        val password = Password(t"Thus from my lips, by yours, my sin is purged.")
+        val password = Password("Thus from my lips, by yours, my sin is purged.")
         val plaintext = Vectors.passwordJwe.as[Jwe].decrypt[AesCbcHmac[256]](password)
         Jose.parse(plaintext).as[Jwk].keyId
-      . assert(_ == t"juliet@capulet.lit")
+      . assert(_ == "juliet@capulet.lit")
 
       test(m"A password of the wrong case does not decrypt"):
-        val password = Password(t"thus from my lips, by yours, my sin is purged.")
+        val password = Password("thus from my lips, by yours, my sin is purged.")
         capture[Jose.Error](Vectors.passwordJwe.as[Jwe].decrypt[AesCbcHmac[256]](password)).reason
       . assert(_ == Jose.Error.Reason.Undecryptable)
 
       test(m"The content cipher must be the one the header names"):
         val key = jwk(Vectors.aesKwKey).symmetricKey[AesKeyWrap[128]]
         capture[Jose.Error](Vectors.aesKwJwe.as[Jwe].decrypt[AesGcm[128]](key)).reason
-      . assert(_ == Jose.Error.Reason.Mismatch(t"A128GCM", t"A128CBC-HS256"))
+      . assert(_ == Jose.Error.Reason.Mismatch("A128GCM", "A128CBC-HS256"))
 
       test(m"An altered ciphertext does not decrypt"):
         val key = jwk(Vectors.aesKwKey).symmetricKey[AesKeyWrap[128]]
@@ -389,13 +389,13 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
         val key = PrivateKey.generate[RsaOaep[2048, Sha2[256]]]()
         val jwe = Jwe[AesGcm[128]](sonnet, key.public).in[Text].as[Jwe]
         (jwe.header.algorithm, jwe.decrypt[AesGcm[128]](key).read[Text])
-      . assert(_ == (t"RSA-OAEP-256", sonnet))
+      . assert(_ == ("RSA-OAEP-256", sonnet))
 
       test(m"A192KW with A192CBC-HS384 round-trips"):
         val key = SymmetricKey.generate[AesKeyWrap[192]]()
         val jwe = Jwe[AesCbcHmac[384]](sonnet, key).in[Text].as[Jwe]
         (jwe.header.algorithm, jwe.header.encryption, jwe.decrypt[AesCbcHmac[384]](key).read[Text])
-      . assert(_ == (t"A192KW", t"A192CBC-HS384", sonnet))
+      . assert(_ == ("A192KW", "A192CBC-HS384", sonnet))
 
       test(m"A256KW with A256CBC-HS512 round-trips"):
         val key = SymmetricKey.generate[AesKeyWrap[256]]()
@@ -406,7 +406,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
         val key = SymmetricKey.generate[AesGcm[256]]()
         val jwe = Jwe[AesGcm[256]](sonnet, key).in[Text].as[Jwe]
         (jwe.header.algorithm, jwe.encryptedKey.length, jwe.decrypt[AesGcm[256]](key).read[Text])
-      . assert(_ == (t"dir", 0, sonnet))
+      . assert(_ == ("dir", 0, sonnet))
 
       test(m"Direct encryption with an AES-CBC-HMAC key round-trips"):
         val key = SymmetricKey.generate[AesCbcHmac[256]]()
@@ -416,11 +416,11 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
       test(m"A direct key must be a key of the content cipher"):
         val key = SymmetricKey.generate[AesGcm[128]]()
         capture[Jose.Error](Jwe[AesGcm[256]](sonnet, key)).reason
-      . assert(_ == Jose.Error.Reason.Mismatch(t"A128GCM", t"A256GCM"))
+      . assert(_ == Jose.Error.Reason.Mismatch("A128GCM", "A256GCM"))
 
       test(m"A192GCMKW is chosen in the header and round-trips"):
         val key = SymmetricKey.generate[AesGcm[192]]()
-        val jwe = Jwe[AesGcm[256]](sonnet, key, Jose.Header(algorithm = t"A192GCMKW")).in[Text].as[Jwe]
+        val jwe = Jwe[AesGcm[256]](sonnet, key, Jose.Header(algorithm = "A192GCMKW")).in[Text].as[Jwe]
         (jwe.header.vector.present, jwe.header.tag.present, jwe.decrypt[AesGcm[256]](key).read[Text])
       . assert(_ == (true, true, sonnet))
 
@@ -428,23 +428,23 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
         val key = PrivateKey.generate[Ecdh[256]]()
         val jwe = Jwe[AesGcm[128]](sonnet, key.public).in[Text].as[Jwe]
         (jwe.header.algorithm, jwe.encryptedKey.length, jwe.decrypt[AesGcm[128]](key).read[Text])
-      . assert(_ == (t"ECDH-ES", 0, sonnet))
+      . assert(_ == ("ECDH-ES", 0, sonnet))
 
       test(m"ECDH-ES sends its ephemeral key on the recipient's curve"):
         val key = PrivateKey.generate[Ecdh[384]]()
         Jwe[AesGcm[256]](sonnet, key.public).header.ephemeralKey.let(_.curve)
-      . assert(_ == t"P-384")
+      . assert(_ == "P-384")
 
       test(m"ECDH-ES+A128KW over P-521 round-trips"):
         val key = PrivateKey.generate[Ecdh[521]]()
-        val header = Jose.Header(algorithm = t"ECDH-ES+A128KW")
+        val header = Jose.Header(algorithm = "ECDH-ES+A128KW")
         val jwe = Jwe[AesCbcHmac[256]](sonnet, key.public, header).in[Text].as[Jwe]
         (jwe.header.algorithm, jwe.decrypt[AesCbcHmac[256]](key).read[Text])
-      . assert(_ == (t"ECDH-ES+A128KW", sonnet))
+      . assert(_ == ("ECDH-ES+A128KW", sonnet))
 
       test(m"ECDH-ES+A256KW with party information round-trips"):
         val key = PrivateKey.generate[Ecdh[256]]()
-        val header = Jose.Header(algorithm = t"ECDH-ES+A256KW", producer = t"QWxpY2U", recipient = t"Qm9i")
+        val header = Jose.Header(algorithm = "ECDH-ES+A256KW", producer = "QWxpY2U", recipient = "Qm9i")
         Jwe[AesGcm[256]](sonnet, key.public, header).in[Text].as[Jwe].decrypt[AesGcm[256]](key).read[Text]
       . assert(_ == sonnet)
 
@@ -452,7 +452,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
         val key = PrivateKey.generate[X25519]()
         val jwe = Jwe[AesGcm[256]](sonnet, key.public).in[Text].as[Jwe]
         (jwe.header.ephemeralKey.let(_.curve), jwe.decrypt[AesGcm[256]](key).read[Text])
-      . assert(_ == (t"X25519", sonnet))
+      . assert(_ == ("X25519", sonnet))
 
       test(m"ECDH-ES does not decrypt under another key"):
         val key = PrivateKey.generate[Ecdh[256]]()
@@ -463,23 +463,23 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
 
       test(m"An algorithm outside the key's family is refused"):
         val key = PrivateKey.generate[Ecdh[256]]()
-        capture[Jose.Error](Jwe[AesGcm[128]](sonnet, key.public, Jose.Header(algorithm = t"RSA-OAEP"))).reason
-      . assert(_ == Jose.Error.Reason.Mismatch(t"ECDH-ES", t"RSA-OAEP"))
+        capture[Jose.Error](Jwe[AesGcm[128]](sonnet, key.public, Jose.Header(algorithm = "RSA-OAEP"))).reason
+      . assert(_ == Jose.Error.Reason.Mismatch("ECDH-ES", "RSA-OAEP"))
 
       test(m"PBES2-HS512+A256KW round-trips with the header's iteration count"):
-        val password = Password(t"Thus with a kiss I die.")
-        val header = Jose.Header(algorithm = t"PBES2-HS512+A256KW", iterations = 1000)
+        val password = Password("Thus with a kiss I die.")
+        val header = Jose.Header(algorithm = "PBES2-HS512+A256KW", iterations = 1000)
         val jwe = Jwe[AesGcm[256]](sonnet, password, header).in[Text].as[Jwe]
         (jwe.header.iterations, jwe.decrypt[AesGcm[256]](password).read[Text])
       . assert(_ == (1000, sonnet))
 
       test(m"An absurd PBES2 iteration count is refused before any work is done"):
-        val password = Password(t"Thus with a kiss I die.")
-        val header = Jose.Header(algorithm = t"PBES2-HS256+A128KW", iterations = 1000)
+        val password = Password("Thus with a kiss I die.")
+        val header = Jose.Header(algorithm = "PBES2-HS256+A128KW", iterations = 1000)
         val jwe = Jwe[AesGcm[128]](sonnet, password, header)
-        val costly = Jose.Header.read(jwe.protection.or(t"")).copy(iterations = 2000000000)
+        val costly = Jose.Header.read(jwe.protection.or("")).copy(iterations = 2000000000)
         capture[Jose.Error](jwe.copy(protection = costly.encoded).decrypt[AesGcm[128]](password)).reason
-      . assert(_ == Jose.Error.Reason.Unsupported(t"PBES2 with 2000000000 iterations"))
+      . assert(_ == Jose.Error.Reason.Unsupported("PBES2 with 2000000000 iterations"))
 
       test(m"The flattened serialization round-trips"):
         val key = SymmetricKey.generate[AesKeyWrap[128]]()
@@ -489,15 +489,15 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
 
     suite(m"JWK"):
       test(m"RFC 7517 A.1: a key set is read, and a key found by its identifier"):
-        keys(Vectors.publicKeys)(t"2011-04-29").let(_.keyType)
-      . assert(_ == t"RSA")
+        keys(Vectors.publicKeys)("2011-04-29").let(_.keyType)
+      . assert(_ == "RSA")
 
       test(m"RFC 7517 A.1: a key that is not in the set is absent"):
-        keys(Vectors.publicKeys)(t"1599")
+        keys(Vectors.publicKeys)("1599")
       . assert(_ == Unset)
 
       test(m"RFC 7517 A.2: private keys in a set sign"):
-        val key = keys(Vectors.privateKeys)(t"2011-04-29").let(_.privateKey[Rsa[2048]])
+        val key = keys(Vectors.privateKeys)("2011-04-29").let(_.privateKey[Rsa[2048]])
         key.let(key => Jws(sonnet, key).verify(key.public).read[Text])
       . assert(_ == sonnet)
 
@@ -508,21 +508,21 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
 
       test(m"RFC 7638 3.1: the thumbprint of an RSA key"):
         jwk(Vectors.thumbprintKey).thumbprint[Sha2[256]]
-      . assert(_ == t"NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs")
+      . assert(_ == "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs")
 
       test(m"RFC 8037 A.3: the thumbprint of an Ed25519 key"):
         jwk(Vectors.ed25519Key).thumbprint[Sha2[256]]
-      . assert(_ == t"kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k")
+      . assert(_ == "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k")
 
       test(m"A thumbprint does not depend on a key's private members"):
         jwk(Vectors.ed25519Key).public.thumbprint[Sha2[256]]
-      . assert(_ == t"kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k")
+      . assert(_ == "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k")
 
       test(m"An RSA public key is written as the JWK it was read from"):
         val key = jwk(Vectors.rs256Key)
         val written = Jwk(key.publicKey[Rsa[2048]])
         (written.modulus, written.exponent)
-      . assert(_ == (jwk(Vectors.rs256Key).modulus, t"AQAB"))
+      . assert(_ == (jwk(Vectors.rs256Key).modulus, "AQAB"))
 
       test(m"An RSA private key is written as the JWK it was read from"):
         val key = jwk(Vectors.rs256Key)
@@ -555,15 +555,15 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
 
       test(m"A public JWK cannot be read as a private key"):
         capture[Jose.Error](jwk(Vectors.es256Key).public.privateKey[Ecdsa[256]]).reason
-      . assert(_ == Jose.Error.Reason.BadKey(t"the key has no d member"))
+      . assert(_ == Jose.Error.Reason.BadKey("the key has no d member"))
 
       test(m"A key of one type is not read as another"):
         capture[Jose.Error](jwk(Vectors.es256Key).publicKey[Rsa[2048]]).reason
-      . assert(_ == Jose.Error.Reason.BadKey(t"a key of type RSA was expected but it is of type EC"))
+      . assert(_ == Jose.Error.Reason.BadKey("a key of type RSA was expected but it is of type EC"))
 
       test(m"A key on one curve is not read as a key on another"):
         capture[Jose.Error](jwk(Vectors.es256Key).publicKey[Ecdsa[384]]).reason
-      . assert(_ == Jose.Error.Reason.BadKey(t"the key is not on the curve P-384"))
+      . assert(_ == Jose.Error.Reason.BadKey("the key is not on the curve P-384"))
 
       test(m"A generated key round-trips through its JWK text"):
         val key = PrivateKey.generate[Ecdsa[384]]()
@@ -580,7 +580,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
         given Clock = early
         val key = jwk(Vectors.hs256Key).symmetricKey[HmacCipher[Sha2[256]]]
         Jwt.verify(Vectors.hs256Jws, key).claims.issuer
-      . assert(_ == t"joe")
+      . assert(_ == "joe")
 
       test(m"RFC 7519 3.1: the example token has expired at its expiry time"):
         given Clock = late
@@ -596,7 +596,7 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
 
       test(m"An application's own claim is read from the token"):
         val key = jwk(Vectors.hs256Key).symmetricKey[HmacCipher[Sha2[256]]]
-        Jwt.read(Vectors.hs256Jws.as[Jws].verify(key)).json(t"http://example.com/is_root").as[Boolean]
+        Jwt.read(Vectors.hs256Jws.as[Jws].verify(key)).json("http://example.com/is_root").as[Boolean]
       . assert(identity)
 
       test(m"A token of registered and custom claims round-trips"):
@@ -605,38 +605,38 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
 
         val claims =
           Jwt.Claims
-            ( issuer   = t"globe",
-              subject  = t"burbage",
-              audience = List(t"groundlings"),
+            ( issuer   = "globe",
+              subject  = "burbage",
+              audience = List("groundlings"),
               expiry   = Instant.of[Unix](1300819380000L),
-              id       = t"1599" )
+              id       = "1599" )
 
-        val token = Jwt(claims, Role(t"Hamlet", t"Hamlet")).sign(key).in[Text]
+        val token = Jwt(claims, Role("Hamlet", "Hamlet")).sign(key).in[Text]
         val jwt = Jwt.verify(token, key.public)
         (jwt.claims, jwt.json.as[Role])
       . assert(_ == (
           Jwt.Claims
-            ( issuer   = t"globe",
-              subject  = t"burbage",
-              audience = List(t"groundlings"),
+            ( issuer   = "globe",
+              subject  = "burbage",
+              audience = List("groundlings"),
               expiry   = Instant.of[Unix](1300819380000L),
-              id       = t"1599" ),
-          Role(t"Hamlet", t"Hamlet") ))
+              id       = "1599" ),
+          Role("Hamlet", "Hamlet") ))
 
       test(m"A signed token's header says it is a JWT"):
         val key = PrivateKey.generate[Ed25519]()
-        Jwt(Jwt.Claims(issuer = t"globe")).sign(key).header.mediaType
-      . assert(_ == t"JWT")
+        Jwt(Jwt.Claims(issuer = "globe")).sign(key).header.mediaType
+      . assert(_ == "JWT")
 
       test(m"A single audience is written as a string and several as an array"):
-        val one = Jwt(Jwt.Claims(audience = List(t"groundlings"))).json.show
-        val two = Jwt(Jwt.Claims(audience = List(t"groundlings", t"gallery"))).json.show
+        val one = Jwt(Jwt.Claims(audience = List("groundlings"))).json.show
+        val two = Jwt(Jwt.Claims(audience = List("groundlings", "gallery"))).json.show
         (one, two)
-      . assert(_ == (t"""{"aud":"groundlings"}""", t"""{"aud":["groundlings","gallery"]}"""))
+      . assert(_ == ("""{"aud":"groundlings"}""", """{"aud":["groundlings","gallery"]}"""))
 
       test(m"A token for several audiences is read"):
-        Jwt.read(t"""{"aud":["groundlings","gallery"]}""".in[Data]).claims.audience
-      . assert(_ == List(t"groundlings", t"gallery"))
+        Jwt.read("""{"aud":["groundlings","gallery"]}""".in[Data]).claims.audience
+      . assert(_ == List("groundlings", "gallery"))
 
       test(m"A token is refused before its time"):
         given Clock = early
@@ -646,38 +646,38 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
 
       test(m"A token from an unexpected issuer is refused"):
         given Clock = early
-        capture[Jose.Error](Jwt(Jwt.Claims(issuer = t"rose")).validate(issuer = t"globe")).reason
-      . assert(_ == Jose.Error.Reason.Issuer(t"rose"))
+        capture[Jose.Error](Jwt(Jwt.Claims(issuer = "rose")).validate(issuer = "globe")).reason
+      . assert(_ == Jose.Error.Reason.Issuer("rose"))
 
       test(m"A token for another audience is refused"):
         given Clock = early
-        val jwt = Jwt(Jwt.Claims(audience = List(t"gallery")))
-        capture[Jose.Error](jwt.validate(audience = t"groundlings")).reason
+        val jwt = Jwt(Jwt.Claims(audience = List("gallery")))
+        capture[Jose.Error](jwt.validate(audience = "groundlings")).reason
       . assert(_ == Jose.Error.Reason.Audience)
 
       test(m"A token with no audience fails an audience check"):
         given Clock = early
-        capture[Jose.Error](Jwt(Jwt.Claims()).validate(audience = t"groundlings")).reason
+        capture[Jose.Error](Jwt(Jwt.Claims()).validate(audience = "groundlings")).reason
       . assert(_ == Jose.Error.Reason.Audience)
 
       test(m"A claim of the wrong type is an error"):
-        capture[Jose.Error](Jwt.read(t"""{"exp":"tomorrow"}""".in[Data])).reason
-      . assert(_ == Jose.Error.Reason.Claim(t"exp"))
+        capture[Jose.Error](Jwt.read("""{"exp":"tomorrow"}""".in[Data])).reason
+      . assert(_ == Jose.Error.Reason.Claim("exp"))
 
       test(m"A token with a fractional expiry is read to the millisecond"):
-        Jwt.read(t"""{"exp":1300819380.5}""".in[Data]).claims.expiry.let(_.long)
+        Jwt.read("""{"exp":1300819380.5}""".in[Data]).claims.expiry.let(_.long)
       . assert(_ == 1300819380500L)
 
     suite(m"Bearer authentication"):
       def rawRequest(port: Int, request: Text): Text =
         val socket = java.net.Socket("localhost", port)
         val out = socket.getOutputStream.nn
-        out.write(request.s.getBytes("US-ASCII").nn)
+        out.write(Primitive.getBytes(request, "US-ASCII"))
         out.flush()
         socket.shutdownOutput()
         val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
         socket.close()
-        response.tt
+        response
 
       val key = PrivateKey.generate[Ed25519]()
       val publicKey = key.public
@@ -685,37 +685,37 @@ object Tests extends Suite("jose", m"Sigillate tests") uses soundness.threads:
       def token(claims: Jwt.Claims): Text = Jwt(claims).sign(key).in[Text]
 
       def request(authorization: Optional[Text]): Text =
-        val header = authorization.lay(t"")(value => t"Authorization: $value\r\n")
+        val header = authorization.lay("")(value => t"Authorization: $value\r\n")
 
         supervise:
           val server = SocketServer(0).handle:
-            bearerAuth(publicKey, t"globe", audience = t"groundlings"):
-              Http.Response(Http.Ok)(t"welcome, ${jwt.claims.subject.or(t"stranger")}")
+            bearerAuth(publicKey, "globe", audience = "groundlings"):
+              Http.Response(Http.Ok)(t"welcome, ${jwt.claims.subject.or("stranger")}")
 
           try rawRequest(server.port, t"GET / HTTP/1.1\r\nHost: localhost\r\n$header\r\n")
           finally server.cancel()
 
-      val admitted = Jwt.Claims(subject = t"burbage", audience = List(t"groundlings"))
+      val admitted = Jwt.Claims(subject = "burbage", audience = List("groundlings"))
 
       test(m"A request with a valid token reaches the handler with its claims"):
         request(t"Bearer ${token(admitted)}")
-      . check(_.contains(t"welcome, burbage"))
+      . check(_.contains("welcome, burbage"))
 
       test(m"A request with no token is challenged"):
         request(Unset)
       . check: response =>
-          response.contains(t"401") && response.contains(t"""Bearer realm="globe"""")
-          && !response.contains(t"invalid_token")
+          response.contains("401") && response.contains("""Bearer realm="globe"""")
+          && !response.contains("invalid_token")
 
       test(m"A token for another audience is refused as invalid"):
-        request(t"Bearer ${token(admitted.copy(audience = List(t"gallery")))}")
-      . check(response => response.contains(t"401") && response.contains(t"invalid_token"))
+        request(t"Bearer ${token(admitted.copy(audience = List("gallery")))}")
+      . check(response => response.contains("401") && response.contains("invalid_token"))
 
       test(m"A token signed by another key is refused as invalid"):
         val other = PrivateKey.generate[Ed25519]()
         request(t"Bearer ${Jwt(admitted).sign(other).in[Text]}")
-      . check(response => response.contains(t"401") && response.contains(t"invalid_token"))
+      . check(response => response.contains("401") && response.contains("invalid_token"))
 
       test(m"Text that is not a token is refused as invalid"):
-        request(t"Bearer falstaff")
-      . check(response => response.contains(t"401") && response.contains(t"invalid_token"))
+        request("Bearer falstaff")
+      . check(response => response.contains("401") && response.contains("invalid_token"))

@@ -221,19 +221,6 @@ object Inlinable:
     override def write(value: Term of Text, out: Term of AnyRef)(using Quotes, Lucid[Text])
     :   Term of Unit =
 
-      '{Json.Printable.writeString($out, $value.s)}
-
-  given string: (String is Inlinable) = new Inlinable:
-    type Self = String
-
-    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[String]): Term of String =
-      '{$reader.string().s}
-
-    override def prints: Boolean = true
-
-    override def write(value: Term of String, out: Term of AnyRef)(using Quotes, Lucid[String])
-    :   Term of Unit =
-
       '{Json.Printable.writeString($out, $value)}
 
   given iterable: [collection <: Iterable, element]

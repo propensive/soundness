@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 2 1 0 141ccaccb30c650e1642e96954de1c32
++       val document: Markdown of Layout = Parser.parse("Pursued by a *bear*.")
+
+@ 0 2 0 01c594ea8ed7e8e80ef1a29339db1ace
++       val document: Markdown of Layout = Parser.parse("Pursued by a *bear*.")
++       val phrase: Markdown of Prose = Markdown(Prose.Emphasis(Prose.Textual("bear")))
+
+@ 1 1 0 1ae693269fca24340e4c2cef25fc71ea
++       val phrase: Markdown of Prose = Markdown(Prose.Emphasis(Prose.Textual("bear")))

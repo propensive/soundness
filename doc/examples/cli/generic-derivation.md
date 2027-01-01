@@ -11,7 +11,7 @@ frame
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
       def theatre(args: List[Text]): Unit = application(args):
-        val genre: Optional[Text] = Flag[Text](t"genre")()
+        val genre: Optional[Text] = Flag[Text]("genre")()
         Exit.Ok
 frame
   label A flag of an enumeration
@@ -25,7 +25,7 @@ frame
         case Comedy, History, Tragedy
 
       def theatre(args: List[Text]): Unit = application(args):
-        val genre: Optional[Genre] = Flag[Genre](t"genre")()
+        val genre: Optional[Genre] = Flag[Genre]("genre")()
         Exit.Ok
 ##
 ```

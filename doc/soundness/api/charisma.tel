@@ -16,10 +16,10 @@ detail
     import PeriodicTable.{H, O}
 
     val water = H[2]*O
-    water.show                                  // t"H₂O"
+    water.show                                  // "H₂O"
 
     val synthesis = H[2]*2 + O[2] --> water*2
-    synthesis.show                              // t"2H₂ + O₂ → 2H₂O"
+    synthesis.show                              // "2H₂ + O₂ → 2H₂O"
     synthesis.balanced                          // true
     ```
 
@@ -59,9 +59,9 @@ entry .Chemical   a namespace for the chemistry vocabulary: elements, formulas a
         import PeriodicTable.{O, Fe}
 
         Fe.number      // 26
-        Fe.show        // t"Fe"
-        O[2].show      // t"O₂"
-        Fe.inspect     // t"⚛Fe(26)"
+        Fe.show        // "Fe"
+        O[2].show      // "O₂"
+        Fe.inspect     // "⚛Fe(26)"
         ```
 
         An element shows as its bare symbol, and inspects with an atom sign and its atomic
@@ -88,9 +88,9 @@ entry .Chemical   a namespace for the chemistry vocabulary: elements, formulas a
         import PeriodicTable.{H, O}
 
         val reactants = H[2]*2 + O[2]
-        reactants.show       // t"2H₂ + O₂"
+        reactants.show       // "2H₂ + O₂"
         reactants.atoms      // Map(H -> 4, O -> 2)
-        reactants.inspect    // t"2H₂ + 1O₂"
+        reactants.inspect    // "2H₂ + 1O₂"
         ```
 
         A coefficient of 1 is left implicit by `show` but written out by `inspect`, so a
@@ -115,19 +115,19 @@ entry .Chemical   a namespace for the chemistry vocabulary: elements, formulas a
               import soundness.*
               import PeriodicTable.{H, O}
 
-              (H[2]*2 + O[2] --> (H[2]*O)*2).show   // t"2H₂ + O₂ → 2H₂O"
+              (H[2]*2 + O[2] --> (H[2]*O)*2).show   // "2H₂ + O₂ → 2H₂O"
         alternative Both directions
           code
               import soundness.*
               import PeriodicTable.{H, O}
 
-              (H[2]*2 + O[2] <=> (H[2]*O)*2).show   // t"2H₂ + O₂ ⇄ 2H₂O"
+              (H[2]*2 + O[2] <=> (H[2]*O)*2).show   // "2H₂ + O₂ ⇄ 2H₂O"
         alternative Equilibrium
           code
               import soundness.*
               import PeriodicTable.{H, O}
 
-              (H[2]*2 + O[2] <~> (H[2]*O)*2).show   // t"2H₂ + O₂ ⇋ 2H₂O"
+              (H[2]*2 + O[2] <~> (H[2]*O)*2).show   // "2H₂ + O₂ ⇋ 2H₂O"
         ##
         ```
 
@@ -162,9 +162,9 @@ entry .Molecule   atoms bonded together, with an electric charge and an optional
       import soundness.*
       import PeriodicTable.{C, Cl, H, O, S}
 
-      (C[6]*H[12]*O[6]).show                          // t"C₆H₁₂O₆"
-      (S*O[4]).ion(-2).show                           // t"O₄S²⁻"
-      (-Cl.molecule).inState(PhysicalState.Aqueous).show  // t"Cl⁻(aq)"
+      (C[6]*H[12]*O[6]).show                          // "C₆H₁₂O₆"
+      (S*O[4]).ion(-2).show                           // "O₄S²⁻"
+      (-Cl.molecule).inState(PhysicalState.Aqueous).show  // "Cl⁻(aq)"
       ```
 
       It shows in Hill order: carbon first and then hydrogen when the molecule has carbon,
@@ -192,10 +192,10 @@ entry .Molecular   anything which is a molecule: bonds with `*`, scales, and car
       import soundness.*
       import PeriodicTable.{Cl, H, N, Na, O}
 
-      (H[2]*O).show          // t"H₂O": a bond
-      (H[2]*O ** 3).show     // t"H₆O₃": every atom tripled, one molecule
-      (H[2]*O*2).show        // t"2H₂O": a coefficient, a formula
-      (+(N*H[4])).show       // t"H₄N⁺"
+      (H[2]*O).show          // "H₂O": a bond
+      (H[2]*O ** 3).show     // "H₆O₃": every atom tripled, one molecule
+      (H[2]*O*2).show        // "2H₂O": a coefficient, a formula
+      (+(N*H[4])).show       // "H₄N⁺"
       (+Na*(-Cl)).charge     // 0
       ```
 
@@ -220,7 +220,7 @@ entry .Molecular   anything which is a molecule: bonds with `*`, scales, and car
       import soundness.*
       import PeriodicTable.{Cl, Na}
 
-      (Na*Cl).inState(PhysicalState.Aqueous).show   // t"ClNa(aq)"
+      (Na*Cl).inState(PhysicalState.Aqueous).show   // "ClNa(aq)"
       ```
 
       Mind the precedence: `Na*Cl.inState(…)` sets the state on the chlorine alone, and the
@@ -286,16 +286,16 @@ entry .PeriodicTable   the 118 chemical elements, by symbol, atomic number or na
       import PeriodicTable.{Fe, H}
 
       PeriodicTable(26)         // Fe
-      PeriodicTable(t"Cu")      // Cu
-      PeriodicTable(t"cu")      // Unset: symbols are case-sensitive
+      PeriodicTable("Cu")      // Cu
+      PeriodicTable("cu")      // Unset: symbols are case-sensitive
       PeriodicTable(119)        // Unset
-      PeriodicTable.element(119).name   // t"Ununennium"
+      PeriodicTable.element(119).name   // "Ununennium"
       ```
 
       Beyond oganesson, `.element` gives the IUPAC systematic element for any atomic number.
   refer charisma.Chemical.Element
   entry .apply   the element with an atomic number or a symbol, or `Unset` if there is none
-      `PeriodicTable(26)` and `PeriodicTable(t"Fe")` are both iron; a number outside 1 to 118
+      `PeriodicTable(26)` and `PeriodicTable("Fe")` are both iron; a number outside 1 to 118
       or an unknown symbol is `Unset`. Symbol lookup is case-sensitive.
   entry .elements   every element, in order of atomic number
   entry .symbols   every element, keyed by its symbol

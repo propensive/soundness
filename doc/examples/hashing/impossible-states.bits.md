@@ -11,14 +11,14 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
 
-      val fingerprint = t"Hello world".digest[Sha2[384]]
+      val fingerprint = "Hello world".digest[Sha2[384]]
 frame
   label A size which does not
   errors show
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
 
-      val fingerprint = t"Hello world".digest[Sha2[300]]
+      val fingerprint = "Hello world".digest[Sha2[300]]
 ##
 ```
 

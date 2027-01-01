@@ -13,7 +13,7 @@ frame
       import httpBackends.javaNetHttp, internetAccess.online, logging.silentLogging
       import strategies.throwUnsafely
 
-      def script() = url"https://example.com/hamlet".fetch(accept = t"application/json")
+      def script() = url"https://example.com/hamlet".fetch(accept = "application/json")
 frame
   label A checked media type
   highlight media"application/json"  checked against the registry

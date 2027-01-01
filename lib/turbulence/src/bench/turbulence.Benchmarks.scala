@@ -104,7 +104,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   // The 4 MB input as Base64, for the decoding rows: as `Text` for Soundness and as the `String`
   // a user of `java.util.Base64` would hold.
   lazy val inputBase64: Text = input.serialize[Base64]
-  lazy val inputBase64String: String = inputBase64.s
+  lazy val inputBase64String: String = inputBase64
   // Kyo's `Stream.init` wants a stdlib `Seq`; a zero-copy `ArraySeq` keeps the
   // comparison fair, so this deliberately stays a stdlib interop boundary.
   lazy val inputSeq: scala.collection.immutable.ArraySeq[Byte] =
@@ -130,10 +130,10 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   // ~4 MB of UTF-8 text with multi-byte characters, so the decode exercises the
   // cross-chunk continuation path in every library.
   lazy val textData: Data =
-    val unit = t"The quick brown fox — jümps over the lazy dog. café ☕ 数据 🚀\n"
+    val unit = "The quick brown fox — jümps over the lazy dog. café ☕ 数据 🚀\n"
     val builder = new java.lang.StringBuilder(4 << 20)
-    while builder.length < (4 << 20) do builder.append(unit.s)
-    Data(Universal.toString(builder).getBytes("UTF-8").nn*)
+    while builder.length < (4 << 20) do builder.append(unit)
+    Data(Primitive.getBytes(Universal.toString(builder), "UTF-8")*)
   lazy val textArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](textData)
 
   // ~4 MB of ASCII lines, as a log is: a numbered line of verse, from 30 to 170 bytes long.
@@ -147,10 +147,13 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
 
     while builder.length < (4 << 20) do
       val length = 20 + (line*37)%140
-      builder.append(String.format("%08d ", line)).append(verse.substring(0, length)).append('\n')
+
+      builder.append
+        ( String.format("%08d ", line)).append(Primitive.substring(verse, 0, length)).append('\n' )
+
       line += 1
 
-    Data(Universal.toString(builder).getBytes("US-ASCII").nn*)
+    Data(Primitive.getBytes(Universal.toString(builder), "US-ASCII")*)
 
   lazy val logArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](logData)
 
@@ -191,10 +194,10 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   // Built from whole text units, as `textData` is — not a byte-slice of it, which could
   // cut a multi-byte character at the corpus end.
   lazy val smallText: Data =
-    val unit = t"The quick brown fox — jümps over the lazy dog. café ☕ 数据 🚀\n"
+    val unit = "The quick brown fox — jümps over the lazy dog. café ☕ 数据 🚀\n"
     val builder = new java.lang.StringBuilder(256*1024 + 128)
-    while builder.length < 256*1024 do builder.append(unit.s)
-    Data(Universal.toString(builder).getBytes("UTF-8").nn*)
+    while builder.length < 256*1024 do builder.append(unit)
+    Data(Primitive.getBytes(Universal.toString(builder), "UTF-8")*)
   lazy val smallTextArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](smallText)
 
   // The 256 KiB split into four equal parts, one per source stream for saturated fan-in.
@@ -267,9 +270,9 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   def run(): Unit =
     val bench = Bench()
     val stress = Stress()
-    val constrained = Stress(heap = t"128m")
-    val gated = Stress(heap = t"2g", cpus = 4)
-    val saturated = Stress(heap = t"2g")
+    val constrained = Stress(heap = "128m")
+    val gated = Stress(heap = "2g", cpus = 4)
+    val saturated = Stress(heap = "2g")
     val profile = Profile()
     val size = input.length*Byte
     val textSize = textData.length*Byte
@@ -394,7 +397,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
     suite(m"UTF-8 decode (4 MB)"):
       bench(m"Soundness  via(Charset)")
         ( target = 1*Second, operationSize = textSize ):
-        '{ turbulence.Benchmarks.textData.stream.via(summon[Charset]).memoize.s.length }
+        '{ Primitive.length(turbulence.Benchmarks.textData.stream.via(summon[Charset]).memoize) }
 
       // The memoize row above concatenates the full 5 MB Text; this row counts
       // chars per window, the same aggregation shape as the FS2/ZIO rows.
@@ -412,14 +415,14 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{
             import cats.effect.unsafe.implicits.global
             fs2.Stream.chunk(fs2.Chunk.array(turbulence.Benchmarks.textArray)).covary[cats.effect.IO]
-            . through(fs2.text.utf8.decode).map(_.length).compile.fold(0)(_ + _).unsafeRunSync()
+            . through(fs2.text.utf8.decode).map(Primitive.length(_)).compile.fold(0)(_ + _).unsafeRunSync()
         }
 
       bench(m"ZIO  ZPipeline.utfDecode")(target = 1*Second, operationSize = textSize):
         '{
             turbulence.Benchmarks.runZio:
               zio.stream.ZStream.fromChunk(zio.Chunk.fromArray(turbulence.Benchmarks.textArray))
-              . via(zio.stream.ZPipeline.utfDecode).map(_.length).runSum
+              . via(zio.stream.ZPipeline.utfDecode).map(Primitive.length(_)).runSum
         }
 
     // Line splitting: UTF-8 decode then split the 4 MB corpus into lines,
@@ -582,7 +585,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             val comp = fs2.compression.Compression.forSync[cats.effect.IO]
             fs2.Stream.chunk(fs2.Chunk.array(turbulence.Benchmarks.gzippedTextArray)).covary[cats.effect.IO]
             . through(comp.gunzip()).flatMap(_.content)
-            . through(fs2.text.utf8.decode).map(_.length).compile.fold(0)(_ + _).unsafeRunSync()
+            . through(fs2.text.utf8.decode).map(Primitive.length(_)).compile.fold(0)(_ + _).unsafeRunSync()
         }
 
       bench(m"ZIO  gunzip.utfDecode")(target = 1*Second, operationSize = textSize):
@@ -590,7 +593,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             turbulence.Benchmarks.runZio:
               zio.stream.ZStream.fromChunk(zio.Chunk.fromArray(turbulence.Benchmarks.gzippedTextArray))
               . via(zio.stream.ZPipeline.gunzip()).via(zio.stream.ZPipeline.utfDecode)
-              . map(_.length).runSum
+              . map(Primitive.length(_)).runSum
         }
 
     // Chained example O: gzip -> base64 -> debase64 -> gunzip. The "armored
@@ -724,7 +727,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             . through(fs2.text.utf8.decode).through(fs2.text.utf8.encode)
             . through(fs2.text.utf8.decode).through(fs2.text.utf8.encode)
             . through(fs2.text.utf8.decode)
-            . map(_.length).compile.fold(0)(_ + _).unsafeRunSync()
+            . map(Primitive.length(_)).compile.fold(0)(_ + _).unsafeRunSync()
         }
 
       bench(m"ZIO  utfDecode/utf8Encode x2.5")(target = 1*Second, operationSize = textSize):
@@ -734,7 +737,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               . via(zio.stream.ZPipeline.utfDecode).via(zio.stream.ZPipeline.utf8Encode)
               . via(zio.stream.ZPipeline.utfDecode).via(zio.stream.ZPipeline.utf8Encode)
               . via(zio.stream.ZPipeline.utfDecode)
-              . map(_.length).runSum
+              . map(Primitive.length(_)).runSum
         }
 
     // Chained example R: transcode + base64 armor (no compression, 2-way).
@@ -758,7 +761,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             . through(fs2.text.utf8.decode).through(fs2.text.utf8.encode)
             . through(fs2.text.base64.encode).through(fs2.text.base64.decode)
             . through(fs2.text.utf8.decode)
-            . map(_.length).compile.fold(0)(_ + _).unsafeRunSync()
+            . map(Primitive.length(_)).compile.fold(0)(_ + _).unsafeRunSync()
         }
 
     // Chained example S: slice + transcode (no compression, 3-way), combining
@@ -801,17 +804,17 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
     suite(m"Base64 encode (4 MB)"):
       bench(m"Soundness  serialize[Base64]")
         ( target = 1*Second, operationSize = size ):
-        '{ turbulence.Benchmarks.input.serialize[Base64].s.length }
+        '{ Primitive.length(turbulence.Benchmarks.input.serialize[Base64]) }
 
       bench(m"FS2  text.base64.encode")(target = 1*Second, operationSize = size):
         '{
             import cats.effect.unsafe.implicits.global
             fs2.Stream.chunk(fs2.Chunk.array(turbulence.Benchmarks.inputArray)).covary[cats.effect.IO]
-            . through(fs2.text.base64.encode).map(_.length).compile.fold(0)(_ + _).unsafeRunSync()
+            . through(fs2.text.base64.encode).map(Primitive.length(_)).compile.fold(0)(_ + _).unsafeRunSync()
         }
 
       bench(m"JDK  java.util.Base64")(target = 1*Second, operationSize = size):
-        '{ java.util.Base64.getEncoder.encodeToString(turbulence.Benchmarks.inputArray).length }
+        '{ Primitive.length(java.util.Base64.getEncoder.encodeToString(turbulence.Benchmarks.inputArray)) }
 
     // Example D, reversed: a whole Base64 value decoded at once, against the JDK's decoder.
     suite(m"Base64 decode (4 MB)"):
@@ -873,7 +876,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{ turbulence.Benchmarks.inputChunks.read[Data].length }
 
       bench(m"Soundness  read[Text] (decode)")(target = 1*Second, operationSize = textSize):
-        '{ turbulence.Benchmarks.textData.read[Text].s.length }
+        '{ Primitive.length(turbulence.Benchmarks.textData.read[Text]) }
 
     // Example G: `Buffering` block-size sensitivity for the gzip staging buffer.
     suite(m"Buffering block-size sweep: gzip (4 MB)"):
@@ -940,13 +943,13 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
     suite(m"Hex / Base32 encode (4 MB)"):
       bench(m"Soundness  serialize[Hex]")
         ( target = 1*Second, operationSize = size ):
-        '{ turbulence.Benchmarks.input.serialize[Hex].s.length }
+        '{ Primitive.length(turbulence.Benchmarks.input.serialize[Hex]) }
 
       bench(m"JDK  HexFormat")(target = 1*Second, operationSize = size):
         '{ java.util.HexFormat.of.formatHex(turbulence.Benchmarks.inputArray).length }
 
       bench(m"Soundness  serialize[Base32]")(target = 1*Second, operationSize = size):
-        '{ turbulence.Benchmarks.input.serialize[Base32].s.length }
+        '{ turbulence.Benchmarks.input.serialize[Base32].length }
 
     // Example K: `pump` pump (pull -> push OutputStream sink) vs `memoize`.
     suite(m"pump pump vs memoize (4 MB)"):

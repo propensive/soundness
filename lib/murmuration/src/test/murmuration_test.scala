@@ -100,7 +100,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == false)
 
       test(m"a set contains its element"):
-        Set(t"a", t"b").has(t"a")
+        Set("a", "b").has("a")
       . assert(_ == true)
 
       test(m"a sequence contains its element"):
@@ -108,11 +108,11 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"text contains its character"):
-        t"hello".has('e')
+        "hello".has('e')
       . assert(_ == true)
 
       test(m"text does not contain an absent character"):
-        t"hello".has('z')
+        "hello".has('z')
       . assert(_ == false)
 
     suite(m"map"):
@@ -125,20 +125,20 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == Set(2, 4, 6))
 
       test(m"mapping may change the element type"):
-        List(1, 2).map(Universal.toString(_).tt)
-      . assert(_ == List(t"1", t"2"))
+        List(1, 2).map(Universal.toString(_))
+      . assert(_ == List("1", "2"))
 
       // A `Map` is `Mappable` over its *values*: mapping preserves the keys, which is the whole
       // reason `map` is driven by `Mappable` rather than by `Traversable` plus `Reshapable`.
       test(m"a map maps its values, keeping its keys"):
-        Map(t"a" -> 1, t"b" -> 2).map(_*10)
-      . assert(_ == Map(t"a" -> 10, t"b" -> 20))
+        Map("a" -> 1, "b" -> 2).map(_*10)
+      . assert(_ == Map("a" -> 10, "b" -> 20))
 
     suite(m"remap"):
       // `remap` is the pairwise counterpart: it sees a `Map`'s entries as tuples.
       test(m"a map remaps its entries as pairs"):
-        Map(t"a" -> 1).remap { (key, value) => (key, value + 1) }
-      . assert(_ == Map(t"a" -> 2))
+        Map("a" -> 1).remap { (key, value) => (key, value + 1) }
+      . assert(_ == Map("a" -> 2))
 
       test(m"a list remaps like map"):
         List(1, 2).remap(_ + 1)
@@ -176,15 +176,15 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       // Text takes an overload that goes through `String.indexOf`, skipping the traversal
       // entirely; it must agree with the generic definition.
       test(m"text subsumes a substring"):
-        t"hello world".subsumes(t"lo wo")
+        "hello world".subsumes("lo wo")
       . assert(_ == true)
 
       test(m"text does not subsume a non-substring"):
-        t"hello world".subsumes(t"lowo")
+        "hello world".subsumes("lowo")
       . assert(_ == false)
 
       test(m"text subsumes the empty text"):
-        t"hello".subsumes(t"")
+        "hello".subsumes("")
       . assert(_ == true)
 
     suite(m"starts and ends on bytes"):
@@ -346,12 +346,12 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == List(3))
 
       test(m"zip pairs elements positionally"):
-        List(1, 2, 3).zip(List(t"a", t"b", t"c"))
-      . assert(_ == List((1, t"a"), (2, t"b"), (3, t"c")))
+        List(1, 2, 3).zip(List("a", "b", "c"))
+      . assert(_ == List((1, "a"), (2, "b"), (3, "c")))
 
       test(m"zip stops at the shorter side"):
-        List(1, 2, 3).zip(List(t"a"))
-      . assert(_ == List((1, t"a")))
+        List(1, 2, 3).zip(List("a"))
+      . assert(_ == List((1, "a")))
 
     suite(m"group, sort and distinct"):
       test(m"grouping keys the source's own shape"):
@@ -440,27 +440,27 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       // into when the lambda's result is not itself a pair. Ambiguity here is the classic
       // failure mode, so each rung is pinned.
       test(m"a map whose entries map to pairs stays a map"):
-        Map(1 -> t"a").remap { (key, value) => (key + 1, value) }
-      . assert(_ == Map(2 -> t"a"))
+        Map(1 -> "a").remap { (key, value) => (key + 1, value) }
+      . assert(_ == Map(2 -> "a"))
 
       test(m"a map whose entries map to non-pairs becomes a list"):
-        Map(1 -> t"a").remap { (key, value) => key }
+        Map(1 -> "a").remap { (key, value) => key }
       . assert(_ == List(1))
 
       test(m"a ledger whose entries map to non-pairs becomes a list"):
-        Ledger(1 -> t"a", 2 -> t"b").remap { (key, value) => key }
+        Ledger(1 -> "a", 2 -> "b").remap { (key, value) => key }
       . assert(_ == List(1, 2))
 
       test(m"a ledger keeps insertion order when reshaped to a list"):
-        Ledger(2 -> t"b", 1 -> t"a").remap { (key, value) => key }
+        Ledger(2 -> "b", 1 -> "a").remap { (key, value) => key }
       . assert(_ == List(2, 1))
 
       test(m"text reshapes to text"):
-        t"hello".filter(_ != 'l')
-      . assert(_ == t"heo")
+        "hello".filter(_ != 'l')
+      . assert(_ == "heo")
 
       test(m"text traverses as characters"):
-        t"abc".fold(0)((total, _) => total + 1)
+        "abc".fold(0)((total, _) => total + 1)
       . assert(_ == 3)
 
     suite(m"Iterator"):
@@ -565,19 +565,19 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       // `safely` block out of the block (#2678).
       test(m"a chain cannot carry a tactic out of its block"):
         demilitarize:
-          val escaped: Chain[Int] = safely(Chain(t"1", t"x").map(_.as[Int])).or(Chain())
+          val escaped: Chain[Int] = safely(Chain("1", "x").map(_.as[Int])).or(Chain())
         . nil
       . assert(_ == false)
 
       test(m"a chain evaluated within its block leaves it"):
         safely:
-          val numbers = Chain(t"1", t"2").map(_.as[Int])
+          val numbers = Chain("1", "2").map(_.as[Int])
           numbers.strict
         . or(Chain()).to[List]
       . assert(_ == List(1, 2))
 
       test(m"a chain which retains a tactic converts to a list within its block"):
-        safely(Chain(t"1", t"2").map(_.as[Int]).to[List]).or(Nil)
+        safely(Chain("1", "2").map(_.as[Int]).to[List]).or(Nil)
       . assert(_ == List(1, 2))
 
       test(m"a chain made with a pure function retains nothing"):
@@ -687,18 +687,18 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       test(m"text sorts to text"):
         import sortingAlgorithms.quicksort
-        t"soundness".sort
-      . assert(_ == t"dennosssu")
+        "soundness".sort
+      . assert(_ == "dennosssu")
 
       test(m"sorting by a projection under each algorithm"):
         import sortingAlgorithms.heapsort
-        List(t"ccc", t"a", t"bb").order(_.s.length)
-      . assert(_ == List(t"a", t"bb", t"ccc"))
+        List("ccc", "a", "bb").order(_.length)
+      . assert(_ == List("a", "bb", "ccc"))
 
       // The stable algorithms must leave equal-keyed elements in their source order; the pairs
       // share a key, so only their relative order can tell the difference.
-      val pairs = List((1, t"a"), (0, t"b"), (1, t"c"), (0, t"d"), (1, t"e"))
-      val stably = List((0, t"b"), (0, t"d"), (1, t"a"), (1, t"c"), (1, t"e"))
+      val pairs = List((1, "a"), (0, "b"), (1, "c"), (0, "d"), (1, "e"))
+      val stably = List((0, "b"), (0, "d"), (1, "a"), (1, "c"), (1, "e"))
 
       test(m"Timsort is stable"):
         import sortingAlgorithms.timsort
@@ -829,8 +829,8 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         import sortingAlgorithms.quicksort
         import soundness.collationComparable
         import collations.codepointCollation
-        sortedInPlace(List(t"c", t"a", t"b"))
-      . assert(_ == List(t"a", t"b", t"c"))
+        sortedInPlace(List("c", "a", "b"))
+      . assert(_ == List("a", "b", "c"))
 
       // A primitive array is not a reference array, so its elements take a different route —
       // the JDK's sort of that primitive, where they lie — and must come out in the same order.
@@ -1091,9 +1091,9 @@ object Tests extends Suite("collections", m"Murmuration tests"):
     suite(m"Maps optimized by a perfect hash"):
       val court: Map[Text, Int] =
         Map
-          ( t"Lear" -> 80, t"Cordelia" -> 25, t"Goneril" -> 40, t"Regan" -> 38, t"Kent" -> 48,
-            t"Gloucester" -> 60, t"Edgar" -> 28, t"Edmund" -> 27, t"Albany" -> 42,
-            t"Cornwall" -> 44, t"Oswald" -> 33 )
+          ( "Lear" -> 80, "Cordelia" -> 25, "Goneril" -> 40, "Regan" -> 38, "Kent" -> 48,
+            "Gloucester" -> 60, "Edgar" -> 28, "Edmund" -> 27, "Albany" -> 42,
+            "Cornwall" -> 44, "Oswald" -> 33 )
 
       val optimized: Map[Text, Int] = court.optimize
 
@@ -1111,7 +1111,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"an optimized map does not find a key it was not made with"):
-        (optimized.at(t"Fool"), optimized.at(t""), optimized.defines(t"France"))
+        (optimized.at("Fool"), optimized.at(""), optimized.defines("France"))
       . assert(_ == (Unset, Unset, false))
 
       test(m"an optimized map equals the map it was made from"):
@@ -1123,13 +1123,13 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"defining a key on an optimized map gives a map with them all"):
-        val more = optimized.define(t"Fool", 30)
-        (more == court.define(t"Fool", 30), more.at(t"Fool"), optimized.at(t"Fool"))
+        val more = optimized.define("Fool", 30)
+        (more == court.define("Fool", 30), more.at("Fool"), optimized.at("Fool"))
       . assert(_ == (true, 30, Unset))
 
       test(m"omitting a key from an optimized map leaves the rest"):
-        val fewer = optimized.omit(t"Lear")
-        (fewer == court.omit(t"Lear"), fewer.at(t"Lear"), fewer.at(t"Kent"))
+        val fewer = optimized.omit("Lear")
+        (fewer == court.omit("Lear"), fewer.at("Lear"), fewer.at("Kent"))
       . assert(_ == (true, Unset, 48))
 
       test(m"a map of integers is optimized"):
@@ -1160,21 +1160,21 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"an optimized map of integers is read by their words"):
-        val ranks = Map(1 -> t"one", 2 -> t"two", 3 -> t"three", 4 -> t"four", 5 -> t"five").optimize
+        val ranks = Map(1 -> "one", 2 -> "two", 3 -> "three", 4 -> "four", 5 -> "five").optimize
         (scala.Universal.cast[Matchable](ranks).isInstanceOf[proscenium.PerfectMap.Worded[?, ?]], ranks.at(2))
-      . assert(_ == (true, t"two"))
+      . assert(_ == (true, "two"))
 
       // "Aa" and "BB" have the same hash code, as do "AaAa", "AaBB", "BBAa" and "BBBB".
       test(m"texts with the same hash code are optimized by a seeded hash"):
         val same =
-          Map(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4, t"BBAa" -> 5, t"BBBB" -> 6)
+          Map("Aa" -> 1, "BB" -> 2, "AaAa" -> 3, "AaBB" -> 4, "BBAa" -> 5, "BBBB" -> 6)
 
         val fast = same.optimize
 
         ( perfect(fast),
           scala.Universal.cast[proscenium.PerfectMap.Digested[Text, Int]](fast).seed != 0L,
           same.all { entry => fast.at(entry(0)) == entry(1) },
-          fast.at(t"AaAb"),
+          fast.at("AaAb"),
           fast == same )
       . assert(_ == (true, true, true, Unset, true))
 
@@ -1183,19 +1183,19 @@ object Tests extends Suite("collections", m"Murmuration tests"):
           var line = 0
 
           while line < 200 do
-            map(Speech(if line%2 == 0 then t"Lear" else t"Fool", line)) = line*3
+            map(Speech(if line%2 == 0 then "Lear" else "Fool", line)) = line*3
             line += 1
 
         val fast = speeches.optimize
 
         ( scala.Universal.cast[Matchable](fast).isInstanceOf[proscenium.PerfectMap.Digested[?, ?]],
           speeches.all { entry => fast.at(entry(0)) == entry(1) },
-          fast.at(Speech(t"Lear", 1)),
+          fast.at(Speech("Lear", 1)),
           fast == speeches )
       . assert(_ == (true, true, Unset, true))
 
       test(m"a map of four entries is left as it was"):
-        perfect(Map(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28, t"Oswald" -> 33).optimize)
+        perfect(Map("Lear" -> 80, "Kent" -> 48, "Edgar" -> 28, "Oswald" -> 33).optimize)
       . assert(_ == false)
 
       test(m"a map whose keys are of no hashable kind is left as it was"):
@@ -1247,7 +1247,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"integer keys which fill a range are read by their distance"):
-        val ranks = Map(3 -> t"three", 4 -> t"four", 5 -> t"five", 6 -> t"six", 7 -> t"seven")
+        val ranks = Map(3 -> "three", 4 -> "four", 5 -> "five", 6 -> "six", 7 -> "seven")
         val fast = ranks.optimize
 
         ( dense(fast),
@@ -1259,17 +1259,17 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (true, true, Unset, Unset, Unset, false))
 
       test(m"integer keys with a gap are hashed, not read by distance"):
-        val ranks = Map(3 -> t"three", 4 -> t"four", 5 -> t"five", 6 -> t"six", 9 -> t"nine")
+        val ranks = Map(3 -> "three", 4 -> "four", 5 -> "five", 6 -> "six", 9 -> "nine")
         val fast = ranks.optimize
         (discerned(fast), dense(fast), fast.at(9), fast.at(7))
-      . assert(_ == (true, false, t"nine", Unset))
+      . assert(_ == (true, false, "nine", Unset))
 
       test(m"a fixed map of consecutive integers is read by their distance"):
-        val scenes = Map.fixed(1 -> t"Elsinore", 2 -> t"a room", 3 -> t"Polonius's house",
-            4 -> t"the platform", 5 -> t"the ramparts")
+        val scenes = Map.fixed(1 -> "Elsinore", 2 -> "a room", 3 -> "Polonius's house",
+            4 -> "the platform", 5 -> "the ramparts")
 
         (dense(scenes), scenes.at(1), scenes.at(5), scenes.at(0), scenes.at(6), scenes.size)
-      . assert(_ == (true, t"Elsinore", t"the ramparts", Unset, Unset, 5))
+      . assert(_ == (true, "Elsinore", "the ramparts", Unset, Unset, 5))
 
       test(m"a fixed map of consecutive integers is traversed in full"):
         val scenes = Map.fixed(1 -> 10, 2 -> 20, 3 -> 30, 4 -> 40, 5 -> 50)
@@ -1346,8 +1346,8 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == List(5, 3, 8, 9))
 
       test(m"a filtered ledger keeps the order of its keys"):
-        Ledger(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28).filter(_(1) < 60).to[List]
-      . assert(_ == List(t"Kent" -> 48, t"Edgar" -> 28))
+        Ledger("Lear" -> 80, "Kent" -> 48, "Edgar" -> 28).filter(_(1) < 60).to[List]
+      . assert(_ == List("Kent" -> 48, "Edgar" -> 28))
 
       test(m"a list of more elements than a buffer holds converts to an array"):
         val array = List.range(0, 100).to[Array]
@@ -1400,7 +1400,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"text keys are folded, counted and found in a flat table"):
-        sizes.forall { size => walked[Text](size)(key => t"line$key")(_.s.drop(4).toInt) }
+        sizes.forall { size => walked[Text](size)(key => t"line$key")(key => Integer.parseInt(Primitive.substring(key, 4))) }
       . assert(_ == true)
 
       test(m"keys kept by their own instance are folded, counted and found"):
@@ -1409,20 +1409,20 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       test(m"an absent key is not found, whatever the table"):
         val numbers: Map[Int, Int] = Map.from(scala.List.tabulate(64) { key => key -> key })
-        val longs: Map[Long, Text] = Map.from(scala.List.tabulate(64) { key => key.toLong -> t"x" })
-        val few: Map[Text, Int] = Map(t"Lear" -> 80, t"Kent" -> 48, t"Fool" -> 20)
-        val names: Set[Text] = Set(t"Lear", t"Kent", t"Fool", t"Edgar")
+        val longs: Map[Long, Text] = Map.from(scala.List.tabulate(64) { key => key.toLong -> "x" })
+        val few: Map[Text, Int] = Map("Lear" -> 80, "Kent" -> 48, "Fool" -> 20)
+        val names: Set[Text] = Set("Lear", "Kent", "Fool", "Edgar")
         val counts: Set[Int] = Set.from(scala.List.tabulate(64)(identity))
 
         ( numbers.at(64), numbers.defines(64), numbers.at(0), longs.at(64L), longs.defines(-1L),
-          few.at(t"Kant"), few.at(t"Kent"), few.defines(t"Lean"), names.has(t"Edgar"),
-          names.has(t"Edgas"), counts.has(64), counts.has(0) )
+          few.at("Kant"), few.at("Kent"), few.defines("Lean"), names.has("Edgar"),
+          names.has("Edgas"), counts.has(64), counts.has(0) )
       . assert(_ == (Unset, false, 0, Unset, false, Unset, 48, false, true, false, false, true))
 
       test(m"a small ledger of integers finds each key and no other"):
-        val ledger: Ledger[Int, Text] = Ledger(3 -> t"three", 1 -> t"one", 2 -> t"two", 0 -> t"zero")
+        val ledger: Ledger[Int, Text] = Ledger(3 -> "three", 1 -> "one", 2 -> "two", 0 -> "zero")
         (ledger.at(0), ledger.at(3), ledger.at(4), ledger.defines(2), ledger.defines(-1))
-      . assert(_ == (t"zero", t"three", Unset, true, false))
+      . assert(_ == ("zero", "three", Unset, true, false))
 
       test(m"a map converts to a list of its entries, each once"):
         val map: Map[Text, Int] = Map.from(scala.List.tabulate(100) { key => t"line$key" -> key })
@@ -1431,54 +1431,54 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (100, 4950))
 
     suite(m"Shapes rebuilt in the table of their elements"):
-      def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn.tt
+      def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn
 
       val lines: List[Int] = List.range(1, 41)
-      val parts: List[Text] = List(t"Lear", t"Kent", t"Edgar", t"Edmund", t"Regan", t"Goneril")
+      val parts: List[Text] = List("Lear", "Kent", "Edgar", "Edmund", "Regan", "Goneril")
 
       test(m"a list of integers converts to an unboxed set"):
         val made = lines.to[Set]
         (table(made), made.size, made.has(17), made.has(41))
-      . assert(_ == (t"IntRoster", 40, true, false))
+      . assert(_ == ("IntRoster", 40, true, false))
 
       test(m"pairs of integers convert to an unboxed map"):
         val made = lines.map { line => line -> line*line }.to[Map]
         (table(made), made.size, made.at(7), made.at(41))
-      . assert(_ == (t"IntInt", 40, 49, Unset))
+      . assert(_ == ("IntInt", 40, 49, Unset))
 
       test(m"pairs keyed by integers convert to a map of unboxed keys"):
         val made = parts.map { part => part.length -> part }.to[Map]
         (table(made), made.at(5), made.at(3))
-      . assert(_ == (t"IntRef", t"Regan", Unset))
+      . assert(_ == ("IntRef", "Regan", Unset))
 
       test(m"a filtered set of integers is rebuilt unboxed"):
         val kept = lines.to[Set].filter(_%2 == 0)
         (table(kept), kept.size, kept.has(18), kept.has(17))
-      . assert(_ == (t"IntRoster", 20, true, false))
+      . assert(_ == ("IntRoster", 20, true, false))
 
       test(m"a set of texts remapped to their lengths is built unboxed"):
         val made = parts.to[Set].remap(_.length)
         (table(made), made.size, made.has(7), made.has(3))
-      . assert(_ == (t"IntRoster", 4, true, false))
+      . assert(_ == ("IntRoster", 4, true, false))
 
       test(m"a filtered map of integers is rebuilt unboxed"):
         val kept = lines.map { line => line -> line*line }.to[Map].filter(_(1) > 100)
         (table(kept), kept.size, kept.at(11), kept.at(10))
-      . assert(_ == (t"IntInt", 30, 121, Unset))
+      . assert(_ == ("IntInt", 30, 121, Unset))
 
       test(m"elements grouped by an integer are kept under unboxed keys"):
         val grouped = parts.group(_.length)
         (table(grouped), grouped.at(4), grouped.at(6))
-      . assert(_ == (t"IntRef", List(t"Lear", t"Kent"), List(t"Edmund")))
+      . assert(_ == ("IntRef", List("Lear", "Kent"), List("Edmund")))
 
       test(m"a sequence of a union's cases converts to a set of the union"):
         def gather(parts: (Int | Text)*): Set[Int | Text] = parts.to[Set]
-        val made = gather(1, t"Lear", 2)
-        (made.size, made.has(2), made.has(t"Lear"))
+        val made = gather(1, "Lear", 2)
+        (made.size, made.has(2), made.has("Lear"))
       . assert(_ == (3, true, true))
 
       test(m"a set of texts is still the generic table"):
-        table(parts.to[Set]) == t"IntRoster"
+        table(parts.to[Set]) == "IntRoster"
       . assert(_ == false)
 
     suite(m"Sets read through a perfect hash"):
@@ -1488,13 +1488,13 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         scala.Universal.cast[Matchable](Set.keyed(set)).isInstanceOf[proscenium.PerfectMap[?, ?]]
 
       val household: Set[Text] =
-        Set(t"Lear", t"Cordelia", t"Goneril", t"Regan", t"Kent", t"Gloucester", t"Edgar", t"Fool")
+        Set("Lear", "Cordelia", "Goneril", "Regan", "Kent", "Gloucester", "Edgar", "Fool")
 
       test(m"a fixed set of texts is read through a perfect hash"):
         val fixed =
-          Set.fixed(t"Lear", t"Cordelia", t"Goneril", t"Regan", t"Kent", t"Gloucester", t"Edgar", t"Fool")
+          Set.fixed("Lear", "Cordelia", "Goneril", "Regan", "Kent", "Gloucester", "Edgar", "Fool")
 
-        ( perfect(fixed), fixed.has(t"Kent"), fixed.has(t"Oswald"), fixed.size, fixed == household,
+        ( perfect(fixed), fixed.has("Kent"), fixed.has("Oswald"), fixed.size, fixed == household,
           household == fixed )
       . assert(_ == (true, true, false, 8, true, true))
 
@@ -1505,7 +1505,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       test(m"an optimized set of texts is read through a perfect hash"):
         val fast = household.optimize
-        (perfect(fast), household.all(fast.has(_)), fast.has(t"Oswald"), fast == household)
+        (perfect(fast), household.all(fast.has(_)), fast.has("Oswald"), fast == household)
       . assert(_ == (true, true, false, true))
 
       test(m"an optimized set of integers is read through a perfect hash"):
@@ -1515,8 +1515,8 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (true, true, false, true))
 
       test(m"adding an element to an optimized set gives a set with them all"):
-        val more = household.optimize :+ t"Oswald"
-        (more.has(t"Oswald"), more.has(t"Lear"), more.size)
+        val more = household.optimize :+ "Oswald"
+        (more.has("Oswald"), more.has("Lear"), more.size)
       . assert(_ == (true, true, 9))
 
     suite(m"Maps fixed by a perfect hash of literal keys"):
@@ -1531,15 +1531,15 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       val court: Map[Text, Int] =
         Map.fixed
-          ( t"Lear" -> 80, t"Cordelia" -> 25, t"Goneril" -> 40, t"Regan" -> 38, t"Kent" -> 48,
-            t"Gloucester" -> 60, t"Edgar" -> 28, t"Edmund" -> 27, t"Albany" -> 42,
-            t"Cornwall" -> 44, t"Oswald" -> 33 )
+          ( "Lear" -> 80, "Cordelia" -> 25, "Goneril" -> 40, "Regan" -> 38, "Kent" -> 48,
+            "Gloucester" -> 60, "Edgar" -> 28, "Edmund" -> 27, "Albany" -> 42,
+            "Cornwall" -> 44, "Oswald" -> 33 )
 
       val plain: Map[Text, Int] =
         Map
-          ( t"Lear" -> 80, t"Cordelia" -> 25, t"Goneril" -> 40, t"Regan" -> 38, t"Kent" -> 48,
-            t"Gloucester" -> 60, t"Edgar" -> 28, t"Edmund" -> 27, t"Albany" -> 42,
-            t"Cornwall" -> 44, t"Oswald" -> 33 )
+          ( "Lear" -> 80, "Cordelia" -> 25, "Goneril" -> 40, "Regan" -> 38, "Kent" -> 48,
+            "Gloucester" -> 60, "Edgar" -> 28, "Edmund" -> 27, "Albany" -> 42,
+            "Cornwall" -> 44, "Oswald" -> 33 )
 
       test(m"a fixed map of texts is read through a perfect hash"):
         perfect(court)
@@ -1551,9 +1551,9 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       test(m"a fixed map finds every key and no other"):
         ( plain.all { entry => court.at(entry(0)) == entry(1) },
-          court.at(t"Fool"),
-          court.at(t""),
-          court.defines(t"Lears") )
+          court.at("Fool"),
+          court.at(""),
+          court.defines("Lears") )
       . assert(_ == (true, Unset, Unset, false))
 
       test(m"a fixed map's values are computed where it is made"):
@@ -1570,28 +1570,28 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (true, 4, Unset))
 
       test(m"a fixed map of two entries is read through a perfect hash too"):
-        val few = Map.fixed(t"Lear" -> 80, t"Kent" -> 48)
-        (perfect(few), few.at(t"Kent"), few.at(t"Edgar"), few == Map(t"Lear" -> 80, t"Kent" -> 48))
+        val few = Map.fixed("Lear" -> 80, "Kent" -> 48)
+        (perfect(few), few.at("Kent"), few.at("Edgar"), few == Map("Lear" -> 80, "Kent" -> 48))
       . assert(_ == (true, 48, Unset, true))
 
       test(m"a fixed map large enough to need a displacement table finds every key"):
         val lines =
           Map.fixed
-            ( t"a01" -> 1, t"b02" -> 2, t"c03" -> 3, t"d04" -> 4, t"e05" -> 5, t"f06" -> 6,
-              t"g07" -> 7, t"h08" -> 8, t"i09" -> 9, t"j10" -> 10, t"k11" -> 11, t"l12" -> 12,
-              t"m13" -> 13, t"n14" -> 14, t"o15" -> 15, t"p16" -> 16, t"q17" -> 17, t"r18" -> 18,
-              t"s19" -> 19, t"t20" -> 20, t"u21" -> 21, t"v22" -> 22, t"w23" -> 23, t"x24" -> 24,
-              t"y25" -> 25, t"z26" -> 26, t"A27" -> 27, t"B28" -> 28, t"C29" -> 29, t"D30" -> 30,
-              t"E31" -> 31, t"F32" -> 32, t"G33" -> 33, t"H34" -> 34, t"I35" -> 35, t"J36" -> 36,
-              t"K37" -> 37, t"L38" -> 38, t"M39" -> 39, t"N40" -> 40, t"O41" -> 41, t"P42" -> 42,
-              t"Q43" -> 43, t"R44" -> 44, t"S45" -> 45, t"T46" -> 46, t"U47" -> 47 )
+            ( "a01" -> 1, "b02" -> 2, "c03" -> 3, "d04" -> 4, "e05" -> 5, "f06" -> 6,
+              "g07" -> 7, "h08" -> 8, "i09" -> 9, "j10" -> 10, "k11" -> 11, "l12" -> 12,
+              "m13" -> 13, "n14" -> 14, "o15" -> 15, "p16" -> 16, "q17" -> 17, "r18" -> 18,
+              "s19" -> 19, "t20" -> 20, "u21" -> 21, "v22" -> 22, "w23" -> 23, "x24" -> 24,
+              "y25" -> 25, "z26" -> 26, "A27" -> 27, "B28" -> 28, "C29" -> 29, "D30" -> 30,
+              "E31" -> 31, "F32" -> 32, "G33" -> 33, "H34" -> 34, "I35" -> 35, "J36" -> 36,
+              "K37" -> 37, "L38" -> 38, "M39" -> 39, "N40" -> 40, "O41" -> 41, "P42" -> 42,
+              "Q43" -> 43, "R44" -> 44, "S45" -> 45, "T46" -> 46, "U47" -> 47 )
 
         ( perfect(lines), lines.all { entry => lines.at(entry(0)) == entry(1) },
-          lines.at(t"h08"), lines.at(t"U47"), lines.at(t"V48"), lines.fold(0) { (total, entry) => total + entry(1) } )
+          lines.at("h08"), lines.at("U47"), lines.at("V48"), lines.fold(0) { (total, entry) => total + entry(1) } )
       . assert(_ == (true, true, 8, 47, Unset, 1128))
 
       test(m"defining a key on a fixed map gives a map with them all"):
-        court.define(t"Fool", 30) == plain.define(t"Fool", 30)
+        court.define("Fool", 30) == plain.define("Fool", 30)
       . assert(_ == true)
 
       test(m"a fixed map of texts is read by their digests"):
@@ -1599,16 +1599,16 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (true, false))
 
       test(m"a fixed map of integers is read by their words"):
-        val acts = Map.fixed(1 -> t"one", 2 -> t"two", 3 -> t"three", 4 -> t"four", 5 -> t"five")
+        val acts = Map.fixed(1 -> "one", 2 -> "two", 3 -> "three", 4 -> "four", 5 -> "five")
         (worded(acts), acts.at(3), acts.at(6))
-      . assert(_ == (true, t"three", Unset))
+      . assert(_ == (true, "three", Unset))
 
       // "Aa" and "BB" have the same hash code, as do "AaAa", "AaBB", "BBAa" and "BBBB".
       test(m"texts with the same hash code are separated by a seeded hash"):
-        val same = Map.fixed(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4, t"BBAa" -> 5, t"BBBB" -> 6)
+        val same = Map.fixed("Aa" -> 1, "BB" -> 2, "AaAa" -> 3, "AaBB" -> 4, "BBAa" -> 5, "BBBB" -> 6)
         val seeded = scala.Universal.cast[proscenium.PerfectMap.Digested[Text, Int]](same).seed
 
-        ( perfect(same), seeded != 0L, same.at(t"Aa"), same.at(t"BB"), same.at(t"BBBB"),
-          same.at(t"AaAb"), same == Map(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4,
-              t"BBAa" -> 5, t"BBBB" -> 6) )
+        ( perfect(same), seeded != 0L, same.at("Aa"), same.at("BB"), same.at("BBBB"),
+          same.at("AaAb"), same == Map("Aa" -> 1, "BB" -> 2, "AaAa" -> 3, "AaBB" -> 4,
+              "BBAa" -> 5, "BBBB" -> 6) )
       . assert(_ == (true, true, 1, 2, 6, Unset, true))

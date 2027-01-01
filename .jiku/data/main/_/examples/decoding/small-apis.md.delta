@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 4 1 0 05ea69a48799e776066beb7ea9803eb5
++       val port = "8080".as[Int]
+
+@ 4 2 0 19181d9f8374f60415b1b14d33c56439
++       val port = "8080".as[Int]
++       val address = "192.168.0.1".as[Ipv4]
+
+@ 0 3 0 00e3a0ebf7677a5a18fd5930ecf031c7
++       val port = "8080".as[Int]
++       val address = "192.168.0.1".as[Ipv4]
++       val version = "2.1.0".as[Semver]
+
+@ 0 1 0 0141042afb62ab1419ac7c6d829ba9a0
++       val widget = "sprocket".as[Widget]

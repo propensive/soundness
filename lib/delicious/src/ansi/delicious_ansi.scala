@@ -54,7 +54,7 @@ extension (message: SemanticMessage)
   def teletype(reifier: Reifier)(using Imports, ScalaSyntaxPalette, Highlight): Teletype =
     // The compiler may have styled the shown text with ANSI escapes; harlequin
     // re-highlights from scratch, so they must not survive into the tokens.
-    def ansiFree(text: Text): Text = text.s.replaceAll("\\u001B\\[[;\\d]*m", "").nn.tt
+    def ansiFree(text: Text): Text = Primitive.replaceAll(text, "\\u001B\\[[;\\d]*m", "")
 
     def highlight(text: Text, context: Scala.Context): Teletype =
       unnumberedTeletypeable.teletype(Scala.highlight(ansiFree(text), context))
@@ -86,7 +86,7 @@ extension (message: SemanticMessage)
           case Markup.Role.Found     => (Chroma(0x00af00), Chroma(0x87ff5f))
 
         val remarks: Optional[Text] =
-          if !repeated then note else note.lay(t"as above"): text => t"$text, as above"
+          if !repeated then note else note.lay("as above"): text => t"$text, as above"
 
         val remark = remarks.lay(e""): text => e" ${Fg(Chroma(0x767676))}(($Italic($text)))"
 

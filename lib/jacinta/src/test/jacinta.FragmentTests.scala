@@ -56,10 +56,10 @@ import probates.cancelProbate
 // of every awkward shape at every place they can be cut, and at many sets of places.
 object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment parsing tests"):
   // A document is written with `§` for a backslash and `¶` for a line feed.
-  def json(text: String): String = text.replace("§", "\\").nn.replace("¶", "\n").nn
+  def json(text: String): String = Primitive.replace(Primitive.replace(text, "§", "\\"), "¶", "\n")
 
-  def data(text: String): Data = text.tt.in[Data]
-  def length(text: String): Int = text.getBytes("UTF-8").nn.length
+  def data(text: String): Data = text.in[Data]
+  def length(text: String): Int = Primitive.getBytes(text, "UTF-8").length
 
   // How a node is held, as well as what it holds: the class of every array and scalar, an
   // array's padding, and the table of keys a large object has.
@@ -121,7 +121,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
   def blocks(text: String, size: Int): Chain[Data] =
     def recur(start: Int): List[Data] =
       if start >= text.length then Nil
-      else data(text.substring(start, (start + size).min(text.length)).nn) :: recur(start + size)
+      else data(Primitive.substring(text, start, (start + size).min(text.length))) :: recur(start + size)
 
     recur(0).to[Chain]
 
@@ -288,7 +288,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
         count += 1
 
     while index < text.length do
-      val char = text.charAt(index)
+      val char = Primitive.charAt(text, index)
 
       if quoted then
         builder.append(char)
@@ -300,7 +300,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
         builder.append(char)
       else if char == '{' || char == '[' then
         builder.append(char)
-        val next = text.charAt(index + 1)
+        val next = Primitive.charAt(text, index + 1)
 
         if next == '}' || next == ']' then
           builder.append(next)
@@ -332,7 +332,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
     var gap = 0
 
     while index < text.length do
-      val char = text.charAt(index)
+      val char = Primitive.charAt(text, index)
 
       if quoted then
         builder.append(char)
@@ -359,7 +359,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
 
   // Where the commas which separate items are: the cuts a scan may make.
   def commas(text: String): scala.Array[Boolean] =
-    val bytes = text.getBytes("UTF-8").nn
+    val bytes = Primitive.getBytes(text, "UTF-8")
     val found = new scala.Array[Boolean](bytes.length)
     var quoted = false
     var escaped = false
@@ -577,14 +577,14 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
     given Json.NumberMode = Json.NumberMode.Full
 
     val documents: List[(Text, String)] = List
-      ( (t"the play", play),
-        (t"the play, indented", indented(play)),
-        (t"the play, spaced", spaced(play)),
-        (t"records", cast(20)),
-        (t"records, indented", indented(cast(20))),
-        (t"a large object", keyed(70)),
-        (t"a large object, indented", indented(keyed(70))),
-        (t"a deep document", nested(40)) )
+      ( ("the play", play),
+        ("the play, indented", indented(play)),
+        ("the play, spaced", spaced(play)),
+        ("records", cast(20)),
+        ("records, indented", indented(cast(20))),
+        ("a large object", keyed(70)),
+        ("a large object, indented", indented(keyed(70))),
+        ("a deep document", nested(40)) )
 
     suite(m"The scan for a cut"):
       documents.each: (name, text) =>
@@ -593,7 +593,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
         . assert(_ == "")
 
       shapes.each: text =>
-        test(m"From every offset of ${text.tt} a cut is the next separating comma"):
+        test(m"From every offset of ${text} a cut is the next separating comma"):
           miscuts(text)
         . assert(_ == "")
 
@@ -620,12 +620,12 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
         . assert(_ == "")
 
       shapes.each: text =>
-        test(m"${text.tt} is the same cut anywhere"):
+        test(m"${text} is the same cut anywhere"):
           faults(text)(singles(text))
         . assert(_ == "")
 
       scalars.each: text =>
-        test(m"${text.tt} is the same cut anywhere"):
+        test(m"${text} is the same cut anywhere"):
           faults(text)(singles(text))
         . assert(_ == "")
 
@@ -648,11 +648,11 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
         . assert(_ == "")
 
       shapes.each: text =>
-        test(m"${text.tt} is the same in parts of every size"):
+        test(m"${text} is the same in parts of every size"):
           faults(text)(strides(text))
         . assert(_ == "")
 
-        test(m"${text.tt} is the same cut in three anywhere"):
+        test(m"${text} is the same cut in three anywhere"):
           faults(text)(pairs(text, 1))
         . assert(_ == "")
 
@@ -685,7 +685,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
 
     suite(m"Invalid documents"):
       invalid.each: text =>
-        test(m"${text.tt} is declined however it is cut"):
+        test(m"${text} is declined however it is cut"):
           faults(text): visit =>
             singles(text)(visit)
             pairs(text, 1)(visit)
@@ -706,7 +706,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
       val tests: Path on Local = jsonSuite/"test_parsing"
 
       val deeplyNested: Set[Text] =
-        Set(t"n_structure_100000_opening_arrays.json", t"n_structure_open_array_object.json")
+        Set("n_structure_100000_opening_arrays.json", "n_structure_open_array_object.json")
 
       // The boundaries, among a document's first thousand bytes, at which it is not what it
       // is read whole.
@@ -728,14 +728,14 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
 
         Universal.toString(builder).nn
 
-      tests.children.filter(_.name.starts(t"y_")).each: file =>
+      tests.children.filter(_.name.starts("y_")).each: file =>
         val document = file.read[Data]
 
         test(m"${file.name.skip(5, Rtl)} is the same cut anywhere"):
           unfit(document)
         . assert(_ == "")
 
-      tests.children.filter(_.name.starts(t"n_")).filter { file => !deeplyNested.has(file.name) }.each: file =>
+      tests.children.filter(_.name.starts("n_")).filter { file => !deeplyNested.has(file.name) }.each: file =>
         val document = file.read[Data]
 
         test(m"${file.name.skip(5, Rtl)} is declined however it is cut"):
@@ -786,7 +786,7 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
       test(m"A document which arrives as text is read by tasks as by one"):
         supervise:
           given Json.Parallelism = Json.Parallelism(4, 1.kib)
-          storage(cast(3000).tt.read[Json].root)
+          storage(cast(3000).read[Json].root)
       . assert(_ == whole(records))
 
       test(m"A document in blocks is read by one parser as it is whole"):

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 0fb3ffe6688bfaa803cf503bf04ee0b6
++       val fingerprint: Text = "Hello world".digest[Sha2[256]].serialize[Hex]
+
+@ 2 1 0 16a414b6b4931f10088fc88c3b0fbdda
++       val fingerprint: Text = "Hello world".digest[Sha2[256]].serialize[Hex]
+
+@ 0 1 0 0e28b39030804d5d07c7c9f0786011be
++       val fingerprint: Text = "Hello world".digest[Sha2[256]].serialize[Base64]

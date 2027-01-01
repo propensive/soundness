@@ -44,7 +44,6 @@ import contingency.*
 import digression.*
 import fulminate.*
 import galilei.*
-import gossamer.*
 import hellenism.*
 import inimitable.*
 import prepositional.*
@@ -68,7 +67,7 @@ object Rig:
   // again at each call site, and does not pass capture checking in all of them.
   // The name is written out: `/` checks a name as the code is compiled, and reads only a
   // literal, which `Staged` becomes only once it is inlined.
-  def staged(out: Path on Local): String = (out / "staged").on[Local].encode.s
+  def staged(out: Path on Local): String = (out / "staged").on[Local].encode
 
   // The rig's generated class, read from `Staged` through `parent`, which may serve its
   // resources from a directory, a jar or a packaged executable alike.
@@ -79,7 +78,7 @@ object Rig:
   // parent's. A class asked for here is one the parent has already failed to find.
   private final class StagedClassloader(parent: ClassLoader) extends ClassLoader(parent):
     override def findClass(name: String | Null): Class[?] | Null =
-      val resource = s"$Staged/${name.nn.replace('.', '/')}.class"
+      val resource = s"$Staged/${Primitive.replace(name.nn, '.', '/')}.class"
       val stream = getParent.nn.getResourceAsStream(resource)
 
       // The parent's own `findClass`, which this overrides, fails with the exception due.
@@ -110,11 +109,11 @@ object Rig:
       case Invocation      extends Reason(5)
 
     given Reason is Showable =
-      case Reason.Serialization   => t"the output could not be serialized"
-      case Reason.Deserialization => t"the input could not be deserialized"
-      case Reason.Unknown         => t"of an unknown reason"
-      case Reason.Staging         => t"the staged code could not be built or deployed"
-      case Reason.Invocation      => t"the staged code could not be invoked"
+      case Reason.Serialization   => "the output could not be serialized"
+      case Reason.Deserialization => "the input could not be deserialized"
+      case Reason.Unknown         => "of an unknown reason"
+      case Reason.Staging         => "the staged code could not be built or deployed"
+      case Reason.Invocation      => "the staged code could not be invoked"
 
   // `detail` is what the rig knows of the failure beyond its reason: why a process could not
   // be started, or what it wrote before it failed.
@@ -151,7 +150,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
     LocalClasspath(entries*)
 
   lazy val settings2: staging.Compiler.Settings =
-    staging.Compiler.Settings.make(None, scalac.commandLineArguments.stdlib.map(_.s))
+    staging.Compiler.Settings.make(None, scalac.commandLineArguments.stdlib)
 
   lazy val compiler2: staging.Compiler = staging.Compiler.make(classloader.java)(using settings2)
 
@@ -197,7 +196,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
         // The tree's structure, not its source: the source-code printer behind `show` fails on
         // the capture annotations which inline code from a capture-checked library carries.
         import quotes.reflect.*
-        Printer.TreeStructure.show(expr.asTerm).tt
+        Printer.TreeStructure.show(expr.asTerm)
 
     val key: (Codepoint, Text) = (codepoint, fingerprint)
 
@@ -223,11 +222,11 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
         val out = (temporaryDirectory / uuid).on[Local]
 
-        deleteOnShutdown(jnf.Paths.get(out.encode.s).nn)
+        deleteOnShutdown(jnf.Paths.get(out.encode).nn)
 
         val settings: staging.Compiler.Settings =
           staging.Compiler.Settings.make
-            ( Some(Rig.staged(out)), arguments.stdlib.map(_.s) )
+            ( Some(Rig.staged(out)), arguments.stdlib )
 
         given compiler: staging.Compiler =
           staging.Compiler.make(classloader.java)(using settings)

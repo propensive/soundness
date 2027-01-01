@@ -35,7 +35,6 @@ package enigmatic
 import scala.reflect.Selectable.reflectiveSelectable
 
 import anticipation.*
-import gossamer.*
 import vacuous.*
 
 // X25519 (RFC 7748), Diffie–Hellman over Curve25519: the key agreement of SSH's
@@ -48,7 +47,7 @@ object X25519:
 
   given keyAlgorithm: X25519 is KeyAlgorithm = new KeyAlgorithm:
     type Self = X25519
-    def name: Text = t"X25519"
+    def name: Text = "X25519"
     def sshName: Optional[Text] = Unset
     def algorithm: Optional[Asn1] = Asn1.Sequence(List(Asn1.ObjectId(KeyAlgorithm.X25519)))
 

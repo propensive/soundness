@@ -26,7 +26,7 @@ frame
       val scene = play.scene
 frame
   label A method, applied
-  highlight play.greet(t"Viola")  takes a string, and returns one
+  highlight play.greet("Viola")  takes a string, and returns one
   code
       given (Interface in Typescript at "/xenophile/definitions.ts") =
         Interface[Typescript](cp"/xenophile/definitions.ts")
@@ -34,7 +34,7 @@ frame
       val play: Foreign of "Play" from Typescript = Foreign["Play", Typescript]
 
       val scene = play.scene
-      val greeting = play.greet(t"Viola")
+      val greeting = play.greet("Viola")
 frame
   label A member which it does not
   errors show

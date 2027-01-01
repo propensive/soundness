@@ -43,5 +43,5 @@ object RivalJackson:
 
   def greeting(): Array[Byte] = mapper.writeValueAsBytes(Greeting(HttpWorkload.hello)).nn
 
-  val hello: Array[Byte] = HttpWorkload.hello.getBytes("US-ASCII").nn
+  val hello: Array[Byte] = Primitive.getBytes(HttpWorkload.hello, "US-ASCII")
   val userPrefix: String = "/user/"

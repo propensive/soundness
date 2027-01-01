@@ -46,7 +46,7 @@ object JvmTests extends Suite("logging-jvm", m"Eucalyptus tests against java.tim
         java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").nn
         . withZone(java.time.ZoneId.systemDefault).nn
 
-      formatter.format(java.time.Instant.ofEpochMilli(millis)).nn.tt
+      formatter.format(java.time.Instant.ofEpochMilli(millis)).nn
 
     def timestamped(millis: Long): Text =
       logFormats.timestampedLogFormat[Message].formatter(m"hello", Log.Level.Info, millis)

@@ -64,9 +64,9 @@ class CastleSessional()(using tactic: Tactic[Siege]) extends Sessional:
   type Result = Keep
 
   def session[result](target: Castle)(lambda: (session: Keep^) ?=> result): result =
-    if target.name == t"Dunsinane" then abort(Siege(target.name))
-    target.record(t"open")
-    try lambda(using Keep(target)) finally target.record(t"close")
+    if target.name == "Dunsinane" then abort(Siege(target.name))
+    target.record("open")
+    try lambda(using Keep(target)) finally target.record("close")
 
 given castleSessional: (tactic: Tactic[Siege]) => (CastleSessional^{tactic}) = CastleSessional()
 
@@ -102,22 +102,22 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
     test(m"A request returns a value from its session"):
       supervise:
         Manager[Castle].scope: manager ?=>
-          val elsinore = manager.open(Castle(t"Elsinore"))
+          val elsinore = manager.open(Castle("Elsinore"))
           manager.request(elsinore)(_.castle.name)
-    . check(_ == t"Elsinore")
+    . check(_ == "Elsinore")
 
     test(m"A session persists between requests"):
       supervise:
         Manager[Castle].scope: manager ?=>
-          val elsinore = manager.open(Castle(t"Elsinore"))
+          val elsinore = manager.open(Castle("Elsinore"))
           manager.request(elsinore)(_.visit())
           manager.request(elsinore)(_.visit())
           manager.request(elsinore)(_.visit())
     . check(_ == 3)
 
     test(m"Sessions need not nest: the first opened may close first"):
-      val elsinore = Castle(t"Elsinore")
-      val inverness = Castle(t"Inverness")
+      val elsinore = Castle("Elsinore")
+      val inverness = Castle("Inverness")
 
       supervise:
         Manager[Castle].scope: manager ?=>
@@ -126,21 +126,21 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           manager.close(first)
           val visits = manager.request(second)(_.visit())
           (elsinore.history, inverness.history, visits)
-    . check(_ == (List(t"open", t"close"), List(t"open"), 1))
+    . check(_ == (List("open", "close"), List("open"), 1))
 
     test(m"Tickets held in a collection address their own sessions"):
       supervise:
         Manager[Castle].scope: manager ?=>
-          val castles = List(t"Elsinore", t"Inverness", t"Glamis").map: name =>
+          val castles = List("Elsinore", "Inverness", "Glamis").map: name =>
             name -> manager.open(Castle(name))
 
           castles.map: (name, ticket) =>
             manager.request(ticket)(_.castle.name)
-    . check(_ == List(t"Elsinore", t"Inverness", t"Glamis"))
+    . check(_ == List("Elsinore", "Inverness", "Glamis"))
 
     test(m"Every open session is closed when the scope ends"):
-      val elsinore = Castle(t"Elsinore")
-      val inverness = Castle(t"Inverness")
+      val elsinore = Castle("Elsinore")
+      val inverness = Castle("Inverness")
 
       supervise:
         Manager[Castle].scope: manager ?=>
@@ -149,20 +149,20 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           ()
 
       (elsinore.history, inverness.history)
-    . check(_ == (List(t"open", t"close"), List(t"open", t"close")))
+    . check(_ == (List("open", "close"), List("open", "close")))
 
     test(m"A closed session's ticket is refused"):
       supervise:
         Manager[Castle].scope: manager ?=>
-          val elsinore = manager.open(Castle(t"Elsinore"))
+          val elsinore = manager.open(Castle("Elsinore"))
           manager.close(elsinore)
           capture[Manager.Error](manager.request(elsinore)(_.visit())).reason match
-            case Manager.Error.Reason.Closed => t"closed"
-            case _                           => t"open"
-    . check(_ == t"closed")
+            case Manager.Error.Reason.Closed => "closed"
+            case _                           => "open"
+    . check(_ == "closed")
 
     test(m"Closing a session twice does nothing"):
-      val elsinore = Castle(t"Elsinore")
+      val elsinore = Castle("Elsinore")
 
       supervise:
         Manager[Castle].scope: manager ?=>
@@ -171,22 +171,22 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
           manager.close(ticket)
 
       elsinore.history
-    . check(_ == List(t"open", t"close"))
+    . check(_ == List("open", "close"))
 
     test(m"An error the block raises is raised where the request was made"):
       supervise:
         Manager[Castle].scope: manager ?=>
-          val elsinore = manager.open(Castle(t"Elsinore"))
+          val elsinore = manager.open(Castle("Elsinore"))
 
           capture[Famine]:
             manager.request(elsinore) { keep => abort(Famine(keep.castle.name)) }
           . castle
-    . check(_ == t"Elsinore")
+    . check(_ == "Elsinore")
 
     test(m"A session survives an error its block raised"):
       supervise:
         Manager[Castle].scope: manager ?=>
-          val elsinore = manager.open(Castle(t"Elsinore"))
+          val elsinore = manager.open(Castle("Elsinore"))
           manager.request(elsinore)(_.visit())
           safely(manager.request(elsinore) { keep => abort(Famine(keep.castle.name)) })
           manager.request(elsinore)(_.visit())
@@ -195,78 +195,78 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
     test(m"A session which cannot be established fails where it was opened"):
       supervise:
         Manager[Castle].scope: manager ?=>
-          capture[Manager.Error](manager.open(Castle(t"Dunsinane"))).reason match
+          capture[Manager.Error](manager.open(Castle("Dunsinane"))).reason match
             case Manager.Error.Reason.Failed(Siege(castle)) => castle
-            case _                                          => t"no siege"
-    . check(_ == t"Dunsinane")
+            case _                                          => "no siege"
+    . check(_ == "Dunsinane")
 
     test(m"An error the session raises fails the request"):
       supervise:
         Manager[Castle].scope: manager ?=>
-          val elsinore = manager.open(Castle(t"Elsinore"))
+          val elsinore = manager.open(Castle("Elsinore"))
 
           capture[Manager.Error](manager.request(elsinore)(_.sortie())).reason match
             case Manager.Error.Reason.Failed(Siege(castle)) => castle
-            case _                                          => t"no siege"
-    . check(_ == t"Elsinore")
+            case _                                          => "no siege"
+    . check(_ == "Elsinore")
 
     test(m"The handle cannot be a request's result"):
       demilitarize:
         supervise:
           Manager[Castle].scope: manager ?=>
-            val elsinore = manager.open(Castle(t"Elsinore"))
+            val elsinore = manager.open(Castle("Elsinore"))
             val kept: Keep^ = manager.request(elsinore) { keep => keep }
-      . map(_.message.tt)
-    . check(_.exists(_.contains(t"outlives its scope")))
+      . map(_.message)
+    . check(_.exists(_.contains("outlives its scope")))
 
     test(m"A closure over the handle cannot be a request's result"):
       demilitarize:
         supervise:
           Manager[Castle].scope: manager ?=>
-            val elsinore = manager.open(Castle(t"Elsinore"))
+            val elsinore = manager.open(Castle("Elsinore"))
             val kept: () => Int = manager.request(elsinore) { keep => () => keep.visit() }
-      . map(_.message.tt)
-    . check(_.exists(_.contains(t"outlives its scope")))
+      . map(_.message)
+    . check(_.exists(_.contains("outlives its scope")))
 
     test(m"The manager cannot be its scope's result"):
       demilitarize:
         supervise:
           val kept = Manager[Castle].scope { manager ?=> manager }
-      . map(_.message.tt)
-    . check(_.exists(_.contains(t"Capability `manager` outlives its scope")))
+      . map(_.message)
+    . check(_.exists(_.contains("Capability `manager` outlives its scope")))
 
     test(m"A ticket cannot be its scope's result"):
       demilitarize:
         supervise:
-          val kept = Manager[Castle].scope { manager ?=> manager.open(Castle(t"Elsinore")) }
-      . map(_.message.tt)
-    . check(_.exists(_.contains(t"Capability `manager` outlives its scope")))
+          val kept = Manager[Castle].scope { manager ?=> manager.open(Castle("Elsinore")) }
+      . map(_.message)
+    . check(_.exists(_.contains("Capability `manager` outlives its scope")))
 
     test(m"A request cannot make a request"):
       demilitarize:
         supervise:
           Manager[Castle].scope: manager ?=>
-            val elsinore = manager.open(Castle(t"Elsinore"))
-            val inverness = manager.open(Castle(t"Inverness"))
+            val elsinore = manager.open(Castle("Elsinore"))
+            val inverness = manager.open(Castle("Inverness"))
 
             manager.request(elsinore): keep =>
               manager.request(inverness)(_.visit())
-      . map(_.message.tt)
-    . check(_.exists(_.contains(t"Reference `manager` is not included in the allowed capture set")))
+      . map(_.message)
+    . check(_.exists(_.contains("Reference `manager` is not included in the allowed capture set")))
 
     test(m"A ticket of another manager is not accepted"):
       demilitarize:
         supervise:
           Manager[Castle].scope: north ?=>
             Manager[Castle].scope: south ?=>
-              val elsinore = north.open(Castle(t"Elsinore"))
+              val elsinore = north.open(Castle("Elsinore"))
               south.request(elsinore)(_.visit())
-      . map(_.message.tt)
-    . check(_.exists(_.contains(t"Required: south.Ticket")))
+      . map(_.message)
+    . check(_.exists(_.contains("Required: south.Ticket")))
 
     test(m"An instance retaining a capability which is not durable cannot be managed"):
       demilitarize:
         given Daylight = Daylight()
-        supervise(Manager[Courier].scope { manager ?=> manager.open(Courier(t"alpha")) })
-      . map(_.message.tt)
-    . check(_.exists(_.contains(t"Reference `given_Daylight` is not included")))
+        supervise(Manager[Courier].scope { manager ?=> manager.open(Courier("alpha")) })
+      . map(_.message)
+    . check(_.exists(_.contains("Reference `given_Daylight` is not included")))

@@ -74,8 +74,8 @@ private[cataclysm] object CssParser:
   // other at-rule (`@font-face`, `@page`, `@counter-style`, `@property`, …) holds *descriptors*,
   // which have grammars of their own, and are validated against those, not as properties.
   private def grouping(name: Text): Boolean = name match
-    case t"media" | t"supports" | t"layer" | t"container" | t"scope" | t"starting-style"
-    | t"document" | t"position-try" =>
+    case "media" | "supports" | "layer" | "container" | "scope" | "starting-style"
+    | "document" | "position-try" =>
       true
 
     case _ =>
@@ -187,7 +187,7 @@ private[cataclysm] object CssParser:
         val enclosing = descriptive
 
         descriptive =
-          if !text.starts(t"@") then Unset else
+          if !text.starts("@") then Unset else
             val name = atRule(text)(0).lower
             if grouping(name) then Unset else name
 
@@ -195,12 +195,12 @@ private[cataclysm] object CssParser:
         descriptive = enclosing
         if cursor.peek == '}' then cursor.advance() else fail(Css.Error.Reason.UnexpectedEnd)
 
-        if text.starts(t"@") then
+        if text.starts("@") then
           val (name, prelude) = atRule(text)
           Node.At(name, prelude, body)
         else
           Node.Rule(SelectorParser.parse(text), body)
-      else if text.starts(t"@") then
+      else if text.starts("@") then
         val (name, prelude) = atRule(text)
         Node.At(name, prelude, Unset)
       else if colonAt >= 0 then
@@ -209,8 +209,8 @@ private[cataclysm] object CssParser:
         if validating then validate(property, value, line, column)
         Node.Declaration(property, value)
       else
-        if validating then validate(text, t"", line, column)
-        Node.Declaration(text, t"")
+        if validating then validate(text, "", line, column)
+        Node.Declaration(text, "")
 
     // Check a declaration's property name and value, accumulating (via `raise`)
     // any error rather than aborting, so the rest of the stylesheet is still
@@ -221,7 +221,7 @@ private[cataclysm] object CssParser:
       val substituted = placeholder.lay(false): placeholder =>
         property.contains(placeholder) || value.contains(placeholder)
 
-      if property.starts(t"--") || substituted then ()
+      if property.starts("--") || substituted then ()
       else descriptive.lay(check(property, Css.Property.of(property), value, line, column)):
         rule => describe(rule, property, value, line, column)
 
@@ -239,7 +239,7 @@ private[cataclysm] object CssParser:
           then raise(Css.Error(Css.Error.Reason.BadValue(name, value), line, column))
 
         case _ =>
-          if rule == t"page" then check(name, Css.Property.of(name), value, line, column)
+          if rule == "page" then check(name, Css.Property.of(name), value, line, column)
           else raise(Css.Error(Css.Error.Reason.UnknownDescriptor(rule, name), line, column))
 
     private def check
@@ -271,7 +271,7 @@ private[cataclysm] object CssParser:
     private def atRule(text: Text): (Text, Text) =
       val body: Text = text.skip(1)
 
-      body.offsetOf(t" ").lay((body, t"")): space => (body.before(space), body.after(space).trim)
+      body.offsetOf(" ").lay((body, "")): space => (body.before(space), body.after(space).trim)
 
     // Consume the body of a `/* … */` comment; the opening `/*` is already read.
     private def comment(): Unit =

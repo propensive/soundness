@@ -80,7 +80,7 @@ import termcapDefinitions.basicTermcap
 text:
 
 ```scala
-val source = t"The quick brown fox"
+val source = "The quick brown fox"
 ```
 
 ```scala fuel
@@ -126,7 +126,7 @@ With that instance in scope, a `Row` can be `read`, sent with `writeTo`, or expo
 ```scala fuel
 run
 ##
-Out.println(Row(t"apples", 3).read[Text])
+Out.println(Row("apples", 3).read[Text])
 ```
 
 ### Streaming a value
@@ -135,8 +135,8 @@ Out.println(Row(t"apples", 3).read[Text])
 instance, and names the type of element:
 
 ```scala
-val bytes = t"The quick brown fox".in[Data].stream
-val text = Row(t"apples", 3).source[Text]
+val bytes = "The quick brown fox".in[Data].stream
+val text = Row("apples", 3).source[Text]
 ```
 
 The first is a `Stream[Data]`, and the second a `Stream[Text]`.
@@ -153,7 +153,7 @@ typecheck
 ##
 import textSanitizers.skipSanitizer
 
-val compressed = t"The quick brown fox".in[Data].compress[Gzip]
+val compressed = "The quick brown fox".in[Data].compress[Gzip]
 val decompressor = summon[Gzip is Compression].decompressor()
 val decoder = summon[Charset]
 
@@ -227,7 +227,7 @@ row  `position`, `line`, `column`  say where the cursor has reached
 A `Datum` compares directly with a `Char`, and is `Datum.End` once the source is exhausted:
 
 ```scala
-val cursor = Cursor(Iterator(t"hello", t"world"))
+val cursor = Cursor(Iterator("hello", "world"))
 ```
 
 ```scala fuel
@@ -269,7 +269,7 @@ iterates the parsed records of such a stream:
 ```scala
 import lineSeparation.adaptiveLinefeedLineSeparation
 
-val numbers = t"1\n2\n3".source[Text].delineate.records.map(_.as[Int]).to[List]
+val numbers = "1\n2\n3".source[Text].delineate.records.map(_.as[Int]).to[List]
 ```
 
 ```scala fuel
@@ -291,8 +291,8 @@ the `Stdio` capability in scope. Standard output is a capability, not a global, 
 ```scala fuel
 run
 ##
-Out.println(t"started")
-Err.println(t"a warning")
+Out.println("started")
+Err.println("a warning")
 ```
 
 What a block writes to the two streams can be collected instead of shown. `Stdio.capture`
@@ -303,8 +303,8 @@ whatever writes to them, including the JVM's own `System.out` and Scala's `print
 run
 ##
 val captured = Stdio.capture:
-  Out.println(t"started")
-  Err.println(t"a warning")
+  Out.println("started")
+  Err.println("a warning")
 
 Out.println(captured.out.trim)
 Out.println(captured.err.trim)
@@ -319,9 +319,9 @@ run
 ##
 val merged = Stdio.capture:
   Err.divert(Out):
-    Out.println(t"one")
-    Err.println(t"two")
-    Out.println(t"three")
+    Out.println("one")
+    Err.println("two")
+    Out.println("three")
 
 Out.println(merged.out.trim)
 ```
@@ -337,8 +337,8 @@ arise, one of them eventually calls `stop`, and a single reader owns the resulti
 
 ```scala
 val relay = Relay[Text]()
-relay.put(t"first")
-relay.put(t"second")
+relay.put("first")
+relay.put("second")
 relay.stop()
 val relayed = relay.stream
 ```
@@ -365,9 +365,9 @@ supervised scope:
 import threads.platformThreads
 import probates.cancelProbate
 
-val first = Stream.Source(Stream(t"one"))
-val second = Stream.Source(Stream(t"two"))
-val third = Stream.Source(Stream(t"three"))
+val first = Stream.Source(Stream("one"))
+val second = Stream.Source(Stream("two"))
+val third = Stream.Source(Stream("three"))
 
 val merged = supervise(Confluence(first, second, third).memoize)
 ```
@@ -433,5 +433,5 @@ or over a whole value. [Compression](compression.md) describes the formats:
 ```scala fuel
 run
 ##
-Out.println(t"The quick brown fox".in[Data].compress[Gzip].decompress[Gzip].utf8)
+Out.println("The quick brown fox".in[Data].compress[Gzip].decompress[Gzip].utf8)
 ```

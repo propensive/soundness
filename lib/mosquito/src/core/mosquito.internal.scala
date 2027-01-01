@@ -414,15 +414,15 @@ object internal:
     =>  vector is Inspectable = vector =>
 
       val builder: TextBuilder^ = TextBuilder()
-      builder.append(t"⟨")
+      builder.append("⟨")
       var index = 0
 
       while index < vector.data.length do
-        if index > 0 then builder.append(t" ∣ ")
+        if index > 0 then builder.append(" ∣ ")
         builder.append(element.text(vector.data.readUnchecked(index)))
         index += 1
 
-      builder.append(t"⟩")
+      builder.append("⟩")
       builder()
 
     given showable: [size <: Int: ValueOf, element: Showable] => Text is Measurable
@@ -442,7 +442,7 @@ object internal:
           // `items` came over the stdlib bridge, so this chain is stdlib throughout. An
           // unqualified `Nil` is proscenium's opaque empty list, which makes `:::` resolve to
           // the opaque extension and reject the stdlib `middle`.
-          (top :: middle ::: bottom :: scala.Nil).join(t"\n")
+          (top :: middle ::: bottom :: scala.Nil).join("\n")
 
   // The products are inline, with the element arithmetic resolved at the call site (`times`,
   // `minus`, `plus`) as the instances' is, so a cross product of `Double` vectors is six

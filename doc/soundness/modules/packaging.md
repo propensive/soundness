@@ -51,7 +51,7 @@ import termcapDefinitions.basicTermcap
 
 @main
 def myApp(): Unit = externalize:
-  Out.println(t"hello, world")
+  Out.println("hello, world")
 ```
 
 Nothing else about the application changes. It is still built, tested and run as an ordinary

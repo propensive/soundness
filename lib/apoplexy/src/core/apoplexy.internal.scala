@@ -58,6 +58,7 @@ import turbulence.*
 import urticose.*
 import vacuous.*
 
+import gossamer.collationComparable, gossamer.collations.codepointCollation
 import murmuration.to
 import polyvinyl.Specification.{Member, Multiplicity}
 import rudiments.sortingAlgorithms.timsort
@@ -70,10 +71,10 @@ object Apoplexy:
   private val specs: Registry.Shared[Text, OpenApi] = Registry.Shared()
 
   private def resource(using Quotes)(source: Text): Text =
-    val stream = Optional(runtimeClass(this).getResourceAsStream(source.s)).or:
+    val stream = Optional(runtimeClass(this).getResourceAsStream(source)).or:
       halt(m"could not read the OpenAPI spec at $source on the classpath")
 
-    scala.io.Source.fromInputStream(stream).mkString.tt
+    scala.io.Source.fromInputStream(stream).mkString
 
   // The caches are keyed by the resource's content as well as its name, so that a spec edited
   // between two compilations in the same compiler process is read afresh.
@@ -103,37 +104,37 @@ object Apoplexy:
       case _                                     => scala.collection.immutable.Map()
 
   private def stringOf(using Quotes)(tpe: Type): Text = tpe match
-    case Type.Constant(value: String) => value.tt
+    case Type.Constant(value: String) => value
     case _                            => halt(m"expected a string literal type")
 
-  private def literalType(using Quotes)(value: Text): Type = Type.Constant(value.s)
+  private def literalType(using Quotes)(value: Text): Type = Type.Constant(value)
 
   private def apiType(using Quotes)(locus: Text, source: Text, transport: Type): Type =
-    val withLocus = Type.Refinement(Type[Api], t"Locus", literalType(locus))
-    val withSource = Type.Refinement(withLocus, t"Source", literalType(source))
-    Type.Refinement(withSource, t"Transport", transport)
+    val withLocus = Type.Refinement(Type[Api], "Locus", literalType(locus))
+    val withSource = Type.Refinement(withLocus, "Source", literalType(source))
+    Type.Refinement(withSource, "Transport", transport)
 
   private def receiver(using Quotes)(self: Term of Api): (Text, Text, Type) =
     val members = refinements(self.tpe.widen).to(Map)
-    val locus = members(t"Locus").lay(t"/")(stringOf(_))
-    val source = members(t"Source").or(halt(m"the receiver has no spec `Source`"))
-    val transport = members(t"Transport").or(Type[Json])
+    val locus = members("Locus").lay("/")(stringOf(_))
+    val source = members("Source").or(halt(m"the receiver has no spec `Source`"))
+    val transport = members("Transport").or(Type[Json])
 
     (locus, stringOf(source), transport)
 
   // --- path utilities ------------------------------------------------------
 
-  private def segments(path: Text): List[Text] = path.cut(t"/").filter(_ != t"")
-  private def isTemplate(segment: Text): Boolean = segment.starts(t"{") && segment.ends(t"}")
+  private def segments(path: Text): List[Text] = path.cut("/").filter(_ != "")
+  private def isTemplate(segment: Text): Boolean = segment.starts("{") && segment.ends("}")
   private def templateName(segment: Text): Text = segment.skip(1).keep(segment.length - 2)
 
   private def isPrefix(short: List[Text], long: List[Text]): Boolean =
     short.size <= long.size && short.zip(long).all(_ == _)
 
   private def join(locus: Text, segment: Text): Text =
-    if locus == t"/" then t"/$segment" else t"$locus/$segment"
+    if locus == "/" then t"/$segment" else t"$locus/$segment"
 
-  private def escape(text: Text): Text = text.sub(t"~", t"~0").sub(t"/", t"~1")
+  private def escape(text: Text): Text = text.sub("~", "~0").sub("/", "~1")
 
   // The specification's own key for a path, which may carry a trailing slash the navigation
   // does not (`/apis/rbac.authorization.k8s.io/v1/`), and its item
@@ -147,19 +148,19 @@ object Apoplexy:
   // --- HTTP method helpers -------------------------------------------------
 
   private val verbs: Map[Text, Http.Method] =
-    Map(t"get" -> Http.Get, t"post" -> Http.Post, t"put" -> Http.Put, t"patch" -> Http.Patch,
-        t"delete" -> Http.Delete, t"head" -> Http.Head, t"options" -> Http.Options,
-        t"trace" -> Http.Trace)
+    Map("get" -> Http.Get, "post" -> Http.Post, "put" -> Http.Put, "patch" -> Http.Patch,
+        "delete" -> Http.Delete, "head" -> Http.Head, "options" -> Http.Options,
+        "trace" -> Http.Trace)
 
   private def methodName(method: Http.Method): Text = method match
-    case Http.Post    => t"post"
-    case Http.Put     => t"put"
-    case Http.Patch   => t"patch"
-    case Http.Delete  => t"delete"
-    case Http.Head    => t"head"
-    case Http.Options => t"options"
-    case Http.Trace   => t"trace"
-    case _            => t"get"
+    case Http.Post    => "post"
+    case Http.Put     => "put"
+    case Http.Patch   => "patch"
+    case Http.Delete  => "delete"
+    case Http.Head    => "head"
+    case Http.Options => "options"
+    case Http.Trace   => "trace"
+    case _            => "get"
 
   private def methodExpr(method: Http.Method): Macro[Http.Method] =
     method match
@@ -215,10 +216,10 @@ object Apoplexy:
   // The credential in scope for a security scheme, by the scheme's name, and the type of its
   // value
   private def credentialFor(using Quotes)(scheme: Text): Optional[(Term, Type)] =
-    val target = Type.Refinement(Type[Credential], t"Self", literalType(scheme))
+    val target = Type.Refinement(Type[Credential], "Self", literalType(scheme))
 
     Term.summon(target).let: credential =>
-      refinements(credential.tpe.widen).get(t"Result").map((credential, _)).optional
+      refinements(credential.tpe.widen).get("Result").map((credential, _)).optional
 
   // The header, or query parameter, presenting one credential, for one scheme of a requirement;
   // `Unset` when no credential of a fitting type is in scope
@@ -243,13 +244,13 @@ object Apoplexy:
 
         definition.kind match
           case OpenApi.SecurityScheme.Kind.ApiKey if text =>
-            val name: Term of String = Term(definition.name.or(scheme).s)
+            val name: Term of String = Term(definition.name.or(scheme))
             val typed = '{Universal.cast[Credential { type Result = Text }]($credential)}
 
-            definition.`in`.or(t"header") match
-              case t"query"  => Presentation.Parameter('{($name.tt, $typed.value)})
-              case t"cookie" => Presentation.Header('{Api.cookieKey($typed, $name.tt)})
-              case _         => Presentation.Header('{Api.apiKey($typed, $name.tt)})
+            definition.`in`.or("header") match
+              case "query"  => Presentation.Parameter('{($name, $typed.value)})
+              case "cookie" => Presentation.Header('{Api.cookieKey($typed, $name)})
+              case _        => Presentation.Header('{Api.apiKey($typed, $name)})
 
           case OpenApi.SecurityScheme.Kind.Http | OpenApi.SecurityScheme.Kind.OAuth2
             | OpenApi.SecurityScheme.Kind.OpenIdConnect if auth =>
@@ -259,15 +260,15 @@ object Apoplexy:
           case OpenApi.SecurityScheme.Kind.Http | OpenApi.SecurityScheme.Kind.OAuth2
             | OpenApi.SecurityScheme.Kind.OpenIdConnect if token =>
             val typed = '{Universal.cast[Credential { type Result = Authorization }]($credential)}
-            val strings = Term.list[String](scopes.map[Term of String] { scope => Term(scope.s) })
-            val scopesExpr: Term of List[Text] = '{$strings.map(_.tt)}
+            val strings = Term.list[String](scopes.map[Term of String] { scope => Term(scope) })
+            val scopesExpr: Term of List[Text] = strings
 
             val tactic = Term.summon[Tactic[OAuth.Error]].or:
-              val advice = t"a `Tactic[OAuth.Error]` is needed, for a token lacking a scope"
+              val advice = "a `Tactic[OAuth.Error]` is needed, for a token lacking a scope"
 
               halt:
                 m"""
-                  $verb $key requires the scopes ${scopes.join(t", ")} of $scheme;
+                  $verb $key requires the scopes ${scopes.join(", ")} of $scheme;
                   $advice
                 """
 
@@ -341,7 +342,7 @@ object Apoplexy:
 
       case scala.collection.immutable.::(requirement, rest) =>
         val schemes: scala.collection.immutable.List[Text] =
-          requirement.keys.to[List].order(_.s).stdlib
+          requirement.keys.to[List].sort.stdlib
 
         val found: Optional[Presentations] = satisfy(doc, verb, key, requirement, schemes)
 
@@ -375,9 +376,9 @@ object Apoplexy:
     val kind = doc.components.let(_.securitySchemes(scheme)).let(_.kind)
 
     val result = kind.or(OpenApi.SecurityScheme.Kind.Unknown) match
-      case OpenApi.SecurityScheme.Kind.ApiKey => t"Text"
-      case OpenApi.SecurityScheme.Kind.Http   => t"Auth"
-      case _                                  => t"Authorization"
+      case OpenApi.SecurityScheme.Kind.ApiKey => "Text"
+      case OpenApi.SecurityScheme.Kind.Http   => "Auth"
+      case _                                  => "Authorization"
 
     t"""("$scheme" is Credential to $result)"""
 
@@ -395,10 +396,10 @@ object Apoplexy:
   :   Nothing =
 
     val described: List[Text] = alternatives.map: requirement =>
-      val schemes = requirement.keys.to[List].order(_.s).stdlib
-      List.from(describeAll(doc, schemes)).join(t" and ")
+      val schemes = requirement.keys.to[List].sort.stdlib
+      List.from(describeAll(doc, schemes)).join(" and ")
 
-    val listed = described.join(t"; or ")
+    val listed = described.join("; or ")
     halt(m"$verb $key requires credentials; provide a given for $listed")
 
   // --- schema → Scala type -------------------------------------------------
@@ -464,56 +465,56 @@ object Apoplexy:
 
   // A media type as a specification writes it (`application/json; charset=utf-8`), reduced to
   // the name a `Construable` is keyed by
-  private def normalise(media: Text): Text = media.cut(t";").head.trim.lower
+  private def normalise(media: Text): Text = media.cut(";").head.trim.lower
 
   // The type which carries a media type, if a `Construable` for it is in scope at the expansion.
   // A structured-syntax suffix (`application/problem+json`) falls back to the type it names
   // (`application/json`).
   private def construable(using Quotes)(media: Text): Optional[Type] =
     def search(name: Text): Optional[Type] =
-      val target = Type.Refinement(Type[Construable], t"Self", literalType(name))
+      val target = Type.Refinement(Type[Construable], "Self", literalType(name))
 
       Term.summon(target).let: construable =>
-        refinements(construable.tpe.widen).get(t"Result").optional
+        refinements(construable.tpe.widen).get("Result").optional
 
     search(media).or:
-      val group = media.cut(t"/").head
-      media.offsetOf(t"+", Rtl).let: plus => search(t"$group/${media.after(plus)}")
+      val group = media.cut("/").head
+      media.offsetOf("+", Rtl).let: plus => search(t"$group/${media.after(plus)}")
 
   // The names of the `construables` which the other libraries give, by the media type each
   // construes. They are written here as text, since the libraries which define them are not
   // dependencies of this one: the table serves only to say which import is missing.
   private val construableNames: Map[Text, Text] =
     Map
-      ( t"application/json"                  -> t"jsonConstruable",
-        t"application/xml"                   -> t"xmlConstruable",
-        t"text/xml"                          -> t"textXmlConstruable",
-        t"application/yaml"                  -> t"yamlConstruable",
-        t"application/cbor"                  -> t"cborConstruable",
-        t"application/protobuf"              -> t"protobufConstruable",
-        t"application/vnd.tel"               -> t"telConstruable",
-        t"application/x-www-form-urlencoded" -> t"formConstruable",
-        t"application/octet-stream"          -> t"octetStreamConstruable",
-        t"text/plain"                        -> t"plainTextConstruable",
-        t"text/html"                         -> t"htmlConstruable",
-        t"text/css"                          -> t"cssConstruable",
-        t"text/csv"                          -> t"csvConstruable",
-        t"text/tab-separated-values"         -> t"tsvConstruable",
-        t"text/markdown"                     -> t"markdownConstruable",
-        t"image/png"                         -> t"pngConstruable",
-        t"image/jpeg"                        -> t"jpegConstruable",
-        t"image/gif"                         -> t"gifConstruable",
-        t"image/webp"                        -> t"webpConstruable",
-        t"image/bmp"                         -> t"bmpConstruable",
-        t"image/svg+xml"                     -> t"svgConstruable" )
+      ( "application/json"                  -> "jsonConstruable",
+        "application/xml"                   -> "xmlConstruable",
+        "text/xml"                          -> "textXmlConstruable",
+        "application/yaml"                  -> "yamlConstruable",
+        "application/cbor"                  -> "cborConstruable",
+        "application/protobuf"              -> "protobufConstruable",
+        "application/vnd.tel"               -> "telConstruable",
+        "application/x-www-form-urlencoded" -> "formConstruable",
+        "application/octet-stream"          -> "octetStreamConstruable",
+        "text/plain"                        -> "plainTextConstruable",
+        "text/html"                         -> "htmlConstruable",
+        "text/css"                          -> "cssConstruable",
+        "text/csv"                          -> "csvConstruable",
+        "text/tab-separated-values"         -> "tsvConstruable",
+        "text/markdown"                     -> "markdownConstruable",
+        "image/png"                         -> "pngConstruable",
+        "image/jpeg"                        -> "jpegConstruable",
+        "image/gif"                         -> "gifConstruable",
+        "image/webp"                        -> "webpConstruable",
+        "image/bmp"                         -> "bmpConstruable",
+        "image/svg+xml"                     -> "svgConstruable" )
 
   // What to import so that a media type is construed: its own entry, or that of the type its
   // structured-syntax suffix names, where there is one; else how one is given.
   private def construableAdvice(media: Text): Message =
-    val group = media.cut(t"/").head
+    val group = media.cut("/").head
 
     val name: Optional[Text] = construableNames.at(media).or:
-      media.offsetOf(t"+", Rtl).let: plus => construableNames.at(t"$group/${media.after(plus)}")
+      media.offsetOf("+", Rtl).let: plus => construableNames.at(t"$group/${media.after(plus)}")
 
     name.lay(m"give a `Construable` for $media, as the entries of `construables` are given"):
       name => m"import `construables.$name`"
@@ -521,10 +522,10 @@ object Apoplexy:
   // The media types a body may take, in order of preference: `application/json` first, then by
   // name
   private def medias(content: Map[Text, OpenApi.MediaTypeObject]): List[Text] =
-    val names = content.keys.to[List].map(normalise).order(_.s)
+    val names = content.keys.to[List].map(normalise).sort
 
-    if names.has(t"application/json")
-    then List(t"application/json") + names.filter(_ != t"application/json")
+    if names.has("application/json")
+    then List("application/json") + names.filter(_ != "application/json")
     else names
 
   // The media type of a body among those the specification offers: the first for which a
@@ -537,12 +538,12 @@ object Apoplexy:
 
   // A media type the spec names, as a `MediaType` value in the generated code, if it parses
   private def mediaTypeExpr(using Quotes)(media: Text): Optional[Term of MediaType] =
-    val name: Term of String = Term(media.s)
+    val name: Term of String = Term(media)
 
     // Parsed here first, so the generated parse cannot fail; a gated helper rather than a
     // spliced `unsafely`, whose context function a quote cannot match under capture checking.
     safely(Media.parse(media)).let[Term of MediaType]: _ =>
-      '{Media.unsafeParse($name.tt)(using Unsafe)}
+      '{Media.unsafeParse($name)(using Unsafe)}
 
   // How a declared error response is raised: by the class of its status, a range class for
   // `4XX`-style keys (and for a numbered status telekinesis does not name), or `OtherError` for
@@ -553,11 +554,11 @@ object Apoplexy:
     case Record(fields: List[(Text, Member)], many: Boolean)
 
   private case class Failure(key: Text, status: Optional[Http.Status], payload: Payload):
-    def range: Boolean = status.absent && key != t"default"
+    def range: Boolean = status.absent && key != "default"
 
   private def statusOf(key: Text): Optional[Http.Status] =
     scala.collection.immutable.ArraySeq.unsafeWrapArray(Http.Status.values)
-    . find(_.code.tt.s == key.s)
+    . find(_.code.tt == key)
     . optional
 
   // The declared error responses of an operation, each with the payload its body construes: a
@@ -567,7 +568,7 @@ object Apoplexy:
     ( doc: OpenApi, source: Text, key: Text, verb: Text, operation: OpenApi.Operation )
   :   List[Failure] =
 
-    val keys = operation.responses.keys.filter(!_.starts(t"2")).to[List].order(_.s)
+    val keys = operation.responses.keys.filter(!_.starts("2")).to[List].sort
 
     // Hoisted, explicitly typed: `t""` inside nested `lay` lambdas with an inferred enum result
     // trips the compiler's `wildApprox` assertion
@@ -605,7 +606,7 @@ object Apoplexy:
         case Unset       => Payload.Empty
 
         case media: Text => construable(media).absolve match
-          case Unset => Payload.Carrier(t"text/plain")
+          case Unset => Payload.Carrier("text/plain")
 
           case carrier: Type @unchecked =>
             if carrier =:= Type[Json]
@@ -628,11 +629,11 @@ object Apoplexy:
   // fallible — a fallible member would make the error type a capability, which it cannot be
   private def relax(member: Member): Member = member match
     case Member.Value(label, _, multiplicity) =>
-      val plain = label.s match
-        case "string!" | "enum" | "pattern" => t"string"
-        case "integer!"                     => t"integer"
-        case "number!"                      => t"number"
-        case other                          => other.tt
+      val plain = label match
+        case "string!" | "enum" | "pattern" => "string"
+        case "integer!"                     => "integer"
+        case "number!"                      => "number"
+        case other                          => other
 
       Member.Value(plain, Nil, multiplicity)
 
@@ -661,11 +662,11 @@ object Apoplexy:
       case status: Http.Status => status.identifier
 
       case _ =>
-        if failure.key == t"default" then t"OtherError"
-        else if failure.key.starts(t"1") then t"Informational"
-        else if failure.key.starts(t"3") then t"Redirection"
-        else if failure.key.starts(t"4") then t"ClientError"
-        else t"ServerError"
+        if failure.key == "default" then "OtherError"
+        else if failure.key.starts("1") then "Informational"
+        else if failure.key.starts("3") then "Redirection"
+        else if failure.key.starts("4") then "ClientError"
+        else "ServerError"
 
     val errorClass: Symbol.Class =
       Symbol.Class.named(t"apoplexy.Api.$name").or(halt(m"there is no error class Api.$name"))
@@ -680,11 +681,11 @@ object Apoplexy:
   // The status of the response an operation's success returns: `200` or `201` where the
   // operation declares one, else its lowest-numbered 2xx.
   private def successStatus(operation: OpenApi.Operation): Optional[Text] =
-    val statuses = operation.responses.keys.filter(_.starts(t"2")).to[List]
+    val statuses = operation.responses.keys.filter(_.starts("2")).to[List]
 
-    if statuses.has(t"200") then t"200"
-    else if statuses.has(t"201") then t"201"
-    else statuses.order(_.s).head
+    if statuses.has("200") then "200"
+    else if statuses.has("201") then "201"
+    else statuses.sort.head
 
   // The content an operation's success response declares, if any
   private def responseContent(using Quotes)(doc: OpenApi, operation: OpenApi.Operation)
@@ -755,7 +756,7 @@ object Apoplexy:
     def entry(name: Text, argument: Term, param: OpenApi.Parameter): Term of (Text, Text) =
       val expected = param.schema.lay[Type](Type[Text])(schemaType(doc, _))
       val actual = argument.tpe.widen
-      val where = if param.`in` == OpenApi.Parameter.In.Query then t"query" else t"header"
+      val where = if param.`in` == OpenApi.Parameter.In.Query then "query" else "header"
 
       if !conforms(actual, expected)
       then halt(m"the $where parameter $name expects ${expected.show}")
@@ -763,12 +764,12 @@ object Apoplexy:
       actual.absolve match
         case '[argType] =>
           val value = argument.narrow[argType]
-          val label: Term of String = Term(name.s)
+          val label: Term of String = Term(name)
 
           val showable = Term.summon[argType is Showable].or:
             halt(m"the $where parameter $name cannot be rendered as text")
 
-          '{($label.tt, $showable.text($value))}
+          '{($label, $showable.text($value))}
 
     val queryEntries: List[Term of (Text, Text)] = named.bind: (name, argument) =>
       queryParams.seek(_.name == name).lay(List[Term of (Text, Text)]()): param =>
@@ -802,7 +803,7 @@ object Apoplexy:
     val headersExpr: Term of List[Http.Header] =
       Term.list[Http.Header](paramHeaders + credentialHeaders)
 
-    val status = successStatus(operation).or(t"200")
+    val status = successStatus(operation).or("200")
 
     val response: Optional[OpenApi.Referable[OpenApi.Response]] = operation.responses(status)
     val transport = responseTransport(doc, locus, verb, operation)
@@ -827,7 +828,7 @@ object Apoplexy:
           halt(m"$verb $locus takes no request body")
 
         val carrierType = construable(media).or:
-          val advice = t"import its entry from `construables`"
+          val advice = "import its entry from `construables`"
           val body = t"the $media request body of $verb $locus"
           halt(m"nothing in scope construes $body; $advice")
 
@@ -856,7 +857,7 @@ object Apoplexy:
             val postable: Term of (? <: (carrier is Postable)) =
               if frozenData then Universal.cast[Expr[carrier is Postable]]('{Postable.data})
               else Term.summon[carrier is Postable].or:
-                val advice = t"import its entry from `postables`"
+                val advice = "import its entry from `postables`"
                 val body = t"the ${carrierType.show} request body of $verb $locus"
                 halt(m"no `Postable` for $body is in scope; $advice")
 
@@ -881,7 +882,7 @@ object Apoplexy:
       case _ =>
         halt(m"$verb $locus takes a single request body")
 
-    val mediaContent = escape(accept.or(t"application/json"))
+    val mediaContent = escape(accept.or("application/json"))
 
     // The schema's pointer: into the components when the response is a reference, else into
     // the operation
@@ -893,18 +894,18 @@ object Apoplexy:
         t"#/paths/${escape(key)}/$verb/responses/$status/content/$mediaContent/schema"
 
     val mExpr = methodExpr(method)
-    val locusExpr: Term of String = Term(key.s)
+    val locusExpr: Term of String = Term(key)
 
     val failure = failureTransport(failures(doc, source, key, verb, operation))
 
     val responseType =
       List[(Text, Type)]
-        ( (t"Result", literalType(pointer)),
-          (t"Form", literalType(source)),
-          (t"Locus", literalType(key)),
-          (t"Verb", literalType(verb)),
-          (t"Transport", transport),
-          (t"Failure", failure) )
+        ( ("Result", literalType(pointer)),
+          ("Form", literalType(source)),
+          ("Locus", literalType(key)),
+          ("Verb", literalType(verb)),
+          ("Transport", transport),
+          ("Failure", failure) )
 
       . fold[Type](Type[Api.Response]): (parent, member) =>
           Type.Refinement(parent, member(0), member(1))
@@ -915,7 +916,7 @@ object Apoplexy:
             val request =
               $self.request.copy
                 ( method  = $mExpr,
-                  path    = $locusExpr.tt,
+                  path    = $locusExpr,
                   query   = $queryExpr,
                   body    = $bodyExpr,
                   headers = $headersExpr,
@@ -953,7 +954,7 @@ object Apoplexy:
     // the `wildApprox` crash.
     def pair(term: Term of (String, Any)): (Text, Term) = term match
       case '{($key: String, $value)} =>
-        (key.term.value.or(halt(m"the name of an argument must be a literal")).tt, value.term)
+        (key.term.value.or(halt(m"the name of an argument must be a literal")), value.term)
 
       case _ =>
         halt(m"arguments must be passed directly")
@@ -983,38 +984,38 @@ object Apoplexy:
     val members = (refinements(resource.tpe) ++ refinements(resource.tpe.widen)).to(Map)
 
     val source =
-      members(t"Locus").lay(halt(m"the resource has no `Locus` path"))(stringOf(_))
+      members("Locus").lay(halt(m"the resource has no `Locus` path"))(stringOf(_))
 
     val doc = spec(source)
-    val server = doc.servers.head.lay(t"")(_.resolved)
-    val serverExpr: Term of String = Term(server.s)
+    val server = doc.servers.head.lay("")(_.resolved)
+    val serverExpr: Term of String = Term(server)
 
     // A plain match: a quote inside an inline argument (`lay`'s lambda) crashes the pickler
     val baseExpr: Term of HttpUrl = base.absolve match
       case Unset =>
-        if server == t"" then halt(m"the spec declares no server; pass a `base` URL")
+        if server == "" then halt(m"the spec declares no server; pass a `base` URL")
 
-        if server.starts(t"/")
+        if server.starts("/")
         then halt(m"the spec's server URL $server is relative; pass a `base` URL")
 
         safely(server.as[HttpUrl]).or:
           halt(m"the spec's server URL $server is not valid")
 
         // Validated above, so the generated decoding cannot fail (see `mediaTypeExpr`).
-        '{unsafeHttpUrl($serverExpr.tt)(using Unsafe)}
+        '{unsafeHttpUrl($serverExpr)(using Unsafe)}
 
       case supplied: (Term of HttpUrl) @unchecked =>
-        if server.starts(t"/") then '{Api.extend($supplied, $serverExpr.tt)} else supplied
+        if server.starts("/") then '{Api.extend($supplied, $serverExpr)} else supplied
 
     val transport = uniformTransport(doc)
 
-    apiType(t"/", source, transport).absolve match
+    apiType("/", source, transport).absolve match
       case '[type result <: Api; result] =>
-        '{Universal.cast[result](Api.make(Api.Request(Http.Get, $baseExpr, t"/")))}
+        '{Universal.cast[result](Api.make(Api.Request(Http.Get, $baseExpr, "/")))}
 
   // The name of the member a dynamic selection or application names
   private def member(using Quotes)(field: Term of String): Text =
-    field.value.or(halt(m"the name of a member must be a literal")).tt
+    field.value.or(halt(m"the name of a member must be a literal"))
 
   def select(self: Term of Api, field: Term of String)(using Quotes): Term =
     val name = member(field)
@@ -1038,11 +1039,11 @@ object Apoplexy:
 
     if !keys.exists(isPrefix(newSegs, _)) then halt(m"no path begins with $newLocus")
 
-    val locusExpr: Term of String = Term(newLocus.s)
+    val locusExpr: Term of String = Term(newLocus)
 
     apiType(newLocus, source, wire).absolve match
       case '[type result <: Api; result] =>
-        '{Universal.cast[result](Api.make($self.request.copy(path = $locusExpr.tt)))}
+        '{Universal.cast[result](Api.make($self.request.copy(path = $locusExpr)))}
 
   def applied(self: Term of Api, field: Term of String, args: Term of Variadic[Any])(using Quotes)
   :   Term =
@@ -1096,8 +1097,8 @@ object Apoplexy:
 
     if !conforms(actual, expected) then halt(m"path parameter $parameter expects ${expected.show}")
 
-    val locusExpr: Term of String = Term(templatedLocus.s)
-    val paramExpr: Term of String = Term(parameter.s)
+    val locusExpr: Term of String = Term(templatedLocus)
+    val paramExpr: Term of String = Term(parameter)
 
     apiType(templatedLocus, source, wire).absolve match
       case '[type result <: Api; result] => actual.absolve match
@@ -1112,10 +1113,10 @@ object Apoplexy:
               import proscenium.dysasymptotics.linearEdit
 
               val rendered = $showable.text($value)
-              val updated = $self.request.substitutions.define($paramExpr.tt, rendered)
+              val updated = $self.request.substitutions.define($paramExpr, rendered)
 
               Universal.cast[result]:
-                Api.make($self.request.copy(path = $locusExpr.tt, substitutions = updated))
+                Api.make($self.request.copy(path = $locusExpr, substitutions = updated))
             }
 
   def appliedNamed
@@ -1127,8 +1128,8 @@ object Apoplexy:
     val (locus, source, wire) = receiver(self)
     val doc = spec(source)
     val entries = pairs(args)
-    val named = entries.filter(_(0) != t"")
-    val positional = entries.filter(_(0) == t"").map(_(1))
+    val named = entries.filter(_(0) != "")
+    val positional = entries.filter(_(0) == "").map(_(1))
 
     verbs(name) match
       case method: Http.Method if defines(doc, locus, method) =>
@@ -1164,10 +1165,10 @@ object Apoplexy:
 
   // The raw JSON of the response schema at a JSON pointer into the spec
   private def schemaNode(using Quotes)(source: Text, pointer: Text): Json =
-    val segments = pointer.cut(t"/").skip(1)
+    val segments = pointer.cut("/").skip(1)
 
     segments.fold(specJson(source)): (node, segment) =>
-      safely(node(segment.sub(t"~1", t"/").sub(t"~0", t"~"))).or:
+      safely(node(segment.sub("~1", "/").sub("~0", "~"))).or:
         halt(m"could not resolve the schema at $pointer")
 
   // Resolve the response-schema `JsonSchema` at a JSON-pointer into the spec.
@@ -1180,7 +1181,7 @@ object Apoplexy:
   private def jsonResponse(using Quotes)(self: Term of Api.Response, what: Text): (Text, Text) =
     val members = (refinements(self.tpe) ++ refinements(self.tpe.widen)).to(Map)
 
-    val transport = members(t"Transport").or:
+    val transport = members("Transport").or:
       halt(m"$what needs a response whose transport is known")
 
     if !(transport =:= Type[Json]) then
@@ -1188,9 +1189,9 @@ object Apoplexy:
       halt(m"$what reads a JSON response, but this response is construed as $shown")
 
     val pointer =
-      members(t"Result").lay(halt(m"missing response schema pointer"))(stringOf(_))
+      members("Result").lay(halt(m"missing response schema pointer"))(stringOf(_))
 
-    val source = members(t"Form").lay(halt(m"missing spec source"))(stringOf(_))
+    val source = members("Form").lay(halt(m"missing spec source"))(stringOf(_))
 
     (pointer, source)
 
@@ -1208,7 +1209,7 @@ object Apoplexy:
       case Member.Record(fields, Multiplicity.Many) => (fields, true)
 
       case _ =>
-        val advice = t"use `call[T]()` for this response"
+        val advice = "use `call[T]()` for this response"
         halt(m"$what needs a schema describing an object or an array of objects; $advice")
 
   // The cases of the dispatch, for the exactly-declared statuses and for the declared ranges.
@@ -1243,7 +1244,7 @@ object Apoplexy:
       case scala.collection.immutable.Nil => scala.collection.immutable.Nil
 
       case scala.collection.immutable.::(failure, rest) =>
-        val digit: Int = failure.key.s.charAt(0).toInt - '0'.toInt
+        val digit: Int = Primitive.charAt(failure.key, 0).toInt - '0'.toInt
         val range: Term of Int = Term(digit)
         val test: Term of Boolean = '{$code0 / 100 == $range}
         val body: Term of Nothing = raise(failure)
@@ -1276,9 +1277,9 @@ object Apoplexy:
     def member(name: Text): Text =
       members(name).lay(halt(m"the response has no `$name` member"))(stringOf(_))
 
-    val source = member(t"Form")
-    val key = member(t"Locus")
-    val verb = member(t"Verb")
+    val source = member("Form")
+    val key = member("Locus")
+    val verb = member("Verb")
     val doc = spec(source)
 
     val operation =
@@ -1318,11 +1319,11 @@ object Apoplexy:
             ( '{Api.Records}, fields )
 
         val parse = Term.summon[Tactic[Parse.Error]].or:
-          val advice = t"a `Tactic[Parse.Error]` is needed"
+          val advice = "a `Tactic[Parse.Error]` is needed"
           halt(m"reading the ${failure.key} response of $verb $key; $advice")
 
         val truncation = Term.summon[Tactic[Truncation.Error]].or:
-          val advice = t"a `Tactic[Truncation.Error]` is needed"
+          val advice = "a `Tactic[Truncation.Error]` is needed"
           halt(m"reading the ${failure.key} response of $verb $key; $advice")
 
         refined.absolve match
@@ -1372,7 +1373,7 @@ object Apoplexy:
                 ( using $diagnostics ) )
         }
 
-    val undeclared: Term of Nothing = declared.seek(_.key == t"default").absolve match
+    val undeclared: Term of Nothing = declared.seek(_.key == "default").absolve match
       case Unset            => violation
       case failure: Failure => raise(failure)
 
@@ -1401,8 +1402,8 @@ object Apoplexy:
   // of the schema's fields
   def recordMacro(self: Term of Api.Response, json: Term of Json)(using Quotes): Term =
 
-    val (pointer, source) = jsonResponse(self, t"record()")
-    val (fields, many) = responseMember(source, pointer, t"record()")
+    val (pointer, source) = jsonResponse(self, "record()")
+    val (fields, many) = responseMember(source, pointer, "record()")
     val target = '{Api.Records}
 
     val (refined, transform) =
@@ -1419,8 +1420,8 @@ object Apoplexy:
   // `Api.Response.tuple()`: as `record()`, as a named tuple read eagerly
   def tupleMacro(self: Term of Api.Response, json: Term of Json)(using Quotes): Term =
 
-    val (pointer, source) = jsonResponse(self, t"tuple()")
-    val (fields, many) = responseMember(source, pointer, t"tuple()")
+    val (pointer, source) = jsonResponse(self, "tuple()")
+    val (fields, many) = responseMember(source, pointer, "tuple()")
     val target = '{Api.Records}
 
     val (tuple, make) =
@@ -1433,7 +1434,7 @@ object Apoplexy:
 
           ' {
               Universal.cast[List[tuple]]
-                ( Api.Records.repeated(t"", $json)(using $tactic).map($make(_)) )
+                ( Api.Records.repeated("", $json)(using $tactic).map($make(_)) )
             }
         else
           '{Universal.cast[tuple]($make($json))}
@@ -1446,13 +1447,13 @@ object Apoplexy:
 
   // Compile-time check that `value` structurally matches the response schema.
   private def conformsTo(using Quotes)(value: Type, schema: JsonSchema): Unit =
-    def simpleName(tpe: Type): Text = tpe.dealias.symbol.lay(t"")(_.name)
+    def simpleName(tpe: Type): Text = tpe.dealias.symbol.lay("")(_.name)
 
     def listElement(tpe: Type): Optional[Type] = tpe match
       case Type.Applied(_, element) if tpe <:< Type[List[Any]] => element
       case _                                                   => Unset
 
-    def componentName(pointer: JsonPointer): Text = pointer.encode.cut(t"/").last
+    def componentName(pointer: JsonPointer): Text = pointer.encode.cut("/").last
 
     def caseClass(tpe: Type): Boolean = tpe.symbol match
       case Symbol.Class(symbol) => symbol.caseClass
@@ -1486,7 +1487,7 @@ object Apoplexy:
     val valueType = Type[value]
 
     val members = (refinements(self.tpe) ++ refinements(self.tpe.widen)).to(Map)
-    val transport = members(t"Transport")
+    val transport = members("Transport")
 
     // The raw response, the carrier itself and `Unit` bypass the schema check
     val raw =
@@ -1497,18 +1498,18 @@ object Apoplexy:
     if !raw then
 
       val pointer =
-        members(t"Result").lay(halt(m"missing response schema pointer"))(stringOf(_))
+        members("Result").lay(halt(m"missing response schema pointer"))(stringOf(_))
 
       // `Nothing` is what is inferred when the type wanted where the call is written is not
       // the type the response is construed as. That is most often because nothing in scope
       // construes the response at all, so that it is the raw `Http.Response`: the fault is then
       // the missing `Construable`, and not a schema which `Nothing` does not conform to.
       if valueType =:= Type[Nothing] then
-        val verb = members(t"Verb").lay(t"")(stringOf(_))
-        val locus = members(t"Locus").lay(t"")(stringOf(_))
+        val verb = members("Verb").lay("")(stringOf(_))
+        val locus = members("Locus").lay("")(stringOf(_))
 
         val media =
-          pointer.cut(t"/content/").last.cut(t"/schema").head.sub(t"~1", t"/").sub(t"~0", t"~")
+          pointer.cut("/content/").last.cut("/schema").head.sub("~1", "/").sub("~0", "~")
 
         if transport.let(_ =:= Type[Http.Response]).or(false) then
           val advice = construableAdvice(media)
@@ -1519,7 +1520,7 @@ object Apoplexy:
               here, because nothing in scope construes it; $advice
             """
         else
-          val carrier = transport.lay(t"its carrier")(_.short)
+          val carrier = transport.lay("its carrier")(_.short)
 
           halt:
             m"""
@@ -1529,7 +1530,7 @@ object Apoplexy:
             """
 
       val source =
-        members(t"Form").lay(halt(m"missing spec source"))(stringOf(_))
+        members("Form").lay(halt(m"missing spec source"))(stringOf(_))
 
       conformsTo(valueType, resolveSchema(source, pointer))
 

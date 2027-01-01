@@ -1,0 +1,33 @@
+jiku 2 release
+
+@ 0 1 0 1c55d1003a1cd276051d45d739f17181
++       val other = async("ready")
+
+@ 0 3 0 142373cf44051f7f0867e5fa3b11b037
++                   "finished"
++                 "returned"
++               parent.await()   // "returned", only once the forgotten child has finished
+
+@ 0 1 0 0f2c62d16c9f76930eb3ced4e460b932
++           producer().put("hello")
+
+@ 0 1 0 00ae841ef5ea47b00eb90a6ec228180d
++         List.from(output)   // List("hello")
+
+@ 0 1 0 1a5ba632e79762a411a82b599af88a16
++         if attempts < 3 then Unset else "payload"
+
+@ 0 1 0 146f70b4eb10b4d6136d8c433bd1d388
++       // "payload", on the third attempt
+
+@ 0 1 0 0cc654e5376cd9e80f969cead06eb899
++         . await()   // (n"worker", "virtual://worker@…", false, false)
+
+@ 0 1 0 07bbf12c898624450a0194087edc5494
++       stack or a thread name derived from it. `Name[Async]("bad/name")` raises `Name.Error`,
+
+@ 0 1 0 023bc31516e84ffa020658361d02e57c
++           "returned"
+
+@ 0 1 0 04a09b8e5a323be61aa971e1923599e4
++         parent.await()   // "returned", once the child has finished under awaitProbate

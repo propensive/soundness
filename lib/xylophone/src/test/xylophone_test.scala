@@ -58,7 +58,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
   def root(xml: Xml): Xml.Element = xml match
     case element: Xml.Element             => element
     case Xml.Fragment(element: Xml.Element)   => element
-    case _                            => elem(t"none")
+    case _                            => elem("none")
 
   def elem(label: Text, children: Xml.Node*): Xml.Element =
     Xml.Element(label, Attributes.empty, children.to[Array])
@@ -74,29 +74,29 @@ object Tests extends Suite("xml", m"Xylophone tests"):
     suite(m"Native-rendering coverage"):
       test(m"an element inspects as escaped, single-line XML source"):
         x"<message>hello</message>".inspect
-      . assert(_ == t"xml\"<message>hello</message>\"")
+      . assert(_ == "xml\"<message>hello</message>\"")
 
       test(m"attributes inspect as an element's start-tag text"):
-        Attributes(t"id" -> t"x", t"class" -> t"y").inspect
-      . assert(_ == t"xml{id=\"x\", class=\"y\"}")
+        Attributes("id" -> "x", "class" -> "y").inspect
+      . assert(_ == "xml{id=\"x\", class=\"y\"}")
 
       test(m"xylophone's types inspect natively"):
         Inspectable.fallbacks
          ( x"<message>hello</message>".inspect,
-           elem(t"item", Map(t"id" -> t"1"), Xml.Text(t"hi")).inspect,
-           Xml.Text(t"hi").inspect,
-           Xml.Comment(t"hi").inspect,
-           Xml.Cdata(t"hi").inspect,
-           Xml.Doctype(t"html").inspect,
-           Xml.ProcessingInstruction(t"hal", t"nym").inspect,
-           Attributes(t"id" -> t"x").inspect )
+           elem("item", Map("id" -> "1"), Xml.Text("hi")).inspect,
+           Xml.Text("hi").inspect,
+           Xml.Comment("hi").inspect,
+           Xml.Cdata("hi").inspect,
+           Xml.Doctype("html").inspect,
+           Xml.ProcessingInstruction("hal", "nym").inspect,
+           Attributes("id" -> "x").inspect )
       . assert(_ == Nil)
 
     suite(m"Equality"):
       test(m"Elements are the same with their attributes in another order"):
-        val first = t"""<play title="Hamlet" acts="5"><act/></play>""".read[Xml]
-        val second = t"""<play acts="5" title="Hamlet"><act/></play>""".read[Xml]
-        val third = t"""<play acts="4" title="Hamlet"><act/></play>""".read[Xml]
+        val first = """<play title="Hamlet" acts="5"><act/></play>""".read[Xml]
+        val second = """<play acts="5" title="Hamlet"><act/></play>""".read[Xml]
+        val third = """<play acts="4" title="Hamlet"><act/></play>""".read[Xml]
         val discernible = summon[Xml is Discernible]
 
         (first == second, discernible.hash(first) == discernible.hash(second), first == third)
@@ -104,44 +104,44 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
       test(m"The order of an element's attributes can be made significant"):
         import equalities.representationalXmlEquality
-        val first = t"""<play title="Hamlet" acts="5"/>""".read[Xml]
+        val first = """<play title="Hamlet" acts="5"/>""".read[Xml]
 
-        ( first == t"""<play acts="5" title="Hamlet"/>""".read[Xml],
-          first == t"""<play title="Hamlet" acts="5"/>""".read[Xml] )
+        ( first == """<play acts="5" title="Hamlet"/>""".read[Xml],
+          first == """<play title="Hamlet" acts="5"/>""".read[Xml] )
       . assert(_ == (false, true))
 
     suite(m"Interpolator tests"):
       test(m"Simple interpolator"):
         x"<message>1</message>"
-      . assert(_ == t"<message>1</message>".read[Xml])
+      . assert(_ == "<message>1</message>".read[Xml])
 
       test(m"Processing instruction"):
         x"<?hal nym sly?>"
-      . assert(_ == t"<?hal nym sly?>".read[Xml])
+      . assert(_ == "<?hal nym sly?>".read[Xml])
 
       test(m"Serialize content"):
         x"<message>hello world</message>".show
-      . assert(_ == t"<message>hello world</message>")
+      . assert(_ == "<message>hello world</message>")
 
       test(m"Serialize document"):
         supervise:
-          unsafely(t"""<?xml  version="1.0"?><message>hello world</message>""".load[Xml].read[Text])
-      . assert(_ == t"""<?xml version="1.0"?><message>hello world</message>""")
+          unsafely("""<?xml  version="1.0"?><message>hello world</message>""".load[Xml].read[Text])
+      . assert(_ == """<?xml version="1.0"?><message>hello world</message>""")
 
     suite(m"`in Xml` decoder shorthand"):
       test(m"`read[T in Xml]` resolves a value directly from text"):
-        t"<Person><name>Percy</name><age>30</age></Person>".read[Person in Xml]
-      . assert(_ == Person(t"Percy", 30))
+        "<Person><name>Percy</name><age>30</age></Person>".read[Person in Xml]
+      . assert(_ == Person("Percy", 30))
 
       test(m"`read[T in Xml]` works for nested case classes"):
-        t"<Play><title>Hamlet</title><hero><name>Hamlet</name><age>30</age></hero></Play>"
+        "<Play><title>Hamlet</title><hero><name>Hamlet</name><age>30</age></hero></Play>"
           . read[Play in Xml]
-      . assert(_ == Play(t"Hamlet", Person(t"Hamlet", 30)))
+      . assert(_ == Play("Hamlet", Person("Hamlet", 30)))
 
       test(m"`read[T in Xml]` drops a leading XML declaration"):
-        t"""<?xml version="1.0"?><Person><name>Percy</name><age>30</age></Person>"""
+        """<?xml version="1.0"?><Person><name>Percy</name><age>30</age></Person>"""
           . read[Person in Xml]
-      . assert(_ == Person(t"Percy", 30))
+      . assert(_ == Person("Percy", 30))
 
     test(m"extract integer"):
       x"""<message>1</message>""".as[Int]
@@ -158,77 +158,77 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
     test(m"extract email address"):
       x"""<email>test@example.com</email>""".as[EmailAddress]
-    . assert(_ == t"test@example.com".as[EmailAddress])
+    . assert(_ == "test@example.com".as[EmailAddress])
 
     suite(m"Element parsing"):
       test(m"Empty self-closing element"):
-        t"<a/>".read[Xml]
-      . assert(_ == elem(t"a"))
+        "<a/>".read[Xml]
+      . assert(_ == elem("a"))
 
       test(m"Empty start/end element"):
-        t"<a></a>".read[Xml]
-      . assert(_ == elem(t"a"))
+        "<a></a>".read[Xml]
+      . assert(_ == elem("a"))
 
       test(m"Element with text"):
-        t"<a>hello</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"hello")))
+        "<a>hello</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("hello")))
 
       test(m"Nested element"):
-        t"<a><b/></a>".read[Xml]
-      . assert(_ == elem(t"a", elem(t"b")))
+        "<a><b/></a>".read[Xml]
+      . assert(_ == elem("a", elem("b")))
 
       test(m"Deeply nested elements"):
-        t"<a><b><c><d/></c></b></a>".read[Xml]
-      . assert(_ == elem(t"a", elem(t"b", elem(t"c", elem(t"d")))))
+        "<a><b><c><d/></c></b></a>".read[Xml]
+      . assert(_ == elem("a", elem("b", elem("c", elem("d")))))
 
       test(m"Mixed content (text and elements)"):
-        t"<a>text<b/>more</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"text"), elem(t"b"), Xml.Text(t"more")))
+        "<a>text<b/>more</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("text"), elem("b"), Xml.Text("more")))
 
       test(m"Self-closing element with whitespace before slash"):
-        t"<a />".read[Xml]
-      . assert(_ == elem(t"a"))
+        "<a />".read[Xml]
+      . assert(_ == elem("a"))
 
       test(m"Element name is case-sensitive"):
-        t"<Lear/>".read[Xml]
-      . assert(_ == elem(t"Lear"))
+        "<Lear/>".read[Xml]
+      . assert(_ == elem("Lear"))
 
       test(m"Element name with mixed case is preserved"):
-        t"<KingLear/>".read[Xml]
-      . assert(_ == elem(t"KingLear"))
+        "<KingLear/>".read[Xml]
+      . assert(_ == elem("KingLear"))
 
       test(m"Element name with underscore"):
-        t"<a_b/>".read[Xml]
-      . assert(_ == elem(t"a_b"))
+        "<a_b/>".read[Xml]
+      . assert(_ == elem("a_b"))
 
       test(m"Element name starting with underscore"):
-        t"<_a/>".read[Xml]
-      . assert(_ == elem(t"_a"))
+        "<_a/>".read[Xml]
+      . assert(_ == elem("_a"))
 
       test(m"Element name with hyphen"):
-        t"<a-b/>".read[Xml]
-      . assert(_ == elem(t"a-b"))
+        "<a-b/>".read[Xml]
+      . assert(_ == elem("a-b"))
 
       test(m"Element name with period"):
-        t"<a.b/>".read[Xml]
-      . assert(_ == elem(t"a.b"))
+        "<a.b/>".read[Xml]
+      . assert(_ == elem("a.b"))
 
       test(m"Element name with digit (not first)"):
-        t"<a1/>".read[Xml]
-      . assert(_ == elem(t"a1"))
+        "<a1/>".read[Xml]
+      . assert(_ == elem("a1"))
 
       test(m"Whitespace between elements is preserved"):
-        t"<a> <b/> </a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t" "), elem(t"b"), Xml.Text(t" ")))
+        "<a> <b/> </a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text(" "), elem("b"), Xml.Text(" ")))
 
       test(m"Multiple sibling elements"):
-        t"<a><b/><c/><d/></a>".read[Xml]
-      . assert(_ == elem(t"a", elem(t"b"), elem(t"c"), elem(t"d")))
+        "<a><b/><c/><d/></a>".read[Xml]
+      . assert(_ == elem("a", elem("b"), elem("c"), elem("d")))
 
 
     suite(m"Element name validation"):
       test(m"Element name cannot start with digit"):
-        capture[Parse.Error](t"<1a/>".read[Xml]).issue
+        capture[Parse.Error]("<1a/>".read[Xml]).issue
       . assert: issue =>
           issue match
             case _: Xml.Issue.InvalidTagStart => true
@@ -236,14 +236,14 @@ object Tests extends Suite("xml", m"Xylophone tests"):
             case _                           => false
 
       test(m"Element name cannot start with hyphen"):
-        capture[Parse.Error](t"<-a/>".read[Xml]).issue
+        capture[Parse.Error]("<-a/>".read[Xml]).issue
       . assert: issue =>
           issue match
             case _: Xml.Issue.Unexpected => true
             case _                       => false
 
       test(m"Element name cannot start with period"):
-        capture[Parse.Error](t"<.a/>".read[Xml]).issue
+        capture[Parse.Error]("<.a/>".read[Xml]).issue
       . assert: issue =>
           issue match
             case _: Xml.Issue.Unexpected => true
@@ -258,10 +258,10 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         var length = 1
 
         while length <= 18 do
-          val name = "rosencrantzguildenstern".substring(0, length).nn
+          val name = Primitive.substring("rosencrantzguildenstern", 0, length)
           val element = "<"+name+">x</"+name+">"
           val document = "<play>"+element+element+element+element+"</play>"
-          if document.tt.read[Xml].show != document.tt then failures += 1
+          if document.read[Xml].show != document then failures += 1
           length += 1
 
         failures
@@ -269,43 +269,43 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
       test(m"A name which begins or extends one read before is its own name"):
         val document =
-          t"<play><lear>a</lear><lea>b</lea><lears>c</lears><lear>d</lear><lea>e</lea>"
-          + t"<lears>f</lears><lear>g</lear></play>"
+          "<play><lear>a</lear><lea>b</lea><lears>c</lears><lear>d</lear><lea>e</lea>"
+          + "<lears>f</lears><lear>g</lear></play>"
 
         document.read[Xml].show
       . assert: shown =>
-          shown == t"<play><lear>a</lear><lea>b</lea><lears>c</lears><lear>d</lear><lea>e</lea>"
-          + t"<lears>f</lears><lear>g</lear></play>"
+          shown == "<play><lear>a</lear><lea>b</lea><lears>c</lears><lear>d</lear><lea>e</lea>"
+          + "<lears>f</lears><lear>g</lear></play>"
 
       test(m"A repeated name is ended by whitespace, a slash or a closing bracket"):
-        t"<play><lear\n>a</lear\t><lear >b</lear ><lear/><lear\r\n/><lear /></play>"
+        "<play><lear\n>a</lear\t><lear >b</lear ><lear/><lear\r\n/><lear /></play>"
         . read[Xml].show
-      . assert(_ == t"<play><lear>a</lear><lear>b</lear><lear/><lear/><lear/></play>")
+      . assert(_ == "<play><lear>a</lear><lear>b</lear><lear/><lear/><lear/></play>")
 
       test(m"A repeated attribute name is ended by an equals sign or by whitespace"):
-        t"""<play><lear act="1"/><lear act ="2"/><lear act="3" acts="5"/></play>""".read[Xml].show
-      . assert(_ == t"""<play><lear act="1"/><lear act="2"/><lear act="3" acts="5"/></play>""")
+        """<play><lear act="1"/><lear act ="2"/><lear act="3" acts="5"/></play>""".read[Xml].show
+      . assert(_ == """<play><lear act="1"/><lear act="2"/><lear act="3" acts="5"/></play>""")
 
       test(m"Names which differ only after a point, a hyphen or a colon are distinct"):
         val document =
-          t"<play><lear/><lear.i/><lear-i/><lear_i/><lear/><lear.i/><lear-i/><lear_i/></play>"
+          "<play><lear/><lear.i/><lear-i/><lear_i/><lear/><lear.i/><lear-i/><lear_i/></play>"
 
         document.read[Xml].show == document
       . assert(_ == true)
 
       test(m"A name with an accent is read among repeated names without one"):
-        t"<play><lear/><léar/><lear/><léar/><lear/><léar>x</léar></play>".read[Xml].show
-      . assert(_ == t"<play><lear/><léar/><lear/><léar/><lear/><léar>x</léar></play>")
+        "<play><lear/><léar/><lear/><léar/><lear/><léar>x</léar></play>".read[Xml].show
+      . assert(_ == "<play><lear/><léar/><lear/><léar/><lear/><léar>x</léar></play>")
 
       test(m"A character no name may hold is refused after a repeated name"):
-        capture[Parse.Error](t"<play><lear/><lear/><lear!/><lear/></play>".read[Xml]).issue
+        capture[Parse.Error]("<play><lear/><lear/><lear!/><lear/></play>".read[Xml]).issue
       . assert: issue =>
           issue match
             case _: Xml.Issue.Unexpected => true
             case _                       => false
 
       test(m"A repeated closing name which does not match its opening one is refused"):
-        capture[Parse.Error](t"<play><lear>a</lear><lear>b</lea><lear>c</lear></play>".read[Xml])
+        capture[Parse.Error]("<play><lear>a</lear><lear>b</lea><lear>c</lear></play>".read[Xml])
         . issue
       . assert: issue =>
           issue match
@@ -314,58 +314,58 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
     suite(m"Attribute parsing"):
       test(m"Single attribute with double quotes"):
-        t"""<a x="1"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"1")))
+        """<a x="1"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "1")))
 
       test(m"Single attribute with single quotes"):
-        t"<a x='1'/>".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"1")))
+        "<a x='1'/>".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "1")))
 
       test(m"Multiple attributes"):
-        t"""<a x="1" y="2"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"1", t"y" -> t"2")))
+        """<a x="1" y="2"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "1", "y" -> "2")))
 
       test(m"Empty attribute value"):
-        t"""<a x=""/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"")))
+        """<a x=""/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "")))
 
       test(m"Whitespace around equals sign"):
-        t"""<a x = "1"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"1")))
+        """<a x = "1"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "1")))
 
       test(m"Whitespace before equals sign"):
-        t"""<a x ="1"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"1")))
+        """<a x ="1"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "1")))
 
       test(m"Whitespace after equals sign"):
-        t"""<a x= "1"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"1")))
+        """<a x= "1"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "1")))
 
       test(m"Attribute name with hyphen"):
-        t"""<a a-b="c"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"a-b" -> t"c")))
+        """<a a-b="c"/>""".read[Xml]
+      . assert(_ == elem("a", Map("a-b" -> "c")))
 
       test(m"Attribute name with underscore"):
-        t"""<a a_b="c"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"a_b" -> t"c")))
+        """<a a_b="c"/>""".read[Xml]
+      . assert(_ == elem("a", Map("a_b" -> "c")))
 
       test(m"Attribute name with period"):
-        t"""<a a.b="c"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"a.b" -> t"c")))
+        """<a a.b="c"/>""".read[Xml]
+      . assert(_ == elem("a", Map("a.b" -> "c")))
 
       test(m"Attribute name with digit"):
-        t"""<a a1="c"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"a1" -> t"c")))
+        """<a a1="c"/>""".read[Xml]
+      . assert(_ == elem("a", Map("a1" -> "c")))
 
       test(m"Attribute name starting with underscore"):
-        t"""<a _x="c"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"_x" -> t"c")))
+        """<a _x="c"/>""".read[Xml]
+      . assert(_ == elem("a", Map("_x" -> "c")))
 
       test(m"Duplicate attribute is rejected"):
-        capture[Parse.Error](t"""<a x="1" x="2"/>""".read[Xml]).issue
+        capture[Parse.Error]("""<a x="1" x="2"/>""".read[Xml]).issue
       . assert: issue =>
           issue match
-            case Xml.Issue.DuplicateAttribute(t"x") => true
+            case Xml.Issue.DuplicateAttribute("x") => true
             case _                                  => false
 
       // A tag's names are checked through a word of bits while they are few, and through a
@@ -374,7 +374,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       test(m"A tag of any number of distinct attributes is read"):
         (1 to 120).count: count =>
           val names = (0 until count).map { index => "n"+index+"=\"\"" }.mkString(" ")
-          try ("<a "+names+"/>").tt.read[Xml] yet false catch case error: Parse.Error => true
+          try ("<a "+names+"/>").read[Xml] yet false catch case error: Parse.Error => true
       . assert(_ == 0)
 
       test(m"A repeated attribute is rejected wherever it is in a tag of any length"):
@@ -385,271 +385,271 @@ object Tests extends Suite("xml", m"Xylophone tests"):
                 "n"+(if index == count - 1 then repeated else index)+"=\"\""
               . mkString(" ")
 
-            try ("<a "+names+"/>").tt.read[Xml] yet true catch case error: Parse.Error =>
+            try ("<a "+names+"/>").read[Xml] yet true catch case error: Parse.Error =>
               error.issue match
-                case Xml.Issue.DuplicateAttribute(name) => name != ("n"+repeated).tt
+                case Xml.Issue.DuplicateAttribute(name) => name != ("n"+repeated)
                 case _                                  => true
       . assert(_ == 0)
 
       test(m"Unquoted attribute is rejected"):
-        capture[Parse.Error](t"<a x=1/>".read[Xml]).issue
+        capture[Parse.Error]("<a x=1/>".read[Xml]).issue
       . assert: issue =>
           issue match
             case Xml.Issue.UnquotedAttribute => true
             case _                           => false
 
       test(m"Attribute value with entity reference"):
-        t"""<a x="&amp;"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"&")))
+        """<a x="&amp;"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "&")))
 
       test(m"Attribute value with character reference"):
-        t"""<a x="&#65;"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"A")))
+        """<a x="&#65;"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "A")))
 
       test(m"Attribute value with hex character reference"):
-        t"""<a x="&#x41;"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"A")))
+        """<a x="&#x41;"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "A")))
 
       test(m"Single-quoted attribute may contain double quote"):
-        t"""<a x='one "two" three'/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"""one "two" three""")))
+        """<a x='one "two" three'/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> """one "two" three""")))
 
       test(m"Double-quoted attribute may contain single quote"):
-        t"""<a x="one 'two' three"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"one 'two' three")))
+        """<a x="one 'two' three"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "one 'two' three")))
 
 
     suite(m"Comments"):
       test(m"Simple comment inside element"):
-        t"<a><!-- hello --></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Comment(t" hello ")))
+        "<a><!-- hello --></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Comment(" hello ")))
 
       test(m"Empty comment"):
-        t"<a><!----></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Comment(t"")))
+        "<a><!----></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Comment("")))
 
       test(m"Comment with single hyphen"):
-        t"<a><!-- a-b --></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Comment(t" a-b ")))
+        "<a><!-- a-b --></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Comment(" a-b ")))
 
       test(m"Comment containing entity-like text"):
-        t"<a><!-- &amp; --></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Comment(t" &amp; ")))
+        "<a><!-- &amp; --></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Comment(" &amp; ")))
 
       test(m"Comment containing tag-like text"):
-        t"<a><!-- <hal/> --></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Comment(t" <hal/> ")))
+        "<a><!-- <hal/> --></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Comment(" <hal/> ")))
 
       test(m"Comment with double-hyphen is rejected"):
-        capture[Parse.Error](t"<a><!-- a -- b --></a>".read[Xml])
+        capture[Parse.Error]("<a><!-- a -- b --></a>".read[Xml])
       . assert(_.issue.isInstanceOf[Xml.Issue.Unexpected])
 
 
     suite(m"CDATA sections"):
       test(m"Simple CDATA section"):
-        t"<a><![CDATA[hello]]></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Cdata(t"hello")))
+        "<a><![CDATA[hello]]></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Cdata("hello")))
 
       test(m"Empty CDATA section"):
-        t"<a><![CDATA[]]></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Cdata(t"")))
+        "<a><![CDATA[]]></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Cdata("")))
 
       test(m"CDATA containing tag-like text"):
-        t"<a><![CDATA[<not a tag>]]></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Cdata(t"<not a tag>")))
+        "<a><![CDATA[<not a tag>]]></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Cdata("<not a tag>")))
 
       test(m"CDATA containing entity-like text"):
-        t"<a><![CDATA[&not;]]></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Cdata(t"&not;")))
+        "<a><![CDATA[&not;]]></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Cdata("&not;")))
 
       test(m"CDATA with single closing bracket"):
-        t"<a><![CDATA[a]b]]></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Cdata(t"a]b")))
+        "<a><![CDATA[a]b]]></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Cdata("a]b")))
 
 
     suite(m"Processing instructions"):
       test(m"Simple processing instruction"):
-        t"<a><?target data?></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.ProcessingInstruction(t"target", t"data")))
+        "<a><?target data?></a>".read[Xml]
+      . assert(_ == elem("a", Xml.ProcessingInstruction("target", "data")))
 
       test(m"Processing instruction with no data"):
-        t"<a><?target?></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.ProcessingInstruction(t"target", t"")))
+        "<a><?target?></a>".read[Xml]
+      . assert(_ == elem("a", Xml.ProcessingInstruction("target", "")))
 
       test(m"Processing instruction with multi-word data"):
-        t"<a><?target one two three?></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.ProcessingInstruction(t"target", t"one two three")))
+        "<a><?target one two three?></a>".read[Xml]
+      . assert(_ == elem("a", Xml.ProcessingInstruction("target", "one two three")))
 
       test(m"Processing instruction at root level"):
-        t"<?xml-stylesheet href='style.xsl'?><a/>".read[Xml]
+        "<?xml-stylesheet href='style.xsl'?><a/>".read[Xml]
       . assert: result =>
           result == Xml.Fragment(
-            Xml.ProcessingInstruction(t"xml-stylesheet", t"href='style.xsl'"),
-            elem(t"a"))
+            Xml.ProcessingInstruction("xml-stylesheet", "href='style.xsl'"),
+            elem("a"))
 
       test(m"Processing instruction target cannot be xml"):
-        capture[Parse.Error](t"<a><?xml hal?></a>".read[Xml])
+        capture[Parse.Error]("<a><?xml hal?></a>".read[Xml])
       . assert(_.issue.isInstanceOf[Xml.Issue.InvalidTag])
 
       test(m"A leading XML declaration is dropped from a fragment read"):
-        t"""<?xml version="1.0"?><a/>""".read[Xml]
-      . assert(_ == elem(t"a"))
+        """<?xml version="1.0"?><a/>""".read[Xml]
+      . assert(_ == elem("a"))
 
       test(m"A declaration with encoding and standalone, then a comment, is dropped"):
-        t"""<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--c--><a/>""".read[Xml]
-      . assert(_ == Xml.Fragment(Xml.Comment(t"c"), elem(t"a")))
+        """<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--c--><a/>""".read[Xml]
+      . assert(_ == Xml.Fragment(Xml.Comment("c"), elem("a")))
 
       test(m"An XML declaration after the root element is rejected"):
-        capture[Parse.Error](t"""<a/><?xml version="1.0"?>""".read[Xml])
+        capture[Parse.Error]("""<a/><?xml version="1.0"?>""".read[Xml])
       . assert(_.issue.isInstanceOf[Xml.Issue.InvalidTag])
 
       test(m"An XML declaration after a processing instruction is rejected"):
-        capture[Parse.Error](t"""<?xml-stylesheet href='s'?><?xml version="1.0"?><a/>""".read[Xml])
+        capture[Parse.Error]("""<?xml-stylesheet href='s'?><?xml version="1.0"?><a/>""".read[Xml])
       . assert(_.issue.isInstanceOf[Xml.Issue.InvalidTag])
 
       test(m"Processing instruction target cannot be XML"):
-        capture[Parse.Error](t"<a><?XML hal?></a>".read[Xml])
+        capture[Parse.Error]("<a><?XML hal?></a>".read[Xml])
       . assert(_.issue.isInstanceOf[Xml.Issue.InvalidTag])
 
 
     suite(m"Character and entity references"):
       test(m"Built-in entity &amp;"):
-        t"<a>&amp;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"&")))
+        "<a>&amp;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("&")))
 
       test(m"Built-in entity &lt;"):
-        t"<a>&lt;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"<")))
+        "<a>&lt;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("<")))
 
       test(m"Built-in entity &gt;"):
-        t"<a>&gt;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t">")))
+        "<a>&gt;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text(">")))
 
       test(m"Built-in entity &quot;"):
-        t"""<a>&quot;</a>""".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"\"")))
+        """<a>&quot;</a>""".read[Xml]
+      . assert(_ == elem("a", Xml.Text("\"")))
 
       test(m"Built-in entity &apos;"):
-        t"<a>&apos;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"'")))
+        "<a>&apos;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("'")))
 
       test(m"Decimal character reference"):
-        t"<a>&#65;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"A")))
+        "<a>&#65;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("A")))
 
       test(m"Hex character reference (lowercase)"):
-        t"<a>&#x41;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"A")))
+        "<a>&#x41;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("A")))
 
       test(m"Hex character reference (uppercase X)"):
-        t"<a>&#X41;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"A")))
+        "<a>&#X41;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("A")))
 
       test(m"Mixed text and entities"):
-        t"<a>hal &amp; nym</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"hal & nym")))
+        "<a>hal &amp; nym</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("hal & nym")))
 
       test(m"Multiple entities in sequence"):
-        t"<a>&lt;&gt;&amp;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"<>&")))
+        "<a>&lt;&gt;&amp;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("<>&")))
 
       test(m"Hex char ref for emoji"):
-        t"<a>&#x1f600;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"😀")))
+        "<a>&#x1f600;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("😀")))
 
 
     suite(m"Whitespace handling"):
       test(m"Leading whitespace inside element"):
-        t"<a>  hello</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"  hello")))
+        "<a>  hello</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("  hello")))
 
       test(m"Trailing whitespace inside element"):
-        t"<a>hello  </a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"hello  ")))
+        "<a>hello  </a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("hello  ")))
 
       test(m"Internal whitespace preserved"):
-        t"<a>one  two</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"one  two")))
+        "<a>one  two</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("one  two")))
 
       test(m"Newlines preserved"):
-        t"<a>one\ntwo</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"one\ntwo")))
+        "<a>one\ntwo</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("one\ntwo")))
 
       test(m"Tab preserved"):
-        t"<a>one\ttwo</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"one\ttwo")))
+        "<a>one\ttwo</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("one\ttwo")))
 
 
     suite(m"XML declarations"):
       test(m"Simple XML declaration"):
         supervise:
-          t"""<?xml version="1.0"?><a/>""".load[Xml]
-      . assert(_ == Document(elem(t"a"), Xml.Header(t"1.0", Unset, Unset)))
+          """<?xml version="1.0"?><a/>""".load[Xml]
+      . assert(_ == Document(elem("a"), Xml.Header("1.0", Unset, Unset)))
 
       test(m"XML declaration with encoding"):
         supervise:
-          t"""<?xml version="1.0" encoding="UTF-8"?><a/>""".load[Xml]
-      . assert(_ == Document(elem(t"a"), Xml.Header(t"1.0", t"UTF-8", Unset)))
+          """<?xml version="1.0" encoding="UTF-8"?><a/>""".load[Xml]
+      . assert(_ == Document(elem("a"), Xml.Header("1.0", "UTF-8", Unset)))
 
       test(m"XML declaration with standalone yes"):
         supervise:
-          t"""<?xml version="1.0" standalone="yes"?><a/>""".load[Xml]
-      . assert(_ == Document(elem(t"a"), Xml.Header(t"1.0", Unset, true)))
+          """<?xml version="1.0" standalone="yes"?><a/>""".load[Xml]
+      . assert(_ == Document(elem("a"), Xml.Header("1.0", Unset, true)))
 
       test(m"XML declaration with standalone no"):
         supervise:
-          t"""<?xml version="1.0" standalone="no"?><a/>""".load[Xml]
-      . assert(_ == Document(elem(t"a"), Xml.Header(t"1.0", Unset, false)))
+          """<?xml version="1.0" standalone="no"?><a/>""".load[Xml]
+      . assert(_ == Document(elem("a"), Xml.Header("1.0", Unset, false)))
 
       test(m"XML declaration with encoding and standalone"):
         supervise:
-          t"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a/>""".load[Xml]
-      . assert(_ == Document(elem(t"a"), Xml.Header(t"1.0", t"UTF-8", true)))
+          """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a/>""".load[Xml]
+      . assert(_ == Document(elem("a"), Xml.Header("1.0", "UTF-8", true)))
 
       test(m"XML declaration with single-quoted version"):
         supervise:
-          t"""<?xml version='1.0'?><a/>""".load[Xml]
-      . assert(_ == Document(elem(t"a"), Xml.Header(t"1.0", Unset, Unset)))
+          """<?xml version='1.0'?><a/>""".load[Xml]
+      . assert(_ == Document(elem("a"), Xml.Header("1.0", Unset, Unset)))
 
 
     suite(m"Document errors"):
       test(m"Mismatched closing tag"):
-        capture[Parse.Error](t"<a></b>".read[Xml]).issue
+        capture[Parse.Error]("<a></b>".read[Xml]).issue
       . assert: issue =>
           issue match
-            case Xml.Issue.MismatchedTag(t"a", t"b") => true
+            case Xml.Issue.MismatchedTag("a", "b") => true
             case _                                   => false
 
       test(m"Unopened closing tag"):
-        capture[Parse.Error](t"</a>".read[Xml]).issue
+        capture[Parse.Error]("</a>".read[Xml]).issue
       . assert: issue =>
           issue match
-            case Xml.Issue.UnopenedTag(t"a") => true
+            case Xml.Issue.UnopenedTag("a") => true
             case _                           => false
 
       test(m"Unclosed element"):
-        capture[Parse.Error](t"<a>".read[Xml]).issue
+        capture[Parse.Error]("<a>".read[Xml]).issue
       . assert: issue =>
           issue match
-            case Xml.Issue.Incomplete(t"a") => true
+            case Xml.Issue.Incomplete("a") => true
             case _                          => false
 
       test(m"Unclosed nested element"):
-        capture[Parse.Error](t"<a><b></a>".read[Xml]).issue
+        capture[Parse.Error]("<a><b></a>".read[Xml]).issue
       . assert: issue =>
           issue match
-            case Xml.Issue.MismatchedTag(t"b", t"a") => true
+            case Xml.Issue.MismatchedTag("b", "a") => true
             case _                                   => false
 
       test(m"Unknown entity reference"):
-        capture[Parse.Error](t"<a>&unknown;</a>".read[Xml]).issue
+        capture[Parse.Error]("<a>&unknown;</a>".read[Xml]).issue
       . assert: issue =>
           issue match
-            case Xml.Issue.UnknownEntity(t"unknown") => true
+            case Xml.Issue.UnknownEntity("unknown") => true
             case _                                   => false
 
       test(m"Literal ]]> in text is rejected"):
-        capture[Parse.Error](t"<a>hal]]>nym</a>".read[Xml])
+        capture[Parse.Error]("<a>hal]]>nym</a>".read[Xml])
       . assert(_.issue.isInstanceOf[Xml.Issue.Unexpected])
 
 
@@ -659,27 +659,27 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         val pos = Universal.cast[Xml.Position](error.position)
         val start = pos.offset.or(0)
         val length = pos.length.or(0)
-        input.s.substring(start, (start + length).min(input.s.length)).nn.tt
+        Primitive.substring(input, start, (start + length).min(input.length))
 
       test(m"Mismatched closing tag focus contains close-tag name"):
-        focus(t"<a></b>")
-      . assert(_.s.contains("b"))
+        focus("<a></b>")
+      . assert(_.contains("b"))
 
       test(m"Unopened closing tag focus contains close-tag name"):
-        focus(t"</a>")
-      . assert(_.s.contains("a"))
+        focus("</a>")
+      . assert(_.contains("a"))
 
       test(m"Unknown entity focus contains entity name"):
-        focus(t"<a>&unknown;</a>")
-      . assert(_.s.contains("unknown"))
+        focus("<a>&unknown;</a>")
+      . assert(_.contains("unknown"))
 
       test(m"Duplicate attribute focus contains second attribute name"):
-        focus(t"""<a x="1" x="2"/>""")
-      . assert(_.s.contains("x"))
+        focus("""<a x="1" x="2"/>""")
+      . assert(_.contains("x"))
 
       test(m"Position ranges are non-empty for parse errors"):
         Universal.cast[Xml.Position]:
-          capture[Parse.Error](t"<a></b>".read[Xml])
+          capture[Parse.Error]("<a></b>".read[Xml])
           . position
         . length
       . assert(_ != Unset)
@@ -769,7 +769,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       test(m"focus in a part after a substitution lands on the right part"):
         // The Origins tuple is reversed like Transport; a decode that re-reversed it
         // mapped errors in later parts through the wrong part's source range.
-        val greeting = t"hello"
+        val greeting = "hello"
         demilitarize:
           x"<hal>$greeting</hal></nym>"
         . map(_.focus)
@@ -781,7 +781,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         val scrutinee: Xml = x"<message>hello</message>"
         scrutinee.absolve match
           case x"<message>$text</message>" => text
-      . assert(_ == Xml.Text(t"hello"))
+      . assert(_ == Xml.Text("hello"))
 
       test(m"Capture a whole child element"):
         val scrutinee: Xml = x"<a><b>1</b></a>"
@@ -820,46 +820,46 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         val scrutinee: Xml = x"""<a id="5"><b>1</b></a>"""
         scrutinee.absolve match
           case x"<a id=$value>$child</a>" => (value, child)
-      . assert(_ == (t"5", x"<b>1</b>"))
+      . assert(_ == ("5", x"<b>1</b>"))
 
       test(m"A literal attribute does not match an element without it"):
         val scrutinee: Xml = x"<a>hello</a>"
         scrutinee match
-          case x"""<a id="5">$child</a>""" => t"matched"
-          case _                           => t"fell through"
-      . assert(_ == t"fell through")
+          case x"""<a id="5">$child</a>""" => "matched"
+          case _                           => "fell through"
+      . assert(_ == "fell through")
 
       test(m"A literal attribute does not match another value of it"):
         val scrutinee: Xml = x"""<a id="6">hello</a>"""
         scrutinee match
-          case x"""<a id="5">$child</a>""" => t"matched"
-          case _                           => t"fell through"
-      . assert(_ == t"fell through")
+          case x"""<a id="5">$child</a>""" => "matched"
+          case _                           => "fell through"
+      . assert(_ == "fell through")
 
       test(m"An attribute to extract does not match an element without it"):
         val scrutinee: Xml = x"<a>hello</a>"
         scrutinee match
-          case x"<a id=$value>$child</a>" => t"matched"
-          case _                          => t"fell through"
-      . assert(_ == t"fell through")
+          case x"<a id=$value>$child</a>" => "matched"
+          case _                          => "fell through"
+      . assert(_ == "fell through")
 
       test(m"Extract comment content alongside an attribute"):
         val scrutinee: Xml = x"""<a id="1"><!--note--></a>"""
         scrutinee.absolve match
           case x"<a id=$value><!--$text--></a>" => (value, text)
-      . assert(_ == (t"1", t"note"))
+      . assert(_ == ("1", "note"))
 
       test(m"Extract CDATA content alongside an attribute"):
         val scrutinee: Xml = x"""<a id="1"><![CDATA[data]]></a>"""
         scrutinee.absolve match
           case x"<a id=$value><![CDATA[$text]]></a>" => (value, text)
-      . assert(_ == (t"1", t"data"))
+      . assert(_ == ("1", "data"))
 
       test(m"Extract from a nested element"):
         val scrutinee: Xml = x"""<a><b id="9">deep</b></a>"""
         scrutinee.absolve match
           case x"<a><b id=$value>$child</b></a>" => (value, child)
-      . assert(_ == (t"9", Xml.Text(t"deep")))
+      . assert(_ == ("9", Xml.Text("deep")))
 
       test(m"A child-count mismatch falls through"):
         val scrutinee: Xml = x"<a><b/><c/></a>"
@@ -872,13 +872,13 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         val scrutinee: Xml = x"<a><?hal nym?>hi</a>"
         scrutinee.absolve match
           case x"<a><?hal nym?>$node</a>" => node
-      . assert(_ == Xml.Text(t"hi"))
+      . assert(_ == Xml.Text("hi"))
 
       test(m"Capture the remaining attributes as a map"):
         val scrutinee: Xml = x"""<a x="1" y="2">t</a>"""
         scrutinee.absolve match
           case x"<a $attrs>$body</a>" => (attrs, body)
-      . assert(_ == (Map(t"x" -> t"1", t"y" -> t"2"), Xml.Text(t"t")))
+      . assert(_ == (Map("x" -> "1", "y" -> "2"), Xml.Text("t")))
 
       test(m"A literal attribute value that differs falls through"):
         val scrutinee: Xml = x"""<a id="5">x</a>"""
@@ -927,170 +927,170 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
     suite(m"Namespaces"):
       test(m"Element with default namespace declaration"):
-        t"""<a xmlns="http://example.com"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"xmlns" -> t"http://example.com")))
+        """<a xmlns="http://example.com"/>""".read[Xml]
+      . assert(_ == elem("a", Map("xmlns" -> "http://example.com")))
 
       test(m"Element with prefixed namespace declaration"):
-        t"""<a xmlns:p="http://example.com"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"xmlns:p" -> t"http://example.com")))
+        """<a xmlns:p="http://example.com"/>""".read[Xml]
+      . assert(_ == elem("a", Map("xmlns:p" -> "http://example.com")))
 
       test(m"Prefixed element name is an error when the prefix is unbound"):
-        capture[Parse.Error](t"<p:a/>".read[Xml]).issue.describe
-      . assert(_ == Xml.Issue.UnboundPrefix(t"p").describe)
+        capture[Parse.Error]("<p:a/>".read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.UnboundPrefix("p").describe)
 
       test(m"Prefixed attribute name is an error when the prefix is unbound"):
-        capture[Parse.Error](t"""<a p:b="c"/>""".read[Xml]).issue.describe
-      . assert(_ == Xml.Issue.UnboundPrefix(t"p").describe)
+        capture[Parse.Error]("""<a p:b="c"/>""".read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.UnboundPrefix("p").describe)
 
       test(m"Prefixed element name"):
         import namespaceOptions.lenientNamespaces
-        t"<p:a/>".read[Xml]
-      . assert(_ == elem(t"p:a"))
+        "<p:a/>".read[Xml]
+      . assert(_ == elem("p:a"))
 
       test(m"Prefixed element with prefixed close"):
         import namespaceOptions.lenientNamespaces
-        t"<p:a></p:a>".read[Xml]
-      . assert(_ == elem(t"p:a"))
+        "<p:a></p:a>".read[Xml]
+      . assert(_ == elem("p:a"))
 
       test(m"Prefixed attribute name"):
         import namespaceOptions.lenientNamespaces
-        t"""<a p:b="c"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"p:b" -> t"c")))
+        """<a p:b="c"/>""".read[Xml]
+      . assert(_ == elem("a", Map("p:b" -> "c")))
 
       test(m"A prefix bound by a Scope given needs no declaration"):
-        given Xml.Scope = Xml.Scope(t"p" -> t"http://example.com")
-        t"<p:a/>".read[Xml]
-      . assert(_ == elem(t"p:a"))
+        given Xml.Scope = Xml.Scope("p" -> "http://example.com")
+        "<p:a/>".read[Xml]
+      . assert(_ == elem("p:a"))
 
       test(m"A prefix bound by a Scope given resolves in the element's scope"):
-        given Xml.Scope = Xml.Scope(t"p" -> t"http://example.com")
-        root(t"<p:a/>".read[Xml]).scope.resolve(t"p")
-      . assert(_ == t"http://example.com")
+        given Xml.Scope = Xml.Scope("p" -> "http://example.com")
+        root("<p:a/>".read[Xml]).scope.resolve("p")
+      . assert(_ == "http://example.com")
 
       test(m"A declared prefix resolves in a child's scope"):
-        root(t"""<a xmlns:p="http://example.com"><p:b/></a>""".read[Xml]) match
-          case Xml.Element(_, _, Array(child: Xml.Element)) => child.scope.resolve(t"p")
+        root("""<a xmlns:p="http://example.com"><p:b/></a>""".read[Xml]) match
+          case Xml.Element(_, _, Array(child: Xml.Element)) => child.scope.resolve("p")
           case _                                    => Unset
-      . assert(_ == t"http://example.com")
+      . assert(_ == "http://example.com")
 
       test(m"The default namespace is in a child's scope"):
-        root(t"""<a xmlns="http://example.com"><b/></a>""".read[Xml]) match
+        root("""<a xmlns="http://example.com"><b/></a>""".read[Xml]) match
           case Xml.Element(_, _, Array(child: Xml.Element)) => child.scope.resolve(Unset)
-          case _                                    => t"none"
-      . assert(_ == t"http://example.com")
+          case _                                    => "none"
+      . assert(_ == "http://example.com")
 
       test(m"An empty declaration undeclares the default namespace"):
-        root(t"""<a xmlns="http://example.com"><b xmlns=""/></a>""".read[Xml]) match
+        root("""<a xmlns="http://example.com"><b xmlns=""/></a>""".read[Xml]) match
           case Xml.Element(_, _, Array(child: Xml.Element)) => child.scope.resolve(Unset)
-          case _                                    => t"none"
+          case _                                    => "none"
       . assert(_ == Unset)
 
       test(m"The reserved xml prefix is bound in every scope"):
-        root(t"<a/>".read[Xml]).scope.resolve(t"xml")
-      . assert(_ == t"http://www.w3.org/XML/1998/namespace")
+        root("<a/>".read[Xml]).scope.resolve("xml")
+      . assert(_ == "http://www.w3.org/XML/1998/namespace")
 
       test(m"The scope takes no part in equality"):
-        t"""<a xmlns:p="http://example.com"><p:b/></a>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"xmlns:p" -> t"http://example.com"), elem(t"p:b")))
+        """<a xmlns:p="http://example.com"><p:b/></a>""".read[Xml]
+      . assert(_ == elem("a", Map("xmlns:p" -> "http://example.com"), elem("p:b")))
 
       test(m"Element with namespace declaration and prefixed attribute"):
-        t"""<a xmlns:p="http://example.com" p:b="c"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"xmlns:p" -> t"http://example.com", t"p:b" -> t"c")))
+        """<a xmlns:p="http://example.com" p:b="c"/>""".read[Xml]
+      . assert(_ == elem("a", Map("xmlns:p" -> "http://example.com", "p:b" -> "c")))
 
       test(m"Nested prefixed elements"):
-        t"""<root xmlns:h="http://example.com"><h:table><h:tr><h:td>cell</h:td></h:tr></h:table></root>"""
+        """<root xmlns:h="http://example.com"><h:table><h:tr><h:td>cell</h:td></h:tr></h:table></root>"""
         . read[Xml]
       . assert: result =>
-          result == elem(t"root", Map(t"xmlns:h" -> t"http://example.com"),
-            elem(t"h:table",
-              elem(t"h:tr",
-                elem(t"h:td", Xml.Text(t"cell")))))
+          result == elem("root", Map("xmlns:h" -> "http://example.com"),
+            elem("h:table",
+              elem("h:tr",
+                elem("h:td", Xml.Text("cell")))))
 
 
     suite(m"DOCTYPE"):
       test(m"Simple DOCTYPE is preserved as a node"):
-        t"""<!DOCTYPE root><root/>""".read[Xml]
-      . assert(_ == Xml.Fragment(Xml.Doctype(t"root"), elem(t"root")))
+        """<!DOCTYPE root><root/>""".read[Xml]
+      . assert(_ == Xml.Fragment(Xml.Doctype("root"), elem("root")))
 
       test(m"DOCTYPE roundtrip"):
-        Xml.Doctype(t"root").show
-      . assert(_ == t"<!DOCTYPE root>")
+        Xml.Doctype("root").show
+      . assert(_ == "<!DOCTYPE root>")
 
 
     suite(m"Roundtrip serialization"):
       test(m"Empty element"):
-        t"<a/>".read[Xml].show
-      . assert(_ == t"<a/>")
+        "<a/>".read[Xml].show
+      . assert(_ == "<a/>")
 
       test(m"Element with text"):
-        t"<a>hello</a>".read[Xml].show
-      . assert(_ == t"<a>hello</a>")
+        "<a>hello</a>".read[Xml].show
+      . assert(_ == "<a>hello</a>")
 
       test(m"Element with attribute"):
-        t"""<a x="1"/>""".read[Xml].show
-      . assert(_ == t"""<a x="1"/>""")
+        """<a x="1"/>""".read[Xml].show
+      . assert(_ == """<a x="1"/>""")
 
       test(m"Element escapes special characters in text"):
-        elem(t"a", Xml.Text(t"<&>")).show
-      . assert(_ == t"<a>&lt;&amp;&gt;</a>")
+        elem("a", Xml.Text("<&>")).show
+      . assert(_ == "<a>&lt;&amp;&gt;</a>")
 
       test(m"Element escapes special characters in attribute"):
-        elem(t"a", Map(t"x" -> t"\"&'<")).show
-      . assert(_ == t"""<a x="&quot;&amp;'&lt;"/>""")
+        elem("a", Map("x" -> "\"&'<")).show
+      . assert(_ == """<a x="&quot;&amp;'&lt;"/>""")
 
       test(m"Comment roundtrip"):
-        elem(t"a", Xml.Comment(t" hello ")).show
-      . assert(_ == t"<a><!-- hello --></a>")
+        elem("a", Xml.Comment(" hello ")).show
+      . assert(_ == "<a><!-- hello --></a>")
 
       test(m"CDATA roundtrip"):
-        elem(t"a", Xml.Cdata(t"raw <data>")).show
-      . assert(_ == t"<a><![CDATA[raw <data>]]></a>")
+        elem("a", Xml.Cdata("raw <data>")).show
+      . assert(_ == "<a><![CDATA[raw <data>]]></a>")
 
       test(m"Processing instruction roundtrip"):
-        elem(t"a", Xml.ProcessingInstruction(t"target", t"data")).show
-      . assert(_ == t"<a><?target data?></a>")
+        elem("a", Xml.ProcessingInstruction("target", "data")).show
+      . assert(_ == "<a><?target data?></a>")
 
       test(m"Empty PI roundtrip"):
-        elem(t"a", Xml.ProcessingInstruction(t"target", t"")).show
-      . assert(_ == t"<a><?target?></a>")
+        elem("a", Xml.ProcessingInstruction("target", "")).show
+      . assert(_ == "<a><?target?></a>")
 
       test(m"Header without encoding or standalone roundtrips"):
-        Xml.Header(t"1.0", Unset, Unset).show
-      . assert(_ == t"""<?xml version="1.0"?>""")
+        Xml.Header("1.0", Unset, Unset).show
+      . assert(_ == """<?xml version="1.0"?>""")
 
       test(m"Header with encoding roundtrips"):
-        Xml.Header(t"1.0", t"UTF-8", Unset).show
-      . assert(_ == t"""<?xml version="1.0" encoding="UTF-8"?>""")
+        Xml.Header("1.0", "UTF-8", Unset).show
+      . assert(_ == """<?xml version="1.0" encoding="UTF-8"?>""")
 
       test(m"Header with standalone roundtrips"):
-        Xml.Header(t"1.0", Unset, true).show
-      . assert(_ == t"""<?xml version="1.0" standalone="yes"?>""")
+        Xml.Header("1.0", Unset, true).show
+      . assert(_ == """<?xml version="1.0" standalone="yes"?>""")
 
     suite(m"Serializer formatting"):
       test(m"Compact is the default (no indentation, no trailing newline)"):
-        elem(t"a", elem(t"b"), elem(t"c")).show
-      . assert(_ == t"<a><b/><c/></a>")
+        elem("a", elem("b"), elem("c")).show
+      . assert(_ == "<a><b/><c/></a>")
 
       test(m"Indented formatting lays out element children one per line"):
         import formatting.indentedXmlFormatting
-        elem(t"a", elem(t"b"), elem(t"c")).show
-      . assert(_ == t"<a>\n  <b/>\n  <c/>\n</a>\n")
+        elem("a", elem("b"), elem("c")).show
+      . assert(_ == "<a>\n  <b/>\n  <c/>\n</a>\n")
 
       test(m"Indented formatting nests deeper levels"):
         import formatting.indentedXmlFormatting
-        elem(t"a", elem(t"b", elem(t"c"))).show
-      . assert(_ == t"<a>\n  <b>\n    <c/>\n  </b>\n</a>\n")
+        elem("a", elem("b", elem("c"))).show
+      . assert(_ == "<a>\n  <b>\n    <c/>\n  </b>\n</a>\n")
 
       test(m"Indented formatting keeps character data inline"):
         import formatting.indentedXmlFormatting
-        elem(t"a", Xml.Text(t"hello")).show
-      . assert(_ == t"<a>hello</a>\n")
+        elem("a", Xml.Text("hello")).show
+      . assert(_ == "<a>hello</a>\n")
 
       test(m"emit indents a document and adds the header and trailing newlines"):
         import formatting.indentedXmlFormatting
-        val document = Document[Xml](elem(t"a", elem(t"b")), Xml.Header(t"1.0", Unset, Unset))
+        val document = Document[Xml](elem("a", elem("b")), Xml.Header("1.0", Unset, Unset))
         supervise(Xml.emit(document).to[List].join)
-      . assert(_ == t"<?xml version=\"1.0\"?>\n<a>\n  <b/>\n</a>\n")
+      . assert(_ == "<?xml version=\"1.0\"?>\n<a>\n  <b/>\n</a>\n")
 
     // The fiber form of `emit` is the reference: the push and borrowing forms must write the
     // same document, the byte forms as its UTF-8 encoding.
@@ -1100,8 +1100,8 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
       def pushed(document: Document[Xml])(using Xml.Formatting): Text =
         val builder = new java.lang.StringBuilder()
-        Xml.emit[Text](document, chunk => builder.append(chunk.s))
-        Universal.toString(builder).tt
+        Xml.emit[Text](document, chunk => builder.append(chunk))
+        Universal.toString(builder)
 
       def lent(document: Document[Xml])(using Xml.Formatting): scala.Array[Byte] =
         val out = new java.io.ByteArrayOutputStream()
@@ -1119,14 +1119,14 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         Xml.emit[Data](document, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         out.toByteArray.nn
 
-      def utf8(text: Text): scala.Array[Byte] = text.s.getBytes("UTF-8").nn
+      def utf8(text: Text): scala.Array[Byte] = Primitive.getBytes(text, "UTF-8")
 
       val soap: Text =
-        t"""<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://""" +
-          t"""www.w3.org/2003/05/soap-envelope" xmlns:ord="urn:orders"><soap:Body>""" +
-          t"""<ord:Item ord:code="A&amp;B" note="&lt;tab&#x9;line&#xA;cr&#xD;&quot;">""" +
-          t"""Cæsar ☃ 😀 &amp; &lt;b&gt; cr&#xD;</ord:Item><!-- a comment --><![CDATA[""" +
-          t"""<raw & text>]]><?target data?></soap:Body></soap:Envelope>"""
+        """<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://""" +
+          """www.w3.org/2003/05/soap-envelope" xmlns:ord="urn:orders"><soap:Body>""" +
+          """<ord:Item ord:code="A&amp;B" note="&lt;tab&#x9;line&#xA;cr&#xD;&quot;">""" +
+          """Cæsar ☃ 😀 &amp; &lt;b&gt; cr&#xD;</ord:Item><!-- a comment --><![CDATA[""" +
+          """<raw & text>]]><?target data?></soap:Body></soap:Envelope>"""
 
       val document = unsafely(soap.load[Xml])
 
@@ -1154,26 +1154,26 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       // declares, so the writer must declare them itself.
       val item: Xml.Element = root(document.root) match
         case Xml.Element(_, _, Array(Xml.Element(_, _, Array(item: Xml.Element, _*)))) => item
-        case _                                                            => elem(t"none")
+        case _                                                            => elem("none")
 
-      val cut = Document[Xml](item, Xml.Header(t"1.0", Unset, Unset))
+      val cut = Document[Xml](item, Xml.Header("1.0", Unset, Unset))
 
       test(m"lend declares the namespaces a subtree cut from a document needs"):
         import formatting.compactXmlFormatting
-        String(lent(cut), "UTF-8").tt
+        String(lent(cut), "UTF-8")
       . assert(_ == reference(cut))
 
       test(m"a subtree cut from a document declares its namespaces"):
         import formatting.compactXmlFormatting
         reference(cut)
-      . assert(_.contains(t"xmlns:ord=\"urn:orders\""))
+      . assert(_.contains("xmlns:ord=\"urn:orders\""))
 
       // Longer than a block, and with its text node longer than the writer's scratch, so that
       // surrogate pairs and entities straddle both boundaries.
       test(m"lend writes a document spanning many blocks exactly"):
         import formatting.compactXmlFormatting
-        val text = t"a😀&<é"*40000
-        val large = Document[Xml](elem(t"big", Xml.Text(text)), Xml.Header(t"1.0", Unset, Unset))
+        val text = "a😀&<é"*40000
+        val large = Document[Xml](elem("big", Xml.Text(text)), Xml.Header("1.0", Unset, Unset))
         java.util.Arrays.equals(lent(large), utf8(reference(large)))
       . assert(identity)
 
@@ -1181,70 +1181,70 @@ object Tests extends Suite("xml", m"Xylophone tests"):
     suite(m"Documents with prologs"):
       test(m"Document with comment in prolog"):
         supervise:
-          t"""<?xml version="1.0"?><!--prolog comment--><a/>""".load[Xml]
+          """<?xml version="1.0"?><!--prolog comment--><a/>""".load[Xml]
       . assert: doc =>
           doc == Document(
-            Xml.Fragment(Xml.Comment(t"prolog comment"), elem(t"a")),
-            Xml.Header(t"1.0", Unset, Unset))
+            Xml.Fragment(Xml.Comment("prolog comment"), elem("a")),
+            Xml.Header("1.0", Unset, Unset))
 
       test(m"Document with PI in prolog"):
         supervise:
-          t"""<?xml version="1.0"?><?stylesheet href="x"?><a/>""".load[Xml]
+          """<?xml version="1.0"?><?stylesheet href="x"?><a/>""".load[Xml]
       . assert: doc =>
           doc == Document(
-            Xml.Fragment(Xml.ProcessingInstruction(t"stylesheet", t"""href="x""""), elem(t"a")),
-            Xml.Header(t"1.0", Unset, Unset))
+            Xml.Fragment(Xml.ProcessingInstruction("stylesheet", """href="x""""), elem("a")),
+            Xml.Header("1.0", Unset, Unset))
 
       test(m"Document with whitespace in prolog"):
         supervise:
           t"""<?xml version="1.0"?>\n<a/>""".load[Xml]
       . assert: doc =>
-          doc == Document(elem(t"a"), Xml.Header(t"1.0", Unset, Unset))
+          doc == Document(elem("a"), Xml.Header("1.0", Unset, Unset))
 
 
     suite(m"Headerless documents"):
       test(m"Single root element without XML declaration"):
         supervise:
-          t"<a/>".load[Xml]
-      . assert(_ == Document(elem(t"a"), Xml.header))
+          "<a/>".load[Xml]
+      . assert(_ == Document(elem("a"), Xml.header))
 
       test(m"Root element with content but no XML declaration"):
         supervise:
-          t"<a>hello</a>".load[Xml]
-      . assert(_ == Document(elem(t"a", Xml.Text(t"hello")), Xml.header))
+          "<a>hello</a>".load[Xml]
+      . assert(_ == Document(elem("a", Xml.Text("hello")), Xml.header))
 
       test(m"Nested elements without XML declaration"):
         supervise:
-          t"<a><b/></a>".load[Xml]
-      . assert(_ == Document(elem(t"a", elem(t"b")), Xml.header))
+          "<a><b/></a>".load[Xml]
+      . assert(_ == Document(elem("a", elem("b")), Xml.header))
 
       test(m"Headerless document with prolog comment"):
         supervise:
-          t"<!--prolog comment--><a/>".load[Xml]
+          "<!--prolog comment--><a/>".load[Xml]
       . assert: doc =>
           doc == Document(
-            Xml.Fragment(Xml.Comment(t"prolog comment"), elem(t"a")),
+            Xml.Fragment(Xml.Comment("prolog comment"), elem("a")),
             Xml.header)
 
       test(m"Headerless document with prolog PI"):
         supervise:
-          t"""<?stylesheet href="x"?><a/>""".load[Xml]
+          """<?stylesheet href="x"?><a/>""".load[Xml]
       . assert: doc =>
           doc == Document(
-            Xml.Fragment(Xml.ProcessingInstruction(t"stylesheet", t"""href="x""""), elem(t"a")),
+            Xml.Fragment(Xml.ProcessingInstruction("stylesheet", """href="x""""), elem("a")),
             Xml.header)
 
       test(m"Headerless document with DOCTYPE"):
         supervise:
-          t"<!DOCTYPE a><a/>".load[Xml]
+          "<!DOCTYPE a><a/>".load[Xml]
       . assert: doc =>
           doc == Document(
-            Xml.Fragment(Xml.Doctype(t"a"), elem(t"a")),
+            Xml.Fragment(Xml.Doctype("a"), elem("a")),
             Xml.header)
 
       test(m"Lone XML declaration is rejected"):
         supervise:
-          capture[Parse.Error](t"""<?xml version="1.0"?>""".load[Xml]).issue
+          capture[Parse.Error]("""<?xml version="1.0"?>""".load[Xml]).issue
       . assert: issue =>
           issue match
             case Xml.Issue.BadDocument => true
@@ -1253,124 +1253,124 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
     suite(m"Additional element tests"):
       test(m"Element with multiple attributes preserves order"):
-        t"""<a x="1" y="2" z="3"/>""".read[Xml].absolve match
+        """<a x="1" y="2" z="3"/>""".read[Xml].absolve match
           case Xml.Element(_, attributes, _) => attributes.to[List].map(_(0))
-      . assert(_ == List(t"x", t"y", t"z"))
+      . assert(_ == List("x", "y", "z"))
 
       test(m"Tab and newline allowed in attribute value (normalized)"):
-        t"""<a x="line one"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"line one")))
+        """<a x="line one"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "line one")))
 
       test(m"Empty element with attribute"):
-        t"""<a x="1"></a>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"1")))
+        """<a x="1"></a>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "1")))
 
       test(m"Multiple comments inside element"):
-        t"<a><!--c1--><!--c2--></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Comment(t"c1"), Xml.Comment(t"c2")))
+        "<a><!--c1--><!--c2--></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Comment("c1"), Xml.Comment("c2")))
 
       test(m"Comment inside nested element"):
-        t"<a><b><!--c--></b></a>".read[Xml]
-      . assert(_ == elem(t"a", elem(t"b", Xml.Comment(t"c"))))
+        "<a><b><!--c--></b></a>".read[Xml]
+      . assert(_ == elem("a", elem("b", Xml.Comment("c"))))
 
 
     suite(m"Additional attribute tests"):
       test(m"Multiple attributes with mixed quoting"):
-        t"""<a x='1' y="2"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"1", t"y" -> t"2")))
+        """<a x='1' y="2"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "1", "y" -> "2")))
 
       test(m"Attribute value with multiple entities"):
-        t"""<a x="&lt;&amp;&gt;"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"x" -> t"<&>")))
+        """<a x="&lt;&amp;&gt;"/>""".read[Xml]
+      . assert(_ == elem("a", Map("x" -> "<&>")))
 
       test(m"Attribute value containing literal < is rejected"):
-        capture[Parse.Error](t"""<a x="<"/>""".read[Xml])
+        capture[Parse.Error]("""<a x="<"/>""".read[Xml])
       . assert(_.issue.isInstanceOf[Xml.Issue.Unexpected])
 
 
     suite(m"Additional CDATA tests"):
       test(m"Multiple CDATA sections"):
-        t"<a><![CDATA[one]]><![CDATA[two]]></a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Cdata(t"one"), Xml.Cdata(t"two")))
+        "<a><![CDATA[one]]><![CDATA[two]]></a>".read[Xml]
+      . assert(_ == elem("a", Xml.Cdata("one"), Xml.Cdata("two")))
 
       test(m"CDATA next to text"):
-        t"<a>before<![CDATA[mid]]>after</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"before"), Xml.Cdata(t"mid"), Xml.Text(t"after")))
+        "<a>before<![CDATA[mid]]>after</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("before"), Xml.Cdata("mid"), Xml.Text("after")))
 
 
     suite(m"Additional entity tests"):
       test(m"Decimal char ref for newline"):
-        t"<a>&#10;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"\n")))
+        "<a>&#10;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("\n")))
 
       test(m"Hex char ref for tab"):
-        t"<a>&#x9;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"\t")))
+        "<a>&#x9;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("\t")))
 
       test(m"Entity at start of text"):
-        t"<a>&amp;rest</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"&rest")))
+        "<a>&amp;rest</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("&rest")))
 
       test(m"Entity at end of text"):
-        t"<a>start&amp;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"start&")))
+        "<a>start&amp;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("start&")))
 
       test(m"Only an entity in text"):
-        t"<a>&amp;</a>".read[Xml]
-      . assert(_ == elem(t"a", Xml.Text(t"&")))
+        "<a>&amp;</a>".read[Xml]
+      . assert(_ == elem("a", Xml.Text("&")))
 
       test(m"Entity in nested element"):
-        t"<a><b>&lt;</b></a>".read[Xml]
-      . assert(_ == elem(t"a", elem(t"b", Xml.Text(t"<"))))
+        "<a><b>&lt;</b></a>".read[Xml]
+      . assert(_ == elem("a", elem("b", Xml.Text("<"))))
 
 
     suite(m"Additional namespace tests"):
       test(m"Multiple namespace declarations on one element"):
-        t"""<a xmlns:p="uri-p" xmlns:q="uri-q"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"xmlns:p" -> t"uri-p", t"xmlns:q" -> t"uri-q")))
+        """<a xmlns:p="uri-p" xmlns:q="uri-q"/>""".read[Xml]
+      . assert(_ == elem("a", Map("xmlns:p" -> "uri-p", "xmlns:q" -> "uri-q")))
 
       test(m"Default and prefixed namespace together"):
-        t"""<a xmlns="uri-default" xmlns:p="uri-p"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"xmlns" -> t"uri-default", t"xmlns:p" -> t"uri-p")))
+        """<a xmlns="uri-default" xmlns:p="uri-p"/>""".read[Xml]
+      . assert(_ == elem("a", Map("xmlns" -> "uri-default", "xmlns:p" -> "uri-p")))
 
       test(m"xml:lang attribute is preserved"):
-        t"""<a xml:lang="en"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"xml:lang" -> t"en")))
+        """<a xml:lang="en"/>""".read[Xml]
+      . assert(_ == elem("a", Map("xml:lang" -> "en")))
 
       test(m"xml:space attribute is preserved"):
-        t"""<a xml:space="preserve"/>""".read[Xml]
-      . assert(_ == elem(t"a", Map(t"xml:space" -> t"preserve")))
+        """<a xml:space="preserve"/>""".read[Xml]
+      . assert(_ == elem("a", Map("xml:space" -> "preserve")))
 
       test(m"Element with prefixed name preserves case"):
         import namespaceOptions.lenientNamespaces
-        t"<P:Tag/>".read[Xml]
-      . assert(_ == elem(t"P:Tag"))
+        "<P:Tag/>".read[Xml]
+      . assert(_ == elem("P:Tag"))
 
       test(m"Mismatched prefixed close tag"):
         import namespaceOptions.lenientNamespaces
-        capture[Parse.Error](t"<p:a></q:a>".read[Xml]).issue
+        capture[Parse.Error]("<p:a></q:a>".read[Xml]).issue
       . assert: issue =>
           issue match
-            case Xml.Issue.MismatchedTag(t"p:a", t"q:a") => true
+            case Xml.Issue.MismatchedTag("p:a", "q:a") => true
             case _                                       => false
 
 
     suite(m"Additional DOCTYPE tests"):
       test(m"DOCTYPE with system identifier"):
-        t"""<!DOCTYPE root SYSTEM "url"><root/>""".read[Xml]
-      . assert(_ == Xml.Fragment(Xml.Doctype(t"""root SYSTEM "url""""), elem(t"root")))
+        """<!DOCTYPE root SYSTEM "url"><root/>""".read[Xml]
+      . assert(_ == Xml.Fragment(Xml.Doctype("""root SYSTEM "url""""), elem("root")))
 
       test(m"DOCTYPE before XML declaration not present"):
         supervise:
-          t"""<?xml version="1.0"?><!DOCTYPE root><root/>""".load[Xml]
+          """<?xml version="1.0"?><!DOCTYPE root><root/>""".load[Xml]
       . assert: doc =>
           doc == Document(
-            Xml.Fragment(Xml.Doctype(t"root"), elem(t"root")),
-            Xml.Header(t"1.0", Unset, Unset))
+            Xml.Fragment(Xml.Doctype("root"), elem("root")),
+            Xml.Header("1.0", Unset, Unset))
 
 
     suite(m"Byte input"):
-      def utf8(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("UTF-8").nn)
+      def utf8(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, "UTF-8"))
 
       // The bytes as two chunks, cut at `at` — inside a multi-byte sequence, for the
       // refill-boundary tests.
@@ -1381,36 +1381,36 @@ object Tests extends Suite("xml", m"Xylophone tests"):
             Array.unsafeFrozen(java.util.Arrays.copyOfRange(raw, at, raw.length).nn) )
 
       test(m"ASCII bytes parse as the text does"):
-        root(utf8(t"""<a x="1">hello<b/></a>""").read[Xml])
-      . assert(_ == root(t"""<a x="1">hello<b/></a>""".read[Xml]))
+        root(utf8("""<a x="1">hello<b/></a>""").read[Xml])
+      . assert(_ == root("""<a x="1">hello<b/></a>""".read[Xml]))
 
       test(m"Non-ASCII character data is decoded"):
-        root(utf8(t"<a>héllo wörld</a>").read[Xml])
-      . assert(_ == elem(t"a", Xml.Text(t"héllo wörld")))
+        root(utf8("<a>héllo wörld</a>").read[Xml])
+      . assert(_ == elem("a", Xml.Text("héllo wörld")))
 
       test(m"Astral character data becomes a surrogate pair"):
-        root(utf8(t"<a>😀</a>").read[Xml])
-      . assert(_ == elem(t"a", Xml.Text(t"😀")))
+        root(utf8("<a>😀</a>").read[Xml])
+      . assert(_ == elem("a", Xml.Text("😀")))
 
       test(m"Non-ASCII element and attribute names"):
-        root(utf8(t"""<résumé lang="fr" ñ="1"/>""").read[Xml])
-      . assert(_ == elem(t"résumé", Map(t"lang" -> t"fr", t"ñ" -> t"1")))
+        root(utf8("""<résumé lang="fr" ñ="1"/>""").read[Xml])
+      . assert(_ == elem("résumé", Map("lang" -> "fr", "ñ" -> "1")))
 
       test(m"Astral letter in a name"):
-        root(utf8(t"<a𝔸/>").read[Xml])
-      . assert(_ == elem(t"a𝔸"))
+        root(utf8("<a𝔸/>").read[Xml])
+      . assert(_ == elem("a𝔸"))
 
       test(m"Non-ASCII attribute values"):
-        root(utf8(t"""<a x="ça va"/>""").read[Xml])
-      . assert(_ == elem(t"a", Map(t"x" -> t"ça va")))
+        root(utf8("""<a x="ça va"/>""").read[Xml])
+      . assert(_ == elem("a", Map("x" -> "ça va")))
 
       test(m"Entities among non-ASCII text"):
-        root(utf8(t"<a>é&amp;ü&#233;</a>").read[Xml])
-      . assert(_ == elem(t"a", Xml.Text(t"é&üé")))
+        root(utf8("<a>é&amp;ü&#233;</a>").read[Xml])
+      . assert(_ == elem("a", Xml.Text("é&üé")))
 
       test(m"Non-ASCII comment, CDATA and processing instruction"):
-        root(utf8(t"<a><!-- café --><![CDATA[naïve]]><?pi über?></a>").read[Xml])
-      . assert(_ == elem(t"a", Xml.Comment(t" café "), Xml.Cdata(t"naïve"), Xml.ProcessingInstruction(t"pi", t"über")))
+        root(utf8("<a><!-- café --><![CDATA[naïve]]><?pi über?></a>").read[Xml])
+      . assert(_ == elem("a", Xml.Comment(" café "), Xml.Cdata("naïve"), Xml.ProcessingInstruction("pi", "über")))
 
       test(m"Malformed UTF-8 in text is a parse error"):
         val bytes: Data =
@@ -1428,123 +1428,123 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       . assert(_ == Xml.Issue.BadEncoding.describe)
 
       test(m"A multi-byte sequence split across chunks in a name"):
-        root(split(utf8(t"<résumé>x</résumé>"), 3).read[Xml])
-      . assert(_ == elem(t"résumé", Xml.Text(t"x")))
+        root(split(utf8("<résumé>x</résumé>"), 3).read[Xml])
+      . assert(_ == elem("résumé", Xml.Text("x")))
 
       test(m"A multi-byte sequence split across chunks in text"):
-        root(split(utf8(t"<a>é😀</a>"), 4).read[Xml])
-      . assert(_ == elem(t"a", Xml.Text(t"é😀")))
+        root(split(utf8("<a>é😀</a>"), 4).read[Xml])
+      . assert(_ == elem("a", Xml.Text("é😀")))
 
       test(m"An astral sequence split across chunks in text"):
-        root(split(utf8(t"<a>é😀</a>"), 7).read[Xml])
-      . assert(_ == elem(t"a", Xml.Text(t"é😀")))
+        root(split(utf8("<a>é😀</a>"), 7).read[Xml])
+      . assert(_ == elem("a", Xml.Text("é😀")))
 
       test(m"Text-source error offsets are char offsets"):
-        val input = t"<a>é😀</b>"
+        val input = "<a>é😀</b>"
         val error = capture[Parse.Error](input.read[Xml])
         val pos = Universal.cast[Xml.Position](error.position)
         val start = pos.offset.or(0)
-        input.s.substring(start, (start + pos.length.or(0)).min(input.s.length)).nn.tt
-      . assert(_.s.contains("b"))
+        Primitive.substring(input, start, (start + pos.length.or(0)).min(input.length))
+      . assert(_.contains("b"))
 
       test(m"Byte-source error offsets are byte offsets"):
-        val error = capture[Parse.Error](utf8(t"<a>é😀</b>").read[Xml])
+        val error = capture[Parse.Error](utf8("<a>é😀</b>").read[Xml])
         Universal.cast[Xml.Position](error.position).offset
       . assert(_ == 11)
 
     suite(m"Document load tests"):
       test(m"Document with single root element"):
         supervise:
-          t"""<?xml version="1.0"?><root>content</root>""".load[Xml]
+          """<?xml version="1.0"?><root>content</root>""".load[Xml]
       . assert: doc =>
           doc == Document(
-            elem(t"root", Xml.Text(t"content")),
-            Xml.Header(t"1.0", Unset, Unset))
+            elem("root", Xml.Text("content")),
+            Xml.Header("1.0", Unset, Unset))
 
       test(m"Document with nested root"):
         supervise:
-          t"""<?xml version="1.0"?><root><child/></root>""".load[Xml]
+          """<?xml version="1.0"?><root><child/></root>""".load[Xml]
       . assert: doc =>
           doc == Document(
-            elem(t"root", elem(t"child")),
-            Xml.Header(t"1.0", Unset, Unset))
+            elem("root", elem("child")),
+            Xml.Header("1.0", Unset, Unset))
 
       // The byte routes of `load`: a byte source feeds the byte parser directly, with no
       // `Charset` in scope; a text source with a `Codepage` in scope streams as bytes too.
-      def bytesOf(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("UTF-8").nn)
+      def bytesOf(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, "UTF-8"))
 
       test(m"Bytes load as a document"):
-        bytesOf(t"""<?xml version="1.0"?><root>é</root>""").load[Xml]
-      . assert(_ == Document(elem(t"root", Xml.Text(t"é")), Xml.Header(t"1.0", Unset, Unset)))
+        bytesOf("""<?xml version="1.0"?><root>é</root>""").load[Xml]
+      . assert(_ == Document(elem("root", Xml.Text("é")), Xml.Header("1.0", Unset, Unset)))
 
       test(m"Chunked bytes load as a document"):
         val chunks: Chain[Data] =
-          Chain(bytesOf(t"""<?xml version="1.0"?><ro"""), bytesOf(t"""ot>é</root>"""))
+          Chain(bytesOf("""<?xml version="1.0"?><ro"""), bytesOf("""ot>é</root>"""))
 
         chunks.load[Xml]
-      . assert(_ == Document(elem(t"root", Xml.Text(t"é")), Xml.Header(t"1.0", Unset, Unset)))
+      . assert(_ == Document(elem("root", Xml.Text("é")), Xml.Header("1.0", Unset, Unset)))
 
       test(m"Text loads as bytes when a codepage is in scope"):
         import codepages.utf8Codepage
-        t"""<?xml version="1.0"?><root>é</root>""".load[Xml]
-      . assert(_ == Document(elem(t"root", Xml.Text(t"é")), Xml.Header(t"1.0", Unset, Unset)))
+        """<?xml version="1.0"?><root>é</root>""".load[Xml]
+      . assert(_ == Document(elem("root", Xml.Text("é")), Xml.Header("1.0", Unset, Unset)))
 
       test(m"Bytes load a header-less document"):
-        bytesOf(t"<root/>").load[Xml]
-      . assert(_ == Document(elem(t"root"), Xml.header))
+        bytesOf("<root/>").load[Xml]
+      . assert(_ == Document(elem("root"), Xml.header))
 
     suite(m"xp\"...\" interpolator"):
       test(m"an absolute path with ordinals parses"):
         xp"/root[1]/child[2]".encode
-      . assert(_ == t"/root[1]/child[2]")
+      . assert(_ == "/root[1]/child[2]")
 
       test(m"an attribute step parses"):
         xp"/root[1]/@id".encode
-      . assert(_ == t"/root[1]/@id")
+      . assert(_ == "/root[1]/@id")
 
       test(m"a step without an ordinal keeps its abbreviated form"):
         xp"/root/child".encode
-      . assert(_ == t"/root/child")
+      . assert(_ == "/root/child")
 
       test(m"the root path parses"):
         xp"/".encode
-      . assert(_ == t"/")
+      . assert(_ == "/")
 
       test(m"a relative path parses"):
         xp"root/child".encode
-      . assert(_ == t"root/child")
+      . assert(_ == "root/child")
 
       test(m"a descendant-or-self step parses"):
         xp"/root//child".encode
-      . assert(_ == t"/root//child")
+      . assert(_ == "/root//child")
 
       test(m"an attribute predicate parses"):
         xp"//*[@data-test='submit']".encode
-      . assert(_ == t"//*[@data-test='submit']")
+      . assert(_ == "//*[@data-test='submit']")
 
       test(m"a text predicate parses"):
         xp"//button[text()='Submit']".encode
-      . assert(_ == t"//button[text()='Submit']")
+      . assert(_ == "//button[text()='Submit']")
 
       test(m"a Text insertion becomes a string literal"):
-        val id = t"target"
+        val id = "target"
         xp"//div[@id=$id]".encode
-      . assert(_ == t"//div[@id='target']")
+      . assert(_ == "//div[@id='target']")
 
       test(m"an Int insertion becomes a number"):
         val n = 3
         xp"//li[position()=$n]".encode
-      . assert(_ == t"//li[position()=3]")
+      . assert(_ == "//li[position()=3]")
 
       test(m"an XPath insertion splices its expression in parentheses"):
         val base = xp"/html/body"
         xp"$base//div".encode
-      . assert(_ == t"(/html/body)//div")
+      . assert(_ == "(/html/body)//div")
 
       test(m"an insertion containing both quote kinds renders via concat"):
-        val value = t"it's a \"test\""
+        val value = "it's a \"test\""
         xp"//a[@title=$value]".encode
-      . assert(_ == t"""//a[@title=concat('it',"'",'s a "test"')]""")
+      . assert(_ == """//a[@title=concat('it',"'",'s a "test"')]""")
 
       test(m"an insertion of an unsupported type is rejected"):
         demilitarize:
@@ -1554,14 +1554,14 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
       test(m"an insertion cannot appear as an axis name"):
         demilitarize:
-          val axis = t"child"
+          val axis = "child"
           xp"//$axis::div"
       . assert(!_.nil)
 
       test(m"an unclosed predicate is rejected"):
         demilitarize:
           xp"/root["
-        . map(_.focus.nonEmpty)
+        . map(value => !Primitive.isEmpty(value.focus))
       . assert(_ == List(true))
 
       test(m"an unknown axis is rejected at its first character"):
@@ -1572,106 +1572,106 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
     suite(m"XPath combinators"):
       test(m"an absolute path builds with /"):
-        (XPath / t"html" / t"body").encode
-      . assert(_ == t"/html/body")
+        (XPath / "html" / "body").encode
+      . assert(_ == "/html/body")
 
       test(m"deep builds a descendant-or-self step"):
-        XPath.deep(t"div").encode
-      . assert(_ == t"//div")
+        XPath.deep("div").encode
+      . assert(_ == "//div")
 
       test(m"where adds a contains predicate over an attribute"):
-        XPath.deep(t"div").where(XPath.attribute(t"class").contains(t"button")).encode
-      . assert(_ == t"//div[contains(@class,'button')]")
+        XPath.deep("div").where(XPath.attribute("class").contains("button")).encode
+      . assert(_ == "//div[contains(@class,'button')]")
 
       test(m"predicates compose with and"):
-        XPath.deep(t"div")
-        . where(XPath.attribute(t"class").contains(t"button") and XPath.textual === t"Submit")
+        XPath.deep("div")
+        . where(XPath.attribute("class").contains("button") and XPath.textual === "Submit")
         . encode
-      . assert(_ == t"//div[contains(@class,'button') and text()='Submit']")
+      . assert(_ == "//div[contains(@class,'button') and text()='Submit']")
 
       test(m"an ordinal predicate applies to the last step"):
-        (XPath / t"ul" / t"li")(2).encode
-      . assert(_ == t"/ul/li[2]")
+        (XPath / "ul" / "li")(2).encode
+      . assert(_ == "/ul/li[2]")
 
       test(m"position and last compose"):
-        (XPath / t"li").where(XPath.position === XPath.last).encode
-      . assert(_ == t"/li[position()=last()]")
+        (XPath / "li").where(XPath.position === XPath.last).encode
+      . assert(_ == "/li[position()=last()]")
 
       test(m"a parent step re-sugars to double-dot"):
-        XPath.deep(t"span").on(XPath.Axis.Parent, XPath.NodeTest.Node).encode
-      . assert(_ == t"//span/..")
+        XPath.deep("span").on(XPath.Axis.Parent, XPath.NodeTest.Node).encode
+      . assert(_ == "//span/..")
 
       test(m"an attribute-presence predicate encodes bare"):
-        XPath.deep(t"a").where(XPath.attribute(t"href")).encode
-      . assert(_ == t"//a[@href]")
+        XPath.deep("a").where(XPath.attribute("href")).encode
+      . assert(_ == "//a[@href]")
 
       test(m"a variable comparison encodes with a dollar"):
-        XPath.relative(t"item").where(XPath.attribute(t"id") === XPath.variable(t"target"))
+        XPath.relative("item").where(XPath.attribute("id") === XPath.variable("target"))
         . encode
-      . assert(_ == t"item[@id=$$target]")
+      . assert(_ == "item[@id=$target]")
 
       test(m"a combinator path round-trips through the parser"):
-        val path = XPath.deep(t"button").where(XPath.textual === t"Submit")
+        val path = XPath.deep("button").where(XPath.textual === "Submit")
         unsafely(path.encode.as[XPath])
-      . assert(_ == XPath.deep(t"button").where(XPath.textual === t"Submit"))
+      . assert(_ == XPath.deep("button").where(XPath.textual === "Submit"))
 
     suite(m"HTTP content-type integration"):
       import codepages.utf8Codepage
 
       test(m"serialises with an application/xml media type"):
         x"<doc/>".generic(0)
-      . assert(_.starts(t"application/xml"))
+      . assert(_.starts("application/xml"))
 
       test(m"request body parses back via Instantiable"):
         val instantiable = summon[Xml is Instantiable across HttpRequests from Text]
-        instantiable(t"<doc><a>1</a></doc>").show
-      . assert(_ == t"<doc><a>1</a></doc>".read[Xml].show)
+        instantiable("<doc><a>1</a></doc>").show
+      . assert(_ == "<doc><a>1</a></doc>".read[Xml].show)
 
     suite(m"Dynamic access"):
       test(m"Dynamic dereference selects a child element's text"):
         import dynamicAccess.dynamicXml
-        t"<root><hal>nym</hal></root>".read[Xml].hal().as[Text]
-      . assert(_ == t"nym")
+        "<root><hal>nym</hal></root>".read[Xml].hal().as[Text]
+      . assert(_ == "nym")
 
       test(m"Chained dynamic dereference navigates nested elements"):
         import dynamicAccess.dynamicXml
-        t"<a><b><c>42</c></b></a>".read[Xml].b().c().as[Int]
+        "<a><b><c>42</c></b></a>".read[Xml].b().c().as[Int]
       . assert(_ == 42)
 
       test(m"Dynamic dereference flattens non-unique tags into a Fragment"):
         import dynamicAccess.dynamicXml
-        t"<r><x>1</x><x>2</x></r>".read[Xml].x.nodes.length
+        "<r><x>1</x><x>2</x></r>".read[Xml].x.nodes.length
       . assert(_ == 2)
 
       test(m"Empty-parens dereference is the same as `(Prim)`"):
         import dynamicAccess.dynamicXml
-        val xml = t"<r><x>1</x><x>2</x></r>".read[Xml]
+        val xml = "<r><x>1</x><x>2</x></r>".read[Xml]
         xml.x() == xml.x(Prim)
       . assert(_ == true)
 
       test(m"An ordinal selects the nth matching element"):
         import dynamicAccess.dynamicXml
-        t"<r><x>1</x><x>2</x></r>".read[Xml].x(Sec).as[Int]
+        "<r><x>1</x><x>2</x></r>".read[Xml].x(Sec).as[Int]
       . assert(_ == 2)
 
       test(m"Dynamic dereference flattens across multiple parents"):
         import dynamicAccess.dynamicXml
-        t"<r><a><b>1</b><b>2</b></a><a><b>3</b></a></r>".read[Xml].a.b.nodes.length
+        "<r><a><b>1</b><b>2</b></a><a><b>3</b></a></r>".read[Xml].a.b.nodes.length
       . assert(_ == 3)
 
       test(m"A missing tag yields an empty Fragment"):
         import dynamicAccess.dynamicXml
-        t"<r><x>1</x></r>".read[Xml].nope.nodes.isEmpty
+        "<r><x>1</x></r>".read[Xml].nope.nodes.isEmpty
       . assert(_ == true)
 
       test(m"An out-of-range ordinal yields an empty Fragment"):
         import dynamicAccess.dynamicXml
-        t"<r><x>1</x></r>".read[Xml].x(Sec).nodes.isEmpty
+        "<r><x>1</x></r>".read[Xml].x(Sec).nodes.isEmpty
       . assert(_ == true)
 
       test(m"Dynamic access does not compile without the enabler import"):
         demilitarize:
-          t"<r><x>1</x></r>".read[Xml].x()
+          "<r><x>1</x></r>".read[Xml].x()
         . nil
       . assert(_ == false)
 
@@ -1687,9 +1687,9 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         . stream
 
       def dribbleText(text: Text, size: Int): Stream[Text] over Credit =
-        Iterator.from(text.s.grouped(size).nn.map(_.tt)).stream
+        Iterator(text.slices(size)*).stream
 
-      val bibliography = Bibliography(t"Cæsar & Co", Book(t"Sonnets", t"978-0"))
+      val bibliography = Bibliography("Cæsar & Co", Book("Sonnets", "978-0"))
       val rendered = bibliography.in[Xml].show
 
       test(m"a tree parses from a one-byte-chunk stream"):
@@ -1709,7 +1709,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       . assert(_ == bibliography)
 
     suite(m"Optics without permission"):
-      def speech: Xml = t"<speech><line>Words</line></speech>".read[Xml]
+      def speech: Xml = "<speech><line>Words</line></speech>".read[Xml]
 
       test(m"a lens on XML with no permission names the import which grants it"):
         demilitarize(speech.lens(_.line = x"<line>Words, words</line>")).map(_.message)
@@ -1719,12 +1719,12 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         import dynamicAccess.dynamicXml
         val literal = x"<speech><line>Words</line></speech>"
         literal.lens(_.line = x"<line>Words, words</line>").show
-      . assert(_ == t"<speech><line>Words, words</line></speech>")
+      . assert(_ == "<speech><line>Words, words</line></speech>")
 
       test(m"a lens updates every child of an XML literal"):
         val literal = x"<speech><line>Words</line><line>More</line></speech>"
         literal.lens(_(Each) = x"<line>-</line>").show
-      . assert(_ == t"<speech><line>-</line><line>-</line></speech>")
+      . assert(_ == "<speech><line>-</line><line>-</line></speech>")
 
       test(m"a lens on an XML literal gives a value of the literal's type"):
         val literal = x"<speech><line>Words</line></speech>"
@@ -1735,41 +1735,41 @@ object Tests extends Suite("xml", m"Xylophone tests"):
 
     suite(m"Optics"):
       import dynamicAccess.dynamicXml
-      def doc: Xml = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
+      def doc: Xml = "<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
 
       test(m"lens replaces the first matching child element"):
         doc.lens(_.x = x"<x>9</x>").show
-      . assert(_ == t"<doc><x>9</x><x>2</x><x>3</x></doc>")
+      . assert(_ == "<doc><x>9</x><x>2</x><x>3</x></doc>")
 
       test(m"lens appends when no matching child exists"):
         doc.lens(_.y = x"<y>5</y>").show
-      . assert(_ == t"<doc><x>1</x><x>2</x><x>3</x><y>5</y></doc>")
+      . assert(_ == "<doc><x>1</x><x>2</x><x>3</x><y>5</y></doc>")
 
       test(m"lens navigates and updates a nested element"):
-        t"<doc><item><name>a</name></item></doc>".read[Xml]
+        "<doc><item><name>a</name></item></doc>".read[Xml]
          .lens(_.item.name = x"<name>b</name>").show
-      . assert(_ == t"<doc><item><name>b</name></item></doc>")
+      . assert(_ == "<doc><item><name>b</name></item></doc>")
 
       test(m"ordinal optic replaces the n-th child element"):
         doc.lens(_(Sec) = x"<x>9</x>").show
-      . assert(_ == t"<doc><x>1</x><x>9</x><x>3</x></doc>")
+      . assert(_ == "<doc><x>1</x><x>9</x><x>3</x></doc>")
 
       test(m"each optic replaces every child element"):
         doc.lens(_(Each) = x"<x>0</x>").show
-      . assert(_ == t"<doc><x>0</x><x>0</x><x>0</x></doc>")
+      . assert(_ == "<doc><x>0</x><x>0</x><x>0</x></doc>")
 
       test(m"an out-of-range ordinal is a no-op"):
         doc.lens(_(Sen) = x"<x>9</x>").show
-      . assert(_ == t"<doc><x>1</x><x>2</x><x>3</x></doc>")
+      . assert(_ == "<doc><x>1</x><x>2</x><x>3</x></doc>")
 
       // No import is needed: `Xml.xmlConversion`, in the companion, is what panopticon's
       // `Coercible` finds for an `Encodable in Xml` value (#1384).
       test(m"a bare encodable case class is coerced in a lens assignment"):
-        t"<doc><Person><name>x</name><age>1</age></Person></doc>".read[Xml]
-         .lens(_.Person = Person(t"Percy", 30)).show
-      . assert(_ == t"<doc><Person><name>Percy</name><age>30</age></Person></doc>")
+        "<doc><Person><name>x</name><age>1</age></Person></doc>".read[Xml]
+         .lens(_.Person = Person("Percy", 30)).show
+      . assert(_ == "<doc><Person><name>Percy</name><age>30</age></Person></doc>")
 
       test(m"a bare encodable leaf is coerced through an each optic"):
         doc.lens(_(Each) = 0).show
-      . assert(_ == t"<doc>000</doc>")
+      . assert(_ == "<doc>000</doc>")
 

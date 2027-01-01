@@ -36,8 +36,6 @@ import scala.language.experimental.pureFunctions
 
 import anticipation.*
 import escapade.*
-import gossamer.*
-import symbolism.*
 import vacuous.*
 
 object Suggestion:
@@ -47,8 +45,8 @@ object Suggestion:
       hidden:      Boolean                   = false,
       incomplete:  Boolean                   = false,
       aliases:     List[Text]                = Nil,
-      prefix:      Text                      = t"",
-      suffix:      Text                      = t"",
+      prefix:      Text                      = "",
+      suffix:      Text                      = "",
       expanded:    Boolean                   = false,
       group:       Optional[CommandGroup]    = Unset,
       operand:     Boolean                   = false,

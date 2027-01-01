@@ -82,7 +82,7 @@ object internal:
           val parameters =
             ' {
                 given valueType is Encodable in Query = $encodable
-                $value.encode.prefix($key.tt).values
+                $value.encode.prefix($key).values
               }
 
           recur(tail, parameters :: done)

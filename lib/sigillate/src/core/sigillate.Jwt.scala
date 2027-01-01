@@ -39,7 +39,6 @@ import distillate.*
 import enigmatic.*
 import fulminate.*
 import gastronomy.*
-import gossamer.*
 import jacinta.*
 import prepositional.*
 import rudiments.*
@@ -91,11 +90,11 @@ object Jwt:
 
   // `aud` is an array of strings or, for a single audience, one string (RFC 7519 §4.1.3).
   private def audience(json: Json)(using Tactic[Jose.Error], Diagnostics): List[Text] =
-    safely(json(t"aud").as[List[Text]]).or:
+    safely(json("aud").as[List[Text]]).or:
       mitigate:
-        case Json.Error(_) => Jose.Error(Jose.Error.Reason.Claim(t"aud"))
+        case Json.Error(_) => Jose.Error(Jose.Error.Reason.Claim("aud"))
 
-      . protect(json(t"aud").as[Optional[Text]].lay(Nil)(List(_)))
+      . protect(json("aud").as[Optional[Text]].lay(Nil)(List(_)))
 
   // A token of the registered claims alone.
   private case class Empty()
@@ -129,13 +128,13 @@ object Jwt:
 
     val claims =
       Claims
-        ( text(json, t"iss"),
-          text(json, t"sub"),
+        ( text(json, "iss"),
+          text(json, "sub"),
           audience(json),
-          instant(json, t"exp"),
-          instant(json, t"nbf"),
-          instant(json, t"iat"),
-          text(json, t"jti") )
+          instant(json, "exp"),
+          instant(json, "nbf"),
+          instant(json, "iat"),
+          text(json, "jti") )
 
     new Jwt(claims, json)
 
@@ -172,7 +171,7 @@ case class Jwt(claims: Jwt.Claims, json: Json) derives Discernible:
     ( using algorithm: cipher is Jose.Algorithm, erased weakness: Permit[Weakness[cipher]] )
   :   Jws =
 
-    Jws(payload, key, header.copy(mediaType = header.mediaType.or(t"JWT")))
+    Jws(payload, key, header.copy(mediaType = header.mediaType.or("JWT")))
 
   // Checks the claims a recipient must (RFC 7519 §7.2): that the token has not expired and
   // is not presented before its time, by the clock in scope and with `leeway` seconds allowed
@@ -195,7 +194,7 @@ case class Jwt(claims: Jwt.Claims, json: Json) derives Discernible:
 
     issuer.let: expected =>
       if claims.issuer != expected
-      then abort(Jose.Error(Jose.Error.Reason.Issuer(claims.issuer.or(t"nobody"))))
+      then abort(Jose.Error(Jose.Error.Reason.Issuer(claims.issuer.or("nobody"))))
 
     audience.let: expected =>
       if !claims.audience.has(expected) then abort(Jose.Error(Jose.Error.Reason.Audience))

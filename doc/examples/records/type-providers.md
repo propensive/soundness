@@ -13,13 +13,13 @@ frame
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
 
-      object Play extends Json.Provider(t"""{
+      object Play extends Json.Provider("""{
         "type": "object",
         "required": ["name", "acts"],
         "properties": { "name": { "type": "string" }, "acts": { "type": "integer" } }
       }""".read[Json])
 
-      val record = Play.record(t"""{"name": "Hamlet", "acts": 5}""".read[Json])
+      val record = Play.record("""{"name": "Hamlet", "acts": 5}""".read[Json])
       val name: Text = record.name
 frame
   label A tuple, read whole
@@ -27,13 +27,13 @@ frame
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
 
-      object Play extends Json.Provider(t"""{
+      object Play extends Json.Provider("""{
         "type": "object",
         "required": ["name", "acts"],
         "properties": { "name": { "type": "string" }, "acts": { "type": "integer" } }
       }""".read[Json])
 
-      val tuple = Play.tuple(t"""{"name": "Hamlet", "acts": 5}""".read[Json])
+      val tuple = Play.tuple("""{"name": "Hamlet", "acts": 5}""".read[Json])
       val (name, acts) = tuple
 ##
 ```

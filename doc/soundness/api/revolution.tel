@@ -19,7 +19,7 @@ detail
     import manifestAttributes.*
 
     val version: Semver = v"1.4.2"
-    t"2.0.0-rc.1".as[Semver] < v"2.0.0"
+    "2.0.0-rc.1".as[Semver] < v"2.0.0"
 
     val manifest = Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))
     manifest(MainClass)
@@ -56,9 +56,9 @@ entry .Semver   a semantic version: major, minor and patch numbers, with prerele
       import strategies.throwUnsafely
 
       val version = v"1.4.2"
-      val candidate = t"2.0.0-rc.1+build.7".as[Semver]
-      candidate.prerelease   // List(t"rc", 1L)
-      candidate.encode       // t"2.0.0-rc.1+build.7"
+      val candidate = "2.0.0-rc.1+build.7".as[Semver]
+      candidate.prerelease   // List("rc", 1L)
+      candidate.encode       // "2.0.0-rc.1+build.7"
       ```
 
       Versions are ordered by the specification's precedence (`.comparable`): numerically by
@@ -84,8 +84,8 @@ entry .Semver   a semantic version: major, minor and patch numbers, with prerele
       ```scala
       import soundness.*
 
-      safely(t"1.2".as[Semver])          // Unset
-      safely(t"1.2.3-0123".as[Semver])   // Unset: a leading zero
+      safely("1.2".as[Semver])          // Unset
+      safely("1.2.3-0123".as[Semver])   // Unset: a leading zero
       ```
   entry .apply   makes a version from its parts, raising `Semver.Error` if a number is negative or an identifier is not valid
   entry .comparable   orders versions by SemVer precedence, so `<` and sorting work as the specification says
@@ -221,8 +221,8 @@ entry .Manifest   a JAR manifest's main attributes, read and written as typed va
       import manifestAttributes.*
 
       val manifest = Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))
-      val signed = manifest + CreatedBy(t"Soundness")
-      signed(CreatedBy)                 // t"Soundness"
+      val signed = manifest + CreatedBy("Soundness")
+      signed(CreatedBy)                 // "Soundness"
       (signed - MainClass)(MainClass)   // Unset
       ```
 
@@ -277,7 +277,7 @@ entry .Manifest   a JAR manifest's main attributes, read and written as typed va
     entry #Topic   the type of the attribute's value
     entry #key   the attribute's name, as it appears in the manifest
     entry #parse   decodes text as this attribute's value, through its `Manifest.Decodable`
-        `MainClass.parse(t"com.example.Main")` is an `Fqcn`. Needs the `Manifest.Decodable`
+        `MainClass.parse("com.example.Main")` is an `Fqcn`. Needs the `Manifest.Decodable`
         instance for the value's type, and whatever that needs (a `Tactic[Fqcn.Error]` for
         an `Fqcn`).
     entry #apply   makes the manifest entry for a value of this attribute's type

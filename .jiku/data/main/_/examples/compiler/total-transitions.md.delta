@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 3 0 1c5ba2cba3fca18312963059d7c33528
++         case Compiler.Result.Success => "compiled"
++         case Compiler.Result.Failure => "rejected"
++         case _                       => "something else"
+
+@ 0 2 0 1058d9fa1178d78f0d39b798160f3882
++         case Compiler.Result.Success      => "compiled"
++         case Compiler.Result.Failure      => "rejected"

@@ -1,0 +1,124 @@
+jiku 2 release
+
+@ 0 2 0 0ea4665b337f76410e4229a2a30c12e9
++     val sheet: Sheet = "1,Nick,Bottom,36\n2,Francis,Flute,41".read[Sheet]
++     val nick: Person = "1,Nick,Bottom,36".read[Person in Dsv]
+
+@ 0 1 0 1eb272f55d9b8c7c1d3977de6d265cbb
++     val text: Text = people.dsv.show   // "1,Nick,Bottom,36\n2,Francis,Flute,41"
+
+@ 0 4 0 0b09470f8eea54181fa5e50a78c9c4c8
++       val row: Optional[Dsv] = "name,age\nPercy,30".read[Sheet].rows(Prim)
++       row.let(_.as[Measurement])          // Measurement("Percy", 30)
++       row.let(_[Int]("age"))             // 30
++       Dsv("a", "b, c").show             // "a,\"b, c\""
+
+@ 0 1 0 1bb3bdd0918914e5087823c051988d52
++       `Dsv("a", "b")` and `Dsv(cells)` make a row with no column names. A row with column
+
+@ 0 1 0 17a635af6b166ae5117543b5bd66d251
++       unparseable one `Dsv.Error.Reason.Unparseable(cell, "Int")`, each through `raise`, so
+
+@ 0 1 0 1872ca92509531d211b1e5d4958370df
+
+@ 0 1 0 15e110ebd34f929f014bf88d99401893
++       "1,Nick,Bottom,36".read[Sheet].rows(Prim).let(_.as[Person])
+
+@ 0 1 0 000aa57660abbcc30ef7a39a20048446
++       "a,1\nb,2".read[List[Stat] in Dsv]   // List(Stat("a", 1), Stat("b", 2))
+
+@ 0 2 0 12c5372c982a965b0fc3e1817ad80f0b
++         "z,9,note".read[Stat in Dsv]                                 // Stat("z", 9, "note")
++         "x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to(List)   // List(1, 2)
+
+@ 0 1 0 0deca616a9f105d20ed9bf8e6a0e8f16
++         safely("Nym,many".read[Person in Dsv])   // Unset
+
+@ 0 1 0 1ebbf2d116d2f8d31903e7360e28fefd
++         "a;\"b;c\"".read[Sheet].rows(Prim)   // Dsv("a", "b;c")
+
+@ 0 1 0 0ec4837b87acc86700c2d1b88ea599ba
++         summon[Dsv.Redesignation].transform("targetPerson")   // "Target Person"
+
+@ 0 1 0 13e8407d633ef8f1026090b05ae905df
++       Dsv("Nick", "Bottom").as[FullName]   // FullName("Nick", "Bottom")
+
+@ 0 1 0 1325eb697f5e61281ed664e2e9c169dd
++       `row[Int]("age")` is `Unset` if the row has no column names or no such column, and
+
+@ 0 1 0 0df91fec60d1f5f70c49b13e37b33673
++       val row = "greeting,number\nhello,23".read[Sheet].rows(Prim)
+
+@ 0 1 0 0b4f7e87ead7069f16ba6279e3e1aa44
++       FullName("Nick", "Bottom").in[Text over Dsv]   // "Nick,Bottom"
+
+@ 0 4 0 13613b708ebf76570fd211149a525f24
++       val sheet: Sheet = "name,age\nPercy,30\nHal,25".read[Sheet]
++       sheet.columns                          // Array("name", "age")
++       sheet.as[Measurement]                  // List(Measurement("Percy", 30), Measurement("Hal", 25))
++       sheet.rows(Prim).let(_[Text]("name")) // "Percy"
+
+@ 0 1 0 067f10eac0957f7202539d86d6f210b5
++               Sheet(proscenium.Array(Dsv("Nick", "Bottom, weaver"))).show   // "Nick,\"Bottom, weaver\""
+
+@ 0 1 0 0d9f2e51218983610f52ee648ef170cc
++               Sheet(proscenium.Array(Dsv("Nick", "Bottom, weaver"))).show   // "Nick\tBottom, weaver"
+
+@ 0 1 0 001994e606571a430afa039be18ec119
++               Sheet(proscenium.Array(Dsv("Nick", "Bottom, weaver"))).show   // "Nick \"Bottom, weaver\""
+
+@ 0 1 0 10a9b9993da3ef6119e136959c01c3d9
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ "hello" "world" ⟩⟧)`: each cell inspected as
+
+@ 0 1 0 02b8abfa9e57deff155676a6870181e6
++         val damaged = "name,age,height\nPercy,thirty,tall".read[Sheet].rows(Prim)
+
+@ 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
++             { case error: Dsv.Error => accrual + (prior.let(_.column).or("#"), error) } )
+
+@ 0 1 0 0247f4ea798fc2e91d119dddd206085a
++         . items.map(_(0))   // List("age", "height")
+
+@ 0 3 0 1c94f9cb03c82b051aa526a6cf290ee1
++     FullName("Nick", "Bottom").dsv                                     // Dsv("Nick", "Bottom")
++     List(FullName("Nick", "Bottom"), FullName("Francis", "Flute")).dsv.show
++     // "Nick,Bottom\nFrancis,Flute"
+
+@ 0 2 0 16db198d82bb853911503fcbc6b83368
++     "name,age\nalpha,1\nbeta,2".source[Text].rows.map(_[Text]("name").or("?")).to(List)
++     // List("alpha", "beta")
+
+@ 0 1 0 06c8a7c6b17ef6060b319816997e447e
++     "x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to(List)   // List(1, 2)
+
+@ 0 1 0 112deb5090e0cbbf016672c40d132477
++               "last,first\nBottom,Nick".read[Sheet].rows.length   // 2: the header is just another row
+
+@ 0 1 0 171b428a80a049ad0abf184e98a68f0f
++               "last,first\nBottom,Nick".read[Sheet].rows.length   // 1, with columns `last` and `first`
+
+@ 0 1 0 0cbfd9e66366fec91f5a14e20ca42e72
++               summon[Dsv.Redesignation].transform("targetPerson")   // "targetPerson"
+
+@ 0 1 0 1f2ab3609fef787117fdd28e3f4b940f
++               summon[Dsv.Redesignation].transform("targetPerson")   // "Target Person"
+
+@ 0 1 0 08ea52c8ab28d7221247da3d29981442
++               summon[Dsv.Redesignation].transform("targetPerson")   // "target person"
+
+@ 0 1 0 06a8869839236aca104fdf7742a6a841
++       "greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])   // 23
+
+@ 0 1 0 1b2b260396b5378b194f065a2b7011b5
++               safely("Nym,many".read[Person in Dsv])   // Unset: the whole read failed
+
+@ 0 1 0 02e8ec173f7dc04d06962da03a17219d
++               safely("Nym,many".read[Person in Dsv])   // Person("Nym", Unset)
+
+@ 2 1 0 0db35588c2151ea91d53e7698935c8c3
++       val sheet: Sheet = "name,age\nPercy,30\nHal,25".read[Sheet]
+
+@ 0 3 0 18e980cbd33f0b151c15cc6c0d40d435
++       sheet.lens(_(Sec).name = "Poins")                                // Hal becomes Poins
++       sheet.lens(_(Each).name = "X")                                   // every name becomes X
++       sheet.lens(_(Filter[Dsv](_.data.head == "Hal")).name = "X")     // only Hal's

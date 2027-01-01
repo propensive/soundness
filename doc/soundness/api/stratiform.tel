@@ -47,9 +47,9 @@ detail
 
     case class Person(name: Text, age: Int)
 
-    val person: Person = t"name Percy\nage 30\n".read[Tel].as[Person]
-    val same: Person = t"name Percy\nage 30\n".read[Person in Tel]
-    val text: Text = Person(t"Hal", 41).in[Text over Tel]        // t"name Hal\nage 41\n"
+    val person: Person = "name Percy\nage 30\n".read[Tel].as[Person]
+    val same: Person = "name Percy\nage 30\n".read[Person in Tel]
+    val text: Text = Person("Hal", 41).in[Text over Tel]        // "name Hal\nage 41\n"
     ```
 
     A literal document is `tel"…"`, parsed as the code compiles and usable as a pattern; a
@@ -128,8 +128,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
             import soundness.*
             import strategies.throwUnsafely
 
-            val document: Tel = t"name Percy\nage 30\n".read[Tel]
-            document.field(t"name").let(_.primaryAtom)   // t"Percy"
+            val document: Tel = "name Percy\nage 30\n".read[Tel]
+            document.field("name").let(_.primaryAtom)   // "Percy"
       frame
         label Decoded into a case class
         code
@@ -138,8 +138,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
             case class Person(name: Text, age: Int)
 
-            val document: Tel = t"name Percy\nage 30\n".read[Tel]
-            val person: Person = document.as[Person]      // Person(t"Percy", 30)
+            val document: Tel = "name Percy\nage 30\n".read[Tel]
+            val person: Person = document.as[Person]      // Person("Percy", 30)
       frame
         label Or read to the type in one step
         code
@@ -148,7 +148,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
             case class Person(name: Text, age: Int)
 
-            val person: Person = t"name Percy\nage 30\n".read[Person in Tel]
+            val person: Person = "name Percy\nage 30\n".read[Person in Tel]
       frame
         label And verified, so navigation is checked as the code compiles
         code
@@ -157,8 +157,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
             case class Person(name: Text, age: Int)
 
-            val checked = t"name Percy\nage 30\n".read[Tel].verify[Person]
-            checked.name.as[Text]   // t"Percy"
+            val checked = "name Percy\nage 30\n".read[Tel].verify[Person]
+            checked.name.as[Text]   // "Percy"
             checked.email           // does not compile
       ##
       ```
@@ -198,8 +198,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
       case class Person(name: Text, age: Int)
 
-      t"name Percy\nage 30\n".read[Tel].as[Person]            // Person(t"Percy", 30)
-      safely(t"name Percy\nage old\n".read[Tel].as[Person])   // Unset: `old` is not an Int
+      "name Percy\nage 30\n".read[Tel].as[Person]            // Person("Percy", 30)
+      safely("name Percy\nage old\n".read[Tel].as[Person])   // Unset: `old` is not an Int
       ```
   entry #enclosing   the innermost compound at a source line and column, as a path and a region
       `tel.enclosing(line, column)`, with 1-indexed coordinates, is the `Tel.Enclosure` of the
@@ -216,7 +216,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       import strategies.throwUnsafely
       import parsing.trackPositions
 
-      t"person\n  name Percy\n  age 30\n".read[Tel].enclosing(2, 4).let(_.path)   // telp"/person/name"
+      "person\n  name Percy\n  age 30\n".read[Tel].enclosing(2, 4).let(_.path)   // telp"/person/name"
       ```
   entry #schemaBody   the schema body of the document's inline schema, as a schema document, if it has one
       The children of the pragma (TEL §8.4), as the schema document they would be if written
@@ -238,7 +238,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       import strategies.throwUnsafely
       import dynamicAccess.dynamicTel
 
-      t"first-name Percy\n".read[Tel].firstName.primaryAtom   // t"Percy"
+      "first-name Percy\n".read[Tel].firstName.primaryAtom   // "Percy"
       ```
   entry #applyDynamic   indexed access, `tel.items(2)`, into a field's children or a repeated field
       On a plain `Tel`, `tel.items(2)` is the third child compound under the `items` field,
@@ -260,7 +260,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       The compounds of each `Tel.Block` in order, with comments, tabulation headers and blank
       lines dropped from the view.
   entry #field   the first child compound with a keyword, if any, as a `Tel`
-      `tel.field(t"name")` is `Unset` when no child has the keyword. A keyword may repeat;
+      `tel.field("name")` is `Unset` when no child has the keyword. A keyword may repeat;
       `#fields` returns every occurrence.
   entry #fields   every child compound with a keyword, in document order
       A repeatable schema member, or a `List` field, is encoded as sibling compounds sharing a
@@ -270,10 +270,10 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       import soundness.*
       import strategies.throwUnsafely
 
-      t"item 1\nitem 2\nitem 3\n".read[Tel].fields(t"item").map(_.primaryAtom)   // Array(t"1", t"2", t"3")
+      "item 1\nitem 2\nitem 3\n".read[Tel].fields("item").map(_.primaryAtom)   // Array("1", "2", "3")
       ```
   entry #modify   replaces a field's compound in place, or appends it if absent
-      `tel.modify(t"name", Tel.scalar(t"Hal"))` re-keys the value's compound to the field's
+      `tel.modify("name", Tel.scalar("Hal"))` re-keys the value's compound to the field's
       kebab-case keyword and puts it where the existing compound was, keeping the surrounding
       blocks, comments and blank lines; a field with no compound is appended to the last
       block. A document-rooted value becomes a compound carrying the document's children. The
@@ -286,7 +286,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       import strategies.throwUnsafely
       import dynamicAccess.dynamicTel
 
-      t"name Percy\nage 30\n".read[Tel].modify("name", Tel.scalar(t"Hal")).show   // t"name Hal\nage 30\n"
+      "name Percy\nage 30\n".read[Tel].modify("name", Tel.scalar("Hal")).show   // "name Hal\nage 30\n"
       ```
   entry #Self   the typeclass subject: `Tel` itself
   entry #Metadata   the metadata type a loaded document is paired with: `Tel.Metadata`
@@ -366,8 +366,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       case class Person(name: Text, age: Int)
       case class Play(title: Text, hero: Person)
 
-      val doc = Play(t"Othello", Person(t"Othello", 40)).in[Tel]
-      doc.verify[Play].hero.name.as[Text]   // t"Othello"
+      val doc = Play("Othello", Person("Othello", 40)).in[Tel]
+      doc.verify[Play].hero.name.as[Text]   // "Othello"
       doc.verify[Play].hero.rank             // does not compile
       ```
   entry .Nature   how a codec's type may occupy a line's atom positions: `Scalar`, `Flag` or `Struct`
@@ -399,8 +399,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
         case class Person(name: Text, age: Int)
 
-        Person(t"Percy", 30).in[Tel].show    // t"name Percy\nage 30\n"
-        Person(t"Percy", 30).tel             // the same `Tel`
+        Person("Percy", 30).in[Tel].show    // "name Percy\nage 30\n"
+        Person("Percy", 30).tel             // the same `Tel`
         ```
 
         A custom encoder is built with `.apply`, giving its shape and nature; a type with an
@@ -433,8 +433,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
             case class Address(street: Text, city: Text)
             case class Delivery(name: Text, address: Address)
 
-            Delivery(t"Lear", Address(t"1 Heath Rd", t"Town")).in[Tel].show
-            // t"name Lear\naddress\n  street 1 Heath Rd\n  city Town\n"
+            Delivery("Lear", Address("1 Heath Rd", "Town")).in[Tel].show
+            // "name Lear\naddress\n  street 1 Heath Rd\n  city Town\n"
       alternative Canonical
         code
             import soundness.*
@@ -442,8 +442,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
             case class Address(street: Text, city: Text)
             case class Delivery(name: Text, address: Address)
 
-            Tel.canonical(Delivery(t"Lear", Address(t"1 Heath Rd", t"Town"))).show
-            // t"name Lear\naddress    1 Heath Rd  Town\n"
+            Tel.canonical(Delivery("Lear", Address("1 Heath Rd", "Town"))).show
+            // "name Lear\naddress    1 Heath Rd  Town\n"
       ##
       ```
   entry .Decodable   a TEL decoder for a type which also carries the shape of what it reads
@@ -465,8 +465,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
         case class Person(name: Text, age: Int = 18)
 
-        t"name Percy\n".read[Tel].as[Person]       // Person(t"Percy", 18)
-        t"person Percy 30\n".read[Tel].as[Person]  // does not compile
+        "name Percy\n".read[Tel].as[Person]       // Person("Percy", 18)
+        "person Percy 30\n".read[Tel].as[Person]  // does not compile
         ```
     entry .apply   builds a decoder from a shape, an optional nature and optionality, and a `Decodable in Tel`
         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`, the
@@ -523,7 +523,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         case class Person(name: Text, age: Int)
         given Person is Tel.Parsable = Tel.Parsable.derived
 
-        t"name Percy\nage 30\n".read[Person in Tel]   // parsed with no tree built
+        "name Percy\nage 30\n".read[Person in Tel]   // parsed with no tree built
         ```
 
         A field of a derived parser resolves through `Tel.Field`: its own `Parsable` if it has
@@ -621,9 +621,9 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
         case class Person(name: Text, age: Int)
 
-        val schema: Tels = Tels.tels[Person](t"person")
-        val element: Tel.Element = Tel.Type.assign(t"name Percy\nage 30\n".read[Tel], schema)
-        safely(Tel.Type.assign(t"nam Percy\n".read[Tel], schema))   // Unset: E306 and E307
+        val schema: Tels = Tels.tels[Person]("person")
+        val element: Tel.Element = Tel.Type.assign("name Percy\nage 30\n".read[Tel], schema)
+        safely(Tel.Type.assign("nam Percy\n".read[Tel], schema))   // Unset: E306 and E307
         ```
     entry .assign   assigns types to a document under a schema, optionally with validators and codecs
         Three overloads. `assign(tel, schema)` runs no §21 checks, so a schema's own
@@ -659,11 +659,11 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
           val custom: Tel.Validator.Registry = new Tel.Validator.Registry:
             def apply(request: Tel.Validator.Request): Tel.Validator.Response = request match
-              case Tel.Validator.Request.Scalar(t"even", value) =>
+              case Tel.Validator.Request.Scalar("even", value) =>
                 if value.s.toIntOption.exists(_ % 2 == 0) then Tel.Validator.Response.Valid
-                else Tel.Validator.Response.Invalid(Tel.Validator.Diagnostic.Scalar(t"not even"))
+                else Tel.Validator.Response.Invalid(Tel.Validator.Diagnostic.Scalar("not even"))
               case _ =>
-                Tel.Validator.Response.Invalid(Tel.Validator.Diagnostic.Scalar(t"unknown validator"))
+                Tel.Validator.Response.Invalid(Tel.Validator.Diagnostic.Scalar("unknown validator"))
 
           val registry = Tel.Validator.Registry.withFallback(custom)
           ```
@@ -691,12 +691,12 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
 
         val short: Tel.Codec = new Tel.Codec:
           def encode(text: Text): Tel.Codec.Encoded =
-            if text.length > 8 then Tel.Codec.Encoded.Invalid(t"longer than eight characters")
+            if text.length > 8 then Tel.Codec.Encoded.Invalid("longer than eight characters")
             else Tel.Codec.base256.encode(text)
 
           def decode(bytes: Data): Tel.Codec.Decoded = Tel.Codec.base256.decode(bytes)
 
-        val bindings: Tel.Codec.Bindings = name => if name == t"short-word" then short else Unset
+        val bindings: Tel.Codec.Bindings = name => if name == "short-word" then short else Unset
         val all = bindings.orElse(Tel.Codec.Bindings.builtins)
         ```
     entry .Encoded   the result of encoding a text: `Bytes(data)`, or `Invalid(message)` for a rejected text
@@ -752,8 +752,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         ##
         val acceptance = Tel.Acceptance
           ( Tel.Acceptance.Alternative
-              ( Tel.Acceptance.Signature(contact.signature(List(t"with-address"))),
-                components = List(Tel.Acceptance.Component(contact.prefix(t"with-phone"))) ),
+              ( Tel.Acceptance.Signature(contact.signature(List("with-address"))),
+                components = List(Tel.Acceptance.Component(contact.prefix("with-phone"))) ),
             Tel.Acceptance.Alternative(Tel.Acceptance.Signature(contact.signature(List())), selfContained = true) )
 
         acceptance.encode                     // the TEL text
@@ -935,8 +935,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       entry #text   the scalar's text
   entry .Pointer   a logical address in a document: a sequence of keyword steps, each optionally indexed
     detail
-        `Tel.Pointer.of(t"person", t"name")` names the `name` child of the first `person`
-        compound; a step with an index, `pointer / (t"item", 2)`, selects among siblings
+        `Tel.Pointer.of("person", "name")` names the `name` child of the first `person`
+        compound; a step with an index, `pointer / ("item", 2)`, selects among siblings
         sharing a keyword, and `Unset` means the first. The pointer is what `Mutation.Op`s,
         `Revision.at` and `Tel.Handle`'s operations are addressed by; `Pointer.Empty` is the
         document root. A `Telp`, by contrast, is the textual path language, used by foci and
@@ -949,30 +949,30 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
               import soundness.*
               import strategies.throwUnsafely
 
-              val document = t"# the cast\nname Percy  # lead\nage 30\n".read[Tel]
-              document.field(t"name").let(_.primaryAtom)   // t"Percy"
+              val document = "# the cast\nname Percy  # lead\nage 30\n".read[Tel]
+              document.field("name").let(_.primaryAtom)   // "Percy"
         frame
           label Address the field with a pointer and rewrite its atom
           code
               import soundness.*
               import strategies.throwUnsafely
 
-              val document = t"# the cast\nname Percy  # lead\nage 30\n".read[Tel]
-              val pointer = Tel.Pointer.of(t"name")
-              val edited = Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, t"Hal"))
-              edited.show   // t"# the cast\nname Hal  # lead\nage 30\n": comment and remark intact
+              val document = "# the cast\nname Percy  # lead\nage 30\n".read[Tel]
+              val pointer = Tel.Pointer.of("name")
+              val edited = Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, "Hal"))
+              edited.show   // "# the cast\nname Hal  # lead\nage 30\n": comment and remark intact
         frame
           label Insert a sibling after it
           code
               import soundness.*
               import strategies.throwUnsafely
 
-              val document = t"# the cast\nname Percy  # lead\nage 30\n".read[Tel]
-              val pointer = Tel.Pointer.of(t"name")
-              val edited = Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, t"Hal"))
-              val email = Tel.Compound(t"email", Array(Tel.Atom.Inline(t"hal@example.com", 1)), Unset, Array.empty)
+              val document = "# the cast\nname Percy  # lead\nage 30\n".read[Tel]
+              val pointer = Tel.Pointer.of("name")
+              val edited = Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, "Hal"))
+              val email = Tel.Compound("email", Array(Tel.Atom.Inline("hal@example.com", 1)), Unset, Array.empty)
               Tel.Mutation(edited, Tel.Mutation.Op.InsertAfter(pointer, email)).show
-              // t"# the cast\nname Hal  # lead\nemail hal@example.com\nage 30\n"
+              // "# the cast\nname Hal  # lead\nemail hal@example.com\nage 30\n"
         ##
         ```
     entry .Step   one step: a keyword, and an optional occurrence index among siblings sharing it
@@ -1077,7 +1077,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
     entry #headings   the heading text after each marker
   entry .Compound   one keyword line: the keyword, its atoms, an optional remark and its child blocks
     detail
-        The unit of a TEL document. `Tel.Compound(t"name", Array(Tel.Atom.Inline(t"Percy",
+        The unit of a TEL document. `Tel.Compound("name", Array(Tel.Atom.Inline("Percy",
         1)), Unset, Array.empty)` is the line `name Percy`; a remark is the `# …` after two
         spaces at the end of the line; children are the indented blocks beneath. A compound
         is wrapped as a `Tel` with `Tel.make`, and `Tel.compound` builds one from a keyword,
@@ -1133,7 +1133,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       import strategies.throwUnsafely
       import parsing.trackPositions
 
-      val tel = t"person\n  name Percy\n".read[Tel]
+      val tel = "person\n  name Percy\n".read[Tel]
       tel.locate(telp"/person/name")      // line 2, column 8, length 5
       tel.locateKey(telp"/person/name")   // line 2, column 3, length 4
       ```
@@ -1155,7 +1155,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       import soundness.*
       import strategies.throwUnsafely
 
-      t"name Percy\nage 30\n".read[Tel]
+      "name Percy\nage 30\n".read[Tel]
       ```
   entry .aggregableParsed   `source.read[T in Tel]` for a type with a `Tel.Parsable`: direct parsing, no tree
       In implicit scope, and chosen over `Tel.aggregableIn` whenever the type has a
@@ -1167,9 +1167,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       present: the bytes are parsed in place rather than wrapped in a one-element stream.
   entry .textParsable   direct parsing of a `Text` scalar: the entry's atom
       A missing atom raises `Absent` (401); the field's value is the atom text.
-  entry .stringParsable   direct parsing of a `String` scalar
   entry .intParsable   direct parsing of an `Int`, read from the atom's bytes without building its text
-      A missing atom raises `Absent` and an unparseable one `NotScalar(text, t"Int")` (402),
+      A missing atom raises `Absent` and an unparseable one `NotScalar(text, "Int")` (402),
       so the direct and tree paths report the same errors.
   entry .longParsable   direct parsing of a `Long`, read from the atom's bytes
   entry .doubleParsable   direct parsing of a `Double`, through the atom's text
@@ -1197,8 +1196,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       import soundness.*
       import strategies.throwUnsafely
 
-      val loaded = t"tel 1.0 example.com/contact\n\nname Percy\n".load[Tel]
-      loaded.metadata.pragma.let(_.reference).let(_.text)   // t"example.com/contact"
+      val loaded = "tel 1.0 example.com/contact\n\nname Percy\n".load[Tel]
+      loaded.metadata.pragma.let(_.reference).let(_.text)   // "example.com/contact"
       ```
   entry .loadableData   `bytes.load[Tel]`: as `.loadable`, from UTF-8 bytes with no transcoding
   entry .documentShowable   renders a `Tel.Document` back to text, reversing the parser
@@ -1211,7 +1210,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       A `Tel` from a parse is document-rooted and renders presentation-preservingly; one from
       `in[Tel]` is compound-rooted, so its children are wrapped in a document, otherwise an
       encoded value would render as empty text. An empty inline atom serializes as no atom at
-      all: `Tel.scalar(t"")` under a keyword renders as the bare keyword.
+      all: `Tel.scalar("")` under a keyword renders as the bare keyword.
   entry .streamable   a `Tel` as a stream of text blocks, rendered on a fiber: `tel.stream[Text]`
       Built on `.emit`, so it needs a `Monitor` and a `Probate` in scope.
   entry .emit   serializes a document in blocks: pulled through an iterator from a fiber, or pushed to a function
@@ -1271,7 +1270,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         ```scala
         import soundness.*
 
-        safely(t"name Percy\n  age 30\n".read[Tel])   // Unset: E111, over-indentation
+        safely("name Percy\n  age 30\n".read[Tel])   // Unset: E111, over-indentation
         ```
     entry .Position   a 1-indexed source position: line, column, and optionally an offset and a token length
       detail
@@ -1421,16 +1420,16 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         import soundness.*
         import strategies.throwUnsafely
 
-        t"name Percy\n".open[Tel]() { handle ?=> handle.current.show }   // t"name Percy\n"
+        "name Percy\n".open[Tel]() { handle ?=> handle.current.show }   // "name Percy\n"
         ```
 
         ```scala fuel
         typecheck
         ##
         file.open[Tel](Read & Write): handle ?=>
-          handle.update(Tel.Pointer.of(t"name"), t"Hal")
-          handle.insertAfter(Tel.Pointer.of(t"name"), email)
-          handle.attachRemark(Tel.Pointer.of(t"age"), t"checked")
+          handle.update(Tel.Pointer.of("name"), "Hal")
+          handle.insertAfter(Tel.Pointer.of("name"), email)
+          handle.attachRemark(Tel.Pointer.of("age"), "checked")
         ```
     entry .current   the current document, as an immutable `Tel` snapshot (needs the `Read` grant)
         Named `current` because `tel` is the generic encoding extension and `snapshot` is
@@ -1552,38 +1551,38 @@ entry .TelRevision   the trait holding `Tel.Revision`, the log of edits
               import soundness.*
               import strategies.throwUnsafely
 
-              val document: Tel = t"# contacts\nname Percy\n".read[Tel]
-              document.show   // t"# contacts\nname Percy\n"
+              val document: Tel = "# contacts\nname Percy\n".read[Tel]
+              document.show   // "# contacts\nname Percy\n"
         frame
           label Update one atom, leaving the comment in place
           code
               import soundness.*
               import strategies.throwUnsafely
 
-              val document: Tel = t"# contacts\nname Percy\n".read[Tel]
-              val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of(t"name")).update(t"Hal")
-              document.edited(renamed).show   // t"# contacts\nname Hal\n"
+              val document: Tel = "# contacts\nname Percy\n".read[Tel]
+              val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of("name")).update("Hal")
+              document.edited(renamed).show   // "# contacts\nname Hal\n"
         frame
           label Then insert a member at the root
           code
               import soundness.*
               import strategies.throwUnsafely
 
-              val document: Tel = t"# contacts\nname Percy\n".read[Tel]
-              val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of(t"name")).update(t"Hal")
-              val emailed: Tel.Revision = Tel.Revision.at(Tel.Pointer.Empty).insert(Tel.Revision.compound(t"email", t"hal@example.com"))
-              document.edited(renamed ++ emailed).show   // t"# contacts\nname Hal\nemail hal@example.com\n"
+              val document: Tel = "# contacts\nname Percy\n".read[Tel]
+              val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of("name")).update("Hal")
+              val emailed: Tel.Revision = Tel.Revision.at(Tel.Pointer.Empty).insert(Tel.Revision.compound("email", "hal@example.com"))
+              document.edited(renamed ++ emailed).show   // "# contacts\nname Hal\nemail hal@example.com\n"
         frame
           label And attach a remark to the renamed line
           code
               import soundness.*
               import strategies.throwUnsafely
 
-              val document: Tel = t"# contacts\nname Percy\n".read[Tel]
-              val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of(t"name")).update(t"Hal")
-              val emailed: Tel.Revision = Tel.Revision.at(Tel.Pointer.Empty).insert(Tel.Revision.compound(t"email", t"hal@example.com"))
-              val noted: Tel.Revision = Tel.Revision.at(Tel.Pointer.of(t"name")).attachRemark(t"renamed")
-              document.edited(renamed ++ emailed ++ noted).show   // t"# contacts\nname Hal  # renamed\nemail hal@example.com\n"
+              val document: Tel = "# contacts\nname Percy\n".read[Tel]
+              val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of("name")).update("Hal")
+              val emailed: Tel.Revision = Tel.Revision.at(Tel.Pointer.Empty).insert(Tel.Revision.compound("email", "hal@example.com"))
+              val noted: Tel.Revision = Tel.Revision.at(Tel.Pointer.of("name")).attachRemark("renamed")
+              document.edited(renamed ++ emailed ++ noted).show   // "# contacts\nname Hal  # renamed\nemail hal@example.com\n"
         ##
         ```
 
@@ -1595,7 +1594,7 @@ entry .TelRevision   the trait holding `Tel.Revision`, the log of edits
     entry .noop   the empty revision: applying it returns the document unchanged
     entry .at   begins an edit at a pointer: `Revision.at(pointer)` is a `Cursor`
     entry .compound   a fresh compound from a keyword and inline atom texts
-        `Revision.compound(t"email", t"hal@example.com")` builds the payload of an insertion or
+        `Revision.compound("email", "hal@example.com")` builds the payload of an insertion or
         replacement with every atom inline, each single-space-preceded, and no remark or
         children. For atoms chosen by the safety rules of §22.3 — a multi-line value becoming a
         source or literal atom — use `.construct`.
@@ -1668,9 +1667,9 @@ entry .TelMutation   the trait holding `Tel.Mutation`, the edit operations of §
         import soundness.*
         import strategies.throwUnsafely
 
-        val document: Tel = t"name Percy\nage 30\n".read[Tel]
-        val pointer: Tel.Pointer = Tel.Pointer.of(t"name")
-        Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, t"Hal")).show   // t"name Hal\nage 30\n"
+        val document: Tel = "name Percy\nage 30\n".read[Tel]
+        val pointer: Tel.Pointer = Tel.Pointer.of("name")
+        Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, "Hal")).show   // "name Hal\nage 30\n"
         ```
 
         A pointer step is a keyword plus an occurrence index, resolved against the document an
@@ -1738,10 +1737,10 @@ entry .TelMutation   the trait holding `Tel.Mutation`, the edit operations of §
         ```scala
         import soundness.*
 
-        Tel.Mutation.construct(t"name", t"Nick Bottom").atoms.length            // 1, an inline atom
-        Tel.Mutation.construct(t"note", t"first line\nsecond line")            // a source atom
-        Tel.Mutation.construct(t"note", t"first\n\nsecond\n")                  // a literal atom
-        Tel.Mutation.construct(t"flag", t"").atoms.length                      // 0
+        Tel.Mutation.construct("name", "Nick Bottom").atoms.length            // 1, an inline atom
+        Tel.Mutation.construct("note", "first line\nsecond line")            // a source atom
+        Tel.Mutation.construct("note", "first\n\nsecond\n")                  // a literal atom
+        Tel.Mutation.construct("flag", "").atoms.length                      // 0
         ```
     entry .Error   raised when a pointer does not resolve or an operation's invariant fails
       detail
@@ -1774,7 +1773,7 @@ entry .optionalityOptions   how an `Optional` field treats absence and faults, e
 
       locally:
         import optionalityOptions.lenientTelFaults
-        t"active false\nverbose maybe\n".read[Tel].as[Flags]   // Flags(false, Unset)
+        "active false\nverbose maybe\n".read[Tel].as[Flags]   // Flags(false, Unset)
       ```
   entry .strictTelAbsence   a missing or empty `Optional` field is `Tel.Error(Absent)`, and required in the derived schema
   entry .lenientTelAbsence   a missing or empty `Optional` field is `Unset` (the default)
@@ -1793,12 +1792,12 @@ entry .tel   `value.tel`, a value's `Tel`; and the `tel"…"` interpolator and e
 
     case class Person(name: Text, age: Int)
 
-    Person(t"Percy", 30).tel.show   // t"name Percy\nage 30\n"
+    Person("Percy", 30).tel.show   // "name Percy\nage 30\n"
 
-    val name = t"Percy"
+    val name = "Percy"
     tel"name $name" match
       case tel"name $who" => who.primaryAtom
-      case _              => t"anonymous"
+      case _              => "anonymous"
     ```
 
 entry .telp   the `telp"…"` literal: a `Telp` path checked as the code compiles
@@ -1827,10 +1826,10 @@ entry .bintel   a document, element or value as BinTEL body bytes, guided by a s
 
     case class Person(name: Text, age: Int)
 
-    val schema: Tels = Tels.tels[Person](t"person")
-    val document: Tel = t"name Percy\nage 30\n".read[Tel]
+    val schema: Tels = Tels.tels[Person]("person")
+    val document: Tel = "name Percy\nage 30\n".read[Tel]
     val body: Data = document.bintel(schema)
-    Person(t"Percy", 30).bintel == body   // true
+    Person("Percy", 30).bintel == body   // true
     ```
 
 entry .ratel   a document, element or value as a RaTEL image, under a schema which the image carries; or the reader an `open[Ratel]` block has open
@@ -1855,10 +1854,10 @@ entry .valueHash   the BLAKE3 digest of a document's, element's or acceptance's 
     import strategies.throwUnsafely
 
     case class Person(name: Text, age: Int)
-    val schema: Tels = Tels.tels[Person](t"person")
+    val schema: Tels = Tels.tels[Person]("person")
 
-    t"name Percy\nage 30\n".read[Tel].valueHash(schema)
-      == t"# a person\nage 30\n\nname Percy\n".read[Tel].valueHash(schema)   // true
+    "name Percy\nage 30\n".read[Tel].valueHash(schema)
+      == "# a person\nage 30\n\nname Percy\n".read[Tel].valueHash(schema)   // true
     ```
 
 entry .bintelDocument   a document as a complete, self-framing BinTEL byte sequence under a schema signature
@@ -1882,7 +1881,7 @@ entry .fulfil   a writer's answer to an acceptance from a value: the first alter
     ##
     val accepting = Tel.Acceptance[(Contact, ContactV1)]()
 
-    Contact(t"Nym", t"nym@example.com", Unset).fulfil(accepting.acceptance).let: served =>
+    Contact("Nym", "nym@example.com", Unset).fulfil(accepting.acceptance).let: served =>
       send(served.document)
     ```
 
@@ -1915,7 +1914,7 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
   entry #telViewOpenable   the read-only `Openable` for any source parseable as `Tel`
       Any source which is `Readable to Tel` may be opened; a `Write` mode is refused at open
       time with `Tel.Mutation.Error(WriteUnsupported)`, so a `Tactic[Tel.Mutation.Error]` is needed.
-      `t"name Percy\n".open[Tel]() { handle ?=> handle.current }` reads a text this way.
+      `"name Percy\n".open[Tel]() { handle ?=> handle.current }` reads a text this way.
   entry #interpolator   the `tel"…"` interpolator: a document parsed as the code compiles, with typed substitutions
       Each `$value` is encoded through its own `Tel.Encodable`, so `tel"name $name"` with a
       `Text` is the compound `name Percy`. A malformed literal is a compile error positioned
@@ -1925,9 +1924,9 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
       ```scala
       import soundness.*
 
-      val name = t"Percy"
+      val name = "Percy"
       val contact: Tel = tel"name $name"
-      contact.field(t"name").let(_.primaryAtom)   // t"Percy"
+      contact.field("name").let(_.primaryAtom)   // "Percy"
       ```
   entry #extrapolator   the `tel"…"` extractor: a pattern parsed as the code compiles, binding atom captures
       `case tel"name $name" =>` binds `name` to a `Tel` holding the captured atom, so
@@ -1939,7 +1938,7 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
 
       tel"contact Percy percy@example.com" match
         case tel"contact $name $email" => (name.primaryAtom, email.primaryAtom)
-        case _                         => (t"", t"")
+        case _                         => ("", "")
       ```
   entry #decodable   the blanket `Tel.Decodable`: a text codec's scalar, or a derived product or sum
       In implicit scope for every type. A type with a `Decodable in Text` decodes its primary
@@ -2003,7 +2002,6 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
   entry #textDecodable   `Text` from a compound's primary atom; a bare keyword with no atom is the empty text
       A present compound with a keyword and no atom is the empty string, TEL's spelling of
       it; the keywordless empty node still raises `Absent`.
-  entry #stringDecodable   `String` from a compound's primary atom
   entry #intDecodable   `Int` from a compound's primary atom; `NotScalar` for text which is not one
   entry #longDecodable   `Long` from a compound's primary atom
   entry #doubleDecodable   `Double` from a compound's primary atom
@@ -2020,10 +2018,9 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
       import soundness.*
       import strategies.throwUnsafely
 
-      val schema: Tels = t"name greeting\n\ndocument\n  field name Identifier\n".read[Tel].as[Tels]
+      val schema: Tels = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel].as[Tels]
       ```
   entry #textEncodable   `Text` as a one-atom scalar
-  entry #stringEncodable   `String` as a one-atom scalar
   entry #intEncodable   `Int` as a one-atom scalar
   entry #longEncodable   `Long` as a one-atom scalar
   entry #doubleEncodable   `Double` as a one-atom scalar
@@ -2044,12 +2041,12 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
 
       case class Flags(active: Boolean, verbose: Optional[Boolean])
 
-      t"active false\n".read[Tel].as[Flags]                  // Flags(false, Unset)
-      safely(t"active false\nverbose maybe\n".read[Tel].as[Flags])   // Unset: `maybe` is a fault
+      "active false\n".read[Tel].as[Flags]                  // Flags(false, Unset)
+      safely("active false\nverbose maybe\n".read[Tel].as[Flags])   // Unset: `maybe` is a fault
 
       locally:
         import optionalityOptions.lenientTelFaults
-        t"active false\nverbose maybe\n".read[Tel].as[Flags]   // Flags(false, Unset)
+        "active false\nverbose maybe\n".read[Tel].as[Flags]   // Flags(false, Unset)
       ```
   entry #listEncodable   a `List` as repeated compounds, one per element, re-keyed to the field's keyword
       A collection encodes to a document of its elements' compounds, which the product
@@ -2069,12 +2066,12 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
       A missing `key` or `value` child reads through the codec's `absent()`, so a
       flag-natured value reports its absent form rather than misreading emptiness.
   entry #scalar   a `Tel` holding one atom: the form a scalar encodes to
-      `Tel.scalar(t"Hal")` is a keywordless compound with one atom, in whichever form reads
+      `Tel.scalar("Hal")` is a keywordless compound with one atom, in whichever form reads
       back as written (inline, source or literal). An empty text stays an empty inline atom,
       which serializes as no atom but is distinguishable, at the value level, from absence.
       What `modify` and the `telLens` setter take.
   entry #compound   a `Tel` holding a compound built from a keyword, atoms and child compounds
-      `Tel.compound(t"address", Array.empty, Array(street, city))` puts the children in one
+      `Tel.compound("address", Array.empty, Array(street, city))` puts the children in one
       block; no children means no blocks.
   entry #empty   the empty `Tel`: a keywordless compound with no atoms and no children
       What `field` navigation yields for a missing field and what a decoder's `absent()`
@@ -2117,10 +2114,10 @@ entry .Tel4   the trait holding `Tel.Provider`, the type provider over a TEL sch
         ```scala fuel
         typecheck
         ##
-        object ContactRecords extends Tel.Provider(Tels.tels[Person](t"person"))
+        object ContactRecords extends Tel.Provider(Tels.tels[Person]("person"))
 
-        val record = ContactRecords.record(t"name Percy\nage 30\n".read[Tel])
-        record.name   // t"Percy"
+        val record = ContactRecords.record("name Percy\nage 30\n".read[Tel])
+        record.name   // "Percy"
         record.age    // 30
         ```
 
@@ -2184,13 +2181,13 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
 
       case class Person(name: Text, age: Int)
 
-      val derived: Tels = Tels.tels[Person](t"person")
+      val derived: Tels = Tels.tels[Person]("person")
 
       val source: Text =
-        t"name contact\n\ndocument\n  field name Identifier key\n  field email String optional repeatable\n"
+        "name contact\n\ndocument\n  field name Identifier key\n  field email String optional repeatable\n"
 
       val written: Tels = Tels.Validation.validate(source.read[Tel].as[Tels])
-      val element: Tel.Element = Tel.Type.assign(t"name percy\nemail percy@example.com\n".read[Tel], written)
+      val element: Tel.Element = Tel.Type.assign("name percy\nemail percy@example.com\n".read[Tel], written)
       ```
 
       The companion holds the schema machinery as nested objects, each a page of its own:
@@ -2270,10 +2267,10 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         import soundness.*
 
         val name: Tels.Field =
-          Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit, t"name", Tels.Reference(t"Identifier"), Unset, key = true)
+          Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit, "name", Tels.Reference("Identifier"), Unset, key = true)
 
         val email: Tels.Field =
-          Tels.Field(Tels.Polarity.Loose, Tels.Polarity.Loose, t"email", Tels.Reference(t"String"), Unset)
+          Tels.Field(Tels.Polarity.Loose, Tels.Polarity.Loose, "email", Tels.Reference("String"), Unset)
         ```
     entry #required   `Loose` for `optional`, `Tight` for `required`, `Implicit` for neither
     entry #repeatable   `Loose` for `repeatable`, `Tight` for `irrepeatable`, `Implicit` for neither
@@ -2431,7 +2428,7 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         import soundness.*
         import strategies.throwUnsafely
 
-        val schemaDocument: Tel = t"name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+        val schemaDocument: Tel = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
         Tel.Type.assign(schemaDocument, Tels.Axiom.tels)
         Tels.Reconstructor.equivalent(schemaDocument.as[Tels], Tels.Axiom.tels)   // false
         ```
@@ -2458,10 +2455,10 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         import strategies.throwUnsafely
 
         case class Person(name: Text, age: Int)
-        given Tels = Tels.tels[Person](t"person")
+        given Tels = Tels.tels[Person]("person")
 
         import Tels.Decoder.asValidated
-        t"name Percy\nage 30\n".read[Tel].asValidated[Person]   // Person(t"Percy", 30)
+        "name Percy\nage 30\n".read[Tel].asValidated[Person]   // Person("Percy", 30)
         ```
 
         Under the default fail-fast tactic the first E2xx/E3xx violation aborts with a
@@ -2557,11 +2554,11 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         import strategies.throwUnsafely
 
         val source: Text =
-          t"name contact\n\ndocument\n  field name Identifier\n\nlayer with-email\n  overlay\n    field email String optional\n"
+          "name contact\n\ndocument\n  field name Identifier\n\nlayer with-email\n  overlay\n    field email String optional\n"
 
         val schema: Tels = source.read[Tel].as[Tels]
         val everything: Tels = Tels.Layers.compose(schema)
-        val selected: Tels = Tels.Layers.compose(schema, List(t"with-email"))
+        val selected: Tels = Tels.Layers.compose(schema, List("with-email"))
         everything.document.members.length   // 2
         ```
 
@@ -2599,7 +2596,7 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         import soundness.*
         import strategies.throwUnsafely
 
-        val source: Text = t"name greeting\n\ndocument\n  field name Identifier\n"
+        val source: Text = "name greeting\n\ndocument\n  field name Identifier\n"
         val schema: Tels = Tels.Validation.validate(source.read[Tel].as[Tels])
         ```
     entry .validate   checks the base, composes the layers, checks the result, and returns the composed schema
@@ -2645,7 +2642,7 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         import strategies.throwUnsafely
 
         case class Person(name: Text, age: Int)
-        val element: Tel.Element.Node = Tels.Renderer.element(Tels.tels[Person](t"person"))
+        val element: Tel.Element.Node = Tels.Renderer.element(Tels.tels[Person]("person"))
         ```
     entry .element   the schema document's root element: name, sigil, definitions, body and layers
         Under `axiom` (`Tels.Axiom.tels` unless another is given). Raises `Renderer.Error`
@@ -2720,11 +2717,11 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         import strategies.throwUnsafely
 
         val source: Text =
-          t"name contact\n\ndocument\n  field name Identifier\n\nlayer with-email\n  overlay\n    field email String optional\n"
+          "name contact\n\ndocument\n  field name Identifier\n\nlayer with-email\n  overlay\n    field email String optional\n"
 
         val schema: Tels = source.read[Tel].as[Tels]
         val plain: Tels = Tels.Layers.compose(schema, List())
-        val extended: Tels = Tels.Layers.compose(schema, List(t"with-email"))
+        val extended: Tels = Tels.Layers.compose(schema, List("with-email"))
 
         Tels.Subtyping.subtype(extended, plain)   // true: the extension can be read as the base
         Tels.Subtyping.check(plain, extended)     // Unset: optional members need not be present
@@ -2769,7 +2766,7 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         product, since a schema names definitions and never nests structs). `Tels.tels` collects
         these from the root type's instance; the givens in the `Tels` companion (`Tels.text`,
         `Tels.optional`, `Tels.list`, `Tels.schematic`, …) supply the instances, and a type
-        may hand-write one, `() => Tels.Scalar(Array(t"identifier"))`, to constrain how it
+        may hand-write one, `() => Tels.Scalar(Array("identifier"))`, to constrain how it
         derives.
 
         Definitions are named by the companion's `.Naming`, keyed on a type's `.Identity`
@@ -2864,7 +2861,6 @@ entry .Tels2   the trait which holds the schema-derivation givens and `tels`
       AST and the staged BinTEL paths agree on its wire form by construction. In implicit
       scope through the `Tels` companion.
   entry #text   `Text` derives as an unconstrained scalar
-  entry #string   `String` derives as an unconstrained scalar
   entry #int   `Int` derives as an unconstrained scalar
   entry #long   `Long` derives as an unconstrained scalar
   entry #double   `Double` derives as an unconstrained scalar
@@ -2908,8 +2904,8 @@ entry .Tels2   the trait which holds the schema-derivation givens and `tels`
       case class Address(street: Text, city: Text)
       case class Person(name: Text, age: Int, address: Optional[Address], tags: List[Text])
 
-      val schema: Tels = Tels.tels[Person](t"person")
-      schema.records.map(_.name).to[List]   // List(t"Address")
+      val schema: Tels = Tels.tels[Person]("person")
+      schema.records.map(_.name).to[List]   // List("Address")
       ```
 
       A product with a field of a sum type derives, but a value of it cannot yet be written
@@ -2954,9 +2950,9 @@ entry .Telp   a TEL path: a delimiter-first sequence of keywords and selectors o
       import strategies.throwUnsafely
 
       val path: Telp = telp"/contact/nym/email/1"
-      path == Telp.parse(t".contact.nym.email.1")   // true
-      path.components                               // List(t"contact", t"nym", t"email", t"1")
-      path.encode                                   // t"/contact/nym/email/1"
+      path == Telp.parse(".contact.nym.email.1")   // true
+      path.components                               // List("contact", "nym", "email", "1")
+      path.encode                                   // "/contact/nym/email/1"
       ```
 
       A `telp"…"` literal is parsed as the code compiles, so `telp"contact/nym"` — no leading
@@ -2975,12 +2971,12 @@ entry .Telp   a TEL path: a delimiter-first sequence of keywords and selectors o
       import strategies.throwUnsafely
 
       val source: Text =
-        t"name book\n\nrecord Contact\n  field name Identifier key\n  field email String optional repeatable\n\ndocument\n  field owner Contact\n  field contact Contact optional repeatable\n"
+        "name book\n\nrecord Contact\n  field name Identifier key\n  field email String optional repeatable\n\ndocument\n  field owner Contact\n  field contact Contact optional repeatable\n"
 
       given schema: Tels = Tels.Validation.validate(source.read[Tel].as[Tels])
 
       val root: Tel.Element =
-        Tel.Type.assign(t"owner hal\ncontact nym\n  email nym@example.com\n  email nym@example.org\ncontact pistol\n".read[Tel], schema)
+        Tel.Type.assign("owner hal\ncontact nym\n  email nym@example.com\n  email nym@example.org\ncontact pistol\n".read[Tel], schema)
       ```
 
       ```scala fuel
@@ -3051,7 +3047,7 @@ entry .Telp   a TEL path: a delimiter-first sequence of keywords and selectors o
   entry .encodable   renders a path under the first delimiter no component contains
       `/` is preferred, then `.`, then the rest of `.delimiters` in order; a path whose
       components exhaust all twenty-two is unaddressable, and rendering falls back to `/`
-      rather than failing. `Telp(List(t"contact", t"a.b/c")).encode` is `!contact!a.b/c`.
+      rather than failing. `Telp(List("contact", "a.b/c")).encode` is `!contact!a.b/c`.
   entry #components   the path's components, root first; the path's whole identity
   entry #prepend   a path with a component pushed onto the root end
       Decoding builds a focus from the inside out — an outer `focus` block runs after the
@@ -3131,7 +3127,7 @@ entry .conversions   a given to import by name: any TEL-encodable value where a 
       import soundness.*
       import conversions.encodableToTel
 
-      val value: Tel = t"Percy"
+      val value: Tel = "Percy"
       ```
   entry .encodableToTel   `Conversion[T, Tel]` for any `T: Encodable in Tel`
 
@@ -3149,8 +3145,8 @@ entry .dynamicAccess   a given to import by name: unchecked `tel.field` access t
       import strategies.throwUnsafely
       import dynamicAccess.dynamicTel
 
-      val document: Tel = t"name Percy\nage 30\n".read[Tel]
-      document.name.as[Text]   // t"Percy"
+      val document: Tel = "name Percy\nage 30\n".read[Tel]
+      document.name.as[Text]   // "Percy"
       ```
   entry .dynamicTel   `Tel is Dynamical`: the permission for `tel.field` syntax
 
@@ -3175,8 +3171,8 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
 
       case class Person(name: Text, age: Int)
 
-      val bytes: Data = Person(t"Percy", 30).bintel
-      Bintel.read[Person](bytes)   // Person(t"Percy", 30)
+      val bytes: Data = Person("Percy", 30).bintel
+      Bintel.read[Person](bytes)   // Person("Percy", 30)
       ```
 
       A *body* is what `encode` emits: the document root alone, with no magic number and no
@@ -3194,9 +3190,9 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
             import soundness.*
             import strategies.throwUnsafely
 
-            val schemaDoc = t"name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+            val schemaDoc = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
             val schema = schemaDoc.as[Tels]
-            val greeting = t"name Percy\n".read[Tel]
+            val greeting = "name Percy\n".read[Tel]
             val body: Data = greeting.bintel(schema)
             Bintel.decode(body, schema)   // the Tel.Element root
       frame
@@ -3205,9 +3201,9 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
             import soundness.*
             import strategies.throwUnsafely
 
-            val schemaDoc = t"name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+            val schemaDoc = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
             val schema = schemaDoc.as[Tels]
-            val greeting = t"name Percy\n".read[Tel]
+            val greeting = "name Percy\n".read[Tel]
             val body: Data = greeting.bintel(schema)
             val signature: Data = SchemaSignature.fromDocument(schemaDoc, Tels.Axiom.tels)
             val document: Data = Bintel.frame(body, signature)
@@ -3219,9 +3215,9 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
             import soundness.*
             import strategies.throwUnsafely
 
-            val schemaDoc = t"name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+            val schemaDoc = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
             val schema = schemaDoc.as[Tels]
-            val greeting = t"name Percy\n".read[Tel]
+            val greeting = "name Percy\n".read[Tel]
             val body: Data = greeting.bintel(schema)
             val signature: Data = SchemaSignature.fromDocument(schemaDoc, Tels.Axiom.tels)
             val document: Data = Bintel.frame(body, signature)
@@ -3313,8 +3309,8 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
 
       case class Person(name: Text, age: Int)
 
-      val schema = Tels.tels[Person](t"person")
-      val element: Tel.Element = Bintel.decode(Person(t"Percy", 30).bintel, schema)
+      val schema = Tels.tels[Person]("person")
+      val element: Tel.Element = Bintel.decode(Person("Percy", 30).bintel, schema)
       ```
 
       The failures are `Bintel.Error`s: `VarintError` (B02) for a truncated, overwide or
@@ -3331,7 +3327,7 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
       does not reproduce the bytes.
   entry .read   BinTEL body bytes straight to a typed value, deriving the schema from the type
       `Bintel.read[Person](bytes)` is the inverse of `person.bintel`: it derives the schema with
-      `Tels.tels[Person](t"root")`, decodes the body under it, presents the tree as a `Tel`,
+      `Tels.tels[Person]("root")`, decodes the body under it, presents the tree as a `Tel`,
       and decodes that with the type's `Tel.Decodable`. The type needs a `Tels.Schematic` (every
       case class and sealed sum derives one) and the call a `Tactic[Bintel.Error]` for the
       bytes and a `Tactic[Tel.Error]` for the values, which accrue through the usual `Foci`.
@@ -3356,7 +3352,7 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
       case class Person(name: Text, age: Int)
       given (Person is Bintel.Parsable) = BintelInlinable.parsable[Person]
 
-      Bintel.parse[Person](Person(t"Percy", 30).bintel) == Bintel.read[Person](Person(t"Percy", 30).bintel)
+      Bintel.parse[Person](Person("Percy", 30).bintel) == Bintel.read[Person](Person("Percy", 30).bintel)
       ```
 
       The overload `parse[T](data, codecs, checkCanonical = false)` reads leaves whose type
@@ -3459,8 +3455,8 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
       import soundness.*
       import strategies.throwUnsafely
 
-      val greeting = t"name Percy\n".read[Tel]
-      val greetingSchema = t"name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+      val greeting = "name Percy\n".read[Tel]
+      val greetingSchema = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
 
       val document: Data = Bintel.selfContained(greeting, greetingSchema)
       Bintel.decodeWholeDocumentSelfContained(document).root
@@ -3562,7 +3558,7 @@ entry .Ratel   a RaTEL image: a TEL document and its schema laid out for random 
       file.claim[Ratel](_.publish(image))
 
       file.open[Ratel]():
-        (ratel.root / t"role").find(t"Hamlet").let(_.text(t"play"))
+        (ratel.root / "role").find("Hamlet").let(_.text("play"))
       ```
 
       An image always carries its composed schema, with its signature, and a sealed one
@@ -3693,7 +3689,7 @@ entry .Ratel   a RaTEL image: a TEL document and its schema laid out for random 
         `size`, `each` and `sorted`, as `Ratel.Rows` has them, giving records; applied
         to a key it gives the record with that key, if there is one, and to an ordinal the
         record at that position. No record is read until it is asked for.
-    entry #where   the records for which an indexed scalar has a value: `cast.role.where(_.play = t"Hamlet")`
+    entry #where   the records for which an indexed scalar has a value: `cast.role.where(_.play = "Hamlet")`
         The scalar is named as a lens names what it updates, by a path from a record which
         ends in an assignment. The path is checked against the record's type, and the value
         against the type its member is read as, as the code compiles. A scalar no index is
@@ -3865,7 +3861,7 @@ entry .SchemaSignature   a schema's identity as a palimpsest of its base and lay
       import soundness.*
       import strategies.throwUnsafely
 
-      val schemaDoc = t"name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+      val schemaDoc = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
       val signature: Data = SchemaSignature.fromDocument(schemaDoc, Tels.Axiom.tels)
       signature.length            // 33
       Base256.encode(signature)   // the text a pragma or an acceptance carries
@@ -3952,12 +3948,12 @@ entry .SchemaSignature   a schema's identity as a palimpsest of its base and lay
         import soundness.*
         import strategies.throwUnsafely
 
-        val source = t"name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
+        val source = "name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
         val contact: SchemaSignature.Lineage = SchemaSignature.Lineage.of(source.read[Tel])
 
-        contact.layers.map(_.name)                      // List(t"with-email")
-        contact.signature(List(t"with-email")).length   // 35
-        contact.prefix(t"with-email").length            // 4
+        contact.layers.map(_.name)                      // List("with-email")
+        contact.signature(List("with-email")).length   // 35
+        contact.prefix("with-email").length            // 4
         ```
 
         `Lineage(schema)` builds one from a `Tels` value and `Lineage.of(document)` from a
@@ -3991,7 +3987,7 @@ entry .SchemaSignature   a schema's identity as a palimpsest of its base and lay
         of every composition naming it, so only the layers and the `#extras` are listed.
     entry #candidates   the hashes a signature naming this base is decoded against: the base, then every component
     entry #signature   the signature of the base composed with the named layers, in declaration order
-        `lineage.signature(List(t"with-email"))`; `signature(List())` is the base alone.
+        `lineage.signature(List("with-email"))`; `signature(List())` is the base alone.
         `Tels.Resolution.Error(UnknownLayer(name))` for a name the lineage does not have.
     entry #component   the component with exactly this hash, if any
     entry #matching   the components whose hash begins with a prefix: none, one, or several
@@ -4023,11 +4019,11 @@ entry .SchemaSignature   a schema's identity as a palimpsest of its base and lay
         import soundness.*
         import strategies.throwUnsafely
 
-        val source = t"name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
+        val source = "name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
         val contact = SchemaSignature.Lineage.of(source.read[Tel])
         val library = SchemaSignature.Library(List(contact))
 
-        library.resolve(contact.signature(List(t"with-email"))).let(_.document.members.length)   // 2
+        library.resolve(contact.signature(List("with-email"))).let(_.document.members.length)   // 2
         library.decode(contact.signature(List())).let(_.hashes.length)                           // 1
         ```
     entry .empty   the library with no lineages
@@ -4095,11 +4091,11 @@ entry .SchemaResolver   resolves a pragma's schema identification to a composed,
             import soundness.*
             import strategies.throwUnsafely
 
-            val source = t"name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
+            val source = "name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
             val contactDoc = source.read[Tel]
             val contact = SchemaSignature.Lineage.of(contactDoc)
-            val claimed = Base256.encode(contact.signature(List(t"with-email")))
-            val pragma = Tel.Pragma((1, 0), Unset, List(t"with-email"), claimed, Unset)
+            val claimed = Base256.encode(contact.signature(List("with-email")))
+            val pragma = Tel.Pragma((1, 0), Unset, List("with-email"), claimed, Unset)
             val resolved = SchemaResolver.resolve(pragma, library = List(contactDoc))
             (resolved.step, resolved.schema.document.members.length)   // (Library, 2)
       frame
@@ -4108,7 +4104,7 @@ entry .SchemaResolver   resolves a pragma's schema identification to a composed,
             import soundness.*
             import strategies.throwUnsafely
 
-            val source = t"name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
+            val source = "name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
             val contactDoc = source.read[Tel]
             val contact = SchemaSignature.Lineage.of(contactDoc)
             val signature = contact.signature(List())
@@ -4195,9 +4191,9 @@ entry .Base256   the BASE-256 binary-to-text codec: one Unicode character per by
       import strategies.throwUnsafely
 
       val data: Data = Array[Byte](0x41, 0x42, 0x43)
-      Base256.encode(data)                   // t"ABC"
-      Base256.decode(t"ABC").length          // 3
-      safely(Base256.decodeStrict(t"A B"))   // Unset: the space is not in the alphabet
+      Base256.encode(data)                   // "ABC"
+      Base256.decode("ABC").length          // 3
+      safely(Base256.decodeStrict("A B"))   // Unset: the space is not in the alphabet
       ```
 
       The codec is also available as the `base-256` and `schema-signature` codecs of
@@ -4258,7 +4254,7 @@ entry .BintelInlinable   compiletime generation of a `Bintel.Parsable`: a flat p
       given (Person is Bintel.Parsable) = BintelInlinable.parsable[Person]
       given (Troupe is Bintel.Parsable) = BintelInlinable.parsable[Troupe]
 
-      val troupe = Troupe(t"mechanicals", List(Person(t"Quince", 40), Person(t"Bottom", 35)))
+      val troupe = Troupe("mechanicals", List(Person("Quince", 40), Person("Bottom", 35)))
       Bintel.parse[Troupe](troupe.bintel) == troupe
       ```
 
@@ -4306,7 +4302,6 @@ entry .BintelInlinable   compiletime generation of a `Bintel.Parsable`: a flat p
   entry .boolean   the leaf generator for `Boolean`: `true` or `false`, `NotScalar` otherwise
   entry .double   the leaf generator for `Double`
   entry .text   the leaf generator for `Text`: the scalar's text as it is
-  entry .string   the leaf generator for `String`
   entry .iterable   a marker instance for a repeatable field of an inlinable element type
       A repeatable field's occurrences are gathered by its *struct's* generated parser, so
       this instance exists only to make the element's instance reachable in the ladder; a
@@ -4315,7 +4310,7 @@ entry .BintelInlinable   compiletime generation of a `Bintel.Parsable`: a flat p
   entry #parse   the code generator: a `Term` for the reader at the value's payload, to a `Term` for the value
   entry #absent   the code a field of this type yields when its index never arrives in the struct body
       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
-      continue with a sentinel (`0`, `false`, `t""`), as the runtime instances do.
+      continue with a sentinel (`0`, `false`, `""`), as the runtime instances do.
 
 entry .Inlinable   compiletime generation of a `Tel.Parsable`: a flat text-format parser composed from instances
   detail
@@ -4333,7 +4328,7 @@ entry .Inlinable   compiletime generation of a `Tel.Parsable`: a flat text-forma
       case class Tree(value: Text, children: List[Tree])
       given (Tree is Tel.Parsable) = Inlinable.parsable[Tree]
 
-      t"value root\nchildren\n  value a\n".read[Tree in Tel]
+      "value root\nchildren\n  value a\n".read[Tree in Tel]
       ```
 
       The trait is the macro-time counterpart of `Tel.Parsable`: an instance's `#parse`
@@ -4372,7 +4367,6 @@ entry .Inlinable   compiletime generation of a `Tel.Parsable`: a flat text-forma
   entry .boolean   the leaf generator for `Boolean`
   entry .double   the leaf generator for `Double`, parsing the atom's text
   entry .text   the leaf generator for `Text`: the atom, `Absent` if there is none
-  entry .string   the leaf generator for `String`
   entry .iterable   a collection of an inlinable element, gathered occurrence by occurrence in field position
       In field position the deriving generator never calls this instance's generator: it
       gathers each occurrence of the keyword through the element's own. A lone entry read as a
@@ -4419,9 +4413,9 @@ entry .Framed   a `Duplex` connection speaking length-prefixed BinTEL messages: 
       val client = near.framed[Reply, Request]
       val server = far.framed[Request, Reply]
 
-      client.send(Request(1, t"hello"))
+      client.send(Request(1, "hello"))
       client.close()
-      server.messages.to[List]   // List(Request(1, t"hello"))
+      server.messages.to[List]   // List(Request(1, "hello"))
       ```
 
       The connection is built with `Framed[inbound, outbound](duplex)` or the `framed`
@@ -4489,8 +4483,8 @@ entry .optics   the panopticon lens and optics over a `Tel`, to import by name
       import optics.{telLens, telOrdinalOptical, telEachOptical}
       import dynamicAccess.dynamicTel
 
-      val tel = t"person\n  name Percy\n  age 40\n".read[Tel]
-      tel.lens(_.person.age = Tel.scalar(t"41"))   // the age updated in place, the keyword kept
+      val tel = "person\n  name Percy\n  age 40\n".read[Tel]
+      tel.lens(_.person.age = Tel.scalar("41"))   // the age updated in place, the keyword kept
       ```
   entry .telLens   a field name as a `Lens from Tel onto Tel`
       A name `<: Label` resolves to a lens whose getter is the dynamic field selection and

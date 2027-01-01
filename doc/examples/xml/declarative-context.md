@@ -13,7 +13,7 @@ alternative Compact
 
       case class Play(title: Text, year: Int)
 
-      val text: Text = Play(t"Hamlet", 1603).in[Text over Xml]
+      val text: Text = Play("Hamlet", 1603).in[Text over Xml]
 alternative Indented
   highlight indentedXmlFormatting  an element to a line
   code
@@ -22,7 +22,7 @@ alternative Indented
 
       case class Play(title: Text, year: Int)
 
-      val text: Text = Play(t"Hamlet", 1603).in[Text over Xml]
+      val text: Text = Play("Hamlet", 1603).in[Text over Xml]
 ##
 ```
 

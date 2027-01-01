@@ -58,10 +58,10 @@ object Main extends Run:
 
     val arguments: List[Text] = passed match
       case _ :: _ => passed
-      case _      => environment.variable(t"SUITES_ARGUMENTS").or(t"").cut(t"\n").filter(_ != t"")
+      case _      => environment.variable("SUITES_ARGUMENTS").or("").cut("\n").filter(_ != "")
 
     val status: Int = arguments match
-      case t"--frames" :: _ =>
+      case "--frames" :: _ =>
         scala.Console.withOut(java.lang.System.err.nn)(Runner(arguments, List.from(Roster.suites), frames))
 
       case _ =>

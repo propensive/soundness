@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 2 0 0 1fe15a465bfaa9bd141272b9ecc7cf4f
++ - Write text as a plain `"…"`, in patterns too. `t"…"` is for a literal with a substitution in
++   it, or with the escape `\e`.

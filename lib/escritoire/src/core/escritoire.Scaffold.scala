@@ -66,7 +66,7 @@ case class Scaffold[row, text: {ClassTag, Textual as textual}](columns0: Column[
     val titles: List[Array[Array[text]^{}]^{}] =
       List:
         Array.from[Array[text]^{}]:
-          columns0.map: column => column.title.cut(t"\n").to[Array]
+          columns0.map: column => column.title.cut("\n").to[Array]
 
     // A row phrased through these columns, ahead of any layout.
     def cells(row: row)

@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0200e5737502e6ba161ff5bfb1724fdf
++ worktree.merge(Git.Branch("feature"), worktree.head(), ff = Git.FastForward.Never)

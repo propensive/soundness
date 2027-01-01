@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 2 0 1418fb91c354f4b109eb4161cbf50094
++       val plot = Dag("revenge" -> "ghost", "ghost" -> "murder")
++       val sequel: Dag[Text] = plot + ("murder" -> "ambition")
+
+@ 0 2 0 1d2589fc4806aef3024dbe7288dbb43c
++       val plot = Dag("revenge" -> "ghost", "ghost" -> "murder")
++       val sequel: Digraph[Text] = plot + ("murder" -> "ambition")
+
+@ 0 2 0 1c86eef9902b559e0194b22d3d319715
++       val plot = Dag("revenge" -> "ghost", "ghost" -> "murder")
++       val sequel: Dag[Text] = (plot + ("murder" -> "ambition")).acyclic

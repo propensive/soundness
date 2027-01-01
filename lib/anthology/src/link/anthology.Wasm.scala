@@ -33,10 +33,9 @@
 package anthology
 
 import anticipation.*
-import gossamer.*
 
 // A core WebAssembly module with JavaScript glue, bound to a JavaScript host. Unexported:
 // `soundness` already exports xenophile's `Wasm`.
 @unexported
 object Wasm extends Artifact.Application:
-  def id: Text = t"wasm"
+  def id: Text = "wasm"

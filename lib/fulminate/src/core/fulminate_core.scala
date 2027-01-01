@@ -48,7 +48,7 @@ private def errorPrefix(module: Int, number: Int, variant: Int, useColor: Boolea
   boltPrefix(Bolt(Bolt.Soundness, module, number, variant), useColor)
 
 private def boltPrefix(bolt: Bolt, useColor: Boolean): String =
-  if !bolt.coded then "" else (if useColor then bolt.colorLabel.s else bolt.label.s)+" "
+  if !bolt.coded then "" else (if useColor then bolt.colorLabel else bolt.label)+" "
 
 private def detectColor(using quotes: Quotes): Boolean =
   import dotty.tools.dotc.config.Settings.Setting.value
@@ -62,13 +62,13 @@ private def detectColor(using quotes: Quotes): Boolean =
 
 def halt(message: Message)(using quotes: Quotes): Nothing =
   import quotes.reflect.*
-  report.errorAndAbort(if detectColor then message.colorText.s else message.text.s)
+  report.errorAndAbort(if detectColor then message.colorText else message.text)
 
 // The same, at a position as Gigantism has it: the compiler's own, which is what
 // `quotes.reflect.Position` is.
 def halt(message: Message, position: gigantism.Position)(using quotes: Quotes): Nothing =
   import quotes.reflect.*
-  val text = if detectColor then message.colorText.s else message.text.s
+  val text = if detectColor then message.colorText else message.text
   report.errorAndAbort(text, Universal.cast[Position](position))
 
 // An error is reported as a macro expands through these, which alone write its bolt code: once,
@@ -81,26 +81,26 @@ def halt(error: Error, position: gigantism.Position)(using Quotes): Nothing =
 
 def halt(error: Error, message: Message)(using quotes: Quotes): Nothing =
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   report.errorAndAbort(boltPrefix(error.bolt, detectColor)+body)
 
 def halt(error: Error, message: Message, position: gigantism.Position)(using quotes: Quotes)
 :   Nothing =
 
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   report.errorAndAbort(boltPrefix(error.bolt, detectColor)+body, Universal.cast[Position](position))
 
 def halt(module: Int, number: Int, message: Message)(using quotes: Quotes): Nothing =
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   report.errorAndAbort(errorPrefix(module, number, 0, detectColor)+body)
 
 def halt(module: Int, number: Int, message: Message, position: Matchable)(using quotes: Quotes)
 :   Nothing =
 
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   val text = errorPrefix(module, number, 0, detectColor)+body
 
   position match
@@ -112,7 +112,7 @@ def halt(module: Int, number: Int, reason: Clarification, message: Message)(usin
 :   Nothing =
 
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   report.errorAndAbort(errorPrefix(module, number, reason.number, detectColor)+body)
 
 
@@ -121,7 +121,7 @@ def halt(module: Int, number: Int, reason: Clarification, message: Message, posi
 :   Nothing =
 
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   val text = errorPrefix(module, number, reason.number, detectColor)+body
 
   position match
@@ -132,23 +132,23 @@ def halt(module: Int, number: Int, reason: Clarification, message: Message, posi
 
 def warn(message: Message)(using quotes: Quotes): Unit =
   import quotes.reflect.*
-  report.warning(if detectColor then message.colorText.s else message.text.s)
+  report.warning(if detectColor then message.colorText else message.text)
 
 def warn(message: Message, position: gigantism.Position)(using quotes: Quotes): Unit =
   import quotes.reflect.*
-  val text = if detectColor then message.colorText.s else message.text.s
+  val text = if detectColor then message.colorText else message.text
   report.warning(text, Universal.cast[Position](position))
 
 def warn(module: Int, number: Int, message: Message)(using quotes: Quotes): Unit =
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   report.warning(errorPrefix(module, number, 0, detectColor)+body)
 
 def warn(module: Int, number: Int, message: Message, position: Matchable)(using quotes: Quotes)
 :   Unit =
 
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   val text = errorPrefix(module, number, 0, detectColor)+body
 
   position match
@@ -160,7 +160,7 @@ def warn(module: Int, number: Int, reason: Clarification, message: Message)(usin
 :   Unit =
 
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   report.warning(errorPrefix(module, number, reason.number, detectColor)+body)
 
 
@@ -169,7 +169,7 @@ def warn(module: Int, number: Int, reason: Clarification, message: Message, posi
 :   Unit =
 
   import quotes.reflect.*
-  val body = if detectColor then message.colorText.s else message.text.s
+  val body = if detectColor then message.colorText else message.text
   val text = errorPrefix(module, number, reason.number, detectColor)+body
 
   position match
@@ -189,5 +189,5 @@ extension (throwable: Throwable)
   // What went wrong, as the throwable itself puts it: its message, or the name of its class if it
   // has none.
   def gist: Text = throwable.getMessage match
-    case null            => runtimeClass(throwable).getName.nn.tt
-    case message: String => message.tt
+    case null            => runtimeClass(throwable).getName.nn
+    case message: String => message

@@ -11,7 +11,7 @@ frame
   code
       import strategies.throwUnsafely, errorDiagnostics.stackTracesDiagnostics
 
-      val draft = t"a { colour: red; width: wide }"
+      val draft = "a { colour: red; width: wide }"
       val sheet = draft.read[Css]
 frame
   label The faults, captured as a value
@@ -19,7 +19,7 @@ frame
   code
       import strategies.throwUnsafely, errorDiagnostics.stackTracesDiagnostics
 
-      val draft = t"a { colour: red; width: wide }"
+      val draft = "a { colour: red; width: wide }"
       val faults = capture[Css.Errors](draft.read[Css]).errors
 ##
 ```

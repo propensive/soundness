@@ -64,7 +64,7 @@ object RivalCodecs:
 
     while message != null do
       message match
-        case head: netty.HttpRequest => method = head.method.nn.name.nn.length
+        case head: netty.HttpRequest => method = Primitive.length(head.method.nn.name.nn)
         case _                       => ()
 
       ReferenceCountUtil.release(message)
@@ -99,7 +99,7 @@ object RivalCodecs:
   private final class Head extends jetty.HttpParser.RequestHandler:
     var method: Int = -1
     def startRequest(name: String, uri: String, version: jetty.HttpVersion): Unit =
-      method = name.length
+      method = Primitive.length(name)
 
     def parsedHeader(field: jetty.HttpField): Unit = ()
     def headerComplete(): Boolean = false

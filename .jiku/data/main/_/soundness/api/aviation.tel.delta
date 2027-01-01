@@ -1,0 +1,97 @@
+jiku 2 release
+
+@ 0 1 0 06edffd58377460b0796319c57660ccd
++     val parsed: Date = "2011-12-13".as[Date]
+
+@ 0 1 0 1d3bf83e629afd9c19be10cd46b1e1ab
++     Text: `"2011-12-13".as[Date]` decodes a `year-month-day` of digits (one or two digits for
+
+@ 0 1 0 18a81fa35d138fe80a24ca67eca124b1
++     val parsed: Timestamp = "2024-01-15T14:30:59".as[Timestamp]
+
+@ 0 1 0 10bfc2c4f714a54f1a33b99517ee674f
++     order (`Year(1999) < Year(2000)`), decode from text (`"2024".as[Year]`), show as the
+
+@ 0 2 0 1ecf955bfe057f690a60ddb8ac69a92a
++     given Holidays = Holidays(List(Holiday(2025-Dec-25, "Christmas Day"),
++         Holiday(2025-Dec-26, "Boxing Day")))
+
+@ 0 1 0 176d73af8d96aff30a3896f67b384712
++     which is not a duration is a compile error, and `"P1Y".as[Timespan]` is the same parse at
+
+@ 0 1 0 1027d9da58e8065308adfbad5875dc8d
++     `Month("Jan")` reach the same case from a number or a name.
+
+@ 0 2 0 06bad2412a0ab5d806e985e8e5b6ca1e
++       unit, surrounding whitespace ignored: `"1.5h".as[Duration].value` is `5400.0` and
++       `"90".as[Duration]` ninety seconds. A negative, a word or an empty text raises
+
+@ 0 1 0 1771d26ba1a5af1e0bedb809097587f4
++       val instant = "2017-06-15T00:00:00Z".as[Instant over Unix]
+
+@ 0 1 0 1415ef91251840ec029fae2fec29c7b2
++       `Holiday(2025-Dec-25, "Christmas Day")`: a `Date` and an `Optional[Text]` name. A list
+
+@ 0 2 0 0e5626a1104bfbb01abcdd44e8e7d229
++         ( Holiday(2025-Dec-25, "Christmas Day"),
++           Holiday(2025-Dec-26, "Boxing Day") ))
+
+@ 0 4 0 1b36a19d12f7bb331e74b3ec136ebd2c
++       Iso8601.parse("1994-11-06T08:49:37Z")          // Instant(784111777000L)
++       Iso8601.parse("2023-05-28T14:30:59.123+02:00")
++       Iso8601.parse("2023-W21-7T14:30:59Z")
++       Iso8601.parse("2020-12-31")                    // midnight UTC
+
+@ 0 1 0 1ad30b9f422d429c00afc98749e68f76
++     entry .decodable   `"2024".as[Year]`, through the `Int` decoder in scope
+
+@ 0 1 0 1d4029762ef2453506c2bad2f9f71b88
++     entry .decodable   `"15".as[Day]`, through the `Int` decoder in scope
+
+@ 0 1 0 0a318fc71dd53eb606e0abf31d2f3a12
++     entry .timestampDecodable   `"2024-01-15T14:30:59".as[Timestamp]`, raising `Timestamp.Error`
+
+@ 0 1 0 0144ea54d9c13dec0d8fbd7e70cbacd3
++     entry .dateDecoder   `"2011-12-13".as[Date]`: a `year-month-day` of digits, raising `Moment.Error`
+
+@ 0 1 0 1ddcd2f9f80b81ef06072f596c584c9c
++       Month("Mar").numerical   // 3
+
+@ 0 1 0 0d2beb4b03fe6ac0153c0f1e1a037a7b
++       `Month(3)` is `Mar`; `Month("Mar")` is the same, by the enum's case name. An index
+
+@ 0 2 0 015dc3feb629dc7300302868699e03b3
++       `case Month(month)` matches an `Int` from 1 to 12 or a `Text` such as `"mar"` or
++       `"MAR"` (the name is lower-cased and capitalized before lookup).
+
+@ 0 1 0 135f8b49a37bf85f0fad71f9124d190a
++       "R3/2024-01-01/P1M".as[Recurrence of Date by (Timespan of Month.type)].occurrences
+
+@ 0 1 0 1dafe75f296372de02f2965c9bbbe6d8
++       "Sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix]   // Instant(784111777000L)
+
+@ 0 1 0 1df03403ac000cdb0a67fb66a16acd8e
++       `Rrule.parse("FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1)` is an `Rrule[Date]`; the start's
+
+@ 0 1 0 1039922941812ebf0b787967ea50ae37
++       Rrule.parse("FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1).occurrences.keep(2)
+
+@ 0 1 0 000775bd089082a41f4cfefb742cf449
++       "P1Y2M3DT4H5M6S".as[Timespan]         // raises Timespan.Error on malformed text
+
+@ 0 1 0 144661b2b500bf8b0f2932323ee2e455
++       `"P1Y2M3DT4H5M6S".as[Timespan]` needs a `Tactic[Timespan.Error]`. The same parser
+
+@ 0 2 0 0e70c69bac753c9406f172b87c40c06d
++       "2024-07-15T12:00:00Z".as[Instant over Unix].in(london).time.hour   // 13
++       Timezone("NotARealZone")   // raises Timezone.Error
+
+@ 0 2 0 08faec23db73fe8412b5fcbeeec395a7
++         ( "Illyria/Orsino",
++           List(Era(4520, "LMT", until = Until(1601)), Era(3600, "IT/IST", List(forward, back))) )
+
+@ 0 1 0 1c6de9a8480e7946006eb5733468b591
++       illyria.at(1721044800L)   // State(7200, true, "IST")
+
+@ 0 1 0 1abb803dcd4cfc8019ad7b78f106dcfb
++         tz"+05:30".inspect   // "Zone +05:30 5:30 - +05:30"

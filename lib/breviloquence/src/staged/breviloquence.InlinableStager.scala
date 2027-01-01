@@ -79,7 +79,7 @@ object InlinableStager:
         full
 
       case Some(excluded) =>
-        val entries = full.split(separator).nn
+        val entries = Primitive.split(full, separator)
         val joined = TextBuilder()
         var index = 0
 
@@ -91,12 +91,12 @@ object InlinableStager:
             catch case _: java.io.IOException => true
 
           if retain then
-            if !joined.nil then joined.append(separator.tt)
-            joined.append(entry.tt)
+            if !joined.nil then joined.append(separator)
+            joined.append(entry)
 
           index += 1
 
-        joined().s
+        joined()
 
   // ── Type transport into the staging context ────────────────────────────
   // The outer macro's `Type` cannot cross into the inner compiler, so a type
@@ -249,7 +249,7 @@ object InlinableStager:
             case '[target] => '{scala.compiletime.summonInline[target]}
 
         result match
-          case discriminant: Cbor.DiscriminantKey[?] => Some(discriminant.key.s)
+          case discriminant: Cbor.DiscriminantKey[?] => Some(discriminant.key)
           case _                                     => None
       catch
         case _: ReflectiveOperationException => None

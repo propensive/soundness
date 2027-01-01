@@ -103,13 +103,12 @@ object CHeader:
   object Dialect extends xenophile.Dialect:
     import anticipation.*
     import contingency.*
-    import gossamer.*
     import rudiments.*
     import vacuous.*
 
     import denominative.nil
 
-    val library: Text = t"library"
+    val library: Text = "library"
 
     // `Dialect.parse` is total: a header that does not parse defines nothing, and the macro
     // reports "the foreign type is not defined" from the empty result.
@@ -120,7 +119,7 @@ object CHeader:
 
       val typedefs: Map[Text, Foreign.Type] =
         declarations.sweep:
-          case Declaration.Enumeration(name, _) => name -> Foreign.Type.Named(t"int")
+          case Declaration.Enumeration(name, _) => name -> Foreign.Type.Named("int")
 
           case Declaration.Alias(name, target) if !functionPointer(target) =>
             name -> project(target)
@@ -151,12 +150,12 @@ object CHeader:
 
     private def functionPointer(typed: Foreign.Type): Boolean = typed match
       case applied: Foreign.Type.Applied =>
-        applied.constructor == t"fn" || applied.constructor == t"variadic"
+        applied.constructor == "fn" || applied.constructor == "variadic"
 
       case _ => false
 
     private def array(typed: Foreign.Type): Boolean = typed match
-      case applied: Foreign.Type.Applied => applied.constructor == t"array"
+      case applied: Foreign.Type.Applied => applied.constructor == "array"
       case _                             => false
 
     // Collapses the parser's faithful types to the marshalling vocabulary. Only a *plain* `char*`
@@ -166,12 +165,12 @@ object CHeader:
       case Foreign.Type.Named(name) => Foreign.Type.Named(canonical(name))
 
       case applied: Foreign.Type.Applied =>
-        if applied.constructor == t"ptr" then
+        if applied.constructor == "ptr" then
           val (base, count) = unwrap(typed)
 
-          if base == t"char" && count == 1 then Foreign.Type.Named(t"string")
-          else Foreign.Type.Applied(t"ptr", List(Foreign.Type.Named(canonical(base))))
-        else if applied.constructor == t"const" then
+          if base == "char" && count == 1 then Foreign.Type.Named("string")
+          else Foreign.Type.Applied("ptr", List(Foreign.Type.Named(canonical(base))))
+        else if applied.constructor == "const" then
           // A `const` wrapper always carries its one operand; the `Optional` head is bound to a
           // typed local before it is read (`wildApprox`).
           val inner: Optional[Foreign.Type] = applied.arguments.head
@@ -190,24 +189,24 @@ object CHeader:
         // typed local before it is read (`wildApprox`).
         val operand: Optional[Foreign.Type] = applied.arguments.head
 
-        if applied.constructor == t"const" then operand.lay((t"*", 0))(unwrap(_))
-        else if applied.constructor == t"ptr" then operand.lay((t"*", 0)): argument =>
+        if applied.constructor == "const" then operand.lay(("*", 0))(unwrap(_))
+        else if applied.constructor == "ptr" then operand.lay(("*", 0)): argument =>
           val (base, inner) = unwrap(argument)
           (base, inner + 1)
-        else (t"*", 0)
+        else ("*", 0)
 
-      case _ => (t"*", 0)
+      case _ => ("*", 0)
 
     // The width-exact and sign-qualified names map to the primitive of the same size, so the FFM
     // layout stays correct; widths without a matching primitive are left as-is.
-    private def canonical(name: Text): Text = name.s match
-      case "unsigned-int" | "int32_t" | "uint32_t"              => t"int"
-      case "unsigned-char" | "signed-char"                      => t"char"
-      case "unsigned-short"                                     => t"short"
-      case "long-long" | "unsigned-long" | "unsigned-long-long" => t"long"
-      case "int64_t" | "uint64_t" | "intptr_t" | "uintptr_t"    => t"long"
-      case "size_t" | "ssize_t"                                 => t"long"
-      case "long-double"                                        => t"long double"
+    private def canonical(name: Text): Text = name match
+      case "unsigned-int" | "int32_t" | "uint32_t"              => "int"
+      case "unsigned-char" | "signed-char"                      => "char"
+      case "unsigned-short"                                     => "short"
+      case "long-long" | "unsigned-long" | "unsigned-long-long" => "long"
+      case "int64_t" | "uint64_t" | "intptr_t" | "uintptr_t"    => "long"
+      case "size_t" | "ssize_t"                                 => "long"
+      case "long-double"                                        => "long double"
       case _                                                    => name
 
     // Resolves every `typedef` alias appearing in a type, transitively.
@@ -250,7 +249,7 @@ object CHeader:
     import Error.Reason
 
     def parse(source: Text): List[Declaration] raises Error =
-      var tokens = tokenize(source.s)
+      var tokens = tokenize(source)
 
       List.build[Declaration]: declarations =>
         while tokens.nonEmpty do
@@ -260,7 +259,7 @@ object CHeader:
 
     private def fail(detail: Text, tokens: SList[String]): Nothing raises Error =
       val near = Text(tokens.take(6).mkString(" "))
-      abort(Error(Reason.Syntax(detail, if near.s.isEmpty then t"the end" else near)))
+      abort(Error(Reason.Syntax(detail, if Primitive.isEmpty(near) then "the end" else near)))
 
     private def unsupported(construct: Text): Nothing raises Error =
       abort(Error(Reason.Unsupported(construct)))
@@ -269,12 +268,13 @@ object CHeader:
 
     private def tokenize(source: String): SList[String] =
       def skipLine(index: Int): Int =
-        if index >= source.length || source.charAt(index) == '\n' then index + 1
+        if index >= source.length || Primitive.charAt(source, index) == '\n' then index + 1
         else skipLine(index + 1)
 
       def skipBlock(index: Int): Int =
         if index + 1 >= source.length then source.length
-        else if source.charAt(index) == '*' && source.charAt(index + 1) == '/' then index + 2
+        else if Primitive.charAt(source, index) == '*' && Primitive.charAt(source, index + 1) == '/'
+        then index + 2
         else skipBlock(index + 1)
 
       def ident(char: Char): Boolean = char.isLetterOrDigit || char == '_'
@@ -282,12 +282,12 @@ object CHeader:
       def recur(index: Int, current: String, tokens: SList[String], line: Boolean)
       :   SList[String] =
 
-        val flushed = if current.isEmpty then tokens else current :: tokens
+        val flushed = if Primitive.isEmpty(current) then tokens else current :: tokens
 
         if index >= source.length then flushed.reverse else
-          val char = source.charAt(index)
-          val next = if index + 1 < source.length then source.charAt(index + 1) else ' '
-          val next2 = if index + 2 < source.length then source.charAt(index + 2) else ' '
+          val char = Primitive.charAt(source, index)
+          val next = if index + 1 < source.length then Primitive.charAt(source, index + 1) else ' '
+          val next2 = if index + 2 < source.length then Primitive.charAt(source, index + 2) else ' '
 
           if char == '/' && next == '/' then recur(skipLine(index), "", flushed, true)
           else if char == '/' && next == '*' then recur(skipBlock(index + 2), "", flushed, line)
@@ -301,7 +301,7 @@ object CHeader:
           else if char.isWhitespace then
             recur(index + 1, "", flushed, line)
           else
-            recur(index + 1, "", char.tt.s :: flushed, false)
+            recur(index + 1, "", char.tt :: flushed, false)
 
       recur(0, "", SList(), true)
 
@@ -315,33 +315,35 @@ object CHeader:
         (Foreign.Type.Named(name), rest)
 
       tokens match
-        case "unsigned" :: "long" :: "long" :: "int" :: rest => named(t"unsigned-long-long", rest)
-        case "unsigned" :: "long" :: "long" :: rest          => named(t"unsigned-long-long", rest)
-        case "unsigned" :: "long" :: "int" :: rest           => named(t"unsigned-long", rest)
-        case "unsigned" :: "long" :: rest                    => named(t"unsigned-long", rest)
-        case "unsigned" :: "short" :: "int" :: rest          => named(t"unsigned-short", rest)
-        case "unsigned" :: "short" :: rest                   => named(t"unsigned-short", rest)
-        case "unsigned" :: "char" :: rest                    => named(t"unsigned-char", rest)
-        case "unsigned" :: "int" :: rest                     => named(t"unsigned-int", rest)
-        case "unsigned" :: rest                              => named(t"unsigned-int", rest)
-        case "signed" :: "char" :: rest                      => named(t"signed-char", rest)
-        case "signed" :: "int" :: rest                       => named(t"int", rest)
-        case "signed" :: rest                                => named(t"int", rest)
-        case "long" :: "long" :: "int" :: rest               => named(t"long-long", rest)
-        case "long" :: "long" :: rest                        => named(t"long-long", rest)
-        case "long" :: "int" :: rest                         => named(t"long", rest)
-        case "long" :: "double" :: rest                      => named(t"long-double", rest)
-        case "long" :: rest                                  => named(t"long", rest)
-        case "short" :: "int" :: rest                        => named(t"short", rest)
-        case "short" :: rest                                 => named(t"short", rest)
+        case "unsigned" :: "long" :: "long" :: "int" :: rest => named("unsigned-long-long", rest)
+        case "unsigned" :: "long" :: "long" :: rest          => named("unsigned-long-long", rest)
+        case "unsigned" :: "long" :: "int" :: rest           => named("unsigned-long", rest)
+        case "unsigned" :: "long" :: rest                    => named("unsigned-long", rest)
+        case "unsigned" :: "short" :: "int" :: rest          => named("unsigned-short", rest)
+        case "unsigned" :: "short" :: rest                   => named("unsigned-short", rest)
+        case "unsigned" :: "char" :: rest                    => named("unsigned-char", rest)
+        case "unsigned" :: "int" :: rest                     => named("unsigned-int", rest)
+        case "unsigned" :: rest                              => named("unsigned-int", rest)
+        case "signed" :: "char" :: rest                      => named("signed-char", rest)
+        case "signed" :: "int" :: rest                       => named("int", rest)
+        case "signed" :: rest                                => named("int", rest)
+        case "long" :: "long" :: "int" :: rest               => named("long-long", rest)
+        case "long" :: "long" :: rest                        => named("long-long", rest)
+        case "long" :: "int" :: rest                         => named("long", rest)
+        case "long" :: "double" :: rest                      => named("long-double", rest)
+        case "long" :: rest                                  => named("long", rest)
+        case "short" :: "int" :: rest                        => named("short", rest)
+        case "short" :: rest                                 => named("short", rest)
 
         case ("struct" | "union" | "enum") :: tag :: rest =>
-          named(tag.tt, rest)
+          named(tag, rest)
 
-        case name :: rest if name.headOption.exists { char => char.isLetter || char == '_' } =>
-          named(name.tt, rest)
+        case name :: rest
+            if name.stdlib.headOption.exists { char => char.isLetter || char == '_' } =>
 
-        case _ => fail(t"a type was expected", tokens)
+          named(name, rest)
+
+        case _ => fail("a type was expected", tokens)
 
     // A type as it appears in a parameter, return or field position: qualifiers, a base, then
     // pointer structure. `const` on a by-value type is not contract and drops away; `const`
@@ -359,8 +361,8 @@ object CHeader:
 
         tokens match
           case "*" :: rest =>
-            val pointee = if constant then Foreign.Type.Applied(t"const", List(typed)) else typed
-            pointers(rest, Foreign.Type.Applied(t"ptr", List(pointee)), false)
+            val pointee = if constant then Foreign.Type.Applied("const", List(typed)) else typed
+            pointers(rest, Foreign.Type.Applied("ptr", List(pointee)), false)
 
           case "const" :: rest => pointers(rest, typed, constant)
           case _               => (typed, tokens)
@@ -386,12 +388,13 @@ object CHeader:
             // The parameter name is optional and never contract (C calls are positional); an
             // array suffix degrades to a pointer, which is what the caller passes.
             val afterName = afterType match
-              case name :: rest if name.headOption.exists { c => c.isLetter || c == '_' } => rest
+              case name :: rest if name.stdlib.headOption.exists { c => c.isLetter || c == '_' } =>
+                rest
               case rest                                                                   => rest
 
             val (adjusted, afterArray) = afterName match
-              case "[" :: "]" :: rest      => (Foreign.Type.Applied(t"ptr", List(typed)), rest)
-              case "[" :: _ :: "]" :: rest => (Foreign.Type.Applied(t"ptr", List(typed)), rest)
+              case "[" :: "]" :: rest      => (Foreign.Type.Applied("ptr", List(typed)), rest)
+              case "[" :: _ :: "]" :: rest => (Foreign.Type.Applied("ptr", List(typed)), rest)
               case rest                    => (typed, rest)
 
             recur(afterArray, adjusted :: acc)
@@ -399,7 +402,7 @@ object CHeader:
       tokens match
         case "(" :: "void" :: ")" :: rest => (List(), false, rest)
         case "(" :: rest                  => recur(rest, SList())
-        case _                            => fail(t"a parameter list was expected", tokens)
+        case _                            => fail("a parameter list was expected", tokens)
 
     // --- declarations ---------------------------------------------------------------------------
 
@@ -416,33 +419,38 @@ object CHeader:
             val (typed, afterType) = typeOf(tokens)
 
             afterType match
-              case name :: ";" :: rest => recur(rest, (name.tt, typed) :: acc)
+              case name :: ";" :: rest => recur(rest, (name, typed) :: acc)
 
               case name :: "[" :: size :: "]" :: ";" :: rest =>
-                val array = Foreign.Type.Applied(t"array", List(typed,
-                    Foreign.Type.Named(size.tt)))
+                val array = Foreign.Type.Applied("array", List(typed,
+                    Foreign.Type.Named(size)))
 
-                recur(rest, (name.tt, array) :: acc)
+                recur(rest, (name, array) :: acc)
 
-              case _ => fail(t"a field was expected", afterType)
+              case _ => fail("a field was expected", afterType)
 
       recur(tokens, SList())
 
     // An enumerator's value in the forms `Long.decode` reads: an optional sign, then decimal,
     // `0x`/`0X`/`#` hexadecimal, or octal after a leading `0`.
     private def enumerator(value: String): Optional[Long] =
-      val negative = value.startsWith("-")
-      val unsigned = if negative || value.startsWith("+") then value.substring(1).nn else value
+      val negative = Primitive.startsWith(value, "-")
+
+      val unsigned =
+        if negative || Primitive.startsWith(value, "+")
+        then Primitive.substring(value, 1)
+        else value
 
       val (digits, radix) =
-        if unsigned.startsWith("0x") || unsigned.startsWith("0X")
-        then (unsigned.substring(2).nn, 16)
-        else if unsigned.startsWith("#") then (unsigned.substring(1).nn, 16)
-        else if unsigned.length > 1 && unsigned.startsWith("0") then (unsigned.substring(1).nn, 8)
+        if Primitive.startsWith(unsigned, "0x") || Primitive.startsWith(unsigned, "0X")
+        then (Primitive.substring(unsigned, 2), 16)
+        else if Primitive.startsWith(unsigned, "#") then (Primitive.substring(unsigned, 1), 16)
+        else if unsigned.length > 1 && Primitive.startsWith(unsigned, "0")
+        then (Primitive.substring(unsigned, 1), 8)
         else (unsigned, 10)
 
-      if digits.startsWith("-") || digits.startsWith("+") then Unset
-      else Numerals.long((if negative then "-"+digits else digits).tt, radix)(Unset)
+      if Primitive.startsWith(digits, "-") || Primitive.startsWith(digits, "+") then Unset
+      else Numerals.long((if negative then "-"+digits else digits), radix)(Unset)
 
     private def enumerators(tokens: SList[String])
     :   (List[(Text, Long)], SList[String]) raises Error =
@@ -456,12 +464,12 @@ object CHeader:
 
           case name :: "=" :: value :: rest =>
             val parsed =
-              enumerator(value).or(fail(t"an enumerator value must be numeric", tokens))
+              enumerator(value).or(fail("an enumerator value must be numeric", tokens))
 
-            recur(rest, parsed + 1, (name.tt, parsed) :: acc)
+            recur(rest, parsed + 1, (name, parsed) :: acc)
 
-          case name :: rest => recur(rest, next + 1, (name.tt, next) :: acc)
-          case SNil         => fail(t"an enumerator list is unterminated", tokens)
+          case name :: rest => recur(rest, next + 1, (name, next) :: acc)
+          case SNil         => fail("an enumerator list is unterminated", tokens)
 
       recur(tokens, 0L, SList())
 
@@ -482,23 +490,23 @@ object CHeader:
 
               after match
                 case alias :: ";" :: more =>
-                  (Declaration.Structure(alias.tt, union, fields), more)
+                  (Declaration.Structure(alias, union, fields), more)
 
-                case _ => fail(t"a typedef name was expected", after)
+                case _ => fail("a typedef name was expected", after)
 
             case "{" :: body =>
               val (fields, after) = fieldList(body)
 
               after match
                 case alias :: ";" :: more =>
-                  (Declaration.Structure(alias.tt, union, fields), more)
+                  (Declaration.Structure(alias, union, fields), more)
 
-                case _ => fail(t"a typedef name was expected", after)
+                case _ => fail("a typedef name was expected", after)
 
             case tag :: alias :: ";" :: more =>
-              (Declaration.Alias(alias.tt, Foreign.Type.Named(tag.tt)), more)
+              (Declaration.Alias(alias, Foreign.Type.Named(tag)), more)
 
-            case _ => fail(t"a struct typedef was expected", rest)
+            case _ => fail("a struct typedef was expected", rest)
 
         case "typedef" :: "enum" :: rest =>
           rest match
@@ -506,17 +514,17 @@ object CHeader:
               val (cases, after) = enumerators(body)
 
               after match
-                case alias :: ";" :: more => (Declaration.Enumeration(alias.tt, cases), more)
-                case _                    => fail(t"a typedef name was expected", after)
+                case alias :: ";" :: more => (Declaration.Enumeration(alias, cases), more)
+                case _                    => fail("a typedef name was expected", after)
 
             case tag :: "{" :: body =>
               val (cases, after) = enumerators(body)
 
               after match
-                case alias :: ";" :: more => (Declaration.Enumeration(alias.tt, cases), more)
-                case _                    => fail(t"a typedef name was expected", after)
+                case alias :: ";" :: more => (Declaration.Enumeration(alias, cases), more)
+                case _                    => fail("a typedef name was expected", after)
 
-            case _ => fail(t"an enum typedef was expected", rest)
+            case _ => fail("an enum typedef was expected", rest)
 
         case "typedef" :: rest =>
           val (typed, afterType) = typeOf(rest)
@@ -525,35 +533,35 @@ object CHeader:
             // A function-pointer typedef: `typedef ret (*name)(params);`.
             case "(" :: "*" :: name :: ")" :: more =>
               val (params, variadic, after) = parameters(more)
-              val fn = Foreign.Type.Applied(t"fn", typed :: params)
+              val fn = Foreign.Type.Applied("fn", typed :: params)
 
               after match
                 case ";" :: rest2 =>
-                  val target = if variadic then Foreign.Type.Applied(t"variadic", List(fn)) else fn
-                  (Declaration.Alias(name.tt, target), rest2)
+                  val target = if variadic then Foreign.Type.Applied("variadic", List(fn)) else fn
+                  (Declaration.Alias(name, target), rest2)
 
-                case _ => fail(t"a `;` was expected", after)
+                case _ => fail("a `;` was expected", after)
 
-            case name :: ";" :: more => (Declaration.Alias(name.tt, typed), more)
-            case _                   => fail(t"a typedef name was expected", afterType)
+            case name :: ";" :: more => (Declaration.Alias(name, typed), more)
+            case _                   => fail("a typedef name was expected", afterType)
 
         case ("struct" | "union") :: tag :: "{" :: body =>
           val union = tokens.head == "union"
           val (fields, after) = fieldList(body)
 
           after match
-            case ";" :: more => (Declaration.Structure(tag.tt, union, fields), more)
-            case _           => fail(t"a `;` was expected", after)
+            case ";" :: more => (Declaration.Structure(tag, union, fields), more)
+            case _           => fail("a `;` was expected", after)
 
         case ("struct" | "union") :: tag :: ";" :: rest =>
-          (Declaration.Structure(tag.tt, tokens.head == "union", List(), opaque = true), rest)
+          (Declaration.Structure(tag, tokens.head == "union", List(), opaque = true), rest)
 
         case "enum" :: tag :: "{" :: body =>
           val (cases, after) = enumerators(body)
 
           after match
-            case ";" :: more => (Declaration.Enumeration(tag.tt, cases), more)
-            case _           => fail(t"a `;` was expected", after)
+            case ";" :: more => (Declaration.Enumeration(tag, cases), more)
+            case _           => fail("a `;` was expected", after)
 
         case _ =>
           val (result, afterType) = typeOf(tokens)
@@ -564,9 +572,9 @@ object CHeader:
 
               after match
                 case ";" :: more =>
-                  (Declaration.Function(name.tt, result, params, variadic), more)
+                  (Declaration.Function(name, result, params, variadic), more)
 
-                case _ => fail(t"a `;` was expected", after)
+                case _ => fail("a `;` was expected", after)
 
-            case construct :: _ => unsupported(construct.tt)
-            case SNil           => fail(t"a declaration was expected", afterType)
+            case construct :: _ => unsupported(construct)
+            case SNil           => fail("a declaration was expected", afterType)

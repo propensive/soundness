@@ -173,10 +173,10 @@ private[xylophone] object XPathEngine:
   // plain comparisons promote to boolean, then number, then string.
   private def equalTest(left: Value, right: Value, equal: Boolean): Boolean = (left, right) match
     case (Value.NodeSet(left), Value.NodeSet(right)) =>
-      val rights = right.map(_.stringValue.s)
+      val rights = right.map(_.stringValue)
 
       left.exists: locus =>
-        val value = locus.stringValue.s
+        val value = locus.stringValue
         rights.exists: other => (value == other) == equal
 
     case (Value.NodeSet(loci), other) => nodeSetTest(loci, other, equal)
@@ -188,7 +188,7 @@ private[xylophone] object XPathEngine:
       case (Value.Numeric(_), _) | (_, Value.Numeric(_)) =>
         left.number.coincides(right.number) == equal
 
-      case _                                             => (left.text.s == right.text.s) == equal
+      case _                                             => (left.text == right.text) == equal
 
   private def nodeSetTest(loci: List[Locus], other: Value, equal: Boolean): Boolean =
     other match
@@ -198,7 +198,7 @@ private[xylophone] object XPathEngine:
         loci.exists: locus => XPath.parseNumber(locus.stringValue).coincides(value) == equal
 
       case Value.Textual(value) =>
-        loci.exists: locus => (locus.stringValue.s == value.s) == equal
+        loci.exists: locus => (locus.stringValue == value) == equal
 
       case _ =>
         false
@@ -384,7 +384,7 @@ private[xylophone] object XPathEngine:
       case Axis.Attribute        => attributeLoci(locus)
 
       case Axis.Namespace =>
-        abort(Error(Reason.Unsupported(t"the namespace axis")))
+        abort(Error(Reason.Unsupported("the namespace axis")))
 
   // Node tests, with the principal node type of the axis (§2.3): a name or
   // wildcard on the attribute axis matches attributes; on every other axis,
@@ -402,7 +402,7 @@ private[xylophone] object XPathEngine:
 
         if attributeAxis then locus.attributeName match
           case name: Text =>
-            uri.lay(name.s == qname.s): uri =>
+            uri.lay(name == qname): uri =>
               Xml.Name.split(name)(1) == local && attributeNamespace(locus) == uri
 
           case _ =>
@@ -410,7 +410,7 @@ private[xylophone] object XPathEngine:
         else if isAttribute then false
         else locus.subject match
           case element: Xml.Element =>
-            uri.lay(element.label.s == qname.s): uri => qualifiedName(locus) == Xml.Name(uri, local)
+            uri.lay(element.label == qname): uri => qualifiedName(locus) == Xml.Name(uri, local)
 
           case _ =>
             false
@@ -449,7 +449,7 @@ private[xylophone] object XPathEngine:
       case NodeTest.Instruction(target) =>
         !isAttribute && (locus.subject match
           case Xml.ProcessingInstruction(target0, _) => target match
-            case target: Text => target0.s == target.s
+            case target: Text => target0 == target
             case _            => true
 
           case _ =>
@@ -516,7 +516,7 @@ private[xylophone] object XPathEngine:
     case _ => locus.subject match
       case element: Xml.Element                 => element.label
       case Xml.ProcessingInstruction(target, _) => target
-      case _                                    => t""
+      case _                                    => ""
 
   // The rounding used by `round()` and `substring()` (§4.2, §4.4):
   // floor(x + 0.5), with NaN and the infinities passing through.
@@ -554,7 +554,7 @@ private[xylophone] object XPathEngine:
       case value :: Nil => value
       case _            => misapplied
 
-    name.s match
+    name match
       case "last" =>
         none()
         Value.Numeric(context.size)
@@ -567,21 +567,21 @@ private[xylophone] object XPathEngine:
         Value.Numeric(nodeSetArgument(one).size)
 
       case "id" =>
-        abort(Error(Reason.Unsupported(t"the id() function")))
+        abort(Error(Reason.Unsupported("the id() function")))
 
       case "local-name" | "name" | "namespace-uri" =>
         val loci = nodeSetArgument(defaulted)
 
-        if name.s == "namespace-uri" then
+        if name == "namespace-uri" then
           val uri = loci.head.let: locus =>
             if attributeIndexOf(locus) >= 0 then attributeNamespace(locus)
             else qualifiedName(locus).let(_.namespace)
 
-          Value.Textual(uri.or(t""))
+          Value.Textual(uri.or(""))
         else
-          val qualified = loci.head.let(nodeNameOf(_)).or(t"")
+          val qualified = loci.head.let(nodeNameOf(_)).or("")
 
-          if name.s == "name" then Value.Textual(qualified)
+          if name == "name" then Value.Textual(qualified)
           else Value.Textual(Xml.Name.split(qualified)(1))
 
       case "string" =>
@@ -607,16 +607,16 @@ private[xylophone] object XPathEngine:
 
       case "substring-before" =>
         val (subject, mark) = two
-        val whole = subject.text.s
-        val index = whole.indexOf(mark.text.s)
-        Value.Textual(if index < 0 then t"" else whole.substring(0, index).nn.tt)
+        val whole = subject.text
+        val index = Primitive.indexOf(whole, mark.text)
+        Value.Textual(if index < 0 then "" else Primitive.substring(whole, 0, index))
 
       case "substring-after" =>
         val (subject, mark) = two
-        val whole = subject.text.s
-        val part = mark.text.s
-        val index = whole.indexOf(part)
-        Value.Textual(if index < 0 then t"" else whole.substring(index + part.length).nn.tt)
+        val whole = subject.text
+        val part = mark.text
+        val index = Primitive.indexOf(whole, part)
+        Value.Textual(if index < 0 then "" else Primitive.substring(whole, index + part.length))
 
       case "substring" =>
         val (subject, from, extent) = arguments match
@@ -624,7 +624,7 @@ private[xylophone] object XPathEngine:
           case subject :: from :: extent :: Nil => (subject, from, extent)
           case _                                => misapplied
 
-        val whole = subject.text.s
+        val whole = subject.text
         val start = xpathRound(from.number)
 
         val limit =
@@ -634,7 +634,9 @@ private[xylophone] object XPathEngine:
         var position = 1
 
         while position <= whole.length do
-          if position >= start && position < limit then builder.append(whole.charAt(position - 1))
+          if position >= start && position < limit
+          then builder.append(Primitive.charAt(whole, position - 1))
+
           position += 1
 
         Value.Textual(builder())
@@ -643,13 +645,13 @@ private[xylophone] object XPathEngine:
         Value.Numeric(defaulted.text.length)
 
       case "normalize-space" =>
-        val whole = defaulted.text.s
+        val whole = defaulted.text
         val builder = TextBuilder()
         var pending = false
         var index = 0
 
         while index < whole.length do
-          val char = whole.charAt(index)
+          val char = Primitive.charAt(whole, index)
 
           if char == ' ' || char == '\t' || char == '\r' || char == '\n' then
             if builder.length > 0 then pending = true
@@ -664,18 +666,18 @@ private[xylophone] object XPathEngine:
 
       case "translate" =>
         val (whole, from, to) = arguments match
-          case subject :: from :: to :: Nil => (subject.text.s, from.text.s, to.text.s)
+          case subject :: from :: to :: Nil => (subject.text, from.text, to.text)
           case _                            => misapplied
 
         val builder = TextBuilder()
         var index = 0
 
         while index < whole.length do
-          val char = whole.charAt(index)
-          val mapping = from.indexOf(char)
+          val char = Primitive.charAt(whole, index)
+          val mapping = Primitive.indexOf(from, char)
 
           if mapping < 0 then builder.append(char)
-          else if mapping < to.length then builder.append(to.charAt(mapping))
+          else if mapping < to.length then builder.append(Primitive.charAt(to, mapping))
 
           index += 1
 
@@ -701,7 +703,7 @@ private[xylophone] object XPathEngine:
         val declared = (context.locus :: ancestorLoci(context.locus)).flatMap: locus =>
           locus.subject match
             case element: Xml.Element if attributeIndexOf(locus) < 0 =>
-              element.attributes.fetch(t"xml:lang") match
+              element.attributes.fetch("xml:lang") match
                 case value: Text => List(value.lower)
                 case _           => Nil
 

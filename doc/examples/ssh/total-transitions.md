@@ -12,7 +12,7 @@ frame
   code
       import alphabets.base64Standard, providers.javaBaseProvider, strategies.throwUnsafely
 
-      val blob = t"AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+      val blob = "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
       val hosts = KnownHosts(t"elsinore.example.com ssh-ed25519 $blob")
 
       def verdict(host: Host): KnownHosts.Verdict =
@@ -23,17 +23,17 @@ frame
   code
       import alphabets.base64Standard, providers.javaBaseProvider, strategies.throwUnsafely
 
-      val blob = t"AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+      val blob = "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
       val hosts = KnownHosts(t"elsinore.example.com ssh-ed25519 $blob")
 
       def verdict(host: Host): KnownHosts.Verdict =
         hosts.verify(host, Ssh.defaultPort, Ssh.KeyType.Ed25519, blob.deserialize[Base64])
 
       def advice(host: Host): Text = verdict(host) match
-        case KnownHosts.Verdict.Known   => t"connect"
-        case KnownHosts.Verdict.Unknown => t"ask before trusting"
-        case KnownHosts.Verdict.Changed => t"refuse: the key has changed"
-        case KnownHosts.Verdict.Revoked => t"refuse: the key was revoked"
+        case KnownHosts.Verdict.Known   => "connect"
+        case KnownHosts.Verdict.Unknown => "ask before trusting"
+        case KnownHosts.Verdict.Changed => "refuse: the key has changed"
+        case KnownHosts.Verdict.Revoked => "refuse: the key was revoked"
 ##
 ```
 

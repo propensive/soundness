@@ -208,7 +208,7 @@ object Stdio:
           termcapDefinitions.basicTermcap )
 
     val result: result = divert(stdio)(block)
-    Capture(result, String(out.toByteArray.nn, "UTF-8").tt, String(err.toByteArray.nn, "UTF-8").tt)
+    Capture(result, String(out.toByteArray.nn, "UTF-8"), String(err.toByteArray.nn, "UTF-8"))
 
   object MuteInputStream extends ji.InputStream:
     def read(): Int = -1
@@ -263,12 +263,12 @@ trait Stdio:
 
     def recur(): Optional[Text] = next() match
       case -1 =>
-        if line.length == 0 then Unset else line.substring(0).nn.tt
+        if line.length == 0 then Unset else line.substring(0).nn
 
       case '\n' =>
         val length = line.length
         if length > 0 && line.charAt(length - 1) == '\r' then line.setLength(length - 1)
-        line.substring(0).nn.tt
+        line.substring(0).nn
 
       case char =>
         line.append(char.toChar)
@@ -278,9 +278,9 @@ trait Stdio:
 
   // `PrintStream.write` reads the array it is handed, which its signature cannot say.
   def write(bytes: Data): Unit = out.write(Array.unsafeJvm(bytes), 0, bytes.length)
-  def print(text: Text): Unit = out.print(text.s)
+  def print(text: Text): Unit = out.print(text)
   def writeErr(bytes: Data): Unit = err.write(Array.unsafeJvm(bytes), 0, bytes.length)
-  def printErr(text: Text): Unit = err.print(text.s)
+  def printErr(text: Text): Unit = err.print(text)
   def read(array: scala.Array[Byte]): Int = in.read(array, 0, array.length)
   def read(array: scala.Array[Char]): Int = reader.read(array, 0, array.length)
   // Whether these are the JVM's own streams: the same objects, not streams equal to them.

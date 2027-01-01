@@ -13,13 +13,13 @@ alternative Only keys already known
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
 
       def uptime(known: KnownHosts): Optional[Int] =
         given KnownHosts = known
 
         endpoint.session: ssh ?=>
-          ssh.exec(t"uptime").status
+          ssh.exec("uptime").status
 alternative Trust on first use
   highlight trustOnFirstUse  a new host is accepted, and a changed key is not
   code
@@ -27,13 +27,13 @@ alternative Trust on first use
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
 
       def uptime(known: KnownHosts): Optional[Int] =
         given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(known)
 
         endpoint.session: ssh ?=>
-          ssh.exec(t"uptime").status
+          ssh.exec("uptime").status
 alternative Anything, for a test
   highlight insecurelyAcceptAll  says what it is
   code
@@ -41,13 +41,13 @@ alternative Anything, for a test
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, "hamlet", Nil)
 
       def uptime(known: KnownHosts): Optional[Int] =
         given Ssh.HostKeys = Ssh.HostKeys.insecurelyAcceptAll
 
         endpoint.session: ssh ?=>
-          ssh.exec(t"uptime").status
+          ssh.exec("uptime").status
 ##
 ```
 

@@ -45,14 +45,14 @@ detail
 
     val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
     directory.create[Directory]()
-    Git.init(directory, initialBranch = Git.Branch(t"main"))
+    Git.init(directory, initialBranch = Git.Branch("main"))
 
     directory.open[Git.Worktree](Read & Write): worktree ?=>
       val head: Stale[Git.Head] = worktree.head()
-      (worktree / "notes.txt").overwrite(t"Remember the milk")
+      (worktree / "notes.txt").overwrite("Remember the milk")
       worktree.add(worktree / "notes.txt")
-      worktree.commit(t"Add notes", head)
-      worktree.log().value.map(_.message)   // List(t"Add notes")
+      worktree.commit("Add notes", head)
+      worktree.log().value.map(_.message)   // List("Add notes")
     ```
 
     A `Git.Worktree.Handle` is also a `Git.Repo.Handle`, so every repository operation is
@@ -87,7 +87,7 @@ detail
             Git.clone(directory, clone)
 
             clone.open[Git.Worktree](Read & Write): worktree ?=>
-              worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
+              worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
               worktree.branches().value.keys   // Set(Branch(main), Branch(feature))
     alternative Native
       code
@@ -98,7 +98,7 @@ detail
             Git.clone(directory, clone)
 
             clone.open[Git.Worktree](Read & Write): worktree ?=>
-              worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
+              worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
               worktree.branches().value.keys   // Set(Branch(main), Branch(feature))
     ##
     ```
@@ -186,7 +186,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       import strategies.throwUnsafely
 
       val directory: Path on Local = p"/tmp/repo"
-      Git.init(directory, initialBranch = Git.Branch(t"main"))
+      Git.init(directory, initialBranch = Git.Branch("main"))
 
       directory.open[Git.Repo](): repo ?=>
         repo.head().value   // Git.Head.Attached(Branch(main), Unset): an unborn branch
@@ -227,9 +227,9 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           val seen = worktree.head()
-          worktree.commit(t"First", seen, allowEmpty = true)
-          capture[Git.Error](worktree.commit(t"Second", seen, allowEmpty = true)).reason
-          // Git.Error.Reason.Moved(t"HEAD", …, …): HEAD moved since `seen` was read
+          worktree.commit("First", seen, allowEmpty = true)
+          capture[Git.Error](worktree.commit("Second", seen, allowEmpty = true)).reason
+          // Git.Error.Reason.Moved("HEAD", …, …): HEAD moved since `seen` was read
         ```
 
         The reason which matters most is `Moved`: a write which was conditional on a `Stale`
@@ -294,8 +294,8 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         ```scala
         import soundness.*
 
-        safely(Git.Branch.parse(t"feature.lock"))   // Unset: `.lock` is a reserved suffix
-        safely(Git.Hash(t"0123456789abcdef"))        // Unset: not forty hexadecimal digits
+        safely(Git.Branch.parse("feature.lock"))   // Unset: `.lock` is a reserved suffix
+        safely(Git.Hash("0123456789abcdef"))        // Unset: not forty hexadecimal digits
         ```
     entry .Reason   which rule the text broke
         ```tabular
@@ -327,10 +327,10 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import soundness.*
         import strategies.throwUnsafely
 
-        val main: Git.Ref = Git.Refs.heads(t"main")
-        val notes: Git.Ref = Git.Refs.notes(t"attestations")
-        Git.Refs.parse(t"refs/remotes/origin/main") == Git.Refs.remotes(t"origin", t"main")
-        main.encode   // t"refs/heads/main"
+        val main: Git.Ref = Git.Refs.heads("main")
+        val notes: Git.Ref = Git.Refs.notes("attestations")
+        Git.Refs.parse("refs/remotes/origin/main") == Git.Refs.remotes("origin", "main")
+        main.encode   // "refs/heads/main"
         ```
 
         A `Git.Ref` is accepted wherever a `Git.Revision` is, through `.pathIsRevision`.
@@ -359,7 +359,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry .filesystem   the reference plane as a `Filesystem`: `/`-separated, `@` and `..` for self and parent
     entry .pathIsRevision   a `Git.Ref` as a `Git.Revision`, wherever one is expected
         A `Conversion`, in implicit scope: a validated ref path satisfies every rule git
-        enforces, so it is a revision as it stands, and `repo.resolve(Git.Refs.heads(t"main"))`
+        enforces, so it is a revision as it stands, and `repo.resolve(Git.Refs.heads("main"))`
         needs no wrapping.
   entry .Revision   anything git accepts where a revision is expected: a hash, a branch, a tag or an expression
     detail
@@ -373,9 +373,9 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import soundness.*
 
         val revisions: List[Git.Revision] =
-          List(Git.Revision.head(1), Git.Branch(t"main"), Git.Revision.unsafe(t"main..feature"))
+          List(Git.Revision.head(1), Git.Branch("main"), Git.Revision.unsafe("main..feature"))
 
-        revisions.map(_.text)   // List(t"HEAD~1", t"main", t"main..feature")
+        revisions.map(_.text)   // List("HEAD~1", "main", "main..feature")
         ```
     entry .head   `HEAD`, or `HEAD~n` for a positive `n`
     entry .unsafe   any text as a revision, unchecked
@@ -403,11 +403,11 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import soundness.*
         import strategies.throwUnsafely
 
-        Git.Refspec.parse(t"+refs/heads/*:refs/remotes/origin/*")
-        // Git.Refspec(t"refs/heads/*", t"refs/remotes/origin/*", true)
+        Git.Refspec.parse("+refs/heads/*:refs/remotes/origin/*")
+        // Git.Refspec("refs/heads/*", "refs/remotes/origin/*", true)
 
-        Git.Refspec.parse(t":refs/heads/gone")   // deletes `refs/heads/gone` on push
-        Git.Refspec(Git.Refs.heads(t"main")).text   // t"refs/heads/main:refs/heads/main"
+        Git.Refspec.parse(":refs/heads/gone")   // deletes `refs/heads/gone` on push
+        Git.Refspec(Git.Refs.heads("main")).text   // "refs/heads/main:refs/heads/main"
         ```
     entry .parse   reads a refspec from text, raising `Git.RefError(BadRefspec)` for one with two colons
     entry .apply   a refspec from one ref (same on both sides) or from a source and a destination ref
@@ -421,7 +421,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry #text   the refspec as git takes it: `+source:destination`
   entry .Tag   a tag by its name, distinct in type from a branch or a hash
     detail
-        `Git.Tag(t"v1.0")` is a tag name; it is a `Git.Revision`, so it resolves wherever a
+        `Git.Tag("v1.0")` is a tag name; it is a `Git.Revision`, so it resolves wherever a
         revision is expected, and `#ref` is its full path, `refs/tags/v1.0`. `.parse` checks the
         name against git's rules; the case-class constructor does not, and `.unsafe` says so.
         What a tag points at is a `.Target`, lightweight or annotated, read with
@@ -439,17 +439,17 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
-          val hash = worktree.commit(t"Release", worktree.head(), allowEmpty = true)
-          worktree.makeTag(Git.Tag(t"v1"), hash)
-          worktree.annotatedTag(Git.Tag(t"v1-annotated"), hash, t"Release one")
-          worktree.tag(Git.Tag(t"v1")).value   // Git.Tag.Target.Lightweight(hash)
+          val hash = worktree.commit("Release", worktree.head(), allowEmpty = true)
+          worktree.makeTag(Git.Tag("v1"), hash)
+          worktree.annotatedTag(Git.Tag("v1-annotated"), hash, "Release one")
+          worktree.tag(Git.Tag("v1")).value   // Git.Tag.Target.Lightweight(hash)
           worktree.tags().value.keys           // Set(Tag(v1), Tag(v1-annotated))
         ```
     entry .unsafe   a tag by its name, unchecked
     entry .parse   a tag by its name, checked against git's reference rules
         Raises `Git.RefError` for a name git would reject.
     entry .decoder   reads a tag from text, through `.parse`
-        A `Git.Tag is Decodable in Text`, so `t"v1".as[Git.Tag]` works where a
+        A `Git.Tag is Decodable in Text`, so `"v1".as[Git.Tag]` works where a
         `Tactic[Git.RefError]` is in scope.
     entry .showable   a tag shows as its name
     entry .inspectable   a tag inspects as `Tag(v1.0)`
@@ -475,7 +475,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry #ref   the tag's full reference, `refs/tags/<name>`
   entry .Branch   a branch by its name, distinct in type from a tag or a hash
     detail
-        `Git.Branch(t"main")` is a branch name; it is a `Git.Revision`, so it resolves wherever
+        `Git.Branch("main")` is a branch name; it is a `Git.Revision`, so it resolves wherever
         a revision is expected, and `#ref` is its full path, `refs/heads/main`. `.parse` checks
         the name against git's rules; the case-class constructor does not, and `.unsafe` says
         so. Branches are made with `switch(branch, head, create = true)` on a worktree, or
@@ -486,15 +486,15 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import soundness.*
         import strategies.throwUnsafely
 
-        val feature: Git.Branch = Git.Branch.parse(t"feature/login")
-        feature.ref.encode   // t"refs/heads/feature/login"
-        t"main".as[Git.Branch] == Git.Branch(t"main")
+        val feature: Git.Branch = Git.Branch.parse("feature/login")
+        feature.ref.encode   // "refs/heads/feature/login"
+        "main".as[Git.Branch] == Git.Branch("main")
         ```
     entry .unsafe   a branch by its name, unchecked
     entry .parse   a branch by its name, checked against git's reference rules
         Raises `Git.RefError` for a name git would reject.
     entry .decoder   reads a branch from text, through `.parse`
-        A `Git.Branch is Decodable in Text`, so `t"main".as[Git.Branch]` works where a
+        A `Git.Branch is Decodable in Text`, so `"main".as[Git.Branch]` works where a
         `Tactic[Git.RefError]` is in scope.
     entry .showable   a branch shows as its name
     entry .inspectable   a branch inspects as `Branch(main)`
@@ -504,7 +504,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     detail
         A `Git.Hash` is the name of an object: forty lowercase hexadecimal digits, which
         `.apply` checks and `.unsafe` does not. It is a `Git.Revision`, and it is also a
-        serpentine `Root`, on the `Notes` plane: `hash / t"attestations"` is a `NoteRef`, the
+        serpentine `Root`, on the `Notes` plane: `hash / "attestations"` is a `NoteRef`, the
         note attached to that commit in the `attestations` namespace. Equality is by text, so
         two hashes read from different places compare equal.
 
@@ -512,10 +512,10 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import soundness.*
         import strategies.throwUnsafely
 
-        val hash: Git.Hash = Git.Hash(t"5c1d2b7e3a4f60918273645566778899aabbccdd")
+        val hash: Git.Hash = Git.Hash("5c1d2b7e3a4f60918273645566778899aabbccdd")
         hash.text.length          // 40
-        hash == Git.Hash.unsafe(t"5c1d2b7e3a4f60918273645566778899aabbccdd")
-        (hash / t"attestations").namespace.encode   // t"refs/notes/attestations"
+        hash == Git.Hash.unsafe("5c1d2b7e3a4f60918273645566778899aabbccdd")
+        (hash / "attestations").namespace.encode   // "refs/notes/attestations"
         ```
 
         Objects are immutable and content-addressed, so a read keyed by a hash (`commitAt`,
@@ -534,7 +534,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry #Limit   the root type of a notes path: `Git.Hash` itself
   entry .Identity   who: a name and an email address
     detail
-        `Git.Identity(t"Hamlet", t"hamlet@example.com")` is the `user.name` and `user.email`
+        `Git.Identity("Hamlet", "hamlet@example.com")` is the `user.name` and `user.email`
         pair a commit's author and committer lines carry. A commit's committer is always read
         from the effective configuration (raising `NoSuchConfig` if either key is unset); its
         author is the same unless `commit(…, author = identity)` says otherwise, and a tag's
@@ -695,7 +695,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
             activity.updates.chain.each: report =>
               Out.println(t"${report.phase}: ${report.complete.or(0.0)*100}%")
 
-          Git.clone(t"https://github.com/propensive/soundness", directory, activity = activity)
+          Git.clone("https://github.com/propensive/soundness", directory, activity = activity)
           watcher.await()
 
         activity.complete   // true
@@ -752,7 +752,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import strategies.throwUnsafely
 
         val directory: Path on Local = p"/tmp/repo"
-        val key = Git.Config.Key.parse(t"octogenarian.answer")
+        val key = Git.Config.Key.parse("octogenarian.answer")
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           worktree.configure { config ?=> config.set(key, 42) }
@@ -764,7 +764,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry .Scope   where a setting lives: `Local`, `Worktree`, `Global` or `System`
     entry .Key   a configuration key: its section, optional subsection and name
       detail
-          `Git.Config.Key(t"remote", t"origin", t"url")` is `remote.origin.url`; `.parse` reads
+          `Git.Config.Key("remote", "origin", "url")` is `remote.origin.url`; `.parse` reads
           the dotted form, lowercasing the section and the name (the subsection is
           case-sensitive, as git has it) and raising `Git.Error(InvalidConfig)` for text with no
           section or no name.
@@ -839,10 +839,10 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
-          worktree.rebase(Git.Branch(t"main"), worktree.head()) match
+          worktree.rebase(Git.Branch("main"), worktree.head()) match
             case Git.Sequence.Outcome.Completed(head)    => t"rebased onto $head"
             case Git.Sequence.Outcome.Stopped(operation) =>
-              t"conflicts in ${operation.conflicts.join(t", ")}"
+              t"conflicts in ${operation.conflicts.join(", ")}"
         ```
     entry .Outcome   `Completed(head)`, or `Stopped(operation)` on a conflict
     entry .Verb   `Continue`, `Skip`, `Abort` or `Quit`: how an operation in progress is driven
@@ -880,12 +880,12 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import strategies.throwUnsafely
 
         val directory: Path on Local = p"/tmp/repo"
-        val main = Git.Refs.heads(t"main")
+        val main = Git.Refs.heads("main")
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
-          val seen = worktree.remoteRefs(t"origin").let(_.at(main))
+          val seen = worktree.remoteRefs("origin").let(_.at(main))
           val lease = Git.Push.Force.Lease(Map(main -> seen))
-          worktree.push(t"origin", List(Git.Refspec(main)), force = lease).value.at(main)
+          worktree.push("origin", List(Git.Refspec(main)), force = lease).value.at(main)
         ```
     entry .Force   `Never`, `Always`, or `Lease(expectations)` for `--force-with-lease`
     entry .Outcome   `Updated(from, to, forced)`, `Created(to)`, `Deleted(from)`, `UpToDate` or `Rejected(reason)`
@@ -1069,7 +1069,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
 
         directory.open[Git.Repo](Read & Write): repo ?=>
           val tip = repo.head().value.commit.or(Git.Hash.zero)
-          repo.makeBranch(Git.Branch(t"release"), tip)
+          repo.makeBranch(Git.Branch("release"), tip)
           repo.branches().value.keys
         ```
 
@@ -1114,24 +1114,24 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
             label A reading of a ref is proof of what was seen
             code
                 directory.open[Git.Repo](Read & Write): repo ?=>
-                  val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads(t"main"))
+                  val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads("main"))
           frame
             label A write is conditional on it
             code
                 directory.open[Git.Repo](Read & Write): repo ?=>
-                  val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads(t"main"))
-                  val tip = repo.resolve(Git.Branch(t"feature")).value
-                  repo.updateRef(Git.Refs.heads(t"main"), tip, seen, t"advance to feature")
+                  val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads("main"))
+                  val tip = repo.resolve(Git.Branch("feature")).value
+                  repo.updateRef(Git.Refs.heads("main"), tip, seen, "advance to feature")
           frame
             label If the ref moved in between, nothing is overwritten
             code
                 directory.open[Git.Repo](Read & Write): repo ?=>
-                  val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads(t"main"))
-                  val tip = repo.resolve(Git.Branch(t"feature")).value
-                  repo.updateRef(Git.Refs.heads(t"main"), tip, seen, t"advance to feature")
+                  val seen: Stale[Optional[Git.Hash]] = repo.ref(Git.Refs.heads("main"))
+                  val tip = repo.resolve(Git.Branch("feature")).value
+                  repo.updateRef(Git.Refs.heads("main"), tip, seen, "advance to feature")
 
-                  capture[Git.Error](repo.updateRef(Git.Refs.heads(t"main"), tip, seen)).reason
-                  // Moved(t"refs/heads/main", …, …): `seen` is no longer what the ref holds
+                  capture[Git.Error](repo.updateRef(Git.Refs.heads("main"), tip, seen)).reason
+                  // Moved("refs/heads/main", …, …): `seen` is no longer what the ref holds
           ##
           ```
 
@@ -1255,8 +1255,8 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           directory.open[Git.Worktree](Read & Write): worktree ?=>
             val hash = worktree.head().value.commit.or(Git.Hash.zero)
             val notes = worktree.ref(Git.Refs.defaultNotes)
-            worktree.addNote(hash, t"a note body", notes)
-            worktree.note(hash).value   // t"a note body"
+            worktree.addNote(hash, "a note body", notes)
+            worktree.note(hash).value   // "a note body"
           ```
       entry .appendNote   appends to the note on a commit, conditional on a reading of the notes ref
       entry .removeNote   removes the note on a commit, conditional on a reading of the notes ref
@@ -1330,9 +1330,9 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           val head = worktree.head()
-          (worktree / "notes.txt").overwrite(t"Remember the milk")
+          (worktree / "notes.txt").overwrite("Remember the milk")
           worktree.add(worktree / "notes.txt")
-          worktree.commit(t"Add notes", head)
+          worktree.commit("Add notes", head)
           worktree.status().value   // Nil: nothing left to commit
         ```
 
@@ -1468,7 +1468,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       import strategies.throwUnsafely
 
       val directory: Path on Local = p"/tmp/repo"
-      Git.init(directory, initialBranch = Git.Branch(t"main"))
+      Git.init(directory, initialBranch = Git.Branch("main"))
       Git.init(directory / "mirror.git", bare = true)
       ```
   entry .clone   clones a repository from a path, a URL or an `SshUrl` to a path
@@ -1495,7 +1495,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       Git.clone(directory, target)
 
       target.open[Git.Worktree](): cloned ?=>
-        cloned.remotes().value.map(_.name)   // List(t"origin")
+        cloned.remotes().value.map(_.name)   // List("origin")
       ```
   entry .cloneCommit   clones exactly one commit: a shallow fetch of it into a fresh repository, checked out
       `Git.cloneCommit(source, target, commit, activity)` initializes a repository at `target`,
@@ -1523,12 +1523,12 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import soundness.*
 
         val lines = List
-          ( t"diff --git a/notes.txt b/notes.txt",
-            t"--- a/notes.txt",
-            t"+++ b/notes.txt",
-            t"@@ -1 +1 @@",
-            t"-Remember the milk",
-            t"+Remember the milk and the eggs" )
+          ( "diff --git a/notes.txt b/notes.txt",
+            "--- a/notes.txt",
+            "+++ b/notes.txt",
+            "@@ -1 +1 @@",
+            "-Remember the milk",
+            "+Remember the milk and the eggs" )
 
         val files = Git.Patch.parse(lines)
         files.head.let(_.status)   // Git.Delta.Status.Modified
@@ -1571,9 +1571,9 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
-          (worktree / "notes.txt").overwrite(t"Remember the milk and the eggs")
+          (worktree / "notes.txt").overwrite("Remember the milk and the eggs")
           worktree.diff().value.map: file =>
-            t"${file.newPath.or(t"?")}: ${file.status}, ${file.hunks.size} hunks"
+            t"${file.newPath.or("?")}: ${file.status}, ${file.hunks.size} hunks"
         ```
     refer octogenarian.Git.Hunk
     refer octogenarian.Git.Patch
@@ -1647,18 +1647,18 @@ entry .Notes   the plane of git notes: a path rooted at a commit hash, descendin
       A git note is text attached to a commit without altering it, in a namespace under
       `refs/notes/`. Modelling the note's address as a serpentine path — the commit hash is
       the root (`Git.Hash` is a `Root`), and the namespace segments are the descent — lets
-      `hash / t"attestations"` build a `NoteRef` with the path operator itself, and the
+      `hash / "attestations"` build a `NoteRef` with the path operator itself, and the
       `NoteRef` extensions `target`, `namespace` and `content` read it back.
 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
 
-      val hash = Git.Hash(t"5c1d2b7e3a4f60918273645566778899aabbccdd")
-      val ref: NoteRef = hash / t"attestations" / t"build"
-      ref.encode              // t"5c1d…ccdd/attestations/build"
+      val hash = Git.Hash("5c1d2b7e3a4f60918273645566778899aabbccdd")
+      val ref: NoteRef = hash / "attestations" / "build"
+      ref.encode              // "5c1d…ccdd/attestations/build"
       ref.target == hash
-      ref.namespace.encode    // t"refs/notes/attestations/build"
+      ref.namespace.encode    // "refs/notes/attestations/build"
       ```
   refer octogenarian.NoteRef
   refer octogenarian.content
@@ -1673,8 +1673,8 @@ entry .Notes   the plane of git notes: a path rooted at a commit hash, descendin
       anything else; needs a `Tactic[Path.Error]`.
 
 entry .NoteRef   the address of a note: `Path on Notes under Git.Hash`, a commit hash with a namespace beneath it
-    A `NoteRef` is built as `hash / t"namespace"` (and may descend further: `hash / t"ci" /
-    t"attest"`). Its root is the commit the note is attached to (`target`), its descent is
+    A `NoteRef` is built as `hash / "namespace"` (and may descend further: `hash / "ci" /
+    "attest"`). Its root is the commit the note is attached to (`target`), its descent is
     the namespace under `refs/notes/` (`namespace`), and `content[value]` reads the note
     through the repository handle in scope.
 
@@ -1692,9 +1692,9 @@ entry .NoteRef   the address of a note: `Path on Notes under Git.Hash`, a commit
 
     directory.open[Git.Worktree](Read & Write): worktree ?=>
       val hash = worktree.head().value.commit.or(Git.Hash.zero)
-      val ref = Git.Refs.notes(t"greeting")
-      worktree.addNote(hash, t"hello", worktree.ref(ref), ref = ref)
-      (hash / t"greeting").content[Text].value   // t"hello"
+      val ref = Git.Refs.notes("greeting")
+      worktree.addNote(hash, "hello", worktree.ref(ref), ref = ref)
+      (hash / "greeting").content[Text].value   // "hello"
     ```
 
 entry .target   the commit a `NoteRef` is attached to: its root hash
@@ -1707,7 +1707,7 @@ entry .namespace   the fully-qualified notes ref a `NoteRef` names: `refs/notes/
     any text when the path is built.
 
 entry .content   the note a `NoteRef` addresses, decoded, read through the repository handle in scope
-    An extension on `NoteRef`: `(hash / t"ns").content[Text]` is the note's body as a
+    An extension on `NoteRef`: `(hash / "ns").content[Text]` is the note's body as a
     `Stale[Text]`, or decoded as any `value is Decodable in Text`. It needs a `Git.Repo.Handle
     & Granting[Grant.Read]` in scope — the handle an `open` block lends — and raises
     `Git.Error(NoteNotFound)` if no note is attached in that namespace. The result is
@@ -1748,7 +1748,7 @@ entry .Commandline   the backend which runs the `git` command, as `gitBackends.c
       import logging.silentLogging
       import octogenarian.Commandline
 
-      val backend: Git.Backend^ = Commandline(Commandline.Command(t"/usr/bin/git"))
+      val backend: Git.Backend^ = Commandline(Commandline.Command("/usr/bin/git"))
       ```
 
       `.reason` is the table which reads git's standard error as a `Git.Error.Reason`;
@@ -1760,7 +1760,7 @@ entry .Commandline   the backend which runs the `git` command, as `gitBackends.c
   entry .Command   the `git` executable to run, by its path
     detail
         `gitCommands.searchpathGitCommand` finds it on the search path; a program which bundles
-        its own git names it explicitly, `Commandline.Command(t"/opt/git/bin/git")`.
+        its own git names it explicitly, `Commandline.Command("/opt/git/bin/git")`.
     entry #path   the executable's path, as text
   entry .Event   what the backend logs: each `git` invocation, as a guillotine `Exec.Event`
     detail
@@ -1807,7 +1807,7 @@ entry .Gpg   signing and verifying with OpenPGP keys through `gpg`, as git does
       given Git.Verifier = Gpg.Verifier()
 
       directory.open[Git.Worktree](Read & Write): worktree ?=>
-        val hash = worktree.commit(t"Signed", worktree.head(), signer = Gpg.Signer(), allowEmpty = true)
+        val hash = worktree.commit("Signed", worktree.head(), signer = Gpg.Signer(), allowEmpty = true)
         worktree.verifyCommit(hash)   // Git.Verification.Good(userId)
       ```
   refer octogenarian.Git.Signer
@@ -1838,7 +1838,7 @@ entry .SmartHttp   remote repositories over HTTP(S) by git's smart protocol, as 
       given Git.Backend = octogenarian.Native(List(SmartHttp()))
 
       val directory: Path on Local = p"/tmp/soundness"
-      Git.clone(t"https://github.com/propensive/soundness", directory, depth = 1)
+      Git.clone("https://github.com/propensive/soundness", directory, depth = 1)
       ```
 
       The server's answers become `Git.Error`s: `401` and `403` are `Unauthorized`, `404` is
@@ -1883,7 +1883,7 @@ entry .SshCommand   remote repositories through a spawned `ssh`, as `gitTranspor
       given Git.Backend = octogenarian.Native(List(SshCommand()))
 
       val directory: Path on Local = p"/tmp/soundness"
-      Git.clone(t"git@github.com:propensive/soundness.git", directory, depth = 1)
+      Git.clone("git@github.com:propensive/soundness.git", directory, depth = 1)
       ```
   refer octogenarian.gitTransports
   refer octogenarian.SshAddress
@@ -1928,7 +1928,7 @@ entry .SshKeygen   signing and verifying with OpenSSH keys through `ssh-keygen -
       given Git.Verifier = SshKeygen.Verifier(allowed)
 
       directory.open[Git.Worktree](Read & Write): worktree ?=>
-        val hash = worktree.commit(t"Signed", worktree.head(), signer = SshKeygen.Signer(key), allowEmpty = true)
+        val hash = worktree.commit("Signed", worktree.head(), signer = SshKeygen.Signer(key), allowEmpty = true)
         worktree.verifyCommit(hash)   // Git.Verification.Good(principal)
       ```
 
@@ -1964,7 +1964,7 @@ entry .SshNative   remote repositories over the native SSH client, with no `ssh`
       given Git.Backend = octogenarian.Native(List(soundnessSsh))
 
       val directory: Path on Local = p"/tmp/soundness"
-      Git.clone(t"ssh://git@github.com/propensive/soundness.git", directory, depth = 1)
+      Git.clone("ssh://git@github.com/propensive/soundness.git", directory, depth = 1)
       ```
 
       A connection, authentication or SSH failure is `Git.Error(Unreachable(host))`, with the
@@ -1987,7 +1987,7 @@ entry .gitCommands   where the `git` executable is, each a given to import by na
   detail
       The command-line backend needs a `Commandline.Command` naming the `git` to run. Importing
       `searchpathGitCommand` finds it on the search path; a program which bundles its own git
-      binds `given Commandline.Command = Commandline.Command(t"/opt/git/bin/git")` instead.
+      binds `given Commandline.Command = Commandline.Command("/opt/git/bin/git")` instead.
 
       ```scala
       import soundness.*
@@ -2053,7 +2053,7 @@ entry .gitBackends   the two implementations of `Git.Backend`, each a given to i
 
       val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
       directory.create[Directory]()
-      Git.init(directory, initialBranch = Git.Branch(t"main"))
+      Git.init(directory, initialBranch = Git.Branch("main"))
       directory.open[Git.Repo]() { repo ?=> repo.head().value }
       ```
 
@@ -2110,10 +2110,10 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
 
       val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
       directory.create[Directory]()
-      Git.init(directory, initialBranch = Git.Branch(t"main"))
+      Git.init(directory, initialBranch = Git.Branch("main"))
 
       directory.open[Git.Worktree](): worktree ?=>
-        worktree.head().value   // Git.Head.Attached(Git.Branch(t"main"), Unset)
+        worktree.head().value   // Git.Head.Attached(Git.Branch("main"), Unset)
       ```
 
       What it reads and writes:
@@ -2487,13 +2487,13 @@ entry .SshAddress   the address of a repository reached over SSH, in either form
       ```scala
       import soundness.*
 
-      SshAddress.parse(t"ssh://git@example.com:2222/srv/repo.git")
-      // SshAddress(t"git", t"example.com", 2222, t"/srv/repo.git")
+      SshAddress.parse("ssh://git@example.com:2222/srv/repo.git")
+      // SshAddress("git", "example.com", 2222, "/srv/repo.git")
 
-      SshAddress.parse(t"git@example.com:propensive/soundness.git")
-      // SshAddress(t"git", t"example.com", Unset, t"propensive/soundness.git")
+      SshAddress.parse("git@example.com:propensive/soundness.git")
+      // SshAddress("git", "example.com", Unset, "propensive/soundness.git")
 
-      SshAddress.parse(t"https://example.com/repo.git")   // Unset
+      SshAddress.parse("https://example.com/repo.git")   // Unset
       ```
 
       In the URL form the path keeps its leading `/`; in the `scp` form it is whatever follows

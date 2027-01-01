@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 07bf5768721fa0c1000c40e87e7cbeb1
++ val document = Parser.parse("# Title\n\nSome **bold** text.")
+
+@ 0 1 0 126a721a4597547b0489551d32bbd3c6
++ val readme = "# Readme\n\nThe first paragraph.\n\nThe second."
+
+@ 0 1 0 00a9b69795495f8c0fa17e2908945246
++   case _                                             => (0, "")

@@ -42,13 +42,13 @@ import spectacular.*
 // single vestigial "month" (`Annus`) spans the whole year, so `diurnal` is the day-of-year.
 object OrdinalCalendar extends Calendar:
   object Annus extends MonthRadix
-  given annusShowable: Annus.type is Showable = _ => t"Annus"
+  given annusShowable: Annus.type is Showable = _ => "Annus"
   type Mensual = Annus.type
   type MonthUnit = Annus.type
 
   private def base: RomanCalendar = calendars.gregorianCalendar
 
-  def name: Text = t"Ordinal"
+  def name: Text = "Ordinal"
   def monthsInYear(year: Year): Int = 1
   def daysInYear(year: Year): Int = base.daysInYear(year)
   def daysInMonth(month: Annus.type, year: Year): Int = base.daysInYear(year)

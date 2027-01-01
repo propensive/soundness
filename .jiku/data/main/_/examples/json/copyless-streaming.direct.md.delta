@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 1bf3c5f6dfe3db351f515395e606b5e6
++       val blocks = Chain("""{"name": "Bur""", """bage", "parts": 12}""")
+
+@ 8 1 0 04924634de10b9a013bc638021f458ca
++       val blocks = Chain("""{"name": "Bur""", """bage", "parts": 12}""")
+
+@ 8 1 0 116acbaa57803f7a05ffa24c9f27a48c
++       val blocks = Chain("""{"name": "Bur""", """bage", "parts": 12}""")

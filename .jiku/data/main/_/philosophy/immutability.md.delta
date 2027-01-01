@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1ddf7b1759804b76189e14b087fb4351
++ play.lens(_.troupe.name = "The Mechanicals")
+
+@ 0 1 0 0dca8f83ab9724a11181ee68ec5b7eb0
++     _.troupe.name = "The Mechanicals" )

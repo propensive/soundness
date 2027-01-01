@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1d4ec4bece211c390a6afea786c6229c
++ Out.println("2.0.0-rc.1".as[Semver].show)
+
+@ 0 1 0 1b3294f1db5e92050e68521b853fb2c9
++ "2.0".as[Semver]
+
+@ 0 1 0 1601f450bb05c37916bc32ae51e78a28
++     CreatedBy("Soundness") )

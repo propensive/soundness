@@ -1,0 +1,40 @@
+jiku 2 release
+
+@ 0 1 0 03fea899de0394b717fe66a61cd4b9b1
++       handle.write(Chain("Hello, world".in[Data]))
+
+@ 0 1 0 0b8917a87469bcb5186576c656c72dca
++         (dir / "greeting.txt").overwrite("Hello directory")
+
+@ 0 1 0 0cd66392481b732a193944ababe3156c
++       file.open[File](Read & Write) { handle ?=> handle.write(Chain("more".in[Data])) }
+
+@ 0 1 0 1492935231d11c221d05541011d30757
++               handle.write(Chain("more".in[Data]))   // does not compile
+
+@ 2 1 0 15a080379b852db31dc568b358bb7069
++               handle.write(Chain("more".in[Data]))
+
+@ 2 1 0 19b394d2c20554491f76d2c3728014f7
++               handle.write(Chain("more".in[Data]))
+
+@ 0 1 0 1bcc2e8eac24b96512647bc710a57f4c
++       def text: Text = "notes"
+
+@ 0 1 0 0fbce25e81b244721e748f976dd38c35
++       handle.write(Chain("entry".in[Data]))
+
+@ 0 1 0 05ede16a3ff56b0c085535023a541aa9
++         handle.write(Chain("payload".in[Data]))
+
+@ 0 1 0 1d3f9e874ebfc5bb0bd6e769ede3abdb
++         (dir / "inner.txt").overwrite("hello")
+
+@ 0 1 0 074ab1c2dd3f8ebc031901f844a03d33
++     val request = Http.Request(Http.Get, 1.1, "example.com".as[Host], "/", Nil, () => Http.emptyBody())
+
+@ 0 1 0 037c13e6234abfc90d63828638fb2299
++         (worktree / "notes.txt").overwrite("Remember the milk")
+
+@ 0 1 0 1267be16c31a610102dca42374beea2f
++         worktree.commit("Add notes", head)

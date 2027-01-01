@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 0479f13cbaaf82a3068feb313af717c5
++       val cast = BloomFilter[Text](100, 0.01)[Blake3] + "Puck"
++       val found = known(cast, "Puck")
+
+@ 0 2 0 164141cfc5039aa91e1d14ccc8590d2e
++       val cast = BloomFilter[Text](100, 0.01)[Murmur3] + "Puck"
++       val found = known(cast, "Puck")

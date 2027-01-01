@@ -20,9 +20,9 @@ frame
       def report(married: Boolean): Text = t"Beatrice is married: $married"
 frame
   label A pair of the program's own
-  highlight Affirmation(t"aye",..t"nay")  any two words
+  highlight Affirmation("aye",.."nay")  any two words
   code
-      given affirmation: Affirmation = Affirmation(t"aye", t"nay")
+      given affirmation: Affirmation = Affirmation("aye", "nay")
 
       def report(married: Boolean): Text = t"Beatrice is married: $married"
 ##

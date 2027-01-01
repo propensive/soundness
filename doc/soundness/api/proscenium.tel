@@ -37,7 +37,7 @@ detail
     val numbers = List(3, 1, 2)                  // List[Int] & Populated: the arity is the proof
     numbers.head                                 // 3, total on a populated list
     numbers.map(_*2)                             // List(6, 2, 4)
-    Map(t"a" -> 1).at(t"b")                      // Unset
+    Map("a" -> 1).at("b")                      // Unset
     numbers.stdlib                               // a copy: scala.collection.immutable.List(3, 1, 2)
     List.from(scala.collection.immutable.List(1, 2))
     ```
@@ -434,13 +434,13 @@ entry .Sequence   an immutable indexed sequence, a tree of Proscenium's own
       ```scala
       import soundness.*
 
-      val letters = Sequence(t"a", t"b", t"c")   // Sequence[Text] & Populated
-      letters(Sec)                                // t"b"
-      letters.head                                // t"a"
+      val letters = Sequence("a", "b", "c")   // Sequence[Text] & Populated
+      letters(Sec)                                // "b"
+      letters.head                                // "a"
 
       letters match
         case Sequence(a, b, c) => a
-        case _                 => t""
+        case _                 => ""
       ```
 
       A literal of one to twelve elements is branded `& Populated`, as a `List` literal is.
@@ -562,11 +562,11 @@ entry .Map   an immutable map from keys to values, a table of Proscenium's own
       ```scala
       import soundness.*
 
-      val ages = Map(t"Romeo" -> 16, t"Juliet" -> 13)
-      ages.at(t"Romeo")           // 16
-      ages.at(t"Paris")           // Unset
-      ages.define(t"Paris", 25)   // a new map of three entries; `ages` is unchanged
-      ages.map(_ + 1)             // Map(t"Romeo" -> 17, t"Juliet" -> 14)
+      val ages = Map("Romeo" -> 16, "Juliet" -> 13)
+      ages.at("Romeo")           // 16
+      ages.at("Paris")           // Unset
+      ages.define("Paris", 25)   // a new map of three entries; `ages` is unchanged
+      ages.map(_ + 1)             // Map("Romeo" -> 17, "Juliet" -> 14)
       ```
   refer proscenium.Ledger
   refer proscenium.Set
@@ -606,10 +606,10 @@ entry .Ledger   an insertion-ordered immutable map, a table of Proscenium's own
       ```scala
       import soundness.*
 
-      val ledger = Ledger(t"c" -> 3, t"a" -> 1, t"b" -> 2)
-      ledger.keys                    // List(t"c", t"a", t"b"), in insertion order
-      ledger.at(t"a")                // 1
-      Ledger(t"a" -> 1, t"a" -> 2).at(t"a")   // 2: a later pair for the same key wins
+      val ledger = Ledger("c" -> 3, "a" -> 1, "b" -> 2)
+      ledger.keys                    // List("c", "a", "b"), in insertion order
+      ledger.at("a")                // 1
+      Ledger("a" -> 1, "a" -> 2).at("a")   // 2: a later pair for the same key wins
       ```
   refer proscenium.Map
   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: a ledger of its pairs, in order
@@ -834,7 +834,7 @@ entry .Comparison   the result of a three-way comparison: `Less`, `Same` or `Mor
 entry .Populated   a proof of non-emptiness in a value's type: `List[Int] & Populated`
     A phantom structural refinement, `Any { type Occupied = true }`, intersected with a
     collection type to record that it has at least one element. The proof is minted two
-    ways: the fixed-arity literal constructors (`List(1, 2, 3)`, `Sequence(t"a")`) brand
+    ways: the fixed-arity literal constructors (`List(1, 2, 3)`, `Sequence("a")`) brand
     their result by construction, and rudiments' `occupied` checks a value once and yields
     `Optional[self & Populated]`. The operations which are only total on a non-empty
     receiver — `head`, `last`, `tail`, `reduce` — then demand a `Populated` receiver, or
@@ -1077,7 +1077,7 @@ entry .provide   runs a block with a given of a named type supplied from the cal
 
 entry .->   `left -> right`: the pair `(left, right)`
     The tuple arrow, supplied here because `scala.Predef` made it an inline method which
-    `-Yno-predef` would otherwise lose. `Map(t"a" -> 1)` depends on it.
+    `-Yno-predef` would otherwise lose. `Map("a" -> 1)` depends on it.
 
 entry .Void   `scala.DummyImplicit`, renamed: a placeholder using-parameter
     A `(using erased void: Void)` parameter lets a method separate a type parameter the
@@ -1119,7 +1119,12 @@ entry .$conforms   Predef's `$conforms`: the given behind every `A <:< A` eviden
       Re-exported from Predef so that subtype evidence (`<:<`) still resolves under
       `-Yno-predef`; not for direct use.
 
-entry .augmentString   Predef's `String` to `StringOps` conversion, for the few `String` seams
+entry #stdlib   a `String` as the standard library's `StringOps`
+    Crosses to the standard library's operations on strings by name, as `List#stdlib` does for a
+    list: `name.stdlib.takeWhile(_ != '.')`. It costs nothing at runtime.
+
+entry #stripMargin   the lines of a `String`, each from after its first `|`
+    As in the standard library, for a triple-quoted literal laid out with the code around it.
 
 entry .intWrapper   Predef's `Int` to `RichInt`, for `until`, `to`, `max`, `min` on `Int`
 entry .longWrapper   Predef's `Long` to `RichLong`

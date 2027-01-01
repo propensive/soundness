@@ -50,54 +50,54 @@ object Erasure:
     case Ref(name: Text)
     case Array(element: Erased)
 
-  case class Unresolved(detail: Text) extends RuntimeException(detail.s)
+  case class Unresolved(detail: Text) extends RuntimeException(detail)
 
-  private val Object: Text = t"java.lang.Object"
+  private val Object: Text = "java.lang.Object"
 
   private val universal: Set[Text] =
-    Set(t"scala.Any", t"scala.AnyVal", t"scala.Matchable", t"scala.Singleton")
+    Set("scala.Any", "scala.AnyVal", "scala.Matchable", "scala.Singleton")
 
   private val specialErasure: Map[Text, Text] = Map(
-    t"scala.Any"            -> Object,
-    t"scala.Matchable"      -> Object,
-    t"scala.caps.Pure"      -> Object,
-    t"scala.AnyVal"         -> Object,
-    t"scala.Singleton"      -> Object,
-    t"scala.Tuple"          -> t"scala.Product",
-    t"scala.NonEmptyTuple"  -> t"scala.Product",
-    t"scala.*:"             -> Object,
-    t"scala.Unit"           -> t"scala.runtime.BoxedUnit")
+    "scala.Any"            -> Object,
+    "scala.Matchable"      -> Object,
+    "scala.caps.Pure"      -> Object,
+    "scala.AnyVal"         -> Object,
+    "scala.Singleton"      -> Object,
+    "scala.Tuple"          -> "scala.Product",
+    "scala.NonEmptyTuple"  -> "scala.Product",
+    "scala.*:"             -> Object,
+    "scala.Unit"           -> "scala.runtime.BoxedUnit")
 
   private val boxed: Map[Text, Text] = Map(
-    t"scala.Boolean" -> t"java.lang.Boolean",
-    t"scala.Byte"    -> t"java.lang.Byte",
-    t"scala.Short"   -> t"java.lang.Short",
-    t"scala.Char"    -> t"java.lang.Character",
-    t"scala.Int"     -> t"java.lang.Integer",
-    t"scala.Long"    -> t"java.lang.Long",
-    t"scala.Float"   -> t"java.lang.Float",
-    t"scala.Double"  -> t"java.lang.Double",
-    t"scala.Unit"    -> t"scala.runtime.BoxedUnit")
+    "scala.Boolean" -> "java.lang.Boolean",
+    "scala.Byte"    -> "java.lang.Byte",
+    "scala.Short"   -> "java.lang.Short",
+    "scala.Char"    -> "java.lang.Character",
+    "scala.Int"     -> "java.lang.Integer",
+    "scala.Long"    -> "java.lang.Long",
+    "scala.Float"   -> "java.lang.Float",
+    "scala.Double"  -> "java.lang.Double",
+    "scala.Unit"    -> "scala.runtime.BoxedUnit")
 
   private def functionClass(arity: Int): Text =
-    if arity > 22 then t"scala.runtime.FunctionXXL" else t"scala.Function$arity"
+    if arity > 22 then "scala.runtime.FunctionXXL" else t"scala.Function$arity"
 
   // The letters the JVM has for the primitive types.
   private val primitiveCodes: Map[Text, Text] = Map(
-    t"scala.Boolean" -> t"Z",
-    t"scala.Byte"    -> t"B",
-    t"scala.Short"   -> t"S",
-    t"scala.Char"    -> t"C",
-    t"scala.Int"     -> t"I",
-    t"scala.Long"    -> t"J",
-    t"scala.Float"   -> t"F",
-    t"scala.Double"  -> t"D",
-    t"scala.Unit"    -> t"V")
+    "scala.Boolean" -> "Z",
+    "scala.Byte"    -> "B",
+    "scala.Short"   -> "S",
+    "scala.Char"    -> "C",
+    "scala.Int"     -> "I",
+    "scala.Long"    -> "J",
+    "scala.Float"   -> "F",
+    "scala.Double"  -> "D",
+    "scala.Unit"    -> "V")
 
   // The classes which stand at run time for the two types that have no values of their own.
   private val bottoms: Map[Text, Text] = Map(
-    t"scala.Nothing" -> t"scala.runtime.Nothing$$",
-    t"scala.Null"    -> t"scala.runtime.Null$$")
+    "scala.Nothing" -> "scala.runtime.Nothing$",
+    "scala.Null"    -> "scala.runtime.Null$")
 
 // Scala 3's type erasure, as far as the spelling of an erased signature needs it: the rules of the
 // compiler's `TypeErasure` and `Signature` (for Scala 3 source, value classes semi-erased, in
@@ -130,12 +130,12 @@ class Erasure(universe: Universe):
         // A method with no clause at all has an expression type, whose signature names no result;
         // one with type parameters only is a polymorphic type over its result, which does.
         val result =
-          if clauses.nil then t""
-          else if name.text == t"<init>" then
+          if clauses.nil then ""
+          else if name.text == "<init>" then
             // A constructor's result is its class applied to its own type parameters, which
             // erases as the class does — to its underlying type for a value class, to `Object` for
             // `Array`.
-            owner.lay(t"scala.Unit"): info =>
+            owner.lay("scala.Unit"): info =>
               // A class read from TASTy is referred to by its address; `classRef` spells a binary
               // name.
               val reference =
@@ -150,9 +150,9 @@ class Erasure(universe: Universe):
           else
             resultSigName(Universe.typeOf(returns), scope)
 
-        t"(${parts.join(t",")})$result"
+        t"(${parts.join(",")})$result"
 
-      case _ => t"()"
+      case _ => "()"
 
   // The form of an erased signature, for whoever must write the same text from another source
   // — the compiler's own `Signature`, say, which holds these same names.
@@ -215,11 +215,11 @@ class Erasure(universe: Universe):
             if !modifiers.has(Flag.Erased) && !erasedParam(Universe.typeOf(tpt), scope) =>
             erase(Universe.typeOf(tpt), scope, vc = true)
 
-      if name.text == t"<init>" then t"(${own.map(field).join})V" else
+      if name.text == "<init>" then t"(${own.map(field).join})V" else
         val (context, result, resultScope) = flattened(Universe.typeOf(returns), scope, rhs)
 
         val returned =
-          if refersToUnit(result, resultScope) then t"V"
+          if refersToUnit(result, resultScope) then "V"
           else field(erase(result, resultScope, vc = true))
 
         t"(${(own + context).map(field).join})$returned"
@@ -227,7 +227,7 @@ class Erasure(universe: Universe):
     case Tree.ValDef(_, _, tpt, _, _) =>
       t"()${field(erase(Universe.typeOf(tpt), scope, vc = true))}"
 
-    case _ => t"()V"
+    case _ => "()V"
 
   // An erased type in the JVM's letters.
   def field(erased: Erased): Text = erased match
@@ -236,7 +236,7 @@ class Erasure(universe: Universe):
     case Erased.Ref(name) =>
       primitiveCodes.at(name).or:
         val binary = bottoms.at(name).or(universe.classOf(name).let(universe.binaryName(_)).or(name))
-        t"L${binary.s.replace('.', '/').nn};"
+        t"L${Primitive.replace(binary, '.', '/')};"
 
   // The parameters a method takes from the context functions its result is, and what is left
   // of the result: the compiler's `contextResultCount`, which counts a level of the result for
@@ -266,7 +266,8 @@ class Erasure(universe: Universe):
   :   Optional[(List[Type], Type, Optional[Scope])] =
 
     def named(name: Text): Boolean =
-      name.s.startsWith("scala.ContextFunction") || name.s.startsWith("scala.ImpureContextFunction")
+      Primitive.startsWith(name, "scala.ContextFunction") ||
+        Primitive.startsWith(name, "scala.ImpureContextFunction")
 
     tpe match
       case Type.Annotated(underlying, _) => contextual(underlying, scope)
@@ -310,16 +311,16 @@ class Erasure(universe: Universe):
     tpe match
       case Type.Poly(_, _, _, _) | Type.Method(_, _, _, _, _) =>
         val (names, result) = parts(tpe)
-        t"(${names.join(t",")})${resultSigName(result, scope)}"
+        t"(${names.join(",")})${resultSigName(result, scope)}"
 
-      case _ => t"()"
+      case _ => "()"
 
   // The signature of a member found by lookup: a Java member's is read off its descriptor; a
   // Scala member's from its declaration in its class's file.
   def signature(owner: Universe.ClassInfo, member: Member): Text =
     member.erased.or:
       owner.scope.let: scope => scope.definition(member.address).let(signature(_, scope, owner))
-      . or(t"()")
+      . or("()")
 
   // A Java member's signature from its descriptor types, which are already erased: a generic
   // method's begins with how many type parameters it has, as a Scala method's does, and each
@@ -332,17 +333,17 @@ class Erasure(universe: Universe):
         t"${render(argument)}[]"
 
       case other =>
-        Universe.className(other).let(spelling).or(t"java.lang.Object")
+        Universe.className(other).let(spelling).or("java.lang.Object")
 
     val counted: List[Text] = if typeParams > 0 then List(typeParams.tt) else Nil
-    t"(${(counted + params.map(render)).join(t",")})${render(result)}"
+    t"(${(counted + params.map(render)).join(",")})${render(result)}"
 
   def sigName(tpe: Type, scope: Optional[Scope]): Text = render(erase(tpe, scope, vc = true))
 
   // A result type erases as a parameter does, except that a reference to `Unit` stays
   // `scala.Unit`.
   def resultSigName(tpe: Type, scope: Optional[Scope]): Text =
-    if refersToUnit(tpe, scope) then t"scala.Unit" else sigName(tpe, scope)
+    if refersToUnit(tpe, scope) then "scala.Unit" else sigName(tpe, scope)
 
   // The compiler's `isRef(defn.UnitClass)`: `Unit` itself, or what leads to it through
   // transparent aliases, refinements and annotations alone. Anything else which erases as `Unit`
@@ -363,7 +364,7 @@ class Erasure(universe: Universe):
     case Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_) | Type.TypeRefDirect(_)
       | Type.TypeRefLocal(_, _) =>
       universe.resolve(tpe, scope) match
-        case Resolution.Class(info, _, _) => info.fullName == t"scala.Unit"
+        case Resolution.Class(info, _, _) => info.fullName == "scala.Unit"
 
         case Resolution.Alias(0, apply, aliasScope, _, false) =>
           refersToUnit(apply(List()), aliasScope.or(scope))
@@ -392,14 +393,14 @@ class Erasure(universe: Universe):
         case _ => Unset
 
       aliased.or(universe.resolve(tpe, scope) match
-        case Resolution.Class(info, arguments, _) => info.fullName.s match
+        case Resolution.Class(info, arguments, _) => info.fullName match
           case "scala.Array" =>
             arguments.head.lay(Erased.Ref(Object)): element =>
               if isGenericArrayElement(element, scope) then Erased.Ref(Object)
               else Erased.Array(erase(element, scope, vc = false))
 
           case "scala.*:"         => Erased.Ref(tupleErasure(tpe, scope))
-          case "scala.<repeated>" => Erased.Ref(t"scala.collection.immutable.Seq")
+          case "scala.<repeated>" => Erased.Ref("scala.collection.immutable.Seq")
 
           case "scala.&" => arguments match
             case left :: right :: Nil => erase(Type.And(left, right), scope, vc)
@@ -420,7 +421,7 @@ class Erasure(universe: Universe):
 
         case Resolution.Unknown(reason)                   => throw Unresolved(reason))
 
-    case Type.ByName(_)                => Erased.Ref(t"scala.Function0")
+    case Type.ByName(_)                => Erased.Ref("scala.Function0")
     case Type.Annotated(underlying, _) => erase(underlying, scope, vc)
     case Type.Flexible(underlying)     => erase(underlying, scope, vc)
     case Type.Super(_, underlying)     => erase(underlying, scope, vc)
@@ -453,9 +454,9 @@ class Erasure(universe: Universe):
 
     case Type.Refined(parent, name, info) =>
       val polyFunction = universe.classOf(parent, scope).lay(false): info =>
-        info.fullName == t"scala.PolyFunction"
+        info.fullName == "scala.PolyFunction"
 
-      if polyFunction && name == t"apply" then refinedApply(info, scope, vc)
+      if polyFunction && name == "apply" then refinedApply(info, scope, vc)
       else erase(parent, scope, vc)
 
     case Type.Literal(constant) =>
@@ -468,7 +469,7 @@ class Erasure(universe: Universe):
       case Resolution.Alias(arity, apply, aliasScope, _, _) =>
         // An unapplied alias of a type lambda erases as its body does, with its parameters
         // standing for themselves.
-        val any = Type.TypeRef(t"Any", Type.TermRefPkg(t"scala"))
+        val any = Type.TypeRef("Any", Type.TermRefPkg("scala"))
         erase(apply(List.fill(arity)(any)), aliasScope, vc)
 
       case Resolution.Abstract(high, boundScope)  => erase(high, boundScope, vc)
@@ -483,7 +484,7 @@ class Erasure(universe: Universe):
     val name = info.fullName
 
     specialErasure.at(name).let(Erased.Ref(_)).or:
-      Universe.functionArity(name.s) match
+      Universe.functionArity(name) match
         case arity: Int if arity >= 0 => Erased.Ref(functionClass(arity))
 
         case _ =>
@@ -502,7 +503,7 @@ class Erasure(universe: Universe):
         Universe.primitives.contains(cls.fullName)
 
       val genericArray = universe.classOf(underlying, info.scope).lay(false): cls =>
-        cls.fullName == t"scala.Array"
+        cls.fullName == "scala.Array"
 
       erased match
         case Erased.Ref(name) if Universe.primitives.contains(name) && !genericPrimitive =>
@@ -519,9 +520,9 @@ class Erasure(universe: Universe):
     def andOr(tpe: Type, scope: Optional[Scope]): Optional[Type] = tpe match
       case Type.Applied(head, arguments) => arguments match
         case left :: right :: Nil => universe.resolve(head, scope) match
-          case Resolution.Class(info, _, _) if info.fullName == t"scala.&" => Type.And(left, right)
-          case Resolution.Class(info, _, _) if info.fullName == t"scala.|" => Type.Or(left, right)
-          case _                                                           => Unset
+          case Resolution.Class(info, _, _) if info.fullName == "scala.&" => Type.And(left, right)
+          case Resolution.Class(info, _, _) if info.fullName == "scala.|" => Type.Or(left, right)
+          case _                                                          => Unset
 
         case _ => Unset
 
@@ -560,7 +561,7 @@ class Erasure(universe: Universe):
         case Resolution.Class(info, _, _) => classBound(info)
 
         case Resolution.Alias(arity, apply, aliasScope, _, _) =>
-          val arguments = List.fill(arity)(Type.TypeRef(t"Any", Type.TermRefPkg(t"scala")))
+          val arguments = List.fill(arity)(Type.TypeRef("Any", Type.TermRefPkg("scala")))
           arrayUpperBound(apply(arguments), aliasScope)
 
         case Resolution.Abstract(high, boundScope)  => arrayUpperBound(high, boundScope)
@@ -606,7 +607,7 @@ class Erasure(universe: Universe):
         case Resolution.Class(_, _, _) => false
 
         case Resolution.Alias(arity, apply, aliasScope, _, _) =>
-          val arguments = List.fill(arity)(Type.TypeRef(t"Any", Type.TermRefPkg(t"scala")))
+          val arguments = List.fill(arity)(Type.TypeRef("Any", Type.TermRefPkg("scala")))
           generic(apply(arguments), aliasScope)
 
         case Resolution.Abstract(_, _)              => !fits(tpe, scope)
@@ -621,19 +622,19 @@ class Erasure(universe: Universe):
     def arity(tpe: Type, count: Int): Int = tpe match
       case Type.Applied(constructor, List(_, tail)) =>
         universe.classOf(constructor, scope) match
-          case info: Universe.ClassInfo if info.fullName == t"scala.*:" => arity(tail, count + 1)
-          case _                                                        => -1
+          case info: Universe.ClassInfo if info.fullName == "scala.*:" => arity(tail, count + 1)
+          case _                                                       => -1
 
       case other =>
         universe.classOf(other, scope) match
-          case info: Universe.ClassInfo if info.fullName == t"scala.EmptyTuple$$" => count
-          case info: Universe.ClassInfo if info.fullName == t"scala.EmptyTuple"   => count
-          case _                                                                  => -1
+          case info: Universe.ClassInfo if info.fullName == "scala.EmptyTuple$" => count
+          case info: Universe.ClassInfo if info.fullName == "scala.EmptyTuple"  => count
+          case _                                                                => -1
 
     arity(tpe, 0) match
-      case -1                   => t"scala.Product"
+      case -1                   => "scala.Product"
       case count if count <= 22 => t"scala.Tuple$count"
-      case _                    => t"scala.runtime.TupleXXL"
+      case _                    => "scala.runtime.TupleXXL"
 
   // The compiler normalizes a match type before erasing it. Full reduction needs subtyping; this
   // reduces the nominal case — a scrutinee that is a class type, matched against class patterns
@@ -664,7 +665,7 @@ class Erasure(universe: Universe):
       // `&` applied as a type constructor is the intersection it spells, and may be named
       // through an alias, as `proscenium`'s is.
       case Type.Applied(constructor, arguments) => universe.resolve(constructor, scope) match
-        case Resolution.Class(info, _, _) if info.fullName == t"scala.&" =>
+        case Resolution.Class(info, _, _) if info.fullName == "scala.&" =>
           arguments.bind(subjects(_, scope))
 
         case Resolution.Alias(arity, apply, aliasScope, _, false) if arity == arguments.size =>
@@ -728,7 +729,7 @@ class Erasure(universe: Universe):
     case _                          => erase(info, scope, vc)
 
   private def isPure(tpe: Type, scope: Optional[Scope]): Boolean =
-    universe.classOf(tpe, scope).lay(false)(_.fullName == t"scala.caps.Pure")
+    universe.classOf(tpe, scope).lay(false)(_.fullName == "scala.caps.Pure")
 
   // The parameter count of a pickled method type, without its erased parameters.
   private def arity(methodic: Type, scope: Optional[Scope]): Int = methodic match
@@ -741,14 +742,14 @@ class Erasure(universe: Universe):
   private def erasedParam(tpe: Type, scope: Optional[Scope]): Boolean = tpe match
     case Type.Annotated(underlying, annotation) =>
       val erasedAnnotation = Universe.className(Universe.parentType(annotation)).lay(false): name =>
-        name == t"scala.annotation.internal.ErasedParam"
+        name == "scala.annotation.internal.ErasedParam"
 
       erasedAnnotation || erasedParam(underlying, scope)
 
     case other =>
       // An erased class: declared `erased`, or extending the `scala.compiletime.Erased` marker.
       universe.classOf(other, scope).lay(false): info =>
-        info.flags.contains(Flag.Erased) || universe.derivesFrom(info, t"scala.compiletime.Erased")
+        info.flags.contains(Flag.Erased) || universe.derivesFrom(info, "scala.compiletime.Erased")
 
   // --- the erased lattice -----------------------------------------------------------------
   private def isTrait(name: Text): Boolean = universe.classOf(name).lay(false)(_.isTrait)
@@ -774,7 +775,7 @@ class Erasure(universe: Universe):
       def compareClasses: Int =
         if isSubClass(first, second) then -1
         else if isSubClass(second, first) then 1
-        else first.s.compareTo(second.s)
+        else Primitive.compareTo(first, second)
 
       val primitive1 = Universe.primitives.contains(first)
       val primitive2 = Universe.primitives.contains(second)
@@ -795,11 +796,11 @@ class Erasure(universe: Universe):
   // join elementwise, and two classes join at the last minimal common base class, preferring
   // classes over traits — or `Object`.
   def erasedLub(left: Erased, right: Erased): Erased = (left, right) match
-    case (Erased.Ref(first), other) if first == t"scala.Nothing"                            => other
-    case (other, Erased.Ref(second)) if second == t"scala.Nothing"                          => other
+    case (Erased.Ref(first), other) if first == "scala.Nothing"   => other
+    case (other, Erased.Ref(second)) if second == "scala.Nothing" => other
     // `Null | C` is `C` only for a `C` that derives from `Object`: a universal trait does not.
-    case (Erased.Ref(first), other) if first == t"scala.Null" && derivesFromObject(other)   => other
-    case (other, Erased.Ref(second)) if second == t"scala.Null" && derivesFromObject(other) => other
+    case (Erased.Ref(first), other) if first == "scala.Null" && derivesFromObject(other)   => other
+    case (other, Erased.Ref(second)) if second == "scala.Null" && derivesFromObject(other) => other
 
     case (Erased.Array(first), Erased.Array(second)) =>
       (first, second) match
@@ -813,7 +814,7 @@ class Erasure(universe: Universe):
 
     case (Erased.Ref(first), Erased.Ref(second)) =>
       val superclasses =
-        baseClasses(first).filter(_ != t"scala.caps.Pure").filter(isSubClass(second, _))
+        baseClasses(first).filter(_ != "scala.caps.Pure").filter(isSubClass(second, _))
 
       // The candidates are the leading classes and the first trait: the compiler's `takeUntil`
       // keeps going only through non-traits, and stops after the first trait it meets.
@@ -827,7 +828,7 @@ class Erasure(universe: Universe):
       val candidates = takeUntil(superclasses, Nil)
 
       val minimums = candidates.filter: candidate =>
-        candidate != t"scala.*:" && candidates.all: x => !isSubClass(x, candidate) || x == candidate
+        candidate != "scala.*:" && candidates.all: x => !isSubClass(x, candidate) || x == candidate
 
       // The last of the minimums is the first of them reversed.
       minimums.reverse match
@@ -847,4 +848,4 @@ class Erasure(universe: Universe):
     case Erased.Array(_)  => true
 
     case Erased.Ref(name) =>
-      !Universe.primitives.contains(name) && name != t"scala.Nothing" && name != t"scala.Null"
+      !Universe.primitives.contains(name) && name != "scala.Nothing" && name != "scala.Null"

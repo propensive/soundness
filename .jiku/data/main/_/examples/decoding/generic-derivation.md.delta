@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1491643e88a1f96a0aa1f7933ecf397c
++ Out.println(direction("North").inspect)
++ Out.println(direction("Up").inspect)

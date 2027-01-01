@@ -56,9 +56,9 @@ import murmuration.to
 object Renderer:
 
   // U+2010 HYPHEN — the visible-but-not-soft variant used at wrap points.
-  private val Hyphen: Text = t"‐"
-  private val Space: Teletype = Teletype(t" ")
-  private val Newline: Teletype = Teletype(t"\n")
+  private val Hyphen: Text = "‐"
+  private val Space: Teletype = Teletype(" ")
+  private val Newline: Teletype = Teletype("\n")
 
   def render
     ( markdown: Markdown of Layout, width: Int )
@@ -107,7 +107,7 @@ object Renderer:
 
     case Prose.Image(destination, title, children*) =>
       val alt = children.map(plainTextOf(_)).join
-      val label = if alt.length == 0 then title.or(t"image") else alt
+      val label = if alt.length == 0 then title.or("image") else alt
       val link = Hyperlink(destination)
       e"$link(${Fg(palette.subdued)}([$label]))"
 
@@ -117,18 +117,18 @@ object Renderer:
   // For image alt-text and similar uses where we need the plain text inside
   // an inline subtree without any markup.
   private def plainTextOf(node: Prose): Text = node match
-    case Prose.Textual(text)                  => text
-    case Prose.Code(code)                     => code
-    case Prose.Softbreak                      => t" "
-    case Prose.Linebreak                      => t" "
-    case Prose.HtmlInline(_)                  => t""
-    case Prose.Emphasis(children*)            => children.map(plainTextOf(_)).join
-    case Prose.Strong(children*)              => children.map(plainTextOf(_)).join
-    case Prose.Link(_, _, children*)          => children.map(plainTextOf(_)).join
+    case Prose.Textual(text)         => text
+    case Prose.Code(code)            => code
+    case Prose.Softbreak             => " "
+    case Prose.Linebreak             => " "
+    case Prose.HtmlInline(_)         => ""
+    case Prose.Emphasis(children*)   => children.map(plainTextOf(_)).join
+    case Prose.Strong(children*)     => children.map(plainTextOf(_)).join
+    case Prose.Link(_, _, children*) => children.map(plainTextOf(_)).join
 
     case Prose.Image(_, title, children*) =>
       val inner = children.map(plainTextOf(_)).join
-      if inner.length == 0 then title.or(t"") else inner
+      if inner.length == 0 then title.or("") else inner
 
   // -- block ---------------------------------------------------------------
 
@@ -148,29 +148,29 @@ object Renderer:
 
       level match
         case 1 =>
-          val rule = e"${Fg(palette.heading)}(${t"━"*width})"
+          val rule = e"${Fg(palette.heading)}(${"━"*width})"
           wrapped + List(rule)
 
         case 2 =>
-          val rule = e"${Fg(palette.heading)}(${t"─"*width})"
+          val rule = e"${Fg(palette.heading)}(${"─"*width})"
           wrapped + List(rule)
 
         case _ =>
-          val prefix = e"${Fg(palette.subdued)}(${t"#"*level} )"
+          val prefix = e"${Fg(palette.subdued)}(${"#"*level} )"
 
           wrapped match
             case Nil =>
               List(prefix)
 
             case head :: tail =>
-              (prefix + head) :: tail.map(indent(_, t" "*(level + 1)))
+              (prefix + head) :: tail.map(indent(_, " "*(level + 1)))
 
     case Layout.Paragraph(_, children*) =>
       val styled = children.map(inlineProse(_)).join
       wrap(styled, width)
 
     case Layout.ThematicBreak(_) =>
-      List(e"${Fg(palette.rule)}(${t"─"*width})")
+      List(e"${Fg(palette.rule)}(${"─"*width})")
 
     case Layout.BlockQuote(_, children*) =>
       val bar = e"${Fg(palette.quoteBar)}(▎)"
@@ -196,7 +196,7 @@ object Renderer:
       val body: Teletype = formatted.or:
         e"${Fg(palette.subdued)}($code)"
 
-      val raw = body.cut(t"\n")
+      val raw = body.cut("\n")
       // Drop a trailing empty line that comes from a final '\n' in `code`. A cut is never
       // empty, so its `last` is total.
       val lines = if raw.last.plain.length == 0 then raw.skip(1, Bidi.Rtl) else raw
@@ -206,7 +206,7 @@ object Renderer:
     case Layout.HtmlBlock(_, html) =>
       val text: Teletype = e"${Fg(palette.subdued)}($html)"
 
-      text.cut(t"\n").absolve match
+      text.cut("\n").absolve match
         case Nil => Nil
 
         case lines @ _ :: _ =>
@@ -234,7 +234,7 @@ object Renderer:
       val rendered = items.indexed.map: (item, ordinal) =>
         val mk = marker(ordinal.n0)
         val markerSize = mk.plain.length + 1   // marker + one space
-        val hang = t" "*markerSize
+        val hang = " "*markerSize
         val inner = item.map(layoutLines(_, (width - markerSize).max(1))).filter(!_.nil)
         val joined = if tight then concatItems(inner) else interleaveBlanks(inner)
 

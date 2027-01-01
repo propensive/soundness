@@ -15,7 +15,7 @@ frame
 
       def rehearse(wings: Path on Local): Unit =
         wings.open[Scratch.File](Read & Write): file ?=>
-          file.write(Chain(t"Enter Viola".in[Data]))
+          file.write(Chain("Enter Viola".in[Data]))
 frame
   label And read back, before it is removed
   highlight file.path.read[Text]  the last use, inside the block
@@ -25,7 +25,7 @@ frame
 
       def rehearse(wings: Path on Local): Text =
         wings.open[Scratch.File](Read & Write): file ?=>
-          file.write(Chain(t"Enter Viola".in[Data]))
+          file.write(Chain("Enter Viola".in[Data]))
           file.path.read[Text]
 ##
 ```

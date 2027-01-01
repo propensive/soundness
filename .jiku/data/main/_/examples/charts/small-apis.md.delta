@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 00019201437b4a591a58be3ee786c05f
++       val deaths = Dataset("deaths")(("Hamlet", 8.0), ("Macbeth", 7.0), ("Lear", 10.0))
+
+@ 2 1 0 1bfb8b6fdfbbc2f517be3183f808d1f0
++       val deaths = Dataset("deaths")(("Hamlet", 8.0), ("Macbeth", 7.0), ("Lear", 10.0))
+
+@ 0 1 0 0bf7a392406cf353163b1538e61bb5e8
++       val deaths = Samples("deaths")(8.0, 7.0, 10.0, 6.0, 5.0)

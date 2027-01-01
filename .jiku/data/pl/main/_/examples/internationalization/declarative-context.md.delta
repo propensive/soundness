@@ -1,0 +1,13 @@
+jiku 2 language
+
+!       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+!       val parting: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
+@ 4 2 0 0ff23e4010ec1858116427efddadb886
++       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
++       val parting: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
+
+!       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+!       val parting: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
+@ 4 2 0 0c96be9df1e0b5a306d70e10bf768905
++       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
++       val parting: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")

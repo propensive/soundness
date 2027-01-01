@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 07f04a2fe736d97e1270a1e250c4762f
++       given door: ("stage_door" is Credential to Authorization) = Credential("5p34r")
+
+@ 2 1 0 1981be3b3d5e6a4e0d4804db952915a0
++       given key: ("prompt_key" is Credential to Text) = Credential("5p34r")
+
+@ 2 1 0 1f1502c1705377fc1a8aafb3a42f40ee
++       given key: ("prompt_key" is Credential to Text) = Credential("5p34r")

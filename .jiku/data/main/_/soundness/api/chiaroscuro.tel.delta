@@ -1,0 +1,44 @@
+jiku 2 release
+
+@ 0 3 0 0c7834eb8fbc7c9d19df62c60b323617
++     Person("Lear", 80).decompose
++     Person("Lear", 80).contrast(Person("Lear", 82))
++     // Juxtaposition.Collation("Person", List("name" -> Same("Lear"), "age" -> Different("80", "82", "+2")), "Person(Lear,80)", "Person(Lear,82)")
+
+@ 0 1 0 0b8c0393945a0167135495cade432d7d
++     `24.decompose` is `Decomposition.Primitive("Int", "24", 24)`, and a case class is a
+
+@ 0 1 0 13ab68abd3ec972d046f93df4d3756a1
++     x.decompose   // Decomposition.Sum("Optional", Decomposition.Primitive("Int", "12", 12), 12)
+
+@ 0 1 0 096451e2e98252af02b846c1db830f6e
++     "alpha".contrast("alphb")
+
+@ 0 2 0 0cca32b2f2e92fbc11237994857c6ed0
++       val expected = Play("Othello", Person("Othello", 49), List(Person("Iago", 28), Person("Æmilia", 32)))
++       val observed = Play("Othello", Person("Othello", 43), List(Person("Emilia", 32), Person("Iago", 28)))
+
+@ 0 1 0 04a1a934086c0b401f08a9325263c73d
++         3.contrast(5)        // Juxtaposition.Different("3", "5", "+2")
+
+@ 0 1 0 0adea089f0dbffe4125db581f3f7efb8
+
+@ 0 2 0 137f0e2bd55e00ca10b56c0138d36433
++       Person("Iago", 28).decompose
++       // Decomposition.Product("Person", Map("name" -> Primitive("Text", "Iago", "Iago"), "age" -> Primitive("Int", "28", 28)), Person("Iago", 28))
+
+@ 0 1 0 1d603c94b960b7651d85805b8fdc3e39
++       x.decompose   // Decomposition.Sum("Optional", Decomposition.Primitive("Unset", "∅", Unset), Unset)
+
+@ 0 1 0 1185d5d10dc7a1a402fcd05cca1eea7b
+
+@ 0 1 0 08bde9157142745b024b85e8e9462dfc
++       "alpha".contrast("alphb") match
+
+@ 0 2 0 05195661a3c03fff0f0c5ee775642e9c
++         case Juxtaposition.Different(left, right, _)                 => "different"
++         case Juxtaposition.Same(_)                                   => "same"
+
+@ 0 2 0 06e8b29d6730f8e009ed3be71713b16f
++       24.contrast(24).teletype.plain                // "The value 24 was expected"
++       "alpha".contrast("alphb").teletype.plain

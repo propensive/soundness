@@ -12,7 +12,7 @@ alternative Compact
 
       case class Player(name: Text, age: Int)
 
-      val written: Text = Player(t"Feste", 30).in[Text over Json]
+      val written: Text = Player("Feste", 30).in[Text over Json]
 alternative Indented
   highlight indentedJsonFormatting  newlines and indentation
   code
@@ -20,7 +20,7 @@ alternative Indented
 
       case class Player(name: Text, age: Int)
 
-      val written: Text = Player(t"Feste", 30).in[Text over Json]
+      val written: Text = Player("Feste", 30).in[Text over Json]
 ##
 ```
 

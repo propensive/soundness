@@ -59,42 +59,50 @@ private[anticipation] object Shortest:
   private final class Decimal(val digits: String, val point: Int):
     def compare(right: Decimal): Int =
       if point < right.point then -1 else if point > right.point then 1
-      else digits.compareTo(right.digits)
+      else Primitive.compareTo(digits, right.digits)
 
   private val zeros: String = "0000000"
   private val smallest: Double = java.lang.Double.MIN_VALUE
 
   @tailrec
   private def leading(string: String, index: Int): Int =
-    if index < string.length - 1 && string.startsWith("0", index) then leading(string, index + 1)
+    if index < Primitive.length(string) - 1 && Primitive.startsWith(string, "0", index)
+    then leading(string, index + 1)
     else index
 
   @tailrec
   private def trailing(string: String, start: Int, end: Int): Int =
-    if end > start + 1 && string.startsWith("0", end - 1) then trailing(string, start, end - 1)
+    if end > start + 1 && Primitive.startsWith(string, "0", end - 1)
+    then trailing(string, start, end - 1)
     else end
 
   private def power(string: String): Int =
-    if string.startsWith("+") then Integer.parseInt(string.substring(1).nn)
+    if Primitive.startsWith(string, "+") then Integer.parseInt(Primitive.substring(string, 1))
     else Integer.parseInt(string)
 
   // Reads what any platform writes for a positive, finite number which is not zero: `1234.5`,
   // `0.00012` and `1.5E-7` from Java, and `10`, `1e+21` and `5e-324` from JavaScript.
   private def decimal(string: String): Decimal =
-    val mark = Math.max(string.indexOf('e'), string.indexOf('E'))
-    val mantissa = if mark < 0 then string else string.substring(0, mark).nn
-    val exponent = if mark < 0 then 0 else power(string.substring(mark + 1).nn)
-    val dot = mantissa.indexOf('.')
-    val whole = if dot < 0 then mantissa.length else dot
-    val all = if dot < 0 then mantissa else mantissa.substring(0, dot).nn+mantissa.substring(dot + 1).nn
+    val mark = Math.max(Primitive.indexOf(string, 'e'), Primitive.indexOf(string, 'E'))
+    val mantissa = if mark < 0 then string else Primitive.substring(string, 0, mark)
+    val exponent = if mark < 0 then 0 else power(Primitive.substring(string, mark + 1))
+    val dot = Primitive.indexOf(mantissa, '.')
+    val whole = if dot < 0 then Primitive.length(mantissa) else dot
+
+    val all =
+      if dot < 0 then mantissa
+      else Primitive.substring(mantissa, 0, dot)+Primitive.substring(mantissa, dot + 1)
+
     val start = leading(all, 0)
 
-    Decimal(all.substring(start, trailing(all, start, all.length)).nn, whole - start + exponent)
+    val end = trailing(all, start, Primitive.length(all))
+    Decimal(Primitive.substring(all, start, end), whole - start + exponent)
 
   // The decimal which is a whole number times a power of ten
   private def decimal(number: Long, exponent: Int): Decimal =
     val digits = String.valueOf(number).nn
-    Decimal(digits.substring(0, trailing(digits, 0, digits.length)).nn, digits.length + exponent)
+    val length = Primitive.length(digits)
+    Decimal(Primitive.substring(digits, 0, trailing(digits, 0, length)), length + exponent)
 
   private def layout(negative: Boolean, decimal: Decimal): String =
     val digits = decimal.digits
@@ -102,12 +110,12 @@ private[anticipation] object Shortest:
     val sign = if negative then "-" else ""
 
     if point < -2 || point > 7 then
-      val rest = if digits.length < 2 then "0" else digits.substring(1).nn
-      sign+digits.substring(0, 1).nn+"."+rest+"E"+(point - 1)
-    else if point <= 0 then sign+"0."+zeros.substring(0, -point).nn+digits
-    else if digits.length <= point
-    then sign+digits+zeros.substring(0, point - digits.length).nn+".0"
-    else sign+digits.substring(0, point).nn+"."+digits.substring(point).nn
+      val rest = if Primitive.length(digits) < 2 then "0" else Primitive.substring(digits, 1)
+      sign+Primitive.substring(digits, 0, 1)+"."+rest+"E"+(point - 1)
+    else if point <= 0 then sign+"0."+Primitive.substring(zeros, 0, -point)+digits
+    else if Primitive.length(digits) <= point
+    then sign+digits+Primitive.substring(zeros, 0, point - Primitive.length(digits))+".0"
+    else sign+Primitive.substring(digits, 0, point)+"."+Primitive.substring(digits, point)
 
   def double(value: Double): String =
     if java.lang.Double.isNaN(value) then "NaN" else
@@ -122,7 +130,7 @@ private[anticipation] object Shortest:
         // A number of one digit is nearest to that digit and a zero, of all those of two
         // digits, unless it is among the least subnormal numbers, which are so far apart that
         // another of two digits may be nearer: the least of all is `4.9E-324`, not `5.0E-324`.
-        if shortest.digits.length < 2 && magnitude < 1.0e-320
+        if Primitive.length(shortest.digits) < 2 && magnitude < 1.0e-320
         then layout(negative, subnormal(magnitude/smallest*4.9406564584124654, -324))
         else layout(negative, shortest)
 
@@ -252,8 +260,8 @@ private[anticipation] object Shortest:
 
     @tailrec
     def search(count: Int): Decimal =
-      if precise.digits.length <= count then precise else
-        val number = Integer.parseInt(precise.digits.substring(0, count).nn)
+      if Primitive.length(precise.digits) <= count then precise else
+        val number = Integer.parseInt(Primitive.substring(precise.digits, 0, count))
         val exponent = precise.point - count
         val down = rounds(number, exponent)
         val up = rounds(number + 1, exponent)
@@ -262,7 +270,7 @@ private[anticipation] object Shortest:
           // The nearer of the two is told by the digits which follow, unless they are a five
           // alone: then the float is as near to midway as a `Double` can tell, and twice the
           // float is set against twice that, which is a whole number of the same unit.
-          val rest = precise.digits.substring(count).nn.compareTo("5")
+          val rest = Primitive.compareTo(Primitive.substring(precise.digits, count), "5")
           val side = if rest != 0 then rest else -order(2L*number + 1L, exponent, 2.0*exact)
 
           if side < 0 || side == 0 && number%2 == 0 then decimal(number.toLong, exponent)

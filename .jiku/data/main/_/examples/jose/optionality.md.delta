@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 8 1 0 01504f74a9c434821592446ff121e450
++       val token: Text = Jwt(Jwt.Claims(issuer = "globe")).sign(key).in[Text]
+
+@ 0 1 0 10f7a0051bd482ab13d6de725d789d36
++   highlight or("stranger")
+
+@ 8 1 0 1995042173585ca40607ee06df047a16
++       val token: Text = Jwt(Jwt.Claims(issuer = "globe")).sign(key).in[Text]
+
+@ 0 1 0 16ebeafc96e254fc048648fcd4710beb
++       val name: Text = Jwt.verify(token, key.public).claims.subject.or("stranger")

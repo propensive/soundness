@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 5 1 0 101ea40ea3fab8690fdd147421b5d7f9
++       val ticket: Protobuf = Ticket(Mark(3, 4), "Pericles").in[Protobuf]
+
+@ 5 1 0 0c9996d10310ddca13e494174bdf0f40
++       val ticket: Protobuf = Ticket(Mark(3, 4), "Pericles").in[Protobuf]

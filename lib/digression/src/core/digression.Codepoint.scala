@@ -42,4 +42,5 @@ object Codepoint:
   private[digression] val idempotentActions: Pool.Shared[Codepoint] = Pool.Shared()
 
 case class Codepoint(source: Text, line: Int) derives Discernible:
-  def text: Text = Text(s"${source.s.substring(source.s.lastIndexOf('/') + 1)}:$line")
+  def text: Text =
+    Text(s"${Primitive.substring(source, Primitive.lastIndexOf(source, '/') + 1)}:$line")

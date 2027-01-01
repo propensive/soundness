@@ -51,7 +51,6 @@ import vacuous.*
 
 import environments.javaBaseEnvironment
 import logging.silentLogging
-import pathInterfaces.pathOnLocal
 import systems.javaBaseSystem
 import workingDirectories.javaBaseWorkingDirectory
 
@@ -178,7 +177,7 @@ object Wasmtime:
         |    new wit.Ok(())
         |  }
         |}
-        |""".s.stripMargin.tt
+        |""".stripMargin
 
 // A rig whose staged code runs under wasmtime, as a component which exports `wasi:cli/run`, in
 // a process of its own for each dispatch. It is linked against `world`, or, with none given,
@@ -202,7 +201,7 @@ extends SjsirRig:
       val stream = classOf[Wasmtime].getResourceAsStream(s"/superlunary/wit/$name").nn
       try jnf.Files.copy(stream, file) finally stream.close()
 
-    Universal.toString(directory).tt
+    Universal.toString(directory)
 
   protected def linkage(using Tactic[Rig.Error]): (Artifact, List[Toolchain.Edge]) =
     given Wasi.World = world.or:
@@ -210,7 +209,7 @@ extends SjsirRig:
         case error: Path.Error =>
           Rig.Error(Rig.Error.Reason.Staging, error.message)(using error.diagnostics)
 
-      . protect(Wasi.World(standard.as[Path on Local], t"staged"))
+      . protect(Wasi.World(standard.as[Path on Local], "staged"))
 
     given WasiToolchain =
       mitigate:
@@ -230,7 +229,7 @@ extends SjsirRig:
       val builder =
         ProcessBuilder
           ( "wasmtime", "run", "-W", "function-references,gc,exceptions", "-S", "http", "-S",
-            "inherit-network", stage.target.encode.s )
+            "inherit-network", stage.target.encode )
         . redirectError(ProcessBuilder.Redirect.INHERIT).nn
 
       val process =
@@ -238,18 +237,18 @@ extends SjsirRig:
           abort(Rig.Error(Rig.Error.Reason.Invocation, m"wasmtime could not be started"))
 
       val sent = process.getOutputStream.nn
-      try sent.write(input.s.getBytes("UTF-8")) finally sent.close()
+      try sent.write(Primitive.getBytes(input, "UTF-8")) finally sent.close()
       val written = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").nn
       val status: Int = process.waitFor()
-      val code: Text = java.lang.Integer.toString(status).nn.tt
-      val mark = written.lastIndexOf(Wasmtime.mark)
+      val code: Text = java.lang.Integer.toString(status).nn
+      val mark = Primitive.lastIndexOf(written, Wasmtime.mark)
 
       // What the staged code printed is passed on, as it would be had it run here.
-      val printed = if mark < 0 then written else written.substring(0, mark).nn
-      if !printed.isEmpty then java.lang.System.out.nn.print(printed)
+      val printed = if mark < 0 then written else Primitive.substring(written, 0, mark)
+      if !Primitive.isEmpty(printed) then java.lang.System.out.nn.print(printed)
 
       if status != 0 then
         abort(Rig.Error(Rig.Error.Reason.Invocation, m"wasmtime exited with status $code"))
       else if mark < 0 then
         abort(Rig.Error(Rig.Error.Reason.Invocation, m"the component did not write its result"))
-      else written.substring(mark + Wasmtime.mark.length).nn.tt
+      else Primitive.substring(written, mark + Wasmtime.mark.length)

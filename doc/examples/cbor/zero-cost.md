@@ -15,7 +15,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val bytes: Data = Player(t"Viola", 20).in[Data over Cbor]
+      val bytes: Data = Player("Viola", 20).in[Data over Cbor]
       val viola: Player = bytes.read[Player in Cbor]
 frame
   label A generic type, which has no direct codec
@@ -26,7 +26,7 @@ frame
 
       case class Sealed[letter](letter: letter)
 
-      val bytes: Data = Sealed(t"Viola").in[Data over Cbor]
+      val bytes: Data = Sealed("Viola").in[Data over Cbor]
 ##
 ```
 

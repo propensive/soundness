@@ -16,7 +16,7 @@ frame
 
       def join(folio: Path on Local): Git.Merge.Outcome =
         folio.open[Git.Worktree](Read & Write): worktree ?=>
-          worktree.merge(Git.Branch(t"quarto"), worktree.head(), ff = Git.FastForward.Only)
+          worktree.merge(Git.Branch("quarto"), worktree.head(), ff = Git.FastForward.Only)
 frame
   label Each of its cases
   highlight Stopped(operation)  carries the paths in conflict, and the ways to go on
@@ -29,11 +29,11 @@ frame
 
       def join(folio: Path on Local): Text =
         folio.open[Git.Worktree](Read & Write): worktree ?=>
-          worktree.merge(Git.Branch(t"quarto"), worktree.head(), ff = Git.FastForward.Only) match
+          worktree.merge(Git.Branch("quarto"), worktree.head(), ff = Git.FastForward.Only) match
             case FastForwarded(head) => t"moved forward to $head"
             case Merged(head)        => t"merged as $head"
-            case UpToDate            => t"nothing to merge"
-            case Stopped(operation)  => t"stopped on a conflict"
+            case UpToDate            => "nothing to merge"
+            case Stopped(operation)  => "stopped on a conflict"
 ##
 ```
 

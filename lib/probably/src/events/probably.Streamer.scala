@@ -79,7 +79,7 @@ object Streamer:
 
   // The derived BinTEL schema for `TestEvent`, computed once; every event encodes under it.
   // Deriving it cannot fail: no two of `TestEvent`'s types share a simple name.
-  private lazy val schema: Tels = unsafely(Tels.tels[TestEvent](t"test-event"))
+  private lazy val schema: Tels = unsafely(Tels.tels[TestEvent]("test-event"))
 
   // A canonical structural rendering of the derived schema — name, document structure, and
   // select definitions with their variants, in declaration order — hashed with BLAKE3. This is
@@ -89,10 +89,10 @@ object Streamer:
     def renderType(kind: Tels.Type): Text = kind match
       case Tels.Struct(members, _) =>
         val rendered = members.to[List].map: (member: Tels.Member) => renderMember(member)
-        t"{${rendered.join(t";")}}"
+        t"{${rendered.join(";")}}"
 
-      case Tels.Scalar(_, encoding, _, _, _) => t"scalar(${encoding.or(t"")})"
-      case Tels.Flag                         => t"flag"
+      case Tels.Scalar(_, encoding, _, _, _) => t"scalar(${encoding.or("")})"
+      case Tels.Flag                         => "flag"
       case Tels.Reference(name)              => t"ref($name)"
 
     def renderMember(member: Tels.Member): Text = member match
@@ -110,12 +110,12 @@ object Streamer:
         select.variants.to[List].map: (variant: Tels.Variant) =>
           t"${variant.keyword}=${renderType(variant.variantType)}"
 
-      t"${select.name}[${variants.join(t",")}]"
+      t"${select.name}[${variants.join(",")}]"
 
     val selects =
       schema.selects.to[List].map: (select: Tels.SelectDefinition) => renderSelect(select)
 
-    val rendering: Text = t"${schema.name}|${renderType(schema.document)}|${selects.join(t"|")}"
+    val rendering: Text = t"${schema.name}|${renderType(schema.document)}|${selects.join("|")}"
 
     Blake3.hashOf(rendering.sysData, 32)
 
@@ -173,7 +173,7 @@ object Streamer:
       safely:
         equip()
 
-        val moduleClass = Class.forName(suite.s + "$", true, runtimeClass(this).getClassLoader).nn
+        val moduleClass = Class.forName(suite + "$", true, runtimeClass(this).getClassLoader).nn
         val instance = moduleClass.getField("MODULE$").nn.get(null).nn
 
         instance.absolve match

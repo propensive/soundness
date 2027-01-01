@@ -33,7 +33,7 @@ detail
 
     So a value of one library's type is converted to another's by abstracting it and
     instantiating the result, with neither library knowing of the other. A galilei path's
-    generic form is its text, `t"/home/work"`, and that text becomes a `java.nio.file.Path` or
+    generic form is its text, `"/home/work"`, and that text becomes a `java.nio.file.Path` or
     a `java.io.File` according to the path interface imported:
 
     ```scala fuel
@@ -150,7 +150,7 @@ entry .Instantiable   a typeclass building a value from the generic representati
       ```scala
       import soundness.*
 
-      def home[path: Instantiable across Paths from Text]: path = path(t"/home/work")
+      def home[path: Instantiable across Paths from Text]: path = path("/home/work")
       ```
 
       The context-bound name is itself the instance, so `path(text)` applies it. Instances
@@ -371,7 +371,7 @@ entry .HttpStreams   the domain of HTTP message bodies, with a minimal pull prot
       import soundness.*
 
       val content: HttpStreams.Content =
-        (t"text/plain", HttpStreams.Body(Data(72, 105)))
+        ("text/plain", HttpStreams.Body(Data(72, 105)))
       ```
 
       The `Body` protocol is deliberately dependency-free, so that libraries below
@@ -451,7 +451,7 @@ entry .pathInterfaces   the path types a path-producing API may return, each a g
       import soundness.*
       import pathInterfaces.javaNioPath
 
-      def home[path: Instantiable across Paths from Text]: path = path(t"/home/work")
+      def home[path: Instantiable across Paths from Text]: path = path("/home/work")
       val path: java.nio.file.Path = home[java.nio.file.Path]
       ```
 
@@ -491,7 +491,7 @@ entry .urlInterfaces   the URL types a URL-producing API may return, each a give
       import strategies.throwUnsafely
       import urlInterfaces.soundnessUrl
 
-      def site[url: Instantiable across Urls from Text]: url = url(t"https://example.com/")
+      def site[url: Instantiable across Urls from Text]: url = url("https://example.com/")
       val url: HttpUrl = site[HttpUrl]
       ```
   refer anticipation.Urls
@@ -564,7 +564,7 @@ entry .uuidInterfaces   the UUID types a UUID-producing API may return, each a g
       import uuidInterfaces.soundnessUuid
 
       def parse[uuid: Instantiable across Uuids from Text](text: Text): uuid = uuid(text)
-      parse[Uuid](t"e3b0c442-98fc-1c14-9afb-f4c8996fb924")
+      parse[Uuid]("e3b0c442-98fc-1c14-9afb-f4c8996fb924")
       ```
   refer anticipation.Uuids
   entry .soundnessUuid   inimitable's `Uuid`, parsed from text (inimitable)
@@ -599,49 +599,42 @@ entry .ipAddressInterfaces   the IP-address types an API may return, each a give
   entry .soundnessIpv6   urticose's `Ipv6`, parsed from text (urticose)
       Needs a `Tactic[IpAddress.Error]`, raised for text which is not an IPv6 address.
 
-entry .Text   the pure, opaque string type every Soundness library exchanges text as
-    `Text` is the opaque type `anticipation.internal.Text`, exported here: a `String` at
-    runtime, with no `String` methods at the type level, and pure, so the capture checker
-    treats a value of it as capturing nothing. Every Soundness API takes and returns `Text`
-    rather than `String`, and its operations come from gossamer and the collection
-    typeclasses rather than from `java.lang.String`.
+entry .Text   the string type every Soundness library exchanges text as
+    `Text` is a type alias of `String`: one type with two names. Code which uses Soundness is
+    compiled with `-Zbare-string`, which hides the methods `java.lang.String` declares, so that
+    `length`, `contains` or `trim` on a text is Soundness's operation of that name, from
+    gossamer and the collection typeclasses, and not Java's. What Java's `String` offers is
+    still to be had from `Primitive`, as in `Primitive.codePointAt(text, 0)`, and needs no
+    null-check.
 
     ```scala
     import soundness.*
 
-    val greeting: Text = t"Hello"
-    val legacy: Text = "world".tt
-    val joined: Text = greeting+t", "+legacy
-    joined.s   // back to a String, for a Java API
+    val greeting: Text = "Hello"
+    val joined: Text = greeting+", "+"world"
+    val string: String = joined   // the same type
     ```
 
-    A `String` converts implicitly where a `Text` is expected (`Text.conversion`), and `tt`
-    and `s` convert explicitly. Its companion supplies `+` with `Text` and with `String`,
-    `*` by an `Int`, the empty text as `Zeroic`, the collection typeclasses (`Traversable by
-    Char`, `Reshapable`, `Inclusive`, `Reversible`), equality with itself and with
-    `String`, and a `Typeable` so that `case text: Text` matches a `String`. All are in implicit
-    scope; none needs an import.
+    The instances which make it a first-class text type are in the companions of their
+    typeclasses, where they need no import: `+` and `*`, the empty text as `Zeroic`, the
+    collection typeclasses (`Traversable by Char`, `Reshapable`, `Inclusive`, `Reversible`) and
+    `Discernible`. There is none for `Comparable`, since text has more than one order: a
+    collation must be chosen.
 
-    A macro author should know that `Expr(text)` lifts through a quote typed inside
-    `Text`'s own scope, where the alias is transparent, so the spliced tree is typed as
-    `String & caps.Pure`; at an expansion site compiled with separation checking that fails
-    as `Text`. Lift the `String` and convert instead: `'{${Expr(text.s)}.tt}`.
+    The object `Text` makes a text of something else: an array of characters, an array of ASCII
+    bytes, or a primitive value.
 
-entry .tt   converts a `String` to `Text`: `"…".tt`
-    The explicit conversion, a runtime no-op. Prefer a `t"…"` literal for constant text.
-
-entry .ss   converts a collection of `Text` to a collection of `String`, for Java and stdlib APIs
-    `texts.ss` maps every element with `Text.s`, as an `Iterable[String]`.
+entry .tt   the text of a primitive value, such as `42.tt`, or of a `StringBuilder`
 
 entry .subsumes   whether a `Text` contains another as a substring
-    `text.subsumes(t"lo")` is substring containment through `String.indexOf`, with no
+    `text.subsumes("lo")` is substring containment through `String.indexOf`, with no
     traversal and no interim collections, which is why it is a separate extension from the
     generic collection `subsumes` (still importable as `murmuration.subsumes`).
 
     ```scala
     import soundness.*
 
-    t"Hello".subsumes(t"ell")   // true
+    "Hello".subsumes("ell")   // true
     ```
 
 entry .Textualizable   a typeclass converting a value to `Text`, for APIs which take anything textual
@@ -667,11 +660,11 @@ entry .Draft   a textual value which is still being written, from appended piece
       import soundness.*
 
       val builder = TextBuilder()
-      builder.append(t"Hello")
+      builder.append("Hello")
       builder.append(',')
-      builder.append(t" world")
+      builder.append(" world")
       builder.length   // 12
-      builder()        // t"Hello, world"
+      builder()        // "Hello, world"
       ```
 
       A draft is an exclusive capability: whoever holds one may write to it, and it cannot be
@@ -715,36 +708,11 @@ entry .Bidi   the reading direction of a positional operation: from the start or
     ```scala
     import soundness.*
 
-    t"filename.txt".keep(3, Bidi.Rtl)   // t"txt"
+    "filename.txt".keep(3, Bidi.Rtl)   // "txt"
     ```
 
     `Ltr` is the default wherever a direction is optional. The umbrella exports `Bidi`
     through gossamer.
-
-entry .internal   the home of the opaque `Text` type and its companion instances
-  hidden
-  detail
-      Not for direct use: `Text` is exported from here to the `anticipation` package, and its
-      page there has the full account.
-  entry .Text   the opaque string type; see `anticipation.Text`
-    detail
-        The opaque type `Text <: Matchable & caps.Pure`, a `String` at runtime. Its
-        companion holds the instances which make it a first-class text type.
-    entry .apply   makes `Text` from a `String`, an array of characters or an array of ASCII bytes
-        Bytes are decoded as US-ASCII; for another charset use a decoder.
-    entry .s   the `Text` as a `String`: `text.s`
-    entry .zeroic   the empty text as `Text`'s zero
-    entry .concatenable   `text+text`, concatenating two `Text`s
-    entry .addableString   `text+string`, appending a `String` to a `Text`
-    entry .multiplicable   `text*n`, repeating a `Text` `n` times; a negative count gives the empty text
-    entry .fromString   lets a `@main` method take `Text` parameters from the command line
-    entry .traversable   traverses a `Text` as its `Char`s
-    entry .reshapable   rebuilds a `Text` from a traversal of `Char`s
-    entry .inclusive   whether a `Text` contains a `Char`
-    entry .convertible   collects any traversal of `Char`s into a `Text`
-    entry .reversible   reverses a `Text`, keeping surrogate pairs intact
-    entry .conversion   converts a `String` to `Text` wherever a `Text` is expected
-    entry .typeable   lets a pattern `case text: Text` match any `String`
 
 entry .Data   immutable bytes: an `Array[Byte]` which captures nothing
   detail
@@ -779,7 +747,7 @@ entry .Encodable   a typeclass encoding a value into a named format, `value.in[F
       ```scala
       import soundness.*
 
-      42.in[Text]   // t"42"
+      42.in[Text]   // "42"
       ```
 
       The companion gives the primitives as `Text` (their `toString`), `Data` as itself, and
@@ -798,7 +766,6 @@ entry .Encodable   a typeclass encoding a value into a named format, `value.in[F
   entry .float   a `Float` encodes in `Text` by `toString`
   entry .text   `Text` encodes in `Text` as itself
   entry .char   a `Char` encodes in `Text` as a one-character text
-  entry .string   a `String` encodes in `Text` as the same text
   entry #encoded   encodes a value into the format
   entry #encode   encodes a value into the format: `value.encode`
   entry #contramap   an instance for another type, by first mapping it to this one
@@ -852,8 +819,8 @@ entry .Morphology   the format-neutral shape of an encoding, carried by a codec 
       ```scala
       import soundness.*
 
-      val person = Morphology.Obj(List(t"name" -> Morphology.Str, t"age" -> Morphology.Whole),
-          List(t"name", t"age"))
+      val person = Morphology.Obj(List("name" -> Morphology.Str, "age" -> Morphology.Whole),
+          List("name", "age"))
       ```
   entry #optional   whether a value of this shape may be absent: true only for `Opt`
       Used to compute which fields of a record are required.
@@ -1059,14 +1026,13 @@ entry .Printable   a typeclass rendering a value as text for a terminal of known
       import termcapDefinitions.basicTermcap
       import stdios.javaLangSystemStdio
 
-      Out.println(t"Hello")
+      Out.println("Hello")
       ```
 
-      The companion makes `Text`, `String` and `Char` printable as themselves; escapade
+      The companion makes `Text` and `Char` printable as themselves; escapade
       provides instances for its styled text.
   refer anticipation.Termcap
   entry .text   `Text` prints as itself, on any terminal
-  entry .string   a `String` prints as the same text
   entry .char   a `Char` prints as a one-character text
   entry #print   renders a value for a terminal with the given capabilities
   entry #contramap   an instance for another type, by first mapping each value, with the `Termcap` in context
@@ -1238,7 +1204,7 @@ entry .Focusable   a typeclass locating an element in a document, in a browser d
       import soundness.*
 
       case class TestId(name: Text)
-      given TestId is Focusable = Focusable(t"css selector", id => t"[data-testid='${id.name}']")
+      given TestId is Focusable = Focusable("css selector", id => t"[data-testid='${id.name}']")
       ```
 
       It is a pure typeclass: the rendering function must capture nothing.

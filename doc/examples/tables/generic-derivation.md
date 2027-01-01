@@ -15,7 +15,7 @@ frame
 
       case class Play(title: Text, acts: Int)
 
-      val plays = List(Play(t"Hamlet", 5), Play(t"Twelfth Night", 5))
+      val plays = List(Play("Hamlet", 5), Play("Twelfth Night", 5))
       val table = plays.tabulation.grid(48)
 frame
   label A third field
@@ -26,7 +26,7 @@ frame
 
       case class Play(title: Text, acts: Int, firstPerformed: Int)
 
-      val plays = List(Play(t"Hamlet", 5, 1601), Play(t"Twelfth Night", 5, 1602))
+      val plays = List(Play("Hamlet", 5, 1601), Play("Twelfth Night", 5, 1602))
       val table = plays.tabulation.grid(48)
 ##
 ```

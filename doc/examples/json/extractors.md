@@ -14,7 +14,7 @@ frame
 
       def title(song: Json): Text = song match
         case j"""{"title": $title}""" => title.as[Text]
-        case _                        => t"untitled"
+        case _                        => "untitled"
 frame
   label The other fields, bound as an object
   highlight $rest  a Json object of whatever else is there
@@ -23,7 +23,7 @@ frame
 
       def title(song: Json): Text = song match
         case j"""{"title": $title, $rest}""" => title.as[Text]
-        case _                               => t"untitled"
+        case _                               => "untitled"
 frame
   label An array, by its first element and the others
   highlight $others*  a Json array
@@ -33,7 +33,7 @@ frame
       def title(song: Json): Text = song match
         case j"""{"title": $title, $rest}""" => title.as[Text]
         case j"""[$first, $others*]"""       => title(first)
-        case _                               => t"untitled"
+        case _                               => "untitled"
 ##
 ```
 

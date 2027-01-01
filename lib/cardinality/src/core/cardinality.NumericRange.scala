@@ -59,7 +59,7 @@ object NumericRange:
 
     class RangeParser[min <: Double, max <: Double]
     extends FromDigits.Decimal[min ~ max]:
-      def fromDigits(digits: String): Double = apply(digits.toDouble)
+      def fromDigits(digits: String): Double = apply(java.lang.Double.parseDouble(digits))
 
     given cardinality: [min <: Double, max <: Double] => RangeParser[min, max]:
       override inline def fromDigits(digits: String): min ~ max =

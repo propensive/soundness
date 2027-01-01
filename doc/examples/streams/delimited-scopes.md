@@ -13,8 +13,8 @@ frame
       import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
       val captured = Stdio.capture:
-        Out.println(t"Enter Viola")
-        Err.println(t"Thunder")
+        Out.println("Enter Viola")
+        Err.println("Thunder")
 frame
   label One stream, sent to the other
   highlight Err.divert(Out)  for this block only
@@ -23,8 +23,8 @@ frame
 
       val captured = Stdio.capture:
         Err.divert(Out):
-          Out.println(t"Enter Viola")
-          Err.println(t"Thunder")
+          Out.println("Enter Viola")
+          Err.println("Thunder")
 ##
 ```
 

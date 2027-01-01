@@ -50,9 +50,9 @@ object Currency:
       type Transport = transport
       type Form = form
 
-      val code: Text = valueOf[self].tt
-      val name: Text = valueOf[topic].tt
-      val symbol: Text = valueOf[form].tt
+      val code: Text = valueOf[self]
+      val name: Text = valueOf[topic]
+      val symbol: Text = valueOf[form]
       val modulus: Int = valueOf[transport]
 
   // CurrencyStyle → Currency.Style
@@ -70,7 +70,7 @@ trait Currency:
   val symbol: Text
   val modulus: Int
 
-  inline def apply(value: Double): Money in Self = Money[Self](code.s, Math.round(value*modulus))
+  inline def apply(value: Double): Money in Self = Money[Self](code, Math.round(value*modulus))
 
 // open case class Currency(isoCode: Text, symbol: Text, name: Text, modulus: Int):
 //   def apply(value: Double): Money in this.type =

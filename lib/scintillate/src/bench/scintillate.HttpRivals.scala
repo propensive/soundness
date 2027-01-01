@@ -114,7 +114,8 @@ object HttpRivals:
 
   // ── The client ─────────────────────────────────────────────────────────────
 
-  private val contentLengthHeader: scala.Array[Byte] = "content-length:".getBytes("US-ASCII").nn
+  private val contentLengthHeader: scala.Array[Byte] =
+    Primitive.getBytes("content-length:", "US-ASCII")
 
   final class Connection(val owner: Thread, val socket: java.net.Socket):
     val out: java.io.OutputStream = socket.getOutputStream.nn

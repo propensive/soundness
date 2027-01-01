@@ -33,7 +33,6 @@
 package aviation
 
 import anticipation.*
-import gossamer.*
 import spectacular.*
 
 import HebrewMonth.*
@@ -48,7 +47,7 @@ class HebrewCalendar() extends Calendar:
   type MonthUnit = HebrewMonth.type
 
   private val epoch: Int = 347998
-  val name: Text = t"Hebrew"
+  val name: Text = "Hebrew"
 
   def leapYear(year: Year): Boolean = (7*year() + 1)%19 < 7
   def monthsInYear(year: Year): Int = if leapYear(year) then 13 else 12

@@ -1,0 +1,44 @@
+jiku 2 release
+
+@ 0 1 0 1e92807b82f5577604b5249266894e8b
++     val entry = Zip.Entry(% / "docs" / "hello.txt", "Hello world".in[Data])
+
+@ 0 1 0 00c483949672a8770beaf3bf2c44f07a
++         Zipfile(List(Zip.Entry(ref, "app.DefaultPlugin".in[Data]))).serialize.read[Data]
+
+@ 0 1 0 00c656c33ecd08c314e3dbe6ca7f6738
++               Zip.Entry(% / "log.txt", ("tick "*1000).in[Data]).method
+
+@ 1 1 0 0edf7f206965b66a0df978899bccba96
++                 Zip.Entry(% / "log.txt", ("tick "*1000).in[Data]).method
+
+@ 1 1 0 0fae3c6f30382f331c525de462f5b9d9
++                 Zip.Entry(% / "log.txt", ("tick "*1000).in[Data]).method
+
+@ 0 2 0 1fd2e7174a0e4b3817ca7a51391b68ea
++         val entry: Zip.Entry = Zip.Entry(ref, "Hello world".in[Data])
++         val stamped: Zip.Entry = Zip.Entry.at(ref, "Hello world".in[Data], 1709214330000L)
+
+@ 0 1 0 0cf790c1f4817c351bb949c138fae7e5
++         Zip.Entry.at(% / "a.txt", "x".in[Data], 1709214330000L)
+
+@ 0 1 0 0f2357912fa261db09485031d700763f
++         Zip.Entry(% / "lib" / "libapp.so", "payload".in[Data]).aligned(4096)
+
+@ 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
++         val entry = Zip.Entry(% / "run.sh", "echo hi".in[Data])
+
+@ 0 1 0 0192ef8f5c8f67f2163d849f2e5ab4c4
++         capture[Zip.Error](Zipfile.read("not a zip file".in[Data])).reason
+
+@ 0 1 0 10e892f852badfe815d3e480e964fb09
++       val entries = List(Zip.Entry(% / "a.txt", "alpha".in[Data]))
+
+@ 0 1 0 0493806620a27ab903a45370e2590736
++       path.write(Zipfile(entries, comment = "generated"))
+
+@ 0 1 0 1196fba2dd8f4bfd10ac74e8e9957175
++       capture[Zip.Error](Zipfile.read("this is not a zip file".in[Data])).reason
+
+@ 0 1 0 1d9dba871db33e261045fd93bd8a9c54
++       val manifest = Jar.manifest("Manifest-Version" -> "1.0", "Main-Class" -> "app.Main")

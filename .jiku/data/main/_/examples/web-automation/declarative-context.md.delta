@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 3 1 0 0fdbb56b7492826112d4f1cb87432279
++           browser.awaitElement(Name[DomId]("result"))
+
+@ 3 1 0 0992372074c523061770b0a1082ee1a6
++           browser.awaitElement(Name[DomId]("result"))

@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       val greeting: Polyglot[Text, en & fr] = en(t"Hello")
+@ 0 1 0 12352fa666f3a01010c7e658761c6c71
++       val greeting: Polyglot[Text, en & fr] = en(t"Hello")
+
+!       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+@ 0 1 0 1e4a5cba31cb77ba0759860639b52a39
++       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")

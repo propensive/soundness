@@ -45,7 +45,7 @@ import proscenium.dysasymptotics.linearSize // the suites read list sizes; the c
 given testClassloader: Classloader = Classloader[Tests.type]
 // The JVM's environment, with `XEK` naming the builder this checkout pins: under fume, the suite
 // runs in a daemon whose environment is sanitized and whose working directory is `/`.
-given testEnvironment: Environment = Enclave.environment(Workspace.xek.tt)
+given testEnvironment: Environment = Enclave.environment(Workspace.xek)
 import systems.javaBaseSystem
 import temporaryDirectories.systemTemporaryDirectory
 import workingDirectories.javaBaseWorkingDirectory
@@ -70,8 +70,8 @@ object Readers:
   // carried them exactly; compiled here for the same reason.
   def rawArgument(index: Int)(using resident: Resident): Text =
     resident.rawArgument(index) match
-      case bytes: Data => bytes.to[List].map(b => f"${b & 0xff}%02x".tt).join
-      case _           => t"(text)"
+      case bytes: Data => bytes.to[List].map(b => f"${b & 0xff}%02x").join
+      case _           => "(text)"
 
   // A resident whose clients exchange `Text` messages: `over` fixes the type `broadcast` takes and
   // `bus` yields (#2161).
@@ -81,7 +81,7 @@ object Readers:
 
   // Runs `script` with `sh -c` on the client's terminal; compiled here for the same reason.
   def terminal(script: Text)(using resident: Resident): Int =
-    resident.terminal(t"sh", List(t"-c", script))
+    resident.terminal("sh", List("-c", script))
 
 // Self-upgrade, as an application drives it; compiled here for the same reason.
 object Upgrades:
@@ -92,12 +92,12 @@ object Upgrades:
   def stage(path: Text): Text =
     safely:
       Upgrade.stage(path.as[Path on Local])
-      if Upgrade.pending then t"pending" else t"absent"
+      if Upgrade.pending then "pending" else "absent"
 
-    . or(t"failed")
+    . or("failed")
 
-  def outcome: Text = Upgrade.outcome.lay(t"none"): outcome =>
-    t"${Universal.toString(outcome.result).tt} ${outcome.candidate} ${outcome.previous}"
+  def outcome: Text = Upgrade.outcome.lay("none"): outcome =>
+    t"${Universal.toString(outcome.result)} ${outcome.candidate} ${outcome.previous}"
 
   def pending: Text = Upgrade.pending.tt
   def enabled: Text = Upgrade.enabled.tt
@@ -112,10 +112,10 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
       // over from an earlier run) never collide on process names, state
       // directories, or `pkill`/`killall` targets — a collision corrupts the
       // daemon handshake and makes these tests flaky under load.
-      val name:        Text = t"e${Uuid()(using capricious.Random.global).text.cut(t"-").head}"
-      val upgradeName: Text = t"u${Uuid()(using capricious.Random.global).text.cut(t"-").head}"
-      val selfuName:   Text = t"s${Uuid()(using capricious.Random.global).text.cut(t"-").head}"
-      val dispName:    Text = t"d${Uuid()(using capricious.Random.global).text.cut(t"-").head}"
+      val name:        Text = t"e${Uuid()(using capricious.Random.global).text.cut("-").head}"
+      val upgradeName: Text = t"u${Uuid()(using capricious.Random.global).text.cut("-").head}"
+      val selfuName:   Text = t"s${Uuid()(using capricious.Random.global).text.cut("-").head}"
+      val dispName:    Text = t"d${Uuid()(using capricious.Random.global).text.cut("-").head}"
 
       safely(sh"pkill $name".exec[Exit]())
       snooze(0.1*Second)
@@ -138,15 +138,15 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             cli:
               arguments match
                 case Nil =>
-                  execute(Out.print(t"ready") yet Exit.Ok)
+                  execute(Out.print("ready") yet Exit.Ok)
 
                 case Argument("args") :: arguments =>
                   execute:
-                    Out.print(arguments.map(_()).join(t"\n")) yet Exit.Ok
+                    Out.print(arguments.map(_()).join("\n")) yet Exit.Ok
 
                 case Argument("lines") :: arguments =>
                   execute:
-                    Out.print(arguments.map(_()).join(t"\n") + t"\n") yet Exit.Ok
+                    Out.print(arguments.map(_()).join("\n") + "\n") yet Exit.Ok
 
                 case Argument("echo") :: text :: Nil =>
                   execute(Out.print(text()) yet Exit.Ok)
@@ -175,14 +175,14 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                     spew(0)
 
                 case Argument("invoked") :: Nil =>
-                  execute(Out.print(resident.invokedAs.or(t"(unset)")) yet Exit.Ok)
+                  execute(Out.print(resident.invokedAs.or("(unset)")) yet Exit.Ok)
 
                 case Argument("umask") :: Nil =>
-                  execute(Out.print(resident.umask.let(_.octal).or(t"(unset)")) yet Exit.Ok)
+                  execute(Out.print(resident.umask.let(_.octal).or("(unset)")) yet Exit.Ok)
 
                 case Argument("size") :: Nil =>
                   execute:
-                    Out.print(resident.windowSize.let(size => t"${size(0)}x${size(1)}").or(t"(unset)"))
+                    Out.print(resident.windowSize.let(size => t"${size(0)}x${size(1)}").or("(unset)"))
                     Exit.Ok
 
                 case Argument("sleep") :: Argument(As[Int](seconds)) :: Nil =>
@@ -201,16 +201,16 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 // directory it runs in, a variable of its own environment and of the one it was
                 // launched with, and the permissions a file it creates is given.
                 case Argument("daemon-pwd") :: Nil =>
-                  execute(Out.print(jl.System.getProperty("user.dir").nn.tt) yet Exit.Ok)
+                  execute(Out.print(jl.System.getProperty("user.dir").nn) yet Exit.Ok)
 
                 case Argument("daemon-env") :: Argument(variable) :: Nil =>
                   execute:
-                    val value: Optional[Text] = Optional(jl.System.getenv(variable.s)).let(_.tt)
-                    Out.print(value.or(t"(unset)")) yet Exit.Ok
+                    val value: Optional[Text] = Optional(jl.System.getenv(variable))
+                    Out.print(value.or("(unset)")) yet Exit.Ok
 
                 case Argument("launch-env") :: Argument(variable) :: Nil =>
                   execute:
-                    Out.print(DaemonEnvironment.variable(variable).or(t"(unset)")) yet Exit.Ok
+                    Out.print(DaemonEnvironment.variable(variable).or("(unset)")) yet Exit.Ok
 
                 case Argument("daemon-umask") :: Nil =>
                   execute:
@@ -221,10 +221,10 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                       temporaryDirectory[Path on Local].open[Scratch](Read & Write): scratch ?=>
                         // `jnf` rather than serpentine's `/`, which the staging compiler of
                         // this daemon's body cannot resolve.
-                        val path = jnf.Path.of(scratch.stem.encode.s, "file").nn
+                        val path = jnf.Path.of(scratch.stem.encode, "file").nn
                         jnf.Files.getPosixFilePermissions(jnf.Files.createFile(path)).nn
 
-                    Out.print(jnf.attribute.PosixFilePermissions.toString(mode).nn.tt) yet Exit.Ok
+                    Out.print(jnf.attribute.PosixFilePermissions.toString(mode).nn) yet Exit.Ok
 
                 case Argument("pwd") :: Nil =>
                   execute:
@@ -232,13 +232,13 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
                 case Argument("cat") :: Nil =>
                   execute:
-                    val line: Text = In.readLine().or(t"")
+                    val line: Text = In.readLine().or("")
                     Out.print(line) yet Exit.Ok
 
                 case Argument("cooked") :: Nil =>
                   execute:
                     resident.cooked:
-                      val line: Text = In.readLine().or(t"")
+                      val line: Text = In.readLine().or("")
                       Out.print(t"[$line]")
 
                     Exit.Ok
@@ -248,7 +248,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 case Argument("concealed") :: Nil =>
                   execute:
                     resident.concealed:
-                      val line: Text = In.readLine().or(t"")
+                      val line: Text = In.readLine().or("")
                       Out.print(t"[$line]")
 
                     Exit.Ok
@@ -264,7 +264,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 case Argument("cooked-then-sleep") :: Nil =>
                   execute:
                     resident.cooked:
-                      val line: Text = In.readLine().or(t"")
+                      val line: Text = In.readLine().or("")
                       Out.println(t"[$line]")
 
                     snooze(30*Second) yet Exit.Ok
@@ -276,7 +276,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 // A command run on the client's terminal, and the status it ended with.
                 case Argument("terminal") :: rest =>
                   execute:
-                    val code = Readers.terminal(rest.map(_()).join(t" "))
+                    val code = Readers.terminal(rest.map(_()).join(" "))
                     Out.print(t"exit=$code") yet Exit.Ok
 
                 case Argument("signal") :: Nil =>
@@ -293,7 +293,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                         Signal.Response.Accept
 
                     val raw: Text | Null = received.poll(2L, juc.TimeUnit.SECONDS)
-                    val text: Text = if raw == null then t"(timeout)" else raw
+                    val text: Text = if raw == null then "(timeout)" else raw
                     Out.print(text) yet Exit.Ok
 
                 case Argument("trap-reject") :: Nil =>
@@ -307,13 +307,13 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
                     trap:
                       case Signal(Interrupt.Int, _, _, _) =>
-                        received.offer(t"outer")
+                        received.offer("outer")
                         Signal.Response.Accept
 
                     trap { case Signal(_: UnixSignal, _, _, _) => Signal.Response.Defer }
 
                     val raw: Text | Null = received.poll(2L, juc.TimeUnit.SECONDS)
-                    val text: Text = if raw == null then t"(timeout)" else raw
+                    val text: Text = if raw == null then "(timeout)" else raw
                     Out.print(text) yet Exit.Ok
 
                 case Argument("trap-undefined") :: Nil =>
@@ -338,12 +338,12 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
                     trap:
                       case Signal(Interrupt.Int, _, _, _) =>
-                        received.offer(t"trap")
+                        received.offer("trap")
                         Signal.Response.Accept
 
                     val heard: Text = interactive: terminal ?=>
                       val raw: Text | Null = received.poll(3L, juc.TimeUnit.SECONDS)
-                      if raw == null then t"(timeout)" else raw
+                      if raw == null then "(timeout)" else raw
 
                     Out.print(heard) yet Exit.Ok
 
@@ -355,8 +355,8 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                       val events = terminal.eventIterator()
 
                       def signal(): Text = events.next() match
-                        case Interrupt.Int      => t"event"
-                        case Iterator.Exhausted => t"(ended)"
+                        case Interrupt.Int      => "event"
+                        case Iterator.Exhausted => "(ended)"
                         case _                  => signal()
 
                       signal()
@@ -380,9 +380,9 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                         case Keypress.CharKey(_) | Iterator.Exhausted => ()
                         case _                                        => key()
 
-                      Out.println(t"ready")
+                      Out.println("ready")
                       key()
-                      Out.println(t"read")
+                      Out.println("read")
 
                     snooze(30*Second) yet Exit.Ok
 
@@ -402,13 +402,13 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                     import strategies.throwUnsafely
 
                     Installer.install(force = true, target = dir().as[Path on Local])
-                    Out.print(t"installed")
+                    Out.print("installed")
                     Exit.Ok
 
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       sh"rm -f $stateDir/fail".exec[Unit]()
@@ -418,21 +418,24 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
           suite(m"Basic invocation"):
             test(m"first invocation prints expected output"):
               sh"$tool echo hello".exec[Text]()
-            . check(_ == t"hello")
+            . check(_ == "hello")
 
             test(m"second invocation reuses the daemon"):
               sh"$tool echo hello".exec[Text]()
               sh"$tool echo world".exec[Text]()
-            . check(_ == t"world")
+            . check(_ == "world")
 
             // The launcher's path as `dir/../dir/tool`, which the client passes on as written.
             test(m"a launcher started through a path with `..` is served"):
-              val path: String = tool.encode.s
-              val name: Int = path.lastIndexOf('/')
-              val directory: Int = path.lastIndexOf('/', name - 1)
-              val dotted: Text = (path.substring(0, name).nn+"/.."+path.substring(directory).nn).tt
+              val path: String = tool.encode
+              val name: Int = Primitive.lastIndexOf(path, '/')
+              val directory: Int = Primitive.lastIndexOf(path, '/', name - 1)
+
+              val dotted: Text =
+                Primitive.substring(path, 0, name)+"/.."+Primitive.substring(path, directory)
+
               sh"$dotted echo dotted".exec[Text]()
-            . check(_ == t"dotted")
+            . check(_ == "dotted")
 
             test(m"exit code 0 is returned on success"):
               sh"$tool".exec[Exit]()
@@ -452,35 +455,35 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             test(m"the daemon still serves after an invocation threw an Error"):
               sh"$tool echo after".exec[Text]()
-            . check(_ == t"after")
+            . check(_ == "after")
 
           suite(m"Argument passing"):
             test(m"single argument is passed through"):
               sh"$tool args one".exec[Text]()
-            . check(_ == t"one")
+            . check(_ == "one")
 
             test(m"multiple arguments are passed through"):
               sh"$tool args one two three".exec[Text]()
-            . check(_ == t"one\ntwo\nthree")
+            . check(_ == "one\ntwo\nthree")
 
             test(m"argument with spaces is preserved"):
-              val arg = t"hello world"
+              val arg = "hello world"
               sh"$tool args $arg".exec[Text]()
-            . check(_ == t"hello world")
+            . check(_ == "hello world")
 
             test(m"empty argument is preserved"):
               sh"$tool args '' something".exec[Text]()
-            . check(_ == t"\nsomething")
+            . check(_ == "\nsomething")
 
             test(m"trailing newline in output is preserved"):
               sh"$tool lines one two three".exec[Text]()
-            . check(_ == t"one\ntwo\nthree\n")
+            . check(_ == "one\ntwo\nthree\n")
 
           suite(m"Environment forwarding"):
             test(m"environment variable is forwarded"):
-              val env = t"TEST_ETHEREAL_VAR=hello_ethereal"
+              val env = "TEST_ETHEREAL_VAR=hello_ethereal"
               sh"env $env $tool env TEST_ETHEREAL_VAR".exec[Text]()
-            . check(_ == t"hello_ethereal")
+            . check(_ == "hello_ethereal")
 
           suite(m"Working directory"):
             test(m"working directory is forwarded"):
@@ -491,28 +494,28 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
           suite(m"Daemon process state"):
             test(m"the daemon runs in the root directory"):
               sh"$tool daemon-pwd".exec[Text]()
-            . check(_ == t"/")
+            . check(_ == "/")
 
             test(m"the daemon's own environment keeps PATH"):
               sh"$tool daemon-env PATH".exec[Text]()
-            . check(_ != t"(unset)")
+            . check(_ != "(unset)")
 
             test(m"the daemon's own environment drops the launching variables"):
               sh"$tool daemon-env XEK".exec[Text]()
-            . check(_ == t"(unset)")
+            . check(_ == "(unset)")
 
             test(m"the launching environment is recorded for the daemon"):
               sh"$tool launch-env XEK".exec[Text]()
-            . check(_ == Workspace.xek.tt)
+            . check(_ == Workspace.xek)
 
             test(m"the daemon creates files under a umask of 077"):
               sh"$tool daemon-umask".exec[Text]()
-            . check(_ == t"rw-------")
+            . check(_ == "rw-------")
 
           suite(m"Stderr forwarding"):
             test(m"stderr output is forwarded"):
               sh"$tool stderr 'error message'".exec[Stderr]().text.trim
-            . check(_ == t"error message")
+            . check(_ == "error message")
 
           suite(m"Invocation context"):
             test(m"a write to stdout with no reader ends the invocation"):
@@ -524,7 +527,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             test(m"the daemon still serves after an invocation lost its reader"):
               sh"$tool echo after".exec[Text]()
-            . check(_ == t"after")
+            . check(_ == "after")
 
             val alias = temporaryDirectory[Path on Local]/t"alias-$name"
 
@@ -535,11 +538,11 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             test(m"the invocation's umask is reported"):
               sh"sh -c 'umask 027; $tool umask'".exec[Text]()
-            . check(_ == t"027")
+            . check(_ == "027")
 
             test(m"no terminal size is reported when no stream is a terminal"):
               sh"$tool size".exec[Text]()
-            . check(_ == t"(unset)")
+            . check(_ == "(unset)")
 
           suite(m"Interrupt forwarding"):
             test(m"SIGTERM causes the launcher to exit"):
@@ -558,7 +561,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 snooze(0.1*Second)
                 sh"kill -WINCH ${proc.pid.value}".exec[Unit]()
                 proc.await(3*Second)
-            . check(_ == t"WINCH")
+            . check(_ == "WINCH")
 
             test(m"SIGUSR1 is forwarded to the application"):
               supervise:
@@ -567,7 +570,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"kill -USR1 ${proc.pid.value}".exec[Unit]()
                 proc.await(3*Second)
 
-            . check(_ == t"USR1")
+            . check(_ == "USR1")
 
             test(m"SIGUSR2 is forwarded to the application"):
               supervise:
@@ -576,7 +579,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"kill -USR2 ${proc.pid.value}".exec[Unit]()
                 proc.await(3*Second)
 
-            . check(_ == t"USR2")
+            . check(_ == "USR2")
 
             test(m"SIGHUP is forwarded to the application"):
               supervise:
@@ -585,7 +588,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"kill -HUP ${proc.pid.value}".exec[Unit]()
                 proc.await(3*Second)
 
-            . check(_ == t"HUP")
+            . check(_ == "HUP")
 
             test(m"SIGINT is forwarded to the application"):
               supervise:
@@ -594,7 +597,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"kill -INT ${proc.pid.value}".exec[Unit]()
                 proc.await(3*Second)
 
-            . check(_ == t"INT")
+            . check(_ == "INT")
 
             test(m"trap returning Reject lets the launcher fall back to OS default"):
               supervise:
@@ -611,7 +614,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"kill -INT ${proc.pid.value}".exec[Unit]()
                 proc.await(3*Second)
 
-            . check(_ == t"outer")
+            . check(_ == "outer")
 
             // A terminal session's own trap is for the window's size. Any other signal is
             // the program's before it is the session's, and is nobody's once the session is
@@ -623,7 +626,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"kill -INT ${proc.pid.value}".exec[Unit]()
                 proc.await(5*Second)
 
-            . check(_ == t"trap")
+            . check(_ == "trap")
 
             test(m"a terminal session reads a signal which no trap claims"):
               supervise:
@@ -632,7 +635,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"kill -INT ${proc.pid.value}".exec[Unit]()
                 proc.await(5*Second)
 
-            . check(_ == t"event")
+            . check(_ == "event")
 
             test(m"a terminal session which has ended claims no signal"):
               supervise:
@@ -769,11 +772,11 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             test(m"the next invocation after a shutdown starts a fresh daemon"):
               sh"rm -f $stateDir/fail".exec[Unit]()
               sh"$tool echo fresh".exec[Text]()
-            . check(_ == t"fresh")
+            . check(_ == "fresh")
 
             test(m"the socket admits only its owner"):
               sh"stat -f %Lp $stateDir/socket".exec[Text]().trim
-            . check(_ == t"600")
+            . check(_ == "600")
 
             test(m"recovery after daemon is killed with SIGKILL"):
               supervise:
@@ -783,7 +786,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 snooze(0.1*Second)
                 sh"$tool echo recovered".exec[Text]()
 
-            . check(_ == t"recovered")
+            . check(_ == "recovered")
 
             test(m"stale pid file is cleaned up"):
               supervise:
@@ -797,7 +800,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"rm -f $stateDir/fail".exec[Unit]()
                 sh"$tool echo fresh".exec[Text]()
 
-            . check(_ == t"fresh")
+            . check(_ == "fresh")
 
             test(m"fail file is removed after 2 seconds"):
               supervise:
@@ -807,7 +810,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 snooze(2.5*Second)
                 sh"$tool echo after-fail".exec[Text]()
 
-            . check(_ == t"after-fail")
+            . check(_ == "after-fail")
 
           suite(m"Concurrent invocations"):
             test(m"parallel invocations share the same daemon"):
@@ -826,7 +829,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 sh"$tool echo $i".exec[Text]()
               List.from(results).map(_.trim)
 
-            . check(_ == List(t"1", t"2", t"3", t"4", t"5"))
+            . check(_ == List("1", "2", "3", "4", "5"))
 
           suite(m"Forced kill and cleanup"):
             test(m"daemon survives launcher SIGKILL"):
@@ -838,7 +841,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 snooze(0.1*Second)
                 sh"$tool echo still-alive".exec[Text]()
 
-            . check(_ == t"still-alive")
+            . check(_ == "still-alive")
 
             test(m"launcher exits when daemon is killed"):
               supervise:
@@ -854,13 +857,13 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             test(m"new daemon starts after previous was killed"):
               sh"$tool echo restarted".exec[Text]()
 
-            . check(_ == t"restarted")
+            . check(_ == "restarted")
 
           suite(m"State file integrity"):
             test(m"build file records build id, size and mtime"):
               sh"$tool echo probe".exec[Unit]()
               val content = sh"cat $stateDir/build".exec[Text]().trim
-              val fields = content.cut(t" ").stdlib
+              val fields = content.cut(" ").stdlib
 
               fields.length == 3
                 && safely(fields(0).as[Long]).let(_ => true).or(false)
@@ -893,9 +896,9 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             . check(_ == Exit.Ok)
 
             test(m"reinstallation replaces the target's inode"):
-              val inode1 = sh"ls -i $installDir/$name".exec[Text]().trim.cut(t" ").head
+              val inode1 = sh"ls -i $installDir/$name".exec[Text]().trim.cut(" ").head
               sh"$tool install $installDir".exec[Text]()
-              val inode2 = sh"ls -i $installDir/$name".exec[Text]().trim.cut(t" ").head
+              val inode2 = sh"ls -i $installDir/$name".exec[Text]().trim.cut(" ").head
               inode1 != inode2
 
             . check(_ == true)
@@ -906,35 +909,35 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             test(m"pipe input is forwarded to the application"):
               (sh"echo 'piped input'" | sh"$tool cat").exec[Text]()
 
-            . check(_ == t"piped input")
+            . check(_ == "piped input")
 
             // No terminal: the launcher refuses to run anything, with 127, at once.
             test(m"a command on the terminal is refused without one"):
               (sh"echo" | sh"$tool terminal true").exec[Text]()
-            . check(_ == t"exit=127")
+            . check(_ == "exit=127")
 
           suite(m"Client descriptors"):
             val file = temporaryDirectory[Path on Local]/t"input-$name"
 
             test(m"a process substitution is readable in the daemon"):
               sh"bash -c '$tool read <(printf substituted)'".exec[Text]()
-            . check(_ == t"substituted")
+            . check(_ == "substituted")
 
             test(m"/dev/stdin on a pipe is readable in the daemon"):
               (sh"printf piped" | sh"$tool read /dev/stdin").exec[Text]()
-            . check(_ == t"piped")
+            . check(_ == "piped")
 
             test(m"/dev/stdin on a regular file is readable in the daemon"):
               sh"sh -c 'printf fromfile > $file; $tool read /dev/stdin < $file'".exec[Text]()
-            . check(_ == t"fromfile")
+            . check(_ == "fromfile")
 
             test(m"a literal /dev/fd/38 is an ordinary argument"):
               sh"$tool args /dev/fd/38".exec[Text]()
-            . check(_ == t"/dev/fd/38")
+            . check(_ == "/dev/fd/38")
 
             test(m"a literal /dev/stdin is an ordinary argument"):
               sh"$tool args /dev/stdin".exec[Text]()
-            . check(_ == t"/dev/stdin")
+            . check(_ == "/dev/stdin")
 
             // An argument that is not UTF-8 arrives with U+FFFD in its text, and its bytes
             // beside it; one the text carries exactly has no bytes beside it.
@@ -943,13 +946,13 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             test(m"a non-UTF-8 argument's bytes reach the daemon"):
               import codepages.utf8Codepage
-              rawScript.write("exec \"$1\" raw $'a\\xffb'\n".tt)
+              rawScript.write("exec \"$1\" raw $'a\\xffb'\n")
               sh"bash $rawScript $tool".exec[Text]()
-            . check(_ == t"61ff62")
+            . check(_ == "61ff62")
 
             test(m"a UTF-8 argument has no raw form"):
               sh"$tool raw plain".exec[Text]()
-            . check(_ == t"(text)")
+            . check(_ == "(text)")
 
             test(m"a descriptor the client does not hold names nothing, whatever the daemon holds"):
               sh"$tool read /dev/fd/38".exec[Exit]()
@@ -957,7 +960,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             test(m"a megabyte of stdin round-trips through the session"):
               sh"sh -c 'head -c 1000000 /dev/zero | tr \\\\0 a | $tool read /dev/stdin | wc -c'".exec[Text]().trim
-            . check(_ == t"1000000")
+            . check(_ == "1000000")
 
           suite(m"Cooked terminal mode"):
             // These need a real terminal, so they run in a pane on a pseudo-terminal. The launcher
@@ -976,8 +979,8 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command cooked")
                 Pane.enter('\r')
                 snooze(0.5*Second)
-                Pane.enter(t"kestrel")
-                awaitScreen(_.contains(t"kestrel"))
+                Pane.enter("kestrel")
+                awaitScreen(_.contains("kestrel"))
 
             . check(_ == true)
 
@@ -988,9 +991,9 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command cooked")
                 Pane.enter('\r')
                 snooze(0.5*Second)
-                Pane.enter(t"osprey")
+                Pane.enter("osprey")
                 Pane.enter('\r')
-                awaitScreen(_.contains(t"[osprey]"))
+                awaitScreen(_.contains("[osprey]"))
 
             . check(_ == true)
 
@@ -1001,11 +1004,11 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command cooked")
                 Pane.enter('\r')
                 snooze(0.5*Second)
-                Pane.enter(t"merlix")
-                Pane.enter(t"BSpace")
-                Pane.enter(t"n")
+                Pane.enter("merlix")
+                Pane.enter("BSpace")
+                Pane.enter("n")
                 Pane.enter('\r')
-                awaitScreen(_.contains(t"[merlin]"))
+                awaitScreen(_.contains("[merlin]"))
 
             . check(_ == true)
 
@@ -1016,10 +1019,10 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command concealed")
                 Pane.enter('\r')
                 snooze(0.5*Second)
-                Pane.enter(t"kittiwake")
+                Pane.enter("kittiwake")
                 Pane.enter('\r')
-                val delivered = awaitScreen(_.contains(t"[kittiwake]"))
-                val echoed = Pane.screenshot().screen.filter(_.contains(t"kittiwake")).size > 1
+                val delivered = awaitScreen(_.contains("[kittiwake]"))
+                val echoed = Pane.screenshot().screen.filter(_.contains("kittiwake")).size > 1
                 (delivered, echoed)
 
             . check(_ == (true, false))
@@ -1032,8 +1035,8 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
               Shell.Bash.pane():
                 Pane.enter(t"$command terminal 'echo from-child; exit 3'")
                 Pane.enter('\r')
-                val shown = awaitScreen(_.contains(t"from-child"))
-                val status = awaitScreen(_.contains(t"exit=3"))
+                val shown = awaitScreen(_.contains("from-child"))
+                val status = awaitScreen(_.contains("exit=3"))
                 (shown, status)
 
             . check(_ == (true, true))
@@ -1045,9 +1048,9 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command terminal 'read word; echo got-$$word'")
                 Pane.enter('\r')
                 snooze(1*Second)
-                Pane.enter(t"gannet")
+                Pane.enter("gannet")
                 Pane.enter('\r')
-                awaitScreen(_.contains(t"got-gannet"))
+                awaitScreen(_.contains("got-gannet"))
 
             . check(_ == true)
 
@@ -1058,9 +1061,9 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command cat")
                 Pane.enter('\r')
                 snooze(0.5*Second)
-                Pane.enter(t"harrier")
+                Pane.enter("harrier")
                 snooze(0.5*Second)
-                Pane.screenshot().screen.filter(_.contains(t"harrier")).size > 0
+                Pane.screenshot().screen.filter(_.contains("harrier")).size > 0
 
             . check(_ == false)
 
@@ -1082,12 +1085,12 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command sleep 30")
                 Pane.enter('\r')
                 snooze(1*Second)
-                Pane.enter(t"C-c")
+                Pane.enter("C-c")
                 snooze(1*Second)
                 // Typed to the shell, if the launcher has gone; to the invocation, if not.
-                Pane.enter(t"echo status-$$?")
+                Pane.enter("echo status-$?")
                 Pane.enter('\r')
-                awaitScreen(_.contains(t"status-130"))
+                awaitScreen(_.contains("status-130"))
 
             . check(_ == true)
 
@@ -1098,8 +1101,8 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command key")
                 Pane.enter('\r')
                 snooze(1*Second)
-                Pane.enter(t"C-c")
-                awaitScreen(_.contains(t"key=3"))
+                Pane.enter("C-c")
+                awaitScreen(_.contains("key=3"))
 
             . check(_ == true)
 
@@ -1110,15 +1113,15 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 Pane.enter(t"$command cooked-then-sleep")
                 Pane.enter('\r')
                 snooze(0.5*Second)
-                Pane.enter(t"plover")
+                Pane.enter("plover")
                 Pane.enter('\r')
-                val read = awaitScreen(_.contains(t"[plover]"))
+                val read = awaitScreen(_.contains("[plover]"))
                 snooze(0.5*Second)
-                Pane.enter(t"C-c")
+                Pane.enter("C-c")
                 snooze(1*Second)
-                Pane.enter(t"echo status-$$?")
+                Pane.enter("echo status-$?")
                 Pane.enter('\r')
-                (read, awaitScreen(_.contains(t"status-130")))
+                (read, awaitScreen(_.contains("status-130")))
 
             . check(_ == (true, true))
 
@@ -1130,15 +1133,15 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
               Shell.Bash.pane():
                 Pane.enter(t"$command session-then-sleep")
                 Pane.enter('\r')
-                val ready = awaitScreen(_.contains(t"ready"))
+                val ready = awaitScreen(_.contains("ready"))
                 Pane.enter('a')
-                val read = awaitScreen(_.contains(t"read"))
+                val read = awaitScreen(_.contains("read"))
                 snooze(0.5*Second)
-                Pane.enter(t"C-c")
+                Pane.enter("C-c")
                 snooze(1*Second)
-                Pane.enter(t"echo status-$$?")
+                Pane.enter("echo status-$?")
                 Pane.enter('\r')
-                (ready, read, awaitScreen(_.contains(t"status-130")))
+                (ready, read, awaitScreen(_.contains("status-130")))
 
             . check(_ == (true, true, true))
 
@@ -1149,7 +1152,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
               sh"$tool".exec[Unit]()
               val jvmPid = sh"$tool '{admin}' pid".exec[Text]().trim
               val parent = sh"ps -p $jvmPid -o ppid=".exec[Text]().trim
-              sh"ps -p $parent -o comm=".exec[Text]().trim.cut(t"/").last
+              sh"ps -p $parent -o comm=".exec[Text]().trim.cut("/").last
 
             . check(_ == name)
 
@@ -1181,12 +1184,12 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             cli:
               arguments match
                 case Argument("version") :: Nil =>
-                  execute(Out.print(t"v1") yet Exit.Ok)
+                  execute(Out.print("v1") yet Exit.Ok)
 
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       val toolV1 = launcherV1.path
@@ -1199,12 +1202,12 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             cli:
               arguments match
                 case Argument("version") :: Nil =>
-                  execute(Out.print(t"v2 (upgraded build)") yet Exit.Ok)
+                  execute(Out.print("v2 (upgraded build)") yet Exit.Ok)
 
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       val toolV2 = launcherV2.path
@@ -1231,19 +1234,19 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
       suite(m"Daemon upgrade"):
         test(m"v1 daemon starts and returns v1 output"):
-          serves(toolV1, t"v1")
-        .check(_ == t"v1")
+          serves(toolV1, "v1")
+        .check(_ == "v1")
 
         test(m"v1 daemon is still running before upgrade"):
-          serves(toolV1, t"v1")
-        .check(_ == t"v1")
+          serves(toolV1, "v1")
+        .check(_ == "v1")
 
         test(m"v2 launcher replaces v1 daemon and returns v2 output"):
-          serves(toolV2, t"v2 (upgraded build)")
-        .check(_ == t"v2 (upgraded build)")
+          serves(toolV2, "v2 (upgraded build)")
+        .check(_ == "v2 (upgraded build)")
 
         test(m"v1 daemon is no longer running after upgrade"):
-          serves(toolV2, t"v2 (upgraded build)") == t"v2 (upgraded build)"
+          serves(toolV2, "v2 (upgraded build)") == "v2 (upgraded build)"
         .check(_ == true)
 
       safely(sh"$toolV2 '{admin}' kill".exec[Exit]())
@@ -1271,12 +1274,12 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             cli:
               arguments match
                 case Argument("version") :: Nil =>
-                  execute(Out.print(t"s1") yet Exit.Ok)
+                  execute(Out.print("s1") yet Exit.Ok)
 
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       val dispV2 = Enclave(dispName, buildId = 1).dispatch:
@@ -1287,18 +1290,18 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             cli:
               arguments match
                 case Argument("version") :: Nil =>
-                  execute(Out.print(t"s2") yet Exit.Ok)
+                  execute(Out.print("s2") yet Exit.Ok)
 
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       suite(m"Content-based staleness"):
         test(m"first build's daemon starts and serves it"):
-          serves(dispV1.path, t"s1")
-        .check(_ == t"s1")
+          serves(dispV1.path, "s1")
+        .check(_ == "s1")
 
         // A rebuild lands at the launcher's own path, so the daemon's check of its launcher
         // sees the new content. The second build is moved over the first rather than
@@ -1309,8 +1312,8 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
         // matches), so with `cp` the outcome depended on the old daemon dying first.
         test(m"a same-build-id rebuild displaces the resident daemon"):
           sh"mv ${dispV2.path} ${dispV1.path}".exec[Unit]()
-          serves(dispV1.path, t"s2")
-        .check(_ == t"s2")
+          serves(dispV1.path, "s2")
+        .check(_ == "s2")
 
       safely(sh"${dispV2.path} '{admin}' kill".exec[Exit]())
       snooze(0.2*Second)
@@ -1327,10 +1330,10 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
       snooze(0.1*Second)
 
       // Two key pairs the executables carry, and a third neither does.
-      val (releaseSeed, releaseKey) = Enclave.keygen(selfuWork/t"release")
-      val (recoverySeed, recoveryKey) = Enclave.keygen(selfuWork/t"recovery")
-      val (strangerSeed, _) = Enclave.keygen(selfuWork/t"stranger")
-      val selfuApp: Text = t"soundness/selfu"
+      val (releaseSeed, releaseKey) = Enclave.keygen(selfuWork/"release")
+      val (recoverySeed, recoveryKey) = Enclave.keygen(selfuWork/"recovery")
+      val (strangerSeed, _) = Enclave.keygen(selfuWork/"stranger")
+      val selfuApp: Text = "soundness/selfu"
 
       def selfu(build: Long, appId: Optional[Text]): Enclave^{parasite.threads} =
         if appId.absent then Enclave(selfuName, buildId = build)
@@ -1345,7 +1348,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             cli:
               arguments match
-                case Argument("version") :: Nil => execute(Out.print(t"v1") yet Exit.Ok)
+                case Argument("version") :: Nil => execute(Out.print("v1") yet Exit.Ok)
                 case Argument("stage") :: path :: Nil =>
                   execute(Out.print(Upgrades.stage(path())) yet Exit.Ok)
 
@@ -1359,7 +1362,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       val selfuV2 = selfu(2L, selfuApp).dispatch:
@@ -1369,7 +1372,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             cli:
               arguments match
-                case Argument("version") :: Nil => execute(Out.print(t"v2") yet Exit.Ok)
+                case Argument("version") :: Nil => execute(Out.print("v2") yet Exit.Ok)
                 case Argument("stage") :: path :: Nil =>
                   execute(Out.print(Upgrades.stage(path())) yet Exit.Ok)
 
@@ -1383,21 +1386,21 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 case _ =>
                   execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       // Build 2 of another application, signed with the same key.
-      val selfuOther = selfu(2L, t"soundness/other").dispatch:
+      val selfuOther = selfu(2L, "soundness/other").dispatch:
         ' {
             import executives.completionsExecutive
             import interpreters.posixInterpreter
 
             cli:
               arguments match
-                case Argument("version") :: Nil => execute(Out.print(t"v2") yet Exit.Ok)
+                case Argument("version") :: Nil => execute(Out.print("v2") yet Exit.Ok)
                 case _                          => execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
       // Build 1 with no key, as a development build is.
@@ -1408,7 +1411,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             cli:
               arguments match
-                case Argument("version") :: Nil => execute(Out.print(t"v1") yet Exit.Ok)
+                case Argument("version") :: Nil => execute(Out.print("v1") yet Exit.Ok)
                 case Argument("stage") :: path :: Nil =>
                   execute(Out.print(Upgrades.stage(path())) yet Exit.Ok)
 
@@ -1416,17 +1419,17 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
                 case Argument("enabled") :: Nil => execute(Out.print(Upgrades.enabled) yet Exit.Ok)
                 case _                          => execute(Exit.Fail(1))
 
-            t"finished"
+            "finished"
           }
 
-      val signedV1 = selfuV1.sign(releaseSeed, selfuWork/t"v1.signed")
-      val signedV2 = selfuV2.sign(releaseSeed, selfuWork/t"v2.signed")
-      val recoveredV2 = selfuV2.sign(recoverySeed, selfuWork/t"v2.recovered")
-      val otherV2 = selfuOther.sign(releaseSeed, selfuWork/t"other.signed")
-      val strangeV2 = selfuV2.sign(strangerSeed, selfuWork/t"v2.strange", foreign = true)
+      val signedV1 = selfuV1.sign(releaseSeed, selfuWork/"v1.signed")
+      val signedV2 = selfuV2.sign(releaseSeed, selfuWork/"v2.signed")
+      val recoveredV2 = selfuV2.sign(recoverySeed, selfuWork/"v2.recovered")
+      val otherV2 = selfuOther.sign(releaseSeed, selfuWork/"other.signed")
+      val strangeV2 = selfuV2.sign(strangerSeed, selfuWork/"v2.strange", foreign = true)
 
       // Signed, then lengthened by a byte, which the signature covers.
-      val tamperedV2: Path on Local = selfuWork/t"v2.tampered"
+      val tamperedV2: Path on Local = selfuWork/"v2.tampered"
       sh"cp $signedV2 $tamperedV2".exec[Unit]()
       sh"sh -c ${t"printf x >> '${tamperedV2.encode}'"}".exec[Unit]()
 
@@ -1448,91 +1451,91 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
       // the outcome it reported.
       def upgrade(tool: Path on Local, candidate: Path on Local): (Text, Text) =
         val staged = sh"$tool stage $candidate".exec[Text]()
-        if staged != t"pending" then (t"not staged: $staged", t"none") else
+        if staged != "pending" then (t"not staged: $staged", "none") else
           val version = sh"$tool version".exec[Text]()
           (version, sh"$tool outcome".exec[Text]())
 
       suite(m"Self-update"):
         test(m"a keyed executable may be upgraded"):
-          sh"${install(t"enabled", selfuV1.path)} enabled".exec[Text]()
+          sh"${install("enabled", selfuV1.path)} enabled".exec[Text]()
 
-        . check(_ == t"true")
+        . check(_ == "true")
 
         test(m"a staged upgrade is pending until the next run"):
-          sh"${install(t"pending", selfuV1.path)} stage $signedV2".exec[Text]()
+          sh"${install("pending", selfuV1.path)} stage $signedV2".exec[Text]()
 
-        . check(_ == t"pending")
+        . check(_ == "pending")
 
         test(m"a signed build 2 replaces build 1, under a new daemon"):
-          val tool = install(t"applied", selfuV1.path)
+          val tool = install("applied", selfuV1.path)
           val before = sh"$tool '{admin}' pid".exec[Text]().trim
           val (version, outcome) = upgrade(tool, signedV2)
           val after = sh"$tool '{admin}' pid".exec[Text]().trim
           (version, outcome, before != after)
 
-        . check(_ == (t"v2", t"Applied 2 1", true))
+        . check(_ == ("v2", "Applied 2 1", true))
 
         test(m"the upgraded daemon reports its new build id"):
-          sh"${selfuWork/t"applied"/selfuName} build".exec[Text]()
+          sh"${selfuWork/"applied"/selfuName} build".exec[Text]()
 
-        . check(_ == t"2")
+        . check(_ == "2")
 
         test(m"the replaced executable is kept beside the new one"):
-          sh"test -f ${selfuWork/t"applied"}/.$selfuName.old".exec[Exit]()
+          sh"test -f ${selfuWork/"applied"}/.$selfuName.old".exec[Exit]()
 
         . check(_ == Exit.Ok)
 
         test(m"nothing is pending once an upgrade is applied"):
-          sh"${selfuWork/t"applied"/selfuName} pending".exec[Text]()
+          sh"${selfuWork/"applied"/selfuName} pending".exec[Text]()
 
-        . check(_ == t"false")
+        . check(_ == "false")
 
         test(m"an acknowledged outcome is not reported again"):
-          val tool = selfuWork/t"applied"/selfuName
+          val tool = selfuWork/"applied"/selfuName
           sh"$tool acknowledge".exec[Text]()
           sh"$tool outcome".exec[Text]()
 
-        . check(_ == t"none")
+        . check(_ == "none")
 
         test(m"a tampered build 2 is rejected, and build 1 still runs"):
-          upgrade(install(t"tampered", selfuV1.path), tamperedV2)
+          upgrade(install("tampered", selfuV1.path), tamperedV2)
 
-        . check(_ == (t"v1", t"BadSignature 2 1"))
+        . check(_ == ("v1", "BadSignature 2 1"))
 
         test(m"an unsigned build 2 is rejected"):
-          upgrade(install(t"unsigned", selfuV1.path), selfuV2.path)
+          upgrade(install("unsigned", selfuV1.path), selfuV2.path)
 
-        . check(_ == (t"v1", t"BadSignature 2 1"))
+        . check(_ == ("v1", "BadSignature 2 1"))
 
         test(m"a build 2 signed with a key build 1 lacks is rejected"):
-          upgrade(install(t"stranger", selfuV1.path), strangeV2)
+          upgrade(install("stranger", selfuV1.path), strangeV2)
 
-        . check(_ == (t"v1", t"BadSignature 2 1"))
+        . check(_ == ("v1", "BadSignature 2 1"))
 
         test(m"a build 2 for another application is rejected"):
-          upgrade(install(t"other", selfuV1.path), otherV2)
+          upgrade(install("other", selfuV1.path), otherV2)
 
-        . check(_ == (t"v1", t"WrongApplication 2 1"))
+        . check(_ == ("v1", "WrongApplication 2 1"))
 
         test(m"a build 2 signed with the recovery key is applied"):
-          upgrade(install(t"recovered", selfuV1.path), recoveredV2)
+          upgrade(install("recovered", selfuV1.path), recoveredV2)
 
-        . check(_ == (t"v2", t"Applied 2 1"))
+        . check(_ == ("v2", "Applied 2 1"))
 
         test(m"a signed build 1 offered to build 2 is rejected"):
-          upgrade(install(t"older", signedV2), signedV1)
+          upgrade(install("older", signedV2), signedV1)
 
-        . check(_ == (t"v2", t"NotNewer 1 2"))
+        . check(_ == ("v2", "NotNewer 1 2"))
 
         test(m"an executable built without a key may not be upgraded"):
-          sh"${install(t"plain", selfuPlain.path)} enabled".exec[Text]()
+          sh"${install("plain", selfuPlain.path)} enabled".exec[Text]()
 
-        . check(_ == t"false")
+        . check(_ == "false")
 
         test(m"an executable built without a key refuses a signed build 2"):
-          upgrade(install(t"disabled", selfuPlain.path), signedV2)
+          upgrade(install("disabled", selfuPlain.path), signedV2)
 
-        . check(_ == (t"v1", t"Disabled 2 1"))
+        . check(_ == ("v1", "Disabled 2 1"))
 
       safely(sh"pkill $selfuName".exec[Exit]())
       sh"rm -rf $selfuStateDir $selfuDataDir $selfuWork".exec[Unit]()
@@ -1543,43 +1546,43 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
         // has a thread of its own, so that neither can hang the suite.
         def blockedRead(stream: ji.InputStream)(close: -> Unit): Int =
           val result: juc.atomic.AtomicInteger = juc.atomic.AtomicInteger(Int.MinValue)
-          val reader: jl.Thread = Session.thread(t"blocked-read")(result.set(stream.read()))
+          val reader: jl.Thread = Session.thread("blocked-read")(result.set(stream.read()))
           // Long enough for the read to block; a `snooze` would hold the suite's monitor.
           jl.Thread.sleep(200L)
-          val closer: jl.Thread = Session.thread(t"blocked-close")(close)
+          val closer: jl.Thread = Session.thread("blocked-close")(close)
           closer.join(5000L)
           reader.join(5000L)
           if closer.isAlive then Int.MinValue else result.get()
 
         test(m"closing a session's input ends a read blocked on it"):
-          val input = SessionInput(t"stdin", _ => ())
+          val input = SessionInput("stdin", _ => ())
           blockedRead(input)(input.close())
         . assert(_ == -1)
 
         // A console whose code page is not UTF-8 reads the session's input through a
         // `Transcoder`, whose reader holds its lock for as long as a read is blocked.
         test(m"closing a transcoded input ends a read blocked on it"):
-          val input = SessionInput(t"stdin", _ => ())
+          val input = SessionInput("stdin", _ => ())
           val transcoder = Transcoder(input, java.nio.charset.StandardCharsets.ISO_8859_1.nn)
           blockedRead(transcoder)(transcoder.close())
         . assert(_ == -1)
 
         test(m"input which arrived before the close is not read after it"):
-          val input = SessionInput(t"stdin", _ => ())
+          val input = SessionInput("stdin", _ => ())
           input.push(List(65.toByte).to[Array])
           input.close()
           input.read()
         . assert(_ == -1)
 
         test(m"input which arrives after the close is not read"):
-          val input = SessionInput(t"stdin", _ => ())
+          val input = SessionInput("stdin", _ => ())
           input.close()
           input.push(List(65.toByte).to[Array])
           input.read()
         . assert(_ == -1)
 
         test(m"input which arrived before the stream's end is still read"):
-          val input = SessionInput(t"stdin", _ => ())
+          val input = SessionInput("stdin", _ => ())
           input.push(List(65.toByte).to[Array])
           input.end()
           (input.read(), input.read())
@@ -1587,7 +1590,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
         test(m"a read asks for the keyboard, and a read of an ended input does not"):
           val asked: juc.atomic.AtomicInteger = juc.atomic.AtomicInteger(0)
-          val input = SessionInput(t"stdin", _ => (), () => { asked.incrementAndGet(); () })
+          val input = SessionInput("stdin", _ => (), () => { asked.incrementAndGet(); () })
           input.push(List(65.toByte).to[Array])
           input.read()
           input.close()
@@ -1599,7 +1602,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
           val closed: juc.atomic.AtomicInteger = juc.atomic.AtomicInteger(0)
 
           val input =
-            SessionInput(t"stdin", _ => (), () => (), () => { closed.incrementAndGet(); () })
+            SessionInput("stdin", _ => (), () => (), () => { closed.incrementAndGet(); () })
 
           input.close()
           closed.get()
@@ -1616,7 +1619,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
           val feed: ji.PipedOutputStream = ji.PipedOutputStream(in)
           val documents: juc.LinkedBlockingQueue[Launcher.Message] = juc.LinkedBlockingQueue()
 
-          Session.thread(t"documents"):
+          Session.thread("documents"):
             List(1, 2, 3).each: _ =>
               Launcher.readDocument(seen).let(Launcher.decode(_, Launcher.layered)).let: message =>
                 documents.put(message)
@@ -1635,7 +1638,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
             Optional(documents.poll(5L, juc.TimeUnit.SECONDS))
 
           session.start()
-          Session.thread(t"reads-a-key")(session.stdin.read())
+          Session.thread("reads-a-key")(session.stdin.read())
           val taken = next()
           session.stdin.close()
           val returned = next()
@@ -1650,32 +1653,32 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
       suite(m"Launcher path"):
         test(m"a launcher's path with `..` resolves to the directory it names"):
-          launcherPath(t"/usr/local/share/../bin/fuel").encode
+          launcherPath("/usr/local/share/../bin/fuel").encode
 
-        . assert(_ == t"/usr/local/bin/fuel")
+        . assert(_ == "/usr/local/bin/fuel")
 
         test(m"a launcher's path with `.` and repeated slashes resolves"):
-          launcherPath(t"/usr/./local//bin/./fuel").encode
+          launcherPath("/usr/./local//bin/./fuel").encode
 
-        . assert(_ == t"/usr/local/bin/fuel")
+        . assert(_ == "/usr/local/bin/fuel")
 
         test(m"a `..` at the root stays at the root"):
-          launcherPath(t"/../usr/bin/fuel").encode
+          launcherPath("/../usr/bin/fuel").encode
 
-        . assert(_ == t"/usr/bin/fuel")
+        . assert(_ == "/usr/bin/fuel")
 
         test(m"a launcher's path without `.` or `..` is unchanged"):
-          launcherPath(t"/opt/tools/fuel").encode
+          launcherPath("/opt/tools/fuel").encode
 
-        . assert(_ == t"/opt/tools/fuel")
+        . assert(_ == "/opt/tools/fuel")
 
       suite(m"Launcher protocol"):
         // The wire contract shared with the Rust runner: `bintel.rs` pins the same
         // signature and frames, so the two implementations cannot drift apart silently.
         val signatureHex =
-          t"55d18c247b88db8fc6af7a197c56ee2b680084d1800afe8947a2f613c70492e563"
+          "55d18c247b88db8fc6af7a197c56ee2b680084d1800afe8947a2f613c70492e563"
 
-        def hex(data: Data): Text = data.to[List].map(b => f"${b & 0xff}%02x".tt).join
+        def hex(data: Data): Text = data.to[List].map(b => f"${b & 0xff}%02x").join
         def bytes(values: Int*): Data = values.map(_.toByte).to[Array]
 
         test(m"the schema signature is pinned"):
@@ -1686,7 +1689,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
         // composition with it has a signature four bytes longer, and its documents may carry
         // the layer's flag on `mode`.
         val layeredHex =
-          t"55d18c24d8b76fbaa5dfa4689d91aa374183ed26234424b5e29dbdb8db80268bd18bc94860"
+          "55d18c24d8b76fbaa5dfa4689d91aa374183ed26234424b5e29dbdb8db80268bd18bc94860"
 
         test(m"the signature of the base with the interrupts layer is pinned"):
           hex(Launcher.layered.signature)
@@ -1734,7 +1737,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
         // run: a command, two arguments, a directory. Body: 01 0d 04, then the four scalars.
         test(m"a run document frames as the pinned bytes"):
-          hex(Launcher.encode(Launcher.Message.Run(t"vi", List(t"-R", t"notes.txt"), t"/home/hal")))
+          hex(Launcher.encode(Launcher.Message.Run("vi", List("-R", "notes.txt"), "/home/hal")))
         . check(_ == t"b2c4b5bb4321${signatureHex}010d040002766901022d5201096e6f7465732e74787402092f686f6d652f68616c")
 
         test(m"an exited document frames as the pinned bytes"):
@@ -1743,28 +1746,28 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
         // A chunk's bytes go on the wire as they are: 0x00 and 0xff, which no UTF-8 text holds.
         test(m"a data document frames as the pinned bytes"):
-          hex(Launcher.encode(Launcher.Message.Data(t"stdin", bytes(0x00, 0xff))))
+          hex(Launcher.encode(Launcher.Message.Data("stdin", bytes(0x00, 0xff))))
         . check(_ == t"b2c4b5bb3021${signatureHex}0101020005737464696e010200ff")
 
         test(m"an end document frames as the pinned bytes"):
-          hex(Launcher.encode(Launcher.Message.End(t"stdin")))
+          hex(Launcher.encode(Launcher.Message.End("stdin")))
         . check(_ == t"b2c4b5bb2c21${signatureHex}0102010005737464696e")
 
         test(m"a credit document frames as the pinned bytes"):
-          hex(Launcher.encode(Launcher.Message.Credit(t"stdout", 65536L)))
+          hex(Launcher.encode(Launcher.Message.Credit("stdout", 65536L)))
         . check(_ == t"b2c4b5bb3421${signatureHex}01030200067374646f757401053635353336")
 
         test(m"a closed document frames as the pinned bytes"):
-          hex(Launcher.encode(Launcher.Message.Closed(t"stdout")))
+          hex(Launcher.encode(Launcher.Message.Closed("stdout")))
         . check(_ == t"b2c4b5bb2d21${signatureHex}01080100067374646f7574")
 
         // A WINCH carries the terminal's size (fields 1 and 2); a Windows close, its deadline.
         test(m"a sized signal frames as the pinned bytes"):
-          hex(Launcher.encode(Launcher.Message.Signal(t"WINCH", 80, 24)))
+          hex(Launcher.encode(Launcher.Message.Signal("WINCH", 80, 24)))
         . check(_ == t"b2c4b5bb3421${signatureHex}010503000557494e43480102383002023234")
 
         test(m"a signal with a deadline frames as the pinned bytes"):
-          hex(Launcher.encode(Launcher.Message.Signal(t"CTRL_CLOSE", deadline = 5000L)))
+          hex(Launcher.encode(Launcher.Message.Signal("CTRL_CLOSE", deadline = 5000L)))
         . check(_ == t"b2c4b5bb3721${signatureHex}010502000a4354524c5f434c4f5345030435303030")
 
         // stdout deliberately not a terminal while stdin and stderr are: `command > file`
@@ -1773,11 +1776,11 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
         // file with its path, and a pipe without.
         val init =
           Launcher.Message.Init
-            ( 7, t"501", t"hal", t"/usr/bin/x", t"/tmp", true, false, true, List(t"a", t"b c"),
-              List(t"K=V"), invokedAs = t"x", umask = t"022",
+            ( 7, "501", "hal", "/usr/bin/x", "/tmp", true, false, true, List("a", "b c"),
+              List("K=V"), invokedAs = "x", umask = "022",
               descriptors = List
-                ( Launcher.Descriptor(0, t"r", t"file", t"/in"),
-                  Launcher.Descriptor(63, t"r", t"pipe") ) )
+                ( Launcher.Descriptor(0, "r", "file", "/in"),
+                  Launcher.Descriptor(63, "r", "pipe") ) )
 
         test(m"an init message frames as the pinned bytes"):
           hex(Launcher.encode(init))
@@ -1786,74 +1789,74 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
         // Every optional field of `Init` set, so a field decoded under the wrong index shows.
         val fullInit =
           Launcher.Message.Init
-            ( 7, t"S-1-5-21-1", t"hal", t"C:\\x.exe", t"C:\\", false, true, false, Nil, Nil,
-              t"x", Unset, 132, 43, 437, 65001, Nil )
+            ( 7, "S-1-5-21-1", "hal", "C:\\x.exe", "C:\\", false, true, false, Nil, Nil,
+              "x", Unset, 132, 43, 437, 65001, Nil )
 
         test(m"every message round-trips"):
           val messages: List[Launcher.Message] =
             List
               ( init,
                 fullInit,
-                Launcher.Message.End(t"stdin"),
-                Launcher.Message.Credit(t"63", 12345L),
-                Launcher.Message.Open(t"63"),
-                Launcher.Message.Signal(t"INT"),
-                Launcher.Message.Signal(t"CONT", 80, 24),
-                Launcher.Message.Signal(t"CTRL_LOGOFF", deadline = 5000L),
+                Launcher.Message.End("stdin"),
+                Launcher.Message.Credit("63", 12345L),
+                Launcher.Message.Open("63"),
+                Launcher.Message.Signal("INT"),
+                Launcher.Message.Signal("CONT", 80, 24),
+                Launcher.Message.Signal("CTRL_LOGOFF", deadline = 5000L),
                 Launcher.Message.SignalAck(true),
                 Launcher.Message.SignalAck(false),
                 Launcher.Message.Mode(false),
                 Launcher.Message.Mode(true, false),
                 Launcher.Message.Mode(true, true),
-                Launcher.Message.Closed(t"stderr"),
+                Launcher.Message.Closed("stderr"),
                 Launcher.Message.ExitStatus(3),
                 Launcher.Message.Verify,
                 Launcher.Message.Verdict(true),
                 Launcher.Message.Shutdown,
-                Launcher.Message.Run(t"less"),
-                Launcher.Message.Run(t"vi", List(t"-R", t"notes.txt"), t"/home/hal"),
+                Launcher.Message.Run("less"),
+                Launcher.Message.Run("vi", List("-R", "notes.txt"), "/home/hal"),
                 Launcher.Message.Exited(3) )
 
           messages.map { message => Launcher.decode(Launcher.encode(message)) }
         . check(_ == List
           ( init,
             fullInit,
-            Launcher.Message.End(t"stdin"),
-            Launcher.Message.Credit(t"63", 12345L),
-            Launcher.Message.Open(t"63"),
-            Launcher.Message.Signal(t"INT"),
-            Launcher.Message.Signal(t"CONT", 80, 24),
-            Launcher.Message.Signal(t"CTRL_LOGOFF", deadline = 5000L),
+            Launcher.Message.End("stdin"),
+            Launcher.Message.Credit("63", 12345L),
+            Launcher.Message.Open("63"),
+            Launcher.Message.Signal("INT"),
+            Launcher.Message.Signal("CONT", 80, 24),
+            Launcher.Message.Signal("CTRL_LOGOFF", deadline = 5000L),
             Launcher.Message.SignalAck(true),
             Launcher.Message.SignalAck(false),
             Launcher.Message.Mode(false),
             Launcher.Message.Mode(true, false),
             Launcher.Message.Mode(true, true),
-            Launcher.Message.Closed(t"stderr"),
+            Launcher.Message.Closed("stderr"),
             Launcher.Message.ExitStatus(3),
             Launcher.Message.Verify,
             Launcher.Message.Verdict(true),
             Launcher.Message.Shutdown,
-            Launcher.Message.Run(t"less"),
-            Launcher.Message.Run(t"vi", List(t"-R", t"notes.txt"), t"/home/hal"),
+            Launcher.Message.Run("less"),
+            Launcher.Message.Run("vi", List("-R", "notes.txt"), "/home/hal"),
             Launcher.Message.Exited(3) ))
 
         // A raw record round-trips with its bytes, which no text could carry.
         test(m"a raw record round-trips, bytes and all"):
-          val raw = Launcher.Raw(t"argument", 1, bytes(0x61, 0xff, 0x62))
+          val raw = Launcher.Raw("argument", 1, bytes(0x61, 0xff, 0x62))
           Launcher.decode(Launcher.encode(init.copy(raws = List(raw)))) match
             case init2: Launcher.Message.Init => init2.raws.head match
               case raw2: Launcher.Raw => (raw2.kind, raw2.index, raw2.bytes.to[List].map(_ & 0xff))
-              case _                  => (t"", Unset, List[Int]())
-            case _ => (t"", Unset, List[Int]())
-        . check(_ == (t"argument", 1, List(0x61, 0xff, 0x62)))
+              case _                  => ("", Unset, List[Int]())
+            case _ => ("", Unset, List[Int]())
+        . check(_ == ("argument", 1, List(0x61, 0xff, 0x62)))
 
         // A chunk has no structural equality: its bytes are compared.
         test(m"a data document round-trips, bytes and all"):
-          Launcher.decode(Launcher.encode(Launcher.Message.Data(t"7", bytes(0, 1, 127, 128, 255)))) match
+          Launcher.decode(Launcher.encode(Launcher.Message.Data("7", bytes(0, 1, 127, 128, 255)))) match
             case Launcher.Message.Data(stream, chunk) => (stream, chunk.to[List].map(_ & 0xff))
-            case other                                => (t"", List[Int]())
-        . check(_ == (t"7", List(0, 1, 127, 128, 255)))
+            case other                                => ("", List[Int]())
+        . check(_ == ("7", List(0, 1, 127, 128, 255)))
 
         test(m"a document of another schema is rejected"):
           val bytes = Launcher.encode(Launcher.Message.ExitStatus(7)).to[List].stdlib.toArray
@@ -1870,7 +1873,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
         . check(_ == (hex(Launcher.encode(Launcher.Message.ExitStatus(7))), 3))
 
       val brokenStateDir: Path on Local =
-        Xdg.runtimeDir[Path on Local].or(Xdg.stateHome[Path on Local]) / t"brokn"
+        Xdg.runtimeDir[Path on Local].or(Xdg.stateHome[Path on Local]) / "brokn"
 
       val brokenExe: Path on Local = Enclave("brokn").dispatch:
         ' {
@@ -1883,7 +1886,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
               arguments match
                 case _ => execute(Exit.Ok)
 
-            t"unreachable"
+            "unreachable"
           }
       . path
 
@@ -1910,10 +1913,10 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
       // to the file (#1938). The stalled control binds just as late but reports nothing, and
       // must still be abandoned.
       val progressStateDir: Path on Local =
-        Xdg.runtimeDir[Path on Local].or(Xdg.stateHome[Path on Local]) / t"prgrs"
+        Xdg.runtimeDir[Path on Local].or(Xdg.stateHome[Path on Local]) / "prgrs"
 
       val stalledStateDir: Path on Local =
-        Xdg.runtimeDir[Path on Local].or(Xdg.stateHome[Path on Local]) / t"stald"
+        Xdg.runtimeDir[Path on Local].or(Xdg.stateHome[Path on Local]) / "stald"
 
       val progressExe: Path on Local = Enclave("prgrs").dispatch:
         ' {
@@ -1936,9 +1939,9 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             cli:
               arguments match
-                case _ => execute(Out.print(if progress == null then t"" else progress.tt) yet Exit.Ok)
+                case _ => execute(Out.print(if progress == null then "" else progress) yet Exit.Ok)
 
-            t"finished"
+            "finished"
           }
       . path
 
@@ -1951,9 +1954,9 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
             cli:
               arguments match
-                case _ => execute(Out.print(t"stalled") yet Exit.Ok)
+                case _ => execute(Out.print("stalled") yet Exit.Ok)
 
-            t"finished"
+            "finished"
           }
       . path
 
@@ -1966,7 +1969,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
 
       suite(m"Startup progress"):
         test(m"a daemon reporting progress may take longer than the idle limit to bind"):
-          coldStart(t"prgrs", progressStateDir)
+          coldStart("prgrs", progressStateDir)
           sh"$progressExe hello".exec[Text]()
         . check(_ == t"$progressStateDir/progress")
 
@@ -1975,7 +1978,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests") uses soundness.threads:
         . check(_ != Exit.Ok)
 
         test(m"a daemon binding late without reporting progress is abandoned"):
-          coldStart(t"stald", stalledStateDir)
+          coldStart("stald", stalledStateDir)
           safely(sh"$stalledExe hello".exec[Exit]()).or(Exit.Fail(1))
         . check(_ != Exit.Ok)
 

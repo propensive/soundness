@@ -25,13 +25,13 @@ detail
     import soundness.*
     import strategies.throwUnsafely
 
-    val document: Markdown of Layout = Parser.parse(t"# Title\n\nSome **bold** text.")
+    val document: Markdown of Layout = Parser.parse("# Title\n\nSome **bold** text.")
 
     document.children.head match
-      case Layout.Heading(_, level, Prose.Textual(text)) => (level, text)   // (1, t"Title")
-      case _                                             => (0, t"")
+      case Layout.Heading(_, level, Prose.Textual(text)) => (level, text)   // (1, "Title")
+      case _                                             => (0, "")
 
-    document.html.show   // t"<h1>Title</h1>\n<p>Some <strong>bold</strong> text.</p>\n"
+    document.html.show   // "<h1>Title</h1>\n<p>Some <strong>bold</strong> text.</p>\n"
     document.show        // the document as CommonMark source again
     ```
 
@@ -47,20 +47,20 @@ detail
           import soundness.*
           import strategies.throwUnsafely
 
-          val source = t"# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
+          val source = "# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
           val document = Parser.parse(source)
 
           document.inspect
-          // Markdown(linkRefs:[] ╱ children:[Heading(1ˢᵗ ╱ 1 ╱ [Textual(t"Title")]),
-          //   Paragraph(3ʳᵈ ╱ [Textual(t"A "), Emphasis([Textual(t"word")]), Textual(t" and a "),
-          //   Link(t"https://example.org/" ╱ ○ ╱ [Textual(t"link")]), Textual(t".")]),
-          //   BulletList(5ᵗʰ ╱ true ╱ [[Paragraph(5ᵗʰ ╱ [Textual(t"one")])], [Paragraph(6ᵗʰ ╱ [Textual(t"two")])]])])
+          // Markdown(linkRefs:[] ╱ children:[Heading(1ˢᵗ ╱ 1 ╱ [Textual("Title")]),
+          //   Paragraph(3ʳᵈ ╱ [Textual("A "), Emphasis([Textual("word")]), Textual(" and a "),
+          //   Link("https://example.org/" ╱ ○ ╱ [Textual("link")]), Textual(".")]),
+          //   BulletList(5ᵗʰ ╱ true ╱ [[Paragraph(5ᵗʰ ╱ [Textual("one")])], [Paragraph(6ᵗʰ ╱ [Textual("two")])]])])
     alternative HTML
       code
           import soundness.*
           import strategies.throwUnsafely
 
-          val source = t"# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
+          val source = "# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
           val document = Parser.parse(source)
 
           document.html.show
@@ -76,7 +76,7 @@ detail
           import strategies.throwUnsafely
           import hyphenations.englishHyphenation
 
-          val source = t"# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
+          val source = "# Title\n\nA *word* and a [link](https://example.org/).\n\n- one\n- two\n"
           val document = Parser.parse(source)
 
           document.terminal(width = 40)
@@ -138,13 +138,13 @@ entry .Markdown   a parsed Markdown document or run of inline content: a list of
       import soundness.*
       import strategies.throwUnsafely
 
-      val document: Markdown of Layout = Parser.parse(t"# Title\n\nHello, *world*.\n")
-      val prose: Markdown of Prose = Markdown(Prose.Textual(t"Hello, "), Prose.Emphasis(Prose.Textual(t"world")))
+      val document: Markdown of Layout = Parser.parse("# Title\n\nHello, *world*.\n")
+      val prose: Markdown of Prose = Markdown(Prose.Textual("Hello, "), Prose.Emphasis(Prose.Textual("world")))
 
-      document.html.show   // t"<h1>Title</h1>\n<p>Hello, <em>world</em>.</p>\n"
-      prose.html.show      // t"Hello, <em>world</em>"
-      document.show        // t"# Title\n\nHello, *world*.\n"
-      prose.show           // t"Hello, *world*"
+      document.html.show   // "<h1>Title</h1>\n<p>Hello, <em>world</em>.</p>\n"
+      prose.html.show      // "Hello, <em>world</em>"
+      document.show        // "# Title\n\nHello, *world*.\n"
+      prose.show           // "Hello, *world*"
       ```
 
       Three renderings are available on any `Markdown`. `html` (honeycomb's `Renderable`,
@@ -174,7 +174,7 @@ entry .Markdown   a parsed Markdown document or run of inline content: a list of
         ```scala
         import soundness.*
 
-        val document = Parser.parse(t"alpha beta gamma delta epsilon zeta eta theta iota kappa\n")
+        val document = Parser.parse("alpha beta gamma delta epsilon zeta eta theta iota kappa\n")
 
         document.show   // one line
         locally:
@@ -219,7 +219,7 @@ entry .Markdown   a parsed Markdown document or run of inline content: a list of
       import strategies.throwUnsafely
       import dysasymptotics.linearSize
 
-      val readme = t"# Readme\n\nThe first paragraph.\n\nThe second."
+      val readme = "# Readme\n\nThe first paragraph.\n\nThe second."
       readme.read[Markdown of Layout].children.size   // 3
       ```
   entry .layoutShowable   writes a document back as CommonMark source, wrapped per `Markdown.Formatting`
@@ -231,7 +231,7 @@ entry .Markdown   a parsed Markdown document or run of inline content: a list of
       after the blocks. It is in implicit scope through the companion.
   entry .proseShowable   writes a run of inline content back as CommonMark source
       The `Showable` given for `Markdown of Prose`: as `.layoutShowable`, for inline content
-      alone, so `Markdown(Prose.Strong(Prose.Textual(t"x"))).show` is `t"**x**"`.
+      alone, so `Markdown(Prose.Strong(Prose.Textual("x"))).show` is `"**x**"`.
   entry .inspectable   shows a `Markdown` as its tree, node by node, with the line of each block
       The `Inspectable` given, for any `Markdown`. Where `show` gives source again, which says
       nothing about how it was parsed, `inspect` gives the tree in product form, which is what
@@ -242,8 +242,8 @@ entry .Markdown   a parsed Markdown document or run of inline content: a list of
       ```scala
       import soundness.*
 
-      Parser.parse(t"# Title\n").inspect
-      // t"Markdown(linkRefs:[] ╱ children:[Heading(1ˢᵗ ╱ 1 ╱ [Textual(t\"Title\")])])"
+      Parser.parse("# Title\n").inspect
+      // "Markdown(linkRefs:[] ╱ children:[Heading(1ˢᵗ ╱ 1 ╱ [Textual(t\"Title\")])])"
       ```
   entry .prose   renders a `Markdown of Prose` as HTML phrasing content
       The `Renderable` given which gives `prose.html` as an `Html of Phrasing`. Text becomes
@@ -270,7 +270,7 @@ entry .Markdown   a parsed Markdown document or run of inline content: a list of
       import soundness.*
       import formattables.scalaFormattable
 
-      Parser.parse(t"```scala\nval x = 1\n```\n").html.show   // highlighted, as spans in a `pre`
+      Parser.parse("```scala\nval x = 1\n```\n").html.show   // highlighted, as spans in a `pre`
       ```
   entry .apply   a document from link references and blocks, or an inline run from prose
       `Markdown(linkRefs, layout*)` builds a `Markdown of Layout` from a list of
@@ -282,8 +282,8 @@ entry .Markdown   a parsed Markdown document or run of inline content: a list of
       ```scala
       import soundness.*
 
-      val document = Markdown(Nil, Layout.Heading(Prim, 1, Prose.Textual(t"Title")))
-      document.show   // t"# Title\n"
+      val document = Markdown(Nil, Layout.Heading(Prim, 1, Prose.Textual("Title")))
+      document.show   // "# Title\n"
       ```
   entry .sections   splits a document at its thematic breaks into a list of documents
       An extension on `Markdown of Layout`. The blocks between one `Layout.ThematicBreak` and
@@ -294,7 +294,7 @@ entry .Markdown   a parsed Markdown document or run of inline content: a list of
       ```scala
       import soundness.*
 
-      Parser.parse(t"one\n\n---\n\ntwo\n").sections.size   // 2
+      Parser.parse("one\n\n---\n\ntwo\n").sections.size   // 2
       ```
   entry #Topic   the kind of node this holds: `Layout` for a document, `Prose` for inline content
       The type member which `Markdown of Layout` and `Markdown of Prose` refine. It is bounded
@@ -320,7 +320,7 @@ entry .Layout   the block-level nodes of a document: headings, paragraphs, lists
       row  `BlockQuote(line, layout*)`  a `>` quote  holds blocks
       row  `OrderedList(line, start, tight, delimiter, items*)`  a numbered list  `start` is the first item's number; `tight` is whether the items render without paragraph wrappers (no blank line between them); `delimiter` is the `.` or `)` after each number; each item is a `List[Layout]` of blocks
       row  `BulletList(line, tight, items*)`  a `-`, `*` or `+` list  items as for `OrderedList`
-      row  `CodeBlock(line, info, content)`  a fenced or indented code block  `info` is the fence's info string cut at whitespace (`List(t"scala")` for a `scala` fence, `Nil` for an indented block); `content` is the raw code, with a trailing newline
+      row  `CodeBlock(line, info, content)`  a fenced or indented code block  `info` is the fence's info string cut at whitespace (`List("scala")` for a `scala` fence, `Nil` for an indented block); `content` is the raw code, with a trailing newline
       row  `Paragraph(line, prose*)`  a paragraph of inline content
       row  `Heading(line, level, prose*)`  an ATX or setext heading  `level` is typed as `1 | 2 | 3 | 4 | 5 | 6`
       row  `ThematicBreak(line)`  a `---`, `***` or `___` rule
@@ -330,7 +330,7 @@ entry .Layout   the block-level nodes of a document: headings, paragraphs, lists
       ```scala
       import soundness.*
 
-      Parser.parse(t"1. one\n2. two\n").children.head match
+      Parser.parse("1. one\n2. two\n").children.head match
         case Layout.OrderedList(_, start, tight, delimiter, items*) => (start, tight, items.size)   // (1, true, 2)
         case _                                                      => (0, false, 0)
       ```
@@ -371,10 +371,10 @@ entry .Prose   the inline nodes of Markdown: text, emphasis, code spans, links, 
       ```scala
       import soundness.*
 
-      Parser.parse(t"See [docs](https://example.org \"Docs\").\n").children.head match
+      Parser.parse("See [docs](https://example.org \"Docs\").\n").children.head match
         case Layout.Paragraph(_, _, Prose.Link(destination, title, _*), _*) => (destination, title)
-        case _                                                              => (t"", Unset)
-      // (t"https://example.org", t"Docs")
+        case _                                                              => ("", Unset)
+      // ("https://example.org", "Docs")
       ```
 
       A run of `Prose` renders to HTML phrasing content as a `Markdown of Prose` (through
@@ -397,8 +397,8 @@ entry .Parser   the CommonMark parser: `Parser.parse` from text, a chain, an ite
       import strategies.throwUnsafely
       import dysasymptotics.linearSize
 
-      val document = Parser.parse(t"# Title\n\nSome **bold** text.")
-      Parser.parse(t"# Readme\n\nThe first paragraph.\n\nThe second.".stream).children.size   // 3
+      val document = Parser.parse("# Title\n\nSome **bold** text.")
+      Parser.parse("# Readme\n\nThe first paragraph.\n\nThe second.".stream).children.size   // 3
       ```
 
       The chunked forms consume their input incrementally, line by line, retaining only the
@@ -441,7 +441,7 @@ entry .Formattable   renders a fenced code block to HTML, for the languages it k
 
       given ("mermaid" is Formattable):
         def format(language: List[Text], content: Text): Optional[Html of Flow] =
-          if language.head != t"mermaid" then Unset else Pre(`class` = t"mermaid")(content)
+          if language.head != "mermaid" then Unset else Pre(`class` = "mermaid")(content)
       ```
 
       The terminal renderer's counterpart is `TeletypeFormattable`, in `punctuation.ansi`.
@@ -450,7 +450,7 @@ entry .Formattable   renders a fenced code block to HTML, for the languages it k
   entry #Self   the label type of the language this formattable handles
   entry #format   the HTML for a code block with this info string and content, or `Unset` to decline
       `language` is the info string cut at whitespace, so a block opened with
-      ` ```scala title ` gives `List(t"scala", t"title")` and an indented block `Nil`;
+      ` ```scala title ` gives `List("scala", "title")` and an indented block `Nil`;
       `content` is the code, with its trailing newline. An implementation checks the first
       word and returns `Unset` for a language it does not handle.
 
@@ -502,7 +502,7 @@ entry .Renderer   renders a document as styled terminal text: `Renderer.render(m
       import soundness.*
       import hyphenations.englishHyphenation
 
-      val document = Parser.parse(t"# Hello\n\nsupercalifragilisticexpialidocious is a word.\n")
+      val document = Parser.parse("# Hello\n\nsupercalifragilisticexpialidocious is a word.\n")
       Renderer.render(document, width = 20).plain   // "Hello" over a rule, the long word broken with a ‐
       ```
 
@@ -536,9 +536,9 @@ entry .terminal   renders a document for a terminal: `markdown.terminal(width = 
       import hyphenations.englishHyphenation
       import termcapDefinitions.xtermTrueColorTermcap
 
-      val document = Parser.parse(t"See [home](https://example.org/) here.\n")
+      val document = Parser.parse("See [home](https://example.org/) here.\n")
       document.terminal(width = 60).render(xtermTrueColorTermcap)   // carries an OSC 8 hyperlink
-      document.terminal().plain                                      // t"See home here."
+      document.terminal().plain                                      // "See home here."
       ```
 
       Printing a document to the terminal directly, with the width read from the terminal's
@@ -568,7 +568,7 @@ entry .markdownPrintable   prints a document to a terminal at the width its `Ter
       import hyphenations.englishHyphenation
       import termcapDefinitions.xtermTrueColorTermcap
 
-      Out.println(Parser.parse(t"# Title\n\nHello, *world*.\n"))
+      Out.println(Parser.parse("# Title\n\nHello, *world*.\n"))
       ```
   refer punctuation.Renderer
   refer punctuation.terminal
@@ -600,7 +600,7 @@ entry .MarkdownPalette   the colors the terminal renderer uses, as a case class 
       import hyphenations.englishHyphenation
 
       given MarkdownPalette = MarkdownPalette(heading = Chroma(0xff, 0x80, 0x80))
-      Parser.parse(t"# Red\n").terminal(width = 20)
+      Parser.parse("# Red\n").terminal(width = 20)
       ```
   refer punctuation.Renderer
   entry .default   the standard palette, in implicit scope
@@ -630,7 +630,7 @@ entry .TeletypeFormattable   renders a fenced code block as styled terminal text
 
       given ("text" is TeletypeFormattable):
         def format(language: List[Text], content: Text): Optional[Teletype] =
-          if language.head != t"text" then Unset else e"$Italic($content)"
+          if language.head != "text" then Unset else e"$Italic($content)"
       ```
   refer punctuation.teletypeFormattables
   refer punctuation.Formattable
@@ -672,7 +672,7 @@ entry .teletypeFormattables   syntax highlighting for `scala` and `java` code bl
         def accented: Color in Srgb         = WebColors.White
         def margin: Color in Srgb           = WebColors.DimGray
 
-      Parser.parse(t"```scala\nval x = 1\n```\n").terminal(width = 60)
+      Parser.parse("```scala\nval x = 1\n```\n").terminal(width = 60)
       ```
 
       No standard `ScalaSyntaxPalette` given ships with the library, so a palette is always
@@ -702,7 +702,7 @@ entry .formattables   syntax highlighting for `scala` and `java` code blocks in 
       import soundness.*
       import formattables.{scalaFormattable, javaFormattable}
 
-      Parser.parse(t"```scala\nval x = 1\n```\n").html.show
+      Parser.parse("```scala\nval x = 1\n```\n").html.show
       // <div class="amok"><pre><span class="line"><code class="keyword">val</code> …
       ```
   refer punctuation.Formattable

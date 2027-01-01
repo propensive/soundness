@@ -45,25 +45,25 @@ class Lonely
 sealed trait Fairy extends scala.caps.Mutable:
   type Realm
   var mood: Int = 0
-  val name: Text = t"Puck"
-  private val secret: Text = t"flower"
+  val name: Text = "Puck"
+  private val secret: Text = "flower"
   def enchant(victim: Text, times: Int): Text = victim
 
 class Portia(using val casket: Text)
 
 class Prospero:
-  protected def staff: Text = t"oak"
-  private[gigantism] def book: Text = t"spells"
-  private def cloak: Text = t"mantle"
-  def island: Text = t"bare"
+  protected def staff: Text = "oak"
+  private[gigantism] def book: Text = "spells"
+  private def cloak: Text = "mantle"
+  def island: Text = "bare"
 
 object Colours:
-  given red: Colour = Colour(t"red")
-  given green: Colour = Colour(t"green")
-  given blue: Colour = Colour(t"blue")
+  given red: Colour = Colour("red")
+  given green: Colour = Colour("green")
+  given blue: Colour = Colour("blue")
 
 object Shapes:
-  given square: Shape = Shape(t"square")
+  given square: Shape = Shape("square")
 
 // A type constructor which is not known, but for its kind; and a type whose kind is not known.
 def troupe[stage[+_]]: Text = kinded[stage]
@@ -74,47 +74,47 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
     suite(m"Kinds"):
       test(m"A type which has values is of the proper kind"):
         kinded[Int]
-      . assert(_ == t"*")
+      . assert(_ == "*")
 
       test(m"A class's kind has its parameter and its variance"):
         kinded[scala.collection.immutable.List]
-      . assert(_ == t"[+A] =>> *")
+      . assert(_ == "[+A] =>> *")
 
       test(m"A kind has a variance for each parameter"):
         kinded[scala.Function1]
-      . assert(_ == t"[-T1, +R] =>> *")
+      . assert(_ == "[-T1, +R] =>> *")
 
       test(m"A parameter which takes arguments is shown with them"):
         kinded[Chorus]
-      . assert(_ == t"[stage[_]] =>> *")
+      . assert(_ == "[stage[_]] =>> *")
 
       test(m"A bounded parameter is shown with its bound"):
         kinded[Sonnet]
-      . assert(_ == t"[line <: Text] =>> *")
+      . assert(_ == "[line <: Text] =>> *")
 
       test(m"A bound may refer to the parameter it bounds"):
         kinded[Rival]
-      . assert(_ == t"[self <: Rival[self]] =>> *")
+      . assert(_ == "[self <: Rival[self]] =>> *")
 
       test(m"A type lambda varies as its body uses its parameter"):
         kinded[[role] =>> scala.Either[Text, role]]
-      . assert(_ == t"[+role] =>> *")
+      . assert(_ == "[+role] =>> *")
 
       test(m"An abstract type constructor has the kind it is declared with"):
         troupe[Option]
-      . assert(_ == t"[+_] =>> *")
+      . assert(_ == "[+_] =>> *")
 
       test(m"A type bounded by AnyKind has an indefinite kind"):
         stranger[Int]
-      . assert(_ == t"?")
+      . assert(_ == "?")
 
       test(m"A kind is matched by its shape"):
         shaped[scala.Function1]
-      . assert(_ == t"2: -T1, +R")
+      . assert(_ == "2: -T1, +R")
 
       test(m"The kind of a type which has values is matched as proper"):
         shaped[Text]
-      . assert(_ == t"proper")
+      . assert(_ == "proper")
 
       test(m"A constructor is applicable to a type of its parameter's kind"):
         applicable[scala.collection.immutable.List, Int]
@@ -188,37 +188,37 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       test(m"A single instance in scope is found"):
         import Shapes.square
         List.from(every[Shape].values)
-      . assert(_ == List(Shape(t"square")))
+      . assert(_ == List(Shape("square")))
 
       test(m"Every mutually-ambiguous instance in scope is found"):
         import Colours.{red, green, blue}
         Set.from(every[Colour].values.map(_.name))
-      . assert(_ == Set(t"red", t"green", t"blue"))
+      . assert(_ == Set("red", "green", "blue"))
 
       test(m"Only the imported instances are found"):
         import Colours.{red, blue}
         Set.from(every[Colour].values.map(_.name))
-      . assert(_ == Set(t"red", t"blue"))
+      . assert(_ == Set("red", "blue"))
 
       test(m"Instances are not found outside their import scope"):
         every[Colour].values
       . assert(_.isEmpty)
 
       test(m"A locally-defined instance is found"):
-        given local: Shape = Shape(t"triangle")
+        given local: Shape = Shape("triangle")
         List.from(every[Shape].values)
-      . assert(_ == List(Shape(t"triangle")))
+      . assert(_ == List(Shape("triangle")))
 
       test(m"Local and imported instances are both found"):
         import Shapes.square
-        given local: Shape = Shape(t"triangle")
+        given local: Shape = Shape("triangle")
         Set.from(every[Shape].values.map(_.name))
-      . assert(_ == Set(t"square", t"triangle"))
+      . assert(_ == Set("square", "triangle"))
 
       test(m"The default given collects every instance"):
         import Colours.{red, green}
         Set.from(summon[Every[Colour]].values.map(_.name))
-      . assert(_ == Set(t"red", t"green"))
+      . assert(_ == Set("red", "green"))
 
     suite(m"Terms known by a bound"):
       test(m"A narrower term is passed where a bound is expected"):
@@ -240,21 +240,21 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       . assert(_ == 3)
 
     suite(m"Terms"):
-      val text: Text = t"hello"
+      val text: Text = "hello"
 
       test(m"An application of a selection is seen by its shape"):
         val count: Int = 3
         shape(count + 1)
-      . assert(_ == t"apply count + 1")
+      . assert(_ == "apply count + 1")
 
       test(m"A literal is seen by its shape"):
         shape(42)
-      . assert(_ == t"literal 42")
+      . assert(_ == "literal 42")
 
       test(m"A local identifier is seen by its shape"):
         val count: Int = 3
         shape(count)
-      . assert(_ == t"ident count")
+      . assert(_ == "ident count")
 
       test(m"A quote pattern matches a term and rebuilds it"):
         swap(text.length - 10)
@@ -267,11 +267,11 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
     suite(m"Types"):
       test(m"An applied type is seen by its shape"):
         typeShape[List[Int]]
-      . assert(_ == t"applied List 1")
+      . assert(_ == "applied List 1")
 
       test(m"A type constructor is a type of a higher kind"):
         typeShape[Option]
-      . assert(_ == t"ref Option")
+      . assert(_ == "ref Option")
 
       test(m"A type known only as a value can be quoted"):
         none[Text]
@@ -280,32 +280,32 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
     suite(m"Symbols"):
       test(m"A class is known by its kind, owner and companion"):
         kind[Colour]
-      . assert(_ == t"class Colour in gigantism, companion Colour, as gigantism.Colour")
+      . assert(_ == "class Colour in gigantism, companion Colour, as gigantism.Colour")
 
       test(m"A class without a companion says so"):
         kind[Lonely]
-      . assert(_ == t"class Lonely in gigantism, no companion, as gigantism.Lonely")
+      . assert(_ == "class Lonely in gigantism, no companion, as gigantism.Lonely")
 
       test(m"An opaque type is an alias, not a class"):
         kind[Text]
-      . assert(_ == t"alias Text")
+      . assert(_ == "alias Text")
 
       test(m"A method call refers to a method"):
-        termKind(Colour(t"red"))
-      . assert(_ == t"method apply")
+        termKind(Colour("red"))
+      . assert(_ == "method apply")
 
       test(m"An object refers to a module"):
         termKind(Colours)
-      . assert(_ == t"module Colours")
+      . assert(_ == "module Colours")
 
       test(m"A local value refers to a field"):
         val count: Int = 3
         termKind(count)
-      . assert(_ == t"field count, as count")
+      . assert(_ == "field count, as count")
 
       test(m"A literal refers to no definition"):
         termKind(42)
-      . assert(_ == t"none")
+      . assert(_ == "none")
 
     suite(m"Patterns and cases"):
       test(m"The cases of a partial function are seen by their patterns"):
@@ -319,29 +319,29 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       // `None` is the umbrella's, which this file imports, and is shown by its path: a name
       // found through a root import, as it was when only Proscenium exported it, is shown bare.
       . assert: description =>
-          description == t"typed (wildcard); bind text (typed (wildcard)); alternatives 2; "+
-            t"typed (extractor 1 (bind value (wildcard))); value soundness.None if; wildcard"
+          description == "typed (wildcard); bind text (typed (wildcard)); alternatives 2; "+
+            "typed (extractor 1 (bind value (wildcard))); value soundness.None if; wildcard"
 
       test(m"The rest of a sequence is seen as what it is gathered and matched as"):
         cases:
           case List(first, rest*) => 1
-      . assert(_ == t"typed (extractor 2 (bind first (wildcard), gathered (bind rest (wildcard))))")
+      . assert(_ == "typed (extractor 2 (bind first (wildcard), gathered (bind rest (wildcard))))")
 
       test(m"A match which is made chooses a literal case"):
         numbered(1)
-      . assert(_ == t"one")
+      . assert(_ == "one")
 
       test(m"A match which is made chooses among alternatives"):
         numbered(3)
-      . assert(_ == t"few")
+      . assert(_ == "few")
 
       test(m"A match which is made binds a name its guard uses"):
         numbered(500)
-      . assert(_ == t"many")
+      . assert(_ == "many")
 
       test(m"A match which is made falls through to a typed pattern"):
         numbered(50)
-      . assert(_ == t"some")
+      . assert(_ == "some")
 
     suite(m"Definitions and control"):
       test(m"A loop over local variables is made"):
@@ -358,11 +358,11 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"A function literal is taken apart"):
         parameters((left: Int, right: Text) => left)
-      . assert(_ == t"left, right")
+      . assert(_ == "left, right")
 
       test(m"A term which is no function literal is not one"):
         parameters(42)
-      . assert(_ == t"not a function literal")
+      . assert(_ == "not a function literal")
 
       test(m"The shapes of control are found in a term"):
         forms:
@@ -370,16 +370,16 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
           while count < 3 do count = count + 1
           def twice(value: Int): Int = value*2
           if count > 2 then twice(count) else (count: Any) match { case _ => 0 }
-      . assert(_ == t"val while assign def if match")
+      . assert(_ == "val while assign def if match")
 
       test(m"A new instance and a function value are found in a term"):
         forms(Some(Lonely()).map(lonely => lonely))
-      . assert(_ == t"new def val closure")
+      . assert(_ == "new def val closure")
 
     suite(m"Traversal"):
       test(m"Every string literal in a term is found"):
         strings(List("one", "two").map(_ + "three"))
-      . assert(_ == List(t"one", t"two", t"three"))
+      . assert(_ == List("one", "two", "three"))
 
       test(m"A result is folded over every part of a term"):
         val first = 1
@@ -412,7 +412,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"The type of a method has its parameters and its result"):
         signature[Fairy]("enchant")
-      . assert(_ == t"(victim, times) 2 => Text")
+      . assert(_ == "(victim, times) 2 => Text")
 
       test(m"A named type has a prefix"):
         prefixed[Fairy]
@@ -421,60 +421,60 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
     suite(m"Symbols which are found"):
       test(m"A class is found by its full name"):
         lookup("scala.Option")
-      . assert(_ == t"class scala.Option")
+      . assert(_ == "class scala.Option")
 
       test(m"An object is found by its full name"):
         lookup("gigantism.Colours")
-      . assert(_ == t"object gigantism.Colours")
+      . assert(_ == "object gigantism.Colours")
 
       test(m"A method is found by its full name"):
         lookup("scala.Predef.identity")
-      . assert(_ == t"method identity")
+      . assert(_ == "method identity")
 
       test(m"A name which is not defined finds nothing"):
         lookup("scala.Nonsense")
-      . assert(_ == t"nothing")
+      . assert(_ == "nothing")
 
       test(m"A sealed trait and its values say what they are"):
         adjectives[Fairy]
       . assert: description =>
-          description.starts(t"sealed trait plain types Realm ") &&
-            description.contains(t"mood:mutable") && description.contains(t"secret:restricted")
+          description.starts("sealed trait plain types Realm ") &&
+            description.contains("mood:mutable") && description.contains("secret:restricted")
 
       test(m"A given parameter of a class is contextual"):
         adjectives[Portia]
-      . assert(_.contains(t"casket:contextual"))
+      . assert(_.contains("casket:contextual"))
 
       test(m"The definition a macro is expanded in is known"):
         def titania: Text = enclosing
         titania
-      . assert(_ == t"titania")
+      . assert(_ == "titania")
 
     suite(m"Searches for given instances"):
       test(m"A given instance of a type held as a value is found"):
         import Shapes.square
         available[Shape]
-      . assert(_ == t"found once")
+      . assert(_ == "found once")
 
       test(m"Ignoring the instance which is found finds the next"):
         import Shapes.square
 
         def nested: Text =
-          given triangle: Shape = Shape(t"triangle")
+          given triangle: Shape = Shape("triangle")
           available[Shape]
 
         nested
-      . assert(_ == t"found twice")
+      . assert(_ == "found twice")
 
       test(m"A search which fails is explained"):
         available[Missing]
       . assert: description =>
-          description.starts(t"missing: ") && description.length > 12
+          description.starts("missing: ") && description.length > 12
 
     suite(m"Terms which are made from others"):
       test(m"A term is ascribed a type"):
         ascribed(1)
-      . assert(_ == t"scala.AnyVal")
+      . assert(_ == "scala.AnyVal")
 
       test(m"A member is selected by its name"):
         lengthOf("Oberon")
@@ -520,13 +520,13 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"A Java class is foreign, and its members are not restricted to a scope"):
         access[java.lang.Runnable]
-      . assert(_ == t"foreign run:open")
+      . assert(_ == "foreign run:open")
 
       test(m"A member says what it is restricted to"):
         access[Prospero]
       . assert: description =>
           description ==
-            t"native staff:guarded book:open within gigantism cloak:restricted island:open"
+            "native staff:guarded book:open within gigantism cloak:restricted island:open"
 
       test(m"A static field is read through the class's companion"):
         staticValue[java.lang.Integer]("MAX_VALUE")
@@ -558,8 +558,8 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       . assert(_ == 100)
 
       test(m"A member of a bounded term has a type which depends on the bound"):
-        opened(Casket(t"lead"))
-      . assert(_ == t"lead")
+        opened(Casket("lead"))
+      . assert(_ == "lead")
 
       test(m"A method is called on a term bounded by a type with a capture set"):
         tracked(Lantern(10))
@@ -584,8 +584,8 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
           def strength: Int = 5
           def cast(victim: Text): Text = t"$victim sleeps"
 
-        (strength(charm), cast(charm, t"Titania"))
-      . assert(_ == (5, t"Titania sleeps"))
+        (strength(charm), cast(charm, "Titania"))
+      . assert(_ == (5, "Titania sleeps"))
 
       // A given instance is summoned as a term known by its bound, so one of a capability, or
       // of any type with a capture set, is summoned as any other is.
@@ -599,9 +599,9 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       . assert(_ == 0)
 
       test(m"A given instance of a generic type is summoned"):
-        given Casket[Text] = Casket(t"lead")
+        given Casket[Text] = Casket("lead")
         givenCasket
-      . assert(_ == t"lead")
+      . assert(_ == "lead")
 
       test(m"A given instance whose type has a capture set is summoned"):
         def lit(flame: Lantern^): Int =
@@ -621,8 +621,8 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
           def strength: Int = 5
           def cast(victim: Text): Text = t"$victim sleeps"
 
-        givenCharm(t"Bottom")
-      . assert(_ == t"Bottom sleeps")
+        givenCharm("Bottom")
+      . assert(_ == "Bottom sleeps")
 
       test(m"A given function which captures is summoned"):
         def kindled(flame: Lantern^): Int =
@@ -654,7 +654,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       // This build has no flexible types (`-Yno-flexible-types`), so a Java result is a union.
       test(m"What a Java method gives may be null"):
         yielded[String]("trim")
-      . assert(_ == t"either java.lang.String or scala.Null")
+      . assert(_ == "either java.lang.String or scala.Null")
 
     suite(m"Values written out as terms and read back"):
       test(m"A list is written out as its own literal"):
@@ -671,19 +671,19 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"A set of texts is written out with its instance"):
         fools
-      . assert(_ == Set(t"Feste", t"Touchstone"))
+      . assert(_ == Set("Feste", "Touchstone"))
 
       test(m"A map is written out from its entries"):
         casts
-      . assert(_ == Map(t"Hamlet" -> 30, t"Lear" -> 25))
+      . assert(_ == Map("Hamlet" -> 30, "Lear" -> 25))
 
       test(m"A ledger is written out in its order"):
         procession.keys
-      . assert(_ == List(t"Puck", t"Ariel"))
+      . assert(_ == List("Puck", "Ariel"))
 
       test(m"A pair is written out"):
         pair
-      . assert(_ == (t"Macbeth", 5))
+      . assert(_ == ("Macbeth", 5))
 
       test(m"A list literal written by hand is read as a value"):
         summed(List(14, 28, 42))
@@ -728,11 +728,11 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       . assert(_ == -1)
 
       test(m"A pair in parentheses is read as a value"):
-        leading((37, t"plays"))
+        leading((37, "plays"))
       . assert(_ == 37)
 
       test(m"A pair written with an arrow is read as a value"):
-        leading(37 -> t"plays")
+        leading(37 -> "plays")
       . assert(_ == 37)
 
       test(m"A list which is written out is read back"):
@@ -754,7 +754,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
     suite(m"Instances which are derived"):
       test(m"A value of a class is written out by its constructor"):
         player
-      . assert(_ == Player(t"Burbage", 1470))
+      . assert(_ == Player("Burbage", 1470))
 
       test(m"A case of an enumeration is written out as itself"):
         humour
@@ -766,11 +766,11 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"A class of a sealed type is written out with its fields"):
         slain
-      . assert(_ == Slain(5, Player(t"Kempe", 310)))
+      . assert(_ == Slain(5, Player("Kempe", 310)))
 
       test(m"A class whose fields are collections is written out"):
         company.humours
-      . assert(_ == Map(t"Burbage" -> Humour.Melancholic, t"Kempe" -> Humour.Sanguine))
+      . assert(_ == Map("Burbage" -> Humour.Melancholic, "Kempe" -> Humour.Sanguine))
 
       test(m"A class which takes a type is written out"):
         val pair = brace
@@ -778,20 +778,20 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       . assert(_ == (14, 154))
 
       test(m"A class applied by hand is read as a value"):
-        spoken(Player(t"Armin", 96))
+        spoken(Player("Armin", 96))
       . assert(_ == 96)
 
       test(m"A class made with `new` is read as a value"):
-        spoken(new Player(t"Armin", 96))
+        spoken(new Player("Armin", 96))
       . assert(_ == 96)
 
       test(m"A class one of whose fields is not a constant is not a value"):
         val count = 96
-        spoken(Player(t"Armin", count))
+        spoken(Player("Armin", count))
       . assert(_ == -1)
 
       test(m"A value which is not a literal is not a value"):
-        val armin = Player(t"Armin", 96)
+        val armin = Player("Armin", 96)
         spoken(armin)
       . assert(_ == -1)
 
@@ -812,7 +812,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       . assert(_ == 3)
 
       test(m"A class of a sealed type is read as a value"):
-        act(Slain(5, Player(t"Kempe", 310)))
+        act(Slain(5, Player("Kempe", 310)))
       . assert(_ == 5)
 
       test(m"A class which takes a type is read as a value"):
@@ -850,7 +850,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"A macro declared as a Macro takes a type which is Lucid"):
         titled[Colour]
-      . assert(_ == t"Colour")
+      . assert(_ == "Colour")
 
       test(m"A macro gives a narrower term than it declares"):
         narrower(7)

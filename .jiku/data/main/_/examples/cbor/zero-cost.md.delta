@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1ce9d30f4a2cf76511980c5056f15e00
++       val bytes: Data = Player("Viola", 20).in[Data over Cbor]
+
+@ 0 1 0 0551e2a393f4e22203282693b680b9d7
++       val bytes: Data = Sealed("Viola").in[Data over Cbor]

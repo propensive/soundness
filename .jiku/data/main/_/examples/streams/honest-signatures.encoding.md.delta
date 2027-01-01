@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 0042c28b2710f72e161c9d9eb696f0c7
++       val bytes = "Où sont les neiges d’antan?".read[Data]
+
+@ 2 1 0 1b328e61920346e80e5ff8d79ce13115
++       val bytes = "Où sont les neiges d’antan?".read[Data]

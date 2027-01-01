@@ -40,7 +40,7 @@ A relying party is identified by a domain, and names the origins its pages are s
 ```scala
 val globe =
   WebAuthn.RelyingParty
-    ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+    ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
 ```
 
 ### Registration
@@ -50,7 +50,7 @@ of up to 64 bytes which identifies the account. An authenticator stores it, so i
 nothing about the person:
 
 ```scala
-val burbage = WebAuthn.User(t"account-1567".in[Data], t"burbage", t"Richard Burbage")
+val burbage = WebAuthn.User("account-1567".in[Data], "burbage", "Richard Burbage")
 ```
 
 A ceremony begins with a fresh `WebAuthn.Challenge`, which the server keeps until the answer

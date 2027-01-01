@@ -9,7 +9,7 @@ frame
   label Counting a linked list
   errors show
   code
-      val cast = List(t"Lear", t"Kent", t"Fool")
+      val cast = List("Lear", "Kent", "Fool")
       val count = cast.size
 frame
   label The cost acknowledged
@@ -17,7 +17,7 @@ frame
   code
       import dysasymptotics.linearSize
 
-      val cast = List(t"Lear", t"Kent", t"Fool")
+      val cast = List("Lear", "Kent", "Fool")
       val count = cast.size
 ##
 ```

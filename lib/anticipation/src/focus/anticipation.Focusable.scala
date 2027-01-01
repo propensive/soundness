@@ -48,7 +48,7 @@ object Focusable:
       def strategy: Text = strategy0
       def focus(value: Self): Text = focus0(value)
 
-  given text: Text is Focusable = Focusable("link text".tt, identity(_))
+  given text: Text is Focusable = Focusable("link text", identity(_))
 
 trait Focusable extends Typeclass.Pure:
   def strategy: Text

@@ -42,7 +42,7 @@ object SubnetTests extends Suite("internet-subnets", m"Urticose subnet construct
   def run(): Unit =
     test(m"A literal prefix length needs no tactic"):
       ip"10.0.16.77".subnet(20).show
-    . assert(_ == t"10.0.16.0/20")
+    . assert(_ == "10.0.16.0/20")
 
     test(m"A subnet is made from an address and a literal prefix length"):
       Ipv4.Subnet(ip"10.0.16.77", 20)
@@ -56,22 +56,22 @@ object SubnetTests extends Suite("internet-subnets", m"Urticose subnet construct
       demilitarize(ip"10.0.16.0".subnet(33)).map(_.message)
     . assert:
         _ == List
-              ( t"↯/s.100.2.9 the IP address is not valid because the prefix length 33 is not "
-                + t"in the range 0-32" )
+              ( "↯/s.100.2.9 the IP address is not valid because the prefix length 33 is not "
+                + "in the range 0-32" )
 
     test(m"A negative literal prefix length does not compile"):
       demilitarize(Ipv4.Subnet(ip"10.0.16.0", -1)).map(_.message)
     . assert:
         _ == List
-              ( t"↯/s.100.2.9 the IP address is not valid because the prefix length -1 is not "
-                + t"in the range 0-32" )
+              ( "↯/s.100.2.9 the IP address is not valid because the prefix length -1 is not "
+                + "in the range 0-32" )
 
     test(m"A literal IPv6 prefix length out of range does not compile"):
       demilitarize(ip"2001:db8::".subnet(129)).map(_.message)
     . assert:
         _ == List
-              ( t"↯/s.100.2.10 the IP address is not valid because the prefix length 129 is not "
-                + t"in the range 0-128" )
+              ( "↯/s.100.2.10 the IP address is not valid because the prefix length 129 is not "
+                + "in the range 0-128" )
 
     test(m"A prefix length which is not a literal needs a tactic"):
       demilitarize:
@@ -79,9 +79,9 @@ object SubnetTests extends Suite("internet-subnets", m"Urticose subnet construct
       . map(_.message)
     . assert:
         _ == List
-              ( t"this prefix length is not known to be in the range 0-32 until the program "
-                + t"runs; write it as a literal, or make the subnet where an IpAddress.Error "
-                + t"may be raised" )
+              ( "this prefix length is not known to be in the range 0-32 until the program "
+                + "runs; write it as a literal, or make the subnet where an IpAddress.Error "
+                + "may be raised" )
 
     test(m"A prefix length which is not a literal compiles where it may be raised"):
       demilitarize:
@@ -92,7 +92,7 @@ object SubnetTests extends Suite("internet-subnets", m"Urticose subnet construct
     test(m"A prefix length which is not a literal is checked at runtime"):
       val size: Int = 20
       safely(ip"10.0.16.77".subnet(size).show)
-    . assert(_ == t"10.0.16.0/20")
+    . assert(_ == "10.0.16.0/20")
 
     test(m"An IPv4 prefix length out of range is raised at runtime"):
       val size: Int = 33

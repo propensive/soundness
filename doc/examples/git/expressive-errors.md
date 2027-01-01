@@ -20,7 +20,7 @@ frame
 run
 errors show
 ##
-branch(t"second..quarto")
+branch("second..quarto")
 ```
 
 [References](../../soundness/modules/git.md#references) has the rules, and

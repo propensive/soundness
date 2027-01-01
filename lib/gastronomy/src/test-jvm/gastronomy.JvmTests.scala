@@ -50,7 +50,7 @@ object JvmTests extends Suite("hashing-jvm", m"Gastronomy tests against the JDK"
         val data: Data = Array.tabulate(size)(i => ((i*31 + 7) & 0xff).toByte)
 
         def jdk(name: Text): Text =
-          val md = java.security.MessageDigest.getInstance(name.s).nn
+          val md = java.security.MessageDigest.getInstance(name).nn
           Array.unsafeFrozen(md.digest(Array.unsafeJvm(data)).nn).serialize[Hex]
 
         def pureHex(digestion: Digestion^): Text =
@@ -59,16 +59,16 @@ object JvmTests extends Suite("hashing-jvm", m"Gastronomy tests against the JDK"
 
         test(m"pure SHA-256 matches the JDK, size=$size"):
           pureHex(PureHashes.sha2(256))
-        . assert(_ == jdk(t"SHA-256"))
+        . assert(_ == jdk("SHA-256"))
 
         test(m"pure SHA-512 matches the JDK, size=$size"):
           pureHex(PureHashes.sha2(512))
-        . assert(_ == jdk(t"SHA-512"))
+        . assert(_ == jdk("SHA-512"))
 
         test(m"pure SHA-1 matches the JDK, size=$size"):
           pureHex(PureHashes.sha1)
-        . assert(_ == jdk(t"SHA-1"))
+        . assert(_ == jdk("SHA-1"))
 
         test(m"pure MD5 matches the JDK, size=$size"):
           pureHex(PureHashes.md5)
-        . assert(_ == jdk(t"MD5"))
+        . assert(_ == jdk("MD5"))

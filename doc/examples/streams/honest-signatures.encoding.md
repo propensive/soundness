@@ -11,14 +11,14 @@ frame
   code
       import strategies.throwUnsafely
 
-      val bytes = t"Où sont les neiges d’antan?".read[Data]
+      val bytes = "Où sont les neiges d’antan?".read[Data]
 frame
   label In UTF-8
   highlight utf8Codepage  the encoding, stated
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
 
-      val bytes = t"Où sont les neiges d’antan?".read[Data]
+      val bytes = "Où sont les neiges d’antan?".read[Data]
 ##
 ```
 

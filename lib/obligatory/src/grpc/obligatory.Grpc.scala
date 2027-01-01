@@ -46,7 +46,6 @@ import pneumatic.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
-import symbolism.*
 import symbolism.`+`
 import telekinesis.*
 import turbulence.*
@@ -171,7 +170,7 @@ object Grpc:
     // The `:authority` pseudo-header is supplied to `fetch` separately; the request's
     // `Host` is unused by the HTTP/2 transport, so an authority which is not a hostname
     // (a bracketed IPv6 literal, say) stands as the loopback host.
-    private val host: Host = safely(authority.cut(t":").head.as[Host]).or(Localhost)
+    private val host: Host = safely(authority.cut(":").head.as[Host]).or(Localhost)
 
     // Build the gRPC HTTP/2 request: POST to `/package.Service/Method` with the
     // mandatory content-type and `te: trailers`, plus any custom metadata, and a body
@@ -183,8 +182,8 @@ object Grpc:
         Http.Header(key, value)
 
       val headers =
-        Http.Header(t"content-type", t"application/grpc+proto") ::
-          Http.Header(t"te", t"trailers") ::
+        Http.Header("content-type", "application/grpc+proto") ::
+          Http.Header("te", "trailers") ::
           metadataHeaders
 
       val body: Stream.Source[Data] = new Stream.Source[Data]:
@@ -210,8 +209,8 @@ object Grpc:
     :   Unit =
 
       val fields = stream.trailers.await() + stream.headers.await()
-      val codeText = fields.seek(_.name == t"grpc-status").let(_.value)
-      val message = fields.seek(_.name == t"grpc-message").let(_.value).or(t"")
+      val codeText = fields.seek(_.name == "grpc-status").let(_.value)
+      val message = fields.seek(_.name == "grpc-message").let(_.value).or("")
 
       val code =
         codeText.lay(Grpc.Status.Unknown.code): text =>
@@ -232,7 +231,7 @@ object Grpc:
     private def truncated(using tactic: Tactic[Error]): Tactic[Truncation.Error] =
       tactic.contramap: error =>
         given Diagnostics = error.diagnostics
-        Error(Grpc.Status.Internal, t"the response was cut short")
+        Error(Grpc.Status.Internal, "the response was cut short")
 
     private def decodeMessage[value](bytes: Data)(using decodable: value is Decodable in Protobuf)
     :   value raises Protobuf.Error =
@@ -251,7 +250,7 @@ object Grpc:
       given Tactic[Truncation.Error] = truncated
 
       val (stream, response) =
-        connection.fetch(httpRequest(method, metadata, encodeMessage(value)), t"http", authority)
+        connection.fetch(httpRequest(method, metadata, encodeMessage(value)), "http", authority)
 
       expectOk(response)
       val messages = stream.body.stream.records.frames[Framing]
@@ -264,7 +263,7 @@ object Grpc:
       // response surfaces its real status rather than "no message".
       expectStatus(stream)
 
-      first.lay(abort(Error(Grpc.Status.Internal, t"the server sent no response message"))):
+      first.lay(abort(Error(Grpc.Status.Internal, "the server sent no response message"))):
         message => decodeMessage[response](message)
 
     // A server-streaming call: send one message, then lazily decode each response
@@ -283,7 +282,7 @@ object Grpc:
       given Tactic[Truncation.Error] = truncated
 
       val (stream, response) =
-        connection.fetch(httpRequest(method, metadata, encodeMessage(value)), t"http", authority)
+        connection.fetch(httpRequest(method, metadata, encodeMessage(value)), "http", authority)
 
       expectOk(response)
       val messages = stream.body.stream.records.frames[Framing]
@@ -322,7 +321,7 @@ object Grpc:
     private def gunzip(message: Data)(using Tactic[Error]): Data =
       mitigate:
         case error: Compression.Error =>
-          val detail = t"the gRPC message could not be decompressed"
+          val detail = "the gRPC message could not be decompressed"
           Error(Grpc.Status.Internal, detail)(using error.diagnostics)
 
       . protect(Gzip.compression.decompress(Chain(message)).strict.read[Data])
@@ -350,7 +349,7 @@ object Grpc:
 
       def frames(input: Iterator[Data]^): Iterator[Data]^{input, this} =
         def truncated(): Nothing =
-          abort(Error(Grpc.Status.Internal, t"the gRPC message frame was truncated"))
+          abort(Error(Grpc.Status.Internal, "the gRPC message frame was truncated"))
 
         val cursor = Cursor(input)
 

@@ -12,8 +12,8 @@ alternative In lanes
       import strategies.throwUnsafely
       import laneDagStyles.boxDrawingLaneDagStyle, textMetrics.uniformMetric
 
-      val drafts = Dag(t"Folio" -> Set(t"Quarto", t"prompt book"), t"Quarto" -> Set(t"papers"),
-          t"prompt book" -> Set(t"papers"), t"papers" -> Set())
+      val drafts = Dag("Folio" -> Set("Quarto", "prompt book"), "Quarto" -> Set("papers"),
+          "prompt book" -> Set("papers"), "papers" -> Set())
 
       val lines = LaneDagDiagram(drafts).render(draft => t" $draft")
 alternative In layers
@@ -22,8 +22,8 @@ alternative In layers
       import strategies.throwUnsafely
       import laneDagStyles.boxDrawingLaneDagStyle, textMetrics.uniformMetric
 
-      val drafts = Dag(t"Folio" -> Set(t"Quarto", t"prompt book"), t"Quarto" -> Set(t"papers"),
-          t"prompt book" -> Set(t"papers"), t"papers" -> Set())
+      val drafts = Dag("Folio" -> Set("Quarto", "prompt book"), "Quarto" -> Set("papers"),
+          "prompt book" -> Set("papers"), "papers" -> Set())
 
       val lines = LayeredDagDiagram(drafts).render(draft => t" $draft")
 alternative As a grid
@@ -32,8 +32,8 @@ alternative As a grid
       import strategies.throwUnsafely
       import dagStyles.boxDrawingDagStyle, textMetrics.uniformMetric
 
-      val drafts = Dag(t"Folio" -> Set(t"Quarto", t"prompt book"), t"Quarto" -> Set(t"papers"),
-          t"prompt book" -> Set(t"papers"), t"papers" -> Set())
+      val drafts = Dag("Folio" -> Set("Quarto", "prompt book"), "Quarto" -> Set("papers"),
+          "prompt book" -> Set("papers"), "papers" -> Set())
 
       val lines = DagDiagram(drafts).render(draft => t" $draft")
 ##

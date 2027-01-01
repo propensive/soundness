@@ -18,8 +18,8 @@ frame
       val folio: Database of (Shelf -< Box, Box -< Text) = Database()
       val quarto: Database of (Shelf -< Box, Box -< Text) = Database()
 
-      val shelf = quarto.store(Shelf(t"top"))
-      val box = folio.store(Box(t"alpha"))
+      val shelf = quarto.store(Shelf("top"))
+      val box = folio.store(Box("alpha"))
       val assigned = folio.assign(shelf, box)
 frame
   label Both from the same database
@@ -34,8 +34,8 @@ frame
       val folio: Database of (Shelf -< Box, Box -< Text) = Database()
       val quarto: Database of (Shelf -< Box, Box -< Text) = Database()
 
-      val shelf = folio.store(Shelf(t"top"))
-      val box = folio.store(Box(t"alpha"))
+      val shelf = folio.store(Shelf("top"))
+      val box = folio.store(Box("alpha"))
       val assigned = folio.assign(shelf, box)
 ##
 ```

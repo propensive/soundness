@@ -72,7 +72,7 @@ object Atomizer:
       out.append(value.toByte)
 
     def utf8(out: Scribe[Byte]^, text: String): Unit =
-      val bytes = Array.unsafeFrozen(text.getBytes("UTF-8").nn)
+      val bytes = Array.unsafeFrozen(Primitive.getBytes(text, "UTF-8"))
       uvarint(out, bytes.length.toLong)
       out.append(bytes)
 
@@ -217,7 +217,7 @@ object Atomizer:
           // and encode the underlying type, which is what consumers observe. The immediate
           // underlying is always a proper type (typically a named reference), so this
           // cannot recurse unboundedly.
-          if runtimeClass(tpe).getName.nn.endsWith("LazyRef") then
+          if Primitive.endsWith(runtimeClass(tpe).getName.nn, "LazyRef") then
             val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
             val lazyRef = Universal.cast[dotty.tools.dotc.core.Types.LazyRef](tpe)
             encodeType(out, Universal.cast[TypeRepr](lazyRef.ref(using context)), binders)
@@ -247,7 +247,8 @@ object Atomizer:
         "scala.scalajs.js.annotation.", "scala.scalanative.unsafe.",
         "scala.annotation.internal.", "scala.annotation.unchecked.")
 
-      diagnostic.contains(fullName) || interop.exists: prefix => fullName.startsWith(prefix)
+      diagnostic.contains(fullName) || interop.exists: prefix =>
+        Primitive.startsWith(fullName, prefix)
 
     // The annotations a capturing type is pickled with: `T^{a}`, `T^` and `-> T`.
     def capturing(fullName: String): Boolean =
@@ -281,12 +282,12 @@ object Atomizer:
 
     // --- membership ---------------------------------------------------------------------------
 
-    def carrier(symbol: Symbol): Boolean = symbol.name.contains("$package")
+    def carrier(symbol: Symbol): Boolean = Primitive.contains(symbol.name, "$package")
 
     // The owner component of a member's key: a top-level definition's `$package` carrier is
     // folded away, so the key names the package directly.
     def ownerKeyOf(classSymbol: Symbol): String =
-      if carrier(classSymbol) then classSymbol.owner.fullName.stripSuffix("$")
+      if carrier(classSymbol) then classSymbol.owner.fullName.stdlib.stripSuffix("$")
       else classSymbol.fullName
 
     def excluded(symbol: Symbol): Boolean =
@@ -325,10 +326,10 @@ object Atomizer:
       if atoms.contains(key) then throw Unencodable(s"duplicate key $key")
 
       val listed =
-        references.map: reference => ScalaReference.Own(reference.tt)
+        references.map: reference => ScalaReference.Own(reference)
         . to(List)
 
-      atoms(key) = ScalaAtom(key.tt, replaceable, data, listed)
+      atoms(key) = ScalaAtom(key, replaceable, data, listed)
 
     // --- members ------------------------------------------------------------------------------
 
@@ -747,7 +748,7 @@ object Atomizer:
     atoms.values.toList.map: atom =>
       val classified =
         atom.references.map:
-          case ScalaReference.Own(key) if !keys.contains(key.s) => ScalaReference.Foreign(key)
+          case ScalaReference.Own(key) if !keys.contains(key) => ScalaReference.Foreign(key)
           case reference                                        => reference
 
       atom.copy(references = classified)

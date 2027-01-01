@@ -29,7 +29,7 @@ detail
     val quadratic: Math = ergo"(x = (-b ± √(b↗2 - 4 a c))/(2 a))"
     quadratic.in[Xml].show      // <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi>…
     quadratic.draw              // the formula as box-drawing text, the root with a vinculum
-    Math(Msup(Mi(t"x"), Mn(t"2"))).in[Xml].show
+    Math(Msup(Mi("x"), Mn("2"))).in[Xml].show
     t"""<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>7</mn></math>""".read[Math]
     ```
 
@@ -65,10 +65,10 @@ entry .Math   the `<math>` root element: a list of MathML nodes with a display m
       import strategies.throwUnsafely
       import xmlSchemas.freeformXmlSchema
 
-      val math: Math = Math(List(Msup(Mi(t"x"), Mn(t"2"))), Mathml.Display.Block)
+      val math: Math = Math(List(Msup(Mi("x"), Mn("2"))), Mathml.Display.Block)
       math.in[Xml].show         // <math xmlns="…" display="block"><msup>…</msup></math>
       math.html                 // an Html of "math", for a honeycomb page
-      math.draw                 // t"x²"
+      math.draw                 // "x²"
       math.in[Xml].show.read[Math] == math
       ```
 
@@ -132,10 +132,10 @@ entry .Math   the `<math>` root element: a list of MathML nodes with a display m
       import soundness.*
       import Mathml.*
 
-      Math(Msup(Mi(t"x"), Mn(t"2"))).html.show   // <math xmlns="…"><msup>…</msup></math>
+      Math(Msup(Mi("x"), Mn("2"))).html.show   // <math xmlns="…"><msup>…</msup></math>
       ```
   entry .inspectable   a debug rendering of the node tree in bracketed prefix form
-      `Math(○ ⟨mn t"2"⟩)`: the display (`○` for unset, `｢block｣` when set), then each node
+      `Math(○ ⟨mn "2"⟩)`: the display (`○` for unset, `｢block｣` when set), then each node
       as its element name, attributes and either its text or its children, on one line.
       This is the form to read a parse or layout bug from; `show` is only for a
       `Document[Math]`.
@@ -152,7 +152,7 @@ entry .Math   the `<math>` root element: a list of MathML nodes with a display m
   entry .bigInt   a `BigInt` as a `<mn>` number
   entry .bigDecimal   a `BigDecimal` as a `<mn>` number
   entry .text   a `Text` as `<mtext>`
-      `t"speed".mathml` is `<mtext>speed</mtext>`: literal text set in the formula, not an
+      `"speed".mathml` is `<mtext>speed</mtext>`: literal text set in the formula, not an
       identifier. For an identifier, build `Mathml.Mi` directly.
   entry .identical   any `Mathml` node as a `<math>` root over that one node
       Lets a node already in hand be used wherever an `Encodable in Math` is wanted, in
@@ -226,11 +226,11 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
       import soundness.*
       import Mathml.*
 
-      val square: Mathml = Msup(Mi(t"x"), Mn(t"2"))
+      val square: Mathml = Msup(Mi("x"), Mn("2"))
       square.in[Xml].show            // <msup><mi>x</mi><mn>2</mn></msup>
-      square.draw                    // t"x²"
-      Mi(t"x", List(t"mathvariant" -> t"italic")).in[Xml].show
-      Mrow(Mi(t"a"), Mo(t"+"), Mfrac(Mn(t"1"), Mi(t"b")))
+      square.draw                    // "x²"
+      Mi("x", List("mathvariant" -> "italic")).in[Xml].show
+      Mrow(Mi("a"), Mo("+"), Mfrac(Mn("1"), Mi("b")))
       ```
 
       A node renders to two document models: `in[Xml]` (`.encodable`) builds a xylophone
@@ -268,27 +268,27 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
       controlled entirely by their attributes.
   entry .Mi   `<mi>`: an identifier, such as a variable or a function name
     detail
-        `Mi(t"x")`. In Ergo a run of letters is one identifier, so `sin` is `<mi>sin</mi>` and
+        `Mi("x")`. In Ergo a run of letters is one identifier, so `sin` is `<mi>sin</mi>` and
         `x y` is two. A single-letter identifier is italicized by MathML's own rules; the
         `mathvariant="normal"` attribute (Ergo's `⦱` directive) makes it upright.
     entry #value   the identifier's text
     entry #attributes   the element's attributes, as name–value pairs
   entry .Mn   `<mn>`: a numeric literal
     detail
-        `Mn(t"2")`. The text is whatever the number should read as; the `Encodable in Math`
+        `Mn("2")`. The text is whatever the number should read as; the `Encodable in Math`
         instances for numbers write their `show` or `toString` form here.
     entry #value   the number's text
     entry #attributes   the element's attributes, as name–value pairs
   entry .Mo   `<mo>`: an operator, fence or separator
     detail
-        `Mo(t"+")`. Brackets, integrals and the big operators `∑` and `∏` are operators which
+        `Mo("+")`. Brackets, integrals and the big operators `∑` and `∏` are operators which
         `Cell` stretches to the height of their operand when drawn; a stretchy fence in MathML
         is an `Mo` with `stretchy="true"`.
     entry #value   the operator's text
     entry #attributes   the element's attributes, as name–value pairs
   entry .Mtext   `<mtext>`: literal text set within the formula
     detail
-        `Mtext(t"speed")`: words rather than mathematics. `Text` encodes to this through
+        `Mtext("speed")`: words rather than mathematics. `Text` encodes to this through
         `Math.text`. It has no Ergo form, so `Ergo.serialize` rejects it.
     entry #value   the text
     entry #attributes   the element's attributes, as name–value pairs
@@ -297,7 +297,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
     entry #attributes   the element's attributes, as name–value pairs
   entry .Mspace   `<mspace>`: blank space of a given width, height or depth
     detail
-        `Mspace(List(t"width" -> t"1em"))` renders as `<mspace width="1em"/>`. It has no text
+        `Mspace(List("width" -> "1em"))` renders as `<mspace width="1em"/>`. It has no text
         and no children; `Cell` draws it as one blank column.
     entry #attributes   the element's attributes, as name–value pairs
   entry .Mglyph   `<mglyph>`: a glyph from an image, by its attributes
@@ -306,26 +306,26 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
       A sealed trait of elements with children and no text.
   entry .Mrow   `<mrow>`: a horizontal row of nodes, grouped as one unit
     detail
-        `Mrow(Mi(t"x"), Mo(t"+"), Mn(t"1"))`. The grouping element: an Ergo bracket group is an
+        `Mrow(Mi("x"), Mo("+"), Mn("1"))`. The grouping element: an Ergo bracket group is an
         `Mrow`, and `Mathml.atom` wraps several nodes in one. `Cell` draws a row by aligning the
         baselines of its children and spacing binary operators.
     entry #contents   the row's children, in order
     entry #attributes   the element's attributes, as name–value pairs
   entry .Mfrac   `<mfrac>`: a fraction, numerator over denominator
     detail
-        `Mfrac(Mn(t"1"), Mn(t"2"))`; Ergo's `a/b`. `linethickness="0"` (Ergo's `═(0)`) removes
+        `Mfrac(Mn("1"), Mn("2"))`; Ergo's `a/b`. `linethickness="0"` (Ergo's `═(0)`) removes
         the bar, for a binomial coefficient.
     entry #numerator   the node above the bar
     entry #denominator   the node below the bar
     entry #attributes   the element's attributes, as name–value pairs
   entry .Msqrt   `<msqrt>`: a square root over its children
     detail
-        `Msqrt(Mi(t"x"))`; Ergo's `√x`. `Cell` draws a vinculum over the radicand.
+        `Msqrt(Mi("x"))`; Ergo's `√x`. `Cell` draws a vinculum over the radicand.
     entry #contents   the radicand, as a list of nodes
     entry #attributes   the element's attributes, as name–value pairs
   entry .Mroot   `<mroot>`: an nth root, with the index drawn above the sign
     detail
-        `Mroot(Mi(t"x"), Mn(t"3"))` is the cube root of `x`: the base first, then the index,
+        `Mroot(Mi("x"), Mn("3"))` is the cube root of `x`: the base first, then the index,
         as MathML orders them. In Ergo an index atom written immediately before `√` gives one:
         `3√x`.
     entry #base   the radicand
@@ -364,7 +364,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
       marker and its prescripts, with `Mnone` as an empty placeholder.
   entry .Msub   `<msub>`: a base with a subscript
     detail
-        `Msub(Mi(t"x"), Mi(t"i"))`; Ergo's `x↘i`. `Cell` sets a subscript on the base's own
+        `Msub(Mi("x"), Mi("i"))`; Ergo's `x↘i`. `Cell` sets a subscript on the base's own
         line in Unicode subscript glyphs (`xᵢ`) when every character has one, and stacks it
         below otherwise.
     entry #base   the node the script attaches to
@@ -372,7 +372,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
     entry #attributes   the element's attributes, as name–value pairs
   entry .Msup   `<msup>`: a base with a superscript
     detail
-        `Msup(Mi(t"x"), Mn(t"2"))`; Ergo's `x↗2`. `Cell` draws it as `x²` when the script is
+        `Msup(Mi("x"), Mn("2"))`; Ergo's `x↗2`. `Cell` draws it as `x²` when the script is
         spellable in Unicode superscript glyphs, and stacks it diagonally above otherwise.
     entry #base   the node the script attaches to
     entry #superscript   the script, set above right
@@ -421,7 +421,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
       attributes (`columnalign`, `rowspan`, `frame`, …), so those have no Ergo directives.
   entry .Mtable   `<mtable>`: a table or matrix of rows
     detail
-        `Mtable(Mtr(Mtd(Mn(t"1")), Mtd(Mn(t"2"))))`. Ergo's `⋱`, `⋯` and `⋮` introducers build
+        `Mtable(Mtr(Mtd(Mn("1")), Mtd(Mn("2"))))`. Ergo's `⋱`, `⋯` and `⋮` introducers build
         a matrix, a one-row table and a one-column table; the `Math.vector` and `Math.matrix`
         encoders write one inside stretchy brackets.
     entry #contents   the rows, each an `Mtr` or `Mlabeledtr`
@@ -493,11 +493,11 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         import soundness.*
         import xmlSchemas.freeformXmlSchema
 
-        safely(t"<svg><rect/></svg>".read[Math])   // Unset: the root was <svg>
+        safely("<svg><rect/></svg>".read[Math])   // Unset: the root was <svg>
         ```
 
         Under `strategies.throwUnsafely` the same read throws, and the error's `#reason` is
-        `Mathml.Error.Reason.NotMathml(t"svg")`.
+        `Mathml.Error.Reason.NotMathml("svg")`.
     entry .Reason   why the tree is not MathML: `NotMathml(label)` or `UnknownElement(label)`
         `NotMathml(label)` (reason 1, _the root element was `<label>` instead of `<math>`_):
         the document's root, or the HTML page, had no `<math>` element; the label is
@@ -550,7 +550,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         import Mathml.*
         import strategies.throwUnsafely
 
-        val expression = Math(Mrow(Mi(t"a"), Mo(t"+"), Mn(t"1")))
+        val expression = Math(Mrow(Mi("a"), Mo("+"), Mn("1")))
         Mathml.Reader.read(expression.html) == expression
         ```
     entry .read   the first `<math>` in an HTML tree, decoded as a `Math`
@@ -576,8 +576,8 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         import soundness.*
         import Mathml.*
 
-        Math(List(Mn(t"1")), Mathml.Display.Block).in[Xml].show   // …display="block"…
-        Mathml.Display.Block.encode                               // t"block"
+        Math(List(Mn("1")), Mathml.Display.Block).in[Xml].show   // …display="block"…
+        Mathml.Display.Block.encode                               // "block"
         ```
     entry .encodable   renders a display mode as the attribute's text: `block` or `inline`
     entry .unapply   matches the text `block` or `inline` as a `Display`, for a pattern
@@ -596,10 +596,10 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         import soundness.*
         import Mathml.*
 
-        Mfrac(Mn(t"1"), Mn(t"2")).draw          // t" 1 \n───\n 2 "
-        Msup(Mi(t"x"), Mn(t"2")).draw           // t"x²"
-        Msqrt(Mrow(Mi(t"x"), Mo(t"+"), Mn(t"1"))).draw   // t"┌─────\n√x + 1"
-        Mfenced(Mfrac(Mn(t"1"), Mn(t"2"))).draw // t"⎛ 1 ⎞\n⎜───⎟\n⎝ 2 ⎠"
+        Mfrac(Mn("1"), Mn("2")).draw          // " 1 \n───\n 2 "
+        Msup(Mi("x"), Mn("2")).draw           // "x²"
+        Msqrt(Mrow(Mi("x"), Mo("+"), Mn("1"))).draw   // "┌─────\n√x + 1"
+        Mfenced(Mfrac(Mn("1"), Mn("2"))).draw // "⎛ 1 ⎞\n⎜───⎟\n⎝ 2 ⎠"
         ```
 
         The layout rules: a superscript or subscript which can be spelled in Unicode's
@@ -620,7 +620,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
     refer archimedes.draw
     refer archimedes.Mathml
     entry .inspectable   a debug rendering: the dimensions, the baseline and each line as a text literal
-        `Cell(2×1@0 t"xy")`: width by height, `@` the baseline row, then every line quoted, so
+        `Cell(2×1@0 "xy")`: width by height, `@` the baseline row, then every line quoted, so
         that trailing padding is visible. `#render` shows the block as it will appear, which an
         inspection cannot.
     entry .empty   the cell of one empty line, zero columns wide
@@ -766,35 +766,35 @@ entry .Ergo   the Ergo shorthand: a one-line notation which parses to MathML and
             import soundness.*
             import strategies.throwUnsafely
 
-            Ergo.parse(t"(x)").draw            // x
+            Ergo.parse("(x)").draw            // x
       frame
         label A superscript
         code
             import soundness.*
             import strategies.throwUnsafely
 
-            Ergo.parse(t"(x↗2)").draw          // x²
+            Ergo.parse("(x↗2)").draw          // x²
       frame
         label A fraction, binding looser than the script
         code
             import soundness.*
             import strategies.throwUnsafely
 
-            Ergo.parse(t"(x↗2/2)").draw        // x² over a bar over 2
+            Ergo.parse("(x↗2/2)").draw        // x² over a bar over 2
       frame
         label A square root over the fraction
         code
             import soundness.*
             import strategies.throwUnsafely
 
-            Ergo.parse(t"(√(x↗2/2))").draw     // the root's stem and vinculum grow to the fraction's height
+            Ergo.parse("(√(x↗2/2))").draw     // the root's stem and vinculum grow to the fraction's height
       frame
         label A sum with limits
         code
             import soundness.*
             import strategies.throwUnsafely
 
-            Ergo.parse(t"(∑↓(i = 1)↑n √(x↘i↗2/2))").draw   // ∑ with n above and i = 1 below
+            Ergo.parse("(∑↓(i = 1)↑n √(x↘i↗2/2))").draw   // ∑ with n above and i = 1 below
       ##
       ```
 
@@ -810,8 +810,8 @@ entry .Ergo   the Ergo shorthand: a one-line notation which parses to MathML and
       import soundness.*
       import strategies.throwUnsafely
 
-      Ergo.parse(t"(x = (-b ± √(b↗2 - 4 a c))/(2 a))").in[Xml].show
-      Ergo.parse(t"(x↘i↗2)")   // Math(List(Msubsup(Mi(t"x"), Mi(t"i"), Mn(t"2"))))
+      Ergo.parse("(x = (-b ± √(b↗2 - 4 a c))/(2 a))").in[Xml].show
+      Ergo.parse("(x↘i↗2)")   // Math(List(Msubsup(Mi("x"), Mi("i"), Mn("2"))))
       ```
 
       Raises `Ergo.Error` for an empty input, an input which does not begin with one of the
@@ -832,8 +832,8 @@ entry .Ergo   the Ergo shorthand: a one-line notation which parses to MathML and
       import soundness.*
       import strategies.throwUnsafely
 
-      Ergo.serialize(Ergo.parse(t"(x↗(y + 1))"))   // t"(x↗(y+1))"
-      Ergo.serialize(Ergo.parse(t"(x●(red))"))     // t"(x●(red))"
+      Ergo.serialize(Ergo.parse("(x↗(y + 1))"))   // "(x↗(y+1))"
+      Ergo.serialize(Ergo.parse("(x●(red))"))     // "(x●(red))"
       ```
 
       Insignificant spaces are dropped, and a space is kept only where two tokens would
@@ -854,7 +854,7 @@ entry .Ergo   the Ergo shorthand: a one-line notation which parses to MathML and
         ```scala
         import soundness.*
 
-        safely(Ergo.parse(t"x + y"))   // Unset: no opening bracket
+        safely(Ergo.parse("x + y"))   // Unset: no opening bracket
         ```
     entry .Reason   which fault was found
         The cases, whose `char` fields are `Char`s:
@@ -899,9 +899,9 @@ entry .mathml   any `Encodable in Math` value as a single MathML node, as `value
     import soundness.*
     import Mathml.*
 
-    3.14.mathml                   // Mn(t"3.14")
-    Complex(3, 4).mathml          // Mrow(Mn(t"3"), Mo(t"+"), Mn(t"4"), Mi(t"i"))
-    Msup(Mi(t"x"), 2.mathml)
+    3.14.mathml                   // Mn("3.14")
+    Complex(3, 4).mathml          // Mrow(Mn("3"), Mo("+"), Mn("4"), Mi("i"))
+    Msup(Mi("x"), 2.mathml)
     ```
 
 entry .ergo   the `ergo"…"` interpolator: an Ergo expression parsed as the code compiles
@@ -934,8 +934,8 @@ entry .draw   a `Mathml` node or a `Math` as monospaced, box-drawing text for a 
     import soundness.*
     import strategies.throwUnsafely
 
-    Ergo.parse(t"(y = (1/2)↗2)").draw
-    Math(List(Mathml.Mroot(Mathml.Mn(t"8"), Mathml.Mn(t"3")))).draw   // t"3 ┌─\n ╲│8"
+    Ergo.parse("(y = (1/2)↗2)").draw
+    Math(List(Mathml.Mroot(Mathml.Mn("8"), Mathml.Mn("3")))).draw   // "3 ┌─\n ╲│8"
     ```
 
     Several lines joined with newlines, every line the same width; `Mathml.Cell` describes the

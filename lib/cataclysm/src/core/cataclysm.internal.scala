@@ -85,7 +85,7 @@ object internal:
       case _                         => Nil
 
     val parts = Interpolation.decodeParts[parts]
-    val joined: Text = parts.map(_.tt).join(placeholder)
+    val joined: Text = parts.join(placeholder)
 
     val css: Css =
       given Diagnostics = Diagnostics.omit
@@ -103,7 +103,7 @@ object internal:
           // errors (an unterminated string or comment, say) clamp onto the last character.
           def lineStart(line: Int, from: Int): Int =
             if line == 0 then from else
-              val next = joined.s.indexOf('\n', from)
+              val next = Primitive.indexOf(joined, '\n', from)
               if next < 0 then from else lineStart(line - 1, next + 1)
 
           val offset =
@@ -122,7 +122,7 @@ object internal:
       CssParser.parse(Iterator(joined), validating = true, placeholder)
 
     def has(text: Text): Boolean = text.contains(sentinel)
-    def lift(value: Text): Term of Text = '{${Term(value.s)}.tt}
+    def lift(value: Text): Term of Text = Term(value)
 
     def next(): Term of Any = pending match
       case term :: more =>
@@ -154,8 +154,8 @@ object internal:
       val term = next()
       val position = term.underlying.position
 
-      if term.tpe <:< Type[Name[CssClass]] then '{(${Term(".")} + ${term.narrow[Text]}.s).tt}
-      else if term.tpe <:< Type[Name[DomId]] then '{(${Term("#")} + ${term.narrow[Text]}.s).tt}
+      if term.tpe <:< Type[Name[CssClass]] then '{(${Term(".")} + ${term.narrow[Text]})}
+      else if term.tpe <:< Type[Name[DomId]] then '{(${Term("#")} + ${term.narrow[Text]})}
       else halt(m"only a CSS class or DOM id may be substituted in a selector", position)
 
     // Rebuild a selector containing substitutions: split its rendered text at each
@@ -164,11 +164,11 @@ object internal:
       // A single documented stdlib view: this macro walks the segments with the stdlib `head`
       // and `tail`, total here because `cut` always yields at least one segment.
       val segments = text.cut(placeholder).stdlib
-      var acc: Term of String = Term(segments.head.s)
+      var acc: Term of String = Term(segments.head)
 
-      for segment <- segments.tail do acc = '{$acc + ${selectorFragment()}.s + ${Term(segment.s)}}
+      for segment <- segments.tail do acc = '{$acc + ${selectorFragment()} + ${Term(segment)}}
 
-      '{SelectorList.unsafeRead($acc.tt)(using Unsafe)}
+      '{SelectorList.unsafeRead($acc)(using Unsafe)}
 
     // The (type-checked) value of a declaration: a lone sentinel becomes the typed
     // substitution; a substitution mixed with literal text, or in the property name,
@@ -247,7 +247,7 @@ object internal:
             halt(m"no CSS value is available for this property's value")
 
           val name = key.term.value.or(halt(m"the property name must be a literal"))
-          val property = name.tt.uncamel.kebab
+          val property = Text(name).uncamel.kebab
           propertyIssue(property, topicOf(convertible)).let(halt(_))
 
           '{(${Term(property)}, $convertible.value($value))} :: recur(more)
@@ -276,28 +276,28 @@ object internal:
 
     val members = refinements(convertible.tpe) + refinements(convertible.tpe.widen)
 
-    members.at(t"Topic").lay(t""):
-      case Type.Constant(name: String) => name.tt
-      case _                           => t""
+    members.at("Topic").lay(""):
+      case Type.Constant(name: String) => name
+      case _                           => ""
 
   // A canonical instance of a value type, used to probe a property's grammar.
   private def sample(topic: Text): Optional[Text] = topic match
-    case t"length"     => t"1px"
-    case t"color"      => t"#000000"
-    case t"percentage" => t"1%"
-    case t"number"     => t"1.5"
-    case t"integer"    => t"1"
-    case t"time"       => t"1s"
-    case t"angle"      => t"1deg"
-    case t"flex"       => t"1fr"
-    case _             => Unset
+    case "length"     => "1px"
+    case "color"      => "#000000"
+    case "percentage" => "1%"
+    case "number"     => "1.5"
+    case "integer"    => "1"
+    case "time"       => "1s"
+    case "angle"      => "1deg"
+    case "flex"       => "1fr"
+    case _            => Unset
 
   // `Unset` if a value of VDS type `topic` is acceptable for `property`; otherwise
   // a `Message` describing why not (unknown property, or wrong value type).
   def propertyIssue(property: Text, topic: Text): Optional[Message] =
     Css.Property.of(property).lay(m"$property is not a known CSS property"): definition =>
       // A wildcard topic (the CSS-wide keywords) is valid for any known property.
-      if topic == t"*" then Unset
+      if topic == "*" then Unset
       else sample(topic).lay(Unset):
         sampleText =>
           val outcome = safely(Css.Syntax.Matcher.check(definition, sampleText))

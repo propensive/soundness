@@ -1,0 +1,41 @@
+jiku 2 release
+
+@ 0 1 0 14c34801777ec6ee065b7f506ef2c71b
++     Map("a" -> 1).at("b")                      // Unset
+
+@ 0 3 0 04ddc2c8f8d056281ac57f1ea9c025a7
++       val letters = Sequence("a", "b", "c")   // Sequence[Text] & Populated
++       letters(Sec)                                // "b"
++       letters.head                                // "a"
+
+@ 0 1 0 0fe3f39e14ed92181e463fa8280dd6fb
++         case _                 => ""
+
+@ 0 5 0 0736ad8b06e91b651d44ab2396c30649
++       val ages = Map("Romeo" -> 16, "Juliet" -> 13)
++       ages.at("Romeo")           // 16
++       ages.at("Paris")           // Unset
++       ages.define("Paris", 25)   // a new map of three entries; `ages` is unchanged
++       ages.map(_ + 1)             // Map("Romeo" -> 17, "Juliet" -> 14)
+
+@ 0 4 0 02661c2c6bceded51d0959beab1ec021
++       val ledger = Ledger("c" -> 3, "a" -> 1, "b" -> 2)
++       ledger.keys                    // List("c", "a", "b"), in insertion order
++       ledger.at("a")                // 1
++       Ledger("a" -> 1, "a" -> 2).at("a")   // 2: a later pair for the same key wins
+
+@ 0 1 0 0d14ece3a1736e0a158d93e661e4c78c
++     ways: the fixed-arity literal constructors (`List(1, 2, 3)`, `Sequence("a")`) brand
+
+@ 0 1 0 1dfc3ffa4d5ecc680cab788e2238f44d
++     `-Yno-predef` would otherwise lose. `Map("a" -> 1)` depends on it.
+
+@ 0 1 0 0ab9049af9c4913004774bcc9b74dbbb
++ entry #stdlib   a `String` as the standard library's `StringOps`
++     Crosses to the standard library's operations on strings by name, as `List#stdlib` does for a
++     list: `name.stdlib.takeWhile(_ != '.')`. It costs nothing at runtime.
+
+@ 2 0 0 165f03dc51b57817102e70b14a047555
++ entry #stripMargin   the lines of a `String`, each from after its first `|`
++     As in the standard library, for a triple-quoted literal laid out with the code around it.
++

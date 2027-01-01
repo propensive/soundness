@@ -64,14 +64,14 @@ object Deserializable:
         // test: an invalid character has no entry, or an entry of -1, which makes the `|` of
         // the pair negative. Only then is `invert` asked, for the error it raises.
         if base == 4 && index0 >= 0 then Array.build[Byte](length): array =>
-          val chars = text.s
+          val chars = text
           val table = alphabet.inversions
           val size = table.length
 
           @scala.annotation.tailrec
           def pairs(count: Int, index: Int): Unit = if count < length then
-            val first = chars.charAt(index)
-            val second = chars.charAt(index + 1)
+            val first = Primitive.charAt(chars, index)
+            val second = Primitive.charAt(chars, index + 1)
 
             // Both characters are below `size`, the length of `table`, by the test before.
             val value =
@@ -96,7 +96,7 @@ object Deserializable:
             if index == 0 then source = text
 
             if count < length then
-              val value: Int = alphabet.invert(index, source.s.charAt(index))
+              val value: Int = alphabet.invert(index, Primitive.charAt(source, index))
               val next: Int = (buffer << base) | value
 
               if bits + base >= 8 then
@@ -112,17 +112,17 @@ object Deserializable:
           // reads the padding.
           val decoded =
             if base != 6 || index0 < 0 then 0 else
-              val chars = text.s
+              val chars = text
               val table = alphabet.inversions
               val size = table.length
 
               @scala.annotation.tailrec
               def groups(count: Int, index: Int): Int =
                 if count + 3 > length then count else
-                  val first = chars.charAt(index)
-                  val second = chars.charAt(index + 1)
-                  val third = chars.charAt(index + 2)
-                  val fourth = chars.charAt(index + 3)
+                  val first = Primitive.charAt(chars, index)
+                  val second = Primitive.charAt(chars, index + 1)
+                  val third = Primitive.charAt(chars, index + 2)
+                  val fourth = Primitive.charAt(chars, index + 3)
 
                   // All four characters are below `size`, the length of `table`, by this test.
                   if first < size && second < size && third < size && fourth < size then
@@ -165,4 +165,4 @@ trait Deserializable extends caps.Pure:
   :   Data raises Serialization.Error
 
   def deserialize(value: Text)(using Tactic[Serialization.Error]): Data =
-    deserialize(t"", value, 0, true)
+    deserialize("", value, 0, true)

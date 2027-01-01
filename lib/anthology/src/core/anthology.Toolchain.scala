@@ -128,13 +128,13 @@ object Toolchain:
     // The build host's target, read from the JVM's `os.name` and `os.arch` properties, or
     // `Unset` on a platform outside the enumeration.
     def host: Optional[Triple] =
-      val os = java.lang.System.getProperty("os.name").nn.toLowerCase.nn
-      val arch = java.lang.System.getProperty("os.arch").nn.toLowerCase.nn
-      val arm = arch.contains("aarch64") || arch.contains("arm64")
+      val os = Primitive.toLowerCase(java.lang.System.getProperty("os.name").nn)
+      val arch = Primitive.toLowerCase(java.lang.System.getProperty("os.arch").nn)
+      val arm = Primitive.contains(arch, "aarch64") || Primitive.contains(arch, "arm64")
 
-      if os.contains("mac") then (if arm then Arm64MacOs else X64MacOs)
-      else if os.contains("linux") then (if arm then Arm64Linux else X64Linux)
-      else if os.contains("windows") then (if arm then Arm64Windows else X64Windows)
+      if Primitive.contains(os, "mac") then if arm then Arm64MacOs else X64MacOs
+      else if Primitive.contains(os, "linux") then if arm then Arm64Linux else X64Linux
+      else if Primitive.contains(os, "windows") then if arm then Arm64Windows else X64Windows
       else Unset
 
   // A target platform for a native link, rendered as an LLVM target triple. Targets beyond the
@@ -147,12 +147,12 @@ object Toolchain:
     case Arm64MacOs, X64MacOs, Arm64Linux, X64Linux, Arm64Windows, X64Windows
 
     def text: Text = this match
-      case Arm64MacOs   => t"arm64-apple-darwin"
-      case X64MacOs     => t"x86_64-apple-darwin"
-      case Arm64Linux   => t"aarch64-unknown-linux-gnu"
-      case X64Linux     => t"x86_64-unknown-linux-gnu"
-      case Arm64Windows => t"aarch64-pc-windows-msvc"
-      case X64Windows   => t"x86_64-pc-windows-msvc"
+      case Arm64MacOs   => "arm64-apple-darwin"
+      case X64MacOs     => "x86_64-apple-darwin"
+      case Arm64Linux   => "aarch64-unknown-linux-gnu"
+      case X64Linux     => "x86_64-unknown-linux-gnu"
+      case Arm64Windows => "aarch64-pc-windows-msvc"
+      case X64Windows   => "x86_64-pc-windows-msvc"
 
   object Universe:
     import anticipation.*
@@ -171,7 +171,7 @@ object Toolchain:
       def flags: List[Text] = Nil
 
     given sjsir: Emission[Sjsir]:
-      def flags: List[Text] = List(t"-scalajs")
+      def flags: List[Text] = List("-scalajs")
 
     // NIR is emitted by the Scala Native compiler plugin rather than by a backend built into the
     // compiler, so compiling into the NIR universe requires evidence of the plugin's location.
@@ -191,22 +191,22 @@ object Toolchain:
     import gossamer.*
     import serpentine.*
 
-    case Classfile extends Universe("classfile".tt)
-    case Sjsir extends Universe("sjsir".tt)
-    case Nir extends Universe("nir".tt)
+    case Classfile extends Universe("classfile")
+    case Sjsir extends Universe("sjsir")
+    case Nir extends Universe("nir")
 
     // The label of the LIRA section holding this universe's content.
     def section: Text = this match
-      case Classfile => t"jvm"
-      case Sjsir     => t"sjsir"
-      case Nir       => t"nir"
+      case Classfile => "jvm"
+      case Sjsir     => "sjsir"
+      case Nir       => "nir"
 
     // The filename suffixes of this universe's stored representations: each universe's binary
     // form, plus the TASTy that carries its interface.
     def suffixes: List[Text] = this match
-      case Classfile => List(t".class", t".tasty")
-      case Sjsir     => List(t".sjsir", t".tasty")
-      case Nir       => List(t".nir", t".tasty")
+      case Classfile => List(".class", ".tasty")
+      case Sjsir     => List(".sjsir", ".tasty")
+      case Nir       => List(".nir", ".tasty")
 
   // A toolchain edge's implementation: a compiler, linker or packager, together with the settings
   // type configuring it and its default configuration. Tools are inert values: the capabilities

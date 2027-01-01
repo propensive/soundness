@@ -34,7 +34,6 @@ package stratiform
 
 import scala.language.unsafeNulls
 
-import gossamer.*
 import murmuration.*
 import murmuration.to
 import rudiments.{all, at, bind, each, seek, segment, unwind}
@@ -122,7 +121,7 @@ object SchemaSignature:
     val layerChildren = root.children.filter: child => keywordIndexOf(child) == layerIdx
 
     val layerStruct: Optional[Tels.Struct] =
-      axiom.records.seek(_.name == t"Layer").let: rec => Tels.Struct(rec.members, rec.validators)
+      axiom.records.seek(_.name == "Layer").let: rec => Tels.Struct(rec.members, rec.validators)
 
     val layerHashes: List[Data] =
       layerStruct.let: ls =>
@@ -152,14 +151,14 @@ object SchemaSignature:
     while i < struct.members.length && found < 0 do
       struct.members.readUnchecked(i) match
         case f: Tels.Field =>
-          if f.keyword == t"layer" then found = idx else idx += 1
+          if f.keyword == "layer" then found = idx else idx += 1
 
         case s: Tels.SelectRef =>
           schema.selects.seek(_.name == s.reference).let: sd =>
             var v = 0
 
             while v < sd.variants.length && found < 0 do
-              if sd.variants.readUnchecked(v).keyword == t"layer" then found = idx + v
+              if sd.variants.readUnchecked(v).keyword == "layer" then found = idx + v
               v += 1
 
             if found < 0 then idx += sd.variants.length
@@ -502,13 +501,13 @@ object SchemaSignature:
           decoded match
             case first :: layers if same(first, base) =>
               diverging(layers, chosen, selection).or(Reason.Unverified(
-                t"the signature does not match the base and selected layers"))
+                "the signature does not match the base and selected layers"))
 
             case _ =>
               Reason.BaseMismatch
 
         case _ =>
           Reason.Unverified(
-            t"the signature does not decompose over the schema's component hashes")
+            "the signature does not decompose over the schema's component hashes")
 
       abort(Tels.Resolution.Error(reason))

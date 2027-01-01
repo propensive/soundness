@@ -54,7 +54,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
     // The given is the one `soundness` exports, as a program has it (#2765): reached through a
     // forwarder which had lost its capture set, no session on a URL could be opened.
     suite(m"URL sessions under capture checking"):
-      val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
+      val request = Http.Request(Http.Get, 1.1, "example.com".as[Host], "/", Nil,
           Stream.Source[Data, {}](Http.emptyBody()))
 
       test(m"A status read within a URL's session compiles"):
@@ -94,7 +94,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
                 request.textHeaders,
                 request.body().memoize.utf8 )
 
-          Http.Response(Http.Ok)(t"")
+          Http.Response(Http.Ok)("")
 
       def sent(session: Recording): Sent = session.last.or(panic(m"no request was sent"))
 
@@ -102,7 +102,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         val session = Recording()
         session.fetch(url"https://example.com/dagger?hand=left")
         (sent(session).method, sent(session).host, sent(session).target)
-      . assert(_ == (Http.Get, t"example.com", t"/dagger?hand=left"))
+      . assert(_ == (Http.Get, "example.com", "/dagger?hand=left"))
 
       test(m"A session fetches a URL with another method"):
         val session = Recording()
@@ -112,36 +112,36 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
       test(m"A session fetches a URL with headers"):
         val session = Recording()
-        val accept = Http.Header(t"accept", t"text/plain")
+        val accept = Http.Header("accept", "text/plain")
         session.fetch(url"https://example.com/dagger", headers = List(accept))
         sent(session).headers
-      . assert(_ == List(Http.Header(t"accept", t"text/plain")))
+      . assert(_ == List(Http.Header("accept", "text/plain")))
 
       test(m"A session submits a payload to a URL with a POST request"):
         val session = Recording()
-        session.submit(url"https://example.com/dagger", t"Is this a dagger?")
+        session.submit(url"https://example.com/dagger", "Is this a dagger?")
         (sent(session).method, sent(session).target, sent(session).body)
-      . assert(_ == (Http.Post, t"/dagger", t"Is this a dagger?"))
+      . assert(_ == (Http.Post, "/dagger", "Is this a dagger?"))
 
       test(m"A submission's content type is its payload's"):
         val session = Recording()
-        session.submit(url"https://example.com/dagger", t"Is this a dagger?")
+        session.submit(url"https://example.com/dagger", "Is this a dagger?")
         sent(session).headers.map(_.key)
-      . assert(_ == List(t"content-type"))
+      . assert(_ == List("content-type"))
 
       test(m"A session submits a payload with another method"):
         val session = Recording()
-        session.submit(url"https://example.com/dagger", t"Is this a dagger?", Http.Put)
+        session.submit(url"https://example.com/dagger", "Is this a dagger?", Http.Put)
         sent(session).method
       . assert(_ == Http.Put)
 
       test(m"A request is still fetched as it was"):
         val session = Recording()
-        val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
+        val request = Http.Request(Http.Get, 1.1, "example.com".as[Host], "/", Nil,
             Stream.Source[Data, {}](Http.emptyBody()))
         session.fetch(request)
         sent(session).target
-      . assert(_ == t"/")
+      . assert(_ == "/")
 
       test(m"A URL fetched within a URL's session compiles"):
         demilitarize:
@@ -157,7 +157,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           import socketBackends.javaBaseSockets
           import soundness.httpUrlSessional
           def page() = url"https://example.com".session: session ?=>
-            session.submit(url"https://example.com/dagger", t"Is this a dagger?").status
+            session.submit(url"https://example.com/dagger", "Is this a dagger?").status
         . map(_.message)
       . assert(_ == Nil)
 
@@ -170,12 +170,12 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
     suite(m"Response construction tests"):
       test(m"Create HTTP response with status and content type"):
-        Http.Response(Http.Ok, contentType = media"application/json")(t"hello")
+        Http.Response(Http.Ok, contentType = media"application/json")("hello")
 
       . assert()
 
       test(m"Read the content length of a response by name"):
-        val response = Http.Response(Http.Ok, contentLength = Memory(5))(t"hello")
+        val response = Http.Response(Http.Ok, contentLength = Memory(5))("hello")
         response.headers.contentLength.map(_.long)
       . assert(_ == List(5L))
 
@@ -193,34 +193,34 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       test(m"Construct a Query"):
         inline given key: ("key" is Parametric to Text) = !!
         inline given param: ("param" is Parametric to Int) = !!
-        Query.make(key = t"hello world", param = 24).show
+        Query.make(key = "hello world", param = 24).show
 
-      . assert(_ == t"key=hello+world&param=24")
+      . assert(_ == "key=hello+world&param=24")
 
       case class Person(name: Text, age: Int)
       case class Couple(first: Person, second: Person)
 
       test(m"Construct a Query by generic derivation"):
-        Person(t"Juliet", 13).query.show
+        Person("Juliet", 13).query.show
 
-      . assert(_ == t"name=Juliet&age=13")
+      . assert(_ == "name=Juliet&age=13")
 
       test(m"Construct a Query by partial generic derivation"):
         // This import seems to be required
         import queryParameters.arbitraryQueryParameter
-        Query.make(person = Person(t"Hamlet", 30)).show
+        Query.make(person = Person("Hamlet", 30)).show
 
-      . assert(_ == t"person.name=Hamlet&person.age=30")
+      . assert(_ == "person.name=Hamlet&person.age=30")
 
       test(m"Construct a Query by nested generic derivation"):
-        Couple(Person(t"Romeo", 16), Person(t"Juliet", 13)).query.show
+        Couple(Person("Romeo", 16), Person("Juliet", 13)).query.show
 
-      . assert(_ == t"first.name=Romeo&first.age=16&second.name=Juliet&second.age=13")
+      . assert(_ == "first.name=Romeo&first.age=16&second.name=Juliet&second.age=13")
 
-      val query = Query(List(t"first.name"  -> t"Romeo",
-                             t"first.age"   -> t"16",
-                             t"second.name" -> t"Juliet",
-                             t"second.age"  -> t"13"))
+      val query = Query(List("first.name"  -> "Romeo",
+                             "first.age"   -> "16",
+                             "second.name" -> "Juliet",
+                             "second.age"  -> "13"))
 
       // Disabled pending a fix for the `?1` capture-inference leak in legerdemain's Query
       // product decoder: under honest codec capabilities, `summon[T is Decodable in Query]`
@@ -274,7 +274,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             ( using Tactic[Connect.Error] )
           :   Http.Response =
 
-            backend.request(t"http://example.com/", Http.Get, Nil, body)
+            backend.request("http://example.com/", Http.Get, Nil, body)
         . map(_.message)
       . assert(!_.nil)
 
@@ -284,12 +284,12 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             ( using Tactic[Connect.Error] )
           :   Http.Status =
 
-            backend.request(t"http://example.com/", Http.Get, Nil, body).status
+            backend.request("http://example.com/", Http.Get, Nil, body).status
         . map(_.message)
       . assert(_ == Nil)
 
       suite(m"Status line"):
-        val fixture = t"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nbody"
+        val fixture = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nbody"
         for blockSize <- blockSizes do
           test(m"Parse 200 OK at block size $blockSize"):
             Http.Response.parse(chunks(fixture, blockSize)).status
@@ -304,7 +304,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           test(m"Parse body at block size $blockSize"):
             bodyText(Http.Response.parse(chunks(fixture, blockSize)))
 
-          . assert(_ == t"body")
+          . assert(_ == "body")
 
         for status <- List(Http.Continue, Http.Ok, Http.NoContent, Http.MovedPermanently,
                            Http.NotModified, Http.BadRequest, Http.NotFound,
@@ -316,13 +316,13 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           . assert(_ == status)
 
         test(m"Parse HTTP/1.0 version"):
-          val fixture = t"HTTP/1.0 200 OK\r\n\r\n"
+          val fixture = "HTTP/1.0 200 OK\r\n\r\n"
           Http.Response.parse(chunks(fixture, 4096)).version
 
         . assert(_.coincides(1.0))
 
         test(m"Parse status with long reason phrase"):
-          val fixture = t"HTTP/1.1 503 Service Temporarily Unavailable, please try again later\r\n\r\n"
+          val fixture = "HTTP/1.1 503 Service Temporarily Unavailable, please try again later\r\n\r\n"
           Http.Response.parse(chunks(fixture, 4096)).status
 
         . assert(_ == Http.ServiceUnavailable)
@@ -330,76 +330,76 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       suite(m"Headers"):
         for blockSize <- blockSizes do
           test(m"Zero headers at block size $blockSize"):
-            val fixture = t"HTTP/1.1 200 OK\r\n\r\nbody"
+            val fixture = "HTTP/1.1 200 OK\r\n\r\nbody"
             Http.Response.parse(chunks(fixture, blockSize)).textHeaders
 
           . assert(_ == Nil)
 
           test(m"Single header at block size $blockSize"):
-            val fixture = t"HTTP/1.1 200 OK\r\nX-Act: Hal\r\n\r\nbody"
+            val fixture = "HTTP/1.1 200 OK\r\nX-Act: Hal\r\n\r\nbody"
             Http.Response.parse(chunks(fixture, blockSize)).textHeaders
 
-          . assert(_ == List(Http.Header(t"X-Act", t"Hal")))
+          . assert(_ == List(Http.Header("X-Act", "Hal")))
 
           test(m"Multiple headers at block size $blockSize"):
             val fixture =
-              t"HTTP/1.1 200 OK\r\nX-Act: a\r\nX-Cue: b\r\nX-Bow: c\r\n\r\nbody"
+              "HTTP/1.1 200 OK\r\nX-Act: a\r\nX-Cue: b\r\nX-Bow: c\r\n\r\nbody"
             Http.Response.parse(chunks(fixture, blockSize)).textHeaders
 
-          . assert(_ == List(Http.Header(t"X-Act", t"a"),
-                             Http.Header(t"X-Cue", t"b"),
-                             Http.Header(t"X-Bow", t"c")))
+          . assert(_ == List(Http.Header("X-Act", "a"),
+                             Http.Header("X-Cue", "b"),
+                             Http.Header("X-Bow", "c")))
 
           test(m"Header value with leading whitespace at block size $blockSize"):
-            val fixture = t"HTTP/1.1 200 OK\r\nX-Act:    spacey\r\n\r\n"
+            val fixture = "HTTP/1.1 200 OK\r\nX-Act:    spacey\r\n\r\n"
             Http.Response.parse(chunks(fixture, blockSize)).textHeaders
 
-          . assert(_ == List(Http.Header(t"X-Act", t"spacey")))
+          . assert(_ == List(Http.Header("X-Act", "spacey")))
 
           test(m"Header value with leading tab at block size $blockSize"):
-            val fixture = t"HTTP/1.1 200 OK\r\nX-Act:\tspacey\r\n\r\n"
+            val fixture = "HTTP/1.1 200 OK\r\nX-Act:\tspacey\r\n\r\n"
             Http.Response.parse(chunks(fixture, blockSize)).textHeaders
 
-          . assert(_ == List(Http.Header(t"X-Act", t"spacey")))
+          . assert(_ == List(Http.Header("X-Act", "spacey")))
 
         test(m"Header with hyphenated mixed-case name"):
-          val fixture = t"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n"
+          val fixture = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n"
           Http.Response.parse(chunks(fixture, 4096)).textHeaders
 
-        . assert(_ == List(Http.Header(t"Content-Type", t"text/html")))
+        . assert(_ == List(Http.Header("Content-Type", "text/html")))
 
         test(m"Long header value"):
-          val long = t"a"*500
+          val long = "a"*500
           val fixture = t"HTTP/1.1 200 OK\r\nX-Long: $long\r\n\r\n"
           Http.Response.parse(chunks(fixture, 4096)).textHeaders.head.let(_.value)
 
-        . assert(_ == t"a"*500)
+        . assert(_ == "a"*500)
 
         test(m"Duplicate header keys preserved"):
-          val fixture = t"HTTP/1.1 200 OK\r\nX-Same: a\r\nX-Same: b\r\n\r\n"
+          val fixture = "HTTP/1.1 200 OK\r\nX-Same: a\r\nX-Same: b\r\n\r\n"
           Http.Response.parse(chunks(fixture, 4096)).textHeaders
 
-        . assert(_ == List(Http.Header(t"X-Same", t"a"), Http.Header(t"X-Same", t"b")))
+        . assert(_ == List(Http.Header("X-Same", "a"), Http.Header("X-Same", "b")))
 
       suite(m"Body"):
         for blockSize <- blockSizes do
           test(m"Empty body at block size $blockSize"):
-            val fixture = t"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n"
+            val fixture = "HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n"
             bodyText(Http.Response.parse(chunks(fixture, blockSize)))
 
-          . assert(_ == t"")
+          . assert(_ == "")
 
           test(m"Multi-byte body at block size $blockSize"):
-            val fixture = t"HTTP/1.1 200 OK\r\n\r\nHello, world!"
+            val fixture = "HTTP/1.1 200 OK\r\n\r\nHello, world!"
             bodyText(Http.Response.parse(chunks(fixture, blockSize)))
 
-          . assert(_ == t"Hello, world!")
+          . assert(_ == "Hello, world!")
 
           test(m"Body containing CRLF at block size $blockSize"):
-            val fixture = t"HTTP/1.1 200 OK\r\n\r\nline1\r\nline2\r\n"
+            val fixture = "HTTP/1.1 200 OK\r\n\r\nline1\r\nline2\r\n"
             bodyText(Http.Response.parse(chunks(fixture, blockSize)))
 
-          . assert(_ == t"line1\r\nline2\r\n")
+          . assert(_ == "line1\r\nline2\r\n")
 
           test(m"Long body at block size $blockSize"):
             val payload = (0 until 1000).map(i => (i%10).show).reduce(_ + _)
@@ -411,7 +411,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       suite(m"Malformed input"):
         test(m"Wrong protocol prefix raises Expectation"):
           capture[Http.Response.Error]:
-            Http.Response.parse(chunks(t"XTTP/1.1 200 OK\r\n\r\n", 4096))
+            Http.Response.parse(chunks("XTTP/1.1 200 OK\r\n\r\n", 4096))
             ()
           . reason
 
@@ -421,7 +421,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         test(m"Non-digit in status code raises Status"):
           capture[Http.Response.Error]:
-            Http.Response.parse(chunks(t"HTTP/1.1 2X0 OK\r\n\r\n", 4096))
+            Http.Response.parse(chunks("HTTP/1.1 2X0 OK\r\n\r\n", 4096))
             ()
           . reason
 
@@ -431,7 +431,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         test(m"Status code first digit out of range raises Status"):
           capture[Http.Response.Error]:
-            Http.Response.parse(chunks(t"HTTP/1.1 700 Weird\r\n\r\n", 4096))
+            Http.Response.parse(chunks("HTTP/1.1 700 Weird\r\n\r\n", 4096))
             ()
           . reason
 
@@ -451,8 +451,8 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             update def advance(): Boolean = { pulls += 1; true }
 
             def current: Data =
-              if pulls == 1 then t"HTTP/1.1 204 No Content\r\nServer: test\r\n\r\n".in[Data]
-              else t"HTTP/1.1 200 OK\r\n\r\n".in[Data]
+              if pulls == 1 then "HTTP/1.1 204 No Content\r\nServer: test\r\n\r\n".in[Data]
+              else "HTTP/1.1 200 OK\r\n\r\n".in[Data]
 
           val live = Live()
           val head = Http.Response.parseHead(Cursor(live))
@@ -463,27 +463,27 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         test(m"Fetch a URL"):
           url"https://httpbin.org/post"
           . submit(Http.Post, contentEncoding = enc"UTF-8", accept = media"application/json")
-          . apply(t"Hello world")
+          . apply("Hello world")
           . status
 
         . assert()
 
         test(m"Fetch another URL without header names"):
           url"https://httpbin.org/post".submit(Http.Post, enc"UTF-8", accept = media"application/json")
-            ( t"Hello world" )
+            ( "Hello world" )
           . status
 
         . assert()
 
         test(m"Fetch another URL with just a method"):
           url"https://httpbin.org/put".submit(Http.Put)
-            ( t"Hello world" )
+            ( "Hello world" )
           . status
 
         . assert()
 
         test(m"Fetch another URL with defaults"):
-          url"https://httpbin.org/post".submit()(t"Hello world").status
+          url"https://httpbin.org/post".submit()("Hello world").status
 
         . assert()
 
@@ -499,7 +499,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       def bodyText(request: Http.Request^): Text = request.body().memoize.utf8
 
       val blockSizes = List(1, 2, 3, 7, 13, 4096)
-      val fixture = t"GET /path?q=1 HTTP/1.1\r\nHost: example.com\r\nX-Act: Hal\r\n\r\nbody"
+      val fixture = "GET /path?q=1 HTTP/1.1\r\nHost: example.com\r\nX-Act: Hal\r\n\r\nbody"
 
       for blockSize <- blockSizes do
         test(m"Parse method at block size $blockSize"):
@@ -510,7 +510,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         test(m"Parse target at block size $blockSize"):
           Http.Request.parse(chunks(fixture, blockSize)).target
 
-        . assert(_ == t"/path?q=1")
+        . assert(_ == "/path?q=1")
 
         test(m"Parse version at block size $blockSize"):
           Http.Request.parse(chunks(fixture, blockSize)).version
@@ -520,17 +520,17 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         test(m"Parse host at block size $blockSize"):
           Http.Request.parse(chunks(fixture, blockSize)).host.show
 
-        . assert(_ == t"example.com")
+        . assert(_ == "example.com")
 
         test(m"Parse headers at block size $blockSize"):
           Http.Request.parse(chunks(fixture, blockSize)).textHeaders
 
-        . assert(_ == List(Http.Header(t"Host", t"example.com"), Http.Header(t"X-Act", t"Hal")))
+        . assert(_ == List(Http.Header("Host", "example.com"), Http.Header("X-Act", "Hal")))
 
         test(m"Parse body at block size $blockSize"):
           bodyText(Http.Request.parse(chunks(fixture, blockSize)))
 
-        . assert(_ == t"body")
+        . assert(_ == "body")
 
       val methods: List[Http.Method] =
         List(Http.Get, Http.Head, Http.Post, Http.Put, Http.Delete, Http.Patch, Http.Options,
@@ -561,21 +561,21 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       . assert(_ == true)
 
       test(m"Parse HTTP/1.0 version"):
-        val fixture = t"GET / HTTP/1.0\r\nHost: example.com\r\n\r\n"
+        val fixture = "GET / HTTP/1.0\r\nHost: example.com\r\n\r\n"
         Http.Request.parse(chunks(fixture, 4096)).version
 
       . assert(_.coincides(1.0))
 
       test(m"Host header with port has the port stripped"):
-        val fixture = t"GET / HTTP/1.1\r\nHost: example.com:8080\r\n\r\n"
+        val fixture = "GET / HTTP/1.1\r\nHost: example.com:8080\r\n\r\n"
         Http.Request.parse(chunks(fixture, 4096)).host.show
 
-      . assert(_ == t"example.com")
+      . assert(_ == "example.com")
 
       test(m"Missing Host header raises Host reason"):
         capture[Http.Request.Error]:
           // bound so the fresh Request does not escape the capture block as its result
-          val request = Http.Request.parse(chunks(t"GET / HTTP/1.1\r\n\r\n", 4096))
+          val request = Http.Request.parse(chunks("GET / HTTP/1.1\r\n\r\n", 4096))
           ()
         . reason
 
@@ -585,15 +585,15 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
       for blockSize <- blockSizes do
         test(m"fixedBody reads exactly N bytes at block size $blockSize"):
-          val cursor = Cursor(chunks(t"hello world", blockSize).to[Chain])
+          val cursor = Cursor(chunks("hello world", blockSize).to[Chain])
           // [pump-overlap] body stream consumes cursor in test
           scala.caps.unsafe.unsafeAssumeSeparate:
             Http.Request.fixedBody(cursor, 5).memoize.utf8
 
-        . assert(_ == t"hello")
+        . assert(_ == "hello")
 
         test(m"fixedBody leaves the cursor after the body at block size $blockSize"):
-          val cursor = Cursor(chunks(t"hello world", blockSize).to[Chain])
+          val cursor = Cursor(chunks("hello world", blockSize).to[Chain])
           // [pump-overlap] body stream consumes cursor, cursor read after
           scala.caps.unsafe.unsafeAssumeSeparate:
             Http.Request.fixedBody(cursor, 5).memoize
@@ -601,19 +601,19 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           scala.caps.unsafe.unsafeAssumeSeparate:
             cursor.remainder.strict.read[Data].utf8
 
-        . assert(_ == t" world")
+        . assert(_ == " world")
 
         test(m"chunkedBody decodes chunks at block size $blockSize"):
-          val fixture = t"5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n"
+          val fixture = "5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n"
           val cursor = Cursor(chunks(fixture, blockSize).to[Chain])
           // [pump-overlap] chunked body consumes cursor in test
           scala.caps.unsafe.unsafeAssumeSeparate:
             Http.Request.chunkedBody(cursor).memoize.utf8
 
-        . assert(_ == t"hello world")
+        . assert(_ == "hello world")
 
         test(m"chunkedBody leaves the cursor after the body at block size $blockSize"):
-          val fixture = t"3\r\nabc\r\n0\r\n\r\nNEXT"
+          val fixture = "3\r\nabc\r\n0\r\n\r\nNEXT"
           val cursor = Cursor(chunks(fixture, blockSize).to[Chain])
           // [pump-overlap] chunked body consumes cursor, cursor read after
           scala.caps.unsafe.unsafeAssumeSeparate:
@@ -622,7 +622,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           scala.caps.unsafe.unsafeAssumeSeparate:
             cursor.remainder.strict.read[Data].utf8
 
-        . assert(_ == t"NEXT")
+        . assert(_ == "NEXT")
 
     suite(m"Response serialization"):
       def chunks(text: Text, size: Int): Chain[Data] =
@@ -641,25 +641,25 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       val blockSizes = List(1, 2, 3, 7, 13, 4096)
 
       test(m"Status line carries code and reason phrase"):
-        wire(Http.Response(Http.NotFound)()).cut(t"\r\n").head
+        wire(Http.Response(Http.NotFound)()).cut("\r\n").head
 
-      . assert(_ == t"HTTP/1.1 404 Not Found")
+      . assert(_ == "HTTP/1.1 404 Not Found")
 
       for blockSize <- blockSizes do
         test(m"Round-trip a fixed body at block size $blockSize"):
-          val response = Http.Response(Http.Ok)(t"hello world")
+          val response = Http.Response(Http.Ok)("hello world")
           val parsed = Http.Response.parse(chunks(wire(response), blockSize))
           (parsed.status, bodyText(parsed))
 
-        . assert(_ == (Http.Ok, t"hello world"))
+        . assert(_ == (Http.Ok, "hello world"))
 
       test(m"Fixed body sets a correct Content-Length"):
-        wire(Http.Response(Http.Ok)(t"hello")).contains(t"content-length: 5")
+        wire(Http.Response(Http.Ok)("hello")).contains("content-length: 5")
 
       . assert(_ == true)
 
       test(m"Empty body sets Content-Length 0"):
-        wire(Http.Response(Http.NoContent)()).contains(t"content-length: 0")
+        wire(Http.Response(Http.NoContent)()).contains("content-length: 0")
 
       . assert(_ == true)
 
@@ -667,69 +667,69 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         val body = Http.Body.Flowing:
           new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-              Stream(Chain(t"Hello".in[Data], t"World".in[Data]))
+              Stream(Chain("Hello".in[Data], "World".in[Data]))
         wire(Http.Response(Http.Ok)(body))
 
       . assert: text =>
-          text.contains(t"transfer-encoding: chunked")
-          && text.contains(t"5\r\nHello\r\n")
-          && text.contains(t"5\r\nWorld\r\n")
-          && text.ends(t"0\r\n\r\n")
+          text.contains("transfer-encoding: chunked")
+          && text.contains("5\r\nHello\r\n")
+          && text.contains("5\r\nWorld\r\n")
+          && text.ends("0\r\n\r\n")
 
       test(m"Streaming body skips zero-length blocks"):
         val body = Http.Body.Flowing:
           new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-              Stream(Chain(t"ab".in[Data], t"".in[Data], t"cd".in[Data]))
+              Stream(Chain("ab".in[Data], "".in[Data], "cd".in[Data]))
         wire(Http.Response(Http.Ok)(body))
 
-      . assert(_.contains(t"2\r\nab\r\n2\r\ncd\r\n"))
+      . assert(_.contains("2\r\nab\r\n2\r\ncd\r\n"))
 
       // A `Servable` for `Text` sets `content-type` itself, so naming it at the call site would
       // once have sent the field twice. A singleton field must not repeat; a list-based field or
       // `Set-Cookie` may, and must therefore survive the same merge.
       test(m"A singleton header named at the call site overrides the Servable's"):
-        val response = Http.Response(Http.Ok, contentType = media"text/plain")(t"hello")
-        response.textHeaders.count(_.key.lower == t"content-type")
+        val response = Http.Response(Http.Ok, contentType = media"text/plain")("hello")
+        response.textHeaders.count(_.key.lower == "content-type")
 
       . assert(_ == 1)
 
       test(m"The overriding singleton keeps the call site's value"):
-        val response = Http.Response(Http.Ok, contentType = media"text/plain")(t"hello")
-        wire(response).contains(t"content-type: text/plain")
+        val response = Http.Response(Http.Ok, contentType = media"text/plain")("hello")
+        wire(response).contains("content-type: text/plain")
 
       . assert(_ == true)
 
       test(m"A Servable's header survives when the call site names no such field"):
-        wire(Http.Response(Http.Ok)(t"hello")).contains(t"content-type: text/plain")
+        wire(Http.Response(Http.Ok)("hello")).contains("content-type: text/plain")
 
       . assert(_ == true)
 
       test(m"Set-Cookie is repeatable, so both values are kept"):
-        val served = Http.Response(Http.Ok, setCookie = t"a=1")(t"hello") + Cookie.Value(t"b", t"2")
-        served.textHeaders.count(_.key.lower == t"set-cookie")
+        val served = Http.Response(Http.Ok, setCookie = "a=1")("hello") + Cookie.Value("b", "2")
+        served.textHeaders.count(_.key.lower == "set-cookie")
 
       . assert(_ == 2)
 
       test(m"A repeatable field is not treated as a singleton"):
-        (Http.Header.repeatable(t"set-cookie"), Http.Header.repeatable(t"vary"))
+        (Http.Header.repeatable("set-cookie"), Http.Header.repeatable("vary"))
 
       . assert(_ == (true, true))
 
       test(m"Field names are matched case-insensitively"):
-        (Http.Header.repeatable(t"Set-Cookie"), Http.Header.repeatable(t"Content-Type"))
+        (Http.Header.repeatable("Set-Cookie"), Http.Header.repeatable("Content-Type"))
 
       . assert(_ == (true, false))
 
       test(m"An unknown field is treated as a singleton"):
-        Http.Header.repeatable(t"x-soundness-unknown")
+        Http.Header.repeatable("x-soundness-unknown")
 
       . assert(_ == false)
 
       test(m"HEAD response omits the body but keeps headers"):
-        val response = Http.Response(Http.Ok)(t"hello")
+        val response = Http.Response(Http.Ok)("hello")
         val text = wire(response, includeBody = false)
-        text.ends(t"\r\n\r\n") && !text.contains(t"hello") && text.contains(t"content-length: 5")
+        text.ends("\r\n\r\n") && !text.contains("hello") && text.contains("content-length: 5")
 
       . assert(_ == true)
 
@@ -743,7 +743,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       val server = csnh.HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).nn
 
       server.createContext("/fixed", { exchange =>
-        val data = "Hello, native!".getBytes("UTF-8").nn
+        val data = Primitive.getBytes("Hello, native!", "UTF-8")
         exchange.nn.getResponseHeaders.nn.set("Content-Type", "text/plain")
         exchange.nn.sendResponseHeaders(200, data.length)
         exchange.nn.getResponseBody.nn.write(data)
@@ -752,9 +752,9 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       server.createContext("/chunked", { exchange =>
         exchange.nn.sendResponseHeaders(200, 0)
         val out = exchange.nn.getResponseBody.nn
-        out.write("Hello".getBytes("UTF-8").nn)
+        out.write(Primitive.getBytes("Hello", "UTF-8"))
         out.flush()
-        out.write("World".getBytes("UTF-8").nn)
+        out.write(Primitive.getBytes("World", "UTF-8"))
         exchange.nn.close() })
 
       server.createContext("/echo", { exchange =>
@@ -766,7 +766,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       // Answers with the client's ephemeral port: two requests over a reused
       // (kept-alive) connection see the same value.
       server.createContext("/port", { exchange =>
-        val data = exchange.nn.getRemoteAddress.nn.getPort.tt.s.getBytes("UTF-8").nn
+        val data = Primitive.getBytes(exchange.nn.getRemoteAddress.nn.getPort.tt, "UTF-8")
         exchange.nn.sendResponseHeaders(200, data.length)
         exchange.nn.getResponseBody.nn.write(data)
         exchange.nn.close() })
@@ -780,7 +780,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       // not track, stopped when this block exits, so a runner must not defer these past it.
       val backend: Http.Backend = httpBackends.soundnessHttp
 
-      def fetchNative(target: Text, method: Http.Method = Http.Get, body: Text = t"")
+      def fetchNative(target: Text, method: Http.Method = Http.Get, body: Text = "")
       :   Http.Response^ =
 
         backend.request
@@ -789,37 +789,37 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             Nil,
             new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                if body == t"" then Http.emptyBody() else body.in[Data].stream )
+                if body == "" then Http.emptyBody() else body.in[Data].stream )
 
       test(m"Fetch a fixed-length response over a raw TCP socket"):
-        val response = fetchNative(t"/fixed")
+        val response = fetchNative("/fixed")
         (response.status, response.body.stream.memoize.utf8)
 
-      . check(_ == (Http.Ok, t"Hello, native!"))
+      . check(_ == (Http.Ok, "Hello, native!"))
 
       test(m"Fetch a chunked response over a raw TCP socket"):
-        fetchNative(t"/chunked").body.stream.memoize.utf8
+        fetchNative("/chunked").body.stream.memoize.utf8
 
-      . check(_ == t"HelloWorld")
+      . check(_ == "HelloWorld")
 
       test(m"An error status is conveyed"):
-        fetchNative(t"/missing").status
+        fetchNative("/missing").status
 
       . check(_ == Http.NotFound)
 
       test(m"A response to HEAD has no body"):
-        fetchNative(t"/fixed", Http.Head).body.ordinal
+        fetchNative("/fixed", Http.Head).body.ordinal
 
       . check(_ == Http.Body.Empty.ordinal)
 
       test(m"A request body is transmitted"):
-        fetchNative(t"/echo", Http.Post, t"ping-pong").body.stream.memoize.utf8
+        fetchNative("/echo", Http.Post, "ping-pong").body.stream.memoize.utf8
 
-      . check(_ == t"ping-pong")
+      . check(_ == "ping-pong")
 
       test(m"Sequential requests reuse a kept-alive connection"):
-        val first = fetchNative(t"/port").body.stream.memoize.utf8
-        val second = fetchNative(t"/port").body.stream.memoize.utf8
+        val first = fetchNative("/port").body.stream.memoize.utf8
+        val second = fetchNative("/port").body.stream.memoize.utf8
         first == second
 
       . check(_ == true)
@@ -828,7 +828,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         val target = t"http://127.0.0.1:$port".as[HttpUrl]
 
         target.session: session ?=>
-          val request = Http.Request(Http.Get, 1.1, t"127.0.0.1".as[Host], t"/port", Nil,
+          val request = Http.Request(Http.Get, 1.1, "127.0.0.1".as[Host], "/port", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
@@ -845,7 +845,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         val target = t"http://127.0.0.1:$port".as[HttpUrl]
 
         target.session: session ?=>
-          val request = Http.Request(Http.Get, 1.1, t"127.0.0.1".as[Host], t"/fixed", Nil,
+          val request = Http.Request(Http.Get, 1.1, "127.0.0.1".as[Host], "/fixed", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
@@ -853,7 +853,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           session.fetch(request) // never consumed
           session.fetch(request).body.stream.memoize.utf8
 
-      . check(_ == t"Hello, native!")
+      . check(_ == "Hello, native!")
 
       server.stop(0)
 
@@ -869,10 +869,10 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       val serverTls: Tls =
         val key = PrivateKey.generate[Ecdsa[256]]()
         val period = Instant(1_700_000_000_000L) ~ Instant(4_000_000_000_000L)
-        val subject = Distinguished(commonName = t"localhost")
+        val subject = Distinguished(commonName = "localhost")
 
         val certificate =
-          Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List(t"localhost"))
+          Certificate.selfSigned(subject, key, period, BigInt(1), alternatives = List("localhost"))
 
         Tls.keyed(Tls.Identity.certified(key, List(certificate)))
 
@@ -899,7 +899,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         server.setHttpsConfigurator(csnh.HttpsConfigurator(serverContext))
 
         server.createContext("/tls", { exchange =>
-          val data = "secure-native".getBytes("UTF-8").nn
+          val data = Primitive.getBytes("secure-native", "UTF-8")
           exchange.nn.sendResponseHeaders(200, data.length)
           exchange.nn.getResponseBody.nn.write(data)
           exchange.nn.close() })
@@ -916,7 +916,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         server.stop(0)
         (response.status, response.body.stream.memoize.utf8)
 
-      . assert(_ == (Http.Ok, t"secure-native"))
+      . assert(_ == (Http.Ok, "secure-native"))
 
       import Http2.Frame
 
@@ -959,9 +959,9 @@ object Tests extends Suite("http", m"Telekinesis tests"):
                     write(Frame.Settings(Nil, ack = true))
 
                   case Frame.Headers(id, _, _, _) =>
-                    val head = hpack.encode(List(Hpack.Entry(t":status", t"200")))
+                    val head = hpack.encode(List(Hpack.Entry(":status", "200")))
                     write(Frame.Headers(id, head, false, true))
-                    write(Frame.Data(id, t"h2-native".in[Data], true))
+                    write(Frame.Data(id, "h2-native".in[Data], true))
 
                   case _ => ()
           catch case error: Exception => () })
@@ -981,7 +981,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         serverSocket.close()
         (response.status, response.body.stream.memoize.utf8)
 
-      . assert(_ == (Http.Ok, t"h2-native"))
+      . assert(_ == (Http.Ok, "h2-native"))
 
       test(m"A TLS session multiplexes several fetches on one h2 connection"):
         val serverSocket = h2Server()
@@ -989,7 +989,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         val target = t"https://localhost:$port".as[HttpUrl]
 
         val texts = target.session: session ?=>
-          val request = Http.Request(Http.Get, 1.1, t"localhost".as[Host], t"/", Nil,
+          val request = Http.Request(Http.Get, 1.1, "localhost".as[Host], "/", Nil,
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
@@ -1002,7 +1002,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         serverSocket.close()
         texts
 
-      . assert(_ == List(t"h2-native", t"h2-native"))
+      . assert(_ == List("h2-native", "h2-native"))
 
     // Why a connection could not be made, under each backend. Nothing here leaves the machine:
     // `.invalid` is reserved never to resolve, and the refused port is one just closed.
@@ -1031,12 +1031,12 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         . reason
 
       test(m"The JDK backend reports a name which does not resolve"):
-        reason(java, t"http://no-such-host.invalid/")
+        reason(java, "http://no-such-host.invalid/")
 
       . assert(_ == Dns)
 
       test(m"The JDK backend reports an unresolved name over TLS"):
-        reason(java, t"https://no-such-host.invalid/")
+        reason(java, "https://no-such-host.invalid/")
 
       . assert(_ == Dns)
 
@@ -1051,12 +1051,12 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       . assert(_ == Refused)
 
       test(m"The socket backend reports a name which does not resolve"):
-        reason(native, t"http://no-such-host.invalid/")
+        reason(native, "http://no-such-host.invalid/")
 
       . assert(_ == Dns)
 
       test(m"The socket backend reports an unresolved name over TLS"):
-        reason(native, t"https://no-such-host.invalid/")
+        reason(native, "https://no-such-host.invalid/")
 
       . assert(_ == Dns)
 
@@ -1215,14 +1215,14 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       test(m"protocol restriction is applied to parameters"):
         val acceptance = TlsAcceptance(versions = List(Trust.Version.Tls13))
         val (_, parameters) = acceptance.materialize()
-        Array.unsafeFrozen(parameters.getProtocols.nn).to[List].map(_.nn.tt)
-      . assert(_ == List(t"TLSv1.3"))
+        Array.unsafeFrozen(parameters.getProtocols.nn).to[List].map(_.nn)
+      . assert(_ == List("TLSv1.3"))
 
       test(m"an acceptance bridges to a Tls carrying its policy"):
         val acceptance = TlsAcceptance(versions = List(Trust.Version.Tls13))
-        val tls = acceptance.tls(List(t"h2"))
+        val tls = acceptance.tls(List("h2"))
         (tls.verify, tls.protocols, tls.versions, tls.context.present)
-      . assert(_ == (true, List(t"h2"), List(t"TLSv1.3"), true))
+      . assert(_ == (true, List("h2"), List("TLSv1.3"), true))
 
       test(m"a relaxed acceptance bridges with verification off"):
         import cryptoPermits.permitUntrustedCertificates
@@ -1264,15 +1264,15 @@ object Tests extends Suite("http", m"Telekinesis tests"):
     suite(m"Native-rendering coverage"):
       test(m"telekinesis's types inspect natively"):
         Inspectable.fallbacks
-         ( new Cookie[Text](t"session", Unset, Unset, true, true, Unset).inspect,
-           Cookie.Value(t"session", t"abc", secure = true).inspect,
-           Session(t"a3f1").inspect )
+         ( new Cookie[Text]("session", Unset, Unset, true, true, Unset).inspect,
+           Cookie.Value("session", "abc", secure = true).inspect,
+           Session("a3f1").inspect )
       . assert(_ == Nil)
 
       test(m"A cookie template inspects with its attributes"):
-        new Cookie[Text](t"session", Unset, 3600L, true, false, Unset).inspect
-      . assert(_ == t"""Cookie(t"session" ╱ expiry:3600L ╱ secure)""")
+        new Cookie[Text]("session", Unset, 3600L, true, false, Unset).inspect
+      . assert(_ == """Cookie("session" ╱ expiry:3600L ╱ secure)""")
 
       test(m"A session inspects with its key quoted"):
-        Session(t"a3f1").inspect
-      . assert(_ == t"""Session(t"a3f1")""")
+        Session("a3f1").inspect
+      . assert(_ == """Session("a3f1")""")

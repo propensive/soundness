@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 111bf64e8dc33433004b5b301b2adde5
++ val request = """{"jsonrpc": "2.0", "id": 1, "method": "shout",
+
+@ 0 1 0 1eb1b5241d088f0c1e7ba1b58731d3ad
++ Out.println(dispatch(request).let(_.show).or("no reply"))

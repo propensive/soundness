@@ -67,7 +67,7 @@ object Oracle:
             units.nn.map: unit => Universal.cast[quotes.reflect.Tree](unit.nn.tpdTree)
 
       catch case error: Exception =>
-        failure.set(scala.Some(Universal.toString(error.getMessage).tt))
+        failure.set(scala.Some(Universal.toString(error.getMessage)))
 
     val options =
       scala.List
@@ -75,17 +75,17 @@ object Oracle:
           "-Yretain-trees",
           "-language:experimental.captureChecking",
           "-classpath",
-          classpath.map(_.s).stdlib.mkString(java.io.File.pathSeparator.nn) )
+          classpath.stdlib.mkString(java.io.File.pathSeparator.nn) )
 
-    val arguments = (options ++ tastyFiles.map(_.s).stdlib).toArray
+    val arguments = (options ++ tastyFiles.stdlib).toArray
 
     val ok =
       try !driver.process(arguments).hasErrors
-      catch case error: Exception => throw Oracle.Error(Universal.toString(error.getMessage).tt)
+      catch case error: Exception => throw Oracle.Error(Universal.toString(error.getMessage))
 
     failure.get.nn.foreach: detail => throw Oracle.Error(detail)
-    if !ok then throw Oracle.Error(t"the compiler reported errors")
+    if !ok then throw Oracle.Error("the compiler reported errors")
 
     List.from(atoms.get.nn)
 
-  class Error(val detail: Text) extends RuntimeException(detail.s)
+  class Error(val detail: Text) extends RuntimeException(detail)

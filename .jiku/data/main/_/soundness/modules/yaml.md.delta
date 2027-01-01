@@ -1,0 +1,50 @@
+jiku 2 release
+
+@ 0 2 0 01c679e3beec36031cdcbe426fba98f8
++ val hamlet = "{name: Hamlet, age: 30}".read[Yaml].as[Person]
++ val horatio = "name: Horatio\nage: 32".read[Person in Yaml]
+
+@ 0 1 0 12fb2af1ca47cdbd0a8d3e62f2ec37e9
++ "name: Ophelia".read[Person in Yaml]
+
+@ 0 1 0 051764728a0c7245150f3d41e51f4cdd
++ "{name: Yorick, age: unknown}".read[Person in Yaml]
+
+@ 0 1 0 191a11c9ba0f3ec30f3829a5891a5143
++ Out.println("---\n1\n---\n2\n---\n3".read[List[Yaml]].map(_.as[Int]).inspect)
+
+@ 0 1 0 119d173953674c651947ff72257da50d
++ Out.println(Person("Hamlet", 30).in[Yaml].show)
+
+@ 0 1 0 011a29bfb6df42140902f24b44480b73
++ val fool = "name: Fool\nage: null".read[Yaml].as[Member]
+
+@ 0 1 0 018cc1224ee4ef13106f0801feee552b
++   capture[Yaml.Error]("name: Fool\nage: null".read[Yaml].as[Member]).reason
+
+@ 0 1 0 10660e0f622b434405cbd932e1e19c9e
++ """age: "42"""".read[Yaml].as[Map[Text, Int]]
+
+@ 0 3 0 18bc85640bdd47da1fdc5d50f8e9ce19
++ Out.println("text: |\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
++ Out.println("text: >\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
++ Out.println("text: |-\n  line1\n  line2".read[Yaml].as[Map[Text, Text]].inspect)
+
+@ 0 3 0 097e5d905f5be2a71cead9c4b2771b4c
++ Out.println("!!str 42".read[Yaml].as[Text])
++ Out.println("!!int \"42\"".read[Yaml].as[Int].show)
++ Out.println("!!float 7".read[Yaml].as[Double].inspect)
+
+@ 0 2 0 1faf7e4068c47643009ad16146431b63
++ Out.println("a: &x 1\nb: *x".read[Yaml].as[Map[Text, Int]].inspect)
++ Out.println("defaults: &d\n  n: 7\nuse: *d".read[Yaml].as[Map[Text, Inner]].inspect)
+
+@ 0 1 0 1a8b5d78ec8ed14c1c6038f705c9cca6
++ val name = "Hamlet"
+
+@ 0 1 0 19576eb6051b3d5e02fc63895d25d6a6
++ val doc = "{name: Hamlet, age: 30}".read[Yaml]
+
+@ 0 2 0 0801916528893acf1c646b9817e95c66
++ val tracked = "{a: 1, b: 2}".read[Yaml]
++ val position = tracked.locate(YamlPath()("a"))

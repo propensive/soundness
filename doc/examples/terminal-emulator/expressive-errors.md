@@ -16,7 +16,7 @@ frame
           case error: Pty.Error => error.message.text
         . protect:
             Pty(80, 24).consume(output)
-            t"well formed"
+            "well formed"
 frame
   label The reason, taken apart
   highlight BadCsiParameter(number,..command)  typed fields, and no parsing
@@ -31,7 +31,7 @@ frame
           case error: Pty.Error                            => error.message.text
         . protect:
             Pty(80, 24).consume(output)
-            t"well formed"
+            "well formed"
 ##
 ```
 

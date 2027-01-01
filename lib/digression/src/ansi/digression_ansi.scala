@@ -124,7 +124,7 @@ package teletypeables:
 
     val rows: List[Row] =
 
-      stack.frames.fold((List.empty[Row], t"", t"")):
+      stack.frames.fold((List.empty[Row], "", "")):
         case ((acc, lastClass, lastFile), frame) =>
           val sameClass = frame.displayClass == lastClass
           val sameFile = frame.file == lastFile
@@ -145,7 +145,7 @@ package teletypeables:
 
       case _ =>
         val frame = row.frame
-        val obj = frame.displaySegment.starts(t"Ξ")
+        val obj = frame.displaySegment.starts("Ξ")
         val methodCls = if obj then frame.displaySegment.skip(1) else frame.displaySegment
         // Every row's prefix was registered when `packages` was built from the same frames; an
         // unregistered prefix falls back to the first accent colour.
@@ -162,7 +162,7 @@ package teletypeables:
         // A resolved frame names a chain of source definitions, which is joined with dots however
         // the chain happens to have been compiled.
         val resolved = row.frame.source.present
-        val ch = if resolved || row.frame.displaySegment.starts(t"Ξ") then t"." else t"⌗"
+        val ch = if resolved || row.frame.displaySegment.starts("Ξ") then "." else "⌗"
         e"${palette.separator}($ch)"
 
     def methodCell(row: Row): Teletype = row.inlined match
@@ -176,10 +176,10 @@ package teletypeables:
 
     def codeCell(row: Row): Teletype = row.inlined match
       case origin: Inlined =>
-        e"${palette.subdue(palette.file, 0.7)}(${origin.source.let(_.code).or(t"")})"
+        e"${palette.subdue(palette.file, 0.7)}(${origin.source.let(_.code).or("")})"
 
       case _ =>
-        e"${palette.subdue(palette.file, 0.7)}(${row.frame.source.let(_.code).or(t"")})"
+        e"${palette.subdue(palette.file, 0.7)}(${row.frame.source.let(_.code).or("")})"
 
     def fileCell(row: Row): Teletype = row.inlined match
       case origin: Inlined => e"${palette.subdue(palette.file, 0.5)}(${origin.file})"
@@ -190,7 +190,7 @@ package teletypeables:
 
     def lineCell(row: Row): Teletype = row.inlined match
       case origin: Inlined => e"${palette.subdue(palette.line, 0.5)}(${origin.line})"
-      case _               => e"${palette.line}(${row.frame.line.let(_.show).or(t"")})"
+      case _               => e"${palette.line}(${row.frame.line.let(_.show).or("")})"
 
     // The class, its separator and the method (and likewise the file, the colon and the line)
     // read as one contiguous word, so they share a column: under a `padding = 0` style, every
@@ -214,7 +214,7 @@ package teletypeables:
     val scaffold =
       Scaffold[Row]
         ( Column(e"")
-            { row => e"${palette.separator}(${if row.inlined.present then t" ↳" else t"at"})" },
+            { row => e"${palette.separator}(${if row.inlined.present then " ↳" else "at"})" },
           Column(e"")(methodColumn),
           Column(e"")(locationColumn),
           // The quoted source is the first thing to go when the terminal is too narrow for it:
@@ -248,7 +248,7 @@ package teletypeables:
     val className = e"${palette.method}(${frame.displayClass.fit(40, Rtl)})"
     val method = e"${palette.method}(${frame.method.method.fit(40)})"
     val file = e"${palette.file}(${frame.file.fit(18, Rtl)})"
-    val line = e"${palette.line}(${frame.line.let(_.show).or(t"?")})"
+    val line = e"${palette.line}(${frame.line.let(_.show).or("?")})"
     e"$className${palette.separator}( ⌗ )$method $file${palette.separator}(:)$line"
 
   given methodTeletype: (palette: StackTracePalette)

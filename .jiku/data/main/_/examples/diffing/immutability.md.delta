@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 2 0 0323785e798fa2b902a7ebb5d244ff9a
++       val before = Sequence("Macbeth", "Duncan", "Banquo")
++       val after = Sequence("Macbeth", "Malcolm", "Banquo")
+
+@ 2 2 0 0e5e68ec580cff850c4005e4b558d4a6
++       val before = Sequence("Macbeth", "Duncan", "Banquo")
++       val after = Sequence("Macbeth", "Malcolm", "Banquo")
+
+@ 2 2 0 0671211d4f41931b103fb4399c8cb363
++       val before = Sequence("Macbeth", "Duncan", "Banquo")
++       val after = Sequence("Macbeth", "Malcolm", "Banquo")

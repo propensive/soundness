@@ -1,0 +1,28 @@
+jiku 2 release
+
+@ 0 1 0 0d23fdfe469a9fb009d07926302e05d2
++     val greeting: Text = "Hello, world".upper
+
+@ 5 2 0 15529da984c51c1011b8100801ae3ba3
++     val ages = Map("Hamlet" -> 30)
++     ages.confine("Hamlet").let(ages(_))   // 30
+
+@ 5 2 0 0e9e786f724e62d31b38f7bbed843f38
++     val ages = Map("Hamlet" -> 30)
++     ages.confine("Hamlet").let(ages(_))   // 30
+
+@ 0 1 0 0b6ee581a3070a66071a154659e36e50
++     Map("Hamlet" -> 30).define("Ophelia", 25)
+
+@ 0 2 0 1d1d36f62007fec016baac078fe8f394
++     "Hello".keep(1, Bidi.Rtl)         // "o"
++     "HELLOworld".keep(_.isUpper)      // "HELLO"
+
+@ 0 1 0 0fa7d1ff594903310b01de83c23aa37e
++     val bytes: Data = "The quick brown fox".in[Data]
+
+@ 0 1 0 19afb8e95c25a4f5044a33e4074e9c21
++       "42".as[Int]
+
+@ 0 1 0 0a2c389b0309ea7915422e5e13a19957
++         tcp"8080".serve[Http](Http.Response(Http.Ok)("served"))

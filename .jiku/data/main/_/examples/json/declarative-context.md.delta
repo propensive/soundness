@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 01131f73e43ccddc17933bbffc7b9e61
++       val written: Text = Player("Feste", 30).in[Text over Json]
+
+@ 4 1 0 02bd94bf1b61d88b047cba9a1e9238ed
++       val written: Text = Player("Feste", 30).in[Text over Json]
