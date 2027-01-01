@@ -816,10 +816,10 @@ compile
 import simtBackends.openCl
 import strategies.throwUnsafely
 
-val widths: Array[Float]^{} = Array.tabulate(4096)(index => index*0.5f)
-val heights: Array[Float]^{} = Array.tabulate(4096)(index => index%5 + 1.0f)
+val widths: Array[Float] = Array.tabulate(4096)(index => index*0.5f)
+val heights: Array[Float] = Array.tabulate(4096)(index => index%5 + 1.0f)
 
-val areas: Array[Float]^{} = Gpu.session:
+val areas: Array[Float] = Gpu.session:
   val left = Gpu.Buffer(widths)
   val right = Gpu.Buffer(heights)
   val out = Gpu.Buffer[Float](4096)
@@ -849,7 +849,7 @@ the device cost little more than one:
 ```scala fuel
 compile
 ##
-val settled: Array[Float]^{} = Gpu.session:
+val settled: Array[Float] = Gpu.session:
   val buffer = Gpu.Buffer(widths)
   buffer.simt(x => x() = x*0.5f + 1.0f)
   buffer.simt(x => x() = x.max(2.0f) - 1.0f)
@@ -867,6 +867,23 @@ compile
 val tallest: Optional[Float] = Gpu.session:
   Gpu.Buffer(heights).simt(_.maximum)
 ```
+
+A buffer's memory is lent to the program by `entrust`, as a `Holding` of its bytes, for as
+long as a lambda runs. A `simd` loop runs over that as over any other holding, so one stage
+of a calculation can be done here and the next on the device. Where the two share their
+memory, nothing is copied between them:
+
+```scala fuel
+compile
+##
+val greatest: Optional[Float] = Gpu.session:
+  val buffer = Gpu.Buffer(widths)
+  buffer.simt(x => x() = x*x)
+  buffer.entrust(_.simd(_.littleEndian[Float].maximum))
+```
+
+The wait for the loops which were queued is made when the memory is lent, and the device has
+it back when the lambda has done.
 
 That is what decides whether a GPU is worth using. Reaching the device takes around a tenth
 of a millisecond, which is time enough for vector instructions here to add hundreds of

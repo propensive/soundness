@@ -33,6 +33,7 @@
 package phalanx
 
 import java.lang.foreign as jlf
+import java.nio as jn
 import java.util.concurrent.atomic as juca
 
 import scala.caps
@@ -46,6 +47,7 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import xenophile.*
+import zephyrine.{Holding, Offheap, Segment, u8}
 
 // A device which runs loops: a GPU, reached through OpenCL. It is lent for a scope by
 // `Gpu.session`, and everything made on it, its buffers above all, captures it, so that
@@ -159,11 +161,95 @@ object Gpu:
     // The elements as they are once every loop which was queued before this has run: the
     // wait for those loops is made here.
     def array: Array[element]^{} =
-      val mapped: Address = gpu.map(handle, length.toLong*layout.byteSize)
+      val mapped: Address = gpu.map(handle, OpenCl.Reading, length.toLong*layout.byteSize)
       val made: Array[element]^ = Array.allocate[element](length)(using tag)
       jlf.MemorySegment.copy(memory, layout, 0L, made.raw, 0, length)
       gpu.unmap(handle, mapped)
       Array.freeze(made)
+
+    // Lends the buffer's memory to be read and changed where the program is, as a holding of
+    // its bytes: those of its elements, each with its least significant byte first. The
+    // wait for every loop which was queued before this is made here, and the device has the
+    // memory back when `body` has done; a loop which is queued inside `body` must not be
+    // over this buffer. A `simd` loop runs over the holding as over any other, so
+    // one stage of a calculation can be done here and the next on the device, with nothing
+    // copied between them where the two share their memory.
+    def entrust[result](body: Holding^ => result): result =
+      val size: Long = length.toLong*layout.byteSize
+      val mapped: Address = gpu.map(handle, OpenCl.Reading | OpenCl.Writing, size)
+      try body(new Held(memory.asSlice(0L, size).nn)) finally gpu.unmap(handle, mapped)
+
+  // The memory of a buffer, while it is lent. It is as long as the buffer is, and no longer:
+  // to `expand` it beyond that is an error of the program's, as an offset outside it is.
+  private final class Held(segment: jlf.MemorySegment) extends Holding:
+    private def short: jlf.ValueLayout.OfShort =
+      jlf.ValueLayout.JAVA_SHORT_UNALIGNED.nn.withOrder(jn.ByteOrder.LITTLE_ENDIAN).nn
+
+    private def int: jlf.ValueLayout.OfInt =
+      jlf.ValueLayout.JAVA_INT_UNALIGNED.nn.withOrder(jn.ByteOrder.LITTLE_ENDIAN).nn
+
+    private def long: jlf.ValueLayout.OfLong =
+      jlf.ValueLayout.JAVA_LONG_UNALIGNED.nn.withOrder(jn.ByteOrder.LITTLE_ENDIAN).nn
+
+    private def byte: jlf.ValueLayout.OfByte = jlf.ValueLayout.JAVA_BYTE.nn
+
+    private def within(offset: Long, width: Long): Unit =
+      if offset < 0L || width < 0L || offset > size - width
+      then throw IndexOutOfBoundsException(s"$width bytes at $offset of $size")
+
+    def size: Long = segment.byteSize
+    override def memory: Optional[Segment] = segment
+
+    def u8(offset: Long): Int = segment.get(byte, offset) & 0xff
+    def u16(offset: Long): Int = segment.get(short, offset) & 0xffff
+    def i32(offset: Long): Int = segment.get(int, offset)
+    def u32(offset: Long): Long = segment.get(int, offset) & 0xffffffffL
+    def u64(offset: Long): Long = segment.get(long, offset)
+
+    def slice(offset: Long, length: Long): Offheap^{this} =
+      within(offset, length)
+      Holding.window(this, offset, length)
+
+    def read(offset: Long, length: Int): Data =
+      val array: Array[Byte]^ = Array.allocate[Byte](length)
+      jlf.MemorySegment.copy(segment, byte, offset, array.raw, 0, length)
+      Array.freeze(array)
+
+    def same(offset: Long, data: Data): Boolean =
+      offset >= 0L && offset <= size - data.length && compare(offset, data.length.toLong, data) == 0
+
+    def compare(offset: Long, length: Long, data: Data): Int =
+      within(offset, length)
+      val common: Int = Math.min(length, data.length.toLong).toInt
+
+      @tailrec
+      def recur(index: Int): Int =
+        if index == common then java.lang.Long.compare(length, data.length.toLong) else
+          val left: Int = u8(offset + index)
+          val right: Int = data.u8(index)
+          if left == right then recur(index + 1) else left - right
+
+      recur(0)
+
+    def set8(offset: Long, value: Int): Unit = segment.set(byte, offset, value.toByte)
+    def set16(offset: Long, value: Int): Unit = segment.set(short, offset, value.toShort)
+    def set32(offset: Long, value: Long): Unit = segment.set(int, offset, value.toInt)
+    def set64(offset: Long, value: Long): Unit = segment.set(long, offset, value)
+
+    def write(offset: Long, data: Data): Unit =
+      Vectorizable.primitives[Byte].lend[Unit](data): (source, start, length) =>
+        jlf.MemorySegment.copy(source, start, segment, byte, offset, length)
+
+    def zero(offset: Long, length: Long): Unit = segment.asSlice(offset, length).nn.fill(0.toByte)
+
+    def move(from: Long, to: Long, length: Long): Unit =
+      jlf.MemorySegment.copy(segment, from, segment, to, length)
+
+    def expand(size: Long): Unit =
+      if size > this.size
+      then throw IndexOutOfBoundsException(s"$size bytes of a buffer of ${this.size}")
+
+    def flush(): Unit = ()
 
   object Call:
     def apply(source: Text): Call =
@@ -382,10 +468,11 @@ final class Gpu private[phalanx]
 
   // Waits for every loop which was queued to run, and for the buffer's memory to be what
   // they left.
-  private[phalanx] def map(handle: Address, size: Long): Address = Universal.synchronized(this):
-    val mapped: Address = OpenCl.map(queue, handle, Math.max(1L, size), cell(0L))
-    check(t"clEnqueueMapBuffer", status)
-    mapped
+  private[phalanx] def map(handle: Address, access: Long, size: Long): Address =
+    Universal.synchronized(this):
+      val mapped: Address = OpenCl.map(queue, handle, access, Math.max(1L, size), cell(0L))
+      check(t"clEnqueueMapBuffer", status)
+      mapped
 
   private[phalanx] def unmap(handle: Address, mapped: Address): Unit = Universal.synchronized(this):
     check(t"clEnqueueUnmapMemObject", OpenCl.unmap(queue, handle, mapped))
@@ -549,7 +636,7 @@ final class Gpu private[phalanx]
           cells.set(jlf.ValueLayout.JAVA_LONG, 16L, handle.address)
           check(t"clSetKernelArg", OpenCl.argument(kernel, next + 1, 8L, cell(16L)))
           enqueue(kernel, parts.toLong)
-          val mapped: Address = OpenCl.map(queue, handle, size, cell(0L))
+          val mapped: Address = OpenCl.map(queue, handle, OpenCl.Reading, size, cell(0L))
           check(t"clEnqueueMapBuffer", status)
 
           def value(part: Int, index: Int): Long =

@@ -134,8 +134,10 @@ object internal:
       scatter(bits & (bits - 1L), origin, target, count + 1)
 
   // Lends an `Offheap` to a loop which reads it, and a `Holding` to one which stores into it.
-  def viewed[result](view: Offheap^)(lambda: Offheap^{view} => result): result = lambda(view)
-  def held[result](holding: Holding^)(lambda: Holding^{holding} => result): result = lambda(holding)
+  // Each lambda takes whatever it is given, as the one a loop is compiled into does: one
+  // which took only what `view` captures would not be that lambda where `view` is tracked.
+  def viewed[result](view: Offheap^)(lambda: Offheap^ => result): result = lambda(view)
+  def held[result](holding: Holding^)(lambda: Holding^ => result): result = lambda(holding)
 
   // What `load8`, `store8` and the rest below are for an array, for bytes which lie wherever
   // an `Offheap` has them: the loops which take one element at a time read and write through

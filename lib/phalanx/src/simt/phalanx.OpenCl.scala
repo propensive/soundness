@@ -68,6 +68,7 @@ private[phalanx] object OpenCl:
   inline val ReadOnly = 4L
   inline val Copied = 32L
   inline val Reading = 1L
+  inline val Writing = 2L
   inline val BuildLog = 0x1183
 
   def platforms(entries: Int, platforms: Address, count: Address): Int =
@@ -123,11 +124,11 @@ private[phalanx] object OpenCl:
     . clEnqueueNDRangeKernel(queue, kernel, 1, none, size, none, 0, none, none)
     . call[Int]()
 
-  def map(queue: Address, buffer: Address, size: Long, status: Address): Address =
+  def map(queue: Address, buffer: Address, access: Long, size: Long, status: Address): Address =
     val none: Address = Address.Null
 
     Foreign["library", Native]
-    . clEnqueueMapBuffer(queue, buffer, 1, Reading, 0L, size, 0, none, none, status)
+    . clEnqueueMapBuffer(queue, buffer, 1, access, 0L, size, 0, none, none, status)
     . call[Address]()
 
   def unmap(queue: Address, buffer: Address, mapped: Address): Int =

@@ -636,6 +636,45 @@ object JvmTests extends Suite("simt", m"Phalanx tests of loops on a device"):
             made == Array.freeze(expected).to[List]
         . assert(_ == List())
 
+      suite(m"Memory which is lent"):
+        test(m"A loop here reads what a loop on the device stored"):
+          failures: size =>
+            val made: Int = Gpu.session:
+              val buffer = Gpu.Buffer(ints(1, size))
+              buffer.simt(x => x() = x*3 + 1)
+              buffer.entrust(_.simd(_.littleEndian[Int].total))
+
+            val expected: Array[Int]^ = Array.thaw(ints(1, size))
+            expected.simd(x => x() = x*3 + 1)
+            made == expected.simd(_.total)
+        . assert(_ == List())
+
+        test(m"A loop on the device reads what a loop here stored"):
+          failures: size =>
+            val made: List[Int] = Gpu.session:
+              val buffer = Gpu.Buffer(ints(2, size))
+              buffer.simt(x => x() = x ^ 0x5a5a5a5a)
+
+              buffer.entrust: holding =>
+                holding.simd(byte => byte.littleEndian[Int]() = byte.littleEndian[Int] + 7)
+
+              buffer.simt(x => x() = x*5)
+              buffer.array.to[List]
+
+            val expected: Array[Int]^ = Array.thaw(ints(2, size))
+            expected.simd(x => x() = ((x ^ 0x5a5a5a5a) + 7)*5)
+            made == Array.freeze(expected).to[List]
+        . assert(_ == List())
+
+        test(m"What is lent is as long as the bytes of the buffer, and is read in place"):
+          Gpu.session:
+            val buffer = Gpu.Buffer(floats(3, 10))
+
+            buffer.entrust: holding =>
+              holding.set32(4L, java.lang.Float.floatToRawIntBits(2.5f).toLong)
+              holding.size.toInt :: holding.u8(0L) :: holding.read(4L, 4).to[List].map(_.toInt)
+        . assert(_ == List(40, 0, 0, 0, 32, 64))
+
       suite(m"Queues"):
         test(m"Loops which follow one another run in their order"):
           failures: size =>
