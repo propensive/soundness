@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0341da0f9f00756012ec7e96c985e112
++       val back: Text = message("key").as[Text].deserialize[Base64].serialize[Hex]

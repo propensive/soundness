@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 0589ed3cddbcd30f1094f0d9b7aeba6f
++       val shelf = quarto.store(Shelf("top"))
++       val box = folio.store(Box("alpha"))
+
+@ 0 2 0 16ea88adce64e9d51f3c404ae78b997f
++       val shelf = folio.store(Shelf("top"))
++       val box = folio.store(Box("alpha"))

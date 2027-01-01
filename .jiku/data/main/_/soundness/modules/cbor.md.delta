@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 06d7e7b4a9cc1f231de1ae705d39655e
++ val encoded = Person("Hamlet", 30).in[Cbor]
+
+@ 0 1 0 0d967ba9256e7d53133ab875081346a5
++ Out.println(Person("Hamlet", 30).in[Data over Cbor].read[Person in Cbor].inspect)
+
+@ 0 1 0 18d56cdc91da34b007e9bdbb945fe3d9
++ given statusDiscriminable: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")
+
+@ 0 1 0 0f2c16441a98695914951dce76cff619
++   (Reading("a", 1).in[Cbor].value = "x").as[Reading]
+
+@ 0 1 0 0f91e092d72589c31a1c3665709f237a
++ val person = Person("Hamlet", 30).in[Cbor]
+
+@ 0 1 0 1c4ec162c42848a904d9afebccfecb47
++ Out.println(Cbor.make(name = "Juliet".in[Cbor], age = 13.in[Cbor]).as[Person].inspect)
+
+@ 0 1 0 0c1fa88d4b6fd1d80d9318d2cb8c7806
++ val written = Person("Hamlet", 30).in[Data over Cbor]

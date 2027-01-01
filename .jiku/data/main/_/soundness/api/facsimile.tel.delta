@@ -1,0 +1,159 @@
+jiku 2 release
+
+@ 0 1 0 04d4ca94581c3d6519560eac64cdcceb
++             PdfFile("not a pdf".in[Data]).open():
+
+@ 0 1 0 0cca5687dcfdab9412e287a7eb69beda
++             pdf.page(Prim).fonts("F1").let(_.decode("Hello".in[Data]))
+
+@ 0 1 0 1edba912cebe1ffa1b091f917c8b18a1
++         val info = Pdf.Info("A Title", "An Author", Unset, Unset, Unset, Unset, Unset, Unset)
+
+@ 0 1 0 18db30d2a80825540d5a5f382f7c1572
++                   Pdf.Operator.SetFont("F1", 12) )
+
+@ 1 1 0 08bd97487fbce27005a83033deb351aa
++                   Pdf.Operator.SetFont("F1", 12),
+
+@ 3 1 0 0747307c8933af4702cac04e8f11cb41
++                   Pdf.Operator.ShowText(winAnsi("Hello, world")),
+
+@ 11 1 0 09047c18a22e2711097b931530844cae
++                   Pdf.Operator.SetFont("F1", 12),
+
+@ 13 1 0 1960b07001c05fe90eb64e2927c991fa
++                   Pdf.Operator.ShowText(winAnsi("Hello, world")),
+
+@ 11 1 0 11a7879709aa174903d254b0d671936b
++                   Pdf.Operator.SetFont("F1", 12),
+
+@ 13 1 0 0830652dcc32a8870e7509b1e1218ec7
++                   Pdf.Operator.ShowText(winAnsi("Hello, world")),
+
+@ 0 1 0 175823aad6b192b5171c121a753d2f94
++                   Pdf.Operator.Draw("Im1"),
+
+@ 0 1 0 1c36a25e4c72881415f024e4764e8953
++           pdf.destinations("intro")
+
+@ 0 1 0 090091d7846dec640c48ae79201e641c
++           pdf(1, 0)("Type").let(_.name)
+
+@ 0 1 0 09c41eaf85edaec907feb049ca2e0291
++       `pdf.resolved(dictionary("Pages").or(Cos.Nil))`.
+
+@ 0 1 0 07f8b465f653f66708da36df70ccf6f5
++           ( Pdf.Bookmark("Introduction", Pdf.Destination.Fit(Prim), Nil),
+
+@ 0 2 0 123996bcf655b3fa0b644f452fe026c9
++               ( "Chapters", Unset,
++                 List(Pdf.Bookmark("One", Pdf.Destination.Fit(Sec), Nil)) ) )
+
+@ 0 1 0 0ee67ec98e4fcccc1ca6a3c6da7fbe02
++             pdf.page(Prim).fonts("F1").let(_.baseFont)
+
+@ 0 2 0 0f52f5e40057f1051b9269e6431e9e45
++           val pages = pdf.resolved(pdf.catalog("Pages").or(Cos.Nil))
++           pages("Kids").let(pdf.resolved(_).elements).or(Nil)
+
+@ 0 1 0 19ae503ced22fd3103322498ffd04d00
++       An extension on `Cos`: `cos("Type")` is `Unset` when the value is not a dictionary
+
+@ 0 1 0 1f51a40cbc874bd4038b86ae98133734
++         doc.set(Cos.Ref(2, 0), Cos.Dictionary(Map("Value" -> Cos.Chars("edited".in[Data]))))
+
+@ 0 1 0 1c027aa4398f5b0209425923f970cef3
++         val entries = Map("Type" -> Cos.Name("Metadata"), "Subtype" -> Cos.Name("XML"))
+
+@ 0 2 0 171a13b8a88f78921674519d92ec765a
++         doc.trailer("Root") match
++           case root: Cos.Ref => doc.set(root, Cos.Dictionary(doc.catalog.define("Metadata", metadata)))
+
+@ 0 1 0 101475b861d5f0a0083a86ff7075bea9
++         doc.useFont(page, "F1", font)
+
+@ 0 2 0 1c1855bd1431b9c91661bb011bf34d90
++               ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 12),
++                 Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Written")),
+
+@ 0 1 0 14f3d563581393a01b097621078488d3
++     An extension on the write-granted handle. `doc.setBox(page, "CropBox", rect)` writes
+
+@ 0 1 0 0a8f0fe56d3e79e1171066f99cf212f1
++     An extension on the write-granted handle: `doc.setPageEntry(page, "UserUnit",
+
+@ 0 1 0 16e5700b163066b40eac8b35549a4aa5
++         doc.setInfo(Pdf.Info("A Title", "An Author", Unset, Unset, Unset, Unset, Unset, Unset))
+
+@ 0 2 0 1b2876bf84a4da470b7132d8e9466ca2
++         val font = doc.embedFont(program, "MyFont", subset = "Hello")
++         doc.addResource(doc.page(Prim), "Font", "F1", font)
+
+@ 0 1 0 014d77135e704c811cc85fdc233be148
++     with a provision for print, so `doc.useFont(page, "F1", font)` always has something a
+
+@ 0 1 0 1c064f53fee8d814121949dbd8aa1eea
++         doc.useFont(page, "F1", Print.font(Print.Helvetica.bold))
+
+@ 0 2 0 0463e2ed3def1aeb10dfaf3d077bbeef
++               ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 24),
++                 Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Heading")),
+
+@ 0 1 0 09085a6e10c93517161f4c4e8c505d4e
++     An extension on the write-granted handle. `doc.addResource(page, "Font", "F1", ref)`
+
+@ 0 1 0 173ead4dd53f669915af58067c64cf89
++     An extension on the write-granted handle. `doc.addLink(page, rect, uri = "https://…")`
+
+@ 0 1 0 04fcaa64a354d9f612eda23977fd1ff7
++         doc.addLink(doc.page(Prim), box, uri = "https://soundness.dev/")
+
+@ 0 1 0 1591e6c7a11285b41c469cfce5d696f2
++         doc.setBookmarks(List(Pdf.Bookmark("Start", Pdf.Destination.Fit(Prim), Nil)))
+
+@ 11 3 0 050aa60dbe9d22c9129b8c6d4c78a92b
++                 ( "Type"     -> Cos.Name("Font"),
++                   "Subtype"  -> Cos.Name("Type1"),
++                   "BaseFont" -> Cos.Name("Helvetica") ) )
+
+@ 15 1 0 01d32dfe1e376cff1b0e6636c3acdf09
++           val resources = Cos.Dictionary(Map("Font" -> Cos.Dictionary(Map("F1" -> helvetica))))
+
+@ 11 3 0 13149bd23e9aca0e19af3f366aa35dec
++                 ( "Type"     -> Cos.Name("Font"),
++                   "Subtype"  -> Cos.Name("Type1"),
++                   "BaseFont" -> Cos.Name("Helvetica") ) )
+
+@ 15 1 0 0d9e5c9e5164de550d6b531c4998fe6d
++           val resources = Cos.Dictionary(Map("Font" -> Cos.Dictionary(Map("F1" -> helvetica))))
+
+@ 18 2 0 00f0992da4142d7a07c2ff75391b9e87
++             ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 12),
++               Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Second page")),
+
+@ 11 3 0 1d26624aa767ce8308b5dd2dfe3248a5
++                 ( "Type"     -> Cos.Name("Font"),
++                   "Subtype"  -> Cos.Name("Type1"),
++                   "BaseFont" -> Cos.Name("Helvetica") ) )
+
+@ 15 1 0 17f325002beacd7d092e47d59c5ca3ae
++           val resources = Cos.Dictionary(Map("Font" -> Cos.Dictionary(Map("F1" -> helvetica))))
+
+@ 18 2 0 1d558b5a0ac3151f002029752bf0731d
++             ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 12),
++               Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Second page")),
+
+@ 0 1 0 18967c055db9c259130769197be3ab53
++               pdf.page(Sec).text   // "Second page"
+
+@ 0 1 0 1b1ea1b1bddd168d1467a2b0f46727f5
++     `winAnsi("Hello")` is the `Data` a `Pdf.Operator.ShowText` takes for a font declared
+
+@ 0 1 0 12671febe66f291a0be1fecde5c44e37
++     val show = Pdf.Operator.ShowText(winAnsi("Hello, world"))
+
+@ 0 1 0 0305e8613fdab04014b059971f070af0
++         PdfFile(path).open(Password("open sesame")):
+
+@ 0 1 0 0735e44ca7889fcb13680c0ecc055ea0
++         doc.setInfo(Pdf.Info("Blank", Unset, Unset, Unset, Unset, Unset, Unset, Unset))

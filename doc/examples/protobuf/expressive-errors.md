@@ -13,7 +13,7 @@ frame
 
       def seat(bytes: Data): Text =
         recover:
-          case error: Protobuf.Error => t"unreadable"
+          case error: Protobuf.Error => "unreadable"
         . protect(bytes.read[Ticket in Protobuf].seat.show)
 frame
   label A message cut short, and where
@@ -26,7 +26,7 @@ frame
       def seat(bytes: Data): Text =
         recover:
           case Protobuf.Error(Truncated(offset)) => t"cut short at byte $offset"
-          case error: Protobuf.Error             => t"unreadable"
+          case error: Protobuf.Error             => "unreadable"
         . protect(bytes.read[Ticket in Protobuf].seat.show)
 ##
 ```

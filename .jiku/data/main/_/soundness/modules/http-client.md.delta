@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 19c1f06dd93cdd760f72537cd2c4b5d3
++ url"https://example.com/".fetch(accept = "application/json")
+
+@ 0 1 0 15afbe4b757b78340142b188d5ed58c8
++ url"https://example.com/submit".submit(Http.Post, accept = media"application/json")("Hello world")
+
+@ 0 1 0 07f2a0c78b682b8817cd13a6657455bd
++   session.submit(url"https://example.com/dagger", "Is this a dagger?").status

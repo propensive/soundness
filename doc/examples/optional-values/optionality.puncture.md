@@ -9,15 +9,15 @@ compile
 frame
   label A sentinel which looks like a value
   code
-      val answer: Text = t""
+      val answer: Text = ""
       val greeting: Text = t"Good morrow, $answer"
 frame
   label The sentinel, made absent
-  highlight puncture(t"")  empty text becomes Unset
+  highlight puncture("")  empty text becomes Unset
   code
-      val answer: Text = t""
-      val name: Optional[Text] = answer.puncture(t"")
-      val greeting: Text = t"Good morrow, ${name.or(t"stranger")}"
+      val answer: Text = ""
+      val name: Optional[Text] = answer.puncture("")
+      val greeting: Text = t"Good morrow, ${name.or("stranger")}"
 ##
 ```
 

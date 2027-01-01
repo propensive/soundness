@@ -1,0 +1,92 @@
+jiku 2 release
+
+@ 0 2 0 180a621c5da0600e08cfe25952015619
++     val fury = Discovery.Service("fury", Tcp)
++     val txt = Discovery.Txt("fingerprint" -> "ab12")
+
+@ 0 1 0 14f10650e0542084091105931798b636
++       fury.advertise(Discovery.Description("Elsinore", tcp"8443", txt)):
+
+@ 2 2 0 1a06b74aac94ef7113b4e4c343657033
++       val fury = Discovery.Service("fury", Tcp)
++       val elsinore = Discovery.Instance("Elsinore", fury)
+
+@ 0 2 0 1297d39c4956b3630e898c7efa5d8ddd
++       elsinore.show                          // "Elsinore._fury._tcp.local"
++       Discovery.Txt("fp" -> "abc").strings   // List("fp=abc")
+
+@ 6 1 0 032716694bc368600a9ff565d1442580
++         val fury = Discovery.Service("fury", Tcp)
+
+@ 0 3 0 12f64164a4412cd71288bf9dd11a2e74
++         fury.show                            // "_fury._tcp"
++         fury.subtypeName("printer")         // dns"_printer._sub._fury._tcp.local"
++         Discovery.Service("sip", Udp).dnsName   // dns"_sip._udp.local"
+
+@ 0 1 0 159c5bc96db69e61150f3ef24e90ec72
++         `Instance("Hamlet's Printer. Upstairs", fury)` has the labels `Hamlet's Printer. Upstairs`,
+
+@ 0 3 0 192a35fa461b9dd509b14ab830788e2f
++         val fury = Discovery.Service("fury", Tcp)
++         val elsinore = Discovery.Instance("Elsinore", fury)
++         elsinore.renamed.label                   // "Elsinore (2)"
+
+@ 0 5 0 0567a6b856ed85991b8192377406db29
++         val txt = Discovery.Txt("fp" -> "abc", "flag" -> Unset)
++         txt("FP")           // "abc"
++         txt("flag")         // Unset, though present
++         txt.has("flag")     // true
++         txt.strings          // List("fp=abc", "flag")
+
+@ 0 2 0 1b78a357d6edbb48133f5fa6baf9a755
++         val txt = Discovery.Txt("fp" -> "abc")
++         Discovery.Description("Elsinore", tcp"8443", txt)
+
+@ 6 2 0 14dfa0a3662a6c7411f47b9a946d973d
++         val fury = Discovery.Service("fury", Tcp)
++         val elsinore = Discovery.Instance("Elsinore", fury)
+
+@ 0 1 0 0607d9d3c46b38c01d563e573acd0e19
++         resolution.endpoints.map(_.remote)   // List("192.168.1.2", "fe80::1")
+
+@ 12 1 0 165de71088d3c2531ea9349ad259e4b1
++         val fury = Discovery.Service("fury", Tcp)
+
+@ 0 2 0 16144d5dd19abdcd0efd31b81c5df14e
++           fury.advertise(Discovery.Description("Elsinore", tcp"8443")):
++             summon[Discovery.Advertisement].instance.label   // "Elsinore", or "Elsinore (2)"
+
+@ 12 1 0 1e7687c0edd72b0402ea4036766327d5
++         val fury = Discovery.Service("fury", Tcp)
+
+@ 0 2 0 12d212f6f8feb0241b1452ab381da89b
++         capture[Discovery.Error](Discovery.Service("_fury", Tcp)).reason
++         // Discovery.Error.Reason.InvalidService("_fury")
+
+@ 0 2 0 188845dfab8a1a6e1f05047c82b2e1df
++       val fury = Discovery.Service("fury", Tcp)
++       val description = Discovery.Description("Elsinore", tcp"8443", Discovery.Txt("fp" -> "abc"))
+
+@ 13 1 0 1f3463fcd2ce94930e08a7d6da095cca
++       val fury = Discovery.Service("fury", Tcp)
+
+@ 0 1 0 1d6fdaa64415c4ef19211b7eeb72653a
++             case Discovery.Event.Found(instance) => instance.resolve(5000L).txt("fp")
+
+@ 2 2 0 10a304c151fcbfee17bf12a9406da9dd
++       val fury = Discovery.Service("fury", Tcp)
++       val elsinore = Discovery.Instance("Elsinore", fury)
+
+@ 0 1 0 1f5501622c01ef021c12a18ee028756e
++         (resolution.port.number, resolution.txt("fp"), resolution.endpoints)
+
+@ 0 2 0 11166017ce0195250701e6888b6c4980
++       val fury = Discovery.Service("fury", Tcp)
++       val description = Discovery.Description("Elsinore", tcp"8443")
+
+@ 0 2 0 048cac2ab3fc6ae71ac8c1f0fbea6cae
++         val fury = Discovery.Service("fury", Tcp)
++         val description = Discovery.Description("Elsinore", tcp"8443")
+
+@ 0 1 0 0226b4ecbc08cebc0c1dc28d3e48f5fd
++               summon[Discovery.Advertisement].instance.label   // "Elsinore (2)"

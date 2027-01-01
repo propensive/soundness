@@ -55,8 +55,8 @@ a line actually breaks there. Passing a visible character shows the break points
 ```scala fuel
 run
 ##
-Out.println(t"hyphenation".hyphenate(hyphen = '-'))
-Out.println(t"presentation".hyphenate(hyphen = '-'))
+Out.println("hyphenation".hyphenate(hyphen = '-'))
+Out.println("presentation".hyphenate(hyphen = '-'))
 ```
 
 `leftMin` and `rightMin` keep a minimum number of characters attached before the first
@@ -65,8 +65,8 @@ break, and after the last, so that a break never strands one or two letters:
 ```scala fuel
 run
 ##
-Out.println(t"hyphenation".hyphenate(hyphen = '-', leftMin = 4))
-Out.println(t"presentation".hyphenate(hyphen = '-', leftMin = 4))
+Out.println("hyphenation".hyphenate(hyphen = '-', leftMin = 4))
+Out.println("presentation".hyphenate(hyphen = '-', leftMin = 4))
 ```
 
 ### Syllables
@@ -77,7 +77,7 @@ characters which are not letters passes through as a segment of its own:
 ```scala fuel
 run
 ##
-Out.println(t"the algorithm".syllables.to[List].inspect)
+Out.println("the algorithm".syllables.to[List].inspect)
 ```
 
 ### Break points
@@ -88,7 +88,7 @@ the breaks itself, such as an algorithm for wrapping lines, instead of inserting
 ```scala fuel
 run
 ##
-Out.println(t"hyphenation".breakPoints.to[List].inspect)
+Out.println("hyphenation".breakPoints.to[List].inspect)
 ```
 
 ### Text that is not one word
@@ -100,8 +100,8 @@ through untouched:
 ```scala fuel
 run
 ##
-Out.println(t"hello, world!".hyphenate(hyphen = '-'))
-Out.println(t"the algorithm runs".hyphenate(hyphen = '-'))
+Out.println("hello, world!".hyphenate(hyphen = '-'))
+Out.println("the algorithm runs".hyphenate(hyphen = '-'))
 ```
 
 Both words of the first text are too short to break. `syllables` follows the same rule, and
@@ -117,8 +117,8 @@ is taught with an extra pattern, in TeX's notation, layered over the existing se
 run
 ##
 locally:
-  given hyphenation: Hyphenation = englishHyphenation.extending(patterns = List(t"klm9nop"))
-  Out.println(t"klmnop".hyphenate(hyphen = '-'))
+  given hyphenation: Hyphenation = englishHyphenation.extending(patterns = List("klm9nop"))
+  Out.println("klmnop".hyphenate(hyphen = '-'))
 ```
 
 Patterns are merged by taking the higher score at each position. An added pattern with an
@@ -132,8 +132,8 @@ precedence over the algorithm:
 run
 ##
 locally:
-  given hyphenation: Hyphenation = englishHyphenation.extending(exceptions = List(t"hy-phenation"))
-  Out.println(t"hyphenation".hyphenate(hyphen = '-'))
+  given hyphenation: Hyphenation = englishHyphenation.extending(exceptions = List("hy-phenation"))
+  Out.println("hyphenation".hyphenate(hyphen = '-'))
 ```
 
 The standard English set already has the list of exceptions which TeX ships, so `associate`

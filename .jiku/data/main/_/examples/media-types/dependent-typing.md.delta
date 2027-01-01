@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 2 0 0f45a1ab39bbaab30e4e340e5c470929
++         case Media["image/png", Likely](png) => "a PNG"
++         case _                               => "something else"
+
+@ 0 3 0 008e31232115bae00f773f6fe5179d8d
++         case Media["image/png", Likely](png)         => "a PNG"
++         case Media["application/json", Likely](json) => "JSON"
++         case _                                       => "something else"
+
+@ 0 3 0 0e9044b34edb96ac1f5a1919b34266b3
++         case Media["image/png", Likely](png)            => "a PNG"
++         case Media["application/json", Plausible](json) => "perhaps JSON"
++         case _                                          => "something else"

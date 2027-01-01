@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 1 1 0 1ab204137f97532111bb194faee611bc
++         Acp.connection.newSession("/globe").sessionId
+
+@ 1 1 0 08f15b4df36fe741145652388e53425f
++         Acp.connection.newSession("/globe").sessionId
+
+@ 0 2 0 02ae48b806c637e10d237de088078c07
++               Acp.connection.authenticate("api-key")
++               Acp.connection.newSession("/globe").sessionId
+
+@ 0 1 0 022f9685fb5110141df9efb8cc7ab82d
++         . protect(Acp.connection.newSession("/globe").sessionId)

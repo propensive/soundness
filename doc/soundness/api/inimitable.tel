@@ -19,9 +19,9 @@ detail
 
     val fresh: Uuid = stochastic(Uuid())
     val known: Uuid = uuid"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"
-    val parsed: Uuid = Uuid.parse(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c")
+    val parsed: Uuid = Uuid.parse("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c")
 
-    known.text      // t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"
+    known.text      // "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"
     known.in[Data]  // the sixteen bytes
     fresh ^ known   // the bitwise exclusive-or of the two
     ```
@@ -52,7 +52,7 @@ entry .Uuid   a 128-bit universally unique identifier, as its two 64-bit halves
       ```scala
       import soundness.*
 
-      t"not-a-uuid" match
+      "not-a-uuid" match
         case Uuid(id) => id
         case _        => Uuid()(using Random.secure)
       ```
@@ -78,7 +78,7 @@ entry .Uuid   a 128-bit universally unique identifier, as its two 64-bit halves
       import soundness.*
       import strategies.throwUnsafely
 
-      Uuid.parse(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").msb   // -6860364383762101208L
+      Uuid.parse("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").msb   // -6860364383762101208L
       ```
   entry .extract   reads a UUID from its text, or `Unset` if the text is not one
       As `.parse`, without a tactic: a malformed text gives `Unset`. This is also the

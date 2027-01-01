@@ -46,7 +46,7 @@ case class Person(@field(1) name: Text, @field(2) age: Int)
 `read[Person in Protobuf]` reads bytes back to the type:
 
 ```scala
-val bytes = Person(t"Hamlet", 30).in[Protobuf].encode
+val bytes = Person("Hamlet", 30).in[Protobuf].encode
 ```
 
 ```scala fuel
@@ -126,7 +126,7 @@ back as `Unset`, which is distinct from a field which is present and empty:
 run
 ##
 Out.println(MaybeName(Unset).in[Protobuf].encode.length.show)
-Out.println(MaybeName(t"").in[Protobuf].encode.length.show)
+Out.println(MaybeName("").in[Protobuf].encode.length.show)
 ```
 
 A `List` field is repeated. It keeps its order, and keeps elements which have the default
@@ -149,7 +149,7 @@ import conversions.encodableToProtobuf
 case class Point(@field(1) x: Int, @field(2) y: Int)
 case class Wrapper(@field(1) point: Point, @field(2) label: Text)
 
-val wrapper: Protobuf = Wrapper(Point(3, 4), t"origin").in[Protobuf]
+val wrapper: Protobuf = Wrapper(Point(3, 4), "origin").in[Protobuf]
 ```
 
 ```scala fuel
@@ -253,7 +253,7 @@ compile
 ##
 given personPrintable: (Person is Protobuf.Printable) = Inlinable.printable[Person]
 
-val printed = Person(t"Hamlet", 30).in[Protobuf].encode
+val printed = Person("Hamlet", 30).in[Protobuf].encode
 ```
 
 The bytes are exactly those which the derived encoding writes. A message may therefore be
@@ -265,7 +265,7 @@ other.
 the `Protobuf` value otherwise:
 
 ```scala
-val direct = Person(t"Hamlet", 30).in[Data over Protobuf]
+val direct = Person("Hamlet", 30).in[Data over Protobuf]
 ```
 
 ```scala fuel

@@ -1,0 +1,18 @@
+jiku 2 release
+
+@ 5 1 0 13a5d80bdbf0af4f1de9f67d95d43ca2
++       val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret")
+
+@ 5 2 0 1b1198a08e40975b0e4b5cf03014bcb1
++       val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret")
++       val token: Authorization = issuer.clientCredentials("read", "prompt")
+
+@ 5 3 0 11ca4ea5e8edb45719e0c6f8be1363f3
++       val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret")
++       val token: Authorization = issuer.clientCredentials("read", "prompt")
++       val mayPrompt: Boolean = token.grants(List("prompt"))
+
+@ 5 3 0 18b5718ebc49b81503d6f1468a0c271a
++       val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret")
++       val token: Authorization = issuer.clientCredentials("read", "prompt")
++       val mayPrompt: Boolean = token.grants(List("prompt"))

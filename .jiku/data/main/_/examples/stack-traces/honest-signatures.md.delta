@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 2 1 0 0136822c1272f41e049aa938c24e9b11
++       val entrance: Text = cue("Enter Ghost")
+
+@ 5 1 0 1a794c2e03e28cb21702fa6df0d2df73
++       val entrance: Text = cue("Enter Ghost")
+
+@ 0 2 0 00cde9fd5713103206ea80ff77497128
++       val entrance: Text = cue("Enter Ghost")
++       val exit: Text = cue("Exit Ghost")

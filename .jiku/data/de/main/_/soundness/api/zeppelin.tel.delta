@@ -1,0 +1,7 @@
+jiku 2 language
+
+!         val entry: Zip.Entry = Zip.Entry(ref, t"Hello world".in[Data])
+!         val stamped: Zip.Entry = Zip.Entry.at(ref, t"Hello world".in[Data], 1709214330000L)
+@ 0 2 0 0a0d7428dae11261010333ac8a4bbc3f
++         val entry: Zip.Entry = Zip.Entry(ref, t"Hello world".in[Data])
++         val stamped: Zip.Entry = Zip.Entry.at(ref, t"Hello world".in[Data], 1709214330000L)

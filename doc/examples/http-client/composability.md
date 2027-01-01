@@ -8,14 +8,14 @@ class is posted as `application/json`.
 compile
 frame
   label Text, sent as text/plain
-  highlight t"Hamlet"
+  highlight "Hamlet"
   code
       import httpBackends.javaNetHttp, internetAccess.online, logging.silentLogging
       import codepages.utf8Codepage, strategies.throwUnsafely
 
       case class Play(title: Text, acts: Int)
 
-      val response = url"https://globe.example.com/plays".submit(Http.Post)(t"Hamlet")
+      val response = url"https://globe.example.com/plays".submit(Http.Post)("Hamlet")
 frame
   label A value, sent as application/json
   highlight jsonPostable
@@ -28,7 +28,7 @@ frame
       case class Play(title: Text, acts: Int)
 
       val response =
-        url"https://globe.example.com/plays".submit(Http.Post)(Play(t"Hamlet", 5).in[Json])
+        url"https://globe.example.com/plays".submit(Http.Post)(Play("Hamlet", 5).in[Json])
 ##
 ```
 

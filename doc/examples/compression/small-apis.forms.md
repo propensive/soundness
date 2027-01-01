@@ -11,7 +11,7 @@ alternative A value
   code
       import codepages.utf8Codepage
 
-      val sonnet = t"Shall I compare thee to a summer's day?".in[Data]
+      val sonnet = "Shall I compare thee to a summer's day?".in[Data]
 
       val packed: Data = sonnet.compress[Gzip]
 alternative A chain of chunks
@@ -19,7 +19,7 @@ alternative A chain of chunks
   code
       import codepages.utf8Codepage
 
-      val sonnet = Chain(t"Shall I compare thee ".in[Data], t"to a summer's day?".in[Data])
+      val sonnet = Chain("Shall I compare thee ".in[Data], "to a summer's day?".in[Data])
 
       val packed: Chain[Data] = sonnet.compress[Gzip]
 alternative A stream
@@ -27,7 +27,7 @@ alternative A stream
   code
       import codepages.utf8Codepage
 
-      val sonnet = t"Shall I compare thee to a summer's day?".in[Data]
+      val sonnet = "Shall I compare thee to a summer's day?".in[Data]
 
       def packed = sonnet.stream.compress[Gzip]
 ##

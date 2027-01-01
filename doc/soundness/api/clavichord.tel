@@ -21,12 +21,12 @@ detail
 
     def describe(keypress: Keypress): Text = keypress match
       case Keypress.CharKey(char)              => t"typed $char"
-      case Keypress.Ctrl('C')                  => t"interrupt"
-      case Keypress.Shift(Keypress.Enter)      => t"new line"
-      case Keypress.Up | Keypress.Down         => t"history"
+      case Keypress.Ctrl('C')                  => "interrupt"
+      case Keypress.Shift(Keypress.Enter)      => "new line"
+      case Keypress.Up | Keypress.Down         => "history"
       case other                               => other.show
 
-    Keypress.Ctrl(Keypress.Alt(Keypress.Left)).show   // t"[⌃]+[⌥]+[←]"
+    Keypress.Ctrl(Keypress.Alt(Keypress.Left)).show   // "[⌃]+[⌥]+[←]"
     ```
 
     The library has a single source set, `clavichord.core`, for every platform, and
@@ -91,7 +91,7 @@ entry .Keypress   a key as pressed: a character, a named or function key, or one
       ```scala
       import soundness.*
 
-      Keypress.Shift(Keypress.Enter).show   // t"[⇧]+[↵]"
-      Keypress.Ctrl('C').show               // t"[⌃]+[C]"
-      Keypress.FunctionKey(12).show         // t"[F12]"
+      Keypress.Shift(Keypress.Enter).show   // "[⇧]+[↵]"
+      Keypress.Ctrl('C').show               // "[⌃]+[C]"
+      Keypress.FunctionKey(12).show         // "[F12]"
       ```

@@ -11,7 +11,7 @@ frame
   code
       def cue(line: Text): Text = t"cue: $line"
 
-      val entrance: Text = cue(t"Enter Ghost")
+      val entrance: Text = cue("Enter Ghost")
 frame
   label The position of the call is asked for
   highlight (using..Codepoint)  filled in by the compiler at each call
@@ -19,7 +19,7 @@ frame
       def cue(line: Text)(using codepoint: Codepoint): Text =
         t"line ${codepoint.line}: $line"
 
-      val entrance: Text = cue(t"Enter Ghost")
+      val entrance: Text = cue("Enter Ghost")
 frame
   label Two calls, two positions
   highlight cue(t"Exit  a line below the first
@@ -27,8 +27,8 @@ frame
       def cue(line: Text)(using codepoint: Codepoint): Text =
         t"line ${codepoint.line}: $line"
 
-      val entrance: Text = cue(t"Enter Ghost")
-      val exit: Text = cue(t"Exit Ghost")
+      val entrance: Text = cue("Enter Ghost")
+      val exit: Text = cue("Exit Ghost")
 ##
 ```
 

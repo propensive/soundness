@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1e88e6a556976d6217e0872dfc52452f
++ Out.println(endings(Digraph("Romeo" -> "Juliet", "Paris" -> "Juliet")).inspect)
++ Out.println(endings(Map("Viola" -> Set("Orsino"), "Orsino" -> Set())).inspect)

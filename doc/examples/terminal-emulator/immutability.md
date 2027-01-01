@@ -19,7 +19,7 @@ frame
       import strategies.throwUnsafely
 
       val blank = Pty(40, 4)
-      val asked = blank.consume(t"Who's there?")
+      val asked = blank.consume("Who's there?")
 frame
   label And more, to that
   highlight asked.consume  asked keeps its own screen
@@ -27,8 +27,8 @@ frame
       import strategies.throwUnsafely
 
       val blank = Pty(40, 4)
-      val asked = blank.consume(t"Who's there?")
-      val answered = asked.consume(t" Nay, answer me.")
+      val asked = blank.consume("Who's there?")
+      val answered = asked.consume(" Nay, answer me.")
 ##
 ```
 
@@ -39,8 +39,8 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 Out.println(blank.buffer.char(Prim, Prim).inspect)
 Out.println(asked.buffer.char(Prim, Prim).inspect)
-Out.println(asked.buffer.find(t"Nay").absent.inspect)
-Out.println(answered.buffer.find(t"Nay").absent.inspect)
+Out.println(asked.buffer.find("Nay").absent.inspect)
+Out.println(answered.buffer.find("Nay").absent.inspect)
 ```
 
 [Feeding a terminal](../../soundness/modules/terminal-emulator.md#feeding-a-terminal) shows

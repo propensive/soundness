@@ -250,7 +250,7 @@ entry .Isolation   the rig which runs dispatched code in this process, under an 
     import temporaryDirectories.systemTemporaryDirectory
 
     Isolation.dispatch:
-      '{ t"computed in an isolated classloader" }
+      '{ "computed in an isolated classloader" }
     ```
 
     Spliced values and the result need `Encodable in Pojo` and `Decodable in Pojo` instances.

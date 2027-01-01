@@ -19,7 +19,7 @@ detail
     import strategies.throwUnsafely
 
     def shrink(classpath: LocalClasspath, destination: Path on Linux): Shrink.Report =
-      Shrink(keep = List(t"com.example.plugins.**"))
+      Shrink(keep = List("com.example.plugins.**"))
         ( classpath, List(fqcn"com.example.Main"), destination )
     ```
 
@@ -56,7 +56,7 @@ entry .Shrink   how a classpath is shrunk: the options, and the patterns of clas
       import strategies.throwUnsafely
 
       def shrink(classpath: LocalClasspath, destination: Path on Linux): Shrink.Report =
-        Shrink(pin = List(t"com.example.legacy.*"), services = false)
+        Shrink(pin = List("com.example.legacy.*"), services = false)
           ( classpath, List(fqcn"com.example.Main"), destination )
       ```
 
@@ -146,7 +146,7 @@ entry .shrinkEdges   the edges which make shrinking a step of a toolchain
       val steps = Toolchain(shrinkEdges(Scalac[3.9](Nil))).path(Toolchain.Universe.Classfile, Shrunk.Jar).map(_.target.id)
       ```
 
-      Here `steps` is `List(t"shrunk", t"shrunk-jar")`. A `Shrink.Error` is raised to the
+      Here `steps` is `List("shrunk", "shrunk-jar")`. A `Shrink.Error` is raised to the
       toolchain as a `Link.Error`, with reason `Packaging` for a closed world which would not
       be sound and `Failed` for a shrinker which failed.
 

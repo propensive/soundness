@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 1f932532449c98de09a1dd0bc0d48394
++       val court = Dag("Hamlet" -> Set("Gertrude"), "Gertrude" -> Set())
+
+@ 4 1 0 1439f3bc656d90af17e10691e06f5de3
++       val court = Dag("Hamlet" -> Set("Gertrude"), "Gertrude" -> Set())

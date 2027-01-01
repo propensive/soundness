@@ -61,7 +61,7 @@ instance for it does the work:
 ```scala fuel
 run
 ##
-Out.println(t"123".as[Int].show)
+Out.println("123".as[Int].show)
 ```
 
 Text which is not a number raises a `Number.Error`:
@@ -70,7 +70,7 @@ Text which is not a number raises a `Number.Error`:
 run
 errors show
 ##
-t"hello".as[Int]
+"hello".as[Int]
 ```
 
 A `Number.Error` has a reason. Text which is not a number at all is *unparseable*, while a
@@ -79,8 +79,8 @@ number outside the target type's range is *out of range*. Decoding to a `Byte` s
 ```scala fuel
 run
 ##
-Out.println(capture[Number.Error](t"300".as[Byte]).reason.inspect)
-Out.println(capture[Number.Error](t"abc".as[Byte]).reason.inspect)
+Out.println(capture[Number.Error]("300".as[Byte]).reason.inspect)
+Out.println(capture[Number.Error]("abc".as[Byte]).reason.inspect)
 ```
 
 The strategy which handles a failed decode is chosen by the caller, not fixed by the decoder.
@@ -90,7 +90,7 @@ default is one more method call:
 ```scala fuel
 run
 ##
-Out.println(safely(t"hello".as[Int]).or(0).show)
+Out.println(safely("hello".as[Int]).or(0).show)
 ```
 
 A type with no `Decodable` instance cannot be asked for, and the compiler says so:
@@ -103,7 +103,7 @@ class Widget()
 compile
 errors show
 ##
-t"sprocket".as[Widget]
+"sprocket".as[Widget]
 ```
 
 Instances are built in for the primitive number types, for `Char`, and for types defined
@@ -112,8 +112,8 @@ is why the same `as` reads a [date](time.md), a
 [hostname or a URL](network-addresses.md#parsing-at-runtime):
 
 ```scala
-val date = t"2024-01-15".as[Date]
-val host = t"example.com".as[Hostname]
+val date = "2024-01-15".as[Date]
+val host = "example.com".as[Hostname]
 ```
 
 #### Booleans
@@ -141,8 +141,8 @@ import truths.yesNoTruth
 ```scala fuel
 run
 ##
-Out.println(t"yes".as[Boolean].inspect)
-Out.println(t"True".as[Boolean].inspect)
+Out.println("yes".as[Boolean].inspect)
+Out.println("True".as[Boolean].inspect)
 ```
 
 ### Policies for optional fields
@@ -221,8 +221,8 @@ def number(text: Text): Int = text match
 ```scala fuel
 run
 ##
-Out.println(number(t"123").show)
-Out.println(number(t"abc").show)
+Out.println(number("123").show)
+Out.println(number("abc").show)
 ```
 
 `As` is an ordinary [extractor](https://docs.scala-lang.org/tour/extractor-objects.html), so it
@@ -230,7 +230,7 @@ composes with every pattern Scala offers. It binds the groups of a
 [regular expression](patterns.md), turning captured text into typed values in one step:
 
 ```scala
-val time = t"12:13:14" match
+val time = "12:13:14" match
   case r"${As[Int](hours)}(\d+):${As[Int](minutes)}(\d+):${As[Int](seconds)}(\d+)" =>
     List(hours, minutes, seconds)
   case _ =>
@@ -241,7 +241,7 @@ It nests inside larger patterns just as freely. This match takes a list apart an
 element at once:
 
 ```scala
-val triple = List(t"12", t"13", t"14") match
+val triple = List("12", "13", "14") match
   case As[Int](first) :: As[Int](second) :: As[Int](third) :: Nil => (first, second, third)
   case _                                                          => (0, 0, 0)
 ```
@@ -266,8 +266,8 @@ def recipient(text: Text): EmailAddress = text match
 ```scala fuel
 run
 ##
-Out.println(recipient(t"hamlet@example.com").show)
-Out.println(recipient(t"hamlet.example.com").show)
+Out.println(recipient("hamlet@example.com").show)
+Out.println(recipient("hamlet.example.com").show)
 ```
 
 ### Narrowing and widening
@@ -304,8 +304,8 @@ def direction(text: Text): Optional[Direction] = text match
 ```scala fuel
 run
 ##
-Out.println(direction(t"North").inspect)
-Out.println(direction(t"Up").inspect)
+Out.println(direction("North").inspect)
+Out.println(direction("Up").inspect)
 ```
 
 ### Requiring a value
@@ -318,8 +318,8 @@ simply run against the empty text, and whether it succeeds is the answer:
 ```scala fuel
 run
 ##
-Out.println(safely(t"".as[Int]).present.inspect)
-Out.println(safely(t"".as[Text]).present.inspect)
+Out.println(safely("".as[Int]).present.inspect)
+Out.println(safely("".as[Text]).present.inspect)
 ```
 
 An `Int` is required, since the empty text is not a number. A `Text` is not, since the empty
@@ -342,8 +342,8 @@ val enumerable = summon[Direction is Enumerable]
 run
 ##
 Out.println(enumerable.values.inspect)
-Out.println(enumerable.value(t"North").inspect)
-Out.println(enumerable.value(t"Up").inspect)
+Out.println(enumerable.value("North").inspect)
+Out.println(enumerable.value("Up").inspect)
 Out.println(enumerable.value(Prim).inspect)
 Out.println(enumerable.name(Direction.South))
 Out.println(enumerable.index(Direction.East).show)
@@ -363,7 +363,7 @@ mapping, as a pair of functions on text:
 ```scala
 case class Column()
 
-val snakeCase = Identifiable[Column](_.uncamel.snake, _.cut(t"_").camel)
+val snakeCase = Identifiable[Column](_.uncamel.snake, _.cut("_").camel)
 ```
 
 The two functions convert a name into the convention and back, using the
@@ -387,16 +387,16 @@ enum Heading:
 
 object Heading:
   given (Heading is Decodable in Text) =
-    case t"north" => N
-    case t"south" => S
-    case t"east"  => E
-    case t"west"  => W
+    case "north" => N
+    case "south" => S
+    case "east"  => E
+    case "west"  => W
 ```
 
 ```scala fuel
 run
 ##
-Out.println(t"north".as[Heading].inspect)
+Out.println("north".as[Heading].inspect)
 ```
 
 An `Extractable` instance gives an `Optional` result, which is `Unset` for the inputs it
@@ -416,7 +416,7 @@ given (Text is Extractable to Int) => Text is Extractable to Percent =
 ```scala fuel
 run
 ##
-t"42" match
+"42" match
   case As[Percent](percent) => Out.println(percent.value.inspect)
   case other                => Out.println(t"$other is not a percentage")
 ```

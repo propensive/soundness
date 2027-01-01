@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1067c4963d49e12e1528431307d74144
++       val half = Math(Mfrac(Mn("1")))
+
+@ 0 1 0 1e9c1c1b3af928e911d380c84fe7b6d2
++   highlight Mn("2")  the second part, which the type asks for
+
+@ 0 1 0 13725aca0c72315e0bd8f151e4d34de9
++       val half = Math(Mfrac(Mn("1"), Mn("2")))

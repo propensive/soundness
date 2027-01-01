@@ -1,0 +1,62 @@
+jiku 2 release
+
+@ 0 1 0 0c1c3be51e5877871b0ce5976ca6e137
++       which is only known at runtime, is read with `Environment[Text]("NAME")`.
+
+@ 0 1 0 08885577ed81330510e9f1c8c6000711
++       val custom: Text = Environment[Text]("MY_SETTING")
+
+@ 0 2 0 1e07b66d2e8292d21fefbecca0425a9c
++               given Environment = name => if name == "EDITOR" then "vim" else Unset
++               safely(Environment.editor[Text])   // "vim"
+
+@ 0 2 0 1e954518b2c335ba1f9be3e4b9e6ff99
++               variables(editor = "nano"):
++                 safely(Environment.editor[Text])   // "nano"; every other variable as before
+
+@ 0 1 0 0ac41f931eb1dc4914a4fd838a481165
++       `Environment[Text]("HOME")` reads the variable named by the text, through the
+
+@ 0 1 0 0dba4a1dc3895b4b08d565fac7055620
++         summon[Environment.Variable["xdgDataHome", Text]].defaultName   // "XDG_DATA_HOME"
+
+@ 0 2 0 1b806759d4050ca404e63057dcb525bb
++       variables(gitIndexFile = "/tmp/index", home = "/home/juliet"):
++         (Environment.gitIndexFile[Text], Environment.home[Text])   // ("/tmp/index", "/home/juliet")
+
+@ 0 1 0 150f82af9a4d993f03660e399070e258
++       do; a lenient check is `system("os.name").let(_.as[Os])`.
+
+@ 0 1 0 131cf2f2548156ea0a4cdd63c8dd16cf
++         type. `System.properties[T]("a.b.c")` reads a property by its runtime name.
+
+@ 0 1 0 1fa8088dd27ac886097738cc33374440
++         System.properties[Text]("java.vendor")
+
+@ 0 3 0 1b0b69c499a84b5911e7e67faf3029ba
++       "Mac OS X".as[Os]              // Os.MacOs
++       "Windows Server 2022".as[Os]   // Os.Windows
++       "Plan 9".as[Os]                // Os.Other("Plan 9")
+
+@ 0 2 0 1ffa2b95cb0a417018a1eed37542a916
++         case (Os.Linux, Architecture.X86(64)) => "linux-x64"
++         case (Os.MacOs, Architecture.Arm(64)) => "macos-arm64"
+
+@ 0 3 0 1ffd15fecaf058a4100c0b9fbfd72685
++       "amd64".as[Architecture]     // Architecture.X86(64)
++       "aarch64".as[Architecture]   // Architecture.Arm(64)
++       "ppc64le".as[Architecture]   // Architecture.Ppc(64, true)
+
+@ 0 2 0 1a77ad8ce01d6efa06708c4138b9917f
++       val fixed: WorkingDirectory = WorkingDirectory("/tmp/work")
++       fixed.directory()   // "/tmp/work"
+
+@ 0 2 0 12862d320a8e6a3c136372fcbe500cde
++       given Configurator.Prefix = Configurator.Prefix("myapp")
++       val file: Configurator = name => if name == "port" then "7070" else Unset
+
+@ 0 1 0 054c318487834e5402d24c96de9e7baa
++       (Configurator.properties ++ Configurator.environment ++ file).read("port")
+
+@ 0 1 0 0b1be00f05bff7ca07e05c8893ad494d
++         Declared once as a given, `given Configurator.Prefix = Configurator.Prefix("myapp")`:

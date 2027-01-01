@@ -1,0 +1,51 @@
+jiku 2 release
+
+@ 0 1 0 0e5cb0ce3a9e5f4d1473d79a002fb3a5
++     water.show                                  // "H₂O"
+
+@ 0 1 0 1faab479dc315f50055bdd6e3dc14f38
++     synthesis.show                              // "2H₂ + O₂ → 2H₂O"
+
+@ 0 3 0 198b9e79b8b3ad8b1018ecbdacb0f153
++         Fe.show        // "Fe"
++         O[2].show      // "O₂"
++         Fe.inspect     // "⚛Fe(26)"
+
+@ 0 1 0 07e382595117bb4910c2106daa7e8255
++         reactants.show       // "2H₂ + O₂"
+
+@ 0 1 0 0a493f9b96054150086122d8a0ac74dd
++         reactants.inspect    // "2H₂ + 1O₂"
+
+@ 0 1 0 0feaff12a952ea2d1d4e380a15a55960
++               (H[2]*2 + O[2] --> (H[2]*O)*2).show   // "2H₂ + O₂ → 2H₂O"
+
+@ 0 1 0 0afe359ff97567560a618265bb732998
++               (H[2]*2 + O[2] <=> (H[2]*O)*2).show   // "2H₂ + O₂ ⇄ 2H₂O"
+
+@ 0 1 0 169f763e838c5384154f8d0ae0f2ddcf
++               (H[2]*2 + O[2] <~> (H[2]*O)*2).show   // "2H₂ + O₂ ⇋ 2H₂O"
+
+@ 0 3 0 07751ccc63d7f1980573d2460be22446
++       (C[6]*H[12]*O[6]).show                          // "C₆H₁₂O₆"
++       (S*O[4]).ion(-2).show                           // "O₄S²⁻"
++       (-Cl.molecule).inState(PhysicalState.Aqueous).show  // "Cl⁻(aq)"
+
+@ 0 4 0 0ef60b0505bf42901b328913af5d39f5
++       (H[2]*O).show          // "H₂O": a bond
++       (H[2]*O ** 3).show     // "H₆O₃": every atom tripled, one molecule
++       (H[2]*O*2).show        // "2H₂O": a coefficient, a formula
++       (+(N*H[4])).show       // "H₄N⁺"
+
+@ 0 1 0 17618ec681b98a25189d4cf481196a35
++       (Na*Cl).inState(PhysicalState.Aqueous).show   // "ClNa(aq)"
+
+@ 0 2 0 1c17e276c27c25421e2b87006bc9030c
++       PeriodicTable("Cu")      // Cu
++       PeriodicTable("cu")      // Unset: symbols are case-sensitive
+
+@ 0 1 0 0aab1fdad10e5b5e027e4495f8151c07
++       PeriodicTable.element(119).name   // "Ununennium"
+
+@ 0 1 0 11edc164e627c96505b2fa22dccfd730
++       `PeriodicTable(26)` and `PeriodicTable("Fe")` are both iron; a number outside 1 to 118

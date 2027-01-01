@@ -11,9 +11,9 @@ frame
       val page = media"text/html"
 frame
   label With a parameter
-  highlight (charset..t"UTF-8")  a parameter, by name
+  highlight (charset.."UTF-8")  a parameter, by name
   code
-      val page = media"text/html"(charset = t"UTF-8")
+      val page = media"text/html"(charset = "UTF-8")
 ##
 ```
 
@@ -25,7 +25,7 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 Out.println(page.show)
 Out.println(page.basic)
 Out.println(page.group.inspect)
-Out.println(page.at(t"charset").inspect)
+Out.println(page.at("charset").inspect)
 ```
 
 [Structure](../../soundness/modules/media-types.md#structure) names the four parts.

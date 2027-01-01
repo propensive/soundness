@@ -57,7 +57,7 @@ on, so without a `Codepage` in scope the conversion does not compile:
 compile
 errors show
 ##
-t"café".in[Data]
+"café".in[Data]
 ```
 
 An encoding is brought into scope by import. The conversion then happens where text meets
@@ -68,7 +68,7 @@ import codepages.utf8Codepage
 import charsets.utf8Charset
 import textSanitizers.strictSanitizer
 
-val bytes = t"café".in[Data]
+val bytes = "café".in[Data]
 ```
 
 ```scala fuel
@@ -280,7 +280,7 @@ code points, and eight `Char`s, but two graphemes:
 ```scala fuel
 run
 ##
-Out.println(GraphemeBreak.boundaries(t"🇬🇧🇫🇷").to[List].inspect)
+Out.println(GraphemeBreak.boundaries("🇬🇧🇫🇷").to[List].inspect)
 ```
 
 Code which truncates or reverses text at these boundaries never splits a character in half.

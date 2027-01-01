@@ -15,7 +15,7 @@ frame
       case class Part(@key name: Text, play: Text)
       case class Playbill(part: List[Part])
 
-      val playbill = Playbill(List(Part(t"Viola", t"Twelfth Night")))
+      val playbill = Playbill(List(Part("Viola", "Twelfth Night")))
       val image: Ratel of Playbill = playbill.ratel
 frame
   label The same image, taken for another type
@@ -27,7 +27,7 @@ frame
       case class Playbill(part: List[Part])
       case class Cast(player: List[Part])
 
-      val playbill = Playbill(List(Part(t"Viola", t"Twelfth Night")))
+      val playbill = Playbill(List(Part("Viola", "Twelfth Night")))
       val image: Ratel of Cast = playbill.ratel
 ##
 ```

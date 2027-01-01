@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 7 1 0 174197fea0733a1f0f3543fa6a1b89e3
++       val entry = Zip.Entry(% / "hamlet.json", """{"title": "Hamlet", "acts": 5}""")
+
+@ 7 1 0 10c9c41366d4b19905c896443fa9c81d
++       val entry = Zip.Entry(% / "hamlet.json", """{"title": "Hamlet", "acts": 5}""")

@@ -18,7 +18,7 @@ alternative A replacement
 
       def player(json: Json): Player =
         recover:
-          case error: Json.Error => Player(t"Feste", 30)
+          case error: Json.Error => Player("Feste", 30)
         . protect(json.as[Player])
 alternative The caller's decision
   highlight raises..Error  a failure goes to the caller

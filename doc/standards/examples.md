@@ -3,7 +3,7 @@
 Soundness draws its examples from Shakespeare. Every tutorial, API overlay, test, benchmark and
 source comment that needs a name, a place, a record or an arbitrary string takes it from the
 plays, preferring the well-known ones. The examples then read as one body of work: a reader who
-has met `Person(t"Hamlet", 30)` in one tutorial meets the same cast in the next.
+has met `Person("Hamlet", 30)` in one tutorial meets the same cast in the next.
 
 `etc/check-example-data.py`, run by `make build`, holds the line: no file may gain an example
 from the retired vocabulary beyond what `etc/example-data-baseline.tsv` records.

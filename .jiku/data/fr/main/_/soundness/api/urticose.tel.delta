@@ -1,0 +1,7 @@
+jiku 2 language
+
+!             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
+!             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
+@ 0 2 0 0da449e5947141521c8ccd00eefdecb7
++             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
++             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))

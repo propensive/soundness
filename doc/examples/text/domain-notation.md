@@ -10,13 +10,13 @@ frame
   label A range of numbers
   errors show
   code
-      val line = t"Now is the winter of our discontent"
+      val line = "Now is the winter of our discontent"
       val word = line.segment(0 thru 2)
 frame
   label A range of ordinals
   highlight Prim..Ter  the first to the third, inclusive
   code
-      val line = t"Now is the winter of our discontent"
+      val line = "Now is the winter of our discontent"
       val word = line.segment(Prim thru Ter)
 ##
 ```

@@ -24,10 +24,10 @@ detail
     import strategies.throwUnsafely
     import errorDiagnostics.stackTracesDiagnostics
 
-    t"123".as[Int]                    // 123
-    safely(t"hello".as[Int]).or(0)    // 0
+    "123".as[Int]                    // 123
+    safely("hello".as[Int]).or(0)    // 0
 
-    t"12:13:14" match
+    "12:13:14" match
       case r"${As[Int](h)}(\d+):${As[Int](m)}(\d+):${As[Int](s)}(\d+)" => List(h, m, s)
       case _                                                            => List()
     ```
@@ -67,8 +67,8 @@ entry .as   decodes a value as `T` with the `T is Decodable in` its form, or con
     import soundness.*
     import strategies.throwUnsafely
 
-    t"123".as[Int]                          // 123
-    capture[Number.Error](t"300".as[Byte])  // Number.Error(..., Reason.OutOfRange)
+    "123".as[Int]                          // 123
+    capture[Number.Error]("300".as[Byte])  // Number.Error(..., Reason.OutOfRange)
     ```
 
     The second overload, `value.as[T](irrefutable)`, takes an `Irrefutable` explicitly, as an
@@ -84,7 +84,7 @@ entry .As   the extractor `As[T]`, which matches a scrutinee that yields a `T` a
       ```scala
       import soundness.*
 
-      List(t"12", t"13", t"14") match
+      List("12", "13", "14") match
         case As[Int](first) :: As[Int](second) :: As[Int](third) :: Nil => (first, second, third)
         case _                                                          => (0, 0, 0)
 
@@ -131,12 +131,12 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
 
       object Heading:
         given (Heading is Decodable in Text) =
-          case t"north" => N
-          case t"south" => S
-          case t"east"  => E
-          case t"west"  => W
+          case "north" => N
+          case "south" => S
+          case "east"  => E
+          case "west"  => W
 
-      t"north".as[Heading]   // Heading.N
+      "north".as[Heading]   // Heading.N
       ```
 
       The companion holds the decoders out of `Text` for the primitive types and for any
@@ -194,8 +194,8 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
             import soundness.*
             import strategies.throwUnsafely
 
-            t" FALSE ".as[Boolean]           // false
-            safely(t"yes".as[Boolean])       // Unset: a Truth.Error was raised
+            " FALSE ".as[Boolean]           // false
+            safely("yes".as[Boolean])       // Unset: a Truth.Error was raised
       frame
         label Adding yes and no
         code
@@ -203,8 +203,8 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
             import strategies.throwUnsafely
             import truths.yesNoTruth
 
-            t"yes".as[Boolean]               // true
-            t"true".as[Boolean]              // true, still
+            "yes".as[Boolean]               // true
+            "true".as[Boolean]              // true, still
       frame
         label Adding on/off and 1/0 as well
         code
@@ -212,7 +212,7 @@ entry .Decodable   a typeclass reading `Self` out of a `Form`, raising a typed e
             import strategies.throwUnsafely
             import truths.{yesNoTruth, onOffTruth, oneZeroTruth}
 
-            List(t"on", t"OFF", t"1", t"no").map(_.as[Boolean])   // List(true, false, true, false)
+            List("on", "OFF", "1", "no").map(_.as[Boolean])   // List(true, false, true, false)
       ##
       ```
   entry .enumeration   decodes an `enum` case from its name, raising `Enumerable.Error` if it names none
@@ -305,7 +305,7 @@ entry .Extractable   a typeclass converting `Self` toward a `Result`, yielding `
         case As[Int](number) if number >= 0 && number <= 100 => Percent(number)
         case _                                               => Unset
 
-      t"42" match
+      "42" match
         case As[Percent](percent) => percent
         case _                    => Percent(0)
       ```
@@ -348,7 +348,7 @@ entry .Extractable   a typeclass converting `Self` toward a `Result`, yielding `
   entry .doubleFloat   converts a `Double` to a `Float`, declining a value which a `Float` cannot hold exactly
   entry .valueOf   extracts an `enum` case from text naming it exactly, through the enum's `valueOf`
       Needs only the enum's `Mirror`, which the compiler provides: `As[Direction]` matches
-      `t"North"` with no instance written. The name must match the case's name exactly; a
+      `"North"` with no instance written. The name must match the case's name exactly; a
       parameterized case, which has no `valueOf`, never matches.
   entry .fromOrdinal   extracts an `enum` case from an `Int`, by its ordinal
       Declines an ordinal outside the enum's range.
@@ -359,8 +359,7 @@ entry .Irrefutable   a typeclass converting `Self` to a `Result` in a way that c
   detail
       `Byte is Irrefutable to Int` is a single function `Byte => Int`, `#unapply`; being an
       `unapply` with no `Option`, an instance is an irrefutable pattern. The companion holds
-      the conversions between `String` and `Text`, the identity, and every widening between the
-      numeric types. It is a `Typeclass.Pure`: an instance captures nothing.
+      the identity and every widening between the numeric types. It is a `Typeclass.Pure`: an instance captures nothing.
 
       `value.as[T](irrefutable)` applies one explicitly.
 
@@ -371,9 +370,7 @@ entry .Irrefutable   a typeclass converting `Self` to a `Result` in a way that c
       ```
   refer distillate.Extractable
   refer distillate.as
-  entry .stringText   converts a `String` to `Text`
-  entry .irrefutable   a `String` converts with the `Irrefutable` of `Text`, after conversion to `Text`
-  entry .textString   converts `Text` to a `String`
+  entry .textString   converts any subtype of `Text`, such as a literal's, to `Text`
   entry .ident   converts any value to itself
   entry .byteShort   widens a `Byte` to a `Short`
   entry .byteInt   widens a `Byte` to an `Int`
@@ -408,9 +405,9 @@ entry .Enumerable   the derived description of an `enum`: its name, its cases, a
       val enumerable = summon[Direction is Enumerable]
 
       enumerable.values                  // every case, in order
-      enumerable.value(t"North")         // Direction.North
+      enumerable.value("North")         // Direction.North
       enumerable.value(Prim)             // Direction.North, by ordinal
-      enumerable.name(Direction.South)   // t"South"
+      enumerable.name(Direction.South)   // "South"
       enumerable.index(Direction.East)   // 2
       ```
 
@@ -432,7 +429,7 @@ entry .Enumerable   the derived description of an `enum`: its name, its cases, a
       to a case, that case's name.
   entry #values   every case of the enumeration, in declaration order
   entry #value   the case with a given name, or at a given `Ordinal`, if there is one
-      `value(t"North")` looks a case up by its exact name, and `value(Prim)` by its position;
+      `value("North")` looks a case up by its exact name, and `value(Prim)` by its position;
       each yields `Unset` where nothing corresponds.
   entry #index   a case's zero-based ordinal, as an `Int`
 
@@ -448,7 +445,7 @@ entry .Identifiable   a two-way mapping between a naming convention and the name
 
       case class Column()
 
-      val snakeCase = Identifiable[Column](_.uncamel.snake, _.cut(t"_").camel)
+      val snakeCase = Identifiable[Column](_.uncamel.snake, _.cut("_").camel)
       ```
 
       It is a `Typeclass.Pure`, so an instance captures nothing and may be shared freely.
@@ -486,8 +483,8 @@ entry .Number   the home of `Number.Error`, raised when text cannot be decoded a
         import soundness.*
         import strategies.throwUnsafely
 
-        capture[Number.Error](t"300".as[Byte]).reason   // Number.Error.Reason.OutOfRange
-        capture[Number.Error](t"abc".as[Byte]).reason   // Number.Error.Reason.Unparseable
+        capture[Number.Error]("300".as[Byte]).reason   // Number.Error.Reason.OutOfRange
+        capture[Number.Error]("abc".as[Byte]).reason   // Number.Error.Reason.Unparseable
         ```
     entry .Reason   why the number could not be decoded: `Unparseable` or `OutOfRange`
       detail
@@ -515,8 +512,8 @@ entry .Character   the home of `Character.Error`, raised when text is not a sing
         import soundness.*
         import strategies.throwUnsafely
 
-        t"x".as[Char]                       // 'x'
-        capture[Character.Error](t"xy".as[Char]).text   // t"xy"
+        "x".as[Char]                       // 'x'
+        capture[Character.Error]("xy".as[Char]).text   // "xy"
         ```
     entry #text   the text, as it was given
 
@@ -531,10 +528,10 @@ entry .Numerals   parsers reading numbers out of text without exceptions, each w
       ```scala
       import soundness.*
 
-      Numerals.int(t"42")(Unset)        // 42
-      Numerals.int(t"ff", 16)(Unset)    // 255
-      Numerals.int(t"forty")(-1)        // -1
-      Numerals.double(t"1e3")(Unset)    // 1000.0
+      Numerals.int("42")(Unset)        // 42
+      Numerals.int("ff", 16)(Unset)    // 255
+      Numerals.int("forty")(-1)        // -1
+      Numerals.double("1e3")(Unset)    // 1000.0
       ```
   entry .int   reads an `Int` in a radix from 2 to 36, or yields the fallback
       An optional `+` or `-`, then one or more digits of the radix, which are the ASCII digits
@@ -566,9 +563,9 @@ entry .Truth   a spelling of truth and falsity, accepted by the `Boolean` decode
       import soundness.*
       import strategies.throwUnsafely
 
-      given Truth = Truth(t"ja", t"nein")
+      given Truth = Truth("ja", "nein")
 
-      t"Ja".as[Boolean]    // true
+      "Ja".as[Boolean]    // true
       ```
   refer distillate.truths
   refer distillate.Decodable.boolean
@@ -593,7 +590,7 @@ entry .truths   further spellings of a `Boolean`, each accepted beside `true`/`f
       import strategies.throwUnsafely
       import truths.{onOffTruth, oneZeroTruth}
 
-      List(t"on", t"OFF", t"1", t"0").map(_.as[Boolean])   // List(true, false, true, false)
+      List("on", "OFF", "1", "0").map(_.as[Boolean])   // List(true, false, true, false)
       ```
   refer distillate.Truth
   entry .yesNoTruth   accepts `yes` and `no` as a `Boolean`

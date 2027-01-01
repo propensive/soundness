@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 118069b5d3abbcc6100be564454eac3b
++ val troupe = Troupe(List(Person("Quince", 40), Person("Bottom", 35)), 2)
+
+@ 0 1 0 17527d5dcb417e3907b1d951064acd76
++ "Bottom".pojo.as[Person]
+
+@ 0 1 0 0b8cefd656af32b1109793b34ec9399e
++ So `Person("Bottom", 35).pojo` is an array of the string `"Bottom"` and the boxed integer
+
+@ 0 1 0 1a2c4e68f787125f0feddaa6afb709d6
++ val person = Person("Bottom", 35).pojo

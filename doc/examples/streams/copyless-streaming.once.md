@@ -18,7 +18,7 @@ frame
       import codepages.utf8Codepage
 
       def prologue(): Data =
-        val stream = t"Two households, both alike in dignity".in[Data].stream
+        val stream = "Two households, both alike in dignity".in[Data].stream
         val length = stream.memoize.length
         stream.memoize
 frame
@@ -28,7 +28,7 @@ frame
       import codepages.utf8Codepage
 
       def prologue(): Data =
-        val stream = t"Two households, both alike in dignity".in[Data].stream
+        val stream = "Two households, both alike in dignity".in[Data].stream
         val data = stream.memoize
         val length = data.length
         data

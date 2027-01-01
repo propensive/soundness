@@ -24,8 +24,8 @@ frame
       val letters = Letters(1, 2, 3)
       val fields = summon[Letters is Dereferenceable to Int]
 
-      val updated: Optional[Letters] = fields.update(letters, t"beta", 20)
-      val missing: Optional[Letters] = fields.update(letters, t"epsilon", 5)
+      val updated: Optional[Letters] = fields.update(letters, "beta", 20)
+      val missing: Optional[Letters] = fields.update(letters, "epsilon", 5)
 ##
 ```
 

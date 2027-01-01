@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 10faa57fb663289d073643178fdb3d3b
++ val person = Person("Romeo", "romeo@example.com")
+
+@ 0 1 0 12204f5a9827538701ec6c59977febd7
++ Out.println(identity.lens.update(person, "juliet@example.com").inspect)
+
+@ 0 1 0 0136154c7ce32de81f00b5e87d14a633
++ case class Record(@name[Json]("first_name") firstName: Text, @name("yob") year: Int)
+
+@ 0 1 0 17256a412a367aa607a870afa119b96f
++ Out.println(fields.select(letters, "beta").inspect)
+
+@ 0 3 0 1721a184c0d279f319038da8028df785
++ Out.println(fields.update(letters, "beta", 20).inspect)
++ Out.println(fields.modify(letters, "gamma")(_*10).inspect)
++ Out.println(fields.update(letters, "epsilon", 5).inspect)
+
+@ 0 2 0 035b2b17fac206fc1f1233da6cd69bb3
++ Out.println(Universal.toString(anything.select(Speech(person, 7L), "line")))
++ Out.println(anything.lens("line").absent.inspect)

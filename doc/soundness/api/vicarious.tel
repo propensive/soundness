@@ -25,10 +25,10 @@ detail
     case class Person(name: Text, age: Int)
     case class Duel(challenger: Person, opponent: Person)
 
-    val duel = Duel(Person(t"Laertes", 25), Person(t"Hamlet", 30))
+    val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
     val labels: Catalog[Duel, Text] = catalog(duel)([field] => (field: field) => field.toString.tt)
 
-    labels(proxy ?=> proxy.opponent.name)    // t"Hamlet"
+    labels(proxy ?=> proxy.opponent.name)    // "Hamlet"
     labels(proxy ?=> proxy.opponent.title)   // does not compile
     ```
 
@@ -61,7 +61,7 @@ entry .catalog   builds a `Catalog` by applying one polymorphic function to a va
     case class Person(name: Text, age: Int)
     case class Duel(challenger: Person, opponent: Person)
 
-    val duel = Duel(Person(t"Laertes", 25), Person(t"Hamlet", 30))
+    val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
     val labels: Catalog[Duel, Text] = catalog(duel)([field] => (field: field) => field.toString.tt)
     labels.size   // 7: the whole Duel, challenger, challenger.name, challenger.age,
                   //    opponent, opponent.name, opponent.age
@@ -85,10 +85,10 @@ entry .Catalog   one value for every field path of a key type, read by a path ch
             case class Person(name: Text, age: Int)
             case class Duel(challenger: Person, opponent: Person)
 
-            val duel = Duel(Person(t"Laertes", 25), Person(t"Hamlet", 30))
+            val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
             val labels = catalog(duel)([field] => (field: field) => field.toString.tt)
 
-            labels(proxy ?=> proxy.opponent.name)   // t"Hamlet"
+            labels(proxy ?=> proxy.opponent.name)   // "Hamlet"
       frame
         label Mapped to a catalog of widths, addressed by the same paths
         code
@@ -97,7 +97,7 @@ entry .Catalog   one value for every field path of a key type, read by a path ch
             case class Person(name: Text, age: Int)
             case class Duel(challenger: Person, opponent: Person)
 
-            val duel = Duel(Person(t"Laertes", 25), Person(t"Hamlet", 30))
+            val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
             val labels = catalog(duel)([field] => (field: field) => field.toString.tt)
             val widths: Catalog[Duel, Int] = labels.map(_.length)
 
@@ -110,12 +110,12 @@ entry .Catalog   one value for every field path of a key type, read by a path ch
             case class Person(name: Text, age: Int)
             case class Duel(challenger: Person, opponent: Person)
 
-            val duel = Duel(Person(t"Laertes", 25), Person(t"Hamlet", 30))
+            val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
             val labels = catalog(duel)([field] => (field: field) => field.toString.tt)
             val widths: Catalog[Duel, Int] = labels.map(_.length)
             val cells = labels.braid(widths)((label, width) => t"$label ($width)")
 
-            cells(proxy ?=> proxy.opponent.name)   // t"Hamlet (6)"
+            cells(proxy ?=> proxy.opponent.name)   // "Hamlet (6)"
       ##
       ```
 
@@ -136,10 +136,10 @@ entry .Catalog   one value for every field path of a key type, read by a path ch
       case class Person(name: Text, age: Int)
       case class Duel(challenger: Person, opponent: Person)
 
-      val duel = Duel(Person(t"Laertes", 25), Person(t"Hamlet", 30))
+      val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
       val labels = catalog(duel)([field] => (field: field) => field.toString.tt)
 
-      val redacted = labels.brush(proxy ?=> { case proxy.opponent.name() => t"(withheld)" })
+      val redacted = labels.brush(proxy ?=> { case proxy.opponent.name() => "(withheld)" })
       ```
   entry #values   the entries, one per path, the whole value first and then each field depth-first
   entry #size   the number of entries: one for the whole value and one for each field at any depth
@@ -165,7 +165,7 @@ entry .Catalog   one value for every field path of a key type, read by a path ch
       case class Person(name: Text, age: Int)
       case class Duel(challenger: Person, opponent: Person)
 
-      val duel = Duel(Person(t"Laertes", 25), Person(t"Hamlet", 30))
+      val duel = Duel(Person("Laertes", 25), Person("Hamlet", 30))
       val labels = catalog(duel)([field] => (field: field) => field.toString.tt)
 
       labels.tie((catalog, proxy) ?=> t"${proxy.challenger.name()} and ${proxy.opponent.name()}")
@@ -222,7 +222,7 @@ entry .Specific   typeclass instances for named field paths of a type, for a der
         specifically:
           case root.opponent.name() => shout
 
-      Duel(Person(t"Laertes", 25), Person(t"Hamlet", 30)).in[Json].show
+      Duel(Person("Laertes", 25), Person("Hamlet", 30)).in[Json].show
       // t"""{"challenger":{"name":"Laertes","age":25},"opponent":{"name":"HAMLET","age":30}}"""
       ```
 

@@ -374,9 +374,9 @@ entry .Audible   a file format which audio can be read in and written in: its na
       import soundness.*
       import strategies.throwUnsafely
 
-      summon[Wave is Audible].name        // t"WAVE"
+      summon[Wave is Audible].name        // "WAVE"
       summon[Aiff is Audible].mediaType   // media"audio/x-aiff"
-      Wave().name                         // t"WAVE"
+      Wave().name                         // "WAVE"
       ```
   refer cacophony.Audio
   refer cacophony.Wave

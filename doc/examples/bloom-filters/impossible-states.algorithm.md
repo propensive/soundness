@@ -15,8 +15,8 @@ frame
 
       def known(seen: BloomFilter[Text, Murmur3], name: Text): Boolean = seen.hits(name)
 
-      val cast = BloomFilter[Text](100, 0.01)[Blake3] + t"Puck"
-      val found = known(cast, t"Puck")
+      val cast = BloomFilter[Text](100, 0.01)[Blake3] + "Puck"
+      val found = known(cast, "Puck")
 frame
   label The algorithm which the type names
   highlight [Murmur3]  the same algorithm as the parameter
@@ -27,8 +27,8 @@ frame
 
       def known(seen: BloomFilter[Text, Murmur3], name: Text): Boolean = seen.hits(name)
 
-      val cast = BloomFilter[Text](100, 0.01)[Murmur3] + t"Puck"
-      val found = known(cast, t"Puck")
+      val cast = BloomFilter[Text](100, 0.01)[Murmur3] + "Puck"
+      val found = known(cast, "Puck")
 ##
 ```
 

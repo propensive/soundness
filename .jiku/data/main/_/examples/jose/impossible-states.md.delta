@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 7 1 0 0cc9ee077965de9419675b2a64a6bc7a
++       val compact: Text = Jws("Brevity is the soul of wit", key).in[Text]
+
+@ 7 1 0 1e048acd0187163e1f1074266a7dc6d6
++       val compact: Text = Jws("Brevity is the soul of wit", key).in[Text]

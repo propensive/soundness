@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 6 1 0 0a82669b7fb6378b01bf3faeaf67cd26
++       val query = "name=Mechanicals&players=6".as[Query]
+
+@ 6 1 0 0f0c58432b0bfaa70ce9b4eb89443da4
++       val query = "name=Mechanicals&players=6".as[Query]

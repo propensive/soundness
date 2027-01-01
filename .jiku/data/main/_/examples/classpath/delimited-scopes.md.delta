@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 1ab470aff3d446330a805e735152e941
++       val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
+
+@ 2 1 0 166b7dfccf4a1e830cfadc796ee84665
++       val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
+
+@ 2 1 0 05b9f42ee4e48b700a211b3f409bc6f5
++       val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))

@@ -32,7 +32,7 @@ frame
       given cueStreamable: (Cue is Streamable by Text over Credit) =
         cue => Stream(t"${cue.speaker}, line ${cue.line}")
 
-      val prompt = Cue(t"Feste", 42).read[Text]
+      val prompt = Cue("Feste", 42).read[Text]
 ##
 ```
 

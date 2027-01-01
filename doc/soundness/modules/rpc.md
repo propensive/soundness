@@ -72,7 +72,7 @@ run
 ##
 import formatting.compactJsonFormatting
 
-val request = t"""{"jsonrpc": "2.0", "id": 1, "method": "call", "params": {"request": {"message": "hello"}}}""".read[Json]
+val request = """{"jsonrpc": "2.0", "id": 1, "method": "call", "params": {"request": {"message": "hello"}}}""".read[Json]
 Out.println(dispatch(request).let(_.show).inspect)
 ```
 
@@ -83,7 +83,7 @@ request to the URL:
 typecheck
 ##
 val echo = remote[Echo](url"https://api.example.com/rpc")
-val pong: Pong = echo.call(Ping(t"hello"))
+val pong: Pong = echo.call(Ping("hello"))
 ```
 
 ### gRPC
@@ -102,11 +102,11 @@ import socketBackends.javaBaseSockets
 import probates.awaitProbate
 
 supervise:
-  val endpoint = Endpoint(t"localhost", Port[Tcp](50051))
-  val channel = Grpc.Channel(Http2.Endpoint(endpoint, t"localhost"))
-  val echo = Grpc.remote[Echo](channel, t"echo.Echo")
+  val endpoint = Endpoint("localhost", Port[Tcp](50051))
+  val channel = Grpc.Channel(Http2.Endpoint(endpoint, "localhost"))
+  val echo = Grpc.remote[Echo](channel, "echo.Echo")
 
-  val pong: Pong = echo.call(Ping(t"ping"))
+  val pong: Pong = echo.call(Ping("ping"))
 ```
 
 A response which is not OK raises a `Grpc.Error`, which carries the canonical status code, such
@@ -123,8 +123,8 @@ calls for. A client which last saw the event with id `0` receives the next:
 run
 ##
 val source = Sse.Source(capacity = 128)
-source.put(t"first update")
-source.put(t"second update")
+source.put("first update")
+source.put("second update")
 
 Out.println(source.stream(start = 0).head.let(_.data).inspect)
 ```
@@ -148,8 +148,8 @@ row  `Grpc.Framing`  `Data`  a flag byte and a four-byte length, then that many 
 
 ```scala
 val prefixed = Chain(Data(0, 0, 0, 2, 104, 105))
-val headed = Chain(t"Content-Length: 2\r\n\r\nhi".in[Data])
-val lines = Chain(t"one\r\ntwo\r\n")
+val headed = Chain("Content-Length: 2\r\n\r\nhi".in[Data])
+val lines = Chain("one\r\ntwo\r\n")
 ```
 
 ```scala fuel
@@ -179,7 +179,7 @@ val (near, far) = Duplex.pair()
 val client: Framed from Reply to Request = near.framed[Reply, Request]
 val server: Framed from Request to Reply = far.framed[Request, Reply]
 
-client.send(Request(1, t"hello"))
+client.send(Request(1, "hello"))
 
 server.messages.next() match
   case request: Request   => server.send(Reply(request.id, request.text.length))
@@ -198,7 +198,7 @@ framer keeps its own position, and assumes nothing about the boundaries of chunk
 ```scala fuel
 run
 ##
-Chain(t"one\ntwo\nth", t"ree").iterator.frames[Linefeed].each(Out.println(_))
+Chain("one\ntwo\nth", "ree").iterator.frames[Linefeed].each(Out.println(_))
 ```
 
 A truncated or malformed frame raises a `Framing.Error` which names what was wrong, so a
@@ -217,7 +217,7 @@ run
 ##
 import alphabets.hexLowerCase
 
-Out.println(Grpc.Framing.encode(t"hello".in[Data]).serialize[Hex])
+Out.println(Grpc.Framing.encode("hello".in[Data]).serialize[Hex])
 ```
 
 HPACK's header compression is verified against every example in the appendices of

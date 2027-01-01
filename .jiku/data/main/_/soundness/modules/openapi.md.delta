@@ -1,0 +1,36 @@
+jiku 2 release
+
+@ 0 2 0 0c09fd25990f683919ab348cd9370b10
++ val created: Pet = api.pets.post(NewPet("Crab")).call[Pet]()
++ val deleted: Unit = api.sessions("abc").delete.call()
+
+@ 0 1 0 1e980b6a0a3dbd71080a01901e24976e
++ val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
+
+@ 0 1 0 11f132c0a80de09f006d96282b02317a
++ given apiKey: ("api_key" is Credential to Text) = Credential("…")
+
+@ 0 1 0 1fd06584c21e6e4a0fe252f58555f157
++   Credential(issuer.clientCredentials("read:pets", "write:pets"))
+
+@ 0 1 0 0f489ec4d893cce600d1aeb79d94a360
++ petstore.pet(42L).delete(api_key = "…")
+
+@ 0 2 0 17df55ebd4e83d1207ef4b871569981e
++   case Attempt.Failure(Api.NotFound(()))           => "no such pet"
++   case Attempt.Failure(Api.BadRequest(()))         => "bad id"
+
+@ 0 1 0 03d0ea359f9335161989e23711282840
++ given basic: ("basicAuth" is Credential to Auth) = Credential(Auth.Basic("user", "pass"))
+
+@ 0 1 0 00179837798ebc3a03ee03e89fbb381b
++ stripe.v1.customers("cus_1").get.attempt[Json]() match
+
+@ 0 1 0 00d857b4e6d1aedf0b9ee7722370611c
++   Credential(Auth.Basic("curator", "…"))
+
+@ 0 1 0 027f52309808a22702f31bbe9ffe4992
++ val ticket: Raster in Png = museum.tickets("a1").qr.get.call()
+
+@ 0 1 0 10b60cd9b6e7d67f15bf7ef071d92ff8
++ val sold = petstore.pet.findByStatus.get(status = "sold").record().map(_.name)

@@ -1,0 +1,7 @@
+jiku 2 language
+
+! topology.add(t"app", t"lib")
+! topology.add(t"lib", t"core")
+@ 0 2 0 090f98817e67fc9d1bdaaccdd5e6b590
++ topology.add(t"app", t"lib")
++ topology.add(t"lib", t"core")

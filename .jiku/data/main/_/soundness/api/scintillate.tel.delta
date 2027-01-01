@@ -1,0 +1,78 @@
+jiku 2 release
+
+@ 0 3 0 03807b6d214b7c67057990a7ac3fb93d
++           case "/"       => Http.Response(Http.Ok)("<h1>Welcome</h1>")
++           case "/status" => Http.Response(Http.Ok)("OK")
++           case _          => Http.Response(NotFound("No such page"))
+
+@ 0 1 0 0d2a006d03e59bf301db589d4128461f
++           Http.Response(Http.Ok)("served inline on a selector lane")
+
+@ 0 1 0 0c493cd8705d195b00b1b054ffdd0fc7
++       val in = java.io.ByteArrayInputStream("GET / HTTP/1.1\r\nHost: x\r\n\r\n".s.getBytes("US-ASCII").nn)
+
+@ 0 2 0 016715020641fe490a53712e3d15b70f
++       SocketServer(0).serveConnection(Http.Response(Http.Ok)("in-process"))(in, out)
++       String(out.toByteArray.nn, "US-ASCII").tt.contains("in-process")
+
+@ 0 1 0 153fa445a598f2720f3c74739dbe50dd
++           Http.Response(Http.Ok)("served by the JDK")
+
+@ 0 1 0 16dd5864c7aeb8000118c1d74d19a83c
++         SocketServer(8080).handle(Http.Response(Http.Ok)("Hello, world!"))
+
+@ 0 1 0 005fb60f960bf3890ef7f10ca50959df
++       val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)("from the reactor"))
+
+@ 0 1 0 0308157f658685fc1907402deaab0936
++               Http.Response(Http.Ok)("Hello, world!")
+
+@ 0 3 0 19675729f7bf385b0df6eae736863d8e
++                 case "/"       => Http.Response(Http.Ok)("Hello, world!")
++                 case "/status" => Http.Response(Http.Ok)("OK")
++                 case _          => Http.Response(NotFound("No such page"))
+
+@ 0 4 0 199b662af5c594de02456010a848ad01
++                 case (Http.Get, "/")        => Http.Response(Http.Ok)("Hello, world!")
++                 case (Http.Get, "/status")  => Http.Response(Http.Ok)("OK")
++                 case (Http.Post, "/echo")   => Http.Response(Http.Ok)(request.body().memoize.utf8)
++                 case _                       => Http.Response(NotFound("No such page"))
+
+@ 0 2 0 04f23f1c9f82402419b8eb22beabd12f
++                 case (Http.Get, "/") =>
++                   cookie("name").lay(Http.Response(Redirect("/welcome"))): name =>
+
+@ 0 4 0 1adcbe2845f387c20b492e38bbb5b26a
++                 case (Http.Get, "/welcome") => Http.Response(Http.Ok)("Welcome, stranger")
++                 case (Http.Get, "/status")  => Http.Response(Http.Ok)("OK")
++                 case (Http.Post, "/echo")   => Http.Response(Http.Ok)(request.body().memoize.utf8)
++                 case _                       => Http.Response(NotFound("No such page"))
+
+@ 0 1 0 172ab654f9ff3bff1c6a727964dc55d9
++     def greeting(using Http.Request): Text = cookie("name").lay("Hello, stranger")("Hello, "+_)
+
+@ 0 2 0 0d3a44153755610a0b5bd9faa62b3c1a
++       basicAuth((user, password) => user == "admin" && password == "hunter2", "Admin"):
++         Http.Response(Http.Ok)("the secret")
+
+@ 0 1 0 059099e796bb0b7805ce5a3bc045fe77
++       Http.Response(Http.Ok)("received the upload")
+
+@ 0 2 0 081041f6ef9993d203412d8b2c9edd2a
++       Http.Response(Redirect("/elsewhere")).status == Http.Found
++       Http.Response(Redirect("/moved", permanent = true)).status == Http.MovedPermanently
+
+@ 0 1 0 160e8b68a8a7688a19e1a63607d6127a
++       Http.Response(NotFound("No such page")).status == Http.NotFound
+
+@ 0 1 0 0d91cc016f88aa5f01762b4ad3140307
++       Http.Response(Unfulfilled("The database is unavailable")).status == Http.InternalServerError
+
+@ 0 1 0 19daf22a75c9782f04523219ed6ca07f
++         tcp"8080".serve[Http](Http.Response(Http.Ok)("served through Protocolic"))
+
+@ 0 1 0 17ef4a4f6693d4111aaade83e07cfd42
++       class Hello extends JavaServlet(connection => Http.Response(Http.Ok)("Hello from a servlet"))
+
+@ 0 1 0 13229bd9ce4c6765075682cdb905af3d
++     def hello(connection: Http.Connection): Http.Response = Http.Response(Http.Ok)("Hello")

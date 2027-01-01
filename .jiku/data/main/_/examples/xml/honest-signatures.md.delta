@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 1d7e4e0f0458acfb1b1df929b7f434fc
++       val line: Xml = "<line>Exit, pursued by a bear</line>".read[Xml]
+
+@ 2 1 0 003fc79da9f2ebea19f88c4725a7d14f
++       val line: Xml = "<line>Exit, pursued by a bear</line>".read[Xml]

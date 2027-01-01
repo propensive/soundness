@@ -15,21 +15,21 @@ frame
       case class Scene(name: Text, parts: List[Scene] = Nil)
 
       val play = Scene
-        ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+        ( "Macbeth",
+          List(Scene("Act I", List(Scene("A heath"))), Scene("Act II")) )
       val lines = TreeDiagram.by[Scene](_.parts)(play).render(_.name)
 frame
   label A style made here
   highlight TreeDiagram.TextualStyle[Text]  a space, a last branch, a branch, an extender
   code
       given style: TreeDiagram.TextualStyle[Text] =
-        TreeDiagram.TextualStyle[Text](t"   ", t" `-", t" |-", t" | ")
+        TreeDiagram.TextualStyle[Text]("   ", " `-", " |-", " | ")
 
       case class Scene(name: Text, parts: List[Scene] = Nil)
 
       val play = Scene
-        ( t"Macbeth",
-          List(Scene(t"Act I", List(Scene(t"A heath"))), Scene(t"Act II")) )
+        ( "Macbeth",
+          List(Scene("Act I", List(Scene("A heath"))), Scene("Act II")) )
       val lines = TreeDiagram.by[Scene](_.parts)(play).render(_.name)
 ##
 ```

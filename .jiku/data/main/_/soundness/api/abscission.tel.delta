@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1868d81936ed3e540c9c483296e512f5
++       Shrink(keep = List("com.example.plugins.**"))
+
+@ 0 1 0 15a3af31ebf4db211a505d510f76a415
++         Shrink(pin = List("com.example.legacy.*"), services = false)
+
+@ 0 1 0 15e378bcb5237764092707624afeb598
++       Here `steps` is `List("shrunk", "shrunk-jar")`. A `Shrink.Error` is raised to the

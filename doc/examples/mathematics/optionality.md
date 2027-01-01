@@ -18,7 +18,7 @@ frame
   code
       val matrix = Matrix[2, 2]((1.0, 2.0), (2.0, 4.0))
       val inverse: Optional[Matrix[Double, 2, 2]] = matrix.inverse
-      val report = inverse.let(_.inspect).or(t"singular")
+      val report = inverse.let(_.inspect).or("singular")
 ##
 ```
 

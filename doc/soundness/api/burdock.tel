@@ -32,7 +32,7 @@ detail
 
     @main
     def myApp(): Unit = externalize:
-      Out.println(t"hello, world")
+      Out.println("hello, world")
     ```
 
     ```sh
@@ -77,7 +77,7 @@ entry .externalize   wraps an application's entry point so that Burdock can exte
 
     @main
     def myApp(): Unit = externalize:
-      Out.println(t"hello, world")
+      Out.println("hello, world")
     ```
 
     Nothing else about the application changes: it is built, tested and run as an ordinary
@@ -126,7 +126,7 @@ entry .parseArguments   parses `--github` hints into GitHub repositories
     import soundness.*
     import strategies.throwUnsafely
 
-    burdock.parseArguments(List(t"--github", t"propensive/soundness,propensive/fuel"))
+    burdock.parseArguments(List("--github", "propensive/soundness,propensive/fuel"))
     ```
 
 entry .Repackager   rewrites a JAR: published dependencies become references, others are inlined from the cache
@@ -146,10 +146,10 @@ entry .Repackager   rewrites a JAR: published dependencies become references, ot
       import strategies.throwUnsafely
 
       val published = url"https://repo1.maven.org/maven2/g/a/1/a-1.jar"
-      val resolve: Repackager.Resolver = hash => if hash == t"aaa" then published else Unset
+      val resolve: Repackager.Resolver = hash => if hash == "aaa" then published else Unset
       val cached: Repackager.CacheReader = _ => (List[Zip.Entry](): List[Zip.Entry])
 
-      val (requirements, inlined) = Repackager.partition(List(t"aaa", t"bbb"), resolve, cached)
+      val (requirements, inlined) = Repackager.partition(List("aaa", "bbb"), resolve, cached)
       ```
 
       Entries are copied verbatim, still compressed, so a Stored entry stays Stored and a
@@ -254,7 +254,7 @@ entry .DepsDev   resolves a dependency's SHA-256 to its Maven Central URL throug
       import soundness.*
       import logging.silentLogging
 
-      DepsDev.mavenUrl(t"a"*64)
+      DepsDev.mavenUrl("a"*64)
       ```
   entry .Unresolved   a hash which is not a known Maven artifact
       _not a known Maven artifact_. Raised and caught within `.mavenUrl`, which answers `Unset`.
@@ -280,16 +280,16 @@ entry .GitHub   resolves dependency hashes against the release assets of hinted 
       ```scala
       import soundness.*
 
-      val release = GitHub.Release(List(GitHub.Asset(t"lib-1.jar",
-        t"https://github.com/o/r/releases/download/v1/lib-1.jar", t"sha256:${t"a"*64}")))
+      val release = GitHub.Release(List(GitHub.Asset("lib-1.jar",
+        "https://github.com/o/r/releases/download/v1/lib-1.jar", t"sha256:${"a"*64}")))
 
       GitHub.indexReleases(List(release))
       ```
   refer burdock.Repackager
   entry .Repository   a GitHub repository, as an owner and a name
     entry .parse   reads `owner/repo`, raising `Repackager.UserError` for anything else
-        Exactly one slash, with both parts non-empty: `t"owner"`, `t"owner/"`, `t"/repo"` and
-        `t"a/b/c"` are all rejected, with _`text` is not a GitHub repository of the form
+        Exactly one slash, with both parts non-empty: `"owner"`, `"owner/"`, `"/repo"` and
+        `"a/b/c"` are all rejected, with _`text` is not a GitHub repository of the form
         owner/repo_.
     entry .showable   shows a repository as `owner/repo`
     entry #owner   the user or organization which owns the repository

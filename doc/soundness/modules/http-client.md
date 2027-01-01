@@ -129,7 +129,7 @@ A value of the wrong type for its header does not compile:
 compile
 errors show
 ##
-url"https://example.com/".fetch(accept = t"application/json")
+url"https://example.com/".fetch(accept = "application/json")
 ```
 
 Nor does a header whose name is misspelled, since no header of that name takes any value:
@@ -149,7 +149,7 @@ headers, and its second takes the body:
 ```scala fuel
 typecheck
 ##
-url"https://example.com/submit".submit(Http.Post, accept = media"application/json")(t"Hello world")
+url"https://example.com/submit".submit(Http.Post, accept = media"application/json")("Hello world")
 ```
 
 `Http.Put`, `Http.Delete` and the others name the remaining methods.
@@ -188,7 +188,7 @@ import socketBackends.javaBaseSockets
 url"https://example.com".session: session ?=>
   session.fetch(url"https://example.com/").status
   session.fetch(url"https://example.com/dagger", Http.Head).status
-  session.submit(url"https://example.com/dagger", t"Is this a dagger?").status
+  session.submit(url"https://example.com/dagger", "Is this a dagger?").status
 ```
 
 `fetch` takes a URL, and a method where it is not `GET`; `submit` takes a body as well, and

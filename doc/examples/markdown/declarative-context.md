@@ -8,7 +8,7 @@ compile
 frame
   label Lines as long as their paragraphs
   code
-      val speech = Parser.parse(t"All the world's a stage, and all the men and women merely players.")
+      val speech = Parser.parse("All the world's a stage, and all the men and women merely players.")
       val text: Text = speech.show
 frame
   label Lines wrapped at thirty columns
@@ -16,7 +16,7 @@ frame
   code
       given formatting: Markdown.Formatting = Markdown.Formatting.bounded(30)
 
-      val speech = Parser.parse(t"All the world's a stage, and all the men and women merely players.")
+      val speech = Parser.parse("All the world's a stage, and all the men and women merely players.")
       val text: Text = speech.show
 ##
 ```

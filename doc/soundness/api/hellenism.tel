@@ -66,7 +66,7 @@ entry .Classloader   a Java `ClassLoader` as a value: resolves names, reads reso
 
       val loader: Classloader = Classloader[Option[Int]]
       loader.parent
-      loader.on(t"scala.Option")
+      loader.on("scala.Option")
       loader.use:
         Classloader.threadContext == loader
       ```
@@ -109,8 +109,8 @@ entry .Classloader   a Java `ClassLoader` as a value: resolves names, reads reso
         ```scala
         import soundness.*
 
-        val contract = LocalClasspath(Classpath.Entry.Jar(t"/lib/contract.jar"))
-        val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/plugin.jar"))
+        val contract = LocalClasspath(Classpath.Entry.Jar("/lib/contract.jar"))
+        val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/plugin.jar"))
         val shared = contract.classloader(Classloader.Delegation.Deferential)
         val isolated = plugin.classloader(Classloader.Delegation.Preferential, parent = shared)
         ```
@@ -160,7 +160,7 @@ entry .Classloader   a Java `ClassLoader` as a value: resolves names, reads reso
       import soundness.*
       import classloaders.threadContextClassloader
 
-      safely(threadContextClassloader.resource(t"scala/Option.class")).let(_.length)
+      safely(threadContextClassloader.resource("scala/Option.class")).let(_.length)
       ```
   entry #apply   the bytes of a resource, logged as a `Classpath.Event` when found
       As `#resource`, and logs `Classpath.Event.ResourceLoaded` at `fine` level when the
@@ -180,7 +180,7 @@ entry .Classpath   the root of the classpath plane, and a classpath as a list of
       import strategies.throwUnsafely
 
       val path: Path on Classpath = Classpath / "scala" / "Option.class"
-      val same: Path on Classpath = t"/scala/Option.class".as[Path on Classpath]
+      val same: Path on Classpath = "/scala/Option.class".as[Path on Classpath]
       path.read[Data]
       ```
 
@@ -230,13 +230,13 @@ entry .Classpath   the root of the classpath plane, and a classpath as a list of
         import soundness.*
 
         val entries: List[Classpath.Entry] =
-          List(Classpath.Entry.Jar(t"/lib/app.jar"), Classpath.Entry.Directory(t"/classes/"))
+          List(Classpath.Entry.Jar("/lib/app.jar"), Classpath.Entry.Directory("/classes/"))
 
         entries.map:
           case Classpath.Entry.Directory(path) => t"directory $path"
           case Classpath.Entry.Jar(path)       => t"archive $path"
           case Classpath.Entry.Url(url)        => t"remote $url"
-          case Classpath.Entry.JavaRuntime     => t"the Java runtime"
+          case Classpath.Entry.JavaRuntime     => "the Java runtime"
         ```
 
         On the JVM, `javaUrl` converts any entry to the `java.net.URL` a `URLClassLoader`
@@ -385,7 +385,7 @@ entry .ClassRef   a `Class[?]` found from a type, as `ClassRef[T]`
 
     ClassRef[Outer.Nested].getName.nn.tt == t"Outer$$Nested"
     ClassRef[Outer.type].getName.nn.tt
-    ClassRef[scala.Option].getName.nn.tt == t"scala.Option"
+    ClassRef[scala.Option].getName.nn.tt == "scala.Option"
     ```
 
     A `ClassRef` is a `Class[?]`, so every Java method of a class is available on it. Its
@@ -424,7 +424,7 @@ entry .Hellenism2   the trait which holds the `ClassRef[T]` macro implementation
 
 entry .transplant   builds a classloader which defines some packages' classes afresh, beneath another parent
   detail
-      A JVM-only extension on `Classloader`. `loader.transplant(List(t"verona"), parent)` gives
+      A JVM-only extension on `Classloader`. `loader.transplant(List("verona"), parent)` gives
       a classloader which defines every class of the package `verona`, and of its
       subpackages, from the bytes `loader` serves as resources, and takes every other class
       from `parent`. The packages' classes are preferred to any `parent` has under the same
@@ -448,7 +448,7 @@ entry .classloader   builds a classloader over a classpath, with a chosen delega
       ```scala
       import soundness.*
 
-      val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/plugin.jar"))
+      val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/plugin.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
       loader.parent.let(_.java == ClassLoader.getPlatformClassLoader.nn)
       ```
@@ -470,7 +470,7 @@ entry .classloader   builds a classloader over a classpath, with a chosen delega
       import soundness.*
 
       def run(classes: Map[Path on Classpath, Data], parent: Classloader): Optional[Class[?]] =
-        classes.classloader(Classloader.Delegation.Preferential, parent).on(t"verona.Juliet")
+        classes.classloader(Classloader.Delegation.Preferential, parent).on("verona.Juliet")
       ```
 
 entry .services   the providers of a service interface declared on a classpath
@@ -558,7 +558,7 @@ entry .LocalClasspath   a classpath of local entries alone: directories, JARs an
       own.entries.map:
         case Classpath.Entry.Directory(path) => t"directory $path"
         case Classpath.Entry.Jar(path)       => t"archive $path"
-        case Classpath.Entry.JavaRuntime     => t"the Java runtime"
+        case Classpath.Entry.JavaRuntime     => "the Java runtime"
       ```
 
       A classpath is built from entries with `apply`, from one path with `of`, and extended
@@ -584,7 +584,7 @@ entry .LocalClasspath   a classpath of local entries alone: directories, JARs an
       import strategies.throwUnsafely
       import systems.javaBaseSystem
 
-      t"/classes/:/lib/app.jar".as[LocalClasspath]
+      "/classes/:/lib/app.jar".as[LocalClasspath]
       ```
   entry .of   the classpath a classloader loads from, or one of a single path
       `LocalClasspath.of(classloader)` is the classpath a `URLClassLoader` over local entries
@@ -607,7 +607,7 @@ entry .LocalClasspath   a classpath of local entries alone: directories, JARs an
       ```scala
       import soundness.*
 
-      LocalClasspath(Classpath.Entry.Jar(t"/x.jar"), Classpath.Entry.Directory(t"/a/b/"))
+      LocalClasspath(Classpath.Entry.Jar("/x.jar"), Classpath.Entry.Directory("/a/b/"))
       ```
   entry .paths   `classpath + path`: adds a directory or JAR, by what is on disk
       The `Addable` given which extends a classpath with any path type. The path is read as a

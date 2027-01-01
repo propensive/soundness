@@ -1,0 +1,53 @@
+jiku 2 release
+
+@ 0 2 0 0ef6f9e9e3f0b225095891fa9a5481aa
++     val bytes: Data = "Hello".in[Data]
++     val text: Text = bytes.serialize[Base64]   // "SGVsbG8="
+
+@ 0 1 0 1552e7416596c4b31f5d5e5ec233ce93
++             Data(-5, -1).serialize[Base64]   // "+/8="
+
+@ 0 1 0 0f1a72561a705c280373dca8a88f2e54
++             Data(-5, -1).serialize[Base64]   // "-_8"
+
+@ 0 1 0 076b4168cf38fc170c341c1818673f36
++             Data(-5, -1).serialize[Hex]      // "fbff"
+
+@ 0 1 0 1fad99c5e061e4db00bd63b42af35fcd
++             Data(-5, -1).serialize[Binary]   // "1111101111111111"
+
+@ 0 1 0 0981ac514ae6fb101412636bdc705e7c
++             "FBFF".deserialize[Hex]   // the two bytes 0xfb, 0xff
+
+@ 0 1 0 0fb73bd7d860aebb126dfbc40ec5c7e4
++             capture[Serialization.Error]("FBFF".deserialize[Hex])
+
+@ 0 1 0 0c5749270dcb646c1f8444e2f8bd7b15
++     val chunks: Stream[Text] over Credit = Stream("SGVsbG8=")
+
+@ 0 1 0 1ba67de784c51935003aea00479115f5
++         capture[Serialization.Error]("AAAQEA4?DQKAYB7H5737Q====".deserialize[Base32])
+
+@ 0 1 0 0dfc58b0a79bc7e30b1d17e92fe642fd
++     Data(0, 1, 2, 3).serialize[Base64]   // "AAECAw=="
+
+@ 0 1 0 1a436d8d95f843441588e8b8254e064a
++     Data(0, 1, 2, 3).serialize[Base32]   // "AAAQEAY="
+
+@ 1 1 0 19827d1ebbb69ca915d2d2bb97c56130
++       Data(-5, -1).serialize[Hex]   // "FBFF"
+
+@ 0 1 0 18bd61c638979ed10682f82c2807b7fe
++       "ff" match
+
+@ 0 1 0 19b2d4a47d4d39ab1007687308c4f633
++     Data(27).serialize[Quaternary]   // "ATCG"
+
+@ 1 1 0 0a8507b0197912470aae53eaf36bce68
++       Data(-5, -1).serialize[Hex]   // "FBFF"
+
+@ 0 1 0 144c3be9f265b7b118f2826e71300cd6
++       summon[Serializable in Base64].encode(Data(0, 1, 2, 3))   // "AAECAw=="
+
+@ 0 1 0 049f461ce6fe415a10fb13700bdf76ce
++       summon[Deserializable in Base64].deserialize("AAECAw==")

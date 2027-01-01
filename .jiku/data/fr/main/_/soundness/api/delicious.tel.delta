@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       val placeholder = Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")
+!       val list = Syntax.Simple(Syntax.Designator(t"scala.collection.immutable.List"))
+!       val syntax = Syntax.Application(list, List(Syntax.Primitive(t"\"⟨scala-diag:0⟩\"")), false)
+@ 0 3 0 1a6142fcba97035e1feb676b1b3d2122
++         val placeholder = Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")
++         val list = Syntax.Simple(Syntax.Designator(t"scala.collection.immutable.List"))
++         val syntax = Syntax.Application(list, List(Syntax.Primitive(t"\"⟨scala-diag:0⟩\"")), false)

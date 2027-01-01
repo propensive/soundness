@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 6 1 0 1c57580b648fabfe1185497d3960e518
++       val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 1 0 1699d0005c9721dd10d61e02fe0f8c32
++         llm.stream("Write a sonnet about Verona.").text
+
+@ 6 1 0 0d5f7c368e2a696410a3eb69194cb6b8
++       val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 0 1 0 17ed8d5f9ef3ae751650b45e75fc29ee
++         llm.stream("Write a sonnet about Verona.").reply()

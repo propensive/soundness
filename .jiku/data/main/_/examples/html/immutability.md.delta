@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 4 1 0 16dddcbae033b79b1f14c81c657fb6bb
++       val image: Html.Element of "img" in Whatwg = Img(src = "puck.jpg")
+
+@ 0 2 0 0fc4e15667fe41931ecf30fce4a37e49
++       val image: Html.Element of "img" in Whatwg = Img(src = "puck.jpg")
++       val described = image.alt = "Puck, laughing"

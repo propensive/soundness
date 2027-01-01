@@ -11,14 +11,14 @@ frame
   code
       import strategies.throwUnsafely
 
-      val wit = t"""package illyria:court;
+      val wit = """package illyria:court;
 
       world herald {
         import wasi:io/streams@0.2.0;
         export wasi:http/incoming-handler@0.2.0;
       }"""
 
-      val world = Wit.Dialect.worlds(wit)(t"herald")
+      val world = Wit.Dialect.worlds(wit)("herald")
 frame
   label An image which exports what the world exports
   highlight world.exports
@@ -26,14 +26,14 @@ frame
       import strategies.throwUnsafely, alphabets.hexLowerCase
       import codepages.utf8Codepage, formatting.compactJsonFormatting
 
-      val wit = t"""package illyria:court;
+      val wit = """package illyria:court;
 
       world herald {
         import wasi:io/streams@0.2.0;
         export wasi:http/incoming-handler@0.2.0;
       }"""
 
-      val image = Wit.Dialect.worlds(wit)(t"herald").let: world =>
+      val image = Wit.Dialect.worlds(wit)("herald").let: world =>
         Oci.Image.wasm(hex"0061736d01000000", world.exports, world.imports)
 ##
 ```

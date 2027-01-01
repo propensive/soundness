@@ -14,7 +14,7 @@ frame
 
       case class Troupe(name: Text, players: Int)
 
-      val query = t"name=Mechanicals&players=6".as[Query]
+      val query = "name=Mechanicals&players=6".as[Query]
 frame
   label The query, as the type
   highlight as[Troupe]  the fields, at their types
@@ -23,7 +23,7 @@ frame
 
       case class Troupe(name: Text, players: Int)
 
-      val query = t"name=Mechanicals&players=6".as[Query]
+      val query = "name=Mechanicals&players=6".as[Query]
       val troupe = query.as[Troupe]
 ##
 ```

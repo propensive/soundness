@@ -1,0 +1,11 @@
+jiku 2 language
+
+!         In implicit scope: the gauge is drawn at the width `CaptionLayout#gaugeWidth` leaves
+!         it, so a narrow captioned bar both elides its label and degrades its bar
+!         (`Captioned(Fraction(0.5), t"copying")` at eight cells is `50% cop…`).
+@ 0 3 0 1e1c9711727c27760c83c8f699355a4c
++       detail
++           Dans la portée implicite : la jauge est dessinée à la largeur que lui laisse
++           `CaptionLayout#gaugeWidth`, si bien qu'une barre étroite avec légende raccourcit son
++           étiquette et dégrade sa barre à la fois (`Captioned(Fraction(0.5), t"copying")` sur huit
++           cellules donne `50% cop…`).

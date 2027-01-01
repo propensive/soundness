@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 1 0 18c9e21c78c42f0a1695ed8cb641f8e6
++       val speech = Parser.parse("All the world's a stage, and all the men and women merely players.")
+
+@ 1 1 0 1d9f6f3a2f7128a01adfd79791966142
++       val speech = Parser.parse("All the world's a stage, and all the men and women merely players.")

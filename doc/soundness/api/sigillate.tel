@@ -28,7 +28,7 @@ detail
     import formatting.compactJsonFormatting
 
     val key = PrivateKey.generate[Ecdsa[256]]()
-    val token: Text = Jwt(Jwt.Claims(issuer = t"globe", subject = t"burbage")).sign(key).in[Text]
+    val token: Text = Jwt(Jwt.Claims(issuer = "globe", subject = "burbage")).sign(key).in[Text]
     val jwt: Jwt = Jwt.verify(token, key.public)
     ```
 

@@ -44,7 +44,7 @@ itself, and collections all have one:
 ```scala fuel
 run
 ##
-Out.println(t"Hello world".show)
+Out.println("Hello world".show)
 Out.println(43.show)
 Out.println(List(1, 2, 3).show)
 ```
@@ -95,13 +95,13 @@ case class Person(name: Text, age: Int)
 ```scala fuel
 run
 ##
-Out.println(Person(t"Lear", 80).inspect)
-Out.println(List(t"one", t"two").inspect)
+Out.println(Person("Lear", 80).inspect)
+Out.println(List("one", "two").inspect)
 Out.println((5: Optional[Int]).inspect)
 Out.println((Unset: Optional[Int]).inspect)
 ```
 
-`inspect` writes a `Text` in the form in which it appears in source code, `t"Lear"`, where
+`inspect` writes a `Text` in the form in which it appears in source code, `"Lear"`, where
 `show` writes it verbatim. That is the distinction which the two audiences call for.
 
 The source form is a real source form. Control characters and quotes are escaped as Scala
@@ -111,8 +111,8 @@ contains a newline can be told apart from one which contains the two characters 
 ```scala fuel
 run
 ##
-Out.println(t"Hello\nworld".inspect)
-Out.println(t"Hello \"world\"".inspect)
+Out.println("Hello\nworld".inspect)
+Out.println("Hello \"world\"".inspect)
 ```
 
 Collections are written so that the *kind* of collection is visible without being named, and
@@ -135,7 +135,7 @@ enum Animal:
   case Dog(name: Text)
   case Cat
 
-val dog: Animal = Animal.Dog(t"Crab")
+val dog: Animal = Animal.Dog("Crab")
 val cat: Animal = Animal.Cat
 ```
 
@@ -217,7 +217,7 @@ locally:
   Out.println(t"the switch is ${false}")
 
 locally:
-  given affirmation: Affirmation = Affirmation(t"+", t"-")
+  given affirmation: Affirmation = Affirmation("+", "-")
   Out.println(t"the sign is ${true}")
 ```
 

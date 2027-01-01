@@ -12,7 +12,7 @@ frame
   code
       import strategies.throwUnsafely, codepages.utf8Codepage, charsets.utf8Charset
 
-      val chunks = Chain(t"Who's there?\nNay, ans", t"wer me\n")
+      val chunks = Chain("Who's there?\nNay, ans", "wer me\n")
       val lines = chunks.iterator.frames[Linefeed].to[List]
 frame
   label Records with a four-byte length
@@ -20,7 +20,7 @@ frame
   code
       import strategies.throwUnsafely, codepages.utf8Codepage, charsets.utf8Charset
 
-      val chunks = Chain(t"Who's there?\nNay, ans", t"wer me\n")
+      val chunks = Chain("Who's there?\nNay, ans", "wer me\n")
       val lines = chunks.iterator.frames[Linefeed].to[List]
 
       val prefixed = Chain(Data(0, 0, 0, 2, 104, 105))
@@ -31,13 +31,13 @@ frame
   code
       import strategies.throwUnsafely, codepages.utf8Codepage, charsets.utf8Charset
 
-      val chunks = Chain(t"Who's there?\nNay, ans", t"wer me\n")
+      val chunks = Chain("Who's there?\nNay, ans", "wer me\n")
       val lines = chunks.iterator.frames[Linefeed].to[List]
 
       val prefixed = Chain(Data(0, 0, 0, 2, 104, 105))
       val records = prefixed.iterator.frames[LengthPrefix].to[List].map(_.utf8)
 
-      val headed = Chain(t"Content-Length: 4\r\n\r\nExit".in[Data])
+      val headed = Chain("Content-Length: 4\r\n\r\nExit".in[Data])
       val bodies = headed.iterator.frames[ContentLength].to[List].map(_.utf8)
 ##
 ```

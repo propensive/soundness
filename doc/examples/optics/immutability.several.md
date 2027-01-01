@@ -11,7 +11,7 @@ frame
       case class Act(name: Text, scenes: Int)
       case class Play(opening: Act, title: Text)
 
-      def revise(play: Play): Play = play.lens(_.opening.name = t"Act One")
+      def revise(play: Play): Play = play.lens(_.opening.name = "Act One")
 frame
   label Three, two of them inside the same act
   highlight _.opening.scenes  shares a prefix with the first
@@ -20,9 +20,9 @@ frame
       case class Play(opening: Act, title: Text)
 
       def revise(play: Play): Play = play.lens
-        ( _.opening.name = t"Act One",
+        ( _.opening.name = "Act One",
           _.opening.scenes = 7,
-          _.title = t"The Tragedy of Macbeth" )
+          _.title = "The Tragedy of Macbeth" )
 ##
 ```
 
@@ -31,7 +31,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-val play = Play(Act(t"Act I", 5), t"Macbeth")
+val play = Play(Act("Act I", 5), "Macbeth")
 
 Out.println(revise(play).inspect)
 Out.println(play.inspect)

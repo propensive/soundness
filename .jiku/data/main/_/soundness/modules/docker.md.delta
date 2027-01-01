@@ -1,0 +1,36 @@
+jiku 2 release
+
+@ 0 1 0 11c98faeaf277f780bad5251df284585
++ val layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
+
+@ 0 1 0 1b5aa3cae2654615198d2744c0e1e940
++ val image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
+
+@ 0 3 0 10b8d586775a39381c7978fc11f78e27
++      exports = List("wasi:http/incoming-handler@0.2.0"),
++      imports = List("wasi:io/streams@0.2.0"),
++      target  = "wasi:http/proxy@0.2.0" )
+
+@ 0 1 0 19c615adff2e79f60b652806cb4c5c27
++ val wit = """package example:service;
+
+@ 0 1 0 05440c3c5fa2b9751b3d19877f386a7b
++ Wit.Dialect.worlds(wit)("http").let: world =>
+
+@ 0 1 0 192875f0217a6474139776092a16684a
++   val client = Containerd(endpoint, "default")
+
+@ 0 1 0 078a0da708cbd1eb15732caaa935cdc3
++   val one = client.container("web")
+
+@ 0 1 0 09107ed82def67ff040052cc440c16df
++   val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/a")))
+
+@ 0 4 0 19179f1b8ab3ec020caf93507affc864
++   client.createTask("web", rootfs)
++   val pid = client.startTask("web")
++   client.waitTask("web")
++   client.killTask("web", signal = 15)
+
+@ 0 1 0 1152a4ed3be24caf1aa558e814c02d4e
++ `client.task("web")` returns the current `Workload` of the task, whose `state` reports whether

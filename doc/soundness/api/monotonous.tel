@@ -17,8 +17,8 @@ detail
     import codepages.utf8Codepage
     import strategies.throwUnsafely
 
-    val bytes: Data = t"Hello".in[Data]
-    val text: Text = bytes.serialize[Base64]   // t"SGVsbG8="
+    val bytes: Data = "Hello".in[Data]
+    val text: Text = bytes.serialize[Base64]   // "SGVsbG8="
     val back: Data = text.deserialize[Base64]
     ```
 
@@ -59,22 +59,22 @@ entry .serialize   renders bytes, or a stream of bytes, as text in a base encodi
       code
           locally:
             import alphabets.base64Standard
-            Data(-5, -1).serialize[Base64]   // t"+/8="
+            Data(-5, -1).serialize[Base64]   // "+/8="
     alternative URL-safe Base64
       code
           locally:
             import alphabets.base64Url
-            Data(-5, -1).serialize[Base64]   // t"-_8"
+            Data(-5, -1).serialize[Base64]   // "-_8"
     alternative Hex
       code
           locally:
             import alphabets.hexLowerCase
-            Data(-5, -1).serialize[Hex]      // t"fbff"
+            Data(-5, -1).serialize[Hex]      // "fbff"
     alternative Binary
       code
           locally:
             import alphabets.binaryStandard
-            Data(-5, -1).serialize[Binary]   // t"1111101111111111"
+            Data(-5, -1).serialize[Binary]   // "1111101111111111"
     ##
     ```
 
@@ -102,12 +102,12 @@ entry .deserialize   reads text, or a stream of text, back to bytes in a base en
           locally:
             import alphabets.hexLowerCase
             import strategies.throwUnsafely
-            t"FBFF".deserialize[Hex]   // the two bytes 0xfb, 0xff
+            "FBFF".deserialize[Hex]   // the two bytes 0xfb, 0xff
     alternative Strict
       code
           locally:
             import alphabets.hexStrictLowerCase
-            capture[Serialization.Error](t"FBFF".deserialize[Hex])
+            capture[Serialization.Error]("FBFF".deserialize[Hex])
             // Serialization.Error(0, 'F')
     ##
     ```
@@ -122,7 +122,7 @@ entry .deserialize   reads text, or a stream of text, back to bytes in a base en
     import alphabets.base64Standard
     import strategies.throwUnsafely
 
-    val chunks: Stream[Text] over Credit = Stream(t"SGVsbG8=")
+    val chunks: Stream[Text] over Credit = Stream("SGVsbG8=")
     chunks.deserialize[Base64]
     ```
 
@@ -144,7 +144,7 @@ entry .Serialization   the supertype of the encodings, and the home of `Serializ
         import soundness.*
         import alphabets.base32LowerCase
 
-        capture[Serialization.Error](t"AAAQEA4?DQKAYB7H5737Q====".deserialize[Base32])
+        capture[Serialization.Error]("AAAQEA4?DQKAYB7H5737Q====".deserialize[Base32])
         // Serialization.Error(7, '?')
         ```
     entry #position   the index, from zero, of the invalid character in the text
@@ -160,7 +160,7 @@ entry .Base64   the Base64 encoding: six bits per character, in groups of four f
     import soundness.*
     import alphabets.base64Standard
 
-    Data(0, 1, 2, 3).serialize[Base64]   // t"AAECAw=="
+    Data(0, 1, 2, 3).serialize[Base64]   // "AAECAw=="
     ```
 
 entry .Base32   the Base32 encoding: five bits per character, in groups of eight for five bytes
@@ -173,7 +173,7 @@ entry .Base32   the Base32 encoding: five bits per character, in groups of eight
     import soundness.*
     import alphabets.base32UpperCase
 
-    Data(0, 1, 2, 3).serialize[Base32]   // t"AAAQEAY="
+    Data(0, 1, 2, 3).serialize[Base32]   // "AAAQEAY="
     ```
 
 entry .Hex   hexadecimal: four bits per character, two characters for each byte
@@ -187,7 +187,7 @@ entry .Hex   hexadecimal: four bits per character, two characters for each byte
       import soundness.*
       import alphabets.hexUpperCase
 
-      Data(-5, -1).serialize[Hex]   // t"FBFF"
+      Data(-5, -1).serialize[Hex]   // "FBFF"
       ```
 
       The `Hex` object is also an extractor for a hexadecimal number written as text (`.unapply`).
@@ -199,7 +199,7 @@ entry .Hex   hexadecimal: four bits per character, two characters for each byte
       ```scala
       import soundness.*
 
-      t"ff" match
+      "ff" match
         case Hex(value) => value   // 255
         case _          => -1
       ```
@@ -218,7 +218,7 @@ entry .Quaternary   base four: two bits per character, four characters for each 
     import soundness.*
     import alphabets.quaternaryDnaNucleotide
 
-    Data(27).serialize[Quaternary]   // t"ATCG"
+    Data(27).serialize[Quaternary]   // "ATCG"
     ```
 
 entry .Binary   binary: one bit per character, eight characters for each byte
@@ -240,7 +240,7 @@ entry .Alphabet   the characters a base encoding uses, its padding, and the alte
       import soundness.*
 
       given Alphabet[Hex] = Alphabet("0123456789ABCDEF", false)
-      Data(-5, -1).serialize[Hex]   // t"FBFF"
+      Data(-5, -1).serialize[Hex]   // "FBFF"
       ```
 
       `Alphabet(chars, padding)` is the only way to make one, and `chars` must be a string
@@ -307,7 +307,7 @@ entry .Serializable   renders bytes as text in one encoding: the typeclass behin
       import soundness.*
       import alphabets.base64Standard
 
-      summon[Serializable in Base64].encode(Data(0, 1, 2, 3))   // t"AAECAw=="
+      summon[Serializable in Base64].encode(Data(0, 1, 2, 3))   // "AAECAw=="
       ```
 
       A compile error for a missing `Serializable` proposes the alphabet imports which would
@@ -339,7 +339,7 @@ entry .Deserializable   reads text back to bytes in one encoding: the typeclass 
       import alphabets.base64Standard
       import strategies.throwUnsafely
 
-      summon[Deserializable in Base64].deserialize(t"AAECAw==")
+      summon[Deserializable in Base64].deserialize("AAECAw==")
       ```
 
       A compile error for a missing `Deserializable` proposes the alphabet imports which

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 065b03c723ac2e040ae6a5ed192ae292
++       val question = Llm.Message(Llm.Role.User, "Whose skull is this?")
+
+@ 0 1 0 03b6f43130e34f0f1c52b501699474a7
++             ( Llm.Content.Textual("Whose skull is this?"),

@@ -14,9 +14,9 @@ frame
 
       case class Role(name: Text, play: Text)
 
-      val roles = List(Role(t"Feste", t"Twelfth Night"), Role(t"Puck", t"A Midsummer Night's Dream"))
+      val roles = List(Role("Feste", "Twelfth Night"), Role("Puck", "A Midsummer Night's Dream"))
 
-      val table = Scaffold[Role](Column(t"Role")(_.name), Column(t"Play")(_.play))
+      val table = Scaffold[Role](Column("Role")(_.name), Column("Play")(_.play))
 frame
   label Styled titles, styled cells
   highlight e"$Bold(Role)"  the title decides the type of the column
@@ -27,7 +27,7 @@ frame
 
       case class Role(name: Text, play: Text)
 
-      val roles = List(Role(t"Feste", t"Twelfth Night"), Role(t"Puck", t"A Midsummer Night's Dream"))
+      val roles = List(Role("Feste", "Twelfth Night"), Role("Puck", "A Midsummer Night's Dream"))
 
       val table = Scaffold[Role]
         ( Column(e"$Bold(Role)")(_.name),

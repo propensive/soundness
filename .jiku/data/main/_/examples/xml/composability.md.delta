@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1be1d2f3654d291c0ee647858c728e65
++   highlight Player("Feste"..30)  encoded as it is assigned
+
+@ 0 1 0 154f0cd6844a809917d16ec4f5c10f70
++       val recast = court.lens(_.Player = Player("Feste", 30))

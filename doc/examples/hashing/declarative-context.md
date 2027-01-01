@@ -12,7 +12,7 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
 
-      val fingerprint = t"Hello world".digest[Md5]
+      val fingerprint = "Hello world".digest[Md5]
 frame
   label The permit
   highlight permitDisallowedCrypto  a deliberate, searchable concession
@@ -20,14 +20,14 @@ frame
       import providers.javaBaseProvider, codepages.utf8Codepage
       import cryptoPermits.permitDisallowedCrypto
 
-      val fingerprint = t"Hello world".digest[Md5]
+      val fingerprint = "Hello world".digest[Md5]
 frame
   label A strong algorithm needs none
   highlight Sha2[256]  no permit needed
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
 
-      val fingerprint = t"Hello world".digest[Sha2[256]]
+      val fingerprint = "Hello world".digest[Sha2[256]]
 ##
 ```
 

@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 3 0 14063e913634710d08653fd35d1ba93b
++       case Keypress.Ctrl('C')                  => "interrupt"
++       case Keypress.Shift(Keypress.Enter)      => "new line"
++       case Keypress.Up | Keypress.Down         => "history"
+
+@ 0 1 0 00a9c40e90ef63420dc566ed2819459e
++     Keypress.Ctrl(Keypress.Alt(Keypress.Left)).show   // "[⌃]+[⌥]+[←]"
+
+@ 0 3 0 05842d5259b780cb0f9dbe0a986117d4
++       Keypress.Shift(Keypress.Enter).show   // "[⇧]+[↵]"
++       Keypress.Ctrl('C').show               // "[⌃]+[C]"
++       Keypress.FunctionKey(12).show         // "[F12]"

@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 1a4504bd7f6df758079ba66a71070bbe
++ val text = "the quick brown fox jumps over the lazy dog. "
+
+@ 0 1 0 0fc291c1b7a28cb01aceeae5529d7e87
++ "not gzip".in[Data].decompress[Gzip]
+
+@ 0 2 0 10a4754f9ee62af20618781e44d373a2
++ val base: Data = "the quick brown fox jumps over the lazy dog".in[Data]
++ val next: Data = "the quick brown fox jumped over the lazy dog".in[Data]

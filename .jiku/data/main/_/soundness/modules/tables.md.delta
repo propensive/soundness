@@ -1,0 +1,29 @@
+jiku 2 release
+
+@ 0 7 0 0138bb7d41c24a100222c38dba765ed7
++   ( Codebase("wisteria", "Wisteria", 581, 2017,
++         "Simple, fast and transparent generic derivation for typeclasses"),
++     Codebase("quantitative", "Quantitative", 1271, 2023,
++         "Statically-checked physical units with seamless syntax"),
++     Codebase("turbulence", "Turbulence", 1047, 2022,
++         "Simple tools for working with data streams"),
++     Codebase("escritoire", "Escritoire", 494, 2018, "A library for writing tables") )
+
+@ 0 5 0 19a08e484b9cf1530fb4aeb484708a0d
++   ( Column("Name")(_.name),
++     Column("Identifier", sizing = columnar.Collapsible(0.9))(_.id),
++     Column("LoC", sizing = columnar.Collapsible(0.3))(_.linesOfCode),
++     Column("Year", sizing = columnar.Collapsible(0.5))(_.year),
++     Column("Description", textAlign = TextAlignment.Justify,
+
+@ 0 1 0 027d0faf721c9b750bb9d077d3162b1a
++ above, is a `Scaffold[Codebase, Text]`. Writing the titles as `e"Name"` instead of `"Name"`
+
+@ 0 1 0 06e213b80e30a473027c811501b5807b
++   def relabelling() = Map("linesOfCode" -> "LoC")
+
+@ 0 1 0 09e53a6c16c54bc1102763b6232584be
++ val nameColumn = Column[Text, Text, Text]("Name")(identity)
+
+@ 0 1 0 1b6159d53e44b9e319484bf06419b8b6
++ List("apple", "fig", "kiwi", "lime", "pear", "plum").columnate(24).each(Out.println(_))

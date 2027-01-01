@@ -16,13 +16,13 @@ frame
       object Almanac extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"almanac"
-        def description: Text = t"The plays and their casts"
+        def name: Text = "almanac"
+        def description: Text = "The plays and their casts"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 
         @tool
-        @about(t"Count the acts of a play")
+        @about("Count the acts of a play")
         def acts(play: Text): Int = 5
 frame
   label A tool which returns a case class
@@ -36,14 +36,14 @@ frame
       object Almanac extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"almanac"
-        def description: Text = t"The plays and their casts"
+        def name: Text = "almanac"
+        def description: Text = "The plays and their casts"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 
         @tool
-        @about(t"Name the longest part in a play")
-        def lead(play: Text): Role = Role(t"Hamlet", 1506)
+        @about("Name the longest part in a play")
+        def lead(play: Text): Role = Role("Hamlet", 1506)
 ##
 ```
 

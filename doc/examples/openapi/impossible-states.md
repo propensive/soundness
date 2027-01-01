@@ -12,7 +12,7 @@ frame
   code
       val api = Api(cp"/openapi/local/petstore.json")
 
-      val pet = api.pets(t"Crab")
+      val pet = api.pets("Crab")
 frame
   label A pet, by number
   highlight 42  petId is an integer
@@ -22,12 +22,12 @@ frame
       val pet = api.pets(42)
 frame
   label A session, by its token
-  highlight t"tybalt"  token is a string
+  highlight "tybalt"  token is a string
   code
       val api = Api(cp"/openapi/local/petstore.json")
 
       val pet = api.pets(42)
-      val session = api.sessions(t"tybalt")
+      val session = api.sessions("tybalt")
 ##
 ```
 

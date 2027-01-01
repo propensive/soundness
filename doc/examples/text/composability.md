@@ -11,7 +11,7 @@ frame
   code
       import textMetrics.uniformMetric
 
-      val heading = t"Twelfth Night".center(21)
+      val heading = "Twelfth Night".center(21)
 frame
   label Styled text
   highlight e"$Bold(Twelfth)..Night"  styled text, centered by the same method

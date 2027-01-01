@@ -15,11 +15,11 @@ frame
       def caption(font: Sfnt): Text = font.fontName
 frame
   label A name, or a word for its absence
-  highlight or(t"untitled")  what absence means here
+  highlight or("untitled")  what absence means here
   code
       import strategies.throwUnsafely
 
-      def caption(font: Sfnt): Text = font.fontName.or(t"untitled")
+      def caption(font: Sfnt): Text = font.fontName.or("untitled")
 ##
 ```
 

@@ -54,7 +54,7 @@ scope:
 ```scala
 import alphabets.base64Standard
 
-val bytes = t"Hello".in[Data]
+val bytes = "Hello".in[Data]
 ```
 
 ```scala fuel
@@ -87,14 +87,14 @@ import strategies.throwUnsafely
 ```scala fuel
 run
 ##
-Out.println(t"SGVsbG8=".deserialize[Base64].utf8)
+Out.println("SGVsbG8=".deserialize[Base64].utf8)
 ```
 
 ```scala fuel
 run
 errors show
 ##
-t"SGVsbG8!".deserialize[Base64]
+"SGVsbG8!".deserialize[Base64]
 ```
 
 ### Choosing an alphabet

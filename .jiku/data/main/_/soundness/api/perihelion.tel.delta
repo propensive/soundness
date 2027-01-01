@@ -1,0 +1,30 @@
+jiku 2 release
+
+@ 0 1 0 1c73668f2fd536661d12be36746a7943
++           websocket.channel.send(Message.Text("welcome"))
+
+@ 0 1 0 0a93bedd4296909f05bb4a8a7ff8891b
++       Decoded from text as any `Url` is (`"ws://localhost:8080/".as[Websocket.Url]`),
+
+@ 14 2 0 0f1d1aca4229d66912dcb26000c3fb7c
++           "ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
++             connection.send("hello".in[Data].stream)
+
+@ 0 1 0 166802820f76e93a021fc47a77b6b80b
++         val frame = Websocket.Frame.Text(true, "hello".in[Data])
+
+@ 0 1 0 122254d81847ff98003573a2d956c3ed
++           case _                                => "?"
+
+@ 0 1 0 1a18fe401d7a0ab706b53933593da461
++         val frame = Websocket.Frame.Text(true, "hi".in[Data]).encode
+
+@ 0 1 0 1c44a07b164f79e71a2ccf9751ec45da
++         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, "hi".in[Data]).encode))
+
+@ 14 2 0 165e51f12c2f869d109bf39438d82278
++           "ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
++             connection.send("hello".in[Data].stream)
+
+@ 0 1 0 0e2346fe6b5fc62210a69b05dfe6b60e
++       val url = "ws://localhost:8080/".as[Websocket.Url]

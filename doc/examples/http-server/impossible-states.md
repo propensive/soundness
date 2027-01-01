@@ -12,14 +12,14 @@ frame
   code
       import codepages.utf8Codepage
 
-      val scene = Http.Response(Http.Ok, contentType = t"text/markdown")(t"*Exit*")
+      val scene = Http.Response(Http.Ok, contentType = "text/markdown")("*Exit*")
 frame
   label A media type
   highlight media"text/markdown"
   code
       import codepages.utf8Codepage
 
-      val scene = Http.Response(Http.Ok, contentType = media"text/markdown")(t"*Exit*")
+      val scene = Http.Response(Http.Ok, contentType = media"text/markdown")("*Exit*")
 ##
 ```
 

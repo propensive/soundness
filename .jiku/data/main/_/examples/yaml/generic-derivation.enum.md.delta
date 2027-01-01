@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 9 1 0 179e48eb0b5460620ba9b38bcc862cc0
++       val exit: Yaml = (Exit.Pursued("a bear"): Exit).in[Yaml]
+
+@ 0 2 0 0156ee30119ad14811b9d1c14097ce6d
++       val exit: Yaml = (Exit.Pursued("a bear"): Exit).in[Yaml]
++       val alone: Exit = "kind: Alone".read[Yaml].as[Exit]

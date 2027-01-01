@@ -75,7 +75,7 @@ typecheck
 val play: Foreign of "Play" from Typescript = Foreign["Play", Typescript]
 
 val scene: Foreign of "Scene" from Typescript = play.scene
-val greeting = play.greet(t"hello")
+val greeting = play.greet("hello")
 ```
 
 `Play` declares no member called `missing`, and `greet` does not take a number, so neither of
@@ -110,11 +110,11 @@ with no reflection and no wrapper object. With the Kotlin standard library on th
 ```scala fuel
 typecheck
 ##
-val pair = make[kotlin.Pair[Text, Text]](t"a", t"b")
+val pair = make[kotlin.Pair[Text, Text]]("a", "b")
 val first: Text = pair.first
 
-val regex = make[kotlin.text.Regex](t"[0-9]+")
-val matched: Boolean = regex.matches(t"123")
+val regex = make[kotlin.text.Regex]("[0-9]+")
+val matched: Boolean = regex.matches("123")
 ```
 
 Three methods enter a Kotlin type:
@@ -139,10 +139,10 @@ over the Kotlin type, so the value inside it navigates too:
 ```scala fuel
 typecheck
 ##
-val replaced = regex.replace(t"a1b2", (m: Facade over kotlin.text.MatchResult) => t"<${m.value}>")
+val replaced = regex.replace("a1b2", (m: Facade over kotlin.text.MatchResult) => t"<${m.value}>")
 ```
 
-Here `replaced` is `t"a<1>b<2>"`. A member which the class does not declare, or an argument of
+Here `replaced` is `"a<1>b<2>"`. A member which the class does not declare, or an argument of
 the wrong type, is a compile error. Where the name is close to a real one, the error suggests
 it, spelled as Kotlin spells it.
 

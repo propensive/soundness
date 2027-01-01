@@ -6,20 +6,20 @@ does not have is not a member of the record.
 
 ```scala fuel
 compile
-substitute t"""{.."""  schema
+substitute """{.."""  schema
 frame
   label A field at the type the schema gives it
   highlight record.name
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
 
-      object Play extends Json.Provider(t"""{
+      object Play extends Json.Provider("""{
         "type": "object",
         "required": ["name"],
         "properties": { "name": { "type": "string" }, "acts": { "type": "integer" } }
       }""".read[Json])
 
-      val record = Play.record(t"""{"name": "Hamlet", "acts": 5}""".read[Json])
+      val record = Play.record("""{"name": "Hamlet", "acts": 5}""".read[Json])
       val name: Text = record.name
 ##
 ```

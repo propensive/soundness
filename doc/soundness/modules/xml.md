@@ -47,7 +47,7 @@ document's shape is known.
 `read[Xml]` parses text into an `Xml` value, and `show` writes one back out:
 
 ```scala
-val message = t"<message>hello world</message>".read[Xml]
+val message = "<message>hello world</message>".read[Xml]
 ```
 
 ```scala fuel
@@ -62,7 +62,7 @@ Text which is not well-formed XML is an error, which says what was wrong and whe
 run
 errors show
 ##
-t"<message>hello world</mesage>".read[Xml]
+"<message>hello world</mesage>".read[Xml]
 ```
 
 `load` reads a whole document, and keeps its `<?xml?>` header. Where `read` gives the content,
@@ -74,7 +74,7 @@ with its declaration intact:
 import threads.platformThreads, probates.awaitProbate
 
 val loaded = supervise:
-  t"""<?xml version="1.0"?><root>content</root>""".load[Xml]
+  """<?xml version="1.0"?><root>content</root>""".load[Xml]
 ```
 
 Both `read` and `load` take a source of bytes as readily as text: a [file](filesystem.md), the
@@ -153,13 +153,13 @@ and is read back whatever the order of the children:
 ```scala
 case class Person(name: Text, age: Int)
 
-val hamlet = t"<Person><age>30</age><name>Hamlet</name></Person>".read[Person in Xml]
+val hamlet = "<Person><age>30</age><name>Hamlet</name></Person>".read[Person in Xml]
 ```
 
 ```scala fuel
 run
 ##
-Out.println(Person(t"Hamlet", 30).in[Xml].show)
+Out.println(Person("Hamlet", 30).in[Xml].show)
 Out.println(hamlet.inspect)
 ```
 
@@ -177,7 +177,7 @@ case class Play(title: Text, @attribute year: Int)
 ```scala fuel
 run
 ##
-Out.println(Play(t"Hamlet", 1603).in[Xml].show)
+Out.println(Play("Hamlet", 1603).in[Xml].show)
 ```
 
 `@name` renames an element or attribute where the Scala name and the XML name should differ.
@@ -186,8 +186,8 @@ the element of an enumeration's *variant*, so a `Light.Stop` may be written as `
 
 ```scala
 enum Light:
-  @name[Xml](t"red") case Stop(seconds: Int)
-  @name(t"green") case Go(seconds: Int)
+  @name[Xml]("red") case Stop(seconds: Int)
+  @name("green") case Go(seconds: Int)
   case Wait(seconds: Int)
 
 val stop: Light = Light.Stop(30)
@@ -214,7 +214,7 @@ case class Profile(name: Text, nickname: Optional[Text], stock: Map[Text, Int])
 ```scala fuel
 run
 ##
-Out.println(Profile(t"Falstaff", Unset, Map(t"sack" -> 3)).in[Xml].show)
+Out.println(Profile("Falstaff", Unset, Map("sack" -> 3)).in[Xml].show)
 ```
 
 ```tabular
@@ -240,7 +240,7 @@ document with prose between its fields decodes as though the prose were not ther
 
 ```scala
 val untidy =
-  t"<root>hello<name>A</name><!--c--><?pi data?> <age>4</age>bye</root>".read[Person in Xml]
+  "<root>hello<name>A</name><!--c--><?pi data?> <age>4</age>bye</root>".read[Person in Xml]
 ```
 
 ```scala fuel
@@ -266,7 +266,7 @@ A field which is required, and missing, is an error:
 run
 errors show
 ##
-t"<Person><name>Hamlet</name></Person>".read[Person in Xml]
+"<Person><name>Hamlet</name></Person>".read[Person in Xml]
 ```
 
 An `Optional` field has two further policies, from the package `optionalityOptions`, as
@@ -303,7 +303,7 @@ The `x"…"` interpolator writes XML directly, and checks it at compiletime. Val
 substituted into it:
 
 ```scala
-val name = t"Hamlet"
+val name = "Hamlet"
 val user = x"<user>$name</user>"
 ```
 
@@ -330,8 +330,8 @@ steps chain. An index picks among repeated elements:
 ```scala
 import dynamicAccess.dynamicXml
 
-val data = t"<a><b><c>42</c></b></a>".read[Xml]
-val list = t"<r><x>1</x><x>2</x></r>".read[Xml]
+val data = "<a><b><c>42</c></b></a>".read[Xml]
+val list = "<r><x>1</x><x>2</x></r>".read[Xml]
 ```
 
 ```scala fuel
@@ -353,7 +353,7 @@ new document, since `Xml` values are immutable. The lens and its optics are foun
 import, though a path which names a child element needs the permission above:
 
 ```scala
-val numbers = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
+val numbers = "<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
 ```
 
 ```scala fuel
@@ -367,13 +367,13 @@ The value on the right of the `=` need not be XML already. Anything which can be
 XML, such as a case class, an `Int` or a `Text`, is encoded as it is assigned, with no import.
 
 ```scala
-val court = t"<court><Person><name>x</name><age>1</age></Person></court>".read[Xml]
+val court = "<court><Person><name>x</name><age>1</age></Person></court>".read[Xml]
 ```
 
 ```scala fuel
 run
 ##
-Out.println(court.lens(_.Person = Person(t"Hamlet", 30)).show)
+Out.println(court.lens(_.Person = Person("Hamlet", 30)).show)
 ```
 
 ### Paths and queries
@@ -409,7 +409,7 @@ That is what a locator for [browser automation](web-automation.md) needs, or a l
 configuration file:
 
 ```scala
-val page = t"""<app><div id="main"><button data-test="submit">Submit</button>
+val page = """<app><div id="main"><button data-test="submit">Submit</button>
                  <ul><li>one</li><li>two</li><li>three</li></ul></div></app>""".read[Xml]
 ```
 
@@ -432,7 +432,7 @@ also binds the prefix for the element and its descendants. Every `Xml.Element` c
 bindings in force at it, as its `scope`, and resolves its own name through them:
 
 ```scala
-val prefixed = t"""<r xmlns:a="urn:a"><a:x>1</a:x></r>""".read[Xml]
+val prefixed = """<r xmlns:a="urn:a"><a:x>1</a:x></r>""".read[Xml]
 
 val element = prefixed.`a:x`() match
   case Xml.Fragment(element: Xml.Element) => element
@@ -453,12 +453,12 @@ therefore need not be the one the document used:
 
 ```scala
 given svg: ("svg" is Namespace of "http://www.w3.org/2000/svg") = Namespace()
-given svgScope: Xml.Scope = Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")
+given svgScope: Xml.Scope = Xml.Scope("svg" -> "http://www.w3.org/2000/svg")
 
-val picture = t"""<svg xmlns="http://www.w3.org/2000/svg"><rect/><rect/></svg>""".read[Xml]
+val picture = """<svg xmlns="http://www.w3.org/2000/svg"><rect/><rect/></svg>""".read[Xml]
 
 val byPrefix = picture.`svg:rect`
-val byName = picture.elements(Xml.Name(t"http://www.w3.org/2000/svg", t"rect"))
+val byName = picture.elements(Xml.Name("http://www.w3.org/2000/svg", "rect"))
 ```
 
 A `Namespace` binds a prefix, its `Self`, to a URI, its `Topic`. Both are singleton types, so
@@ -474,7 +474,7 @@ A prefix with no binding is an error, as the Namespaces recommendation requires.
 run
 errors show
 ##
-t"<p:a/>".read[Xml]
+"<p:a/>".read[Xml]
 ```
 
 Writing `x"<p:a/>"` without a `Namespace` given for `p` does not compile. Importing
@@ -498,7 +498,7 @@ case class Order(id: Int, item: Item)
 ```scala fuel
 run
 ##
-Out.println(Order(1, Item(t"a", 2)).in[Xml].show)
+Out.println(Order(1, Item("a", 2)).in[Xml].show)
 ```
 
 The fields' elements are in the same namespace as the class, and `as[Order]` reads a document
@@ -525,7 +525,7 @@ run
 locally:
   import formatting.indentedXmlFormatting
 
-  Out.println(Person(t"Hamlet", 30).in[Xml].show)
+  Out.println(Person("Hamlet", 30).in[Xml].show)
 ```
 
 `show` renders the whole node into one `Text`. A large document need not be held in memory
@@ -586,12 +586,12 @@ namespace, and writes the same text:
 ```scala fuel
 alternative Through a tree
   code
-      Person(t"Hamlet", 30).in[Text over Xml]
+      Person("Hamlet", 30).in[Text over Xml]
 alternative Direct
   code
       val direct =
         given Person is Xml.Printable = Xml.Direct.derived[Person].printable
-        Person(t"Hamlet", 30).in[Text over Xml]
+        Person("Hamlet", 30).in[Text over Xml]
 ##
 ```
 
@@ -648,7 +648,7 @@ val parts: List[Text] = order.items.item.map(_.partNum)
 
 The schema may be an `Xsd` value, an `Xml` document, the schema's text, or anything which can
 be read as text, such as a classpath resource. Where a schema declares several global elements,
-the root is the one with complex content, or is chosen with `root = t"Envelope"`.
+the root is the one with complex content, or is chosen with `root = "Envelope"`.
 
 Child elements and attributes become fields, by local name, shaped by the schema:
 
@@ -708,7 +708,7 @@ The positions of *well-formed* content are recorded on request, in the same way 
 ```scala
 import parsing.trackPositions
 
-val source = t"<root><child/></root>"
+val source = "<root><child/></root>"
 val tracked = source.load[Xml]
 ```
 

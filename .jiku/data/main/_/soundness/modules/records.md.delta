@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0a87af4d0ec5fbda119ab390fdcbe436
++ object Catalogue extends Json.Provider("""{
+
+@ 0 1 0 13b304132bf680561a0826cc1dc574d1
++ val input = """{"name": "Bicycle", "children": [{"weight": 9.5}]}""".read[Json]

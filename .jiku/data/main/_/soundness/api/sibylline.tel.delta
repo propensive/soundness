@@ -1,0 +1,160 @@
+jiku 2 release
+
+@ 0 1 0 06c45d481874d88318d8fe9c3997b2da
++     val claude = Anthropic("claude-sonnet-4-5", "sk-ant-…").prompted("Be terse.").limit(1024)
+
+@ 0 2 0 037458ce3080d82b005039fd4b054ffc
++       llm.ask("What is the tallest mountain in Estonia?")
++       llm.ask("And how tall is it?")
+
+@ 0 1 0 11218212b5b0a1cb09936fb30ab98825
++       llm.ask("Hello.")
+
+@ 0 1 0 1f1067b83240da480ad69003bf5377fb
++       llm.solicit[Appraisal]("Summarize your recommendation for AAPL.")
+
+@ 0 2 0 0568250e7d09d9841bb067396e302ba4
++       @about("Look up the current price of a stock ticker")
++       def price(ticker: Text): Double = if ticker == "AAPL" then 211.5 else 100.0
+
+@ 0 2 0 1e1f6d251a7c04b41b5535db32101b99
++         @about("Look up the current price of a stock ticker")
++         def price(ticker: Text): Double = if ticker == "AAPL" then 211.5 else 100.0
+
+@ 0 2 0 1c7059f0d5abed010d95d07f0e1af26d
++       broker.specs.map(_.name)                                // List("price")
++       broker.invoke("price", j"""{"ticker": "AAPL"}""")   // j"211.5"
+
+@ 0 1 0 0735c2aaf0a4ede31ccfb4e0cdc87b55
++         llm.ask("Compare AAPL and MSFT.")   // calls price twice, then answers in text
+
+@ 0 2 0 0adcaced84e2ed70028dbf07e8f8093c
++       given suffix: Text = "!"
++       Toolkit(Greeter).invoke("shout", j"""{"message": "hello"}""")   // j""""hello!""""
+
+@ 0 1 0 1c9258f7e74083bf0968296336229a26
++       val question = Llm.Message(Llm.Role.User, "How many bones are in the human hand?")
+
+@ 0 1 0 099ca0a03b22a10218c7c3ff5a2d4335
++             ( Llm.Content.Textual("What is in this picture?"),
+
+@ 0 3 0 1dc0945caf87a9eb13ebaccccc94a783
++         val id: Llm.Id[Llm.Request] = Llm.Id.request("aapl")
++         id.text == "aapl"
++         val batch: Llm.Id[Anthropic.Batch[?]] = "msgbatch_1".as[Llm.Id[Anthropic.Batch[?]]]
+
+@ 0 1 0 0838c80f14a059c71681d441b86dc31a
++         An extension on any `Id[subject]`: `reply.id.let(_.text) == "msg_1"`.
+
+@ 2 2 0 0db2eb329c3377a40dca1f729823213e
++           ( Llm.Request(Llm.Id.request("aapl"), "Summarize your recommendation for AAPL."),
++             Llm.Request(Llm.Id.request("msft"), "Summarize your recommendation for MSFT.") )
+
+@ 0 3 0 1fca386f1f8e8d670f90a541840661e7
++         val call = Llm.Content.ToolUse("toolu_1", "price", j"""{"ticker": "AAPL"}""")
++         val answer = Llm.Content.ToolResult("toolu_1", List(Llm.Content.Textual("211.5")))
++         val failed = Llm.Content.ToolResult("toolu_1", List(Llm.Content.Textual("no such ticker")), failure = true)
+
+@ 0 1 0 077203d4b12401411e25055612031abd
++         val plain = Llm.Message(Llm.Role.User, "Tallest mountain in Estonia?")
+
+@ 0 1 0 190569f0e57c54b01b1f0f68007c6761
++               ( Llm.Content.Textual("What is in this picture?"),
+
+@ 0 1 0 1087b73f39b85ce7068ff6f7c50fddbe
++         val reply: Llm.Reply = claude.session(llm.ask("Tallest mountain in Estonia?"))
+
+@ 0 1 0 07c62ffed8f398ed1308682d16b2afb0
++               Llm.Event.Opened(0, Llm.Content.ToolUse("id1", "price", j"{}")),
+
+@ 0 1 0 0fb6d9247ae4f10f0ec6801fbc0f9374
++           def name: Text = "scripted"
+
+@ 0 2 0 03a6b3c57937f8e6015fcb5f8c49d625
++             case Llm.Error.Reason.Unauthorized => Out.println("check the API key")
++             case Llm.Error.Reason.TooLarge     => Out.println("shorten the conversation")
+
+@ 0 1 0 153ddedd54b96a0d11610b6337beac43
++             val reply = claude.session(llm.ask("Hello"))
+
+@ 0 1 0 16c1a9a6a1bfa5cb0c956f91dac0c939
++           val response = llm.stream("Write a limerick about Tallinn.")
+
+@ 4 1 0 1dabf0f7c7087e5f09429ec9b73b59eb
++               val asked = Llm.Message(Llm.Role.User, "Price AAPL?")
+
+@ 4 1 0 00867dd8a1993d23068a3f0441863b3f
++               val asked = Llm.Message(Llm.Role.User, "Price AAPL?")
+
+@ 8 1 0 0fc39708b01aed4910ed511698abf16d
++                   List(Llm.Content.ToolUse("toolu_1", "price", j"""{"ticker": "AAPL"}""")) )
+
+@ 4 1 0 16e248854a9674be1d7663bf48063ee0
++               val asked = Llm.Message(Llm.Role.User, "Price AAPL?")
+
+@ 8 1 0 19391acf448f83a01f70e5fe367a4403
++                   List(Llm.Content.ToolUse("toolu_1", "price", j"""{"ticker": "AAPL"}""")) )
+
+@ 12 1 0 0f220cef203b5645180ea1ec35b94e3c
++                   List(Llm.Content.ToolResult("toolu_1", List(Llm.Content.Textual("211.5")))) )
+
+@ 4 1 0 0891ba1bb74714ee08aece8823bc19c8
++               val asked = Llm.Message(Llm.Role.User, "Price AAPL?")
+
+@ 8 1 0 168cba01c653bced1e82add217b62e93
++                   List(Llm.Content.ToolUse("toolu_1", "price", j"""{"ticker": "AAPL"}""")) )
+
+@ 12 1 0 15b0dec360ce3d0a18b3e7508679b1ed
++                   List(Llm.Content.ToolResult("toolu_1", List(Llm.Content.Textual("211.5")))) )
+
+@ 0 1 0 0f1cef74f0377ae8086886adf4bb27f5
++               val answered = Llm.Message(Llm.Role.Assistant, "AAPL is trading at 211.50 dollars.")
+
+@ 0 1 0 177aab4a939323531bf56a1af420c4da
++           llm.ask("Compare AAPL and MSFT.")
+
+@ 4 1 0 0348cadad3727bca148ef66c20147528
++             val claude = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 4 2 0 1e1d34d57d384e2a05779c8afd9210e4
++             val claude = Anthropic("claude-sonnet-4-5", "sk-ant-…")
++               . prompted("Be terse.")
+
+@ 4 2 0 01e3fae680f780ba0a7e25ae53c5d197
++             val claude = Anthropic("claude-sonnet-4-5", "sk-ant-…")
++               . prompted("Be terse.")
+
+@ 1 1 0 1bad254f693cedb51e832856c7d427cc
++         llm.ask("What is the tallest mountain in Estonia?")
+
+@ 2 2 0 1ea3b7f992b614dc15ef2c1e9c9b5a4c
++           ( Llm.Request(Llm.Id.request("aapl"), "Summarize your recommendation for AAPL."),
++             Llm.Request(Llm.Id.request("msft"), "Summarize your recommendation for MSFT.") )
+
+@ 0 1 0 067307a8571ceaaf1ea33b4f93e4d0bb
++       val batch = claude.prompted("Be terse.").elicitAll[Appraisal](requests)
+
+@ 0 1 0 12cbe99612b511ee1c2852aa7d0f619b
++       val resumed = claude.batch[Appraisal]("msgbatch_1".as[Llm.Id[Anthropic.Batch[?]]])
+
+@ 0 1 0 1c32bc395aa33fef1b1c70afccbc256e
++       claude.countTokens(List(question), system = "Be terse.")
+
+@ 0 2 0 17a3db91058724551020e2685cf29a66
++       val gpt = OpenAI("gpt-5", "sk-…").warmth(0.2)
++       val local = OpenAI.compatible(url"http://localhost:11434/v1", "llama3")
+
+@ 1 1 0 14147f325063245319ef7ce1ab822df4
++         llm.ask("What is the tallest mountain in Estonia?")
+
+@ 0 1 0 1a1a3e052474ea0f14a361e1286e8941
++       `OpenAI.compatible(url"http://localhost:11434/v1", "llama3")` for a keyless local
+
+@ 0 1 0 10bc1dbd9859df4900faf70d53068fd1
++           llm.ask("What is the tallest mountain in Estonia?")
+
+@ 0 1 0 04a8a4f725ffae37110330eed5d631e2
++       val gemini = Gemini("gemini-2.5-pro", "AIza…").prompted("Be terse.").limit(256)
+
+@ 1 1 0 0f47a5768d211f5b1c8ac1b112843c5c
++         llm.ask("What is the tallest mountain in Estonia?")

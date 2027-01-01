@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 154410368401fdab0f75ea81bf23bcfb
++       val notice = Parser.parse("# Exit\n\nPursued by a *bear*.")
+
+@ 2 1 0 0a69498b48b83e5f0cd9e4bff27f8cc5
++       val notice = Parser.parse("# Exit\n\nPursued by a *bear*.")

@@ -13,10 +13,10 @@ frame
       def name(number: Int): Text = PeriodicTable(number).name
 frame
   label A name for the absent case
-  highlight or(t"undiscovered")  what absence means here
+  highlight or("undiscovered")  what absence means here
   code
       def name(number: Int): Text =
-        PeriodicTable(number).let(_.name).or(t"undiscovered")
+        PeriodicTable(number).let(_.name).or("undiscovered")
 ##
 ```
 

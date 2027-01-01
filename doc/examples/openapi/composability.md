@@ -15,11 +15,11 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, construables.pngConstruable
 
       given museumAuth: ("MuseumPlaceholderAuth" is Credential to Auth) =
-        Credential(Auth.Basic(t"feste", t"hey-ho"))
+        Credential(Auth.Basic("feste", "hey-ho"))
 
       val museum = Api(cp"/openapi/redocly/museum.yaml")
 
-      val ticket: Raster in Png = museum.tickets(t"a1").qr.get.call()
+      val ticket: Raster in Png = museum.tickets("a1").qr.get.call()
 ##
 ```
 

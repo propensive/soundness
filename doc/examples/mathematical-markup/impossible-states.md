@@ -12,14 +12,14 @@ frame
   code
       import Mathml.*
 
-      val half = Math(Mfrac(Mn(t"1")))
+      val half = Math(Mfrac(Mn("1")))
 frame
   label A numerator and a denominator
-  highlight Mn(t"2")  the second part, which the type asks for
+  highlight Mn("2")  the second part, which the type asks for
   code
       import Mathml.*
 
-      val half = Math(Mfrac(Mn(t"1"), Mn(t"2")))
+      val half = Math(Mfrac(Mn("1"), Mn("2")))
 ##
 ```
 

@@ -19,7 +19,7 @@ detail
     import prophesy.*
 
     trait Creature extends Dynamic:
-      def selectDynamic(name: String): Text = t""
+      def selectDynamic(name: String): Text = ""
 
     object Creature extends Completable:
       def completions(using quotes: scala.quoted.Quotes)
@@ -28,7 +28,7 @@ detail
 
         import quotes.reflect.*
 
-        List(t"habitat", t"diet").map: name =>
+        List("habitat", "diet").map: name =>
           Completion(name, Completion.Kind.Term, Syntax(TypeRepr.of[Text]))
     ```
 
@@ -66,7 +66,7 @@ entry .Completable   the interface through which a `Dynamic` type's companion of
       import prophesy.*
 
       trait Creature extends Dynamic:
-        def selectDynamic(name: String): Text = t""
+        def selectDynamic(name: String): Text = ""
 
       object Creature extends Completable:
         def completions(using quotes: scala.quoted.Quotes)
@@ -75,7 +75,7 @@ entry .Completable   the interface through which a `Dynamic` type's companion of
 
           import quotes.reflect.*
 
-          List(t"habitat", t"diet").map: name =>
+          List("habitat", "diet").map: name =>
             Completion(name, Completion.Kind.Term, Syntax(TypeRepr.of[Text]))
       ```
 
@@ -102,7 +102,7 @@ entry .Completion   one completion candidate: the text to insert, its kind, its 
 
       def candidate(using quotes: scala.quoted.Quotes): Completion =
         import quotes.reflect.*
-        Completion(t"habitat", Completion.Kind.Term, Syntax(TypeRepr.of[Text]), t"where it lives")
+        Completion("habitat", Completion.Kind.Term, Syntax(TypeRepr.of[Text]), "where it lives")
       ```
 
       `Completion` is not exported to the `soundness` umbrella, where exoskeleton's
@@ -134,7 +134,7 @@ entry .Completions   the answer to a completion request: the region to replace a
       given LocalClasspath = LocalClasspath.of(Classloader[Option[Int]])
       import highlighting.typecheckedScala
 
-      val source = t"val xs = List(1, 2, 3)\nval y = xs.m"
+      val source = "val xs = List(1, 2, 3)\nval y = xs.m"
       Scala.highlight(source, caret = source.length.z).completions.lay(Nil)(_.items.map(_.name))
       ```
 
@@ -203,7 +203,7 @@ entry .Lexeme   a token abstracted for keyword completion: keywords and symbols 
 
       // the caret in `transparent inline |`, read outwards
       val context: List[Lexeme] =
-        List(Lexeme.Keyword(t"inline"), Lexeme.Keyword(t"transparent"), Lexeme.Break)
+        List(Lexeme.Keyword("inline"), Lexeme.Keyword("transparent"), Lexeme.Break)
       ```
   refer prophesy.KeywordPattern
   entry .Bracket   the shape of a bracket lexeme: `Round`, `Square` or `Brace`
@@ -223,18 +223,18 @@ entry .KeywordPattern   a trie over reversed lexeme contexts, answering which ke
       import prophesy.*
       import KeywordPattern.{Element, Expectation}
 
-      val definition = Keywords(Set(t"def", t"given"))
+      val definition = Keywords(Set("def", "given"))
 
       val tree = KeywordPattern
         ( Unset,
           List
-            ( Element.Exact(Lexeme.Keyword(t"inline")) -> KeywordPattern
-                ( Keywords(definition.keywords + t"if"),
-                  List(Element.Exact(Lexeme.Keyword(t"transparent")) -> KeywordPattern(definition)) ),
-              Element.Exact(Lexeme.Symbol(t".")) -> KeywordPattern(Keywords(Set(), Expectation.Nothing)) ) )
+            ( Element.Exact(Lexeme.Keyword("inline")) -> KeywordPattern
+                ( Keywords(definition.keywords + "if"),
+                  List(Element.Exact(Lexeme.Keyword("transparent")) -> KeywordPattern(definition)) ),
+              Element.Exact(Lexeme.Symbol(".")) -> KeywordPattern(Keywords(Set(), Expectation.Nothing)) ) )
 
-      tree(List(Lexeme.Keyword(t"inline"), Lexeme.Keyword(t"transparent")))   // definition
-      tree(List(Lexeme.Keyword(t"inline"), Lexeme.Literal))   // the `inline` default, with `if`
+      tree(List(Lexeme.Keyword("inline"), Lexeme.Keyword("transparent")))   // definition
+      tree(List(Lexeme.Keyword("inline"), Lexeme.Literal))   // the `inline` default, with `if`
       tree(Nil)   // Keywords.empty
       ```
 
@@ -278,7 +278,7 @@ entry .Keywords   the keywords plausible at a caret, and what other content the 
       import soundness.*
       import prophesy.*
 
-      val found: Keywords = ScalaKeywords.pattern(List(Lexeme.Keyword(t"def")))
+      val found: Keywords = ScalaKeywords.pattern(List(Lexeme.Keyword("def")))
       found.expectation == KeywordPattern.Expectation.TermBinding
       ```
   entry .empty   no keywords and no expectation: the result of a lookup which matched nothing
@@ -312,7 +312,7 @@ entry .ScalaKeywords   Scala 3's hard and soft keywords, and the curated keyword
             import soundness.*
             import prophesy.*
 
-            ScalaKeywords.pattern(List(Lexeme.Keyword(t"inline"))).keywords
+            ScalaKeywords.pattern(List(Lexeme.Keyword("inline"))).keywords
             // def, given, val, if, match, infix
       frame
         label After `transparent inline`, only a definition
@@ -320,7 +320,7 @@ entry .ScalaKeywords   Scala 3's hard and soft keywords, and the curated keyword
             import soundness.*
             import prophesy.*
 
-            ScalaKeywords.pattern(List(Lexeme.Keyword(t"inline"), Lexeme.Keyword(t"transparent"))).keywords
+            ScalaKeywords.pattern(List(Lexeme.Keyword("inline"), Lexeme.Keyword("transparent"))).keywords
             // def, given
       frame
         label After `def`, a fresh name and no keywords
@@ -328,7 +328,7 @@ entry .ScalaKeywords   Scala 3's hard and soft keywords, and the curated keyword
             import soundness.*
             import prophesy.*
 
-            ScalaKeywords.pattern(List(Lexeme.Keyword(t"def")))
+            ScalaKeywords.pattern(List(Lexeme.Keyword("def")))
             // Keywords(Set(), TermBinding)
       ##
       ```

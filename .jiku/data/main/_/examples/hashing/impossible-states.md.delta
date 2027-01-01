@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 0ee06be856637f9400e096ef9f99a557
++       val digest: Digest in Sha2[256] = "Hello world".digest
+
+@ 4 1 0 14b4c7be2e1b67c11598780ae8300dcd
++       val digest: Digest in Sha2[256] = "Hello world".digest

@@ -33,9 +33,9 @@ parse
 supervise:
   val server = SocketServer(8080).handle:
     request.target match
-      case t"/"       => Http.Response(Http.Ok)(homePage)
-      case t"/status" => Http.Response(Http.Ok)(t"OK")
-      case _          => Http.Response(Http.NotFound)(t"No such page")
+      case "/"       => Http.Response(Http.Ok)(homePage)
+      case "/status" => Http.Response(Http.Ok)("OK")
+      case _          => Http.Response(Http.NotFound)("No such page")
 ```
 
 "Supervise: the server is a socket server on port 8080 that handles — match the request's
@@ -47,15 +47,15 @@ The same test applied elsewhere:
 ```scala fuel
 parse
 ##
-worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Never)
+worktree.merge(Git.Branch("feature"), worktree.head(), ff = Git.FastForward.Never)
 
 path.open[Directory](Read & Exclusive): dir ?=>
-  (dir/"greeting.txt").overwrite(t"Hello directory")
+  (dir/"greeting.txt").overwrite("Hello directory")
 
 5.25.pm on 2018-Aug-11
 
 key.uncloak:
-  t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+  "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
 ```
 
 Each reads as a statement about the domain rather than as an instruction to a machine.
@@ -70,7 +70,7 @@ column  Expression
 column  Rests on
 column  The reader sees
 row  `path.open[Directory](Read & Exclusive)`  a [scoped capability](delimited-scopes.md), a type-level grant set, and [capture checking](capture-checking.md) proving the handle does not escape  a directory being opened for exclusive reading
-row  `t"2011-12-13".as[Date]`  a typeclass resolved by target type, a contextual error strategy, and a calendar  text becoming a date
+row  `"2011-12-13".as[Date]`  a typeclass resolved by target type, a contextual error strategy, and a calendar  text becoming a date
 row  `5.25.pm on 2018-Aug-11`  a compiletime-checked literal, an [infix](infix-types.md) constructor, and validation that rejects `13.00.am`  a time on a date
 ```
 

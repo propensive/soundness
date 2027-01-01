@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 06ca0ca2075de2a216a54fd198b5541b
++         "Pray come to the feast.".send(subject = "A feast at the Capulets'", to = guest)
+
+@ 0 1 0 096cb9772833cc4708b757e9ef0a36d3
++       val menu = Asset("menu.csv", media"text/csv", Chain("course,dish\n1,marchpane".in[Data]))
+
+@ 0 2 0 1aff22b0533d96e616058e9cfdf92ecf
++         Email("Pray come to the feast.").attach(menu)
++         . send(subject = "A feast at the Capulets'", to = guest)

@@ -27,7 +27,7 @@ frame
       import cryptoPermits.permitUnauthenticatedCrypto, codepages.utf8Codepage
 
       def seal(key: SymmetricKey[Aes[256]]) = key.uncloak:
-        t"I am not what I am".encrypt(InitializationVector.random)
+        "I am not what I am".encrypt(InitializationVector.random)
 ##
 ```
 

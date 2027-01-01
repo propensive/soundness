@@ -1,0 +1,125 @@
+jiku 2 release
+
+@ 0 1 0 1c7e83a7f58ea1b318fdee3f9de39764
++     val code: SourceCode = Scala.highlight("val xs = List(1, 2, 3)")
+
+@ 0 2 0 034147d491bd42aa02c7e91f3bb0f75c
++     val typed = Scala.highlight("val xs = List(1, 2, 3)")
++     typed.lines.to[List].flat.seek(_.text == "xs").let(_.meta).let(_.tpe.qualified)
+
+@ 0 1 0 16477e7438b9b0800668d72058ada090
++       val code = Scala.highlight("def twice(n: Int): Int =\n  n * 2")
+
+@ 0 1 0 01329dbfb6ffda6b1076413e9f50ee9a
++       code(2).map(_.text).join // "  n * 2"
+
+@ 0 2 0 068a85b70b90adaf078f5d6d92e7f6fb
++         val token = SourceCode.Token("xs", SourceCode.Accent.Term, role = SourceCode.Token.Role.Binding)
++         token.show      // "xs"
+
+@ 0 1 0 08abb569caec988d107dfd53ce0fe0e9
++         // SourceCode.Token(text:"xs" ╱ accent:Term ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:｢Binding｣ ╱ sort:○ ╱ qualities:○)
+
+@ 0 1 0 1213a9743448342719f776a84a3b36cf
++         `Token(text:"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○ ╱ sort:○ ╱ qualities:○)`.
+
+@ 0 2 0 1f0acdefb90faedc15bf32b886254649
++           val tokens = Scala.highlight("val xs = List(1, 2, 3)").lines.to[List].flat
++           tokens.seek(_.text == "xs").let(_.meta).let(_.tpe.qualified)
+
+@ 0 1 0 1d7b83c6765623720d5a423e86f3fbbb
++           tokens.seek(_.text == "List").let(_.meta).let(_.elaboration).let(_.typeArguments)
+
+@ 0 1 0 0ce2808ea372ea2203d5e7fe777b4476
++           val tokens = Scala.highlight("def gg[TT](vv: TT) = vv").lines.to[List].flat
+
+@ 0 3 0 183e438f93e6213c0f415da64cae017d
++           val tokens = Scala.highlight("def duel(blade: Int): Int = blade").lines.to[List].flat
++           tokens.seek(_.text == "duel").let(_.sort)    // Sort.Def
++           tokens.seek(_.text == "blade").let(_.sort)   // Sort.Parameter
+
+@ 0 1 0 0b85de0d9915665a0a90efbf6fbb123d
++           A sort shows as its name in lower case: `Sort.TypeParameter.show == "typeparameter"`.
+
+@ 0 3 0 0f36db3b5f7c34c1006228186c290beb
++           val tokens = Scala.highlight("inline def swift: Int = 3").lines.to[List].flat
++           tokens.seek(_.text == "swift").let(_.qualities)    // Set(Quality.Inline)
++           tokens.seek(_.text == "inline").let(_.qualities)   // Set(Quality.Inline)
+
+@ 0 1 0 16e0c36e6690bed61c8b665091be3109
++         An accent shows as its name in lower case: `SourceCode.Accent.Keyword.show == "keyword"`.
+
+@ 0 3 0 17330afa6119793117098f1845bdc1a4
++       Scala.highlight("val xs = List(1, 2, 3)")
++       Scala.highlight("List[Int]", Scala.Context.Type)
++       Java.highlight("int n = 1;")
+
+@ 0 2 0 0bdb3c733eba4c181ca736835525196e
++               val code = Scala.highlight("val xs = List(1, 2, 3)")
++               code.lines.to[List].flat.seek(_.text == "xs").let(_.meta)   // Unset
+
+@ 0 2 0 105f731b962b7e7c1598b84b3e8e19f2
++               val code = Scala.highlight("val xs = List(1, 2, 3)")
++               code.lines.to[List].flat.seek(_.text == "xs").let(_.meta).let(_.tpe.qualified)
+
+@ 0 1 0 1270e020ba556e470bd9c4c46f7ec4e3
++               Scala.highlight("val n: Int = \"oops\"").diagnostics.size   // 1
+
+@ 0 2 0 1a0c33963b01a59d15ef40dc5645a2ad
++       Scala.highlight("xs.map(_ + 1)", Scala.Context.Term)
++       Scala.highlight("Map[Text, List[Int]]", Scala.Context.Type)
+
+@ 0 1 0 09f4411141aaec02158c7b6c10b84f23
++       val typed = "val x = 1\nva"
+
+@ 0 1 0 1660bd84cced823d1fa728679741c8b8
++       val source = "val xs = List(1, 2, 3)\nval y = xs.m"
+
+@ 0 1 0 163d7da5c8570e6f1e2c7d99303063ba
++       Java.highlight("public static void main(String[] args) {}")
+
+@ 0 1 0 1ade2f57974836c009e7c7cc5666afb9
++       Scala.highlight("val n: Int = \"oops\"").diagnostics.map(_.message)
+
+@ 0 1 0 1a594ea3c86bc7cd1405f34514ac5ebf
++         compilation.compile(Map("earlier.scala" -> "object Earlier:\n  val number: Int = 1\n"))
+
+@ 0 1 0 106b4623b584404a1dc6e5e47605a25a
++         Scala.highlight("val later = Earlier.number").diagnostics   // Nil: Earlier is in scope
+
+@ 0 1 0 0df5fdcad8106f33165e3d110d83b46e
++       Scala.highlight("val n: Int = \"oops\"").diagnostics.map: diagnostic =>
+
+@ 0 4 0 01f322847ae3a72e0301533493013af4
++       Fragment.memberBase("text.le", 7)            // ("text.", "le")
++       Fragment.infixBase("hal(nym, sly) ma", 16)   // ("hal(nym, sly).", "ma")
++       Fragment.unclosed("hal(nym, List[Int")       // List(']', ')')
++       Fragment.groups("def f[T](a: T)(using c: C): T")   // List("a: T", "using c: C")
+
+@ 0 1 0 07bb9e5d940112db1d20680dbef0be60
++       against. `memberBase("text.length", 7)` is `("text.", "le")`: the partial ends at
+
+@ 0 1 0 030f309a1cf5556e03787315f07539c1
++       and the partial name: `infixBase("xs ma", 5)` is `("xs.", "ma")`. The base is
+
+@ 0 1 0 1355dd9a9b6f3c1509e5b8301273b251
++       an operator, a space or an open bracket at depth zero: `expressionStart("a + hal.nym")`
+
+@ 0 1 0 1ed60347c184ebcf0b594b2878f07dc4
++       `unclosed("hal(nym, List[Int")` is `List(']', ')')`, so appending them in order
+
+@ 0 1 0 14dbd82a128225dd0bc2c3f2ac115411
++       `split("a.*, b.{c, d}, e.given", ',')` is `a.*`, ` b.{c, d}` and ` e.given`: a
+
+@ 0 2 0 13ff5cb2cb033be91d87beb6f2f6ab04
++       Lexis.context("val x = 1\nva", 12.z)
++       // ("va", List(Break, Literal, Symbol(=), Term, Keyword(val), Start))
+
+@ 1 1 0 063b17405d48ecfb0f74c8544acac5d7
++               val code = Scala.highlight("def twice(n: Int): Int =\n  n * 2")
+
+@ 1 1 0 1b47376bb9a3d6310e526250fa84bfae
++               val code = Scala.highlight("def twice(n: Int): Int =\n  n * 2")
+
+@ 0 1 0 06ef0ad5c547523e0be5c0168cb74eb2
++       Parser.parse("```scala\nval xs = List(1, 2, 3)\n```").html

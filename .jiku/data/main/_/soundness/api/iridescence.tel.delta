@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1925e6575d21ea0f17c142c46716e18d
++     violet.inspect   // "#f0f"
+
+@ 0 1 0 0635e733c4d2db8c1e3426f583104dce
++     colour.inspect          // "rgb32(1023, 4095, 0)"

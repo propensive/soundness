@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 14d6fcb3a9ffcbce0122b19196096c6b
++       val cast = "Bottom,261\nQuince,121\nFlute,58".source[Text]
+
+@ 2 1 0 01ea1ebf272f9f34066c79552f589bfd
++       val cast = "Bottom,261\nQuince,121\nFlute,58".source[Text]

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 4 2 0 069dd86dd6631cd912a013a5f01fab5f
++       val Rehearse = Subcommand("rehearse", "run through a scene")
++       val Perform = Subcommand("perform", "stage the whole play")
+
+@ 4 2 0 171fdd73003fb0cc02b3cc0d33b31c8f
++       val Rehearse = Subcommand("rehearse", "run through a scene")
++       val Perform = Subcommand("perform", "stage the whole play")
+
+@ 0 2 0 0a54d78621bbd3530e0180dd98d26401
++           case Rehearse() :: _ => Out.println("rehearsing"); Exit.Ok
++           case Perform() :: _  => Out.println("performing"); Exit.Ok

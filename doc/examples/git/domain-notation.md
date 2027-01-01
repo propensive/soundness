@@ -12,14 +12,14 @@ frame
   code
       import strategies.throwUnsafely
 
-      val branch: Git.Ref = Git.Refs / t"heads" / t"second-quarto"
+      val branch: Git.Ref = Git.Refs / "heads" / "second-quarto"
 frame
   label A revision, counted back from HEAD
   highlight head(1)  HEAD~1
   code
       import strategies.throwUnsafely
 
-      val branch: Git.Ref = Git.Refs / t"heads" / t"second-quarto"
+      val branch: Git.Ref = Git.Refs / "heads" / "second-quarto"
       val parent: Git.Revision = Git.Revision.head(1)
 ##
 ```

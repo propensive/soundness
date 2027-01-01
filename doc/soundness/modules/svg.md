@@ -174,7 +174,7 @@ type, not text, so a reference to a definition which does not exist is not silen
 written:
 
 ```scala
-val named = Outline(id = Svg.Id(t"plus")).moveTo((0, 0)).closed
+val named = Outline(id = Svg.Id("plus")).moveTo((0, 0)).closed
 ```
 
 ### Groups, polylines and text
@@ -184,7 +184,7 @@ The axes of a [chart](charts.md), or one series of it, are a group, so that the 
 can be found and replaced, by its identifier, when it changes:
 
 ```scala
-val axes = Group(List(Rectangle((0, 0), 100, 60)), id = Svg.Id(t"axes"))
+val axes = Group(List(Rectangle((0, 0), 100, 60)), id = Svg.Id("axes"))
 ```
 
 A `Polyline` joins absolute points with straight segments, and becomes a `<polygon>` when it
@@ -210,7 +210,7 @@ the end of the run, and its baseline says which line of the glyphs lies on the p
 ```scala fuel
 run
 ##
-Out.println(Lettering((50, 70), t"time", Lettering.Anchor.Middle, Lettering.Baseline.Hanging).in[Xml].show)
+Out.println(Lettering((50, 70), "time", Lettering.Anchor.Middle, Lettering.Baseline.Hanging).in[Xml].show)
 ```
 
 A `Lettering` may also name its `font`. That is a `Font in Web`: a face, paired with a
@@ -224,7 +224,7 @@ typecheck
 ##
 given menlo: ((Typeface of "Menlo") is Typesettable in Web) = Web.local()
 
-Lettering((50, 70), t"time", font = Font(Typeface["Menlo"].bold))
+Lettering((50, 70), "time", font = Font(Typeface["Menlo"].bold))
 ```
 
 Every figure may have an inline `style`, which is a typed set of [CSS](css.md)
@@ -233,7 +233,7 @@ declarations, and an `id`:
 ```scala fuel
 run
 ##
-Out.println(Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id(t"box")).in[Xml].show)
+Out.println(Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id("box")).in[Xml].show)
 ```
 
 ### Gradients and color
@@ -243,7 +243,7 @@ and a [color](colors.md). The offset is a [bounded number](numbers.md#bounded-nu
 one outside the range does not compile:
 
 ```scala
-val fade = Svg.LinearGradient(Svg.Id(t"fade"), Stop(0.0, WebColors.Red), Stop(1.0, WebColors.Blue))
+val fade = Svg.LinearGradient(Svg.Id("fade"), Stop(0.0, WebColors.Red), Stop(1.0, WebColors.Blue))
 ```
 
 ```scala fuel
@@ -276,7 +276,7 @@ vocabulary is validated by the types of the figures, so no `XmlSchema` is needed
 ```scala
 import dysasymptotics.linearSize
 
-val svg = t"""<svg width="50" height="50"><rect x="0" y="0" width="10" height="10"/></svg>"""
+val svg = """<svg width="50" height="50"><rect x="0" y="0" width="10" height="10"/></svg>"""
         . read[Svg]
 ```
 
@@ -294,7 +294,7 @@ so a file is read in the same way as a bare element. `load[Svg]` keeps it, and g
 `Document[Svg]`, whose metadata has the encoding.
 
 ```scala
-val saved = t"""<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+val saved = """<?xml version="1.0" encoding="UTF-8" standalone="no"?>
                 <!-- created by a drawing tool -->
                 <svg width="100" height="100"/>""".read[Svg]
 ```
@@ -304,7 +304,7 @@ them, and a `viewBox` names the rectangle of user space which the viewport shows
 kept, and are written back as they were read:
 
 ```scala
-val sized = t"""<svg width="48.5mm" height="20mm" viewBox="0 0 48.5 20"/>""".read[Svg]
+val sized = """<svg width="48.5mm" height="20mm" viewBox="0 0 48.5 20"/>""".read[Svg]
 ```
 
 ```scala fuel

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 1d2d802fe4679e1510ff8a919f9e0e92
++       val error = capture[IpAddress.Error]("192.168.256.1".as[Ipv4])
+
+@ 4 1 0 19f6ac483837e8851828555480ec2c90
++       val error = capture[IpAddress.Error]("192.168.256.1".as[Ipv4])

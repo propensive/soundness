@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 1207a9eca3ceaa14182f28824be3b082
++       val sonnet = "Shall I compare thee to a summer's day?".in[Data]
+
+@ 0 1 0 1a3bdda81ad8c0ca00e037e7c20deb15
++       val sonnet = Chain("Shall I compare thee ".in[Data], "to a summer's day?".in[Data])
+
+@ 4 1 0 127506390a8d6e6509c6cf63a3238ea2
++       val sonnet = "Shall I compare thee to a summer's day?".in[Data]

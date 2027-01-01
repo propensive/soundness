@@ -40,11 +40,11 @@ detail
     import strategies.throwUnsafely
     import attributives.textAttributive
 
-    val page = Html(Head(Title("Hello")), Body(P("Hello world"), Img(src = t"dog.jpg")))
-    page.show                                   // t"<html><head>…</head><body>…</body></html>"
+    val page = Html(Head(Title("Hello")), Body(P("Hello world"), Img(src = "dog.jpg")))
+    page.show                                   // "<html><head>…</head><body>…</body></html>"
     h"<ol><li>Alpha<li>Beta</ol>" == Ol(Li("Alpha"), Li("Beta"))
-    t"<p>Hello <em>world</em></p>".read[Html of "p"]
-    t"<html><body><p>Hi</p></body></html>".load[Html]
+    "<p>Hello <em>world</em></p>".read[Html of "p"]
+    "<html><body><p>Hi</p></body></html>".load[Html]
     ```
 
     Reading needs a `Dom` and, unless `recoveries.permissiveRecovery` is in scope, a
@@ -112,11 +112,11 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
             import htmlDoms.whatwg.*
             import attributives.textAttributive
 
-            val image = Img(src = t"puppy.jpg")                 // Html.Element of "img"
+            val image = Img(src = "puppy.jpg")                 // Html.Element of "img"
       frame
         label An attribute assigned, giving a new value
         code
-            val described = image.alt = t"A young dog"          // <img src="puppy.jpg" alt="A young dog">
+            val described = image.alt = "A young dog"          // <img src="puppy.jpg" alt="A young dog">
       frame
         label Children applied to a container
         code
@@ -187,7 +187,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
   entry .media   a `Document[Html]` has the media type `text/html; charset=UTF-8`
       The `Media` given which lets a `Document[Html]` be served as an HTTP response body, or
       sent as a request body, with the right `Content-Type`. It is in implicit scope.
-  entry .doctype   the `<!DOCTYPE html>` header, as `Html.Doctype(t"html")`
+  entry .doctype   the `<!DOCTYPE html>` header, as `Html.Doctype("html")`
   entry .nodes   flattens a `List[Html]` to an `Array[Html.Node]`, unwrapping fragments
       An extension on `List[Html]`: each `Html.Fragment` contributes its nodes and each node
       itself, so the result is the flat sequence a parent's children array holds. The tags'
@@ -228,8 +228,8 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
       import htmlDoms.whatwg.*
       import strategies.throwUnsafely
 
-      t"<ul><li>First<li>Second</ul>".read[Html of Flow] == Ul(Li("First"), Li("Second"))
-      t"<div>a</div><p>b</p>".read[Html of Flow] == Html.Fragment(Div("a"), P("b"))
+      "<ul><li>First<li>Second</ul>".read[Html of Flow] == Ul(Li("First"), Li("Second"))
+      "<div>a</div><p>b</p>".read[Html of Flow] == Html.Fragment(Div("a"), P("b"))
       ```
   entry .strictAggregable2   `read[Html]`: parses text as any nodes the DOM defines, failing on any error
       As `Html.strictAggregable`, with every element of the `Dom` admitted at the top level
@@ -253,7 +253,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
       import htmlDoms.whatwg.*
       import strategies.throwUnsafely
 
-      val document: Document[Html] = t"<title>Hi</title><p>Hello</p>".load[Html]
+      val document: Document[Html] = "<title>Hi</title><p>Hello</p>".load[Html]
       document.root == Html(Head(Title("Hi")), Body(P("Hello")))
       document.metadata.dom == whatwg
       ```
@@ -272,7 +272,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
       import htmlDoms.whatwg.*
       import recoveries.permissiveRecovery
 
-      t"<p>unclosed".read[Html of Flow] == P("unclosed")
+      "<p>unclosed".read[Html of Flow] == P("unclosed")
       t"""<div bogus="x"></div>""".read[Html of "div"]
       ```
   entry .permissiveAggregable2   `read[Html]` under `recoveries.permissiveRecovery`: recovers, never raises
@@ -315,9 +315,9 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
       import htmlDoms.whatwg
       import htmlDoms.whatwg.*
 
-      Ol(Li("Alpha"), Li("Beta")).show == t"<ol><li>Alpha</li><li>Beta</li></ol>"
-      Html.Comment("hello").show == t"<!--hello-->"
-      Br.show == t"<br>"
+      Ol(Li("Alpha"), Li("Beta")).show == "<ol><li>Alpha</li><li>Beta</li></ol>"
+      Html.Comment("hello").show == "<!--hello-->"
+      Br.show == "<br>"
       ```
 
       Text content escapes `&`, `<` and `>`; a double-quoted attribute value escapes `&` and
@@ -326,14 +326,14 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
   entry .inspectable   `html.inspect`: a node's compact source, escaped inside an `html"…"` literal
       The `Inspectable` given for every `Html` value: the same markup `show` produces, with
       its quotes and backslashes escaped, inside `html"…"`, so a
-      `Div(style = t"color: red")("hello")` inspects as
+      `Div(style = "color: red")("hello")` inspects as
       `html"<div style=\"color: red\">hello</div>"` — distinguishable from a `Text` holding
       the same markup, and from xylophone's `xml"…"`.
   entry .Vacuiscible   the mixin on an element made from a container tag: `apply(children*)` adds its children
     detail
-        A `Tag.Container` applied to attributes alone, as `Div(style = t"color: red")`,
+        A `Tag.Container` applied to attributes alone, as `Div(style = "color: red")`,
         yields an `Html.Element & Html.Vacuiscible`, whose `apply` takes the children in a
-        second argument list: `Div(style = t"color: red")("hello")`. Each child must be `Html`
+        second argument list: `Div(style = "color: red")("hello")`. Each child must be `Html`
         of the element's `Transport` — what the tag admits — or `Unset`, which is dropped. The
         result is an element of the same topic and form.
     entry #apply   the element with the given children, each checked against what the tag admits
@@ -349,21 +349,16 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
       `Html` is a `zephyrine.Parse.Format`, so a parse failure reads _the HTML was not valid at
       line 1, column 23 because the content ended while the tag `<ul>` was left open_.
   entry .text   converts a `Text` to an `Html of "#text"`, wherever text content is admitted
-      The `Conversion` which lets `P(t"Hello")` and `h"<p>$name</p>"` take a `Text` where a
+      The `Conversion` which lets `P("Hello")` and `h"<p>$name</p>"` take a `Text` where a
       child of a phrasing-content element is expected: the result is an `Html.Text` whose
       topic `"#text"` is a member of `Phrasing`. A `<ul>`, whose content excludes `"#text"`,
       rejects it.
-  entry .string   converts a `String` to an `Html of "#text"`, wherever text content is admitted
-      As `Html.text`, for string literals: `P("Hello world")`.
   entry .conversion3   widens an `Html of label` to an `Html of content` when `content` includes the label
       The `Conversion` which lets an `Html of "li"` stand where an `Html of "li" | "#text"`
       or an `Html of Flow` is expected: the label must be a member of the wider union.
   entry .comment   converts an `Html.Comment` to HTML of any content type
       A comment may appear anywhere, so it converts to `Html of content` for every content
       type.
-  entry .string2   converts a `String` to foreign text, `Html of "#foreign"`
-      Character data inside foreign content (SVG, MathML), as `Html.Element.foreign` builds
-      it: `Html.Element.foreign(t"mi", attributes, "π")`.
   entry .renderable   converts any value `Renderable in content` to the HTML it renders
       With a `List[Text] is Renderable in "li"` in scope, a `List[Text]` converts to an
       `Html of "li"` wherever one is admitted — `Ul(items)`, `h"<ol>$items</ol>"` — and not
@@ -398,10 +393,10 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
 
         try
           import strategies.throwUnsafely
-          t"<ul><li>First item</li>".read[Html of Flow]
+          "<ul><li>First item</li>".read[Html of Flow]
         catch
           case Parse.Error(Html, Html.Position(line, column, _, _), Html.Issue.Incomplete(tag)) =>
-            tag == t"ul"
+            tag == "ul"
         ```
 
         An unknown attribute is `UnknownAttribute` when the parser read a whole name and
@@ -459,7 +454,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
         a child element by its tag and its 1-based rank among the parent's child elements of
         that label — text and comments are not counted — and `attribute(name)` names an
         attribute of the last element. The first step names the document's root element
-        itself, so a path into an ordinary document begins `element(t"html")`.
+        itself, so a path into an ordinary document begins `element("html")`.
 
         ```scala
         import soundness.*
@@ -467,12 +462,12 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
         import strategies.throwUnsafely
         import parsing.trackPositions
 
-        val source = t"<html>\n  <body>\n    <p class=\"x\">Hi</p>\n  </body>\n</html>"
+        val source = "<html>\n  <body>\n    <p class=\"x\">Hi</p>\n  </body>\n</html>"
         val document = source.load[Html]
-        val paragraph = Html.Path().element(t"html").element(t"body").element(t"p")
+        val paragraph = Html.Path().element("html").element("body").element("p")
         document.locate(paragraph).let(_.line.n1)                        // 3
-        document.locate(paragraph.attribute(t"class")).let(_.column.n1)  // 8
-        document.locate(paragraph.element(t"missing"))                   // Unset
+        document.locate(paragraph.attribute("class")).let(_.column.n1)  // 8
+        document.locate(paragraph.element("missing"))                   // Unset
         ```
 
         A position spans the whole element, from its start tag to the end of its end tag; an
@@ -483,7 +478,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
         An enum: `Element(label, rank)`, the `rank`-th (1-based) child element with that label,
         and `Attribute(name)`, which may only be the last step.
     entry #steps   the steps, root first
-    entry #element   the path extended by a child element: `element(t"p")`, or `element(t"p", 2)` for the second
+    entry #element   the path extended by a child element: `element("p")`, or `element("p", 2)` for the second
     entry #attribute   the path extended by an attribute of its last element
   entry .positionable   `document.locate(path)`: resolves an `Html.Path` to the `Html.Position` a tracked load recorded
       The `Positionable` given for `Document[Html]`, in implicit scope. `locate` walks the
@@ -524,16 +519,16 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
     entry #body   the node's children as a fragment: empty for a text, comment or doctype
   entry .Comment   a comment node, `<!--text-->`
     detail
-        `Html.Comment(t"note")` renders as `<!--note-->`, and reads back from a comment in
+        `Html.Comment("note")` renders as `<!--note-->`, and reads back from a comment in
         the source with its text as written, including surrounding spaces. A comment is
         admitted in any content, through `Html.comment`, and equals a fragment holding only
         it.
     entry #text   the comment's text, between the delimiters
   entry .Text   a text node: character data, with topic `"#text"`
     detail
-        `Html.Text(t"Hello")` is what a `Text` or a string literal becomes as a child, through
+        `Html.Text("Hello")` is what a `Text` or a string literal becomes as a child, through
         `Html.text` and `Html.string`, and what the parser yields for character data, with
-        entities decoded: `t"to &amp; fro".read[Html of Flow] == Html.Text("to & fro")`. Its
+        entities decoded: `"to &amp; fro".read[Html of Flow] == Html.Text("to & fro")`. Its
         topic is `"#text"`, a member of `Phrasing`, so text is admitted exactly where the DOM
         admits it. It renders escaped (`&`, `<`, `>`), except inside a raw-text element; it
         equals a fragment holding only it. In a pattern, `case Html.Text("one")` matches the
@@ -542,14 +537,14 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
         Inside a scope which imports `Html.*`, the bare name `Text` means this node rather
         than `anticipation.Text`; write `Html.Text` instead.
     entry .foreign   character data inside foreign content, as `Html of "#foreign"`
-        `Html.Text.foreign(t"π")` is a text node admitted inside an `Html.Element.foreign`
+        `Html.Text.foreign("π")` is a text node admitted inside an `Html.Element.foreign`
         (SVG, MathML), whose content is typed `"#foreign"`.
     entry #text   the character data
     entry #Topic   `"#text"`
   entry .Element   an element: its tag name, its attributes, its children and whether it is foreign
     detail
         `Html.Element(label, attributes, children, foreign)` is what every tag application
-        builds — `Div(id = t"x")("hi")` is `Html.Element("div", Attributes(t"id" -> t"x"),
+        builds — `Div(id = "x")("hi")` is `Html.Element("div", Attributes("id" -> "x"),
         Array(Html.Text("hi")), false)` — and what `case Html.Element(label, attributes,
         children, _)` takes apart. Its static type usually says more: `Html.Element of "img"
         in Whatwg`, or `Html.Element of "ul" over "li" in Whatwg`.
@@ -564,9 +559,9 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
         import htmlDoms.whatwg
         import htmlDoms.whatwg.*
 
-        val image: Html.Element of "img" in Whatwg = Img(src = t"puppy.jpg")
-        val described = image.alt = t"A young dog"       // <img src="puppy.jpg" alt="A young dog">
-        described.alt                                    // t"A young dog"
+        val image: Html.Element of "img" in Whatwg = Img(src = "puppy.jpg")
+        val described = image.alt = "A young dog"       // <img src="puppy.jpg" alt="A young dog">
+        described.alt                                    // "A young dog"
         Div(P("body")) ^+ H1("title")                    // <div><h1>title</h1><p>body</p></div>
         Div(H1("title")) +^ (P("body") + P("more"))      // three children
         ```
@@ -581,8 +576,8 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
         `Attributes` or a `Map[Text, Optional[Text]]`. Its children are `Html of
         "#foreign"`: further foreign elements, or strings converted by `Html.string2`. The
         parser builds these for the content of `<svg>` and `<math>`:
-        `t"<svg><circle r=\"1\"/></svg>".read[Html of Flow]` is
-        `Svg(Html.Element.foreign(t"circle", Map[Text, Optional[Text]](t"r" -> t"1")))`.
+        `"<svg><circle r=\"1\"/></svg>".read[Html of Flow]` is
+        `Svg(Html.Element.foreign("circle", Map[Text, Optional[Text]]("r" -> "1")))`.
     entry #label   the tag name, lowercase
     entry #attributes   the attributes, in order, as an `Attributes`
     entry #children   the child nodes, as a frozen `Array[Html.Node]`
@@ -636,7 +631,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
     entry #body   the fragment itself
   entry .Doctype   a document type declaration, `<!DOCTYPE text>`
     detail
-        `Html.Doctype(t"html")` is the HTML5 header, which `Html.doctype` and
+        `Html.Doctype("html")` is the HTML5 header, which `Html.doctype` and
         `Whatwg#doctype` supply and a streamed `Document[Html]` writes first;
         `Html4Transitional#doctype` is the HTML 4.01 Transitional one. A doctype in a source
         is accepted by `load[Html]`, case-insensitively, and reported as
@@ -692,8 +687,8 @@ entry .h   the `h"…"` interpolator: an HTML literal parsed as the code compile
     import htmlDoms.whatwg.*
     import attributives.textAttributive
 
-    val content = t"important"
-    val location = t"https://example.com/dog.jpg"
+    val content = "important"
+    val location = "https://example.com/dog.jpg"
 
     h"<p>$content</p>"          // a body-content substitution
     h"<img src=$location>"      // an attribute-value substitution
@@ -738,12 +733,12 @@ entry .Attributes   an element's attributes: an ordered, immutable map from name
       import htmlDoms.whatwg
       import htmlDoms.whatwg.*
 
-      val attributes: Attributes = Attributes(t"class" -> t"a", t"hidden" -> Unset)
-      attributes(t"class")                 // t"a"
-      attributes(t"hidden")                // Unset: present, with no value
-      attributes.contains(t"hidden")       // true
-      attributes.updated(t"id", t"x").to[List]
-      Html.Element(t"div", attributes, Array(), false)
+      val attributes: Attributes = Attributes("class" -> "a", "hidden" -> Unset)
+      attributes("class")                 // "a"
+      attributes("hidden")                // Unset: present, with no value
+      attributes.contains("hidden")       // true
+      attributes.updated("id", "x").to[List]
+      Html.Element("div", attributes, Array(), false)
       ```
 
       Two `Html.Element`s are equal whatever order their attributes were written in;
@@ -853,13 +848,13 @@ entry .attributives   `Attributive` givens which widen what an attribute accepts
       a presence, so `Img(width = 64)` compiles and `Img(width = 1.5)` does not. The
       `Attributive` instances in `Attributive`'s companion cover the common types; where an
       attribute type has no instance for the value in hand, `textAttributive` makes a `Text`
-      acceptable for every attribute, so `Img(src = t"image.jpg")` stands where a URL is
+      acceptable for every attribute, so `Img(src = "image.jpg")` stands where a URL is
       expected. It is imported by name, since it deliberately bypasses the attribute's type.
   refer honeycomb.Attributive
   entry .textAttributive   a `Text` is acceptable as the value of any attribute, written as it is
       `[target] => Text is Attributive to target`: the text becomes the attribute's value
-      unchanged, whatever the attribute's declared type. With it in scope, `src = t"x.jpg"`,
-      `width = t"64"` and `colspan = t"2"` all compile; without it, each needs a value of the
+      unchanged, whatever the attribute's declared type. With it in scope, `src = "x.jpg"`,
+      `width = "64"` and `colspan = "2"` all compile; without it, each needs a value of the
       attribute's own type.
 
       ```scala
@@ -868,7 +863,7 @@ entry .attributives   `Attributive` givens which widen what an attribute accepts
       import htmlDoms.whatwg.*
       import attributives.textAttributive
 
-      Img(src = t"image.jpg", width = t"64")
+      Img(src = "image.jpg", width = "64")
       ```
 
 entry .stylesheets   what the class-name syntax `P.info(…)` may name, as a given to import by name
@@ -911,8 +906,8 @@ entry .recoveries   the recovering HTML parser, as a given to import by name
       import htmlDoms.whatwg.*
       import recoveries.permissiveRecovery
 
-      t"<p>unclosed".read[Html of Flow] == P("unclosed")
-      t"<html><body><p>a</b></p></body></html>".load[Html]
+      "<p>unclosed".read[Html of Flow] == P("unclosed")
+      "<html><body><p>a</b></p></body></html>".load[Html]
       ```
 
       The permissive given wins even when a tactic is also in scope, since the strict givens
@@ -982,7 +977,7 @@ entry .internal   the macros behind `h"…"`, tag application and `ClassList`, a
     entry .-   `attributes - key`, the same as `removed`
     entry .--   the attributes without each of several keys
     entry .updated   the attributes with a key set to a value, in place if present, appended if not
-        The value is `Optional`: `updated(t"disabled", Unset)` sets a presence attribute.
+        The value is `Optional`: `updated("disabled", Unset)` sets a presence attribute.
     entry .++   the attributes merged with another `Attributes` or a `Map`, the right side winning
         Keys of the left keep their positions, with the right's values where both have a key,
         and the right's new keys follow in its order.
@@ -1010,8 +1005,8 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       import htmlDoms.whatwg.*
       import attributives.textAttributive
 
-      Div(id = t"main")(H1("Title"), P("Hello ", Em("world")))
-      Img(src = t"puppy.jpg", width = 320, alt = t"A puppy")
+      Div(id = "main")(H1("Title"), P("Hello ", Em("world")))
+      Img(src = "puppy.jpg", width = 320, alt = "A puppy")
       ```
 
       Every tag is a `Tag` whose type records its name, what it may contain and that it belongs
@@ -1044,7 +1039,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       frame
         label A body grown from data
         code
-            val scores = List(t"Puck" -> 3, t"Snug" -> 1)
+            val scores = List("Puck" -> 3, "Snug" -> 1)
             val body = Tbody(scores.map { (name, score) => Tr(Td(name), Td(score.show)) }*)
             Table(header, body).show
       frame
@@ -1283,7 +1278,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry .hidden   `hidden` on every element: present, or `until-found`, as `Hidden`
       Its marker is `Hidden`, not `Presence`, so `hidden = true` needs a given from
       `Boolean` to `Hidden`, which the library does not provide; with
-      `attributives.textAttributive` in scope, `hidden = t""` writes the bare attribute.
+      `attributives.textAttributive` in scope, `hidden = ""` writes the bare attribute.
   entry .high   `high` on `<meter>`, as `Decimal`
   entry .href   `href` on `<a>` and `<area>`: the link target, as `Url`
   entry .href2   `href` on `<base>`: the document base URL, as `Url`
@@ -1584,14 +1579,14 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       import htmlDoms.whatwg.*
       import attributives.textAttributive
 
-      val image: Html.Element of "img" in Whatwg = Img(src = t"puppy.jpg", width = 50)
+      val image: Html.Element of "img" in Whatwg = Img(src = "puppy.jpg", width = 50)
       image.width                               // 50
-      (image.alt = t"A puppy").show             // <img src="puppy.jpg" width="50" alt="A puppy">
+      (image.alt = "A puppy").show             // <img src="puppy.jpg" width="50" alt="A puppy">
       ```
   entry #Input   `<input>`: a form control; a void tag with a preset for every `type`
     detail
         A `Tag.Void` whose `Topic` is `"input"`. `Input` alone is an input with no `type`
-        (a text field); each member presets `type`, so `Input.Email(name = t"email")` is
+        (a text field); each member presets `type`, so `Input.Email(name = "email")` is
         `<input type="email" name="email">`, and the parser reads `<input type="button">`
         back as `Input.Button`. An input takes `name`, `value`, `disabled`, `readonly`,
         `required`, `checked`, `placeholder`, `autocomplete`, `list`, `min`, `max`, `step`,
@@ -1605,11 +1600,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
         import htmlDoms.whatwg.*
         import attributives.textAttributive
 
-        Form(action = t"/signup")
-          ( Input.Email(name = t"email", required = true),
-            Input.Password(name = t"password"),
-            Input.Checkbox(name = t"terms", checked = true),
-            Input.Submit(value = t"Sign up") )
+        Form(action = "/signup")
+          ( Input.Email(name = "email", required = true),
+            Input.Password(name = "password"),
+            Input.Checkbox(name = "terms", checked = true),
+            Input.Submit(value = "Sign up") )
         ```
 
     entry .Capture   the values of an `<input type="file">`'s `capture`: `Environment` or `User`
@@ -1651,7 +1646,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
         A `Tag.Void` whose `Topic` is `"link"`, taking `href`, `rel`, `type`, `media`,
         `hreflang`, `sizes`, `as`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking`,
         `disabled`, `color`, `imagesizes`, `imagesrcset` and `fetchpriority`. Each member
-        presets `rel`, so `Link.Stylesheet(href = t"/style.css")` is
+        presets `rel`, so `Link.Stylesheet(href = "/style.css")` is
         `<link rel="stylesheet" href="/style.css">`, and the parser reads
         `<link rel="stylesheet">` back as `Link.Stylesheet`.
     entry .Alternate   `<link rel="alternate">`
@@ -1688,7 +1683,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry #Meta   `<meta>`: document metadata; a void tag with a preset for every standard `name`
     detail
         Takes `name`, `content`, `charset` and `http-equiv` (as `httpEquiv`). Each member
-        presets `name`, so `Meta.Viewport(content = t"width=device-width")` is
+        presets `name`, so `Meta.Viewport(content = "width=device-width")` is
         `<meta name="viewport" content="width=device-width">`, and the parser reads
         `<meta name="viewport">` back as `Meta.Viewport`. Unlike `#Area`, `#Input`,
         `#Link` and `#Track`, this object does not fix its `Topic`, `Transport` and
@@ -1773,7 +1768,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       import strategies.throwUnsafely
 
       t"""<svg><circle r="1"/></svg>""".read[Html of Flow]
-      // Svg(Html.Element.foreign("circle", Map(t"r" -> t"1")))
+      // Svg(Html.Element.foreign("circle", Map("r" -> "1")))
       ```
   entry #Table   `<table>`: a table, over `<caption>`, `<colgroup>`, `<thead>`, `<tbody>` and `<tfoot>`
       Whitespace only between children, and a boundary for formatting elements. A `<tr>`
@@ -1849,7 +1844,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
       import htmlDoms.html4Transitional.*
       import attributives.textAttributive
 
-      Html(Head(Title("Legacy")), Body(bgcolor = t"#ffffff")(Center(Font(color = t"red")("Hi"))))
+      Html(Head(Title("Legacy")), Body(bgcolor = "#ffffff")(Center(Font(color = "red")("Hi"))))
       ```
 
       Its attribute value markers are the `Whatwg` ones (`Textual`, `Url`, `Presence`,
@@ -2140,7 +2135,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
   entry #Input   `<input>`: a form control; a void tag with a preset for every HTML 4 `type`
     detail
         A `Tag.Void` whose `Topic` is `"input"`. Each member presets `type`;
-        `Input.Checkbox(name = t"terms", checked = true)` is
+        `Input.Checkbox(name = "terms", checked = true)` is
         `<input type="checkbox" name="terms" checked>`.
     entry .Hidden   `<input type="hidden">`
     entry .Text   `<input type="text">`
@@ -2225,9 +2220,9 @@ entry .Tag   an HTML tag as a value: applied to attributes and children, it make
       import attributives.textAttributive
 
       Br                                           // <br>
-      Img(src = t"image.jpg")                      // <img src="image.jpg">
+      Img(src = "image.jpg")                      // <img src="image.jpg">
       Div(Hr, P("Hello world"))                    // <div><hr><p>Hello world</p></div>
-      Textarea(name = t"details", rows = 5)("Details go here")
+      Textarea(name = "details", rows = 5)("Details go here")
       ```
 
       The checking is in the types. A tag's type is `Tag.Container of "ul" over "li" in
@@ -2266,7 +2261,7 @@ entry .Tag   an HTML tag as a value: applied to attributes and children, it make
       those children and rebuilds the element around them. Other children are left as they
       are, and a non-element origin is returned unchanged.
   entry .root   a synthetic root tag admitting the given labels; for the parser
-      `Tag.root(Set(t"html"))` is the invisible parent the parser reads into when the
+      `Tag.root(Set("html"))` is the invisible parent the parser reads into when the
       caller asks for `Html of "html"`; `read[Html of "ul" | "ol"]` uses one admitting both.
       Its `node` returns itself.
   entry .void   a void tag of a given label, with optional preset attributes
@@ -2299,7 +2294,7 @@ entry .Tag   an HTML tag as a value: applied to attributes and children, it make
     detail
         The class of every ordinary tag: a `Container of label over children in dom`,
         whose `#Result` is an `Html.Element & Html.Vacuiscible` — an element to which
-        children may still be supplied in a second argument list, `Div(id = t"x")(P("y"))`.
+        children may still be supplied in a second argument list, `Div(id = "x")(P("y"))`.
     entry #applyDynamic   `Tag.name(children*)`: an element with `name` as its class or id
         Dispatches `Div.panel(P("x"))` to make `<div class="panel"><p>x</p></div>`. The
         name is checked by the `Attribution of (? >: name)` in scope: `Attribution.empty`
@@ -2475,17 +2470,16 @@ entry .Attributive   how a value becomes an attribute's text, for an attribute's
       frame
         label A `Text` where a URL is expected needs the choice given
         code
-            Img(src = t"a.png")   // does not compile
+            Img(src = "a.png")   // does not compile
 
             locally:
               import attributives.textAttributive
-              Img(src = t"a.png").show   // <img src="a.png">
+              Img(src = "a.png").show   // <img src="a.png">
       ##
       ```
   refer honeycomb.Unattributive
   refer honeycomb.Attribute
   entry .textTextual   a `Text` as a `Whatwg.Textual` attribute value, as it is
-  entry .stringTextual   a `String` as a `Whatwg.Textual` attribute value, as it is
   entry .boolean   a `Boolean` as a `Whatwg.Presence` attribute: present when true, omitted when false
   entry .switch   a `Boolean` as a `Whatwg.Switch` attribute: `on` or `off`
   entry .truth   a `Boolean` as a `Whatwg.Truth` attribute: `true` or `false`
@@ -2509,7 +2503,7 @@ entry .Unattributive   how an attribute's text is read back as a typed value, by
       `Optional[Text]` an element holds for an attribute into a value, and is what
       `element.alt` or `element.width` on an `Html.Element` resolves through — the attribute
       given's `Topic` chooses the instance, so `Img(width = 50).width` is an `Optional[Int]`
-      and `Img(alt = t"x").alt` a `Text`. Only four givens exist, so an attribute of any other
+      and `Img(alt = "x").alt` a `Text`. Only four givens exist, so an attribute of any other
       marker cannot be read back by name.
 
       ```scala
@@ -2518,7 +2512,7 @@ entry .Unattributive   how an attribute's text is read back as a typed value, by
       import htmlDoms.whatwg.*
       import attributives.textAttributive
 
-      Img(alt = t"hello world").alt   // t"hello world"
+      Img(alt = "hello world").alt   // "hello world"
       Img(width = 50).width           // 50
       ```
   refer honeycomb.Attributive
@@ -2609,7 +2603,7 @@ entry .Renderable   how a value of any type becomes HTML, and what HTML it becom
 
       given (List[Text] is Renderable in "li") = list => Html.Fragment(list.map(Li(_))*)
 
-      val items = List(t"one", t"two", t"three")
+      val items = List("one", "two", "three")
       Ul(items)                 // a <ul> of three <li>s
       h"<ol>$items</ol>"
       items.html

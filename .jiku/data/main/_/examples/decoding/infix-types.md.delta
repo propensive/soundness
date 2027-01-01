@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 2 1 0 08722f57ffccfe9e119c98c6b7a067b4
++       val heading: Heading = "north".as[Heading]
+
+@ 0 2 0 09b2c6dbe29d51ec10a1efa8a5354ab7
++           case "north" => North
++           case "south" => South
+
+@ 2 1 0 081d098587f85093158b01486a51ffe0
++       val heading: Heading = "north".as[Heading]

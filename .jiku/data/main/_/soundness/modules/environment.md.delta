@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 033031f22ce2c04c131b7483cf8efa39
++   given environment: Environment = name => if name == "EDITOR" then "vim" else Unset
+
+@ 0 1 0 12c41bd8f0a8a87c083c5d2f3853f2d0
++ variables(gitIndexFile = "/tmp/index"):
+
+@ 0 4 0 1d90b25a40d8d60203dcb2bbbe89f829
++   case (Os.Linux, Architecture.X86(_: 64))   => "linux-x64"
++   case (Os.Linux, Architecture.Arm(_: 64))   => "linux-arm64"
++   case (Os.MacOs, Architecture.Arm(_: 64))   => "macos-arm64"
++   case (Os.Windows, Architecture.X86(_: 64)) => "windows-x64"

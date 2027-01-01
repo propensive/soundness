@@ -37,8 +37,8 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 given decimalizer: Decimalizer = Decimalizer(3)
 
-Out.println(spread.let(_.show).or(t"none"))
-Out.println(laps.std.let(_.show).or(t"none"))
+Out.println(spread.let(_.show).or("none"))
+Out.println(laps.std.let(_.show).or("none"))
 ```
 
 [Aggregating](../../soundness/modules/quantities.md#aggregating) lists the reductions.

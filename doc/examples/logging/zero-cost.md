@@ -13,12 +13,12 @@ frame
       import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
       def describe(): Text =
-        Out.println(t"describing the scene")
-        t"a heath, in a storm"
+        Out.println("describing the scene")
+        "a heath, in a storm"
 
       def rehearse(): Text =
         Log.fine(m"rehearsing ${describe()}")
-        t"rehearsed"
+        "rehearsed"
 ##
 ```
 

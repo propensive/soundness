@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 1986c41f00bf2e6d19f37c3e89bfc9e8
++       val ariel = "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]
+
+@ 4 1 0 10c51b75a49ae4de0489ea7abb59d4ad
++       val ariel = "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]
+
+@ 4 1 0 18a048bf3aefbddb0aef369ac6795103
++       val ariel = "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c".as[Uuid]

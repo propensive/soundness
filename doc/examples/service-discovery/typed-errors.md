@@ -31,8 +31,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(service(t"fury").let(_.dnsName.show).or(t"refused"))
-Out.println(service(t"a-very-long-service-name").let(_.dnsName.show).or(t"refused"))
+Out.println(service("fury").let(_.dnsName.show).or("refused"))
+Out.println(service("a-very-long-service-name").let(_.dnsName.show).or("refused"))
 ```
 
 [Services and instances](../../soundness/modules/service-discovery.md#services-and-instances)

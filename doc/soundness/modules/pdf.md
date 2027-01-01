@@ -101,7 +101,7 @@ typecheck
 ##
 import cloaks.heapCloak
 
-PdfFile(path).open(Password(t"open sesame")):
+PdfFile(path).open(Password("open sesame")):
   pdf.info.title
 ```
 
@@ -171,7 +171,7 @@ run
 ##
 PdfFile(path).open():
   Out.println(pdf.info.title.inspect)
-  Out.println(pdf.destinations.at(t"intro").inspect)
+  Out.println(pdf.destinations.at("intro").inspect)
   Out.println(pdf.bookmarks.inspect)
   Out.println(pdf.attachments.head.let(_.filename).inspect)
   Out.println(pdf.page(Prim).annotations.inspect)
@@ -204,13 +204,13 @@ run
 ##
 PdfFile(path).open(Read & Write): doc ?=>
   val operators = List
-    ( Pdf.Operator.BeginText, Pdf.Operator.SetFont(t"F1", 12),
-      Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi(t"Written")),
+    ( Pdf.Operator.BeginText, Pdf.Operator.SetFont("F1", 12),
+      Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi("Written")),
       Pdf.Operator.EndText )
 
   doc.setContents(doc.page(Prim), operators)
-  doc.setInfo(Pdf.Info(t"A Title", t"An Author", Unset, Unset, Unset, Unset, Unset, Unset))
-  doc.addLink(doc.page(Prim), a4, uri = t"https://soundness.dev/")
+  doc.setInfo(Pdf.Info("A Title", "An Author", Unset, Unset, Unset, Unset, Unset, Unset))
+  doc.addLink(doc.page(Prim), a4, uri = "https://soundness.dev/")
 ```
 
 The document now has metadata and a link:
@@ -260,8 +260,8 @@ typecheck
 import classloaders.threadContextClassloader
 
 PdfFile(path).open(Read & Write): doc ?=>
-  val font = doc.embedFont(Sfnt(Classpath / "fonts" / "text.ttf"), t"MyFont")
-  doc.addResource(doc.page(Prim), t"Font", t"F1", font)
+  val font = doc.embedFont(Sfnt(Classpath / "fonts" / "text.ttf"), "MyFont")
+  doc.addResource(doc.page(Prim), "Font", "F1", font)
 ```
 
 ### Stream payloads

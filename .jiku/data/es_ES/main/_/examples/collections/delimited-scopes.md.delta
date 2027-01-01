@@ -1,0 +1,5 @@
+jiku 2 language
+
+!       val court = Map(t"Lear" -> 80).define(t"Kent", 48).define(t"Gloucester", 60)
+@ 0 1 0 12e462e443e261480ff0364e17c250e0
++       val court = Map(t"Lear" -> 80).define(t"Kent", 48).define(t"Gloucester", 60)

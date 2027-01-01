@@ -8,22 +8,22 @@ compile
 frame
   label Two casts
   code
-      val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
-      val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
+      val before = Sequence("Macbeth", "Duncan", "Banquo")
+      val after = Sequence("Macbeth", "Malcolm", "Banquo")
 frame
   label The difference between them
   highlight diff  neither sequence is changed
   code
-      val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
-      val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
+      val before = Sequence("Macbeth", "Duncan", "Banquo")
+      val after = Sequence("Macbeth", "Malcolm", "Banquo")
 
       val succession = diff(before, after)
 frame
   label Applied to the first, it gives the second
   highlight succession.patch(before)  a new chain
   code
-      val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
-      val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
+      val before = Sequence("Macbeth", "Duncan", "Banquo")
+      val after = Sequence("Macbeth", "Malcolm", "Banquo")
 
       val succession = diff(before, after)
       val crowned: Chain[Text] = succession.patch(before)

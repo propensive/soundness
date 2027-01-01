@@ -18,13 +18,13 @@ frame
         @rpc def curtain(act: Int): Unit
 
       object Prompt extends Prompter:
-        def line(act: Int): Text = if act == 5 then t"The rest is silence" else t"Words"
+        def line(act: Int): Text = if act == 5 then "The rest is silence" else "Words"
         def curtain(act: Int): Unit = ()
 
       val dispatch = JsonRpc.serve[Prompter](Prompt)
 frame
   label The reply, where there is one
-  highlight let(_.show).or(t"no..reply")  what absence means, said once
+  highlight let(_.show).or("no..reply")  what absence means, said once
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
       import formatting.compactJsonFormatting
@@ -34,13 +34,13 @@ frame
         @rpc def curtain(act: Int): Unit
 
       object Prompt extends Prompter:
-        def line(act: Int): Text = if act == 5 then t"The rest is silence" else t"Words"
+        def line(act: Int): Text = if act == 5 then "The rest is silence" else "Words"
         def curtain(act: Int): Unit = ()
 
       val dispatch = JsonRpc.serve[Prompter](Prompt)
 
       def reply(request: Text): Text =
-        dispatch(request.read[Json]).let(_.show).or(t"no reply")
+        dispatch(request.read[Json]).let(_.show).or("no reply")
 ##
 ```
 
@@ -49,8 +49,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(reply(t"""{"jsonrpc": "2.0", "id": 1, "method": "line", "params": {"act": 5}}"""))
-Out.println(reply(t"""{"jsonrpc": "2.0", "method": "curtain", "params": {"act": 5}}"""))
+Out.println(reply("""{"jsonrpc": "2.0", "id": 1, "method": "line", "params": {"act": 5}}"""))
+Out.println(reply("""{"jsonrpc": "2.0", "method": "curtain", "params": {"act": 5}}"""))
 ```
 
 [JSON-RPC](../../soundness/modules/rpc.md#json-rpc) describes the dispatcher, and

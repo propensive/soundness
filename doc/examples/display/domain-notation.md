@@ -9,20 +9,20 @@ compile
 frame
   label Text which holds a newline and quotes
   code
-      val line: Text = t"\"Exit,\npursued by a bear\""
+      val line: Text = "\"Exit,\npursued by a bear\""
 frame
   label For a reader
   highlight show  verbatim
     occurrence 2
   code
-      val line: Text = t"\"Exit,\npursued by a bear\""
+      val line: Text = "\"Exit,\npursued by a bear\""
       val shown: Text = line.show
 frame
   label For a programmer
   highlight inspect  as source code
     occurrence 2
   code
-      val line: Text = t"\"Exit,\npursued by a bear\""
+      val line: Text = "\"Exit,\npursued by a bear\""
       val shown: Text = line.show
       val inspected: Text = line.inspect
 ##

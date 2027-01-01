@@ -11,7 +11,7 @@ frame
   code
       def diagnose(bytes: Data): Text =
         recover:
-          case error: Cbor.Error => t"malformed"
+          case error: Cbor.Error => "malformed"
         . protect(Cbor.Ast.parse(bytes).show)
 frame
   label A truncated message, and where it stopped
@@ -22,7 +22,7 @@ frame
       def diagnose(bytes: Data): Text =
         recover:
           case Cbor.Error(Truncated(offset)) => t"ends early, at byte $offset"
-          case error: Cbor.Error             => t"malformed"
+          case error: Cbor.Error             => "malformed"
         . protect(Cbor.Ast.parse(bytes).show)
 ##
 ```

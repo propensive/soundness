@@ -15,10 +15,10 @@ frame
       import errorDiagnostics.stackTracesDiagnostics
       import stdios.javaLangSystemStdio, termcapDefinitions.basicTermcap
 
-      val bard = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def interview(): Llm.Reply = bard.session:
-        llm.ask(t"Who is the heroine of Twelfth Night?")
+        llm.ask("Who is the heroine of Twelfth Night?")
 frame
   label A second, which depends on the first
   highlight her  the session holds the history
@@ -28,11 +28,11 @@ frame
       import errorDiagnostics.stackTracesDiagnostics
       import stdios.javaLangSystemStdio, termcapDefinitions.basicTermcap
 
-      val bard = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def interview(): Llm.Reply = bard.session:
-        llm.ask(t"Who is the heroine of Twelfth Night?")
-        llm.ask(t"And who is her brother?")
+        llm.ask("Who is the heroine of Twelfth Night?")
+        llm.ask("And who is her brother?")
 frame
   label A third, printed as it arrives
   highlight response.text.each  each fragment, as the connection delivers it
@@ -43,12 +43,12 @@ frame
       import errorDiagnostics.stackTracesDiagnostics
       import stdios.javaLangSystemStdio, termcapDefinitions.basicTermcap
 
-      val bard = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val bard = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def interview(): Llm.Reply = bard.session:
-        llm.ask(t"Who is the heroine of Twelfth Night?")
-        llm.ask(t"And who is her brother?")
-        val response = llm.stream(t"Tell their story in a sonnet.")
+        llm.ask("Who is the heroine of Twelfth Night?")
+        llm.ask("And who is her brother?")
+        val response = llm.stream("Tell their story in a sonnet.")
         response.text.each(Out.print(_))
         response.reply()
 ##

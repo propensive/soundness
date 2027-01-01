@@ -1,0 +1,161 @@
+jiku 2 release
+
+@ 0 1 0 12b2a5a377def4310a143e46d2c723aa
++ val document = """{"name": "Hamlet", "age": 30}""".read[Json]
+
+@ 0 1 0 1311a35ae5ec8ba70908929d548a697e
++ """{"name": "Hamlet", "age": }""".read[Json]
+
+@ 0 6 0 0f86713f58bb0f620a5f81f1ae3ca506
++ Out.println("42".read[Json].as[Int].show)
++ Out.println("3.14".read[Json].as[Double].inspect)
++ Out.println(""""hello"""".read[Json].as[Text])
++ Out.println("true".read[Json].as[Boolean].inspect)
++ Out.println("[1, 2, 3]".read[Json].as[List[Int]].inspect)
++ Out.println("""{"a": 1, "b": 2}""".read[Json].as[Map[Text, Int]].inspect)
+
+@ 0 1 0 162e9006c12f602d1ee41cb510d1bc39
++ """"hello"""".read[Json].as[Int]
+
+@ 0 1 0 19f3c2374b0331491c363b68886a6e81
++ val horatio = """{"name": "Horatio", "age": 32}""".read[Json].as[Person]
+
+@ 0 1 0 0acc3cdd27f09652039c9fad700d458b
++ Out.println(Person("Hamlet", 30).in[Json].show)
+
+@ 0 1 0 0fdef44335006cfe1a362460816be6b2
++   """{"players":[{"name":"Bottom","age":35}],"director":{"name":"Quince","age":40}}"""
+
+@ 0 1 0 195e9a931dea3492056df9fa99fbc25e
++ val written: Text = Person("Hamlet", 30).in[Text over Json]
+
+@ 0 2 0 03c566a4b8f0d46d12db8a3b154ec0f6
++ Out.println(Profile("Fool", Unset).in[Json].show)
++ Out.println("""{"name": "Fool"}""".read[Json].as[Profile].inspect)
+
+@ 0 1 0 084e69d7a7aa04020b24441f255dd947
++ Out.println("""{"name": "Fool"}""".read[Json].as[Account].inspect)
+
+@ 0 1 0 12a1de539105f25b1da17f17de8f22a6
++ """{"age": 40}""".read[Json].as[Person]
+
+@ 0 1 0 170d3516c665c5cf10443ddf1e173df8
++   capture[Json.Error]("""{"name": "Fool"}""".read[Json].as[Profile]).reason
+
+@ 0 1 0 1356a94d923003760c387338dfb4176f
++   """{"name": "Fool", "age": "old"}""".read[Json].as[Profile].age
+
+@ 0 1 0 0136154c7ce32de81f00b5e87d14a633
++ case class Record(@name[Json]("first_name") firstName: Text, @name("yob") year: Int)
+
+@ 0 1 0 0afd967c83a962e01acc0537dcb16282
++ Out.println(Record("Juliet", 1582).in[Json].show)
+
+@ 0 1 0 1959ffe72d3ae0df0b8f924221954d5f
++ Out.println("""{"side":2.0,"kind":"Square"}""".read[Json].as[Shape].inspect)
+
+@ 0 1 0 0d3c703ed9778ef51ea90eff692a016d
++       given Shape is Discriminable in Json = Json.DiscriminantEnvelope("type", "value")
+
+@ 0 1 0 0302033e284a6b66090aa93d3a6b0e9b
++ Out.println(Json.make(a = 1.in[Json], b = "two".in[Json], c = true.in[Json]).show)
+
+@ 0 1 0 1c89d4df7b68141f1311aed97819bfb3
++ val rest: Map[Text, Json] = Map("b" -> 2.in[Json], "c" -> 3.in[Json])
+
+@ 0 1 0 10a7af5a9ca403e00664991cacccdea8
++ val answer = """{"a": 42}""".read[Json] match
+
+@ 0 1 0 1029b84c1b93fd880286710e9fbba478
++ val split = """[1, 2, 3, 4]""".read[Json] match
+
+@ 0 1 0 1f035f7ce47fbd3117039453fee190ee
++ val data = """{"a": {"b": {"c": 42}}}""".read[Json]
+
+@ 0 2 0 00e390ac2edd82081b36e40c9871b237
++ Out.println(data("a")("b")("c").as[Int].show)
++ Out.println("[10, 20, 30]".read[Json](1).as[Int].show)
+
+@ 0 1 0 18e79b64112f03ff160ce26e2cc89768
++ val person = """{"name": "Hamlet"}""".read[Json]
+
+@ 0 1 0 12ef0fcaa9866e211b36412b70c0ad2c
++ Out.println(person("missing").as[Optional[Int]].inspect)
+
+@ 0 1 0 07f2f7221047f3450643a3ebd5874a01
++ person("missing").as[Int]
+
+@ 0 1 0 1dfecf43f45d91da17f02accfc7d87a2
++ val config = """{"server": {"port": 8080}}""".read[Json]
+
+@ 0 1 0 1e0a181f81466c4612aac4f1a0df5b88
++ val base = """{"x": 1}""".read[Json]
+
+@ 0 1 0 0598eff1b7137ffa1c764ad961f28063
++ val play = Play("Macbeth", Act("Act I", 1, List(Scene("A heath")))).in[Json]
+
+@ 0 1 0 1c2d7c93b30bc268079fa8d41e6528bb
++ val json = Person("Hamlet", 30).in[Json]
+
+@ 0 2 0 1feb37ae1b7690751b4379edb6d6455a
++ Out.println(capture[Json.Error](""""abc"""".read[Json].as[Int]).reason.inspect)
++ Out.println(capture[Json.Error]("""{}""".read[Json].as[Person]).reason.inspect)
+
+@ 0 1 0 004e8b30987399e004b1c02dcfe7d33a
++ val damaged = """{"person": {"name": 1}, "address": {"street": 2}}""".read[Json]
+
+@ 0 1 0 17f8d00bec3f3f6818cc0643ead6f5e3
++       { case error: Json.Error => accrual + (prior.let(_.pointer.encode).or("#"), error) } )
+
+@ 0 2 0 007450ce2812b74115325408edb72304
++ Out.println(("""{"x": 1, "y": 2}""".read[Json] == """{"y": 2, "x": 1}""".read[Json]).inspect)
++ Out.println(("5".read[Json] == "5.0".read[Json]).inspect)
+
+@ 0 2 0 01ee61975d745f160e32c9f37308c1d5
++ Out.println(Json.unseal("42".read[Json]).isLong.inspect)
++ Out.println(Json.unseal(""""x"""".read[Json]).primitive.inspect)
+
+@ 0 1 0 1f3a39f40b7981db0ef30a156c121a48
++ val numbers = "1\n2\n3".source[Text].delineate.records.map(_.read[Json].as[Int]).to[List]
+
+@ 0 1 0 1e143796b79088ba1de3914f176fc0c6
++ Out.println(JsonPointer()("a")("b").encode)
+
+@ 0 1 0 1459b3f211171bb314d9bd4a5802199a
++ val tracked = "{\n  \"a\": 42\n}".read[Json]
+
+@ 0 1 0 198c2121be5b865e1ef0152ce8d138d9
++ Out.println(tracked.locate(JsonPointer()("a")).let(_.line).inspect)
+
+@ 0 1 0 033ced66c19cadba06445be5a6c66b33
++ val viola = """{"name": "Viola", "age": 20, "email": "viola@example.com"}""".read[Json]
+
+@ 0 1 0 08db8a40f444891e103c9d628c374155
++ """{"name": "Feste"}""".read[Json].verify[Player]
+
+@ 0 1 0 0cdd759a47f7be7a13bb04518ecbd985
++ val premiere = """{"title": "Hamlet", "venue": {"city": "London"}}""".read[Json]
+
+@ 0 1 0 1e1aa16d6fbf4fe31e2ca709d863ad25
++   """{"members": [{"name": "Hamlet", "age": 30}, {"name": "Horatio", "age": 32}]}""".read[Json]
+
+@ 0 1 0 0f11dc87b0e503cf1655c3789ca261f8
++   Out.println(Duel(Fencer("hamlet", 30), Fencer("laertes", 25)).in[Json].show)
+
+@ 0 1 0 1d33bac26e7fb12608ef7c6e42b931e8
++       Person("Hamlet", 30).in[Text over Json]
+
+@ 0 1 0 1a68f981285ca68f1e85c30a50f76680
++         Person("Hamlet", 30).in[Text over Json]
+
+@ 0 1 0 0a87af4d0ec5fbda119ab390fdcbe436
++ object Catalogue extends Json.Provider("""{
+
+@ 0 1 0 13b304132bf680561a0826cc1dc574d1
++ val input = """{"name": "Bicycle", "children": [{"weight": 9.5}]}""".read[Json]
+
+@ 0 1 0 15164b75a7bde5001f636d31e5053620
++ Out.println("5000".read[Json].as[Duration].value.inspect)
+
+@ 0 1 0 1ebac3e5289590fe06ac499de428750a
++   url"https://example.com/people".submit(Http.Post)(Person("Hamlet", 30).in[Json]).receive[Text].read[Json]

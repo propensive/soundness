@@ -21,7 +21,7 @@ detail
     import strategies.throwUnsafely
     import workingDirectories.javaBaseWorkingDirectory
 
-    val file = t"notes of the day.txt"
+    val file = "notes of the day.txt"
     val lines: List[Text] = sh"cat $file".exec[List[Text]]()
     val status: Exit = sh"false".exec[Exit]()
     val count: Text = (sh"cat $file" | sh"wc -l").exec[Text]().trim
@@ -82,9 +82,9 @@ entry .sh   the `sh"…"` interpolator: a `Command` parsed as the code compiles,
     ```scala
     import soundness.*
 
-    val file = t"a file.txt"
-    sh"cat $file"                   // Command(t"cat", t"a file.txt"): one argument
-    sh"""echo "quoted $file" x"""   // Command(t"echo", t"quoted a file.txt", t"x")
+    val file = "a file.txt"
+    sh"cat $file"                   // Command("cat", "a file.txt"): one argument
+    sh"""echo "quoted $file" x"""   // Command("echo", "quoted a file.txt", "x")
     sh"echo 'Hello world"           // does not compile
     ```
 
@@ -121,7 +121,7 @@ entry .Executable   what can be run: a `Command` or a `Pipeline`, with `exec`, `
       import strategies.throwUnsafely
       import workingDirectories.javaBaseWorkingDirectory
 
-      sh"echo hi".exec[Text]()                    // waits; t"hi\n"
+      sh"echo hi".exec[Text]()                    // waits; "hi\n"
       val job = sh"sleep 5".fork[Unit]()          // returns at once
       job.abort()
       (sh"echo a" | sh"tr a b").exec[Text]()      // a pipeline runs the same way
@@ -156,7 +156,7 @@ entry .Executable   what can be run: a `Command` or a `Pipeline`, with `exec`, `
 
       val job = sh"cat".fork[Text]()
       job.stdin(Stream(Data(104, 105, 10)))
-      job.await().trim   // t"hi"
+      job.await().trim   // "hi"
       ```
   entry #detach   starts the process to outlive this one, keeping only its `Pid`
       For a child which should run beyond this program — a server, a daemon. Its standard
@@ -179,7 +179,7 @@ entry .Executable   what can be run: a `Command` or a `Pipeline`, with `exec`, `
       import strategies.throwUnsafely
       import workingDirectories.javaBaseWorkingDirectory
 
-      val pid: Pid = sh"server --port 8080".detach(t"/var/log/server.log")
+      val pid: Pid = sh"server --port 8080".detach("/var/log/server.log")
       ```
   entry #exec   runs the process to completion and reads its output as the type named
       `exec[result]()` is `fork[result]().await()`: the process runs, and its output is
@@ -196,10 +196,10 @@ entry .Executable   what can be run: a `Command` or a `Pipeline`, with `exec`, `
       import strategies.throwUnsafely
       import workingDirectories.javaBaseWorkingDirectory
 
-      sh"echo hello".exec[Text]().trim            // t"hello"
-      sh"printf 'a\nb\nc\n'".exec[List[Text]]()   // List(t"a", t"b", t"c")
+      sh"echo hello".exec[Text]().trim            // "hello"
+      sh"printf 'a\nb\nc\n'".exec[List[Text]]()   // List("a", "b", "c")
       sh"false".exec[Exit]()                      // Exit.Fail(1)
-      sh"sh -c 'echo oops 1>&2'".exec[Stderr]()   // Stderr(t"oops\n")
+      sh"sh -c 'echo oops 1>&2'".exec[Stderr]()   // Stderr("oops\n")
       ```
 
       `Exec.Error` is raised when the program cannot be started — a missing binary, a
@@ -223,7 +223,7 @@ entry .Executable   what can be run: a `Command` or a `Pipeline`, with `exec`, `
       import strategies.throwUnsafely
       import workingDirectories.javaBaseWorkingDirectory
 
-      sh"echo hi"().trim                   // t"hi"
+      sh"echo hi"().trim                   // "hi"
       sh"head -n 1 /dev/null"().to[List]   // Nil
       sh"sleep 0.01"()                     // Exit.Ok
       ```
@@ -248,7 +248,7 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
       A `Command` is a list of `#arguments`, the first naming the program, with no shell in
       between: each argument reaches the program exactly as it is held. It is an
       `Executable`, so `exec[T]()`, `fork[T]()`, `detach`, `apply()` and `|` are the ways to
-      run and combine it. `sh"…"` is the usual way to build one, and `Command(t"ls", t"-la")`
+      run and combine it. `sh"…"` is the usual way to build one, and `Command("ls", "-la")`
       the direct one; the two are equal when their arguments are, though only the interpolated
       form carries its name in its `Exec` type.
 
@@ -258,14 +258,14 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
         code
             import soundness.*
 
-            val file = t"notes of the day.txt"
-            sh"cat $file"                         // Command(t"cat", t"notes of the day.txt")
+            val file = "notes of the day.txt"
+            sh"cat $file"                         // Command("cat", "notes of the day.txt")
       frame
         label Piped into a second command
         code
             import soundness.*
 
-            val file = t"notes of the day.txt"
+            val file = "notes of the day.txt"
             sh"cat $file" | sh"grep -c TODO"      // a Pipeline of two commands
       frame
         label Run, with its output read as the type named
@@ -276,7 +276,7 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
             import strategies.throwUnsafely
             import workingDirectories.javaBaseWorkingDirectory
 
-            val file = t"notes of the day.txt"
+            val file = "notes of the day.txt"
             val todos: Int = (sh"cat $file" | sh"grep -c TODO").exec[Text]().trim.as[Int]
       ##
       ```
@@ -331,12 +331,12 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
         import strategies.throwUnsafely
         import workingDirectories.javaBaseWorkingDirectory
 
-        sh"stty size".pty(100, 30).exec[Text]().trim   // t"30 100"
+        sh"stty size".pty(100, 30).exec[Text]().trim   // "30 100"
 
         sh"sh -c 'read line; stty size'".pty().session: terminal ?=>
           terminal.resize(132, 50)   // the program receives SIGWINCH
-          t"\r".writeTo(terminal)    // press Return
-          terminal.text().trim       // t"50 132"
+          "\r".writeTo(terminal)    // press Return
+          terminal.text().trim       // "50 132"
         ```
 
         A `session` (aperture's extension, through `.sessional`) lends the running command to
@@ -377,10 +377,10 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
           import workingDirectories.javaBaseWorkingDirectory
 
           sh"head -c 2".pty(termios = Termios.raw).session: terminal ?=>
-            t"hi".writeTo(terminal)      // delivered at once, without a newline
+            "hi".writeTo(terminal)      // delivered at once, without a newline
             terminal.mode.canonical      // false
             terminal.mode = Termios.cooked
-            terminal.text()              // t"hi", unechoed
+            terminal.text()              // "hi", unechoed
           ```
       entry #resize   sets the terminal's size, in characters; the program receives `SIGWINCH`
       entry #mode   the terminal's line discipline, as a `Termios`, readable and assignable while the command runs
@@ -412,7 +412,7 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
       starts; `Termios.raw` is what a full-screen program wants.
   entry #escape   the command as one line a POSIX shell parses back into these arguments
       Every argument single-quoted, with a single quote inside one written as `'\''`, since
-      nothing is escapable inside single quotes. `Command(t"echo", t"a b").escape` is
+      nothing is escapable inside single quotes. `Command("echo", "a b").escape` is
       `'echo' 'a b'`. This is the form to hand a whole command to `sh -c`, `ssh` or anything
       else which re-parses it.
 
@@ -432,7 +432,7 @@ entry .Pipeline   several commands, each one's output the next's input, run as o
       import strategies.throwUnsafely
       import workingDirectories.javaBaseWorkingDirectory
 
-      (sh"echo 'a b c'" | sh"tr ' ' '\n'" | sh"wc -l").exec[Text]().trim   // t"3"
+      (sh"echo 'a b c'" | sh"tr ' ' '\n'" | sh"wc -l").exec[Text]().trim   // "3"
       ```
 
       On the JVM the stages are wired in the kernel by `ProcessBuilder.startPipeline`; on
@@ -472,7 +472,7 @@ entry .Job   a running subprocess, from `fork`: its streams, its result, its exi
       val job = sh"cat".fork[Text]()
       job.alive                              // true
       job.stdin(Stream(Data(104, 105, 10)))  // writes, then closes the pipe
-      job.await().trim                       // t"hi"
+      job.await().trim                       // "hi"
       job.exitStatus()                       // Exit.Ok
       ```
 
@@ -490,7 +490,7 @@ entry .Job   a running subprocess, from `fork`: its streams, its result, its exi
   entry .writableText   `text.writeTo(job)`: text encoded with the system codepage, to standard input
       The `Writable by Text` given for a tracked `Job^`, needing only an
       `Emit[Truncation.Error]`: the text is encoded with `Codepage.system`. This is what
-      `t"hi\r".writeTo(terminal)` uses in a pseudo-terminal session.
+      `"hi\r".writeTo(terminal)` uses in a pseudo-terminal session.
   entry #pid   the process's `Pid`; a pipeline's is its last stage's
   entry #alive   whether the process is still running
   entry #attend   waits for the process to exit, discarding its status and output
@@ -512,7 +512,7 @@ entry .Job   a running subprocess, from `fork`: its streams, its result, its exi
       val job = sh"sh -c 'echo err 1>&2'".fork[Unit]()
       val bytes = job.stderr().memoize
       job.await()
-      bytes.utf8.trim   // t"err"
+      bytes.utf8.trim   // "err"
       ```
   entry #text   the whole of standard output, as UTF-8 text, read to the end of the stream
       Blocks until the process closes its output (normally, until it exits).
@@ -551,7 +551,7 @@ entry .Job   a running subprocess, from `fork`: its streams, its result, its exi
       job.alive              // true: the pipe is open and cat is still echoing
       intake.put(Data(98, 121, 101, 10))
       intake.finish()
-      job.await().trim       // t"hi\nbye"
+      job.await().trim       // "hi\nbye"
       ```
   entry #await   the job's result, through the `Computable` in scope, now or within a duration
       `await()` computes the `result` the job was forked for: for `Text` it waits for the
@@ -672,7 +672,6 @@ entry .Computable   how a process's output becomes a result of type `T`: the typ
       line from the live pipe, and a line once read is kept.
   entry .list   `List[Text]`: the lines of standard output, once it has ended
   entry .text   `Text`: the whole of standard output, UTF-8, once the process closes it
-  entry .string   `String`: as `.text`, as a Java string
   entry .data   `Data`: the whole of standard output as bytes, memoized; needs a `Buffering`
   entry .exitStatus   `Exit`: `Exit.Ok` for zero, `Exit.Fail(code)` otherwise, once the process exits
   entry .unit   `Unit`: waits for the process to exit and discards its output and status
@@ -697,7 +696,7 @@ entry .Stderr   a process's standard error as text: `exec[Stderr]()`
       import strategies.throwUnsafely
       import workingDirectories.javaBaseWorkingDirectory
 
-      sh"sh -c 'echo oops 1>&2'".exec[Stderr]().text.trim   // t"oops"
+      sh"sh -c 'echo oops 1>&2'".exec[Stderr]().text.trim   // "oops"
       ```
   refer guillotine.Computable
   entry .computable   reads the whole of standard error, as text, into a `Stderr`
@@ -720,7 +719,7 @@ entry .Process   a handle to any process on the system, by `Pid`: its tree, life
 
       val me: Process = Process()
       me.pid
-      me.parent.lay(t"none")(_.pid.show)
+      me.parent.lay("none")(_.pid.show)
       me.children.map(_.pid)
       ```
 
@@ -777,7 +776,7 @@ entry .Pid   a process identifier, as its own type: renders as `↯1234`, parses
   detail
       `Pid(value: Long)` is a process id, distinct from an exit code or a descriptor number
       so the three cannot be confused. It shows, encodes and inspects as the number marked
-      with `↯` (`Pid(1234L).show` is `↯1234`), decodes from a plain number (`t"42".as[Pid]`),
+      with `↯` (`Pid(1234L).show` is `↯1234`), decodes from a plain number (`"42".as[Pid]`),
       and substitutes into `sh"…"` as its shown form. `Job#pid` and `Process#pid` give one,
       `Process(pid)` looks one up, and `Executable#detach` returns one.
 
@@ -785,9 +784,9 @@ entry .Pid   a process identifier, as its own type: renders as `↯1234`, parses
       import soundness.*
       import strategies.throwUnsafely
 
-      Pid(123L).show      // t"↯123"
-      t"42".as[Pid]       // Pid(42L)
-      t"abc".as[Pid]      // raises Number.Error
+      Pid(123L).show      // "↯123"
+      "42".as[Pid]       // Pid(42L)
+      "abc".as[Pid]      // raises Number.Error
       ```
   refer guillotine.Process
   refer guillotine.Pid.Error
@@ -795,7 +794,7 @@ entry .Pid   a process identifier, as its own type: renders as `↯1234`, parses
   entry .encodable   encodes a pid in text, as `↯1234`
   entry .inspectable   the debug rendering, the same `↯1234`
   entry .decodable   reads a pid from a decimal number in text, raising `Number.Error` otherwise
-      `t"42".as[Pid]` is `Pid(42L)`; the text is parsed as a `Long`, and a malformed value
+      `"42".as[Pid]` is `Pid(42L)`; the text is parsed as a `Long`, and a malformed value
       raises `Number.Error(text, Long, Unparseable)` through a `Tactic[Number.Error]`.
   entry .sshAgentPid   the `SSH_AGENT_PID` environment variable, read as a `Pid`
       An ambience `Environment.Variable["sshAgentPid", Pid]`, so `Environment.sshAgentPid` (with an
@@ -833,7 +832,7 @@ entry .Exec   the vocabulary of running a command: `Exec.Error` and the `Exec.Ev
         import workingDirectories.javaBaseWorkingDirectory
 
         capture[Exec.Error](sh"no-such-binary".exec[Text]()).command.arguments.head
-        // t"no-such-binary"
+        // "no-such-binary"
         ```
 
         A program which starts and exits non-zero does not raise this: its status is its
@@ -1031,7 +1030,7 @@ entry .Parameterizable   how a value of a type is rendered as a command argument
       case class Tag(value: Int)
       given Tag is Parameterizable = summon[Text is Parameterizable].contramap(tag => t"<${tag.value}>")
 
-      sh"echo ${Tag(7)}"   // Command(t"echo", t"<7>")
+      sh"echo ${Tag(7)}"   // Command("echo", "<7>")
       ```
   refer guillotine.sh
   entry .encodable   any type `Encodable in Text` substitutes as its encoding
@@ -1054,7 +1053,7 @@ entry .Termios   a terminal's line discipline: the `stty` switches a program mos
       ```scala
       import soundness.*
 
-      Termios.raw.show                               // t"-echo -icanon -isig -iexten -icrnl -ixon -opost"
+      Termios.raw.show                               // "-echo -icanon -isig -iexten -icrnl -ixon -opost"
       Termios(echo = false)                          // cooked, but unechoed: for typing a password
       Termios.raw == Termios(false, false, false, false, false, false, false)
       ```

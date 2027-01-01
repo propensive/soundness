@@ -48,8 +48,8 @@ So decoding, encoding, hashing and serializing read alike, whatever the type:
 ```scala fuel
 parse
 ##
-t"2024-01-15".as[Date]
-t"example.com".as[Hostname]
+"2024-01-15".as[Date]
+"example.com".as[Hostname]
 
 person.in[Json]
 person.in[Cbor]

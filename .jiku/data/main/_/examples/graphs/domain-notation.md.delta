@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 1cf9a8366cc8952a0279ed374570a57e
++       val tragedy = Dag("duel" -> "play", "play" -> "ghost", "duel" -> "voyage")
+
+@ 0 1 0 12d4c7b68a9539f7155a7d27dd943037
++   highlight Set("play".."voyage")  everything the duel depends on
+
+@ 0 4 0 14122f2ee5e4e59d065268aac7b3e78f
++         ( "duel" -> Set("play", "voyage"),
++           "play" -> Set("ghost"),
++           "voyage" -> Set(),
++           "ghost" -> Set() )
+
+@ 0 1 0 05b42b0ee9863aaf1499748d74a171bc
++ Out.println(tragedy.successors("duel").inspect)

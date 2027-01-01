@@ -17,9 +17,9 @@ detail
     import soundness.*
     import hyphenations.englishHyphenation
 
-    t"hyphenation".hyphenate(hyphen = '-')   // t"hy-phen-ation"
-    t"the algorithm".syllables.to[List]      // List(t"the", t" ", t"al", t"go", t"rithm")
-    t"hyphenation".breakPoints               // the offsets 2 and 6
+    "hyphenation".hyphenate(hyphen = '-')   // "hy-phen-ation"
+    "the algorithm".syllables.to[List]      // List("the", " ", "al", "go", "rithm")
+    "hyphenation".breakPoints               // the offsets 2 and 6
     ```
 
     American English is provided as `hyphenations.englishHyphenation`, parsed from the CTAN
@@ -51,9 +51,9 @@ entry .Hyphenation   a language's hyphenation patterns and exceptions, with its 
       import soundness.*
       import hyphenations.englishHyphenation
 
-      given Hyphenation = englishHyphenation.extending(patterns = List(t"klm9nop"))
+      given Hyphenation = englishHyphenation.extending(patterns = List("klm9nop"))
 
-      t"klmnop".hyphenate(hyphen = '-')   // t"klm-nop"
+      "klmnop".hyphenate(hyphen = '-')   // "klm-nop"
       ```
 
       A new language is built from raw patterns with `Hyphenation(patterns, exceptions)`, or
@@ -75,18 +75,18 @@ entry .Hyphenation   a language's hyphenation patterns and exceptions, with its 
       algorithm's inner loop computes slots for this alphabet directly, so every
       `Hyphenation` is built over it; a character outside it resets the trie walk.
   entry .apply   builds a hyphenation from TeX-format patterns and exceptions
-      Takes the `patterns` (such as `t"hy3ph"`), optional `exceptions` (such as
-      `t"as-so-ciate"`), and the minimum fragment lengths `leftMin`, by default 2, and
+      Takes the `patterns` (such as `"hy3ph"`), optional `exceptions` (such as
+      `"as-so-ciate"`), and the minimum fragment lengths `leftMin`, by default 2, and
       `rightMin`, by default 3. The patterns are compiled into an Aho–Corasick trie, so each
       word is scored in a single forward pass.
 
       ```scala
       import soundness.*
 
-      given Hyphenation = Hyphenation(Seq(t"a1b", t"c1d"), Seq(t"ef-gh"), leftMin = 1, rightMin = 1)
+      given Hyphenation = Hyphenation(Seq("a1b", "c1d"), Seq("ef-gh"), leftMin = 1, rightMin = 1)
 
-      t"abcd".hyphenate(hyphen = '-')   // t"a-bc-d"
-      t"efgh".hyphenate(hyphen = '-')   // t"ef-gh"
+      "abcd".hyphenate(hyphen = '-')   // "a-bc-d"
+      "efgh".hyphenate(hyphen = '-')   // "ef-gh"
       ```
   entry .fromTex   reads a hyphenation from the text of a whole TeX hyphenation pattern file
       Reads a file in the format CTAN's hyph-utf8 publishes: it strips `%` comments, takes the
@@ -140,9 +140,9 @@ entry .Hyphenation   a language's hyphenation patterns and exceptions, with its 
       import soundness.*
       import hyphenations.englishHyphenation
 
-      given Hyphenation = englishHyphenation.extending(exceptions = List(t"hy-phenation"))
+      given Hyphenation = englishHyphenation.extending(exceptions = List("hy-phenation"))
 
-      t"hyphenation".hyphenate(hyphen = '-')   // t"hy-phenation"
+      "hyphenation".hyphenate(hyphen = '-')   // "hy-phenation"
       ```
 
 entry .hyphenate   inserts a hyphen at every permissible break in each run of letters of a text
@@ -161,28 +161,28 @@ entry .hyphenate   inserts a hyphen at every permissible break in each run of le
             import soundness.*
             import hyphenations.englishHyphenation
 
-            t"hyphenation".hyphenate(hyphen = '-')   // t"hy-phen-ation"
+            "hyphenation".hyphenate(hyphen = '-')   // "hy-phen-ation"
       frame
         label At least four characters before the first break
         code
             import soundness.*
             import hyphenations.englishHyphenation
 
-            t"hyphenation".hyphenate(hyphen = '-', leftMin = 4)   // t"hyphen-ation"
+            "hyphenation".hyphenate(hyphen = '-', leftMin = 4)   // "hyphen-ation"
       frame
         label At least six characters after the last break
         code
             import soundness.*
             import hyphenations.englishHyphenation
 
-            t"hyphenation".hyphenate(hyphen = '-', rightMin = 6)   // t"hy-phenation"
+            "hyphenation".hyphenate(hyphen = '-', rightMin = 6)   // "hy-phenation"
       frame
         label In running text, word by word
         code
             import soundness.*
             import hyphenations.englishHyphenation
 
-            t"the algorithm runs".hyphenate(hyphen = '-')   // t"the al-go-rithm runs"
+            "the algorithm runs".hyphenate(hyphen = '-')   // "the al-go-rithm runs"
       ##
       ```
 
@@ -200,7 +200,7 @@ entry .syllables   splits text into syllables, with each run of non-letters as a
     import soundness.*
     import hyphenations.englishHyphenation
 
-    t"the algorithm".syllables.to[List]   // List(t"the", t" ", t"al", t"go", t"rithm")
+    "the algorithm".syllables.to[List]   // List("the", " ", "al", "go", "rithm")
     ```
 
 entry .breakPoints   the offsets at which one word may be broken, under the hyphenation in scope
@@ -214,7 +214,7 @@ entry .breakPoints   the offsets at which one word may be broken, under the hyph
     import soundness.*
     import hyphenations.englishHyphenation
 
-    t"hyphenation".breakPoints.to[List]   // List(2, 6)
+    "hyphenation".breakPoints.to[List]   // List(2, 6)
     ```
 
 entry .hyphenations   the bundled hyphenation languages, each a given to import by name

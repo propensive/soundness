@@ -14,7 +14,7 @@ frame
 
       case class Play(title: Text, acts: Int)
 
-      val entry = Zip.Entry(% / "hamlet.json", t"""{"title": "Hamlet", "acts": 5}""")
+      val entry = Zip.Entry(% / "hamlet.json", """{"title": "Hamlet", "acts": 5}""")
       val folio = Zipfile(List(entry))
 frame
   label The entry, read as JSON and decoded
@@ -25,7 +25,7 @@ frame
 
       case class Play(title: Text, acts: Int)
 
-      val entry = Zip.Entry(% / "hamlet.json", t"""{"title": "Hamlet", "acts": 5}""")
+      val entry = Zip.Entry(% / "hamlet.json", """{"title": "Hamlet", "acts": 5}""")
       val folio = Zipfile(List(entry))
       val play = folio.entry(% / "hamlet.json").read[Json].as[Play]
 ##

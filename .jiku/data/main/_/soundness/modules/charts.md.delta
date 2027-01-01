@@ -1,0 +1,35 @@
+jiku 2 release
+
+@ 0 2 0 06c3f3b89a8ff3f307f88e87a39dbc90
++ val north = Dataset("north")(("jan", 3.0), ("feb", 5.0), ("mar", 4.0))
++ val south = Dataset("south")(("jan", 2.0), ("feb", 1.0), ("mar", 6.0))
+
+@ 0 1 0 135008d7dadbff2505da0e0ecbcbfe6a
++   Dataset("sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
+
+@ 0 1 0 019854f70725a13c12f0626064fc8b33
++ A value may also carry a note, as `Noted(3.0, "Paris")`, which a scatter plot or a line chart
+
+@ 0 1 0 04233d4d77c38f7c1d313850efe179f0
++ val sizes = Dataset("sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
+
+@ 0 1 0 13fcfac96f11d9f5060c782ebaab8d48
++ given Chart.Standard = new Chart.Standard(width = 800.0, ordinateTitle = "units sold"):
+
+@ 0 1 0 1ca2e2cffe5c56a31faeeb46121a588e
++ val tides = Dataset("tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
+
+@ 0 1 0 0e03e887a0d1f7190086744795a5b58f
++ Out.println(tides.chart(Lines()).in[Svg].in[Xml].show.contains("units sold / m").inspect)
+
+@ 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
++ val latency = Dataset("p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+
+@ 0 2 0 1cfadf7c16612b530b89575054db75cb
++   ( Samples("before")(21.0, 22.5, 23.1, 22.8, 24.0),
++     Samples("after")(18.2, 18.9, 19.5, 18.1, 19.0) )
+
+@ 0 3 0 0d246e26ecd92ee81f03feb897f147cf
++ val parse = Step("parse", 2.0, 1.0)
++ val typecheck = Step("typecheck", 3.0, 0.5)
++ val emit = Step("emit", 1.0, 0.0)

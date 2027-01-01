@@ -27,9 +27,9 @@ detail
     def main(): Unit = supervise:
       SocketServer(8080).handle:
         request.target match
-          case t"/"       => Http.Response(Http.Ok)(t"<h1>Welcome</h1>")
-          case t"/status" => Http.Response(Http.Ok)(t"OK")
-          case _          => Http.Response(NotFound(t"No such page"))
+          case "/"       => Http.Response(Http.Ok)("<h1>Welcome</h1>")
+          case "/status" => Http.Response(Http.Ok)("OK")
+          case _          => Http.Response(NotFound("No such page"))
     ```
 
     `handle` binds the port and returns a `Service`, whose `cancel()` stops the server and
@@ -164,7 +164,7 @@ entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-neg
 
       def main(): Unit = supervise:
         SocketServer(8080).handle:
-          Http.Response(Http.Ok)(t"served inline on a selector lane")
+          Http.Response(Http.Ok)("served inline on a selector lane")
       ```
 
       The per-request `handle` is the degenerate case of `#handleSession`: every connection
@@ -213,10 +213,10 @@ entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-neg
       import strategies.throwUnsafely
       import webserverErrorPages.minimalErrorPage
 
-      val in = java.io.ByteArrayInputStream(t"GET / HTTP/1.1\r\nHost: x\r\n\r\n".s.getBytes("US-ASCII").nn)
+      val in = java.io.ByteArrayInputStream("GET / HTTP/1.1\r\nHost: x\r\n\r\n".s.getBytes("US-ASCII").nn)
       val out = java.io.ByteArrayOutputStream()
-      SocketServer(0).serveConnection(Http.Response(Http.Ok)(t"in-process"))(in, out)
-      String(out.toByteArray.nn, "US-ASCII").tt.contains(t"in-process")
+      SocketServer(0).serveConnection(Http.Response(Http.Ok)("in-process"))(in, out)
+      String(out.toByteArray.nn, "US-ASCII").tt.contains("in-process")
       ```
 
 entry .Httpd   the JDK backend: the same handler over `com.sun.net.httpserver`, and the server events and error
@@ -241,7 +241,7 @@ entry .Httpd   the JDK backend: the same handler over `com.sun.net.httpserver`, 
 
       def main(): Unit = supervise:
         Httpd(8080).handle:
-          Http.Response(Http.Ok)(t"served by the JDK")
+          Http.Response(Http.Ok)("served by the JDK")
       ```
 
       A request whose host cannot be parsed is answered `400` and logged as
@@ -380,7 +380,7 @@ entry .frontends   the two front-ends, each a given to import by name
       import frontends.reactiveFrontend
 
       def main(): Unit = supervise:
-        SocketServer(8080).handle(Http.Response(Http.Ok)(t"Hello, world!"))
+        SocketServer(8080).handle(Http.Response(Http.Ok)("Hello, world!"))
       ```
   entry .threadPerConnectionFrontend   a virtual thread per connection: handlers may block
   entry .reactiveFrontend   the selector-loop reactor: handlers must not block
@@ -410,7 +410,7 @@ entry .Reactor   the event-loop front-end: selector lanes serving cleartext HTTP
       import strategies.throwUnsafely
       import webserverErrorPages.minimalErrorPage
 
-      val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"from the reactor"))
+      val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)("from the reactor"))
       reactor.port
       reactor.stop()
       ```
@@ -468,7 +468,7 @@ entry .request   the request being served, inside a handler
 
           def main(): Unit = supervise:
             SocketServer(8080).handle:
-              Http.Response(Http.Ok)(t"Hello, world!")
+              Http.Response(Http.Ok)("Hello, world!")
     frame
       label Routed on the request's target
       code
@@ -482,9 +482,9 @@ entry .request   the request being served, inside a handler
           def main(): Unit = supervise:
             SocketServer(8080).handle:
               request.target match
-                case t"/"       => Http.Response(Http.Ok)(t"Hello, world!")
-                case t"/status" => Http.Response(Http.Ok)(t"OK")
-                case _          => Http.Response(NotFound(t"No such page"))
+                case "/"       => Http.Response(Http.Ok)("Hello, world!")
+                case "/status" => Http.Response(Http.Ok)("OK")
+                case _          => Http.Response(NotFound("No such page"))
     frame
       label A posted body, read as it arrives
       code
@@ -498,10 +498,10 @@ entry .request   the request being served, inside a handler
           def main(): Unit = supervise:
             SocketServer(8080).handle:
               (request.method, request.target) match
-                case (Http.Get, t"/")        => Http.Response(Http.Ok)(t"Hello, world!")
-                case (Http.Get, t"/status")  => Http.Response(Http.Ok)(t"OK")
-                case (Http.Post, t"/echo")   => Http.Response(Http.Ok)(request.body().memoize.utf8)
-                case _                       => Http.Response(NotFound(t"No such page"))
+                case (Http.Get, "/")        => Http.Response(Http.Ok)("Hello, world!")
+                case (Http.Get, "/status")  => Http.Response(Http.Ok)("OK")
+                case (Http.Post, "/echo")   => Http.Response(Http.Ok)(request.body().memoize.utf8)
+                case _                       => Http.Response(NotFound("No such page"))
     frame
       label A cookie, and a redirect for a visitor without one
       code
@@ -515,14 +515,14 @@ entry .request   the request being served, inside a handler
           def main(): Unit = supervise:
             SocketServer(8080).handle:
               (request.method, request.target) match
-                case (Http.Get, t"/") =>
-                  cookie(t"name").lay(Http.Response(Redirect(t"/welcome"))): name =>
+                case (Http.Get, "/") =>
+                  cookie("name").lay(Http.Response(Redirect("/welcome"))): name =>
                     Http.Response(Http.Ok)(t"Hello, $name!")
 
-                case (Http.Get, t"/welcome") => Http.Response(Http.Ok)(t"Welcome, stranger")
-                case (Http.Get, t"/status")  => Http.Response(Http.Ok)(t"OK")
-                case (Http.Post, t"/echo")   => Http.Response(Http.Ok)(request.body().memoize.utf8)
-                case _                       => Http.Response(NotFound(t"No such page"))
+                case (Http.Get, "/welcome") => Http.Response(Http.Ok)("Welcome, stranger")
+                case (Http.Get, "/status")  => Http.Response(Http.Ok)("OK")
+                case (Http.Post, "/echo")   => Http.Response(Http.Ok)(request.body().memoize.utf8)
+                case _                       => Http.Response(NotFound("No such page"))
     ##
     ```
 
@@ -541,7 +541,7 @@ entry .cookie   the value of a named request cookie, inside a handler
     ```scala
     import soundness.*
 
-    def greeting(using Http.Request): Text = cookie(t"name").lay(t"Hello, stranger")(t"Hello, "+_)
+    def greeting(using Http.Request): Text = cookie("name").lay("Hello, stranger")("Hello, "+_)
     ```
 
 entry .basicAuth   guards a response behind HTTP Basic authentication
@@ -558,8 +558,8 @@ entry .basicAuth   guards a response behind HTTP Basic authentication
     import strategies.throwUnsafely
 
     def secret(using Http.Connection): Http.Response =
-      basicAuth((user, password) => user == t"admin" && password == t"hunter2", t"Admin"):
-        Http.Response(Http.Ok)(t"the secret")
+      basicAuth((user, password) => user == "admin" && password == "hunter2", "Admin"):
+        Http.Response(Http.Ok)("the secret")
     ```
 
 entry .as   reads the request body as a typed value, through `Acceptable`: `request.as[Multipart]`
@@ -576,7 +576,7 @@ entry .as   reads the request body as a typed value, through `Acceptable`: `requ
 
     def upload(using Http.Request): Http.Response =
       val parts = request.as[Multipart]
-      Http.Response(Http.Ok)(t"received the upload")
+      Http.Response(Http.Ok)("received the upload")
     ```
 
 entry .Acceptable   a typeclass for reading a request body as a value: `request.as[T]`
@@ -604,8 +604,8 @@ entry .Redirect   a response which redirects: `302 Found`, or `301 Moved Permane
       ```scala
       import soundness.*
 
-      Http.Response(Redirect(t"/elsewhere")).status == Http.Found
-      Http.Response(Redirect(t"/moved", permanent = true)).status == Http.MovedPermanently
+      Http.Response(Redirect("/elsewhere")).status == Http.Found
+      Http.Response(Redirect("/moved", permanent = true)).status == Http.MovedPermanently
       ```
   entry .apply   `Redirect(location, permanent = false)` from any URL-like value
   entry .redirect   the `Servable` which renders the redirect as a response with a `Location` header
@@ -621,7 +621,7 @@ entry .NotFound   wraps a servable value as a `404 Not Found` response
       ```scala
       import soundness.*
 
-      Http.Response(NotFound(t"No such page")).status == Http.NotFound
+      Http.Response(NotFound("No such page")).status == Http.NotFound
       ```
   entry .servable   the `Servable` for `NotFound[content]`, given `content is Servable`
   entry #content   the value served with the `404`
@@ -635,7 +635,7 @@ entry .Unfulfilled   wraps a servable value as a `500 Internal Server Error` res
       ```scala
       import soundness.*
 
-      Http.Response(Unfulfilled(t"The database is unavailable")).status == Http.InternalServerError
+      Http.Response(Unfulfilled("The database is unavailable")).status == Http.InternalServerError
       ```
   entry .servable   the `Servable` for `Unfulfilled[content]`, given `content is Servable`
   entry #content   the value served with the `500`
@@ -678,7 +678,7 @@ entry .httpServers   HTTP as a `Protocolic` protocol over a port: `tcp"8080".ser
       import httpServers.soundnessHttpd
 
       def main(): Unit = supervise:
-        tcp"8080".serve[Http](Http.Response(Http.Ok)(t"served through Protocolic"))
+        tcp"8080".serve[Http](Http.Response(Http.Ok)("served through Protocolic"))
       ```
 
       In the `soundness` umbrella the four are hand-written forwarding givens rather than
@@ -745,7 +745,7 @@ entry .JavaServlet   a handler as a Jakarta `HttpServlet`, for a servlet contain
       ```scala
       import soundness.*
 
-      class Hello extends JavaServlet(connection => Http.Response(Http.Ok)(t"Hello from a servlet"))
+      class Hello extends JavaServlet(connection => Http.Response(Http.Ok)("Hello from a servlet"))
       ```
 
       The `@servlet` annotation generates such a class from a method.
@@ -769,5 +769,5 @@ entry .servlet   the `@servlet` annotation: a method returning `Http.Response` b
     import soundness.*
 
     @servlet
-    def hello(connection: Http.Connection): Http.Response = Http.Response(Http.Ok)(t"Hello")
+    def hello(connection: Http.Connection): Http.Response = Http.Response(Http.Ok)("Hello")
     ```

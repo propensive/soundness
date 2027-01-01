@@ -14,7 +14,7 @@ frame
 
       def ask(): Unit = cli:
         execute:
-          Out.println(t"Who's there?")
+          Out.println("Who's there?")
           Exit.Ok
 frame
   label The same question, in a cooked terminal
@@ -26,7 +26,7 @@ frame
       def ask(): Unit = cli:
         execute:
           resident.cooked:
-            Out.println(t"Who's there?")
+            Out.println("Who's there?")
 
           Exit.Ok
 ##

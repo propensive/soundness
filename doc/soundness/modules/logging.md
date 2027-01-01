@@ -208,8 +208,8 @@ object Schedule:
 given transcription: (Schedule transcribes Backup.Event) = Schedule.Ran(_)
 
 def nightly(): Unit logs Schedule =
-  backup(t"/home")
-  Log.info(Schedule.Skipped(t"nothing else to do"))
+  backup("/home")
+  Log.info(Schedule.Skipped("nothing else to do"))
 ```
 
 With the transcription in scope, the events of `backup` are accepted by the declaration of
@@ -275,7 +275,7 @@ supervise:
   given logger: Logger[Any, Message] = Logger(Out)
 
   mute[Backup.Event]:
-    backup(t"/var")
+    backup("/var")
 ```
 
 Importing `logging.silentLogging` suppresses all logging for a whole file, which is useful

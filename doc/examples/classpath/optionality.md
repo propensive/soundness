@@ -10,23 +10,23 @@ frame
   label The length of something which may be absent
   errors show
   code
-      val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/tempest.jar"))
+      val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
-      val size: Int = loader(t"META-INF/plugin.version").length
+      val size: Int = loader("META-INF/plugin.version").length
 frame
   label The length, if it is present
   highlight let
   code
-      val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/tempest.jar"))
+      val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
-      val size: Optional[Int] = loader(t"META-INF/plugin.version").let(_.length)
+      val size: Optional[Int] = loader("META-INF/plugin.version").let(_.length)
 frame
   label Or nothing, where it is not
   highlight or(0)
   code
-      val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/tempest.jar"))
+      val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
-      val size: Int = loader(t"META-INF/plugin.version").let(_.length).or(0)
+      val size: Int = loader("META-INF/plugin.version").let(_.length).or(0)
 ##
 ```
 

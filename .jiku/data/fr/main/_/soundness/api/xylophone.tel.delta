@@ -1,0 +1,7 @@
+jiku 2 language
+
+!     xp"/root[1]/child[2]".encode   // t"/root[1]/child[2]"
+!     xp"/root/child".encode         // t"/root/child"
+@ 0 2 0 0e6f7c2d57a41af80f7c85f137dafec6
++       xp"/root[1]/child[2]".encode   // t"/root[1]/child[2]"
++       xp"/root/child".encode         // t"/root/child"

@@ -13,8 +13,8 @@ frame
       import detectables.{jsonDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png", Likely](png) => t"a PNG"
-        case _                               => t"something else"
+        case Media["image/png", Likely](png) => "a PNG"
+        case _                               => "something else"
 frame
   label An opening brace is not
   errors show
@@ -22,9 +22,9 @@ frame
       import detectables.{jsonDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png", Likely](png)         => t"a PNG"
-        case Media["application/json", Likely](json) => t"JSON"
-        case _                                       => t"something else"
+        case Media["image/png", Likely](png)         => "a PNG"
+        case Media["application/json", Likely](json) => "JSON"
+        case _                                       => "something else"
 frame
   label It is plausible, and the pattern says so
   highlight Plausible  all the JSON detector establishes
@@ -32,9 +32,9 @@ frame
       import detectables.{jsonDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png", Likely](png)            => t"a PNG"
-        case Media["application/json", Plausible](json) => t"perhaps JSON"
-        case _                                          => t"something else"
+        case Media["image/png", Likely](png)            => "a PNG"
+        case Media["application/json", Plausible](json) => "perhaps JSON"
+        case _                                          => "something else"
 ##
 ```
 

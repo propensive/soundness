@@ -1,0 +1,21 @@
+jiku 2 release
+
+@ 0 1 0 110a5049256928210144d16b32432f17
++ Out.println("Hello world".show)
+
+@ 0 2 0 046778ae20a873520373faa5923eba27
++ Out.println(Person("Lear", 80).inspect)
++ Out.println(List("one", "two").inspect)
+
+@ 0 1 0 15db9820ed57eaf019b41692f3335f36
++ `inspect` writes a `Text` in the form in which it appears in source code, `"Lear"`, where
+
+@ 0 2 0 006f8f1583fd56a712846ff2d597061d
++ Out.println("Hello\nworld".inspect)
++ Out.println("Hello \"world\"".inspect)
+
+@ 0 1 0 0c1b916b4d35afcb0dd9fbaa6c0b2caa
++ val dog: Animal = Animal.Dog("Crab")
+
+@ 0 1 0 1ac1c61c19ea248205d032c88850eefe
++   given affirmation: Affirmation = Affirmation("+", "-")

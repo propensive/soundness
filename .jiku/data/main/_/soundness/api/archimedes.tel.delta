@@ -1,0 +1,120 @@
+jiku 2 release
+
+@ 0 1 0 139ee0e534297c460199a563ed372cc7
++     Math(Msup(Mi("x"), Mn("2"))).in[Xml].show
+
+@ 0 1 0 152b8c9f59b951240bb0883f32272625
++       val math: Math = Math(List(Msup(Mi("x"), Mn("2"))), Mathml.Display.Block)
+
+@ 0 1 0 03eb72b1e7039b9a191f94db226e6105
++       math.draw                 // "x²"
+
+@ 0 1 0 132a8863e7b64cc7146411c7efb6800c
++       Math(Msup(Mi("x"), Mn("2"))).html.show   // <math xmlns="…"><msup>…</msup></math>
+
+@ 0 1 0 116a6190c23947801add760f45cccb89
++       `Math(○ ⟨mn "2"⟩)`: the display (`○` for unset, `｢block｣` when set), then each node
+
+@ 0 1 0 0779b2d96f7aaf171a614a22f719d1e4
++       `"speed".mathml` is `<mtext>speed</mtext>`: literal text set in the formula, not an
+
+@ 0 1 0 107fe0a0037ccefe1f324f108a128f5f
++       val square: Mathml = Msup(Mi("x"), Mn("2"))
+
+@ 0 3 0 18d385d7818286c5105560ca45bfdcdb
++       square.draw                    // "x²"
++       Mi("x", List("mathvariant" -> "italic")).in[Xml].show
++       Mrow(Mi("a"), Mo("+"), Mfrac(Mn("1"), Mi("b")))
+
+@ 0 1 0 1b917dd53b2b037d1e93541e2a663bcf
++         `Mi("x")`. In Ergo a run of letters is one identifier, so `sin` is `<mi>sin</mi>` and
+
+@ 0 1 0 1502846e7cd6955f0bf43edf094505e2
++         `Mn("2")`. The text is whatever the number should read as; the `Encodable in Math`
+
+@ 0 1 0 0f62862053e1ed4418b3bf35a7886d07
++         `Mo("+")`. Brackets, integrals and the big operators `∑` and `∏` are operators which
+
+@ 0 1 0 0c981af9bb4bfc5b18e8b7d815e25ebe
++         `Mtext("speed")`: words rather than mathematics. `Text` encodes to this through
+
+@ 0 1 0 0b1e38f7ea475a7e058ecb0293dfcff3
++         `Mspace(List("width" -> "1em"))` renders as `<mspace width="1em"/>`. It has no text
+
+@ 0 1 0 1ae698b454e986901495d7078831f32e
++         `Mrow(Mi("x"), Mo("+"), Mn("1"))`. The grouping element: an Ergo bracket group is an
+
+@ 0 1 0 1f9225aec244abed1008c84a868314cb
++         `Mfrac(Mn("1"), Mn("2"))`; Ergo's `a/b`. `linethickness="0"` (Ergo's `═(0)`) removes
+
+@ 0 1 0 11312cda25a7d62e106dc84f384339f8
++         `Msqrt(Mi("x"))`; Ergo's `√x`. `Cell` draws a vinculum over the radicand.
+
+@ 0 1 0 0094d27738d97bc716f195b03d7b833c
++         `Mroot(Mi("x"), Mn("3"))` is the cube root of `x`: the base first, then the index,
+
+@ 0 1 0 17df687556430f4e05a114ffdf83e8c5
++         `Msub(Mi("x"), Mi("i"))`; Ergo's `x↘i`. `Cell` sets a subscript on the base's own
+
+@ 0 1 0 16cac1b9d83de197179806bfbd9233b4
++         `Msup(Mi("x"), Mn("2"))`; Ergo's `x↗2`. `Cell` draws it as `x²` when the script is
+
+@ 0 1 0 07cabe01072a9b64050bdf99e9bc10c4
++         `Mtable(Mtr(Mtd(Mn("1")), Mtd(Mn("2"))))`. Ergo's `⋱`, `⋯` and `⋮` introducers build
+
+@ 0 1 0 1fd97adbaecfd4f0071902df79baad04
++         safely("<svg><rect/></svg>".read[Math])   // Unset: the root was <svg>
+
+@ 0 1 0 0c566e2d97184f3e17245f4780f8ec76
++         `Mathml.Error.Reason.NotMathml("svg")`.
+
+@ 0 1 0 09e529b03572332f134ea16a4fc8c756
++         val expression = Math(Mrow(Mi("a"), Mo("+"), Mn("1")))
+
+@ 0 2 0 0634e2a2097d074806b4663d43c37b8a
++         Math(List(Mn("1")), Mathml.Display.Block).in[Xml].show   // …display="block"…
++         Mathml.Display.Block.encode                               // "block"
+
+@ 0 4 0 1e0660a25f6938d215abef24ce79b93f
++         Mfrac(Mn("1"), Mn("2")).draw          // " 1 \n───\n 2 "
++         Msup(Mi("x"), Mn("2")).draw           // "x²"
++         Msqrt(Mrow(Mi("x"), Mo("+"), Mn("1"))).draw   // "┌─────\n√x + 1"
++         Mfenced(Mfrac(Mn("1"), Mn("2"))).draw // "⎛ 1 ⎞\n⎜───⎟\n⎝ 2 ⎠"
+
+@ 0 1 0 0cd20a4da0e91fa60b68c3597ab65731
++         `Cell(2×1@0 "xy")`: width by height, `@` the baseline row, then every line quoted, so
+
+@ 0 1 0 1a954feb1c1d2f430836dacdfe44d401
++             Ergo.parse("(x)").draw            // x
+
+@ 0 1 0 1beee8ae3d8f261310a1e0126386a117
++             Ergo.parse("(x↗2)").draw          // x²
+
+@ 0 1 0 1762f5b588300ec40568a109cf106759
++             Ergo.parse("(x↗2/2)").draw        // x² over a bar over 2
+
+@ 0 1 0 012cb8f646beaee701cdb846a5fee6aa
++             Ergo.parse("(√(x↗2/2))").draw     // the root's stem and vinculum grow to the fraction's height
+
+@ 0 1 0 122ed355e4eb193c04bdbe9b01f4f7a3
++             Ergo.parse("(∑↓(i = 1)↑n √(x↘i↗2/2))").draw   // ∑ with n above and i = 1 below
+
+@ 0 2 0 109257a30fb21d4b146291f799f667e2
++       Ergo.parse("(x = (-b ± √(b↗2 - 4 a c))/(2 a))").in[Xml].show
++       Ergo.parse("(x↘i↗2)")   // Math(List(Msubsup(Mi("x"), Mi("i"), Mn("2"))))
+
+@ 0 2 0 0090ed37e252d2c8083669b357131771
++       Ergo.serialize(Ergo.parse("(x↗(y + 1))"))   // "(x↗(y+1))"
++       Ergo.serialize(Ergo.parse("(x●(red))"))     // "(x●(red))"
+
+@ 0 1 0 0979ffdf99edf3580a4d4a0d84fd4f27
++         safely(Ergo.parse("x + y"))   // Unset: no opening bracket
+
+@ 0 3 0 14940f4897e59b5d1e9afcc593f8b3e7
++     3.14.mathml                   // Mn("3.14")
++     Complex(3, 4).mathml          // Mrow(Mn("3"), Mo("+"), Mn("4"), Mi("i"))
++     Msup(Mi("x"), 2.mathml)
+
+@ 0 2 0 0bffdfd103b0e6a813ecfdb214d28288
++     Ergo.parse("(y = (1/2)↗2)").draw
++     Math(List(Mathml.Mroot(Mathml.Mn("8"), Mathml.Mn("3")))).draw   // "3 ┌─\n ╲│8"

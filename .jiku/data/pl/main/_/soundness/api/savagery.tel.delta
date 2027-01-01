@@ -1,0 +1,15 @@
+jiku 2 language
+
+!     drawing.in[Xml].show.keep(4)                                       // t"<svg"
+!     Document(drawing, enc"UTF-8").show.keep(5)                         // t"<?xml"
+@ 0 2 0 1b68a1bcc55ea1000defa00c27a89248
++     drawing.in[Xml].show.keep(4)                                       // t"<svg"
++     Document(drawing, enc"UTF-8").show.keep(5)                         // t"<?xml"
+
+!             ( Svg.Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id(t"box")),
+@ 0 1 0 124ded4f684c65fb057716414f9ee426
++             ( Svg.Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id(t"box")),
+
+!               Svg.Lettering((1, 2), t"label", Svg.Lettering.Anchor.End, Svg.Lettering.Baseline.Middle) )
+@ 0 1 0 04d93d3c892837961cc5a7e126bd5c38
++               Svg.Lettering((1, 2), t"label", Svg.Lettering.Anchor.End, Svg.Lettering.Baseline.Middle) )

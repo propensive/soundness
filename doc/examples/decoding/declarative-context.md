@@ -24,9 +24,9 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(consent(t"yes").inspect)
-Out.println(consent(t"True").inspect)
-Out.println(consent(t"perchance").inspect)
+Out.println(consent("yes").inspect)
+Out.println(consent("True").inspect)
+Out.println(consent("perchance").inspect)
 ```
 
 Without the import, the first line would be an absent value too.

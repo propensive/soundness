@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 2 0 0890b94524c5577e014f042236c83240
++         case Media["image/png"](png) => "a PNG"
++         case _                       => "something else"
+
+@ 0 3 0 0898d27abb16e9ae035a18d52149bdb1
++         case Media["image/png"](png) => "a PNG"
++         case Media["image/gif"](gif) => "a GIF"
++         case _                       => "something else"
+
+@ 0 3 0 05764f712d4afa8c0888de3b17c48271
++         case Media["image/png"](png) => "a PNG"
++         case Media["image/gip"](gif) => "a GIF"
++         case _                       => "something else"

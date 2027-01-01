@@ -28,7 +28,7 @@ case class Person(name: Text, age: Int)
 case class Troupe(name: Text, players: List[Person])
 case class Play(title: Text, troupe: Troupe)
 
-play.lens(_.troupe.name = t"The Mechanicals")
+play.lens(_.troupe.name = "The Mechanicals")
 ```
 
 The result is a new `Play`; the original is untouched and any other reference to it
@@ -40,7 +40,7 @@ parse
 ##
 play.lens
   ( _.troupe.players = Nil,
-    _.troupe.name = t"The Mechanicals" )
+    _.troupe.name = "The Mechanicals" )
 ```
 
 The same syntax reaches through collections with `Each` and `Filter`, so "give every

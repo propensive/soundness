@@ -1,0 +1,135 @@
+jiku 2 release
+
+@ 0 3 0 183065150794359e12dcc6cd7a15ae4d
++ "hello world" match
++   case r"hello world" => Out.println("matched")
++   case _              => Out.println("no match")
+
+@ 0 3 0 161ecf4675d1da75190158b9a3e5e2ad
++ "hello world!" match
++   case r"hello world" => Out.println("matched")
++   case _              => Out.println("no match")
+
+@ 0 2 0 0fc19579fd00022412d6bd6bf2c82872
++ "hello world".absolve match
++   case r"hello world" => Out.println("matched")
+
+@ 2 1 0 167193af48fe99220365b070da602fba
++       "hello world" match
+
+@ 2 1 0 05d22c42e60f183c0fbe8a9f46225a53
++       "hello world" match
+
+@ 0 1 0 13b50ec7b87a5c211638555b7f2c0adb
++         case _                      => ""
+
+@ 2 1 0 1a348410b7a80f041804c6d896833bb4
++       "hello world" match
+
+@ 5 1 0 027320594ffabc15033e1c374e98de15
++ "hello world" match
+
+@ 0 1 0 07110b02a740cddb0aa337135855741a
++   case _                               => Out.println("no match")
+
+@ 5 1 0 13d0b3be522762781e5bcb3f34d8f64f
++ "hello world" match
+
+@ 0 1 0 149dfca025317225114e25fcaf3a2c65
++   case _                          => Out.println("no match")
+
+@ 5 1 0 0ae96ea4c02799cc14d68893730cee49
++ "hello world" match
+
+@ 0 1 0 148b3a37a2738a9113c07f66a2745160
++   case _                         => Out.println("no match")
+
+@ 0 1 0 1c7e5d47a50f782a1cfbb345e774c144
++ "hello" match
+
+@ 1 1 0 171027a93bc6804706c0f4775f76c517
++   case _                    => Out.println("no match")
+
+@ 0 1 0 14cb21cfe21ed2a30d832931ee2546b1
++ "act5scene" match
+
+@ 1 1 0 1a4ffab3c7806ea71dc2c4a4da01d86a
++   case _                   => Out.println("no match")
+
+@ 0 1 0 04c0eb1b56fd5be11386f495d255cc81
++ "act123scene" match
+
+@ 1 1 0 19ba8116d121e00205bcdbaed7c1186b
++   case _                     => Out.println("no match")
+
+@ 0 1 0 0168abe79e3546420f8b679550c7193f
++ "actscene" match
+
+@ 1 1 0 1ec56178ca93dab20b750cef1803fd48
++   case _                     => Out.println("no match")
+
+@ 0 2 0 1a7922b2c5079218149b4db80dee4aa2
++ Out.println(digit("act5scene").inspect)
++ Out.println(digit("actscene").inspect)
+
+@ 0 1 0 184b3a2bc344cac70a2b872f195a968c
++ "act!?#scene" match
+
+@ 0 1 0 185f624fd9cdc26108917a463a72c46e
++   case _                       => Out.println("no match")
+
+@ 0 1 0 120b22f4b9de4e6f0ea28d4f0e04b146
++   "test@example.com": @unchecked
+
+@ 0 1 0 0ba8204b7e6598bc1b693e02a7e31d01
++ val spaced = "too   many    spaces"
+
+@ 0 2 0 1c07c73dee9e3afd1c3d9dcb86d6a30e
++ Out.println(spaced.sub(r"\s+", " "))
++ Out.println(spaced.sub("\\s+", " "))
+
+@ 0 1 0 0446171230e00e9b1e1665ce1665d386
++ "" match { case r"hello(world" => () }
+
+@ 0 1 0 031cb340662103e11182a9ab7f0f164b
++ val space = " "
+
+@ 0 1 0 1d60da33c4a8fd940e61e12a6b9f5d49
++ "" match { case r"hello${space}world" => () }
+
+@ 0 1 0 04f611ddc0ca643f1feb5d628f335ac5
++ Regex("hello(world")
+
+@ 0 1 0 07d3f0c6823ad3c409f832b6df2098e1
++   "hello world" match
+
+@ 0 1 0 13c0f784f1218f6d04be7918ebd85b55
++     case _                  => Out.println("no match")
+
+@ 5 1 0 102c49534e58fc1907ab9b5e231474cc
++ "/home/work/docs" match
+
+@ 1 1 0 05739378695ff16f18df1b6afb432e87
++   case _                   => Out.println("no match")
+
+@ 5 1 0 0a336110577e0075026fc23dabfc8660
++ "/home/work/docs" match
+
+@ 0 1 0 086bd7214575f76001f7e35108aa7d04
++   case _                => Out.println("no match")
+
+@ 5 1 0 10754e1e8e3ffb8408f536fae46fa5dd
++ "/home/work/docs" match
+
+@ 0 1 0 0cd99f18b728144709c9be9b5147c769
++   case _            => Out.println("no match")
+
+@ 5 1 0 03926b753e452d6214e09480373c9cf5
++ "/home/work/docs" match
+
+@ 1 1 0 044209478b124ee41d1dfb1404a084df
++   case _                    => Out.println("no match")
+
+@ 0 2 0 0411d15a34429963121fddaef9acfd10
++ Out.println(Glob.parse("hello*world").regex)
++ Out.println(Glob.parse("hello[!a-z]world").regex)

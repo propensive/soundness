@@ -9,13 +9,13 @@ compile
 frame
   label A classloader for a plugin
   code
-      val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/tempest.jar"))
+      val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
 frame
   label In force inside the block
   highlight loader.use  the context classloader, until the block ends
   code
-      val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/tempest.jar"))
+      val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
 
       val inside = loader.use(Universal.eq(Classloader.threadContext.java, loader.java))
@@ -23,7 +23,7 @@ frame
   label And gone after it
   highlight outside  the previous classloader is back
   code
-      val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/tempest.jar"))
+      val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/tempest.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
 
       val inside = loader.use(Universal.eq(Classloader.threadContext.java, loader.java))

@@ -55,10 +55,10 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 import formatting.compactJsonFormatting
 
-val request = t"""{"jsonrpc": "2.0", "id": 1, "method": "shout",
+val request = """{"jsonrpc": "2.0", "id": 1, "method": "shout",
                    "params": {"line": {"text": "Hark"}}}""".read[Json]
 
-Out.println(dispatch(request).let(_.show).or(t"no reply"))
+Out.println(dispatch(request).let(_.show).or("no reply"))
 ```
 
 [JSON-RPC](../../soundness/modules/rpc.md#json-rpc) describes the dispatcher and the client

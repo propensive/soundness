@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 0d041b071ace2fa8070a538f4256cd2c
++         val library = Flag[Text]("library").require()
++         burn("books")
+
+@ 7 1 0 0f0d5c62b42073b10d8053326ce23cda
++         val library = Flag[Text]("library").require()

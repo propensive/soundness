@@ -1,0 +1,47 @@
+jiku 2 release
+
+@ 0 1 0 19626e92bec512d6058179250bd6b92b
++       def selectDynamic(name: String): Text = ""
+
+@ 0 1 0 15c859bd7281394b0f41bc31c675e71e
++         List("habitat", "diet").map: name =>
+
+@ 0 1 0 18966ac29f61face1dcd8299c78acbca
++         def selectDynamic(name: String): Text = ""
+
+@ 0 1 0 12fd987c2c5e2eb404d802cdd4b41bb7
++           List("habitat", "diet").map: name =>
+
+@ 0 1 0 1494b31b250aa17a1cf57e766abc12fb
++         Completion("habitat", Completion.Kind.Term, Syntax(TypeRepr.of[Text]), "where it lives")
+
+@ 0 1 0 1660bd84cced823d1fa728679741c8b8
++       val source = "val xs = List(1, 2, 3)\nval y = xs.m"
+
+@ 0 1 0 07a8bc5225247e9619ba69ecfb1a93df
++         List(Lexeme.Keyword("inline"), Lexeme.Keyword("transparent"), Lexeme.Break)
+
+@ 0 1 0 0a86194f76620c2d107414cddc592264
++       val definition = Keywords(Set("def", "given"))
+
+@ 0 4 0 080bff4b1ce9db3b05b57ac2a032bee4
++             ( Element.Exact(Lexeme.Keyword("inline")) -> KeywordPattern
++                 ( Keywords(definition.keywords + "if"),
++                   List(Element.Exact(Lexeme.Keyword("transparent")) -> KeywordPattern(definition)) ),
++               Element.Exact(Lexeme.Symbol(".")) -> KeywordPattern(Keywords(Set(), Expectation.Nothing)) ) )
+
+@ 0 2 0 062a1cbf219c11d21bbf3e591613d16e
++       tree(List(Lexeme.Keyword("inline"), Lexeme.Keyword("transparent")))   // definition
++       tree(List(Lexeme.Keyword("inline"), Lexeme.Literal))   // the `inline` default, with `if`
+
+@ 0 1 0 0270486cabe6c8aa0837355c749d801b
++       val found: Keywords = ScalaKeywords.pattern(List(Lexeme.Keyword("def")))
+
+@ 0 1 0 04ff69fec2a89e3c05ca6708d6f9a304
++             ScalaKeywords.pattern(List(Lexeme.Keyword("inline"))).keywords
+
+@ 0 1 0 179bfce1d0c241d61a2b91998c29f0af
++             ScalaKeywords.pattern(List(Lexeme.Keyword("inline"), Lexeme.Keyword("transparent"))).keywords
+
+@ 0 1 0 1b5da5e9e8bb8a2f1efc77ff65ad97b5
++             ScalaKeywords.pattern(List(Lexeme.Keyword("def")))

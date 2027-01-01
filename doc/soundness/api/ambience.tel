@@ -85,7 +85,7 @@ entry .Environment   the environment variables, as a contextual value read by ty
       companion has instances for the well-known variables (`home`, `path`, `shell`, the XDG
       ones) typed as paths, `columns` as an `Int`, and a generic fallback for any name as
       `Text` or as any type `Decodable in Text`. A name which is not a valid identifier, or
-      which is only known at runtime, is read with `Environment[Text](t"NAME")`.
+      which is only known at runtime, is read with `Environment[Text]("NAME")`.
 
       ```scala
       import soundness.*
@@ -94,7 +94,7 @@ entry .Environment   the environment variables, as a contextual value read by ty
 
       val lang: Text = Environment.lang[Text]
       val width: Int = Environment.columns[Int]
-      val custom: Text = Environment[Text](t"MY_SETTING")
+      val custom: Text = Environment[Text]("MY_SETTING")
       ```
 
       Both forms need an `Environment` in scope and raise `Environment.Error` when the variable
@@ -117,14 +117,14 @@ entry .Environment   the environment variables, as a contextual value read by ty
       alternative For a test
         code
             locally:
-              given Environment = name => if name == t"EDITOR" then t"vim" else Unset
-              safely(Environment.editor[Text])   // t"vim"
+              given Environment = name => if name == "EDITOR" then "vim" else Unset
+              safely(Environment.editor[Text])   // "vim"
       alternative Overlaid
         code
             locally:
               import environments.javaBaseEnvironment
-              variables(editor = t"nano"):
-                safely(Environment.editor[Text])   // t"nano"; every other variable as before
+              variables(editor = "nano"):
+                safely(Environment.editor[Text])   // "nano"; every other variable as before
       ##
       ```
 
@@ -140,7 +140,7 @@ entry .Environment   the environment variables, as a contextual value read by ty
   refer ambience.environments
   refer ambience.System
   entry .apply   reads a variable by its runtime name, decoded to the type asked for
-      `Environment[Text](t"HOME")` reads the variable named by the text, through the
+      `Environment[Text]("HOME")` reads the variable named by the text, through the
       `Environment.Variable[Label, T]` instance for the type (`Text`, or any type `Decodable in Text`), and
       raises `Environment.Error` if it is not defined. It needs an `Environment` in scope. This
       is the form for a name which is not known until runtime or which is not an identifier;
@@ -204,7 +204,7 @@ entry .Environment   the environment variables, as a contextual value read by ty
 
         val home: Path on Linux = Environment.home[Path on Linux]
         val searchpath: List[Path on Linux] = Environment.path[List[Path on Linux]]
-        summon[Environment.Variable["xdgDataHome", Text]].defaultName   // t"XDG_DATA_HOME"
+        summon[Environment.Variable["xdgDataHome", Text]].defaultName   // "XDG_DATA_HOME"
         ```
 
         A program may declare its own instance for a variable, as a given `Environment.Variable["myVar",
@@ -263,8 +263,8 @@ entry .variables   runs a block with named variables laid over the environment i
       import environments.javaBaseEnvironment
       import strategies.throwUnsafely
 
-      variables(gitIndexFile = t"/tmp/index", home = t"/home/juliet"):
-        (Environment.gitIndexFile[Text], Environment.home[Text])   // (t"/tmp/index", t"/home/juliet")
+      variables(gitIndexFile = "/tmp/index", home = "/home/juliet"):
+        (Environment.gitIndexFile[Text], Environment.home[Text])   // ("/tmp/index", "/home/juliet")
       ```
 
       The values are `Text`; an outer `Environment` is required.
@@ -317,7 +317,7 @@ entry .System   the system properties, as a contextual value, and the platform a
       `System.os` reads `os.name` from the `System` in scope and decodes it as an `Os`, so a
       program matches on `Os.MacOs` rather than on the many spellings the property takes. It
       panics, rather than raising, if the property is not defined, as the typed property reads
-      do; a lenient check is `system(t"os.name").let(_.as[Os])`.
+      do; a lenient check is `system("os.name").let(_.as[Os])`.
   entry .processors   how many processors the program may use, as the `System` in scope has it
   entry .load   the load average of the last minute, or `Unset` where the `System` knows none
       The average, over the last minute, of how many processes were running or waiting to
@@ -348,7 +348,7 @@ entry .System   the system properties, as a contextual value, and the platform a
         `System.properties.a.b.c[T]()` reads the property `a.b.c`: each member access extends
         a `System.Property.Access` with one more segment, and the final application reads the
         property from the `System` in scope through the `System.Property` instance for that name and
-        type. `System.properties[T](t"a.b.c")` reads a property by its runtime name.
+        type. `System.properties[T]("a.b.c")` reads a property by its runtime name.
 
         ```scala
         import soundness.*
@@ -357,7 +357,7 @@ entry .System   the system properties, as a contextual value, and the platform a
 
         System.properties.java.version[Text]()
         System.properties.path.separator[Char]()
-        System.properties[Text](t"java.vendor")
+        System.properties[Text]("java.vendor")
         ```
     entry .apply   reads a property by its runtime name, decoded to the type asked for
         Needs a `System`, and a `System.Property` instance for the type: `Text`, or any type
@@ -452,13 +452,13 @@ entry .Os   the operating system a program runs on, as a value decoded from `os.
       import soundness.*
       import systems.javaBaseSystem
 
-      t"Mac OS X".as[Os]              // Os.MacOs
-      t"Windows Server 2022".as[Os]   // Os.Windows
-      t"Plan 9".as[Os]                // Os.Other(t"Plan 9")
+      "Mac OS X".as[Os]              // Os.MacOs
+      "Windows Server 2022".as[Os]   // Os.Windows
+      "Plan 9".as[Os]                // Os.Other("Plan 9")
 
       val asset: Optional[Text] = (System.os, System.architecture) match
-        case (Os.Linux, Architecture.X86(64)) => t"linux-x64"
-        case (Os.MacOs, Architecture.Arm(64)) => t"macos-arm64"
+        case (Os.Linux, Architecture.X86(64)) => "linux-x64"
+        case (Os.MacOs, Architecture.Arm(64)) => "macos-arm64"
         case _                                => Unset
       ```
 
@@ -482,9 +482,9 @@ entry .Architecture   the processor architecture, as a value decoded from `os.ar
       ```scala
       import soundness.*
 
-      t"amd64".as[Architecture]     // Architecture.X86(64)
-      t"aarch64".as[Architecture]   // Architecture.Arm(64)
-      t"ppc64le".as[Architecture]   // Architecture.Ppc(64, true)
+      "amd64".as[Architecture]     // Architecture.X86(64)
+      "aarch64".as[Architecture]   // Architecture.Arm(64)
+      "ppc64le".as[Architecture]   // Architecture.Ppc(64, true)
       ```
   refer ambience.System
   refer ambience.Os
@@ -544,8 +544,8 @@ entry .WorkingDirectory   the directory a program was launched in, as a contextu
       import workingDirectories.javaBaseWorkingDirectory
 
       val cwd: Path on Linux = workingDirectory[Path on Linux]
-      val fixed: WorkingDirectory = WorkingDirectory(t"/tmp/work")
-      fixed.directory()   // t"/tmp/work"
+      val fixed: WorkingDirectory = WorkingDirectory("/tmp/work")
+      fixed.directory()   // "/tmp/work"
       ```
   refer ambience.workingDirectories
   refer ambience.workingDirectory
@@ -737,10 +737,10 @@ entry .Configurator   a source of an application's settings, keyed by camel-case
       import environments.javaBaseEnvironment
       import systems.javaBaseSystem
 
-      given Configurator.Prefix = Configurator.Prefix(t"myapp")
-      val file: Configurator = name => if name == t"port" then t"7070" else Unset
+      given Configurator.Prefix = Configurator.Prefix("myapp")
+      val file: Configurator = name => if name == "port" then "7070" else Unset
 
-      (Configurator.properties ++ Configurator.environment ++ file).read(t"port")
+      (Configurator.properties ++ Configurator.environment ++ file).read("port")
       ```
 
       A configurator is a capability: it reaches outside the program, so the type is tracked
@@ -750,7 +750,7 @@ entry .Configurator   a source of an application's settings, keyed by camel-case
   refer ambience.System
   entry .Prefix   the application's name, which prefixes its variables (`MYAPP_`) and properties (`myapp.`)
     detail
-        Declared once as a given, `given Configurator.Prefix = Configurator.Prefix(t"myapp")`:
+        Declared once as a given, `given Configurator.Prefix = Configurator.Prefix("myapp")`:
         it is upper-cased for the environment and lower-cased for properties.
     entry #name   the application's name
   entry .environment   the configurator over the `Environment` in scope: `logLevel` reads `MYAPP_LOG_LEVEL`

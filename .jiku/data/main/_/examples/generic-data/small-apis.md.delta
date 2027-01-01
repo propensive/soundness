@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 2 1 0 187c944625bc73a7062cdb5243ab96db
++       val age: Int = "35".as[Int]
+
+@ 0 2 0 0026b9677692c7561a70832d1c246560
++       val age: Int = "35".as[Int]
++       val data: Pojo = Player("Bottom", age).pojo

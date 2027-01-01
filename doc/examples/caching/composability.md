@@ -28,8 +28,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(prophecy.establish(t"Beware the ides of March"))
-Out.println(prophecy.establish(t"Beware the kalends of April"))
+Out.println(prophecy.establish("Beware the ides of March"))
+Out.println(prophecy.establish("Beware the kalends of April"))
 ```
 
 The second call is within the lifetime, so it gives the value which the first one stored.

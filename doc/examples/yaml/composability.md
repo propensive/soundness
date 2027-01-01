@@ -13,7 +13,7 @@ frame
 
       case class Playhouse(name: Text, address: Text, version: Text)
 
-      val globe = t"name: Globe\naddress: 10.0.16.3\nversion: 1.5.99".read[Playhouse in Yaml]
+      val globe = "name: Globe\naddress: 10.0.16.3\nversion: 1.5.99".read[Playhouse in Yaml]
 frame
   label Fields of their own types
   highlight Ipv4  from the network library
@@ -23,7 +23,7 @@ frame
 
       case class Playhouse(name: Text, address: Ipv4, version: Semver)
 
-      val globe = t"name: Globe\naddress: 10.0.16.3\nversion: 1.5.99".read[Playhouse in Yaml]
+      val globe = "name: Globe\naddress: 10.0.16.3\nversion: 1.5.99".read[Playhouse in Yaml]
 ##
 ```
 

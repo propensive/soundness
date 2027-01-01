@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 8 1 0 1594a1cc0ef5f38718b035c5ef02f100
++           server.initialize(root = "file:///globe")
+
+@ 8 1 0 07905f5a5958bb23000c284ce41cb280
++           server.initialize(root = "file:///globe")
+
+@ 4 1 0 08e9bb694e0d5d530910686e522a0558
++           server.open("file:///globe/hamlet.rs", "rust", script)
+
+@ 2 1 0 019b1a815df273a50a7be666adb2107f
++           server.initialize(root = "file:///globe")
+
+@ 0 2 0 1abe807a994807e3115c65fa81b37c59
++           server.open("file:///globe/hamlet.rs", "rust", script)
++           server.hover("file:///globe/hamlet.rs", Lsp.Position(3, 1))

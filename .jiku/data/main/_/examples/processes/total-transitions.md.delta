@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1623f9797cdab5c8177a68a3a09eddf6
++ Out.println(mourned("Yorick").inspect)
++ Out.println(mourned("Falstaff").inspect)

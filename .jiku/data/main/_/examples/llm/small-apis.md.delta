@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 0 1 0 1da120cf3c18856b1bd4aaba1842c874
++       val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
+
+@ 3 1 0 135cbae4aaf0e7d6185ff35ef275f108
++         llm.ask("When shall we three meet again?")
+
+@ 0 1 0 1430bc6621ccb85d0d51814962d82226
++       val oracle = OpenAI("gpt-5", "sk-…")
+
+@ 3 1 0 00dc851eb1c58ea81455c2a4ce63d8b7
++         llm.ask("When shall we three meet again?")
+
+@ 0 1 0 055720ad0cfaded61b9da3fe09d1c53c
++       val oracle = Gemini("gemini-2.5-pro", "AIza…")
+
+@ 3 1 0 0abb4c6a8b7aa56e0e0a3b5b94f6e2a1
++         llm.ask("When shall we three meet again?")
+
+@ 0 1 0 1565e6143fb426561714ad3eb66fb79e
++       val oracle = OpenAI.compatible(url"http://localhost:11434/v1", "llama3")
+
+@ 3 1 0 17db9bf5ac3fe46b0b6825151a0f32c7
++         llm.ask("When shall we three meet again?")

@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 2 0 08545b0666b30115049ac554f16866f3
++       val greeting: Data = Uds("/run/elsinore.sock").session: connection ?=>
++         connection.send(Stream("Who's there?".in[Data]))
+
+@ 3 1 0 030814fc2e84ffd5044fc735eda7963e
++         connection.send(Stream("Who's there?".in[Data]))
+
+@ 3 1 0 037bb97db05013671dceb887c3ace00b
++         connection.send(Stream("Who's there?".in[Data]))

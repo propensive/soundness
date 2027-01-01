@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 1 0 0b25fa7d67f99f481edac82290aeb870
++       val code = Scala.highlight("val fools = List(t\"Feste\", t\"Touchstone\")")
+
+@ 1 1 0 0ffb879b1ea698de0324b22d6c0320cd
++       val code = Scala.highlight("val fools = List(t\"Feste\", t\"Touchstone\")")

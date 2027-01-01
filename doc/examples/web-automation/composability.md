@@ -23,11 +23,11 @@ frame
           browser.element(H1).innerText()
 frame
   label A field, by its identifier
-  highlight Name[DomId](t"query")  an identifier, checked as one
+  highlight Name[DomId]("query")  an identifier, checked as one
   code
       def search(): Unit = supervise:
         WebDriver.Chrome.headless.session:
-          browser.element(Name[DomId](t"query")).value(t"Illyria")
+          browser.element(Name[DomId]("query")).value("Illyria")
           browser.element(Button).click()
 ##
 ```

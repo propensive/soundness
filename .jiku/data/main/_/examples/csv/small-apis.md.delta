@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 6 1 0 13f47f33fd85a4f80ee1d11a5dac3bb6
++       val row: Dsv = Part("Bottom", 261).dsv
+
+@ 0 2 0 129a282fb6f7b51214254b962c3e4d90
++       val row: Dsv = Part("Bottom", 261).dsv
++       val parts = List(Part("Bottom", 261), Part("Quince", 121), Part("Flute", 58))

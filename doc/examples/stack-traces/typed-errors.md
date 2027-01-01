@@ -34,9 +34,9 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(check(t"verona.Juliet"))
-Out.println(check(t"verona.class.Juliet"))
-Out.println(check(t"verona.2Gentlemen"))
+Out.println(check("verona.Juliet"))
+Out.println(check("verona.class.Juliet"))
+Out.println(check("verona.2Gentlemen"))
 ```
 
 [Class names](../../soundness/modules/stack-traces.md#class-names) describes the rules, and

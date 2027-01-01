@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 0de386a37c04ee7d16b2224bb1ca4413
++       val castle = "geo:56.04,12.62,10".as[Geolocation]
+
+@ 4 1 0 1272892a9cdb45f20bfecb98fac550b3
++       val castle = "geo:56.04,12.62,10".as[Geolocation]
+
+@ 4 1 0 14ec13a193c28a3b101753e6f18837cd
++       val castle = "geo:56.04,12.62,10".as[Geolocation]

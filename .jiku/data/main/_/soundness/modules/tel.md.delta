@@ -1,0 +1,97 @@
+jiku 2 release
+
+@ 0 2 0 08c820c7d011a7991ce31a7dbff09520
++ val hamlet = "name Hamlet\nage 30\n".read[Tel].as[Person]
++ val horatio = "name Horatio\nage 32\n".read[Person in Tel]
+
+@ 0 1 0 044d3719c4fc5c4f1fb895fbb244ccf7
++ "name Ophelia\n".read[Person in Tel]
+
+@ 0 1 0 183c37ab1678565212777ad32b9b75b7
++ "name Yorick\nage unknown\n".read[Person in Tel]
+
+@ 0 1 0 0bdd731465bf7e651c280378c4cf48b3
++ Out.println(Person("Hamlet", 30).in[Tel].show)
+
+@ 0 1 0 032f2baa9fd765180aab3302ed269f58
++ val outgoing = Person("Hamlet", 30).in[Tel]
+
+@ 0 1 0 0dbf4aaf7738277b0aae4a247038a29e
++   "active false\nverbose maybe\n".read[Tel].as[Flags]
+
+@ 0 1 0 1a8b5d78ec8ed14c1c6038f705c9cca6
++ val name = "Hamlet"
+
+@ 0 1 0 0408f4aff4be66930fe17a1274b4111e
++   case _               => "anonymous"
+
+@ 0 1 0 1a38bc6443ace7460a5c8e556de4e1e4
++ val doc = Residence(Person("Hamlet", 30), Castle("Kronborg", "Elsinore")).in[Tel]
+
+@ 0 1 0 14c235dc18fed0920a8fd8ae48bcf999
++ Out.println("item 1\nitem 2\nitem 3\n".read[Tel].fields("item").map(_.primaryAtom).to[List].inspect)
+
+@ 0 2 0 0e896be74fdc38070ef23929405292e8
++ val document = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
++ val renamed = document.modify("name", Tel.scalar("Horatio"))
+
+@ 0 2 0 1e095401033d52860759ac9da6fbe231
++ val pointer = Tel.Pointer.of("name")
++ val mutated = Tel.Mutation(document, List(Tel.Mutation.Op.UpdateAtom(pointer, 0, "Horatio")))
+
+@ 0 1 0 1dfd5f62b4479dc715613448309ead13
++ val schema = Tels.tels[Person]("person")
+
+@ 0 1 0 11917e198f038b201fccc6889ad3e394
++ object ContactRecords extends Tel.Provider(Tels.tels[Person]("person"))
+
+@ 0 1 0 04aa87756d3b3c7f055f70ad482ea934
++ val record = ContactRecords.record("name Hamlet\nage 30\n".read[Tel])
+
+@ 0 2 0 0662ab71e8b15c520c41bd4dcb1d3ae3
++ val greeting = "name Hamlet\n".read[Tel]
++ val greetingSchema = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+
+@ 0 1 0 00f8d07624ddd1970693e97286596e3b
++ val castSchema = """
+
+@ 0 1 0 152e648cfce77d7c1217107a0a8c85e8
++ val cast = "role Hamlet\n  play Hamlet\n  lines 1506\nrole Viola\n  play Twelfth Night\n".read[Tel]
+
+@ 0 4 0 176de5c2021a2087134a92783d29ea38
++   val roles = ratel.root / "role"
++   val hamlet = roles.find("Hamlet")
++   val lines = hamlet.let(_.text("lines"))
++   val twelfth = roles.where("/play", "Twelfth Night")
+
+@ 0 1 0 16402d39563c9c540ab3c381c65ced6d
++   (ratel.root / "role").find("Hamlet").let(_.as[Role])
+
+@ 0 1 0 053657d66d08d87a11876cf0f4e0b4b1
++   val hamlet = cast.role("Hamlet")            // an optional record, by its key
+
+@ 0 1 0 01dce0da2aeeb70b05135817f6a9584d
++   val comedy = cast.role.where(_.play = "Twelfth Night")
+
+@ 0 1 0 135dab7a4583c7b005be98c815db359a
++ assignment, such as `_.play = "Twelfth Night"` or `_.author.born = 1564L`: the path is
+
+@ 0 2 0 0e4fe7edeff2451f163ac568a3c94c9b
++ case class Part(@key name: Text, play: Text, @encoding("u32") lines: Optional[Int])
++ case class Playbill(@index("/play") part: List[Part])
+
+@ 0 1 0 190364c71f05ff470f591d7f4e8e84e5
++   Playbill(List(Part("Hamlet", "Hamlet", 1506), Part("Viola", "Twelfth Night", 337)))
+
+@ 0 1 0 18b373b1ba27b26e141f6def0c0d7673
++     (ratel.root / "part").find("Viola").let(_.as[Part])
+
+@ 0 4 0 1c5309dcc16b0fb00d656df855c3f423
++   val parts = ratel.root / "part"
++   parts.insert(Part("Feste", "Twelfth Night", 328))
++   parts.find("Hamlet").let(_.lines = "1507")
++   parts.find("Viola").let(_.delete())
+
+@ 0 2 0 1c0eaf3605e6e37316891fdec73d479d
++       ( Tel.Acceptance.Signature(contact.signature(List("with-address"))),
++         components = List(Tel.Acceptance.Component(contact.prefix("with-phone"))) ),

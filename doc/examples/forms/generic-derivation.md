@@ -13,7 +13,7 @@ frame
 
       case class Troupe(name: Text)
 
-      val form = elicit[Troupe](validation = Validation(), submit = t"Save")
+      val form = elicit[Troupe](validation = Validation(), submit = "Save")
 frame
   label A nested case class, which becomes a fieldset
   highlight leader:..Person  the form follows the type
@@ -23,7 +23,7 @@ frame
       case class Person(name: Text, email: EmailAddress)
       case class Troupe(leader: Person, name: Text)
 
-      val form = elicit[Troupe](validation = Validation(), submit = t"Save")
+      val form = elicit[Troupe](validation = Validation(), submit = "Save")
 ##
 ```
 

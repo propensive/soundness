@@ -42,7 +42,7 @@ compared:
 ```scala
 val pty = Pty(80, 24)
 
-val after = pty.consume(t"hello")
+val after = pty.consume("hello")
 ```
 
 Escape sequences in the input do what they would do on a screen. This one moves the cursor

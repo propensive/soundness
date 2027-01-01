@@ -13,18 +13,18 @@ frame
 
       case class Player(name: Text, patron: Optional[Text])
 
-      val full: Player = t"name Feste\npatron Olivia\n".read[Player in Tel]
+      val full: Player = "name Feste\npatron Olivia\n".read[Player in Tel]
 frame
   label The keyword left out
-  highlight t"name..\n"  no such keyword
+  highlight "name..\n"  no such keyword
     line 6
   code
       import strategies.throwUnsafely
 
       case class Player(name: Text, patron: Optional[Text])
 
-      val full: Player = t"name Feste\npatron Olivia\n".read[Player in Tel]
-      val omitted: Player = t"name Feste\n".read[Player in Tel]
+      val full: Player = "name Feste\npatron Olivia\n".read[Player in Tel]
+      val omitted: Player = "name Feste\n".read[Player in Tel]
 frame
   label The keyword with nothing after it
   highlight patron\n  present, and empty
@@ -33,9 +33,9 @@ frame
 
       case class Player(name: Text, patron: Optional[Text])
 
-      val full: Player = t"name Feste\npatron Olivia\n".read[Player in Tel]
-      val omitted: Player = t"name Feste\n".read[Player in Tel]
-      val emptied: Player = t"name Feste\npatron\n".read[Player in Tel]
+      val full: Player = "name Feste\npatron Olivia\n".read[Player in Tel]
+      val omitted: Player = "name Feste\n".read[Player in Tel]
+      val emptied: Player = "name Feste\npatron\n".read[Player in Tel]
 ##
 ```
 

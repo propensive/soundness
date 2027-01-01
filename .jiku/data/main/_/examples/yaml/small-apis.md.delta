@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 6 1 0 024b2744d6cbc20b079b2422adf40b14
++       val viola = "name: Viola\nage: 20".read[Player in Yaml]
+
+@ 0 1 0 0a42af37c05122a614fab6da9be7220b
++       val viola = """{"name": "Viola", "age": 20}""".read[Player in Json]
+
+@ 6 1 0 159c9346dd2f09b31c98d64662345a66
++       val viola = "name: Viola\nage: 20".read[Player in Yaml]

@@ -28,7 +28,7 @@ frame
       val paydays = Rrule(2024-Jan-1, Rrule.Frequency.Monthly, count = 3,
           byDay = List(WeekdayOrdinal(Fri, -1)))
 
-      val dates: Text = paydays.occurrences.map(_.show).to[List].join(t", ")
+      val dates: Text = paydays.occurrences.map(_.show).to[List].join(", ")
 ##
 ```
 

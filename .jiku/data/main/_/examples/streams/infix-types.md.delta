@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 01be6a0dec5eebd200fa21c41cd00e73
++       val prompt = Cue("Feste", 42).read[Text]

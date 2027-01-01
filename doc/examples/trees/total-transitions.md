@@ -12,7 +12,7 @@ frame
   code
       import laneDagStyles.boxDrawingLaneDagStyle, textMetrics.uniformMetric
 
-      val feud = Digraph(t"Tybalt" -> t"Mercutio", t"Romeo" -> t"Tybalt")
+      val feud = Digraph("Tybalt" -> "Mercutio", "Romeo" -> "Tybalt")
       val lanes = LaneDagDiagram(feud).render(name => t" $name")
 frame
   label The same graph, checked
@@ -21,7 +21,7 @@ frame
       import laneDagStyles.boxDrawingLaneDagStyle, textMetrics.uniformMetric
       import strategies.throwUnsafely
 
-      val feud = Digraph(t"Tybalt" -> t"Mercutio", t"Romeo" -> t"Tybalt")
+      val feud = Digraph("Tybalt" -> "Mercutio", "Romeo" -> "Tybalt")
       val lanes = LaneDagDiagram(feud.acyclic).render(name => t" $name")
 ##
 ```

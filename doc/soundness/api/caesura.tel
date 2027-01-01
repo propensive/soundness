@@ -21,10 +21,10 @@ detail
     case class FullName(first: Text, last: Text)
     case class Person(id: Int, name: FullName, age: Int)
 
-    val sheet: Sheet = t"1,Nick,Bottom,36\n2,Francis,Flute,41".read[Sheet]
-    val nick: Person = t"1,Nick,Bottom,36".read[Person in Dsv]
+    val sheet: Sheet = "1,Nick,Bottom,36\n2,Francis,Flute,41".read[Sheet]
+    val nick: Person = "1,Nick,Bottom,36".read[Person in Dsv]
     val people: List[Person] = sheet.as[Person]
-    val text: Text = people.dsv.show   // t"1,Nick,Bottom,36\n2,Francis,Flute,41"
+    val text: Text = people.dsv.show   // "1,Nick,Bottom,36\n2,Francis,Flute,41"
     ```
 
     A nested case class flattens across as many columns as it has fields (its _span_, the
@@ -86,10 +86,10 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
 
       case class Measurement(name: Text, age: Int)
 
-      val row: Optional[Dsv] = t"name,age\nPercy,30".read[Sheet].rows(Prim)
-      row.let(_.as[Measurement])          // Measurement(t"Percy", 30)
-      row.let(_[Int](t"age"))             // 30
-      Dsv(t"a", t"b, c").show             // t"a,\"b, c\""
+      val row: Optional[Dsv] = "name,age\nPercy,30".read[Sheet].rows(Prim)
+      row.let(_.as[Measurement])          // Measurement("Percy", 30)
+      row.let(_[Int]("age"))             // 30
+      Dsv("a", "b, c").show             // "a,\"b, c\""
       ```
 
       The companion holds every codec, so none needs an import: cell decoders for `Int`,
@@ -113,7 +113,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
   refer caesura.Dsv.Parsable
   refer caesura.Sheet.Cell
   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
-      `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
+      `Dsv("a", "b")` and `Dsv(cells)` make a row with no column names. A row with column
       names comes from parsing under a header-bearing format, or from the case-class
       constructor, `Dsv(data, columns)` or `Dsv(data, columns, headings)`.
   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
@@ -127,7 +127,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
-      unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
+      unparseable one `Dsv.Error.Reason.Unparseable(cell, "Int")`, each through `raise`, so
       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
       `Dsv.Format` and a `Tactic[Dsv.Error]`.
   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
@@ -137,7 +137,6 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
       decoding continues with `false`.
   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
-  entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
       Each field takes as many cells as its span (`Spannable`): one for a field which is
       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
@@ -155,7 +154,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
       case class FullName(first: Text, last: Text)
       case class Person(id: Int, name: FullName, age: Int)
 
-      t"1,Nick,Bottom,36".read[Sheet].rows(Prim).let(_.as[Person])
+      "1,Nick,Bottom,36".read[Sheet].rows(Prim).let(_.as[Person])
       ```
   entry .encodableDerivation   derives a row encoder for any product type, concatenating its fields' cells
       A nested case class contributes its own cells in place, so encoding is the mirror of
@@ -186,7 +185,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
       case class Stat(name: Text, count: Int)
       given Stat is Dsv.Parsable = Dsv.Parsable.derived
 
-      t"a,1\nb,2".read[List[Stat] in Dsv]   // List(Stat(t"a", 1), Stat(t"b", 2))
+      "a,1\nb,2".read[List[Stat] in Dsv]   // List(Stat("a", 1), Stat("b", 2))
       ```
   entry .Parsing   the common parent of `Dsv.Parsable` and `Dsv.Field`: reads a value off a `DsvReader`
     detail
@@ -226,8 +225,8 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
         object Stat:
           given parsable: Stat is Dsv.Parsable = Dsv.Parsable.derived
 
-        t"z,9,note".read[Stat in Dsv]                                 // Stat(t"z", 9, t"note")
-        t"x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to(List)   // List(1, 2)
+        "z,9,note".read[Stat in Dsv]                                 // Stat("z", 9, "note")
+        "x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to(List)   // List(1, 2)
         ```
 
         Fields are matched by heading under a header-bearing format, and positionally
@@ -305,7 +304,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
 
         case class Person(name: Text, age: Int)
 
-        safely(t"Nym,many".read[Person in Dsv])   // Unset
+        safely("Nym,many".read[Person in Dsv])   // Unset
         ```
 
         Raised through the `Tactic[Dsv.Error]` in scope by `read[Sheet]`, `read[Play in Dsv]`,
@@ -345,7 +344,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
 
         given Dsv.Format = Dsv.Format(header = false, delimiter = ';', quote = '"', escape = '"')
 
-        t"a;\"b;c\"".read[Sheet].rows(Prim)   // Dsv(t"a", t"b;c")
+        "a;\"b;c\"".read[Sheet].rows(Prim)   // Dsv("a", "b;c")
         ```
 
         Under a header-bearing format, `read[Sheet]` takes the first row as the column names,
@@ -411,7 +410,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
         import soundness.*
         import dsvRedesignations.capitalizedWordsRedesignation
 
-        summon[Dsv.Redesignation].transform(t"targetPerson")   // t"Target Person"
+        summon[Dsv.Redesignation].transform("targetPerson")   // "Target Person"
         ```
 
         A redesignation applies to dynamic member access only: a derived decoder matches each
@@ -437,13 +436,13 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
 
       case class FullName(first: Text, last: Text)
 
-      Dsv(t"Nick", t"Bottom").as[FullName]   // FullName(t"Nick", t"Bottom")
+      Dsv("Nick", "Bottom").as[FullName]   // FullName("Nick", "Bottom")
       ```
   entry #header   the column names in order, where the row has them; `Unset` otherwise
       The row's `#headings`, if it has them. Otherwise each name in `#columns` at its index,
       with an empty name for a column which has none.
   entry #apply   reads the cell of a named column, decoded to any type `Decodable in Text`
-      `row[Int](t"age")` is `Unset` if the row has no column names or no such column, and
+      `row[Int]("age")` is `Unset` if the row has no column names or no such column, and
       otherwise the cell decoded by the type's `Decodable in Text`, which may raise through
       its own tactic.
   entry #selectDynamic   reads the cell of a column as a member, `row.age[Int]`, with dynamic access enabled
@@ -458,7 +457,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
       import dynamicAccess.dynamicDsv
       import strategies.throwUnsafely
 
-      val row = t"greeting,number\nhello,23".read[Sheet].rows(Prim)
+      val row = "greeting,number\nhello,23".read[Sheet].rows(Prim)
       row.let(_.number[Int])   // 23
       ```
 
@@ -491,7 +490,7 @@ entry .Dsv2   the lowest-priority givens of the `Dsv` companion: the text fallba
 
       case class FullName(first: Text, last: Text)
 
-      FullName(t"Nick", t"Bottom").in[Text over Dsv]   // t"Nick,Bottom"
+      FullName("Nick", "Bottom").in[Text over Dsv]   // "Nick,Bottom"
       ```
   entry #encodableOverData   `play.in[Data over Dsv]`: a value as one record, encoded as bytes in the `Codepage` in scope
   entry #aggregableIn   `read[Play in Dsv]` through the row decoder: the first row, decoded with `Play`'s `Decodable in Dsv`
@@ -514,10 +513,10 @@ entry .Sheet   delimited data held in memory: every row, with the format and col
 
       case class Measurement(name: Text, age: Int)
 
-      val sheet: Sheet = t"name,age\nPercy,30\nHal,25".read[Sheet]
-      sheet.columns                          // Array(t"name", t"age")
-      sheet.as[Measurement]                  // List(Measurement(t"Percy", 30), Measurement(t"Hal", 25))
-      sheet.rows(Prim).let(_[Text](t"name")) // t"Percy"
+      val sheet: Sheet = "name,age\nPercy,30\nHal,25".read[Sheet]
+      sheet.columns                          // Array("name", "age")
+      sheet.as[Measurement]                  // List(Measurement("Percy", 30), Measurement("Hal", 25))
+      sheet.rows(Prim).let(_[Text]("name")) // "Percy"
       ```
 
       The format decides how the same rows are written out, quoting a cell which holds its
@@ -529,17 +528,17 @@ entry .Sheet   delimited data held in memory: every row, with the format and col
         code
             locally:
               import dsvFormats.csvFormat
-              Sheet(proscenium.Array(Dsv(t"Nick", t"Bottom, weaver"))).show   // t"Nick,\"Bottom, weaver\""
+              Sheet(proscenium.Array(Dsv("Nick", "Bottom, weaver"))).show   // "Nick,\"Bottom, weaver\""
       alternative TSV
         code
             locally:
               import dsvFormats.tsvFormat
-              Sheet(proscenium.Array(Dsv(t"Nick", t"Bottom, weaver"))).show   // t"Nick\tBottom, weaver"
+              Sheet(proscenium.Array(Dsv("Nick", "Bottom, weaver"))).show   // "Nick\tBottom, weaver"
       alternative Space-separated
         code
             locally:
               import dsvFormats.ssvFormat
-              Sheet(proscenium.Array(Dsv(t"Nick", t"Bottom, weaver"))).show   // t"Nick \"Bottom, weaver\""
+              Sheet(proscenium.Array(Dsv("Nick", "Bottom, weaver"))).show   // "Nick \"Bottom, weaver\""
       ##
       ```
 
@@ -574,7 +573,7 @@ entry .Sheet   delimited data held in memory: every row, with the format and col
       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
       stream of `Text`.
   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
-      `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
+      `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ "hello" "world" ⟩⟧)`: each cell inspected as
       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
       the `show` rendering.
   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
@@ -610,13 +609,13 @@ entry .Sheet   delimited data held in memory: every row, with the format and col
 
         case class Measurement(name: Text, age: Int, height: Int)
 
-        val damaged = t"name,age,height\nPercy,thirty,tall".read[Sheet].rows(Prim)
+        val damaged = "name,age,height\nPercy,thirty,tall".read[Sheet].rows(Prim)
 
         Validate[Issues, [r] =>> r raises Dsv.Error, Sheet.Cell]
           ( Issues(),
-            { case error: Dsv.Error => accrual + (prior.let(_.column).or(t"#"), error) } )
+            { case error: Dsv.Error => accrual + (prior.let(_.column).or("#"), error) } )
         . protect(damaged.let(_.as[Measurement]))
-        . items.map(_(0))   // List(t"age", t"height")
+        . items.map(_(0))   // List("age", "height")
         ```
     refer caesura.Dsv.Error
     entry #ordinal   the row of the cell; the derived decoder, which sees one row, always records `Prim`
@@ -679,9 +678,9 @@ entry .dsv   encodes a value as a `Dsv` row, or a list of values as a `Sheet`
 
     case class FullName(first: Text, last: Text)
 
-    FullName(t"Nick", t"Bottom").dsv                                     // Dsv(t"Nick", t"Bottom")
-    List(FullName(t"Nick", t"Bottom"), FullName(t"Francis", t"Flute")).dsv.show
-    // t"Nick,Bottom\nFrancis,Flute"
+    FullName("Nick", "Bottom").dsv                                     // Dsv("Nick", "Bottom")
+    List(FullName("Nick", "Bottom"), FullName("Francis", "Flute")).dsv.show
+    // "Nick,Bottom\nFrancis,Flute"
     ```
 
 entry .rows   the rows of a character stream, parsed one at a time, as a single-use `Iterator[Dsv]`
@@ -697,8 +696,8 @@ entry .rows   the rows of a character stream, parsed one at a time, as a single-
     import dsvFormats.csvWithHeaderFormat
     import strategies.throwUnsafely
 
-    t"name,age\nalpha,1\nbeta,2".source[Text].rows.map(_[Text](t"name").or(t"?")).to(List)
-    // List(t"alpha", t"beta")
+    "name,age\nalpha,1\nbeta,2".source[Text].rows.map(_[Text]("name").or("?")).to(List)
+    // List("alpha", "beta")
     ```
 
 entry .rowsOf   the rows of a character stream, each parsed straight to a type through its `Dsv.Parsable`
@@ -715,7 +714,7 @@ entry .rowsOf   the rows of a character stream, each parsed straight to a type t
     case class Stat(name: Text, count: Int)
     given Stat is Dsv.Parsable = Dsv.Parsable.derived
 
-    t"x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to(List)   // List(1, 2)
+    "x,1\ny,2".source[Text].rowsOf[Stat].map(_.count).to(List)   // List(1, 2)
     ```
 
 entry .dsvFormats   the standard delimited formats — CSV, TSV and space-separated, with and without a header — to import by name
@@ -730,13 +729,13 @@ entry .dsvFormats   the standard delimited formats — CSV, TSV and space-separa
             locally:
               import dsvFormats.csvFormat
               import strategies.throwUnsafely
-              t"last,first\nBottom,Nick".read[Sheet].rows.length   // 2: the header is just another row
+              "last,first\nBottom,Nick".read[Sheet].rows.length   // 2: the header is just another row
       alternative With a header
         code
             locally:
               import dsvFormats.csvWithHeaderFormat
               import strategies.throwUnsafely
-              t"last,first\nBottom,Nick".read[Sheet].rows.length   // 1, with columns `last` and `first`
+              "last,first\nBottom,Nick".read[Sheet].rows.length   // 1, with columns `last` and `first`
       ##
       ```
 
@@ -770,17 +769,17 @@ entry .dsvRedesignations   the mappings from camel-case member names to header n
         code
             locally:
               import dsvRedesignations.unchangedRedesignation
-              summon[Dsv.Redesignation].transform(t"targetPerson")   // t"targetPerson"
+              summon[Dsv.Redesignation].transform("targetPerson")   // "targetPerson"
       alternative Capitalized words
         code
             locally:
               import dsvRedesignations.capitalizedWordsRedesignation
-              summon[Dsv.Redesignation].transform(t"targetPerson")   // t"Target Person"
+              summon[Dsv.Redesignation].transform("targetPerson")   // "Target Person"
       alternative Lower-case words
         code
             locally:
               import dsvRedesignations.lowerWordsRedesignation
-              summon[Dsv.Redesignation].transform(t"targetPerson")   // t"target person"
+              summon[Dsv.Redesignation].transform("targetPerson")   // "target person"
       ##
       ```
   refer caesura.Dsv.Redesignation
@@ -803,7 +802,7 @@ entry .dynamicAccess   the given which lets a row's cells be read as members, to
       import dynamicAccess.dynamicDsv
       import strategies.throwUnsafely
 
-      t"greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])   // 23
+      "greeting,number\nhello,23".read[Sheet].rows(Prim).let(_.number[Int])   // 23
       ```
   entry .dynamicDsv   `Dsv is Dynamical`: enables `row.column[T]` for every row in scope
       An erased witness; it costs nothing at runtime. The `optics.dsvCellLens` given needs it
@@ -823,14 +822,14 @@ entry .optionalityOptions   the policies for an `Optional` field's missing or ma
             locally:
               import dsvFormats.csvFormat
               case class Person(name: Text, age: Optional[Int])
-              safely(t"Nym,many".read[Person in Dsv])   // Unset: the whole read failed
+              safely("Nym,many".read[Person in Dsv])   // Unset: the whole read failed
       alternative Lenient faults
         code
             locally:
               import dsvFormats.csvFormat
               import optionalityOptions.lenientDsvFaults
               case class Person(name: Text, age: Optional[Int])
-              safely(t"Nym,many".read[Person in Dsv])   // Person(t"Nym", Unset)
+              safely("Nym,many".read[Person in Dsv])   // Person("Nym", Unset)
       ##
       ```
 
@@ -856,11 +855,11 @@ entry .optics   lenses over a row's cells by column name and over a sheet's rows
       import optics.{dsvCellLens, dsvRowEachOptical, dsvRowFilterOptical, dsvRowOptical}
       import strategies.throwUnsafely
 
-      val sheet: Sheet = t"name,age\nPercy,30\nHal,25".read[Sheet]
+      val sheet: Sheet = "name,age\nPercy,30\nHal,25".read[Sheet]
 
-      sheet.lens(_(Sec).name = t"Poins")                                // Hal becomes Poins
-      sheet.lens(_(Each).name = t"X")                                   // every name becomes X
-      sheet.lens(_(Filter[Dsv](_.data.head == t"Hal")).name = t"X")     // only Hal's
+      sheet.lens(_(Sec).name = "Poins")                                // Hal becomes Poins
+      sheet.lens(_(Each).name = "X")                                   // every name becomes X
+      sheet.lens(_(Filter[Dsv](_.data.head == "Hal")).name = "X")     // only Hal's
       ```
   entry .dsvCellLens   a lens from a row onto the cell of a named column, `_.name`
       Needs `Dsv is Dynamical` (`dynamicAccess.dynamicDsv`). Reading a column the row lacks

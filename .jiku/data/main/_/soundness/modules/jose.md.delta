@@ -1,0 +1,48 @@
+jiku 2 release
+
+@ 0 1 0 1887429e1169c8ff05e724814719c671
++ val signed: Jws = Jws("Shall I compare thee to a summer's day?", key)
+
+@ 0 1 0 19bf0a966b638ec81ebdaa121f107f40
++ Out.println(signed.header.algorithm.or("none"))
+
+@ 0 1 0 13f79361db559a3c092be206c6fb46b4
++ val identified = Jws("Good night, sweet prince", key, Jose.Header(keyId = "globe-1599"))
+
+@ 0 1 0 15c861c90845c0d811545d5c915c3dfe
++ val unsecured: Jws = Jws.unsecured("The rest is silence")
+
+@ 0 2 0 0143671c06d52fbd0c38a9792a599572
++ val keys = Jwks(List(published.copy(keyId = "globe-1599")))
++ val found: Optional[Jwk] = keys("globe-1599")
+
+@ 0 1 0 12da9783902517841fc9bb1911d14fb7
++ val sealedLine: Jwe = Jwe[AesGcm[256]]("Speak the speech, I pray you", recipient.public)
+
+@ 0 2 0 0cc96b4729a4c744069e4b0516e81424
++ Out.println(sealedLine.header.algorithm.or("none"))
++ Out.println(sealedLine.header.encryption.or("none"))
+
+@ 0 1 0 0ae8cde6f6bb5c491062370f1e8c7f61
++     ( "Speak the speech, I pray you",
+
+@ 0 1 0 162c77a2d8a4987a0bb2a05d767ed6b6
++       Jose.Header(algorithm = "ECDH-ES+A256KW") )
+
+@ 0 3 0 119434f6646ab83b00c9b1fcfbb75897
++     ( issuer   = "globe",
++       subject  = "burbage",
++       audience = List("groundlings"),
+
+@ 0 1 0 124b5e23eca76e59187958b6c75f0e8b
++ val token: Text = Jwt(claims, Role("Hamlet", "Hamlet")).sign(key).in[Text]
+
+@ 0 1 0 057508655f461892150cf3f1d01c4298
++ Out.println(jwt.claims.subject.or("nobody"))
+
+@ 0 1 0 1b1750baad61d8e708f66a1a210586d6
++ val accepted: Jwt = jwt.validate(issuer = "globe", audience = "groundlings", leeway = 30)
+
+@ 0 2 0 16ae1e2af4b149590aae01512725cb45
++   bearerAuth(key.public, "globe", audience = "groundlings"):
++     Http.Response(Http.Ok)(t"Welcome, ${jwt.claims.subject.or("stranger")}")

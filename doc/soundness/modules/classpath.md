@@ -53,7 +53,7 @@ The resource is resolved against the classloader in scope, so the read needs no 
 hand. A resource path can also be built from text at [runtime], by decoding it:
 
 ```scala
-val same = t"/scala/Option.class".as[Path on Classpath]
+val same = "/scala/Option.class".as[Path on Classpath]
 ```
 
 The check at compiletime is against the classpath of the compiler. A reference to a resource
@@ -123,7 +123,7 @@ that case:
 val descriptions = classpath.entries.map:
   case Classpath.Entry.Directory(path) => t"directory $path"
   case Classpath.Entry.Jar(path)       => t"archive $path"
-  case Classpath.Entry.JavaRuntime     => t"the Java runtime"
+  case Classpath.Entry.JavaRuntime     => "the Java runtime"
 ```
 
 An entry is classified by what is on disk, not by its name. `Classpath.Entry.classify(path)`
@@ -152,9 +152,9 @@ run
 ##
 val runtime = Classpath.Entry.JavaRuntime
 
-Out.println(runtime.modules.has(t"java.base").inspect)
-Out.println(runtime.exports(t"java.base").has(t"java.util").inspect)
-Out.println(runtime.classes(t"java.base", t"java.util").has(t"java.util.Optional").inspect)
+Out.println(runtime.modules.has("java.base").inspect)
+Out.println(runtime.exports("java.base").has("java.util").inspect)
+Out.println(runtime.classes("java.base", "java.util").has("java.util.Optional").inspect)
 ```
 
 A package which a module exports only to named modules is not among its `exports`, and a
@@ -182,8 +182,8 @@ being loaded. `Preferential` prefers the entries of the classpath itself, which 
 plugin's versions of its libraries from its host's:
 
 ```scala
-val contract = LocalClasspath(Classpath.Entry.Jar(t"/lib/contract.jar"))
-val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/plugin.jar"))
+val contract = LocalClasspath(Classpath.Entry.Jar("/lib/contract.jar"))
+val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/plugin.jar"))
 val shared = contract.classloader(Classloader.Delegation.Deferential)
 val isolated = plugin.classloader(Classloader.Delegation.Preferential, parent = shared)
 ```
@@ -207,7 +207,7 @@ A resource is read from a loader directly, by its path. The result is an [option
 retains nothing, so the read can sit inside a `safely` block:
 
 ```scala
-val version = safely(isolated(t"META-INF/plugin.version"))
+val version = safely(isolated("META-INF/plugin.version"))
 ```
 
 ### Running under a classloader

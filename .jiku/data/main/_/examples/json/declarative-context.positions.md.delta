@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 2 2 0 1e4793b732093af910117ff45d738314
++       val cast = "{\n  \"fool\": \"Feste\",\n  \"duke\": \"Orsino\"\n}".read[Json]
++       val line = cast.locate(JsonPointer()("duke")).let(_.line)
+
+@ 2 2 0 0f33ba2606c936a00d00348578638e7e
++       val cast = "{\n  \"fool\": \"Feste\",\n  \"duke\": \"Orsino\"\n}".read[Json]
++       val line = cast.locate(JsonPointer()("duke")).let(_.line)

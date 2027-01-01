@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1382f38347f93cfe130573b2594b9d60
++   highlight lines("1,495")
+
+@ 0 1 0 189cc10297bbdb47102c392db6378cce
++       val hamlet = safely(lines("1,495"))

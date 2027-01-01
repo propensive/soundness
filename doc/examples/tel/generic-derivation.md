@@ -13,7 +13,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val viola: Tel = Player(t"Viola", 20).in[Tel]
+      val viola: Tel = Player("Viola", 20).in[Tel]
 frame
   label The schema of the same type
   highlight Tels.tels[Player]  derived, as the codec is
@@ -22,8 +22,8 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val viola: Tel = Player(t"Viola", 20).in[Tel]
-      val schema: Tels = Tels.tels[Player](t"player")
+      val viola: Tel = Player("Viola", 20).in[Tel]
+      val schema: Tels = Tels.tels[Player]("player")
 frame
   label The document as BinTEL, under the schema
   highlight bintel(schema)  typed by the schema, not tagged
@@ -32,8 +32,8 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val viola: Tel = Player(t"Viola", 20).in[Tel]
-      val schema: Tels = Tels.tels[Player](t"player")
+      val viola: Tel = Player("Viola", 20).in[Tel]
+      val schema: Tels = Tels.tels[Player]("player")
       val binary: Data = viola.bintel(schema)
 ##
 ```

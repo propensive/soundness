@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 1 1 0 0f71c07ad038ee521c5ae121c344c2a4
++         case Classpath.Entry.JavaRuntime     => "the Java runtime"
+
+@ 1 1 0 078a41bdb1319926193deac74a26bd45
++         case Classpath.Entry.JavaRuntime     => "the Java runtime"
+
+@ 0 1 0 1d713c560c3fef450eb50bbf8f2dbcaa
++ val tempest = Classpath.Entry.Jar("/lib/tempest.jar")

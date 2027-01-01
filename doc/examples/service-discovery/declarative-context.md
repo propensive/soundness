@@ -12,7 +12,7 @@ frame
       import socketBackends.javaBaseSockets, strategies.throwUnsafely
       import threads.virtualThreads, probates.awaitProbate, logging.silentLogging
 
-      val fury = Discovery.Service(t"fury", Tcp)
+      val fury = Discovery.Service("fury", Tcp)
 
       def daemons(): Set[Discovery.Instance] = supervise:
         fury.browse(summon[Discovery.Browser].instances)
@@ -24,7 +24,7 @@ frame
       import threads.virtualThreads, probates.awaitProbate, logging.silentLogging
       import discoveryBackends.mdnsSockets
 
-      val fury = Discovery.Service(t"fury", Tcp)
+      val fury = Discovery.Service("fury", Tcp)
 
       def daemons(): Set[Discovery.Instance] = supervise:
         fury.browse(summon[Discovery.Browser].instances)

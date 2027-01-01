@@ -14,10 +14,10 @@ frame
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val judge = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val judge = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def trial(): Text = judge.session:
-        llm.ask(t"Did Claudius murder the king?").text
+        llm.ask("Did Claudius murder the king?").text
 frame
   label The same question, answered as a value
   highlight solicit[Verdict]  the schema of Verdict is what the model must satisfy
@@ -29,10 +29,10 @@ frame
 
       case class Verdict(accused: Text, guilty: Boolean, confidence: Double)
 
-      val judge = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val judge = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def trial(): Verdict = judge.session:
-        llm.solicit[Verdict](t"Did Claudius murder the king?")
+        llm.solicit[Verdict]("Did Claudius murder the king?")
 ##
 ```
 

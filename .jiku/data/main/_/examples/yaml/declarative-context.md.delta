@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 008737a542f89c3f0263cfa43e3241a6
++       val fool: Optional[Player] = safely("name: Fool\nage: null".read[Yaml].as[Player])
+
+@ 4 1 0 0ed0a1e73ae1e1ab05f03289fd95bf17
++       val fool: Optional[Player] = safely("name: Fool\nage: null".read[Yaml].as[Player])

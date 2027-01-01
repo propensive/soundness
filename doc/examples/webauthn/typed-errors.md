@@ -14,7 +14,7 @@ frame
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
 
       def enrol(answer: Json, challenge: WebAuthn.Challenge): WebAuthn.Credential =
         WebAuthn.register(answer, challenge, globe)
@@ -26,7 +26,7 @@ frame
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
 
       def enrol(answer: Json, challenge: WebAuthn.Challenge)
       :   WebAuthn.Credential raises WebAuthn.Error =

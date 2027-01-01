@@ -11,7 +11,7 @@ frame
   code
       case class Player(name: Text, age: Int)
 
-      val players = List(Player(t"Orsino", 31), Player(t"Viola", 19))
+      val players = List(Player("Orsino", 31), Player("Viola", 19))
 frame
   label Sorted by age
   highlight Sorting(players)(_.age)  the elements, kept in order of the key
@@ -20,7 +20,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val players = List(Player(t"Orsino", 31), Player(t"Viola", 19))
+      val players = List(Player("Orsino", 31), Player("Viola", 19))
       val cast = Sorting(players)(_.age)
 frame
   label Searched by age
@@ -30,7 +30,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val players = List(Player(t"Orsino", 31), Player(t"Viola", 19))
+      val players = List(Player("Orsino", 31), Player("Viola", 19))
       val cast = Sorting(players)(_.age)
       val youngest = cast.find(19).let(_.name)
 ##

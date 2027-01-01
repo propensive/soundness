@@ -26,7 +26,7 @@ frame
       import logging.silentLogging, construables.jsonConstruable, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      given apiKey: ("api_key" is Credential to Text) = Credential(t"speak-friend")
+      given apiKey: ("api_key" is Credential to Text) = Credential("speak-friend")
 
       val petstore =
         Api(cp"/openapi/swagger/petstore3.json", base = url"https://petstore3.swagger.io")

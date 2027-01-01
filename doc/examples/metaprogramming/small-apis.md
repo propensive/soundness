@@ -9,20 +9,20 @@ compile
 frame
   label A list, with every element present
   code
-      val cast = List[Option[Text]](Some(t"Viola"), Some(t"Feste")).sequence
+      val cast = List[Option[Text]](Some("Viola"), Some("Feste")).sequence
 frame
   label A list, with one missing
   highlight None  one absence makes the whole result absent
   code
-      val cast = List[Option[Text]](Some(t"Viola"), Some(t"Feste")).sequence
-      val short = List[Option[Text]](Some(t"Viola"), None).sequence
+      val cast = List[Option[Text]](Some("Viola"), Some("Feste")).sequence
+      val short = List[Option[Text]](Some("Viola"), None).sequence
 frame
   label A set
   highlight Set  gives an Option of a Set
   code
-      val cast = List[Option[Text]](Some(t"Viola"), Some(t"Feste")).sequence
-      val short = List[Option[Text]](Some(t"Viola"), None).sequence
-      val twins = Set[Option[Text]](Some(t"Viola"), Some(t"Sebastian")).sequence
+      val cast = List[Option[Text]](Some("Viola"), Some("Feste")).sequence
+      val short = List[Option[Text]](Some("Viola"), None).sequence
+      val twins = Set[Option[Text]](Some("Viola"), Some("Sebastian")).sequence
 ##
 ```
 

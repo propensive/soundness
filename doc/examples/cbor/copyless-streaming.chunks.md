@@ -16,7 +16,7 @@ frame
 
       given playerParsable: (Player is Cbor.Parsable) = Inlinable.parsable[Player]
 
-      val bytes: Data = Player(t"Burbage", 12).in[Data over Cbor]
+      val bytes: Data = Player("Burbage", 12).in[Data over Cbor]
       val player = Chain(bytes).read[Player in Cbor]
 frame
   label The same bytes, cut after the ninth
@@ -28,7 +28,7 @@ frame
 
       given playerParsable: (Player is Cbor.Parsable) = Inlinable.parsable[Player]
 
-      val bytes: Data = Player(t"Burbage", 12).in[Data over Cbor]
+      val bytes: Data = Player("Burbage", 12).in[Data over Cbor]
       val player = Chain(bytes.keep(9), bytes.skip(9)).read[Player in Cbor]
 ##
 ```

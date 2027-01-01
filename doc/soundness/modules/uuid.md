@@ -84,14 +84,14 @@ import strategies.throwUnsafely
 ```scala fuel
 run
 ##
-Out.println(Uuid.parse(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").text)
+Out.println(Uuid.parse("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").text)
 ```
 
 ```scala fuel
 run
 errors show
 ##
-Uuid.parse(t"not-a-uuid")
+Uuid.parse("not-a-uuid")
 ```
 
 `Uuid.extract` gives an [optional](optional-values.md) value instead, and the same extractor
@@ -106,9 +106,9 @@ def identify(text: Text): Uuid = text match
 ```scala fuel
 run
 ##
-Out.println(Uuid.extract(t"not-a-uuid").inspect)
-Out.println(identify(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").text)
-Out.println(identify(t"not-a-uuid").text)
+Out.println(Uuid.extract("not-a-uuid").inspect)
+Out.println(identify("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").text)
+Out.println(identify("not-a-uuid").text)
 ```
 
 `as[Uuid]` [decodes](decoding.md#decoding-a-value) text in the same way, so a `Uuid` field in

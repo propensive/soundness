@@ -16,13 +16,13 @@ frame
         store(digest).utf8
 frame
   label Text for the absent case
-  highlight or(t"missing")  what absence means here
+  highlight or("missing")  what absence means here
   code
       import filesystemBackends.javaBaseFilesystem, systems.javaBaseSystem, strategies.throwUnsafely
 
       def recall(store: Cas in Sha2[256] on (Path on Local), digest: Digest in Sha2[256])
       :   Text =
-        store(digest).let(_.utf8).or(t"missing")
+        store(digest).let(_.utf8).or("missing")
 ##
 ```
 

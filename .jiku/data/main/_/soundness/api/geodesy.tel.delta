@@ -1,0 +1,68 @@
+jiku 2 release
+
+@ 0 2 0 1d37d95f496aa7c80495c5c4a167e6c4
++     london.geohash(6)                             // "gcpvj0"
++     (350.deg + 20.deg).show                       // "10.0°"
+
+@ 0 1 0 1b526a560ec8e9990e86a166662501da
++     "geo:51.5,-0.13;u=35".as[Geolocation].uncertainty   // 35.0
+
+@ 0 1 0 09dd4ef1122203b60fcbc298b2c3fb19
++       bearing.show                        // "45.0°"
+
+@ 0 5 0 02645a53564389091f7c2a82be11f528
++       (350.deg + 20.deg).show             // "10.0°"
++       (10.deg - 20.deg).show              // "350.0°"
++       (Angle.degrees(100)*4.0).show       // "40.0°"
++       Angle.degrees(375).principal.show   // "15.0°"
++       Angle.degrees(355).canonical.show   // "-5.0°"
+
+@ 0 2 0 00632a37db5c0a180e11beae8e4dcd10
++     Angle.degrees(7.25).show          // "7.3°"
++     Angle.degrees(-30).principal.show // "330.0°"
+
+@ 0 2 0 006650fb26f4cc6507e3463337991ff3
++       sydney.geohash(8)                               // "r3gx2f77"
++       sydney.encode                                   // "-33.868800,151.209300"
+
+@ 0 4 0 143e3f6b18e847671a3a4a39922e0134
++         case North => "up"
++         case East  => "right"
++         case South => "down"
++         case West  => "left"
+
+@ 0 1 0 0cde740b0c51cc27054c57c28f21a966
++       In the companion, so it needs no import: `North.show` is `"N"`.
+
+@ 0 1 0 1a884087ae9d999517f7b57e96733ec7
++       In the companion, so it needs no import: `Northeast.show` is `"NE"`.
+
+@ 0 1 0 0cd11590a49d58b008582b40187b4fc6
++     wind shows as its abbreviation, as the other winds do: `NorthNortheast.show` is `"NNE"`.
+
+@ 0 1 0 0e589a84e1d8e7cd1c0162f025842027
++       val vienna = "geo:48.2010,16.3695,183;crs=wgs84;u=35;name=Vienna".as[Geolocation]
+
+@ 0 1 0 11a0b7fd77cc583801e5cb943a8d5405
++       vienna.crs           // "wgs84"
+
+@ 0 1 0 08e4032c600a6769009f4c97a4b7c97e
++       vienna.parameters    // Map("name" -> "Vienna")
+
+@ 0 1 0 007b314eb43698e009377a4efa3332ac
++       // "geo:51.500000,0.250000,12.500000;u=3.000000"
+
+@ 0 1 0 1931ca3a183060d60c58d942d49fbc0e
++         capture[Geolocation.Error]("geo:1,2,3;u=far".as[Geolocation]).reason
+
+@ 0 1 0 0a600f2e392e2dca0853f09e4a098da4
++             london.bearing[Angle](paris).show   // "148.1°"
+
+@ 0 1 0 1e6bcdbd9f9632a40db753409584d74b
++             london.bearing[Angle](paris).show   // "58.1°"
+
+@ 0 1 0 0c792620c85435fe01b70fad017b5c2d
++         `Location(51.5.deg, 0.25.deg).encode` is `"51.500000,0.250000"`: the coordinate pair of
+
+@ 0 1 0 1fca3c1e641280fa143f7a968086e66a
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)` is `"u4pruydqqvj"`, the canonical

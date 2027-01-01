@@ -31,7 +31,7 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 Out.println((third*3.0).show)
-Out.println(shares.map(_.show).join(t", "))
+Out.println(shares.map(_.show).join(", "))
 ```
 
 [Splitting](../../soundness/modules/money.md#splitting) describes the allocation.

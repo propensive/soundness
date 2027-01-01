@@ -17,8 +17,8 @@ frame
       def revise(): Acp.StopReason = supervise:
         Acp.connect(Acp.Endpoint(sh"claude-code-acp"))(())
         . apply:
-            val session = Acp.connection.newSession(t"/globe")
-            Acp.connection.prompt(session.sessionId, t"Cut the fifth act")
+            val session = Acp.connection.newSession("/globe")
+            Acp.connection.prompt(session.sessionId, "Cut the fifth act")
 frame
   label What the turn came to
   highlight Acp.StopReason.Refusal  one of five reasons
@@ -30,11 +30,11 @@ frame
       def revise(): Text = supervise:
         Acp.connect(Acp.Endpoint(sh"claude-code-acp"))(())
         . apply:
-            val session = Acp.connection.newSession(t"/globe")
-            Acp.connection.prompt(session.sessionId, t"Cut the fifth act") match
-              case Acp.StopReason.EndTurn => t"the act is cut"
-              case Acp.StopReason.Refusal => t"the agent would not"
-              case other                  => t"the turn was cut short"
+            val session = Acp.connection.newSession("/globe")
+            Acp.connection.prompt(session.sessionId, "Cut the fifth act") match
+              case Acp.StopReason.EndTurn => "the act is cut"
+              case Acp.StopReason.Refusal => "the agent would not"
+              case other                  => "the turn was cut short"
 ##
 ```
 

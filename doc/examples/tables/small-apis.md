@@ -14,9 +14,9 @@ frame
 
       case class Play(title: Text, acts: Int, scenes: Int)
 
-      val plays = List(Play(t"Hamlet", 5, 20), Play(t"Macbeth", 5, 28))
+      val plays = List(Play("Hamlet", 5, 20), Play("Macbeth", 5, 28))
 
-      val table = Scaffold[Play](Column(t"Play")(_.title))
+      val table = Scaffold[Play](Column("Play")(_.title))
 frame
   label A column of numbers
   highlight _.scenes  an Int, shown as text
@@ -26,9 +26,9 @@ frame
 
       case class Play(title: Text, acts: Int, scenes: Int)
 
-      val plays = List(Play(t"Hamlet", 5, 20), Play(t"Macbeth", 5, 28))
+      val plays = List(Play("Hamlet", 5, 20), Play("Macbeth", 5, 28))
 
-      val table = Scaffold[Play](Column(t"Play")(_.title), Column(t"Scenes")(_.scenes))
+      val table = Scaffold[Play](Column("Play")(_.title), Column("Scenes")(_.scenes))
 frame
   label A column which may be dropped
   highlight columnar.Collapsible(0.5)  vanishes when width is short
@@ -38,12 +38,12 @@ frame
 
       case class Play(title: Text, acts: Int, scenes: Int)
 
-      val plays = List(Play(t"Hamlet", 5, 20), Play(t"Macbeth", 5, 28))
+      val plays = List(Play("Hamlet", 5, 20), Play("Macbeth", 5, 28))
 
       val table = Scaffold[Play]
-        ( Column(t"Play")(_.title),
-          Column(t"Scenes")(_.scenes),
-          Column(t"Scenes per act", sizing = columnar.Collapsible(0.5))(play => play.scenes/play.acts) )
+        ( Column("Play")(_.title),
+          Column("Scenes")(_.scenes),
+          Column("Scenes per act", sizing = columnar.Collapsible(0.5))(play => play.scenes/play.acts) )
 ##
 ```
 

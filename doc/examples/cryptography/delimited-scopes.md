@@ -15,7 +15,7 @@ frame
 
       val key = SymmetricKey.generate[Aes[256]]()
 
-      val letter = t"Meet me at the tomb".encrypt(InitializationVector.random)
+      val letter = "Meet me at the tomb".encrypt(InitializationVector.random)
 frame
   label Inside the block which lends it
   focus key.uncloak:
@@ -27,7 +27,7 @@ frame
       val key = SymmetricKey.generate[Aes[256]]()
 
       val letter = key.uncloak:
-        t"Meet me at the tomb".encrypt(InitializationVector.random)
+        "Meet me at the tomb".encrypt(InitializationVector.random)
 ##
 ```
 

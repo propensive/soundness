@@ -11,16 +11,16 @@ frame
   code
       import dysasymptotics.linearEdit
 
-      val court = Map(t"Lear" -> 80).define(t"Kent", 48).define(t"Gloucester", 60)
+      val court = Map("Lear" -> 80).define("Kent", 48).define("Gloucester", 60)
 frame
   label Filled within a block
   highlight map  the builder exists only here
     line 1
   code
       val court = Map.build[Text, Int]: map =>
-        map(t"Lear") = 80
-        map(t"Kent") = 48
-        map(t"Gloucester") = 60
+        map("Lear") = 80
+        map("Kent") = 48
+        map("Gloucester") = 60
 ##
 ```
 
@@ -29,7 +29,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(court.at(t"Kent").inspect)
+Out.println(court.at("Kent").inspect)
 ```
 
 [Sets and maps](../../soundness/modules/collections.md#sets-and-maps) describes `build`, and

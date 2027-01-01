@@ -9,18 +9,18 @@ compile
 frame
   label Parsed once
   code
-      val notice = Parser.parse(t"# Exit\n\nPursued by a *bear*.")
+      val notice = Parser.parse("# Exit\n\nPursued by a *bear*.")
 frame
   label As HTML
   highlight html  typed nodes, then text
   code
-      val notice = Parser.parse(t"# Exit\n\nPursued by a *bear*.")
+      val notice = Parser.parse("# Exit\n\nPursued by a *bear*.")
       val page: Text = notice.html.show
 frame
   label As Markdown, and for a terminal
   highlight terminal(width..40)  styled text, wrapped
   code
-      val notice = Parser.parse(t"# Exit\n\nPursued by a *bear*.")
+      val notice = Parser.parse("# Exit\n\nPursued by a *bear*.")
       val page: Text = notice.html.show
       val source: Text = notice.show
       val screen = notice.terminal(width = 40)

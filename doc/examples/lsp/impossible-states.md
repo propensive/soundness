@@ -24,7 +24,7 @@ frame
             Hover(MarkupContent(value = t"**$word**"))
 frame
   label It completes, after a colon
-  highlight complete(t":"):  the trigger character belongs to the registration
+  highlight complete(":"):  the trigger character belongs to the registration
   code
       import Lsp.*
 
@@ -33,8 +33,8 @@ frame
           document.word(position).let: word =>
             Hover(MarkupContent(value = t"**$word**"))
 
-        complete(t":"):
-          CompletionList(items = List(CompletionItem(label = t"Exeunt")))
+        complete(":"):
+          CompletionList(items = List(CompletionItem(label = "Exeunt")))
 ##
 ```
 

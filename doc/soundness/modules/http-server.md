@@ -76,18 +76,18 @@ frame
   code
       def hello(): Unit = supervise:
         val server = SocketServer(8080).handle:
-          Http.Response(Http.Ok)(t"Hello, world!")
+          Http.Response(Http.Ok)("Hello, world!")
 frame
   label Routed on the request's target
   code
-      val homePage = t"<h1>Welcome</h1>"
+      val homePage = "<h1>Welcome</h1>"
 
       def routed(): Unit = supervise:
         SocketServer(8080).handle:
           request.target match
-            case t"/"       => Http.Response(Http.Ok)(homePage)
-            case t"/status" => Http.Response(Http.Ok)(t"OK")
-            case _          => Http.Response(Http.NotFound)(t"No such page")
+            case "/"       => Http.Response(Http.Ok)(homePage)
+            case "/status" => Http.Response(Http.Ok)("OK")
+            case _          => Http.Response(Http.NotFound)("No such page")
 ##
 ```
 
@@ -98,8 +98,8 @@ type with a `Servable` instance, such as text, bytes, [HTML](html.md) or [JSON](
 instance supplies the media type, so what is served, and how it is labeled, cannot disagree:
 
 ```scala
-val status = Http.Response(Http.Ok, cacheControl = t"no-cache")(t"""{"status": "ok"}""".read[Json])
-val moved = Http.Response(Http.Found, location = t"/elsewhere")()
+val status = Http.Response(Http.Ok, cacheControl = "no-cache")("""{"status": "ok"}""".read[Json])
+val moved = Http.Response(Http.Found, location = "/elsewhere")()
 ```
 
 The headers are checked as they are for a [request](http-client.md#headers): a header's value
@@ -214,7 +214,7 @@ alteration:
 ```scala
 def secure(tls: Tls): Unit = supervise:
   SocketServer(8443, tls = tls).handle:
-    Http.Response(Http.Ok)(t"Hello over h2!")
+    Http.Response(Http.Ok)("Hello over h2!")
 ```
 
 On the default [front-end](#front-ends), each stream which a client initiates is handled on a
@@ -256,8 +256,8 @@ def identity(name: Text): Tls.Identity =
   Tls.Identity.certified(key, List(certificate))
 
 def single(): Unit = supervise:
-  SocketServer(8443, tls = Tls.keyed(identity(t"elsinore.example"))).handle:
-    Http.Response(Http.Ok)(t"Hello over TLS!")
+  SocketServer(8443, tls = Tls.keyed(identity("elsinore.example"))).handle:
+    Http.Response(Http.Ok)("Hello over TLS!")
 ```
 
 A server presents its certificate during the handshake, before any request has been sent.
@@ -271,12 +271,12 @@ name its client asked for:
 typecheck
 ##
 val identities = Tls.Identities()
-identities(host"elsinore.example") = identity(t"elsinore.example")
-identities(host"dunsinane.example") = identity(t"dunsinane.example")
+identities(host"elsinore.example") = identity("elsinore.example")
+identities(host"dunsinane.example") = identity("dunsinane.example")
 
 def several(): Unit = supervise:
   SocketServer(8443, tls = Tls.keyed(identities)).handle:
-    Http.Response(Http.Ok)(t"Hello, whichever name was asked for!")
+    Http.Response(Http.Ok)("Hello, whichever name was asked for!")
 ```
 
 The choice is made like this:
@@ -320,7 +320,7 @@ import frontends.reactiveFrontend
 
 def reactive(): Unit = supervise:
   SocketServer(8080).handle:
-    Http.Response(Http.Ok)(t"Hello, world!")
+    Http.Response(Http.Ok)("Hello, world!")
 ```
 
 The reactive front-end serves small requests at about one and a half times the rate of the

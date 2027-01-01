@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 17b8df278980512001eb31358bafc611
++       val error: Name.Error = capture[Name.Error](Name[Tag]("v1.0"))

@@ -39,7 +39,7 @@ row  return a plausible value (dishonest)  a wrong answer that propagates
 ```scala fuel
 parse
 ##
-enumerable.value(t"North")    // Optional[Direction]
+enumerable.value("North")    // Optional[Direction]
 tracked.locate(pointer)       // Optional[Position] — an unresolved path is not an error
 ```
 

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 5 1 0 1ceae35fd9a643720bf4cc66bbdbd363
++       val library = Manifest(CreatedBy("Soundness"))
+
+@ 0 1 0 091bd681b31b566204116c14e9f0e9ef
++   highlight or("not..runnable")  what a library is
+
+@ 5 1 0 13dcbeb65aa97fa900d032ac9f7cc3a5
++       val library = Manifest(CreatedBy("Soundness"))
+
+@ 0 1 0 08fbadfa3e4ecad41e8504dc56a80f43
++       val entry: Text = main.let(_.text).or("not runnable")

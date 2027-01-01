@@ -173,7 +173,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
       def main(): Unit = supervise:
         SocketServer(8080).handle:
           val websocket = webSocket(): (message: Message) => Control.Continue(())
-          websocket.channel.send(Message.Text(t"welcome"))
+          websocket.channel.send(Message.Text("welcome"))
           websocket
       ```
 
@@ -198,7 +198,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
       source is the channel's single reader endpoint, materialized exactly once by the
       server's response writer.
   entry .Url   a `ws://` or `wss://` URL: `urticose.Url["ws" | "wss"]`
-      Decoded from text as any `Url` is (`t"ws://localhost:8080/".as[Websocket.Url]`),
+      Decoded from text as any `Url` is (`"ws://localhost:8080/".as[Websocket.Url]`),
       with no bespoke scheme machinery; the port defaults to `80` for `ws` and `443` for
       `wss` when the authority omits it. A `wss://` connection is opened over TLS through
       coaxial's `SecureEndpoint`, configured by the `Tls` given in scope — the system trust
@@ -225,8 +225,8 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
         import probates.awaitProbate
 
         def main(): Unit = supervise:
-          t"ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
-            connection.send(t"hello".in[Data].stream)
+          "ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
+            connection.send("hello".in[Data].stream)
             connection.messages.refill(Credit(4096))
         ```
     entry #messages   the inbound messages, one complete message per stream element, as bytes
@@ -311,13 +311,13 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
         import soundness.*
         import strategies.throwUnsafely
 
-        val frame = Websocket.Frame.Text(true, t"hello".in[Data])
+        val frame = Websocket.Frame.Text(true, "hello".in[Data])
         frame.encode.length == 7
 
         given Websocket.Masking = Websocket.Masking.Client()
         Websocket.Frame.parse(Cursor[Data](Chain(frame.encode))) match
           case Websocket.Frame.Text(last, data) => data.utf8
-          case _                                => t"?"
+          case _                                => "?"
         ```
     entry .maxPayload   the largest frame payload accepted, 16 MiB; a larger one closes with `1009`
     entry .maxControlPayload   the largest control-frame payload, 125 bytes
@@ -354,7 +354,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
         ```scala
         import soundness.*
 
-        val frame = Websocket.Frame.Text(true, t"hi".in[Data]).encode
+        val frame = Websocket.Frame.Text(true, "hi".in[Data]).encode
         Websocket.Masking.Server.outbound(frame) == frame
         Websocket.Masking.Client().outbound(frame) != frame
         ```
@@ -431,7 +431,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
         import strategies.throwUnsafely
 
         given Websocket.Masking = Websocket.Masking.Server
-        val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
+        val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, "hi".in[Data]).encode))
         val spring: Stream.Source[Data] = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
 
@@ -463,8 +463,8 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
         import probates.awaitProbate
 
         def main(): Unit = supervise:
-          t"ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
-            connection.send(t"hello".in[Data].stream)
+          "ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
+            connection.send("hello".in[Data].stream)
         ```
 
         It needs the `wsClient` given (as a capturing parameter), a `Monitor` and a
@@ -533,7 +533,7 @@ entry .wsClient   makes a `Websocket.Url` a coaxial `Duplexable` transport: `url
     case class Ping(value: Int)
 
     def main(): Unit = supervise:
-      val url = t"ws://localhost:8080/".as[Websocket.Url]
+      val url = "ws://localhost:8080/".as[Websocket.Url]
 
       val handle: (state: Int) ?=> (Ping over Json) => Control[Int] =
         ping => Control.Conclude(Ping(0).over[Json], ping.value)

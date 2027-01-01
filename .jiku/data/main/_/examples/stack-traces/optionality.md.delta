@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 11cae91c91c8835c04d6182c66e38147
++   highlight or("no..cause")  what an exception without one shows
+
+@ 0 1 0 1b3725ab60d566db180db976fdcfc81f
++       val reason: Text = trace.cause.let(_.message.text).or("no cause")
+
+@ 0 1 0 027d17b6c26171b70e24c269f330fa5c
++ Out.println(murder.stackTrace.cause.let(_.message.text).or("no cause"))

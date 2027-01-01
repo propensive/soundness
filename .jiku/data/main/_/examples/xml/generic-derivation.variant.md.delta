@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1d7320c7779b35461374cb4567fbbba0
++   highlight @name[Xml]("chased")  the name of the element
+
+@ 0 1 0 157e2f1dedd007f317ae7d3404ea35f7
++         @name[Xml]("chased") case Pursued(by: Text)

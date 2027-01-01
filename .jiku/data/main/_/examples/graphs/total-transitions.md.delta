@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 1 0 183069666c7223be18439ffa38ad50db
++       val scenes = Digraph("duel" -> "play", "play" -> "ghost")
+
+@ 1 1 0 1d05f684231f1d541c8d8a051401b937
++       val scenes = Digraph("duel" -> "play", "play" -> "ghost")

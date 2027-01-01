@@ -1,0 +1,321 @@
+jiku 2 release
+
+@ 0 2 0 007c839144fa11c915aa11c81e637e4e
++     val xml: Xml = "<Person><name>Percy</name><age>30</age></Person>".read[Xml]
++     val person: Person = xml.as[Person]                   // Person("Percy", 30)
+
+@ 0 1 0 00ca0497acc2660113e9fd77cc77f9db
++       `"<a/>".read[Xml] == Xml.Element("a", Attributes.empty, Array())`.
+
+@ 0 4 0 0c5fa7a3fe3c97220407b51ee304abe7
++       val doc: Xml = "<library><book id=\"1\"><title>Hamlet</title></book></library>".read[Xml]
++       doc.book().title().as[Text]            // "Hamlet"
++       doc.book(Prim).show                    // "<book id=\"1\"><title>Hamlet</title></book>"
++       doc.selectText(xp"//book/@id")         // "1"
+
+@ 0 1 0 1b478dc62d3fa4070b5f1b26d669356d
++       x"<Person><name>Percy</name><age>30</age></Person>".as[Person]         // Person("Percy", 30)
+
+@ 0 1 0 1435f49ea60c184c176bafd376e4b78e
++       `xml.elements(Xml.Name("urn:a", "x"))` is every child, of every element node here,
+
+@ 0 1 0 1caf2abe900f304a0a8993fbb0cebe7d
++       it with; `Xml.Name("x")` selects children in no namespace. Unlike `selectDynamic`,
+
+@ 0 1 0 0c13caf96b80f62f0c30d4fc7645ab55
++       val list = "<r><x>1</x><x>2</x></r>".read[Xml]
+
+@ 0 3 0 165d18763d2c553a1dc1467b16648541
++         val built = Xml.Element("book", Attributes("id" -> "1"), Array(Xml.Text("Hamlet")))
++         built == "<book id=\"1\">Hamlet</book>".read[Xml]        // true
++         built.show                                                 // "<book id=\"1\">Hamlet</book>"
+
+@ 0 2 0 01955db6ff73498307e43fcfab23f7c9
++         Xml.Element("p:a", Attributes.empty, Array(), Xml.Scope("p" -> "urn:p")).show
++         // "<p:a xmlns:p=\"urn:p\"/>"
+
+@ 0 2 0 153f43811de94c281c682ed8d0b8b51e
++         the document writes back as it was read. `attributes("id")` is a value (throwing if
++         absent), `attributes.fetch("id")` an `Optional`.
+
+@ 0 2 0 1fe2bc9258ac09a70861e0c201bc8c5f
++         `element.attribute(Xml.Name("urn:a", "id"))` finds an attribute whose prefix
++         resolves to the URI and whose local part matches; `Xml.Name("id")` finds the
+
+@ 0 1 0 18769f8722e9db42142ff26f6011361f
++         `Xml.Text("hello")` is a text node; its `Topic` is `"#text"`. Entities are resolved
+
+@ 0 1 0 12062a3f5c82b10d149b4ab128b5788f
++           // Xml.Header("1.0", "UTF-8", Unset)
+
+@ 0 2 0 18c7a3c0b3059a360a09502ea10fc972
++         val fragment: Xml = Xml.Fragment(Xml.Comment("note"), Xml.Element("a", Attributes.empty, Array()))
++         fragment.show   // "<!--note--><a/>"
+
+@ 0 1 0 1640e460edfc366313e416fdfc7e5fea
++         Mixed into the element a `Tag.Container` produces, so that `div(id = "x")(p("hi"))`
+
+@ 0 2 0 100e1c1f93a538eb133a5e93b9b1fade
++       val tracked: Document[Xml] = "<root><child/></root>".load[Xml]
++       tracked.locate(XPath().element("root", 1).element("child", 1)).let(_.column.n1)   // 7
+
+@ 0 1 0 08c7c3d6adf7e7d01181243055bc7825
++       "<message>hello world</message>".read[Xml]
+
+@ 0 1 0 09820aa3785669301674786343f04606
++         // Document(x"<root>content</root>", Xml.Header("1.0", Unset, Unset))
+
+@ 0 1 0 0bc4cc727c3fa3cb1f4be68561f4e994
++       val person = Xml.Element("Person", Attributes.empty, Array(Xml.Element("name", Attributes.empty, Array(Xml.Text("Percy")))))
+
+@ 0 1 0 1fb431cb649ef85b12110b85ec47baeb
++         person.show   // "<Person><name>Percy</name></Person>"
+
+@ 0 1 0 0e64ba4d3e4f231c07ef772039b95a22
++         person.show   // "<Person>\n  <name>Percy</name>\n</Person>\n"
+
+@ 0 1 0 02e5be1cd54cd25215d08704cf36ff82
++       A `Conversion[Text, Xml of label]` for any label admitting `"#text"`, so `p("hello")`
+
+@ 0 1 0 1a45fd6671b82d71102b54c936efe07f
+
+@ 0 1 0 104e7264cc82fee80216cddebf124d61
++       val document = "<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
+
+@ 0 1 0 0eb083aaa93d975310def76411d1e5b5
++       The coercion behind `document.lens(_.Person = Person("Percy", 30))`: the right-hand
+
+@ 0 2 0 1f1bb591f174c5f0019d8c7eebc3542d
++       page.selectText(xp"//button[text()='Submit']/@data-test")   // "submit"
++       page.selectText(xp"/app/div[1]/ul/li[2]")                    // "two"
+
+@ 0 1 0 137e8f7086600c4a069cd49e4f7836e2
++           given Xml.Scope = Xml.Scope("q" -> "urn:a")
+
+@ 0 2 0 1d6c92e63177292e03ed4ec1baf851ae
++         resolved. `Xml.Name("urn:a", "x")` is `x` in the namespace `urn:a` and
++         `Xml.Name("x")` is an unqualified `x`; `Element#qualified`, `Xml#elements`,
+
+@ 0 1 0 0e34bccce81ac2c60f78f0e0854dba8b
++         `given Rect is Xml.Namespaced = Xml.Namespaced("http://www.w3.org/2000/svg")` has
+
+@ 3 1 0 1d3c142b16c91f870c650ff8059d9508
++               Order(1, Item("a", 2)).in[Xml].show
+
+@ 3 1 0 0482f772b00c5858082f99674378aa0f
++               Order(1, Item("a", 2)).in[Xml].show
+
+@ 0 1 0 187830326677dc2515bafacef82ef63d
++               // Order(1, Item("a", 2))
+
+@ 0 1 0 16e7536a715779e415aad3b301ab334a
++               Order(1, Item("a", 2), "R1").in[Xml].show
+
+@ 0 1 0 11a169471fb62c021d12a606194cb507
++       Play("Hamlet", 1603).in[Xml]
+
+@ 0 2 0 1e76d34fc06d4e8409809adefc648ee7
++       which is not a number raises `Malformed(text, "Int")`; an element with no single
++       text run, or a missing field, raises `Untextual("Int")`; each continues with a zero
+
+@ 0 1 0 0cac40d11917f1a000fa7bb41f71615d
++       x"<Person><name>Nym</name></Person>".as[Person]                       // Person("Nym", Unset)
+
+@ 0 1 0 04590c6c0449d6b11ed3ba14740a9091
++         x"<Person><name>Nym</name><age>many</age></Person>".as[Person]      // Person("Nym", Unset)
+
+@ 0 1 0 09cb68bf03cb5d5b113c6264e50c7d13
++       Profile("Nym", Map("apple" -> 3)).in[Xml]
+
+@ 0 1 0 15233c611c6d575d16a0aa801b974906
++       `Xml.Error` with `UnknownVariant`. `@name[Xml]("red")` on a variant renames its
+
+@ 0 1 0 1c402bb55405d6221e08fdd728d8d010
++         `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape]("kind")`
+
+@ 0 1 0 1d66872e4f44017309848f22b8ea274c
++         "<Play><title>Henry IV</title><hero><name>Hal</name><age>30</age></hero></Play>".read[Play in Xml]
+
+@ 0 2 0 01e148e6aeddbb8a1b4e9351f638ad7b
++               Person("Percy", 30).in[Text over Xml]
++               // "<Person><name>Percy</name><age>30</age></Person>"
+
+@ 2 1 0 0403c6b6a9a6a76903aef46f83ecc702
++               Person("Percy", 30).in[Text over Xml]
+
+@ 0 1 0 040f61bdfeedec731c0966471145f624
++               Xml.Printable.emit(Person("Percy", 30), blocks += _)
+
+@ 0 1 0 1cad526ab1378d3f07ddc06b2c78b013
++         Declared(5, "five").in[Text over Xml].read[Declared in Xml]
+
+@ 0 1 0 1716a0a14e1007c50020497d70239fca
++         complex content, or is chosen with `root = "Envelope"`.
+
+@ 0 1 0 1bd973de382b8bbc1430ba0ca7521534
++       val name = "Percy"
+
+@ 0 1 0 080c1e7aaa71ecf11178383c07d132ff
++       its holes: `$text` in content binds the node (`Xml.Text("hello")` or a child
+
+@ 0 2 0 12cc1ed1396b2d6d13af3c0bab0a9622
++         case x"<a id=$value>$child</a>" => (value, child)   // ("5", x"<b>1</b>")
++         case _                          => ("", x"<none/>")
+
+@ 0 2 0 05a33b3770f7a8181e81880c1246616c
++     xp"/root[1]/child[2]".encode   // "/root[1]/child[2]"
++     xp"/root/child".encode         // "/root/child"
+
+@ 0 1 0 184856e90c2c0b541ca58c94986f3231
++             page.selectText(xp"//li[@n > 1][position() = last()]")   // "three"
+
+@ 0 1 0 03bd18d68ddb71f00b75ad1bd389a4aa
++             page.selectText(xp"//li[@n > 1][position() = last()]/../../@id")   // "main"
+
+@ 0 1 0 11158dafbe85eec61713a317b3092f41
++       itself: `XPath / "html" / "body"` is `/html/body`, `XPath.deep("div")` is `//div`,
+
+@ 0 2 0 0c14675ef64afd9c0adccfb9dcf1dbd7
++         XPath.deep("div").where(XPath.attribute("class").contains("button")
++           and XPath.textual === "Submit")
+
+@ 0 1 0 0e4725935262074105a0893165d129e5
++       locator.encode   // "//div[contains(@class,'button') and text()='Submit']"
+
+@ 0 1 0 0d6327b5bd30d8df0211f7aa257c9da8
++         `child::name` step through `XPath.stepConversion`, so `XPath / "html"` needs no
+
+@ 0 1 0 1576b1730719aceb12f22d4c49803f1f
++           XPath.attribute("n") > 1 and XPath.position === XPath.last
+
+@ 0 1 0 055d8235ddc7518d1a43f024d14aa478
++         XPath.deep("li").where(predicate).encode   // "//li[@n>1 and position()=last()]"
+
+@ 0 2 0 1ed332e4964c32600267727eabbdbe42
++       The `Conversion` which lets `XPath / "html"` and `path.deep("a")` take a name
++       directly: `"div"` is `Step(Axis.Child, NodeTest.Name(Unset, "div"))`.
+
+@ 0 1 0 11d5288590d255681c497815da232734
++       So that `XPath.textual === "Submit"` is `text()='Submit'`. Which conversion applies
+
+@ 0 1 0 048793cb3843e74a051d706a4adb1fd7
++       So a path can stand in a predicate: `XPath.deep("li").where(XPath.relative("b"))`
+
+@ 0 1 0 12fee002c12190e1069b44d9f1532428
++       `XPath / "html" / "body"` is `/html/body`: the companion's `/` starts the path at
+
+@ 0 1 0 168e40a984d64078024db58ac2e88555
++       `XPath.deep("div")` is `//div`: a `descendant-or-self::node()` step from the root,
+
+@ 0 1 0 1d44f92ebafde917184e94d4143c3f36
++       `XPath.relative("div")` is `div`, a relative path, as a predicate or a step from
+
+@ 0 2 0 1adc6724102eb8e3076262619d396c48
++       `XPath.attribute("class")` is `@class`, for predicates such as
++       `XPath.attribute("class").contains("active")`; the instance method `#attribute`
+
+@ 0 1 0 020ea25813ae76cd0b546fc2dbfdf03f
++       `XPath.textual === "Submit"` is `text()='Submit'`.
+
+@ 0 1 0 01dd6b0eee1f811f1c955437a2ad8ea3
++   entry .function   a call of any function by name, `XPath.function("count")(…)`
+
+@ 0 2 0 182c8c1be3c81e900f58d1c5d90772b6
++       val doc = "<r/>".read[Xml]
++       doc.evaluate(XPath(XPath.variable("n") + 1), Map("n" -> XPath.Value.Numeric(2)))
+
+@ 0 1 0 1805ff8da4389bdd0656fe05218481cf
++         val doc = "<r><x>1</x><x>2</x></r>".read[Xml]
+
+@ 0 1 0 0f366c0b36a697cb0cd562f8000b619e
++         doc.evaluate(xp"//x").text      // "1", the first node's string-value
+
+@ 0 1 0 07f3236563e837b617b11a6ec759b6f4
++         val doc = unsafely("<r/>".read[Xml])
+
+@ 0 1 0 0dc21212ea1e82940d441555eb59b4b5
++       "//li[position()=last()]".as[XPath].encode
+
+@ 0 1 0 189622034d1f29c8188ff5277e0aa71c
++       doc.select(xp"//z:x".in(Xml.Scope("z" -> "urn:a")))   // the one <a:x>
+
+@ 0 1 0 0b2b9bf7828d30ba11b0dacd0fe20007
++       `XPath / "html" / "body"` is `/html/body`. On an expression which is not a path, the
+
+@ 0 1 0 1db84d174276773b0c0bf316cecdebe1
++       `XPath.deep("div").deep("a")` is `//div//a`.
+
+@ 0 1 0 1a6e3a2e14c4f22304b0e91084b57ca1
++       `path.on(XPath.Axis.FollowingSibling, XPath.NodeTest.Name(Unset, "li"))` appends
+
+@ 0 1 0 0bc3fa4b3322d0e80dfcb748672be0d2
++       `XPath.deep("div").where(XPath.attribute("id") === "main")` is `//div[@id='main']`.
+
+@ 0 1 0 18a5c89e223987260901f1336c28d6f8
++       `(XPath / "li")(2)` is `/li[2]`.
+
+@ 0 1 0 0e862e3ef112548d15d13de8399dc22f
++       The step the derived decoders build an error's location from: `path.element("child")`
+
+@ 0 1 0 17404cc62a623ddc185c12280bb84123
++       `(XPath / "root").attribute("id")` is `/root/@id`. A path ending in an attribute
+
+@ 0 3 0 12221db46af51ce51b554caccdf01849
++       Map.keys(schema.elements)                      // Set("purchaseOrder", "comment")
++       schema.element("purchaseOrder").let(_.typeRef)
++       schema.resolve(Xml.Name(Xsd.namespace, "int"))   // Xsd.SimpleType.Builtin(Xsd.Builtin.Int)
+
+@ 0 1 0 1a94dfde039316b016824d781b776a51
++         `AnyType` and `AnySimpleType`. `Xsd.Builtin("positiveInteger")` finds one by its local
+
+@ 0 2 0 0131faed99d99f101f80daf14e3f3fb5
++         capture[Xsd.Error](Xsd.parse("<root/>".read[Xml])).reason
++         // Xsd.Error.Reason.NotSchema(Xml.Name("root"))
+
+@ 0 1 0 18fc8946e846cb2517f6fba711e0332b
++       "<message>hello &amp; goodbye</message>".read[Xml]
+
+@ 0 1 0 1ce37d64a40b459b0fa20f36593c5913
++   entry .inspectable   renders a binding as `Namespace["svg" -> "http://www.w3.org/2000/svg"]`
+
+@ 0 1 0 130904ee2aedc9e108933095efec709f
++       with named arguments, `tag(id = "main")`, is checked by a macro against the
+
+@ 0 1 0 11b3f4f4bd0353cf0ce746dc247f29de
++         can take its children in a second application: `div(id = "x")(child, child)`.
+
+@ 0 1 0 040a6ef71e35caed06900da5ebea9e98
+
+@ 0 1 0 1c9d2c8a56a7ab611d85e120deb25814
++       val tree = Tree("root", List(Tree("leaf", Nil)))
+
+@ 0 1 0 17636a82b2ba1f9008ce1d80774fdb36
+
+@ 0 1 0 1f0184113f2fb805019450d62102d02e
++       val data = "<a><b><c>42</c></b></a>".read[Xml]
+
+@ 0 1 0 1b39f697cbfbc90912b6e476e9061102
++         `Xml.Scope("svg" -> "http://www.w3.org/2000/svg")` binds the pairs in order, the
+
+@ 0 1 0 0af0dd899cefb04516f86114c6144deb
++         x"<root><name>Nym</name><age>many</age></root>".as[Person]   // Person("Nym", Unset)
+
+@ 0 1 0 0793b975eaa8d69c059ec45e480f50b6
++       "<p:a/>".read[Xml]
+
+@ 0 1 0 1bb7d423360b613f1f6a2c0b32acfe5d
++       "<message>hello</message>".read[Xml]
+
+@ 0 1 0 118f7aa70bd7e23201ea899455d2e869
++         Person("Percy", 30).in[Xml].show   // across several lines
+
+@ 0 6 0 17b3973ea70f862109ced03f22d11c79
++       val attributes: Attributes = Attributes("id" -> "x", "class" -> "y")
++       attributes("id")                  // "x"; throws if absent
++       attributes.fetch("missing")       // Unset
++       attributes.at("class")            // Optional, through `Applicable`
++       attributes.updated("id", "z").toMap
++       Xml.Element("a", attributes, Array())
+
+@ 0 1 0 0dbe7d85a32d5d511ae93c334de60f6a
++         given Xml.Scope = Xml.Scope("q" -> "urn:b")

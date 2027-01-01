@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 1 0 16ee26686adf087003dd8a5e4acd9633
++     "2.0.0-rc.1".as[Semver] < v"2.0.0"
+
+@ 0 3 0 1abfda0d890fa06d087fe2d22f5c687e
++       val candidate = "2.0.0-rc.1+build.7".as[Semver]
++       candidate.prerelease   // List("rc", 1L)
++       candidate.encode       // "2.0.0-rc.1+build.7"
+
+@ 0 2 0 116829d4f77564a41552d0ef6f34fadf
++       safely("1.2".as[Semver])          // Unset
++       safely("1.2.3-0123".as[Semver])   // Unset: a leading zero
+
+@ 0 2 0 07ffafe6fcfbd5300e2c778de3c8d6b7
++       val signed = manifest + CreatedBy("Soundness")
++       signed(CreatedBy)                 // "Soundness"
+
+@ 0 1 0 022c811064db02e90d498cf0daaed27e
++         `MainClass.parse("com.example.Main")` is an `Fqcn`. Needs the `Manifest.Decodable`

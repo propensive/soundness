@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 16e53b6a9c1d543d1ebd0449f06e2e3e
++ val parsed = "a { color: red }".read[Css]
+
+@ 0 1 0 0ac3b979283942670348d7a527fa504e
++ val faults = capture[Css.Errors]("a { colour: red; width: wide }".read[Css]).errors
+
+@ 0 3 0 14acc773d4707b280a69622134b6589a
++ val child = "a > b { color: red }".read[Css]
++ val hover = "a:hover { color: red }".read[Css]
++ val before = "p::before { color: red }".read[Css]

@@ -1,0 +1,45 @@
+jiku 2 release
+
+@ 0 2 0 0303cad04d28243f06638a428753a390
++           val session = Acp.connection.newSession("/workspace")
++           Acp.connection.prompt(session.sessionId, "Fix the failing test")
+
+@ 0 1 0 04b1a6fcbeb2d07a03b79061f191f7af
++           Acp.readFile("")
+
+@ 0 2 0 1ce0a35911d21fc116a46a08c04e685d
++         val server = Acp.McpServer("files", "mcp-files", List("--root", "/workspace"))
++         Acp.connection.newSession("/workspace", List(server))
+
+@ 0 3 0 1839ab2643d6191615b5a8344275d8d0
++         Acp.connection.prompt(sessionId, "Run the tests") match
++           case Acp.StopReason.EndTurn   => Out.println("done")
++           case Acp.StopReason.Cancelled => Out.println("cancelled")
+
+@ 0 1 0 12d55ba1d7c2cb1f0ff8e74c580278dd
++           case Acp.ToolContent(_)                        => "(content)"
+
+@ 0 1 0 00c3734516694ffb0fc274fd8c2f0423
++               Out.println(t"${call.title} (${call.kind.let(_.show).or("unknown")})")
+
+@ 0 1 0 055725c3a3f76edd06076580d8249cc3
++               Out.println(t"${update.toolCallId}: ${update.status.let(_.show).or("unchanged")}")
+
+@ 0 1 0 0a935af44fac094e19598a203271459e
++               "term1"
+
+@ 0 1 0 0dd8060dfbbff7ae144e29996b8a1218
++               Acp.TerminalOutputResult("", false)
+
+@ 0 2 0 147e27f585864fdc080ca9ab13ba5e55
++               val session = Acp.connection.newSession("/workspace")
++               Acp.connection.prompt(session.sessionId, "Explain this repository")
+
+@ 0 3 0 129db431ba5de8690b62a30c965e5aef
++           if Acp.path.starts("/secret") then
++             raise(Acp.Error(Acp.Error.Reason.InvalidParams, "not readable"))
++           ""
+
+@ 0 2 0 064088f538236f3612fc0f5e24e98de6
++         val session = Acp.connection.newSession("/workspace")
++         val turn = async(Acp.connection.prompt(session.sessionId, "Refactor the parser"))

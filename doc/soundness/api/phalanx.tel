@@ -16,7 +16,7 @@ detail
     import codepages.utf8Codepage
     import simdBackends.adaptiveSimd
 
-    val speech: Data = t"To be, or not to be".in[Data]
+    val speech: Data = "To be, or not to be".in[Data]
 
     speech.simd(byte => (byte == ',').count)   // 1
     speech.simd(byte => (byte == ',').first)   // the sixth byte
@@ -49,7 +49,7 @@ detail
     import codepages.utf8Codepage
     import simdBackends.adaptiveSimd
 
-    val lines: Data = t"To be, or not to be,\nthat is the question:\n".in[Data]
+    val lines: Data = "To be, or not to be,\nthat is the question:\n".in[Data]
     val cursor = Cursor(lines)
 
     cursor.simd(byte => (byte == '\n').first)   // the cursor now stands at the newline
@@ -103,8 +103,8 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
       import codepages.utf8Codepage
       import simdBackends.adaptiveSimd
 
-      val quarto: Data = t"too too sallied flesh".in[Data]
-      val folio: Data = t"too too solid flesh".in[Data]
+      val quarto: Data = "too too sallied flesh".in[Data]
+      val folio: Data = "too too solid flesh".in[Data]
 
       quarto.simd(left => folio.simd(right => (left != right).first))   // the tenth byte
       ```
@@ -120,7 +120,7 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
       import codepages.utf8Codepage
       import simdBackends.adaptiveSimd
 
-      val cursor = Cursor(t"To be,\nor not to be".in[Data])
+      val cursor = Cursor("To be,\nor not to be".in[Data])
 
       cursor.lend[Optional[Ordinal]]: region =>
         range => region.simd(range)(byte => (byte == '\n').first)   // the seventh byte
@@ -232,7 +232,7 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
       import codepages.utf8Codepage
       import simdBackends.adaptiveSimd
 
-      val speech: Data = t"To be, or not to be".in[Data]
+      val speech: Data = "To be, or not to be".in[Data]
 
       speech.simd(byte => byte.int.total)   // 1586, which a total of bytes would wrap
       ```
@@ -288,7 +288,7 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
       import codepages.utf8Codepage
       import simdBackends.adaptiveSimd
 
-      val written: Data = t"546f206265".in[Data]
+      val written: Data = "546f206265".in[Data]
 
       written.simd: digit =>
         val high = digit.every(2)
@@ -323,14 +323,14 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
       import codepages.utf8Codepage
       import simdBackends.adaptiveSimd
 
-      val digits: Data = t"0123456789abcdef".in[Data]
-      val speech: Data = t"To be".in[Data]
+      val digits: Data = "0123456789abcdef".in[Data]
+      val speech: Data = "To be".in[Data]
 
       speech.simd(byte => (byte >>> 4).lookup(digits).sweep)   // 56266
       speech.simd(byte => byte.lookup(digits).sweep)           // 4f025
 
       val alphabet: Data =
-        t"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
 
       speech.simd(byte => byte.lookup(alphabet, 6).sweep)      // Uvgil
       ```
@@ -430,7 +430,7 @@ entry .Mask   what a comparison of lanes gives: one truth for each element
       import codepages.utf8Codepage
       import simdBackends.adaptiveSimd
 
-      val speech: Data = t"To be, or not to be, that is the question".in[Data]
+      val speech: Data = "To be, or not to be, that is the question".in[Data]
 
       speech.simd(byte => (byte == ',').positions)   // the sixth and twentieth bytes
       ```
@@ -555,7 +555,7 @@ entry .Simd   the SIMD vocabulary beside the `simd` extension: the choice of a b
         import codepages.utf8Codepage
         import simdBackends.soundnessSimd
 
-        val speech: Data = t"To be, or not to be".in[Data]
+        val speech: Data = "To be, or not to be".in[Data]
 
         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
         ```

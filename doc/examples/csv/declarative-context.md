@@ -13,7 +13,7 @@ alternative Commas
 
       case class Weaver(first: Text, last: Text)
 
-      val bottom = t"Nick,Bottom".read[Weaver in Dsv]
+      val bottom = "Nick,Bottom".read[Weaver in Dsv]
 alternative Tabs
   highlight tsvFormat  tabs
   code
@@ -22,7 +22,7 @@ alternative Tabs
 
       case class Weaver(first: Text, last: Text)
 
-      val bottom = t"Nick\tBottom".read[Weaver in Dsv]
+      val bottom = "Nick\tBottom".read[Weaver in Dsv]
 alternative A header row
   highlight csvWithHeaderFormat  columns matched by name
   code
@@ -31,7 +31,7 @@ alternative A header row
 
       case class Weaver(first: Text, last: Text)
 
-      val bottom = t"last,first\nBottom,Nick".read[Weaver in Dsv]
+      val bottom = "last,first\nBottom,Nick".read[Weaver in Dsv]
 ##
 ```
 

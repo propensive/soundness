@@ -1,0 +1,42 @@
+jiku 2 release
+
+@ 0 1 0 01924c8a4d2b34d91072d0cedd361c09
++     `Reference to Person` built from `"juliet@example.com"` is not a `Text`, and cannot be
+
+@ 0 2 0 0337c74c2cf22f661b88e950e0d8e899
++     val romeo = Person("romeo@example.com", "Romeo")
++     val juliet = Person("juliet@example.com", "Juliet")
+
+@ 0 1 0 1b6d075363438ad4083e12421b9d076a
++     reference.key                                   // "juliet@example.com"
+
+@ 0 1 0 0a16332cc20701de19baca19d5ab591c
++     safely(Reference[Person]("nobody@example.com")())   // Unset
+
+@ 0 1 0 0764f101609dc5c408f7899bc196c085
++       val widget = Product(1001, "Widget")
+
+@ 0 1 0 1d5fdd59d4acd1ca1a7fbfacf05158f8
++       reference().description   // "Widget"
+
+@ 0 1 0 0f18148277d12a370511d2245ae9739f
++       each by way of the key's own codec, so `"1001".as[Reference to Product]` reads one.
+
+@ 0 1 0 104bcb25460eb5470c472c1a2064a69e
++       given Person is Resolvable by Text = Resolvable(Set(Person("juliet@example.com", "Juliet")))
+
+@ 0 1 0 0fac05e1d49696a814722a83c89d2f8e
++       "juliet@example.com".as[Reference to Person]().name   // "Juliet"
+
+@ 0 1 0 014ab5048463d0b9187cedf65314118f
++       val people = Set(Person("romeo@example.com", "Romeo"), Person("juliet@example.com", "Juliet"))
+
+@ 0 2 0 03396f4db004fb26056271cd5fabc324
++       resolvable.field                          // "email"
++       resolvable.resolve("romeo@example.com")   // Person("romeo@example.com", "Romeo")
+
+@ 1 1 0 1088d3ae6bab006a0a18203b364810ca
++     val juliet = Person("juliet@example.com", "Juliet")
+
+@ 0 1 0 114e2f84450ce25500dab855159892f0
++     juliet.ref.key   // "juliet@example.com"

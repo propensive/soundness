@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 04d4efff665669d9058c29f2e29b696f
++ Out.println(locate("geo:56.04,12.62").inspect)
++ Out.println(locate("geo:elsinore").inspect)

@@ -13,8 +13,8 @@ frame
 
       case class Lover(@primary email: Text, name: Text) derives Discernible
 
-      val romeo = Lover(t"romeo@example.com", t"Romeo")
-      val juliet = Lover(t"juliet@example.com", t"Juliet")
+      val romeo = Lover("romeo@example.com", "Romeo")
+      val juliet = Lover("juliet@example.com", "Juliet")
 frame
   label A set of values resolves a key
   highlight Lover..Text  the type of the annotated field
@@ -23,8 +23,8 @@ frame
 
       case class Lover(@primary email: Text, name: Text) derives Discernible
 
-      val romeo = Lover(t"romeo@example.com", t"Romeo")
-      val juliet = Lover(t"juliet@example.com", t"Juliet")
+      val romeo = Lover("romeo@example.com", "Romeo")
+      val juliet = Lover("juliet@example.com", "Juliet")
 
       given lovers: (Lover is Resolvable by Text) = Resolvable(Set(romeo, juliet))
 frame
@@ -35,8 +35,8 @@ frame
 
       case class Lover(@primary email: Text, name: Text) derives Discernible
 
-      val romeo = Lover(t"romeo@example.com", t"Romeo")
-      val juliet = Lover(t"juliet@example.com", t"Juliet")
+      val romeo = Lover("romeo@example.com", "Romeo")
+      val juliet = Lover("juliet@example.com", "Juliet")
 
       given lovers: (Lover is Resolvable by Text) = Resolvable(Set(romeo, juliet))
 

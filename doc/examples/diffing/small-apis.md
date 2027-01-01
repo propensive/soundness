@@ -15,16 +15,16 @@ alternative Lines
   highlight diff  between two sequences of `Text`
   code
       val revision = diff
-        ( Sequence(t"To be, or not to be,", t"that is the question"),
-          Sequence(t"To be, or not to be,", t"ay, there's the point") )
+        ( Sequence("To be, or not to be,", "that is the question"),
+          Sequence("To be, or not to be,", "ay, there's the point") )
 alternative Records
   highlight diff  between two sequences of `Role`
   code
       case class Role(name: Text, lines: Int) derives Discernible
 
       val recasting = diff
-        ( Sequence(Role(t"Hamlet", 1506), Role(t"Yorick", 0)),
-          Sequence(Role(t"Hamlet", 1506)) )
+        ( Sequence(Role("Hamlet", 1506), Role("Yorick", 0)),
+          Sequence(Role("Hamlet", 1506)) )
 ##
 ```
 

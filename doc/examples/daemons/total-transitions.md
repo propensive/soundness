@@ -11,8 +11,8 @@ frame
       import Upgrade.Outcome.Result
 
       def advice(result: Result): Text = result match
-        case Result.Applied => t"upgraded"
-        case other          => t"not upgraded"
+        case Result.Applied => "upgraded"
+        case other          => "not upgraded"
 frame
   label Each way of not being applied
   highlight Result.BadSignature  a different answer from a release which is merely old
@@ -20,11 +20,11 @@ frame
       import Upgrade.Outcome.Result
 
       def advice(result: Result): Text = result match
-        case Result.Applied                            => t"upgraded"
-        case Result.NotNewer                           => t"already up to date"
-        case Result.BadSignature                       => t"refused: the signature does not verify"
-        case Result.WrongApplication | Result.NoRecord => t"refused: not a release of this program"
-        case Result.Disabled | Result.SwapFailed       => t"this installation cannot be upgraded"
+        case Result.Applied                            => "upgraded"
+        case Result.NotNewer                           => "already up to date"
+        case Result.BadSignature                       => "refused: the signature does not verify"
+        case Result.WrongApplication | Result.NoRecord => "refused: not a release of this program"
+        case Result.Disabled | Result.SwapFailed       => "this installation cannot be upgraded"
 ##
 ```
 

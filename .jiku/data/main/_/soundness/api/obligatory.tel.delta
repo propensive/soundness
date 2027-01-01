@@ -1,0 +1,88 @@
+jiku 2 release
+
+@ 0 1 0 17fdc1392173e25e1fdc75ae3e49f49f
++     (`synesthesia`) talks to its peer. For gRPC, `Grpc.remote[Echo](channel, "echo.Echo")`
+
+@ 2 1 0 1b4d93f3905c53771b93a5eefdbb2163
++       Chain("one\ntwo\nth", "ree").frames[Linefeed].to[List]   // List("one", "two", "three")
+
+@ 0 2 0 1f821c54adf279eb198180cb58727d73
++     val headed = Chain("Content-Length: 2\r\n\r\nhi".in[Data])
++     val lines = Chain("one\r\ntwo\r\n")
+
+@ 0 2 0 174bf986831db08b0452e4285a7db753
++     lines.frames[CrLf].to[List]                // List("one", "two")
++     lines.frames[Linefeed].to[List]            // List("one\r", "two\r")
+
+@ 0 1 0 00631730011a71e0113468695aabb6fc
++       Chain("one\rtwo\r", "three").frames[CarriageReturn].to[List]   // List("one", "two", "three")
+
+@ 2 1 0 10176be1a29bef310dd4ade131ced455
++       Chain("one\ntwo\nth", "ree").frames[Linefeed].to[List]   // List("one", "two", "three")
+
+@ 0 1 0 069ea1b5866efff318cc4c0befbdfe54
++       Chain("one\r\ntwo\r\nthree").frames[CrLf].to[List]   // List("one", "two", "three")
+
+@ 0 2 0 10f4fee1d463f20c1191f73a57d455d4
++       val input = "Content-Type: x\r\nContent-Length: 5\r\n\r\n12345Content-Length: 3\r\n\r\nabc"
++       Chain(input.in[Data]).frames[ContentLength].map(_.utf8).to[List]   // List("12345", "abc")
+
+@ 0 2 0 1bf770dcff6d6230067b02c5b6ad12c4
++       JsonRpc.failure(-32601, "Method not found", 7.in[Json])   // {"jsonrpc":"2.0","error":{"code":-32601,"message":"Method not found"},"id":7}
++       JsonRpc.failure(-32700, "Parse error")                    // …,"id":null}
+
+@ 0 1 0 19bd53717efe5eed1cf1c9f3d94081b9
++       echo.call(Ping("hello"))   // a JSON-RPC request over HTTP, and its typed response
+
+@ 5 1 0 125890a7a2d1bce51376b6d2a72164c9
++             val input = "event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
+
+@ 5 1 0 0675c07744881d0f11b4ec931b434922
++             val input = "event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
+
+@ 0 1 0 0859dfacf01525f1155350716510fef1
++             // List("event: one\nid: 123\ndata: hamlet\ndata: yorick", "data: hello world\nretry: 54321")
+
+@ 5 1 0 1d84ff1bca43471f0f91a80eac204e07
++             val input = "event: one\nid: 123\ndata: hamlet\ndata: yorick\n\ndata: hello world\nretry: 54321"
+
+@ 0 1 0 063224d02abdea150210021c113a1cbc
++             // List(Sse("one", List("hamlet", "yorick"), "123"), Sse("message", List("hello world"), Unset, 54321L))
+
+@ 0 3 0 0acd4c3b96cd2bbf1a52d5444bbdd361
++         source.put("first update")    // id 0
++         source.put("second update")   // id 1
++         source.put("third update")    // id 2
+
+@ 0 4 0 0303adf1e767fac01106ed46b43d1620
++         val endpoint = Endpoint("localhost", Port[Tcp](50051))
++         val channel = Grpc.Channel(Http2.Endpoint(endpoint, "localhost"))
++         val echo = Grpc.remote[Echo](channel, "echo.Echo")
++         echo.call(Ping("ping"))   // POST /echo.Echo/call, one message each way
+
+@ 0 2 0 0a2689ddd0497fb916f058038bd58da5
++         `:path` `/<package>.<Service>/<Method>` — `Grpc.Method("grpc.health.v1.Health",
++         "Check")` for `/grpc.health.v1.Health/Check`. `Channel#unary` and
+
+@ 0 1 0 0c4809ceeab50ae11a2d49c014ebb97f
++           val endpoint = Http2.Endpoint(Endpoint("localhost", Port[Tcp](50051)), "localhost")
+
+@ 0 1 0 076b0b5c257e608402adb47ec1f55e76
++             channel.unary[Ping, Pong](Grpc.Method("echo.Echo", "Call"), Ping("ping"))
+
+@ 0 1 0 1ecd4ead5282966d09b4601d453fc781
++       name given and the method's own name, so `Grpc.remote[Echo](channel, "echo.Echo")`
+
+@ 0 4 0 06fe584b127379661158b3fc298344e6
++           val channel = Grpc.Channel(Http2.Endpoint(Endpoint("localhost", Port[Tcp](50051)), "localhost"))
++           val method = Grpc.Method("echo.Echo", "Call")
++           val pong: Pong = channel.unary[Ping, Pong](method, Ping("ping"))
++           val pongs: Chain[Pong] = channel.serverStreaming[Ping, Pong](method, Ping("ping"))
+
+@ 0 2 0 02ab83783bf5c3280c3de48c3c15433f
++         val framed: Data = Grpc.Framing.encode("hello".in[Data])   // 00 00 00 00 05, then the five bytes
++         Chain(framed).frames[Grpc.Framing].to[List].map(_.utf8)     // List("hello")
+
+@ 0 2 0 004f06de7899918014a712a8e74c8f43
++         Chain(Grpc.Framing.encode("compress me please".in[Data], compress = true))
++         . frames[Grpc.Framing].to[List].map(_.utf8)                 // List("compress me please")

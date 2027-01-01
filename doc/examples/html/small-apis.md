@@ -10,15 +10,15 @@ frame
   code
       import htmlDoms.whatwg, htmlDoms.whatwg.*, strategies.throwUnsafely
 
-      val line = t"Lord, what <em>fools</em> these mortals be".read[Html]
+      val line = "Lord, what <em>fools</em> these mortals be".read[Html]
 frame
   label A list, and nothing else
   highlight "ul"]  the tag expected at the top
   code
       import htmlDoms.whatwg, htmlDoms.whatwg.*, strategies.throwUnsafely
 
-      val line = t"Lord, what <em>fools</em> these mortals be".read[Html]
-      val cast = t"<ul><li>Puck<li>Oberon</ul>".read[Html of "ul"]
+      val line = "Lord, what <em>fools</em> these mortals be".read[Html]
+      val cast = "<ul><li>Puck<li>Oberon</ul>".read[Html of "ul"]
 ##
 ```
 

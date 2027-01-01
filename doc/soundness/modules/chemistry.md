@@ -43,8 +43,8 @@ run
 ##
 Out.println(H.number.show)
 Out.println(Fe.number.show)
-Out.println(PeriodicTable(6).let(_.show).or(t"none"))
-Out.println(PeriodicTable(119).let(_.show).or(t"none"))
+Out.println(PeriodicTable(6).let(_.show).or("none"))
+Out.println(PeriodicTable(119).let(_.show).or("none"))
 ```
 
 Looking an element up by number gives an [optional](optional-values.md) value, since a

@@ -1,0 +1,43 @@
+jiku 2 release
+
+@ 0 1 0 0dec00a8881e2e7d1166df2df1f69d3e
++         Lsp.listen("Demo", "0.1.0"):
+
+@ 0 2 0 014fa6898e34f5d81830946ae7ae0d96
++                   ( CompletionItem(label = "alpha", kind = CompletionItemKind.Keyword),
++                     CompletionItem(label = "beta",  kind = CompletionItemKind.Keyword) ) )
+
+@ 0 1 0 1c3aecafd66fd99d08fc303e2aac9a9d
++                         message  = "a diagnostic for the whole document" ) ) )
+
+@ 0 2 0 0fd4d9e473b544cc1318ef634db96c87
++           command("demo.run"):
++             raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, "nothing to run"))
+
+@ 0 1 0 108a9c3ecb92be1108c0d39de3ff0cda
++     Lsp.listen("Diagnosing", "0.1.0"):
+
+@ 0 1 0 0d86bcd4d29cb2791e0975ff8ea09e41
++                     message  = "a diagnostic for the whole document" ) ) )
+
+@ 0 1 0 0b4678dc539af9181b760ce928787572
++ Passing it as `Lsp.listen("Demo", "0.1.0", observer)` traces the exchange on standard error.
+
+@ 0 1 0 071f324f771355a91c11ebbf85e14c54
++ above does with `Lsp.Error(Lsp.Error.Reason.RequestFailed, "nothing to run")`.
+
+@ 0 1 0 05e86a3de469967111db9cf0e01faba2
++     server.initialize(root = "file:///project")
+
+@ 0 2 0 0d90189cc5f95ef40dde5c65ff396ea3
++     server.open("file:///project/src/main.rs", "rust", source)
++     server.hover("file:///project/src/main.rs", Lsp.Position(10, 4))
+
+@ 0 1 0 0dadf2e3e08a78430ffb5e72b4cac410
++         if method == "textDocument/inlineValue" then Transit.Drop else Transit.Forward
+
+@ 0 1 0 15db2afc9a5b19a317e4442619f686aa
++         val paths: Optional[Json] = safely(upstream.execute("java.project.getClasspaths"))
+
+@ 0 1 0 1e272bc0f77338da137759edf2496df9
++         if method == "language/status"

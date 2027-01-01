@@ -1,0 +1,204 @@
+jiku 2 release
+
+@ 0 1 0 19d9cd25dbdd427008960b33feb31ce2
++     val keyText: Text = "-----BEGIN OPENSSH PRIVATE KEY-----\n…"
+
+@ 0 1 0 0c93b0cece99d3950e84029f9398b35b
++     given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+
+@ 0 1 0 0ab3746926c56af501fc774792d9e421
++     val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
+
+@ 0 1 0 12cb7b4c07cf84a714feac848280a015
++       val result = ssh.exec("uname -a")
+
+@ 2 1 0 0f8b576b991fb54e169a6944db6b92ec
++           Endpoint("example.com", Port[Tcp](22)).duplex: duplex =>
+
+@ 0 1 0 0aacc9eea8da631419e969eb77e10325
++             transport.negotiated   // Ssh.Transport.Negotiated("curve25519-sha256", "ssh-ed25519", "chacha20-poly1305@openssh.com")
+
+@ 2 1 0 1db9e90484c12a6c1e3984d2f94af710
++           Endpoint("example.com", Port[Tcp](22)).duplex: duplex =>
+
+@ 5 1 0 02f3d6456ff93a8514a2e14b18c91f0a
++             transport.authenticate("hamlet", List(Ssh.Signer(key)))
+
+@ 2 1 0 13a50ecd2706f66f0cb99227acae19f4
++           Endpoint("example.com", Port[Tcp](22)).duplex: duplex =>
+
+@ 5 1 0 1fd4f18c9e839fb50a0428b8bf8246d8
++             transport.authenticate("hamlet", List(Ssh.Signer(key)))
+
+@ 0 1 0 05fbcc2dcaeb6832144e599491184d96
++             val result = session.exec("uname -a")
+
+@ 0 2 0 0920b288aea18022011d747fd577da71
++           Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key))).session: ssh ?=>
++             ssh.exec("uname -a").stdout.read[Text]
+
+@ 0 1 0 0dda17c4b634ac0617bd822238043838
++       given Ssh.Algorithms = Ssh.Algorithms(cipher = List("aes256-gcm@openssh.com"))
+
+@ 2 1 0 066fe3a6c16640e00d63a2e1f081b36f
++       Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
+
+@ 0 2 0 0f2d7ae2ad61862c128ff66847523078
++         transport.service("ssh-userauth")
++         transport.negotiated.let(_.cipher)   // "aes256-gcm@openssh.com"
+
+@ 0 1 0 10097aadf65273601d568288b1c6ca30
++         writer.text("ssh-userauth")
+
+@ 0 3 0 18415a03a7b57f051d0dc351ad55ceb8
++           ( kex = List("ecdh-sha2-nistp256"),
++             hostKey = List("ecdsa-sha2-nistp256", "rsa-sha2-256"),
++             cipher = List("aes256-gcm@openssh.com", "aes128-gcm@openssh.com") )
+
+@ 0 1 0 0f6fda48969152420bfe19b8de2ade39
++         implemented by the transport, so `Ssh.Algorithms(cipher = List("none"))` is refused
+
+@ 0 1 0 0341371a3e710e251515820ee736de03
++         val known = KnownHosts("github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl")
+
+@ 0 1 0 19daf6e41b87cd2b0475c5ef50776afc
++         given Ssh.Credentials = Ssh.Credentials.agent("/tmp/ssh-agent.sock")
+
+@ 0 3 0 0c637c47a91ad89015390530451b9559
++         given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
++         val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
++         val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
+
+@ 0 2 0 0c7eb057f8ea3343007244518224c1a5
++           ssh.exec("echo one").stdout.read[Text]   // "one\n"
++           ssh.exec("echo two").stdout.read[Text]   // "two\n"
+
+@ 0 3 0 068dfcf79cc3e9530fd6896f6f36615f
++         val config = SshConfig("Host work\n  HostName git.example.com\n  User hamlet\n  Port 2222")
++         Ssh.Endpoint(host"work", Ssh.defaultPort, "me", Nil).resolved(config)
++         // Ssh.Endpoint(host"git.example.com", Port[Tcp](2222), "hamlet", Nil)
+
+@ 0 2 0 15d8400a7f7dde200c58b4c4a5c8ce9c
++         val error = Ssh.Error(Ssh.Error.Reason.NoCommonAlgorithm("cipher"))
++         error.reason   // Ssh.Error.Reason.NoCommonAlgorithm("cipher")
+
+@ 5 1 0 0b6e49032e57d5100ea6ea6985b4592d
++       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
+
+@ 2 1 0 1b98970a8d8d7b5418115f24d24ee8e7
++       Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
+
+@ 0 3 0 04363f32f2150c6014a89bb8e1dac7e1
++         transport.serverVersion   // "SSH-2.0-babeld-…"
++         transport.service("ssh-userauth")
++         transport.negotiated      // Ssh.Transport.Negotiated("curve25519-sha256", "ssh-ed25519", "chacha20-poly1305@openssh.com")
+
+@ 0 1 0 0f12f2830648859b0381f7a8a0739cd9
++         Ssh.Transport.Negotiated("curve25519-sha256", "ssh-ed25519", "chacha20-poly1305@openssh.com")
+
+@ 0 3 0 1132df11271172fd0dc6d12d3a997b2f
++       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
++       val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
++       val agent = Ssh.Agent("/tmp/ssh-agent.sock")
+
+@ 2 1 0 0b1c2b7db3c4e3690594e872f05dd681
++       Endpoint("github.com", Port[Tcp](22)).duplex: duplex =>
+
+@ 0 1 0 14ae2da87c2efc480978ad49ffd20f83
++         transport.authenticate("git", Ssh.Signer(key) :: agent.identities())
+
+@ 14 3 0 00e9dff41e15cd491361b122436a7798
++       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
++       val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
++       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
+
+@ 0 2 0 14f25c57513c0e8902f123e2cf353739
++         val upper = ssh.exec("tr a-z A-Z", "whisper".bytestream)
++         upper.stdout.read[Text]   // "WHISPER"
+
+@ 0 1 0 0492974d8b72177c01c20d11a749f89b
++         val failed = ssh.exec("exit 3")
+
+@ 0 1 0 0652ba882ff62b76187167e4ba89e6f0
++           channel.exec("seq 1 200000")
+
+@ 0 1 0 01be24df4ada764a076026a33eb38f93
++       name, saying nothing either way), starts the command (`RequestRefused("exec")` if the
+
+@ 0 4 0 1718e026626c2cfe032839a4bdf68025
++       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
++       val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
++       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
++       val branch = "feature/one two"
+
+@ 0 1 0 08b6688ee6b3edfa0c9c5ce1654aaee9
++         ssh.exec(t"echo $$GREETING", Data(), List(("GREETING", "hello"))).stdout.read[Text]
+
+@ 14 3 0 0ec18bdb59218e660293e81ce96a788c
++       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
++       val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
++       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
+
+@ 0 3 0 12d1ab1204801780157714745f5bf171
++           channel.env("LANG", "C")
++           channel.exec("sort")
++           channel.write("pear\napple\n".bytestream)
+
+@ 14 3 0 0c761c95eb9616a1026ca31c1f5c9984
++       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(""))
++       val key = "-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
++       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, "hamlet", List(Ssh.Signer(key)))
+
+@ 0 1 0 0c92d7b01e634e971a00ae6c167d6a1b
++           channel.request("nonsense", true)(_ => ())   // false
+
+@ 0 1 0 11be3b6f6324d6920f4d7bc101efa0e3
++       with `RequestRefused("exec")` if the server declines, which an `sshd` with
+
+@ 0 1 0 0bc03ff50930604c02b4eb890cfce50d
++       val keyText: Text = "-----BEGIN OPENSSH PRIVATE KEY-----\n…"
+
+@ 0 1 0 0ba8bd8d98e1db800c9ee9712452044d
++       signer.algorithm                 // "ssh-ed25519"
+
+@ 0 2 0 1b4ad4a4441a63bb1ee9c737bbd4c9dd
++       val signers: List[Ssh.Signer] = Ssh.Agent("/tmp/ssh-agent.sock").identities()
++       signers.map(_.algorithm)   // List("ssh-ed25519", "ecdsa-sha2-nistp256")
+
+@ 0 1 0 09d2336a757a0f9b1e20c4565c5d3378
++       summon[Text is Ssh.Invocable].line("printf %s hello")
+
+@ 0 2 0 135a9747bb41b3b104a66b297405574e
++       val github = "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl".deserialize[Base64]
++       val other = "AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
+
+@ 0 1 0 162a4de29eb120241463b907e6545839
++       `KnownHosts.glob("*.example.com", "Git.Example.COM")` is `true`. The same matcher
+
+@ 0 1 0 06351ef421f72ea6001b4be16dcf8793
++       val key = "AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
+
+@ 0 1 0 01395b8b0158425311975a8cbf5312a9
++       // "[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"
+
+@ 0 6 0 07206cbe9255e09105d2c77bf9900002
++       config.resolve("work")
++       // SshConfig.Resolution("git.example.com", "hamlet", Port[Tcp](2222), List("~/.ssh/id_work", "~/.ssh/id_ed25519"))
++       config.resolve("dev.example.com").user   // "horatio"
++       config.resolve("git.example.com").user   // "ophelia": the negation excludes it from the second block
++       config.resolve("other").hostName         // "other.lan"
++       SshConfig("").resolve("example.com")    // SshConfig.Resolution("example.com", Unset, Ssh.defaultPort, Nil)
+
+@ 0 1 0 139823dc23a5c0a71794d338d5d4099e
++       `config.values("work", "IdentityFile")`: the keyword is matched case-insensitively,
+
+@ 0 2 0 1db26131106b95a4053f30639111ef97
++       writer.text("ssh-userauth")
++       writer.names(List("curve25519-sha256", "ecdh-sha2-nistp256"))
+
+@ 0 2 0 0e55ad7f3f4d0f95137d377d4898259e
++       reader.text()      // "ssh-userauth"
++       reader.names()     // List("curve25519-sha256", "ecdh-sha2-nistp256")
+
+@ 0 1 0 19fe402fc8f85b9507bfe95b2e973d86
++         writer.data.serialize[Hex]   // "0000000809A378F9B2E332A7" + "000000020080" + "00000002EDCC"

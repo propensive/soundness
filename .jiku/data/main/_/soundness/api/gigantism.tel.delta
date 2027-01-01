@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 0c7d105a5a7366620d6c82bb4d9c0385
++           case _                                            => "something else"
+
+@ 0 1 0 1f26e065cd59ab830550232eb594d52a
++       `Type.Lambda("element")(_ => …)` makes `[element] =>> …`.
+
+@ 0 1 0 15137b377ee98aed0c418ee9066934ad
++         val description: Text = Type[role].symbol.lay("nothing"):
+
+@ 0 1 0 1ec6bb56366023321d5bf20ef4bb64ff
++         `Symbol.Class.named("scala.Option")` finds one by its name in full, and a type's is
+
+@ 0 1 0 15e3c6466a2e372d159d59fca851d83d
++         val once = Definition.Val("once", Type[Int], verse)
+
+@ 0 2 0 0d8de5e8b90300d71f8c33e04578dd8f
++       given triangle: Shape = Shape("triangle")
++       given square: Shape = Shape("square")
+
+@ 0 1 0 145fad91442647bb15e9e560a201c5e3
++       given local: Shape = Shape("triangle")

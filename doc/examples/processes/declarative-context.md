@@ -22,7 +22,7 @@ frame
       import environments.emptyEnvironment, workingDirectories.javaBaseWorkingDirectory
       import logging.silentLogging, strategies.throwUnsafely
 
-      def home(): Text = variables(home = t"/illyria"):
+      def home(): Text = variables(home = "/illyria"):
         sh"printenv HOME".exec[Text]().trim
 ##
 ```

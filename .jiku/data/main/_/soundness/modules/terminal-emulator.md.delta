@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0f432ccd18fe2c2c1a0e8ba523628a24
++ val after = pty.consume("hello")

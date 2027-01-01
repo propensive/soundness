@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 1 0 151219c2b7ba68e20d5aee4532b1bc7f
++       val wit = """package illyria:court;
+
+@ 0 1 0 0857be92944db5ef1006ea304bc5d8eb
++       val world = Wit.Dialect.worlds(wit)("herald")
+
+@ 2 1 0 14ca224e6543632418088f592ca6368b
++       val wit = """package illyria:court;
+
+@ 0 1 0 1f027d5bd310718101a2ba4239de2379
++       val image = Wit.Dialect.worlds(wit)("herald").let: world =>

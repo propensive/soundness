@@ -1,0 +1,15 @@
+jiku 2 language
+
+!     val cities = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
+!     cities.chart(Scatter()).in[Svg].in[Xml].show.contains(t">Paris<")   // true
+@ 0 2 0 0fae692c643fbaab029a6fd0273b221d
++       val cities = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
++       cities.chart(Scatter()).in[Svg].in[Xml].show.contains(t">Paris<")   // true
+
+!       val parse = Step(t"parse", 2.0, 1.0)
+!       val typecheck = Step(t"typecheck", 3.0, 0.5)
+!       val emit = Step(t"emit", 1.0, 0.0)
+@ 0 3 0 0b02e49283d63cc71d7856eeec8f597f
++       val parse = Step(t"parse", 2.0, 1.0)
++       val typecheck = Step(t"typecheck", 3.0, 0.5)
++       val emit = Step(t"emit", 1.0, 0.0)

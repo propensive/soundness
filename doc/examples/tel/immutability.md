@@ -11,23 +11,23 @@ frame
   code
       import strategies.throwUnsafely
 
-      val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
+      val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
 frame
   label One field replaced
   highlight modify  a new document
   code
       import strategies.throwUnsafely
 
-      val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
-      val edited = account.modify(t"name", Tel.scalar(t"Horatio"))
+      val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
+      val edited = account.modify("name", Tel.scalar("Horatio"))
 frame
   label Every keyword changed
   highlight transform  applied to every compound
   code
       import strategies.throwUnsafely
 
-      val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
-      val edited = account.modify(t"name", Tel.scalar(t"Horatio"))
+      val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
+      val edited = account.modify("name", Tel.scalar("Horatio"))
       val shouted = edited.transform: compound =>
         compound.copy(keyword = compound.keyword.upper)
 ##

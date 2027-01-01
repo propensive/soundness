@@ -65,7 +65,7 @@ way. `in[Xml]` renders a `Math`:
 ```scala fuel
 run
 ##
-Out.println(Math(Msup(Mi(t"x"), Mn(t"2"))).in[Xml].show)
+Out.println(Math(Msup(Mi("x"), Mn("2"))).in[Xml].show)
 ```
 
 MathML text reads back with `read[Math]`, and a document round-trips unchanged. An attribute
@@ -74,7 +74,7 @@ which the model does not interpret is preserved, not dropped:
 ```scala fuel
 run
 ##
-val square = Math(Msup(Mi(t"x"), Mn(t"2")))
+val square = Math(Msup(Mi("x"), Mn("2")))
 
 Out.println((square.in[Xml].show.read[Math] == square).inspect)
 ```
@@ -86,7 +86,7 @@ instead:
 run
 errors show
 ##
-t"<p>not mathematics</p>".read[Math]
+"<p>not mathematics</p>".read[Math]
 ```
 
 `html` embeds an expression as a foreign element in an HTML tree, and `Mathml.Reader.read`
@@ -105,7 +105,7 @@ or a grouped unit". This is the quadratic formula:
 ```scala fuel
 run
 ##
-val quadratic = Ergo.parse(t"(x = (-b ± √(b↗2 - 4 a c))/(2 a))")
+val quadratic = Ergo.parse("(x = (-b ± √(b↗2 - 4 a c))/(2 a))")
 
 Out.println(quadratic.in[Xml].show)
 ```
@@ -177,7 +177,7 @@ limits below and above:
 ```scala fuel
 run
 ##
-Out.println(Ergo.parse(t"(∑↓(i = 1)↑n i↗2)").in[Xml].show)
+Out.println(Ergo.parse("(∑↓(i = 1)↑n i↗2)").in[Xml].show)
 ```
 
 An operator glyph with a missing operand degrades to a literal operator, so `(↗)` writes a
@@ -201,8 +201,8 @@ Grouping decides what a directive applies to. `(x↗2)●(red)` colors the whole
 ```scala fuel
 run
 ##
-Out.println(Ergo.parse(t"((x↗2)●(red))").in[Xml].show)
-Out.println(Ergo.parse(t"(x↗2●(red))").in[Xml].show)
+Out.println(Ergo.parse("((x↗2)●(red))").in[Xml].show)
+Out.println(Ergo.parse("(x↗2●(red))").in[Xml].show)
 ```
 
 ```tabular
@@ -258,7 +258,7 @@ serialized approximately, so the round trip is a guarantee and not a hope:
 run
 errors show
 ##
-Ergo.serialize(Math(Mtext(t"hello")))
+Ergo.serialize(Math(Mtext("hello")))
 ```
 
 ### Related

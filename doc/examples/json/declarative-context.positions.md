@@ -11,8 +11,8 @@ frame
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
 
-      val cast = t"{\n  \"fool\": \"Feste\",\n  \"duke\": \"Orsino\"\n}".read[Json]
-      val line = cast.locate(JsonPointer()(t"duke")).let(_.line)
+      val cast = "{\n  \"fool\": \"Feste\",\n  \"duke\": \"Orsino\"\n}".read[Json]
+      val line = cast.locate(JsonPointer()("duke")).let(_.line)
 frame
   label Parsing which tracks positions
   highlight parsing.trackPositions  read records each value's extent
@@ -20,8 +20,8 @@ frame
       import strategies.throwUnsafely, codepages.utf8Codepage
       import parsing.trackPositions
 
-      val cast = t"{\n  \"fool\": \"Feste\",\n  \"duke\": \"Orsino\"\n}".read[Json]
-      val line = cast.locate(JsonPointer()(t"duke")).let(_.line)
+      val cast = "{\n  \"fool\": \"Feste\",\n  \"duke\": \"Orsino\"\n}".read[Json]
+      val line = cast.locate(JsonPointer()("duke")).let(_.line)
 ##
 ```
 

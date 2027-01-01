@@ -33,7 +33,7 @@ detail
     import sortingAlgorithms.timsort
 
     val numbers: List[Int] = List(3, 1, 2)
-    val ages = Map(t"Romeo" -> 16, t"Juliet" -> 13)
+    val ages = Map("Romeo" -> 16, "Juliet" -> 13)
 
     numbers.map(_*2)                      // List(6, 2, 4)
     numbers.filter(_ > 1)                 // List(3, 2)
@@ -41,9 +41,9 @@ detail
     numbers.fold(0)(_ + _)                // 6
     numbers.sort                          // List(1, 2, 3)
     numbers.group(_%2)                    // Map(1 -> List(3, 1), 0 -> List(2))
-    ages.map(_ + 1)                       // Map(t"Romeo" -> 17, t"Juliet" -> 14): values mapped, keys kept
-    ages.remap { (name, age) => name }    // List(t"Romeo", t"Juliet")
-    t"hello".filter(_ != 'l')             // t"heo"
+    ages.map(_ + 1)                       // Map("Romeo" -> 17, "Juliet" -> 14): values mapped, keys kept
+    ages.remap { (name, age) => name }    // List("Romeo", "Juliet")
+    "hello".filter(_ != 'l')             // "heo"
     ```
 
     A few rules of the vocabulary are worth knowing before the first surprise:
@@ -128,8 +128,8 @@ entry .Traversable   a type whose elements can be visited in order, as `Self is 
       object Bag:
         given traversable: Bag is Traversable by Text = bag => Iterator.from(List.iterator(bag.items))
 
-      Bag(List(t"a", t"b")).count(_ == t"a")   // 1
-      Bag(List(t"a", t"b")).to[Set]            // Set(t"a", t"b")
+      Bag(List("a", "b")).count(_ == "a")   // 1
+      Bag(List("a", "b")).to[Set]            // Set("a", "b")
       ```
 
       Instances exist for the opaque `List`, `Chain`, `Sequence`, `Set`, `Map` (as pairs) and
@@ -156,6 +156,7 @@ entry .Traversable   a type whose elements can be visited in order, as `Self is 
       The iterator is exclusive (`Iterator[Operand]^`) and consumed by the operation that asked
       for it; it is internal currency, which rudiments' `xs.iterator` exposes when a caller
       wants to pull by hand.
+  entry .string   a `String`, as its characters
   entry .list   the opaque `List`, element by element; matches `List[e] & Populated` too
   entry .chain   the lazy `Chain`, pulling elements on demand as the iterator advances
   entry .sequence   the indexed `Sequence`, element by element
@@ -210,10 +211,10 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
       ```scala
       import soundness.*
 
-      Map(1 -> t"a").remap { (key, value) => (key + 1, value) }   // Map(2 -> t"a")
-      Map(1 -> t"a").remap { (key, value) => key }                // List(1)
+      Map(1 -> "a").remap { (key, value) => (key + 1, value) }   // Map(2 -> "a")
+      Map(1 -> "a").remap { (key, value) => key }                // List(1)
       Set(1, 2, 3, 4).sweep { case n if n%2 == 0 => n*10 }       // Set(20, 40)
-      t"hello".filter(_ != 'l')                                   // t"heo"
+      "hello".filter(_ != 'l')                                   // "heo"
       ```
 
       `.Stable` marks the instances whose shape preserves order. Operations whose meaning
@@ -252,6 +253,7 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
       returning a set in no particular order. The name is about a *shape* keeping order, not
       about a sorting algorithm being stable; see `SortAlgorithm` for the latter.
   entry .list   a `List` rebuilds as a `List` of the new element type (stable)
+  entry .string   a `String` rebuilt from characters is a `String` (stable)
       Subtype-parametric in the source (`list <: List[element]`), so a `List[e] & Populated`
       receiver reshapes too; the result is a plain `List[element2]`, since a transformation may
       empty it.
@@ -302,8 +304,8 @@ entry .Mappable   the shape-preserving `map`: a container, what its lambda sees,
 
       List(1, 2, 3).map(_*2)                   // List(2, 4, 6)
       Set(1, 2, 3).map(_*2)                    // Set(2, 4, 6)
-      Map(t"a" -> 1, t"b" -> 2).map(_*10)      // Map(t"a" -> 10, t"b" -> 20)
-      Map(t"a" -> 1).remap { (k, v) => (k, v + 1) }   // Map(t"a" -> 2): the pairwise form
+      Map("a" -> 1, "b" -> 2).map(_*10)      // Map("a" -> 10, "b" -> 20)
+      Map("a" -> 1).remap { (k, v) => (k, v + 1) }   // Map("a" -> 2): the pairwise form
       ```
 
       The instances are subtype-parametric (`container <: List[element]`), which is what
@@ -348,10 +350,10 @@ entry .Convertible   conversion to a requested shape, `Self is Convertible in Fo
       ```scala
       import soundness.*
 
-      val pairs = List(t"a" -> 1, t"b" -> 2)
-      pairs.to[Map]                  // Map(t"a" -> 1, t"b" -> 2)
+      val pairs = List("a" -> 1, "b" -> 2)
+      pairs.to[Map]                  // Map("a" -> 1, "b" -> 2)
       Set(3, 1, 2).to[List]          // a List, in the set's iteration order
-      t"abc".to[List]                // List('a', 'b', 'c')
+      "abc".to[List]                // List('a', 'b', 'c')
       List(1, 2, 3).to[Array]        // Array(1, 2, 3): frozen, Array[Int]^{}
       List(1, 2).to[java.util.List]  // a fresh java.util.ArrayList
       ```
@@ -372,6 +374,7 @@ entry .Convertible   conversion to a requested shape, `Self is Convertible in Fo
   entry #Form   the requested shape: a type constructor (`List`, `Map`) or a proper type (`Text`)
   entry #convert   builds the `Result` from the value
   entry .list   any `Traversable` to a `List` of its elements
+  entry .string   a `Traversable` of characters to the `String` they spell
   entry .set   any `Traversable` to a `Set` of its elements
   entry .sequence   any `Traversable` to a `Sequence`
   entry .indexedSeq   any `Traversable` to a stdlib `IndexedSeq`
@@ -390,7 +393,7 @@ entry .to   converts a collection to a requested shape: `xs.to[List]`, `text.to[
     `xs.to[Form]` goes through a `Convertible` instance from the receiver to the form, which may
     be a proper type or an unapplied constructor; any `Traversable` has instances for the
     collections, and a `Text` converts to a collection of `Char`. A second overload converts a
-    tuple to a case class: `(t"Hamlet", 30).to[Person]`, through `Mirror.ProductOf`. Transparent,
+    tuple to a case class: `("Hamlet", 30).to[Person]`, through `Mirror.ProductOf`. Transparent,
     so the result is fully applied at the call site; where no expected type pins it, the bare
     constructor may be left unapplied, and the parenthesized factory form `xs.to(List)` is the
     fallback there.
@@ -398,8 +401,8 @@ entry .to   converts a collection to a requested shape: `xs.to[List]`, `text.to[
     ```scala
     import soundness.*
 
-    t"hello".to[Set]                 // Set('h', 'e', 'l', 'o')
-    List(1 -> t"a").to[Map]          // Map(1 -> t"a")
+    "hello".to[Set]                 // Set('h', 'e', 'l', 'o')
+    List(1 -> "a").to[Map]          // Map(1 -> "a")
     ```
 
 entry .Inclusive   a type whose values can be tested for membership of a value, as `Self is Inclusive by Operand`
@@ -416,8 +419,8 @@ entry .Inclusive   a type whose values can be tested for membership of a value, 
       import soundness.*
 
       List(1, 2, 3).has(2)       // true
-      Set(t"a", t"b").has(t"c")  // false
-      t"hello".has('e')          // true
+      Set("a", "b").has("c")  // false
+      "hello".has('e')          // true
       ```
   refer murmuration.has
   entry #has   whether `value` occurs among the elements
@@ -430,6 +433,7 @@ entry .Inclusive   a type whose values can be tested for membership of a value, 
         A parent of `Inclusive`'s companion, so an unrefined `X is Inclusive` query on an
         opaque collection is not reported ambiguous against the per-alias instances.
     entry #iterable   any `scala.Iterable` is `Inclusive by` its exact element, through `exists`
+  entry .string   a `String` is `Inclusive by Char`
   entry .frozenArray   a frozen `Array[element]^{}` is `Inclusive by element`, by a linear scan
   entry .sequence   a `Sequence` is `Inclusive by` its element
   entry .set   a `Set` is `Inclusive by` its element, by hashing
@@ -482,8 +486,8 @@ entry .Keyed   the keyed-container surface: `keys` and `values`, typed by the co
       ```scala
       import soundness.*
 
-      val ages = Map(t"Romeo" -> 16, t"Juliet" -> 13)
-      ages.keys     // Set(t"Romeo", t"Juliet")
+      val ages = Map("Romeo" -> 16, "Juliet" -> 13)
+      ages.keys     // Set("Romeo", "Juliet")
       ages.values   // List(16, 13)
       ```
   refer murmuration.keys
@@ -512,7 +516,7 @@ entry .Reversible   order reversal, `Self is Reversible to Result`, unified over
       import soundness.*
 
       List(3, 1, 2).reverse   // List(2, 1, 3)
-      t"stressed".reverse     // t"desserts"
+      "stressed".reverse     // "desserts"
       ```
 
       The instances are subtype-parametric, so a `List[e] & Populated` reverses too, and the
@@ -520,6 +524,7 @@ entry .Reversible   order reversal, `Self is Reversible to Result`, unified over
       forwarder can reproduce it.
   refer murmuration.reverse
   entry #reverse   the value with its elements in the opposite order
+  entry .string   a `String` reverses to a `String`, keeping surrogate pairs intact
   entry .list   a `List` reverses to a `List`
   entry .sequence   a `Sequence` reverses to a `Sequence`
 
@@ -592,7 +597,7 @@ entry .sortingAlgorithms   the six sorting algorithms, each a given to import by
         code
             locally:
               import sortingAlgorithms.powersort
-              List((1, t"a"), (0, t"b"), (1, t"c")).order(_(0))   // List((0, t"b"), (1, t"a"), (1, t"c")): ties keep their order
+              List((1, "a"), (0, "b"), (1, "c")).order(_(0))   // List((0, "b"), (1, "a"), (1, "c")): ties keep their order
       frame
         label Two imports are an ambiguity
         code
@@ -622,7 +627,7 @@ entry .sortingAlgorithms   the six sorting algorithms, each a given to import by
 entry .has   `collection.has(value)`: whether a value is among the elements
     An extension over any `Inclusive` receiver. The queried type is the exact element type,
     so a `Map` cannot be asked `has(key)` — a key is not an element; that is `defines`
-    (rudiments). `List(1, 2, 3).has(2)`, `Set(t"a").has(t"b")`, `t"hello".has('e')`.
+    (rudiments). `List(1, 2, 3).has(2)`, `Set("a").has("b")`, `"hello".has('e')`.
 
 entry .map   `xs.map(lambda)`: the shape-preserving map, which on a `Map` maps the values
     Driven by `Mappable`, summoned at the extension so the lambda's parameter is the concrete
@@ -635,7 +640,7 @@ entry .map   `xs.map(lambda)`: the shape-preserving map, which on a `Map` maps t
     import soundness.*
 
     List(1, 2, 3).map(_*2)                 // List(2, 4, 6)
-    Map(t"a" -> 1, t"b" -> 2).map(_*10)    // Map(t"a" -> 10, t"b" -> 20)
+    Map("a" -> 1, "b" -> 2).map(_*10)    // Map("a" -> 10, "b" -> 20)
     ```
 
 entry .remap   `xs.remap(lambda)`: the pairwise map, rebuilt through `Reshapable`
@@ -647,8 +652,8 @@ entry .remap   `xs.remap(lambda)`: the pairwise map, rebuilt through `Reshapable
     ```scala
     import soundness.*
 
-    Map(t"a" -> 1).remap { (key, value) => (key, value + 1) }   // Map(t"a" -> 2)
-    Map(t"a" -> 1).remap { (key, value) => key }                // List(t"a")
+    Map("a" -> 1).remap { (key, value) => (key, value + 1) }   // Map("a" -> 2)
+    Map("a" -> 1).remap { (key, value) => key }                // List("a")
     ```
 
 entry .subsumes   `xs.subsumes(ys)`: whether `ys` occurs as a contiguous run within `xs`
@@ -659,13 +664,13 @@ entry .subsumes   `xs.subsumes(ys)`: whether `ys` occurs as a contiguous run wit
     be asked about `List.empty` without first being bound to a plain `List`.
 
 entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
-    `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
+    `"hello".starts("he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
     instances here, each taking a prefix of its own shape; every textual type has one in
     gossamer, which takes a `Text` and compares the plain text, and whose `chomp` removes the
     prefix if present.
 
 entry .ends   `value.ends(suffix)`: whether a value ends with a suffix, for any `Affixable`
-    `t"hello".ends(t"lo")` is `true`. On a textual value it is compared on the plain text, and
+    `"hello".ends("lo")` is `true`. On a textual value it is compared on the plain text, and
     `chomp(suffix, Rtl)` removes the suffix if present.
 
 entry .bind   `xs.bind(lambda)`: the monadic bind, flattening a collection-valued lambda
@@ -729,7 +734,7 @@ entry .excerpt   `xs.excerpt(from, until)`: the run of elements by position, end
 
 entry .zip   `xs.zip(ys)`: the elements paired positionally, stopping at the shorter side
     `ys` may be any `Traversable`; the pairs are rebuilt in `xs`'s shape, which must be
-    `Reshapable.Stable`. `List(1, 2, 3).zip(List(t"a"))` is `List((1, t"a"))`. Pairing with
+    `Reshapable.Stable`. `List(1, 2, 3).zip(List("a"))` is `List((1, "a"))`. Pairing with
     positions is rudiments' `indexed`.
 
 entry .group   `xs.group(lambda)`: the elements keyed by a function, into a `Map` of groups in the source's shape

@@ -1,0 +1,80 @@
+jiku 2 release
+
+@ 0 1 0 08276fd2a86277760ab4e293cb8aacaf
++             safely("42".as[Int])
+
+@ 0 1 0 18b42bd6d5c7ad900151e8cb76790d6b
++             safely("0x2a".as[Int])
+
+@ 0 1 0 019cca88fb1057ab06c87cbfaf2c7060
++         List("1", "22", "333").each: digits =>
+
+@ 0 1 0 0fd1b8e0e27c94fd13988a6697ee292e
++           safely("0x2a".as[Int])
+
+@ 0 1 0 1109e2c89bad9009186e40f8aa1590eb
++               safely("42".as[Int])
+
+@ 0 2 0 1816663ec43c6944175b1bd1d78e6b2b
++       end, and `suite` if that leaves nothing: `Suite.derive("Honeycomb Tests")` is
++       `honeycomb-tests`, and `Suite.derive("  y\"…\" interpolator (v2) ")` is
+
+@ 0 1 0 1ca744e6b3cde6050bd25e43aa9d5004
++       Suite.run("", Probe)
+
+@ 0 1 0 1e046f71bcfda4f81a90d87f37ba26d0
++       val status: Int = Probe.invoke("", event => events.append(event))
+
+@ 0 1 0 0400a891b63f5c23038995aecca0fb46
++             val probe: Test[Person] = test(m"the oldest person")(Person("Lear", 82))
+
+@ 0 1 0 0266961267021b3607e4916866b789e9
++             test(m"the oldest person")(Person("Lear", 82)).assert(_.age > 40)
+
+@ 0 2 0 027a70b05cd54f851dacd185016a0974
++             val oldest: Person = test(m"the oldest person")(Person("Lear", 82)).check(_.age > 40)
++             test(m"the oldest person is named")(oldest.name).assert(_ == "Lear")
+
+@ 0 2 0 02da2cdf9b1144dd1903fa170d752930
++             test(m"the oldest person")(Person("Lear", 82)).assert(_ == Person("Lear", 80))
++             // reported as Juxtaposition.Collation("Person", List("name" -> Same("Lear"), "age" -> Different("80", "82", "+2")), …)
+
+@ 0 1 0 14c6a61b109d3fc90a0fde7def253b07
++         test(m"double every value").over(Axis("n")(1, 2, 3, 4)): n =>
+
+@ 0 1 0 051e13b32723cd8612ac72b1a91cc67d
++         test(m"biaxial spread with a gap").over(Axis("x")(1, 2, 3), Axis("y")(10, 20)):
+
+@ 0 2 0 08440fabfe3bf403170e22a593f2ca0f
++         val parsed: Optional[Int] = safely("42".as[Int])
++         summon[Harness].capture("parsed", parsed)
+
+@ 0 1 0 0bed739c563a4c570dcd3091ce85f594
++       given runner: Runner[Report] = Runner(Selection.parse(List("--list")))
+
+@ 0 1 0 174b633390d030bc03e27d1e6b302a46
++         test(m"spread", n"axial").over(Axis("n")(1, 2, 3)) { n => n }.assert(_ > 0)
+
+@ 0 1 0 08456b909e8598e009b6624211f86459
++       val listing: Runner[Unit] = Runner(Selection.parse(List("--list")))
+
+@ 0 2 0 1b0d650fb228cc93036d0939cd1289e6
++       forms a numeric axis. An axis is built from a label and values, `Axis("n")(1, 2, 3)`,
++       from a label and a range, `Axis("n")(1 to 64)`, or from an enum's companion object,
+
+@ 0 1 0 1275e2a880afddf1023ad07fb222e8fe
++       val sizes: Axis[Int] = Axis("n")(1, 2, 4, 8)
+
+@ 0 1 0 105b14ab4070cbe01eb72b34cb4e7912
++       `Axis.emergent[Int]("N")`: the spec is marked emergent, and `Entry#cell` extends the
+
+@ 0 1 0 109bacbff0cf4e211c2cb360bc0415c0
++       val selection: Selection = Selection.parse(List("**", "not:tag:slow", "N=4.."))
+
+@ 0 3 0 06be868c1ad71c9518639fcd9767e013
++       Probe.invoke("", {
++         case TestEvent.TestCompleted(test, _, _, outcome, _, _) if outcome.outcome == "fail" =>
++           failures.append(test.path.join("/"))
+
+@ 0 1 0 1d2e53abe3fbabc20952ee17bc4fc439
++       val status: Int = Streamer.stream("parser.Tests", "--list", output)

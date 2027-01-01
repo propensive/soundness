@@ -11,21 +11,21 @@ frame
   code
       import lineSeparation.adaptiveLinefeedLineSeparation, strategies.throwUnsafely
 
-      val ages = t"13\n16\n80".source[Text]
+      val ages = "13\n16\n80".source[Text]
 frame
   label Split into lines
   highlight delineate.records  one record for each line
   code
       import lineSeparation.adaptiveLinefeedLineSeparation, strategies.throwUnsafely
 
-      val ages = t"13\n16\n80".source[Text].delineate.records
+      val ages = "13\n16\n80".source[Text].delineate.records
 frame
   label Each line, decoded
   highlight as[Int]  the decoder of any text
   code
       import lineSeparation.adaptiveLinefeedLineSeparation, strategies.throwUnsafely
 
-      val ages = t"13\n16\n80".source[Text].delineate.records.map(_.as[Int]).to[List]
+      val ages = "13\n16\n80".source[Text].delineate.records.map(_.as[Int]).to[List]
 ##
 ```
 

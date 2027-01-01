@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 5 2 0 0aa651ed20a0c43713b50dd29b47b752
++         ( "Macbeth",
++           List(Scene("Act I", List(Scene("A heath"))), Scene("Act II")) )
+
+@ 0 1 0 1d5297d095fa35d40627e6d2255d9eeb
++         TreeDiagram.TextualStyle[Text]("   ", " `-", " |-", " | ")
+
+@ 5 2 0 1ab57cf3a999bb0f001f5d9e9cc9ccee
++         ( "Macbeth",
++           List(Scene("Act I", List(Scene("A heath"))), Scene("Act II")) )

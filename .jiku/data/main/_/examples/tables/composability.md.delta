@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 7 1 0 1fac0a51eb1022d51b1a04c6c03c1b5a
++       val roles = List(Role("Feste", "Twelfth Night"), Role("Puck", "A Midsummer Night's Dream"))
+
+@ 0 1 0 075e2dd9bd4c4f0115b0edee7e7856c0
++       val table = Scaffold[Role](Column("Role")(_.name), Column("Play")(_.play))
+
+@ 7 1 0 1ef08ad3cc094abb074e0ec3a9a8b555
++       val roles = List(Role("Feste", "Twelfth Night"), Role("Puck", "A Midsummer Night's Dream"))

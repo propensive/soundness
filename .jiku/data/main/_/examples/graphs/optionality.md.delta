@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 2 1 0 047158f1a81f7d6a0bf48acab8504697
++       val feud = Digraph("Tybalt" -> "Mercutio", "Romeo" -> "Tybalt", "Mercutio" -> "Romeo")
+
+@ 0 1 0 0e2918a8b567ccc8010c2105a7cd1020
++   highlight or("no..cycle")  and the absence of one
+
+@ 2 1 0 0c40be4bcfc0dc5203d17c95d0bea770
++       val feud = Digraph("Tybalt" -> "Mercutio", "Romeo" -> "Tybalt", "Mercutio" -> "Romeo")
+
+@ 0 1 0 19f9e414930e7548135a7329b1fbb839
++       val verdict: Text = circle.let(_.join(" → ")).or("no cycle")
+
+@ 0 1 0 19422b62a97e9b5207adcf488cca7836
++ Out.println(Digraph("Romeo" -> "Juliet").cycle.inspect)

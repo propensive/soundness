@@ -1,0 +1,111 @@
+jiku 2 release
+
+@ 0 2 0 1409483b5340fbcf0385eb92570e408a
++     val encoded: Cbor = Person("Hal", 36).in[Cbor]
++     encoded.as[Person]                                     // Person("Hal", 36)
+
+@ 0 3 0 0b9019439e6ba2531515b70e32611dc2
++     val bytes: Data = Person("Hal", 36).in[Data over Cbor]
++     bytes.read[Person in Cbor]                             // Person("Hal", 36)
++     Cbor.unseal(encoded).show                              // "{\"name\": \"Hal\", \"age\": 36}"
+
+@ 0 4 0 0c4118a0977fc1951278951c6752fd7f
++       val person: Cbor = Person("Hal", 36).in[Cbor]
++       person.name.as[Text]                  // "Hal"
++       (person.age = 40).as[Person]          // Person("Hal", 40)
++       Cbor.make(name = "Kate".in[Cbor], age = 30.in[Cbor]).as[Person]
+
+@ 0 1 0 1beaaa81d05787e11fbf82e9ea0b6308
++       `cbor("name")` is the value under the key `name`, as a `Cbor`, or a `Cbor` whose root
+
+@ 0 3 0 1b4583ac5f5d3d681c7a62ff21efa856
++       val person: Cbor = Person("Hal", 36).in[Cbor]
++       (person.age = 40).as[Person]       // Person("Hal", 40)
++       (person.age = Unset).as[Named]     // Named("Hal", Unset)
+
+@ 0 1 0 15c1ee27abe8e6f71ae85b416509a8ac
++       `Cbor.make(name = "Kate".in[Cbor], age = 30.in[Cbor])` is a map with those entries in
+
+@ 0 1 0 1ac0f620c1a3a79606ac085ac7c1e7e9
++       val cbor: Cbor = Wrapper(List(1, 2, 300, 70000), "hello, world").in[Cbor]
+
+@ 0 1 0 0cc0268bec0d2286033648f59ebd7df5
+
+@ 0 1 0 12a9c23879c2d2981ac02ac67dd97066
+
+@ 0 1 0 196890115680b282056d7d7bbb797723
++       "Kent")` rebuilds the path from the root. It needs a `(? >: Cbor) is Dynamical`
+
+@ 0 3 0 06dfc4bdf3a02a8b042b748ad904bd7f
++       val play: Cbor = Play(Person("Lear", 80), 1606).in[Cbor]
++       play.lens(_.year = 1608).as[Play]            // Play(Person("Lear", 80), 1608)
++       play.lens(_.hero.name = "Kent").as[Play]    // Play(Person("Kent", 80), 1606)
+
+@ 0 1 0 0e91b96fdfc0cf4c050f6e2d009c45ad
++       val list: Cbor = Wrapper(List(1, 2, 3), "hi").in[Cbor]
+
+@ 0 3 0 1628422fb0f1ac2f12e0f117254d33b6
++       list.lens(_.values(Sec) = 9).as[Wrapper]                          // Wrapper(List(1, 9, 3), "hi")
++       list.lens(_.values(Each) = 0).as[Wrapper]                         // Wrapper(List(0, 0, 0), "hi")
++       list.lens(_.values(Filter[Cbor](_.as[Int] > 1)) = 0).as[Wrapper]  // Wrapper(List(1, 0, 0), "hi")
+
+@ 0 1 0 0768c373a8b0173c1cccd2f994e2d2cb
++       `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")` declares,
+
+@ 0 1 0 1fee4682de9f1aa517b5ceb10b935bab
++       given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")
+
+@ 0 1 0 1d161dfca017c9461cb924326b0c879d
++         ast.show                                      // "{\"a\": 1, \"b\": [2, 3]}"
+
+@ 0 1 0 03a08728a3b5aa6b11fd40d9eea628f6
++               val bytes: Data = Person("Hal", 36).in[Data over Cbor]
+
+@ 0 1 0 1d5e83dbfdd8d4150275e9c3dce95887
++               Cbor.Ast.parse(bytes).show   // "{\"name\": \"Hal\", \"age\": 36}"
+
+@ 0 1 0 004ab0872bf773eb032901694a3572ce
++               bytes.read[Person in Cbor]   // Person("Hal", 36)
+
+@ 0 1 0 057cf2a251af79100f23f8e1a0cdd003
++         val bytes: Data = Person("Hal", 36).in[Data over Cbor]
+
+@ 0 2 0 073d341f2022b5af1ccb852fcc0a8885
++         Person("Hal", 36).in[Data over Cbor]   // the same bytes, written directly
++         Cbor.Printable.print(Person("Hal", 36))
+
+@ 0 1 0 145758cf7cc2344e174d469633148cbd
++         Declared(5, "five").in[Data over Cbor].read[Declared in Cbor]   // Declared(5, "five")
+
+@ 0 1 0 1b775328b78ae6b4150524c9a2296346
++       Person("Hal", 36).in[Data over Cbor].read[Person in Cbor]   // Person("Hal", 36)
+
+@ 1 1 0 0837e9e131b78ffa1fcd084283cfd403
++             Cbor.ast(Cbor.Ast.parse(nullValue)).as[Reading]           // Reading("a", Unset)
+
+@ 2 1 0 058284b21e6cd63404144327f02bb680
++             Cbor.ast(Cbor.Ast.parse(textValue)).as[Reading]   // Reading("a", Unset)
+
+@ 0 1 0 18093eb7b1136c4d0234a2a93ff0776b
++         Needs a `Discriminable in Cbor` for the type, such as `Cbor.discriminatedUnion("kind")`;
+
+@ 0 1 0 099867edae2ec05f01cecf5145ec9d62
++       Play(Person("Lear", 80), 1606).in[Data over Cbor].read[Play in Cbor]
+
+@ 0 1 0 03f9c1a10740a7970192262a61654d27
+
+@ 0 2 0 050f91900521cf0c1a95bac7dcb8207c
++     Cbor.Ast.parse(hex"83010203").show               // "[1, 2, 3]"
++     Cbor.ast(Cbor.Ast.parse(hex"a1616101")).as[Map[Text, Int]]   // Map("a" -> 1)
+
+@ 0 2 0 014121e35f9609b913d2bf8659a39b27
++             Cbor.ast(Cbor.Ast.parse(noValue)).as[Reading]             // Reading("a", Unset)
++             Cbor.ast(Cbor.Ast.parse(nullValue)).as[Reading]           // Reading("a", Unset)
+
+@ 2 1 0 174fd4fb3a40945f08a0517e0bf9a43e
++             Cbor.ast(Cbor.Ast.parse(textValue)).as[Reading]   // Reading("a", Unset)
+
+@ 0 3 0 0c3ae3854e6635cc08dad8d92601eea5
++       val person: Cbor = Person("Hal", 36).in[Cbor]
++       person.name.as[Text]            // "Hal"
++       (person.age = 40).as[Person]    // Person("Hal", 40)

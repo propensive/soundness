@@ -10,16 +10,16 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage, alphabets.hexLowerCase
 
-      val order = t"Let the doors be shut upon him"
-      val secret = t"wittenberg".in[Data]
+      val order = "Let the doors be shut upon him"
+      val secret = "wittenberg".in[Data]
 frame
   label Authenticated with SHA-256
   highlight hmac[Sha2[256]](secret)  the hash is a type
   code
       import providers.javaBaseProvider, codepages.utf8Codepage, alphabets.hexLowerCase
 
-      val order = t"Let the doors be shut upon him"
-      val secret = t"wittenberg".in[Data]
+      val order = "Let the doors be shut upon him"
+      val secret = "wittenberg".in[Data]
       val tag = order.hmac[Sha2[256]](secret)
 frame
   label And written out
@@ -27,8 +27,8 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage, alphabets.hexLowerCase
 
-      val order = t"Let the doors be shut upon him"
-      val secret = t"wittenberg".in[Data]
+      val order = "Let the doors be shut upon him"
+      val secret = "wittenberg".in[Data]
       val tag = order.hmac[Sha2[256]](secret)
       val header: Text = tag.serialize[Hex]
 ##

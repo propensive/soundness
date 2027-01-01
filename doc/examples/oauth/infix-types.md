@@ -10,17 +10,17 @@ frame
   label A key, where the scheme calls for a token
   errors show
   code
-      given door: ("stage_door" is Credential to Authorization) = Credential(t"5p34r")
+      given door: ("stage_door" is Credential to Authorization) = Credential("5p34r")
 frame
   label A key, for a scheme which takes one
   highlight "prompt_key"..Text
   code
-      given key: ("prompt_key" is Credential to Text) = Credential(t"5p34r")
+      given key: ("prompt_key" is Credential to Text) = Credential("5p34r")
 frame
   label And a token, for the scheme which takes that
   highlight "stage_door"..Authorization
   code
-      given key: ("prompt_key" is Credential to Text) = Credential(t"5p34r")
+      given key: ("prompt_key" is Credential to Text) = Credential("5p34r")
 
       def door(token: Authorization): ("stage_door" is Credential to Authorization) =
         Credential(token)

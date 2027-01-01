@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1174221287ecc2610410689fd2118ef9
++       val pet = api.pets("Crab")
+
+@ 0 1 0 0802e7de97b5342e0de851b0298cab0f
++   highlight "tybalt"  token is a string
+
+@ 0 1 0 1b7f97ac2a7c80d002acd584a5ebdaa5
++       val session = api.sessions("tybalt")

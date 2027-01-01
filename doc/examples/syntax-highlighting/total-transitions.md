@@ -9,14 +9,14 @@ compile
 frame
   label Well-formed source
   code
-      val whole = Scala.highlight(t"val line = \"Exit, pursued by a bear\"")
+      val whole = Scala.highlight("val line = \"Exit, pursued by a bear\"")
 frame
   label A string which never ends
   highlight Scala.highlight  no raises, and no strategy imported
     line 2
   code
-      val whole = Scala.highlight(t"val line = \"Exit, pursued by a bear\"")
-      val broken = Scala.highlight(t"val line = \"Exit, pursued by")
+      val whole = Scala.highlight("val line = \"Exit, pursued by a bear\"")
+      val broken = Scala.highlight("val line = \"Exit, pursued by")
 ##
 ```
 
@@ -25,8 +25,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(whole(1).map(_.accent.show).join(t" "))
-Out.println(broken(1).map(_.accent.show).join(t" "))
+Out.println(whole(1).map(_.accent.show).join(" "))
+Out.println(broken(1).map(_.accent.show).join(" "))
 ```
 
 [Types and diagnostics](../../soundness/modules/syntax-highlighting.md#types-and-diagnostics)

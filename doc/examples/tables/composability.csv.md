@@ -13,7 +13,7 @@ frame
 
       case class Play(title: Text, genre: Text, acts: Int)
 
-      val csv = t"Hamlet,Tragedy,5\nTwelfth Night,Comedy,5\nThe Tempest,Romance,5"
+      val csv = "Hamlet,Tragedy,5\nTwelfth Night,Comedy,5\nThe Tempest,Romance,5"
       val plays = csv.read[Sheet].rows.map(_.as[Play]).to[List]
 frame
   label The same rows, tabulated
@@ -25,7 +25,7 @@ frame
 
       case class Play(title: Text, genre: Text, acts: Int)
 
-      val csv = t"Hamlet,Tragedy,5\nTwelfth Night,Comedy,5\nThe Tempest,Romance,5"
+      val csv = "Hamlet,Tragedy,5\nTwelfth Night,Comedy,5\nThe Tempest,Romance,5"
       val plays = csv.read[Sheet].rows.map(_.as[Play]).to[List]
       val table = plays.tabulation.grid(40)
 ##

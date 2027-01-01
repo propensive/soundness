@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 5 1 0 0ca064239cc07e2a1df2a79b3479e92b
++         val oracle = async("Beware the ides of March")
+
+@ 1 1 0 0f61849ced261031166da6860503c3c8
++         val oracle = async("Beware the ides of March")
+
+@ 0 1 0 11d19b00de8c5b7f07b52384acc2ac2a
++   highlight or("The..silent")  the default, chosen where it is read
+
+@ 0 2 0 054e94c78f26af8d1d45f53ab3b99949
++         val oracle = async("Beware the ides of March")
++         safely(oracle.await(0.1*Second)).or("The oracle is silent")

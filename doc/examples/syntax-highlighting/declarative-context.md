@@ -8,7 +8,7 @@ import turns colored identifiers into identifiers which know their types.
 compile
 alternative Tokenized
   code
-      val code = Scala.highlight(t"val fools = List(t\"Feste\", t\"Touchstone\")")
+      val code = Scala.highlight("val fools = List(t\"Feste\", t\"Touchstone\")")
 alternative Typechecked
   highlight highlighting.typecheckedScala  the whole front end, for this scope
   code
@@ -16,7 +16,7 @@ alternative Typechecked
       given classpath: LocalClasspath = LocalClasspath()
       import highlighting.typecheckedScala
 
-      val code = Scala.highlight(t"val fools = List(t\"Feste\", t\"Touchstone\")")
+      val code = Scala.highlight("val fools = List(t\"Feste\", t\"Touchstone\")")
 ##
 ```
 

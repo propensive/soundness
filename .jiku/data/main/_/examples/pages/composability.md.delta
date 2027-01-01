@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1b1cf2b63fca5c8404e973d23c97595f
++   highlight Headline("Illyria")  one trait, an `<h1>` and a `<title>`
+
+@ 0 1 0 1829de350bcce03205cf0539b1f7a05c
++       class Playbill extends Archetype, Headline("Illyria"):
+
+@ 0 1 0 1c42d9c7fe205a3f06f0e1fab87591ad
++       class Playbill extends Archetype, Headline("Illyria"), Masthead:

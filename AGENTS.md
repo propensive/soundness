@@ -193,7 +193,7 @@ A representative entry:
   Behaviour unchanged. (#1900)
 - `gossamer.Text#cut(separator: Text)` now returns `proscenium.List[Text]` instead of
   `scala.collection.immutable.List[Text]`; it also no longer drops a trailing empty
-  element, so `t"a,b,".cut(t",")` yields three elements where it previously yielded two.
+  element, so `"a,b,".cut(",")` yields three elements where it previously yielded two.
   (#1904)
 ```
 

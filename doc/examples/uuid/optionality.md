@@ -18,10 +18,10 @@ frame
       def owner(cookie: Text): Optional[Text] = Uuid.extract(cookie).let(_.text)
 frame
   label And replaced, if it is not
-  highlight or(t"anonymous")  what absence means here
+  highlight or("anonymous")  what absence means here
   code
       def owner(cookie: Text): Text =
-        Uuid.extract(cookie).let(_.text).or(t"anonymous")
+        Uuid.extract(cookie).let(_.text).or("anonymous")
 ##
 ```
 
@@ -30,8 +30,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(owner(t"a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"))
-Out.println(owner(t"Caliban"))
+Out.println(owner("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"))
+Out.println(owner("Caliban"))
 ```
 
 [Parsing](../../soundness/modules/uuid.md#parsing) sets `extract` beside `parse`, and

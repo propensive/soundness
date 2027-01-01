@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 5 2 0 1d9f605b76ecc539126058e0d1ca641d
++       val drafts = Dag("Folio" -> Set("Quarto", "prompt book"), "Quarto" -> Set("papers"),
++           "prompt book" -> Set("papers"), "papers" -> Set())
+
+@ 5 2 0 119cf013c5159d0516af2e348d3613b4
++       val drafts = Dag("Folio" -> Set("Quarto", "prompt book"), "Quarto" -> Set("papers"),
++           "prompt book" -> Set("papers"), "papers" -> Set())
+
+@ 2 2 0 0f5c1f94601cd50e0dc76f3bba852069
++       val drafts = Dag("Folio" -> Set("Quarto", "prompt book"), "Quarto" -> Set("papers"),
++           "prompt book" -> Set("papers"), "papers" -> Set())

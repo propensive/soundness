@@ -68,13 +68,13 @@ supplies the `main` method, which converts the JVM's arguments, and asks only fo
 alternative Function
   code
       def mytool(args: List[Text]): Unit = application(args):
-        Out.println(t"Hello, world!")
+        Out.println("Hello, world!")
         Exit.Ok
 alternative `Application`
   code
       object MyTool extends Application:
         def invoke(using Cli): Exit =
-          Out.println(t"Hello, world!")
+          Out.println("Hello, world!")
           Exit.Ok
 ##
 ```
@@ -127,14 +127,14 @@ completions. It is also an extractor, so the first argument is matched against i
 ordinary pattern:
 
 ```scala
-val Build = Subcommand(t"build", e"compile the project")
-val Test = Subcommand(t"test", e"run the tests")
+val Build = Subcommand("build", e"compile the project")
+val Test = Subcommand("test", e"run the tests")
 
 def tool1(args: List[Text]): Unit = application(args):
   arguments match
-    case Build() :: _ => Out.println(t"building");  Exit.Ok
-    case Test() :: _  => Out.println(t"testing");   Exit.Ok
-    case _            => Out.println(t"unknown command"); Exit.Fail(1)
+    case Build() :: _ => Out.println("building");  Exit.Ok
+    case Test() :: _  => Out.println("testing");   Exit.Ok
+    case _            => Out.println("unknown command"); Exit.Fail(1)
 ```
 
 The description is written with the `e"…"` interpolator, which carries
@@ -147,8 +147,8 @@ keeps it out of help and completions. Subcommands are gathered under headings in
 `CommandGroup`:
 
 ```scala
-val admin = CommandGroup(t"Admin commands", t"Commands for user administration.")
-val UserAdd = Subcommand(t"useradd", e"add a user account", group = admin)
+val admin = CommandGroup("Admin commands", "Commands for user administration.")
+val UserAdd = Subcommand("useradd", e"add a user account", group = admin)
 ```
 
 ### Flags
@@ -162,7 +162,7 @@ which can be read from text works without further ceremony:
 def tool2(args: List[Text]): Unit = application(args):
   arguments match
     case Build() :: _ =>
-      val jobs: Optional[Int] = Flag[Int](t"jobs", aliases = List('j'))()
+      val jobs: Optional[Int] = Flag[Int]("jobs", aliases = List('j'))()
       Out.println(t"building with ${jobs.or(1)} jobs")
       Exit.Ok
 
@@ -187,7 +187,7 @@ row  `secret`  `false`  whether to leave the flag out of completions and help
 `aliases` gives short forms, so `--jobs 4`, `-j 4` and `--jobs=4` are read alike.
 
 The occurrences of a repeatable flag are read together, through a `List` type. `--tag a
---tag b` is read as `List(t"a", t"b")`, with each operand interpreted as the type of the
+--tag b` is read as `List("a", "b")`, with each operand interpreted as the type of the
 elements. An `Optional` type reads an operand which may be malformed as `Unset`, instead of
 raising an error. Counting a `List` walks it, so `size` asks for the
 [`linearSize` acknowledgment](collections.md#positions-and-access):
@@ -196,8 +196,8 @@ raising an error. Counting a `List` walks it, so `size` asks for the
 import dysasymptotics.linearSize
 
 def tool3(args: List[Text]): Unit = application(args):
-  val tags: Optional[List[Text]] = Flag[List[Text]](t"tag", repeatable = true)()
-  val port: Optional[Int] = Flag[Optional[Int]](t"port")()
+  val tags: Optional[List[Text]] = Flag[List[Text]]("tag", repeatable = true)()
+  val port: Optional[Int] = Flag[Optional[Int]]("port")()
   Out.println(t"${tags.or(Nil).size} tags on port ${port.or(80)}")
   Exit.Ok
 ```
@@ -210,7 +210,7 @@ as in `--files a b c`. A flag which is neither takes one word, however its type 
 A flag which takes no value, and is simply on or off, is a `Switch`:
 
 ```scala
-val verbose = Switch(t"verbose", aliases = List('v'), description = t"print detail")
+val verbose = Switch("verbose", aliases = List('v'), description = "print detail")
 ```
 
 ### Operands
@@ -224,9 +224,9 @@ because `--fail-fast` is a switch. In `run --limit 10 Lear`, the word `10` belon
 `operands`, on a list of arguments, gives those of them which are no flag's:
 
 ```scala
-val Run = Subcommand(t"run", e"run the tests")
-val FailFast = Switch(t"fail-fast", description = t"stop at the first failure")
-val Limit = Flag[Optional[Int]](t"limit", description = t"how many tests to run")
+val Run = Subcommand("run", e"run the tests")
+val FailFast = Switch("fail-fast", description = "stop at the first failure")
+val Limit = Flag[Optional[Int]]("limit", description = "how many tests to run")
 
 def runner(args: List[Text]): Unit = application(args):
   arguments match
@@ -234,7 +234,7 @@ def runner(args: List[Text]): Unit = application(args):
       val failFast = FailFast()
       val limit = Limit()
       val plays: List[Text] = rest.operands.map(_())
-      Out.println(t"running ${plays.join(t", ")}")
+      Out.println(t"running ${plays.join(", ")}")
       Exit.Ok
 
     case _ =>
@@ -269,10 +269,10 @@ camel case, and each source derives its own name for it by convention. Declaring
 application's identity, as a `Configurator.Prefix`, activates the standard cascade:
 
 ```scala
-given prefix: Configurator.Prefix = Configurator.Prefix(t"myapp")
+given prefix: Configurator.Prefix = Configurator.Prefix("myapp")
 
-val LogLevel = Setting[Text](t"logLevel", description = t"logging verbosity")
-val Home = Setting[Text](t"home", variable = t"MYAPP_HOME")
+val LogLevel = Setting[Text]("logLevel", description = "logging verbosity")
+val Home = Setting[Text]("home", variable = "MYAPP_HOME")
 ```
 
 Reading `LogLevel()` inside the body consults its sources in order, and the first which has
@@ -288,7 +288,7 @@ row  the environment variable  `MYAPP_LOG_LEVEL`
 ```
 
 The result is `Optional`, so a default is given in the usual way, as
-`LogLevel().or(t"info")`. `variable` is for a setting whose environment variable does not
+`LogLevel().or("info")`. `variable` is for a setting whose environment variable does not
 follow the convention. Reading a setting registers its flag for tab completion, exactly as
 reading the flag directly would.
 
@@ -327,8 +327,8 @@ An exit code on its own says little to the user. A failure which the program ant
 better declared as a `Status`, which is an object with both the code and a description:
 
 ```scala
-object CannotConnect extends Status(1, t"the server could not be reached")
-object BadConfig extends Status(2, t"the configuration file was invalid")
+object CannotConnect extends Status(1, "the server could not be reached")
+object BadConfig extends Status(2, "the configuration file was invalid")
 ```
 
 A `Status` is returned wherever an `Exit` is. Under the completions executive, below, the
@@ -376,9 +376,9 @@ frame
         import executives.directExecutive
         application(args):
           arguments match
-            case Build() :: _ => Out.println(t"building");  Exit.Ok
-            case Test() :: _  => Out.println(t"testing");   Exit.Ok
-            case _            => Out.println(t"unknown command"); Exit.Fail(1)
+            case Build() :: _ => Out.println("building");  Exit.Ok
+            case Test() :: _  => Out.println("testing");   Exit.Ok
+            case _            => Out.println("unknown command"); Exit.Fail(1)
 frame
   label With a flag read in the prelude
   code
@@ -387,7 +387,7 @@ frame
         application(args):
           arguments match
             case Build() :: _ =>
-              val jobs: Optional[Int] = Flag[Int](t"jobs", aliases = List('j'))()
+              val jobs: Optional[Int] = Flag[Int]("jobs", aliases = List('j'))()
               Out.println(t"building with ${jobs.or(1)} jobs")
               Exit.Ok
 
@@ -401,7 +401,7 @@ frame
         application(args):
           arguments match
             case Build() :: _ =>
-              val jobs = Flag[Int](t"jobs", aliases = List('j'))()
+              val jobs = Flag[Int]("jobs", aliases = List('j'))()
               execute:
                 Out.println(t"building with ${jobs().or(1)} jobs")
                 Exit.Ok
@@ -440,8 +440,8 @@ def tool3(args: List[Text]): Unit =
   import executives.completionsExecutive
   import enumIdentification.kebabCaseIdentifiable
   application(args):
-    val verbose = Switch(t"verbose", aliases = List('v'))()
-    val verbosity = if verbose.present then Flag[Verbosity](t"verbosity")() else Unset
+    val verbose = Switch("verbose", aliases = List('v'))()
+    val verbosity = if verbose.present then Flag[Verbosity]("verbosity")() else Unset
 
     execute:
       Out.println(t"verbosity: ${verbosity.let(_()).or(Verbosity.Normal)}")
@@ -479,8 +479,8 @@ the program is run:
 def tool4(args: List[Text]): Unit =
   import executives.completionsExecutive
   application(args):
-    val home = Flag[Text](t"home", description = t"the home directory").require()
-    val jobs = Flag[Int](t"jobs", description = t"parallel jobs").validate()
+    val home = Flag[Text]("home", description = "the home directory").require()
+    val jobs = Flag[Int]("jobs", description = "parallel jobs").validate()
 
     execute:
       Out.println(t"building ${home()} with ${jobs()} jobs")
@@ -544,7 +544,7 @@ suggest values with a `Discoverable` instance, and how to read a chosen value wi
 ```scala
 case class Mode(name: Text)
 
-given modeDiscoverable: (Mode is Discoverable) = (_, _) => List(Suggestion(t"debug"), Suggestion(t"release"))
+given modeDiscoverable: (Mode is Discoverable) = (_, _) => List(Suggestion("debug"), Suggestion("release"))
 
 given modeInterpretable: (Mode is Interpretable) = new Interpretable:
   type Self = Mode
@@ -555,7 +555,7 @@ given modeInterpretable: (Mode is Interpretable) = new Interpretable:
 def tool5(args: List[Text]): Unit =
   import executives.completionsExecutive
   application(args):
-    val mode = Flag[Mode](t"mode", description = t"build mode")()
+    val mode = Flag[Mode]("mode", description = "build mode")()
     execute(Exit.Ok)
 ```
 
@@ -582,8 +582,8 @@ environment variable means, or an example invocation, are added through a `Manpa
 
 ```scala
 val manual = Manpages.Manual
-  ( environment  = List(Manpages.Manual.EnvironmentVariable(t"MYAPP_HOME", t"the home directory")),
-    examples     = List(Manpages.Manual.Example(t"build with four jobs", t"mytool build --jobs 4")) )
+  ( environment  = List(Manpages.Manual.EnvironmentVariable("MYAPP_HOME", "the home directory")),
+    examples     = List(Manpages.Manual.Example("build with four jobs", "mytool build --jobs 4")) )
 ```
 
 Within a command, `explain` attaches a paragraph of local help to the section for the

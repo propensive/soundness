@@ -15,8 +15,8 @@ frame
       case class Part(name: Text, description: Text)
 
       val cast = List
-        ( Part(t"Rosencrantz", t"a courtier and former schoolfellow"),
-          Part(t"Guildenstern", t"another, indistinguishable" ) )
+        ( Part("Rosencrantz", "a courtier and former schoolfellow"),
+          Part("Guildenstern", "another, indistinguishable" ) )
 
       val grid = cast.tabulation.grid(34)
 frame
@@ -30,8 +30,8 @@ frame
       case class Part(name: Text, description: Text)
 
       val cast = List
-        ( Part(t"Rosencrantz", t"a courtier and former schoolfellow"),
-          Part(t"Guildenstern", t"another, indistinguishable" ) )
+        ( Part("Rosencrantz", "a courtier and former schoolfellow"),
+          Part("Guildenstern", "another, indistinguishable" ) )
 
       val grid = cast.tabulation.grid(34)
 ##

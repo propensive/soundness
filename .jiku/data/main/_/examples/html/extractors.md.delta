@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 1cec5573b4256879140eddac0956550d
++         case h"<li>Oberon</li>" => "king"
++         case _                  => "unknown"
+
+@ 0 1 0 03b82ae15bf09c791f6d94a17fd427a3
++         case _                 => "unknown"

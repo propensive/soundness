@@ -10,21 +10,21 @@ frame
   code
       def surname(name: Text): Text = name match
         case r"[A-Z][a-z]+ [A-Z][a-z]+" => name
-        case _                          => t"unknown"
+        case _                          => "unknown"
 frame
   label A group
   focus ([A-Z][a-z]+)"
   code
       def surname(name: Text): Text = name match
         case r"[A-Z][a-z]+ ([A-Z][a-z]+)" => name
-        case _                            => t"unknown"
+        case _                            => "unknown"
 frame
   label A name for the group
   highlight $last  binds the group which follows it
   code
       def surname(name: Text): Text = name match
         case r"[A-Z][a-z]+ $last([A-Z][a-z]+)" => last
-        case _                                 => t"unknown"
+        case _                                 => "unknown"
 ##
 ```
 
@@ -33,7 +33,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(surname(t"Nick Bottom"))
+Out.println(surname("Nick Bottom"))
 ```
 
 [Matching](../../soundness/modules/patterns.md#matching) has more on captures.

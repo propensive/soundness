@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 10f14a830496926a0de5070673a7a7cf
++           Http.Response(Http.Ok)("All the world's a stage")
+
+@ 2 1 0 0b60703a70c993e6151ff9ad7aec2527
++           Http.Response(Http.Ok)("All the world's a stage")

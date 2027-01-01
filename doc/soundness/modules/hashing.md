@@ -53,7 +53,7 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 ```scala fuel
 run
 ##
-Out.println(t"Hello world".digest[Sha2[256]].serialize[Hex])
+Out.println("Hello world".digest[Sha2[256]].serialize[Hex])
 ```
 
 The provider in scope supplies the algorithms. These are the algorithms, the permit each
@@ -92,7 +92,7 @@ type fixes what `digest` computes:
 ```scala
 case class Block(digest: Digest in Sha2[256], payload: Text)
 
-val payload = t"""{"amount": 100}"""
+val payload = """{"amount": 100}"""
 val block = Block(payload.digest, payload)
 ```
 
@@ -127,8 +127,8 @@ case class Person(name: Text, age: Int)
 ```scala fuel
 run
 ##
-Out.println(Person(t"Hamlet", 30).digest[Sha2[256]].serialize[Hex])
-Out.println(Person(t"Hamlet", 31).digest[Sha2[256]].serialize[Hex])
+Out.println(Person("Hamlet", 30).digest[Sha2[256]].serialize[Hex])
+Out.println(Person("Hamlet", 31).digest[Sha2[256]].serialize[Hex])
 ```
 
 A digest is itself digestible, so a hash can be combined into a larger structure, and hashed
@@ -142,7 +142,7 @@ identical whatever sizes the chunks happen to arrive in, and is the digest of th
 above:
 
 ```scala
-val chunks = Chain(t"Hello ".in[Data], t"wor".in[Data], t"ld".in[Data])
+val chunks = Chain("Hello ".in[Data], "wor".in[Data], "ld".in[Data])
 ```
 
 ```scala fuel
@@ -191,7 +191,7 @@ run
 ##
 locally:
   import alphabets.base64Standard
-  Out.println(t"Hello world".digest[Sha2[256]].serialize[Base64])
+  Out.println("Hello world".digest[Sha2[256]].serialize[Base64])
 ```
 
 ### Self-describing digests
@@ -205,7 +205,7 @@ distributed protocols built on it, exchange multihashes:
 ```scala fuel
 run
 ##
-Out.println(Multihash(t"Hello world".digest[Sha2[256]]).serialize.serialize[Hex])
+Out.println(Multihash("Hello world".digest[Sha2[256]]).serialize.serialize[Hex])
 ```
 
 The two bytes `12` and `20` say that a SHA-256 digest of thirty-two bytes follows. The
@@ -221,7 +221,7 @@ Without a permission in scope, neither compiles:
 compile
 errors show
 ##
-t"Hello world".digest[Md5]
+"Hello world".digest[Md5]
 ```
 
 Importing the permission makes the choice visible and deliberate:
@@ -231,7 +231,7 @@ run
 ##
 locally:
   import cryptoPermits.permitDisallowedCrypto
-  Out.println(t"Hello world".digest[Md5].serialize[Hex])
+  Out.println("Hello world".digest[Md5].serialize[Hex])
 ```
 
 The strong algorithms need no permission.
@@ -249,7 +249,7 @@ import cryptoPermits.permitNonCryptographicHashes
 ```scala fuel
 run
 ##
-Out.println(t"123456789".digest[Crc32].serialize[Hex])
+Out.println("123456789".digest[Crc32].serialize[Hex])
 ```
 
 A source of bytes, such as a file or a download, is checksummed without being held in memory,
@@ -268,7 +268,7 @@ run
 ##
 locally:
   import providers.soundnessProvider
-  Out.println(t"hello".digest[Murmur3].serialize[Hex])
+  Out.println("hello".digest[Murmur3].serialize[Hex])
 ```
 
 ### BLAKE3

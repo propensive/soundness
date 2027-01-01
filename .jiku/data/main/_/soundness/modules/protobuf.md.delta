@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 1097122d5306045c01e925367c6b76d4
++ val bytes = Person("Hamlet", 30).in[Protobuf].encode
+
+@ 0 1 0 1b8f5253fa07ac8d009cecb7e25db0ca
++ Out.println(MaybeName("").in[Protobuf].encode.length.show)
+
+@ 0 1 0 095a9c715a9fe5ba045c1f8ae2152f70
++ val wrapper: Protobuf = Wrapper(Point(3, 4), "origin").in[Protobuf]
+
+@ 0 1 0 11efaf3a47554a351b4ed306b2f06dd1
++ val printed = Person("Hamlet", 30).in[Protobuf].encode
+
+@ 0 1 0 03c801bf8d5fea8208606aadd6c5fa70
++ val direct = Person("Hamlet", 30).in[Data over Protobuf]

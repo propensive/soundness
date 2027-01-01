@@ -86,13 +86,13 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       import strategies.throwUnsafely
       import dysasymptotics.linearEdit
 
-      val diamond = Dag(t"a" -> t"b", t"a" -> t"c", t"b" -> t"d", t"c" -> t"d")
+      val diamond = Dag("a" -> "b", "a" -> "c", "b" -> "d", "c" -> "d")
 
       diamond.linearized          // List(d, b, c, a): every node after its dependencies
       diamond.sources             // Set(d): depending on nothing
       diamond.sinks               // Set(a): nothing depends on it
-      diamond.reachable(t"b")     // Set(b, d)
-      diamond.add(t"d", t"a")     // raises Dag.Error: `a` already reaches `d`
+      diamond.reachable("b")     // Set(b, d)
+      diamond.add("d", "a")     // raises Dag.Error: `a` already reaches `d`
       ```
 
       What acyclicity buys is `linearized`, `reduction` and `traversal` without a failure mode,
@@ -107,23 +107,23 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       frame
         label The first edge: both ends become nodes
         code
-            val build = Dag(t"app" -> t"lib")
+            val build = Dag("app" -> "lib")
             build.linearized      // List(lib, app)
       frame
         label A second dependency, checked as it is added
         code
-            val build = Dag(t"app" -> t"lib").add(t"lib", t"core")
+            val build = Dag("app" -> "lib").add("lib", "core")
             build.linearized      // List(core, lib, app)
       frame
         label An edge against the order, refused
         code
-            val build = Dag(t"app" -> t"lib").add(t"lib", t"core")
-            safely(build.add(t"core", t"app"))   // Unset: `app` already reaches `core`
+            val build = Dag("app" -> "lib").add("lib", "core")
+            safely(build.add("core", "app"))   // Unset: `app` already reaches `core`
       frame
         label An edge which may close a cycle answers a Digraph instead
         code
-            val build = Dag(t"app" -> t"lib").add(t"lib", t"core")
-            (build + (t"core" -> t"app")).cycle   // List(core, app, lib, core)
+            val build = Dag("app" -> "lib").add("lib", "core")
+            (build + ("core" -> "app")).cycle   // List(core, app, lib, core)
       ##
       ```
 
@@ -177,7 +177,7 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       import soundness.*
       import strategies.throwUnsafely
 
-      Dag(t"a" -> t"b").dot.serialize   // "\ndigraph {\n  \"a\" -> \"b\"\n}"
+      Dag("a" -> "b").dot.serialize   // "\ndigraph {\n  \"a\" -> \"b\"\n}"
       ```
 
       A graph of other nodes renders through `map(_.show).acyclic.dot` (the `map` answers a
@@ -198,7 +198,7 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
 
         val cyclic = safely(Dag(1 -> 2, 2 -> 1))        // Unset
         val missing = capture[Dag.Error](unsafely(Dag(1 -> 2)).reachable(9)).reason
-        // Dag.Error.Reason.NodeMissing(t"9")
+        // Dag.Error.Reason.NodeMissing("9")
         ```
     entry .Reason   why the operation failed: `Cyclic`, or `NodeMissing(node)`
         An enum with `number` (1 for `NodeMissing`, 2 for `Cyclic`), each case a
@@ -234,7 +234,7 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       import soundness.*
       import strategies.throwUnsafely
 
-      Dag(1 -> 3, 2 -> 4).map(n => if n < 3 then t"lo" else t"hi").edges   // Set((lo, hi))
+      Dag(1 -> 3, 2 -> 4).map(n => if n < 3 then "lo" else "hi").edges   // Set((lo, hi))
       Dag(1 -> 2).map(_.show).acyclic                                       // a Dag[Text]
       ```
   entry #nodes   every node, as a set
@@ -294,9 +294,9 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       import strategies.throwUnsafely
       import dysasymptotics.linearEdit
 
-      val dag = Dag(t"a" -> t"b")
-      dag.add(t"b", t"c").linearized       // List(c, b, a)
-      safely(dag.add(t"b", t"a"))          // Unset: refused
+      val dag = Dag("a" -> "b")
+      dag.add("b", "c").linearized       // List(c, b, a)
+      safely(dag.add("b", "a"))          // Unset: refused
       ```
   entry #+   `dag + (from -> to)`: the edge added without a check, as a `Digraph`
       The result may hold a cycle, so it is a `Digraph`; `acyclic` checks it back into a `Dag`,
@@ -321,9 +321,9 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       import strategies.throwUnsafely
       import dysasymptotics.linearScan
 
-      val diamond = Dag(t"a" -> t"b", t"a" -> t"c", t"b" -> t"d", t"c" -> t"d")
-      diamond.bypass(t"b").successors(t"a")   // Set(c, d)
-      (diamond - t"b").successors(t"a")       // Set(c)
+      val diamond = Dag("a" -> "b", "a" -> "c", "b" -> "d", "c" -> "d")
+      diamond.bypass("b").successors("a")   // Set(c, d)
+      (diamond - "b").successors("a")       // Set(c)
       ```
   entry #bypassAll   several nodes bypassed one after another, so a path through a run of them survives
       Takes a `Set` of nodes rather than a predicate — a lambda argument could not be told from
@@ -505,31 +505,31 @@ entry .Topology   a graph edited in place which keeps its topological order live
         label An edge: both nodes join the order, dependency first
         code
             val topology: Topology[Text]^ = Topology()
-            topology.add(t"app", t"lib")
+            topology.add("app", "lib")
             topology.linearized          // List(lib, app)
       frame
         label A dependency added below an existing node: the order is repaired, not rebuilt
         code
             val topology: Topology[Text]^ = Topology()
-            topology.add(t"app", t"lib")
-            topology.add(t"lib", t"core")
+            topology.add("app", "lib")
+            topology.add("lib", "core")
             topology.linearized          // List(core, lib, app)
       frame
         label An edge which would close a cycle is refused with Dag.Error, and nothing changes
         code
             val topology: Topology[Text]^ = Topology()
-            topology.add(t"app", t"lib")
-            topology.add(t"lib", t"core")
-            safely(topology.add(t"core", t"app"))
+            topology.add("app", "lib")
+            topology.add("lib", "core")
+            safely(topology.add("core", "app"))
             topology.linearized          // List(core, lib, app)
       frame
         label Freezing consumes the handle: the result can be queried but never edited
         code
             val topology: Topology[Text]^ = Topology()
-            topology.add(t"app", t"lib")
-            topology.add(t"lib", t"core")
+            topology.add("app", "lib")
+            topology.add("lib", "core")
             val frozen: Topology[Text]^{} = Topology.freeze(topology)
-            frozen.reaches(t"app", t"core")   // true
+            frozen.reaches("app", "core")   // true
             frozen.snapshot                   // the same graph as a Dag
       ##
       ```
@@ -910,10 +910,10 @@ entry .Dot   a GraphViz DOT document as a value, built from identifiers, edges a
       import soundness.*
       import strategies.throwUnsafely
 
-      val a = Name[Dot.Id](t"a")
-      val b = Name[Dot.Id](t"b")
+      val a = Name[Dot.Id]("a")
+      val b = Name[Dot.Id]("b")
 
-      Dot.digraph(Name[Dot.Id](t"g"), a --> b, a(t"color" -> t"red")).serialize
+      Dot.digraph(Name[Dot.Id]("g"), a --> b, a("color" -> "red")).serialize
       // "\ndigraph g {\n  \"a\" -> \"b\"\n  \"a\" [ color=\"red\" ]\n}"
 
       Dot.digraph(Dot.subgraph(a --> b)).serialize
@@ -938,7 +938,7 @@ entry .Dot   a GraphViz DOT document as a value, built from identifiers, edges a
   entry .-->   `a --> b`: a directed edge statement, from an identifier to an identifier or a subgraph
   entry .:=   `a := b`: an assignment statement, emitted as `"a" = "b"`
   entry .apply   `id(key -> value, …)`: a node statement declaring an identifier with attributes
-      An extension on `Name[Dot.Id]`: `a(t"color" -> t"red")` is emitted as `"a" [ color="red" ]`.
+      An extension on `Name[Dot.Id]`: `a("color" -> "red")` is emitted as `"a" [ color="red" ]`.
       With no attributes it declares the bare node.
   entry .Target   the right-hand side of an edge: directed or not, its destination, and an optional chained target
     detail
@@ -969,7 +969,7 @@ entry .Dot   a GraphViz DOT document as a value, built from identifiers, edges a
       A `nomenclature` rule. Identifiers are always emitted double-quoted, so nothing else needs
       escaping; its failure message reads _must be a valid DOT identifier_.
   entry #serialize   the graph as DOT text, indented, beginning with a newline
-      `Dag(t"a" -> t"b").dot.serialize` is `"\ndigraph {\n  \"a\" -> \"b\"\n}"`.
+      `Dag("a" -> "b").dot.serialize` is `"\ndigraph {\n  \"a\" -> \"b\"\n}"`.
   entry #add   the graph with further statements appended
 
 entry .explore   `start.explore(dependencies)`: materializes a successor function into a `Digraph` by exploring from a node

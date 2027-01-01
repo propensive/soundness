@@ -18,8 +18,8 @@ frame
 
       given db: Database of (Cabinet -< Shelf, Shelf -< Box) = Database()
 
-      val shelf = Shelf(t"top").store()
-      val assigned = shelf.assign(Box(t"alpha").store())
+      val shelf = Shelf("top").store()
+      val assigned = shelf.assign(Box("alpha").store())
 frame
   label Many to one
   highlight >-  a box belongs to a shelf
@@ -32,8 +32,8 @@ frame
 
       given db: Database of (Cabinet -< Shelf, Box >- Shelf) = Database()
 
-      val shelf = Shelf(t"top").store()
-      val assigned = shelf.assign(Box(t"alpha").store())
+      val shelf = Shelf("top").store()
+      val assigned = shelf.assign(Box("alpha").store())
 ##
 ```
 

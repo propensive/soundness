@@ -1,0 +1,6 @@
+jiku 2 language
+
+!     `t"www.äpfel.com".punycode` is `t"www.xn--pfel-koa.com"`, through `java.net.IDN`.
+@ 0 1 0 0f68ece7dfd3b9a507203468275bfaad
++   detail
++       `t"www.äpfel.com".punycode` vaut `t"www.xn--pfel-koa.com"`, au moyen de `java.net.IDN`.

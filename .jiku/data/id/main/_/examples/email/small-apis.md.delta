@@ -1,0 +1,11 @@
+jiku 2 language
+
+!         t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
+@ 0 1 0 1e1da57eaa1d016a0e998b9e983ddaac
++         t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
+
+!         Email(t"Pray come to the feast.").attach(menu)
+!         . send(subject = t"A feast at the Capulets'", to = guest)
+@ 0 2 0 09845c774b73902813a1a123fb05aed1
++         Email(t"Pray come to the feast.").attach(menu)
++         . send(subject = t"A feast at the Capulets'", to = guest)

@@ -1,0 +1,98 @@
+jiku 2 release
+
+@ 0 2 0 16ad1666f3b64e9c1fbb57eb3eaae980
++     "Hello world".digest[Sha2[256]].serialize[Hex]
++     // "64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c"
+
+@ 0 1 0 10e19cb57185554a1aac0c32c267213a
++     Person("Hamlet", 30).digest[Sha2[256]]
+
+@ 0 2 0 07b1bf8a479a9ab30dd30cab2807d17a
++             "Hello world".digest[Sha2[256]].serialize[Hex]
++             // "64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c"
+
+@ 0 2 0 07e321c5e062ec8d0ebc5bb18f57a494
++             "Hello world".digest[Sha1].serialize[Hex]
++             // "7b502c3a1f48c8609ae212cdfb639dee39673f5e"
+
+@ 0 2 0 07bceb60b178a9b805daaecb895a135d
++             "Hello world".digest[Md5].serialize[Hex]
++             // "3e25960a79dbc69b674cd4ec67a72c62"
+
+@ 0 1 0 046d7243f9cd88f71fbe36d37e66f54f
++             "Hello world".digest[Blake3].serialize[Hex]
+
+@ 0 1 0 0f556ea5641fbdef00cfebd6e16b99ad
++       val chunks = Chain("Hello ".in[Data], "wor".in[Data], "ld".in[Data])
+
+@ 1 1 0 05065f892194121211b244b133178ceb
++       // "64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c", as for the whole text
+
+@ 0 2 0 0084a93f7a89b37e11d91c301e3aacfe
++               "Hello world".digest[Sha2[256]].serialize[Hex]
++               // "64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c"
+
+@ 0 2 0 0146dcfc2d5431da0b78eb51e34f6e85
++               "Hello world".digest[Sha2[256]].serialize[Hex]
++               // "64EC88CA00B268E5BA1A35678A1B5316D212F4F366B2477232534A8AECA37F3C"
+
+@ 0 2 0 0a047660047cf09c147fadd5b0160cdb
++               "Hello world".digest[Sha2[256]].serialize[Base64]
++               // "ZOyIygCyaOW6GjVnihtTFtIS9PNmskdyMlNKiuyjfzw="
+
+@ 0 1 0 1f18d64d76616e931bb3a4d4677d4fcd
++         "64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c".as[Digest in Sha2[256]]
+
+@ 0 1 0 0240835e68a2b0f60b1bf05f82e9bfbf
++       Person("Hamlet", 30).digest[Sha2[256]]
+
+@ 0 1 0 144f3b4234af55e511eeae1b2c63ba92
++       not injective — `("ab", "c")` and `("a", "bc")` digest alike — so it is a fingerprint
+
+@ 0 1 0 0a285c3e75723c1418c8c2689821a682
++       `Unset` contributes no bytes at all, so `Optional[Text]` of `Unset` and of `""` digest
+
+@ 0 1 0 1f850b82824a22cb1948ddf5b3c33e46
++       val digester = Digester(_ => ()).digest("Hello ").digest("world")
+
+@ 1 1 0 10330e72dd0c06d90fc7ea28ad3bd10d
++       // "64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c", as for the whole text
+
+@ 0 2 0 086557c72aed9228026b4b57d891485e
++       sha256.name       // "SHA-256"
++       sha256.hmacName   // "HmacSHA256"
+
+@ 0 2 0 0f66e2fa26a4d4391e87bbed10d523c3
++       "Hello world".digest[Sha2[384]].serialize[Base64]
++       // "kgOwxEOf0eauWHiGYze3xTKs1tkmAVDIAxjoq4wnzjMBifjflPuJDfHSmP82Bifh"
+
+@ 0 1 0 1ff29bca3d16468a162c3ca751b81775
++       "Hello world".digest[Sha1].serialize[Base64]   // "e1AsOh9IyGCa4hLN-2Od7jlnP14"
+
+@ 0 1 0 04539d2ab2a93ab10e15983fa7b613da
++       "Hello world".digest[Md5].serialize[Hex]   // "3e25960a79dbc69b674cd4ec67a72c62"
+
+@ 0 2 0 1e7360e7cf35372d1d5d35b518042e1f
++       "Hello world".digest[Blake3].serialize[Hex]
++       Blake3.hashOf("Hello world".in[Data], length = 64).serialize[Hex]   // 64 bytes of output
+
+@ 0 1 0 15a05f2a1ab7562018ce54c42fafe891
++       text such as `"myapp 2026-01-01 session key"` — is hashed in derive-key-context mode to
+
+@ 0 1 0 1b7b6bd17c23add61671457c7667ea91
++       "hello".digest[Murmur3].serialize[Hex]   // "029bbd41b3a7d8cb191dae486a901e5b"
+
+@ 0 1 0 04311b9196855fe3113adf9c913e7571
++       "Hello world".digest[Md5]
+
+@ 0 1 0 11f0efd23d05601c10b5896f7bfaf0f1
++       "123456789".digest[Crc32]
+
+@ 0 1 0 07ae03e291cf18c00a5247d63d543221
++       `Multicodec.name(0x12)` is `"sha2-256"`; `0x00` is `identity`. A code outside the set
+
+@ 0 1 0 0922a227fdd14a120160048e7d9057eb
++       val envelope: Multihash = Multihash("Hello world".digest[Sha2[256]])
+
+@ 0 1 0 149505c7475cfc6a1ac922fe7ab88942
++       Multihash.parse(bytes).algorithm        // "sha2-256"

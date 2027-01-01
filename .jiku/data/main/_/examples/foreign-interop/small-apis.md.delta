@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 2 2 0 03ebf930acc8374311900cec1593ce1e
++       val number = make[kotlin.text.Regex]("[0-9]+")
++       val numeric: Boolean = number.matches("1599")
+
+@ 2 2 0 1d47d0efb3dfc46805fe68538ef855c5
++       val number = make[kotlin.text.Regex]("[0-9]+")
++       val numeric: Boolean = number.matches("1599")
+
+@ 5 1 0 1c101063cafc480c0c8e1bbcddcaef9b
++       val literal: Text = companion[kotlin.text.Regex].escape("Act 1.")
+
+@ 2 2 0 169832b12f4a01481440d15140a3eece
++       val number = make[kotlin.text.Regex]("[0-9]+")
++       val numeric: Boolean = number.matches("1599")
+
+@ 5 1 0 059ccb5a06336e7014af6138f51e73fb
++       val literal: Text = companion[kotlin.text.Regex].escape("Act 1.")

@@ -22,8 +22,8 @@ detail
     case class Taxon(name: Text, children: List[Taxon] = Nil)
 
     val animalia = Taxon
-      ( t"animalia",
-        List(Taxon(t"chordata", List(Taxon(t"mammalia"))), Taxon(t"arthropoda")) )
+      ( "animalia",
+        List(Taxon("chordata", List(Taxon("mammalia"))), Taxon("arthropoda")) )
 
     TreeDiagram.by[Taxon](_.children)(animalia).render(_.name)
     // animalia
@@ -46,7 +46,7 @@ detail
     import laneDagStyles.boxDrawingLaneDagStyle
     import textMetrics.uniformMetric
 
-    val history = Dag(t"C" -> Set(t"B"), t"B" -> Set(t"A"), t"A" -> Set())
+    val history = Dag("C" -> Set("B"), "B" -> Set("A"), "A" -> Set())
 
     LaneDagDiagram(history).render(node => t" $node")
     // ●  A
@@ -144,7 +144,7 @@ entry .TreeDiagram   a tree laid out as lines of tiles, rendered through a `Tree
       case class Taxon(name: Text, children: List[Taxon] = Nil)
       given Taxon is Expandable = _.children
 
-      TreeDiagram(Taxon(t"a", List(Taxon(t"b")))).nodes.to[List].map(_.name)   // List(a, b)
+      TreeDiagram(Taxon("a", List(Taxon("b")))).nodes.to[List].map(_.name)   // List(a, b)
       ```
   entry .by   a diagram of the given roots, with children found by a function
       `TreeDiagram.by[node](node => children)(roots*)`: the right form when the structure is
@@ -171,7 +171,7 @@ entry .TreeDiagram   a tree laid out as lines of tiles, rendered through a `Tree
 
       case class Taxon(name: Text, children: List[Taxon] = Nil)
 
-      TreeDiagram.by[Taxon](_.children)(Taxon(t"the quick brown fox"), Taxon(t"leaf"))
+      TreeDiagram.by[Taxon](_.children)(Taxon("the quick brown fox"), Taxon("leaf"))
       . flow(11)(_.name).to[List]
       // List(├─the quick, │ brown fox, └─leaf)
       ```
@@ -213,7 +213,7 @@ entry .TreeDiagram   a tree laid out as lines of tiles, rendered through a `Tree
         ```scala
         import soundness.*
 
-        given TreeDiagram.Style[Text] = TreeDiagram.TextualStyle(t"  ", t"└─", t"├─", t"│ ")
+        given TreeDiagram.Style[Text] = TreeDiagram.TextualStyle("  ", "└─", "├─", "│ ")
         ```
 
         On a follow-on row, `branch` is rendered as `extender` and `last` as `space`, so the
@@ -262,12 +262,12 @@ entry .DagDiagram   the dense drawing of a graph: one line per node, every edge 
       import dagStyles.boxDrawingDagStyle
 
       val types = Dag
-        ( t"Any"       -> Set(),
-          t"Matchable" -> Set(t"Any"),
-          t"AnyVal"    -> Set(t"Matchable"),
-          t"AnyRef"    -> Set(t"Matchable"),
-          t"Int"       -> Set(t"AnyVal"),
-          t"String"    -> Set(t"AnyRef") )
+        ( "Any"       -> Set(),
+          "Matchable" -> Set("Any"),
+          "AnyVal"    -> Set("Matchable"),
+          "AnyRef"    -> Set("Matchable"),
+          "Int"       -> Set("AnyVal"),
+          "String"    -> Set("AnyRef") )
 
       DagDiagram(types).render(node => t"▪ $node")
       ```
@@ -319,7 +319,7 @@ entry .DagDiagram   the dense drawing of a graph: one line per node, every edge 
         import soundness.*
 
         given DagDiagram.Style[Text] =
-          DagDiagram.TextualStyle(t"  ", t"└─", t"│ ", t"├─", t"──", t"┴─", t"│─", t"┼─")
+          DagDiagram.TextualStyle("  ", "└─", "│ ", "├─", "──", "┴─", "│─", "┼─")
         ```
     refer dendrology.DagDiagram.Style
     refer dendrology.dagStyles
@@ -360,7 +360,7 @@ entry .LaneDagDiagram   the lane drawing of a graph: nodes as bullets on vertica
       import laneDagStyles.boxDrawingLaneDagStyle
       import textMetrics.uniformMetric
 
-      val diamond = Dag(t"A" -> Set(), t"B" -> Set(t"A"), t"C" -> Set(t"A"), t"D" -> Set(t"B", t"C"))
+      val diamond = Dag("A" -> Set(), "B" -> Set("A"), "C" -> Set("A"), "D" -> Set("B", "C"))
 
       LaneDagDiagram(diamond).render(node => t" $node")             // seven lines
       LaneDagDiagram(diamond).compact.render(node => t" $node")     // pass-through rows dropped
@@ -376,8 +376,8 @@ entry .LaneDagDiagram   the lane drawing of a graph: nodes as bullets on vertica
       import laneDagStyles.boxDrawingLaneDagStyle
       import textMetrics.uniformMetric
 
-      val dag = Dag(t"A" -> Set(), t"B" -> Set(t"A"))
-      val glyph = (node: Text) => if node == t"A" then t"★ " else t"● "
+      val dag = Dag("A" -> Set(), "B" -> Set("A"))
+      val glyph = (node: Text) => if node == "A" then "★ " else "● "
 
       LaneDagDiagram(dag).render(glyph, node => t" $node")   // List(★  A, │ , ●  B)
       ```
@@ -442,8 +442,8 @@ entry .LaneDagStyles   the trait holding `LaneDagDiagram.Style` and `LaneDagDiag
         import textMetrics.uniformMetric
 
         given LaneDagDiagram.Style[Text] = LaneDagDiagram.TextualStyle
-          ( t"  ", t"│ ", t"──", t"╰─", t"╯ ", t"╭─", t"╮ ",
-            t"┴─", t"┬─", t"├─", t"┤ ", t"┼─", t"──", t"● " )
+          ( "  ", "│ ", "──", "╰─", "╯ ", "╭─", "╮ ",
+            "┴─", "┬─", "├─", "┤ ", "┼─", "──", "● " )
         ```
     refer dendrology.LaneDagDiagram.Style
     refer dendrology.laneDagStyles
@@ -495,7 +495,7 @@ entry .LayeredDagDiagram   the layered drawing of a graph: nodes in levels by de
       import laneDagStyles.boxDrawingLaneDagStyle
       import textMetrics.uniformMetric
 
-      val diamond = Dag(t"A" -> Set(), t"B" -> Set(t"A"), t"C" -> Set(t"A"), t"D" -> Set(t"B", t"C"))
+      val diamond = Dag("A" -> Set(), "B" -> Set("A"), "C" -> Set("A"), "D" -> Set("B", "C"))
 
       LayeredDagDiagram(diamond).render(node => t"● $node  ")   // A; then B and C; then D
       ```

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 0b8ca4089f384b050608a1b43a7bd209
++       val line: Text = "\"Exit,\npursued by a bear\""
+
+@ 3 1 0 083b0a03fcff721f13daa7d580a7e319
++       val line: Text = "\"Exit,\npursued by a bear\""
+
+@ 3 1 0 1919f775043a0c1f14e17f17477c59f0
++       val line: Text = "\"Exit,\npursued by a bear\""

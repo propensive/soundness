@@ -5,14 +5,14 @@ import soundness
 
 info   text as a typed value: `Text`, the `t"…"` interpolator, and a vocabulary of operations over any textual type
 detail
-    _Gossamer_ is the text library: the operations on `Text` — the opaque alias of the JVM's
-    `String` which Soundness uses in place of `String` everywhere — and the typeclasses which
+    _Gossamer_ is the text library: the operations on `Text` — Soundness's name for the
+    JVM's `String`, whose own methods are hidden in favor of these — and the typeclasses which
     make those same operations available on any other textual type, such as an ANSI-styled
     `Teletype`, an `Ascii` byte string or a `Writing` of grapheme clusters.
 
-    A `Text` is written with the `t"…"` interpolator, which substitutes any value that is
-    `Showable` and processes escapes while the code compiles, or with `txt"…"`, which also
-    folds a paragraph written across several source lines into one. Its operations are plain
+    A `Text` is written as a literal, `"…"`; with the `t"…"` interpolator, which substitutes
+    any value that is `Showable` and processes escapes while the code compiles; or with
+    `txt"…"`, which also folds a paragraph written across several source lines into one. Its operations are plain
     verbs: `cut` divides at a delimiter and `join` reassembles; `keep`, `skip`, `snip`,
     `before`, `after`, `upto`, `from` and `segment` slice by count or by ordinal position;
     `lower`, `upper`, `capitalize`, `trim`, `pad`, `fit` and `sub` transform; `starts`, `ends`,
@@ -24,12 +24,12 @@ detail
     import soundness.*
     import textMetrics.uniformMetric
 
-    val name = t"Nick Bottom"
-    name.words.map(_.keep(1)).join            // t"NB"
-    name.cut(t" ").head.upper                 // t"NICK"
-    name.offsetOf(t"Bott")                    // an Optional ordinal, present here
-    name.pad(15, Rtl, '.')                    // t"....Nick Bottom"
-    t"one,two".cut(t",").join(t"(", t", ", t")")   // t"(one, two)"
+    val name = "Nick Bottom"
+    name.words.map(_.keep(1)).join            // "NB"
+    name.cut(" ").head.upper                 // "NICK"
+    name.offsetOf("Bott")                    // an Optional ordinal, present here
+    name.pad(15, Rtl, '.')                    // "....Nick Bottom"
+    "one,two".cut(",").join("(", ", ", ")")   // "(one, two)"
     ```
 
     Most of the vocabulary is written once, over the `Textual` typeclass, so a type with a
@@ -82,38 +82,36 @@ refer gossamer.Collation
 refer gossamer.Proximity
 refer gossamer.Decimalizer
 
-entry .t   the `t"…"` interpolator: a `Text` from a literal, with `Showable` substitutions; and a `t"…"` pattern
+entry .t   the `t"…"` interpolator: a `Text` from a literal, with `Showable` substitutions
   detail
       `t"Hello, $name!"` builds a `Text`. Each literal part is escape-processed while the
       code compiles (`\n`, `\t`, `→`, `\\`, `\$`; a bad escape is a compile error at the
       offending character), and each substitution is rendered through the `Showable` instance
       for its type — a value with no `Showable` is a compile error, _a value of `T` is not
-      Showable_, rather than a silent `toString`. The result is `Text`, never `String`.
+      Showable_, rather than a silent `toString`. The result is a `Text`.
 
       ```scala
       import soundness.*
 
-      val name = t"Hamlet"
+      val name = "Hamlet"
       val count = 3
-      t"Hello, $name! You have $count messages."   // t"Hello, Hamlet! You have 3 messages."
-      t"tab\there"                                  // a real tab between the words
+      t"Hello, $name! You have $count messages."   // "Hello, Hamlet! You have 3 messages."
+      "tab\there"                                  // a real tab between the words
       ```
 
-      The same prefix is a pattern: `case t"quit" =>` matches a `Text` equal to the literal,
-      through `SimpleTExtractor`. The pattern form takes no substitutions. `fuzzy` accepts
-      `t"…"` patterns in its cases, too.
+      A text with nothing to substitute needs no prefix: `"quit"` is a `Text`, as an expression
+      and as a pattern. Write `t"…"` for its substitutions.
 
       ```scala
       import soundness.*
 
       def respond(command: Text): Text = command match
-        case t"quit" => t"goodbye"
-        case other   => t"unknown command: $other"
+        case "quit" => "goodbye"
+        case other  => t"unknown command: $other"
       ```
 
       `txt"…"` is the variant for multi-line prose, and `a"…"` makes an `Ascii`.
   refer gossamer.txt
-  refer gossamer.SimpleTExtractor
   refer gossamer.fuzzy
 
 entry .txt   the `txt"…"` interpolator: a `Text` with wrapped source lines folded into one
@@ -127,13 +125,13 @@ entry .txt   the `txt"…"` interpolator: a `Text` with wrapped source lines fol
     import soundness.*
 
     txt"""This message is written
-          across several lines."""      // t"This message is written across several lines."
+          across several lines."""      // "This message is written across several lines."
 
     txt"""Hello
           world
 
           Bonjour
-          le monde"""                   // t"Hello world\nBonjour le monde"
+          le monde"""                   // "Hello world\nBonjour le monde"
     ```
 
     Substitutions are rendered through `Showable`, as in `t"…"`, and are normalized with the
@@ -152,14 +150,6 @@ entry .a   the `a"…"` interpolator: an `Ascii` byte string, checked to be ASCI
     a"hello $name".bytes.length   // 11
     a"hello café"                 // does not compile
     ```
-
-entry .SimpleTExtractor   the extractor behind a `t"…"` pattern: equality with the literal
-  detail
-      `case t"quit" =>` desugars to a `SimpleTExtractor(t"quit")` whose `#unapply` is equality
-      with the scrutinee. It exists so that `t"…"` can be written in a pattern as well as an
-      expression; there is rarely a reason to construct one directly.
-  entry #text   the literal the pattern matches
-  entry #unapply   whether the scrutinee equals `#text`
 
 entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Writing`, `Teletype`
   detail
@@ -190,7 +180,7 @@ entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Wri
       def initials[textual: Textual { type Result = Char }](name: textual): textual =
         name.words.map(_.keep(1).upper).join
 
-      initials(t"nick bottom")   // t"NB"
+      initials("nick bottom")   // "NB"
       ```
 
       The instances for `Text` (`.text`) and, through their companions, for `Ascii` and
@@ -203,7 +193,7 @@ entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Wri
   refer gossamer.Writing
   refer gossamer.Ascii
   entry .apply   `Textual[textual](text)`: converts a `Text` into any textual type
-      The explicit form of `#apply`: `Textual[Teletype](t"plain")` wraps plain text as a styled
+      The explicit form of `#apply`: `Textual[Teletype]("plain")` wraps plain text as a styled
       value with no styling, and `Textual[Text](text)` is the identity.
   entry .text   the `Textual` instance for `Text` itself, with `Char` elements and `Showable` for `Show`
       Length, access, `indexOf`, `segment` and `map` go straight to the underlying `String`;
@@ -253,10 +243,10 @@ entry .append   appends a value to the contextual `Draft`, inside a `build` bloc
     import soundness.*
 
     Text.build:
-      append(t"x = ")
+      append("x = ")
       append(42)
       append('!')
-    // t"x = 42!"
+    // "x = 42!"
     ```
 
 entry .appendln   appends a value and then a newline to the contextual `Draft`
@@ -274,7 +264,7 @@ entry .build   `Text.build` scopes a `TextBuilder` to a block; `Array.build` fil
 
     val table: Text = Text.build:
       for row <- 1 to 3 do
-        append(t"row ")
+        append("row ")
         appendln(row)
     ```
 
@@ -283,8 +273,8 @@ entry .build   `Text.build` scopes a `TextBuilder` to a block; `Array.build` fil
     `Pue.apply` and `Ascii`'s concatenation use it. The lambda's array must not escape.
 
 entry .fill   `Text.fill(length)(index => char)`: a text of a given length, one character per index
-    The index is zero-based (`Int`), so `Text.fill(3)(_ => '-')` is `t"---"` and
-    `Text.fill(3)(i => ('a' + i).toChar)` is `t"abc"`.
+    The index is zero-based (`Int`), so `Text.fill(3)(_ => '-')` is `"---"` and
+    `Text.fill(3)(i => ('a' + i).toChar)` is `"abc"`.
 
 entry .ascii   `Text.ascii(bytes)` and `bytes.ascii`: decodes a `Data` as US-ASCII text
     Both forms decode each byte as one ASCII character; a byte above 127 becomes the
@@ -299,7 +289,7 @@ entry .utf8   decodes a `Data` as UTF-8 text
     import soundness.*
     import codepages.utf8Codepage
 
-    t"Adélaïde".in[Data].utf8   // t"Adélaïde"
+    "Adélaïde".in[Data].utf8   // "Adélaïde"
     ```
 
 entry .utf16   decodes a `Data` as UTF-16 text, honoring a byte-order mark
@@ -331,16 +321,16 @@ entry .cut   divides a text at every occurrence of a delimiter, into a list prov
     ```scala
     import soundness.*
 
-    t"one,two,three".cut(t",")        // List(t"one", t"two", t"three")
-    t",one,two".cut(',')              // List(t"", t"one", t"two")
-    t"a1b22c".cut(r"[0-9]+")          // List(t"a", t"b", t"c")
-    t"k=v=w".cut(t"=", 2)             // List(t"k", t"v=w")
-    t"no commas".cut(t",").head       // t"no commas"
+    "one,two,three".cut(",")        // List("one", "two", "three")
+    ",one,two".cut(',')              // List("", "one", "two")
+    "a1b22c".cut(r"[0-9]+")          // List("a", "b", "c")
+    "k=v=w".cut("=", 2)             // List("k", "v=w")
+    "no commas".cut(",").head       // "no commas"
     ```
 
     A positive `limit` caps the number of pieces, the last taking the remainder; a limit of
     zero or less means unlimited. Trailing empty pieces are kept, as `String.split` keeps them
-    with a positive limit, so `t"a,".cut(t",")` is `List(t"a", t"")`. `words`, `lines`,
+    with a positive limit, so `"a,".cut(",")` is `List("a", "")`. `words`, `lines`,
     `unkebab` and `unsnake` are cuts at a space, a newline, `-` and `_`.
 
 entry .Cuttable   the typeclass behind `cut`: how a textual type is divided at a kind of delimiter
@@ -354,7 +344,7 @@ entry .Cuttable   the typeclass behind `cut`: how a textual type is divided at a
   entry .textualText   any textual cut by a literal `Text`; and any `Text`-cuttable type cut by a `Char`
       Two givens share the name. The first serves any `Textual` with `Countable`, scanning
       with `Textual#indexOf` and slicing with `segment`; the second derives `Cuttable by Char`
-      from a type's `Cuttable by Text` instance, so `cut(',')` works wherever `cut(t",")` does.
+      from a type's `Cuttable by Text` instance, so `cut(',')` works wherever `cut(",")` does.
   entry .textualRegex   any textual cut at the matches of a `Regex`
       The pieces *between* matches, with the text after the last match as the final piece. A
       zero-width match at the cursor is not a cut, so the scan always advances. `Text` itself
@@ -368,32 +358,32 @@ entry .Cuttable   the typeclass behind `cut`: how a textual type is divided at a
   entry #cut   the pieces of a text divided at a delimiter, at most `limit` of them, never none
 
 entry .words   a text cut at every space
-    `text.words` is `text.cut(t" ")`: consecutive spaces yield empty pieces, and no other
+    `text.words` is `text.cut(" ")`: consecutive spaces yield empty pieces, and no other
     whitespace is a boundary. The result is non-empty.
 
 entry .lines   a text cut at every newline
-    `text.lines` is `text.cut(t"\n")`; a `\r` before the newline stays on its line.
+    `text.lines` is `text.cut("\n")`; a `\r` before the newline stays on its line.
 
 entry .unkebab   the words of a kebab-case identifier: cut at every `-`
-    `t"one-two-three".unkebab` is `List(t"one", t"two", t"three")`. The inverse of `kebab`.
+    `"one-two-three".unkebab` is `List("one", "two", "three")`. The inverse of `kebab`.
 
 entry .unsnake   the words of a snake-case identifier: cut at every `_`
-    `t"one_two_three".unsnake` is `List(t"one", t"two", t"three")`. The inverse of `snake`.
+    `"one_two_three".unsnake` is `List("one", "two", "three")`. The inverse of `snake`.
 
 entry .uncamel   the words of a camel-case or Pascal-case identifier, each lowercased
     Breaks before every uppercase letter after the first character, and lowercases each word:
-    `t"oneTwoThree".uncamel` and `t"OneTwoThree".uncamel` are both `List(t"one", t"two",
-    t"three")`. A run of capitals is one word per letter (`t"parseXML"` gives `parse`, `x`,
+    `"oneTwoThree".uncamel` and `"OneTwoThree".uncamel` are both `List("one", "two",
+    "three")`. A run of capitals is one word per letter (`"parseXML"` gives `parse`, `x`,
     `m`, `l`). `kebab`, `snake`, `dotted`, `spaced`, `camel` and `pascal` rejoin the words in
     another convention:
 
     ```scala
     import soundness.*
 
-    t"oneTwoThree".uncamel.kebab    // t"one-two-three"
-    t"oneTwoThree".uncamel.snake    // t"one_two_three"
-    t"oneTwoThree".uncamel.dotted   // t"one.two.three"
-    t"one-two-three".unkebab.camel  // t"oneTwoThree"
+    "oneTwoThree".uncamel.kebab    // "one-two-three"
+    "oneTwoThree".uncamel.snake    // "one_two_three"
+    "oneTwoThree".uncamel.dotted   // "one.two.three"
+    "one-two-three".unkebab.camel  // "oneTwoThree"
     ```
 
 entry .join   concatenates a collection of texts, with optional separators and brackets
@@ -406,16 +396,16 @@ entry .join   concatenates a collection of texts, with optional separators and b
     ```scala
     import soundness.*
 
-    List(t"one", t"two", t"three").join                      // t"onetwothree"
-    List(t"one", t"two", t"three").join(t", ")               // t"one, two, three"
-    List(t"one", t"two", t"three").join(t", ", t" and ")     // t"one, two and three"
-    List(t"one", t"two").join(t"(", t", ", t")")             // t"(one, two)"
-    List(t"a", t"b", t"c").join(t"[", t", ", t" and ", t"]") // t"[a, b and c]"
+    List("one", "two", "three").join                      // "onetwothree"
+    List("one", "two", "three").join(", ")               // "one, two, three"
+    List("one", "two", "three").join(", ", " and ")     // "one, two and three"
+    List("one", "two").join("(", ", ", ")")             // "(one, two)"
+    List("a", "b", "c").join("[", ", ", " and ", "]") // "[a, b and c]"
     ```
 
     The five forms are: no separator; a separator; left bracket, separator and right bracket;
     a separator and a distinct *penultimate* separator placed before the last element, for
-    prose; and all four. Two elements with a penultimate separator give `t"a and b"`.
+    prose; and all four. Two elements with a penultimate separator give `"a and b"`.
 
     When the elements are not themselves joinable — `List(1, 2, 3)` — the separator is an
     *element*, interleaved into a rebuilt collection of the receiver's shape:
@@ -461,7 +451,7 @@ entry .Joinable   the typeclass behind `join`: how a collection of values become
         `Reshapable`. The choice is made by given priority, since for a `List[Text]` both
         readings would apply and overloading cannot rank them.
     entry .joinable   elements which are `Joinable` join into one of them, with separators of that type
-        `List(t"a", t"b").join(t",")` is `t"a,b"`. The element may be widened to a joinable
+        `List("a", "b").join(",")` is `"a,b"`. The element may be widened to a joinable
         supertype, so a list of a `Text` subtype joins as `Text`.
     entry .Fallback   the lower-priority assembly: separators interleaved as elements
       detail
@@ -476,28 +466,28 @@ entry .Joinable   the typeclass behind `join`: how a collection of values become
 
 entry .pascal   words joined in Pascal case: each capitalized, no separator
     An extension on any `Traversable` of a textual type with `Char` elements:
-    `List(t"one", t"two").pascal` is `t"OneTwo"`. Each word is lowercased and then
-    capitalized, so `List(t"ONE", t"two").pascal` is also `t"OneTwo"`.
+    `List("one", "two").pascal` is `"OneTwo"`. Each word is lowercased and then
+    capitalized, so `List("ONE", "two").pascal` is also `"OneTwo"`.
 
 entry .camel   words joined in camel case: Pascal case with the first letter lowered
-    `List(t"one", t"two", t"three").camel` is `t"oneTwoThree"`. `uncamel` is its inverse.
+    `List("one", "two", "three").camel` is `"oneTwoThree"`. `uncamel` is its inverse.
 
 entry .snake   words joined with `_`
-    `List(t"one", t"two").snake` is `t"one_two"`; the words are not recased. `unsnake` is its
+    `List("one", "two").snake` is `"one_two"`; the words are not recased. `unsnake` is its
     inverse.
 
 entry .kebab   words joined with `-`
-    `List(t"one", t"two").kebab` is `t"one-two"`; the words are not recased. `unkebab` is its
+    `List("one", "two").kebab` is `"one-two"`; the words are not recased. `unkebab` is its
     inverse.
 
 entry .dotted   words joined with `.`
-    `List(t"one", t"two").dotted` is `t"one.two"`.
+    `List("one", "two").dotted` is `"one.two"`.
 
 entry .spaced   words joined with a space
-    `List(t"one", t"two").spaced` is `t"one two"`, the inverse of `words`.
+    `List("one", "two").spaced` is `"one two"`, the inverse of `words`.
 
 entry .length   the number of elements in a textual value: characters, bytes or graphemes
-    `t"hello".length` is `5`; `Writing(t"👨‍👩‍👧").length` is `1`, one grapheme. An inline
+    `"hello".length` is `5`; `Writing("👨‍👩‍👧").length` is `1`, one grapheme. An inline
     extension on any `Textual` type, through `Textual#length`.
 
 entry .plain   the plain `Text` of any textual value, with styling dropped
@@ -506,11 +496,11 @@ entry .plain   the plain `Text` of any textual value, with styling dropped
     measure the plain text.
 
 entry .init   a textual value without its last element
-    `t"Hello".init` is `t"Hell"`, and the empty text's `init` is empty. The same as
+    `"Hello".init` is `"Hell"`, and the empty text's `init` is empty. The same as
     `skip(1, Rtl)`; `tail` is the general collection operation for the other end.
 
 entry .chars   the characters of a textual value as a frozen `Array[Char]`
-    `t"Hello".chars.to[List]` is `List('H', 'e', 'l', 'l', 'o')`. The array is of the plain
+    `"Hello".chars.to[List]` is `List('H', 'e', 'l', 'l', 'o')`. The array is of the plain
     text's characters, whatever the textual type. `text` on a frozen `Array[Char]` is the
     inverse.
 
@@ -518,36 +508,36 @@ entry .text   a frozen `Array[Char]` as a `Text`
     `chars.text` is the inverse of `chars`.
 
 entry .slices   a textual value divided into pieces of a fixed size
-    `t"abcdefg".slices(3)` is `List(t"abc", t"def", t"g")`: every piece but the last has
+    `"abcdefg".slices(3)` is `List("abc", "def", "g")`: every piece but the last has
     exactly `size` elements, and the last has whatever remains. Works on any `Textual` type
     through `segment`, so a styled text's pieces keep their styling. The empty text gives one
     empty piece.
 
 entry .punch   splits a textual value at an ordinal, dropping the element there
-    `t"key=value".punch(Quat)` is `(t"key", t"value")`: everything before the ordinal, and
+    `"key=value".punch(Quat)` is `("key", "value")`: everything before the ordinal, and
     everything after it, with the element at the ordinal itself removed. Compare `snip`,
     which splits between elements and keeps them all.
 
 entry .justify   widens a text to a width by distributing extra spaces among its inter-word gaps
     Full justification: the space left in `width` once the words are counted is shared
     among the gaps between them as evenly as it divides, with any wider gaps spread along
-    the line, so `t"a b c d".justify(12)` is `t"a  b   c   d"`. A gap is never narrower
+    the line, so `"a b c d".justify(12)` is `"a  b   c   d"`. A gap is never narrower
     than one space, so a text already wider than `width` comes back with single spaces, and
     a single word comes back alone. Only the plain character count is considered, not
     display width.
 
 entry .contains   whether a textual value contains a substring, or a character
-    `t"hello world".contains(t"ello")` and `t"hello".contains('e')` are `true`; every text
+    `"hello world".contains("ello")` and `"hello".contains('e')` are `true`; every text
     contains the empty text. The substring is plain `Text`, so a styled text is searched by
     its characters. For a position rather than a yes or no, use `offsetOf`.
 
 entry .chomp   removes a prefix (or, with `Rtl`, a suffix) from a textual value, if it is there
-    `t"Sir Toby".chomp(t"Sir ")` is `t"Toby"`, and `t"file.txt".chomp(t".txt", Rtl)` is
-    `t"file"`; a text without the affix is returned unchanged, so `chomp` is safe to apply
+    `"Sir Toby".chomp("Sir ")` is `"Toby"`, and `"file.txt".chomp(".txt", Rtl)` is
+    `"file"`; a text without the affix is returned unchanged, so `chomp` is safe to apply
     without a `starts` or `ends` check first.
 
 entry .offsetOf   the position of a substring's first (or, with `Rtl`, last) occurrence, as an `Optional` ordinal
-    `t"hello world".offsetOf(t"o")` is the ordinal `Quin`, and `offsetOf(t"o", Rtl)` the
+    `"hello world".offsetOf("o")` is the ordinal `Quin`, and `offsetOf("o", Rtl)` the
     ordinal of the last `o`; a substring which does not occur is `Unset`, never a sentinel.
     The result is an `Ordinal`, so it feeds `before`, `after`, `upto`, `from`, `punch` and
     `segment` directly, which is how a text is taken apart around a delimiter:
@@ -558,31 +548,31 @@ entry .offsetOf   the position of a substring's first (or, with `Rtl`, last) occ
       code
           import soundness.*
 
-          val header = t"Content-Type: text/html; charset=utf-8"
-          val colon = header.offsetOf(t":")              // an Optional[Ordinal], present
+          val header = "Content-Type: text/html; charset=utf-8"
+          val colon = header.offsetOf(":")              // an Optional[Ordinal], present
     frame
       label Take the name before it
       code
           import soundness.*
 
-          val header = t"Content-Type: text/html; charset=utf-8"
-          val name = header.offsetOf(t":").let(header.before(_))    // t"Content-Type"
+          val header = "Content-Type: text/html; charset=utf-8"
+          val name = header.offsetOf(":").let(header.before(_))    // "Content-Type"
     frame
       label And the value after it, trimmed
       code
           import soundness.*
 
-          val header = t"Content-Type: text/html; charset=utf-8"
-          val value = header.offsetOf(t":").let(header.after(_).trim)
-          // t"text/html; charset=utf-8"
+          val header = "Content-Type: text/html; charset=utf-8"
+          val value = header.offsetOf(":").let(header.after(_).trim)
+          // "text/html; charset=utf-8"
     frame
       label Then split the value at the first parameter
       code
           import soundness.*
 
-          val header = t"Content-Type: text/html; charset=utf-8"
-          val value = header.offsetOf(t":").let(header.after(_).trim)
-          val media = value.let { v => v.offsetOf(t";").lay(v)(v.before(_)) }   // t"text/html"
+          val header = "Content-Type: text/html; charset=utf-8"
+          val value = header.offsetOf(":").let(header.after(_).trim)
+          val media = value.let { v => v.offsetOf(";").lay(v)(v.before(_)) }   // "text/html"
     ##
     ```
 
@@ -591,13 +581,13 @@ entry .offsetOf   the position of a substring's first (or, with `Rtl`, last) occ
     it. An empty substring is found at `Prim` from the left and is `Unset` from the right.
 
 entry .tally   the number of non-overlapping occurrences of a substring
-    `t"banana".tally(t"an")` is `2`, and `t"aaaa".tally(t"aa")` is `2`, since each
+    `"banana".tally("an")` is `2`, and `"aaaa".tally("aa")` is `2`, since each
     occurrence is counted from the end of the one before. The empty substring tallies `0`.
-    This is the substring form; `count(predicate)` on a text — `t"banana".count(_ == 'a')`
+    This is the substring form; `count(predicate)` on a text — `"banana".count(_ == 'a')`
     — is the collections' operation, which is why the substring form has its own name.
 
 entry .search   the substrings of a textual value which a regular expression matches
-    `t"a1b22c".search(r"[0-9]+")` is a `Chain` of `t"1"` and `t"22"`, each a slice of the
+    `"a1b22c".search(r"[0-9]+")` is a `Chain` of `"1"` and `"22"`, each a slice of the
     receiver (so a styled text's matches keep their styling). With `overlap = true`, a match
     may begin inside the one before it. It needs a `Regex.Engine` in scope, which the `r"…"`
     literal's form supplies. For the pieces *between* matches, use `cut`.
@@ -614,37 +604,37 @@ entry .extract   scans a textual value with a partial function of regex patterns
     ```scala
     import soundness.*
 
-    t"x=1, y=22".extract:
+    "x=1, y=22".extract:
       case r"$key([a-z])=$value([0-9]+)" => (key, value)
     ```
 
 entry .lower   a textual value in lower case
-    `t"Hello World".lower` is `t"hello world"`, mapping each character with `Char#toLower`.
+    `"Hello World".lower` is `"hello world"`, mapping each character with `Char#toLower`.
     Requires `Char` elements, so it is available on `Text`, `Writing` is excluded, and a
     styled text keeps its styling.
 
 entry .upper   a textual value in upper case
-    `t"Hello World".upper` is `t"HELLO WORLD"`, mapping each character with `Char#toUpper`;
+    `"Hello World".upper` is `"HELLO WORLD"`, mapping each character with `Char#toUpper`;
     a character with no single-character upper case (`ß`) is left alone.
 
 entry .capitalize   a textual value with its first character in upper case
-    `t"hello".capitalize` is `t"Hello"` and `t"kingLear".capitalize` is `t"KingLear"`; the rest
+    `"hello".capitalize` is `"Hello"` and `"kingLear".capitalize` is `"KingLear"`; the rest
     is unchanged. The empty text stays empty.
 
 entry .uncapitalize   a textual value with its first character in lower case
-    `t"Hello".uncapitalize` is `t"hello"`; `camel` is `pascal` followed by this.
+    `"Hello".uncapitalize` is `"hello"`; `camel` is `pascal` followed by this.
 
 entry .trim   a textual value without its leading and trailing whitespace, or one side's with a `Bidi`
-    `t"  Hello \n".trim` is `t"Hello"`, and `trim(Ltr)` or `trim(Rtl)` strips one side only.
+    `"  Hello \n".trim` is `"Hello"`, and `trim(Ltr)` or `trim(Rtl)` strips one side only.
     Whitespace is what `Char#isWhitespace` says: spaces, tabs, newlines and the other
     Unicode space separators. Text which is all whitespace trims to the empty text.
 
 entry .blank   whether a textual value is empty or all whitespace
-    `t"  \t".blank` and `t"".blank` are `true`; for emptiness alone, use the collections'
+    `"  \t".blank` and `"".blank` are `true`; for emptiness alone, use the collections'
     `nil`.
 
 entry .pinpoint   the ordinal of the first character satisfying a predicate, from a start, in either direction
-    `t"oh, Hello World".pinpoint(_.isUpper)` is `Quin`, the position of `H`;
+    `"oh, Hello World".pinpoint(_.isUpper)` is `Quin`, the position of `H`;
     `pinpoint(_.isUpper, Sen)` begins the search at the sixth character and finds `W`; and
     `pinpoint(!_.isWhitespace, bidi = Rtl)` scans from the end. The result is `Unset` when no
     character satisfies the predicate. It is the positional primitive beneath `trim`, `blank`
@@ -653,22 +643,22 @@ entry .pinpoint   the ordinal of the first character satisfying a predicate, fro
     without a start or direction.
 
 entry .tr   maps every character; or replaces one character with another
-    `t"ABC".tr(_.toLower)` is `t"abc"`, and `t"one,two".tr(',', ';')` is `t"one;two"`. A
+    `"ABC".tr(_.toLower)` is `"abc"`, and `"one,two".tr(',', ';')` is `"one;two"`. A
     character-for-character transliteration which never changes the length; for a
     substring, use `sub`.
 
 entry .erase   a textual value with every occurrence of the given characters removed
-    `t"a-b_c".erase('-', '_')` is `t"abc"`.
+    `"a-b_c".erase('-', '_')` is `"abc"`.
 
 entry .broken   inserts a break character wherever two adjacent characters satisfy a predicate
     `text.broken((left, right) => …)` tests each adjacent pair and inserts `break` — a
     zero-width space by default — between the two when the predicate holds, so a long
-    identifier can be given soft break points for wrapping: `t"camelCaseName".broken((a, b)
+    identifier can be given soft break points for wrapping: `"camelCaseName".broken((a, b)
     => a.isLower && b.isUpper)` marks each word boundary. A text of fewer than two
     characters is unchanged.
 
 entry .pad   extends a textual value with a character to a width, on the right or, with `Rtl`, the left
-    `t"123".pad(5)` is `t"123  "` and `t"123".pad(5, Rtl, '0')` is `t"00123"`; text already
+    `"123".pad(5)` is `"123  "` and `"123".pad(5, Rtl, '0')` is `"00123"`; text already
     at or past the width is unchanged, never truncated. The width is measured through the
     `Text is Measurable` given in scope (`textMetrics.uniformMetric` counts one column per
     character; `wideCharacterWidthMetric` counts two for CJK and emoji), so padding aligns
@@ -678,53 +668,53 @@ entry .pad   extends a textual value with a character to a width, on the right o
     import soundness.*
     import textMetrics.uniformMetric
 
-    t"123".pad(5, Rtl)   // t"  123"
+    "123".pad(5, Rtl)   // "  123"
     ```
 
 entry .center   pads a textual value on both sides to a width
-    `t"ab".center(6)` is `t"  ab  "`, with the odd column, when there is one, on the left.
+    `"ab".center(6)` is `"  ab  "`, with the odd column, when there is one, on the left.
     Measured through the `Text is Measurable` given in scope, as `pad` is.
 
 entry .fit   forces a textual value to an exact width, padding or truncating as needed
-    `t"123".fit(5)` is `t"123  "`, `t"12345".fit(3)` is `t"123"`, and with `Rtl` the padding
-    goes on the left and the truncation keeps the right: `t"12345".fit(3, Rtl)` is `t"345"`
-    and `t"123".fit(5, Rtl, '.')` is `t"..123"`. Measured through the `Text is Measurable`
+    `"123".fit(5)` is `"123  "`, `"12345".fit(3)` is `"123"`, and with `Rtl` the padding
+    goes on the left and the truncation keeps the right: `"12345".fit(3, Rtl)` is `"345"`
+    and `"123".fit(5, Rtl, '.')` is `"..123"`. Measured through the `Text is Measurable`
     given in scope.
 
 entry .ossify   replaces every space with a non-breaking space
-    `t"a b".ossify` has U+00A0 between the letters, so a line-wrapping layout keeps the
+    `"a b".ossify` has U+00A0 between the letters, so a line-wrapping layout keeps the
     words together.
 
 entry .subscripts   a textual value with every character replaced by its subscript form
-    `t"2".subscripts` is `t"₂"`; a character with no Unicode subscript becomes a space.
+    `"2".subscripts` is `"₂"`; a character with no Unicode subscript becomes a space.
 
 entry .superscripts   a textual value with every character replaced by its superscript form
-    `t"23".superscripts` is `t"²³"`; a character with no Unicode superscript becomes a space.
+    `"23".superscripts` is `"²³"`; a character with no Unicode superscript becomes a space.
 
 entry .sub   replaces occurrences of a substring, or of a regular expression's matches, in a `Text`
-    `t"naive".sub(t"i", t"ï")` is `t"naïve"`, and every occurrence is replaced unless a
-    `count` is given: `t"aaa".sub(t"a", t"b", 2)` is `t"bba"`. A literal replacement is
-    inserted verbatim — `\` and `$` in it are not escapes — so `t"a.b".sub(t".", t"\\.")`
+    `"naive".sub("i", "ï")` is `"naïve"`, and every occurrence is replaced unless a
+    `count` is given: `"aaa".sub("a", "b", 2)` is `"bba"`. A literal replacement is
+    inserted verbatim — `\` and `$` in it are not escapes — so `"a.b".sub(".", "\\.")`
     gives `a\.b`. With a `Regex` as the pattern, `$1` in the replacement refers to the
-    first group: `t"ab".sub(r"(a)b", t"$$1c")` is `t"ac"`. Matches do not overlap:
-    `t"fofofoo".sub(t"fofo", t"momo")` is `t"momofoo"`.
+    first group: `"ab".sub(r"(a)b", t"$$1c")` is `"ac"`. Matches do not overlap:
+    `"fofofoo".sub("fofo", "momo")` is `"momofoo"`.
 
 entry .urlEncode   a `Text` percent-encoded as a URL query component, in UTF-8
-    `t"hello world".urlEncode` is `t"hello+world"` and `t"é".urlEncode` is `t"%C3%A9"`: the
+    `"hello world".urlEncode` is `"hello+world"` and `"é".urlEncode` is `"%C3%A9"`: the
     form encoding, in which a space is `+`. `urlDecode` reverses it.
 
 entry .urlDecode   decodes a percent-encoded `Text`, with `+` as a space
-    `t"%2B".urlDecode` is `t"+"` and `t"+".urlDecode` is `t" "`.
+    `"%2B".urlDecode` is `"+"` and `"+".urlDecode` is `" "`.
 
 entry .punycode   an internationalized domain name in its ASCII (Punycode) form
-    `t"www.äpfel.com".punycode` is `t"www.xn--pfel-koa.com"`, through `java.net.IDN`.
+    `"www.äpfel.com".punycode` is `"www.xn--pfel-koa.com"`, through `java.net.IDN`.
 
 entry .sysData   the bytes of a `Text` in the system codepage, as a frozen array
-    `t"hello".sysData` is the bytes `104, 101, 108, 108, 111`. For a chosen encoding, use
+    `"hello".sysData` is the bytes `104, 101, 108, 108, 111`. For a chosen encoding, use
     `text.in[Data]` with a `codepages` given in scope.
 
 entry .proximity   the distance between two `Text`s under the `Proximity` measure in scope
-    `t"Hello world".proximity(t"Hello orld")` is `1` under `proximities.levenshteinProximity`
+    `"Hello world".proximity("Hello orld")` is `1` under `proximities.levenshteinProximity`
     (and `caseSensitivity.caseSensitive`): the result type is the measure's `Operand` — an
     `Int` for Levenshtein and prefix measures, a `Double` for Jaro, Jaro–Winkler and
     normalized Levenshtein. Both a `Proximity` and a `CaseSensitivity` must be imported by
@@ -735,11 +725,11 @@ entry .proximity   the distance between two `Text`s under the `Proximity` measur
     import proximities.levenshteinProximity
     import caseSensitivity.caseSensitive
 
-    t"kitten".proximity(t"sitting")   // 3
+    "kitten".proximity("sitting")   // 3
     ```
 
 entry .fuzzy   matches a `Text` against literal cases by proximity rather than equality
-    `text.fuzzy() { case t"hello" => … }` evaluates the case whose literal is nearest the
+    `text.fuzzy() { case "hello" => … }` evaluates the case whose literal is nearest the
     text under the `Proximity by Double` measure in scope, which must be a distance such as
     `proximities.normalizedLevenshteinProximity`, with ties going to the earlier case. A
     `threshold` bounds the distance a case may be chosen at; a text further than it from
@@ -752,11 +742,11 @@ entry .fuzzy   matches a `Text` against literal cases by proximity rather than e
     import proximities.normalizedLevenshteinProximity
     import caseSensitivity.caseInsensitive
 
-    t"hlelo".fuzzy(0.5):
-      case t"hello"   => t"english"
-      case t"bonjour" => t"french"
+    "hlelo".fuzzy(0.5):
+      case "hello"   => "english"
+      case "bonjour" => "french"
       case other      => t"unknown: $other"
-    // t"english"
+    // "english"
     ```
 
 entry .Proximity   a measure of the distance between two `Text`s: the typeclass behind `proximity`, `fuzzy` and `Lexicon`
@@ -772,7 +762,7 @@ entry .Proximity   a measure of the distance between two `Text`s: the typeclass 
       import proximities.levenshteinProximity
       import caseSensitivity.caseInsensitive
 
-      t"Hello".proximity(t"hello")   // 0
+      "Hello".proximity("hello")   // 0
       ```
 
       `#Triangulable` is `true` for a measure which is a metric obeying the triangle
@@ -798,7 +788,7 @@ entry .proximities   the string-similarity measures, each a `Proximity` given to
       import proximities.jaroWinklerProximity
       import caseSensitivity.caseSensitive
 
-      t"martha".proximity(t"marhta")   // about 0.96
+      "martha".proximity("marhta")   // about 0.96
       ```
 
       Levenshtein and prefix distances are `Int`s, and zero means identical; the Jaro,
@@ -807,7 +797,7 @@ entry .proximities   the string-similarity measures, each a `Proximity` given to
       (zero means identical); `fuzzy`, which picks the case with the smallest value, expects
       a distance.
   entry .levenshteinProximity   the Levenshtein edit distance: single-character insertions, deletions and substitutions
-      `t"kitten".proximity(t"sitting")` is `3`. The distance between a text and the empty
+      `"kitten".proximity("sitting")` is `3`. The distance between a text and the empty
       text is the text's length. A true metric (`Triangulable = true`), so it is what a
       `Lexicon` is built over. Computed in two rows of integers, so memory is linear in the
       shorter text.
@@ -822,7 +812,7 @@ entry .proximities   the string-similarity measures, each a `Proximity` given to
       Jaro, plus a tenth of the common-prefix length (capped at four) times what Jaro
       leaves short of `1.0`; it favors texts which begin alike, as misspellings often do.
   entry .prefixProximity   the length of the common prefix of two texts
-      `t"interview".proximity(t"internal")` is `5`. A larger number means *more* alike; it
+      `"interview".proximity("internal")` is `5`. A larger number means *more* alike; it
       is a building block of `jaroWinklerProximity` rather than a distance for `fuzzy`.
 
 entry .CaseSensitivity   whether two characters count as the same: a policy every proximity measure consults
@@ -845,19 +835,19 @@ entry .caseSensitivity   the case-matching policies, each a `CaseSensitivity` gi
             locally:
               import proximities.levenshteinProximity
               import caseSensitivity.caseSensitive
-              t"Hello".proximity(t"hello")   // 1: `H` and `h` differ
+              "Hello".proximity("hello")   // 1: `H` and `h` differ
       alternative Case-insensitive
         code
             locally:
               import proximities.levenshteinProximity
               import caseSensitivity.caseInsensitive
-              t"Hello".proximity(t"hello")   // 0: they are the same
+              "Hello".proximity("hello")   // 0: they are the same
       alternative Smart case
         code
             locally:
               import proximities.levenshteinProximity
               import caseSensitivity.smartCase
-              (t"hello".proximity(t"Hello"), t"Hello".proximity(t"hello"))   // (0, 1)
+              ("hello".proximity("Hello"), "Hello".proximity("hello"))   // (0, 1)
       ##
       ```
   entry .caseSensitive   characters match only when they are equal
@@ -871,7 +861,7 @@ entry .Collation   a total ordering of `Text`: what sorting and comparing text r
   detail
       Text has no natural order — whether `café` sorts before `caff` depends on the language
       and the purpose — so Soundness has no ambient one: sorting a `List[Text]`, or writing
-      `t"a" < t"b"`, needs a `Collation` in scope, and does not compile without one. A
+      `"a" < "b"`, needs a `Collation` in scope, and does not compile without one. A
       collation is imported by name from the `collations` package (`unicodeCollation` for
       dictionary order, `codepointCollation` for a fast, table-free order) or built from a
       hieroglyph `CollationTable` with `.apply`, and `collationComparable` turns it into the
@@ -883,8 +873,8 @@ entry .Collation   a total ordering of `Text`: what sorting and comparing text r
       import collations.unicodeCollation
       import sortingAlgorithms.timsort
 
-      List(t"caff", t"café", t"cafe").sort   // List(t"cafe", t"café", t"caff")
-      t"apple" < t"banana"                    // true
+      List("caff", "café", "cafe").sort   // List("cafe", "café", "caff")
+      "apple" < "banana"                    // true
       ```
 
       `#compare` gives the `Comparison` of two texts, and `#key` a sort key: an array of
@@ -909,7 +899,7 @@ entry .collationComparable   makes `Text` `Comparable` whenever a `Collation` is
     import soundness.collationComparable
     import collations.codepointCollation
 
-    t"b" < t"a"   // false
+    "b" < "a"   // false
     ```
 
 entry .collations   the sort orders for text, each a `Collation` given to import by name
@@ -924,14 +914,14 @@ entry .collations   the sort orders for text, each a `Collation` given to import
               import soundness.collationComparable
               import collations.unicodeCollation
               import sortingAlgorithms.timsort
-              List(t"B", t"a", t"café", t"cafe").sort   // List(t"a", t"B", t"cafe", t"café")
+              List("B", "a", "café", "cafe").sort   // List("a", "B", "cafe", "café")
       alternative Codepoint
         code
             locally:
               import soundness.collationComparable
               import collations.codepointCollation
               import sortingAlgorithms.timsort
-              List(t"B", t"a", t"café", t"cafe").sort   // List(t"B", t"a", t"cafe", t"café")
+              List("B", "a", "café", "cafe").sort   // List("B", "a", "cafe", "café")
       ##
       ```
 
@@ -959,12 +949,12 @@ entry .Decimalizer   renders a `Double` as decimal text to a chosen precision, a
       ```scala
       import soundness.*
 
-      Decimalizer(3).decimalize(-3.14159)                  // t"-3.14"
-      Decimalizer(5).decimalize(6.0221408e23)              // t"6.0221×10²³"
-      Decimalizer(decimalPlaces = 1).decimalize(9.96)      // t"10.0"
-      Decimalizer(2).decimalize(9.99)                      // t"10"
-      Decimalizer(4).decimalize(999.96)                    // t"1.000×10³"
-      Decimalizer(7, exponentMultiple = 3).decimalize(6.0221408e23)   // t"602.2141×10²¹"
+      Decimalizer(3).decimalize(-3.14159)                  // "-3.14"
+      Decimalizer(5).decimalize(6.0221408e23)              // "6.0221×10²³"
+      Decimalizer(decimalPlaces = 1).decimalize(9.96)      // "10.0"
+      Decimalizer(2).decimalize(9.99)                      // "10"
+      Decimalizer(4).decimalize(999.96)                    // "1.000×10³"
+      Decimalizer(7, exponentMultiple = 3).decimalize(6.0221408e23)   // "602.2141×10²¹"
       ```
 
       A `given Decimalizer(3)` in scope then makes every `show` of a floating-point number
@@ -980,7 +970,7 @@ entry .Decimalizer   renders a `Double` as decimal text to a chosen precision, a
       are `Unset`, three significant figures are used.
   entry #decimalPlaces   the number of digits after the decimal point, used when `#significantFigures` is `Unset`
   entry #decimalPoint   the decimal point character, `.` by default
-      `Decimalizer(7, decimalPoint = '·').decimalize(6.626070e-34)` is `t"6·626070×10¯³⁴"`.
+      `Decimalizer(7, decimalPoint = '·').decimalize(6.626070e-34)` is `"6·626070×10¯³⁴"`.
   entry #minusSign   the character written before a negative number, `-` by default
   entry #plusSign   the character written before a positive number, or `Unset` (the default) for none
   entry #exponent   the text between the mantissa and the exponent, `×10` by default
@@ -1006,17 +996,17 @@ entry .decimalConverters   the `DecimalConverter` alternatives to a `Decimalizer
 
 entry .Numerous   a word with its singular and plural endings, for counting things in prose
   detail
-      `Numerous(t"item")(3)` is `t"items"` and `Numerous(t"item")(1)` is `t"item"`. The
+      `Numerous("item")(3)` is `"items"` and `Numerous("item")(1)` is `"item"`. The
       endings are `s` and nothing by default, and are given for irregular words:
-      `Numerous(t"quer", t"ies", t"y")`. A collection may be passed in place of a count.
+      `Numerous("quer", "ies", "y")`. A collection may be passed in place of a count.
 
       ```scala
       import soundness.*
 
-      val files = Numerous(t"file")
+      val files = Numerous("file")
       def report(n: Int): Text = t"$n ${files(n)} changed"
-      report(1)   // t"1 file changed"
-      report(2)   // t"2 files changed"
+      report(1)   // "1 file changed"
+      report(2)   // "2 files changed"
       ```
   entry #word   the stem the endings are added to
   entry #pluralEnd   the ending for any count but one; `s` by default
@@ -1041,15 +1031,15 @@ entry .Bidi   the direction an operation works from: `Ltr` (the start) or `Rtl` 
     `Bidi` is anticipation's enum, re-exported here with its cases so that `import
     gossamer.*` has the whole slicing vocabulary. `keep`, `skip`, `pad`, `fit`, `trim`,
     `chomp`, `offsetOf` and `pinpoint` each take a `Bidi`, `Ltr` by default, and `Rtl` makes
-    them work from the end: `t"Hello".keep(2, Rtl)` is `t"lo"`.
+    them work from the end: `"Hello".keep(2, Rtl)` is `"lo"`.
 
 entry .Ltr   left-to-right: from the start of the text, the default direction
-    `Bidi.Ltr`, re-exported so it can be written bare: `t"123".pad(5, Ltr, '.')` is
-    `t"123.."`.
+    `Bidi.Ltr`, re-exported so it can be written bare: `"123".pad(5, Ltr, '.')` is
+    `"123.."`.
 
 entry .Rtl   right-to-left: from the end of the text
-    `Bidi.Rtl`, re-exported so it can be written bare: `t"123".pad(5, Rtl, '.')` is
-    `t"..123"`, and `t"Hello".skip(1, Rtl)` is `t"Hell"`.
+    `Bidi.Rtl`, re-exported so it can be written bare: `"123".pad(5, Rtl, '.')` is
+    `"..123"`, and `"Hello".skip(1, Rtl)` is `"Hell"`.
 
 entry .reversibleTextual   a `Reversible` instance for any textual type, for a companion to publish
     `reverse` is one extension for collections and text alike, driven by rudiments'
@@ -1093,11 +1083,11 @@ entry .Writing   a text segmented into grapheme clusters: the characters a reade
       ```scala
       import soundness.*
 
-      Writing(t"abc").graphemeCount           // 3
+      Writing("abc").graphemeCount           // 3
       Writing(Text("👨‍👩‍👧")).graphemeCount     // 1
       Writing(Text("🇬🇧🇫🇷")).length           // 2
-      Writing(t"").boundaries.length          // 1: the single boundary at position 0
-      Writing(t"héllo").keep(2).text          // t"hé", whatever `é` is made of
+      Writing("").boundaries.length          // 1: the single boundary at position 0
+      Writing("héllo").keep(2).text          // "hé", whatever `é` is made of
       ```
 
       Under a `Grapheme is Measurable` in scope (from a `textMetrics` given), `.measurable`
@@ -1110,7 +1100,7 @@ entry .Writing   a text segmented into grapheme clusters: the characters a reade
   entry .empty   the empty writing
   entry .showable   shows a writing as its plain text
   entry .inspectable   inspects a writing as `w"…"` with `·` between its graphemes
-      `Writing(t"a\r\nb").inspect` is `w"a·\r\n·b"`: the segmentation is what distinguishes
+      `Writing("a\r\nb").inspect` is `w"a·\r\n·b"`: the segmentation is what distinguishes
       one writing from another, so it is what inspection shows.
   entry .concatenable   `left + right` on writings, with the boundaries recomputed
   entry .measurable   the display width of a writing: the sum of its graphemes' widths
@@ -1168,8 +1158,8 @@ entry .Ascii   a byte string of ASCII characters, made with `a"…"`
 
       val greeting: Ascii = a"hello"
       greeting.bytes.length          // 5
-      (greeting + a", world").plain  // t"hello, world"
-      greeting.inspect               // t"ascii\"hello\""
+      (greeting + a", world").plain  // "hello, world"
+      greeting.inspect               // "ascii\"hello\""
       ```
 
       Its companion's members — `apply`, its `Builder`, the `showable`, `inspectable`,
@@ -1192,7 +1182,7 @@ entry .textDecodable   decodes a `Data` to `Text` through the `Charset` in scope
     import textSanitizers.skipSanitizer
 
     val bytes: Data = Data(0x41, 0x42)
-    bytes.as[Text]   // t"AB"
+    bytes.as[Text]   // "AB"
     ```
 
 entry .enumIdentification   how an enum's case names are written as text, each an `Identifiable` given to import by name
@@ -1210,8 +1200,8 @@ entry .enumIdentification   how an enum's case names are written as text, each a
       enum Verbosity:
         case Quiet, Normal, VeryLoud
 
-      summon[Verbosity is Identifiable].encode(t"VeryLoud")   // t"very-loud"
-      summon[Verbosity is Identifiable].decode(t"very-loud")  // t"VeryLoud"
+      summon[Verbosity is Identifiable].encode("VeryLoud")   // "very-loud"
+      summon[Verbosity is Identifiable].decode("very-loud")  // "VeryLoud"
       ```
 
       A CLI flag typed `Flag[Verbosity]` then reads `--verbosity very-loud`, and a JSON or
@@ -1239,14 +1229,14 @@ entry .Lexicon   a BK-tree over a vocabulary: finds every term within a given di
       import proximities.levenshteinProximity
       import caseSensitivity.caseSensitive
 
-      val lexicon = Lexicon(List(t"book", t"boot", t"cook", t"look", t"bake"))
-      lexicon.search(t"book", 0)   // Set(t"book"): exact matches only
-      lexicon.search(t"booq", 1)   // Set(t"book", t"boot"): within one edit
+      val lexicon = Lexicon(List("book", "boot", "cook", "look", "bake"))
+      lexicon.search("book", 0)   // Set("book"): exact matches only
+      lexicon.search("booq", 1)   // Set("book", "boot"): within one edit
       ```
 
-      A lexicon may map each term to a value (`Lexicon(Map(t"colour" -> Color.Blue))`),
+      A lexicon may map each term to a value (`Lexicon(Map("colour" -> Color.Blue))`),
       in which case a search returns the values. It is mutable: `#update` adds a term,
-      `lexicon(t"term") = value`, and the structure is not safe to share between threads
+      `lexicon("term") = value`, and the structure is not safe to share between threads
       while being built.
   refer gossamer.Proximity
   refer gossamer.proximities
@@ -1279,9 +1269,9 @@ entry .Dictionary   a dense trie from `Text` keys to values, for exact and prefi
       ```scala
       import soundness.*
 
-      val dictionary = Dictionary(t"color" -> 0, t"colour" -> 1)
-      dictionary(t"color")    // 0
-      dictionary(t"colo")     // Unset
+      val dictionary = Dictionary("color" -> 0, "colour" -> 1)
+      dictionary("color")    // 0
+      dictionary("colo")     // Unset
       dictionary.size         // 2
       ```
 
@@ -1298,7 +1288,7 @@ entry .Dictionary   a dense trie from `Text` keys to values, for exact and prefi
   entry .Alphabet   the characters a dictionary's keys may use, each mapped to a dense slot
     detail
         A fixed mapping from `Char` to a slot in `[0, size)`, with `-1` for a character
-        outside it. `Alphabet.of(t"abc…")` numbers the characters of a string in order; the
+        outside it. `Alphabet.of("abc…")` numbers the characters of a string in order; the
         default builders derive one from the keys automatically, so most callers never make
         one. Only characters below 128 can be in an alphabet. An alphabet is pure and may be
         shared by every dictionary built over it.
@@ -1330,7 +1320,7 @@ entry .Dictionary   a dense trie from `Text` keys to values, for exact and prefi
       The primitive of every lookup: start at `#root` and step once per character.
   entry #value   the value at a node, or `null` where no key ends there
   entry #apply   the value for a key, or `Unset`; also a lookup of a slice of a character buffer
-      `dictionary(t"key")` is the exact-key form. `dictionary(buffer, offset, length)` looks
+      `dictionary("key")` is the exact-key form. `dictionary(buffer, offset, length)` looks
       up the characters of a mutable `Array[Char]` slice without allocating a `Text`, for a
       parser which already holds a buffer.
   entry #size   the number of keys stored
@@ -1338,7 +1328,7 @@ entry .Dictionary   a dense trie from `Text` keys to values, for exact and prefi
   entry #entries   every `(key, value)` pair, in alphabet order
   entry #add   a new dictionary with one more entry, as `#+` with the key and value separate
   entry #+   a new dictionary with an entry added, rebuilt with an alphabet covering both
-      `dictionary + (t"key" -> value)`. The value type widens to a common supertype.
+      `dictionary + ("key" -> value)`. The value type widens to a common supertype.
   entry #++   a new dictionary with several entries added
 
 entry .internal   the macro implementations behind `t"…"`, `txt"…"`, `a"…"`, `extract` and `fuzzy`, and the opaque types' home

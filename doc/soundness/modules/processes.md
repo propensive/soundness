@@ -127,8 +127,8 @@ row  command  one argument, escaped, as described below
 A filename which contains a space stays one argument, and a list becomes several:
 
 ```scala
-val file = t"a file.txt"
-val flags = List(t"-l", t"-a")
+val file = "a file.txt"
+val flags = List("-l", "-a")
 ```
 
 ```scala fuel
@@ -176,7 +176,7 @@ val inner = sh"echo 'Hello world'"
 run
 ##
 Out.println(sh"sh -c '$inner'".exec[Text]().trim)
-Out.println(Command(t"echo", t"a b").escape)
+Out.println(Command("echo", "a b").escape)
 ```
 
 An argument which contains a space, a quote or a character special to the shell is therefore
@@ -293,7 +293,7 @@ typecheck
 ##
 sh"sh -c 'read line; stty size'".pty().session: terminal ?=>
   terminal.resize(132, 50)
-  t"\r".writeTo(terminal)
+  "\r".writeTo(terminal)
   terminal.text().trim
 ```
 
@@ -314,7 +314,7 @@ running command can be read and changed through its `Job`:
 typecheck
 ##
 sh"head -c 2".pty(termios = Termios.raw).session: terminal ?=>
-  t"hi".writeTo(terminal)
+  "hi".writeTo(terminal)
   val canonical: Boolean = terminal.mode.canonical
   terminal.mode = Termios.cooked
   terminal.text()

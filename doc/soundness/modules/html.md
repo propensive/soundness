@@ -72,9 +72,9 @@ which convert to HTML, such as `Text`, adds children:
 run
 ##
 Out.println(Br.show)
-Out.println(Img(src = t"image.jpg").show)
+Out.println(Img(src = "image.jpg").show)
 Out.println(Div(Hr, P("Hello world")).show)
-Out.println(Textarea(name = t"details", rows = 5)("Details go here").show)
+Out.println(Textarea(name = "details", rows = 5)("Details go here").show)
 ```
 
 Attributes and children form separate groups of arguments. Either may be omitted, neither
@@ -150,7 +150,7 @@ Substitutions are allowed wherever they fit the surrounding markup, and each is 
 its position:
 
 ```scala
-val content = t"important"
+val content = "important"
 val location = url"https://example.com/dog.jpg"
 ```
 
@@ -204,7 +204,7 @@ Img(width = 64.5)
 The set of types which are accepted without an import is still incomplete. Until it is
 filled, the simplest course is to make `Text` acceptable for every attribute, with one
 import. That is `attributives.textAttributive`, which is already in scope above, and is what
-lets `src = t"image.jpg"` stand where a URL is expected.
+lets `src = "image.jpg"` stand where a URL is expected.
 
 The `class` attribute is awkward, because `class` is a keyword in Scala. Instead of writing
 it in backticks, name the class as a method on the tag:
@@ -243,7 +243,7 @@ which is rendered as list items declares that it produces `"li"` content:
 given listRenderable: (List[Text] is Renderable in "li") =
   list => Html.Fragment(list.map(Li(_))*)
 
-val items = List(t"one", t"two", t"three")
+val items = List("one", "two", "three")
 ```
 
 With that in scope, a `List[Text]` can be placed inside a `<ul>`:
@@ -274,8 +274,8 @@ row  `element.name = value`  an `Html.Element`  the element with the attribute a
 Here an attribute is added by assignment:
 
 ```scala
-val image: Html.Element of "img" in Whatwg = Img(src = t"puppy.jpg")
-val described = image.alt = t"An image of a young dog"
+val image: Html.Element of "img" in Whatwg = Img(src = "puppy.jpg")
+val described = image.alt = "An image of a young dog"
 ```
 
 ```scala fuel
@@ -295,7 +295,7 @@ with `read` or `load`. `load` reads a whole document. It gives a `Document[Html]
 `Html.Doctype` header and a root `<html>` node:
 
 ```scala
-val document = t"<html><head><title>Hello</title></head><body><p>Hello</p></body></html>".load[Html]
+val document = "<html><head><title>Hello</title></head><body><p>Hello</p></body></html>".load[Html]
 ```
 
 `read` is for fragments. Called as `read[Html]`, it accepts anything from a single node to
@@ -303,7 +303,7 @@ several, and gives whichever of `Html.Element`, `Html.Comment`, `Html.Text` or
 `Html.Fragment` the source yields:
 
 ```scala
-val text = t"This is some <em>important</em> text"
+val text = "This is some <em>important</em> text"
 ```
 
 ```scala fuel
@@ -329,19 +329,19 @@ it names:
 ```scala
 import parsing.trackPositions
 
-val tracked = t"<html>\n  <body>\n    <p class=\"x\">Hi</p>\n  </body>\n</html>".load[Html]
-val paragraph = Html.Path().element(t"html").element(t"body").element(t"p")
+val tracked = "<html>\n  <body>\n    <p class=\"x\">Hi</p>\n  </body>\n</html>".load[Html]
+val paragraph = Html.Path().element("html").element("body").element("p")
 ```
 
 ```scala fuel
 run
 ##
 Out.println(tracked.locate(paragraph).let(_.line).inspect)
-Out.println(tracked.locate(paragraph.attribute(t"class")).let(_.column).inspect)
+Out.println(tracked.locate(paragraph.attribute("class")).let(_.column).inspect)
 ```
 
 A path begins at the root. Each step names a child element by its label and, for the second
-and later children with that label, its position, so `element(t"p", 2)` is the second
+and later children with that label, its position, so `element("p", 2)` is the second
 paragraph. A final `attribute` step names one of the last element's attributes.
 
 A position spans the whole element, from its start tag to the end of its end tag. An
@@ -474,8 +474,8 @@ which the traits are mixed:
 
 ```scala
 case class HomePage(content: Html of Flow)
-extends Archetype, Masthead, Hero(t"Welcome"), Archetype.StandardMetadata(t"A home page"):
-  override def pageTitle = t"Welcome"
+extends Archetype, Masthead, Hero("Welcome"), Archetype.StandardMetadata("A home page"):
+  override def pageTitle = "Welcome"
 
 val page = HomePage(P("Hello world")).document
 ```

@@ -12,7 +12,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      val speech = t"Tomorrow, and tomorrow, and tomorrow".in[Data]
+      val speech = "Tomorrow, and tomorrow, and tomorrow".in[Data]
 
       val windows = speech.stream.gather(0): region =>
         (count, window) => count + 1
@@ -26,7 +26,7 @@ frame
         def capacity(substrate: Substrate): Int = 1
         def depth: Int = 16
 
-      val speech = t"Tomorrow, and tomorrow, and tomorrow".in[Data]
+      val speech = "Tomorrow, and tomorrow, and tomorrow".in[Data]
 
       val windows = speech.stream.gather(0): region =>
         (count, window) => count + 1

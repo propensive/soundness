@@ -13,7 +13,7 @@ frame
 
       case class Ticket(@field(1) play: Text, @field(2) seat: Int)
 
-      val message: Protobuf = Ticket(t"Pericles", 12).in[Protobuf]
+      val message: Protobuf = Ticket("Pericles", 12).in[Protobuf]
       val bytes: Data = message.encode
 frame
   label Bytes in one step
@@ -23,7 +23,7 @@ frame
 
       case class Ticket(@field(1) play: Text, @field(2) seat: Int)
 
-      val bytes: Data = Ticket(t"Pericles", 12).in[Data over Protobuf]
+      val bytes: Data = Ticket("Pericles", 12).in[Data over Protobuf]
 frame
   label And a value again
   highlight read[Ticket..Protobuf]  parsed and decoded
@@ -32,7 +32,7 @@ frame
 
       case class Ticket(@field(1) play: Text, @field(2) seat: Int)
 
-      val bytes: Data = Ticket(t"Pericles", 12).in[Data over Protobuf]
+      val bytes: Data = Ticket("Pericles", 12).in[Data over Protobuf]
       val ticket: Ticket = bytes.read[Ticket in Protobuf]
 ##
 ```

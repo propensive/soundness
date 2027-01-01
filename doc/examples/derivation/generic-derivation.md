@@ -14,7 +14,7 @@ frame
 
       case class Pair(label: Text, count: Int)
 
-      val sum: Pair = Pair(t"Rosen", 10) + Pair(t"crantz", 15)
+      val sum: Pair = Pair("Rosen", 10) + Pair("crantz", 15)
 ##
 ```
 

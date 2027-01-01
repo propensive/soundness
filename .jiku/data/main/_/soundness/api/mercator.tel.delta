@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0b33f1ef93e84ea30baf24b4649c8470
++     "abc".bind { char => t"$char$char" }   // "aabbcc"

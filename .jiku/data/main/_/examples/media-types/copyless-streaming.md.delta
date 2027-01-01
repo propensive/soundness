@@ -1,0 +1,18 @@
+jiku 2 release
+
+@ 5 5 0 04010173c849a6b219fb244a518075b3
++         "--xyz\r\n" +
++         "Content-Disposition: form-data; name=\"portrait\"; filename=\"droeshout.png\"\r\n" +
++         "\r\n" +
++         "pixels\r\n" +
++         "--xyz--\r\n"
+
+@ 5 5 0 11d36cc4103bf7ed1d0a9ffde6db7887
++         "--xyz\r\n" +
++         "Content-Disposition: form-data; name=\"portrait\"; filename=\"droeshout.png\"\r\n" +
++         "\r\n" +
++         "pixels\r\n" +
++         "--xyz--\r\n"
+
+@ 0 1 0 0058aadf4a8f99820de2416b5fa4dcaf
++       val filename = upload.at("portrait").let(_.filename)

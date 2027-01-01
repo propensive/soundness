@@ -15,7 +15,7 @@ alternative A thread for each connection
 
       def serve(): Unit = supervise:
         SocketServer(8080).handle:
-          Http.Response(Http.Ok)(t"All the world's a stage")
+          Http.Response(Http.Ok)("All the world's a stage")
 alternative An event loop
   highlight frontends.reactiveFrontend  a handler must not block
   code
@@ -25,7 +25,7 @@ alternative An event loop
 
       def serve(): Unit = supervise:
         SocketServer(8080).handle:
-          Http.Response(Http.Ok)(t"All the world's a stage")
+          Http.Response(Http.Ok)("All the world's a stage")
 ##
 ```
 

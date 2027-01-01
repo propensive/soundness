@@ -12,14 +12,14 @@ alternative An edit distance
       import proximities.levenshteinProximity
       import caseSensitivity.caseSensitive
 
-      val closeness: Int = t"Rosalind".proximity(t"Rosaline")
+      val closeness: Int = "Rosalind".proximity("Rosaline")
 alternative A similarity
   highlight Double  a fraction between zero and one
   code
       import proximities.jaroProximity
       import caseSensitivity.caseSensitive
 
-      val closeness: Double = t"Rosalind".proximity(t"Rosaline")
+      val closeness: Double = "Rosalind".proximity("Rosaline")
 ##
 ```
 

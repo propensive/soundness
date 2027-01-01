@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 0606cf9b44347f581518b2970d727513
++       val fury = Discovery.Service("fury", Tcp)
+
+@ 2 1 0 0a6a37b34fdf26f017f12a4c03f8d20d
++       val fury = Discovery.Service("fury", Tcp)

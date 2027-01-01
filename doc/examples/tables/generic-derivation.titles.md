@@ -14,7 +14,7 @@ frame
 
       case class Play(title: Text, firstPerformed: Int)
 
-      val plays = List(Play(t"Hamlet", 1601), Play(t"Twelfth Night", 1602))
+      val plays = List(Play("Hamlet", 1601), Play("Twelfth Night", 1602))
       val table = plays.tabulation.grid(40)
 frame
   label A title of its own
@@ -26,9 +26,9 @@ frame
       case class Play(title: Text, firstPerformed: Int)
 
       given relabelling: Table.Relabelling[Play]:
-        def relabelling() = Map(t"firstPerformed" -> t"Year")
+        def relabelling() = Map("firstPerformed" -> "Year")
 
-      val plays = List(Play(t"Hamlet", 1601), Play(t"Twelfth Night", 1602))
+      val plays = List(Play("Hamlet", 1601), Play("Twelfth Night", 1602))
       val table = plays.tabulation.grid(40)
 ##
 ```

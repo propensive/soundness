@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       `locate(t"green")` on `Rgba` is `(16, 8)`: the channel starts sixteen bits up from the
+!       least significant bit and is eight bits wide, so `(word >>> 16) & 0xff` is its value.
+@ 0 2 0 1e18fc4e2a5c10c60a781b47103538bb
++     detail
++         `locate(t"green")` sur `Rgba` donne `(16, 8)` : le canal commence seize bits au-dessus du
++         bit de poids faible et fait huit bits de large ; `(word >>> 16) & 0xff` est donc sa
++         valeur.

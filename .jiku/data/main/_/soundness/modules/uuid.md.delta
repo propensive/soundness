@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 14127deeaa2b310609d83c168a57ed78
++ Out.println(Uuid.parse("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").text)
+
+@ 0 1 0 0c06cc5e946841490219e070b540bd6d
++ Uuid.parse("not-a-uuid")
+
+@ 0 3 0 079781588338297b0b46a503efcc2aa0
++ Out.println(Uuid.extract("not-a-uuid").inspect)
++ Out.println(identify("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").text)
++ Out.println(identify("not-a-uuid").text)

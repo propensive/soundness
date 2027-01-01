@@ -1,0 +1,91 @@
+jiku 2 release
+
+@ 0 1 0 1ed1bd904def568018b2775f634e6ae5
++   "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+
+@ 0 1 0 0f0e2efe3d0fb0db14d7bb88148484f4
++ "Hello world".encrypt(InitializationVector.random)
+
+@ 0 1 0 1fab86a5e7c742f404d6a23e9414d23c
++   "Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize.decrypt.as[Text]
+
+@ 0 1 0 16a4debc30f7ac1a08c0ed87a7139149
++ val password = Password("hunter2")
+
+@ 1 1 0 18eab1dbd086d0670d64fbfdc59ca05a
++   "secret".encrypt(InitializationVector.random)
+
+@ 1 1 0 12f108b7da0f3b670b03e86663c793da
++   "secret".encrypt(InitializationVector.random)
+
+@ 0 1 0 1a7bf8301e0935ee0b72c9548dc22a45
++ val document = "an important document"
+
+@ 0 1 0 09b10d167bdeeb23009ba1a95be63843
++ Out.println(signer.public.verify("a forged document", signature).inspect)
+
+@ 0 1 0 03a79f64699b862a19ec5c4822ab4658
++ val secret = "shared secret".in[Data]
+
+@ 0 1 0 02790edfb0daa4ec19aa1f71916bf051
++ val box = sessionKey.seal(nonce, "header".bytestream, "message".bytestream)
+
+@ 0 1 0 02ee80190936362703234509060a71ba
++ Out.println(sessionKey.unseal(nonce, "header".bytestream, box).read[Text])
+
+@ 0 1 0 13dab917ac1789f21d2dd1d352ac6f3d
++ sessionKey.unseal(nonce, "another header".bytestream, box).read[Text]
+
+@ 0 3 0 1d22e955aed805dc0deb244d7f9b4db9
++ val material: Data = "an agreed secret".in[Data]
++ val derived: Data = KeyDerivation.hkdf[Sha2[256]](material, Data(), "session".in[Data], 32)
++ val slow: Data = KeyDerivation.pbkdf2[Sha2[256]]("hunter2".in[Data], "salt".in[Data], 4096, 32)
+
+@ 0 1 0 13f89ed9d55d050d0c2e21cb988a909c
++ Out.println(pemText.cut("\n").head)
+
+@ 0 1 0 038c3d35b4fcc369182b2b8b320b7e34
++ val keyText = """-----BEGIN OPENSSH PRIVATE KEY-----
+
+@ 0 1 0 03760eefbfe7c67c1d6ddd9927205bfe
++ Out.println(sshKey.public.verify("message", sshKey.sign("message")).inspect)
+
+@ 0 1 0 03ca76a5c1e8788f1ce68d6226122ee2
++ val line = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
+
+@ 0 1 0 1587b7274fcbf52b0095db00cd9ae0ab
++ Out.println((OpenSsh.line(sshPublicKey, "test@example") == line).inspect)
+
+@ 0 1 0 0cccbb0df63bf4061f23cd6a92ff3307
++ val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String("hello")))
+
+@ 0 1 0 03bfe0633d05d8ae1794e3e989cd2f10
++ val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
+
+@ 0 1 0 0b6a960d8d89df5e16cae3e4e6168a53
++   Certificate.selfSigned(subject, privateKey, validity, BigInt(1), alternatives = List("example.com"))
+
+@ 0 1 0 12539b6e2352809503f9580462740bef
++ Out.println(certificate.pem.serialize.cut("\n").head)
+
+@ 0 1 0 093cb1ad424706df0679227f7baaf81f
++ val identity = Distinguished(commonName = "swarm.example.com")
+
+@ 0 1 0 14042cdcbf206fa619717cc548c387e3
++   Certificate.issued(subject, tlsKey.public, identity, swarmKey, validity, BigInt(2), alternatives = List("example.com"))
+
+@ 0 1 0 08652a31fbb1eae70f1ddc2a47b2d8fc
++ Out.println(named.or("nobody"))
+
+@ 0 1 0 09f4f40c08bdd8e40c0354a6589ebe2c
++ val authorityName = Distinguished(commonName = "Example Root")
+
+@ 0 1 0 1c8fcf43a4b9cebb0a295791578402be
++   Certificate.Request(requestKey, List("elsinore.example", "www.elsinore.example"))
+
+@ 0 1 0 0a9bd47ee6da15d21ea69f9047d3d90c
++ Out.println(request.pem.serialize.cut("\n").head)
+
+@ 0 2 0 0de3cd7a055819901e45412fa24cdea7
++   storePath.open[Keystore](Password("sesame")):
++     val server = keystore.certificate("server")

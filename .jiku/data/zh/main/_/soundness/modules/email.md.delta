@@ -1,0 +1,11 @@
+jiku 2 language
+
+!   t"Your order has shipped.".send
+!     ( subject = t"Shipping confirmation",
+@ 0 2 0 11c8c4ca61bbf50e03c1f840f74fd1e6
++   t"Your order has shipped.".send
++     ( subject = t"Shipping confirmation",
+
+!   message.send(subject = t"Monthly report", to = recipients)
+@ 0 1 0 09032c86619e82e217ce4012b676d602
++   message.send(subject = t"Monthly report", to = recipients)

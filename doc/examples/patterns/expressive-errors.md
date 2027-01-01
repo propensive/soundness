@@ -20,7 +20,7 @@ frame
 
       def pattern(source: Text): Regex raises Regex.Error = Regex(source)
 
-      val error = capture[Regex.Error](pattern(t"hello( world"))
+      val error = capture[Regex.Error](pattern("hello( world"))
       val reason: Regex.Error.Reason = error.reason
       val character: Int = error.index
 ##

@@ -14,7 +14,7 @@ frame
 
       case class Stage(width: Int, traps: Int)
 
-      val stages = t"globe: &thrust\n  width: 43\n  traps: 1\nrose: *thrust"
+      val stages = "globe: &thrust\n  width: 43\n  traps: 1\nrose: *thrust"
       val houses = stages.read[Yaml].as[Map[Text, Stage]]
 ##
 ```

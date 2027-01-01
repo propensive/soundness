@@ -1,0 +1,9 @@
+jiku 2 language
+
+!         degustation.Universe.index(t"scala/Option.tasty", Unpickler(cp"/scala/Option.tasty".read[Data]))
+@ 0 1 0 0babea850f9a593d0dfe824a86939ca9
++         degustation.Universe.index(t"scala/Option.tasty", Unpickler(cp"/scala/Option.tasty".read[Data]))
+
+!             universe.classOf(t"scala.Option").let: info =>
+@ 0 1 0 1c6ffc0276d4323d1cb49e9f0bcdc374
++             universe.classOf(t"scala.Option").let: info =>

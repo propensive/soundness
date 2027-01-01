@@ -1,0 +1,152 @@
+jiku 2 release
+
+@ 0 2 0 09252c876ddce330045a7516883e7838
++     val north = Dataset("north")(("jan", 3.0), ("feb", 5.0), ("mar", 4.0))
++     val south = Dataset("south")(("jan", 2.0), ("feb", 1.0), ("mar", 6.0))
+
+@ 0 1 0 031880aa881fa0bd1cc799bb7f721575
++     sales.fit.bands.categories           // Sequence("jan", "feb", "mar")
+
+@ 0 1 0 0b1091844bcede1c1221a840a8a7c5b2
++     sales.in[Svg].in[Xml].show.keep(4)   // "<svg"
+
+@ 0 1 0 00e3f20d7e6a6af81f78dc7ae7ee651c
++     val growth = Dataset("growth")((0.0, 0.0), (10.0, 10.0))
+
+@ 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
++     Dataset("a")(("x", 1.0)).chart(Lines())   // does not compile
+
+@ 7 2 0 072019965b56a82a144320deeb405a51
++           ( Dataset("north")(("jan", 3.0), ("feb", 5.0), ("mar", 4.0)),
++             Dataset("south")(("jan", 2.0), ("feb", 1.0), ("mar", 6.0)) )
+
+@ 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
++             val latency = Dataset("p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+
+@ 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
++             val latency = Dataset("p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+
+@ 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
++             val latency = Dataset("p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+
+@ 0 2 0 0a255be2aaca232f15ea994a6151f55f
++         val growth = Dataset("growth")((0.0, 0.0), (10.0, 10.0))
++         growth.chart(Lines()).in[Svg].in[Xml].show.contains("@font-face")   // true
+
+@ 0 1 0 158c27c070fb9ed41129c25e8d727069
++         given Chart.Standard = new Chart.Standard(grid = false, abscissaTitle = "month"):
+
+@ 0 1 0 13b979f59851759d05f6871637606e61
++         given Chart.Standard = new Chart.Standard(width = 800.0, ordinateTitle = "units sold"):
+
+@ 0 2 0 1d9f6cde5038740018c5e3ee13090bd8
++         val sales = List(Dataset("north")(("jan", 3.0), ("feb", 5.0)))
++         sales.chart(Bars()).in[Svg].in[Xml].show.contains("<circle")   // true
+
+@ 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
++       val growth = Dataset("growth")((0.0, 0.0), (10.0, 10.0))
+
+@ 0 1 0 17d4caaac40f28a409c52bd7de0f04bb
++         `Category(42)` has the label `"42"`. A `Category` is `Categorical` by its `#label`.
+
+@ 0 1 0 0732fda340b21f921b6eadb34019c6ba
++       val timings = Dataset("sort")(("small", Chart.Estimate(5.0, 4.0, 6.0)), ("large", Chart.Estimate(9.0, 8.5, 9.5)))
+
+@ 0 5 0 098088e5067e47110598f83cf3a78e1e
++       val north = Dataset("north")(("jan", 3.0), ("feb", 5.0), ("mar", 4.0))
++       val timings = Dataset("sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
++       val cities = Dataset("cities")((1.0, Noted(3.0, "Paris")), (2.0, Noted(5.0, "Rome")))
++       val year = Dataset(2024)(("jan", 1.0))   // named by any showable value
++       year.name                                 // "2024"
+
+@ 0 1 0 0b049cf9d71b135b1f240269867b2d02
++       The name is shown once, at construction: `Dataset("north")(…)`, `Dataset(2024)(…)` or
+
+@ 0 2 0 1b2e54bbead664ca082798fb40fb44e9
++       val before = Samples("before")(21.0, 22.5, 23.1, 22.8, 24.0)
++       val after = Samples("after")(18.2, 18.9, 19.5, 18.1, 19.0)
+
+@ 0 2 0 0a84e53417a4840a114a7258774318b3
++     val cities = Dataset("cities")((1.0, Noted(3.0, "Paris")), (2.0, Noted(5.0, "Rome")))
++     cities.chart(Scatter()).in[Svg].in[Xml].show.contains(">Paris<")   // true
+
+@ 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
++           ( Dataset("north")(("jan", 3.0), ("feb", 5.0), ("mar", 4.0)),
++             Dataset("south")(("jan", 2.0), ("feb", 1.0), ("mar", 6.0)) )
+
+@ 0 1 0 13cce59d482e2b4f16f69a374a3ce8d2
++       chart.fit.bands.categories     // Sequence("jan", "feb", "mar")
+
+@ 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
++           ( Dataset("north")(("jan", 3.0), ("feb", 5.0), ("mar", 4.0)),
++             Dataset("south")(("jan", 2.0), ("feb", 1.0), ("mar", 6.0)) )
+
+@ 0 1 0 011b3945348229a61b5fffee924f7681
++       val samples = Samples("s")(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
+
+@ 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
++       val growth = Dataset("growth")((0.0, 0.0), (10.0, 10.0))
++       val decay = Dataset("decay")((0.0, 10.0), (10.0, 0.0))
+
+@ 0 2 0 081d77d948a0248806224ae0f6659dd6
++       val noisy = Dataset("noisy")((0.0, 10.0), (1.0, 10.0), (2.0, 20.0), (3.0, 10.0), (4.0, 10.0))
++       noisy.chart(Lines()).in[Svg].in[Xml].show.contains("<circle")   // true
+
+@ 0 2 0 08d50df51296a9d118b6197d54556ec8
++       val growth = Dataset("growth")((0.0, 0.0), (10.0, 10.0))
++       growth.chart(Scatter()).in[Svg].in[Xml].show.contains("<circle")   // true
+
+@ 0 1 0 16d024ce46a48d640f3623015d0b2697
++       val runs = List(Samples("a")(1.0, 2.0, 3.0), Samples("b")(2.0, 4.0, 8.0))
+
+@ 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
++       val share = Dataset("share")(("a", 25.0), ("b", 75.0))
+
+@ 0 1 0 1956c5dd96b597940bbf13d9493b7c60
++       share.chart(Pie()).in[Svg].in[Xml].show.contains("75%")       // true
+
+@ 0 3 0 0bcd58662f9b0c0b052b98aec9ae1f8c
++       val parse = Step("parse", 2.0, 1.0)
++       val typecheck = Step("typecheck", 3.0, 0.5)
++       val emit = Step("emit", 1.0, 0.0)
+
+@ 0 2 0 0517e3330785b2d60189f12cf06bc320
++       val bands = Bands(Sequence("jan", "feb", "mar"))
++       bands.index("feb")    // 1
+
+@ 0 1 0 18fc8980d42ac9151d876481d3d895b0
++       bands.index("apr")    // Unset
+
+@ 0 1 0 1a7ac1784f365e9107292157aa64fc61
++       val growth = Dataset("growth")((0.0, 0.0), (10.0, 97.0))
+
+@ 0 1 0 03f50c758e4cd6ce0f5c9bd5e98782f2
++       scale.gradations(5).filter(_.major).map(_.label).to[List]         // List("0", "20", "40", "60", "80", "100")
+
+@ 0 1 0 1501c0059761309a0e98af8a6761e107
++       `Number("")` writes `250`; `Interval` writes seconds as `250ms`, `2m30s`, `1h05m`;
+
+@ 0 1 0 0b509b9216daf23c02dfe98bd60015c3
++         `Notation(spacing = Decimal, labelling = Number(""), name = Unset, unit = Unset)`
+
+@ 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
++       val sizes = Dataset("sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
+
+@ 0 1 0 12067c1bdc31b95e064a10c21e79a492
++       summon[FontMetric].width("abcde").value   // 3.0: six tenths of an em per character
+
+@ 0 2 0 14a36aebf3a97c5d07577c9a91369679
++       val growth = Dataset("growth")((0.0, 0.0), (10.0, 10.0))
++       growth.chart(Lines()).in[Svg].in[Xml].show.contains("#002b36")   // true: the backdrop
+
+@ 1 1 0 1e073357278870391c71cb3312374a26
++             val growth = Dataset("growth")((0.0, 0.0), (10.0, 97.0))
+
+@ 1 1 0 1c49b7c17c509615000360d94ef46e31
++             val growth = Dataset("growth")((0.0, 0.0), (10.0, 97.0))
+
+@ 1 1 0 01d546f95e09c7b61325c03bc7a877aa
++             val growth = Dataset("growth")((1.0, 3.0), (10.0, 4200.0))
+
+@ 1 1 0 089c3e499d73453c177744047b2b80b6
++             val growth = Dataset("growth")((1.0, 3.0), (10.0, 4200.0))

@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 4 1 0 1f2c32f3e18a567c081ad46ae299e4a7
++       val standard: Text = "tomorrow".hyphenate(hyphen = '-')
+
+@ 4 1 0 072a77108431364314da19927a17baaa
++       val standard: Text = "tomorrow".hyphenate(hyphen = '-')
+
+@ 7 1 0 11d169814e92fefc0b291de2b96401a2
++         englishHyphenation.extending(exceptions = List("to-morrow"))
+
+@ 4 1 0 0e62c74ea2cbf71c01960575a29b40a3
++       val standard: Text = "tomorrow".hyphenate(hyphen = '-')
+
+@ 7 1 0 1ce31e91cdfcf96207ede5e40659b214
++         englishHyphenation.extending(exceptions = List("to-morrow"))
+
+@ 0 2 0 0618e056e25cdf3b1b063dd2c0f7d326
++       val taught: Text = "tomorrow".hyphenate(hyphen = '-')(using players)
++       val after: Text = "tomorrow".hyphenate(hyphen = '-')

@@ -11,14 +11,14 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
 
-      val fingerprint = t"Hello world".digest[Blake3]
+      val fingerprint = "Hello world".digest[Blake3]
 frame
   label The algorithms written in Scala
   highlight soundnessProvider  pure Scala, on every platform
   code
       import providers.soundnessProvider, codepages.utf8Codepage
 
-      val fingerprint = t"Hello world".digest[Blake3]
+      val fingerprint = "Hello world".digest[Blake3]
 ##
 ```
 

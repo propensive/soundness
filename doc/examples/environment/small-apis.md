@@ -12,7 +12,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      given globe: Environment = name => if name == t"HOME" then t"/home/viola" else Unset
+      given globe: Environment = name => if name == "HOME" then "/home/viola" else Unset
 
       val text = Environment.home[Text]
 frame
@@ -21,7 +21,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      given globe: Environment = name => if name == t"HOME" then t"/home/viola" else Unset
+      given globe: Environment = name => if name == "HOME" then "/home/viola" else Unset
 
       val text = Environment.home[Text]
       val home = Environment.home[Path on Linux]

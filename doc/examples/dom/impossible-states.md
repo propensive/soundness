@@ -11,17 +11,17 @@ frame
   label An `l` where an `I` belongs
   errors show
   code
-      val heading = document.getElementByld(t"heading")
+      val heading = document.getElementByld("heading")
 frame
   label A method which `Document` declares
   highlight getElementById  from the DOM's own interface definition
   code
-      val heading = document.getElementById(t"heading")
+      val heading = document.getElementById("heading")
 frame
   label And one which its result declares, if an element is found
   highlight remove()  a member of `Element`
   code
-      val heading = document.getElementById(t"heading")
+      val heading = document.getElementById("heading")
       val cleared = heading.let((found: Foreign of "Element" from Browser) => found.remove())
 ##
 ```

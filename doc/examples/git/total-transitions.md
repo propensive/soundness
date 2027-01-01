@@ -17,7 +17,7 @@ frame
       def record(folio: Path on Local): Git.Hash =
         folio.open[Git.Worktree](Read & Write): worktree ?=>
           worktree.add(worktree / "prologue.txt")
-          worktree.commit(t"Add the prologue")
+          worktree.commit("Add the prologue")
 frame
   label A commit, on top of what was seen
   highlight Stale[Git.Head]  true when it was read
@@ -31,7 +31,7 @@ frame
         folio.open[Git.Worktree](Read & Write): worktree ?=>
           val head: Stale[Git.Head] = worktree.head()
           worktree.add(worktree / "prologue.txt")
-          worktree.commit(t"Add the prologue", head)
+          worktree.commit("Add the prologue", head)
 ##
 ```
 

@@ -38,11 +38,11 @@ detail
 
     val classpath: LocalClasspath = Bundler.applicationClasspath
     val out: Path on Local = p"/tmp/out"
-    val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
+    val source = "object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
 
     supervise:
       val compiler = Scalac[3.8](List(scalacOptions.newSyntax, scalacOptions.warnings.deprecation))
-      val process = compiler(classpath)(Map(t"hello.scala" -> source), out)
+      val process = compiler(classpath)(Map("hello.scala" -> source), out)
       val result: Compiler.Result = process.complete()
 
       process.notices.each: notice =>
@@ -53,8 +53,8 @@ detail
           Toolchain.Universe.Classfile,
           Artifact.Jar,
           out,
-          List(jarOptions.name(t"app.jar")),
-          List(EntryPoint(Fqcn(t"Main"))) )
+          List(jarOptions.name("app.jar")),
+          List(EntryPoint(Fqcn("Main"))) )
     ```
 
     The library is split into components by the tool each one wraps, so that a build takes on
@@ -135,7 +135,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
       val out: Path on Local = p"/tmp/out"
 
       supervise:
-        val process = Javac(Nil)(classpath)(Map(t"Hello.java" -> t"class Hello {}"), out)
+        val process = Javac(Nil)(classpath)(Map("Hello.java" -> "class Hello {}"), out)
         process.complete()
       ```
 
@@ -191,10 +191,10 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         val out: Path on Local = p"/tmp/out"
 
         supervise:
-          val process = Scalac[3.8](Nil)(classpath)(Map(t"bad.scala" -> t"class Bad:\n  def x: Int = \"nope\"\n"), out)
+          val process = Scalac[3.8](Nil)(classpath)(Map("bad.scala" -> "class Bad:\n  def x: Int = \"nope\"\n"), out)
 
           process.complete() match
-            case Compiler.Result.Success      => t"compiled"
+            case Compiler.Result.Success      => "compiled"
             case Compiler.Result.Failure      => t"${process.errors} errors"
             case Compiler.Result.Crash(trace) => t"crashed: ${trace.show}"
         ```
@@ -260,7 +260,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         val out: Path on Local = p"/tmp/out"
 
         supervise:
-          val process = Scalac[3.8](Nil)(classpath)(Map(t"a.scala" -> t"class A"), out)
+          val process = Scalac[3.8](Nil)(classpath)(Map("a.scala" -> "class A"), out)
           process.complete()
 
           process.updates.records.each:
@@ -386,14 +386,14 @@ entry .ProgrammingLanguage   the source languages, as the source nodes of a tool
     An `Artifact.Source` per language the library has a compiler for, with ids `scala`,
     `java` and `kotlin`: the node a `Deliverable.Sources` sits at, from which `scalacEdges`,
     `javacEdges` and `kotlincEdges` lead to the universes each compiler can emit.
-    `Artifact.source(t"scala")` is the same node as `ProgrammingLanguage.Scala`.
+    `Artifact.source("scala")` is the same node as `ProgrammingLanguage.Scala`.
 
     ```scala
     import soundness.*
     import strategies.throwUnsafely
 
     val toolchain = Toolchain(List(scalacEdges.classfile(Scalac[3.8](Nil))), jarEdges())
-    toolchain.path(ProgrammingLanguage.Scala, Artifact.Jar).map(_.tool.name)   // List(t"scalac", t"jar")
+    toolchain.path(ProgrammingLanguage.Scala, Artifact.Jar).map(_.tool.name)   // List("scalac", "jar")
     ```
 
 entry .NirPlugin   the location of the Scala Native compiler plugin, as evidence that NIR can be emitted
@@ -410,7 +410,7 @@ entry .NirPlugin   the location of the Scala Native compiler plugin, as evidence
       import strategies.throwUnsafely
 
       given NirPlugin = NirPlugin(p"/home/user/.cache/nscplugin_3-0.5.12.jar")
-      summon[Toolchain.Universe.Emission[Toolchain.Universe.Nir]].flags   // List(t"-Xplugin:/home/user/.cache/nscplugin_3-0.5.12.jar")
+      summon[Toolchain.Universe.Emission[Toolchain.Universe.Nir]].flags   // List("-Xplugin:/home/user/.cache/nscplugin_3-0.5.12.jar")
       ```
 
       The stock published plugin (`org.scala-native:nscplugin_<scala version>:0.5.12`) works
@@ -438,15 +438,15 @@ entry .Artifact   a node of a toolchain: a source language, an intermediate repr
       The node set is open. A format can be declared as data, by its kind and name, with
       `.apply`, `.source`, `.ir` and `.application`, as a registry read at runtime declares
       the forms no Soundness release knows; and a declared format is the *same node* as the
-      built-in format of its kind and name, so `Artifact.ir(t"classfile")` reaches every edge
+      built-in format of its kind and name, so `Artifact.ir("classfile")` reaches every edge
       registered for `Toolchain.Universe.Classfile`.
 
       ```scala
       import soundness.*
 
-      Artifact.ir(t"classfile") == Toolchain.Universe.Classfile                   // true
-      Artifact(Artifact.Kind.Application, t"apk") == Apk                // true
-      Artifact.source(t"wasm") == Artifact.application(t"wasm")         // false: different kinds
+      Artifact.ir("classfile") == Toolchain.Universe.Classfile                   // true
+      Artifact(Artifact.Kind.Application, "apk") == Apk                // true
+      Artifact.source("wasm") == Artifact.application("wasm")         // false: different kinds
       Artifact.Binary(Toolchain.Triple.Arm64MacOs) == Artifact.Binary(Toolchain.Triple.X64Linux)   // false
       ```
 
@@ -488,14 +488,14 @@ entry .Artifact   a node of a toolchain: a source language, an intermediate repr
       Dispatches on the kind to `.source`, `.ir` or `.application`. The result is equal to,
       and hashes as, the built-in format of that kind and id, if one exists.
   entry .source   `Artifact.source(id)`: a declared source format
-      `Artifact.source(t"proto")`, for a language no Soundness compiler knows but a registered
+      `Artifact.source("proto")`, for a language no Soundness compiler knows but a registered
       edge can consume. It inspects as `Artifact.source(proto)`.
   entry .ir   `Artifact.ir(id)`: a declared intermediate representation
-      `Artifact.ir(t"descriptor")`, a universe with its own carrier. `Artifact.ir(t"classfile")`
+      `Artifact.ir("descriptor")`, a universe with its own carrier. `Artifact.ir("classfile")`
       is `Toolchain.Universe.Classfile`.
   entry .application   `Artifact.application(id)`: a declared application format
-      `Artifact.application(t"bundle")`, a deliverable with its own host contract.
-      `Artifact.application(t"js-es")` is `anthology.Js(anthology.Js.Module.Es)`.
+      `Artifact.application("bundle")`, a deliverable with its own host contract.
+      `Artifact.application("js-es")` is `anthology.Js(anthology.Js.Module.Es)`.
   entry #id   the format's name, which with its kind is its whole identity
   entry #kind   the tier the format belongs to
 
@@ -516,7 +516,7 @@ entry .Deliverable   the value flowing along a toolchain path: sources, an emiss
       val classpath: LocalClasspath = Bundler.applicationClasspath
       val out: Path on Local = p"/tmp/out"
 
-      val fromSource = Deliverable.Sources(Map(t"hello.scala" -> t"object Main"), classpath)
+      val fromSource = Deliverable.Sources(Map("hello.scala" -> "object Main"), classpath)
       val fromClasses = Deliverable.Emission(out, classpath)
       val fromJar = Deliverable.Product(out / "app.jar")
       ```
@@ -552,7 +552,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
             import strategies.throwUnsafely
 
             val toolchain = Toolchain(jarEdges())
-            toolchain.path(Toolchain.Universe.Classfile, Artifact.Jar).map(_.tool.name)   // List(t"jar")
+            toolchain.path(Toolchain.Universe.Classfile, Artifact.Jar).map(_.tool.name)   // List("jar")
       frame
         label Adding the dex edges makes `Dex` reachable, one step away
         code
@@ -560,7 +560,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
             import strategies.throwUnsafely
 
             val toolchain = Toolchain(jarEdges(), dexEdges())
-            toolchain.path(Toolchain.Universe.Classfile, Dex).map(_.target.id)   // List(t"dex")
+            toolchain.path(Toolchain.Universe.Classfile, Dex).map(_.target.id)   // List("dex")
       frame
         label Adding the APK edge extends the path: classfiles are dexed, then packaged
         code
@@ -568,7 +568,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
             import strategies.throwUnsafely
 
             val toolchain = Toolchain(jarEdges(), dexEdges(), apkEdges())
-            toolchain.path(Toolchain.Universe.Classfile, Apk).map(_.target.id)   // List(t"dex", t"apk")
+            toolchain.path(Toolchain.Universe.Classfile, Apk).map(_.target.id)   // List("dex", "apk")
       ##
       ```
 
@@ -617,7 +617,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         import soundness.*
 
         val everyJar: Toolchain.Setting =
-          Toolchain.Setting[Text](format => format == Artifact.Jar)(_ => t"renamed.jar")
+          Toolchain.Setting[Text](format => format == Artifact.Jar)(_ => "renamed.jar")
         ```
     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: a setting over one settings type
         The first argument says which formats the setting configures; the second edits the
@@ -631,7 +631,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
       second; a format is a zero-length path from itself. Raises `Link.Error` with reason
       `NoPath(source, target)` when no route exists — against the direction of the edges, or
       to a node whose edge was never registered — and `AmbiguousPath(source, target)` when two
-      or more routes are equally short. A declared format (`Artifact.ir(t"classfile")`) routes
+      or more routes are equally short. A declared format (`Artifact.ir("classfile")`) routes
       exactly as the built-in it equals.
 
       ```scala
@@ -640,7 +640,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
 
       val android = Toolchain(jarEdges(), dexEdges(), apkEdges())
       android.path(Dex, Dex)                                    // Nil
-      android.path(Toolchain.Universe.Classfile, Apk).map(_.tool.name)    // List(t"dex", t"apk")
+      android.path(Toolchain.Universe.Classfile, Apk).map(_.tool.name)    // List("dex", "apk")
       safely(android.path(Apk, Toolchain.Universe.Classfile))             // Unset: no path backwards
       ```
   entry #produce   produces the target format from the input by running each tool on the path, and returns the output's path
@@ -678,8 +678,8 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
             Toolchain.Universe.Classfile,
             Apk,
             staged,
-            List(apkOptions.minApi(26), apkOptions.packageName(t"com.example.app")),
-            List(EntryPoint(Fqcn(t"com.example.MainActivity"))) )
+            List(apkOptions.minApi(26), apkOptions.packageName("com.example.app")),
+            List(EntryPoint(Fqcn("com.example.MainActivity"))) )
       ```
 
       It needs a `Monitor`, a `System` and a `WorkingDirectory`, raises `Link.Error`, and logs
@@ -709,7 +709,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         import soundness.*
 
         val forJs: Scalac[3.8, Toolchain.Universe.Sjsir] = Scalac[3.8](Nil).targeting[Toolchain.Universe.Sjsir]
-        summon[Toolchain.Universe.Emission[Toolchain.Universe.Sjsir]].flags   // List(t"-scalajs")
+        summon[Toolchain.Universe.Emission[Toolchain.Universe.Sjsir]].flags   // List("-scalajs")
         ```
 
         Each universe beyond the JVM's has runtime prerequisites, supplied on the classpath like
@@ -811,7 +811,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         ```scala
         import soundness.*
 
-        Toolchain.Triple.Arm64MacOs.text                       // t"arm64-apple-darwin"
+        Toolchain.Triple.Arm64MacOs.text                       // "arm64-apple-darwin"
         Toolchain.Triple.host.let(Artifact.Binary(_))          // the build host's own binary node, or Unset
         ```
     refer anthology.nativeEdges
@@ -835,8 +835,8 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         ##
         import soundness.*
 
-        val proto = Artifact.source(t"proto")
-        val descriptor = Artifact.ir(t"descriptor")
+        val proto = Artifact.source("proto")
+        val descriptor = Artifact.ir("descriptor")
 
         def protoc: Toolchain.Tool = ???
         val edge = Toolchain.Edge(proto, descriptor, protoc)
@@ -856,7 +856,7 @@ entry .Component   the WebAssembly component universe: an intermediate node with
 
 entry .EntryPoint   a class whose `main(args: Array[String])` runs when the linked artifact loads
   detail
-      `EntryPoint(Fqcn(t"com.example.Main"))`. Entry points are passed to `Toolchain#produce`
+      `EntryPoint(Fqcn("com.example.Main"))`. Entry points are passed to `Toolchain#produce`
       and are ambient along the whole path, each tool applying or ignoring them as its
       format demands: an executable `Artifact.Jar` takes at most one, as its `Main-Class`
       (none means a JAR with no main class; two raise `Link.Error` reason `ManyEntryPoints`);
@@ -959,7 +959,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
 
       supervise:
         val compiler = Scalac[3.8](List(scalacOptions.newSyntax, scalacOptions.warnings.feature))
-        val process = compiler(classpath)(Map(t"hello.scala" -> t"object Main"), out)
+        val process = compiler(classpath)(Map("hello.scala" -> "object Main"), out)
         process.complete()
       ```
 
@@ -977,14 +977,14 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
             import soundness.*
 
             val compiler = Scalac[3.8](List(scalacOptions.newSyntax))
-            compiler.commandLineArguments   // List(t"-new-syntax")
+            compiler.commandLineArguments   // List("-new-syntax")
       frame
         label `experimental` is accepted from 3.4 to 3.8, so 3.8 may take it
         code
             import soundness.*
 
             val compiler = Scalac[3.8](List(scalacOptions.newSyntax, scalacOptions.experimental))
-            compiler.commandLineArguments   // List(t"-new-syntax", t"-experimental")
+            compiler.commandLineArguments   // List("-new-syntax", "-experimental")
       frame
         label `semanticDiagnostics` exists only at 3.9: the 3.8 compiler rejects it
         code
@@ -998,7 +998,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
 
             val compiler = Scalac[3.8](List(scalacOptions.newSyntax, scalacOptions.experimental))
             val forJs: Scalac[3.8, Toolchain.Universe.Sjsir] = compiler.targeting[Toolchain.Universe.Sjsir]
-            forJs.commandLineArguments   // List(t"-new-syntax", t"-experimental"); `-scalajs` is added by the emission
+            forJs.commandLineArguments   // List("-new-syntax", "-experimental"); `-scalajs` is added by the emission
       ##
       ```
 
@@ -1030,8 +1030,8 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
         ```scala
         import soundness.*
 
-        val color = Scalac.Option[Scalac.Versions](t"-color", t"never")
-        Scalac[3.8](List(color)).commandLineArguments   // List(t"-color", t"never")
+        val color = Scalac.Option[Scalac.Versions]("-color", "never")
+        Scalac[3.8](List(color)).commandLineArguments   // List("-color", "never")
         ```
     entry #flags   the command-line arguments the option contributes, in order
   entry .refresh   replaces the shared compiler instance, as happens after a crash
@@ -1176,8 +1176,8 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
         import systems.javaBaseSystem
 
         val classpath: LocalClasspath = Bundler.applicationClasspath
-        val alpha = Map(t"alpha.scala" -> t"class Alpha:\n  def x: Int = 42\n")
-        val beta = Map(t"beta.scala" -> t"class Beta:\n  def alpha: Alpha = Alpha()\n")
+        val alpha = Map("alpha.scala" -> "class Alpha:\n  def x: Int = 42\n")
+        val beta = Map("beta.scala" -> "class Beta:\n  def alpha: Alpha = Alpha()\n")
 
         Scalac[3.8](Nil).on(classpath).session:
           alpha.compile().complete()
@@ -1236,7 +1236,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
           val classpath: LocalClasspath = Bundler.applicationClasspath
 
           Scalac[3.8](Nil).on(classpath).session:
-            val process = Map(t"alpha.scala" -> t"class Alpha").compile()
+            val process = Map("alpha.scala" -> "class Alpha").compile()
             process.classfiles.defines(Classpath / "Alpha.class")   // true
           ```
       entry #save   writes the emitted artifacts below a directory, as `pkg/Name.class`
@@ -1274,13 +1274,13 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
         import systems.javaBaseSystem
 
         val classpath: LocalClasspath = Bundler.applicationClasspath
-        val lear = t"class Lear:\n  def daughters: Int = 3\n"
-        val fool = t"object Fool:\n  def counts: Int = Lear().daughters\n"
-        val play: Map[Text, Optional[Text]] = Map(t"lear.scala" -> lear, t"fool.scala" -> fool)
+        val lear = "class Lear:\n  def daughters: Int = 3\n"
+        val fool = "object Fool:\n  def counts: Int = Lear().daughters\n"
+        val play: Map[Text, Optional[Text]] = Map("lear.scala" -> lear, "fool.scala" -> fool)
 
         Scalac[3.8](Nil).on(classpath).interactive(play).session:
-          interaction.typecheck(t"fool.scala", fool)   // Finished(Nil): `Lear` was found
-          interaction.parse(t"fool.scala", t"object Fool:\n  def = 3\n")   // one notice
+          interaction.typecheck("fool.scala", fool)   // Finished(Nil): `Lear` was found
+          interaction.parse("fool.scala", "object Fool:\n  def = 3\n")   // one notice
         ```
 
         The compiler has a thread of its own, with a stack deep enough to type on, since the
@@ -1552,25 +1552,25 @@ entry .scalacEdges   the Scala compile edges of a toolchain: `ProgrammingLanguag
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
       val staged: Path on Local = p"/tmp/staged"
-      val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
+      val source = "object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
 
       supervise:
         val toolchain = Toolchain(List(scalacEdges.classfile(Scalac[3.8](Nil))), jarEdges())
 
         toolchain.produce
-          ( Deliverable.Sources(Map(t"hello.scala" -> source), classpath),
+          ( Deliverable.Sources(Map("hello.scala" -> source), classpath),
             ProgrammingLanguage.Scala,
             Artifact.Jar,
             staged,
-            List(jarOptions.name(t"whole.jar")),
-            List(EntryPoint(Fqcn(t"Main"))) )
+            List(jarOptions.name("whole.jar")),
+            List(EntryPoint(Fqcn("Main"))) )
       ```
 
       The tool, named `scalac`, creates the output directory, relays the compiler's
       `Compiler.Event`s onto the toolchain's `Link.Event` channel, and maps the result: a
       failure raises `Link.Error` with reason `CompilationFailed(notices)` carrying every
       diagnostic, a crash `CompilerCrash`, and a compiler which cannot be configured or
-      awaited `CompilerUnusable(t"scalac")`. The `Scalac` given is retargeted to the edge's
+      awaited `CompilerUnusable("scalac")`. The `Scalac` given is retargeted to the edge's
       universe, whatever it was declared for.
   refer anthology.Scalac
   refer anthology.Toolchain
@@ -1596,7 +1596,7 @@ entry .compile   `sources.compile()`: compiles a map of named sources in the con
     val classpath: LocalClasspath = Bundler.applicationClasspath
 
     Scalac[3.8](Nil).on(classpath).session:
-      Map(t"a.scala" -> t"class A").compile().complete()
+      Map("a.scala" -> "class A").compile().complete()
     ```
 
 entry .compilation   the contextual `Scalac.Session` handle, inside a session block
@@ -1611,7 +1611,7 @@ entry .interaction   the contextual `Scalac.Interactive` handle, inside an inter
 
 entry .CompileFlag   an enumeration with the single case `Explain`
     Declared in `anthology.scala` but consumed by nothing in the library: `-explain` is not
-    among `scalacOptions`, and would be written as `Scalac.Option[Scalac.Versions](t"-explain")`.
+    among `scalacOptions`, and would be written as `Scalac.Option[Scalac.Versions]("-explain")`.
 
 entry .JavaVersion   a Java release, as a JDK or a JRE: `Jdk(version)` or `Jre(version)`
   detail
@@ -1636,7 +1636,7 @@ entry .Unused   a selection for `-Wunused`: `All`, `None`, or a `Subset` of `Unu
     import soundness.*
 
     scalacOptions.warnings.unused(Unused.Subset(List(UnusedFeature.Privates, UnusedFeature.Locals)))
-    . flags   // List(t"-Wunused:privates,locals")
+    . flags   // List("-Wunused:privates,locals")
     ```
 
 entry .UnusedFeature   one category `-Wunused` can check: imports, privates, locals, explicits, implicits, params, linted
@@ -1672,8 +1672,8 @@ entry .Javac   the Java compiler as a value, over the running JDK's own compiler
       val out: Path on Local = p"/tmp/out"
 
       supervise:
-        val javac = Javac(List(Javac.Option(t"-Xlint:all")))
-        val process = javac(classpath)(Map(t"Hello.java" -> t"class Hello {}"), out)
+        val javac = Javac(List(Javac.Option("-Xlint:all")))
+        val process = javac(classpath)(Map("Hello.java" -> "class Hello {}"), out)
         process.complete()
       ```
 
@@ -1692,8 +1692,8 @@ entry .Javac   the Java compiler as a value, over the running JDK's own compiler
   entry .Option   a Java compiler option, as the flags it adds
     detail
         `Javac.Option(flags*)`: Java options are not version-typed, since the compiler is
-        whichever JDK is running. `Javac.Option(t"--release", t"17")` or
-        `Javac.Option(t"-Xlint:all")`.
+        whichever JDK is running. `Javac.Option("--release", "17")` or
+        `Javac.Option("-Xlint:all")`.
     entry #flags   the command-line arguments the option contributes
   entry #options   the compiler's options, in order
   entry #version   the running JDK's version, `Javac.version`
@@ -1717,14 +1717,14 @@ entry .javacEdges   the Java compile edge of a toolchain: `ProgrammingLanguage.J
       `javac`, creates the output directory, relays the compiler's events onto the
       toolchain's `Link.Event` channel, and maps a failure to `Link.Error` reason
       `CompilationFailed(notices)`, a crash to `CompilerCrash` and an unconfigurable compiler
-      to `CompilerUnusable(t"javac")`.
+      to `CompilerUnusable("javac")`.
 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
 
       val toolchain = Toolchain(javacEdges(Javac(Nil)), jarEdges())
-      toolchain.path(ProgrammingLanguage.Java, Artifact.Jar).map(_.tool.name)   // List(t"javac", t"jar")
+      toolchain.path(ProgrammingLanguage.Java, Artifact.Jar).map(_.tool.name)   // List("javac", "jar")
       ```
   entry .apply   the edge list for a `Javac`
 
@@ -1749,11 +1749,11 @@ entry .Kotlinc   the Kotlin compiler as a value: typed options and a language ve
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
       val out: Path on Local = p"/tmp/out"
-      val greeting = t"package demo\n\nfun greet(): String = \"hello\"\n"
+      val greeting = "package demo\n\nfun greet(): String = \"hello\"\n"
 
       supervise:
         val kotlinc = Kotlinc[2.4](List(kotlincOptions.warnings.asErrors, kotlincOptions.jvmTarget(17)))
-        val process = kotlinc(classpath)(Map(t"demo/Greeting.kt" -> greeting), out)
+        val process = kotlinc(classpath)(Map("demo/Greeting.kt" -> greeting), out)
         process.complete()
       ```
 
@@ -1778,7 +1778,7 @@ entry .Kotlinc   the Kotlin compiler as a value: typed options and a language ve
         `Kotlinc.Option[-version <: Versions](flags*)`, contravariant in its version as
         `Scalac.Option` is, so an option declared for `Kotlinc.Versions` fits any compiler.
         An option `kotlincOptions` lacks is written directly:
-        `Kotlinc.Option[Kotlinc.Versions](t"-Xcontext-receivers")`.
+        `Kotlinc.Option[Kotlinc.Versions]("-Xcontext-receivers")`.
     entry #flags   the command-line arguments the option contributes
   entry .version   the version of the embedded compiler, as it reports itself: `2.4.10`
   entry #options   the compiler's options, in order
@@ -1804,7 +1804,7 @@ entry .kotlincOptions   the Kotlin compiler's options as typed values
       import soundness.*
 
       Kotlinc[2.4](List(kotlincOptions.warnings.asErrors, kotlincOptions.jvmTarget(17)))
-      . commandLineArguments   // List(t"-Werror", t"-jvm-target", t"17")
+      . commandLineArguments   // List("-Werror", "-jvm-target", "17")
 
       Kotlinc[1.9](List(kotlincOptions.warnings.extra))   // does not compile
       ```
@@ -1846,7 +1846,7 @@ entry .kotlincEdges   the Kotlin compile edge of a toolchain: `ProgrammingLangua
       JVM backend is modeled: Kotlin's other backends emit klib rather than a universe
       anthology knows. The tool, named `kotlinc`, maps a failure to `Link.Error` reason
       `CompilationFailed(notices)`, a crash to `CompilerCrash` and an unconfigurable compiler
-      to `CompilerUnusable(t"kotlinc")`, as `scalacEdges` does.
+      to `CompilerUnusable("kotlinc")`, as `scalacEdges` does.
   entry .apply   the edge list for a `Kotlinc`
 
 entry .Js   JavaScript bound to a host through a module system: one application node per module system
@@ -1863,8 +1863,8 @@ entry .Js   JavaScript bound to a host through a module system: one application 
       import strategies.throwUnsafely
 
       val target = anthology.Js(anthology.Js.Module.Es)
-      Toolchain(sjsEdges()).path(Toolchain.Universe.Sjsir, target).map(_.tool.name)   // List(t"js-es")
-      Artifact.application(t"js-es") == target                               // true
+      Toolchain(sjsEdges()).path(Toolchain.Universe.Sjsir, target).map(_.tool.name)   // List("js-es")
+      Artifact.application("js-es") == target                               // true
       ```
 
       The link writes `main.js` into the output directory.
@@ -1905,7 +1905,7 @@ entry .Wasi   a standalone WebAssembly artifact bound to a version of the WASI i
       val linked: Path on Local = p"/tmp/linked"
 
       given WasiToolchain = WasiToolchain()
-      given Wasi.World = Wasi.World(p"/home/user/project/wit", t"my-world")
+      given Wasi.World = Wasi.World(p"/home/user/project/wit", "my-world")
 
       supervise:
         Toolchain(sjsEdges(), List(sjsEdges.wasi()), ociEdges()).produce
@@ -2027,7 +2027,7 @@ entry .sjsEdges   the Scala.js link edges: `Sjsir` to each JavaScript module sys
             anthology.Js(anthology.Js.Module.Es),
             linked,
             List(linkerOptions.optimize.fast),
-            List(EntryPoint(Fqcn(t"Main"))) )
+            List(EntryPoint(Fqcn("Main"))) )
       ```
 
       The emission must have been compiled with `-scalajs` (a `Scalac` retargeted to
@@ -2067,7 +2067,7 @@ entry .Bundler   the running application's classpath, and the assembly of a JAR 
             Toolchain.Universe.Classfile,
             Artifact.Jar,
             out,
-            List(jarOptions.name(t"staged.jar")),
+            List(jarOptions.name("staged.jar")),
             List(EntryPoint(executor)) )
       ```
 
@@ -2121,7 +2121,7 @@ entry .Library   a JAR of one universe's unlinked compilation output, for downst
 
 entry .jarOptions   settings for the JAR-packaging edges
   detail
-      Only the filename: `jarOptions.name(t"app.jar")`, addressed to `Artifact.Jar` and
+      Only the filename: `jarOptions.name("app.jar")`, addressed to `Artifact.Jar` and
       every `Library` node alike.
   entry .name   the JAR's filename within the output directory, for `Artifact.Jar` and `Library` nodes
       The default is `main.jar`.
@@ -2164,8 +2164,8 @@ entry .jarEdges   the JAR-packaging edges: `Classfile` to `Artifact.Jar`, and ea
               Toolchain.Universe.Classfile,
               Artifact.Jar,
               linked,
-              List(jarOptions.name(t"app.jar")),
-              List(EntryPoint(Fqcn(t"Main"))) )
+              List(jarOptions.name("app.jar")),
+              List(EntryPoint(Fqcn("Main"))) )
 
         sh"java -jar $jar".exec[Text]()
       ```
@@ -2240,7 +2240,7 @@ entry .nativeEdges   the native link edges: `Nir` to an `Artifact.Binary` per ta
             Artifact.Binary(Toolchain.Triple.X64Linux),
             linked,
             List(nativeOptions.mode.releaseFast, nativeOptions.gc.commix),
-            List(EntryPoint(Fqcn(t"Main"))) )
+            List(EntryPoint(Fqcn("Main"))) )
       ```
 
       The emission must have been compiled into `Toolchain.Universe.Nir` — a `Scalac` retargeted with
@@ -2252,7 +2252,7 @@ entry .nativeEdges   the native link edges: `Nir` to an `Artifact.Binary` per ta
   refer anthology.Toolchain.Triple
   refer anthology.NirPlugin
   entry .apply   probes for `clang` and `clang++`, then one edge per triple (or the host's)
-      Raises `Toolchain.Error(t"clang")` for a missing compiler, and the same for a build host
+      Raises `Toolchain.Error("clang")` for a missing compiler, and the same for a build host
       whose triple is unrecognized when no triples are named.
 
 entry .Dex   Dalvik bytecode bound to the Android runtime: an archive of `classes*.dex` files
@@ -2349,11 +2349,11 @@ entry .Apk   a complete, installable Android package: dexed code, a binary manif
             Apk,
             staged,
             List
-              ( apkOptions.packageName(t"com.example.app"),
-                apkOptions.label(t"Example"),
-                apkOptions.version(3, t"1.2"),
-                apkOptions.permission(t"android.permission.INTERNET") ),
-            List(EntryPoint(Fqcn(t"com.example.MainActivity"))) )
+              ( apkOptions.packageName("com.example.app"),
+                apkOptions.label("Example"),
+                apkOptions.version(3, "1.2"),
+                apkOptions.permission("android.permission.INTERNET") ),
+            List(EntryPoint(Fqcn("com.example.MainActivity"))) )
       ```
 
       The configuration's defaults (`Apk.Configuration.default`) sign with the conventional
@@ -2422,8 +2422,8 @@ entry .Axml   Android binary XML: the encoding of `AndroidManifest.xml` inside a
 
       val manifest =
         Axml.Element
-          ( t"manifest",
-            List(Axml.Attribute(Unset, t"package", Unset, Axml.Value.Str(t"com.example.app"))),
+          ( "manifest",
+            List(Axml.Attribute(Unset, "package", Unset, Axml.Value.Str("com.example.app"))),
             Nil )
 
       val bytes: Data = Axml.encode(manifest)
@@ -2470,8 +2470,8 @@ entry .apkOptions   settings for an Android package: API levels, package name, l
         List
           ( apkOptions.minApi(26),
             apkOptions.targetApi(34),
-            apkOptions.packageName(t"com.example.app"),
-            apkOptions.keystore(t"/keys/release.p12", t"secret", t"release", t"secret") )
+            apkOptions.packageName("com.example.app"),
+            apkOptions.keystore("/keys/release.p12", "secret", "release", "secret") )
       ```
   entry .minApi   the lowest API level, applied to both `Dex` and `Apk`
       Dispatches on the format it is applied to: the `DexConfiguration` on `Dex`, the
@@ -2507,7 +2507,7 @@ entry .OciConfiguration   the metadata written into an OCI artifact's config: ar
       import soundness.*
 
       val config = OciConfiguration()
-      (config.architecture, config.os)   // (t"wasm", t"wasip2")
+      (config.architecture, config.os)   // ("wasm", "wasip2")
       ```
   entry #architecture   the platform architecture, `wasm` by default
   entry #os   the platform OS, the WASI generation: `wasip2` by default
@@ -2534,8 +2534,8 @@ entry .ociOptions   settings for an OCI image: architecture, OS, author and anno
 
       val settings =
         List
-          ( ociOptions.author(t"Example Ltd"),
-            ociOptions.annotation(t"org.opencontainers.image.version", t"1.2.0") )
+          ( ociOptions.author("Example Ltd"),
+            ociOptions.annotation("org.opencontainers.image.version", "1.2.0") )
       ```
   entry .architecture   the platform architecture (default `wasm`)
   entry .os   the platform OS, the WASI generation (default `wasip2`)
@@ -2560,7 +2560,7 @@ entry .ociEdges   the wrapping edge: the `wasip2` component to its `OciImage`
       import soundness.*
       import strategies.throwUnsafely
 
-      given Wasi.World = Wasi.World(p"/home/user/project/wit", t"main")
+      given Wasi.World = Wasi.World(p"/home/user/project/wit", "main")
       val toolchain = Toolchain(ociEdges())
       safely(toolchain.path(Toolchain.Universe.Sjsir, OciImage))   // Unset: the component edge is missing
       ```

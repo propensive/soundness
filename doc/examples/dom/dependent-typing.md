@@ -14,13 +14,13 @@ frame
 frame
   label Text for an identifier
   code
-      val stage = document.getElementById(t"stage")
+      val stage = document.getElementById("stage")
 frame
   label Sized integers for a position
   highlight S32  what the interface calls `long`
     occurrence 2
   code
-      val stage = document.getElementById(t"stage")
+      val stage = document.getElementById("stage")
       val left: S32 = 0
       val top: S32 = 480
       val scrolled = window.scrollTo(left, top)

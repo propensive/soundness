@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 5 2 0 0a5ffcf471329dbb0cac7a5a48a7125d
++         def name: Text = "almanac"
++         def description: Text = "The plays and their casts"
+
+@ 0 1 0 1a0ac907f33326291171f70e3889fa15
++         @about("Count the acts of a play")
+
+@ 5 2 0 095720e822c087a703e0c6a3e4607f23
++         def name: Text = "almanac"
++         def description: Text = "The plays and their casts"
+
+@ 0 2 0 040512cf3b0fe449149c7d251a951aea
++         @about("Name the longest part in a play")
++         def lead(play: Text): Role = Role("Hamlet", 1506)

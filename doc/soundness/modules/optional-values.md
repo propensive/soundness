@@ -49,7 +49,7 @@ An optional value has the type `Optional[…]`. A present value is assigned exac
 value would be, and an absent one is `Unset`:
 
 ```scala
-val name: Optional[Text] = t"Hamlet"
+val name: Optional[Text] = "Hamlet"
 val nickname: Optional[Text] = Unset
 ```
 
@@ -91,8 +91,8 @@ row  `default[T]`  the `Default` value of the type `T`
 ```scala fuel
 run
 ##
-Out.println(name.or(t"anonymous"))
-Out.println(nickname.or(t"anonymous"))
+Out.println(name.or("anonymous"))
+Out.println(nickname.or("anonymous"))
 ```
 
 The fallback is evaluated only when it is needed, so it may be expensive, or may itself fail.
@@ -196,7 +196,7 @@ collection of the same kind:
 ```scala fuel
 run
 ##
-Out.println(List[Optional[Text]](t"a", Unset, t"c").compact.inspect)
+Out.println(List[Optional[Text]]("a", Unset, "c").compact.inspect)
 ```
 
 Optional values also come *out* of [collections](collections.md#positions-and-access). Looking
@@ -211,7 +211,7 @@ function is defined:
 
 ```scala
 val count = 0
-val input = t""
+val input = ""
 val value = 7
 ```
 
@@ -219,7 +219,7 @@ val value = 7
 run
 ##
 Out.println(count.unless(_ == 0).inspect)
-Out.println(input.puncture(t"").inspect)
+Out.println(input.puncture("").inspect)
 Out.println(value.only { case n if n > 0 => n*n }.inspect)
 ```
 
@@ -235,7 +235,7 @@ both directions:
 run
 ##
 Out.println(name.option.inspect)
-Out.println(Some(t"Hamlet").optional.inspect)
+Out.println(Some("Hamlet").optional.inspect)
 ```
 
 ### Optional fields in data

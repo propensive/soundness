@@ -298,12 +298,12 @@ extends Error(m"${problems.size} problems")
 case class Form(name: Text, email: Text, age: Int)
 
 def validateName(form: Form): Unit raises PortError =
-  if form.name == t"" then raise(PortError(1))
+  if form.name == "" then raise(PortError(1))
 
 def validateAge(form: Form): Unit raises PortError =
   if form.age < 0 then raise(PortError(2))
 
-val form = Form(t"", t"nobody", -1)
+val form = Form("", "nobody", -1)
 
 def collect(all: Invalid, error: Exception): Invalid = error match
   case error: PortError => Invalid(all.problems :+ error.message.text)
@@ -438,7 +438,7 @@ val outcome = safely(pacify(depth(0)))
 Out.println(outcome.inspect)
 
 val message = recover:
-  case Disturbance(throwable) => runtimeClass(throwable).getName.nn.tt
+  case Disturbance(throwable) => runtimeClass(throwable).getName.nn
 . protect:
     pacify[Text](throw AssertionError("not so"))
 
@@ -460,7 +460,7 @@ moment it was raised:
 ```scala fuel
 run
 ##
-Out.println(Pointer(t"a")(t"b")(t"c").text)
+Out.println(Pointer("a")("b")("c").text)
 ```
 
 The type of the pointer is chosen by the structure being traversed, so a position is reported

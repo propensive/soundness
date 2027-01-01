@@ -1,0 +1,49 @@
+jiku 2 release
+
+@ 0 1 0 10884fb74a62cc2d069c4fae82279dd8
++           . join(t"${typeName[derivation]}(", ", ", ")")
+
+@ 0 1 0 15bcfcc2e868b68507a69dad802884b0
++     Person("Hamlet", 30).present   // "Person(name=Hamlet, age=30)"
+
+@ 0 1 0 05657e63441db3c016c9822ac7beb72c
++       Equivalence.derived[Person].equal(Person("Hamlet", 30), Person("HAMLET", 30))   // true
+
+@ 0 1 0 136e1115c40308080525bf8d83358e7d
++             val columns = text.cut(",")
+
+@ 0 1 0 1cc4f93273b759961610bef56f39dc95
++               [field] => parsing => parsing.parse(columns(Ordinal.zerary(index)).or(""))
+
+@ 0 1 0 15f1a6562d1bc5f2006ae18c0508a3bd
++       Parsing.derived[Person].parse("Hamlet,30")   // Person("Hamlet", 30)
+
+@ 0 1 0 125c3c341cb854791f5a9e509cf821bb
++       summon[Handling[Signal]].handle(Signal.Stop("done"))
+
+@ 8 1 0 1de78eec1e9fdd030e1f4f5ae5bd1ec7
++                   . join(",")
+
+@ 0 2 0 0cb2c7ba0e81e11f0cb03e3f8128a462
++             Person("Juliet", 13).display                     // "Juliet,13"
++             (Email("juliet@example.com"): Contact).display   // does not compile
+
+@ 8 1 0 1f36d77071f722e40a7e3a0b530ecf72
++                   . join(",")
+
+@ 0 2 0 02b7f038b64c1ec01626b6093288d4fa
++             Person("Juliet", 13).display                     // "Juliet,13"
++             (Email("juliet@example.com"): Contact).display   // "juliet@example.com"
+
+@ 0 1 0 0e59580ad2d89ed70c06a7c8b7ff1e62
++       Pair("Mac", 10) + Pair("beth", 15)   // Pair("Macbeth", 25)
+
+@ 0 1 0 15819c18359b2fb117eb0b8c1d354798
++           given Parsing[Boolean] = _ == "yes"
+
+@ 0 1 0 13234ab85d3cdd4518a01d48f85af207
++               text.cut(":") match
+
+@ 0 2 0 1024151d68fb098a0d622debf013b139
++         try Parsing.derived[Wrapped].parse("Unknown:42").toString.tt
++         catch case error: Variant.Error => error.validVariants.join(", ")   // "WrappedInt, WrappedBool"

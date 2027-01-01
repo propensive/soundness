@@ -10,24 +10,24 @@ frame
   code
       import strategies.throwUnsafely
 
-      val port = t"8080".as[Int]
+      val port = "8080".as[Int]
 frame
   label An address
   highlight Ipv4
   code
       import strategies.throwUnsafely
 
-      val port = t"8080".as[Int]
-      val address = t"192.168.0.1".as[Ipv4]
+      val port = "8080".as[Int]
+      val address = "192.168.0.1".as[Ipv4]
 frame
   label A version
   highlight Semver
   code
       import strategies.throwUnsafely
 
-      val port = t"8080".as[Int]
-      val address = t"192.168.0.1".as[Ipv4]
-      val version = t"2.1.0".as[Semver]
+      val port = "8080".as[Int]
+      val address = "192.168.0.1".as[Ipv4]
+      val version = "2.1.0".as[Semver]
 frame
   label A type which nothing knows how to read
   errors show
@@ -36,7 +36,7 @@ frame
 
       class Widget()
 
-      val widget = t"sprocket".as[Widget]
+      val widget = "sprocket".as[Widget]
 ##
 ```
 

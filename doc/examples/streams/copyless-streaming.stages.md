@@ -12,7 +12,7 @@ frame
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val wire = t"Double, double toil and trouble".in[Data].compress[Gzip]
+      val wire = "Double, double toil and trouble".in[Data].compress[Gzip]
 
       def spell() = wire.stream
 frame
@@ -22,7 +22,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val wire = t"Double, double toil and trouble".in[Data].compress[Gzip]
+      val wire = "Double, double toil and trouble".in[Data].compress[Gzip]
       val gzip = summon[Gzip is Compression]
 
       def spell() = wire.stream.viaDuct(gzip.decompressor())
@@ -33,7 +33,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val wire = t"Double, double toil and trouble".in[Data].compress[Gzip]
+      val wire = "Double, double toil and trouble".in[Data].compress[Gzip]
       val gzip = summon[Gzip is Compression]
 
       def spell() = wire.stream.viaDuct(gzip.decompressor()).via(summon[Charset])
@@ -44,7 +44,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val wire = t"Double, double toil and trouble".in[Data].compress[Gzip]
+      val wire = "Double, double toil and trouble".in[Data].compress[Gzip]
       val gzip = summon[Gzip is Compression]
 
       def spell(): Text =

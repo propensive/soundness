@@ -1,0 +1,66 @@
+jiku 2 release
+
+@ 0 1 0 0c925d634d948a9305fb9bf39652747a
++ Out.println("123".as[Int].show)
+
+@ 0 1 0 00c5e4223e4d750d0ba1b02c36bd04f8
++ "hello".as[Int]
+
+@ 0 2 0 075af141d34f7df61e7be4d5b20b5428
++ Out.println(capture[Number.Error]("300".as[Byte]).reason.inspect)
++ Out.println(capture[Number.Error]("abc".as[Byte]).reason.inspect)
+
+@ 0 1 0 1a353242765af5860bf98577f95aada0
++ Out.println(safely("hello".as[Int]).or(0).show)
+
+@ 0 1 0 03f6102d609e800518a9951a92986317
++ "sprocket".as[Widget]
+
+@ 0 2 0 032dfb91ff31611501f1fbf1d02816f6
++ val date = "2024-01-15".as[Date]
++ val host = "example.com".as[Hostname]
+
+@ 0 2 0 1a1fdaa86c621d3d1da09d6c605d8a9e
++ Out.println("yes".as[Boolean].inspect)
++ Out.println("True".as[Boolean].inspect)
+
+@ 0 2 0 0890c372d2939f1f124243a79c527bfb
++ Out.println(number("123").show)
++ Out.println(number("abc").show)
+
+@ 0 1 0 10dc0ab1fe9ed5d810fb95b0e68bca6a
++ val time = "12:13:14" match
+
+@ 0 1 0 13a3f15ec4e3bf2b1558fc2fbad4ff0e
++ val triple = List("12", "13", "14") match
+
+@ 0 2 0 0b385b0c8c1708760eafb1fcb5522404
++ Out.println(recipient("hamlet@example.com").show)
++ Out.println(recipient("hamlet.example.com").show)
+
+@ 0 2 0 1491643e88a1f96a0aa1f7933ecf397c
++ Out.println(direction("North").inspect)
++ Out.println(direction("Up").inspect)
+
+@ 0 2 0 0df21fc6f577f33a0dca37f7e188abef
++ Out.println(safely("".as[Int]).present.inspect)
++ Out.println(safely("".as[Text]).present.inspect)
+
+@ 0 2 0 1e1a524b258da4da14b320c314f0ec82
++ Out.println(enumerable.value("North").inspect)
++ Out.println(enumerable.value("Up").inspect)
+
+@ 0 1 0 18dd9fa969357b5102367eafa5e1e39a
++ val snakeCase = Identifiable[Column](_.uncamel.snake, _.cut("_").camel)
+
+@ 0 4 0 0a3a12f18f8729131855b5ed2ec80195
++     case "north" => N
++     case "south" => S
++     case "east"  => E
++     case "west"  => W
+
+@ 0 1 0 1ccef16b6273f3dd08f1ce55a3e726b6
++ Out.println("north".as[Heading].inspect)
+
+@ 0 1 0 1b1125d8e7faca460db003cf3d33d3c9
++ "42" match

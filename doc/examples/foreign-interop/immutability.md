@@ -10,16 +10,16 @@ frame
   label An assignment to a property Kotlin declared with val
   errors show
   code
-      val twins = make[kotlin.Pair[Text, Text]](t"Viola", t"Sebastian")
+      val twins = make[kotlin.Pair[Text, Text]]("Viola", "Sebastian")
 
-      twins.first = t"Cesario"
+      twins.first = "Cesario"
 frame
   label A new pair
   highlight twins.second  read through the getter Kotlin generated
   code
-      val twins = make[kotlin.Pair[Text, Text]](t"Viola", t"Sebastian")
+      val twins = make[kotlin.Pair[Text, Text]]("Viola", "Sebastian")
 
-      val disguised = make[kotlin.Pair[Text, Text]](t"Cesario", twins.second)
+      val disguised = make[kotlin.Pair[Text, Text]]("Cesario", twins.second)
 ##
 ```
 

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 1413901699a291810d973a466a624fa2
++       val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String("Verona")))
+
+@ 4 1 0 180aafb94236d4b309d63bfc058e0cf4
++       val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String("Verona")))
+
+@ 4 1 0 0ad7f0b53444f1941dc4cb80bc42f16b
++       val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String("Verona")))

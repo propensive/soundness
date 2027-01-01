@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1dbfe1e9e0003e840b312b656705c9f7
++       summon[Wave is Audible].name        // "WAVE"
+
+@ 0 1 0 02252b30738579810a0e43c08fe0f3c0
++       Wave().name                         // "WAVE"

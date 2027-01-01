@@ -1,0 +1,58 @@
+jiku 2 release
+
+@ 0 2 0 0fe9119052b887ec08dd812ab33bbe42
++     drawing.in[Xml].show.keep(4)                                       // "<svg"
++     Document(drawing, enc"UTF-8").show.keep(5)                         // "<?xml"
+
+@ 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
++       val fade = Svg.LinearGradient(Svg.Id("fade"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue))
+
+@ 0 1 0 125026af6512d63601ea36ca5f253e8e
++         safely(t"""<html/>""".read[Svg])   // Unset: Svg.Error(NotAnSvg("html"))
+
+@ 0 1 0 0f7021a113fb6fd005c1fdce17ecee02
++         as `Svg.Id("logo")`.
+
+@ 0 1 0 046f9451295a592e17c561bd1e6b2e08
++         Svg.Outline(id = Svg.Id("plus")).moveTo((0, 0)).closed.in[Xml].show
+
+@ 0 1 0 0c6d230dd18989f2173f53cb75677bc8
++     entry .inspectable   renders an identifier as `Svg.Id("…")`, naming its type
+
+@ 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
++         Svg.LinearGradient(Svg.Id("grad2"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue)).in[Xml].show
+
+@ 0 1 0 1c615494544990270908b9a3f3286f99
++             ( Svg.Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id("box")),
+
+@ 0 1 0 1879adaf78d9a69d1ebc137d5b0d88c6
++               Svg.Lettering((1, 2), "label", Svg.Lettering.Anchor.End, Svg.Lettering.Baseline.Middle) )
+
+@ 0 1 0 08484d37cd95b3db027b8585dceb7cc6
++         Svg.Rectangle((0, 0), 1, 1, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id("box")).in[Xml].show
+
+@ 0 1 0 1e2e637ec21b47330c1f2af10273408f
++         Svg.Group(List(Svg.Rectangle((0, 0), 1, 1), Svg.Circle((0, 0), 1)), id = Svg.Id("pair")).in[Xml].show
+
+@ 0 1 0 1fc0abf00997532503e7239263ecf14a
++         Svg.Lettering((1, 2), "Hi", Svg.Lettering.Anchor.Middle, Svg.Lettering.Baseline.Hanging).in[Xml].show
+
+@ 0 2 0 0118da7894831f690b3d3ed330e4aacb
++         Svg.Lettering((0, 0), "x", font = Font(Typeface["Menlo"].bold)).font.let(_.face.weight)   // Face.Weight.Bold
++         Svg.Lettering((1, 2), "Hi", font = Web.sansSerifFont).in[Xml].show
+
+@ 0 4 0 08246d867af58abf1c8a7d6f92ddb2e6
++       (Transform.Translate(Delta(10, 20)): Transform).encode            // "translate(10.0,20.0)"
++       (Transform.Scale(2.0f, Unset): Transform).encode                   // "scale(2.0)"
++       (Transform.Rotate(Angle.degrees(45)): Transform).encode            // "rotate(45.0)"
++       (Transform.Skew(Angle.degrees(45), Orientation.Vertical): Transform).encode   // "skewY(45.0)"
+
+@ 0 1 0 146104f30392e35b1b27bd0b8a77b242
++       // "matrix(1.0,0.0,0.0,1.0,5.0,10.0)"
+
+@ 0 2 0 0779c9138c02e7d60b80916eb676d717
++       Point(3, 4).show               // "3.0 4.0", the path-data form
++       Point(3, 4).inspect            // "Point(x:3.0F ╱ y:4.0F)"
+
+@ 0 1 0 1baecd2843c60883055286cb2795261c
++       Delta(1, -2).inspect               // "Delta(dx:1.0F ╱ dy:-2.0F)"

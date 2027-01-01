@@ -12,7 +12,7 @@ frame
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
       def theatre(args: List[Text]): Unit = application(args):
-        val prompters: Int = Flag[Int](t"prompters")()
+        val prompters: Int = Flag[Int]("prompters")()
         Out.println(t"rehearsing with $prompters prompters")
         Exit.Ok
 frame
@@ -22,7 +22,7 @@ frame
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
       def theatre(args: List[Text]): Unit = application(args):
-        val prompters: Int = Flag[Int](t"prompters")().or(1)
+        val prompters: Int = Flag[Int]("prompters")().or(1)
         Out.println(t"rehearsing with $prompters prompters")
         Exit.Ok
 ##

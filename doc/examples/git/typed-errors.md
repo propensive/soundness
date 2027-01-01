@@ -29,8 +29,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(branch(t"second-quarto").let(_.show).inspect)
-Out.println(branch(t"second..quarto").let(_.show).inspect)
+Out.println(branch("second-quarto").let(_.show).inspect)
+Out.println(branch("second..quarto").let(_.show).inspect)
 ```
 
 [References](../../soundness/modules/git.md#references) has the rules, and

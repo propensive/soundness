@@ -1,0 +1,5 @@
+jiku 2 language
+
+!   val process = compiler(classpath)(Map(t"hello.scala" -> source), outputPath)
+@ 0 1 0 174f3b0ff0eec00a0cab27afab48065a
++   val process = compiler(classpath)(Map(t"hello.scala" -> source), outputPath)

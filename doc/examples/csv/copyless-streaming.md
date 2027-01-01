@@ -14,7 +14,7 @@ frame
 
       case class Part(player: Text, lines: Int)
 
-      val cast = t"Bottom,261\nQuince,121\nFlute,58".source[Text]
+      val cast = "Bottom,261\nQuince,121\nFlute,58".source[Text]
       val lines = cast.rows.map(_.as[Part].lines).to[List]
 frame
   label Records parsed directly from the source
@@ -28,7 +28,7 @@ frame
 
       given partParsable: (Part is Dsv.Parsable) = Dsv.Parsable.derived
 
-      val cast = t"Bottom,261\nQuince,121\nFlute,58".source[Text]
+      val cast = "Bottom,261\nQuince,121\nFlute,58".source[Text]
       val lines = cast.rowsOf[Part].map(_.lines).to[List]
 ##
 ```

@@ -120,7 +120,7 @@ CSS text is parsed with `read`:
 ```scala
 import errorDiagnostics.stackTracesDiagnostics
 
-val parsed = t"a { color: red }".read[Css]
+val parsed = "a { color: red }".read[Css]
 ```
 
 Every declaration is validated, and *all* the problems are collected, instead of stopping at
@@ -131,7 +131,7 @@ the wrong shape for the job:
 ```scala fuel
 run
 ##
-val faults = capture[Css.Errors](t"a { colour: red; width: wide }".read[Css]).errors
+val faults = capture[Css.Errors]("a { colour: red; width: wide }".read[Css]).errors
 
 faults.each: fault =>
   Out.println(fault.reason.inspect)
@@ -174,9 +174,9 @@ alternatives. Each part is a typed case, so a program can ask what a selector ac
 matches:
 
 ```scala
-val child = t"a > b { color: red }".read[Css]
-val hover = t"a:hover { color: red }".read[Css]
-val before = t"p::before { color: red }".read[Css]
+val child = "a > b { color: red }".read[Css]
+val hover = "a:hover { color: red }".read[Css]
+val before = "p::before { color: red }".read[Css]
 ```
 
 The three are a child combinator between two type selectors, a type selector with a

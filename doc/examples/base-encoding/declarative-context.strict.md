@@ -12,18 +12,18 @@ frame
   code
       val tolerant: Optional[Data] =
         import alphabets.hexLowerCase
-        safely(t"CAFE".deserialize[Hex])
+        safely("CAFE".deserialize[Hex])
 frame
   label A strict one
   highlight hexStrictLowerCase  reads only lower case
   code
       val tolerant: Optional[Data] =
         import alphabets.hexLowerCase
-        safely(t"CAFE".deserialize[Hex])
+        safely("CAFE".deserialize[Hex])
 
       val strict: Optional[Data] =
         import alphabets.hexStrictLowerCase
-        safely(t"CAFE".deserialize[Hex])
+        safely("CAFE".deserialize[Hex])
 ##
 ```
 

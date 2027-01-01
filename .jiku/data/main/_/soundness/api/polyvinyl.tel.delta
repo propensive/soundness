@@ -1,0 +1,40 @@
+jiku 2 release
+
+@ 0 1 0 10f0bbaeb36ee2851a58b00a0ae48660
++           case _               => ""
+
+@ 0 1 0 0ec9d98bf5a1bba2090c7631f305445d
++       With that, `object People extends TreeProvider(List("name" -> Member.Value("text")))`,
+
+@ 0 1 0 0f61cc35cd6e32371d1a63ddd4928151
++       `"leaf"`, `"node"`, `"string"`, `"array"`: whatever names the specification gives
+
+@ 0 1 0 17437d27d62bcd07090a75f0dfa4dab1
++           instance for the label `fieldType` (`"text"`, `"integer"`), which receives `params`
+
+@ 0 1 0 1e2fb9f2e29dd9980021853d34359368
++               "tags" -> Specification.Member.Value("text")   // record.tags: Text
+
+@ 0 1 0 12d529a03583becd0c5333702ab09647
++               "tags" -> Specification.Member.Value("text").optional   // record.tags: Optional[Text]
+
+@ 0 1 0 1166592741ffe09d0f8f67dffc4d3dff
++               "tags" -> Specification.Member.Value("text").many   // record.tags: List[Text]
+
+@ 0 1 0 124ba4f248340fc20e682d26dbade710
++               "tags" -> Specification.Member.Value("text").keyed   // record.tags: Map[Text, Text]
+
+@ 0 3 0 0c6ad6812e4b3dd4055d54c847d91e3c
++               "tags" -> Specification.Member.Union(List(
++                 "leaf"  -> Specification.Member.Value("text"),
++                 "items" -> Specification.Member.Value("text").many))   // record.tags: Text | List[Text]
+
+@ 0 2 0 07366ba6330fb57c0153f4f0da3282ed
++       entry #fieldType   the type label, such as `"text"`, by which the field's `Intensional` instance is found
++           Instances are keyed by the exact label: `"Text"` does not find the instance for
+
+@ 0 1 0 1bef5517bd9ec32c03a2e269c1ab2641
++       `"text" is Intensional in Form from Origin to Text` reads a `Specification.Member.Value("text")` as
+
+@ 0 1 0 0e929d0885f3dc501a4c040152ccaa18
++               text.s.toIntOption.getOrElse(abort(TreeError("not a number")))

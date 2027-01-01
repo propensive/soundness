@@ -21,11 +21,11 @@ detail
 
     given db: Database of (Cabinet -< Shelf, Shelf -< Box) = Database()
 
-    val shelf = Shelf(t"top").store()
-    val box = Box(t"alpha").store()
+    val shelf = Shelf("top").store()
+    val box = Box("alpha").store()
 
     shelf.assign(box)
-    shelf.lookup[Box].map(_())   // Set(Box(t"alpha"))
+    shelf.lookup[Box].map(_())   // Set(Box("alpha"))
     box.assign(shelf)            // does not compile: no Box -< Shelf relation
     ```
 
@@ -70,8 +70,8 @@ entry .Database   an in-memory store of interned values and the typed relations 
 
       given db: Database of (Shelf -< Box, Box -< Pencil, Text >- Box) = Database()
 
-      val alpha: Ref of Box in db.type = Box(t"alpha").store()
-      val red = Pencil(t"red").store()
+      val alpha: Ref of Box in db.type = Box("alpha").store()
+      val red = Pencil("red").store()
       alpha.assign(red)
       alpha.lookup[Pencil]
       ```
@@ -105,7 +105,7 @@ entry .Database   an in-memory store of interned values and the typed relations 
         case class Box(name: Text)
         given db: Database of Tuple1[Box -< Text] = Database()
 
-        safely(Box(t"missing").reference())   // Unset
+        safely(Box("missing").reference())   // Unset
         ```
     entry .Reason   why a database operation failed
       detail
@@ -179,8 +179,8 @@ entry .store   interns a value in the database in scope, returning its typed ref
     case class Box(name: Text)
     given db: Database of Tuple1[Box -< Text] = Database()
 
-    val box: Ref of Box in db.type = Box(t"alpha").store()
-    box()   // Box(t"alpha")
+    val box: Ref of Box in db.type = Box("alpha").store()
+    box()   // Box("alpha")
     ```
 
 entry .reference   the reference of a value already stored in the database in scope
@@ -196,8 +196,8 @@ entry .reference   the reference of a value already stored in the database in sc
     case class Box(name: Text)
     given db: Database of Tuple1[Box -< Text] = Database()
 
-    Box(t"alpha").store()
-    Box(t"alpha").reference()
+    Box("alpha").store()
+    Box("alpha").reference()
     ```
 
 entry .assign   relates a reference to another, by a relation the database's type declares
@@ -213,8 +213,8 @@ entry .assign   relates a reference to another, by a relation the database's typ
     case class Box(name: Text)
     given db: Database of Tuple1[Shelf -< Box] = Database()
 
-    val shelf = Shelf(t"top").store()
-    val box = Box(t"alpha").store()
+    val shelf = Shelf("top").store()
+    val box = Box("alpha").store()
     shelf.assign(box)
     box.assign(shelf)   // does not compile
     ```
@@ -238,9 +238,9 @@ entry .lookup   the references related to a reference by one relation, as a `Set
     case class Box(name: Text)
     given db: Database of Tuple1[Shelf -< Box] = Database()
 
-    val shelf = Shelf(t"top").store()
-    shelf.assign(Box(t"alpha").store())
-    shelf.lookup[Box].filter(_().name.starts(t"a"))
+    val shelf = Shelf("top").store()
+    shelf.assign(Box("alpha").store())
+    shelf.lookup[Box].filter(_().name.starts("a"))
     ```
 
 entry .enumerate   every reference to an entity type, as its `Listable` instance lists them
@@ -262,7 +262,7 @@ entry .Ref   a reference to a stored value, typed by the value and by the databa
     case class Box(name: Text)
     given db: Database of Tuple1[Box -< Text] = Database()
 
-    val box = Box(t"alpha").store()
+    val box = Box("alpha").store()
     box()
     ```
 

@@ -12,7 +12,7 @@ frame
   code
       import manifestAttributes.*
 
-      val manifest = Manifest(MainClass(t"globe.Prompter"))
+      val manifest = Manifest(MainClass("globe.Prompter"))
 frame
   label Not a class name
   errors show

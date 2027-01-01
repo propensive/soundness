@@ -13,7 +13,7 @@ frame
 
       case class Sonnet(id: Text, number: Int)
 
-      val source = t"""{"id": "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c", "number": 18}"""
+      val source = """{"id": "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c", "number": 18}"""
       val sonnet = source.read[Json].as[Sonnet]
 frame
   label The same field, as an identifier
@@ -23,7 +23,7 @@ frame
 
       case class Sonnet(id: Uuid, number: Int)
 
-      val source = t"""{"id": "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c", "number": 18}"""
+      val source = """{"id": "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c", "number": 18}"""
       val sonnet = source.read[Json].as[Sonnet]
 ##
 ```

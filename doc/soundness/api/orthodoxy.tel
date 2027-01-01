@@ -24,10 +24,10 @@ detail
     import httpBackends.javaNetHttp
     import logging.silentLogging
 
-    val issuer = Issuer(url"https://issuer.example/token", t"client-1", t"s3cret")
+    val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
 
-    val token: Authorization = issuer.clientCredentials(t"read", t"write")
-    token.grants(List(t"read"))
+    val token: Authorization = issuer.clientCredentials("read", "write")
+    token.grants(List("read"))
     url"https://api.example/items".fetch(authorization = token).receive[Text]
     ```
 
@@ -75,9 +75,9 @@ entry .Issuer   an OAuth 2 authorization server as one client sees it: its endpo
       import httpBackends.javaNetHttp
       import logging.silentLogging
 
-      val issuer = Issuer(url"https://issuer.example/token", t"client-1", t"s3cret")
+      val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
 
-      val token: Authorization = issuer.clientCredentials(t"read", t"write")
+      val token: Authorization = issuer.clientCredentials("read", "write")
       val fresh: Authorization = issuer.refresh(token)
       ```
 
@@ -117,8 +117,8 @@ entry .Issuer   an OAuth 2 authorization server as one client sees it: its endpo
       import httpBackends.javaNetHttp
       import logging.silentLogging
 
-      val issuer = Issuer(url"https://issuer.example/token", t"client-1", t"s3cret")
-      issuer.grant(Query(List(t"grant_type" -> t"password", t"username" -> t"ada", t"password" -> t"…")))
+      val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
+      issuer.grant(Query(List("grant_type" -> "password", "username" -> "ada", "password" -> t"…")))
       ```
   entry #clientCredentials   the client-credentials grant: the client's own authorization, for the given scopes
       RFC 6749 §4.4. The scopes are sent space-separated as `scope`, and omitted when none are
@@ -143,7 +143,7 @@ entry .Issuer   an OAuth 2 authorization server as one client sees it: its endpo
       import logging.silentLogging
 
       val flow = Issuer
-        ( url"https://issuer.example/token", t"client-1", Unset,
+        ( url"https://issuer.example/token", "client-1", Unset,
           url"https://issuer.example/authorize", url"https://app.example/callback" )
 
       val pkce = Pkce()
@@ -166,10 +166,10 @@ entry .Issuer   an OAuth 2 authorization server as one client sees it: its endpo
               import strategies.throwUnsafely
 
               val flow = Issuer
-                ( url"https://issuer.example/token", t"client-1", Unset,
+                ( url"https://issuer.example/token", "client-1", Unset,
                   url"https://issuer.example/authorize", url"https://app.example/callback" )
 
-              flow.authorizationUrl(List(t"read"), t"xyz").show
+              flow.authorizationUrl(List("read"), "xyz").show
               // https://issuer.example/authorize?client_id=client-1
               //   &redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&response_type=code&state=xyz
               //   &scope=read
@@ -179,11 +179,11 @@ entry .Issuer   an OAuth 2 authorization server as one client sees it: its endpo
               import strategies.throwUnsafely
 
               val flow = Issuer
-                ( url"https://issuer.example/token", t"client-1", Unset,
+                ( url"https://issuer.example/token", "client-1", Unset,
                   url"https://issuer.example/authorize", url"https://app.example/callback" )
 
-              val pkce = Pkce(t"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
-              flow.authorizationUrl(List(t"read"), t"xyz", pkce).show
+              val pkce = Pkce("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
+              flow.authorizationUrl(List("read"), "xyz", pkce).show
               // … &scope=read
               //   &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256
         ##
@@ -208,8 +208,8 @@ entry .Authorization   an access token and what it grants: its scopes, its expir
       import httpBackends.javaNetHttp
       import logging.silentLogging
 
-      val issuer = Issuer(url"https://issuer.example/token", t"client-1", t"s3cret")
-      val token = issuer.clientCredentials(t"read")
+      val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
+      val token = issuer.clientCredentials("read")
 
       val current = if token.expired then issuer.refresh(token) else token
       url"https://api.example/items".fetch(authorization = current).receive[Text]
@@ -235,7 +235,7 @@ entry .Authorization   an access token and what it grants: its scopes, its expir
       import strategies.throwUnsafely
 
       val json = t"""{"access_token": "tok", "expires_in": 3600, "scope": "read write"}""".as[Json]
-      Authorization.parse(json).scopes   // List(t"read", t"write")
+      Authorization.parse(json).scopes   // List("read", "write")
       ```
   entry #key   the access token itself
   entry #scopes   the scopes granted, or `Nil` if the response did not name them
@@ -261,8 +261,8 @@ entry .Pkce   Proof Key for Code Exchange: a verifier the client keeps and the c
 
       val pkce = Pkce()
       pkce.verifier.length   // 43
-      Pkce(t"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk").challenge
-      // t"E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+      Pkce("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk").challenge
+      // "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
       ```
 
       The same `Pkce` must be kept between the two steps of the flow.
@@ -289,9 +289,9 @@ entry .Credential   a credential for a named security scheme, as `("name" is Cre
       import httpBackends.javaNetHttp
       import logging.silentLogging
 
-      val issuer = Issuer(url"https://issuer.example/token", t"client-1", t"s3cret")
+      val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
 
-      given apiKey: ("api_key" is Credential to Text) = Credential(t"k-1")
+      given apiKey: ("api_key" is Credential to Text) = Credential("k-1")
       given petstore: ("petstore_auth" is Credential to Authorization) = issuer.clientCredentials()
       ```
 
@@ -351,7 +351,7 @@ entry .OAuth   the home of `OAuth.Error`, raised whenever an OAuth exchange fail
 
   entry .Scope   a named set of OAuth scopes, which checks that an authorization grants them
     detail
-        A `Scope(t"read", t"write")` names the scopes an operation needs. Applied with `()`, it
+        A `Scope("read", "write")` names the scopes an operation needs. Applied with `()`, it
         checks the `Authorization of …` given in scope and returns it refined as
         `Authorization of scope.type`, so code which demands that refinement can only be
         reached once the check has passed. Each missing scope is raised as
@@ -372,17 +372,17 @@ entry .OAuth   the home of `OAuth.Error`, raised whenever an OAuth exchange fail
         given Authorizations = Authorizations()
 
         val issuer = Issuer
-          ( url"https://issuer.example/token", t"client-1", t"s3cret",
+          ( url"https://issuer.example/token", "client-1", "s3cret",
             url"https://issuer.example/authorize", url"https://app.example/callback" )
 
-        val read = OAuth.Scope(t"read")
-        val write = OAuth.Scope(t"write")
+        val read = OAuth.Scope("read")
+        val write = OAuth.Scope("write")
 
         def handle(using Http.Request, Session): Http.Response =
           issuer.oauth:
             issuer.require(read, write):
               val checked: Authorization of read.type = read()
-              Http.Response(Http.Ok)(t"may read")
+              Http.Response(Http.Ok)("may read")
         ```
 
         A scope should be a stable value (a `val` or an `object`), since its singleton type is
@@ -445,15 +445,15 @@ entry .oauth   scintillate middleware which completes the authorization-code flo
       given Authorizations = Authorizations()
 
       val issuer = Issuer
-        ( url"https://issuer.example/token", t"client-1", t"s3cret",
+        ( url"https://issuer.example/token", "client-1", "s3cret",
           url"https://issuer.example/authorize", url"https://app.example/callback" )
 
-      val read = OAuth.Scope(t"read")
+      val read = OAuth.Scope("read")
 
       def handle(using Http.Request, Session): Http.Response =
         issuer.oauth:
           issuer.require(read):
-            Http.Response(Http.Ok)(t"authorized")
+            Http.Response(Http.Ok)("authorized")
       ```
 
       It needs the `Http.Request`, an `Online` token, an `Http.Event is Loggable`, the
@@ -485,15 +485,15 @@ entry .require   scintillate middleware which sends a user without an authorizat
       given Authorizations = Authorizations()
 
       val issuer = Issuer
-        ( url"https://issuer.example/token", t"client-1", t"s3cret",
+        ( url"https://issuer.example/token", "client-1", "s3cret",
           url"https://issuer.example/authorize", url"https://app.example/callback" )
 
-      val read = OAuth.Scope(t"read")
+      val read = OAuth.Scope("read")
 
       def handle(using Http.Request, Session): Http.Response =
         issuer.oauth:
           issuer.require(read):
-            Http.Response(Http.Ok)(t"authorized")
+            Http.Response(Http.Ok)("authorized")
       ```
 
       The scopes must be stable values, such as `val`s, since their singleton types refine the

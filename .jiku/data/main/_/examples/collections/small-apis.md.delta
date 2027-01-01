@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1a52f73522d377da17a1b7b8603a5bd9
++       val odd: Text = "12345".filter(_.toInt%2 == 1)

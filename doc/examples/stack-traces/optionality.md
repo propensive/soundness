@@ -17,12 +17,12 @@ frame
 frame
   label Absence is given a meaning
   highlight let  only where there is a cause
-  highlight or(t"no..cause")  what an exception without one shows
+  highlight or("no..cause")  what an exception without one shows
   code
       val murder = Exception("murder most foul")
       val trace: StackTrace = Exception("the time is out of joint", murder).stackTrace
 
-      val reason: Text = trace.cause.let(_.message.text).or(t"no cause")
+      val reason: Text = trace.cause.let(_.message.text).or("no cause")
 ##
 ```
 
@@ -32,7 +32,7 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 Out.println(reason)
-Out.println(murder.stackTrace.cause.let(_.message.text).or(t"no cause"))
+Out.println(murder.stackTrace.cause.let(_.message.text).or("no cause"))
 ```
 
 [Capturing a trace](../../soundness/modules/stack-traces.md#capturing-a-trace) describes the

@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 5 2 0 0eea2b208807b6900cd37b6c6a404393
++       val fury = Discovery.Service("fury", Tcp)
++       val elsinore = Discovery.Description("Elsinore", tcp"8443")
+
+@ 5 2 0 14e6024805409be906a94097b52e6e46
++       val fury = Discovery.Service("fury", Tcp)
++       val elsinore = Discovery.Description("Elsinore", tcp"8443")
+
+@ 0 1 0 1781931597b722a81c248c1705807038
++           "serving"
+
+@ 5 2 0 015d1fe3bfc6278003a45c5f16fa2d38
++       val fury = Discovery.Service("fury", Tcp)
++       val elsinore = Discovery.Description("Elsinore", tcp"8443")

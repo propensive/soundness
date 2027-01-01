@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 5 2 0 019e4c16072436e31171003d4fe608cb
++         ( Part("Rosencrantz", "a courtier and former schoolfellow"),
++           Part("Guildenstern", "another, indistinguishable" ) )
+
+@ 5 2 0 0e57741c2ee8a274028283198ab86132
++         ( Part("Rosencrantz", "a courtier and former schoolfellow"),
++           Part("Guildenstern", "another, indistinguishable" ) )

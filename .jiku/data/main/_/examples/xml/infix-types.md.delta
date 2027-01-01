@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 032ed1fc1d13ed811e2e5142d516e8ec
++       val xml: Xml = "<Play><title>Hamlet</title><year>1603</year></Play>".read[Xml]
+
+@ 7 1 0 186364712bf999e1069f1a8a194d7ded
++       val play: Play = "<Play><title>Hamlet</title><year>1603</year></Play>".read[Play in Xml]
+
+@ 7 1 0 154b85b977ad81020aaf0104fae5cdec
++       val play: Play = "<Play><title>Hamlet</title><year>1603</year></Play>".read[Play in Xml]

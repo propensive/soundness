@@ -12,21 +12,21 @@ frame
   code
       def play(path: Text): Text = path match
         case g"/plays/$play/act1/scene2" => play
-        case _                           => t"unknown"
+        case _                           => "unknown"
 frame
   label A segment which may be anything
   highlight *  one segment, not bound
   code
       def play(path: Text): Text = path match
         case g"/plays/$play/*/scene2" => play
-        case _                        => t"unknown"
+        case _                        => "unknown"
 frame
   label Any number of segments
   highlight **  the rest of the path
   code
       def play(path: Text): Text = path match
         case g"/plays/$play/**" => play
-        case _                  => t"unknown"
+        case _                  => "unknown"
 ##
 ```
 
@@ -35,7 +35,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(play(t"/plays/hamlet/act3/scene1"))
+Out.println(play("/plays/hamlet/act3/scene1"))
 ```
 
 [Globs](../../soundness/modules/patterns.md#globs) has the full syntax, and its translation to

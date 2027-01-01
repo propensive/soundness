@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 2 0 0b0a508eaf6948a100ce664a674aaeee
++         case Result.Applied => "upgraded"
++         case other          => "not upgraded"
+
+@ 0 5 0 027f7448fad8f93711e9d6aa1b41df3d
++         case Result.Applied                            => "upgraded"
++         case Result.NotNewer                           => "already up to date"
++         case Result.BadSignature                       => "refused: the signature does not verify"
++         case Result.WrongApplication | Result.NoRecord => "refused: not a release of this program"
++         case Result.Disabled | Result.SwapFailed       => "this installation cannot be upgraded"

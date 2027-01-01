@@ -1,0 +1,86 @@
+jiku 2 release
+
+@ 0 1 0 1547a6ee2d14948e1c2a9eb14ce23f10
++             Lsp.listen("Demo", "0.1.0"):
+
+@ 0 1 0 1008c452dd585fee1703b1010b6772c2
++                 CompletionList(items = List(CompletionItem(label = "alpha")))
+
+@ 0 1 0 175b24fcc0a4b7dd0fab3c6ba8dac660
++         server.initialize(root = "file:///project")
+
+@ 0 2 0 0304d6fe5bde05ab05b8a8802293b19a
++         server.open("file:///project/src/main.rs", "rust", source)
++         server.hover("file:///project/src/main.rs", Lsp.Position(10, 4))
+
+@ 1 1 0 1c8c74f70fa3f3840881bf5db3311459
++           command("demo.reverse"):
+
+@ 0 1 0 0cdd36f399563c62133e203508d9c721
++         capabilities.copy(completionProvider = Lsp.CompletionOptions(triggerCharacters = List(".")))
+
+@ 0 1 0 0e460df07746c85506a1fc77fb0c44c8
++         Lsp.CompletionItem(label = "soundness", kind = Lsp.CompletionItemKind.Keyword)
+
+@ 0 1 0 037ab3350a98f5bf09005031deb28e60
++             message  = "unused import" )
+
+@ 0 1 0 0a7565d9f2d157d10299364677e25bfa
++         val storm: Lsp.Lines = Lsp.Lines("Blow, winds,\nand crack your cheeks!")
+
+@ 0 1 0 1a10c88bcd1ce3d700e16510e1011367
++               client.logMessage(t"opened ${document.uri}; also open: ${others.join(", ")}")
+
+@ 0 1 0 1c3aecafd66fd99d08fc303e2aac9a9d
++                         message  = "a diagnostic for the whole document" ) ) )
+
+@ 0 2 0 018885a96bee839e13b3d9873cf0417c
++           complete("."):
++             CompletionList(items = List(CompletionItem(label = "length")))
+
+@ 1 1 0 0cdbec88e639b4340e81e744a9cf623a
++           command("demo.reverse"):
+
+@ 0 1 0 0d608133bcaf7c6610d8a49a75eac6f5
++           resolveCompletion(item[CompletionItem].copy(detail = "resolved"))
+
+@ 2 1 0 01033e463435a3051703a6b25cf94dd9
++           if method == "textDocument/inlineValue" then Lsp.Transit.Drop else Lsp.Transit.Forward
+
+@ 2 1 0 16e3982b1e0188831a9baadfd6e71959
++             server.initialize(root = "file:///project")
+
+@ 12 2 0 157bfc9f6aaede371103cdf5474ee91e
++                   complete("."):
++                     CompletionList(items = List(CompletionItem(label = "length")))
+
+@ 12 2 0 0d10149a19cf36ed0890b09aa3431912
++                   complete("."):
++                     CompletionList(items = List(CompletionItem(label = "length")))
+
+@ 0 1 0 022ce80379162f8f0812d2f3eef56708
++                                 message  = "a diagnostic for the whole document" ) ) )
+
+@ 0 1 0 1d9724ee372a96b90c32bcca99559b44
++                 Lsp.listen("Demo", "0.1.0"):
+
+@ 2 1 0 17a2eb098e8b8a6b14740682acd4ba1a
++             server.initialize(root = "file:///project")
+
+@ 0 2 0 1f720254a40a0fdf031702a2ca6860b5
++             server.open("file:///project/src/main.rs", "rust", source)
++             server.complete("file:///project/src/main.rs", Lsp.Position(0, 0)).items.map(_.label)
+
+@ 0 2 0 1c3a64583e0b4024157f5261204dab39
++             command("demo.run"):
++               raise(Lsp.Error(Lsp.Error.Reason.RequestFailed, "nothing to run"))
+
+@ 2 1 0 1e21488fd04d885916b8f5f0c5eb2a73
++           if method == "textDocument/inlineValue" then Lsp.Transit.Drop else Lsp.Transit.Forward
+
+@ 0 1 0 12830276509796da1208059fe10589bc
++           classpath.offer(safely(upstream.execute("java.project.getClasspaths")).or(Json()))
+
+@ 0 2 0 068809198ddf43761aeb1c042f7393d1
++         if method == "workspace/executeCommand"
++         then Lsp.Transit.Answer(safely(upstream.execute("java.project.getClasspaths")).or(Json()))

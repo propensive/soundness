@@ -38,8 +38,8 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 A `Dataset` is a named run of points, each an abscissa paired with an ordinate:
 
 ```scala
-val north = Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
-val south = Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0))
+val north = Dataset("north")(("jan", 3.0), ("feb", 5.0), ("mar", 4.0))
+val south = Dataset("south")(("jan", 2.0), ("feb", 1.0), ("mar", 6.0))
 ```
 
 The type of the abscissa decides the axis. A `Text`, an [enumeration] or a `Category` is
@@ -52,10 +52,10 @@ error bar or a band:
 
 ```scala
 val timings =
-  Dataset(t"sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
+  Dataset("sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
 ```
 
-A value may also carry a note, as `Noted(3.0, t"Paris")`, which a scatter plot or a line chart
+A value may also carry a note, as `Noted(3.0, "Paris")`, which a scatter plot or a line chart
 sets beside the point. The name of a series, like that of a sample set or a `Category`, is any
 showable value, such as text, an enumeration case or a number, rendered once when it is made.
 
@@ -125,7 +125,7 @@ A calibration is keyed on the type of the values on the axis, so a scoped given 
 axis of that type, and an import changes every axis:
 
 ```scala
-val sizes = Dataset(t"sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
+val sizes = Dataset("sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
 ```
 
 ```scala fuel
@@ -177,7 +177,7 @@ has `wedge`. A chart asks for the style of its kind, so a bar chart compiles aga
 arguments, and any component is an override:
 
 ```scala
-given Chart.Standard = new Chart.Standard(width = 800.0, ordinateTitle = t"units sold"):
+given Chart.Standard = new Chart.Standard(width = 800.0, ordinateTitle = "units sold"):
   override def bar(corner: Point, width: Double, height: Double, color: Color in Srgb, series: Int)
   :   List[Svg.Figure] =
     List(Svg.Rectangle(corner, width.toFloat, height.toFloat, style = Css.Style(fill = color.to[Srgb])))
@@ -249,13 +249,13 @@ given above titles the ordinate `units sold`, so this chart of heights in meters
 `units sold / m`:
 
 ```scala
-val tides = Dataset(t"tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
+val tides = Dataset("tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
 ```
 
 ```scala fuel
 run
 ##
-Out.println(tides.chart(Lines()).in[Svg].in[Xml].show.contains(t"units sold / m").inspect)
+Out.println(tides.chart(Lines()).in[Svg].in[Xml].show.contains("units sold / m").inspect)
 ```
 
 A `Duration` axis is titled `time`, and its gradations carry their own units, such as `250ms`
@@ -322,7 +322,7 @@ run
 ##
 import dysasymptotics.linearSize
 
-val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+val latency = Dataset("p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
 val (next, revisions) = latency.revise(latency.data.add((5.0, 13.0)))
 
 Out.println(revisions.size.show)
@@ -345,8 +345,8 @@ run
 import dysasymptotics.linearSize
 
 val runs = List
-  ( Samples(t"before")(21.0, 22.5, 23.1, 22.8, 24.0),
-    Samples(t"after")(18.2, 18.9, 19.5, 18.1, 19.0) )
+  ( Samples("before")(21.0, 22.5, 23.1, 22.8, 24.0),
+    Samples("after")(18.2, 18.9, 19.5, 18.1, 19.0) )
 
 Out.println(runs.chart(Histogram()).fit.edges.size.show)
 Out.println(runs.chart(Boxes()).fit.summaries.size.show)
@@ -379,9 +379,9 @@ case class Step(name: Text, size: Double, done: Double) derives Discernible
 given stepWeighted: (Step is Weighted) = _.size
 given stepProgressive: (Step is Progressive) = _.done
 
-val parse = Step(t"parse", 2.0, 1.0)
-val typecheck = Step(t"typecheck", 3.0, 0.5)
-val emit = Step(t"emit", 1.0, 0.0)
+val parse = Step("parse", 2.0, 1.0)
+val typecheck = Step("typecheck", 3.0, 0.5)
+val emit = Step("emit", 1.0, 0.0)
 val annulus = Dag(typecheck -> parse, emit -> typecheck).chart(Annulus())
 ```
 

@@ -42,7 +42,7 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 ```scala
 case class Person(name: Text, age: Int)
 
-val encoded = Person(t"Hamlet", 30).in[Cbor]
+val encoded = Person("Hamlet", 30).in[Cbor]
 ```
 
 ```scala fuel
@@ -74,7 +74,7 @@ to its bytes, and is the mirror of `read[Person in Cbor]`:
 ```scala fuel
 run
 ##
-Out.println(Person(t"Hamlet", 30).in[Data over Cbor].read[Person in Cbor].inspect)
+Out.println(Person("Hamlet", 30).in[Data over Cbor].read[Person in Cbor].inspect)
 ```
 
 The same `Person`, written as compact [JSON](json.md), is 26 bytes.
@@ -87,7 +87,7 @@ enum Status:
   case Active(since: Int)
   case Retired
 
-given statusDiscriminable: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")
+given statusDiscriminable: (Status is Discriminable in Cbor) = Cbor.discriminatedUnion("kind")
 
 val active: Status = Status.Active(2020)
 ```
@@ -125,7 +125,7 @@ case class Reading(sensor: Text, value: Optional[Int])
 val tolerant =
   import dynamicAccess.dynamicCbor
   import optionalityOptions.lenientCborFaults
-  (Reading(t"a", 1).in[Cbor].value = t"x").as[Reading]
+  (Reading("a", 1).in[Cbor].value = "x").as[Reading]
 ```
 
 ```scala fuel
@@ -142,7 +142,7 @@ Assigning to a field gives a new value, and assigning `Unset` removes the field:
 ```scala
 import dynamicAccess.dynamicCbor
 
-val person = Person(t"Hamlet", 30).in[Cbor]
+val person = Person("Hamlet", 30).in[Cbor]
 ```
 
 ```scala fuel
@@ -166,7 +166,7 @@ Where no case class fits, a CBOR map is assembled from named arguments:
 ```scala fuel
 run
 ##
-Out.println(Cbor.make(name = t"Juliet".in[Cbor], age = 13.in[Cbor]).as[Person].inspect)
+Out.println(Cbor.make(name = "Juliet".in[Cbor], age = 13.in[Cbor]).as[Person].inspect)
 ```
 
 ### Diagnostic notation
@@ -289,7 +289,7 @@ compile
 ##
 given personPrintable: (Person is Cbor.Printable) = Inlinable.printable[Person]
 
-val written = Person(t"Hamlet", 30).in[Data over Cbor]
+val written = Person("Hamlet", 30).in[Data over Cbor]
 ```
 
 The bytes are exactly those the derived encoding writes. `Cbor.Printable.emit` writes them a

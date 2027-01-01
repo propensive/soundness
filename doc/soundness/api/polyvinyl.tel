@@ -121,12 +121,12 @@ entry .Specification   a type provider over one document format: a schema as `#f
       object TreeProvider:
         private def leaf(tree: Tree): Text = tree match
           case Tree.Leaf(text) => text
-          case _               => t""
+          case _               => ""
 
         given text: ("text" is Intensional in TreeProvider from Tree to Text) = Intensional(leaf(_))
       ```
 
-      With that, `object People extends TreeProvider(List(t"name" -> Member.Value(t"text")))`,
+      With that, `object People extends TreeProvider(List("name" -> Member.Value("text")))`,
       in another file, makes `People.record(tree).name` a field of type `Text`. The
       `Intensional` instances live in the companion of the `#Form` type, so they are found with
       no import.
@@ -200,7 +200,7 @@ entry .Specification   a type provider over one document format: a schema as `#f
       A format with dictionaries overrides this; by default it panics with _this specification
       has no keyed fields_, so a keyed member is only usable where it is overridden.
   entry #kind   the kind of a value, by which a `Member.Union` chooses its alternative
-      `t"leaf"`, `t"node"`, `t"string"`, `t"array"`: whatever names the specification gives
+      `"leaf"`, `"node"`, `"string"`, `"array"`: whatever names the specification gives
       the shapes its values can take, matching the kinds its unions' alternatives are keyed by.
       By default it panics with _this specification has no unions_.
   entry #elements   the elements of a value which is itself a sequence, for a `Many` alternative of a union
@@ -286,7 +286,7 @@ entry .Specification   a type provider over one document format: a schema as `#f
         elements follow. There are three kinds:
 
         - `Member.Value(fieldType, params, multiplicity)`: a scalar, read by the `Intensional`
-          instance for the label `fieldType` (`t"text"`, `t"integer"`), which receives `params`
+          instance for the label `fieldType` (`"text"`, `"integer"`), which receives `params`
           (a bound, a pattern) verbatim;
         - `Member.Record(fields, multiplicity)`: a nested record of further members, read from
           the field's own value by the same specification;
@@ -300,21 +300,21 @@ entry .Specification   a type provider over one document format: a schema as `#f
         ```scala fuel
         alternative One
           code
-              t"tags" -> Specification.Member.Value(t"text")   // record.tags: Text
+              "tags" -> Specification.Member.Value("text")   // record.tags: Text
         alternative Optional
           code
-              t"tags" -> Specification.Member.Value(t"text").optional   // record.tags: Optional[Text]
+              "tags" -> Specification.Member.Value("text").optional   // record.tags: Optional[Text]
         alternative Many
           code
-              t"tags" -> Specification.Member.Value(t"text").many   // record.tags: List[Text]
+              "tags" -> Specification.Member.Value("text").many   // record.tags: List[Text]
         alternative Keyed
           code
-              t"tags" -> Specification.Member.Value(t"text").keyed   // record.tags: Map[Text, Text]
+              "tags" -> Specification.Member.Value("text").keyed   // record.tags: Map[Text, Text]
         alternative Union
           code
-              t"tags" -> Specification.Member.Union(List(
-                t"leaf"  -> Specification.Member.Value(t"text"),
-                t"items" -> Specification.Member.Value(t"text").many))   // record.tags: Text | List[Text]
+              "tags" -> Specification.Member.Union(List(
+                "leaf"  -> Specification.Member.Value("text"),
+                "items" -> Specification.Member.Value("text").many))   // record.tags: Text | List[Text]
         ##
         ```
 
@@ -324,8 +324,8 @@ entry .Specification   a type provider over one document format: a schema as `#f
     refer polyvinyl.Specification.Multiplicity
     refer polyvinyl.Specification
     entry .Value   a scalar field, read by the `Intensional` instance for its type label
-      entry #fieldType   the type label, such as `t"text"`, by which the field's `Intensional` instance is found
-          Instances are keyed by the exact label: `t"Text"` does not find the instance for
+      entry #fieldType   the type label, such as `"text"`, by which the field's `Intensional` instance is found
+          Instances are keyed by the exact label: `"Text"` does not find the instance for
           `"text"`, and a label with no instance is a compile error, _could not find an
           Intensional instance for the field `name` with type `label`_.
       entry #params   the member's parameters, passed verbatim to its instance
@@ -411,7 +411,7 @@ entry .Record   a value whose fields are typed by a specification, read lazily f
 entry .Intensional   how a scalar type label is read: the Scala type it becomes, and how one value is read
   detail
       A specification declares one instance for each scalar type label its schemas can name. A
-      `"text" is Intensional in Form from Origin to Text` reads a `Specification.Member.Value(t"text")` as
+      `"text" is Intensional in Form from Origin to Text` reads a `Specification.Member.Value("text")` as
       `Text` from a value of the specification's `Origin`; the `Form` is the specification's
       marker type, so the instances are given in its companion and found with no import.
 
@@ -467,7 +467,7 @@ entry .Intensional   how a scalar type label is read: the Scala type it becomes,
         object Form:
           given number: Intensional.Reading["number", Form, Text, Int, TreeError] =
             Intensional.Reading: (text, params) =>
-              text.s.toIntOption.getOrElse(abort(TreeError(t"not a number")))
+              text.s.toIntOption.getOrElse(abort(TreeError("not a number")))
         ```
   entry .apply   an instance from a function of the value alone
       `Intensional(accessor)` makes an instance which ignores the member's parameters. Its

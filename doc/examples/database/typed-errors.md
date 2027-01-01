@@ -15,7 +15,7 @@ frame
 
       given db: Database of (Shelf -< Box, Box -< Text) = Database()
 
-      val alpha = Box(t"alpha").reference()
+      val alpha = Box("alpha").reference()
 frame
   label A method declares it
   highlight raises..Error
@@ -39,7 +39,7 @@ frame
       def known(name: Text): Boolean raises Database.Error =
         Box(name).reference() == Box(name).store()
 
-      val alpha: Optional[Boolean] = safely(known(t"alpha"))
+      val alpha: Optional[Boolean] = safely(known("alpha"))
 ##
 ```
 

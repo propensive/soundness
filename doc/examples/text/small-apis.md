@@ -6,17 +6,17 @@ Java's `split` takes a regular expression, even where a literal was meant. `cut`
 ```scala fuel
 compile
 alternative At a piece of text
-  highlight t",..")  taken literally
+  highlight ",..")  taken literally
   code
-      val cast = t"Lear, Kent, Fool".cut(t", ")
+      val cast = "Lear, Kent, Fool".cut(", ")
 alternative At a character
   highlight ','  a single character
   code
-      val cast = t"Lear,Kent,Fool".cut(',')
+      val cast = "Lear,Kent,Fool".cut(',')
 alternative At a pattern
   highlight r"[,;]..*"  read as a regular expression
   code
-      val cast = t"Lear, Kent;Fool".cut(r"[,;] *")
+      val cast = "Lear, Kent;Fool".cut(r"[,;] *")
 ##
 ```
 

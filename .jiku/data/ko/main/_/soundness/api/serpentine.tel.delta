@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       val dir: Text = t"work"
+@ 6 1 0 0b5df6c9b06420ba1be5c2ba16d3dcf3
++       val dir: Text = t"work"
+
+!       ((% / "tmp").on[Linux] / id).encode   // t"/tmp/…", the UUID as a name
+@ 0 1 0 0146a4bf2cc8706a156338492d1ea77b
++       ((% / "tmp").on[Linux] / id).encode   // t"/tmp/…", the UUID as a name

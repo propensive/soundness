@@ -12,7 +12,7 @@ frame
       import threads.virtualThreads, probates.cancelProbate, strategies.throwUnsafely
 
       val play = supervise:
-        t"Exeunt"
+        "Exeunt"
 frame
   label A prompter, for as long as the play lasts
   highlight daemon  canceled when the scope ends
@@ -21,7 +21,7 @@ frame
 
       val play = supervise:
         daemon(snooze(5.0*Second))
-        t"Exeunt"
+        "Exeunt"
 ##
 ```
 

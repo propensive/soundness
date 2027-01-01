@@ -14,7 +14,7 @@ frame
       case class Act(name: Text, scenes: List[Scene])
 
       def revise(act: Act): Act =
-        act.lens(_.scenes(Prim).place = t"A desert place")
+        act.lens(_.scenes(Prim).place = "A desert place")
 frame
   label Every scene
   highlight (Each)  every element
@@ -23,7 +23,7 @@ frame
       case class Act(name: Text, scenes: List[Scene])
 
       def revise(act: Act): Act =
-        act.lens(_.scenes(Each).place = t"A desert place")
+        act.lens(_.scenes(Each).place = "A desert place")
 frame
   label The scenes after the first
   highlight (Filter[Scene](_.number..1))  the elements which match
@@ -32,7 +32,7 @@ frame
       case class Act(name: Text, scenes: List[Scene])
 
       def revise(act: Act): Act =
-        act.lens(_.scenes(Filter[Scene](_.number > 1)).place = t"A desert place")
+        act.lens(_.scenes(Filter[Scene](_.number > 1)).place = "A desert place")
 ##
 ```
 
@@ -41,7 +41,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-val act = Act(t"Act I", List(Scene(t"A heath", 1), Scene(t"Forres", 2)))
+val act = Act("Act I", List(Scene("A heath", 1), Scene("Forres", 2)))
 
 Out.println(revise(act).scenes.inspect)
 ```

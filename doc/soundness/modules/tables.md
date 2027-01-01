@@ -47,13 +47,13 @@ the names of the fields:
 case class Codebase(id: Text, name: Text, linesOfCode: Int, year: Int, description: Text)
 
 val libraries = List
-  ( Codebase(t"wisteria", t"Wisteria", 581, 2017,
-        t"Simple, fast and transparent generic derivation for typeclasses"),
-    Codebase(t"quantitative", t"Quantitative", 1271, 2023,
-        t"Statically-checked physical units with seamless syntax"),
-    Codebase(t"turbulence", t"Turbulence", 1047, 2022,
-        t"Simple tools for working with data streams"),
-    Codebase(t"escritoire", t"Escritoire", 494, 2018, t"A library for writing tables") )
+  ( Codebase("wisteria", "Wisteria", 581, 2017,
+        "Simple, fast and transparent generic derivation for typeclasses"),
+    Codebase("quantitative", "Quantitative", 1271, 2023,
+        "Statically-checked physical units with seamless syntax"),
+    Codebase("turbulence", "Turbulence", 1047, 2022,
+        "Simple tools for working with data streams"),
+    Codebase("escritoire", "Escritoire", 494, 2018, "A library for writing tables") )
 ```
 
 `grid` lays the table out at a width, and `render` gives its lines:
@@ -99,11 +99,11 @@ row  `Shortened(width)`  shrinks from its natural width, truncating its content 
 
 ```scala
 val table = Scaffold[Codebase]
-  ( Column(t"Name")(_.name),
-    Column(t"Identifier", sizing = columnar.Collapsible(0.9))(_.id),
-    Column(t"LoC", sizing = columnar.Collapsible(0.3))(_.linesOfCode),
-    Column(t"Year", sizing = columnar.Collapsible(0.5))(_.year),
-    Column(t"Description", textAlign = TextAlignment.Justify,
+  ( Column("Name")(_.name),
+    Column("Identifier", sizing = columnar.Collapsible(0.9))(_.id),
+    Column("LoC", sizing = columnar.Collapsible(0.3))(_.linesOfCode),
+    Column("Year", sizing = columnar.Collapsible(0.5))(_.year),
+    Column("Description", textAlign = TextAlignment.Justify,
         sizing = columnar.Paragraph)(_.description) )
 ```
 
@@ -114,7 +114,7 @@ type of the title. That instance names the [typeclass], usually `Showable`, whic
 other values into it, and the result of each function is shown through it.
 
 The table's own type of cell is then the least upper bound of its columns'. So `table`,
-above, is a `Scaffold[Codebase, Text]`. Writing the titles as `e"Name"` instead of `t"Name"`
+above, is a `Scaffold[Codebase, Text]`. Writing the titles as `e"Name"` instead of `"Name"`
 would have made it a `Scaffold[Codebase, Teletype]`, with color and style available in every
 cell, as [Terminal](terminal.md#styled-text) describes.
 
@@ -277,7 +277,7 @@ its own:
 
 ```scala
 given relabelling: Table.Relabelling[Codebase]:
-  def relabelling() = Map(t"linesOfCode" -> t"LoC")
+  def relabelling() = Map("linesOfCode" -> "LoC")
 ```
 
 A column which is defined explicitly names itself. `retitle` renames one after the fact,
@@ -292,7 +292,7 @@ defined once, with its alignment, sizing and title, then serves every type which
 the value it displays:
 
 ```scala
-val nameColumn = Column[Text, Text, Text](t"Name")(identity)
+val nameColumn = Column[Text, Text, Text]("Name")(identity)
 val codebaseName = nameColumn.contramap[Codebase](_.name)
 ```
 
@@ -313,7 +313,7 @@ does this for a list of textual values, and gives one line for each row:
 ```scala fuel
 run
 ##
-List(t"apple", t"fig", t"kiwi", t"lime", t"pear", t"plum").columnate(24).each(Out.println(_))
+List("apple", "fig", "kiwi", "lime", "pear", "plum").columnate(24).each(Out.println(_))
 ```
 
 The number of columns is the greatest at which the content of every column fits, with `gap`

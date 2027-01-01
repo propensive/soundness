@@ -13,7 +13,7 @@ frame
       case class Act(name: Text, scenes: Int)
 
       val lens = summon["name" is Lens from Act]
-      val loud: Act = lens.modify(Act(t"Act One", 7))(_.upper)
+      val loud: Act = lens.modify(Act("Act One", 7))(_.upper)
 frame
   label A field which an act does not have
   errors show

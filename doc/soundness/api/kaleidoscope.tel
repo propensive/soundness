@@ -17,11 +17,11 @@ detail
     ```scala
     import soundness.*
 
-    t"hello world" match
-      case r"$first(hello) $second(world)" => List(first, second)   // List(t"hello", t"world")
+    "hello world" match
+      case r"$first(hello) $second(world)" => List(first, second)   // List("hello", "world")
       case _                               => Nil
 
-    t"act123scene" match
+    "act123scene" match
       case r"act$digits\d+scene" => digits   // List('1', '2', '3')
       case _                     => Nil
     ```
@@ -50,7 +50,7 @@ detail
     import regexBackends.re2
 
     val greeting: Regex in Re2 = r"hello (.*)"
-    greeting.matches(t"hello world")   // true, in time linear in the input
+    greeting.matches("hello world")   // true, in time linear in the input
 
     r"a*".subsumes(r"aa")              // true: every input `aa` matches, `a*` matches too
     ```
@@ -85,38 +85,38 @@ entry .r   the `r"…"` interpolator: a regular expression as a pattern, or as a
     frame
       label A literal pattern, matched or not
       code
-          t"act5scene" match
+          "act5scene" match
             case r"act\dscene" => true
             case _             => false
           // true
     frame
       label A shorthand bound to `digit`: a `Char`
       code
-          t"act5scene" match
+          "act5scene" match
             case r"act$digit\dscene" => digit
             case _                   => ' '
           // '5'
     frame
       label Repeated with `+`: a `List[Char]`
       code
-          t"act123scene" match
+          "act123scene" match
             case r"act$digits\d+scene" => digits
             case _                     => Nil
           // List('1', '2', '3')
     frame
       label Made optional with `?`: an `Optional[Char]`
       code
-          t"actscene" match
+          "actscene" match
             case r"act$digit\d?scene" => digit
             case _                    => Unset
           // Unset
     frame
       label A second group, in parentheses: a `Text`, and the two bind as a pair
       code
-          t"act123scene" match
+          "act123scene" match
             case r"act$digits\d+$word(scene)" => (digits, word)
-            case _                            => (Nil, t"")
-          // (List('1', '2', '3'), t"scene")
+            case _                            => (Nil, "")
+          // (List('1', '2', '3'), "scene")
     ##
     ```
 
@@ -130,9 +130,9 @@ entry .r   the `r"…"` interpolator: a regular expression as a pattern, or as a
     import soundness.*
 
     val r"$prefix([a-z0-9._%+-]+)@$domain([a-z0-9.-]+)\.$tld([a-z]{2,6})" =
-      t"test@example.com": @unchecked
+      "test@example.com": @unchecked
 
-    List(prefix, domain, tld)   // List(t"test", t"example", t"com")
+    List(prefix, domain, tld)   // List("test", "example", "com")
     ```
 
     Inside `r"…"` a backslash is a backslash — only the regular expression's own escaping
@@ -147,7 +147,7 @@ entry .r   the `r"…"` interpolator: a regular expression as a pattern, or as a
     ```scala
     import soundness.*
 
-    t"" match { case r"hello(world" => () }   // does not compile
+    "" match { case r"hello(world" => () }   // does not compile
     ```
 
     A `Regex` value used in a pattern (`case ipAddress() =>`) matches as a whole and binds no
@@ -165,15 +165,15 @@ entry .g   the `g"…"` interpolator: a glob as a pattern, or as a `Regex` value
     ```scala
     import soundness.*
 
-    t"/home/work/docs" match
-      case g"/$home/$work/docs" => (home, work)   // (t"home", t"work")
-      case _                    => (t"", t"")
+    "/home/work/docs" match
+      case g"/$home/$work/docs" => (home, work)   // ("home", "work")
+      case _                    => ("", "")
 
-    t"/home/work/docs" match
-      case g"/$home/**" => home   // t"home"
-      case _            => t""
+    "/home/work/docs" match
+      case g"/$home/**" => home   // "home"
+      case _            => ""
 
-    t"file.txt" match
+    "file.txt" match
       case g"*.txt" => true
       case _        => false
     ```
@@ -192,9 +192,9 @@ entry .regexBackends   the two matching engines, each a given to import by name
       import soundness.*
       import regexBackends.re2
 
-      t"hello world" match
-        case r"hello $name(.*)" => name   // t"world", in time linear in the input
-        case _                  => t""
+      "hello world" match
+        case r"hello $name(.*)" => name   // "world", in time linear in the input
+        case _                  => ""
       ```
 
       The two engines agree on which inputs match, where a match begins and ends, and what
@@ -212,14 +212,14 @@ entry .regexBackends   the two matching engines, each a given to import by name
         code
             val regex = r"(a|b)*c"
             // regex: Regex in JavaBaseRegex
-            regex.matches(t"ababc")   // true
+            regex.matches("ababc")   // true
       alternative RE2
         code
             locally:
               import regexBackends.re2
               val regex = r"(a|b)*c"
               // regex: Regex in Re2
-              regex.matches(t"ababc")   // true
+              regex.matches("ababc")   // true
       ##
       ```
 
@@ -265,13 +265,13 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       import soundness.*
       import strategies.throwUnsafely
 
-      val regex: Regex in JavaBaseRegex = Regex(t"[a-z]+@[a-z]+\\.com")
-      regex.matches(t"hamlet@example.com")          // true
-      regex.seek(t"mail hamlet@example.com now")    // the interval of the match
-      regex.search(t"a@b.com, c@d.com")             // a chain of two intervals
+      val regex: Regex in JavaBaseRegex = Regex("[a-z]+@[a-z]+\\.com")
+      regex.matches("hamlet@example.com")          // true
+      regex.seek("mail hamlet@example.com now")    // the interval of the match
+      regex.search("a@b.com, c@d.com")             // a chain of two intervals
 
       val linear: Regex in Re2 = regex.re2
-      linear.matches(t"hamlet@example.com")         // true, in linear time
+      linear.matches("hamlet@example.com")         // true, in linear time
       ```
 
       The matching operations are methods rather than extensions so that they can never be
@@ -298,7 +298,7 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       import soundness.*
       import strategies.throwUnsafely
 
-      Regex(t"ab{3,1}c")   // raises Regex.Error(5, BadRepetition)
+      Regex("ab{3,1}c")   // raises Regex.Error(5, BadRepetition)
       ```
   entry .parse   parses the parts of an interpolated pattern, each boundary marking a captured group
       `Regex.parse(parts)` is the parser behind `r"…"`, available at runtime. The parts are the
@@ -311,8 +311,8 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       import soundness.*
       import strategies.throwUnsafely
 
-      Regex.parse(List(t"aa", t"(bb)cc"))
-      // Regex(t"aa(bb)cc", List(Regex.Group(3, 5, 6, Nil, Exactly(1), Greedy, true)))
+      Regex.parse(List("aa", "(bb)cc"))
+      // Regex("aa(bb)cc", List(Regex.Group(3, 5, 6, Nil, Exactly(1), Greedy, true)))
       ```
 
       The parser rejects an unclosed group, a stray `)`, an empty character class `[]`, a
@@ -401,7 +401,7 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
         import soundness.*
         import strategies.throwUnsafely
 
-        Regex.parse(List(t"aa(bb)+?cc")).groups
+        Regex.parse(List("aa(bb)+?cc")).groups
         // List(Regex.Group(3, 5, 8, Nil, AtLeast(1), Reluctant))
         ```
     entry #start   the offset of the group's first content character
@@ -436,7 +436,7 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
         ```scala
         import soundness.*
 
-        safely(Regex(t"aa(bb){2,1}c"))   // Unset: Regex.Error(9, BadRepetition)
+        safely(Regex("aa(bb){2,1}c"))   // Unset: Regex.Error(9, BadRepetition)
         ```
     entry .Reason   why a pattern was rejected, as one of eleven numbered cases
       detail
@@ -476,9 +476,9 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       import soundness.*
       import strategies.throwUnsafely
 
-      val linear: Regex in Re2 = Regex(t"(a|b)*c").re2
-      linear.matches(t"ababc")   // true
-      Regex(t"(a)\\1").re2       // raises Motif.Error: backreferences are not part of RE2 syntax
+      val linear: Regex in Re2 = Regex("(a|b)*c").re2
+      linear.matches("ababc")   // true
+      Regex("(a)\\1").re2       // raises Motif.Error: backreferences are not part of RE2 syntax
       ```
   entry #unapply   a `Regex` value as a pattern: `case regex() =>` matches the whole text
       Matches without a scanner, so the whole text must match, and binds nothing: a value's
@@ -493,8 +493,8 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       import soundness.*
       import strategies.throwUnsafely
 
-      Regex(t"ab?c").matches(t"ac")    // true
-      Regex(t"ab?c").matches(t"xacx")  // false: the whole text must match
+      Regex("ab?c").matches("ac")    // true
+      Regex("ab?c").matches("xacx")  // false: the whole text must match
       ```
   entry #seek   the interval of the leftmost match at or after `start`, or `Unset` if there is none
       `start` is an `Ordinal`, `Prim` by default. The `Interval` is zero-based over the
@@ -504,8 +504,8 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       import soundness.*
       import strategies.throwUnsafely
 
-      Regex(t"u").seek(t"puck")   // Interval.zerary(1, 2)
-      Regex(t"z").seek(t"puck")   // Unset
+      Regex("u").seek("puck")   // Interval.zerary(1, 2)
+      Regex("z").seek("puck")   // Unset
       ```
   entry #search   every match at or after `start`, as a lazily-built `Chain` of intervals
       With `overlap` false (the default) the search resumes one past the end of each match;
@@ -517,7 +517,7 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       import soundness.*
       import strategies.throwUnsafely
 
-      Regex(t"a").search(t"banana")
+      Regex("a").search("banana")
       // Chain(Interval.zerary(1, 2), Interval.zerary(3, 4), Interval.zerary(5, 6))
       ```
   entry #capturePattern   the pattern rendered with every group parenthesized and each capture named `g0`, `g1`, …
@@ -622,11 +622,11 @@ entry .Glob   a glob — `*`, `**`, `?`, `[a-z]` wildcards — as tokens, transl
       ```scala
       import soundness.*
 
-      Glob.parse(t"hello*world").regex        // t"hello[^/\\]*world"
-      Glob.parse(t"hello[!a-z]world").regex   // t"hello[^a-z]world"
-      Glob.parse(t"**/*.jar").matches(t"dir/deeper/globe.jar")   // true
-      Glob.parse(t"*.jar").matches(t"dir/globe.jar")             // false: `*` does not cross `/`
-      t"h?llo*.jar".as[Glob]                  // Glob(Exact('h'), OneChar, Exact('l'), …)
+      Glob.parse("hello*world").regex        // "hello[^/\\]*world"
+      Glob.parse("hello[!a-z]world").regex   // "hello[^a-z]world"
+      Glob.parse("**/*.jar").matches("dir/deeper/globe.jar")   // true
+      Glob.parse("*.jar").matches("dir/globe.jar")             // false: `*` does not cross `/`
+      "h?llo*.jar".as[Glob]                  // Glob(Exact('h'), OneChar, Exact('l'), …)
       ```
 
       Parsing is total: every text is a glob, since any character outside the wildcard

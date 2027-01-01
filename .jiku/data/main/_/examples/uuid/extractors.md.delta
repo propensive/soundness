@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 05c4f0f786a8bb0700b8e8ddbf797876
++         case "new" => "a new sonnet"
+
+@ 0 1 0 0caed7b37318667301ea03a59e5bcfa3
++         case "new"   => "a new sonnet"
+
+@ 0 3 0 16fe342b2e9872cb053fd429a6184d9d
++ Out.println(route("new"))
++ Out.println(route("00000000-0000-0000-0000-00000000008a"))
++ Out.println(route("eighteen"))

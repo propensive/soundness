@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 169a2c6b502eaece0c3bf6d8acdca178
++   highlight "s3cret"
+
+@ 0 1 0 185dec60abd05a69053e2934edac4799
++       val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret",
+
+@ 0 1 0 062dbaaf0cd30fcc14139e9271781b45
++       val destination = issuer.authorizationUrl(List("read"), "a7f3c9")
+
+@ 0 1 0 0fbb2132dd2a247c1064d55f394ff5f8
++       val issuer = Issuer(url"https://issuer.example/token", "globe", Unset,
+
+@ 0 1 0 0895064e8c2027dd1d48674940dbcfcf
++       val destination = issuer.authorizationUrl(List("read"), "a7f3c9", pkce)

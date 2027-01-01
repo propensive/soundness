@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 0e5626a1104bfbb01abcdd44e8e7d229
++         ( Holiday(2025-Dec-25, "Christmas Day"),
++           Holiday(2025-Dec-26, "Boxing Day") ))

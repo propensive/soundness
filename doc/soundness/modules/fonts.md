@@ -49,8 +49,8 @@ import classloaders.threadContextClassloader
 val font: Sfnt = Sfnt(Classpath / "fonts" / "text.ttf")
 
 val outlines: Text = font match
-  case truetype: Truetype => t"TrueType outlines"
-  case opentype: Opentype => t"PostScript outlines"
+  case truetype: Truetype => "TrueType outlines"
+  case opentype: Opentype => "PostScript outlines"
 ```
 
 Constructing a font from bytes cannot fail. The tables parse lazily, so a file which is not a
@@ -63,7 +63,7 @@ when that table is first read.
 font-relative unit which multiplies by the point size to give a physical width:
 
 ```scala
-def measure(font: Sfnt): Quantity[Ems[1]] = font.width(t"Hello world")
+def measure(font: Sfnt): Quantity[Ems[1]] = font.width("Hello world")
 ```
 
 Since the result is a typed quantity, an em-width cannot be mistaken for a measurement in pixels
@@ -108,7 +108,7 @@ them:
 
 ```scala
 def describe(font: Sfnt): Text =
-  t"${font.fontName.or(t"?")} (${font.familyName.or(t"?")}), ${font.post.italicAngle.show}°"
+  t"${font.fontName.or("?")} (${font.familyName.or("?")}), ${font.post.italicAngle.show}°"
 ```
 
 Records are decoded from both UTF-16BE and Macintosh encodings, with Windows-English preferred
@@ -264,7 +264,7 @@ pairing at runtime, which always runs:
 column  Checked as the code compiles
 column  Checked only at runtime
 row  a named weight, `inter.bold`  a computed weight, `inter.weighing(weight)`
-row  a named feature, `Face.Feature.OldstyleNumerals`  a feature from a tag, `Face.Feature(t"ss03")`
+row  a named feature, `Face.Feature.OldstyleNumerals`  a feature from a tag, `Face.Feature("ss03")`
 row  a face whose type records its request  a face annotated as plain `Face of "Inter"`
 row  a provision from a classpath file  any other provision
 ```
@@ -275,7 +275,7 @@ Embedding a whole font to render a page of text is wasteful, and often not permi
 builds a new TrueType font which contains only the glyphs a given set of characters needs:
 
 ```scala
-def reduce(font: Truetype): Truetype = font.subset(t"Hello world")
+def reduce(font: Truetype): Truetype = font.subset("Hello world")
 ```
 
 Subsetting is not simply a matter of keeping the glyphs which a text maps to. A composite glyph

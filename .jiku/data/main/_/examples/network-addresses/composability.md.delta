@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 09bc44afcd10d26804de4ff69c07ce9d
++       val json = """{"host": "globe.example.com", "address": "10.0.16.4",
+
+@ 2 1 0 1e3f16b1e3d12f20191b9875669f7ac7
++       val json = """{"host": "globe.example.com", "address": "10.0.16.4",

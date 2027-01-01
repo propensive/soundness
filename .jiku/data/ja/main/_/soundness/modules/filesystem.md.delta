@@ -1,0 +1,5 @@
+jiku 2 language
+
+!   file.claim[Text](_.publish(t"two"))
+@ 0 1 0 1ba53a0c0a61fe9b12e7d1a104496717
++   file.claim[Text](_.publish(t"two"))

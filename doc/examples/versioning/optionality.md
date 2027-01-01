@@ -12,19 +12,19 @@ frame
       import manifestAttributes.*
       import strategies.throwUnsafely
 
-      val library = Manifest(CreatedBy(t"Soundness"))
+      val library = Manifest(CreatedBy("Soundness"))
       val main: Optional[Fqcn] = library(MainClass)
 frame
   label What its absence means
   highlight let(_.text)  only if there is one
-  highlight or(t"not..runnable")  what a library is
+  highlight or("not..runnable")  what a library is
   code
       import manifestAttributes.*
       import strategies.throwUnsafely
 
-      val library = Manifest(CreatedBy(t"Soundness"))
+      val library = Manifest(CreatedBy("Soundness"))
       val main: Optional[Fqcn] = library(MainClass)
-      val entry: Text = main.let(_.text).or(t"not runnable")
+      val entry: Text = main.let(_.text).or("not runnable")
 ##
 ```
 

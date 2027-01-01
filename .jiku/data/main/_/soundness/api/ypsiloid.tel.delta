@@ -1,0 +1,191 @@
+jiku 2 release
+
+@ 0 3 0 06739e00162c5c07193f1131098a38f9
++     val percy: Person = "{name: Percy, age: 30}".read[Yaml].as[Person]
++     val same: Person = "name: Percy\nage: 30".read[Person in Yaml]
++     val text: Text = Person("Percy", 30).in[Yaml].show   // name: Percy\nage: 30\n
+
+@ 0 3 0 1b7c529db0a4680014eea99381a59075
++       val doc: Yaml = "name: Percy\nage: 30".read[Yaml]
++       doc.as[Person]                 // Person("Percy", 30)
++       doc("age").as[Int]            // 30
+
+@ 0 2 0 0997076dcab7215204498909c6b270cd
++       "name: Percy\nage: 30\nemail: percy@example.com".read[Yaml].as[Person]
++       capture[Yaml.Error]("name: Percy\nage: thirty".read[Yaml].as[Person]).reason
+
+@ 0 1 0 0a16602d49d600fb0c2f8e40d4e38c88
++       `Reason.NotType(found, Sequence)` when the root is not one. `doc("name")` is the value
+
+@ 0 2 0 1692bcd7ab6bebdf1610496fd99bb405
++       "[10, 20, 30]".read[Yaml](1).as[Int]            // 20
++       "{name: Percy}".read[Yaml]("age").as[Option[Int]]   // None
+
+@ 0 1 0 0ab15c7354e3cf6a0c95afcd4d77c1eb
++       `doc.items(1)` is `doc("items")(1)`: the field by name, then the item by index,
+
+@ 0 3 0 04bfcab7295a3ef01ffacac8d4d507cc
++       val doc = "{name: Percy, age: 30}".read[Yaml]
++       (doc.age = 31)("age").as[Int]           // 31
++       (doc.age = Unset)("age").as[Option[Int]]   // None
+
+@ 0 1 0 0258461e74211c1c19e7021345efd19f
++       Yaml.unseal("[1, 2, 3]".read[Yaml]) match
+
+@ 0 1 0 15cebaec8c42cdfc0e8c270221b6f0e5
++       `Yaml.make(name = "Kate".in[Yaml], age = 30.in[Yaml])` desugars to
+
+@ 0 1 0 19843350e1e735c70bb99714ae082d0f
++       Yaml.make(name = "Kate".in[Yaml], age = 30.in[Yaml]).as[Person]
+
+@ 0 1 0 06abb0e796672d971420d824ae360190
++       "{name: Percy, tags: [x, y], meta: {}}".read[Yaml].show
+
+@ 0 1 0 1cfe894df37d86cc0ad108bef861a2fa
++       val doc = "items:\n  - 1\n  - nested:\n      deep: [1, 2]\n".read[Yaml]
+
+@ 0 1 0 1134632dfcc627970d5873de1f24332a
++       "---\n1\n---\n2\n---\n3".read[List[Yaml]].map(_.as[Int])   // List(1, 2, 3)
+
+@ 0 1 0 063d5790316880910c6fe83658c24f99
+
+@ 0 1 0 02472acf1ebf852a0c92875958027bed
++       rendered as text, and a `null` key becomes `"null"`; a collection key aborts with
+
+@ 0 1 0 0b50139662f54c161324b6b6448037cd
++       "a: 1\nb: 2".read[Yaml].as[Map[Text, Int]]   // Map("a" -> 1, "b" -> 2)
+
+@ 0 2 0 06ea73bd0a0e1adf16b28af5abd19627
++       must be double-quoted, so `"42"` round-trips as the string `"42"` and not the number.
+
+@ 0 1 0 03de9fb4f8ea452405ac3495db29dd20
++       `Yaml.discriminatedUnion[Shape]("kind")` is how a sum type's variant is named on the
+
+@ 0 2 0 1c425c5aacae10421d8879756f50484f
++       given Shape is Discriminable in Yaml = Yaml.discriminatedUnion[Shape]("shape")
++       "{shape: Circle, radius: 2.5}".read[Yaml].as[Shape]   // Shape.Circle(2.5)
+
+@ 0 3 0 08ad3548e1450f6910889dd6f404c3c6
++       val doc = "outer:\n  inner: 99\n".read[Yaml]
++       doc.locate(YamlPath()("outer")("inner"))      // line 2, column 10, length 2
++       doc.locateKey(YamlPath()("outer")("inner"))   // line 2, column 3, length 5
+
+@ 0 3 0 13834113316e96501289b663608db588
++       val doc = Outer("a", Inner(7)).in[Yaml]
++       doc.lens(_.inner.n = 99).as[Outer]            // Outer("a", Inner(99))
++       doc.lens(_.extra = 7)("extra").as[Int]       // 7: an absent field is inserted
+
+@ 0 1 0 0d7cc3952bcaf225025db1ccf7e3fea3
++       val doc = "items: [10, 20, 30]".read[Yaml]
+
+@ 0 1 0 1bec820d92b8ed9c061b1cb2911abb6c
++         val doc = "name: Percy\nage: thirty\n".read[Yaml]
+
+@ 0 2 0 10f5daffa122000c17bb429a3e738329
++           case error: Yaml.Error => accrual + prior.let(_.pointer.encode).or("#")
++         . protect(doc.as[Person]).items   // List("#/age", "#/email")
+
+@ 0 1 0 1676aada3da7f5ee14a6d61366e7771a
++         val node: Yaml.Ast = Yaml.unseal("{name: Percy, tags: [a, b]}".read[Yaml])
+
+@ 0 1 0 06af713f955fe5500df007cd82b916cc
++         node.objectValue(1).arrayElement(0).string       // "a"
+
+@ 0 1 0 04dbebd5f940aba61a649e44f4163e29
++     entry .Str   `Yaml.Ast.Str("x")` makes a string node; `case Yaml.Ast.Str(text)` matches one
+
+@ 0 2 0 0648e004265ba92017d09807cbb60ec2
++           capture[Parse.Error]("a: *missing".read[Yaml]).issue
++           // Yaml.Ast.Issue.UnknownAlias("missing")
+
+@ 0 1 0 09cedd63fe9f39ca1488f87cb9cb5d76
++         Config(8080, "localhost").in[Text over Yaml].read[Config in Yaml]
+
+@ 0 1 0 1a8fec41bfa5c82f1854d66aefb18451
+
+@ 0 1 0 082aa163bac3d4221e7ddc601aa143d9
++         Yaml.Printable.print(Person("Hal", 36))   // name: Hal\nage: 36\n
+
+@ 0 1 0 11380873112f7d221979410356c691d3
+
+@ 0 1 0 1813a76a58968fc11bbd9f350c055c6a
++       `@name[Yaml]("full_name")` and bare `@name` annotations rename a field or variant on
+
+@ 0 1 0 18aae1ca0f3c449608756a0d57516cc8
++       "name: Nym\nage: null".read[Yaml].as[Member]   // Member("Nym", Unset)
+
+@ 0 1 0 0c394ec49b4955470a094a00da593eda
++         capture[Yaml.Error]("name: Nym\nage: null".read[Yaml].as[Member]).reason
+
+@ 0 1 0 15325d0474d1848209cd54060965f9d5
++       whole document (`#`), and `YamlPath()("servers")(Prim)("port")` is the `port` of the
+
+@ 6 1 0 0af0eb0269b74554110087ffa3979ae6
++             val doc = "servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
+
+@ 6 1 0 132d862d69890f4519f9834723616ed7
++             val doc = "servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
+
+@ 0 1 0 17e219426ef9234d0cd15e6ccabca21b
++             path.encode                                   // "#/servers/0/port"
+
+@ 6 1 0 0105204f691e902f1b794a526ca58f8d
++             val doc = "servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
+
+@ 8 1 0 063a6b4c6cbb7d271233cdbd641234bd
++             doc.locate(path).let(_.describe)              // "line 3, column 11"
+
+@ 6 1 0 1f44852f41eb0bd814f76d895ad69b94
++             val doc = "servers:\n  - host: a.example\n    port: 8080\n".read[Yaml]
+
+@ 0 2 0 04882681edb0252e1f448ae9c02a1641
++             doc.locate(path).let(_.describe)              // "line 3, column 11"
++             doc("servers")(0)("port").as[Int]           // 8080
+
+@ 0 1 0 0ce6499521f9cb13058a0fd44d9178ea
++       `"#/a/b".as[YamlPath]`, raising `YamlPath.Error` with the character offset of the
+
+@ 0 1 0 1afcbfed53eab714100f000b8acfe64f
++   entry .divisible   `path / "key"`: a path extended by a text segment
+
+@ 0 2 0 048ebb5a7831f01e17647c3d7c4c1c6b
++   entry #apply   `path("key")` or `path(ordinal)`: the path extended by one segment
++       The same as `/`, as a method: `YamlPath()("servers")(Prim)("port")`.
+
+@ 0 1 0 1ad7cdac55026673175edc020ebc20e7
++     val name = "Percy"
+
+@ 0 1 0 0d5c45be77eb80c61cc22f1e5ddaeade
++     """.as[Person]                        // Person("Percy", 30)
+
+@ 0 3 0 19208526f5ceb37a1e044a8621bfc315
++     "name: Percy".read[Yaml] match
++       case y"name: $n" => n.as[Text]   // "Percy"
++       case _           => ""
+
+@ 0 2 0 126daf7ec3ed8500183f714b5fd6131e
++     yp"#/servers/0/port".encode   // "#/servers/0/port"
++     yp"#".encode                  // "#"
+
+@ 0 1 0 0988ef323304845104dfe8b8a5385fd1
++       "{a: [1, 2], b: {}}".read[Yaml].show   // a:\n  - 1\n  - 2\nb: {}\n
+
+@ 0 3 0 02ad8ccb918eb0c4097a6e501945dfbc
++             "name: Nym\nage: null".read[Yaml].as[Member]        // Member("Nym", Unset)
++             "name: Nym".read[Yaml].as[Member]                   // Member("Nym", Unset)
++             capture[Yaml.Error]("name: Nym\nage: abc".read[Yaml].as[Member]).reason
+
+@ 0 1 0 1c4594c3e0ccc4b80a0547246696c293
++             capture[Yaml.Error]("name: Nym\nage: null".read[Yaml].as[Member]).reason
+
+@ 0 1 0 09cf5e054fd09c5c0abf8cb4bf48a985
++             capture[Yaml.Error]("name: Nym".read[Yaml].as[Member]).reason
+
+@ 0 1 0 1ccf92c7773f6ccd12dbd6c294138d38
++             "name: Nym\nage: abc".read[Yaml].as[Member]         // Member("Nym", Unset)
+
+@ 0 1 0 0068d7efa3baacb61021362bc885c659
++       "type: Square\nside: 7.0".read[Yaml].as[Shape]   // Shape.Square(7.0)
+
+@ 0 1 0 1f0c443514ea8eb11e01017913ac87bb
++       val doc = "outer: {inner: {n: 7}}".read[Yaml]

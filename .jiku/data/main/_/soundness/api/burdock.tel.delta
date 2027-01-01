@@ -1,0 +1,27 @@
+jiku 2 release
+
+@ 9 1 0 0f8e1858a617a1711ff47f04adca2465
++       Out.println("hello, world")
+
+@ 9 1 0 0020bdcc58fd239e1c109a8146c402cd
++       Out.println("hello, world")
+
+@ 0 1 0 09533f74603f57ba0eacded4b81f0b69
++     burdock.parseArguments(List("--github", "propensive/soundness,propensive/fuel"))
+
+@ 0 1 0 1cc1242f9ac8b87412cbe382eb11e3f0
++       val resolve: Repackager.Resolver = hash => if hash == "aaa" then published else Unset
+
+@ 0 1 0 057eefc8822dbc30041c7fca98195e4d
++       val (requirements, inlined) = Repackager.partition(List("aaa", "bbb"), resolve, cached)
+
+@ 0 1 0 07da053f9c0b2b5d15bbdce39289346e
++       DepsDev.mavenUrl("a"*64)
+
+@ 0 2 0 00e7928dfd8ac7b80b7e22768279b1f0
++       val release = GitHub.Release(List(GitHub.Asset("lib-1.jar",
++         "https://github.com/o/r/releases/download/v1/lib-1.jar", t"sha256:${"a"*64}")))
+
+@ 0 2 0 0abdfdfe0a6ceaca0825cb7b5c32734e
++         Exactly one slash, with both parts non-empty: `"owner"`, `"owner/"`, `"/repo"` and
++         `"a/b/c"` are all rejected, with _`text` is not a GitHub repository of the form

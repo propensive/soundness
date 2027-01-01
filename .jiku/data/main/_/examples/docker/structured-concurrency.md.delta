@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 19b9295461099b940e83c99fed1852ae
++         Containerd(endpoint, "default")
+
+@ 0 1 0 11f5782c9e3687d40212691da0e20f03
++         val client = Containerd(endpoint, "default")

@@ -13,9 +13,9 @@ frame
       import detectables.pngDetectable
 
       def identify(content: Data): Text = content match
-        case Media["image/png"](png)   => t"a PNG"
-        case Media["image/jpeg"](jpeg) => t"a JPEG"
-        case _                         => t"something else"
+        case Media["image/png"](png)   => "a PNG"
+        case Media["image/jpeg"](jpeg) => "a JPEG"
+        case _                         => "something else"
 frame
   label The detector, imported
   highlight jpegDetectable  now JPEG can be detected
@@ -23,9 +23,9 @@ frame
       import detectables.{jpegDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png"](png)   => t"a PNG"
-        case Media["image/jpeg"](jpeg) => t"a JPEG"
-        case _                         => t"something else"
+        case Media["image/png"](png)   => "a PNG"
+        case Media["image/jpeg"](jpeg) => "a JPEG"
+        case _                         => "something else"
 ##
 ```
 

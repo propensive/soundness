@@ -1,0 +1,75 @@
+jiku 2 release
+
+@ 5 1 0 119df1d417738b5713b10e3741e61c30
++ file.write("Hello world")
+
+@ 1 1 0 1c62b73cb609ed871cc43071ef9f05b3
++   handle.write(Chain("Hello, world".in[Data]))
+
+@ 1 1 0 15dbf37f5e3a56571ff023b39d6d93f6
++   handle.write(Chain("Hello, world".in[Data]))
+
+@ 0 1 0 0ebd7060a305dbbb03b61023dafaf55f
++   (dir / "greeting.txt").overwrite("Hello directory")
+
+@ 0 1 0 04a78212446d813f05ad71a970bf67f4
++ Out.println(names.to[List].has("greeting.txt").inspect)
+
+@ 0 1 0 006924ab7c02737802b6d04cdfa289dd
++   handle.write(Chain("payload".in[Data]))
+
+@ 0 1 0 0942dbaa88699f7111a18034ce48d9be
++   (dir / "inner.txt").overwrite("hello")
+
+@ 0 1 0 053bfb1cf64cb31a158a06bf8a1b18ba
++   (scratch / "file.txt").overwrite("data")
+
+@ 0 1 0 08038fb03d3d4b491d6bc2260c8b21a1
++   file.write(Chain("data".in[Data]))
+
+@ 0 1 0 0d62db0605ae72e506114570768d4c16
++     handle.write(Chain("payload".in[Data]))
+
+@ 0 1 0 01ce878da60077eb0379b59d1946afdb
++ `Umask.parse("022")`, and `octal` writes it back in the same form. A daemon's service handle
+
+@ 5 1 0 0d6543448297d6ed0ff9532a7c525cfa
++ file.write("Hello world")
+
+@ 0 1 0 0d5bfcf7bcd890f81752b3b72de17ca2
++   ram(3L) = "XYZ".in[Data]
+
+@ 0 1 0 0544cc4cf91707ef05783c64e2fef233
++ file.write("0123456789ABCDEF")
+
+@ 0 1 0 0ad783375861ef45154867ee6336ecd9
++   owner.publish("first edition")
+
+@ 0 1 0 1d03052d36507c8519260aa8c05d60e1
++ file.claim[Text](_.publish("one"))
+
+@ 0 1 0 1af210fdd09fb0901097f8864cb7ab2e
++   file.claim[Text](_.publish("two"))
+
+@ 5 1 0 17e36aad0f2f1c011208775349ea3398
++ file.write("Hello world")
+
+@ 0 1 0 119c5c4bcce297810e2ddabef3c832e8
++ (directory / "renamed.txt").write("Hello world")
+
+@ 0 2 0 08a31198b26210d50f8125cf1720cb32
++ Out.println(directory.children.map(_.name).to[List].has("renamed.txt").inspect)
++ Out.println(directory.glob(Glob.parse("*.txt")).map(_.name).to[List].has("renamed.txt").inspect)
+
+@ 0 1 0 0c1835cc187004d314b03272bc4ef7ec
++ val store: Cas in Sha2[256] on (Path on Local) = Cas[Sha2[256]](directory, ".blob")
+
+@ 0 1 0 08ae94fb12bacf46004ff9eb9163af24
++ val digest: Digest in Sha2[256] = store() = "some bytes".in[Data]
+
+@ 0 1 0 07fbb7aa51ab5cbf02657f07ff6c6a5b
++ Out.println(store(digest).let(_.utf8).or("missing"))
+
+@ 0 2 0 15125633128df9af05fba8e4e560ee40
++   case Apfs(path) => path.attribute("origin", "soundness".in[Data]) yet path.attributes()
++   case Ext4(path) => path.attribute("origin", "soundness".in[Data]) yet path.attributes()

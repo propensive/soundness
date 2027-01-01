@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0b7f6c175cf82865179b01b68b05b5ca
++           worktree.switch(Git.Tag("first-folio"), worktree.head())
+
+@ 0 1 0 05fc1ad1b82e61ef0705784a171b2b25
++   highlight Git.Branch("second-quarto")  the only kind of reference which switch takes
+
+@ 0 1 0 17551ff56ba4fa51036ac987c5745733
++           worktree.switch(Git.Branch("second-quarto"), worktree.head())

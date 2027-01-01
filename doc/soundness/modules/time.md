@@ -139,7 +139,7 @@ does the same for a literal which is known at compiletime, and validates its dig
 the hyphenated form does:
 
 ```scala
-val parsed = t"2011-12-13".as[Date]
+val parsed = "2011-12-13".as[Date]
 val literal = ts"2024-12-31"
 ```
 
@@ -156,7 +156,7 @@ Text which is not a date raises an error:
 run
 errors show
 ##
-t"2011-02-30".as[Date]
+"2011-02-30".as[Date]
 ```
 
 The fields of a date are read back as a year, a month and a day. A date also knows its day of
@@ -219,7 +219,7 @@ A timestamp can also be built directly, parsed from text, or written as a `ts` l
 
 ```scala
 val built = Timestamp(2023-May-28, Clockface(14, 30, 59))
-val decoded = t"2024-01-15T14:30:59".as[Timestamp]
+val decoded = "2024-01-15T14:30:59".as[Timestamp]
 val written = ts"2023-05-28T14:30:59"
 ```
 
@@ -266,7 +266,7 @@ its number, and the whole set is available as a list:
 ```scala fuel
 run
 ##
-Out.println(Month(t"Jan").inspect)
+Out.println(Month("Jan").inspect)
 Out.println(Month(7).inspect)
 Out.println(Dec.numerical.show)
 ```
@@ -279,7 +279,7 @@ run
 ##
 Out.println((Year(2024) + 5).inspect)
 Out.println((Year(1999) < Year(2000)).inspect)
-Out.println(t"2024".as[Year].inspect)
+Out.println("2024".as[Year].inspect)
 ```
 
 A year and a month together form a `Monthstamp`, written with `-`. Subtracting a day from one
@@ -394,7 +394,7 @@ from one. The `dur` interpolator writes such a duration as a checked literal:
 val precise = Timespan(years = 1, months = 2, days = 3, hours = 4, minutes = 5,
     seconds = Quantity(6.0))
 
-val fromText = t"P1Y2M3DT4H5M6S".as[Timespan]
+val fromText = "P1Y2M3DT4H5M6S".as[Timespan]
 val fromLiteral = dur"P1Y2M3DT4H5M6S"
 ```
 
@@ -435,7 +435,7 @@ import durationFormats.compactDurationFormat
 ```scala fuel
 run
 ##
-Out.println(t"1.5h".as[Duration].value.inspect)
+Out.println("1.5h".as[Duration].value.inspect)
 Out.println(Duration(3605000L).show)
 Out.println(Duration(420L).show)
 ```
@@ -444,7 +444,7 @@ Out.println(Duration(420L).show)
 run
 errors show
 ##
-t"soon".as[Duration]
+"soon".as[Duration]
 ```
 
 ### Arithmetic on dates
@@ -514,8 +514,8 @@ locally:
   import hebdomads.europeanHebdomad
 
   given holidays: Holidays = Holidays(List
-    ( Holiday(2025-Dec-25, t"Christmas Day"),
-      Holiday(2025-Dec-26, t"Boxing Day") ))
+    ( Holiday(2025-Dec-25, "Christmas Day"),
+      Holiday(2025-Dec-26, "Boxing Day") ))
 
   Out.println((2025-Aug-11 + WorkingDays(5)).show)
   Out.println((2025-Dec-24 + WorkingDays(1)).show)
@@ -605,7 +605,7 @@ run
 Out.println(period.by(15*Minute).to[List].size.show)
 Out.println(period.segments(15*Minute).size.show)
 Out.println(period.segments(25*Minute, partial = true).size.show)
-Out.println(Period(2024-Jan-1, 2024-Jan-5).by(1*Day).map(_.show).to[List].join(t", "))
+Out.println(Period(2024-Jan-1, 2024-Jan-5).by(1*Day).map(_.show).to[List].join(", "))
 ```
 
 The sampling is lazy, so a range which spans years costs nothing until its values are
@@ -614,7 +614,7 @@ demanded:
 ```scala fuel
 run
 ##
-Out.println(Period(2024-Jan-1, 2030-Jan-1).by(1*Day).keep(3).map(_.show).to[List].join(t", "))
+Out.println(Period(2024-Jan-1, 2030-Jan-1).by(1*Day).keep(3).map(_.show).to[List].join(", "))
 ```
 
 A period is generic in the type of its points. The same operations serve instants, dates and
@@ -661,7 +661,7 @@ in summer than in winter, because British Summer Time is in force:
 ```scala
 import instantDecodables.iso8601InstantDecodable
 
-val summer = t"2024-07-15T12:00:00Z".as[Instant over Unix]
+val summer = "2024-07-15T12:00:00Z".as[Instant over Unix]
 ```
 
 ```scala fuel
@@ -757,9 +757,9 @@ val illyria =
 
   val forward = Rule(1601, Forever, Mar, Day.Last(Sun), 7200, save = 3600, daylight = true)
   val back = Rule(1601, Forever, Oct, Day.After(Sun, 25), 10800)
-  val eras = List(Era(4520, t"LMT", until = Until(1601)), Era(3600, t"IT/IST", List(forward, back)))
+  val eras = List(Era(4520, "LMT", until = Until(1601)), Era(3600, "IT/IST", List(forward, back)))
 
-  Zone(t"Illyria/Orsino", eras)
+  Zone("Illyria/Orsino", eras)
 ```
 
 `Timezone` makes a time zone of it, which serves wherever one from the database would:
@@ -789,7 +789,7 @@ default is the release which the library was built with, so nothing need be impo
 ```scala fuel
 run
 ##
-Out.println(Timezone(t"Asia/Kolkata").zone.at(0L).abbreviation)
+Out.println(Timezone("Asia/Kolkata").zone.at(0L).abbreviation)
 ```
 
 A name which the database does not have raises a `Timezone.Error`.
@@ -799,7 +799,7 @@ rules at short notice. `Tzdb.Database.parse` takes the text of each file, and a 
 is given in scope is the one in which names are then found:
 
 ```scala
-val source = t"Zone Illyria/Viola 2:00 - VT\nLink Illyria/Viola Illyria/Cesario\n"
+val source = "Zone Illyria/Viola 2:00 - VT\nLink Illyria/Viola Illyria/Cesario\n"
 val database = Tzdb.Database.parse(List(source))
 ```
 
@@ -809,7 +809,7 @@ run
 locally:
   given Tzdb.Database = database
 
-  Out.println(Timezone(t"Illyria/Cesario").zone.at(0L).abbreviation)
+  Out.println(Timezone("Illyria/Cesario").zone.at(0L).abbreviation)
 ```
 
 A line which the format does not permit raises a `Tzdb.Error` which names the fault and its
@@ -827,7 +827,7 @@ run
 locally:
   given Tzdb.Database = Tzdb.Database.embedded
 
-  Out.println(Timezone(t"Europe/Berlin").zone.at(0L).abbreviation)
+  Out.println(Timezone("Europe/Berlin").zone.at(0L).abbreviation)
 ```
 
 ### Calendars
@@ -930,7 +930,7 @@ period, and an optional number of repetitions. Its occurrences form a lazy
 [chain](collections.md#lazy-chains):
 
 ```scala
-def dates(chain: Chain[Date]): Text = chain.map(_.show).to[List].join(t", ")
+def dates(chain: Chain[Date]): Text = chain.map(_.show).to[List].join(", ")
 ```
 
 ```scala fuel
@@ -1058,7 +1058,7 @@ val shifts = Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Da
 A rule is written as an RFC 5545 string, and is parsed back from one:
 
 ```scala
-val lastFridays: Chain[Date] = Rrule.parse(t"FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1).occurrences
+val lastFridays: Chain[Date] = Rrule.parse("FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1).occurrences
 ```
 
 ```scala fuel
@@ -1202,7 +1202,7 @@ accounts for the leap seconds which had accumulated by that instant. Converting 
 original instant exactly:
 
 ```scala
-val instant = t"2017-06-15T00:00:00Z".as[Instant over Unix]
+val instant = "2017-06-15T00:00:00Z".as[Instant over Unix]
 ```
 
 ```scala fuel

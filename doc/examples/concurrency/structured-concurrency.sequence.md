@@ -14,7 +14,7 @@ frame
       def count(play: Text): Int = play.length
 
       val counts = supervise:
-        val plays = List(t"Hamlet", t"Othello", t"Cymbeline")
+        val plays = List("Hamlet", "Othello", "Cymbeline")
         plays.map(play => async(count(play)))
 frame
   label One task of three results
@@ -25,7 +25,7 @@ frame
       def count(play: Text): Int = play.length
 
       val counts = supervise:
-        val plays = List(t"Hamlet", t"Othello", t"Cymbeline")
+        val plays = List("Hamlet", "Othello", "Cymbeline")
         plays.map(play => async(count(play))).sequence
 frame
   label The results
@@ -36,7 +36,7 @@ frame
       def count(play: Text): Int = play.length
 
       val counts = supervise:
-        val plays = List(t"Hamlet", t"Othello", t"Cymbeline")
+        val plays = List("Hamlet", "Othello", "Cymbeline")
         plays.map(play => async(count(play))).sequence.await()
 ##
 ```

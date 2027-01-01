@@ -13,7 +13,7 @@ frame
       import filesystemBackends.javaBaseFilesystem, systems.javaBaseSystem, strategies.throwUnsafely
       import codepages.utf8Codepage
 
-      def sign(script: Path on Local): Unit = script.write(t"Exeunt")
+      def sign(script: Path on Local): Unit = script.write("Exeunt")
 frame
   label Bytes
   highlight write(bytes)  the same method
@@ -21,7 +21,7 @@ frame
       import filesystemBackends.javaBaseFilesystem, systems.javaBaseSystem, strategies.throwUnsafely
       import codepages.utf8Codepage
 
-      def sign(script: Path on Local): Unit = script.write(t"Exeunt")
+      def sign(script: Path on Local): Unit = script.write("Exeunt")
       def seal(script: Path on Local, bytes: Data): Unit = script.write(bytes)
 ##
 ```

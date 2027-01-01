@@ -11,7 +11,7 @@ frame
       import strategies.throwUnsafely, errorDiagnostics.stackTracesDiagnostics
 
       val error: Discovery.Error =
-        capture[Discovery.Error](Discovery.Service(t"a-midsummer-nights-dream", Tcp))
+        capture[Discovery.Error](Discovery.Service("a-midsummer-nights-dream", Tcp))
 frame
   label The reason, taken apart
   highlight InvalidService(name)  the fault, and the name at fault
@@ -19,7 +19,7 @@ frame
       import strategies.throwUnsafely, errorDiagnostics.stackTracesDiagnostics
 
       val error: Discovery.Error =
-        capture[Discovery.Error](Discovery.Service(t"a-midsummer-nights-dream", Tcp))
+        capture[Discovery.Error](Discovery.Service("a-midsummer-nights-dream", Tcp))
 
       val length: Int = error.reason match
         case Discovery.Error.Reason.InvalidService(name) => name.length

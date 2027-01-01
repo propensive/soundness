@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 1 0 06554551a7f4041d11fdbba2f0af049f
++ val same = "/scala/Option.class".as[Path on Classpath]
+
+@ 0 1 0 1c2f031eff7dcbd41bdc26b57a257c39
++   case Classpath.Entry.JavaRuntime     => "the Java runtime"
+
+@ 0 3 0 0c1c0380d4acbec618f086756d4eca25
++ Out.println(runtime.modules.has("java.base").inspect)
++ Out.println(runtime.exports("java.base").has("java.util").inspect)
++ Out.println(runtime.classes("java.base", "java.util").has("java.util.Optional").inspect)
+
+@ 0 2 0 1c718dff69d3b85e19377ec10fa413f0
++ val contract = LocalClasspath(Classpath.Entry.Jar("/lib/contract.jar"))
++ val plugin = LocalClasspath(Classpath.Entry.Jar("/lib/plugin.jar"))
+
+@ 0 1 0 1370ca8e4ba5623e1672956a4c37d6c5
++ val version = safely(isolated("META-INF/plugin.version"))

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 1 0 0b2fdd3649cdf2421e1f6d122769181a
++       val json: Json = Play("Twelfth Night", 1623).in[Json]
+
+@ 0 1 0 17510f3c119f185f1fc0baf7c56e0c9b
++   highlight @name[Json]("first_folio")  in JSON alone
+
+@ 0 1 0 140d9a0e2e3ce982150b23bf4727a013
++       case class Play(title: Text, @name[Json]("first_folio") firstFolio: Int)
+
+@ 2 1 0 1fbd78bb7a72d70717e36bee69de92d4
++       val json: Json = Play("Twelfth Night", 1623).in[Json]

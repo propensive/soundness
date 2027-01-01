@@ -1,0 +1,5 @@
+jiku 2 language
+
+!   highlight t"thrice".as[Int]  would run later, with nothing to handle its error
+@ 0 1 0 180c19dead8560d51fffc7659ae62e8b
++   highlight t"thrice".as[Int]  akan berjalan belakangan, tanpa apa pun yang menangani galatnya

@@ -1,0 +1,81 @@
+jiku 2 release
+
+@ 0 2 0 0a0c03e90e9cb0fa065a7149de5754bf
++     val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
++     val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
+
+@ 0 1 0 02ad3b79beeee9251139290757a93b36
++       val client = Containerd(endpoint, "default")
+
+@ 0 1 0 1dd298955d4e2ceb027bdd5a9b966933
++         val archive: Data = "not an archive".in[Data]
+
+@ 15 1 0 1bbf075266a96f1418ebb6a5618bc783
++               val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
+
+@ 15 2 0 0013b5d1010e74c711aa0d54d3ee1227
++               val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
++               val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
+
+@ 15 2 0 08bb9a8661e1d7a31f592e33441fe61f
++               val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
++               val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
+
+@ 15 2 0 1c8e4829cf7163bb129c11758945c6ae
++               val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
++               val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
+
+@ 0 3 0 07634af4429bce0c1c5064af98dbbbaa
++               config       = Oci.ContainerConfig(Cmd = List("/bin/sh"), WorkingDir = "/app"),
++               architecture = "arm64",
++               annotations  = Map("org.opencontainers.image.title" -> "hello") )
+
+@ 0 1 0 132cbf8741492b0f180bbbd053f62f85
++         image.imageConfig.let(_.architecture)   // "arm64"
+
+@ 0 3 0 1468614e71bfd73108c12cdc69fceb2a
++               exports = List("wasi:http/incoming-handler@0.2.0"),
++               imports = List("wasi:io/streams@0.2.0"),
++               target  = "wasi:http/proxy@0.2.0" )
+
+@ 0 1 0 1c7c6f307fb801ff07f1ca4aec16dd1f
++         artifact.wasmConfig.let(_.os)                   // "wasip2"
+
+@ 0 5 0 0027afbf3975055f0a1df685784fd3a3
++             ( Env        = List("PATH=/usr/bin:/bin"),
++               Entrypoint = List("/usr/bin/server"),
++               Cmd        = List("--port", "8080"),
++               WorkingDir = "/app",
++               Labels     = Map("org.opencontainers.image.title" -> "server") )
+
+@ 0 2 0 0385c29e5fb9b23213014a8a1f560614
++         val socket = Uds("/run/containerd/containerd.sock")
++         val client = Containerd(Http2.Endpoint(socket, "localhost"), "default")
+
+@ 0 7 0 102dde9ab51fce3907a56a40ac0ea59b
++         val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/a")))
++         client.createContainer(Containerd.Container("web", image = "docker.io/library/alpine:latest"))
++         client.createTask("web", rootfs)
++         val pid = client.startTask("web")
++         client.waitTask("web").exitStatus
++         client.deleteTask("web")
++         client.deleteContainer("web")
+
+@ 0 2 0 122c7185eafc74c20bea9d924628fe77
++         val spec = Containerd.AnyMessage("types.containerd.io/opencontainers/runtime-spec/1/Spec",
++             Containerd.AnyMessage.Payload("{}".in[Data]))
+
+@ 0 2 0 071dbdc48eeb489f00f46b0194000725
++         (the `extensions` map) are skipped on decode. Only `#id` is required: `Container("web",
++         image = "docker.io/library/alpine:latest")` is a complete definition to register with
+
+@ 0 1 0 05b5616e5cd8c35d02014891ea63d7c2
++           List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/a", "upperdir=/b", "workdir=/c")))
+
+@ 0 2 0 0b6e8e8aba0efe9b13cf6180bf4b61a6
++         val socket = Uds("/run/containerd/containerd.sock")
++         given containerd: (Containerd^) = Containerd(Http2.Endpoint(socket, "localhost"), "default")
+
+@ 0 2 0 1644d23b43146be415610ced380adac2
++         val spec = Containerd.Container("web", image = "docker.io/library/alpine:latest")
++         val rootfs = Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/a"))

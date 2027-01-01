@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 08c9ebca6894edbb073e899bf22161c4
++   highlight "thrice".as[Int]  would run later, with nothing to handle its error
+
+@ 0 1 0 0f6999edfa9a0ee00416dc620790d2e9
++       val count = safely(() => "thrice".as[Int])
+
+@ 0 1 0 114ebf56dfacacd70124a054342c62af
++       val count = safely("thrice".as[Int])

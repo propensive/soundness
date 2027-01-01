@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 18a7acc34f07f7621c22677afaf41624
++ val reply: Stream[Data] over Credit = Uds("/run/service.sock").transmit("request")
+
+@ 0 2 0 08c4ca8f55facedb11c18fb9d444358b
++ Uds("/run/service.sock").duplex: duplex =>
++   duplex.send(Stream("request".in[Data]))
+
+@ 0 1 0 11e476408769c4f308c09a5152e742da
++   connection.send(Stream("hello".in[Data]))
+
+@ 0 1 0 155e53aa5b790ee80946dea491457b80
++   if message == "bye" then Control.Terminate else Control.Continue(state + 1)
+
+@ 0 1 0 160edfd95d5b0588063b48fcd62c5f5c
++     summon[Multicast.Subscription].send("hello, group".in[Data])

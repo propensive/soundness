@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1d9715b46cc03bf3014d0a820619eaed
++         Oidc.identify[Rsa[2048]](authorization, keys, "https://accounts.example", "globe")
+
+@ 0 1 0 0c1193464370559b1fb1800cb833673b
++         Oidc.identify[Ecdsa[256]](authorization, keys, "https://accounts.example", "globe")

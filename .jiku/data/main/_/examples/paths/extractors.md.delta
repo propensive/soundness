@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0d7815387848aa5706bbb47a61dd4015
++   highlight "home"  a literal, to be matched
+
+@ 0 1 0 0a2760d5a37abb4f10fc45563ca4eaa2
++         case root /: "home" /: rest => rest
+
+@ 0 1 0 0d323c538611dae60648fdc39570a2ad
++         case root /: "home" /: user /: rest => user

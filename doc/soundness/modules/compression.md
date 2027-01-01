@@ -45,7 +45,7 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 A block of bytes is compressed, and decompressed, by naming the format:
 
 ```scala
-val text = t"the quick brown fox jumps over the lazy dog. "
+val text = "the quick brown fox jumps over the lazy dog. "
 val payload = (text + text + text + text).in[Data]
 
 val compressed = payload.compress[Gzip]
@@ -67,7 +67,7 @@ corrupt, was cut short, or uses a part of the format which is not supported:
 run
 errors show
 ##
-t"not gzip".in[Data].decompress[Gzip]
+"not gzip".in[Data].decompress[Gzip]
 ```
 
 ### Compressing a stream
@@ -137,8 +137,8 @@ references reach into the base. A successor which differs from its predecessor b
 therefore costs a few bytes:
 
 ```scala
-val base: Data = t"the quick brown fox jumps over the lazy dog".in[Data]
-val next: Data = t"the quick brown fox jumped over the lazy dog".in[Data]
+val base: Data = "the quick brown fox jumps over the lazy dog".in[Data]
+val next: Data = "the quick brown fox jumped over the lazy dog".in[Data]
 val continuation = Brotli.continuation(base, next)
 ```
 

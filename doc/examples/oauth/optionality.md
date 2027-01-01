@@ -8,14 +8,14 @@ else, and not an empty text which a server might accept.
 compile
 frame
   label A client which holds a secret
-  highlight t"s3cret"
+  highlight "s3cret"
   code
       import strategies.throwUnsafely
 
-      val issuer = Issuer(url"https://issuer.example/token", t"globe", t"s3cret",
+      val issuer = Issuer(url"https://issuer.example/token", "globe", "s3cret",
           url"https://issuer.example/authorize", url"https://globe.example/callback")
 
-      val destination = issuer.authorizationUrl(List(t"read"), t"a7f3c9")
+      val destination = issuer.authorizationUrl(List("read"), "a7f3c9")
 frame
   label A client which holds none
   highlight Unset
@@ -24,11 +24,11 @@ frame
   code
       import strategies.throwUnsafely
 
-      val issuer = Issuer(url"https://issuer.example/token", t"globe", Unset,
+      val issuer = Issuer(url"https://issuer.example/token", "globe", Unset,
           url"https://issuer.example/authorize", url"https://globe.example/callback")
 
       val pkce = Pkce()
-      val destination = issuer.authorizationUrl(List(t"read"), t"a7f3c9", pkce)
+      val destination = issuer.authorizationUrl(List("read"), "a7f3c9", pkce)
 ##
 ```
 

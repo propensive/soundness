@@ -29,8 +29,8 @@ frame
       import calendars.gregorianCalendar, hebdomads.europeanHebdomad
 
       given holidays: Holidays = Holidays(List
-        ( Holiday(2025-Dec-25, t"Christmas Day"),
-          Holiday(2025-Dec-26, t"Boxing Day") ))
+        ( Holiday(2025-Dec-25, "Christmas Day"),
+          Holiday(2025-Dec-26, "Boxing Day") ))
 
       val delivery = 2025-Dec-24 + WorkingDays(1)
 ##

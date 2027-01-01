@@ -9,7 +9,7 @@ frame
   label Text is encoded into the path
   highlight $title  URL-encoded
   code
-      val title: Text = t"Twelfth Night"
+      val title: Text = "Twelfth Night"
       val port: Int = 8080
 
       val page = url"https://globe.example.com/plays/$title"
@@ -17,7 +17,7 @@ frame
   label A number is the port
   highlight $port
   code
-      val title: Text = t"Twelfth Night"
+      val title: Text = "Twelfth Night"
       val port: Int = 8080
 
       val page = url"https://globe.example.com:$port/plays/$title"

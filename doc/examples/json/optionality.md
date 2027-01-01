@@ -13,18 +13,18 @@ frame
 
       case class Player(name: Text, patron: Optional[Text])
 
-      val feste = t"""{"name": "Feste"}""".read[Json].as[Player]
+      val feste = """{"name": "Feste"}""".read[Json].as[Player]
       val patron: Text = feste.patron
 frame
   label An alternative, for when it is absent
-  highlight .or(t"nobody")
+  highlight .or("nobody")
   code
       import strategies.throwUnsafely, codepages.utf8Codepage
 
       case class Player(name: Text, patron: Optional[Text])
 
-      val feste = t"""{"name": "Feste"}""".read[Json].as[Player]
-      val patron: Text = feste.patron.or(t"nobody")
+      val feste = """{"name": "Feste"}""".read[Json].as[Player]
+      val patron: Text = feste.patron.or("nobody")
 ##
 ```
 

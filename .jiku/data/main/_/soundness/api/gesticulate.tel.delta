@@ -1,0 +1,106 @@
+jiku 2 release
+
+@ 0 4 0 1ed8d8877ab0e2cf1c0198855bbfeb68
++     val html: MediaType = media"text/html"(charset = "UTF-8")
++     html.show                                            // "text/html; charset=UTF-8"
++     "image/svg+xml".as[MediaType].suffixes              // List(Media.Suffix.Xml)
++     "application/json; charset=UTF-8".as[MediaType].at("charset")   // "UTF-8"
+
+@ 0 1 0 1eca4141ed698fa718c2abfb7df0daa2
++       val mediaType = "application/json; charset=UTF-8".as[MediaType]
+
+@ 0 2 0 070cc4d0e2a83a1b0b999f32a962871b
++       mediaType.subtype             // Media.Subtype.Standard("json")
++       mediaType.basic               // "application/json"
+
+@ 0 2 0 10e357297b96f9f21ce209889668dbe8
++       mediaType.at("charset")      // "UTF-8"
++       media"text/html"(charset = "UTF-8").show   // "text/html; charset=UTF-8"
+
+@ 0 1 0 1749627eccf7d246162a2d583c584927
++       `MediaType.unapply("text/plain")` is `Some(mediaType)`, and `None` for text which is
+
+@ 0 1 0 1d56e6b250e5b8320155d67afef17c0d
++         capture[MediaType.Error]("applicationjson".as[MediaType]).reason
+
+@ 0 2 0 18cefc66d4393cb20dce7db5a2f7a990
++       its prefix: `"application/vnd.api+json".as[MediaType].subtype` is
++       `Media.Subtype.Vendor("api")`.
+
+@ 0 2 0 1e8e661a083937de1fb79b22c9242aab
++       `mediaType.at("charset")`; the first parameter of that name if there are several.
++   entry #applyDynamicNamed   `mediaType(charset = "UTF-8")`: the media type with parameters added
+
+@ 0 1 0 0ebcf533a0bd8a951c967725056d1393
++       `media"text/html"(charset = "UTF-8")`. Each argument's name is the parameter's key and
+
+@ 0 1 0 1f1c3e85febb4e470750e64edc02d10b
++     media"text/html"(charset = "UTF-8")
+
+@ 0 1 0 0869e758209100b9120fcdceae0e9ebc
++       "hello".mediaType   // media"text/plain"
+
+@ 0 1 0 0b23f44b02a9defd032d5ce521be443e
++       The extension every `Media` instance provides: `"hello".mediaType`,
+
+@ 0 1 0 0873fb5fe3bfa12605c890ab3df743b3
++     val data: Data = "raw bytes".in[Data]
+
+@ 0 1 0 1ea4ce02bf1aa96b03e654431edb0a97
++     content.named("raw.bin")   // an Asset
+
+@ 0 1 0 1a5a1f9132ae5ffc09ca48cff9797131
++       val asset: Asset = Asset("notes.txt", "some text")
+
+@ 0 2 0 1e6e591932885c1800a28082919cb231
++       Extensions.guess("png")      // media"image/png"
++       Extensions.guess("wobble")   // media"application/octet-stream"
+
+@ 0 1 0 11bea487e113e9080eee776ec4275b1c
++       The extension is given without its dot, in lower case: `"svg"`, not `".SVG"`.
+
+@ 1 1 0 0d81887a256b6c680463c153b0c2b834
++               "--xyz\r\n"
+
+@ 0 6 0 1fac40b1b47819b401b8b900437b9d5f
++               "--xyz\r\n" +
++               "Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
++               "Content-Type: image/png\r\n" +
++               "\r\n" +
++               "pixels\r\n" +
++               "--xyz\r\n"
+
+@ 0 10 0 024eb7294896013f121dae3c06d716cc
++               "--xyz\r\n" +
++               "Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
++               "Content-Type: image/png\r\n" +
++               "\r\n" +
++               "pixels\r\n" +
++               "--xyz\r\n" +
++               "Content-Disposition: form-data; name=\"caption\"\r\n" +
++               "\r\n" +
++               "Me, at the beach\r\n" +
++               "--xyz--\r\n"
+
+@ 0 3 0 0ddb5100f1f7b6141e61b824da3a682a
++             upload.at("avatar").let(_.filename)                 // "me.png"
++             upload.at("avatar").let(_.headers.at("Content-Type"))   // "image/png"
++             upload.parts.map(_.read[Data].utf8)                  // Chain("pixels", "Me, at the beach")
+
+@ 0 1 0 086405e2df0c9257036c819d0bf2d64b
++       `upload.at("avatar")` finds the first part whose `Content-Disposition` names the
+
+@ 0 6 0 12576f35f6d6a20a1b24527ddd05c486
++           "--xyz\r\n" +
++           "Content-Disposition: form-data; name=\"file\"; filename=\"hello.txt\"\r\n" +
++           "Content-Type: text/plain\r\n" +
++           "\r\n" +
++           "file content\r\n" +
++           "--xyz--\r\n"
+
+@ 0 1 0 1ae135bbca7e864917b01336d757852f
++         part.let(_.filename)                     // "hello.txt"
+
+@ 0 2 0 00ba464e9b1fcf5a1d7f73d794bc4449
++         part.let(_.headers.at("Content-Type"))  // "text/plain"
++         part.let(_.read[Data].utf8)              // "file content"

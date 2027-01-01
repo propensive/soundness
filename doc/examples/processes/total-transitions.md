@@ -36,8 +36,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(mourned(t"Yorick").inspect)
-Out.println(mourned(t"Falstaff").inspect)
+Out.println(mourned("Yorick").inspect)
+Out.println(mourned("Falstaff").inspect)
 ```
 
 [Failure](../../soundness/modules/processes.md#failure) explains why a nonzero status is the

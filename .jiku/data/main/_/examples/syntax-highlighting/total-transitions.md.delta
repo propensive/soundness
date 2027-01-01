@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 2 1 0 07807fa41c24c4c204fca1ed6c1e7285
++       val whole = Scala.highlight("val line = \"Exit, pursued by a bear\"")
+
+@ 0 2 0 01ea7790701f9ffd049381e89af3f342
++       val whole = Scala.highlight("val line = \"Exit, pursued by a bear\"")
++       val broken = Scala.highlight("val line = \"Exit, pursued by")
+
+@ 0 2 0 13a9ec0ecaa8bd6c131cdabb51e6afd8
++ Out.println(whole(1).map(_.accent.show).join(" "))
++ Out.println(broken(1).map(_.accent.show).join(" "))

@@ -14,7 +14,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val viola = t"name: Viola\nage: 20".read[Player in Yaml]
+      val viola = "name: Viola\nage: 20".read[Player in Yaml]
 frame
   label The same player, read from JSON
   highlight read[Player..Json]  JSON
@@ -23,7 +23,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val viola = t"""{"name": "Viola", "age": 20}""".read[Player in Json]
+      val viola = """{"name": "Viola", "age": 20}""".read[Player in Json]
 frame
   label From one format to the other
   highlight in[Json]  encoded again
@@ -32,7 +32,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val viola = t"name: Viola\nage: 20".read[Player in Yaml]
+      val viola = "name: Viola\nage: 20".read[Player in Yaml]
       val json = viola.in[Json]
 ##
 ```

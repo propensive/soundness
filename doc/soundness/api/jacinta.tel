@@ -22,9 +22,9 @@ detail
     case class Person(name: Text, age: Int)
 
     val document: Json = t"""{"name": "Percy", "age": 30}""".read[Json]
-    document(t"name").as[Text]                  // t"Percy"
-    document.as[Person]                         // Person(t"Percy", 30)
-    Person(t"Hal", 40).in[Json].show            // t"""{"name":"Hal","age":40}"""
+    document("name").as[Text]                  // "Percy"
+    document.as[Person]                         // Person("Percy", 30)
+    Person("Hal", 40).in[Json].show            // t"""{"name":"Hal","age":40}"""
     t"""{"name": "Poins", "age": 25}""".read[Person in Json]
     ```
 
@@ -98,9 +98,9 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       import formatting.compactJsonFormatting
 
       val data: Json = t"""{"a": {"b": [10, 20, 30]}, "c": true}""".read[Json]
-      data(t"a")(t"b")(1).as[Int]               // 20
-      data(t"c").as[Boolean]                    // true
-      data(t"missing").as[Optional[Int]]        // Unset
+      data("a")("b")(1).as[Int]               // 20
+      data("c").as[Boolean]                    // true
+      data("missing").as[Optional[Int]]        // Unset
       data.show                                 // t"""{"a":{"b":[10,20,30]},"c":true}"""
       t"""{"x": 1, "y": 2}""".read[Json] == t"""{"y": 2, "x": 1}""".read[Json]   // true
       ```
@@ -126,7 +126,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       values, `*`-spread collections and merged maps (`.interpolator`); the same interpolator is
       a pattern (`.extrapolator`).
 
-      **Navigating and updating.** `json(t"key")` and `json(index)` select a field or an element
+      **Navigating and updating.** `json("key")` and `json(index)` select a field or an element
       (`#apply`). With `dynamicAccess.dynamicJson` imported, a field reads as a member,
       `json.name`, and is set with `json.name = value` or removed with `json.name = Unset`
       (`#selectDynamic`, `#updateDynamic`); a document `verify`'d against a type navigates its
@@ -149,19 +149,19 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       frame
         label A field reached by key
         code
-            person(t"friends")(0).as[Text]   // t"Poins"
+            person("friends")(0).as[Text]   // "Poins"
       frame
         label The same field, with dynamic access enabled
         code
             import dynamicAccess.dynamicJson
 
-            person.friends(0).as[Text]   // t"Poins"
+            person.friends(0).as[Text]   // "Poins"
       frame
         label The whole document, decoded to a case class
         code
             case class Person(name: Text, age: Int, friends: List[Text])
 
-            person.as[Person]   // Person(t"Hal", 40, List(t"Poins", t"Peto"))
+            person.as[Person]   // Person("Hal", 40, List("Poins", "Peto"))
       frame
         label An update, as a new document
         code
@@ -181,7 +181,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   refer jacinta.Json.Error
   refer jacinta.JsonPointer
   refer jacinta.j
-  entry .apply   wraps a primitive value as a `Json`: `Json(42)`, `Json(t"text")`, `Json(true)`
+  entry .apply   wraps a primitive value as a `Json`: `Json(42)`, `Json("text")`, `Json(true)`
       `Json(value)` makes a `Json` from a raw value. The overloads for `Int`, `Short`, `Byte`,
       `Long`, `Float` and `Double` store the number in the tree's own forms (an integer as a
       `Long`, a `Float` as a `Double`), since a raw `Int` in the tree would be read as a packed
@@ -195,7 +195,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       import soundness.*
 
       Json(42)        // a JSON number
-      Json(t"hello")  // a JSON string
+      Json("hello")  // a JSON string
       Json(true)      // a JSON boolean
       ```
   entry .lens   a lens from a `Json` onto a named field, for `json.lens(_.name = …)`
@@ -213,11 +213,11 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       case class Act(number: Int, scenes: List[Scene])
       case class Play(title: Text, opening: Act)
 
-      val play = Play(t"Macbeth", Act(1, List(Scene(1, t"A heath")))).in[Json]
+      val play = Play("Macbeth", Act(1, List(Scene(1, "A heath")))).in[Json]
       play.lens(_.opening.number = 2).as[Play].opening.number        // 2
-      play.lens(_.opening.scenes(Prim).place = t"Forres").as[Play]   // the first scene moved
-      play.lens(_.opening.scenes(Each).place = t"x").as[Play]        // every scene moved
-      play.lens(_.opening.scenes(Filter[Json](_.place.as[Text] == t"A heath")).place = t"x").as[Play]
+      play.lens(_.opening.scenes(Prim).place = "Forres").as[Play]   // the first scene moved
+      play.lens(_.opening.scenes(Each).place = "x").as[Play]        // every scene moved
+      play.lens(_.opening.scenes(Filter[Json](_.place.as[Text] == "A heath")).place = "x").as[Play]
       ```
   entry .ordinalOptical   an optic onto one array element by its `Ordinal`: `scenes(Prim)`
       Rebuilds the array immutably; an index past the end, or a non-array, leaves the
@@ -230,7 +230,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       node. `Json.ast(Json.Ast(Unset))` is the absent value a missing key yields.
   entry .applyDynamicNamed   `Json.make(key = json, …)`: an object built from named `Json` arguments
       `Json` is `Dynamic`, and its only dynamic method is `make`: `Json.make(a = 1.in[Json],
-      b = t"two".in[Json])` builds the object `{"a":1,"b":"two"}`, keeping the arguments' order.
+      b = "two".in[Json])` builds the object `{"a":1,"b":"two"}`, keeping the arguments' order.
       Each argument must already be a `Json`; with `conversions.encodableToJson` imported, any
       value `Encodable in Json` may be passed directly.
 
@@ -238,7 +238,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       import soundness.*
       import formatting.compactJsonFormatting
 
-      Json.make(a = 1.in[Json], b = t"two".in[Json], c = true.in[Json]).show
+      Json.make(a = 1.in[Json], b = "two".in[Json], c = true.in[Json]).show
       // t"""{"a":1,"b":"two","c":true}"""
       Json.make(outer = Json.make(inner = 1.in[Json])).show   // t"""{"outer":{"inner":1}}"""
       ```
@@ -252,8 +252,8 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       import soundness.*
       import strategies.throwUnsafely
 
-      Json.unseal(t"42".read[Json]).isLong           // true
-      Json.unseal(t"3.14".read[Json]).isNumber       // true
+      Json.unseal("42".read[Json]).isLong           // true
+      Json.unseal("3.14".read[Json]).isNumber       // true
       Json.unseal(t""""x"""".read[Json]).primitive   // Json.Primitive.String
       ```
   entry .emit   streams a document's text: pulled from a fiber, or pushed to a function block by block
@@ -314,7 +314,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         ```scala
         import soundness.*
 
-        given Json.Formatting = Json.Formatting(t"    ", trailingNewline = true)
+        given Json.Formatting = Json.Formatting("    ", trailingNewline = true)
         ```
     entry .apply   a formatting with the given indentation unit and trailing-newline choice
     entry #indent   the whitespace unit per nesting level, or `Unset` for single-line output
@@ -391,9 +391,9 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       import strategies.throwUnsafely
       import parsing.trackPositions
 
-      val tracked = t"{\n  \"a\": 42\n}".read[Json]
-      tracked.locate(JsonPointer()(t"a")).let(_.line)      // 2
-      tracked.locateKey(JsonPointer()(t"a")).let(_.column) // 3
+      val tracked = "{\n  \"a\": 42\n}".read[Json]
+      tracked.locate(JsonPointer()("a")).let(_.line)      // 2
+      tracked.locateKey(JsonPointer()("a")).let(_.column) // 3
       ```
   entry .interpolator   the macro behind `j"…"`: a JSON literal checked as it compiles, with typed holes
       The `Interpolable` instance for `Json`. The literal is parsed at compiletime, and a
@@ -411,7 +411,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       written inside another format is single-line.
   entry .embeddable   a JSON resource embedded as the code which constructs its value: `resource.embed[T in Json]`
   entry .discriminatedUnion   a `Discriminable` which tags a variant with a field of the given name
-      `Json.discriminatedUnion[Shape](t"type")` is a `Json.DiscriminantField` under the key
+      `Json.discriminatedUnion[Shape]("type")` is a `Json.DiscriminantField` under the key
       `type`: the shape `{"radius":1.0,"type":"Circle"}`. The `discriminables` package's
       `jsonByTypeDiscriminable` and `jsonByKindDiscriminable` are this for `type` and `kind`.
   entry .Encodable   the typeclass which turns a value into a `Json`, carrying the shape it produces
@@ -476,7 +476,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
           given (Celsius is Json.Decodable) =
             Json.Decodable(Morphology.Real): json => Celsius(json.as[Double])
 
-        t"21.5".read[Json].as[Celsius]   // Celsius(21.5)
+        "21.5".read[Json].as[Celsius]   // Celsius(21.5)
         ```
 
         A case class with both a `Reflection` and a hand-written `Json.Decodable` is read
@@ -502,7 +502,6 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   entry .text   decodes a JSON string to `Text`
       Raises `Json.Error(NotType(…, String))` for any other value: a number is not quietly
       rendered as text.
-  entry .string   decodes a JSON string to `String`
   entry .unit   decodes a JSON `null` to `()`, and nothing else
       A value which is not `null` raises `NotType(found, Null)`, and an absent value `Absent`.
   entry .jsonDecodable   a `Json` decodes to itself: `json.as[Json]`
@@ -514,7 +513,6 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   entry .optionEncodable   encodes an `Option[T]`: `None` encodes as absent, so an object omits the field
   entry .integralEncodable   encodes any `Integral` type as a JSON integer
   entry .textEncodableInJson   encodes `Text` as a JSON string
-  entry .stringEncodable   encodes `String` as a JSON string
   entry .doubleEncodable   encodes `Double` as a JSON number
   entry .intEncodable   encodes `Int` as a JSON integer
   entry .longEncodable   encodes `Long` as a JSON integer
@@ -651,7 +649,6 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   entry .longParsable   reads a JSON number directly as `Long`
   entry .intParsable   reads a JSON number directly as `Int`
   entry .textParsable   reads a JSON string directly as `Text`
-  entry .stringParsable   reads a JSON string directly as `String`
   entry .jsonParsable   reads one whole value as a `Json`, materializing just that value
   entry .optionParsable   an `Option[T]` parses directly when `T` has opted in
   entry .arrayParsable   any `Iterable` collection parses directly when its element has opted in
@@ -682,8 +679,8 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         case class Person(name: Text, age: Int)
         given Person is Json.Printable = Inlinable.printable[Person]
 
-        Person(t"Hal", 40).in[Text over Json]   // t"""{"name":"Hal","age":40}""", written directly
-        Json.Printable.print(Person(t"Hal", 40))
+        Person("Hal", 40).in[Text over Json]   // t"""{"name":"Hal","age":40}""", written directly
+        Json.Printable.print(Person("Hal", 40))
         ```
 
         `.print` renders a value whole and `.emit` hands out its text in blocks.
@@ -779,8 +776,8 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
 
             while key.present do
               key match
-                case t"x" => x = reader.int()
-                case t"y" => y = reader.int()
+                case "x" => x = reader.int()
+                case "y" => y = reader.int()
                 case _    => reader.skipValue()
 
               key = reader.key()
@@ -853,9 +850,9 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
 
         Validate[Issues, [r] =>> r raises Json.Error, Json.Focus]
           ( Issues(),
-            { case error: Json.Error => accrual + (prior.let(_.pointer.encode).or(t"#"), error) } )
+            { case error: Json.Error => accrual + (prior.let(_.pointer.encode).or("#"), error) } )
         . protect(damaged.as[Contact])
-        . items.map(_(0))   // List(t"#/person/name", t"#/person/age")
+        . items.map(_(0))   // List("#/person/name", "#/person/age")
         ```
     entry #pointer   the JSON pointer to the value being read
     entry #position   the value's source position, once `#withPosition` has found it, or `Unset`
@@ -1011,7 +1008,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         capture[Json.Error](t""""abc"""".read[Json].as[Int]).reason
         // Json.Error.Reason.NotType(Json.Primitive.String, Json.Primitive.Number)
 
-        capture[Json.Error](t"{}".read[Json].as[Person]).reason   // Json.Error.Reason.Absent
+        capture[Json.Error]("{}".read[Json].as[Person]).reason   // Json.Error.Reason.Absent
         ```
 
         Malformed JSON *text* is a different error: `Parse.Error`, from zephyrine, with a
@@ -1073,8 +1070,8 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   entry #positionIndex   the `Json.PositionIndex` of a tracked document, or `Unset`
       Present only for a document parsed with `parsing.trackPositions` in scope; `locate` and
       `locateKey` read it.
-  entry #apply   `json(t"key")` selects a field, and `json(index)` an array element
-      `json(t"key")` yields the field's value, or an absent `Json` (which decodes to `Unset`
+  entry #apply   `json("key")` selects a field, and `json(index)` an array element
+      `json("key")` yields the field's value, or an absent `Json` (which decodes to `Unset`
       and raises `Absent` for anything else) when the object lacks it. `json(index)` yields
       the element at a zero-based index, raising `Json.Error(OutOfRange)` past the end and
       `NotType(…, Array)` for a non-array. Both take a `Tactic[Json.Error]`. For a document
@@ -1086,8 +1083,8 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       import strategies.throwUnsafely
 
       val data = t"""{"a": {"b": {"c": 42}}}""".read[Json]
-      data(t"a")(t"b")(t"c").as[Int]   // 42
-      t"[10, 20, 30]".read[Json](1).as[Int]   // 20
+      data("a")("b")("c").as[Int]   // 42
+      "[10, 20, 30]".read[Json](1).as[Int]   // 20
       ```
   entry #selectDynamic   `json.field`: a field read as a member, with dynamic access enabled
       A macro. For a plain `Json` it needs a `Json is Dynamical` in scope —
@@ -1103,7 +1100,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       import dynamicAccess.dynamicJson
 
       val person = t"""{"name": "Hal"}""".read[Json]
-      person.name.as[Text]              // t"Hal"
+      person.name.as[Text]              // "Hal"
       person.missing.as[Optional[Int]]  // Unset
       ```
   entry #applyDynamic   `json.field(index)`: an element of an array field, with dynamic access enabled
@@ -1139,10 +1136,10 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       import soundness.*
       import strategies.throwUnsafely
 
-      t"42".read[Json].as[Int]                              // 42
-      t"[1, 2, 3]".read[Json].as[List[Int]]                 // List(1, 2, 3)
-      t"""{"a": 1, "b": 2}""".read[Json].as[Map[Text, Int]] // Map(t"a" -> 1, t"b" -> 2)
-      t"null".read[Json].as[Unit]                           // ()
+      "42".read[Json].as[Int]                              // 42
+      "[1, 2, 3]".read[Json].as[List[Int]]                 // List(1, 2, 3)
+      t"""{"a": 1, "b": 2}""".read[Json].as[Map[Text, Int]] // Map("a" -> 1, "b" -> 2)
+      "null".read[Json].as[Unit]                           // ()
       ```
 
   entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
@@ -1167,14 +1164,14 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
               import strategies.throwUnsafely
               import numberModes.fullNumberMode
 
-              Json.unseal(t"12345678901234567890".read[Json]).isBcd   // true
+              Json.unseal("12345678901234567890".read[Json]).isBcd   // true
         alternative `Double`
           code
               import soundness.*
               import strategies.throwUnsafely
               import numberModes.doubleNumberMode
 
-              Json.unseal(t"12345678901234567890".read[Json]).isDouble   // true
+              Json.unseal("12345678901234567890".read[Json]).isDouble   // true
         ##
         ```
     refer jacinta.numberModes
@@ -1372,7 +1369,7 @@ entry .Json4   the mixin holding `Json.Provider`
 
         val input = t"""{"name": "Bicycle", "children": [{"weight": 9.5}]}""".read[Json]
         val record = Catalogue.record(input)
-        record.name                          // t"Bicycle"
+        record.name                          // "Bicycle"
         record.children.head.let(_.weight)   // 9.5
         record.nope                          // does not compile: the schema has no such property
         ```
@@ -1516,10 +1513,10 @@ entry .JsonPointer   an RFC 6901 JSON Pointer: a path into a document, written `
       import soundness.*
       import strategies.throwUnsafely
 
-      jp"#/verona/capulet".encode   // t"#/verona/capulet"
-      JsonPointer()(t"a")(t"b").encode   // t"#/a/b"
-      (JsonPointer() / t"a" / Prim).encode   // t"#/a/0"
-      t"#/x/y".as[JsonPointer]
+      jp"#/verona/capulet".encode   // "#/verona/capulet"
+      JsonPointer()("a")("b").encode   // "#/a/b"
+      (JsonPointer() / "a" / Prim).encode   // "#/a/0"
+      "#/x/y".as[JsonPointer]
       ```
 
       Pointers are how `Json.Focus` names the field an error was raised at, how `locate` and
@@ -1542,7 +1539,7 @@ entry .JsonPointer   an RFC 6901 JSON Pointer: a path into a document, written `
   entry .unsafeParse   decodes a pointer whose text is already known to be valid, for the interpolator
       Takes the `Unsafe` token: the `jp"…"` macro has parsed the literal at expansion, so the
       runtime re-parse cannot fail.
-  entry .divisible   `pointer / t"key"`: a pointer extended by a key segment
+  entry .divisible   `pointer / "key"`: a pointer extended by a key segment
   entry .divisible2   `pointer / ordinal`: a pointer extended by an array index
   entry .Error   raised when text is not a valid JSON reference
     detail
@@ -1578,7 +1575,7 @@ entry .j   the `j"…"` interpolator: a JSON literal checked as it compiles, wit
 
     val x = 42
     val xs = List(2, 3, 4)
-    val rest: Map[Text, Json] = Map(t"b" -> 2.in[Json], t"c" -> 3.in[Json])
+    val rest: Map[Text, Json] = Map("b" -> 2.in[Json], "c" -> 3.in[Json])
 
     j"""{"a": $x}"""         // {"a": 42}
     j"""[1, $xs*]"""         // [1, 2, 3, 4]
@@ -1599,8 +1596,8 @@ entry .jp   the `jp"…"` interpolator: a JSON Pointer literal checked as it com
     ```scala
     import soundness.*
 
-    jp"#/verona/capulet".encode   // t"#/verona/capulet"
-    jp"#".encode           // t"#"
+    jp"#/verona/capulet".encode   // "#/verona/capulet"
+    jp"#".encode           // "#"
     jp"#/verona~2capulet"         // does not compile: ~2 is not a valid escape
     ```
 
@@ -1771,7 +1768,7 @@ entry .conversions   a `Conversion` from any `Encodable in Json` value to `Json`
   detail
       With `conversions.encodableToJson` imported, a value with an encoder may be supplied
       wherever a `Json` is expected, as in `Json.make(a = 1)`, without writing `.in[Json]`. A
-      lens assignment, `json.lens(_.name = t"x")`, does not need it.
+      lens assignment, `json.lens(_.name = "x")`, does not need it.
   entry .encodableToJson   `Conversion[T, Json]` for any `T` that is `Encodable in Json`
 
 entry .postables   sends a `Json` as an `application/json` request body
@@ -1784,7 +1781,7 @@ entry .postables   sends a `Json` as an `application/json` request body
       typecheck
       ##
       import postables.jsonPostable
-      url"https://example.com/api".post(Json.make(name = t"Hal".in[Json]))
+      url"https://example.com/api".post(Json.make(name = "Hal".in[Json]))
       ```
   entry .jsonPostable   `Json is Postable`: a request body of the document's text, as `application/json`
 
@@ -1817,7 +1814,7 @@ entry .encodables   aviation's `Instant` and `Duration` encoded as milliseconds,
       import formatting.compactJsonFormatting
       import encodables.instantJsonEncodable
 
-      Instant(1700000000000L).in[Json].show   // t"1700000000000"
+      Instant(1700000000000L).in[Json].show   // "1700000000000"
       ```
   entry .instantJsonEncodable   `Instant over Unix` as a JSON integer of milliseconds
   entry .durationJsonEncodable   `Duration` as a JSON integer of milliseconds
@@ -1831,7 +1828,7 @@ entry .decodables   aviation's `Instant` and `Duration` decoded from millisecond
       import strategies.throwUnsafely
       import decodables.durationJsonDecodable
 
-      t"5000".read[Json].as[Duration].value   // 5.0
+      "5000".read[Json].as[Duration].value   // 5.0
       ```
   entry .instantJsonDecodable   `Instant over Unix` from a JSON integer of milliseconds
   entry .durationJsonDecodable   `Duration` from a JSON integer of milliseconds
@@ -1885,8 +1882,8 @@ entry .Inlinable   a compiletime code generator for one type's JSON parser and p
         given Person is Json.Parsable = Inlinable.parsable[Person]
         given Person is Json.Printable = Inlinable.printable[Person]
 
-      t"""{"name":"Hal","age":40}""".read[Person in Json]   // Person(t"Hal", 40)
-      Person(t"Hal", 40).in[Text over Json]                  // t"""{"name":"Hal","age":40}"""
+      t"""{"name":"Hal","age":40}""".read[Person in Json]   // Person("Hal", 40)
+      Person("Hal", 40).in[Text over Json]                  // t"""{"name":"Hal","age":40}"""
       ```
 
       The same two instances are generated once into a record's companion by `derives
@@ -2001,7 +1998,6 @@ entry .Inlinable   a compiletime code generator for one type's JSON parser and p
   entry .float   the generator for a `Float` field: `reader.double().toFloat`; parse only
   entry .boolean   the generator for a `Boolean` field: `reader.boolean()`, written as `true` or `false`
   entry .text   the generator for a `Text` field: `reader.string()`, written as an escaped JSON string
-  entry .string   the generator for a `String` field: `reader.string()`, written as an escaped JSON string
   entry .iterable   the generator for an applied collection whose element is `Inlinable`
       `collection[element] is Inlinable` for any `collection <: Iterable`, given an `element
       is Inlinable`: the generated loop opens the array with `Parser#directOpenArray`, steps
@@ -2133,7 +2129,7 @@ entry .JsonSchema   a JSON Schema as a value: derived from a Scala type, read fr
       case class Contact(name: Text, age: Int, email: Optional[Text])
 
       JsonSchema.derived[Contact].schema() match
-        case schema: JsonSchema.Object => schema.required   // List(t"name", t"age")
+        case schema: JsonSchema.Object => schema.required   // List("name", "age")
         case _                         => Unset
 
       infer[List[Int] is Schematic over JsonSchema].schema()   // Array(items = Integer())
@@ -2218,7 +2214,7 @@ entry .JsonSchema   a JSON Schema as a value: derived from a Scala type, read fr
       ```scala
       import soundness.*
 
-      val schema: JsonSchema = JsonSchema.Object(properties = Map(t"a" -> JsonSchema.String()))
+      val schema: JsonSchema = JsonSchema.Object(properties = Map("a" -> JsonSchema.String()))
       schema.in[Json].show   // {"type":"object","properties":{"a":{"type":"string"}},…}
       ```
   entry .decodable   reads a `JsonSchema` from a JSON Schema document
@@ -2294,9 +2290,9 @@ entry .JsonSchema   a JSON Schema as a value: derived from a Scala type, read fr
         import soundness.*
         import strategies.throwUnsafely
 
-        JsonSchema.Format.DateTime.encode             // t"date-time"
-        t"date-time".as[JsonSchema.Format]            // JsonSchema.Format.DateTime
-        t"snowflake".as[JsonSchema.Format]            // JsonSchema.Format.Other(t"snowflake")
+        JsonSchema.Format.DateTime.encode             // "date-time"
+        "date-time".as[JsonSchema.Format]            // JsonSchema.Format.DateTime
+        "snowflake".as[JsonSchema.Format]            // JsonSchema.Format.Other("snowflake")
         ```
     entry .encodable   writes a format as its kebab-case name: `DateTime` as `date-time`, `Other(name)` as `name`
     entry .decodable   reads a format from its name; an unknown name is `Other(name)`, never a failure
@@ -2317,12 +2313,12 @@ entry .memo   an annotation which gives a field or a variant a `description` in 
       ```scala
       import soundness.*
 
-      case class Marked(@memo(t"the count") n: Int)
+      case class Marked(@memo("the count") n: Int)
 
       JsonSchema.derived[Marked].schema() match
-        case schema: JsonSchema.Object => schema.properties(t"n").let(_.description)
+        case schema: JsonSchema.Object => schema.properties("n").let(_.description)
         case _                         => Unset
-      // t"the count"
+      // "the count"
       ```
   refer jacinta.JsonSchema
   entry #description   the text of the annotation
@@ -2370,8 +2366,8 @@ entry .verify   checks a document against a type's schema and re-types it, so it
           case class Contact(name: Text, age: Int, email: Text)
 
           val hal = t"""{"name": "Hal", "age": 41, "email": "hal@example.com"}""".read[Json]
-          hal.verify[Contact].as[Contact]       // Contact(t"Hal", 41, t"hal@example.com")
-          hal.verify[Contact].name.as[Text]     // t"Hal"
+          hal.verify[Contact].as[Contact]       // Contact("Hal", 41, "hal@example.com")
+          hal.verify[Contact].name.as[Text]     // "Hal"
           hal.verify[Contact].nope              // does not compile
     ##
     ```

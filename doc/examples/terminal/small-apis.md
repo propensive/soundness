@@ -11,7 +11,7 @@ frame
   code
       import textMetrics.uniformMetric
 
-      val plain = t"Exit, pursued by a bear"
+      val plain = "Exit, pursued by a bear"
 
       val width = plain.length
       val start = plain.keep(4)

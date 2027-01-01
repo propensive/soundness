@@ -1,0 +1,32 @@
+jiku 2 release
+
+@ 0 1 0 0c71c3295d9a8c521734e39d9ae38460
++ val request = """{"jsonrpc": "2.0", "id": 1, "method": "call", "params": {"request": {"message": "hello"}}}""".read[Json]
+
+@ 0 1 0 1fdff17c321725490f051bf9abc7d833
++ val pong: Pong = echo.call(Ping("hello"))
+
+@ 0 3 0 1e4935b1d281dcc50e7fefc6b61c9803
++   val endpoint = Endpoint("localhost", Port[Tcp](50051))
++   val channel = Grpc.Channel(Http2.Endpoint(endpoint, "localhost"))
++   val echo = Grpc.remote[Echo](channel, "echo.Echo")
+
+@ 0 1 0 1cb90ba8eef648cd0769fc57409ff7ac
++   val pong: Pong = echo.call(Ping("ping"))
+
+@ 0 2 0 1366d2ba7de385d2043920f26ccd78b2
++ source.put("first update")
++ source.put("second update")
+
+@ 0 2 0 1ff3243cc3ad872017cd35aaf16b1541
++ val headed = Chain("Content-Length: 2\r\n\r\nhi".in[Data])
++ val lines = Chain("one\r\ntwo\r\n")
+
+@ 0 1 0 1d19443449768c671c8443518df0c6fc
++ client.send(Request(1, "hello"))
+
+@ 0 1 0 19c47730946efed6150c5d606d8f4a12
++ Chain("one\ntwo\nth", "ree").iterator.frames[Linefeed].each(Out.println(_))
+
+@ 0 1 0 1b158037ce0151ee0dcf4ebbb7456ee1
++ Out.println(Grpc.Framing.encode("hello".in[Data]).serialize[Hex])

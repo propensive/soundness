@@ -76,7 +76,7 @@ not help:
 
 ```scala
 val zipPath = work / "hello.zip"
-val entry = Zip.Entry(% / "hello.txt", t"Hello world".in[Data])
+val entry = Zip.Entry(% / "hello.txt", "Hello world".in[Data])
 zipPath.write(Zipfile(List(entry)))
 ```
 
@@ -145,7 +145,7 @@ specification requires. An archive without a manifest simply has no attributes:
 ```scala fuel
 run
 ##
-val manifest = Jar.manifest(t"Manifest-Version" -> t"1.0")
+val manifest = Jar.manifest("Manifest-Version" -> "1.0")
 val jarPath = work / "hello.jar"
 jarPath.write(Zipfile(List(manifest, entry)))
 
@@ -173,15 +173,15 @@ builds the common case, a file, with a default mode and owner, stamped with the 
 explicitly:
 
 ```scala
-val readme = Tar.Entry(? / "README", t"Read me first".in[Data])
+val readme = Tar.Entry(? / "README", "Read me first".in[Data])
 
 val script = Tar.Entry.File
   ( path  = ? / "bin" / "run",
     mode  = UnixMode(ownerExec = true, groupExec = true, otherExec = true),
-    user  = UnixUser(1000, t"hamlet"),
-    group = UnixGroup(1000, t"hamlet"),
+    user  = UnixUser(1000, "hamlet"),
+    group = UnixGroup(1000, "hamlet"),
     mtime = 0.bits.u32,
-    data  = Archive.Body(t"#!/bin/sh\necho hello\n".in[Data]) )
+    data  = Archive.Body("#!/bin/sh\necho hello\n".in[Data]) )
 ```
 
 A `Tarfile` of entries streams as tar blocks, or as the compressed forms in which the format
@@ -293,7 +293,7 @@ its Unix metadata and a body. `Ar.Entry` builds one. The `mode` is the raw octal
 
 ```scala
 val control =
-  Ar.Entry(t"control.tar.xz", Archive.Body(t"...".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
+  Ar.Entry("control.tar.xz", Archive.Body("...".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
 val deb = Arfile(List(control))
 ```
 

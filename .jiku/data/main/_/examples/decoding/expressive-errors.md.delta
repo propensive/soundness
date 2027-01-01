@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 0b239941f24372f0065c127e41c744a4
++       val tooLarge = failure("300").reason
++       val nonsense = failure("hey nonny").reason
+
+@ 0 1 0 1fd9244113fff2e9151be9ee9b3c7401
++ Out.println(failure("300").message.show)

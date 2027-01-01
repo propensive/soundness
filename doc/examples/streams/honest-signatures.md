@@ -24,7 +24,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-announce(t"Malvolio")
+announce("Malvolio")
 ```
 
 [Standard streams](../../soundness/modules/streams.md#standard-streams) redirects and captures

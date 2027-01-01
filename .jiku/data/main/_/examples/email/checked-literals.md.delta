@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 5 2 0 1f0dda4c6e7f95f01f9cbc4890e39ed5
++         "Pray come to the feast.".send
++           ( subject = "A feast at the Capulets'",
+
+@ 5 2 0 123665d31d88e2d11b53b5a93a999929
++         "Pray come to the feast.".send
++           ( subject = "A feast at the Capulets'",

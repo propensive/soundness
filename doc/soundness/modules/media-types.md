@@ -79,7 +79,7 @@ row  experimental  `x-…`  `X`  no
 A parsed `MediaType` exposes its parts:
 
 ```scala
-val mediaType = t"application/json; charset=UTF-8".as[MediaType]
+val mediaType = "application/json; charset=UTF-8".as[MediaType]
 ```
 
 ```scala fuel
@@ -87,7 +87,7 @@ run
 ##
 Out.println(mediaType.group.inspect)
 Out.println(mediaType.basic)
-Out.println(mediaType.at(t"charset").inspect)
+Out.println(mediaType.at("charset").inspect)
 ```
 
 `basic` is the media type without its parameters. Parameters are added as named arguments:
@@ -95,7 +95,7 @@ Out.println(mediaType.at(t"charset").inspect)
 ```scala fuel
 run
 ##
-Out.println(media"text/html"(charset = t"UTF-8").show)
+Out.println(media"text/html"(charset = "UTF-8").show)
 ```
 
 The four parts are those which [RFC 2046](https://www.iana.org/go/rfc2046) defines:
@@ -126,7 +126,7 @@ slash, an invalid character, or an unknown suffix.
 run
 errors show
 ##
-t"application".as[MediaType]
+"application".as[MediaType]
 ```
 
 ### Types that know their media type
@@ -137,7 +137,7 @@ guesses from its extension. `ascribe` pairs any source of bytes with an explicit
 where none is intrinsic. The result is a `Content`: bytes, together with their type.
 
 ```scala
-val data = t"raw bytes".in[Data]
+val data = "raw bytes".in[Data]
 val content = data.ascribe(media"application/octet-stream")
 ```
 
@@ -157,9 +157,9 @@ import detectables.{gifDetectable, pngDetectable}
 val cursor = Cursor(hex"89504e470d0a1a0a0000000d49484452")
 
 cursor match
-  case Media["image/png"](png) => t"a PNG"
-  case Media["image/gif"](gif) => t"a GIF"
-  case _                       => t"something else"
+  case Media["image/png"](png) => "a PNG"
+  case Media["image/gif"](gif) => "a GIF"
+  case _                       => "something else"
 ```
 
 Each case reads as much of the stream as it needs and then returns the cursor to where it was
@@ -178,8 +178,8 @@ compile
 errors show
 ##
 cursor match
-  case Media["image/jpeg"](jpeg) => t"a JPEG"
-  case _                         => t"something else"
+  case Media["image/jpeg"](jpeg) => "a JPEG"
+  case _                         => "something else"
 ```
 
 #### How certain a detection is
@@ -208,11 +208,11 @@ at least a certainty is a bound. A second type argument to the pattern makes tha
 detector, and a method makes it of a `Detection` it is given:
 
 ```scala
-def decode(detection: Detection of "image/png" under (? <: Likely)): Text = t"decoding"
+def decode(detection: Detection of "image/png" under (? <: Likely)): Text = "decoding"
 
 cursor match
   case Media["image/png", Likely](png) => decode(png)
-  case _                               => t"something else"
+  case _                               => "something else"
 ```
 
 The JSON detector is only `Plausible`, so demanding more of it is rejected as the code compiles:
@@ -224,8 +224,8 @@ errors show
 import detectables.jsonDetectable
 
 cursor match
-  case Media["application/json", Likely](json) => t"JSON"
-  case _                                       => t"something else"
+  case Media["application/json", Likely](json) => "JSON"
+  case _                                       => "something else"
 ```
 
 A detection is evidence, not a second handle on the stream: the cursor stays with the code that
@@ -243,8 +243,8 @@ and can only see whether it opens as most archives do, while `zipIndexDetectable
 import detectables.{zipDetectable, zipIndexDetectable}
 
 def identify(content: Data): Text = content match
-  case Media["application/zip", Likely](zip) => t"a ZIP archive"
-  case _                                     => t"something else"
+  case Media["application/zip", Likely](zip) => "a ZIP archive"
+  case _                                     => "something else"
 ```
 
 A cursor can use only the first detector, so its `Media["application/zip"]` detection is
@@ -272,7 +272,7 @@ given logfile: ("text/vnd.example" is Detectable under Plausible over Probe to T
 
 given trailed: ("application/vnd.example" is Detectable under Likely over Expanse to Data) =
   Detectable.positional: expanse =>
-    expanse.size >= 4 && expanse.read(expanse.size - 4, 4).utf8 == t"DONE"
+    expanse.size >= 4 && expanse.read(expanse.size - 4, 4).utf8 == "DONE"
 ```
 
 The type states the certainty, and the detector must earn it: `Likely` only for the structure the
@@ -289,11 +289,11 @@ accumulate:
 
 ```scala
 val body =
-  t"--xyz\r\n" +
-  t"Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
-  t"\r\n" +
-  t"pixels\r\n" +
-  t"--xyz--\r\n"
+  "--xyz\r\n" +
+  "Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
+  "\r\n" +
+  "pixels\r\n" +
+  "--xyz--\r\n"
 
 val upload = Multipart.parse(Chain(body.in[Data]))
 ```
@@ -301,7 +301,7 @@ val upload = Multipart.parse(Chain(body.in[Data]))
 ```scala fuel
 run
 ##
-Out.println(upload.at(t"avatar").let(_.filename).inspect)
+Out.println(upload.at("avatar").let(_.filename).inspect)
 ```
 
 A part's body is lent from the input, without copying. It must be read, with
@@ -309,7 +309,7 @@ A part's body is lent from the input, without copying. It must be read, with
 After that, whatever remained of it has been skipped, and it reads as empty.
 
 The boundary is read from the body's first line. Where a `Content-Type` header has declared
-one, pass it as a second argument, `Multipart.parse(body, t"xyz")`: any preamble before the
+one, pass it as a second argument, `Multipart.parse(body, "xyz")`: any preamble before the
 first delimiter is skipped, and a body which that boundary does not delimit raises
 `Multipart.Error`.
 

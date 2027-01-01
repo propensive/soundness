@@ -1,0 +1,44 @@
+jiku 2 release
+
+@ 0 1 0 0bb61dfbd52ba34f196dd471d6ca2498
++   val process = compiler(classpath)(Map("hello.scala" -> source), outputPath)
+
+@ 0 1 0 0d8fa40d834d32fe081866c946dc03fe
++   compiler(classpath)(Map("hello.scala" -> source), outputPath).complete()
+
+@ 0 3 0 175e26ce753e76fd0a09403eb1663a87
++ val lear = "class Lear:\n  def daughters: Int = 3\n"
++ val fool = "object Fool:\n  def counts: Int = Lear().daughters\n"
++ val play: Map[Text, Optional[Text]] = Map("lear.scala" -> lear, "fool.scala" -> fool)
+
+@ 1 1 0 1cb62c476ec9d5af1f8d9632632ba463
++   interaction.typecheck("fool.scala", fool)
+
+@ 0 2 0 02708484a9854cde183401e18db7699b
++   interaction.typecheck("fool.scala", fool)
++   interaction.tasty("fool.scala").let(_.at("Fool"))
+
+@ 0 1 0 12807c05fa81c9a00d58d5a81df2fcaf
++       List(jarOptions.name("app.jar")),
+
+@ 0 2 0 08ed3503ef63786c0691ae8f44b82125
++ val proto = Artifact.source("proto")
++ val descriptor = Artifact(Artifact.Kind.Ir, "descriptor")
+
+@ 0 1 0 1fd800c40245253818c70d82b9c599dd
++ `Artifact.ir("classfile")` reaches every edge registered for `Toolchain.Universe.Classfile`.
+
+@ 0 1 0 1698708436fc8d7613fcc9e3df25a1ef
++ Here `steps` is `List("dex", "apk")`. The path is the *unique shortest* one. Where none
+
+@ 0 1 0 0f6c67afaeef497616c9282890ff6bb7
++       List(shrinkOptions.name("app.jar")),
+
+@ 0 1 0 19bc8b2637cfe4261d59d200138434dc
++ val report = Shrink(keep = List("com.example.plugins.**"))(classpath, List(fqcn"com.example.Main"), destination)
+
+@ 0 1 0 11827c6dcd4e11c816c782af0ecdcf0c
++   given Wasi.World = Wasi.World(witDirectory, "my-world")
+
+@ 0 1 0 1b39bdfdff5569ed0f625e4955a7f25f
++   val process = kotlinc(classpath)(Map("demo/Greeting.kt" -> kotlinSource), out)

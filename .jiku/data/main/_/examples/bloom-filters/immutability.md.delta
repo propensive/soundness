@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 5 1 0 166ab536f5ae9fc01fe9877e65133706
++       val prologue = BloomFilter[Text](100, 0.001) + "Verona"
+
+@ 0 2 0 16c6ac5b44ba50cc12723bfa07faaff9
++       val prologue = BloomFilter[Text](100, 0.001) + "Verona"
++       val play = prologue ++ List("Mantua", "Padua")
+
+@ 0 3 0 136b854601314fb0041b0bb92f94c5a4
++ Out.println(play.hits("Mantua").inspect)
++ Out.println(prologue.hits("Mantua").inspect)
++ Out.println(prologue.hits("Verona").inspect)

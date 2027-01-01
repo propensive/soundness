@@ -21,8 +21,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(recipient(t"hamlet@example.com").show)
-Out.println(recipient(t"hamlet.example.com").show)
+Out.println(recipient("hamlet@example.com").show)
+Out.println(recipient("hamlet.example.com").show)
 ```
 
 [Extracting in patterns](../../soundness/modules/decoding.md#extracting-in-patterns) shows the

@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 7 1 0 0a6667b21f1793ce1a46b5aed9c7e752
++       val plays = List(Play("A Midsummer Night's Dream", "Comedy"))
+
+@ 1 1 0 19f733a289212335145a6478e9f0bf23
++         plays.tabulation.grid(width).render.join("\n")
+
+@ 7 1 0 1e0cc0a10522f10c003fdd8c8616d79b
++       val plays = List(Play("A Midsummer Night's Dream", "Comedy"))
+
+@ 1 1 0 0221100eabb67d7e0d7b5cc370dec825
++         plays.tabulation.grid(width).render.join("\n")
+
+@ 7 1 0 180ceaff51021331050e90f5cc4bde95
++       val plays = List(Play("A Midsummer Night's Dream", "Comedy"))
+
+@ 0 1 0 0f4011fa09aa340809ed7745d2f4bb28
++         . protect(plays.tabulation.grid(width).render.join("\n"))

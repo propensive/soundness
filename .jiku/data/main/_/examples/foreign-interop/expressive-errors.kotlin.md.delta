@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 1 0 1ca3c0c948d2173b1fa22465bd6b56f2
++       val number = make[kotlin.text.Regex]("[0-9]+")
+
+@ 0 1 0 1fd9dcc87c280b22196cffdee453b6fd
++       val numeric: Boolean = number.matchs("1599")
+
+@ 2 1 0 161402bb749eb0bf0a8c5c987907584e
++       val number = make[kotlin.text.Regex]("[0-9]+")
+
+@ 0 1 0 1c89a0bc815f7e851f8f2bc30efb0fae
++       val numeric: Boolean = number.matches("1599")

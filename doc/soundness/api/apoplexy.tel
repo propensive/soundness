@@ -35,8 +35,8 @@ detail
 
     api.pets(42).get.call[Pet]()                      // GET /pets/42, decoded by the schema
     api.pets.get(limit = 10).call[List[Pet]]()        // a query parameter
-    api.pets.post(NewPet(t"Graymalkin", tag = t"cat")).call[Pet]()   // a JSON request body
-    api.sessions(t"abc").delete.call()                // 204, no body: Unit
+    api.pets.post(NewPet("Graymalkin", tag = "cat")).call[Pet]()   // a JSON request body
+    api.sessions("abc").delete.call()                // 204, no body: Unit
     api.pets(42).get.record().name                    // a record typed by the schema
     ```
 
@@ -104,9 +104,9 @@ entry .Api   a client navigated by path, each step checked against the specifica
 
       val pets: Api at "/pets" = api.pets
       val one: Api at "/pets/{petId}" = api.pets(42)
-      api.pets(42).photos.request.path          // t"/pets/{petId}/photos"
+      api.pets(42).photos.request.path          // "/pets/{petId}/photos"
       api.unicorns                              // does not compile
-      api.pets(t"notAnInt")                     // does not compile
+      api.pets("notAnInt")                     // does not compile
       ```
 
       Navigation follows four rules. A **segment** is a member access, `api.pets`; a segment
@@ -189,7 +189,7 @@ entry .Api   a client navigated by path, each step checked against the specifica
 
       val local = Api(cp"/openapi/local/petstore.json")
       val remote = Api(cp"/openapi/local/refstore.json", base = url"https://ref.example.com")
-      remote.request.base.show      // t"https://ref.example.com/v2": the base plus the server /v{version}
+      remote.request.base.show      // "https://ref.example.com/v2": the base plus the server /v{version}
       ```
 
       A document that will not parse, declares a version other than 3.x or names a parameter
@@ -222,7 +222,7 @@ entry .Api   a client navigated by path, each step checked against the specifica
       `header`. One for a scheme whose `in` is `query` becomes a query parameter instead, and
       `.cookieKey` handles `cookie`.
   entry .cookieKey   an API key as a `cookie` header, `name=value`
-      `Api.cookieKey(credential, name)` is `Http.Header(t"cookie", t"$name=${credential.value}")`,
+      `Api.cookieKey(credential, name)` is `Http.Header("cookie", t"$name=${credential.value}")`,
       the presentation of a `Credential to Text` for an `apiKey` scheme whose `in` is
       `cookie`. `Api.send` joins every `cookie` header into one with `; `, as RFC 6265 asks.
   entry .httpAuth   HTTP authentication as an `authorization` header
@@ -234,7 +234,7 @@ entry .Api   a client navigated by path, each step checked against the specifica
       `Api.tokenAuth(credential, scopes)` takes a `Credential to Authorization` and the scopes
       the security requirement names, and, before the request is sent, raises `OAuth.Error`
       with `Reason.InsufficientPrivileges(scope)` for the first scope the token does not
-      grant; otherwise it is `Http.Header(t"authorization", …)` with the token's `bearer`
+      grant; otherwise it is `Http.Header("authorization", …)` with the token's `bearer`
       rendering. It needs a `Tactic[OAuth.Error]` and `Diagnostics` in scope, which the
       invoking macro summons where the call is written.
 
@@ -245,10 +245,10 @@ entry .Api   a client navigated by path, each step checked against the specifica
       val api = Api(cp"/openapi/swagger/petstore3.json", base = url"https://petstore3.swagger.io")
 
       given narrower: ("petstore_auth" is Credential to Authorization) =
-        Credential(Authorization(t"tok-2", List(t"read:pets"), Unset, Unset))
+        Credential(Authorization("tok-2", List("read:pets"), Unset, Unset))
 
-      capture[OAuth.Error](api.pet.findByStatus.get(status = t"sold")).reason
-      // OAuth.Error.Reason.InsufficientPrivileges(t"write:pets")
+      capture[OAuth.Error](api.pet.findByStatus.get(status = "sold")).reason
+      // OAuth.Error.Reason.InsufficientPrivileges("write:pets")
       ```
   entry .jsonOf   a response body read as `Json`
       `Api.jsonOf(response)` memoizes the body's stream and aggregates it as `Json`, raising
@@ -281,8 +281,8 @@ entry .Api   a client navigated by path, each step checked against the specifica
       import logging.silentLogging
       import httpBackends.javaNetHttp
 
-      val request = Api.Request(Http.Get, url"https://api.example.com/v1", t"/pets/{petId}",
-          substitutions = Map(t"petId" -> t"42"))
+      val request = Api.Request(Http.Get, url"https://api.example.com/v1", "/pets/{petId}",
+          substitutions = Map("petId" -> "42"))
 
       Api.send(request).status
       ```
@@ -308,7 +308,7 @@ entry .Api   a client navigated by path, each step checked against the specifica
         val api = Api(cp"/openapi/local/xmlstore.json")
         case class NewNote(text: Text)
 
-        api.notes.post(NewNote(t"hi")).request.body match
+        api.notes.post(NewNote("hi")).request.body match
           case Api.Body.Content(media, _) => media == media"application/xml"
           case Api.Body.Empty             => false
         ```
@@ -339,9 +339,9 @@ entry .Api   a client navigated by path, each step checked against the specifica
         val request = api.pets(42).photos(width = 10, height = 20).request
 
         request.method           // Http.Get
-        request.path             // t"/pets/{petId}/photos"
-        request.substitutions    // Map(t"petId" -> t"42")
-        request.query.values     // List(t"width" -> t"10", t"height" -> t"20")
+        request.path             // "/pets/{petId}/photos"
+        request.substitutions    // Map("petId" -> "42")
+        request.query.values     // List("width" -> "10", "height" -> "20")
         request.body             // Api.Body.Empty
         ```
     entry #method   the HTTP method: `Http.Get` until a verb is invoked
@@ -435,7 +435,7 @@ entry .Api   a client navigated by path, each step checked against the specifica
         import httpBackends.javaNetHttp
 
         val refs = Api(cp"/openapi/local/refstore.json", base = url"https://ref.example.com")
-        given queryKey: ("queryKey" is Credential to Text) = Credential(t"q-1")
+        given queryKey: ("queryKey" is Credential to Text) = Credential("q-1")
         case class Item(id: Long, name: Text)
 
         refs.items(7).get.call[Item]()                  // decoded by the schema
@@ -466,7 +466,7 @@ entry .Api   a client navigated by path, each step checked against the specifica
         import httpBackends.javaNetHttp
 
         val refs = Api(cp"/openapi/local/refstore.json", base = url"https://ref.example.com")
-        given queryKey: ("queryKey" is Credential to Text) = Credential(t"q-1")
+        given queryKey: ("queryKey" is Credential to Text) = Credential("q-1")
         case class Item(id: Long, name: Text)
 
         refs.items(7).get.attempt[Item]() match
@@ -533,7 +533,7 @@ entry .Api   a client navigated by path, each step checked against the specifica
         import httpBackends.javaNetHttp
 
         val refs = Api(cp"/openapi/local/refstore.json", base = url"https://ref.example.com")
-        given queryKey: ("queryKey" is Credential to Text) = Credential(t"q-1")
+        given queryKey: ("queryKey" is Credential to Text) = Credential("q-1")
         case class Item(id: Long, name: Text)
 
         refs.items(7).get.attempt[Item]().recover:
@@ -675,9 +675,9 @@ entry .OpenApi   an OpenAPI 3.x document as a value: info, servers, paths, compo
 
       val document: OpenApi = cp"/openapi/local/refstore.json".read[Text].read[OpenApi]
 
-      document.openapi                                          // t"3.0.3"
-      document.paths(t"/items").let(_.get).let(_.operationId)
-      document.servers.head.let(_.resolved)                     // t"/v2"
+      document.openapi                                          // "3.0.3"
+      document.paths("/items").let(_.get).let(_.operationId)
+      document.servers.head.let(_.resolved)                     // "/v2"
       ```
 
       A YAML document is translated to JSON (`yamlEncodableInJson`) and read by the one
@@ -785,14 +785,14 @@ entry .OpenApi   an OpenAPI 3.x document as a value: info, servers, paths, compo
       val document = cp"/openapi/local/refstore.json".read[Text].read[OpenApi]
       given OpenApi = document
 
-      document.paths(t"/items").let(_.get).let(_.parameters.head).let(_()).let(_.name)   // t"limit"
-      JsonSchema.Ref(t"#/components/schemas/Item".as[JsonPointer])()                     // a JsonSchema.Object
+      document.paths("/items").let(_.get).let(_.parameters.head).let(_()).let(_.name)   // "limit"
+      JsonSchema.Ref("#/components/schemas/Item".as[JsonPointer])()                     // a JsonSchema.Object
       ```
   entry .Parameter   a parameter of an operation or path item: its name, location, necessity and schema
     detail
         `in` is one of `OpenApi.Parameter.In`'s `Path`, `Query`, `Header` and `Cookie`,
         decoded from the document's text; a Swagger 2 `body` location raises
-        `OpenApi.Error(Reason.BadParameterLocation(t"body"))`. A path parameter is always
+        `OpenApi.Error(Reason.BadParameterLocation("body"))`. A path parameter is always
         required; `required` is `Unset` where the document omits it. The `Api` macros type a
         path parameter's argument by `#schema` (`integer` to `Int`, `int64` to `Long`,
         `number` to `Double`, `boolean` to `Boolean`, else `Text`) and a query or header
@@ -976,7 +976,7 @@ entry .Conformant   how an `Http.Response` is read as a value, through the carri
       case class Pet(id: Int, name: Text, tag: Optional[Text] = Unset)
       val response = Http.Response(Http.Ok, contentType = media"application/json")(t"""{"id": 42, "name": "Graymalkin"}""")
 
-      summon[(Pet is Conformant) over Json].read(response)    // Pet(42, t"Graymalkin")
+      summon[(Pet is Conformant) over Json].read(response)    // Pet(42, "Graymalkin")
       summon[(Json is Conformant) over Json].read(response)
       summon[(Unit is Conformant) over Json].read(response)   // ()
       ```

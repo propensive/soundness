@@ -18,7 +18,7 @@ frame
 
       def stage(): Unit = cli[Notice]:
         execute:
-          resident.broadcast(t"curtain up")
+          resident.broadcast("curtain up")
           Exit.Ok
 frame
   label A notice

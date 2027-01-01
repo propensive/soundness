@@ -122,7 +122,7 @@ entry .Date   a day on the calendar: a `Timestamp in Day`, held as a Julian day 
 
     val literal: Date = 2024-Jan-15
     val computed: Date = Date(Year(2024), Month(2), Day(29))
-    val parsed: Date = t"2011-12-13".as[Date]
+    val parsed: Date = "2011-12-13".as[Date]
     val typed: Date = ts"2024-12-31"
 
     (literal.year(), literal.month, literal.day())   // (2024, Jan, 15)
@@ -140,7 +140,7 @@ entry .Date   a day on the calendar: a `Timestamp in Day`, held as a Julian day 
     whole days as a `Quanta[Days[1]]`; two dates subtract to a `Quanta[Days[1]]`. The
     `Timestamp` companion holds these givens.
 
-    Text: `t"2011-12-13".as[Date]` decodes a `year-month-day` of digits (one or two digits for
+    Text: `"2011-12-13".as[Date]` decodes a `year-month-day` of digits (one or two digits for
     the month and day), raising `Moment.Error` for anything else; `date.encode` is the ISO
     `2024-01-15`, needing a `RomanCalendar`; `date.show` needs a `Date.Endianness`, a
     `Date.Numerics`, a `Date.Separation` and a `Years`, or one of the `dateFormats` givens
@@ -164,7 +164,7 @@ entry .Timestamp   a date and a time of day, with no timezone, at a precision in
 
     val built: Timestamp = Timestamp(2023-May-28, Clockface(14, 30, 59))
     val joined: Timestamp = 5.25.pm on 2018-Aug-11
-    val parsed: Timestamp = t"2024-01-15T14:30:59".as[Timestamp]
+    val parsed: Timestamp = "2024-01-15T14:30:59".as[Timestamp]
     val literal: Timestamp = ts"2023-05-28T14:30:59"
 
     (built.date, built.time)              // (2023-May-28, Clockface(14, 30, 59))
@@ -244,7 +244,7 @@ entry .Duration   a physical quantity of elapsed time: `Quantity[Seconds[1]]`
 entry .Year   a calendar year, as an opaque `Int`
     `Year` is the opaque type `internal.Year`, exported here. `Year(2024)` makes one and
     `year()` reads the number back. Years add and subtract whole counts (`Year(2024) + 5`),
-    order (`Year(1999) < Year(2000)`), decode from text (`t"2024".as[Year]`), show as the
+    order (`Year(1999) < Year(2000)`), decode from text (`"2024".as[Year]`), show as the
     bare number and inspect as `2024ʸ`, with a suffix so that the number is not mistaken for
     an `Int`. `Year` is also the irregular `Radix` of a `Timespan`: `2*Year` is a timespan of
     two years, and `date + 1*Year` needs a `Disambiguation` from `monthEnds`, since the
@@ -295,8 +295,8 @@ entry .WorkingDays   a count of working days, to add to or subtract from a date
     import calendars.gregorianCalendar
     import hebdomads.europeanHebdomad
 
-    given Holidays = Holidays(List(Holiday(2025-Dec-25, t"Christmas Day"),
-        Holiday(2025-Dec-26, t"Boxing Day")))
+    given Holidays = Holidays(List(Holiday(2025-Dec-25, "Christmas Day"),
+        Holiday(2025-Dec-26, "Boxing Day")))
 
     2025-Aug-11 + WorkingDays(5)   // 2025-Aug-18, over the weekend
     2025-Dec-24 + WorkingDays(1)   // 2025-Dec-29, over the holidays and the weekend
@@ -485,7 +485,7 @@ entry .dur   the `dur"…"` interpolator: an ISO 8601 duration as a `Timespan`, 
     five minutes and six seconds, parsed while the code compiles: `P` then any of `nY`, `nM`,
     `nW`, `nD`, and after `T` any of `nH`, `nM`, `nS` (the seconds may have a fraction), with
     at least one component present. `M` before the `T` is months and after it minutes. A text
-    which is not a duration is a compile error, and `t"P1Y".as[Timespan]` is the same parse at
+    which is not a duration is a compile error, and `"P1Y".as[Timespan]` is the same parse at
     runtime, raising `Timespan.Error`.
 
 entry .ts   the `ts"…"` interpolator: a year, month, date, timestamp or moment literal, by its precision
@@ -584,7 +584,7 @@ entry .following   the first occurrence of a `Recurrent` value strictly after a 
 entry .Jan   January, exported from `Month`
     The first case of the `Month` enum, exported to the package so that a date is written
     `2024-Jan-15` without qualifying it. `Jan` to `Dec` are all exported; `Month(1)` and
-    `Month(t"Jan")` reach the same case from a number or a name.
+    `Month("Jan")` reach the same case from a number or a name.
 entry .Feb   February, exported from `Month`
 entry .Mar   March, exported from `Month`
 entry .Apr   April, exported from `Month`
@@ -1024,8 +1024,8 @@ entry .durationDecodables   how a `Duration` is read from text, a given to impor
       command line uses.
   entry .compactDurationDecodable   reads `30m`, `1.5h`, `250ms`, `2d` or a bare count of seconds
       A decimal count followed by `ms`, `s`, `m`, `h` or `d`, or seconds when there is no
-      unit, surrounding whitespace ignored: `t"1.5h".as[Duration].value` is `5400.0` and
-      `t"90".as[Duration]` ninety seconds. A negative, a word or an empty text raises
+      unit, surrounding whitespace ignored: `"1.5h".as[Duration].value` is `5400.0` and
+      `"90".as[Duration]` ninety seconds. A negative, a word or an empty text raises
       `Duration.Error` through the `Tactic[Duration.Error]` the given needs.
 
 entry .durationFormats   how a `Duration` shows, a given to import by name
@@ -1447,7 +1447,7 @@ entry .Chronometry   how an `Instant over X`'s `Long` relates to atomic time: th
       import instantDecodables.iso8601InstantDecodable
       import strategies.throwUnsafely
 
-      val instant = t"2017-06-15T00:00:00Z".as[Instant over Unix]
+      val instant = "2017-06-15T00:00:00Z".as[Instant over Unix]
       instant.over[Tai].long - instant.long     // 37000
       instant.over[Tai].over[Unix] == instant   // true
       Instant(0L).over[Tai] - Instant(0L)       // does not compile
@@ -1590,7 +1590,7 @@ entry .Hebdomad   which weekday starts the week, and which days are the weekend
 
 entry .Holiday   a date which is a holiday, with an optional name
   detail
-      `Holiday(2025-Dec-25, t"Christmas Day")`: a `Date` and an `Optional[Text]` name. A list
+      `Holiday(2025-Dec-25, "Christmas Day")`: a `Date` and an `Optional[Text]` name. A list
       of them makes a `Holidays`, and holidays compare by date.
   entry .comparable   orders holidays by their date
   entry #date   the date
@@ -1610,8 +1610,8 @@ entry .Holidays   the set of holidays a working-day calculation skips
       import hebdomads.europeanHebdomad
 
       given Holidays = Holidays(List
-        ( Holiday(2025-Dec-25, t"Christmas Day"),
-          Holiday(2025-Dec-26, t"Boxing Day") ))
+        ( Holiday(2025-Dec-25, "Christmas Day"),
+          Holiday(2025-Dec-26, "Boxing Day") ))
 
       summon[Holidays].holiday(2025-Dec-25).let(_.name)   // Christmas Day
       summon[Holidays].workDay(2025-Dec-27)               // true: a Saturday, but not a holiday
@@ -1660,10 +1660,10 @@ entry .Iso8601   the ISO 8601 date-time format: a parser to `Instant over Unix`,
       import soundness.*
       import strategies.throwUnsafely
 
-      Iso8601.parse(t"1994-11-06T08:49:37Z")          // Instant(784111777000L)
-      Iso8601.parse(t"2023-05-28T14:30:59.123+02:00")
-      Iso8601.parse(t"2023-W21-7T14:30:59Z")
-      Iso8601.parse(t"2020-12-31")                    // midnight UTC
+      Iso8601.parse("1994-11-06T08:49:37Z")          // Instant(784111777000L)
+      Iso8601.parse("2023-05-28T14:30:59.123+02:00")
+      Iso8601.parse("2023-W21-7T14:30:59Z")
+      Iso8601.parse("2020-12-31")                    // midnight UTC
       ```
 
       A fault raises `Moment.Error(_.Format(text, Iso8601, offset)(issue))` (error `↯/s.73.3`), _`text`
@@ -1708,7 +1708,7 @@ entry .internal   the home of `Year`, `Day`, `Anniversary` and `WorkingDays`, an
     entry .showable   the bare number
     entry .addable   `Year(2024) + 5` is `Year(2029)`
     entry .subtractable   `Year(2024) - 5` is `Year(2019)`
-    entry .decodable   `t"2024".as[Year]`, through the `Int` decoder in scope
+    entry .decodable   `"2024".as[Year]`, through the `Int` decoder in scope
     entry .orderable   `Year(1999) < Year(2000)`
   entry .Day   a day of the month, as an opaque `Int`; see `aviation.Day`
     detail
@@ -1716,7 +1716,7 @@ entry .internal   the home of `Year`, `Day`, `Anniversary` and `WorkingDays`, an
         companion is a regular `Radix`, so `3*Day` is a `Timespan of Day.type`.
     entry .apply   `Day(15)`: a day from its number
     entry .multiplicable   `n*Day` as a `Timespan of Day.type`
-    entry .decodable   `t"15".as[Day]`, through the `Int` decoder in scope
+    entry .decodable   `"15".as[Day]`, through the `Int` decoder in scope
     entry .inspectable   `15ᵈ`: the number with a suffix
     entry .showable   the bare number
   entry .WorkingDays   a count of working days, as an opaque `Int`; see `aviation.WorkingDays`
@@ -1860,7 +1860,7 @@ entry .timestampInternal   the home of `Timestamp`, `Date` and `Monthstamp`
     entry .timestampShowable   `time, date`, from the `Clockface is Showable` and `Date is Showable` in scope
     entry .timestampSubtractable   `timestamp - timestamp`: a `Timespan` of days, hours, minutes and seconds
         The civil difference, by truncated division, calendar-free; its type is `.Difference`.
-    entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`, raising `Timestamp.Error`
+    entry .timestampDecodable   `"2024-01-15T14:30:59".as[Timestamp]`, raising `Timestamp.Error`
         Reads `yyyy-MM-dd` then a space or `T` then `HH:mm:ss`, in the Gregorian calendar,
         with the reason `BadFormat` for another shape, `BadNumber` for a field which is not
         an integer and `BadTime` for a date or time out of range.
@@ -1874,7 +1874,7 @@ entry .timestampInternal   the home of `Timestamp`, `Date` and `Monthstamp`
         by the endianness, pads the month and day under `FixedWidth` and the year to two
         digits under `TwoDigitYear`, and joins them with the separator. The `dateFormats`
         givens bundle the four.
-    entry .dateDecoder   `t"2011-12-13".as[Date]`: a `year-month-day` of digits, raising `Moment.Error`
+    entry .dateDecoder   `"2011-12-13".as[Date]`: a `year-month-day` of digits, raising `Moment.Error`
         Cut at `-` into three integers and built in the Gregorian calendar; the month and day
         may be one or two digits. Text of another shape raises `Moment.Error(_.Format(…))`,
         and a month or day out of range `Moment.Error(_.Unknown(…))` or `_.Invalid(…)`.
@@ -2196,7 +2196,7 @@ entry .Month   the twelve months of the Roman calendars, `Jan` to `Dec`, which a
       import strategies.throwUnsafely
 
       Month(2)                  // Feb
-      Month(t"Mar").numerical   // 3
+      Month("Mar").numerical   // 3
       2024-Jan-31 + 1*Month     // 2024-Feb-29
       ```
 
@@ -2209,12 +2209,12 @@ entry .Month   the twelve months of the Roman calendars, `Jan` to `Dec`, which a
   refer aviation.Timespan
   entry .all   the twelve months in order, as an `Array`
   entry .apply   the month at a one-based index, or by its three-letter name
-      `Month(3)` is `Mar`; `Month(t"Mar")` is the same, by the enum's case name. An index
+      `Month(3)` is `Mar`; `Month("Mar")` is the same, by the enum's case name. An index
       outside 1 to 12, or a name which is not a case, raises `Moment.Error` with reason
       `Unknown`.
   entry .unapply   extractors for a one-based index and for a case-insensitive name
-      `case Month(month)` matches an `Int` from 1 to 12 or a `Text` such as `t"mar"` or
-      `t"MAR"` (the name is lower-cased and capitalized before lookup).
+      `case Month(month)` matches an `Int` from 1 to 12 or a `Text` such as `"mar"` or
+      `"MAR"` (the name is lower-cased and capitalized before lookup).
   entry .multiplicable   `n*Month`: a timespan of `n` calendar months
       The `Int is Multiplicable by Month.type` given, in implicit scope, which makes `3*Month`
       a `Timespan of Month.type`.
@@ -2527,7 +2527,7 @@ entry .Recurrence   an ISO 8601 repeating interval, `R5/2024-01-01/P1D`: a start
       import monthEnds.clampMonthEnd
       import strategies.throwUnsafely
 
-      t"R3/2024-01-01/P1M".as[Recurrence of Date by (Timespan of Month.type)].occurrences
+      "R3/2024-01-01/P1M".as[Recurrence of Date by (Timespan of Month.type)].occurrences
       // Chain(2024-Jan-1, 2024-Feb-1, 2024-Mar-1)
       ```
   entry .englishShowable   describes the recurrence in English: _every 2 weeks, 5 times from 2024-01-01_
@@ -2692,7 +2692,7 @@ entry .Rfc1123   the RFC 1123 date format of HTTP headers: `Sun, 06 Nov 1994 08:
       import instantDecodables.rfc1123InstantDecodable
       import strategies.throwUnsafely
 
-      t"Sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix]   // Instant(784111777000L)
+      "Sun, 06 Nov 1994 08:49:37 GMT".as[Instant over Unix]   // Instant(784111777000L)
       ```
 
       A single-digit day (`Wed, 3 Jul 2002 …`) is not RFC 1123 and is rejected: the format is
@@ -2879,7 +2879,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       `Showable`s need, so it is available wherever the rule is; this is what a test report
       prints.
   entry .parse   reads RFC 5545 rule text and attaches a start
-      `Rrule.parse(t"FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1)` is an `Rrule[Date]`; the start's
+      `Rrule.parse("FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1)` is an `Rrule[Date]`; the start's
       type decides the rule's, and an `UNTIL` value is decoded as that type. Keys are
       case-insensitive; an unknown frequency, a malformed number or weekday code, or a
       missing `FREQ` raises `Rrule.Error`, so a `Tactic[Rrule.Error]` is needed. Unknown keys
@@ -2890,7 +2890,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       import calendars.gregorianCalendar
       import strategies.throwUnsafely
 
-      Rrule.parse(t"FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1).occurrences.keep(2)
+      Rrule.parse("FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-1).occurrences.keep(2)
       // Chain(2024-Jan-26, 2024-Feb-23)
       ```
   entry .englishShowable   describes the rule in English: _every year on the 4th Thursday of November_
@@ -2965,7 +2965,7 @@ entry .Timespan   a calendar quantity of time: years, months, weeks, days, hours
       val span = 2*Year + 3*Month + 14*Day
       (span.years, span.months, span.days)   // (2, 3, 14)
       span.encode                            // P2Y3M14D
-      t"P1Y2M3DT4H5M6S".as[Timespan]         // raises Timespan.Error on malformed text
+      "P1Y2M3DT4H5M6S".as[Timespan]         // raises Timespan.Error on malformed text
       dur"PT36H"                             // checked while the code compiles
       ```
 
@@ -3019,7 +3019,7 @@ entry .Timespan   a calendar quantity of time: years, months, weeks, days, hours
       Zero components are omitted, the all-zero span is `PT0S`, weeks are written `W`
       alongside the other date components, and fractional seconds keep a decimal point.
   entry .decodable   parses an ISO 8601 duration, raising `Timespan.Error` on anything else
-      `t"P1Y2M3DT4H5M6S".as[Timespan]` needs a `Tactic[Timespan.Error]`. The same parser
+      `"P1Y2M3DT4H5M6S".as[Timespan]` needs a `Tactic[Timespan.Error]`. The same parser
       backs the `dur"…"` interpolator at compiletime.
   entry .interpolable   the `dur"P1Y2M3DT4H5M6S"` literal, validated as the code compiles
       Reached through the `dur` extension on `StringContext`; a malformed duration is a compile
@@ -3151,8 +3151,8 @@ entry .Timezone   a named zone of the tz database, `Europe/London`, checked when
       import strategies.throwUnsafely
 
       val london: Timezone = tz"Europe/London"
-      t"2024-07-15T12:00:00Z".as[Instant over Unix].in(london).time.hour   // 13
-      Timezone(t"NotARealZone")   // raises Timezone.Error
+      "2024-07-15T12:00:00Z".as[Instant over Unix].in(london).time.hour   // 13
+      Timezone("NotARealZone")   // raises Timezone.Error
       tz"NotARealZone"            // does not compile
       ```
 
@@ -3221,10 +3221,10 @@ entry .Tzdb   the tz database: a zone's specification as a value, what it gives,
       val back = Rule(1601, Forever, Oct, Day.After(Sun, 25), 10800)
 
       val illyria = Zone
-        ( t"Illyria/Orsino",
-          List(Era(4520, t"LMT", until = Until(1601)), Era(3600, t"IT/IST", List(forward, back))) )
+        ( "Illyria/Orsino",
+          List(Era(4520, "LMT", until = Until(1601)), Era(3600, "IT/IST", List(forward, back))) )
 
-      illyria.at(1721044800L)   // State(7200, true, t"IST")
+      illyria.at(1721044800L)   // State(7200, true, "IST")
       Timezone(illyria)         // a time zone with these rules
       ```
 
@@ -3289,7 +3289,7 @@ entry .Tzdb   the tz database: a zone's specification as a value, what it gives,
         does not keep the names the database gives them.
 
         ```scala
-        tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
+        tz"+05:30".inspect   // "Zone +05:30 5:30 - +05:30"
         ```
     entry #name   the zone's name
     entry #eras   the zone's eras, the earliest first

@@ -11,8 +11,8 @@ frame
   code
       import codepages.utf8Codepage, strategies.throwUnsafely
 
-      val cast = Tar.Entry(? / "cast.txt", t"Viola, Feste".in[Data])
-      val scene = Tar.Entry(? / "act1" / "scene1.txt", t"Illyria".in[Data])
+      val cast = Tar.Entry(? / "cast.txt", "Viola, Feste".in[Data])
+      val scene = Tar.Entry(? / "act1" / "scene1.txt", "Illyria".in[Data])
       val tarball = Tarfile(List(cast, scene))
 frame
   label Compressed as it is written
@@ -20,8 +20,8 @@ frame
   code
       import codepages.utf8Codepage, strategies.throwUnsafely
 
-      val cast = Tar.Entry(? / "cast.txt", t"Viola, Feste".in[Data])
-      val scene = Tar.Entry(? / "act1" / "scene1.txt", t"Illyria".in[Data])
+      val cast = Tar.Entry(? / "cast.txt", "Viola, Feste".in[Data])
+      val scene = Tar.Entry(? / "act1" / "scene1.txt", "Illyria".in[Data])
       val tarball = Tarfile(List(cast, scene))
 
       def wire = tarball.gzip
@@ -31,8 +31,8 @@ frame
   code
       import codepages.utf8Codepage, strategies.throwUnsafely
 
-      val cast = Tar.Entry(? / "cast.txt", t"Viola, Feste".in[Data])
-      val scene = Tar.Entry(? / "act1" / "scene1.txt", t"Illyria".in[Data])
+      val cast = Tar.Entry(? / "cast.txt", "Viola, Feste".in[Data])
+      val scene = Tar.Entry(? / "act1" / "scene1.txt", "Illyria".in[Data])
       val tarball = Tarfile(List(cast, scene))
 
       def wire = tarball.gzip

@@ -17,7 +17,7 @@ frame
 
       def serve(): Unit = supervise:
         SocketServer(8080).handle:
-          Http.Response(Http.Ok)(t"Hamlet")
+          Http.Response(Http.Ok)("Hamlet")
 frame
   label A value, served as application/json
   highlight servables.jsonServable
@@ -32,7 +32,7 @@ frame
 
       def serve(): Unit = supervise:
         SocketServer(8080).handle:
-          Http.Response(Http.Ok)(Play(t"Hamlet", 5).in[Json])
+          Http.Response(Http.Ok)(Play("Hamlet", 5).in[Json])
 ##
 ```
 

@@ -14,7 +14,7 @@ frame
       enum Heading:
         case North, South
 
-      val heading: Heading = t"north".as[Heading]
+      val heading: Heading = "north".as[Heading]
 frame
   label A heading is decodable in text
   highlight Heading..Text  the type of the instance
@@ -27,10 +27,10 @@ frame
 
       object Heading:
         given (Heading is Decodable in Text) =
-          case t"north" => North
-          case t"south" => South
+          case "north" => North
+          case "south" => South
 
-      val heading: Heading = t"north".as[Heading]
+      val heading: Heading = "north".as[Heading]
 ##
 ```
 

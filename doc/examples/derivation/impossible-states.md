@@ -12,7 +12,7 @@ frame
   code
       case class Player(name: Text, age: Int)
 
-      val json: Json = Player(t"Bottom", 35).in[Json]
+      val json: Json = Player("Bottom", 35).in[Json]
 frame
   label A field which JSON knows nothing about
   errors show
@@ -21,7 +21,7 @@ frame
 
       case class Player(name: Text, costume: Costume)
 
-      val json: Json = Player(t"Bottom", Costume()).in[Json]
+      val json: Json = Player("Bottom", Costume()).in[Json]
 ##
 ```
 

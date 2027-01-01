@@ -29,8 +29,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(label(t"text/html; charset=UTF-8").show)
-Out.println(label(t"application").show)
+Out.println(label("text/html; charset=UTF-8").show)
+Out.println(label("application").show)
 ```
 
 [Structure](../../soundness/modules/media-types.md#structure) lists the reasons a

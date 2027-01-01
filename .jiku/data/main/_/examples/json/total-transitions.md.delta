@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 1 0 0ef7285dbc44793d170175ab2a21b2f5
++   highlight ("patron")("title")  each step is safe
+
+@ 5 1 0 0d8049fb3d8d52a41f93586401a2470f
++       val title: Optional[Text] = feste("patron")("title").as[Optional[Text]]
+
+@ 0 1 0 1ba5f58bbd5fd5bb02f7a5614c53f708
++   highlight ("master")("title")  absent, and still safe
+
+@ 0 2 0 155cb45eaa337a2913c7591877caf9dc
++       val title: Optional[Text] = feste("patron")("title").as[Optional[Text]]
++       val rank: Optional[Text] = feste("master")("title").as[Optional[Text]]

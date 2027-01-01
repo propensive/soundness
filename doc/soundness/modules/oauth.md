@@ -56,12 +56,12 @@ A service which acts for itself uses the client-credentials grant:
 ```scala fuel
 typecheck
 ##
-val issuer = Issuer(url"https://issuer.example/token", t"client-1", t"s3cret")
+val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
 
-val token: Authorization = issuer.clientCredentials(t"read", t"write")
+val token: Authorization = issuer.clientCredentials("read", "write")
 
 val accessToken = token.key
-val mayRead: Boolean = token.grants(List(t"read"))
+val mayRead: Boolean = token.grants(List("read"))
 val fresh: Authorization = issuer.refresh(token)
 ```
 
@@ -76,12 +76,12 @@ which the user brings back:
 ```scala fuel
 typecheck
 ##
-val flow = Issuer(url"https://issuer.example/token", t"client-1", Unset,
+val flow = Issuer(url"https://issuer.example/token", "client-1", Unset,
                   url"https://issuer.example/authorize", url"https://app.example/callback")
 
 val pkce = Pkce()
-val state = t"a7f3c9"
-val destination = flow.authorizationUrl(List(t"read"), state, pkce)
+val state = "a7f3c9"
+val destination = flow.authorizationUrl(List("read"), state, pkce)
 
 def callback(code: Text): Authorization =
   flow.exchangeCode(code, pkce)
@@ -108,7 +108,7 @@ requires, by its name, and presents it as the scheme dictates:
 ```scala fuel
 typecheck
 ##
-given key: ("api_key" is Credential to Text) = Credential(t"…")
+given key: ("api_key" is Credential to Text) = Credential("…")
 given token: ("petstore_auth" is Credential to Authorization) =
   Credential(issuer.clientCredentials())
 ```
@@ -146,8 +146,8 @@ typecheck
 import providers.javaBaseProvider
 import cloaks.heapCloak
 
-val provider = Oidc.discover(t"https://accounts.example")
-val login = provider.client(t"client-1", t"s3cret", url"https://app.example/callback")
+val provider = Oidc.discover("https://accounts.example")
+val login = provider.client("client-1", "s3cret", url"https://app.example/callback")
 ```
 
 `Oidc.identify` verifies the ID token. The provider's keys are a `Jwks`, among which the
@@ -158,7 +158,7 @@ signature algorithm which is accepted:
 typecheck
 ##
 def identify(authorization: Authorization, keys: Jwks): Optional[Text] =
-  Oidc.identify[Rsa[2048]](authorization, keys, provider.issuer, t"client-1", t"n-0S6_WzA2Mj")
+  Oidc.identify[Rsa[2048]](authorization, keys, provider.issuer, "client-1", "n-0S6_WzA2Mj")
   . claims.subject
 ```
 

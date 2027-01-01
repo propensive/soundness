@@ -30,7 +30,7 @@ frame
             case other             => ()
 
         Acp.readFile:
-          if Acp.path == t"/globe/hamlet.txt" then script else t""
+          if Acp.path == "/globe/hamlet.txt" then script else ""
 ##
 ```
 

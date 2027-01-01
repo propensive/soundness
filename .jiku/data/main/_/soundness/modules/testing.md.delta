@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 0 1 0 1096a64c01a3bb53107923eca3ef1dbb
++         "42".as[Int]
+
+@ 0 1 0 078a2cd2aebf32c9171810b26f678622
++     "0x2a".as[Int]
+
+@ 0 1 0 1fa83e7b0372f96b1ccfa8300782788f
++               "42".as[Int]
+
+@ 0 1 0 1d85cce3795bbdda150fc5b52c3dd455
++             "42".as[Int]
+
+@ 0 1 0 144ceeefae5fa16f02d3fdfe9494999f
++   List("1", "22", "333").each: digits =>
+
+@ 0 1 0 03e7e76713f3558a037d4d9ef3172c1b
++ test(m"double every value").over(Axis("n")(1, 2, 3, 4)): n =>
+
+@ 0 1 0 15d05158cd4761360b61750f6d665ab5
++ test(m"biaxial spread with a gap").over(Axis("x")(1, 2, 3), Axis("y")(10, 20)):
+
+@ 0 1 0 17aa8aaef613e6ef02f1425efd65db43
++ val constrained = Stress(heap = "128m")

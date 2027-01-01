@@ -1,0 +1,120 @@
+jiku 2 release
+
+@ 0 3 0 13628566d227913f193945a4fc2ca23a
++     val bytes: Data = "café".in[Data]   // 5 bytes of UTF-8
++     bytes.utf8                           // "café"
++     enc"ISO-8859-1".encoder.encoded("café").length   // 4
+
+@ 0 1 0 0f17d2ea720e37810d5dbc0c7f83ce59
++       `Encoding.unapply("utf-8")` is `Some(encoding)` if the platform has an encoding of that
+
+@ 0 1 0 03422ad13b12597c066757e638343e99
++         charsets.utf8Charset.decoded(badUtf8)   // "-10"
+
+@ 0 1 0 1982c02e3a17b145032094b9d8b8f5c1
++         charsets.utf8Charset.decoded(badUtf8)   // "-?10"
+
+@ 0 1 0 100e4dd417bd60150ffdd0d08f26de9e
++       `Charset.unapply("ISO-8859-1")` is `Encoding.unapply(name)` wrapped as a `Charset`
+
+@ 0 1 0 0ec55f25930be4c009d9e568c8d55187
++             charsets.utf8Charset.decoded(badUtf8)   // "-?10", with one issue at position 1
+
+@ 0 1 0 12ca2100bb28f86a073a351a022a8bba
++       val japanese = "平ぱ記動テ使村方島"
+
+@ 0 1 0 0a1e58af6c6c8687147b34e41df20faa
++               "café".in[Data].length   // 5: one byte each for `c`, `a` and `f`, two for `é`
+
+@ 0 1 0 02a9b61aaba31aa819c8a79ddbe44d96
++               "café".in[Data].length   // 10: a byte-order mark, then two bytes per character
+
+@ 0 1 0 0446a4756e54083a0ae754c0d45c6d71
++               "café".in[Data].length   // 8: the byte order is fixed, so no mark
+
+@ 0 1 0 1f3b3a50312b55b41d0d1d507a618cd9
++               "café".in[Data].length   // 4: one byte per character, `é` included
+
+@ 0 1 0 15bad5cab2daa60b1cbc85ea63693651
++               "café".in[Data].length   // 4: one byte per character, but `é` becomes `?`
+
+@ 0 1 0 00ae0052f39f8fb412b7666eb7583e7b
++       `Codepage.unapply("UTF-8")` is `Some(codepage)` if the platform has an encoding of that
+
+@ 0 2 0 080d80ab5e7dedfb04c9d4af17321277
++       val astral = "😀 smiles"
++       val chunks: Chain[Text] = Chain("\ud83d", "\ude00 smi", "les")
+
+@ 0 1 0 079cb67c30070fcc14837c6bc0be5fb3
++       "平ぱ記動テ使村方島".metrics   // 18
+
+@ 0 1 0 0a0a3ec08a08e9de1266882a0a198d7a
++         "日本".metrics   // 2
+
+@ 0 1 0 0a0a3ec08a08e9e01266882a0a198d7c
++         "日本".metrics   // 4
+
+@ 0 2 0 1288fea67d4c01fb012a3eb309c84457
++       Unicode.name('é')                             // "Latin Small Letter E With Acute"
++       Unicode("LATIN SMALL LETTER E WITH ACUTE")   // 'é'
+
+@ 0 1 0 1b5d4e13efb8faeb0f2e17a2f8baf118
++       Unicode.smallCaps("hello")                   // "ʜᴇʟʟᴏ"
+
+@ 0 1 0 110eb1af960219c700e3e87d97281b60
++         '-'.category.abbreviation          // "Pd"
+
+@ 0 1 0 1788755100f1cbc20f9ffc9b5733db26
++       `Unicode("GREEK SMALL LETTER ALPHA")` is `'α'`. The name is as `UnicodeData.txt` spells
+
+@ 0 1 0 0015de1017cc07da01ca97c8e6f70f55
++       `Unicode.name('é')` is `"Latin Small Letter E With Acute"`: the table's name with each
+
+@ 0 1 0 07b777d6b3f9f9d20a8c4a1dd1ee88c8
++     An extension on `Char`: `'é'.description` is `"Latin Small Letter E With Acute"`, and a
+
+@ 0 1 0 05785104e1a971730fff8876615ae2b9
++     `"Latin Small Letter Sharp S"`. `communication.unicodeCharNamesCommunicable` renders a character
+
+@ 0 3 0 0bf22e5db259fec104a46b63ad8b0796
++     enc"UTF-8".encoder.encoded("café").length           // 5
++     enc"ISO-8859-1".encoder.encoded("café").length      // 4
++     enc"ISO-2022-CN".decoder.decoded(Data(0x41, 0x42))   // "AB"
+
+@ 0 4 0 0015e80d9bd057fa1d8fdea2d35ee331
++       GraphemeBreak.boundaries("abc").to[List]       // List(0, 1, 2, 3)
++       GraphemeBreak.boundaries("a\r\nb").to[List]    // List(0, 1, 3, 4): CR LF is one cluster
++       GraphemeBreak.boundaries("🇬🇧🇫🇷").to[List]       // List(0, 4, 8): two flags
++       GraphemeBreak.boundaries("").to[List]          // List(0)
+
+@ 0 2 0 04f11cd254cafd671b6e1a355a393587
++       Normalization.decompose("é").to[List]    // List(0x65, 0x301): e, combining acute
++       Normalization.decompose("각").to[List]   // List(0x1100, 0x1161, 0x11a8)
+
+@ 0 3 0 0dc98f47ba6486d818ca6a68c76e1e4e
++       root.compare("cafe", "café") < 0    // true
++       root.compare("café", "caff") < 0    // true
++       root.compare("abc", "ABC") < 0      // true
+
+@ 0 3 0 13aa57e98fd63c9c14955fbe52834151
++       val polish = root.tailor(List(CollationRule("o", "ó", CollationLevel.Primary)))
++       polish.compare("ó", "p") < 0        // true: ó is a letter after o
++       root.compare("ó", "oz") < 0         // true: in the root, ó is an accented o
+
+@ 0 1 0 06777a9a597e84f714acccf74074a00b
++       Data(0x63, 0x61, 0x66, 0xc3, 0xa9).read[Text]   // "café"
+
+@ 0 1 0 17019931c7397bc6134da706bb66900d
++       "café".in[Data].length   // 5
+
+@ 0 1 0 0e6e5d8e1e031ce3087b20699ab0bd3f
++       codepages.asciiCodepage.encoded("café")   // raises Codepage.Error('é', ASCII)
+
+@ 0 1 0 0b49f7854eca70870905ca3f54333dfb
++               charsets.utf8Charset.decoded(badUtf8)   // "-10"
+
+@ 0 1 0 0759faed3c4db0090a841b200577d02e
++               charsets.utf8Charset.decoded(badUtf8)   // "-?10"
+
+@ 0 1 0 0dfeff801bd056f40fd9334f35397713
++           charsets.utf8Charset.decoded(Data(45, -62, 49, -62, 48))   // "-?1?0", two issues

@@ -1,0 +1,82 @@
+jiku 2 release
+
+@ 0 2 0 0ba76a963a1d19ee1437fe261ced41d6
++     "123".as[Int]                    // 123
++     safely("hello".as[Int]).or(0)    // 0
+
+@ 0 1 0 11d9e8d37bd2051e05fd9b2fd4e3497f
++     "12:13:14" match
+
+@ 0 2 0 033dc6aa91abc03a14b95ac5c704f772
++     "123".as[Int]                          // 123
++     capture[Number.Error]("300".as[Byte])  // Number.Error(..., Reason.OutOfRange)
+
+@ 0 1 0 171b8ae5b22e903717e5c3d1f02a7c7a
++       List("12", "13", "14") match
+
+@ 0 4 0 0cf4ef70da010f2d1eda5a0c94096738
++           case "north" => N
++           case "south" => S
++           case "east"  => E
++           case "west"  => W
+
+@ 0 1 0 0088927ebcc57ad4038a7aedd584b6cd
++       "north".as[Heading]   // Heading.N
+
+@ 0 2 0 00743c0290be715b01e93445f9f0e55f
++             " FALSE ".as[Boolean]           // false
++             safely("yes".as[Boolean])       // Unset: a Truth.Error was raised
+
+@ 0 2 0 04b8225146ae7c8e1ca1bdf150c4e56b
++             "yes".as[Boolean]               // true
++             "true".as[Boolean]              // true, still
+
+@ 0 1 0 1edd28f9e631eb331c2b3c6efee88418
++             List("on", "OFF", "1", "no").map(_.as[Boolean])   // List(true, false, true, false)
+
+@ 0 1 0 0f8a541d978a52780187be28ba9b8b0b
++       "42" match
+
+@ 0 1 0 050203320fd9e1fd0dadfa6794557343
++       `"North"` with no instance written. The name must match the case's name exactly; a
+
+@ 0 2 0 055f3b6a36857b5f156f98f54f4302d4
++       the identity and every widening between the numeric types. It is a `Typeclass.Pure`: an instance captures nothing.
+
+@ 0 3 0 15ec68180f6b1fd209136c8f49a68af4
++   entry .textString   converts any subtype of `Text`, such as a literal's, to `Text`
+
+@ 0 1 0 0db73de48733f548179c9810fb6b7754
++       enumerable.value("North")         // Direction.North
+
+@ 0 1 0 1adc3a2c3b4fa27a0346a81225b450c0
++       enumerable.name(Direction.South)   // "South"
+
+@ 0 1 0 08981558e811c2900d35ed50fe2d0ffe
++       `value("North")` looks a case up by its exact name, and `value(Prim)` by its position;
+
+@ 0 1 0 04802773760a9ac01f9b8c5d82e6bdeb
++       val snakeCase = Identifiable[Column](_.uncamel.snake, _.cut("_").camel)
+
+@ 0 2 0 0fd7b3611dc4f4991be1c4b8fc9416e0
++         capture[Number.Error]("300".as[Byte]).reason   // Number.Error.Reason.OutOfRange
++         capture[Number.Error]("abc".as[Byte]).reason   // Number.Error.Reason.Unparseable
+
+@ 0 2 0 18c78b95c94980470d86de1dd1c62e39
++         "x".as[Char]                       // 'x'
++         capture[Character.Error]("xy".as[Char]).text   // "xy"
+
+@ 0 4 0 09cbc525e176d0420ba1d45ccf58e886
++       Numerals.int("42")(Unset)        // 42
++       Numerals.int("ff", 16)(Unset)    // 255
++       Numerals.int("forty")(-1)        // -1
++       Numerals.double("1e3")(Unset)    // 1000.0
+
+@ 0 1 0 151794df2d5bf322001700fa158b50fc
++       given Truth = Truth("ja", "nein")
+
+@ 0 1 0 1124dbb75d2d9be1004a6400f5427f11
++       "Ja".as[Boolean]    // true
+
+@ 0 1 0 163bc075406b1e9018842272303dbf26
++       List("on", "OFF", "1", "0").map(_.as[Boolean])   // List(true, false, true, false)

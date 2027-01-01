@@ -1,0 +1,82 @@
+jiku 2 release
+
+@ 0 1 0 0871ad9d0e1772ba11d6e0ba11b57642
++     val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
+
+@ 0 2 0 1b1523e3e97546a11f3b6e609f899422
++     val token: Authorization = issuer.clientCredentials("read", "write")
++     token.grants(List("read"))
+
+@ 11 1 0 1c5c8dec24b766ed0674cbba95c605d0
++       val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
+
+@ 0 1 0 16a9fdd43c1eeb8b1bc628f4a5a1d43f
++       val token: Authorization = issuer.clientCredentials("read", "write")
+
+@ 0 2 0 1ce7f3b3239da0040a077c080cc671b2
++       val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
++       issuer.grant(Query(List("grant_type" -> "password", "username" -> "ada", "password" -> t"…")))
+
+@ 0 1 0 12a8585248528fdc12ccb4465679965e
++         ( url"https://issuer.example/token", "client-1", Unset,
+
+@ 6 1 0 12c7bb00a6c210011c64ed1bcf994702
++                 ( url"https://issuer.example/token", "client-1", Unset,
+
+@ 0 1 0 1fbe797b5df36a7914bd0eabefb7e69f
++               flow.authorizationUrl(List("read"), "xyz").show
+
+@ 6 1 0 090821da4bde620c1b5b37748ee03c12
++                 ( url"https://issuer.example/token", "client-1", Unset,
+
+@ 0 2 0 02cf165f7897c4d81e98aaf3695c870d
++               val pkce = Pkce("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
++               flow.authorizationUrl(List("read"), "xyz", pkce).show
+
+@ 0 2 0 0cf85a506a14a472188f9d5744bb2184
++       val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
++       val token = issuer.clientCredentials("read")
+
+@ 0 1 0 0c1b62df80cac97506160cba33c68411
++       Authorization.parse(json).scopes   // List("read", "write")
+
+@ 0 2 0 0651b8d88ef0665b02e3a1badf55a3b9
++       Pkce("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk").challenge
++       // "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+
+@ 11 1 0 1ccd7cf5ed17438d1f5eb072808343c8
++       val issuer = Issuer(url"https://issuer.example/token", "client-1", "s3cret")
+
+@ 0 1 0 19ca3b8e88405e561c89ec5cb7ae6303
++       given apiKey: ("api_key" is Credential to Text) = Credential("k-1")
+
+@ 0 1 0 16f4420f2c61e404086db1631c195093
++         A `Scope("read", "write")` names the scopes an operation needs. Applied with `()`, it
+
+@ 0 1 0 198172c020503794161b839e3460d5b3
++           ( url"https://issuer.example/token", "client-1", "s3cret",
+
+@ 0 2 0 09d21348451406b91b5c75bc2ea08fcf
++         val read = OAuth.Scope("read")
++         val write = OAuth.Scope("write")
+
+@ 0 1 0 1159f4e300e2724419f3ccab05de218e
++               Http.Response(Http.Ok)("may read")
+
+@ 13 1 0 073067508ea657540ac57dd0850ee976
++         ( url"https://issuer.example/token", "client-1", "s3cret",
+
+@ 16 1 0 07749bcc44d21d57028252a5c3005f3f
++       val read = OAuth.Scope("read")
+
+@ 21 1 0 129d396da87bce3112ed77699e274ddc
++             Http.Response(Http.Ok)("authorized")
+
+@ 13 1 0 1f9eaf79ac51c73019fe5be4100d9dfd
++         ( url"https://issuer.example/token", "client-1", "s3cret",
+
+@ 16 1 0 1937e5f744938dbb035961f95487b540
++       val read = OAuth.Scope("read")
+
+@ 21 1 0 1c7864e26e824c6e0f451773442eb6d1
++             Http.Response(Http.Ok)("authorized")

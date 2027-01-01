@@ -35,7 +35,7 @@ detail
     extension (inline context: StringContext)
       transparent inline def slug: Interpolation = interpolation[Slug](context)
 
-    slug"hello"   // Slug(t"hello")
+    slug"hello"   // Slug("hello")
     ```
 
     The literal's parts reach `Interpolable#interpolate` as the type parameter `parts`, a tuple
@@ -202,7 +202,7 @@ entry .Interpolable   a typeclass building a value of its type from an interpola
             extension (inline context: StringContext)
               transparent inline def slug: Interpolation = interpolation[Slug](context)
 
-            slug"hello"   // Slug(t"hello")
+            slug"hello"   // Slug("hello")
       ##
       ```
 
@@ -248,9 +248,9 @@ entry .Extrapolable   a typeclass matching a value of its type against an interp
       extension (inline context: StringContext)
         transparent inline def slug: Interpolation = interpolation[Slug](context)
 
-      Slug(t"hello") match
-        case slug"hello" => t"matched"
-        case _           => t"unmatched"
+      Slug("hello") match
+        case slug"hello" => "matched"
+        case _           => "unmatched"
       ```
   refer contextual.Extrapolation
   refer contextual.Interpolable
@@ -326,8 +326,8 @@ entry .Insertable   a typeclass embedding a value as the `Operand` of an interpo
       object Tag:
         given insertable: Tag is Insertable by Text in Slug = _.name
 
-      Tag.insertable.embed(Tag(t"widget"))   // t"widget"
-      summon[Substitution[Text, Tag, "x"]].embed(Tag(t"widget"))   // t"widget"
+      Tag.insertable.embed(Tag("widget"))   // "widget"
+      summon[Substitution[Text, Tag, "x"]].embed(Tag("widget"))   // "widget"
       ```
   refer contextual.Insertion
   entry #embed   converts a value into the interpolator's operand type

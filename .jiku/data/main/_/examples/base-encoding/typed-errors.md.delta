@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1021c3431e18cd8a05bf52a57a9a07a3
++ Out.println(secret("SGVsbG8=").let(_.utf8).inspect)
++ Out.println(secret("SGVsbG8!").let(_.utf8).inspect)

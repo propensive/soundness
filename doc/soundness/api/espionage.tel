@@ -47,8 +47,8 @@ detail
           . lay(Acp.Cancelled): option => Acp.Selected(option.optionId)
 
       . apply:
-          val session = Acp.connection.newSession(t"/workspace")
-          Acp.connection.prompt(session.sessionId, t"Fix the failing test")
+          val session = Acp.connection.newSession("/workspace")
+          Acp.connection.prompt(session.sessionId, "Fix the failing test")
     ```
 
     A connection needs, as contextual values, a `Monitor` (it runs a reader task and a writer
@@ -215,7 +215,7 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         import soundness.*
 
         def register(using Acp.Registry^): Unit =
-          Acp.readFile(t"")
+          Acp.readFile("")
           Acp.capabilities(_.copy(terminal = Unset))
         ```
     entry #fs   the filesystem capabilities, or `Unset` if the client serves no file operations
@@ -281,8 +281,8 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         ##
         import soundness.*
 
-        val server = Acp.McpServer(t"files", t"mcp-files", List(t"--root", t"/workspace"))
-        Acp.connection.newSession(t"/workspace", List(server))
+        val server = Acp.McpServer("files", "mcp-files", List("--root", "/workspace"))
+        Acp.connection.newSession("/workspace", List(server))
         ```
     entry #name   the server's name, as the agent will refer to it
     entry #command   the command which launches the server
@@ -326,9 +326,9 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         ##
         import soundness.*
 
-        Acp.connection.prompt(sessionId, t"Run the tests") match
-          case Acp.StopReason.EndTurn   => Out.println(t"done")
-          case Acp.StopReason.Cancelled => Out.println(t"cancelled")
+        Acp.connection.prompt(sessionId, "Run the tests") match
+          case Acp.StopReason.EndTurn   => Out.println("done")
+          case Acp.StopReason.Cancelled => Out.println("cancelled")
           case other                    => Out.println(t"stopped: $other")
         ```
     entry .encodable   encodes a stop reason as its wire string
@@ -382,7 +382,7 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
 
         def describe(content: Acp.ToolCallContent): Text = content match
           case Acp.ToolContent(Acp.TextContent(text, _)) => text
-          case Acp.ToolContent(_)                        => t"(content)"
+          case Acp.ToolContent(_)                        => "(content)"
           case Acp.ToolDiff(path, _, _)                  => t"edited $path"
           case Acp.ToolTerminal(terminalId)              => t"terminal $terminalId"
         ```
@@ -428,10 +428,10 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         def register(using Acp.Registry^): Unit = Acp.updated:
           Acp.update match
             case call: Acp.ToolCall =>
-              Out.println(t"${call.title} (${call.kind.let(_.show).or(t"unknown")})")
+              Out.println(t"${call.title} (${call.kind.let(_.show).or("unknown")})")
 
             case update: Acp.ToolCallUpdate =>
-              Out.println(t"${update.toolCallId}: ${update.status.let(_.show).or(t"unchanged")}")
+              Out.println(t"${update.toolCallId}: ${update.status.let(_.show).or("unchanged")}")
 
             case _ => ()
         ```
@@ -662,10 +662,10 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
                 cwd:             Optional[Text],
                 outputByteLimit: Optional[Long] )
             :   Text =
-              t"term1"
+              "term1"
 
             def output(sessionId: Text, terminalId: Text): Acp.TerminalOutputResult =
-              Acp.TerminalOutputResult(t"", false)
+              Acp.TerminalOutputResult("", false)
 
             def waitForExit(sessionId: Text, terminalId: Text): Acp.TerminalExitStatus =
               Acp.TerminalExitStatus(0)
@@ -806,8 +806,8 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
                 case _                                               => ()
 
           . apply:
-              val session = Acp.connection.newSession(t"/workspace")
-              Acp.connection.prompt(session.sessionId, t"Explain this repository")
+              val session = Acp.connection.newSession("/workspace")
+              Acp.connection.prompt(session.sessionId, "Explain this repository")
         ```
 
         It needs a `Monitor` (so it sits inside `supervise`), a `Probate`, `Diagnostics`, a
@@ -913,9 +913,9 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         import errorDiagnostics.stackTracesDiagnostics
 
         def register(using Acp.Registry^): Unit = Acp.readFile:
-          if Acp.path.starts(t"/secret") then
-            raise(Acp.Error(Acp.Error.Reason.InvalidParams, t"not readable"))
-          t""
+          if Acp.path.starts("/secret") then
+            raise(Acp.Error(Acp.Error.Reason.InvalidParams, "not readable"))
+          ""
         ```
 
         Constructing one needs `Diagnostics` in scope, as every fulminate error does.
@@ -991,8 +991,8 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
         ##
         import soundness.*
 
-        val session = Acp.connection.newSession(t"/workspace")
-        val turn = async(Acp.connection.prompt(session.sessionId, t"Refactor the parser"))
+        val session = Acp.connection.newSession("/workspace")
+        val turn = async(Acp.connection.prompt(session.sessionId, "Refactor the parser"))
         Acp.connection.cancel(session.sessionId)
         turn.await()   // Acp.StopReason.Cancelled
         ```

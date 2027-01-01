@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 1284c7ef3d630fa91c0ad0748ce16dc6
++     repetition, so `"ab"*3` is `"ababab"`.
+
+@ 0 1 0 1a13fd007aff231610d27a05474e455d
++     "ab"*3      // "ababab"
+
+@ 0 2 0 19abb07dd526d1d8057d3438d56d4675
++       "ab"*3   // "ababab"
++       "ab"*0   // ""
+
+@ 0 1 0 1650a2559e1d02a41cd5c5b90f7d027e
++       Map(1 -> "a") + Map(1 -> "b")   // Map(1 -> "b"): the right operand wins
+
+@ 2 0 0 18a1aee744ffd67816f30c39d585ce01
++   entry .string   joins two `String`s

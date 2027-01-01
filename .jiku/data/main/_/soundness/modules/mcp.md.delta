@@ -1,0 +1,36 @@
+jiku 2 release
+
+@ 0 1 0 1db96b1298d98c4412b8b51f4d5bd69b
++ val colors = Map("sky" -> "blue", "grass" -> "green")
+
+@ 0 2 0 0ddda83b890cb1ee009f3d3efa06564c
++   def name: Text = "assistant-tools"
++   def description: Text = "Utilities for the assistant"
+
+@ 0 1 0 0403a521d238685207213c90fd15e553
++   def color(name: Text): Text = colors.at(name).or("unknown")
+
+@ 0 2 0 12691870fbe4f3af06eab018f374b75d
++   def name: Text = "deployer"
++   def description: Text = "Deploys the application"
+
+@ 0 1 0 00a36c86a3a470820d3953eb10b5cae4
++     client.elicit[Confirmation]("Deploy to production?")
+
+@ 0 2 0 069648417a8c45f80d02dfa270d919a8
++ @about("Lists recent runs")
++ def runs(@about("only runs in this workspace") workspace: Optional[Text], limit: Int = 20)
+
+@ 0 2 0 0ab6b8c1cc01ce1719f6acd24b6a07ea
++   def name: Text = "documentation"
++   def description: Text = "The project's documentation"
+
+@ 0 1 0 186a51743d3cc10b144b9b3c85452363
++   @resource("docs://readme", mimeType = "text/markdown")
+
+@ 0 1 0 113b93220b91fdd41c7b3df08531d7b1
++   def readme: Text = "# Readme\n\nStart with `make build`."
+
+@ 0 2 0 1d0db3c441d6fcf112f998212b1925f6
++       case % /: "mcp" => AssistantTools.serve
++       case _           => Http.Response(Http.NotFound)("Not found")

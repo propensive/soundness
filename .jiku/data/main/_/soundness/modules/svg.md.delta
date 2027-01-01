@@ -1,0 +1,28 @@
+jiku 2 release
+
+@ 0 1 0 0ff48890e5712f2e0c8796995bc4490d
++ val named = Outline(id = Svg.Id("plus")).moveTo((0, 0)).closed
+
+@ 0 1 0 09a58c214ba66cf209913ab8709fe73f
++ val axes = Group(List(Rectangle((0, 0), 100, 60)), id = Svg.Id("axes"))
+
+@ 0 1 0 01d78c5971668efb1368b2b1d8d62dff
++ Out.println(Lettering((50, 70), "time", Lettering.Anchor.Middle, Lettering.Baseline.Hanging).in[Xml].show)
+
+@ 0 1 0 02597362889bc3a904576fa2ec7d8894
++ Lettering((50, 70), "time", font = Font(Typeface["Menlo"].bold))
+
+@ 0 1 0 166496fc277bd93d025ae936acd64f92
++ Out.println(Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id("box")).in[Xml].show)
+
+@ 0 1 0 1853d99ae12fcd4604ba954bf1f36fa8
++ val fade = Svg.LinearGradient(Svg.Id("fade"), Stop(0.0, WebColors.Red), Stop(1.0, WebColors.Blue))
+
+@ 0 1 0 1492957223ccc08b166f35eaa1e627e6
++ val svg = """<svg width="50" height="50"><rect x="0" y="0" width="10" height="10"/></svg>"""
+
+@ 0 1 0 0dbe591ac80ee2e408461c52de0b79a4
++ val saved = """<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+
+@ 0 1 0 15078625a090e5060c6b4401925d16bd
++ val sized = """<svg width="48.5mm" height="20mm" viewBox="0 0 48.5 20"/>""".read[Svg]

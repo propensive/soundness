@@ -15,12 +15,12 @@ frame
       val absent = Player(Unset).in[Protobuf].encode.length
 frame
   label A name which is there, and empty
-  highlight t""  writes a tag and a length
+  highlight ""  writes a tag and a length
   code
       case class Player(@field(1) name: Optional[Text])
 
       val absent = Player(Unset).in[Protobuf].encode.length
-      val empty = Player(t"").in[Protobuf].encode.length
+      val empty = Player("").in[Protobuf].encode.length
 ##
 ```
 

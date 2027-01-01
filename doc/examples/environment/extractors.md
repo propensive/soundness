@@ -10,8 +10,8 @@ frame
   label An operating system
   code
       def release()(using System): Optional[Text] = System.os match
-        case Os.Linux => t"linux"
-        case Os.MacOs => t"macos"
+        case Os.Linux => "linux"
+        case Os.MacOs => "macos"
         case _        => Unset
 frame
   label And a processor, of a width
@@ -19,9 +19,9 @@ frame
   code
       def release()(using System): Optional[Text] =
         (System.os, System.architecture) match
-          case (Os.Linux, Architecture.X86(_: 64)) => t"linux-x64"
-          case (Os.Linux, Architecture.Arm(_: 64)) => t"linux-arm64"
-          case (Os.MacOs, Architecture.Arm(_: 64)) => t"macos-arm64"
+          case (Os.Linux, Architecture.X86(_: 64)) => "linux-x64"
+          case (Os.Linux, Architecture.Arm(_: 64)) => "linux-arm64"
+          case (Os.MacOs, Architecture.Arm(_: 64)) => "macos-arm64"
           case _                                   => Unset
 frame
   label A system with no case of its own
@@ -29,9 +29,9 @@ frame
   code
       def release()(using System): Optional[Text] =
         (System.os, System.architecture) match
-          case (Os.Linux, Architecture.X86(_: 64)) => t"linux-x64"
-          case (Os.Linux, Architecture.Arm(_: 64)) => t"linux-arm64"
-          case (Os.MacOs, Architecture.Arm(_: 64)) => t"macos-arm64"
+          case (Os.Linux, Architecture.X86(_: 64)) => "linux-x64"
+          case (Os.Linux, Architecture.Arm(_: 64)) => "linux-arm64"
+          case (Os.MacOs, Architecture.Arm(_: 64)) => "macos-arm64"
           case (Os.Other(name), _)                 => t"$name-unknown"
           case _                                   => Unset
 ##

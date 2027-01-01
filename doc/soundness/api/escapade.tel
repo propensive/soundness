@@ -19,7 +19,7 @@ detail
 
     val message: Teletype = e"$Bold(Warning): ${Fg(WebColors.Red)}(disk full)"
     Out.println(message)
-    message.render(termcapDefinitions.basicTermcap)   // t"Warning: disk full"
+    message.render(termcapDefinitions.basicTermcap)   // "Warning: disk full"
     ```
 
     Inside `e"…"`, a substituted `Bold`, `Italic`, `Underline`, `Strike`, `Reverse`, `Conceal`,
@@ -87,7 +87,7 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
             import termcapDefinitions.xtermTrueColorTermcap
 
             val line = e"disk full"
-            line.render(xtermTrueColorTermcap)   // t"disk full"
+            line.render(xtermTrueColorTermcap)   // "disk full"
       frame
         label A span in bold
         code
@@ -110,10 +110,10 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
             import soundness.*
             import termcapDefinitions.xtermTrueColorTermcap
 
-            val line = e"${Hyperlink(t"https://example.com/disk")}[$Bold(Warning: ${Fg(WebColors.Red)}(disk full))]"
-            line.plain                             // t"Warning: disk full"
+            val line = e"${Hyperlink("https://example.com/disk")}[$Bold(Warning: ${Fg(WebColors.Red)}(disk full))]"
+            line.plain                             // "Warning: disk full"
             line.render(xtermTrueColorTermcap)     // OSC 8 link, bold and red
-            line.render(termcapDefinitions.basicTermcap)   // t"Warning: disk full"
+            line.render(termcapDefinitions.basicTermcap)   // "Warning: disk full"
       ##
       ```
 
@@ -171,7 +171,7 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
       emitted depend on the terminal the standard output actually is.
   entry .cuttable   `teletype.cut(delimiter)`: split on text, each piece keeping its styles
       The `Cuttable by Text` given behind gossamer's `cut`, with an optional limit on the
-      number of pieces. `e"a,b,c".cut(t",")` is three styled pieces, and `e"".cut(t",")` is a
+      number of pieces. `e"a,b,c".cut(",")` is three styled pieces, and `e"".cut(",")` is a
       list of one empty teletype.
   entry .comparable   teletypes order by their plain text, under the `Collation` in scope
   entry .apply   `Teletype(text)`: the text, with no styling
@@ -184,7 +184,7 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
       import soundness.*
       import termcapDefinitions.xtermTrueColorTermcap
 
-      Teletype.styled(t"all bold")(_.copy(bold = true)).render(xtermTrueColorTermcap)
+      Teletype.styled("all bold")(_.copy(bold = true)).render(xtermTrueColorTermcap)
       ```
   entry .compressIfBeneficial   converts a dense style array to runs when the text is long enough to justify it
       Returns the `(styles, boundaries)` pair for the text: the arrays unchanged with empty
@@ -204,10 +204,10 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
 
         val built: Teletype = Teletype.Builder().build:
           append(e"$Bold(one) ")
-          append(t"two ")
+          append("two ")
           append('3')
 
-        built.plain   // t"one two 3"
+        built.plain   // "one two 3"
         ```
     entry #length   how many characters have been appended so far
   entry #plain   the text, without any styling: exactly the characters a terminal shows
@@ -217,7 +217,7 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
       has one entry per run in `#boundaries` plus the trailing style. Read it through
       `#styleAt` rather than by index.
   entry #hyperlinks   the OSC 8 hyperlinks, by the character position where each opens
-      `e"hi ${Hyperlink(t"https://x.test")}[click]".hyperlinks(3)` is `t"https://x.test"`.
+      `e"hi ${Hyperlink("https://x.test")}[click]".hyperlinks(3)` is `"https://x.test"`.
       The `HyperlinkChange` flag in the style word of that position marks where the link
       opens, and the closing one where it ends.
   entry #insertions   raw escape sequences to emit before the character at each position
@@ -268,9 +268,9 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
       ```scala
       import soundness.*
 
-      e"${Fg(WebColors.Red)}(x)".render(termcapDefinitions.xtermTrueColorTermcap).contains(t"38;2;255;0;0")
-      e"${Fg(WebColors.Red)}(x)".render(termcapDefinitions.xterm256Termcap).contains(t"38;5;")
-      e"$Bold(x)".render(termcapDefinitions.basicTermcap)   // t"x"
+      e"${Fg(WebColors.Red)}(x)".render(termcapDefinitions.xtermTrueColorTermcap).contains("38;2;255;0;0")
+      e"${Fg(WebColors.Red)}(x)".render(termcapDefinitions.xterm256Termcap).contains("38;5;")
+      e"$Bold(x)".render(termcapDefinitions.basicTermcap)   // "x"
       ```
 
 entry .e   the `e"…"` interpolator: styled text as a `Teletype`, with its brackets checked as the code compiles
@@ -404,7 +404,7 @@ entry .TextStyle   the style of one character: its colors and eleven attribute f
       import soundness.*
 
       val alert: TextStyle = TextStyle(fg = Chroma(0xffffff), bg = Chroma(0xcc0000), bold = true)
-      Teletype.styled(t"ALERT")(_ => alert)
+      Teletype.styled("ALERT")(_ => alert)
       ```
   refer escapade.Stylize
   refer escapade.StyleWord
@@ -476,7 +476,7 @@ entry .Escape   a raw pair of escape sequences to wrap a span in: `Escape(on, of
       import soundness.*
       import termcapDefinitions.xtermTrueColorTermcap
 
-      val bold: Escape = Escape(t"[1m", t"[22m")
+      val bold: Escape = Escape("[1m", "[22m")
       e"a$bold(b)c".render(xtermTrueColorTermcap)   // t"a\e[1mb\e[22mc"
       ```
 
@@ -499,8 +499,8 @@ entry .Hyperlink   a URL to attach to a span, as an OSC 8 terminal hyperlink: `e
       ```scala
       import soundness.*
 
-      val link = e"see ${Hyperlink(t"https://example.com")}[the documentation] for more"
-      link.plain   // t"see the documentation for more"
+      val link = e"see ${Hyperlink("https://example.com")}[the documentation] for more"
+      link.plain   // "see the documentation for more"
       ```
   entry #url   the link's target, as text
 
@@ -517,10 +517,10 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
       import soundness.*
 
       val state = Ansi.Runtime.initial
-      Ansi.Runtime.advance(state, t"plain ")
+      Ansi.Runtime.advance(state, "plain ")
       Ansi.Runtime.admit(state, Ansi.Input.Markup(_.copy(bold = true)))
-      Ansi.Runtime.advance(state, t"(bold) tail")
-      Ansi.Runtime.complete(state).plain   // t"plain bold tail"
+      Ansi.Runtime.advance(state, "(bold) tail")
+      Ansi.Runtime.complete(state).plain   // "plain bold tail"
       ```
 
       `Ansi.strip(text)` removes every ANSI escape sequence from text; `unstyled` (in
@@ -610,10 +610,10 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
         import soundness.*
 
         val state = Ansi.Runtime.initial
-        Ansi.Runtime.parse(state, t"a ")
-        Ansi.Runtime.insert(state, Ansi.Input.Hyperlink(t"https://x.test"))
-        Ansi.Runtime.parse(state, t"[link] b")
-        Ansi.Runtime.complete(state).hyperlinks(2)   // t"https://x.test"
+        Ansi.Runtime.parse(state, "a ")
+        Ansi.Runtime.insert(state, Ansi.Input.Hyperlink("https://x.test"))
+        Ansi.Runtime.parse(state, "[link] b")
+        Ansi.Runtime.complete(state).hyperlinks(2)   // "https://x.test"
         ```
     entry .initial   a fresh, empty `State`
     entry .parse   feeds a literal part of the interpolation to the state
@@ -690,7 +690,7 @@ entry .Teletypeable   the typeclass of values which render as a `Teletype`: styl
         if status.ok then e"${Fg(WebColors.Green)}(✓ ${status.text})"
         else e"${Fg(WebColors.Red)}(✗ ${status.text})"
 
-      e"build: ${Status(true, t"passed")}"
+      e"build: ${Status(true, "passed")}"
       ```
 
       Other libraries add instances in `teletypeables` packages — a `Graphical` image here,
@@ -744,7 +744,7 @@ entry .Colorable   the typeclass which assigns a value a foreground color, so it
       given Fruit is Showable = _.name
       given Fruit is Colorable = Colorable(WebColors.Red)
 
-      Fruit(t"cherry").teletype   // cherry, in red
+      Fruit("cherry").teletype   // cherry, in red
 
       enum Level:
         case Info, Warn
@@ -885,8 +885,8 @@ entry .escapes   the raw SGR sequences of the sixteen-color terminal, as `Escape
   entry .EraseLine   `[0K`: clears from the cursor to the end of the line
       The `off` sequence is `[0m`, so used as a span it also resets styling where it closes.
   entry .title   the OSC 0 sequence which sets the terminal window's title
-      `escapes.title(t"build")` is an `Escape` with no reset, so it is substituted without a
-      bracket: `e"${escapes.title(t"build")}"`.
+      `escapes.title("build")` is an `Escape` with no reset, so it is substituted without a
+      bracket: `e"${escapes.title("build")}"`.
   entry .link   text wrapped in an OSC 8 hyperlink, as raw `Text`
       `escapes.link(url, text)` takes any URL type `Abstractable across Urls to Text` and
       returns the text with the link sequences around it, already rendered. For a link inside
@@ -950,9 +950,9 @@ entry .unstyled   `text.unstyled`: the text with every ANSI control sequence rem
     ```scala
     import soundness.*
 
-    t"\e[1mbold\e[0m text".unstyled      // t"bold text"
-    t"a\e[2Kb\e[10;20Hc".unstyled         // t"abc"
-    t"xs[0m1]".unstyled                   // t"xs[0m1]": a bare bracket is not an escape
+    t"\e[1mbold\e[0m text".unstyled      // "bold text"
+    t"a\e[2Kb\e[10;20Hc".unstyled         // "abc"
+    "xs[0m1]".unstyled                   // "xs[0m1]": a bare bracket is not an escape
     ```
 
 entry .displayableTypes   givens which let more types be printed to `Out` and `Err`, imported by name
@@ -971,7 +971,7 @@ entry .displayableTypes   givens which let more types be printed to `Out` and `E
       import stdios.javaLangSystemStdio
       import displayableTypes.ansiMessagePrintable
 
-      Out.println(m"the file ${t"build.mill"} was not found")
+      Out.println(m"the file ${"build.mill"} was not found")
       ```
 
 entry .writables   streams of `Teletype` records written to the standard output and error, imported by name

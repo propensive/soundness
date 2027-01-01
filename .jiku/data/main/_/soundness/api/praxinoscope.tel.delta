@@ -1,0 +1,65 @@
+jiku 2 release
+
+@ 0 4 0 12e90693fac43cb41d0025a1a6d596c7
++     val motif: Motif = Motif.parse("[a-z]+@[a-z]+\\.com")
++     motif.matches("hamlet@example.com")       // true
++     motif.seek("mail hamlet@example.com")     // the interval of the match
++     motif.subsumes(Motif.parse("hamlet@example\\.com"))   // true
+
+@ 0 2 0 0bc60435dfce9b5a0f7c0ecac2a50b10
++     Motif.parse("(?:a+)+b").matches(("a".repeat(200).nn).tt)      // false, in linear time
++     Motif.parse("(a)\\1")                               // raises Motif.Error: a backreference
+
+@ 0 1 0 06049b0b6773827a19e65c627cd6cd2f
++     regex.matches("ac")   // true
+
+@ 0 5 0 0c26dd90299746d80725bf66f0eeb374
++       val motif = Motif.parse("(a+)(b+)")
++       motif.matches("aabb")          // true
++       motif.groups("aabb")           // List(Interval.zerary(0, 2), Interval.zerary(2, 4))
++       motif.search("ab aabb")        // Chain(Interval.zerary(0, 2), Interval.zerary(3, 7))
++       Motif.parse("a*").subsumes(motif)   // false
+
+@ 0 1 0 16aa1f845545e01816d2761a77c88b19
++       Motif.parse("a(b|c)d").node
+
+@ 0 3 0 11e19439ac6acb3613d3460ca5970f1c
++       Motif.parse("(?i)abc").matches("AbC")    // true
++       Motif.parse("\\p{Greek}+").matches("αβ")  // true
++       Motif.parse("[[:^digit:]]").matches("a") // true
+
+@ 0 1 0 03d4fd48b124361b1f8b57f864a43c93
++         Motif.parse("(ab)+").node
+
+@ 0 1 0 0483013d33748f6811bc39a224aadaf7
++         safely(Motif.parse("(?=a)"))   // Unset: Motif.Error(0, Lookaround)
+
+@ 0 1 0 1c716445859894711e4f2837a72a1eb6
++       A whole-input test, anchored at both ends: `Motif.parse("abc").matches("xabcx")` is
+
+@ 0 2 0 08ef1231c47660591d4872bc48b7239c
++       Motif.parse("\\blear\\b").seek("clear lear")   // Interval.zerary(6, 10)
++       Motif.parse("z").seek("lear")                    // Unset
+
+@ 0 1 0 1ef322299d71a67408985454260f3fab
++       Motif.parse("a").search("banana")
+
+@ 0 2 0 1d1d7e22908c072217acb3a25b39a551
++       motif("[a-z]+").subsumes(motif("abc|def"))   // true
++       motif("a").subsumes(motif(t"^a$$"))           // true: a redundant anchor changes nothing
+
+@ 0 3 0 0918b2d6ec35f0190cae912d8e2ed1fa
++       motif("[A-Z]{2}-[0-9]{4}").subsumes
++         (List(motif("[A-Z]{2}-[0-9]{4}|[A-Z]{2}-[0-9]{2}"),
++               motif("[A-Z]{2}-[0-9]{4}|[A-Z]{2}-[0-9]{6}")))   // true, though neither alone is subsumed
+
+@ 0 2 0 10e477b6d49eca080ac56613408aaf17
++       Motif.parse("[a-m]+").intersects(Motif.parse("[n-z]+"))   // false
++       Motif.parse("a*").intersects(Motif.parse("b*"))           // true
+
+@ 0 2 0 09421948bc4934c114b01e9add4bd50e
++       Motif.parse("(a)?b").groups("b")     // List(Unset)
++       Motif.parse("(a|b)+").groups("ab")   // List(Interval.zerary(1, 2))
+
+@ 0 1 0 1e37b3de9114b40117f0834b9c878e4a
++         The parser resolves every class form to a `Ranges`, so `Motif.parse("[a-cd-f]").node`

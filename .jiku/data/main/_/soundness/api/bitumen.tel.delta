@@ -1,0 +1,169 @@
+jiku 2 release
+
+@ 0 1 0 180205bf3713174510fa2c055606d827
++     val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
+
+@ 0 1 0 071c1ca84721fcda0c2c89a534e438dd
++       ( path  = "bin/run".as[Tar.Ref],
+
+@ 0 2 0 16d124d07a4ac239097d910aa2ca20f5
++         user  = UnixUser(1000, "hamlet"),
++         group = UnixGroup(1000, "hamlet"),
+
+@ 0 1 0 075c2b940bc495ab185a20c2beb176a5
++         data  = Archive.Body("#!/bin/sh\necho hello\n".in[Data]) )
+
+@ 0 1 0 11c57787d356825d08da79844878e6b3
++     Tarfile.read(tarball.source[Data]).map(_.entryName).to[List]   // List("README", "bin/run")
+
+@ 7 1 0 01a086c9878b53f113b7cb18ee53b84b
++       val tarball = Tarfile(List(Tar.Entry("hello.txt".as[Tar.Ref], "hello".in[Data])))
+
+@ 0 1 0 0eb156ff34832e351cc959b2e4e11697
++         tar.entries.to[List].map(_.entryName)   // List("hello.txt")
+
+@ 0 1 0 1831d39d9df5b799111146a1c34af978
++       A relative path on the `Tar` plane, decoded from text with `"bin/run".as[Tar.Ref]`
+
+@ 0 1 0 00101c7014b093dc0cbd3e116287e2d1
++         tarball.entries.map(_.entryName)   // List("a.txt", "b.txt", "sub/", "sub/c.txt")
+
+@ 0 1 0 1239f13a1d793a7c1cdbb28085aba362
++         val bytes: Data = Tarfile(List(Tar.Entry("a".as[Tar.Ref], "A".in[Data]))).gzip.memoize
+
+@ 0 1 0 1fd70eb54c7bd2af0d43b8ba2b5caa4d
++           tar.entries.to[List].map(_.entryName)   // List("a")
+
+@ 0 1 0 0e36addfcbfaf915103d0d38b8196d94
++           ( path  = "bin/run".as[Tar.Ref],
+
+@ 0 2 0 1d1d69701b2f932d0122ef379b41952b
++             user  = UnixUser(1000, "hamlet"),
++             group = UnixGroup(1000, "hamlet"),
+
+@ 0 1 0 008accfe1a4da5a91faefb3726d6da28
++             data  = Archive.Body("#!/bin/sh\necho hello\n".in[Data]) )
+
+@ 0 1 0 18a8b0bcaca09f5307db3b851e8bfde4
++           ( path   = "bin/start".as[Tar.Ref],
+
+@ 0 1 0 1b33319986b0262e07fbd6d5cf88d153
++             target = "run" )
+
+@ 0 1 0 151c3502cd64807310be70f0e9b4a710
++         val tarball = Tarfile(List(Tar.Entry("hello.txt".as[Tar.Ref], "hello".in[Data])))
+
+@ 0 1 0 16cb19c6ad888c660f4e7c5638fef200
++         Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
+
+@ 0 1 0 11a91192bc4cadb30fc0a459963fedec
++         Tar.Entry.at("README".as[Tar.Ref], "Read me first".in[Data], 86400000L)
+
+@ 0 1 0 00f336201473e2290b70f2e7999a79f7
++       val tarball = Tarfile(List(Tar.Entry("a".as[Tar.Ref], "A".in[Data])))
+
+@ 0 1 0 0f7111145e08473e1a0535f4b55fc812
++         ( path     = "sparse.bin".as[Tar.Ref],
+
+@ 6 1 0 043c71483e2f1231072057a92ae641bd
++             val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
+
+@ 6 1 0 166b18823a36dc881e090d532e13ae9a
++             val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
+
+@ 6 1 0 01af5ec66cfbc69511d3a19b28d4561b
++             val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
+
+@ 6 1 0 081e701c95c0c1851b2d038adbc38900
++             val readme = Tar.Entry("README".as[Tar.Ref], "Read me first".in[Data])
+
+@ 0 1 0 0b249e59ff9440a40ebc8e71e4dff23d
++             Tarfile.read(gzipped.stream.decompress[Gzip]).map(_.entryName).to[List]   // List("README")
+
+@ 7 1 0 0ed1c2607846422d1100f7b126348017
++       val tarball = Tarfile(List(Tar.Entry("hello.txt".as[Tar.Ref], "hello".in[Data])))
+
+@ 0 1 0 07650d5779914640024a7c69072f46af
++         case file: Tar.Entry.File => file.data.memoize.utf8   // "hello"
+
+@ 0 1 0 0a0f27fbcf0c60a31915545422b9366c
++         val body = Archive.Body("hello, ".in[Data], "world".in[Data])
+
+@ 0 1 0 0379191146d8adfa10f27939d3402a42
++         body.memoize.utf8     // "hello, world"
+
+@ 0 1 0 087af4f01a893c080a40e1678dc25dbe
++     val bytes: Data = Tarfile(List(Tar.Entry("a".as[Tar.Ref], "A".in[Data]))).source[Data].memoize
+
+@ 0 1 0 0140940967c2e61508799bcade516c55
++       tar.entries.to[List].map(_.entryName)   // List("a")
+
+@ 0 1 0 072f169c47b4b74c12ae900a2bcb83ad
++     val member = Ar.Entry("debian-binary", Archive.Body("2.0\n".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
+
+@ 0 1 0 08f714e22fce30b119f50829e8175471
++       ar.entries.to[List].map(_.name)   // List("debian-binary")
+
+@ 0 1 0 126f779d34fa24d4190fa609844a997d
++         Ar.Entry("control.tar.xz", Archive.Body("...".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
+
+@ 0 1 0 02401a133adb708e01e907f26276514b
++       Arfile.read(deb.source[Data]).map(_.name).to[List]   // List("control.tar.xz")
+
+@ 0 1 0 17caa2e4a559eeb407d9388c7c210656
++         source.archive[Ar]().entries.map(_.name)   // List("a.txt", "b.txt", "sub/c.txt")
+
+@ 0 1 0 0f49d61d23ee9f27028fefc7631186b3
++       val member = Ar.Entry("a.txt", Archive.Body("aa".in[Data]), 0L, UnixUser(0), UnixGroup(0), 33188)
+
+@ 0 1 0 1ba6d075572b0e77024118caeaeb0951
++           Ar.Entry("control.tar.xz", Archive.Body("...".in[Data]), 1716989111L, UnixUser(0), UnixGroup(0), 33188)
+
+@ 0 1 0 03e1ca543bc5181206e3169c9441c4d7
++         control.rawName      // "control.tar.xz/"
+
+@ 0 4 0 0885b20b686fb3d71da52df1706310ba
++         Ar.Header.decodeDecimal("1716989111  ".in[Data], "mtime")   // 1716989111L
++         Ar.Header.decodeOctal("100644  ".in[Data], "mode")          // 33188L
++         Ar.Header.decodeName("SAX.o/          ".in[Data])            // "SAX.o/"
++         Ar.Header.format("a.txt/", 1716989111L, 0, 0, 33188, 3L).length   // 60
+
+@ 0 1 0 02af293efc7ff2cd0f4e8ae839827ca6
++           ar.entries.to[List].map(_.name)   // List("debian-binary", "control.tar.xz", "data.tar.xz")
+
+@ 0 1 0 020aaa7878759d2c1365165daae6ad47
++       val deb = Arfile(List(member("debian-binary", "2.0\n"), member("control.tar", "cc")))
+
+@ 0 1 0 009bcc43871b143f0fe376ed8216f346
++       Arfile.read(bytes.stream).map(_.name).to[List]        // List("debian-binary", "control.tar")
+
+@ 0 2 0 1a9a2c95e4c9f3a703a009360576028d
++       Pax.record("path", "a/very/long/name").utf8   // "25 path=a/very/long/name\n"
++       Pax.parse(Pax.records(List("atime" -> "1700000000.5", "comment" -> "test")))
+
+@ 0 1 0 1ecda8a1efebc7691f6c644e692fe946
++       `UnixUser(1000, "hamlet")` or `UnixUser(0)`. Tar stores both, the name in the 32-byte
+
+@ 0 1 0 097296065bfb942705a0ee0222debc0b
++       UnixUser(1000, "hamlet").name   // "hamlet"
+
+@ 0 1 0 13c2d41796d99dee165770883793e119
++       `UnixGroup(1000, "staff")` or `UnixGroup(0)`, the counterpart of `UnixUser`. Tar stores
+
+@ 0 2 0 158efdfd745574310f981605a8f5c531
++         builder.insert("first.txt".as[Tar.Ref], "one".in[Data])
++         builder.file("log.bin".as[Tar.Ref]): entry ?=>
+
+@ 0 1 0 0ece20644cd94c3a127f64cb8e42fc2b
++         builder.insert("third.txt".as[Tar.Ref], "three".in[Data])
+
+@ 0 1 0 01b7da15f8ccc4c6149a9560498f6ffe
++         tar.entries.to[List].map(_.entryName)   // List("first.txt", "log.bin", "third.txt")
+
+@ 0 3 0 0899879579f46fbd1003a80d29d248f0
++         builder.file("chunks.bin".as[Tar.Ref], mode = UnixMode(ownerExec = true)): entry ?=>
++           entry.put("first chunk\n".in[Data])
++           entry.put("second chunk\n".in[Data])
+
+@ 0 1 0 033b633e7f355f4910a180015260a844
++       builder.insert("data.txt".as[Tar.Ref], "payload".in[Data])

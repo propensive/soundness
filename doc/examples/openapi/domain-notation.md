@@ -26,7 +26,7 @@ frame
 
       val api = Api(cp"/openapi/local/petstore.json")
 
-      val hounds: Json = api.pets.get(limit = 10, tag = t"hound").call[Json]()
+      val hounds: Json = api.pets.get(limit = 10, tag = "hound").call[Json]()
 frame
   label A parameter the operation does not have
   errors show
@@ -37,7 +37,7 @@ frame
 
       val api = Api(cp"/openapi/local/petstore.json")
 
-      val hounds: Json = api.pets.get(limit = 10, breed = t"hound").call[Json]()
+      val hounds: Json = api.pets.get(limit = 10, breed = "hound").call[Json]()
 ##
 ```
 

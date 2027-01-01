@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 04e0ddf07cedd4251385cbb944ca780d
++           client.logMessage(MessageType.Info, document.word(position).or("nothing"))

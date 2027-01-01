@@ -14,8 +14,8 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val schema: Tels = Tels.tels[Player](t"player")
-      val plain = t"name Viola\nage 20\n".read[Tel].valueHash(schema)
+      val schema: Tels = Tels.tels[Player]("player")
+      val plain = "name Viola\nage 20\n".read[Tel].valueHash(schema)
 frame
   label The same content, laid out otherwise
   highlight #..Illyria  a comment is not content
@@ -24,9 +24,9 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val schema: Tels = Tels.tels[Player](t"player")
-      val plain = t"name Viola\nage 20\n".read[Tel].valueHash(schema)
-      val noted = t"# Of Illyria\nname Viola\n\nage 20\n".read[Tel].valueHash(schema)
+      val schema: Tels = Tels.tels[Player]("player")
+      val plain = "name Viola\nage 20\n".read[Tel].valueHash(schema)
+      val noted = "# Of Illyria\nname Viola\n\nage 20\n".read[Tel].valueHash(schema)
 ##
 ```
 

@@ -12,7 +12,7 @@ alternative Nobody signed in
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
 
       def signIn(answer: Json, sent: WebAuthn.Challenge, stored: WebAuthn.Credential)
       :   Optional[WebAuthn.Credential] =
@@ -24,7 +24,7 @@ alternative The caller's decision
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
 
       def signIn(answer: Json, sent: WebAuthn.Challenge, stored: WebAuthn.Credential)
       :   WebAuthn.Credential raises WebAuthn.Error =
@@ -36,7 +36,7 @@ alternative The reason alone
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
 
       def signIn(answer: Json, sent: WebAuthn.Challenge, stored: WebAuthn.Credential)
       :   WebAuthn.Credential | WebAuthn.Error.Reason =

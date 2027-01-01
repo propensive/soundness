@@ -11,8 +11,8 @@ frame
   code
       case class Tally(play: Text, lines: Int)
 
-      val first = Tally(t"Ham", 1500)
-      val second = Tally(t"let", 2500)
+      val first = Tally("Ham", 1500)
+      val second = Tally("let", 2500)
 frame
   label Added, field by field
   highlight +  derived by the arithmetic library
@@ -21,8 +21,8 @@ frame
 
       case class Tally(play: Text, lines: Int)
 
-      val first = Tally(t"Ham", 1500)
-      val second = Tally(t"let", 2500)
+      val first = Tally("Ham", 1500)
+      val second = Tally("let", 2500)
       val total: Tally = first + second
 frame
   label Encoded as JSON, and as JDK objects
@@ -32,8 +32,8 @@ frame
 
       case class Tally(play: Text, lines: Int)
 
-      val first = Tally(t"Ham", 1500)
-      val second = Tally(t"let", 2500)
+      val first = Tally("Ham", 1500)
+      val second = Tally("let", 2500)
       val total: Tally = first + second
       val json: Json = total.in[Json]
       val pojo: Pojo = total.pojo

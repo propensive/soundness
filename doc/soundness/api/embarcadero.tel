@@ -40,8 +40,8 @@ detail
           mtime = 0.bits.u32,
           data  = Archive.Body(content.in[Data]) )
 
-    val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry(t"hello.txt", t"hello world\n"))))
-    val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List(t"/bin/sh")))
+    val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
+    val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
 
     image.manifest.layers.map(_.digest)   // List(layer.digest)
     val archive: Data = image.archive.source[Data].memoize
@@ -73,7 +73,7 @@ detail
     import threads.virtualThreads
 
     def report[endpoint](endpoint: Http2.Endpoint[endpoint]): Unit = supervise:
-      val client = Containerd(endpoint, t"default")
+      val client = Containerd(endpoint, "default")
       client.version().version
       client.containers().map(_.id)
     ```
@@ -154,7 +154,7 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
         import soundness.*
         import codepages.utf8Codepage
 
-        val archive: Data = t"not an archive".in[Data]
+        val archive: Data = "not an archive".in[Data]
         safely(archive.open[Oci.Image]() { handle ?=> handle.index })   // Unset
         ```
 
@@ -215,7 +215,7 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
                     mtime = 0.bits.u32,
                     data  = Archive.Body(content.in[Data]) )
 
-              val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry(t"hello.txt", t"hello world\n"))))
+              val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
               layer.diffId   // sha256:… of the uncompressed tar
               layer.digest   // sha256:… of the gzipped blob, as stored
         frame
@@ -234,8 +234,8 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
                     mtime = 0.bits.u32,
                     data  = Archive.Body(content.in[Data]) )
 
-              val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry(t"hello.txt", t"hello world\n"))))
-              val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List(t"/bin/sh")))
+              val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
+              val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
               image.imageConfig.let(_.rootfs.diff_ids)   // List(layer.diffId)
               image.configDescriptor.digest              // sha256:… of the config JSON
         frame
@@ -254,8 +254,8 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
                     mtime = 0.bits.u32,
                     data  = Archive.Body(content.in[Data]) )
 
-              val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry(t"hello.txt", t"hello world\n"))))
-              val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List(t"/bin/sh")))
+              val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
+              val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
               image.manifest.config.digest            // the config descriptor's digest
               image.manifest.layers.map(_.digest)     // List(layer.digest)
               image.manifestDescriptor.digest         // sha256:… of the manifest JSON
@@ -275,8 +275,8 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
                     mtime = 0.bits.u32,
                     data  = Archive.Body(content.in[Data]) )
 
-              val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry(t"hello.txt", t"hello world\n"))))
-              val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List(t"/bin/sh")))
+              val layer: Oci.Layer = Oci.Layer(Tarfile(List(entry("hello.txt", "hello world\n"))))
+              val image: Oci.Image = Oci.Image(List(layer), config = Oci.ContainerConfig(Cmd = List("/bin/sh")))
               image.index.manifests.map(_.digest)     // List(image.manifestDescriptor.digest)
               val archive: Data = image.archive.source[Data].memoize   // oci-layout, index.json, blobs/sha256/…
         ##
@@ -309,11 +309,11 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
         val image: Oci.Image =
           Oci.Image
             ( List(layer),
-              config       = Oci.ContainerConfig(Cmd = List(t"/bin/sh"), WorkingDir = t"/app"),
-              architecture = t"arm64",
-              annotations  = Map(t"org.opencontainers.image.title" -> t"hello") )
+              config       = Oci.ContainerConfig(Cmd = List("/bin/sh"), WorkingDir = "/app"),
+              architecture = "arm64",
+              annotations  = Map("org.opencontainers.image.title" -> "hello") )
 
-        image.imageConfig.let(_.architecture)   // t"arm64"
+        image.imageConfig.let(_.architecture)   // "arm64"
         ```
     entry .wasm   assembles a Wasm OCI Artifact: one uncompressed `application/wasm` layer under a Wasm config
         `Image.wasm(component, exports, imports, target, architecture, os, annotations)` is the
@@ -336,11 +336,11 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
         val artifact: Oci.Image =
           Oci.Image.wasm
             ( component,
-              exports = List(t"wasi:http/incoming-handler@0.2.0"),
-              imports = List(t"wasi:io/streams@0.2.0"),
-              target  = t"wasi:http/proxy@0.2.0" )
+              exports = List("wasi:http/incoming-handler@0.2.0"),
+              imports = List("wasi:io/streams@0.2.0"),
+              target  = "wasi:http/proxy@0.2.0" )
 
-        artifact.wasmConfig.let(_.os)                   // t"wasip2"
+        artifact.wasmConfig.let(_.os)                   // "wasip2"
         artifact.manifest.layers.map(_.mediaType)       // List(media"application/wasm")
         ```
 
@@ -597,11 +597,11 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
 
         val config: Oci.ContainerConfig =
           Oci.ContainerConfig
-            ( Env        = List(t"PATH=/usr/bin:/bin"),
-              Entrypoint = List(t"/usr/bin/server"),
-              Cmd        = List(t"--port", t"8080"),
-              WorkingDir = t"/app",
-              Labels     = Map(t"org.opencontainers.image.title" -> t"server") )
+            ( Env        = List("PATH=/usr/bin:/bin"),
+              Entrypoint = List("/usr/bin/server"),
+              Cmd        = List("--port", "8080"),
+              WorkingDir = "/app",
+              Labels     = Map("org.opencontainers.image.title" -> "server") )
         ```
     refer embarcadero.Oci.Image
     entry #User   the user (and optionally group) to run as, or `Unset`
@@ -712,20 +712,20 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
       import threads.virtualThreads
 
       supervise:
-        val socket = Uds(t"/run/containerd/containerd.sock")
-        val client = Containerd(Http2.Endpoint(socket, t"localhost"), t"default")
+        val socket = Uds("/run/containerd/containerd.sock")
+        val client = Containerd(Http2.Endpoint(socket, "localhost"), "default")
 
         client.version().version
         client.containers().map(container => (container.id, container.image))
         client.images().map(_.name)
 
-        val rootfs = List(Containerd.Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/a")))
-        client.createContainer(Containerd.Container(t"web", image = t"docker.io/library/alpine:latest"))
-        client.createTask(t"web", rootfs)
-        val pid = client.startTask(t"web")
-        client.waitTask(t"web").exitStatus
-        client.deleteTask(t"web")
-        client.deleteContainer(t"web")
+        val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/a")))
+        client.createContainer(Containerd.Container("web", image = "docker.io/library/alpine:latest"))
+        client.createTask("web", rootfs)
+        val pid = client.startTask("web")
+        client.waitTask("web").exitStatus
+        client.deleteTask("web")
+        client.deleteContainer("web")
       ```
 
       A container is a definition; a *task* is a running instance of one, created from the
@@ -855,8 +855,8 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
         import soundness.*
         import codepages.utf8Codepage
 
-        val spec = Containerd.AnyMessage(t"types.containerd.io/opencontainers/runtime-spec/1/Spec",
-            Containerd.AnyMessage.Payload(t"{}".in[Data]))
+        val spec = Containerd.AnyMessage("types.containerd.io/opencontainers/runtime-spec/1/Spec",
+            Containerd.AnyMessage.Payload("{}".in[Data]))
 
         spec.value.data.length   // 2
         ```
@@ -904,8 +904,8 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
     detail
         The metadata record of the containers service, with its protobuf field numbers
         preserved so that it round-trips with the daemon; fields the client does not model
-        (the `extensions` map) are skipped on decode. Only `#id` is required: `Container(t"web",
-        image = t"docker.io/library/alpine:latest")` is a complete definition to register with
+        (the `extensions` map) are skipped on decode. Only `#id` is required: `Container("web",
+        image = "docker.io/library/alpine:latest")` is a complete definition to register with
         `Containerd#createContainer` or open as a `Workload`. A container is a definition,
         not a process; the task made for it is what runs.
     refer embarcadero.Containerd
@@ -957,7 +957,7 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
         import soundness.*
 
         val rootfs: List[Containerd.Mount] =
-          List(Containerd.Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/a", t"upperdir=/b", t"workdir=/c")))
+          List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/a", "upperdir=/b", "workdir=/c")))
         ```
     entry #mountType   the filesystem type, such as `overlay` or `bind`
     entry #source   what is mounted
@@ -1156,11 +1156,11 @@ entry .Workload   a task's process state, and the openable which scopes a contai
       import threads.virtualThreads
 
       supervise:
-        val socket = Uds(t"/run/containerd/containerd.sock")
-        given containerd: (Containerd^) = Containerd(Http2.Endpoint(socket, t"localhost"), t"default")
+        val socket = Uds("/run/containerd/containerd.sock")
+        given containerd: (Containerd^) = Containerd(Http2.Endpoint(socket, "localhost"), "default")
 
-        val spec = Containerd.Container(t"web", image = t"docker.io/library/alpine:latest")
-        val rootfs = Containerd.Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/a"))
+        val spec = Containerd.Container("web", image = "docker.io/library/alpine:latest")
+        val rootfs = Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/a"))
 
         val exit: Int = spec.open[Workload](Read & Launch & Signalling, rootfs): workload ?=>
           workload.pid

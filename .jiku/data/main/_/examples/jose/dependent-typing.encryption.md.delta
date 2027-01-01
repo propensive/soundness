@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 8 1 0 08a12de792e416a50232aae5462a4418
++       val message: Jwe = Jwe[AesGcm[256]]("Speak the speech, I pray you", recipient.public)
+
+@ 8 1 0 1df8547de1dced040a6dd149784add68
++       val message: Jwe = Jwe[AesGcm[256]]("Speak the speech, I pray you", recipient.public)
+
+@ 0 2 0 1eaa99cb663a3a4f1ec320d9e9b8bb8c
++ Out.println(message.header.encryption.or("none"))
++ Out.println(message.header.algorithm.or("none"))

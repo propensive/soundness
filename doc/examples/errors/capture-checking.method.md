@@ -17,11 +17,11 @@ frame
       val later = safely(lines)
 frame
   label The method, called inside the block
-  highlight lines(t"1,495")
+  highlight lines("1,495")
   code
       def lines(part: Text): Int raises Number.Error = part.as[Int]
 
-      val hamlet = safely(lines(t"1,495"))
+      val hamlet = safely(lines("1,495"))
 ##
 ```
 

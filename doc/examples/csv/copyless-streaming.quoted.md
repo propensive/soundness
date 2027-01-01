@@ -14,7 +14,7 @@ frame
 
       case class Part(name: Text, lines: Int)
 
-      val blocks = Chain(t"\"Bottom,", t" Nick\",261\nPuck,206")
+      val blocks = Chain("\"Bottom,", " Nick\",261\nPuck,206")
 frame
   label The rows, parsed as they are pulled
   highlight .rows  each row is read when the consumer asks for it
@@ -23,7 +23,7 @@ frame
 
       case class Part(name: Text, lines: Int)
 
-      val blocks = Chain(t"\"Bottom,", t" Nick\",261\nPuck,206")
+      val blocks = Chain("\"Bottom,", " Nick\",261\nPuck,206")
       val names = Stream(blocks).rows.map(_.as[Part].name).to[List]
 ##
 ```

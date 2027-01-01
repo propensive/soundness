@@ -12,24 +12,24 @@ frame
   code
       import strategies.throwUnsafely, dysasymptotics.linearEdit
 
-      val plot = Dag(t"revenge" -> t"ghost", t"ghost" -> t"murder")
-      val sequel: Dag[Text] = plot + (t"murder" -> t"ambition")
+      val plot = Dag("revenge" -> "ghost", "ghost" -> "murder")
+      val sequel: Dag[Text] = plot + ("murder" -> "ambition")
 frame
   label The type it really has
   highlight Digraph[Text]  a cycle is possible
   code
       import strategies.throwUnsafely, dysasymptotics.linearEdit
 
-      val plot = Dag(t"revenge" -> t"ghost", t"ghost" -> t"murder")
-      val sequel: Digraph[Text] = plot + (t"murder" -> t"ambition")
+      val plot = Dag("revenge" -> "ghost", "ghost" -> "murder")
+      val sequel: Digraph[Text] = plot + ("murder" -> "ambition")
 frame
   label Checked, and a `Dag` again
   highlight acyclic  the checked conversion
   code
       import strategies.throwUnsafely, dysasymptotics.linearEdit
 
-      val plot = Dag(t"revenge" -> t"ghost", t"ghost" -> t"murder")
-      val sequel: Dag[Text] = (plot + (t"murder" -> t"ambition")).acyclic
+      val plot = Dag("revenge" -> "ghost", "ghost" -> "murder")
+      val sequel: Dag[Text] = (plot + ("murder" -> "ambition")).acyclic
 ##
 ```
 

@@ -11,13 +11,13 @@ frame
   errors show
   code
       def begin()(using Acp.Connection): Text =
-        Acp.connection.newSession(t"/globe").sessionId
+        Acp.connection.newSession("/globe").sessionId
 frame
   label It is declared
   highlight raises..Error  passed on to the caller
   code
       def begin()(using Acp.Connection): Text raises Acp.Error =
-        Acp.connection.newSession(t"/globe").sessionId
+        Acp.connection.newSession("/globe").sessionId
 frame
   label And an agent which wants authentication is given it
   highlight Acp.Error.Reason.AuthRequired  the one reason handled here
@@ -27,10 +27,10 @@ frame
         recover:
           case error: Acp.Error => error.reason match
             case Acp.Error.Reason.AuthRequired =>
-              Acp.connection.authenticate(t"api-key")
-              Acp.connection.newSession(t"/globe").sessionId
+              Acp.connection.authenticate("api-key")
+              Acp.connection.newSession("/globe").sessionId
             case other => abort(error)
-        . protect(Acp.connection.newSession(t"/globe").sessionId)
+        . protect(Acp.connection.newSession("/globe").sessionId)
 ##
 ```
 

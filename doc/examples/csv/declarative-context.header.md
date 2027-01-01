@@ -13,7 +13,7 @@ frame
       import strategies.throwUnsafely
       import dsvFormats.csvWithHeaderFormat, dynamicAccess.dynamicDsv
 
-      val sheet = t"Stage Name,First Line\nBottom,Are we all met?".read[Sheet]
+      val sheet = "Stage Name,First Line\nBottom,Are we all met?".read[Sheet]
       val line = sheet.rows(Prim).let(_.firstLine[Text])
 frame
   label A rule which reads capitalized words
@@ -23,7 +23,7 @@ frame
       import dsvFormats.csvWithHeaderFormat, dynamicAccess.dynamicDsv
       import dsvRedesignations.capitalizedWordsRedesignation
 
-      val sheet = t"Stage Name,First Line\nBottom,Are we all met?".read[Sheet]
+      val sheet = "Stage Name,First Line\nBottom,Are we all met?".read[Sheet]
       val line = sheet.rows(Prim).let(_.firstLine[Text])
 ##
 ```

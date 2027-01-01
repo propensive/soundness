@@ -9,7 +9,7 @@ detail
     or an object extending `Application` — hands the body a `Cli`: the arguments as a list of
     `Argument`s, the environment, the working directory, the standard streams and the login.
     The body recovers the structure of those arguments with typed declarations: a
-    `Subcommand` is an extractor matched against an argument, a `Flag[Int](t"jobs")` reads an
+    `Subcommand` is an extractor matched against an argument, a `Flag[Int]("jobs")` reads an
     operand decoded to its type, a `Switch` reads only presence, and a `Setting` reads a value
     from the command line, an environment variable or a `Configurator` cascade, in that order.
 
@@ -31,12 +31,12 @@ detail
     import interpreters.posixInterpreter
     import systems.javaBaseSystem
 
-    val Build = Subcommand(t"build", e"compile the project")
+    val Build = Subcommand("build", e"compile the project")
 
     def mytool(args: List[Text]): Unit = application(args):
       arguments match
         case Build() :: _ =>
-          val jobs: Optional[Int] = Flag[Int](t"jobs", aliases = List('j'))()
+          val jobs: Optional[Int] = Flag[Int]("jobs", aliases = List('j'))()
           Out.println(t"building with ${jobs.or(1)} jobs")
           Exit.Ok
 
@@ -113,13 +113,13 @@ entry .application   wraps a program's entry point, giving its body a `Cli` and 
       alternative Function
         code
             def mytool(args: List[Text]): Unit = application(args):
-              Out.println(t"Hello, world!")
+              Out.println("Hello, world!")
               Exit.Ok
       alternative `Application`
         code
             object MyTool extends Application:
               def invoke(using Cli): Exit =
-                Out.println(t"Hello, world!")
+                Out.println("Hello, world!")
                 Exit.Ok
       ##
       ```
@@ -148,7 +148,7 @@ entry .Application   an abstract class whose `main` converts the JVM's arguments
 
       object MyTool extends Application:
         def invoke(using Cli): Exit =
-          Out.println(t"Hello, world!")
+          Out.println("Hello, world!")
           Exit.Ok
       ```
   refer exoskeleton.application
@@ -164,7 +164,7 @@ entry .Cli   the context of one command-line invocation: its arguments, environm
       scope that introduces it — carrying everything the body of an application may ask
       about the invocation it is handling. It is a `Console`, so `Out`, `Err` and `In` work
       through it; it provides a `WorkingDirectory`, an `Environment` and a `Stdio`, so
-      `Environment[Text](t"HOME")`, path resolution and printing need no further givens; and
+      `Environment[Text]("HOME")`, path resolution and printing need no further givens; and
       it records what the code asks for — flags registered, requirements demanded, statuses
       admissible, suggestions offered — which is how an `Invocation` reports missing flags
       together and how a `Completion` turns the same code into suggestions.
@@ -184,7 +184,7 @@ entry .Cli   the context of one command-line invocation: its arguments, environm
         cli.arguments.size
 
       def home(using cli: Cli): Optional[Text] =
-        cli.environment.variable(t"HOME")
+        cli.environment.variable("HOME")
       ```
 
       The companion holds `Cli.arguments`, which turns text into positioned `Argument`s, and
@@ -205,8 +205,8 @@ entry .Cli   the context of one command-line invocation: its arguments, environm
       ```scala
       import soundness.*
 
-      Cli.arguments(List(t"build", t"--jobs", t"4")).map(_())
-      Cli.arguments(List(t"build", t"--j"), focus = 1).map(_.cursor)
+      Cli.arguments(List("build", "--jobs", "4")).map(_())
+      Cli.arguments(List("build", "--j"), focus = 1).map(_.cursor)
       ```
   entry .prepare   resets the `{admin} await` mailbox: clears the logged messages and arms a fresh trigger
       Called by the completions executive before it waits; the mailbox is global to the
@@ -310,15 +310,15 @@ entry .Invocation   the `Cli` of a real run: a case class over the arguments, en
 
       val invocation: Invocation =
         Invocation
-          ( Cli.arguments(List(t"--port", t"3")),
+          ( Cli.arguments(List("--port", "3")),
             summon[Environment],
             summon[WorkingDirectory],
             stdios.muteStdio,
             true,
-            Login(t"tester", Unset) )
+            Login("tester", Unset) )
 
       given cli: Cli = invocation
-      effectful(Flag[Int](t"port").value)
+      effectful(Flag[Int]("port").value)
       ```
 
       It needs an `Interpreter` in scope when constructed, which it keeps.
@@ -436,9 +436,9 @@ entry .executives   the executives: how an entry point's body is run, each a giv
       import systems.javaBaseSystem
 
       def mytool(args: List[Text]): Unit = application(args):
-        val verbose = Switch(t"verbose", aliases = List('v'))()
+        val verbose = Switch("verbose", aliases = List('v'))()
         execute:
-          if verbose.present then Out.println(t"verbose")
+          if verbose.present then Out.println("verbose")
           Exit.Ok
       ```
   entry .directExecutive   runs the body once, for real, expecting an `Exit`
@@ -525,14 +525,14 @@ entry .Argument   one word of the command line, with its position, its cursor an
       Applying an argument, `argument()`, gives the piece its format selects; `#value` is
       the whole word.
 
-      `Argument.unapply` extracts the applied text, so `case Argument(t"--") => …` matches
+      `Argument.unapply` extracts the applied text, so `case Argument("--") => …` matches
       on it; `Subcommand` and `Pathname` are the extractors applications usually match
       arguments with.
 
       ```scala
       import soundness.*
 
-      val args: List[Argument] = Cli.arguments(List(t"build", t"--jobs=4"))
+      val args: List[Argument] = Cli.arguments(List("build", "--jobs=4"))
       args.map(_())
       args.map(_.position)
       ```
@@ -576,7 +576,7 @@ entry .Argument   one word of the command line, with its position, its cursor an
       import interpreters.posixInterpreter
 
       def offer(argument: Argument)(using Cli): Unit =
-        argument.suggest(Suggestion(t"debug") :: Suggestion(t"release") :: prior)
+        argument.suggest(Suggestion("debug") :: Suggestion("release") :: prior)
       ```
   entry #select   offers a list of options as this argument's candidates, and reads the one it names
       `argument.select(options)` needs the option type to be `Suggestible`; it offers every
@@ -599,9 +599,9 @@ entry .operands   the arguments among a list which are neither a flag nor the va
       import interpreters.posixInterpreter
       import systems.javaBaseSystem
 
-      val Run = Subcommand(t"run")
-      val FailFast = Switch(t"fail-fast")
-      val Limit = Flag[Optional[Int]](t"limit")
+      val Run = Subcommand("run")
+      val FailFast = Switch("fail-fast")
+      val Limit = Flag[Optional[Int]]("limit")
 
       def runner(args: List[Text]): Unit = application(args):
         arguments match
@@ -637,10 +637,10 @@ entry .Commandline   the interpreted structure of the arguments: positionals, fl
       import soundness.*
 
       val commandline: Commandline =
-        interpreters.posixInterpreter.interpret(Cli.arguments(List(t"--tag", t"a", t"--tag", t"b")))
+        interpreters.posixInterpreter.interpret(Cli.arguments(List("--tag", "a", "--tag", "b")))
 
-      commandline.locate(Flag(t"tag", repeatable = true)).let(_.map(_()))
-      commandline.at(Flag(t"tag"))
+      commandline.locate(Flag("tag", repeatable = true)).let(_.map(_()))
+      commandline.at(Flag("tag"))
       ```
   refer exoskeleton.Interpreter
   refer exoskeleton.interpreters
@@ -675,8 +675,8 @@ entry .CommandGroup   a heading under which related subcommands are listed toget
       ```scala
       import soundness.*
 
-      val admin = CommandGroup(t"Admin commands", t"Commands for user administration.")
-      val UserAdd = Subcommand(t"useradd", e"add a user account", group = admin)
+      val admin = CommandGroup("Admin commands", "Commands for user administration.")
+      val UserAdd = Subcommand("useradd", e"add a user account", group = admin)
       ```
   entry #name   the heading
   entry #description   an optional paragraph shown under the heading
@@ -696,7 +696,7 @@ entry .Discoverable   how a flag's operand type suggests its own values for comp
       case class Mode(name: Text)
 
       given modeDiscoverable: Mode is Discoverable =
-        (_, _) => List(Suggestion(t"debug"), Suggestion(t"release"))
+        (_, _) => List(Suggestion("debug"), Suggestion("release"))
       ```
 
       `pathnameDiscoverable`, in `exoskeleton.completions`, is the instance for `Path on
@@ -748,7 +748,7 @@ entry .effectful   an escape hatch: runs a block with a conjured `Effectful`, ou
 
 entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
   detail
-      `Flag[Int](t"jobs", aliases = List('j'))` declares a flag; applying it reads the flag
+      `Flag[Int]("jobs", aliases = List('j'))` declares a flag; applying it reads the flag
       from the `Cli` in scope. The declaration carries everything help and completions need:
       the `#name` (a `Text` for `--long`, a `Char` for `-s`), `#aliases` in either form,
       whether it is `#repeatable` or `#variadic`, a `#description`, and whether it is
@@ -774,7 +774,7 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
             def tool(args: List[Text]): Unit =
               import executives.completionsExecutive
               application(args):
-                val verbose = Switch(t"verbose", aliases = List('v'))()
+                val verbose = Switch("verbose", aliases = List('v'))()
                 execute:
                   Out.println(t"verbose: ${verbose.present}")
                   Exit.Ok
@@ -784,8 +784,8 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
             def tool(args: List[Text]): Unit =
               import executives.completionsExecutive
               application(args):
-                val verbose = Switch(t"verbose", aliases = List('v'))()
-                val level = if verbose.present then Flag[Int](t"level")() else Unset
+                val verbose = Switch("verbose", aliases = List('v'))()
+                val level = if verbose.present then Flag[Int]("level")() else Unset
                 execute:
                   Out.println(t"level: ${level.let(_()).or(1)}")
                   Exit.Ok
@@ -795,9 +795,9 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
             def tool(args: List[Text]): Unit =
               import executives.completionsExecutive
               application(args):
-                val verbose = Switch(t"verbose", aliases = List('v'))()
-                val level = if verbose.present then Flag[Int](t"level")() else Unset
-                val home = Flag[Text](t"home", description = t"the home directory").require()
+                val verbose = Switch("verbose", aliases = List('v'))()
+                val level = if verbose.present then Flag[Int]("level")() else Unset
+                val home = Flag[Text]("home", description = "the home directory").require()
                 execute:
                   Out.println(t"building ${home()} at level ${level.let(_()).or(1)}")
                   Exit.Ok
@@ -824,7 +824,7 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
   refer exoskeleton.Prospective
   refer exoskeleton.Requisite
   refer exoskeleton.execute
-  entry .apply   declares a flag: `Flag[Int](t"jobs", repeatable, aliases, description, secret, variadic)`
+  entry .apply   declares a flag: `Flag[Int]("jobs", repeatable, aliases, description, secret, variadic)`
       The type parameter is the operand type, `Text` by default (the `Defaulting` evidence
       is erased). `name` is a `Text` for a long flag or a `Char` for a short one; `aliases`
       may mix both; `repeatable = true` lets the flag appear more than once, and its
@@ -835,12 +835,12 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
       ```scala
       import soundness.*
 
-      val jobs: Flag of Int = Flag[Int](t"jobs", aliases = List('j'), description = t"parallel jobs")
-      val tags: Flag of List[Text] = Flag[List[Text]](t"tag", repeatable = true)
-      val port: Flag of Optional[Int] = Flag[Optional[Int]](t"port")
+      val jobs: Flag of Int = Flag[Int]("jobs", aliases = List('j'), description = "parallel jobs")
+      val tags: Flag of List[Text] = Flag[List[Text]]("tag", repeatable = true)
+      val port: Flag of Optional[Int] = Flag[Optional[Int]]("port")
       ```
 
-      The `List[Text]` topic reads `--tag a --tag b` as `List(t"a", t"b")`; the
+      The `List[Text]` topic reads `--tag a --tag b` as `List("a", "b")`; the
       `Optional[Int]` topic reads a malformed operand as `Unset` rather than raising, which
       is what a read in the pure prelude must do (`Interpretable.optionalInt`); a plain
       `Flag[Int]` reads through `validate()`.
@@ -918,7 +918,7 @@ entry .Switch   a flag which takes no operand: declared like a `Flag`, read as i
       ```scala
       import soundness.*
 
-      val verbose: Flag of Unit = Switch(t"verbose", aliases = List('v'), description = t"print detail")
+      val verbose: Flag of Unit = Switch("verbose", aliases = List('v'), description = "print detail")
       ```
   entry .apply   declares a switch, as `Flag.apply` does but with the `Unit` topic fixed
 
@@ -938,12 +938,12 @@ entry .Setting   a configurable option read from the command line, an environmen
       import interpreters.posixInterpreter
       import systems.javaBaseSystem
 
-      given prefix: Configurator.Prefix = Configurator.Prefix(t"myapp")
+      given prefix: Configurator.Prefix = Configurator.Prefix("myapp")
 
-      val LogLevel = Setting[Text](t"logLevel", description = t"logging verbosity")
-      val Home = Setting[Text](t"home", variable = t"MYAPP_HOME")
+      val LogLevel = Setting[Text]("logLevel", description = "logging verbosity")
+      val Home = Setting[Text]("home", variable = "MYAPP_HOME")
 
-      def level(using Cli): Text = LogLevel().or(t"info")
+      def level(using Cli): Text = LogLevel().or("info")
       ```
 
       A setting is single-valued, so its operand is read as `Text` and decoded by the same
@@ -952,7 +952,7 @@ entry .Setting   a configurable option read from the command line, an environmen
       the prelude to be discoverable. A user-defined `Configurator` given replaces the
       standard cascade; the command-line flag always comes first.
   refer exoskeleton.Flag
-  entry .apply   declares a setting: `Setting[Int](t"port", description, aliases, variable, secret)`
+  entry .apply   declares a setting: `Setting[Int]("port", description, aliases, variable, secret)`
       The type parameter is the value type, `Text` by default. `aliases` are the flag's
       extra names; `variable` names an environment variable consulted verbatim between the
       flag and the configurator cascade; `secret` hides the flag from help and completions.
@@ -982,14 +982,14 @@ entry .Subcommand   a named mode of the program: an extractor matched against an
       import interpreters.posixInterpreter
       import systems.javaBaseSystem
 
-      val Build = Subcommand(t"build", e"compile the project")
-      val Test = Subcommand(t"test", e"run the tests")
+      val Build = Subcommand("build", e"compile the project")
+      val Test = Subcommand("test", e"run the tests")
 
       def tool(args: List[Text]): Unit = application(args):
         arguments match
-          case Build() :: _ => Out.println(t"building");  Exit.Ok
-          case Test() :: _  => Out.println(t"testing");   Exit.Ok
-          case _            => Out.println(t"unknown command"); Exit.Fail(1)
+          case Build() :: _ => Out.println("building");  Exit.Ok
+          case Test() :: _  => Out.println("testing");   Exit.Ok
+          case _            => Out.println("unknown command"); Exit.Fail(1)
       ```
 
       Subcommands nest by matching again on the remaining arguments, and the help tree
@@ -1014,8 +1014,8 @@ entry .Status   a meaningful exit status: a code with a description, declared as
       ```scala
       import soundness.*
 
-      object CannotConnect extends Status(1, t"the server could not be reached")
-      object BadConfig extends Status(2, t"the configuration file was invalid")
+      object CannotConnect extends Status(1, "the server could not be reached")
+      object BadConfig extends Status(2, "the configuration file was invalid")
       ```
 
       Returning one from an `execute` block both sets the process's exit code and makes the
@@ -1060,7 +1060,7 @@ entry .Prospective   the handle for a flag read in the prelude: its presence may
       import systems.javaBaseSystem
 
       def tool(args: List[Text]): Unit = application(args):
-        val jobs: Prospective[Int] = Flag[Int](t"jobs")()
+        val jobs: Prospective[Int] = Flag[Int]("jobs")()
         execute:
           Out.println(t"jobs: ${jobs().or(1)}")
           Exit.Ok
@@ -1089,8 +1089,8 @@ entry .Requisite   the handle for a required flag read in the prelude: unconditi
       import systems.javaBaseSystem
 
       def tool(args: List[Text]): Unit = application(args):
-        val home: Requisite[Text] = Flag[Text](t"home").require()
-        val jobs: Requisite[Int] = Flag[Int](t"jobs").validate()
+        val home: Requisite[Text] = Flag[Text]("home").require()
+        val jobs: Requisite[Int] = Flag[Int]("jobs").validate()
         execute:
           Out.println(t"building ${home()} with ${jobs()} jobs")
           Exit.Ok
@@ -1148,8 +1148,8 @@ entry .Interpretable   how a flag's operand arguments are read as a type
       `given Optional[Port] is Interpretable = Interpretable.optional[Port]` declares one for
       another type.
   entry .list   the instance for `List[element]`: every operand interpreted as an element
-      `Flag[List[Text]](t"tag", repeatable = true)()` reads `--tag a --tag b` as `List(t"a",
-      t"b")`; one malformed operand makes the whole `Unset`. As pure as its element's
+      `Flag[List[Text]]("tag", repeatable = true)()` reads `--tag a --tag b` as `List("a",
+      "b")`; one malformed operand makes the whole `Unset`. As pure as its element's
       instance, and with the element's placeholder.
   entry #operand   whether the type takes an operand; `true` by default
   entry #placeholder   the name to show for the operand in help, or `Unset` for the generic `value`
@@ -1207,7 +1207,7 @@ entry .interpreters   the standard interpreters, each a given to import by name
       ```scala
       import soundness.*
 
-      val args: List[Argument] = Cli.arguments(List(t"-abc", t"x"))
+      val args: List[Argument] = Cli.arguments(List("-abc", "x"))
 
       interpreters.posixClusteringInterpreter.interpret(args).at(Flag('c')).map(_())
       interpreters.posixInterpreter.interpret(args).at(Flag('a')).map(_())
@@ -1232,7 +1232,7 @@ entry .interpreters   the standard interpreters, each a given to import by name
 entry .Login   the user who ran the command: the username and, if known, the platform's user id
   detail
       `application` fills it from `ProcessHandle.current().info().user()`, with no id; a
-      daemon's launcher may supply the id. Tests construct one directly, `Login(t"tester",
+      daemon's launcher may supply the id. Tests construct one directly, `Login("tester",
       Unset)`.
   entry #username   the user's name
   entry #id   the `UserId`, or `Unset` when the launcher did not report one
@@ -1245,8 +1245,8 @@ entry .UserId   the platform's identifier for a user: a numeric uid on Unix, a S
       ```scala
       import soundness.*
 
-      UserId(t"501").unix
-      UserId(t"S-1-5-21-1").sid
+      UserId("501").unix
+      UserId("S-1-5-21-1").sid
       ```
   entry .apply   wraps a user id's text
   entry .showable   shows the id as its text
@@ -1288,8 +1288,8 @@ entry .Suggestion   one completion candidate: the text to insert, with a descrip
       ```scala
       import soundness.*
 
-      Suggestion(t"release", t"an optimized build")
-      Suggestion(t"src/", incomplete = true)
+      Suggestion("release", "an optimized build")
+      Suggestion("src/", incomplete = true)
       ```
   refer exoskeleton.Discoverable
   refer exoskeleton.Completion
@@ -1336,13 +1336,13 @@ entry .Help   the interface of a command as a tree: its flags, subcommands, stat
 
       val help: Help =
         Help
-          ( t"mytool",
-            t"a build tool",
-            List(Help.Param(t"--verbose", List(t"-v"), t"print detail", false, global = true)),
-            List(Help(t"build", t"compile the project", Nil, Nil)) )
+          ( "mytool",
+            "a build tool",
+            List(Help.Param("--verbose", List("-v"), "print detail", false, global = true)),
+            List(Help("build", "compile the project", Nil, Nil)) )
 
       help.teletype(80)
-      help.local(List(t"build")).let(_.teletype(80))
+      help.local(List("build")).let(_.teletype(80))
       ```
 
       The rendering has a usage line (global options before `<command>`, local after, a
@@ -1383,7 +1383,7 @@ entry .Help   the interface of a command as a tree: its flags, subcommands, stat
   entry #statuses   the exit statuses the command's `execute` block can return; empty for a hand-built node
   entry #variables   the environment variables the command's prelude reads; empty for a hand-built node
   entry #local   the view of the tree from inside a subcommand path, or `Unset` if the path does not exist
-      `help.local(List(t"distribution", t"ubuntu"))` selects that node, names it by the full
+      `help.local(List("distribution", "ubuntu"))` selects that node, names it by the full
       path so the usage line reads `mytool distribution ubuntu`, and carries every
       ancestor's flags in as global options, with the node's own as local; the nearest root
       wins a name collision. `Cli#matches` is the path to pass for the subcommand matched
@@ -1467,7 +1467,7 @@ entry .Completions   the shell completion scripts, their installation and the ta
       ```scala
       import soundness.*
 
-      Completions.script(Shell.Zsh, t"mytool")
+      Completions.script(Shell.Zsh, "mytool")
       ```
 
       zsh's is a compdef function reading `compadd` arguments; bash's uses
@@ -1556,12 +1556,12 @@ entry .execute   the block of an application which does the work, run only on a 
       import interpreters.posixInterpreter
       import systems.javaBaseSystem
 
-      val Build = Subcommand(t"build", e"compile the project")
+      val Build = Subcommand("build", e"compile the project")
 
       def mytool(args: List[Text]): Unit = application(args):
         arguments match
           case Build() :: _ =>
-            val jobs = Flag[Int](t"jobs", aliases = List('j'))()
+            val jobs = Flag[Int]("jobs", aliases = List('j'))()
             execute:
               Out.println(t"building with ${jobs().or(1)} jobs")
               Exit.Ok
@@ -1624,20 +1624,20 @@ entry .helpTree   builds a `Help` tree for an application by re-running its prel
       import workingDirectories.javaBaseWorkingDirectory
       import stdios.muteStdio
 
-      val Build = Subcommand(t"build", e"compile the project")
+      val Build = Subcommand("build", e"compile the project")
 
       def app(using Cli): Execution =
-        Flag(t"verbose", description = t"verbose output")()
+        Flag("verbose", description = "verbose output")()
         arguments match
           case Build() :: _ =>
-            Flag[Int](t"jobs", description = t"parallel jobs")()
+            Flag[Int]("jobs", description = "parallel jobs")()
             execute(Exit.Ok)
 
           case _ =>
             execute(Exit.Fail(1))
 
       val tree: Help =
-        helpTree(t"mytool", summon[Environment], summon[WorkingDirectory], summon[Stdio], Login(t"me", Unset))(app)
+        helpTree("mytool", summon[Environment], summon[WorkingDirectory], summon[Stdio], Login("me", Unset))(app)
 
       tree.subcommands.map(_.command)
       tree.parameters.map(_.name)
@@ -1712,7 +1712,7 @@ entry .pathnameDiscoverable   completes a `Flag[Path on Local]`'s operand as a f
     import systems.javaBaseSystem
     import workingDirectories.javaBaseWorkingDirectory
 
-    def file(using Cli): Boolean = Flag[Path on Local](t"file").present
+    def file(using Cli): Boolean = Flag[Path on Local]("file").present
     ```
 
 entry .roff   renders a `Help` tree as a manpage, with a `Manpages.Manual`'s metadata
@@ -1729,8 +1729,8 @@ entry .roff   renders a `Help` tree as a manpage, with a `Manpages.Manual`'s met
       ```scala
       import soundness.*
 
-      val help: Help = Help(t"mytool", t"a build tool", Nil, List(Help(t"build", t"compile", Nil, Nil)))
-      help.roff(using Manpages.Manual(authors = List(t"William Shakespeare"))).serialize
+      val help: Help = Help("mytool", "a build tool", Nil, List(Help("build", "compile", Nil, Nil)))
+      help.roff(using Manpages.Manual(authors = List("William Shakespeare"))).serialize
       ```
 
       `Manpages.install` writes the page into the XDG man hierarchy.
@@ -1756,7 +1756,7 @@ entry .Manpages   installs a rendered manpage into the XDG man hierarchy
       import environments.javaBaseEnvironment
       import errorDiagnostics.stackTracesDiagnostics
 
-      val help: Help = Help(t"mytool", t"a build tool", Nil, Nil)
+      val help: Help = Help("mytool", "a build tool", Nil, Nil)
       effectful(Manpages.install(help.roff)).pathname
       ```
   refer exoskeleton.roff
@@ -1784,10 +1784,10 @@ entry .Manpages   installs a rendered manpage into the XDG man hierarchy
         import soundness.*
 
         val manual = Manpages.Manual
-          ( prose       = t"mytool builds the project.",
-            examples    = List(Manpages.Manual.Example(t"build with four jobs", t"mytool build --jobs 4")),
-            environment = List(Manpages.Manual.EnvironmentVariable(t"MYTOOL_HOME", t"the home directory")),
-            seeAlso     = List(Manpages.Manual.Reference(t"make")) )
+          ( prose       = "mytool builds the project.",
+            examples    = List(Manpages.Manual.Example("build with four jobs", "mytool build --jobs 4")),
+            environment = List(Manpages.Manual.EnvironmentVariable("MYTOOL_HOME", "the home directory")),
+            seeAlso     = List(Manpages.Manual.Reference("make")) )
         ```
 
         A status declared in `exitStatuses` and one discovered from an `execute` block may
@@ -1857,10 +1857,10 @@ entry .Enclave   the test rig: packages an application as a daemon-backed execut
 
       given classloader: Classloader = Classloader[Option[Int]]
 
-      val Build = Subcommand(t"build", e"compile the project")
+      val Build = Subcommand("build", e"compile the project")
 
       supervise:
-        Enclave(t"mytool").dispatch:
+        Enclave("mytool").dispatch:
           ' {
               import executives.completionsExecutive
               import interpreters.posixInterpreter
@@ -1870,11 +1870,11 @@ entry .Enclave   the test rig: packages an application as a daemon-backed execut
                   case Build() :: _ => execute(Exit.Ok)
                   case _            => execute(Exit.Fail(1))
 
-              t"finished"
+              "finished"
             }
 
         . sandbox:
-            Shell.Zsh.pane()(Pane.completions(t""))
+            Shell.Zsh.pane()(Pane.completions(""))
       ```
 
       The optional `buildId`, `releaseKey`, `recoveryKey` and `appId` are baked into the
@@ -1966,7 +1966,7 @@ entry .Pane   a terminal pane running a shell for a test: keys are typed at it a
       import threads.platformThreads
 
       def check(using Enclave.Tool, Monitor): Text =
-        Shell.Bash.pane()(Pane.completions(t"build "))
+        Shell.Bash.pane()(Pane.completions("build "))
       ```
   refer exoskeleton.pane
   refer exoskeleton.tmux
@@ -1987,7 +1987,7 @@ entry .Pane   a terminal pane running a shell for a test: keys are typed at it a
       the keys are taken to have changed nothing.
   entry .settle   waits until the screen has looked the same three times running, or five seconds have passed
   entry .completions   types the tool's name and a line, presses tab, and returns what the shell listed
-      `Pane.completions(t"distribution ")` with a bash pane and the test's tool returns the
+      `Pane.completions("distribution ")` with a bash pane and the test's tool returns the
       candidates bash printed, for instance `gentoo   red hat  ubuntu`; zsh and fish
       include descriptions as they show them. Under PowerShell the rig's `_completions`
       function is called instead, since PowerShell's menu cannot be read from the screen.
@@ -2061,7 +2061,7 @@ entry .Pane   a terminal pane running a shell for a test: keys are typed at it a
     entry #cursor   the cursor's column and row
     entry #apply   the screen as one text, rows joined by newlines
     entry #currentLine   the row the cursor is on, trimmed, with the character under the cursor decorated
-        `screenshot.currentLine(_ => t"^")` is what `Pane.progress` reads.
+        `screenshot.currentLine(_ => "^")` is what `Pane.progress` reads.
 
 entry .Tmux   a pane in a tmux session, an independent terminal emulator
   detail
@@ -2103,7 +2103,7 @@ entry .pane   runs a shell on a pseudo-terminal with the tool under test configu
       import threads.platformThreads
 
       def flags(using Enclave.Tool, Monitor): Text =
-        Shell.Fish.pane(width = 120)(Pane.completions(t"build "))
+        Shell.Fish.pane(width = 120)(Pane.completions("build "))
       ```
   refer exoskeleton.Pane
   refer exoskeleton.tmux

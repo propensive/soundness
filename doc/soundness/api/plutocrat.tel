@@ -18,7 +18,7 @@ detail
     import currencyStyles.localCurrencyStyle
 
     val total: Money in "EUR" = Eur(3.01) + Eur(0.02)
-    t"Received $total"          // t"Received €3.03"
+    t"Received $total"          // "Received €3.03"
     Eur(3.01).share(3)          // List(Eur(1.01), Eur(1.00), Eur(1.00))
     Gbp(2.30).tax(0.2).inclusive   // Gbp(2.76)
     Eur(1.00) + Gbp(1.00)       // does not compile
@@ -73,7 +73,7 @@ entry .Money   an amount of money: a whole number of a currency's minor units, w
 
     The three-letter currency code is packed into the top fifteen bits of the `Long`, and
     the amount, in minor units, into the lower forty-nine, so an amount is recoverable as
-    money even where its type has been widened (`money.currency` gives `t"EUR"`), and the
+    money even where its type has been widened (`money.currency` gives `"EUR"`), and the
     largest amount is about 2.8 × 10¹⁴ minor units. Since the representation is a `Long`,
     `toString` gives the packed number: render an amount with `show`, under a
     `Currency.Style`, or `inspect`, which gives `¤EUR301ₘ`.
@@ -91,9 +91,9 @@ entry .Isin   an International Securities Identification Number, validated and p
     import soundness.*
 
     val apple: Isin = isin"US0378331005"
-    apple.countryCode    // t"US"
-    apple.nsin           // t"0378331005"
-    apple.isin           // t"US0378331005"
+    apple.countryCode    // "US"
+    apple.nsin           // "0378331005"
+    apple.isin           // "US0378331005"
     ```
 
     `isin"…"` checks a literal at compiletime; `Isin(text)` checks one at runtime,
@@ -148,14 +148,14 @@ entry .Currency   a currency: its ISO code, name, symbol and number of minor uni
               import currencies.Eur
               import currencyStyles.localCurrencyStyle
 
-              t"Received ${Eur(3.01)}"   // t"Received €3.01"
+              t"Received ${Eur(3.01)}"   // "Received €3.01"
         alternative Generic
           code
               import soundness.*
               import currencies.Eur
               import currencyStyles.genericCurrencyStyle
 
-              t"Received ${Eur(3.01)}"   // t"Received 3.01 EUR"
+              t"Received ${Eur(3.01)}"   // "Received 3.01 EUR"
         ##
         ```
 
@@ -217,8 +217,8 @@ entry .Luhn   the Luhn check digit, used by card numbers and ISINs
       import soundness.*
 
       Luhn.check(17893729974L)   // true
-      Luhn.check(t"79927398713") // true
-      Luhn.digit(t"7992739871")  // 3
+      Luhn.check("79927398713") // true
+      Luhn.digit("7992739871")  // 3
       ```
   entry .digit   the check digit to append to a string of decimal digits
       The input must be decimal digits only; other characters give a meaningless result.
@@ -325,7 +325,7 @@ entry .internal   the opaque types `Money` and `Isin`, their companions and exte
         import currencies.Eur
         import currencyStyles.localCurrencyStyle
 
-        Eur(3.01).show   // t"€3.01"
+        Eur(3.01).show   // "€3.01"
         ```
 
         A negative amount does not render correctly: its major and its minor units are
@@ -358,7 +358,7 @@ entry .internal   the opaque types `Money` and `Isin`, their companions and exte
         import soundness.*
         import strategies.throwUnsafely
 
-        Isin(t"GB00BH4HKS39").countryCode   // t"GB"
+        Isin("GB00BH4HKS39").countryCode   // "GB"
         ```
     entry .inspectable   inspects an ISIN as the interpolator which would produce it: `isin"US0378331005"`
     entry .Error   raised when text is not a valid ISIN, saying which rule it broke
@@ -389,7 +389,7 @@ entry .internal   the opaque types `Money` and `Isin`, their companions and exte
       entry .WrongLength   the reason for text which is not twelve characters long
       entry .LuhnCheck   the reason for a last digit which is not the Luhn check digit of the rest
       entry #reason   which rule the text broke
-  entry .currency   the ISO code of an amount's currency, read from the amount itself: `t"EUR"`
+  entry .currency   the ISO code of an amount's currency, read from the amount itself: `"EUR"`
       An extension on `Money`, available even when the amount's type has been widened to a
       bare `Money`.
   entry .value   the amount as a count of minor units: 301 for €3.01
@@ -410,7 +410,7 @@ entry .internal   the opaque types `Money` and `Isin`, their companions and exte
       ```
 
       The number of shares must be at least one.
-  entry .countryCode   the two-letter country code of an ISIN: `t"US"`
+  entry .countryCode   the two-letter country code of an ISIN: `"US"`
   entry .nsin   the national number of an ISIN with its check digit: the last ten characters
-  entry .isin   an ISIN as its twelve characters: `t"US0378331005"`
+  entry .isin   an ISIN as its twelve characters: `"US0378331005"`
   entry .interpolator   the macro behind `isin"…"`

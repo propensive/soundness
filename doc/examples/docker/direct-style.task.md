@@ -13,8 +13,8 @@ frame
       import strategies.throwUnsafely
 
       def run(client: Containerd)(using Monitor): Unit =
-        val rootfs = List(Containerd.Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/globe")))
-        client.createTask(t"herald", rootfs)
+        val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/globe")))
+        client.createTask("herald", rootfs)
 frame
   label Started
   highlight startTask  gives the process id
@@ -22,9 +22,9 @@ frame
       import strategies.throwUnsafely
 
       def run(client: Containerd)(using Monitor): Unit =
-        val rootfs = List(Containerd.Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/globe")))
-        client.createTask(t"herald", rootfs)
-        val pid = client.startTask(t"herald")
+        val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/globe")))
+        client.createTask("herald", rootfs)
+        val pid = client.startTask("herald")
 frame
   label Waited for, or stopped
   highlight waitTask  returns when the task has exited
@@ -32,11 +32,11 @@ frame
       import strategies.throwUnsafely
 
       def run(client: Containerd)(using Monitor): Unit =
-        val rootfs = List(Containerd.Mount(t"overlay", t"overlay", t"/", List(t"lowerdir=/globe")))
-        client.createTask(t"herald", rootfs)
-        val pid = client.startTask(t"herald")
-        client.killTask(t"herald", signal = 15)
-        client.waitTask(t"herald")
+        val rootfs = List(Containerd.Mount("overlay", "overlay", "/", List("lowerdir=/globe")))
+        client.createTask("herald", rootfs)
+        val pid = client.startTask("herald")
+        client.killTask("herald", signal = 15)
+        client.waitTask("herald")
 ##
 ```
 

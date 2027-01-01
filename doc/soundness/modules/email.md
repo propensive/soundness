@@ -68,8 +68,8 @@ A message to one recipient:
 
 ```scala
 def confirm(): Text =
-  t"Your order has shipped.".send
-    ( subject = t"Shipping confirmation",
+  "Your order has shipped.".send
+    ( subject = "Shipping confirmation",
       to      = email"customer@example.com" )
 ```
 
@@ -94,15 +94,15 @@ show the text. Attachments are added with `attach`. An `Asset` is a named, typed
 bytes, which carries its filename and its [media type](media-types.md):
 
 ```scala
-val textVersion = t"Sales rose 4% in August."
-val htmlVersion = t"<p>Sales rose <b>4%</b> in August.</p>"
-val report = Asset(t"report.csv", media"text/csv", Chain(t"month,sales\nAugust,104".in[Data]))
+val textVersion = "Sales rose 4% in August."
+val htmlVersion = "<p>Sales rose <b>4%</b> in August.</p>"
+val report = Asset("report.csv", media"text/csv", Chain("month,sales\nAugust,104".in[Data]))
 
 val message = Email(Map(), Email.Message(Email.Content(Email.Body(textVersion, htmlVersion))))
   . attach(report)
 
 def distribute(recipients: List[EmailAddress]): Text =
-  message.send(subject = t"Monthly report", to = recipients)
+  message.send(subject = "Monthly report", to = recipients)
 ```
 
 The message's content type follows from what it holds, with each layer wrapping the one
@@ -118,7 +118,7 @@ row  inline content  `multipart/related`, around the body
 row  attachments  `multipart/mixed`, around the rest
 ```
 
-Plain text is itself sendable, so `Email(t"hello")` is the form in one line. An email reports
+Plain text is itself sendable, so `Email("hello")` is the form in one line. An email reports
 its `text`, `html`, `attachments` and `inlines` back, so a composed message can be inspected
 before it goes.
 

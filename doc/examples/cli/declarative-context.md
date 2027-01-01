@@ -14,8 +14,8 @@ alternative POSIX
       import interpreters.posixInterpreter
 
       def theatre(args: List[Text]): Unit = application(args):
-        val verbose = Switch(t"verbose", aliases = List('v'))()
-        val quiet = Switch(t"quiet", aliases = List('q'))()
+        val verbose = Switch("verbose", aliases = List('v'))()
+        val quiet = Switch("quiet", aliases = List('q'))()
         Exit.Ok
 alternative Clustered
   highlight interpreters.posixClusteringInterpreter  `-vq` is read as `-v -q`
@@ -25,8 +25,8 @@ alternative Clustered
       import interpreters.posixClusteringInterpreter
 
       def theatre(args: List[Text]): Unit = application(args):
-        val verbose = Switch(t"verbose", aliases = List('v'))()
-        val quiet = Switch(t"quiet", aliases = List('q'))()
+        val verbose = Switch("verbose", aliases = List('v'))()
+        val quiet = Switch("quiet", aliases = List('q'))()
         Exit.Ok
 ##
 ```

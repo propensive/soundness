@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 6 1 0 13d7de242f7df873165b0552aced1574
++         court.add("Duncan", "Malcolm")
+
+@ 0 1 0 1c671473d12bb89d047476d74b18790c
++         frozen.add("Malcolm", "Macbeth")
+
+@ 0 2 0 128d68e5c7c8b9c40ab5af8e549a9659
++         court.add("Duncan", "Malcolm")
++         court.add("Malcolm", "Macbeth")

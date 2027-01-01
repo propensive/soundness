@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 06d108c1a25948261b99efe9fc0136ca
++ given bitDesignation: Designation[Bits[1]] = () => "bit"
+
+@ 0 1 0 1dcb828646f7ae2712ae16370e6a3b2c
++       given Designation[Flops[1]] = () => "FLOPS"
+
+@ 0 3 0 1984c3a41ff6387e1daf8cf52709e8b0
++ Out.println(samples.total.let(_.show).or("none"))
++ Out.println(samples.mean.let(_.show).or("none"))
++ Out.println(samples.std.let(_.show).or("none"))

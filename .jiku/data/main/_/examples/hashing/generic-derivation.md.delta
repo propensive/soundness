@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 1fb23e9a8fa7efa0061e159fe99beb3b
++       val fool = Role("Feste", 318).digest[Sha2[256]]
+
+@ 0 2 0 13ed2247778a752918e3a32f113b5912
++       val before = Play("Twelfth Night", List(Role("Feste", 318))).digest[Sha2[256]]
++       val after = Play("Twelfth Night", List(Role("Feste", 319))).digest[Sha2[256]]

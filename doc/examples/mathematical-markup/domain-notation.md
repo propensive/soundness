@@ -11,7 +11,7 @@ frame
   code
       import Mathml.*
 
-      val formula = Math(Msup(Mi(t"b"), Mn(t"2")))
+      val formula = Math(Msup(Mi("b"), Mn("2")))
 frame
   label The same power, in Ergo
   highlight ↗  a superscript

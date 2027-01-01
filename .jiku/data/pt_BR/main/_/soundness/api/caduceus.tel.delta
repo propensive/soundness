@@ -1,0 +1,23 @@
+jiku 2 language
+
+!       t"Your order has shipped.".send(subject = t"Shipping", to = email"customer@example.com")
+@ 0 1 0 0bc33a52df9416bf0404d4f4d2b129b5
++       t"Your order has shipped.".send(subject = t"Shipping", to = email"customer@example.com")
+
+!     t"Sales rose 4% in August.".send
+!       ( subject = t"Monthly report",
+@ 0 2 0 1644292fe5342a2a0556b63b85e121c2
++     t"Sales rose 4% in August.".send
++       ( subject = t"Monthly report",
+
+!   entry .apply   an email made from any `Sendable` value: `Email(t"hello")`
+!       Uses the value's `Sendable`: text becomes a plain-text body, an HTML document an
+!       HTML-only body, and an `Email` is itself. The result has no headers, inlines or
+!       attachments.
+!   entry .Body   the body of an email: text, HTML, or both as alternatives
+@ 0 5 0 160813c5c731013217e235ee658faa5c
++   entry .apply   um e-mail feito a partir de qualquer valor `Sendable`: `Email(t"hello")`
++       Usa o `Sendable` do valor: texto se torna um corpo de texto simples, um documento HTML um
++       corpo só de HTML, e um `Email` é ele mesmo. O resultado não tem cabeçalhos, conteúdo
++       inline nem anexos.
++   entry .Body   o corpo de um e-mail: texto, HTML ou ambos como alternativas

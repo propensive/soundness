@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 6 1 0 08483a262171fd2f12cec56b81acb879
++       val full: Player = "name Feste\npatron Olivia\n".read[Player in Tel]
+
+@ 0 1 0 110c01bf07e2fa281dcb21bf46372a8f
++   highlight "name..\n"  no such keyword
+
+@ 6 2 0 1638881531c10b760a89f97549cde793
++       val full: Player = "name Feste\npatron Olivia\n".read[Player in Tel]
++       val omitted: Player = "name Feste\n".read[Player in Tel]
+
+@ 0 3 0 14dbb537d399b07105908b9a6aa5b259
++       val full: Player = "name Feste\npatron Olivia\n".read[Player in Tel]
++       val omitted: Player = "name Feste\n".read[Player in Tel]
++       val emptied: Player = "name Feste\npatron\n".read[Player in Tel]

@@ -9,18 +9,18 @@ compile
 frame
   label A heading of the second level
   code
-      val heading = Layout.Heading(Prim, 2, Prose.Textual(t"Dramatis Personae"))
+      val heading = Layout.Heading(Prim, 2, Prose.Textual("Dramatis Personae"))
 frame
   label A seventh level
   errors show
   code
-      val heading = Layout.Heading(Prim, 7, Prose.Textual(t"Dramatis Personae"))
+      val heading = Layout.Heading(Prim, 7, Prose.Textual("Dramatis Personae"))
 frame
   label A heading inside a link
   errors show
   code
-      val heading = Layout.Heading(Prim, 2, Prose.Textual(t"Dramatis Personae"))
-      val link = Prose.Link(t"https://example.com/cast", Unset, heading)
+      val heading = Layout.Heading(Prim, 2, Prose.Textual("Dramatis Personae"))
+      val link = Prose.Link("https://example.com/cast", Unset, heading)
 ##
 ```
 

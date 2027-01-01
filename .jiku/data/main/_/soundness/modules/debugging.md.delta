@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0bf43b3a6244d02909d2de72eead928a
++   debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
+
+@ 0 1 0 080de214a79dfd2a16c04fee038c1672
++   debug.breakpoint("com.example.Ledger", "deposit"): stop ?=>

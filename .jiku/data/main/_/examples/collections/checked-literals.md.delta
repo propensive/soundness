@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 06c63e560e1dbc49099951c6da79de93
++       val ages = Map.fixed("Lear" -> 80, "Kent" -> 48, "Lear" -> 81)
+
+@ 0 2 0 0879971d28e029ec1c04e2d729f0c999
++       val ages = Map.fixed("Lear" -> 80, "Kent" -> 48, "Edgar" -> 28)
++       val age = ages.at("Edgar")

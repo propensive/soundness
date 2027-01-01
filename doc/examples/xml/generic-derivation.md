@@ -14,7 +14,7 @@ frame
 
       case class Play(title: Text, year: Int)
 
-      val hamlet: Xml = Play(t"Hamlet", 1603).in[Xml]
+      val hamlet: Xml = Play("Hamlet", 1603).in[Xml]
 frame
   label One field as an attribute
   highlight @attribute  written in the opening tag
@@ -24,7 +24,7 @@ frame
 
       case class Play(title: Text, @attribute year: Int)
 
-      val hamlet: Xml = Play(t"Hamlet", 1603).in[Xml]
+      val hamlet: Xml = Play("Hamlet", 1603).in[Xml]
 ##
 ```
 

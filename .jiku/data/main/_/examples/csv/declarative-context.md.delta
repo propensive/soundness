@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 079fb1bcb920e6ad0e0459818c7ce354
++       val bottom = "Nick,Bottom".read[Weaver in Dsv]
+
+@ 0 1 0 139e00144e4875820c89c23364ab393a
++       val bottom = "Nick\tBottom".read[Weaver in Dsv]
+
+@ 0 1 0 173a3b91669bf8ca1be3d29a06480b94
++       val bottom = "last,first\nBottom,Nick".read[Weaver in Dsv]

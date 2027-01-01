@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0925b021becb9b7c15e891265519aa88
++       format.name        // "PNG"
+
+@ 0 1 0 1abef1424b8347b604e336b9a469e83c
++       descriptor.locate("blue")   // (8, 8): shifted eight bits, eight bits deep
+
+@ 0 1 0 10e12bf4001647820097b73b7e1f465c
++       `locate("green")` on `Rgba` is `(16, 8)`: the channel starts sixteen bits up from the

@@ -74,7 +74,7 @@ given (Text is Abstractable across Paths to Text) = identity(_)
 
 def site(): Unit = supervise:
   val authority = Acme(url"https://acme-staging-v02.api.letsencrypt.org/directory")
-  val store = Acme.Store.directory(t"/var/lib/globe/certificates")
+  val store = Acme.Store.directory("/var/lib/globe/certificates")
   val hosts = List(host"elsinore.example", host"www.elsinore.example")
   val certified = Acme.maintain(authority, store, hosts, Acme.Consent, Divulgence)
   val secure: HttpUrl = url"https://elsinore.example/"
@@ -83,7 +83,7 @@ def site(): Unit = supervise:
     acmeChallenge(certified)(Redirect(secure))
 
   SocketServer(443, local = false, tls = certified.tls).handle:
-    Http.Response(Http.Ok)(t"Good night, sweet prince.")
+    Http.Response(Http.Ok)("Good night, sweet prince.")
 ```
 
 Two tokens are passed, so that what they agree to is visible where it happens. `Acme.Consent`
@@ -139,7 +139,7 @@ typecheck
 def account(): Unit =
   val authority = Acme(url"https://acme-staging-v02.api.letsencrypt.org/directory")
   val accountKey = PrivateKey.generate[Ecdsa[256]]()
-  val account = authority.register(accountKey, Acme.Consent, List(t"mailto:burbage@globe.example"))
+  val account = authority.register(accountKey, Acme.Consent, List("mailto:burbage@globe.example"))
   val order = account.order(List(host"elsinore.example"))
 
   account.authorizations(order).each: authorization =>
@@ -204,7 +204,7 @@ def bound(authority: Acme, identifier: Text, secret: SymmetricKey[HmacCipher[Sha
 ```
 
 An authority which offers certificates of several kinds calls them profiles, and an order
-names one with `account.order(names, profile = t"shortlived")`.
+names one with `account.order(names, profile = "shortlived")`.
 
 ### Errors
 

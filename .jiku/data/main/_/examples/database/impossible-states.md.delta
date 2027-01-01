@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 9 2 0 18bb50e7f3d0f29d186b7d7e3731f359
++       val shelf = Shelf("top").store()
++       val box = Box("alpha").store()
+
+@ 9 2 0 1ac7d44c96d0c413062241f1844993c7
++       val shelf = Shelf("top").store()
++       val box = Box("alpha").store()

@@ -1,0 +1,108 @@
+jiku 2 release
+
+@ 0 2 0 10f22c7dd3e041500ada3525e2b3abc3
++     "hello world" match
++       case r"$first(hello) $second(world)" => List(first, second)   // List("hello", "world")
+
+@ 0 1 0 016f85ffa75a13c91da3b2049bcee144
++     "act123scene" match
+
+@ 0 1 0 1d71470c2cb9668600fa91557473a800
++     greeting.matches("hello world")   // true, in time linear in the input
+
+@ 2 1 0 097fafc6c642375f1d7f530aebd79bfd
++           "act5scene" match
+
+@ 2 1 0 0bfc8264aa42dc710d4709179b6a6803
++           "act5scene" match
+
+@ 2 1 0 1dbd4c6d470199501c0578b647703015
++           "act123scene" match
+
+@ 0 1 0 059bcec3dd475959122f01418f65edd2
++           "actscene" match
+
+@ 2 1 0 1c3ff8fcac4239ed170d92cf7f1c55d5
++           "act123scene" match
+
+@ 0 2 0 10f34c5cb02d79d900746af87e6e15dd
++             case _                            => (Nil, "")
++           // (List('1', '2', '3'), "scene")
+
+@ 0 1 0 0a6fbc162859b47b1fcfac374795d8dd
++       "test@example.com": @unchecked
+
+@ 0 1 0 1d23e94eadf3bf341031491145c479ce
++     List(prefix, domain, tld)   // List("test", "example", "com")
+
+@ 0 1 0 08d286c0775214da0e5e1d417d1a5521
++     "" match { case r"hello(world" => () }   // does not compile
+
+@ 0 3 0 01a14d8843be51bc0f651d9b3912b200
++     "/home/work/docs" match
++       case g"/$home/$work/docs" => (home, work)   // ("home", "work")
++       case _                    => ("", "")
+
+@ 0 3 0 1640d915c2a120fe11e3a71ba84e9983
++     "/home/work/docs" match
++       case g"/$home/**" => home   // "home"
++       case _            => ""
+
+@ 0 1 0 1cb78bc62e9e3ea9172de72c8c260414
++     "file.txt" match
+
+@ 0 3 0 15762edaa178a26c03d13ffc77ce8025
++       "hello world" match
++         case r"hello $name(.*)" => name   // "world", in time linear in the input
++         case _                  => ""
+
+@ 0 1 0 1862f90b75ae5600150162c4f07045e0
++             regex.matches("ababc")   // true
+
+@ 0 1 0 0a0324a20e6a13d8033053cfd8a6bdd1
++               regex.matches("ababc")   // true
+
+@ 0 4 0 0d10ddbbe4bb9a7001a1084fd71b05a1
++       val regex: Regex in JavaBaseRegex = Regex("[a-z]+@[a-z]+\\.com")
++       regex.matches("hamlet@example.com")          // true
++       regex.seek("mail hamlet@example.com now")    // the interval of the match
++       regex.search("a@b.com, c@d.com")             // a chain of two intervals
+
+@ 0 1 0 1e13efc3c8fbedc004326cbaaf156580
++       linear.matches("hamlet@example.com")         // true, in linear time
+
+@ 0 1 0 073574ef4456bde20c8514190794a035
++       Regex("ab{3,1}c")   // raises Regex.Error(5, BadRepetition)
+
+@ 0 2 0 0a33b83ec1cfd9db0d8da3c295792790
++       Regex.parse(List("aa", "(bb)cc"))
++       // Regex("aa(bb)cc", List(Regex.Group(3, 5, 6, Nil, Exactly(1), Greedy, true)))
+
+@ 0 1 0 079e25c818306727045494f4eb061df4
++         Regex.parse(List("aa(bb)+?cc")).groups
+
+@ 0 1 0 0e408515afba552216b90328af10e8a0
++         safely(Regex("aa(bb){2,1}c"))   // Unset: Regex.Error(9, BadRepetition)
+
+@ 0 3 0 14d9e7e53ba268dc07076a7a96be15ea
++       val linear: Regex in Re2 = Regex("(a|b)*c").re2
++       linear.matches("ababc")   // true
++       Regex("(a)\\1").re2       // raises Motif.Error: backreferences are not part of RE2 syntax
+
+@ 0 2 0 0e9ccbcf9a601bb71a1bc1b111b2e55a
++       Regex("ab?c").matches("ac")    // true
++       Regex("ab?c").matches("xacx")  // false: the whole text must match
+
+@ 0 2 0 17fbb9d300a6d2cb01ae86fa9eedd6c3
++       Regex("u").seek("puck")   // Interval.zerary(1, 2)
++       Regex("z").seek("puck")   // Unset
+
+@ 0 1 0 10a2a41368dfe5130a9651bfb9976faa
++       Regex("a").search("banana")
+
+@ 0 5 0 02d06b376cf703891544c1ef65eb6096
++       Glob.parse("hello*world").regex        // "hello[^/\\]*world"
++       Glob.parse("hello[!a-z]world").regex   // "hello[^a-z]world"
++       Glob.parse("**/*.jar").matches("dir/deeper/globe.jar")   // true
++       Glob.parse("*.jar").matches("dir/globe.jar")             // false: `*` does not cross `/`
++       "h?llo*.jar".as[Glob]                  // Glob(Exact('h'), OneChar, Exact('l'), …)

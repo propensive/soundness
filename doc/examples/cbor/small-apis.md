@@ -14,7 +14,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val bytes: Data = Player(t"Viola", 20).in[Data over Json]
+      val bytes: Data = Player("Viola", 20).in[Data over Json]
       val viola: Player = bytes.read[Player in Json]
 frame
   label The same player, as CBOR
@@ -24,7 +24,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val bytes: Data = Player(t"Viola", 20).in[Data over Cbor]
+      val bytes: Data = Player("Viola", 20).in[Data over Cbor]
       val viola: Player = bytes.read[Player in Cbor]
 ##
 ```

@@ -13,7 +13,7 @@ frame
       import probates.awaitProbate, strategies.throwUnsafely
 
       def client[endpoint](endpoint: Http2.Endpoint[endpoint]) =
-        Containerd(endpoint, t"default")
+        Containerd(endpoint, "default")
 frame
   label A client, and its request, in a supervised scope
   highlight supervise  owns the connection's background work
@@ -21,7 +21,7 @@ frame
       import probates.awaitProbate, strategies.throwUnsafely, threads.virtualThreads
 
       def version[endpoint](endpoint: Http2.Endpoint[endpoint]): Text = supervise:
-        val client = Containerd(endpoint, t"default")
+        val client = Containerd(endpoint, "default")
         client.version().version
 ##
 ```

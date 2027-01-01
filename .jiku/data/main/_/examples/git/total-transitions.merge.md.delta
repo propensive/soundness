@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 07a43dd5bc5ba3c718e3b6d51dcbca9a
++           worktree.merge(Git.Branch("quarto"), worktree.head(), ff = Git.FastForward.Only)
+
+@ 0 1 0 0fd0fcf6ab0d26421d804cc6e1515ac7
++           worktree.merge(Git.Branch("quarto"), worktree.head(), ff = Git.FastForward.Only) match
+
+@ 0 2 0 076d651bda19d9400c4acfd32e82d7cf
++             case UpToDate            => "nothing to merge"
++             case Stopped(operation)  => "stopped on a conflict"

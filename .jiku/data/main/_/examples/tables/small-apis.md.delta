@@ -1,0 +1,21 @@
+jiku 2 release
+
+@ 7 1 0 0bc8b40968aa48e6117e4b443826f381
++       val plays = List(Play("Hamlet", 5, 20), Play("Macbeth", 5, 28))
+
+@ 0 1 0 12f1cc30fd17856d0e0b04263180da2d
++       val table = Scaffold[Play](Column("Play")(_.title))
+
+@ 7 1 0 07e7b822a5c7a1c61a3033f5e75af006
++       val plays = List(Play("Hamlet", 5, 20), Play("Macbeth", 5, 28))
+
+@ 0 1 0 0b7926d9332920ba13579b45bdbbcdee
++       val table = Scaffold[Play](Column("Play")(_.title), Column("Scenes")(_.scenes))
+
+@ 7 1 0 0ad1026813b635da187c8b9277acc26a
++       val plays = List(Play("Hamlet", 5, 20), Play("Macbeth", 5, 28))
+
+@ 0 3 0 0f5c9e438281d43f14337b2df6c63167
++         ( Column("Play")(_.title),
++           Column("Scenes")(_.scenes),
++           Column("Scenes per act", sizing = columnar.Collapsible(0.5))(play => play.scenes/play.acts) )

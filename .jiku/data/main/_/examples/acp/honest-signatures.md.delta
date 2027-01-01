@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 059316aee4399a550c14af7479ee9d40
++           if Acp.path == "/globe/hamlet.txt" then Acp.content else ""
+
+@ 0 1 0 013557a1250595d5184c352b1ec72ce9
++           if Acp.path == "/globe/hamlet.txt" then script else ""

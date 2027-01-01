@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 7 1 0 0cc91d7db29d26ee130c3ef02b5ea619
++       val playbill = Playbill(List(Part("Viola", "Twelfth Night"), Part("Puck", "Dream")))
+
+@ 0 1 0 0b4dae13c4cc7ab50c2686bee0590eca
++   highlight find("Puck")  by the primary index
+
+@ 7 1 0 1868b16f396be2a31422aec4a6eb4624
++       val playbill = Playbill(List(Part("Viola", "Twelfth Night"), Part("Puck", "Dream")))
+
+@ 0 1 0 1a38dd6f0809ac860b2ca08622efb7ab
++         (ratel.root / "part").find("Puck").let(_.as[Part])

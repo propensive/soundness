@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 044ea130b76fb4431d7c46e16e9db927
++       val night = """<svg width="40" height="40"><circle cx="20" cy="20" r="8"/></svg>""".read[Svg]

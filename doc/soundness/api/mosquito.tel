@@ -96,7 +96,7 @@ entry .Vector   a fixed number of components, the size in the type: `Vector[Int,
       v.dot(Vector(1.0, 1.0))       // 7.0
       v.list                        // List(3.0, 4.0)
       v.show                        // a column between tall brackets
-      v.inspect                     // t"⟨3.0 ∣ 4.0⟩"
+      v.inspect                     // "⟨3.0 ∣ 4.0⟩"
       ```
 
       The arithmetic is by typeclass instance, each `inline` and keyed on the size, so a
@@ -193,7 +193,7 @@ entry .Matrix   a grid with its row and column counts in its type: `Matrix[Int, 
       -m                       // every element negated
       m*10                     // every element multiplied
       m.show                   // a grid between tall brackets
-      m.inspect                // t"⌈2 ∣ -3 ∣ 1 ⫽ 2 ∣ 0 ∣ -1 ⫽ 1 ∣ 4 ∣ 5⌋"
+      m.inspect                // "⌈2 ∣ -3 ∣ 1 ⫽ 2 ∣ 0 ∣ -1 ⫽ 1 ∣ 4 ∣ 5⌋"
 
       Matrix[2, 2]((1.0, 2.0), (3.0, 4.0)).inverse   // Matrix[2, 2]((-2.0, 1.0), (1.5, -0.5))
       Matrix[2, 2]((1.0, 2.0), (2.0, 4.0)).inverse   // Unset: singular

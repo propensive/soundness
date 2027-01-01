@@ -1,0 +1,33 @@
+jiku 2 language
+
+!           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 131c6299c9f744a11f925867c6f520e0
++           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+
+!           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 014af432b598b9c0073173f5e4d48505
++           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+
+!           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 173619fb57de85c215b1814a9837a7e8
++           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
+
+!       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 066bb90aea3bf5c503ef6faedbe95b12
++       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+
+!       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 0357f8cf5854d9ce1b986f40f6d7f1c1
++       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+
+!       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+@ 2 1 0 0b945a06e71d5a6c1f81cda251590c30
++       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
+
+!       val key = t"AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
+@ 0 1 0 004da2da2e8dd6751020a72bdfa8d455
++       val key = t"AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
+
+!       // t"[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"
+@ 0 1 0 1cfd0a7a897c04b105e18afacb9b833b
++       // t"[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"

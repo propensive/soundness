@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 0dd23e42bb7cdf790774d2123d259163
++         rewrite.result("globe/cast"): json =>
++           json.as[List[Text]].filter(_ != "Ghost").in[Json]

@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1db412c55d3a5a110fba0f9db70aa6a0
++       val manifest = Manifest(MainClass("globe.Prompter"))

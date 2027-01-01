@@ -16,7 +16,7 @@ frame
       val key = SymmetricKey.generate[Aes[256]]()
 
       val letter = key.uncloak:
-        t"Meet me at the tomb".encrypt(InitializationVector.random)
+        "Meet me at the tomb".encrypt(InitializationVector.random)
 frame
   label The permit
   highlight permitUnauthenticatedCrypto  a searchable concession
@@ -28,7 +28,7 @@ frame
       val key = SymmetricKey.generate[Aes[256]]()
 
       val letter = key.uncloak:
-        t"Meet me at the tomb".encrypt(InitializationVector.random)
+        "Meet me at the tomb".encrypt(InitializationVector.random)
 ##
 ```
 

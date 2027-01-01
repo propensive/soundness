@@ -1,0 +1,33 @@
+jiku 2 release
+
+@ 0 1 0 01ec35ccc052617f0b4d71e6d55cd84b
++ it crosses (`.tt`, `List.stdlib`, `Array.unsafeFrozen`), or a method on the type itself. A
+
+@ 0 5 0 1b98f3d590e7601e03548b1c3f501c13
++ row  `x.toString`, a `render(x): Text` or `name(x): Text` helper  `x.show` (`Showable`), or `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  nothing: a `String` is a `Text`
++ row  `Primitive.replace(text, …)`, any call of a Java method on a text  a `Text` operation from gossamer, or add one
++ row  `Integer.parseInt(hex, 16)`  `hex.deserialize[Hex]`, or `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(Primitive.getBytes(text, UTF_8))`  `text.in[Data]` with a `Codepage` in scope
+
+@ 0 1 0 09efa1e6c60ab1bd1cff00bdf4f32d0c
++ 3. **A boundary crossed once.** A single `.tt`, `.nn`, `List.stdlib` or `Array.unsafeJvm`
+
+@ 0 1 0 069071ae9eb66d8705c4fc2b57073247
++ .tt .nn .toString .toInt .toLong .toDouble .toByte .toChar .toList
+
+@ 0 1 0 0a5e62a59bdbe7581332e53ba6b6285a
++ row  S3  round trip  one chain both leaves and re-enters a representation: `.stdlib … .to[…]`, `Array.unsafeJvm … Array.unsafeFrozen`  +3
+
+@ 0 1 0 02959b3bf631169e1ab4b50ef030415b
++ .tt .show .as[T] .in[Text] .in[Data] .to[List] .to[Map] .stdlib
+
+@ 0 1 0 17caab2e3d549d9c1773010d5d06dcbd
++   "reason": "`month.toString` renders through toString where Showable exists"}]
+
+@ 0 1 0 07d6fd1039a83bf61b5578af86044e35
++ row  local `def bytes(text: Text): Data = Array.unsafeFrozen(Primitive.getBytes(text, UTF_8))`  S1 S2 S3 S5 S8 S9  12  local, one call, one line  17
+
+@ 0 2 0 007f4397121652850ac4f9d4e645937d
++ row  `private def normalise(text: Text): Text = Primitive.replace(text, "proscenium.", "")`  S1 S3 S8 S9  7  private, one call, one line  11
++ row  `def monthName(month: Mensual): Text = month.toString`  S1 S2 S3 S8 S9  10  public, one call  12

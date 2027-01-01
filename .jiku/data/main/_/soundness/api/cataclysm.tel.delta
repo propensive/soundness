@@ -1,0 +1,116 @@
+jiku 2 release
+
+@ 0 1 0 043231e68ecb1c9e01b3b2150977aa79
++     "a { color: red }".read[Css] + sheet       // one stylesheet of both rules
+
+@ 0 1 0 1ed2830211ce9d8a004a8e9f2cfe0fab
++       val css: Css = "a { color: red } @media screen { a { width: 4px } }".read[Css]
+
+@ 0 1 0 18f2111631ed00fe0d4cff22198faeec
++       css.show                    // "a{color:red;}@media screen{a{width:4px;}}"
+
+@ 0 3 0 19a15771688eea5d1ebe9551741dc085
++       "a { color: red }".read[Css]
++       capture[Css.Errors]("a { colour: red; width: wide }".read[Css]).errors.map(_.reason)
++       // List(Css.Error.Reason.UnknownProperty("colour"), Css.Error.Reason.BadValue("width", "wide"))
+
+@ 0 1 0 0795dadc4571c07c10992f14d10d7e93
++         val css = "a { color: red }".read[Css]
+
+@ 0 1 0 146ddad6baf7650a000763f5d824ad52
++           css.show                 // "a {\n  color: red;\n}\n"
+
+@ 0 1 0 0bf685bf123631011095e3c27eac8995
++           css.show                 // "a{\n  color:red;\n}\n"
+
+@ 0 3 0 1817a32624a3dc6b0d07cc0ce83282ab
++         Css.Node.Rule(SelectorList(List(Selector(Unset, Selector.Compound(List(Selector.Simple.Type(Unset, "a"))), Nil))),
++           List(Css.Node.Declaration("color", "red"))),
++         Css.Node.At("import", "url(\"x.css\")", Unset)))
+
+@ 0 2 0 0e80d3337fc29a1a0b4d40b126fef0df
++         Css.Style(color = red, width = 4.0*Px).text           // "color: #ff0000; width: 4px"
++         Css.Style(borderWidth = 2.0*Px).text                  // "border-width: 2px"
+
+@ 0 1 0 0653ac124c80f6d51bc1bc3b0234670c
++         Css.Style(transitionDuration = 200.0*Ms).text         // "transition-duration: 200ms"
+
+@ 0 1 0 040e1ad27c4c7c7c0e99396011b5d4a9
++         `Css.Style.of(List("font-family" -> "\"Inter\""))` builds a style from text pairs
+
+@ 0 1 0 008c4875626e08c00a3d5719dc6185fc
++         capture[Css.Error](SelectorList.parse("a!")).reason
+
+@ 0 1 0 1761800b0ad8298d04d13d53927462e2
++         capture[Css.Errors]("a { colour: red; bogus: 1px }".read[Css]).errors.size   // 2
+
+@ 0 1 0 13a1763fa87e92f118c57630aa45137a
++         Css.Style(color = Swatch(200, 50, 50)).text    // "color: hsl(200deg 50% 50%)"
+
+@ 0 1 0 1c8a1f422922e8240f1896c3e015d21a
++         val grammar = Css.Syntax.OneOf(List(Css.Syntax.Keyword("auto"), Css.Syntax.Type("length", Unset)))
+
+@ 0 3 0 020bb676280436ed1599a0e5feb53838
++           val grammar = Css.Syntax.Repeated(Css.Syntax.Type("length", Unset), 1, Unset, true)
++           Css.Syntax.Matcher.check(grammar, "1px, 2px, 3px")     // Css.Outcome.Valid
++           Css.Syntax.Matcher.check(grammar, "1px 2px")           // Css.Outcome.Invalid
+
+@ 0 1 0 19479d1992bdcb9e12e8cbc4505a344f
++         val width: Css.Property = Css.Property.of("width").or(halt("unknown"))
+
+@ 0 3 0 1d4945a1e43003fa1a588879aa87ed61
++         Css.Syntax.Matcher.check(width, "4px")                // Css.Outcome.Valid
++         Css.Syntax.Matcher.check(width, "wide")               // Css.Outcome.Invalid
++         Css.Property.of("colour")                         // Unset
+
+@ 6 1 0 1ffebc23edc976010b6c3599e1534257
++           val button = Name[CssClass]("button")
+
+@ 6 1 0 01490461c186a04c01d38abe69b44f3e
++           val button = Name[CssClass]("button")
+
+@ 0 1 0 005d614db7a0653010f55d49a64c987f
++     `"a { color: #ff0000 }".read[Css]`. Stylesheets join with `+`, as do inline styles.
+
+@ 0 1 0 0f04776eed85fc821f3a0e662fdf2c73
++     ".a #b { color: red } @media screen { .c:not(.d) e#f { color: blue } }".read[Css].classes
+
+@ 6 1 0 02a4d189c6605bc0091a693598962989
++             val css = "a { color: red; width: 4px }".read[Css]
+
+@ 0 1 0 08124e87a7d06c741e676479cc61a536
++               css.show        // "a {\n  color: red;\n  width: 4px;\n}\n"
+
+@ 6 1 0 0439ae00ebaebd61149ecf9be5f532d0
++             val css = "a { color: red; width: 4px }".read[Css]
+
+@ 0 1 0 016b6c73e667be1813aecb9d2ff07097
++               css.show        // "a{color:red;width:4px;}"
+
+@ 0 1 0 07dac6a9768e7d3f03b5307a985e74dc
++       val list: SelectorList = SelectorList.parse("ul > li.item:nth-child(2n+1), a[href^=\"http\" i]")
+
+@ 0 1 0 066e02f0885d2c130c3a404daddea0b7
++       list.show               // "ul > li.item:nth-child(2n+1), a[href^=http i]"
+
+@ 0 2 0 1dab1c754d55454b07c2f8fdf1868417
++       val ul = Selector.Compound(List(Selector.Simple.Type(Unset, "ul")))
++       val li = Selector.Compound(List(Selector.Simple.Type(Unset, "li"), Selector.Simple.Class(Name[CssClass]("item"))))
+
+@ 0 1 0 038ff332b3343a151d0deb6e06cecf9f
++       selector.show     // "ul > li.item"
+
+@ 0 2 0 15322c5fa48617d711a60c70902853d2
++         pseudo-classes and pseudo-elements. `Compound(List(Simple.Type(Unset, "a"),
++         Simple.PseudoClass("hover", Unset)))` is `a:hover`.
+
+@ 0 3 0 138a1fba8f1f206f16bc588efa0f1bdc
++         Selector.Simple.Class(Name[CssClass]("button")).show                         // ".button"
++         Selector.Simple.Attribute(Unset, "href", Selector.AttributeTest(Selector.AttributeMatcher.Prefix, "https", 'i')).show
++         // "[href^=https i]"
+
+@ 0 1 0 097d654e069ae4d913ecd2a3c2390ff3
++       Div.button("Save")        // class="button", if .button is in the stylesheet
+
+@ 0 1 0 1e755776ff540c5f1b62e981b1fd1115
++     `attributeFor["button"]` expands to `"class"` or `"id"` according to which the

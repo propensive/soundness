@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 1bc2f1f9e9b0230219be99110aaa0962
++     Out.println("Hello world")
+
+@ 0 3 0 14e201fa08fbea63000280735e226cf4
++     resident.invokedAs.let(_.cut("/").last) match
++       case "gunzip" => Out.println("decompressing")
++       case _         => Out.println("compressing")
+
+@ 0 2 0 13627b28e74a89c605adcef8c0a7b4b1
++       Out.println("Name?")
++       In.readLine().or("")
+
+@ 0 1 0 0568bca44fa769b91eb25f9c8687b302
++       case Notice.ConfigChanged => Out.println("another invocation changed the configuration")
+
+@ 0 2 0 1db3c42cf25dc23416ef98130c87a325
++   if !Upgrade.enabled then "this build cannot be upgraded"
++   else if Upgrade.pending then "the upgrade will be applied the next time the command is run"
+
+@ 0 1 0 16588fc9a68eeeb01b715e83f58bbc79
++     "the upgrade will be applied the next time the command is run"

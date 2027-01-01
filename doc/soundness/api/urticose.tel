@@ -23,8 +23,8 @@ detail
     val smtp: Port over Tcp = tcp"smtp"   // port 25, named by its IANA service name
 
     home.host                           // Hostname `example.com`
-    t"192.168.0.1".as[Ipv4].subnet(24)  // a subnet, masked to its prefix
-    t"www..com".as[Hostname]            // raises Hostname.Error: a DNS label cannot be empty
+    "192.168.0.1".as[Ipv4].subnet(24)  // a subnet, masked to its prefix
+    "www..com".as[Hostname]            // raises Hostname.Error: a DNS label cannot be empty
     ```
 
     A value that is not valid is a compile error where it is written (`ip"192.168.0.0.0.1"` does
@@ -84,9 +84,9 @@ entry .Hostname   a DNS hostname: dot-separated labels, each held to the rules f
       import strategies.throwUnsafely
 
       val site: Hostname = host"www.example.com"
-      t"www.example.com".as[Hostname] == Hostname(DnsLabel(t"www"), DnsLabel(t"example"), DnsLabel(t"com"))
-      site.show   // t"www.example.com"
-      t"www.-maybe.com".as[Hostname]   // raises Hostname.Error (InitialDash)
+      "www.example.com".as[Hostname] == Hostname(DnsLabel("www"), DnsLabel("example"), DnsLabel("com"))
+      site.show   // "www.example.com"
+      "www.-maybe.com".as[Hostname]   // raises Hostname.Error (InitialDash)
       ```
 
       A hostname is a `Host` (with `Ipv4` and `Ipv6`), and so the host of an `Authority` or an
@@ -149,8 +149,8 @@ entry .Host   a hostname or an IP address: `Hostname | Ipv4 | Ipv6`
     import soundness.*
     import strategies.throwUnsafely
 
-    t"[::1]".as[Host]
-    t"example.com".as[Host]
+    "[::1]".as[Host]
+    "example.com".as[Host]
     ```
 
 entry .Localhost   the hostname `localhost`, as a value
@@ -177,8 +177,8 @@ entry .Ipv4   an IPv4 address: four octets, as an opaque type over `Int`
       address == Ipv4(192, 168, 0, 1)
       address.byte0                        // 192
       address.int                          // the packed integer
-      address.subnet(24).show              // t"192.168.0.0/24"
-      t"100.300.200.0".as[Ipv4]           // raises IpAddress.Error (Ipv4ByteOutOfRange(300))
+      address.subnet(24).show              // "192.168.0.0/24"
+      "100.300.200.0".as[Ipv4]           // raises IpAddress.Error (Ipv4ByteOutOfRange(300))
       ```
 
       The extensions `byte0`, `byte1`, `byte2` and `byte3` read the octets, `int` the packed
@@ -211,25 +211,25 @@ entry .Ipv6   an IPv6 address: eight 16-bit groups, held as two `Long`s
             import soundness.*
             import strategies.throwUnsafely
 
-            val address: Ipv6 = t"2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
+            val address: Ipv6 = "2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
       frame
         label Leading zeroes drop from each group when it is shown
         code
             import soundness.*
             import strategies.throwUnsafely
 
-            val address: Ipv6 = t"2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
-            address.show   // t"2001:db8::1"
+            val address: Ipv6 = "2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
+            address.show   // "2001:db8::1"
       frame
         label The longest run of zero groups becomes `::`
         code
             import soundness.*
             import strategies.throwUnsafely
 
-            val address: Ipv6 = t"2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
-            address.show   // t"2001:db8::1"
-            Ipv6(0, 0, 0, 0, 0, 0, 0, 0).show   // t"::"
-            Ipv6(8, 0, 0, 0, 0, 0, 0, 0).show   // t"8::"
+            val address: Ipv6 = "2001:0db8:0000:0000:0000:0000:0000:0001".as[Ipv6]
+            address.show   // "2001:db8::1"
+            Ipv6(0, 0, 0, 0, 0, 0, 0, 0).show   // "::"
+            Ipv6(8, 0, 0, 0, 0, 0, 0, 0).show   // "8::"
       ##
       ```
 
@@ -311,7 +311,7 @@ entry .subnet   the `subnet"…"` interpolator: an IPv4 or IPv6 subnet, checked 
     ```scala
     import soundness.*
 
-    subnet"255.123.143.0/12".show   // t"255.112.0.0/12"
+    subnet"255.123.143.0/12".show   // "255.112.0.0/12"
     subnet"10.0.0.0/40"             // does not compile
     ```
 
@@ -327,10 +327,10 @@ entry .MacAddress   a 48-bit hardware address, as an opaque type over `Long`
       import soundness.*
       import strategies.throwUnsafely
 
-      mac"01-23-45-ab-cd-ef".show                  // t"01-23-45-ab-cd-ef"
-      MacAddress(1, 2, 3, 4, 5, 6).show            // t"01-02-03-04-05-06"
-      t"01-23-45-ab-cd-ef".as[MacAddress].long     // 1251004370415L
-      t"01-23-45-6g-ab-cd".as[MacAddress]          // raises MacAddress.Error (NotHex(3, t"6g"))
+      mac"01-23-45-ab-cd-ef".show                  // "01-23-45-ab-cd-ef"
+      MacAddress(1, 2, 3, 4, 5, 6).show            // "01-02-03-04-05-06"
+      "01-23-45-ab-cd-ef".as[MacAddress].long     // 1251004370415L
+      "01-23-45-6g-ab-cd".as[MacAddress]          // raises MacAddress.Error (NotHex(3, "6g"))
       ```
 
       The extensions `byte0` to `byte5` read the six bytes, `text` renders the dashed
@@ -489,7 +489,7 @@ entry .serve   `port.serve[Protocol](handler)`: starts a server for a protocol o
 
     def hello(): Unit = supervise:
       val service = tcp"8080".serve[Http]:
-        Http.Response(Http.Ok)(t"Hello, world!")
+        Http.Response(Http.Ok)("Hello, world!")
 
       service.cancel()
     ```
@@ -505,13 +505,13 @@ entry .Endpoint   a remote and a port: where a connection is made
       import soundness.*
 
       val endpoint: Endpoint[Port over Tcp of 80] = host"example.com" on tcp"80"
-      endpoint.remote   // t"example.com"
-      endpoint.show     // t"example.com:80"
+      endpoint.remote   // "example.com"
+      endpoint.show     // "example.com:80"
       ```
   refer urticose.on
   refer urticose.Remotable
   entry .showable   renders an endpoint as `remote:port`, for a port type which is `Showable`
-  entry .inspectable   a debug rendering with both parts inspected: `Endpoint(t"example.com":⌗80)`
+  entry .inspectable   a debug rendering with both parts inspected: `Endpoint("example.com":⌗80)`
       The port is inspected rather than shown so that no `Showable` for the port type is
       needed and the port keeps its own type's mark.
   entry #remote   the remote, as text
@@ -547,12 +547,12 @@ entry .EmailAddress   an email address: a local part, a domain, and optionally a
       import strategies.throwUnsafely
 
       val address: EmailAddress = email"user.name+tag@example.com"
-      t"postmaster@[IPv6:2001:db8::1]".as[EmailAddress]
-      address.text                           // t"user.name+tag@example.com"
-      t"not..allowed@example.com".as[EmailAddress]   // raises EmailAddress.Error (SuccessivePeriods)
+      "postmaster@[IPv6:2001:db8::1]".as[EmailAddress]
+      address.text                           // "user.name+tag@example.com"
+      "not..allowed@example.com".as[EmailAddress]   // raises EmailAddress.Error (SuccessivePeriods)
       ```
 
-      A decoded address has no display name; `EmailAddress(t"Hamlet", localPart, domain)` gives
+      A decoded address has no display name; `EmailAddress("Hamlet", localPart, domain)` gives
       one, which `#text` renders as `Hamlet <local@domain>`. The `emailAddressInterfaces`
       package names this type as the representative of anticipation's `EmailAddresses`
       domain, for libraries which take any email-address type.
@@ -626,7 +626,7 @@ entry .NetworkInterface   one of the machine's network interfaces, with its addr
       import strategies.throwUnsafely
 
       NetworkInterface.all().exists(_.loopback)
-      NetworkInterface.byName(t"lo0").let(_.ipv4)
+      NetworkInterface.byName("lo0").let(_.ipv4)
       NetworkInterface.byAddress(ip"127.0.0.1").let(_.name)
       ```
   refer urticose.InterfaceAddress
@@ -769,8 +769,8 @@ entry .Url   a URL: a scheme, an optional authority, a location, and optional qu
             import strategies.throwUnsafely
 
             val origin = Origin(Scheme.Https, Authority(host"example.com", port = 8080))
-            val url: Url["https"] = Url(origin, t"/path/to/location")
-            url.show   // t"https://example.com:8080/path/to/location"
+            val url: Url["https"] = Url(origin, "/path/to/location")
+            url.show   // "https://example.com:8080/path/to/location"
       frame
         label With a query and a fragment
         code
@@ -778,8 +778,8 @@ entry .Url   a URL: a scheme, an optional authority, a location, and optional qu
             import strategies.throwUnsafely
 
             val origin = Origin(Scheme.Https, Authority(host"example.com", port = 8080))
-            val url: Url["https"] = Url(origin, t"/path/to/location", t"query=1", t"top")
-            url.show   // t"https://example.com:8080/path/to/location?query=1#top"
+            val url: Url["https"] = Url(origin, "/path/to/location", "query=1", "top")
+            url.show   // "https://example.com:8080/path/to/location?query=1#top"
       frame
         label The same URL written as a literal, and read back
         code
@@ -789,7 +789,7 @@ entry .Url   a URL: a scheme, an optional authority, a location, and optional qu
             val url: HttpUrl = url"https://example.com:8080/path/to/location?query=1#top"
             url.host            // host"example.com"
             url.authority.let(_.port)   // 8080
-            url.requestTarget   // t"/path/to/location?query=1"
+            url.requestTarget   // "/path/to/location?query=1"
             url.path            // a Path on Www: /path/to/location
       ##
       ```
@@ -819,7 +819,7 @@ entry .Url   a URL: a scheme, an optional authority, a location, and optional qu
       first `:` (absent one, `Expected(Colon)` is raised); if `//` follows, the authority runs
       to the next `/`, `?` or `#` and is decoded as an `Authority`; then the location, query
       and fragment are split on the first `?` and the first `#` after it. The scheme type
-      parameter is not checked against the text: `t"ftp://x".as[HttpUrl]` succeeds, so use
+      parameter is not checked against the text: `"ftp://x".as[HttpUrl]` succeeds, so use
       `Url[Label]` for text of any scheme and check `scheme` where it matters.
   entry .instantiable   makes an `HttpUrl` from text, for anticipation's `Urls` domain
       The `Instantiable across Urls from Text` given, needing a `Tactic[Url.Error]`;
@@ -857,8 +857,8 @@ entry .Url   a URL: a scheme, an optional authority, a location, and optional qu
         import soundness.*
 
         val port = 1234
-        val message: Text = t"Hello world!"
-        url"http://example.com:$port/$message".show   // t"http://example.com:1234/Hello+world%21"
+        val message: Text = "Hello world!"
+        url"http://example.com:$port/$message".show   // "http://example.com:1234/Hello+world%21"
         ```
     entry .apply   wraps text as a `Textual` fragment, or an `Int` as an `Integral` one
     entry .text   substitutes `Text` into a URL, encoded
@@ -887,7 +887,7 @@ entry .url   the `url"…"` interpolator: a URL checked as the code compiles, wi
     `url"https://example.com/path"` is a `Url["https"]` (so an `HttpUrl`), and the literal is
     parsed as the code compiles, so a malformed one is a compile error. Each `$value` is
     spliced by a `Substitution[Url.Fragment, …]` given: an `Int` after a `:` becomes the
-    port, and `Text` or any `Encodable in Text` value is URL-encoded (`t"Hello world!"`
+    port, and `Text` or any `Encodable in Text` value is URL-encoded (`"Hello world!"`
     becomes `Hello+world%21`). The literal is checked with placeholder values at compiletime
     and parsed again with the real ones at runtime; a runtime value which makes the URL
     invalid throws, since the checked literal cannot be reported as a typed error.
@@ -905,7 +905,7 @@ entry .url   the `url"…"` interpolator: a URL checked as the code compiles, wi
 
 entry .Scheme   a URL scheme, as `Scheme[scheme](name)` with the name also a literal type
   detail
-      `Scheme.Http` and `Scheme.Https` are the two web schemes; `Scheme(t"ftp")` makes any
+      `Scheme.Http` and `Scheme.Https` are the two web schemes; `Scheme("ftp")` makes any
       other. The type parameter is the scheme's name as a literal type, which is how `Url`
       and `HttpUrl` carry it.
   entry .showable   renders a scheme as its name
@@ -926,10 +926,10 @@ entry .Authority   the authority of a URL: optional user info, a host, and an op
       import soundness.*
       import strategies.throwUnsafely
 
-      t"user:pw@example.com:8080".as[Authority]
-        == Authority(host"example.com", t"user:pw", 8080)
-      t"[::1]:8080".as[Authority] == Authority(Ipv6(0, 0, 0, 0, 0, 0, 0, 1), Unset, 8080)
-      t"example.com:no".as[Authority]   // raises Url.Error (Expected(Number))
+      "user:pw@example.com:8080".as[Authority]
+        == Authority(host"example.com", "user:pw", 8080)
+      "[::1]:8080".as[Authority] == Authority(Ipv6(0, 0, 0, 0, 0, 0, 0, 1), Unset, 8080)
+      "example.com:no".as[Authority]   // raises Url.Error (Expected(Number))
       ```
   refer urticose.Url
   refer urticose.Host
@@ -961,7 +961,6 @@ entry .Www   the plane of URL paths: `/`-separated, percent-encoded, rooted at `
   refer urticose.Url
   entry .submissible   lets `%` be the root a web path descends from
   entry .admissible   lets a `Text` segment be appended to a web path
-  entry .admissible2   lets a `String` literal segment be appended to a web path
   entry .radical   encodes the web root `%` as `/`
   entry .eradicable   reads the web root from text: a leading `/` if there is one, else nothing
       Pure, so a `Path on Www` decodes with no tactic.
@@ -1021,7 +1020,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
       val query: Data = Dns.Message.query(1, List(question)).in[Data]
       val record = Dns.Record(dns"example.com", 3600, Dns.Rdata.A(ip"93.184.216.34"))
       val reply: Data = Dns.Message.response(query.as[Dns.Message], List(record)).in[Data]
-      reply.as[Dns.Message].answers.map(_.rdata.show)   // List(t"93.184.216.34")
+      reply.as[Dns.Message].answers.map(_.rdata.show)   // List("93.184.216.34")
       ```
 
       Messages encode to and decode from `Data` with `in[Data]` and `as[Dns.Message]`:
@@ -1038,7 +1037,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
   refer urticose.Ipv6
   entry .Name   a DNS name: labels which may hold any UTF-8, compared with ASCII case folded
     detail
-        A `Name` is made with `Dns.Name(t"_fury", t"_tcp", t"local")` (labels taken verbatim,
+        A `Name` is made with `Dns.Name("_fury", "_tcp", "local")` (labels taken verbatim,
         so a label may contain a dot), with `dns"_fury._tcp.local"` (presentation form,
         checked as the code compiles), from a `Hostname`, or by parsing presentation form
         with `as[Dns.Name]`, where `\.` and `\\` escape a dot or backslash, `\DDD` is a
@@ -1051,10 +1050,10 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
         import strategies.throwUnsafely
 
         dns"Example.COM" == dns"example.com"           // true: equality folds ASCII case
-        dns"Example.COM".labels                        // List(t"Example", t"COM"): the case is kept
-        Dns.Name.parse(t"Hamlet\\.Printer._ipp._tcp.local").labels.head   // t"Hamlet.Printer"
-        (Dns.Name(t"_fury", t"_tcp") + Dns.Name.local).show               // t"_fury._tcp.local"
-        dns"Elsinore._fury._tcp.local".parent.let(_.show)                 // t"_fury._tcp.local"
+        dns"Example.COM".labels                        // List("Example", "COM"): the case is kept
+        Dns.Name.parse("Hamlet\\.Printer._ipp._tcp.local").labels.head   // "Hamlet.Printer"
+        (Dns.Name("_fury", "_tcp") + Dns.Name.local).show               // "_fury._tcp.local"
+        dns"Elsinore._fury._tcp.local".parent.let(_.show)                 // "_fury._tcp.local"
         dns"elsinore.local".endsWith(Dns.Name.local)                      // true
         ```
 
@@ -1165,7 +1164,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
         Dns.Rdata.Aaaa(ip"2001:db8::1")
         Dns.Rdata.Mx(10, name)
         Dns.Rdata.Srv(0, 0, 8080, dns"elsinore.local")
-        Dns.Rdata.Txt(t"txtvers=1", t"path=/")
+        Dns.Rdata.Txt("txtvers=1", "path=/")
         Dns.Rdata.Unknown(Dns.Type(99), hex"deadbeef")
         ```
     entry .A   an IPv4 address
@@ -1196,7 +1195,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
       entry #minimum   the minimum TTL, in seconds
     entry .Txt   character strings of at most 255 octets each, which DNS-SD reads as `key=value` pairs
       detail
-          Made with `Dns.Rdata.Txt(t"a=1", t"b")` from texts (encoded as UTF-8) or from a list
+          Made with `Dns.Rdata.Txt("a=1", "b")` from texts (encoded as UTF-8) or from a list
           of `Data`, either raising `Dns.Error` (`LongString`) for a string over 255 octets,
           so that encoding cannot fail. An empty list encodes as one empty string. Compares
           its bytes structurally.
@@ -1356,7 +1355,7 @@ entry .dns   the `dns"…"` interpolator: a DNS name in presentation form, check
     ```scala
     import soundness.*
 
-    dns"_fury._tcp.local" == Dns.Name(t"_fury", t"_tcp", t"local")
+    dns"_fury._tcp.local" == Dns.Name("_fury", "_tcp", "local")
     dns"a..b"   // does not compile
     ```
 
@@ -1373,8 +1372,8 @@ entry .reverseName   the owner name of an address's reverse-mapping `PTR` record
     ```scala
     import soundness.*
 
-    ip"192.0.2.1".reverseName.show   // t"1.2.0.192.in-addr.arpa"
-    ip"2001:db8::1".reverseName.show // t"1.0.0.…0.8.b.d.0.1.0.0.2.ip6.arpa"
+    ip"192.0.2.1".reverseName.show   // "1.2.0.192.in-addr.arpa"
+    ip"2001:db8::1".reverseName.show // "1.0.0.…0.8.b.d.0.1.0.0.2.ip6.arpa"
     ```
 
 entry .internal   the opaque types' home and the macro implementations behind the core interpolators
@@ -1432,8 +1431,8 @@ entry .internal   the opaque types' home and the macro implementations behind th
 
             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
             ip"192.168.0.0".subnet(33)           // does not compile
-            t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
-            t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
+            "10.0.0.0/8".as[Ipv4.Subnet].show   // "10.0.0.0/8"
+            "10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
             ```
 
             The case class and its companion are declared here, within `Ipv4`'s own companion, and
@@ -1492,7 +1491,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
       detail
           The companion of the opaque type `Port`, exported with it to the `urticose` package.
       entry .underlying   declares the opaque type's representation, `Int`, for the generic machinery
-      entry .showable   renders a port of any refinement as its number, so `tcp"docker".show` is `t"2375"`
+      entry .showable   renders a port of any refinement as its number, so `tcp"docker".show` is `"2375"`
       entry .encodable   encodes a port as its number's text
       entry .inspectable   a debug rendering, `⌗8080`, for a port of any refinement
           Parameterized over every subtype of `Port`, since a port is routinely refined more than
@@ -1579,7 +1578,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
         import strategies.throwUnsafely
 
         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-        t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
+        "2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
         ```
 
         The case class and its companion are declared here, and exported to the `urticose`

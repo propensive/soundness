@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 4 2 0 070c2848e7581f700d062a323ee58819
++       val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
++       val parting: Polyglot[Text, en & fr] = en("Farewell") | fr("Adieu")
+
+@ 4 2 0 03b0a8a6c84cbcbb0279105320ae5898
++       val greeting: Polyglot[Text, en & fr] = en("Hello") | fr("Bonjour")
++       val parting: Polyglot[Text, en & fr] = en("Farewell") | fr("Adieu")

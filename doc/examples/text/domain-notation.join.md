@@ -8,16 +8,16 @@ by hand.
 compile
 frame
   label One separator
-  highlight join(t",..")  between every pair
+  highlight join(",..")  between every pair
   code
-      val witches = List(t"Hecate", t"Graymalkin", t"Paddock")
-      val line = witches.join(t", ")
+      val witches = List("Hecate", "Graymalkin", "Paddock")
+      val line = witches.join(", ")
 frame
   label A different one before the last
   highlight and  the word before the last item
   code
-      val witches = List(t"Hecate", t"Graymalkin", t"Paddock")
-      val line = witches.join(t", ", t" and ")
+      val witches = List("Hecate", "Graymalkin", "Paddock")
+      val line = witches.join(", ", " and ")
 ##
 ```
 

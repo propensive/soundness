@@ -11,16 +11,16 @@ frame
       val lines: Text = 4042.show
 frame
   label Text
-  highlight t"Illyria".show  the same method
+  highlight "Illyria".show  the same method
   code
       val lines: Text = 4042.show
-      val setting: Text = t"Illyria".show
+      val setting: Text = "Illyria".show
 frame
   label A list
   highlight List(1,..3).show  and again
   code
       val lines: Text = 4042.show
-      val setting: Text = t"Illyria".show
+      val setting: Text = "Illyria".show
       val acts: Text = List(1, 2, 3).show
 frame
   label A type which has not said how it is shown

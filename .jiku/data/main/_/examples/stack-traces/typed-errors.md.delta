@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 3 0 05123fc493ef91e909edd47a5e4020ad
++ Out.println(check("verona.Juliet"))
++ Out.println(check("verona.class.Juliet"))
++ Out.println(check("verona.2Gentlemen"))

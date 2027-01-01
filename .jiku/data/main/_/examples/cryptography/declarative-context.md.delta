@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 5 1 0 16fef23f775808e307dd99b3eb52596d
++         "Meet me at the tomb".encrypt(InitializationVector.random)
+
+@ 5 1 0 104f73381ff9b01414e603ae26bf9df8
++         "Meet me at the tomb".encrypt(InitializationVector.random)

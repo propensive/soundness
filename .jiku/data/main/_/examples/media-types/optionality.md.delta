@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 074a8580c357002412eab563c8006cd6
++       def encoding(content: MediaType): Optional[Text] = content.at("charset")
+
+@ 0 1 0 1dbe6cbc3309b6c0138588cd7765700b
++       def encoding(content: MediaType): Text = content.at("charset")
+
+@ 0 1 0 0b89ee4d02dd4f440eabe85e346cba66
++   highlight or("ISO-8859-1")  what absence means here
+
+@ 0 1 0 126615a623348519175c5f9a8e28e784
++       def encoding(content: MediaType): Text = content.at("charset").or("ISO-8859-1")
+
+@ 0 1 0 136908b38327ca7b009fdd326168327c
++ Out.println(encoding(media"text/html"(charset = "UTF-8")))

@@ -85,7 +85,7 @@ import cryptoPermits.permitUnauthenticatedCrypto
 val key = SymmetricKey.generate[Aes[256]]()
 
 val decrypted = key.uncloak:
-  t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+  "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
 ```
 
 ```scala fuel
@@ -104,7 +104,7 @@ is nothing to encrypt with:
 compile
 errors show
 ##
-t"Hello world".encrypt(InitializationVector.random)
+"Hello world".encrypt(InitializationVector.random)
 ```
 
 A [stream](streams.md) is encrypted a chunk at a time, so large data is never assembled in
@@ -112,7 +112,7 @@ memory. A stream which was encrypted in pieces decrypts as a whole value, and th
 
 ```scala
 val streamed = key.uncloak:
-  t"Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize.decrypt.as[Text]
+  "Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize.decrypt.as[Text]
 ```
 
 Decrypting with the wrong key raises a `Crypto.Error` which names the failure. The mode and
@@ -127,7 +127,7 @@ be reached only inside `uncloak`, as a `Cleartext` capability, and its `show` fo
 reveals it:
 
 ```scala
-val password = Password(t"hunter2")
+val password = Password("hunter2")
 ```
 
 ```scala fuel
@@ -145,7 +145,7 @@ An RSA key pair encrypts toward the public key, and decrypts with the private ke
 val privateKey = PrivateKey.generate[Rsa[2048]]()
 
 val message = privateKey.public.uncloak:
-  t"secret".encrypt(InitializationVector.random)
+  "secret".encrypt(InitializationVector.random)
 ```
 
 ```scala fuel
@@ -162,7 +162,7 @@ modern padding. Its second type parameter is the hash it uses:
 val oaepKey = PrivateKey.generate[RsaOaep[2048, Sha2[256]]]()
 
 val wrappedMessage = oaepKey.public.uncloak:
-  t"secret".encrypt(InitializationVector.random)
+  "secret".encrypt(InitializationVector.random)
 ```
 
 ```scala fuel
@@ -185,7 +185,7 @@ which an RSA or ECDSA signature is computed over is chosen from the package
 ```scala
 import signatureDigests.sha256Signature
 
-val document = t"an important document"
+val document = "an important document"
 
 val signer = PrivateKey.generate[Ecdsa[256]]()
 val signature = signer.sign(document)
@@ -195,7 +195,7 @@ val signature = signer.sign(document)
 run
 ##
 Out.println(signer.public.verify(document, signature).inspect)
-Out.println(signer.public.verify(t"a forged document", signature).inspect)
+Out.println(signer.public.verify("a forged document", signature).inspect)
 ```
 
 RSA has a second signature scheme as well. `RsaPss` signs with the randomized padding of
@@ -233,7 +233,7 @@ Out.println(fixedWidth.let(_.length).or(0).show)
 [base encodings](base-encoding.md):
 
 ```scala
-val secret = t"shared secret".in[Data]
+val secret = "shared secret".in[Data]
 ```
 
 ```scala fuel
@@ -267,20 +267,20 @@ with:
 ```scala
 val sessionKey = SymmetricKey.generate[AesGcm[256]]()
 val nonce: Data = Array.fill[Byte](12)(0)
-val box = sessionKey.seal(nonce, t"header".bytestream, t"message".bytestream)
+val box = sessionKey.seal(nonce, "header".bytestream, "message".bytestream)
 ```
 
 ```scala fuel
 run
 ##
-Out.println(sessionKey.unseal(nonce, t"header".bytestream, box).read[Text])
+Out.println(sessionKey.unseal(nonce, "header".bytestream, box).read[Text])
 ```
 
 ```scala fuel
 run
 errors show
 ##
-sessionKey.unseal(nonce, t"another header".bytestream, box).read[Text]
+sessionKey.unseal(nonce, "another header".bytestream, box).read[Text]
 ```
 
 ### Deriving and wrapping keys
@@ -299,9 +299,9 @@ row  `pbkdf2`  RFC 8018  a key from a password, deliberately slowly
 ```
 
 ```scala
-val material: Data = t"an agreed secret".in[Data]
-val derived: Data = KeyDerivation.hkdf[Sha2[256]](material, Data(), t"session".in[Data], 32)
-val slow: Data = KeyDerivation.pbkdf2[Sha2[256]](t"hunter2".in[Data], t"salt".in[Data], 4096, 32)
+val material: Data = "an agreed secret".in[Data]
+val derived: Data = KeyDerivation.hkdf[Sha2[256]](material, Data(), "session".in[Data], 32)
+val slow: Data = KeyDerivation.pbkdf2[Sha2[256]]("hunter2".in[Data], "salt".in[Data], 4096, 32)
 ```
 
 ```scala fuel
@@ -346,7 +346,7 @@ val privatePem = privateKey.pem(Divulgence)
 ```scala fuel
 run
 ##
-Out.println(pemText.cut(t"\n").head)
+Out.println(pemText.cut("\n").head)
 Out.println(pemText.read[Pem].label.inspect)
 ```
 
@@ -387,7 +387,7 @@ A `Cloak` must be in scope, as for any secret:
 ```scala fuel
 substitute b3Blbn..bXBsZQE=  ...
 ##
-val keyText = t"""-----BEGIN OPENSSH PRIVATE KEY-----
+val keyText = """-----BEGIN OPENSSH PRIVATE KEY-----
 b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
 QyNTUxOQAAACARh+kfLi/QMMO/o5yyEp0Lt5IoJSSmMjnCpbwie7/sUgAAAJB+g2KdfoNi
 nQAAAAtzc2gtZWQyNTUxOQAAACARh+kfLi/QMMO/o5yyEp0Lt5IoJSSmMjnCpbwie7/sUg
@@ -401,7 +401,7 @@ val sshKey = keyText.read[PrivateKey[Ed25519] in Pem]
 ```scala fuel
 run
 ##
-Out.println(sshKey.public.verify(t"message", sshKey.sign(t"message")).inspect)
+Out.println(sshKey.public.verify("message", sshKey.sign("message")).inspect)
 ```
 
 The type is checked against the document, and is not assumed from it. The algorithm's
@@ -426,14 +426,14 @@ single-line form which OpenSSH keeps in `id_*.pub`, `authorized_keys` and `known
 ```scala fuel
 substitute AAAAC3..v+xS  ...
 ##
-val line = t"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
+val line = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
 val sshPublicKey = OpenSsh.publicKey[Ed25519](line)
 ```
 
 ```scala fuel
 run
 ##
-Out.println((OpenSsh.line(sshPublicKey, t"test@example") == line).inspect)
+Out.println((OpenSsh.line(sshPublicKey, "test@example") == line).inspect)
 ```
 
 [SSH](ssh.md) uses these keys to authenticate a connection.
@@ -447,7 +447,7 @@ directly, as an enumeration of the universal types which certificates use, and `
 encoded form:
 
 ```scala
-val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String(t"hello")))
+val value = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String("hello")))
 
 val bytes = value.in[Der]
 ```
@@ -490,17 +490,17 @@ serial number, with the `dNSName` alternatives which a TLS client will check:
 ```scala
 import chronometries.unixChronometry
 
-val subject = Distinguished(commonName = t"example.com", organization = t"Example", country = t"GB")
+val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
 val validity = Instant(1_700_000_000_000L) ~ Instant(1_900_000_000_000L)
 
 val certificate =
-  Certificate.selfSigned(subject, privateKey, validity, BigInt(1), alternatives = List(t"example.com"))
+  Certificate.selfSigned(subject, privateKey, validity, BigInt(1), alternatives = List("example.com"))
 ```
 
 ```scala fuel
 run
 ##
-Out.println(certificate.pem.serialize.cut(t"\n").head)
+Out.println(certificate.pem.serialize.cut("\n").head)
 Out.println(certificate.verify(privateKey.public).inspect)
 ```
 
@@ -519,12 +519,12 @@ knows the ML-DSA key verifies the leaf against it:
 ```scala
 val swarmKey = PrivateKey.generate[MlDsa[65]]()
 val tlsKey = PrivateKey.generate[Ecdsa[256]]()
-val identity = Distinguished(commonName = t"swarm.example.com")
+val identity = Distinguished(commonName = "swarm.example.com")
 
 val root = Certificate.selfSigned(identity, swarmKey, validity, BigInt(1), authority = true)
 
 val leaf =
-  Certificate.issued(subject, tlsKey.public, identity, swarmKey, validity, BigInt(2), alternatives = List(t"example.com"))
+  Certificate.issued(subject, tlsKey.public, identity, swarmKey, validity, BigInt(2), alternatives = List("example.com"))
 ```
 
 ```scala fuel
@@ -550,7 +550,7 @@ val certified: PublicKey[Rsa[2048]] = certificate.key[Rsa[2048]]
 ```scala fuel
 run
 ##
-Out.println(named.or(t"nobody"))
+Out.println(named.or("nobody"))
 Out.println(certificate.authority.inspect)
 ```
 
@@ -565,7 +565,7 @@ authority, and the last certificate must be a trusted root, or be issued by one:
 
 ```scala
 val authorityKey = PrivateKey.generate[Ecdsa[256]]()
-val authorityName = Distinguished(commonName = t"Example Root")
+val authorityName = Distinguished(commonName = "Example Root")
 
 val trusted =
   Certificate.selfSigned(authorityName, authorityKey, validity, BigInt(1), authority = true)
@@ -597,13 +597,13 @@ typecheck
 val requestKey = PrivateKey.generate[Ecdsa[256]]()
 
 val request =
-  Certificate.Request(requestKey, List(t"elsinore.example", t"www.elsinore.example"))
+  Certificate.Request(requestKey, List("elsinore.example", "www.elsinore.example"))
 ```
 
 ```scala fuel
 run
 ##
-Out.println(request.pem.serialize.cut(t"\n").head)
+Out.println(request.pem.serialize.cut("\n").head)
 Out.println(request.alternatives.inspect)
 Out.println(request.verify[Ecdsa[256]].inspect)
 ```
@@ -666,8 +666,8 @@ import temporaryDirectories.javaBaseTemporaryDirectory
 val storePath = temporaryDirectory[Path on Local] / "cryptography" / "store.p12"
 
 def readAliases(): List[Text] =
-  storePath.open[Keystore](Password(t"sesame")):
-    val server = keystore.certificate(t"server")
+  storePath.open[Keystore](Password("sesame")):
+    val server = keystore.certificate("server")
     keystore.aliases
 ```
 

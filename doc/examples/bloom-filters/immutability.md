@@ -11,7 +11,7 @@ frame
       import providers.soundnessProvider
       import Blake3.hash
 
-      val prologue = BloomFilter[Text](100, 0.001) + t"Verona"
+      val prologue = BloomFilter[Text](100, 0.001) + "Verona"
 frame
   label Another, with two more
   highlight ++  a new filter, and one copy of the bits
@@ -19,8 +19,8 @@ frame
       import providers.soundnessProvider
       import Blake3.hash
 
-      val prologue = BloomFilter[Text](100, 0.001) + t"Verona"
-      val play = prologue ++ List(t"Mantua", t"Padua")
+      val prologue = BloomFilter[Text](100, 0.001) + "Verona"
+      val play = prologue ++ List("Mantua", "Padua")
 ##
 ```
 
@@ -29,9 +29,9 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(play.hits(t"Mantua").inspect)
-Out.println(prologue.hits(t"Mantua").inspect)
-Out.println(prologue.hits(t"Verona").inspect)
+Out.println(play.hits("Mantua").inspect)
+Out.println(prologue.hits("Mantua").inspect)
+Out.println(prologue.hits("Verona").inspect)
 ```
 
 Mantua is in the second filter and not in the first.

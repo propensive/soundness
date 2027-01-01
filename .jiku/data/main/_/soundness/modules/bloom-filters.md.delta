@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 1 0 0b21618dc1d85a2a07d712164f497759
++ val bloom = BloomFilter[Text](100, 0.001) + "Hello world"
+
+@ 0 1 0 178a7b8ab1af34bb107f72e22f9a3891
++ val fuller = bloom ++ List("hello", "world")
+
+@ 0 3 0 1daa821874aef421134754cb43f40eed
++ Out.println(fuller.hits("hello").inspect)
++ Out.println(fuller.hits("goodbye").inspect)
++ Out.println(bloom.hits("hello").inspect)
+
+@ 0 2 0 00dbc747fda9c2a702e9a5612c00a936
++ filter.add("first")
++ filter.addAll(List("second", "third"))
+
+@ 0 2 0 0ca1eeaa369acebd134b26ee651bde21
++ Out.println(frozen.hits("second").inspect)
++ Out.println(frozen.hits("fourth").inspect)

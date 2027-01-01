@@ -36,8 +36,8 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 import codepages.utf8Codepage
 
-Out.println(secret(t"SGVsbG8=").let(_.utf8).inspect)
-Out.println(secret(t"SGVsbG8!").let(_.utf8).inspect)
+Out.println(secret("SGVsbG8=").let(_.utf8).inspect)
+Out.println(secret("SGVsbG8!").let(_.utf8).inspect)
 ```
 
 [Deserializing](../../soundness/modules/base-encoding.md#deserializing) shows the error itself.

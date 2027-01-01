@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 4 1 0 180ec96ee175339a1003fad647aae0ef
++       val blob = "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+
+@ 4 1 0 0250313dc0a0f1a402fbec3d3df43991
++       val blob = "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+
+@ 0 4 0 1ea72c39294855350c9e803ae6398d7a
++         case KnownHosts.Verdict.Known   => "connect"
++         case KnownHosts.Verdict.Unknown => "ask before trusting"
++         case KnownHosts.Verdict.Changed => "refuse: the key has changed"
++         case KnownHosts.Verdict.Revoked => "refuse: the key was revoked"

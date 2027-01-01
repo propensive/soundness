@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 3 3 0 1dc08e44e46b1f8406232762cb42f5d8
++         case Media["image/png"](png)   => "a PNG"
++         case Media["image/jpeg"](jpeg) => "a JPEG"
++         case _                         => "something else"
+
+@ 3 3 0 0144345f355b36ec0135f055ae1bc95e
++         case Media["image/png"](png)   => "a PNG"
++         case Media["image/jpeg"](jpeg) => "a JPEG"
++         case _                         => "something else"

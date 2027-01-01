@@ -1,0 +1,137 @@
+jiku 2 release
+
+@ 0 1 0 18b2433bf9d26ef21dae2ef77052fb09
++ val letters = Sequence("a", "b", "c")
+
+@ 0 1 0 1d4c329addfc9b9212d789c419a3b615
++ val ages = Map("Lear" -> 80, "Kent" -> 48)
+
+@ 0 1 0 180a15f7f0f181d814f132167911ffe8
++ Out.println("stressed".reverse)
+
+@ 0 1 0 02d497d6f7322b9b1749b6a9542048ed
++ Out.println(List("ccc", "a", "bb", "d").order(_.length).inspect)
+
+@ 0 1 0 06dc55ccc06150380ee6c7805b8a9654
++ Timsort is stable, so `"a"` and `"d"`, which have the same length, keep their original order.
+
+@ 0 1 0 1154790f433b583d1eb1c9f44cc3082d
++ val players = List(Player("Orsino", 31), Player("Viola", 19), Player("Feste", 44))
+
+@ 0 2 0 0aaf762c5c04846c18ea4ed9743a0cdb
++ val before = List("warn", "warn", "note")
++ val after = List("warn", "warn", "warn", "note", "halt")
+
+@ 0 1 0 1fd08d0efbd1e70d0e80a13f43d08cef
++ Out.println(after.intersect(List("warn", "halt", "halt")).inspect)
+
+@ 0 5 0 1fb2ce884611fb861b2d0cb672722213
++ Out.println(ages.at("Lear").inspect)
++ Out.println(ages.at("Edgar").inspect)
++ Out.println(ages.defines("Lear").inspect)
++ Out.println(ages.define("Edgar", 29).inspect)
++ Out.println(ages.omit("Kent").inspect)
+
+@ 0 3 0 198f43b262fb608a17db77db78dc6526
++   map("Lear") = 80
++   map("Kent") = 48
++   map("Gloucester") = 60
+
+@ 0 2 0 014089629d7e750108beeeb7127a5964
++ Out.println(court.at("Kent").inspect)
++ Out.println((court == ages.define("Gloucester", 60)).inspect)
+
+@ 0 2 0 1e80fd4fc50b3a5c0ebfbf7e4a77394b
++ val anyCase = Discernible.by[Text](_.lower)
++ Out.println(anyCase.equal("Lear", "LEAR").inspect)
+
+@ 0 2 0 106b3be93bc0d78f023d31a6e1a1de96
++ val first = Node("leaf")
++ val second = Node("leaf")
+
+@ 0 1 0 058765947afffe081fa0dcad2c456271
++ Out.println(depths.at(Node("leaf")).inspect)
+
+@ 0 1 0 0212d6dc582056b60e017ac7daa53118
++ val cast = Map.fixed("Lear" -> 80, "Kent" -> 48, "Gloucester" -> 60, "Edgar" -> 28)
+
+@ 0 3 0 156f9c3ec0a8b1bb0c441bfdf5726372
++ Out.println(cast.at("Edgar").inspect)
++ Out.println(cast.at("Fool").inspect)
++ Out.println((cast == court.define("Edgar", 28)).inspect)
+
+@ 0 1 0 0f8847ef63d9ab7b14f2f5b4674154b9
++ Map.fixed("Lear" -> 80, "Kent" -> 48, "Lear" -> 81)
+
+@ 0 6 0 1ff21ca151cb015f00ea20caa7d33a40
++   case ("Hamlet", 'i')  => "Elsinore"
++   case ("Hamlet", 'v')  => "a churchyard"
++   case ("Macbeth", 'i') => "a heath"
++   case ("Macbeth", 'v') => "Dunsinane"
++   case ("Othello", 'i') => "Venice"
++   case ("Othello", 'v') => "Cyprus"
+
+@ 0 3 0 0ac44921a0fc3e5a1aafed4011df0645
++ Out.println(setting("Macbeth", 'i'))
++ Out.println(setting("Othello", 'v'))
++ Out.println(setting("Othello", 'x'))
+
+@ 0 2 0 0e8250e41f9200631ab208f7918e472e
++ The constants which are hashed are literal numbers, characters, booleans and strings,
++ and the cases of an enumeration, whether they stand alone or inside tuples and case
+
+@ 0 3 0 1935566d057c323717fdb621949f68ee
++   case "Hamlet"   => "tragedy"
++   case other       => "unknown"
++   case "Pericles" => "romance"
+
+@ 0 1 0 0a5ee00de475ac4b10e94d50a90ac38b
++ A `switch` does not hash where a hash would cost more than the tests it saves. Fewer than eight
+
+@ 0 5 0 1a9bfa4a5f44549215f9773dc1563b99
++ them, so a `switch` of few cases costs nothing. It gains most among tuples and case
++ classes: choosing among 128 pairs of a text and a character takes an eighth of the time. It
++ gains nothing on a single text, which the compiler already finds by its hash code. Measure before relying on it.
+
+@ 0 4 0 1741717c49c0a0df0718522c89d50b6f
++   buffer.add("Kent")
++   buffer.add("Gloucester")
++   buffer.prepend("Lear")
++   buffer(1) = "Cordelia"
+
+@ 0 1 0 102958c9424940f80eb45653a53fd584
++ troupe.extend(Sequence("Cordelia", "Kent", "Oswald", "Lear"))
+
+@ 0 1 0 1169cee724727fbb0f0de74b1fd40dc8
++ Out.println(troupe.where(_ == "Oswald").inspect)
+
+@ 0 1 0 133a214f8e2430ff136eb61bb0d802c9
++ Out.println(troupe.has("Regan").inspect)
+
+@ 0 2 0 0bb880088208ed4317bbe1ec75f6528a
++ daughters.add("Regan")
++ daughters.add("Goneril")
+
+@ 0 1 0 0eb7a94107eff7dd1cf67d0b56d5da8f
++ daughters.add("Cordelia")
+
+@ 0 2 0 118f787575ee42db1b2500a25695257d
++ val retinue = "Lear" +: Sequence("Kent", "Edgar")
++ val later = retinue :+ "Oswald"
+
+@ 0 1 0 12e0e97ac7306e670a86aafc81a05e2f
++   case _             => Out.println("nobody")
+
+@ 0 1 0 004ce0c04abf576016d38d79b5c781fe
++   case _            => Out.println("nobody")
+
+@ 0 3 0 15a862d6b4c633d0129f3942d4fbfb4f
++ watch.add("Francisco")
++ watch.add("Bernardo")
++ watch.add("Marcellus")
+
+@ 0 4 0 126d6fd0272780d811b1eddd923c3356
++ Out.println("hello".has('e').inspect)
++ Out.println("hello".count(_ == 'l').show)
++ Out.println("hello".filter(_ != 'l'))
++ Out.println("hello world".subsumes("lo wo").inspect)

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 09fb3abe3e6f82251f8f17007c4fc2bf
++       val layer = Chain("Elsinore. ".in[Data], "A platform before the castle.".in[Data])
+
+@ 4 1 0 17ce10bd1c81f89b14b542c0507830c2
++       val layer = Chain("Elsinore. ".in[Data], "A platform before the castle.".in[Data])
+
+@ 4 1 0 1e7c0b0eeb22a134070c72703bce1bb9
++       val layer = Chain("Elsinore. ".in[Data], "A platform before the castle.".in[Data])

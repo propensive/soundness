@@ -1,0 +1,33 @@
+jiku 2 release
+
+@ 0 1 0 189e4987f95bff151c6c460029b5ef35
++           Http.Response(Http.Ok)("Hello, world!")
+
+@ 0 1 0 008f68c508fcdda61e77a5f26460212b
++       val homePage = "<h1>Welcome</h1>"
+
+@ 0 3 0 15f74b3c2b9f739903873ab5cef75643
++             case "/"       => Http.Response(Http.Ok)(homePage)
++             case "/status" => Http.Response(Http.Ok)("OK")
++             case _          => Http.Response(Http.NotFound)("No such page")
+
+@ 0 2 0 1c386424e0e904240e6712283706171f
++ val status = Http.Response(Http.Ok, cacheControl = "no-cache")("""{"status": "ok"}""".read[Json])
++ val moved = Http.Response(Http.Found, location = "/elsewhere")()
+
+@ 0 1 0 011cd343e1779fc11a84f6c90e839f2b
++     Http.Response(Http.Ok)("Hello over h2!")
+
+@ 0 2 0 11b9197fc4a786651d91b8713a2e0b89
++   SocketServer(8443, tls = Tls.keyed(identity("elsinore.example"))).handle:
++     Http.Response(Http.Ok)("Hello over TLS!")
+
+@ 0 2 0 1e3070718555675b1e2cf28da864f1b3
++ identities(host"elsinore.example") = identity("elsinore.example")
++ identities(host"dunsinane.example") = identity("dunsinane.example")
+
+@ 0 1 0 154fe678c0eb93f4082003b8b96d8236
++     Http.Response(Http.Ok)("Hello, whichever name was asked for!")
+
+@ 0 1 0 19dd4242bda50d0f137c7dc8eb4d78ad
++     Http.Response(Http.Ok)("Hello, world!")

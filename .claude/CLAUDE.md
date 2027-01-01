@@ -201,6 +201,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Wildcard imports (e.g., `import fulminate.*`)
 - Errors as subclasses of `fulminate.Error` with descriptive names
 - Use `Optional` from `vacuous` module instead of `Option` (with `Unset` instead of `None`)
+- `Text` is an alias of `String`. Write a plain `"…"` where nothing is substituted, in patterns
+  too, and `t"…"` only for a substitution or the escape `\e`. Every module is compiled with
+  `-Zbare-string`, which hides the methods Java gives a `String`: use Soundness's operation, or
+  `Primitive.charAt(text, 0)` where there is none (its results are never null), or `text.stdlib`
+  for the standard library's. `etc/plain-literals.py` rewrites older code.
 - Heavy use of extension methods (often marked as `inline` or `transparent inline`)
 - Tests extend `Suite(name)` class and implement `run()` method
 - Test names should be descriptive, but under 70 characters

@@ -1,0 +1,11 @@
+jiku 2 language
+
+!         case KnownHosts.Verdict.Known   => t"connect"
+!         case KnownHosts.Verdict.Unknown => t"ask before trusting"
+!         case KnownHosts.Verdict.Changed => t"refuse: the key has changed"
+!         case KnownHosts.Verdict.Revoked => t"refuse: the key was revoked"
+@ 0 4 0 0364414745b0318a019c73a7e20b266f
++         case KnownHosts.Verdict.Known   => t"connect"
++         case KnownHosts.Verdict.Unknown => t"ask before trusting"
++         case KnownHosts.Verdict.Changed => t"refuse: the key has changed"
++         case KnownHosts.Verdict.Revoked => t"refuse: the key was revoked"

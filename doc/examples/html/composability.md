@@ -15,7 +15,7 @@ frame
       given castRenderable: (List[Text] is Renderable in "li") =
         cast => Html.Fragment(cast.map(Li(_))*)
 
-      val fairies = Ul(List(t"Peaseblossom", t"Cobweb", t"Moth"))
+      val fairies = Ul(List("Peaseblossom", "Cobweb", "Moth"))
 frame
   label The same names, where items may not go
   errors show
@@ -25,7 +25,7 @@ frame
       given castRenderable: (List[Text] is Renderable in "li") =
         cast => Html.Fragment(cast.map(Li(_))*)
 
-      val fairies = Div(List(t"Peaseblossom", t"Cobweb", t"Moth"))
+      val fairies = Div(List("Peaseblossom", "Cobweb", "Moth"))
 ##
 ```
 

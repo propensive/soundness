@@ -11,7 +11,7 @@ frame
       import languages.{de, en, es, fr, pl}
 
       val greeting: Polyglot[Text, en & pl & fr & de & es] =
-        en(t"Hello") | pl(t"Cześć") | fr(t"Bonjour") | de(t"Hallo") | es(t"Hola")
+        en("Hello") | pl("Cześć") | fr("Bonjour") | de("Hallo") | es("Hola")
 frame
   label A locale, from a language code
   highlight as[Locale[en..es]]  the languages which the program supports
@@ -19,7 +19,7 @@ frame
       import languages.{de, en, es, fr, pl}
 
       val greeting: Polyglot[Text, en & pl & fr & de & es] =
-        en(t"Hello") | pl(t"Cześć") | fr(t"Bonjour") | de(t"Hallo") | es(t"Hola")
+        en("Hello") | pl("Cześć") | fr("Bonjour") | de("Hallo") | es("Hola")
 
       def welcome(code: Text): Text =
         given locale: Locale[en & pl & fr & de & es] =
@@ -34,9 +34,9 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(welcome(t"es-MX"))
-Out.println(welcome(t"pl"))
-Out.println(welcome(t"tlh"))
+Out.println(welcome("es-MX"))
+Out.println(welcome("pl"))
+Out.println(welcome("tlh"))
 ```
 
 The last code is not one of the five, which is an error, and the program reads it as English.

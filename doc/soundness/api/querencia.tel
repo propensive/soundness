@@ -17,10 +17,10 @@ detail
     import htmlDoms.html4Transitional
     import html4Transitional.*
 
-    val heading: Foreign of "Element" from Browser = document.createElement(t"h1")
+    val heading: Foreign of "Element" from Browser = document.createElement("h1")
 
     Javascript.serialize(heading.remove().expr)
-    // t"document.createElement('h1').remove()"
+    // "document.createElement('h1').remove()"
 
     Button(onclick = heading.remove()).show
     // <button onclick="document.createElement('h1').remove()"></button>
@@ -69,8 +69,8 @@ entry .Browser   the web browser as a foreign ecosystem, whose interfaces are th
       ```scala
       import soundness.*
 
-      val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(t".btn")(0)
-      window.document.createElement(t"p").remove()
+      val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(".btn")(0)
+      window.document.createElement("p").remove()
       ```
 
       A result which WebIDL declares nullable, such as that of `getElementById`, has the
@@ -78,9 +78,9 @@ entry .Browser   the web browser as a foreign ecosystem, whose interfaces are th
       says what is done when it is absent.
 
       Applying `Browser` to the name of a type makes a new value of it, as JavaScript's `new`
-      does: `Browser.Event(t"exit", (bubbles = true))` is `new Event('exit', {'bubbles': true})`,
+      does: `Browser.Event("exit", (bubbles = true))` is `new Event('exit', {'bubbles': true})`,
       checked against the constructor `Event` declares. Selecting the name alone gives the
-      object which has the type's static members: `Browser.URL.canParse(t"/lear")`.
+      object which has the type's static members: `Browser.URL.canParse("/lear")`.
 
       It is distinct from xenophile's general `WebIdl` ecosystem so that it can own the DOM's
       `Interface`, and so that only a `Foreign from Browser` — not one from TypeScript or
@@ -101,8 +101,8 @@ entry .Browser   the web browser as a foreign ecosystem, whose interfaces are th
       ```scala
       import soundness.*
 
-      Javascript.serialize(document.getElementById(t"stage").focus().expr)
-      // t"document.getElementById('stage').focus()"
+      Javascript.serialize(document.getElementById("stage").focus().expr)
+      // "document.getElementById('stage').focus()"
       ```
   entry .window   the page's `window` global, a foreign `Window`
       `Foreign of "Window" from Browser`, rendering as the JavaScript identifier `window`.
@@ -112,7 +112,7 @@ entry .Browser   the web browser as a foreign ecosystem, whose interfaces are th
       ```scala
       import soundness.*
 
-      Javascript.serialize(window.alert(t"hi").expr)   // t"window.alert('hi')"
+      Javascript.serialize(window.alert("hi").expr)   // "window.alert('hi')"
       ```
   entry .worker   a service worker's global, a foreign `ServiceWorkerGlobalScope`
       Rendering as the JavaScript identifier `self`. It is found only in a quote compiled
@@ -128,11 +128,11 @@ entry .Browser   the web browser as a foreign ecosystem, whose interfaces are th
 
       ```scala
       promise:
-        val response = window.fetch(t"/hamlet").await()
+        val response = window.fetch("/hamlet").await()
         val words: Text = response.text().await().call()
         window.alert(words)
       ```
-  entry .applyDynamic   `Browser.Event(t"exit")`: a new foreign value, made by its type's constructor
+  entry .applyDynamic   `Browser.Event("exit")`: a new foreign value, made by its type's constructor
       The arguments are checked against the constructor the type declares, as a method's are.
       A type which is not defined, or which declares no constructor, is a compile error.
   entry .selectDynamic   `Browser.URL`: the object of a type's name, which has its static members
@@ -219,11 +219,11 @@ entry .Javascript   a JavaScript program: rendered from a DOM expression, or com
       ```scala
       import soundness.*
 
-      Javascript.serialize(document.querySelectorAll(t".btn")(0).present.expr)
-      // t"(document.querySelectorAll('.btn')[0] != null)"
+      Javascript.serialize(document.querySelectorAll(".btn")(0).present.expr)
+      // "(document.querySelectorAll('.btn')[0] != null)"
 
-      Javascript.serialize(window.alert(t"it's done").expr)
-      // t"window.alert('it\\'s done')"
+      Javascript.serialize(window.alert("it's done").expr)
+      // "window.alert('it\\'s done')"
       ```
 
 entry .embeddings   the package of the conversion which lets a value be spliced as `$name`
@@ -244,7 +244,7 @@ entry .Pwa   a progressive web application: its manifest, icons, service worker 
 
       val globe: Pwa =
         Pwa
-          ( name    = t"The Globe",
+          ( name    = "The Globe",
             theme   = Chroma(0x8b0000),
             icons   = List(icon(192), icon(512)),
             offline = List(%.on[Www], (% / "hamlet").on[Www]),
@@ -318,6 +318,6 @@ entry .Pwa   a progressive web application: its manifest, icons, service worker 
       ```scala
       globe.serve:
         request.target match
-          case t"/" => Http.Response(Http.Ok)(page)
-          case _    => Http.Response(Http.NotFound)(t"No such page")
+          case "/" => Http.Response(Http.Ok)(page)
+          case _    => Http.Response(Http.NotFound)("No such page")
       ```

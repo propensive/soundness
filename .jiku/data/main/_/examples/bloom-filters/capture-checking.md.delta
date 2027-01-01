@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 6 1 0 0888e9947baaf1eb081b15a7ee535689
++         fairies.add("Oberon")
+
+@ 1 1 0 0fb6bd9c19737bb80a83706ba265f723
++         fairies.add("Titania")
+
+@ 0 2 0 0ba6ddd6c6281c4418914abd94d56b72
++         fairies.add("Oberon")
++         fairies.add("Titania")

@@ -11,7 +11,7 @@ alternative A null is an absent value
 
       case class Player(name: Text, age: Optional[Int])
 
-      val fool: Optional[Player] = safely(t"name: Fool\nage: null".read[Yaml].as[Player])
+      val fool: Optional[Player] = safely("name: Fool\nage: null".read[Yaml].as[Player])
 alternative A null is a fault
   highlight strictYamlNulls  a null goes to the decoder of Int
   code
@@ -20,7 +20,7 @@ alternative A null is a fault
 
       case class Player(name: Text, age: Optional[Int])
 
-      val fool: Optional[Player] = safely(t"name: Fool\nage: null".read[Yaml].as[Player])
+      val fool: Optional[Player] = safely("name: Fool\nage: null".read[Yaml].as[Player])
 ##
 ```
 

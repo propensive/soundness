@@ -16,9 +16,9 @@ frame
 
       val merged =
         Confluence
-          ( Stream.Source(Stream(t"Viola")),
-            Stream.Source(Stream(t"Olivia")),
-            Stream.Source(Stream(t"Orsino")) )
+          ( Stream.Source(Stream("Viola")),
+            Stream.Source(Stream("Olivia")),
+            Stream.Source(Stream("Orsino")) )
         . memoize
 frame
   label Within a supervised scope
@@ -29,9 +29,9 @@ frame
 
       val merged = supervise:
         Confluence
-          ( Stream.Source(Stream(t"Viola")),
-            Stream.Source(Stream(t"Olivia")),
-            Stream.Source(Stream(t"Orsino")) )
+          ( Stream.Source(Stream("Viola")),
+            Stream.Source(Stream("Olivia")),
+            Stream.Source(Stream("Orsino")) )
         . memoize
 ##
 ```

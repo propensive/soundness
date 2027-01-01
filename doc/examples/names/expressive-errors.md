@@ -25,7 +25,7 @@ frame
       inline given Tag is Nominative under
           MustNotStart["0"] & MustNotContain["."] & MustNotEqual[""] = !!
 
-      val error: Name.Error = capture[Name.Error](Name[Tag](t"v1.0"))
+      val error: Name.Error = capture[Name.Error](Name[Tag]("v1.0"))
 ##
 ```
 

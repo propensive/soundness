@@ -29,7 +29,7 @@ detail
 
     supervise:
       val task = async(expensiveComputation())
-      val other = async(t"ready")
+      val other = async("ready")
       (task.await(), other.await())
     ```
 
@@ -150,9 +150,9 @@ entry .supervise   opens a supervised scope: a root `Monitor` under which tasks 
               val parent = async:
                 async:
                   snooze(0.1*Second)
-                  t"finished"
-                t"returned"
-              parent.await()   // t"returned", only once the forgotten child has finished
+                  "finished"
+                "returned"
+              parent.await()   // "returned", only once the forgotten child has finished
       ##
       ```
 
@@ -286,10 +286,10 @@ entry .transfer   spawns a task which owns an exclusive resource, handed over fr
         val output = producer.iterator
 
         producer.transfer: (producer, _, _) ?=>
-          producer().put(t"hello")
+          producer().put("hello")
           producer().finish()
 
-        List.from(output)   // List(t"hello")
+        List.from(output)   // List("hello")
       ```
 
       Take the reader side (`producer.iterator`) *before* transferring the producer, since
@@ -474,12 +474,12 @@ entry .retry   evaluates a block repeatedly under the `Tenacity` in scope, until
 
       def fetchRemoteValue(): Optional[Text] =
         attempts += 1
-        if attempts < 3 then Unset else t"payload"
+        if attempts < 3 then Unset else "payload"
 
       supervise:
         retry: (surrender, persevere) ?=>
           fetchRemoteValue().or(persevere())
-      // t"payload", on the third attempt
+      // "payload", on the third attempt
       ```
 
       A body therefore distinguishes a failure worth retrying from one that never will be, and
@@ -598,7 +598,7 @@ entry .Monitor   a node of the supervision tree: the capability every suspension
       supervise:
         task(n"worker"):
           (monitor.name, monitor.stack, monitor.daemon, monitor.ready)
-        . await()   // (n"worker", t"virtual://worker@…", false, false)
+        . await()   // (n"worker", "virtual://worker@…", false, false)
       ```
 
       Its `#promise` is settled when the scope completes, `#attend` waits for that, and
@@ -1085,7 +1085,7 @@ entry .Async   the naming plane for tasks, and the home of `Async.Error`
   entry .Rules   what a task name may be: a letter, then letters, digits, `-` and `_`
       `MustMatch["[A-Za-z][A-Za-z0-9_-]*"]`: no separator the composed `Monitor#stack` relies
       on (`:`, `/`, `@`, `.`), no whitespace and not empty, so a name can never corrupt the
-      stack or a thread name derived from it. `Name[Async](t"bad/name")` raises `Name.Error`,
+      stack or a thread name derived from it. `Name[Async]("bad/name")` raises `Name.Error`,
       _the name bad/name is not valid because it must match [A-Za-z][A-Za-z0-9_-]*_, and
       `n"bad/name"` is a compile error.
   entry .nominative   the given which holds `Name[Async]` to `.Rules`; import it by name for `n"…"`
@@ -1495,9 +1495,9 @@ entry .probates   the three completion policies, each a `Probate` given to impor
           async:
             snooze(0.05*Second)
             done = true
-          t"returned"
+          "returned"
 
-        parent.await()   // t"returned", once the child has finished under awaitProbate
+        parent.await()   // "returned", once the child has finished under awaitProbate
         done             // true
       ```
 

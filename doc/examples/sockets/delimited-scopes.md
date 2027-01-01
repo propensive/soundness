@@ -13,7 +13,7 @@ frame
       import threads.platformThreads, probates.awaitProbate, codepages.utf8Codepage
 
       def reply(): Unit =
-        val socket = Uds(t"/run/elsinore.sock")
+        val socket = Uds("/run/elsinore.sock")
 
         supervise:
           socket.listen[Data](connection => connection.source.memoize):
@@ -26,12 +26,12 @@ frame
       import threads.platformThreads, probates.awaitProbate, codepages.utf8Codepage
 
       def reply(): Data =
-        val socket = Uds(t"/run/elsinore.sock")
+        val socket = Uds("/run/elsinore.sock")
 
         supervise:
           socket.listen[Data](connection => connection.source.memoize):
             socket.session: connection ?=>
-              connection.send(Stream(t"Who's there?".in[Data]))
+              connection.send(Stream("Who's there?".in[Data]))
               connection.source.memoize
 ##
 ```

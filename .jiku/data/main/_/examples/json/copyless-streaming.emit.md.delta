@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 6 1 0 19722e6820a69d5e13023b464f44da29
++       val json = Play("The Winter's Tale", 5).in[Json]
+
+@ 6 1 0 07db013dd04d8da915a26ce5e7ee8c12
++       val json = Play("The Winter's Tale", 5).in[Json]
+
+@ 6 1 0 1305064a898f80c5086b8f9821d1b393
++       val json = Play("The Winter's Tale", 5).in[Json]

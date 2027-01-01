@@ -14,7 +14,7 @@ frame
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
       val ceremonies = Ceremonies()
 
       def finish(session: Session, answer: Json, stored: WebAuthn.Credential)
@@ -28,7 +28,7 @@ frame
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
       val ceremonies = Ceremonies()
 
       def finish(session: Session, answer: Json, stored: WebAuthn.Credential)

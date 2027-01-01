@@ -1,0 +1,55 @@
+jiku 2 release
+
+@ 0 1 0 1bcf89a34eb236b11eea28ea15fa251d
++ val mediaType = "application/json; charset=UTF-8".as[MediaType]
+
+@ 0 1 0 0ec765a2c5e54d9d0c069f826d99e413
++ Out.println(mediaType.at("charset").inspect)
+
+@ 0 1 0 035dd7f057e295b21f1a4645939f265e
++ Out.println(media"text/html"(charset = "UTF-8").show)
+
+@ 0 1 0 1d98dba9c7a2ef7a03353fa3ffa8605a
++ "application".as[MediaType]
+
+@ 0 1 0 1b5848d1882253df097aed6d0ebd3359
++ val data = "raw bytes".in[Data]
+
+@ 0 3 0 12f535cb61cce0590e017b531e304e2c
++   case Media["image/png"](png) => "a PNG"
++   case Media["image/gif"](gif) => "a GIF"
++   case _                       => "something else"
+
+@ 0 2 0 1e72241dc2d298480a2f598cf1638382
++   case Media["image/jpeg"](jpeg) => "a JPEG"
++   case _                         => "something else"
+
+@ 0 1 0 0dd0f4570e839de61db4d25bd40a8e74
++ def decode(detection: Detection of "image/png" under (? <: Likely)): Text = "decoding"
+
+@ 0 1 0 11d4f1e6b31123140bd190c2a3f7f728
++   case _                               => "something else"
+
+@ 0 2 0 09eda31100909bab0b6f3c294b9dc031
++   case Media["application/json", Likely](json) => "JSON"
++   case _                                       => "something else"
+
+@ 0 2 0 13dd59ca2648f117046021e43e9b4b03
++   case Media["application/zip", Likely](zip) => "a ZIP archive"
++   case _                                     => "something else"
+
+@ 0 1 0 0910595efb5abff60e28f86e2a96bae3
++     expanse.size >= 4 && expanse.read(expanse.size - 4, 4).utf8 == "DONE"
+
+@ 0 5 0 1358d0f244cf77d6042fcca48e59b241
++   "--xyz\r\n" +
++   "Content-Disposition: form-data; name=\"avatar\"; filename=\"me.png\"\r\n" +
++   "\r\n" +
++   "pixels\r\n" +
++   "--xyz--\r\n"
+
+@ 0 1 0 09f648557232f1aa0a1e4d59e0b64e68
++ Out.println(upload.at("avatar").let(_.filename).inspect)
+
+@ 0 1 0 1fcd577ba666281f0f0d301d1a84a1a2
++ one, pass it as a second argument, `Multipart.parse(body, "xyz")`: any preamble before the

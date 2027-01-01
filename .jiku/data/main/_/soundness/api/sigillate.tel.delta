@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0f919ae58b75716307fb565236e72019
++     val token: Text = Jwt(Jwt.Claims(issuer = "globe", subject = "burbage")).sign(key).in[Text]

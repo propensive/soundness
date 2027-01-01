@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 1f3197c7cf4474811dac0b726f1f86c0
++ Out.println(StackTrace.legend.at("λ").inspect)
++ Out.println(StackTrace.legend.at("⊢").inspect)
+
+@ 0 1 0 0f547bcb7d861e3c1b8332260816b972
++ A call such as `note("checkpoint")` gives a text such as `app.scala:42: checkpoint`, with the

@@ -19,7 +19,7 @@ frame
   code
       def result(): Unit = supervise:
         WebDriver.Chrome.headless.session:
-          browser.awaitElement(Name[DomId](t"result"))
+          browser.awaitElement(Name[DomId]("result"))
 frame
   label Ten attempts, further apart each time
   highlight retryTenacities.exponentialTenTimesTenacity  the schedule, chosen once
@@ -28,7 +28,7 @@ frame
 
       def result(): Unit = supervise:
         WebDriver.Chrome.headless.session:
-          browser.awaitElement(Name[DomId](t"result"))
+          browser.awaitElement(Name[DomId]("result"))
 ##
 ```
 

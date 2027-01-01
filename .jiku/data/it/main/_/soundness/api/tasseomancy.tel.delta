@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       val parse = Step(t"parse", 2.0, 1.0)
+!       val typecheck = Step(t"typecheck", 3.0, 0.5)
+!       val emit = Step(t"emit", 1.0, 0.0)
+@ 0 3 0 0b02e49283d63cc71d7856eeec8f597f
++       val parse = Step(t"parse", 2.0, 1.0)
++       val typecheck = Step(t"typecheck", 3.0, 0.5)
++       val emit = Step(t"emit", 1.0, 0.0)

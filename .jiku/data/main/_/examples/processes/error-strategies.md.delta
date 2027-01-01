@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 11d11f7f59f6379417174a9ab192b21b
++           case error: Exec.Error => "not installed"

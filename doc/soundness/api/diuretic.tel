@@ -29,11 +29,11 @@ detail
     import pathInterfaces.javaNioPath
     import instantInterfaces.javaTimeInstant
 
-    def home[path: Instantiable across Paths from Text]: path = path(t"/home/work")
+    def home[path: Instantiable across Paths from Text]: path = path("/home/work")
     val path: java.nio.file.Path = home[java.nio.file.Path]
 
     JavaTimeInstant(0L)                                 // java.time.Instant.EPOCH
-    JavaNioPath.genericize(java.nio.file.Paths.get("/tmp//x").nn)   // t"/tmp/x"
+    JavaNioPath.genericize(java.nio.file.Paths.get("/tmp//x").nn)   // "/tmp/x"
     ```
 
     The two `Long` instances are deliberately asymmetric, matching their domains: a
@@ -64,8 +64,8 @@ entry .JavaIoFile   `java.io.File` as a path: abstracted to its absolute text, i
       import soundness.*
       import pathInterfaces.javaIoFile
 
-      val file: java.io.File = JavaIoFile(t"/tmp/example")
-      JavaIoFile.genericize(file)   // t"/tmp/example"
+      val file: java.io.File = JavaIoFile("/tmp/example")
+      JavaIoFile.genericize(file)   // "/tmp/example"
       ```
 
       Abstraction always gives the absolute path, so a relative `File` is resolved against the
@@ -88,9 +88,9 @@ entry .JavaNioPath   `java.nio.file.Path` as a path: abstracted to its absolute 
       import soundness.*
       import pathInterfaces.javaNioPath
 
-      def home[path: Instantiable across Paths from Text]: path = path(t"/home/work")
+      def home[path: Instantiable across Paths from Text]: path = path("/home/work")
       val path: java.nio.file.Path = home[java.nio.file.Path]
-      JavaNioPath.genericize(path)   // t"/home/work"
+      JavaNioPath.genericize(path)   // "/home/work"
       ```
 
       Instantiation is `Paths.get`, which normalizes redundant separators, so `/tmp//example`
@@ -114,8 +114,8 @@ entry .JavaNetUrl   `java.net.URL` as a URL: abstracted to its text, instantiate
       import soundness.*
       import urlInterfaces.javaNetUrl
 
-      val url: java.net.URL = JavaNetUrl(t"http://localhost:8080/api?q=text")
-      JavaNetUrl.genericize(url)   // t"http://localhost:8080/api?q=text"
+      val url: java.net.URL = JavaNetUrl("http://localhost:8080/api?q=text")
+      JavaNetUrl.genericize(url)   // "http://localhost:8080/api?q=text"
       ```
 
       Ports, paths and query strings round-trip unchanged.

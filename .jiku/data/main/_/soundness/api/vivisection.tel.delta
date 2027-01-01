@@ -1,0 +1,65 @@
+jiku 2 release
+
+@ 0 1 0 1e9001ec6793c0811961c235c7046d0e
++         Debugger(Endpoint("localhost", Port[Tcp](5005))).session:
+
+@ 0 1 0 0dfebc7fd686f7f316072e5b83f534c1
++           case Debugger.Error.Reason.VmDead       => "the VM has exited"
+
+@ 6 1 0 0ffe45416849790f1dd5fb78d18d5379
++                 debug.breakpoint("Main.scala", Ordinal.uniary(12)): stop ?=>
+
+@ 6 1 0 11d39740ac5c10141a6e4f3627fb66b5
++                 debug.breakpoint("Main.scala", Ordinal.uniary(12)): stop ?=>
+
+@ 2 1 0 15ddd27b995bad5702061d85c660dde7
++                 debug.breakpoint("Main.scala", Ordinal.uniary(12)): stop ?=>
+
+@ 0 1 0 15a786f4b6483030194445efe8846c2c
++                 seen.await()   // List("total:42", "tag:\"answer\"", …)
+
+@ 2 1 0 0084c46a0acf52b213978bb8ac75de25
++                 debug.breakpoint("Main.scala", Ordinal.uniary(12)): stop ?=>
+
+@ 0 1 0 0718f214f684e027160041e62d580375
++                 landed.await()   // ("com.example.Main.run", 13)
+
+@ 0 1 0 1a81ea39136d39e71aeaee0524e75ea1
++           val byLine: SourceBreakpoint^ = debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
+
+@ 0 1 0 1e8bdc927a7960b71c24fe6e9ff4fdc1
++           val byMethod: SourceBreakpoint^ = debug.breakpoint("com.example.Ledger", "deposit"): stop ?=>
+
+@ 0 1 0 1411a1dcdc722ea61b46df3a281fb230
++         debug.exceptions(uncaught = true, caught = true, within = "com.example.*"): stop ?=>
+
+@ 0 1 0 00abb2782d2bd35a052a8dfd68e540d1
++             Out.println(t"${info.className}: ${info.message.or("")}")
+
+@ 0 1 0 1937719f0404f4eb089273bbdb1cc3ed
++         debug.watch(t"com.example.Ledger$$Account", "balance"): stop ?=>
+
+@ 0 1 0 1d3494f258a941d01dbff69a771d39c2
++       `Debug.encloses("lear.heath", t"Llear/heath/Storm$;")` is `true`, as it is for a class of
+
+@ 1 1 0 1abd28b26d435c3803f7144c36286da9
++         debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
+
+@ 0 1 0 1dd43a7a73155798170a7db07d334291
++         val payload: Data = Jdwp.Writer(sizes).int(3).string("main").data
+
+@ 0 1 0 18315cf186f7e3a8128d46162e3c2352
++       debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
+
+@ 0 2 0 14cdfd6c56306ee117af9d36e92f9122
++           Out.println(eval.inspect("total"))
++           eval("total + 1")
+
+@ 1 1 0 1f020a29eda9fb3f12fb4d2c238c1ef3
++         debug.breakpoint("Main.scala", Ordinal.uniary(42)): stop ?=>
+
+@ 0 1 0 13323c994ad2e80d1fbccb6f70ca2724
++             eval("total + 1") match
+
+@ 0 1 0 166cfc647720a6441d176dc8a26cb363
++             eval.assign("total", "total*2")

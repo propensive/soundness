@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 00a39c791554268b075e6864700c71ff
++     val pages = List("Home", "Settings", "About")
++     val sidebar = border(Tui.BorderStyle.rounded)(menu(pages, pages.head.or(""), maxWidth = 20))

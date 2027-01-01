@@ -286,7 +286,7 @@ status already uses, so it is not a choice of style, and needs no import:
 ```scala fuel
 run
 ##
-Out.println(gaugeLine(Captioned(Fraction(0.42), t"resolving dependencies"), 60))
+Out.println(gaugeLine(Captioned(Fraction(0.42), "resolving dependencies"), 60))
 ```
 
 A `Sequence[Step]` has five designs, which differ in height:
@@ -311,9 +311,9 @@ import processions.checklistProcession
 
 val steps: Sequence[Step] =
   Sequence
-    ( Step(t"resolve", Standing.Succeeded),
-      Step(t"compile", Standing.Running),
-      Step(t"publish", Standing.Pending) )
+    ( Step("resolve", Standing.Succeeded),
+      Step("compile", Standing.Running),
+      Step("publish", Standing.Pending) )
 
 val checklist = gauge(Reading(steps))
 ```

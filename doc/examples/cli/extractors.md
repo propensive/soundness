@@ -11,21 +11,21 @@ frame
   code
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
-      val Rehearse = Subcommand(t"rehearse", t"run through a scene")
-      val Perform = Subcommand(t"perform", t"stage the whole play")
+      val Rehearse = Subcommand("rehearse", "run through a scene")
+      val Perform = Subcommand("perform", "stage the whole play")
 frame
   label The arguments, matched against them
   highlight Rehearse()  matches the argument `rehearse`
   code
       import backstops.genericErrorMessageBackstop, executives.directExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
-      val Rehearse = Subcommand(t"rehearse", t"run through a scene")
-      val Perform = Subcommand(t"perform", t"stage the whole play")
+      val Rehearse = Subcommand("rehearse", "run through a scene")
+      val Perform = Subcommand("perform", "stage the whole play")
 
       def theatre(args: List[Text]): Unit = application(args):
         arguments match
-          case Rehearse() :: _ => Out.println(t"rehearsing"); Exit.Ok
-          case Perform() :: _  => Out.println(t"performing"); Exit.Ok
+          case Rehearse() :: _ => Out.println("rehearsing"); Exit.Ok
+          case Perform() :: _  => Out.println("performing"); Exit.Ok
           case _               => Exit.Fail(1)
 ##
 ```

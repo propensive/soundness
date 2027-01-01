@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0f78bc3c38d9038b0dc62c525fbac7ad
++         "I am not what I am".encrypt(InitializationVector.random).decrypt.as[Text]
+
+@ 0 1 0 185d4be21a9ecd43116a23fe79d272b6
++         val secret = "I am not what I am".in[Data]

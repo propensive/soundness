@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0d8dc3fa8745d2ec0d19a3eeba670183
++       val greeting: Foreign of "string" from Typescript = play.greet("Viola")
+
+@ 0 1 0 08683b7f3817ed031d2ac3ad098ffa26
++       val greeting: Foreign of "string" from Wit = api.greet("Viola")

@@ -12,11 +12,11 @@ frame
   code
       import strategies.throwUnsafely
 
-      val schema = t"name player\n\ndocument\n  field name String\n  field patron String optional\n"
+      val schema = "name player\n\ndocument\n  field name String\n  field patron String optional\n"
 
       object Players extends Tel.Provider(schema.read[Tel].as[Tels])
 
-      val record = Players.record(t"name Viola\n".read[Tel])
+      val record = Players.record("name Viola\n".read[Tel])
       val name: Text = record.name
       val patron: Optional[Text] = record.patron
 ##

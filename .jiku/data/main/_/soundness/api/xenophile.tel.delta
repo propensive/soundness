@@ -1,0 +1,170 @@
+jiku 2 release
+
+@ 0 1 0 08a7c23efd304350055f3713397085e6
++     library.abs("five")      // does not compile: abs expects an argument of foreign type int
+
+@ 0 1 0 1d03f84cd63afe951975a0dcee9aff08
++       `Facade` which wraps a live Kotlin or Java value so that `make[kotlin.text.Regex]("[0-9]+")`
+
+@ 0 1 0 004dddceb419c98c1f763c55098fced2
++       application (`play.greet("hello")`) and array indexing (`play.tags(0)`) are each a macro
+
+@ 8 1 0 0e46113a0601124c02378dcdc4917935
++       val greeting: Foreign of "string" from Typescript = play.greet("hello")
+
+@ 0 1 0 193049530882dd56166b625b6ff32139
++       The `Conversion[value, Foreign of Topic from Ecosystem]` which lets `"hello"` be passed
+
+@ 0 2 0 078573c10c2776fd078525fedffee6bd
++         Foreign.Expression.Select(Foreign.Expression.Reference("Play"), "scene", "Play")
++       val literal = Foreign.Expression.Literal("hi")
+
+@ 0 1 0 00ea39fa663f8dd6114763f56eed85ed
++         CHeader.Dialect.parse("int add(int a, int b); const char* version(void);")
+
+@ 0 1 0 0a0bda21d5e78ade04555925276df699
++       members("library").let(_("add")).let(_.parameters)
+
+@ 0 2 0 06bbd70b83250195034ccd2eefcc9ff5
++       val add = Prototype(List(Foreign.Type.Named("int"), Foreign.Type.Named("int")), Foreign.Type.Named("int"))
++       val field = Prototype(Unset, Foreign.Type.Named("string"))
+
+@ 0 2 0 0ab876396f275b530a3f7ee8bdfc85b6
++       Javascript.serialize(window.dispatchEvent(Cue("exit")).expr)
++       // "window.dispatchEvent(new Event('exit'))"
+
+@ 0 1 0 0e0bbca71c46ee1a188c23d14170efae
++     val length: Long = library.strlen("hello, world").call[Long]()
+
+@ 0 1 0 18a66fc388dd4ee900377c1618bfd1f2
++       val twelve: Long = library.strlen("hello, world").call[Long]()
+
+@ 0 1 0 1219d3e70f197184035c6de46a63f150
++               ForeignLibrary.downcall("abs", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT))
+
+@ 0 1 0 02590ce8d376dbbc005bc5e2f5b800be
++                 ForeignLibrary.downcall("strlen", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS))
+
+@ 0 2 0 18cf9dca2075386a0f75caff8e41fa29
++       projected("library").let(_("increment")).let(_.result)   // Foreign.Type.Named("int")
++       projected("Point").let(_("x"))                           // a field: parameters Unset
+
+@ 0 1 0 10631195a5264a2301c3a5362192511b
++     entry .library   `"library"`: the synthetic foreign type which holds a header's top-level functions
+
+@ 0 3 0 1d0823956063cbdb0a866cf7f674d904
++         ( "/opt/homebrew/opt/openssl@3/lib/libcrypto.dylib",
++           "libcrypto.so.3",
++           "libcrypto.dylib" )
+
+@ 0 1 0 04827da43aef321f10eeb18a502e9ced
++       val libc = ForeignLibrary.system("long strlen(const char* s);")
+
+@ 0 1 0 13709101d03089fd18729ebbd1125692
++       libc.handle("strlen").invokeWithArguments(text).nn.asInstanceOf[Long]   // 12L
+
+@ 0 1 0 0a5e463ba173659b0dd7cbdf179b4e2b
++       val encoded: Js = summon[Text is Encodable in Js].encoded("hello")
+
+@ 0 1 0 1ed0d6a7c542dcf70b0ff8fa1cf0a53f
++             val failure: Text = error.name   // "not-permitted", "dns-timeout", …
+
+@ 0 1 0 1846b843f461e65616c11263262eed26
++         val method: Wasm.Case of "method" = Wasm.Case["method"]("get")
+
+@ 0 1 0 04a096d99f96b046007b7413f274312f
++       val pair = make[kotlin.Pair[Text, Text]]("a", "b")
+
+@ 0 3 0 155c7b270817065113b6311d8063eded
++       val regex = make[kotlin.text.Regex]("[0-9]+")
++       val matched: Boolean = regex.matches("123")
++       val found: Optional[Facade over kotlin.text.MatchResult] = regex.find("a1b2", 0)
+
+@ 0 1 0 0464ed5fff8e4974062255ef4b627be6
++       assignment through its setter (`parameter.name = "y"`), and assigning to a `val` is a
+
+@ 0 2 0 05cc2ec64623e4e10cc43396711ca81e
++       declare Kotlin defaults fall back to them (`regex.find("a7b")`), and arguments may be
++       named (`regex.find(startIndex = 2, input = "1a2b")`), in any order, with the missing
+
+@ 1 1 0 1843d193ecbd713b109b583e29a0e503
++       val regex = make[kotlin.text.Regex]("[0-9]+")
+
+@ 0 1 0 0139ca2937d12df900879046a7a48b6b
++         regex.replace("a1b2", (m: Facade over kotlin.text.MatchResult) => t"<${m.value}>")
+
+@ 0 1 0 0aad7820ddd8f6490899075a34ab249f
++       val list = make[java.util.ArrayList[Text]](List("a", "bb", "ccc").stdlib)
+
+@ 0 1 0 0335249242156d560a71c4eaf10d44f0
++       `regex.find(startIndex = 2, input = "1a2b")`: each named value is assigned to its
+
+@ 0 1 0 1f8856cf99405f5808b95b2ff4be23c7
++       `make[kotlin.Pair[Text, Text]]("a", "b").tuple` is `("a", "b")`: the `componentN`
+
+@ 0 1 0 02ebae3a2bd24fac0133501e45003ca9
++       to a `Map`, with `String` elements reading as `Text` (`regex.split("a1b2").scala` is a
+
+@ 0 1 0 0cff008c762a2fff0210a86e2a9eca6b
++     `make[kotlin.Pair[Text, Text]]("a", "b")` resolves the class on the compile classpath,
+
+@ 0 2 0 1c99ecb4b7235e0b10d2c6245a9ec8d9
++     val regex = make[kotlin.text.Regex]("[0-9]+")
++     val relaxed = make[kotlin.text.Regex]("[a-z]+", enumEntry[kotlin.text.RegexOption]("IGNORE_CASE"))
+
+@ 0 1 0 1c0636c5290f755b04e92fada1a86549
++     `companion[kotlin.text.Regex].escape("a.b")` reaches the members of `Regex.Companion`
+
+@ 0 1 0 1ad9c94bc6b795b41e3ffc67a7419e3d
++         `Kotlin.Dialect.resolve("kotlin.text.Regex")` is a `Map` from member name to
+
+@ 8 1 0 09161bae47224870080a7f8c848064aa
++       val greeting: Foreign of "string" from Typescript = play.greet("hello")
+
+@ 0 1 0 0fcd44e34c195c5e0cb9476dc2e49cce
++           Typescript.Parser.parse("interface Box<T> { value: T; }\ntype Id = string | number;")
+
+@ 0 1 0 1dd7438c8ddaad2b0469c3b283209bc9
++         declarations.map(_.key)   // List("Box", "Id")
+
+@ 0 1 0 0fdc9cd35fa4bb9917a49a5b2d236048
++         `List("a", "b")`. Two declarations of one name in different namespaces are different
+
+@ 0 2 0 03808c586b30f442177c9b1996a05e77
++           capture[Typescript.Error](Typescript.Parser.parse("type T<A> = A extends string ? number : boolean;")).reason
++         // Typescript.Error.Reason.Unsupported("a conditional type")
+
+@ 0 2 0 0cb27d3b6187fcc80343946b61e1918a
++         val source = "export interface A { x: number; f(x: number): string; f(x: string): number; }"
++         Typescript.Parser.parse(source).bind(_.declaredMembers).map(_.selector)   // List("x", "f")
+
+@ 0 2 0 0f54694dc558592910099b851e5f9f25
++         val members = Typescript.Dialect.parse("interface A { x: number; }\ninterface B extends A { y: number; }")
++         members.at("B").let(_.keys)   // x and y
+
+@ 0 2 0 0cf7a497e1e6bbdc1eb949fd38fda18d
++         val source = "interface Circle : Shape { readonly attribute double radius; };"
++         WebIdl.Parser.parse(source).map(_.named)   // List("Circle")
+
+@ 0 2 0 0620ded0961d233c19429d56a3bfe02c
++         val source = "interface Shape { readonly attribute octet sides; };\ninterface Circle : Shape { readonly attribute double radius; };"
++         WebIdl.Dialect.parse(source).at("Circle").let(_.keys)   // sides and radius
+
+@ 0 1 0 01282088aa6e7ad3014e18c8428a7e8d
++             val greeting: Foreign of "string" from Wit = api.greet("hi")
+
+@ 0 1 0 02bdbafca7dbefa6153f90a4a69dbd35
++             val found: Foreign of ("string" | "none") from Wit = api.lookup("k")
+
+@ 0 2 0 1593b0f6e3336f54107428bcf96f020c
++         val source = "package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
++         Wit.Parser.parse(source).map(_.packageName)   // List("wasi:random")
+
+@ 0 3 0 0424225e4e7a586711f8963e99787235
++         val wit = "package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
++         Wit.Dialect.parse(wit).at("random").let(_.at("get-random-u64")).let(_.module)
++         // "wasi:random/random@0.2.0"
+
+@ 0 2 0 18cc27759ae3a8d505be76452b942a2f
++         Wit.Dialect.worlds(source).at("service").let(_.imports)
++         // List("wasi:io/streams@0.2.0", "test:demo/helper@1.0.0")

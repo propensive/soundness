@@ -8,11 +8,11 @@ companion is the axis, and a case added to it is a case tested.
 compile
 frame
   label Values, listed
-  highlight Axis(t"acts")(3,..5)
+  highlight Axis("acts")(3,..5)
   code
       object Tests extends Suite(m"Play tests"):
         def run(): Unit =
-          test(m"a play has an interval").over(Axis(t"acts")(3, 5)): acts =>
+          test(m"a play has an interval").over(Axis("acts")(3, 5)): acts =>
             acts/2
           . assert((acts, interval) => interval > 0)
 frame

@@ -18,14 +18,14 @@ frame
       val greeting = play.greet(42)
 frame
   label Text is a string
-  highlight t"Viola"  a Scala Text, passed as a TypeScript string
+  highlight "Viola"  a Scala Text, passed as a TypeScript string
   code
       given (Interface in Typescript at "/xenophile/definitions.ts") =
         Interface[Typescript](cp"/xenophile/definitions.ts")
 
       val play: Foreign of "Play" from Typescript = Foreign["Play", Typescript]
 
-      val greeting = play.greet(t"Viola")
+      val greeting = play.greet("Viola")
 ##
 ```
 

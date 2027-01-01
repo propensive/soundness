@@ -1,0 +1,145 @@
+jiku 2 release
+
+@ 0 1 0 1a361e006e56d2a017a44f7643e1c822
++     val cursor = Cursor(Iterator("hello ", "world"))
+
+@ 0 1 0 0b3a2051513e306915f98cd2d62abe6b
++       cursor.grab(start, cursor.mark)   // "ello", materialized across the two chunks
+
+@ 0 1 0 0fa7d1ff594903310b01de83c23aa37e
++     val bytes: Data = "The quick brown fox".in[Data]
+
+@ 4 1 0 09f175e27742be040b22c99efbe0b6af
++             val cursor = Cursor(Iterator("name = ", "Zephyrine"))
+
+@ 4 1 0 02b1cefc679a12381caa27e2acf9dc14
++             val cursor = Cursor(Iterator("name = ", "Zephyrine"))
+
+@ 9 1 0 1714ca0bee3581d106705ebd6c0de8d2
++               cursor.grab(start, cursor.mark)   // "name"
+
+@ 4 1 0 1f0a7f5df0af92de0c4c4f4d898248e0
++             val cursor = Cursor(Iterator("name = ", "Zephyrine"))
+
+@ 9 1 0 15c1188fbcfae9540740de3045b164bd
++               cursor.grab(start, cursor.mark)   // "name"
+
+@ 4 1 0 149e9d09d0470f3a0404848511607e4e
++             val cursor = Cursor(Iterator("name = ", "Zephyrine"))
+
+@ 9 1 0 0ae3f49379269c371ad4aae001bcff13
++               cursor.grab(start, cursor.mark)   // "name"
+
+@ 0 1 0 1ea641e4b6b290f703fd17a9e062e8d4
++             val value: Text = cursor.take("")(9)   // "Zephyrine", refilled from the second chunk
+
+@ 0 1 0 1b4ac8db708a882610cac2dd8fe21569
++       val bytes: Data = "GET / HTTP/1.1\r\n".in[Data]
+
+@ 0 2 0 0df4b2da19b9d45c01c547341be287ef
++       val chunked = Cursor(Iterator("one", "two", "three"))
++       val streamed = Cursor[Text](Stream(Iterator("ab", "cd")))
+
+@ 0 2 0 1e4fa448a7b0e0ef01a5c9fa61bacdab
++         val boundary = Cursor.Delimiter("\r\n--frontier".in[Data])
++         val cursor = Cursor("part one\r\n--frontier\r\npart two".in[Data])
+
+@ 0 1 0 0444ed26c5433cf81bb38909ee743192
++       val cursor = Cursor("{}")
+
+@ 0 1 0 0245d0794ea30c5807e391d6064030a2
++       val cursor = Cursor("HTTP/1.1".in[Data])
+
+@ 0 1 0 05bebe825de5b534074fb77797c3da14
++       val cursor = Cursor("abc")
+
+@ 0 1 0 11989e62a2df63e21bf4005a4f832a30
++       val cursor = Cursor("key=value".in[Data])
+
+@ 0 1 0 126f32416c53c0a207baf119ae5a7e0c
++       val cursor = Cursor(Iterator("one", "two", "three"))
+
+@ 0 1 0 1ac897f5df117e691f4a214b4741d1e6
++         cursor.grab(start, cursor.mark)   // "onetwot"
+
+@ 0 1 0 1a54513798c566c9110629848a01d1f7
++       val cursor = Cursor("abcd")
+
+@ 0 1 0 1b215ced3d9f2a3d05a03f694e467934
++       val stream = "hello".stream
+
+@ 0 1 0 1dad14e2d4dfa6cb18065a1f3095df63
++       val cursor = Cursor("one\ntwo")
+
+@ 0 1 0 10afb423d6c84f7e11e0b81f2642e0a9
++       val cursor = Cursor("a\nb\nc".in[Data])
+
+@ 0 1 0 0118432fc424a220047be4bef12e3f73
++       val stream = Stream(Iterator("ab", "cd"))
+
+@ 0 1 0 05163ffe2d75ef6516d44825e935aaec
++         val payload: Data = "body".in[Data]
+
+@ 0 1 0 1c5b97c24680db870d73755175ce873a
++     val bytes: Data = "hello".in[Data]
+
+@ 0 1 0 0841063399fbdbef1fd9c23daa375f84
++     Iterator("a", "b").stream.memoize                 // "ab"
+
+@ 0 1 0 14a1c9e9619c69440d1984add2658069
++           intake.put("abc".in[Data])
+
+@ 0 1 0 0a35f0aba06068c009b25aa85100c0b5
++       val payload: Data = "a long body".in[Data]
+
+@ 0 1 0 029581c67bfd27e70ec6b4a2d60cbb47
++       val doubled: Data = Duct.feed("ab".in[Data], Doubler())   // the bytes of "aabb"
+
+@ 0 1 0 08c3da08f4303f1b0452fc3d476e3bbe
++       val text: Text = "résumé"
+
+@ 0 2 0 13f323b81dadbdc500bc2fd56efe8836
++       val bytes: Data = "The quick brown fox".in[Data]
++       bytes.stream.via(summon[Charset]).memoize   // "The quick brown fox"
+
+@ 0 1 0 0cdc50a213e5d7160e08ba61cc8e935c
++           "payload".in[Data].stream.pump(intake)
+
+@ 0 1 0 0d4c1a22efd3ed870d53d4b33f389bc6
++           text.put("résumé")
+
+@ 0 1 0 108f2fe17546d2751eafdcb27c12aa2e
++       Stream(Iterator("ab", "cde")).drain: region =>
+
+@ 0 1 0 083fd92bea86153711677ae6375e552f
++       Stream(Iterator("ab", "cd", "e")).memoize   // "abcde"
+
+@ 0 1 0 03839f6bb68318350dc9cce65f20c976
++         producer.put("name,count")
+
+@ 0 1 0 0095432741e90cfd128848fbe08f8456
++         producer.put("apples,3")
+
+@ 0 1 0 0852be1a59f30ce9051dfddd5147cedc
++         producer.put("payload".in[Data])
+
+@ 0 1 0 18a9aa70c31566a1091d1240f1befc79
++           producer().put("12345678901")
+
+@ 0 1 0 032f2740c0d8d1841218ae445525f448
++         reader.to[List]   // List("1234", "5678", "901")
+
+@ 0 1 0 08de0925e3f87d0401ed5d81d39a581e
++         producer.put("--hello--", 2.z, 5)   // "hello"
+
+@ 0 1 0 1294604e285400fd11ec24a0248dde08
++         producer.put("abcdefgh")
+
+@ 0 1 0 0c4a08acd7536ef5156b8018d4dded4f
++       blocks.reverse   // List("abcd", "efgh")
+
+@ 0 1 0 0d032be5b12c1a9b1497630ffc093c88
++         producer.put("résumé")
+
+@ 0 1 0 00cf5ea19209fe4b04b295a6e887a4f2
++       zephyrine.Utf8.decode(bytes, 0, 3)             // "aé"

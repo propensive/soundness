@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 2 0 1d3d7191e7a6255f0a6dc3e5461932c8
++   case truetype: Truetype => "TrueType outlines"
++   case opentype: Opentype => "PostScript outlines"
+
+@ 0 1 0 033d21904ea611cc1a5f7d5c7562497a
++ def measure(font: Sfnt): Quantity[Ems[1]] = font.width("Hello world")
+
+@ 0 1 0 0aaccda59c7502cc149f9f4041d7fbca
++   t"${font.fontName.or("?")} (${font.familyName.or("?")}), ${font.post.italicAngle.show}°"
+
+@ 0 1 0 0a1ba2da4818d1f01307e5dcd61bea78
++ row  a named feature, `Face.Feature.OldstyleNumerals`  a feature from a tag, `Face.Feature("ss03")`
+
+@ 0 1 0 0c030e5fd7e8f69e0e6cf05bf6dd27f5
++ def reduce(font: Truetype): Truetype = font.subset("Hello world")

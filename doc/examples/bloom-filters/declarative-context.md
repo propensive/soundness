@@ -13,7 +13,7 @@ alternative BLAKE3
       import Blake3.hash
 
       val seen = BloomFilter[Text](10_000, 0.01)[Blake3]
-      val cast = seen ++ List(t"Viola", t"Feste")
+      val cast = seen ++ List("Viola", "Feste")
 alternative MurmurHash3
   highlight Murmur3.hash  about a fifth of the work
   highlight permitNonCryptographicHashes  it is not a cryptographic hash
@@ -23,7 +23,7 @@ alternative MurmurHash3
       import cryptoPermits.permitNonCryptographicHashes
 
       val seen = BloomFilter[Text](10_000, 0.01)[Murmur3]
-      val cast = seen ++ List(t"Viola", t"Feste")
+      val cast = seen ++ List("Viola", "Feste")
 ##
 ```
 

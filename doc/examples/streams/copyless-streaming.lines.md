@@ -13,7 +13,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import lineSeparation.adaptiveLinefeedLineSeparation
 
-      val blocks = Chain(t"Rosencrantz\nGuild".in[Data], t"enstern\nOsric".in[Data])
+      val blocks = Chain("Rosencrantz\nGuild".in[Data], "enstern\nOsric".in[Data])
 frame
   label The lines, whole
   highlight delineate.records
@@ -21,7 +21,7 @@ frame
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
       import lineSeparation.adaptiveLinefeedLineSeparation
 
-      val blocks = Chain(t"Rosencrantz\nGuild".in[Data], t"enstern\nOsric".in[Data])
+      val blocks = Chain("Rosencrantz\nGuild".in[Data], "enstern\nOsric".in[Data])
       val courtiers = Stream(blocks).delineate.records.to[List]
 ##
 ```

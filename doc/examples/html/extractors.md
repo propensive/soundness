@@ -11,8 +11,8 @@ frame
       import htmlDoms.whatwg, htmlDoms.whatwg.*
 
       def role(item: Html): Text = item match
-        case h"<li>Oberon</li>" => t"king"
-        case _                  => t"unknown"
+        case h"<li>Oberon</li>" => "king"
+        case _                  => "unknown"
 frame
   label A pattern which binds the item's body
   highlight $body  whatever the item holds, as `Html`
@@ -21,7 +21,7 @@ frame
 
       def role(item: Html): Text = item match
         case h"<li>$body</li>" => body.show
-        case _                 => t"unknown"
+        case _                 => "unknown"
 ##
 ```
 

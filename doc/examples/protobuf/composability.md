@@ -14,7 +14,7 @@ frame
       case class Mark(@field(1) row: Int, @field(2) seat: Int)
       case class Ticket(@field(1) mark: Mark, @field(2) play: Text)
 
-      val ticket: Protobuf = Ticket(Mark(3, 4), t"Pericles").in[Protobuf]
+      val ticket: Protobuf = Ticket(Mark(3, 4), "Pericles").in[Protobuf]
 frame
   label Its first field, replaced
   highlight _(Prim)..)  field 1, replaced
@@ -25,7 +25,7 @@ frame
       case class Mark(@field(1) row: Int, @field(2) seat: Int)
       case class Ticket(@field(1) mark: Mark, @field(2) play: Text)
 
-      val ticket: Protobuf = Ticket(Mark(3, 4), t"Pericles").in[Protobuf]
+      val ticket: Protobuf = Ticket(Mark(3, 4), "Pericles").in[Protobuf]
       val moved: Protobuf = ticket.lens(_(Prim) = Mark(7, 8))
 ##
 ```

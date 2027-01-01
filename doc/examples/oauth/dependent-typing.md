@@ -13,7 +13,7 @@ alternative RSA
       import providers.javaBaseProvider, cloaks.heapCloak
 
       def subject(authorization: Authorization, keys: Jwks): Optional[Text] =
-        Oidc.identify[Rsa[2048]](authorization, keys, t"https://accounts.example", t"globe")
+        Oidc.identify[Rsa[2048]](authorization, keys, "https://accounts.example", "globe")
         . claims.subject
 alternative ECDSA
   highlight Ecdsa[256]  accepts ES256, and nothing else
@@ -22,7 +22,7 @@ alternative ECDSA
       import providers.javaBaseProvider, cloaks.heapCloak
 
       def subject(authorization: Authorization, keys: Jwks): Optional[Text] =
-        Oidc.identify[Ecdsa[256]](authorization, keys, t"https://accounts.example", t"globe")
+        Oidc.identify[Ecdsa[256]](authorization, keys, "https://accounts.example", "globe")
         . claims.subject
 ##
 ```

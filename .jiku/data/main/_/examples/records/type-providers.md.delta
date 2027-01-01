@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 4 1 0 03e79b72f7a35fa31a875db0788e8fd5
++       object Play extends Json.Provider("""{
+
+@ 0 1 0 02e361ec542fc0f41223be78055db460
++       val record = Play.record("""{"name": "Hamlet", "acts": 5}""".read[Json])
+
+@ 4 1 0 14ad96e1bc13707b16b9da6352247293
++       object Play extends Json.Provider("""{
+
+@ 0 1 0 0858ef4a7dcf5143147c9343cca64f62
++       val tuple = Play.tuple("""{"name": "Hamlet", "acts": 5}""".read[Json])

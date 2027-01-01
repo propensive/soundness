@@ -23,7 +23,7 @@ frame
 
       case class Sample(@field(1) value: Int, @field(7) name: Text)
 
-      val bytes: Text = Sample(150, t"Puck").in[Protobuf].encode.serialize[Hex]
+      val bytes: Text = Sample(150, "Puck").in[Protobuf].encode.serialize[Hex]
 ##
 ```
 

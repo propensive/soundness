@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 1082593ff3142a7a1fde224d369c1d59
++       given globe: Environment = name => if name == "COLUMNS" then "80" else Unset
+
+@ 4 1 0 14aa02361bf410f0091179e629034ee4
++       given globe: Environment = name => if name == "COLUMNS" then "80" else Unset
+
+@ 4 1 0 1a8197718a1223490debb8e7f4eb8b3a
++       given globe: Environment = name => if name == "COLUMNS" then "80" else Unset

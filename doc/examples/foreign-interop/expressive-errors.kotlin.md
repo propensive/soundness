@@ -10,16 +10,16 @@ frame
   label A method Kotlin's Regex does not have
   errors show
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
+      val number = make[kotlin.text.Regex]("[0-9]+")
 
-      val numeric: Boolean = number.matchs(t"1599")
+      val numeric: Boolean = number.matchs("1599")
 frame
   label The one it has
   highlight matches  declared by Kotlin as matches(input: CharSequence): Boolean
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
+      val number = make[kotlin.text.Regex]("[0-9]+")
 
-      val numeric: Boolean = number.matches(t"1599")
+      val numeric: Boolean = number.matches("1599")
 ##
 ```
 

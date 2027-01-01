@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 0cb21e82a9b1ae3818249283e6d0fec2
++     val parsed: Uuid = Uuid.parse("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c")
+
+@ 0 1 0 185b51a993d5f83f1469b901b0a0d57c
++     known.text      // "a0cb16f0-d41e-4c28-862f-bd6164bbcc8c"
+
+@ 0 1 0 10cb0856fd036f9e0c358bfee458c332
++       "not-a-uuid" match
+
+@ 0 1 0 0e7f21646ad12c53110d625a2d2f0bdb
++       Uuid.parse("a0cb16f0-d41e-4c28-862f-bd6164bbcc8c").msb   // -6860364383762101208L

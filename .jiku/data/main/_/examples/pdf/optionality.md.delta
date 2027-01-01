@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 017b401954988e6108d463983c395d51
++   highlight or(pdf.info.author).or("Anonymous")  each absence is answered in turn
+
+@ 0 1 0 0e8224c37d772e1517f403546044e362
++           pdf.info.title.or(pdf.info.author).or("Anonymous")

@@ -39,8 +39,8 @@ function, `_.children`:
 case class Taxon(name: Text, children: List[Taxon] = Nil)
 
 val animalia = Taxon
-  ( t"animalia",
-    List(Taxon(t"chordata", List(Taxon(t"mammalia"))), Taxon(t"arthropoda")) )
+  ( "animalia",
+    List(Taxon("chordata", List(Taxon("mammalia"))), Taxon("arthropoda")) )
 
 val diagram = TreeDiagram.by[Taxon](_.children)(animalia)
 ```
@@ -86,7 +86,7 @@ import laneDagStyles.boxDrawingLaneDagStyle
 import textMetrics.uniformMetric
 import strategies.throwUnsafely
 
-val history = Dag(t"C" -> Set(t"B"), t"B" -> Set(t"A"), t"A" -> Set())
+val history = Dag("C" -> Set("B"), "B" -> Set("A"), "A" -> Set())
 ```
 
 ```scala fuel
@@ -99,10 +99,10 @@ A history which branches and merges needs a second lane:
 
 ```scala
 val merged = Dag
-  ( t"merge" -> Set(t"feature", t"fix"),
-    t"feature" -> Set(t"base"),
-    t"fix" -> Set(t"base"),
-    t"base" -> Set() )
+  ( "merge" -> Set("feature", "fix"),
+    "feature" -> Set("base"),
+    "fix" -> Set("base"),
+    "base" -> Set() )
 ```
 
 ```scala fuel
@@ -151,7 +151,7 @@ row  `Extender`  a line carried down past a node  `extender`  `│` and a space
 ```
 
 ```scala
-val myStyle = TreeDiagram.TextualStyle[Text](t"  ", t"└─", t"├─", t"│ ")
+val myStyle = TreeDiagram.TextualStyle[Text]("  ", "└─", "├─", "│ ")
 ```
 
 A style is parameterized by the type of line, and is not fixed to `Text`. A diagram can

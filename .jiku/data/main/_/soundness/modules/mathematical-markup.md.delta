@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 01caeecd15b326dc196c43fc8ed3fa45
++ Out.println(Math(Msup(Mi("x"), Mn("2"))).in[Xml].show)
+
+@ 0 1 0 1d18f15d9cbaa28304529fbf1cf95ad9
++ val square = Math(Msup(Mi("x"), Mn("2")))
+
+@ 0 1 0 128a397b23219ac2155e97b29e39d950
++ "<p>not mathematics</p>".read[Math]
+
+@ 0 1 0 1416f399b5f33e390097a61e2acf877e
++ val quadratic = Ergo.parse("(x = (-b ± √(b↗2 - 4 a c))/(2 a))")
+
+@ 0 1 0 1369b6a541357e1b02f81439e8bcaa0f
++ Out.println(Ergo.parse("(∑↓(i = 1)↑n i↗2)").in[Xml].show)
+
+@ 0 2 0 19cd674c42370fff1973fa7908f0ff09
++ Out.println(Ergo.parse("((x↗2)●(red))").in[Xml].show)
++ Out.println(Ergo.parse("(x↗2●(red))").in[Xml].show)
+
+@ 0 1 0 1a75fde9ad80e83f1b702dc334713718
++ Ergo.serialize(Math(Mtext("hello")))

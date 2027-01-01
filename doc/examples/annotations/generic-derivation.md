@@ -11,14 +11,14 @@ frame
   code
       case class Scene(place: Text, act: Int, number: Int)
 
-      val scene = Scene(t"Elsinore", 3, 1)
+      val scene = Scene("Elsinore", 3, 1)
 frame
   label Its numbers, and its text
   highlight membersOfType[Int]  a Map of Text to Int
   code
       case class Scene(place: Text, act: Int, number: Int)
 
-      val scene = Scene(t"Elsinore", 3, 1)
+      val scene = Scene("Elsinore", 3, 1)
 
       val numbers = scene.membersOfType[Int]
       val words = scene.membersOfType[Text]

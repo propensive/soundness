@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1196ec1216c0d6e91141a71530762d47
++       val formula = Math(Msup(Mi("b"), Mn("2")))

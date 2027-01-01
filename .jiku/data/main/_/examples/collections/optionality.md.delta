@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 2 0 160bd9153e220d79008d2d795a449292
++       val ages = Map("Lear" -> 80, "Kent" -> 48)
++       val age: Int = ages.at("Edgar")
+
+@ 2 2 0 1efc042881ae2fee056c0afced2f2be0
++       val ages = Map("Lear" -> 80, "Kent" -> 48)
++       val age: Optional[Int] = ages.at("Edgar")
+
+@ 0 3 0 1b1bfee46749e94d0d4c1a5e4f66dc70
++       val ages = Map("Lear" -> 80, "Kent" -> 48)
++       val age: Optional[Int] = ages.at("Edgar")
++       val line: Text = age.lay("Edgar's age is not known")("Edgar is " + _.show)

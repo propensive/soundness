@@ -1,0 +1,7 @@
+jiku 2 language
+
+!     speed.show                             // t"2.50 m·s¯¹"
+!     speed.dimension                        // t"velocity"
+@ 0 2 0 193d93689d7a84bf1e1c16f152e37fe7
++     speed.show                             // t"2.50 m·s¯¹"
++     speed.dimension                        // t"velocity"

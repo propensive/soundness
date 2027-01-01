@@ -26,7 +26,7 @@ detail
     import textSanitizers.skipSanitizer
 
     val path: Path on Linux = temporaryDirectory[Path on Linux] / "hello.zip"
-    val entry = Zip.Entry(% / "docs" / "hello.txt", t"Hello world".in[Data])
+    val entry = Zip.Entry(% / "docs" / "hello.txt", "Hello world".in[Data])
     path.write(Zipfile(List(entry)))
 
     Zipfile.read(path).entry(% / "docs" / "hello.txt").read[Text]
@@ -80,7 +80,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
       val ref: Path on Zip = % / "META-INF" / "services" / "app.Plugin"
 
       val archive: Data =
-        Zipfile(List(Zip.Entry(ref, t"app.DefaultPlugin".in[Data]))).serialize.read[Data]
+        Zipfile(List(Zip.Entry(ref, "app.DefaultPlugin".in[Data]))).serialize.read[Data]
 
       archive.open[Zip]():
         zipfile.entry(ref).read[Text]
@@ -169,7 +169,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
           code
               import charsets.utf8Charset
 
-              Zip.Entry(% / "log.txt", (t"tick "*1000).in[Data]).method
+              Zip.Entry(% / "log.txt", ("tick "*1000).in[Data]).method
               // Zip.Method.Deflate
         alternative Stored
           code
@@ -177,7 +177,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
 
               locally:
                 given Zip.Compression = Zip.Compression.Stored
-                Zip.Entry(% / "log.txt", (t"tick "*1000).in[Data]).method
+                Zip.Entry(% / "log.txt", ("tick "*1000).in[Data]).method
                 // Zip.Method.Stored
         alternative `Deflate(0)`
           code
@@ -185,7 +185,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
 
               locally:
                 given Zip.Compression = Zip.Compression.Deflate(0)
-                Zip.Entry(% / "log.txt", (t"tick "*1000).in[Data]).method
+                Zip.Entry(% / "log.txt", ("tick "*1000).in[Data]).method
                 // Zip.Method.Stored
         ##
         ```
@@ -205,8 +205,8 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         import charsets.utf8Charset
 
         val ref: Path on Zip = % / "notes" / "today.txt"
-        val entry: Zip.Entry = Zip.Entry(ref, t"Hello world".in[Data])
-        val stamped: Zip.Entry = Zip.Entry.at(ref, t"Hello world".in[Data], 1709214330000L)
+        val entry: Zip.Entry = Zip.Entry(ref, "Hello world".in[Data])
+        val stamped: Zip.Entry = Zip.Entry.at(ref, "Hello world".in[Data], 1709214330000L)
 
         entry.read[Text]
         (entry.method, entry.uncompressedSize, entry.compressedSize)
@@ -236,7 +236,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         ```scala
         import soundness.*
 
-        Zip.Entry.at(% / "a.txt", t"x".in[Data], 1709214330000L)
+        Zip.Entry.at(% / "a.txt", "x".in[Data], 1709214330000L)
         ```
     entry .streamable   reads an entry's decompressed content as bytes, or as any decodable type
         The `Streamable by Data over Credit` given, so an entry can be `read[Text]`, `read[Data]`
@@ -288,7 +288,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
 
         given Zip.Compression = Zip.Compression.Stored
 
-        Zip.Entry(% / "lib" / "libapp.so", t"payload".in[Data]).aligned(4096)
+        Zip.Entry(% / "lib" / "libapp.so", "payload".in[Data]).aligned(4096)
         ```
     entry #asDirectory   the same entry, recorded as a directory
         Its name serializes with a trailing `/` and the DOS directory attribute is set.
@@ -302,7 +302,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         import soundness.*
         import charsets.utf8Charset
 
-        val entry = Zip.Entry(% / "run.sh", t"echo hi".in[Data])
+        val entry = Zip.Entry(% / "run.sh", "echo hi".in[Data])
         entry.withHeaders(externalAttributes = 0x81ed0000L, versionMadeBy = 0x031e)
         ```
   entry .Error   a failure to read, write or open a ZIP archive, with the reason
@@ -316,7 +316,7 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
         import soundness.*
         import strategies.throwUnsafely
 
-        capture[Zip.Error](Zipfile.read(t"not a zip file".in[Data])).reason
+        capture[Zip.Error](Zipfile.read("not a zip file".in[Data])).reason
         // Zip.Error.Reason.MissingEocd
         ```
     entry .Reason   what was wrong with a ZIP archive or operation, each with a stable number
@@ -424,9 +424,9 @@ entry .Zipfile   a ZIP archive as an immutable value: its entries, comment and l
       import temporaryDirectories.systemTemporaryDirectory
 
       val path: Path on Linux = temporaryDirectory[Path on Linux] / "notes.zip"
-      val entries = List(Zip.Entry(% / "a.txt", t"alpha".in[Data]))
+      val entries = List(Zip.Entry(% / "a.txt", "alpha".in[Data]))
 
-      path.write(Zipfile(entries, comment = t"generated"))
+      path.write(Zipfile(entries, comment = "generated"))
 
       val notes: Zipfile = Zipfile.read(path)
       notes.entries.map(_.ref.encode)
@@ -456,7 +456,7 @@ entry .Zipfile   a ZIP archive as an immutable value: its entries, comment and l
       import soundness.*
       import strategies.throwUnsafely
 
-      capture[Zip.Error](Zipfile.read(t"this is not a zip file".in[Data])).reason
+      capture[Zip.Error](Zipfile.read("this is not a zip file".in[Data])).reason
       ```
   entry .rebase   shifts a ZIP64 archive's one physical offset, after bytes are prepended to it
       Every offset a ZIP archive records is relative to its central directory, with one
@@ -502,7 +502,7 @@ entry .Jar   the form for Java archives: `path.open[Jar]()` gives a ZIP handle w
       import strategies.throwUnsafely
       import temporaryDirectories.systemTemporaryDirectory
 
-      val manifest = Jar.manifest(t"Manifest-Version" -> t"1.0", t"Main-Class" -> t"app.Main")
+      val manifest = Jar.manifest("Manifest-Version" -> "1.0", "Main-Class" -> "app.Main")
       val jar: Path on Linux = temporaryDirectory[Path on Linux] / "app.jar"
       jar.write(Zipfile(List(manifest)))
 

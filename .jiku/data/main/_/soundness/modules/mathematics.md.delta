@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 2 0 06ce9ba2c4d0f7a41088cbfe1973e075
++ Out.println(Matrix[2, 2]((1.0, 2.0), (3.0, 4.0)).inverse.let(_.inspect).or("singular"))
++ Out.println(Matrix[2, 2]((1.0, 2.0), (2.0, 4.0)).inverse.let(_.inspect).or("singular"))
+
+@ 0 1 0 0fcef5c38c7de51d0b3a119c57adfc7a
++ Out.println(Matrix[2, 2]((2.0, 1.0), (1.0, 2.0)).eigenvalues.let(_.inspect).or("none"))
+
+@ 0 1 0 17e71bda713b2f29081b6fd1d9d4d063
++ val items = List("zero", "one", "two", "three", "four", "five")

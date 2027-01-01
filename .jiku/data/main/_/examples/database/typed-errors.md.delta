@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1a1a18387c8722810ebc32bc20bfbf4d
++       val alpha = Box("alpha").reference()
+
+@ 0 1 0 0bf4ad1cc9a4e5cd196ee9a038f9e3cc
++       val alpha: Optional[Boolean] = safely(known("alpha"))

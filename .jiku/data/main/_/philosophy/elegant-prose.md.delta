@@ -1,0 +1,18 @@
+jiku 2 release
+
+@ 0 3 0 1e22f0c593b7030c0b372bf979f841e1
++       case "/"       => Http.Response(Http.Ok)(homePage)
++       case "/status" => Http.Response(Http.Ok)("OK")
++       case _          => Http.Response(Http.NotFound)("No such page")
+
+@ 0 1 0 0200e5737502e6ba161ff5bfb1724fdf
++ worktree.merge(Git.Branch("feature"), worktree.head(), ff = Git.FastForward.Never)
+
+@ 0 1 0 1efa76fd5405969200bfd834d84b96a2
++   (dir/"greeting.txt").overwrite("Hello directory")
+
+@ 0 1 0 1ed1bd904def568018b2775f634e6ae5
++   "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]
+
+@ 0 1 0 1c0ae4916b6ecd0d1b626eee20694c9e
++ row  `"2011-12-13".as[Date]`  a typeclass resolved by target type, a contextual error strategy, and a calendar  text becoming a date

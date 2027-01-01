@@ -73,7 +73,7 @@ on the real environment, is a few lines, and a given in a narrower scope takes p
 run
 ##
 locally:
-  given environment: Environment = name => if name == t"EDITOR" then t"vim" else Unset
+  given environment: Environment = name => if name == "EDITOR" then "vim" else Unset
   Out.println(Environment.editor[Text])
 ```
 
@@ -97,7 +97,7 @@ inherits it:
 ```scala fuel
 run
 ##
-variables(gitIndexFile = t"/tmp/index"):
+variables(gitIndexFile = "/tmp/index"):
   Out.println(Environment.gitIndexFile[Text])
 ```
 
@@ -225,10 +225,10 @@ matches on the pair, and not on the raw text of a property:
 
 ```scala
 val platform: Optional[Text] = (System.os, System.architecture) match
-  case (Os.Linux, Architecture.X86(_: 64))   => t"linux-x64"
-  case (Os.Linux, Architecture.Arm(_: 64))   => t"linux-arm64"
-  case (Os.MacOs, Architecture.Arm(_: 64))   => t"macos-arm64"
-  case (Os.Windows, Architecture.X86(_: 64)) => t"windows-x64"
+  case (Os.Linux, Architecture.X86(_: 64))   => "linux-x64"
+  case (Os.Linux, Architecture.Arm(_: 64))   => "linux-arm64"
+  case (Os.MacOs, Architecture.Arm(_: 64))   => "macos-arm64"
+  case (Os.Windows, Architecture.X86(_: 64)) => "windows-x64"
   case _                                     => Unset
 ```
 

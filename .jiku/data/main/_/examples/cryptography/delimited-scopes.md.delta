@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0085fc2a7a26de0c0fce4734ddfa49ea
++       val letter = "Meet me at the tomb".encrypt(InitializationVector.random)
+
+@ 0 1 0 112263c75688319416ba247ecb190182
++         "Meet me at the tomb".encrypt(InitializationVector.random)

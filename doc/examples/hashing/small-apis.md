@@ -11,7 +11,7 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage, alphabets.hexLowerCase
 
-      val line = t"The rest is silence"
+      val line = "The rest is silence"
       val spoken = line.digest[Sha2[256]]
 frame
   label Bytes, with another algorithm
@@ -19,7 +19,7 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage, alphabets.hexLowerCase
 
-      val line = t"The rest is silence"
+      val line = "The rest is silence"
       val spoken = line.digest[Sha2[256]]
       val written = line.in[Data].digest[Sha2[512]]
 frame
@@ -28,7 +28,7 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage, alphabets.hexLowerCase
 
-      val line = t"The rest is silence"
+      val line = "The rest is silence"
       val spoken = line.digest[Sha2[256]]
       val written = line.in[Data].digest[Sha2[512]]
       val twice = spoken.digest[Sha2[256]]

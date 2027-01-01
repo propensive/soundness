@@ -27,9 +27,9 @@ detail
     import textSanitizers.skipSanitizer
     import strategies.throwUnsafely
 
-    val payload: Data = t"the quick brown fox jumps over the lazy dog".in[Data]
+    val payload: Data = "the quick brown fox jumps over the lazy dog".in[Data]
     val compressed: Data = payload.compress[Gzip]
-    compressed.decompress[Gzip].utf8   // t"the quick brown fox jumps over the lazy dog"
+    compressed.decompress[Gzip].utf8   // "the quick brown fox jumps over the lazy dog"
 
     payload.compress[Xz].decompress[Xz] == payload   // true
     ```
@@ -149,7 +149,7 @@ entry .Compression   the typeclass a compression format implements: a compressor
       import soundness.*
       import charsets.utf8Charset
 
-      val payload: Data = (t"the quick brown fox " * 40).in[Data]
+      val payload: Data = ("the quick brown fox " * 40).in[Data]
       ```
 
       ```scala fuel
@@ -300,8 +300,8 @@ entry .Gzip   DEFLATE in the framing of a `.gz` file: header, CRC-32 and length 
       import textSanitizers.skipSanitizer
       import strategies.throwUnsafely
 
-      val payload: Data = t"the quick brown fox jumps over the lazy dog".in[Data]
-      payload.compress[Gzip].decompress[Gzip].utf8   // t"the quick brown fox jumps over the lazy dog"
+      val payload: Data = "the quick brown fox jumps over the lazy dog".in[Data]
+      payload.compress[Gzip].decompress[Gzip].utf8   // "the quick brown fox jumps over the lazy dog"
       payload.stream.compress[Gzip].decompress[Gzip].read[Text]
       ```
 
@@ -398,7 +398,7 @@ entry .Xz   LZMA2 in the `.xz` container, with a CRC-64 check: what the `xz` too
       import charsets.utf8Charset
       import strategies.throwUnsafely
 
-      val payload: Data = (t"the quick brown fox " * 40).in[Data]
+      val payload: Data = ("the quick brown fox " * 40).in[Data]
       payload.compress[Xz].decompress[Xz] == payload   // true
       payload.compress[Xz].length < payload.length     // true
       ```
@@ -441,7 +441,7 @@ entry .Xz   LZMA2 in the `.xz` container, with a CRC-64 check: what the `xz` too
       import charsets.utf8Charset
       import strategies.throwUnsafely
 
-      val payload: Data = (t"the quick brown fox " * 40).in[Data]
+      val payload: Data = ("the quick brown fox " * 40).in[Data]
       Xz.compress(Chain(payload), 1).decompress[Xz].flat.to[List] == payload.to[List]
       ```
   entry .decompress   decompresses a chain of `.xz` chunks
@@ -462,7 +462,7 @@ entry .Lzma2   raw LZMA2 with no container: the codec inside `.xz`, as `Deflate`
       import charsets.utf8Charset
       import strategies.throwUnsafely
 
-      val payload: Data = (t"the quick brown fox " * 40).in[Data]
+      val payload: Data = ("the quick brown fox " * 40).in[Data]
       payload.compress[Lzma2].decompress[Lzma2] == payload   // true
       ```
 
@@ -499,7 +499,7 @@ entry .Lzma2   raw LZMA2 with no container: the codec inside `.xz`, as `Deflate`
       import charsets.utf8Charset
       import strategies.throwUnsafely
 
-      val payload: Data = (t"the quick brown fox " * 40).in[Data]
+      val payload: Data = ("the quick brown fox " * 40).in[Data]
       val encoded: Chain[Data] = Lzma2.compress(Chain(payload), 1)
       Lzma2.decompress(encoded, 1 << 20).flat.to[List] == payload.to[List]   // preset 1: 1 MiB
       ```
@@ -524,7 +524,7 @@ entry .Lzw   the LZW compression of TIFF and PDF streams, written from the speci
       import charsets.utf8Charset
       import strategies.throwUnsafely
 
-      val payload: Data = (t"the quick brown fox " * 40).in[Data]
+      val payload: Data = ("the quick brown fox " * 40).in[Data]
       payload.compress[Lzw].decompress[Lzw] == payload   // true
       ```
 
@@ -553,7 +553,7 @@ entry .Lzw   the LZW compression of TIFF and PDF streams, written from the speci
       import charsets.utf8Charset
       import strategies.throwUnsafely
 
-      val payload: Data = (t"the quick brown fox " * 40).in[Data]
+      val payload: Data = ("the quick brown fox " * 40).in[Data]
       val late: Chain[Data] = Lzw.compress(Chain(payload), earlyChange = false)
       Lzw.decompress(late, earlyChange = false).flat.to[List] == payload.to[List]
       ```
@@ -573,7 +573,7 @@ entry .Brotli   the Brotli format of RFC 7932: the web's content encoding, with 
       import charsets.utf8Charset
       import strategies.throwUnsafely
 
-      val payload: Data = (t"the quick brown fox " * 40).in[Data]
+      val payload: Data = ("the quick brown fox " * 40).in[Data]
       payload.compress[Brotli].decompress[Brotli] == payload   // true
       payload.compress[Brotli].length < payload.compress[Gzip].length
       ```
@@ -612,8 +612,8 @@ entry .Brotli   the Brotli format of RFC 7932: the web's content encoding, with 
       import charsets.utf8Charset
       import strategies.throwUnsafely
 
-      val base: Data = t"the quick brown fox jumps over the lazy dog".in[Data]
-      val next: Data = t"the quick brown fox jumped over the lazy dog".in[Data]
+      val base: Data = "the quick brown fox jumps over the lazy dog".in[Data]
+      val next: Data = "the quick brown fox jumped over the lazy dog".in[Data]
       val continuation: Data = Brotli.continuation(base, next)
       val decoded: Data = Chain(Brotli.prefix(base), continuation).decompress[Brotli].read[Data]
       decoded.length == base.length + next.length   // true: the base, then the successor

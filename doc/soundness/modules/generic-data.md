@@ -43,7 +43,7 @@ import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 case class Person(name: Text, age: Int)
 case class Troupe(players: List[Person], size: Int)
 
-val troupe = Troupe(List(Person(t"Quince", 40), Person(t"Bottom", 35)), 2)
+val troupe = Troupe(List(Person("Quince", 40), Person("Bottom", 35)), 2)
 
 val transportable = troupe.pojo
 ```
@@ -64,7 +64,7 @@ instance, is not a `Person`:
 run
 errors show
 ##
-t"Bottom".pojo.as[Person]
+"Bottom".pojo.as[Person]
 ```
 
 Nested case classes, collections and enumerations all derive their conversions, so any value
@@ -84,7 +84,7 @@ row  a case class  an `Array[Object]` of its fields in declaration order
 row  an enumeration case  an `Array[Object]` pair of its name and its payload
 ```
 
-So `Person(t"Bottom", 35).pojo` is an array of the string `"Bottom"` and the boxed integer
+So `Person("Bottom", 35).pojo` is an array of the string `"Bottom"` and the boxed integer
 `35`, and the `Green` case of an enumeration is an array of the string `"Green"` and an empty
 array:
 
@@ -92,7 +92,7 @@ array:
 enum Light:
   case Red, Amber, Green
 
-val person = Person(t"Bottom", 35).pojo
+val person = Person("Bottom", 35).pojo
 val light = (Light.Green: Light).pojo
 ```
 

@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 2 0 1f1d8353549f24aa17e6dcae310003a4
++ val file = "a file.txt"
++ val flags = List("-l", "-a")
+
+@ 0 1 0 0ab604a307e41d6607980ea2e1c2dd85
++ Out.println(Command("echo", "a b").escape)
+
+@ 0 1 0 08934c2f48b5dee004f3b2aa296ab36c
++   "\r".writeTo(terminal)
+
+@ 0 1 0 038720bf3ef687640ce225521daba2df
++   "hi".writeTo(terminal)

@@ -28,8 +28,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(security(t"GB00BH4HKS39").present.inspect)
-Out.println(security(t"GB00BH4HKS38").present.inspect)
+Out.println(security("GB00BH4HKS39").present.inspect)
+Out.println(security("GB00BH4HKS38").present.inspect)
 ```
 
 [Identifiers](../../soundness/modules/money.md#identifiers) lists the reasons an `Isin.Error`

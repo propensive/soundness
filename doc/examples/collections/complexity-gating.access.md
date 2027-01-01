@@ -10,7 +10,7 @@ frame
   label A walk which nothing has acknowledged
   errors show
   code
-      val acts = List(t"I", t"II", t"III", t"IV", t"V")
+      val acts = List("I", "II", "III", "IV", "V")
       val last = acts(Quin)
 frame
   label The walk, acknowledged
@@ -18,13 +18,13 @@ frame
   code
       import dysasymptotics.linearAccess
 
-      val acts = List(t"I", t"II", t"III", t"IV", t"V")
+      val acts = List("I", "II", "III", "IV", "V")
       val last = acts(Quin)
 frame
   label A structure which reads at any position
   highlight Sequence  indexed, so there is no walk
   code
-      val acts = Sequence(t"I", t"II", t"III", t"IV", t"V")
+      val acts = Sequence("I", "II", "III", "IV", "V")
       val last = acts(Quin)
 ##
 ```

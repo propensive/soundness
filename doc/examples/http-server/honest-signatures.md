@@ -13,8 +13,8 @@ frame
       import codepages.utf8Codepage
 
       def scene(): Http.Response = request.target match
-        case t"/exit" => Http.Response(Http.Ok)(t"Pursued by a bear")
-        case _        => Http.Response(Http.NotFound)(t"No such scene")
+        case "/exit" => Http.Response(Http.Ok)("Pursued by a bear")
+        case _        => Http.Response(Http.NotFound)("No such scene")
 frame
   label The request, asked of the caller
   highlight (using..Request)
@@ -22,8 +22,8 @@ frame
       import codepages.utf8Codepage
 
       def scene()(using Http.Request): Http.Response = request.target match
-        case t"/exit" => Http.Response(Http.Ok)(t"Pursued by a bear")
-        case _        => Http.Response(Http.NotFound)(t"No such scene")
+        case "/exit" => Http.Response(Http.Ok)("Pursued by a bear")
+        case _        => Http.Response(Http.NotFound)("No such scene")
 ##
 ```
 

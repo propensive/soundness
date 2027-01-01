@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 3 0 057edc6b2679865c1ec921cb398e2627
++ Out.println(consent("yes").inspect)
++ Out.println(consent("True").inspect)
++ Out.println(consent("perchance").inspect)

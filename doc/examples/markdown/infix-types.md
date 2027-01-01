@@ -10,18 +10,18 @@ frame
   label A document of blocks
   highlight Markdown..Layout  headings, paragraphs, lists
   code
-      val document: Markdown of Layout = Parser.parse(t"Pursued by a *bear*.")
+      val document: Markdown of Layout = Parser.parse("Pursued by a *bear*.")
 frame
   label A run of inline content
   highlight Markdown..Prose  text, emphasis, links
   code
-      val document: Markdown of Layout = Parser.parse(t"Pursued by a *bear*.")
-      val phrase: Markdown of Prose = Markdown(Prose.Emphasis(Prose.Textual(t"bear")))
+      val document: Markdown of Layout = Parser.parse("Pursued by a *bear*.")
+      val phrase: Markdown of Prose = Markdown(Prose.Emphasis(Prose.Textual("bear")))
 frame
   label Inline content, taken for a document
   errors show
   code
-      val phrase: Markdown of Prose = Markdown(Prose.Emphasis(Prose.Textual(t"bear")))
+      val phrase: Markdown of Prose = Markdown(Prose.Emphasis(Prose.Textual("bear")))
       val document: Markdown of Layout = phrase
 ##
 ```

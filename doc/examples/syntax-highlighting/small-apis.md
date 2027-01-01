@@ -12,7 +12,7 @@ frame
       def accents(code: SourceCode): List[Text] =
         code(1).map { token => t"${token.text}: ${token.accent}" }
 
-      val scala = Scala.highlight(t"inline def inline = 1")
+      val scala = Scala.highlight("inline def inline = 1")
 frame
   label Java, where it is only a name
   highlight Java.highlight  the same method, on another language
@@ -20,8 +20,8 @@ frame
       def accents(code: SourceCode): List[Text] =
         code(1).map { token => t"${token.text}: ${token.accent}" }
 
-      val scala = Scala.highlight(t"inline def inline = 1")
-      val java = Java.highlight(t"int inline = 1;")
+      val scala = Scala.highlight("inline def inline = 1")
+      val java = Java.highlight("int inline = 1;")
 ##
 ```
 
@@ -30,8 +30,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(accents(scala).join(t", "))
-Out.println(accents(java).join(t", "))
+Out.println(accents(scala).join(", "))
+Out.println(accents(java).join(", "))
 ```
 
 [Highlighting](../../soundness/modules/syntax-highlighting.md#highlighting) lists the accents.

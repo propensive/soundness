@@ -26,8 +26,8 @@ frame
         val mantua = position(60.0, 12.0, 100.0, 100.0)
 
         List
-          ( Lettering((verona.x, verona.y), t"Verona"),
-            Lettering((mantua.x, mantua.y), t"Mantua", Lettering.Anchor.End) )
+          ( Lettering((verona.x, verona.y), "Verona"),
+            Lettering((mantua.x, mantua.y), "Mantua", Lettering.Anchor.End) )
 ##
 ```
 

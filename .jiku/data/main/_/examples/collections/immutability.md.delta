@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 1 1 0 1b40e4e48ca5c5d21fac6289690630ca
++       val ages = Map("Lear" -> 80, "Kent" -> 48)
+
+@ 4 2 0 098e7d005ac74fc81633ac3d46ce7295
++       val ages = Map("Lear" -> 80, "Kent" -> 48)
++       val more = ages.define("Edgar", 29)
+
+@ 0 3 0 056d0936e40045b410575773a159207b
++       val ages = Map("Lear" -> 80, "Kent" -> 48)
++       val more = ages.define("Edgar", 29)
++       val fewer = ages.omit("Kent")

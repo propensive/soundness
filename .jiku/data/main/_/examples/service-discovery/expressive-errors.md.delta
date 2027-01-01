@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 5 1 0 162d1f2377a3b26a12a305efae8402a9
++         capture[Discovery.Error](Discovery.Service("a-midsummer-nights-dream", Tcp))
+
+@ 5 1 0 1c47bb3eaf2721c80e3d1544f9648440
++         capture[Discovery.Error](Discovery.Service("a-midsummer-nights-dream", Tcp))

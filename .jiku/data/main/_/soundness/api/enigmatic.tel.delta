@@ -1,0 +1,249 @@
+jiku 2 release
+
+@ 0 1 0 0eb593622147444300b7ff3239943f59
++       "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]   // "Hello world"
+
+@ 0 1 0 05effd46c52019bf0110e7456fd52688
++     signer.public.verify("document", signer.sign("document"))              // true
+
+@ 0 1 0 0948dfaadca69b420d3efc1b50119488
++       key.uncloak("Hello world".encrypt(InitializationVector.random))
+
+@ 0 1 0 0acbec2a4bca638f0fd616b8dd66b748
++         capture[Crypto.Error](key.uncloak("Hello world".encrypt(InitializationVector.random))).reason
+
+@ 0 1 0 165ef4503604bcb708bd8e7f09d110db
++       key.unseal(nonce, Data(), key.seal(nonce, Data(), "message".bytestream)).read[Text]
+
+@ 2 1 0 0fb9b602f5df8ee511a88436b1f92b05
++       val password = Password("hunter2")
+
+@ 2 1 0 052935e8dd0597490c2f5230b75f3138
++       val password = Password("hunter2")
+
+@ 0 1 0 01b1823ff077adc408a32c5f9b3088dc
++       password.show                        // "Password(•••)"
+
+@ 0 1 0 0631fdcc696d64ae114324b3f62dd70c
++     key.pem(Divulgence).serialize   // "-----BEGIN PRIVATE KEY-----…"
+
+@ 0 1 0 1d7c92e42617b12f0015ffabb385681c
++       val iv = InitializationVector.fixed("0123456789abcdef".in[Data])
+
+@ 0 1 0 12d71b76231058d41d17ff9633d9ffb1
++         "Hello world".encrypt(iv).serialize[Hex] == "Hello world".encrypt(iv).serialize[Hex]
+
+@ 0 1 0 1d166942df7db22d1197acaf6321af9f
++         "Hello world".encrypt(InitializationVector.random).decrypt.as[Text]   // "Hello world"
+
+@ 0 3 0 11fc872aad99ece90f8f42e83ba1434f
++       val signature: Signature[Ecdsa[256]] = key.sign("an important document")
++       key.public.verify("an important document", signature)   // true
++       key.public.verify("a forged document", signature)       // false
+
+@ 3 1 0 18df9a361db8c5860fa3697c38e68d00
++             val signature = sshKey.sign("message")
+
+@ 0 2 0 0cb585e10f1697f10f55a86b73099c47
++             val signature = sshKey.sign("message")
++             sshKey.public.verify("message", signature)   // true
+
+@ 0 2 0 18071724577fe2e31fd1d8cd32b1173a
++             OpenSsh.line(sshKey.public, "test@example")
++             // "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
+
+@ 0 1 0 1276002ee8aca85809353dd077371b27
++         "secret".encrypt(InitializationVector.random)
+
+@ 0 2 0 1c8f2a7478f6e1c309915965fce9abbf
++       key.uncloak(message.decrypt.as[Text])   // "secret"
++       key.public.pem.serialize                // "-----BEGIN PUBLIC KEY-----…"
+
+@ 0 1 0 1a1517edb00a4ffc0822a8d201f6344a
++       val point = "8520F0098930A754748B7DDCB43EF75A0DBF3A0D26381AF4EBA4A98EAA9B4E6A".deserialize[Hex]
+
+@ 0 1 0 02142b9b8d054be3037929f996691bc8
++       key.public.verify("document", key.sign("document"))   // SHA512withRSA
+
+@ 0 1 0 0880d36ee3cb17191c019afd4859ab68
++               key.uncloak("Hello world".encrypt(InitializationVector.zero).length)   // 32: an IV block and a padded block
+
+@ 0 1 0 0cdd0cfc73991bd21e47b054f4156dd7
++               key.uncloak("Hello world".encrypt(InitializationVector.zero).length)   // 32
+
+@ 0 1 0 1f57cf74595b13501fc730e57755be56
++               key.uncloak("Hello world".encrypt(InitializationVector.zero).length)   // 27: an IV block and eleven bytes
+
+@ 0 1 0 157a3c91fc79cdf41b00abf1d26c3d79
++               key.uncloak("Hello world".encrypt(InitializationVector.zero))   // raises Crypto.Error: IllegalBlockSize
+
+@ 1 1 0 0d3aa0e79bcf788415f5367e2c6c8c6b
++       key.uncloak("Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
+
+@ 0 2 0 1f357a6f68d3d3f21d1fb163e7bfb982
++       val box = key.seal(nonce, "header".bytestream, "message".bytestream)
++       key.unseal(nonce, "header".bytestream, box).read[Text]   // "message"
+
+@ 0 1 0 0ff1e977cfcab9571caaad9bcfce62df
++       key.xor(nonce, 1, key.xor(nonce, 1, "message".bytestream)).read[Text]   // "message"
+
+@ 0 3 0 1be8cad0ed3079821f02174127cef823
++       val message: Data = key.public.uncloak("secret".encrypt(InitializationVector.random))
++       key.uncloak(message.decrypt.as[Text])                   // "secret"
++       key.public.verify("document", key.sign("document"))   // true
+
+@ 1 1 0 0de307e26cb1b31601a7a93f0c84009b
++       key.public.verify("document", key.sign("document"))   // true
+
+@ 1 1 0 06b1a702c6a91baa0d58f4ed04197dd2
++       key.public.verify("document", key.sign("document"))   // true
+
+@ 1 1 0 1d98e2689f1dc04d1453f19558957f34
++       key.public.verify("document", key.sign("document"))   // true
+
+@ 0 2 0 180287eac145e167095d9466906ee109
++       val secret = "shared secret".in[Data]
++       "an important document".hmac[Sha2[256]](secret).serialize[Hex]
+
+@ 0 1 0 0f4d9e19d1ef50670c38ebaaada625ad
++     "message".hmac[Sha2[256]]("secret".in[Data]).serialize[Hex]
+
+@ 0 1 0 10cfd0e8ea75945b175de853178dad73
++         "Hello world".in[Data].stream.encrypt(InitializationVector.random).memoize.decrypt.as[Text]
+
+@ 0 2 0 00b12ec2d57104a2163e97f786084f8a
++       val ciphertext = key.uncloak("Hello world".encrypt(InitializationVector.random))
++       key.uncloak(ciphertext.decrypt.as[Text])   // "Hello world"
+
+@ 0 2 0 11c1bffd6527ada31a910bf7084d9b06
++       val message = key.public.uncloak("secret".encrypt(InitializationVector.random))
++       key.uncloak(message.decrypt.as[Text])   // "secret"
+
+@ 0 2 0 050b6989e30c393d07d1aa21903a7584
++     val box = key.seal(nonce, "header".bytestream, "message".bytestream)
++     box.length - "message".bytestream.length   // 16: the tag
+
+@ 0 3 0 0766773bbddc25eb173fef83b232b1be
++     val box = key.seal(nonce, "header".bytestream, "message".bytestream)
++     key.unseal(nonce, "header".bytestream, box).read[Text]                           // "message"
++     capture[Crypto.Error](key.unseal(nonce, "other".bytestream, box)).reason         // BadTag
+
+@ 0 1 0 1bdf8a619515844d013160abb1c5666b
++       val line = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS test@example"
+
+@ 0 1 0 0e598df588b76caf085a54370e350c6b
++       OpenSsh.line(key, "test@example") == line   // true
+
+@ 0 3 0 09c756deed698b031f4bc4260187d39f
++       val key = "85D6BE7857556D337F4452FE42D506A80103808AFB0DB2FD4ABFF6AF4149F51B".deserialize[Hex]
++       Poly1305.mac(key, "Cryptographic Forum Research Group".bytestream).serialize[Hex]
++       // "A8061DC1305136C6C22B8BAF0C0127A9"
+
+@ 0 2 0 012f4528c44f914e04aedd52c03ee479
++       storePath.open[Keystore](Password("sesame")):
++         keystore.certificate("server")   // Unset, unless the store holds that alias
+
+@ 0 1 0 1f532031a48c546304974cac4434287c
++       val value: Asn1 = Asn1.Sequence(List(Asn1.Integer(BigInt(1)), Asn1.Utf8String("hello")))
+
+@ 0 1 0 0c3118c8dd151cac1c942dd95a6fde04
++       "A003020102".deserialize[Hex].read[Asn1 in Der]   // Asn1.Tagged(0, true, Asn1.Integer(BigInt(2)))
+
+@ 0 1 0 1e95f81aa51aa31319a034a0a90d2cfd
++         capture[Asn1.Error](Der("0480".deserialize[Hex]).as[Asn1]).reason
+
+@ 0 1 0 012c7fafb44eb2e50dcad34645b0f16a
++       pem.label                 // Pem.Label.Proprietary("EXAMPLE")
+
+@ 0 1 0 1b3bcf193d6d69181505d1301ab826cd
++       val block: Text = "-----BEGIN EXAMPLE-----\nAAAA\n-----END EXAMPLE-----\n"
+
+@ 0 1 0 15297d459cdb029610e4f6b2e42fd084
++       chain.read[Chain[Pem]].map(_.label).to[List]   // three Proprietary("EXAMPLE") labels
+
+@ 0 1 0 113f57f7fe8acffa0a8ac6c8b69a9adf
++         Pem.Label.OpensshPrivateKey.show   // "OPENSSH PRIVATE KEY"
+
+@ 0 1 0 02d51440b20573d21b9ad7014ce27cc3
++         "CERTIFICATE REQUEST" match
+
+@ 8 1 0 0e72caf1f19b45e0129f4a248432e326
++               SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
+
+@ 8 1 0 0ce06c34c52743f909da5d24ead19ff8
++               SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
+
+@ 0 1 0 097ff04dd0064bfa02312cfb49f6461f
++             val message = Cose("hello".in[Data], key)   // a Cose in Cose.Mac0 by HmacCipher[Sha2[256]]
+
+@ 8 1 0 19dccbb57b45869e0b5d8450bf221a18
++               SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
+
+@ 10 1 0 151ef5305571f6f902acf0fd985ed0f0
++             val message = Cose("hello".in[Data], key)
+
+@ 8 1 0 1baead5a7da4f1020a0c7c2386ad614f
++               SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
+
+@ 10 1 0 065a2136e1229fb50cb23e567c654021
++             val message = Cose("hello".in[Data], key)
+
+@ 5 1 0 11bae5a65b684ab91a3e8ff74f1006e6
++         SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
+
+@ 0 1 0 1363bf0eab07d9fc152e2359f07acc0c
++       Cose.parse(Cose("hello".in[Data], key).in[Data]).verifyWith(key)   // true
+
+@ 0 1 0 0abf8afd3ae047fa14e68dac54237a73
++       SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
+
+@ 0 1 0 157927311fed90ca030ba19998b3852f
++     val wire: Data = Cose("hello".in[Data], key).in[Data]
+
+@ 0 1 0 037832a00e736e11156448bb4b0e81c1
++       SymmetricKey("this-is-a-different-key-bytes!!!".in[Data])
+
+@ 5 1 0 0d6ecf75da2d090d072e0e55b5220145
++         SymmetricKey("a-32-byte-key-for-hmac-sha256!!!".in[Data])
+
+@ 1 1 0 09a8e1d290c9f89109ec135249fd839b
++       key.uncloak("Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
+
+@ 8 1 0 0d4fe6fb2f546e3e06cac48a2de51d30
++             val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
+
+@ 8 1 0 18095c0a28d19c280748050ac0e4faae
++             val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
+
+@ 12 1 0 003f624f959c92f7199a24ead00041e7
++             val identity = Distinguished(commonName = "root.example.com")
+
+@ 8 1 0 00f2df757365dd680c676feb2db10f55
++             val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
+
+@ 12 1 0 0664a1f9c623d6e206087ef6e352fe34
++             val identity = Distinguished(commonName = "root.example.com")
+
+@ 18 1 0 0772cf91ce3691d5180ea4288ba7b079
++               Certificate.issued(subject, tlsKey.public, identity, rootKey, validity, BigInt(2), alternatives = List("example.com"))
+
+@ 8 1 0 048bd445630e003c19466bb48dfdd5eb
++             val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
+
+@ 12 1 0 174d8d338e30c4a4116123dba27278d8
++             val identity = Distinguished(commonName = "root.example.com")
+
+@ 18 1 0 1fb685827a7018961b736872ae8e99cd
++               Certificate.issued(subject, tlsKey.public, identity, rootKey, validity, BigInt(2), alternatives = List("example.com"))
+
+@ 2 1 0 1bad1cede668aa4c1c69f36b0dec05fc
++       val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")
+
+@ 0 1 0 01273890b6789a030e06b8cb99fd3968
++         Certificate.selfSigned(subject, key, validity, BigInt(1), alternatives = List("example.com"))
+
+@ 0 1 0 0f7f0db600d6152312b43135b448a058
++       certificate.pem.serialize   // "-----BEGIN CERTIFICATE-----…"
+
+@ 2 1 0 1bb4ed18cc441b3c08cec6c7c54de9c7
++       val subject = Distinguished(commonName = "example.com", organization = "Example", country = "GB")

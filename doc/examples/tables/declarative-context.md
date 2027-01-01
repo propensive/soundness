@@ -13,7 +13,7 @@ alternative Thick
 
       case class Play(title: Text, genre: Text, acts: Int)
 
-      val plays = List(Play(t"Hamlet", t"Tragedy", 5), Play(t"The Tempest", t"Romance", 5))
+      val plays = List(Play("Hamlet", "Tragedy", 5), Play("The Tempest", "Romance", 5))
       val table = plays.tabulation.grid(40)
 alternative Rounded
   highlight thinRoundedTableStyle
@@ -23,7 +23,7 @@ alternative Rounded
 
       case class Play(title: Text, genre: Text, acts: Int)
 
-      val plays = List(Play(t"Hamlet", t"Tragedy", 5), Play(t"The Tempest", t"Romance", 5))
+      val plays = List(Play("Hamlet", "Tragedy", 5), Play("The Tempest", "Romance", 5))
       val table = plays.tabulation.grid(40)
 alternative Minimal
   highlight minimalTableStyle
@@ -33,7 +33,7 @@ alternative Minimal
 
       case class Play(title: Text, genre: Text, acts: Int)
 
-      val plays = List(Play(t"Hamlet", t"Tragedy", 5), Play(t"The Tempest", t"Romance", 5))
+      val plays = List(Play("Hamlet", "Tragedy", 5), Play("The Tempest", "Romance", 5))
       val table = plays.tabulation.grid(40)
 ##
 ```

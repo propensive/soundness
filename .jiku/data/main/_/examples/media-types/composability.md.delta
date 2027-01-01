@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1d0cad8aff443a2012eaeff6fcac736f
++       def script() = url"https://example.com/hamlet".fetch(accept = "application/json")

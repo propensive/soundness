@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 10c44e5424ee7e75033216dd43dc901c
++       val report = inverse.let(_.inspect).or("singular")

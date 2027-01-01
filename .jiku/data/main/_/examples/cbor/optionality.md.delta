@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 6 1 0 0d8629153123ac950cc9c9a87ea12f6f
++       val full: Data = Reading("Dunsinane", 12).in[Data over Cbor]
+
+@ 0 2 0 06542b647394ec2c0d494fd8f9be8e3d
++       val full: Data = Reading("Dunsinane", 12).in[Data over Cbor]
++       val bare: Data = Reading("Dunsinane", Unset).in[Data over Cbor]

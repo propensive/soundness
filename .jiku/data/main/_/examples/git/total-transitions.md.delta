@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 16954b1c069820f61cdd07b057904abf
++           worktree.commit("Add the prologue")
+
+@ 0 1 0 09d32216d4f718cc103c764ada166a6e
++           worktree.commit("Add the prologue", head)

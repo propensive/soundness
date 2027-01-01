@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 10 1 0 0c3fe4256ecff0a70a2df28dbc52c4a9
++         def line(act: Int): Text = if act == 5 then "The rest is silence" else "Words"
+
+@ 0 1 0 032c8add4c574d950663cd61f15c49b5
++   highlight let(_.show).or("no..reply")  what absence means, said once
+
+@ 10 1 0 1db249ceba271bc800275949a1b1510e
++         def line(act: Int): Text = if act == 5 then "The rest is silence" else "Words"
+
+@ 0 1 0 1bd68e43bc3c868d0d4e08dc3528cc4c
++         dispatch(request.read[Json]).let(_.show).or("no reply")
+
+@ 0 2 0 0c81118d9f715db41b98ac3c41b50d9e
++ Out.println(reply("""{"jsonrpc": "2.0", "id": 1, "method": "line", "params": {"act": 5}}"""))
++ Out.println(reply("""{"jsonrpc": "2.0", "method": "curtain", "params": {"act": 5}}"""))

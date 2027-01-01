@@ -12,8 +12,8 @@ frame
       import socketBackends.javaBaseSockets, strategies.throwUnsafely, logging.silentLogging
       import codepages.utf8Codepage
 
-      val greeting: Data = Uds(t"/run/elsinore.sock").session: connection ?=>
-        connection.send(Stream(t"Who's there?".in[Data]))
+      val greeting: Data = Uds("/run/elsinore.sock").session: connection ?=>
+        connection.send(Stream("Who's there?".in[Data]))
         connection.source.memoize
 frame
   label An address, with no network in scope
@@ -23,7 +23,7 @@ frame
       import codepages.utf8Codepage
 
       val greeting: Data = (ip"10.0.16.4" on Port[Tcp](8080)).session: connection ?=>
-        connection.send(Stream(t"Who's there?".in[Data]))
+        connection.send(Stream("Who's there?".in[Data]))
         connection.source.memoize
 frame
   label The network, granted by an import
@@ -33,7 +33,7 @@ frame
       import codepages.utf8Codepage, internetAccess.online
 
       val greeting: Data = (ip"10.0.16.4" on Port[Tcp](8080)).session: connection ?=>
-        connection.send(Stream(t"Who's there?".in[Data]))
+        connection.send(Stream("Who's there?".in[Data]))
         connection.source.memoize
 ##
 ```

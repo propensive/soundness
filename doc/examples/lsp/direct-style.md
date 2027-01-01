@@ -16,7 +16,7 @@ frame
 
       def explain(script: Text): Unit = supervise:
         Lsp.Server(sh"rust-analyzer").session: server ?=>
-          server.initialize(root = t"file:///globe")
+          server.initialize(root = "file:///globe")
           server.initialized()
 frame
   label It is shown a document
@@ -28,9 +28,9 @@ frame
 
       def explain(script: Text): Unit = supervise:
         Lsp.Server(sh"rust-analyzer").session: server ?=>
-          server.initialize(root = t"file:///globe")
+          server.initialize(root = "file:///globe")
           server.initialized()
-          server.open(t"file:///globe/hamlet.rs", t"rust", script)
+          server.open("file:///globe/hamlet.rs", "rust", script)
 frame
   label And asked about a position in it
   highlight Optional[Lsp.Hover]  the answer, not a future of it
@@ -42,10 +42,10 @@ frame
 
       def explain(script: Text): Optional[Lsp.Hover] = supervise:
         Lsp.Server(sh"rust-analyzer").session: server ?=>
-          server.initialize(root = t"file:///globe")
+          server.initialize(root = "file:///globe")
           server.initialized()
-          server.open(t"file:///globe/hamlet.rs", t"rust", script)
-          server.hover(t"file:///globe/hamlet.rs", Lsp.Position(3, 1))
+          server.open("file:///globe/hamlet.rs", "rust", script)
+          server.hover("file:///globe/hamlet.rs", Lsp.Position(3, 1))
 ##
 ```
 

@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 1 0 1a6bc6c1d6b615ba162688765b35db3c
++ val name: Optional[Text] = "Hal"
+
+@ 0 2 0 0425392d6fe3e3d703c9ee260c763150
++ name.or("anonymous")     // "Hal"
++ missing.or("anonymous")  // "anonymous"
+
+@ 0 1 0 02b594b0c7073e3b0b6fa6cda5e4a9b8
++ name.lay("nobody")(_.upper)   // Text, either way
+
+@ 0 2 0 0a2729125f0b1a331cf74c57454b929a
++ name.option              // Some("Hal"): Option[Text]
++ Some("Hal").optional    // "Hal": Optional[Text]

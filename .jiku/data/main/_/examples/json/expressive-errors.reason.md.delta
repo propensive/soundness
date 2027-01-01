@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 012e7d517a468b5700697dedbad4d200
++           case error: Json.Error => "unreadable"
+
+@ 0 1 0 0e30897b3bfab396103442dabb509ecc
++           case error: Json.Error                  => "unreadable"

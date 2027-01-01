@@ -66,9 +66,9 @@ Often the mutable stage has no life of its own, and a block is enough to contain
 parse
 ##
 val court = Map.build[Text, Int]: map =>
-  map(t"Lear") = 80
-  map(t"Kent") = 48
-  map(t"Gloucester") = 60
+  map("Lear") = 80
+  map("Kent") = 48
+  map("Gloucester") = 60
 ```
 
 `Map.build` lends the block a builder, and the builder cannot leave. Keeping a reference

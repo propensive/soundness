@@ -11,7 +11,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      val age: Int = t"35".as[Int]
+      val age: Int = "35".as[Int]
 frame
   label A case class, from generic data
   highlight as[Player]  decodes a Pojo
@@ -20,8 +20,8 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val age: Int = t"35".as[Int]
-      val data: Pojo = Player(t"Bottom", age).pojo
+      val age: Int = "35".as[Int]
+      val data: Pojo = Player("Bottom", age).pojo
       val player: Player = data.as[Player]
 ##
 ```

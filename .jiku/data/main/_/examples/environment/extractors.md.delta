@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 2 0 0007f5c9d841a57305ec3b9809ee6b7a
++         case Os.Linux => "linux"
++         case Os.MacOs => "macos"
+
+@ 4 3 0 1959fb2c7d5c680319767b6bb64afda4
++           case (Os.Linux, Architecture.X86(_: 64)) => "linux-x64"
++           case (Os.Linux, Architecture.Arm(_: 64)) => "linux-arm64"
++           case (Os.MacOs, Architecture.Arm(_: 64)) => "macos-arm64"
+
+@ 4 3 0 06ba441106222a9009fd378554a794d8
++           case (Os.Linux, Architecture.X86(_: 64)) => "linux-x64"
++           case (Os.Linux, Architecture.Arm(_: 64)) => "linux-arm64"
++           case (Os.MacOs, Architecture.Arm(_: 64)) => "macos-arm64"

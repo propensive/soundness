@@ -10,13 +10,13 @@ alternative UTF-8
   code
       import codepages.utf8Codepage, strategies.throwUnsafely
 
-      val bytes = t"Où sont les neiges d’antan?".read[Data]
+      val bytes = "Où sont les neiges d’antan?".read[Data]
 alternative UTF-16
   highlight utf16Codepage  two or four
   code
       import codepages.utf16Codepage, strategies.throwUnsafely
 
-      val bytes = t"Où sont les neiges d’antan?".read[Data]
+      val bytes = "Où sont les neiges d’antan?".read[Data]
 ##
 ```
 

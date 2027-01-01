@@ -11,14 +11,14 @@ frame
   code
       import codepages.utf8Codepage, providers.javaBaseProvider, alphabets.hexLowerCase
 
-      val layer = Chain(t"Elsinore. ".in[Data], t"A platform before the castle.".in[Data])
+      val layer = Chain("Elsinore. ".in[Data], "A platform before the castle.".in[Data])
 frame
   label Compressed
   highlight compress[Gzip]  a stage of the stream
   code
       import codepages.utf8Codepage, providers.javaBaseProvider, alphabets.hexLowerCase
 
-      val layer = Chain(t"Elsinore. ".in[Data], t"A platform before the castle.".in[Data])
+      val layer = Chain("Elsinore. ".in[Data], "A platform before the castle.".in[Data])
       val wire = layer.compress[Gzip]
 frame
   label And named by what it holds
@@ -26,7 +26,7 @@ frame
   code
       import codepages.utf8Codepage, providers.javaBaseProvider, alphabets.hexLowerCase
 
-      val layer = Chain(t"Elsinore. ".in[Data], t"A platform before the castle.".in[Data])
+      val layer = Chain("Elsinore. ".in[Data], "A platform before the castle.".in[Data])
       val wire = layer.compress[Gzip]
       val name: Digest in Sha2[256] = wire.checksum[Sha2[256]]
 ##

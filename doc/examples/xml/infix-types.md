@@ -14,7 +14,7 @@ frame
 
       case class Play(title: Text, year: Int)
 
-      val xml: Xml = t"<Play><title>Hamlet</title><year>1603</year></Play>".read[Xml]
+      val xml: Xml = "<Play><title>Hamlet</title><year>1603</year></Play>".read[Xml]
       val play: Play = xml.as[Play]
 frame
   label Both at once
@@ -25,7 +25,7 @@ frame
 
       case class Play(title: Text, year: Int)
 
-      val play: Play = t"<Play><title>Hamlet</title><year>1603</year></Play>".read[Play in Xml]
+      val play: Play = "<Play><title>Hamlet</title><year>1603</year></Play>".read[Play in Xml]
 frame
   label And back to text
   highlight in[Text..Xml]  text, carrying XML
@@ -35,7 +35,7 @@ frame
 
       case class Play(title: Text, year: Int)
 
-      val play: Play = t"<Play><title>Hamlet</title><year>1603</year></Play>".read[Play in Xml]
+      val play: Play = "<Play><title>Hamlet</title><year>1603</year></Play>".read[Play in Xml]
       val text: Text = play.in[Text over Xml]
 ##
 ```

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 149ce861ceff620006b44b9e2cb11d89
++ substitute """{.."""  schema
+
+@ 0 1 0 035a89a89a1be2ce1caa49955766c1f5
++       object Play extends Json.Provider("""{
+
+@ 0 1 0 02e361ec542fc0f41223be78055db460
++       val record = Play.record("""{"name": "Hamlet", "acts": 5}""".read[Json])

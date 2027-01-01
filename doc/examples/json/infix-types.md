@@ -12,7 +12,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val json: Json = t"""{"name": "Viola", "age": 20}""".read[Json]
+      val json: Json = """{"name": "Viola", "age": 20}""".read[Json]
       val viola: Player = json.as[Player]
 frame
   label Both steps at once
@@ -22,7 +22,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val viola: Player = t"""{"name": "Viola", "age": 20}""".read[Player in Json]
+      val viola: Player = """{"name": "Viola", "age": 20}""".read[Player in Json]
 frame
   label And back again
   highlight in[Text..Json]  encoded and rendered
@@ -32,7 +32,7 @@ frame
 
       case class Player(name: Text, age: Int)
 
-      val viola: Player = t"""{"name": "Viola", "age": 20}""".read[Player in Json]
+      val viola: Player = """{"name": "Viola", "age": 20}""".read[Player in Json]
       val text: Text = viola.in[Text over Json]
 ##
 ```

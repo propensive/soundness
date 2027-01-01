@@ -53,7 +53,7 @@ page. Each feature mixed in beside it introduces a *slot*, such as `masthead`, `
 `hero` or `verso`, which is empty by default and filled by overriding it:
 
 ```scala
-class Welcome extends Archetype, Mainstay, Masthead, Colophon, Headline(t"Welcome"):
+class Welcome extends Archetype, Mainstay, Masthead, Colophon, Headline("Welcome"):
   def content: Html of (? <: Flow) = P("Hello, world!")
   override def masthead: Html of (? <: Flow) = Strong("Example Site")
   override def colophon: Html of (? <: Flow) = P("Copyright 2026")
@@ -122,10 +122,10 @@ them the other way round would put the masthead inside the landmark. The order o
 the order of nesting, read from the inside out:
 
 ```scala
-class Guide extends Archetype, Breadcrumbs(t"home", t"docs"), Mainstay, Masthead:
+class Guide extends Archetype, Breadcrumbs("home", "docs"), Mainstay, Masthead:
   def content: Html of (? <: Flow) = P("The guide")
   override def masthead: Html of (? <: Flow) = Strong("Example Site")
-  override def stylesheetUrl: Optional[Text] = t"/site.css"
+  override def stylesheetUrl: Optional[Text] = "/site.css"
 ```
 
 The page links its stylesheet instead of embedding it, as [described below](#stylesheets), so
@@ -144,7 +144,7 @@ configuration, such as a width or a gap, so a page adjusts a feature without tou
 or its CSS:
 
 ```scala
-class Manual extends Archetype, VersoPanel, TopMenu, Headline(t"Manual"):
+class Manual extends Archetype, VersoPanel, TopMenu, Headline("Manual"):
   def content: Html of (? <: Flow) = P("Chapter one")
   override def menuItems: List[Html of (? <: Phrasing)] = List(Strong("Home"), Strong("About"))
   override def verso: Html of (? <: Flow) = menu
@@ -178,13 +178,13 @@ row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
 and the title of the document is `pageTitle`:
 
 ```scala
-class Landing extends Archetype, Hero(t"Build pages from parts"),
-    Archetype.StandardMetadata(t"Pages composed from archetypes"),
-    Archetype.Author(t"Shakespeare"), Archetype.Keywords(t"scala", t"html"),
-    Archetype.Favicon(t"/icon.png"), Archetype.Canonical(t"https://example.com/"),
-    Archetype.ThemeColor(t"#336699"):
-  override def pageTitle: Text = t"Example"
-  override def stylesheetUrl: Optional[Text] = t"/site.css"
+class Landing extends Archetype, Hero("Build pages from parts"),
+    Archetype.StandardMetadata("Pages composed from archetypes"),
+    Archetype.Author("Shakespeare"), Archetype.Keywords("scala", "html"),
+    Archetype.Favicon("/icon.png"), Archetype.Canonical("https://example.com/"),
+    Archetype.ThemeColor("#336699"):
+  override def pageTitle: Text = "Example"
+  override def stylesheetUrl: Optional[Text] = "/site.css"
   def content: Html of (? <: Flow) = P("Welcome aboard")
   override def hero: Html of (? <: Flow) = P("Compose, don't template")
 
@@ -227,7 +227,7 @@ A site with many pages serves one stylesheet, instead of embedding a copy in eac
 
 ```scala
 class Linked extends Welcome:
-  override def stylesheetUrl: Optional[Text] = t"/site.css"
+  override def stylesheetUrl: Optional[Text] = "/site.css"
 ```
 
 ```scala fuel
@@ -244,12 +244,12 @@ a responsive grid as the content. A concrete dashboard supplies only those two d
 
 ```scala
 class Admin extends Dashboard:
-  def brand: Text = t"Admin"
+  def brand: Text = "Admin"
 
   def cards: List[Dashboard.Card] =
-    List(Dashboard.Card(t"Users", P("128 active")), Dashboard.Card(t"Revenue", P("4200")))
+    List(Dashboard.Card("Users", P("128 active")), Dashboard.Card("Revenue", P("4200")))
 
-  override def stylesheetUrl: Optional[Text] = t"/site.css"
+  override def stylesheetUrl: Optional[Text] = "/site.css"
 ```
 
 ```scala fuel
@@ -274,9 +274,9 @@ typecheck
 def site(): Unit = supervise:
   SocketServer(8080).handle:
     request.target match
-      case t"/"         => Http.Response(Http.Ok)(Linked())
-      case t"/site.css" => Http.Response(Http.Ok)(Linked().css)
-      case _            => Http.Response(Http.NotFound)(t"No such page")
+      case "/"         => Http.Response(Http.Ok)(Linked())
+      case "/site.css" => Http.Response(Http.Ok)(Linked().css)
+      case _            => Http.Response(Http.NotFound)("No such page")
 ```
 
 The page is rendered when the response is streamed, within the `supervise` scope the server

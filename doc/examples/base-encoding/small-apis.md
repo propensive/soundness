@@ -11,7 +11,7 @@ frame
       import codepages.utf8Codepage
       import alphabets.hexLowerCase
 
-      val bytes: Data = t"Puck".in[Data]
+      val bytes: Data = "Puck".in[Data]
       val hex: Text = bytes.serialize[Hex]
 frame
   label One bit to a character
@@ -20,7 +20,7 @@ frame
       import codepages.utf8Codepage
       import alphabets.{hexLowerCase, binaryStandard}
 
-      val bytes: Data = t"Puck".in[Data]
+      val bytes: Data = "Puck".in[Data]
       val hex: Text = bytes.serialize[Hex]
       val bits: Text = bytes.serialize[Binary]
 frame
@@ -30,7 +30,7 @@ frame
       import codepages.utf8Codepage
       import alphabets.{hexLowerCase, binaryStandard, quaternaryDnaNucleotide}
 
-      val bytes: Data = t"Puck".in[Data]
+      val bytes: Data = "Puck".in[Data]
       val hex: Text = bytes.serialize[Hex]
       val bits: Text = bytes.serialize[Binary]
       val genes: Text = bytes.serialize[Quaternary]

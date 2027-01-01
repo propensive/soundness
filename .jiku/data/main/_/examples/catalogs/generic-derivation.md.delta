@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 06413fcbbccdc79b042b501bf3d62c63
++   highlight [field]..toString(field)  applied to every field, at any depth
+
+@ 5 1 0 0577d9ff23ad4d621a0a7fffcf179f60
++       val play = Play(Person("Othello", 40), Person("Iago", 28))
+
+@ 8 1 0 093b0a3659fd6b74167875c979ac8c72
++         catalog(play)([field] => (field: field) => Universal.toString(field))
+
+@ 5 1 0 12033f7cea65eb5f19d2b8ecc1b4aaae
++       val play = Play(Person("Othello", 40), Person("Iago", 28))
+
+@ 8 1 0 0fbfa5c76702839912c9fe63779eaca2
++         catalog(play)([field] => (field: field) => Universal.toString(field))

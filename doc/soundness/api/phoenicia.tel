@@ -95,7 +95,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
       val font: Sfnt = Sfnt(cp"/fonts/text.ttf")
 
       font match
-        case truetype: Truetype => truetype.subset(t"Hello")
+        case truetype: Truetype => truetype.subset("Hello")
         case opentype: Opentype => opentype
       ```
 
@@ -118,7 +118,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
       import soundness.*
       import strategies.throwUnsafely
 
-      def measure(font: Sfnt): Quantity[Ems[1]] = font.width(t"Hello world")
+      def measure(font: Sfnt): Quantity[Ems[1]] = font.width("Hello world")
       def metrics(font: Sfnt): (Int, Int) = (font.advanceWidth('H'), font.leftSideBearing('H'))
       ```
 
@@ -178,7 +178,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
       detail
           `Avar`, `Cmap`, `Cvar`, `Cvt`, `Fpgm`, `Fvar`, `Gasp`, `Glyf`, `Gvar`, `Hdmx`, `Head`,
           `Hhea`, `Hmtx`, `Kern`, `Loca`, `Maxp`, `Meta`, `Name`, `Post`, `Prep`, `Sbix`, `Vhea`
-          and `Vmtx`. The companion extracts a case from its text (`Sfnt.Table.Ttf(t"cmap")`),
+          and `Vmtx`. The companion extracts a case from its text (`Sfnt.Table.Ttf("cmap")`),
           with `cvt ` spelled with its trailing space.
       entry .extract   the `Ttf` tag for a four-character text, or `Unset`
     entry .Otf   the OpenType tables: `BASE`, `CFF `, `CFF2`, `COLR`, `GDEF`, `GPOS`, `GSUB`, `OS/2`, …
@@ -186,7 +186,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
           `Base`, `Cbdt`, `Cblc`, `Cff`, `Cff2`, `Colr`, `Cpal`, `Dsig`, `Ebdt`, `Eblc`, `Ebsc`,
           `Gdef`, `Gpos`, `Gsub`, `Hvar`, `Jstf`, `Ltsh`, `Math`, `Merg`, `Mvar`, `Os2`, `Pclt`,
           `Stat`, `Svg`, `Vdmx`, `Vorg` and `Vvar`. The companion extracts a case from its text
-          (`Sfnt.Table.Otf(t"OS/2")`), with `OS/2` and `CFF ` spelled as the file spells them.
+          (`Sfnt.Table.Otf("OS/2")`), with `OS/2` and `CFF ` spelled as the file spells them.
       entry .extract   the `Otf` tag for a four-character text, or `Unset`
   entry .assemble   serializes tagged tables as a complete sfnt file, with checksums
       `Sfnt.assemble(version, tables)` takes the four-byte version (the first four bytes of a
@@ -240,7 +240,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
       import soundness.*
       import strategies.throwUnsafely
 
-      def measure(font: Sfnt): Quantity[Ems[1]] = font.width(t"AB")
+      def measure(font: Sfnt): Quantity[Ems[1]] = font.width("AB")
       ```
   entry #leftSideBearing   a character's left side bearing in the font's design units
       The bearing of the character's glyph from `hmtx`, which continues in its own array for
@@ -517,7 +517,7 @@ entry .Truetype   a TrueType font: an sfnt whose outlines are quadratic, in `gly
       import soundness.*
       import strategies.throwUnsafely
 
-      def reduce(font: Truetype): Truetype = font.subset(t"Hello world")
+      def reduce(font: Truetype): Truetype = font.subset("Hello world")
       ```
 
       Subsetting keeps the original glyph numbering — unused glyphs keep their numbers with

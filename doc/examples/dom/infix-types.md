@@ -16,7 +16,7 @@ frame
   highlight Optional["Element"]  what `getElementById` is declared to return
   code
       val page: Foreign of "Document" from Browser = document
-      val title: Foreign of Optional["Element"] from Browser = page.getElementById(t"title")
+      val title: Foreign of Optional["Element"] from Browser = page.getElementById("title")
 ##
 ```
 

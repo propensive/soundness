@@ -13,7 +13,7 @@ frame
       import codepages.utf8Codepage
 
       def invite(guest: EmailAddress): Unit =
-        t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
+        "Pray come to the feast.".send(subject = "A feast at the Capulets'", to = guest)
 frame
   label A courier and a sender, asked of the caller
   highlight (using..Email.Sender)
@@ -22,7 +22,7 @@ frame
       import codepages.utf8Codepage
 
       def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
-        t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
+        "Pray come to the feast.".send(subject = "A feast at the Capulets'", to = guest)
 ##
 ```
 

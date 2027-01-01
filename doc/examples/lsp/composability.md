@@ -25,8 +25,8 @@ frame
       def amendments()(using Lsp.Proxy): Unit =
         rewrite.completions(_.copy(isIncomplete = false))
 
-        rewrite.result(t"globe/cast"): json =>
-          json.as[List[Text]].filter(_ != t"Ghost").in[Json]
+        rewrite.result("globe/cast"): json =>
+          json.as[List[Text]].filter(_ != "Ghost").in[Json]
 ##
 ```
 

@@ -62,7 +62,7 @@ Text is decoded to an `HttpUrl` at runtime, with `as`:
 ```scala fuel
 run
 ##
-Out.println(t"https://example.com/".as[HttpUrl].show)
+Out.println("https://example.com/".as[HttpUrl].show)
 ```
 
 The [HTTP client](http-client.md) sends requests to URLs, and [Paths](paths.md) describes
@@ -145,14 +145,14 @@ val sender = email"test@example.com"
 ```scala fuel
 run
 ##
-Out.println(t"simple@example.com".as[EmailAddress].show)
+Out.println("simple@example.com".as[EmailAddress].show)
 ```
 
 ```scala fuel
 run
 errors show
 ##
-t"not an address".as[EmailAddress]
+"not an address".as[EmailAddress]
 ```
 
 [Email](email.md) sends messages to such addresses.
@@ -270,7 +270,7 @@ row  DNS name  `dns"…"`  `Dns.Name`  `Dns.Error`
 run
 errors show
 ##
-t"256.1.1.1".as[Ipv4]
+"256.1.1.1".as[Ipv4]
 ```
 
 A field of one of these types in a case class is decoded in the same way, so a `Hostname` in a

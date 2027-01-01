@@ -1,0 +1,52 @@
+jiku 2 release
+
+@ 0 4 0 043a1026fb59ba310506cf5d01aec144
++     Flow.wrap("the quick brown fox", 10)          // the quick, brown fox
++     Flow.fit("hello world", 8)                    // "hello w…"
++     Flow.fit("abc", 6, Alignment.Right)           // "   abc"
++     Flow.metrics("the quick brown\nfox")          // Metrics(5, 15)
+
+@ 0 4 0 010c8d999346bec01d126d21e5a08bda
++       Flow.wrap("hyphenation", 7)         // "hyphen-", "ation"
++       Flow.wrap("日本語 テスト", 6)        // "日本語", "テスト"
++       Flow.fit("日本語abc", 5)            // "日本…"
++       Flow.chop("abcdefgh", 3)            // "abc", "def", "gh"
+
+@ 0 1 0 1cfabbbc701fcced03c97aef5fb08b22
++         still fits with `hyphen` (by default `"-"`) appended is preferred; failing that, the line
+
+@ 0 1 0 07afb3147dfac8931c3b4f308374dfae
++               Flow.wrap("a hyphenation", 9)   // "a", "hyphenation"
+
+@ 0 1 0 18f036a300c7d4b10ddc0ca65f89eb3e
++               Flow.wrap("a hyphenation", 9)   // "a hyphen-", "ation"
+
+@ 0 2 0 05c673d94e231f7e1ae838d3d60d0b1b
++         Flow.wrap("see hal nym sly here", 12, unbreakable = List(4.z thru 14.u))
++         // "see", "hal nym sly", "here"
+
+@ 0 3 0 0e8a6308eb51c7010dd78471f43dcd03
++       Flow.fit("abc", 6)                       // "abc   "
++       Flow.fit("ab", 6, Alignment.Center)      // "  ab  "
++       Flow.fit("hello world", 8)               // "hello w…"
+
+@ 0 2 0 10fa1f5a000c70741dd4dca72590f7a0
++       Flow.metrics("the quick brown\nfox")   // Metrics(5, 15)
++       Flow.metrics("👨‍👩‍👧 ab")              // Metrics(2, 5)
+
+@ 0 1 0 151e0d3923c98ee8142265a29c1a6d9e
++             Alignment.Left.pad("a b c", 9)   // "a b c    "
+
+@ 0 1 0 08122b6fda88c135130a9d4008e4a194
++             Alignment.Right.pad("a b c", 9)   // "    a b c"
+
+@ 0 1 0 0f010bc88be9c56a174601f53251a783
++             Alignment.Center.pad("a b c", 9)   // "  a b c  "
+
+@ 0 1 0 16024ff58627edb50f28e8ae5c56d624
++             Alignment.Justify.pad("a b c", 9, last = false)   // "a   b   c"
+
+@ 0 3 0 149b9baa2e130a0c114da38c288be3ea
++       summon[Text is Reflowable].metrics("one two")   // Metrics(3, 7)
++       summon[Text is Reflowable].flow("the quick brown fox", 10, Alignment.Left)
++       // "the quick ", "brown fox "

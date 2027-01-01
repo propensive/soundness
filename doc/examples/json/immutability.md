@@ -7,12 +7,12 @@ another document, and the original is as it was.
 compile
 frame
   label A field added
-  highlight feste.patron..t"Olivia"  a new document
+  highlight feste.patron.."Olivia"  a new document
   code
       import dynamicAccess.dynamicJson
 
       val feste: Json = j"""{"name": "Feste", "songs": 4}"""
-      val kept: Json = feste.patron = t"Olivia"
+      val kept: Json = feste.patron = "Olivia"
 frame
   label A field removed
   highlight kept.songs..Unset  another, without the field
@@ -20,7 +20,7 @@ frame
       import dynamicAccess.dynamicJson
 
       val feste: Json = j"""{"name": "Feste", "songs": 4}"""
-      val kept: Json = feste.patron = t"Olivia"
+      val kept: Json = feste.patron = "Olivia"
       val silent: Json = kept.songs = Unset
 ##
 ```

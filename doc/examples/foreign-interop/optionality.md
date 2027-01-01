@@ -10,18 +10,18 @@ frame
   label A match is taken for granted
   errors show
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
+      val number = make[kotlin.text.Regex]("[0-9]+")
 
-      val act: Text = number.find(t"Act 3, Scene 1").value
+      val act: Text = number.find("Act 3, Scene 1").value
 frame
   label No match is given a meaning
   highlight let(_.value)  the facade over a MatchResult, where there is one
-  highlight or(t"none")  what Kotlin's null becomes here
+  highlight or("none")  what Kotlin's null becomes here
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
+      val number = make[kotlin.text.Regex]("[0-9]+")
 
-      val act: Text = number.find(t"Act 3, Scene 1").let(_.value).or(t"none")
-      val prologue: Text = number.find(t"Prologue").let(_.value).or(t"none")
+      val act: Text = number.find("Act 3, Scene 1").let(_.value).or("none")
+      val prologue: Text = number.find("Prologue").let(_.value).or("none")
 ##
 ```
 

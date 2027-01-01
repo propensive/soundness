@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 0d8670cca05e4c051023ba5926e0e5d2
++       val chunks = Chain("When shall we ".in[Data], "three meet again?".in[Data])
+
+@ 4 1 0 1f5f0a19851532fa0da763cd5bb803b3
++       val chunks = Chain("When shall we ".in[Data], "three meet again?".in[Data])
+
+@ 2 1 0 0f2505ddcc98a8030f91bf1d186b9b63
++       val chunks = Chain("When shall we ".in[Data], "three meet again?".in[Data])

@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 08a7bb1a93891cf009ae4a674a68cef6
++ val greeting = play.greet("hello")
+
+@ 0 1 0 0931057d568a2d2806efb45a77b014e9
++ val pair = make[kotlin.Pair[Text, Text]]("a", "b")
+
+@ 0 2 0 0c464811f533b7c406f21d759546ad62
++ val regex = make[kotlin.text.Regex]("[0-9]+")
++ val matched: Boolean = regex.matches("123")
+
+@ 0 1 0 0989acba7b22e7f6073706075ed64c61
++ val replaced = regex.replace("a1b2", (m: Facade over kotlin.text.MatchResult) => t"<${m.value}>")
+
+@ 0 1 0 1b2ef181bf9170d41bbc0d624f811f0b
++ Here `replaced` is `"a<1>b<2>"`. A member which the class does not declare, or an argument of

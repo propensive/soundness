@@ -12,18 +12,18 @@ alternative Text
       import codepages.utf8Codepage
 
       def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
-        t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
+        "Pray come to the feast.".send(subject = "A feast at the Capulets'", to = guest)
 alternative An email with an attachment
   highlight attach(menu)
   highlight send
   code
       import codepages.utf8Codepage
 
-      val menu = Asset(t"menu.csv", media"text/csv", Chain(t"course,dish\n1,marchpane".in[Data]))
+      val menu = Asset("menu.csv", media"text/csv", Chain("course,dish\n1,marchpane".in[Data]))
 
       def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
-        Email(t"Pray come to the feast.").attach(menu)
-        . send(subject = t"A feast at the Capulets'", to = guest)
+        Email("Pray come to the feast.").attach(menu)
+        . send(subject = "A feast at the Capulets'", to = guest)
 ##
 ```
 

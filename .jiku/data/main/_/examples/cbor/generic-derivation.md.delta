@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 1d0ebe8bf7d098d50fde67db2164eb8d
++       val bytes: Data = Reading("Dunsinane", 12).in[Data over Cbor]
+
+@ 0 1 0 1959ea6a98152412043895db3a8db77c
++       case class Report(sensor: Text, value: Int, unit: Text = "celsius", wind: Optional[Int])
+
+@ 2 1 0 01f0c4ba0dcabb63099aab5b16a830a3
++       val bytes: Data = Reading("Dunsinane", 12).in[Data over Cbor]

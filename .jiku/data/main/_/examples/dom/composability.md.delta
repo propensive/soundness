@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0eb5596270598db219c5a40f4da64f78
++       val button = Button(onclick = "document.getElementById('stage').focus()")
+
+@ 0 1 0 19eaa49e14f3f28e1f9f1f8c1a7f2041
++       val stage = document.getElementById("stage").narrow["HTMLElement"]

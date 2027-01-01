@@ -14,7 +14,7 @@ frame
 
       def confide(letter: Path on Local): Unit =
         letter.create[File](): handle ?=>
-          handle.write(Chain(t"I am not what I am".in[Data]))
+          handle.write(Chain("I am not what I am".in[Data]))
 frame
   label Under a mask of its own
   highlight Umask(0x3f)  077 in octal, so the owner alone
@@ -26,7 +26,7 @@ frame
         given umask: Umask = Umask(0x3f)
 
         letter.create[File](): handle ?=>
-          handle.write(Chain(t"I am not what I am".in[Data]))
+          handle.write(Chain("I am not what I am".in[Data]))
 ##
 ```
 

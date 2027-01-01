@@ -15,7 +15,7 @@ frame
 
       def serve(): Unit = supervise:
         SocketServer(8080).handle:
-          Http.Response(Http.Ok)(t"All the world's a stage")
+          Http.Response(Http.Ok)("All the world's a stage")
 frame
   label Routed on the target
   highlight request.target
@@ -27,9 +27,9 @@ frame
       def serve(): Unit = supervise:
         SocketServer(8080).handle:
           request.target match
-            case t"/"      => Http.Response(Http.Ok)(t"All the world's a stage")
-            case t"/exit"  => Http.Response(Http.Ok)(t"Pursued by a bear")
-            case _         => Http.Response(Http.NotFound)(t"No such scene")
+            case "/"      => Http.Response(Http.Ok)("All the world's a stage")
+            case "/exit"  => Http.Response(Http.Ok)("Pursued by a bear")
+            case _         => Http.Response(Http.NotFound)("No such scene")
 frame
   label And on the method
   highlight request.method
@@ -41,9 +41,9 @@ frame
       def serve(): Unit = supervise:
         SocketServer(8080).handle:
           (request.method, request.target) match
-            case (Http.Get, t"/")      => Http.Response(Http.Ok)(t"All the world's a stage")
-            case (Http.Post, t"/exit") => Http.Response(Http.Ok)(t"Pursued by a bear")
-            case _                     => Http.Response(Http.NotFound)(t"No such scene")
+            case (Http.Get, "/")      => Http.Response(Http.Ok)("All the world's a stage")
+            case (Http.Post, "/exit") => Http.Response(Http.Ok)("Pursued by a bear")
+            case _                     => Http.Response(Http.NotFound)("No such scene")
 ##
 ```
 

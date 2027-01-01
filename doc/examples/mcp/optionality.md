@@ -16,13 +16,13 @@ frame
       object Almanac extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"almanac"
-        def description: Text = t"The plays and their casts"
+        def name: Text = "almanac"
+        def description: Text = "The plays and their casts"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 
         @tool
-        @about(t"List the scenes of a play")
+        @about("List the scenes of a play")
         def scenes(play: Text, act: Int): List[Text] = Nil
 frame
   label The act may be omitted
@@ -35,13 +35,13 @@ frame
       object Almanac extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"almanac"
-        def description: Text = t"The plays and their casts"
+        def name: Text = "almanac"
+        def description: Text = "The plays and their casts"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 
         @tool
-        @about(t"List the scenes of a play")
+        @about("List the scenes of a play")
         def scenes(play: Text, act: Optional[Int], limit: Int = 20): List[Text] =
           if act.absent then List(t"every scene of $play") else Nil
 ##

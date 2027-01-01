@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 2 0 0f621c833fbf4ad21d55314bcf4accc5
++           case Dag.Error(_) => "unknown"
++         . protect(plot.reachable(scene).join(", "))
+
+@ 0 2 0 0979905887da008703ad74f3445647af
++             case Dag.Error.Reason.Cyclic            => "the plot goes round in a circle"
++         . protect(plot.reachable(scene).join(", "))
+
+@ 0 1 0 03780531473cbf9c1bb62739b36394b3
++ val plot = unsafely(Dag("duel" -> "play", "play" -> "ghost"))
+
+@ 0 2 0 017b0f5988ca0eb2065b6db370cbc11c
++ Out.println(after(plot, "duel"))
++ Out.println(after(plot, "shipwreck"))

@@ -9,16 +9,16 @@ compile
 frame
   label A feud which goes round
   code
-      val feud = Digraph(t"Tybalt" -> t"Mercutio", t"Romeo" -> t"Tybalt", t"Mercutio" -> t"Romeo")
+      val feud = Digraph("Tybalt" -> "Mercutio", "Romeo" -> "Tybalt", "Mercutio" -> "Romeo")
       val circle: Optional[List[Text]] = feud.cycle
 frame
   label What each answer means
   highlight let  the cycle, joined into a line
-  highlight or(t"no..cycle")  and the absence of one
+  highlight or("no..cycle")  and the absence of one
   code
-      val feud = Digraph(t"Tybalt" -> t"Mercutio", t"Romeo" -> t"Tybalt", t"Mercutio" -> t"Romeo")
+      val feud = Digraph("Tybalt" -> "Mercutio", "Romeo" -> "Tybalt", "Mercutio" -> "Romeo")
       val circle: Optional[List[Text]] = feud.cycle
-      val verdict: Text = circle.let(_.join(t" → ")).or(t"no cycle")
+      val verdict: Text = circle.let(_.join(" → ")).or("no cycle")
 ##
 ```
 
@@ -28,7 +28,7 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 Out.println(verdict)
-Out.println(Digraph(t"Romeo" -> t"Juliet").cycle.inspect)
+Out.println(Digraph("Romeo" -> "Juliet").cycle.inspect)
 ```
 
 [Building a graph](../../soundness/modules/graphs.md#building-a-graph) introduces `cycle`, and

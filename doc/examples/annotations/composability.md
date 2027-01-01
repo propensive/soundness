@@ -13,7 +13,7 @@ frame
 
       case class Person(name: Text, @ident email: Text)
 
-      val romeo = Person(t"Romeo", t"romeo@example.com")
+      val romeo = Person("Romeo", "romeo@example.com")
       val identity = summon[Person is Annotated by ident]
 frame
   label Its lens, reading and updating
@@ -23,11 +23,11 @@ frame
 
       case class Person(name: Text, @ident email: Text)
 
-      val romeo = Person(t"Romeo", t"romeo@example.com")
+      val romeo = Person("Romeo", "romeo@example.com")
       val identity = summon[Person is Annotated by ident]
 
       val address: Text = identity.lens(romeo)
-      val moved: Person = identity.lens.update(romeo, t"romeo@mantua.example")
+      val moved: Person = identity.lens.update(romeo, "romeo@mantua.example")
 ##
 ```
 

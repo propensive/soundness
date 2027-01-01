@@ -10,14 +10,14 @@ frame
   label No encoding has been named
   errors show
   code
-      val bytes = t"Adélaïde".in[Data]
+      val bytes = "Adélaïde".in[Data]
 frame
   label UTF-8
   highlight codepages.utf8Codepage  the encoding, named
   code
       import codepages.utf8Codepage
 
-      val bytes = t"Adélaïde".in[Data]
+      val bytes = "Adélaïde".in[Data]
 ##
 ```
 

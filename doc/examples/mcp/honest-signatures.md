@@ -15,8 +15,8 @@ frame
       object Almanac extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"almanac"
-        def description: Text = t"The plays and their casts"
+        def name: Text = "almanac"
+        def description: Text = "The plays and their casts"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 
@@ -33,8 +33,8 @@ frame
       object Almanac extends Mcp.Server():
         class Session() extends Mcp.Session
         def initialize(): Session = new Session()
-        def name: Text = t"almanac"
-        def description: Text = t"The plays and their casts"
+        def name: Text = "almanac"
+        def description: Text = "The plays and their casts"
         def version: Semver = v"1.0.0"
         def prompts: List[Mcp.Prompt] = Nil
 

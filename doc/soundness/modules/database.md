@@ -55,8 +55,8 @@ a `Set` keeps its elements, because the boxes on a shelf will be gathered into o
 another type:
 
 ```scala
-val shelf = Shelf(t"top").store()
-val box = Box(t"alpha").store()
+val shelf = Shelf("top").store()
+val box = Box("alpha").store()
 ```
 
 A reference is dereferenced by applying it, which gives back the value:
@@ -77,8 +77,8 @@ and searches them by the field marked `@primary`:
 ```scala
 case class Person(@primary email: Text, name: Text) derives Discernible
 
-val romeo = Person(t"romeo@example.com", t"Romeo")
-val juliet = Person(t"juliet@example.com", t"Juliet")
+val romeo = Person("romeo@example.com", "Romeo")
+val juliet = Person("juliet@example.com", "Juliet")
 
 given personResolvable: (Person is Resolvable by Text) = Resolvable(Set(romeo, juliet))
 ```
@@ -102,7 +102,7 @@ applied, and not when it is built:
 run
 errors show
 ##
-Reference[Person](t"nobody@example.com")()
+Reference[Person]("nobody@example.com")()
 ```
 
 ### Relating
@@ -143,7 +143,7 @@ database is by value, and not by allocation:
 ```scala fuel
 run
 ##
-Out.println((Box(t"alpha").store() == box).inspect)
+Out.println((Box("alpha").store() == box).inspect)
 ```
 
 That is what makes a reference safe to compare, to use as a key, and to hold in place of the
@@ -162,9 +162,9 @@ which must select rather than traverse is a predicate over the values of those r
 run
 ##
 shelf.assign(box)
-shelf.assign(Box(t"beta").store())
+shelf.assign(Box("beta").store())
 
-Out.println(shelf.lookup[Box].filter(_().name.starts(t"a")).map(_()).inspect)
+Out.println(shelf.lookup[Box].filter(_().name.starts("a")).map(_()).inspect)
 ```
 
 The predicate is an ordinary function over the stored type, so a query is written in Scala, and

@@ -60,14 +60,14 @@ malformed version raises a `Semver.Error`:
 ```scala fuel
 run
 ##
-Out.println(t"2.0.0-rc.1".as[Semver].show)
+Out.println("2.0.0-rc.1".as[Semver].show)
 ```
 
 ```scala fuel
 run
 errors show
 ##
-t"2.0".as[Semver]
+"2.0".as[Semver]
 ```
 
 ### Ordering
@@ -102,7 +102,7 @@ import manifestAttributes.*
 val manifest = Manifest
   ( ManifestVersion(),
     MainClass(fqcn"com.example.Main"),
-    CreatedBy(t"Soundness") )
+    CreatedBy("Soundness") )
 
 val main: Optional[Fqcn] = manifest(MainClass)
 ```

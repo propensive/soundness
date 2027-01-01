@@ -32,7 +32,7 @@ detail
     import strategies.throwUnsafely
 
     val file: Unpickler.File = Unpickler(cp"/scala/Option.tasty".read[Data])
-    val scope: degustation.Scope = degustation.Universe.index(t"scala/Option.tasty", file)
+    val scope: degustation.Scope = degustation.Universe.index("scala/Option.tasty", file)
 
     scope.names.values.filter(_.s.startsWith("scala.Option."))
     ```
@@ -133,10 +133,10 @@ entry .Pickled   the TASTy data model: names, types, trees and modifiers as the 
 
       val tpe: Pickled.Type =
         Pickled.Type.Applied(
-          Pickled.Type.TypeRef(t"Option", Pickled.Type.TermRefPkg(t"scala")),
-          List(Pickled.Type.TypeRef(t"Int", Pickled.Type.TermRefPkg(t"scala"))))
+          Pickled.Type.TypeRef("Option", Pickled.Type.TermRefPkg("scala")),
+          List(Pickled.Type.TypeRef("Int", Pickled.Type.TermRefPkg("scala"))))
 
-      degustation.Universe.className(tpe)   // t"scala.Option"
+      degustation.Universe.className(tpe)   // "scala.Option"
       ```
   refer degustation.Unpickler
   refer degustation.Universe
@@ -291,7 +291,7 @@ entry .Scope   a loaded `.tasty` file, indexed: every definition's full name, lo
       import strategies.throwUnsafely
 
       val scope: degustation.Scope =
-        degustation.Universe.index(t"scala/Option.tasty", Unpickler(cp"/scala/Option.tasty".read[Data]))
+        degustation.Universe.index("scala/Option.tasty", Unpickler(cp"/scala/Option.tasty".read[Data]))
 
       scope.names.values.filter(_.s.startsWith("scala.Option."))
       ```
@@ -377,7 +377,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
             import strategies.throwUnsafely
 
             val file: Unpickler.File = Unpickler(cp"/scala/Option.tasty".read[Data])
-            val scope: degustation.Scope = degustation.Universe.index(t"scala/Option.tasty", file)
+            val scope: degustation.Scope = degustation.Universe.index("scala/Option.tasty", file)
             scope.names.values.filter(_.s.startsWith("scala.Option."))
       frame
         label Build a universe over the classpath
@@ -391,7 +391,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
               def list(directory: Text): List[Text] = List()
 
             val universe = degustation.Universe(source)
-            val option: Optional[Universe.ClassInfo] = universe.classOf(t"scala.Option")
+            val option: Optional[Universe.ClassInfo] = universe.classOf("scala.Option")
             option.let(_.parents.map(degustation.Universe.className))
       frame
         label Find a member and erase its signature
@@ -406,11 +406,11 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
 
             val universe = degustation.Universe(source)
 
-            universe.classOf(t"scala.Option").let: info =>
+            universe.classOf("scala.Option").let: info =>
               val kinds = scala.collection.immutable.Set(degustation.Kind.Def)
 
-              universe.memberIn(info, t"map", kinds).let: (owner, member) =>
-                universe.erasure.signature(owner, member)   // t"(1,scala.Function1)scala.Option"
+              universe.memberIn(info, "map", kinds).let: (owner, member) =>
+                universe.erasure.signature(owner, member)   // "(1,scala.Function1)scala.Option"
       ##
       ```
 
@@ -423,7 +423,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
   refer degustation.Resolution
   refer degustation.Erasure
   entry .marker   a `scala.annotation.internal` marker annotation, as a tree
-      `Universe.marker(t"Repeated")` is the `New` of the named class in
+      `Universe.marker("Repeated")` is the `New` of the named class in
       `scala.annotation.internal`, as the compiler attaches to a parameter's type for a
       modifier a method type cannot otherwise represent.
   entry .synthetic   the classes the compiler defines with no classfile or TASTy behind them
@@ -458,7 +458,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
       they are.
   entry .primitives   the nine primitive value classes, `scala.Unit` to `scala.Double`, by full name
   entry .classRef   a reference to a class by fully-qualified name, as a `Type`
-      `Universe.classRef(t"scala.Option")` is `TypeRef(t"Option", TermRefPkg(t"scala"))`;
+      `Universe.classRef("scala.Option")` is `TypeRef("Option", TermRefPkg("scala"))`;
       a name with no package refers into `<empty>`. A Java nested class's binary `$` is read
       as a `.` in its name.
   entry .className   the fully-qualified name a class type names, when it can be read off the type alone
@@ -596,7 +596,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
           def read(path: Text): Optional[Data] = threadContextClassloader.resource(path)
           def list(directory: Text): List[Text] = List()
 
-        source.read(t"scala/Option.tasty").present
+        source.read("scala/Option.tasty").present
         ```
     refer degustation.Universe
     refer degustation.Inspection
@@ -604,7 +604,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
         `read` returns the first source's answer that is present; `list` is the union of every
         source's listing, without duplicates.
     entry #read   the bytes of the entry at a slash-separated relative path, or `Unset`
-    entry #list   the simple names of the entries directly in a directory (`t""` for the root)
+    entry #list   the simple names of the entries directly in a directory (`""` for the root)
   entry .ClassInfo   a class as the universe knows it, from its TASTy or its classfile
     detail
         `Universe#classOf(fullName)` gives one. It carries the class's `#fullName`, `#flags`,
@@ -630,7 +630,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
 
         val universe = degustation.Universe(source)
 
-        universe.classOf(t"scala.Option").let: info =>
+        universe.classOf("scala.Option").let: info =>
           (info.isTrait, info.typeParams.map(_(0)), info.members.map(_.name))
         ```
     refer degustation.Universe
@@ -677,9 +677,9 @@ entry .Erasure   Scala 3's type erasure over the `Pickled` model, as far as spel
       val universe = degustation.Universe(source)
       val erasure: Erasure = universe.erasure
 
-      erasure.sigName(degustation.Universe.classRef(t"scala.Int"), Unset)      // t"scala.Int"
-      erasure.sigName(degustation.Universe.classRef(t"scala.Any"), Unset)      // t"java.lang.Object"
-      erasure.resultSigName(degustation.Universe.classRef(t"scala.Unit"), Unset)   // t"scala.Unit"
+      erasure.sigName(degustation.Universe.classRef("scala.Int"), Unset)      // "scala.Int"
+      erasure.sigName(degustation.Universe.classRef("scala.Any"), Unset)      // "java.lang.Object"
+      erasure.resultSigName(degustation.Universe.classRef("scala.Unit"), Unset)   // "scala.Unit"
       ```
 
       The rules, in brief: `Any`, `AnyVal`, `Matchable`, `Singleton` and `caps.Pure` erase to
@@ -819,7 +819,7 @@ entry .Classfile   the little of a Java classfile that erasure and member lookup
 
       val cls: degustation.Classfile.Class = degustation.Classfile(cp"/java/lang/String.class".read[Data])
       (cls.name, cls.superclass, cls.interfaces, cls.isInterface)
-      cls.methods.filter(_.name == t"charAt").map(_.descriptor)   // List(t"(I)C")
+      cls.methods.filter(_.name == "charAt").map(_.descriptor)   // List("(I)C")
       ```
   refer degustation.Universe
   entry .apply   reads a classfile's constant pool, header and member tables; of the attributes, only `Signature` and `InnerClasses`
@@ -905,7 +905,7 @@ entry .Degustation   the atomizer: a module's TASTy files cut into the `ScalaAto
         def list(directory: Text): List[Text] = List()
 
       val files: List[(Text, Data)] =
-        List((t"scala/Option.tasty", cp"/scala/Option.tasty".read[Data]))
+        List(("scala/Option.tasty", cp"/scala/Option.tasty".read[Data]))
 
       val atoms: List[ScalaAtom] = Degustation.atomize(files, dependencies)
       atoms.map(_.key).filter(_.s.startsWith("scala.Option.map("))
@@ -996,7 +996,7 @@ entry .ScalaAtom   one atom of the Scala discipline, before hashing: key, class,
       ```scala
       import soundness.*
 
-      val atom = ScalaAtom(t"fixture.Tops.value", false, Data())
+      val atom = ScalaAtom("fixture.Tops.value", false, Data())
       atom.key
       atom.references
       ```
@@ -1018,8 +1018,8 @@ entry .ScalaMethod   one method as the JVM has it, against its key and its erase
       import soundness.*
 
       val method = ScalaMethod
-        ( t"verona.Feud$$Duel", t"strike", t"(I)Z", t"verona.Feud.Duel.strike(scala.Int)scala.Boolean",
-          t"(scala.Int)scala.Boolean" )
+        ( t"verona.Feud$$Duel", "strike", "(I)Z", "verona.Feud.Duel.strike(scala.Int)scala.Boolean",
+          "(scala.Int)scala.Boolean" )
 
       method.descriptor
       ```
@@ -1040,7 +1040,7 @@ entry .ScalaReference   a symbolic reference from an inline body: to an atom of 
     ```scala
     import soundness.*
 
-    val reference: ScalaReference = ScalaReference.Foreign(t"scala.Option.map(1,scala.Function1)scala.Option")
+    val reference: ScalaReference = ScalaReference.Foreign("scala.Option.map(1,scala.Function1)scala.Option")
 
     reference match
       case ScalaReference.Own(key)     => t"own: $key"
@@ -1064,8 +1064,8 @@ entry .Inspection   atomizes `.tasty` files on disk against a classpath of direc
 
       val atoms: List[ScalaAtom] =
         Inspection.atomize(
-          List(t"/build/classes/fixture/Overloads.tasty"),
-          List(t"/build/classes", t"/lib/scala3-library.jar", t"/lib/scala-library.jar"))
+          List("/build/classes/fixture/Overloads.tasty"),
+          List("/build/classes", "/lib/scala3-library.jar", "/lib/scala-library.jar"))
 
       atoms.map(_.key)
       ```

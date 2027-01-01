@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 15f6d651dd51029700ec8ecbef110069
++   backup("/home")
++   Log.info(Schedule.Skipped("nothing else to do"))
+
+@ 0 1 0 0ca5c6f2466b96ec1c0bd51c98ae0c17
++     backup("/var")

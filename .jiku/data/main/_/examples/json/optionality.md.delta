@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 6 1 0 0dd45a18d60486df1d66a34b94fd5f7f
++       val feste = """{"name": "Feste"}""".read[Json].as[Player]
+
+@ 0 1 0 138667fa32928d9314a5e2dc8ce2421e
++   highlight .or("nobody")
+
+@ 0 2 0 0cbedfaf9b13ee8f0d7392ff9a710879
++       val feste = """{"name": "Feste"}""".read[Json].as[Player]
++       val patron: Text = feste.patron.or("nobody")

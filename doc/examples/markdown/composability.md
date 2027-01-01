@@ -9,12 +9,12 @@ compile
 frame
   label A document, parsed
   code
-      val notice = Parser.parse(t"# Exit\n\nPursued by a *bear*.")
+      val notice = Parser.parse("# Exit\n\nPursued by a *bear*.")
 frame
   label The same document, as HTML
   highlight html  flow content
   code
-      val notice = Parser.parse(t"# Exit\n\nPursued by a *bear*.")
+      val notice = Parser.parse("# Exit\n\nPursued by a *bear*.")
       val page = notice.html
 ##
 ```

@@ -1,0 +1,39 @@
+jiku 2 release
+
+@ 0 2 0 1287989bb561ea490080716e08160fe4
++     val bloom = BloomFilter[Text](100, 0.001) + "Hello world"
++     val fuller = bloom ++ List("hello", "world")
+
+@ 0 2 0 07b66e326aea8e09040be49df65e38f2
++     fuller.hits("hello")     // true: it was added
++     fuller.hits("goodbye")   // false, almost certainly
+
+@ 7 2 0 12634d04fc37c98f180b3a909a8bac5c
++             filter.add("first")
++             filter.addAll(List("second", "third"))
+
+@ 7 2 0 044239ac4e7ed5a10cad30020d2c6776
++             filter.add("first")
++             filter.addAll(List("second", "third"))
+
+@ 0 1 0 146ea9541d9d1c5219f5ec86075f4ec9
++             frozen.hits("second")   // true
+
+@ 7 2 0 1a40a5cafa44b2841a58652bee56d5fc
++             filter.add("first")
++             filter.addAll(List("second", "third"))
+
+@ 0 1 0 10ea2ece44b6b56812ed1fdaa6798248
++             val grown = frozen + "fourth"
+
+@ 0 1 0 00ac0d905ea1ea6f0cfb0cdb6af8a9b7
++       val letters = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)
+
+@ 5 1 0 11ba4fde780dde931ca107716f97caf1
++             val library = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)
+
+@ 5 1 0 1dcae2959ff3bdeb1099458e1aa4cf96
++             val library = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)
+
+@ 5 1 0 127f1fdd99f0ac3b152279ed101c7b50
++             val library = List("alpha", "beta", "gamma", "delta").map(_.digest[Blake3].data)

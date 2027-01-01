@@ -12,7 +12,7 @@ frame
       case class Person(name: Text, age: Int)
       case class Play(hero: Person, villain: Person)
 
-      val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
+      val play = Play(Person("Othello", 40), Person("Iago", 28))
       val json: Json = play.in[Json]
 frame
   label An encoder for the villain's name alone
@@ -24,7 +24,7 @@ frame
       val shout: Text is Json.Encodable =
         Json.Encodable(() => Morphology.Str): text => Json(text.upper)
 
-      val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
+      val play = Play(Person("Othello", 40), Person("Iago", 28))
 
       val json: Json =
         given (Play is Specific over Json.Encodable) =

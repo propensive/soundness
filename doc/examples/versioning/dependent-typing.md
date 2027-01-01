@@ -12,7 +12,7 @@ frame
       import manifestAttributes.*
       import strategies.throwUnsafely
 
-      val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy(t"Soundness"))
+      val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy("Soundness"))
 frame
   label Its main class is a class name
   highlight Optional[Fqcn]  the type of `Main-Class`
@@ -20,7 +20,7 @@ frame
       import manifestAttributes.*
       import strategies.throwUnsafely
 
-      val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy(t"Soundness"))
+      val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy("Soundness"))
       val main: Optional[Fqcn] = manifest(MainClass)
 frame
   label Its creator is text
@@ -29,7 +29,7 @@ frame
       import manifestAttributes.*
       import strategies.throwUnsafely
 
-      val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy(t"Soundness"))
+      val manifest = Manifest(MainClass(fqcn"globe.Prompter"), CreatedBy("Soundness"))
       val main: Optional[Fqcn] = manifest(MainClass)
       val tool: Optional[Text] = manifest(CreatedBy)
 ##

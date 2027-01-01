@@ -10,7 +10,7 @@ frame
   code
       import codepages.utf8Codepage, alphabets.base64Standard
 
-      val line = t"Tomorrow, and tomorrow, and tomorrow, "
+      val line = "Tomorrow, and tomorrow, and tomorrow, "
       val speech = (line + line + line + line).in[Data]
 frame
   label Compressed
@@ -18,7 +18,7 @@ frame
   code
       import codepages.utf8Codepage, alphabets.base64Standard
 
-      val line = t"Tomorrow, and tomorrow, and tomorrow, "
+      val line = "Tomorrow, and tomorrow, and tomorrow, "
       val speech = (line + line + line + line).in[Data]
       val packed = speech.compress[Deflate]
 frame
@@ -27,7 +27,7 @@ frame
   code
       import codepages.utf8Codepage, alphabets.base64Standard
 
-      val line = t"Tomorrow, and tomorrow, and tomorrow, "
+      val line = "Tomorrow, and tomorrow, and tomorrow, "
       val speech = (line + line + line + line).in[Data]
       val packed = speech.compress[Deflate]
       val pasted: Text = packed.serialize[Base64]

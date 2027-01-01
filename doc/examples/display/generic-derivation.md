@@ -10,7 +10,7 @@ frame
   code
       case class Player(name: Text, age: Int)
 
-      val player = Player(t"Bottom", 35)
+      val player = Player("Bottom", 35)
 frame
   label Nested in an enumeration
   highlight Role  no instance is written for it
@@ -21,7 +21,7 @@ frame
         case Lead(player: Player, understudy: Optional[Player])
         case Chorus
 
-      val pyramus: Role = Role.Lead(Player(t"Bottom", 35), Unset)
+      val pyramus: Role = Role.Lead(Player("Bottom", 35), Unset)
       val wall: Role = Role.Chorus
 ##
 ```

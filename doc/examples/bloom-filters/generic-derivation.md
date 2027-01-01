@@ -8,14 +8,14 @@ compile
 frame
   label A filter of text
   code
-      val seen = BloomFilter[Text](100, 0.001) + t"Exit, pursued by a bear"
+      val seen = BloomFilter[Text](100, 0.001) + "Exit, pursued by a bear"
 frame
   label A filter of a type of its own
   highlight derives Discernible  hashed and compared through its three fields
   code
       case class Exit(act: Int, scene: Int, role: Text) derives Discernible
 
-      val seen = BloomFilter[Exit](100, 0.001) + Exit(3, 3, t"Antigonus")
+      val seen = BloomFilter[Exit](100, 0.001) + Exit(3, 3, "Antigonus")
 ##
 ```
 
@@ -24,8 +24,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(seen.hits(Exit(3, 3, t"Antigonus")).inspect)
-Out.println(seen.hits(Exit(3, 3, t"Bear")).inspect)
+Out.println(seen.hits(Exit(3, 3, "Antigonus")).inspect)
+Out.println(seen.hits(Exit(3, 3, "Bear")).inspect)
 ```
 
 [Keys told apart another way](../../soundness/modules/collections.md#keys-told-apart-another-way)

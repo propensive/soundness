@@ -10,24 +10,24 @@ frame
   label A new instance
   highlight make  the constructor, with its arguments checked
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
-      val numeric: Boolean = number.matches(t"1599")
+      val number = make[kotlin.text.Regex]("[0-9]+")
+      val numeric: Boolean = number.matches("1599")
 frame
   label The companion object
   highlight companion  Regex.escape, as Kotlin would write it
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
-      val numeric: Boolean = number.matches(t"1599")
+      val number = make[kotlin.text.Regex]("[0-9]+")
+      val numeric: Boolean = number.matches("1599")
 
-      val literal: Text = companion[kotlin.text.Regex].escape(t"Act 1.")
+      val literal: Text = companion[kotlin.text.Regex].escape("Act 1.")
 frame
   label An object
   highlight singleton  Typography is a Kotlin object
   code
-      val number = make[kotlin.text.Regex](t"[0-9]+")
-      val numeric: Boolean = number.matches(t"1599")
+      val number = make[kotlin.text.Regex]("[0-9]+")
+      val numeric: Boolean = number.matches("1599")
 
-      val literal: Text = companion[kotlin.text.Regex].escape(t"Act 1.")
+      val literal: Text = companion[kotlin.text.Regex].escape("Act 1.")
       val ellipsis: Char = singleton[kotlin.text.Typography].ellipsis
 ##
 ```

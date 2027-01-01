@@ -9,7 +9,7 @@ frame
   label A value, written into a document
   highlight $name  encoded by its type
   code
-      val name = t"Hamlet"
+      val name = "Hamlet"
       val contact = tel"name $name"
 frame
   label The same literal, as a pattern
@@ -17,12 +17,12 @@ frame
   code
       import strategies.throwUnsafely
 
-      val name = t"Hamlet"
+      val name = "Hamlet"
       val contact = tel"name $name"
 
       val found = contact match
         case tel"name $prince" => prince.as[Text]
-        case _                 => t"anonymous"
+        case _                 => "anonymous"
 ##
 ```
 

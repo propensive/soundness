@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 3 4 0 021675e0ee905ba01060455dfc7bccf8
++         ( "First Folio" -> Set("Second Quarto", "prompt book"),
++           "Second Quarto" -> Set("foul papers"),
++           "prompt book" -> Set("foul papers"),
++           "foul papers" -> Set() )
+
+@ 3 4 0 01f60e50ee5db24b1f9862be17bf1c03
++         ( "First Folio" -> Set("Second Quarto", "prompt book"),
++           "Second Quarto" -> Set("foul papers"),
++           "prompt book" -> Set("foul papers"),
++           "foul papers" -> Set() )

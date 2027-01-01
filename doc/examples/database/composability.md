@@ -17,14 +17,14 @@ frame
 
       given db: Database of (Shelf -< Box, Box -< Text) = Database()
 
-      val shelf = Shelf(t"top").store()
-      val boxes = List(t"arden", t"athens", t"belmont").map(Box(_).store())
+      val shelf = Shelf("top").store()
+      val boxes = List("arden", "athens", "belmont").map(Box(_).store())
       val stored = boxes.each(shelf.assign(_))
 
       val found = shelf.lookup[Box]
 frame
   label Those whose names begin with an A
-  highlight filter(_().name.starts(t"a"))  a reference is applied to give its value
+  highlight filter(_().name.starts("a"))  a reference is applied to give its value
   code
       import strategies.throwUnsafely
 
@@ -33,11 +33,11 @@ frame
 
       given db: Database of (Shelf -< Box, Box -< Text) = Database()
 
-      val shelf = Shelf(t"top").store()
-      val boxes = List(t"arden", t"athens", t"belmont").map(Box(_).store())
+      val shelf = Shelf("top").store()
+      val boxes = List("arden", "athens", "belmont").map(Box(_).store())
       val stored = boxes.each(shelf.assign(_))
 
-      val found = shelf.lookup[Box].filter(_().name.starts(t"a"))
+      val found = shelf.lookup[Box].filter(_().name.starts("a"))
 frame
   label And their names
   highlight map(_().name)
@@ -49,11 +49,11 @@ frame
 
       given db: Database of (Shelf -< Box, Box -< Text) = Database()
 
-      val shelf = Shelf(t"top").store()
-      val boxes = List(t"arden", t"athens", t"belmont").map(Box(_).store())
+      val shelf = Shelf("top").store()
+      val boxes = List("arden", "athens", "belmont").map(Box(_).store())
       val stored = boxes.each(shelf.assign(_))
 
-      val found = shelf.lookup[Box].filter(_().name.starts(t"a")).map(_().name)
+      val found = shelf.lookup[Box].filter(_().name.starts("a")).map(_().name)
 ##
 ```
 

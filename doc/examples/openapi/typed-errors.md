@@ -17,10 +17,10 @@ frame
         Api(cp"/openapi/swagger/petstore3.json", base = url"https://petstore3.swagger.io")
 
       val order: Text = petstore.store.order(42L).get.attempt[Json]() match
-        case Attempt.Success(order)              => t"found"
-        case Attempt.Failure(Api.NotFound(()))   => t"no such order"
-        case Attempt.Failure(Api.BadRequest(())) => t"not an order number"
-        case Attempt.Failure(other)              => t"refused"
+        case Attempt.Success(order)              => "found"
+        case Attempt.Failure(Api.NotFound(()))   => "no such order"
+        case Attempt.Failure(Api.BadRequest(())) => "not an order number"
+        case Attempt.Failure(other)              => "refused"
 frame
   label A status which it does not declare
   errors show
@@ -33,10 +33,10 @@ frame
         Api(cp"/openapi/swagger/petstore3.json", base = url"https://petstore3.swagger.io")
 
       val order: Text = petstore.store.order(42L).get.attempt[Json]() match
-        case Attempt.Success(order)              => t"found"
-        case Attempt.Failure(Api.NotFound(()))   => t"no such order"
-        case Attempt.Failure(Api.Conflict(()))   => t"already ordered"
-        case Attempt.Failure(other)              => t"refused"
+        case Attempt.Success(order)              => "found"
+        case Attempt.Failure(Api.NotFound(()))   => "no such order"
+        case Attempt.Failure(Api.Conflict(()))   => "already ordered"
+        case Attempt.Failure(other)              => "refused"
 ##
 ```
 

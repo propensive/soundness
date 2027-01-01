@@ -15,7 +15,7 @@ frame
       import charsets.utf8Charset, textSanitizers.skipSanitizer
 
       def oath(key: SymmetricKey[Aes[256]]): Text = key.uncloak:
-        t"I am not what I am".encrypt(InitializationVector.random).decrypt.as[Text]
+        "I am not what I am".encrypt(InitializationVector.random).decrypt.as[Text]
 frame
   label The same, through a stream of ciphertext
   highlight .stream.encrypt
@@ -26,7 +26,7 @@ frame
       import charsets.utf8Charset, textSanitizers.skipSanitizer
 
       def oath(key: SymmetricKey[Aes[256]]): Text = key.uncloak:
-        val secret = t"I am not what I am".in[Data]
+        val secret = "I am not what I am".in[Data]
         secret.stream.encrypt(InitializationVector.random).memoize.decrypt.as[Text]
 ##
 ```

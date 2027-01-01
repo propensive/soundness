@@ -21,9 +21,9 @@ detail
     import textSanitizers.strictSanitizer
     import strategies.throwUnsafely
 
-    val bytes: Data = t"café".in[Data]   // 5 bytes of UTF-8
-    bytes.utf8                           // t"café"
-    enc"ISO-8859-1".encoder.encoded(t"café").length   // 4
+    val bytes: Data = "café".in[Data]   // 5 bytes of UTF-8
+    bytes.utf8                           // "café"
+    enc"ISO-8859-1".encoder.encoded("café").length   // 4
     ```
 
     Any encoding the JVM knows is named with the `enc"…"` interpolator, which checks as the
@@ -116,7 +116,7 @@ entry .Encoding   a named character encoding the platform supports, from which a
   entry .Ascii   the US-ASCII encoding
   entry .Latin1   the ISO-8859-1 encoding
   entry .unapply   looks an encoding up by name at runtime, as an `Option`
-      `Encoding.unapply(t"utf-8")` is `Some(encoding)` if the platform has an encoding of that
+      `Encoding.unapply("utf-8")` is `Some(encoding)` if the platform has an encoding of that
       name or alias, compared case-insensitively, and `None` otherwise. The result's
       `CanEncode` is not known statically, so `encoder` is unavailable on it; for a name known
       when the code is written, `enc"…"` gives the precise type. It is an extractor, so it also
@@ -181,11 +181,11 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
 
       locally:
         import textSanitizers.skipSanitizer
-        charsets.utf8Charset.decoded(badUtf8)   // t"-10"
+        charsets.utf8Charset.decoded(badUtf8)   // "-10"
 
       locally:
         import textSanitizers.substituteSanitizer
-        charsets.utf8Charset.decoded(badUtf8)   // t"-?10"
+        charsets.utf8Charset.decoded(badUtf8)   // "-?10"
 
       locally:
         import textSanitizers.strictSanitizer
@@ -208,7 +208,7 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
       JVM's `file.encoding`, so it is not a given and is never resolved implicitly: a program
       which wants the platform default asks for it by this name. Needs a `TextSanitizer`.
   entry .unapply   finds a charset by encoding name at runtime, as an `Option`
-      `Charset.unapply(t"ISO-8859-1")` is `Encoding.unapply(name)` wrapped as a `Charset`
+      `Charset.unapply("ISO-8859-1")` is `Encoding.unapply(name)` wrapped as a `Charset`
       with the `TextSanitizer` in scope: `Some` if the platform has the encoding (by display
       name or alias, case insensitively), `None` otherwise. Usable as an extractor in a match.
       This is how the `charsets` givens are built, and how a charset named in a `Content-Type`
@@ -236,7 +236,7 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
           case error: Charset.Error => accrual + (prior.let(_.position).or(0), error)
         . protect:
             import textSanitizers.accrueSanitizer
-            charsets.utf8Charset.decoded(badUtf8)   // t"-?10", with one issue at position 1
+            charsets.utf8Charset.decoded(badUtf8)   // "-?10", with one issue at position 1
         ```
     entry #position   the byte offset at which the fault occurred
   entry .Error   raised when a byte sequence cannot be decoded and the sanitizer is strict
@@ -270,7 +270,7 @@ entry .Charset   decodes bytes as text in one encoding, treating bad input as it
       import soundness.*
       import textSanitizers.skipSanitizer
 
-      val japanese = t"平ぱ記動テ使村方島"
+      val japanese = "平ぱ記動テ使村方島"
       val bytes: Data = codepages.utf8Codepage.encoded(japanese)
       charsets.utf8Charset.decoded(bytes) == japanese
       charsets.utf8Charset.decoded(Chain(bytes)).join == japanese
@@ -290,27 +290,27 @@ entry .Codepage   encodes text as bytes in one encoding, whole or as a stream of
         code
             locally:
               import codepages.utf8Codepage
-              t"café".in[Data].length   // 5: one byte each for `c`, `a` and `f`, two for `é`
+              "café".in[Data].length   // 5: one byte each for `c`, `a` and `f`, two for `é`
       alternative UTF-16
         code
             locally:
               import codepages.utf16Codepage
-              t"café".in[Data].length   // 10: a byte-order mark, then two bytes per character
+              "café".in[Data].length   // 10: a byte-order mark, then two bytes per character
       alternative UTF-16LE
         code
             locally:
               import codepages.utf16LeCodepage
-              t"café".in[Data].length   // 8: the byte order is fixed, so no mark
+              "café".in[Data].length   // 8: the byte order is fixed, so no mark
       alternative ISO-8859-1
         code
             locally:
               import hieroglyph.codepages.iso88591Codepage
-              t"café".in[Data].length   // 4: one byte per character, `é` included
+              "café".in[Data].length   // 4: one byte per character, `é` included
       alternative ASCII
         code
             locally:
               import codepages.asciiCodepage
-              t"café".in[Data].length   // 4: one byte per character, but `é` becomes `?`
+              "café".in[Data].length   // 4: one byte per character, but `é` becomes `?`
       ##
       ```
 
@@ -331,7 +331,7 @@ entry .Codepage   encodes text as bytes in one encoding, whole or as a stream of
       `file.encoding`, so it is not a given: a program which wants the platform default asks
       for it by this name.
   entry .unapply   finds a codepage by encoding name at runtime, as an `Option`
-      `Codepage.unapply(t"UTF-8")` is `Some(codepage)` if the platform has an encoding of that
+      `Codepage.unapply("UTF-8")` is `Some(codepage)` if the platform has an encoding of that
       name or alias (case insensitively) which can encode, and `None` for an unknown or a
       decode-only name. Usable as an extractor in a match. This is how the `codepages` givens
       are built.
@@ -362,8 +362,8 @@ entry .Codepage   encodes text as bytes in one encoding, whole or as a stream of
       import soundness.*
       import textSanitizers.skipSanitizer
 
-      val astral = t"😀 smiles"
-      val chunks: Chain[Text] = Chain(t"\ud83d", t"\ude00 smi", t"les")
+      val astral = "😀 smiles"
+      val chunks: Chain[Text] = Chain("\ud83d", "\ude00 smi", "les")
       charsets.utf8Charset.decoded(codepages.utf8Codepage.encoded(chunks)).join == astral
       ```
 
@@ -408,7 +408,7 @@ entry .Measurable   how wide a character or a text is in columns of a monospaced
 
       'a'.metrics                   // 1
       '身'.metrics                  // 2
-      t"平ぱ記動テ使村方島".metrics   // 18
+      "平ぱ記動テ使村方島".metrics   // 18
       ```
 
       gossamer's `Grapheme` and `Writing` are also `Measurable`, through the `Char` metric in
@@ -438,11 +438,11 @@ entry .textMetrics   the display-width metrics, each a given to import by name
 
       locally:
         import textMetrics.uniformMetric
-        t"日本".metrics   // 2
+        "日本".metrics   // 2
 
       locally:
         import textMetrics.eastAsianScriptsMetric
-        t"日本".metrics   // 4
+        "日本".metrics   // 4
       ```
 
       `uniformMetric` is right wherever the text is known to hold nothing wide, and is free;
@@ -477,11 +477,11 @@ entry .Unicode   Unicode's tables: character names, east-Asian widths, and a few
       ```scala
       import soundness.*
 
-      Unicode.name('é')                             // t"Latin Small Letter E With Acute"
-      Unicode(t"LATIN SMALL LETTER E WITH ACUTE")   // 'é'
+      Unicode.name('é')                             // "Latin Small Letter E With Acute"
+      Unicode("LATIN SMALL LETTER E WITH ACUTE")   // 'é'
       Unicode.eastAsianWidth('身')                  // Unicode.EaWidth.Wide
       Unicode.visible('\t')                         // '␉'
-      Unicode.smallCaps(t"hello")                   // t"ʜᴇʟʟᴏ"
+      Unicode.smallCaps("hello")                   // "ʜᴇʟʟᴏ"
       ```
 
       A character's name is also reached as `char.description` or `char.designation`, and a
@@ -506,7 +506,7 @@ entry .Unicode   Unicode's tables: character names, east-Asian widths, and a few
         import soundness.*
 
         'A'.category                       // Unicode.Category.UppercaseLetter
-        '-'.category.abbreviation          // t"Pd"
+        '-'.category.abbreviation          // "Pd"
         '$'.category.symbol                // true
         ```
     entry .apply   the category of a character
@@ -538,12 +538,12 @@ entry .Unicode   Unicode's tables: character names, east-Asian widths, and a few
       For showing text whose control characters would otherwise be invisible or act on the
       terminal.
   entry .apply   the character with a Unicode name, or `Unset`
-      `Unicode(t"GREEK SMALL LETTER ALPHA")` is `'α'`. The name is as `UnicodeData.txt` spells
+      `Unicode("GREEK SMALL LETTER ALPHA")` is `'α'`. The name is as `UnicodeData.txt` spells
       it, in capitals. A character beyond the Basic Multilingual Plane is a `Text` of its
       surrogate pair rather than a `Char`, so the result is `Optional[Char | Text]`. The lookup
       is `.unicodeData`, so the first call loads the table.
   entry .name   the Unicode name of a character, in title case, or `Unset`
-      `Unicode.name('é')` is `t"Latin Small Letter E With Acute"`: the table's name with each
+      `Unicode.name('é')` is `"Latin Small Letter E With Acute"`: the table's name with each
       word capitalized. `Unset` for a character the table does not name, such as a control
       character or an unassigned code point. Also reached as `char.description` and
       `char.designation`.
@@ -599,13 +599,13 @@ entry .subscript   a character's subscript form, or `Unset`
     `Chars.subscript`.
 
 entry .description   a character's Unicode name, in title case, or `Unset`
-    An extension on `Char`: `'é'.description` is `t"Latin Small Letter E With Acute"`, and a
+    An extension on `Char`: `'é'.description` is `"Latin Small Letter E With Acute"`, and a
     character the Unicode database does not name is `Unset`. The same as `designation`, and
     as `Unicode.name`; the first call loads the table.
 
 entry .designation   a character's Unicode name, in title case, or `Unset`
     An extension on `Char`, identical to `description`: `'ß'.designation` is
-    `t"Latin Small Letter Sharp S"`. `communication.unicodeCharNamesCommunicable` renders a character
+    `"Latin Small Letter Sharp S"`. `communication.unicodeCharNamesCommunicable` renders a character
     in a message by it.
 
 entry .minuscule   a character in lower case
@@ -748,9 +748,9 @@ entry .enc   the `enc"…"` interpolator: an encoding by name, checked as the co
     import soundness.*
     import textSanitizers.skipSanitizer
 
-    enc"UTF-8".encoder.encoded(t"café").length           // 5
-    enc"ISO-8859-1".encoder.encoded(t"café").length      // 4
-    enc"ISO-2022-CN".decoder.decoded(Data(0x41, 0x42))   // t"AB"
+    enc"UTF-8".encoder.encoded("café").length           // 5
+    enc"ISO-8859-1".encoder.encoded("café").length      // 4
+    enc"ISO-2022-CN".decoder.decoded(Data(0x41, 0x42))   // "AB"
     ```
 
     The interpolator takes no `$`-substitutions: the name must be a literal, since it is
@@ -785,10 +785,10 @@ entry .GraphemeBreak   where one user-perceived character ends and the next begi
       ```scala
       import soundness.*
 
-      GraphemeBreak.boundaries(t"abc").to[List]       // List(0, 1, 2, 3)
-      GraphemeBreak.boundaries(t"a\r\nb").to[List]    // List(0, 1, 3, 4): CR LF is one cluster
-      GraphemeBreak.boundaries(t"🇬🇧🇫🇷").to[List]       // List(0, 4, 8): two flags
-      GraphemeBreak.boundaries(t"").to[List]          // List(0)
+      GraphemeBreak.boundaries("abc").to[List]       // List(0, 1, 2, 3)
+      GraphemeBreak.boundaries("a\r\nb").to[List]    // List(0, 1, 3, 4): CR LF is one cluster
+      GraphemeBreak.boundaries("🇬🇧🇫🇷").to[List]       // List(0, 4, 8): two flags
+      GraphemeBreak.boundaries("").to[List]          // List(0)
       ```
 
       The tables are `GraphemeBreakProperty.txt`, `emoji-data.txt` and
@@ -822,8 +822,8 @@ entry .Normalization   canonical decomposition (NFD) and combining classes, from
       ```scala
       import soundness.*
 
-      Normalization.decompose(t"é").to[List]    // List(0x65, 0x301): e, combining acute
-      Normalization.decompose(t"각").to[List]   // List(0x1100, 0x1161, 0x11a8)
+      Normalization.decompose("é").to[List]    // List(0x65, 0x301): e, combining acute
+      Normalization.decompose("각").to[List]   // List(0x1100, 0x1161, 0x11a8)
       Normalization.combiningClass(0x301)       // 230
       ```
   refer hieroglyph.CollationTable
@@ -851,13 +851,13 @@ entry .CollationTable   the Unicode Collation Algorithm (UTS #10): sort keys and
       import hieroglyph.{CollationTable, CollationRule, CollationLevel}
 
       val root = CollationTable.root
-      root.compare(t"cafe", t"café") < 0    // true
-      root.compare(t"café", t"caff") < 0    // true
-      root.compare(t"abc", t"ABC") < 0      // true
+      root.compare("cafe", "café") < 0    // true
+      root.compare("café", "caff") < 0    // true
+      root.compare("abc", "ABC") < 0      // true
 
-      val polish = root.tailor(List(CollationRule(t"o", t"ó", CollationLevel.Primary)))
-      polish.compare(t"ó", t"p") < 0        // true: ó is a letter after o
-      root.compare(t"ó", t"oz") < 0         // true: in the root, ó is an accented o
+      val polish = root.tailor(List(CollationRule("o", "ó", CollationLevel.Primary)))
+      polish.compare("ó", "p") < 0        // true: ó is a letter after o
+      root.compare("ó", "oz") < 0         // true: in the root, ó is an accented o
       ```
 
       Most programs meet the table through gossamer's
@@ -919,7 +919,7 @@ entry .charsets   the standard decoders, each a `Charset` given to import by nam
       import textSanitizers.strictSanitizer
       import strategies.throwUnsafely
 
-      Data(0x63, 0x61, 0x66, 0xc3, 0xa9).read[Text]   // t"café"
+      Data(0x63, 0x61, 0x66, 0xc3, 0xa9).read[Text]   // "café"
       ```
 
       These are what turbulence's `read[Text]`, `utf8`, and the `Readable` and `Aggregable`
@@ -948,7 +948,7 @@ entry .codepages   the standard encoders, each a `Codepage` given to import by n
       import soundness.*
       import codepages.utf8Codepage
 
-      t"café".in[Data].length   // 5
+      "café".in[Data].length   // 5
       ```
 
       An encoding not listed here is `enc"…".encoder`, bound as a local `given Codepage`.
@@ -972,7 +972,7 @@ entry .encodingSanitizers   the policies for unencodable characters, each an `En
       import strategies.throwUnsafely
       import encodingSanitizers.strictEncodingSanitizer
 
-      codepages.asciiCodepage.encoded(t"café")   // raises Codepage.Error('é', ASCII)
+      codepages.asciiCodepage.encoded("café")   // raises Codepage.Error('é', ASCII)
       ```
   refer hieroglyph.Encoding.Sanitizer
   refer hieroglyph.Codepage
@@ -1000,12 +1000,12 @@ entry .textSanitizers   the policies for undecodable bytes, each a `TextSanitize
         code
             locally:
               import textSanitizers.skipSanitizer
-              charsets.utf8Charset.decoded(badUtf8)   // t"-10"
+              charsets.utf8Charset.decoded(badUtf8)   // "-10"
       alternative Substitute
         code
             locally:
               import textSanitizers.substituteSanitizer
-              charsets.utf8Charset.decoded(badUtf8)   // t"-?10"
+              charsets.utf8Charset.decoded(badUtf8)   // "-?10"
       alternative Strict
         code
             locally:
@@ -1046,7 +1046,7 @@ entry .textSanitizers   the policies for undecodable bytes, each a `TextSanitize
         case error: Charset.Error => accrual + (prior.let(_.position).or(0), error)
       . protect:
           import textSanitizers.accrueSanitizer
-          charsets.utf8Charset.decoded(Data(45, -62, 49, -62, 48))   // t"-?1?0", two issues
+          charsets.utf8Charset.decoded(Data(45, -62, 49, -62, 48))   // "-?1?0", two issues
       ```
 
 entry .communication   a `Char is Communicable` which names characters, a given to import by name

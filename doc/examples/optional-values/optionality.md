@@ -17,19 +17,19 @@ frame
     line 2
   code
       val title: Optional[Text] = Unset
-      val heading: Text = title.or(t"untitled")
+      val heading: Text = title.or("untitled")
 frame
   label A change to a present value, first
   highlight let(_.upper)  applies only to a present value
   code
       val title: Optional[Text] = Unset
-      val heading: Text = title.let(_.upper).or(t"untitled")
+      val heading: Text = title.let(_.upper).or("untitled")
 frame
   label Both at once
-  highlight lay(t"untitled")(_.upper)  the fallback, then the function
+  highlight lay("untitled")(_.upper)  the fallback, then the function
   code
       val title: Optional[Text] = Unset
-      val heading: Text = title.lay(t"untitled")(_.upper)
+      val heading: Text = title.lay("untitled")(_.upper)
 ##
 ```
 

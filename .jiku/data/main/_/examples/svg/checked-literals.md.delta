@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 01da0b9cf76b9cba086d5ef4d3f41e78
++         ( Svg.Id("dusk"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.5, WebColors.Blue) )
+
+@ 0 1 0 0c8517f0547c47e616b2b428430abd4c
++         ( Svg.Id("dusk"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue) )

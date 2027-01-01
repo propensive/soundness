@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 4 1 0 15d0d88edc2a924f1c24bf195a9744be
++         safely("CAFE".deserialize[Hex])
+
+@ 4 1 0 07275b566cbcfea91614ef079c64651f
++         safely("CAFE".deserialize[Hex])
+
+@ 1 1 0 155cc60380b32bd3037a98165ffec25c
++         safely("CAFE".deserialize[Hex])

@@ -1,0 +1,29 @@
+jiku 2 language
+
+!       Git.init(directory, initialBranch = Git.Branch(t"main"))
+@ 12 1 0 07ab2f141a30e5d31ab17eb116da61d4
++       Git.init(directory, initialBranch = Git.Branch(t"main"))
+
+!         val key = Git.Config.Key.parse(t"octogenarian.answer")
+@ 0 1 0 09e6b25aa3c0e9131416e9db1c61470b
++         val key = Git.Config.Key.parse(t"octogenarian.answer")
+
+!         val main = Git.Refs.heads(t"main")
+@ 0 1 0 099d2326a721f60204a0fa166eb88aa0
++         val main = Git.Refs.heads(t"main")
+
+!       Git.init(directory, initialBranch = Git.Branch(t"main"))
+@ 12 1 0 1189d690d346f80c120289153540976d
++         Git.init(directory, initialBranch = Git.Branch(t"main"))
+
+!       Git.clone(t"https://github.com/propensive/soundness", directory, depth = 1)
+@ 0 1 0 01085cf4ad2baf121660caab33997a9a
++       Git.clone(t"https://github.com/propensive/soundness", directory, depth = 1)
+
+!       Git.clone(t"git@github.com:propensive/soundness.git", directory, depth = 1)
+@ 0 1 0 076e4fd3dd4c5cd303a1c344e7d24a80
++       Git.clone(t"git@github.com:propensive/soundness.git", directory, depth = 1)
+
+!       Git.clone(t"ssh://git@github.com/propensive/soundness.git", directory, depth = 1)
+@ 0 1 0 0634fedddd540e8113ee4ae26479ec6f
++       Git.clone(t"ssh://git@github.com/propensive/soundness.git", directory, depth = 1)

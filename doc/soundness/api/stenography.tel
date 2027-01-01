@@ -21,10 +21,10 @@ detail
     ```scala
     import soundness.*
 
-    Syntax.name[Int | String & Double]                     // t"Int | String & Double"
-    Syntax.name[(e: Enumeration) => e.Value]               // t"(e: Enumeration) => e.Value"
-    Syntax.name[Addable { type Operand = Int }]            // t"Addable by Int"
-    Syntax.name[scala.collection.immutable.List[Int]]      // t"collection.immutable.List[Int]"
+    Syntax.name[Int | String & Double]                     // "Int | String & Double"
+    Syntax.name[(e: Enumeration) => e.Value]               // "(e: Enumeration) => e.Value"
+    Syntax.name[Addable { type Operand = Int }]            // "Addable by Int"
+    Syntax.name[scala.collection.immutable.List[Int]]      // "collection.immutable.List[Int]"
     ```
 
     Rendering happens in two steps, so that the second can be repeated against different
@@ -74,10 +74,10 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       ```scala
       import soundness.*
 
-      Syntax.name[Text is Showable]                            // t"Text is Showable"
-      Syntax.name[(Text, Double) ?=> Int]                      // t"(Text, Double) ?=> Int"
-      Syntax.name[[T] =>> Option[T]]                           // t"[T] =>> Option[T]"
-      Syntax.name[(Addable { type Q = Int })#Result]           // t"(Addable { type Q = Int })#Result"
+      Syntax.name[Text is Showable]                            // "Text is Showable"
+      Syntax.name[(Text, Double) ?=> Int]                      // "(Text, Double) ?=> Int"
+      Syntax.name[[T] =>> Option[T]]                           // "[T] =>> Option[T]"
+      Syntax.name[(Addable { type Q = Int })#Result]           // "(Addable { type Q = Int })#Result"
       ```
 
       A tree may also be built by hand, which is how code outside a macro writes a type
@@ -86,11 +86,11 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       ```scala
       import soundness.*
 
-      val list = Syntax.Designator.member(Syntax.Designator(t"scala.collection.immutable"), t"List")
-      val text = Syntax.Designator.member(Syntax.Designator(t"anticipation"), t"Text")
+      val list = Syntax.Designator.member(Syntax.Designator("scala.collection.immutable"), "List")
+      val text = Syntax.Designator.member(Syntax.Designator("anticipation"), "Text")
       val syntax = Syntax.Application(Syntax.Simple(list), List(Syntax.Simple(text)), false)
 
-      syntax.qualified   // t"scala.collection.immutable.List[anticipation.Text]"
+      syntax.qualified   // "scala.collection.immutable.List[anticipation.Text]"
       ```
 
       The same tree is abbreviated further as more of its scopes are imported:
@@ -101,23 +101,23 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
         code
             locally:
               given Syntax.Imports = Syntax.Imports.empty
-              syntax.text   // t"scala.collection.immutable.List[anticipation.Text]"
+              syntax.text   // "scala.collection.immutable.List[anticipation.Text]"
       frame
         label The `scala` package imported, as it always is in source
         code
             locally:
               given Syntax.Imports =
-                Syntax.Imports(scala.collection.immutable.Set(Syntax.Designator(t"scala")), scala.collection.immutable.Set())
-              syntax.text   // t"collection.immutable.List[anticipation.Text]"
+                Syntax.Imports(scala.collection.immutable.Set(Syntax.Designator("scala")), scala.collection.immutable.Set())
+              syntax.text   // "collection.immutable.List[anticipation.Text]"
       frame
         label `anticipation` imported too: `Text` loses its prefix
         code
             locally:
               given Syntax.Imports =
                 Syntax.Imports
-                  ( scala.collection.immutable.Set(Syntax.Designator(t"scala"), Syntax.Designator(t"anticipation")),
+                  ( scala.collection.immutable.Set(Syntax.Designator("scala"), Syntax.Designator("anticipation")),
                     scala.collection.immutable.Set() )
-              syntax.text   // t"collection.immutable.List[Text]"
+              syntax.text   // "collection.immutable.List[Text]"
       frame
         label `scala.collection.immutable` imported: the type as a user would write it
         code
@@ -125,11 +125,11 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
               given Syntax.Imports =
                 Syntax.Imports
                   ( scala.collection.immutable.Set
-                      ( Syntax.Designator(t"scala"),
-                        Syntax.Designator(t"anticipation"),
-                        Syntax.Designator(t"scala.collection.immutable") ),
+                      ( Syntax.Designator("scala"),
+                        Syntax.Designator("anticipation"),
+                        Syntax.Designator("scala.collection.immutable") ),
                     scala.collection.immutable.Set() )
-              syntax.text   // t"List[Text]"
+              syntax.text   // "List[Text]"
       ##
       ```
 
@@ -188,11 +188,11 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       ```scala
       import soundness.*
 
-      Syntax.name[Addable { type Operand = Int; type Result = Double }]   // t"Addable by Int to Double"
-      Syntax.name[Addable { type Operand <: Int }]    // t"Addable { type Operand = ? <: Int }"
-      Syntax.name[(name: String, age: Int)]           // t"(name: String, age: Int)"
-      Syntax.name[Enumeration#Value]                  // t"Enumeration#Value"
-      Syntax.name[None.type]                          // t"None.type"
+      Syntax.name[Addable { type Operand = Int; type Result = Double }]   // "Addable by Int to Double"
+      Syntax.name[Addable { type Operand <: Int }]    // "Addable { type Operand = ? <: Int }"
+      Syntax.name[(name: String, age: Int)]           // "(name: String, age: Int)"
+      Syntax.name[Enumeration#Value]                  // "Enumeration#Value"
+      Syntax.name[None.type]                          // "None.type"
       ```
 
       The result is a literal `Text`, computed while the code compiles. Within one
@@ -282,14 +282,14 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       import soundness.*
 
       val function = Syntax.Function
-        ( Syntax.Simple(Syntax.Designator(t"scala#Int")), false, false, Nil,
-          Syntax.Simple(Syntax.Designator(t"anticipation#Text")) )
+        ( Syntax.Simple(Syntax.Designator("scala#Int")), false, false, Nil,
+          Syntax.Simple(Syntax.Designator("anticipation#Text")) )
 
-      val scope = scala.collection.immutable.Set(Syntax.Designator(t"scala"), Syntax.Designator(t"anticipation"))
+      val scope = scala.collection.immutable.Set(Syntax.Designator("scala"), Syntax.Designator("anticipation"))
       val none = scala.collection.immutable.Set[Syntax.Designator]()
 
-      function.text(using Syntax.Imports(scope, none))                                         // t"Int -> Text"
-      function.text(using Syntax.Imports(scope, none, scala.collection.immutable.Map(), false))  // t"Int => Text"
+      function.text(using Syntax.Imports(scope, none))                                         // "Int -> Text"
+      function.text(using Syntax.Imports(scope, none, scala.collection.immutable.Map(), false))  // "Int => Text"
       ```
   entry #qualified   the tree written fully qualified: `#text` against `Syntax.Imports.empty`
       Every name with its full path, no infix aliases, and pure functions assumed, so
@@ -313,13 +313,13 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
         ```scala
         import soundness.*
 
-        val list = Syntax.Designator.member(Syntax.Designator(t"scala.collection.immutable"), t"List")
-        list.qualified                     // t"scala.collection.immutable.List"
+        val list = Syntax.Designator.member(Syntax.Designator("scala.collection.immutable"), "List")
+        list.qualified                     // "scala.collection.immutable.List"
         list.parent                        // the designator of `scala.collection.immutable`
-        list.companionObject.qualified     // t"scala.collection.immutable.List", as a term
+        list.companionObject.qualified     // "scala.collection.immutable.List", as a term
 
-        Syntax.Designator(t"immutable.List#Value") ==
-          Syntax.Designator.Term(Syntax.Designator.Type(Syntax.Designator.Top(t"immutable"), t"List"), t"Value")
+        Syntax.Designator("immutable.List#Value") ==
+          Syntax.Designator.Term(Syntax.Designator.Type(Syntax.Designator.Top("immutable"), "List"), "Value")
         ```
 
         In the text form `Syntax.Designator(text)` reads, a segment followed by `.` is a term and one
@@ -337,7 +337,7 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
     refer stenography.Syntax.Imports
     entry .apply   `Syntax.Designator(text)`: a designator parsed from its dotted, `#`-separated text form
         The first segment becomes a `Top`, each segment followed by `.` a `Term` and each
-        followed by `#` a `Type`; the last segment is a `Term`. `Syntax.Designator(t"scala")` is the
+        followed by `#` a `Type`; the last segment is a `Term`. `Syntax.Designator("scala")` is the
         designator of the `scala` package, as a `Syntax.Imports` names an imported scope.
     entry .top   a top-level designator, `Top(name)`, interned
     entry .term   a term selected from a parent designator, `Term(parent, name)`, interned
@@ -375,7 +375,7 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
           imported, as the target of an `export` alias is: `jacinta.Json` is written `Json`
           under `import soundness.*` because `soundness` exports it.
         - `#aliases`, a map from the name of a refined type member to the infix type alias in
-          scope which refines it, `"Form" -> t"in"`, so that `Play { type Form = Json }` can be
+          scope which refines it, `"Form" -> "in"`, so that `Play { type Form = Json }` can be
           written `Play in Json`.
         - `#pureFuns`, whether the code being written to has pure functions enabled, which
           capture checking implies. It decides whether an unannotated function type is written
@@ -385,14 +385,14 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
         import soundness.*
 
         val refined = Syntax.Structural
-          ( Syntax.Simple(Syntax.Designator(t"Addable")),
-            Ledger((t"Operand", Syntax.Simple(Syntax.Designator(t"Int")))),
+          ( Syntax.Simple(Syntax.Designator("Addable")),
+            Ledger(("Operand", Syntax.Simple(Syntax.Designator("Int")))),
             Ledger() )
 
         val none = scala.collection.immutable.Set[Syntax.Designator]()
 
-        refined.text(using Syntax.Imports(none, none))                                                    // t"Addable { type Operand = Int }"
-        refined.text(using Syntax.Imports(none, none, scala.collection.immutable.Map("Operand" -> t"by")))  // t"Addable by Int"
+        refined.text(using Syntax.Imports(none, none))                                                    // "Addable { type Operand = Int }"
+        refined.text(using Syntax.Imports(none, none, scala.collection.immutable.Map("Operand" -> "by")))  // "Addable by Int"
         ```
 
         Inside a macro, `Syntax.name` and `stenography.internal.name` build the `Syntax.Imports` of the
@@ -416,7 +416,7 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
         standalone one. Where two scopes offer an infix alias for the same member, the alias
         first by name is chosen, so the result does not depend on the order of the scopes.
     entry .exports   the designators reachable by their leaf name through the `export` aliases of a scope
-        Takes the designator of a package or object, such as `Syntax.Designator(t"soundness")`, and
+        Takes the designator of a package or object, such as `Syntax.Designator("soundness")`, and
         a compiler `Context`, and returns the target of every exported type alias declared in
         it, together with that target's companion: under `import soundness.*`, `Textual` and
         `Textual.text` are both written unqualified. Only an alias which renames its target, or
@@ -427,13 +427,13 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
     entry .infixAliases   the infix type aliases declared in a scope which each refine a single type member
         Takes a scope's designator and a compiler `Context`, and returns a map from the refined
         member's name to the alias: for `infix type in[refined, form] = refined { type Form =
-        form }`, the pair `"Form" -> t"in"`. The alias must take exactly two type parameters,
+        form }`, the pair `"Form" -> "in"`. The alias must take exactly two type parameters,
         the first as the refinement's parent and the second as the member's alias; any other
         infix alias has no two-operand form and is skipped. Where two aliases in the scope
         refine the same member, the one first by name wins. Never throws.
     entry #designators   the scopes whose members are written unqualified
     entry #direct   the designators written by their leaf name, as the targets of `export` aliases are
-    entry #aliases   the infix type alias to write for each refined member name, as `"Form" -> t"in"`
+    entry #aliases   the infix type alias to write for each refined member name, as `"Form" -> "in"`
     entry #pureFuns   whether pure functions are enabled where the type is written, so `->` is distinct from `=>`
         With it set (the default, and the case wherever capture checking is on), a function
         type with no capture set is written `A -> B` and an impure one `A => B`. With it unset,

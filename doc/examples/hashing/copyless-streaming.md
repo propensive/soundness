@@ -10,15 +10,15 @@ frame
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
 
-      val whole = t"Hello world".digest[Sha2[256]]
+      val whole = "Hello world".digest[Sha2[256]]
 frame
   label The same bytes, in three chunks
   highlight checksum[Sha2[256]]  accumulated over the chunks
   code
       import providers.javaBaseProvider, codepages.utf8Codepage
 
-      val whole = t"Hello world".digest[Sha2[256]]
-      val chunks = Chain(t"Hello ".in[Data], t"wor".in[Data], t"ld".in[Data])
+      val whole = "Hello world".digest[Sha2[256]]
+      val chunks = Chain("Hello ".in[Data], "wor".in[Data], "ld".in[Data])
       val streamed = chunks.checksum[Sha2[256]]
 ##
 ```

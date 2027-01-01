@@ -11,13 +11,13 @@ alternative As a terminal shows it
   code
       import textMetrics.wideCharacterWidthMetric
 
-      val title = t"ハムレット".pad(12, Rtl, '.')
+      val title = "ハムレット".pad(12, Rtl, '.')
 alternative Every character is one column
   highlight textMetrics.uniformMetric  every character fills one
   code
       import textMetrics.uniformMetric
 
-      val title = t"ハムレット".pad(12, Rtl, '.')
+      val title = "ハムレット".pad(12, Rtl, '.')
 ##
 ```
 

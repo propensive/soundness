@@ -14,7 +14,7 @@ frame
 
       case class Cue(line: Text, speaker: Optional[Text])
 
-      val full: Cue = t"Who's there?,Bernardo".read[Cue in Dsv]
+      val full: Cue = "Who's there?,Bernardo".read[Cue in Dsv]
 frame
   label A row with one
   highlight Optional[Text]  Unset where the row ends first
@@ -24,8 +24,8 @@ frame
 
       case class Cue(line: Text, speaker: Optional[Text])
 
-      val full: Cue = t"Who's there?,Bernardo".read[Cue in Dsv]
-      val short: Cue = t"Who's there?".read[Cue in Dsv]
+      val full: Cue = "Who's there?,Bernardo".read[Cue in Dsv]
+      val short: Cue = "Who's there?".read[Cue in Dsv]
 ##
 ```
 

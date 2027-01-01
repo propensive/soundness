@@ -12,7 +12,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      val speech = t"Tomorrow, and tomorrow, and tomorrow".in[Data]
+      val speech = "Tomorrow, and tomorrow, and tomorrow".in[Data]
 
       val size = speech.stream.gather(0): region =>
         (total, window) => total
@@ -22,7 +22,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      val speech = t"Tomorrow, and tomorrow, and tomorrow".in[Data]
+      val speech = "Tomorrow, and tomorrow, and tomorrow".in[Data]
 
       val size = speech.stream.gather(0): region =>
         (total, window) => total + (window: Interval).size

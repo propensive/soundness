@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 1 1 0 0387ec43e55bd6b2131857eef184db5b
++         case _             => "ignored"
+
+@ 0 2 0 05d0e21c4bd58cc91d666e8be9a97afc
++         case Ctrl('C')     => "interrupted"
++         case _             => "ignored"
+
+@ 0 3 0 00e6673352293efb091b68a98fb5f1e7
++         case Ctrl('C')       => "interrupted"
++         case Ctrl(Alt(Left)) => "back a word"
++         case _               => "ignored"

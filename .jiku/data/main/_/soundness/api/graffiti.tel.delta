@@ -1,0 +1,64 @@
+jiku 2 release
+
+@ 0 1 0 04641424f02bec2c14c8f48e697aef93
++     class Welcome extends Archetype, Mainstay, Masthead, Colophon, Headline("Welcome"):
+
+@ 0 1 0 09f3a1287373be060860b2daa1ada8b7
++             class Guide extends Archetype, Headline("Guide"):
+
+@ 0 1 0 1624fd22842c70d212e43da6ef778de9
++             class Guide extends Archetype, Headline("Guide"), Mainstay:
+
+@ 0 1 0 12a9488aea0ba2821e4f926b9b0415f2
++             class Guide extends Archetype, Headline("Guide"), Mainstay, Masthead:
+
+@ 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
++             class Guide extends Archetype, Headline("Guide"), Mainstay, Masthead, Archetype.StandardMetadata("A guide"):
+
+@ 0 1 0 1fbd0df9b05064aa00deb2020076ebc7
++               override def stylesheetUrl: Optional[Text] = "/site.css"
+
+@ 0 3 0 07352373d5c1918513963086b64a5932
++             case "/"         => Http.Response(Http.Ok)(Guide())
++             case "/site.css" => Http.Response(Http.Ok)(Guide().css)
++             case _            => Http.Response(Http.NotFound)("No such page")
+
+@ 0 1 0 09ba1429276df4dc1326bb52ff121ba7
++         override def stylesheetUrl: Optional[Text] = "/site.css"
+
+@ 0 5 0 0a333c6d5fbf02bc0711cd000e0a3a93
++       class Landing extends Archetype, Hero("Build pages from parts"),
++           Archetype.StandardMetadata("Pages composed from archetypes"), Archetype.Author("William Shakespeare"),
++           Archetype.Keywords("scala", "html"), Archetype.Favicon("/icon.png"),
++           Archetype.Canonical("https://example.com/"), Archetype.ThemeColor("#336699"):
++         override def pageTitle: Text = "Example"
+
+@ 0 1 0 0a07ffc10c3bce8c0ee44621846529dd
++       `Archetype.Favicon(href)` takes the icon's address as `Text` — a path such as `"/icon.png"` as
+
+@ 0 1 0 09bee4cb817009a6095c50c7de2ee58f
++       `Archetype.ThemeColor(color)` takes the color as CSS color text, such as `"#336699"`.
+
+@ 0 1 0 14d8ce3bd70569d60871fc1d6192ff3d
++       class Welcome extends Archetype, Headline("Welcome"):
+
+@ 0 1 0 065253a3358955141838451cd69bda11
++       class Manual extends Archetype, VersoPanel, TopMenu, Headline("Manual"):
+
+@ 0 1 0 0fe42199b53a8f111121c21c7260355f
++       class Guide extends Archetype, Breadcrumbs("home", "docs"), Mainstay:
+
+@ 0 1 0 01d095a6da5a232a06b2bebad46ea845
++         override def logoText: Text = "Example"
+
+@ 0 1 0 0d688b433b3e59461798c5acd4474597
++       class Guide extends Archetype, Breadcrumbs("home", "docs"), Mainstay, Masthead:
+
+@ 0 1 0 1305a4f310dacef516b212ecdd8c817d
++       class Landing extends Archetype, Hero("Build pages from parts"):
+
+@ 0 1 0 12c6c914e61998a015cc2e31059b2e3c
++         def brand: Text = "Admin"
+
+@ 0 1 0 15f1cd6c2b891c6b0e4e4840d2af2aba
++           List(Dashboard.Card("Users", P("128 active")), Dashboard.Card("Revenue", P("4200")))

@@ -104,7 +104,7 @@ entry .pipe   `value.pipe(f)`: applies a function to a value, written left to ri
     ```scala
     import soundness.*
 
-    t"hello".pipe(_.upper).pipe(_.length)   // 5
+    "hello".pipe(_.upper).pipe(_.length)   // 5
     ```
 
 entry .tap   `value.tap(f)`: runs a side effect on a value and returns the value
@@ -115,7 +115,7 @@ entry .tap   `value.tap(f)`: runs a side effect on a value and returns the value
     ```scala
     import soundness.*
 
-    var observed: Text = t""
+    var observed: Text = ""
     List(1, 2, 3).map(_*2).tap { xs => observed = xs.show }.total   // 12, with observed set
     ```
 
@@ -196,7 +196,7 @@ entry .state   the accumulator inside a `fuse` lambda, as a contextual value
     saying no given of that type was found.
 
 entry .next   the next element inside a `fuse` lambda, as a contextual value
-    The second tagged value a `fuse` lambda receives: `xs.fuse(t"")(state + next.show)`. See
+    The second tagged value a `fuse` lambda receives: `xs.fuse("")(state + next.show)`. See
     `state` for the tagging.
 
 entry .prior   the previous value inside a lambda which is given one, as a contextual value
@@ -242,7 +242,7 @@ entry .probe   `probe[T]`: halts compilation, reporting what the type `T` is
     and never survives to run.
 
 entry .typeName   `typeName[T]`: the name of a type, as text, at compiletime
-    `typeName[List[Int]]` is `t"List[Int]"`, rendered by the compiler's own printer when the
+    `typeName[List[Int]]` is `"List[Int]"`, rendered by the compiler's own printer when the
     code compiles, with any capture-checking annotations stripped. Useful for messages and for
     generic code which names the type it was instantiated at.
 
@@ -269,10 +269,10 @@ entry .each   visits every element, giving the lambda each element's position as
 
     var seen: List[Text] = Nil
 
-    List(t"a", t"b").each: letter =>
+    List("a", "b").each: letter =>
       seen ::= t"$ordinal=$letter"
 
-    seen.reverse   // List(t"Prim=a", t"Sec=b")
+    seen.reverse   // List("Prim=a", "Sec=b")
     ```
 
 entry .fuse   folds from the left, with the accumulator and next element as `state` and `next`
@@ -285,7 +285,7 @@ entry .fuse   folds from the left, with the accumulator and next element as `sta
     import soundness.*
 
     List(1, 2, 3).fuse(0)(state + next)            // 6
-    List(t"a", t"b").fuse(t"")(state + next)       // t"ab"
+    List("a", "b").fuse("")(state + next)       // "ab"
     ```
 
 entry .all   whether every element satisfies a predicate
@@ -298,7 +298,7 @@ entry .find   the first element satisfying a predicate, or `Unset`
     `soundness` umbrella: `import rudiments.find`, or use `seek`.
 
 entry .seek   the first element satisfying a predicate, or `Unset`
-    `xs.seek(_.startsWith(t"x"))` on any `Traversable` yields the element as an `Optional`.
+    `xs.seek(_.startsWith("x"))` on any `Traversable` yields the element as an `Optional`.
     There is no value-taking overload (`seek(value)`): with a path-dependent element type it
     would be ambiguous with the predicate form for every lambda, so a specific element is
     sought with `seek(_ == value)`, and its position with `where`.
@@ -311,7 +311,7 @@ entry .reap   the first element a partial function accepts, transformed by it, o
     ```scala
     import soundness.*
 
-    List(t"a", t"12", t"b").reap { case Text(digits) if digits.all(_.isDigit) => digits.length }
+    List("a", "12", "b").reap { case Text(digits) if digits.all(_.isDigit) => digits.length }
     ```
 
 entry .where   the position of the first element satisfying a predicate, as `Optional[Ordinal]`
@@ -322,7 +322,7 @@ entry .where   the position of the first element satisfying a predicate, as `Opt
     ```scala
     import soundness.*
 
-    List(t"a", t"b", t"c").where(_ == t"b")   // Sec
+    List("a", "b", "c").where(_ == "b")   // Sec
     ```
 
 entry .indexed   each element paired with its `Ordinal`, in the receiver's own shape
@@ -488,7 +488,7 @@ entry .lead   everything before the last element: bare on a `Populated` receiver
 
 entry .tail   everything after the first element: bare on a `Populated` receiver, `Optional` otherwise
     `xs.tail` is `xs.skip(1)` for any receiver which is `Segmentable` and `Countable`, which
-    includes `Text` (`t"hello".tail` is `t"ello"`). It adapts like `head`, so on an unproven
+    includes `Text` (`"hello".tail` is `"ello"`). It adapts like `head`, so on an unproven
     receiver it is `Optional`, `Unset` for an empty one; the segment itself is never branded,
     since the tail of a one-element value is empty.
 
@@ -507,7 +507,7 @@ entry .segment   `value.segment(interval)`: the part of a value within an interv
     ```scala
     import soundness.*
 
-    t"Hello world".segment(Quin thru Sept)   // t"o w"
+    "Hello world".segment(Quin thru Sept)   // "o w"
     ```
 
 entry .before   everything before a position, or before the first element matching a predicate
@@ -540,8 +540,8 @@ entry .keep   the first (or, with `Rtl`, the last) `count` elements, or the lead
     ```scala
     import soundness.*
 
-    t"Hello".keep(1, Rtl)              // t"o"
-    t"HELLOworld".keep(_.isUpper)      // t"HELLO"
+    "Hello".keep(1, Rtl)              // "o"
+    "HELLOworld".keep(_.isUpper)      // "HELLO"
     Chain.iterate(1)(_ + 1).keep(3)    // Chain(1, 2, 3), lazily
     ```
 
@@ -550,7 +550,7 @@ entry .skip   all but the first (or, with `Rtl`, the last) `count` elements, or 
     ' ')` its `dropWhile`. Shape-preserving and clamped, like `keep`; lazy on a `Chain`.
 
 entry .snip   splits a value at a position, or at the first element matching a predicate, into two segments
-    `t"Hello".snip(2)` is `(t"He", t"llo")`: the first `count` elements and the rest. The
+    `"Hello".snip(2)` is `("He", "llo")`: the first `count` elements and the rest. The
     predicate overload `xs.snip(predicate, start)` finds the first element at or after `start`
     which matches, and yields the two sides with the matching element beginning the right one,
     as an `Optional`, `Unset` when nothing matches.
@@ -585,7 +585,7 @@ entry .sort   the elements in their own order, by a `Comparable` for the element
     import sortingAlgorithms.timsort
 
     List(3, 1, 2).sort                  // List(1, 2, 3)
-    Sequence(t"b", t"a").sort           // does not compile: Text needs a collation
+    Sequence("b", "a").sort           // does not compile: Text needs a collation
     ```
 
 entry .order   the elements sorted by a key computed from each: `xs.order(_.age)`
@@ -600,7 +600,7 @@ entry .order   the elements sorted by a key computed from each: `xs.order(_.age)
     import soundness.*
     import sortingAlgorithms.timsort
 
-    List(t"ccc", t"a", t"bb").order(_.length)   // List(t"a", t"bb", t"ccc")
+    List("ccc", "a", "bb").order(_.length)   // List("a", "bb", "ccc")
     List(3, 1, 2).order(-_)                      // List(3, 2, 1)
     ```
 
@@ -665,9 +665,9 @@ entry .collate   merges two maps, combining the values of keys present in both
     ```scala
     import soundness.*
 
-    val a: Map[Int, List[Text]] = Map(1 -> List(t"one"), 2 -> List(t"two"))
-    val b: Map[Int, List[Text]] = Map(2 -> List(t"deux"))
-    a.collate(b)(_ + _)   // Map(1 -> List(t"one"), 2 -> List(t"two", t"deux"))
+    val a: Map[Int, List[Text]] = Map(1 -> List("one"), 2 -> List("two"))
+    val b: Map[Int, List[Text]] = Map(2 -> List("deux"))
+    a.collate(b)(_ + _)   // Map(1 -> List("one"), 2 -> List("two", "deux"))
     ```
 
 entry .establish   the value at a key of a mutable map, computing and storing it if absent
@@ -694,8 +694,8 @@ entry .unused   `unused(base)(taken)`: the first of `base`, `base2`, `base3`, �
     ```scala
     import soundness.*
 
-    val names: Set[Text] = Set(t"x", t"x2")
-    unused(t"x")(names.has(_))   // t"x3"
+    val names: Set[Text] = Set("x", "x2")
+    unused("x")(names.has(_))   // "x3"
     ```
 
 entry .runs   splits a list into maximal runs of equal adjacent elements
@@ -817,7 +817,7 @@ entry .Atomic   atomic cells over the JDK's atomics: `Atomic.Int`, `Atomic.Long`
   refer rudiments.Mutex
   entry .apply   `Atomic(initial)`: the cell for the argument's type
       Overloaded on `Int`, `Long`, `Boolean` and any other type, mirroring the match type's
-      arms: `Atomic(0)` is an `Atomic.Int`, `Atomic(t"x")` an `Atomic.Ref[Text]`. The argument
+      arms: `Atomic(0)` is an `Atomic.Int`, `Atomic("x")` an `Atomic.Ref[Text]`. The argument
       drives the choice; do not pass a type argument.
   entry .Int   an atomic 32-bit integer, over `AtomicInteger`
     detail
@@ -909,8 +909,8 @@ entry .Atomic   atomic cells over the JDK's atomics: `Atomic.Int`, `Atomic.Long`
 
         val latest: Atomic.Ref[Optional[Text]] = Atomic.Ref.vacant[Text]
         latest()                                // Unset
-        latest() = t"first"
-        latest.since { current => current.let(_ + t"!") }   // t"first!"
+        latest() = "first"
+        latest.since { current => current.let(_ + "!") }   // "first!"
         ```
     entry .apply   `Atomic.Ref(initial)` makes a cell holding `initial`; `cell()` reads one
         Two overloads which share the name: the companion's constructor over a fresh
@@ -1119,8 +1119,8 @@ entry .Defaulting   evidence that a type parameter defaults to a type when nothi
       `topic is Defaulting to Text` is an erased given which is resolved when `topic` has been
       inferred — as itself, through the companion's instance — or left unconstrained, in which
       case the lower-priority `Defaulting2` instance resolves it to the default. A factory such
-      as `Flag[topic](name)` uses it so that `Flag(t"jobs")` with no type argument yields a
-      `Flag of Text` while `Flag[Int](t"jobs")` yields a `Flag of Int`. The trait is sealed and
+      as `Flag[topic](name)` uses it so that `Flag("jobs")` with no type argument yields a
+      `Flag of Text` while `Flag[Int]("jobs")` yields a `Flag of Int`. The trait is sealed and
       has no values; both givens are erased.
   refer rudiments.Defaulting2
 
@@ -1287,8 +1287,8 @@ entry .confine   `xs.confine(index)`: checks an index against a value and return
     ```scala
     import soundness.*
 
-    val ages = Map(t"Hamlet" -> 30)
-    ages.confine(t"Hamlet").let(ages(_))   // Optional[Int]: 30
+    val ages = Map("Hamlet" -> 30)
+    ages.confine("Hamlet").let(ages(_))   // Optional[Int]: 30
     ```
 
 entry .pick   `xs.pick(index)(lambda)`: the fused form of `confine` and `let`
@@ -1353,9 +1353,9 @@ entry .Bijection   a one-to-one map, readable in both directions
       ```scala
       import soundness.*
 
-      val names = Bijection(scala.collection.immutable.Map(1 -> t"one", 2 -> t"two"))
-      names.flip.get(t"one")       // Some(1)
-      names.flip.flip.get(1)       // Some(t"one")
+      val names = Bijection(scala.collection.immutable.Map(1 -> "one", 2 -> "two"))
+      names.flip.get("one")       // Some(1)
+      names.flip.flip.get(1)       // Some("one")
       names.defines(2)             // true
       ```
   entry .apply   `Bijection(map)`: a bijection from a map, computing its inverse
@@ -1616,14 +1616,14 @@ entry .Surveyor   a pacing cursor over an indexed collection, whose runs and pos
       import soundness.*
       import rudiments.survey
 
-      val line = t"key: value"
+      val line = "key: value"
 
       line.survey: surveyor =>
         val key = surveyor.pace(_ != ':')     // Interval in line.type, 3 long
         surveyor.advance()                    // over the ':'
         surveyor.pace(_ == ' ')
         val rest = surveyor.remainder
-        (line.segment(key), line.segment(rest))   // (t"key", t"value")
+        (line.segment(key), line.segment(rest))   // ("key", "value")
       ```
   refer rudiments.survey
   entry #passed   the position, counted from the start of the collection
@@ -1633,7 +1633,7 @@ entry .Surveyor   a pacing cursor over an indexed collection, whose runs and pos
   entry #next   `next(otherwise)(lambda)`: consumes the current element into the lambda, or yields `otherwise` at exhaustion
   entry #take   consumes up to `count` elements, returning the branded run actually traversed
   entry #matches   whether the elements here match a pattern under an equality, without advancing
-      `surveyor.matches(t"bcd") { (left, right) => left == right }` compares element by element
+      `surveyor.matches("bcd") { (left, right) => left == right }` compares element by element
       against any `Countable` and `Applicable by Ordinal` pattern; false when fewer elements
       remain than the pattern has.
   entry #glimpse   the branded window of the next `count` elements, without advancing, or `Unset` if fewer remain

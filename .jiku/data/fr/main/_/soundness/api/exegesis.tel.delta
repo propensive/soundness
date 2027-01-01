@@ -1,0 +1,7 @@
+jiku 2 language
+
+!         if method == t"workspace/executeCommand"
+!         then Lsp.Transit.Answer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))
+@ 0 2 0 060bfdabca81ab431c8e23c4989d04f9
++           if method == t"workspace/executeCommand"
++           then Lsp.Transit.Answer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))

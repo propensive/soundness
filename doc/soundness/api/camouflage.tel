@@ -19,8 +19,8 @@ detail
     import durationInterfaces.aviationDuration
 
     val names = LruCache[Int, Text](100)
-    names(1)(t"one")          // computes and stores
-    names(1)(t"not needed")   // t"one", from the cache
+    names(1)("one")          // computes and stores
+    names(1)("not needed")   // "one", from the cache
 
     case class Configuration(port: Int)
     val config: Cache[Configuration] = Cache(300.0*Second)
@@ -47,13 +47,13 @@ entry .LruCache   a bounded keyed cache which evicts its least recently used ent
       import soundness.*
 
       val cache = LruCache[Int, Text](4)
-      cache(1)(t"one")
-      cache(2)(t"two")
-      cache(3)(t"three")
-      cache(4)(t"four")
-      cache(1)(t"ein")    // t"one": a hit, which makes 1 the most recent
-      cache(5)(t"five")   // evicts 2, now the least recent
-      cache(2)(t"zwei")   // t"zwei": computed again
+      cache(1)("one")
+      cache(2)("two")
+      cache(3)("three")
+      cache(4)("four")
+      cache(1)("ein")    // "one": a hit, which makes 1 the most recent
+      cache(5)("five")   // evicts 2, now the least recent
+      cache(2)("zwei")   // "zwei": computed again
       ```
 
       An `LruCache` holds no lock: it is for use by one thread at a time, or behind a lock of
@@ -73,7 +73,7 @@ entry .LruCache   a bounded keyed cache which evicts its least recently used ent
       import soundness.*
 
       val cache = LruCache[Int, Text](4)
-      cache(1)(t"one")
+      cache(1)("one")
       cache.remove(1)
       cache.contains(1)   // false
       ```

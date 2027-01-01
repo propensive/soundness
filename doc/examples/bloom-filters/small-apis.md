@@ -13,7 +13,7 @@ frame
       import Blake3.hash
 
       val empty = BloomFilter[Text](100, 0.001)
-      val lovers = empty ++ List(t"Hermia", t"Lysander")
+      val lovers = empty ++ List("Hermia", "Lysander")
 frame
   label From a set
   highlight Set  the same `++`
@@ -22,8 +22,8 @@ frame
       import Blake3.hash
 
       val empty = BloomFilter[Text](100, 0.001)
-      val lovers = empty ++ List(t"Hermia", t"Lysander")
-      val fairies = lovers ++ Set(t"Oberon", t"Titania")
+      val lovers = empty ++ List("Hermia", "Lysander")
+      val fairies = lovers ++ Set("Oberon", "Titania")
 frame
   label From a chain
   highlight Chain  and again
@@ -32,9 +32,9 @@ frame
       import Blake3.hash
 
       val empty = BloomFilter[Text](100, 0.001)
-      val lovers = empty ++ List(t"Hermia", t"Lysander")
-      val fairies = lovers ++ Set(t"Oberon", t"Titania")
-      val everyone = fairies ++ Chain(t"Bottom", t"Quince")
+      val lovers = empty ++ List("Hermia", "Lysander")
+      val fairies = lovers ++ Set("Oberon", "Titania")
+      val everyone = fairies ++ Chain("Bottom", "Quince")
 ##
 ```
 
@@ -43,9 +43,9 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(everyone.hits(t"Titania").inspect)
-Out.println(everyone.hits(t"Quince").inspect)
-Out.println(lovers.hits(t"Quince").inspect)
+Out.println(everyone.hits("Titania").inspect)
+Out.println(everyone.hits("Quince").inspect)
+Out.println(lovers.hits("Quince").inspect)
 ```
 
 [Creating and adding](../../soundness/modules/bloom-filters.md#creating-and-adding) has the

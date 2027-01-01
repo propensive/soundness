@@ -18,10 +18,10 @@ frame
       val wind: Compass[4] = Compass[4](315.0.deg)
 
       val arrow: Text = wind match
-        case North => t"up"
-        case East  => t"right"
-        case South => t"down"
-        case West  => t"left"
+        case North => "up"
+        case East  => "right"
+        case South => "down"
+        case West  => "left"
 ##
 ```
 

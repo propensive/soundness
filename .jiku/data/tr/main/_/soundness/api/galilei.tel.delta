@@ -1,0 +1,9 @@
+jiku 2 language
+
+!       val other: Path on Local = t"C:\\Data".as[Path on Local]
+@ 0 1 0 1c7fe993262569710b4036ebdbdd9336
++       val other: Path on Local = t"C:\\Data".as[Path on Local]
+
+!         ram(0L) = t"ABCD".in[Data]
+@ 0 1 0 02006b406ca11ff112f5b63ebcfb7ba3
++         ram(0L) = t"ABCD".in[Data]

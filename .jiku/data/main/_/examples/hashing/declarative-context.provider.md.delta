@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 0263e8b7f18bf9bf1ec763fcbc17e481
++       val fingerprint = "Hello world".digest[Blake3]
+
+@ 2 1 0 0937191ae30a68791c6a0860541dbfc8
++       val fingerprint = "Hello world".digest[Blake3]

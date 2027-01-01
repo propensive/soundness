@@ -27,10 +27,10 @@ detail
 
     london.bearing[Compass[8]](paris)             // Southeast
     london.surfaceDistance(paris).radians*6371.0  // about 344 km
-    london.geohash(6)                             // t"gcpvj0"
-    (350.deg + 20.deg).show                       // t"10.0°"
+    london.geohash(6)                             // "gcpvj0"
+    (350.deg + 20.deg).show                       // "10.0°"
     Compass[16](Angle.degrees(247.5))             // WestSouthwest
-    t"geo:51.5,-0.13;u=35".as[Geolocation].uncertainty   // 35.0
+    "geo:51.5,-0.13;u=35".as[Geolocation].uncertainty   // 35.0
     ```
 
     Two givens are imported by name, since `import soundness.*` brings in no givens. An
@@ -73,13 +73,13 @@ entry .Angle   an angle as a quantity: built in degrees, radians or turns, with 
       import soundness.angleShowable
 
       val bearing: Angle = 45.deg
-      bearing.show                        // t"45.0°"
+      bearing.show                        // "45.0°"
       bearing.radians                     // 0.7853981633974483
-      (350.deg + 20.deg).show             // t"10.0°"
-      (10.deg - 20.deg).show              // t"350.0°"
-      (Angle.degrees(100)*4.0).show       // t"40.0°"
-      Angle.degrees(375).principal.show   // t"15.0°"
-      Angle.degrees(355).canonical.show   // t"-5.0°"
+      (350.deg + 20.deg).show             // "10.0°"
+      (10.deg - 20.deg).show              // "350.0°"
+      (Angle.degrees(100)*4.0).show       // "40.0°"
+      Angle.degrees(375).principal.show   // "15.0°"
+      Angle.degrees(355).canonical.show   // "-5.0°"
       ```
 
       Arithmetic wraps as angles do: `+` and `-` between angles, and `*` and `/` by a
@@ -127,8 +127,8 @@ entry .angleShowable   renders an angle as degrees to one decimal place with a `
     import soundness.*
     import soundness.angleShowable
 
-    Angle.degrees(7.25).show          // t"7.3°"
-    Angle.degrees(-30).principal.show // t"330.0°"
+    Angle.degrees(7.25).show          // "7.3°"
+    Angle.degrees(-30).principal.show // "330.0°"
     ```
 
 entry .angleInternal   the object which declares the opaque type `Angle` and its extensions
@@ -189,8 +189,8 @@ entry .Location   a latitude and a longitude packed into one machine word, with 
       sydney.latitude.degrees                         // about -33.8688
       sydney.pair                                     // (latitude, longitude)
       sydney.surfaceDistance(melbourne).radians*6371  // about 713 km
-      sydney.geohash(8)                               // t"r3gx2f77"
-      sydney.encode                                   // t"-33.868800,151.209300"
+      sydney.geohash(8)                               // "r3gx2f77"
+      sydney.encode                                   // "-33.868800,151.209300"
       ```
 
       The fixed-point form holds a coordinate to about a centimeter on the Earth's surface,
@@ -276,14 +276,14 @@ entry .CardinalWind   the four cardinal points: `North`, `East`, `South` and `We
       import soundness.*
 
       Compass[4](Angle.degrees(100)) match
-        case North => t"up"
-        case East  => t"right"
-        case South => t"down"
-        case West  => t"left"
+        case North => "up"
+        case East  => "right"
+        case South => "down"
+        case West  => "left"
       ```
   refer geodesy.Compass
   entry .showable   renders a cardinal wind as its abbreviation: `N`, `E`, `S` or `W`
-      In the companion, so it needs no import: `North.show` is `t"N"`.
+      In the companion, so it needs no import: `North.show` is `"N"`.
 
 entry .IntercardinalWind   the four intercardinal points: `Northeast`, `Southeast`, `Southwest` and `Northwest`
   detail
@@ -292,14 +292,14 @@ entry .IntercardinalWind   the four intercardinal points: `Northeast`, `Southeas
       they are written bare: `Northeast`.
   refer geodesy.Compass
   entry .showable   renders an intercardinal wind as its abbreviation: `NE`, `SE`, `SW` or `NW`
-      In the companion, so it needs no import: `Northeast.show` is `t"NE"`.
+      In the companion, so it needs no import: `Northeast.show` is `"NE"`.
 
 entry .HalfWind   the eight half winds of a 16-point rose, from `NorthNortheast` to `NorthNorthwest`
     The points between each cardinal and intercardinal wind, which a `Compass[16]` rose adds
     to the eight: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` and `NorthNorthwest`. The cases are
     exported to the `geodesy` package and the umbrella, so they are written bare. A half
-    wind shows as its abbreviation, as the other winds do: `NorthNortheast.show` is `t"NNE"`.
+    wind shows as its abbreviation, as the other winds do: `NorthNortheast.show` is `"NNE"`.
 
 entry .North   the cardinal wind north, 0°: `CardinalWind.North`, exported
 entry .East   the cardinal wind east, 90°: `CardinalWind.East`, exported
@@ -376,14 +376,14 @@ entry .Geolocation   a location with optional altitude, uncertainty, reference s
       import soundness.*
       import strategies.throwUnsafely
 
-      val vienna = t"geo:48.2010,16.3695,183;crs=wgs84;u=35;name=Vienna".as[Geolocation]
+      val vienna = "geo:48.2010,16.3695,183;crs=wgs84;u=35;name=Vienna".as[Geolocation]
       vienna.altitude      // 183.0
-      vienna.crs           // t"wgs84"
+      vienna.crs           // "wgs84"
       vienna.uncertainty   // 35.0
-      vienna.parameters    // Map(t"name" -> t"Vienna")
+      vienna.parameters    // Map("name" -> "Vienna")
 
       Geolocation(Location(51.5.deg, 0.25.deg), 12.5, uncertainty = 3.0).encode
-      // t"geo:51.500000,0.250000,12.500000;u=3.000000"
+      // "geo:51.500000,0.250000,12.500000;u=3.000000"
       ```
 
       Decoding needs a `Tactic[Geolocation.Error]` and raises one whose `Reason` names the
@@ -415,7 +415,7 @@ entry .Geolocation   a location with optional altitude, uncertainty, reference s
         ```scala
         import soundness.*
 
-        capture[Geolocation.Error](t"geo:1,2,3;u=far".as[Geolocation]).reason
+        capture[Geolocation.Error]("geo:1,2,3;u=far".as[Geolocation]).reason
         // Geolocation.Error.Reason.BadUncertainty
         ```
 
@@ -494,7 +494,7 @@ entry .compassBearings   the conventions a bearing may be resolved on, each a `D
             val london = Location(51.5074.deg, Angle.degrees(-0.1278))
             val paris = Location(48.8566.deg, 2.3522.deg)
 
-            london.bearing[Angle](paris).show   // t"148.1°"
+            london.bearing[Angle](paris).show   // "148.1°"
       alternative From east
         code
             import soundness.*
@@ -504,7 +504,7 @@ entry .compassBearings   the conventions a bearing may be resolved on, each a `D
             val london = Location(51.5074.deg, Angle.degrees(-0.1278))
             val paris = Location(48.8566.deg, 2.3522.deg)
 
-            london.bearing[Angle](paris).show   // t"58.1°"
+            london.bearing[Angle](paris).show   // "58.1°"
       ##
       ```
 
@@ -554,7 +554,7 @@ entry .internal   the object which declares the opaque type `Location` and its e
         is 51.5° N, 0.13° W. It is named, and is not an overload of `apply`, so that
         `Location(51, 0)` cannot be written and read as 51° N.
     entry .encodable   writes a location as `latitude,longitude` in degrees, to six decimal places
-        `Location(51.5.deg, 0.25.deg).encode` is `t"51.500000,0.250000"`: the coordinate pair of
+        `Location(51.5.deg, 0.25.deg).encode` is `"51.500000,0.250000"`: the coordinate pair of
         a `geo:` URI, which `Geolocation`'s encoder reuses. In the companion, so it needs no
         import.
     entry .inspectable   a debug rendering at full precision, marked as a position: `⌖51.5°,0.126°`
@@ -569,7 +569,7 @@ entry .internal   the object which declares the opaque type `Location` and its e
       `Location(0.deg, Angle.degrees(-74.006)).longitude.degrees` is about `-74.006`.
   entry .pair   the latitude and the longitude, as a tuple of angles
   entry .geohash   the location's base-32 geohash, of the given number of characters
-      `Location(57.64911.deg, 10.40744.deg).geohash(11)` is `t"u4pruydqqvj"`, the canonical
+      `Location(57.64911.deg, 10.40744.deg).geohash(11)` is `"u4pruydqqvj"`, the canonical
       example. A shorter hash is a prefix of a longer one, and nearby locations usually share
       a prefix, though two either side of a cell boundary may share none, so a prefix match is
       a first filter for proximity, not an answer.

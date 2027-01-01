@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 0b50f2a6ae4c424218cd3a49dd2d2cc4
++       val text: Text = Play("Hamlet", 1603).in[Text over Xml]
+
+@ 4 1 0 02003b1723a095c90fac4a91b350690c
++       val text: Text = Play("Hamlet", 1603).in[Text over Xml]

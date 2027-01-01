@@ -12,16 +12,16 @@ frame
   code
       import codepages.utf8Codepage, alphabets.base64Standard
 
-      val whole = t"All the world's a stage".in[Data].serialize[Base64]
+      val whole = "All the world's a stage".in[Data].serialize[Base64]
 frame
   label Two chunks, encoded as they pass
   highlight via(summon[Alphabet[Base64]])
   code
       import codepages.utf8Codepage, alphabets.base64Standard
 
-      val whole = t"All the world's a stage".in[Data].serialize[Base64]
+      val whole = "All the world's a stage".in[Data].serialize[Base64]
 
-      val chunks = Chain(t"All the wor".in[Data], t"ld's a stage".in[Data])
+      val chunks = Chain("All the wor".in[Data], "ld's a stage".in[Data])
       val streamed = Stream(chunks).via(summon[Alphabet[Base64]]).memoize
 ##
 ```

@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 0 2 0 0a1e01ef5c601fc40ec815e131bd28d3
++     tree.name    // "Apply"
++     tree.nodes.map(_.name)   // List("Ident", "Literal")
+
+@ 0 2 0 08baf2a9a57b78af1cd6fff90078a369
++           ( ' ', "Unit", "Apply", "scala.Predef.println(\"hello world\")",
++             "println(\"hello world\")", tree.nodes, Unset, true, false )
+
+@ 0 2 0 151d415136793eff0f20dfb7ca620d50
++             val frame = capture(Fixture.run()).frames.seek(_.jvmClass.starts("Fixture"))
++             frame.let(_.displayMethod)   // "λ₁": a lambda ran, but which?
+
+@ 0 3 0 1796b43b1a2f05a200a8b8ddcfbc66ee
++             val frame = capture(Fixture.run()).frames.seek(_.jvmClass.starts("Fixture"))
++             frame.let(_.displayClass)              // "Fixture.run"
++             frame.let(_.displayMethod)             // "λ"
+
+@ 0 1 0 1a018619d9ec890b0edf68024fd46d33
++             frame.let(_.source.let(_.code))        // "throw Exception(\"boom\")"
+
+@ 0 2 0 0537fcf76d84e863089f239163db29dc
++             trace.frames.seek(_.jvmClass.starts("Fixture")).let(_.source.let(_.definition))
++             // "Fixture.run.λ"

@@ -11,17 +11,17 @@ frame
   code
       import strategies.throwUnsafely
 
-      val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
+      val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
 frame
   label A pointer, and an edit at it
-  highlight UpdateAtom(holder..t"Horatio")  the first atom of that line
+  highlight UpdateAtom(holder.."Horatio")  the first atom of that line
   code
       import strategies.throwUnsafely
       import Tel.Mutation.Op.UpdateAtom
 
-      val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
-      val holder = Tel.Pointer.of(t"name")
-      val edited = Tel.Mutation(account, List(UpdateAtom(holder, 0, t"Horatio")))
+      val account = "# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
+      val holder = Tel.Pointer.of("name")
+      val edited = Tel.Mutation(account, List(UpdateAtom(holder, 0, "Horatio")))
 ##
 ```
 

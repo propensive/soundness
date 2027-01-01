@@ -11,14 +11,14 @@ frame
   code
       import manifestAttributes.*
 
-      val base = Manifest(CreatedBy(t"Soundness"))
+      val base = Manifest(CreatedBy("Soundness"))
 frame
   label Another, for the one which runs
   highlight +  a new manifest
   code
       import manifestAttributes.*
 
-      val base = Manifest(CreatedBy(t"Soundness"))
+      val base = Manifest(CreatedBy("Soundness"))
       val runnable = base + MainClass(fqcn"globe.Prompter")
 ##
 ```

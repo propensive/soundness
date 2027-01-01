@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 04a0cddf87985b291e475409eb39c397
++   highlight or("silence")  what absence means here
+
+@ 0 1 0 197cd1aa1f6fded9024423ee9860af4a
++       def microphone: Text = Audio.Feed.list.head.let(_.name).or("silence")

@@ -13,10 +13,10 @@ alternative Anthropic
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val oracle = Anthropic(t"claude-sonnet-4-5", t"sk-ant-…")
+      val oracle = Anthropic("claude-sonnet-4-5", "sk-ant-…")
 
       def prophecy(): Llm.Reply = oracle.session:
-        llm.ask(t"When shall we three meet again?")
+        llm.ask("When shall we three meet again?")
 alternative OpenAI
   highlight OpenAI  Chat Completions
   code
@@ -24,10 +24,10 @@ alternative OpenAI
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val oracle = OpenAI(t"gpt-5", t"sk-…")
+      val oracle = OpenAI("gpt-5", "sk-…")
 
       def prophecy(): Llm.Reply = oracle.session:
-        llm.ask(t"When shall we three meet again?")
+        llm.ask("When shall we three meet again?")
 alternative Gemini
   highlight Gemini
   code
@@ -35,10 +35,10 @@ alternative Gemini
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val oracle = Gemini(t"gemini-2.5-pro", t"AIza…")
+      val oracle = Gemini("gemini-2.5-pro", "AIza…")
 
       def prophecy(): Llm.Reply = oracle.session:
-        llm.ask(t"When shall we three meet again?")
+        llm.ask("When shall we three meet again?")
 alternative A local server
   highlight OpenAI.compatible  any server which speaks the OpenAI dialect
   code
@@ -46,10 +46,10 @@ alternative A local server
       import strategies.throwUnsafely, codepages.utf8Codepage
       import errorDiagnostics.stackTracesDiagnostics
 
-      val oracle = OpenAI.compatible(url"http://localhost:11434/v1", t"llama3")
+      val oracle = OpenAI.compatible(url"http://localhost:11434/v1", "llama3")
 
       def prophecy(): Llm.Reply = oracle.session:
-        llm.ask(t"When shall we three meet again?")
+        llm.ask("When shall we three meet again?")
 ##
 ```
 

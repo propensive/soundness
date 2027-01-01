@@ -12,7 +12,7 @@ frame
   code
       def minutes(time: Text): Text = time match
         case r"$hours(\d+):$minutes(\d+)" => minutes
-        case _                            => t"0"
+        case _                            => "0"
 frame
   label Groups which bind numbers
   highlight ${As[Int](hours)}  binds the group as an Int
@@ -28,7 +28,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(minutes(t"12:13").show)
+Out.println(minutes("12:13").show)
 ```
 
 [Patterns](../../soundness/modules/patterns.md#matching) describes the groups, and

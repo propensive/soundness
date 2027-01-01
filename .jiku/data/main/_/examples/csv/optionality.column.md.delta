@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 7 1 0 14ed55b4c0af80dc1ef8030d23054093
++       val full: Cue = "Who's there?,Bernardo".read[Cue in Dsv]
+
+@ 0 2 0 01d16ac3196b39e71de11ed03ca67c07
++       val full: Cue = "Who's there?,Bernardo".read[Cue in Dsv]
++       val short: Cue = "Who's there?".read[Cue in Dsv]

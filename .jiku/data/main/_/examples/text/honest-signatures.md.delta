@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 1 0 189ba0fce4f3208f0ab06fd133b975c4
++       val bytes = "Adélaïde".in[Data]
+
+@ 1 1 0 1d712e1a9ba01a250efa59dc0f0dde20
++       val bytes = "Adélaïde".in[Data]

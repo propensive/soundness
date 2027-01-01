@@ -24,9 +24,9 @@ detail
     inline given Tag is Nominative under MustNotStart["0"] & MustNotContain["."] & MustNotEqual[""] = !!
 
     val tag: Name[Tag] = n"release"
-    val checked: Name[Tag] = Name[Tag](t"v2")
-    capture[Name.Error](Name[Tag](t"0hello")).message.show
-    // t"the name 0hello is not valid because it must not start with 0"
+    val checked: Name[Tag] = Name[Tag]("v2")
+    capture[Name.Error](Name[Tag]("0hello")).message.show
+    // "the name 0hello is not valid because it must not start with 0"
     ```
 
     A `Name` is a subtype of `Text`, so it is passed wherever text is and compares equal to
@@ -84,10 +84,10 @@ entry .Name   text proven valid in a naming plane: `Name[plane]`, a subtype of `
       inline given Branch is Nominative under MustNotContain[" "] & MustNotStart["-"] = !!
 
       val literal: Name[Branch] = n"main"
-      val checked: Name[Branch] = Name[Branch](t"feature/x")
-      val decoded: Name[Branch] = t"hotfix".as[Name[Branch]]
+      val checked: Name[Branch] = Name[Branch]("feature/x")
+      val decoded: Name[Branch] = "hotfix".as[Name[Branch]]
       val text: Text = checked
-      checked == t"feature/x"
+      checked == "feature/x"
       ```
 
       `Name` is covariant in its plane, so `Name[A & B]` is a `Name[A]` and a `Name[B]`: a
@@ -250,9 +250,9 @@ entry .MustStart   the rule that a name begins with the given text: `MustStart["
     sealed trait Prefixed
     inline given Prefixed is Nominative under MustStart["x-"] = !!
 
-    Name[Prefixed](t"x-ray")
-    capture[Name.Error](Name[Prefixed](t"ray")).message.show
-    // t"the name ray is not valid because it must start with x-"
+    Name[Prefixed]("x-ray")
+    capture[Name.Error](Name[Prefixed]("ray")).message.show
+    // "the name ray is not valid because it must start with x-"
     ```
 
 entry .MustNotStart   the rule that a name does not begin with the given text: `MustNotStart["0"]`
@@ -337,8 +337,8 @@ entry .CssClass   the plane of CSS class names: `Name[CssClass]` is a valid CSS 
       import errorDiagnostics.stackTracesDiagnostics
 
       val cls: Name[CssClass] = n"main-nav"
-      capture[Name.Error](Name[CssClass](t"1col")).message.show
-      // t"the name 1col is not valid because it must be a valid CSS identifier"
+      capture[Name.Error](Name[CssClass]("1col")).message.show
+      // "the name 1col is not valid because it must be a valid CSS identifier"
       ```
   refer nomenclature.CssIdentifier
   entry .nominative   the given which holds CSS class names to `CssIdentifier`
@@ -356,8 +356,8 @@ entry .DomId   the plane of DOM element ids: `Name[DomId]` is a valid HTML id
       import errorDiagnostics.stackTracesDiagnostics
 
       val id: Name[DomId] = n"main-content"
-      capture[Name.Error](Name[DomId](t"a b")).message.show
-      // t"the name a b is not valid because it must be a valid DOM id"
+      capture[Name.Error](Name[DomId]("a b")).message.show
+      // "the name a b is not valid because it must be a valid DOM id"
       ```
   refer nomenclature.DomIdentifier
   entry .nominative   the given which holds DOM ids to `DomIdentifier`
@@ -378,8 +378,8 @@ entry .Required   the plane whose only rule is non-emptiness: `Name[Required]` i
     import errorDiagnostics.stackTracesDiagnostics
 
     val title: Name[Required] = n"Untitled"
-    capture[Name.Error](Name[Required](t"")).message.show
-    // t"the name “” is not valid because it must not be empty"
+    capture[Name.Error](Name[Required]("")).message.show
+    // "the name “” is not valid because it must not be empty"
     ```
 
 entry .disintersect   `disintersect[A & B & C]`: an intersection type taken apart into a tuple type
@@ -418,9 +418,9 @@ entry .internal   the opaque `Name` type and its companion, which the `nomenclat
         import strategies.throwUnsafely
         import errorDiagnostics.stackTracesDiagnostics
 
-        Name[CssClass](t"main-nav")
-        capture[Name.Error](Name[CssClass](t"1col")).message.show
-        // t"the name 1col is not valid because it must be a valid CSS identifier"
+        Name[CssClass]("main-nav")
+        capture[Name.Error](Name[CssClass]("1col")).message.show
+        // "the name 1col is not valid because it must be a valid CSS identifier"
         ```
     entry .verify   `Name.verify[literal, plane]`: a literal checked against one plane as the code compiles
         An `inline` method which takes the name as a literal string type and the plane as a
@@ -434,7 +434,7 @@ entry .internal   the opaque `Name` type and its companion, which the `nomenclat
         exactly as its text does.
     entry .inspectable   a name inspects as `n"…"`, distinguishable from the text it is
         The `Inspectable` given for any subtype of `Name[Any]`. A `Name` is a `Text`, so without
-        an instance of its own it would reach the `Text` instance and render as `t"…"`, and a
+        an instance of its own it would reach the `Text` instance and render as `"…"`, and a
         validated name would be indistinguishable from unchecked text; this one renders
         `n"puck"`, with the characters escaped as a text literal's are. It is written for every
         subtype of `Name[Any]` rather than for one plane, since the `Self` of a typeclass is
@@ -451,7 +451,7 @@ entry .internal   the opaque `Name` type and its companion, which the `nomenclat
         import strategies.throwUnsafely
         import errorDiagnostics.stackTracesDiagnostics
 
-        val id: Name[DomId] = t"main-content".as[Name[DomId]]
+        val id: Name[DomId] = "main-content".as[Name[DomId]]
         ```
     entry .Error   raised when text is not a valid name in its plane
       detail
@@ -467,8 +467,8 @@ entry .internal   the opaque `Name` type and its companion, which the `nomenclat
           import strategies.throwUnsafely
           import errorDiagnostics.stackTracesDiagnostics
 
-          capture[Name.Error](Name[Required](t"")).message.show
-          // t"the name “” is not valid because it must not be empty"
+          capture[Name.Error](Name[Required]("")).message.show
+          // "the name “” is not valid because it must not be empty"
           ```
       entry #name   the text which was rejected
       entry #rule   the `Rule` which rejected it, as `MustNotStart` or `CssIdentifier`
@@ -543,8 +543,8 @@ entry .Moniker   a small integer with a memorable two-word name, `brilliant-leop
       sealed trait Session
       given (Vocabulary over Session) = Vocabulary(cp"/nomenclature/adjectives.txt", cp"/nomenclature/animals.txt")
 
-      Moniker[Session](10351).encode                      // t"brilliant-leopard"
-      t"brilliant-leopard".as[Moniker over Session].ordinal   // 10351
+      Moniker[Session](10351).encode                      // "brilliant-leopard"
+      "brilliant-leopard".as[Moniker over Session].ordinal   // 10351
       ```
 
       The plane is a type the program chooses, so two vocabularies can coexist as
@@ -589,8 +589,8 @@ entry .Moniker   a small integer with a memorable two-word name, `brilliant-leop
       sealed trait Session
       given (Vocabulary over Session) = Vocabulary(cp"/nomenclature/adjectives.txt", cp"/nomenclature/animals.txt")
 
-      capture[Moniker.Error](t"justoneword".as[Moniker over Session]).message.show
-      // t"the moniker is not valid because justoneword is not of the form <adjective>-<animal>"
+      capture[Moniker.Error]("justoneword".as[Moniker over Session]).message.show
+      // "the moniker is not valid because justoneword is not of the form <adjective>-<animal>"
       ```
   entry .Error   raised when a moniker cannot be named or its text cannot be read
     detail
@@ -636,8 +636,8 @@ entry .Vocabulary   two word lists, adjectives and animals, which name the monik
       sealed trait Session
       val vocabulary: Vocabulary over Session = Vocabulary(cp"/nomenclature/adjectives.txt", cp"/nomenclature/animals.txt")
       vocabulary.size                   // 100000
-      vocabulary.name(10351)            // t"brilliant-leopard"
-      vocabulary.number(t"brilliant-leopard")   // 10351
+      vocabulary.name(10351)            // "brilliant-leopard"
+      vocabulary.number("brilliant-leopard")   // 10351
       ```
 
       A vocabulary is bound as a given, `given (Vocabulary over Session) = …`, for

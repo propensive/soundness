@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 2 1 0 111f0c6232341c1c1c614c40148076e4
++       val json: Json = Player("Rosalind", 1599).in[Json]
+
+@ 0 1 0 0d9fcaa15e5934d10e6c89fdc5153174
++   highlight @name("yob")  in every format
+
+@ 0 1 0 0b4f87b4c137b6921ed4318e99f593e7
++       case class Player(firstName: Text, @name("yob") year: Int)
+
+@ 2 1 0 087a436f2ef69f7f081f492aa9f52c8e
++       val json: Json = Player("Rosalind", 1599).in[Json]
+
+@ 0 1 0 00dc7ff84ee1e01113de909af3958b36
++   highlight @name[Json]("first_name")  in JSON only
+
+@ 0 1 0 1d2fc9c474d1285112ca40b370c49c22
++       case class Player(@name[Json]("first_name") firstName: Text, @name("yob") year: Int)
+
+@ 2 1 0 0db5e480c97438ef06af7ab9d003c381
++       val json: Json = Player("Rosalind", 1599).in[Json]

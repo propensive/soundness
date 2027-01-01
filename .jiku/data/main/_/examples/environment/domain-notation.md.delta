@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 5 2 0 0c4b2c1e9c78b84215f98f2f66efe735
++         case "EDITOR"          => "quill"
++         case "XDG_CONFIG_HOME" => "/etc/illyria"
+
+@ 5 2 0 1a7e1c9b62437a2e0b6ba3a52bce6d7b
++         case "EDITOR"          => "quill"
++         case "XDG_CONFIG_HOME" => "/etc/illyria"

@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 1 0 05faea5212ffc84708020e0c4d5a5f22
++ val name: Optional[Text] = "Hamlet"
+
+@ 0 2 0 0fdf337b387afc74196d6a8bbb35d2b3
++ Out.println(name.or("anonymous"))
++ Out.println(nickname.or("anonymous"))
+
+@ 0 1 0 1c6cca6218d64973128a46b516f71708
++ Out.println(List[Optional[Text]]("a", Unset, "c").compact.inspect)
+
+@ 0 1 0 1cce8e16cfc7d62b176e22640bccc0a4
++ val input = ""
+
+@ 0 1 0 1e3d936551bd406117c1d101935baf4c
++ Out.println(input.puncture("").inspect)
+
+@ 0 1 0 0881205215e677d0192b8fb734187365
++ Out.println(Some("Hamlet").optional.inspect)

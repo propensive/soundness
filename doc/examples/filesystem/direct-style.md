@@ -15,7 +15,7 @@ frame
 
       def revise(folio: Path on Local): Unit raises Io.Error =
         val draft = folio / "draft.txt"
-        draft.write(t"Enter Viola")
+        draft.write("Enter Viola")
 frame
   label Copy
   highlight copyTo  may fail, and says so above
@@ -27,7 +27,7 @@ frame
 
       def revise(folio: Path on Local): Unit raises Io.Error =
         val draft = folio / "draft.txt"
-        draft.write(t"Enter Viola")
+        draft.write("Enter Viola")
         draft.copyTo(folio / "backup.txt")
 frame
   label Move, and read
@@ -40,7 +40,7 @@ frame
 
       def revise(folio: Path on Local): Text raises Io.Error =
         val draft = folio / "draft.txt"
-        draft.write(t"Enter Viola")
+        draft.write("Enter Viola")
         draft.copyTo(folio / "backup.txt")
         draft.moveTo(folio / "script.txt").read[Text]
 ##

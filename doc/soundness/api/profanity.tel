@@ -53,7 +53,7 @@ detail
     ##
     interactive: terminal ?=>
       LineEditor().ask: name =>
-        SelectMenu(List(t"tea", t"coffee"), t"tea").ask: drink =>
+        SelectMenu(List("tea", "coffee"), "tea").ask: drink =>
           Out.println(t"$name drinks $drink")
     ```
 
@@ -94,7 +94,7 @@ entry .interactive   runs a block as a raw-mode terminal session, with a `Termin
       interactive: terminal ?=>
         terminal.eventIterator().each:
           case Terminal.Info.Paste(text) => Out.println(t"pasted ${text.length} characters")
-          case Terminal.Info.LoseFocus   => Out.println(t"focus lost")
+          case Terminal.Info.LoseFocus   => Out.println("focus lost")
           case _                         => ()
       ```
 
@@ -219,7 +219,7 @@ entry .Terminal   a live raw-mode terminal session: its event stream, its size, 
         ##
         interactive: terminal ?=>
           terminalFeatures.alternateScreenFeature:
-            Out.println(t"on the alternate screen")
+            Out.println("on the alternate screen")
         ```
   entry .Info   a report from the terminal: its size, the cursor, its background, focus, or a paste
     detail
@@ -244,7 +244,7 @@ entry .Terminal   a live raw-mode terminal session: its event stream, its size, 
           terminal.eventIterator().each:
             case Terminal.Info.WindowSize(rows, columns) => Out.println(t"$columns×$rows")
             case Terminal.Info.Paste(text)               => Out.println(text)
-            case Terminal.Info.GainFocus                 => Out.println(t"welcome back")
+            case Terminal.Info.GainFocus                 => Out.println("welcome back")
             case _                                       => ()
         ```
   entry .Event   every event a terminal session yields: a keypress, a report, or a signal
@@ -486,7 +486,7 @@ entry .terminalFeatures   the standard terminal modes, each a given to import by
 
       interactive: terminal ?=>
         terminal.eventIterator().each:
-          case Keypress.Shift(Keypress.Enter) => Out.println(t"shift-enter")
+          case Keypress.Shift(Keypress.Enter) => Out.println("shift-enter")
           case _                              => ()
       ```
 
@@ -564,7 +564,7 @@ entry .Board   the surface a widget draws on: a cursor to move, text to put, and
       def banner(board: Board^): Unit =
         board.move(Prim, Prim)
         board.clear()
-        board.put(t"Ready")
+        board.put("Ready")
         board.flush()
       ```
 
@@ -625,7 +625,7 @@ entry .Board   the surface a widget draws on: a cursor to move, text to put, and
           val board = Board.Terminal(terminal)
           board.clear()
           board.move(Prim, Prim)
-          board.put(t"Full screen")
+          board.put("Full screen")
         ```
 
         The board reads its size from the terminal's `Terminal#metrics`, which are a value
@@ -658,8 +658,8 @@ entry .Interaction   how a widget is drawn and answered: renders each state, and
         def render(old: Optional[SelectMenu[Text]], menu: SelectMenu[Text]): Unit = ()
         def result(menu: SelectMenu[Text]): Text = menu.current
 
-      val menu = SelectMenu(List(t"alpha", t"beta", t"gamma"), t"alpha")
-      quiet(Iterator(Keypress.Down, Keypress.Enter), menu)(_(_))   // t"beta"
+      val menu = SelectMenu(List("alpha", "beta", "gamma"), "alpha")
+      quiet(Iterator(Keypress.Down, Keypress.Enter), menu)(_(_))   // "beta"
       ```
 
       `#react` lets an interaction change the state in answer to an event before the widget
@@ -744,7 +744,7 @@ entry .LineEditor   an editable line of text, or several, with a cursor: a widge
       typecheck
       ##
       interactive: terminal ?=>
-        LineEditor(t"draft").ask: text =>
+        LineEditor("draft").ask: text =>
           Out.println(t"You entered: $text")
       ```
 
@@ -760,7 +760,7 @@ entry .LineEditor   an editable line of text, or several, with a cursor: a widge
       ```scala
       import soundness.*
 
-      val script = LineEditor(mode = LineEditor.Mode.Multiline(_.ends(t";")))
+      val script = LineEditor(mode = LineEditor.Mode.Multiline(_.ends(";")))
       ```
   refer profanity.Question
   refer profanity.Interaction
@@ -781,8 +781,8 @@ entry .LineEditor   an editable line of text, or several, with a cursor: a widge
       ```scala
       import soundness.*
 
-      LineEditor.cursorPosition(t"中b", 2, 10)   // (0, 3)
-      LineEditor.cursorPosition(t"ab中", 3, 3)   // (1, 2)
+      LineEditor.cursorPosition("中b", 2, 10)   // (0, 3)
+      LineEditor.cursorPosition("ab中", 3, 3)   // (1, 2)
       ```
   entry #value   the text being edited
   entry #position0   the cursor offset given to the constructor, or `Unset` for the end of the text
@@ -809,7 +809,7 @@ entry .SelectMenu   a choice among options, moved through with the arrow keys: a
       typecheck
       ##
       interactive: terminal ?=>
-        SelectMenu(List(t"alpha", t"beta", t"gamma"), t"alpha").ask: choice =>
+        SelectMenu(List("alpha", "beta", "gamma"), "alpha").ask: choice =>
           Out.println(t"You chose $choice")
       ```
 
@@ -875,9 +875,9 @@ entry .Interrupt   a POSIX signal, `HUP` to `SYS`, with its name and number
       ```scala
       import soundness.*
 
-      Interrupt.Winch.name   // t"SIGWINCH"
+      Interrupt.Winch.name   // "SIGWINCH"
       Interrupt.Term.id      // 15
-      t"winch".as[Interrupt]   // Interrupt.Winch
+      "winch".as[Interrupt]   // Interrupt.Winch
       ```
   refer profanity.Signal
   refer profanity.WindowsSignal
@@ -907,7 +907,7 @@ entry .WindowsSignal   a Windows console control event: `Ctrl`+`C`, `Ctrl`+`Brea
       ```scala
       import soundness.*
 
-      WindowsSignal.Close.shortName   // t"CTRL_CLOSE"
+      WindowsSignal.Close.shortName   // "CTRL_CLOSE"
       ```
   refer profanity.Signal
   refer profanity.Interrupt

@@ -13,8 +13,8 @@ frame
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
-      val burbage = WebAuthn.User(t"account-1567".in[Data], t"burbage", t"Richard Burbage")
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
+      val burbage = WebAuthn.User("account-1567".in[Data], "burbage", "Richard Burbage")
 
       val options: Json = WebAuthn.registration(globe, burbage, WebAuthn.Challenge())
 frame
@@ -26,8 +26,8 @@ frame
 
       val globe =
         WebAuthn.RelyingParty
-          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
-      val burbage = WebAuthn.User(t"account-1567".in[Data], t"burbage", t"Richard Burbage")
+          ( host"globe.example", "The Globe", List(url"https://globe.example".origin) )
+      val burbage = WebAuthn.User("account-1567".in[Data], "burbage", "Richard Burbage")
 
       val options: Json = WebAuthn.registration(globe, burbage, WebAuthn.Challenge())
       val player: Text = options.user.displayName.as[Text]

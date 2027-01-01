@@ -1,0 +1,421 @@
+jiku 2 release
+
+@ 0 3 0 00ba3d75fe4324e91112f3217d43c149
++     val person: Person = "name Percy\nage 30\n".read[Tel].as[Person]
++     val same: Person = "name Percy\nage 30\n".read[Person in Tel]
++     val text: Text = Person("Hal", 41).in[Text over Tel]        // "name Hal\nage 41\n"
+
+@ 0 2 0 1b0769a0929988460d7c6b05ff26602f
++             val document: Tel = "name Percy\nage 30\n".read[Tel]
++             document.field("name").let(_.primaryAtom)   // "Percy"
+
+@ 0 2 0 1037718b4520164b0b09037fd8c18531
++             val document: Tel = "name Percy\nage 30\n".read[Tel]
++             val person: Person = document.as[Person]      // Person("Percy", 30)
+
+@ 0 1 0 07456f67ba61ca1e0b5dd5370227b4aa
++             val person: Person = "name Percy\nage 30\n".read[Person in Tel]
+
+@ 0 2 0 16372f7a3ef5081b0c4ccf168c487b74
++             val checked = "name Percy\nage 30\n".read[Tel].verify[Person]
++             checked.name.as[Text]   // "Percy"
+
+@ 0 2 0 022eb6a094852e6d01c819d5372148e1
++       "name Percy\nage 30\n".read[Tel].as[Person]            // Person("Percy", 30)
++       safely("name Percy\nage old\n".read[Tel].as[Person])   // Unset: `old` is not an Int
+
+@ 0 1 0 132e4fa3d3fc79f115f6f0a509081600
++       "person\n  name Percy\n  age 30\n".read[Tel].enclosing(2, 4).let(_.path)   // telp"/person/name"
+
+@ 0 1 0 1113733e3f88f15a132e7b06df4f44d1
++       "first-name Percy\n".read[Tel].firstName.primaryAtom   // "Percy"
+
+@ 0 1 0 0564224a8d5956ae1f5f292b26f8d853
++       `tel.field("name")` is `Unset` when no child has the keyword. A keyword may repeat;
+
+@ 0 1 0 02316e26e90d926c09615311417e8343
++       "item 1\nitem 2\nitem 3\n".read[Tel].fields("item").map(_.primaryAtom)   // Array("1", "2", "3")
+
+@ 0 1 0 0f7efa73dad0f59112219b9bd600130d
++       `tel.modify("name", Tel.scalar("Hal"))` re-keys the value's compound to the field's
+
+@ 0 1 0 06427b8f1848e334037199f074415267
++       "name Percy\nage 30\n".read[Tel].modify("name", Tel.scalar("Hal")).show   // "name Hal\nage 30\n"
+
+@ 0 2 0 0d2c4bcfd59c768202eb05b07aa5959d
++       val doc = Play("Othello", Person("Othello", 40)).in[Tel]
++       doc.verify[Play].hero.name.as[Text]   // "Othello"
+
+@ 0 2 0 1645c8dfb01a46d41acfc28a28100b90
++         Person("Percy", 30).in[Tel].show    // "name Percy\nage 30\n"
++         Person("Percy", 30).tel             // the same `Tel`
+
+@ 0 2 0 11d3d66592e4fb1f1647462064ad27eb
++             Delivery("Lear", Address("1 Heath Rd", "Town")).in[Tel].show
++             // "name Lear\naddress\n  street 1 Heath Rd\n  city Town\n"
+
+@ 0 2 0 1666923e9728506c1f5cb6310925a4d7
++             Tel.canonical(Delivery("Lear", Address("1 Heath Rd", "Town"))).show
++             // "name Lear\naddress    1 Heath Rd  Town\n"
+
+@ 0 2 0 106df327c09043eb12985a38c1c1a8ba
++         "name Percy\n".read[Tel].as[Person]       // Person("Percy", 18)
++         "person Percy 30\n".read[Tel].as[Person]  // does not compile
+
+@ 0 1 0 12016cf015b66fa21c1732b748bd6588
++         "name Percy\nage 30\n".read[Person in Tel]   // parsed with no tree built
+
+@ 0 3 0 03555e9924311f8d197744da1377a52c
++         val schema: Tels = Tels.tels[Person]("person")
++         val element: Tel.Element = Tel.Type.assign("name Percy\nage 30\n".read[Tel], schema)
++         safely(Tel.Type.assign("nam Percy\n".read[Tel], schema))   // Unset: E306 and E307
+
+@ 0 1 0 10b6e9e3a0b929b10d1f9a50421325ef
++               case Tel.Validator.Request.Scalar("even", value) =>
+
+@ 0 1 0 09bccfb5548f10d908539c9d039486a4
++                 else Tel.Validator.Response.Invalid(Tel.Validator.Diagnostic.Scalar("not even"))
+
+@ 0 1 0 1ac7eed9887de50f1448610b5dd71177
++                 Tel.Validator.Response.Invalid(Tel.Validator.Diagnostic.Scalar("unknown validator"))
+
+@ 0 1 0 02a37262a6fc35550a8a2d2ca851cf6a
++             if text.length > 8 then Tel.Codec.Encoded.Invalid("longer than eight characters")
+
+@ 0 1 0 09a7c20e28081cc614401764d993c685
++         val bindings: Tel.Codec.Bindings = name => if name == "short-word" then short else Unset
+
+@ 0 2 0 00b52df929a5c7e9064e3abdd9ca7083
++               ( Tel.Acceptance.Signature(contact.signature(List("with-address"))),
++                 components = List(Tel.Acceptance.Component(contact.prefix("with-phone"))) ),
+
+@ 0 2 0 1d0640bbbc1b00311775bab4ee2f9011
++         `Tel.Pointer.of("person", "name")` names the `name` child of the first `person`
++         compound; a step with an index, `pointer / ("item", 2)`, selects among siblings
+
+@ 0 2 0 0c0f72a2864aac6a000fd113569fca54
++               val document = "# the cast\nname Percy  # lead\nage 30\n".read[Tel]
++               document.field("name").let(_.primaryAtom)   // "Percy"
+
+@ 0 4 0 033e100e38a40e5714c1501130226c33
++               val document = "# the cast\nname Percy  # lead\nage 30\n".read[Tel]
++               val pointer = Tel.Pointer.of("name")
++               val edited = Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, "Hal"))
++               edited.show   // "# the cast\nname Hal  # lead\nage 30\n": comment and remark intact
+
+@ 0 4 0 102d9f3712c65f1c09462c6dfc19fe70
++               val document = "# the cast\nname Percy  # lead\nage 30\n".read[Tel]
++               val pointer = Tel.Pointer.of("name")
++               val edited = Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, "Hal"))
++               val email = Tel.Compound("email", Array(Tel.Atom.Inline("hal@example.com", 1)), Unset, Array.empty)
+
+@ 0 1 0 1f21344e60834fe0056e7eb7beb5712a
++               // "# the cast\nname Hal  # lead\nemail hal@example.com\nage 30\n"
+
+@ 0 1 0 1f249ec1530dfc240ef80a0eb1532680
++         The unit of a TEL document. `Tel.Compound("name", Array(Tel.Atom.Inline("Percy",
+
+@ 0 1 0 035221d09fa5566218359f2dc0432122
++       val tel = "person\n  name Percy\n".read[Tel]
+
+@ 0 1 0 032b92126d3d16e70ae7290953a1756e
++       "name Percy\nage 30\n".read[Tel]
+
+@ 0 1 0 0f478fba7c2fbe32067d8746027abacf
+
+@ 0 1 0 1bb05ee4e82c8bd51a810ececa0b0fa1
++       A missing atom raises `Absent` and an unparseable one `NotScalar(text, "Int")` (402),
+
+@ 0 2 0 0d44ecca503f3d7514e85e6103b7dbe5
++       val loaded = "tel 1.0 example.com/contact\n\nname Percy\n".load[Tel]
++       loaded.metadata.pragma.let(_.reference).let(_.text)   // "example.com/contact"
+
+@ 0 1 0 1708c20b1d5814b61c0ee93c72f6f0ba
++       all: `Tel.scalar("")` under a keyword renders as the bare keyword.
+
+@ 0 1 0 134d524a2bae96701ec16fa2c17efeac
++         safely("name Percy\n  age 30\n".read[Tel])   // Unset: E111, over-indentation
+
+@ 0 1 0 05c1e57ca6df1a9511c617e06ecdaf4a
++         "name Percy\n".open[Tel]() { handle ?=> handle.current.show }   // "name Percy\n"
+
+@ 0 3 0 1871240f03ed26ba1de7f301ca1e3e11
++           handle.update(Tel.Pointer.of("name"), "Hal")
++           handle.insertAfter(Tel.Pointer.of("name"), email)
++           handle.attachRemark(Tel.Pointer.of("age"), "checked")
+
+@ 0 2 0 1955a00d1d1db3bb168a1cb99d73859e
++               val document: Tel = "# contacts\nname Percy\n".read[Tel]
++               document.show   // "# contacts\nname Percy\n"
+
+@ 0 3 0 177616c46a19a4ce149f640cf22652e4
++               val document: Tel = "# contacts\nname Percy\n".read[Tel]
++               val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of("name")).update("Hal")
++               document.edited(renamed).show   // "# contacts\nname Hal\n"
+
+@ 0 4 0 0d11732fa09a34831b60135683f1d0fb
++               val document: Tel = "# contacts\nname Percy\n".read[Tel]
++               val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of("name")).update("Hal")
++               val emailed: Tel.Revision = Tel.Revision.at(Tel.Pointer.Empty).insert(Tel.Revision.compound("email", "hal@example.com"))
++               document.edited(renamed ++ emailed).show   // "# contacts\nname Hal\nemail hal@example.com\n"
+
+@ 0 5 0 03a9674352d360e012caa7c8c2ea05ea
++               val document: Tel = "# contacts\nname Percy\n".read[Tel]
++               val renamed: Tel.Revision = Tel.Revision.at(Tel.Pointer.of("name")).update("Hal")
++               val emailed: Tel.Revision = Tel.Revision.at(Tel.Pointer.Empty).insert(Tel.Revision.compound("email", "hal@example.com"))
++               val noted: Tel.Revision = Tel.Revision.at(Tel.Pointer.of("name")).attachRemark("renamed")
++               document.edited(renamed ++ emailed ++ noted).show   // "# contacts\nname Hal  # renamed\nemail hal@example.com\n"
+
+@ 0 1 0 0dfa3d2318dd901f1d47116315bddcfe
++         `Revision.compound("email", "hal@example.com")` builds the payload of an insertion or
+
+@ 0 3 0 1ea3f0e0341a121315bfe7468da6fd94
++         val document: Tel = "name Percy\nage 30\n".read[Tel]
++         val pointer: Tel.Pointer = Tel.Pointer.of("name")
++         Tel.Mutation(document, Tel.Mutation.Op.UpdateAtom(pointer, 0, "Hal")).show   // "name Hal\nage 30\n"
+
+@ 0 4 0 0bb333699410b2571128957b882906d4
++         Tel.Mutation.construct("name", "Nick Bottom").atoms.length            // 1, an inline atom
++         Tel.Mutation.construct("note", "first line\nsecond line")            // a source atom
++         Tel.Mutation.construct("note", "first\n\nsecond\n")                  // a literal atom
++         Tel.Mutation.construct("flag", "").atoms.length                      // 0
+
+@ 4 1 0 08291b8780356104100f0257ecb36e38
++         "active false\nverbose maybe\n".read[Tel].as[Flags]   // Flags(false, Unset)
+
+@ 0 1 0 1d1369c994e4e044079ff7e0e5161614
++     Person("Percy", 30).tel.show   // "name Percy\nage 30\n"
+
+@ 0 1 0 1ad7cdac55026673175edc020ebc20e7
++     val name = "Percy"
+
+@ 0 1 0 1b8a8ee7bc03bcc61d57bdd25906b9d1
++       case _              => "anonymous"
+
+@ 0 2 0 0cab621adfbd7bb1050b104863d60134
++     val schema: Tels = Tels.tels[Person]("person")
++     val document: Tel = "name Percy\nage 30\n".read[Tel]
+
+@ 0 1 0 185c189c4a34844e16c15ada80fe0549
++     Person("Percy", 30).bintel == body   // true
+
+@ 1 1 0 17bab3a8e22c16f106f7c32971423d3b
++     val schema: Tels = Tels.tels[Person]("person")
+
+@ 0 2 0 0c744ba21f8f070c1d3e754e2f34148f
++     "name Percy\nage 30\n".read[Tel].valueHash(schema)
++       == "# a person\nage 30\n\nname Percy\n".read[Tel].valueHash(schema)   // true
+
+@ 0 1 0 0ce5c594264c151b14dcd1927243cfbe
++     Contact("Nym", "nym@example.com", Unset).fulfil(accepting.acceptance).let: served =>
+
+@ 0 1 0 0c00e412725706461a82f3b39f842dc5
++       `"name Percy\n".open[Tel]() { handle ?=> handle.current }` reads a text this way.
+
+@ 0 1 0 1bd973de382b8bbc1430ba0ca7521534
++       val name = "Percy"
+
+@ 0 1 0 087299776461125c14a6e68a718a750f
++       contact.field("name").let(_.primaryAtom)   // "Percy"
+
+@ 0 1 0 0375c303cbda86181ac62efca83e6522
++         case _                         => ("", "")
+
+@ 0 1 0 0dcae7912049297601a380d580d214c8
+
+@ 0 1 0 19daba63d4cabd3c0140e6506c72a3bc
++       val schema: Tels = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel].as[Tels]
+
+@ 0 1 0 0d1eca327e2bff1b0f218e94b51c13d9
+
+@ 0 2 0 07d9682e2b40148a15efb01b6aa03064
++       "active false\n".read[Tel].as[Flags]                  // Flags(false, Unset)
++       safely("active false\nverbose maybe\n".read[Tel].as[Flags])   // Unset: `maybe` is a fault
+
+@ 4 1 0 19495b89d5031b3812e0eaddc764b5fc
++         "active false\nverbose maybe\n".read[Tel].as[Flags]   // Flags(false, Unset)
+
+@ 0 1 0 0d1228072e8946a30a6b3a36087028ba
++       `Tel.scalar("Hal")` is a keywordless compound with one atom, in whichever form reads
+
+@ 0 1 0 0432d56451ba6a9308f4c797bc459c37
++       `Tel.compound("address", Array.empty, Array(street, city))` puts the children in one
+
+@ 0 1 0 1459a0c459f77afd161dfaed3c67f86f
++         object ContactRecords extends Tel.Provider(Tels.tels[Person]("person"))
+
+@ 0 2 0 1665457702cd00d71527c2ca343d6948
++         val record = ContactRecords.record("name Percy\nage 30\n".read[Tel])
++         record.name   // "Percy"
+
+@ 0 1 0 05bfad907f7712b90f59e46937ff14d2
++       val derived: Tels = Tels.tels[Person]("person")
+
+@ 0 1 0 1b46f146a3fc36440be9ff0dcbe62376
++         "name contact\n\ndocument\n  field name Identifier key\n  field email String optional repeatable\n"
+
+@ 0 1 0 0073c4dfb323daa11d780d23cc78eeb5
++       val element: Tel.Element = Tel.Type.assign("name percy\nemail percy@example.com\n".read[Tel], written)
+
+@ 0 1 0 047e7fd77e73c7fb0648dcdb0e1e56ba
++           Tels.Field(Tels.Polarity.Implicit, Tels.Polarity.Implicit, "name", Tels.Reference("Identifier"), Unset, key = true)
+
+@ 0 1 0 1435dc3f923c7563067022794d25dacb
++           Tels.Field(Tels.Polarity.Loose, Tels.Polarity.Loose, "email", Tels.Reference("String"), Unset)
+
+@ 0 1 0 0c1ba7662d7db7cb0d57be2dd0595e53
++         val schemaDocument: Tel = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+
+@ 0 1 0 0d86b188e721530d0975e3e5738bcec9
++         given Tels = Tels.tels[Person]("person")
+
+@ 0 1 0 05b28224600468a80cf0b671c25492f3
++         "name Percy\nage 30\n".read[Tel].asValidated[Person]   // Person("Percy", 30)
+
+@ 7 1 0 08f436eebdcbf29b0069bca1eb6dfb1f
++           "name contact\n\ndocument\n  field name Identifier\n\nlayer with-email\n  overlay\n    field email String optional\n"
+
+@ 0 1 0 0814d5e20edd6b930cf01c0e2b9b184e
++         val selected: Tels = Tels.Layers.compose(schema, List("with-email"))
+
+@ 0 1 0 05cd0955183b6e920a6c35179a37cfc9
++         val source: Text = "name greeting\n\ndocument\n  field name Identifier\n"
+
+@ 0 1 0 16017713250dd2cc0433a3cf2d820b7e
++         val element: Tel.Element.Node = Tels.Renderer.element(Tels.tels[Person]("person"))
+
+@ 7 1 0 150c5a131f7234e11d31e7346d1b070a
++           "name contact\n\ndocument\n  field name Identifier\n\nlayer with-email\n  overlay\n    field email String optional\n"
+
+@ 0 1 0 12dd3c933f6ca2d01252a3bd59ba7a12
++         val extended: Tels = Tels.Layers.compose(schema, List("with-email"))
+
+@ 0 1 0 0e2abded9295791d08c0126eed64517d
++         may hand-write one, `() => Tels.Scalar(Array("identifier"))`, to constrain how it
+
+@ 0 1 0 142f38a7dc162bca0a773a97f6c84135
+
+@ 0 2 0 112abd79ba0cb7a7043307254824ca15
++       val schema: Tels = Tels.tels[Person]("person")
++       schema.records.map(_.name).to[List]   // List("Address")
+
+@ 0 3 0 06f938d58f32213e139d114e3ced4ef9
++       path == Telp.parse(".contact.nym.email.1")   // true
++       path.components                               // List("contact", "nym", "email", "1")
++       path.encode                                   // "/contact/nym/email/1"
+
+@ 0 1 0 116807472c79e5580598170eb3430309
++         "name book\n\nrecord Contact\n  field name Identifier key\n  field email String optional repeatable\n\ndocument\n  field owner Contact\n  field contact Contact optional repeatable\n"
+
+@ 0 1 0 00847156e746f1e517672ea065420ba8
++         Tel.Type.assign("owner hal\ncontact nym\n  email nym@example.com\n  email nym@example.org\ncontact pistol\n".read[Tel], schema)
+
+@ 0 1 0 10082bd3fa737bd919fe014fdfc7f998
++       rather than failing. `Telp(List("contact", "a.b/c")).encode` is `!contact!a.b/c`.
+
+@ 0 1 0 187be5b8a2ff21f901f96d0f98734fd5
++       val value: Tel = "Percy"
+
+@ 0 2 0 17cd151668bd5af517a2235efff77f15
++       val document: Tel = "name Percy\nage 30\n".read[Tel]
++       document.name.as[Text]   // "Percy"
+
+@ 0 2 0 0d63eb75c8ddabba149a02bfe3e327cb
++       val bytes: Data = Person("Percy", 30).bintel
++       Bintel.read[Person](bytes)   // Person("Percy", 30)
+
+@ 5 1 0 1dae0ecee66c80aa16ccb4106c79b62b
++             val schemaDoc = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+
+@ 7 1 0 089557ae44ad682b1617003602f0951d
++             val greeting = "name Percy\n".read[Tel]
+
+@ 5 1 0 1baf67258c0a7f7a1d27e1b484f2a3d9
++             val schemaDoc = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+
+@ 7 1 0 031348a8cfe1d6541b3a30453aba9442
++             val greeting = "name Percy\n".read[Tel]
+
+@ 5 1 0 07ee72e179fbdd601ecddfa521bf6845
++             val schemaDoc = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+
+@ 7 1 0 13247385429412f713ec5c6ff651ea67
++             val greeting = "name Percy\n".read[Tel]
+
+@ 0 2 0 1a9fada0ad7c30d00d9cf9f55757d516
++       val schema = Tels.tels[Person]("person")
++       val element: Tel.Element = Bintel.decode(Person("Percy", 30).bintel, schema)
+
+@ 0 1 0 0a29839cb5225eb20c0a7713893bc5fa
++       `Tels.tels[Person]("root")`, decodes the body under it, presents the tree as a `Tel`,
+
+@ 0 1 0 14e9fe230283dda9105f690e5057ee02
++       Bintel.parse[Person](Person("Percy", 30).bintel) == Bintel.read[Person](Person("Percy", 30).bintel)
+
+@ 0 2 0 0bdc7c297b4849f20ed926e59b8f3f23
++       val greeting = "name Percy\n".read[Tel]
++       val greetingSchema = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+
+@ 0 1 0 0981758017805fa60e8456c115590853
++         (ratel.root / "role").find("Hamlet").let(_.text("play"))
+
+@ 0 1 0 0e938699d1fbd95813a2ef20e5672133
++     entry #where   the records for which an indexed scalar has a value: `cast.role.where(_.play = "Hamlet")`
+
+@ 0 1 0 094f1bb70cb83e2906bbaeeefb4defc2
++       val schemaDoc = "name greeting\n\ndocument\n  field name Identifier\n".read[Tel]
+
+@ 6 1 0 006ef30d6d22e41e0fc0a8dcfc7f6ea0
++         val source = "name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
+
+@ 0 3 0 0243dfcb0c3a1f951935f3d6d545e11d
++         contact.layers.map(_.name)                      // List("with-email")
++         contact.signature(List("with-email")).length   // 35
++         contact.prefix("with-email").length            // 4
+
+@ 0 1 0 07f2e9ba501467d1025a8d292e6c309e
++         `lineage.signature(List("with-email"))`; `signature(List())` is the base alone.
+
+@ 6 1 0 1426492ed9c1f7d91e66263f28edbd7e
++         val source = "name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
+
+@ 0 1 0 097bdf82f0e56c04123af6876086a155
++         library.resolve(contact.signature(List("with-email"))).let(_.document.members.length)   // 2
+
+@ 5 1 0 0bf7736d64a3f0a81ec8f2913c305a7e
++             val source = "name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
+
+@ 0 2 0 16049951b496c48618dc81f28e6e5791
++             val claimed = Base256.encode(contact.signature(List("with-email")))
++             val pragma = Tel.Pragma((1, 0), Unset, List("with-email"), claimed, Unset)
+
+@ 5 1 0 16cfc38c6f06771900c43164280b16af
++             val source = "name contact\n\ndocument\n  field name Identifier\n\nlayer\n  name with-email\n  overlay\n    field email String\n"
+
+@ 0 3 0 0a9330a57acc461315a3f076d41d785d
++       Base256.encode(data)                   // "ABC"
++       Base256.decode("ABC").length          // 3
++       safely(Base256.decodeStrict("A B"))   // Unset: the space is not in the alphabet
+
+@ 0 1 0 0ec9e2c8a483e7381d48f5544d8d51b4
++       val troupe = Troupe("mechanicals", List(Person("Quince", 40), Person("Bottom", 35)))
+
+@ 1 1 0 154ca2c3ff897a660aac9af708958a26
+
+@ 0 1 0 1e224a17c25fadf7062bd27191dcf6c7
++       continue with a sentinel (`0`, `false`, `""`), as the runtime instances do.
+
+@ 0 1 0 1eda6d0bc909e5470ff3237916012f52
++       "value root\nchildren\n  value a\n".read[Tree in Tel]
+
+@ 1 1 0 10daa9aa8e92a1850ecd04e0678cff08
+
+@ 0 1 0 03554b12c7b0b0f10efcd19c79f2c77f
++       client.send(Request(1, "hello"))
+
+@ 0 1 0 04688aee34ab33d50814cce0135a702c
++       server.messages.to[List]   // List(Request(1, "hello"))
+
+@ 0 2 0 0a53c4a22f923fe11a093ac411e79d66
++       val tel = "person\n  name Percy\n  age 40\n".read[Tel]
++       tel.lens(_.person.age = Tel.scalar("41"))   // the age updated in place, the keyword kept

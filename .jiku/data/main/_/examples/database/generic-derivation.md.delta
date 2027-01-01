@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 6 2 0 12be422ef6c59c1a1b2785e605a83595
++       val romeo = Lover("romeo@example.com", "Romeo")
++       val juliet = Lover("juliet@example.com", "Juliet")
+
+@ 6 2 0 164bff44c6482a081a8d75a3df604353
++       val romeo = Lover("romeo@example.com", "Romeo")
++       val juliet = Lover("juliet@example.com", "Juliet")
+
+@ 6 2 0 1ed8bf4d73d7468d1f11658ea447db88
++       val romeo = Lover("romeo@example.com", "Romeo")
++       val juliet = Lover("juliet@example.com", "Juliet")

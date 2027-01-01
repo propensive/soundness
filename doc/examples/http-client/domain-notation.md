@@ -29,7 +29,7 @@ frame
       import strategies.throwUnsafely
 
       val response = url"https://globe.example.com/plays".fetch
-        ( accept = media"application/json", userAgent = t"Groundling" )
+        ( accept = media"application/json", userAgent = "Groundling" )
 ##
 ```
 

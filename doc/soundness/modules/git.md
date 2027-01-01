@@ -64,7 +64,7 @@ used to write, and that is a compile error, not a runtime one:
 ```scala fuel
 run
 ##
-Git.init(directory, initialBranch = Git.Branch(t"main"))
+Git.init(directory, initialBranch = Git.Branch("main"))
 
 directory.open[Git.Worktree](Read & Write): worktree ?=>
   Out.println(worktree.head().value.inspect)
@@ -109,9 +109,9 @@ run
 ##
 directory.open[Git.Worktree](Read & Write): worktree ?=>
   val head = worktree.head()
-  (worktree / "notes.txt").overwrite(t"Remember the milk")
+  (worktree / "notes.txt").overwrite("Remember the milk")
   worktree.add(worktree / "notes.txt")
-  val hash = worktree.commit(t"Add notes", head)
+  val hash = worktree.commit("Add notes", head)
   Out.println(hash.show.length.show)
 ```
 
@@ -151,8 +151,8 @@ created at a commit, and switching takes the reading of `HEAD` it moves from:
 run
 ##
 directory.open[Git.Worktree](Read & Write): worktree ?=>
-  worktree.switch(Git.Branch(t"feature"), worktree.head(), create = true)
-  worktree.switch(Git.Branch(t"main"), worktree.head())
+  worktree.switch(Git.Branch("feature"), worktree.head(), create = true)
+  worktree.switch(Git.Branch("main"), worktree.head())
   worktree.branches().value.keys.each(branch => Out.println(branch.show))
 ```
 
@@ -259,7 +259,7 @@ compile
 errors show
 ##
 directory.open[Git.Worktree](Read & Write): worktree ?=>
-  worktree.switch(Git.Tag(t"v1"), worktree.head())
+  worktree.switch(Git.Tag("v1"), worktree.head())
 ```
 
 A `Git.Ref` is modeled as a [path](paths.md) on the `Git.Refs` plane. Reference names follow
@@ -271,7 +271,7 @@ checked when a name is parsed from text, with `Git.Branch.parse`, `Git.Tag.parse
 run
 errors show
 ##
-Git.Branch.parse(t"feature..old")
+Git.Branch.parse("feature..old")
 ```
 
 ### Diffs
@@ -284,7 +284,7 @@ deleted, renamed or copied, and its hunks. Each hunk is a list of edits:
 run
 ##
 directory.open[Git.Worktree](Read & Write): worktree ?=>
-  (worktree / "notes.txt").overwrite(t"Remember the milk and the eggs")
+  (worktree / "notes.txt").overwrite("Remember the milk and the eggs")
   val files = worktree.diff().value
   Out.println(files.head.let(_.status).inspect)
 ```
@@ -322,7 +322,7 @@ row  `Stopped(operation)`  the merge stopped on a conflict
 run
 ##
 directory.open[Git.Worktree](Read & Write): worktree ?=>
-  Out.println(worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Only).inspect)
+  Out.println(worktree.merge(Git.Branch("feature"), worktree.head(), ff = Git.FastForward.Only).inspect)
 ```
 
 A conflict is not an error. The operation stops, and the `Stopped` outcome carries a
@@ -344,10 +344,10 @@ metadata travel with a repository, without one writer clobbering another:
 run
 ##
 directory.open[Git.Worktree](Read & Write): worktree ?=>
-  worktree.addRemote(t"origin", t"git@example.com:globe/hamlet.git")
+  worktree.addRemote("origin", "git@example.com:globe/hamlet.git")
   val hash = worktree.head().value.commit.or(Git.Hash.zero)
   val notes = worktree.ref(Git.Refs.defaultNotes)
-  worktree.addNote(hash, t"a note body", notes)
+  worktree.addNote(hash, "a note body", notes)
   Out.println(worktree.note(hash).value.inspect)
 ```
 

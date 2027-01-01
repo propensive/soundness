@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 1 0 176c273b083e376f0b9830995ed83cda
++     val items = List("zero", "one", "two", "three", "four", "five")
+
+@ 0 1 0 147621970c49f97703781a6dc8ae581e
++     shuffle(items)                             // List("three", "one", "four", "two", "zero", "five")
+
+@ 0 1 0 0a7a9050c0b6f6691787d097e0f14973
++       val list = List("a", "b", "c")
+
+@ 0 2 0 1a1a0db1fca5d8ef0beb3d1365284c91
++       shuffle(List("zero", "one", "two", "three", "four", "five"))
++       // List("three", "one", "four", "two", "zero", "five")
