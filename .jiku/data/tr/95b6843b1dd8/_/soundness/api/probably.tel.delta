@@ -186,7 +186,7 @@ jiku 2 language
 
 % 0 1 0 0d795b8e1ba516330212677014b34e8c
 
-@ 0 23 0 08cdd4e15e865fda1fdb2d20d8142c0b
+@ 0 24 0 0daddeebc1680f8506c650a966bf05b6
 +   entry .version   dizin biçiminin sürümü; her dosyanın ilk satırına yazılır
 +   entry .hole      bir adda, yalnızca çalışma zamanında bilinen bir parçanın yerini tutan karakter
 +       `m"…"` içindeki bir yerine koyma ya da sabit olmayan bir adın tamamı. Dizinin bir
@@ -199,9 +199,10 @@ jiku 2 language
 +       türlendirilmiş olması yeterlidir. Hiçbir şey bildirilmez ve Probably derleyicinin sınıf yolunda
 +       değilse sonuç boştur. Her birinin `Record#line`'ı, `index`'in verdiği satırdır.
 +   entry .Extent   bir bildirimin kaynağında bulunduğu yer
-+       Bir testinki, gövdesi ya da doğrulaması olmaksızın, onu bildiren uygulamanınkidir: `test(m"…")`;
-+       bir grubunki `suite(m"…")` bloğunun tamamı, bir takımınki ise sınıfın
-+       tamamıdır.
++     detail
++         Bir testinki, gövdesi ya da doğrulaması olmaksızın, onu bildiren uygulamanınkidir: `test(m"…")`;
++         bir grubunki `suite(m"…")` bloğunun tamamı, bir takımınki ise sınıfın
++         tamamıdır.
 +     entry #start   ilk karakterinin kaynak metnindeki ofseti
 +     entry #end     son karakterinden sonraki karakterin ofseti
 +     entry #line    ilk karakterinin, 1'den başlayarak sayılan satırı

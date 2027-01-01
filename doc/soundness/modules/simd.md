@@ -747,7 +747,9 @@ Offsets which lie outside the array are brought within it. A row of a table of n
 is held as one array, four to a row, is read so:
 
 ```scala
-val table: Array[Int]^{} = Array.tabulate(12)(index => index*index)
+import zephyrine.Region
+
+val table: Array[Int] = Array.tabulate(12)(index => index*index)
 
 val second: Int = Region.spanning[Int, Int](table, 4, 8): region =>
   range => region.simd(range)(_.total)

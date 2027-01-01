@@ -1606,9 +1606,10 @@ entry .TestsIndex   the static index of tests: the lines the plugin writes, and 
       an interactive compiler is. Nothing is reported, and the result is empty where Probably
       is not on the compiler's classpath. `Record#line` of each is the line `index` gives.
   entry .Extent   where a declaration is in its source
-      A test's is that of the application which declares it, `test(m"…")`, without its body
-      or its assertion; a group's is the whole `suite(m"…")` block, and a suite's the whole
-      class.
+    detail
+        A test's is that of the application which declares it, `test(m"…")`, without its body
+        or its assertion; a group's is the whole `suite(m"…")` block, and a suite's the whole
+        class.
     entry #start   the offset of its first character in the source's text
     entry #end     the offset of the character after its last
     entry #line    the line of its first character, counted from 1

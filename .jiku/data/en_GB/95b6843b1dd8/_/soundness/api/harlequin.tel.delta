@@ -1,25 +1,11 @@
 jiku 2 language
 
-@ 0 5 0 006ed69ec2e0469c12ad136773d60faf
-+ entry .Accent   the colour category of a token, which a palette maps to one colour
-+   detail
-+       An accent is a colour category and nothing more. `Error` is a token the scanner could
-+       not read (an unterminated literal, say); `Number` a numeric literal; `String` a string,
-+       character or interpolated-string literal; `Term` a term identifier, including symbolic
-+       operators such as `+` and `::`, which Scala treats as identifiers; `Typal` a type
-+       identifier; `Keyword` a hard keyword; `Modifier` a modifier keyword (`private`,
-+       `lazy`, `override`, and a soft modifier such as `inline` where it is one); `Symbol` a
-+       punctuation token such as `=`, `=>`, `:` or `,`; `Parens` a bracket; and `Unparsed`
-+       whitespace, comments and anything else the scanner skipped.
+% 0 5 0 006ed69ec2e0469c12ad136773d60faf
 
-@ 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
-+       Whether a `Term` or `Typal` token defines a name or uses one is a separate annotation,
-+       `Token.Role`, so a `val`'s name and a use of it share one accent and a styling policy may add
-+       italic or bold to bindings on top of the colour. In the terminal, `ScalaSyntaxPalette`
-+       gives each accent its colour; in HTML, `CommonFormattable` makes each accent a CSS class
-+       of the same name in lower case.
+% 0 11 0 1a45a5d58b98e0c1013605af90b6bf32
 
 @ 0 4 0 185c38117253cca80f202026c8ec0255
-+       line a `<span class="line">` and each token a `<code>` whose classes are its accent and
-+       role. A stylesheet is the styling policy for this front-end: `.keyword` colours the
-+       keywords, and `.binding` can italicise bindings on top of their accent's colour.
++       line a `<span class="line">` and each token a `<code>` whose classes are its accent,
++       its role, its sort and its qualities. A stylesheet is the styling policy for this
++       front-end: `.keyword` colours the keywords, `.binding` can italicise bindings on top of
++       their accent's colour, and `.parameter`, `.erased` or `.deprecated` can mark those.

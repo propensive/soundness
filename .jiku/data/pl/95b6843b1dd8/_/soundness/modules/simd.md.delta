@@ -7,6 +7,8 @@ jiku 2 language
 + wolno zapisywać. Przesunięcia leżące poza tablicą są sprowadzane do jej granic. Wiersz tabeli
 + liczb przechowywanej jako jedna tablica, po cztery w wierszu, odczytuje się tak:
 
-% 0 2 0 1a376bc1b56f9227014c48b0a7fbfd5e
+% 0 2 0 1ae4b7aec5eb2aa0069b01510a49b6ea
+
+% 0 1 0 1e4d13ad4ba073bc035ada46a7dd1571
 
 % 0 3 0 1d0f6ed3b75c77c713c6fb9ca086bc10

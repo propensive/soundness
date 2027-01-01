@@ -1,7 +1,7 @@
 jiku 2 language
 
 @ 0 1 0 0cd51608e12a1c261254b222ac19d004
-+   entry .Notice   un diagnóstico: su importancia, su fichero, su mensaje, su tramo, su marcado semántico, su código bolt, sus lugares relacionados y sus arreglos
++   entry .Notice   un diagnóstico: importancia, fichero, mensaje, tramo, marcado semántico, código bolt, lugares relacionados y arreglos
 
 @ 0 24 0 15aec3a5a36d34de178112c7d6bbf55e
 +         `#markup` solo lo establece `Scalac` bajo `scalacOptions.semanticDiagnostics`: el
