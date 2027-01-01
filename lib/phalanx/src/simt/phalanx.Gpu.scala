@@ -273,6 +273,12 @@ object Gpu:
   // has none, the first device of any kind. Every loop which was queued has run by the time
   // this returns.
   def session[result](body: Gpu^ ?=> result)(using tactic: Tactic[Error]): result =
+    val gpu: Gpu^ = open()
+    try body(using gpu) finally gpu.close()
+
+  // A device which is not lent, and is the caller's to close: what a benchmark measures its
+  // loops on, call after call.
+  private[phalanx] def open()(using tactic: Tactic[Error]): Gpu^ =
     if !OpenCl.found then tactic.abort(Error(Error.Reason.Unavailable))
     val arena: jlf.Arena = jlf.Arena.ofShared().nn
     val cells: jlf.MemorySegment = arena.allocate(64L, 8L).nn
@@ -305,8 +311,7 @@ object Gpu:
     val queued: Int = cells.get(jlf.ValueLayout.JAVA_INT, 0L)
     if queued != 0 then refused(t"clCreateCommandQueue", queued)
 
-    val gpu: Gpu^ = new Gpu(context, queue, arena, cells, tactic)
-    try body(using gpu) finally gpu.close()
+    new Gpu(context, queue, arena, cells, tactic)
 
 final class Gpu private[phalanx]
   ( context: Address,
@@ -566,6 +571,10 @@ final class Gpu private[phalanx]
       finally scratch.close()
 
     new Gpu.Reduced(slots)
+
+  // Waits for every loop which was queued to have run: what a measurement of one has to do.
+  private[phalanx] def finish(): Unit = Universal.synchronized(this):
+    check(t"clFinish", OpenCl.finish(queue))
 
   // Waits for what was queued, and gives back everything the session made.
   private[phalanx] def close(): Unit = Universal.synchronized(this):

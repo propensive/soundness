@@ -3033,7 +3033,7 @@ object phalanx extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, simt, capricious.core)
-  object bench extends Benchmarks(core, quantitative.units)
+  object bench extends Benchmarks(core, simt, quantitative.units)
 
 object phoenicia extends Library:
   object core extends Component(quantitative.units, zephyrine.layout, turbulence.core):

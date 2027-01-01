@@ -3351,6 +3351,7 @@ project phalanx
   module bench
     use bench checked
     source lib/phalanx/src/bench/*.scala
+    include simt
     include probably/events
     include probably/diagnosis
     include sedentary/core
