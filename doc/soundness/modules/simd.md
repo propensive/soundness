@@ -799,6 +799,111 @@ alone: what has been read from one is gone, so there is nothing to store into, a
 which tries does not compile. The second instance is asked for only where a loop stores, so a
 type which can only ever be read needs just the first.
 
+### Loops on a GPU
+
+A GPU applies one instruction to thousands of elements at once, each on a thread of its own.
+This is SIMT, and a loop is written for it as it is for SIMD: as a lambda on one element,
+with the same lanes and the same operators. The binder is `simt`, and its collections are
+*buffers*, which lie in the memory of the device.
+
+A device is lent for a scope by `Gpu.session`. A `Gpu.Buffer` is made there from an array,
+or of a length, and a loop stores what it makes into one. What a buffer holds comes back as
+an array when it is asked for:
+
+```scala fuel
+compile
+##
+import simtBackends.openCl
+import strategies.throwUnsafely
+
+val widths: Array[Float] = Array.tabulate(4096)(index => index*0.5f)
+val heights: Array[Float] = Array.tabulate(4096)(index => index%5 + 1.0f)
+
+val areas: Array[Float] = Gpu.session:
+  val left = Gpu.Buffer(widths)
+  val right = Gpu.Buffer(heights)
+  val out = Gpu.Buffer[Float](4096)
+
+  left.simt: x =>
+    right.simt: y =>
+      out.simt: z =>
+        z() = x*y + 1.0f
+
+  out.array
+```
+
+The lambda is compiled into a *kernel*, a small program in the device's own language, as the
+code compiles. The language is the choice of a backend, made by an import, as it is for
+`simd`. There is one so far, `simtBackends.openCl`, which reaches the device through
+[OpenCL](https://www.khronos.org/opencl/) and needs a JVM. The device builds the kernel the
+first time the loop runs there.
+
+A loop on a device gives what the same loop would give here, to the last bit. Whole numbers
+wrap at the width of their element, and floats are rounded as the JVM rounds them.
+
+A `simt` loop does not run where it is written. It is put in the device's queue, and the
+next loop is put behind it without waiting. The wait is made once, when something is read
+back, by `array` or by the end of the session. So several loops over buffers which stay on
+the device cost little more than one:
+
+```scala fuel
+compile
+##
+val settled: Array[Float] = Gpu.session:
+  val buffer = Gpu.Buffer(widths)
+  buffer.simt(x => x() = x*0.5f + 1.0f)
+  buffer.simt(x => x() = x.max(2.0f) - 1.0f)
+  buffer.simt(x => x() = x*x)
+  buffer.array
+```
+
+A loop on a device may be reduced, as one here is, to a total, a least or a greatest, a
+count, or the place of the first or the last element which satisfies a condition. A
+reduction is not queued: it waits for the device, since what it gives is needed here.
+
+```scala fuel
+compile
+##
+val tallest: Optional[Float] = Gpu.session:
+  Gpu.Buffer(heights).simt(_.maximum)
+```
+
+A buffer's memory is lent to the program by `entrust`, as a `Holding` of its bytes, for as
+long as a lambda runs. A `simd` loop runs over that as over any other holding, so one stage
+of a calculation can be done here and the next on the device. Where the two share their
+memory, nothing is copied between them:
+
+```scala fuel
+compile
+##
+val greatest: Optional[Float] = Gpu.session:
+  val buffer = Gpu.Buffer(widths)
+  buffer.simt(x => x() = x*x)
+  buffer.entrust(_.simd(_.littleEndian[Float].maximum))
+```
+
+The wait for the loops which were queued is made when the memory is lent, and the device has
+it back when the lambda has done.
+
+That is what decides whether a GPU is worth using. Reaching the device takes around a tenth
+of a millisecond, which is time enough for vector instructions here to add hundreds of
+thousands of numbers. And a loop which only moves memory, as `z() = x*y` does, is no faster
+there than here however long it is. A loop which does a great deal to each element, such as
+the rounds of a hash, is another matter: over a million elements it can be many times
+faster on the device. A search, or any loop over a few thousand elements, belongs to `simd`.
+
+The memory of a buffer is off the heap and aligned to a page. Where the device shares the
+machine's memory, as the GPU of an Apple chip does, it is the same memory, and nothing is
+copied on the way there or back.
+
+A loop on a device cannot do everything a `simd` loop can. Its elements are worked out in no
+order, so a sweep or a running total does not compile. A total of floats is added in
+another order than it is here, as it is by vector instructions, and needs the same
+[permit](#reducing). Every collection of the loop is a buffer of one device, and a buffer whose
+[neighbors](#neighbors) are read is not stored into by the same loop. What a device cannot
+do is known only when the loop gets there, and is a `Gpu.Error`: a GPU without numbers of
+sixty-four bits, as those of Apple's chips are, does not run a loop over doubles.
+
 ### Related
 
 - [Binary data](binary-data.md) reads fixed-width records from the same arrays of bytes.

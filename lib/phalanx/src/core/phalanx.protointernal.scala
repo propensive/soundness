@@ -251,7 +251,11 @@ object protointernal:
 
       // Whether the collection is an `Offheap`, and not one which lends an array: it is then
       // what stands in the place of the array, and is read and written through itself.
-      foreign:    Boolean        = false )
+      foreign:    Boolean        = false,
+
+      // Whether the collection lies in the memory of a device: it lends nothing, and only a
+      // `simt` loop, which runs on that device, can have it.
+      resident:   Boolean        = false )
 
   case class Plan
     ( kind:       Kind,
@@ -288,7 +292,7 @@ object protointernal:
   // table has; a read which finds none is a defect of the reader, and stops the expansion.
   def unplanned: Nothing = panic(m"the plan of a loop names a slot which it does not hold")
 
-  private def strip(term: Term): Term = term match
+  private[phalanx] def strip(term: Term): Term = term match
     case Term.Inlined(_, inner)                                      => strip(inner)
     case Term.Block(statements, inner) if statements.nil             => strip(inner)
     case Term.Typed(inner, _)                                        => strip(inner)
@@ -296,7 +300,7 @@ object protointernal:
 
   // Reads a nest of binders, from the outermost marker inwards; or, for a duct, the one lambda
   // which gives each element of its output from an element of its input.
-  private def plan(tree: Term, duct: Boolean, dispatch: Dispatch)(using Quotes): Plan =
+  private[phalanx] def plan(tree: Term, duct: Boolean, dispatch: Dispatch)(using Quotes): Plan =
     var kind: Optional[Kind] = Unset
     var binders: Sequence[Binder] = Sequence()
     var parameters: Sequence[Symbol] = Sequence()
@@ -1244,9 +1248,10 @@ object protointernal:
 
           sequential = parts
           val remote: Boolean = instance.tpe <:< Type[Vectorizable.Detached]
+          val resident: Boolean = instance.tpe <:< Type[Vectorizable.Resident]
 
           binders =
-            binders :+ Binder(collection, instance, Unset, form, order, lane, 1, remote)
+            binders :+ Binder(collection, instance, Unset, form, order, lane, 1, remote, resident)
 
           parameters = parameters :+ parameter
           body(inner)
@@ -1367,7 +1372,9 @@ object protointernal:
         if collection.tpe.widen <:< Type[Holding] then '{phalanx.internal.offheap}.untyped
         else refused
 
-      if binder.foreign then holding else collection.tpe.widen.absolve match
+      // A collection on a device is stored into by the device: its instance is the mark.
+      if binder.resident then binder.instance
+      else if binder.foreign then holding else collection.tpe.widen.absolve match
         case '[collection] => binder.lane.or(element(binder.kind)).absolve match
           case '[element] =>
             Expr.summon[Updatable.For[collection, element]].map(_.untyped).getOrElse:
@@ -1452,7 +1459,7 @@ object protointernal:
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
   // what its lanes are called.
-  private def element(kind: Kind)(using Quotes): Type = kind match
+  private[phalanx] def element(kind: Kind)(using Quotes): Type = kind match
     case Kind.Bytes   => Type[Byte]
     case Kind.Shorts  => Type[Short]
     case Kind.Ints    => Type[Int]
@@ -1691,6 +1698,16 @@ object protointernal:
 
   def loop(marker: Expr[Any], backend: Expr[Simd.Backend]): Macro[Any] =
     val found: Plan = plan(strip(marker.untyped), false, dispatch(backend))
+
+    found.binders.each: binder =>
+      if binder.resident then
+        val message =
+          m"""
+            a collection which lies in the memory of a device is not lent to a loop of vector
+            instructions, which runs here: it is the collection of a `simt` loop
+          """
+
+        halt(151, 13, message, binder.collection.position)
 
     // The type of what the loop gives, if its elements are of a type.
     def yielded[element: Lucid]: Type =

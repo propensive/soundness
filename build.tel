@@ -3329,16 +3329,29 @@ project phalanx
         interface jdk.incubator.vector
     universe sjsir nir
 
+  module simt
+    # JVM only: a device is reached through `java.lang.foreign` (Panama)
+    source lib/phalanx/src/simt/*.scala
+    source lib/phalanx/res/simt/** resource
+    include core
+    include xenophile/native
+    host openjdk.org/jdk 22
+
   module test
     use test checked
     source lib/phalanx/src/test/*.scala
     include larceny/core
     include probably/events
     include capricious/core
+    universe jvm
+      source lib/phalanx/src/test-jvm/*.scala
+      include simt
+    universe sjsir nir
 
   module bench
     use bench checked
     source lib/phalanx/src/bench/*.scala
+    include simt
     include probably/events
     include probably/diagnosis
     include sedentary/core

@@ -1060,7 +1060,7 @@ object soundness extends Fork:
 
   object sci extends Bundle(abacist.core, acyclicity.core, baroque.core, cardinality.core,
     charisma.core, geodesy.angle, geodesy.core, hypotenuse.core, metamorphose.core, mosquito.core,
-    phalanx.core, quantitative.core, quantitative.units):
+    phalanx.core, phalanx.simt, quantitative.core, quantitative.units):
     def summary = "Numeric and scientific computing: units, matrices, geometry and precision"
 
   object test extends Bundle(capricious.core, sedentary.core, tarantula.core,
@@ -3026,8 +3026,14 @@ object phalanx extends Library:
     override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, capricious.core)
-  object bench extends Benchmarks(core, quantitative.units)
+  // Loops which run on a GPU, compiled into kernels of OpenCL C and given to the device through
+  // Panama (`xenophile.native`): for the JVM alone, so far.
+  object simt extends Component(core, xenophile.native):
+    override def scalaJs = false
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  object test extends Tests(core, simt, capricious.core)
+  object bench extends Benchmarks(core, simt, quantitative.units)
 
 object phoenicia extends Library:
   object core extends Component(quantitative.units, zephyrine.layout, turbulence.core):
