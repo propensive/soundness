@@ -95,7 +95,8 @@ docs:
 	  exit 1; }
 
 # The translations: fails unless every language is complete at every release, with no line left
-# to translate and no passage left stale. Run it before a change to the documentation is proposed.
+# to translate and no passage left stale, and the British English is the conversion of the
+# English (etc/spelling.py). Run it before a change to the documentation is proposed.
 translations:
 	JIKU=$(JIKU) python3 etc/check-doc-store.py --translations
 

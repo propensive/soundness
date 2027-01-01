@@ -13,11 +13,17 @@ With `--translations` it instead reads `jiku grid`, and fails if any language, a
 release, has a line which is not translated, a passage whose English has changed beneath it, or
 a conflict: run it (`make translations`) before a change to the documentation is proposed.
 
+It then fails if the British English at `main` is not the conversion of the English which
+`etc/spelling.py` makes. `en/GB` is generated, so a difference is a fault, and the grid cannot
+show it: a passage of `en/GB` which holds old text is not stale if nothing marks it so. Only
+`main` is compared, since the conversion leaves alone the names the source defines now, which
+need not be those it defined at a release.
+
 Usage:
     python3 etc/check-doc-store.py                  # the releases; exit 1 if one has no snapshot
     python3 etc/check-doc-store.py --translations   # the translations; exit 1 if any is behind
 """
-import fnmatch, os, re, subprocess, sys
+import fnmatch, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 CONFIG = os.path.join(ROOT, '.jiku', 'config.tel')
@@ -107,5 +113,24 @@ def translations():
     print(f'check-doc-store: every translation is complete at {len(columns)} releases')
     return 0
 
+def british():
+    with tempfile.TemporaryDirectory() as directory:
+        exports = []
+        for language in ('en', 'en/GB'):
+            export = os.path.join(directory, language.replace('/', '-'))
+            done = subprocess.run([JIKU, 'export', export, language, 'main'], cwd=ROOT,
+                                  capture_output=True, text=True)
+            if done.returncode != 0:
+                print(f'check-doc-store: `{JIKU} export` of {language} failed: '
+                      f'{(done.stderr or done.stdout).strip()}', file=sys.stderr)
+                return 1
+            exports.append(export)
+        spelling = os.path.join(ROOT, 'etc', 'spelling.py')
+        if subprocess.run([sys.executable, spelling, '--compare', *exports]).returncode == 0:
+            return 0
+    print('  Convert it again: AGENTS.md, "The two dialects", says how.', file=sys.stderr)
+    return 1
+
 if __name__ == '__main__':
-    sys.exit(translations() if '--translations' in sys.argv[1:] else releases())
+    # Both are always run, so that one failure does not hide the other.
+    sys.exit(max(translations(), british()) if '--translations' in sys.argv[1:] else releases())

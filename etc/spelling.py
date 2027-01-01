@@ -3,12 +3,14 @@
 
 The English documentation (`en` in the Jiku store) is written in American English, as
 doc/standards/style.md requires, and its British dialect `en/GB` differs from it only in
-spelling. Both are kept so by this one table of word pairs, used three ways:
+spelling. Both are kept so by this one table of word pairs, used four ways:
 
   --check [<dir>]   report every British spelling in the prose of <dir> (by default out/doc,
                     which `make docs` exports), and fail if there is one
   --to-us <dir>     rewrite the prose of every document in <dir> in American spelling
   --to-gb <dir>     rewrite it in British spelling: run it over a checkout of `en/GB`
+  --compare <en> <gb>   fail unless the British documents in <gb> are the conversion of the
+                    English ones in <en>, both as exported from the store (`make translations`)
 
 Only prose is rewritten. Code fences (except ```tabular, whose cells are prose), inline code,
 link targets, URLs and HTML tags are left exactly as they are, as are words which are joined
@@ -22,7 +24,7 @@ dialog box), `artifact` (as built), `analog`, and `meter` except as a unit. So a
 the British usage is a matter of style rather than spelling, such as `toward` and `spelled`.
 """
 
-import os, re, sys, glob
+import difflib, os, re, sys, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -257,9 +259,32 @@ def check(directory):
              'doc/standards/style.md does not allow; `python3 etc/spelling.py --to-us doc` '
              'corrects them, and `en/GB` is where British spelling belongs')
 
+def compare(english, british):
+  """Fail unless every document in `british` is the conversion of the one in `english`."""
+  for directory in (english, british):
+    if not os.path.isdir(directory): sys.exit(f'spelling: {directory} is missing')
+  protected = identifiers()
+  def relative(directory): return {os.path.relpath(path, directory) for path in documents(directory)}
+  ours, theirs = relative(english), relative(british)
+  problems = [f'{name}: only in {english if name in ours else british}' for name in ours ^ theirs]
+  for name in ours & theirs:
+    with open(os.path.join(english, name), encoding='utf-8') as file: text = file.read()
+    with open(os.path.join(british, name), encoding='utf-8') as file: actual = file.read()
+    expected = convert_text(text, US_TO_GB, protected, tel=name.endswith('.tel'))
+    if actual != expected:
+      changes = [line for line in difflib.ndiff(expected.split('\n'), actual.split('\n'))
+                 if line[:2] in ('- ', '+ ')]
+      problems.append(f'{name}: {len(changes)} lines differ, the first `{changes[0].strip()}`')
+  for problem in sorted(problems): print(f'spelling: {problem}', file=sys.stderr)
+  if problems:
+    sys.exit(f'spelling: {len(problems)} documents of the British English are not the conversion of '
+             'the English (`-` is the conversion, `+` is what is stored)')
+  print(f'spelling: the British English is the conversion of the English in {len(ours)} documents')
+
 def main(arguments):
   if arguments[:1] == ['--check']:
     check(arguments[1] if len(arguments) > 1 else os.path.join(ROOT, 'out/doc'))
+  elif len(arguments) == 3 and arguments[0] == '--compare': compare(arguments[1], arguments[2])
   elif len(arguments) == 2 and arguments[0] == '--to-us': rewrite(arguments[1], GB_TO_US)
   elif len(arguments) == 2 and arguments[0] == '--to-gb': rewrite(arguments[1], US_TO_GB)
   else: sys.exit(__doc__)

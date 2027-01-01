@@ -114,15 +114,16 @@ a worked recipe for each:
 `en` is American English (`doc/standards/style.md`), and `pt/BR` is Brazilian Portuguese. Beneath
 each is a dialect: `en/GB`, British English, and `pt/PT`, European Portuguese. A dialect stores
 only the lines it changes, and shows its parent's line wherever it has none, so it is never
-incomplete: a page not yet converted reads in the parent's spelling. That is also why nothing
-fails when a dialect falls behind, and why the PR which brings the translations up to date
-before a release must bring the dialects along with them:
+incomplete: a page not yet converted reads in the parent's spelling. That is also why
+`jiku grid` shows nothing when a dialect falls behind, and why the PR which brings the
+translations up to date before a release must bring the dialects along with them:
 
 - **`en/GB` is generated.** `etc/spelling.py` holds the table of American and British spellings.
   After `jiku tag` stores English, check out `en/GB main --direct`, run `python3 etc/spelling.py
   --to-gb .jiku/work/tree`, and `jiku checkin`. The British dialect at every release equals that
   conversion of the English; a passage the tag leaves stale is resolved the same way, and
-  confirmed. `make build` runs `etc/spelling.py --check`, which fails on a British spelling in the
+  confirmed. `make translations` fails if it does not at `main`, which the grid alone would
+  not show. `make build` runs `etc/spelling.py --check`, which fails on a British spelling in the
   English: a new word with two spellings goes in its `PAIRS` table, never in a pattern.
 - **`pt/PT` is a conversion of `pt/BR`.** When the Brazilian translation of a line is written or
   revised, write its European form in `pt/PT` too: vocabulary (`ficheiro`, `registo`,
